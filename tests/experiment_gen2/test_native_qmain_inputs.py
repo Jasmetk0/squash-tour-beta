@@ -259,3 +259,56 @@ def test_configured_second_geometry_compiles_one_actual_four_player_q_section():
     ):
         with pytest.raises(ValueError, match="exact descending Main and Qualification"):
             ConfiguredNativeQMainSpec.model_validate_json(json.dumps({**payload, "point_table": bad}))
+
+
+def cross_week_settings():
+    payload = configured_settings()
+    payload.update(schema_version="native_qmain_edition.v3", geometry={
+        "main_entrants": 4, "qualification_entrants": 4, "qualifier_spots": 1, "main_seed_count": 1,
+    })
+    payload["qualification_week"] = deepcopy(payload["week"])
+    payload["week"]["week"] = 5
+    payload["qualification_slots"] = [1, 2]
+    payload["main_slots"] = [1, 2]
+    payload["point_table"]["qualification_semifinal"] = 1
+    del payload["point_table"]["quarterfinal"]
+    return payload
+
+
+def test_cross_week_uses_exact_signed_round_dates_and_allows_only_the_slot_numbers_to_repeat():
+    from beta_engine.domain.tournaments.configured_qmain import cross_week_source_schedule
+    from beta_engine.experiment_gen2.native_qmain import CrossWeekNativeQMainSpec
+
+    spec = CrossWeekNativeQMainSpec.model_validate_json(json.dumps(cross_week_settings()))
+    source = spec.source_event()
+    schedule = cross_week_source_schedule(source)
+    assert source.duration_in_season_weeks == 2 and schedule == spec.schedule()
+    assert [r.chronological_key for r in (*schedule.qualification, *schedule.main)] == [
+        (3, 1), (3, 2), (4, 1), (4, 2),
+    ]
+    broken = source.model_copy(update={"start_season_week": 3})
+    with pytest.raises(ValueError, match="consecutive same-season W52 pilot"):
+        cross_week_source_schedule(broken)
+
+
+@pytest.mark.parametrize("damage", ["wrong-clock", "different-horizon", "gap", "same-week", "new-season", "announce-at-q"])
+def test_cross_week_scope_rejects_broader_calendars_or_wrong_phase_windows(damage):
+    from beta_engine.experiment_gen2.native_qmain import CrossWeekNativeQMainSpec
+
+    payload = cross_week_settings()
+    match damage:
+        case "wrong-clock":
+            for name in ("qualification_week", "week", "announcement_week"):
+                payload[name]["calendar"]["weeks_per_year"] = 61
+        case "different-horizon":
+            payload["qualification_week"]["calendar"]["season_count"] = 3
+        case "gap":
+            payload["week"]["week"] = 6
+        case "same-week":
+            payload["week"]["week"] = 4
+        case "new-season":
+            payload["week"]["season_index"] = payload["announcement_week"]["season_index"] = 1
+        case "announce-at-q":
+            payload["announcement_week"]["week"] = 4
+    with pytest.raises(ValueError, match="consecutive same-season W52 pilot"):
+        CrossWeekNativeQMainSpec.model_validate_json(json.dumps(payload))

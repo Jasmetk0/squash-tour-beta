@@ -54,7 +54,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.tournaments.opening_main import public_opening_notices
 from beta_engine.domain.tournaments.prestart_entry import canonical_announcement_week
-from beta_engine.domain.tournaments.configured_qmain import BINDING_SCHEMA
+from beta_engine.domain.tournaments.configured_qmain import CONFIGURED_BINDINGS, CROSS_BINDING_SCHEMA
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding, is_canonical_edition,
     saved_ranked_point_table, validate_ranked_publication_week,
@@ -220,16 +220,19 @@ class CalendarEditionAuthority(FrozenInput):
             if self.edition.ranked != (event.ranking_status == "ranked"):
                 raise ValueError("Canonical Edition ranking status differs from its Saved source")
             if self.edition.ranked:
-                configured = binding.schema_version == BINDING_SCHEMA
+                configured = binding.schema_version in CONFIGURED_BINDINGS
                 validate_ranked_publication_week(self.edition.week, configured=configured)
                 if self.edition.point_table != saved_ranked_point_table(
                     event, synthetic=binding.schema_version == "native_canonical_draw_binding.v2",
                     configured=configured,
                 ):
                     raise ValueError("Canonical Edition changes its Saved point table")
-            if event.duration_in_season_weeks != 1 or event.start_season_week != event.season_week or event.end_season_week != event.season_week:
-                raise ValueError("Canonical native v4 requires an explicit same-week source; multi-week execution is not yet supported")
-            if (self.edition.name, self.edition.start_slot, self.edition.simulation_seed, self.edition.validity_weeks) != (event.event_name, binding.schedule.first_slot, binding.draw_input.draw_seed, binding.calendar.weeks_per_year):
+            if binding.schema_version == CROSS_BINDING_SCHEMA:
+                if self.edition.week != binding.schedule.main[-1].week:
+                    raise ValueError("Cross-week Edition must name its exact Main completion week")
+            elif event.duration_in_season_weeks != 1 or event.start_season_week != event.season_week or event.end_season_week != event.season_week:
+                raise ValueError("Canonical native v4 requires an explicit same-week source; multi-week execution requires its own version")
+            if (self.edition.name, self.edition.start_slot, self.edition.simulation_seed, self.edition.validity_weeks) != (event.event_name, binding.start_slot, binding.draw_input.draw_seed, binding.calendar.weeks_per_year):
                 raise ValueError("Canonical Edition changes its frozen name/schedule/seed/validity")
             if (self.edition.edition_id, self.edition.main_entrant_count, self.edition.week.calendar,
                 self.edition.week.week, self.created_saved_head, self.played_saved_head,

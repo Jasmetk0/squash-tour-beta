@@ -65,3 +65,27 @@ its logical feeder Q1. We kept exact Draw replay, node bytes and seed identity,
 verified the ordinary single-section topology, and mapped only its logical
 feeder alias. The full retry passed (29.26s); this does not change legacy
 multi-section FAX or W61 pilot fingerprints.
+
+## Stage 5: consecutive-week W52 Q/Main
+
+A separate Category entity v3 and canonical Draw binding v4 pin each full
+physical round position: Q on W4 slots 1/2, Main on W5 slots 1/2. The normal
+frozen-slot reader validates accepted Q while advancing the same Edition;
+the terminal result and Ranking date come from Main, not the first Q slot.
+The historical match IDs, hash scheme and sporting RNG policy are preserved.
+
+The synthetic scope is one 4 Main / 4 Q / 1 place Edition, exact consecutive
+weeks of one season, ordinary authenticated Admin reads. Do not select
+experimental cooperative/ActiveRead v2 for this new cross-week shape:
+it has its own one-week scanner and is explicitly not supported here.
+The normal closed-evidence reader keeps only the relevant pending slot
+history, not arbitrary precomputed results. The two earlier same-week
+binding versions keep their existing readers and policy.
+
+The live test rejects leaving W4 with no Q or with Q only partially played,
+recovers the mid-Q Saved state, finishes Q then reopens W5 before Main,
+and reopens W6 with all six historical rows at the original physical
+weeks/slots. Points appear only after Main. A child fork restores completed
+Q at W4, actually plays the first Main slot from that inherited feed,
+and source and child each independently replay from the native root.
+This is not season-spanning or arbitrary historical calendar support.

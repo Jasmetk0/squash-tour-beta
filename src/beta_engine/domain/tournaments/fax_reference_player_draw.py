@@ -10,6 +10,7 @@ from beta_engine.domain.tournaments.fax_live_qualification import LiveFaxQualifi
 
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.configured_qmain import CONFIGURED_SOURCES, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE
 from beta_engine.domain.tournaments.draw_authority import (
     TournamentDrawAuthority,
     TournamentDrawAuthorityBuilder,
@@ -61,6 +62,7 @@ class FaxReferencePlayerDraw(FrozenInput):
     schema_version: Literal[
         "fax_reference_player_draw.v1", "fax_reference_player_draw.v2",
         "native_synthetic_qmain_player_draw.v1", "native_configured_qmain_player_draw.v1",
+        "native_configured_qmain_player_draw.v2",
     ] = "fax_reference_player_draw.v1"
     source_binding_scope: Literal["current_copied_calendar_geometry"] = (
         "current_copied_calendar_geometry"
@@ -77,7 +79,9 @@ class FaxReferencePlayerDraw(FrozenInput):
     def validate_source_draw(self) -> FaxReferencePlayerDraw:
         finals = self.schema_version == "fax_reference_player_draw.v2"
         synthetic = self.schema_version == "native_synthetic_qmain_player_draw.v1"
-        configured = self.schema_version == "native_configured_qmain_player_draw.v1"
+        configured = self.schema_version in CONFIGURED_SOURCES
+        if configured and ((self.schema_version == CROSS_SOURCE_SCHEMA) != (self.source_event.template_id == CROSS_TEMPLATE)):
+            raise ValueError("Configured Q/Main source version differs from its declared schedule kind")
         if self.live_qualification is not None:
             if finals or synthetic or configured:
                 raise ValueError("A Finals field cannot inherit live Qualification")

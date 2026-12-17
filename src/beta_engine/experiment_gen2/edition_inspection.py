@@ -31,6 +31,7 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
 from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
+from beta_engine.domain.tournaments.native_cross_week import is_cross_week
 from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import (
     GENESIS,
@@ -170,6 +171,8 @@ def _scan(projection, events, *, require_boundary=False, private_process=False):
     # Spawned readers have their own store. Keep the optional writer local
     # to this scan, including the same strict verification and Python fallback.
     writer = configured_writer(runtime.sink.store)
+    if getattr(getattr(runtime, "native_qmain", None), "cross_week", False):
+        return _scan_cross_week(projection, pending, writer, private_process=private_process)
     while True:
         with _closed_week(private_process=private_process), active_writer(writer):
             week = _week(runtime, pending)
@@ -180,12 +183,55 @@ def _scan(projection, events, *, require_boundary=False, private_process=False):
             del week, direct
 
 
+def _scan_cross_week(projection, pending, writer, *, private_process):
+    """Retain only the pilot's small owner-bound Q/Main slot chain across weeks."""
+    runtime = projection.runtime
+    cross_slots = {}
+    while True:
+        with _closed_week(private_process=private_process), active_writer(writer):
+            week = _week(runtime, pending)
+            if not week:
+                if cross_slots:
+                    raise G2IntegrityError("Closed cross-week Edition lacks its complete Qualification/Main slot history")
+                return True
+            ordinary = []
+            for slot in week:
+                sources = [a for a in slot.authorities if is_cross_week(a)] if isinstance(slot, GlobalSlot) else ()
+                if not sources:
+                    ordinary.append(slot)
+                    continue
+                # A cross-week native package has one Edition only. Its last Q
+                # and first Main may be in different stream chunks and slot
+                # numbers restart; do not aggregate it with same-week events.
+                if len(sources) != 1 or len(slot.authorities) != 1:
+                    raise G2IntegrityError("Mixed cross-week closed slot is outside this pilot")
+                authority, = sources
+                eid = authority.edition.edition_id
+                if eid in projection.ids:
+                    selected = cross_slots.setdefault(eid, [])
+                    selected.append(slot)
+                    schedule = authority.canonical_binding.schedule
+                    if len(selected) > len(schedule.qualification) + len(schedule.main):
+                        raise G2IntegrityError("Cross-week closed history exceeds its exact round count")
+            for eid, selected in tuple(cross_slots.items()):
+                complete = completed_tournaments(selected)
+                if complete:
+                    projection.add(complete, selected)
+                    del cross_slots[eid]
+            direct = [e for e in ordinary if not isinstance(e, GlobalSlot)]
+            projection.add((*direct, *completed_tournaments(ordinary)), ordinary)
+            del week, ordinary, direct
+
+
 def _project_tail(runtime, authorities, events):
     from beta_engine.experiment_gen2.inspection_workers import parallel_rows
 
     ids = _identities(runtime, authorities)
     projection = _Projection(runtime, ids)
-    rows = parallel_rows(runtime, ids, events)
+    # Worker partitions are on week boundaries. The bounded cross-week
+    # package uses the serial reader so the W4 feeder reaches the W5 Main.
+    cross_week = getattr(getattr(runtime, "native_qmain", None), "cross_week", False)
+    rows = None if cross_week else parallel_rows(runtime, ids, events)
     if rows is None:
         _scan(projection, events)
     else:

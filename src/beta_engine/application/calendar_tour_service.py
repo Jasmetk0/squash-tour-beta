@@ -1291,12 +1291,25 @@ class CalendarTourService:
             for p in health.players
         ):
             blockers.append("health_healing_or_permanent_effect_authority_unsupported")
+        from beta_engine.domain.tournaments.native_cross_week import due_qualification_complete, is_cross_week
+
         for authority in state.editions:
             if (
                 authority.edition.week.ordinal <= cp.week.ordinal
                 and not authority.result_confirmed
             ):
                 blockers.append("edition_not_terminal:" + authority.edition.edition_id)
+            elif (
+                is_cross_week(authority)
+                and authority.canonical_binding.schedule.qualification[0].week.ordinal <= cp.week.ordinal
+                < authority.edition.week.ordinal
+                and not due_qualification_complete(
+                    authority,
+                    getattr(cp, "history_global_slots", getattr(cp, "events", ())),
+                    current=cp.week,
+                )
+            ):
+                blockers.append("cross_week_qualification_incomplete:" + authority.edition.edition_id)
         checkpoint_fingerprint = (
             cp.fingerprint
             if _checkpoint_fingerprint is None

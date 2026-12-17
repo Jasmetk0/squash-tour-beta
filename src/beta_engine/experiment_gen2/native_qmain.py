@@ -12,7 +12,8 @@ from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.canonical_knockout_feeders import freeze_knockout_feeder_plan
 from beta_engine.domain.tournaments.configured_qmain import (
-    BINDING_SCHEMA, CATEGORY, SOURCE_SCHEMA, TEMPLATE, ConfiguredQMainGeometry,
+    BINDING_SCHEMA, CATEGORY, CROSS_BINDING_SCHEMA, CROSS_SCHEDULE_KEY, CROSS_SOURCE_SCHEMA,
+    CROSS_TEMPLATE, SOURCE_SCHEMA, TEMPLATE, ConfiguredQMainGeometry,
 )
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
 from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthorityBuilder
@@ -22,6 +23,7 @@ from beta_engine.domain.tournaments.entry_field import (
     TournamentEntryFieldResolver,
 )
 from beta_engine.domain.tournaments.fax_reference_player_draw import FaxReferencePlayerDraw
+from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRoundPosition, KnockoutRunSchedule
 from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding,
@@ -36,12 +38,15 @@ KIND = "native_qmain_edition.v1"
 ADOPT = "native_qmain_adoption.v1"
 KIND_V2 = "native_qmain_edition.v2"
 ADOPT_V2 = "native_qmain_adoption.v2"
+CROSS_KIND = "native_qmain_edition.v3"
+CROSS_ADOPT = "native_qmain_adoption.v3"
 BINDING = "native_canonical_draw_binding.v2"
-NATIVE_QMAIN_BINDINGS = frozenset((BINDING, BINDING_SCHEMA))
+NATIVE_QMAIN_BINDINGS = frozenset((BINDING, BINDING_SCHEMA, CROSS_BINDING_SCHEMA))
 
 
 class NativeQMainSpec(FrozenInput):
     configured: ClassVar[bool] = False
+    cross_week: ClassVar[bool] = False
     source_schema: ClassVar[str] = "native_synthetic_qmain_player_draw.v1"
     binding_schema: ClassVar[str] = BINDING
     template_id: ClassVar[str] = "native_gen2_qmain_pilot_v1"
@@ -111,7 +116,12 @@ class NativeQMainSpec(FrozenInput):
             ranking_status="ranked",
             ranking_configuration_legacy=False,
             ranking_points_table=dict(self.point_table),
-            event_level_overrides={"native_announcement_week": self.announcement_week.model_dump(mode="json")},
+            event_level_overrides={
+                "native_announcement_week": self.announcement_week.model_dump(mode="json"),
+                **({CROSS_SCHEDULE_KEY: self.schedule().model_dump(mode="json")} if self.cross_week else {}),
+            },
+            **({"duration_in_season_weeks": 2, "start_season_week": self.qualification_week.week}
+               if self.cross_week else {}),
             calendar_fingerprint=self.fingerprint,
         )
 
@@ -129,6 +139,33 @@ class ConfiguredNativeQMainSpec(NativeQMainSpec):
     @property
     def shape(self):
         return self.geometry
+
+
+class CrossWeekNativeQMainSpec(ConfiguredNativeQMainSpec):
+    cross_week: ClassVar[bool] = True
+    source_schema: ClassVar[str] = CROSS_SOURCE_SCHEMA
+    binding_schema: ClassVar[str] = CROSS_BINDING_SCHEMA
+    template_id: ClassVar[str] = CROSS_TEMPLATE
+
+    schema_version: Literal["native_qmain_edition.v3"]
+    qualification_week: RunWeekPosition
+
+    def schedule(self):
+        q, main = self.qualification_week, self.week
+        if (
+            main.calendar.weeks_per_year != 52
+            or q.calendar != main.calendar
+            or q.season_index != main.season_index
+            or q.ordinal + 1 != main.ordinal
+            or self.announcement_week.ordinal >= q.ordinal
+            or (self.shape.main_entrants, self.shape.qualification_entrants, self.shape.qualifier_spots) != (4, 4, 1)
+        ):
+            raise ValueError("Cross-week Q/Main supports one consecutive same-season W52 pilot after announcement")
+        return KnockoutRunSchedule(
+            calendar=main.calendar,
+            qualification=tuple(KnockoutRoundPosition(week=q, slot=slot) for slot in self.qualification_slots),
+            main=tuple(KnockoutRoundPosition(week=main, slot=slot) for slot in self.main_slots),
+        )
 
 
 class NativeQMainAdoption(FrozenInput):
@@ -154,8 +191,14 @@ class ConfiguredNativeQMainAdoption(NativeQMainAdoption):
         return self
 
 
+class CrossWeekNativeQMainAdoption(ConfiguredNativeQMainAdoption):
+    schema_version: Literal["native_qmain_adoption.v3"]
+
+
+
 def _read_adoption(spec, raw):
-    model = ConfiguredNativeQMainAdoption if spec.configured else NativeQMainAdoption
+    model = (CrossWeekNativeQMainAdoption if spec.cross_week else
+             ConfiguredNativeQMainAdoption if spec.configured else NativeQMainAdoption)
     intent = model.model_validate_json(u_text(raw))
     if len(intent.player_ids) != spec.shape.population:
         raise ValueError("Configured Q/Main entrant count differs from the frozen geometry")
@@ -163,7 +206,7 @@ def _read_adoption(spec, raw):
 
 
 def is_adoption(command):
-    return command.action == "create-edition" and command.data.get("schema_version") in (ADOPT, ADOPT_V2)
+    return command.action == "create-edition" and command.data.get("schema_version") in (ADOPT, ADOPT_V2, CROSS_ADOPT)
 
 
 def verify_live_sources(runtime, spec, chain):
@@ -268,7 +311,7 @@ class NativeQMainService(CalendarTourService):
             TournamentEntryApplication(
                 application_id=f"{spec.edition_id}:{player}", run_id=state.run_id,
                 branch_id=state.branch_id, event_id=spec.edition_id, player_id=player,
-                entry_window="main", decision_slot_ordinal=schedule.first_slot,
+                entry_window="main", decision_slot_ordinal=schedule.qualification[0].slot if spec.cross_week else schedule.first_slot,
                 nr_tie_break_token=canonical_hash({"run": state.run_id, "branch": state.branch_id, "player": player}),
             )
             for player in players

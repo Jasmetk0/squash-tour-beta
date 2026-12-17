@@ -495,7 +495,7 @@ class L5Runtime(L2Runtime):
                 self.native_edition = edition
         elif any(
             getattr(authority.canonical_binding, "schema_version", None) in (
-                "native_canonical_draw_binding.v2", "native_canonical_draw_binding.v3",
+                "native_canonical_draw_binding.v2", "native_canonical_draw_binding.v3", "native_canonical_draw_binding.v4",
             )
             for authority in self.state.editions
         ):
@@ -1269,8 +1269,14 @@ class L5Runtime(L2Runtime):
             CalendarNativeSportingWeek,
         )
 
+        from beta_engine.domain.tournaments.native_cross_week import is_cross_week
+
         events = self.cp.events
-        open_weeks = [a.edition.week.ordinal for a in self.state.editions if a.edition.week.ordinal < week]
+        open_weeks = [
+            a.canonical_binding.schedule.qualification[0].week.ordinal if is_cross_week(a) else a.edition.week.ordinal
+            for a in self.state.editions
+        ]
+        open_weeks = [ordinal for ordinal in open_weeks if ordinal < week]
         first_week = min([week, *open_weeks])
         start = None
         for i, event in enumerate(events):

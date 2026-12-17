@@ -202,6 +202,8 @@ def create_gen2_admin_app(database, run_id, branch_id):
                 app.state.gen2 = runtime
                 app.state.edition_history = EditionInspection()
                 if experimental:
+                    if getattr(getattr(runtime, "native_qmain", None), "cross_week", False):
+                        raise ValueError("Cross-week Q/Main requires normal Admin reads; disable SQUASH_GEN2_READ_V2")
                     from beta_engine.experiment_gen2.active_read import ActiveRead
                     app.state.active_read = ActiveRead(runtime)
                 yield

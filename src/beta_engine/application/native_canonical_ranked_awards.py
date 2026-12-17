@@ -22,7 +22,10 @@ from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.canonical_knockout_feeders import (
     CanonicalKnockoutFeederPlan,
 )
-from beta_engine.domain.tournaments.configured_qmain import SOURCE_SCHEMA, configured_ranked_publication_week
+from beta_engine.domain.tournaments.configured_qmain import (
+    CONFIGURED_SOURCES, CROSS_SOURCE_SCHEMA, configured_ranked_publication_week, cross_week_source_schedule,
+)
+from beta_engine.domain.tournaments.knockout_run_schedule import plan_knockout_run_matches
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     native_progress,
     saved_ranked_point_table,
@@ -63,7 +66,15 @@ def _native_ranked_rows(plan, matches, *, configured):
     event = plan.source.source_event
     if event.ranking_status != "ranked":
         raise ValueError("Native canonical point projection requires a Ranked source")
-    if (
+    if configured and plan.source.schema_version == CROSS_SOURCE_SCHEMA:
+        schedule = cross_week_source_schedule(event)
+        weeks = {row["match_id"]: row["position"]["week"] for row in
+                 plan_knockout_run_matches(draw=plan.source.draw, schedule=schedule)["matches"]}
+        if schedule.calendar != plan.calendar or any(
+            match.week.model_dump(mode="json") != weeks.get(match.match_id) for match in matches
+        ):
+            raise ValueError("Cross-week ranked points differ from the frozen source round weeks")
+    elif (
         event.duration_in_season_weeks != 1
         or event.start_season_week != event.season_week
         or event.end_season_week != event.season_week
@@ -192,7 +203,7 @@ class ConfiguredNativeKnockoutResult(KnockoutResultFacts):
 
 def prepare_configured_native_ranked_awards(*, plan, matches):
     """Clock-free shared points rules over accepted slot records, not RankingWeek."""
-    if plan.source.schema_version != SOURCE_SCHEMA:
+    if plan.source.schema_version not in CONFIGURED_SOURCES:
         raise ValueError("Configured ranking requires its independently versioned neutral source")
     draw, rows, source, terminal, table = _native_ranked_rows(plan, matches, configured=True)
     configured_ranked_publication_week(terminal)

@@ -27,6 +27,7 @@ from tools.verify_critical_matrix import (
     check_plan,
     critical_witness,
     decode_record,
+    environment,
     read_events,
     verify,
 )
@@ -126,6 +127,38 @@ def run_matrix(root):
 def load(path):
     summary = json.loads((path / "summary.json").read_bytes())
     return summary, [json.loads(row) for row in (path / "events.jsonl").read_bytes().splitlines()]
+
+
+def set_runner_image(root, image):
+    for path in root.glob("pytest-*-attempt-*"):
+        summary, _ = load(path)
+        summary["runner_image"] = image
+        (path / "summary.json").write_text(json.dumps(summary))
+
+
+@pytest.mark.parametrize("image", [
+    "unknown", " ", "20261129.15", "20261129.15.1\n", "20261129.１５.1",
+    "20261131.15.1", "20260229.1.1", "20261129.-1.1", "20261129..1",
+])
+def test_unanimous_invalid_runner_image_fails_preflight_and_aggregate(matrix, image):
+    root = matrix.parent
+    set_runner_image(root, image)
+    collection, _ = load(root / "pytest-collection-attempt-1")
+    with pytest.raises(ValueError, match="runner image"):
+        environment(collection)
+    with pytest.raises(ValueError, match="runner image"):
+        run_matrix(root)
+
+
+def test_other_observed_image_is_valid_but_mixed_images_still_fail(matrix):
+    image = "20261214.36.1"
+    summary, _ = load(matrix)
+    summary["runner_image"] = image
+    (matrix / "summary.json").write_text(json.dumps(summary))
+    with pytest.raises(ValueError, match="Different execution environment"):
+        run_matrix(matrix.parent)
+    set_runner_image(matrix.parent, image)
+    assert set(run_matrix(matrix.parent)) == REQUIRED_CRITICAL
 
 
 def test_retry_retains_matching_partitions_without_falling_back_to_schema_one(matrix):

@@ -8,6 +8,7 @@ import re
 import subprocess
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from datetime import date
 from hashlib import sha256
 from pathlib import Path
 
@@ -166,6 +167,17 @@ def check_identity(summary, source, partition, attempt):
         })
 
 
+def runner_image(value):
+    """Check hosted Ubuntu YYYYMMDD.build.revision before comparing exact strings."""
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{8}\.[0-9]+\.[0-9]+", value):
+        raise ValueError("Invalid runner image revision")
+    try:
+        date.fromisoformat(value[:8])
+    except ValueError:
+        raise ValueError("Invalid runner image date") from None
+    return value
+
+
 def environment(summary):
     identity = summary["identity"]
     for field in ("installed_sha256", "settings_sha256"):
@@ -173,7 +185,7 @@ def environment(summary):
             raise ValueError(f"Invalid {field}")
     if not re.fullmatch(r"3\.11\.\d+", summary["python"]):
         raise ValueError("Fast CI requires CPython 3.11 for every critical shard")
-    values = (summary["python"], summary["pytest"], summary["runner_image"], identity["sqlite"])
+    values = (summary["python"], summary["pytest"], runner_image(summary.get("runner_image")), identity["sqlite"])
     if not nonempty_strings(values):
         raise ValueError("Missing runner identity")
     return (*values, identity["installed_sha256"], identity["settings_sha256"])

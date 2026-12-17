@@ -145,6 +145,19 @@ def test_success_does_not_certify_an_environment_leak(checkout, tmp_path, variab
     assert "private-value" not in result.stderr
 
 
+def test_leaked_image_cannot_replace_the_original_runner_receipt(checkout, tmp_path, monkeypatch):
+    head, *_ = checkout
+    monkeypatch.setenv("ImageVersion", "20261129.15.1")
+    monkeypatch.setenv("CHANGE_SETTING", "ImageVersion")
+    directory = tmp_path / "report"
+    result = run_partition(head, directory)
+    summary, _ = load(directory)
+    assert summary["runner_image"] == "20261129.15.1"
+    assert result.returncode != 0 and summary["exit_code"] is None
+    assert "Critical test environment changed during pytest" in result.stderr
+    assert "private-value" not in result.stdout + result.stderr
+
+
 @pytest.mark.parametrize("restore", [True, False])
 def test_another_case_cannot_cover_up_a_leak(checkout, tmp_path, restore, monkeypatch):
     head, *_ = checkout

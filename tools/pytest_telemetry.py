@@ -205,6 +205,8 @@ class PytestTelemetry:
         self.partitions = partitions
         self.audit = audit
         self.identity = fast_ci_identity()
+        # Report the original image, never a value left behind by a test.
+        self.runner_image = os.environ.get("ImageVersion")
         self.events_digest = sha256()
         self.started_at = datetime.now(UTC).isoformat()
         self.started = perf_counter()
@@ -328,7 +330,7 @@ class PytestTelemetry:
                 self.write_summary(result, plan)
 
     def check_environment(self):
-        if fast_ci_identity() != self.identity:
+        if os.environ.get("ImageVersion") != self.runner_image or fast_ci_identity() != self.identity:
             raise ValueError("Critical test environment changed during pytest")
 
     def write_summary(self, result, plan):
@@ -349,7 +351,7 @@ class PytestTelemetry:
             "pytest": pytest.__version__,
             "os": platform.system(),
             "arch": platform.machine(),
-            "runner_image": os.environ.get("ImageVersion"),
+            "runner_image": self.runner_image,
             "partition": None if self.audit else self.partition,
             "partitions": self.partitions,
             "partition_counts": plan,

@@ -67,6 +67,9 @@ function selfTest(){
  return 10;
 }
 // NODE_CLI (not executed in connector-side V8)
+export {parseProfile,audit};
+import {pathToFileURL} from "node:url";
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
 if (process.argv[2]==="--self-test") {
   process.stdout.write(JSON.stringify({self_tests:selfTest()})+"\n");
 } else {
@@ -76,4 +79,5 @@ if (process.argv[2]==="--self-test") {
   const rows=parseCrosswalk(await readFile(process.argv[2],"utf8"));
   const profiles=await Promise.all(rows.map(async r=>parseProfile(r.id,await readFile(join(process.argv[3],"docs",r.path),"utf8"))));
   process.stdout.write(JSON.stringify({self_tests:selfTest(),years:summarize(profiles,rows)},null,2)+"\n");
+}
 }

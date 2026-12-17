@@ -1,0 +1,289 @@
+"""Explicit, single-operator loopback Admin for backend-owned Gen II Runs."""
+
+import re
+from asyncio import Lock
+from contextlib import AsyncExitStack, asynccontextmanager
+from contextvars import ContextVar
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field
+
+from beta_engine.api.gen2_admin import create_gen2_admin_app
+from beta_engine.application.calendar_tour_service import CalendarTourCommit
+from beta_engine.domain.run_containers import RUN_DISPLAY_NAME_MAX_LENGTH
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.experiment_gen2 import managed_profiles as profiles
+from beta_engine.experiment_gen2.ledger import G2ConflictError
+from beta_engine.experiment_gen2.managed_registry import (
+    ManagedConflictError,
+    ManagedIdentity,
+    ManagedNotFoundError,
+    ManagedRegistry,
+    ManagedRegistryError,
+)
+
+ID = r"[A-Za-z0-9_-]{1,128}"
+BRANCH_PREFIX = "/admin/gen2/runs/{run_id}/branches/{branch_id}"
+BASE = "/admin/gen2"
+SNAPSHOT = "X-Gen2-Managed-Snapshot"
+CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
+READ_TOUR = re.compile(rf"/calendar-tour(?:/saved-revisions(?:/{ID}(?:/restore-preflight)?)?)?")
+WRITE_TOUR = re.compile(rf"/calendar-tour/(?:preview|execute|save|saved-revisions/{ID}/restore)")
+READ_MANUAL = "/standalone-match"
+WRITE_MANUAL = frozenset(f"{READ_MANUAL}/{action}" for action in ("preview", "execute", "save"))
+
+
+class CreatePreview(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    display_name: str = Field(strict=True, min_length=1, max_length=RUN_DISPLAY_NAME_MAX_LENGTH)
+    profile_id: str = Field(strict=True, max_length=64)
+
+
+class CreateConfirmation(CreatePreview):
+    preview_fingerprint: str = Field(strict=True, pattern=r"^[a-f0-9]{64}$")
+    command_id: str = Field(strict=True, pattern=rf"^{ID}$")
+
+
+def allowed(request: Request, host: str, origin: str):
+    headers = request.headers
+    if headers.getlist("host") != [host]:
+        return False
+    if headers.getlist("sec-fetch-site") not in ([], ["none"], ["same-origin"]):
+        return False
+    if headers.getlist("origin") not in ([], [origin]):
+        return False
+    if request.method in ("GET", "HEAD"):
+        return True
+    return (
+        request.method == "POST"
+        and headers.getlist("origin") == [origin]
+        and headers.getlist("content-type") == ["application/json"]
+        and headers.getlist("x-squash-gen2-intent") == ["managed-v1"]
+    )
+
+
+def public_run(run):
+    return {"run_id": run.run_id, "branch_id": run.branch_id, "display_name": run.display_name,
+            "profile_id": run.package_key or profiles.MANUAL}
+
+
+def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None):
+    if not 1024 <= port <= 65535:
+        raise ValueError("Choose an explicit non-privileged loopback port")
+    host = f"127.0.0.1:{port}"
+    origin = f"http://{host}"
+    if dist is not None:
+        index, assets = dist / "index.html", dist / "assets"
+        if any(p.is_symlink() for p in (dist, index, assets)) or not index.is_file() or not assets.is_dir():
+            raise ValueError("Build the trusted local Admin bundle before starting")
+
+    # Preview must not create even a temporary destination or reserve a name.
+    # This sentinel is in an application-only subdirectory and never written.
+    preview_destination = root.absolute() / ".preview-only" / "opening.sqlite"
+
+    reviewed = ContextVar("managed_creation_review", default=None)
+
+    def initialize(path, name, key):
+        fingerprint = reviewed.get()
+        if fingerprint is None:
+            raise ValueError("Managed creation requires the exact confirmed opening")
+        saved = profiles.opening(path, name, key, confirmation=fingerprint)
+        return ManagedIdentity(saved["run_id"], saved["branch_id"], saved["preview_fingerprint"])
+
+    registry = ManagedRegistry(root, initialize=initialize, inspect=profiles.inspect_identity)
+
+    @asynccontextmanager
+    async def lifespan(app):
+        registry.recover()
+        # One runtime connection, owned on the main event loop; swapping
+        # careers closes the old runtime without silently saving its journal.
+        app.state.lock = Lock()
+        app.state.active = None
+        app.state.lifespan = AsyncExitStack()
+        async with app.state.lifespan:
+            yield
+
+    app = FastAPI(title="Squash Engine · Managed Gen II Admin", lifespan=lifespan,
+                  docs_url=None, redoc_url=None, openapi_url=None)
+
+    @app.middleware("http")
+    async def isolate(request, next_handler):
+        if not allowed(request, host, origin):
+            return Response(status_code=403)
+        response = await next_handler(request)
+        response.headers.update({
+            "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer", "Content-Security-Policy": CSP,
+        })
+        return response
+
+    @app.get("/health")
+    async def health():
+        return {"status": "ok", "engine": "gen2-managed"}
+
+    @app.get(BASE + "/capabilities")
+    async def capabilities():
+        return {"enabled": True, "profiles": profiles.PROFILES}
+
+    @app.get(BASE + "/runs")
+    async def runs():
+        try:
+            return {"runs": [public_run(run) for run in registry.list_runs()]}
+        except ManagedRegistryError as exc:
+            raise HTTPException(503, "Managed career catalogue is unavailable") from exc
+
+    @app.get(BASE + "/runs/pending")
+    async def pending():
+        try:
+            reservations = registry.list_pending()
+        except ManagedRegistryError as exc:
+            raise HTTPException(503, "Managed career catalogue is unavailable") from exc
+        return {"pending": [
+            {"command_id": item.command_id, "display_name": item.display_name,
+             "profile_id": item.package_key or profiles.MANUAL, "preview_fingerprint": item.review_fingerprint}
+            for item in reservations
+        ]}
+
+    def review(body):
+        if body.profile_id not in {profile["id"] for profile in profiles.PROFILES}:
+            raise HTTPException(422, "Select an available native configuration")
+        key = None if body.profile_id == profiles.MANUAL else body.profile_id
+        try:
+            current = profiles.opening(preview_destination, body.display_name, key)
+        except (ValueError, KeyError, OSError) as exc:
+            raise HTTPException(422, "Review the career name and selected configuration") from exc
+        return key, {"display_name": current["display_name"], "profile_id": body.profile_id,
+                     "preview_fingerprint": current["preview_fingerprint"]}
+
+    @app.post(BASE + "/runs/preview")
+    async def preview(body: CreatePreview):
+        return review(body)[1]
+
+    @app.post(BASE + "/runs/confirm", status_code=201)
+    async def confirm(body: CreateConfirmation):
+        key, current = review(body)
+        if body.preview_fingerprint != current["preview_fingerprint"]:
+            raise HTTPException(409, "Creation review is no longer current")
+        review_token = reviewed.set(current["preview_fingerprint"])
+        try:
+            return public_run(registry.create(command_id=body.command_id, name=current["display_name"],
+                                                  package_key=key, review_fingerprint=body.preview_fingerprint))
+        except ManagedConflictError as exc:
+            raise HTTPException(409, "Career name or creation command conflicts with an existing reservation") from exc
+        except (ManagedRegistryError, OSError, ValueError) as exc:
+            raise HTTPException(409, "Creation is incomplete; retry the same reviewed command") from exc
+        finally:
+            reviewed.reset(review_token)
+
+    @app.post(BASE + "/runs/reservations/{command_id}/cancel")
+    async def cancel(command_id: str):
+        if re.fullmatch(ID, command_id) is None:
+            raise HTTPException(404)
+        try:
+            registry.cancel(command_id)
+        except ManagedNotFoundError as exc:
+            raise HTTPException(404, "Creation reservation not found") from exc
+        except ManagedRegistryError as exc:
+            raise HTTPException(409, "Creation reservation cannot be cancelled") from exc
+        return {"status": "cancelled"}
+
+    def tour_position(child):
+        from beta_engine.api.gen2_admin import _inspection_version
+        runtime = child.state.gen2
+        _inspection_version(runtime)
+        return canonical_hash([runtime.run_id, runtime.pointer_id, runtime.head_id, runtime.head_root,
+                               runtime.draft_version, runtime.draft_link, runtime.tour_fingerprint])
+
+    async def career(scope, receive, send):
+        # Starlette's mount has selected only the managed branch namespace.
+        run_id = scope["path_params"]["run_id"]
+        branch_id = scope["path_params"]["branch_id"]
+        prefix = f"{BASE}/runs/{run_id}/branches/{branch_id}"
+        suffix = scope["path"][len(prefix):]
+        method = scope["method"]
+        if method not in ("GET", "POST") or not (re.fullmatch(ID, run_id) and re.fullmatch(ID, branch_id)):
+            return await Response(status_code=404)(scope, receive, send)
+        tour = (READ_TOUR if method == "GET" else WRITE_TOUR).fullmatch(suffix)
+        manual = suffix == READ_MANUAL if method == "GET" else suffix in WRITE_MANUAL
+        if not (tour or manual):
+            return await Response(status_code=404)(scope, receive, send)
+
+        async with app.state.lock:
+            try:
+                opened = registry.open(run_id, branch_id)
+                if bool(opened.run.package_key) != bool(tour):
+                    return await Response(status_code=404)(scope, receive, send)
+                key = (run_id, branch_id, opened.file_identity)
+                if app.state.active is None or app.state.active[0] != key:
+                    app.state.active = None
+                    await app.state.lifespan.aclose()
+                    child = create_gen2_admin_app(opened.path, run_id, branch_id)
+                    await app.state.lifespan.enter_async_context(child.router.lifespan_context(child))
+                    runtime = child.state.gen2 if tour else child.state.manual
+                    if runtime.store.file_identity != opened.file_identity:
+                        await app.state.lifespan.aclose()
+                        raise G2ConflictError("Managed file changed during open")
+                    app.state.active = (key, child)
+                child = app.state.active[1]
+                if manual:
+                    child.state.manual._check()
+                if tour:
+                    position = tour_position(child)
+                    if method == "POST" and Request(scope).headers.getlist(SNAPSHOT) != [position]:
+                        # A response may be lost after a journal/Save commits.
+                        # Only an already-authenticated, byte-equivalent command
+                        # can bypass freshness, and the bypass has no write path.
+                        if suffix == "/calendar-tour/execute" and not scope["query_string"]:
+                            try:
+                                committed = CalendarTourCommit.model_validate(
+                                    await Request(scope, receive=receive).json()
+                                )
+                                prior = child.state.gen2.receipt_ids.get(committed.command.command_id)
+                                if prior is not None and prior.request == committed.model_dump(mode="json"):
+                                    return await JSONResponse(prior.result, status_code=201, headers={SNAPSHOT: position})(
+                                        scope, receive, send)
+                            except (ValueError, KeyError, TypeError):
+                                pass
+                        return await JSONResponse({"detail": "Refresh the current Saved/Draft position"}, status_code=409)(
+                            scope, receive, send)
+            except ManagedNotFoundError:
+                return await Response(status_code=404)(scope, receive, send)
+            except G2ConflictError:
+                # The existing runtime CAS detects a changed external position.
+                # Retire the cached connection, never replay a write here.
+                app.state.active = None
+                await app.state.lifespan.aclose()
+                return await JSONResponse({"detail": "Refresh the current Saved/Draft position"}, status_code=409)(
+                    scope, receive, send)
+            except (OSError, ValueError, ManagedRegistryError):
+                return await JSONResponse({"detail": "The verified career could not be opened"}, status_code=409)(
+                    scope, receive, send)
+
+            child_path = f"/admin/runs/{run_id}/branches/{branch_id}{suffix}"
+            child_scope = {**scope, "path": child_path, "raw_path": child_path.encode("ascii"), "root_path": "",
+                           "path_params": {}, "app": child}
+
+            async def scoped_send(event):
+                if event["type"] == "http.response.start" and tour and 200 <= event["status"] < 300:
+                    event["headers"] = [*event.get("headers", ()), (SNAPSHOT.lower().encode(), tour_position(child).encode())]
+                await send(event)
+
+            await child(child_scope, receive, scoped_send)
+
+    app.mount(BRANCH_PREFIX, career, name="managed-gen2-branch")
+
+    if dist is not None:
+        @app.get(BASE, include_in_schema=False)
+        @app.get(BASE + "/{run_id}/{branch_id}", include_in_schema=False)
+        @app.get("/admin/runs/new", include_in_schema=False)
+        @app.get("/admin/runs", include_in_schema=False)
+        async def page(run_id: str | None = None, branch_id: str | None = None):
+            if run_id is not None and not (re.fullmatch(ID, run_id) and re.fullmatch(ID, branch_id or "")):
+                raise HTTPException(404)
+            return FileResponse(index, media_type="text/html")
+
+        app.mount("/assets", StaticFiles(directory=assets), name="managed-gen2-assets")
+    return app

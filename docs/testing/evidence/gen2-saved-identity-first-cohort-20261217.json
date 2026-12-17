@@ -1,0 +1,70 @@
+{
+  "same_opening_world": true,
+  "same_UUID_stream_repeat_equal": true,
+  "match_count_per_arm": 12,
+  "package": "fc1b7cb42af4ac98c8a93f6024dd8c21eae89cdbb30d930b9627eda482634c40",
+  "initial_population": 64,
+  "first_checkpoint_difference": [
+    {
+      "week": [
+        0,
+        4
+      ],
+      "saved": "gen2-saved-00000000000040138000000000000006",
+      "checkpoint": "c6272b53681cc08e3b4c02c30c843dc8d332715438e10c24ec4316357f8a7510",
+      "player_state": "37fa83a589d25a6c073c1035fe75ea227f9ace5bca8dbd6c34f833792b4a8881",
+      "attribute_state": "36b27ea0f6e002b7a7bfab68762db6c261999aa7bd913d1c1d79f93cdd534482",
+      "seed": null,
+      "event_owner": null
+    },
+    {
+      "week": [
+        0,
+        4
+      ],
+      "saved": "gen2-saved-00000000000040178000000000000006",
+      "checkpoint": "883d350f2f763480877a37f565085dcc22e4afa4b5bfa321caf3b3a5e8f2ae06",
+      "player_state": "37fa83a589d25a6c073c1035fe75ea227f9ace5bca8dbd6c34f833792b4a8881",
+      "attribute_state": "36b27ea0f6e002b7a7bfab68762db6c261999aa7bd913d1c1d79f93cdd534482",
+      "seed": null,
+      "event_owner": null
+    }
+  ],
+  "first_player_state_difference": [
+    {
+      "week": [
+        0,
+        5
+      ],
+      "saved": "gen2-saved-00000000000040138000000000000008",
+      "checkpoint": "625a4a83784842c9e50cdf3e66bedf07cd0d72a536e80b8df14a2b5b00e50a96",
+      "player_state": "c7294cc5cadf92745f86ca8ad4a18d3ed1070dd706e51307b08d83e752b77a95",
+      "attribute_state": "2607be0e4f8c5a161c77c3a9ca48b00477cce30d7c1a352faf68133bbf5c5895",
+      "seed": 231,
+      "event_owner": null
+    },
+    {
+      "week": [
+        0,
+        5
+      ],
+      "saved": "gen2-saved-00000000000040178000000000000008",
+      "checkpoint": "0ba002ea89bb1628299e66b705264ff758eacc6b22d1d05f5e849f0c32ae9702",
+      "player_state": "58d113620ab52b4712ecc8e1692a09aa434d724934117d7c2e26386f1df47cf6",
+      "attribute_state": "350799b4a2b7313f419912b0fa7e8ed1ed8c38708a1a1994e69ad508150a90cf",
+      "seed": 231,
+      "event_owner": null
+    }
+  ],
+  "match_seeds_equal": true,
+  "matches_with_different_context": 0,
+  "matches_with_different_participants": 0,
+  "matches_with_different_health": 0,
+  "matches_with_different_rally_counts": 0,
+  "same_participant_matches_with_different_rally_counts": 0,
+  "rallies": [
+    565,
+    565
+  ],
+  "replay_commands_per_arm": 14
+}

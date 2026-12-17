@@ -129,6 +129,9 @@ def _independent_draft(path, run, branch, physical_slot, configured):
             NativeAvailabilityDecision(player_id=first, status="declined", signed_decision_fingerprint="a" * 64),
             NativeAvailabilityDecision(player_id=second, status="accepted_and_available", signed_decision_fingerprint="b" * 64),
         ))
+        if signed:
+            availability = _verify_candidate_evidence(authority, evidence)
+            assert tuple(row.status for row in availability.decisions) == ("declined", "accepted_and_available")
         inputs = {
             "authority": authority, "field": evidence.field, "current": anchor, "expected": anchor, "canonical_order": evidence.order,
             "withdrawn_cutoff": evidence.withdrawn_cutoff, "qualification_start": evidence.qualification_start,
@@ -207,7 +210,9 @@ def _independent_draft(path, run, branch, physical_slot, configured):
                 availability.decisions[0].model_copy(update={"status": "accepted_and_available"}), availability.decisions[1],
             )}),
             availability.model_copy(update={"decisions": (
-                availability.decisions[0], availability.decisions[1].model_copy(update={"signed_decision_fingerprint": "a" * 64}),
+                availability.decisions[0], availability.decisions[1].model_copy(update={
+                "signed_decision_fingerprint": availability.decisions[0].signed_decision_fingerprint,
+            }),
             )}),
         ):
             with pytest.raises(ValueError, match="availability"):
@@ -225,6 +230,89 @@ def _independent_draft(path, run, branch, physical_slot, configured):
             })})
         print(json.dumps({"anchor": anchor.fingerprint, "selected": second, "head": head[0],
                           "signed_freeze": signed.signed_activation_fingerprint if signed else None}))
+
+def _verify_candidate_evidence(authority, evidence):
+    from dataclasses import replace
+
+    from beta_engine.experiment_gen2.native_lucky_loser_evidence import (
+        CandidateAvailability,
+        CandidateFactIdentity,
+        CandidatePins,
+        CandidateResponse,
+        CandidateStatement,
+        EvidencePin,
+        verified_candidate_prefix,
+    )
+
+    def identity(candidate):
+        return CandidateFactIdentity(
+            anchor_fingerprint=evidence.anchor.fingerprint,
+            freeze_activation_fingerprint=evidence.freeze_activation.signed_activation_fingerprint,
+            player_id=candidate.player_id, priority_ordinal=candidate.priority_ordinal,
+            owned_elimination_result_fingerprint=candidate.elimination_result_fingerprint,
+            observed_global_slot=evidence.anchor.saved_slot_cursor,
+            first_main_global_slot=authority.canonical_binding.schedule.main[0],
+        )
+
+    def pin(payload):
+        return EvidencePin(issuer_id=payload.issuer_id, statement_fingerprint=payload.fingerprint,
+                           source_receipt_fingerprint=payload.source_receipt_fingerprint)
+
+    first = CandidateResponse(identity=identity(evidence.order.candidates[0]), issuer_id="fixture-player-ai",
+                              source_receipt_fingerprint="1" * 64, decision="declined_exact_offer")
+    willing = CandidateResponse(identity=identity(evidence.order.candidates[1]), issuer_id="fixture-player-ai",
+                                source_receipt_fingerprint="2" * 64, decision="accepted_exact_offer")
+    available = CandidateAvailability(identity=willing.identity, issuer_id="fixture-scheduler",
+                                      source_receipt_fingerprint="3" * 64, state="available")
+    rows = (CandidateStatement(response=first), CandidateStatement(response=willing, availability=available))
+    trusted = (CandidatePins(response=pin(first)), CandidatePins(response=pin(willing), availability=pin(available)))
+
+    def verify(statements=rows, pins=trusted, current=evidence):
+        return verified_candidate_prefix(authority=authority, current=current, statements=statements,
+                                         authenticated_pins=pins)
+
+    proved = verify()
+    assert verify() == proved
+    for partial, partial_pins in (
+        (CandidateStatement(response=willing), CandidatePins(response=pin(willing))),
+        (CandidateStatement(availability=available), CandidatePins(availability=pin(available))),
+        (CandidateStatement(), CandidatePins()),
+    ):
+        with pytest.raises(ValueError, match="remain unverified"):
+            verify((rows[0], partial), (trusted[0], partial_pins))
+    with pytest.raises(ValueError, match="unpin"):
+        verify(rows, (trusted[0], CandidatePins(response=pin(willing))))
+    with pytest.raises(ValueError, match="same ordered prefix"):
+        verify((rows[1],), trusted)
+    with pytest.raises(ValueError, match="another exact candidate"):
+        verify((rows[1],), (trusted[1],))  # unknown earlier player cannot be skipped
+    with pytest.raises(ValueError, match="activated Main Freeze"):
+        verify(current=replace(evidence, freeze_activation=None))
+    for override in (
+        {"observed_global_slot": willing.identity.observed_global_slot + 1},
+        {"first_main_global_slot": willing.identity.first_main_global_slot + 1},
+        {"freeze_activation_fingerprint": "0" * 64}, {"anchor_fingerprint": "0" * 64},
+        {"owned_elimination_result_fingerprint": "0" * 64}, {"priority_ordinal": 1},
+    ):
+        altered = available.model_copy(update={"identity": available.identity.model_copy(update=override)})
+        with pytest.raises(ValueError, match="another exact candidate"):
+            verify((rows[0], CandidateStatement(response=willing, availability=altered)),
+                   (trusted[0], CandidatePins(response=pin(willing), availability=pin(altered))))
+    reuse = available.model_copy(update={"source_receipt_fingerprint": willing.source_receipt_fingerprint})
+    with pytest.raises(ValueError, match="reused"):
+        verify((rows[0], CandidateStatement(response=willing, availability=reuse)),
+               (trusted[0], CandidatePins(response=pin(willing), availability=pin(reuse))))
+    changed_issuer = willing.model_copy(update={"issuer_kind": "administrator"})
+    with pytest.raises(ValueError, match="player_ai"):
+        verify((rows[0], CandidateStatement(response=changed_issuer, availability=available)),
+               (trusted[0], CandidatePins(response=pin(changed_issuer), availability=pin(available))))
+    top_willing = first.model_copy(update={"decision": "accepted_exact_offer"})
+    top_available = available.model_copy(update={"identity": first.identity, "source_receipt_fingerprint": "4" * 64})
+    with pytest.raises(ValueError, match="first explicitly accepted"):
+        verify((CandidateStatement(response=top_willing, availability=top_available), rows[1]),
+               (CandidatePins(response=pin(top_willing), availability=pin(top_available)), trusted[1]))
+    return proved
+
 
 if __name__ == "__main__":
     _independent_draft(*sys.argv[1:4], int(sys.argv[4]), bool(int(sys.argv[5])))

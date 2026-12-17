@@ -120,3 +120,27 @@ not a frontend or scheduler capability. No signed LL willingness or travel
 decision is invented; the acceptance prefix remains unavailable on ordinary
 runs. Any caller proposing a live revision must obtain that independent
 evidence and implement append/replay activation before exposing a command.
+
+## Candidate facts: detached proof, not an operator command
+
+Master §15.8 gives player AI the willingness decision and requires actual
+availability. Manual entry and Reserve Wild Card authority do not license an
+Admin to make a post-loss LL response. Consequently there is no product
+issuer, submit route or Ledger write for this iteration.
+
+The internal verifier builds an availability prefix from independently pinned
+statements of the Player AI source and the actual scheduling source. Both must
+name the exact Q loss, candidate priority, Saved repair anchor, Freeze
+activation, observation slot and intended first Main slot. A positive row
+needs two separately sourced receipts: explicit acceptance of this exact offer
+**and** actual availability. Willingness to stay as a reserve is not acceptance. Being
+ranked, not being seen in another draw, or proving only one statement is not
+enough. Earlier candidates must have factual decline/unavailability; never
+skip an unknown candidate. Evidence that is unpinned, reused, from a different
+slot/position, or asserting Admin as the issuer fails closed. A refusal here
+is not a confirmed commitment, absence, sanction or ranking event.
+
+The test uses actual signed Q and Freeze data in a generated career, with
+synthetic stand-ins for the independently authenticated factual receipts.
+Production still needs real issuers and a trust/persistence boundary; the
+offline verifier cannot authenticate a digest supplied by an outside payload.

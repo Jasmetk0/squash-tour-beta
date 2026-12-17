@@ -629,6 +629,10 @@ def verify_live_sources(runtime, pilot, chain):
             raise G2IntegrityError("Synthetic Q/Main adoption lacks its authenticated review receipt")
         request = receipt.request.get("command")
         selected = _draw_participants(binding)
+        from beta_engine.experiment_gen2 import native_auto_entry
+        if isinstance(spec, native_auto_entry.AutoQMainSpec):
+            native_auto_entry.verify_draw_receipt(runtime, spec, binding, receipt, selected)
+            continue
         try:
             intent = _read_adoption(spec, request.get("data") if isinstance(request, dict) else None)
         except ValueError as exc:
@@ -710,7 +714,7 @@ class NativeQMainService(CalendarTourService):
             run_id=state.run_id, branch_id=state.branch_id, event_id=spec.edition_id,
             ranking_week=state.week, ranking_snapshot=state.rankings[-1], adopted_by_command_id=command.command_id,
         )
-        schedule, shape = spec.schedule(), spec.shape
+        schedule = spec.schedule()
         applications = tuple(
             TournamentEntryApplication(
                 application_id=f"{spec.edition_id}:{player}", run_id=state.run_id,
@@ -720,32 +724,8 @@ class NativeQMainService(CalendarTourService):
             )
             for player in players
         )
-        field = TournamentEntryFieldResolver.build_initial(
-            authority=ranking, applications=applications,
-            capacity=TournamentEntryFieldCapacity.for_main_entrant_count(
-                main_entrant_count=shape.main_entrants,
-                qualification_draw_size=shape.qualification_entrants,
-                qualifier_spots=shape.qualifier_spots,
-            ),
-        )
-        inputs = TournamentDrawInputAuthorityBuilder.build(
-            authority=ranking, field=field, field_sequence=1, command_id=command.command_id,
-            draw_seed=spec.seed, schema_version=shape.draw_input_schema,
-            main_seed_count=shape.standard_main_seeds, qualification_seed_count=None,
-        )
-        draw = TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id=command.command_id)
-        plan = freeze_knockout_feeder_plan(
-            source=FaxReferencePlayerDraw(
-                schema_version=spec.source_schema,
-                run_package_state_fingerprint=runtime.cp.competition_root.package_fingerprint,
-                calendar_projection_fingerprint=spec.fingerprint,
-                source_event=spec.source_event(), draw_input=inputs, draw=draw,
-            ),
-            source_saved_revision_id=runtime.head_id, source_saved_content_hash=runtime.head_root,
-            calendar=spec.week.calendar,
-        )
-        binding = NativeCanonicalDrawBinding.from_plan(plan, schedule)
-        adopted = edition_from_saved_plan(plan, binding, spec.week, spec.announcement_week, command.command_id)
+        field = build_field(spec, ranking, applications)
+        adopted, detail = bind_draw(runtime, spec, command, ranking, field)
         if promotion is None:
             editions = (*state.editions, adopted)
         else:
@@ -755,7 +735,44 @@ class NativeQMainService(CalendarTourService):
             "action": command.action,
             "command_id": command.command_id,
             "manual_save_required": True,
-            "adopted_source_plan_fingerprint": plan.fingerprint,
-            "approved_field": field.model_dump(mode="json"),
-            "draw": draw.model_dump(mode="json"),
+            **detail,
         }
+
+
+def build_field(spec, ranking, applications):
+    shape = spec.shape
+    return TournamentEntryFieldResolver.build_initial(
+        authority=ranking, applications=applications,
+        capacity=TournamentEntryFieldCapacity.for_main_entrant_count(
+            main_entrant_count=shape.main_entrants,
+            qualification_draw_size=shape.qualification_entrants,
+            qualifier_spots=shape.qualifier_spots,
+        ),
+    )
+
+
+def bind_draw(runtime, spec, command, ranking, field):
+    schedule, shape = spec.schedule(), spec.shape
+    inputs = TournamentDrawInputAuthorityBuilder.build(
+        authority=ranking, field=field, field_sequence=1, command_id=command.command_id,
+        draw_seed=spec.seed, schema_version=shape.draw_input_schema,
+        main_seed_count=shape.standard_main_seeds, qualification_seed_count=None,
+    )
+    draw = TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id=command.command_id)
+    plan = freeze_knockout_feeder_plan(
+        source=FaxReferencePlayerDraw(
+            schema_version=spec.source_schema,
+            run_package_state_fingerprint=runtime.cp.competition_root.package_fingerprint,
+            calendar_projection_fingerprint=spec.fingerprint,
+            source_event=spec.source_event(), draw_input=inputs, draw=draw,
+        ),
+        source_saved_revision_id=runtime.head_id, source_saved_content_hash=runtime.head_root,
+        calendar=spec.week.calendar,
+    )
+    binding = NativeCanonicalDrawBinding.from_plan(plan, schedule)
+    adopted = edition_from_saved_plan(plan, binding, spec.week, spec.announcement_week, command.command_id)
+    return adopted, {
+        "adopted_source_plan_fingerprint": plan.fingerprint,
+        "approved_field": field.model_dump(mode="json"),
+        "draw": draw.model_dump(mode="json"),
+    }

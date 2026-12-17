@@ -5,9 +5,10 @@ a third-party package, a path supplied by a caller or an external release.
 """
 
 import json
+import re
 import sqlite3
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from beta_engine.application.run_calendar_initial_pool_preview_service import (
@@ -33,7 +34,10 @@ TOUR = "synthetic-w52-w4-v1"
 SECOND_DRAW = "synthetic-w52-two-round-q-v1"
 PADDED_DRAW = "synthetic-w52-padded-qmain-v1"
 CAMPAIGN = "synthetic-w52-reviewed-campaign-v1"
+AUTO_ENTRY = "synthetic-w52-auto-entry-v1"
 CAMPAIGN_SCOPE = "native_qmain_reviewed_campaign.v1"
+PLAN_PREFIX = "synthetic-w52-plan-v1-"
+_PLAN = re.compile(PLAN_PREFIX + r"([sx])([0-9]{2})-([sx])([0-9]{2})")
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,6 +56,12 @@ class ReviewedTourProfile:
     point_table: tuple[tuple[str, int], ...]
     main_seed_count: int | None = None
     input_version: int = 2
+    campaign_windows: tuple[tuple[int, bool], ...] = ()
+    auto_entry: bool = False
+
+    @property
+    def campaign(self):
+        return self.key == CAMPAIGN or bool(self.campaign_windows)
 
     @property
     def generation(self):
@@ -60,7 +70,10 @@ class ReviewedTourProfile:
         )
 
     def capability(self):
-        if self.key == CAMPAIGN:
+        if self.auto_entry:
+            return {"id": self.key, "kind": "tour", "label": self.label, "edition_id": self.edition_id,
+                    "auto_entry": True, "source_fingerprint": package(self).source_fingerprint}
+        if self.campaign:
             document = package(self)
             graph = _read_edition_document(document.entities, self.clock, document.explicit_scope)
             return {"id": self.key, "kind": "tour", "label": self.label,
@@ -110,9 +123,19 @@ REVIEWED = {
 }
 
 
+REVIEWED[AUTO_ENTRY] = replace(
+    REVIEWED[SECOND_DRAW], key=AUTO_ENTRY, label="Synthetic W52 automatic Entry · reviewed Edition",
+    edition_id="synthetic-automatic-entry", population=72, auto_entry=True,
+)
+
+
 def package(profile=None):
     if profile is None:
         profile = REVIEWED[TOUR]
+    if profile.auto_entry:
+        from beta_engine.experiment_gen2.native_auto_entry import reviewed_package
+
+        return reviewed_package(profile.clock)
     kind = f"native_qmain_edition.v{profile.input_version}"
     scope = "native_qmain_edition"
     calendar = profile.clock.to_metadata()
@@ -121,11 +144,11 @@ def package(profile=None):
     geometry = {"main_entrants": main, "qualification_entrants": qualifying, "qualifier_spots": winners}
     if profile.main_seed_count is not None:
         geometry["main_seed_count"] = profile.main_seed_count
-    if profile.key == CAMPAIGN:
+    if profile.campaign:
         entities = []
-        for week in (4, 8):
+        for week, crosses in profile.campaign_windows or ((4, False), (8, True)):
             for member in ("a", "b"):
-                cross = week == 8 and member == "b"
+                cross = crosses and member == "b"
                 version = 3 if cross else 2
                 edition = f"synthetic-reviewed-w{week:02d}-{member}"
                 source_kind = f"native_qmain_edition.v{version}"
@@ -174,12 +197,34 @@ PROFILES = (
 )
 
 
+def resolve_profile(key):
+    """Resolve immutable catalogue keys, never a package path or custom rules."""
+    static = REVIEWED.get(key)
+    if static is not None:
+        return static
+    plan = _PLAN.fullmatch(key) if isinstance(key, str) else None
+    if plan is None:
+        raise ValueError("This configured native profile is unavailable")
+    first_template, first_week, second_template, second_week = plan.groups()
+    windows = ((int(first_week), first_template == "x"), (int(second_week), second_template == "x"))
+    if any(not 4 <= week <= 52 - cross for week, cross in windows):
+        raise ValueError("Choose weeks 4–52; a next-week Main must stay inside the season")
+    profile = replace(
+        REVIEWED[CAMPAIGN], key=key, edition_id=key, campaign_windows=windows,
+        label=f"Reviewed W52 calendar · W{first_week} and W{second_week}",
+    )
+    document = package(profile)
+    if windows[0][0] >= windows[1][0]:
+        raise ValueError("Review weeks must be in chronological order")
+    # Identical fixture recognition and spacing proof used during native replay.
+    _read_edition_document(document.entities, profile.clock, document.explicit_scope)
+    return profile
+
+
 def opening(destination, name, key, *, confirmation=None):
     if key is None:
         return create_empty(destination, name=name, confirmation=confirmation)
-    profile = REVIEWED.get(key)
-    if profile is None:
-        raise ValueError("This configured native profile is unavailable")
+    profile = resolve_profile(key)
     return create(destination, name=name, clock=profile.clock, generation=profile.generation,
                   edition_package=package(profile), confirmation=confirmation)
 
@@ -196,9 +241,7 @@ def inspect_identity(path: Path, name: str, key: str | None):
         (EMPTY_SCHEMA, EMPTY_CREATION, "native_manual_origin") if key is None
         else (NATIVE_SCHEMA, NATIVE_CREATION, "native_creation")
     )
-    profile = REVIEWED.get(key) if key is not None else None
-    if key is not None and profile is None:
-        raise ValueError("Unrecognized managed profile")
+    profile = resolve_profile(key) if key is not None else None
     try:
         # Creation publishes a completely closed/checkpointed staging file.
         # Opening that verified private staging name normally would create WAL
@@ -232,7 +275,7 @@ def inspect_identity(path: Path, name: str, key: str | None):
             if profile is not None:
                 source = origin["edition_package"]
                 expected_package = package(profile)
-                if profile.key == CAMPAIGN:
+                if profile.campaign or profile.auto_entry:
                     graph = _read_edition_document(expected_package.entities, profile.clock, expected_package.explicit_scope)
                     matches = source == _edition_evidence(expected_package, graph)
                 else:

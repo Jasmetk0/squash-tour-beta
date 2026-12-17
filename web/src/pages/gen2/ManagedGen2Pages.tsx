@@ -5,12 +5,16 @@ import { Link, useParams } from 'react-router-dom'
 import {
   cancelManagedRunReservation, confirmManagedRun, listManagedPending, listManagedRuns, managedBranchPage, managedCapability,
   managedCapabilityKey, managedPage, managedPendingKey, managedRunsKey, previewManagedRun,
+  isManagedPlanKey, managedPlanProfile,
   type CreateConfirm, type ManagedProfile, type ManagedRun,
 } from '../../api/gen2Managed'
 import {inspectManagedBranches, managedBranchesKey} from '../../api/gen2ManagedFork'
 import { newCommandId } from '../../admin/branchSimulation'
 import { PageIntro, SectionCard } from '../../components/RunScopedUi'
 import { useLanguage } from '../../i18n/LanguageContext'
+import {
+  ManagedCalendarPlan, calendarPlanKey, clearCalendarPlan, hasCalendarPlan, plannerId, readCalendarPlan, storeCalendarPlan,
+} from './ManagedCalendarPlan'
 import { ManagedManualCareer } from './ManagedManualCareer'
 import { ManagedTourCareer } from './ManagedTourCareer'
 import { useManagedOperation } from './managedOperation'
@@ -36,11 +40,13 @@ function RunRow({ run, cs }: { run: ManagedRun; cs: boolean }): JSX.Element {
   </li>
 }
 
-function CreateCareer({profiles, created}: {profiles: ManagedProfile[]; created:(run: ManagedRun) => void}): JSX.Element {
+function CreateCareer({profiles, authoring, created}: {profiles: ManagedProfile[]; authoring: boolean; created:(run: ManagedRun) => void}): JSX.Element {
   const cs = useLanguage().language === 'cs'
   const [initial] = useState(readPendingManagedCreation)
   const [name, setName] = useState(initial.review?.display_name ?? '')
-  const [profileId, setProfileId] = useState(initial.review?.profile_id ?? profiles[0]?.id ?? '')
+  const [profileId, setProfileId] = useState(initial.review?.profile_id
+    ?? (authoring && hasCalendarPlan() ? plannerId : profiles[0]?.id) ?? '')
+  const [plan, setPlan] = useState(readCalendarPlan)
   const [review, setReview] = useState<CreateConfirm | undefined>(initial.review)
   const [attempted, setAttempted] = useState(Boolean(initial.review))
   const [notice, setNotice] = useState<string>()
@@ -48,8 +54,13 @@ function CreateCareer({profiles, created}: {profiles: ManagedProfile[]; created:
   const client = useQueryClient()
   const operation = useManagedOperation()
   const profile = profiles.find(candidate => candidate.id === profileId)
-  const reviewedProfile = profiles.find(candidate => candidate.id === review?.profile_id)
-  const blocked = initial.incompatible || (review !== undefined && reviewedProfile === undefined)
+  const editingPlan = authoring && profileId === plannerId
+  const selectedKey = editingPlan ? calendarPlanKey(plan) : profile?.id
+  const exactKey = review?.profile_id ?? ''
+  const exact = usePlanProfile(exactKey, authoring)
+  const exactPending = authoring && isManagedPlanKey(exactKey) && exact.isPending
+  const reviewedProfile = profiles.find(candidate => candidate.id === exactKey) ?? exact.data
+  const blocked = initial.incompatible || (review !== undefined && reviewedProfile === undefined && !exactPending)
 
   function updateName(value: string) {
     setName(value)
@@ -77,7 +88,8 @@ function CreateCareer({profiles, created}: {profiles: ManagedProfile[]; created:
       {pending.isSuccess && <ul>{pending.data.map(item => {
         const configuration = profiles.find(candidate => candidate.id === item.profile_id)
         return <li key={item.command_id}>
-          <span>{configuration?.label ?? (cs ? 'Konfigurace není dostupná' : 'Configuration unavailable')}</span>{' '}
+          <span>{configuration?.label ?? (isManagedPlanKey(item.profile_id) ? item.profile_id
+            : cs ? 'Konfigurace není dostupná' : 'Configuration unavailable')}</span>{' '}
           <button type="button" disabled={operation.busy || Boolean(review)} onClick={() => loadPending(item)}>
             {cs ? 'Zkontrolovat žádost' : 'Review pending creation for'} {item.display_name}
           </button>
@@ -87,8 +99,8 @@ function CreateCareer({profiles, created}: {profiles: ManagedProfile[]; created:
     <SectionCard title={cs ? 'Nová kariéra Gen II' : 'New Gen II career'}>
     <form onSubmit={event => {
       event.preventDefault()
-      if (!profile || !name.trim() || review || attempted || blocked) return
-      void operation.run(signal => previewManagedRun({display_name: name.trim(), profile_id: profile.id}, signal),
+      if (!selectedKey || !name.trim() || review || attempted || blocked) return
+      void operation.run(signal => previewManagedRun({display_name: name.trim(), profile_id: selectedKey}, signal),
         data => setReview({...data, command_id: newCommandId()}))
     }}>
       <label htmlFor="managed-gen2-run-name">{cs ? 'Název Runu' : 'Run name'}</label>
@@ -100,16 +112,36 @@ function CreateCareer({profiles, created}: {profiles: ManagedProfile[]; created:
         setReview(undefined)
         operation.clearError()
       }}>
-        {!profile && profileId && <option value={profileId} disabled>{cs ? 'Konfigurace není dostupná' : 'Configuration unavailable'}</option>}
+        {!profile && !editingPlan && profileId && <option value={profileId} disabled>{reviewedProfile?.label
+          ?? (cs ? 'Konfigurace není dostupná' : 'Configuration unavailable')}</option>}
         {profiles.map(item => <option value={item.id} key={item.id}>{item.label}</option>)}
+        {authoring && <option value={plannerId}>{cs ? 'Sestavit ověřený kalendář' : 'Compose a reviewed calendar'}</option>}
       </select>
-      <button type="submit" disabled={!name.trim() || !profile || operation.busy || Boolean(review) || attempted || blocked}>
+      {editingPlan && <>
+        <ManagedCalendarPlan plan={plan} changed={value => {
+          setPlan(value)
+          setReview(undefined)
+          setNotice(undefined)
+          operation.clearError()
+        }} disabled={operation.busy || attempted || Boolean(review) || blocked} cs={cs} />
+        <button type="button" disabled={operation.busy || attempted || Boolean(review) || blocked} onClick={() => {
+          try {
+            storeCalendarPlan(plan)
+            setNotice(cs ? 'Návrh je uložený v této kartě. Nevytvořil kariéru ani turnaje.'
+              : 'Draft kept in this tab. No career or tournaments were created.')
+          } catch {
+            setNotice(cs ? 'Návrh nelze v této kartě uložit.' : 'The draft could not be kept in this tab.')
+          }
+        }}>{cs ? 'Nastavit později' : 'Set up later'}</button>
+      </>}
+      <button type="submit" disabled={!name.trim() || !selectedKey || operation.busy || Boolean(review) || attempted || blocked}>
         {cs ? 'Zkontrolovat vytvoření kariéry' : 'Review career creation'}
       </button>
     </form>
     {blocked && <p role="alert">{cs
       ? 'Rozpracovanou žádost nelze bezpečně načíst pro aktuální konfiguraci. Nové vytváření je v této kartě zablokované.'
       : 'The pending request cannot be safely read for the current configuration. Further creation is blocked in this tab.'}</p>}
+    {exactPending && <p role="status">{cs ? 'Ověřuji přesný kalendář…' : 'Checking the exact calendar…'}</p>}
     {review && <div aria-label={cs ? 'Kontrola vytvoření' : 'Creation review'}>
       <p>{review.display_name} · {reviewedProfile?.label ?? (cs ? 'Konfigurace není dostupná' : 'Configuration unavailable')}</p>
       {reviewedProfile ? <p>{reviewedProfile.kind === 'manual'
@@ -137,6 +169,7 @@ function CreateCareer({profiles, created}: {profiles: ManagedProfile[]; created:
           return confirmManagedRun(review, signal)
         }, run => {
           clearPendingManagedCreation(review)
+          if (isManagedPlanKey(review.profile_id)) clearCalendarPlan()
           setReview(undefined)
           setAttempted(false)
           setName('')
@@ -185,7 +218,7 @@ export function ManagedGen2CatalogPage(): JSX.Element {
       {created?.branch_id && <p role="status">
         <Link to={managedBranchPage(created.run_id, created.branch_id)}>{cs ? 'Otevřít právě vytvořenou kariéru' : 'Open newly created career'}</Link>
       </p>}
-      <CreateCareer profiles={capability.data.profiles} created={run => {
+      <CreateCareer profiles={capability.data.profiles} authoring={capability.data.calendar_authoring === true} created={run => {
         setCreated(run)
         void client.invalidateQueries({queryKey: managedRunsKey})
       }} />
@@ -203,6 +236,15 @@ export function ManagedGen2CatalogPage(): JSX.Element {
   </section>
 }
 
+function usePlanProfile(key: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['managed-gen2-calendar-profile', key],
+    enabled: enabled && isManagedPlanKey(key),
+    queryFn: ({signal}) => managedPlanProfile(key, signal),
+    retry: false,
+  })
+}
+
 export function ManagedGen2CareerPage(): JSX.Element {
   const cs = useLanguage().language === 'cs'
   const {nativeRunId, nativeBranchId} = useParams()
@@ -211,7 +253,10 @@ export function ManagedGen2CareerPage(): JSX.Element {
   const runs = useQuery({queryKey: managedRunsKey, queryFn: ({signal}) => listManagedRuns(signal), enabled, retry: false})
   const career = runs.isSuccess ? runs.data.find(run =>
     run.status === 'ready' && run.run_id === nativeRunId && run.branch_id) : undefined
-  const profile = capability.data?.profiles.find(item => item.id === career?.profile_id)
+  const exactKey = career?.profile_id ?? ''
+  const authoring = capability.data?.calendar_authoring === true
+  const exact = usePlanProfile(exactKey, authoring)
+  const profile = capability.data?.profiles.find(item => item.id === exactKey) ?? exact.data
   const tour = profile?.kind === 'tour' && career?.branch_id
   const manualBranchHistory = profile?.kind === 'manual' && capability.data?.manual_history === true
   const hasDirectory = Boolean(tour || manualBranchHistory)
@@ -228,7 +273,9 @@ export function ManagedGen2CareerPage(): JSX.Element {
   const exactPrimary = career?.branch_id === nativeBranchId
   const selectedBranch = directory.isSuccess ? directory.data.branches.find(item => item.branch_id === nativeBranchId) : undefined
   const mayOpen = exactPrimary || Boolean(hasDirectory && selectedBranch)
-  const loading = capability.isPending || (enabled && runs.isPending) || Boolean(hasDirectory && !exactPrimary && directory.isPending)
+  const loading = capability.isPending || (enabled && runs.isPending)
+    || (authoring && isManagedPlanKey(exactKey) && exact.isPending)
+    || Boolean(hasDirectory && !exactPrimary && directory.isPending)
 
   return <section className="panel">
     <PageIntro title={career?.display_name ?? (cs ? 'Kariéra Gen II' : 'Gen II career')} subtitle={cs

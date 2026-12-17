@@ -51,7 +51,7 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourEdition
 from beta_engine.domain.tournaments.calendar_tour_bootstrap import initial_tour
-from beta_engine.experiment_gen2 import native_qmain
+from beta_engine.experiment_gen2 import native_auto_entry, native_qmain
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
@@ -61,7 +61,7 @@ EDITION_SCOPE = "native_tour_edition"
 EDITION_SCOPES = (
     (EDITION_SCOPE,), (native_qmain.SCOPE,), (native_qmain.MIXED_SCOPE,),
     (native_qmain.MIXED_GEOMETRY_SCOPE,), (native_qmain.MIXED_CAMPAIGN_SCOPE,),
-    (native_qmain.PADDED_PAIR_SCOPE,), (native_qmain.REVIEWED_CAMPAIGN_SCOPE,),
+    (native_qmain.PADDED_PAIR_SCOPE,), (native_qmain.REVIEWED_CAMPAIGN_SCOPE,), (native_auto_entry.KIND,),
 )
 
 
@@ -129,6 +129,13 @@ def _snapshot(documents, run_id, branch_id):
 
 
 def _read_edition(entity, clock):
+    if entity.scope == native_auto_entry.KIND:
+        if entity.entity_kind != native_auto_entry.KIND or entity.entity_schema_version != 1:
+            raise ValueError("Automatic Entry requires its exact versioned owned source")
+        edition = native_auto_entry.AutoQMainSpec.model_validate_json(u_text(entity.payload))
+        if (entity.source_entity_id, edition.week.calendar) != (edition.edition_id, clock):
+            raise ValueError("Automatic Entry source does not own this Run calendar and Edition")
+        return edition
     if entity.scope in (native_qmain.SCOPE, native_qmain.MIXED_SCOPE, native_qmain.MIXED_GEOMETRY_SCOPE,
                         native_qmain.MIXED_CAMPAIGN_SCOPE, native_qmain.PADDED_PAIR_SCOPE, native_qmain.REVIEWED_CAMPAIGN_SCOPE):
         if entity.entity_kind == native_qmain.KIND and entity.entity_schema_version == 1:

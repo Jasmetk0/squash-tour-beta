@@ -1,6 +1,8 @@
 """Construct an initial Tour without opening a persistence service."""
 
-from beta_engine.domain.rankings.calendar_official import calculate_calendar_official_ranking
+from beta_engine.domain.rankings.calendar_official import (
+    calculate_calendar_official_ranking,
+)
 from beta_engine.domain.rankings.official import OfficialRankingPolicy
 from beta_engine.domain.tournaments.calendar_tour import (
     CalendarTourPolicy,

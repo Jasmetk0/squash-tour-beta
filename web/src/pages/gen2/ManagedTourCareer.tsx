@@ -11,7 +11,7 @@ import {
 } from '../../api/gen2ManagedFork'
 import {
   executeManagedTour, inspectManagedTour, previewManagedRestore, previewManagedTour, restoreManagedTour, saveManagedTour,
-  type ManagedRestoreReview, type ManagedSavedRow, type ManagedSavedSelection, type ManagedTour,
+  type AutoEntryStage, type ManagedRestoreReview, type ManagedSavedRow, type ManagedSavedSelection, type ManagedTour,
 } from '../../api/gen2ManagedTour'
 import {SectionCard} from '../../components/RunScopedUi'
 import {useLanguage} from '../../i18n/LanguageContext'
@@ -19,13 +19,21 @@ import {useManagedOperation} from './managedOperation'
 import {ManagedSavedHistory} from './ManagedSavedHistory'
 import {ManagedEditionDrafts} from './ManagedEditionDrafts'
 
-type ManagedAction = Extract<TourAction, 'transition' | 'season-transition' | 'create-edition' | 'next-slot' | 'confirm-result'>
+type ManagedAction = Extract<TourAction, 'transition' | 'season-transition' | 'create-edition' | 'next-slot' | 'confirm-result' | 'resolve-live-entry'>
 const actionLabels: Record<ManagedAction, readonly [string, string]> = {
   transition: ['Posunout týden', 'Advance week'],
   'season-transition': ['Převést sezónu', 'Transition season'],
   'create-edition': ['Převzít přihlášky a los', 'Adopt ranked field and draw'],
   'next-slot': ['Odehrát slot', 'Play slot'],
+  'resolve-live-entry': ['Zpracovat automatické přihlášky', 'Process automatic Entry'],
   'confirm-result': ['Potvrdit výsledek turnaje', 'Confirm tournament result'],
+}
+
+const stageLabels: Record<AutoEntryStage, readonly [string, string]> = {
+  announce:['Naplánovat turnaj před oznámením','Schedule the reviewed Edition'],
+  main:['Zpracovat hlavní přihlášky','Process Main applications'],
+  qualification:['Zpracovat kvalifikační přihlášky','Process Qualification applications'],
+  draw:['Sestavit los z ověřených přihlášek','Draw from verified applications'],
 }
 
 function resultPoints(result: TourResult): number { return result.main_points + result.qualification_points }
@@ -153,7 +161,7 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   const atPairReview = state?.week.week === window?.review_week && state?.week.season_index === window?.season_index
   const admissionAllowed = member ? atPairReview && !editionSeen
     : promotion?.edition_id === target.edition_id ? promotion.state === 'ready_for_entry' : !editionSeen
-  const mayAdopt = Boolean(view?.saved && admissionAllowed && entrants.length === target.entry_count
+  const mayAdopt = Boolean(!profile.auto_entry && view?.saved && admissionAllowed && entrants.length === target.entry_count
     && new Set(entrants).size === entrants.length)
   const mayPlay = Boolean(view?.next_slot?.remaining && !view.next_slot.blockers?.length && !view.next_slot.conflicts?.length
     && view.next_slot.matches.every(match => member
@@ -169,18 +177,27 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   const mayChangeSeason = Boolean(view?.saved && state && atSeasonEnd
     && state.week.season_index + 1 < state.week.calendar.season_count
     && !view.season_transition_blockers.length && !view.next_slot?.remaining)
-  const actionAvailable: Record<ManagedAction, boolean> = {transition: mayAdvance, 'season-transition': mayChangeSeason,
+  const pendingEntry = profile.auto_entry && current?.pendingAutoEntry?.edition_id === target.edition_id
+    ? current.pendingAutoEntry : undefined
+  const automaticResult = profile.auto_entry && current?.autoEntryOutcome?.edition_id === target.edition_id
+    ? current.autoEntryOutcome : undefined
+  const mayResolveEntry = Boolean(view?.saved && pendingEntry)
+  const actionAvailable: Record<ManagedAction, boolean> = {'resolve-live-entry': mayResolveEntry, transition: mayAdvance, 'season-transition': mayChangeSeason,
     'create-edition': mayAdopt, 'next-slot': mayPlay, 'confirm-result': mayConfirm}
 
   function prepare(action: ManagedAction) {
     if (!current || !view || review || restoreReview || forkOpen || !view.checkpoint_fingerprint || !actionAvailable[action]) return
+    const automatic = action === 'resolve-live-entry' ? pendingEntry : undefined
+    if (action === 'resolve-live-entry' && !automatic) return
     const command: TourCommand = {
-      action, command_id:newCommandId(), seed:231, operator_label:'Admin',
+      action, command_id:automatic?.command_id ?? newCommandId(), seed:231, operator_label:'Admin',
       audit_reason:'Explicitly reviewed managed synthetic Gen II Tour operation',
       expected_saved_head:view.saved_head_revision_id, expected_checkpoint_fingerprint:view.checkpoint_fingerprint,
       expected_tour_fingerprint:view.tour_fingerprint, edition_id:action === 'confirm-result' ? target.edition_id : null,
       data:action === 'create-edition' ? {
         schema_version:target.adoption_schema, edition_id:target.edition_id, player_ids:entrants,
+      } : automatic ? {
+        schema_version:target.adoption_schema, edition_id:automatic.edition_id, stage:automatic.stage,
       } : {},
     }
     void operation.run(signal => previewManagedTour(current, command, signal), setReview)
@@ -253,7 +270,8 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
     })
   }
 
-  const label = (action: ManagedAction) => actionLabels[action][cs ? 0 : 1]
+  const label = (action: ManagedAction) => action === 'resolve-live-entry' && pendingEntry
+    ? stageLabels[pendingEntry.stage][cs ? 0 : 1] : actionLabels[action][cs ? 0 : 1]
   return <>
     <p>{profile.label} · Run <code>{run}</code> · Branch <code>{branch}</code></p>
     <button type="button" disabled={operation.busy} onClick={refresh}>{cs ? 'Načíst stav turnaje' : 'Reload tournament state'}</button>
@@ -310,7 +328,16 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
           <summary>{cs ? 'Co brání přechodu sezóny' : 'Season transition blockers'}</summary>
           <ul>{view.season_transition_blockers.map(reason => <li key={reason}>{reason}</li>)}</ul>
         </details>}
-        {(Object.keys(actionLabels) as ManagedAction[]).filter(action => action !== 'season-transition' || atSeasonEnd)
+        {profile.auto_entry && <p>{cs
+          ? 'Přihlášky rozhoduje engine; Admin kontroluje akci, hráče nevybírá.'
+          : 'The engine decides applications; Admin reviews the action without selecting players.'}</p>}
+        {automaticResult?.outcome === 'insufficient_applications' && <p role="status">{cs
+          ? 'Přihlásilo se příliš málo způsobilých hráčů. Los nevznikl; engine žádné přihlášky nedoplnil.'
+          : 'Too few eligible players applied. No draw was made and the engine did not add applicants.'}</p>}
+        {(Object.keys(actionLabels) as ManagedAction[])
+          .filter(action => (action !== 'season-transition' || atSeasonEnd)
+            && (action !== 'resolve-live-entry' || Boolean(profile.auto_entry))
+            && (action !== 'create-edition' || !profile.auto_entry))
           .map(action => <button key={action} type="button"
           disabled={operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen || !actionAvailable[action]} onClick={() => prepare(action)}>
           {cs ? 'Zkontrolovat' : 'Review'}: {label(action)}
@@ -341,7 +368,7 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
         <button type="button" disabled={operation.busy} onClick={() => setRestoreReview(undefined)}>
           {cs ? 'Zrušit obnovu' : 'Cancel Restore'}</button>
       </SectionCard>}
-      {current && <ManagedEditionDrafts tour={current}
+      {current && !profile.auto_entry && <ManagedEditionDrafts tour={current}
         locked={operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen} onPosition={setCurrent} />}
       {fork && <SectionCard title={cs ? 'Nová větev z uložené revize' : 'Fork from a Saved revision'}>
         <p>{cs ? 'Zdrojová větev' : 'Source Branch'} <code>{branch}</code></p>

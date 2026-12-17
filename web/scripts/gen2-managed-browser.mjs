@@ -197,7 +197,52 @@ try {
     await click('a', 'Open newly created career')
     await text('Saved players: 0. Draft players: 0.')
     assert.deepEqual(observed, ['/admin/gen2/runs/confirm'])
-  } else if (['tour-campaign', 'tour-campaign-reopen'].includes(phase)) {
+  } else if (['tour-auto-entry', 'tour-auto-entry-reopen'].includes(phase)) {
+    const execute = async action => {
+      await click('button', 'Review: ' + action)
+      await click('button', 'Execute tournament command')
+      await text('Command executed in the Working Draft.')
+    }
+    const save = async week => {
+      await click('button', 'Save tournament career')
+      await text(`S1 · W${week} · Saved`)
+    }
+    const advance = async week => { await execute('Advance week'); await save(week) }
+    if (phase === 'tour-auto-entry') {
+      await fill('Run name', name)
+      await choose('Career configuration', 'Synthetic W52 automatic Entry · reviewed Edition')
+      await click('button', 'Review career creation')
+      await click('button', 'Confirm career creation')
+      await click('a', 'Open newly created career')
+      await text('S1 · W1 · Saved')
+      await text('The engine decides applications; Admin reviews the action without selecting players.')
+      assert(await expr(() => !document.body.innerText.includes('Adopt ranked field and draw')))
+      await execute('Schedule the reviewed Edition')
+      await save(1)
+      for (const week of [2,3,4]) await advance(week)
+      await execute('Process Main applications')
+      await save(4)
+      await advance(5)
+      await execute('Process Qualification applications')
+      await save(5)
+      await advance(6)
+      await execute('Draw from verified applications')
+      await save(6)
+      await advance(7)
+      for (const slot of [1,2,3,4]) {
+        await text('Next slot ' + slot)
+        await execute('Play slot')
+      }
+      await save(7)
+      await execute('Confirm tournament result')
+      await save(7)
+      await advance(8)
+    } else await click('a', 'Open ' + name)
+    await text('S1 · W8 · Saved')
+    await text('Saved ranking')
+    await text('Played matches: 6')
+    if (phase.endsWith('reopen')) assert.deepEqual(observed, [])
+  } else if (['tour-campaign', 'tour-campaign-reopen', 'tour-calendar', 'tour-calendar-reopen'].includes(phase)) {
     const execute = async action => {
       await click('button', 'Review: ' + action)
       await click('button', 'Execute tournament command')
@@ -229,60 +274,75 @@ try {
       await save(review)
       return names.slice(0,7)
     }
-    if (phase === 'tour-campaign') {
+    const calendar = phase.startsWith('tour-calendar')
+    const firstWeek = calendar ? 5 : 4
+    const secondWeek = calendar ? 10 : 8
+    if (!phase.endsWith('reopen')) {
+      if (calendar) {
+        await choose('Career configuration', 'Compose a reviewed calendar')
+        await fill('Qualification week 1', String(firstWeek))
+        await click('button', 'Set up later')
+        await text('Draft kept in this tab. No career or tournaments were created.')
+        assert.deepEqual(observed, [])
+        await visit('/admin/gen2')
+        await browser.until('private draft restored', () => expr(expected =>
+          document.querySelector('#managed-plan-week-0')?.value === expected, String(firstWeek)), 20000)
+        await text('No native careers.')
+        await fill('Qualification week 2', String(secondWeek))
+      } else {
+        await choose('Career configuration', 'Synthetic W52 reviewed campaign · four Editions')
+      }
       await fill('Run name', name)
-      await choose('Career configuration', 'Synthetic W52 reviewed campaign · four Editions')
       await click('button', 'Review career creation')
       await text('shared-qualification.v1')
       await click('button', 'Confirm career creation')
       await click('a', 'Open newly created career')
       await text('S1 · W1 · Saved')
-      await advance(2)
-      const first = await enter(4,'A',2)
-      const second = await enter(4,'B',2)
+      for (let week = 2; week <= firstWeek - 2; week++) await advance(week)
+      const first = await enter(firstWeek,'A',firstWeek - 2)
+      const second = await enter(firstWeek,'B',firstWeek - 2)
       assert(first.every(player => !second.includes(player)))
-      await advance(3)
-      await advance(4)
+      await advance(firstWeek - 1)
+      await advance(firstWeek)
       for (const n of [1,2,3,4]) {
         await text('Next slot ' + n)
         await execute('Play slot')
       }
-      await save(4)
+      await save(firstWeek)
       for (const side of ['A','B']) {
-        await chooseEdition(4,side)
+        await chooseEdition(firstWeek,side)
         await text('Played matches: 6')
         await execute('Confirm tournament result')
-        await save(4)
+        await save(firstWeek)
       }
-      await advance(5)
-      await advance(6)
-      const third = await enter(8,'A',6)
-      const fourth = await enter(8,'B',6,9)
+      for (let week = firstWeek + 1; week <= secondWeek - 2; week++) await advance(week)
+      const third = await enter(secondWeek,'A',secondWeek - 2)
+      const fourth = await enter(secondWeek,'B',secondWeek - 2,secondWeek + 1)
       assert(third.every(player => !fourth.includes(player)))
-      await advance(7)
-      await advance(8)
+      await advance(secondWeek - 1)
+      await advance(secondWeek)
       for (const n of [1,2,3,4]) {
         await text('Next slot ' + n)
         await execute('Play slot')
       }
-      await save(8)
-      await chooseEdition(8,'A')
+      await save(secondWeek)
+      await chooseEdition(secondWeek,'A')
       await execute('Confirm tournament result')
-      await save(8)
-      await advance(9)
-      await chooseEdition(8,'B',9)
+      await save(secondWeek)
+      await advance(secondWeek + 1)
+      await chooseEdition(secondWeek,'B',secondWeek + 1)
       for (const n of [3,4]) {
         await text('Next slot ' + n)
         await execute('Play slot')
       }
-      await save(9)
+      await save(secondWeek + 1)
       await text('Played matches: 6')
       await execute('Confirm tournament result')
-      await save(9)
-      await advance(10)
+      await save(secondWeek + 1)
+      await advance(secondWeek + 2)
     } else await click('a', 'Open ' + name)
-    await text('S1 · W10 · Saved')
-    await chooseEdition(8,'B',9)
+    await text(`S1 · W${secondWeek + 2} · Saved`)
+    await chooseEdition(secondWeek,'B',secondWeek + 1)
     await text('Saved ranking')
     await text('Played matches: 6')
     if (phase.endsWith('reopen')) assert.deepEqual(observed, [])

@@ -139,7 +139,17 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
 
     @app.get(BASE + "/capabilities")
     async def capabilities():
-        return {"enabled": True, "profiles": profiles.PROFILES, "manual_history": True}
+        return {"enabled": True, "profiles": profiles.PROFILES, "manual_history": True, "calendar_authoring": True}
+
+    @app.get(BASE + "/profiles/{profile_id}")
+    async def exact_profile(profile_id: str):
+        if len(profile_id) > 64:
+            raise HTTPException(404, "Native configuration is unavailable")
+        try:
+            return profiles.resolve_profile(profile_id).capability()
+        except ValueError as exc:
+            raise HTTPException(404, "Native configuration is unavailable") from exc
+
 
     @app.get(BASE + "/runs")
     async def runs():
@@ -161,10 +171,13 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         ]}
 
     def review(body):
-        if body.profile_id not in {profile["id"] for profile in profiles.PROFILES}:
-            raise HTTPException(422, "Select an available native configuration")
         key = None if body.profile_id == profiles.MANUAL else body.profile_id
         try:
+            if key is not None and key.startswith(profiles.PLAN_PREFIX):
+                try:
+                    profiles.resolve_profile(key)
+                except ValueError as exc:
+                    raise HTTPException(422, str(exc)) from exc
             current = profiles.opening(preview_destination, body.display_name, key)
         except (ValueError, KeyError, OSError) as exc:
             raise HTTPException(422, "Review the career name and selected configuration") from exc

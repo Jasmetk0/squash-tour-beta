@@ -941,8 +941,10 @@ class L5Runtime(L2Runtime):
             require_resolved_entry(self)
 
     def _general_service(self, command):
-        from beta_engine.experiment_gen2 import edition_promotion, native_qmain, saved_draw
+        from beta_engine.experiment_gen2 import edition_promotion, native_auto_entry, native_qmain, saved_draw
 
+        if native_auto_entry.is_auto(command):
+            return native_auto_entry.AutoEntryService(self)
         if edition_promotion.is_promotion(command):
             return edition_promotion.PromoteEditionDraftService(self)
         if native_qmain.is_adoption(command):
@@ -984,13 +986,20 @@ class L5Runtime(L2Runtime):
             pair_review_blocker,
         )
 
+        from beta_engine.experiment_gen2 import native_auto_entry
         from beta_engine.experiment_gen2.edition_promotion import is_promotion
 
         if command.edition_id is not None and "native_edition_drafts" in self.comp_texts:
             current = next((a for a in self.state.editions if a.edition.edition_id == command.edition_id), None)
             if current is not None and current.draft_promotion is not None and current.canonical_binding is None:
                 raise ValueError("Scheduled Q/Main awaits its exact public Saved Entry; generic Entry and Draw are unavailable")
-        if is_adoption(command) or is_promotion(command):
+        if isinstance(self.native_qmain, native_auto_entry.AutoQMainSpec):
+            if command.action == "create-edition" or (
+                command.edition_id == self.native_qmain.edition_id
+                and command.action in {"submit", "approve", "draw", "play"}
+            ):
+                raise ValueError("Automatic Entry owns this Edition; manual roster adoption is unavailable")
+        if is_adoption(command) or is_promotion(command) or native_auto_entry.is_auto(command):
             self._check_head()
             return self._general_service(command)._prepare_from_context(
                 None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
@@ -1006,6 +1015,8 @@ class L5Runtime(L2Runtime):
             if isinstance(self.native_qmain, NativeQMainPair):
                 raise ValueError("Configured Q/Main pair permits only adoption of its two reviewed Package Editions")
             raise ValueError("Synthetic Q/Main pilot permits only adoption of its one reviewed Package Edition")
+        if command.action in {"transition", "season-transition"} and (pending := native_auto_entry.pending(self)):
+            raise ValueError(f"Save automatic Entry stage {pending['stage']} before advancing")
         if command.action in {"transition", "season-transition"} and (blocker := pair_review_blocker(self)):
             raise ValueError(blocker)
         if (
@@ -1048,6 +1059,10 @@ class L5Runtime(L2Runtime):
         return prepared
 
     def transition_blockers(self, *, season):
+        from beta_engine.experiment_gen2 import native_auto_entry
+
+        if pending := native_auto_entry.pending(self):
+            return [*super().transition_blockers(season=season), f"native_auto_entry:{pending['stage']}"]
         from beta_engine.experiment_gen2.native_qmain import pair_review_blocker
 
         if blocker := pair_review_blocker(self):

@@ -2,7 +2,31 @@ import {validateTourPreview, validateTourView, type TourCommand, type TourPrevie
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
 import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
 
-export type ManagedTour = {view: TourView; snapshot: string}
+export type AutoEntryStage = 'announce' | 'main' | 'qualification' | 'draw'
+export type PendingAutoEntry = {edition_id:string; stage:AutoEntryStage; command_id:string}
+export type AutoEntryOutcome = {edition_id:string; stage:'draw'; outcome:'drawn' | 'insufficient_applications'}
+export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry; autoEntryOutcome?:AutoEntryOutcome}
+
+export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefined {
+  if (value === undefined || value === null) return
+  if (!record(value) || typeof value.edition_id !== 'string'
+      || !/^synthetic-[a-z0-9][a-z0-9-]{0,62}$/.test(value.edition_id)
+      || (value.stage !== 'announce' && value.stage !== 'main' && value.stage !== 'qualification' && value.stage !== 'draw')
+      || value.command_id !== `native-entry:${value.edition_id}:${value.stage}`) {
+    throw new Error('Automatic Entry stage is not tied to the exact Edition')
+  }
+  return {edition_id:value.edition_id, stage:value.stage, command_id:value.command_id}
+}
+export function readAutoEntryOutcome(value: unknown): AutoEntryOutcome | undefined {
+  if (value === undefined || value === null) return
+  if (!record(value) || typeof value.edition_id !== 'string'
+      || !/^synthetic-[a-z0-9][a-z0-9-]{0,62}$/.test(value.edition_id) || value.stage !== 'draw'
+      || (value.outcome !== 'drawn' && value.outcome !== 'insufficient_applications')) {
+    throw new Error('Invalid saved automatic Entry outcome')
+  }
+  return {edition_id:value.edition_id, stage:value.stage, outcome:value.outcome}
+}
+
 const tourPath = (run: string, branch: string) => managedBranchApi(run, branch) + '/calendar-tour'
 
 export async function inspectManagedTour(run: string, branch: string, signal?: AbortSignal): Promise<ManagedTour> {
@@ -13,7 +37,9 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
     || !Number.isSafeInteger(view.draft_version) || view.draft_version < 0 || typeof view.saved !== 'boolean'
     || !record(view.edition_evidence)) throw new Error('Gen II Tour state is incomplete')
   inspectManagedDraftPromotionStatus(value)
-  return {view, snapshot}
+  const pendingAutoEntry = readPendingAutoEntry(value.pending_auto_entry)
+  const autoEntryOutcome = readAutoEntryOutcome(value.auto_entry_result)
+  return {view, snapshot, ...(pendingAutoEntry ? {pendingAutoEntry} : {}), ...(autoEntryOutcome ? {autoEntryOutcome} : {})}
 }
 
 export async function previewManagedTour(current: ManagedTour, command: TourCommand, signal?: AbortSignal): Promise<TourPreview> {

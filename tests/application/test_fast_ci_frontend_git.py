@@ -312,6 +312,10 @@ def project(tmp_path):
         "plain.css",
     ]:
         (src / name).write_text(name)
+    for item in EXPECTED_STABLE:
+        test = repo / "web" / item
+        test.parent.mkdir(parents=True, exist_ok=True)
+        test.write_text(item)
     return project
 
 
@@ -382,6 +386,16 @@ def test_a_successful_colocated_run_does_not_mask_full_suite_failure(project):
 def test_backend_only_diff_does_not_invent_new_frontend_scope(project):
     project.prepare({}, 1, other_paths={"src/beta_engine/example.py": "changed"})
     assert project.run() == [STABLE]
+
+
+@pytest.mark.parametrize("kind", ["absent-from-index", "clean-tracked-symlink"])
+def test_missing_stable_file_cannot_use_compatibility_path_to_earn_receipt(project, kind):
+    missing = project.repo / "web" / EXPECTED_STABLE[0]
+    missing.unlink()
+    if kind == "clean-tracked-symlink":
+        missing.symlink_to(project.repo / "web" / EXPECTED_STABLE[1])
+    project.prepare({}, 1, other_paths={"src/beta_engine/example.py": "changed"})
+    assert project.run(ok=False) == [FULL]
 
 
 def test_removed_source_adds_full_scope_without_losing_materialized_targets(project):
@@ -540,10 +554,6 @@ def pinned_vitest_project(project):
     node.mkdir(parents=True)
     (node / "package.json").write_text(json.dumps({"version": "4.1.12"}))
     (project.repo / ".gitignore").write_text("node_modules/\n")
-    for item in EXPECTED_STABLE:
-        test = web / item
-        test.parent.mkdir(parents=True, exist_ok=True)
-        test.write_text(item)
     return project
 
 

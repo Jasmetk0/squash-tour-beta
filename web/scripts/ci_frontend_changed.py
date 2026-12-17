@@ -158,6 +158,14 @@ def needs_full_suite(path: str) -> bool:
 
 def changed_tests(pr: PullRequest) -> tuple[list[str], bool, bool]:
     tracked = pr.tracked_paths()
+    # Vitest's scoped filename filter can exit successfully if some, but
+    # not all, supplied files are missing. Preserve the entire reviewed
+    # frontend baseline on both the proven full and compatibility paths.
+    missing_stable = [
+        path for path in STABLE
+        if f"web/{path}" not in tracked or not materialized(Path(path))
+    ]
+    require(not missing_stable, f"Missing stable frontend tests: {', '.join(missing_stable)}")
     tests = set()
     require_full = False
     rows, lost_test = pr.changes()

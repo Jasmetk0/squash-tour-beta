@@ -97,3 +97,29 @@ No live Admin URL, synthetic SQLite, private FAX, rights-cleared
 historical ATP or packaged Windows build was shared. Preserve the FAX
 120-second reference gate, #2258's licensing/edition rules, #2207's
 portable storage ownership, and exact hosted workflow adoption gate.
+
+## Combined executable-tree acceptance
+
+Exact combined executable checkpoint
+`6bbd49ef71c7a80071e0f974348b3beeea24197e` (tree
+`f2e7e8a108acef94b42040ee2b6e36e9bc47331a`); subsequent evidence
+commits change documentation only. Locked TypeScript/Vite build passed.
+Full local frontend Vitest: **4,293 passed in 423 files** (224.44s)
+with three workers. The stopped prior process emitted no complete
+report; it is not counted. The standard runner emitted pre-existing
+warning text; no zero-warning claim.
+
+Real managed HTTP exercised exact-week admission, unchanged snapshot
+after duplicate-booking refusal and correct transition guards. The final
+combined real Chromium campaign exercised 24 matches, four completed
+editions, four true qualifiers entering the corresponding Main,
+924 signed/published points and 22 ranking rows, cold reopen with zero
+writes and independent anchor-free audit. See
+[the raw campaign evidence](evidence/gen2-managed-reviewed-campaign-phase10h-20261217.json).
+The draft/private and padded 20-match promotion Chromium controls and
+five scoped Draft domain checks all passed. A bounded original-profile
+Chromium control played nine matches and verified the W5 ranking after
+restart with zero POSTs. Separately, the original same-code ranking
+attribution path passed a full Chromium run through Fork and Restore.
+None of these generated workspaces substitutes for historical-package,
+Windows or hosted checks.

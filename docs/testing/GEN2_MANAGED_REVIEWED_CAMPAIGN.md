@@ -35,5 +35,12 @@ PYTHONPATH=src SQUASH_MANAGED_BROWSER=1 CHROME_BIN=/path/to/chromium \
   python -m pytest -q tests/api/test_gen2_managed_campaign_browser.py
 ```
 
+[Exact synthetic evidence](evidence/gen2-managed-reviewed-campaign-phase10h-20261217.json):
+four completed Editions and 24 real matches. The deciding Q winner entered
+the opening Main round in every Edition. W10 published 924 points across 22
+ranking rows, equal to the sum of all signed awards. Refreshing the saved
+career in a fresh server made zero POSTs and independent replay matched the
+same Saved head. This evidence does not include timing of a complete season.
+
 This does not validate general editable campaigns, historical packages,
 native Stage authoring or automatic entry policy.

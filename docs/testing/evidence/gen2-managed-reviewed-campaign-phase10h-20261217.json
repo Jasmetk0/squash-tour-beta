@@ -1,0 +1,27 @@
+{
+  "source_sha": "6bbd49ef71c7a80071e0f974348b3beeea24197e",
+  "source_tree": "f2e7e8a108acef94b42040ee2b6e36e9bc47331a",
+  "profile": "synthetic-w52-reviewed-campaign-v1",
+  "generated_players": 24,
+  "window_weeks": [
+    [
+      4
+    ],
+    [
+      8,
+      9
+    ]
+  ],
+  "managed_browser_pass": true,
+  "restart_writes": 0,
+  "replay": "anchor-free",
+  "fresh_process_saved_read": {
+    "editions": 4,
+    "real_matches": 24,
+    "main_qualifiers": 4,
+    "ranking_week": 10,
+    "ranking_rows": 22,
+    "total_published_points": 924,
+    "saved_revision": "gen2-saved-2816930904d94ef890a6600293b23fe1"
+  }
+}

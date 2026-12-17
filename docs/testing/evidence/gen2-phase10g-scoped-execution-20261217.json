@@ -132,5 +132,96 @@
       3,
       3
     ]
+  },
+  "application_domain_49": {
+    "execution_order": [
+      "scoped",
+      "reference"
+    ],
+    "reference": {
+      "mode": "reference",
+      "partition": null,
+      "plan_sha256": "cece3fc5c9eb46536e1d8002e73bfd61b9873baac8e5ad31bf760f9b6d5b560c",
+      "selected": 49,
+      "case_sha256": "5709143898ffe8d4780ba89bd14db2892a989ac4e098d14c2414dc89f4c09de3",
+      "fixture_sha256": "8d81b5fb4077fe839bfb0d3d72e2dd46e5d062b0fb6eaf04ac16a11069ecfc15",
+      "phase_sha256": "1778c535e77a52bb2e8ee88756c4fcd05c45286270ad593b708675d98b87b474",
+      "phase_counts": {
+        "setup:passed": 49,
+        "call:passed": 49,
+        "teardown:passed": 49
+      },
+      "collection_seconds": 63.44663690000016,
+      "pytest_wall_seconds": 67.48303989099986,
+      "usage": {
+        "process": {
+          "ru_utime": 66.549122,
+          "ru_stime": 1.0356,
+          "ru_maxrss": 379428,
+          "ru_inblock": 1240,
+          "ru_oublock": 0
+        },
+        "waited_children": {
+          "ru_utime": 0.02448,
+          "ru_stime": 0.085089,
+          "ru_maxrss": 379428,
+          "ru_inblock": 0,
+          "ru_oublock": 0
+        }
+      }
+    },
+    "scoped": {
+      "mode": "scoped",
+      "partition": null,
+      "plan_sha256": "cece3fc5c9eb46536e1d8002e73bfd61b9873baac8e5ad31bf760f9b6d5b560c",
+      "selected": 49,
+      "case_sha256": "5709143898ffe8d4780ba89bd14db2892a989ac4e098d14c2414dc89f4c09de3",
+      "fixture_sha256": "8d81b5fb4077fe839bfb0d3d72e2dd46e5d062b0fb6eaf04ac16a11069ecfc15",
+      "phase_sha256": "1778c535e77a52bb2e8ee88756c4fcd05c45286270ad593b708675d98b87b474",
+      "phase_counts": {
+        "setup:passed": 49,
+        "call:passed": 49,
+        "teardown:passed": 49
+      },
+      "collection_seconds": 3.616519007999841,
+      "pytest_wall_seconds": 6.527617276000001,
+      "usage": {
+        "process": {
+          "ru_utime": 6.543012,
+          "ru_stime": 0.502919,
+          "ru_maxrss": 168284,
+          "ru_inblock": 864,
+          "ru_oublock": 0
+        },
+        "waited_children": {
+          "ru_utime": 0.196438,
+          "ru_stime": 0.234642,
+          "ru_maxrss": 168284,
+          "ru_inblock": 0,
+          "ru_oublock": 0
+        }
+      }
+    },
+    "comparison": {
+      "scope": "local execution comparison, not CI attestation",
+      "selected": 49,
+      "plan_sha256": "cece3fc5c9eb46536e1d8002e73bfd61b9873baac8e5ad31bf760f9b6d5b560c",
+      "case_sha256": "5709143898ffe8d4780ba89bd14db2892a989ac4e098d14c2414dc89f4c09de3",
+      "fixture_sha256": "8d81b5fb4077fe839bfb0d3d72e2dd46e5d062b0fb6eaf04ac16a11069ecfc15",
+      "phase_sha256": "1778c535e77a52bb2e8ee88756c4fcd05c45286270ad593b708675d98b87b474",
+      "reference": {
+        "arms": 1,
+        "collection_median_seconds": 63.44663690000016,
+        "pytest_wall_median_seconds": 67.48303989099986,
+        "post_collection_remainder_median_seconds": 4.036402990999704
+      },
+      "scoped": {
+        "arms": 1,
+        "collection_median_seconds": 3.616519007999841,
+        "pytest_wall_median_seconds": 6.527617276000001,
+        "post_collection_remainder_median_seconds": 2.91109826800016
+      },
+      "observed_wall_ratio": 10.338081575204143
+    }
   }
 }

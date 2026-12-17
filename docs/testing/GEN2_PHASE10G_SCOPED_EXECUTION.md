@@ -58,8 +58,26 @@ in discovery. This is one serial pair with concurrently running project
 work elsewhere on the host. Aggregate system `oom_kill` did not increase
 during this pair; that does not retrospectively diagnose the original failure.
 Measured startup/collection order can include cache temperature effects, and
-the local process peak is not combined with CPU or child memory.
+the local process peak is not a peak for the whole process tree.
 [Structured evidence](evidence/gen2-phase10g-scoped-execution-20261217.json).
+
+## Completed 49-case application/domain pair
+
+A separate same-shard sample ran complete modules for native prospect
+intake (16 cases), mixed global-slot scheduling (4), and Official ranking
+(29). Both fresh arms passed all 49 cases and **147 phases** in identical
+order, with matching actual fixture trace and phase digests. This time the
+scope-limited arm ran first.
+
+| Arm | Collection | Pytest wall | Remaining wall | Parent peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Full reference | 63.45 s | 67.48 s | 4.04 s | 370.5 MiB |
+| Scoped | 3.62 s | 6.53 s | 2.91 s | 164.3 MiB |
+
+The **10.34×** measured pytest wall ratio applies only to these cheap
+selected modules, where full-repository discovery dominates. The
+fixture-heavy W52 pair above is the more relevant signal for expensive
+shards; neither pair predicts the workflow's longest shard or hosted cost.
 
 ## What this permits next
 

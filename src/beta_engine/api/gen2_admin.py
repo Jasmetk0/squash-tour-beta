@@ -344,6 +344,30 @@ def create_gen2_admin_app(database, run_id, branch_id):
             raise conflict(exc) from exc
         return _inspection_response(view)
 
+    @app.get(prefix + "/saved-commitment-review")
+    async def saved_commitment_review(request: Request):
+        from beta_engine.experiment_gen2.native_saved_commitment_review import review
+
+        params = request.query_params
+        keys = {"expected_revision_id", "player_id", "source_edition_id", "target_edition_id",
+                "expected_source_draw", "expected_target_draw"}
+        if (set(params) != keys or any(len(params.getlist(key)) != 1 for key in keys)
+                or any(not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", params[key]) for key in (
+                    "expected_revision_id", "player_id", "source_edition_id", "target_edition_id"))
+                or any(not re.fullmatch(r"[0-9a-f]{64}", params[key]) for key in ("expected_source_draw", "expected_target_draw"))):
+            return JSONResponse({"detail": "Invalid Saved commitment review selectors"}, status_code=422)
+        try:
+            async with inspection_lock():
+                runtime = app.state.gen2
+                version = _inspection_version(runtime)
+                with runtime._step_scope():
+                    result = review(runtime, **dict(params))
+                if _inspection_version(runtime) != version:
+                    raise ValueError("Saved source changed during commitment review")
+                return result
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
+
     @app.get(prefix + "/post-draw-withdrawal-review")
     async def post_draw_withdrawal_review(request: Request):
         from beta_engine.experiment_gen2.native_post_draw_review import review

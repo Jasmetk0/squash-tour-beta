@@ -202,8 +202,8 @@ def _previous(rt, pilot, position):
     return None
 
 
-def public_inspection(rt):
-    """Saved-only list, with no technical provenance, hidden score or private priorities."""
+def saved_application_context(rt):
+    """Reuse the historically current signed applications, never live AI choices."""
     pilot = rt.native_qmain
     if not isinstance(pilot, EntryPortfolio):
         return None
@@ -215,6 +215,16 @@ def public_inspection(rt):
                     if not receipt(rt, key(week.ordinal, "decide", slot))), maximum + 1)
     last = _previous(rt, pilot, (week.ordinal, pending))
     apps = EntryPortfolioResult.model_validate_json(u_text(last["portfolio_result"])).applications if last else ()
+    return apps, [last["week"], last["ordinal"]] if last else None
+
+
+def public_inspection(rt):
+    """Saved-only list, with no technical provenance, hidden score or private priorities."""
+    context = saved_application_context(rt)
+    if context is None:
+        return None
+    apps, saved_slot = context
+    pilot = rt.native_qmain
     editions = []
     for spec in pilot.editions:
         row = _entry(rt, pilot, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)) if receipt(
@@ -228,7 +238,7 @@ def public_inspection(rt):
                              for app in apps if app.edition_id == spec.edition_id and app.status != "withdrawn"],
             "draw_outcome": row.get("outcome") if row else None,
         })
-    return {"edition_lists": editions, "saved_slot": [last["week"], last["ordinal"]] if last else None}
+    return {"edition_lists": editions, "saved_slot": saved_slot}
 
 
 def admin_commitment_attention(rt):

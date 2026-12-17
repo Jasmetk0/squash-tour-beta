@@ -7,7 +7,10 @@ from tests.support.gen2_http import run_cli
 from tests.support.gen2_native import NativeCareer, NativeScenario
 
 
-def entry_career(tmp_path, population=72, *, overlap=False, concrete=False, overlap_final=False, transfer=None, forecast_policy=None):
+def entry_career(
+    tmp_path, population=72, *, overlap=False, concrete=False, overlap_final=False, transfer=None, forecast_policy=None,
+    commitment_collision=False,
+):
     scenario = NativeScenario(population=population)
     source = tmp_path / "source.json"
     document = reviewed_package(
@@ -26,6 +29,12 @@ def entry_career(tmp_path, population=72, *, overlap=False, concrete=False, over
                 "from_edition_id": a["edition_id"], "from_site_id": a["site_id"], "to_site_id": b["site_id"],
                 "after_position": [8, 4], "by_position": [8, 5],
             }]
+    if commitment_collision:
+        a, b = [item["payload"] for item in document["entities"]]
+        for item in (a, b):
+            item["tuning"].update(baseline_bias=20, main_quality_target=0.0, qualification_quality_target=0.0)
+        a.update(qualification_slots=[1, 2], main_slots=[5, 6])
+        b.update(qualification_slots=[5, 6], main_slots=[7, 8])
     if overlap_final:
         a, b = [item["payload"] for item in document["entities"]]
         b.update(qualification_slots=[4, 5], main_slots=[6, 8])

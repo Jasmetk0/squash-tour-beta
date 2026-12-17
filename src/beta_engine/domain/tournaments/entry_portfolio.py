@@ -215,12 +215,17 @@ def resolve_entry_portfolio(frozen: FrozenEntryPortfolio, preferences) -> EntryP
 
 
 def _attention(frozen, after):
+    return review_entry_obligations(frozen.obligations, after, travel_checks=frozen.travel)
+
+
+def review_entry_obligations(rows, applications, *, travel_checks=()):
+    """Shared warning projection; reports no automatic withdrawal or sanction."""
     obligations = {}
-    for row in frozen.obligations:
-        app = after.get((row.player_id, row.edition_id))
+    for row in sorted(rows, key=lambda row: (row.player_id, row.edition_id)):
+        app = applications.get((row.player_id, row.edition_id))
         if app and app.status != "withdrawn":
             obligations.setdefault(row.player_id, []).append(row)
-    travel = {(row.player_id, row.editions): row.feasibility for row in frozen.travel}
+    travel = {(row.player_id, row.editions): row.feasibility for row in travel_checks}
     results = []
     for player, rows in sorted(obligations.items()):
         for a, b in combinations(rows, 2):
@@ -233,7 +238,7 @@ def _attention(frozen, after):
                 reason = "travel_infeasible" if travel[(player, pair)] == "infeasible" else "travel_unresolved"
             else:
                 continue
-            apps = after[(player, pair[0])], after[(player, pair[1])]
+            apps = applications[(player, pair[0])], applications[(player, pair[1])]
             timing = ("final_commitment" if all(app.status == "confirmed" for app in apps)
                       else "main_close" if a.field == b.field == "main" else "provisional")
             results.append(EntryAttention(player_id=player, editions=pair, reason=reason, timing=timing))

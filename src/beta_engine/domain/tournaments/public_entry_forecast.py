@@ -7,6 +7,7 @@ can use that signal to adjust the existing willingness or choice priorities.
 """
 
 from collections import defaultdict
+from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import Field, FiniteFloat, StrictInt, model_validator
@@ -77,6 +78,100 @@ def estimate_entry(
     return EntryScenarioEstimate(
         attempted=len(scenarios), main=main, qualification=qualification,
         main_points_floor=main_points_floor, qualification_points_floor=qualification_points_floor,
+    )
+
+
+@dataclass(frozen=True)
+class _PublishedCut:
+    roster: frozenset[str]
+    application_ids: frozenset[str]
+    unranked_tokens: frozenset[str]
+    main: frozenset[str]
+    qualification: frozenset[str]
+    main_last: tuple | None
+    qualification_last: tuple | None
+
+
+def estimate_entries(
+    *, ranking: TournamentRankingSnapshotAuthority, scenarios, applicants, capacity: TournamentEntryFieldCapacity,
+    main_points_floor: int, qualification_points_floor: int,
+):
+    """Reuse an exact pre-slot field cut across independent hypothetical insertions.
+
+    A new application can enter Main only within the existing Main window.
+    If it misses that cut, existing Main admissions have not changed, so the
+    same Qualification boundary applies. The app already on the list keeps
+    its exact published classification and original application/window.
+    """
+    applicants = tuple(applicants)
+    scenarios = tuple(tuple(rows) for rows in scenarios)
+
+    def reference():
+        return tuple(estimate_entry(
+            ranking=ranking, scenarios=scenarios, applicant=app, capacity=capacity,
+            main_points_floor=main_points_floor, qualification_points_floor=qualification_points_floor,
+        ) for app in applicants)
+
+    if not applicants or capacity.geometry_kind != "classic_bracket":
+        return reference()
+    scope = ranking.run_id, ranking.branch_id, ranking.event_id
+    ranks = {row.player_id: row.rank for row in ranking.ranking_snapshot.rows}
+    try:
+        # Keep the canonical validation in the optimized path; do not rely on
+        # model_copy or trusted caller assembly alone.
+        checked = tuple(TournamentEntryApplication.model_validate_json(app.model_dump_json()) for app in applicants)
+    except ValueError:
+        return reference()
+    if any((app.run_id, app.branch_id, app.event_id) != scope or not app.eligible for app in checked):
+        return reference()
+    try:
+        cuts = tuple(_published_cut(ranking, rows, capacity, ranks) for rows in scenarios)
+    except ValueError:
+        # Preserve the exact reference's treatment and exception of malformed
+        # contexts, rather than silently accepting a new interpretation.
+        return reference()
+    results = []
+    for app in checked:
+        key = TournamentEntryFieldResolver.entry_priority_key(ranks, app)
+        main = qualification = 0
+        for cut in cuts:
+            if app.player_id in cut.roster:
+                main += app.player_id in cut.main
+                qualification += app.player_id in cut.qualification
+                continue
+            if (app.application_id in cut.application_ids
+                    or (app.player_id not in ranks and app.nr_tie_break_token in cut.unranked_tokens)):
+                return reference()
+            if (app.entry_window == "main" and capacity.direct_main_slots
+                    and (cut.main_last is None or key < cut.main_last)):
+                main += 1
+            elif (capacity.qualification_draw_size
+                  and (cut.qualification_last is None or key < cut.qualification_last)):
+                qualification += 1
+        results.append(EntryScenarioEstimate(
+            attempted=len(cuts), main=main, qualification=qualification,
+            main_points_floor=main_points_floor, qualification_points_floor=qualification_points_floor,
+        ))
+    return tuple(results)
+
+
+def _published_cut(ranking, rows, capacity, ranks):
+    field = TournamentEntryFieldResolver.build_initial(authority=ranking, applications=rows, capacity=capacity)
+    by_player = {row.player_id: row for row in rows}
+    main, qualification = field.direct_main_player_ids, field.qualification_player_ids
+
+    def boundary(players, size):
+        if not size or len(players) < size:
+            return None
+        return TournamentEntryFieldResolver.entry_priority_key(ranks, by_player[players[-1]])
+
+    return _PublishedCut(
+        roster=frozenset(by_player), application_ids=frozenset(row.application_id for row in rows),
+        unranked_tokens=frozenset(row.nr_tie_break_token for row in rows
+                                  if row.eligible and row.player_id not in ranks),
+        main=frozenset(main), qualification=frozenset(qualification),
+        main_last=boundary(main, capacity.direct_main_slots),
+        qualification_last=boundary(qualification, capacity.qualification_draw_size),
     )
 
 

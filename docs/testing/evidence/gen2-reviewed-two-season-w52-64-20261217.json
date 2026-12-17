@@ -1,0 +1,162 @@
+{
+  "schema": "gen2.reviewed-template-two-season-evidence.v1",
+  "executed_checkout": "20d8c94b8f3a200251e7e7259a94312529d784a8",
+  "executed_tool_sha256": "14d12cff3fc33f101ea9a0cde245f7882de0d1871c793055b838ef91d0889c5c",
+  "population": 64,
+  "editions": 16,
+  "distinct_templates_per_season": 4,
+  "real_matches": 158,
+  "progress": [
+    {
+      "stage": "workspace_retained",
+      "elapsed_s": 0.0,
+      "generated_only": true
+    },
+    {
+      "stage": "created",
+      "elapsed_s": 15.401,
+      "population": 64,
+      "run": "run-a2ff4da4abce8dad85b0d22d46368db0",
+      "sqlite_bytes": 118784,
+      "sqlite_sha256": "20a4a06131cdafdbe93ab14afaaa3fbad7d7d72b211c16dc20c713dcd29f24a7",
+      "revisions": 1,
+      "blobs": 14,
+      "compressed_blob_bytes": 48304
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 31.475,
+      "season": 1,
+      "week": 4,
+      "match_count": 12,
+      "sqlite_bytes": 1519616,
+      "sqlite_sha256": "9858996359643b54df8ac2fb9e41781c6c13a66c3562aabe7b53459d753cd611",
+      "revisions": 9,
+      "blobs": 96,
+      "compressed_blob_bytes": 1367339
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 60.019,
+      "season": 1,
+      "week": 12,
+      "match_count": 24,
+      "sqlite_bytes": 3928064,
+      "sqlite_sha256": "8f01c76df09e7d4440aee1d333cf9fc36ce96e40687df1121bbb0a413f77c4f0",
+      "revisions": 24,
+      "blobs": 300,
+      "compressed_blob_bytes": 3604419
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 88.847,
+      "season": 1,
+      "week": 28,
+      "match_count": 39,
+      "sqlite_bytes": 7249920,
+      "sqlite_sha256": "813d6e19c77a4cb6bcbb9191c695c9e023e2b0ffab369527a5427a107ef95906",
+      "revisions": 46,
+      "blobs": 629,
+      "compressed_blob_bytes": 6697107
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 147.448,
+      "season": 1,
+      "week": 52,
+      "match_count": 79,
+      "sqlite_bytes": 14098432,
+      "sqlite_sha256": "4ab4c708ab55ffddd1b224bd626928a816d2cbae62cb57d754c6919ea6f3b98d",
+      "revisions": 74,
+      "blobs": 1082,
+      "compressed_blob_bytes": 13203798
+    },
+    {
+      "stage": "season_cold_verified",
+      "elapsed_s": 202.627,
+      "completed": 1,
+      "head": "gen2-saved-6396f3f096c44266b9594a9d92962f03",
+      "published_rows": 87,
+      "match_count": 79,
+      "sqlite_bytes": 14266368,
+      "sqlite_sha256": "fb08f23fb9a0c7a5ee3db511d5cdc7e215d1c386d5a9f1e21f16f3c18e2341d1",
+      "revisions": 75,
+      "blobs": 1104,
+      "compressed_blob_bytes": 13341716
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 231.204,
+      "season": 2,
+      "week": 4,
+      "match_count": 91,
+      "sqlite_bytes": 15806464,
+      "sqlite_sha256": "38439afe3701cad0db5ed57b1208f71dd80d06d6e2a5c27624d0a6b53cdf629c",
+      "revisions": 83,
+      "blobs": 1188,
+      "compressed_blob_bytes": 14795929
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 271.075,
+      "season": 2,
+      "week": 12,
+      "match_count": 103,
+      "sqlite_bytes": 18325504,
+      "sqlite_sha256": "25d244efa47688d43eda3e956a839507ead05027421d98c6be98cd0642475094",
+      "revisions": 98,
+      "blobs": 1394,
+      "compressed_blob_bytes": 17125026
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 314.59,
+      "season": 2,
+      "week": 28,
+      "match_count": 118,
+      "sqlite_bytes": 21991424,
+      "sqlite_sha256": "9a59b7314828ca708e73030e0d46f33bec8a8be9e327bc0113f5fe208171c74d",
+      "revisions": 120,
+      "blobs": 1727,
+      "compressed_blob_bytes": 20527604
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 385.448,
+      "season": 2,
+      "week": 52,
+      "match_count": 158,
+      "sqlite_bytes": 28700672,
+      "sqlite_sha256": "e4168bda7e116fe181933f2f5c693345d9f49ab8f0e8e1947db6fd1dcb9e2135",
+      "revisions": 148,
+      "blobs": 2180,
+      "compressed_blob_bytes": 26903291
+    },
+    {
+      "stage": "season_cold_verified",
+      "elapsed_s": 457.028,
+      "completed": 2,
+      "head": "gen2-saved-bee6354f165a452992c790b7abc47c13",
+      "published_rows": 87,
+      "match_count": 158,
+      "sqlite_bytes": 28868608,
+      "sqlite_sha256": "7c456ddec15e2ec481ea2a1f99aad2753848dd74e999da944e23a64782071154",
+      "revisions": 149,
+      "blobs": 2202,
+      "compressed_blob_bytes": 27040376
+    },
+    {
+      "stage": "independent_audit",
+      "elapsed_s": 543.93,
+      "audit": {
+        "revisions": 148,
+        "steps": 180,
+        "head": "gen2-saved-bee6354f165a452992c790b7abc47c13",
+        "started_at": "saved-revision-a2ff4da4abce8dad85b0d22d46368db0",
+        "anchor": "not-used"
+      },
+      "max_reaped_child_rss_kib": 640824,
+      "reaped_child_cpu_s": 523.5
+    }
+  ]
+}

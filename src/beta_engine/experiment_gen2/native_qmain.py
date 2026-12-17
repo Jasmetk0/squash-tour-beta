@@ -38,6 +38,8 @@ from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 SCOPE = "native_qmain_edition"
 MIXED_SCOPE = "native_qmain_mixed_pair.v1"
 MIXED_CAMPAIGN_SCOPE = "native_qmain_mixed_campaign.v1"
+REVIEWED_CAMPAIGN_SCOPE = "native_qmain_reviewed_campaign.v1"
+MAX_REVIEWED_CAMPAIGN_GROUPS = 12
 MIXED_GEOMETRY_SCOPE = "native_qmain_mixed_geometry_pair.v1"
 PADDED_PAIR_SCOPE = "native_qmain_padded_pair.v1"
 KIND = "native_qmain_edition.v1"
@@ -384,13 +386,71 @@ class NativeQMainMixedCampaign:
         return any(group.owns_shared_slot(slot) for group in self.groups)
 
 
-QMAIN_MIXED_COMPOSITIONS = (NativeQMainMixedPair, NativeQMainMixedCampaign)
-QMAIN_COMPOSITIONS = (NativeQMainPair, NativeQMainTwoSeason, NativeQMainMixedCampaign)
+REVIEWED_GROUP_TEMPLATES = {
+    NativeQMainPair: "same-week-standard.v1",
+    NativeQMainPaddedPair: "same-week-padded.v1",
+    NativeQMainMixedPair: "shared-qualification.v1",
+    NativeQMainMixedGeometryPair: "shared-qualification-main.v1",
+}
+
+
+def reviewed_group(editions):
+    """Match one independently reviewed topology; never synthesize sporting rules."""
+    candidates = []
+    for template in REVIEWED_GROUP_TEMPLATES:
+        try:
+            candidates.append(template(editions))
+        except ValueError:
+            continue
+    if len(candidates) != 1:
+        raise ValueError("Campaign window must match exactly one reviewed Q/Main template")
+    return candidates[0]
+
+
+@dataclass(frozen=True, slots=True)
+class NativeQMainReviewedCampaign:
+    """Bounded composition of existing templates without new Match/Draw semantics."""
+
+    configured: ClassVar[bool] = True
+    groups: tuple[NativeQMainPair, ...]
+
+    def __post_init__(self):
+        if (
+            not 2 <= len(self.groups) <= MAX_REVIEWED_CAMPAIGN_GROUPS
+            or any(type(group) not in REVIEWED_GROUP_TEMPLATES for group in self.groups)
+            or len({source.edition_id for source in self.editions}) != 2 * len(self.groups)
+            or len({source.week.calendar for source in self.editions}) != 1
+        ):
+            raise ValueError("Reviewed campaign requires two to twelve distinct owned W52 pair windows")
+        if any(
+            max(source.week.ordinal for source in earlier.editions) >= later.review_week.ordinal
+            for earlier, later in zip(self.groups, self.groups[1:])
+        ):
+            raise ValueError("Reviewed campaign windows must finish before the next pair review")
+
+    @property
+    def editions(self):
+        return tuple(edition for group in self.groups for edition in group.editions)
+
+    @property
+    def population(self):
+        return max(group.population for group in self.groups)
+
+    @property
+    def cross_week(self):
+        return any(group.cross_week for group in self.groups)
+
+    def owns_shared_slot(self, slot):
+        return any(group.cross_week and group.owns_shared_slot(slot) for group in self.groups)
+
+
+QMAIN_MIXED_COMPOSITIONS = (NativeQMainMixedPair, NativeQMainMixedCampaign, NativeQMainReviewedCampaign)
+QMAIN_COMPOSITIONS = (NativeQMainPair, NativeQMainTwoSeason, NativeQMainMixedCampaign, NativeQMainReviewedCampaign)
 QMAIN_PACKAGES = (NativeQMainSpec, *QMAIN_COMPOSITIONS)
 
 
 def pair_groups(pilot):
-    if isinstance(pilot, (NativeQMainTwoSeason, NativeQMainMixedCampaign)):
+    if isinstance(pilot, (NativeQMainTwoSeason, NativeQMainMixedCampaign, NativeQMainReviewedCampaign)):
         return pilot.groups
     return (pilot,) if isinstance(pilot, NativeQMainPair) else ()
 
@@ -509,8 +569,8 @@ def _authorities(runtime, pilot, *, promotion_source=None, linked=False):
     active_ids = {authority.edition.edition_id for authority in active}
     if len(active_ids) != len(active):
         raise G2IntegrityError("Configured Q/Main source contains duplicate Editions")
-    # These explicit compositions bound archive lookup to at most six Package
-    # IDs. Completed Editions cannot escape their exact approvals at compaction.
+    # For checked compositions, completed Editions cannot escape
+    # their exact approvals at compaction.
     archived = []
     for group in pair_groups(pilot):
         for source in group.editions:

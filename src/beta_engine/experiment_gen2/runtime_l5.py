@@ -976,7 +976,12 @@ class L5Runtime(L2Runtime):
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
         from beta_engine.experiment_gen2.native_qmain import (
-            NativeQMainMixedCampaign, NativeQMainPair, NativeQMainTwoSeason, is_adoption, pair_review_blocker,
+            NativeQMainMixedCampaign,
+            NativeQMainPair,
+            NativeQMainReviewedCampaign,
+            NativeQMainTwoSeason,
+            is_adoption,
+            pair_review_blocker,
         )
 
         from beta_engine.experiment_gen2.edition_promotion import is_promotion
@@ -992,6 +997,8 @@ class L5Runtime(L2Runtime):
                 _validate_planned=self._validate_tour,
             )
         if command.action == "create-edition" and self.native_qmain is not None:
+            if isinstance(self.native_qmain, NativeQMainReviewedCampaign):
+                raise ValueError("Reviewed Q/Main campaign permits only its owned exact Package Editions")
             if isinstance(self.native_qmain, NativeQMainMixedCampaign):
                 raise ValueError("Mixed Q/Main campaign permits only its six reviewed Package Editions")
             if isinstance(self.native_qmain, NativeQMainTwoSeason):

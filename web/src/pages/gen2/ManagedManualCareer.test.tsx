@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -169,14 +169,19 @@ it('fences manual actions during a history commit and recertifies same-head relo
   await user.click(await screen.findByRole('button',{name:'saved-initial'}))
   await user.click(screen.getByRole('button',{name:'Review manual Restore'}))
   await user.click(await screen.findByRole('button',{name:'Confirm manual Restore'}))
-  expect(screen.getByRole('button',{name:'Review match'})).toBeDisabled()
-  expect(screen.getByRole('button',{name:'View match 1'})).toBeDisabled()
+  await waitFor(() => {
+    expect(screen.getByRole('button',{name:'Review match'})).toBeDisabled()
+    expect(screen.getByRole('button',{name:'View match 1'})).toBeDisabled()
+  })
   fail(json({detail:'The Saved position must be reloaded'},409))
   expect(await screen.findByRole('alert')).toHaveTextContent('must be reloaded')
-  expect(screen.getByRole('button',{name:'Load manual Saved revisions'})).toBeDisabled()
-  await user.click(screen.getByRole('button',{name:'Reload career state'}))
-  const history = await screen.findByRole('button',{name:'Load manual Saved revisions'})
-  await user.click(history)
+  const history = screen.getByRole('button',{name:'Load manual Saved revisions'})
+  expect(history).toBeDisabled()
+  const reload = screen.getByRole('button',{name:'Reload career state'})
+  await waitFor(() => expect(reload).toBeEnabled())
+  await user.click(reload)
+  await waitFor(() => expect(screen.getByRole('button',{name:'Load manual Saved revisions'})).toBeEnabled())
+  await user.click(screen.getByRole('button',{name:'Load manual Saved revisions'}))
   expect(await screen.findByRole('button',{name:'saved-initial'})).toBeInTheDocument()
   expect(fetch.mock.calls.map(([url]) => url)).toContain('/admin/gen2/runs/run-roster/branches')
 })

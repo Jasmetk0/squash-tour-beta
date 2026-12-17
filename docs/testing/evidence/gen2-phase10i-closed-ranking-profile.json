@@ -1,0 +1,360 @@
+{
+  "w11_played_matches": 24,
+  "w40_played_matches": 90,
+  "w11": {
+    "sqlite_sha": "fb2f67ba6821cb2f56ce44dc97d224433aceec97613c65a6220770268f376eb9",
+    "week": 11,
+    "probes": [
+      {
+        "thread_cpu_s": 2.459325795,
+        "functions": [
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_results",
+            "calls": 1,
+            "own_s": 4.2571e-05,
+            "inclusive_s": 0.001633887
+          },
+          {
+            "file": "l5store.py",
+            "method": "_inflate",
+            "calls": 15,
+            "own_s": 0.00015527000000000002,
+            "inclusive_s": 0.00028734400000000003
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_input",
+            "calls": 1,
+            "own_s": 8.120000000000001e-05,
+            "inclusive_s": 0.005672318
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "_projection",
+            "calls": 5,
+            "own_s": 8.8171e-05,
+            "inclusive_s": 0.0016472580000000002
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "verify_summary",
+            "calls": 1,
+            "own_s": 9.312e-06,
+            "inclusive_s": 0.000138176
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "_suffix",
+            "calls": 5,
+            "own_s": 7.219000000000001e-06,
+            "inclusive_s": 0.000184372
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_result_texts",
+            "calls": 2,
+            "own_s": 1.3868e-05,
+            "inclusive_s": 0.001303165
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_results",
+            "calls": 1,
+            "own_s": 4.4475000000000004e-05,
+            "inclusive_s": 0.4644438
+          }
+        ],
+        "review_sha": "402870e28167a6c0706f778fd8656c17d0109381aa48df4609c0b78f388faeaf"
+      },
+      {
+        "thread_cpu_s": 1.557152876,
+        "functions": [
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_results",
+            "calls": 1,
+            "own_s": 2.4658e-05,
+            "inclusive_s": 0.000294548
+          },
+          {
+            "file": "l5store.py",
+            "method": "_inflate",
+            "calls": 10,
+            "own_s": 4.9778000000000004e-05,
+            "inclusive_s": 0.000124947
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_input",
+            "calls": 1,
+            "own_s": 4.4395000000000004e-05,
+            "inclusive_s": 0.004798349
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "_projection",
+            "calls": 5,
+            "own_s": 5.7412000000000005e-05,
+            "inclusive_s": 0.0006999080000000001
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "verify_summary",
+            "calls": 1,
+            "own_s": 1.2669e-05,
+            "inclusive_s": 0.000130013
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_result_texts",
+            "calls": 2,
+            "own_s": 1.4491e-05,
+            "inclusive_s": 0.000350431
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_results",
+            "calls": 1,
+            "own_s": 2.8873000000000003e-05,
+            "inclusive_s": 0.20443028600000002
+          }
+        ],
+        "review_sha": "402870e28167a6c0706f778fd8656c17d0109381aa48df4609c0b78f388faeaf"
+      },
+      {
+        "thread_cpu_s": 1.939634208000001,
+        "functions": [
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_results",
+            "calls": 1,
+            "own_s": 3.3591000000000004e-05,
+            "inclusive_s": 0.000453193
+          },
+          {
+            "file": "l5store.py",
+            "method": "_inflate",
+            "calls": 10,
+            "own_s": 7.147e-05,
+            "inclusive_s": 0.00016956300000000002
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_input",
+            "calls": 1,
+            "own_s": 0.0013449380000000002,
+            "inclusive_s": 0.071549472
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "_projection",
+            "calls": 5,
+            "own_s": 0.00017891600000000002,
+            "inclusive_s": 0.00218772
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "verify_summary",
+            "calls": 1,
+            "own_s": 1.6583e-05,
+            "inclusive_s": 0.000202541
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_result_texts",
+            "calls": 2,
+            "own_s": 5.7645e-05,
+            "inclusive_s": 0.002144566
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_results",
+            "calls": 1,
+            "own_s": 5.8339000000000005e-05,
+            "inclusive_s": 0.23231621800000002
+          }
+        ],
+        "review_sha": "402870e28167a6c0706f778fd8656c17d0109381aa48df4609c0b78f388faeaf"
+      }
+    ]
+  },
+  "w40": {
+    "sqlite_sha": "2cc8a72cb8e4d49127aad7152a226fc007efe1b79621a1266cdc345ecc60c209",
+    "week": 40,
+    "probes": [
+      {
+        "thread_cpu_s": 3.5791157919999996,
+        "functions": [
+          {
+            "file": "l5store.py",
+            "method": "_inflate",
+            "calls": 61,
+            "own_s": 0.000255863,
+            "inclusive_s": 0.000745758
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_results",
+            "calls": 1,
+            "own_s": 0.000161315,
+            "inclusive_s": 0.008475552
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "_projection",
+            "calls": 5,
+            "own_s": 0.000168022,
+            "inclusive_s": 0.00550528
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_input",
+            "calls": 1,
+            "own_s": 0.000138465,
+            "inclusive_s": 0.006950167
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "verify_summary",
+            "calls": 1,
+            "own_s": 5.0523000000000004e-05,
+            "inclusive_s": 0.0008565920000000001
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_result_texts",
+            "calls": 2,
+            "own_s": 2.1861000000000003e-05,
+            "inclusive_s": 0.004985027
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "_suffix",
+            "calls": 14,
+            "own_s": 2.156e-05,
+            "inclusive_s": 0.00039331200000000005
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_results",
+            "calls": 1,
+            "own_s": 7.661400000000001e-05,
+            "inclusive_s": 1.3257606080000002
+          }
+        ],
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "thread_cpu_s": 2.4743821379999993,
+        "functions": [
+          {
+            "file": "l5store.py",
+            "method": "_inflate",
+            "calls": 39,
+            "own_s": 0.00019625,
+            "inclusive_s": 0.00049062
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_results",
+            "calls": 1,
+            "own_s": 4.4444000000000003e-05,
+            "inclusive_s": 0.0007435850000000001
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "_projection",
+            "calls": 5,
+            "own_s": 6.7119e-05,
+            "inclusive_s": 0.0006662090000000001
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_input",
+            "calls": 1,
+            "own_s": 8.6637e-05,
+            "inclusive_s": 0.00767997
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "verify_summary",
+            "calls": 1,
+            "own_s": 3.6785e-05,
+            "inclusive_s": 0.000547123
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_result_texts",
+            "calls": 2,
+            "own_s": 2.0830000000000002e-05,
+            "inclusive_s": 0.000396129
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_results",
+            "calls": 1,
+            "own_s": 5.2559e-05,
+            "inclusive_s": 0.69121802
+          }
+        ],
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "thread_cpu_s": 2.410205614999999,
+        "functions": [
+          {
+            "file": "l5store.py",
+            "method": "_inflate",
+            "calls": 39,
+            "own_s": 0.000225049,
+            "inclusive_s": 0.00043115700000000005
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_results",
+            "calls": 1,
+            "own_s": 4.7321e-05,
+            "inclusive_s": 0.000776704
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "_projection",
+            "calls": 5,
+            "own_s": 6.0113000000000005e-05,
+            "inclusive_s": 0.0006111690000000001
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_input",
+            "calls": 1,
+            "own_s": 7.1714e-05,
+            "inclusive_s": 0.00676409
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "verify_summary",
+            "calls": 1,
+            "own_s": 3.8002e-05,
+            "inclusive_s": 0.0005705980000000001
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_result_texts",
+            "calls": 2,
+            "own_s": 1.7105e-05,
+            "inclusive_s": 0.00034024500000000003
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_results",
+            "calls": 1,
+            "own_s": 4.1311000000000005e-05,
+            "inclusive_s": 0.6248146640000001
+          }
+        ],
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      }
+    ]
+  }
+}

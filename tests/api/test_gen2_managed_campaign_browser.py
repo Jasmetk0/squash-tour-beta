@@ -78,9 +78,6 @@ def test_managed_automatic_entry_never_needs_manual_field_and_restarts(tmp_path)
         assert len(matches) == 6 and all(match["rally_count"] for match in matches)
         qualifier = next(match["winner_player_id"] for match in matches if match["slot"] == 2)
         assert any(qualifier in {row["player_a_id"], row["player_b_id"]} for row in matches if row["slot"] == 3)
-        announced = [row for row in state["state"]["transitions"]
-                     if "synthetic-automatic-entry" in row["public_event"].get("announced_edition_ids", [])]
-        assert announced and announced[0]["target_week"]["week"] == 2
         expected = {row["player_id"]: row["qualification_points"] + row["main_points"] for row in events["results"]}
         ranked = state["state"]["rankings"][-1]
         assert all(row["points"] == expected.get(row["player_id"], 0) for row in ranked["rows"])

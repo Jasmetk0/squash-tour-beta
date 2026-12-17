@@ -69,7 +69,7 @@ class AutoQMainSpec(native_qmain.ConfiguredNativeQMainSpec):
             or self.draw_week.season_index != self.week.season_index
             or self.announcement_week.season_index != dates["main_close"].season_index
             or dates["qualification_close"].ordinal >= self.draw_week.ordinal
-            or dates["final_commitment"].ordinal > dates["qualification_close"].ordinal
+            or dates["final_commitment"] != dates["qualification_close"]
             or self.draw_week.ordinal >= self.week.ordinal
         ):
             raise ValueError("Reviewed automatic Entry needs public notice, Main, Qualification and Draw in sequence")
@@ -91,10 +91,11 @@ class AutoQMainSpec(native_qmain.ConfiguredNativeQMainSpec):
         })
 
 
-def reviewed_package(clock):
+def reviewed_package(clock, *, main_entrants=4):
     """Owned synthetic country/category profile; no third-party package admission."""
     calendar = clock.to_metadata()
-    at = lambda n: {"calendar": calendar, "season_index": 0, "week": n}
+    def at(n):
+        return {"calendar": calendar, "season_index": 0, "week": n}
     edition = "synthetic-automatic-entry"
     payload = {
         "schema_version": KIND, "edition_id": edition, "name": "Generated native Entry W52",
@@ -110,6 +111,16 @@ def reviewed_package(clock):
                         "qualification_winner": 7, "qualification_final": 2,
                         "qualification_semifinal": 1},
     }
+    if main_entrants == 8:
+        payload["geometry"] = {"main_entrants": 8, "qualification_entrants": 4,
+                               "qualifier_spots": 2, "main_seed_count": 2}
+        payload["qualification_slots"] = [1]
+        payload["main_slots"] = [2, 3, 4]
+        payload["point_table"] = {"champion": 100, "finalist": 60, "semifinal": 30,
+                                  "quarterfinal": 15, "qualification_winner": 7,
+                                  "qualification_final": 2}
+    elif main_entrants != 4:
+        raise ValueError("Automatic Entry package supports the two reviewed Main formats")
     return CanonicalPackageDocument.model_validate({
         "schema_version": 1, "package_type": "Category", "package_id": "generated-automatic-entry-v1",
         "source_version": 1, "explicit_scope": [KIND],
@@ -156,6 +167,21 @@ def pending(runtime):
         if runtime.state.week == date and not _receipt(runtime, spec, stage):
             return {"edition_id": spec.edition_id, "stage": stage, "command_id": command_id(spec, stage)}
     return None
+
+
+def draw_outcome(runtime, *, spec=None):
+    """Expose the signed result only, never individual Entry decisions."""
+    if spec is None:
+        spec = runtime.native_qmain
+    if not isinstance(spec, AutoQMainSpec) or runtime.state.week.ordinal < spec.stage_weeks()["draw"].ordinal:
+        return None
+    if not _receipt(runtime, spec, "draw"):
+        return None
+    entry = _signed(runtime, spec, "draw")
+    outcome = entry.get("outcome")
+    if outcome not in ("drawn", "insufficient_applications"):
+        raise G2IntegrityError("Invalid signed automatic Entry draw outcome")
+    return {"edition_id": spec.edition_id, "stage": "draw", "outcome": outcome}
 
 
 def _eligible(runtime, life, event):
@@ -360,6 +386,7 @@ def verify_draw_receipt(runtime, spec, binding, receipt, selected):
                     "data": {"schema_version": SCHEMA, "edition_id": spec.edition_id, "stage": "draw"}}
         or not receipt.request.get("explicit_confirmation")
         or entry.get("outcome") != "drawn" or entry.get("ranking") != snapshot.fingerprint
+        or binding.draw_input.ranking_snapshot_fingerprint != snapshot.fingerprint
         or not selected <= {row.player_id for row in (*main, *qualification)}
         or receipt.result.get("adopted_source_plan_fingerprint") != binding.source_plan_fingerprint
     ):

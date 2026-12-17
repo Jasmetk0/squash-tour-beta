@@ -219,7 +219,15 @@ try {
       assert(await expr(() => !document.body.innerText.includes('Adopt ranked field and draw')))
       await execute('Schedule the reviewed Edition')
       await save(1)
-      for (const week of [2,3,4]) await advance(week)
+      await advance(2)
+      const announcement = await expr(async () => {
+        const [,,run,branch] = location.pathname.split('/').filter(Boolean)
+        const response = await fetch('/admin/gen2/runs/' + run + '/branches/' + branch + '/calendar-tour')
+        if (!response.ok) return null
+        return (await response.json()).state.transitions.at(-1)?.public_event?.announced_edition_ids
+      })
+      assert.deepEqual(announcement, ['synthetic-automatic-entry'], 'the W2 transition publishes the reviewed Edition')
+      for (const week of [3,4]) await advance(week)
       await execute('Process Main applications')
       await save(4)
       await advance(5)

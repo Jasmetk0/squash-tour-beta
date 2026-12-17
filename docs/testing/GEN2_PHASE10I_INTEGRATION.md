@@ -38,7 +38,7 @@ Future reviews should apply this dependency chain only once.
 
 ## Archived-ranking profiling decision
 
-One generated 1,000-player W10 checkpoint, taken as a separate clean,
+One generated 1,000-player W11 checkpoint (after the W10 calendar window), taken as a separate clean,
 WAL-aware copy with 24 actual played matches. On the consolidated runtime,
 three **real nonmutating transition Preview** calls from identical verified
 Saved state produced one exact Preview fingerprint. Preview thread CPU
@@ -47,7 +47,16 @@ all closed-ranking projections measured 1.65, 0.70, 2.19 ms respectively;
 individual summary verification was 0.14, 0.13, 0.20 ms. Inflating 15/10/10
 blobs took 0.29/0.12/0.17 ms; second and third reviews did not traverse the
 already authenticated prefix again. SQLite SHA remained identical and
-zero writes were detected. This early generated checkpoint does not prove a
-late-career profile, but it does not justify a new cache, a C++ experiment,
-or weakening any historical authentication. Existing strict optimizations
-are integrated; no new speculative ranking optimization was made.
+zero writes were detected.
+
+A materially later, separate frozen W40 checkpoint from the same
+synthetic 1,000-player Run (90 actual matches) separately yielded
+**3.579/2.474/2.410 s** whole Preview thread CPU. Closed-ranking projection
+inclusive CPU was **5.51/0.67/0.61 ms**, and the single retained summary
+verification was **0.86/0.55/0.57 ms**. All three reviews agreed on one
+exact Preview fingerprint, with the original frozen bytes unchanged and
+zero writes. This is diagnostic instrumented CPU, not wall-time performance
+or 1,000-player official FAX. Two realistic different historical prefixes
+do not justify a new cache, a C++ experiment, or weakening authentication.
+Existing strict optimizations are integrated; no new speculative ranking
+optimization was made. [Raw profile evidence](evidence/gen2-phase10i-closed-ranking-profile.json).

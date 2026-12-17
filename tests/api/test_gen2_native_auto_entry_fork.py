@@ -1,8 +1,8 @@
 """Saved Auto Entry authority on a fork restored before its Main decision."""
 
 import pytest
-from tests.api.test_gen2_native_auto_entry import auto, create_auto
 
+from tests.api.test_gen2_native_auto_entry import auto, create_auto
 from tests.support.gen2_reviewed_campaign import advance_to
 
 

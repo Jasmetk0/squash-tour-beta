@@ -557,7 +557,20 @@ def is_adoption(command):
 
 
 def _authorities(runtime, pilot, *, promotion_source=None, linked=False):
+    from beta_engine.experiment_gen2 import native_auto_entry
+
     active = runtime.state.editions
+    if isinstance(pilot, native_auto_entry.AutoQMainSpec) and runtime.state.week.ordinal > pilot.week.ordinal and not any(
+        row.edition.edition_id == pilot.edition_id for row in active
+    ):
+        outcome = native_auto_entry.draw_outcome(runtime, spec=pilot)
+        if not outcome:
+            raise G2IntegrityError("Automatic Entry is missing its Saved Draw outcome")
+        if outcome["outcome"] == "drawn":
+            historical = runtime.history_edition(pilot.edition_id)
+            if historical is None:
+                raise G2IntegrityError("Automatic Entry lacks its played Saved Edition")
+            return (*active, historical)
     if not isinstance(pilot, (NativeQMainTwoSeason, NativeQMainPaddedPair, *QMAIN_MIXED_COMPOSITIONS)):
         if promotion_source is not None and runtime.state.week.ordinal > promotion_source[2].week.ordinal and not any(
             row.edition.edition_id == promotion_source[2].edition_id for row in active

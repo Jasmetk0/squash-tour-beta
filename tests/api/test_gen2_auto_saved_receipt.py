@@ -10,7 +10,13 @@ import pytest
 
 from tests.support.gen2_managed import call, create, route, serve_managed
 from tools.gen2_auto_saved_receipt import publish_receipt, read_receipt
-from tools.gen2_managed_auto_runner import ManagedTour, Policy, Stop, run
+from tools.gen2_managed_auto_runner import (
+    ManagedTour,
+    Policy,
+    Stop,
+    run,
+    stable_saved_position,
+)
 
 SCRIPT = Path(__file__).resolve().parents[2] / "tools/gen2_managed_auto_runner.py"
 
@@ -33,6 +39,9 @@ def test_receipt_is_private_append_only_and_rejects_bad_target(tmp_path):
     assert path.read_bytes() == original
     path.write_text('{"run_id":"owned","run_id":"other"}')
     with pytest.raises(ValueError, match="Duplicate"):
+        read_receipt(path)
+    path.write_text(json.dumps({**json.loads(original), "ordinal": True}))
+    with pytest.raises(ValueError, match="Invalid clean Saved receipt"):
         read_receipt(path)
     path.unlink()
     outside = tmp_path / "outside"
@@ -119,3 +128,41 @@ def test_lost_save_does_not_publish_unverified_successor(tmp_path):
         assert stopped.returncode == 2
         assert json.loads(stopped.stdout) == {"reason": "live_saved_receipt_unavailable", "steps": [], "saved_position": None}
         assert call(client, "GET", url, 200).json() == observed
+
+
+def test_explicit_resume_refuses_mismatched_receipt_ordinal_before_preview(tmp_path):
+    root, receipts = tmp_path / "owned", tmp_path / "receipts"
+    receipts.mkdir(mode=0o700)
+    with serve_managed(root) as (client, base, _):
+        career = create(client, "Exact receipt ordinal", "synthetic-w52-auto-entry-v1", "ordinal-receipt")
+        url = route(career, "calendar-tour")
+        birth = call(client, "GET", url, 200).json()
+        assert birth["state"]["week"]["week"] == 1
+        publish_receipt(receipts, position(
+            run_id=career["run_id"], branch_id=career["branch_id"], saved_head=birth["saved_head_revision_id"],
+            saved_position=stable_saved_position(birth), ordinal=1,
+        ))
+        saved, = receipts.glob("saved-*.json")
+        # Save elsewhere, or omit output receipts altogether. Its absence
+        # must not turn a bad input receipt into a verified resume.
+        args = [sys.executable, str(SCRIPT), base, career["run_id"], career["branch_id"],
+                "--target-ordinal", "3", "--max-steps", "1", "--seed", "231",
+                "--resume-checkpoint", str(saved), "--execute-reviewed"]
+        denied = subprocess.run(args, capture_output=True, text=True, timeout=30, check=False)
+        report = json.loads(denied.stdout)
+        assert denied.returncode == 2 and report["reason"] == "saved_position_mismatch", report
+        assert report["steps"] == [] and report["saved_position"] is None
+        assert call(client, "GET", url, 200).json() == birth
+
+        valid = tmp_path / "valid-receipts"
+        valid.mkdir(mode=0o700)
+        publish_receipt(valid, position(
+            run_id=career["run_id"], branch_id=career["branch_id"], saved_head=birth["saved_head_revision_id"],
+            saved_position=stable_saved_position(birth),
+        ))
+        owned, = valid.glob("saved-*.json")
+        # A consistent explicit receipt revalidates normally and, by itself,
+        # does not authorize either Preview or Execute.
+        dry = subprocess.run([*args[:-2], str(owned)], capture_output=True, text=True, timeout=30, check=False)
+        assert dry.returncode == 2 and json.loads(dry.stdout)["reason"] == "execution_authorization_required"
+        assert call(client, "GET", url, 200).json() == birth

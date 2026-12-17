@@ -90,12 +90,18 @@ class Policy:
     execute_reviewed: bool = False
     confirm_results: bool = False
     expected_position: str | None = None
+    expected_receipt_ordinal: int | None = None
 
     def __post_init__(self):
         if not IDENTIFIER.fullmatch(self.expected_head):
             raise ValueError("Invalid expected Saved revision")
         if self.expected_position is not None and not TOKEN.fullmatch(self.expected_position):
             raise ValueError("Invalid expected Saved position")
+        if self.expected_receipt_ordinal is not None and (
+            self.expected_position is None or type(self.expected_receipt_ordinal) is not int
+            or self.expected_receipt_ordinal < 0
+        ):
+            raise ValueError("Invalid expected Saved receipt ordinal")
         if not 0 <= self.target_ordinal or not 1 <= self.max_steps <= 1000:
             raise ValueError("Use a nonnegative target ordinal and 1–1000 steps")
         if not 0 <= self.seed <= 2**53 - 1:
@@ -382,7 +388,8 @@ def run(tour, policy, *, control=lambda: None, checkpoint=None, progress=None):
             require_clean_saved_view(view)
             ordinal, last_week, horizon = position(view)
             current_position = stable_saved_position(view)
-            if first and policy.expected_position not in (None, current_position):
+            if first and (policy.expected_position not in (None, current_position)
+                          or policy.expected_receipt_ordinal not in (None, ordinal)):
                 raise Stop("saved_position_mismatch")
             first = False
             if saved_view is not None and any(view[key] != saved_view[key]
@@ -504,6 +511,7 @@ def main():
     except ValueError as exc:
         parser.error(str(exc))
     expected_head, expected_position = args.expected_head, args.expected_position
+    expected_receipt_ordinal = None
     if args.resume_persisted:
         if args.checkpoint_dir is None or expected_position is not None:
             parser.error("--resume-persisted requires --checkpoint-dir and no explicit --expected-position")
@@ -526,6 +534,7 @@ def main():
         if (receipt["run_id"], receipt["branch_id"], receipt["seed"]) != (args.run_id, args.branch_id, args.seed):
             parser.error("Receipt does not match the explicit Run, Branch and seed")
         expected_head, expected_position = receipt["saved_head"], receipt["saved_position"]
+        expected_receipt_ordinal = receipt["ordinal"]
     checkpoint = None if args.checkpoint_dir is None else lambda value: publish_receipt(args.checkpoint_dir, value)
     def print_progress(value):
         print(json.dumps(value, separators=(",", ":"), sort_keys=True), file=sys.stderr, flush=True)
@@ -537,7 +546,8 @@ def main():
     try:
         result = run(tour, Policy(
             expected_head, args.target_ordinal, args.max_steps, args.seed,
-            args.execute_reviewed, args.confirm_results, expected_position), control=control,
+            args.execute_reviewed, args.confirm_results, expected_position,
+            expected_receipt_ordinal=expected_receipt_ordinal), control=control,
             checkpoint=checkpoint, progress=progress)
     except ValueError as exc:
         parser.error(str(exc))

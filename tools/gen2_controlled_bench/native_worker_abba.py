@@ -15,6 +15,8 @@ import tempfile
 import threading
 from types import SimpleNamespace
 
+from tools.gen2_controlled_bench.native_read_accounting import delta_io, group_rss, read_io
+
 
 def compact(path, run, branch):
     """Benchmark-private subprocess: use the real, root-neutral L5 compactor."""
@@ -53,30 +55,6 @@ def proc_ticks(pid):
     return int(tail[11]) + int(tail[12]), int(tail[13]) + int(tail[14])
 
 
-def rss_tree(root):
-    """Sample concurrent VmRSS, preserving main/descendants separately."""
-    seen, amounts = set(), {}
-    pids = [root]
-    while pids:
-        pid = pids.pop()
-        if pid in seen:
-            continue
-        seen.add(pid)
-        try:
-            status = Path(f"/proc/{pid}/status").read_text().splitlines()
-            rss = next(line for line in status if line.startswith("VmRSS:"))
-            amounts[pid] = int(rss.split()[1])
-            for task in Path(f"/proc/{pid}/task").iterdir():
-                try:
-                    children = (task / "children").read_text()
-                except (FileNotFoundError, ProcessLookupError):
-                    continue
-                pids.extend(int(n) for n in children.split())
-        except (FileNotFoundError, ProcessLookupError, StopIteration):
-            continue  # Short-lived workers may exit between the two reads.
-    return amounts.get(root, 0), sum(amounts.values()), sum(pid != root for pid in amounts)
-
-
 @contextmanager
 def sampling(pid):
     stop = threading.Event()
@@ -84,7 +62,8 @@ def sampling(pid):
 
     def sample():
         while not stop.is_set():
-            results.append(rss_tree(pid))
+            if row := group_rss(pid):
+                results.append(row)
             stop.wait(0.02)
 
     worker = threading.Thread(target=sample, name="native-reader-rss", daemon=True)
@@ -104,7 +83,9 @@ def summarise_rss(observations, workers):
     # Some process namespaces do not expose spawned workers in /proc's
     # children lists. Do not silently return main RSS as concurrent tree RSS
     # when the actual production scan completed tasks in unseen processes.
-    incomplete = strict_observed < completed_workers
+    # CPython spawn also starts a resource tracker. Do not count it as a
+    # sampled worker or claim a full group sum when any worker was unobserved.
+    incomplete = bool(completed_workers and strict_observed < completed_workers + 1)
     return dict(sampled_main_rss_kib=main, sampled_tree_rss_kib=None if incomplete else tree,
                 observed_live_descendants=None if incomplete else strict_observed, rss_samples=len(observations),
                 rss_coverage="worker-observation-incomplete" if incomplete else "sampled")
@@ -125,13 +106,15 @@ def read_trial(snapshot, identity, expected, scope, cap, parent):
         database = directory / "synthetic.sqlite"
         shutil.copyfile(snapshot, database)
         require(digest_file(database) == identity, "Trial did not begin with the exact source bytes")
-        bench = Measurement(database, profile_ledger=True)
+        bench = Measurement(database, profile_ledger=True, own_process_group=True)
         bench.env["SQUASH_GEN2_MAX_READERS"] = str(cap)
         with bench.server(owner, "restart") as (base, pid):
             before = proc_ticks(pid)
+            before_io = read_io(pid)
             with sampling(pid) as observations:
                 cold = bench.perform("cold", lambda: call("GET", base + route, 200), pid=pid)
             after = proc_ticks(pid)
+            io = delta_io(before_io, read_io(pid))
             warm = bench.perform("warm", lambda: call("GET", base + route, 200), pid=pid)
         proof = log_profile(directory / "ledger-profile.jsonl")
         require([row["operation"] for row in proof] == ["server_startup", "inspect", "inspect"],
@@ -154,6 +137,7 @@ def read_trial(snapshot, identity, expected, scope, cap, parent):
             cold_main_cpu_s=round((after[0] - before[0]) / TICKS, 6),
             cold_reaped_children_cpu_s=round((after[1] - before[1]) / TICKS, 6),
             **summarise_rss(observations, proof[1]["worker_runs"]),
+            cold_server_waited_io=io,
             workers=proof[1]["worker_runs"], projection=proof[1]["closed_projection"],
             parent_ledger_counters=proof[1]["counters"],
         )

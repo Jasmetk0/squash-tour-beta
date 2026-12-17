@@ -7,6 +7,7 @@ import re
 from uuid import uuid4
 
 from fastapi import FastAPI, Query, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from beta_engine.api.tour_contract import TourSaveRequest, conflict
@@ -176,6 +177,22 @@ def _consistent_inspection(runtime, reader, inspect):
     return result
 
 
+def _inspection_response(view):
+    """The native inspection DTO is normally already JSON-ready.
+
+    Return the same strict Starlette JSON response without recursively copying
+    the large view through FastAPI's encoder. Keep that encoder as the fallback
+    for unsupported values and its default omission of private ``_sa`` keys.
+    Checking the serialized bytes is conservative: a value starting with that
+    prefix can also cause fallback, never a private key to be exposed.
+    """
+    try:
+        response = JSONResponse(view)
+    except (TypeError, ValueError):
+        return view
+    return view if b'"_sa' in response.body else response
+
+
 def create_gen2_admin_app(database, run_id, branch_id):
     from beta_engine.experiment_gen2.edition_inspection import EditionInspection
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
@@ -275,9 +292,10 @@ def create_gen2_admin_app(database, run_id, branch_id):
         try:
             runtime = app.state.gen2
             async with inspection_lock():
-                return _consistent_inspection(runtime, app.state.edition_history, inspection)
+                view = _consistent_inspection(runtime, app.state.edition_history, inspection)
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
+        return _inspection_response(view)
 
     @app.post(prefix + "/preview")
     async def preview(request: Request, payload: CalendarTourCommand):

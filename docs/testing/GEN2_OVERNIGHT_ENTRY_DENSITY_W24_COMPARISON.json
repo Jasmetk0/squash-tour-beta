@@ -1,0 +1,752 @@
+{
+  "arms": {
+    "8": {
+      "cold": {
+        "cold_wall_s": 8.29,
+        "cutoff_attention": 0,
+        "editions": {
+          "synthetic-density-w09-0": {
+            "awards": 10,
+            "matches": 9,
+            "qualifiers": 2,
+            "rallies": 481
+          },
+          "synthetic-density-w09-1": {
+            "awards": 7,
+            "matches": 6,
+            "qualifiers": 1,
+            "rallies": 378
+          },
+          "synthetic-density-w13-0": {
+            "awards": 10,
+            "matches": 9,
+            "qualifiers": 2,
+            "rallies": 468
+          },
+          "synthetic-density-w13-1": {
+            "awards": 7,
+            "matches": 6,
+            "qualifiers": 1,
+            "rallies": 278
+          },
+          "synthetic-density-w17-0": {
+            "awards": 10,
+            "matches": 9,
+            "qualifiers": 2,
+            "rallies": 571
+          },
+          "synthetic-density-w17-1": {
+            "awards": 7,
+            "matches": 6,
+            "qualifiers": 1,
+            "rallies": 269
+          },
+          "synthetic-density-w21-0": {
+            "awards": 10,
+            "matches": 9,
+            "qualifiers": 2,
+            "rallies": 517
+          },
+          "synthetic-density-w21-1": {
+            "awards": 7,
+            "matches": 6,
+            "qualifiers": 1,
+            "rallies": 357
+          }
+        },
+        "elapsed_s": 298.368,
+        "exact_final_commitment_fields": 8,
+        "exact_main_cutoffs": 8,
+        "exact_signed_outcomes_sha256": "83d48ae32b3e4053b3ec89d30c6eb3aa11e3e63779c0670d50f0e8c7cf7e7b9c",
+        "final_qualification_candidates": 32,
+        "forecast": "not-enabled",
+        "global_slots": [
+          [
+            9,
+            1,
+            2
+          ],
+          [
+            9,
+            2,
+            4
+          ],
+          [
+            9,
+            3,
+            2
+          ],
+          [
+            9,
+            4,
+            1
+          ],
+          [
+            9,
+            5,
+            2
+          ],
+          [
+            9,
+            6,
+            1
+          ],
+          [
+            9,
+            7,
+            2
+          ],
+          [
+            9,
+            8,
+            1
+          ],
+          [
+            13,
+            1,
+            2
+          ],
+          [
+            13,
+            2,
+            4
+          ],
+          [
+            13,
+            3,
+            2
+          ],
+          [
+            13,
+            4,
+            1
+          ],
+          [
+            13,
+            5,
+            2
+          ],
+          [
+            13,
+            6,
+            1
+          ],
+          [
+            13,
+            7,
+            2
+          ],
+          [
+            13,
+            8,
+            1
+          ],
+          [
+            17,
+            1,
+            2
+          ],
+          [
+            17,
+            2,
+            4
+          ],
+          [
+            17,
+            3,
+            2
+          ],
+          [
+            17,
+            4,
+            1
+          ],
+          [
+            17,
+            5,
+            2
+          ],
+          [
+            17,
+            6,
+            1
+          ],
+          [
+            17,
+            7,
+            2
+          ],
+          [
+            17,
+            8,
+            1
+          ],
+          [
+            21,
+            1,
+            2
+          ],
+          [
+            21,
+            2,
+            4
+          ],
+          [
+            21,
+            3,
+            2
+          ],
+          [
+            21,
+            4,
+            1
+          ],
+          [
+            21,
+            5,
+            2
+          ],
+          [
+            21,
+            6,
+            1
+          ],
+          [
+            21,
+            7,
+            2
+          ],
+          [
+            21,
+            8,
+            1
+          ]
+        ],
+        "head": "gen2-saved-fa91cef2bf9c423090ecddf401268567",
+        "head_bound_deadline_slots": 12,
+        "historic_awards_excluded_for_retirees": 0,
+        "retired_players": 0,
+        "revisions": 105,
+        "root": "a3e3811791681c14cc91013ae6dea557203d4bcb515e1b4bc15e246ea1907105",
+        "sporting": {
+          "awards": 68,
+          "matches": 60,
+          "qualifiers": 12,
+          "rallies": 3319
+        },
+        "sqlite_bytes": 13692928,
+        "sqlite_sha256": "4b8639925c48ace244f1e43facbf0e2a29e5e48fea34d5534a86d79a8422f92a",
+        "stage": "w24_exact_cold"
+      },
+      "replay": {
+        "audit": {
+          "anchor": "not-used",
+          "head": "gen2-saved-fa91cef2bf9c423090ecddf401268567",
+          "revisions": 104,
+          "started_at": "saved-revision-54d9708d85bcdd21fd0fbe45a57e45b6",
+          "steps": 104
+        },
+        "audit_wall_s": 50.362,
+        "elapsed_s": 348.731,
+        "stage": "anchor_free_replay"
+      },
+      "resources": {
+        "child_cpu_s": 333.725,
+        "child_peak_rss_kib": 500996,
+        "elapsed_s": 348.736,
+        "min_host_available_kib": 4520364,
+        "sampled_peak_processes": 6,
+        "sampled_peak_sqlite_bytes": 13692928,
+        "sampled_peak_wal_bytes": 4194192,
+        "sampled_tree_peak_rss_kib": 849464,
+        "samples": 1364,
+        "stage": "finished"
+      },
+      "source": "45134620bec2678b387d022f3ef47a405c305d37"
+    },
+    "16": {
+      "cold": {
+        "cold_wall_s": 13.393,
+        "cutoff_attention": 0,
+        "editions": {
+          "synthetic-density-w09-0": {
+            "awards": 10,
+            "matches": 9,
+            "qualifiers": 2,
+            "rallies": 466
+          },
+          "synthetic-density-w09-1": {
+            "awards": 7,
+            "matches": 6,
+            "qualifiers": 1,
+            "rallies": 274
+          },
+          "synthetic-density-w11-0": {
+            "awards": 7,
+            "matches": 6,
+            "qualifiers": 1,
+            "rallies": 275
+          },
+          "synthetic-density-w11-1": {
+            "awards": 10,
+            "matches": 9,
+            "qualifiers": 2,
+            "rallies": 542
+          },
+          "synthetic-density-w13-0": {
+            "awards": 10,
+            "matches": 9,
+            "qualifiers": 2,
+            "rallies": 447
+          },
+          "synthetic-density-w13-1": {
+            "awards": 7,
+            "matches": 6,
+            "qualifiers": 1,
+            "rallies": 276
+          },
+          "synthetic-density-w15-0": {
+            "awards": 7,
+            "matches": 6,
+            "qualifiers": 1,
+            "rallies": 273
+          },
+          "synthetic-density-w15-1": {
+            "awards": 10,
+            "matches": 9,
+            "qualifiers": 2,
+            "rallies": 435
+          },
+          "synthetic-density-w17-0": {
+            "awards": 10,
+            "matches": 9,
+            "qualifiers": 2,
+            "rallies": 522
+          },
+          "synthetic-density-w17-1": {
+            "awards": 7,
+            "matches": 6,
+            "qualifiers": 1,
+            "rallies": 334
+          },
+          "synthetic-density-w19-0": {
+            "awards": 7,
+            "matches": 6,
+            "qualifiers": 1,
+            "rallies": 306
+          },
+          "synthetic-density-w19-1": {
+            "awards": 10,
+            "matches": 9,
+            "qualifiers": 2,
+            "rallies": 412
+          },
+          "synthetic-density-w21-0": {
+            "awards": 10,
+            "matches": 9,
+            "qualifiers": 2,
+            "rallies": 493
+          },
+          "synthetic-density-w21-1": {
+            "awards": 7,
+            "matches": 6,
+            "qualifiers": 1,
+            "rallies": 297
+          },
+          "synthetic-density-w23-0": {
+            "awards": 7,
+            "matches": 6,
+            "qualifiers": 1,
+            "rallies": 359
+          },
+          "synthetic-density-w23-1": {
+            "awards": 10,
+            "matches": 9,
+            "qualifiers": 2,
+            "rallies": 483
+          }
+        },
+        "elapsed_s": 905.927,
+        "exact_final_commitment_fields": 16,
+        "exact_main_cutoffs": 16,
+        "exact_signed_outcomes_sha256": "f0d78f00c1534f6486d8d7ea5078cdcb629f973e551f463ecd0548112bb7dcb7",
+        "final_qualification_candidates": 64,
+        "forecast": "not-enabled",
+        "global_slots": [
+          [
+            9,
+            1,
+            2
+          ],
+          [
+            9,
+            2,
+            4
+          ],
+          [
+            9,
+            3,
+            2
+          ],
+          [
+            9,
+            4,
+            1
+          ],
+          [
+            9,
+            5,
+            2
+          ],
+          [
+            9,
+            6,
+            1
+          ],
+          [
+            9,
+            7,
+            2
+          ],
+          [
+            9,
+            8,
+            1
+          ],
+          [
+            11,
+            1,
+            2
+          ],
+          [
+            11,
+            2,
+            1
+          ],
+          [
+            11,
+            3,
+            2
+          ],
+          [
+            11,
+            4,
+            1
+          ],
+          [
+            11,
+            5,
+            2
+          ],
+          [
+            11,
+            6,
+            4
+          ],
+          [
+            11,
+            7,
+            2
+          ],
+          [
+            11,
+            8,
+            1
+          ],
+          [
+            13,
+            1,
+            2
+          ],
+          [
+            13,
+            2,
+            4
+          ],
+          [
+            13,
+            3,
+            2
+          ],
+          [
+            13,
+            4,
+            1
+          ],
+          [
+            13,
+            5,
+            2
+          ],
+          [
+            13,
+            6,
+            1
+          ],
+          [
+            13,
+            7,
+            2
+          ],
+          [
+            13,
+            8,
+            1
+          ],
+          [
+            15,
+            1,
+            2
+          ],
+          [
+            15,
+            2,
+            1
+          ],
+          [
+            15,
+            3,
+            2
+          ],
+          [
+            15,
+            4,
+            1
+          ],
+          [
+            15,
+            5,
+            2
+          ],
+          [
+            15,
+            6,
+            4
+          ],
+          [
+            15,
+            7,
+            2
+          ],
+          [
+            15,
+            8,
+            1
+          ],
+          [
+            17,
+            1,
+            2
+          ],
+          [
+            17,
+            2,
+            4
+          ],
+          [
+            17,
+            3,
+            2
+          ],
+          [
+            17,
+            4,
+            1
+          ],
+          [
+            17,
+            5,
+            2
+          ],
+          [
+            17,
+            6,
+            1
+          ],
+          [
+            17,
+            7,
+            2
+          ],
+          [
+            17,
+            8,
+            1
+          ],
+          [
+            19,
+            1,
+            2
+          ],
+          [
+            19,
+            2,
+            1
+          ],
+          [
+            19,
+            3,
+            2
+          ],
+          [
+            19,
+            4,
+            1
+          ],
+          [
+            19,
+            5,
+            2
+          ],
+          [
+            19,
+            6,
+            4
+          ],
+          [
+            19,
+            7,
+            2
+          ],
+          [
+            19,
+            8,
+            1
+          ],
+          [
+            21,
+            1,
+            2
+          ],
+          [
+            21,
+            2,
+            4
+          ],
+          [
+            21,
+            3,
+            2
+          ],
+          [
+            21,
+            4,
+            1
+          ],
+          [
+            21,
+            5,
+            2
+          ],
+          [
+            21,
+            6,
+            1
+          ],
+          [
+            21,
+            7,
+            2
+          ],
+          [
+            21,
+            8,
+            1
+          ],
+          [
+            23,
+            1,
+            2
+          ],
+          [
+            23,
+            2,
+            1
+          ],
+          [
+            23,
+            3,
+            2
+          ],
+          [
+            23,
+            4,
+            1
+          ],
+          [
+            23,
+            5,
+            2
+          ],
+          [
+            23,
+            6,
+            4
+          ],
+          [
+            23,
+            7,
+            2
+          ],
+          [
+            23,
+            8,
+            1
+          ]
+        ],
+        "head": "gen2-saved-b0bd78d22b654e4c92ae17ba7e813da8",
+        "head_bound_deadline_slots": 17,
+        "historic_awards_excluded_for_retirees": 0,
+        "retired_players": 0,
+        "revisions": 157,
+        "root": "c3c41ba3502301203c3cf13ba66c9231a22fdea8bbeef77c893fd39d10bdc8cc",
+        "sporting": {
+          "awards": 136,
+          "matches": 120,
+          "qualifiers": 24,
+          "rallies": 6194
+        },
+        "sqlite_bytes": 21762048,
+        "sqlite_sha256": "ef2e95e7ea3b310c46b670923d438aac4aa9fadd1a77cc9b576a0c1782a0acb2",
+        "stage": "w24_exact_cold"
+      },
+      "replay": {
+        "audit": {
+          "anchor": "not-used",
+          "head": "gen2-saved-b0bd78d22b654e4c92ae17ba7e813da8",
+          "revisions": 156,
+          "started_at": "saved-revision-38ef4174c84c9a72a780fe135639f833",
+          "steps": 156
+        },
+        "audit_wall_s": 96.786,
+        "elapsed_s": 1002.713,
+        "stage": "anchor_free_replay"
+      },
+      "resources": {
+        "child_cpu_s": 970.631,
+        "child_peak_rss_kib": 772264,
+        "elapsed_s": 1002.72,
+        "min_host_available_kib": 4185472,
+        "sampled_peak_processes": 6,
+        "sampled_peak_sqlite_bytes": 21762048,
+        "sampled_peak_wal_bytes": 4330152,
+        "sampled_tree_peak_rss_kib": 998876,
+        "samples": 3940,
+        "stage": "finished"
+      },
+      "source": "45134620bec2678b387d022f3ef47a405c305d37"
+    }
+  },
+  "dense_divided_by_control": {
+    "child_cpu_s": 2.9085,
+    "elapsed_s": 2.8753,
+    "sampled_peak_sqlite_bytes": 1.5893,
+    "sampled_peak_wal_bytes": 1.0324,
+    "sampled_tree_peak_rss_kib": 1.1759
+  },
+  "order": [
+    8,
+    16
+  ],
+  "scope": "workload scaling only; generated paired single execution"
+}

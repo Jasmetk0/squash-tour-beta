@@ -102,7 +102,42 @@ stage is local-only; no protections or workflows changed.
   strict parser at both boundaries. Entity owner, source hash, references and
   IDs remain checked. The exact new regression exercised real six-Edition
   Create→Save announcing the owned names→cold restart→two-command audit,
-  and rejects one and twenty-five Editions.
+  and rejects one and twenty-five Editions. A subsequent exact Draft preservation
+  check passed both the prior complete/saved authorized promotion path and the
+  now-visible Draft identity collision refusal against an owned automatic source.
 - The saved-time and exact canonical encoding A/B is in the linked performance
   report. The broad product did not opportunistically delete Gen I paths.
   The same review found no basis to change default RNG or turn on Fast CI.
+
+## Test and evidence index
+
+- Locked TypeScript/Vite production build and **4,302 frontend tests across
+  425 files** passed. Its frontend source remains byte-identical after the
+  backend-only six-member fix and later evidence changes. No full backend
+  suite or hosted CI was run. See separate exact backend and Chromium scope
+  above; the figures should not be added as if all ran on one immutable SHA.
+- [Generated two-season reproduction and terminal constraint](GEN2_NATIVE_ENTRY_PORTFOLIO_ACCEPTANCE.md):
+  72 players, 16 signed decision slots, 4 played Editions and 24 actual games.
+  Prior points survived the first rollover and expired after the new
+  publication; one player retired naturally at 46. Exact cold S2 W1 and
+  independent anchor-free 102-step replay to S2 W10. A disposable continuation
+  reached and reopened S2 W52. Its signed two-season horizon then correctly
+  refused opening S3; this is not evidence that S2 was closed or the W52
+  continuation was separately replayed.
+- [Local CI evidence `0a5f434e5cc7fb7680b5a6ed5ba39d27629cf460`](https://github.com/Jasmetk0/squash-tour-beta/commit/0a5f434e5cc7fb7680b5a6ed5ba39d27629cf460):
+  reusing receipts under different filenames cannot skew local scoped
+  comparison. 29 focused checks, 12 paired real cases/36 matching passing
+  phases; duplicate evidence rejected without a comparison output. Existing
+  Fast CI Final hosted/protection hold preserved.
+- [Opt-in RNG evidence `44436a5648f237b68fe487ac71f690396b7984b7`](https://github.com/Jasmetk0/squash-tour-beta/commit/44436a5648f237b68fe487ac71f690396b7984b7):
+  strict two-Edition arms: eight recurring decisions, 12 actual games/542
+  rallies, same full sporting projection with distinct technical roots and
+  30 unanchored replay steps per arm. Separate staged control reversed actual
+  single-match processing order in three slots. No policy/default modification.
+- [Scale evidence branch](https://github.com/Jasmetk0/squash-tour-beta/tree/dot/phase10j-automatic-entry-scale-20261217):
+  control 256 single automatic, preliminary 256 mixed (15 matches) and exact
+  strict 512 (four Editions, 30 games/1,563 rallies, 6 actual qualifiers in Main
+  and 34 counted contributions). Exact 512 cold W15 and 55-command replay;
+  262.703s wall, 235.575s reaped CPU, 720,048 KiB sampled summed peak RSS,
+  4,486,712 B sampled WAL, 17,448,960 B final SQLite. Different populations use
+  different tournament counts; these are not an A/B performance claim.

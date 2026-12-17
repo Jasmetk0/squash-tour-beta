@@ -42,6 +42,8 @@ from beta_engine.experiment_gen2.native_commitment_review import (
     reviewed_transfer,
 )
 
+from beta_engine.experiment_gen2.native_post_draw_windows import SyntheticPostDrawWindows
+
 SCOPE = "native_entry_portfolio_edition.v1"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
@@ -62,8 +64,18 @@ class PortfolioEdition(legacy.AutoQMainSpec):
     )
     reviewed_transfers: tuple[ReviewedTransfer, ...] = Field(default=(), exclude_if=lambda value: not value)
 
+    synthetic_post_draw_windows: SyntheticPostDrawWindows | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+
     @model_validator(mode="after")
     def check_entry_timing(self):
+        if self.synthetic_post_draw_windows is not None:
+            if self.cross_week or not self.edition_id.startswith("synthetic-"):
+                raise ValueError("Synthetic Draw process evidence is only supported for explicit generated same-week Q/Main")
+            self.synthetic_post_draw_windows.validate_same_week(
+                qualification=self.qualification_slots, main=self.main_slots,
+            )
         dates = self.dates()
         ids = tuple(row.from_edition_id for row in self.reviewed_transfers)
         if (ids != tuple(sorted(set(ids))) or (ids and self.availability_policy != CONCRETE_AVAILABILITY)):

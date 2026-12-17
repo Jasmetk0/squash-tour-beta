@@ -100,3 +100,23 @@ withdrawn player instead contains the accepted LL; comparisons preserve every
 Q winner, all match IDs, and the original seeds. It neither writes a new
 feeder binding nor exposes a product action. An accepted future Main record's
 new version/Save binding remains part of the production transaction design.
+
+## Optional signed process-window source
+
+An explicitly configured generated same-week Portfolio Edition can now
+include `synthetic_post_draw_windows.v1`, with distinct increasing physical
+slot positions for Qualification and Main. Existing packages omit the field
+and keep their exact encoding and hashes. The narrow recognition lane requires
+the final configured Main window to coincide with this Edition's actual
+Qualification slot before Main; it never equates the slot cursor with an
+unrecorded boundary and never defaults process windows for other editions.
+
+The internal repair review can reconstruct an activation from the sealed
+Edition config and the exact completed, same-scope Saved GlobalSlot under
+the original Draw. It validates the package fingerprint, position and slot
+authority. Before Save, when a boundary was not recorded, or for ordinary
+packages, there is no activation in scope. This is read-only and intentionally
+not a frontend or scheduler capability. No signed LL willingness or travel
+decision is invented; the acceptance prefix remains unavailable on ordinary
+runs. Any caller proposing a live revision must obtain that independent
+evidence and implement append/replay activation before exposing a command.

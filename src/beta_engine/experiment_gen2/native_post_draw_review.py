@@ -25,7 +25,11 @@ from beta_engine.domain.tournaments.replacement_cutoff_authority import (
     TournamentPlayerReplacementCutoffAuthorityBuilder,
 )
 from beta_engine.experiment_gen2 import native_entry_portfolio, native_qmain
-from beta_engine.experiment_gen2.native_post_draw_successor import NativeRepairAnchor
+from beta_engine.experiment_gen2.native_post_draw_activation import signed_main_freeze
+from beta_engine.experiment_gen2.native_post_draw_successor import (
+    NativeFreezeActivation,
+    NativeRepairAnchor,
+)
 
 
 @dataclass(frozen=True)
@@ -36,6 +40,7 @@ class ReviewRepairEvidence:
     withdrawn_cutoff: TournamentPlayerReplacementCutoffAuthority
     qualification_start: TournamentPlayerReplacementCutoffAuthority
     qualification_receipts: tuple[tuple[int, CalendarContinuationMatch], ...]
+    freeze_activation: NativeFreezeActivation | None
 
 
 def _records(runtime, edition_id, node_ids):
@@ -219,7 +224,10 @@ def review_with_evidence(runtime, *, expected_revision_id, edition_id, physical_
         field = TournamentEntryField.model_validate_json(json.dumps(receipt.result.get("approved_field")))
         if field.fingerprint != binding.draw_input.entry_field_fingerprint:
             raise ValueError("Withdrawal successor receipt differs from the original Draw Entry Field")
-        repair = ReviewRepairEvidence(anchor, field, order, cutoff, start, tuple((slot, match) for slot, _, match in ordered_q))
+        repair = ReviewRepairEvidence(
+            anchor, field, order, cutoff, start, tuple((slot, match) for slot, _, match in ordered_q),
+            signed_main_freeze(runtime, spec, authority, anchor),
+        )
     body = {
         "schema_version": "gen2_post_draw_withdrawal_review.v1",
         "run_id": runtime.run_id,

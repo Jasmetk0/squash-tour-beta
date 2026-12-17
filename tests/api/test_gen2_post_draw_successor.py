@@ -13,8 +13,9 @@ from tests.api.test_gen2_post_draw_withdrawal_review import EDITION, review_url
 from tests.support.gen2_http import call
 
 
-def test_native_successor_rebuilds_real_frozen_direct_main_revisions_and_rejects_bad_evidence(tmp_path):
-    career = entry_career(tmp_path)
+@pytest.mark.parametrize("configured", [False, True])
+def test_native_successor_rebuilds_real_frozen_direct_main_revisions_and_rejects_bad_evidence(tmp_path, configured):
+    career = entry_career(tmp_path, phase_windows=configured)
     with career.serve() as tour:
         for week in range(1, 9):
             finish_due(tour, week)
@@ -32,13 +33,14 @@ def test_native_successor_rebuilds_real_frozen_direct_main_revisions_and_rejects
     # Run the true L5 opener in isolation: the normal in-process suite may have
     # already imported the engine with a different default profile.
     result = subprocess.run(
-        [sys.executable, __file__, str(career.database), career.run, career.source, str(slot)], check=False,
+        [sys.executable, __file__, str(career.database), career.run, career.source, str(slot), str(int(configured))], check=False,
         text=True, capture_output=True, timeout=60,
     )
     assert result.returncode == 0, result.stderr
     witness = json.loads(result.stdout)
     assert witness["anchor"] == old["repair_anchor_fingerprint"]
     assert witness["head"] == saved["saved_head_revision_id"]
+    assert bool(witness["signed_freeze"]) == configured
     assert witness["selected"] == old["lucky_loser_order"]["candidates"][1]["player_id"]
 
     with career.serve() as tour:
@@ -55,16 +57,20 @@ def test_native_successor_rebuilds_real_frozen_direct_main_revisions_and_rejects
     assert audited["anchor"] == "not-used" and audited["head"] == played["saved_head_revision_id"]
 
 
-def _independent_draft(path, run, branch, physical_slot):
+def _independent_draft(path, run, branch, physical_slot, configured):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
     from dataclasses import replace
+    from types import SimpleNamespace
 
     from beta_engine.domain.tournaments.draw_process_authority import (
         TournamentDrawProcessAuthorityBuilder,
     )
     from beta_engine.domain.tournaments.native_canonical_knockout import native_progress
+    from beta_engine.experiment_gen2.native_post_draw_activation import (
+        signed_main_freeze,
+    )
     from beta_engine.experiment_gen2.native_post_draw_projection import project_main
     from beta_engine.experiment_gen2.native_post_draw_review import review_with_evidence
     from beta_engine.experiment_gen2.native_post_draw_successor import (
@@ -100,6 +106,24 @@ def _independent_draft(path, run, branch, physical_slot):
             anchor_fingerprint=anchor.fingerprint, process_authority=process, window_ordinal=3,
             global_slot=anchor.saved_slot_cursor, signed_activation_fingerprint="e" * 64,
         )
+        signed = evidence.freeze_activation
+        assert bool(signed) == configured
+        if signed:
+            assert (signed.window_ordinal, signed.global_slot) == (2, 3)
+            assert signed.signed_activation_fingerprint != ("e" * 64)
+            spec = runtime.native_qmain.editions[0]
+            assert signed_main_freeze(runtime, spec, authority, anchor) == signed
+            witness_data = {
+                "pending": (), "pointer_id": runtime.pointer_id, "branch_id": runtime.branch_id,
+                "head_id": runtime.head_id, "head_root": runtime.head_root, "signed": runtime.signed,
+            }
+            no_boundary = SimpleNamespace(**witness_data, saved=SimpleNamespace(events=()))
+            assert signed_main_freeze(no_boundary, spec, authority, anchor) is None
+            changed = spec.synthetic_post_draw_windows.model_copy(update={"main": (1, 2)})
+            with pytest.raises(ValueError, match="exact signed package"):
+                signed_main_freeze(runtime, spec.model_copy(update={"synthetic_post_draw_windows": changed}),
+                                   authority, anchor)
+            activated = signed
         first, second = evidence.order.ordered_player_ids[:2]
         availability = NativeAvailabilityPrefix(anchor_fingerprint=anchor.fingerprint, decisions=(
             NativeAvailabilityDecision(player_id=first, status="declined", signed_decision_fingerprint="a" * 64),
@@ -170,7 +194,7 @@ def _independent_draft(path, run, branch, physical_slot):
                        "authenticated_freeze": activated.model_copy(update={"anchor_fingerprint": adjacent.fingerprint}),
                        "authenticated_availability": availability.model_copy(update={"anchor_fingerprint": adjacent.fingerprint})})
         for bad_phase in (
-            activated.model_copy(update={"window_ordinal": 2}),
+            activated.model_copy(update={"window_ordinal": activated.window_ordinal - 1}),
             activated.model_copy(update={"global_slot": anchor.saved_slot_cursor + 1}),
             activated.model_copy(update={"anchor_fingerprint": "c" * 64}),
             activated.model_copy(update={"process_authority": process.model_copy(update={"branch_id": "elsewhere"})}),
@@ -199,7 +223,37 @@ def _independent_draft(path, run, branch, physical_slot):
             prepare(**{**inputs, "withdrawn_cutoff": evidence.withdrawn_cutoff.model_copy(update={
                 "status": "walkover_required", "played_matches": evidence.qualification_start.played_matches,
             })})
-        print(json.dumps({"anchor": anchor.fingerprint, "selected": second, "head": head[0]}))
+        print(json.dumps({"anchor": anchor.fingerprint, "selected": second, "head": head[0],
+                          "signed_freeze": signed.signed_activation_fingerprint if signed else None}))
 
 if __name__ == "__main__":
-    _independent_draft(*sys.argv[1:4], int(sys.argv[4]))
+    _independent_draft(*sys.argv[1:4], int(sys.argv[4]), bool(int(sys.argv[5])))
+
+
+def test_synthetic_window_config_has_no_default_and_rejects_noncanonical_phases():
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.experiment_gen2.native_entry_portfolio import (
+        PortfolioEdition,
+        reviewed_package,
+    )
+    from tests.support.gen2_native import NativeScenario
+
+    baseline = reviewed_package(RunCalendar.from_metadata(NativeScenario().calendar)).entities[0].payload
+    old = PortfolioEdition.model_validate_json(json.dumps(baseline))
+    assert old.synthetic_post_draw_windows is None
+    assert "synthetic_post_draw_windows" not in old.model_dump(mode="json")
+    assert old.fingerprint == PortfolioEdition.model_validate_json(old.model_dump_json()).fingerprint
+    phase = {"schema_version": "synthetic_post_draw_windows.v1", "qualification": [1, 2], "main": [2, 3]}
+    good = {**baseline, "qualification_slots": [2, 3], "main_slots": [4, 5], "synthetic_post_draw_windows": phase}
+    enabled = PortfolioEdition.model_validate_json(json.dumps(good))
+    assert enabled.fingerprint != old.fingerprint
+    assert enabled.source_event().calendar_fingerprint == enabled.fingerprint
+    for bad_phase in (
+        {**phase, "main": [1, 4]}, {**phase, "main": [2, 2]}, {**phase, "main": [3, 2]},
+        {**phase, "qualification": [1, 3]}, {**phase, "qualification": [1]},
+        {**phase, "main": [1, 2.0]},
+    ):
+        with pytest.raises(ValueError):
+            PortfolioEdition.model_validate_json(json.dumps({**good, "synthetic_post_draw_windows": bad_phase}))
+    with pytest.raises(ValueError):
+        PortfolioEdition.model_validate_json(json.dumps({**good, "edition_id": "unreviewed-edition"}))

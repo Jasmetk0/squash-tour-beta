@@ -7,12 +7,18 @@ from tests.support.gen2_http import run_cli
 from tests.support.gen2_native import NativeCareer, NativeScenario
 
 
-def entry_career(tmp_path, population=72, *, overlap=False, concrete=False, overlap_final=False, transfer=None, forecast_policy=None):
+def entry_career(tmp_path, population=72, *, overlap=False, concrete=False, overlap_final=False, transfer=None, forecast_policy=None, phase_windows=False):
     scenario = NativeScenario(population=population)
     source = tmp_path / "source.json"
     document = reviewed_package(
         RunCalendar.from_metadata(scenario.calendar), forecast_policy=forecast_policy,
     ).model_dump(mode="json")
+    if phase_windows:
+        a, b = [item["payload"] for item in document["entities"]]
+        a.update(qualification_slots=[2, 3], main_slots=[4, 5], synthetic_post_draw_windows={
+            "schema_version": "synthetic_post_draw_windows.v1", "qualification": [1, 2], "main": [2, 3],
+        })
+        b.update(qualification_slots=[6, 7], main_slots=[8, 9])
     if concrete:
         for entity in document["entities"]:
             entity["payload"]["availability_policy"] = "concrete-same-venue-slots.v1"

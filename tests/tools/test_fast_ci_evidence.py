@@ -490,3 +490,25 @@ def test_backend_receipt_requires_complete_verified_execution(matrix, monkeypatc
             return
     assert not output.exists()
     assert not (root / "results.json").exists()
+
+
+def test_verified_matrix_without_published_results_cannot_emit_receipt(matrix, monkeypatch):
+    """Both the owner proof and the newer receipt need the same outcomes bytes."""
+    root = matrix.parent
+    blocked = root / "results.json"
+    blocked.mkdir()
+    output = root / "github-output"
+    output.write_text("unrelated=keep\n", encoding="utf-8")
+    monkeypatch.setattr("tools.verify_critical_matrix.checkout_proof", lambda *args: PROOF)
+    args = [
+        str(root), "--run", RUN, "--head", HEAD, "--base", PROOF.base,
+        "--checkout", PROOF.checkout, "--attempt", str(PROOF.attempt),
+        "--github-output", str(output), "--partitions", "[0,1]",
+    ]
+    # The complete owner's execution matrix itself is accepted. A failed
+    # publication is a different failure and must not emit receipt evidence.
+    assert set(run_matrix(root)) == REQUIRED_CRITICAL
+    with pytest.raises(IsADirectoryError):
+        main(args)
+    assert blocked.is_dir()
+    assert output.read_text(encoding="utf-8") == "unrelated=keep\n"

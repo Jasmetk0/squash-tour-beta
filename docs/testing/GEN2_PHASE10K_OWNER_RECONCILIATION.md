@@ -83,3 +83,19 @@ reproduced byte-for-byte; no full frontend or hosted test was run.
 
 No merge, hosted Actions, branch protection, workflow activation or
 product runtime changes were performed.
+
+### Narrow backend evidence carry-forward
+
+Compared the complete one-commit #2257 delta over `fa4cd02d` with the later
+product candidate on the evidence paths. The audited 5,169-node witness,
+selector audit workflow, selector implementation/tests and baseline telemetry
+tests are byte-identical. The aggregate still requires #2257's exact selected
+execution and environment match; the later implementation additionally
+validates runner-image strings, preserves the original runner image through
+pytest, and binds the accepted outcomes digest in the backend receipt. The
+new local failure case proves that even a verified #2257 matrix cannot emit a
+Fast CI receipt when the outcomes file cannot be published, and that unrelated
+existing workflow output is preserved. The four existing receipt cases plus
+this negative passed locally. No owner runtime, workflow or old evidence
+was replaced. Do not copy the older verifier to resolve the textual conflict;
+it would drop the newer receipt and runner identity guards.

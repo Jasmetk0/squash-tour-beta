@@ -132,7 +132,8 @@ export async function managedCapability(signal?: AbortSignal): Promise<ManagedCa
 }
 
 export const isManagedPlanKey = (key?: string) =>
-  typeof key === 'string' && /^synthetic-w52-plan-v1-[sx][0-9]{2}-[sx][0-9]{2}$/.test(key)
+  typeof key === 'string' && (/^synthetic-w52-plan-v1-[sx][0-9]{2}-[sx][0-9]{2}$/.test(key)
+    || /^synthetic-w52-plan-v2-[sx][0-9]{2}(?:-[sx][0-9]{2}){2,7}$/.test(key))
 
 export async function managedPlanProfile(key: string, signal?: AbortSignal): Promise<TourProfile> {
   if (!isManagedPlanKey(key)) throw new Error('Invalid reviewed calendar identity')

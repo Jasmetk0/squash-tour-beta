@@ -173,7 +173,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
     def review(body):
         key = None if body.profile_id == profiles.MANUAL else body.profile_id
         try:
-            if key is not None and key.startswith(profiles.PLAN_PREFIX):
+            if profiles.is_plan_key(key):
                 try:
                     profiles.resolve_profile(key)
                 except ValueError as exc:

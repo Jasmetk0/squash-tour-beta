@@ -368,7 +368,7 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
         <button type="button" disabled={operation.busy} onClick={() => setRestoreReview(undefined)}>
           {cs ? 'Zrušit obnovu' : 'Cancel Restore'}</button>
       </SectionCard>}
-      {current && !profile.auto_entry && <ManagedEditionDrafts tour={current}
+      {current && <ManagedEditionDrafts tour={current}
         locked={operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen} onPosition={setCurrent} />}
       {fork && <SectionCard title={cs ? 'Nová větev z uložené revize' : 'Fork from a Saved revision'}>
         <p>{cs ? 'Zdrojová větev' : 'Source Branch'} <code>{branch}</code></p>

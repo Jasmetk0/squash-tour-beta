@@ -17,6 +17,7 @@ const labels = {
   schedule:['Naplánovat','Schedule'], announce:['Oznámit','Announce'], entries:['Přihlášky','Entries'],
   draw:['Los','Draw'], simulate:['Odehrát','Simulate'],
 } satisfies Record<DraftOperation, readonly [string,string]>
+const priorities = {invalid:0, required_parameter:1, unresolved_dependency:2, optional_unknown:3}
 const kind = {
   invalid:['Chyba','Invalid'], required_parameter:['Povinný parametr','Required input'],
   unresolved_dependency:['Nevyřešená závislost','Unresolved dependency'],
@@ -42,7 +43,10 @@ export function ManagedDraftAttention({drafts, cs, locked, repair}: {
   const id = useId()
   const [scope,setScope] = useState<DraftOperation | 'all'>('all')
   const rows = drafts.map(draft => ({draft, visible:draft.findings.filter(
-    finding => scope === 'all' || finding.blocks.includes(scope))})).filter(row => row.visible.length)
+    finding => scope === 'all' || finding.blocks.includes(scope))
+    .sort((a,b) => priorities[a.classification] - priorities[b.classification])}))
+    .filter(row => row.visible.length)
+    .sort((a,b) => priorities[a.visible[0].classification] - priorities[b.visible[0].classification])
   const blocked = new Set(rows.filter(row => row.visible.some(f => f.blocks.length)).map(row => row.draft.id))
   const language = cs ? 0 : 1
   return <section aria-labelledby={id}>

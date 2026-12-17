@@ -176,13 +176,13 @@ export function ManagedEditionDrafts({tour, locked, onPosition}: {
   }
   useEffect(() => { if (active && !book) refresh() }, [active, tour.snapshot])
   useEffect(() => {
-    if (!focus || formLocked) return
+    if (!focus || !book || formLocked) return
     const input = document.getElementById(inputId(focus))
     const details = input?.closest('details')
     if (details) details.open = true
     input?.focus()
     setFocus(undefined)
-  }, [focus, draft, formLocked, editor])
+  }, [focus, draft, book, formLocked, editor])
   function setValue<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft(old => ({...old, [key]:value})); setChecked(undefined); setNotice('')
   }
@@ -279,9 +279,12 @@ export function ManagedEditionDrafts({tour, locked, onPosition}: {
   return <SectionCard title={cs ? 'Interní koncepty turnajů' : 'Internal Edition Drafts'}>
     <p>{cs ? 'Nastavit později: koncept můžete uložit i neúplný. Nikdy se sám nezveřejní a nelze ho odehrát.'
       : 'Set later: incomplete drafts can be Saved. They never publish or simulate themselves.'}</p>
-    {!active ? <button type="button" disabled={locked} onClick={() => setActive(true)}>
+    {!active ? <>
+      <button type="button" disabled={formLocked} onClick={() => {setActive(true); setFocus('name')}}>
+        {cs ? 'Nastavit turnaj později' : 'Set up an Edition later'}
+      </button>{' '}<button type="button" disabled={locked} onClick={() => setActive(true)}>
       {cs ? 'Otevřít interní koncepty' : 'Open internal Edition Drafts'}
-    </button> : <>
+    </button></> : <>
       {!book && <button type="button" onClick={refresh} disabled={locked || operation.busy}>{cs ? 'Znovu načíst' : 'Reload Edition Drafts'}</button>}
       {operation.error && <p role="alert">{operation.error}</p>}
       {notice && <p role="status">{notice}</p>}
@@ -355,7 +358,7 @@ export function ManagedEditionDrafts({tour, locked, onPosition}: {
           <fieldset disabled={formLocked || Boolean(schedule) || (sealed && draft.edition_id === promotion?.draft.edition_id)}>
             <label>{cs ? 'Identifikátor konceptu' : 'Draft identifier'} <input value={draft.edition_id} disabled={existing}
               onChange={event => setValue('edition_id',event.target.value)} maxLength={73} required /></label>
-            <label>{cs ? 'Název konceptu' : 'Draft name'} <input value={draft.name} onChange={event => setValue('name',event.target.value)} maxLength={160} required /></label>
+            <label>{cs ? 'Název konceptu' : 'Draft name'} <input id={inputId('name')} value={draft.name} onChange={event => setValue('name',event.target.value)} maxLength={160} required /></label>
             <label>{cs ? 'Žebříček' : 'Ranking'} <select value={draft.ranking_status}
               onChange={event => setValue('ranking_status',event.target.value === 'unranked' ? 'unranked' : 'ranked')}>
               <option value="ranked">{cs ? 'Bodovaný' : 'Ranked'}</option><option value="unranked">{cs ? 'Nebodovaný' : 'Unranked'}</option>

@@ -197,7 +197,7 @@ try {
     await click('a', 'Open newly created career')
     await text('Saved players: 0. Draft players: 0.')
     assert.deepEqual(observed, ['/admin/gen2/runs/confirm'])
-  } else if (['tour-auto-entry', 'tour-auto-entry-reopen'].includes(phase)) {
+  } else if (['tour-auto-entry-defer', 'tour-auto-entry', 'tour-auto-entry-reopen'].includes(phase)) {
     const execute = async action => {
       await click('button', 'Review: ' + action)
       await click('button', 'Execute tournament command')
@@ -208,13 +208,41 @@ try {
       await text(`S1 · W${week} · Saved`)
     }
     const advance = async week => { await execute('Advance week'); await save(week) }
-    if (phase === 'tour-auto-entry') {
+    const note = 'Future tournament'
+    const saveIdea = async () => {
+      await click('button', 'Review internal draft')
+      await text('Required input · week')
+      await click('button', 'Confirm internal draft')
+      await click('button', 'Save internal draft')
+      await text('Internal Edition Draft saved.')
+    }
+    if (phase === 'tour-auto-entry-defer') {
       await fill('Run name', name)
       await choose('Career configuration', 'Synthetic W52 automatic Entry · reviewed Edition')
       await click('button', 'Review career creation')
       await click('button', 'Confirm career creation')
       await click('a', 'Open newly created career')
       await text('S1 · W1 · Saved')
+      await click('button', 'Set up an Edition later')
+      await text('Saved internal drafts: 0. Working: 0.')
+      await browser.until('focus new Draft name', () => expr(() =>
+        document.activeElement?.labels?.[0]?.textContent.trim() === 'Draft name'), 20000)
+      await fill('Draft identifier', 'synthetic-future-tournament')
+      await fill('Draft name', note)
+      await saveIdea()
+      await text('Saved internal drafts: 1. Working: 1.')
+      assert.deepEqual(observed.slice(-3).map(path=>path.split('/').at(-1)), ['preview','execute','save'])
+    } else await click('a', 'Open ' + name)
+    if (phase === 'tour-auto-entry') {
+      await text('S1 · W1 · Saved')
+      await click('button', 'Open internal Edition Drafts')
+      await text(note + ' · Saved')
+      assert.deepEqual(observed, [], 'browsing a Saved draft does not issue commands')
+      await click('button', 'Repair seed · ' + note)
+      await browser.until('focus the missing Seed', () => expr(() =>
+        document.activeElement?.labels?.[0]?.textContent.trim() === 'Seed'), 20000)
+      await fill('Seed', '41')
+      await saveIdea()
       await text('The engine decides applications; Admin reviews the action without selecting players.')
       assert(await expr(() => !document.body.innerText.includes('Adopt ranked field and draw')))
       await execute('Schedule the reviewed Edition')
@@ -245,11 +273,17 @@ try {
       await execute('Confirm tournament result')
       await save(7)
       await advance(8)
-    } else await click('a', 'Open ' + name)
-    await text('S1 · W8 · Saved')
-    await text('Saved ranking')
-    await text('Played matches: 6')
-    if (phase.endsWith('reopen')) assert.deepEqual(observed, [])
+    }
+    if (phase !== 'tour-auto-entry-defer') {
+      await text('S1 · W8 · Saved')
+      await text('Saved ranking')
+      await text('Played matches: 6')
+    }
+    if (phase.endsWith('reopen')) {
+      await click('button', 'Open internal Edition Drafts')
+      await text(note + ' · Saved')
+      assert.deepEqual(observed, [])
+    }
   } else if (['tour-campaign', 'tour-campaign-reopen', 'tour-calendar', 'tour-calendar-reopen'].includes(phase)) {
     const execute = async action => {
       await click('button', 'Review: ' + action)
@@ -579,7 +613,7 @@ try {
       ?? [...document.querySelectorAll('h2,h3,h4')].find(p => /^Next slot [1-9]/.test(p.textContent))?.textContent,
   }))
   assert.match(result.exact_path, /^\/admin\/gen2\/run-[a-f0-9]+\/(?:branch|fork|manual-branch)-[a-f0-9]+$/)
-  assert(result.saved && (result.result || phase === 'manual-recover'))
+  assert(result.saved && (result.result || ['manual-recover','tour-auto-entry-defer'].includes(phase)))
   console.log(JSON.stringify({...result, writes: observed.length}))
 } finally {
   await browser.close()

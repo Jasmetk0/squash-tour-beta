@@ -1,0 +1,170 @@
+[
+  {
+    "arm": "A",
+    "execute_sha": "3a2bb37b4bec09e9f0e2db60acd5734e22079278752368ad00f5d3c29f91c491",
+    "head": [
+      "phase10j-AB-controlled-save",
+      "77a5baec1fd3e99247ec00532da94435dbde7aea1c344f4419b86f798168512b",
+      "c0ff4f03c49b62f5ecc379bc008afa01af678b129d4425c4dc78898d1bf7a8f4",
+      "f03f752d30779ce81efc42496448599b6cab7689dbe12493674664b796d56723"
+    ],
+    "old": [
+      "gen2-saved-f1f0478441e0468e859ddd27d17101f2",
+      "86541cf2c6b0eae55b8c8d6f8e268c34e67a735cd18e567272c66a2d959e93c3",
+      "45059533dbd0d5e12ccc0d18c10829fd9d214b80e6d6286c7aefcf342b026952",
+      "9bef35364071ac554189e32c50da8d6df678ad1258bb2877b06514c81ecdf113"
+    ],
+    "operations": {
+      "cold_after": {
+        "thread_cpu_s": 2.8054409529999997,
+        "wall_s": 2.806042348999995
+      },
+      "cold_initial": {
+        "thread_cpu_s": 3.771013351,
+        "wall_s": 3.802574331999949
+      },
+      "execute": {
+        "thread_cpu_s": 1.3898596420000002,
+        "wall_s": 1.3950374119999651
+      },
+      "preview": {
+        "thread_cpu_s": 0.9199373240000002,
+        "wall_s": 0.9199894329999552
+      },
+      "save": {
+        "thread_cpu_s": 0.20075189100000124,
+        "wall_s": 0.20075240300002406
+      }
+    },
+    "peak_rss_kib": 332304,
+    "preview_sha": "cfbb771e2dcc8b0b349ec89d301d0785a00ffbb3b85df60fd0d153244ed9f749",
+    "source_sha": "0ab804793b2309d1b3000bbb39478e91f7e0930d6793e78108274a5998c1b1ef",
+    "sqlite_bytes": 98856960
+  },
+  {
+    "arm": "B",
+    "execute_sha": "3a2bb37b4bec09e9f0e2db60acd5734e22079278752368ad00f5d3c29f91c491",
+    "head": [
+      "phase10j-AB-controlled-save",
+      "77a5baec1fd3e99247ec00532da94435dbde7aea1c344f4419b86f798168512b",
+      "c0ff4f03c49b62f5ecc379bc008afa01af678b129d4425c4dc78898d1bf7a8f4",
+      "f03f752d30779ce81efc42496448599b6cab7689dbe12493674664b796d56723"
+    ],
+    "old": [
+      "gen2-saved-f1f0478441e0468e859ddd27d17101f2",
+      "86541cf2c6b0eae55b8c8d6f8e268c34e67a735cd18e567272c66a2d959e93c3",
+      "45059533dbd0d5e12ccc0d18c10829fd9d214b80e6d6286c7aefcf342b026952",
+      "9bef35364071ac554189e32c50da8d6df678ad1258bb2877b06514c81ecdf113"
+    ],
+    "operations": {
+      "cold_after": {
+        "thread_cpu_s": 2.6058002060000014,
+        "wall_s": 2.6198797020000484
+      },
+      "cold_initial": {
+        "thread_cpu_s": 3.315516333,
+        "wall_s": 3.3203369219999104
+      },
+      "execute": {
+        "thread_cpu_s": 1.0323224130000002,
+        "wall_s": 1.03633955600003
+      },
+      "preview": {
+        "thread_cpu_s": 0.46999345700000017,
+        "wall_s": 0.4700912860000699
+      },
+      "save": {
+        "thread_cpu_s": 0.22465013800000033,
+        "wall_s": 0.22491122600001745
+      }
+    },
+    "peak_rss_kib": 339900,
+    "preview_sha": "cfbb771e2dcc8b0b349ec89d301d0785a00ffbb3b85df60fd0d153244ed9f749",
+    "source_sha": "0ab804793b2309d1b3000bbb39478e91f7e0930d6793e78108274a5998c1b1ef",
+    "sqlite_bytes": 98856960
+  },
+  {
+    "arm": "B",
+    "execute_sha": "3a2bb37b4bec09e9f0e2db60acd5734e22079278752368ad00f5d3c29f91c491",
+    "head": [
+      "phase10j-AB-controlled-save",
+      "77a5baec1fd3e99247ec00532da94435dbde7aea1c344f4419b86f798168512b",
+      "c0ff4f03c49b62f5ecc379bc008afa01af678b129d4425c4dc78898d1bf7a8f4",
+      "f03f752d30779ce81efc42496448599b6cab7689dbe12493674664b796d56723"
+    ],
+    "old": [
+      "gen2-saved-f1f0478441e0468e859ddd27d17101f2",
+      "86541cf2c6b0eae55b8c8d6f8e268c34e67a735cd18e567272c66a2d959e93c3",
+      "45059533dbd0d5e12ccc0d18c10829fd9d214b80e6d6286c7aefcf342b026952",
+      "9bef35364071ac554189e32c50da8d6df678ad1258bb2877b06514c81ecdf113"
+    ],
+    "operations": {
+      "cold_after": {
+        "thread_cpu_s": 2.4400002989999994,
+        "wall_s": 2.4416868250000334
+      },
+      "cold_initial": {
+        "thread_cpu_s": 3.216197164,
+        "wall_s": 3.223962452999899
+      },
+      "execute": {
+        "thread_cpu_s": 1.1126428920000002,
+        "wall_s": 1.1201370400000314
+      },
+      "preview": {
+        "thread_cpu_s": 0.8416458960000002,
+        "wall_s": 0.8417009749999806
+      },
+      "save": {
+        "thread_cpu_s": 0.2394055220000002,
+        "wall_s": 0.23941357999990487
+      }
+    },
+    "peak_rss_kib": 339372,
+    "preview_sha": "cfbb771e2dcc8b0b349ec89d301d0785a00ffbb3b85df60fd0d153244ed9f749",
+    "source_sha": "0ab804793b2309d1b3000bbb39478e91f7e0930d6793e78108274a5998c1b1ef",
+    "sqlite_bytes": 98856960
+  },
+  {
+    "arm": "A",
+    "execute_sha": "3a2bb37b4bec09e9f0e2db60acd5734e22079278752368ad00f5d3c29f91c491",
+    "head": [
+      "phase10j-AB-controlled-save",
+      "77a5baec1fd3e99247ec00532da94435dbde7aea1c344f4419b86f798168512b",
+      "c0ff4f03c49b62f5ecc379bc008afa01af678b129d4425c4dc78898d1bf7a8f4",
+      "f03f752d30779ce81efc42496448599b6cab7689dbe12493674664b796d56723"
+    ],
+    "old": [
+      "gen2-saved-f1f0478441e0468e859ddd27d17101f2",
+      "86541cf2c6b0eae55b8c8d6f8e268c34e67a735cd18e567272c66a2d959e93c3",
+      "45059533dbd0d5e12ccc0d18c10829fd9d214b80e6d6286c7aefcf342b026952",
+      "9bef35364071ac554189e32c50da8d6df678ad1258bb2877b06514c81ecdf113"
+    ],
+    "operations": {
+      "cold_after": {
+        "thread_cpu_s": 2.393372437,
+        "wall_s": 2.398503910000045
+      },
+      "cold_initial": {
+        "thread_cpu_s": 3.091648459,
+        "wall_s": 3.0937640070000043
+      },
+      "execute": {
+        "thread_cpu_s": 1.397060154,
+        "wall_s": 1.397304664000103
+      },
+      "preview": {
+        "thread_cpu_s": 0.9825970609999999,
+        "wall_s": 0.9863036880000209
+      },
+      "save": {
+        "thread_cpu_s": 0.2331228369999998,
+        "wall_s": 0.23326107499997306
+      }
+    },
+    "peak_rss_kib": 332468,
+    "preview_sha": "cfbb771e2dcc8b0b349ec89d301d0785a00ffbb3b85df60fd0d153244ed9f749",
+    "source_sha": "0ab804793b2309d1b3000bbb39478e91f7e0930d6793e78108274a5998c1b1ef",
+    "sqlite_bytes": 98856960
+  }
+]

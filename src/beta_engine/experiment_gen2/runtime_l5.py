@@ -60,6 +60,8 @@ import time
 from threading import RLock
 from unittest import mock
 
+from beta_engine.domain.canonical_records import model_bytes
+from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
@@ -230,7 +232,6 @@ NATIVE_WEEK_SCHEMA = "calendar_native_sporting_week.v1"
 
 def _event_model(entry):
     from beta_engine.domain.players.calendar_followup_knockout import CalendarFollowupKnockout
-    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
     if not isinstance(entry, dict):
@@ -661,6 +662,11 @@ class L5Runtime(L2Runtime):
             text = self._slot_encoding.compose(self, obj)
             if text is not None:
                 return text
+        if type(obj) is CalendarNativeSportingWeek and self._native_writer is None:
+            # One live transition carries four copies/variants of the 57-attribute
+            # roster. Reuse its exact canonical record encoding within the step,
+            # as native replay already does; no saved bytes or validation change.
+            return model_bytes(obj).decode("utf-8")
         return u_text(obj.model_dump(mode="json"))
 
     def list_manifest(self, seq_name, objs):

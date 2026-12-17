@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { isManagedPlanKey } from '../../api/gen2Managed'
 import { calendarPlanKey, clearCalendarPlan, hasCalendarPlan, readCalendarPlan, storeCalendarPlan } from './ManagedCalendarPlan'
 
 afterEach(() => sessionStorage.clear())
@@ -26,5 +27,16 @@ describe('managed reviewed calendar', () => {
     expect(calendarPlanKey([{week: '05', template: 's'}, {week: '10', template: 'x'}]))
       .toBe('synthetic-w52-plan-v1-s05-x10')
     expect(calendarPlanKey([{week: '05', template: 's'}, {week: '52', template: 'x'}])).toBeUndefined()
+  })
+  it('keeps new windows private until all dates are specified and never aliases a v1 recipe', () => {
+    const plan = [{week: '05', template: 's'}, {week: '10', template: 'x'}, {week: '', template: 's'}] as const
+    storeCalendarPlan(plan.map(row => ({...row})))
+    expect(readCalendarPlan()).toEqual(plan)
+    expect(calendarPlanKey(readCalendarPlan())).toBeUndefined()
+    const exact = calendarPlanKey(plan.map((row, i) => i === 2 ? {...row, week: '17'} : {...row}))
+    expect(exact).toBe('synthetic-w52-plan-v2-s05-x10-s17')
+    expect(isManagedPlanKey(exact)).toBe(true)
+    expect(isManagedPlanKey('synthetic-w52-plan-v2-s05-x10')).toBe(false)
+    expect(isManagedPlanKey('synthetic-w52-plan-v2-' + Array(9).fill('s05').join('-'))).toBe(false)
   })
 })

@@ -76,6 +76,23 @@ it('derives only the selected operation, distinguishes persisted and working dra
     expect.objectContaining({method:'GET',credentials:'same-origin'})])
 })
 
+it('can start a deferred Edition without a write and ranks blockers ahead of optional unknowns', async () => {
+  const critical = {...stalled, findings:[...stalled.findings].reverse()}
+  const optional = {...another, findings:another.findings.filter(f => f.classification === 'optional_unknown'),
+    blocked_operations:[]}
+  const net = vi.fn(() => json({position,saved:[optional,critical],working:[optional,critical]}))
+  vi.stubGlobal('fetch',net)
+  render(element())
+  await userEvent.setup().click(screen.getByRole('button',{name:'Set up an Edition later'}))
+  const attention = await screen.findByRole('region',{name:'Edition Draft attention'})
+  expect(screen.getByLabelText('Draft name')).toHaveFocus()
+  const headings = within(attention).getAllByRole('heading',{level:5})
+  expect(headings.map(row => row.textContent)).toEqual(['Private cup · Saved','Another cup · Saved'])
+  expect(within(attention).getAllByRole('listitem')[0]).toHaveTextContent('Required input')
+  expect(net).toHaveBeenCalledOnce()
+  expect(net.mock.calls[0]).toEqual([expect.any(String),expect.objectContaining({method:'GET'})])
+})
+
 it('never shows stale findings after exact Saved position changes, or accepts a different branch payload', async () => {
   let serve = true
   const net = vi.fn(() => serve ? json({position,saved:[stalled],working:[stalled]})

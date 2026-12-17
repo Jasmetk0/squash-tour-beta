@@ -9,6 +9,7 @@ import re
 import sqlite3
 from contextlib import closing
 from dataclasses import dataclass, replace
+from itertools import pairwise
 from pathlib import Path
 
 from beta_engine.application.run_calendar_initial_pool_preview_service import (
@@ -26,7 +27,11 @@ from beta_engine.experiment_gen2.l5store import (
     digest_text,
 )
 from beta_engine.experiment_gen2.ledger import u_text
-from beta_engine.experiment_gen2.native_creation import _edition_evidence, _read_edition_document, create
+from beta_engine.experiment_gen2.native_creation import (
+    _edition_evidence,
+    _read_edition_document,
+    create,
+)
 from beta_engine.experiment_gen2.native_empty import create_empty
 
 MANUAL = "manual-v1"
@@ -37,7 +42,14 @@ CAMPAIGN = "synthetic-w52-reviewed-campaign-v1"
 AUTO_ENTRY = "synthetic-w52-auto-entry-v1"
 CAMPAIGN_SCOPE = "native_qmain_reviewed_campaign.v1"
 PLAN_PREFIX = "synthetic-w52-plan-v1-"
-_PLAN = re.compile(PLAN_PREFIX + r"([sx])([0-9]{2})-([sx])([0-9]{2})")
+EXTENDED_PLAN_PREFIX = "synthetic-w52-plan-v2-"
+_PLAN_V1 = re.compile(PLAN_PREFIX + r"[sx][0-9]{2}-[sx][0-9]{2}")
+_PLAN_V2 = re.compile(EXTENDED_PLAN_PREFIX + r"[sx][0-9]{2}(?:-[sx][0-9]{2}){2,7}")
+
+
+def is_plan_key(key):
+    """Recognize the managed recipe namespace, including malformed keys for errors."""
+    return isinstance(key, str) and key.startswith((PLAN_PREFIX, EXTENDED_PLAN_PREFIX))
 
 
 @dataclass(frozen=True, slots=True)
@@ -199,23 +211,27 @@ PROFILES = (
 
 def resolve_profile(key):
     """Resolve immutable catalogue keys, never a package path or custom rules."""
-    static = REVIEWED.get(key)
+    static = REVIEWED.get(key) if isinstance(key, str) else None
     if static is not None:
         return static
-    plan = _PLAN.fullmatch(key) if isinstance(key, str) else None
-    if plan is None:
+    if isinstance(key, str) and _PLAN_V1.fullmatch(key):
+        tokens = key.removeprefix(PLAN_PREFIX).split("-")
+    elif isinstance(key, str) and _PLAN_V2.fullmatch(key):
+        tokens = key.removeprefix(EXTENDED_PLAN_PREFIX).split("-")
+    else:
         raise ValueError("This configured native profile is unavailable")
-    first_template, first_week, second_template, second_week = plan.groups()
-    windows = ((int(first_week), first_template == "x"), (int(second_week), second_template == "x"))
+    windows = tuple((int(token[1:]), token[0] == "x") for token in tokens)
     if any(not 4 <= week <= 52 - cross for week, cross in windows):
         raise ValueError("Choose weeks 4–52; a next-week Main must stay inside the season")
+    if any(a[0] >= b[0] for a, b in pairwise(windows)):
+        raise ValueError("Review weeks must be in chronological order")
+    weeks = [f"W{week:02d}" for week, _ in windows]
+    description = f"{weeks[0]} and {weeks[1]}" if len(weeks) == 2 else ", ".join(weeks)
     profile = replace(
         REVIEWED[CAMPAIGN], key=key, edition_id=key, campaign_windows=windows,
-        label=f"Reviewed W52 calendar · W{first_week} and W{second_week}",
+        label=f"Reviewed W52 calendar · {description}",
     )
     document = package(profile)
-    if windows[0][0] >= windows[1][0]:
-        raise ValueError("Review weeks must be in chronological order")
     # Identical fixture recognition and spacing proof used during native replay.
     _read_edition_document(document.entities, profile.clock, document.explicit_scope)
     return profile

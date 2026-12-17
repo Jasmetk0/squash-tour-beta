@@ -69,9 +69,21 @@ def test_managed_campaign_explicit_entries_shared_slots_and_restart(tmp_path, ph
 def test_managed_automatic_entry_never_needs_manual_field_and_restarts(tmp_path):
     root = tmp_path / "managed"
     with serve_managed(root, web=True) as (client, base, _):
-        created = browser(base, "tour-auto-entry")
+        deferred = browser(base, "tour-auto-entry-defer")
         (run,) = call(client, "GET", "/admin/gen2/runs", 200).json()["runs"]
-        state = call(client, "GET", route(run, "calendar-tour"), 200).json()
+        tour = route(run, "calendar-tour")
+        opening = call(client, "GET", tour, 200).json()
+        assert opening["saved"] and opening["saved_head_revision_id"] == deferred["saved"]
+        assert opening["state"]["editions"] == []
+        (idea,) = call(client, "GET", tour + "/edition-drafts", 200).json()["saved"]
+        assert idea["draft"]["seed"] is None and idea["public_stage"] == "hidden"
+    with serve_managed(root, web=True) as (client, base, _):
+        created = browser(base, "tour-auto-entry")
+        state = call(client, "GET", tour, 200).json()
+        (repaired,) = call(client, "GET", tour + "/edition-drafts", 200).json()["saved"]
+        assert repaired["draft"] == idea["draft"] | {"seed": 41}
+        assert repaired["public_stage"] == "hidden" and "simulate" in repaired["blocked_operations"]
+        assert "synthetic-future-tournament" not in state["edition_evidence"]
         assert state["saved"] and state["state"]["week"]["week"] == 8
         events = state["edition_evidence"]["synthetic-automatic-entry"]
         matches = events["matches"]

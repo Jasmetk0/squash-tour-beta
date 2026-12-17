@@ -1,5 +1,6 @@
 import {validateTourPreview, validateTourView, type TourCommand, type TourPreview, type TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
+import {readPostDrawSelectors, type PostDrawSelector} from './gen2ManagedPostDrawReview'
 import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
 
 export type AutoEntryStage = 'announce' | 'main' | 'qualification' | 'draw'
@@ -16,7 +17,7 @@ export type PortfolioRead = {
 export type EntryCommitmentNotice = {player_id:string; editions:[string,string];
   reason:'potential_schedule_overlap'|'travel_unresolved'; timing:'main_close'|'final_commitment'}
 export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry;
-  pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]}
+  postDrawSelectors?:PostDrawSelector[]; pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]}
 
 export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefined {
   if (value === undefined || value === null) return
@@ -125,7 +126,8 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
   const portfolioRead = readPortfolio(value.entry_portfolio)
   const autoEntryOutcome = readAutoEntryOutcome(value.auto_entry_result)
   const commitmentAttention = readCommitmentAttention(value.entry_commitment_attention,portfolioRead)
-  return {view, snapshot, ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
+  const postDrawSelectors = readPostDrawSelectors(value.post_draw_withdrawal_review, view)
+  return {view, snapshot, ...(postDrawSelectors.length ? {postDrawSelectors} : {}), ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
     ...(pendingPortfolioEntry ? {pendingPortfolioEntry} : {}), ...(portfolioRead ? {portfolioRead} : {}),
     ...(autoEntryOutcome ? {autoEntryOutcome} : {}), ...(commitmentAttention ? {commitmentAttention} : {})}
 }

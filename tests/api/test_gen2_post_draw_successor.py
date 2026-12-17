@@ -1,0 +1,205 @@
+"""Detached two-revision successor proof against a real Saved Q/Main career."""
+
+import json
+import subprocess
+import sys
+from contextlib import closing
+from pathlib import Path
+
+import pytest
+
+from tests.api.test_gen2_native_entry_portfolio import entry_career, finish_due
+from tests.api.test_gen2_post_draw_withdrawal_review import EDITION, review_url
+from tests.support.gen2_http import call
+
+
+def test_native_successor_rebuilds_real_frozen_direct_main_revisions_and_rejects_bad_evidence(tmp_path):
+    career = entry_career(tmp_path)
+    with career.serve() as tour:
+        for week in range(1, 9):
+            finish_due(tour, week)
+            tour.step("transition", f"open-w{week+1}")
+            tour.save()
+        for ordinal in range(1, 3):
+            tour.step("next-slot", f"real-qualification-{ordinal}")
+            saved = tour.save()
+        edition = next(row for row in saved["state"]["editions"] if row["edition"]["edition_id"] == EDITION)
+        slot = next(row["slot_index"] for row in edition["draw"]["main"]["slots"] if row["player_id"])
+        old = call("GET", review_url(tour, saved, slot), 200)
+        assert old["can_execute"] is False and old["draw_freeze_inferred"] is False
+        assert old["availability_evaluated"] is False and old["repair_anchor_fingerprint"]
+
+    # Run the true L5 opener in isolation: the normal in-process suite may have
+    # already imported the engine with a different default profile.
+    result = subprocess.run(
+        [sys.executable, __file__, str(career.database), career.run, career.source, str(slot)], check=False,
+        text=True, capture_output=True, timeout=60,
+    )
+    assert result.returncode == 0, result.stderr
+    witness = json.loads(result.stdout)
+    assert witness["anchor"] == old["repair_anchor_fingerprint"]
+    assert witness["head"] == saved["saved_head_revision_id"]
+    assert witness["selected"] == old["lucky_loser_order"]["candidates"][1]["player_id"]
+
+    with career.serve() as tour:
+        # Working Draft's in-process version starts at zero after reopen; no
+        # Saved field or sporting history may change.
+        assert tour.view() | {"draft_version": saved["draft_version"]} == saved
+        tour.step("next-slot", "real-main-1")
+        played = tour.save()
+        expired = call("GET", review_url(tour, played, slot), 200)
+        assert expired["disposition"] in {"walkover_required", "already_eliminated"}
+        assert "repair_anchor_fingerprint" not in expired
+        call("GET", review_url(tour, saved, slot), 409)
+    audited = career.audit()
+    assert audited["anchor"] == "not-used" and audited["head"] == played["saved_head_revision_id"]
+
+
+def _independent_draft(path, run, branch, physical_slot):
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    configure_internal_runtime()
+    from dataclasses import replace
+
+    from beta_engine.domain.tournaments.draw_process_authority import (
+        TournamentDrawProcessAuthorityBuilder,
+    )
+    from beta_engine.domain.tournaments.native_canonical_knockout import native_progress
+    from beta_engine.experiment_gen2.native_post_draw_projection import project_main
+    from beta_engine.experiment_gen2.native_post_draw_review import review_with_evidence
+    from beta_engine.experiment_gen2.native_post_draw_successor import (
+        NativeAvailabilityDecision,
+        NativeAvailabilityPrefix,
+        NativeFreezeActivation,
+        NativePostDrawSuccessor,
+        prepare,
+    )
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    with (
+        closing(L5Store(Path(path), run_id=run)) as store,
+        closing(L5Runtime.open(store, run, branch, recover=False)) as runtime,
+        runtime._step_scope(),
+    ):
+        authority = next(row for row in runtime.signed.editions if row.edition.edition_id == EDITION)
+        original = authority.draw
+        head = (runtime.head_id, runtime.head_root)
+        dto, evidence = review_with_evidence(
+            runtime, expected_revision_id=head[0], edition_id=EDITION,
+            physical_slot_index=physical_slot, expected_draw_fingerprint=original.fingerprint,
+        )
+        assert dto["lucky_loser_order"]["candidates"]
+        anchor = evidence.anchor
+        process = TournamentDrawProcessAuthorityBuilder.build(
+            draw=original, command_id="synthetic-freeze-controls", qualification_process_window_count=2,
+            main_process_window_count=3,
+        )
+        # Test witnesses only. No such activation or acceptance is loaded or
+        # claimed by the current runtime or Admin review.
+        activated = NativeFreezeActivation(
+            anchor_fingerprint=anchor.fingerprint, process_authority=process, window_ordinal=3,
+            global_slot=anchor.saved_slot_cursor, signed_activation_fingerprint="e" * 64,
+        )
+        first, second = evidence.order.ordered_player_ids[:2]
+        availability = NativeAvailabilityPrefix(anchor_fingerprint=anchor.fingerprint, decisions=(
+            NativeAvailabilityDecision(player_id=first, status="declined", signed_decision_fingerprint="a" * 64),
+            NativeAvailabilityDecision(player_id=second, status="accepted_and_available", signed_decision_fingerprint="b" * 64),
+        ))
+        inputs = {
+            "authority": authority, "field": evidence.field, "current": anchor, "expected": anchor, "canonical_order": evidence.order,
+            "withdrawn_cutoff": evidence.withdrawn_cutoff, "qualification_start": evidence.qualification_start,
+            "authenticated_freeze": activated, "authenticated_availability": availability, "command_id": "detached-check",
+        }
+
+        result = prepare(**inputs)
+        assert result == prepare(**inputs) == NativePostDrawSuccessor.model_validate_json(result.model_dump_json())
+        altered = result.model_dump(mode="json")
+        altered["anchor"]["saved_root"] = "0" * 64
+        with pytest.raises(ValueError, match="lineage"):
+            NativePostDrawSuccessor.model_validate_json(json.dumps(altered))
+        future = project_main(authority, evidence, result, expected_successor_fingerprint=result.fingerprint)
+        prior = native_progress(authority.canonical_binding.plan(original),
+                                tuple(match for _, match in evidence.qualification_receipts))
+        assert future.accepted_match_ids == prior.accepted_match_ids
+        assert future.accepted_match_ids and future.qualification_winners == prior.qualification_winners
+        assert future.source_plan_fingerprint == result.fingerprint != prior.source_plan_fingerprint
+        assert len(future.ready_matches) == len(prior.ready_matches)
+        changed = []
+        for before, after in zip(prior.ready_matches, future.ready_matches, strict=True):
+            assert (after.match_id, after.seed, after.round_number) == (before.match_id, before.seed, before.round_number)
+            if before.player_ids != after.player_ids:
+                changed.append(after.match_id)
+                assert after.player_ids == tuple(second if pid == anchor.withdrawn_player_id else pid for pid in before.player_ids)
+        assert len(changed) == 1
+        with pytest.raises(ValueError, match="exact verified successor"):
+            project_main(authority, evidence, result, expected_successor_fingerprint="0" * 64)
+        with pytest.raises(ValueError, match="unchanged accepted Qualification"):
+            project_main(authority, replace(evidence, qualification_receipts=evidence.qualification_receipts[1:]),
+                         result, expected_successor_fingerprint=result.fingerprint)
+        # Reordering the accepted physical history is never silently normalized
+        # at this projection boundary; re-resolve through the signed anchor.
+        with pytest.raises(ValueError, match="unchanged accepted Qualification"):
+            project_main(authority, replace(evidence, qualification_receipts=evidence.qualification_receipts[::-1]),
+                         result, expected_successor_fingerprint=result.fingerprint)
+        assert result.vacancy.sequence == 1 and result.fill.sequence == 2
+        assert result.vacancy.predecessor_draw_fingerprint == original.fingerprint
+        assert result.fill.predecessor_draw_fingerprint == result.vacancy.successor_draw.fingerprint
+        assert result.fill.lucky_loser_fill_authority.skipped_candidate_player_ids == (first,)
+        vacancy = result.vacancy.successor_draw
+        final = result.fill.successor_draw
+        assert vacancy.qualification_brackets == final.qualification_brackets == original.qualification_brackets
+        assert vacancy.main.nodes == final.main.nodes == original.main.nodes
+        index = physical_slot - 1
+        assert original.main.slots[index].player_id == anchor.withdrawn_player_id
+        assert vacancy.main.slots[index].placeholder_id == "LL1"
+        filled = final.main.slots[index]
+        assert filled.player_id == second and filled.seed_number is None and filled.lucky_loser_placeholder_id == "LL1"
+        assert all(old == new for old, new in zip(original.main.slots, final.main.slots, strict=True)
+                   if old.slot_index != physical_slot)
+        assert (runtime.head_id, runtime.head_root) == head and not runtime.pending
+
+        for field, update in (
+            ("saved_revision_id", "stale"), ("saved_root", "c" * 64), ("branch_id", "another"),
+            ("requested_physical_slot", physical_slot + 1), ("qualification_receipts_fingerprint", "d" * 64),
+        ):
+            with pytest.raises(ValueError, match="exact current Saved"):
+                prepare(**{**inputs, "expected": anchor.model_copy(update={field: update})})
+        adjacent = anchor.model_copy(update={"requested_physical_slot": physical_slot + 1})
+        with pytest.raises(ValueError, match="exact Direct Main physical slot"):
+            prepare(**{**inputs, "current": adjacent, "expected": adjacent,
+                       "authenticated_freeze": activated.model_copy(update={"anchor_fingerprint": adjacent.fingerprint}),
+                       "authenticated_availability": availability.model_copy(update={"anchor_fingerprint": adjacent.fingerprint})})
+        for bad_phase in (
+            activated.model_copy(update={"window_ordinal": 2}),
+            activated.model_copy(update={"global_slot": anchor.saved_slot_cursor + 1}),
+            activated.model_copy(update={"anchor_fingerprint": "c" * 64}),
+            activated.model_copy(update={"process_authority": process.model_copy(update={"branch_id": "elsewhere"})}),
+        ):
+            with pytest.raises(ValueError, match="activated Main Draw Freeze"):
+                prepare(**{**inputs, "authenticated_freeze": bad_phase})
+        for update in (
+            availability.model_copy(update={"decisions": availability.decisions[1:]}),
+            availability.model_copy(update={"decisions": (
+                availability.decisions[0].model_copy(update={"status": "accepted_and_available"}), availability.decisions[1],
+            )}),
+            availability.model_copy(update={"decisions": (
+                availability.decisions[0], availability.decisions[1].model_copy(update={"signed_decision_fingerprint": "a" * 64}),
+            )}),
+        ):
+            with pytest.raises(ValueError, match="availability"):
+                prepare(**{**inputs, "authenticated_availability": update})
+        with pytest.raises(ValueError, match="frozen Qualification order/start"):
+            prepare(**{**inputs, "qualification_start": evidence.qualification_start.model_copy(
+                update={"player_id": second})})
+        with pytest.raises(ValueError, match="frozen Qualification order/start"):
+            prepare(**{**inputs, "canonical_order": evidence.order.model_copy(update={
+                "qualification_terminal_result_fingerprints": ("0" * 64,),
+            })})
+        with pytest.raises(ValueError, match="first real Main match"):
+            prepare(**{**inputs, "withdrawn_cutoff": evidence.withdrawn_cutoff.model_copy(update={
+                "status": "walkover_required", "played_matches": evidence.qualification_start.played_matches,
+            })})
+        print(json.dumps({"anchor": anchor.fingerprint, "selected": second, "head": head[0]}))
+
+if __name__ == "__main__":
+    _independent_draft(*sys.argv[1:4], int(sys.argv[4]))

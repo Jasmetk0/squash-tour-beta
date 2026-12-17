@@ -281,6 +281,11 @@ def create_gen2_admin_app(database, run_id, branch_id):
 
             if promotion := tour_inspection(runtime):
                 view["draft_promotion"] = promotion
+        if view["saved"] and portfolio:
+            from beta_engine.experiment_gen2.native_post_draw_review import inspection_selectors
+
+            if selectors := inspection_selectors(runtime):
+                view["post_draw_withdrawal_review"] = selectors
         return view
 
     def check_position(request):
@@ -331,6 +336,32 @@ def create_gen2_admin_app(database, run_id, branch_id):
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
         return _inspection_response(view)
+
+    @app.get(prefix + "/post-draw-withdrawal-review")
+    async def post_draw_withdrawal_review(request: Request):
+        from beta_engine.experiment_gen2.native_post_draw_review import review
+
+        params = request.query_params
+        keys = {"expected_revision_id", "edition_id", "physical_slot_index", "expected_draw_fingerprint"}
+        if (set(params) != keys or any(len(params.getlist(key)) != 1 for key in keys)
+                or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", params["expected_revision_id"])
+                or not re.fullmatch(r"[A-Za-z0-9._-]{3,80}", params["edition_id"])
+                or not re.fullmatch(r"[1-9][0-9]{0,2}", params["physical_slot_index"])
+                or not re.fullmatch(r"[0-9a-f]{64}", params["expected_draw_fingerprint"])):
+            return JSONResponse({"detail": "Invalid Saved withdrawal review selectors"}, status_code=422)
+        try:
+            async with inspection_lock():
+                runtime = app.state.gen2
+                version = _inspection_version(runtime)
+                with runtime._step_scope():
+                    result = review(runtime, expected_revision_id=params["expected_revision_id"],
+                                    edition_id=params["edition_id"], physical_slot_index=int(params["physical_slot_index"]),
+                                    expected_draw_fingerprint=params["expected_draw_fingerprint"])
+                if _inspection_version(runtime) != version:
+                    raise ValueError("Saved source changed during withdrawal review")
+                return result
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
 
     @app.post(prefix + "/preview")
     async def preview(request: Request, payload: CalendarTourCommand):

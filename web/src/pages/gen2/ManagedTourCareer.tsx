@@ -17,6 +17,7 @@ import {SectionCard} from '../../components/RunScopedUi'
 import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
 import {ManagedSavedHistory} from './ManagedSavedHistory'
+import {ManagedPostDrawReview} from './ManagedPostDrawReview'
 import {ManagedEditionDrafts} from './ManagedEditionDrafts'
 
 type ManagedAction = Extract<TourAction, 'transition' | 'season-transition' | 'create-edition' | 'next-slot' | 'confirm-result' | 'resolve-live-entry'>
@@ -155,6 +156,7 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   const portfolioMember = portfolioMembers.find(edition => edition.edition_id === pickedEdition) ?? portfolioMembers[0]
   const target = member ? {...profile,...member,label:profile.label} : portfolioMember
     ? {...profile,edition_id:portfolioMember.edition_id} : profile
+  const postDrawSelector = current?.postDrawSelectors?.find(item => item.editionId === target.edition_id)
   const operationLocked = operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen
   const edition = state?.editions.find(item => item.edition.edition_id === target.edition_id)
   const active = new Set(view?.players.filter(player => player.status === 'active').map(player => player.player_id))
@@ -348,6 +350,8 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
               : 'Too few applications; no draw.'))}
           </p>)}
         </fieldset>}
+        {current && view.saved && postDrawSelector && !operationLocked && view.run_id === run && view.branch_id === branch &&
+          <ManagedPostDrawReview view={view} snapshot={current.snapshot} selector={postDrawSelector} cs={cs} />}
         {mayAdopt && <p>{cs ? 'Hráči z uloženého žebříčku' : 'Players from the Saved ranking'}: {entrants.map(id => names.get(id) ?? id).join(', ')}</p>}
         {view.transition_blockers.length > 0 && <details>
           <summary>{cs ? 'Co brání posunu týdne' : 'Week advance blockers'}</summary>

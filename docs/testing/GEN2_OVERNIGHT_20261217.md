@@ -383,3 +383,47 @@ its own measured harness; no real FAX/ATP claim.
   (one local sample). Wrong Run, Branch and wrong-engine index rejected
   before writes. No real Drive, protected FAX/ATP, or continued W2
   write in this large proof; the earlier 128-player test did continue.
+
+### 00:31 Prague · why the next optimization targets reads and cold data
+
+- [Restore over a completed season boundary](
+  https://github.com/Jasmetk0/squash-tour-beta/commit/dc13cb11326da009d7c746c427778f1baf466d23):
+  on a disposable copy of the exact 128-player two-season synthetic Save,
+  stale Restore confirmation failed without a write. The ordinary Native
+  API restored S3 W1 to a new S2 W1 child; 34 pre-expiry ranking rows
+  (1,058 points) and 30 actual S1 games matched the authenticated earlier
+  Save, while the old S3 W1 revision and original SQLite remained
+  unchanged. Real Preview, Execute, Save and cold restart reached
+  S2 W2. Independent replay checked all 186 sporting commands
+  over 187 descendant revisions (Restore itself adds a non-sporting
+  revision). This is not a claim that alternative future RNG outcomes
+  after Restore must be identical.
+- [Exact instrumented W24→W25 paired diagnostic](
+  https://github.com/Jasmetk0/squash-tour-beta/commit/d35662c1b25f4175cb6c0b18770067bf55c1fb38):
+  actual Preview/Execute/Save/cold continuation on each density original's
+  disposable copy. The old matches, points evidence and both original
+  physical source hashes remained unchanged. In these two *unequal*
+  histories, Preview 0.104→0.095 s, Execute 0.154→0.123 s and Save
+  0.044→0.031 s. Post-Save full GET 0.132→0.307 s, decoding
+  8.74→31.01 MB of parent ledger bytes; cold W25 first GET
+  5.513→9.279 s. Both produced exact cold reopens and used three
+  actual workers for the cold full read. These one-per-arm observations
+  identify an inspection path to investigate; they do not prove the
+  cause of the entire density gap or mean that denser Saves are faster.
+- [Existing codec, read-only lossless comparison](
+  https://github.com/Jasmetk0/squash-tour-beta/commit/820ed81ff08f3a5bf297bdfe3ff6af0d3c4b00):
+  241 authenticated W24 closed elements, exact XZ preset 3 round-trip,
+  effective only-when-smaller bytes 18,584,698→12,573,423
+  (−32.35%). Cold event bodies alone would save 5,797,914 B
+  (−37.11%) at authenticated decode CPU 0.423→0.524 s (about +24%).
+  Receipt bodies saved only 213,361 B (−7.20%) at 0.059→0.115 s
+  decode CPU, so do not adopt XZ for that tier. This did not rewrite
+  SQLite, alter any production codec default or measure physical page
+  reclamation. Exact event-only compacted/cold/replay proof can follow.
+- [Optional local runner progress](
+  https://github.com/Jasmetk0/squash-tour-beta/commit/c83c4d4ff76bf6ab62094d6ebaaca50d009a0549):
+  2 real Managed checks in 13.71 s. Stdout final report unchanged;
+  optional stderr progress emits only independently verified clean
+  Saved positions. Loss of the explicitly requested monitor stops
+  before the first new Execute; no draft proof, token, or private player
+  details are emitted.

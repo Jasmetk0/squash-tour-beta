@@ -1,0 +1,64 @@
+# Overnight Generation II: exact local acceptance and dependency boundaries
+
+Use a fresh disposable Linux checkout of the exact candidate (record SHA
+and tree). Do not start a hosted workflow or change branch protection for
+this plan. Use the repository lockfiles and the already reviewed local
+Chromium; test against generated data only. Ordinary Merge stays with
+the owner/coordinator. This is a staged local acceptance plan, not a
+claim that the pre-alpha or a production rollout is approved.
+
+## One combined product tree
+
+The earlier full web proof was 429 files / 4,323 cases on `c8f2bfc3`;
+subsequent deltas include more cases, so those counts cannot be reused
+as final-head acceptance. The initial combined checkpoint
+[`e30cea93`][combined] has 54 focused controls including shared bracket
+and field paths and separate exact live witnesses. The remaining small
+combined proof mixes ordinary and non-default paths once:
+
+```bash
+export PYTHONPATH=src:.
+export PYTHONDONTWRITEBYTECODE=1
+# Install only through the fixed versions/lock before the checks.
+(cd web && npm run build)
+(cd web && ./node_modules/.bin/vitest run --maxWorkers=1 \
+  src/pages/gen2/ManagedTourCareer.test.tsx \
+  src/pages/gen2/ManagedViewerEntries.test.tsx \
+  src/api/gen2ManagedAutoEntry.test.ts)
+# Set CHROME_BIN explicitly to the trusted local Chromium if needed.
+SQUASH_MANAGED_BROWSER=1 python -m pytest -ra \
+  tests/api/test_gen2_native_initial_wild_cards.py \
+  tests/api/test_gen2_public_entry_forecast.py \
+  tests/api/test_gen2_managed_viewer_entries.py \
+  tests/api/test_gen2_managed_opening_status.py::test_real_browser_renders_opening_without_exposing_controls_before_full_read \
+  tests/api/test_gen2_managed_viewer_score_guard.py \
+  tests/api/test_gen2_managed_runner_underfill.py \
+  tests/api/test_gen2_native_qmain_overlap.py
+```
+
+Check actual WC/RWC ranking and all native fixture replays; immutable
+Saved, Restore and forking authority in the Viewer; correct two-player
+score totals and no Health/rally/private fields; exact scope of both
+forecast versions; no unauthorized action after a genuine CLI underfill.
+Do not interpret the standard Managed Viewer browser fixture as a public
+playthrough of custom synthetic WC/RWC, or a mixed WC+forecast Package
+fixture. That combined forecast mode explicitly refuses unreviewed facts.
+
+## Keep independent evidence independent
+
+| Track | Validated scope / dependency |
+|---|---|
+| Product baseline [`f348b743`][core] | Root isolated product and previous exact tests; `buuk@fa4cd02d` and #2261 `c2b20fa8` are ancestors. No claim about protected FAX/W61 or public network Viewer. |
+| Local Fast CI [`152287ef`][ci] | Separate reconciliation; owner #2257 is not bundled. Strict local shard/producer integrity proved, real hosted check identity/cancellation/partial-rerun and runner equivalence still gated. |
+| Native package decisions | #2258 is owned separately. Synthetic public forecasts and reviewed initial WC/RWC say nothing about historical source clearance, the combined policy or automatic sanctions. |
+| Post-Draw evidence [`dc858416`][postdraw] | Exact signed Freeze, detached changed feeder, separate candidate response and scheduler-availability evidence. No active substitution, policy/default or sports log rewrite. |
+| Storage [`db992c49`][storage] | Selected #2207 codec partition on exact generated copy; separate owner/conflict scope. No real Drive, Windows, private data or default migration. |
+| Season [`5f991c7c`][large], [`03fb0d6f`][twoseason] | Distinct real synthetic automatic trajectories, truthful different populations and workloads. Code/report only; no binary career uploads. |
+
+[combined]: https://github.com/Jasmetk0/squash-tour-beta/commit/e30cea93314543d3a6cadb6b672cda5c3826ed32
+[core]: https://github.com/Jasmetk0/squash-tour-beta/commit/f348b74349ed5130f9ac5e6f2fc00cb48d793ae1
+[ci]: https://github.com/Jasmetk0/squash-tour-beta/commit/152287ef0cd6e3d03facbd65099ae4bc1d4a3122
+[postdraw]: https://github.com/Jasmetk0/squash-tour-beta/commit/dc858416a62f310b2d62f43b40490221f91c6857
+[storage]: https://github.com/Jasmetk0/squash-tour-beta/commit/db992c49c194101b06af12a01fd5b9b3a59bc518
+[large]: https://github.com/Jasmetk0/squash-tour-beta/commit/5f991c7cad5888e1e6405f3a27796a448fc69745
+[twoseason]: https://github.com/Jasmetk0/squash-tour-beta/commit/03fb0d6f6629ccab1c1e80da5af1cc485288e391

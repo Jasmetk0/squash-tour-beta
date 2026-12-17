@@ -32,6 +32,10 @@ CONFIGURED_BINDINGS = frozenset(CONFIGURED_SOURCES_BY_BINDING)
 CROSS_SCHEDULE_KEY = "native_qmain_round_schedule"
 
 
+# Explicit generated proof only. No configured Q/Main package gains WC slots by default.
+SYNTHETIC_WC_OVERRIDE = "native_synthetic_initial_wild_card_slots"
+
+
 class ConfiguredQMainGeometry(FrozenInput):
     reviewed_shapes: ClassVar[frozenset[tuple[int, int, int]]] = frozenset({(8, 4, 2), (4, 4, 1)})
     draw_input_schema: ClassVar[str] = "tournament_draw_input_authority.v3"

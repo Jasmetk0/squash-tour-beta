@@ -300,8 +300,15 @@ def build_synthetic_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceBr
 def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceBracketTopology:
     """Compile the reviewed neutral source using the shared canonical bracket rules."""
     from beta_engine.domain.tournaments.configured_qmain import (
-        CATEGORY, CONFIGURED_TEMPLATES_BY_SOURCE, CROSS_SCHEDULE_KEY, CROSS_TEMPLATE, PADDED_TEMPLATE,
-        ConfiguredQMainGeometry, PaddedConfiguredQMainGeometry, cross_week_source_schedule,
+        CATEGORY,
+        CONFIGURED_TEMPLATES_BY_SOURCE,
+        CROSS_SCHEDULE_KEY,
+        CROSS_TEMPLATE,
+        PADDED_TEMPLATE,
+        SYNTHETIC_WC_OVERRIDE,
+        ConfiguredQMainGeometry,
+        PaddedConfiguredQMainGeometry,
+        cross_week_source_schedule,
     )
 
     model = PaddedConfiguredQMainGeometry if event.template_id == PADDED_TEMPLATE else ConfiguredQMainGeometry
@@ -314,18 +321,28 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
     if cross_week:
         expected_overrides.add(CROSS_SCHEDULE_KEY)
         cross_week_source_schedule(event)
+    if event.wild_cards:
+        if (
+            cross_week or event.template_id == PADDED_TEMPLATE or shape.main_entrants != 4
+            or not event.event_id.startswith("synthetic-")
+            or event.wild_cards != 1
+            or type(event.event_level_overrides.get(SYNTHETIC_WC_OVERRIDE)) is not int
+            or event.event_level_overrides[SYNTHETIC_WC_OVERRIDE] != event.wild_cards
+        ):
+            raise ValueError("Unsupported configured Q/Main Wild Card source")
+        expected_overrides.add(SYNTHETIC_WC_OVERRIDE)
     if (
         event.template_id not in CONFIGURED_TEMPLATES_BY_SOURCE.values() or event.category != CATEGORY
         or event.tour_level is not None or event.is_world_tour or event.is_elite_tour
         or set(event.event_level_overrides) != expected_overrides
-        or event.wild_cards or event.byes != shape.main_byes or event.ranking_status != "ranked"
+        or event.byes != shape.main_byes or event.ranking_status != "ranked"
         or event.ranking_configuration_legacy or not event.calendar_fingerprint or len(event.calendar_fingerprint) != 64
         or event.seeds_count != shape.standard_main_seeds
     ):
         raise ValueError("Configured Q/Main requires its exact versioned source geometry")
     main, sections = build_knockout_bracket_parts(
         event_id=event.event_id, main_entrants=shape.main_entrants, qualification_entrants=shape.qualification_entrants,
-        qualifier_spots=shape.qualifier_spots, wild_cards=0, byes=shape.main_byes,
+        qualifier_spots=shape.qualifier_spots, wild_cards=event.wild_cards, byes=shape.main_byes,
     )
     return FaxReferenceBracketTopology(
         source_event_id=event.event_id, source_template_id=event.template_id,

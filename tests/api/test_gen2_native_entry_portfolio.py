@@ -7,7 +7,7 @@ from tests.support.gen2_http import run_cli
 from tests.support.gen2_native import NativeCareer, NativeScenario
 
 
-def entry_career(tmp_path, population=72, *, overlap=False, concrete=False, overlap_final=False, transfer=None, forecast_policy=None, phase_windows=False):
+def entry_career(tmp_path, population=72, *, overlap=False, concrete=False, overlap_final=False, transfer=None, forecast_policy=None, phase_windows=False, initial_wc=None):
     scenario = NativeScenario(population=population)
     source = tmp_path / "source.json"
     document = reviewed_package(
@@ -19,6 +19,9 @@ def entry_career(tmp_path, population=72, *, overlap=False, concrete=False, over
             "schema_version": "synthetic_post_draw_windows.v1", "qualification": [1, 2], "main": [2, 3],
         })
         b.update(qualification_slots=[6, 7], main_slots=[8, 9])
+    if initial_wc is not None:
+        [a, _] = [item["payload"] for item in document["entities"]]
+        a["synthetic_initial_wild_cards"] = initial_wc
     if concrete:
         for entity in document["entities"]:
             entity["payload"]["availability_policy"] = "concrete-same-venue-slots.v1"

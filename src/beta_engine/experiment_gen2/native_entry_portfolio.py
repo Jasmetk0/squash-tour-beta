@@ -15,7 +15,9 @@ from beta_engine.domain.entries.models import EntryTarget
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
+from beta_engine.domain.tournaments.configured_qmain import SYNTHETIC_WC_OVERRIDE
 from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at
+from beta_engine.domain.tournaments.entry_field import TournamentEntryField
 from beta_engine.domain.tournaments.entry_portfolio import (
     EntryOpening,
     EntryPortfolioResult,
@@ -41,8 +43,14 @@ from beta_engine.experiment_gen2.native_commitment_review import (
     ReviewedTransfer,
     reviewed_transfer,
 )
-
-from beta_engine.experiment_gen2.native_post_draw_windows import SyntheticPostDrawWindows
+from beta_engine.experiment_gen2.native_initial_wild_cards import (
+    SyntheticInitialWildCards,
+    initial_wild_cards,
+    remaining_reviewed_reserves,
+)
+from beta_engine.experiment_gen2.native_post_draw_windows import (
+    SyntheticPostDrawWindows,
+)
 
 SCOPE = "native_entry_portfolio_edition.v1"
 SCHEMA = "native_entry_portfolio_slot.v1"
@@ -68,8 +76,29 @@ class PortfolioEdition(legacy.AutoQMainSpec):
         default=None, exclude_if=lambda value: value is None,
     )
 
+    synthetic_initial_wild_cards: SyntheticInitialWildCards | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+
+    @property
+    def wild_card_slots(self):
+        return 1 if self.synthetic_initial_wild_cards is not None else 0
+
+    def source_event(self):
+        event = super().source_event()
+        if self.wild_card_slots:
+            event = event.model_copy(update={
+                "wild_cards": self.wild_card_slots,
+                "event_level_overrides": {**event.event_level_overrides, SYNTHETIC_WC_OVERRIDE: self.wild_card_slots},
+            })
+        return event
+
     @model_validator(mode="after")
     def check_entry_timing(self):
+        if self.wild_card_slots and (
+            self.cross_week or self.shape.main_entrants != 4 or not self.edition_id.startswith("synthetic-")
+        ):
+            raise ValueError("Explicit initial WC/RWC only supports the generated same-week four-player Main Draw")
         if self.synthetic_post_draw_windows is not None:
             if self.cross_week or not self.edition_id.startswith("synthetic-"):
                 raise ValueError("Synthetic Draw process evidence is only supported for explicit generated same-week Q/Main")
@@ -375,7 +404,8 @@ class PortfolioEntryService(CalendarTourService):
         if not _complete(spec, field):
             return state.model_copy(update={"editions": others}), {
                 **result, "entry": {**info, "outcome": "insufficient_applications"}}
-        warnings = list(_require_available_draw(pilot, spec, field, others))
+        wild_cards = _resolve_reviewed_wc(rt, life, spec, field, command.command_id)
+        warnings = list(_require_available_draw(pilot, spec, _participants(field, wild_cards), others))
         for other in pilot.editions:
             if other.edition_id == spec.edition_id or other.draw_week != spec.draw_week:
                 continue
@@ -384,12 +414,16 @@ class PortfolioEntryService(CalendarTourService):
             other_id = key(other.draw_week.ordinal, "draw", edition_id=other.edition_id)
             _, _, other_field = _build_field(rt, pilot, other, state, life, previous_apps, other_id)
             if _complete(other, other_field):
-                warning = _check_pair(spec, _participants(field), other, _participants(other_field))
+                other_wc = _resolve_reviewed_wc(rt, life, other, other_field, other_id)
+                warning = _check_pair(spec, _participants(field, wild_cards), other, _participants(other_field, other_wc))
                 if warning:
                     warnings.append(warning)
         if spec.availability_policy == CONCRETE_AVAILABILITY:
             info["commitment_review"] = sorted(warnings, key=lambda row: row["editions"])
-        adopted, detail = native_qmain.bind_draw(rt, spec, command, ranking, field)
+        adopted, detail = native_qmain.bind_draw(rt, spec, command, ranking, field, wild_card_authority=wild_cards)
+        if wild_cards is not None:
+            detail["initial_wild_card_authority"] = wild_cards.model_dump(mode="json")
+            detail["initial_rwc_available_player_ids"] = remaining_reviewed_reserves(field, wild_cards)
         return state.model_copy(update={"editions": (*others, adopted)}), {
             **result, **detail, "entry": {**info, "outcome": "drawn"}}
 
@@ -403,6 +437,10 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id):
     if _entry(rt, pilot, key(main_close.ordinal, "decide", close_count))["rankings"].get(spec.edition_id) != snapshot.fingerprint:
         raise G2IntegrityError("Portfolio Draw changed the frozen Main close ranking")
     eligible = {identity.player_id for identity, _ in legacy._eligible(rt, life, spec.source_event())}
+    if spec.synthetic_initial_wild_cards is not None:
+        # Exact reviewed Draw-time facts only: an explicitly unavailable
+        # athlete cannot enter Q/Main by passing through ordinary admissions.
+        eligible.difference_update(spec.synthetic_initial_wild_cards.explicitly_unavailable)
     apps = tuple(app for app in previous_apps if app.edition_id == spec.edition_id
                  and app.status == "confirmed" and app.player_id in eligible)
     rows = _application_evidence(rt, pilot, apps)
@@ -494,12 +532,25 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
 
 
 def _complete(spec, field):
-    return (len(field.direct_main_player_ids) == spec.shape.main_entrants - spec.shape.qualifier_spots
+    return (len(field.direct_main_player_ids) == field.capacity.direct_main_slots
             and len(field.qualification_player_ids) == spec.shape.qualification_entrants)
 
 
-def _participants(field):
-    return set(field.direct_main_player_ids) | set(field.qualification_player_ids)
+def _resolve_reviewed_wc(rt, life, spec, field, command_id):
+    if spec.synthetic_initial_wild_cards is None:
+        return None
+    return initial_wild_cards(
+        spec, field, command_id,
+        eligible={identity.player_id for identity, _ in legacy._eligible(rt, life, spec.source_event())},
+        owned={identity.player_id for identity in life.players},
+    )
+
+
+def _participants(field, wild_cards=None):
+    direct = set(field.direct_main_player_ids)
+    if wild_cards is None:
+        return direct | set(field.qualification_player_ids)
+    return direct | set(wild_cards.active_wild_card_player_ids) | set(wild_cards.adjusted_qualification_player_ids)
 
 
 def _check_pair(spec, own, other, theirs):
@@ -538,14 +589,14 @@ def _check_pair(spec, own, other, theirs):
                      f" {reason}. No automatic priority or sanction applied.")
 
 
-def _require_available_draw(pilot, spec, field, others):
+def _require_available_draw(pilot, spec, participants, others):
     for row in others:
         if not row.canonical_binding:
             continue
         other = native_qmain.owned_edition(pilot, row.edition.edition_id)
         if other is None:
             raise G2IntegrityError("Portfolio Draw conflicts are scoped to exact owned Editions")
-        warning = _check_pair(spec, _participants(field), other, native_qmain._draw_participants(row.canonical_binding))
+        warning = _check_pair(spec, participants, other, native_qmain._draw_participants(row.canonical_binding))
         if warning:
             yield warning
 
@@ -612,6 +663,22 @@ def verify_draw(rt, pilot, spec, binding, receipt_row):
         or receipt_row.result.get("adopted_source_plan_fingerprint") != binding.source_plan_fingerprint
     ):
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan")
+
+    if spec.synthetic_initial_wild_cards is not None:
+        try:
+            field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
+            wild_cards = initial_wild_cards(spec, field, command_id)
+            if (
+                field.fingerprint != binding.draw_input.entry_field_fingerprint
+                or wild_cards.fingerprint != binding.draw_input.wild_card_authority_fingerprint
+                or receipt_row.result.get("initial_wild_card_authority") != wild_cards.model_dump(mode="json")
+                or receipt_row.result.get("initial_rwc_available_player_ids") != remaining_reviewed_reserves(field, wild_cards)
+            ):
+                raise ValueError("WC authority differs")
+        except (ValueError, KeyError) as exc:
+            raise G2IntegrityError("Portfolio Draw differs from its signed WC/RWC scope") from exc
+    elif binding.draw_input.wild_card_authority_fingerprint is not None:
+        raise G2IntegrityError("Portfolio Draw has no reviewed WC/RWC configuration")
 
 
 

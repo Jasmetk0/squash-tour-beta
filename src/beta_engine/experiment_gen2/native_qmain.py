@@ -483,7 +483,7 @@ def pair_review_blocker(runtime):
 
 def _draw_participants(binding):
     inputs = binding.draw_input
-    return {*inputs.direct_main_player_ids, *inputs.qualification_player_ids}
+    return {*inputs.direct_main_player_ids, *inputs.qualification_player_ids, *inputs.wild_card_player_ids}
 
 
 def _verify_pair_approval_source(runtime, group, authority, selected, matched_source, owners, bases):
@@ -774,16 +774,17 @@ def build_field(spec, ranking, applications):
             main_entrant_count=shape.main_entrants,
             qualification_draw_size=shape.qualification_entrants,
             qualifier_spots=shape.qualifier_spots,
+            wild_card_slots=getattr(spec, "wild_card_slots", 0),
         ),
     )
 
 
-def bind_draw(runtime, spec, command, ranking, field):
+def bind_draw(runtime, spec, command, ranking, field, *, wild_card_authority=None):
     schedule, shape = spec.schedule(), spec.shape
     inputs = TournamentDrawInputAuthorityBuilder.build(
         authority=ranking, field=field, field_sequence=1, command_id=command.command_id,
         draw_seed=spec.seed, schema_version=shape.draw_input_schema,
-        main_seed_count=shape.standard_main_seeds, qualification_seed_count=None,
+        main_seed_count=shape.standard_main_seeds, qualification_seed_count=None, wild_card_authority=wild_card_authority,
     )
     draw = TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id=command.command_id)
     plan = freeze_knockout_feeder_plan(

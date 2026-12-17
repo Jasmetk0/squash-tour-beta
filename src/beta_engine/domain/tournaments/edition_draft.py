@@ -9,9 +9,13 @@ from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import TECHNICAL_ID_PATTERN
 from beta_engine.domain.tournaments.configured_qmain import (
     ConfiguredQMainGeometry,
+    PaddedConfiguredQMainGeometry,
     configured_ranked_publication_week,
 )
-from beta_engine.domain.tournaments.models import _validate_prize_money_configuration
+from beta_engine.domain.tournaments.models import (
+    PRIZE_MONEY_STAGE_ORDER,
+    _validate_prize_money_configuration,
+)
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalRoundSchedule,
 )
@@ -31,7 +35,7 @@ class EditionDraft(FrozenInput):
     ranking_status: Literal["ranked", "unranked"] = "ranked"
     week: RunWeekPosition | None = None
     announcement_week: RunWeekPosition | None = None
-    geometry: ConfiguredQMainGeometry | None = None
+    geometry: ConfiguredQMainGeometry | PaddedConfiguredQMainGeometry | None = None
     seed: int | None = Field(default=None, ge=0, le=2**63 - 1)
     qualification_slots: tuple[int, ...] | None = Field(default=None, max_length=4)
     main_slots: tuple[int, ...] | None = Field(default=None, max_length=4)
@@ -62,8 +66,8 @@ class EditionFinding(FrozenInput):
 def edition_findings(draft: EditionDraft, *, current_week: RunWeekPosition) -> tuple[EditionFinding, ...]:
     """Derive original findings; acknowledgement cannot erase or satisfy any of them.
 
-    Missing fields are scoped to this Edition only. In this pilot there is no
-    promotion path; the existing reviewed package still owns executable slots.
+    Findings are scoped to this Edition only. A complete Draft cannot grant
+    sporting authority; a separate command must bind an exact reviewed Package.
     """
     findings: list[EditionFinding] = []
 
@@ -153,13 +157,14 @@ def edition_findings(draft: EditionDraft, *, current_week: RunWeekPosition) -> t
     try:
         _validate_prize_money_configuration(table=draft.prize_money_table, currency=draft.prize_money_currency)
     except ValueError as exc:
-        add("invalid-prize-money", "prize_money_table", "invalid", ("schedule", "announce"),
+        field = "prize_money_currency" if "prize_money_currency" in str(exc) else "prize_money_table"
+        add("invalid-prize-money", field, "invalid", ("schedule", "announce"),
             str(exc), "Correct or clear the optional money inputs; never substitute an unknown payout with zero.")
     if (
         shape is None
         or any(draft.prize_money_table.get(stage) is None for stage in (
             *shape.main_points_stages, *shape.qualification_points_stages,
-        ))
+        ) if stage in PRIZE_MONEY_STAGE_ORDER)
     ):
         add("optional-prize-money-unknown", "prize_money_table", "optional_unknown", (),
             "Unspecified prize-money payouts remain Unknown; they do not block sport.",

@@ -7,6 +7,10 @@ assert.match(run ?? '', /^run-[a-f0-9]+$/)
 assert.match(branch ?? '', /^branch-[a-f0-9]+$/)
 assert(['edit','reopen','empty','advance','restore','promote','promoted-reopen','promoted-main'].includes(phase))
 const writes = []
+const padded = selection === 'padded'
+const mainSlots = padded ? [3,4,5,6] : [2,3,4]
+const playedMatches = padded ? 20 : 9
+
 const track = (kind, data) => {
   if (kind === 'Network.requestWillBeSent' && data.request.method === 'POST') writes.push(new URL(data.request.url).pathname)
 }
@@ -158,23 +162,25 @@ try {
     await careerAction('Adopt ranked field and draw')
     await careerSave(4)
     await expectText('The draft is retained as a record.')
-    await expectText('Next slot 1 · Qualification')
-    await careerAction('Play slot')
-    await careerSave(4)
-    await expectText('Next slot 2 · Main draw')
-    assert.equal(writes.length,21)
+    for (const slot of padded ? [1,2] : [1]) {
+      await expectText(`Next slot ${slot} · Qualification`)
+      await careerAction('Play slot')
+      await careerSave(4)
+    }
+    await expectText(`Next slot ${mainSlots[0]} · Main draw`)
+    assert.equal(writes.length,padded ? 24 : 21)
   } else if (phase === 'promoted-reopen') {
     await expectText('S1 · W4 · Saved')
-    await expectText('Next slot 2 · Main draw')
+    await expectText(`Next slot ${mainSlots[0]} · Main draw`)
     await expectText('The draft is retained as a record.')
     assert.deepEqual(writes, [])
   } else if (phase === 'promoted-main') {
     await expectText('S1 · W4 · Saved')
-    for (const slot of [2,3,4]) {
+    for (const slot of mainSlots) {
       await expectText(`Next slot ${slot} · Main draw`)
       await careerAction('Play slot')
     }
-    await expectText('Played matches: 9')
+    await expectText(`Played matches: ${playedMatches}`)
     await careerSave(4)
     await careerAction('Confirm tournament result')
     await careerSave(4)
@@ -182,8 +188,8 @@ try {
     await careerSave(5)
     await expectText('Saved ranking')
     await expectText('Tournament points')
-    await expectText('Played matches: 9')
-    assert.equal(writes.length,13)
+    await expectText(`Played matches: ${playedMatches}`)
+    assert.equal(writes.length,padded ? 15 : 13)
   } else if (phase === 'restore') {
     assert.match(selection ?? '', /^[A-Za-z0-9_-]{1,128}$/)
     await expectText('Drafts with blockers: 1.')

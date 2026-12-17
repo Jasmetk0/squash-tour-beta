@@ -17,11 +17,12 @@ from beta_engine.experiment_gen2 import edition_drafts
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 
 SCHEMA = "native_edition_draft_promotion.v1"
-# Append-only historical pins for the two already reviewed managed fixtures.
+# Append-only historical pins for the already reviewed managed fixtures.
 # Do not read the mutable configuration registry to replay a Saved command.
 APPROVED = frozenset({
     ("generated-synthetic-neutral-w52", "bbc1c3386bcf423afc6d120c7aa20925fd861f448d77674b28a83f6c0a3a3f2c"),
     ("generated-synthetic-neutral-w52-two-round-q", "f999688d09efbdc3756f9079eba86c5eb61cfb86b184d8a0cbfe18bf3490d34e"),
+    ("generated-synthetic-neutral-w52-padded", "fbdfb3928ad4efb028f3cfa1833ca3ebd623ead84517bdb277f92a1a671c44ac"),
 })
 
 
@@ -40,11 +41,12 @@ def source_for(runtime, pilot=None):
     """Only recognize an exact Category which the owning native birth already froze."""
     from beta_engine.experiment_gen2.native_qmain import (
         KIND_V2,
+        PADDED_KIND,
         ConfiguredNativeQMainSpec,
     )
 
     pilot = runtime.native_qmain if pilot is None else pilot
-    if not isinstance(pilot, ConfiguredNativeQMainSpec) or pilot.schema_version != KIND_V2:
+    if not isinstance(pilot, ConfiguredNativeQMainSpec) or pilot.schema_version not in (KIND_V2, PADDED_KIND):
         return None
     root = runtime.summary["facts"].get("native_creation", {}).get("edition_package", {})
     package_id, source_fingerprint = root.get("package_id"), root.get("source_fingerprint")
@@ -140,11 +142,13 @@ def inspect(runtime, working, saved):
             state = "save_draft_before_review"
         else:
             state = "ready_to_schedule"
+    from beta_engine.experiment_gen2.native_qmain import ADOPT_V2, PADDED_ADOPT, PADDED_KIND
+
     return {
         "state": state, "source_fingerprint": fingerprint,
         "draft_digest": _digest(saved_draft) if saved_draft is not None else None,
         "draft": reviewable_draft(source).model_dump(mode="json"),
-        "entry_count": spec.shape.population, "adoption_schema": "native_qmain_adoption.v2",
+        "entry_count": spec.shape.population, "adoption_schema": PADDED_ADOPT if spec.schema_version == PADDED_KIND else ADOPT_V2,
     }
 
 
@@ -177,7 +181,10 @@ def _planned_edition(spec):
         name=spec.name, week=spec.week, announcement_week=spec.announcement_week,
         main_entrant_count=spec.shape.main_entrants, start_slot=spec.schedule().first_slot,
         simulation_seed=spec.seed, ranked=True, validity_weeks=spec.week.calendar.weeks_per_year,
-        point_table={stage: spec.point_table[stage] for stage in spec.shape.main_points_stages},
+        # The unsporting v2 shell uses its existing legacy Main-only
+        # vocabulary; Entry binds the exact versioned source and replaces it.
+        point_table={"round16" if stage == "round_of_16" else stage: spec.point_table[stage]
+                     for stage in spec.shape.main_points_stages},
     )
 
 

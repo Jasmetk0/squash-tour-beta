@@ -124,3 +124,29 @@ def test_native_private_draft_survives_restart_and_audit_without_entering_the_to
 
     assert career.audit()["steps"] == 2
     assert career.audit(branch="edition-draft-fork")["steps"] == 3
+
+
+def test_private_prize_inputs_resolve_only_their_own_readiness(tmp_path):
+    case = CompositionCase("synthetic-existing-owner")
+    career = case.create(tmp_path)
+    draft = {**DRAFT, "geometry": {"main_entrants": 4, "qualification_entrants": 4, "qualifier_spots": 1}}
+    known = {"qualification_semifinal": 0, "qualification_final": 1, "semifinal": 2, "finalist": 3, "champion": 4}
+    with career.serve() as tour:
+        missing = review(tour, "missing-currency", {**draft, "prize_money_table": known})
+        rows = {r["code"]: r for r in missing["projection"]["findings"]}
+        assert rows["invalid-prize-money"]["field"] == "prize_money_currency"
+        assert set(rows["invalid-prize-money"]["blocks"]) == {"schedule", "announce"}
+        apply(tour, missing)
+        repair = review(tour, "currency-repair", {**draft, "prize_money_table": known, "prize_money_currency": "CZK"})
+        rows = {r["code"]: r for r in repair["projection"]["findings"]}
+        assert "invalid-prize-money" not in rows and "optional-prize-money-unknown" not in rows
+        assert "unadmitted-draft" in rows and "missing-week" in rows
+        apply(tour, repair)
+        tour.save()
+    with career.serve() as tour:
+        saved = draft_view(tour)["saved"][0]
+        assert saved["draft"]["prize_money_table"] == known
+        assert not tour.view()["state"]["editions"]
+        tour.step("transition", "advance-still-allowed")
+        assert tour.save()["state"]["week"]["week"] == 2
+    assert career.audit()["steps"] == 3

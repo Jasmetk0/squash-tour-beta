@@ -54,7 +54,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.tournaments.opening_main import public_opening_notices
 from beta_engine.domain.tournaments.prestart_entry import canonical_announcement_week
-from beta_engine.domain.tournaments.configured_qmain import BINDING_SCHEMA, CONFIGURED_BINDINGS, CROSS_BINDING_SCHEMA
+from beta_engine.domain.tournaments.configured_qmain import BINDING_SCHEMA, CONFIGURED_BINDINGS, CROSS_BINDING_SCHEMA, PADDED_BINDING_SCHEMA
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding, is_canonical_edition,
     saved_ranked_point_table, validate_ranked_publication_week,
@@ -222,7 +222,7 @@ class CalendarEditionAuthority(FrozenInput):
     def validate_sources(self):
         if self.draft_promotion is not None:
             if not self.edition.ranked or (
-                self.canonical_binding is not None and self.canonical_binding.schema_version != BINDING_SCHEMA
+                self.canonical_binding is not None and self.canonical_binding.schema_version not in (BINDING_SCHEMA, PADDED_BINDING_SCHEMA)
             ):
                 raise ValueError("A promoted synthetic Q/Main Edition requires its reviewed Ranked configured source")
             if self.canonical_binding is None and (

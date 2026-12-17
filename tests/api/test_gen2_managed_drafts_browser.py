@@ -62,19 +62,24 @@ def test_incomplete_managed_edition_remains_private_and_saved_after_browser_rest
 
 @pytest.mark.smoke
 @pytest.mark.skipif(os.environ.get("SQUASH_MANAGED_BROWSER") != "1", reason="Explicit real local Chromium smoke")
-def test_promoted_managed_draft_plays_qualifiers_main_and_publishes_official_points(tmp_path):
+@pytest.mark.parametrize("padded", [False, True], ids=("opening", "padded"))
+def test_promoted_managed_draft_plays_qualifiers_main_and_publishes_official_points(tmp_path, padded):
     """Actual browser -> native command -> SQLite; default/other sources stay separate."""
     from tests.support.gen2_native import NativeCareer
     from tests.support.gen2_native_qmain import complete_match_hashes
 
     assert (PROJECT / "web/dist/index.html").is_file(), "Build the real Admin before running this smoke"
-    root, edition = tmp_path / "owned", "synthetic-neutral-w52"
+    root = tmp_path / "owned"
+    edition = "synthetic-neutral-w52-padded" if padded else "synthetic-neutral-w52"
+    profile = "synthetic-w52-padded-qmain-v1" if padded else "synthetic-w52-w4-v1"
+    scenario = ("padded",) if padded else ()
+    last_q = 2 if padded else 1
     with serve_managed(root, web=True) as (client, base, _):
-        run = create(client, "Reviewed playable Draft", "synthetic-w52-w4-v1", "draft-promotion-browser")
+        run = create(client, "Reviewed playable Draft", profile, "draft-promotion-browser")
         tour = route(run, "calendar-tour")
-        assert _browser(base, run, "promote") == {"writes": 21}
+        assert _browser(base, run, "promote", *scenario) == {"writes": 24 if padded else 21}
         qualified = call(client, "GET", tour, 200).json()
-        assert qualified["saved"] and qualified["next_slot"]["number"] == 2
+        assert qualified["saved"] and qualified["next_slot"]["number"] == last_q + 1
         assert qualified["draft_promotion"]["state"] == "entered"
         assert sum(item["edition"]["edition_id"] == edition for item in qualified["state"]["editions"]) == 1
         assert any(
@@ -82,18 +87,18 @@ def test_promoted_managed_draft_plays_qualifiers_main_and_publishes_official_poi
             for item in qualified["state"]["transitions"]
         )
     with serve_managed(root, web=True) as (client, base, _):
-        assert _browser(base, run, "promoted-reopen") == {"writes": 0}
+        assert _browser(base, run, "promoted-reopen", *scenario) == {"writes": 0}
         cached = call(client, "GET", tour, 200).json()
         assert cached["saved_head_revision_id"] == qualified["saved_head_revision_id"]
         assert cached["checkpoint_fingerprint"] == qualified["checkpoint_fingerprint"]
-        assert _browser(base, run, "promoted-main") == {"writes": 13}
+        assert _browser(base, run, "promoted-main", *scenario) == {"writes": 15 if padded else 13}
         final = call(client, "GET", tour, 200).json()
         evidence = final["edition_evidence"][edition]
-        q_matches = [row for row in evidence["matches"] if row["slot"] == 1]
-        main_first_players = {row[side] for row in evidence["matches"] if row["slot"] == 2
+        q_matches = [row for row in evidence["matches"] if row["slot"] == last_q]
+        main_first_players = {row[side] for row in evidence["matches"] if row["slot"] > last_q
                               for side in ("player_a_id", "player_b_id")}
-        assert len(q_matches) == 2 and {row["winner_player_id"] for row in q_matches} <= main_first_players
-        assert len(evidence["matches"]) == 9 and all(row["rally_count"] for row in evidence["matches"])
+        assert len(q_matches) == (4 if padded else 2) and {row["winner_player_id"] for row in q_matches} <= main_first_players
+        assert len(evidence["matches"]) == (20 if padded else 9) and all(row["rally_count"] for row in evidence["matches"])
         ranking = final["state"]["rankings"][-1]
         points = {row["player_id"]: row["qualification_points"] + row["main_points"] for row in evidence["results"]}
         assert ranking["week"]["week"] == 5
@@ -103,4 +108,4 @@ def test_promoted_managed_draft_plays_qualifiers_main_and_publishes_official_poi
     records = complete_match_hashes(NativeCareer(database, run), final["saved_head_revision_id"], match_ids)
     assert set(records) == set(match_ids)
     audit = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
-    assert audit["anchor"] == "not-used" and audit["head"] == final["saved_head_revision_id"] and audit["steps"] == 12
+    assert audit["anchor"] == "not-used" and audit["head"] == final["saved_head_revision_id"] and audit["steps"] == (14 if padded else 12)

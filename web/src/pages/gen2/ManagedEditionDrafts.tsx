@@ -84,7 +84,7 @@ function readPromotion(x: unknown): ManagedDraftPromotion<Draft> | null {
   if (x === null || x === undefined) return null
   if (!record(x) || !isDraftPromotionState(x.state) || !digest(x.source_fingerprint)
     || !(x.draft_digest === null || digest(x.draft_digest)) || typeof x.entry_count !== 'number'
-    || !Number.isSafeInteger(x.entry_count) || x.entry_count < 2 || x.adoption_schema !== 'native_qmain_adoption.v2'
+    || !Number.isSafeInteger(x.entry_count) || x.entry_count < 2 || (x.adoption_schema !== 'native_qmain_adoption.v2' && x.adoption_schema !== 'native_qmain_adoption.v4')
     || ((x.state === 'ready_to_schedule' || lockPromotedDraft(x.state)) && x.draft_digest === null)) {
     throw Error('The reviewed Edition source or its position is invalid')
   }
@@ -128,9 +128,12 @@ function Findings({row, cs}: {row: DraftRow; cs: boolean}) {
   return <ul>{row.findings.map(finding => <li key={finding.code}><DraftFindingDetails finding={finding} cs={cs} /></li>)}</ul>
 }
 
-const stages = ['champion','finalist','semifinal','quarterfinal','qualification_winner',
+const stages = ['champion','finalist','semifinal','quarterfinal','round_of_16','qualification_winner',
   'qualification_final','qualification_semifinal']
+const prizeStages = ['qualification_semifinal','qualification_final','round_of_16','quarterfinal',
+  'semifinal','finalist','champion']
 function repairField(field: string): string | undefined {
+  if (field === 'prize_money_table' || field === 'prize_money_currency') return 'prize_money_currency'
   if (field === 'qualification_slots/main_slots') return 'qualification_slots'
   if (field === 'point_table') return 'point_table.champion'
   if (stages.some(stage => field === 'point_table.' + stage)) return field
@@ -363,8 +366,10 @@ export function ManagedEditionDrafts({tour, locked, onPosition}: {
               value={draft.announcement_week?.week ?? ''} onChange={event => setValue('announcement_week',dateInput(event.target.value))} /></label>
             <label>{cs ? 'Formát' : 'Geometry'} <select id={inputId('geometry')} value={draft.geometry?.main_entrants ?? ''}
               onChange={event => setValue('geometry',event.target.value === '' ? null : event.target.value === '4'
-                ? {...draftFields, main_entrants:4, qualifier_spots:1} : draftFields)}>
+                ? {...draftFields, main_entrants:4, qualifier_spots:1} : event.target.value === '13'
+                ? {main_entrants:13, qualification_entrants:12, qualifier_spots:4, main_seed_count:4} : draftFields)}>
               <option value="">{cs ? 'Nastavit později' : 'Set later'}</option><option value="4">4 Main / 4 Q / 1</option><option value="8">8 Main / 4 Q / 2</option>
+              <option value="13">13 Main / 12 Q / 4 (BYEs)</option>
             </select></label>
             <label>Seed <input id={inputId('seed')} type="number" min={0} max={Number.MAX_SAFE_INTEGER} value={draft.seed ?? ''}
               onChange={event => setValue('seed',getNumber(event.target.value))} /></label>
@@ -380,6 +385,20 @@ export function ManagedEditionDrafts({tour, locked, onPosition}: {
                   else next[stage] = Number(event.target.value)
                   setValue('point_table',next)
                 }} /></label>)}
+            </details>
+            <details><summary>{cs ? 'Odměny (nepovinné)' : 'Prize money (optional)'}</summary>
+              <p>{cs ? 'Prázdné znamená neznámé, ne nulu. Úprava konceptu nemění schválený balíček.'
+                : 'Blank means unknown, not zero. Editing the draft does not change the reviewed Package.'}</p>
+              <label>{cs ? 'Měna odměn' : 'Prize money currency'} <input id={inputId('prize_money_currency')}
+                value={draft.prize_money_currency ?? ''} maxLength={3}
+                onChange={event => setValue('prize_money_currency',event.target.value.trim().toUpperCase() || null)} /></label>
+              {prizeStages.map(stage => <label key={stage}>{cs ? 'Odměna' : 'Payout'} · {stage}
+                <input type="number" min={0} value={draft.prize_money_table[stage] ?? ''} onChange={event => {
+                  const next = {...draft.prize_money_table}
+                  if (event.target.value === '') delete next[stage]
+                  else next[stage] = Number(event.target.value)
+                  setValue('prize_money_table',next)
+                }}/></label>)}
             </details>
             <button type="submit" disabled={!ID.test(draft.edition_id) || !draft.name.trim() || !slotNumbersOk}>
               {cs ? 'Zkontrolovat interní koncept' : 'Review internal draft'}

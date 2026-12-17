@@ -4,15 +4,22 @@ from copy import deepcopy
 import pytest
 
 from tests.api.test_gen2_edition_drafts import apply, draft_view, header, review
-from tests.support.gen2_native_qmain import CompositionCase, published_professionals
+from beta_engine.experiment_gen2.managed_profiles import PADDED_DRAW, REVIEWED, package
+from tests.support.gen2_native_qmain import CompositionCase, PaddedCompositionCase, published_professionals
 
 PROMOTE = "native_edition_draft_promotion.v1"
+
+
+class ManagedPaddedComposition(PaddedCompositionCase):
+    def category(self):
+        return package(REVIEWED[PADDED_DRAW]).model_dump(mode="json")
 
 
 @pytest.mark.smoke
 @pytest.mark.parametrize("case", [
     CompositionCase("synthetic-neutral-w52"),
     CompositionCase("synthetic-neutral-w52-two-round-q", main=4, qualifier_spots=1, main_seed_count=1),
+    ManagedPaddedComposition("synthetic-neutral-w52-padded", play_week=4),
 ])
 def test_promote_only_complete_saved_source_then_announce_enter_and_play(tmp_path, case):
     edition = case.edition_id
@@ -92,8 +99,10 @@ def test_promote_only_complete_saved_source_then_announce_enter_and_play(tmp_pat
         assert authority["canonical_binding"]["source_event"]["event_id"] == edition
         assert authority["draft_promotion"]["command_id"] == "schedule-reviewed-draft"
         assert draft_view(tour)["promotion"]["state"] == "entered"
-        for slot in range(1, 5):
-            tour.step("next-slot", f"promoted-slot-{slot}")
+        counts = (*case.rounds[0], *case.rounds[1])
+        for slot, expected in enumerate(counts, 1):
+            evidence = tour.step("next-slot", f"promoted-slot-{slot}")
+            assert len(evidence["match_ids"]) == expected
             tour.save()
         tour.step("confirm-result", "confirm-promoted-result", edition_id=edition)
         tour.save()
@@ -102,13 +111,19 @@ def test_promote_only_complete_saved_source_then_announce_enter_and_play(tmp_pat
         assert len(final["edition_evidence"][edition]["matches"]) == sum(map(sum, case.rounds))
         assert any(row["qualification_points"] > 0 for row in final["edition_evidence"][edition]["results"])
         assert any(row["main_points"] > 0 for row in final["edition_evidence"][edition]["results"])
+        if case.main == 13:
+            rows = final["edition_evidence"][edition]["matches"]
+            qualified = {r["winner_player_id"] for r in rows if r["slot"] == 2}
+            played_main = {r[key] for r in rows if r["slot"] > 2
+                           for key in ("player_a_id", "player_b_id")}
+            assert len(qualified) == 4 and len(played_main) == 13 and qualified <= played_main
 
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
         reopened = draft_view(tour)
         assert reopened["promotion"]["state"] == "entered"
         assert reopened["saved"][0]["archived_review"] and not reopened["saved"][0]["findings"]
-    assert career.audit()["steps"] == 13
+    assert career.audit()["steps"] == 9 + sum(map(len, case.rounds))
     # The previous file-backed incomplete and complete roots are not replaced.
     assert header(career, incomplete_id)["components"]["native_edition_drafts"] != header(
         career, complete_id,

@@ -5,6 +5,9 @@ from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Literal
+
+from pydantic import Field
 
 from beta_engine.application.calendar_initial_world import (
     CalendarInitialWorldState,
@@ -25,6 +28,10 @@ from beta_engine.domain.players.calendar_initial_health import (
     build_fresh_calendar_health,
 )
 from beta_engine.domain.players.calendar_lifecycle import CalendarPlayerLifecycleState
+from beta_engine.domain.players.calendar_sporting_week import (
+    DEVELOPMENT_RNG_V2,
+    CalendarAnnualDevelopmentPolicy,
+)
 from beta_engine.domain.players.fax_sporting_root import NativeSportingRoot
 from beta_engine.domain.players.lifecycle import PlayerLifecyclePolicy
 from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
@@ -51,7 +58,7 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourEdition
 from beta_engine.domain.tournaments.calendar_tour_bootstrap import initial_tour
-from beta_engine.experiment_gen2 import native_auto_entry, native_qmain
+from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio, native_qmain
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
@@ -61,7 +68,7 @@ EDITION_SCOPE = "native_tour_edition"
 EDITION_SCOPES = (
     (EDITION_SCOPE,), (native_qmain.SCOPE,), (native_qmain.MIXED_SCOPE,),
     (native_qmain.MIXED_GEOMETRY_SCOPE,), (native_qmain.MIXED_CAMPAIGN_SCOPE,),
-    (native_qmain.PADDED_PAIR_SCOPE,), (native_qmain.REVIEWED_CAMPAIGN_SCOPE,), (native_auto_entry.KIND,),
+    (native_qmain.PADDED_PAIR_SCOPE,), (native_qmain.REVIEWED_CAMPAIGN_SCOPE,), (native_auto_entry.KIND,), (native_entry_portfolio.SCOPE,),
 )
 
 
@@ -79,6 +86,15 @@ class NativeSetup(FrozenInput):
     audit_label: str = "Admin"
     audit_reason: str = "Create a configured native Gen II Tour"
     initialization_policy: str = "fresh_without_history.v1"
+    development_rng: Literal[DEVELOPMENT_RNG_V2] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+
+    @property
+    def development(self):
+        if self.development_rng is None:
+            return CalendarAnnualDevelopmentPolicy()
+        return CalendarAnnualDevelopmentPolicy(policy_id=self.development_rng)
 
     def fingerprint(self, run_id, branch_id):
         return canonical_hash(
@@ -129,6 +145,13 @@ def _snapshot(documents, run_id, branch_id):
 
 
 def _read_edition(entity, clock):
+    if entity.scope == native_entry_portfolio.SCOPE:
+        if entity.entity_kind != native_entry_portfolio.SCOPE or entity.entity_schema_version != 1:
+            raise ValueError("Entry Portfolio needs exact versioned owned Editions")
+        edition = native_entry_portfolio.PortfolioEdition.model_validate_json(u_text(entity.payload))
+        if (entity.source_entity_id, edition.week.calendar) != (edition.edition_id, clock):
+            raise ValueError("Entry Portfolio source differs from its owned identity or calendar")
+        return edition
     if entity.scope == native_auto_entry.KIND:
         if entity.entity_kind != native_auto_entry.KIND or entity.entity_schema_version != 1:
             raise ValueError("Automatic Entry requires its exact versioned owned source")
@@ -174,6 +197,10 @@ def _read_edition(entity, clock):
 def _read_edition_document(entities, clock, scope):
     if any((entity.scope,) != scope for entity in entities):
         raise ValueError("Native Edition Package requires the exact matching entity scope")
+    if scope == (native_entry_portfolio.SCOPE,):
+        return native_entry_portfolio.EntryPortfolio(tuple(sorted(
+            (_read_edition(entity, clock) for entity in entities), key=lambda edition: edition.edition_id,
+        )))
     if scope == (native_qmain.PADDED_PAIR_SCOPE,):
         if len(entities) != 2:
             raise ValueError("Native padded Q/Main Package requires exactly two owned Editions")
@@ -270,7 +297,9 @@ def _edition_evidence(package, edition):
             ],
         }
     if isinstance(edition, native_qmain.NativeQMainPair):
-        if isinstance(edition, native_qmain.NativeQMainPaddedPair):
+        if isinstance(edition, native_entry_portfolio.EntryPortfolio):
+            schema = "native_entry_portfolio_source.v1"
+        elif isinstance(edition, native_qmain.NativeQMainPaddedPair):
             schema = "native_qmain_padded_pair_source.v1"
         elif isinstance(edition, native_qmain.NativeQMainMixedGeometryPair):
             schema = "native_qmain_mixed_geometry_pair_source.v1"
@@ -307,11 +336,11 @@ def _identities(name, clock, setup, source, edition_source):
     return tuple(f"{kind}-{key[:32]}" for kind in ("run", "branch", "saved-revision"))
 
 
-def _prepare(name, clock, generation, edition_package):
+def _prepare(name, clock, generation, edition_package, *, development_rng=None):
     name = normalize_run_display_name(name)
     adapter = WorldPackageRunAdapter(WorldPackageRegistryService())
     document = adapter.build_document(generation.world_package_id)
-    setup = NativeSetup(generation=generation)
+    setup = NativeSetup(generation=generation, development_rng=development_rng)
     documents = [document]
     edition_source = None
     if edition_package is not None:
@@ -352,7 +381,9 @@ def _prepare(name, clock, generation, edition_package):
         bootstrap_policy=bootstrap,
         players=tuple(derive_bootstrap_record(p, bootstrap) for p in world.players),
     )
-    state, cp = upgrade(initial_tour(clock, root, life, life.week), root, head)
+    state, cp = upgrade(
+        initial_tour(clock, root, life, life.week, development=setup.development), root, head,
+    )
     payload = initial_saved_revision_payload(
         run_id=run,
         display_name=name,
@@ -459,6 +490,8 @@ def validate_origin(rt, *, expected_head):
         or rt.payload["branch"]["branch_id"] != rt.branch_id
         or rt.payload["run"]["display_name"] != origin["display_name"]
         or not rt.world.lifecycle_policy.requires_turn_pro
+        or len(rt.state.competition_root_tour.policies) != 1
+        or rt.state.competition_root_tour.policies[0].development != setup.development
         or setup.generation.seed != rt.world.bootstrap_seed
         or setup.lifecycle_policy != rt.world.lifecycle_policy
         or setup.fingerprint(rt.run_id, rt.branch_id) != rt.world.adoption_request_fingerprint
@@ -512,6 +545,7 @@ def create(
     generation: RunCalendarInitialPoolPreviewRequest,
     confirmation: str | None = None,
     edition_package: CanonicalPackageDocument | None = None,
+    development_rng: Literal[DEVELOPMENT_RNG_V2] | None = None,
 ):
     """Preview without I/O to the destination, or atomically publish exactly the reviewed opening."""
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
@@ -522,7 +556,9 @@ def create(
 
     target = target.absolute()
     _require_unused_destination(target)
-    opening, origin = _prepare(name, clock, generation, edition_package)
+    opening, origin = _prepare(
+        name, clock, generation, edition_package, development_rng=development_rng,
+    )
     review = canonical_hash(origin)
     if confirmation is None:
         return {**origin, "preview_fingerprint": review, "preview_only": True}

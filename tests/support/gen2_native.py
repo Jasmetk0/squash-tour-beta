@@ -88,7 +88,7 @@ class NativeScenario:
             "season_count": self.seasons,
         }
 
-    def create(self, database, *, source=None):
+    def create(self, database, *, source=None, experimental_semantic_development_rng=False):
         database = Path(database).absolute()
         _require_new_database(database)
         args = (
@@ -96,6 +96,8 @@ class NativeScenario:
             "--players", self.population, "--seed", self.seed, "--year", self.year,
             "--weeks", self.width, "--offset", self.offset, "--seasons", self.seasons,
         )
+        if experimental_semantic_development_rng:
+            args += ("--experimental-semantic-development-rng",)
         if self.main is not None:
             if source is None:
                 source = database.with_name(f"{database.name}.package.json")

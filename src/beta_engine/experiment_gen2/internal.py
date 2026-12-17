@@ -153,6 +153,10 @@ def main():
     new.add_argument("--year", type=int, default=2000)
     new.add_argument("--seasons", type=int, default=2)
     new.add_argument("--edition-package", type=Path, help="Review one custom Main or synthetic Q/Main Edition Package JSON.")
+    new.add_argument(
+        "--experimental-semantic-development-rng", action="store_true",
+        help="Fresh disposable native Tour only; choose the separately versioned experimental development RNG.",
+    )
     new.add_argument("--confirm", metavar="PREVIEW_FINGERPRINT")
 
     empty = subcommands.add_parser("create-empty", help="Review or confirm a name-only native L5 Run.")
@@ -323,6 +327,7 @@ def main():
         from beta_engine.application.run_calendar_initial_pool_preview_service import (
             RunCalendarInitialPoolPreviewRequest,
         )
+        from beta_engine.domain.players.calendar_sporting_week import DEVELOPMENT_RNG_V2
         from beta_engine.domain.run_packages import CanonicalPackageDocument
         from beta_engine.experiment_gen2.native_creation import create
 
@@ -333,6 +338,7 @@ def main():
             )
             result = create(
                 args.database, name=args.name, confirmation=args.confirm, edition_package=edition_package,
+                development_rng=DEVELOPMENT_RNG_V2 if args.experimental_semantic_development_rng else None,
                 clock=RunCalendar(args.weeks, args.offset, args.year, args.seasons),
                 generation=RunCalendarInitialPoolPreviewRequest(
                     world_package_id=args.world, seed=args.seed, target_pool_size=args.players),

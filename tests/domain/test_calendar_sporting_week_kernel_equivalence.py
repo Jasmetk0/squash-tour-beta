@@ -180,3 +180,34 @@ def test_kernel_hashes_the_identical_roll_texts():
     finally:
         module["_roll"] = original
     assert seen_new and set(seen_new) <= set(seen_old)
+
+
+def test_semantic_rng_namespace_ignores_technical_identity_and_roster_order():
+    from beta_engine.domain.players.calendar_sporting_week import DEVELOPMENT_RNG_V2
+
+    checkpoint, world = _population(52, 40, random.Random(731))
+    policy = CalendarAnnualDevelopmentPolicy(policy_id=DEVELOPMENT_RNG_V2)
+
+    def evaluate(players, profiles, *, fingerprint=checkpoint.fingerprint, seed=231):
+        before = SimpleNamespace(week=checkpoint.week, players=players, fingerprint=fingerprint)
+        data = SimpleNamespace(players=profiles, lifecycle_policy=world.lifecycle_policy)
+        counts = tuple((row.player_id, 0) for row in players)
+        return tuple({row.player_id: row for row in stage} for stage in develop_and_recover(
+            before, data, completed_week=before.week, seed=seed, policy=policy, counts=counts,
+        ))
+
+    baseline = evaluate(checkpoint.players, world.players)
+    only_audit_changes = tuple(p.model_copy(update={
+        "potential_identity": "new-technical-identity", "potential_provenance": "different receipt",
+    }) for p in reversed(checkpoint.players))
+    technical = evaluate(only_audit_changes, tuple(reversed(world.players)), fingerprint="f" * 64)
+    assert all(
+        {pid: (p.attributes, p.current_form) for pid, p in a.items()}
+        == {pid: (p.attributes, p.current_form) for pid, p in b.items()}
+        for a, b in zip(baseline, technical, strict=True)
+    )
+    assert evaluate(checkpoint.players, world.players, seed=232) != baseline
+    # In the actual sporting data and with the same seed, withholding growth
+    # (potential=0) cannot produce the prior developed state for all players.
+    no_growth = evaluate(tuple(p.model_copy(update={"potential_ovr": 0}) for p in checkpoint.players), world.players)
+    assert any(p.attributes != no_growth[0][pid].attributes for pid, p in baseline[0].items())

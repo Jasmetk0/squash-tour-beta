@@ -1,7 +1,6 @@
 """Pure-native replacement evidence for the batch-versus-reverse-slot contract."""
 
 import json
-import sqlite3
 import subprocess
 import sys
 from contextlib import closing
@@ -17,9 +16,9 @@ from tests.api.test_gen2_native_sporting import EVENT, _save, _step
 from tests.support.gen2_native import NativeScenario, RankedMain, run_cli
 
 
-def _draw_native_cup(database, source):
+def _draw_native_cup(database, source, *, semantic_rng=False):
     scenario = NativeScenario(name="Native slot order", main=RankedMain())
-    career = scenario.create(database, source=source)
+    career = scenario.create(database, source=source, experimental_semantic_development_rng=semantic_rng)
     package = scenario.main.document(scenario.calendar)
     owner, route = career.owner(), career.route()
     with serve(database, *owner) as (base, health):
@@ -135,9 +134,10 @@ def _native_match_hashes(database, owner, head, match_ids):
 
 
 @pytest.mark.smoke
-def test_native_slot_batch_and_reverse_match_order_have_same_sporting_outcome(tmp_path):
+@pytest.mark.parametrize("semantic_rng", (False, True), ids=("v1", "experimental-v2"))
+def test_native_slot_batch_and_reverse_match_order_have_same_sporting_outcome(tmp_path, semantic_rng):
     original, batch, reverse = (tmp_path / f"{name}.sqlite" for name in ("seed", "batch", "reverse"))
-    root, owner, route, draw, entrants = _draw_native_cup(original, tmp_path / "edition.json")
+    root, owner, route, draw, entrants = _draw_native_cup(original, tmp_path / "edition.json", semantic_rng=semantic_rng)
     original_rows = _rows(original)
     histories, projections = [], []
     for database, split, steps in ((batch, False, 10), (reverse, True, 11)):

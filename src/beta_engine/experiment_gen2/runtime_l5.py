@@ -941,8 +941,10 @@ class L5Runtime(L2Runtime):
             require_resolved_entry(self)
 
     def _general_service(self, command):
-        from beta_engine.experiment_gen2 import edition_promotion, native_auto_entry, native_qmain, saved_draw
+        from beta_engine.experiment_gen2 import edition_promotion, native_auto_entry, native_entry_portfolio, native_qmain, saved_draw
 
+        if native_entry_portfolio.is_portfolio(command):
+            return native_entry_portfolio.PortfolioEntryService(self)
         if native_auto_entry.is_auto(command):
             return native_auto_entry.AutoEntryService(self)
         if edition_promotion.is_promotion(command):
@@ -986,20 +988,28 @@ class L5Runtime(L2Runtime):
             pair_review_blocker,
         )
 
-        from beta_engine.experiment_gen2 import native_auto_entry
+        from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
         from beta_engine.experiment_gen2.edition_promotion import is_promotion
 
         if command.edition_id is not None and "native_edition_drafts" in self.comp_texts:
             current = next((a for a in self.state.editions if a.edition.edition_id == command.edition_id), None)
             if current is not None and current.draft_promotion is not None and current.canonical_binding is None:
                 raise ValueError("Scheduled Q/Main awaits its exact public Saved Entry; generic Entry and Draw are unavailable")
+        if isinstance(self.native_qmain, native_entry_portfolio.EntryPortfolio) and (
+            command.action in {"create-edition", "adopt-saved-draw"}
+            or (command.action == "resolve-live-entry" and not native_entry_portfolio.is_portfolio(command))
+            or (command.edition_id in {e.edition_id for e in self.native_qmain.editions}
+                and command.action in {"submit", "approve", "draw", "play"})
+        ):
+            raise ValueError("Entry Portfolio owns this Edition; manual roster adoption is unavailable")
         if isinstance(self.native_qmain, native_auto_entry.AutoQMainSpec):
             if command.action == "create-edition" or (
                 command.edition_id == self.native_qmain.edition_id
                 and command.action in {"submit", "approve", "draw", "play"}
             ):
                 raise ValueError("Automatic Entry owns this Edition; manual roster adoption is unavailable")
-        if is_adoption(command) or is_promotion(command) or native_auto_entry.is_auto(command):
+        if (is_adoption(command) or is_promotion(command) or native_auto_entry.is_auto(command)
+                or native_entry_portfolio.is_portfolio(command)):
             self._check_head()
             return self._general_service(command)._prepare_from_context(
                 None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
@@ -1015,7 +1025,7 @@ class L5Runtime(L2Runtime):
             if isinstance(self.native_qmain, NativeQMainPair):
                 raise ValueError("Configured Q/Main pair permits only adoption of its two reviewed Package Editions")
             raise ValueError("Synthetic Q/Main pilot permits only adoption of its one reviewed Package Edition")
-        if command.action in {"transition", "season-transition"} and (pending := native_auto_entry.pending(self)):
+        if command.action in {"transition", "season-transition"} and (pending := native_entry_portfolio.pending(self) or native_auto_entry.pending(self)):
             raise ValueError(f"Save automatic Entry stage {pending['stage']} before advancing")
         if command.action in {"transition", "season-transition"} and (blocker := pair_review_blocker(self)):
             raise ValueError(blocker)
@@ -1059,9 +1069,9 @@ class L5Runtime(L2Runtime):
         return prepared
 
     def transition_blockers(self, *, season):
-        from beta_engine.experiment_gen2 import native_auto_entry
+        from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
 
-        if pending := native_auto_entry.pending(self):
+        if pending := native_entry_portfolio.pending(self) or native_auto_entry.pending(self):
             return [*super().transition_blockers(season=season), f"native_auto_entry:{pending['stage']}"]
         from beta_engine.experiment_gen2.native_qmain import pair_review_blocker
 
@@ -1081,7 +1091,8 @@ class L5Runtime(L2Runtime):
                 return execute(self, DraftCommit.model_validate_json(u_text(request_json)), journal=journal)
         command = request_json.get("command") if isinstance(request_json, dict) else None
         if (journal and isinstance(command, dict) and command.get("action") == "resolve-live-entry"
-                and self.state.week.ordinal == 60):
+                and self.state.week.ordinal == 60
+                and command.get("data", {}).get("schema_version") != "native_entry_portfolio_slot.v1"):
             from beta_engine.experiment_gen2.finals_execution import confirming
 
             with _STEP_LOCK, confirming(self):

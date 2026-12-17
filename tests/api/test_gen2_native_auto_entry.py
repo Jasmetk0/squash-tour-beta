@@ -11,7 +11,7 @@ from tests.support.gen2_reviewed_campaign import advance_to
 EDITION = "synthetic-automatic-entry"
 
 
-def create_auto(tmp_path, population=72, *, main_entrants=4):
+def create_auto(tmp_path, population=72, *, main_entrants=4, development_rng=False):
     scenario = NativeScenario(population=population)
     source = tmp_path / "source.json"
     source.write_text(reviewed_package(RunCalendar.from_metadata(scenario.calendar), main_entrants=main_entrants).model_dump_json())
@@ -19,6 +19,8 @@ def create_auto(tmp_path, population=72, *, main_entrants=4):
     args = ("create", path, "--edition-package", source, "--name", scenario.name,
             "--world", "official_fax_world", "--players", population, "--seed", 802,
             "--year", 2030, "--weeks", 52, "--offset", 1, "--seasons", 2)
+    if development_rng:
+        args += ("--experimental-semantic-development-rng",)
     review = run_cli(*args)
     return NativeCareer(path, run_cli(*args, "--confirm", review["preview_fingerprint"]))
 

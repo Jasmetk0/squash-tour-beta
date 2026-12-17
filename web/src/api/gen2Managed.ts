@@ -149,30 +149,38 @@ export async function cancelManagedRunReservation(commandId: string, signal?: Ab
   if (!record(value) || value.status !== 'cancelled') throw new Error('Gen II cancellation was not confirmed')
 }
 
-export type ManualPlayer = { player_id: string; name: string; country_code: string }
+export type ManualPlayer = { player_id: string; name: string; country_code: string; attributes?: Record<string, unknown> }
 type ManualRally = { rally_index: number; set_number: number; winner_player_id: string | null;
   official_resolution: string; elapsed_seconds: number; score_after: { points_a: number; points_b: number } }
 type ManualGame = { set_number: number; winner_player_id: string; loser_player_id: string; winner_games: number; loser_games: number }
 export type ManualResult = { match_id: string; player_a_id: string; player_b_id: string;
   winner_player_id: string; loser_player_id: string; sets_won: Record<string, number>;
   sets: ManualGame[]; rally_log: { events: ManualRally[] } }
-type ManualState = { players: ManualPlayer[]; match: { result: ManualResult } | null }
+export type ManualMatchSummary = {
+  match_id: string; player_a_id: string; player_b_id: string; player_a_name: string; player_b_name: string;
+  winner_player_id: string; sets_won: Record<string,number>; rally_count: number;
+}
+type ManualState = { players: ManualPlayer[]; match: { result: ManualResult } | null; matches: ManualMatchSummary[];
+  history_kind: 'single-match' | 'roster-v2'; }
 export type ManualView = {
   run_id: string; branch_id: string; display_name: string; saved_head_revision_id: string; saved_head_root: string;
   draft_version: number; draft_fingerprint: string; saved: ManualState; draft: ManualState
 }
 type ManualPosition = { expected_saved_head: string; expected_draft_version: number; expected_draft_fingerprint: string }
-type ManualAction = 'add-player' | 'simulate'
+type ManualAction = 'add-roster-player' | 'update-roster-player' | 'play-exhibition'
 export type ManualCommand = ManualPosition & { action: ManualAction; command_id: string; data: Record<string, unknown> }
 export type ManualReview = { command: ManualCommand; preview_fingerprint: string; proposed_draft_fingerprint: string }
+const rosterSchema = 'gen2.manual_roster_state.v2'
+const quantity = (n: unknown) => integer(n) && n >= 0
+const pairIdentity = (value: Record<string, unknown>, playerIds: Set<string>) =>
+  identity(value.player_a_id) && identity(value.player_b_id) && value.player_a_id !== value.player_b_id
+  && playerIds.has(value.player_a_id) && playerIds.has(value.player_b_id)
 
-function validManualResult(value: unknown, players: ManualPlayer[]): value is ManualResult {
-  const ids = new Set(players.map(player => player.player_id))
-  const participant = (id: unknown): id is string => typeof id === 'string' && ids.has(id)
-  const quantity = (n: unknown) => integer(n) && n >= 0
-  return record(value) && text(value.match_id) && ids.size === 2
-    && participant(value.player_a_id) && participant(value.player_b_id) && value.player_a_id !== value.player_b_id
-    && participant(value.winner_player_id) && participant(value.loser_player_id) && value.winner_player_id !== value.loser_player_id
+function validManualResult(value: unknown, playerIds: Set<string>): value is ManualResult {
+  if (!record(value) || !identity(value.match_id) || !pairIdentity(value, playerIds)
+    || typeof value.player_a_id !== 'string' || typeof value.player_b_id !== 'string') return false
+  const participant = (id: unknown): id is string => id === value.player_a_id || id === value.player_b_id
+  return participant(value.winner_player_id) && participant(value.loser_player_id) && value.winner_player_id !== value.loser_player_id
     && record(value.sets_won) && quantity(value.sets_won[value.player_a_id]) && quantity(value.sets_won[value.player_b_id])
     && Array.isArray(value.sets) && value.sets.length > 0 && value.sets.every(game =>
       record(game) && integer(game.set_number) && game.set_number > 0
@@ -185,20 +193,76 @@ function validManualResult(value: unknown, players: ManualPlayer[]): value is Ma
       && event.elapsed_seconds > 0 && record(event.score_after) && quantity(event.score_after.points_a) && quantity(event.score_after.points_b))
 }
 
-function validManualState(value: unknown): value is ManualState {
-  return record(value) && Array.isArray(value.players) && value.players.length <= 2
-    && value.players.every(player => record(player) && identity(player.player_id) && text(player.name) && text(player.country_code))
-    && new Set(value.players.map(player => player.player_id)).size === value.players.length
-    && (value.match === null || (record(value.match) && validManualResult(value.match.result, value.players)))
+function validManualSummary(value: unknown, playerIds: Set<string>): value is ManualMatchSummary {
+  return record(value) && identity(value.match_id) && pairIdentity(value, playerIds)
+    && text(value.player_a_name) && text(value.player_b_name)
+    && typeof value.player_a_id === 'string' && typeof value.player_b_id === 'string'
+    && (value.winner_player_id === value.player_a_id || value.winner_player_id === value.player_b_id)
+    && record(value.sets_won) && quantity(value.sets_won[value.player_a_id]) && quantity(value.sets_won[value.player_b_id])
+    && integer(value.rally_count) && value.rally_count > 0
+}
+
+function summaryMatchesResult(row: ManualMatchSummary, result: ManualResult): boolean {
+  return row.match_id === result.match_id && row.player_a_id === result.player_a_id && row.player_b_id === result.player_b_id
+    && row.winner_player_id === result.winner_player_id && row.rally_count === result.rally_log.events.length
+    && row.sets_won[row.player_a_id] === result.sets_won[row.player_a_id] && row.sets_won[row.player_b_id] === result.sets_won[row.player_b_id]
+}
+
+function sameSummary(a: ManualMatchSummary, b: ManualMatchSummary): boolean {
+  return a.match_id === b.match_id && a.player_a_id === b.player_a_id && a.player_b_id === b.player_b_id
+    && a.player_a_name === b.player_a_name && a.player_b_name === b.player_b_name
+    && a.winner_player_id === b.winner_player_id && a.rally_count === b.rally_count
+    && a.sets_won[a.player_a_id] === b.sets_won[b.player_a_id] && a.sets_won[a.player_b_id] === b.sets_won[b.player_b_id]
+}
+
+function readManualState(value: unknown): ManualState | undefined {
+  if (!record(value) || !Array.isArray(value.players)
+    || !value.players.every(player => record(player) && identity(player.player_id) && text(player.name) && text(player.country_code))) return
+  const players = value.players as ManualPlayer[]
+  const roster = new Map(players.map(player => [player.player_id, player.name]))
+  if (roster.size !== players.length) return
+  const ids = new Set(roster.keys())
+  const match = value.match
+  if (match !== null && (!record(match) || !validManualResult(match.result, ids))) return
+  const latest = match as ManualState['match']
+  if (value.schema_version === rosterSchema) {
+    if (!Array.isArray(value.matches) || !value.matches.every(row => validManualSummary(row, ids))) return
+    const matches = value.matches as ManualMatchSummary[]
+    const last = matches[matches.length - 1]
+    if (new Set(matches.map(row => row.match_id)).size !== matches.length
+      || (latest ? !last || !summaryMatchesResult(last, latest.result) : Boolean(last))) return
+    return {players, match:latest, matches, history_kind:'roster-v2'}
+  }
+  if (value.schema_version !== undefined || value.matches !== undefined || players.length > 2 || (latest && players.length !== 2)) return
+  // V1 never amended its roster after playing. Its exact old match and its
+  // two original authored names are enough to render the single saved row.
+  const matches = latest ? [{match_id:latest.result.match_id,
+    player_a_id:latest.result.player_a_id, player_b_id:latest.result.player_b_id,
+    player_a_name:roster.get(latest.result.player_a_id)!, player_b_name:roster.get(latest.result.player_b_id)!,
+    winner_player_id:latest.result.winner_player_id, sets_won:latest.result.sets_won,
+    rally_count:latest.result.rally_log.events.length}] : []
+  return {players, match:latest, matches, history_kind:'single-match'}
 }
 
 function manualView(value: unknown, run: string, branch: string): ManualView {
   if (!record(value) || value.run_id !== run || value.branch_id !== branch || !text(value.display_name)
     || !identity(value.saved_head_revision_id) || !digest(value.saved_head_root) || !digest(value.draft_fingerprint)
-    || !integer(value.draft_version) || value.draft_version < 0 || !validManualState(value.saved) || !validManualState(value.draft)) {
+    || !integer(value.draft_version) || value.draft_version < 0) {
     throw new Error('Gen II manual view is invalid or belongs to a different career')
   }
-  return value as ManualView
+  const saved = readManualState(value.saved), draft = readManualState(value.draft)
+  if (!saved || !draft || saved.matches.length > draft.matches.length
+    || saved.matches.some((row, i) => !sameSummary(row, draft.matches[i]))) {
+    throw new Error('Gen II manual history differs from its verified Saved prefix')
+  }
+  return {...value, run_id:run, branch_id:branch, display_name:value.display_name,
+    saved_head_revision_id:value.saved_head_revision_id, saved_head_root:value.saved_head_root,
+    draft_version:value.draft_version, draft_fingerprint:value.draft_fingerprint, saved, draft}
+}
+
+function matchContextPlayer(value: unknown): {player_id: string; name: string} | undefined {
+  if (!record(value) || !record(value.player) || !identity(value.player.player_id) || !text(value.player.name)) return
+  return {player_id:value.player.player_id, name:value.player.name}
 }
 
 const manualPath = (run: string, branch: string) => managedBranchApi(run, branch) + '/standalone-match'
@@ -209,6 +273,19 @@ function manualPosition(view: ManualView): ManualPosition {
 
 export async function inspectManagedManual(run: string, branch: string, signal?: AbortSignal): Promise<ManualView> {
   return manualView(await managedRequest(manualPath(run, branch), undefined, signal), run, branch)
+}
+export async function inspectManagedManualMatch(view: ManualView, row: ManualMatchSummary, signal?: AbortSignal): Promise<ManualResult> {
+  const saved = view.saved.matches.some(item => item.match_id === row.match_id)
+  if (!identity(row.match_id) || !view.draft.matches.some(item => sameSummary(item, row))) throw new Error('Unknown Gen II match')
+  const value = await managedRequest(manualPath(view.run_id, view.branch_id) + '/matches/' + encodeURIComponent(row.match_id), undefined, signal)
+  if (!record(value) || value.run_id !== view.run_id || value.branch_id !== view.branch_id || value.saved !== saved
+    || !record(value.match) || value.match.match_id !== row.match_id || !record(value.match.input_context)
+    || !validManualResult(value.match.result, new Set([row.player_a_id,row.player_b_id]))
+    || !summaryMatchesResult(row, value.match.result)) throw new Error('Gen II match detail differs from the selected history')
+  const a = matchContextPlayer(value.match.input_context.player_a), b = matchContextPlayer(value.match.input_context.player_b)
+  if (a?.player_id !== row.player_a_id || b?.player_id !== row.player_b_id
+    || a.name !== row.player_a_name || b.name !== row.player_b_name) throw new Error('Gen II match has different historical players')
+  return value.match.result
 }
 export async function previewManagedManual(view: ManualView, action: ManualAction, commandId: string,
   data: Record<string, unknown>, signal?: AbortSignal): Promise<ManualReview> {
@@ -221,6 +298,8 @@ export async function previewManagedManual(view: ManualView, action: ManualActio
 }
 export async function executeManagedManual(view: ManualView, review: ManualReview, signal?: AbortSignal): Promise<ManualView> {
   const { command, preview_fingerprint, proposed_draft_fingerprint } = review
+  if (command.expected_saved_head !== view.saved_head_revision_id || command.expected_draft_version !== view.draft_version
+    || command.expected_draft_fingerprint !== view.draft_fingerprint) throw new Error('Gen II review is stale; reload before continuing')
   const receipt = await managedRequest(manualPath(view.run_id, view.branch_id) + '/execute',
     { command, preview_fingerprint, explicit_confirmation: true }, signal)
   if (!record(receipt) || receipt.action !== command.action || receipt.command_id !== command.command_id

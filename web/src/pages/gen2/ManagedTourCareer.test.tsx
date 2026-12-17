@@ -1,10 +1,12 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {MemoryRouter} from 'react-router-dom'
 
 import { LanguageProvider } from '../../i18n/LanguageContext'
 import { ManagedTourCareer } from './ManagedTourCareer'
 import type {TourProfile} from '../../api/gen2Managed'
+import type {ManagedBranchDirectory} from '../../api/gen2ManagedFork'
 
 const profile: TourProfile = {id:'synthetic-w52-w4-v1', kind:'tour', label:'Synthetic W52 qualification + main draw',
   edition_id:'synthetic-neutral-w52', entry_count:2, adoption_schema:'native_qmain_adoption.v2'}
@@ -29,8 +31,9 @@ function json(value:unknown, snapshot?:string, status=200) {
   return new Response(JSON.stringify(value), {status, headers:{'Content-Type':'application/json',
     ...(snapshot ? {'X-Gen2-Managed-Snapshot':snapshot} : {})}})
 }
-function page() {
-  render(<LanguageProvider><ManagedTourCareer run={run} branch={branch} profile={profile} /></LanguageProvider>)
+function page(directory?: ManagedBranchDirectory, onBranchesChanged?: (value:ManagedBranchDirectory) => void) {
+  render(<MemoryRouter><LanguageProvider><ManagedTourCareer run={run} branch={branch} profile={profile}
+    directory={directory} onBranchesChanged={onBranchesChanged} /></LanguageProvider></MemoryRouter>)
 }
 
 describe('managed synthetic tournament UI', () => {
@@ -175,5 +178,253 @@ describe('managed synthetic tournament UI', () => {
     page()
     expect(await screen.findByRole('alert')).toHaveTextContent('snapshot proof is unavailable')
     expect(screen.queryByRole('button',{name:'Review: Advance week'})).not.toBeInTheDocument()
+  })
+})
+
+const restoreEarlier = {revision_id:'saved-earlier', root:hash('6'), revision_branch_id:branch, sequence:1,
+  kind:'gen2_native_creation', parent_revision_id:null, is_shared_revision:false, is_branch_head:false}
+const restoreOldHead = {revision_id:'saved-before-restore', root:hash('7'), revision_branch_id:branch, sequence:2,
+  kind:'branch_saved_revision', parent_revision_id:restoreEarlier.revision_id, is_shared_revision:false, is_branch_head:true}
+const restoreNewHead = {revision_id:'gen2-restore-example', root:hash('9'), revision_branch_id:branch, sequence:3,
+  kind:'branch_restore_saved_revision', parent_revision_id:restoreOldHead.revision_id, is_shared_revision:false, is_branch_head:true}
+const restoreEarlierPath = root + '/saved-revisions/' + restoreEarlier.revision_id
+const restoreProof = {expected_head_revision_id:restoreOldHead.revision_id, expected_head_root:restoreOldHead.root,
+  expected_draft_version:0, expected_target_root:restoreEarlier.root, expected_review_fingerprint:hash('8')}
+const restoreTarget = {revision_id:restoreEarlier.revision_id, root:restoreEarlier.root, sequence:restoreEarlier.sequence,
+  week:{calendar:clock, season_index:0, week:2}, checkpoint_fingerprint:hash('1'), tour_fingerprint:hash('2')}
+
+function restoreNetwork(reason?:'dirty'|'target'|'snapshot'|'conflict'|'lineage') {
+  let committed = false
+  return vi.fn((route:string, init?:RequestInit) => {
+    const snapshot = committed ? 'restored-position' : 'before-restore-position'
+    if (route === root) return json(committed ? view(2,true,restoreNewHead.revision_id,0,hash('2'))
+      : view(5,reason !== 'dirty',restoreOldHead.revision_id,reason === 'dirty' ? 1 : 0,hash('a')), snapshot)
+    if (route === root + '/saved-revisions?limit=50') {
+      const history = committed ? [restoreEarlier,{...restoreOldHead,is_branch_head:false,root:reason === 'lineage' ? hash('f') : restoreOldHead.root},restoreNewHead]
+        : [restoreEarlier,restoreOldHead]
+      return json({schema_version:'gen2_saved_history.v1',run_id:run,branch_id:branch,
+        saved_head_revision_id:history[history.length - 1].revision_id,head_root:history[history.length - 1].root,
+        total_count:history.length,saved_revisions:history,next_before_revision_id:null}, snapshot)
+    }
+    if (route === restoreEarlierPath) return json({schema_version:'gen2_saved_history_detail.v1',run_id:run,branch_id:branch,
+      ...restoreEarlier, week:restoreTarget.week}, snapshot)
+    if (route === restoreEarlierPath + '/restore-preflight') {
+      expect(init?.method).toBe('GET')
+      return json({schema_version:'gen2_saved_restore_preflight.v1',run_id:run,branch_id:branch,can_restore:true,
+        target_saved_revision:reason === 'target' ? {...restoreTarget, week:{...restoreTarget.week,week:3}} : restoreTarget,
+        review:restoreProof}, reason === 'snapshot' ? 'foreign-position' : snapshot)
+    }
+    expect(route).toBe(restoreEarlierPath + '/restore')
+    expect(init?.method).toBe('POST')
+    expect(new Headers(init?.headers).get('X-Gen2-Managed-Snapshot')).toBe('before-restore-position')
+    expect(JSON.parse(String(init?.body))).toEqual({...restoreProof,explicit_confirmation:true})
+    if (reason === 'conflict') return json({detail:'Refresh the current Saved/Draft position'},undefined,409)
+    committed = true
+    return json({schema_version:'gen2_saved_restore_receipt.v1',run_id:run,branch_id:branch,target_saved_revision:restoreTarget,
+      recovery_authority:{kind:'authenticated_saved_parent',revision_id:restoreOldHead.revision_id,root:restoreOldHead.root},
+      saved_revision:{...restoreNewHead,run_id:run,branch_id:branch,parent_root:restoreOldHead.root,
+        content_hash:restoreNewHead.root,content_hash_algorithm:'g2.l5'},
+      working_draft:{status:'clean',change_count:0,draft_version:0,base_saved_revision_id:restoreNewHead.revision_id}},'restored-position',201)
+  })
+}
+
+describe('reviewed managed Tour Restore', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    localStorage.setItem('squash-engine-language-v1', 'en')
+  })
+  afterEach(() => {cleanup(); vi.unstubAllGlobals()})
+
+  async function pickEarlier() {
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button',{name:'Load Saved revisions'}))
+    await user.click(await screen.findByRole('button',{name:restoreEarlier.revision_id}))
+    return {user, prepare:await screen.findByRole('button',{name:'Review Restore'})}
+  }
+
+  it('only writes after the explicit Restore confirmation, then reads the new and preserved former HEAD', async () => {
+    const network = restoreNetwork()
+    vi.stubGlobal('fetch',network)
+    page()
+    const {user,prepare} = await pickEarlier()
+    expect(network.mock.calls.every(([,init]) => init?.method === 'GET')).toBe(true)
+    await user.click(prepare)
+    expect(await screen.findByRole('heading',{name:'Restore review'})).toBeInTheDocument()
+    expect(screen.getByText('Current Saved revision', {exact:false})).toHaveTextContent(restoreOldHead.revision_id)
+    expect(screen.getByText('Target Saved revision', {exact:false})).toHaveTextContent(restoreEarlier.revision_id)
+    expect(screen.getByRole('button',{name:'Review: Advance week'})).toBeDisabled()
+    await user.click(screen.getByRole('button',{name:'Cancel Restore'}))
+    expect(screen.queryByRole('button',{name:'Confirm Restore of this Branch'})).not.toBeInTheDocument()
+    expect(network.mock.calls.every(([,init]) => init?.method === 'GET')).toBe(true)
+    await user.click(prepare)
+    await user.click(await screen.findByRole('button',{name:'Confirm Restore of this Branch'}))
+    expect(await screen.findByRole('heading',{name:'S1 · W2 · Saved'})).toBeInTheDocument()
+    expect(screen.getByText('Restore created a new Saved revision. The previous history is preserved.')).toBeInTheDocument()
+    expect(screen.getByText(restoreNewHead.revision_id)).toBeInTheDocument()
+    expect(network.mock.calls.filter(([,init]) => init?.method === 'POST').map(([route]) => route))
+      .toEqual([restoreEarlierPath + '/restore'])
+    await user.click(screen.getByRole('button',{name:'Load Saved revisions'}))
+    expect(await screen.findByRole('button',{name:restoreOldHead.revision_id})).toBeInTheDocument()
+  })
+
+  it('never sends Restore for a dirty draft or when merely viewing a revision', async () => {
+    const network = restoreNetwork('dirty')
+    vi.stubGlobal('fetch',network)
+    page()
+    const {prepare} = await pickEarlier()
+    expect(prepare).toBeDisabled()
+    expect(screen.getByText('Save your Working Draft before Restore.')).toBeInTheDocument()
+    expect(network.mock.calls.map(([route]) => route)).not.toContain(restoreEarlierPath + '/restore-preflight')
+  })
+
+  it.each(['snapshot','target'] as const)('rejects a Restore preview if its %s differs', async reason => {
+    const network = restoreNetwork(reason)
+    vi.stubGlobal('fetch',network)
+    page()
+    const {user,prepare} = await pickEarlier()
+    await user.click(prepare)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Restore')
+    expect(screen.queryByRole('button',{name:'Confirm Restore of this Branch'})).not.toBeInTheDocument()
+    expect(network.mock.calls.every(([,init]) => init?.method === 'GET')).toBe(true)
+  })
+
+  it.each(['conflict','lineage'] as const)('does not present a successful Restore for %s or retry the POST', async reason => {
+    const network = restoreNetwork(reason)
+    vi.stubGlobal('fetch',network)
+    page()
+    const {user,prepare} = await pickEarlier()
+    await user.click(prepare)
+    await user.click(await screen.findByRole('button',{name:'Confirm Restore of this Branch'}))
+    expect(await screen.findByText('Reload actual state before any retry.')).toBeInTheDocument()
+    expect(screen.queryByRole('button',{name:'Confirm Restore of this Branch'})).not.toBeInTheDocument()
+    expect(network.mock.calls.filter(([,init]) => init?.method === 'POST')).toHaveLength(1)
+    expect(screen.queryByText(/Restore created a new Saved/)).not.toBeInTheDocument()
+  })
+})
+
+describe('reviewed native graphical Fork', () => {
+  const parentPosition = 'parent-saved-position'
+  const forkId = 'fork-authenticated'
+  const child = {branch_id:forkId,display_name:'Timeline 2',parent_branch_id:branch,
+    from_revision_id:restoreEarlier.revision_id,saved_head_revision_id:'new-fork-saved'}
+  const childRoute = `/admin/gen2/runs/${run}/branches/${forkId}/calendar-tour`
+  const directory: ManagedBranchDirectory = {run_id:run,primary_branch_id:branch,branches:[{
+    branch_id:branch,display_name:'Timeline 1',parent_branch_id:null,from_revision_id:null,
+    saved_head_revision_id:restoreOldHead.revision_id,
+  }]}
+  const allBranches = {...directory, branches:[...directory.branches,child]}
+  const parentHistory = [restoreEarlier,restoreOldHead]
+  const childHead = {revision_id:child.saved_head_revision_id,root:hash('e'),revision_branch_id:forkId,sequence:2,
+    kind:'g2_ledger_fork',parent_revision_id:restoreEarlier.revision_id,is_shared_revision:false,is_branch_head:true}
+  function history(rows: typeof parentHistory, pointer: string) {
+    return {schema_version:'gen2_saved_history.v1',run_id:run,branch_id:pointer,
+      saved_head_revision_id:rows[rows.length-1].revision_id,head_root:rows[rows.length-1].root,total_count:rows.length,
+      saved_revisions:rows,next_before_revision_id:null}
+  }
+  function network(reason?:'dirty'|'foreign-preview'|'wrong-target'|'changed-source'|'bad-parent'|'conflict') {
+    let intent: unknown
+    return vi.fn((route: string, init?:RequestInit) => {
+      switch (route) {
+        case root: return json(view(5,reason !== 'dirty',restoreOldHead.revision_id,reason === 'dirty' ? 1 : 0),parentPosition)
+        case root + '/saved-revisions?limit=50': return json(history(parentHistory,branch),parentPosition)
+        case restoreEarlierPath: return json({schema_version:'gen2_saved_history_detail.v1',run_id:run,branch_id:branch,
+          ...restoreEarlier,week:restoreTarget.week},parentPosition)
+        case root + '/fork/preview':
+          intent = JSON.parse(String(init?.body))
+          expect(intent).toMatchObject({display_name:child.display_name,target_revision_id:restoreEarlier.revision_id})
+          expect(new Headers(init?.headers).get('X-Gen2-Managed-Snapshot')).toBe(parentPosition)
+          return json({schema_version:'gen2_managed_fork_preview.v1',run_id:run,branch_id:branch,command:intent,
+            new_branch_id:forkId,target_saved_revision:reason === 'wrong-target' ? {...restoreTarget,root:hash('9')} : restoreTarget,
+            preview_fingerprint:hash('a')},reason === 'foreign-preview' ? 'foreign' : parentPosition)
+        case root + '/fork/execute':
+          expect(new Headers(init?.headers).get('X-Gen2-Managed-Snapshot')).toBe(parentPosition)
+          expect(JSON.parse(String(init?.body))).toEqual({command:intent,expected_preview_fingerprint:hash('a'),explicit_confirmation:true})
+          if (reason === 'conflict') return json({detail:'The current Saved/Draft position changed'},undefined,409)
+          return json({schema_version:'gen2_managed_fork_receipt.v1',run_id:run,branch_id:forkId,revision_id:childHead.revision_id,
+            root:childHead.root},parentPosition,201)
+        case `/admin/gen2/runs/${run}/branches`: return json(reason === 'changed-source'
+          ? {...allBranches,branches:[{...directory.branches[0],saved_head_revision_id:'moved'},child]} : allBranches)
+        case childRoute: return json({...view(2,true,childHead.revision_id),branch_id:forkId},'child-position')
+        case childRoute + '/saved-revisions?limit=50': return json(history([
+          {...restoreEarlier,is_shared_revision:true,root:reason === 'bad-parent' ? hash('f') : restoreEarlier.root},childHead,
+        ],forkId),'child-position')
+        default: throw new Error('Unexpected request ' + route)
+      }
+    })
+  }
+  beforeEach(() => {
+    localStorage.clear()
+    localStorage.setItem('squash-engine-language-v1','en')
+  })
+  afterEach(() => {cleanup(); vi.unstubAllGlobals()})
+
+  async function pick() {
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button',{name:'Load Saved revisions'}))
+    await user.click(await screen.findByRole('button',{name:restoreEarlier.revision_id}))
+    return {user,choose:await screen.findByRole('button',{name:'Prepare a Fork from this revision'})}
+  }
+
+  it('proposes the first unused Timeline name and publishes only a confirmed authenticated Fork link', async () => {
+    const api = network(), changed = vi.fn()
+    vi.stubGlobal('fetch',api)
+    page(directory,changed)
+    const {user,choose} = await pick()
+    await user.click(choose)
+    const name = screen.getByLabelText('New Branch name')
+    expect(name).toHaveValue('Timeline 2')
+    expect(screen.getByRole('button',{name:'Review Restore'})).toBeDisabled()
+    expect(screen.getByRole('button',{name:'Review: Advance week'})).toBeDisabled()
+    await user.clear(name)
+    await user.type(name,'Timeline 1')
+    expect(screen.getByRole('button',{name:'Review Fork'})).toBeDisabled()
+    expect(api.mock.calls.every(([,init]) => init?.method === 'GET')).toBe(true)
+    await user.click(screen.getByRole('button',{name:'Cancel Fork'}))
+    expect(api.mock.calls.every(([,init]) => init?.method === 'GET')).toBe(true)
+    await user.click(choose)
+    await user.click(screen.getByRole('button',{name:'Review Fork'}))
+    const confirm = await screen.findByRole('button',{name:'Confirm Fork'})
+    expect(api.mock.calls.filter(([,init]) => init?.method === 'POST').map(([route]) => route)).toEqual([root + '/fork/preview'])
+    expect(screen.queryByRole('link',{name:'Open newly created Branch'})).not.toBeInTheDocument()
+    await user.click(confirm)
+    expect(await screen.findByRole('link',{name:'Open newly created Branch'})).toHaveAttribute('href',`/admin/gen2/${run}/${forkId}`)
+    expect(await screen.findByRole('heading',{name:'S1 · W5 · Saved'})).toBeInTheDocument()
+    expect(changed).toHaveBeenCalledWith(allBranches)
+    expect(api.mock.calls.filter(([,init]) => init?.method === 'POST').map(([route]) => route))
+      .toEqual([root + '/fork/preview',root + '/fork/execute'])
+  })
+
+  it('never sends a Fork preview for a dirty draft', async () => {
+    const api = network('dirty')
+    vi.stubGlobal('fetch',api)
+    page(directory)
+    const {choose} = await pick()
+    expect(choose).toBeDisabled()
+    expect(api.mock.calls.every(([,init]) => init?.method === 'GET')).toBe(true)
+  })
+
+  it.each(['foreign-preview','wrong-target'] as const)('rejects a %s before confirmation is available', async reason => {
+    const api = network(reason)
+    vi.stubGlobal('fetch',api)
+    page(directory)
+    const {user,choose} = await pick()
+    await user.click(choose)
+    await user.click(screen.getByRole('button',{name:'Review Fork'}))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Fork preview does not match')
+    expect(screen.queryByRole('button',{name:'Confirm Fork'})).not.toBeInTheDocument()
+  })
+
+  it.each(['changed-source','bad-parent','conflict'] as const)('does not open a new Branch or blindly retry after %s', async reason => {
+    const api = network(reason), changed = vi.fn()
+    vi.stubGlobal('fetch',api)
+    page(directory,changed)
+    const {user,choose} = await pick()
+    await user.click(choose)
+    await user.click(screen.getByRole('button',{name:'Review Fork'}))
+    await user.click(await screen.findByRole('button',{name:'Confirm Fork'}))
+    expect(await screen.findByText(/Fork is unconfirmed/)).toBeInTheDocument()
+    expect(screen.queryByRole('link',{name:'Open newly created Branch'})).not.toBeInTheDocument()
+    expect(changed).not.toHaveBeenCalled()
+    expect(api.mock.calls.filter(([route]) => route.endsWith('/fork/execute'))).toHaveLength(1)
   })
 })

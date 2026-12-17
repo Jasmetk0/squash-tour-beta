@@ -35,6 +35,9 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import Tournament
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 
 SCOPE = "native_qmain_edition"
+MIXED_SCOPE = "native_qmain_mixed_pair.v1"
+MIXED_CAMPAIGN_SCOPE = "native_qmain_mixed_campaign.v1"
+MIXED_GEOMETRY_SCOPE = "native_qmain_mixed_geometry_pair.v1"
 KIND = "native_qmain_edition.v1"
 ADOPT = "native_qmain_adoption.v1"
 KIND_V2 = "native_qmain_edition.v2"
@@ -208,6 +211,79 @@ class NativeQMainPair:
 
 
 @dataclass(frozen=True, slots=True)
+class NativeQMainMixedPair(NativeQMainPair):
+    """An explicitly admitted W52 overlap with one Main after the shared Q week."""
+
+    cross_week: ClassVar[bool] = True
+    ordinary_geometry: ClassVar[tuple[int, int, int]] = (4, 4, 1)
+
+    def _checked_sources(self):
+        if (
+            len(self.editions) != 2
+            or tuple(sorted(source.schema_version for source in self.editions)) != (KIND_V2, CROSS_KIND)
+            or any(source.week.calendar.weeks_per_year != 52 for source in self.editions)
+        ):
+            raise ValueError("A mixed Q/Main pair needs one ordinary and one cross-week W52 4/4/1 Edition source")
+        a, b = self.editions
+        cross = a if a.cross_week else b
+        ordinary = b if a.cross_week else a
+        shape = ordinary.shape
+        if (shape.main_entrants, shape.qualification_entrants, shape.qualifier_spots) != self.ordinary_geometry:
+            raise ValueError("The ordinary Edition differs from its reviewed mixed geometry")
+        if (
+            a.edition_id >= b.edition_id
+            or not isinstance(cross, CrossWeekNativeQMainSpec)
+            or cross.qualification_week != ordinary.week
+            or cross.announcement_week != ordinary.announcement_week
+        ):
+            raise ValueError("A mixed Q/Main pair needs distinct IDs and exactly matching Qualification and review slots")
+        return ordinary, cross
+
+    def __post_init__(self):
+        ordinary, cross = self._checked_sources()
+        if cross.qualification_slots != ordinary.qualification_slots:
+            raise ValueError("A mixed Q/Main pair needs distinct IDs and exactly matching Qualification and review slots")
+
+    def _positions_in_shared_week(self, source):
+        return source.qualification_slots
+
+    def owns_shared_slot(self, slot):
+        """Only this package's two reviewed authorities may share an original slot."""
+        sources = {source.edition_id: source for source in self.editions}
+        if len(slot.authorities) != 2 or {a.edition.edition_id for a in slot.authorities} != sources.keys():
+            return False
+        for authority in slot.authorities:
+            source = sources[authority.edition.edition_id]
+            binding = authority.canonical_binding
+            week = source.qualification_week if source.cross_week else source.week
+            if (
+                binding is None
+                or binding.schema_version != source.binding_schema
+                or binding.calendar_projection_fingerprint != source.fingerprint
+                or binding.schedule != source.schedule()
+                or slot.week != week
+                or slot.number not in self._positions_in_shared_week(source)
+            ):
+                return False
+        return True
+
+
+@dataclass(frozen=True, slots=True)
+class NativeQMainMixedGeometryPair(NativeQMainMixedPair):
+    """Existing 8/4/2 ordinary Q/Main beside existing 4/4/1 cross-week play."""
+
+    ordinary_geometry: ClassVar[tuple[int, int, int]] = (8, 4, 2)
+
+    def __post_init__(self):
+        ordinary, cross = self._checked_sources()
+        if cross.qualification_slots != (*ordinary.qualification_slots, ordinary.main_slots[0]):
+            raise ValueError("The mixed geometry needs shared Q/Q and Main/Q slots in the exact order")
+
+    def _positions_in_shared_week(self, source):
+        return source.qualification_slots if source.cross_week else (*source.qualification_slots, *source.main_slots)
+
+
+@dataclass(frozen=True, slots=True)
 class NativeQMainTwoSeason:
     """Two independent overlaps, in the first two W52 years of the same Category."""
 
@@ -238,12 +314,48 @@ class NativeQMainTwoSeason:
         return max(group.population for group in self.groups)
 
 
-QMAIN_COMPOSITIONS = (NativeQMainPair, NativeQMainTwoSeason)
+@dataclass(frozen=True, slots=True)
+class NativeQMainMixedCampaign:
+    """Three separately reviewed, non-overlapping mixed pair windows."""
+
+    configured: ClassVar[bool] = True
+    cross_week: ClassVar[bool] = True
+    groups: tuple[NativeQMainMixedPair, ...]
+
+    def __post_init__(self):
+        if (
+            len(self.groups) != 3
+            or any(not isinstance(group, NativeQMainMixedPair) for group in self.groups)
+            or len({source.edition_id for source in self.editions}) != 6
+            or len({source.week.calendar for source in self.editions}) != 1
+            or any(source.week.season_index != 0 for source in self.editions)
+        ):
+            raise ValueError("A mixed campaign needs exactly three distinct pairs in one first W52 season")
+        if any(
+            max(source.week.ordinal for source in earlier.editions) >= later.review_week.ordinal
+            for earlier, later in zip(self.groups, self.groups[1:])
+        ):
+            raise ValueError("Mixed campaign windows must finish before the next pair review")
+
+    @property
+    def editions(self):
+        return tuple(edition for group in self.groups for edition in group.editions)
+
+    @property
+    def population(self):
+        return max(group.population for group in self.groups)
+
+    def owns_shared_slot(self, slot):
+        return any(group.owns_shared_slot(slot) for group in self.groups)
+
+
+QMAIN_MIXED_COMPOSITIONS = (NativeQMainMixedPair, NativeQMainMixedCampaign)
+QMAIN_COMPOSITIONS = (NativeQMainPair, NativeQMainTwoSeason, NativeQMainMixedCampaign)
 QMAIN_PACKAGES = (NativeQMainSpec, *QMAIN_COMPOSITIONS)
 
 
 def pair_groups(pilot):
-    if isinstance(pilot, NativeQMainTwoSeason):
+    if isinstance(pilot, (NativeQMainTwoSeason, NativeQMainMixedCampaign)):
         return pilot.groups
     return (pilot,) if isinstance(pilot, NativeQMainPair) else ()
 
@@ -337,15 +449,15 @@ def is_adoption(command):
 
 def _authorities(runtime, pilot):
     active = runtime.state.editions
-    if not isinstance(pilot, NativeQMainTwoSeason):
+    if not isinstance(pilot, (NativeQMainTwoSeason, *QMAIN_MIXED_COMPOSITIONS)):
         return active
     active_ids = {authority.edition.edition_id for authority in active}
     if len(active_ids) != len(active):
         raise G2IntegrityError("Configured Q/Main source contains duplicate Editions")
-    # The two-season composition bounds this archive lookup to four Package IDs.
-    # An already reviewed year cannot lose a member when its Edition compacts.
+    # These explicit compositions bound archive lookup to at most six Package
+    # IDs. Completed Editions cannot escape their exact approvals at compaction.
     archived = []
-    for group in pilot.groups:
+    for group in pair_groups(pilot):
         for source in group.editions:
             if runtime.state.week.ordinal < group.review_week.ordinal and source.edition_id in active_ids:
                 raise G2IntegrityError("Configured Q/Main authority predates its exact review week")

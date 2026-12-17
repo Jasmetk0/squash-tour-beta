@@ -101,3 +101,125 @@ Promise<{season_index: number; week: number}> {
   }
   return {season_index:value.week.season_index, week:value.week.week}
 }
+
+export type ManagedSavedSelection = {row: ManagedSavedRow; season_index: number; week: number}
+type RestoreProof = {
+  expected_head_revision_id: string; expected_head_root: string; expected_draft_version: number;
+  expected_target_root: string; expected_review_fingerprint: string;
+}
+type RestoreTarget = {
+  revision_id: string; root: string; sequence: number; season_index: number; week: number;
+  checkpoint_fingerprint: string; tour_fingerprint: string;
+}
+export type ManagedRestoreReview = {
+  run_id: string; branch_id: string; snapshot: string; source_sequence: number;
+  proof: RestoreProof; target: RestoreTarget;
+}
+
+function restorePath(run: string, branch: string, id: string): string {
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) throw new Error('Invalid managed revision identity')
+  return tourPath(run, branch) + '/saved-revisions/' + encodeURIComponent(id)
+}
+
+function readRestoreTarget(value: unknown): RestoreTarget {
+  if (!record(value) || typeof value.revision_id !== 'string' || !digest(value.root)
+    || typeof value.sequence !== 'number' || !Number.isSafeInteger(value.sequence) || value.sequence < 0
+    || !record(value.week) || typeof value.week.season_index !== 'number' || typeof value.week.week !== 'number'
+    || !Number.isSafeInteger(value.week.season_index) || value.week.season_index < 0
+    || !Number.isSafeInteger(value.week.week) || value.week.week < 1
+    || !digest(value.checkpoint_fingerprint) || !digest(value.tour_fingerprint)) {
+    throw new Error('Invalid Gen II Restore target')
+  }
+  return {revision_id:value.revision_id, root:value.root, sequence:value.sequence,
+    season_index:value.week.season_index, week:value.week.week,
+    checkpoint_fingerprint:value.checkpoint_fingerprint, tour_fingerprint:value.tour_fingerprint}
+}
+
+export async function previewManagedRestore(current: ManagedTour, source: ManagedSavedRow, selected: ManagedSavedSelection,
+  signal?: AbortSignal): Promise<ManagedRestoreReview> {
+  const {view} = current
+  if (!view.saved || !source.is_branch_head || source.revision_branch_id !== view.branch_id
+    || source.revision_id !== view.saved_head_revision_id || selected.row.is_branch_head
+    || selected.row.revision_id === view.saved_head_revision_id) throw new Error('Restore requires an earlier revision and a clean, verified Saved HEAD')
+  const {value,snapshot} = await managedRequestWithHeaders(
+    restorePath(view.run_id, view.branch_id, selected.row.revision_id) + '/restore-preflight', undefined, signal)
+  if (snapshot !== current.snapshot || !record(value) || value.schema_version !== 'gen2_saved_restore_preflight.v1'
+    || value.run_id !== view.run_id || value.branch_id !== view.branch_id || value.can_restore !== true
+    || !record(value.review) || value.review.expected_head_revision_id !== source.revision_id
+    || value.review.expected_head_root !== source.root || value.review.expected_draft_version !== view.draft_version
+    || value.review.expected_target_root !== selected.row.root || !digest(value.review.expected_review_fingerprint)) {
+    throw new Error('Gen II changed or Restore review does not match the selected history; reload before reviewing again')
+  }
+  const target = readRestoreTarget(value.target_saved_revision)
+  if (target.revision_id !== selected.row.revision_id || target.root !== selected.row.root
+    || target.sequence !== selected.row.sequence || target.season_index !== selected.season_index || target.week !== selected.week) {
+    throw new Error('Gen II Restore review has a different target')
+  }
+  return {run_id: view.run_id, branch_id: view.branch_id, snapshot: current.snapshot,
+    source_sequence:source.sequence, target, proof: {
+      expected_head_revision_id: source.revision_id, expected_head_root: source.root,
+      expected_draft_version: view.draft_version, expected_target_root: target.root,
+      expected_review_fingerprint: value.review.expected_review_fingerprint,
+    }}
+}
+
+export async function restoreManagedTour(current: ManagedTour, review: ManagedRestoreReview,
+  signal?: AbortSignal): Promise<ManagedTour> {
+  const {view} = current
+  if (!view.saved || review.run_id !== view.run_id || review.branch_id !== view.branch_id || review.snapshot !== current.snapshot
+    || review.proof.expected_head_revision_id !== view.saved_head_revision_id
+    || review.proof.expected_draft_version !== view.draft_version) throw new Error('Gen II Restore review is stale; reload before reviewing again')
+  const {value,snapshot} = await managedRequestWithHeaders(restorePath(review.run_id, review.branch_id, review.target.revision_id) + '/restore',
+    {...review.proof, explicit_confirmation:true}, signal, review.snapshot)
+  if (!snapshot || snapshot === current.snapshot || !record(value) || value.schema_version !== 'gen2_saved_restore_receipt.v1'
+    || value.run_id !== review.run_id || value.branch_id !== review.branch_id || !record(value.saved_revision)
+    || !record(value.recovery_authority) || !record(value.working_draft)) throw new Error('Gen II Restore receipt could not be verified')
+  const saved = value.saved_revision, previous = value.recovery_authority, draft = value.working_draft
+  const target = readRestoreTarget(value.target_saved_revision)
+  if (Object.entries(review.target).some(([field, expected]) => target[field as keyof RestoreTarget] !== expected)
+    || typeof saved.revision_id !== 'string' || saved.revision_id === target.revision_id
+    || saved.revision_id === review.proof.expected_head_revision_id || saved.run_id !== review.run_id || saved.branch_id !== review.branch_id
+    || saved.sequence !== review.source_sequence + 1 || saved.kind !== 'branch_restore_saved_revision'
+    || saved.parent_revision_id !== review.proof.expected_head_revision_id || saved.parent_root !== review.proof.expected_head_root
+    || !digest(saved.content_hash) || saved.content_hash_algorithm !== 'g2.l5'
+    || previous.kind !== 'authenticated_saved_parent' || previous.revision_id !== saved.parent_revision_id || previous.root !== saved.parent_root
+    || draft.status !== 'clean' || draft.change_count !== 0 || !Number.isSafeInteger(draft.draft_version)
+    || draft.base_saved_revision_id !== saved.revision_id) throw new Error('Gen II Restore receipt differs from the reviewed history')
+  const latest = await inspectManagedTour(review.run_id, review.branch_id, signal)
+  if (latest.snapshot !== snapshot || !latest.view.saved || latest.view.saved_head_revision_id !== saved.revision_id
+    || latest.view.draft_version !== draft.draft_version || latest.view.checkpoint_fingerprint !== target.checkpoint_fingerprint
+    || latest.view.tour_fingerprint !== target.tour_fingerprint || latest.view.state?.week.season_index !== target.season_index
+    || latest.view.state?.week.week !== target.week) throw new Error('Gen II changed after Restore; reload before continuing')
+  // Require the new and preserved former HEAD to be consecutive under the verified new lineage.
+  const {saved_revisions: revisions} = await inspectManagedSavedHistory(latest.view, undefined, signal)
+  const head = revisions[revisions.length - 1], retained = revisions[revisions.length - 2]
+  if (!head || head.root !== saved.content_hash || head.parent_revision_id !== saved.parent_revision_id
+    || !retained || retained.revision_id !== previous.revision_id || retained.root !== previous.root) {
+    throw new Error('Gen II Restore lineage could not be verified; reload before continuing')
+  }
+  return latest
+}
+
+export type ManagedSavedRanking = {
+  ranking_week: {season_index: number; week: number}
+  ranking_fingerprint: string
+  total_rows: number
+  rows: {rank: number; player_id: string; display_name: string | null; points: number}[]
+}
+
+export async function inspectManagedSavedRanking(view: TourView, row: ManagedSavedRow, signal: AbortSignal): Promise<ManagedSavedRanking> {
+  const path = tourPath(view.run_id, view.branch_id) + '/saved-revisions/' + encodeURIComponent(row.revision_id) + '/ranking'
+  const {value} = await managedRequestWithHeaders(path, undefined, signal)
+  if (!record(value) || value.schema_version !== 'gen2_managed_saved_ranking.v1'
+    || value.run_id !== view.run_id || value.branch_id !== view.branch_id || value.revision_id !== row.revision_id
+    || value.root !== row.root || !digest(value.ranking_fingerprint) || !record(value.ranking_week)
+    || !Number.isSafeInteger(value.ranking_week.season_index) || !Number.isSafeInteger(value.ranking_week.week)
+    || !Number.isSafeInteger(value.total_rows) || !Array.isArray(value.rows)
+    || value.rows.length > 30 || (value.total_rows as number) < value.rows.length
+    || !value.rows.every(r => record(r) && Number.isSafeInteger(r.rank) && typeof r.player_id === 'string'
+      && (r.display_name === null || typeof r.display_name === 'string') && Number.isSafeInteger(r.points))
+    || new Set(value.rows.map(r => r.player_id)).size !== value.rows.length) {
+    throw Error('Saved ranking is not bound to the reviewed revision')
+  }
+  return value as unknown as ManagedSavedRanking
+}

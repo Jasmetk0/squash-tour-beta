@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from contextlib import closing
-from dataclasses import dataclass
 import hashlib
 import json
 import sqlite3
+from contextlib import closing
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -84,7 +84,9 @@ def _sqlite(path, scope):
 
 
 def _inputs(payload, world, scope):
-    from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+    from beta_engine.infrastructure.db.run_package_state import (
+        load_saved_run_package_state,
+    )
 
     if world is None:
         raise ValueError("Reference archive requires a saved initial world")
@@ -109,7 +111,9 @@ def _inputs(payload, world, scope):
 
 def _native(path, scope):
     from beta_engine.api.deps import build_runtime
-    from beta_engine.infrastructure.db.initial_world_state import load_saved_initial_world
+    from beta_engine.infrastructure.db.initial_world_state import (
+        load_saved_initial_world,
+    )
 
     repo = build_runtime(database_url="sqlite:///" + path.as_posix()).repository
     try:
@@ -132,7 +136,12 @@ def _native(path, scope):
 
 
 def _check_windows(store, parts, present):
-    from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
+    from beta_engine.experiment_gen2.l2 import (
+        CP_KEY,
+        HEALTH_KEY,
+        LIFECYCLE_KEY,
+        TOUR_KEY,
+    )
 
     for key in (CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY):
         manifest = store.get_json(parts[key])
@@ -156,15 +165,20 @@ def _check_closed(store, summary, present, checked):
             checked.add(seq.root)
 
 
+def _rehash_blobs(store):
+    present = {row[0] for row in store.db.execute("SELECT digest FROM l5_blobs")}
+    for digest in present:
+        store.get_blob(digest)  # inflate and re-hash one blob at a time
+    return present
+
+
 def _history(store, scope):
     from beta_engine.experiment_gen2.l5audit import lineage
 
     chain = lineage(store, scope.run, scope.branch)
     if len(chain) != store.revision_count():
         raise ValueError("Reference archive requires a single reachable L5 lineage")
-    present = {row[0] for row in store.db.execute("SELECT digest FROM l5_blobs")}
-    for digest in present:
-        store.get_blob(digest)  # inflate and re-hash one blob at a time
+    present = _rehash_blobs(store)
     seeds, checked = [], set()
     for revision, root in chain:
         header = store.read_header(scope.run, revision, root)
@@ -190,12 +204,51 @@ def _history(store, scope):
     }
 
 
+def _gen2_manual(store, scope, head):
+    from beta_engine.experiment_gen2.l5audit import lineage
+    from beta_engine.experiment_gen2.l5store import FORMAT_L5
+    from beta_engine.experiment_gen2.native_empty import ManualRuntime
+    from beta_engine.experiment_gen2.native_roster import ManualRosterState, reference
+
+    chain = lineage(store, scope.run, scope.branch)
+    if len(chain) != store.revision_count():
+        raise ValueError("Reference archive requires a single reachable L5 lineage")
+    blobs = _rehash_blobs(store)
+    # This runtime performs an authenticated, anchor-free replay of the actual
+    # native manual steps; there is deliberately no Tour/World checkpoint.
+    rt = ManualRuntime(store, scope.run, scope.branch)
+    if rt.requests or rt.state != rt.signed or rt.head != (scope.saved_head, scope.root):
+        raise ValueError("Reopened manual runtime changed the selected Saved state")
+    state = rt.signed
+    roster = isinstance(state, ManualRosterState)
+    refs = state.match_refs if roster else (
+        (reference(state.match),) if state.match is not None else ()
+    )
+    return {
+        "format": FORMAT_L5,
+        "payload_schema": head["payload_schema_version"],
+        "manual_state_schema": state.schema_version if roster else rt.origin["schema_version"],
+        "origin": list(chain[0]),
+        "history_sha256": _fingerprint(chain),
+        "revisions": len(chain),
+        "blobs_rehashed": len(blobs),
+        "commands": len(rt.receipts),
+        "state_sha256": _fingerprint(state.model_dump(mode="json")),
+        "matches": len(refs),
+        "matches_sha256": _fingerprint([[r.match_id, r.digest] for r in refs]),
+        "reopened": True,
+    }
+
+
 def _gen2(path, scope):
     from beta_engine.experiment_gen2.l5audit import audit_checkpoint
-    from beta_engine.experiment_gen2.l5store import FORMAT_L5, L5Store
+    from beta_engine.experiment_gen2.l5store import EMPTY_SCHEMA, FORMAT_L5, L5Store
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
     with closing(L5Store(path, run_id=scope.run)) as store:
+        head = store.read_header(scope.run, scope.saved_head, scope.root)
+        if head.get("payload_schema_version") == EMPTY_SCHEMA:
+            return _gen2_manual(store, scope, head)
         evidence = _history(store, scope)
         checked = audit_checkpoint(store, scope.run, scope.saved_head, scope.root)
         with closing(L5Runtime.open(store, scope.run, scope.branch, semantic=True)) as rt:
@@ -227,16 +280,20 @@ def inspect_copy(path, scope):
 
 def audit_copy(path, scope, evidence):
     from beta_engine.experiment_gen2.l5audit import replay_audit
-    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.l5store import EMPTY_SCHEMA, L5Store
 
     with closing(L5Store(path, run_id=scope.run)) as store:
         report = replay_audit(store, scope.run, scope.branch, from_anchor=False)
-    if report != {
+    manual = evidence["payload_schema"] == EMPTY_SCHEMA
+    expected = {
         "head": scope.saved_head,
-        "started_at": evidence["migration"][0],
+        "started_at": evidence["origin" if manual else "migration"][0],
         "revisions": evidence["revisions"] - 1,
         "steps": evidence["commands"],
         "anchor": "not-used",
-    }:
+    }
+    if manual:
+        expected["root"] = scope.root
+    if report != expected:
         raise ValueError("Full replay did not reach the pinned Saved state")
     return report

@@ -494,3 +494,194 @@ def test_two_season_cold_read_requires_exact_previous_approvals_even_after_compa
     state.editions = (SimpleNamespace(edition=second_year.editions[0]),)
     with pytest.raises(G2IntegrityError, match="predates its exact review week"):
         _authorities(runtime, spec)
+
+
+def _parse_mixed(payloads, *, campaign=False, varied=False):
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.domain.run_packages import (
+        CanonicalPackageDocument,
+        PackageEntity,
+        PackageType,
+    )
+    from beta_engine.experiment_gen2.native_creation import _read_edition_document
+    from beta_engine.experiment_gen2.native_qmain import (
+        MIXED_CAMPAIGN_SCOPE,
+        MIXED_GEOMETRY_SCOPE,
+        MIXED_SCOPE,
+    )
+
+    scope = MIXED_CAMPAIGN_SCOPE if campaign else MIXED_GEOMETRY_SCOPE if varied else MIXED_SCOPE
+    package = CanonicalPackageDocument(
+        package_type=PackageType.CATEGORY, package_id="synthetic_qmain_mixed_pair", source_version=1,
+        explicit_scope=(scope,), entities=tuple(PackageEntity(
+            source_entity_id=p["edition_id"], entity_kind=p["schema_version"],
+            entity_schema_version=int(p["schema_version"][-1]), scope=scope, payload=p,
+        ) for p in payloads),
+    )
+    clock = RunCalendar.from_metadata(payloads[0]["week"]["calendar"])
+    return package, _read_edition_document(package.entities, clock, package.explicit_scope)
+
+
+@pytest.mark.parametrize(("damage", "error"), [
+    ("single", "exactly two owned Editions"),
+    ("ordinary-twice", "one ordinary and one cross-week W52 4/4/1 Edition"),
+    ("cross-twice", "one ordinary and one cross-week W52 4/4/1 Edition"),
+    ("nonshared-qualification", "exactly matching Qualification and review slots"),
+    ("different-review", "exactly matching Qualification and review slots"),
+    ("different-play-week", "exactly matching Qualification and review slots"),
+])
+def test_explicit_mixed_scope_does_not_weaken_either_source(damage, error):
+    ordinary, peer = _configured_pair_settings()
+    cross = {**cross_week_settings(), "edition_id": peer["edition_id"]}
+    sources = (ordinary, cross)
+    match damage:
+        case "single":
+            sources = (ordinary,)
+        case "ordinary-twice":
+            sources = (ordinary, peer)
+        case "cross-twice":
+            sources = ({**cross, "edition_id": ordinary["edition_id"]}, cross)
+        case "nonshared-qualification":
+            ordinary.update(qualification_slots=[2, 3], main_slots=[4, 5])
+        case "different-review":
+            ordinary["announcement_week"]["week"] = 2
+        case "different-play-week":
+            ordinary["week"]["week"] = 5
+    with pytest.raises(ValueError, match=error):
+        _parse_mixed(sources)
+
+
+def test_mixed_manifest_keeps_both_signed_sources_bound_after_ordinary_compaction():
+    from beta_engine.experiment_gen2.native_creation import _edition_evidence
+    from beta_engine.experiment_gen2.native_qmain import _authorities
+
+    ordinary, peer = _configured_pair_settings()
+    cross = {**cross_week_settings(), "edition_id": peer["edition_id"]}
+    package, spec = _parse_mixed((cross, ordinary))
+    assert spec.cross_week and spec.population == 14 and spec.review_week.week == 2
+    assert _edition_evidence(package, spec) == {
+        "schema_version": "native_qmain_mixed_pair_source.v1",
+        "package_id": package.package_id,
+        "source_fingerprint": package.source_fingerprint,
+        "editions": [
+            {"edition_id": source.edition_id, "edition_fingerprint": source.fingerprint}
+            for source in spec.editions
+        ],
+    }
+    ordinary_spec, cross_spec = spec.editions
+    cross_authority = SimpleNamespace(edition=cross_spec)
+    archived_ordinary = SimpleNamespace(edition=ordinary_spec)
+    runtime = SimpleNamespace(
+        state=SimpleNamespace(week=cross_spec.week, editions=(cross_authority,)),
+        history_edition={ordinary_spec.edition_id: archived_ordinary}.get,
+    )
+    assert _authorities(runtime, spec) == (cross_authority, archived_ordinary)
+    runtime.history_edition = {}.get
+    with pytest.raises(G2IntegrityError, match="required Saved approval"):
+        _authorities(runtime, spec)
+
+
+def test_original_qualification_slot_is_authorized_only_for_owned_mixed_sources():
+    ordinary, peer = _configured_pair_settings()
+    cross = {**cross_week_settings(), "edition_id": peer["edition_id"]}
+    _, spec = _parse_mixed((cross, ordinary))
+
+    def authority(source):
+        binding = SimpleNamespace(
+            schema_version=source.binding_schema, calendar_projection_fingerprint=source.fingerprint,
+            schedule=source.schedule(),
+        )
+        return SimpleNamespace(edition=source, canonical_binding=binding)
+
+    same, split = spec.editions
+    a, b = authority(same), authority(split)
+    q_slot = SimpleNamespace(week=same.week, number=1, authorities=(a, b))
+    assert spec.owns_shared_slot(q_slot)
+    q_slot.number = 3  # same-week Main is not a shared Qualification slot
+    assert not spec.owns_shared_slot(q_slot)
+    q_slot.number = 1
+    assert not spec.owns_shared_slot(SimpleNamespace(week=split.week, number=1, authorities=(a, b)))
+    b.canonical_binding.calendar_projection_fingerprint = "0" * 64
+    assert not spec.owns_shared_slot(q_slot)
+
+
+def _mixed_campaign_settings(weeks=(4, 20, 51)):
+    sources = []
+    ordinary, peer = _configured_pair_settings()
+    cross = {**cross_week_settings(), "edition_id": peer["edition_id"]}
+    for index, q_week in enumerate(weeks):
+        a, b = deepcopy((ordinary, cross))
+        for payload in (a, b):
+            payload["edition_id"] += f"-group-{index}"
+            payload["announcement_week"]["week"] = q_week - 1
+        a["week"]["week"] = q_week
+        b["week"]["week"] = q_week + 1
+        b["qualification_week"]["week"] = q_week
+        sources.extend((a, b))
+    return sources
+
+
+@pytest.mark.parametrize(("damage", "error"), [
+    ("five", "exactly six owned Editions"),
+    ("overlap", "before the next pair review"),
+    ("wrong-season", "one first W52 season"),
+])
+def test_mixed_campaign_requires_disjoint_owned_review_windows(damage, error):
+    settings = _mixed_campaign_settings((4, 6, 51) if damage == "overlap" else (4, 20, 51))
+    if damage == "five":
+        settings.pop()
+    elif damage == "wrong-season":
+        for payload in settings[2:4]:
+            for key in ("week", "announcement_week", "qualification_week"):
+                if key in payload:
+                    payload[key]["season_index"] = 1
+    with pytest.raises(ValueError, match=error):
+        _parse_mixed(settings, campaign=True)
+
+
+def test_mixed_campaign_seals_all_six_authorities_in_chronological_groups():
+    from beta_engine.experiment_gen2.native_creation import _edition_evidence
+
+    settings = _mixed_campaign_settings()
+    package, campaign = _parse_mixed(tuple(reversed(settings)), campaign=True)
+    assert campaign.cross_week and campaign.configured and campaign.population == 14
+    assert len(campaign.editions) == 6 and len(campaign.groups) == 3
+    manifest = _edition_evidence(package, campaign)
+    assert manifest["schema_version"] == "native_qmain_mixed_campaign_source.v1"
+    assert manifest["source_fingerprint"] == package.source_fingerprint
+    assert [g["review_week"]["week"] for g in manifest["groups"]] == [2, 18, 49]
+    assert [e["edition_id"] for g in manifest["groups"] for e in g["editions"]] == [
+        item["edition_id"] for item in settings
+    ]
+    assert len({e["edition_fingerprint"] for g in manifest["groups"] for e in g["editions"]}) == 6
+
+
+def test_mixed_geometry_preserves_original_scope_and_requires_exact_interleaving():
+    from beta_engine.experiment_gen2.native_creation import _edition_evidence
+
+    ordinary = {**configured_settings(), "edition_id": "synthetic-pair-first"}
+    cross = {**cross_week_settings(), "edition_id": "synthetic-pair-second"}
+    with pytest.raises(ValueError, match="differs from its reviewed mixed geometry"):
+        _parse_mixed((ordinary, cross))
+
+    package, varied = _parse_mixed((ordinary, cross), varied=True)
+    assert varied.population == 17
+    assert _edition_evidence(package, varied)["schema_version"] == "native_qmain_mixed_geometry_pair_source.v1"
+    regular, deferred = varied.editions
+    assert regular.shape.standard_main_seeds == 2 and deferred.shape.standard_main_seeds == 1
+
+    def authority(source):
+        binding = SimpleNamespace(
+            schema_version=source.binding_schema, calendar_projection_fingerprint=source.fingerprint,
+            schedule=source.schedule(),
+        )
+        return SimpleNamespace(edition=source, canonical_binding=binding)
+
+    frozen = (authority(regular), authority(deferred))
+    for number, shared in ((1, True), (2, True), (3, False)):
+        assert varied.owns_shared_slot(
+            SimpleNamespace(week=regular.week, number=number, authorities=frozen),
+        ) is shared
+    cross["qualification_slots"] = [1, 3]
+    with pytest.raises(ValueError, match="shared Q/Q and Main/Q slots"):
+        _parse_mixed((ordinary, cross), varied=True)

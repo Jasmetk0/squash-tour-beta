@@ -7,7 +7,10 @@ from fastapi import FastAPI, HTTPException
 from beta_engine.api.storage_fault_handlers import install_storage_fault_handlers
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.native_empty import (
-    ManualCommand, ManualExecute, ManualPosition, ManualRuntime,
+    ManualCommand,
+    ManualExecute,
+    ManualPosition,
+    ManualRuntime,
 )
 
 
@@ -35,6 +38,13 @@ def create_manual_admin_app(database, run_id, branch_id):
     @app.get(prefix)
     async def view():
         return operation("view")
+
+    @app.get(prefix + "/matches/{match_id}")
+    async def match_detail(match_id: str):
+        result = operation("match_detail", match_id)
+        if result is None:
+            raise HTTPException(404, detail="No such exhibition in this native Run and Branch")
+        return result
 
     @app.post(prefix + "/preview")
     async def preview(command: ManualCommand):

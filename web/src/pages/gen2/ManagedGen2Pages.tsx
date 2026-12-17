@@ -7,6 +7,7 @@ import {
   managedCapabilityKey, managedPage, managedPendingKey, managedRunsKey, previewManagedRun,
   type CreateConfirm, type ManagedProfile, type ManagedRun,
 } from '../../api/gen2Managed'
+import {inspectManagedBranches, managedBranchesKey} from '../../api/gen2ManagedFork'
 import { newCommandId } from '../../admin/branchSimulation'
 import { PageIntro, SectionCard } from '../../components/RunScopedUi'
 import { useLanguage } from '../../i18n/LanguageContext'
@@ -201,9 +202,23 @@ export function ManagedGen2CareerPage(): JSX.Element {
   const enabled = capability.isSuccess && capability.data !== null
   const runs = useQuery({queryKey: managedRunsKey, queryFn: ({signal}) => listManagedRuns(signal), enabled, retry: false})
   const career = runs.isSuccess ? runs.data.find(run =>
-    run.status === 'ready' && run.run_id === nativeRunId && run.branch_id === nativeBranchId) : undefined
+    run.status === 'ready' && run.run_id === nativeRunId && run.branch_id) : undefined
   const profile = capability.data?.profiles.find(item => item.id === career?.profile_id)
-  const loading = capability.isPending || (enabled && runs.isPending)
+  const tour = profile?.kind === 'tour' && career?.branch_id
+  const cache = useQueryClient()
+  const directory = useQuery({
+    queryKey: managedBranchesKey(career?.run_id ?? ''),
+    enabled:Boolean(tour),
+    queryFn:({signal}) => {
+      if (!career?.branch_id || !tour) throw new Error('Registered Tour is required')
+      return inspectManagedBranches(career.run_id, career.branch_id, signal)
+    },
+    retry:false,
+  })
+  const exactPrimary = career?.branch_id === nativeBranchId
+  const selectedBranch = directory.isSuccess ? directory.data.branches.find(item => item.branch_id === nativeBranchId) : undefined
+  const mayOpen = exactPrimary || Boolean(tour && selectedBranch)
+  const loading = capability.isPending || (enabled && runs.isPending) || Boolean(tour && !exactPrimary && directory.isPending)
 
   return <section className="panel">
     <PageIntro title={career?.display_name ?? (cs ? 'Kariéra Gen II' : 'Gen II career')} subtitle={cs
@@ -211,12 +226,26 @@ export function ManagedGen2CareerPage(): JSX.Element {
       : 'Native experimental Admin. Does not open legacy Runs.'} />
     <Link to={managedPage}>{cs ? 'Zpět na kariéry Gen II' : 'Back to Gen II careers'}</Link>
     {loading && <p role="status">{cs ? 'Ověřuji kariéru a větev…' : 'Checking career and Branch…'}</p>}
-    {!loading && (!career || !profile) && <p role="alert">{cs
+    {!loading && (!career || !profile || !mayOpen) && <p role="alert">{cs
       ? 'Přesná kariéra a větev nejsou dostupné v registru Gen II.'
       : 'The exact career and Branch are unavailable in the Gen II catalogue.'}</p>}
-    {career?.branch_id && profile?.kind === 'manual' && <ManagedManualCareer key={JSON.stringify([career.run_id, career.branch_id])}
+    {tour && career && <SectionCard title={cs ? 'Větve této kariéry' : 'Branches of this career'}>
+      <button type="button" disabled={directory.isFetching} onClick={() => {void directory.refetch()}}>
+        {cs ? 'Načíst ověřené větve' : 'Reload verified Branches'}
+      </button>
+      {directory.isError && <p role="status">{cs ? 'Ověřené větve nejsou dostupné.' : 'Verified Branches are unavailable.'}</p>}
+      {directory.isSuccess && <ul>{directory.data.branches.map(item => <li key={item.branch_id}>
+        {item.branch_id === nativeBranchId
+          ? <strong aria-current="page">{item.display_name} ({cs ? 'aktuální větev' : 'current Branch'})</strong>
+          : <Link to={managedBranchPage(career.run_id,item.branch_id)}>{cs ? 'Otevřít' : 'Open'} {item.display_name}</Link>}
+      </li>)}</ul>}
+    </SectionCard>}
+    {exactPrimary && career?.branch_id && profile?.kind === 'manual' && <ManagedManualCareer key={JSON.stringify([career.run_id, career.branch_id])}
       run={career.run_id} branch={career.branch_id} />}
-    {career?.branch_id && profile?.kind === 'tour' && <ManagedTourCareer key={JSON.stringify([career.run_id, career.branch_id, profile.id])}
-      run={career.run_id} branch={career.branch_id} profile={profile} />}
+    {career?.branch_id && nativeBranchId && mayOpen && profile?.kind === 'tour'
+      && <ManagedTourCareer key={JSON.stringify([career.run_id,nativeBranchId,profile.id])}
+        run={career.run_id} branch={nativeBranchId} profile={profile}
+        directory={directory.isSuccess ? directory.data : undefined}
+        onBranchesChanged={next => cache.setQueryData(managedBranchesKey(career.run_id),next)} />}
   </section>
 }

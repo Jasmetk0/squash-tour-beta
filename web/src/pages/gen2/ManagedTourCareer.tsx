@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react'
+import {Link} from 'react-router-dom'
 
 import {newCommandId} from '../../admin/branchSimulation'
 import type {TourAction, TourCommand, TourPreview, TourResult, TourView} from '../../api/calendarTour'
-import type {TourProfile} from '../../api/gen2Managed'
+import {managedBranchPage, type TourProfile} from '../../api/gen2Managed'
 import {
-  executeManagedTour, inspectManagedTour, previewManagedTour, saveManagedTour, type ManagedTour,
+  executeManagedFork, previewManagedFork, proposeManagedBranchName,
+  type ManagedBranchDirectory, type ManagedForkReview, type VerifiedBranch,
+} from '../../api/gen2ManagedFork'
+import {
+  executeManagedTour, inspectManagedTour, previewManagedRestore, previewManagedTour, restoreManagedTour, saveManagedTour,
+  type ManagedRestoreReview, type ManagedSavedRow, type ManagedSavedSelection, type ManagedTour,
 } from '../../api/gen2ManagedTour'
 import {SectionCard} from '../../components/RunScopedUi'
 import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
 import {ManagedSavedHistory} from './ManagedSavedHistory'
+import {ManagedEditionDrafts} from './ManagedEditionDrafts'
 
 type ManagedAction = Extract<TourAction, 'transition' | 'season-transition' | 'create-edition' | 'next-slot' | 'confirm-result'>
 const actionLabels: Record<ManagedAction, readonly [string, string]> = {
@@ -86,18 +93,28 @@ function TourInspection({view, profile, cs, names}: {
   </>
 }
 
-export function ManagedTourCareer({run, branch, profile}: {run: string; branch: string; profile: TourProfile}): JSX.Element {
+export function ManagedTourCareer({run, branch, profile, directory, onBranchesChanged}: {
+  run: string; branch: string; profile: TourProfile; directory?: ManagedBranchDirectory
+  onBranchesChanged?: (directory: ManagedBranchDirectory) => void
+}): JSX.Element {
   const cs = useLanguage().language === 'cs'
   const operation = useManagedOperation()
   const [current, setCurrent] = useState<ManagedTour>()
   const [review, setReview] = useState<TourPreview>()
+  const [restoreReview, setRestoreReview] = useState<ManagedRestoreReview>()
   const [notice, setNotice] = useState<string>()
+  const [fork, setFork] = useState<{source:ManagedSavedRow; selected:ManagedSavedSelection; name:string}>()
+  const [forkReview, setForkReview] = useState<ManagedForkReview>()
+  const [forkCreated, setForkCreated] = useState<VerifiedBranch>()
   const view = current?.view
   const state = view?.state
+  const forkOpen = Boolean(fork)
+  const duplicateForkName = Boolean(fork && directory?.branches.some(row => row.display_name === fork.name.trim()))
+  const mayReviewFork = Boolean(directory && fork && fork.name.trim() && !duplicateForkName)
   function refresh() {
     void operation.run(signal => inspectManagedTour(run, branch, signal), next => {
-      setCurrent(next); setReview(undefined); setNotice(undefined)
-    }, () => {setCurrent(undefined); setReview(undefined); setNotice(undefined)})
+      setCurrent(next); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined)
+    }, () => {setCurrent(undefined); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined)})
   }
   useEffect(refresh, [run, branch, profile.id])
 
@@ -125,7 +142,7 @@ export function ManagedTourCareer({run, branch, profile}: {run: string; branch: 
     'create-edition': mayAdopt, 'next-slot': mayPlay, 'confirm-result': mayConfirm}
 
   function prepare(action: ManagedAction) {
-    if (!current || !view || review || !view.checkpoint_fingerprint || !actionAvailable[action]) return
+    if (!current || !view || review || restoreReview || forkOpen || !view.checkpoint_fingerprint || !actionAvailable[action]) return
     const command: TourCommand = {
       action, command_id:newCommandId(), seed:231, operator_label:'Admin',
       audit_reason:'Explicitly reviewed managed synthetic Gen II Tour operation',
@@ -139,7 +156,7 @@ export function ManagedTourCareer({run, branch, profile}: {run: string; branch: 
   }
 
   function confirm() {
-    if (!current || !review) return
+    if (!current || !review || restoreReview || forkOpen) return
     void operation.run(signal => executeManagedTour(current, review, signal), next => {
       setCurrent(next); setReview(undefined)
       setNotice(cs ? 'Příkaz proveden v pracovní verzi.' : 'Command executed in the Working Draft.')
@@ -149,12 +166,58 @@ export function ManagedTourCareer({run, branch, profile}: {run: string; branch: 
     })
   }
   function save() {
-    if (!current || !view || view.saved || review) return
+    if (!current || !view || view.saved || review || restoreReview || forkOpen) return
     void operation.run(signal => saveManagedTour(current, signal), next => {
       setCurrent(next); setNotice(cs ? 'Turnajová kariéra uložena.' : 'Tournament career saved.')
     }, () => {
       setCurrent(undefined)
       setNotice(cs ? 'Před dalším uložením načtěte skutečný stav.' : 'Reload actual state before saving again.')
+    })
+  }
+
+  function prepareRestore(source: ManagedSavedRow, selected: ManagedSavedSelection) {
+    if (!current || !view?.saved || review || restoreReview || forkOpen) return
+    void operation.run(signal => previewManagedRestore(current, source, selected, signal), next => {
+      setRestoreReview(next); setNotice(undefined)
+    })
+  }
+  function confirmRestore() {
+    if (!current || !restoreReview || review || forkOpen) return
+    void operation.run(signal => restoreManagedTour(current, restoreReview, signal), next => {
+      setCurrent(next); setRestoreReview(undefined)
+      setNotice(cs ? 'Obnova vytvořila novou uloženou revizi. Předchozí historie zůstala zachována.'
+        : 'Restore created a new Saved revision. The previous history is preserved.')
+    }, () => {
+      setCurrent(undefined); setRestoreReview(undefined)
+      setNotice(cs ? 'Před dalším pokusem načtěte skutečný stav.' : 'Reload actual state before any retry.')
+    })
+  }
+
+  function prepareFork(source: ManagedSavedRow, selected: ManagedSavedSelection) {
+    if (!current || !view?.saved || !directory || review || restoreReview || forkOpen) return
+    setFork({source,selected,name:proposeManagedBranchName(directory)})
+    setForkCreated(undefined)
+    setNotice(undefined)
+    operation.clearError()
+  }
+
+  function reviewFork() {
+    if (!current || !directory || !fork || !mayReviewFork || forkReview || review || restoreReview) return
+    void operation.run(signal => previewManagedFork(current,fork.source,fork.selected,directory,
+      fork.name.trim(),newCommandId(),signal),setForkReview)
+  }
+
+  function confirmFork() {
+    if (!current || !directory || !forkReview || review || restoreReview) return
+    void operation.run(signal => executeManagedFork(current,forkReview,directory.primary_branch_id,signal), confirmed => {
+      onBranchesChanged?.(confirmed.directory)
+      setForkCreated(confirmed.created); setFork(undefined); setForkReview(undefined)
+      setNotice(cs ? 'Nová větev je uložená. Zdrojová větev se nezměnila.'
+        : 'The new Branch was saved. The source Branch did not change.')
+    }, () => {
+      setCurrent(undefined); setFork(undefined); setForkReview(undefined)
+      setNotice(cs ? 'Výsledek vytvoření není potvrzen. Než příkaz zopakujete, načtěte seznam větví i aktuální stav.'
+        : 'Fork is unconfirmed. Reload the Branch list and actual state before starting another Fork.')
     })
   }
 
@@ -165,6 +228,9 @@ export function ManagedTourCareer({run, branch, profile}: {run: string; branch: 
     {operation.busy && <p role="status">{cs ? 'Probíhá požadavek…' : 'Request in progress…'}</p>}
     {operation.error && <p role="alert">{operation.error}</p>}
     {notice && <p role="status">{notice}</p>}
+    {forkCreated && <p><Link to={managedBranchPage(run,forkCreated.branch_id)}>
+      {cs ? 'Otevřít novou větev' : 'Open newly created Branch'}
+    </Link></p>}
     {view && state && <>
       <SectionCard title={`S${state.week.season_index + 1} · W${state.week.week} · ${view.saved ? 'Saved' : 'Working Draft'}`}>
         <p>{cs ? 'Uložená revize' : 'Saved revision'} <code>{view.saved_head_revision_id}</code></p>
@@ -182,10 +248,10 @@ export function ManagedTourCareer({run, branch, profile}: {run: string; branch: 
         </details>}
         {(Object.keys(actionLabels) as ManagedAction[]).filter(action => action !== 'season-transition' || atSeasonEnd)
           .map(action => <button key={action} type="button"
-          disabled={operation.busy || Boolean(review) || !actionAvailable[action]} onClick={() => prepare(action)}>
+          disabled={operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen || !actionAvailable[action]} onClick={() => prepare(action)}>
           {cs ? 'Zkontrolovat' : 'Review'}: {label(action)}
         </button>)}
-        <button type="button" disabled={view.saved || operation.busy || Boolean(review)} onClick={save}>
+        <button type="button" disabled={view.saved || operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen} onClick={save}>
           {cs ? 'Uložit turnajovou kariéru' : 'Save tournament career'}
         </button>
       </SectionCard>
@@ -198,7 +264,45 @@ export function ManagedTourCareer({run, branch, profile}: {run: string; branch: 
         <button type="button" disabled={operation.busy} onClick={() => setReview(undefined)}>{cs ? 'Zrušit kontrolu příkazu' : 'Cancel command review'}</button>
       </SectionCard>}
       <TourInspection view={view} profile={profile} cs={cs} names={names} />
-      <ManagedSavedHistory key={view.saved_head_revision_id} view={view} locked={operation.busy} />
+      {restoreReview && <SectionCard title={cs ? 'Kontrola obnovy' : 'Restore review'}>
+        <p>{cs ? 'Větev' : 'Branch'} <code>{branch}</code></p>
+        <p>{cs ? 'Současná uložená revize' : 'Current Saved revision'} <code>{restoreReview.proof.expected_head_revision_id}</code>
+          {' · '}S{state.week.season_index + 1} · W{state.week.week}</p>
+        <p>{cs ? 'Cílová uložená revize' : 'Target Saved revision'} <code>{restoreReview.target.revision_id}</code>
+          {' · '}S{restoreReview.target.season_index + 1} · W{restoreReview.target.week}</p>
+        <p>{cs ? 'Potvrzení změní aktuální stav této větve. Vznikne nová uložená revize a dosavadní uložený stav zůstane dostupný v historii.'
+          : 'Confirmation changes this Branch’s current state. It creates a new Saved revision and keeps the previous Saved state available in history.'}</p>
+        <button type="button" className="button-danger" disabled={operation.busy} onClick={confirmRestore}>
+          {cs ? 'Potvrdit obnovu této větve' : 'Confirm Restore of this Branch'}</button>{' '}
+        <button type="button" disabled={operation.busy} onClick={() => setRestoreReview(undefined)}>
+          {cs ? 'Zrušit obnovu' : 'Cancel Restore'}</button>
+      </SectionCard>}
+      {current && <ManagedEditionDrafts tour={current}
+        locked={operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen} onPosition={setCurrent} />}
+      {fork && <SectionCard title={cs ? 'Nová větev z uložené revize' : 'Fork from a Saved revision'}>
+        <p>{cs ? 'Zdrojová větev' : 'Source Branch'} <code>{branch}</code></p>
+        <p>{cs ? 'Vybraná uložená revize' : 'Selected Saved revision'} <code>{fork.selected.row.revision_id}</code>
+          {' · '}S{fork.selected.season_index + 1} · W{fork.selected.week}</p>
+        <p>{cs ? 'Nová větev vznikne v tomto Runu. Zdrojová větev ani Viewer se nezmění.'
+          : 'The new Branch stays in this Run. The source Branch and Viewer stay unchanged.'}</p>
+        {forkReview ? <>
+          <p>{cs ? 'Nová větev' : 'New Branch'}: {forkReview.command.display_name}</p>
+          <button type="button" disabled={operation.busy} onClick={confirmFork}>
+            {cs ? 'Potvrdit vytvoření větve' : 'Confirm Fork'}</button>{' '}
+        </> : <form onSubmit={event => {event.preventDefault(); reviewFork()}}>
+          <label>{cs ? 'Název nové větve' : 'New Branch name'}
+            <input maxLength={256} required value={fork.name} disabled={operation.busy}
+              onChange={event => {setFork({...fork,name:event.target.value}); operation.clearError()}} />
+          </label>
+          {duplicateForkName && <p>{cs ? 'Větev s tímto názvem už existuje.' : 'A Branch with this name already exists.'}</p>}
+          <button type="submit" disabled={operation.busy || !mayReviewFork}>{cs ? 'Zkontrolovat novou větev' : 'Review Fork'}</button>
+        </form>}
+        <button type="button" disabled={operation.busy} onClick={() => {setFork(undefined); setForkReview(undefined); operation.clearError()}}>
+          {cs ? 'Zrušit vytvoření větve' : 'Cancel Fork'}</button>
+      </SectionCard>}
+      <ManagedSavedHistory key={view.saved_head_revision_id} view={view}
+        locked={operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen} onReviewRestore={prepareRestore}
+        onPrepareFork={directory ? prepareFork : undefined} />
     </>}
   </>
 }

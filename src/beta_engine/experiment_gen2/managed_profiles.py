@@ -7,6 +7,7 @@ a third-party package, a path supplied by a caller or an external release.
 import json
 import sqlite3
 from contextlib import closing
+from dataclasses import dataclass
 from pathlib import Path
 
 from beta_engine.application.run_calendar_initial_pool_preview_service import (
@@ -29,50 +30,98 @@ from beta_engine.experiment_gen2.native_empty import create_empty
 
 MANUAL = "manual-v1"
 TOUR = "synthetic-w52-w4-v1"
-EDITION = "synthetic-neutral-w52"
-CLOCK = RunCalendar(52, 1, 2030, 2)
-GENERATION = RunCalendarInitialPoolPreviewRequest(
-    world_package_id="official_fax_world", seed=802, target_pool_size=16,
-)
-PROFILES = (
-    {"id": MANUAL, "kind": "manual", "label": "Empty career"},
-    {"id": TOUR, "kind": "tour", "label": "Synthetic W52 qualification + main draw",
-     "edition_id": EDITION, "entry_count": 10, "adoption_schema": "native_qmain_adoption.v2"},
-)
+SECOND_DRAW = "synthetic-w52-two-round-q-v1"
 
 
-def package():
+@dataclass(frozen=True, slots=True)
+class ReviewedTourProfile:
+    """Versioned, immutable admissions chosen from a server-owned allowlist."""
+
+    key: str
+    label: str
+    edition_id: str
+    clock: RunCalendar
+    population: int
+    seed: int
+    qualification_slots: tuple[int, ...]
+    main_slots: tuple[int, ...]
+    geometry: tuple[int, int, int]  # main entrants, qualifying entrants, qualifiers
+    point_table: tuple[tuple[str, int], ...]
+    main_seed_count: int | None = None
+
+    @property
+    def generation(self):
+        return RunCalendarInitialPoolPreviewRequest(
+            world_package_id="official_fax_world", seed=self.seed, target_pool_size=self.population,
+        )
+
+    def capability(self):
+        main, qualifying, winners = self.geometry
+        return {"id": self.key, "kind": "tour", "label": self.label, "edition_id": self.edition_id,
+                "entry_count": main + qualifying - winners, "adoption_schema": "native_qmain_adoption.v2",
+                "profile_schema": "managed_tour_profile.v1", "source_fingerprint": package(self).source_fingerprint}
+
+
+COMMON_POINTS = (("champion", 100), ("finalist", 60), ("semifinal", 30),
+                 ("qualification_winner", 7), ("qualification_final", 2))
+REVIEWED = {
+    TOUR: ReviewedTourProfile(
+        TOUR, "Synthetic W52 qualification + main draw", "synthetic-neutral-w52", RunCalendar(52, 1, 2030, 2),
+        16, 802, (1,), (2, 3, 4), (8, 4, 2), (*COMMON_POINTS, ("quarterfinal", 15)),
+    ),
+    SECOND_DRAW: ReviewedTourProfile(
+        SECOND_DRAW, "Synthetic W52 two-round qualifying · 4-player main draw",
+        "synthetic-neutral-w52-two-round-q", RunCalendar(52, 1, 2030, 2),
+        16, 802, (1, 2), (3, 4), (4, 4, 1), (*COMMON_POINTS, ("qualification_semifinal", 1)), 1,
+    ),
+}
+
+
+def package(profile=None):
+    if profile is None:
+        profile = REVIEWED[TOUR]
     kind = "native_qmain_edition.v2"
     scope = "native_qmain_edition"
-    calendar = CLOCK.to_metadata()
+    calendar = profile.clock.to_metadata()
+    edition_id = profile.edition_id
+    main, qualifying, winners = profile.geometry
+    geometry = {"main_entrants": main, "qualification_entrants": qualifying, "qualifier_spots": winners}
+    if profile.main_seed_count is not None:
+        geometry["main_seed_count"] = profile.main_seed_count
     return CanonicalPackageDocument.model_validate({
         "schema_version": 1, "package_type": "Category",
-        "package_id": f"generated-{EDITION}", "source_version": 1,
+        "package_id": f"generated-{edition_id}", "source_version": 1,
         "provenance": {"purpose": "Authored local composition fixtures; no historical source data"},
         "explicit_scope": [scope],
         "entities": [{
-            "source_entity_id": EDITION, "entity_kind": kind,
+            "source_entity_id": edition_id, "entity_kind": kind,
             "entity_schema_version": 2, "scope": scope,
             "payload": {
-                "schema_version": kind, "edition_id": EDITION, "name": f"Generated {EDITION}",
+                "schema_version": kind, "edition_id": edition_id, "name": f"Generated {edition_id}",
                 "week": {"calendar": calendar, "season_index": 0, "week": 4},
                 "announcement_week": {"calendar": calendar, "season_index": 0, "week": 3},
-                "seed": 891, "qualification_slots": [1], "main_slots": [2, 3, 4],
-                "geometry": {"main_entrants": 8, "qualification_entrants": 4, "qualifier_spots": 2},
-                "point_table": {"champion": 100, "finalist": 60, "semifinal": 30, "quarterfinal": 15,
-                                "qualification_winner": 7, "qualification_final": 2},
+                "seed": 891, "qualification_slots": list(profile.qualification_slots),
+                "main_slots": list(profile.main_slots),
+                "geometry": geometry, "point_table": dict(profile.point_table),
             },
         }],
     })
 
 
+PROFILES = (
+    {"id": MANUAL, "kind": "manual", "label": "Empty career"},
+    *(profile.capability() for profile in REVIEWED.values()),
+)
+
+
 def opening(destination, name, key, *, confirmation=None):
     if key is None:
         return create_empty(destination, name=name, confirmation=confirmation)
-    if key != TOUR:
+    profile = REVIEWED.get(key)
+    if profile is None:
         raise ValueError("This configured native profile is unavailable")
-    return create(destination, name=name, clock=CLOCK, generation=GENERATION,
-                  edition_package=package(), confirmation=confirmation)
+    return create(destination, name=name, clock=profile.clock, generation=profile.generation,
+                  edition_package=package(profile), confirmation=confirmation)
 
 
 def inspect_identity(path: Path, name: str, key: str | None):
@@ -87,7 +136,8 @@ def inspect_identity(path: Path, name: str, key: str | None):
         (EMPTY_SCHEMA, EMPTY_CREATION, "native_manual_origin") if key is None
         else (NATIVE_SCHEMA, NATIVE_CREATION, "native_creation")
     )
-    if key not in (None, TOUR):
+    profile = REVIEWED.get(key) if key is not None else None
+    if key is not None and profile is None:
         raise ValueError("Unrecognized managed profile")
     try:
         # Creation publishes a completely closed/checkpointed staging file.
@@ -119,14 +169,14 @@ def inspect_identity(path: Path, name: str, key: str | None):
                 or origin["display_name"] != name
             ):
                 raise ValueError("Catalogue does not match the native opening")
-            if key is not None:
+            if profile is not None:
                 source = origin["edition_package"]
-                expected_package = package()
+                expected_package = package(profile)
                 if (source["edition_id"], source["package_id"], source["source_fingerprint"]) != (
-                    EDITION, expected_package.package_id, expected_package.source_fingerprint,
+                    profile.edition_id, expected_package.package_id, expected_package.source_fingerprint,
                 ):
                     raise ValueError("Catalogue does not match the reviewed synthetic package")
-                if origin["calendar"] != CLOCK.to_metadata():
+                if origin["calendar"] != profile.clock.to_metadata():
                     raise ValueError("Catalogue has a foreign synthetic calendar")
             if not db.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (branch_id,)).fetchone():
                 raise ValueError("Opening branch is unavailable")

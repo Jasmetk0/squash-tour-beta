@@ -233,3 +233,47 @@ describe('opt-in managed native Admin UI', () => {
     expect(screen.getByText('saved-roster')).toBeInTheDocument()
   })
 })
+
+describe('scoped managed Tour Branch navigation', () => {
+  const tour = {...run,profile_id:'synthetic-w52-w4-v1',status:'ready'}
+  const capability = {enabled:true,profiles:[{id:tour.profile_id,kind:'tour',label:'Generated synthetic configuration',
+    edition_id:'synthetic-neutral-w52',entry_count:2,adoption_schema:'native_qmain_adoption.v2'}]}
+  const directory = `/admin/gen2/runs/${run.run_id}/branches`
+  const fork = 'fork-verified'
+  const primaryEntry = {branch_id:run.branch_id,display_name:'Timeline 1',parent_branch_id:null,
+    from_revision_id:null,saved_head_revision_id:'saved-initial'}
+  const forkEntry = {branch_id:fork,display_name:'Timeline 2',parent_branch_id:run.branch_id,
+    from_revision_id:'saved-initial',saved_head_revision_id:'fork-saved'}
+  beforeEach(() => {
+    localStorage.clear()
+    localStorage.setItem('squash-engine-language-v1','en')
+  })
+  afterEach(() => {cleanup(); vi.unstubAllGlobals()})
+
+  it('only opens a linked authenticated fork through its exact managed Tour path', async () => {
+    const transport = mockNetwork(url => {
+      if (url.endsWith('/capabilities')) return json(capability)
+      if (url.endsWith('/runs')) return json({runs:[tour]})
+      if (url === directory) return json({run_id:run.run_id,primary_branch_id:run.branch_id,branches:[primaryEntry,forkEntry]})
+      return json({detail:'Only testing exact scoped reads'},404)
+    })
+    page(<ManagedGen2CareerPage />,`/admin/gen2/${run.run_id}/${fork}`)
+    expect(await screen.findByText('Timeline 2 (current Branch)')).toBeInTheDocument()
+    expect(screen.getByRole('link',{name:'Open Timeline 1'})).toHaveAttribute('href',`/admin/gen2/${run.run_id}/${run.branch_id}`)
+    await waitFor(() => expect(transport.mock.calls.map(([url]) => url)).toContain(directory + '/' + fork + '/calendar-tour'))
+    expect(transport.mock.calls.every(([,init]) => init?.method === 'GET')).toBe(true)
+  })
+
+  it('does not open a route-authorized-looking branch when the directory belongs to another Run', async () => {
+    const transport = mockNetwork(url => {
+      if (url.endsWith('/capabilities')) return json(capability)
+      if (url.endsWith('/runs')) return json({runs:[tour]})
+      if (url === directory) return json({run_id:'foreign-run',primary_branch_id:run.branch_id,branches:[primaryEntry,forkEntry]})
+      throw new Error('Unverified route: ' + url)
+    })
+    page(<ManagedGen2CareerPage />,`/admin/gen2/${run.run_id}/${fork}`)
+    expect(await screen.findByRole('alert')).toHaveTextContent('exact career and Branch are unavailable')
+    expect(screen.queryByText('Timeline 2 (current Branch)')).not.toBeInTheDocument()
+    expect(transport.mock.calls.some(([url]) => url.includes('/calendar-tour'))).toBe(false)
+  })
+})

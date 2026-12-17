@@ -184,8 +184,15 @@ def _scan(projection, events, *, require_boundary=False, private_process=False):
 
 
 def _scan_cross_week(projection, pending, writer, *, private_process):
-    """Retain only the pilot's small owner-bound Q/Main slot chain across weeks."""
+    """Retain only owner-bound cross-week chains; never split a frozen slot."""
+    from beta_engine.experiment_gen2.native_qmain import QMAIN_MIXED_COMPOSITIONS
+
     runtime = projection.runtime
+    package = runtime.native_qmain
+    mixed = isinstance(package, QMAIN_MIXED_COMPOSITIONS)
+    specs = package.editions if mixed else (package,)
+    cross_ids = {source.edition_id for source in specs if source.cross_week}
+    ordinary_ids = projection.ids.keys() - cross_ids
     cross_slots = {}
     while True:
         with _closed_week(private_process=private_process), active_writer(writer):
@@ -194,19 +201,18 @@ def _scan_cross_week(projection, pending, writer, *, private_process):
                 if cross_slots:
                     raise G2IntegrityError("Closed cross-week Edition lacks its complete Qualification/Main slot history")
                 return True
-            ordinary = []
             for slot in week:
                 sources = [a for a in slot.authorities if is_cross_week(a)] if isinstance(slot, GlobalSlot) else ()
                 if not sources:
-                    ordinary.append(slot)
                     continue
-                # A cross-week native package has one Edition only. Its last Q
-                # and first Main may be in different stream chunks and slot
-                # numbers restart; do not aggregate it with same-week events.
-                if len(sources) != 1 or len(slot.authorities) != 1:
-                    raise G2IntegrityError("Mixed cross-week closed slot is outside this pilot")
+                if len(sources) != 1 or (
+                    len(slot.authorities) != 1 and not (mixed and package.owns_shared_slot(slot))
+                ):
+                    raise G2IntegrityError("Closed cross-week slot is outside its reviewed shared authority")
                 authority, = sources
                 eid = authority.edition.edition_id
+                if eid not in cross_ids:
+                    raise G2IntegrityError("Closed cross-week slot belongs to a foreign Edition")
                 if eid in projection.ids:
                     selected = cross_slots.setdefault(eid, [])
                     selected.append(slot)
@@ -214,13 +220,13 @@ def _scan_cross_week(projection, pending, writer, *, private_process):
                     if len(selected) > len(schedule.qualification) + len(schedule.main):
                         raise G2IntegrityError("Cross-week closed history exceeds its exact round count")
             for eid, selected in tuple(cross_slots.items()):
-                complete = completed_tournaments(selected)
+                complete = completed_tournaments(selected, edition_ids=(eid,))
                 if complete:
                     projection.add(complete, selected)
                     del cross_slots[eid]
-            direct = [e for e in ordinary if not isinstance(e, GlobalSlot)]
-            projection.add((*direct, *completed_tournaments(ordinary)), ordinary)
-            del week, ordinary, direct
+            direct = [e for e in week if not isinstance(e, GlobalSlot)]
+            projection.add((*direct, *completed_tournaments(week, edition_ids=ordinary_ids)), week)
+            del week, direct
 
 
 def _project_tail(runtime, authorities, events):

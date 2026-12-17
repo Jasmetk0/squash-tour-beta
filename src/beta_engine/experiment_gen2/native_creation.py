@@ -63,6 +63,10 @@ from beta_engine.infrastructure.db.run_package_state import load_saved_run_packa
 
 EDITION_KIND = "calendar_tournament_edition.v2"
 EDITION_SCOPE = "native_tour_edition"
+EDITION_SCOPES = (
+    (EDITION_SCOPE,), (native_qmain.SCOPE,), (native_qmain.MIXED_SCOPE,),
+    (native_qmain.MIXED_GEOMETRY_SCOPE,), (native_qmain.MIXED_CAMPAIGN_SCOPE,),
+)
 
 
 class NativeSetup(FrozenInput):
@@ -129,7 +133,8 @@ def _snapshot(documents, run_id, branch_id):
 
 
 def _read_edition(entity, clock):
-    if entity.scope == native_qmain.SCOPE:
+    if entity.scope in (native_qmain.SCOPE, native_qmain.MIXED_SCOPE, native_qmain.MIXED_GEOMETRY_SCOPE,
+                        native_qmain.MIXED_CAMPAIGN_SCOPE):
         if entity.entity_kind == native_qmain.KIND and entity.entity_schema_version == 1:
             model = native_qmain.NativeQMainSpec
         elif entity.entity_kind == native_qmain.KIND_V2 and entity.entity_schema_version == 2:
@@ -164,6 +169,26 @@ def _read_edition(entity, clock):
 def _read_edition_document(entities, clock, scope):
     if any((entity.scope,) != scope for entity in entities):
         raise ValueError("Native Edition Package requires the exact matching entity scope")
+    if scope in ((native_qmain.MIXED_SCOPE,), (native_qmain.MIXED_GEOMETRY_SCOPE,)):
+        if len(entities) != 2:
+            raise ValueError("Native mixed Q/Main Package requires exactly two owned Editions")
+        editions = tuple(sorted(
+            (_read_edition(entity, clock) for entity in entities),
+            key=lambda edition: edition.edition_id,
+        ))
+        model = (native_qmain.NativeQMainMixedGeometryPair if scope == (native_qmain.MIXED_GEOMETRY_SCOPE,)
+                 else native_qmain.NativeQMainMixedPair)
+        return model(editions)
+    if scope == (native_qmain.MIXED_CAMPAIGN_SCOPE,):
+        if len(entities) != 6:
+            raise ValueError("Native mixed campaign requires exactly six owned Editions")
+        groups = {}
+        for entity in sorted(entities, key=lambda source: source.source_entity_id):
+            edition = _read_edition(entity, clock)
+            groups.setdefault(edition.announcement_week.ordinal, []).append(edition)
+        return native_qmain.NativeQMainMixedCampaign(tuple(
+            native_qmain.NativeQMainMixedPair(tuple(group)) for _, group in sorted(groups.items())
+        ))
     if len(entities) == 1:
         return _read_edition(entities[0], clock)
     if len(entities) in (2, 4) and scope == (native_qmain.SCOPE,):
@@ -188,6 +213,16 @@ def _edition_members(pair):
 
 
 def _edition_evidence(package, edition):
+    if isinstance(edition, native_qmain.NativeQMainMixedCampaign):
+        return {
+            "schema_version": "native_qmain_mixed_campaign_source.v1",
+            "package_id": package.package_id,
+            "source_fingerprint": package.source_fingerprint,
+            "groups": [
+                {"review_week": group.review_week.model_dump(mode="json"), "editions": _edition_members(group)}
+                for group in edition.groups
+            ],
+        }
     if isinstance(edition, native_qmain.NativeQMainTwoSeason):
         return {
             "schema_version": "native_qmain_two_season_source.v1",
@@ -199,8 +234,14 @@ def _edition_evidence(package, edition):
             ],
         }
     if isinstance(edition, native_qmain.NativeQMainPair):
+        if isinstance(edition, native_qmain.NativeQMainMixedGeometryPair):
+            schema = "native_qmain_mixed_geometry_pair_source.v1"
+        elif isinstance(edition, native_qmain.NativeQMainMixedPair):
+            schema = "native_qmain_mixed_pair_source.v1"
+        else:
+            schema = "native_qmain_pair_source.v1"
         return {
-            "schema_version": "native_qmain_pair_source.v1",
+            "schema_version": schema,
             "package_id": package.package_id,
             "source_fingerprint": package.source_fingerprint,
             "editions": _edition_members(edition),
@@ -239,7 +280,7 @@ def _prepare(name, clock, generation, edition_package):
         if (
             edition_package.package_type != PackageType.CATEGORY
             or edition_package.package_id == document.package_id
-            or edition_package.explicit_scope not in ((EDITION_SCOPE,), (native_qmain.SCOPE,))
+            or edition_package.explicit_scope not in EDITION_SCOPES
         ):
             raise ValueError("Provide one distinct Category Package with an explicit native Tour scope")
         edition = _read_edition_document(edition_package.entities, clock, edition_package.explicit_scope)
@@ -337,8 +378,9 @@ def validate_origin(rt, *, expected_head):
         entities = [e for e in packages.entities if e.source_package_id == version.package_id]
         if (
             version.package_type != PackageType.CATEGORY
-            or version.document_explicit_scope not in ((EDITION_SCOPE,), (native_qmain.SCOPE,))
-            or len(entities) not in (1, 2, 4)
+            or version.document_explicit_scope not in EDITION_SCOPES
+            or len(entities) not in ((6,) if version.document_explicit_scope == (native_qmain.MIXED_CAMPAIGN_SCOPE,)
+                                    else (1, 2, 4))
             or version.applied_entity_ids != tuple(sorted(entity.source_entity_id for entity in entities))
             or any(
                 (entity.scope,) != version.document_explicit_scope

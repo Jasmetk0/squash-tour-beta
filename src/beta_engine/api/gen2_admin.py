@@ -7,11 +7,12 @@ import re
 from uuid import uuid4
 
 from fastapi import FastAPI, Query, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from beta_engine.api.tour_contract import TourSaveRequest, conflict
 from beta_engine.experiment_gen2.internal import check_store
-from beta_engine.experiment_gen2.l5store import NATIVE_CREATION
+from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.application.calendar_tour_service import (
     CalendarTourCommand,
@@ -176,6 +177,22 @@ def _consistent_inspection(runtime, reader, inspect):
     return result
 
 
+def _inspection_response(view):
+    """The native inspection DTO is normally already JSON-ready.
+
+    Return the same strict Starlette JSON response without recursively copying
+    the large view through FastAPI's encoder. Keep that encoder as the fallback
+    for unsupported values and its default omission of private ``_sa`` keys.
+    Checking the serialized bytes is conservative: a value starting with that
+    prefix can also cause fallback, never a private key to be exposed.
+    """
+    try:
+        response = JSONResponse(view)
+    except (TypeError, ValueError):
+        return view
+    return view if b'"_sa' in response.body else response
+
+
 def create_gen2_admin_app(database, run_id, branch_id):
     from beta_engine.experiment_gen2.edition_inspection import EditionInspection
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
@@ -233,7 +250,14 @@ def create_gen2_admin_app(database, run_id, branch_id):
         if runtime.pointer_id != runtime.branch_id:
             view["sporting_branch_id"] = runtime.branch_id
             view["branch_id"] = runtime.pointer_id
-        return _with_pending_entry(runtime, view)
+        view = _with_pending_entry(runtime, view)
+        # The shared inspector only compares sporting projections. An
+        # authenticated private Draft command may still be awaiting Save.
+        if any(request.get("schema_version") == "native_edition_draft_commit.v1"
+               for request, _ in runtime.pending):
+            view["sporting_saved"] = view["saved"]
+            view["saved"] = False
+        return view
 
     def check_position(request):
         token = request.headers.get("X-Gen2-Snapshot")
@@ -248,6 +272,10 @@ def create_gen2_admin_app(database, run_id, branch_id):
     if experimental:
         from beta_engine.experiment_gen2.active_read import mount
         mount(app, prefix, inspection, conflict)
+    elif selected_header.get("payload_schema_version") == NATIVE_SCHEMA:
+        from beta_engine.api.gen2_edition_drafts import mount
+
+        mount(app, prefix, _inspection_version, check_position)
 
     @app.get("/health")
     async def health():
@@ -275,9 +303,10 @@ def create_gen2_admin_app(database, run_id, branch_id):
         try:
             runtime = app.state.gen2
             async with inspection_lock():
-                return _consistent_inspection(runtime, app.state.edition_history, inspection)
+                view = _consistent_inspection(runtime, app.state.edition_history, inspection)
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
+        return _inspection_response(view)
 
     @app.post(prefix + "/preview")
     async def preview(request: Request, payload: CalendarTourCommand):
@@ -285,7 +314,15 @@ def create_gen2_admin_app(database, run_id, branch_id):
             runtime = app.state.gen2
             runtime._check_head()
             check_position(request)
-            return runtime.preview(payload)[0]
+            reviewed = runtime.preview(payload)[0]
+            if reviewed.get("run_id") != run_id or reviewed.get("branch_id") not in (branch_id, runtime.branch_id):
+                raise ValueError("Preview does not belong to the selected Run/Branch")
+            if reviewed["branch_id"] != branch_id:
+                # The signed sporting Preview has the inherited competition
+                # owner. Label only the response with the selected pointer;
+                # retain the exact internal fingerprint for Execute/replay.
+                reviewed = {**reviewed, "branch_id": branch_id, "sporting_branch_id": reviewed["branch_id"]}
+            return reviewed
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
 

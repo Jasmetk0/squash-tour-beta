@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {launch} from './phase6-chrome.mjs'
 
-const [origin, phase] = process.argv.slice(2)
+const [origin, phase, selection] = process.argv.slice(2)
 assert.match(origin ?? '', /^http:\/\/127\.0\.0\.1:[1-9][0-9]{3,4}$/)
 const name = phase.startsWith('tour-') ? 'Browser generated tour'
   : phase === 'manual-recover' ? 'Interrupted native creation' : 'Browser authored career'
@@ -15,6 +15,8 @@ const browser = await launch((kind, data) => {
 try {
   const expr = (code, ...args) => browser.evaluate('(' + code.toString() + ')(' + args.map(x => JSON.stringify(x)).join(',') + ')')
   const text = value => browser.until(value, () => expr(value => document.body?.innerText.includes(value), value), 20000)
+  const paragraph = value => browser.until(value, () => expr(value =>
+    [...document.querySelectorAll('p')].some(node => node.textContent === value), value), 20000)
   const click = (tag, value) => browser.until(value, () => expr((tag,value) => {
     const item = [...document.querySelectorAll(tag)].find(e => e.textContent.trim() === value)
     if (!item || item.matches(':disabled') || !item.checkVisibility()) return false
@@ -31,13 +33,24 @@ try {
     }, label), 20000)
     await browser.fill(value)
   }
+  const choose = (label, option) => browser.until(label + ': ' + option, () => expr((label, option) => {
+    const field = [...document.querySelectorAll('label')].find(l => l.firstChild?.textContent.trim() === label)?.control
+    const selected = [...(field?.options ?? [])].find(item => item.textContent.trim() === option)
+    if (!selected || field.disabled || !field.checkVisibility()) return false
+    field.value = selected.value
+    field.dispatchEvent(new Event('change', {bubbles:true}))
+    return true
+  }, label, option), 20000)
   async function visit(path) {
     await browser.navigate(origin + path)
     await browser.until('same-origin Admin', () => expr((url,path) =>
-      location.origin === url && location.pathname === path && document.readyState === 'complete', origin, path), 20000)
+      location.origin === url && location.pathname + location.search === path && document.readyState === 'complete', origin, path), 20000)
   }
 
-  await visit('/admin/runs/new')
+  await visit('/admin/runs/new?managed_browser_setup=1')
+  await browser.until('experimental Admin entry', () => expr(() => [...document.querySelectorAll('a')].some(
+    el => el.getAttribute('href') === '/admin/gen2')), 20000)
+  await browser.rendered()
   await expr(() => localStorage.setItem('squash-engine-language-v1', 'en'))
   await visit('/admin/runs/new')
   await click('a', 'Gen II careers (experimental)')
@@ -65,15 +78,69 @@ try {
     await click('button', 'Confirm and play match')
     await text('Rally log (')
     await click('button', 'Save career')
-    await text('Saved match')
+    await paragraph('Saved match')
     assert.equal(observed.filter(path => path.endsWith('/standalone-match/execute')).length, 3)
     assert.equal(observed.filter(path => path.endsWith('/standalone-match/save')).length, 2)
   } else if (phase === 'manual-reopen') {
     await click('a', 'Open ' + name)
     await text('Saved players: 2. Draft players: 2.')
-    await text('Saved match')
+    await paragraph('Saved match')
     await text('Rally log (')
     assert.deepEqual(observed, [])
+  } else if (phase === 'manual-roster-create' || phase === 'manual-roster-reopen') {
+    async function play(a, b) {
+      await choose('Player A', a + ' (CZE)')
+      await choose('Player B', b + ' (CZE)')
+      await click('button', 'Review match')
+      await text(a + ' : ' + b + ' · Seed')
+      await click('button', 'Confirm and play match')
+      await text('Unsaved result')
+      await click('button', 'Save career')
+      await paragraph('Saved match')
+    }
+    if (phase === 'manual-roster-create') {
+      await text('No native careers.')
+      await fill('Run name', name)
+      await click('button', 'Review career creation')
+      await click('button', 'Confirm career creation')
+      await click('a', 'Open newly created career')
+      await text('Saved players: 0. Draft players: 0.')
+      await addPlayer('Generated Alice')
+      await addPlayer('Generated Bea')
+      await addPlayer('Generated Cora')
+      await click('button', 'Save career')
+      await text('Saved players: 3. Draft players: 3.')
+      await choose('Player A', 'Generated Alice (CZE)')
+      await choose('Player B', 'Generated Alice (CZE)')
+      await text('Choose two different players.')
+      await play('Generated Alice', 'Generated Bea')
+      await text('Saved matches: 1.')
+      await click('button', 'Edit Generated Alice')
+      await fill('Player name', 'Renamed Alice')
+      await click('button', 'Review player change')
+      await click('button', 'Confirm player change')
+      await text('Renamed Alice (CZE)')
+      await text('Save the Working Draft before playing another match.')
+      await click('button', 'Save career')
+      await text('Career saved.')
+      await play('Renamed Alice', 'Generated Cora')
+      assert.equal(observed.filter(path => path.endsWith('/standalone-match/execute')).length, 6)
+      assert.equal(observed.filter(path => path.endsWith('/standalone-match/save')).length, 4)
+    } else await click('a', 'Open ' + name)
+    await text('Saved players: 3. Draft players: 3.')
+    await text('Saved matches: 2.')
+    await text('Generated Alice : Generated Bea')
+    await text('Renamed Alice : Generated Cora')
+    const before = observed.length
+    await click('button', 'View match 1')
+    await browser.until('old authoritative match details', () => expr(() => {
+      const title = [...document.querySelectorAll('h2,h3,h4')].find(node => node.textContent === 'Match result')
+      const detail = title?.closest('article')
+      return Boolean(detail?.querySelector('caption')?.textContent === 'Generated Alice : Generated Bea'
+        && detail.innerText.includes('Saved match'))
+    }), 20000)
+    assert.equal(observed.length, before, 'opening match history must not write')
+    if (phase === 'manual-roster-reopen') assert.deepEqual(observed, [])
   } else if (phase === 'manual-recover') {
     await click('button', 'Review pending creation for ' + name)
     assert.deepEqual(observed, [], 'selecting the persisted review must not write')
@@ -143,6 +210,56 @@ try {
       await click('button', head)
       await text(head + ' · S1 · W5')
     }
+  } else if (phase === 'tour-fork' || phase === 'tour-fork-reopen') {
+    await click('a', 'Open ' + name)
+    await text('S1 · W5 · Saved')
+    await paragraph('Played matches: 9')
+    if (phase === 'tour-fork') {
+      assert.match(selection ?? '', /^[A-Za-z0-9_-]{1,128}$/)
+      await click('button', 'Load Saved revisions')
+      await text('Saved HEAD')
+      await click('button', selection)
+      await click('button', 'Prepare a Fork from this revision')
+      await text('The source Branch and Viewer stay unchanged.')
+      assert.deepEqual(observed, [], 'selecting the revision and preparing the name must not write')
+      await click('button', 'Review Fork')
+      await paragraph('New Branch: Timeline 2')
+      assert.equal(observed.length, 1)
+      assert(observed[0].endsWith('/calendar-tour/fork/preview'))
+      await click('button', 'Confirm Fork')
+      await paragraph('The new Branch was saved. The source Branch did not change.')
+      await text('S1 · W5 · Saved')
+      assert.equal(observed.length, 2)
+      assert(observed[1].endsWith('/calendar-tour/fork/execute'))
+      await click('a', 'Open newly created Branch')
+      await text('S1 · W4 · Saved')
+      await text('Next slot 2 · Main draw')
+      await click('button', 'Review: Play slot')
+      await click('button', 'Execute tournament command')
+      await text('S1 · W4 · Working Draft')
+      await click('button', 'Save tournament career')
+    } else await click('a', 'Open Timeline 2')
+    await text('S1 · W4 · Saved')
+    await text('Next slot 3 · Main draw')
+    await paragraph('Played matches: 6')
+    if (phase === 'tour-fork-reopen') assert.deepEqual(observed, [])
+  } else if (phase === 'tour-restore' || phase === 'tour-restore-reopen') {
+    await click('a', 'Open ' + name)
+    if (phase === 'tour-restore') {
+      assert.match(selection ?? '', /^[A-Za-z0-9_-]{1,128}$/)
+      await click('button', 'Load Saved revisions')
+      await text('Saved HEAD')
+      await click('button', selection)
+      await click('button', 'Review Restore')
+      await text('Confirmation changes this Branch’s current state.')
+      assert.deepEqual(observed, [], 'history and Restore preview must be read-only')
+      await click('button', 'Confirm Restore of this Branch')
+      await text('Restore created a new Saved revision. The previous history is preserved.')
+      assert.equal(observed.length, 1)
+      assert(observed[0].endsWith('/calendar-tour/saved-revisions/' + selection + '/restore'))
+    } else assert.deepEqual(observed, [])
+    await text('S1 · W4 · Saved')
+    await text('Next slot 2 · Main draw')
   } else if (['tour-close-season', 'tour-season-reopen'].includes(phase)) {
     await click('a', 'Open ' + name)
     if (phase === 'tour-close-season') {
@@ -163,7 +280,7 @@ try {
     throw Error('Unsupported managed browser test phase')
   }
   assert(observed.every(path => path.startsWith('/admin/gen2/')), 'unexpected legacy write')
-  if (['manual-create', 'manual-reopen'].includes(phase)) {
+  if (['manual-create', 'manual-reopen', 'manual-roster-create', 'manual-roster-reopen'].includes(phase)) {
     const rallyLabel = await expr(() => [...document.querySelectorAll('summary')]
       .find(el => el.textContent.startsWith('Rally log'))?.textContent)
     assert(rallyLabel)
@@ -180,7 +297,7 @@ try {
       ?? [...document.querySelectorAll('p')].find(p => p.textContent.startsWith('Played matches:'))?.textContent
       ?? [...document.querySelectorAll('h2,h3,h4')].find(p => p.textContent.startsWith('Next slot 2'))?.textContent,
   }))
-  assert.match(result.exact_path, /^\/admin\/gen2\/run-[a-f0-9]+\/branch-[a-f0-9]+$/)
+  assert.match(result.exact_path, /^\/admin\/gen2\/run-[a-f0-9]+\/(?:branch|fork)-[a-f0-9]+$/)
   assert(result.saved && (result.result || phase === 'manual-recover'))
   console.log(JSON.stringify({...result, writes: observed.length}))
 } finally {

@@ -1,0 +1,86 @@
+"""Existing approved geometry adapted through a versioned local profile."""
+
+from pathlib import Path
+
+from tests.support.gen2_http import run_cli, save_request
+from tests.support.gen2_managed import call, create, route, serve_managed
+from tests.support.gen2_native_qmain import published_professionals
+
+SNAPSHOT = "X-Gen2-Managed-Snapshot"
+
+
+def _operate(client, url, key, action, *, data=None, edition_id=None):
+    state = call(client, "GET", url, 200)
+    raw = state.json()
+    cmd = {"action": action, "command_id": key, "expected_saved_head": raw["saved_head_revision_id"],
+           "expected_checkpoint_fingerprint": raw["checkpoint_fingerprint"],
+           "expected_tour_fingerprint": raw["tour_fingerprint"], "operator_label": "Admin",
+           "audit_reason": "Play reviewed second managed synthetic draw", "data": data or {},
+           "edition_id": edition_id, "seed": 231}
+    proof = call(client, "POST", url + "/preview", 200, data=cmd, snapshot=state.headers[SNAPSHOT]).json()
+    response = call(client, "POST", url + "/execute", 201, snapshot=state.headers[SNAPSHOT], data={
+        "command": proof["command"], "expected_preview_fingerprint": proof["preview_fingerprint"],
+        "explicit_confirmation": True,
+    })
+    return response.json()
+
+
+def _save(client, url):
+    draft = call(client, "GET", url, 200)
+    call(client, "POST", url + "/save", 201, data=save_request(draft.json()), snapshot=draft.headers[SNAPSHOT])
+    return call(client, "GET", url, 200).json()
+
+
+def test_preserves_previous_admission_hash_and_plays_second_managed_draw(tmp_path):
+    with serve_managed(tmp_path / "owned") as (client, _, __):
+        capabilities = call(client, "GET", "/admin/gen2/capabilities", 200).json()["profiles"]
+        versions = {row["id"]: row for row in capabilities}
+        old = versions["synthetic-w52-w4-v1"]
+        assert old["source_fingerprint"] == "bbc1c3386bcf423afc6d120c7aa20925fd861f448d77674b28a83f6c0a3a3f2c"
+        initial = call(client, "POST", "/admin/gen2/runs/preview", 200,
+                       data={"display_name": "Přesný předchozí profil", "profile_id": old["id"]}).json()
+        assert initial["preview_fingerprint"] == "da8e2d39be738c92257d033fee3c0036706829e89c324d79e6ee29b0bf420682"
+        new = versions["synthetic-w52-two-round-q-v1"]
+        assert new["profile_schema"] == "managed_tour_profile.v1" and new["source_fingerprint"] != old["source_fingerprint"]
+        run = create(client, "Dvoukolová kvalifikace", new["id"], "versioned-profile")
+        url = route(run, "calendar-tour")
+        _operate(client, url, "w2", "transition")
+        saved = _save(client, url)
+        entrants = published_professionals(saved)[:new["entry_count"]]
+        assert len(entrants) == 7
+        edition = new["edition_id"]
+        _operate(client, url, "draw-review", "create-edition", data={
+            "schema_version": new["adoption_schema"], "edition_id": edition, "player_ids": entrants,
+        })
+        _save(client, url)
+        for week in (3, 4):
+            _operate(client, url, f"w{week}", "transition")
+            _save(client, url)
+        for slot, expected in enumerate((2, 1, 2, 1), 1):
+            result = _operate(client, url, f"slot-{slot}", "next-slot")
+            assert result["slot"] == slot and len(result["match_ids"]) == expected
+        _save(client, url)
+        _operate(client, url, "confirmed-result", "confirm-result", edition_id=edition)
+        _save(client, url)
+        _operate(client, url, "w5", "transition")
+        published = _save(client, url)
+        evidence = published["edition_evidence"][edition]
+        assert len(evidence["matches"]) == 6 and len(evidence["results"]) == 7
+        assert all(m["rally_count"] > 0 for m in evidence["matches"])
+        winner = next(m["winner_player_id"] for m in evidence["matches"] if m["slot"] == 2)
+        assert any(winner in {m["player_a_id"], m["player_b_id"]} for m in evidence["matches"] if m["slot"] == 3)
+        read = url + "/saved-revisions/" + published["saved_head_revision_id"] + "/ranking"
+        ranking = call(client, "GET", read, 200).json()
+        expected = published["state"]["rankings"][-1]
+        assert ranking["ranking_week"] == expected["week"]
+        assert [(r["player_id"], r["rank"], r["points"]) for r in ranking["rows"]] == [
+            (r["player_id"], r["rank"], r["points"]) for r in expected["rows"]
+        ]
+        call(client, "GET", url + "/saved-revisions/unknown/ranking", 409)
+    with serve_managed(tmp_path / "owned") as (client, _, __):
+        cold = call(client, "GET", url, 200).json()
+        assert cold == {**published, "draft_version": 0}
+    (database,) = Path(tmp_path / "owned").rglob("career.sqlite")
+    result = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
+    assert result["anchor"] == "not-used" and result["steps"] == 10
+    assert result["head"] == published["saved_head_revision_id"]

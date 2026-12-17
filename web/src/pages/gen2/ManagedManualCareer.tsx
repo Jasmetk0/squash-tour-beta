@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
 import {
-  executeManagedManual, inspectManagedManual, previewManagedManual, saveManagedManual,
-  type ManualResult, type ManualReview, type ManualView,
+  executeManagedManual, inspectManagedManual, inspectManagedManualMatch, previewManagedManual, saveManagedManual,
+  type ManualMatchSummary, type ManualPlayer, type ManualResult, type ManualReview, type ManualView,
 } from '../../api/gen2Managed'
 import { newCommandId } from '../../admin/branchSimulation'
 import { SectionCard } from '../../components/RunScopedUi'
@@ -10,6 +10,7 @@ import { useLanguage } from '../../i18n/LanguageContext'
 import { useManagedOperation } from './managedOperation'
 
 type AuthoredPlayer = {name: string; country: string; birthYear: string; birthWeek: string; technique: string}
+type PlayerEdit = { original: ManualPlayer; name: string; technique: string }
 const firstPlayer = (): AuthoredPlayer => ({name: '', country: 'CZE', birthYear: '1976', birthWeek: '1', technique: '80'})
 
 const whole = (raw: string, minimum: number, maximum: number) =>
@@ -69,45 +70,79 @@ function MatchResult({ result, signed, names, cs }: {
   </SectionCard>
 }
 
+function historicalNames(row: ManualMatchSummary): Map<string, string> {
+  return new Map([[row.player_a_id,row.player_a_name],[row.player_b_id,row.player_b_name]])
+}
+
 export function ManagedManualCareer({ run, branch }: {run: string; branch: string}): JSX.Element {
   const cs = useLanguage().language === 'cs'
   const operation = useManagedOperation()
   const [view, setView] = useState<ManualView>()
   const [player, setPlayer] = useState<AuthoredPlayer>(firstPlayer)
+  const [edit, setEdit] = useState<PlayerEdit>()
+  const [pair, setPair] = useState<readonly [string,string]>(['',''])
   const [seed, setSeed] = useState('777')
   const [review, setReview] = useState<ManualReview>()
   const [attempted, setAttempted] = useState(false)
   const [notice, setNotice] = useState<string>()
+  const [detail, setDetail] = useState<{row:ManualMatchSummary; result:ManualResult}>()
+  const [shown, setShown] = useState(25)
 
   function refresh() {
     void operation.run(signal => inspectManagedManual(run, branch, signal), next => {
-      setView(next); setReview(undefined); setAttempted(false); setNotice(undefined)
-    }, () => { setView(undefined); setReview(undefined); setAttempted(false); setNotice(undefined) })
+      setView(next); setReview(undefined); setAttempted(false); setNotice(undefined); setEdit(undefined); setDetail(undefined)
+    }, () => { setView(undefined); setReview(undefined); setAttempted(false); setNotice(undefined); setEdit(undefined); setDetail(undefined) })
   }
 
   useEffect(refresh, [run, branch])
 
-  function change(key: keyof AuthoredPlayer, value: string) {
-    setPlayer(input => ({...input, [key]: value}))
-    setReview(undefined)
-    setNotice(undefined)
-    operation.clearError()
+  function resetReview() {
+    setReview(undefined); setNotice(undefined); operation.clearError()
   }
 
+  function change(key: keyof AuthoredPlayer, value: string) {
+    setPlayer(input => ({...input, [key]: value}))
+    resetReview()
+  }
+
+  const atDraftLimit = Boolean(view && view.draft_version >= 128)
   function reviewPlayer() {
-    if (!view || review || view.draft.players.length >= 2 || !validPlayer(player)) return
+    if (!view || review || edit || atDraftLimit || !validPlayer(player)) return
     const id = newCommandId()
-    void operation.run(signal => previewManagedManual(view, 'add-player', id, playerIntent(player, id), signal), setReview)
+    void operation.run(signal => previewManagedManual(view, 'add-roster-player', id, playerIntent(player, id), signal), setReview)
+  }
+
+  function editPlayer(original: ManualPlayer) {
+    if (typeof original.attributes?.technique !== 'number' || attempted || review) return
+    setEdit({original, name:original.name, technique:String(original.attributes.technique)})
+    resetReview()
+  }
+  const editValid = Boolean(edit?.name.trim() && edit.name.trim().length <= 120 && whole(edit.technique,1,99)
+    && (edit.name.trim() !== edit.original.name || Number(edit.technique) !== edit.original.attributes?.technique))
+  function reviewEdit() {
+    if (!view || !edit || !editValid || review || atDraftLimit) return
+    // Preserve the rest of the authored DTO exactly, including its provenance
+    // and hidden attributes. Historical match records are never rewritten.
+    const revised = {...edit.original, name:edit.name.trim(),
+      attributes:{...edit.original.attributes, technique:Number(edit.technique)}}
+    void operation.run(signal => previewManagedManual(view, 'update-roster-player', newCommandId(), {player:revised}, signal), setReview)
   }
 
   const dirty = Boolean(view?.draft_version)
-  const canMatch = view?.saved.players.length === 2 && !dirty && view.draft.match === null
+  const roster = view?.saved.players ?? []
+  const participant = (id: string, side: number) => roster.find(row => row.player_id === id)
+    ?? (roster.length === 2 ? roster[side] : undefined)
+  const left = participant(pair[0],0), right = participant(pair[1],1)
+  const canMatch = roster.length >= 2 && !dirty && left && right && left.player_id !== right.player_id
   const matchSeedValid = whole(seed, 0, Number.MAX_SAFE_INTEGER)
+  function changeParticipant(side: 0 | 1, value: string) {
+    setPair(before => side === 0 ? [value,before[1]] : [before[0],value])
+    resetReview()
+  }
   function reviewMatch() {
-    if (!view || review || !canMatch || !matchSeedValid) return
-    const [a, b] = view.saved.players
-    void operation.run(signal => previewManagedManual(view, 'simulate', newCommandId(), {
-      player_a_id: a.player_id, player_b_id: b.player_id, seed: Number(seed),
+    if (!view || review || !canMatch || !matchSeedValid || edit) return
+    void operation.run(signal => previewManagedManual(view, 'play-exhibition', newCommandId(), {
+      player_a_id: left.player_id, player_b_id: right.player_id, seed: Number(seed),
     }, signal), setReview)
   }
 
@@ -118,7 +153,9 @@ export function ManagedManualCareer({ run, branch }: {run: string; branch: strin
       setView(next)
       setReview(undefined)
       setAttempted(false)
-      if (review.command.action === 'add-player') setPlayer(firstPlayer())
+      setDetail(undefined)
+      if (review.command.action === 'add-roster-player') setPlayer(firstPlayer())
+      if (review.command.action === 'update-roster-player') setEdit(undefined)
       setNotice(cs ? 'Změna je v pracovní verzi. Uložte ji do kariéry.' : 'Change is in the Working Draft. Save it to the career.')
     })
   }
@@ -127,14 +164,36 @@ export function ManagedManualCareer({ run, branch }: {run: string; branch: strin
     if (!view || !dirty || review || attempted) return
     void operation.run(signal => saveManagedManual(view, signal), saved => {
       setView(saved)
+      setEdit(undefined)
       setNotice(cs ? 'Kariéra uložena.' : 'Career saved.')
     }, () => {
       // Save does not have a command key; its scope is an exact CAS. Do not
       // try it again against an unconfirmed response. Read the actual HEAD.
-      setView(undefined)
+      setView(undefined); setEdit(undefined); setDetail(undefined)
       setNotice(cs ? 'Před dalším uložením načtěte skutečný stav.' : 'Reload the actual state before saving again.')
     })
   }
+
+  function readMatch(row: ManualMatchSummary) {
+    if (!view || review || attempted) return
+    setDetail(undefined)
+    if (view.draft.history_kind === 'single-match' && view.draft.match?.result.match_id === row.match_id) {
+      setDetail({row, result:view.draft.match.result})
+      return
+    }
+    void operation.run(signal => inspectManagedManualMatch(view, row, signal), result => setDetail({row, result}))
+  }
+
+  const latest = view?.draft.matches[view.draft.matches.length - 1]
+  const shownResult = detail ?? (view?.draft.match && latest ? {row:latest, result:view.draft.match.result} : undefined)
+  const savedMatch = (row: ManualMatchSummary) => Boolean(view?.saved.matches.some(match => match.match_id === row.match_id))
+  const storedCount = view?.draft.matches.length ?? 0
+  const visibleFrom = Math.max(0, storedCount - shown)
+  const ambiguousName = (player: ManualPlayer) => view?.draft.players.some(other => other.name === player.name && other.player_id !== player.player_id)
+  const playerName = (player: ManualPlayer) => ambiguousName(player) ? `${player.name} [${player.player_id}]` : player.name
+  const isMatchReview = review?.command.action === 'play-exhibition'
+  const isEditReview = review?.command.action === 'update-roster-player'
+  const reviewedPlayer = review?.command.data.player as ManualPlayer | undefined
 
   return <>
     <p>Run <code>{run}</code> · Branch <code>{branch}</code></p>
@@ -146,9 +205,32 @@ export function ManagedManualCareer({ run, branch }: {run: string; branch: strin
       <p>{cs ? 'Uložená revize' : 'Saved revision'} <code>{view.saved_head_revision_id}</code> · {dirty ? 'Working Draft' : 'Saved'}</p>
       <SectionCard title={cs ? 'Soupiska' : 'Roster'}>
         <p>{cs ? 'Uložení hráči' : 'Saved players'}: {view.saved.players.length}. {cs ? 'Hráči v pracovní verzi' : 'Draft players'}: {view.draft.players.length}.</p>
-        <ul>{view.draft.players.map(item => <li key={item.player_id}>{item.name} ({item.country_code})</li>)}</ul>
-        {view.draft.players.length < 2 && <form onSubmit={event => {event.preventDefault(); reviewPlayer()}}>
-          <fieldset disabled={operation.busy || attempted}>
+        <ul>{view.draft.players.map(item => <li key={item.player_id}>{playerName(item)} ({item.country_code}){' '}
+          {typeof item.attributes?.technique === 'number' && <button type="button"
+            disabled={operation.busy || attempted || Boolean(review) || atDraftLimit} onClick={() => editPlayer(item)}>
+            {cs ? 'Upravit' : 'Edit'} {playerName(item)}</button>}
+        </li>)}</ul>
+        {atDraftLimit && <p>{cs ? 'Uložte rozpracované změny, abyste mohli přidávat další.' : 'Save this batch of changes before adding more.'}</p>}
+        {edit ? <form onSubmit={event => {event.preventDefault(); reviewEdit()}}>
+          <fieldset disabled={operation.busy || attempted || Boolean(review)}>
+            <legend>{cs ? 'Upravit soupeře' : 'Edit authored player'}: {edit.original.name}</legend>
+            <label>{cs ? 'Jméno hráče' : 'Player name'}
+              <input value={edit.name} maxLength={120} required onChange={event => {
+                setEdit({...edit,name:event.target.value}); resetReview()
+              }}/>
+            </label>
+            <label>{cs ? 'Technika' : 'Technique'}
+              <input type="number" value={edit.technique} min={1} max={99} required onChange={event => {
+                setEdit({...edit,technique:event.target.value}); resetReview()
+              }}/>
+            </label>
+            <p>{cs ? 'Upravené údaje platí pro další zápasy. Uložené zápasy se nepřepíšou.'
+              : 'These changes apply to future matches. Existing match records are not overwritten.'}</p>
+            <button type="submit" disabled={!editValid || atDraftLimit}>{cs ? 'Zkontrolovat změnu hráče' : 'Review player change'}</button>{' '}
+            <button type="button" onClick={() => {setEdit(undefined); resetReview()}}>{cs ? 'Zrušit úpravu' : 'Cancel edit'}</button>
+          </fieldset>
+        </form> : <form onSubmit={event => {event.preventDefault(); reviewPlayer()}}>
+          <fieldset disabled={operation.busy || attempted || Boolean(review) || atDraftLimit}>
             <legend>{cs ? 'Ručně přidat hráče' : 'Add an authored player'}</legend>
             <label>{cs ? 'Jméno hráče' : 'Player name'}
               <input value={player.name} maxLength={120} required onChange={event => change('name', event.target.value)} />
@@ -165,33 +247,42 @@ export function ManagedManualCareer({ run, branch }: {run: string; branch: strin
             <label>{cs ? 'Technika' : 'Technique'}
               <input type="number" value={player.technique} min={1} max={99} required onChange={event => change('technique', event.target.value)} />
             </label>
-            <button type="submit" disabled={!validPlayer(player) || Boolean(review)}>{cs ? 'Zkontrolovat hráče' : 'Review player'}</button>
+            <button type="submit" disabled={!validPlayer(player)}>{cs ? 'Zkontrolovat hráče' : 'Review player'}</button>
           </fieldset>
         </form>}
       </SectionCard>
-      {canMatch && <SectionCard title={cs ? 'Samostatný zápas' : 'Standalone match'}>
-        <p>{view.saved.players[0].name} : {view.saved.players[1].name}</p>
+      {roster.length >= 2 && <SectionCard title={cs ? 'Samostatný zápas' : 'Standalone match'}>
+        {[0,1].map(side => <label key={side}>{side === 0 ? (cs ? 'Hráč A' : 'Player A') : (cs ? 'Hráč B' : 'Player B')}
+          <select value={participant(pair[side],side)?.player_id ?? ''} disabled={operation.busy || attempted || Boolean(review) || Boolean(edit) || dirty}
+            onChange={event => changeParticipant(side === 0 ? 0 : 1, event.target.value)}>
+            {roster.length > 2 && <option value="">{cs ? 'Vyberte hráče' : 'Choose a player'}</option>}
+            {roster.map(item => <option value={item.player_id} key={item.player_id}>{playerName(item)} ({item.country_code})</option>)}
+          </select>
+        </label>)}
+        {left && right && left.player_id === right.player_id && <p>{cs ? 'Vyberte dva různé hráče.' : 'Choose two different players.'}</p>}
+        {dirty && <p>{cs ? 'Před dalším zápasem uložte pracovní změny.' : 'Save the Working Draft before playing another match.'}</p>}
         <label>{cs ? 'Seed zápasu' : 'Match seed'}
-          <input type="number" min={0} value={seed} disabled={operation.busy || attempted}
-            onChange={event => {setSeed(event.target.value); setReview(undefined); operation.clearError()}} />
+          <input type="number" min={0} value={seed} disabled={operation.busy || attempted || Boolean(review) || Boolean(edit) || dirty}
+            onChange={event => {setSeed(event.target.value); resetReview()}} />
         </label>
-        <button type="button" disabled={!matchSeedValid || operation.busy || Boolean(review)} onClick={reviewMatch}>
+        <button type="button" disabled={!canMatch || !matchSeedValid || operation.busy || Boolean(review) || Boolean(edit)} onClick={reviewMatch}>
           {cs ? 'Zkontrolovat zápas' : 'Review match'}
         </button>
       </SectionCard>}
       {review && <SectionCard title={cs ? 'Kontrola příkazu' : 'Command review'}>
-        {review.command.action === 'add-player' ? <>
-          <p>{player.name.trim()} · {player.country} · {player.birthYear}/W{player.birthWeek} · {cs ? 'Technika' : 'Technique'} {player.technique}</p>
+        {isMatchReview ? <p>{left && playerName(left)} : {right && playerName(right)} · Seed {String(review.command.data.seed)}</p> : <>
+          <p>{reviewedPlayer?.name} · {reviewedPlayer?.country_code} · {cs ? 'Technika' : 'Technique'} {String(reviewedPlayer?.attributes?.technique)}</p>
           <details>
             <summary>{cs ? 'Přesné zadané hodnoty (testovací profil)' : 'Exact authored values (exhibition profile)'}</summary>
             <pre>{JSON.stringify(review.command.data.player, null, 2)}</pre>
           </details>
-        </> : <p>{view.saved.players.map(item => item.name).join(' : ')} · Seed {seed}</p>}
+        </>}
         {attempted && operation.error && <p>{cs
           ? 'Příkaz nebyl potvrzen. Zopakujte stejný příkaz nebo načtěte stav.'
           : 'The command is unconfirmed. Retry exactly this command or reload the actual state.'}</p>}
-        <button type="button" disabled={operation.busy} onClick={accept}>{review.command.action === 'add-player'
-          ? (cs ? 'Potvrdit hráče' : 'Confirm player') : (cs ? 'Potvrdit a odehrát zápas' : 'Confirm and play match')}</button>{' '}
+        <button type="button" disabled={operation.busy} onClick={accept}>{isMatchReview
+          ? (cs ? 'Potvrdit a odehrát zápas' : 'Confirm and play match') : isEditReview
+            ? (cs ? 'Potvrdit změnu hráče' : 'Confirm player change') : (cs ? 'Potvrdit hráče' : 'Confirm player')}</button>{' '}
         {!attempted && <button type="button" disabled={operation.busy} onClick={() => setReview(undefined)}>
           {cs ? 'Zrušit kontrolu příkazu' : 'Cancel command review'}
         </button>}
@@ -199,8 +290,29 @@ export function ManagedManualCareer({ run, branch }: {run: string; branch: strin
       <button type="button" disabled={!dirty || operation.busy || Boolean(review)} onClick={save}>
         {cs ? 'Uložit kariéru' : 'Save career'}
       </button>
-      {view.draft.match && <MatchResult result={view.draft.match.result} signed={view.saved.match !== null}
-        names={new Map(view.draft.players.map(item => [item.player_id, item.name]))} cs={cs} />}
+      {storedCount > 0 && <SectionCard title={cs ? 'Historie samostatných zápasů' : 'Exhibition match history'}>
+        <p>{cs ? 'Uložené zápasy' : 'Saved matches'}: {view.saved.matches.length}.</p>
+        {visibleFrom > 0 && <button type="button" onClick={() => setShown(count => count + 25)}>
+          {cs ? 'Zobrazit starší zápasy' : 'Show earlier matches'}
+        </button>}
+        <table>
+          <thead><tr><th scope="col">#</th><th scope="col">{cs ? 'Hráči' : 'Players'}</th>
+            <th scope="col">{cs ? 'Skóre' : 'Score'}</th><th scope="col">{cs ? 'Vítěz' : 'Winner'}</th>
+            <th scope="col">{cs ? 'Výměny' : 'Rallies'}</th><th scope="col">{cs ? 'Stav' : 'Status'}</th></tr></thead>
+          <tbody>{view.draft.matches.slice(visibleFrom).map((match, index) => {
+            const status = savedMatch(match) ? 'Saved' : 'Working Draft'
+            return <tr key={match.match_id}>
+              <td><button type="button" disabled={operation.busy || Boolean(review) || attempted} onClick={() => readMatch(match)}>
+                {cs ? 'Prohlédnout zápas' : 'View match'} {visibleFrom + index + 1}</button></td>
+              <td>{match.player_a_name} : {match.player_b_name}</td>
+              <td>{match.sets_won[match.player_a_id]}:{match.sets_won[match.player_b_id]}</td>
+              <td>{historicalNames(match).get(match.winner_player_id)}</td><td>{match.rally_count}</td><td>{status}</td>
+            </tr>
+          })}</tbody>
+        </table>
+      </SectionCard>}
+      {shownResult && <MatchResult key={shownResult.row.match_id} result={shownResult.result} signed={savedMatch(shownResult.row)}
+        names={historicalNames(shownResult.row)} cs={cs} />}
     </>}
   </>
 }

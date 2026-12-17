@@ -1,33 +1,57 @@
-"""Bounded name-only native Run and one manually authored exhibition.
+"""Name-only native Run and versioned, manually authored exhibitions.
 
 This mode shares the L5 store, revisions, branch pointer, draft chain and
 content addressing. It does not create Tour or World authority as a side effect.
 """
 
-from contextlib import closing, contextmanager
 import os
+from contextlib import closing, contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Literal
 
 from pydantic import Field, StrictBool, StrictInt, model_validator
 
-from beta_engine.application.standalone_match_service import StandaloneMatchService
+from beta_engine.application.manual_exhibition_player import authored_exhibition_player
 from beta_engine.core import DeterministicRng
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.matches.match_engine import MatchEngine
-from beta_engine.domain.matches.models import MatchContext, MatchParticipantContext, MatchResult
+from beta_engine.domain.matches.models import (
+    MatchContext,
+    MatchParticipantContext,
+    MatchResult,
+)
 from beta_engine.domain.players.calendar_engine_player import calendar_engine_player
 from beta_engine.domain.players.initial_pool import CustomInitialPoolPlayerCreate
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_containers import (
-    INITIAL_BRANCH_DISPLAY_NAME, WORKING_RUN_STATUS, normalize_run_display_name,
+    INITIAL_BRANCH_DISPLAY_NAME,
+    WORKING_RUN_STATUS,
+    normalize_run_display_name,
 )
 from beta_engine.experiment_gen2.l5store import (
-    EMPTY_CREATION, EMPTY_SAVE, EMPTY_SCHEMA, HEADER_L5, L5Store,
+    EMPTY_CREATION,
+    EMPTY_SAVE,
+    EMPTY_SCHEMA,
+    HEADER_L5,
+    L5Store,
 )
 from beta_engine.experiment_gen2.ledger import (
-    GENESIS, G2ConflictError, G2IntegrityError, draft_link_of, sha, u_text,
+    GENESIS,
+    G2ConflictError,
+    G2IntegrityError,
+    draft_link_of,
+    sha,
+    u_text,
+)
+from beta_engine.experiment_gen2.native_roster import (
+    MAX_DRAFT_COMMANDS,
+    ROSTER_ACTIONS,
+    ROSTER_SCHEMA,
+    ManualRosterState,
+    match_summary,
+    play_roster_match,
+    reference,
 )
 
 CONTENT_KEY = "manual_standalone"
@@ -66,12 +90,12 @@ class ManualState(FrozenInput):
 
 class ManualPosition(FrozenInput):
     expected_saved_head: str = Field(min_length=1, max_length=128)
-    expected_draft_version: StrictInt = Field(ge=0, le=3)
+    expected_draft_version: StrictInt = Field(ge=0, le=MAX_DRAFT_COMMANDS)
     expected_draft_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
 class ManualCommand(ManualPosition):
-    action: Literal["add-player", "simulate"]
+    action: Literal["add-player", "simulate", "add-roster-player", "update-roster-player", "play-exhibition"]
     command_id: str = Field(min_length=1, max_length=100)
     data: dict
 
@@ -116,6 +140,12 @@ def _opening(name):
     }
 
 
+def _state_summary(state):
+    return {"state": _digest(_dump(state)), "mode": (
+        ROSTER_SCHEMA if isinstance(state, ManualRosterState) else EMPTY_SCHEMA
+    )}
+
+
 def _revision(origin, sequence, state, steps, parent):
     creation = parent is None
     kind = EMPTY_CREATION if creation else EMPTY_SAVE
@@ -132,7 +162,7 @@ def _revision(origin, sequence, state, steps, parent):
         "parent_revision_id": parent_id, "parent_root": parent_root,
         "kind": kind, "top": {"native_manual_origin": origin_root},
         "components": {} if creation else {CONTENT_KEY: state_root},
-        "summary": _digest({"state": state_root, "mode": EMPTY_SCHEMA}),
+        "summary": _digest(_state_summary(state)),
         "steps": steps,
         "change_summary": {"kind": kind, **({"native_manual_origin": origin} if creation else {})},
         # An empty/exhibition-only Run is neither a Tour nor its checkpoint.
@@ -149,17 +179,26 @@ def _transaction(store):
         store.assert_same_file()
         store.db.execute("COMMIT")
     except BaseException:
-        store.db.execute("ROLLBACK")
+        # SQLITE_FULL and certain I/O faults can roll back automatically.
+        # Preserve the original storage fault for the HTTP recovery contract.
+        if store.db.in_transaction:
+            store.db.execute("ROLLBACK")
         raise
 
 
-def _write(store, origin, state, requests, parent, sequence):
+def _write(store, origin, state, requests, parent, sequence, records=None):
+    if isinstance(state, ManualRosterState):
+        # The roster state signs one digest per exhibition. Write only records
+        # not reachable before this Save; historical results are not duplicated.
+        for item, record in (records or {}).items():
+            if store.put_blob(u_text(_dump(record))) != item:
+                raise G2IntegrityError("Manual exhibition does not match its stored reference")
     steps = [store.put_blob(u_text(_dump(request))) for request in requests]
     header = _revision(origin, sequence, state, steps, parent)
     store.put_blob(u_text(origin))
     if parent is not None:
         store.put_blob(u_text(_dump(state)))
-    store.put_blob(u_text({"state": _digest(_dump(state)), "mode": EMPTY_SCHEMA}))
+    store.put_blob(u_text(_state_summary(state)))
     root = store.put_revision(header)
     store.move_branch(origin["run_id"], origin["branch_id"], header["revision_id"], root, expected=parent)
     return header["revision_id"], root
@@ -201,13 +240,13 @@ def _position(position, head, version, state):
 def _manual_player(player, roster, seed):
     if player.created_for_season != "2000/2001":
         raise ValueError("Manual exhibition starts in the default empty Run time frame")
-    # Reuse the stock service's pure authoring projection, never its repository.
-    return StandaloneMatchService._manual_player_to_active(
+    # Use the shared pure authoring projection, never a stock repository.
+    return authored_exhibition_player(
         player, workspace_fingerprint=_digest([_dump(p) for p in roster]), seed=seed,
     )
 
 
-def _apply(origin, saved_head, draft, signed, command):
+def _apply_v1(origin, saved_head, draft, signed, command):
     if draft.match is not None:
         raise ValueError("This bounded Run already has a standalone match")
     if command.action == "add-player":
@@ -245,15 +284,58 @@ def _apply(origin, saved_head, draft, signed, command):
     ))
 
 
+def _apply_roster(origin, saved_head, draft, signed, command):
+    # The first explicit v2 action lifts only the previous v1 state into
+    # a new revision. The original signed v1 result remains byte-for-byte.
+    records = () if isinstance(draft, ManualRosterState) or draft.match is None else (draft.match,)
+    state = draft if isinstance(draft, ManualRosterState) else ManualRosterState(
+        players=draft.players, match_refs=tuple(reference(match) for match in records),
+    )
+
+    if command.action in {"add-roster-player", "update-roster-player"}:
+        player = PlayerIntent.model_validate(command.data).player
+        if not player.player_id or len(player.player_id) > 128:
+            raise ValueError("An authored player requires a nonempty stable player ID")
+        by_id = {entry.player_id: i for i, entry in enumerate(state.players)}
+        index = by_id.get(player.player_id)
+        if command.action == "add-roster-player":
+            if index is not None:
+                raise ValueError("This authored player ID already exists in the roster")
+            roster = (*state.players, player)
+        else:
+            if index is None:
+                raise ValueError("Only an existing authored player can be updated")
+            if player == state.players[index]:
+                raise ValueError("No authored player values changed")
+            roster = (*state.players[:index], player, *state.players[index + 1:])
+        _manual_player(player, (player,), 0)
+        return ManualRosterState(players=roster, match_refs=state.match_refs), records
+
+    if state.players != signed.players:
+        raise ValueError("Save the reviewed roster before simulating")
+    intent = MatchIntent.model_validate(command.data)
+    match = play_roster_match(origin, saved_head, command.command_id, intent, signed, _manual_player)
+    return ManualRosterState(players=state.players, match_refs=(*state.match_refs, reference(match))), (*records, match)
+
+
 def _review(origin, head, root, version, state, signed, command):
     _position(command, head, version, state)
-    proposed = _apply(origin, head, state, signed, command)
+    if version >= MAX_DRAFT_COMMANDS:
+        raise G2ConflictError("Save the Working Draft before reviewing more authored commands")
+    if command.action in ROSTER_ACTIONS:
+        proposed, records = _apply_roster(origin, head, state, signed, command)
+        scope = ROSTER_SCHEMA
+    else:
+        if isinstance(state, ManualRosterState):
+            raise G2ConflictError("This roster requires versioned exhibition commands")
+        proposed, records = _apply_v1(origin, head, state, signed, command), ()
+        scope = EMPTY_SCHEMA
     fingerprint = _digest({
-        "scope": EMPTY_SCHEMA, "run_id": origin["run_id"], "branch_id": origin["branch_id"],
+        "scope": scope, "run_id": origin["run_id"], "branch_id": origin["branch_id"],
         "saved_head": head, "saved_root": root, "command": _dump(command),
         "proposed_state": _digest(_dump(proposed)),
     })
-    return proposed, fingerprint
+    return proposed, fingerprint, records
 
 
 def _receipt(request, head, version, state):
@@ -264,16 +346,17 @@ def _receipt(request, head, version, state):
     }
 
 
-def _replay_one(origin, head, root, signed, state, request, version, receipts):
+def _replay_one(origin, head, root, signed, state, request, version, receipts, records):
     if not request.explicit_confirmation:
         raise G2IntegrityError("Manual command approval was not explicit")
     command_id = request.command.command_id
     if command_id in receipts:
         raise G2IntegrityError("Committed or recovered command ID is not unique")
-    proposed, proof = _review(origin, head, root, version, state, signed, request.command)
+    proposed, proof, new_records = _review(origin, head, root, version, state, signed, request.command)
     if request.preview_fingerprint != proof:
         raise G2IntegrityError("Reviewed manual command proof does not match replay")
     receipts[command_id] = (request, _receipt(request, head, version + 1, proposed))
+    records.update((reference(match).digest, match) for match in new_records)
     return proposed
 
 
@@ -292,35 +375,41 @@ def _read_saved(store, run_id, branch_id):
     ):
         raise G2IntegrityError("Native manual opening has a foreign identity")
     signed = ManualState()
-    receipts = {}
+    receipts, records = {}, {}
     parent = None
     for sequence, (head, root, header) in enumerate(chain, 1):
         steps = header["steps"]
-        if not isinstance(steps, list) or len(steps) > 3 or (sequence == 1) != (steps == []):
+        if not isinstance(steps, list) or len(steps) > MAX_DRAFT_COMMANDS or (sequence == 1) != (steps == []):
             raise G2IntegrityError("Native manual revision has an invalid command batch")
-        proposed = signed
+        proposed, new_records = signed, {}
         for version, digest in enumerate(steps):
             raw = store.get_blob(digest)
             request = ManualExecute.model_validate_json(raw)
             if raw != u_text(_dump(request)):
                 raise G2IntegrityError("Native manual request is not canonical")
-            proposed = _replay_one(origin, *parent, signed, proposed, request, version, receipts)
+            proposed = _replay_one(origin, *parent, signed, proposed, request, version, receipts, new_records)
+        if not isinstance(proposed, ManualRosterState) and len(steps) > 3:
+            raise G2IntegrityError("Native manual v1 revision has an invalid command batch")
         expected = _revision(origin, sequence, proposed, steps, parent)
         if header != expected or root != _digest(expected):
             raise G2IntegrityError("Native manual revision differs from independent replay")
         summary = store.get_json(header["summary"])
-        if summary != {"state": _digest(_dump(proposed)), "mode": EMPTY_SCHEMA}:
+        if summary != _state_summary(proposed):
             raise G2IntegrityError("Native manual summary differs from independent replay")
         if parent is not None and store.get_blob(header["components"][CONTENT_KEY]) != u_text(_dump(proposed)):
             raise G2IntegrityError("Native manual state differs from independent replay")
+        for digest, match in new_records.items():
+            if store.get_blob(digest) != u_text(_dump(match)):
+                raise G2IntegrityError("Native manual exhibition differs from independent replay")
+        records.update(new_records)
         signed, parent = proposed, (head, root)
     if store.branch_head(run_id, branch_id) != bound:
         raise G2ConflictError("Saved HEAD changed during independent replay")
-    return origin, signed, receipts, len(chain), bound, initial_id
+    return origin, signed, receipts, records, len(chain), bound, initial_id
 
 
 def audit_manual(store, run_id, branch_id):
-    _, _, receipts, sequence, (head, root), initial = _read_saved(store, run_id, branch_id)
+    _, _, receipts, _, sequence, (head, root), initial = _read_saved(store, run_id, branch_id)
     return {"head": head, "root": root, "started_at": initial, "steps": len(receipts),
             "revisions": sequence - 1, "anchor": "not-used"}
 
@@ -330,10 +419,11 @@ class ManualRuntime:
 
     def __init__(self, store, run_id, branch_id):
         self.store, self.run_id, self.branch_id = store, run_id, branch_id
-        self.origin, self.signed, self.receipts, self.sequence, self.head, _ = _read_saved(
+        self.origin, self.signed, self.receipts, self.records, self.sequence, self.head, _ = _read_saved(
             store, run_id, branch_id,
         )
         self.state, self.requests, self.rows = self.signed, [], []
+        self.draft_records = {}
         self._recover()
         self._check()
 
@@ -359,9 +449,36 @@ class ManualRuntime:
             if raw != u_text(_dump(request)).encode():
                 raise G2IntegrityError("Manual Working Draft request is not canonical")
             self.state = _replay_one(self.origin, *self.head, self.signed, self.state, request,
-                                     len(self.requests), self.receipts)
+                                     len(self.requests), self.receipts, self.draft_records)
             self.rows.append(row)
             self.requests.append(request)
+
+    def _record(self, item):
+        if item.digest in self.draft_records:
+            return self.draft_records[item.digest]
+        return self.records[item.digest]
+
+    def _view_state(self, state):
+        if not isinstance(state, ManualRosterState):
+            return _dump(state)
+        records = [self._record(item) for item in state.match_refs]
+        return {
+            "schema_version": ROSTER_SCHEMA, "players": [_dump(player) for player in state.players],
+            "match": _dump(records[-1]) if records else None,
+            "matches": [match_summary(record) for record in records],
+        }
+
+    def match_detail(self, match_id):
+        self._check()
+        for state, saved in ((self.signed, True), (self.state, False)):
+            if isinstance(state, ManualRosterState):
+                item = next((item for item in state.match_refs if item.match_id == match_id), None)
+                record = self._record(item) if item else None
+            else:
+                record = state.match if state.match and state.match.match_id == match_id else None
+            if record is not None:
+                return {"run_id": self.run_id, "branch_id": self.branch_id, "match": _dump(record), "saved": saved}
+        return None
 
     def view(self):
         self._check()
@@ -369,14 +486,14 @@ class ManualRuntime:
             "run_id": self.run_id, "branch_id": self.branch_id, "display_name": self.origin["display_name"],
             "saved_head_revision_id": self.head[0], "saved_head_root": self.head[1],
             "draft_version": len(self.requests), "draft_fingerprint": _digest(_dump(self.state)),
-            "saved": _dump(self.signed), "draft": _dump(self.state),
+            "saved": self._view_state(self.signed), "draft": self._view_state(self.state),
         }
 
     def preview(self, command):
         self._check()
         if command.command_id in self.receipts:
             raise G2ConflictError("A command with this ID was previously executed")
-        proposed, proof = _review(self.origin, *self.head, len(self.requests), self.state, self.signed, command)
+        proposed, proof, _ = _review(self.origin, *self.head, len(self.requests), self.state, self.signed, command)
         return {"preview_fingerprint": proof, "proposed_draft_fingerprint": _digest(_dump(proposed))}
 
     def execute(self, request):
@@ -389,7 +506,7 @@ class ManualRuntime:
             if prior[0] != request:
                 raise G2ConflictError("Command ID conflicts with an earlier review")
             return prior[1]
-        proposed, proof = _review(self.origin, *self.head, len(self.requests), self.state, self.signed, command)
+        proposed, proof, records = _review(self.origin, *self.head, len(self.requests), self.state, self.signed, command)
         if request.preview_fingerprint != proof:
             raise G2ConflictError("Manual command preview changed; review again")
         raw = u_text(_dump(request)).encode()
@@ -400,6 +517,7 @@ class ManualRuntime:
             self._check()
             self.store.db.execute("INSERT INTO l5_drafts VALUES (?,?,?,?,?,?)", (self.branch_id, *row))
         self.state = proposed
+        self.draft_records.update((reference(match).digest, match) for match in records)
         self.rows.append(row)
         self.requests.append(request)
         result = _receipt(request, self.head[0], len(self.requests), self.state)
@@ -412,9 +530,12 @@ class ManualRuntime:
             raise G2ConflictError("There is no authored change to Save")
         with _transaction(self.store):
             self._check()
-            head = _write(self.store, self.origin, self.state, self.requests, self.head, self.sequence + 1)
+            head = _write(self.store, self.origin, self.state, self.requests, self.head,
+                          self.sequence + 1, self.draft_records)
             self.store.db.execute("DELETE FROM l5_drafts WHERE branch_id=?", (self.branch_id,))
         self.head, self.signed = head, self.state
+        self.records.update(self.draft_records)
+        self.draft_records = {}
         self.sequence += 1
         self.requests, self.rows = [], []
         return self.view()

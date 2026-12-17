@@ -1010,16 +1010,24 @@ def _canonical_slot_result(authority, slots, owner):
     )
 
 
-def completed_tournaments(events, *, owner=None):
+def completed_tournaments(events, *, owner=None, edition_ids=None):
+    """Derive terminal projections without rewriting shared frozen slots.
+
+    A history reader may select Edition authorities, not strip other matches
+    from a slot: all accepted records share its original snapshot fingerprint.
+    """
     slots = tuple(e for e in events if isinstance(e, GlobalSlot))
+    selected = None if edition_ids is None else frozenset(edition_ids)
     scope = _replay_projections.get()
-    key = (tuple(id(slot) for slot in slots), owner)
+    key = (tuple(id(slot) for slot in slots), owner, selected)
     if scope is not None and key in scope["tournaments"]:
         return scope["tournaments"][key][1]
     authorities = {a.edition.edition_id: a for e in slots for a in e.authorities}
     matches = {m.match_id: m for e in slots for m in e.accepted}
     result = []
     for eid, a in sorted(authorities.items()):
+        if selected is not None and eid not in selected:
+            continue
         if is_canonical_edition(a):
             event = _canonical_slot_result(a, slots, owner)
             if event is not None:

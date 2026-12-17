@@ -11,7 +11,9 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
+from beta_engine.api import gen2_managed_fork as managed_fork
 from beta_engine.api.gen2_admin import create_gen2_admin_app
+from beta_engine.api.gen2_managed_history import saved_ranking
 from beta_engine.application.calendar_tour_service import CalendarTourCommit
 from beta_engine.domain.run_containers import RUN_DISPLAY_NAME_MAX_LENGTH
 from beta_engine.domain.run_packages import canonical_hash
@@ -30,10 +32,14 @@ BRANCH_PREFIX = "/admin/gen2/runs/{run_id}/branches/{branch_id}"
 BASE = "/admin/gen2"
 SNAPSHOT = "X-Gen2-Managed-Snapshot"
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
-READ_TOUR = re.compile(rf"/calendar-tour(?:/saved-revisions(?:/{ID}(?:/restore-preflight)?)?)?")
-WRITE_TOUR = re.compile(rf"/calendar-tour/(?:preview|execute|save|saved-revisions/{ID}/restore)")
-READ_MANUAL = "/standalone-match"
-WRITE_MANUAL = frozenset(f"{READ_MANUAL}/{action}" for action in ("preview", "execute", "save"))
+READ_TOUR = re.compile(rf"/calendar-tour(?:/edition-drafts|/saved-revisions(?:/{ID}(?:/restore-preflight|/ranking)?)?)?")
+WRITE_TOUR = re.compile(
+    rf"/calendar-tour/(?:preview|execute|save|(?:fork|edition-drafts)/(?:preview|execute)|saved-revisions/{ID}/restore)"
+)
+MANUAL = "/standalone-match"
+READ_MANUAL = re.compile(rf"{MANUAL}(?:/matches/{ID})?")
+WRITE_MANUAL = frozenset(f"{MANUAL}/{action}" for action in ("preview", "execute", "save"))
+MANAGED_FORK_ROUTES = frozenset({"/calendar-tour/fork/preview", "/calendar-tour/fork/execute"})
 
 
 class CreatePreview(BaseModel):
@@ -190,6 +196,35 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
             raise HTTPException(409, "Creation reservation cannot be cancelled") from exc
         return {"status": "cancelled"}
 
+    def _open_primary(run_id):
+        primary = next((run for run in registry.list_runs() if run.run_id == run_id), None)
+        if primary is None or primary.package_key is None:
+            raise ManagedNotFoundError("Managed Tour not found")
+        return registry.open(run_id, primary.branch_id)
+
+    @app.get(BASE + "/runs/{run_id}/branches")
+    async def branches(run_id: str):
+        if not re.fullmatch(ID, run_id):
+            raise HTTPException(404)
+        async with app.state.lock:
+            try:
+                return managed_fork.directory(_open_primary(run_id))
+            except ManagedNotFoundError as exc:
+                raise HTTPException(404) from exc
+            except (OSError, ValueError, ManagedRegistryError) as exc:
+                raise HTTPException(409, "Verified Branch directory unavailable") from exc
+
+    def _open_branch(run_id, branch_id, tour):
+        try:
+            return registry.open(run_id, branch_id)
+        except ManagedNotFoundError:
+            if not tour:
+                raise
+            opened = _open_primary(run_id)
+            if not managed_fork.branch_verified(opened, branch_id):
+                raise ManagedNotFoundError("Managed Tour Branch not found")
+            return opened
+
     def tour_position(child):
         from beta_engine.api.gen2_admin import _inspection_version
         runtime = child.state.gen2
@@ -207,13 +242,13 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         if method not in ("GET", "POST") or not (re.fullmatch(ID, run_id) and re.fullmatch(ID, branch_id)):
             return await Response(status_code=404)(scope, receive, send)
         tour = (READ_TOUR if method == "GET" else WRITE_TOUR).fullmatch(suffix)
-        manual = suffix == READ_MANUAL if method == "GET" else suffix in WRITE_MANUAL
+        manual = READ_MANUAL.fullmatch(suffix) if method == "GET" else suffix in WRITE_MANUAL
         if not (tour or manual):
             return await Response(status_code=404)(scope, receive, send)
 
         async with app.state.lock:
             try:
-                opened = registry.open(run_id, branch_id)
+                opened = _open_branch(run_id, branch_id, tour)
                 if bool(opened.run.package_key) != bool(tour):
                     return await Response(status_code=404)(scope, receive, send)
                 key = (run_id, branch_id, opened.file_identity)
@@ -232,6 +267,33 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
                     child.state.manual._check()
                 if tour:
                     position = tour_position(child)
+                    ranking_path = re.fullmatch(rf"/calendar-tour/saved-revisions/({ID})/ranking", suffix)
+                    if method == "GET" and ranking_path:
+                        value = saved_ranking(child.state.gen2, ranking_path[1])
+                        return await JSONResponse(value, headers={SNAPSHOT: position})(scope, receive, send)
+                    if suffix in MANAGED_FORK_ROUTES:
+                        fresh = Request(scope).headers.getlist(SNAPSHOT) == [position]
+                        try:
+                            payload = await Request(scope, receive=receive).json()
+                            runtime = child.state.gen2
+                            if suffix.endswith("/preview"):
+                                if not fresh:
+                                    raise G2ConflictError("Refresh the current Saved/Draft position")
+                                value, _ = managed_fork.review(runtime, opened.run.branch_id,
+                                                               managed_fork.ForkCommand.model_validate(payload))
+                                status = 200
+                            else:
+                                commit = managed_fork.ForkCommit.model_validate(payload)
+                                value = (managed_fork.execute(runtime, opened.run.branch_id, commit)
+                                         if fresh else managed_fork.previous_receipt(runtime, commit))
+                                if value is None:
+                                    raise G2ConflictError("Refresh the current Saved/Draft position")
+                                status = 201
+                            return await JSONResponse(value, status_code=status, headers={SNAPSHOT: position})(
+                                scope, receive, send)
+                        except (ValueError, KeyError, TypeError):
+                            return await JSONResponse({"detail": "Fork is not bound to a clean reviewed Saved revision"},
+                                                      status_code=409)(scope, receive, send)
                     if method == "POST" and Request(scope).headers.getlist(SNAPSHOT) != [position]:
                         # A response may be lost after a journal/Save commits.
                         # Only an already-authenticated, byte-equivalent command

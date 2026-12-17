@@ -98,3 +98,33 @@ Uvicorn 0.54.0. Population, workload and season geometry differ between
 the trials, so their times are measurements, not a paired speedup claim.
 
 [Machine-readable exact evidence](evidence/gen2-phase10i-256-staggered-seasons.json).
+
+## Independent signed sporting projection on a temporary backup
+
+A separate normal Admin API read matched all 16 editions' signed Q/Main
+outcomes: 66 Q games, 92 Main games, 8,405 rallies and all 30 qualifiers
+appearing in Main with the expected signed Q award. All 87 S1 awards
+remained as expired history and all active S2 ranking contributions
+matched the signed event awards (87 awards, 2,147 combined points).
+Sporting outcome projection SHA-256:
+`260f3c6d3370ec3bac22e2e0cc95d109e1707f07bb367aea125763f0a4ebc61e`.
+
+## Disposable Fork, historical Restore, and retirement witness
+
+**Passed independently on a temporary SQLite backup.** Fork from S3 W1,
+review/confirm Restore via the real Admin API to S1 W4, then reopen from a
+fresh process. The child retained the same 12 signed early game outcomes;
+cold child startup plus read took 6.520 s. The separate original branch
+still returned its S3 W1 head and rejected the child-only Restore revision
+with HTTP 409. All 149 original raw signed revision headers on the copy
+matched exactly; the physical source SHA-256 stayed unchanged, and the copy
+passed SQLite quick check with zero drafts. The probe took 106.501 s from
+the first HTTP start through the final checks. This is not a second
+replay of the child branch.
+
+The cold historical and terminal player projections retained all 256
+identities; six players who were active at S1 W4 were retired at S3 W1.
+This verifies their persisted lifecycle transition, not every possible
+retired-player eligibility rule.
+
+[Exact disposable probe evidence](evidence/gen2-phase10i-256-disposable-fork-restore.json).

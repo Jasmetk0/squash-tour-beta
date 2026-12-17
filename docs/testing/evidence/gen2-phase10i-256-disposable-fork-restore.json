@@ -1,0 +1,30 @@
+{
+  "unchanged_source_headers_on_fork_restore_copy": 149,
+  "authenticated_source_head": "gen2-saved-b185f75018a840c0a8bd1429d7a40d35",
+  "authenticated_source_root": "cb865d1b4969224a0ebf962835be2ae1fd08a5e3c47c8a0d4fda6d593ab9d43a",
+  "source_projection_cold_start_and_read_s": 29.257,
+  "qualifiers": {
+    "editions": 16,
+    "qualification_games": 66,
+    "main_games": 92,
+    "qualifiers": 30,
+    "signed_outcome_projection_sha256": "260f3c6d3370ec3bac22e2e0cc95d109e1707f07bb367aea125763f0a4ebc61e",
+    "ranking_rows": 235,
+    "expired_awards": 87,
+    "total_published_points": 2147,
+    "rallies": 8405
+  },
+  "player_retention": {
+    "source_players": 256,
+    "terminal_players": 256,
+    "shared_players": 256,
+    "terminal_retired_players": 6,
+    "became_retired": 6
+  },
+  "fork_revision": "scale-terminal-branch-proof",
+  "restored_from": "gen2-saved-78d3ba2baabb42a6a56aeefb2fa5f5bf",
+  "restored_child_head": "gen2-restore-df6e93056bd94bcaaf65580269381999",
+  "child_cold_start_and_read_s": 6.52,
+  "postflight_wall_s": 106.501,
+  "source_sqlite_bytes_unchanged": true
+}

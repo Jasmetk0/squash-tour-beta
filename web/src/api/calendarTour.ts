@@ -13,7 +13,7 @@ export type TourEdition = {
   submissions:{application_id:string;player_id:string}[]
   field:{direct_main_player_ids:string[];below_qualification_cut_player_ids:string[]}|null
   draw:{main?:{slots:TourDrawSlot[]};topology?:{group_slots:{group_index:number;slot_index:number;player_id:string}[]}}|null
-  canonical_binding?:{saved_revision_id:string;draw_input:{qualification_player_ids:string[]};schedule:{qualification:number[];main:number[]}}
+  canonical_binding?:{saved_revision_id:string;draw_input:{qualification_player_ids:string[];direct_main_player_ids?:string[]};schedule:{qualification:number[];main:number[]}}
   tournament_fingerprint:string|null;result_confirmed:boolean
 }
 export type GlobalSlotView = {blockers?:string[];conflicts?:{player_id:string;match_ids:string[]}[];schema_version:'calendar_global_slot_inspection.v1';number:number;snapshot_fingerprint:string|null;completed:number;remaining:number;matches:{edition_id:string;match_id:string;player_a_id:string|null;player_b_id:string|null;winner_player_id?:string;completion?:"walkover";completed:boolean}[]}

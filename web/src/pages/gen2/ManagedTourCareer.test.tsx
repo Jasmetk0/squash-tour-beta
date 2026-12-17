@@ -31,8 +31,8 @@ function json(value:unknown, snapshot?:string, status=200) {
   return new Response(JSON.stringify(value), {status, headers:{'Content-Type':'application/json',
     ...(snapshot ? {'X-Gen2-Managed-Snapshot':snapshot} : {})}})
 }
-function page(directory?: ManagedBranchDirectory, onBranchesChanged?: (value:ManagedBranchDirectory) => void) {
-  render(<MemoryRouter><LanguageProvider><ManagedTourCareer run={run} branch={branch} profile={profile}
+function page(directory?: ManagedBranchDirectory, onBranchesChanged?: (value:ManagedBranchDirectory) => void, selectedProfile = profile) {
+  render(<MemoryRouter><LanguageProvider><ManagedTourCareer run={run} branch={branch} profile={selectedProfile}
     directory={directory} onBranchesChanged={onBranchesChanged} /></LanguageProvider></MemoryRouter>)
 }
 
@@ -42,6 +42,46 @@ describe('managed synthetic tournament UI', () => {
     localStorage.setItem('squash-engine-language-v1', 'en')
   })
   afterEach(() => {cleanup(); vi.unstubAllGlobals()})
+
+  it('scopes calendar conflict display to Play slot, without proposing or reserving players', async () => {
+    const current = view(4)
+    const a = {edition_id:'campaign-a',label:'Edition A',entry_count:2,adoption_schema:'native_qmain_adoption.v2',
+      qualification_week:4,main_week:4}
+    const b = {...a,edition_id:'campaign-b',label:'Edition B'}
+    const campaign:TourProfile = {...profile,edition_id:a.edition_id,
+      campaign:[{template:'same-week-standard.v1',review_week:2,season_index:0,editions:[a,b]}]}
+    const match = (edition_id:string,match_id:string) => ({edition_id,match_id,player_a_id:'alex',player_b_id:'bo'})
+    const next_slot = {number:1,remaining:2,matches:[match(a.edition_id,'match-a'),match(b.edition_id,'match-b')],
+      conflicts:[{player_id:'alex',match_ids:['match-a','match-b']}],
+      blockers:['another-slot-review-required']}
+    const network = vi.fn(() => json({...current,next_slot},'opening-position'))
+    vi.stubGlobal('fetch',network)
+    page(undefined,undefined,campaign)
+    expect(await screen.findByRole('button',{name:'Review: Play slot'})).toBeDisabled()
+    expect(screen.getByRole('list',{name:'Slot conflicts'})).toHaveTextContent('Alex: match-a, match-b')
+    expect(screen.getByRole('list',{name:'This slot is blocked by'})).toHaveTextContent('another-slot-review-required')
+    expect(screen.getByText('Edition A: Alex : Bo')).toBeInTheDocument()
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
+    expect(network.mock.calls).toHaveLength(1)
+  })
+
+  it('excludes the paired signed draw entrants even when the ordinary submissions list is empty', async () => {
+    const current = view()
+    const a = {edition_id:'campaign-a',label:'Edition A',entry_count:2,adoption_schema:'native_qmain_adoption.v2',
+      qualification_week:4,main_week:4}
+    const b = {...a,edition_id:'campaign-b',label:'Edition B'}
+    const campaign:TourProfile = {...profile,edition_id:a.edition_id,
+      campaign:[{template:'same-week-standard.v1',review_week:2,season_index:0,editions:[a,b]}]}
+    const existing = {edition:{edition_id:a.edition_id,name:a.label}, submissions:[], draw:null,
+      canonical_binding:{draw_input:{direct_main_player_ids:['alex'],qualification_player_ids:['bo']},
+        schedule:{qualification:[1],main:[2]}}}
+    vi.stubGlobal('fetch',vi.fn(() => json({...current,state:{...current.state,editions:[existing]}}, 'opening-position')))
+    page(undefined,undefined,campaign)
+    await userEvent.selectOptions(await screen.findByRole('combobox',{name:'Selected Edition'}), b.edition_id)
+    expect(await screen.findByText('0 / 2')).toBeInTheDocument()
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
+    expect(screen.getByRole('button',{name:'Review: Adopt ranked field and draw'})).toBeDisabled()
+  })
 
   it('only submits a reviewed exact server snapshot and reads the refreshed Saved HEAD', async () => {
     let current = view()

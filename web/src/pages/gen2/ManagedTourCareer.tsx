@@ -141,7 +141,10 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   const names = new Map(view?.players.map(player => [player.player_id, player.name]))
   const reserved = new Set(state?.editions.filter(item => item.edition.edition_id !== target.edition_id
     && window?.editions.some(other => other.edition_id === item.edition.edition_id))
-    .flatMap(item => item.submissions.map(row => row.player_id)))
+        .flatMap(item => [
+      ...(item.canonical_binding?.draw_input.direct_main_player_ids ?? []),
+      ...(item.canonical_binding?.draw_input.qualification_player_ids ?? []),
+    ]))
   const candidates = (state && state.rankings[state.rankings.length - 1])?.rows
     .filter(row => active.has(row.player_id) && !reserved.has(row.player_id)).map(row => row.player_id) ?? []
   const entrants = member ? pickedPlayers.filter(id => candidates.includes(id)) : candidates.slice(0, target.entry_count)

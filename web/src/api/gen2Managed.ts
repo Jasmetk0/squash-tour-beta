@@ -53,7 +53,9 @@ Promise<{ value: unknown; snapshot: string | null }> {
   if (!response.ok) {
     let details: unknown
     try { details = await response.json() } catch { /* do not display a non-API document */ }
-    const detail = record(details) && typeof details.detail === 'string' ? details.detail.slice(0, 360) : ''
+    const payload = record(details) ? details.detail : undefined
+    const detail = (typeof payload === 'string' ? payload
+      : record(payload) && typeof payload.message === 'string' ? payload.message : '').slice(0, 360)
     throw new ManagedResponseError(response.status, detail || `Gen II request failed (${response.status})`)
   }
   if (!response.headers.get('Content-Type')?.toLowerCase().includes('application/json')) {

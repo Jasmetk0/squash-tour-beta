@@ -361,6 +361,15 @@ def test_shared_or_unpaired_inputs_require_full_vitest(project, path):
     assert project.run() == [STABLE, FULL]
 
 
+def test_mixed_unpaired_typescript_and_css_keep_stable_and_full_suite(project):
+    # #2257 checked that NoPair.test.tsx was not fabricated as a colocated
+    # pair for NoPair.ts. Keep that contract without restoring the narrower
+    # baseline-only rule: both changed inputs independently need full scope.
+    project.prepare({"NoPair.ts": "new", "plain.css": "css"}, 2)
+    assert project.run() == [STABLE, FULL]
+    assert project.run(ok=False, FULL_STATUS="1") == [STABLE, FULL]
+
+
 def test_a_successful_colocated_run_does_not_mask_full_suite_failure(project):
     project.prepare({"Card.tsx": "changed"}, 1)
     assert project.run(ok=False, FULL_STATUS="1") == [

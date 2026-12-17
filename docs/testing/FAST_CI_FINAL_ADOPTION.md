@@ -30,15 +30,16 @@ raw image revisions in evidence, and keep benchmarks separately strict.
 1. After stabilization, verify actual merge checkout, current PR head/base and
    frozen witness coverage. Do not copy intermediate checkout results forward.
 2. On disposable, owner-approved PRs exercise backend, frontend, mixed,
-   proven docs-only, unresolved browser-only/external scope, failure, stale
+   proven docs-only, delegated browser-only/mixed scope, failure, stale
    head/base and cancelled run. Require the exact final check name to appear
    on the intended commit. Do not treat skipped/cancelled as acceptance.
 3. Review any changes to workflow, verifier, selectors, locks and the witness
    with trusted reviewers; PR-authored checks are not independent attestation.
    Keep current protections until an explicit, separate owner decision. Ensure
    the branch requires current base, and pin the check's expected GitHub App.
-4. This covers Fast CI's PR lanes, not native/hybrid browser acceptance,
-   release checks or the merge queue. Do not turn on a required merge-queue
+4. This covers Fast CI's PR lanes and explicitly named delegated browser
+   jobs, not general native/hybrid browser or release acceptance or the
+   merge queue. Do not turn on a required merge-queue
    check until an explicit `merge_group` path provides equivalent (or broader)
    evidence. See [GitHub required-check behavior](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks).
 
@@ -75,10 +76,11 @@ and does not duplicate the expensive backend matrix.
 | Mixed dependency/security changes | Applicable union plus dedicated World Package security lane and selected preflight steps | A missing or skipped selected security lane |
 | Complete ordinary Markdown-only diff | Scope and docs-only quick check; zero-test lane explicitly scoped | An incomplete list, non-Markdown diagnostics or documentation consumed by frontend tests |
 | Viewer QA Markdown | Frontend test/build lane | Docs-only substitute |
-| Delegated browser script only | No certified Fast CI verdict yet; exact dedicated browser ownership must be integrated separately before requiring this check universally | An all-skipped Fast CI success |
-| Unclassified/incomplete diff | Broad fallback covering backend, frontend and applicable explicit checks | Narrow/docs-only success from incomplete scope |
+| Delegated browser script only or mixed | The latest successful exact owning PR workflow and each relevant browser job's named command and checkout proof, in addition to any selected ordinary lanes | An all-skipped success, a recent workflow with the same name but the wrong identity, or an older green run replacing the latest red |
+| Complete but unclassified diff | Broad fallback covering backend, frontend and applicable explicit checks, plus any recognized delegated owner | Narrow/docs-only success from unknown paths |
+| Incomplete file list | Broad fallback attempts relevant compute, but Final remains non-green because it cannot exclude missing delegated work | Claiming complete coverage because the broad Fast CI jobs passed |
 | Missing/corrupt collection or shard, absent phases, wrong run/plan, bad latest retry artifact | No verified backend receipt | Earlier green artifact covering up a newer failure |
-| Missing/expired/wrong published backend result metadata | No final success | A bare successful job with an absent or unrelated result artifact |
+| Missing/expired/wrong published backend or delegated browser artifact metadata | No final success | A bare successful job with an absent or unrelated artifact |
 | Failed, cancelled, or unexpectedly skipped selected job | No successful final check | A fallback success or GitHub's ordinary skipped-job semantics |
 | Stale head/base, closed PR, read-only lookup failure | No final success | A green check for a different PR merge |
 | Explicitly skipped unselected jobs | Final may pass when all applicable lanes are proven | An unexpected success with evidence from an unselected job |
@@ -135,6 +137,77 @@ review, rollback, protected-base proof and separate release/browser rules;
 merge the #2257 subsection additively and link this page as acceptance
 evidence. The emitted candidate check is exactly `Fast CI Final`, not an
 already-required status. The docs-only scope proof here isn't a general
-Markdown link checker, and the external browser-only receipt and
-`merge_group` remain separate adoption requirements. Reconcile those
-differences with the coordinator, not with a protection change.
+Markdown link checker. Hosted external-browser receipts and `merge_group`
+remain separate adoption requirements. Reconcile those differences with the
+coordinator, not with a protection change.
+
+
+## Delegated browsers: read existing execution, do not launch duplicates
+
+Only the seven exact browser-script exclusions in Fast CI's reviewed path
+policy have new cross-workflow owners. Other browser, API, release and
+security checks remain separately required when applicable. Owner workflow
+IDs are pinned as well as paths and actual job/command names.
+
+| Changed delegated scope | Owning workflow ID and required job |
+| --- | --- |
+| Full Simulation boundary | `385328447`, canonical boundary / closure / frozen evidence |
+| Saved player or Tour replay | `381113573`, real saved tournament replay after restart |
+| Entry timing | `402609139`, real Chromium entry timing |
+| Player career, season archive, or follow alerts | `417659577`, the respective Chromium matrix axis (each touched axis required) |
+
+Owner scheduling and expensive test commands are unchanged. The owner
+records a successful final named proof step **after** the named real browser
+step and official evidence upload. The proof checks actual Git HEAD, both
+ordered synthetic merge parents, clean tracked inputs, and an upload ID and
+digest. The compact v2 proof step name binds PR/merge/base/attempt to that
+upload ID and digest. Artifact names retain attempt-1 names and gain an
+attempt suffix on a rerun so existing evidence is not overwritten. Final
+reads only Actions metadata: for each selected browser it rechecks the
+archive's exact ID, name, owning run/PR head, digest, nonzero size and
+nonexpired state. It does not download browser archives, attest every file
+within them, or guarantee that an artifact remains after Final completes.
+An expired archive therefore blocks a later Final-only rerun, including one
+considering previously successful jobs retained by an owner partial rerun.
+
+With a complete path inventory, Final selects the newest associated run by
+the pinned owner's workflow number and immutable PR head. It rejects pending,
+cancelled, failed, unassociated or changed latest records; no older green
+run substitutes for a newer red one. Within a completed successful owner run,
+it verifies the latest recorded execution of every relevant browser job. A
+prior successful job retained by an owner partial rerun can still count only
+for that same run and exact PR number/base/merge, with its own attempt in the
+proof. A manual browser dispatch, prior base or merely matching PR head does
+not count. The current Fast CI run separately checks live head and base.
+
+### Hosted adoption gap: completion order and provider behavior
+
+- The workflows are independently scheduled. A fast browser-only Final may
+  finish first and remain non-green. Fast CI does not poll, queue duplicate
+  browsers or automatically rerun on readiness. For a stable exact merge,
+  an operator can request a **Final-only** rerun after the existing owner
+  completes. Confirm that GitHub preserves needed job outputs and that
+  only the intended job reruns before relying on this procedure. Draft
+  browser skips remain unexecuted; Ready-for-review already triggers the
+  scoped owner workflows (entry timing also runs on Draft). A base change
+  requires fresh exact owner evidence, not a stale rerun.
+- A missing or ambiguous PR association (possible with forks), inexact
+  synthetic merge, pending API indexing or exhausted metadata listing fails
+  closed. GitHub evaluates owner `paths` filters over a limited changed-file
+  list; an exception beyond the first 3,000 may have no independent PR run
+  even if Fast CI found it. Split an oversized adoption PR or review a
+  separate trigger policy. Do not equate manual or missing execution with a
+  pass. See [GitHub's path filter and diff limits](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#git-diff-comparisons).
+- Before making this universal as a required check, request separate approval
+  for a disposable same-repo browser-only proof. Observe an owner pending
+  result, actual named command and proof step at same merge, explicit
+  Final-only rerun, retained/failed browser retry, a cancellation and stale
+  base, and only then validate the selected mixed route. Corrupt/missing
+  evidence has deterministic local regression coverage; do not corrupt live
+  artifacts for a negative drill. No hosted execution, protection or
+  automation change is accomplished by this adoption note.
+
+These checks assume the owner workflows, verifier, scope mapping and evidence
+steps were reviewed as trusted code for this candidate; an Actions provider
+is not itself attestation of adversarial PR-authored commands. There is no
+`pull_request_target` execution, status injection, or added write permission.

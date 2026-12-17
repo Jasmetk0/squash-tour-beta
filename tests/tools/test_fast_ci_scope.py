@@ -132,7 +132,10 @@ def test_checked_filter_outputs_preserve_docs_focused_and_critical_paths(tmp_pat
     assert flags["backend_core"] == flags["backend"]
     assert flags["backend"] == ("false" if path == "docs/notes.md" else "true")
     result = resolve(tmp_path, flags, "1")
-    assert result == {key: flags[key] for key in JOBS["changes"]["outputs"]}
+    assert result == {
+        **{key: flags[key] for key in JOBS["changes"]["outputs"] if key != "paths_complete"},
+        "paths_complete": "true",
+    }
 
 
 @pytest.mark.parametrize("paths, expected", [
@@ -312,6 +315,7 @@ _SECURITY = ("python312-world-package-security",)
     ("docs", ("docs/note.md", "README.md"), 2, ("docs-only-check",)),
     ("frontend-input-doc", ("docs/viewer_phase_1_manual_qa.md",), 1, _WEB),
     ("delegated-browser", ("scripts/saved_tour_calendar_browser_checks.py",), 1, ()),
+    ("delegated-mixed", ("scripts/saved_tour_calendar_browser_checks.py", "src/beta_engine/engine.py"), 2, _BACKEND),
     ("incomplete-list", ("docs/note.md",), 2, _BACKEND + _WEB + _SECURITY),
 ], ids=lambda value: value if isinstance(value, str) else None)
 def test_candidate_acceptance_from_path_classification_to_final_freshness(tmp_path, name, paths, reported, expected):
@@ -325,8 +329,19 @@ def test_candidate_acceptance_from_path_classification_to_final_freshness(tmp_pa
     jobs["changes"] = {"result": "success", "outputs": scope}
     ci = {"jobs": JOBS}
     proc = run_final(ci, attach_receipts(jobs))
-    assert (proc.returncode == 0) is bool(expected), proc.stderr
-    if expected:
+    delegated = name.startswith("delegated-")
+    should_certify = bool(expected) and name != "incomplete-list" and not delegated
+    assert (proc.returncode == 0) is should_certify, proc.stderr
+    if delegated:
+        from tests.tools.test_fast_ci_preflight_wiring import BROWSER_CASES, browser_mock, owned_job, owned_run
+
+        flag = "browser_replay"
+        assert scope[flag] == "true"
+        assert sum(scope[key] == "true" for key in BROWSER_CASES) == 1
+        workflow, *_ = BROWSER_CASES[flag]
+        proof = browser_mock(workflow, [owned_run(workflow)], [owned_job(flag)])
+        assert run_final(ci, jobs, browser=proof).returncode == 0
+    if should_certify or delegated:
         fresh = JOBS[FINAL_ID]["steps"][1]["run"]
         assert execute_freshness(fresh, ("open", "buuk", HEAD, PROOF.base, PROOF.base)) == 0
         assert execute_freshness(fresh, ("open", "buuk", HEAD, PROOF.base, PROOF.checkout)) != 0
@@ -346,3 +361,86 @@ def test_selector_audit_covers_its_explicit_modules_and_telemetry_inputs():
     }
     assert required <= set(paths)
     assert len(set(paths)) == len(paths)
+
+
+
+@pytest.mark.parametrize("damage", ["none", "wrong-actual", "wrong-order", "wrong-event", "dirty-input", "missing-artifact", "missing-digest"])
+def test_owned_browser_checkout_proof_uses_real_git_and_rejects_mismatch(tmp_path, damage):
+    source = ROOT / ".github/actions/verify-browser-merge/action.yml"
+    spec = yaml.load(source.read_text(), Loader=yaml.BaseLoader)
+    command, = spec["runs"]["steps"]
+
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-c", "user.name=CI", "-c", "user.email=ci@example.invalid", *args],
+            cwd=tmp_path, text=True,
+        ).strip()
+
+    git("init", "--quiet")
+    input_file = tmp_path / "input.txt"
+    input_file.write_text("reviewed\n")
+    git("add", "input.txt")
+    tree = git("write-tree")
+    base = git("commit-tree", tree, "-m", "base")
+    head = git("commit-tree", tree, "-m", "head")
+    parents = (head, base) if damage == "wrong-order" else (base, head)
+    checkout = git("commit-tree", tree, "-m", "PR", "-p", parents[0], "-p", parents[1])
+    git("update-ref", "HEAD", checkout)
+    if damage == "dirty-input":
+        input_file.write_text("changed\n")
+    proc = subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", command["run"]], cwd=tmp_path, capture_output=True, check=False,
+        env={
+            "PATH": os.environ["PATH"], "PR_HEAD": head, "PR_BASE": base,
+            "GITHUB_SHA": head if damage == "wrong-actual" else checkout,
+            "GITHUB_EVENT_NAME": "workflow_dispatch" if damage == "wrong-event" else "pull_request",
+            "BROWSER_ARTIFACT_ID": "" if damage == "missing-artifact" else "1234",
+            "BROWSER_ARTIFACT_DIGEST": "" if damage == "missing-digest" else "d" * 64,
+        },
+    )
+    assert (proc.returncode == 0) is (damage == "none"), proc.stderr
+
+
+def test_browser_owner_mapping_matches_each_exact_scope_exception_and_workload():
+    from tests.tools.test_fast_ci_preflight_wiring import BROWSER_CASES
+
+    rules = yaml.load(step("changes", id="filter")["with"]["filters"], Loader=yaml.BaseLoader)
+    owned_paths = {"scripts/" + name + ".py" for name in OWNERS}
+    detected_paths = [path for flag in BROWSER_CASES for path in rules[flag]]
+    assert set(detected_paths) == owned_paths and len(set(detected_paths)) == len(detected_paths)
+    for flag, (file, job_name, command) in BROWSER_CASES.items():
+        assert all(file == OWNERS[Path(path).stem] + ".yml" for path in rules[flag])
+        workflow = yaml.load((ROOT / ".github/workflows" / file).read_text(), Loader=yaml.BaseLoader)
+        jobs = workflow["jobs"].values()
+        owning_job, = [job for job in jobs if any(step.get("name") == command for step in job["steps"])]
+        actual = owning_job["name"]
+        if "${{ matrix.script }}" in actual:
+            assert job_name in {
+                actual.replace("${{ matrix.script }}", script)
+                for script in owning_job["strategy"]["matrix"]["script"]
+            }
+        else:
+            assert actual == job_name
+        browser, = [step for step in owning_job["steps"] if step.get("name") == command]
+        assert "if" not in browser and "continue-on-error" not in browser
+        assert "continue-on-error" not in owning_job
+        upload = owning_job["steps"][-2]
+        assert upload["id"] == "preserve-browser-evidence"
+        assert upload["uses"] == "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+        assert upload["with"]["if-no-files-found"] == "error"
+        assert upload["with"]["name"].endswith(
+            "${{ github.run_attempt > 1 && format('-attempt-{0}', github.run_attempt) || '' }}"
+        )
+        proof = owning_job["steps"][-1]
+        assert proof == {
+            "name": ("Fast CI browser proof v2 ${{ github.event.pull_request.number }}:${{ github.sha }}:"
+                     "${{ github.event.pull_request.base.sha }}:${{ github.run_attempt }}:"
+                     "${{ steps.preserve-browser-evidence.outputs.artifact-id }}:"
+                     "${{ steps.preserve-browser-evidence.outputs.artifact-digest }}"),
+            "if": "github.event_name == 'pull_request'",
+            "uses": "./.github/actions/verify-browser-merge",
+            "with": {
+                "artifact-id": "${{ steps.preserve-browser-evidence.outputs.artifact-id }}",
+                "artifact-digest": "${{ steps.preserve-browser-evidence.outputs.artifact-digest }}",
+            },
+        }

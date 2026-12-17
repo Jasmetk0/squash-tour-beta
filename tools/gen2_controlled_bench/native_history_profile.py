@@ -11,6 +11,8 @@ import sys
 
 def request_kind(path, method, prefix):
     relative = path.removeprefix(prefix)
+    if method == "POST" and path in (prefix + "/preview", prefix + "/execute", prefix + "/save"):
+        return relative[1:]
     if path == prefix:
         return "inspect"
     if relative == "/saved-revisions":

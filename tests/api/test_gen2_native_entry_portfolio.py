@@ -106,3 +106,49 @@ def test_simultaneous_conflicting_draws_do_not_choose_a_winner(tmp_path):
     with career.serve() as tour:
         assert tour.view()["pending_auto_entry"] == due
     assert career.audit()["head"] == before["saved_head_revision_id"]
+
+
+def test_six_owned_editions_survive_the_exact_signed_origin_and_cold_open(tmp_path):
+    from copy import deepcopy
+
+    import pytest
+
+    from beta_engine.experiment_gen2.native_creation import _read_edition_document
+
+    scenario = NativeScenario(population=24)
+    clock = RunCalendar.from_metadata(scenario.calendar)
+    document = reviewed_package(clock).model_dump(mode="json")
+    template = document["entities"][0]
+    rows = []
+    for index in range(25):
+        row = deepcopy(template)
+        edition_id = f"synthetic-large-origin-{index:02}"
+        row["source_entity_id"] = edition_id
+        row["payload"]["edition_id"] = edition_id
+        rows.append(row)
+    for count in (1, 25):
+        candidate = CanonicalPackageDocument.model_validate({**document, "entities": rows[:count]})
+        with pytest.raises(ValueError, match="two to twenty-four distinct owned Editions"):
+            _read_edition_document(candidate.entities, clock, candidate.explicit_scope)
+    candidate = CanonicalPackageDocument.model_validate({**document, "entities": rows[:6]})
+    source, path = tmp_path / "owned.json", tmp_path / "career.sqlite"
+    source.write_text(candidate.model_dump_json(), encoding="utf-8")
+    args = ("create", path, "--edition-package", source, "--name", scenario.name,
+            "--world", "official_fax_world", "--players", 24, "--seed", 802,
+            "--year", 2030, "--weeks", 52, "--offset", 1, "--seasons", 2)
+    review = run_cli(*args)
+    assert review["preview_only"] and not path.exists()
+    career = NativeCareer(path, run_cli(*args, "--confirm", review["preview_fingerprint"]))
+    with career.serve() as tour:
+        assert tour.view()["entry_portfolio"]["edition_lists"] == []
+        finish_due(tour, 1)
+        tour.step("transition", "announce-six")
+        saved = tour.save()
+    expected = [item["source_entity_id"] for item in rows[:6]]
+    assert saved["state"]["transitions"][-1]["public_event"]["announced_edition_ids"] == expected
+    with career.serve() as tour:
+        cold = tour.view()
+        assert cold["saved_head_revision_id"] == saved["saved_head_revision_id"]
+        assert [row["edition_id"] for row in cold["entry_portfolio"]["edition_lists"]] == expected
+    audit = career.audit()
+    assert audit["anchor"] == "not-used" and audit["steps"] == 2 and audit["head"] == saved["saved_head_revision_id"]

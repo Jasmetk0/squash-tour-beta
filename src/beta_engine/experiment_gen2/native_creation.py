@@ -430,9 +430,13 @@ def validate_origin(rt, *, expected_head):
         if (
             version.package_type != PackageType.CATEGORY
             or version.document_explicit_scope not in EDITION_SCOPES
-            or (version.document_explicit_scope != (native_qmain.REVIEWED_CAMPAIGN_SCOPE,)
-                and len(entities) not in ((6,) if version.document_explicit_scope == (native_qmain.MIXED_CAMPAIGN_SCOPE,)
-                                         else (1, 2, 4)))
+            # Variable-size owned scopes enforce their exact supported
+            # bounds in _read_edition_document, identically to Preview.
+            or (version.document_explicit_scope not in (
+                    (native_qmain.REVIEWED_CAMPAIGN_SCOPE,), (native_entry_portfolio.SCOPE,),
+                ) and len(entities) not in (
+                    (6,) if version.document_explicit_scope == (native_qmain.MIXED_CAMPAIGN_SCOPE,) else (1, 2, 4)
+                ))
             or version.applied_entity_ids != tuple(sorted(entity.source_entity_id for entity in entities))
             or any(
                 (entity.scope,) != version.document_explicit_scope

@@ -29,6 +29,28 @@ results. It returns only the ranking Week, position, player identity/display
 name and official points. No fingerprint, discipline detail, ranking inputs,
 contribution rows, Race standings or Season Closing Ranking are returned.
 
+The Official ranking page links to **Ranking history**. The separate
+`GET /viewer/gen2/runs/{run_id}/ranking-history` lists one immutable link per
+actually Saved weekly publication, newest first. It chooses the oldest active
+Saved revision of each week, not every Save, never an intermediate draft week,
+and omits every abandoned Restore revision. Each returned week is checked
+against the exact signed Official Ranking blob in that publication's manifest
+and contains only `season_index`, `week`, and the target `revision_id`.
+Continuations require the original anchor `revision_id` plus the previous
+page's `next_before_revision_id`; stale/foreign/nonpublication cursors fail
+closed. Entries are not included in this weekly ranking index.
+
+History authenticates the physical chain once (O(number of Saved headers),
+as the existing Viewer already does), walks the active Restore lineage, and
+opens at most the current and selected anchor runtimes. It reads at most 128
+lightweight manifest positions and validates at most 10 ranking snapshots per
+request, not a full runtime per historical revision. It checks every scanned
+active edge for monotonic Week and unchanged same-week ranking digest. If it
+cannot prove a week's publication boundary before the scan limit, it doesn't
+invent a link. `history_limited` makes incomplete pages explicit; a very large
+block of same-week revisions can leave older publications unavailable in this
+pilot. No persisted index or cached proof is introduced.
+
 The registered opening Branch must match the Viewer Branch in the authenticated
 current Saved payload. A different Viewer pointer fails closed rather than
 letting the registry choose a different timeline silently. The isolated pilot
@@ -77,3 +99,12 @@ Network capture
 requires GET only. Run locally with `SQUASH_MANAGED_BROWSER=1` and an available
 `CHROME_BIN` after building the web app. No hosted Actions, private careers,
 Windows, full stock Viewer navigation or public-network deployment are tested.
+
+To verify publication links, paging, scope exclusions and the hard scan
+budget without rerunning Chromium:
+
+```sh
+PYTHONPATH=src:. python -m pytest -q -o addopts= \
+  tests/api/test_gen2_managed_viewer_entries.py tests/api/test_gen2_managed_viewer_history_guard.py
+(cd web && npm exec vitest -- run src/pages/gen2/ManagedViewerEntries.test.tsx --maxWorkers=1)
+```

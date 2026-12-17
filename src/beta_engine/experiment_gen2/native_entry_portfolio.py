@@ -246,9 +246,10 @@ def admin_commitment_attention(rt):
     return rows
 
 
-def _snapshot(rt, spec):
+def _snapshot(rt, spec, *, verified_rankings=None):
     publication = spec.dates()["ranking_publication_week"]
-    snapshot = rt.ranking_at(publication.ordinal)
+    snapshot = (rt.ranking_at(publication.ordinal) if verified_rankings is None
+                else verified_rankings.get(publication.ordinal))
     if snapshot is None or (snapshot.week.season_index, snapshot.week.week) != (publication.season_index, publication.week):
         raise ValueError("Portfolio Draw requires its exact Official ranking")
     return snapshot
@@ -595,7 +596,7 @@ def archived_authorities(rt, pilot, active):
     return (*active, *archived)
 
 
-def verify_draw(rt, pilot, spec, binding, receipt_row):
+def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None):
     command_id = key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)
     row = _entry(rt, pilot, command_id)
     expected_data = PortfolioCommand(stage="draw", ordinal=1, edition_id=spec.edition_id).model_dump(mode="json")
@@ -606,7 +607,7 @@ def verify_draw(rt, pilot, spec, binding, receipt_row):
         or command.get("data") != expected_data or command.get("edition_id") is not None
         or command.get("expected_saved_head") != binding.saved_revision_id
         or row.get("outcome") != "drawn" or row.get("ranking") != binding.draw_input.ranking_snapshot_fingerprint
-        or row.get("ranking") != _snapshot(rt, spec).fingerprint
+        or row.get("ranking") != _snapshot(rt, spec, verified_rankings=verified_rankings).fingerprint
         or receipt_row.result.get("adopted_source_plan_fingerprint") != binding.source_plan_fingerprint
     ):
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan")

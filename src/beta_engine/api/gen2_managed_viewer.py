@@ -1,16 +1,22 @@
-"""Saved public Entry read transport for the isolated Managed Gen II pilot."""
+"""Saved public publication read transport for the isolated Managed Gen II pilot."""
 
 import re
 from contextlib import closing
 
 from beta_engine.api.gen2_managed_history import _names, _page
 from beta_engine.api.gen2_saved_entries import published_entries
+from beta_engine.domain.rankings.calendar_official import (
+    CalendarOfficialRankingSnapshot,
+)
+from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
-from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+from beta_engine.experiment_gen2.runtime_l5 import FP_DOMAIN, L5Runtime
 
 _ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 _MAX_ROWS = 30
+_MAX_PUBLICATIONS = 10
+_MAX_PUBLICATION_SCAN = 128
 
 
 class ViewerUnavailable(ValueError):
@@ -47,6 +53,20 @@ def parse_entry_options(params):
 
 def parse_ranking_options(params):
     return _parse_options(params, entries=False)
+
+
+def parse_ranking_history_options(params):
+    allowed = {"revision_id", "before_revision_id", "limit"}
+    if set(params) - allowed or any(len(params.getlist(key)) != 1 for key in params):
+        raise ValueError("Invalid Viewer ranking history selectors")
+    revision, before = params.get("revision_id"), params.get("before_revision_id")
+    if (any(value is not None and not _ID.fullmatch(value) for value in (revision, before))
+            or (before is not None and revision is None)):
+        raise ValueError("A Viewer continuation must pin its Saved revision and publication")
+    limit = params.get("limit", str(_MAX_PUBLICATIONS))
+    if not re.fullmatch(r"[0-9]{1,2}", limit) or not 1 <= int(limit) <= _MAX_PUBLICATIONS:
+        raise ValueError("Viewer ranking history page limit exceeded")
+    return {"revision_id": revision, "before_revision_id": before, "limit": int(limit)}
 
 
 def _entry_page(probe, edition_id, offset, limit):
@@ -91,7 +111,7 @@ def _active_viewer_lineage(lineage):
 
 
 
-def _saved_view(opened, revision_id, project):
+def _saved_view(opened, revision_id, project, *, with_lineage=False):
     """Use only the catalogue-backed, currently designated Saved Viewer Branch.
 
     The pilot registers only its opening Branch. If a distinct Viewer Branch
@@ -107,19 +127,21 @@ def _saved_view(opened, revision_id, project):
             if any(row[2]["branch_id"] != branch for row in lineage):
                 raise ViewerUnavailable("The managed Viewer Branch lineage is not supported")
             visible = tuple(_active_viewer_lineage(lineage))
-            target = next((row for row in visible if row[0] == (revision_id or head[0])), None)
-            if target is None:
+            target_index = next((i for i, row in enumerate(visible) if row[0] == (revision_id or head[0])), None)
+            if target_index is None:
                 raise ViewerUnavailable("Saved view unavailable")
+            target = visible[target_index]
+            args = (visible, target_index) if with_lineage else ()
             with closing(L5Runtime(store, run, branch)) as current:
                 current._load_head(semantic=True, head=head)
                 if current.payload["run"]["viewer_branch_id"] != branch:
                     raise ViewerUnavailable("The designated Viewer Branch is not registered")
                 if target[:2] == head:
-                    result = project(current)
+                    result = project(current, *args)
                 else:
                     with closing(L5Runtime(store, run, branch)) as historical:
                         historical._load_head(semantic=True, head=target[:2])
-                        result = project(historical)
+                        result = project(historical, *args)
         finally:
             store.db.execute("ROLLBACK")  # End the read snapshot, not an Admin Draft.
         store.assert_same_file()
@@ -153,3 +175,97 @@ def viewer_ranking(opened, *, revision_id=None, offset=0, limit=_MAX_ROWS):
         }
 
     return _saved_view(opened, revision_id, project)
+
+def _ranking_manifest_position(probe, header):
+    manifest = probe.store.get_json(header["components"][TOUR_KEY])
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("frame"), dict):
+        raise G2IntegrityError("Invalid Viewer ranking manifest")
+    frame = manifest["frame"]
+    if (manifest["kind"] != FP_DOMAIN["tour"] or frame["run_id"] != probe.run_id
+            or frame["branch_id"] != probe.branch_id):
+        raise G2IntegrityError("Foreign Viewer ranking manifest")
+    week = frame["week"]
+    if not isinstance(week, dict):
+        raise G2IntegrityError("Invalid Viewer ranking Week")
+    season, number = week["season_index"], week["week"]
+    if type(season) is not int or type(number) is not int:
+        raise G2IntegrityError("Invalid Viewer ranking Week")
+    ordinal = probe.clock.ordinal(season, number)
+    tail = manifest["seqs"]["tour.rankings"]["window"]
+    if not isinstance(tail, list) or not tail or not isinstance(tail[-1], str):
+        raise G2IntegrityError("Missing Saved weekly ranking")
+    return ordinal, tail[-1]
+
+
+def _publication_row(probe, revision, position):
+    ordinal, digest = position
+    snapshot = CalendarOfficialRankingSnapshot.model_validate_json(probe.store.get_blob(digest))
+    if ((snapshot.run_id, snapshot.branch_id) != (probe.run_id, probe.branch_id)
+            or probe.clock.ordinal(snapshot.week.season_index, snapshot.week.week) != ordinal):
+        raise G2IntegrityError("Viewer ranking publication does not match its Saved Week")
+    return {"revision_id": revision, "season_index": snapshot.week.season_index, "week": snapshot.week.week}
+
+
+def viewer_ranking_history(opened, *, revision_id=None, before_revision_id=None, limit=_MAX_PUBLICATIONS):
+    """Offer one canonical earliest Saved revision per actually published Week."""
+
+    def project(probe, active, anchor):
+        # The authenticated chain supplied by _saved_view is newest-first and
+        # skips each abandoned Restore future. Validate every scanned edge; a
+        # reversion (or differing signed weekly ranking within a Week) is not
+        # ordinary native play and must not become a public navigation link.
+        def at(index):
+            return _ranking_manifest_position(probe, active[index][2])
+
+        def check(newer, older):
+            if newer[0] < older[0] or (newer[0] == older[0] and newer[1] != older[1]):
+                raise G2IntegrityError("Viewer ranking history is not monotone")
+
+        i = anchor
+        if before_revision_id is not None:
+            i = next((j for j in range(anchor, len(active)) if active[j][0] == before_revision_id), None)
+            if i is None:
+                raise ViewerUnavailable("Ranking continuation is outside this Saved view")
+            previous = at(i)
+            i += 1
+            if i >= len(active):
+                raise ViewerUnavailable("Ranking continuation has no earlier publication")
+            following = at(i)
+            check(previous, following)
+            if previous[0] == following[0]:
+                raise ViewerUnavailable("Ranking continuation must use a publication boundary")
+        else:
+            following = at(i)
+            current = probe.signed.rankings[-1]
+            if probe.clock.ordinal(current.week.season_index, current.week.week) != following[0]:
+                raise G2IntegrityError("Viewer ranking anchor does not match its Saved Week")
+
+        scanned, rows = (2 if before_revision_id is not None else 1), []
+        while i < len(active):
+            here = following
+            if i + 1 == len(active):
+                following = None
+            else:
+                if scanned >= _MAX_PUBLICATION_SCAN:
+                    break
+                following = at(i + 1)
+                scanned += 1
+                check(here, following)
+            if following is None or here[0] != following[0]:
+                rows.append(_publication_row(probe, active[i][0], here))
+            i += 1
+            if len(rows) == limit:
+                break
+        remaining = i < len(active)
+        limited = remaining and len(rows) < limit and scanned >= _MAX_PUBLICATION_SCAN
+        return {
+            "schema_version": "gen2_managed_viewer_ranking_history.v1",
+            "run_id": probe.run_id,
+            "viewer_branch_id": probe.pointer_id,
+            "revision_id": probe.head_id,
+            "next_before_revision_id": rows[-1]["revision_id"] if rows and remaining else None,
+            "history_limited": limited,
+            "rows": rows,
+        }
+
+    return _saved_view(opened, revision_id, project, with_lineage=True)

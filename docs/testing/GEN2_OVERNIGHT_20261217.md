@@ -123,3 +123,57 @@ its own measured harness; no real FAX/ATP claim.
   ranking leaf has independent exact HTTP and Chromium proof; a larger
   integrated regression is still pending. No timing is reported as a
   full reference benchmark.
+
+### 23:33 Prague · full synthetic season, measured cold start, independent handoffs
+
+- [1,000-player scale witness](https://github.com/Jasmetk0/squash-tour-beta/commit/5f991c7cad5888e1e6405f3a27796a448fc69745):
+  existing exact product `f1d8d0dd` drove a synthetic W52 calendar
+  through S2 W1 and verified all 133 Saved commands by independent
+  anchor-free replay. Eight real Editions, 60 real matches (15 in W52),
+  3,092 rallies, 12 actual Q-to-Main promotions and 68 award rows.
+  Cold S2 W1 confirmed at elapsed 994.918 s; including independent audit
+  1201.359 s. Aggregate sampled RSS 2,272,172 KiB and final SQLite
+  97,497,088 bytes. No private FAX, historical ATP, or dense season
+  acceptance; this is a full synthetic season with eight Editions.
+- **Historical ranking lookup:** `rankings_at` checks the same ordered,
+  contiguous, owned closed ranking prefix once per cold Portfolio
+  verification instead of decoding it again per historical Draw.
+  It retains no cross-command, Saved-head, or Working Draft cache. Panels
+  still use the same verified ranking week and signed fingerprint. Eight
+  focused history tests pass (including an actual SQLite archive and
+  an authenticated intervening wrong-Branch row that must be refused).
+  On a four-run cold-server ABBA using the identical 1,000-player Saved
+  SQLite SHA, A=`c8f2bfc3`, B=`c1c524c4`, lifespan startup median
+  3.569→2.946 s wall (−17.4%) and 3.554→2.921 s parent CPU (−17.8%).
+  First full Admin GET median 8.294→8.907 s: this experiment did
+  **not** show a GET speedup. Maximum sampled parent RSS across either
+  arm stayed approximately 293 MiB. All four responses were HTTP 200
+  with same 60 matches, one completed season, exact source SQLite digest,
+  head/root, Tour and checkpoint fingerprints. This is a local cold
+  synthetic diagnostic (two runs per arm), not a whole-season or hosted SLA.
+- **Viewer:** the Saved native Viewer now navigates earlier published
+  weekly rankings within its verified active lineage. It resolves at
+  most 128 historical markers and at most two full checked loads per
+  page; it never exposes an abandoned post-Restore snapshot or a
+  half-verified oldest week. Five isolated backend tests, three
+  isolated front-end cases and a production build passed. Exact
+  combined frontend and browser checks are underway.
+- [Detached revised Main preview](https://github.com/Jasmetk0/squash-tour-beta/commit/3db16fae4244024b40d1f3eb0030f096c120c615):
+  one future Main opponent changes on a real played Q; Q matches and
+  winners, signed match IDs, seeds and adjacent slots are unchanged. Four
+  real tests pass (88.34 s), including cold, independent replay and
+  Chromium with zero writes. It **does not execute** a substitution:
+  signed configured process-window and per-candidate evidence, Save,
+  replay and scheduled match authority are still separate prerequisites.
+- [Local CI owner-reconciliation candidate](https://github.com/Jasmetk0/squash-tour-beta/commit/2609d90ab15d3b45a304f5b70afdf3f5cd596939):
+  507 focused checks verified a tracked 14-file baseline roster that
+  rejects missing or symlinked evidence even on the full-suite fallback.
+  All nine conflicts are documented; the workflow is deliberately
+  unchanged and hosted evidence acceptance remains untested.
+- [Independent storage/restore candidate](https://github.com/Jasmetk0/squash-tour-beta/commit/db992c49c194101b06af12a01fd5b9b3a59bc518):
+  saved synthetic 128-player snapshot 20,127,744→19,151,212 B (−4.85%),
+  308 authenticated blocks in five packs. Export and Restore bytes
+  matched, the independent replay verified all 133 commands, and real
+  HTTP Save and cold reopen reached S2 W2. Wrong Run, Branch and signed
+  engine index refused before writes. No real Drive, Windows, or private
+  reference acceptance; binary artifacts were not published.

@@ -32,6 +32,7 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         tour = route(run, "calendar-tour")
         viewer = f"/viewer/gen2/runs/{run['run_id']}/entries"
         ranking = f"/viewer/gen2/runs/{run['run_id']}/ranking"
+        publications = ranking + '-history'
         opening = call(client, "GET", tour, 200).json()["saved_head_revision_id"]
         initial = call(client, "GET", viewer, 200).json()
         assert initial["revision_id"] == opening and initial["rows"] == []
@@ -44,6 +45,9 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         assert schedule["steps"][0]["command_id"] == "native-portfolio:schedule:0:1"
         scheduled_ranking = call(client, "GET", ranking, 200).json()
         assert scheduled_ranking == {**initial_ranking, "revision_id": schedule["saved_head"]}
+        assert call(client, "GET", publications, 200).json()["rows"] == [
+            {"revision_id": opening, "season_index": 0, "week": 1},
+        ]
         birth = call(client, "GET", tour, 200)
         advance = command_for(birth.json(), ("transition", None, {}, None), 231, 0)
         review = call(client, "POST", tour + "/preview", 200, data=advance, snapshot=birth.headers[TOKEN]).json()
@@ -142,6 +146,13 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         assert clean == {**early, "revision_id": restored}
         call(client, "GET", f"{viewer}?revision_id={committed}", 404)
         call(client, "GET", f"{ranking}?revision_id={committed}", 404)
+        call(client, "GET", f"{publications}?revision_id={committed}", 404)
+        catalog = call(client, "GET", publications, 200).json()
+        assert catalog["rows"] == [
+            {"revision_id": early["revision_id"], "season_index": 0, "week": 3},
+            {"revision_id": week2, "season_index": 0, "week": 2},
+            {"revision_id": opening, "season_index": 0, "week": 1},
+        ]
         assert call(client, "GET", ranking, 200).json() == {**early_ranking, "revision_id": restored}
         assert call(client, "GET", f"{viewer}?revision_id={early['revision_id']}", 200).json() == early
         assert call(client, "GET", f"{tour}/saved-revisions/{committed}/sport-history?kind=entry-editions",
@@ -189,6 +200,23 @@ def test_actual_ranking_is_paginated_and_never_uses_future_awards(tmp_path):
         assert all(set(row) == {"rank", "player_id", "display_name", "points"} for row in saved["rows"])
         authority = call(client, "GET", f"{tour}/saved-revisions/{latest}/ranking", 200).json()
         assert authority["rows"] == saved["rows"]
+        publications = route + "-history"
+        listing = call(client, "GET", f"{publications}?limit=2", 200).json()
+        assert listing["revision_id"] == latest
+        assert listing["rows"] == [
+            {"revision_id": latest, "season_index": 0, "week": 10},
+            {"revision_id": before_matches, "season_index": 0, "week": 9},
+        ]
+        cursor = listing["next_before_revision_id"]
+        pinned = call(client, "GET", f"{publications}?revision_id={latest}&before_revision_id={cursor}&limit=2",
+                      200).json()
+        assert [row["week"] for row in pinned["rows"]] == [8, 7] and not pinned["history_limited"]
+        for row in listing["rows"] + pinned["rows"]:
+            verified = call(client, "GET", f"{route}?revision_id={row['revision_id']}", 200).json()
+            assert verified["ranking_week"] == {key: row[key] for key in ("season_index", "week")}
+        call(client, "GET", f"{publications}?before_revision_id={cursor}", 422)
+        call(client, "GET", f"{publications}?revision_id={first}&before_revision_id={cursor}", 404)
+        call(client, "GET", f"{publications}?revision_id={latest}&before_revision_id={first}", 404)
         early = call(client, "GET", f"{route}?revision_id={first}", 200).json()
         assert early["ranking_week"] == {"season_index": 0, "week": 3}
         assert not any(row["points"] > 0 for row in early["rows"])

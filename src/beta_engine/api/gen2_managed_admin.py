@@ -24,9 +24,11 @@ from beta_engine.api.gen2_managed_history import (
 from beta_engine.api.gen2_managed_viewer import (
     ViewerUnavailable,
     parse_entry_options,
+    parse_ranking_history_options,
     parse_ranking_options,
     viewer_entries,
     viewer_ranking,
+    viewer_ranking_history,
 )
 from beta_engine.api.gen2_manual_admin import manual_branch_verified, manual_directory
 from beta_engine.application.calendar_tour_service import CalendarTourCommit
@@ -232,12 +234,17 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
 
     @app.get("/viewer/gen2/runs/{run_id}/entries")
     @app.get("/viewer/gen2/runs/{run_id}/ranking")
+    @app.get("/viewer/gen2/runs/{run_id}/ranking-history")
     async def read_viewer_publication(run_id: str, request: Request):
         if not re.fullmatch(ID, run_id):
             raise HTTPException(404)
-        ranking = request.url.path.endswith("/ranking")
+        parser, presenter = {
+            "entries": (parse_entry_options, viewer_entries),
+            "ranking": (parse_ranking_options, viewer_ranking),
+            "ranking-history": (parse_ranking_history_options, viewer_ranking_history),
+        }[request.url.path.rsplit("/", 1)[-1]]
         try:
-            options = (parse_ranking_options if ranking else parse_entry_options)(request.query_params)
+            options = parser(request.query_params)
         except ValueError as exc:
             raise HTTPException(422, "Invalid Viewer publication page") from exc
         async with app.state.lock:
@@ -245,7 +252,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
                 opened = _open_primary(run_id)
                 if not opened.run.package_key or not profiles.resolve_profile(opened.run.package_key).entry_portfolio:
                     raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
-                return (viewer_ranking if ranking else viewer_entries)(opened, **options)
+                return presenter(opened, **options)
             except (ManagedNotFoundError, ViewerUnavailable) as exc:
                 raise HTTPException(404, "Saved Viewer publication is unavailable") from exc
             except (OSError, sqlite3.DatabaseError, KeyError, ValueError, ManagedRegistryError) as exc:

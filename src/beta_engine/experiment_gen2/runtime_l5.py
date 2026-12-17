@@ -1778,20 +1778,41 @@ class L5Runtime(L2Runtime):
 
     def ranking_at(self, ordinal):
         """Official ranking published for a week ordinal (window or closed segments)."""
+        return self.rankings_at((ordinal,)).get(ordinal)
+
+    def rankings_at(self, ordinals):
+        """Authenticate a single archive prefix for a bounded set of exact publications.
+
+        Consume the same closed blobs and owner checks as individual ordered
+        lookups up to the latest requested match. Keep only the requested
+        snapshots, and no cache across calls, Saved roots or Working Drafts.
+        """
         from beta_engine.domain.rankings.calendar_official import (
             CalendarOfficialRankingSnapshot,
         )
 
+        pending = set(ordinals)
+        resolved = {}
+
+        def publish(snapshot):
+            ordinal = self.clock.ordinal(snapshot.week.season_index, snapshot.week.week)
+            if ordinal in pending:
+                resolved[ordinal] = snapshot
+                pending.remove(ordinal)
+
+        if not pending:
+            return resolved
         for snapshot in self.state.rankings:
-            if self.clock.ordinal(snapshot.week.season_index, snapshot.week.week) == ordinal:
-                return snapshot
-        digests = self.closed["tour.rankings"].element_digests(self.sink)
-        for digest in digests:
+            publish(snapshot)
+            if not pending:
+                return resolved
+        for digest in self.closed["tour.rankings"].element_digests(self.sink):
             snapshot = CalendarOfficialRankingSnapshot.model_validate_json(history_lookup.read(self.sink, digest))
             history_lookup.owned(self, snapshot)
-            if self.clock.ordinal(snapshot.week.season_index, snapshot.week.week) == ordinal:
-                return snapshot
-        return None
+            publish(snapshot)
+            if not pending:
+                break
+        return resolved
 
     def match_detail(self, match_id):
         match = history_lookup.window_match(self, match_id)

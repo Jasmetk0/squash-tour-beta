@@ -19,9 +19,14 @@ function one(rows,fn,label){
 function unique(arr,key){
  if(!Array.isArray(arr)||arr.some(x=>typeof x?.[key]!=="string")||new Set(arr.map(x=>x[key])).size!==arr.length)throw Error("Invalid input identities");
 }
-function selectRows(cross,parseCrosswalk){
- const rows=parseCrosswalk(cross).filter(r=>series.includes(r.id.slice(9)));
- if(rows.length!==16)throw Error("Missing representative rows");
+function validateSelection(selection){
+ if(!Array.isArray(selection)||!selection.length||new Set(selection).size!==selection.length||selection.some(s=>typeof s!=="string"||!/^[a-z0-9_]+$/.test(s)))throw Error("Invalid series selection");
+ return selection;
+}
+function selectRows(cross,parseCrosswalk,selection=series){
+ validateSelection(selection);
+ const rows=parseCrosswalk(cross).filter(r=>selection.includes(r.id.slice(9)));
+ if(rows.length!==selection.length*2||selection.some(s=>![2024,2025].every(y=>rows.filter(r=>r.id==="atp_"+y+"_"+s).length===1)))throw Error("Missing representative rows");
  return rows.map(r=>{
    const line=one(cross.split("\n"),l=>l.startsWith("| [`"+r.id+"`]"),"crosswalk row");
    const cells=line.split("|").map(t=>t.trim()),dates=cells[3]?.match(/\d{4}-\d{2}-\d{2}/g);
@@ -50,8 +55,8 @@ function flagsFor(g,a,e,entryGate,phase){
  return flags;
 }
 function buildReview(input,deps){
- const {cross,profiles,installed,phaseFiles,gsCalendar,gsDraw,gsRules}=input;
- const rows=selectRows(cross,deps.parseCrosswalk);
+ const {cross,profiles,installed,phaseFiles,gsCalendar,gsDraw,gsRules,selection=series}=input;
+ const rows=selectRows(cross,deps.parseCrosswalk,selection);
  unique(profiles,"id");unique(installed,"occurrence_id");
  if(profiles.length!==rows.length)throw Error("Unexpected pilot source count");
  const by=profiles.map(p=>deps.parseEntryProfile(p.id,p.source));
@@ -100,7 +105,7 @@ function buildReview(input,deps){
     state:"review-draft-only",flags:flagsFor(g,a,e,gates[3],ph)};
    intermediate.push({record,g,a});
  }
- const pairs=series.map(s=>{
+ const pairs=selection.map(s=>{
    const x=one(intermediate,z=>z.record.id==="atp_2024_"+s,"2024 edition");
    const y=one(intermediate,z=>z.record.id==="atp_2025_"+s,"2025 edition");
    const bothKO=x.g.status==="ko"&&y.g.status==="ko";
@@ -144,6 +149,12 @@ function selfTestPilot(){
  const g=flagsFor({status:"group"},{status:"group",flags:{}},{status:"special"},"✓",{});
  check(g.includes("selection-and-eligibility-snapshot")&&!g.includes("Q-WC-reservation"),"group selection separate");
  check(g.includes("source-rights")&&g.includes("exact-edition-approval"),"nominal completeness not permission");
+ const sample=[{id:"atp_2024_fixture",category:"synthetic"},{id:"atp_2025_fixture",category:"synthetic"}];
+ const cross=sample.map(r=>"| [`"+r.id+"`] | synthetic | 2090-01-01 – 2090-01-07 |").join("\n");
+ check(selectRows(cross,()=>sample,["fixture"]).length===2,"one explicit paired selection");
+ for(const invalid of [[],["fixture","fixture"],["../fixture"],[null]]){let rejected=false;try{validateSelection(invalid)}catch{rejected=true}check(rejected,"invalid selection");}
+ fail=false;try{selectRows(cross,()=>sample.slice(0,1),["fixture"])}catch{fail=true}check(fail,"missing year");
+ fail=false;try{selectRows(cross,()=>[sample[0],sample[0]],["fixture"])}catch{fail=true}check(fail,"duplicate year");
  return n;
 }
 // NODE_CLI (not executed in connector-side V8)
@@ -154,16 +165,17 @@ const deps={parseCrosswalk,parseGeometryProfile,inspectGeometry,inspectPoints,pa
 if(process.argv[2]==="--self-test"){
  process.stdout.write(JSON.stringify({tests:selfTestPilot()})+"\n");
 }else{
- if(process.argv.length!==8)throw Error("Expected <crosswalk.md> <research-root> <installed-profiles.json> <phase2024.json> <phase2025.json> <GS-evidence-directory>");
+ if(![8,9].includes(process.argv.length))throw Error("Expected <crosswalk.md> <research-root> <installed-profiles.json> <phase2024.json> <phase2025.json> <GS-evidence-directory> [comma-separated-series]");
  const {readFile}=await import("node:fs/promises");
  const {join}=await import("node:path");
- const [,,crossPath,researchRoot,installedPath,phase24,phase25,gsDir]=process.argv;
+ const [,,crossPath,researchRoot,installedPath,phase24,phase25,gsDir,selectionArg]=process.argv;
+ const selection=selectionArg===undefined?series:validateSelection(selectionArg.split(","));
  const readJson=async p=>JSON.parse(await readFile(p,"utf8"));
- const cross=await readFile(crossPath,"utf8"),rows=selectRows(cross,parseCrosswalk);
+ const cross=await readFile(crossPath,"utf8"),rows=selectRows(cross,parseCrosswalk,selection);
  const profiles=await Promise.all(rows.map(async r=>({id:r.id,source:await readFile(join(researchRoot,"docs",r.path),"utf8")})));
  const installed=(await readJson(installedPath)).profiles;
  const phaseFiles=await Promise.all([phase24,phase25].map(readJson));
  const [gsCalendar,gsDraw,gsRules]=await Promise.all(["calendar_evidence_v1.json","draw_evidence_v1.json","modern_rules_evidence_v1.json"].map(p=>readJson(join(gsDir,p))));
- const report=buildReview({cross,profiles,installed,phaseFiles,gsCalendar,gsDraw,gsRules},deps);
+ const report=buildReview({cross,profiles,installed,phaseFiles,gsCalendar,gsDraw,gsRules,selection},deps);
  process.stdout.write(JSON.stringify({report,tests:selfTestPilot()},null,2)+"\n");
 }

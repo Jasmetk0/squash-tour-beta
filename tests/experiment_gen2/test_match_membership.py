@@ -169,7 +169,8 @@ def test_exact_batch_keeps_order_authenticates_again_and_does_not_retain_mutable
     actual = rt.match_details(("c", "b", "a"))
     assert [row.result for row in actual] == normal
     assert calls == list("abc")
-    assert rt.counters.blobs_read - before == normal_reads
+    assert rt.counters.blobs_read - before + rt.counters.blob_exact_reuses == normal_reads
+    assert rt.counters.blob_exact_reuses == 3
     actual[0].result["winner"] = "external"
     assert rt.match_details(("c", "b", "a"))[0].result["winner"] == "c"
     assert calls == list("abcabc")
@@ -266,3 +267,35 @@ def test_historical_batch_refuses_dirty_and_foreign_ownership(saved, monkeypatch
     with pytest.raises(ValueError, match="clean Saved probe"):
         rt.match_details(("a",), saved_revision=("s", "root"))
     assert not calls
+
+
+def test_batch_requires_new_validation_after_byte_distinct_encoding(saved, monkeypatch):
+    import lzma
+
+    rt, calls, keys = saved
+    read_blob = rt.store._read_blob_body
+    inflate = rt.store._inflate
+    requests = []
+    inflations = []
+
+    def representation(digest):
+        body = read_blob(digest)
+        if digest == keys[0]:
+            requests.append(digest)
+            if len(requests) == 2:
+                return lzma.compress(b"a")
+        return body
+
+    def counted(digest, body):
+        if digest == keys[0]:
+            inflations.append(digest)
+        return inflate(digest, body)
+
+    monkeypatch.setattr(rt.store, "_read_blob_body", representation)
+    monkeypatch.setattr(rt.store, "_inflate", counted)
+    records = rt.match_details(("c", "b", "a"))
+    assert [row.match_id for row in records] == list("cba")
+    assert len(requests) == 3
+    assert len(inflations) == 2
+    assert calls == list("abc")
+    assert rt.counters.blob_exact_reuses == 2

@@ -96,7 +96,11 @@ def _verify_case(career, published, qualified, match_ids):
               for mode in ("single", "batch", "batch", "single")]
     exact = trials[0]["full_record_sha256"]
     assert all(trial["full_record_sha256"] == exact for trial in trials)
-    assert all(trial["counters"]["blobs_read"] == trials[0]["counters"]["blobs_read"] for trial in trials)
+    logical_reads = [
+        trial["counters"]["blobs_read"] + trial["counters"].get("blob_exact_reuses", 0)
+        for trial in trials
+    ]
+    assert len(set(logical_reads)) == 1
     assert _digest(career.database) == frozen
     print(json.dumps({"players": 128, "matches": 40, "saved_sqlite_sha256": frozen,
                       "abba": [dict(trial, mode=mode) for trial, mode in

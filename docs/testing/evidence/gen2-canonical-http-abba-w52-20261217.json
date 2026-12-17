@@ -1,0 +1,924 @@
+[
+  {
+    "mode": "off",
+    "wall_http": [
+      [
+        "execute",
+        1.4544498620000468
+      ],
+      [
+        "save",
+        0.08024064300002465
+      ],
+      [
+        "execute",
+        1.450099752000142
+      ],
+      [
+        "save",
+        0.08690602100000433
+      ],
+      [
+        "execute",
+        1.8725436439999612
+      ],
+      [
+        "save",
+        0.12221178000004329
+      ],
+      [
+        "execute",
+        1.5476736319999418
+      ],
+      [
+        "save",
+        0.0791715259999819
+      ],
+      [
+        "execute",
+        0.8634700470001917
+      ],
+      [
+        "save",
+        0.04573246599989034
+      ],
+      [
+        "execute",
+        3.2363494460000766
+      ],
+      [
+        "save",
+        0.031581148999975994
+      ],
+      [
+        "cold_inspect",
+        2.4480916530001195
+      ]
+    ],
+    "server": [
+      {
+        "operation": "execute",
+        "wall": 1.4529006249999838,
+        "cpu": 1.451673156,
+        "rss_kib_process_peak": 289820,
+        "writer": {
+          "composed_slots": 2,
+          "reused_results": 16
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.07907779499987555,
+        "cpu": 0.07907773099999993,
+        "rss_kib_process_peak": 289820,
+        "writer": {
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 1.4491830619999746,
+        "cpu": 1.449111834,
+        "rss_kib_process_peak": 319692,
+        "writer": {
+          "composed_slots": 2,
+          "reused_results": 16
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.08584414599999945,
+        "cpu": 0.08554328399999989,
+        "rss_kib_process_peak": 319692,
+        "writer": {
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 1.8710574550000274,
+        "cpu": 1.867024679,
+        "rss_kib_process_peak": 359432,
+        "writer": {
+          "composed_slots": 2,
+          "reused_results": 20
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.12088472799996453,
+        "cpu": 0.11917899800000065,
+        "rss_kib_process_peak": 359432,
+        "writer": {
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 1.54650067700004,
+        "cpu": 1.5462689649999994,
+        "rss_kib_process_peak": 389948,
+        "writer": {
+          "composed_slots": 2,
+          "reused_results": 16
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.07866433899994263,
+        "cpu": 0.07628390200000013,
+        "rss_kib_process_peak": 389948,
+        "writer": {
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 0.8621772530000271,
+        "cpu": 0.860590448,
+        "rss_kib_process_peak": 403116,
+        "writer": {
+          "composed_slots": 2,
+          "reused_results": 8
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.04557997599999908,
+        "cpu": 0.04475973300000291,
+        "rss_kib_process_peak": 403116,
+        "writer": {
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 3.2361058480000793,
+        "cpu": 3.2291336830000006,
+        "rss_kib_process_peak": 467424,
+        "writer": {
+          "composed_slots": 2,
+          "reused_results": 4
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.03172783099989829,
+        "cpu": 0.030397802999999612,
+        "rss_kib_process_peak": 487552,
+        "writer": {
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      }
+    ],
+    "cold": {
+      "operation": "inspect",
+      "wall": 2.4434165590000703,
+      "cpu": 2.4411720440000018,
+      "rss_kib_process_peak": 514392,
+      "writer": {}
+    },
+    "proof": [
+      [
+        "ad367904921ecbcf0f4b34cfa25e4cb317982b7b4504f68ea0d8ef0e2807dab2",
+        "183e5ee5e42e2b5e1db017d4cfb9b55a3e476f8890a3920d3dc75fd7b4297336"
+      ],
+      [
+        "f9f7d8555e912083d3e2714625bc53036d128ea1fad947585d2b84327e73719e",
+        "515920f9c345261a37af984d798235ffffbd812941eeb3597fddcde7a47cc4fa"
+      ],
+      [
+        "a3c1a3e71ae8732746db0b29c4d319b3613355a27186a510a7b93fee2be045cb",
+        "67045cee0861d04e074d7e637d84ffc9571945dce7fa74f9346651a93b216d5e"
+      ],
+      [
+        "cd328be3d052fcc1ca99aa55f551b4fd9b40bbef7f8de74777562a1501fa520b",
+        "62ad60e7fb79feba6df652c56797c978cd2e88a877add6ab9e46b4f0d243da1a"
+      ],
+      [
+        "1effc237a01157f25aedb06fec609a995358d5513bb26e978852629d4986c138",
+        "6e4d4243b8f8a35a05594b7798a2a0db556279a45f902427837dd9e596455b08"
+      ],
+      [
+        "b27c7b36e0723d80c5e16cb50f8814cf584e5ee4ad35c55f365e9096498c64f8",
+        "149ff1f63bb8f5947e61ba3483d494ef192c2ece0fb0e5025871539822ec785b"
+      ]
+    ],
+    "source_sha": "867689a48d539d716fbf32cd6e52b47000f9ffefd4d4d495d5dd66c9d7b2bc16",
+    "sqlite_sha": "534faf7a42a9b1db2159d2e2eff719a09d7d59b362b07670970431fd3327bed0",
+    "view_sha": "28b48dcc63417543ff8d0fcf7384c0a73cff495cd764dd3a53eb1bd49b68ffae",
+    "sqlite_bytes": 4415488,
+    "matches": 40
+  },
+  {
+    "mode": "on",
+    "wall_http": [
+      [
+        "execute",
+        1.6850160059998416
+      ],
+      [
+        "save",
+        0.08674708500007
+      ],
+      [
+        "execute",
+        1.367504942000096
+      ],
+      [
+        "save",
+        0.08439476200010176
+      ],
+      [
+        "execute",
+        1.9376969319998807
+      ],
+      [
+        "save",
+        0.1019431050001458
+      ],
+      [
+        "execute",
+        1.435488444999919
+      ],
+      [
+        "save",
+        0.08531428799983587
+      ],
+      [
+        "execute",
+        0.8035101049999867
+      ],
+      [
+        "save",
+        0.04625694400010616
+      ],
+      [
+        "execute",
+        2.910390645999996
+      ],
+      [
+        "save",
+        0.027436525999974037
+      ],
+      [
+        "cold_inspect",
+        2.8027927949999594
+      ]
+    ],
+    "server": [
+      {
+        "operation": "execute",
+        "wall": 1.6835515400000531,
+        "cpu": 1.6760551150000005,
+        "rss_kib_process_peak": 291056,
+        "writer": {
+          "calls": 5232,
+          "bytes": 19665183,
+          "composed_slots": 2,
+          "reused_results": 16
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.08227998900019884,
+        "cpu": 0.08227923799999992,
+        "rss_kib_process_peak": 291056,
+        "writer": {
+          "calls": 0,
+          "bytes": 0,
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 1.366435612000032,
+        "cpu": 1.3630413259999994,
+        "rss_kib_process_peak": 317520,
+        "writer": {
+          "calls": 5132,
+          "bytes": 19291797,
+          "composed_slots": 2,
+          "reused_results": 16
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.08317813500002558,
+        "cpu": 0.08314691699999877,
+        "rss_kib_process_peak": 317648,
+        "writer": {
+          "calls": 0,
+          "bytes": 0,
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 1.9366072370000893,
+        "cpu": 1.9357557110000005,
+        "rss_kib_process_peak": 361572,
+        "writer": {
+          "calls": 6218,
+          "bytes": 23464274,
+          "composed_slots": 2,
+          "reused_results": 20
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.10058776599998964,
+        "cpu": 0.10058619800000024,
+        "rss_kib_process_peak": 361572,
+        "writer": {
+          "calls": 0,
+          "bytes": 0,
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 1.4343023889998676,
+        "cpu": 1.424737415000001,
+        "rss_kib_process_peak": 382016,
+        "writer": {
+          "calls": 5112,
+          "bytes": 19330870,
+          "composed_slots": 2,
+          "reused_results": 16
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.08398787000010088,
+        "cpu": 0.08398570399999983,
+        "rss_kib_process_peak": 382144,
+        "writer": {
+          "calls": 0,
+          "bytes": 0,
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 0.8025157900001432,
+        "cpu": 0.8020141330000001,
+        "rss_kib_process_peak": 383456,
+        "writer": {
+          "calls": 2620,
+          "bytes": 9617395,
+          "composed_slots": 2,
+          "reused_results": 8
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.044757082999922204,
+        "cpu": 0.04475694799999985,
+        "rss_kib_process_peak": 384224,
+        "writer": {
+          "calls": 0,
+          "bytes": 0,
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 2.9062964980000743,
+        "cpu": 2.9057796509999996,
+        "rss_kib_process_peak": 464856,
+        "writer": {
+          "calls": 1668,
+          "bytes": 37581461,
+          "composed_slots": 2,
+          "reused_results": 4
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.025870547000067745,
+        "cpu": 0.025842786000001894,
+        "rss_kib_process_peak": 485976,
+        "writer": {
+          "calls": 0,
+          "bytes": 0,
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      }
+    ],
+    "cold": {
+      "operation": "inspect",
+      "wall": 2.790614059000063,
+      "cpu": 2.7792196769999986,
+      "rss_kib_process_peak": 510280,
+      "writer": {
+        "calls": 114,
+        "bytes": 31815179
+      }
+    },
+    "proof": [
+      [
+        "ad367904921ecbcf0f4b34cfa25e4cb317982b7b4504f68ea0d8ef0e2807dab2",
+        "183e5ee5e42e2b5e1db017d4cfb9b55a3e476f8890a3920d3dc75fd7b4297336"
+      ],
+      [
+        "f9f7d8555e912083d3e2714625bc53036d128ea1fad947585d2b84327e73719e",
+        "515920f9c345261a37af984d798235ffffbd812941eeb3597fddcde7a47cc4fa"
+      ],
+      [
+        "a3c1a3e71ae8732746db0b29c4d319b3613355a27186a510a7b93fee2be045cb",
+        "67045cee0861d04e074d7e637d84ffc9571945dce7fa74f9346651a93b216d5e"
+      ],
+      [
+        "cd328be3d052fcc1ca99aa55f551b4fd9b40bbef7f8de74777562a1501fa520b",
+        "62ad60e7fb79feba6df652c56797c978cd2e88a877add6ab9e46b4f0d243da1a"
+      ],
+      [
+        "1effc237a01157f25aedb06fec609a995358d5513bb26e978852629d4986c138",
+        "6e4d4243b8f8a35a05594b7798a2a0db556279a45f902427837dd9e596455b08"
+      ],
+      [
+        "b27c7b36e0723d80c5e16cb50f8814cf584e5ee4ad35c55f365e9096498c64f8",
+        "149ff1f63bb8f5947e61ba3483d494ef192c2ece0fb0e5025871539822ec785b"
+      ]
+    ],
+    "source_sha": "867689a48d539d716fbf32cd6e52b47000f9ffefd4d4d495d5dd66c9d7b2bc16",
+    "sqlite_sha": "534faf7a42a9b1db2159d2e2eff719a09d7d59b362b07670970431fd3327bed0",
+    "view_sha": "28b48dcc63417543ff8d0fcf7384c0a73cff495cd764dd3a53eb1bd49b68ffae",
+    "sqlite_bytes": 4415488,
+    "matches": 40
+  },
+  {
+    "mode": "on",
+    "wall_http": [
+      [
+        "execute",
+        1.8797854970000571
+      ],
+      [
+        "save",
+        0.09828309699992133
+      ],
+      [
+        "execute",
+        1.99710948500001
+      ],
+      [
+        "save",
+        0.09028796200004763
+      ],
+      [
+        "execute",
+        2.2245065009999507
+      ],
+      [
+        "save",
+        0.1006274349999785
+      ],
+      [
+        "execute",
+        2.2321430500001043
+      ],
+      [
+        "save",
+        0.10080515300001025
+      ],
+      [
+        "execute",
+        1.0211980049998601
+      ],
+      [
+        "save",
+        0.05088531299998067
+      ],
+      [
+        "execute",
+        3.0775440570000683
+      ],
+      [
+        "save",
+        0.030965172999913193
+      ],
+      [
+        "cold_inspect",
+        2.681747896999923
+      ]
+    ],
+    "server": [
+      {
+        "operation": "execute",
+        "wall": 1.877970219999952,
+        "cpu": 1.872974962999999,
+        "rss_kib_process_peak": 290924,
+        "writer": {
+          "calls": 5232,
+          "bytes": 19665183,
+          "composed_slots": 2,
+          "reused_results": 16
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.097057156000119,
+        "cpu": 0.09705619300000023,
+        "rss_kib_process_peak": 290924,
+        "writer": {
+          "calls": 0,
+          "bytes": 0,
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 1.9957023259999005,
+        "cpu": 1.9939453230000002,
+        "rss_kib_process_peak": 317420,
+        "writer": {
+          "calls": 5132,
+          "bytes": 19291797,
+          "composed_slots": 2,
+          "reused_results": 16
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.08875393099992834,
+        "cpu": 0.0887528669999984,
+        "rss_kib_process_peak": 317548,
+        "writer": {
+          "calls": 0,
+          "bytes": 0,
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 2.2229196140001477,
+        "cpu": 2.221792346000001,
+        "rss_kib_process_peak": 361744,
+        "writer": {
+          "calls": 6218,
+          "bytes": 23464274,
+          "composed_slots": 2,
+          "reused_results": 20
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.0995084549999774,
+        "cpu": 0.09928787499999991,
+        "rss_kib_process_peak": 361744,
+        "writer": {
+          "calls": 0,
+          "bytes": 0,
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 2.2307496239998272,
+        "cpu": 2.229454004000001,
+        "rss_kib_process_peak": 381864,
+        "writer": {
+          "calls": 5112,
+          "bytes": 19330870,
+          "composed_slots": 2,
+          "reused_results": 16
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.09605062299988276,
+        "cpu": 0.09604903199999981,
+        "rss_kib_process_peak": 381992,
+        "writer": {
+          "calls": 0,
+          "bytes": 0,
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 1.0196030509998764,
+        "cpu": 1.017141394000003,
+        "rss_kib_process_peak": 384864,
+        "writer": {
+          "calls": 2620,
+          "bytes": 9617395,
+          "composed_slots": 2,
+          "reused_results": 8
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.045697567999923194,
+        "cpu": 0.045697396000001334,
+        "rss_kib_process_peak": 385632,
+        "writer": {
+          "calls": 0,
+          "bytes": 0,
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 3.0758322510000653,
+        "cpu": 3.0482302679999975,
+        "rss_kib_process_peak": 463864,
+        "writer": {
+          "calls": 1668,
+          "bytes": 37581461,
+          "composed_slots": 2,
+          "reused_results": 4
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.029270153999959803,
+        "cpu": 0.02927011899999954,
+        "rss_kib_process_peak": 484944,
+        "writer": {
+          "calls": 0,
+          "bytes": 0,
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      }
+    ],
+    "cold": {
+      "operation": "inspect",
+      "wall": 2.678137760000027,
+      "cpu": 2.677666878,
+      "rss_kib_process_peak": 515552,
+      "writer": {
+        "calls": 114,
+        "bytes": 31815179
+      }
+    },
+    "proof": [
+      [
+        "ad367904921ecbcf0f4b34cfa25e4cb317982b7b4504f68ea0d8ef0e2807dab2",
+        "183e5ee5e42e2b5e1db017d4cfb9b55a3e476f8890a3920d3dc75fd7b4297336"
+      ],
+      [
+        "f9f7d8555e912083d3e2714625bc53036d128ea1fad947585d2b84327e73719e",
+        "515920f9c345261a37af984d798235ffffbd812941eeb3597fddcde7a47cc4fa"
+      ],
+      [
+        "a3c1a3e71ae8732746db0b29c4d319b3613355a27186a510a7b93fee2be045cb",
+        "67045cee0861d04e074d7e637d84ffc9571945dce7fa74f9346651a93b216d5e"
+      ],
+      [
+        "cd328be3d052fcc1ca99aa55f551b4fd9b40bbef7f8de74777562a1501fa520b",
+        "62ad60e7fb79feba6df652c56797c978cd2e88a877add6ab9e46b4f0d243da1a"
+      ],
+      [
+        "1effc237a01157f25aedb06fec609a995358d5513bb26e978852629d4986c138",
+        "6e4d4243b8f8a35a05594b7798a2a0db556279a45f902427837dd9e596455b08"
+      ],
+      [
+        "b27c7b36e0723d80c5e16cb50f8814cf584e5ee4ad35c55f365e9096498c64f8",
+        "149ff1f63bb8f5947e61ba3483d494ef192c2ece0fb0e5025871539822ec785b"
+      ]
+    ],
+    "source_sha": "867689a48d539d716fbf32cd6e52b47000f9ffefd4d4d495d5dd66c9d7b2bc16",
+    "sqlite_sha": "534faf7a42a9b1db2159d2e2eff719a09d7d59b362b07670970431fd3327bed0",
+    "view_sha": "28b48dcc63417543ff8d0fcf7384c0a73cff495cd764dd3a53eb1bd49b68ffae",
+    "sqlite_bytes": 4415488,
+    "matches": 40
+  },
+  {
+    "mode": "off",
+    "wall_http": [
+      [
+        "execute",
+        1.8429669889999332
+      ],
+      [
+        "save",
+        0.09377289100007147
+      ],
+      [
+        "execute",
+        1.873050854999974
+      ],
+      [
+        "save",
+        0.09302457599983427
+      ],
+      [
+        "execute",
+        2.726692144999788
+      ],
+      [
+        "save",
+        0.11486237799999799
+      ],
+      [
+        "execute",
+        2.235144868000134
+      ],
+      [
+        "save",
+        0.110047712000096
+      ],
+      [
+        "execute",
+        1.0605410880000363
+      ],
+      [
+        "save",
+        0.051986063999947874
+      ],
+      [
+        "execute",
+        3.6190189640001336
+      ],
+      [
+        "save",
+        0.033878572000048734
+      ],
+      [
+        "cold_inspect",
+        2.879969163000169
+      ]
+    ],
+    "server": [
+      {
+        "operation": "execute",
+        "wall": 1.8417448489999515,
+        "cpu": 1.84016877,
+        "rss_kib_process_peak": 289672,
+        "writer": {
+          "composed_slots": 2,
+          "reused_results": 16
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.09239764000017203,
+        "cpu": 0.09239683100000029,
+        "rss_kib_process_peak": 289672,
+        "writer": {
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 1.8707919400001174,
+        "cpu": 1.8706503889999997,
+        "rss_kib_process_peak": 316884,
+        "writer": {
+          "composed_slots": 2,
+          "reused_results": 16
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.09165428800019981,
+        "cpu": 0.0913130510000002,
+        "rss_kib_process_peak": 316884,
+        "writer": {
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 2.7262936940001055,
+        "cpu": 2.6815416400000007,
+        "rss_kib_process_peak": 361436,
+        "writer": {
+          "composed_slots": 2,
+          "reused_results": 20
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.11330810000004021,
+        "cpu": 0.11229132000000064,
+        "rss_kib_process_peak": 361436,
+        "writer": {
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 2.2337754190000396,
+        "cpu": 2.200340446000002,
+        "rss_kib_process_peak": 386908,
+        "writer": {
+          "composed_slots": 2,
+          "reused_results": 16
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.10821588599992538,
+        "cpu": 0.10767465399999665,
+        "rss_kib_process_peak": 386908,
+        "writer": {
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 1.0589942829999472,
+        "cpu": 1.058525779,
+        "rss_kib_process_peak": 398468,
+        "writer": {
+          "composed_slots": 2,
+          "reused_results": 8
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.050313389999928404,
+        "cpu": 0.05001260699999932,
+        "rss_kib_process_peak": 398468,
+        "writer": {
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      },
+      {
+        "operation": "execute",
+        "wall": 3.615721825000037,
+        "cpu": 3.5306595109999996,
+        "rss_kib_process_peak": 467388,
+        "writer": {
+          "composed_slots": 2,
+          "reused_results": 4
+        }
+      },
+      {
+        "operation": "save",
+        "wall": 0.03262433800000508,
+        "cpu": 0.03262345099999919,
+        "rss_kib_process_peak": 487528,
+        "writer": {
+          "composed_slots": 0,
+          "reused_results": 0
+        }
+      }
+    ],
+    "cold": {
+      "operation": "inspect",
+      "wall": 2.8759307300001637,
+      "cpu": 2.8684875519999977,
+      "rss_kib_process_peak": 513608,
+      "writer": {}
+    },
+    "proof": [
+      [
+        "ad367904921ecbcf0f4b34cfa25e4cb317982b7b4504f68ea0d8ef0e2807dab2",
+        "183e5ee5e42e2b5e1db017d4cfb9b55a3e476f8890a3920d3dc75fd7b4297336"
+      ],
+      [
+        "f9f7d8555e912083d3e2714625bc53036d128ea1fad947585d2b84327e73719e",
+        "515920f9c345261a37af984d798235ffffbd812941eeb3597fddcde7a47cc4fa"
+      ],
+      [
+        "a3c1a3e71ae8732746db0b29c4d319b3613355a27186a510a7b93fee2be045cb",
+        "67045cee0861d04e074d7e637d84ffc9571945dce7fa74f9346651a93b216d5e"
+      ],
+      [
+        "cd328be3d052fcc1ca99aa55f551b4fd9b40bbef7f8de74777562a1501fa520b",
+        "62ad60e7fb79feba6df652c56797c978cd2e88a877add6ab9e46b4f0d243da1a"
+      ],
+      [
+        "1effc237a01157f25aedb06fec609a995358d5513bb26e978852629d4986c138",
+        "6e4d4243b8f8a35a05594b7798a2a0db556279a45f902427837dd9e596455b08"
+      ],
+      [
+        "b27c7b36e0723d80c5e16cb50f8814cf584e5ee4ad35c55f365e9096498c64f8",
+        "149ff1f63bb8f5947e61ba3483d494ef192c2ece0fb0e5025871539822ec785b"
+      ]
+    ],
+    "source_sha": "867689a48d539d716fbf32cd6e52b47000f9ffefd4d4d495d5dd66c9d7b2bc16",
+    "sqlite_sha": "534faf7a42a9b1db2159d2e2eff719a09d7d59b362b07670970431fd3327bed0",
+    "view_sha": "28b48dcc63417543ff8d0fcf7384c0a73cff495cd764dd3a53eb1bd49b68ffae",
+    "sqlite_bytes": 4415488,
+    "matches": 40
+  }
+]

@@ -6,15 +6,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from beta_engine.application.calendar_initial_health_service import (
-    CalendarInitialHealthService,
-)
 from beta_engine.application.calendar_initial_world import (
     CalendarInitialWorldState,
+    build_calendar_initial_population,
     derive_calendar_bootstrap_lifecycle,
-)
-from beta_engine.application.calendar_initial_world_adoption_service import (
-    CalendarInitialWorldAdoptionService,
 )
 from beta_engine.application.calendar_tour_service import initial_tour
 from beta_engine.application.run_calendar_initial_pool_preview_service import (
@@ -28,6 +23,7 @@ from beta_engine.application.world_package_run_adapter import WorldPackageRunAda
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.players.calendar_initial_health import (
     CalendarInitialHealthState,
+    build_fresh_calendar_health,
 )
 from beta_engine.domain.players.calendar_lifecycle import CalendarPlayerLifecycleState
 from beta_engine.domain.players.fax_sporting_root import NativeSportingRoot
@@ -55,11 +51,10 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
     upgrade,
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourEdition
+from beta_engine.experiment_gen2 import native_qmain
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
-from beta_engine.experiment_gen2 import native_qmain
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
-
 
 EDITION_KIND = "calendar_tournament_edition.v2"
 EDITION_SCOPE = "native_tour_edition"
@@ -335,9 +330,9 @@ def _prepare(name, clock, generation, edition_package):
     run, branch, head = _identities(name, clock, setup, document.source_fingerprint, edition_source)
     packages = _snapshot(documents, run, branch)
     pool = RunCalendarInitialPoolPreviewService.preview_snapshot(adapter, packages, clock, generation)
-    world = CalendarInitialWorldAdoptionService.build_population(run, branch, setup, pool)
+    world = build_calendar_initial_population(run, branch, setup, pool)
     life = derive_calendar_bootstrap_lifecycle(world)
-    health = CalendarInitialHealthService.fresh_state(world, life, setup)
+    health = build_fresh_calendar_health(world, life, setup)
     bootstrap = PlayerSportingBootstrapPolicy.model_validate(world.initial_turn_pro.sporting_bootstrap_policy)
     root = NativeSportingRoot(
         run_id=run,

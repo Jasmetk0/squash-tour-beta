@@ -4,6 +4,7 @@ This mode shares the L5 store, revisions, branch pointer, draft chain and
 content addressing. It does not create Tour or World authority as a side effect.
 """
 
+import json
 import os
 from contextlib import closing, contextmanager
 from pathlib import Path
@@ -29,6 +30,7 @@ from beta_engine.domain.run_containers import (
     WORKING_RUN_STATUS,
     normalize_run_display_name,
 )
+from beta_engine.experiment_gen2 import manual_history as history
 from beta_engine.experiment_gen2.l5store import (
     EMPTY_CREATION,
     EMPTY_SAVE,
@@ -146,7 +148,7 @@ def _state_summary(state):
     )}
 
 
-def _revision(origin, sequence, state, steps, parent):
+def _revision(origin, sequence, state, steps, parent, *, branch_id=None):
     creation = parent is None
     kind = EMPTY_CREATION if creation else EMPTY_SAVE
     state_root, origin_root = _digest(_dump(state)), _digest(origin)
@@ -156,7 +158,7 @@ def _revision(origin, sequence, state, steps, parent):
     )
     return {
         "format": HEADER_L5, "payload_schema_version": EMPTY_SCHEMA,
-        "run_id": origin["run_id"], "branch_id": origin["branch_id"],
+        "run_id": origin["run_id"], "branch_id": branch_id or origin["branch_id"],
         "sporting_branch_id": origin["branch_id"],
         "revision_id": revision_id, "sequence": sequence,
         "parent_revision_id": parent_id, "parent_root": parent_root,
@@ -186,7 +188,7 @@ def _transaction(store):
         raise
 
 
-def _write(store, origin, state, requests, parent, sequence, records=None):
+def _write(store, origin, state, requests, parent, sequence, records=None, *, branch_id=None):
     if isinstance(state, ManualRosterState):
         # The roster state signs one digest per exhibition. Write only records
         # not reachable before this Save; historical results are not duplicated.
@@ -194,13 +196,13 @@ def _write(store, origin, state, requests, parent, sequence, records=None):
             if store.put_blob(u_text(_dump(record))) != item:
                 raise G2IntegrityError("Manual exhibition does not match its stored reference")
     steps = [store.put_blob(u_text(_dump(request))) for request in requests]
-    header = _revision(origin, sequence, state, steps, parent)
+    header = _revision(origin, sequence, state, steps, parent, branch_id=branch_id)
     store.put_blob(u_text(origin))
     if parent is not None:
         store.put_blob(u_text(_dump(state)))
     store.put_blob(u_text(_state_summary(state)))
     root = store.put_revision(header)
-    store.move_branch(origin["run_id"], origin["branch_id"], header["revision_id"], root, expected=parent)
+    store.move_branch(origin["run_id"], header["branch_id"], header["revision_id"], root, expected=parent)
     return header["revision_id"], root
 
 
@@ -318,7 +320,7 @@ def _apply_roster(origin, saved_head, draft, signed, command):
     return ManualRosterState(players=state.players, match_refs=(*state.match_refs, reference(match))), (*records, match)
 
 
-def _review(origin, head, root, version, state, signed, command):
+def _review(origin, head, root, version, state, signed, command, *, versioned=False):
     _position(command, head, version, state)
     if version >= MAX_DRAFT_COMMANDS:
         raise G2ConflictError("Save the Working Draft before reviewing more authored commands")
@@ -326,8 +328,8 @@ def _review(origin, head, root, version, state, signed, command):
         proposed, records = _apply_roster(origin, head, state, signed, command)
         scope = ROSTER_SCHEMA
     else:
-        if isinstance(state, ManualRosterState):
-            raise G2ConflictError("This roster requires versioned exhibition commands")
+        if versioned or isinstance(state, ManualRosterState):
+            raise G2ConflictError("This branch requires versioned exhibition commands")
         proposed, records = _apply_v1(origin, head, state, signed, command), ()
         scope = EMPTY_SCHEMA
     fingerprint = _digest({
@@ -346,24 +348,40 @@ def _receipt(request, head, version, state):
     }
 
 
-def _replay_one(origin, head, root, signed, state, request, version, receipts, records):
+def _replay_one(origin, head, root, signed, state, request, version, receipts, records, *, versioned=False):
     if not request.explicit_confirmation:
         raise G2IntegrityError("Manual command approval was not explicit")
-    command_id = request.command.command_id
-    if command_id in receipts:
+    key = (origin["branch_id"], request.command.command_id)
+    if key in receipts:
         raise G2IntegrityError("Committed or recovered command ID is not unique")
-    proposed, proof, new_records = _review(origin, head, root, version, state, signed, request.command)
+    proposed, proof, new_records = _review(
+        origin, head, root, version, state, signed, request.command, versioned=versioned,
+    )
     if request.preview_fingerprint != proof:
         raise G2IntegrityError("Reviewed manual command proof does not match replay")
-    receipts[command_id] = (request, _receipt(request, head, version + 1, proposed))
+    receipts[key] = (request, _receipt(request, head, version + 1, proposed))
     records.update((reference(match).digest, match) for match in new_records)
     return proposed
 
 
+def _state_at(store, entry):
+    component = entry[2]["components"].get(CONTENT_KEY)
+    if component is None:
+        return ManualState()  # only the already verified empty origin/Restore
+    raw = store.get_blob(component)
+    payload = json.loads(raw)
+    schema = payload.get("schema_version")
+    model = ManualRosterState if schema == ROSTER_SCHEMA else ManualState
+    return model.model_validate_json(raw)
+
+
 def _read_saved(store, run_id, branch_id):
+    store.assert_same_file()
+    epoch = store.db.execute("PRAGMA data_version").fetchone()
     bound = store.branch_head(run_id, branch_id)
-    chain = list(reversed(store.authenticated_lineage(run_id, branch_id, expected_head=bound)))
-    initial_id, _, initial = chain[0]
+    newest = store.authenticated_lineage(run_id, branch_id, expected_head=bound)
+    chain = list(reversed(newest))
+    initial = chain[0][2]
     top = initial.get("top")
     if initial["kind"] != EMPTY_CREATION or not isinstance(top, dict) or set(top) != {"native_manual_origin"}:
         raise G2IntegrityError("Native manual opening requires its parentless L5 root")
@@ -371,15 +389,31 @@ def _read_saved(store, run_id, branch_id):
     if not isinstance(origin, dict) or not isinstance(origin.get("display_name"), str):
         raise G2IntegrityError("Native manual opening lacks its authored Run name")
     if origin != _opening(origin["display_name"]) or (origin["run_id"], origin["branch_id"]) != (
-        run_id, branch_id,
+        run_id, initial["branch_id"],
     ):
         raise G2IntegrityError("Native manual opening has a foreign identity")
     signed = ManualState()
-    receipts, records = {}, {}
-    parent = None
-    for sequence, (head, root, header) in enumerate(chain, 1):
+    receipts, records, known = {}, {}, {}
+    parent, visible = None, None
+    versioned = False
+    for row in chain:
+        head, root, header = row
+        if header["kind"] == history.FORK:
+            history.verify_fork(store, run_id, origin["branch_id"], row, known[visible[0]])
+            parent, versioned = row, True
+            continue
+        if header["kind"] == history.RESTORE:
+            change = header["change_summary"]
+            target_id = change.get("target_saved_revision_id") if isinstance(change, dict) else None
+            target = known.get(target_id) if isinstance(target_id, str) else None
+            if target is None:
+                raise G2IntegrityError("Manual Restore target is outside the earlier Saved lineage")
+            history.validate_restore(store, run_id, row, parent, target, visible, origin["viewer_branch_id"])
+            signed = _state_at(store, target)
+            known[head], parent, visible, versioned = row, row, row[:2], True
+            continue
         steps = header["steps"]
-        if not isinstance(steps, list) or len(steps) > MAX_DRAFT_COMMANDS or (sequence == 1) != (steps == []):
+        if not isinstance(steps, list) or len(steps) > MAX_DRAFT_COMMANDS or (parent is None) != (steps == []):
             raise G2IntegrityError("Native manual revision has an invalid command batch")
         proposed, new_records = signed, {}
         for version, digest in enumerate(steps):
@@ -387,10 +421,13 @@ def _read_saved(store, run_id, branch_id):
             request = ManualExecute.model_validate_json(raw)
             if raw != u_text(_dump(request)):
                 raise G2IntegrityError("Native manual request is not canonical")
-            proposed = _replay_one(origin, *parent, signed, proposed, request, version, receipts, new_records)
+            scope = {**origin, "branch_id": header["branch_id"]}
+            proposed = _replay_one(scope, visible[0], parent[1], signed, proposed, request, version,
+                                   receipts, new_records, versioned=versioned)
         if not isinstance(proposed, ManualRosterState) and len(steps) > 3:
             raise G2IntegrityError("Native manual v1 revision has an invalid command batch")
-        expected = _revision(origin, sequence, proposed, steps, parent)
+        expected = _revision(origin, header["sequence"], proposed, steps, parent[:2] if parent else None,
+                             branch_id=header["branch_id"])
         if header != expected or root != _digest(expected):
             raise G2IntegrityError("Native manual revision differs from independent replay")
         summary = store.get_json(header["summary"])
@@ -402,16 +439,21 @@ def _read_saved(store, run_id, branch_id):
             if store.get_blob(digest) != u_text(_dump(match)):
                 raise G2IntegrityError("Native manual exhibition differs from independent replay")
         records.update(new_records)
-        signed, parent = proposed, (head, root)
-    if store.branch_head(run_id, branch_id) != bound:
+        known[head], signed, parent, visible = row, proposed, row, row[:2]
+    store.assert_same_file()
+    if (store.branch_head(run_id, branch_id) != bound
+            or store.db.execute("PRAGMA data_version").fetchone() != epoch):
         raise G2ConflictError("Saved HEAD changed during independent replay")
-    return origin, signed, receipts, records, len(chain), bound, initial_id
+    return origin, signed, receipts, records, newest, visible, versioned
 
 
 def audit_manual(store, run_id, branch_id):
-    _, _, receipts, _, sequence, (head, root), initial = _read_saved(store, run_id, branch_id)
-    return {"head": head, "root": root, "started_at": initial, "steps": len(receipts),
-            "revisions": sequence - 1, "anchor": "not-used"}
+    _, _, receipts, _, chain, _, _ = _read_saved(store, run_id, branch_id)
+    # The internal audit/portability contract pins the physical L5 pointer,
+    # including a Fork binding; the user-facing history hides that envelope.
+    head, root = chain[0][:2]
+    return {"head": head, "root": root, "started_at": chain[-1][0], "steps": len(receipts),
+            "revisions": len(chain) - 1, "anchor": "not-used"}
 
 
 class ManualRuntime:
@@ -419,13 +461,19 @@ class ManualRuntime:
 
     def __init__(self, store, run_id, branch_id):
         self.store, self.run_id, self.branch_id = store, run_id, branch_id
-        self.origin, self.signed, self.receipts, self.records, self.sequence, self.head, _ = _read_saved(
+        self.read_version = self._data_version()
+        self.origin, self.signed, self.receipts, self.records, self.chain, self.visible, self.versioned = _read_saved(
             store, run_id, branch_id,
         )
+        self.head = self.chain[0][:2]
+        self.scope = {**self.origin, "branch_id": branch_id}
         self.state, self.requests, self.rows = self.signed, [], []
         self.draft_records = {}
         self._recover()
         self._check()
+
+    def _data_version(self):
+        return self.store.db.execute("PRAGMA data_version").fetchone()[0]
 
     def _journal(self):
         return self.store.db.execute(
@@ -435,7 +483,8 @@ class ManualRuntime:
 
     def _check(self):
         self.store.assert_same_file()
-        if self.store.branch_head(self.run_id, self.branch_id) != self.head or self._journal() != self.rows:
+        if (self.store.branch_head(self.run_id, self.branch_id) != self.head or self._journal() != self.rows
+                or self._data_version() != self.read_version):
             raise G2ConflictError("Saved HEAD or Working Draft changed; reopen")
 
     def _recover(self):
@@ -448,8 +497,8 @@ class ManualRuntime:
             request = ManualExecute.model_validate_json(raw)
             if raw != u_text(_dump(request)).encode():
                 raise G2IntegrityError("Manual Working Draft request is not canonical")
-            self.state = _replay_one(self.origin, *self.head, self.signed, self.state, request,
-                                     len(self.requests), self.receipts, self.draft_records)
+            self.state = _replay_one(self.scope, self.visible[0], self.head[1], self.signed, self.state, request,
+                                     len(self.requests), self.receipts, self.draft_records, versioned=self.versioned)
             self.rows.append(row)
             self.requests.append(request)
 
@@ -484,16 +533,18 @@ class ManualRuntime:
         self._check()
         return {
             "run_id": self.run_id, "branch_id": self.branch_id, "display_name": self.origin["display_name"],
-            "saved_head_revision_id": self.head[0], "saved_head_root": self.head[1],
+            "saved_head_revision_id": self.visible[0], "saved_head_root": self.visible[1],
+            **({"requires_versioned_actions": True} if self.versioned else {}),
             "draft_version": len(self.requests), "draft_fingerprint": _digest(_dump(self.state)),
             "saved": self._view_state(self.signed), "draft": self._view_state(self.state),
         }
 
     def preview(self, command):
         self._check()
-        if command.command_id in self.receipts:
+        if (self.branch_id, command.command_id) in self.receipts:
             raise G2ConflictError("A command with this ID was previously executed")
-        proposed, proof, _ = _review(self.origin, *self.head, len(self.requests), self.state, self.signed, command)
+        proposed, proof, _ = _review(self.scope, self.visible[0], self.head[1], len(self.requests),
+                                     self.state, self.signed, command, versioned=self.versioned)
         return {"preview_fingerprint": proof, "proposed_draft_fingerprint": _digest(_dump(proposed))}
 
     def execute(self, request):
@@ -501,12 +552,14 @@ class ManualRuntime:
         if not request.explicit_confirmation:
             raise G2ConflictError("Manual command approval must be explicit")
         command = request.command
-        prior = self.receipts.get(command.command_id)
+        key = (self.branch_id, command.command_id)
+        prior = self.receipts.get(key)
         if prior is not None:
             if prior[0] != request:
                 raise G2ConflictError("Command ID conflicts with an earlier review")
             return prior[1]
-        proposed, proof, records = _review(self.origin, *self.head, len(self.requests), self.state, self.signed, command)
+        proposed, proof, records = _review(self.scope, self.visible[0], self.head[1], len(self.requests),
+                                           self.state, self.signed, command, versioned=self.versioned)
         if request.preview_fingerprint != proof:
             raise G2ConflictError("Manual command preview changed; review again")
         raw = u_text(_dump(request)).encode()
@@ -520,22 +573,141 @@ class ManualRuntime:
         self.draft_records.update((reference(match).digest, match) for match in records)
         self.rows.append(row)
         self.requests.append(request)
-        result = _receipt(request, self.head[0], len(self.requests), self.state)
-        self.receipts[command.command_id] = (request, result)
+        result = _receipt(request, self.visible[0], len(self.requests), self.state)
+        self.receipts[key] = (request, result)
         return result
 
     def save(self, request):
-        _position(request, self.head[0], len(self.requests), self.state)
+        _position(request, self.visible[0], len(self.requests), self.state)
         if not self.requests:
             raise G2ConflictError("There is no authored change to Save")
         with _transaction(self.store):
             self._check()
             head = _write(self.store, self.origin, self.state, self.requests, self.head,
-                          self.sequence + 1, self.draft_records)
+                          self.chain[0][2]["sequence"] + 1, self.draft_records, branch_id=self.branch_id)
+            header = self.store.read_header(self.run_id, *head)
             self.store.db.execute("DELETE FROM l5_drafts WHERE branch_id=?", (self.branch_id,))
-        self.head, self.signed = head, self.state
+        self.head, self.visible, self.signed = head, head, self.state
+        self.chain.insert(0, (*head, header))
         self.records.update(self.draft_records)
         self.draft_records = {}
-        self.sequence += 1
         self.requests, self.rows = [], []
         return self.view()
+
+
+    def _history_row(self, target):
+        return next((row for row in history.public_history(self.chain, self.branch_id)
+                     if row["revision_id"] == target), None)
+
+    def history(self, target=None):
+        self._check()
+        rows = history.public_history(self.chain, self.branch_id)
+        if target is not None:
+            selection = next((row for row in rows if row["revision_id"] == target), None)
+            if selection is None:
+                raise G2ConflictError("Target is outside the authenticated Saved lineage")
+            return selection
+        return {"run_id": self.run_id, "branch_id": self.branch_id, "saved_revisions": rows}
+
+    def _target(self, target):
+        selection = next((row for row in self.chain if row[0] == target and row[2]["kind"] != history.FORK), None)
+        if selection is None:
+            raise G2ConflictError("Target is outside the authenticated Saved lineage")
+        return selection
+
+    def _clean(self):
+        self._check()
+        if self.requests:
+            raise G2ConflictError("Save the Working Draft before reviewing history changes")
+
+    def restore_preview(self, target):
+        self._clean()
+        selected = self._target(target)
+        if selected[:2] == self.visible:
+            raise G2ConflictError("This is already the current Saved revision")
+        proof = history.restore_proof(self.run_id, self.branch_id, self.head, selected[:2])
+        return {"run_id": self.run_id, "branch_id": self.branch_id, "target_saved_revision": self._history_row(target),
+                "review": {"expected_review_fingerprint": proof}, "can_restore": True}
+
+    def _restore_result(self, row):
+        rid, root, header = row
+        change = header["change_summary"]
+        return {"run_id": self.run_id, "branch_id": self.branch_id, "revision_id": rid, "root": root,
+                "target_saved_revision_id": change["target_saved_revision_id"],
+                "safety_checkpoint": self.store.get_json(change["safety_checkpoint_root"])}
+
+    def restore_execute(self, target, body):
+        self._check()
+        if not body.explicit_confirmation:
+            raise G2ConflictError("Restore requires explicit confirmation")
+        revision = history.restore_id(self.run_id, self.branch_id, body.command_id)
+        prior = next((row for row in self.chain if row[0] == revision), None)
+        if prior is not None:
+            change = prior[2]["change_summary"]
+            if (prior[2]["kind"] != history.RESTORE or prior[2]["branch_id"] != self.branch_id
+                    or (change["target_saved_revision_id"], change["review"]) != (target, body.expected_review_fingerprint)):
+                raise G2ConflictError("Restore command ID conflicts with an earlier review")
+            return self._restore_result(prior)
+        current = self.restore_preview(target)
+        if current["review"]["expected_review_fingerprint"] != body.expected_review_fingerprint:
+            raise G2ConflictError("Restore review changed; inspect it again")
+        selected = self._target(target)
+        restored = _state_at(self.store, selected)
+        header, checkpoint = history.restore_header(
+            self.run_id, self.branch_id, self.chain[0], selected, self.visible, body.command_id,
+            self.origin["viewer_branch_id"],
+        )
+        with _transaction(self.store):
+            self._clean()
+            self.store.put_blob(u_text(checkpoint))
+            root = self.store.put_revision(header)
+            self.store.move_branch(self.run_id, self.branch_id, revision, root, expected=self.head)
+        self.state, self.signed, self.head, self.visible = restored, restored, (revision, root), (revision, root)
+        row = (revision, root, header)
+        self.chain.insert(0, row)
+        self.versioned = True
+        return self._restore_result(row)
+
+    def _fork_review(self, command):
+        self._clean()
+        selected = self._target(command.target_revision_id)
+        history.ensure_new_name(self.store, self.run_id, self.origin["branch_id"], command)
+        header = history.fork_header(self.run_id, self.branch_id, self.head, selected, command)
+        self._check()
+        return selected, header
+
+    def fork_preview(self, command):
+        command = history.normalized(command)
+        _, header = self._fork_review(command)
+        receipt = header["change_summary"]["manual_fork_receipt"]
+        return {"run_id": self.run_id, "branch_id": self.branch_id, "command": receipt["command"],
+                "new_branch_id": header["branch_id"], "target_saved_revision": self._history_row(command.target_revision_id),
+                "preview_fingerprint": receipt["review"]}
+
+    def _fork_result(self, pointer, selected):
+        return {"run_id": self.run_id, "branch_id": pointer, "revision_id": selected[0], "root": selected[1]}
+
+    def fork_execute(self, body):
+        self._check()
+        if not body.explicit_confirmation:
+            raise G2ConflictError("Fork requires explicit confirmation")
+        command = history.normalized(body.command)
+        pointer, revision = history.fork_ids(self.run_id, self.branch_id, command.command_id)
+        selected = self._target(command.target_revision_id)
+        if (prior_root := self.store.revision_root(revision)) is not None:
+            header = self.store.read_header(self.run_id, revision, prior_root)
+            receipt = history.verify_fork(self.store, self.run_id, self.origin["branch_id"],
+                                          (revision, prior_root, header), selected)
+            chain = history.manual_lineage(self.store, self.run_id, self.origin["branch_id"], pointer)
+            if ((revision, prior_root, header) not in chain or receipt["command"] != _dump(command)
+                    or receipt["review"] != body.expected_preview_fingerprint):
+                raise G2ConflictError("Fork command ID conflicts with an earlier review")
+            self._check()
+            return self._fork_result(pointer, selected)
+        with _transaction(self.store):
+            selected, header = self._fork_review(command)
+            if header["change_summary"]["manual_fork_receipt"]["review"] != body.expected_preview_fingerprint:
+                raise G2ConflictError("Fork review changed; inspect it again")
+            root = self.store.put_revision(header)
+            self.store.move_branch(self.run_id, pointer, revision, root)
+        return self._fork_result(pointer, selected)

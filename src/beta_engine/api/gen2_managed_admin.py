@@ -18,6 +18,7 @@ from beta_engine.api.gen2_managed_history import (
     saved_ranking,
     saved_sport_history,
 )
+from beta_engine.api.gen2_manual_admin import manual_branch_verified, manual_directory
 from beta_engine.application.calendar_tour_service import CalendarTourCommit
 from beta_engine.domain.run_containers import RUN_DISPLAY_NAME_MAX_LENGTH
 from beta_engine.domain.run_packages import canonical_hash
@@ -41,8 +42,8 @@ WRITE_TOUR = re.compile(
     rf"/calendar-tour/(?:preview|execute|save|(?:fork|edition-drafts)/(?:preview|execute)|saved-revisions/{ID}/restore)"
 )
 MANUAL = "/standalone-match"
-READ_MANUAL = re.compile(rf"{MANUAL}(?:/matches/{ID})?")
-WRITE_MANUAL = frozenset(f"{MANUAL}/{action}" for action in ("preview", "execute", "save"))
+READ_MANUAL = re.compile(rf"{MANUAL}(?:/matches/{ID}|/saved-revisions(?:/{ID}(?:/restore-preflight)?)?)?")
+WRITE_MANUAL = re.compile(rf"{MANUAL}/(?:preview|execute|save|fork/(?:preview|execute)|saved-revisions/{ID}/restore)")
 MANAGED_FORK_ROUTES = frozenset({"/calendar-tour/fork/preview", "/calendar-tour/fork/execute"})
 
 
@@ -136,7 +137,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
 
     @app.get(BASE + "/capabilities")
     async def capabilities():
-        return {"enabled": True, "profiles": profiles.PROFILES}
+        return {"enabled": True, "profiles": profiles.PROFILES, "manual_history": True}
 
     @app.get(BASE + "/runs")
     async def runs():
@@ -202,8 +203,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
 
     def _open_primary(run_id):
         primary = next((run for run in registry.list_runs() if run.run_id == run_id), None)
-        if primary is None or primary.package_key is None:
-            raise ManagedNotFoundError("Managed Tour not found")
+        if primary is None:
+            raise ManagedNotFoundError("Managed career not found")
         return registry.open(run_id, primary.branch_id)
 
     @app.get(BASE + "/runs/{run_id}/branches")
@@ -212,7 +213,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
             raise HTTPException(404)
         async with app.state.lock:
             try:
-                return managed_fork.directory(_open_primary(run_id))
+                opened = _open_primary(run_id)
+                return managed_fork.directory(opened) if opened.run.package_key is not None else manual_directory(opened)
             except ManagedNotFoundError as exc:
                 raise HTTPException(404) from exc
             except (OSError, ValueError, ManagedRegistryError) as exc:
@@ -222,11 +224,12 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         try:
             return registry.open(run_id, branch_id)
         except ManagedNotFoundError:
-            if not tour:
-                raise
             opened = _open_primary(run_id)
-            if not managed_fork.branch_verified(opened, branch_id):
-                raise ManagedNotFoundError("Managed Tour Branch not found")
+            if bool(opened.run.package_key) != bool(tour):
+                raise ManagedNotFoundError("Managed career type differs from request")
+            verified = managed_fork.branch_verified if tour else manual_branch_verified
+            if not verified(opened, branch_id):
+                raise ManagedNotFoundError("Managed Branch not found")
             return opened
 
     def tour_position(child):
@@ -246,7 +249,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         if method not in ("GET", "POST") or not (re.fullmatch(ID, run_id) and re.fullmatch(ID, branch_id)):
             return await Response(status_code=404)(scope, receive, send)
         tour = (READ_TOUR if method == "GET" else WRITE_TOUR).fullmatch(suffix)
-        manual = READ_MANUAL.fullmatch(suffix) if method == "GET" else suffix in WRITE_MANUAL
+        manual = (READ_MANUAL if method == "GET" else WRITE_MANUAL).fullmatch(suffix)
         if not (tour or manual):
             return await Response(status_code=404)(scope, receive, send)
 

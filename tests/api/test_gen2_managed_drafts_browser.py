@@ -13,10 +13,10 @@ from tests.support.gen2_managed import call, create, route, serve_managed
 PROJECT = Path(__file__).resolve().parents[2]
 
 
-def _browser(base, run, phase):
+def _browser(base, run, phase, *args):
     complete = subprocess.run(
         ["node", str(PROJECT / "web/scripts/gen2-managed-drafts-browser.mjs"), base,
-         run["run_id"], run["branch_id"], phase],
+         run["run_id"], run["branch_id"], phase, *args],
         check=True, stdout=subprocess.PIPE, text=True, timeout=100,
     )
     return json.loads(complete.stdout)
@@ -40,9 +40,67 @@ def test_incomplete_managed_edition_remains_private_and_saved_after_browser_rest
         assert draft["public_stage"] == "hidden"
         assert set(draft["blocked_operations"]) == {"schedule", "announce", "entries", "draw", "simulate"}
         assert draft["draft"]["qualification_slots"] == [1, 2]
+        (database,) = root.rglob("career.sqlite")
     with serve_managed(root, web=True) as (client, base, _):
         assert _browser(base, run, "reopen") == {"writes": 0}
         assert call(client, "GET", tour + "/edition-drafts", 200).json()["saved"] == [draft]
-    (database,) = root.rglob("career.sqlite")
+        other = create(client, "Separate Draft career", "synthetic-w52-w4-v1", "draft-book-isolation")
+        assert _browser(base, other, "empty") == {"writes": 0}
+        assert _browser(base, run, "advance") == {"writes": 3}
+        advanced = call(client, "GET", tour, 200).json()
+        assert advanced["saved"] and advanced["state"]["week"]["week"] == 2
+        assert call(client, "GET", tour + "/edition-drafts", 200).json()["saved"][0]["draft"] == draft["draft"]
+        assert _browser(base, run, "restore", opening["saved_head_revision_id"]) == {"writes": 1}
+        restored = call(client, "GET", tour, 200).json()
+        assert restored["saved"] and restored["tour_fingerprint"] == opening["tour_fingerprint"]
+        assert not call(client, "GET", tour + "/edition-drafts", 200).json()["saved"]
     audit = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
-    assert audit["anchor"] == "not-used" and audit["head"] == signed["saved_head_revision_id"] and audit["steps"] == 1
+    assert audit["anchor"] == "not-used" and audit["head"] == restored["saved_head_revision_id"] and audit["steps"] == 2
+    with serve_managed(root, web=True) as (client, base, _):
+        assert _browser(base, run, "empty") == {"writes": 0}
+
+
+@pytest.mark.smoke
+@pytest.mark.skipif(os.environ.get("SQUASH_MANAGED_BROWSER") != "1", reason="Explicit real local Chromium smoke")
+def test_promoted_managed_draft_plays_qualifiers_main_and_publishes_official_points(tmp_path):
+    """Actual browser -> native command -> SQLite; default/other sources stay separate."""
+    from tests.support.gen2_native import NativeCareer
+    from tests.support.gen2_native_qmain import complete_match_hashes
+
+    assert (PROJECT / "web/dist/index.html").is_file(), "Build the real Admin before running this smoke"
+    root, edition = tmp_path / "owned", "synthetic-neutral-w52"
+    with serve_managed(root, web=True) as (client, base, _):
+        run = create(client, "Reviewed playable Draft", "synthetic-w52-w4-v1", "draft-promotion-browser")
+        tour = route(run, "calendar-tour")
+        assert _browser(base, run, "promote") == {"writes": 21}
+        qualified = call(client, "GET", tour, 200).json()
+        assert qualified["saved"] and qualified["next_slot"]["number"] == 2
+        assert qualified["draft_promotion"]["state"] == "entered"
+        assert sum(item["edition"]["edition_id"] == edition for item in qualified["state"]["editions"]) == 1
+        assert any(
+            item["target_week"]["week"] == 3 and edition in item["public_event"].get("announced_edition_ids", [])
+            for item in qualified["state"]["transitions"]
+        )
+    with serve_managed(root, web=True) as (client, base, _):
+        assert _browser(base, run, "promoted-reopen") == {"writes": 0}
+        cached = call(client, "GET", tour, 200).json()
+        assert cached["saved_head_revision_id"] == qualified["saved_head_revision_id"]
+        assert cached["checkpoint_fingerprint"] == qualified["checkpoint_fingerprint"]
+        assert _browser(base, run, "promoted-main") == {"writes": 13}
+        final = call(client, "GET", tour, 200).json()
+        evidence = final["edition_evidence"][edition]
+        q_matches = [row for row in evidence["matches"] if row["slot"] == 1]
+        main_first_players = {row[side] for row in evidence["matches"] if row["slot"] == 2
+                              for side in ("player_a_id", "player_b_id")}
+        assert len(q_matches) == 2 and {row["winner_player_id"] for row in q_matches} <= main_first_players
+        assert len(evidence["matches"]) == 9 and all(row["rally_count"] for row in evidence["matches"])
+        ranking = final["state"]["rankings"][-1]
+        points = {row["player_id"]: row["qualification_points"] + row["main_points"] for row in evidence["results"]}
+        assert ranking["week"]["week"] == 5
+        assert all(row["points"] == points.get(row["player_id"], 0) for row in ranking["rows"])
+    (database,) = root.rglob("career.sqlite")
+    match_ids = [row["match_id"] for row in evidence["matches"]]
+    records = complete_match_hashes(NativeCareer(database, run), final["saved_head_revision_id"], match_ids)
+    assert set(records) == set(match_ids)
+    audit = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
+    assert audit["anchor"] == "not-used" and audit["head"] == final["saved_head_revision_id"] and audit["steps"] == 12

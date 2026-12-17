@@ -627,6 +627,7 @@ class ManualRuntime:
             raise G2ConflictError("This is already the current Saved revision")
         proof = history.restore_proof(self.run_id, self.branch_id, self.head, selected[:2])
         return {"run_id": self.run_id, "branch_id": self.branch_id, "target_saved_revision": self._history_row(target),
+                "source_saved_revision": {"revision_id": self.visible[0], "root": self.visible[1]},
                 "review": {"expected_review_fingerprint": proof}, "can_restore": True}
 
     def _restore_result(self, row):
@@ -682,6 +683,7 @@ class ManualRuntime:
         receipt = header["change_summary"]["manual_fork_receipt"]
         return {"run_id": self.run_id, "branch_id": self.branch_id, "command": receipt["command"],
                 "new_branch_id": header["branch_id"], "target_saved_revision": self._history_row(command.target_revision_id),
+                "source_saved_revision": {"revision_id": self.visible[0], "root": self.visible[1]},
                 "preview_fingerprint": receipt["review"]}
 
     def _fork_result(self, pointer, selected):

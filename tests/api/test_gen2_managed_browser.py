@@ -225,3 +225,48 @@ registry.create(command_id="controlled-interruption", name=name, review_fingerpr
     (database,) = root.rglob("career.sqlite")
     result = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
     assert result["steps"] == 0 and result["head"] == finished["saved"]
+
+
+def test_managed_manual_browser_fork_restore_and_continue(tmp_path):
+    from tests.support.gen2_managed import route
+
+    assert (PROJECT / "web/dist/index.html").is_file(), "Build the real Admin before running this smoke"
+    root = tmp_path / "managed"
+    with serve_managed(root, web=True) as (client, base, _):
+        original = browser(base, "manual-roster-create")
+        (run,) = call(client, "GET", "/admin/gen2/runs", 200).json()["runs"]
+        origin = route(run, "standalone-match")
+        before = call(client, "GET", origin, 200).json()
+        history = call(client, "GET", origin + "/saved-revisions", 200).json()["saved_revisions"]
+        assert len(history) == 5
+        target_roster, target_match = (row["revision_id"] for row in history[1:3])
+        assert before["saved_head_revision_id"] == original["saved"]
+        assert len(before["saved"]["matches"]) == 2
+
+    with serve_managed(root, web=True) as (client, base, _):
+        fork = browser(base, "manual-fork", target_roster)
+        assert call(client, "GET", origin, 200).json() == before
+        child_id = fork["exact_path"].rsplit("/", 1)[-1]
+        child_url = route({**run, "branch_id": child_id}, "standalone-match")
+        child = call(client, "GET", child_url, 200).json()
+        assert child["saved_head_revision_id"] == fork["saved"]
+        assert len(child["saved"]["matches"]) == 1
+        assert child["saved"]["matches"][0]["match_id"] != before["saved"]["matches"][0]["match_id"]
+
+    with serve_managed(root, web=True) as (client, base, _):
+        child_again = browser(base, "manual-fork-reopen")
+        assert child_again == {**fork, "writes": 0}
+        restored = browser(base, "manual-restore", target_match)
+        source = call(client, "GET", origin, 200).json()
+        assert source["saved_head_revision_id"] == restored["saved"]
+        assert source["saved"]["matches"] == before["saved"]["matches"][:1]
+        after = call(client, "GET", origin + "/saved-revisions", 200).json()["saved_revisions"]
+        assert after[-2]["revision_id"] == before["saved_head_revision_id"] and after[-2]["root"] == before["saved_head_root"]
+
+    with serve_managed(root, web=True) as (client, base, _):
+        assert browser(base, "manual-restore-reopen") == {**restored, "writes": 0}
+        assert call(client, "GET", child_url, 200).json() == child
+    (database,) = root.rglob("career.sqlite")
+    for branch, revision in ((run["branch_id"], restored["saved"]), (child_id, fork["saved"])):
+        audit = run_cli("audit", database, "--run", run["run_id"], "--branch", branch)
+        assert audit["anchor"] == "not-used" and audit["head"] == revision

@@ -8,6 +8,8 @@ import { newCommandId } from '../../admin/branchSimulation'
 import { SectionCard } from '../../components/RunScopedUi'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useManagedOperation } from './managedOperation'
+import type { ManagedBranchDirectory } from '../../api/gen2ManagedFork'
+import { ManagedManualHistory } from './ManagedManualHistory'
 
 type AuthoredPlayer = {name: string; country: string; birthYear: string; birthWeek: string; technique: string}
 type PlayerEdit = { original: ManualPlayer; name: string; technique: string }
@@ -74,7 +76,10 @@ function historicalNames(row: ManualMatchSummary): Map<string, string> {
   return new Map([[row.player_a_id,row.player_a_name],[row.player_b_id,row.player_b_name]])
 }
 
-export function ManagedManualCareer({ run, branch }: {run: string; branch: string}): JSX.Element {
+export function ManagedManualCareer({ run, branch, historyEnabled, directory, onBranchesChanged }: {
+  run: string; branch: string; historyEnabled?: boolean; directory?: ManagedBranchDirectory;
+  onBranchesChanged?: (next: ManagedBranchDirectory) => void
+}): JSX.Element {
   const cs = useLanguage().language === 'cs'
   const operation = useManagedOperation()
   const [view, setView] = useState<ManualView>()
@@ -203,6 +208,12 @@ export function ManagedManualCareer({ run, branch }: {run: string; branch: strin
     {notice && <p role="status">{notice}</p>}
     {view && <>
       <p>{cs ? 'Uložená revize' : 'Saved revision'} <code>{view.saved_head_revision_id}</code> · {dirty ? 'Working Draft' : 'Saved'}</p>
+      {historyEnabled && <ManagedManualHistory key={JSON.stringify([view.saved_head_revision_id,view.draft_version])}
+        view={view} locked={operation.busy || attempted || Boolean(review)} directory={directory}
+        onDirectory={onBranchesChanged} onRestored={next => {
+          setView(next); setDetail(undefined); setEdit(undefined); setPair(['',''])
+          setNotice(cs ? 'Ruční kariéra obnovena. Historie zůstala nedotčená.' : 'Manual career restored. Previous history was preserved.')
+        }}/>}
       <SectionCard title={cs ? 'Soupiska' : 'Roster'}>
         <p>{cs ? 'Uložení hráči' : 'Saved players'}: {view.saved.players.length}. {cs ? 'Hráči v pracovní verzi' : 'Draft players'}: {view.draft.players.length}.</p>
         <ul>{view.draft.players.map(item => <li key={item.player_id}>{playerName(item)} ({item.country_code}){' '}

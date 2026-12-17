@@ -1,5 +1,6 @@
 import {validateTourPreview, validateTourView, type TourCommand, type TourPreview, type TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
+import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
 
 export type ManagedTour = {view: TourView; snapshot: string}
 const tourPath = (run: string, branch: string) => managedBranchApi(run, branch) + '/calendar-tour'
@@ -11,6 +12,7 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
   if (!view.state || !digest(view.tour_fingerprint) || !digest(view.checkpoint_fingerprint)
     || !Number.isSafeInteger(view.draft_version) || view.draft_version < 0 || typeof view.saved !== 'boolean'
     || !record(view.edition_evidence)) throw new Error('Gen II Tour state is incomplete')
+  inspectManagedDraftPromotionStatus(value)
   return {view, snapshot}
 }
 

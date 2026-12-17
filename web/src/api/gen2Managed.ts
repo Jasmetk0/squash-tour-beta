@@ -11,7 +11,7 @@ export const managedBranchApi = (run: string, branch: string) =>
 export type ManualProfile = { id: string; label: string; kind: 'manual' }
 export type TourProfile = { id: string; label: string; kind: 'tour'; edition_id: string; entry_count: number; adoption_schema: string }
 export type ManagedProfile = ManualProfile | TourProfile
-export type ManagedCapability = { enabled: true; profiles: ManagedProfile[] }
+export type ManagedCapability = { enabled: true; profiles: ManagedProfile[]; manual_history?: boolean }
 export type ManagedRun = {
   run_id: string; branch_id: string | null; display_name: string; profile_id: string; status: 'ready' | 'creating'
 }
@@ -81,7 +81,7 @@ export async function managedCapability(signal?: AbortSignal): Promise<ManagedCa
         entry_count: profile.entry_count, adoption_schema: profile.adoption_schema }
     })
     if (!profiles.length || new Set(profiles.map(item => item.id)).size !== profiles.length) return null
-    return { enabled: true, profiles }
+    return { enabled: true, profiles, ...(value.manual_history === true ? {manual_history:true} : {}) }
   } catch (error) {
     if (error instanceof ManagedResponseError && error.status === 404) return null
     throw error

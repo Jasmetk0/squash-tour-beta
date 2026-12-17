@@ -141,6 +141,55 @@ try {
     }), 20000)
     assert.equal(observed.length, before, 'opening match history must not write')
     if (phase === 'manual-roster-reopen') assert.deepEqual(observed, [])
+  } else if (['manual-fork','manual-fork-reopen','manual-restore','manual-restore-reopen'].includes(phase)) {
+    await click('a', 'Open ' + name)
+    const reviewActions = async () => {
+      assert.match(selection ?? '', /^[A-Za-z0-9_-]{1,128}$/)
+      await click('button', 'Load manual Saved revisions')
+      await click('button', selection)
+      await text('Selected Saved revision: ' + selection)
+      assert.deepEqual(observed, [], 'history and selection never write')
+    }
+    if (phase === 'manual-fork') {
+      await text('Saved matches: 2.')
+      await reviewActions()
+      await click('button','Prepare a manual Fork')
+      await click('button','Review manual Fork')
+      await text('The source Branch does not change.')
+      await click('button','Confirm manual Fork')
+      await click('a','Open the new manual Branch')
+      await text('Saved players: 3. Draft players: 3.')
+      await choose('Player A','Generated Bea (CZE)')
+      await choose('Player B','Generated Cora (CZE)')
+      await click('button','Review match')
+      await click('button','Confirm and play match')
+      await text('Unsaved result')
+      await click('button','Save career')
+      await paragraph('Saved match')
+      await text('Saved matches: 1.')
+      assert.equal(observed.filter(path => path.endsWith('/standalone-match/fork/execute')).length, 1)
+    } else if (phase === 'manual-fork-reopen') {
+      await click('a','Open Timeline 2')
+      await text('Saved matches: 1.')
+      await text('Generated Bea : Generated Cora')
+      assert.deepEqual(observed,[])
+    } else if (phase === 'manual-restore') {
+      await text('Saved matches: 2.')
+      await reviewActions()
+      await click('button','Review manual Restore')
+      await text('Restore creates a new Saved revision and preserves the previous history.')
+      assert.deepEqual(observed,[])
+      await click('button','Confirm manual Restore')
+      await paragraph('Manual career restored. Previous history was preserved.')
+      await text('Saved matches: 1.')
+      await text('Generated Alice : Generated Bea')
+      assert.equal(observed.length,1)
+      assert(observed[0].endsWith('/restore'))
+    } else {
+      await text('Saved matches: 1.')
+      await text('Generated Alice : Generated Bea')
+      assert.deepEqual(observed,[])
+    }
   } else if (phase === 'manual-recover') {
     await click('button', 'Review pending creation for ' + name)
     assert.deepEqual(observed, [], 'selecting the persisted review must not write')
@@ -334,7 +383,7 @@ try {
       ?? [...document.querySelectorAll('p')].find(p => p.textContent.startsWith('Played matches:'))?.textContent
       ?? [...document.querySelectorAll('h2,h3,h4')].find(p => /^Next slot [1-9]/.test(p.textContent))?.textContent,
   }))
-  assert.match(result.exact_path, /^\/admin\/gen2\/run-[a-f0-9]+\/(?:branch|fork)-[a-f0-9]+$/)
+  assert.match(result.exact_path, /^\/admin\/gen2\/run-[a-f0-9]+\/(?:branch|fork|manual-branch)-[a-f0-9]+$/)
   assert(result.saved && (result.result || phase === 'manual-recover'))
   console.log(JSON.stringify({...result, writes: observed.length}))
 } finally {

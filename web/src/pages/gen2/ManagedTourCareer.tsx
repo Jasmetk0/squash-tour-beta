@@ -4,6 +4,7 @@ import {Link} from 'react-router-dom'
 import {newCommandId} from '../../admin/branchSimulation'
 import type {TourAction, TourCommand, TourPreview, TourResult, TourView} from '../../api/calendarTour'
 import {managedBranchPage, type TourProfile} from '../../api/gen2Managed'
+import {inspectManagedDraftPromotionStatus} from '../../api/gen2ManagedDraftPromotion'
 import {
   executeManagedFork, previewManagedFork, proposeManagedBranchName,
   type ManagedBranchDirectory, type ManagedForkReview, type VerifiedBranch,
@@ -124,7 +125,9 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   const entrants = (state && state.rankings[state.rankings.length - 1])?.rows
     .filter(row => active.has(row.player_id)).slice(0, profile.entry_count).map(row => row.player_id) ?? []
   const editionSeen = Boolean(edition || view?.edition_evidence[profile.edition_id])
-  const mayAdopt = Boolean(view?.saved && !editionSeen && entrants.length === profile.entry_count
+  const promotion = inspectManagedDraftPromotionStatus(view)
+  const admissionAllowed = promotion?.edition_id === profile.edition_id ? promotion.state === 'ready_for_entry' : !editionSeen
+  const mayAdopt = Boolean(view?.saved && admissionAllowed && entrants.length === profile.entry_count
     && new Set(entrants).size === entrants.length)
   const mayPlay = Boolean(view?.next_slot?.remaining && !view.next_slot.blockers?.length && !view.next_slot.conflicts?.length
     && view.next_slot.matches.every(match => match.edition_id === profile.edition_id))

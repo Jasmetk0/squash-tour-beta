@@ -520,7 +520,7 @@ def compare_selection(reference, results):
         )
 
 
-def parse_args():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--run", type=action_id, required=True)
@@ -531,18 +531,24 @@ def parse_args():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--partitions", type=json.loads)
     mode.add_argument("--audit-only", action="store_true")
-    return parser.parse_args()
+    parser.add_argument("--github-output", type=Path)
+    args = parser.parse_args(argv)
+    if args.audit_only and args.github_output is not None:
+        parser.error("Matrix receipt requires verified execution, not collection")
+    return args
 
 
 def report(directory, results):
     payload = json.dumps(results, sort_keys=True, separators=(",", ":")).encode()
     (directory / "results.json").write_bytes(payload)
     print(f"Critical coverage: {len(results)} distinct nodes, 0 overlaps, {dict(Counter(results.values()))}")
-    print(f"Node and outcome SHA-256: {sha256(payload).hexdigest()}")
+    digest = sha256(payload).hexdigest()
+    print(f"Node and outcome SHA-256: {digest}")
+    return digest
 
 
-if __name__ == "__main__":
-    args = parse_args()
+def main(argv=None):
+    args = parse_args(argv)
     proof = checkout_proof(args.head, args.base, args.checkout, args.attempt)
     source = CriticalRun(args.run, args.head, proof)
     if args.audit_only:
@@ -552,4 +558,14 @@ if __name__ == "__main__":
     else:
         results = source.verify(args.directory, args.partitions)
         print(f"Critical merge {proof.checkout} from base {proof.base} and head {args.head}, lock {proof.lock}")
-        report(args.directory, results)
+        digest = report(args.directory, results)
+        if args.github_output is not None:
+            # Write only after successful full verification and results.json publication.
+            # Older successful attempts in this run remain acceptable for an exact retry.
+            with args.github_output.open("a", encoding="utf-8") as output:
+                output.write(f"matrix_receipt={source.run}:{proof.attempt}:{proof.checkout}:"
+                             f"{source.head}:{proof.base}:{digest}\n")
+
+
+if __name__ == "__main__":
+    main()

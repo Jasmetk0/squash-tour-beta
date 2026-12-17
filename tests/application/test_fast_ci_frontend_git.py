@@ -50,7 +50,14 @@ def test_selector_edits_reach_live_frontend_and_backend_contracts():
 
 
 def test_frontend_job_keeps_separate_baseline_changed_build_and_freshness():
-    assert STEPS["Run web build"] == "npm run build"
+    assert STEPS["Run web build"].splitlines() == [
+        "npm run build",
+        r"""printf 'receipt=%s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$GITHUB_OUTPUT" """.strip(),
+    ]
+    assert JOB["outputs"] == {
+        "tests_receipt": "${{ steps.frontend-tests.outputs.receipt }}",
+        "build_receipt": "${{ steps.frontend-build.outputs.receipt }}",
+    }
     stable = shlex.split(STEPS[BASELINE].replace("\\\n", " "))
     assert stable[:4] == ["npm", "run", "test", "--"]
     assert stable[4:] == [
@@ -172,6 +179,8 @@ class Project:
     def run(self, step=CHANGED, *, ok=True, **overrides):
         log = Path(self.env["LOG"])
         log.write_bytes(b"")
+        receipt = Path(self.env["GITHUB_OUTPUT"])
+        receipt.write_bytes(b"")
         result = subprocess.run(
             [
                 "/bin/bash",
@@ -190,6 +199,10 @@ class Project:
             check=False,
         )
         assert (result.returncode == 0) == ok, (result.stdout, result.stderr)
+        expected = ""
+        if ok and step in (CHANGED, "Run web build"):
+            expected = f"receipt={self.env['GITHUB_RUN_ID']}:{self.env['GITHUB_SHA']}\n"
+        assert receipt.read_text() == expected
         return [row.split("\0") for row in log.read_text().split("\0\0") if row]
 
 
@@ -207,6 +220,8 @@ def project(tmp_path):
         "GIT": shutil.which("git"),
         "LOG": str(tmp_path / "argv"),
         "RUNNER_TEMP": str(tmp_path),
+        "GITHUB_OUTPUT": str(tmp_path / "workflow-output"),
+        "GITHUB_RUN_ID": "927",
         "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_CONFIG_GLOBAL": os.devnull,
         "GITHUB_REPOSITORY": "owner/project",
@@ -420,3 +435,10 @@ def test_missing_direct_test_falls_back_and_fails(project):
     project.prepare({"Card.test.tsx": "changed"}, 1)
     (project.repo / "web/src/Card.test.tsx").unlink()
     assert project.run(ok=False) == [FULL]
+
+
+
+def test_failed_build_produces_no_evidence_receipt(project):
+    project.prepare({"Card.tsx": "prod"}, 1)
+    assert project.run("Run web build") == [["run", "build"]]
+    assert project.run("Run web build", ok=False, NPM_STATUS="1") == [["run", "build"]]

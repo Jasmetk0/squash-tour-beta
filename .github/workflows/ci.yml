@@ -144,9 +144,12 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
-          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '[.state,.base.ref,.head.sha] | @tsv')
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ && -n "$GITHUB_BASE_REF" &&
+             "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '[.state,.base.ref,.base.sha,.head.sha] | @tsv')
           base=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_BASE_REF" --jq '.object.sha')
-          if [[ "$pr" != "open"$'\t'"$GITHUB_BASE_REF"$'\t'"$HEAD_SHA" || "$base" != "$BASE_SHA" ]]; then
+          expected=$(printf 'open\t%s\t%s\t%s' "$GITHUB_BASE_REF" "$BASE_SHA" "$HEAD_SHA")
+          if [[ "$pr" != "$expected" || "$base" != "$BASE_SHA" ]]; then
             echo "PR head or base changed. Require a fresh run on the current pair."
             exit 1
           fi
@@ -457,6 +460,10 @@ jobs:
 
   backend-tests:
     name: Backend PR critical
+    outputs:
+      matrix_receipt: ${{ steps.verify-matrix.outputs.matrix_receipt }}
+      artifact_id: ${{ steps.publish-matrix.outputs.artifact-id }}
+      artifact_digest: ${{ steps.publish-matrix.outputs.artifact-digest }}
     needs: [changes, backend-preflight, focused-backend-contracts, backend-critical-shards]
     if: always() && (needs.changes.result != 'success' || needs.changes.outputs.backend != 'false')
     permissions:
@@ -494,6 +501,7 @@ jobs:
           pattern: pytest-*-attempt-*
           path: ${{ runner.temp }}/matrix
       - name: Verify the exact critical node IDs and completed phases
+        id: verify-matrix
         if: env.CRITICAL_NEEDED == 'true'
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -502,9 +510,11 @@ jobs:
         run: |
           python3 tools/verify_critical_matrix.py "$RUNNER_TEMP/matrix" \
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --checkout "$GITHUB_SHA" \
-            --head "$HEAD_SHA" --base "$BASE_SHA" --partitions "$PARTITIONS"
+            --head "$HEAD_SHA" --base "$BASE_SHA" --partitions "$PARTITIONS" \
+            --github-output "$GITHUB_OUTPUT"
       - *require_current_pr
       - name: Publish per-case outcomes
+        id: publish-matrix
         if: env.CRITICAL_NEEDED == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -515,6 +525,9 @@ jobs:
 
   frontend-checks:
     name: Frontend build + critical tests
+    outputs:
+      tests_receipt: ${{ steps.frontend-tests.outputs.receipt }}
+      build_receipt: ${{ steps.frontend-build.outputs.receipt }}
     permissions:
       contents: read
       pull-requests: read
@@ -555,6 +568,7 @@ jobs:
             src/pages/RunSimulationPage.historical.test.tsx \
             src/pages/MatchTestLabPage.test.tsx
       - name: Run frontend tests changed by this PR
+        id: frontend-tests
         shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -587,8 +601,12 @@ jobs:
             npm run test -- --no-passWithNoTests
             exit 1
           fi
+          printf 'receipt=%s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       - name: Run web build
-        run: npm run build
+        id: frontend-build
+        run: |
+          npm run build
+          printf 'receipt=%s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Reject stale frontend evidence
         shell: bash
@@ -637,6 +655,7 @@ jobs:
       - frontend-checks
       - docs-only-check
     permissions:
+      actions: read
       contents: read
       pull-requests: read
     runs-on: ubuntu-latest
@@ -645,10 +664,16 @@ jobs:
       - name: Require each applicable Fast CI result
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
           python3 -I - <<'PY'
-          import json, os
+          import json, os, re, subprocess
+
+          def string(value, pattern):
+              return isinstance(value, str) and re.fullmatch(pattern, value) is not None
 
           needs = json.loads(os.environ["JOB_RESULTS"])
           keys = ("backend", "backend_core", "python_environment", "world_package_security",
@@ -695,5 +720,59 @@ jobs:
                   failures.append(name)
           if failures:
               raise SystemExit("Unexpected Fast CI result: " + ", ".join(failures))
+
+          run, attempt = (os.environ[key] for key in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"))
+          checkout, head, base = (os.environ[key] for key in ("GITHUB_SHA", "HEAD_SHA", "BASE_SHA"))
+          action_id = r"[1-9][0-9]*"
+          if not all(string(value, action_id) for value in (run, attempt)) or not all(
+              string(value, r"[a-f0-9]{40}") for value in (checkout, head, base)
+          ):
+              raise SystemExit("Invalid current Fast CI run identity")
+
+          backend = needs["backend-tests"].get("outputs")
+          frontend = needs["frontend-checks"].get("outputs")
+          if selected["backend"]:
+              if not isinstance(backend, dict):
+                  raise SystemExit("Missing Fast CI backend outputs")
+              receipt = backend.get("matrix_receipt")
+              fields = receipt.split(":") if isinstance(receipt, str) else []
+              if (len(fields) != 6 or fields[0] != run or not string(fields[1], action_id)
+                      or int(fields[1]) > int(attempt) or fields[2:5] != [checkout, head, base]
+                      or not string(fields[5], r"[a-f0-9]{64}")):
+                  raise SystemExit("Missing or stale backend matrix verification receipt")
+              artifact_id, digest = backend.get("artifact_id"), backend.get("artifact_digest")
+              if not string(artifact_id, action_id) or not string(digest, r"[a-f0-9]{64}"):
+                  raise SystemExit("Missing verified backend outcomes artifact")
+              # Only metadata: the backend verifier already inspected every source
+              # artifact. The published results must still exist in this exact run.
+              try:
+                  metadata = json.loads(subprocess.check_output([
+                      "gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{artifact_id}",
+                  ], text=True, timeout=20))
+                  actual = metadata["workflow_run"]
+                  matches = (
+                      type(metadata["id"]) is int and str(metadata["id"]) == artifact_id
+                      and metadata["expired"] is False
+                      and type(metadata["size_in_bytes"]) is int and metadata["size_in_bytes"] > 0
+                      and metadata["name"] == f"critical-results-attempt-{fields[1]}"
+                      and metadata["digest"] == f"sha256:{digest}"
+                      and type(actual["id"]) is int and str(actual["id"]) == run and actual["head_sha"] == head
+                  )
+              except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+                  raise SystemExit("Could not verify published backend outcomes artifact") from None
+              if not matches:
+                  raise SystemExit("Published backend outcomes artifact is missing or from a different result")
+          elif backend is not None and (not isinstance(backend, dict) or any(backend.values())):
+              raise SystemExit("Unexpected backend evidence for unselected job")
+
+          if selected["frontend"]:
+              if not isinstance(frontend, dict) or any(frontend.get(key) != f"{run}:{checkout}"
+                     for key in ("tests_receipt", "build_receipt")):
+                  raise SystemExit("Missing or stale frontend test/build receipt")
+          elif frontend is not None and (not isinstance(frontend, dict) or any(frontend.values())):
+              raise SystemExit("Unexpected frontend evidence for unselected job")
           PY
       - *require_current_pr
+      - name: Reject cancellation even after dependencies finish
+        if: cancelled()
+        run: exit 1

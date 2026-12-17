@@ -41,6 +41,16 @@ def test_preflight_execution_and_aggregation_bind_the_same_event():
         assert '--attempt "$GITHUB_RUN_ATTEMPT"' in script
         assert "--head" in script and "--base" in script
     assert '--partitions "$PARTITIONS"' in final
+    assert '--github-output "$GITHUB_OUTPUT"' in final
+    publish = step("backend-tests", id="publish-matrix")
+    assert publish["uses"].startswith("actions/upload-artifact@")
+    assert publish["with"]["if-no-files-found"] == "error"
+    assert publish["with"]["path"] == "${{ runner.temp }}/matrix/results.json"
+    assert GATE["outputs"] == {
+        "matrix_receipt": "${{ steps.verify-matrix.outputs.matrix_receipt }}",
+        "artifact_id": "${{ steps.publish-matrix.outputs.artifact-id }}",
+        "artifact_digest": "${{ steps.publish-matrix.outputs.artifact-digest }}",
+    }
     sparse = next(s["with"]["sparse-checkout"] for s in GATE["steps"] if "sparse-checkout" in s.get("with", {}))
     assert WITNESS.relative_to(ROOT).as_posix() in sparse.splitlines()
     assert "needs.changes.result != 'success'" in GATE["if"]
@@ -245,42 +255,81 @@ def test_unbounded_file_lists_expand_fast_ci(tmp_path, count):
 
 
 def live_pair(row):
-    state, ref, head, base, valid = row
-    return pytest.param((state, ref, head, base), valid, id="-".join(map(str, row)))
+    state, ref, head, pr_base, base, valid = row
+    return pytest.param((state, ref, head, pr_base, base), valid, id="-".join(map(str, row)))
 
 
-@pytest.mark.parametrize("pair, valid", [live_pair(row) for row in (
-    ("open", "buuk", HEAD, PROOF.base, True),
-    ("open", "buuk", HEAD, PROOF.checkout, False),
-    ("open", "buuk", PROOF.checkout, PROOF.base, False),
-    ("open", "other", HEAD, PROOF.base, False),
-    ("closed", "buuk", HEAD, PROOF.base, False),
-    ("unavailable", "buuk", HEAD, PROOF.base, False),
-)])
-def test_stale_pair_or_lookup_failure_prevents_publication(pair, valid):
-    state, ref, head, base = pair
-    freshness = step("backend-tests", name="Require this PR head and the live base before publishing")
-    changes = JOBS["changes"]["steps"]
-    assert changes.index(step("changes", id="filter")) < changes.index(freshness) < changes.index(step("changes", id="scope"))
-    assert GATE["steps"].index(freshness) < GATE["steps"].index(step("backend-tests", name="Publish per-case outcomes"))
-    assert GATE["permissions"] == {"contents": "read", "pull-requests": "read"}
+def execute_freshness(command, pair):
+    state, ref, head, pr_base, base = pair
     fake = """
 gh() {
   test "$STATE" != "unavailable" || return 1
   case "$2" in
-    repos/test/project/pulls/42) printf '%s\\t%s\\t%s\\n' "$STATE" "$REF" "$CURRENT_HEAD" ;;
+    repos/test/project/pulls/42) printf '%s\t%s\t%s\t%s\n' "$STATE" "$REF" "$PR_BASE" "$CURRENT_HEAD" ;;
     repos/test/project/git/ref/heads/buuk) echo "$CURRENT_BASE" ;;
     *) return 1 ;;
   esac
 }
 """
-    result = subprocess.run(
-        ["bash", "-eo", "pipefail", "-c", fake + freshness["run"]],
+    return subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", fake + command],
         check=False,
-        env={"STATE": state, "REF": ref, "CURRENT_HEAD": head, "CURRENT_BASE": base, "PR_NUMBER": "42",
-             "GITHUB_REPOSITORY": "test/project", "GITHUB_BASE_REF": "buuk", "HEAD_SHA": HEAD, "BASE_SHA": PROOF.base},
-    )
-    assert (result.returncode == 0) is valid
+        env={"STATE": state, "REF": ref, "CURRENT_HEAD": head, "PR_BASE": pr_base, "CURRENT_BASE": base,
+             "PR_NUMBER": "42", "GITHUB_REPOSITORY": "test/project", "GITHUB_BASE_REF": "buuk",
+             "HEAD_SHA": HEAD, "BASE_SHA": PROOF.base},
+    ).returncode
+
+
+@pytest.mark.parametrize("pair, valid", [live_pair(row) for row in (
+    ("open", "buuk", HEAD, PROOF.base, PROOF.base, True),
+    ("open", "buuk", HEAD, PROOF.base, PROOF.checkout, False),
+    ("open", "buuk", HEAD, PROOF.checkout, PROOF.base, False),
+    ("open", "buuk", PROOF.checkout, PROOF.base, PROOF.base, False),
+    ("open", "other", HEAD, PROOF.base, PROOF.base, False),
+    ("closed", "buuk", HEAD, PROOF.base, PROOF.base, False),
+    ("unavailable", "buuk", HEAD, PROOF.base, PROOF.base, False),
+)])
+def test_stale_pair_or_lookup_failure_prevents_publication(pair, valid):
+    freshness = step("backend-tests", name="Require this PR head and the live base before publishing")
+    changes = JOBS["changes"]["steps"]
+    assert changes.index(step("changes", id="filter")) < changes.index(freshness) < changes.index(step("changes", id="scope"))
+    assert GATE["steps"].index(freshness) < GATE["steps"].index(step("backend-tests", name="Publish per-case outcomes"))
+    assert GATE["permissions"] == {"contents": "read", "pull-requests": "read"}
+    assert (execute_freshness(freshness["run"], pair) == 0) is valid
+
+
+_BACKEND = ("backend-preflight", "focused-backend-contracts", "backend-critical-shards", "backend-tests")
+_WEB = ("frontend-checks",)
+_SECURITY = ("python312-world-package-security",)
+
+
+@pytest.mark.parametrize("name, paths, reported, expected", [
+    ("backend", ("src/beta_engine/engine.py",), 1, _BACKEND),
+    ("frontend", ("web/src/App.tsx",), 1, _WEB),
+    ("mixed", ("src/beta_engine/engine.py", "web/src/App.tsx"), 2, _BACKEND + _WEB),
+    ("security-mixed", ("config/world_packages/fax/profile.json", "pyproject.toml"), 2,
+     _BACKEND + _WEB + _SECURITY),
+    ("docs", ("docs/note.md", "README.md"), 2, ("docs-only-check",)),
+    ("frontend-input-doc", ("docs/viewer_phase_1_manual_qa.md",), 1, _WEB),
+    ("delegated-browser", ("scripts/saved_tour_calendar_browser_checks.py",), 1, ()),
+    ("incomplete-list", ("docs/note.md",), 2, _BACKEND + _WEB + _SECURITY),
+], ids=lambda value: value if isinstance(value, str) else None)
+def test_candidate_acceptance_from_path_classification_to_final_freshness(tmp_path, name, paths, reported, expected):
+    # Execute both actual YAML scripts. Local fixtures substitute pinned
+    # paths-filter, scheduler results and read-only GitHub lookups, not validators.
+    from tests.tools.test_fast_ci_preflight_wiring import FINAL_ID, FAST_CI_IDS, attach_receipts, run_final
+
+    scope = resolve(tmp_path, filters_for(*paths), str(reported))
+    assert scope is not None, name
+    jobs = {key: {"result": "success" if key in expected else "skipped", "outputs": {}} for key in FAST_CI_IDS}
+    jobs["changes"] = {"result": "success", "outputs": scope}
+    ci = {"jobs": JOBS}
+    proc = run_final(ci, attach_receipts(jobs))
+    assert (proc.returncode == 0) is bool(expected), proc.stderr
+    if expected:
+        fresh = JOBS[FINAL_ID]["steps"][1]["run"]
+        assert execute_freshness(fresh, ("open", "buuk", HEAD, PROOF.base, PROOF.base)) == 0
+        assert execute_freshness(fresh, ("open", "buuk", HEAD, PROOF.base, PROOF.checkout)) != 0
 
 
 def test_selector_audit_covers_its_explicit_modules_and_telemetry_inputs():

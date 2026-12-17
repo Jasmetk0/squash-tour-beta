@@ -5,6 +5,7 @@ import os
 import shlex
 import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pytest
 import yaml
@@ -84,6 +85,10 @@ FINAL_BACKEND_JOBS = (
 FAST_CI_IDS = (
     "changes", *FINAL_BACKEND_JOBS, "python312-world-package-security", "frontend-checks", "docs-only-check",
 )
+RUN_IDENTITY = {
+    "GITHUB_RUN_ID": "1523", "GITHUB_RUN_ATTEMPT": "2",
+    "GITHUB_SHA": "c" * 40, "HEAD_SHA": "a" * 40, "BASE_SHA": "b" * 40,
+}
 
 
 @pytest.fixture(scope="module")
@@ -101,16 +106,42 @@ def test_required_gate_is_unconditional_and_owns_every_fast_ci_result(ci):
     assert final["name"] == "Fast CI Final"
     assert final["if"] == "always()"
     assert set(final["needs"]) == set(jobs) - {FINAL_ID} == set(FAST_CI_IDS)
-    assert final["permissions"] == {"contents": "read", "pull-requests": "read"}
-    assert all(not {"uses", "if", "continue-on-error"} & set(step) for step in final["steps"])
+    assert final["permissions"] == {"actions": "read", "contents": "read", "pull-requests": "read"}
+    assert all(not {"uses", "if", "continue-on-error"} & set(step) for step in final["steps"][:2])
+    assert len(final["steps"]) == 3
+    assert final["steps"][2] == {
+        "name": "Reject cancellation even after dependencies finish", "if": "cancelled()", "run": "exit 1",
+    }
+    assert subprocess.run(["bash", "-ec", final["steps"][2]["run"]], check=False).returncode == 1
     assert all(
         "continue-on-error" not in job
         and all("continue-on-error" not in step for step in job.get("steps", []))
         for job in jobs.values()
     )
-    assert final["steps"][0]["env"] == {"JOB_RESULTS": "${{ toJSON(needs) }}"}
+    assert final["steps"][0]["env"] == {
+        "JOB_RESULTS": "${{ toJSON(needs) }}", "GH_TOKEN": "${{ github.token }}",
+        "HEAD_SHA": "${{ github.event.pull_request.head.sha }}",
+        "BASE_SHA": "${{ github.event.pull_request.base.sha }}",
+    }
     freshness, = [step for step in jobs["changes"]["steps"] if step.get("name", "").startswith("Require this PR")]
     assert final["steps"][1] is freshness
+
+
+def attach_receipts(jobs):
+    run, checkout, head, base = (RUN_IDENTITY[key] for key in
+        ("GITHUB_RUN_ID", "GITHUB_SHA", "HEAD_SHA", "BASE_SHA"))
+    # A previous successful attempt from this exact run can remain when only
+    # failed jobs are retried. Never accept evidence from a different run.
+    if jobs["backend-tests"]["result"] == "success":
+        jobs["backend-tests"]["outputs"] = {
+            "matrix_receipt": f"{run}:1:{checkout}:{head}:{base}:" + "d" * 64,
+            "artifact_id": "4521", "artifact_digest": "e" * 64,
+        }
+    if jobs["frontend-checks"]["result"] == "success":
+        jobs["frontend-checks"]["outputs"] = {
+            "tests_receipt": f"{run}:{checkout}", "build_receipt": f"{run}:{checkout}",
+        }
+    return jobs
 
 
 def final_results(ci, scope):
@@ -134,18 +165,39 @@ def final_results(ci, scope):
         )
     if scope in ("docs", "frontend-doc"):
         selected(("docs_only",), ("docs-only-check",) if scope == "docs" else ())
-    return jobs
+    return attach_receipts(jobs)
 
 
-def run_final(ci, jobs):
+def verified_artifact():
+    return {
+        "id": 4521, "name": "critical-results-attempt-1", "digest": "sha256:" + "e" * 64,
+        "size_in_bytes": 256, "expired": False,
+        "workflow_run": {"id": 1523, "head_sha": RUN_IDENTITY["HEAD_SHA"]},
+    }
+
+
+def run_final(ci, jobs, *, artifact=None, artifact_error="0", **identity):
     check = ci["jobs"][FINAL_ID]["steps"][0]["run"]
-    return subprocess.run(
-        ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", check],
-        env={"PATH": os.environ["PATH"], "JOB_RESULTS": json.dumps(jobs)},
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    with TemporaryDirectory() as commands:
+        gh = Path(commands) / "gh"
+        gh.write_text("""#!/bin/bash
+[[ "$#" == 2 && "$1" == api && "$2" == repos/test/project/actions/artifacts/4521 ]] || exit 11
+(( GITHUB_ARTIFACT_ERROR == 0 )) || exit "$GITHUB_ARTIFACT_ERROR"
+printf '%s' "$GITHUB_ARTIFACT_RESPONSE"
+""")
+        gh.chmod(0o700)
+        return subprocess.run(
+            ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", check],
+            env={
+                "PATH": commands + os.pathsep + os.environ["PATH"], "JOB_RESULTS": json.dumps(jobs),
+                "GITHUB_ARTIFACT_RESPONSE": json.dumps(verified_artifact() if artifact is None else artifact),
+                "GITHUB_ARTIFACT_ERROR": artifact_error, "GITHUB_REPOSITORY": "test/project",
+                **RUN_IDENTITY, **identity,
+            },
+            capture_output=True,
+            text=True,
+            check=False,
+        )
 
 
 @pytest.mark.parametrize("scope", ["backend", "frontend", "frontend-doc", "mixed", "docs"])
@@ -205,3 +257,65 @@ def test_final_does_not_report_success_for_unverified_empty_scope(ci):
     proc = run_final(ci, final_results(ci, "empty"))
     assert proc.returncode == 1
     assert "no applicable gate" in proc.stderr
+
+
+
+@pytest.mark.parametrize("lane, missing", [
+    ("backend-tests", "matrix_receipt"), ("backend-tests", "artifact_id"),
+    ("backend-tests", "artifact_digest"), ("frontend-checks", "tests_receipt"),
+    ("frontend-checks", "build_receipt"),
+])
+def test_green_jobs_without_required_evidence_remain_red(ci, lane, missing):
+    jobs = final_results(ci, "mixed")
+    del jobs[lane]["outputs"][missing]
+    proc = run_final(ci, jobs)
+    assert proc.returncode == 1 and "Missing" in proc.stderr
+
+
+@pytest.mark.parametrize("index, bad", [
+    (0, "23"), (1, "0"), (1, "01"), (1, "3"), (2, "f" * 40),
+    (3, "f" * 40), (4, "f" * 40), (5, "incomplete"),
+])
+def test_wrong_run_future_attempt_stale_sha_or_incomplete_digest_is_rejected(ci, index, bad):
+    jobs = final_results(ci, "backend")
+    outputs = jobs["backend-tests"]["outputs"]
+    fields = outputs["matrix_receipt"].split(":")
+    fields[index] = bad
+    outputs["matrix_receipt"] = ":".join(fields)
+    proc = run_final(ci, jobs)
+    assert proc.returncode == 1 and "backend matrix verification receipt" in proc.stderr
+
+
+def test_a_successful_frontend_step_cannot_reuse_old_run_or_checkout(ci):
+    jobs = final_results(ci, "frontend")
+    for key in jobs["frontend-checks"]["outputs"]:
+        for bad in ("1:" + RUN_IDENTITY["GITHUB_SHA"], RUN_IDENTITY["GITHUB_RUN_ID"] + ":" + "f" * 40):
+            outputs = jobs["frontend-checks"]["outputs"]
+            previous = outputs[key]
+            outputs[key] = bad
+            assert run_final(ci, jobs).returncode == 1
+            outputs[key] = previous
+
+
+def test_empty_skipped_outputs_are_not_required_but_unexpected_evidence_is_rejected(ci):
+    jobs = final_results(ci, "docs")
+    del jobs["backend-tests"]["outputs"]
+    assert run_final(ci, jobs).returncode == 0
+    jobs["backend-tests"]["outputs"] = {"matrix_receipt": "unexpected"}
+    assert run_final(ci, jobs).returncode == 1
+
+
+
+@pytest.mark.parametrize("damage", [
+    {"id": 9}, {"name": "critical-results-attempt-2"}, {"digest": "sha256:" + "a" * 64},
+    {"size_in_bytes": 0}, {"expired": True}, {"workflow_run": {"id": 1522, "head_sha": "a" * 40}},
+    {"workflow_run": {"id": 1523, "head_sha": "f" * 40}},
+])
+def test_artifact_metadata_must_match_accepted_run_attempt_pr_head_and_digest(ci, damage):
+    proc = run_final(ci, final_results(ci, "backend"), artifact={**verified_artifact(), **damage})
+    assert proc.returncode == 1 and "Published backend outcomes artifact" in proc.stderr
+
+
+def test_missing_or_unavailable_artifact_metadata_cannot_satisfy_the_gate(ci):
+    proc = run_final(ci, final_results(ci, "backend"), artifact_error="1")
+    assert proc.returncode == 1 and "Could not verify" in proc.stderr

@@ -28,6 +28,7 @@ from tools.verify_critical_matrix import (
     critical_witness,
     decode_record,
     environment,
+    main,
     read_events,
     verify,
 )
@@ -452,3 +453,40 @@ def test_a_boolean_cannot_stand_in_for_one_pass(tmp_path):
 def test_non_integer_or_out_of_bounds_partition_cannot_select_another_count(invalid):
     with pytest.raises(ValueError, match="outside its reported partition plan"):
         check_plan({"partitions": 2, "partition_counts": [1, 1]}, invalid, 1)
+
+
+
+@pytest.mark.parametrize("damage", ["none", "missing-latest-phases", "missing-collection", "audit-only"])
+def test_backend_receipt_requires_complete_verified_execution(matrix, monkeypatch, damage):
+    root = matrix.parent
+    output = root / "github-output"
+    monkeypatch.setattr("tools.verify_critical_matrix.checkout_proof", lambda *args: PROOF)
+    args = [
+        str(root), "--run", RUN, "--head", HEAD, "--base", PROOF.base,
+        "--checkout", PROOF.checkout, "--attempt", str(PROOF.attempt),
+        "--github-output", str(output),
+    ]
+    if damage == "audit-only":
+        with pytest.raises(SystemExit) as error:
+            main(args + ["--audit-only"])
+        assert error.value.code == 2
+    else:
+        args += ["--partitions", "[0,1]"]
+        if damage == "missing-latest-phases":
+            (matrix / "events.jsonl").unlink()
+            # Attempt 1 is complete, but cannot cover up a damaged latest attempt.
+            with pytest.raises(FileNotFoundError):
+                main(args)
+        elif damage == "missing-collection":
+            (root / "pytest-collection-attempt-1").rename(root / "absent-collection")
+            with pytest.raises(ValueError, match="Missing telemetry"):
+                main(args)
+        else:
+            main(args)
+            digest = sha256((root / "results.json").read_bytes()).hexdigest()
+            assert output.read_text() == (
+                f"matrix_receipt={RUN}:{PROOF.attempt}:{PROOF.checkout}:{HEAD}:{PROOF.base}:{digest}\n"
+            )
+            return
+    assert not output.exists()
+    assert not (root / "results.json").exists()

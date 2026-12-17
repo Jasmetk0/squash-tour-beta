@@ -3,6 +3,9 @@
 import os
 from contextlib import closing
 from dataclasses import dataclass
+from typing import Literal
+
+from pydantic import Field
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -30,6 +33,10 @@ from beta_engine.domain.players.calendar_initial_health import (
     CalendarInitialHealthState,
 )
 from beta_engine.domain.players.calendar_lifecycle import CalendarPlayerLifecycleState
+from beta_engine.domain.players.calendar_sporting_week import (
+    CalendarAnnualDevelopmentPolicy,
+    DEVELOPMENT_RNG_V2,
+)
 from beta_engine.domain.players.fax_sporting_root import NativeSportingRoot
 from beta_engine.domain.players.lifecycle import PlayerLifecyclePolicy
 from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
@@ -84,6 +91,15 @@ class NativeSetup(FrozenInput):
     audit_label: str = "Admin"
     audit_reason: str = "Create a configured native Gen II Tour"
     initialization_policy: str = "fresh_without_history.v1"
+    development_rng: Literal[DEVELOPMENT_RNG_V2] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+
+    @property
+    def development(self):
+        if self.development_rng is None:
+            return CalendarAnnualDevelopmentPolicy()
+        return CalendarAnnualDevelopmentPolicy(policy_id=self.development_rng)
 
     def fingerprint(self, run_id, branch_id):
         return canonical_hash(
@@ -305,11 +321,11 @@ def _identities(name, clock, setup, source, edition_source):
     return tuple(f"{kind}-{key[:32]}" for kind in ("run", "branch", "saved-revision"))
 
 
-def _prepare(name, clock, generation, edition_package):
+def _prepare(name, clock, generation, edition_package, *, development_rng=None):
     name = normalize_run_display_name(name)
     adapter = WorldPackageRunAdapter(WorldPackageRegistryService())
     document = adapter.build_document(generation.world_package_id)
-    setup = NativeSetup(generation=generation)
+    setup = NativeSetup(generation=generation, development_rng=development_rng)
     documents = [document]
     edition_source = None
     if edition_package is not None:
@@ -350,7 +366,9 @@ def _prepare(name, clock, generation, edition_package):
         bootstrap_policy=bootstrap,
         players=tuple(derive_bootstrap_record(p, bootstrap) for p in world.players),
     )
-    state, cp = upgrade(initial_tour(clock, root, life, life.week), root, head)
+    state, cp = upgrade(
+        initial_tour(clock, root, life, life.week, development=setup.development), root, head,
+    )
     payload = initial_saved_revision_payload(
         run_id=run,
         display_name=name,
@@ -457,6 +475,8 @@ def validate_origin(rt, *, expected_head):
         or rt.payload["branch"]["branch_id"] != rt.branch_id
         or rt.payload["run"]["display_name"] != origin["display_name"]
         or not rt.world.lifecycle_policy.requires_turn_pro
+        or len(rt.state.competition_root_tour.policies) != 1
+        or rt.state.competition_root_tour.policies[0].development != setup.development
         or setup.generation.seed != rt.world.bootstrap_seed
         or setup.lifecycle_policy != rt.world.lifecycle_policy
         or setup.fingerprint(rt.run_id, rt.branch_id) != rt.world.adoption_request_fingerprint
@@ -510,6 +530,7 @@ def create(
     generation: RunCalendarInitialPoolPreviewRequest,
     confirmation: str | None = None,
     edition_package: CanonicalPackageDocument | None = None,
+    development_rng: Literal[DEVELOPMENT_RNG_V2] | None = None,
 ):
     """Preview without I/O to the destination, or atomically publish exactly the reviewed opening."""
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
@@ -520,7 +541,9 @@ def create(
 
     target = target.absolute()
     _require_unused_destination(target)
-    opening, origin = _prepare(name, clock, generation, edition_package)
+    opening, origin = _prepare(
+        name, clock, generation, edition_package, development_rng=development_rng,
+    )
     review = canonical_hash(origin)
     if confirmation is None:
         return {**origin, "preview_fingerprint": review, "preview_only": True}

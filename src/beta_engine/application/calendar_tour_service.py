@@ -106,10 +106,11 @@ from beta_engine.infrastructure.db.tournament_application_submissions import (
 )
 
 
-def initial_tour(clock, cp, lifecycle, effective_week, *, best_n=15, pre_tour=None):
+def initial_tour(clock, cp, lifecycle, effective_week, *, best_n=15, pre_tour=None, development=None):
     """Initial native policy and empty Official ranking for a configured Tour."""
     policy = CalendarTourPolicy(
         effective_week=effective_week,
+        **({"development": development} if development is not None else {}),
         ranking=OfficialRankingPolicy(
             policy_id="native-tour.initial.v1",
             best_n=best_n,

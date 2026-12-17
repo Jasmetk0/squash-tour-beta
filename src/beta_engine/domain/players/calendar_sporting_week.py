@@ -19,10 +19,12 @@ from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 
 
+DEVELOPMENT_RNG_V1 = "calendar-annual-development.provisional.v1"
+DEVELOPMENT_RNG_V2 = "calendar-annual-development.semantic-experiment.v2"
+
+
 class CalendarAnnualDevelopmentPolicy(FrozenInput):
-    policy_id: Literal["calendar-annual-development.provisional.v1"] = (
-        "calendar-annual-development.provisional.v1"
-    )
+    policy_id: Literal[DEVELOPMENT_RNG_V1, DEVELOPMENT_RNG_V2] = DEVELOPMENT_RNG_V1
     # Existing provisional 18 bp/week at reference W61, expressed annually.
     annual_change_basis_points: int = Field(default=1098, ge=0, le=10000)
     annual_form_influence_basis_points: int = Field(default=244, ge=0)
@@ -163,6 +165,33 @@ _USES_PHYSICAL_DECLINE = {
 }
 
 
+def _semantic_development_prefix(player, birth, week, seed, policy):
+    """Salt only the stochastic development-stage inputs, never the audit owner."""
+    old = policy.weekly_state_policy
+    clock = week.calendar
+    return canonical_hash({
+        "policy": {
+            "id": policy.policy_id,
+            "annual_change": policy.annual_change_basis_points,
+            "annual_form_influence": policy.annual_form_influence_basis_points,
+            "growth_end_age": old.growth_end_age,
+            "physical_decline_age": old.physical_decline_age,
+            "other_decline_age": old.other_decline_age,
+            "timing_shift": old.timing_shift(player.development_timing),
+        },
+        "calendar": [clock.weeks_per_year, clock.start_year, clock.season_start_year_week,
+                     week.season_index, week.week],
+        "seed": seed,
+        "player_id": player.player_id,
+        "birth": [birth.birth_year, birth.birth_year_week],
+        "attributes": player.attributes,
+        "potential_ovr": player.potential_ovr,
+        "development_timing": player.development_timing,
+        "current_form": player.current_form,
+        "long_term_form_norm": player.long_term_form_norm,
+    })
+
+
 def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, counts, official=False):
     """Two pure stages consuming only end-of-completed-week facts.
 
@@ -180,12 +209,17 @@ def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, coun
         raise ValueError("Sporting development population/counts mismatch")
     old = policy.weekly_state_policy
     width = completed_week.calendar.weeks_per_year
-    source = checkpoint.fingerprint
+    # Preserve the exact historic roll namespace and authenticated predecessor.
+    # V2 changes only sporting salt; the callers still validate and record the
+    # full checkpoint, Health, lifecycle, request and Saved lineage.
+    legacy = policy.policy_id == DEVELOPMENT_RNG_V1
+    source = checkpoint.fingerprint if legacy else None
     developed, recovered = [], []
     count_by_id = dict(counts)
     modulus = 10000 * width
     for player in checkpoint.players:
-        age = age_in_run_years(profiles[player.player_id], completed_week)
+        birth = profiles[player.player_id]
+        age = age_in_run_years(birth, completed_week)
         if official and age >= world.lifecycle_policy.automatic_retirement_age:
             developed.append(player)
             recovered.append(player)
@@ -206,7 +240,12 @@ def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, coun
         }
         # _roll joins str() of its parts with "|", so joining the four
         # per-player parts once gives the identical hashed text per attribute.
-        prefix = "|".join(str(part) for part in (policy.policy_id, source, seed, player.player_id))
+        if legacy:
+            prefix = "|".join(str(part) for part in (policy.policy_id, source, seed, player.player_id))
+        elif remainder and any(directions.values()):
+            # A bounded, per-player, canonical input: unrelated players do not
+            # reroll this player, and identifier/ledger ordering cannot leak in.
+            prefix = _semantic_development_prefix(player, birth, completed_week, seed, policy)
         attrs = []
         for name, value in player.attributes:
             direction = directions[_USES_PHYSICAL_DECLINE[name]]

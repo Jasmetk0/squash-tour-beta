@@ -1,0 +1,154 @@
+{
+  "runtime_sha": "677216f3a91a4ed0599d38fda9d19e51e1cac950",
+  "result": "paired one completed generated W52 season, no runtime or default change",
+  "v1_v2_kernel_controls_passed": 8,
+  "players_initial": 64,
+  "sampled_weeks": 53,
+  "same_sport_weekly_values": true,
+  "same_reviewed_fields": true,
+  "technical_differences": {
+    "all_new_Save_ids_disjoint": [
+      74,
+      74
+    ],
+    "differing_Saved_ids_at_week_samples": 52,
+    "differing_checkpoint_hashes": 49,
+    "first_checkpoint_difference": [
+      0,
+      5
+    ],
+    "different_ranking_snapshot_hashes": 49,
+    "different_match_log_anchors": 79,
+    "complete_signed_effect_digest_differences_by_field": {
+      "match_state_effects_sha256": 79
+    }
+  },
+  "observed_Turn_Pro_per_arm": [
+    1,
+    1
+  ],
+  "observed_retirements_per_arm": [
+    1,
+    1
+  ],
+  "rallies_per_arm": [
+    4099,
+    4099
+  ],
+  "arms": [
+    {
+      "audit": {
+        "revisions": 74,
+        "steps": 90,
+        "head": "gen2-saved-000000000000400080000000000186e9",
+        "started_at": "saved-revision-5ae690691b1390c089c5f3763ad1fc49",
+        "anchor": "not-used"
+      },
+      "revisions": 75,
+      "sqlite_sha256": "f46a6b2dac5c55873af59104d424154fcad6f2286e9d4f068b0bc2705244062a",
+      "sqlite_bytes": 14082048,
+      "elapsed_seconds": 167.514521333,
+      "play_parent_cpu_seconds": 117.310549577,
+      "process_peak_rss_kib": 614304,
+      "cold_boundary": {
+        "week": [
+          1,
+          1
+        ],
+        "saved_revision": "gen2-saved-000000000000400080000000000186e9",
+        "checkpoint": "b374a6de5df25270cdd1e2c1d0fa33d640aeccf7d08ca335c2034e1999fc3f57",
+        "rank_source": "84b1ee1391324e69f3efd6a4c07f3f84bf7a5de737be07ed24a912d14b08d6d6",
+        "ranking_rows": 55,
+        "ranking_entries": 87
+      }
+    },
+    {
+      "audit": {
+        "revisions": 74,
+        "steps": 90,
+        "head": "gen2-saved-00000000000040008000000000030d89",
+        "started_at": "saved-revision-5ae690691b1390c089c5f3763ad1fc49",
+        "anchor": "not-used"
+      },
+      "revisions": 75,
+      "sqlite_sha256": "479134c23f182955642e0d04fd9c82d4e1cec81f6b51017b0bc35a9aa6f6b792",
+      "sqlite_bytes": 14082048,
+      "elapsed_seconds": 188.17124955399998,
+      "play_parent_cpu_seconds": 128.867217036,
+      "process_peak_rss_kib": 620664,
+      "cold_boundary": {
+        "week": [
+          1,
+          1
+        ],
+        "saved_revision": "gen2-saved-00000000000040008000000000030d89",
+        "checkpoint": "7691bc3e3632ff61290a31e3b6d28aad06629ea493fe1215e657be0bb67c13e7",
+        "rank_source": "585ddc9916d8516351fbdada60f217c9fc365d74b91227031325104d2c9c8563",
+        "ranking_rows": 55,
+        "ranking_entries": 87
+      }
+    }
+  ],
+  "read_only_Saved_sport_comparison": {
+    "turn_pro_entered_and_first_ranked": [
+      [
+        [
+          [
+            0,
+            24
+          ],
+          [
+            0,
+            25
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            24
+          ],
+          [
+            0,
+            25
+          ]
+        ]
+      ]
+    ],
+    "true_qualifiers_played_main": [
+      {
+        "synthetic-reviewed-s1-w04-a": 1,
+        "synthetic-reviewed-s1-w04-b": 1,
+        "synthetic-reviewed-s1-w12-a": 1,
+        "synthetic-reviewed-s1-w12-b": 1,
+        "synthetic-reviewed-s1-w28-a": 2,
+        "synthetic-reviewed-s1-w28-b": 1,
+        "synthetic-reviewed-s1-w52-a": 4,
+        "synthetic-reviewed-s1-w52-b": 4
+      },
+      {
+        "synthetic-reviewed-s1-w04-a": 1,
+        "synthetic-reviewed-s1-w04-b": 1,
+        "synthetic-reviewed-s1-w12-a": 1,
+        "synthetic-reviewed-s1-w12-b": 1,
+        "synthetic-reviewed-s1-w28-a": 2,
+        "synthetic-reviewed-s1-w28-b": 1,
+        "synthetic-reviewed-s1-w52-a": 4,
+        "synthetic-reviewed-s1-w52-b": 4
+      }
+    ],
+    "match_counts": [
+      79,
+      79
+    ],
+    "compared_matches": 79,
+    "sport_differences": {},
+    "exclusive_a": [],
+    "exclusive_b": [],
+    "sport_hashes": [
+      "0b2f3b5da7877f774ac9681a31fa658fbec12371333dceabc45401315f20bd5c",
+      "0b2f3b5da7877f774ac9681a31fa658fbec12371333dceabc45401315f20bd5c"
+    ]
+  }
+}

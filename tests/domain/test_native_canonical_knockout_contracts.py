@@ -20,12 +20,16 @@ from beta_engine.domain.tournaments.canonical_knockout_feeders import (
     freeze_knockout_feeder_plan,
 )
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
+from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthority
+from beta_engine.domain.tournaments.entry_field import TournamentEntryFieldCapacity
+from beta_engine.domain.tournaments.fax_reference_player_draw import FaxReferencePlayerDraw
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding,
     NativeCanonicalRoundSchedule,
     canonical_announcement_week,
     canonical_edition_plan,
     completed_canonical_result,
+    saved_ranked_point_table,
 )
 from tests.infrastructure import test_fax_reference_player_draw as fax
 
@@ -134,6 +138,45 @@ def test_native_schedule_uses_real_nodes_and_never_simulates_byes(authority):
 def test_schedule_rejects_implicit_or_nonchronological_rounds(q, m):
     with pytest.raises(ValueError):
         NativeCanonicalRoundSchedule(qualification=q, main=m)
+
+def test_main_only_schedule_requires_explicit_version_and_keeps_old_bytes(authority):
+    legacy = authority.canonical_binding.schedule
+    assert legacy.first_slot == 1
+    assert legacy.model_dump(mode="json") == {
+        "schema_version": "native_canonical_round_schedule.v1",
+        "qualification": [1, 2, 3],
+        "main": [4, 5, 6, 7, 8],
+    }
+
+    main_only = NativeCanonicalRoundSchedule(
+        schema_version="native_canonical_round_schedule.v2",
+        qualification=(),
+        main=(2, 3, 5),
+    )
+    assert main_only.first_slot == 2
+    assert NativeCanonicalRoundSchedule.model_validate_json(main_only.model_dump_json()) == main_only
+    with pytest.raises(ValidationError, match="requires a Finals Draw Input"):
+        NativeCanonicalDrawBinding.model_validate_json(json.dumps(
+            authority.canonical_binding.model_dump(mode="json")
+            | {"schedule": main_only.model_dump(mode="json")}
+        ))
+
+
+@pytest.mark.parametrize("qualification,main", [
+    ((1,), (2, 3)),
+    ((), ()),
+    ((), (3, 2)),
+    ((), (2, 2)),
+    ((), (0, 1)),
+])
+def test_main_only_schedule_rejects_qualification_and_invalid_main_rounds(qualification, main):
+    with pytest.raises(ValidationError):
+        NativeCanonicalRoundSchedule(
+            schema_version="native_canonical_round_schedule.v2",
+            qualification=qualification,
+            main=main,
+        )
+
 
 
 @pytest.mark.parametrize(
@@ -435,4 +478,83 @@ def test_source_announcement_never_reinterprets_a_foreign_or_shorter_clock(
     with pytest.raises(ValueError, match="different or later Run calendar"):
         canonical_announcement_week(
             authority.canonical_binding.model_copy(update={"calendar": clock})
+        )
+
+
+@pytest.mark.parametrize("effective", [False, True])
+def test_reviewed_finals_source_retains_exact_main_only_feeders(authority, effective):
+    old = authority.canonical_binding
+    points = {"champion": 1800, "finalist": 1100, "semifinal": 650, "quarterfinal": 350}
+    marker = {
+        "schema_version": "fax_reference_finals.v1",
+        "format": "knockout",
+        "finals_event_id": "FAX-ACCEPT-WT-FINALS",
+        "season": old.source_event.season,
+        "capacity": 8,
+        "play_week": old.source_event.season_week,
+        "ranking_points_table": points,
+    }
+    event = old.source_event.model_copy(update={
+        "event_id": marker["finals_event_id"],
+        "template_id": "fax_reference_finals_v1",
+        "category": "FINALS",
+        "main_draw_size": 8,
+        "qualification_draw_size": 0,
+        "qualifier_spots": 0,
+        "seeds_count": 2,
+        "wild_cards": 0,
+        "byes": 0,
+        "ranking_status": "ranked",
+        "ranking_configuration_legacy": False,
+        "ranking_points_table": points,
+        "event_level_overrides": {
+            **old.source_event.event_level_overrides,
+            "fax_reference_finals": marker,
+        },
+    })
+    entrants = tuple(f"P{i}" for i in range(8))
+    draw_input = TournamentDrawInputAuthority(
+        schema_version=(
+            "tournament_draw_input_authority.v11" if effective else "tournament_draw_input_authority.v10"
+        ),
+        source_kind=(
+            "finals_effective_participant_state" if effective else "finals_participant_selection"
+        ),
+        run_id=old.draw_input.run_id, branch_id=old.draw_input.branch_id, event_id=event.event_id,
+        committed_by_command_id="approved-finals", draw_seed=19, main_seed_count=2,
+        qualification_seed_count=0, field_sequence=2 if effective else 1,
+        capacity=TournamentEntryFieldCapacity.for_main_entrant_count(main_entrant_count=8),
+        finals_participant_selection_fingerprint="a" * 64,
+        finals_effective_participant_state_fingerprint="b" * 64 if effective else None,
+        finals_race_snapshot_fingerprint="c" * 64,
+        tournament_format_authority_fingerprint="d" * 64, finals_target_season_index=0,
+        entry_field_fingerprint="e" * 64, direct_main_player_ids=entrants,
+        qualification_player_ids=(), qualifier_placeholder_ids=(),
+        withdrawn_player_ids=("unavailable",) if effective else (),
+        main_seed_player_ids=entrants[:2], qualification_seed_player_ids=(),
+    )
+    draw = TournamentDrawAuthorityBuilder.build(draw_input=draw_input, command_id="finals")
+    source = FaxReferencePlayerDraw(
+        schema_version="fax_reference_player_draw.v2",
+        run_package_state_fingerprint=old.run_package_state_fingerprint,
+        calendar_projection_fingerprint=old.calendar_projection_fingerprint,
+        source_event=event, draw_input=draw_input, draw=draw,
+    )
+    feeder = freeze_knockout_feeder_plan(
+        source=source, source_saved_revision_id="saved",
+        source_saved_content_hash="a" * 64, calendar=old.calendar,
+    )
+    schedule = NativeCanonicalRoundSchedule(
+        schema_version="native_canonical_round_schedule.v2", qualification=(), main=(2, 4, 6),
+    )
+    binding = NativeCanonicalDrawBinding.from_plan(feeder, schedule)
+    assert binding.plan(draw) == feeder
+    assert saved_ranked_point_table(event) == points
+    assert len(feeder.topology.plans) == 7
+    assert not feeder.topology.bye_match_ids and not draw.qualification_brackets
+    with pytest.raises(ValueError, match="exact reviewed FAX Finals"):
+        saved_ranked_point_table(event.model_copy(update={"qualifier_spots": 1}))
+    with pytest.raises(ValueError, match="actual Q spots"):
+        FaxReferencePlayerDraw.model_validate_json(
+            source.model_copy(update={"schema_version": "fax_reference_player_draw.v1"}).model_dump_json()
         )

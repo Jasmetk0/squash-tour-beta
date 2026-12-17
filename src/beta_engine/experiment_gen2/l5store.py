@@ -34,6 +34,19 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 FORMAT_L5 = "g2.ledger.l5.v1"
 HEADER_L5 = "g2.l5.header.v1"
+NATIVE_CREATION = "g2_l5_creation"
+NATIVE_SCHEMA = "gen2.native_run.v1"
+ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION)
+NATIVE_FORK_AUTHORITY = "g2.l5.native_fork.v1"
+NATIVE_FORK_MIGRATION = "g2_l5_native_fork_migration"
+NATIVE_FORK_SAVED = "g2_l5_native_fork_save"
+NATIVE_FORK_RESTORE = "g2_l5_native_fork_restore"
+
+
+def is_native_fork_header(header):
+    return (header.get("authority") == NATIVE_FORK_AUTHORITY
+            or header.get("kind") in {NATIVE_FORK_MIGRATION, NATIVE_FORK_SAVED, NATIVE_FORK_RESTORE})
+
 MAX_BODY_BYTES = 1 << 31
 PAGE = int(os.environ.get("G2_L5_PAGE", "64"))  # segments per frozen page
 XZ_MAGIC = b"\xfd7zXZ\x00"  # cold-tier body; a zlib body starts with 0x78
@@ -268,15 +281,98 @@ class L5Store:
         self.counters.headers_read += 1
         return header
 
+    def _check_creation(self, header):
+        summary = self.get_json(header["summary"])
+        facts = summary.get("facts") if isinstance(summary, dict) else None
+        origin = facts.get("native_creation") if isinstance(facts, dict) else None
+        if (header.get("payload_schema_version") != NATIVE_SCHEMA or header.get("steps") != []
+                or not isinstance(origin, dict) or "migrated_from" in facts
+                or origin.get("revision_id") != header["revision_id"]
+                or origin.get("run_id") != self.run_id or origin.get("branch_id") != header["branch_id"]
+                or header.get("change_summary") != {"kind": NATIVE_CREATION, "native_creation": origin}):
+            raise G2IntegrityError("Invalid native creation history")
+
+    def authenticated_lineage(self, run_id, branch_id, *, expected_head=None):
+        """Newest-first L5 header chain, with explicit pointer / sporting owner edges.
+
+        A creation or migration root bounds the available L5 history. No payload reconstruction
+        or replay here. Never infer ancestry from sequence alone (forks reset it).
+        """
+        head = self.branch_head(run_id, branch_id)
+        if expected_head is not None and head != tuple(expected_head):
+            raise G2ConflictError("Saved Branch HEAD changed; review again")
+        rid, root = head
+        chain, seen = [], set()
+        child = None
+        sporting = None
+        while rid is not None:
+            if rid in seen:
+                raise G2IntegrityError("Cycle in Saved revision lineage")
+            seen.add(rid)
+            header = self.read_header(run_id, rid, root)
+            if is_native_fork_header(header):
+                raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
+            owner = header.get("sporting_branch_id", header["branch_id"])
+            if sporting is None:
+                sporting = owner
+            if (owner != sporting or type(header["sequence"]) is not int
+                    or header["sequence"] < 1):
+                raise G2IntegrityError("Saved revision has a foreign sporting owner or sequence")
+            if child is not None:
+                if ((child.get("payload_schema_version") == NATIVE_SCHEMA)
+                        != (header.get("payload_schema_version") == NATIVE_SCHEMA)):
+                    raise G2IntegrityError("Saved history crosses a native creation boundary")
+                if child["kind"] == "g2_ledger_fork":
+                    fork, change = child.get("fork") or {}, child["change_summary"]
+                    if (not isinstance(fork, dict) or not isinstance(change, dict)
+                            or child["sequence"] != 1 or child["branch_id"] == header["branch_id"]
+                            or child["steps"]
+                            or any(child[k] != header[k] for k in ("top", "components", "summary",
+                                                                  "tour_fingerprint", "checkpoint_fingerprint"))
+                            or fork.get("sporting_branch_id") != sporting
+                            or fork.get("source_pointer") != header["branch_id"]
+                            or change.get("forked_from_pointer") != header["branch_id"]
+                            or change.get("forked_from_revision_id") != rid):
+                        raise G2IntegrityError("Saved fork does not bind its actual source pointer")
+                elif (child["branch_id"] != header["branch_id"]
+                      or child["sequence"] != header["sequence"] + 1):
+                    raise G2IntegrityError("Saved revision does not extend its own pointer sequence")
+            chain.append((rid, root, header))
+            parent, parent_root = header["parent_revision_id"], header["parent_root"]
+            if header["kind"] in ROOT_KINDS:
+                if header["kind"] == NATIVE_CREATION:
+                    self._check_creation(header)
+                elif header.get("payload_schema_version") == NATIVE_SCHEMA:
+                    raise G2IntegrityError("Native creation cannot be relabelled as migration")
+                if (parent is not None or parent_root is not None or header["sequence"] != 1
+                        or header["branch_id"] != sporting):
+                    if header["kind"] == NATIVE_CREATION:
+                        raise G2IntegrityError("Native creation has a foreign lineage")
+                    raise G2IntegrityError("Migration revision has a foreign lineage")
+                break
+            if not isinstance(parent, str) or not parent or not isinstance(parent_root, str) or not parent_root:
+                raise G2IntegrityError("Saved lineage does not reach its migration base")
+            child, rid, root = header, parent, parent_root
+        if not chain or chain[-1][2]["kind"] not in ROOT_KINDS:
+            raise G2IntegrityError("Saved lineage does not reach its migration base")
+        return chain
+
     def revision_root(self, revision_id):
         row = self.db.execute("SELECT root FROM l5_revisions WHERE revision_id=?", (revision_id,)).fetchone()
         return row[0] if row else None
 
     def branch_head(self, run_id, branch_id):
-        row = self.db.execute("SELECT head_revision_id, head_root FROM l5_branches WHERE branch_id=?",
-                              (branch_id,)).fetchone()
+        """A sporting Branch can be shared across forks, a Saved HEAD cannot."""
+        if run_id != self.run_id:
+            raise G2IntegrityError("Branch lookup belongs to another Run")
+        row = self.db.execute(
+            "SELECT b.head_revision_id, b.head_root FROM l5_branches AS b "
+            "JOIN l5_revisions AS r ON r.revision_id=b.head_revision_id "
+            "AND r.root=b.head_root AND r.branch_id=b.branch_id WHERE b.branch_id=?",
+            (branch_id,),
+        ).fetchone()
         if row is None:
-            raise G2IntegrityError(f"Branch {branch_id} has no HEAD")
+            raise G2IntegrityError(f"Branch {branch_id} has no HEAD with its own bound root")
         return row
 
     def move_branch(self, run_id, branch_id, revision_id, root, *, expected=None):

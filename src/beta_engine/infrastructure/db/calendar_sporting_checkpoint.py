@@ -134,6 +134,9 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
         body = _proven.value if _proven is not None else json.loads(raw)
     if not isinstance(body, dict):
         raise ValueError('Calendar sporting checkpoint must be a versioned object')
+    if body.get('schema_version') == 'fax_sporting_root.v1':
+        from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot
+        return FaxSportingRoot.model_validate_json(raw)
     if body.get('schema_version') == 'calendar_sporting_checkpoint.v13':
         from beta_engine.domain.tournaments.calendar_global_slots import (
             GlobalCompetitionCheckpoint,
@@ -344,6 +347,17 @@ def verify_checkpoint(state, world, evidence, *, _prefix_proofs=None,
         CalendarNativeSportingCheckpoint,
         verify_native_sporting_checkpoint,
     )
+    from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot
+
+    if isinstance(state, FaxSportingRoot):
+        if (
+            evidence is not None
+            or not world
+            or state.source_initial_world_fingerprint != world.fingerprint
+        ):
+            raise ValueError("FAX opening cannot inherit standalone match evidence")
+        # Full root reproduction requires the coupled Tour and its Saved sources.
+        return
     if isinstance(state, CalendarNativeSportingCheckpoint):
         if _native_inputs is None:
             raise ValueError('Checkpoint v11 requires its complete Signed native inputs')

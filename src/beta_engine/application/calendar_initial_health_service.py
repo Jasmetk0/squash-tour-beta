@@ -71,7 +71,7 @@ class CalendarInitialHealthService:
         branch = session.get(RunBranchModel, branch_id)
         if run is None or branch is None or branch.run_id != run_id:
             raise ValueError("Initial health Run/Branch not found")
-        clock = resolve_saved_run_calendar(session, run_id=run_id, branch_id=branch_id)
+        resolve_saved_run_calendar(session, run_id=run_id, branch_id=branch_id)
         revision = self.repository._validated_branch_revision_state_in_session(
             session=session, branch=branch
         )
@@ -164,6 +164,10 @@ class CalendarInitialHealthService:
             or world.fingerprint != request.expected_population_fingerprint
         ):
             raise ValueError("Initial health review is stale or health already exists")
+        return self.fresh_state(world, life, request)
+
+    @staticmethod
+    def fresh_state(world, life, request):
         return CalendarInitialHealthState(
             run_id=world.run_id,
             branch_id=world.branch_id,

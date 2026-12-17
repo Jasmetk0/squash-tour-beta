@@ -14,6 +14,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 from pydantic_core import to_json
+from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot, NativeSportingRoot
 
 from beta_engine.core import DeterministicRng
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
@@ -566,9 +567,19 @@ def edition_plan(authority, matches, slots=()):
                  for i, suffix in enumerate(bracket(authority)))
 
 
+def _slot_feeders(authority):
+    """Reuse the verified plan for node and seed lookups within one private replay."""
+    from beta_engine.domain.replay_scope import identity_values
+
+    binding, draw = authority.canonical_binding, authority.draw
+    return identity_values(
+        "global_slot_feeders", (binding, draw), lambda: binding.plan(draw)
+    )
+
+
 def slot_match_id(authority, index):
     if is_canonical_edition(authority):
-        return authority.canonical_binding.plan(authority.draw).topology.plans[index].match_id
+        return _slot_feeders(authority).topology.plans[index].match_id
     if is_group_edition(authority):
         if authority.draw is None:
             return authority.edition.edition_id + ":group:pending-draw"
@@ -591,7 +602,7 @@ def slot_match_id(authority, index):
 
 def match_seed(authority, match_id):
     if is_canonical_edition(authority):
-        return authority.canonical_binding.plan(authority.draw).match_seed(match_id)
+        return _slot_feeders(authority).match_seed(match_id)
     return int(
         canonical_hash(
             {
@@ -716,14 +727,24 @@ class GlobalSlot(FrozenInput):
             or any(is_canonical_edition(a) for a in self.authorities)
         ):
             raise ValueError("Historical Global Slot cannot acquire canonical v4 match inputs")
+        # A slot can contain many matches from the same Draw. Reconstruct
+        # its exact feeder plan once per authority in this validation only.
+        plans = {}
         for item in self.scheduled:
             authority = next((a for a in self.authorities if a.edition.edition_id == item.edition_id), None)
             canonical = authority is not None and is_canonical_edition(authority)
             if canonical != isinstance(item, FrozenCanonicalSlotMatch):
                 raise ValueError("Canonical Edition requires its explicitly versioned frozen match type")
             if canonical:
-                plan = authority.canonical_binding.plan(authority.draw)
-                if item.index >= len(plan.topology.plans) or slot_match_id(authority, item.index) != item.match_id or item.seed != match_seed(authority, item.match_id) or item.source_saved_head != authority.canonical_binding.saved_revision_id:
+                if item.edition_id not in plans:
+                    plans[item.edition_id] = _slot_feeders(authority)
+                plan = plans[item.edition_id]
+                if (
+                    item.index >= len(plan.topology.plans)
+                    or plan.topology.plans[item.index].match_id != item.match_id
+                    or item.seed != plan.match_seed(item.match_id)
+                    or item.source_saved_head != authority.canonical_binding.saved_revision_id
+                ):
                     raise ValueError("Canonical frozen match differs from its exact source node/seed/Saved head")
         if self.schema_version not in {'calendar_global_slot.v3', 'calendar_global_slot.v4'} and (self.group_withdrawals or self.walkovers):
             raise ValueError('Historical slot cannot acquire withdrawal or walkover evidence')
@@ -838,7 +859,9 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
         "calendar_sporting_checkpoint.v13"
     )
     competition_root: (
-        CalendarSportingCheckpoint
+        FaxSportingRoot
+        | NativeSportingRoot
+        | CalendarSportingCheckpoint
         | CalendarNativeSportingCheckpoint
         | CalendarNativeCompetitionCheckpoint
     )
@@ -959,6 +982,24 @@ def participants(ids, matches, index):
     return tuple(matches[i].result.winner_player_id for i in feeders)
 
 
+def _canonical_slot_result(authority, slots, owner):
+    """Later Editions do not change this Edition's frozen slot ledger."""
+    from beta_engine.domain.replay_scope import identity_values
+
+    eid = authority.edition.edition_id
+    relevant = tuple(
+        slot for slot in slots
+        if any(match.edition_id == eid for match in slot.scheduled)
+    )
+    # Keep every selected slot, in order, even a repeated one. A new match
+    # or reassignment must pass the canonical feeder validator again.
+    return identity_values(
+        "canonical_slot_result", (authority, *relevant),
+        lambda: completed_canonical_result(authority, relevant, owner=owner),
+        key=(owner,),
+    )
+
+
 def completed_tournaments(events, *, owner=None):
     slots = tuple(e for e in events if isinstance(e, GlobalSlot))
     scope = _replay_projections.get()
@@ -970,7 +1011,7 @@ def completed_tournaments(events, *, owner=None):
     result = []
     for eid, a in sorted(authorities.items()):
         if is_canonical_edition(a):
-            event = completed_canonical_result(a, slots, owner=owner)
+            event = _canonical_slot_result(a, slots, owner)
             if event is not None:
                 result.append(event)
             continue
@@ -1118,6 +1159,21 @@ def next_schedule(state, checkpoint):
 
 
 def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
+    # Replay and apply may need the same freshly verified frozen inputs in
+    # succession. Keep only the last slot and never reuse it across scopes.
+    scope = _replay_projections.get()
+    inputs = (state, checkpoint, world, lifecycle, health, source)
+    last = scope.get("last_frozen_slot") if scope is not None else None
+    if last is not None and last[0] == head and all(a is b for a, b in zip(last[1], inputs, strict=True)):
+        return last[2]
+    result = _freeze_slot(state, checkpoint, world=world, lifecycle=lifecycle,
+                          health=health, source=source, head=head)
+    if scope is not None:
+        scope["last_frozen_slot"] = (head, inputs, result)
+    return result
+
+
+def _freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
     number, due, opened = next_schedule(state, checkpoint)
     if number is None:
         raise ValueError("No unresolved global match slot in the current week")
@@ -1211,12 +1267,10 @@ def _validated_slot_json(text):
     """``GlobalSlot.model_validate_json(text)``, shared by exact text in one replay.
 
     Strict JSON validation is a pure function of the text: the same characters
-    always yield an equal frozen slot or the same error. A native replay
-    freezes each slot twice from the same actual inputs (the replay step and
-    the command executor's own recomputation, which then compares both).
-    Both still serialize their own inputs; only validating identical text a
-    second time is skipped. Only successful results are kept, keyed by the
-    SHA-256 of the complete text, in the private replay scope.
+    always yield an equal frozen slot or the same error. Separate private
+    inputs can still produce identical text (for example during an independent
+    prefix replay). Only successful results are kept, keyed by the SHA-256 of
+    the complete text, in the private replay scope.
     """
     scope = _replay_projections.get()
     if scope is None:

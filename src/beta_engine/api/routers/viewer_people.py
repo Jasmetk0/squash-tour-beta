@@ -8,9 +8,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from beta_engine.api.deps import ApiRuntime, get_runtime
 from beta_engine.application.viewer_people_read_model import (
-    ViewerCountries,
     ViewerPlayers,
-    resolve_viewer_countries,
+    ViewerPublicCountries,
+    ViewerPublicPlayers,
+    project_public_countries,
+    project_public_players,
     resolve_viewer_players,
 )
 from beta_engine.infrastructure.db import (
@@ -28,6 +30,16 @@ from beta_engine.infrastructure.db.run_prospect_source_state import (
 router = APIRouter(tags=["viewer-people"])
 
 
+class _ViewerRevisionMoved(ViewerOfficialRunContextConflictError):
+    """The explicitly requested Public Saved revision is no longer selected."""
+
+
+def _people_unavailable(status_code: int, code: str, message: str) -> HTTPException:
+    # Storage validation errors can print the invalid Saved field value.
+    # This Public API exposes stable diagnostics, never exception contents.
+    return HTTPException(status_code=status_code, detail={"code": code, "message": message})
+
+
 def _resolve_people(
     *,
     product_run_id: str,
@@ -41,9 +53,7 @@ def _resolve_people(
         expected_saved_revision_id is not None
         and snapshot.revision.revision_id != expected_saved_revision_id
     ):
-        raise ViewerOfficialRunContextConflictError(
-            "Saved Viewer Branch revision changed; refresh the Viewer context"
-        )
+        raise _ViewerRevisionMoved
     branch_id = snapshot.context.official_branch_id
     payload = snapshot.revision.payload
     return resolve_viewer_players(
@@ -78,82 +88,78 @@ def _viewer_players_response(
     expected_saved_revision_id: str | None = None,
 ) -> ViewerPlayers:
     try:
-        roster = _resolve_people(
+        return _resolve_people(
             product_run_id=product_run_id,
             runtime=runtime,
             expected_saved_revision_id=expected_saved_revision_id,
         )
-        if expected_saved_revision_id is not None:
-            # Remove exact OVR before serializing to the comparison client.
-            # Existing unbound directory/read-model consumers are unchanged.
-            return roster.model_copy(
-                update={
-                    "players": tuple(
-                        player.model_copy(update={"current_ovr": None})
-                        for player in roster.players
-                    ),
-                }
-            )
-        return roster
-    except ViewerOfficialRunContextNotFoundError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except KeyError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except _ViewerRevisionMoved as exc:
+        raise _people_unavailable(
+            status.HTTP_409_CONFLICT,
+            "viewer_players_unavailable",
+            "Saved Viewer Branch revision changed; refresh the Viewer context",
+        ) from exc
+    except (ViewerOfficialRunContextNotFoundError, KeyError) as exc:
+        raise _people_unavailable(
+            status.HTTP_404_NOT_FOUND, "viewer_players_unavailable",
+            "Saved Viewer players are unavailable",
+        ) from exc
     except (ViewerOfficialRunContextConflictError, TypeError, ValueError) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail={"code": "viewer_players_unavailable", "message": str(exc)},
+        raise _people_unavailable(
+            status.HTTP_409_CONFLICT, "viewer_players_unavailable",
+            "Saved Viewer players could not be verified",
         ) from exc
 
 
 @router.get(
     "/viewer/runs/{product_run_id:path}/players",
-    response_model=ViewerPlayers,
+    response_model=ViewerPublicPlayers,
 )
 def get_viewer_players(
     product_run_id: str,
     runtime: Annotated[ApiRuntime, Depends(get_runtime)],
-) -> ViewerPlayers:
-    return _viewer_players_response(product_run_id, runtime)
+) -> ViewerPublicPlayers:
+    return project_public_players(_viewer_players_response(product_run_id, runtime))
 
 
 @router.get(
     "/viewer/runs/{product_run_id:path}/public-comparison-players",
-    response_model=ViewerPlayers,
+    response_model=ViewerPublicPlayers,
 )
 def get_viewer_public_comparison_players(
     product_run_id: str,
     runtime: Annotated[ApiRuntime, Depends(get_runtime)],
     expected_saved_revision_id: Annotated[str, Query(min_length=1, max_length=256)],
-) -> ViewerPlayers:
-    """Read only the exact requested Viewer Saved revision, with no internal OVR."""
+) -> ViewerPublicPlayers:
+    """Read the exact requested Viewer Saved revision through a Public allowlist."""
     # A separate endpoint makes an older server fail closed with 404, rather
     # than treating an ignored query parameter as proof of revision binding.
-    return _viewer_players_response(
-        product_run_id,
-        runtime,
-        expected_saved_revision_id=expected_saved_revision_id,
+    return project_public_players(
+        _viewer_players_response(
+            product_run_id, runtime, expected_saved_revision_id=expected_saved_revision_id
+        )
     )
 
 
 @router.get(
     "/viewer/runs/{product_run_id:path}/countries",
-    response_model=ViewerCountries,
+    response_model=ViewerPublicCountries,
 )
 def get_viewer_countries(
     product_run_id: str,
     runtime: Annotated[ApiRuntime, Depends(get_runtime)],
-) -> ViewerCountries:
+) -> ViewerPublicCountries:
     try:
-        return resolve_viewer_countries(
+        return project_public_countries(
             _resolve_people(product_run_id=product_run_id, runtime=runtime)
         )
-    except ViewerOfficialRunContextNotFoundError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except KeyError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except (ViewerOfficialRunContextNotFoundError, KeyError) as exc:
+        raise _people_unavailable(
+            status.HTTP_404_NOT_FOUND, "viewer_countries_unavailable",
+            "Saved Viewer countries are unavailable",
+        ) from exc
     except (ViewerOfficialRunContextConflictError, TypeError, ValueError) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail={"code": "viewer_countries_unavailable", "message": str(exc)},
+        raise _people_unavailable(
+            status.HTTP_409_CONFLICT, "viewer_countries_unavailable",
+            "Saved Viewer countries could not be verified",
         ) from exc

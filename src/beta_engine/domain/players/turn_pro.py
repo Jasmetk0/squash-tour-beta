@@ -20,6 +20,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.players.turn_pro_perception import TurnProObservation
 from beta_engine.domain.rankings.official import FrozenInput
@@ -117,13 +118,21 @@ def is_professional_at(lifecycle, player_id: str, week: RunWeekPosition) -> bool
     return entry is not None and entry.ordinal <= week.ordinal
 
 
-def require_professional_for_entry(lifecycle, player_id: str, week: RunWeekPosition) -> None:
+def require_professional_for_entry(
+    lifecycle, player_id: str, week: RunWeekPosition | PrestartWeek, *, historical=None
+) -> None:
     """Master v87 gate for a first application or a definitive wild card.
 
     Under the historical rule an application itself creates Tour entry, so there is
     nothing to check here. Under ``turn_pro.v87`` the player must already have
     turned pro at or before ``week``.
     """
+    if isinstance(week, PrestartWeek):
+        player = next((p for p in lifecycle.players if p.player_id == player_id), None)
+        if historical is None or player is None or not lifecycle.policy.requires_turn_pro:
+            raise ValueError("Prestart participation requires recorded v87 Turn Pro evidence")
+        historical.verify_at(lifecycle, player, week)
+        return
     if not lifecycle.policy.requires_turn_pro:
         return
     if not is_professional_at(lifecycle, player_id, week):

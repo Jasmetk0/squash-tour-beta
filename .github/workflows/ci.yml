@@ -674,6 +674,8 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_REPOSITORY_ID: ${{ github.event.pull_request.head.repo.id }}
+          PR_HEAD_REF: ${{ github.head_ref }}
         shell: bash
         run: |
           python3 -I - <<'PY'
@@ -818,11 +820,20 @@ jobs:
               raise SystemExit("Unexpected frontend evidence for unselected job")
           if required_browsers:
               pr = os.environ["PR_NUMBER"]
-              if not string(pr, action_id):
+              head_repository = os.environ.get("PR_HEAD_REPOSITORY_ID")
+              base_repository = os.environ.get("GITHUB_REPOSITORY_ID")
+              head_ref = os.environ.get("PR_HEAD_REF")
+              if (not all(string(value, action_id) for value in (pr, head_repository, base_repository))
+                      or not head_ref):
                   raise SystemExit("Invalid current PR identity for browser proof")
               pr = int(pr)
+              head_repository = int(head_repository)
+              fork = head_repository != int(base_repository)
 
               class BrowserEvidenceError(ValueError):
+                  pass
+
+              class BrowserEvidencePending(BrowserEvidenceError):
                   pass
 
               # Leave space for the final live-PR check within the 3m job.
@@ -866,16 +877,36 @@ jobs:
                           raise BrowserEvidenceError("Invalid or ambiguous owning workflow identity")
                       number = owner_run["run_number"]
                       seen.add(number)
-                      if not related:
-                          unidentified.append(number)
-                      elif any(link["number"] == pr for link in related):
+                      if related and not any(link["number"] == pr for link in related):
+                          continue
+                      source = owner_run.get("head_repository")
+                      source_id = source.get("id") if isinstance(source, dict) else None
+                      branch = owner_run.get("head_branch")
+                      known_source = positive(source_id) and isinstance(branch, str) and bool(branch)
+                      exact_source = known_source and source_id == head_repository and branch == head_ref
+                      if exact_source and (related or fork):
+                          # GitHub can omit PR links for forks. This only finds
+                          # a candidate; every selected job must still carry a
+                          # successful exact PR/base/merge-bound receipt.
                           associated.append(owner_run)
+                      elif related or not known_source or exact_source:
+                          unidentified.append(number)
                   if not associated:
-                      raise BrowserEvidenceError("No unique owning browser run for this PR")
+                      if unidentified:
+                          raise BrowserEvidenceError("No unique owning browser run for this PR")
+                      raise BrowserEvidencePending("Owning browser run is not visible yet")
                   latest = max(associated, key=lambda entry: entry["run_number"])
                   if any(number > latest["run_number"] for number in unidentified):
                       raise BrowserEvidenceError("A newer owning browser run has unknown PR association")
                   return latest
+
+              def completed_run(workflow):
+                  owner = latest_run(workflow)
+                  if owner["status"] in ("queued", "requested", "waiting", "pending", "in_progress"):
+                      raise BrowserEvidencePending("Owning browser run is pending")
+                  if owner["status"] != "completed" or owner["conclusion"] != "success":
+                      raise BrowserEvidenceError("Owning browser run is unsuccessful")
+                  return owner
 
               def browser_receipt(steps, command, marker):
                   if not isinstance(steps, list) or not all(isinstance(step, dict) for step in steps):
@@ -898,11 +929,21 @@ jobs:
               by_workflow = {}
               for workflow, job_name, command, archive_template in required_browsers:
                   by_workflow.setdefault(workflow, []).append((job_name, command, archive_template))
+              verified_owners = {}
+              grace_used = False
               for workflow, expected_jobs in by_workflow.items():
                   try:
-                      owner_run = latest_run(workflow)
-                      if owner_run["status"] != "completed" or owner_run["conclusion"] != "success":
-                          raise BrowserEvidenceError("Owning browser run is pending or unsuccessful")
+                      try:
+                          owner_run = completed_run(workflow)
+                      except BrowserEvidencePending:
+                          if grace_used or deadline - time.monotonic() <= 2:
+                              raise
+                          # One shared, short reread for scheduling/API lag.
+                          # Do not poll, wait for a long job, rerun or substitute
+                          # a previous successful owner.
+                          grace_used = True
+                          time.sleep(2)
+                          owner_run = completed_run(workflow)
                       owner_id, owner_attempt = owner_run["id"], owner_run["run_attempt"]
                       attempts = github(f"actions/runs/{owner_id}/jobs?filter=all&per_page=100")
                       jobs = rows(attempts, "jobs")
@@ -929,18 +970,30 @@ jobs:
                           if not artifact_matches(metadata, artifact_id=artifact_id, digest=digest, name=archive,
                                                   run_id=str(owner_id), head=head):
                               raise BrowserEvidenceError("Published browser artifact expired or does not match the proof")
-                      # Reject a newer run or attempt becoming visible while doing
-                      # readback. Do not retry or wait in the runner for browser work.
+                      verified_owners[workflow] = owner_run
+                  except BrowserEvidenceError as error:
+                      raise SystemExit(f"Require current successful owning browser evidence: {workflow}: {error}") from None
+                  except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+                      raise SystemExit(f"Require current successful owning browser evidence: {workflow}: "
+                                       "Actions metadata was unavailable or malformed") from None
+              # Fence all verified owners after the last job/artifact read,
+              # not each owner before starting the next. No success is
+              # published while an observed newer run/attempt is unresolved.
+              for workflow, owner_run in verified_owners.items():
+                  try:
                       confirmed = latest_run(workflow)
-                      if any(confirmed[key] != owner_run[key]
-                             for key in ("id", "workflow_id", "run_attempt", "status", "conclusion")):
+                      if any(confirmed[key] != owner_run[key] for key in (
+                          "id", "workflow_id", "run_number", "run_attempt", "status", "conclusion",
+                      )):
                           raise BrowserEvidenceError("Owning browser run changed during proof readback")
                   except BrowserEvidenceError as error:
                       raise SystemExit(f"Require current successful owning browser evidence: {workflow}: {error}") from None
                   except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
                       raise SystemExit(f"Require current successful owning browser evidence: {workflow}: "
                                        "Actions metadata was unavailable or malformed") from None
-                  print(f"Verified delegated browser workflow {workflow}, run {owner_id}, attempt {owner_attempt}.")
+              for workflow, owner_run in verified_owners.items():
+                  print(f"Verified delegated browser workflow {workflow}, run {owner_run['id']}, "
+                        f"attempt {owner_run['run_attempt']}.")
           PY
       - *require_current_pr
       - name: Reject cancellation even after dependencies finish

@@ -66,7 +66,7 @@ EDITION_SCOPE = "native_tour_edition"
 EDITION_SCOPES = (
     (EDITION_SCOPE,), (native_qmain.SCOPE,), (native_qmain.MIXED_SCOPE,),
     (native_qmain.MIXED_GEOMETRY_SCOPE,), (native_qmain.MIXED_CAMPAIGN_SCOPE,),
-    (native_qmain.PADDED_PAIR_SCOPE,),
+    (native_qmain.PADDED_PAIR_SCOPE,), (native_qmain.REVIEWED_CAMPAIGN_SCOPE,),
 )
 
 
@@ -135,7 +135,7 @@ def _snapshot(documents, run_id, branch_id):
 
 def _read_edition(entity, clock):
     if entity.scope in (native_qmain.SCOPE, native_qmain.MIXED_SCOPE, native_qmain.MIXED_GEOMETRY_SCOPE,
-                        native_qmain.MIXED_CAMPAIGN_SCOPE, native_qmain.PADDED_PAIR_SCOPE):
+                        native_qmain.MIXED_CAMPAIGN_SCOPE, native_qmain.PADDED_PAIR_SCOPE, native_qmain.REVIEWED_CAMPAIGN_SCOPE):
         if entity.entity_kind == native_qmain.KIND and entity.entity_schema_version == 1:
             model = native_qmain.NativeQMainSpec
         elif entity.entity_kind == native_qmain.KIND_V2 and entity.entity_schema_version == 2:
@@ -190,6 +190,18 @@ def _read_edition_document(entities, clock, scope):
         model = (native_qmain.NativeQMainMixedGeometryPair if scope == (native_qmain.MIXED_GEOMETRY_SCOPE,)
                  else native_qmain.NativeQMainMixedPair)
         return model(editions)
+    if scope == (native_qmain.REVIEWED_CAMPAIGN_SCOPE,):
+        if not 4 <= len(entities) <= 2 * native_qmain.MAX_REVIEWED_CAMPAIGN_GROUPS or len(entities) % 2:
+            raise ValueError("Reviewed campaign requires four to twenty-four owned Editions in pairs")
+        if any(entity.references for entity in entities):
+            raise ValueError("Reviewed campaign Editions must be self-contained exact sources")
+        groups = {}
+        for entity in sorted(entities, key=lambda source: source.source_entity_id):
+            edition = _read_edition(entity, clock)
+            groups.setdefault(edition.announcement_week.ordinal, []).append(edition)
+        return native_qmain.NativeQMainReviewedCampaign(tuple(
+            native_qmain.reviewed_group(tuple(group)) for _, group in sorted(groups.items())
+        ))
     if scope == (native_qmain.MIXED_CAMPAIGN_SCOPE,):
         if len(entities) != 6:
             raise ValueError("Native mixed campaign requires exactly six owned Editions")
@@ -224,6 +236,17 @@ def _edition_members(pair):
 
 
 def _edition_evidence(package, edition):
+    if isinstance(edition, native_qmain.NativeQMainReviewedCampaign):
+        return {
+            "schema_version": "native_qmain_reviewed_campaign_source.v1",
+            "package_id": package.package_id,
+            "source_fingerprint": package.source_fingerprint,
+            "groups": [
+                {"review_week": group.review_week.model_dump(mode="json"), "editions": _edition_members(group),
+                 "template": native_qmain.REVIEWED_GROUP_TEMPLATES[type(group)]}
+                for group in edition.groups
+            ],
+        }
     if isinstance(edition, native_qmain.NativeQMainMixedCampaign):
         return {
             "schema_version": "native_qmain_mixed_campaign_source.v1",
@@ -392,8 +415,9 @@ def validate_origin(rt, *, expected_head):
         if (
             version.package_type != PackageType.CATEGORY
             or version.document_explicit_scope not in EDITION_SCOPES
-            or len(entities) not in ((6,) if version.document_explicit_scope == (native_qmain.MIXED_CAMPAIGN_SCOPE,)
-                                    else (1, 2, 4))
+            or (version.document_explicit_scope != (native_qmain.REVIEWED_CAMPAIGN_SCOPE,)
+                and len(entities) not in ((6,) if version.document_explicit_scope == (native_qmain.MIXED_CAMPAIGN_SCOPE,)
+                                         else (1, 2, 4)))
             or version.applied_entity_ids != tuple(sorted(entity.source_entity_id for entity in entities))
             or any(
                 (entity.scope,) != version.document_explicit_scope

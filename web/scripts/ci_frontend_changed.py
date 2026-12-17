@@ -1,4 +1,4 @@
-"""Run the existing Fast CI changed/colocated contract from the web directory."""
+"""Run changed frontend tests and broaden shared inputs to full Vitest."""
 
 from __future__ import annotations
 
@@ -124,21 +124,31 @@ def target_for(path: str, tracked: set[str], *, deleted: bool) -> str | None:
     return None
 
 
+def needs_full_suite(path: str) -> bool:
+    # A same-basename test proves neither cross-file importers nor shared
+    # setup/styles/config isolation. Even a direct test may be raw-imported
+    # by another test (e.g. ViewerPhase1FinalReleaseGuard).
+    return path.startswith(("web/", "config/world_packages/")) or path in {
+        ".github/workflows/ci.yml",
+        "docs/viewer_phase_1_manual_qa.md",
+    }
+
+
 def changed_tests(pr: PullRequest) -> tuple[list[str], bool, bool]:
     tracked = pr.tracked_paths()
     tests = set()
-    removed = False
+    require_full = False
     rows, lost_test = pr.changes()
     for status, path in rows:
+        require_full |= needs_full_suite(path)
         if not path.startswith("web/src/") or not path.endswith((".ts", ".tsx")):
             continue
         deleted = status == "D"
-        removed |= deleted
         # Even a removed source may leave an explicit colocated test behind.
         candidate = target_for(path, tracked, deleted=deleted)
         if candidate:
             tests.add(candidate)
-    return sorted(tests), removed, lost_test
+    return sorted(tests), require_full, lost_test
 
 
 def main() -> None:
@@ -149,7 +159,7 @@ def main() -> None:
         )
     )
     try:
-        tests, removed, lost_test = changed_tests(pr)
+        tests, require_full, lost_test = changed_tests(pr)
     except Exception:
         print(
             "Cannot prove the changed paths. Running full Vitest and failing this step.",
@@ -161,13 +171,11 @@ def main() -> None:
         if tests:
             subprocess.run(["npm", "run", "test", "--", *tests], check=True)
     finally:
-        if removed:
-            print(
-                "Removed or renamed TypeScript input. Adding full Vitest.", flush=True
-            )
+        if require_full:
+            print("Frontend input without dependency proof. Adding full Vitest.", flush=True)
             subprocess.run(FULL, check=True)
     require(not lost_test, "Removed direct frontend test without a test destination")
-    if not tests and not removed:
+    if not tests and not require_full:
         print("Verified diff has no changed or colocated frontend tests.")
     pr.tracked_paths()
     # Written only after successful execution and a final checkout check.

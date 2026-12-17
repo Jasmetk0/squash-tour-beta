@@ -125,6 +125,33 @@ def test_checked_filter_outputs_preserve_docs_focused_and_critical_paths(tmp_pat
     assert result == {key: flags[key] for key in JOBS["changes"]["outputs"]}
 
 
+@pytest.mark.parametrize("paths, expected", [
+    (("docs/one.md", "docs/notes/two.md"), "true"),
+    (("docs/one.md", "research/notes.csv"), "false"),
+    (("docs/one.md", "scripts/saved_tour_calendar_browser_checks.py"), "false"),
+    (("docs/one.md", "src/beta_engine/engine.py"), "false"),
+])
+def test_docs_only_requires_every_reported_file_to_be_documentation(tmp_path, paths, expected):
+    scope = resolve(tmp_path, filters_for(*paths), str(len(paths)))
+    assert scope["docs_only"] == expected
+
+
+@pytest.mark.parametrize("path", [
+    "docs/diagnostics/test_suite22_overnight/fifa_fixtures/checks.py",
+    "docs/diagnostics/input.json",
+])
+def test_unowned_docs_executable_and_data_trigger_broad_coverage(tmp_path, path):
+    scope = resolve(tmp_path, filters_for(path), "1")
+    assert scope["backend"] == scope["backend_core"] == scope["frontend"] == "true"
+    assert scope["docs_only"] == "false"
+
+
+def test_viewer_manual_qa_doc_selects_frontend(tmp_path):
+    scope = resolve(tmp_path, filters_for("docs/viewer_phase_1_manual_qa.md"), "1")
+    assert scope["frontend"] == "true"
+    assert scope["backend"] == "false"
+
+
 def test_earth_keeps_explicit_validation_alongside_other_critical_consumers():
     focused = step("backend-preflight", name="Run focused Earth-data validation")
     assert focused["if"] == "needs.changes.outputs.earth_data == 'true'"

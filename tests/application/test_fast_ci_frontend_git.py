@@ -92,6 +92,9 @@ def command_path(tmp_path):
         r"""
 printf '%s\0' "$@" >>"$LOG"
 printf '\0' >>"$LOG"
+if [[ "${4:-}" == "--no-passWithNoTests" ]]; then
+  exit "${FULL_STATUS:-${NPM_STATUS:-0}}"
+fi
 exit "${NPM_STATUS:-0}"
 """,
     )
@@ -143,10 +146,12 @@ class Project:
         self.git("add", "-A")
         return self.git("commit-tree", self.git("write-tree"), "-m", name, *parents)
 
-    def prepare(self, files, count):
+    def prepare(self, files, count, *, other_paths=None):
         base = self.commit("base")
-        for name, text in files.items():
-            target = self.repo / "web/src" / name
+        changed = {f"web/src/{name}": text for name, text in files.items()}
+        changed.update(other_paths or {})
+        for name, text in changed.items():
+            target = self.repo / name
             if text is None:
                 target.unlink()
             else:
@@ -234,12 +239,47 @@ def test_direct_and_colocated_tests_keep_stable_overlap_and_literal_paths(projec
     )
     assert f"src/{fixed}" in project.run(BASELINE)[0]
     assert project.run() == [
-        ["run", "test", "--", "src/Card.test.tsx", "src/a b.test.ts", f"src/{fixed}"]
+        ["run", "test", "--", "src/Card.test.tsx", "src/a b.test.ts", f"src/{fixed}"],
+        FULL,
     ]
 
 
-def test_verified_no_same_extension_match_retains_the_stable_baseline(project):
-    project.prepare({"NoPair.ts": "new", "plain.css": "css"}, 2)
+def test_direct_test_can_be_an_input_to_another_test(project):
+    direct = "pages/viewer/ViewerReadModelRouteIntegration.test.tsx"
+    project.prepare({direct: "changed"}, 1)
+    # ViewerPhase1FinalReleaseGuard reads this test's source. A successful
+    # run of just the edited file cannot prove that the guard still passes.
+    assert project.run() == [["run", "test", "--", f"src/{direct}"], FULL]
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "web/src/NoPair.ts",
+        "web/src/plain.css",
+        "web/src/test/setup.ts",
+        "web/vite.config.ts",
+        "web/package-lock.json",
+        "config/world_packages/fax/profile.json",
+        ".github/workflows/ci.yml",
+        "docs/viewer_phase_1_manual_qa.md",
+    ],
+)
+def test_shared_or_unpaired_inputs_require_full_vitest(project, path):
+    project.prepare({}, 1, other_paths={path: "changed"})
+    assert project.run() == [FULL]
+
+
+def test_a_successful_colocated_run_does_not_mask_full_suite_failure(project):
+    project.prepare({"Card.tsx": "changed"}, 1)
+    assert project.run(ok=False, FULL_STATUS="1") == [
+        ["run", "test", "--", "src/Card.test.tsx"],
+        FULL,
+    ]
+
+
+def test_backend_only_diff_does_not_invent_new_frontend_scope(project):
+    project.prepare({}, 1, other_paths={"src/beta_engine/example.py": "changed"})
     assert not project.run()
 
 
@@ -295,7 +335,8 @@ def test_hidden_or_missing_files_cannot_become_no_candidates(project):
 def test_test_failure_and_stale_live_pair_block_success(project):
     project.prepare({"Card.tsx": "prod"}, 1)
     assert project.run(ok=False, NPM_STATUS="1") == [
-        ["run", "test", "--", "src/Card.test.tsx"]
+        ["run", "test", "--", "src/Card.test.tsx"],
+        FULL,
     ]
     assert not project.run(LIVE)
     for wrong in [

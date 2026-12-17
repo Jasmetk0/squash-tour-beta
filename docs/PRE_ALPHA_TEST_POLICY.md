@@ -198,6 +198,29 @@ complete `Full Test Suite` workflow is manual-only.
 "Hidden" does not mean deleted. Deferred tests remain in the repository as regression
 coverage and can still be run explicitly when a change touches their behavior.
 
+### Fast CI Final (candidate, not a branch-protection change)
+
+`Fast CI Final` is the single unconditional result for **this Fast CI workflow**.
+It requires successful scope detection, successful selected jobs (including
+backend matrix evidence verification), exact skips for unselected jobs, and a
+live check of the PR head and target branch SHA before success. A zero-test
+docs path is permitted only with a complete, exact all-docs file list and a
+successful Docs-only quick check. A PR with no certified Fast CI route (for
+example, only a delegated browser script) must not report green: that route
+needs explicit ownership evidence before adopting this as branch protection.
+
+Separate native/browser, release and security workflows still apply wherever
+policy requires them; a Fast CI check does not attest those results. Before
+adoption, confirm the unique `Fast CI Final` check name and GitHub Actions
+source, stale-base rejection under the intended up-to-date rule, trusted review
+of Fast CI workflows and their evidence code, and hosted results for backend,
+frontend, docs-only and intentionally failed/skipped-selected cases. Keep
+existing protection until explicit approval. This candidate handles ordinary
+pull requests, not `merge_group`; a merge queue needs its own proven trigger
+and checkout/evidence contract.
+
+See [GitHub's required-check semantics](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks).
+
 ## Internal release / checkpoint
 
 Whenever we deliberately declare an internal build to be an official project version

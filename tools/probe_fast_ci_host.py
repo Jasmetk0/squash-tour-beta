@@ -99,13 +99,14 @@ def capture():
     }
 
 
-def validate(row):
+def validate(row, *, fixed_runtime=False):
     if set(row) != {*HASHES, *FIXED, *VERSIONS, "image", "checkout"}:
         raise ValueError("Unexpected or missing probe fields")
     if not valid_sha(row["checkout"]):
         raise ValueError("Invalid probe checkout")
     runner_image(row["image"])
-    for key, expected in FIXED.items():
+    fields = {**FIXED, "distro": "debian", "release": "12"} if fixed_runtime else FIXED
+    for key, expected in fields.items():
         if type(row[key]) is not type(expected) or row[key] != expected:
             raise ValueError(f"Outside observed hosted reference: {key}")
     patterns = {**VERSIONS, **dict.fromkeys(HASHES, r"[a-f0-9]{64}")}

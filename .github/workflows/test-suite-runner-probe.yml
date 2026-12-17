@@ -1,0 +1,90 @@
+name: Test Suite 2.2 runner diagnostic (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      checkout:
+        description: Explicitly approved full Git commit SHA (must match selected ref)
+        required: true
+        type: string
+      with_pinned:
+        description: Also exercise the digest-pinned Debian/Python runtime on both runners
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  sample:
+    if: github.repository == 'Jasmetk0/squash-tour-beta'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [a, b]
+    env:
+      APPROVED_CHECKOUT: ${{ inputs.checkout }}
+      SAMPLE: ${{ matrix.sample }}
+      PYTHONPATH: ${{ github.workspace }}/src
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Require this exact manual target
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$APPROVED_CHECKOUT" =~ ^[0-9a-f]{40}$ && "$APPROVED_CHECKOUT" == "$GITHUB_SHA" ]]
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Snapshot and run two focused behavior cases on the hosted runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/runner-diagnostic"
+          python -m venv "$RUNNER_TEMP/diagnostic-venv"
+          ci="$RUNNER_TEMP/diagnostic-venv/bin/python"
+          "$ci" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          "$ci" -m pip check
+          "$ci" tools/check_fast_ci_python_lock.py
+          "$ci" -m tools.probe_fast_ci_pair sample native "$SAMPLE" "$APPROVED_CHECKOUT" \
+            "$RUNNER_TEMP/runner-diagnostic/native.json"
+      - name: Repeat the same cases inside the digest-pinned control
+        if: inputs.with_pinned
+        shell: bash
+        run: |
+          set -euo pipefail
+          ci="$RUNNER_TEMP/diagnostic-venv/bin/python"
+          image=$("$ci" -m tools.probe_fast_ci_pair image)
+          [[ "$image" =~ ^docker\.io/library/python@sha256:[0-9a-f]{64}$ ]]
+          docker pull --platform linux/amd64 "$image"
+          docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image" | grep -Fx linux/amd64
+          docker run --rm --pull=never --platform linux/amd64 \
+            --user "$(id -u):$(id -g)" --cap-drop=ALL --security-opt=no-new-privileges \
+            --read-only --tmpfs /tmp:rw,exec,nosuid,nodev,size=1536m \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/repo,readonly" \
+            --mount "type=bind,source=$RUNNER_TEMP/runner-diagnostic,target=/out" \
+            --workdir /repo --env HOME=/tmp --env PYTHONPATH=/repo/src \
+            --env PYTHONDONTWRITEBYTECODE=1 --env ImageVersion --env ImageOS \
+            --env RUNNER_ENVIRONMENT --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
+            "$image" bash -euo pipefail -c '
+              python -m venv /tmp/venv
+              ci=/tmp/venv/bin/python
+              "$ci" -m pip install --only-binary=:all: --require-hashes \
+                -r .github/requirements/fast-ci-linux.lock.txt
+              "$ci" -m pip check
+              "$ci" tools/check_fast_ci_python_lock.py
+              "$ci" -m tools.probe_fast_ci_pair sample pinned "$1" "$2" /out/pinned.json
+            ' -- "$SAMPLE" "$APPROVED_CHECKOUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success() || failure()
+        with:
+          name: fast-ci-runner-diagnostic-${{ matrix.sample }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/runner-diagnostic/*.json
+          if-no-files-found: error
+          retention-days: 7

@@ -30,14 +30,25 @@ python tools/gen2_managed_auto_runner.py http://127.0.0.1:8000 RUN_ID BRANCH_ID 
   health fixes, a rules change, a Restore, or final season closure.
 - Each completed command gets its own immutable Saved revision. The JSON
   report lists its command ID and Saved revision. `step_budget` is a clean
-  stop, not acceptance. Reuse the reported head, target and seed for the next
-  invocation, including after server restart.
+  stop, not acceptance. Resume with `--expected-head` and
+  `--expected-position` from the last report's `saved_head` and
+  `saved_position`, reusing the target and seed. The position binds the
+  Run/Branch, revision, signed Tour/checkpoint and calendar position and
+  survives a server restart. It does not replace the live API CAS.
+- Ctrl+C requests a cooperative pause; SIGTERM requests a cooperative stop.
+  Alternatively, pass `--control-file PATH` and write `pause` or `stop`
+  to that file. Missing/empty means run. Neither interrupts an in-flight
+  signed command: the tool finishes its own verified Save first, or reports an
+  uncertain result requiring inspection. Clear the file before resuming.
+  This is not a background service; a process kill cannot produce a report.
 - A dirty Working Draft, unknown gate, denied Preview, stale managed snapshot or
   transport failure stops the run. On an uncertain Execute/Save, inspect Admin:
   a committed Save may have generated a newer head; an unsaved Execute may have
   left a recovered Working Draft. Review it and explicitly Save in Admin if
   appropriate, then resume from the verified clean head. The tool never
-  blindly retries a write or saves an existing draft.
+  blindly retries a write or saves an existing draft. For an uncertain write
+  the report sets `requires_inspection` and does not provide a resume token.
+  Known API refusals produce stable reason codes, never raw exception text.
 - A signed insufficient-application draw stops for review instead of silently
   advancing as though a tournament was played.
 - Final closure, task leases/background progress, manual empty Run matches

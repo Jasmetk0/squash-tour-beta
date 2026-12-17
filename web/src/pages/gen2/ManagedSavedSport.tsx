@@ -15,6 +15,8 @@ const labels: Record<Mode, readonly [string, string]> = {
   ranking: ['Načíst historický žebříček','Load Saved ranking'],
   publications: ['Historické publikace žebříčku','Saved ranking publications'],
   editions: ['Uložené turnaje','Saved tournaments'],
+  'entry-editions': ['Zveřejněné přihlášky','Published Entry lists'],
+  'entry-applications': ['Zveřejněný seznam hráčů','Published applicants'],
   players: ['Hráči v uloženém světě','Players in Saved world'],
   'player-rankings': ['Vývoj oficiálního žebříčku hráče','Player’s Official ranking history'],
   seasons: ['Dokončené uložené sezóny','Completed Saved seasons'],
@@ -74,12 +76,17 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
   const busy = locked || operation.busy
   const who = (row: Record<string,unknown>, key = 'display_name', id = 'player_id') => String(row[key] ?? row[id])
   return <section aria-label={cs ? 'Historie sportovního stavu' : 'Saved sporting history'}>
-    {(['ranking','publications','editions','players','seasons'] as const).map(mode =>
+    {(['ranking','publications','editions','entry-editions','players','seasons'] as const).map(mode =>
       <button key={mode} type="button" disabled={busy} onClick={() => load(mode)}>{label(mode)}</button>)}
     {operation.error && <p role="alert">{operation.error}</p>}
     {selected && <>
       <h4>{selected.mode === 'ranking' ? (cs ? 'Historický oficiální žebříček' : 'Historical Official ranking') : label(selected.mode)}</h4>
       {selected.itemName && <p>{selected.itemName}</p>}
+      {selected.page.entryPublication && <p>{cs ? 'Zveřejněno po dokončení slotu' : 'Published after slot'}
+        {' '}{selected.page.entryPublication.slot} · S{selected.page.entryPublication.season_index + 1}
+        {' · W'}{selected.page.entryPublication.week}
+        {selected.page.entryPublication.draw_outcome === 'insufficient_applications'
+          && (cs ? ' · Příliš málo přihlášek; bez losu.' : ' · Too few applications; no draw.')}</p>}
       {selected.mode === 'ranking' && <p>S{(selected.page as RankingPage).season + 1} · W{(selected.page as RankingPage).week}</p>}
       <p role="status">{selected.page.total ? selected.page.offset + 1 : 0}–{selected.page.offset + selected.page.rows.length} / {selected.page.total}</p>
       {!selected.page.rows.length && <p>{cs ? 'V této revizi zatím nejsou žádné záznamy.' : 'No records at this Saved revision.'}</p>}
@@ -105,6 +112,16 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
           {r.confirmed ? (['results','matches'] as const).map(mode => <button key={mode} type="button" disabled={busy}
             onClick={() => load(mode,0,String(r.edition_id))}>{label(mode)}</button>)
             : (cs ? 'Výsledek nepotvrzen' : 'Result unconfirmed')}</>}
+        {selected.mode === 'entry-editions' && <>{String(r.name)} · S{Number(r.season_index)+1} · W{String(r.week)}
+          {' · '}{cs ? 'Slot přihlášek' : 'Entry slot'} {String(r.slot)}{' '}
+          <button type="button" disabled={busy} onClick={() =>
+            load('entry-applications',0,String(r.edition_id),undefined,String(r.name))}
+            aria-label={label('entry-applications') + ': ' + String(r.name)}>{label('entry-applications')}</button></>}
+        {selected.mode === 'entry-applications' && <>{who(r)} · {r.origin === 'main'
+          ? (cs ? 'Přihláška z hlavního okna' : 'Applied in Main Entry window')
+          : (cs ? 'Přihláška z kvalifikačního okna' : 'Applied in Qualification Entry window')}
+          {' · '}{r.status === 'confirmed' ? (cs ? 'Potvrzená přihláška' : 'Confirmed application')
+            : (cs ? 'Předběžná přihláška' : 'Provisional application')}</>}
         {selected.mode === 'results' && <>{who(r)} · {String(r.stage)} · {Number(r.main_points)+Number(r.qualification_points)}</>}
         {selected.mode === 'matches' && <><label>
           <input type="checkbox" checked={picked.includes(String(r.match_id))}

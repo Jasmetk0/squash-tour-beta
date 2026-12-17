@@ -7,10 +7,29 @@ from tests.support.gen2_http import run_cli
 from tests.support.gen2_native import NativeCareer, NativeScenario
 
 
-def entry_career(tmp_path, population=72, *, overlap=False):
+def entry_career(tmp_path, population=72, *, overlap=False, concrete=False, overlap_final=False, transfer=None, forecast_policy=None):
     scenario = NativeScenario(population=population)
     source = tmp_path / "source.json"
-    document = reviewed_package(RunCalendar.from_metadata(scenario.calendar)).model_dump(mode="json")
+    document = reviewed_package(
+        RunCalendar.from_metadata(scenario.calendar), forecast_policy=forecast_policy,
+    ).model_dump(mode="json")
+    if concrete:
+        for entity in document["entities"]:
+            entity["payload"]["availability_policy"] = "concrete-same-venue-slots.v1"
+    if transfer is not None:
+        a, b = [item["payload"] for item in document["entities"]]
+        for item in (a, b):
+            item["tuning"].update(baseline_bias=20, main_quality_target=0.0, qualification_quality_target=0.0)
+        b["site_id"] = "generated-other-site"
+        if transfer:
+            b["reviewed_transfers"] = [{
+                "from_edition_id": a["edition_id"], "from_site_id": a["site_id"], "to_site_id": b["site_id"],
+                "after_position": [8, 4], "by_position": [8, 5],
+            }]
+    if overlap_final:
+        a, b = [item["payload"] for item in document["entities"]]
+        b.update(qualification_slots=[4, 5], main_slots=[6, 8])
+        a.update(qualification_slots=[1, 2], main_slots=[3, 8])
     if overlap:
         a, b = [item["payload"] for item in document["entities"]]
         for item in (a, b):
@@ -152,3 +171,136 @@ def test_six_owned_editions_survive_the_exact_signed_origin_and_cold_open(tmp_pa
         assert [row["edition_id"] for row in cold["entry_portfolio"]["edition_lists"]] == expected
     audit = career.audit()
     assert audit["anchor"] == "not-used" and audit["steps"] == 2 and audit["head"] == saved["saved_head_revision_id"]
+
+
+def test_concrete_same_venue_collision_keeps_both_draws_and_blocks_actual_slot(tmp_path):
+    career = entry_career(tmp_path, population=24, overlap=True, concrete=True)
+    with career.serve() as tour:
+        warnings = []
+        deadlines = []
+        cuts = {}
+        final_fields = {}
+        for week in range(1, 9):
+            for entry in finish_due(tour, week):
+                warnings.extend(entry.get("commitment_review", []))
+                cuts.update(entry.get("main_cutoff", {}))
+                final_fields.update(entry.get("final_commitment_fields", {}))
+                deadlines.extend((week, row) for row in entry.get("cutoff_attention", []))
+            assert tour.view().get("entry_commitment_attention", []) == [
+                row for seen_week, row in deadlines if week == seen_week
+            ]
+            assert "entry_commitment_attention" not in tour.view()["entry_portfolio"]
+            tour.step("transition", f"open-w{week+1}")
+            tour.save()
+        before = tour.view()
+        assert set(cuts) == {"synthetic-portfolio-a", "synthetic-portfolio-b"}
+        common = set(cuts["synthetic-portfolio-a"]["selected_main"]) & set(
+            cuts["synthetic-portfolio-b"]["selected_main"]
+        )
+        assert common
+        main = [(week, row["player_id"]) for week, row in deadlines if row["timing"] == "main_close"]
+        final = [(week, row["player_id"]) for week, row in deadlines if row["timing"] == "final_commitment"]
+        assert main == [(5, player) for player in sorted(common)]
+        qualified = set.intersection(*(set((*row["selected_main"], *row["selected_qualification"]))
+                                       for row in final_fields.values()))
+        assert qualified > common  # finalist warning must not discard Q commitments
+        assert final == [(6, player) for player in sorted(qualified)]
+        assert all(row["reason"] == "potential_schedule_overlap" for _, row in deadlines)
+        assert len(warnings) == 2  # both Draw receipts use the same pair facts
+        assert warnings[0] == warnings[1]
+        assert warnings[0]["kind"] == "potential_schedule_overlap"
+        assert warnings[0]["players_in_both_fields"] > 0
+        assert all(row["draw_outcome"] == "drawn" for row in before["entry_portfolio"]["edition_lists"])
+        assert before["next_slot"]["conflicts"]
+        rejected = tour.review("next-slot", "do-not-pick-an-edition", expected=409)
+        assert "collides in" in str(rejected)
+        for match_id in before["next_slot"]["conflicts"][0]["match_ids"]:
+            rejected = tour.review("next-match", "do-not-pick-one:" + match_id,
+                                   data={"match_id": match_id}, expected=409)
+            assert "collides in" in str(rejected)
+        after = tour.view()
+        assert after["saved"] and after["saved_head_revision_id"] == before["saved_head_revision_id"]
+        assert after["next_slot"] == before["next_slot"]
+    with career.serve() as tour:
+        assert tour.view()["next_slot"] == before["next_slot"]
+    replay = career.audit()
+    assert replay["anchor"] == "not-used" and replay["head"] == before["saved_head_revision_id"]
+
+
+def test_potential_final_overlap_plays_if_only_one_actual_final_has_each_player(tmp_path):
+    career = entry_career(tmp_path, overlap_final=True, concrete=True)
+    with career.serve() as tour:
+        notice = []
+        for week in range(1, 9):
+            for entry in finish_due(tour, week):
+                notice.extend(entry.get("commitment_review", []))
+            tour.step("transition", f"open-w{week+1}")
+            tour.save()
+        assert notice and notice[0]["shared_planned_positions"] == [[8, 8]]
+        played = 0
+        while slot := tour.view().get("next_slot"):
+            assert not slot["conflicts"], slot
+            tour.step("next-slot", f"play-concrete-{slot['number']}")
+            played += slot["remaining"]
+            tour.save()
+        assert played == 12
+        for edition_id in ("synthetic-portfolio-a", "synthetic-portfolio-b"):
+            tour.step("confirm-result", f"confirm-{edition_id}", edition_id=edition_id)
+            tour.save()
+        tour.step("transition", "publish-w10")
+        saved = tour.save()
+        assert sum(len(row["matches"]) for row in saved["edition_evidence"].values()) == 12
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == saved["saved_head_revision_id"]
+    assert career.audit()["head"] == saved["saved_head_revision_id"]
+
+
+def test_reviewed_directional_transfer_allows_real_disjoint_venue_play(tmp_path):
+    career = entry_career(tmp_path, population=24, concrete=True, transfer=True)
+    with career.serve() as tour:
+        warnings = []
+        for week in range(1, 9):
+            for entry in finish_due(tour, week):
+                assert not entry.get("cutoff_attention")
+                warnings.extend(entry.get("commitment_review", []))
+            tour.step("transition", f"open-w{week+1}")
+            tour.save()
+        # At the first Draw the later field was not yet frozen, so only the
+        # second Draw could judge the two actual fields.
+        warning, = warnings
+        assert warning["kind"] == "reviewed_separate_venue_transfer"
+        assert warning["players_in_both_fields"] > 0
+        assert warning["transfer"]["after_position"] == [8, 4]
+        assert warning["transfer"]["by_position"] == [8, 5]
+        for slot in range(1, 9):
+            assert not tour.view()["next_slot"]["conflicts"]
+            tour.step("next-slot", f"transfer-match-slot-{slot}")
+            tour.save()
+        for edition_id in ("synthetic-portfolio-a", "synthetic-portfolio-b"):
+            tour.step("confirm-result", f"confirm-{edition_id}", edition_id=edition_id)
+            tour.save()
+        tour.step("transition", "publish-w10")
+        final = tour.save()
+        assert sum(len(row["matches"]) for row in final["edition_evidence"].values()) == 12
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
+    assert career.audit()["head"] == final["saved_head_revision_id"]
+
+
+def test_separated_slots_without_explicit_transfer_stop_and_preserve_first_draw(tmp_path):
+    career = entry_career(tmp_path, population=24, concrete=True, transfer=False)
+    with career.serve() as tour:
+        all_notices = []
+        for week in range(1, 8):
+            for entry in finish_due(tour, week):
+                all_notices.extend(entry.get("cutoff_attention", []))
+            tour.step("transition", f"open-w{week+1}")
+            tour.save()
+        assert all_notices and {row["reason"] for row in all_notices} == {"travel_unresolved"}
+        before = tour.view()
+        due = before["pending_auto_entry"]
+        assert due["stage"] == "draw"
+        rejected = tour.review("resolve-live-entry", due["command_id"], data=due["data"], expected=409)
+        assert "lack reviewed movement availability" in str(rejected)
+        assert tour.view()["saved_head_revision_id"] == before["saved_head_revision_id"]
+    assert career.audit()["head"] == before["saved_head_revision_id"]

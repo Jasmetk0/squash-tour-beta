@@ -5,6 +5,7 @@ import re
 from types import SimpleNamespace
 
 from beta_engine.api.gen2_admin import _consistent_history
+from beta_engine.api.gen2_saved_entries import published_entries
 from beta_engine.application.calendar_tour_evidence import project_edition
 from beta_engine.application.calendar_tour_season_summary import (
     completed_season_indices,
@@ -24,7 +25,8 @@ from beta_engine.experiment_gen2.edition_inspection import _directory, _project_
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 MAX_ROWS = 30
-VIEWS = ("editions", "seasons", "players", "results", "matches", "publications", "player-rankings")
+VIEWS = ("editions", "seasons", "players", "results", "matches", "publications", "player-rankings",
+         "entry-editions", "entry-applications")
 
 
 def read_options(params, *, view=False):
@@ -42,7 +44,7 @@ def read_options(params, *, view=False):
         raise ValueError("History page limit exceeded")
     if view:
         kind, edition, player = params.get("kind"), params.get("edition_id"), params.get("player_id")
-        if (kind not in VIEWS or ((kind in ("results", "matches")) != (edition is not None))
+        if (kind not in VIEWS or ((kind in ("results", "matches", "entry-applications")) != (edition is not None))
                 or ((kind == "player-rankings") != (player is not None))):
             raise ValueError("Invalid history view")
         if edition is not None and not 3 <= len(edition) <= 80:
@@ -191,7 +193,21 @@ def _played(probe, edition_id):
 
 def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=None, offset=0, limit=MAX_ROWS):
     def project(probe):
-        if kind == "editions":
+        metadata = {}
+        if kind == "entry-editions":
+            source, _ = published_entries(probe)
+            project_row = lambda it: it
+        elif kind == "entry-applications":
+            published, publication = published_entries(probe, edition_id)
+            metadata["entry_publication"] = publication
+            names = _names(probe) if published else {}
+            # Never model or expose private priorities through ordering.
+            source = sorted(published, key=lambda it: (names.get(it["player_id"], "").casefold(), it["player_id"]))
+
+            def project_row(it):
+                return {"player_id": it["player_id"], "display_name": names.get(it["player_id"]),
+                        "origin": it["origin"], "status": it["status"]}
+        elif kind == "editions":
             source = _members(probe, "tour.editions", probe.signed.editions)
             project_row = lambda it: _summary(_blob(probe, it, CalendarEditionAuthority))
         elif kind == "seasons":
@@ -233,7 +249,7 @@ def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=
                                     for key in ("player_a_id", "player_b_id", "winner_player_id")}}
         part, page = _page(len(source), offset, limit)
         return {"schema_version": "gen2_managed_saved_sport_history.v1", "kind": kind, "edition_id": edition_id, "player_id": player_id,
-                **page, "rows": [project_row(it) for it in source[part]]}
+                **metadata, **page, "rows": [project_row(it) for it in source[part]]}
 
     return _revision(runtime, target_id, project)
 

@@ -393,6 +393,17 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
         <button type="button" disabled={operation.busy} onClick={confirm}>{cs ? 'Provést turnajový příkaz' : 'Execute tournament command'}</button>{' '}
         <button type="button" disabled={operation.busy} onClick={() => setReview(undefined)}>{cs ? 'Zrušit kontrolu příkazu' : 'Cancel command review'}</button>
       </SectionCard>}
+      {!!current?.commitmentAttention?.length && <SectionCard title={cs ? 'Uložená upozornění k přihláškám' : 'Saved Entry warnings'}>
+        <p>{cs ? 'Možná kolize není zákaz startu. Systém nevybral přednostní turnaj ani neudělil postih.'
+          : 'A potential conflict does not block entry. No tournament was prioritized and no sanction was applied.'}</p>
+        <ul>{current.commitmentAttention.map(item => <li key={JSON.stringify([item.editions,item.player_id,item.timing])}>
+          {names.get(item.player_id) ?? item.player_id} · {item.editions.map(id =>
+            portfolioMembers.find(edition => edition.edition_id === id)?.label ?? id).join(' / ')} · {item.reason === 'travel_unresolved'
+            ? (cs ? 'přesun neověřen' : 'travel feasibility unverified')
+            : (cs ? 'možný časový překryv' : 'potential scheduling overlap')} · {item.timing === 'main_close'
+            ? (cs ? 'hlavní uzávěrka' : 'Main cutoff') : (cs ? 'konečné potvrzení účasti' : 'Final Commitment')}
+        </li>)}</ul>
+      </SectionCard>}
       <TourInspection view={view} profile={target} cs={cs} names={names} />
       {restoreReview && <SectionCard title={cs ? 'Kontrola obnovy' : 'Restore review'}>
         <p>{cs ? 'Větev' : 'Branch'} <code>{branch}</code></p>

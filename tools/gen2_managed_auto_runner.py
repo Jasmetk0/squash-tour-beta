@@ -8,9 +8,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import signal
+import stat
 from dataclasses import dataclass
 from http.client import HTTPException
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -20,7 +24,34 @@ TOKEN = re.compile(r"[0-9a-f]{64}")
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]{1,128}")
 ENTRY_SCHEMA = "native_qmain_auto_entry.v1"
 PORTFOLIO_SCHEMA = "native_entry_portfolio_slot.v1"
+PORTFOLIO_POLICY_SCHEMA = "native_entry_portfolio_slot.v2"
 ENTRY_STAGES = {"announce", "main", "qualification", "draw"}
+# Expose known explanations as stable codes. Never echo arbitrary backend
+# messages, exception strings, path names, player data, or response bodies.
+HTTP_DETAIL = {
+    "Refresh the current Saved/Draft position": "stale_managed_snapshot",
+    "The verified career could not be opened": "verified_career_unavailable",
+    "The Working Draft changed; inspect it again": "stale_working_draft",
+    "Source HEAD or sporting/Tour input changed; Save and review again": "stale_sporting_position",
+    "Entry Portfolio needs the exact next clean Saved slot": "entry_slot_not_ready",
+    "Entry Portfolio requires actual Saved public announcements": "entry_announcement_missing",
+    "Portfolio Draw requires its actual Saved announcement": "entry_announcement_missing",
+    "Automatic Entry requires the actual Saved public announcement": "entry_announcement_missing",
+    "Portfolio Draw requires its exact Official ranking": "official_ranking_missing",
+    "Automatic Entry requires the exact Main-close Official publication": "official_ranking_missing",
+    "Automatic Entry needs the exact owned clean Saved week and stage": "entry_slot_not_ready",
+}
+BLOCK_CODES = {
+    "configured_pair_saved_approval_required", "draft_promotion_required", "group_tie_resolution_required",
+    "edition_not_terminal", "cross_week_qualification_incomplete", "native_auto_entry",
+    "opening_entry_required", "saved_draw_required", "season_transition_requires_last_week",
+    "season_transition_horizon_exhausted", "season_transition_required", "saved_health_baseline_missing",
+    "health_healing_or_permanent_effect_authority_unsupported", "sporting_owner_drift",
+    "intake_source_requires_native_calendar_materialization", "disciplinary_source_requires_native_activation_authority",
+    "ranking_source_requires_edition_binding_or_correction",
+}
+SYNTHETIC_LIST = re.compile(r"synthetic-[a-z0-9-]{1,63}(?:,synthetic-[a-z0-9-]{1,63}){0,23}")
+
 
 
 class Stop(Exception):
@@ -42,10 +73,13 @@ class Policy:
     seed: int
     execute_reviewed: bool = False
     confirm_results: bool = False
+    expected_position: str | None = None
 
     def __post_init__(self):
         if not IDENTIFIER.fullmatch(self.expected_head):
             raise ValueError("Invalid expected Saved revision")
+        if self.expected_position is not None and not TOKEN.fullmatch(self.expected_position):
+            raise ValueError("Invalid expected Saved position")
         if not 0 <= self.target_ordinal or not 1 <= self.max_steps <= 1000:
             raise ValueError("Use a nonnegative target ordinal and 1–1000 steps")
         if not 0 <= self.seed <= 2**53 - 1:
@@ -88,19 +122,25 @@ class ManagedTour:
                 return value, positions[0]
         except HTTPError as exc:
             with exc:
-                details = {}
                 try:
-                    body = json.loads(exc.read(4096))
-                    detail = body.get("detail")
-                    if isinstance(detail, dict):
-                        detail = detail.get("message")
-                    if isinstance(detail, str):
-                        details["detail"] = detail[:320]
-                except (AttributeError, ValueError, OSError, HTTPException):
-                    pass
+                    code = http_detail_code(json.loads(exc.read(4096)))
+                except (ValueError, OSError, HTTPException):
+                    code = None
+                details = {"detail_code": code} if code is not None else {}
                 raise Stop("http_rejected", operation=operation, status=exc.code, **details) from exc
         except (URLError, OSError, HTTPException, UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise Stop("response_uncertain", operation=operation) from exc
+
+
+def http_detail_code(body):
+    detail = body.get("detail") if isinstance(body, dict) else None
+    if isinstance(detail, dict):
+        detail = detail.get("message")
+    if not isinstance(detail, str):
+        return None
+    if detail.startswith("Unresolved player commitments: Editions "):
+        return "unresolved_entry_commitments"
+    return HTTP_DETAIL.get(detail)
 
 
 def position(view):
@@ -109,6 +149,72 @@ def position(view):
     return (week["season_index"] * calendar["weeks_per_year"] + week["week"] - 1,
             week["week"] == calendar["weeks_per_year"],
             calendar["weeks_per_year"] * calendar["season_count"])
+
+
+def stable_saved_position(view):
+    """Fingerprint an inspected clean position; unlike managed CAS survives restart."""
+    sporting = [view[key] for key in ("checkpoint_fingerprint", "tour_fingerprint")]
+    if not all(TOKEN.fullmatch(value) for value in sporting):
+        raise Stop("unexpected_response")
+    identity = ["managed-auto-saved-position.v1", view["run_id"], view["branch_id"],
+                view["saved_head_revision_id"], *sporting, view["state"]["week"]]
+    return hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def safe_blockers(values):
+    result = []
+    for value in values:
+        code, sep, context = value.partition(":")
+        if code not in BLOCK_CODES:
+            result.append("other_managed_review_required")
+        elif sep and SYNTHETIC_LIST.fullmatch(context):
+            result.append(value)
+        else:
+            result.append(code)
+    return list(dict.fromkeys(result))
+
+
+class Control:
+    """Cooperative stop: never throw from a signal handler mid write."""
+
+    def __init__(self, path=None):
+        self.path = path
+        self.requested = None
+
+    def signal(self, signum, _frame):
+        if signum == signal.SIGTERM:
+            self.requested = "stop"
+        elif self.requested is None:
+            self.requested = "pause"
+
+    def __call__(self):
+        if self.requested == "stop" or self.path is None:
+            return self.requested
+        try:
+            descriptor = os.open(self.path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+            with os.fdopen(descriptor, "rb") as stream:
+                if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                    raise Stop("control_file_invalid")
+                value = stream.read(16).strip()
+        except FileNotFoundError:
+            return self.requested
+        except OSError as exc:
+            raise Stop("control_file_unavailable") from exc
+        if value == b"stop":
+            return "stop"
+        if value == b"pause":
+            return "pause"
+        if value:
+            raise Stop("control_file_invalid")
+        return self.requested
+
+
+def check_control(control):
+    requested = control()
+    if requested == "stop":
+        raise Stop("stopped")
+    if requested == "pause":
+        raise Stop("paused")
 
 
 def package_entry(pending, ordinal):
@@ -130,7 +236,10 @@ def package_entry(pending, ordinal):
             expected_id, target = f"native-portfolio:{stage}:{ordinal}:{slot}", None
         else:
             raise Stop("unknown_entry_stage")
-        data = {"schema_version": PORTFOLIO_SCHEMA, "stage": stage, "ordinal": slot, "edition_id": target}
+        schema = supplied.get("schema_version")
+        if schema != PORTFOLIO_SCHEMA and (schema != PORTFOLIO_POLICY_SCHEMA or stage != "decide"):
+            raise Stop("unknown_entry_stage")
+        data = {"schema_version": schema, "stage": stage, "ordinal": slot, "edition_id": target}
         if command_id != expected_id or supplied != data:
             raise Stop("unknown_entry_stage")
     return "resolve-live-entry", None, data, command_id
@@ -144,18 +253,18 @@ def select(view, *, ordinal, last_week, confirm_results):
     unexpected = [item for item in blockers if item != entry_blocker
                   and not item.startswith(("edition_not_terminal:", "cross_week_qualification_incomplete:"))]
     if unexpected:
-        raise Stop("review_required", blockers=unexpected)
+        raise Stop("review_required", blockers=safe_blockers(unexpected))
     if pending:
         return package_entry(pending, ordinal)
     if slot := view.get("next_slot"):
         if slot["conflicts"] or slot["blockers"] or slot.get("remaining", 0) <= 0:
-            raise Stop("slot_blocked", slot=slot["number"], blockers=slot["blockers"],
+            raise Stop("slot_blocked", slot=slot["number"], blockers=safe_blockers(slot["blockers"]),
                        conflicts=bool(slot["conflicts"]))
         return "next-slot", None, {}, None
     if blockers:
         terminal = "edition_not_terminal:"
         if any(not item.startswith(terminal) for item in blockers):
-            raise Stop("review_required", blockers=blockers)
+            raise Stop("review_required", blockers=safe_blockers(blockers))
         edition = min(item[len(terminal):] for item in blockers)
         if not confirm_results:
             raise Stop("result_confirmation_required", edition_id=edition)
@@ -188,9 +297,13 @@ def underfilled_editions(view):
             if entry["draw_outcome"] == "insufficient_applications"]
 
 
-def run(tour, policy):
+def run(tour, policy, *, control=lambda: None):
     report = {"run_id": tour.run_id, "branch_id": tour.branch_id, "saved_head": policy.expected_head,
-              "steps": [], "ordinal": None}
+              "steps": [], "ordinal": None, "saved_position": None, "target_ordinal": policy.target_ordinal,
+              "seed": policy.seed}
+    first = True
+    in_flight = None
+    saved_view = None
     try:
         view, snapshot = tour.request()
         while True:
@@ -201,13 +314,22 @@ def run(tour, policy):
             if view["saved"] is not True:
                 raise Stop("working_draft_requires_review")
             ordinal, last_week, horizon = position(view)
-            report["ordinal"] = ordinal
+            current_position = stable_saved_position(view)
+            if first and policy.expected_position not in (None, current_position):
+                raise Stop("saved_position_mismatch")
+            first = False
+            if saved_view is not None and any(view[key] != saved_view[key]
+                    for key in ("checkpoint_fingerprint", "tour_fingerprint")):
+                raise Stop("saved_position_changed", requires_inspection=True)
+            in_flight = None
+            report.update(ordinal=ordinal, saved_position=current_position)
             if policy.target_ordinal >= horizon:
                 raise Stop("target_outside_calendar")
             if ordinal >= policy.target_ordinal:
                 raise Stop("target_reached" if ordinal == policy.target_ordinal else "target_passed")
             if underfilled := underfilled_editions(view):
                 raise Stop("entry_underfilled", edition_ids=underfilled)
+            check_control(control)
             if len(report["steps"]) >= policy.max_steps:
                 raise Stop("step_budget")
             choice = select(view, ordinal=ordinal, last_week=last_week, confirm_results=policy.confirm_results)
@@ -220,11 +342,14 @@ def run(tour, policy):
                     or (preview["run_id"], preview["branch_id"]) != (tour.run_id, tour.branch_id)
                     or not TOKEN.fullmatch(preview["preview_fingerprint"])):
                 raise Stop("preview_position_changed")
+            check_control(control)
             commit = {"command": command, "expected_preview_fingerprint": preview["preview_fingerprint"],
                       "explicit_confirmation": True}
+            in_flight = command["action"]
             execution, executed_position = tour.request("/execute", commit, snapshot=snapshot)
             draft, observed_position = tour.request()
             if (observed_position != executed_position or draft["saved"] is not False
+                    or draft["draft_version"] != view["draft_version"] + 1
                     or draft["saved_head_revision_id"] != report["saved_head"]
                     or (draft["run_id"], draft["branch_id"]) != (tour.run_id, tour.branch_id)):
                 raise Stop("working_draft_changed")
@@ -237,17 +362,24 @@ def run(tour, policy):
                     or revision["content_hash_algorithm"] != "g2.l5"
                     or (revision["run_id"], revision["branch_id"]) != (tour.run_id, tour.branch_id)):
                 raise Stop("save_receipt_changed")
-            report["saved_head"] = revision["revision_id"]
+            report.update(saved_head=revision["revision_id"], saved_position=None, ordinal=None)
+            saved_view = draft
             report["steps"].append({"action": command["action"], "command_id": command["command_id"],
                                     "revision_id": report["saved_head"]})
             view, snapshot = tour.request()
             if snapshot != saved_position:
                 raise Stop("saved_position_changed")
-            if execution.get("entry", {}).get("outcome") == "insufficient_applications":
-                raise Stop("entry_underfilled", edition_ids=[execution["entry"]["edition_id"]])
+            # Both reviewed profiles publish underfill again from signed state.
+            if (execution.get("entry", {}).get("outcome") == "insufficient_applications"
+                    and not underfilled_editions(view)):
+                raise Stop("saved_entry_outcome_missing")
     except Stop as stop:
+        if in_flight is not None:
+            report.update(saved_position=None, requires_inspection=True, attempted_action=in_flight)
         return {**report, "reason": stop.reason, **stop.details}
     except (AttributeError, KeyError, TypeError, ValueError):
+        if in_flight is not None:
+            report.update(saved_position=None, requires_inspection=True, attempted_action=in_flight)
         return {**report, "reason": "unexpected_response"}
 
 
@@ -257,20 +389,28 @@ def main():
     parser.add_argument("run_id")
     parser.add_argument("branch_id")
     parser.add_argument("--expected-head", required=True)
+    parser.add_argument("--expected-position", help="Exact stable Saved position from the previous report")
+    parser.add_argument("--control-file", type=Path, help="Optional text file containing pause or stop")
     parser.add_argument("--target-ordinal", required=True, type=int, help="Zero-based Run week; stop before its actions")
     parser.add_argument("--max-steps", required=True, type=int, help="Maximum signed writes (Save after each command)")
     parser.add_argument("--seed", required=True, type=int)
     parser.add_argument("--execute-reviewed", action="store_true")
     parser.add_argument("--confirm-results", action="store_true")
     args = parser.parse_args()
+    control = Control(args.control_file)
+    old_int = signal.signal(signal.SIGINT, control.signal)
+    old_term = signal.signal(signal.SIGTERM, control.signal)
     try:
         result = run(ManagedTour(args.origin, args.run_id, args.branch_id), Policy(
             args.expected_head, args.target_ordinal, args.max_steps, args.seed,
-            args.execute_reviewed, args.confirm_results))
+            args.execute_reviewed, args.confirm_results, args.expected_position), control=control)
     except ValueError as exc:
         parser.error(str(exc))
+    finally:
+        signal.signal(signal.SIGINT, old_int)
+        signal.signal(signal.SIGTERM, old_term)
     print(json.dumps(result, indent=2))
-    return 0 if result["reason"] in {"target_reached", "step_budget"} else 2
+    return 0 if result["reason"] in {"target_reached", "step_budget", "paused", "stopped"} else 2
 
 
 if __name__ == "__main__":

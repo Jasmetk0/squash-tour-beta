@@ -7,14 +7,16 @@ export type PendingAutoEntry = {edition_id:string; stage:AutoEntryStage; command
 export type AutoEntryOutcome = {edition_id:string; stage:'draw'; outcome:'drawn' | 'insufficient_applications'}
 export type PortfolioStage = 'schedule' | 'decide' | 'draw'
 export type PendingPortfolioEntry = {command_id:string; data:{
-  schema_version:'native_entry_portfolio_slot.v1'; stage:PortfolioStage; ordinal:number; edition_id:string | null
+  schema_version:'native_entry_portfolio_slot.v1'|'native_entry_portfolio_slot.v2'; stage:PortfolioStage; ordinal:number; edition_id:string | null
 }}
 export type PortfolioRead = {
   editions: {edition_id:string; main:number; qualification:number; outcome:null|'drawn'|'insufficient_applications'}[]
   slot: null | [number,number]
 }
+export type EntryCommitmentNotice = {player_id:string; editions:[string,string];
+  reason:'potential_schedule_overlap'|'travel_unresolved'; timing:'main_close'|'final_commitment'}
 export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry;
-  pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome}
+  pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]}
 
 export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefined {
   if (value === undefined || value === null) return
@@ -30,7 +32,8 @@ export function readPendingPortfolioEntry(value: unknown, runOrdinal: number): P
   if (!record(value) || !Object.prototype.hasOwnProperty.call(value, 'data')) return
   const {data} = value
   const invalid = () => Error('Automatic Entry portfolio command is not tied to the exact Run position')
-  if (!record(data) || data.schema_version !== 'native_entry_portfolio_slot.v1'
+  if (!record(data) || (data.schema_version !== 'native_entry_portfolio_slot.v1'
+    && !(data.schema_version === 'native_entry_portfolio_slot.v2' && data.stage === 'decide'))
     || (data.stage !== 'schedule' && data.stage !== 'decide' && data.stage !== 'draw')
     || typeof data.ordinal !== 'number' || !Number.isSafeInteger(data.ordinal) || data.ordinal < 1 || data.ordinal > 8
     || data.stage !== value.stage || Object.keys(data).length !== 4
@@ -79,6 +82,22 @@ export function readPortfolio(value: unknown): PortfolioRead | undefined {
   return {editions,slot}
 }
 
+export function readCommitmentAttention(value:unknown, portfolio?:PortfolioRead):EntryCommitmentNotice[]|undefined {
+  if (value === undefined) return
+  const editionIds = new Set(portfolio?.editions.map(row => row.edition_id))
+  const invalid = () => Error('Invalid authenticated Entry commitment warning')
+  if (!Array.isArray(value) || !editionIds.size) throw invalid()
+  return value.map(row => {
+    if (!record(row) || typeof row.player_id !== 'string' || !row.player_id ||
+      !Array.isArray(row.editions) || row.editions.length !== 2 ||
+      typeof row.editions[0] !== 'string' || typeof row.editions[1] !== 'string' ||
+      row.editions[0] >= row.editions[1] || !row.editions.every(e => editionIds.has(e)) ||
+      (row.reason !== 'potential_schedule_overlap' && row.reason !== 'travel_unresolved') ||
+      (row.timing !== 'main_close' && row.timing !== 'final_commitment')) throw invalid()
+    return {player_id:row.player_id,editions:[row.editions[0], row.editions[1]],reason:row.reason,timing:row.timing}
+  })
+}
+
 export function readAutoEntryOutcome(value: unknown): AutoEntryOutcome | undefined {
   if (value === undefined || value === null) return
   if (!record(value) || typeof value.edition_id !== 'string'
@@ -105,9 +124,10 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
   const pendingAutoEntry = pendingPortfolioEntry ? undefined : readPendingAutoEntry(value.pending_auto_entry)
   const portfolioRead = readPortfolio(value.entry_portfolio)
   const autoEntryOutcome = readAutoEntryOutcome(value.auto_entry_result)
+  const commitmentAttention = readCommitmentAttention(value.entry_commitment_attention,portfolioRead)
   return {view, snapshot, ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
     ...(pendingPortfolioEntry ? {pendingPortfolioEntry} : {}), ...(portfolioRead ? {portfolioRead} : {}),
-    ...(autoEntryOutcome ? {autoEntryOutcome} : {})}
+    ...(autoEntryOutcome ? {autoEntryOutcome} : {}), ...(commitmentAttention ? {commitmentAttention} : {})}
 }
 
 export async function previewManagedTour(current: ManagedTour, command: TourCommand, signal?: AbortSignal): Promise<TourPreview> {

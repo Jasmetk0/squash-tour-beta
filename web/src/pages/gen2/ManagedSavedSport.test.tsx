@@ -138,3 +138,35 @@ it.each([false,true])('binds points breakdown to selected publication (stale: %s
     expect(section).toHaveTextContent('First player · #1 · 20 points')
   }
 })
+
+it.each([false,true])('renders only the public fields in a Saved Entry list (private sentinel: %s)', async leak => {
+  const publication = {season_index:0,week:3,slot:1,draw_outcome:null}
+  const network = vi.fn((path:string, init?:RequestInit) => {
+    expect(init?.method).toBe('GET')
+    const url = new URL(path,'http://127.0.0.1')
+    expect(url.pathname).toContain('/saved-revisions/saved/')
+    const kind = url.searchParams.get('kind')
+    const editionId = url.searchParams.get('edition_id')
+    const rows = kind === 'entry-editions' ? [{...publication,edition_id:'test-edition',name:'Test Edition'}]
+      : [{player_id:'actual',display_name:'Public Name',origin:'main',status:'provisional',
+        ...(leak ? {hidden_priority:'PRIVATE_SENTINEL'} : {})}]
+    const result = {...envelope,schema_version:'gen2_managed_saved_sport_history.v1',kind,edition_id:editionId,
+      player_id:null,offset:0,next_offset:null,total_rows:1,rows,
+      ...(kind === 'entry-applications' ? {entry_publication:publication} : {})}
+    return new Response(JSON.stringify(result),{headers:{'Content-Type':'application/json'}})
+  })
+  vi.stubGlobal('fetch',network)
+  localStorage.setItem('squash-engine-language-v1','en')
+  render(<LanguageProvider><ManagedSavedSport view={view} row={row} locked={false}/></LanguageProvider>)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button',{name:'Published Entry lists'}))
+  await user.click(await screen.findByRole('button',{name:'Published applicants: Test Edition'}))
+  if (leak) {
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved sport history')
+    expect(screen.queryByText(/Public Name/)).not.toBeInTheDocument()
+  } else {
+    expect(await screen.findByText(/Public Name.*Provisional application/)).toHaveTextContent('Applied in Main Entry window')
+    expect(screen.getByText('Published after slot 1 · S1 · W3')).toBeInTheDocument()
+  }
+  expect(screen.queryByText('PRIVATE_SENTINEL')).not.toBeInTheDocument()
+})

@@ -266,6 +266,8 @@ def create_gen2_admin_app(database, run_id, branch_id):
             ]))
         if portfolio := native_entry_portfolio.public_inspection(runtime):
             view["entry_portfolio"] = portfolio
+        if attention := native_entry_portfolio.admin_commitment_attention(runtime):
+            view["entry_commitment_attention"] = attention
         if entry_result := native_auto_entry.draw_outcome(runtime):
             view["auto_entry_result"] = entry_result
         # The shared inspector only compares sporting projections. An

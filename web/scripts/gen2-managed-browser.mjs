@@ -197,6 +197,25 @@ try {
     await click('a', 'Open newly created career')
     await text('Saved players: 0. Draft players: 0.')
     assert.deepEqual(observed, ['/admin/gen2/runs/confirm'])
+  } else if (phase === 'tour-entry-history') {
+    await click('a', 'Open ' + name)
+    await text('S1 · W9 · Saved')
+    await click('button', 'Load Saved revisions')
+    await click('button', selection)
+    await text(selection + ' · S1 · W3')
+    await click('button', 'Published Entry lists')
+    await browser.until('exact historical publication, not later Editions', () => expr(() => {
+      const area = document.querySelector('[aria-label="Saved sporting history"]')
+      const row = area?.querySelector('li')
+      return row?.textContent.includes('Generated native portfolio A')
+        && row.textContent.includes('Entry slot 1')
+        && !area.textContent.includes('Generated native portfolio B')
+    }), 20000)
+    await click('button', 'Published applicants')
+    await text('Published after slot 1 · S1 · W3')
+    await text('Provisional application')
+    await text('Applied in Main Entry window')
+    assert.deepEqual(observed, [])
   } else if (['tour-entry-portfolio-create', 'tour-entry-portfolio', 'tour-entry-portfolio-reopen'].includes(phase)) {
     const execute = async action => {
       await click('button', 'Review: ' + action)

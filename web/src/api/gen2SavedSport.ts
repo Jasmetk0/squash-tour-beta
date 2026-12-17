@@ -2,14 +2,20 @@ import type {TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
 import type {ManagedSavedRow} from './gen2ManagedTour'
 
-export type SportKind = 'players' | 'editions' | 'seasons' | 'publications' | 'results' | 'matches' | 'player-rankings'
-export type SportPage = {rows: Record<string, unknown>[], offset: number, next: number | null, total: number}
+export type SportKind = 'players' | 'editions' | 'seasons' | 'publications' | 'results' | 'matches'
+  | 'player-rankings' | 'entry-editions' | 'entry-applications'
+type EntryPublication = {season_index:number; week:number; slot:number; draw_outcome:null|'drawn'|'insufficient_applications'}
+export type SportPage = {rows: Record<string, unknown>[], offset: number, next: number | null, total: number;
+  entryPublication?: EntryPublication}
 export type RankingPage = SportPage & {week: number, season: number, fingerprint: string}
 
 const int = (value: unknown, min = 0): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= min
 const string = (value: unknown): value is string => typeof value === 'string' && value.length > 0
 const name = (value: unknown) => value === null || string(value)
+const entryPublication = (value: unknown): value is EntryPublication => record(value)
+  && int(value.season_index) && int(value.week,1) && int(value.slot,1) && value.slot <= 8
+  && (value.draw_outcome === null || value.draw_outcome === 'drawn' || value.draw_outcome === 'insufficient_applications')
 
 function validatePage(value: unknown, view: TourView, row: ManagedSavedRow, offset: number, limit = 30): SportPage {
   if (!record(value) || value.run_id !== view.run_id || value.branch_id !== view.branch_id
@@ -35,6 +41,9 @@ const checks: Record<SportKind, (row: Record<string, unknown>) => boolean> = {
   publications: r => int(r.ordinal) && int(r.season_index) && int(r.week, 1) && digest(r.fingerprint),
   results: r => string(r.player_id) && name(r.display_name) && string(r.stage)
     && int(r.main_points) && int(r.qualification_points),
+  'entry-editions': r => Object.keys(r).length === 6 && string(r.edition_id) && string(r.name) && entryPublication(r),
+  'entry-applications': r => Object.keys(r).length === 4 && string(r.player_id) && name(r.display_name)
+    && (r.origin === 'main' || r.origin === 'qualification') && (r.status === 'provisional' || r.status === 'confirmed'),
   'player-rankings': r => int(r.season_index) && int(r.week,1)
     && (r.rank === null ? r.points === null : int(r.rank,1) && int(r.points)),
   matches: r => string(r.match_id) && [r.player_a_id, r.player_b_id, r.winner_player_id].every(string)
@@ -52,6 +61,14 @@ export async function inspectSavedSport(view: TourView, row: ManagedSavedRow, ki
     || value.edition_id !== (kind === 'player-rankings' ? null : item ?? null)
     || value.player_id !== (kind === 'player-rankings' ? item : null) || !page.rows.every(checks[kind])) {
     throw new Error('Invalid Saved sport history')
+  }
+  if (kind === 'entry-applications') {
+    const publication = value.entry_publication
+    if ((publication === null ? page.total !== 0 : !entryPublication(publication) || Object.keys(publication).length !== 4)
+      || new Set(page.rows.map(r => r.player_id)).size !== page.rows.length) {
+      throw new Error('Public Entry list does not match the Saved revision')
+    }
+    if (entryPublication(publication)) return {...page,entryPublication:publication}
   }
   return page
 }

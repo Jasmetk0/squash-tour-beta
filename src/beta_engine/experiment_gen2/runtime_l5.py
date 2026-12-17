@@ -1095,10 +1095,13 @@ class L5Runtime(L2Runtime):
 
             with _STEP_LOCK:
                 return execute(self, DraftCommit.model_validate_json(u_text(request_json)), journal=journal)
+        from beta_engine.experiment_gen2.native_entry_portfolio import COMMAND_SCHEMAS
+
         command = request_json.get("command") if isinstance(request_json, dict) else None
+        data = command.get("data") if isinstance(command, dict) else None
         if (journal and isinstance(command, dict) and command.get("action") == "resolve-live-entry"
                 and self.state.week.ordinal == 60
-                and command.get("data", {}).get("schema_version") != "native_entry_portfolio_slot.v1"):
+                and (not isinstance(data, dict) or data.get("schema_version") not in COMMAND_SCHEMAS)):
             from beta_engine.experiment_gen2.finals_execution import confirming
 
             with _STEP_LOCK, confirming(self):

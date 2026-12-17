@@ -1,6 +1,7 @@
 """Actual loopback managed Gen II API and signed SQLite acceptance of the bounded CLI."""
 
 import json
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -10,7 +11,16 @@ import pytest
 from tests.api.test_gen2_managed_profiles import _operate
 from tests.support.gen2_http import run_cli
 from tests.support.gen2_managed import call, create, route, serve_managed
-from tools.gen2_managed_auto_runner import ManagedTour, Policy, Stop, package_entry, run
+from tools.gen2_managed_auto_runner import (
+    Control,
+    ManagedTour,
+    Policy,
+    Stop,
+    http_detail_code,
+    package_entry,
+    run,
+    safe_blockers,
+)
 
 SCRIPT = Path(__file__).resolve().parents[2] / "tools/gen2_managed_auto_runner.py"
 
@@ -140,8 +150,98 @@ def test_portfolio_contract_requires_exact_owned_slot_and_does_not_accept_extra_
     pending = {"edition_id": "entry-portfolio", "stage": "decide",
                "command_id": "native-portfolio:decide:3:2", "data": payload}
     assert package_entry(pending, 3) == ("resolve-live-entry", None, payload, pending["command_id"])
+    v2 = {**payload, "schema_version": "native_entry_portfolio_slot.v2"}
+    assert package_entry({**pending, "data": v2}, 3) == ("resolve-live-entry", None, v2, pending["command_id"])
+    with pytest.raises(Stop, match="unknown_entry_stage"):
+        package_entry({**pending, "stage": "schedule", "command_id": "native-portfolio:schedule:3:2",
+                       "data": {**v2, "stage": "schedule"}}, 3)
     with pytest.raises(Stop, match="unknown_entry_stage"):
         package_entry(pending, 4)
     for extra in ({"player_ids": ["unknown"]}, {"ordinal": True}, {"stage": "draw"}):
         with pytest.raises(Stop, match="unknown_entry_stage"):
             package_entry({**pending, "data": {**payload, **extra}}, 3)
+
+
+def test_pause_after_confirmed_save_and_resume_by_exact_stable_position(tmp_path):
+    root = tmp_path / "owned"
+    control = Control()
+    marker = tmp_path / "control"
+
+    class PauseDuringExecute(ManagedTour):
+        def request(self, operation="", payload=None, *, snapshot=None):
+            value = super().request(operation, payload, snapshot=snapshot)
+            if operation == "/execute":
+                control.signal(signal.SIGINT, None)
+            return value
+
+    with serve_managed(root) as (client, base, _):
+        career = create(client, "Pause only after committed Save", "synthetic-w52-auto-entry-v1",
+                        "runner-cooperative-pause")
+        url = route(career, "calendar-tour")
+        birth = call(client, "GET", url, 200).json()
+        head = birth["saved_head_revision_id"]
+        tour = PauseDuringExecute(base, career["run_id"], career["branch_id"])
+        paused = run(tour, Policy(head, 3, 5, 231, True), control=control)
+        assert paused["reason"] == "paused"
+        assert paused["saved_position"] and paused["saved_head"] != head
+        assert [x["action"] for x in paused["steps"]] == ["resolve-live-entry"]
+        live = call(client, "GET", url, 200).json()
+        assert live["saved"] and live["saved_head_revision_id"] == paused["saved_head"]
+
+    with serve_managed(root) as (client, base, _):
+        head = paused["saved_head"]
+        flag = ("--execute-reviewed",)
+        invalid = invoke(base, career, head, budget=5, target=3,
+                         flags=(*flag, "--expected-position", "0" * 64), expected=2)
+        assert invalid["reason"] == "saved_position_mismatch" and invalid["steps"] == []
+        assert invalid["saved_position"] is None
+        marker.write_text("stop")
+        stopped = invoke(base, career, head, budget=5, target=3,
+                         flags=(*flag, "--expected-position", paused["saved_position"], "--control-file", str(marker)))
+        assert stopped["reason"] == "stopped" and stopped["steps"] == []
+        assert stopped["saved_position"] == paused["saved_position"]
+        marker.unlink()
+        resumed = invoke(base, career, head, budget=1, target=3,
+                         flags=(*flag, "--expected-position", paused["saved_position"], "--control-file", str(marker)))
+        assert resumed["reason"] == "step_budget" and resumed["ordinal"] == 1
+        assert resumed["saved_position"] != paused["saved_position"]
+        assert call(client, "GET", url, 200).json()["saved_head_revision_id"] == resumed["saved_head"]
+
+
+def test_lost_save_response_is_not_a_verified_pause_or_safe_resume_token(tmp_path):
+    with serve_managed(tmp_path / "owned") as (client, base, _):
+        career = create(client, "Lost acknowledgement", "synthetic-w52-auto-entry-v1",
+                        "runner-lost-save-ack")
+        url = route(career, "calendar-tour")
+        head = call(client, "GET", url, 200).json()["saved_head_revision_id"]
+
+        class LoseAcknowledgement(ManagedTour):
+            def request(self, operation="", payload=None, *, snapshot=None):
+                response = super().request(operation, payload, snapshot=snapshot)
+                if operation == "/save":
+                    raise Stop("response_uncertain", operation=operation)
+                return response
+
+        result = run(LoseAcknowledgement(base, career["run_id"], career["branch_id"]),
+                     Policy(head, 3, 5, 231, True))
+        assert result["reason"] == "response_uncertain"
+        assert result["requires_inspection"] is True and result["attempted_action"] == "resolve-live-entry"
+        assert result["saved_position"] is None and result["steps"] == []
+        saved = call(client, "GET", url, 200).json()
+        assert saved["saved"] and saved["saved_head_revision_id"] != head
+
+
+def test_block_reasons_report_known_codes_without_raw_private_diagnostics():
+    assert http_detail_code({"detail": "Refresh the current Saved/Draft position"}) == "stale_managed_snapshot"
+    assert http_detail_code({"detail": {"message": "Portfolio Draw requires its exact Official ranking"}}) == (
+        "official_ranking_missing"
+    )
+    assert http_detail_code({"detail": {"message": "Unresolved player commitments: Editions A and /private/token"}}) == (
+        "unresolved_entry_commitments"
+    )
+    assert http_detail_code({"detail": "/home/person/db.sqlite token=plaintext-secret"}) is None
+    assert safe_blockers(["saved_health_baseline_missing", "configured_pair_saved_approval_required:synthetic-a",
+                          "group_tie_resolution_required:/private/path", "secret token=24"]) == [
+        "saved_health_baseline_missing", "configured_pair_saved_approval_required:synthetic-a",
+        "group_tie_resolution_required", "other_managed_review_required",
+    ]

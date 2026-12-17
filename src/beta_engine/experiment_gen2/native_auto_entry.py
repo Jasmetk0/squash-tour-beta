@@ -39,6 +39,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
 from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecisionEvidence
+from beta_engine.experiment_gen2 import native_pre_draw_withdrawal as withdrawals
 from beta_engine.experiment_gen2 import native_qmain
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
@@ -181,6 +182,13 @@ def draw_outcome(runtime, *, spec=None):
     outcome = entry.get("outcome")
     if outcome not in ("drawn", "insufficient_applications"):
         raise G2IntegrityError("Invalid signed automatic Entry draw outcome")
+    if outcome == "insufficient_applications":
+        if withdrawn := _receipt(runtime, spec, withdrawals.STAGE):
+            withdrawals.verify_underfilled(
+                withdrawn, entry, spec, expected_command_id=command_id(spec, withdrawals.STAGE),
+            )
+        elif "withdrawal_fingerprint" in entry:
+            raise G2IntegrityError("Automatic Draw is missing its signed pre-draw withdrawal")
     return {"edition_id": spec.edition_id, "stage": "draw", "outcome": outcome}
 
 
@@ -310,14 +318,17 @@ class AutoEntryService(CalendarTourService):
     def _apply(self, _session, _ctx, state, authority, command, **_kwargs):
         rt = self.runtime
         spec = rt.native_qmain
-        intent = AutoEntryCommand.model_validate_json(u_text(command.data))
+        is_withdrawal = command.data.get("stage") == withdrawals.STAGE
+        intent = withdrawals.intent(command.data) if is_withdrawal else AutoEntryCommand.model_validate_json(u_text(command.data))
         stage = intent.stage
+        active_stage = "draw" if is_withdrawal else stage
         if (
             not isinstance(spec, AutoQMainSpec) or not is_auto(command)
             or command.edition_id is not None or authority is not None
             or intent.edition_id != spec.edition_id or command.command_id != command_id(spec, stage)
-            or state.week != spec.stage_weeks()[stage] or state != rt.signed
+            or state.week != spec.stage_weeks()[active_stage] or state != rt.signed
             or rt.pending or _receipt(rt, spec, stage)
+            or (is_withdrawal and _receipt(rt, spec, "draw"))
         ):
             raise ValueError("Automatic Entry needs the exact owned clean Saved week and stage")
         life, _ = rt._native_inputs()
@@ -360,9 +371,19 @@ class AutoEntryService(CalendarTourService):
             schema_version="tournament_ranking_snapshot_authority.v2",
             run_id=state.run_id, branch_id=state.branch_id, event_id=spec.edition_id,
             ranking_week=spec.dates()["ranking_publication_week"], ranking_snapshot=snapshot,
-            adopted_by_command_id=command.command_id,
+            adopted_by_command_id=command_id(spec, "draw"),
         )
         field = native_qmain.build_field(spec, ranking, apps)
+        if is_withdrawal:
+            repaired = withdrawals.repair(intent, ranking=ranking, applications=apps, initial=field)
+            proof = withdrawals.record(command, spec, field, repaired)
+            return state, {**result, "withdrawal": proof, "withdrawal_fingerprint": canonical_hash(proof)}
+        if withdrawn := _receipt(rt, spec, withdrawals.STAGE):
+            field, proof_fingerprint = withdrawals.signed_repair(
+                withdrawn, spec, expected_command_id=command_id(spec, withdrawals.STAGE),
+                ranking=ranking, applications=apps, initial=field,
+            )
+            info["withdrawal_fingerprint"] = proof_fingerprint
         others = tuple(row for row in state.editions if row.edition.edition_id != spec.edition_id)
         if (len(field.direct_main_player_ids) != spec.shape.main_entrants - spec.shape.qualifier_spots
                 or len(field.qualification_player_ids) != spec.shape.qualification_entrants):
@@ -396,3 +417,11 @@ def verify_draw_receipt(runtime, spec, binding, receipt, selected):
         or receipt.result.get("adopted_source_plan_fingerprint") != binding.source_plan_fingerprint
     ):
         raise G2IntegrityError("Automatic Draw differs from its owned signed Entry evidence")
+
+    if withdrawn := _receipt(runtime, spec, withdrawals.STAGE):
+        withdrawals.verify_binding(
+            withdrawn, receipt, spec, binding, selected,
+            expected_command_id=command_id(spec, withdrawals.STAGE),
+        )
+    elif binding.draw_input.withdrawn_player_ids or "withdrawal_fingerprint" in entry:
+        raise G2IntegrityError("Automatic Draw is missing its signed pre-draw withdrawal")

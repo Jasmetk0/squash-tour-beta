@@ -209,6 +209,8 @@ try {
       assert(head)
       await click('button', head)
       await text(head + ' · S1 · W5')
+      await click('button', 'Load Saved ranking')
+      await text('Historical Official ranking')
     }
   } else if (phase === 'tour-fork' || phase === 'tour-fork-reopen') {
     await click('a', 'Open ' + name)
@@ -241,7 +243,8 @@ try {
     } else await click('a', 'Open Timeline 2')
     await text('S1 · W4 · Saved')
     await text('Next slot 3 · Main draw')
-    await paragraph('Played matches: 6')
+    // This edition is still in progress; the completed-edition evidence
+    // table is intentionally absent. The caller verifies the exact signed matches.
     if (phase === 'tour-fork-reopen') assert.deepEqual(observed, [])
   } else if (phase === 'tour-restore' || phase === 'tour-restore-reopen') {
     await click('a', 'Open ' + name)
@@ -249,6 +252,17 @@ try {
       assert.match(selection ?? '', /^[A-Za-z0-9_-]{1,128}$/)
       await click('button', 'Load Saved revisions')
       await text('Saved HEAD')
+      // A completed W52/S2 history can already exceed one 50-row page.
+      // Look through actual authenticated pages without changing the branch.
+      for (let page = 0; page < 5; page++) {
+        const maySelect = await expr(target => [...document.querySelectorAll('button')]
+          .some(button => button.textContent.trim() === target), selection)
+        if (maySelect) break
+        const before = await expr(() => document.querySelectorAll('article li button').length)
+        await click('button', 'Load earlier revisions')
+        await browser.until('older Saved revision list', () => expr(count =>
+          document.querySelectorAll('article li button').length > count, before), 20000)
+      }
       await click('button', selection)
       await click('button', 'Review Restore')
       await text('Confirmation changes this Branch’s current state.')
@@ -295,7 +309,7 @@ try {
     saved: [...document.querySelectorAll('p')].find(p => p.textContent.startsWith('Saved revision'))?.querySelector('code')?.textContent,
     result: [...document.querySelectorAll('summary')].find(p => p.textContent.startsWith('Rally log'))?.textContent
       ?? [...document.querySelectorAll('p')].find(p => p.textContent.startsWith('Played matches:'))?.textContent
-      ?? [...document.querySelectorAll('h2,h3,h4')].find(p => p.textContent.startsWith('Next slot 2'))?.textContent,
+      ?? [...document.querySelectorAll('h2,h3,h4')].find(p => /^Next slot [1-9]/.test(p.textContent))?.textContent,
   }))
   assert.match(result.exact_path, /^\/admin\/gen2\/run-[a-f0-9]+\/(?:branch|fork)-[a-f0-9]+$/)
   assert(result.saved && (result.result || phase === 'manual-recover'))

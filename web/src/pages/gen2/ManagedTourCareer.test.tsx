@@ -322,10 +322,15 @@ describe('reviewed native graphical Fork', () => {
       saved_revisions:rows,next_before_revision_id:null}
   }
   function network(reason?:'dirty'|'foreign-preview'|'wrong-target'|'changed-source'|'bad-parent'|'conflict') {
-    let intent: unknown
+    let intent: unknown, childInspected = false
     return vi.fn((route: string, init?:RequestInit) => {
       switch (route) {
-        case root: return json(view(5,reason !== 'dirty',restoreOldHead.revision_id,reason === 'dirty' ? 1 : 0),parentPosition)
+        case root: return json(view(5,reason !== 'dirty',restoreOldHead.revision_id,reason === 'dirty' ? 1 : 0),
+          childInspected ? 'source-reopened-snapshot' : parentPosition)
+        case root + '/preview':
+          expect(new Headers(init?.headers).get('X-Gen2-Managed-Snapshot')).toBe('source-reopened-snapshot')
+          return json({schema_version:'calendar_tour_command_preview.v1',run_id:run,branch_id:branch,
+            command:JSON.parse(String(init?.body)),preview_fingerprint:hash('d'),impact:{}},'source-reopened-snapshot')
         case root + '/saved-revisions?limit=50': return json(history(parentHistory,branch),parentPosition)
         case restoreEarlierPath: return json({schema_version:'gen2_saved_history_detail.v1',run_id:run,branch_id:branch,
           ...restoreEarlier,week:restoreTarget.week},parentPosition)
@@ -344,7 +349,9 @@ describe('reviewed native graphical Fork', () => {
             root:childHead.root},parentPosition,201)
         case `/admin/gen2/runs/${run}/branches`: return json(reason === 'changed-source'
           ? {...allBranches,branches:[{...directory.branches[0],saved_head_revision_id:'moved'},child]} : allBranches)
-        case childRoute: return json({...view(2,true,childHead.revision_id),branch_id:forkId},'child-position')
+        case childRoute:
+          childInspected = true
+          return json({...view(2,true,childHead.revision_id),branch_id:forkId},'child-position')
         case childRoute + '/saved-revisions?limit=50': return json(history([
           {...restoreEarlier,is_shared_revision:true,root:reason === 'bad-parent' ? hash('f') : restoreEarlier.root},childHead,
         ],forkId),'child-position')
@@ -392,6 +399,8 @@ describe('reviewed native graphical Fork', () => {
     expect(changed).toHaveBeenCalledWith(allBranches)
     expect(api.mock.calls.filter(([,init]) => init?.method === 'POST').map(([route]) => route))
       .toEqual([root + '/fork/preview',root + '/fork/execute'])
+    await user.click(screen.getByRole('button',{name:'Review: Advance week'}))
+    expect(await screen.findByRole('button',{name:'Execute tournament command'})).toBeInTheDocument()
   })
 
   it('never sends a Fork preview for a dirty draft', async () => {

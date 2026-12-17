@@ -210,6 +210,7 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   function confirmFork() {
     if (!current || !directory || !forkReview || review || restoreReview) return
     void operation.run(signal => executeManagedFork(current,forkReview,directory.primary_branch_id,signal), confirmed => {
+      setCurrent(confirmed.source)
       onBranchesChanged?.(confirmed.directory)
       setForkCreated(confirmed.created); setFork(undefined); setForkReview(undefined)
       setNotice(cs ? 'Nová větev je uložená. Zdrojová větev se nezměnila.'

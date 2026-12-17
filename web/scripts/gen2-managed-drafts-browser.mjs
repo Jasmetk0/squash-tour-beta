@@ -32,11 +32,18 @@ try {
     }, label), 20000)
     await browser.fill(value)
   }
-  async function visit() {
-    await browser.navigate(`${origin}/admin/gen2/${run}/${branch}`)
-    await browser.until('same-origin Admin', () => expr(url => location.origin === url && document.readyState === 'complete', origin), 20000)
+  async function visit(suffix = '') {
+    const destination = `/admin/gen2/${run}/${branch}${suffix}`
+    await browser.navigate(origin + destination)
+    await browser.until('same-origin Admin', () => expr((url,path) =>
+      location.origin === url && location.pathname + location.search === path &&
+      document.readyState === 'complete', origin, destination), 20000)
   }
-  await visit()
+  await visit('?managed_draft_browser_setup=1')
+  await browser.until('mounted internal draft panel', () => expr(() =>
+    [...document.querySelectorAll('h3')].some(element =>
+      ['Internal Edition Drafts','Interní koncepty turnajů'].includes(element.textContent.trim()))), 20000)
+  await browser.rendered()
   await expr(() => localStorage.setItem('squash-engine-language-v1', 'en'))
   await visit()
   await click('Open internal Edition Drafts')

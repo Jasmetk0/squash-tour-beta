@@ -78,7 +78,12 @@ def test_managed_historical_fork_exact_retry_and_independent_saved_play(tmp_path
         child_two = _advance(client, child_url, "child-w2")
         assert _week(child_two) == 2 and child_two.json()["saved_head_revision_id"] != parent.json()["saved_head_revision_id"]
         parent_three = _advance(client, url, "parent-w3")
-        assert _week(parent_three) == 3 and _week(call(client, "GET", child_url, 200)) == 2
+        cold_child = call(client, "GET", child_url, 200)
+        assert _week(parent_three) == 3 and _week(cold_child) == 2
+        assert cold_child.json() == {**child_two.json(), "draft_version": 0}
+        # Switching the single managed runtime resets only its local counter.
+        # An action must use the freshly opened position, not the hot token.
+        child_two = cold_child
 
         duplicate = {**intended, "command_id": "grandchild-review", "display_name": " Záložní vývoj "}
         proof = call(client, "POST", child_url + "/fork/preview", 200, data=duplicate,

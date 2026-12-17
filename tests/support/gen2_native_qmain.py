@@ -140,11 +140,11 @@ def same_sporting_state(actual, expected):
         assert actual[field] == expected[field], field
 
 
-def complete_match_hashes(career, head, match_ids):
+def complete_match_hashes(career, head, match_ids, *, branch=None):
     """Cold separate-process inspection of full match records in a generated store."""
     assert match_ids and len(set(match_ids)) == len(match_ids)
     answer = subprocess.run(
-        [sys.executable, "-m", __name__, str(career.database), career.run, career.source,
+        [sys.executable, "-m", __name__, str(career.database), career.run, branch or career.source,
          head, *match_ids],
         text=True, capture_output=True, check=True, timeout=120,
     )
@@ -157,22 +157,25 @@ def _audit_records(path, run, branch, expected_head, *ids):
     configure_internal_runtime()
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
-    with (closing(L5Store(path, run_id=run)) as store,
-          closing(L5Runtime.open(store, run, branch)) as runtime):
-        assert runtime.head_id == expected_head
-        assert store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
-        assert not store.db.execute("PRAGMA foreign_key_check").fetchall()
-        assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
-        records = [runtime.match_detail(mid) for mid in ids]
-        assert [m.match_id for m in records] == list(ids)
-        assert all(m.result.rally_log.events and m.result.timeline_log and m.result.stamina_log for m in records)
-        print(json.dumps({
-            m.match_id: {
-                "record_hash": sha256(m.model_dump_json().encode()).hexdigest(),
-                "slot_checkpoint": m.source_checkpoint_fingerprint,
-            }
-            for m in records
-        }, sort_keys=True))
+    with closing(L5Store(path, run_id=run)) as store:
+        owned_head = store.branch_head(run, branch)
+        header = store.read_header(run, *owned_head)
+        sporting_branch = header.get("sporting_branch_id", branch)
+        with closing(L5Runtime.open(store, run, sporting_branch, pointer=branch)) as runtime:
+            assert runtime.head_id == expected_head
+            assert store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+            assert not store.db.execute("PRAGMA foreign_key_check").fetchall()
+            assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+            records = [runtime.match_detail(mid) for mid in ids]
+            assert [m.match_id for m in records] == list(ids)
+            assert all(m.result.rally_log.events and m.result.timeline_log and m.result.stamina_log for m in records)
+            print(json.dumps({
+                m.match_id: {
+                    "record_hash": sha256(m.model_dump_json().encode()).hexdigest(),
+                    "slot_checkpoint": m.source_checkpoint_fingerprint,
+                }
+                for m in records
+            }, sort_keys=True))
 
 
 if __name__ == "__main__":

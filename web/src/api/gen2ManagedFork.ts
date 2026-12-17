@@ -90,7 +90,7 @@ export async function previewManagedFork(current: ManagedTour, source: ManagedSa
 }
 
 export async function executeManagedFork(current: ManagedTour, review: ManagedForkReview, primary: string,
-  signal?: AbortSignal): Promise<{created: VerifiedBranch; directory: ManagedBranchDirectory}> {
+  signal?: AbortSignal): Promise<{created: VerifiedBranch; directory: ManagedBranchDirectory; source: ManagedTour}> {
   const {view,snapshot} = current
   if (!view.saved || review.snapshot !== snapshot || review.run !== view.run_id || review.branch !== view.branch_id
     || review.source.revision_id !== view.saved_head_revision_id) throw new Error('Gen II Fork review is stale')
@@ -125,5 +125,12 @@ export async function executeManagedFork(current: ManagedTour, review: ManagedFo
     || !parent?.is_shared_revision || parent.revision_id !== review.selected.row.revision_id || parent.root !== review.selected.row.root) {
     throw new Error('The new Branch history does not preserve the reviewed ancestor')
   }
-  return {created,directory}
+  // Inspection of the child can close and reopen the source runtime. Even if
+  // its Signed state is unchanged, its process-local draft token may reset.
+  const source = await inspectManagedTour(view.run_id, view.branch_id, signal)
+  if (!source.view.saved || source.view.saved_head_revision_id !== view.saved_head_revision_id
+    || source.view.checkpoint_fingerprint !== view.checkpoint_fingerprint || source.view.tour_fingerprint !== view.tour_fingerprint) {
+    throw new Error('The source Branch changed while inspecting the new Branch; reload')
+  }
+  return {created,directory,source}
 }

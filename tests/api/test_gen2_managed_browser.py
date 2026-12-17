@@ -21,16 +21,16 @@ pytestmark = [
 ]
 
 
-def browser(base, phase):
+def browser(base, phase, *args):
     call = subprocess.run(
-        ["node", str(PROJECT / "web/scripts/gen2-managed-browser.mjs"), base, phase],
+        ["node", str(PROJECT / "web/scripts/gen2-managed-browser.mjs"), base, phase, *args],
         check=True, stdout=subprocess.PIPE, text=True, timeout=220,
     )
     return json.loads(call.stdout)
 
 
-@pytest.mark.parametrize("profile", ["manual"])
-def test_managed_admin_browser_create_play_save_and_reopen(tmp_path, profile):
+@pytest.mark.parametrize(("profile", "replay_steps"), [("manual", 3), ("manual-roster", 6)])
+def test_managed_admin_browser_create_play_save_and_reopen(tmp_path, profile, replay_steps):
     assert (PROJECT / "web/dist/index.html").is_file(), "Build the real Admin before running this smoke"
     root = tmp_path / "managed"
     with serve_managed(root, web=True) as (client, base, _):
@@ -49,7 +49,7 @@ def test_managed_admin_browser_create_play_save_and_reopen(tmp_path, profile):
         ))
     audit = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
     assert audit["anchor"] == "not-used" and audit["head"] == created["saved"]
-    assert audit["steps"] == 3
+    assert audit["steps"] == replay_steps
 
 
 def _advance_to_season_end(client, url, current):
@@ -135,6 +135,25 @@ def test_managed_admin_browser_qualification_main_and_published_ranking(tmp_path
     signed = run_cli("audit", database, *command)
     assert signed["anchor"] == "not-used" and signed["head"] == main["saved"] and signed["steps"] == 10
 
+    with serve_managed(root, web=True) as (client, base, _):
+        fork = browser(base, "tour-fork", qualified["saved"])
+        fork_id = fork["exact_path"].rsplit("/", 1)[-1]
+        assert fork_id != run["branch_id"]
+        fork_scope = {**run, "branch_id": fork_id}
+        fork_url = route(fork_scope, "calendar-tour")
+        assert call(client, "GET", fork_url, 200).json()["saved_head_revision_id"] == fork["saved"]
+        assert call(client, "GET", url, 200).json()["saved_head_revision_id"] == main["saved"]
+    with serve_managed(root, web=True) as (client, base, _):
+        cold_fork = browser(base, "tour-fork-reopen")
+        assert cold_fork == {**fork, "writes": 0}
+        assert call(client, "GET", fork_url, 200).json()["next_slot"]["number"] == 3
+    fork_ids = [m["match_id"] for m in final_evidence["matches"] if m["slot"] in (1, 2)]
+    fork_details = complete_match_hashes(control, fork["saved"], fork_ids, branch=fork_id)
+    assert len(fork_details) == 6 and fork_details == {mid: details[mid] for mid in fork_details}
+    fork_audit = run_cli("audit", database, "--run", run["run_id"], "--branch", fork_id)
+    assert fork_audit["head"] == fork["saved"] and fork_audit["anchor"] == "not-used"
+    assert fork_audit["steps"] == 6
+
     if os.environ.get("SQUASH_MANAGED_SEASON") == "1":
         with serve_managed(root, web=True) as (client, base, _):
             _advance_to_season_end(client, url, call(client, "GET", url, 200))
@@ -151,21 +170,20 @@ def test_managed_admin_browser_qualification_main_and_published_ranking(tmp_path
         assert seasonal["head"] == closed["saved"] and seasonal["anchor"] == "not-used"
         assert seasonal["steps"] == 58
 
-    # Exercise the normal managed Restore contract separately from browser
-    # play. The pre-Restore W5 Saved node/root must remain inspectable.
-    with serve_managed(root, web=True) as (client, _, __):
+    # Browser selection and Restore review stay read-only; only explicit
+    # confirmation writes a new head. The older W5 node and fork stay put.
+    with serve_managed(root, web=True) as (client, base, _):
         old_final = main["saved"]
         old_detail = call(client, "GET", f"{url}/saved-revisions/{old_final}", 200).json()
-        target = f"{url}/saved-revisions/{qualified['saved']}"
-        preflight = call(client, "GET", target + "/restore-preflight", 200)
-        payload = {**preflight.json()["review"], "explicit_confirmation": True}
-        receipt = call(client, "POST", target + "/restore", 201, data=payload,
-                       snapshot=preflight.headers["X-Gen2-Managed-Snapshot"]).json()
+        confirmed = browser(base, "tour-restore", qualified["saved"])
         restored = call(client, "GET", url, 200).json()
-        assert restored["saved"] and restored["saved_head_revision_id"] == receipt["saved_revision"]["revision_id"]
+        assert restored["saved"] and restored["saved_head_revision_id"] == confirmed["saved"]
         assert restored["state"]["week"]["week"] == 4
         keep = call(client, "GET", f"{url}/saved-revisions/{old_final}", 200).json()
         assert keep == {**old_detail, "is_branch_head": False}
+        assert call(client, "GET", fork_url, 200).json()["saved_head_revision_id"] == fork["saved"]
+    with serve_managed(root, web=True) as (_, base, __):
+        assert browser(base, "tour-restore-reopen") == {**confirmed, "writes": 0}
     restored_audit = run_cli("audit", database, *command)
     assert restored_audit["head"] == restored["saved_head_revision_id"]
     assert restored_audit["anchor"] == "not-used"

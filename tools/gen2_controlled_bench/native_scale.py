@@ -56,8 +56,9 @@ def json_sha(value):
 
 
 class Measurement:
-    def __init__(self, path):
+    def __init__(self, path, *, profile_ledger=False):
         self.path = path
+        self.profile_ledger = profile_ledger
         self.operations = []
         self.storage = []
         self.servers = []
@@ -108,10 +109,13 @@ class Measurement:
         base = f"http://127.0.0.1:{port}"
         start = time.perf_counter()
         with tempfile.TemporaryFile() as logs:
-            child = subprocess.Popen(
-                invoke("serve", self.path, "--port", port, *owner), env=self.env, cwd=ROOT,
-                stdout=logs, stderr=subprocess.STDOUT,
+            cli = (
+                [sys.executable, "-m", "tools.gen2_controlled_bench.native_history_profile",
+                 str(self.path), str(port), owner[1], owner[3]]
+                if self.profile_ledger and phase == "restart"
+                else invoke("serve", self.path, "--port", port, *owner)
             )
+            child = subprocess.Popen(cli, env=self.env, cwd=ROOT, stdout=logs, stderr=subprocess.STDOUT)
             try:
                 until = start + 40
                 while time.perf_counter() < until and child.poll() is None:
@@ -221,7 +225,7 @@ def stored_rows(path):
 
 def benchmark(args, directory):
     path = directory / "synthetic.sqlite"
-    bench = Measurement(path)
+    bench = Measurement(path, profile_ledger=args.profile_ledger)
     package, edition = package_at(args.width, args.draw, args.seasons)
     source = directory / "edition.json"
     source.write_text(json.dumps(package), encoding="utf-8")
@@ -299,6 +303,8 @@ def benchmark(args, directory):
     with bench.server(owner, "restart") as (base, pid):
         tour = Tour(bench, base + route, pid)
         require(tour.view == {**last, "draft_version": 0}, "Fresh server did not reproduce last Saved state")
+        warm = tour.request("inspect", "GET", "", 200, phase="warm")
+        require(warm == tour.view, "Warm Saved inspection changed the cold projection")
         # The three-season cap keeps the complete lineage below the API's
         # 200-row maximum, but not necessarily below its default 50-row page.
         history = tour.request("saved_history", "GET", "/saved-revisions?limit=200", 200)
@@ -318,6 +324,17 @@ def benchmark(args, directory):
         bench.files("restored_live")
 
     bench.files("after_restore_shutdown")
+    profile = None
+    if args.profile_ledger:
+        profile = [json.loads(line) for line in (directory / "ledger-profile.jsonl").read_text(
+            encoding="utf-8",
+        ).splitlines()]
+        require([entry["operation"] for entry in profile] == [
+            "server_startup", "inspect", "inspect", "saved_history", "restore_review",
+            "restore", "inspect", "old_head_retained",
+        ], "Incomplete or out-of-order ledger profile")
+        require(all(value >= 0 for entry in profile for value in entry["counters"].values()),
+                "Non-monotonic ledger counters")
     audit = bench.cli("anchor_free_replay", "audit", path, *owner)
     require(audit == dict(
         started_at=opening["revision_id"], head=restored["saved_head_revision_id"], anchor="not-used",
@@ -337,6 +354,9 @@ def benchmark(args, directory):
                   played_to=[last["state"]["week"]["season_index"], last["state"]["week"]["week"]],
                   replay_steps=audit["steps"], replay_revisions=audit["revisions"]),
         edition_package_sha256=json_sha(package),
+        published_match_summaries_sha256=json_sha(proof),
+        published_ranking_points_sha256=json_sha(sorted((r["player_id"], r["points"]) for r in ranking)),
+        ledger_profile=profile,
     )
 
 
@@ -349,6 +369,8 @@ def main():
                         help="scheduled synthetic career horizon")
     parser.add_argument("--weeks-after", type=int, default=0, help="Saved weekly transitions after the single Cup")
     parser.add_argument("--seed", type=int, default=802, help="population seed")
+    parser.add_argument("--profile-ledger", action="store_true",
+                        help="report diagnostic ledger counters for the restart process")
     args = parser.parse_args()
     if sys.platform != "linux" or not __debug__:
         parser.error("Use Linux /proc process accounting and a non-optimized Python interpreter")

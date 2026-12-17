@@ -149,3 +149,87 @@ Package before writing a database: it still carried the default two-season
 calendar. Aligning the two authored calendar fields fixed the benchmark,
 without changing native verification. An out-of-horizon request for six steps
 at two four-week seasons still exits 2 and emits no success report.
+
+## Matched Saved-history depth and ledger profiling
+
+`--profile-ledger` is a benchmark-only diagnostic. The play server and
+anchor-free CLI audit are unchanged. Only the fresh restart wraps the actual
+configured Admin app and writes its existing L5 counter deltas to an owned
+local file. No production endpoint, verifier, default worker budget, or
+database schema changes. The benchmark checks the trace order and counter
+monotonicity, and the warm follow-up must return exactly the cold published
+view. The run emits a digest of the realized published match summaries and
+another of the sorted player/points rows, in addition to the package digest.
+Compare those digests before treating generated scenarios as matched.
+
+Repeat the W52 workload at two depths while holding everything else constant:
+
+```sh
+export PYTHONPATH="$PWD/src:$PWD"
+python -m tools.gen2_controlled_bench.native_scale --players 32 --draw 8 --width 52 --profile-ledger --weeks-after 0 > a1.json
+python -m tools.gen2_controlled_bench.native_scale --players 32 --draw 8 --width 52 --profile-ledger --weeks-after 24 > b1.json
+python -m tools.gen2_controlled_bench.native_scale --players 32 --draw 8 --width 52 --profile-ledger --weeks-after 24 > b2.json
+python -m tools.gen2_controlled_bench.native_scale --players 32 --draw 8 --width 52 --profile-ledger --weeks-after 0 > a2.json
+```
+
+All four passed on 17 December 2026 on the same host and pinned dependencies
+described above. The exact clean measured local revision was
+`932643264e3b13a54b2cceaece86de1a02926f20`. Its two harness file digests
+(`native_scale.py`, `native_history_profile.py`) were
+`e7bc997e1384403dfdad909335333ec4cf39ed779b561bd3d9ce65f62d2e3bd9` and
+`eb5243fa957e50b7e41121c8980248b14cab0cf74ab742d7ed5eff4e68fa262b`.
+All runs retained one generated Cup with **7 matches / 341 rallies** and
+identical public summary and ranking-points digests:
+`497a6dba30ee7871b74698bcaee4f70f8fc015f33e1df4575970e4c29e120659` and
+`3d346d9170165672c2af00857db4b82fd61a544bd992a22189699b797710576c`.
+They are independently recreated Runs with matched published sporting
+summaries, not byte-identical persisted histories. Only B advanced another
+24 weeks (from S1 W4 to S1 W28) and wrote an explicit Save after each one;
+those extra weeks also maintain normal Lifecycle, Health and ranking rules.
+
+| Leg | Replay commands / revisions | Total wall / CPU (s) | Max child RSS (KiB) | Closed SQLite / sampled max WAL (bytes) |
+| --- | ---: | ---: | ---: | ---: |
+| A1 | 11 / 10 | 16.857 / 16.440 | 242,440 | 978,944 / 1,363,752 |
+| B1 | 35 / 34 | 22.698 / 23.303 | 242,620 | 2,916,352 / 4,173,592 |
+| B2 | 35 / 34 | 22.520 / 23.003 | 244,952 | 2,924,544 / 4,165,352 |
+| A2 | 11 / 10 | 15.501 / 15.274 | 243,036 | 978,944 / 1,363,752 |
+
+| Leg | Restart ready (s) | First Saved read (s) | Warm Saved read (s) | History headers (s) | Restore review (s) | Restore (s) | Anchor-free replay (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A1 | 2.0886 | 0.5375 | 0.0140 | 0.0032 | 0.0015 | 0.3265 | 3.8523 |
+| B1 | 2.1392 | 1.4369 | 0.0132 | 0.0052 | 0.0025 | 0.2967 | 4.8356 |
+| B2 | 2.0953 | 1.2816 | 0.0121 | 0.0044 | 0.0027 | 0.3529 | 4.8707 |
+| A2 | 1.9955 | 0.7396 | 0.0132 | 0.0033 | 0.0023 | 0.2692 | 3.4576 |
+
+Same-process store counters, identical across repetitions except an 8-byte
+difference in B startup:
+
+| Phase | Authenticated header reads A → B | Verified blob inflations A → B | Parent verified uncompressed bytes A → B |
+| --- | ---: | ---: | ---: |
+| Startup | 12 → 36 | 33 → 129 | 460,154 → 488,070 / 488,062 |
+| First Saved inspection | 1 → 1 | 17 → 133 | 5,825,550 → 133,328 |
+| Warm Saved inspection | 0 → 0 | 0 → 0 | 0 → 0 |
+| Authenticated history list | 10 → 34 | 1 → 1 | 2,847 → 2,847 |
+| Restore review | 10 → 34 | 2 → 2 | 6,754 → 6,754 |
+| Restore commit (same original draw) | 46 → 142 | 85 → 85 | 1,013,767 → 1,013,767 |
+
+These counters count repeated verification as work, not unique content or
+SQLite I/O; no claim about all internal models reconstructed. The authenticated
+cold projection acquired one edition/row in every leg while its closed prefix
+contained 5 events in A versus 29 in B. `inspection_workers.py` can move work
+to separate readers at 24+ events; their ledger counters are **not included**.
+The parent-byte drop and the slow cold B reads are consistent with that code
+path but do not establish worker use or saved CPU. Measure a same-Saved-input
+forced-serial/allowed-worker crossover before tuning that threshold. Main
+Restore's additional 96 header reads for 24 added revisions, with unchanged
+verified blob bytes, is a concrete repeated-lineage profiling target, not a
+license to skip, weaken, or cache authentication across unverified writes.
+Warm inspection stayed near 13 ms and did no new tracked store reads.
+
+The ABBA order checks repeatability but does not remove contention from other
+verification on the host. Timings include the opt-in wrapper; these are
+diagnostics, not speedup or an algorithmic scaling law. CLI replay includes
+process startup. Maximum RSS is per reaped child, not a concurrent tree sum;
+WAL size is a sampled file length, not an actual peak or bytes written. The
+shape still supports a single Main-only Edition. It does not show multiple
+Editions, Phase 10C qualification, FAX/ATP, or post-Restore resimulation parity.

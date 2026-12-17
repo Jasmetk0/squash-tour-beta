@@ -13,7 +13,7 @@ from pathlib import Path
 from tests.api.test_gen2_native_qmain_mixed import _points
 from tests.api.test_gen2_native_qmain_season_campaign import _advance_to
 from tests.support.gen2_http import invoke
-from tests.support.gen2_native_qmain import same_sporting_state
+from tests.support.gen2_native_qmain import players_in, same_sporting_state
 from tests.support.gen2_reviewed_campaign import WINDOWS, ReviewedCampaign, Window
 
 
@@ -63,6 +63,43 @@ def schedule(years, dense, review_eight=False, stagger_two=False):
                      for y, row in enumerate(dates)
                      for week, fixture in zip(row, WINDOWS, strict=True))
     return tuple(Window(y, w.week, w.template) for y in range(years) for w in WINDOWS)
+
+
+def phase_matches(matches, q_week, q_slots, main_week, main_slots, default_week):
+    def position(match):
+        return match.get("week", {"week": default_week})["week"], match["slot"]
+
+    by_stage = {}
+    for stage, week, slots in (
+        ("qualification", q_week, q_slots), ("main", main_week, main_slots),
+    ):
+        for slot in slots:
+            if (week, slot) in by_stage:
+                raise ValueError("Reviewed phase positions overlap")
+            by_stage[week, slot] = stage
+    q_rows, main_rows = [], []
+    for match in matches:
+        target = by_stage[position(match)]
+        (q_rows if target == "qualification" else main_rows).append(match)
+    return q_rows, main_rows
+
+
+def qualifier_witness(window, played):
+    qualifiers = {}
+    for member, entity in window.members():
+        config = entity["payload"]
+        main_week = config["week"]["week"]
+        q_week = config.get("qualification_week", config["week"])["week"]
+        q_slots, main_slots = config["qualification_slots"], config["main_slots"]
+        q_rows, main_rows = phase_matches(played[member.edition_id], q_week, q_slots,
+                                         main_week, main_slots, main_week)
+        q_rounds, main_rounds = member.rounds
+        assert len(q_rows) == sum(q_rounds) and len(main_rows) == sum(main_rounds)
+        assert all(row["rally_count"] > 0 for row in q_rows + main_rows)
+        q_final = {row["winner_player_id"] for row in q_rows if row["slot"] == q_slots[-1]}
+        assert len(q_final) == member.qualifier_spots and q_final <= players_in(main_rows)
+        qualifiers[member.edition_id] = (q_final, len(q_rows), len(main_rows))
+    return qualifiers
 
 
 def main():
@@ -133,7 +170,11 @@ def main():
                 assert not any(key[1] in early_ids for key in _points(current))
                 progress("annual_expiry_verified", season=2, before_week=4, after_week=6,
                          original_awards=len(earlier), current_counted=0)
-        progress("window_saved", season=window.season + 1, week=window.week, match_count=len(ids), **retain(career))
+        qualifier_count = (sum(len(value[0]) for value in qualifier_witness(window, played).values())
+                           if args.stagger_two else None)
+        progress("window_saved", season=window.season + 1, week=window.week, match_count=len(ids),
+                 **({"actual_qualifiers_in_main": qualifier_count} if qualifier_count is not None else {}),
+                 **retain(career))
         if window.week == 52:
             with career.serve() as tour:
                 boundary = _advance_to(tour, window.season + 1, 1)

@@ -131,3 +131,11 @@ For a single generated career with no Gen I migration, see the
 It exercises real Admin HTTP, a ranked Cup, Save, fresh server, Restore and
 standalone replay on short native scenarios. It does not replace this
 controlled migration matrix or release acceptance.
+
+### Generated native full-year diagnostic
+
+See [the W52 evidence and invocation](../../docs/testing/GEN2_NATIVE_YEAR_BENCHMARK.md).
+`native_year` creates a disposable generated Category and plays all six
+admitted Editions through ordinary signed HTTP. `--trace` partitions measured
+request CPU; `--segmented` reopens the exact Saved state at bounded intervals.
+Neither flag changes a shipping default or accepts an existing career path.

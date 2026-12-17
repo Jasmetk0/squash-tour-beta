@@ -1,0 +1,23 @@
+{
+  "schema": "gen2.native-year.partial.v1",
+  "status": "blocked_server_connection_lost",
+  "runtime_baseline": "f773910352d5a2ff9e6bb7f7b4610bde6ee1820c",
+  "source_commit": "0bae702b1cc473603a073222f556ccd0a2418232",
+  "generated_players": 1000,
+  "phase": "single_instrumented_play_process",
+  "qualified_cohorts_completed": [4, 20],
+  "actual_matches_verified_before_loss": 24,
+  "last_verified_save": {
+    "elapsed_s": 138.466,
+    "revision": "gen2-saved-fcde56ab28a046e7a9c404e540cfc91c"
+  },
+  "failure": "http.client.RemoteDisconnected: Remote end closed connection without response during Execute in the later S1 advance, before the W51 cohort",
+  "exit_code": null,
+  "completed_season": false,
+  "anchor_free_replay": false,
+  "total_wall_s": null,
+  "total_cpu_s": null,
+  "peak_rss_kib": null,
+  "causal_diagnosis": "Unknown. Several independent processes were active on this shared host; available memory was about 1.2 GiB at a nearby observation. This is correlated environment evidence, not an OOM/signalling diagnosis. The original process/log capture did not retain the failing PID outcome.",
+  "diagnostic_follow_up": "Failed-measurement log capture plus optional exact verified reopening every 10–12 weeks added. A fresh 1,000-player full year was not accepted by this test."
+}

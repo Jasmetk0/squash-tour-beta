@@ -140,13 +140,13 @@ def same_sporting_state(actual, expected):
         assert actual[field] == expected[field], field
 
 
-def complete_match_hashes(career, head, match_ids, *, branch=None):
+def complete_match_hashes(career, head, match_ids, *, branch=None, timeout=120):
     """Cold separate-process inspection of full match records in a generated store."""
     assert match_ids and len(set(match_ids)) == len(match_ids)
     answer = subprocess.run(
         [sys.executable, "-m", __name__, str(career.database), career.run, branch or career.source,
          head, *match_ids],
-        text=True, capture_output=True, check=True, timeout=120,
+        text=True, capture_output=True, check=True, timeout=timeout,
     )
     return json.loads(answer.stdout)
 

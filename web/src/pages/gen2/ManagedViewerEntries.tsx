@@ -4,16 +4,19 @@ import {Link, useParams, useSearchParams} from 'react-router-dom'
 import {record} from '../../api/gen2Managed'
 import {LanguageProvider, useLanguage} from '../../i18n/LanguageContext'
 
-type Selection = {revision?:string; edition?:string; offset:number; view?:'ranking'|'ranking-history'|'entry-history'; before?:string}
+type Selection = {revision?:string; edition?:string; offset:number; view?:'ranking'|'ranking-history'|'entry-history'|'edition-scores'; before?:string}
 type Position = {season_index:number; week:number; slot:number; draw_outcome: 'drawn'|'insufficient_applications'|null}
 type Edition = Position & {edition_id:string; name:string}
 type Application = {player_id:string; display_name:string|null; origin:'main'|'qualification'; status:'provisional'|'confirmed'}
 type RankingRow = {player_id:string; display_name:string|null; rank:number; points:number}
 type RankingWeek = Pick<Position,'season_index'|'week'>
 type PublicationLink = RankingWeek & {revision:string; slot:number}
+type Score = RankingWeek & {slot:number; player_a_id:string; player_b_id:string; winner_player_id:string;
+  player_a_name:string|null; player_b_name:string|null;games_a:number;games_b:number;retired:boolean}
 type View = {revision:string; next:number|null} & (
   {kind:'editions'; rows:Edition[]} |
   {kind:'ranking'; week:RankingWeek|null; rows:RankingRow[]} |
+  {kind:'edition-scores'; confirmed:boolean; rows:Score[]} |
   {kind:'ranking-history'|'entry-history'; before:string|null; limited:boolean; rows:PublicationLink[]} |
   {kind:'applications'; publication:Position|null; rows:Application[]}
 )
@@ -33,8 +36,8 @@ function selection(params:URLSearchParams):Selection {
   const view = params.get('view') ?? undefined
   const before = params.get('before_revision_id') ?? undefined
   const history = view === 'ranking-history' || view === 'entry-history'
-  if (view !== undefined && view !== 'ranking' && !history) throw new Error()
-  if ((view === 'entry-history' && edition === undefined)
+  if (view !== undefined && view !== 'ranking' && view !== 'edition-scores' && !history) throw new Error()
+  if (((view === 'entry-history' || view === 'edition-scores') && edition === undefined)
       || ((view === 'ranking' || view === 'ranking-history') && edition !== undefined)) throw new Error()
   if ((history && params.has('offset'))
       || (before !== undefined && (!history || revision === undefined || !id.test(before)))) throw new Error()
@@ -95,12 +98,29 @@ async function load(run:string, chosen:Selection, signal:AbortSignal):Promise<Vi
         || (next !== null && rows[rows.length-1]?.revision !== next)) throw new Error()
     return {revision:value.revision_id,next:null,kind:type,before:next,limited:value.history_limited,rows}
   }
-  if ((type === 'entries' && value.edition_id !== (chosen.edition ?? null)) || value.offset !== chosen.offset
+  if (((type === 'entries' || type === 'edition-scores') && value.edition_id !== (chosen.edition ?? null)) || value.offset !== chosen.offset
       || value.rows.length > 30 || !integer(value.total_rows)) throw new Error()
   const end = chosen.offset + value.rows.length
   const next = end < value.total_rows ? end : null
   if (value.total_rows < end || (next !== null && !value.rows.length) || value.next_offset !== next) throw new Error()
   const common = {revision:value.revision_id, next}
+  if (type === 'edition-scores') {
+    if (typeof value.confirmed !== 'boolean' || (!value.confirmed && value.total_rows !== 0) || value.rows.length > 8) throw new Error()
+    const rows = value.rows.map((row:unknown):Score => {
+      if (!record(row) || !integer(row.season_index) || row.season_index < 0 || !integer(row.week) || row.week < 1
+          || !integer(row.slot) || row.slot < 1 || typeof row.player_a_id !== 'string'
+          || typeof row.player_b_id !== 'string' || row.player_a_id === row.player_b_id
+          || (row.winner_player_id !== row.player_a_id && row.winner_player_id !== row.player_b_id)
+          || (row.player_a_name !== null && typeof row.player_a_name !== 'string')
+          || (row.player_b_name !== null && typeof row.player_b_name !== 'string')
+          || !integer(row.games_a) || row.games_a < 0 || !integer(row.games_b) || row.games_b < 0
+          || typeof row.retired !== 'boolean') throw new Error()
+      return {season_index:row.season_index,week:row.week,slot:row.slot,player_a_id:row.player_a_id,
+        player_b_id:row.player_b_id,winner_player_id:row.winner_player_id,player_a_name:row.player_a_name,
+        player_b_name:row.player_b_name,games_a:row.games_a,games_b:row.games_b,retired:row.retired}
+    })
+    return {...common,kind:'edition-scores',confirmed:value.confirmed,rows}
+  }
   if (type === 'ranking') {
     const week = value.ranking_week
     let published:RankingWeek|null = null
@@ -161,7 +181,9 @@ function Entries({run,chosen}: {run:string; chosen:Selection}):JSX.Element {
   const whenever = (p:Pick<Position,'season_index'|'week'|'slot'>) => `S${p.season_index+1} W${p.week} · slot ${p.slot}`
   const draw = (p:Position) => p.draw_outcome === 'drawn' ? (cs ? 'Los zveřejněn' : 'Draw published')
     : p.draw_outcome === 'insufficient_applications' ? (cs ? 'Nedostatek přihlášek' : 'Insufficient entries') : null
-  if (unavailable) return <p role="alert">{mode && mode !== 'entry-history'
+  if (unavailable) return <p role="alert">{mode === 'edition-scores'
+    ? (cs ? 'Uložené výsledky nejsou dostupné.' : 'The Saved scores are unavailable.')
+    : mode && mode !== 'entry-history'
     ? (cs ? 'Uložený žebříček není dostupný.' : 'The Saved ranking is unavailable.')
     : (cs ? 'Uložený přehled přihlášek není dostupný.' : 'The Saved Entry view is unavailable.')}</p>
   if (!view) return <p role="status">{cs ? 'Načítám zveřejněná data…' : 'Loading published data…'}</p>
@@ -174,7 +196,7 @@ function Entries({run,chosen}: {run:string; chosen:Selection}):JSX.Element {
         {cs ? 'Historie žebříčku' : 'Ranking history'}</Link></>}
     </nav>
     <p>{cs ? 'Uložená revize' : 'Saved revision'}: <code>{view.revision}</code></p>
-    <p><Link to={base+query({view:mode,edition:mode === 'entry-history' ? edition : undefined,offset:0})}>{cs ? 'Nejnovější uložený přehled' : 'Latest Saved overview'}</Link>{' · '}
+    <p><Link to={base+query({view:mode,edition:mode === 'entry-history' || mode === 'edition-scores' ? edition : undefined,offset:0})}>{cs ? 'Nejnovější uložený přehled' : 'Latest Saved overview'}</Link>{' · '}
       <Link to={base+query({...chosen,revision:view.revision})}>{cs ? 'Odkaz na tuto revizi' : 'Link to this revision'}</Link></p>
     {!mode && !view.rows.length && <p>{cs ? 'Žádné zveřejněné přihlášky.' : 'No published entries.'}</p>}
     {view.kind === 'editions'
@@ -210,12 +232,31 @@ function Entries({run,chosen}: {run:string; chosen:Selection}):JSX.Element {
               <td>{row.display_name || row.player_id}</td><td>{row.points}</td></tr>)}</tbody>
           </table> : <p>{cs ? 'Žádné zveřejněné pozice.' : 'No published ranking positions.'}</p>}
         </>
+      : view.kind === 'edition-scores' ? <>
+        <h2>{cs ? 'Výsledky turnaje' : 'Edition scores'}</h2>
+        <p><Link to={base+query({...pinned,edition})}>
+          {cs ? 'Přihlášky v této revizi' : 'Entries in this revision'}</Link></p>
+        {!view.confirmed ? <p>{cs ? 'V této revizi ještě nejsou potvrzené výsledky.' : 'No confirmed results in this revision.'}</p>
+          : view.rows.length ? <table>
+            <thead><tr><th scope="col">{cs ? 'Termín' : 'When'}</th><th scope="col">{cs ? 'Hráči' : 'Players'}</th>
+              <th scope="col">{cs ? 'Gemy' : 'Games'}</th><th scope="col">{cs ? 'Vítěz' : 'Winner'}</th></tr></thead>
+            <tbody>{view.rows.map((row,i) => <tr key={offset+i}>
+              <td>{whenever(row)}</td>
+              <td>{row.player_a_name || row.player_a_id} · {row.player_b_name || row.player_b_id}</td>
+              <td>{row.games_a} – {row.games_b}{row.retired && (cs ? ' (skreč)' : ' (retired)')}</td>
+              <td>{row.winner_player_id === row.player_a_id ? row.player_a_name || row.player_a_id
+                : row.player_b_name || row.player_b_id}</td>
+            </tr>)}</tbody>
+          </table> : <p>{cs ? 'Žádné odehrané zápasy.' : 'No played matches.'}</p>}
+      </>
       : view.kind === 'applications' ? <>
         <p><Link to={base+query(pinned)}>{cs ? 'Turnaje v této revizi' : 'Editions in this revision'}</Link></p>
         {view.publication && <>
           <p>{cs ? 'Zveřejněno' : 'Published'}: {whenever(view.publication)}{draw(view.publication) && <> · {draw(view.publication)}</>}</p>
           <p><Link to={base+query({...pinned,edition,view:'entry-history'})}>
-            {cs ? 'Historie přihlášek' : 'Entry history'}</Link></p>
+            {cs ? 'Historie přihlášek' : 'Entry history'}</Link>
+            {view.publication.draw_outcome === 'drawn' && <> · <Link to={base+query({...pinned,edition,view:'edition-scores'})}>
+              {cs ? 'Výsledky turnaje' : 'Edition scores'}</Link></>}</p>
         </>}
         <ul>{view.rows.map(row => <li key={row.player_id}>{row.display_name || row.player_id} · {
           row.origin === 'main' ? (cs ? 'Hlavní část' : 'Main') : (cs ? 'Kvalifikace' : 'Qualification')
@@ -232,17 +273,18 @@ function Page():JSX.Element {
   const [params] = useSearchParams()
   const cs = useLanguage().language === 'cs'
   let entries:JSX.Element
-  let ranking = false
+  let heading:Selection['view']
   try {
     if (!id.test(run)) throw new Error()
     const chosen = selection(params)
-    ranking = chosen.view === 'ranking' || chosen.view === 'ranking-history'
+    heading = chosen.view
     entries = <Entries key={run+query(chosen)} run={run} chosen={chosen} />
   } catch {
     entries = <p role="alert">{cs ? 'Neplatný veřejný přehled.' : 'Invalid public Entry view.'}</p>
   }
   return <main className="panel">
-    <h1>{ranking ? (cs ? 'Viewer Gen II: žebříček' : 'Gen II Viewer: ranking')
+    <h1>{heading === 'edition-scores' ? (cs ? 'Viewer Gen II: výsledky' : 'Gen II Viewer: scores')
+      : heading === 'ranking' || heading === 'ranking-history' ? (cs ? 'Viewer Gen II: žebříček' : 'Gen II Viewer: ranking')
       : (cs ? 'Viewer Gen II: přihlášky' : 'Gen II Viewer: entries')}</h1>
     <p>{cs ? 'Experimentální přehled pouze ke čtení.' : 'Experimental read-only view.'}</p>
     {entries}

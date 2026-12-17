@@ -72,6 +72,19 @@ same anchored revision and must itself be an actual publication for the chosen
 Edition. This is not a timeline for unsaved, post-draw Admin overrides or
 arbitrary package formats.
 
+A published draw offers **Edition scores**. Its API is
+`GET /viewer/gen2/runs/{run_id}/edition-scores?edition_id={edition_id}` and it
+accepts the same explicit Saved revision plus an offset/limit (eight rows max).
+A draw by itself is not a result; the Edition must have a confirmed **Saved**
+result. The existing verified Edition projection binds the result to the
+original draw, and the authenticated accepted match in its actual GlobalSlot
+binds the two participants, winner, play Week and slot. The page shows games
+won and, if recorded, a sporting retirement marker without cause. It never
+builds a score from a walkover, a planned match or an unfinished Edition. It
+does not return match IDs, replay, rally details, seeds, Health, internal
+attributes, or scoring inputs. The page is intentionally narrower than the
+general Scores product defined in Master §§6.3, 7.2 and 23.9.
+
 The registered opening Branch must match the Viewer Branch in the authenticated
 current Saved payload. A different Viewer pointer fails closed rather than
 letting the registry choose a different timeline silently. The isolated pilot

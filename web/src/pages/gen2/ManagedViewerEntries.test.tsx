@@ -93,3 +93,44 @@ it('opens an Entry publication within the selected Edition and keeps the slot di
   expect(await screen.findByText(/Historic player · Main · Provisional/)).toBeInTheDocument()
   expect(net).toHaveBeenLastCalledWith(base+'/entries?revision_id=first-entry&edition_id=synthetic-a',expect.anything())
 })
+
+it('renders only the selected Saved score and pins pagination', async () => {
+  const net = vi.fn((url:string) => {
+    const {pathname,searchParams} = new URL(url,'http://127.0.0.1')
+    expect(searchParams.get('edition_id')).toBe('synthetic-a')
+    const rev = searchParams.get('revision_id') ?? 'current-rev'
+    if (pathname.endsWith('/entries')) {
+      return json({...scope,schema_version:'gen2_managed_viewer_entries.v1',revision_id:rev,
+        edition_id:'synthetic-a',publication:{season_index:0,week:5,slot:2,draw_outcome:'drawn'},
+        offset:0,next_offset:null,total_rows:1,
+        rows:[{player_id:'p1',display_name:'Historic One',origin:'main',status:'confirmed'}]})
+    }
+    const completed = !searchParams.get('offset')
+    return json({...scope,schema_version:'gen2_managed_viewer_edition_scores.v1',revision_id:rev,edition_id:'synthetic-a',
+      confirmed:true,offset:completed ? 0 : 1,next_offset:completed ? 1 : null,total_rows:2,
+      rows:[{season_index:0,week:9,slot:completed ? 7 : 12,player_a_id:'p1',player_b_id:'p2',
+        winner_player_id:completed ? 'p1' : 'p2',player_a_name:'Historic One',player_b_name:'Historic Two',
+        games_a:completed ? 3 : 1,games_b:completed ? 2 : 3,retired:false,
+        hidden_health:'must never appear',match_id:'internal proof only'}]})
+  })
+  vi.stubGlobal('fetch',net)
+  page('?edition_id=synthetic-a&revision_id=current-rev')
+  await userEvent.click(await screen.findByRole('link',{name:'Edition scores'}))
+  expect(await screen.findByRole('cell',{name:'3 – 2'})).toBeInTheDocument()
+  expect(screen.getByRole('cell',{name:'Historic One'})).toBeInTheDocument()
+  expect(screen.queryByText('must never appear')).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('link',{name:'Next page'}))
+  expect(await screen.findByRole('cell',{name:'1 – 3'})).toBeInTheDocument()
+  expect(screen.queryByRole('cell',{name:'3 – 2'})).not.toBeInTheDocument()
+  expect(net).toHaveBeenLastCalledWith(base+'/edition-scores?revision_id=current-rev&edition_id=synthetic-a&offset=1',
+    expect.objectContaining({cache:'no-store'}))
+})
+
+it('does not present a draw or an unconfirmed revision as a completed score', async () => {
+  vi.stubGlobal('fetch',vi.fn(() => json({...scope,schema_version:'gen2_managed_viewer_edition_scores.v1',
+    edition_id:'synthetic-a',revision_id:'before-confirmation',confirmed:false,offset:0,
+    next_offset:null,total_rows:0,rows:[]})))
+  page('?view=edition-scores&edition_id=synthetic-a&revision_id=before-confirmation')
+  expect(await screen.findByText('No confirmed results in this revision.')).toBeInTheDocument()
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+})

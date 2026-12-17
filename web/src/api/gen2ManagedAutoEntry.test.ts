@@ -49,10 +49,14 @@ it('summarizes signed portfolio application origins without exposing per-player 
   expect(() => readPortfolio({edition_lists:[row],saved_slot:[6,9]})).toThrow('Invalid authenticated Entry')
 })
 
-it('accepts version 2 decide only and authenticates Admin-only cutoff notices', () => {
+it('accepts versioned forecast decide only and authenticates Admin-only cutoff notices', () => {
   const cmd = {edition_id:'entry-portfolio',stage:'decide',command_id:'native-portfolio:decide:4:2',
     data:{schema_version:'native_entry_portfolio_slot.v2',stage:'decide',ordinal:2,edition_id:null}}
   expect(readPendingPortfolioEntry(cmd,4)?.data).toEqual(cmd.data)
+  const publicOnly = {...cmd,data:{...cmd.data,schema_version:'native_entry_portfolio_slot.v3'}}
+  expect(readPendingPortfolioEntry(publicOnly,4)?.data).toEqual(publicOnly.data)
+  expect(() => readPendingPortfolioEntry({...publicOnly,stage:'schedule',command_id:'native-portfolio:schedule:4:1',
+    data:{...publicOnly.data,stage:'schedule',ordinal:1}},4)).toThrow('exact Run position')
   expect(() => readPendingPortfolioEntry({...cmd,stage:'schedule',command_id:'native-portfolio:schedule:4:1',
     data:{...cmd.data,stage:'schedule',ordinal:1}},4)).toThrow('exact Run position')
   const editions = ['synthetic-a','synthetic-b']

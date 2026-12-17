@@ -31,6 +31,10 @@ try {
   await click('Generated native portfolio A')
   await visible('Editions in this revision')
   assert.equal(await expr(() => new URLSearchParams(location.search).get('revision_id')), latest)
+  await click('Edition scores')
+  await visible('No confirmed results in this revision.')
+  assert.equal(await expr(() => new URLSearchParams(location.search).get('revision_id')), latest)
+  await click('Entries in this revision')
   await click('Editions in this revision')
   await visible('Generated native portfolio B')
   await browser.navigate(`${origin}${viewer}?revision_id=${historic}`)
@@ -61,6 +65,7 @@ try {
   await visible('The Saved Entry view is unavailable.')
   assert.equal(await expr(() => document.body.innerText.includes('Provisional')), false)
   assert.ok(requests.some(r => r.path === viewer + '/entries'))
+  assert.ok(requests.some(r => r.path === viewer + '/edition-scores'))
   assert.ok(requests.every(r => r.method === 'GET'))
   console.log(JSON.stringify({latest,historic,writes:0}))
 } finally {

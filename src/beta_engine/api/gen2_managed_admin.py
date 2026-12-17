@@ -34,6 +34,10 @@ from beta_engine.api.gen2_managed_viewer import (
     viewer_ranking,
     viewer_ranking_history,
 )
+from beta_engine.api.gen2_managed_viewer_results import (
+    parse_edition_score_options,
+    viewer_edition_scores,
+)
 from beta_engine.api.gen2_manual_admin import manual_branch_verified, manual_directory
 from beta_engine.application.calendar_tour_service import CalendarTourCommit
 from beta_engine.domain.run_containers import RUN_DISPLAY_NAME_MAX_LENGTH
@@ -241,6 +245,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
     @app.get("/viewer/gen2/runs/{run_id}/ranking")
     @app.get("/viewer/gen2/runs/{run_id}/ranking-history")
     @app.get("/viewer/gen2/runs/{run_id}/entry-history")
+    @app.get("/viewer/gen2/runs/{run_id}/edition-scores")
     async def read_viewer_publication(run_id: str, request: Request):
         if not re.fullmatch(ID, run_id):
             raise HTTPException(404)
@@ -249,6 +254,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
             "ranking": (parse_ranking_options, viewer_ranking),
             "ranking-history": (parse_ranking_history_options, viewer_ranking_history),
             "entry-history": (parse_entry_history_options, viewer_entry_history),
+            "edition-scores": (parse_edition_score_options, viewer_edition_scores),
         }[request.url.path.rsplit("/", 1)[-1]]
         try:
             options = parser(request.query_params)

@@ -194,8 +194,30 @@ def test_chromium_viewer_catalog_link_scope_and_historical_pages_are_read_only(t
 def test_actual_ranking_is_paginated_and_never_uses_future_awards(tmp_path):
     root = tmp_path / "owned"
     run, tour, first, before_matches, _, _ = build_case(root)
-    with serve_managed(root) as (_, base, __):
-        complete = invoke(base, run, before_matches, budget=30, target=9,
+    with serve_managed(root) as (client, base, _):
+        pending = invoke(base, run, before_matches, budget=30, target=9,
+                         flags=("--execute-reviewed",), expected=2)
+        assert pending["reason"] == "result_confirmation_required"
+        delayed = pending["edition_id"]
+        score_url = f"/viewer/gen2/runs/{run['run_id']}/edition-scores?edition_id={delayed}"
+        before_confirmation = pending["saved_head"]
+        early_score = call(client, "GET", score_url, 200).json()
+        assert early_score["confirmed"] is False and early_score["rows"] == []
+
+        current = call(client, "GET", tour, 200)
+        confirm = command_for(current.json(), ("confirm-result", delayed, {}, None), 231, pending["ordinal"])
+        review = call(client, "POST", tour + "/preview", 200, data=confirm, snapshot=current.headers[TOKEN]).json()
+        executed = call(client, "POST", tour + "/execute", 201, snapshot=current.headers[TOKEN], data={
+            "command": confirm, "expected_preview_fingerprint": review["preview_fingerprint"],
+            "explicit_confirmation": True,
+        })
+        draft = call(client, "GET", tour, 200).json()
+        assert not draft["saved"] and call(client, "GET", score_url, 200).json() == early_score
+        confirmed = call(client, "POST", tour + "/save", 201, data=save_request(draft),
+                         snapshot=executed.headers[TOKEN]).json()["saved_revision"]["revision_id"]
+        assert call(client, "GET", score_url, 200).json()["confirmed"] is True
+
+        complete = invoke(base, run, confirmed, budget=30, target=9,
                           flags=("--execute-reviewed", "--confirm-results"))
         assert complete["reason"] == "target_reached"
         latest = complete["saved_head"]
@@ -215,6 +237,24 @@ def test_actual_ranking_is_paginated_and_never_uses_future_awards(tmp_path):
         assert authority["rows"] == saved["rows"]
         viewer = route.removesuffix("/ranking")
         entry = viewer + "/entry-history"
+        scores = call(client, "GET", f"{score_url}&revision_id={latest}", 200).json()
+        assert scores["confirmed"] and scores["edition_id"] == delayed and scores["revision_id"] == latest
+        assert scores["viewer_branch_id"] == run["branch_id"]
+        assert len(scores["rows"]) == scores["total_rows"] == 6 and scores["next_offset"] is None
+        admin = call(client, "GET", f"{tour}/saved-revisions/{latest}/sport-history?kind=matches&edition_id={delayed}",
+                     200).json()
+        for row, proof in zip(scores["rows"], admin["rows"], strict=True):
+            detail, = call(client, "GET", f"{tour}/saved-revisions/{latest}/match-details?match_id={proof['match_id']}",
+                           200).json()["matches"]
+            assert set(row) == {"season_index", "week", "slot", "player_a_id", "player_b_id",
+                                "winner_player_id", "player_a_name", "player_b_name", "games_a", "games_b", "retired"}
+            assert row["games_a"] == detail["sets_a"] and row["games_b"] == detail["sets_b"]
+            assert row["slot"] == proof["slot"] and row["week"] == detail["week"]
+            assert row["winner_player_id"] == proof["winner_player_id"] and not row["retired"]
+        assert call(client, "GET", f"{score_url}&revision_id={before_confirmation}", 200).json() == early_score
+        part = call(client, "GET", f"{score_url}&revision_id={latest}&offset=1&limit=1", 200).json()
+        assert part["rows"] == scores["rows"][1:2] and part["next_offset"] == 2
+        call(client, "GET", f"{score_url}&limit=9", 422)
         a = call(client, "GET", f"{entry}?edition_id={A}&limit=1", 200).json()
         link, = a["rows"]
         assert link["week"] == 5 and link["slot"] == 2 and a["revision_id"] == latest
@@ -264,3 +304,12 @@ def test_actual_ranking_is_paginated_and_never_uses_future_awards(tmp_path):
             assert pinned["rows"] == saved["rows"][i:i+1]
             assert pinned["next_offset"] == i + 1
         assert _saved_bytes(root) == before
+
+        restored_path = f"{tour}/saved-revisions/{before_confirmation}"
+        view = call(client, "GET", tour, 200)
+        review = call(client, "GET", restored_path + "/restore-preflight", 200).json()["review"]
+        restored = call(client, "POST", restored_path + "/restore", 201, snapshot=view.headers[TOKEN], data={
+            **review, "explicit_confirmation": True,
+        }).json()["saved_revision"]["revision_id"]
+        assert call(client, "GET", score_url, 200).json() == {**early_score, "revision_id": restored}
+        call(client, "GET", f"{score_url}&revision_id={confirmed}", 404)

@@ -283,3 +283,55 @@ its own measured harness; no real FAX/ATP claim.
   This is the validator component, not a 35% runtime, replay or
   season speedup. Input and read-only copies were unchanged; no
   schema, persisted bytes, or ranking policy change.
+
+### 23:57 Prague · verified two complete seasons and staged sports consolidation
+
+- [Two completed synthetic W52 seasons](https://github.com/Jasmetk0/squash-tour-beta/commit/03fb0d6f6629ccab1c1e80da5af1cc485288e391):
+  128 players, eight actual Editions, 60 matches, 3,144 rallies,
+  12 qualification feeds, 68 ranking award rows, 17 at each season
+  finale. At S2 W10 old W9 ranking contributions expired without losing
+  signed results; S1 W52 still counted at that point. At S3 W1 the
+  terminal fresh read retained both completed seasons and original S1
+  sport history without keeping expired S1 points live. The actual
+  S3 W1 cold boundary needed 9.975 s; independent 185-command
+  anchor-free audit needed 132.030 s and reproduced the exact head.
+  Total 1,108.809 s, aggregate sampled process RSS 1,167,568 KiB,
+  final SQLite 31,367,168 B. This is a fixed synthetic calendar,
+  not historical ATP or a large production FAX season.
+- **Native worker-cap diagnostic (unchanged defaults):** on the
+  byte-identical 1,000-player terminal synthetic Save, real fresh
+  loopback Native HTTP cap ABBA 1/2/2/1 actually used two workers in
+  both parallel legs. Median cold full GET **11.756→8.625 s** (−26.6%),
+  with full process CPU **11.56→11.76 s** (+1.7%). Exact full DTO SHA-256
+  across all cold and warm GETs
+  `3cb9d21cc99602ed0b7031d220a9b812a34b3b7b4ad5726b75d7708002c60875`.
+  Parallel process-tree RAM could not be observed; parent RSS alone
+  cannot establish a saving. Two observations each; do not infer an
+  optimal default or combine this with the separately measured startup.
+- [Public-only optional Entry forecast](https://github.com/Jasmetk0/squash-tour-beta/commit/ad3e6f9a90787e2d678ba514fabc291be10cf6da):
+  new version takes only published ranks, announcement capacities and
+  exact earlier public Entry membership. With unknown NR order, a result
+  counts only if every possible hidden ordering yields the same outcome;
+  any ambiguous scenario leaves that candidate's rate unknown. Both old
+  and new actual native forecast careers played and published results,
+  reopened and replayed; 15 backend and five focused frontend checks
+  passed on the isolated policy. No chosen defaults or actual ranking
+  priority were changed.
+- **Viewer scores:** confirmed Saved native Edition exposes only two
+  played participants, winner, exact Week/Slot, game totals and a sporting
+  retirement marker, never cause/Health, rally data or internal match IDs.
+  The exact leaf passed real HTTP parity for six played matches against
+  Admin (66.15 s), cold historic/Restore negatives, six focused frontend
+  cases, build, and real Chromium (27.07 s, GET only and no SQLite/WAL
+  change). The consolidated follow-up rejects any incomplete authoritative
+  score instead of filling in synthetic zero.
+- **Consolidation:** combined verified product, Scores, public-only
+  forecast and initial synthetic WC/RWC while preserving their
+  source checkpoints. Explicitly refuse combined forecast and WC/RWC in
+  the same pilot Package until public availability and capacity semantics
+  are specified. The bulk 54 focused controls passed (including the
+  shared FAX bracket/draw path), two initial-WC configuration controls
+  passed, and complete current-tree live/browser acceptance follows
+  after the controlled density measurement. Detached post-Draw
+  activation, independent owner integration and release acceptance
+  remain separate.

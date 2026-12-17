@@ -56,9 +56,10 @@ def json_sha(value):
 
 
 class Measurement:
-    def __init__(self, path, *, profile_ledger=False):
+    def __init__(self, path, *, profile_ledger=False, own_process_group=False):
         self.path = path
         self.profile_ledger = profile_ledger
+        self.own_process_group = own_process_group
         self.operations = []
         self.storage = []
         self.servers = []
@@ -102,7 +103,7 @@ class Measurement:
         return self.perform(op, run)
 
     @contextmanager
-    def server(self, owner, phase):
+    def server(self, owner, phase, *, return_process=False):
         # The existing HTTP transport and free-port helper also drive this benchmark.
         # We own the process here so resource counters can be read for the exact PID.
         port = _free_port()
@@ -115,7 +116,10 @@ class Measurement:
                 if self.profile_ledger and phase == "restart"
                 else invoke("serve", self.path, "--port", port, *owner)
             )
-            child = subprocess.Popen(cli, env=self.env, cwd=ROOT, stdout=logs, stderr=subprocess.STDOUT)
+            child = subprocess.Popen(
+                cli, env=self.env, cwd=ROOT, stdout=logs, stderr=subprocess.STDOUT,
+                start_new_session=self.own_process_group,
+            )
             try:
                 until = start + 40
                 while time.perf_counter() < until and child.poll() is None:
@@ -135,7 +139,7 @@ class Measurement:
                     operation="server_ready", phase=phase, wall_s=round(time.perf_counter() - start, 6),
                     client_cpu_s=None, reaped_child_cpu_s=0.0, live_server_cpu_s=round(process_cpu(child.pid), 6),
                 ))
-                yield base, child.pid
+                yield base, child if return_process else child.pid
             finally:
                 if child.poll() is None:
                     # Read the kernel high-water mark with the owned server still live.

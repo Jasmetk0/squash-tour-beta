@@ -1,0 +1,477 @@
+{
+  "schema": "gen2.native-reader-density.v1",
+  "generated_players": 32,
+  "cases": [
+    {
+      "name": "sparse",
+      "week": {
+        "calendar": {
+          "weeks_per_year": 52,
+          "season_start_year_week": 1,
+          "start_year": 2030,
+          "season_count": 3,
+          "schema_version": "run_calendar.v1"
+        },
+        "season_index": 1,
+        "week": 6
+      },
+      "fixture": {
+        "blobs": 60,
+        "recompressed": 59,
+        "bytes_before": 2851205,
+        "bytes_after": 989934,
+        "events": 59,
+        "editions": 1,
+        "head": "gen2-saved-0395fb66039f42f98d2fce1e8353cb6b"
+      },
+      "audit": {
+        "revisions": 63,
+        "steps": 65,
+        "head": "gen2-saved-0395fb66039f42f98d2fce1e8353cb6b",
+        "started_at": "saved-revision-177649884d26a705bca6bc08d2bcf20f",
+        "anchor": "not-used"
+      },
+      "matches": 7,
+      "rallies": 371,
+      "editions": 1,
+      "completed_seasons": [
+        0
+      ],
+      "sqlite_bytes_before_compaction": 5545984,
+      "sqlite_bytes": 5554176,
+      "match_evidence_sha256": "49bc2f890182f3f5a9190477becdd43c61b3a4eeb5d29b49f674de05b0473b4b",
+      "ranking_rows_sha256": "8d1c43d4132affbba5490e1d363c91940b6b95dd6b655a7050e4aaffe07a3bfa",
+      "sqlite_sha256": "1d4f1fffb22495557695d8b5b194de9fe7af894bc9aac53202a5359fc4ff82de",
+      "l5": {
+        "blobs": 1086,
+        "blob_body_bytes": 2609318,
+        "revisions": 64,
+        "index_rows": 79
+      },
+      "trials": [
+        {
+          "cap": 1,
+          "fixture_sha256": "1d4f1fffb22495557695d8b5b194de9fe7af894bc9aac53202a5359fc4ff82de",
+          "projection_sha256": "22b11497f14e424bbd0714b6a4d5c9a59ed958be0a25b911913d4b52b5dddf42",
+          "ready_wall_s": 2.55849,
+          "cold_wall_s": 0.9348,
+          "warm_wall_s": 0.011898,
+          "cold_client_cpu_s": 0.035421,
+          "cold_main_cpu_s": 0.93,
+          "cold_reaped_children_cpu_s": 0.0,
+          "sampled_main_rss_kib": 218964,
+          "sampled_tree_rss_kib": 218964,
+          "observed_live_descendants": 0,
+          "rss_samples": 45,
+          "rss_coverage": "sampled",
+          "cold_server_waited_io": {
+            "cancelled_write_bytes": 0,
+            "rchar": 1689929,
+            "read_bytes": 4096,
+            "syscr": 384,
+            "syscw": 5,
+            "wchar": 56346,
+            "write_bytes": 0
+          },
+          "workers": [],
+          "projection": {
+            "editions": 1,
+            "events": 59,
+            "rows": 1
+          },
+          "parent_ledger_counters": {
+            "blobs_read": 287,
+            "blobs_written": 0,
+            "bloom_positive": 0,
+            "bytes_read": 19388414,
+            "bytes_written": 0,
+            "headers_read": 1,
+            "index_hits": 0,
+            "index_misses": 0,
+            "scans": 0,
+            "segments_loaded": 0
+          }
+        },
+        {
+          "cap": 4,
+          "fixture_sha256": "1d4f1fffb22495557695d8b5b194de9fe7af894bc9aac53202a5359fc4ff82de",
+          "projection_sha256": "22b11497f14e424bbd0714b6a4d5c9a59ed958be0a25b911913d4b52b5dddf42",
+          "ready_wall_s": 2.143149,
+          "cold_wall_s": 2.191958,
+          "warm_wall_s": 0.010107,
+          "cold_client_cpu_s": 0.080611,
+          "cold_main_cpu_s": 0.07,
+          "cold_reaped_children_cpu_s": 4.8,
+          "sampled_main_rss_kib": 151392,
+          "sampled_tree_rss_kib": 459336,
+          "observed_live_descendants": 4,
+          "rss_samples": 105,
+          "rss_coverage": "sampled",
+          "cold_server_waited_io": {
+            "cancelled_write_bytes": 0,
+            "rchar": 30735865,
+            "read_bytes": 86016,
+            "syscr": 3767,
+            "syscw": 210,
+            "wchar": 112500,
+            "write_bytes": 0
+          },
+          "workers": [
+            {
+              "requested": 3,
+              "actual": 3,
+              "segments": 56,
+              "complete": true
+            }
+          ],
+          "projection": {
+            "editions": 1,
+            "events": 59,
+            "rows": 1
+          },
+          "parent_ledger_counters": {
+            "blobs_read": 283,
+            "blobs_written": 0,
+            "bloom_positive": 0,
+            "bytes_read": 246858,
+            "bytes_written": 0,
+            "headers_read": 1,
+            "index_hits": 0,
+            "index_misses": 0,
+            "scans": 0,
+            "segments_loaded": 0
+          }
+        },
+        {
+          "cap": 4,
+          "fixture_sha256": "1d4f1fffb22495557695d8b5b194de9fe7af894bc9aac53202a5359fc4ff82de",
+          "projection_sha256": "22b11497f14e424bbd0714b6a4d5c9a59ed958be0a25b911913d4b52b5dddf42",
+          "ready_wall_s": 2.250367,
+          "cold_wall_s": 1.758455,
+          "warm_wall_s": 0.011999,
+          "cold_client_cpu_s": 0.065458,
+          "cold_main_cpu_s": 0.07,
+          "cold_reaped_children_cpu_s": 3.84,
+          "sampled_main_rss_kib": 152148,
+          "sampled_tree_rss_kib": 462580,
+          "observed_live_descendants": 4,
+          "rss_samples": 85,
+          "rss_coverage": "sampled",
+          "cold_server_waited_io": {
+            "cancelled_write_bytes": 0,
+            "rchar": 30735866,
+            "read_bytes": 0,
+            "syscr": 3767,
+            "syscw": 210,
+            "wchar": 112500,
+            "write_bytes": 0
+          },
+          "workers": [
+            {
+              "requested": 3,
+              "actual": 3,
+              "segments": 56,
+              "complete": true
+            }
+          ],
+          "projection": {
+            "editions": 1,
+            "events": 59,
+            "rows": 1
+          },
+          "parent_ledger_counters": {
+            "blobs_read": 283,
+            "blobs_written": 0,
+            "bloom_positive": 0,
+            "bytes_read": 246858,
+            "bytes_written": 0,
+            "headers_read": 1,
+            "index_hits": 0,
+            "index_misses": 0,
+            "scans": 0,
+            "segments_loaded": 0
+          }
+        },
+        {
+          "cap": 1,
+          "fixture_sha256": "1d4f1fffb22495557695d8b5b194de9fe7af894bc9aac53202a5359fc4ff82de",
+          "projection_sha256": "22b11497f14e424bbd0714b6a4d5c9a59ed958be0a25b911913d4b52b5dddf42",
+          "ready_wall_s": 2.417769,
+          "cold_wall_s": 0.939658,
+          "warm_wall_s": 0.015068,
+          "cold_client_cpu_s": 0.026509,
+          "cold_main_cpu_s": 0.93,
+          "cold_reaped_children_cpu_s": 0.0,
+          "sampled_main_rss_kib": 216364,
+          "sampled_tree_rss_kib": 216364,
+          "observed_live_descendants": 0,
+          "rss_samples": 46,
+          "rss_coverage": "sampled",
+          "cold_server_waited_io": {
+            "cancelled_write_bytes": 0,
+            "rchar": 1689931,
+            "read_bytes": 0,
+            "syscr": 384,
+            "syscw": 5,
+            "wchar": 56346,
+            "write_bytes": 0
+          },
+          "workers": [],
+          "projection": {
+            "editions": 1,
+            "events": 59,
+            "rows": 1
+          },
+          "parent_ledger_counters": {
+            "blobs_read": 287,
+            "blobs_written": 0,
+            "bloom_positive": 0,
+            "bytes_read": 19388414,
+            "bytes_written": 0,
+            "headers_read": 1,
+            "index_hits": 0,
+            "index_misses": 0,
+            "scans": 0,
+            "segments_loaded": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "denser",
+      "week": {
+        "calendar": {
+          "weeks_per_year": 52,
+          "season_start_year_week": 1,
+          "start_year": 2030,
+          "season_count": 3,
+          "schema_version": "run_calendar.v1"
+        },
+        "season_index": 1,
+        "week": 6
+      },
+      "fixture": {
+        "blobs": 68,
+        "recompressed": 64,
+        "bytes_before": 4338903,
+        "bytes_after": 2092357,
+        "events": 64,
+        "editions": 4,
+        "head": "gen2-saved-23d7215a40a742afb29ec5186b09ce81"
+      },
+      "audit": {
+        "revisions": 67,
+        "steps": 73,
+        "head": "gen2-saved-23d7215a40a742afb29ec5186b09ce81",
+        "started_at": "saved-revision-87834b3356c41414240384981caab0b3",
+        "anchor": "not-used"
+      },
+      "matches": 24,
+      "rallies": 1275,
+      "editions": 4,
+      "completed_seasons": [
+        0
+      ],
+      "sqlite_bytes_before_compaction": 7135232,
+      "sqlite_bytes": 7426048,
+      "match_evidence_sha256": "bc4f8a05a5993d3a65e9c48696626b024bee7989e4a82e3d72a3ba8a1e1a2faa",
+      "ranking_rows_sha256": "9672e04c37af046b99bf16f4f97203c597418bf9be4fdbb66bc55e8fabc11a40",
+      "sqlite_sha256": "410d6b6cb8e387634dd42dab3bab1cdfdec279f228d4925a73cd8c20c5803e7b",
+      "l5": {
+        "blobs": 1106,
+        "blob_body_bytes": 3807170,
+        "revisions": 68,
+        "index_rows": 124
+      },
+      "trials": [
+        {
+          "cap": 1,
+          "fixture_sha256": "410d6b6cb8e387634dd42dab3bab1cdfdec279f228d4925a73cd8c20c5803e7b",
+          "projection_sha256": "46ea8d051aa732daad1f2d57f185e445d1a61d47da2e729e98ae89e71226c667",
+          "ready_wall_s": 3.30766,
+          "cold_wall_s": 3.334828,
+          "warm_wall_s": 0.018011,
+          "cold_client_cpu_s": 0.110963,
+          "cold_main_cpu_s": 3.32,
+          "cold_reaped_children_cpu_s": 0.0,
+          "sampled_main_rss_kib": 246332,
+          "sampled_tree_rss_kib": 246332,
+          "observed_live_descendants": 0,
+          "rss_samples": 161,
+          "rss_coverage": "sampled",
+          "cold_server_waited_io": {
+            "cancelled_write_bytes": 0,
+            "rchar": 2826860,
+            "read_bytes": 0,
+            "syscr": 657,
+            "syscw": 5,
+            "wchar": 87935,
+            "write_bytes": 0
+          },
+          "workers": [],
+          "projection": {
+            "editions": 4,
+            "events": 64,
+            "rows": 4
+          },
+          "parent_ledger_counters": {
+            "blobs_read": 297,
+            "blobs_written": 0,
+            "bloom_positive": 0,
+            "bytes_read": 33382748,
+            "bytes_written": 0,
+            "headers_read": 1,
+            "index_hits": 0,
+            "index_misses": 0,
+            "scans": 0,
+            "segments_loaded": 0
+          }
+        },
+        {
+          "cap": 4,
+          "fixture_sha256": "410d6b6cb8e387634dd42dab3bab1cdfdec279f228d4925a73cd8c20c5803e7b",
+          "projection_sha256": "46ea8d051aa732daad1f2d57f185e445d1a61d47da2e729e98ae89e71226c667",
+          "ready_wall_s": 2.303931,
+          "cold_wall_s": 2.780315,
+          "warm_wall_s": 0.022325,
+          "cold_client_cpu_s": 0.100967,
+          "cold_main_cpu_s": 0.07,
+          "cold_reaped_children_cpu_s": 5.93,
+          "sampled_main_rss_kib": 152272,
+          "sampled_tree_rss_kib": 545116,
+          "observed_live_descendants": 4,
+          "rss_samples": 132,
+          "rss_coverage": "sampled",
+          "cold_server_waited_io": {
+            "cancelled_write_bytes": 0,
+            "rchar": 33130154,
+            "read_bytes": 0,
+            "syscr": 4128,
+            "syscw": 210,
+            "wchar": 176593,
+            "write_bytes": 0
+          },
+          "workers": [
+            {
+              "requested": 3,
+              "actual": 3,
+              "segments": 56,
+              "complete": true
+            }
+          ],
+          "projection": {
+            "editions": 4,
+            "events": 64,
+            "rows": 4
+          },
+          "parent_ledger_counters": {
+            "blobs_read": 285,
+            "blobs_written": 0,
+            "bloom_positive": 0,
+            "bytes_read": 273856,
+            "bytes_written": 0,
+            "headers_read": 1,
+            "index_hits": 0,
+            "index_misses": 0,
+            "scans": 0,
+            "segments_loaded": 0
+          }
+        },
+        {
+          "cap": 4,
+          "fixture_sha256": "410d6b6cb8e387634dd42dab3bab1cdfdec279f228d4925a73cd8c20c5803e7b",
+          "projection_sha256": "46ea8d051aa732daad1f2d57f185e445d1a61d47da2e729e98ae89e71226c667",
+          "ready_wall_s": 2.40867,
+          "cold_wall_s": 2.591862,
+          "warm_wall_s": 0.046957,
+          "cold_client_cpu_s": 0.102898,
+          "cold_main_cpu_s": 0.08,
+          "cold_reaped_children_cpu_s": 4.35,
+          "sampled_main_rss_kib": 152300,
+          "sampled_tree_rss_kib": 477544,
+          "observed_live_descendants": 3,
+          "rss_samples": 123,
+          "rss_coverage": "sampled",
+          "cold_server_waited_io": {
+            "cancelled_write_bytes": 0,
+            "rchar": 24029277,
+            "read_bytes": 0,
+            "syscr": 3249,
+            "syscw": 206,
+            "wchar": 174641,
+            "write_bytes": 0
+          },
+          "workers": [
+            {
+              "requested": 2,
+              "actual": 2,
+              "segments": 56,
+              "complete": true
+            }
+          ],
+          "projection": {
+            "editions": 4,
+            "events": 64,
+            "rows": 4
+          },
+          "parent_ledger_counters": {
+            "blobs_read": 285,
+            "blobs_written": 0,
+            "bloom_positive": 0,
+            "bytes_read": 273856,
+            "bytes_written": 0,
+            "headers_read": 1,
+            "index_hits": 0,
+            "index_misses": 0,
+            "scans": 0,
+            "segments_loaded": 0
+          }
+        },
+        {
+          "cap": 1,
+          "fixture_sha256": "410d6b6cb8e387634dd42dab3bab1cdfdec279f228d4925a73cd8c20c5803e7b",
+          "projection_sha256": "46ea8d051aa732daad1f2d57f185e445d1a61d47da2e729e98ae89e71226c667",
+          "ready_wall_s": 2.404754,
+          "cold_wall_s": 2.736389,
+          "warm_wall_s": 0.022119,
+          "cold_client_cpu_s": 0.083849,
+          "cold_main_cpu_s": 2.74,
+          "cold_reaped_children_cpu_s": 0.0,
+          "sampled_main_rss_kib": 246048,
+          "sampled_tree_rss_kib": 246048,
+          "observed_live_descendants": 0,
+          "rss_samples": 132,
+          "rss_coverage": "sampled",
+          "cold_server_waited_io": {
+            "cancelled_write_bytes": 0,
+            "rchar": 2826861,
+            "read_bytes": 0,
+            "syscr": 657,
+            "syscw": 5,
+            "wchar": 87935,
+            "write_bytes": 0
+          },
+          "workers": [],
+          "projection": {
+            "editions": 4,
+            "events": 64,
+            "rows": 4
+          },
+          "parent_ledger_counters": {
+            "blobs_read": 297,
+            "blobs_written": 0,
+            "bloom_positive": 0,
+            "bytes_read": 33382748,
+            "bytes_written": 0,
+            "headers_read": 1,
+            "index_hits": 0,
+            "index_misses": 0,
+            "scans": 0,
+            "segments_loaded": 0
+          }
+        }
+      ]
+    }
+  ],
+  "source_commit": "8062e903f74c3f8671141fa030b3ee8847c12b7e"
+}

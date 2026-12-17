@@ -223,9 +223,9 @@ def stored_rows(path):
                     index_rows=db.execute("SELECT COUNT(*) FROM l5_index").fetchone()[0])
 
 
-def benchmark(args, directory):
-    path = directory / "synthetic.sqlite"
-    bench = Measurement(path, profile_ledger=args.profile_ledger)
+def prepare_saved(args, directory, bench, *, capture=None):
+    """Generate one native tournament and optionally capture exact Saved positions."""
+    path = bench.path
     package, edition = package_at(args.width, args.draw, args.seasons)
     source = directory / "edition.json"
     source.write_text(json.dumps(package), encoding="utf-8")
@@ -259,7 +259,6 @@ def benchmark(args, directory):
         tour.advance("approve", "approve", edition_id=EVENT)
         tour.advance("draw", "draw", edition_id=EVENT)
         drawn = tour.save("drawn")
-        drawn_head = drawn["saved_head_revision_id"]
         accepted = []
         # The supported draw sizes produce exactly two or three round slots.
         for matches in ((2, 1) if args.draw == 4 else (4, 2, 1)):
@@ -287,12 +286,16 @@ def benchmark(args, directory):
             m["winner_player_id"] for m in proof if m["match_id"] == accepted[-1]
         ), "Final winner was not the ranking leader")
 
+        if capture:
+            capture(0, published)
         for index in range(args.weeks_after):
             week = tour.view["state"]["week"]["week"]
             action = "season-transition" if week == args.width else "transition"
             label = f"history-{index + 1}"
             tour.advance(action, label)
-            tour.save(label)
+            view = tour.save(label)
+            if capture:
+                capture(index + 1, view)
         last = tour.view
         actual = last["state"]["week"]
         season, week_zero = divmod(3 + args.weeks_after, args.width)
@@ -300,6 +303,14 @@ def benchmark(args, directory):
                 "Saved career did not reach the requested season/week")
 
     bench.files("after_play_shutdown")
+    return opening, owner, route, drawn, proof, ranking, package, last
+
+
+def benchmark(args, directory):
+    path = directory / "synthetic.sqlite"
+    bench = Measurement(path, profile_ledger=args.profile_ledger)
+    opening, owner, route, drawn, proof, ranking, package, last = prepare_saved(args, directory, bench)
+    drawn_head = drawn["saved_head_revision_id"]
     with bench.server(owner, "restart") as (base, pid):
         tour = Tour(bench, base + route, pid)
         require(tour.view == {**last, "draft_version": 0}, "Fresh server did not reproduce last Saved state")

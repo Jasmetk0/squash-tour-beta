@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from pathlib import Path
 import sys
@@ -23,6 +24,17 @@ def request_kind(path, method, prefix):
     raise ValueError(f"Unexpected benchmark method/path: {method} {relative}")
 
 
+class _ClosedWorkerReports(logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.calls = []
+
+    def emit(self, record):
+        if record.msg == "Gen II closed prefix: requested=%d actual=%d segments=%d complete=%s":
+            requested, actual, segments, complete = record.args
+            self.calls.append(dict(requested=requested, actual=actual, segments=segments, complete=complete))
+
+
 def run(database, port, run_id, branch_id):
     # This subprocess is for the generated fixture only. It cannot attach to
     # an existing Run path selected by the benchmark CLI.
@@ -35,6 +47,10 @@ def run(database, port, run_id, branch_id):
     from beta_engine.main import app
     import uvicorn
 
+    reports = _ClosedWorkerReports()
+    workers = logging.getLogger("beta_engine.experiment_gen2.inspection_workers")
+    workers.setLevel(logging.INFO)
+    workers.addHandler(reports)
     prefix = f"/admin/runs/{run_id}/branches/{branch_id}/calendar-tour"
     with (database.parent / "ledger-profile.jsonl").open("x", encoding="utf-8", buffering=1) as output:
         first = True
@@ -47,6 +63,7 @@ def run(database, port, run_id, branch_id):
             operation = request_kind(scope["path"], scope["method"], prefix)
             counters = app.state.gen2.counters
             before = counters.as_dict()
+            worker_cursor = len(reports.calls)
             if first:
                 print(json.dumps({"operation": "server_startup", "counters": before}), file=output)
                 first = False
@@ -56,6 +73,7 @@ def run(database, port, run_id, branch_id):
             print(json.dumps({
                 "operation": operation,
                 "counters": {key: value - before[key] for key, value in after.items()},
+                "worker_runs": reports.calls[worker_cursor:],
                 "closed_projection": {
                     "editions": len(reader.editions),
                     "events": len(reader.events),

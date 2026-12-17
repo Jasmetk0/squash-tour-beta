@@ -233,3 +233,7 @@ process startup. Maximum RSS is per reaped child, not a concurrent tree sum;
 WAL size is a sampled file length, not an actual peak or bytes written. The
 shape still supports a single Main-only Edition. It does not show multiple
 Editions, Phase 10C qualification, FAX/ATP, or post-Restore resimulation parity.
+
+For the follow-up controlled same-byte reader split, see
+[Native cold reader crossover](GEN2_NATIVE_READER_CROSSOVER.md). It distinguishes
+actual worker execution and aggregate cold CPU from parent-only counters.

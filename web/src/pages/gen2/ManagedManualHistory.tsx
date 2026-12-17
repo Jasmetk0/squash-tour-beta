@@ -10,14 +10,13 @@ import {
 } from '../../api/gen2ManualHistory'
 import {SectionCard} from '../../components/RunScopedUi'
 import {useLanguage} from '../../i18n/LanguageContext'
-import {useManagedOperation} from './managedOperation'
+import type {useManagedOperation} from './managedOperation'
 
-export function ManagedManualHistory({view,locked,directory,onDirectory,onRestored}: {
-  view: ManualView; locked: boolean; directory?: ManagedBranchDirectory;
+export function ManagedManualHistory({view,locked,directory,operation,onDirectory,onRestored}: {
+  view: ManualView; locked: boolean; directory?: ManagedBranchDirectory; operation: ReturnType<typeof useManagedOperation>;
   onDirectory?: (next: ManagedBranchDirectory) => void; onRestored: (next: ManualView) => void;
 }): JSX.Element {
   const cs = useLanguage().language === 'cs'
-  const operation = useManagedOperation()
   const [rows,setRows] = useState<ManualSavedRow[]>()
   const [selected,setSelected] = useState<ManualSavedRow>()
   const [forkName,setForkName] = useState<string>()
@@ -35,7 +34,6 @@ export function ManagedManualHistory({view,locked,directory,onDirectory,onRestor
       void operation.run(signal => inspectManualHistory(view,signal), next => {setRows(next); select()})}>
       {cs ? 'Načíst ruční uložené revize' : 'Load manual Saved revisions'}
     </button>
-    {operation.error && <p role="alert">{operation.error}</p>}
     {reload && <p role="status">{cs ? 'Před další změnou znovu načtěte skutečný stav a seznam větví.'
       : 'Reload the actual career and Branch list before making another change.'}</p>}
     {created && <p role="status">
@@ -69,7 +67,7 @@ export function ManagedManualHistory({view,locked,directory,onDirectory,onRestor
           () => {setFork(undefined); setReload(true)},
         )}>{cs ? 'Potvrdit ruční větev' : 'Confirm manual Fork'}</button>
       </>}
-      {!selected.is_branch_head && !fork && <button type="button" disabled={editing || Boolean(restore)} onClick={() =>
+      {!selected.is_branch_head && forkName === undefined && !fork && <button type="button" disabled={editing || Boolean(restore)} onClick={() =>
         void operation.run(signal => reviewManualRestore(view,selected,newCommandId(),signal),setRestore)}>
         {cs ? 'Zkontrolovat ruční obnovu' : 'Review manual Restore'}</button>}
       {restore && <>

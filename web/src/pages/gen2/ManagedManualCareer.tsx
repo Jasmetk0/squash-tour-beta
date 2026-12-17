@@ -8,7 +8,7 @@ import { newCommandId } from '../../admin/branchSimulation'
 import { SectionCard } from '../../components/RunScopedUi'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useManagedOperation } from './managedOperation'
-import type { ManagedBranchDirectory } from '../../api/gen2ManagedFork'
+import {inspectManagedBranches, type ManagedBranchDirectory} from '../../api/gen2ManagedFork'
 import { ManagedManualHistory } from './ManagedManualHistory'
 
 type AuthoredPlayer = {name: string; country: string; birthYear: string; birthWeek: string; technique: string}
@@ -76,8 +76,8 @@ function historicalNames(row: ManualMatchSummary): Map<string, string> {
   return new Map([[row.player_a_id,row.player_a_name],[row.player_b_id,row.player_b_name]])
 }
 
-export function ManagedManualCareer({ run, branch, historyEnabled, directory, onBranchesChanged }: {
-  run: string; branch: string; historyEnabled?: boolean; directory?: ManagedBranchDirectory;
+export function ManagedManualCareer({ run, branch, primaryBranch, historyEnabled, directory, onBranchesChanged }: {
+  run: string; branch: string; primaryBranch?: string; historyEnabled?: boolean; directory?: ManagedBranchDirectory;
   onBranchesChanged?: (next: ManagedBranchDirectory) => void
 }): JSX.Element {
   const cs = useLanguage().language === 'cs'
@@ -92,14 +92,26 @@ export function ManagedManualCareer({ run, branch, historyEnabled, directory, on
   const [notice, setNotice] = useState<string>()
   const [detail, setDetail] = useState<{row:ManualMatchSummary; result:ManualResult}>()
   const [shown, setShown] = useState(25)
+  const [historyEpoch, setHistoryEpoch] = useState(0)
 
-  function refresh() {
-    void operation.run(signal => inspectManagedManual(run, branch, signal), next => {
-      setView(next); setReview(undefined); setAttempted(false); setNotice(undefined); setEdit(undefined); setDetail(undefined)
+  function refresh(explicit = false) {
+    void operation.run(async signal => {
+      const current = await inspectManagedManual(run, branch, signal)
+      const verified = explicit && historyEnabled && primaryBranch
+        ? await inspectManagedBranches(run, primaryBranch, signal) : undefined
+      if (verified && !verified.branches.some(item => item.branch_id === branch
+        && item.saved_head_revision_id === current.saved_head_revision_id)) {
+        throw new Error('The active Branch changed during reload')
+      }
+      return {current,verified}
+    }, ({current,verified}) => {
+      if (verified) onBranchesChanged?.(verified)
+      if (explicit) setHistoryEpoch(v => v + 1)
+      setView(current); setReview(undefined); setAttempted(false); setNotice(undefined); setEdit(undefined); setDetail(undefined)
     }, () => { setView(undefined); setReview(undefined); setAttempted(false); setNotice(undefined); setEdit(undefined); setDetail(undefined) })
   }
 
-  useEffect(refresh, [run, branch])
+  useEffect(() => refresh(), [run, branch])
 
   function resetReview() {
     setReview(undefined); setNotice(undefined); operation.clearError()
@@ -202,14 +214,14 @@ export function ManagedManualCareer({ run, branch, historyEnabled, directory, on
 
   return <>
     <p>Run <code>{run}</code> · Branch <code>{branch}</code></p>
-    <button type="button" disabled={operation.busy} onClick={refresh}>{cs ? 'Načíst stav kariéry' : 'Reload career state'}</button>
+    <button type="button" disabled={operation.busy} onClick={() => refresh(true)}>{cs ? 'Načíst stav kariéry' : 'Reload career state'}</button>
     {operation.busy && <p role="status">{cs ? 'Probíhá požadavek…' : 'Request in progress…'}</p>}
     {operation.error && <p role="alert">{operation.error}</p>}
     {notice && <p role="status">{notice}</p>}
     {view && <>
       <p>{cs ? 'Uložená revize' : 'Saved revision'} <code>{view.saved_head_revision_id}</code> · {dirty ? 'Working Draft' : 'Saved'}</p>
-      {historyEnabled && <ManagedManualHistory key={JSON.stringify([view.saved_head_revision_id,view.draft_version])}
-        view={view} locked={operation.busy || attempted || Boolean(review)} directory={directory}
+      {historyEnabled && <ManagedManualHistory key={JSON.stringify([view.saved_head_revision_id,view.draft_version,historyEpoch])}
+        view={view} operation={operation} locked={attempted || Boolean(review)} directory={directory}
         onDirectory={onBranchesChanged} onRestored={next => {
           setView(next); setDetail(undefined); setEdit(undefined); setPair(['',''])
           setNotice(cs ? 'Ruční kariéra obnovena. Historie zůstala nedotčená.' : 'Manual career restored. Previous history was preserved.')

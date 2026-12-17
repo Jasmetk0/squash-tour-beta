@@ -68,6 +68,14 @@ reusable creation, Saved approval and slot-play helpers with a default
 80-player synthetic pool, at least 42 distinct active professionals, and
 an explicit `play_week`.
 
+A separate reduced order-invariance proof copies one exact Saved W4
+input and plays only the first shared slot: eight Qualification matches
+in one batch versus eight individual matches in reverse order. Both
+copies Save and cold-open against an identical frozen snapshot.
+All eight full Saved Match record hashes and the final sporting checkpoint
+agree, although the administrative Save heads differ. The original source
+remains unchanged. The existing RNG policy is used on both arms.
+
 ```bash
 PYTHONPATH=src:. python -m pytest -q tests/api/test_gen2_native_qmain_padded_pair.py
 ```

@@ -133,7 +133,7 @@ def test_padded_profile_is_a_managed_playable_career_with_paginated_official_his
         first = call(client, "GET", history, 200).json()
         second = call(client, "GET", history + "?offset=30", 200).json()
         actual = state["state"]["rankings"][-1]
-        assert first["next_offset"] == 30 and first["total_rows"] == second["total_rows"] == 40
+        assert first["next_offset"] == 30 and first["total_rows"] == second["total_rows"] == len(actual["rows"]) > 30
         assert second["next_offset"] is None and first["ranking_fingerprint"] == second["ranking_fingerprint"]
         assert [(r["player_id"], r["points"]) for r in (*first["rows"], *second["rows"])] == [
             (r["player_id"], r["points"]) for r in actual["rows"]

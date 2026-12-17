@@ -138,3 +138,45 @@ it('rejects a history mutation or a detail from a different branch', async () =>
   expect(await screen.findByRole('alert')).toHaveTextContent('differs from the selected history')
   expect(screen.getByText('Bea 3 : 0 Cora')).toBeInTheDocument()
 })
+
+it('fences manual actions during a history commit and recertifies same-head reload after an uncertain response', async () => {
+  const parent = {revision_id:'saved-initial',root:h('0'),kind:'empty',revision_branch_id:'branch-roster',
+    parent_revision_id:null,parent_root:null,sequence:1,is_branch_head:false,is_shared_revision:false}
+  const head = {revision_id:'saved-roster',root:h('1'),kind:'saved',revision_branch_id:'branch-roster',
+    parent_revision_id:parent.revision_id,parent_root:parent.root,sequence:2,is_branch_head:true,is_shared_revision:false}
+  const directory = {run_id:'run-roster',primary_branch_id:'branch-roster',branches:[{
+    branch_id:'branch-roster',display_name:'Timeline 1',parent_branch_id:null,from_revision_id:null,saved_head_revision_id:head.revision_id,
+  }]}
+  let fail: (response: Response) => void = () => { throw new Error('No pending confirmation') }
+  const commit = new Promise<Response>(resolve => {fail = resolve})
+  const fetch = vi.fn((url: string) => {
+    if (url === scoped) return json(view())
+    if (url === '/admin/gen2/runs/run-roster/branches') return json(directory)
+    if (url === scoped + '/saved-revisions') return json({...view(),saved_revisions:[parent,head]})
+    if (url === scoped + '/saved-revisions/saved-initial/restore-preflight') return json({...view(),
+      source_saved_revision:head,target_saved_revision:parent,review:{expected_review_fingerprint:h('3')},
+    })
+    if (url === scoped + '/saved-revisions/saved-initial/restore') return commit
+    throw new Error(url)
+  })
+  vi.stubGlobal('fetch',fetch)
+  render(<LanguageProvider><ManagedManualCareer run="run-roster" branch="branch-roster"
+    primaryBranch="branch-roster" historyEnabled directory={directory}/></LanguageProvider>)
+  const user = userEvent.setup()
+  await user.selectOptions(await screen.findByLabelText('Player A'),'pa')
+  await user.selectOptions(screen.getByLabelText('Player B'),'pb')
+  await user.click(screen.getByRole('button',{name:'Load manual Saved revisions'}))
+  await user.click(await screen.findByRole('button',{name:'saved-initial'}))
+  await user.click(screen.getByRole('button',{name:'Review manual Restore'}))
+  await user.click(await screen.findByRole('button',{name:'Confirm manual Restore'}))
+  expect(screen.getByRole('button',{name:'Review match'})).toBeDisabled()
+  expect(screen.getByRole('button',{name:'View match 1'})).toBeDisabled()
+  fail(json({detail:'The Saved position must be reloaded'},409))
+  expect(await screen.findByRole('alert')).toHaveTextContent('must be reloaded')
+  expect(screen.getByRole('button',{name:'Load manual Saved revisions'})).toBeDisabled()
+  await user.click(screen.getByRole('button',{name:'Reload career state'}))
+  const history = await screen.findByRole('button',{name:'Load manual Saved revisions'})
+  await user.click(history)
+  expect(await screen.findByRole('button',{name:'saved-initial'})).toBeInTheDocument()
+  expect(fetch.mock.calls.map(([url]) => url)).toContain('/admin/gen2/runs/run-roster/branches')
+})

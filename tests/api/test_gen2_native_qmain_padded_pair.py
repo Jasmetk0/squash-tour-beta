@@ -2,8 +2,10 @@
 
 import pytest
 
+from tests.api.test_calendar_global_slots import copy_database
 from tests.api.test_gen2_native_qmain_mixed import _points
 from tests.api.test_gen2_native_qmain_season_campaign import _advance_to
+from tests.support.gen2_native import NativeCareer
 from tests.support.gen2_native_qmain import (
     PaddedPairCase,
     complete_match_hashes,
@@ -66,3 +68,65 @@ def test_two_padded_editions_save_shared_40_match_week_and_replay(tmp_path):
     exact = complete_match_hashes(career, audit["head"], ids)
     assert len(exact) == 40
     assert all(len({exact[r["match_id"]]["slot_checkpoint"] for r in rows}) == 1 for rows in all_slots.values())
+
+
+def _execute_first_padded_slot(career, base, *, reverse):
+    with career.serve() as tour:
+        opening = tour.view()
+        assert opening["saved_head_revision_id"] == base["saved_head_revision_id"]
+        same_sporting_state(opening, base)
+        assert opening["next_slot"] == base["next_slot"]
+        due = opening["next_slot"]
+        scheduled = [m["match_id"] for m in due["matches"]]
+        assert due["number"] == 1 and not due["conflicts"] and len(set(scheduled)) == 8
+
+        if reverse:
+            replies = []
+            for index, mid in enumerate(reversed(scheduled), 1):
+                reply = tour.step("next-match", f"reverse-slot-one-{index}", data={"match_id": mid})
+                assert reply["match_ids"] == [mid] and reply["remaining"] == len(scheduled) - index
+                replies.append(reply)
+        else:
+            reply = tour.step("next-slot", "batch-slot-one")
+            assert set(reply["match_ids"]) == set(scheduled) and reply["remaining"] == 0
+            replies = [reply]
+        snapshots = {r["snapshot_fingerprint"] for r in replies}
+        assert len(snapshots) == 1 and all(r["slot"] == due["number"] for r in replies)
+        saved = tour.save()
+        assert saved["next_slot"]["number"] == 2
+
+    # A new process reads the authenticated Saved checkpoint and every full
+    # Match record (rallies, health/source/participant data, stamina, timeline).
+    with career.serve() as tour:
+        cold = tour.view()
+        assert cold["saved_head_revision_id"] == saved["saved_head_revision_id"]
+        same_sporting_state(cold, saved)
+    head = saved["saved_head_revision_id"]
+    exact = complete_match_hashes(career, head, scheduled)
+    assert exact.keys() == set(scheduled) and {r["slot_checkpoint"] for r in exact.values()} == snapshots
+    return head, exact, saved["checkpoint_fingerprint"], saved["players"]
+
+
+@pytest.mark.smoke
+def test_same_saved_padded_pair_first_slot_is_invariant_to_batch_or_reverse_matches(tmp_path):
+    case = PaddedPairCase("synthetic-padded-pair-first-slot", play_week=4)
+    source = case.create(tmp_path)
+    with source.serve() as tour:
+        _advance_to(tour, 0, 2)
+        case.approve(tour)
+        base = _advance_to(tour, 0, case.play_week)
+        assert all(sum(m["edition_id"] == eid for m in base["next_slot"]["matches"]) == 4 for eid in case.edition_ids)
+
+    results = []
+    for arm in ("batch", "reverse"):
+        path = tmp_path / f"{arm}.sqlite"
+        copy_database(source.database, path)
+        results.append(_execute_first_padded_slot(NativeCareer(path, source.opening), base, reverse=arm == "reverse"))
+    batch, reverse = results
+    # The different administrative command histories do not imply different
+    # sporting checkpoints or different records under the existing RNG policy.
+    assert batch[0] != reverse[0] and batch[1:] == reverse[1:]
+    with source.serve() as tour:
+        unchanged = tour.view()
+        assert unchanged["saved_head_revision_id"] == base["saved_head_revision_id"]
+        same_sporting_state(unchanged, base)

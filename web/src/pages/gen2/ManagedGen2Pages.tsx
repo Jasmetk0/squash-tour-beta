@@ -244,7 +244,7 @@ export function ManagedGen2CareerPage(): JSX.Element {
     </SectionCard>}
     {mayOpen && career?.branch_id && nativeBranchId && profile?.kind === 'manual'
       && <ManagedManualCareer key={JSON.stringify([career.run_id,nativeBranchId])}
-        run={career.run_id} branch={nativeBranchId} historyEnabled={manualBranchHistory}
+        run={career.run_id} branch={nativeBranchId} primaryBranch={career.branch_id} historyEnabled={manualBranchHistory}
         directory={directory.isSuccess ? directory.data : undefined}
         onBranchesChanged={next => cache.setQueryData(managedBranchesKey(career.run_id),next)} />}
     {career?.branch_id && nativeBranchId && mayOpen && profile?.kind === 'tour'

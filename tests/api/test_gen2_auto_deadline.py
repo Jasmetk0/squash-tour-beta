@@ -10,6 +10,7 @@ from tools.gen2_managed_auto_runner import (
     Control,
     ManagedTour,
     Policy,
+    Stop,
     parse_deadline,
     run,
 )
@@ -17,8 +18,49 @@ from tools.gen2_managed_auto_runner import (
 
 def test_deadline_is_an_explicit_instant():
     assert parse_deadline("2026-12-18T08:30:00+01:00") == datetime(2026, 12, 18, 7, 30, tzinfo=UTC)
-    with pytest.raises(argparse.ArgumentTypeError):
-        parse_deadline("2026-12-18T08:30:00")
+    for value in ("2026-12-18T08:30:00", "0001-01-01T00:00:00+01:00", "9999-12-31T23:59:59-01:00"):
+        with pytest.raises(argparse.ArgumentTypeError):
+            parse_deadline(value)
+
+
+@pytest.mark.parametrize(("marker", "decision"), [
+    (b"", None), (b" " * 16, None), (b" pause\n", "pause"), (b"stop\r\n", "stop"),
+    (b"pause" + b" " * 11 + b"x", "invalid"),
+    (b" " * 16 + b"stop", "invalid"),
+    (b" " * 4096, "invalid"),
+])
+def test_control_checks_the_complete_bounded_marker(tmp_path, marker, decision):
+    path = tmp_path / "control"
+    path.write_bytes(marker)
+    if decision == "invalid":
+        with pytest.raises(Stop, match="control_file_invalid"):
+            Control(path)()
+    else:
+        assert Control(path)() == decision
+
+
+def test_overlong_marker_after_real_preview_preserves_clean_saved_head(tmp_path):
+    with serve_managed(tmp_path / "owned") as (client, origin, _):
+        career = create(client, "Pause marker before Execute", "synthetic-w52-auto-entry-v1", "night-marker")
+        url = route(career, "calendar-tour")
+        birth = call(client, "GET", url, 200).json()
+        path = tmp_path / "control"
+        operations = []
+
+        class MarkerAfterPreview(ManagedTour):
+            def request(self, operation="", payload=None, *, snapshot=None):
+                operations.append(operation)
+                result = super().request(operation, payload, snapshot=snapshot)
+                if operation == "/preview":
+                    path.write_bytes(b" " * 16 + b"stop")
+                return result
+
+        status = run(MarkerAfterPreview(origin, career["run_id"], career["branch_id"]),
+                     Policy(birth["saved_head_revision_id"], 3, 5, 231, True), control=Control(path))
+        assert status["reason"] == "control_file_invalid"
+        assert status["steps"] == [] and status["saved_position"]
+        assert operations == ["", "/preview"]
+        assert call(client, "GET", url, 200).json() == birth
 
 
 def test_deadline_crossed_after_preview_stops_before_execute(tmp_path):

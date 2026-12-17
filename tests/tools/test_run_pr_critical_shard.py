@@ -1,7 +1,12 @@
 from collections import Counter
 from types import SimpleNamespace
 
-from tools.run_pr_critical_shard import CriticalPartition, assign_modules, shared_consumers
+from tools.run_pr_critical_shard import (
+    CriticalPartition,
+    assign_modules,
+    shared_consumers,
+)
+from tools.verify_critical_matrix import ordered_node_digest
 
 
 def test_partition_plan_is_deterministic_disjoint_and_keeps_modules_whole():
@@ -19,12 +24,13 @@ def test_each_pytest_partition_emits_only_its_original_items():
     combined = []
     for partition in range(2):
         deselected = []
-        hook = SimpleNamespace(pytest_deselected=lambda *, items: deselected.extend(items))
+        hook = SimpleNamespace(pytest_deselected=lambda *, items, deselected=deselected: deselected.extend(items))
         items = [SimpleNamespace(nodeid=nodeid) for nodeid in nodeids]
         session = SimpleNamespace(items=items, config=SimpleNamespace(hook=hook))
         runner = CriticalPartition(partition=partition, partitions=2, audit=False)
         runner.pytest_collection_finish(session)
         assert runner.selection_size == len(nodeids)
+        assert runner.partition_node_sha256 == [ordered_node_digest(nodeids[:2]), ordered_node_digest(nodeids[2:])]
         combined.extend(item.nodeid for item in session.items)
         assert sorted(item.nodeid for item in [*session.items, *deselected]) == sorted(nodeids)
     assert sorted(combined) == sorted(nodeids)

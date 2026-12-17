@@ -17,6 +17,11 @@ from time import perf_counter
 
 import pytest
 
+if __package__:
+    from .verify_critical_matrix import PLAN_SCHEMA
+else:
+    from verify_critical_matrix import PLAN_SCHEMA
+
 # Dedicated acceptance jobs can choose other calendars or supplied stores.
 # A path digest cannot authenticate their contents across critical runners.
 EXTERNAL_INPUTS = frozenset({
@@ -326,14 +331,15 @@ class PytestTelemetry:
                 result = code
                 return result
             finally:
-                plan = getattr(plugins[0], "partition_counts", None) if plugins else None
-                self.write_summary(result, plan)
+                planner = plugins[0] if plugins else None
+                self.write_summary(result, getattr(planner, "partition_counts", None),
+                                   getattr(planner, "partition_node_sha256", None))
 
     def check_environment(self):
         if os.environ.get("ImageVersion") != self.runner_image or fast_ci_identity() != self.identity:
             raise ValueError("Critical test environment changed during pytest")
 
-    def write_summary(self, result, plan):
+    def write_summary(self, result, plan, partition_digests):
         elapsed = self.elapsed()
         metadata = {
             field.removeprefix("GITHUB_").lower(): os.environ.get(field)
@@ -341,7 +347,7 @@ class PytestTelemetry:
                           "GITHUB_JOB", "GITHUB_EVENT_NAME", "GITHUB_SHA")
         }
         summary = {
-            "schema_version": 2 if self.identity else 1,
+            "schema_version": PLAN_SCHEMA if self.identity else 1,
             "identity": self.identity,
             "events_sha256": self.events_digest.hexdigest(),
             "linux_rusage": linux_usage(),
@@ -355,6 +361,7 @@ class PytestTelemetry:
             "partition": None if self.audit else self.partition,
             "partitions": self.partitions,
             "partition_counts": plan,
+            **({"partition_node_sha256": partition_digests} if self.identity else {}),
             "mode": "collection" if self.audit else "execution",
             "started_at": self.started_at,
             "exit_code": None if result is None else int(result),

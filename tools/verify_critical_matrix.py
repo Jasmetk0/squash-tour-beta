@@ -14,6 +14,7 @@ from pathlib import Path
 
 # Fast CI run 49381009552 is the audited minimum on the locked Linux path.
 # A lower bound catches a collapsed selector. It cannot catch replacements.
+PLAN_SCHEMA = 3
 MIN_CRITICAL = 5159
 WITNESS = Path(__file__).with_name("fast_ci_critical_witness.json")
 # Fresh runs may add cases. Any intentional retirement or rename should be
@@ -158,7 +159,7 @@ def check_identity(summary, source, partition, attempt):
     run, head, proof = source.run, source.head, source.proof
     mode = "collection" if partition is None else "execution"
     check_fields(summary, {
-        "schema_version": 2 if proof else 1, "pr_head_sha": head, "mode": mode,
+        "schema_version": PLAN_SCHEMA if proof else 1, "pr_head_sha": head, "mode": mode,
         "partition": partition, "exit_code": 0,
     })
     check_fields(summary["ci"], {"run_id": run})
@@ -414,6 +415,8 @@ class CriticalRun:
             if self.proof:
                 compare_run(summary, shard, path)
                 check_whole_modules(nodes, modules, path)
+                if ordered_node_digest(raw) != summary["partition_node_sha256"][index]:
+                    raise ValueError(f"Execution differs from audited ordered partition digest in {path.name}")
             add_partition(results, nodes, phases)
         compare_selection(set(audit), results)
         return results
@@ -430,6 +433,10 @@ def valid_count(value):
     return type(value) is int and value >= 0
 
 
+def ordered_node_digest(nodes):
+    return sha256(json.dumps(nodes, ensure_ascii=True, separators=(",", ":")).encode("ascii")).hexdigest()
+
+
 def check_plan(summary, partition, selected):
     counts = summary["partition_counts"]
     if not valid_list(counts) or not all(map(valid_count, counts)):
@@ -437,6 +444,12 @@ def check_plan(summary, partition, selected):
     check_fields(summary, {"partitions": len(counts)})
     if selected != planned_count(counts, partition):
         raise ValueError("Selection and critical partition counts disagree")
+    digests = summary.get("partition_node_sha256")
+    if (type(digests) is not list or len(digests) != len(counts)
+            or not all(isinstance(digest, str) and re.fullmatch(r"[a-f0-9]{64}", digest) for digest in digests)
+            or any((count == 0) != (digest == ordered_node_digest([]))
+                   for count, digest in zip(counts, digests, strict=True))):
+        raise ValueError("Missing or invalid ordered partition digests")
 
 
 def planned_count(counts, partition):
@@ -501,6 +514,8 @@ def ordered_subset(raw, audit, path):
 
 def compare_run(summary, shard, path):
     check_fields(shard, {"partition_counts": summary["partition_counts"]})
+    if summary["partition_node_sha256"] != shard["partition_node_sha256"]:
+        raise ValueError(f"Different audited ordered partition digests in {path.name}")
     if environment(summary) != environment(shard):
         raise ValueError(f"Different execution environment for {path.name}")
 

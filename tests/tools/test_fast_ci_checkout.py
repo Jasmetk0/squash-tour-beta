@@ -15,11 +15,13 @@ from tools.pytest_telemetry import (
     fast_ci_identity,
 )
 from tools.verify_critical_matrix import (
+    PLAN_SCHEMA,
     CriticalRun,
     Proof,
     attempt_number,
     check_plan,
     checkout_proof,
+    ordered_node_digest,
     outcome,
     read_events,
 )
@@ -114,12 +116,13 @@ def test_real_partition_writes_consistent_strict_events(checkout, tmp_path, leak
     directory = tmp_path / "pytest-shard-0-attempt-1"
     result = run_partition(head, directory, leak)
     summary, rows = load(directory)
-    assert summary["schema_version"] == 2
+    assert summary["schema_version"] == PLAN_SCHEMA
     assert summary["identity"]["lock_sha256"] == checkout_proof(head, base, merge, 1).lock
     assert any(row["kind"] == "fixture_setup" for row in rows)
     nodes, phases = read_events(directory / "events.jsonl", summary, strict=True)
     assert nodes == ["test_example.py::test_sample"]
     check_plan(summary, 0, len(nodes))
+    assert summary["partition_node_sha256"] == [ordered_node_digest(nodes)]
     assert outcome(nodes[0], phases[nodes[0]]) == "passed"
     if leak:
         assert result.returncode != 0 and summary["exit_code"] is None

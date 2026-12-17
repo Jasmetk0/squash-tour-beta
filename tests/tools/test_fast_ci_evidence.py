@@ -18,6 +18,7 @@ from tools.verify_critical_matrix import (
     COUNTRY_HISTORY,
     MIN_CRITICAL,
     NATIVE_PORTFOLIO_REQUIRED,
+    PLAN_SCHEMA,
     PLANNED_SKIPS,
     REQUIRED_CRITICAL,
     REVIEWED_SUBTESTS,
@@ -30,6 +31,7 @@ from tools.verify_critical_matrix import (
     decode_record,
     environment,
     main,
+    ordered_node_digest,
     read_events,
     verify,
 )
@@ -76,8 +78,10 @@ class Reports:
 
     def __init__(self, root, roster=REQUIRED_CRITICAL):
         self.root = root
-        api_count = sum(node.startswith("tests/api/") for node in roster)
-        self.counts = [api_count, len(roster) - api_count]
+        api = sorted(node for node in roster if node.startswith("tests/api/"))
+        other = sorted(set(roster) - set(api))
+        self.counts = [len(api), len(other)]
+        self.digests = [ordered_node_digest(api), ordered_node_digest(other)]
 
     def write(self, partition, nodes, attempt=1):
         audit = partition is None
@@ -85,10 +89,11 @@ class Reports:
         path = self.root / f"pytest-{label}-attempt-{attempt}"
         path.mkdir()
         summary = {
-            "schema_version": 2, "pr_head_sha": HEAD, "exit_code": 0,
+            "schema_version": PLAN_SCHEMA, "pr_head_sha": HEAD, "exit_code": 0,
             "mode": "collection" if audit else "execution", "partition": partition,
             "partitions": 2, "selected_cases": len(nodes), "time_to_first_failure_seconds": None,
             "partition_counts": self.counts,
+            "partition_node_sha256": self.digests,
             "cases_with_teardown_report": 0 if audit else len(nodes),
             "ci": {"sha": PROOF.checkout, "run_id": RUN, "run_attempt": str(attempt),
                    "event_name": "pull_request", "workflow": "Fast CI",
@@ -353,6 +358,7 @@ def test_a_split_module_with_all_original_nodes_is_rejected(matrix):
     for path in (*inputs, root / "pytest-collection-attempt-1"):
         summary, rows = load(path)
         summary["partition_counts"] = counts
+        summary["partition_node_sha256"] = [ordered_node_digest(nodes) for nodes in parts.values()]
         if path in inputs:
             nodes = parts[path]
             summary["cases_with_teardown_report"] = summary["selected_cases"] = len(nodes)
@@ -374,6 +380,8 @@ def test_a_split_module_with_all_original_nodes_is_rejected(matrix):
     (None, "runner_image", None), (None, "runner_image", "different"), (None, "os", "Windows"),
     (None, "arch", "aarch64"), (None, "events_sha256", "0" * 64), (None, "phase_outcomes", {}),
     (None, "partition_counts", [0, 0]), (None, "partition_counts", [False, True]),
+    (None, "schema_version", 2), (None, "partition_node_sha256", [None, None]),
+    (None, "partition_node_sha256", ["b" * 64, "d" * 64]),
 ])
 def test_bad_latest_artifact_cannot_reuse_old_success(matrix, section, field, value):
     summary, _ = load(matrix)
@@ -538,3 +546,18 @@ def test_verified_matrix_without_published_results_cannot_emit_receipt(matrix, m
         main(args)
     assert blocked.is_dir()
     assert output.read_text(encoding="utf-8") == "unrelated=keep\n"
+
+
+def test_same_size_whole_module_swap_cannot_pass_as_audited_shards(tmp_path, monkeypatch):
+    nodes = REQUIRED_CRITICAL | {"tests/api/partition_a.py::test_a", "tests/domain/partition_b.py::test_b"}
+    monkeypatch.setattr("tools.verify_critical_matrix.MIN_CRITICAL", len(nodes))
+    monkeypatch.setattr("tools.verify_critical_matrix.critical_witness", lambda: nodes)
+    roster = sorted(nodes)
+    api = [node for node in roster if node.startswith("tests/api/")]
+    other = [node for node in roster if node not in api]
+    output = Reports(tmp_path, roster)
+    output.write(None, roster)
+    output.write(0, sorted((set(api) - {"tests/api/partition_a.py::test_a"}) | {"tests/domain/partition_b.py::test_b"}))
+    output.write(1, sorted((set(other) - {"tests/domain/partition_b.py::test_b"}) | {"tests/api/partition_a.py::test_a"}))
+    with pytest.raises(ValueError, match="ordered partition digest"):
+        run_matrix(tmp_path)

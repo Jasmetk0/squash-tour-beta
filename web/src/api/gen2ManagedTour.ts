@@ -1,6 +1,7 @@
 import {validateTourPreview, validateTourView, type TourCommand, type TourPreview, type TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
 import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
+import {readWithdrawalOptions, type WithdrawalOptions} from './gen2ManagedWithdrawal'
 
 export type AutoEntryStage = 'announce' | 'main' | 'qualification' | 'draw'
 export type PendingAutoEntry = {edition_id:string; stage:AutoEntryStage; command_id:string}
@@ -15,7 +16,7 @@ export type PortfolioRead = {
 }
 export type EntryCommitmentNotice = {player_id:string; editions:[string,string];
   reason:'potential_schedule_overlap'|'travel_unresolved'; timing:'main_close'|'final_commitment'}
-export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry;
+export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry; withdrawalOptions?:WithdrawalOptions;
   pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]}
 
 export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefined {
@@ -125,7 +126,11 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
   const portfolioRead = readPortfolio(value.entry_portfolio)
   const autoEntryOutcome = readAutoEntryOutcome(value.auto_entry_result)
   const commitmentAttention = readCommitmentAttention(value.entry_commitment_attention,portfolioRead)
-  return {view, snapshot, ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
+  const withdrawalOptions = readWithdrawalOptions(value.pre_draw_withdrawal_options,view)
+  if (withdrawalOptions && (pendingAutoEntry?.stage !== 'draw' || pendingAutoEntry.edition_id !== withdrawalOptions.editionId)) {
+    throw Error('Withdrawal availability does not match the owned pending Draw')
+  }
+  return {view, snapshot, ...(withdrawalOptions ? {withdrawalOptions} : {}), ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
     ...(pendingPortfolioEntry ? {pendingPortfolioEntry} : {}), ...(portfolioRead ? {portfolioRead} : {}),
     ...(autoEntryOutcome ? {autoEntryOutcome} : {}), ...(commitmentAttention ? {commitmentAttention} : {})}
 }

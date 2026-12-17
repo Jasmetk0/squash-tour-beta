@@ -19,6 +19,11 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+if __package__:
+    from .gen2_auto_saved_receipt import publish_receipt, read_receipt
+else:
+    from gen2_auto_saved_receipt import publish_receipt, read_receipt
+
 SNAPSHOT = "X-Gen2-Managed-Snapshot"
 TOKEN = re.compile(r"[0-9a-f]{64}")
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]{1,128}")
@@ -297,7 +302,7 @@ def underfilled_editions(view):
             if entry["draw_outcome"] == "insufficient_applications"]
 
 
-def run(tour, policy, *, control=lambda: None):
+def run(tour, policy, *, control=lambda: None, checkpoint=None):
     report = {"run_id": tour.run_id, "branch_id": tour.branch_id, "saved_head": policy.expected_head,
               "steps": [], "ordinal": None, "saved_position": None, "target_ordinal": policy.target_ordinal,
               "seed": policy.seed}
@@ -323,6 +328,11 @@ def run(tour, policy, *, control=lambda: None):
                 raise Stop("saved_position_changed", requires_inspection=True)
             in_flight = None
             report.update(ordinal=ordinal, saved_position=current_position)
+            if checkpoint is not None:
+                try:
+                    checkpoint(report)
+                except (OSError, ValueError):
+                    raise Stop("clean_receipt_not_persisted") from None
             if policy.target_ordinal >= horizon:
                 raise Stop("target_outside_calendar")
             if ordinal >= policy.target_ordinal:
@@ -388,8 +398,11 @@ def main():
     parser.add_argument("origin")
     parser.add_argument("run_id")
     parser.add_argument("branch_id")
-    parser.add_argument("--expected-head", required=True)
+    starting = parser.add_mutually_exclusive_group(required=True)
+    starting.add_argument("--expected-head")
+    starting.add_argument("--resume-checkpoint", type=Path, help="Revalidate this previously verified clean Saved receipt")
     parser.add_argument("--expected-position", help="Exact stable Saved position from the previous report")
+    parser.add_argument("--checkpoint-dir", type=Path, help="Existing private directory for durable clean Saved receipts")
     parser.add_argument("--control-file", type=Path, help="Optional text file containing pause or stop")
     parser.add_argument("--target-ordinal", required=True, type=int, help="Zero-based Run week; stop before its actions")
     parser.add_argument("--max-steps", required=True, type=int, help="Maximum signed writes (Save after each command)")
@@ -397,13 +410,25 @@ def main():
     parser.add_argument("--execute-reviewed", action="store_true")
     parser.add_argument("--confirm-results", action="store_true")
     args = parser.parse_args()
+    expected_head, expected_position = args.expected_head, args.expected_position
+    if args.resume_checkpoint is not None:
+        if expected_position is not None:
+            parser.error("--resume-checkpoint already supplies an expected position")
+        try:
+            receipt = read_receipt(args.resume_checkpoint)
+        except (OSError, ValueError):
+            parser.error("Cannot load the exact private clean Saved receipt")
+        if (receipt["run_id"], receipt["branch_id"], receipt["seed"]) != (args.run_id, args.branch_id, args.seed):
+            parser.error("Receipt does not match the explicit Run, Branch and seed")
+        expected_head, expected_position = receipt["saved_head"], receipt["saved_position"]
+    checkpoint = None if args.checkpoint_dir is None else lambda value: publish_receipt(args.checkpoint_dir, value)
     control = Control(args.control_file)
     old_int = signal.signal(signal.SIGINT, control.signal)
     old_term = signal.signal(signal.SIGTERM, control.signal)
     try:
         result = run(ManagedTour(args.origin, args.run_id, args.branch_id), Policy(
-            args.expected_head, args.target_ordinal, args.max_steps, args.seed,
-            args.execute_reviewed, args.confirm_results, args.expected_position), control=control)
+            expected_head, args.target_ordinal, args.max_steps, args.seed,
+            args.execute_reviewed, args.confirm_results, expected_position), control=control, checkpoint=checkpoint)
     except ValueError as exc:
         parser.error(str(exc))
     finally:

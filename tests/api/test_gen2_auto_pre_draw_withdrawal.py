@@ -23,7 +23,7 @@ def test_actual_pre_draw_withdrawal_promotes_frozen_reserve_and_replays(tmp_path
     career = create_auto(tmp_path)
     with career.serve() as tour:
         tour.execute(auto(tour, "announce"))
-        tour.save()
+        assert "pre_draw_withdrawal_options" not in tour.save()
         # The command cannot bypass later application and ranking authority.
         auto(tour, STAGE, expected=409, withdrawals=[{"player_id": "unavailable", "reason_category": "illness"}])
         advance_to(tour, 0, 4)
@@ -36,6 +36,22 @@ def test_actual_pre_draw_withdrawal_promotes_frozen_reserve_and_replays(tmp_path
         advance_to(tour, 0, 6)
         original = tour.view()
         base = impact(tour, auto(tour, "draw"))["approved_field"]
+        assert original["pre_draw_withdrawal_options"] == {
+            "schema_version": "native_pre_draw_withdrawal_options.v1",
+            "edition_id": EDITION,
+            "command_id": f"native-entry:{EDITION}:{STAGE}",
+            "saved_revision_id": original["saved_head_revision_id"],
+            "week": original["state"]["week"],
+            "candidates": [
+                {"player_id": pid, "field": lane}
+                for lane, key in (
+                    ("main", "direct_main_player_ids"),
+                    ("qualification", "qualification_player_ids"),
+                    ("reserve", "below_qualification_cut_player_ids"),
+                )
+                for pid in base[key]
+            ],
+        }
         main_out, qual_out = base["direct_main_player_ids"][0], base["qualification_player_ids"][1]
         top_promotion = base["qualification_player_ids"][0]
         real_reserves = base["below_qualification_cut_player_ids"][:2]
@@ -62,9 +78,11 @@ def test_actual_pre_draw_withdrawal_promotes_frozen_reserve_and_replays(tmp_path
         receipt = tour.execute(first)
         assert tour.execute(first) == receipt
         assert not tour.view()["saved"]
+        assert "pre_draw_withdrawal_options" not in tour.view()
         tour.review("transition", "cannot-skip-draw", expected=409)
         auto(tour, "draw", expected=409)
         withdrawn_saved = tour.save()
+        assert "pre_draw_withdrawal_options" not in withdrawn_saved
         assert tour.execute(first) == receipt
         # A retry cannot smuggle an additional applicant through the same ID.
         tour.execute(second | {"command": second["command"] | {"seed": 232}}, expected=409)

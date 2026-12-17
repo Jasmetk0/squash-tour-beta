@@ -35,6 +35,23 @@ python tools/gen2_managed_auto_runner.py http://127.0.0.1:8000 RUN_ID BRANCH_ID 
   `saved_position`, reusing the target and seed. The position binds the
   Run/Branch, revision, signed Tour/checkpoint and calendar position and
   survives a server restart. It does not replace the live API CAS.
+- Optionally pass `--checkpoint-dir PATH` (an existing private directory you
+  own, for example created with `mkdir -m 700 receipts` on Linux). The runner
+  atomically adds a private, immutable JSON receipt for each **verified
+  clean** Saved position, including the starting position. It stops before
+  another mutation if it cannot persist that receipt. The file contains
+  Run/Branch, Saved identity, stable position, ordinal and seed: no raw API
+  token, database, player data or authorization. The directory is not a
+  backup and must live somewhere durable if it needs to survive a restart.
+- For preplanned continuation from a persisted position, use
+  `--resume-checkpoint receipts/saved-….json` instead of `--expected-head`
+  and `--expected-position`, explicitly supply the same Run, Branch and seed,
+  and reauthorize execution/confirmation as needed. Keep using the same
+  receipt directory for future clean positions. A receipt is refused if
+  the head changed, the Run/Branch/seed differs, a Working Draft exists,
+  or live verification cannot reproduce its position. A previously valid
+  receipt may be stale after an uncertain transition; inspect Admin before
+  trying another write.
 - Ctrl+C requests a cooperative pause; SIGTERM requests a cooperative stop.
   Alternatively, pass `--control-file PATH` and write `pause` or `stop`
   to that file. Missing/empty means run. Neither interrupts an in-flight

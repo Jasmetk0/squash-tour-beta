@@ -52,10 +52,7 @@ from beta_engine.domain.players.turn_pro_model import (
     turn_pro_candidates_for,
 )
 from beta_engine.domain.players.calendar_sporting_week import age_in_run_years
-from beta_engine.domain.rankings.calendar_official import (
-    calculate_calendar_official_ranking,
-)
-from beta_engine.domain.rankings.official import FrozenInput, OfficialRankingPolicy
+from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.application_submission_authority import (
     TournamentApplicationSubmissionAuthority,
@@ -77,8 +74,8 @@ from beta_engine.domain.tournaments.calendar_tour import (
     edition_results,
     effective_policy,
     lifecycle_calendars,
-    ranking_week,
 )
+from beta_engine.domain.tournaments.calendar_tour_bootstrap import initial_tour
 from beta_engine.domain.tournaments.entry_field import TournamentEntryFieldResolver
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
@@ -104,36 +101,6 @@ from beta_engine.infrastructure.db.tournament_application_submissions import (
     TournamentApplicationSubmissionStore,
     record_valid_application_submission_batch,
 )
-
-
-def initial_tour(clock, cp, lifecycle, effective_week, *, best_n=15, pre_tour=None):
-    """Initial native policy and empty Official ranking for a configured Tour."""
-    policy = CalendarTourPolicy(
-        effective_week=effective_week,
-        ranking=OfficialRankingPolicy(
-            policy_id="native-tour.initial.v1",
-            best_n=best_n,
-        ),
-    )
-    ranking = calculate_calendar_official_ranking(
-        run_id=cp.run_id,
-        branch_id=cp.branch_id,
-        run_calendar=clock,
-        week=ranking_week(cp.week),
-        policy=policy.ranking,
-        players=(),
-        results=(),
-    )
-    return CalendarTourState(
-        run_id=cp.run_id,
-        branch_id=cp.branch_id,
-        week=effective_week,
-        checkpoint_fingerprint=cp.fingerprint,
-        lifecycle_fingerprint=lifecycle.fingerprint,
-        policies=(policy,),
-        rankings=(ranking,),
-        pre_tour_turn_pro=pre_tour,
-    )
 
 
 def _lifecycle_history(world, week, state, *, pre_tour=None):

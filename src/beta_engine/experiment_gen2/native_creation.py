@@ -11,7 +11,6 @@ from beta_engine.application.calendar_initial_world import (
     build_calendar_initial_population,
     derive_calendar_bootstrap_lifecycle,
 )
-from beta_engine.application.calendar_tour_service import initial_tour
 from beta_engine.application.run_calendar_initial_pool_preview_service import (
     RunCalendarInitialPoolPreviewRequest,
     RunCalendarInitialPoolPreviewService,
@@ -51,6 +50,7 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
     upgrade,
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourEdition
+from beta_engine.domain.tournaments.calendar_tour_bootstrap import initial_tour
 from beta_engine.experiment_gen2 import native_qmain
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text

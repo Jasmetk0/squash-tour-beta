@@ -66,23 +66,48 @@ def owned(rt, record):
     return record
 
 
-def decode_event(text, select_model):
-    """Use canonical member order as a parser hint only, never as schema evidence."""
+def _hinted_event_model(text):
     from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
         CalendarNativeSportingWeek,
     )
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
     if text.startswith('{"accepted":'):
-        model = GlobalSlot
-    elif text.startswith('{"advance":'):
-        model = CalendarNativeSportingWeek
-    else:
-        model = select_model(json.loads(text))
+        return GlobalSlot
+    if text.startswith('{"advance":'):
+        return CalendarNativeSportingWeek
+    return None
+
+
+def decode_event(text, select_model):
+    """Use canonical member order as a parser hint only, never as schema evidence."""
+    model = _hinted_event_model(text) or select_model(json.loads(text))
     event = model.model_validate_json(text)
     if "schema_version" not in event.model_fields_set:
         raise G2IntegrityError("Closed event lacks an explicit schema version")
     return event
+
+
+def decode_checkpoint_event(text, select_model):
+    """Avoid a redundant full parse of a known canonical checkpoint event.
+
+    Keep the old dispatcher and strict validation for any uncertain shape,
+    missing version or validation error. Owner/lineage checks remain with
+    the checkpoint reader, which authenticates the event before reaching us.
+    """
+    from pydantic import ValidationError
+
+    model = _hinted_event_model(text)
+    if model is not None:
+        try:
+            event = model.model_validate_json(text)
+        except ValidationError:
+            pass
+        else:
+            if ("schema_version" in event.model_fields_set
+                    and select_model({"schema_version": event.schema_version}) is model):
+                return event
+    return select_model(json.loads(text)).model_validate_json(text)
 
 
 def _position(rt):
@@ -106,11 +131,12 @@ def _events(rt, match_id, select_model, known_absent, *, accepted=None):
         raise KeyError(match_id)
     absent = []
     for digest in segment["elements"]:
-        # Even a repeated negative answer requires the original authenticated
-        # bytes. The event containing the match is always decoded from scratch.
-        text = read(rt.sink, digest)
-        if digest not in known_absent:
-            matches = _accepted(rt, text, select_model) if accepted is None else accepted(digest, text)
+        # A previous negative never skips the authenticated row lookup.
+        if digest in known_absent:
+            read(rt.sink, digest)
+        else:
+            matches = (_accepted(rt, read(rt.sink, digest), select_model)
+                       if accepted is None else accepted(digest))
             for match in matches:
                 if match.match_id == match_id:
                     return owned(rt, match), frozenset(absent)
@@ -189,14 +215,38 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None):
 
     before = _position(rt)
     check_position()
-    requested, memo = set(ids), {}
+    requested, memo, packed = set(ids), {}, {}
+    packed_limit, packed_bytes = 2 * 1024 * 1024, 0
+    owner = (rt.run_id, rt.pointer_id, rt.branch_id)
 
-    def accepted(digest, text):
+    def accepted(digest):
+        nonlocal packed_bytes
+        if rt.sink.pending or (rt.run_id, rt.pointer_id, rt.branch_id) != owner:
+            return _accepted(rt, read(rt.sink, digest), select_model)
+        # Exact packed bytes prove the same authenticated and strictly parsed
+        # payload. Always fetch again; a missing row or different encoding
+        # never takes the shortcut. Parser and owner are fixed by this call.
+        body = rt.store._read_blob_body(digest)
+        prior = packed.get(digest)
+        if prior is not None and digest in memo and type(body) is bytes and body == prior:
+            rt.counters.blob_exact_reuses += 1
+            return memo[digest]
+        text = rt.store._inflate(digest, body)
         if digest not in memo:
+            # Preserve the old bounded decoded cache after full inflation and
+            # digest verification, including when packed budget is exhausted.
             matches = tuple(m for m in _accepted(rt, text, select_model) if m.match_id in requested)
             if len(memo) >= 256:
-                memo.pop(next(iter(memo)))
+                drop = next(iter(memo))
+                memo.pop(drop)
+                prior_body = packed.pop(drop, None)
+                if prior_body is not None:
+                    packed_bytes -= len(prior_body)
             memo[digest] = matches
+        if (prior is None and type(body) is bytes and len(packed) < 32
+                and packed_bytes + len(body) <= packed_limit):
+            packed[digest] = body
+            packed_bytes += len(body)
         return memo[digest]
 
     def one(mid):

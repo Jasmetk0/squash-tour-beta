@@ -80,6 +80,7 @@ class Counters:
     __slots__ = (
         "blobs_read",
         "blobs_written",
+        "blob_exact_reuses",
         "bloom_positive",
         "bytes_read",
         "bytes_written",
@@ -238,11 +239,14 @@ class L5Store:
                 done += len(updates)
         return {"blobs": len(wanted), "recompressed": done, "bytes_before": before, "bytes_after": after}
 
-    def get_blob(self, digest: str) -> str:
+    def _read_blob_body(self, digest: str) -> bytes:
         row = self.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()
         if row is None:
             raise G2IntegrityError(f"Blob {digest[:12]} is missing")
-        return self._inflate(digest, row[0])
+        return row[0]
+
+    def get_blob(self, digest: str) -> str:
+        return self._inflate(digest, self._read_blob_body(digest))
 
     def get_blobs(self, digests) -> dict:
         out, wanted = {}, sorted(set(digests))

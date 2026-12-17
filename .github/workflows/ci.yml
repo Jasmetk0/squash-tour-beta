@@ -26,6 +26,13 @@ jobs:
       backend_core: ${{ steps.scope.outputs.backend_core }}
       python_environment: ${{ steps.scope.outputs.python_environment }}
       world_package_security: ${{ steps.scope.outputs.world_package_security }}
+      browser_boundary: ${{ steps.scope.outputs.browser_boundary }}
+      browser_replay: ${{ steps.scope.outputs.browser_replay }}
+      browser_entry: ${{ steps.scope.outputs.browser_entry }}
+      browser_career: ${{ steps.scope.outputs.browser_career }}
+      browser_archive: ${{ steps.scope.outputs.browser_archive }}
+      browser_follow: ${{ steps.scope.outputs.browser_follow }}
+      paths_complete: ${{ steps.scope.outputs.paths_complete }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -42,6 +49,19 @@ jobs:
               - '**'
             # These paths plus backend must account for the entire PR.
             # CI policy tests tie the seven exceptions to dedicated gates.
+            browser_boundary:
+              - 'scripts/full_simulation_boundary_targets_browser.py'
+            browser_replay:
+              - 'scripts/saved_player_replay_browser_checks.py'
+              - 'scripts/saved_tour_calendar_browser_checks.py'
+            browser_entry:
+              - 'scripts/edition_entry_timing_browser.py'
+            browser_career:
+              - 'scripts/player_career_browser_acceptance.py'
+            browser_archive:
+              - 'scripts/season_archive_browser_acceptance.py'
+            browser_follow:
+              - 'scripts/follow_alerts_browser_acceptance.py'
             outside_critical:
               # Docs also contains executable diagnostics and data. A non-Markdown
               # file with no explicit owner must take the broad fallback.
@@ -166,7 +186,9 @@ jobs:
           filters = json.loads(os.environ["FILTER_OUTPUTS"])
           keys = ("backend", "backend_core", "python_environment", "world_package_security",
                   "earth_realism", "earth_data", "fifa_calibration", "frontend", "docs_only")
-          selected = {key: filters.get(key) for key in keys}
+          browser = ("browser_boundary", "browser_replay", "browser_entry", "browser_career",
+                     "browser_archive", "browser_follow")
+          selected = {key: filters.get(key) for key in (*keys, *browser)}
           if any(value not in ("true", "false") for value in selected.values()):
               raise SystemExit("Missing or invalid Fast CI path filter result")
           for key, value in selected.items():
@@ -191,7 +213,7 @@ jobs:
                        and filters.get("outside_critical") == ("true" if int(outside) else "false")
                        and str(int(outside) + int(filters["backend_count"])) == count)
           if not complete or not explained:
-              selected = {key: "false" if key == "docs_only" else "true" for key in keys}
+              selected.update({key: "false" if key == "docs_only" else "true" for key in keys})
               print("Unbounded or unclassified PR file set. Running all Fast CI areas.")
           else:
               # A docs match is not a docs-only witness. In particular a docs
@@ -199,6 +221,7 @@ jobs:
               selected["docs_only"] = "true" if filters["docs_only_count"] == count else "false"
               if selected["backend_core"] != "true":
                   print(f"All {count} paths matched the reviewed outside_critical filter.")
+          selected["paths_complete"] = "true" if complete else "false"
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               for key, value in selected.items():
                   print(f"{key}={value}", file=output)
@@ -667,6 +690,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         shell: bash
         run: |
           python3 -I - <<'PY'
@@ -675,9 +699,36 @@ jobs:
           def string(value, pattern):
               return isinstance(value, str) and re.fullmatch(pattern, value) is not None
 
+          native_readers = "claude-native-readers-acceptance.yml"
+          native_step = "Exercise the actual Admin page in CS and EN"
+          browser_workflow_ids = {
+              "prealpha-full-simulation-boundary-targets-browser.yml": 385328447,
+              "prealpha-saved-player-replay-browser.yml": 381113573,
+              "edition-entry-timing.yml": 402609139, native_readers: 417659577,
+          }
+          browser_owners = {
+              "browser_boundary": (
+                  "prealpha-full-simulation-boundary-targets-browser.yml",
+                  "Canonical BEFORE final / AFTER closure / closed page / CS-EN / frozen evidence",
+                  "Native exact targets, closed page and immutable evidence in Chromium",
+              ),
+              "browser_replay": (
+                  "prealpha-saved-player-replay-browser.yml", "Real saved tournament replay after restart",
+                  "Real browser tournament Save, replay and backend restart",
+              ),
+              "browser_entry": (
+                  "edition-entry-timing.yml", "Entry timing / real Chromium CS EN Save restart",
+                  "Actual server Preview, lost Confirm reply, exact retry, explicit Save and physical reopen",
+              ),
+              **{name: (native_readers, f"Native readers / real Chromium / {script}", native_step)
+                 for name, script in (("browser_career", "player_career"),
+                                      ("browser_archive", "season_archive"), ("browser_follow", "follow_alerts"))},
+          }
+
           needs = json.loads(os.environ["JOB_RESULTS"])
           keys = ("backend", "backend_core", "python_environment", "world_package_security",
-                  "earth_realism", "earth_data", "fifa_calibration", "frontend", "docs_only")
+                  "earth_realism", "earth_data", "fifa_calibration", "frontend", "docs_only",
+                  "paths_complete", *browser_owners)
           expected_jobs = {
               "changes", "python312-world-package-security", "backend-preflight",
               "focused-backend-contracts", "backend-critical-shards", "backend-tests",
@@ -709,8 +760,11 @@ jobs:
               "frontend-checks": selected["frontend"],
               "docs-only-check": docs_quick_check,
           }
-          if not any(expected.values()):
+          required_browsers = [owner for flag, owner in browser_owners.items() if selected[flag]]
+          if not any(expected.values()) and not required_browsers:
               raise SystemExit("Fast CI has no applicable gate or verified docs-only scope")
+          if not selected["paths_complete"]:
+              raise SystemExit("Incomplete changed-file list cannot certify browser scope")
           failures = []
           for name, required in expected.items():
               result = needs[name].get("result")
@@ -771,6 +825,112 @@ jobs:
                   raise SystemExit("Missing or stale frontend test/build receipt")
           elif frontend is not None and (not isinstance(frontend, dict) or any(frontend.values())):
               raise SystemExit("Unexpected frontend evidence for unselected job")
+          if required_browsers:
+              pr = os.environ["PR_NUMBER"]
+              if not string(pr, action_id):
+                  raise SystemExit("Invalid current PR identity for browser proof")
+              pr = int(pr)
+
+              class BrowserEvidenceError(ValueError):
+                  pass
+
+              def github(path):
+                  payload = subprocess.check_output([
+                      "gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/{path}",
+                  ], text=True, timeout=15)
+                  value = json.loads(payload)
+                  if not isinstance(value, dict):
+                      raise BrowserEvidenceError("Invalid Actions result shape")
+                  return value
+
+              def rows(data, key):
+                  entries = data[key]
+                  if (not isinstance(entries, list) or type(data["total_count"]) is not int
+                          or len(entries) != data["total_count"]
+                          or not all(isinstance(item, dict) for item in entries)):
+                      raise BrowserEvidenceError("Incomplete Actions result list")
+                  return entries
+
+              def positive(value):
+                  return type(value) is int and value > 0
+
+              def latest_run(workflow):
+                  result = github(f"actions/workflows/{workflow}/runs?event=pull_request&head_sha={head}&per_page=30")
+                  associated, unidentified, seen = [], [], set()
+                  for owner_run in rows(result, "workflow_runs"):
+                      related = owner_run["pull_requests"]
+                      if (owner_run["path"] != f".github/workflows/{workflow}"
+                              or owner_run.get("workflow_id") != browser_workflow_ids[workflow]
+                              or owner_run["event"] != "pull_request" or owner_run["head_sha"] != head
+                              or not isinstance(related, list)
+                              or not all(isinstance(link, dict) and positive(link.get("number")) for link in related)
+                              or not all(positive(owner_run.get(key)) for key in ("id", "run_attempt", "run_number"))
+                              or owner_run["run_number"] in seen):
+                          raise BrowserEvidenceError("Invalid or ambiguous owning workflow identity")
+                      number = owner_run["run_number"]
+                      seen.add(number)
+                      if not related:
+                          unidentified.append(number)
+                      elif any(link["number"] == pr for link in related):
+                          associated.append(owner_run)
+                  if not associated:
+                      raise BrowserEvidenceError("No unique owning browser run for this PR")
+                  latest = max(associated, key=lambda entry: entry["run_number"])
+                  if any(number > latest["run_number"] for number in unidentified):
+                      raise BrowserEvidenceError("A newer owning browser run has unknown PR association")
+                  return latest
+
+              def browser_steps_ok(steps, command, marker):
+                  if not isinstance(steps, list) or not all(isinstance(step, dict) for step in steps):
+                      return False
+                  acceptance = [step for step in steps if step.get("name") == command]
+                  proof = [step for step in steps if isinstance(step.get("name"), str)
+                           and step["name"].startswith("Fast CI browser proof v1 ")]
+                  return (
+                      len(acceptance) == 1 and len(proof) == 1 and proof[0]["name"] == marker
+                      and all(step.get("status") == "completed" and step.get("conclusion") == "success"
+                              and positive(step.get("number")) for step in (*acceptance, *proof))
+                      and acceptance[0]["number"] < proof[0]["number"]
+                  )
+
+              by_workflow = {}
+              for workflow, job_name, command in required_browsers:
+                  by_workflow.setdefault(workflow, []).append((job_name, command))
+              for workflow, expected_jobs in by_workflow.items():
+                  try:
+                      owner_run = latest_run(workflow)
+                      if owner_run["status"] != "completed" or owner_run["conclusion"] != "success":
+                          raise BrowserEvidenceError("Owning browser run is pending or unsuccessful")
+                      owner_id, owner_attempt = owner_run["id"], owner_run["run_attempt"]
+                      attempts = github(f"actions/runs/{owner_id}/jobs?filter=all&per_page=100")
+                      jobs = rows(attempts, "jobs")
+                      for job_name, command in expected_jobs:
+                          matching = [job for job in jobs if job.get("name") == job_name]
+                          if not matching or not all(
+                              positive(job.get("id")) and job.get("run_id") == owner_id
+                              and job.get("head_sha") == head
+                              and positive(job.get("run_attempt")) and job["run_attempt"] <= owner_attempt
+                              for job in matching
+                          ) or len({job["run_attempt"] for job in matching}) != len(matching):
+                              raise BrowserEvidenceError("Missing or ambiguous selected browser job")
+                          job = max(matching, key=lambda entry: entry["run_attempt"])
+                          marker = (f"Fast CI browser proof v1 PR {pr} merge {checkout} "
+                                    f"base {base} attempt {job['run_attempt']}")
+                          if (job["status"] != "completed" or job["conclusion"] != "success"
+                                  or not browser_steps_ok(job["steps"], command, marker)):
+                              raise BrowserEvidenceError("Browser command and exact checkout proof did not both succeed")
+                      # Reject a newer run or attempt becoming visible while doing
+                      # readback. Do not retry or wait in the runner for browser work.
+                      confirmed = latest_run(workflow)
+                      if any(confirmed[key] != owner_run[key]
+                             for key in ("id", "workflow_id", "run_attempt", "status", "conclusion")):
+                          raise BrowserEvidenceError("Owning browser run changed during proof readback")
+                  except BrowserEvidenceError as error:
+                      raise SystemExit(f"Require current successful owning browser evidence: {workflow}: {error}") from None
+                  except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+                      raise SystemExit(f"Require current successful owning browser evidence: {workflow}: "
+                                       "Actions metadata was unavailable or malformed") from None
+                  print(f"Verified delegated browser workflow {workflow}, run {owner_id}, attempt {owner_attempt}.")
           PY
       - *require_current_pr
       - name: Reject cancellation even after dependencies finish

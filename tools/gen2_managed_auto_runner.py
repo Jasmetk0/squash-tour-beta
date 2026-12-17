@@ -12,6 +12,7 @@ import os
 import re
 import signal
 import stat
+import sys
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from http.client import HTTPException
@@ -195,13 +196,15 @@ def parse_deadline(value):
         deadline = datetime.fromisoformat(value)
         if deadline.utcoffset() is None:
             raise ValueError("Missing UTC offset")
+        return deadline.astimezone(UTC)
     except (ValueError, OverflowError) as exc:
         raise argparse.ArgumentTypeError("Use an ISO timestamp with an explicit UTC offset") from exc
-    return deadline.astimezone(UTC)
 
 
 class Control:
     """Cooperative stop: never interrupt an in-flight signed write."""
+
+    MAX_MARKER_BYTES = 16
 
     def __init__(self, path=None, *, deadline=None, now=lambda: datetime.now(UTC)):
         self.path = path
@@ -227,7 +230,12 @@ class Control:
             with os.fdopen(descriptor, "rb") as stream:
                 if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
                     raise Stop("control_file_invalid")
-                value = stream.read(16).strip()
+                # A bounded read must detect overflow, not accept a prefix
+                # as the whole file (even a whitespace-only prefix).
+                raw = stream.read(self.MAX_MARKER_BYTES + 1)
+                if len(raw) > self.MAX_MARKER_BYTES:
+                    raise Stop("control_file_invalid")
+                value = raw.strip()
         except FileNotFoundError:
             return self.requested
         except OSError as exc:
@@ -347,7 +355,17 @@ def require_clean_saved_view(view):
         raise Stop("working_draft_requires_review")
 
 
-def run(tour, policy, *, control=lambda: None, checkpoint=None):
+def clean_progress_event(report):
+    """Report only a confirmed clean position, never a draft or command token."""
+    return {
+        "schema_version": "managed-auto-progress.v1",
+        "event": "clean_saved_position",
+        **{key: report[key] for key in ("run_id", "branch_id", "saved_head", "saved_position", "ordinal")},
+        "signed_steps": len(report["steps"]),
+    }
+
+
+def run(tour, policy, *, control=lambda: None, checkpoint=None, progress=None):
     report = {"run_id": tour.run_id, "branch_id": tour.branch_id, "saved_head": policy.expected_head,
               "steps": [], "ordinal": None, "saved_position": None, "target_ordinal": policy.target_ordinal,
               "seed": policy.seed}
@@ -377,6 +395,14 @@ def run(tour, policy, *, control=lambda: None, checkpoint=None):
                     checkpoint(report)
                 except (OSError, ValueError):
                     raise Stop("clean_receipt_not_persisted") from None
+            if progress is not None:
+                try:
+                    progress(clean_progress_event(report))
+                except OSError:
+                    # No authorization to continue an explicitly monitored
+                    # run after losing its progress channel. This point is
+                    # already a confirmed Saved position; no retry is needed.
+                    raise Stop("progress_stream_unavailable") from None
             if policy.target_ordinal >= horizon:
                 raise Stop("target_outside_calendar")
             if ordinal >= policy.target_ordinal:
@@ -463,7 +489,9 @@ def main():
     starting.add_argument("--resume-persisted", action="store_true", help="Find a persisted receipt at the exact live clean position")
     parser.add_argument("--expected-position", help="Exact stable Saved position from the previous report")
     parser.add_argument("--checkpoint-dir", type=Path, help="Existing private directory for durable clean Saved receipts")
-    parser.add_argument("--control-file", type=Path, help="Optional text file containing pause or stop")
+    parser.add_argument("--control-file", type=Path, help="Optional file (up to 16 bytes) containing pause or stop")
+    parser.add_argument("--progress-jsonl", action="store_true",
+                        help="Stream verified clean positions as JSON Lines to local stderr")
     parser.add_argument("--stop-at", type=parse_deadline, help="ISO timestamp with UTC offset; finish only an in-flight write")
     parser.add_argument("--target-ordinal", required=True, type=int, help="Zero-based Run week; stop before its actions")
     parser.add_argument("--max-steps", required=True, type=int, help="Maximum signed writes (Save after each command)")
@@ -499,13 +527,18 @@ def main():
             parser.error("Receipt does not match the explicit Run, Branch and seed")
         expected_head, expected_position = receipt["saved_head"], receipt["saved_position"]
     checkpoint = None if args.checkpoint_dir is None else lambda value: publish_receipt(args.checkpoint_dir, value)
+    def print_progress(value):
+        print(json.dumps(value, separators=(",", ":"), sort_keys=True), file=sys.stderr, flush=True)
+
+    progress = print_progress if args.progress_jsonl else None
     control = Control(args.control_file, deadline=args.stop_at)
     old_int = signal.signal(signal.SIGINT, control.signal)
     old_term = signal.signal(signal.SIGTERM, control.signal)
     try:
         result = run(tour, Policy(
             expected_head, args.target_ordinal, args.max_steps, args.seed,
-            args.execute_reviewed, args.confirm_results, expected_position), control=control, checkpoint=checkpoint)
+            args.execute_reviewed, args.confirm_results, expected_position), control=control,
+            checkpoint=checkpoint, progress=progress)
     except ValueError as exc:
         parser.error(str(exc))
     finally:

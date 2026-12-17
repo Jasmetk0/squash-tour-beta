@@ -216,15 +216,21 @@ def pending(rt):
     return None
 
 
-def _entry(rt, pilot, command_id):
-    signed = receipt(rt, command_id)
+def _entry_from_receipt(signed, pilot, *, portfolio_fingerprint=None):
+    """Use one authenticated row, with the same fail-closed portfolio binding."""
     result = signed.result.get("entry") if signed else None
-    if not isinstance(result, dict) or result.get("portfolio") != pilot.fingerprint:
+    if not isinstance(result, dict) or result.get("portfolio") != (
+        pilot.fingerprint if portfolio_fingerprint is None else portfolio_fingerprint
+    ):
         raise G2IntegrityError("Automatic Entry Portfolio lacks exact Saved history")
     return result
 
 
-def _previous(rt, pilot, position):
+def _entry(rt, pilot, command_id, *, portfolio_fingerprint=None):
+    return _entry_from_receipt(receipt(rt, command_id), pilot, portfolio_fingerprint=portfolio_fingerprint)
+
+
+def _previous(rt, pilot, position, *, portfolio_fingerprint=None):
     """Read one exact earlier slot; it retains all then-current applications."""
     current, slot = position
     previous = []
@@ -241,7 +247,7 @@ def _previous(rt, pilot, position):
             previous.append((ordinal, count))
     if previous:
         ordinal, count = max(previous)
-        return _entry(rt, pilot, key(ordinal, "decide", count))
+        return _entry(rt, pilot, key(ordinal, "decide", count), portfolio_fingerprint=portfolio_fingerprint)
     return None
 
 
@@ -256,13 +262,15 @@ def public_inspection(rt):
     # A same-week future decision must not look like missing persisted history.
     pending = next((slot for slot in range(1, maximum + 1)
                     if not receipt(rt, key(week.ordinal, "decide", slot))), maximum + 1)
-    last = _previous(rt, pilot, (week.ordinal, pending))
+    # The inspection uses one immutable package projection; do not re-hash it
+    # per receipt or retain a cache across Saved heads.
+    fingerprint = pilot.fingerprint
+    last = _previous(rt, pilot, (week.ordinal, pending), portfolio_fingerprint=fingerprint)
     apps = EntryPortfolioResult.model_validate_json(u_text(last["portfolio_result"])).applications if last else ()
     editions = []
     for spec in pilot.editions:
-        row = _entry(rt, pilot, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)) if receipt(
-            rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)
-        ) else None
+        signed = receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id))
+        row = _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint) if signed is not None else None
         if row is None and not _announced(rt.signed, spec):
             continue
         editions.append({
@@ -282,10 +290,13 @@ def admin_commitment_attention(rt):
     week = rt.signed.week
     openings = _windows(pilot, week)
     rows = []
+    fingerprint = None
     for slot in range(1, max((spec.decision_slots_per_week for spec, _ in openings), default=0) + 1):
-        command_id = key(week.ordinal, "decide", slot)
-        if receipt(rt, command_id) is not None:
-            rows.extend(_entry(rt, pilot, command_id).get("cutoff_attention", ()))
+        signed = receipt(rt, key(week.ordinal, "decide", slot))
+        if signed is not None:
+            if fingerprint is None:
+                fingerprint = pilot.fingerprint
+            rows.extend(_entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint).get("cutoff_attention", ()))
     return rows
 
 
@@ -375,7 +386,9 @@ class PortfolioEntryService(CalendarTourService):
 
                 choices, forecast = forecast_choices(rt, life, active, intent.ordinal, choices, pilot.forecast_policy)
             elif intent.schema_version == PUBLIC_FORECAST_SCHEMA:
-                from beta_engine.experiment_gen2.public_entry_forecast_context import forecast_public_choices
+                from beta_engine.experiment_gen2.public_entry_forecast_context import (
+                    forecast_public_choices,
+                )
 
                 choices, forecast = forecast_public_choices(rt, life, active, intent.ordinal, choices, pilot.forecast_policy)
             openings = tuple(EntryOpening(

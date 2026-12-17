@@ -62,3 +62,19 @@ fixture. That combined forecast mode explicitly refuses unreviewed facts.
 [storage]: https://github.com/Jasmetk0/squash-tour-beta/commit/db992c49c194101b06af12a01fd5b9b3a59bc518
 [large]: https://github.com/Jasmetk0/squash-tour-beta/commit/5f991c7cad5888e1e6405f3a27796a448fc69745
 [twoseason]: https://github.com/Jasmetk0/squash-tour-beta/commit/03fb0d6f6629ccab1c1e80da5af1cc485288e391
+
+## 00:41 Prague — incremental operator and exact read candidate
+
+The next isolated combined source `eb5166dde6d898b5c9cdf65321525b71c8c10767` (tree `6a51563eb99348c5dd4cb29743da1e945bb1fccc`)
+adds (1) the authenticated Entry receipt reuse, (2) rejection of incomplete
+local pause/stop marker prefixes, and (3) the explicitly optional clean Saved
+JSONL progress. They do not change signed authority, command types, the default
+runner/reporting policy, or release gating.
+
+**16 focused tests in 39.36 s**, including actual API/SQLite hot and cold runner
+witnesses, hard cutoff and underfill, no new Execute after a lost progress
+observer, explicit marker parsing, and exact Portfolio read/failure parity.
+Ruff and Git diff check are clean. This is a leaf test run, not a replacement
+for the previous exact 37 UI/17 backend/Chromium evidence. The verified 1,000
+player × two-season workload uses the previous accepted product throughout
+(no mid-career code swap).

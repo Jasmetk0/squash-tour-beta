@@ -60,3 +60,19 @@ or 1,000-player official FAX. Two realistic different historical prefixes
 do not justify a new cache, a C++ experiment, or weakening authentication.
 Existing strict optimizations are integrated; no new speculative ranking
 optimization was made. [Raw profile evidence](evidence/gen2-phase10i-closed-ranking-profile.json).
+
+One additional exclusive CPU sample on that same frozen W40 source put
+JSON encoder, Pydantic-to-Python and Pydantic JSON encoding at about
+1.16 of 2.95 profiled seconds (exclusive times; no overlap). The
+development roll was 0.123s exclusive / 0.341s inclusive with profiling.
+Two tiny same-input tests scoped a temporary replacement only to the
+existing two-string developmental hash argument assembly, preserving
+digest algorithm, exact input bytes, modulo, seed, and all replay/signature
+checks elsewhere. Every useful leg returned the identical whole Preview
+fingerprint as the reference and made no writes. The individual CPU
+measurements overlapped substantially and drifted across each run, so no
+change from that experiment was packaged, and no whole-simulation speedup
+is claimed. The trace gives a more useful direction: measure repeated model
+materialization at exact operation boundaries before revisiting another
+low-level codec or RNG micro-change.
+[Exact profile and rejected timing probe](evidence/gen2-phase10i-w40-exclusive-preview.json).

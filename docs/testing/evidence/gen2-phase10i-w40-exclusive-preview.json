@@ -1,0 +1,243 @@
+{
+  "profile": {
+    "sqlite_sha": "2cc8a72cb8e4d49127aad7152a226fc007efe1b79621a1266cdc345ecc60c209",
+    "week": 40,
+    "probes": [
+      {
+        "thread_cpu_s": 2.949210377000001,
+        "functions": [
+          {
+            "file": "l5store.py",
+            "method": "_inflate",
+            "calls": 61,
+            "own_s": 0.00029209600000000004,
+            "inclusive_s": 0.000848697
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "_projection",
+            "calls": 5,
+            "own_s": 0.00010002800000000001,
+            "inclusive_s": 0.00369613
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_results",
+            "calls": 1,
+            "own_s": 0.000110012,
+            "inclusive_s": 0.005266705
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_input",
+            "calls": 1,
+            "own_s": 0.000125777,
+            "inclusive_s": 0.009053767
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "verify_summary",
+            "calls": 1,
+            "own_s": 2.9622000000000002e-05,
+            "inclusive_s": 0.00048475000000000005
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "closed_result_texts",
+            "calls": 2,
+            "own_s": 1.6986e-05,
+            "inclusive_s": 0.0033689960000000004
+          },
+          {
+            "file": "closed_ranking.py",
+            "method": "_suffix",
+            "calls": 14,
+            "own_s": 1.2848000000000001e-05,
+            "inclusive_s": 0.000350831
+          },
+          {
+            "file": "runtime_l5.py",
+            "method": "ranking_results",
+            "calls": 1,
+            "own_s": 5.0183000000000004e-05,
+            "inclusive_s": 1.095145928
+          }
+        ],
+        "exclusive_top": [
+          {
+            "file": "encoder.py",
+            "method": "iterencode",
+            "calls": 3330,
+            "own_s": 0.525431223,
+            "inclusive_s": 0.525431223
+          },
+          {
+            "file": "~",
+            "method": "<method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects>",
+            "calls": 5162,
+            "own_s": 0.488068418,
+            "inclusive_s": 0.6599066920000001
+          },
+          {
+            "file": "enum.py",
+            "method": "__get__",
+            "calls": 172705,
+            "own_s": 0.16158640300000002,
+            "inclusive_s": 0.21879245800000002
+          },
+          {
+            "file": "~",
+            "method": "<built-in method pydantic_core._pydantic_core.to_json>",
+            "calls": 3000,
+            "own_s": 0.15049315100000002,
+            "inclusive_s": 0.219504053
+          },
+          {
+            "file": "calendar_sporting_week.py",
+            "method": "develop_and_recover",
+            "calls": 1,
+            "own_s": 0.135464369,
+            "inclusive_s": 0.664588657
+          },
+          {
+            "file": "sporting.py",
+            "method": "_roll",
+            "calls": 42282,
+            "own_s": 0.12272933400000001,
+            "inclusive_s": 0.34085397900000003
+          },
+          {
+            "file": "~",
+            "method": "<method 'join' of 'str' objects>",
+            "calls": 46953,
+            "own_s": 0.108414272,
+            "inclusive_s": 0.164255109
+          },
+          {
+            "file": "enum.py",
+            "method": "value",
+            "calls": 172705,
+            "own_s": 0.057206055000000006,
+            "inclusive_s": 0.057206055000000006
+          },
+          {
+            "file": "sporting.py",
+            "method": "<genexpr>",
+            "calls": 126846,
+            "own_s": 0.052665042,
+            "inclusive_s": 0.052665042
+          },
+          {
+            "file": "~",
+            "method": "<method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects>",
+            "calls": 12097,
+            "own_s": 0.042193789,
+            "inclusive_s": 0.288388549
+          },
+          {
+            "file": "~",
+            "method": "<built-in method builtins.sum>",
+            "calls": 7811,
+            "own_s": 0.039791178,
+            "inclusive_s": 0.086509
+          },
+          {
+            "file": "~",
+            "method": "<built-in method _hashlib.openssl_sha256>",
+            "calls": 4129,
+            "own_s": 0.037400365000000005,
+            "inclusive_s": 0.037400365000000005
+          }
+        ],
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      }
+    ]
+  },
+  "same_digest_format_probe_first": {
+    "sqlite_sha": "2cc8a72cb8e4d49127aad7152a226fc007efe1b79621a1266cdc345ecc60c209",
+    "week": 40,
+    "probes": [
+      {
+        "arm": "W",
+        "thread_cpu_s": 1.4525369150000005,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "arm": "A",
+        "thread_cpu_s": 0.9796522379999999,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "arm": "A",
+        "thread_cpu_s": 0.9953708719999987,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "arm": "B",
+        "thread_cpu_s": 0.9621168569999998,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "arm": "B",
+        "thread_cpu_s": 0.8466497369999999,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "arm": "A",
+        "thread_cpu_s": 0.9038616889999993,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      }
+    ]
+  },
+  "same_digest_format_probe_repeat": {
+    "sqlite_sha": "2cc8a72cb8e4d49127aad7152a226fc007efe1b79621a1266cdc345ecc60c209",
+    "week": 40,
+    "probes": [
+      {
+        "arm": "W",
+        "thread_cpu_s": 1.724522489,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "arm": "A",
+        "thread_cpu_s": 1.2123390609999998,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "arm": "B",
+        "thread_cpu_s": 1.2516511450000003,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "arm": "B",
+        "thread_cpu_s": 1.086390047,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "arm": "A",
+        "thread_cpu_s": 1.198008293000001,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "arm": "A",
+        "thread_cpu_s": 0.9318846990000011,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "arm": "B",
+        "thread_cpu_s": 0.8678203680000003,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "arm": "B",
+        "thread_cpu_s": 0.9185464339999996,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      },
+      {
+        "arm": "A",
+        "thread_cpu_s": 0.9240761100000014,
+        "review_sha": "d1e4787869c591793825415b103202be93271eeb1b87a1a28562c4a5e40a8f4d"
+      }
+    ]
+  }
+}

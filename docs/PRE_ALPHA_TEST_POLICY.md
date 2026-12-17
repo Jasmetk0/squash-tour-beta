@@ -1,3 +1,13 @@
+# Pre-alpha test and internal release policy
+
+## Reading CI results · 16 December 2026
+
+Use the [actual workflow](../.github/workflows/ci.yml) and the relevant acceptance files. Fast CI runs for pull requests. The [complete suite](../.github/workflows/full-test-suite.yml) currently uses manual dispatch. Never infer a post-merge or nightly pass.
+
+Record base, head, actual checkout, run/attempt, triggered areas, selected IDs, skips and job conclusions. A successful docs job records routing only. A Draft skip is unexecuted. A critical matrix pass proves its selected collection only. Preserve every relevant dedicated gate on the final candidate. [Universal final check](coordination/FAST_CI.md) is a proposal pending implementation and negative tests.
+
+Before removing a legacy test, map its unique assertions and fixtures to the shared contract, versioned reader, recovery path or retired implementation. Preserve an executable equivalent on the supported path and a red-before/green-after proof where applicable. Review assertion coverage, not just totals. Never remove by filename or generation label. Hold uncertain changes for the owner.
+
 ## Native career, season and following acceptance — 13 November 2026
 
 The Ready/manual `Native career season and follow acceptance` workflow runs the
@@ -14,8 +24,6 @@ being hidden by a test-only timeout increase. Existing native/global-slot/refere
 acceptance and full pre-alpha release checks remain independently required.
 
 ---
-
-# Pre-alpha test and internal release policy
 
 This file records the current engineering test policy for Squash Engine pre-alpha work.
 It is an implementation/development policy, not sporting product canon.
@@ -156,7 +164,7 @@ Changes to the coupled native birth/Tour writer also require the dedicated
 Earth, FAX, extended W80, short-year Season boundary and real pre-birth Edition
 Entry/award scenarios run independently in parallel. This is mandatory alongside
 the original native Tour/season/browser gates, not their replacement. The birth
-module is `smoke`, excluded from Fast CI's tiny `pr_critical` selection, but remains
+module is `smoke`, excluded from Fast CI's `pr_critical` selection, but remains
 in both its dedicated production gate and the Full Test Suite. Do not weaken
 rollback, Signed replay, Viewer isolation, restart, restore or corruption checks.
 Native runtime capability changes additionally run their real HTTP readiness
@@ -190,8 +198,8 @@ During ordinary pre-alpha construction:
 - a PR must not be presented as merge-ready while any test that is required for that PR is red;
 - adding a new focused test for the changed behavior is preferred over re-running the entire historical suite.
 
-Applicable Fast CI backend jobs run the full `pr_critical` selection, including
-for test-only changes. Test modules can share fixtures and helpers across files.
+The backend-core route runs the complete selected `pr_critical` matrix, including
+for applicable test-only changes. Dedicated Earth paths also have targeted checks. Test modules can share fixtures and helpers across files.
 Dedicated acceptance workflows use their explicit pytest paths and markers. The
 complete `Full Test Suite` workflow is manual-only.
 
@@ -220,7 +228,7 @@ paid around explicit release/checkpoint boundaries rather than on every small me
 The first pre-alpha release gate follows Master §§31.3, 31.28, 31.37 and 31.41 and must include:
 
 - an editable copy of the versioned FAX reference template completing a full season through Season Transition into next Season Week 1; do not mutate protected built-in/Official sources;
-- an Admin Run created by selecting and importing compatible ATP packages, completing two real W52 seasons and opening Season 3 Week 1, with explicit Save, application shutdown, reopen and continuation after the first season transition. Verify calendar, tournaments, ranking, career continuity and both completed seasons;
+- an Admin Run created by selecting and importing compatible ATP packages, playable throughout 2000–2026 (27 W52 seasons including ATP Tour and Grand Slams per Master §4.12). Two complete consecutive real seasons including eight held Grand Slams and opening Season 3 Week 1 remain an intermediate gate, with explicit Save, shutdown, reopen and continuation after season one. For final acceptance prefer one continuous native Gen II Run covering 2000–2026 with actual played editions, documented cancellations, history, ranking, recovery and replay evidence. No mandatory full 27-season run in ordinary PR CI;
 - empty Run -> two manual players -> one standalone match;
 - save/reopen/replay integrity required by those flows;
 - correct data selection and dependency handling for full, custom and compact branch exports and independent recovery from a full archive;

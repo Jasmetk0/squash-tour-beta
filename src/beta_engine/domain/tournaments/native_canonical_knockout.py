@@ -24,7 +24,7 @@ from beta_engine.domain.tournaments.canonical_knockout_feeders import (
     project_knockout_progress,
 )
 from beta_engine.domain.tournaments.configured_qmain import (
-    BINDING_SCHEMA, CONFIGURED_BINDINGS, CROSS_BINDING_SCHEMA, CROSS_SOURCE_SCHEMA, SOURCE_SCHEMA,
+    CONFIGURED_BINDINGS, CONFIGURED_BINDINGS_BY_SOURCE, CONFIGURED_SOURCES_BY_BINDING, CROSS_BINDING_SCHEMA,
     configured_ranked_publication_week, cross_week_source_schedule,
 )
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
@@ -79,7 +79,7 @@ class NativeCanonicalDrawBinding(FrozenInput):
 
     schema_version: Literal[
         "native_canonical_draw_binding.v1", "native_canonical_draw_binding.v2",
-        "native_canonical_draw_binding.v3", "native_canonical_draw_binding.v4",
+        "native_canonical_draw_binding.v3", "native_canonical_draw_binding.v4", "native_canonical_draw_binding.v5",
     ] = (
         "native_canonical_draw_binding.v1"
     )
@@ -119,12 +119,11 @@ class NativeCanonicalDrawBinding(FrozenInput):
     @classmethod
     def from_plan(cls, plan, schedule):
         return cls(
-            schema_version=(
-                CROSS_BINDING_SCHEMA if plan.source.schema_version == CROSS_SOURCE_SCHEMA
-                else BINDING_SCHEMA if plan.source.schema_version == SOURCE_SCHEMA
-                else "native_canonical_draw_binding.v2"
+            schema_version=CONFIGURED_BINDINGS_BY_SOURCE.get(
+                plan.source.schema_version,
+                "native_canonical_draw_binding.v2"
                 if plan.source.schema_version == "native_synthetic_qmain_player_draw.v1"
-                else "native_canonical_draw_binding.v1"
+                else "native_canonical_draw_binding.v1",
             ),
             saved_revision_id=plan.source_saved_revision_id,
             saved_content_hash=plan.source_saved_content_hash,
@@ -146,12 +145,11 @@ class NativeCanonicalDrawBinding(FrozenInput):
     def _build_plan(self, draw):
         finals = self.draw_input.schema_version in FINALS_DRAW_INPUT_VERSIONS
         source = FaxReferencePlayerDraw(
-            schema_version=(
-                CROSS_SOURCE_SCHEMA if self.schema_version == CROSS_BINDING_SCHEMA
-                else SOURCE_SCHEMA if self.schema_version == BINDING_SCHEMA
-                else "native_synthetic_qmain_player_draw.v1"
+            schema_version=CONFIGURED_SOURCES_BY_BINDING.get(
+                self.schema_version,
+                "native_synthetic_qmain_player_draw.v1"
                 if self.schema_version == "native_canonical_draw_binding.v2"
-                else "fax_reference_player_draw.v2" if finals else "fax_reference_player_draw.v1"
+                else "fax_reference_player_draw.v2" if finals else "fax_reference_player_draw.v1",
             ),
             run_package_state_fingerprint=self.run_package_state_fingerprint,
             calendar_projection_fingerprint=self.calendar_projection_fingerprint,

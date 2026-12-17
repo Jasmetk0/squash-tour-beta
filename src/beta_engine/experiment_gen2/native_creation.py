@@ -141,6 +141,8 @@ def _read_edition(entity, clock):
             model = native_qmain.ConfiguredNativeQMainSpec
         elif entity.entity_kind == native_qmain.CROSS_KIND and entity.entity_schema_version == 3:
             model = native_qmain.CrossWeekNativeQMainSpec
+        elif entity.entity_kind == native_qmain.PADDED_KIND and entity.entity_schema_version == 4:
+            model = native_qmain.PaddedNativeQMainSpec
         else:
             raise ValueError("Native Q/Main needs the exact versioned Package entity")
         edition = model.model_validate_json(u_text(entity.payload))

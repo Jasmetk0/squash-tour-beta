@@ -7,9 +7,19 @@ assert.match(run ?? '', /^run-[a-f0-9]+$/)
 assert.match(branch ?? '', /^branch-[a-f0-9]+$/)
 assert(['edit','reopen','empty','advance','restore','promote','promoted-reopen','promoted-main'].includes(phase))
 const writes = []
-const browser = await launch((kind, data) => {
+const track = (kind, data) => {
   if (kind === 'Network.requestWillBeSent' && data.request.method === 'POST') writes.push(new URL(data.request.url).pathname)
-})
+}
+let browser
+try {
+  browser = await launch(track)
+} catch (error) {
+  // A transient CDP bootstrap timeout occurs before any app navigation.
+  // Never retry an Admin interaction or a command from this acceptance script.
+  if (!/^Chrome timeout on (Network.enable|Page.enable|Page.bringToFront)$/.test(error.message)) throw error
+  assert.deepEqual(writes, [])
+  browser = await launch(track)
+}
 try {
   const expr = (code, ...args) => browser.evaluate('(' + code.toString() + ')(' + args.map(x => JSON.stringify(x)).join(',') + ')')
   const expectText = value => browser.until(value, () => expr(value => {

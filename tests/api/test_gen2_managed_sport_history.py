@@ -92,6 +92,12 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         publication = read(saved, "/sport-history?kind=publications&limit=2")["rows"]
         assert [r["week"] for r in publication] == [1, 2]
         assert publication[0]["fingerprint"] == early_rank["ranking_fingerprint"]
+        leader = later_first["rows"][0]
+        individual = read(saved, f"/sport-history?kind=player-rankings&limit=2&player_id={leader['player_id']}")
+        assert individual["next_offset"] == 2 and individual["total_rows"] == 5
+        assert individual["rows"][0] == {"season_index": 0, "week": 5, "rank": leader["rank"], "points": leader["points"]}
+        assert individual["rows"][1]["week"] == 4 and individual["rows"][1]["points"] == 0
+        read(saved, "/sport-history?kind=player-rankings&player_id=foreign-player", 409)
 
         stranger = create(client, "Izolovaná kariéra", "synthetic-w52-w4-v1", "another-tour")
         read(f"{route(stranger, 'calendar-tour')}/saved-revisions/{final_id}", "/ranking", 409)

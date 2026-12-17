@@ -300,12 +300,12 @@ def build_synthetic_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceBr
 def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceBracketTopology:
     """Compile the reviewed neutral source using the shared canonical bracket rules."""
     from beta_engine.domain.tournaments.configured_qmain import (
-        CATEGORY, CROSS_SCHEDULE_KEY, CROSS_TEMPLATE, TEMPLATE, ConfiguredQMainGeometry,
-        cross_week_source_schedule,
+        CATEGORY, CONFIGURED_TEMPLATES_BY_SOURCE, CROSS_SCHEDULE_KEY, CROSS_TEMPLATE, PADDED_TEMPLATE,
+        ConfiguredQMainGeometry, PaddedConfiguredQMainGeometry, cross_week_source_schedule,
     )
-    from beta_engine.domain.tournaments.draw_input_authority import canonical_classic_seed_count
 
-    shape = ConfiguredQMainGeometry(
+    model = PaddedConfiguredQMainGeometry if event.template_id == PADDED_TEMPLATE else ConfiguredQMainGeometry
+    shape = model(
         main_entrants=event.main_draw_size, qualification_entrants=event.qualification_draw_size,
         qualifier_spots=event.qualifier_spots,
     )
@@ -315,19 +315,17 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
         expected_overrides.add(CROSS_SCHEDULE_KEY)
         cross_week_source_schedule(event)
     if (
-        event.template_id not in {TEMPLATE, CROSS_TEMPLATE} or event.category != CATEGORY
+        event.template_id not in CONFIGURED_TEMPLATES_BY_SOURCE.values() or event.category != CATEGORY
         or event.tour_level is not None or event.is_world_tour or event.is_elite_tour
         or set(event.event_level_overrides) != expected_overrides
-        or event.wild_cards or event.byes or event.ranking_status != "ranked"
+        or event.wild_cards or event.byes != shape.main_byes or event.ranking_status != "ranked"
         or event.ranking_configuration_legacy or not event.calendar_fingerprint or len(event.calendar_fingerprint) != 64
-        or event.seeds_count != canonical_classic_seed_count(
-            bracket_capacity=shape.main_entrants, actual_player_count=shape.main_entrants - shape.qualifier_spots,
-        )
+        or event.seeds_count != shape.standard_main_seeds
     ):
         raise ValueError("Configured Q/Main requires its exact versioned source geometry")
     main, sections = build_knockout_bracket_parts(
         event_id=event.event_id, main_entrants=shape.main_entrants, qualification_entrants=shape.qualification_entrants,
-        qualifier_spots=shape.qualifier_spots, wild_cards=0, byes=0,
+        qualifier_spots=shape.qualifier_spots, wild_cards=0, byes=shape.main_byes,
     )
     return FaxReferenceBracketTopology(
         source_event_id=event.event_id, source_template_id=event.template_id,

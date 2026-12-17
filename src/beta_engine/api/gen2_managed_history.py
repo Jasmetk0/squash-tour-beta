@@ -23,12 +23,12 @@ from beta_engine.experiment_gen2.edition_inspection import _directory, _project_
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 MAX_ROWS = 30
-VIEWS = ("editions", "seasons", "players", "results", "matches", "publications")
+VIEWS = ("editions", "seasons", "players", "results", "matches", "publications", "player-rankings")
 
 
 def read_options(params, *, view=False):
     """Reject ambiguous/repeated selectors before doing any historical work."""
-    allowed = {"offset", "limit", *(("kind", "edition_id") if view else ("ordinal",))}
+    allowed = {"offset", "limit", *(("kind", "edition_id", "player_id") if view else ("ordinal",))}
     if set(params) - allowed or any(len(params.getlist(key)) != 1 for key in params):
         raise ValueError("Invalid history selectors")
     result = {}
@@ -40,12 +40,18 @@ def read_options(params, *, view=False):
     if not 1 <= result.get("limit", MAX_ROWS) <= MAX_ROWS:
         raise ValueError("History page limit exceeded")
     if view:
-        kind, edition = params.get("kind"), params.get("edition_id")
-        if kind not in VIEWS or ((kind in ("results", "matches")) != (edition is not None)):
+        kind, edition, player = params.get("kind"), params.get("edition_id"), params.get("player_id")
+        if (kind not in VIEWS or ((kind in ("results", "matches")) != (edition is not None))
+                or ((kind == "player-rankings") != (player is not None))):
             raise ValueError("Invalid history view")
         if edition is not None and not 3 <= len(edition) <= 80:
             raise ValueError("Invalid Saved Edition identity")
-        result.update(kind=kind, edition_id=edition)
+        if player is not None and not 1 <= len(player) <= 128:
+            raise ValueError("Invalid Saved player identity")
+        if kind == "player-rankings":
+            # A row reads one signed publication, not one ranked player.
+            result["limit"] = min(result.get("limit", 8), 8)
+        result.update(kind=kind, edition_id=edition, player_id=player)
     return result
 
 
@@ -154,7 +160,7 @@ def _played(probe, edition_id):
     raise G2IntegrityError("Confirmed Edition has no authenticated result")
 
 
-def saved_sport_history(runtime, target_id, *, kind, edition_id=None, offset=0, limit=MAX_ROWS):
+def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=None, offset=0, limit=MAX_ROWS):
     def project(probe):
         if kind == "editions":
             source = _members(probe, "tour.editions", probe.signed.editions)
@@ -175,6 +181,16 @@ def saved_sport_history(runtime, target_id, *, kind, edition_id=None, offset=0, 
                 snapshot = history_lookup.owned(probe, _blob(probe, it, CalendarOfficialRankingSnapshot))
                 return {"ordinal": probe.clock.ordinal(snapshot.week.season_index, snapshot.week.week), "season_index": snapshot.week.season_index,
                         "week": snapshot.week.week, "fingerprint": snapshot.fingerprint}
+        elif kind == "player-rankings":
+            if player_id not in _names(probe) and not any(r.player_id == player_id for r in probe.signed.rankings[-1].rows):
+                raise ValueError("Player is unavailable at this Saved position")
+            source = list(reversed(_rankings(probe)))
+
+            def project_row(it):
+                snapshot = history_lookup.owned(probe, _blob(probe, it, CalendarOfficialRankingSnapshot))
+                row = next((r for r in snapshot.rows if r.player_id == player_id), None)
+                return {"season_index": snapshot.week.season_index, "week": snapshot.week.week,
+                        "rank": row.rank if row is not None else None, "points": row.points if row is not None else None}
         else:
             source = _played(probe, edition_id)[kind]
             names = _names(probe)
@@ -186,7 +202,7 @@ def saved_sport_history(runtime, target_id, *, kind, edition_id=None, offset=0, 
                     return {**it, **{key.replace("_id", "_name"): names.get(it[key])
                                     for key in ("player_a_id", "player_b_id", "winner_player_id")}}
         part, page = _page(len(source), offset, limit)
-        return {"schema_version": "gen2_managed_saved_sport_history.v1", "kind": kind, "edition_id": edition_id,
+        return {"schema_version": "gen2_managed_saved_sport_history.v1", "kind": kind, "edition_id": edition_id, "player_id": player_id,
                 **page, "rows": [project_row(it) for it in source[part]]}
 
     return _revision(runtime, target_id, project)

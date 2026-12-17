@@ -10,7 +10,9 @@ from beta_engine.domain.tournaments.fax_live_qualification import LiveFaxQualifi
 
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
-from beta_engine.domain.tournaments.configured_qmain import CONFIGURED_SOURCES, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE
+from beta_engine.domain.tournaments.configured_qmain import (
+    CONFIGURED_SOURCES, CONFIGURED_TEMPLATES_BY_SOURCE, PADDED_SOURCE_SCHEMA,
+)
 from beta_engine.domain.tournaments.draw_authority import (
     TournamentDrawAuthority,
     TournamentDrawAuthorityBuilder,
@@ -62,7 +64,7 @@ class FaxReferencePlayerDraw(FrozenInput):
     schema_version: Literal[
         "fax_reference_player_draw.v1", "fax_reference_player_draw.v2",
         "native_synthetic_qmain_player_draw.v1", "native_configured_qmain_player_draw.v1",
-        "native_configured_qmain_player_draw.v2",
+        "native_configured_qmain_player_draw.v2", "native_configured_qmain_player_draw.v3",
     ] = "fax_reference_player_draw.v1"
     source_binding_scope: Literal["current_copied_calendar_geometry"] = (
         "current_copied_calendar_geometry"
@@ -80,7 +82,7 @@ class FaxReferencePlayerDraw(FrozenInput):
         finals = self.schema_version == "fax_reference_player_draw.v2"
         synthetic = self.schema_version == "native_synthetic_qmain_player_draw.v1"
         configured = self.schema_version in CONFIGURED_SOURCES
-        if configured and ((self.schema_version == CROSS_SOURCE_SCHEMA) != (self.source_event.template_id == CROSS_TEMPLATE)):
+        if configured and self.source_event.template_id != CONFIGURED_TEMPLATES_BY_SOURCE[self.schema_version]:
             raise ValueError("Configured Q/Main source version differs from its declared schedule kind")
         if self.live_qualification is not None:
             if finals or synthetic or configured:
@@ -102,11 +104,12 @@ class FaxReferencePlayerDraw(FrozenInput):
                 qualification_draw_size=self.source_event.qualification_draw_size,
                 qualifier_spots=self.source_event.qualifier_spots,
             )
-            if (
-                self.draw_input.schema_version != "tournament_draw_input_authority.v3"
-                or self.draw_input.main_seed_count != self.source_event.seeds_count
-            ):
-                raise ValueError("Native Q/Main requires its exact seeding and initial binary-section Draw Input")
+            input_schema = (
+                "tournament_draw_input_authority.v12" if self.schema_version == PADDED_SOURCE_SCHEMA
+                else "tournament_draw_input_authority.v3"
+            )
+            if self.draw_input.schema_version != input_schema or self.draw_input.main_seed_count != self.source_event.seeds_count:
+                raise ValueError("Native Q/Main requires its exact seeding and versioned initial Draw Input")
         else:
             capacity = (
                 TournamentEntryFieldCapacity.for_main_entrant_count(

@@ -123,6 +123,36 @@ class CompositionCase:
         return NativeCareer(path, opening)
 
 
+
+@dataclass(frozen=True)
+class PaddedCompositionCase(CompositionCase):
+    main: int = 13
+    qualification: int = 12
+    qualifier_spots: int = 4
+    population: int = 40
+    main_seed_count: int | None = 4
+    play_week: int = 52
+
+    @property
+    def rounds(self):
+        # Three real players in each of four physical 4-place Q sections.
+        # 13 real Main entrants in 16 positions; no MatchEngine record for BYEs.
+        return (4, 4), (5, 4, 2, 1)
+
+    @property
+    def points(self):
+        return {**super().points, "quarterfinal": 15, "round_of_16": 8}
+
+    def category(self):
+        doc = super().category()
+        entity, = doc["entities"]
+        entity.update(entity_kind="native_qmain_edition.v4", entity_schema_version=4)
+        entity["payload"].update(schema_version="native_qmain_edition.v4")
+        entity["payload"]["week"]["week"] = self.play_week
+        entity["payload"]["announcement_week"]["week"] = self.play_week - 1
+        return doc
+
+
 def published_professionals(view):
     """Eligible candidates come from the actual current published ranking."""
     active = {p["player_id"] for p in view["players"] if p["status"] == "active"}

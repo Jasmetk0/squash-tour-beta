@@ -2,7 +2,7 @@ import type {TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
 import type {ManagedSavedRow} from './gen2ManagedTour'
 
-export type SportKind = 'players' | 'editions' | 'seasons' | 'publications' | 'results' | 'matches'
+export type SportKind = 'players' | 'editions' | 'seasons' | 'publications' | 'results' | 'matches' | 'player-rankings'
 export type SportPage = {rows: Record<string, unknown>[], offset: number, next: number | null, total: number}
 export type RankingPage = SportPage & {week: number, season: number, fingerprint: string}
 
@@ -11,11 +11,11 @@ const int = (value: unknown, min = 0): value is number =>
 const string = (value: unknown): value is string => typeof value === 'string' && value.length > 0
 const name = (value: unknown) => value === null || string(value)
 
-function validatePage(value: unknown, view: TourView, row: ManagedSavedRow, offset: number): SportPage {
+function validatePage(value: unknown, view: TourView, row: ManagedSavedRow, offset: number, limit = 30): SportPage {
   if (!record(value) || value.run_id !== view.run_id || value.branch_id !== view.branch_id
     || value.revision_id !== row.revision_id || value.root !== row.root || value.offset !== offset
     || !int(value.total_rows) || !Array.isArray(value.rows) || !value.rows.every(record)
-    || value.rows.length !== Math.min(30, value.total_rows - offset)
+    || value.rows.length !== Math.min(limit, value.total_rows - offset)
     || value.next_offset !== (offset + value.rows.length < value.total_rows ? offset + value.rows.length : null)) {
     throw new Error('Saved page does not match the selected revision')
   }
@@ -35,18 +35,22 @@ const checks: Record<SportKind, (row: Record<string, unknown>) => boolean> = {
   publications: r => int(r.ordinal) && int(r.season_index) && int(r.week, 1) && digest(r.fingerprint),
   results: r => string(r.player_id) && name(r.display_name) && string(r.stage)
     && int(r.main_points) && int(r.qualification_points),
+  'player-rankings': r => int(r.season_index) && int(r.week,1)
+    && (r.rank === null ? r.points === null : int(r.rank,1) && int(r.points)),
   matches: r => string(r.match_id) && [r.player_a_id, r.player_b_id, r.winner_player_id].every(string)
     && [r.player_a_name, r.player_b_name, r.winner_player_name].every(name) && int(r.rally_count),
 }
 
 export async function inspectSavedSport(view: TourView, row: ManagedSavedRow, kind: SportKind, offset: number,
-  signal: AbortSignal, edition?: string): Promise<SportPage> {
-  const params = new URLSearchParams({kind, offset:String(offset)})
-  if (edition) params.set('edition_id', edition)
+  signal: AbortSignal, item?: string): Promise<SportPage> {
+  const limit = kind === 'player-rankings' ? 8 : 30
+  const params = new URLSearchParams({kind, offset:String(offset), limit:String(limit)})
+  if (item) params.set(kind === 'player-rankings' ? 'player_id' : 'edition_id', item)
   const {value} = await managedRequestWithHeaders(path(view,row,'sport-history') + '?' + params, undefined, signal)
-  const page = validatePage(value,view,row,offset)
+  const page = validatePage(value,view,row,offset,limit)
   if (!record(value) || value.schema_version !== 'gen2_managed_saved_sport_history.v1' || value.kind !== kind
-    || value.edition_id !== (edition ?? null) || !page.rows.every(checks[kind])) {
+    || value.edition_id !== (kind === 'player-rankings' ? null : item ?? null)
+    || value.player_id !== (kind === 'player-rankings' ? item : null) || !page.rows.every(checks[kind])) {
     throw new Error('Invalid Saved sport history')
   }
   return page

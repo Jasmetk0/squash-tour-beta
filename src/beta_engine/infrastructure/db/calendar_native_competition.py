@@ -230,11 +230,10 @@ def _verify_competition_payload(payload, checkpoint, evidence=None, *, verified_
     )
     from beta_engine.infrastructure.db.calendar_tour import saved_tour
     from beta_engine.infrastructure.db.initial_world_state import (
-        load_saved_initial_world,
+        saved_initial_world_parse_scope,
     )
-    from beta_engine.infrastructure.db.player_health_state import load_saved_health
-    from beta_engine.infrastructure.db.player_lifecycle_state import (
-        load_saved_lifecycle,
+    from beta_engine.infrastructure.db.player_health_state import (
+        _load_saved_health_sources,
     )
     from beta_engine.infrastructure.db.run_prospect_source_state import (
         load_saved_run_prospect_source,
@@ -258,9 +257,12 @@ def _verify_competition_payload(payload, checkpoint, evidence=None, *, verified_
             payload, run_id=run_id, branch_id=branch_id
         )
     prefix = authenticated_global_prefix(payload, checkpoint, state, verified_global_prefix)
-    world = load_saved_initial_world(payload, run_id=run_id, branch_id=branch_id)
-    life = load_saved_lifecycle(payload, run_id=run_id, branch_id=branch_id)
-    health = load_saved_health(payload, run_id=run_id, branch_id=branch_id)
+    # Lifecycle also reads the same World. Only its exact JSON parse is
+    # shared; each read still checks ownership, fingerprint and Run clock.
+    with saved_initial_world_parse_scope():
+        world, life, health = _load_saved_health_sources(
+            payload, run_id=run_id, branch_id=branch_id, require_population=True,
+        )
     source = load_saved_run_prospect_source(payload, run_id=run_id)
     if source is None and isinstance(checkpoint, GlobalCompetitionCheckpoint):
         from beta_engine.infrastructure.db.run_prospect_source_state import RunProspectSourceSnapshot

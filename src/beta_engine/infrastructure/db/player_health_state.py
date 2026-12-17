@@ -392,6 +392,35 @@ def load_saved_health(
     tuple[PlayerHealthWeekState | CalendarInitialHealthState | CalendarHealthState | CalendarNativeHealthTransitionState, ...]
     | None
 ):
+    _, _, states = _load_saved_health_sources(
+        payload, run_id=run_id, branch_id=branch_id, require_population=False,
+    )
+    return states
+
+
+def _load_saved_health_sources(
+    payload: dict, *, run_id: str, branch_id: str, require_population: bool,
+):
+    """Decode one Saved payload; never accept prevalidated or live inputs.
+
+    Competition replay needs the World and lifecycle even without calendar
+    Health. Read them first as before, and use that same validated pair for
+    Health's population and birth checks. Ordinary Health reads still load
+    population only for calendar states, after validating the Health chain.
+    """
+    def population():
+        from beta_engine.infrastructure.db.initial_world_state import (
+            load_saved_initial_world,
+        )
+        from beta_engine.infrastructure.db.player_lifecycle_state import (
+            load_saved_lifecycle,
+        )
+
+        world = load_saved_initial_world(payload, run_id=run_id, branch_id=branch_id)
+        life = load_saved_lifecycle(payload, run_id=run_id, branch_id=branch_id)
+        return world, life
+
+    world, life = population() if require_population else (None, None)
     content = payload.get("content", {})
     component = content.get(PLAYER_HEALTH_COMPONENT_KEY)
     if component is None:
@@ -402,7 +431,7 @@ def load_saved_health(
             for state in lifecycle.get("states", ())
         ):
             raise ValueError("Saved v4 lifecycle requires its Signed native Health transition")
-        return None
+        return world, life, None
     if not isinstance(component, dict) or set(component) != {"fingerprint", "states"}:
         raise ValueError("Invalid Saved Revision player-health component")
     if not isinstance(component["states"], list) or not component["states"]:
@@ -419,15 +448,8 @@ def load_saved_health(
         isinstance(state, (CalendarInitialHealthState, CalendarHealthState, CalendarNativeHealthTransitionState))
         for state in states
     ):
-        from beta_engine.infrastructure.db.initial_world_state import (
-            load_saved_initial_world,
-        )
-        from beta_engine.infrastructure.db.player_lifecycle_state import (
-            load_saved_lifecycle,
-        )
-
-        world = load_saved_initial_world(payload, run_id=run_id, branch_id=branch_id)
-        life = load_saved_lifecycle(payload, run_id=run_id, branch_id=branch_id)
+        if not require_population:
+            world, life = population()
         if (
             world is None
             or world.schema_version != "initial_world_state.v2"
@@ -484,7 +506,7 @@ def load_saved_health(
                 for h in states
             ):
                 raise ValueError("Saved v4 lifecycle requires its Signed native Health transition")
-    return states
+    return world, life, states
 
 
 def remap_saved_health_component(

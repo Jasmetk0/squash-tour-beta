@@ -34,7 +34,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 )
 from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecisionEvidence
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
-from beta_engine.experiment_gen2 import native_qmain
+from beta_engine.experiment_gen2 import native_entry_lock, native_qmain
 from beta_engine.experiment_gen2.edition_promotion import _announced, _planned_edition
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.experiment_gen2.native_commitment_review import (
@@ -48,7 +48,7 @@ POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
 FORECAST_SCHEMA = "native_entry_portfolio_slot.v2"
 FORECAST_POLICY = "native-reviewed-portfolio-public-forecast.v1"
-COMMAND_SCHEMAS = (SCHEMA, FORECAST_SCHEMA)
+COMMAND_SCHEMAS = (SCHEMA, FORECAST_SCHEMA, native_entry_lock.SCHEMA)
 
 
 class PortfolioEdition(legacy.AutoQMainSpec):
@@ -293,8 +293,12 @@ class PortfolioEntryService(CalendarTourService):
     def _apply(self, _session, _ctx, state, authority, command, **_kwargs):
         rt = self.runtime
         pilot = rt.native_qmain
-        intent = PortfolioCommand.model_validate_json(u_text(command.data))
         due = pending(rt)
+        if command.data.get("schema_version") == native_entry_lock.SCHEMA:
+            if not isinstance(pilot, EntryPortfolio):
+                raise ValueError("Manual Entry lock requires the exact owned Portfolio")
+            return native_entry_lock.apply_admin(rt, pilot, state, authority, command, due, _previous, _windows)
+        intent = PortfolioCommand.model_validate_json(u_text(command.data))
         if (not isinstance(pilot, EntryPortfolio) or command.edition_id is not None or authority is not None
                 or not due or command.command_id != due["command_id"] or due["data"] != intent.model_dump(mode="json")
                 or state != rt.signed or rt.pending):
@@ -331,9 +335,14 @@ class PortfolioEntryService(CalendarTourService):
                 final_commitment=(life.week == spec.dates()["final_commitment"]
                                   and intent.ordinal == spec.decision_slots_per_week),
             ) for spec, window in active)
+            eligible = tuple(c.key for c in choices)
+            position = (life.week.ordinal, intent.ordinal)
+            prior, lock_proof = native_entry_lock.apply_to_slot(
+                rt, pilot, position, previous, previous_apps, command.command_id, eligible,
+            )
             frozen = FrozenEntryPortfolio(run_id=life.run_id, branch_id=life.branch_id, week=life.week,
-                                          slot=intent.ordinal, eligible=tuple(c.key for c in choices),
-                                          openings=openings, applications=previous_apps)
+                                          slot=intent.ordinal, eligible=eligible,
+                                          openings=openings, applications=prior)
             changed = resolve_entry_portfolio(frozen, choices)
             source = {c.key: c.evidence for c in choices}
             decisions = tuple(sorted((
@@ -355,7 +364,8 @@ class PortfolioEntryService(CalendarTourService):
                                             resolution, command.command_id))
             return state, {**result, "entry": {**info, "portfolio_result": changed.model_dump(mode="json"),
                                               "resolution": resolution.model_dump(mode="json"), "rankings": rankings,
-                                              **({"forecast": forecast} if forecast is not None else {})}}
+                                              **({"forecast": forecast} if forecast is not None else {}),
+                                              **({"manual_lock_fingerprint": lock_proof} if lock_proof else {})}}
         spec = next(e for e in pilot.editions if e.edition_id == intent.edition_id)
         snapshot, ranking, field = _build_field(rt, pilot, spec, state, life, previous_apps, command.command_id)
         others = tuple(row for row in state.editions if row.edition.edition_id != spec.edition_id)

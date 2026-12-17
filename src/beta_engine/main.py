@@ -7,8 +7,6 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from beta_engine.api.deps import build_runtime
-from beta_engine.api.routes import router as api_router
 from beta_engine.api.storage_fault_handlers import install_storage_fault_handlers
 from beta_engine.infrastructure.db.saved_v2_store import SavedV2IntegrityError
 
@@ -44,6 +42,10 @@ def create_app(
     entry_tuning_config_path: str | None = None,
     world_packages_root: str | None = None,
 ) -> FastAPI:
+    # Gen II uses a dedicated app and never registers the stock router tree.
+    from beta_engine.api.deps import build_runtime
+    from beta_engine.api.routes import router as api_router
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.runtime = build_runtime(database_url=database_url)

@@ -1,0 +1,26 @@
+{
+  "schema_version": "fax_reference_finals.v1",
+  "season": "2000/2001",
+  "finals_event_id": "FAX-ACCEPT-WT-FINALS",
+  "play_week": 61,
+  "format": "knockout",
+  "capacity": 8,
+  "host_country": "CZE",
+  "region": "EUROPE",
+  "cutoff_week": 60,
+  "race_best_n": 15,
+  "eligible_categories": [
+    "GOLD",
+    "PLATINUM"
+  ],
+  "direct_entry_event_ids": [
+    "FAX-ACCEPT-WT-003",
+    "FAX-ACCEPT-WT-004"
+  ],
+  "ranking_points_table": {
+    "champion": 1800,
+    "finalist": 1100,
+    "semifinal": 650,
+    "quarterfinal": 350
+  }
+}

@@ -106,8 +106,14 @@ class RunCalendarInitialPoolPreviewService:
                 raise ValueError("Run Package state is empty")
             # Projection and sampling need no open database transaction. These
             # are detached validated snapshot objects, never live source files.
-        countries = self.world_adapter.project_countries(state, package_id=request.world_package_id)
-        generation = self.world_adapter.project_generation(state, package_id=request.world_package_id)
+        return self.preview_snapshot(self.world_adapter, state, calendar, request, saved_revision_id=saved_revision_id)
+
+    @staticmethod
+    def preview_snapshot(adapter, state, calendar, request, *, saved_revision_id=None):
+        """Generate from an already validated, detached Run-owned package."""
+        run_id, branch_id = state.run_id, state.branch_id
+        countries = adapter.project_countries(state, package_id=request.world_package_id)
+        generation = adapter.project_generation(state, package_id=request.world_package_id)
         selected = list(countries.countries)
         for requested, attribute, label in (
             (request.country_code, "code", "country"),

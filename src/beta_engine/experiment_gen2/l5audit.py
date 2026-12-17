@@ -81,18 +81,9 @@ def audit_checkpoint(store, run_id, revision_id, root):
 
 
 def lineage(store, run_id, branch_id):
-    """(revision_id, root) from the base revision (migration or fork point) to HEAD."""
-    rid, root = store.branch_head(run_id, branch_id)
-    chain = []
-    while rid is not None:
-        header = store.read_header(run_id, rid, root)
-        chain.append((rid, root))
-        if header.get("kind") == "g2_l5_migration":
-            break
-        rid, root = header.get("parent_revision_id"), header.get("parent_root")
-    if not chain or store.read_header(run_id, *chain[-1]).get("kind") != "g2_l5_migration":
-        raise G2IntegrityError("Lineage does not reach a migration base")
-    return chain[::-1]
+    """Authenticated migration-to-HEAD chain, including genuine fork boundaries."""
+    return [(rid, root) for rid, root, _ in reversed(
+        store.authenticated_lineage(run_id, branch_id))]
 
 
 ANCHOR_FORMAT = "g2.l5.audit_anchor.v1"

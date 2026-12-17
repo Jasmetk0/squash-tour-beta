@@ -59,6 +59,23 @@ def _baseline(entity: PackageEntity) -> str:
     )
 
 
+def package_entity_snapshot(leaf, entity, source_fingerprint, run_local_id):
+    """Freeze the same identity and source baseline in every Run store."""
+    return RunPackageEntity(
+        run_local_id=run_local_id,
+        source_package_id=leaf.package_id,
+        source_package_version=leaf.source_version,
+        source_package_fingerprint=source_fingerprint,
+        source_entity_id=entity.source_entity_id,
+        entity_kind=entity.entity_kind,
+        entity_schema_version=entity.entity_schema_version,
+        scope=entity.scope,
+        payload=entity.payload,
+        source_baseline_fingerprint=_baseline(entity),
+        references=entity.references,
+    )
+
+
 def _document_receipt_evidence(document: CanonicalPackageDocument) -> dict[str, object]:
     """Compact immutable identity for audit receipts.
 
@@ -561,22 +578,9 @@ class RunPackageService:
                             run_id=run_id, next_run_local_id=1
                         )
                         session.add(allocator)
-                    candidate = RunPackageEntity(
-                        run_local_id=(
-                            prior.run_local_id
-                            if prior is not None
-                            else allocator.next_run_local_id
-                        ),
-                        source_package_id=leaf.package_id,
-                        source_package_version=leaf.source_version,
-                        source_package_fingerprint=leaf_source_fingerprint,
-                        source_entity_id=entity.source_entity_id,
-                        entity_kind=entity.entity_kind,
-                        entity_schema_version=entity.entity_schema_version,
-                        scope=entity.scope,
-                        payload=entity.payload,
-                        source_baseline_fingerprint=_baseline(entity),
-                        references=entity.references,
+                    candidate = package_entity_snapshot(
+                        leaf, entity, leaf_source_fingerprint,
+                        prior.run_local_id if prior is not None else allocator.next_run_local_id,
                     )
                     if prior is None:
                         allocator.next_run_local_id += 1

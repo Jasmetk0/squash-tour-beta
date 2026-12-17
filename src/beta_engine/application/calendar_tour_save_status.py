@@ -32,24 +32,34 @@ def save_status(repository, *, run_id, branch_id, expected: SaveExpectation):
     with repository._session_factory() as session, native_read_proof_scope():
         session.execute(text("BEGIN"))
         revision, draft, current_fingerprint, unchanged = _save_context(service, session, run_id, branch_id)
-        current = (draft.draft_version, current_fingerprint)
-        status = "superseded"
-        if current == (expected.draft_version, expected.tour_fingerprint):
-            status = "not_saved"
-        elif unchanged and draft.draft_version == expected.draft_version + 1:
-            if _matches_save(session, revision, draft, expected):
-                status = "saved"
-        return {
-            "schema_version": "calendar_tour_save_status.v1",
-            "status": status,
-            "run_id": run_id,
-            "branch_id": branch_id,
-            "expected_draft_version": expected.draft_version,
-            "expected_calendar_tour_fingerprint": expected.tour_fingerprint,
-            "draft_version": draft.draft_version,
-            "saved_head_revision_id": revision.revision_id if status == "saved" else None,
-            "tour_fingerprint": current_fingerprint,
-        }
+        return project_save_status(
+            run_id=run_id, branch_id=branch_id, revision=revision, draft=draft,
+            current_fingerprint=current_fingerprint, unchanged=unchanged, expected=expected,
+            matches_save=lambda: _matches_save(session, revision, draft, expected),
+        )
+
+
+def project_save_status(*, run_id, branch_id, revision, draft, current_fingerprint,
+                        unchanged, expected, matches_save):
+    """Common wire status after the caller has independently authenticated its context."""
+    current = (draft.draft_version, current_fingerprint)
+    status = "superseded"
+    if current == (expected.draft_version, expected.tour_fingerprint):
+        status = "not_saved"
+    elif unchanged and draft.draft_version == expected.draft_version + 1:
+        if matches_save():
+            status = "saved"
+    return {
+        "schema_version": "calendar_tour_save_status.v1",
+        "status": status,
+        "run_id": run_id,
+        "branch_id": branch_id,
+        "expected_draft_version": expected.draft_version,
+        "expected_calendar_tour_fingerprint": expected.tour_fingerprint,
+        "draft_version": draft.draft_version,
+        "saved_head_revision_id": revision.revision_id if status == "saved" else None,
+        "tour_fingerprint": current_fingerprint,
+    }
 
 
 def _save_context(service, session, run_id, branch_id):
@@ -75,12 +85,20 @@ def _matches_save(session, revision, draft, expected):
     summary = revision.change_summary
     if revision.kind == "native_fork_save":
         # Verify the request's fingerprint before Save advanced the draft version.
-        recorded = (summary.get("input_draft_version"), summary.get("input_tour_fingerprint"))
+        return native_save_summary_matches(revision, expected)
     elif revision.kind == "calendar_tour_authority":
         recorded = (_audited_draft_version(session, revision, draft), summary.get("tour_fingerprint"))
     else:
         return False
     return recorded == (expected.draft_version, expected.tour_fingerprint)
+
+
+def native_save_summary_matches(revision, expected):
+    if revision.kind != "native_fork_save":
+        return False
+    summary = revision.change_summary
+    return (summary.get("input_draft_version"), summary.get("input_tour_fingerprint")) == (
+        expected.draft_version, expected.tour_fingerprint)
 
 
 def _audited_draft_version(session, revision, draft):

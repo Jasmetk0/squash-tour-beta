@@ -1,6 +1,6 @@
 # Gen II internal Tour runs
 
-Use the Gen II runner for new internal work on supported native Tour commands after preparing the Run in the standard Admin. Save a native shared-slot checkpoint (v13) and Tour authority (v5) on the Branch you want to use. The original Gen I database remains the starting point for migrations and for Gen I operation.
+For a new small configured career use the [direct L5 creation pilot](GEN2_NATIVE_CREATION.md). For an existing supported Tour prepared in standard Admin, use the separate migration path below. Save a native shared-slot checkpoint (v13) and Tour authority (v5) on the Branch you want to use. The original Gen I database remains the starting point for migrations and for Gen I operation.
 
 The default writer is Python. See [the optional local C++17 writer](GEN2_HYBRID.md) for verified builds, installation and rollback.
 
@@ -17,7 +17,7 @@ python -m beta_engine.experiment_gen2.internal audit run.gen2.sqlite \
   --run RUN_ID --branch BRANCH_ID
 ~~~
 
-`serve` defaults to Gen II and starts a dedicated loopback process. Its API exposes the selected Branch's Calendar Tour inspection, command Preview, Execute and Save. Supported development workflows can target those endpoints. Run creation, package preparation, the complete Admin and Viewer use the standard Gen I process. The initial reference environment is Linux with an available OpenSSL `libcrypto`.
+`serve` defaults to Gen II and starts a dedicated loopback process. Its API exposes the selected Branch's Calendar Tour inspection, command Preview, Execute and Save. Supported development workflows can target those endpoints. General Run management, package editing, the complete Admin and Viewer still use the standard process. The initial reference environment is Linux with an available OpenSSL `libcrypto`.
 
 The migration authenticates the selected clean Saved head and materializes a distinct SQLite file. The two stores then have independent histories. To return to Gen I, stop the Gen II process and open the original database. This resumes its own Saved history. Gen II changes stay in their Gen II file.
 

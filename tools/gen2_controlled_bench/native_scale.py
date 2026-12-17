@@ -188,11 +188,12 @@ def checkpoint(view):
                                    "players", "edition_evidence", "contributions"))
 
 
-def package_at(width, draw):
+def package_at(width, draw, seasons):
     package = _package()
     edition = package["entities"][0]["payload"]
     for field in ("week", "announcement_week"):
         edition[field]["calendar"]["weeks_per_year"] = width
+        edition[field]["calendar"]["season_count"] = seasons
     edition["validity_weeks"] = width
     edition["main_entrant_count"] = draw
     if draw == 8:
@@ -221,13 +222,13 @@ def stored_rows(path):
 def benchmark(args, directory):
     path = directory / "synthetic.sqlite"
     bench = Measurement(path)
-    package, edition = package_at(args.width, args.draw)
+    package, edition = package_at(args.width, args.draw, args.seasons)
     source = directory / "edition.json"
     source.write_text(json.dumps(package), encoding="utf-8")
     create = (
         "create", path, "--name", "Gen II scale synthetic", "--world", "official_fax_world",
         "--players", args.players, "--seed", args.seed, "--year", "2030",
-        "--weeks", args.width, "--edition-package", source,
+        "--weeks", args.width, "--seasons", args.seasons, "--edition-package", source,
     )
     preview = bench.cli("create_review", *create)
     require(preview["preview_only"] and not path.exists(), "Creation preview wrote the database")
@@ -298,7 +299,7 @@ def benchmark(args, directory):
     with bench.server(owner, "restart") as (base, pid):
         tour = Tour(bench, base + route, pid)
         require(tour.view == {**last, "draft_version": 0}, "Fresh server did not reproduce last Saved state")
-        # The two-season caps keep the complete lineage below the API's
+        # The three-season cap keeps the complete lineage below the API's
         # 200-row maximum, but not necessarily below its default 50-row page.
         history = tour.request("saved_history", "GET", "/saved-revisions?limit=200", 200)
         require(history["native_root_revision_id"] == opening["revision_id"]
@@ -332,7 +333,7 @@ def benchmark(args, directory):
         runner_rss_hwm_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         largest_reaped_child_rss_hwm_kib=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
         case=dict(players=args.players, draw=args.draw, width=args.width, weeks_after_publish=args.weeks_after,
-                  seed=args.seed, editions=1, played_matches=len(proof), rallies=sum(m["rally_count"] for m in proof),
+                  seed=args.seed, seasons_configured=args.seasons, editions=1, played_matches=len(proof), rallies=sum(m["rally_count"] for m in proof),
                   played_to=[last["state"]["week"]["season_index"], last["state"]["week"]["week"]],
                   replay_steps=audit["steps"], replay_revisions=audit["revisions"]),
         edition_package_sha256=json_sha(package),
@@ -344,6 +345,8 @@ def main():
     parser.add_argument("--players", type=int, default=8)
     parser.add_argument("--draw", type=int, choices=(4, 8), default=4)
     parser.add_argument("--width", type=int, default=8, help="weeks in one synthetic season")
+    parser.add_argument("--seasons", type=int, choices=(2, 3), default=2,
+                        help="scheduled synthetic career horizon")
     parser.add_argument("--weeks-after", type=int, default=0, help="Saved weekly transitions after the single Cup")
     parser.add_argument("--seed", type=int, default=802, help="population seed")
     args = parser.parse_args()
@@ -351,8 +354,8 @@ def main():
         parser.error("Use Linux /proc process accounting and a non-optimized Python interpreter")
     if not args.draw <= args.players <= 1040:
         parser.error("--players must fit the draw and be at most 1040")
-    if not 4 <= args.width <= 61 or not 0 <= args.weeks_after <= 2 * args.width - 4:
-        parser.error("Use 4–61 weeks and keep --weeks-after within the two-season horizon")
+    if not 4 <= args.width <= 61 or not 0 <= args.weeks_after <= args.seasons * args.width - 4:
+        parser.error("Use 4–61 weeks and keep --weeks-after within the selected season horizon")
     if not 0 <= args.seed <= 2**32 - 1:
         parser.error("--seed must be an unsigned 32-bit integer")
 

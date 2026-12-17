@@ -120,3 +120,32 @@ separates startup and first Saved inspection, then Save, Restore and independent
 replay; repeat matched deeper workloads before changing any runtime hot path.
 No reference FAX/ATP, browser, same-state post-Restore resimulation, qualification
 or native calendar density acceptance is claimed.
+
+## Three-season horizon probe
+
+The standalone harness now accepts `--seasons 2` (unchanged default) or
+`--seasons 3`. Both edition week calendars are built with the exact selected
+horizon. The maximum width and horizon keep the acquired lineage within the
+200-row read; do not extend either without revisiting that bound.
+
+```sh
+PYTHONPATH=src:. python -m tools.gen2_controlled_bench.native_scale \
+  --players 128 --draw 8 --width 4 --seasons 3 --weeks-after 6 > e.json
+```
+
+With CPython 3.11.18 on the same host, exact clean local code revision
+`d195d72a849c6025cbf5de39920ec0dd34723663`, harness SHA-256
+`d39af88e882bbd18613c66b1431bf2f21ff25069163de0fa1d29bfffbd6c2858`,
+reached **S3 W2** (two real rollovers). 7 matches, 365 rallies, fresh-process
+inspection, actual Restore and independent replay of 17 commands / 16
+revisions passed. One observed run: 24.38s wall, 24.12s CPU, 264,768 KiB
+maximum waited-child RSS; closed SQLite 2,797,568 B, sampled max WAL
+3,567,952 B, compressed stored blob bodies 2,552,612 B. The fresh server
+became ready in 2.24s, Restore took 0.63s and independent replay 5.31s.
+This is one different generated workload, not an A/B or a comparison to FAX.
+
+On the first harness-only attempt, the CLI correctly rejected the Edition
+Package before writing a database: it still carried the default two-season
+calendar. Aligning the two authored calendar fields fixed the benchmark,
+without changing native verification. An out-of-horizon request for six steps
+at two four-week seasons still exits 2 and emits no success report.

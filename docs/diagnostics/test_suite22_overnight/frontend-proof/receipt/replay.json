@@ -1,0 +1,766 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "candidate": "b4218661a10a265780e449f35dfe2a8e6bde144c",
+  "code": {
+    ".github/workflows/ci.yml": "fdc2498769c585a104608c223c5c3bf0b57735d8d25bd3eaec68ddf1481b23f9",
+    "tests/application/test_fast_ci_frontend_git.py": "917a8263a26a43bdbd4445ec7a4d465ab9ed5a15fc7ad0220a872d9ab30d74c5",
+    "web/scripts/ci_frontend_changed.py": "037b7816dd6f7122d252e0e6e0fccc114488e2fe2cfd11dfc4cbf7d7e28ff1ee"
+  },
+  "same_commands": [
+    "Install web dependencies",
+    "Run stable critical frontend baseline",
+    "Run web build",
+    "Reject test writes to tracked files"
+  ],
+  "method": "Isolated local Git repositories and two-parent checkout objects. Run the literal Bash from each workflow in the web directory, substituting the single old base SHA expression as Actions would. The old fetch sees an already available verified base object via a local stub. git diff is real except for the named command/output faults. npm and gh only record arguments or return synthetic replies. No external API, install, Vitest or build was executed.",
+  "commands": {
+    "old_sha256": "fa6b06bd14beb3e7dc87fa82d257080babd139840c3821805c75eea695fc5cc2",
+    "new_sha256": "5b466f5d5e192fa21f44d7cc25b3d6cada88209d3abef0625af3dc2bf3ffe5e3"
+  },
+  "cases": [
+    {
+      "case": "production with a same-extension test",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "Git diff exits 91 without output",
+      "old": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": true
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "Git diff exits 91 after a complete record",
+      "old": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": true
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "missing NUL terminator",
+      "old": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": true
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "same count but substituted path",
+      "old": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": true
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "unknown status",
+      "old": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": true
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "missing path field",
+      "old": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": true
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "empty successful Git output",
+      "old": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": true
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "inconsistent changed count",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "wrong checkout",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "missing head",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "swapped parents",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "targeted command failed",
+      "old": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "invalid diff and failing full command",
+      "old": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": true
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "fresh open PR",
+      "live_status": 0
+    },
+    {
+      "case": "head advanced",
+      "live_status": 1
+    },
+    {
+      "case": "PR base changed",
+      "live_status": 1
+    },
+    {
+      "case": "branch tip changed before predicate",
+      "live_status": 1
+    },
+    {
+      "case": "retargeted PR",
+      "live_status": 1
+    },
+    {
+      "case": "closed PR",
+      "live_status": 1
+    },
+    {
+      "case": "API error with valid looking output",
+      "live_status": 7
+    },
+    {
+      "case": "depth-two parent boundary",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "depth-one checkout missing head object",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "untracked file hidden by status config",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "hidden index flag",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "missing working copy of tracked test",
+      "old": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": true
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "direct test",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "changed source and its test",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "non-TS only",
+      "old": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": true
+      },
+      "new": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "no same-extension test",
+      "old": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": true
+      },
+      "new": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "removed source",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ],
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "renamed source",
+      "old": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": true
+      },
+      "new": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ],
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "deleted direct test",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "deleted direct test with a surviving target",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Card.test.tsx",
+            "src/new.test.ts"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/new.test.ts"
+          ],
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "direct test renamed to an ordinary source",
+      "old": {
+        "exit": 0,
+        "npm": [],
+        "reported_empty": true
+      },
+      "new": {
+        "exit": 1,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    },
+    {
+      "case": "rename with direct destination",
+      "old": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Move.test.tsx"
+          ]
+        ],
+        "reported_empty": false
+      },
+      "new": {
+        "exit": 0,
+        "npm": [
+          [
+            "run",
+            "test",
+            "--",
+            "src/Move.test.tsx"
+          ],
+          [
+            "run",
+            "test",
+            "--",
+            "--no-passWithNoTests"
+          ]
+        ],
+        "reported_empty": false
+      }
+    }
+  ],
+  "local": {
+    "wall_s": 3.929329113998392,
+    "cpu_s": 2.77323,
+    "max_child_rss_kib": 28164,
+    "inblock": 8,
+    "oublock": 5768,
+    "python": "3.11.16",
+    "git": "git version 2.52.0",
+    "affinity": [
+      4
+    ],
+    "nice": 6
+  }
+}

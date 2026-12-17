@@ -1,0 +1,138 @@
+{
+  "scope": "Static Git inspection with AST and byte comparisons. The earlier paired fault measurements retain their original commits. No pytest, Actions, runtime or combined run is asserted at the revised pin.",
+  "before": "0ebd63dbc69b83b047ba6f8f4081fbe3b34fd5eb",
+  "after": "225e9342935696a80d7b38b61e67ad3ec8330d0f",
+  "prior_report_sha256": "aa3e5b49df705f9fe5fafdbfef2fb329cb42f7a1d1cbc39ebd5c96cdb2bc24d3",
+  "sha256": {
+    ".github/workflows/test-suite-selector-audit.yml": "6ad1f513b8fa24a2e5f8a6ea1b3636f408577f6fc7e4d42a28cae042f65e0487",
+    "tools/pytest_telemetry.py": "bd1949e58b2f9c6ab6772b7d341ea339fdc99c209b436c120a398d0356c38248",
+    "tools/selector_collection.py": "55b7212f86c4358c80bee3c58a6edebee6d9159db176ec7dc811a6782ddcbf8c",
+    "tools/verify_critical_matrix.py": "d4ecfc3be7c97a06a98f0a8a1515e557b2630cbea30d4ab149d35b7335284dbd",
+    "tests/tools/test_fast_ci_evidence.py": "833cf897381b7f3999737786cbd1cebad1c8f472c8d6221a4be4d8eb94ca2059",
+    "tests/tools/test_selector_collection.py": "2e378393a2c74faa83254607b1665f314cf29f2097c2433039c7331f84144366",
+    ".github/workflows/ci.yml": "300699bbba4c66d7e532bca3e3d5e5abb3f5ac54a9d3375db7e8fa544731a026",
+    "tools/fast_ci_critical_witness.json": "926a45598faf755de68125b8712007c3751fb0338d681767634ebd5041c621f5"
+  },
+  "workflow_sole_additions": [
+    "tests/api/test_crash_phase_recovery_http.py",
+    "tests/api/test_resilience_v2_commit_boundary_http.py",
+    "tests/api/test_resilience_v2_crash_operations_http.py",
+    "tests/api/test_storage_fault_resilience_http.py",
+    "tests/domain/test_match_result_outcome_integrity.py",
+    "tests/domain/test_tournament_config.py",
+    "tools/pytest_telemetry.py"
+  ],
+  "unchanged_fast_ci_workflow": true,
+  "retained_critical_witness": 5159,
+  "retained_seed_bindings": {
+    "prepared_slots": 5,
+    "storage_fault_seed": 18,
+    "digest_seed": 2
+  },
+  "unchanged_function_asts": {
+    "tools/pytest_telemetry.py": [
+      "require_seed",
+      "checked_inputs",
+      "settings_digest",
+      "fast_ci_identity",
+      "skip_reason",
+      "PytestTelemetry.__init__",
+      "PytestTelemetry.elapsed",
+      "PytestTelemetry.event",
+      "PytestTelemetry.failure",
+      "PytestTelemetry.pytest_collection",
+      "PytestTelemetry.pytest_collection_finish",
+      "PytestTelemetry.pytest_collectreport",
+      "PytestTelemetry.pytest_fixture_setup",
+      "PytestTelemetry.pytest_runtest_logreport",
+      "PytestTelemetry.pytest_runtest_logstart",
+      "PytestTelemetry.write_summary"
+    ],
+    "tools/selector_collection.py": [
+      "_critical_nodes",
+      "require_default",
+      "read_selection",
+      "require_same",
+      "require_domain",
+      "require_earth",
+      "require_storage",
+      "main"
+    ],
+    "tools/verify_critical_matrix.py": [
+      "latest",
+      "critical_witness",
+      "check_collection",
+      "decode_record",
+      "invalid_constant",
+      "unique_fields",
+      "check_stream",
+      "record_report",
+      "record_nested_input",
+      "outcome",
+      "add_partition",
+      "compare_selection",
+      "parse_args",
+      "report"
+    ]
+  },
+  "test_source_controls": {
+    "tests/tools/test_fast_ci_evidence.py": {
+      "prior_test_definitions": 37,
+      "retained": 37,
+      "added": [
+        "test_selector_audit_covers_its_explicit_modules_and_telemetry_inputs"
+      ],
+      "adjusted": [
+        "test_rehashed_nested_loss_or_replacement_is_rejected",
+        "test_full_reviewed_witness_accepts_additions_and_rejects_a_same_count_replacement",
+        "test_unrequested_extra_partition_cannot_hide_overlap",
+        "test_invalid_or_partial_plan_cannot_satisfy_gate",
+        "test_planned_skips_and_required_contracts_cannot_silently_change",
+        "test_every_exception_retains_its_dedicated_browser_gate",
+        "test_stale_pair_or_lookup_failure_prevents_publication",
+        "test_a_boolean_cannot_stand_in_for_one_pass"
+      ],
+      "old_assert_statement_occurrences_retained": 82,
+      "old_pytest_raises_occurrences_retained": 24
+    },
+    "tests/tools/test_selector_collection.py": {
+      "prior_test_definitions": 15,
+      "retained": 15,
+      "added": [],
+      "adjusted": [
+        "test_each_explicit_storage_module_matches_its_default_sequence_and_fixtures"
+      ],
+      "old_assert_statement_occurrences_retained": 12,
+      "old_pytest_raises_occurrences_retained": 20
+    }
+  },
+  "review": [
+    "The strict CLI obtains the event proof before constructing one frozen CriticalRun for either mode. The same source validates collection and each active shard. The historical verify wrapper accepts only schema v1. The proof keyword on that wrapper is no longer available.",
+    "The commit reader ignores replacement objects. Parent order, head, base and checkout checks remain. Attempt reuse is restricted to that run and checked inputs. Strict phase counts, reviewed nested reports, exact skip reasons, settings, order, whole modules, disjointness and the final union remain enforced.",
+    "The six live-PR parameter tuples and complete test body after tuple unpacking are unchanged. Existing assertion predicates and pytest.raises calls were compared as multisets across each test module. This comparison alone does not establish that each statement runs.",
+    "The storage and domain module checks still compare ordered per-file signatures. Helper extraction and boolean simplification preserve those checks for the concrete lists produced by read_selection."
+  ],
+  "bounded_issue": {
+    "file": "tools/selector_collection.py",
+    "lines": [
+      108,
+      150,
+      159
+    ],
+    "finding": "validate now exhausts a one-pass iterator into an ID list. Subsequent marker and fixture checks in _critical_nodes see no cases. With the full reviewed roster require_default could accept an iterator of invalid signatures.",
+    "actual_path": "The workflow always uses a concrete list from read_selection. This finding concerns a future or direct iterator caller and was reported to the implementer.",
+    "recommendation": "Reject single-pass iterators for the multi-pass comparison API or first materialize a single sequence and reuse it for all checks.",
+    "resolution": {
+      "followup": "c182227118371a375bfdcce02c161acd88858067",
+      "only_changed_sha256": {
+        "tools/selector_collection.py": "ccb00ba370c3d40c0f8c79f549324bd3b9ed56546740fbab648f6968f1ee2810",
+        "tests/tools/test_selector_collection.py": "17d1258d3ff9cf241c0b8c76477eedf51408609f99d087a48e4a005f3eaabd2f"
+      },
+      "static_result": "Resolved for ordinary direct callers and the workflow. Both validate and in_module require a concrete list or tuple before traversing the cases. No other selector AST changes. Nine test lines were added and all previous lines remain in order. New checks cover lost markers, missing seeds, unordered sets, iterators at the explicit tools boundary and a valid tuple control."
+    }
+  },
+  "limits": [
+    "The relevant per-run metadata and event stream must be produced by trusted test tooling. Same-named fixture bodies and plugins still require code review.",
+    "The selector-audit trigger now covers all six explicit domain and storage inputs. Four other shared seed client modules remain covered by strict Fast CI when selected, outside this standalone trigger list."
+  ]
+}

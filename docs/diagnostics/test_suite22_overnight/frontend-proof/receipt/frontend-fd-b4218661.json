@@ -1,0 +1,220 @@
+{
+  "static_pins": {
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "first": "917041bd2b3e39f5f6ed6b2d0a5320488ff4c384",
+    "final": "a3c6d03e7587f07f9a667c2568c5933164437f54",
+    "docs": "ad6c33f698a4baa8d9372e9c90e62fbb853585e4",
+    "fd": "2e54883e2395daf7eb82f10e24b5bd2c5de0fc00",
+    "fmt": "e6305577212704ba26ba1122dc1e22bd8c5096f6",
+    "followup": "b4218661a10a265780e449f35dfe2a8e6bde144c"
+  },
+  "static_sha256": {
+    "base": {
+      ".github/workflows/ci.yml": "72c3330fede19bf058228f518570ccac92b04c054bb31711603a80128d15832d"
+    },
+    "first": {
+      ".github/workflows/ci.yml": "4c2dc07c32d9b318d0da9a55d66450e9515e9540024636365b3b4f12f65ebb52",
+      "web/scripts/ci_frontend_changed.py": "10fd96034a7b49ec5969f87a2edb271c0db40a19835cc58e92aa242a8b192c35",
+      "tests/application/test_fast_ci_frontend_git.py": "fcf101e8eb97ab40dbc9ebd7fed3fbef567fefe6866b9a7d2c4b3bffa171745d"
+    },
+    "final": {
+      ".github/workflows/ci.yml": "4c2dc07c32d9b318d0da9a55d66450e9515e9540024636365b3b4f12f65ebb52",
+      "web/scripts/ci_frontend_changed.py": "8f2f9a6739f8bb0020112d8fefdf36ee4521f77b4f02e9ae69d2697660cf0701",
+      "tests/application/test_fast_ci_frontend_git.py": "6161b4aa67c85fc64be77c166dd9c68f71f6ebda727e7af8fac390fba4d7340d"
+    },
+    "docs": {
+      ".github/workflows/ci.yml": "4c2dc07c32d9b318d0da9a55d66450e9515e9540024636365b3b4f12f65ebb52",
+      "web/scripts/ci_frontend_changed.py": "8f2f9a6739f8bb0020112d8fefdf36ee4521f77b4f02e9ae69d2697660cf0701",
+      "tests/application/test_fast_ci_frontend_git.py": "6161b4aa67c85fc64be77c166dd9c68f71f6ebda727e7af8fac390fba4d7340d"
+    },
+    "fd": {
+      ".github/workflows/ci.yml": "131f4a706374b21dac76bbc77e116ef0b560be511f8cbbfd22f42c1cd6d58f9b",
+      "web/scripts/ci_frontend_changed.py": "037b7816dd6f7122d252e0e6e0fccc114488e2fe2cfd11dfc4cbf7d7e28ff1ee",
+      "tests/application/test_fast_ci_frontend_git.py": "b2168acff606e502113a24c20a9745a3d36cf03dc3b7b052e675bfb2aeb66db3"
+    },
+    "fmt": {
+      ".github/workflows/ci.yml": "131f4a706374b21dac76bbc77e116ef0b560be511f8cbbfd22f42c1cd6d58f9b",
+      "web/scripts/ci_frontend_changed.py": "037b7816dd6f7122d252e0e6e0fccc114488e2fe2cfd11dfc4cbf7d7e28ff1ee",
+      "tests/application/test_fast_ci_frontend_git.py": "f380f31456eaf0ed05ccf8a6ddd2f9d233d706f27c08b2aaa88dd085583d7ccb"
+    },
+    "followup": {
+      ".github/workflows/ci.yml": "fdc2498769c585a104608c223c5c3bf0b57735d8d25bd3eaec68ddf1481b23f9",
+      "web/scripts/ci_frontend_changed.py": "037b7816dd6f7122d252e0e6e0fccc114488e2fe2cfd11dfc4cbf7d7e28ff1ee",
+      "tests/application/test_fast_ci_frontend_git.py": "917a8263a26a43bdbd4445ec7a4d465ab9ed5a15fc7ad0220a872d9ab30d74c5"
+    }
+  },
+  "method": "Synthetic Git trees, exact workflow and helper blobs, explicit bash -eo pipefail, local-only Git with base fetch simulated by cat-file for the legacy step. Offline npm records arguments only. GH endpoint stubs. Independent repositories per case, excluding a deliberate pair of consecutive successful invocations in the same checkout. No credentials. No actual project Vitest, Actions, application data or network queries.",
+  "system": {
+    "python": "3.11.16",
+    "git": "git version 2.52.0",
+    "cpu": 4,
+    "nice": 8
+  },
+  "old_reference": "ca3cd2b6101a66a6ccb89752c8b919afbf8b65a5c57b2b2a2af09607720acda2",
+  "unit": [
+    {
+      "pin": "fmt",
+      "exit": 0,
+      "passed": 20,
+      "failed": []
+    },
+    {
+      "pin": "followup",
+      "exit": 0,
+      "passed": 29,
+      "failed": []
+    }
+  ],
+  "rows": 235,
+  "raw_sha256": "6283ab5a67306a964edcc996b633e3e89c8b63dc11cf54e220adfac9b95de367",
+  "cpu_seconds": 31.3929,
+  "raw_file": "frontend-fd-b4218661.jsonl",
+  "script_sha256": "e15b73f1cfc1529f228f8c3b1423c1e93c6b8ec00dc1b61e684e1e4c07fd4442",
+  "roles": {
+    "base": "Original filter.",
+    "first": "Initial repair.",
+    "final": "Earlier path-based receipt with direct deletion guard. The label is retained for comparison with the previous independent record.",
+    "docs": "Documentation only.",
+    "fd": "Initial descriptor-based receipt.",
+    "fmt": "Equivalent descriptor workflow and helper with formatted tests.",
+    "followup": "Final reviewed source with all three outputs protected."
+  },
+  "checks": {
+    "static": [
+      "Only ci.yml, the helper, and its own tests changed against docs. The complete parsed workflow is identical to final after removing the changed-test Bash body. Existing path filters, baseline, order and post-build freshness are retained.",
+      "AST of every helper function and class outside main and all statements in main except the receipt are identical to final. The helper is byte-identical across fd, fmt and followup. The entry point now rejects extra arguments.",
+      "Bash owns the outputs in the fresh directory. It sets noclobber, rejects occupied files and dangling links, writes the expected bytes without a newline, passes fd 3 to the isolated Python process and checks both files byte-for-byte. The changed helper writes ASCII checkout bytes to descriptor 3 after its final tracked checkout check."
+    ],
+    "normal": "Sixteen legacy scenarios and three extra moves re-executed against the expected command arguments and exit codes. All observed capture outputs matched. The unchanged separate 14-target command was captured independently.",
+    "api": "The live checks ran against local stubs with a slash in the branch name. One fresh run succeeded. Ten errors or changes to endpoints or checkout failed with the predicted status.",
+    "fault": "All 28 previous faults rejected at followup, including failed, empty, nonzero partial, malformed and substituted diffs, disagreeing tree, hidden files, missing targets, wrong parents, counts, stale checkout, subprocess failures and occupied receipt. Four additional targeted-plus-full runs forced both npm commands to fail. Both commands were attempted in each.",
+    "collisions": "The mktemp shim first creates a real private temporary directory and then prepopulates only local disposable entries. At followup, 11/11 rows rejected before Python, with one full npm command. Includes all three ordinary files, six existing or dangling links, matching completion content and a matching prefill with a no-op selector. Six link sentinels remained intact or absent. The candidate unit tests additionally check every ordinary-file byte.",
+    "fd": "All observed Python selector shim launches at followup had exactly two arguments, -I and the script, with fd 3 present. Zero observed npm invocations retained it. Extra path arguments were refused without creating a file. Missing fd or an error after writing the exact result still failed. Two consecutive healthy runs produced two distinct directories with exact expected and completed values.",
+    "confirmations": "Ten malformed completion shapes rejected, including a short value, missing first byte, one or two newlines, trailing zero, empty output, space, repetition, wrong valid SHA and CRLF. A separately failing comparison also failed the step even though both files held the exact checkout.",
+    "units": "Disposable copies of the pinned workflow, helper, tests and pyproject. python -B -m pytest -q -o addopts= -p no:cacheprovider tests/application/test_fast_ci_frontend_git.py with plugin autoload disabled. All candidate npm and GitHub calls stubbed."
+  },
+  "row_counts": {
+    "base": {
+      "normal": 16,
+      "fault": 3,
+      "baseline": 1
+    },
+    "first": {
+      "normal": 16
+    },
+    "final": {
+      "collision": 5,
+      "receipt_compatibility": 3,
+      "normal": 19
+    },
+    "fmt": {
+      "collision": 5,
+      "receipt_compatibility": 3,
+      "normal": 19,
+      "fault": 28,
+      "api": 11,
+      "all_fail_delete_source": 1,
+      "all_fail_delete_and_other_test": 1,
+      "all_fail_rename_source": 1,
+      "all_fail_move_test": 1,
+      "baseline": 1
+    },
+    "followup": {
+      "collision": 11,
+      "receipt_compatibility": 3,
+      "normal": 19,
+      "fault": 28,
+      "api": 11,
+      "all_fail_delete_source": 1,
+      "all_fail_delete_and_other_test": 1,
+      "all_fail_rename_source": 1,
+      "all_fail_move_test": 1,
+      "compound_receipts": 10,
+      "extra": 14,
+      "baseline": 1
+    }
+  },
+  "deltas": [
+    {
+      "pin": "final",
+      "case": "occupied_expected",
+      "group": "collision",
+      "exit": 0
+    },
+    {
+      "pin": "final",
+      "case": "occupied_selector",
+      "group": "collision",
+      "exit": 0
+    },
+    {
+      "pin": "final",
+      "case": "occupied_no_selector",
+      "group": "collision",
+      "exit": 0
+    },
+    {
+      "pin": "final",
+      "case": "receipt_newline",
+      "group": "receipt_compatibility",
+      "exit": 0
+    },
+    {
+      "pin": "final",
+      "case": "receipt_newlines",
+      "group": "receipt_compatibility",
+      "exit": 0
+    },
+    {
+      "pin": "final",
+      "case": "receipt_nul",
+      "group": "receipt_compatibility",
+      "exit": 0
+    },
+    {
+      "pin": "fmt",
+      "case": "occupied_receipt",
+      "group": "collision",
+      "exit": 0
+    },
+    {
+      "pin": "fmt",
+      "case": "occupied_wrong",
+      "group": "collision",
+      "exit": 0
+    },
+    {
+      "pin": "fmt",
+      "case": "occupied_expected",
+      "group": "collision",
+      "exit": 0
+    },
+    {
+      "pin": "fmt",
+      "case": "occupied_selector",
+      "group": "collision",
+      "exit": 0
+    },
+    {
+      "pin": "fmt",
+      "case": "occupied_receipt",
+      "group": "fault",
+      "exit": 0
+    }
+  ],
+  "findings": [
+    "The first fd version replaced exclusive file creation with overwriting redirection. With completed precreated, fmt returned success after a real focused shim command where final rejected. This alone did not skip the test. The additional followup guard restores rejection before any selector command.",
+    "Under a combined artificial fault with a matching prefilled file and no-op process, the earlier final path protocol could accept a result without invoking npm. Both fd variants reject it. These are isolated failure simulations requiring intervention after mktemp.",
+    "Bash command substitution in the older protocol accepted trailing newlines or zero bytes. A single terminal LF was an intentional part of the old encoding. The new comparison rejects each non-exact byte sequence.",
+    "All 101 followup rows match their expectations, including repeated diagnostics. The 235 rows cover several pins and include overlapping scenarios, not 235 independent contracts. No remaining failure against the stated controls was observed."
+  ],
+  "raw_guide": [
+    "The expected field is the original scenario contract in normal, fault, API and all-fail cases. The new collision and receipt groups deliberately compare earlier versions against the stricter final requirement. All deviations are listed, including the repeated occupied receipt comparison.",
+    "Each row contains observed status, exact offline npm arguments, sanitized failure markers, receipt classifications and descriptor states. argv excludes the npm executable. selector_argv_lengths excludes the Python interpreter. Empty arrays mean no matching shim invocation. observed_count is the synthetic unmodified diff count. A stale prefill may be exact in a rejected case, so completion data alone is never the verdict.",
+    "No absolute temporary paths, raw process output, identifiers of synthetic commits, credentials, or application data are included. CPU seconds cover the entire mixed local diagnostic, including the focused unit checks."
+  ],
+  "limits": [
+    "A completion file attests that the expected process reached its final write in the exercised workflow. It is not proof against arbitrary changes to the helper or workflow, races inside the runner, or manipulated tools.",
+    "This exercise used local Git and offline commands. No actual product Vitest, hosted PR freshness or runner cost claim. Source-only changes without same-extension test neighbors retain the existing selection scope. Semantic equivalence of renamed tests remains subject to review."
+  ]
+}

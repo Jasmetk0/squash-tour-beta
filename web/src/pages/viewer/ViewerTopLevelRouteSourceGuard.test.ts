@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { expectViewerControls, sourceImports } from '../../test/viewerSourceGuard'
 import appSource from '../../App.tsx?raw'
 import viewerRunSelectorSource from '../../components/ViewerRunSelector.tsx?raw'
 import activeRunDisplaySource from '../../viewer/activeRunDisplay.ts?raw'
@@ -9,6 +10,9 @@ import viewerHubLinksSource from '../../viewer/viewerHubLinks.ts?raw'
 import viewerRoutesSource from '../../viewer/viewerRoutes.ts?raw'
 import guardSource from './ViewerTopLevelRouteSourceGuard.test.ts?raw'
 import viewerHomePageSource from './ViewerHomePage.tsx?raw'
+import currentOfficialRankingSource from './rankings/currentOfficialRanking.ts?raw'
+import rankingHistoryBrowsingSource from './rankings/rankingHistoryBrowsing.ts?raw'
+import rankingSnapshotDetailBrowsingSource from './rankings/rankingSnapshotDetailBrowsing.ts?raw'
 import viewerRunBrowserPageSource from './ViewerRunBrowserPage.tsx?raw'
 
 const deferredViewerPageSources = import.meta.glob(['./deferred/*.tsx', '!./deferred/*.test.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
@@ -35,8 +39,6 @@ const topLevelAndDeferredViewerSources: Record<string, string> = {
 
 const forbiddenMutationSource = [
   /\/admin(?:\/|['"`]|$)/,
-  /<button\b/i,
-  /type=["']submit["']/i,
   /\buseMutation\b/,
   /\bmutate\s*\(/,
   /\bmethod\s*:\s*['"](?:POST|PUT|PATCH|DELETE)['"]/i,
@@ -52,10 +54,32 @@ const forbiddenRunScopedProductionImportPatterns = [
   /from ['"][^'"]*\/(?:rankings|players-countries|calendar|tournaments|history-finals)\//
 ]
 
+// These modules export pure ranking validation/browsing utilities, not pages.
+const allowedSharedRankingHelpers: Record<string, readonly string[]> = {
+  'ViewerHomePage.tsx': ['./rankings/currentOfficialRanking'],
+  './deferred/ViewerNo1PublishedHistoryPage.tsx': [
+    '../rankings/rankingHistoryBrowsing',
+    '../rankings/rankingSnapshotDetailBrowsing',
+  ],
+}
+
 function expectNoRunScopedProductionImports(sourceName: string, source: string): void {
-  for (const forbiddenPattern of forbiddenRunScopedProductionImportPatterns) {
-    expect(source, `${sourceName} must not match ${forbiddenPattern}`).not.toMatch(forbiddenPattern)
+  for (const path of sourceImports(source)) {
+    if ((allowedSharedRankingHelpers[sourceName] ?? []).includes(path)) continue
+    for (const forbiddenPattern of forbiddenRunScopedProductionImportPatterns) {
+      expect(`from '${path}'`, `${sourceName} must not directly depend on a run-scoped page`).not.toMatch(forbiddenPattern)
+    }
   }
+}
+
+const canonicalReaders = [
+  'getViewerCountries', 'getViewerFinalsRace', 'getViewerOfficialRunContext',
+  'getViewerOfficialRankingHistoryDetail', 'getViewerPlayers', 'getViewerRunCalendar',
+  'getViewerTournamentHistory', 'getViewerTournamentResult', 'listViewerOfficialRankingHistory',
+]
+const viewerReaders: Record<string, readonly string[]> = {
+  'ViewerRunBrowserPage.tsx': ['listRunContainers'],
+
 }
 
 const lockedTopLevelViewerRoutes = [
@@ -185,6 +209,11 @@ describe('Viewer top-level route source guard', () => {
 
   it('keeps top-level and deferred Viewer sources read-only', () => {
     for (const [sourceName, source] of Object.entries(topLevelAndDeferredViewerSources)) {
+      const browser = sourceName === 'ViewerRunBrowserPage.tsx'
+      expectViewerControls(source, sourceName, {
+        readers: [...canonicalReaders, ...(viewerReaders[sourceName] ?? [])],
+        ...(browser ? { forms: true, localFormSubmit: 'submit' } : {}),
+      })
       for (const forbiddenPattern of forbiddenMutationSource) {
         expect(source, `${sourceName} must not match ${forbiddenPattern}`).not.toMatch(forbiddenPattern)
       }
@@ -205,6 +234,19 @@ describe('Viewer top-level route source guard', () => {
       expect(source, `${sourceName} should expose conservative deferred copy`).toMatch(/deferred|unavailable|not available|read-only/i)
       expect(source, `${sourceName} must not hardcode unsafe run-scoped route templates`).not.toMatch(forbiddenUnsafeRunTemplates)
       expectNoRunScopedProductionImports(sourceName, source)
+    }
+  })
+
+  it('keeps the approved shared ranking helpers dependent only on types or the other browsing helper', () => {
+    const helpers = [
+      ['currentOfficialRanking', currentOfficialRankingSource, '../../../api/types', './rankingSnapshotDetailBrowsing'],
+      ['rankingHistoryBrowsing', rankingHistoryBrowsingSource, '../../../api/types'],
+      ['rankingSnapshotDetailBrowsing', rankingSnapshotDetailBrowsingSource, '../../../api/types'],
+    ]
+    for (const [name, source, ...imports] of helpers) {
+      expect(sourceImports(source), name).toEqual(imports)
+      expectViewerControls(source, name)
+      for (const forbidden of forbiddenMutationSource) expect(source, name).not.toMatch(forbidden)
     }
   })
 

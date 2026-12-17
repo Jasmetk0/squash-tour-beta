@@ -35,7 +35,7 @@ import json
 
 from beta_engine.experiment_gen2.l2 import CP_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash, checkpoint_suffix
-from beta_engine.experiment_gen2.l5store import ClosedSeq
+from beta_engine.experiment_gen2.l5store import EMPTY_SCHEMA, ClosedSeq
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 
@@ -142,6 +142,12 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_an
     start, reason = read_anchor(store, run_id, branch_id, chain) if from_anchor else (None, "not-used")
     chain = chain[start or 0:]
     base = store.read_header(run_id, *chain[0])
+    if base.get("payload_schema_version") == EMPTY_SCHEMA:
+        from beta_engine.experiment_gen2.native_empty import audit_manual
+
+        if until is not None or progress is not None or from_anchor or anchor:
+            raise ValueError("Manual exhibition audit requires complete anchor-free replay")
+        return audit_manual(store, run_id, branch_id)
     sporting = base.get("sporting_branch_id") or base["branch_id"]
     rt = L5Runtime(store, run_id, sporting, pointer=branch_id)
     rt._replay = True

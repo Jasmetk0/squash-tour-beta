@@ -1,0 +1,492 @@
+"""Inject faults into disposable Fast CI execution evidence."""
+
+from __future__ import annotations
+
+import json
+from collections import Counter
+from hashlib import sha256
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from tools.pytest_telemetry import (
+    reviewed_input,
+    skip_reason,
+)
+from tools.verify_critical_matrix import (
+    COUNTRY_HISTORY,
+    MIN_CRITICAL,
+    PLANNED_SKIPS,
+    REQUIRED_CRITICAL,
+    REVIEWED_SUBTESTS,
+    WITNESS,
+    CriticalRun,
+    Proof,
+    check_collection,
+    check_plan,
+    critical_witness,
+    decode_record,
+    environment,
+    main,
+    read_events,
+    verify,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+RUN = "49381009552"
+HEAD = "a" * 40
+PROOF = Proof("b" * 40, "c" * 40, 2, "d" * 64)
+CASE = "tests/api/test_saved_v2_http.py::test_stale_concurrent_save_is_rejected_and_writes_no_nodes"
+JUNCTION = "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction"
+
+
+def subtest_reports(node):
+    for key in sorted(REVIEWED_SUBTESTS.get(node, ())):
+        yield {"kind": "subtest", "node_id": node, "outcome": "passed",
+               "xfail": False, "reviewed_input": key}
+
+
+def reports(node):
+    phase, reason = PLANNED_SKIPS.get(node, (None, None))
+    phases = ("setup", "teardown") if phase == "setup" else ("setup", "call", "teardown")
+    for name in phases:
+        if name == "call":
+            yield from subtest_reports(node)
+        yield {
+            "kind": "phase", "phase": name, "node_id": node, "xfail": False,
+            "outcome": "skipped" if name == phase else "passed",
+            "skip_reason": reason if name == phase else None,
+        }
+
+
+def write_trace(path, summary, rows):
+    data = b"".join((json.dumps(row) + "\n").encode() for row in rows)
+    summary["events_sha256"] = sha256(data).hexdigest()
+    summary["phase_outcomes"] = dict(Counter(
+        f"{row['phase']}:{row['outcome']}" for row in rows if row["kind"] == "phase"
+    ))
+    (path / "events.jsonl").write_bytes(data)
+    (path / "summary.json").write_text(json.dumps(summary))
+
+
+class Reports:
+    """Synthetic two-shard replay with a fixed audited roster."""
+
+    def __init__(self, root, roster=REQUIRED_CRITICAL):
+        self.root = root
+        api_count = sum(node.startswith("tests/api/") for node in roster)
+        self.counts = [api_count, len(roster) - api_count]
+
+    def write(self, partition, nodes, attempt=1):
+        audit = partition is None
+        label = "collection" if audit else f"shard-{partition}"
+        path = self.root / f"pytest-{label}-attempt-{attempt}"
+        path.mkdir()
+        summary = {
+            "schema_version": 2, "pr_head_sha": HEAD, "exit_code": 0,
+            "mode": "collection" if audit else "execution", "partition": partition,
+            "partitions": 2, "selected_cases": len(nodes), "time_to_first_failure_seconds": None,
+            "partition_counts": self.counts,
+            "cases_with_teardown_report": 0 if audit else len(nodes),
+            "ci": {"sha": PROOF.checkout, "run_id": RUN, "run_attempt": str(attempt),
+                   "event_name": "pull_request", "workflow": "Fast CI",
+                   "job": "backend-preflight" if audit else "backend-critical-shards"},
+            "identity": {"checkout_sha": PROOF.checkout, "pr_base_sha": PROOF.base,
+                         "lock_sha256": PROOF.lock, "installed_sha256": "e" * 64,
+                         "settings_sha256": "f" * 64, "sqlite": "3.40.1",
+                         "implementation": "CPython", "optimization": 0},
+            "os": "Linux", "arch": "x86_64", "python": "3.11.18",
+            "pytest": "9.2.0", "runner_image": "20261129.15.1",
+        }
+        rows = [{"kind": "selection", "node_ids": nodes}]
+        if not audit:
+            rows.extend(row for node in nodes for row in reports(node))
+        write_trace(path, summary, rows)
+        return path
+
+
+@pytest.fixture
+def matrix(tmp_path, monkeypatch):
+    # Keep every named case in this tiny disposable replay, without emitting
+    # another 15,400 synthetic phases for each independent fault mutation.
+    monkeypatch.setattr("tools.verify_critical_matrix.MIN_CRITICAL", len(REQUIRED_CRITICAL))
+    monkeypatch.setattr("tools.verify_critical_matrix.critical_witness", lambda: REQUIRED_CRITICAL)
+    api = sorted(node for node in REQUIRED_CRITICAL if node.startswith("tests/api/"))
+    other = sorted(REQUIRED_CRITICAL - set(api))
+    output = Reports(tmp_path)
+    output.write(None, api + other)
+    output.write(0, api)
+    output.write(1, other, attempt=1)
+    return output.write(1, other, attempt=2)
+
+
+def run_matrix(root):
+    return CriticalRun(RUN, HEAD, PROOF).verify(root, [0, 1])
+
+
+def load(path):
+    summary = json.loads((path / "summary.json").read_bytes())
+    return summary, [json.loads(row) for row in (path / "events.jsonl").read_bytes().splitlines()]
+
+
+def set_runner_image(root, image):
+    for path in root.glob("pytest-*-attempt-*"):
+        summary, _ = load(path)
+        summary["runner_image"] = image
+        (path / "summary.json").write_text(json.dumps(summary))
+
+
+@pytest.mark.parametrize("image", [
+    "unknown", " ", "20261129.15", "20261129.15.1\n", "20261129.１５.1",
+    "20261131.15.1", "20260229.1.1", "20261129.-1.1", "20261129..1",
+])
+def test_unanimous_invalid_runner_image_fails_preflight_and_aggregate(matrix, image):
+    root = matrix.parent
+    set_runner_image(root, image)
+    collection, _ = load(root / "pytest-collection-attempt-1")
+    with pytest.raises(ValueError, match="runner image"):
+        environment(collection)
+    with pytest.raises(ValueError, match="runner image"):
+        run_matrix(root)
+
+
+def test_other_observed_image_is_valid_but_mixed_images_still_fail(matrix):
+    image = "20261214.36.1"
+    summary, _ = load(matrix)
+    summary["runner_image"] = image
+    (matrix / "summary.json").write_text(json.dumps(summary))
+    with pytest.raises(ValueError, match="Different execution environment"):
+        run_matrix(matrix.parent)
+    set_runner_image(matrix.parent, image)
+    assert set(run_matrix(matrix.parent)) == REQUIRED_CRITICAL
+
+
+def test_retry_retains_matching_partitions_without_falling_back_to_schema_one(matrix):
+    results = run_matrix(matrix.parent)
+    assert set(results) == REQUIRED_CRITICAL
+    assert {node for node, status in results.items() if status == "skipped"} == PLANNED_SKIPS.keys()
+    with pytest.raises(ValueError, match="schema_version"):
+        verify(matrix.parent, RUN, HEAD, [0, 1])
+
+
+@pytest.mark.parametrize("parent, field, values", [
+    ("test_new_scale_rejects_false_precision_and_non_numbers", "value",
+     (0, 10.1, 7.41, True, "7.4", float("nan"), float("inf"))),
+    ("test_linear_v3_preserves_legacy_v2_and_derives_exact_evidence", "year",
+     (1990, 1991, 1992, 1995, 1999, 2000, 1954, 2050)),
+    ("test_both_builders_roundtrip_complete_history_and_preserve_base", "world_id",
+     ("fifa_earth", "atp_earth")),
+])
+def test_nested_inputs_use_only_the_reviewed_parent_and_pytest_representations(parent, field, values):
+    node = COUNTRY_HISTORY + parent
+    expected = {f"{field}={value!r}" for value in values}
+    assert REVIEWED_SUBTESTS[node] == expected
+
+    def captured(args, source=node):
+        return reviewed_input(SimpleNamespace(nodeid=source, context=SimpleNamespace(kwargs=args)))
+
+    assert {captured({field: repr(v)}) for v in values} == expected
+    assert captured({field: repr(values[0])}, "another::test") is None
+    assert captured({field: repr(values[0]), "path": "/private/source"}) is None
+    assert captured({field: "/private/source"}) is None
+    assert captured({field: 0}) is None
+    assert captured({}) is None
+    assert reviewed_input(SimpleNamespace(nodeid=node)) is None
+
+
+@pytest.mark.parametrize("node", sorted(REVIEWED_SUBTESTS))
+def test_reviewed_subtests_can_reorder_and_gain_passing_inputs(matrix, node):
+    summary, rows = load(matrix)
+    positions = [i for i, row in enumerate(rows) if row.get("node_id") == node and row["kind"] == "subtest"]
+    start, stop = positions[0], positions[-1] + 1
+    rows[start:stop] = [{**rows[start], "reviewed_input": None}, *reversed(rows[start:stop])]
+    write_trace(matrix, summary, rows)
+    assert run_matrix(matrix.parent)[node] == "passed"
+
+
+def corrupt_subtest(rows, node, damage):
+    inputs = [row for row in rows if row.get("node_id") == node and row["kind"] == "subtest"]
+    if damage == "drop":
+        rows.remove(inputs[0])
+    elif damage == "drop all":
+        rows[:] = [row for row in rows if row not in inputs]
+    else:
+        inputs[0]["reviewed_input"] = bad_nested_value(damage, inputs, rows)
+
+
+def bad_nested_value(damage, inputs, rows):
+    if damage == "replacement":
+        return None
+    if damage == "duplicate":
+        return inputs[1]["reviewed_input"]
+    if damage == "other parent":
+        return next(row["reviewed_input"] for row in rows
+                    if row["kind"] == "subtest" and row["node_id"] != inputs[0]["node_id"])
+    assert damage == "type"
+    return [inputs[0]["reviewed_input"]]
+
+
+@pytest.mark.parametrize("node", sorted(REVIEWED_SUBTESTS))
+@pytest.mark.parametrize("damage", ["drop", "drop all", "replacement", "duplicate", "other parent", "type"])
+def test_rehashed_nested_loss_or_replacement_is_rejected(matrix, node, damage):
+    summary, rows = load(matrix)
+    corrupt_subtest(rows, node, damage)
+    write_trace(matrix, summary, rows)
+    with pytest.raises(ValueError, match="reviewed nested input"):
+        run_matrix(matrix.parent)
+
+
+def test_critical_minimum_is_independent_of_named_sentinels():
+    assert MIN_CRITICAL == 5159
+    with pytest.raises(ValueError, match="minimum"):
+        check_collection(REQUIRED_CRITICAL)
+    sample = critical_witness() | {"demo::added"}
+    check_collection(sample)
+    with pytest.raises(ValueError, match="Missing"):
+        check_collection(sample - {CASE})
+    warm = "tests/api/test_saved_v2_digest_reuse_http.py::test_warm_tour_reads_do_not_materialize_every_historical_payload"
+    with pytest.raises(ValueError, match="Missing"):
+        check_collection((sample - {warm}) | {"unrelated::test_replacement"})
+
+
+def test_full_reviewed_witness_accepts_additions_and_rejects_a_same_count_replacement(tmp_path):
+    original = critical_witness()
+    assert len(original) == 5159 and REQUIRED_CRITICAL <= original
+    check_collection(original)
+    roster = original | {"tests/tools/test_example.py::test_new"}
+    api = sorted(node for node in roster if node.startswith("tests/api/"))
+    other = sorted(roster - set(api))
+    output = Reports(tmp_path, roster)
+    audit = output.write(None, api + other)
+    shard = output.write(0, api)
+    output.write(1, other)
+    assert set(run_matrix(tmp_path)) == roster
+
+    lost = "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]"
+    assert lost in original - REQUIRED_CRITICAL
+    for path in (audit, shard):
+        summary, rows = load(path)
+        changed = json.loads(json.dumps(rows).replace(lost, "tests/api/test_example.py::test_unrelated"))
+        write_trace(path, summary, changed)
+    with pytest.raises(ValueError, match="Missing IDs from the reviewed critical witness") as error:
+        run_matrix(tmp_path)
+    assert f"- {lost}" in str(error.value)
+
+
+def test_replacing_the_witness_alone_cannot_authorize_retirement(tmp_path, monkeypatch):
+    changed = tmp_path / "different.json"
+    record = json.loads(WITNESS.read_text())
+    record["node_ids"].pop()
+    changed.write_text(json.dumps(record, indent=2) + "\n")
+    monkeypatch.setattr("tools.verify_critical_matrix.WITNESS", changed)
+    with pytest.raises(ValueError, match="witness SHA-256"):
+        critical_witness()
+
+
+def test_a_genuine_execution_can_replace_a_conditional_skip(matrix):
+    summary, rows = load(matrix)
+    target = next(row for row in rows if row.get("skip_reason") == "bounded_tmpfs")
+    target.update(outcome="passed", skip_reason=None)
+    write_trace(matrix, summary, rows)
+    assert run_matrix(matrix.parent)[target["node_id"]] == "passed"
+
+
+@pytest.mark.parametrize("source, message, expected", [
+    ("tests/application/test_codeql_security_boundaries.py", "requires an actual Windows junction", "windows_junction"),
+    ("tests/support/fault_kit.py", "cannot mount a bounded tmpfs here (needs root): /private/path", "bounded_tmpfs"),
+    ("tests/support/other.py", "cannot mount a bounded tmpfs here (needs root): /private/path", "unplanned"),
+    ("copy/tests/support/fault_kit.py", "cannot mount a bounded tmpfs here (needs root): /private/path", "unplanned"),
+    ("tests/support/fault_kit.py", "not enough time", "unplanned"),
+])
+def test_skip_causes_are_bounded_and_do_not_publish_paths(source, message, expected):
+    report = SimpleNamespace(skipped=True, longrepr=(source, 42, f"Skipped: {message}"))
+    assert skip_reason(report) == expected
+
+
+@pytest.mark.parametrize("name", ["03", "3", "retry"])
+def test_ambiguous_or_future_attempt_is_not_accepted(matrix, name):
+    matrix.rename(matrix.parent / f"pytest-shard-1-attempt-{name}")
+    with pytest.raises(ValueError):
+        run_matrix(matrix.parent)
+
+
+def test_unrequested_extra_partition_cannot_hide_overlap(matrix):
+    Reports(matrix.parent).write(2, [CASE])
+    with pytest.raises(ValueError, match="outside"):
+        run_matrix(matrix.parent)
+
+
+def test_a_split_module_with_all_original_nodes_is_rejected(matrix):
+    root = matrix.parent
+    inputs = (root / "pytest-shard-0-attempt-1", matrix)
+    parts = {path: load(path)[1][0]["node_ids"] for path in inputs}
+    parts[inputs[0]].remove(CASE)
+    parts[matrix].insert(0, CASE)
+    counts = [len(nodes) for nodes in parts.values()]
+    for path in (*inputs, root / "pytest-collection-attempt-1"):
+        summary, rows = load(path)
+        summary["partition_counts"] = counts
+        if path in inputs:
+            nodes = parts[path]
+            summary["cases_with_teardown_report"] = summary["selected_cases"] = len(nodes)
+            rows = [{"kind": "selection", "node_ids": nodes}, *(row for node in nodes for row in reports(node))]
+        write_trace(path, summary, rows)
+    with pytest.raises(ValueError, match="Module split"):
+        run_matrix(root)
+
+
+@pytest.mark.parametrize("section, field, value", [
+    ("ci", "sha", HEAD), ("ci", "run_attempt", "1"), ("ci", "run_id", "23"),
+    ("ci", "event_name", "workflow_dispatch"), ("ci", "job", "backend-preflight"),
+    ("identity", "checkout_sha", HEAD), ("identity", "pr_base_sha", HEAD),
+    ("identity", "lock_sha256", "0" * 64), ("identity", "installed_sha256", "0" * 64),
+    ("identity", "settings_sha256", "0" * 64), ("identity", "sqlite", "3.41.0"),
+    ("identity", "optimization", 1), ("identity", "implementation", "PyPy"),
+    (None, "pr_head_sha", PROOF.base), (None, "schema_version", 1), (None, "partition", True),
+    (None, "exit_code", False), (None, "python", "3.11.17"), (None, "pytest", "8.0.0"),
+    (None, "runner_image", None), (None, "runner_image", "different"), (None, "os", "Windows"),
+    (None, "arch", "aarch64"), (None, "events_sha256", "0" * 64), (None, "phase_outcomes", {}),
+    (None, "partition_counts", [0, 0]), (None, "partition_counts", [False, True]),
+])
+def test_bad_latest_artifact_cannot_reuse_old_success(matrix, section, field, value):
+    summary, _ = load(matrix)
+    (summary[section] if section else summary)[field] = value
+    (matrix / "summary.json").write_text(json.dumps(summary))
+    with pytest.raises(ValueError):
+        run_matrix(matrix.parent)
+
+
+@pytest.mark.parametrize("partitions", [[], "01", {}, [True, 1], [0, 0], [1, 0], [1, 2], [0]])
+def test_invalid_or_partial_plan_cannot_satisfy_gate(matrix, partitions):
+    with pytest.raises(ValueError):
+        CriticalRun(RUN, HEAD, PROOF).verify(matrix.parent, partitions)
+
+
+@pytest.mark.parametrize("event", [
+    {"kind": "collection_failure"}, {"kind": "collection_skip"}, {"kind": "unknown"},
+    {"kind": "fixture_setup", "outcome": "failed", "xfail": True},
+    {"kind": "subtest", "outcome": "failed"}, {"kind": "subtest", "outcome": "skipped"},
+    {"kind": "subtest", "outcome": "passed", "xfail": True},
+    {"kind": "subtest", "outcome": "passed", "node_id": "unselected"},
+])
+def test_even_consistently_rehashed_faults_are_rejected(matrix, event):
+    summary, rows = load(matrix)
+    rows.append({"node_id": JUNCTION, "xfail": False, **event})
+    write_trace(matrix, summary, rows)
+    with pytest.raises(ValueError):
+        run_matrix(matrix.parent)
+
+
+@pytest.mark.parametrize("change", [
+    {"xfail": True}, {"outcome": "skipped", "xfail": True},
+    {"outcome": "skipped", "skip_reason": "bounded_tmpfs"},
+    {"outcome": "passed", "skip_reason": "bounded_tmpfs"},
+])
+def test_unplanned_skip_xfail_or_xpass_is_not_a_pass(matrix, change):
+    summary, rows = load(matrix)
+    next(row for row in rows if row.get("phase") == "call").update(change)
+    write_trace(matrix, summary, rows)
+    with pytest.raises(ValueError):
+        run_matrix(matrix.parent)
+
+
+def junction_report(rows):
+    return next(row for row in rows if row.get("node_id") == JUNCTION)
+
+
+def corrupt_skip(rows, change):
+    skipped = junction_report(rows)
+    match change:
+        case "wrong reason":
+            skipped["skip_reason"] = "bounded_tmpfs"
+        case "wrong phase":
+            rows.insert(rows.index(skipped), {**skipped, "outcome": "passed", "skip_reason": None})
+            skipped["phase"] = "call"
+        case "missing phase":
+            rows.remove(skipped)
+        case "order":
+            rows[0]["node_ids"].reverse()
+        case _:
+            raise AssertionError(change)
+
+
+@pytest.mark.parametrize("change", ["wrong reason", "wrong phase", "missing phase", "same count deletion", "order"])
+def test_planned_skips_and_required_contracts_cannot_silently_change(matrix, change):
+    root = matrix.parent
+    if change == "same count deletion":
+        for path in (root / "pytest-collection-attempt-1", root / "pytest-shard-0-attempt-1"):
+            summary, rows = load(path)
+            assert CASE in rows[0]["node_ids"]
+            write_trace(path, summary, json.loads(json.dumps(rows).replace(CASE, "other::case")))
+    else:
+        summary, rows = load(matrix)
+        corrupt_skip(rows, change)
+        write_trace(matrix, summary, rows)
+    with pytest.raises(ValueError):
+        run_matrix(root)
+
+
+@pytest.mark.parametrize("record", [
+    '{"outcome":"failed","outcome":"passed"}',
+    '{"xfail":true,"xfail":false}',
+    '{"kind":"collection_failure","kind":"selection"}',
+    '{"identity":{"checkout_sha":"old","checkout_sha":"new"}}',
+    '{"exit_code":1,"exit_code":0}',
+    '{"phase_outcomes":{"call:passed":1,"call:passed":1}}',
+    '{"seconds":NaN}', '{"seconds":Infinity}', '{"seconds":-Infinity}', '[]',
+])
+def test_ambiguous_evidence_is_never_accepted(record):
+    with pytest.raises(ValueError):
+        decode_record(record)
+
+
+def test_a_boolean_cannot_stand_in_for_one_pass(tmp_path):
+    path = Reports(tmp_path, {CASE}).write(0, [CASE])
+    summary, _ = load(path)
+    summary["phase_outcomes"]["call:passed"] = True
+    with pytest.raises(ValueError, match="integer phase counts"):
+        read_events(path / "events.jsonl", summary, strict=True)
+
+
+@pytest.mark.parametrize("invalid", [False, True, 0.0, -1, 2])
+def test_non_integer_or_out_of_bounds_partition_cannot_select_another_count(invalid):
+    with pytest.raises(ValueError, match="outside its reported partition plan"):
+        check_plan({"partitions": 2, "partition_counts": [1, 1]}, invalid, 1)
+
+
+
+@pytest.mark.parametrize("damage", ["none", "missing-latest-phases", "missing-collection", "audit-only"])
+def test_backend_receipt_requires_complete_verified_execution(matrix, monkeypatch, damage):
+    root = matrix.parent
+    output = root / "github-output"
+    monkeypatch.setattr("tools.verify_critical_matrix.checkout_proof", lambda *args: PROOF)
+    args = [
+        str(root), "--run", RUN, "--head", HEAD, "--base", PROOF.base,
+        "--checkout", PROOF.checkout, "--attempt", str(PROOF.attempt),
+        "--github-output", str(output),
+    ]
+    if damage == "audit-only":
+        with pytest.raises(SystemExit) as error:
+            main(args + ["--audit-only"])
+        assert error.value.code == 2
+    else:
+        args += ["--partitions", "[0,1]"]
+        if damage == "missing-latest-phases":
+            (matrix / "events.jsonl").unlink()
+            # Attempt 1 is complete, but cannot cover up a damaged latest attempt.
+            with pytest.raises(FileNotFoundError):
+                main(args)
+        elif damage == "missing-collection":
+            (root / "pytest-collection-attempt-1").rename(root / "absent-collection")
+            with pytest.raises(ValueError, match="Missing telemetry"):
+                main(args)
+        else:
+            main(args)
+            digest = sha256((root / "results.json").read_bytes()).hexdigest()
+            assert output.read_text() == (
+                f"matrix_receipt={RUN}:{PROOF.attempt}:{PROOF.checkout}:{HEAD}:{PROOF.base}:{digest}\n"
+            )
+            return
+    assert not output.exists()
+    assert not (root / "results.json").exists()

@@ -1,6 +1,6 @@
 # Zadání pro koordinátora a specialisty
 
-**Plán z 16. 12. 2026.** Zadání jsou připravená k předání. Neznamenají, že už někdo pracuje. Radim předá vybranou část společně s úvodem. Větve jsou návrhy. Pokud už někdo úkol převzal, navaž po dohodě na jeho ověřený HEAD. Doporučení modelu vyjadřuje potřebnou náročnost. Záleží na dostupné nabídce.
+**Plán z 16. 12. 2026, aktualizace 17. 12.** Zadání jsou připravená k předání. Neznamenají, že už někdo pracuje. Radim předá vybranou část společně s úvodem. Větve jsou návrhy. Pokud už někdo úkol převzal, navaž po dohodě na jeho ověřený HEAD. Doporučení modelu vyjadřuje potřebnou náročnost. Záleží na dostupné nabídce.
 
 ## Společný úvod k předání
 
@@ -8,11 +8,11 @@ Pracuj v Jasmetk0/squash-tour-beta podle AGENTS.md, Masteru, [stavu](../../CURRE
 
 ## 0 · Hlavní koordinátor
 
-**Ponechat zde.** Výchozí model Sol High; Astra selektivně pro složitou integraci, integritu nebo nezávislou revizi. Základ buuk a řetězec [#2247](https://github.com/Jasmetk0/squash-tour-beta/pull/2247), [#2253](https://github.com/Jasmetk0/squash-tour-beta/pull/2253), [#2254](https://github.com/Jasmetk0/squash-tour-beta/pull/2254). Větev pro případnou integraci `integration/phase9-owner-review`. Spravuji pořadí, společná rozhraní, finální workflow, dokumentaci a doporučení pro Radima. Nejprve přezkoumám W4/W6 a výsledné rozdíly v datech. Před sloučením každého navazujícího kroku ověřím změnu základu, skutečný checkout, relevantní Ready kontroly, výsledek restartu a replaye. Žádné automatické přepínání Draft ani souběžné přepisování původních PR.
+**Ponechat zde.** Výchozí model Sol High; Astra selektivně pro složitou integraci, integritu nebo nezávislou revizi. Základ buuk; Codex aktuálně vlastní [#2261](https://github.com/Jasmetk0/squash-tour-beta/pull/2261) na `work/phase10-runtime-consolidation`, kumulativní #2247/#2253/#2254/#2259/#2260. Koordinátor nepřepisuje tuto větev; vlastní #2256, #2257, úklid a integrační rozhodnutí. Spravuji pořadí, společná rozhraní, finální workflow, dokumentaci a doporučení pro Radima. Nejprve přezkoumám W4/W6 a výsledné rozdíly v datech. Před sloučením každého navazujícího kroku ověřím změnu základu, skutečný checkout, relevantní Ready kontroly, výsledek restartu a replaye. Žádné automatické přepínání Draft ani souběžné přepisování původních PR.
 
 ## P0 · Uchování referenčního checkpointu
 
-Radim 16. 12. oznámil stažení ZIPu. [Ověř původní ZIP](FAX_RETENTION.md) na jeho soukromém počítači před 22. 12. 23:36 CET; ověř digest, nezávislou zálohu, obnovitelný soubor a původní SHA. Nezávislé vývojové úkoly mohou pokračovat souběžně. Nekompresuj ani nemigruj jedinou kopii. Odpovědnost za bezpečné uchování má hlavní koordinátor. Dokud není kopie ověřená, neoznačuj úkol za splněný.
+Radim 16. 12. stáhl ZIP; Codex lokálně potvrdil digest ZIPu a uchované DB kopie. [Retence](FAX_RETENTION.md) před 22. 12. 23:36 CET: zbývá nezávislá privátní kopie mimo zařízení a ověření po načtení. Menší historický W7 vstup #2162 končí už 20. 12. 10:50 CET; jeho uchování je samostatné. Nezávislé vývojové úkoly mohou pokračovat souběžně. Nekompresuj ani nemigruj jedinou kopii. Odpovědnost za bezpečné uchování má hlavní koordinátor. Dokud není kopie ověřená, neoznačuj úkol za splněný.
 
 ## 1 · První Codex se soukromým lokálním během
 
@@ -24,11 +24,15 @@ Ověř příčinu neúspěšného otevření po restartu z [49632520661](https:/
 
 ## 1b · Phase 10 – přímá tvorba a první skutečný sportovní průchod
 
-**Codex Desktop · Sol High.** [#2259](https://github.com/Jasmetk0/squash-tour-beta/pull/2259) `41a33dd113710d104c57c41f854c25b5fa1dbc5b` je první samostatný custom L5 kořen s doloženým malým průchodem bez zápasů. Další ohraničená práce `work/phase10b-native-sporting-playability`: skutečně odehraný turnaj od nativně založeného Runu, validní balíček/los, body, Save/restart/Restore/replay. Respektovat [review koordinátora](https://github.com/Jasmetk0/squash-tour-beta/pull/2259#issuecomment-7787671764); neprovádět další historickou migraci nebo plnou sezonu bez základního sportovního důkazu. Nezasahovat do CI ani dokumentačního PR.
+**Dokončeno v kandidátovi, nemergováno; pokračování 17. 12. viz 1c.** Codex Desktop · Sol High. [#2259](https://github.com/Jasmetk0/squash-tour-beta/pull/2259) `41a33dd113710d104c57c41f854c25b5fa1dbc5b` je první samostatný custom L5 kořen s doloženým malým průchodem bez zápasů. Další ohraničená práce `work/phase10b-native-sporting-playability`: skutečně odehraný turnaj od nativně založeného Runu, validní balíček/los, body, Save/restart/Restore/replay. Respektovat [review koordinátora](https://github.com/Jasmetk0/squash-tour-beta/pull/2259#issuecomment-7787671764); neprovádět další historickou migraci nebo plnou sezonu bez základního sportovního důkazu. Nezasahovat do CI ani dokumentačního PR.
+
+## 1c · Aktivní Codex — stabilizace konsolidace
+
+**Sol High ·** existující `work/phase10-runtime-consolidation`, #2261 HEAD z kontroly ec8ed845. Všechny předchozí fáze jsou v kumulativním stromu; nový Native Cup již prošel kritickým CI. [Review koordinátora](https://github.com/Jasmetk0/squash-tour-beta/pull/2261#issuecomment-7800319800): konkrétní dvě bezpečnostní hlášení a časové limity referenčního FAX. Zachovej existující operation deadlines, vyřeš příčinu, používej odloženou nákladnou akceptaci až pro stabilní finální revizi. Neprováděj novou migraci jen pro historickou kompatibilitu ani Phase 10C. Následující návrh Q/Main a obecného skládání balíčků předat až po přezkoumání začlenění #2261, společně s #2258; bez paralelní implementace typů formátů.
 
 ## 2 · Souběžně s 1, specialista CI
 
-**Převzato hlavním koordinátorem 16. 12.** Konsolidace #2223 a #2229 je v [draft #2257](https://github.com/Jasmetk0/squash-tour-beta/pull/2257). Nezakládat duplicitní implementaci; nezávislou kontrolu či opravu přidělit až podle výsledků kontrol přesného HEAD. Návrh univerzální závěrečné kontroly zůstává další samostatnou etapou.
+**Převzato hlavním koordinátorem 16. 12.** Konsolidace #2223 a #2229 je v [draft #2257](https://github.com/Jasmetk0/squash-tour-beta/pull/2257). Nezakládat duplicitní implementaci. [Přesný rozbor chyby a návrh opravy](FAST_CI.md) ověřil 14 receiptů: tři shardy novější image, ostatní deklarované funkční identity shodné. Nejprve cílené negativní a pozitivní testy důkazu, finální matici pustit na stabilním post-#2261 základu. Univerzální závěrečná kontrola zůstává další samostatnou etapou. Žádné vypnutí ochrany.
 
 **Sol High ·** `ci/phase9-selection-evidence` z ověřeného buuk. Porovnej [#2223](https://github.com/Jasmetk0/squash-tour-beta/pull/2223) a [#2229](https://github.com/Jasmetk0/squash-tour-beta/pull/2229). Vlastníš izolované pomocné nástroje a jejich testy. Sdílený ci.yml předáš jako návrh změny koordinátorovi. Zachovej obě sady podmínek, nejužší doložený výběr a bezpečný postup pro neznámou cestu. Ověř [matici konečné kontroly](FAST_CI.md), selhání Git diff, chybějící SHA, starý artefakt, neúplné a překryté shardy, vynechaný test webu a kombinované PR. Porovnej seznamy ID a příkazy před a po. Neměň současně váhy, ruleset ani počty shardů.
 

@@ -7,6 +7,7 @@ explicitly absent/unspecified rather than copied from another player.
 
 from __future__ import annotations
 
+from functools import partial
 from types import SimpleNamespace
 from typing import Literal
 
@@ -179,10 +180,19 @@ def terminal_players(players, matches):
 
 
 def native_projections(checkpoint, world, lifecycle, source, ids):
+    return native_pair_projector(checkpoint, world, lifecycle, source)(ids)
+
+
+def native_pair_projector(checkpoint, world, lifecycle, source):
+    """Index one pre-slot population; never share the projector across snapshots."""
     records = {p.player_id: p for p in checkpoint.players}
     identities = {p.player_id: p for p in lifecycle.players}
     originals = {p.player_id: p for p in world.players}
     prospects = {p["prospect_id"]: p for p in source.records}
+    return partial(_project_pair, checkpoint, records, identities, originals, prospects)
+
+
+def _project_pair(checkpoint, records, identities, originals, prospects, ids):
     if (
         len(set(ids)) != 2
         or not set(ids) <= records.keys()

@@ -45,7 +45,7 @@ from beta_engine.domain.players.calendar_match_state import CalendarMatchStatePo
 from beta_engine.domain.players.calendar_native_competition import (
     CalendarNativeCompetitionCheckpoint,
     native_match_slot,
-    native_projections,
+    native_pair_projector,
     terminal_players,
 )
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
@@ -1222,9 +1222,10 @@ def _freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
         accepted=(),
     )
     baseline = SimpleNamespace(
-        players=checkpoint.players, fingerprint=initial.snapshot_fingerprint
+        players=initial.players, fingerprint=initial.snapshot_fingerprint
     )
     profiles = {p.player_id: p for p in health.players}
+    project_pair = native_pair_projector(baseline, world, lifecycle, source)
     scheduled = []
     for a, i, pids in due:
         mid = slot_match_id(a, i)
@@ -1242,17 +1243,18 @@ def _freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
                 index=i,
                 match_id=mid,
                 seed=match_seed(a, mid),
-                projections=native_projections(
-                    baseline, world, lifecycle, source, pids
-                ),
+                projections=project_pair(pids),
                 health=medical,
                 source_saved_head=a.played_saved_head or head,
                 sequence=1,
             )
         )
+    # Release the population indexes before materializing and validating the slot JSON.
+    del project_pair
     # Sequence is stable within the complete slot and independent of accepted order.
+    played_count = len(checkpoint.played_continuations)
     scheduled = tuple(
-        s.model_copy(update={"sequence": len(checkpoint.played_continuations) + i + 1})
+        s.model_copy(update={"sequence": played_count + i + 1})
         for i, s in enumerate(sorted(scheduled, key=lambda s: s.match_id))
     )
     return _validated_slot_json(

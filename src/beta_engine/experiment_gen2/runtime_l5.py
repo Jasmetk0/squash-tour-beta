@@ -528,7 +528,7 @@ class L5Runtime(L2Runtime):
         events = []
         for digest in part["window"]:
             text = blobs[digest]
-            event = _event_model(json.loads(text)).model_validate_json(text)
+            event = history_lookup.decode_checkpoint_event(text, _event_model)
             self._remember(event, digest)
             events.append(event)
         frame = manifest["frame"]

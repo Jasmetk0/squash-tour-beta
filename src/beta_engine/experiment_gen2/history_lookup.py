@@ -66,23 +66,48 @@ def owned(rt, record):
     return record
 
 
-def decode_event(text, select_model):
-    """Use canonical member order as a parser hint only, never as schema evidence."""
+def _hinted_event_model(text):
     from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
         CalendarNativeSportingWeek,
     )
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
     if text.startswith('{"accepted":'):
-        model = GlobalSlot
-    elif text.startswith('{"advance":'):
-        model = CalendarNativeSportingWeek
-    else:
-        model = select_model(json.loads(text))
+        return GlobalSlot
+    if text.startswith('{"advance":'):
+        return CalendarNativeSportingWeek
+    return None
+
+
+def decode_event(text, select_model):
+    """Use canonical member order as a parser hint only, never as schema evidence."""
+    model = _hinted_event_model(text) or select_model(json.loads(text))
     event = model.model_validate_json(text)
     if "schema_version" not in event.model_fields_set:
         raise G2IntegrityError("Closed event lacks an explicit schema version")
     return event
+
+
+def decode_checkpoint_event(text, select_model):
+    """Avoid a redundant full parse of a known canonical checkpoint event.
+
+    Keep the old dispatcher and strict validation for any uncertain shape,
+    missing version or validation error. Owner/lineage checks remain with
+    the checkpoint reader, which authenticates the event before reaching us.
+    """
+    from pydantic import ValidationError
+
+    model = _hinted_event_model(text)
+    if model is not None:
+        try:
+            event = model.model_validate_json(text)
+        except ValidationError:
+            pass
+        else:
+            if ("schema_version" in event.model_fields_set
+                    and select_model({"schema_version": event.schema_version}) is model):
+                return event
+    return select_model(json.loads(text)).model_validate_json(text)
 
 
 def _position(rt):

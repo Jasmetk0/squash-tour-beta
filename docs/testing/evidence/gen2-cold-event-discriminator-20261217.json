@@ -1,0 +1,222 @@
+{
+  "W4": [
+    {
+      "arm": "baseline",
+      "cpu_s": 10.424127972,
+      "decoded": 7,
+      "rss_kib": 396732,
+      "saved_root": "37ab85daff1e19c443874cb64215f7347329ba731271adddc19bd1b958b1ae04",
+      "sqlite_sha256": "534faf7a42a9b1db2159d2e2eff719a09d7d59b362b07670970431fd3327bed0",
+      "view": {
+        "checkpoint_fingerprint": "1ed86db5c863a41013526cb85d38bce2518082fe912a38d2256f1245742564ae",
+        "draft_version": 0,
+        "saved_head_revision_id": "gen2-saved-01000000000000000000000000000005",
+        "tour_fingerprint": "fc7719d8b6025a507f945f11dee35f8cf1bda1ca413b9a371a2770488e00e613",
+        "week": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "season_count": 2,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "weeks_per_year": 52
+          },
+          "season_index": 0,
+          "week": 4
+        }
+      },
+      "wall_s": 10.443722736999916,
+      "window_models_sha256": "0c13c6a5cdef45fee9a11662b8bbfc06cad7a6c1ca0069b87e60e6a2d224dc26"
+    },
+    {
+      "arm": "hint",
+      "cpu_s": 8.259036106,
+      "decoded": 7,
+      "rss_kib": 395664,
+      "saved_root": "37ab85daff1e19c443874cb64215f7347329ba731271adddc19bd1b958b1ae04",
+      "sqlite_sha256": "534faf7a42a9b1db2159d2e2eff719a09d7d59b362b07670970431fd3327bed0",
+      "view": {
+        "checkpoint_fingerprint": "1ed86db5c863a41013526cb85d38bce2518082fe912a38d2256f1245742564ae",
+        "draft_version": 0,
+        "saved_head_revision_id": "gen2-saved-01000000000000000000000000000005",
+        "tour_fingerprint": "fc7719d8b6025a507f945f11dee35f8cf1bda1ca413b9a371a2770488e00e613",
+        "week": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "season_count": 2,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "weeks_per_year": 52
+          },
+          "season_index": 0,
+          "week": 4
+        }
+      },
+      "wall_s": 8.285671728999887,
+      "window_models_sha256": "0c13c6a5cdef45fee9a11662b8bbfc06cad7a6c1ca0069b87e60e6a2d224dc26"
+    },
+    {
+      "arm": "hint",
+      "cpu_s": 8.622771941,
+      "decoded": 7,
+      "rss_kib": 396344,
+      "saved_root": "37ab85daff1e19c443874cb64215f7347329ba731271adddc19bd1b958b1ae04",
+      "sqlite_sha256": "534faf7a42a9b1db2159d2e2eff719a09d7d59b362b07670970431fd3327bed0",
+      "view": {
+        "checkpoint_fingerprint": "1ed86db5c863a41013526cb85d38bce2518082fe912a38d2256f1245742564ae",
+        "draft_version": 0,
+        "saved_head_revision_id": "gen2-saved-01000000000000000000000000000005",
+        "tour_fingerprint": "fc7719d8b6025a507f945f11dee35f8cf1bda1ca413b9a371a2770488e00e613",
+        "week": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "season_count": 2,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "weeks_per_year": 52
+          },
+          "season_index": 0,
+          "week": 4
+        }
+      },
+      "wall_s": 8.639379792,
+      "window_models_sha256": "0c13c6a5cdef45fee9a11662b8bbfc06cad7a6c1ca0069b87e60e6a2d224dc26"
+    },
+    {
+      "arm": "baseline",
+      "cpu_s": 9.155976555,
+      "decoded": 7,
+      "rss_kib": 396420,
+      "saved_root": "37ab85daff1e19c443874cb64215f7347329ba731271adddc19bd1b958b1ae04",
+      "sqlite_sha256": "534faf7a42a9b1db2159d2e2eff719a09d7d59b362b07670970431fd3327bed0",
+      "view": {
+        "checkpoint_fingerprint": "1ed86db5c863a41013526cb85d38bce2518082fe912a38d2256f1245742564ae",
+        "draft_version": 0,
+        "saved_head_revision_id": "gen2-saved-01000000000000000000000000000005",
+        "tour_fingerprint": "fc7719d8b6025a507f945f11dee35f8cf1bda1ca413b9a371a2770488e00e613",
+        "week": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "season_count": 2,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "weeks_per_year": 52
+          },
+          "season_index": 0,
+          "week": 4
+        }
+      },
+      "wall_s": 9.17472394399988,
+      "window_models_sha256": "0c13c6a5cdef45fee9a11662b8bbfc06cad7a6c1ca0069b87e60e6a2d224dc26"
+    }
+  ],
+  "W5": [
+    {
+      "arm": "baseline",
+      "cpu_s": 2.076505622,
+      "decoded": 1,
+      "rss_kib": 142900,
+      "saved_root": "d01c8dec597b36470ef842ab18993dc16d968bd07c52d1cbf82e780f664aafc9",
+      "sqlite_sha256": "1da4a72e852250a87fcde7ab27b3447493374c22bd3e8f9b906c7189547b6611",
+      "view": {
+        "checkpoint_fingerprint": "02df967c97c3c01c7997c35e910fdcc0a01dc1fe4399a4715f8cd4079c3bcb37",
+        "draft_version": 0,
+        "saved_head_revision_id": "gen2-saved-bbf04d8b69f143659ed81ff962b211ef",
+        "tour_fingerprint": "068dd2288edc5aa3b3375992e4d5aa8d59e5f87cfd20aaaa6842b32a6129a2ff",
+        "week": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "season_count": 2,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "weeks_per_year": 52
+          },
+          "season_index": 0,
+          "week": 5
+        }
+      },
+      "wall_s": 2.0796550940001453,
+      "window_models_sha256": "2888abd7d3c8c8cd32335e49f0bd98894d713769e81f93fe5c39e3aa42a1791e"
+    },
+    {
+      "arm": "hint",
+      "cpu_s": 2.162202452,
+      "decoded": 1,
+      "rss_kib": 142700,
+      "saved_root": "d01c8dec597b36470ef842ab18993dc16d968bd07c52d1cbf82e780f664aafc9",
+      "sqlite_sha256": "1da4a72e852250a87fcde7ab27b3447493374c22bd3e8f9b906c7189547b6611",
+      "view": {
+        "checkpoint_fingerprint": "02df967c97c3c01c7997c35e910fdcc0a01dc1fe4399a4715f8cd4079c3bcb37",
+        "draft_version": 0,
+        "saved_head_revision_id": "gen2-saved-bbf04d8b69f143659ed81ff962b211ef",
+        "tour_fingerprint": "068dd2288edc5aa3b3375992e4d5aa8d59e5f87cfd20aaaa6842b32a6129a2ff",
+        "week": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "season_count": 2,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "weeks_per_year": 52
+          },
+          "season_index": 0,
+          "week": 5
+        }
+      },
+      "wall_s": 2.1639136700000563,
+      "window_models_sha256": "2888abd7d3c8c8cd32335e49f0bd98894d713769e81f93fe5c39e3aa42a1791e"
+    },
+    {
+      "arm": "hint",
+      "cpu_s": 2.040550105,
+      "decoded": 1,
+      "rss_kib": 142812,
+      "saved_root": "d01c8dec597b36470ef842ab18993dc16d968bd07c52d1cbf82e780f664aafc9",
+      "sqlite_sha256": "1da4a72e852250a87fcde7ab27b3447493374c22bd3e8f9b906c7189547b6611",
+      "view": {
+        "checkpoint_fingerprint": "02df967c97c3c01c7997c35e910fdcc0a01dc1fe4399a4715f8cd4079c3bcb37",
+        "draft_version": 0,
+        "saved_head_revision_id": "gen2-saved-bbf04d8b69f143659ed81ff962b211ef",
+        "tour_fingerprint": "068dd2288edc5aa3b3375992e4d5aa8d59e5f87cfd20aaaa6842b32a6129a2ff",
+        "week": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "season_count": 2,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "weeks_per_year": 52
+          },
+          "season_index": 0,
+          "week": 5
+        }
+      },
+      "wall_s": 2.0605856929998936,
+      "window_models_sha256": "2888abd7d3c8c8cd32335e49f0bd98894d713769e81f93fe5c39e3aa42a1791e"
+    },
+    {
+      "arm": "baseline",
+      "cpu_s": 2.262370433,
+      "decoded": 1,
+      "rss_kib": 142632,
+      "saved_root": "d01c8dec597b36470ef842ab18993dc16d968bd07c52d1cbf82e780f664aafc9",
+      "sqlite_sha256": "1da4a72e852250a87fcde7ab27b3447493374c22bd3e8f9b906c7189547b6611",
+      "view": {
+        "checkpoint_fingerprint": "02df967c97c3c01c7997c35e910fdcc0a01dc1fe4399a4715f8cd4079c3bcb37",
+        "draft_version": 0,
+        "saved_head_revision_id": "gen2-saved-bbf04d8b69f143659ed81ff962b211ef",
+        "tour_fingerprint": "068dd2288edc5aa3b3375992e4d5aa8d59e5f87cfd20aaaa6842b32a6129a2ff",
+        "week": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "season_count": 2,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "weeks_per_year": 52
+          },
+          "season_index": 0,
+          "week": 5
+        }
+      },
+      "wall_s": 2.298729129000094,
+      "window_models_sha256": "2888abd7d3c8c8cd32335e49f0bd98894d713769e81f93fe5c39e3aa42a1791e"
+    }
+  ]
+}

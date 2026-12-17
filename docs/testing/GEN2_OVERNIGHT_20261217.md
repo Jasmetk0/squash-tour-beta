@@ -335,3 +335,51 @@ its own measured harness; no real FAX/ATP claim.
   after the controlled density measurement. Detached post-Draw
   activation, independent owner integration and release acceptance
   remain separate.
+
+### 00:26 Prague · combined live acceptance and real density boundary
+
+- **Exact combined source `f3cc4e80` / published `455a001a`** (same
+  tree `4ac42ba399f7975858e6f1bdff43966c50dbc708`): locked TypeScript
+  and Vite production build; **37 focused frontend tests** and **17
+  real/focused backend/Chromium cases** passed (460.77 s). The native
+  tests cover three real initial WC/RWC outcomes, both independently
+  replayable forecast versions, actual lineages/sports scores and
+  normal ranking publication without future data, true reverse-order
+  overlap parity, real CLI underfill (one signed Draw and Save,
+  exact persisted resume halts without retry or advance), and early
+  verified Admin display without a command or premature controls.
+  Browser and standalone sport proofs apply under their exact fixture
+  and scope; they are not a full backend matrix, standard WC+forecast
+  catalogue profile, Windows or hosted CI acceptance. Slowest live
+  exercises were reverse-order overlapping Editions 88.93 s and
+  Saved public ranking vs later awards 67.49 s; they protect different
+  actual contracts, not redundant duplicates.
+- [Eight vs sixteen actual Editions in the same W24 target](
+  https://github.com/Jasmetk0/squash-tour-beta/commit/0f8adf0da39751ad5181542627cbfa9241e1e7cf):
+  at 128 synthetic players, 60→120 actual matches, 12→24 genuine
+  Q feeds, 68→136 award rows; independent anchor-free replay 104→156
+  commands with no differences against each own Saved target. Timed W24
+  active→Saved 290.078→892.534 s; overall including cold and audit
+  348.736→1,002.720 s. CPU 333.725→970.631 s, sampled process-tree
+  peak 849,464→998,876 KiB, SQLite 13,692,928→21,762,048 B.
+  Actual overlapping Entry and play, no candidate interventions.
+  These are **unequal workloads**; do not claim a match-compute
+  regression. Physical DB/WAL sizes, not I/O operation counts.
+- **Closed storage growth** on those exact W24 endpoints was mainly
+  checkpoint event and command receipt bodies: 5,825,000 and 1,340,151
+  additional compressed bytes, about 94.3% of added compressed blob
+  bytes. See the [reproducible read-only breakdown](
+  https://github.com/Jasmetk0/squash-tour-beta/blob/0559b0dea2655b1ae91688bf80bc2b669528a871/docs/testing/GEN2_DENSE_W24_STORAGE_ATTRIBUTION.md) (separate tooling, no codec
+  default changes). It attributes bytes, not CPU/wall time; the next
+  comparison runs one real W25 transition from each retained exact case
+  instead of repeating entire W24 campaigns.
+- [Actual 1,000-player local pack, exact restore and cold proof](
+  https://github.com/Jasmetk0/squash-tour-beta/commit/af0b710ee436c3a6cadb6b672eaca50d009a0549):
+  97,497,088→96,015,454 B (−1.52%, 1,488 blocks/24 packs), restored
+  physical archive export bytes exact and original source unchanged.
+  Independent 133-command replay from origin and ordinary cold
+  S2 W1 HTTP confirmed exact sport (60 games/3,092 rallies/68 award
+  rows). Restore+strict replay 200.362 s, first cold read 18.229 s
+  (one local sample). Wrong Run, Branch and wrong-engine index rejected
+  before writes. No real Drive, protected FAX/ATP, or continued W2
+  write in this large proof; the earlier 128-player test did continue.

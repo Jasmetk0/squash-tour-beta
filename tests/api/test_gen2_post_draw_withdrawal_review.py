@@ -107,3 +107,32 @@ def test_managed_route_resolves_ranked_review_without_write_surface(tmp_path):
         assert not response.json()["can_execute"]
         managed.call(client, "POST", url, 404, data={}, snapshot=before.headers["X-Gen2-Managed-Snapshot"])
         assert managed.call(client, "GET", route, 200).json() == saved
+
+
+def test_managed_browser_read_only_candidates_from_saved_qualification(tmp_path):
+    import os
+    import subprocess
+
+    import pytest
+
+    from tests.api.test_gen2_managed_auto_runner import invoke
+    from tests.api.test_gen2_managed_browser import PROJECT
+    from tests.support import gen2_managed as managed
+
+    if os.environ.get("SQUASH_MANAGED_BROWSER") != "1":
+        pytest.skip("Explicit local Chromium acceptance")
+    assert (PROJECT / "web/dist/index.html").is_file()
+    with managed.serve_managed(tmp_path / "owned", web=True) as (client, base, _):
+        run = managed.create(client, "Browser portfolio review", "synthetic-w52-entry-portfolio-v1", "browser-review")
+        route = managed.route(run, "calendar-tour")
+        birth = managed.call(client, "GET", route, 200).json()
+        invoke(base, run, birth["saved_head_revision_id"], budget=21, target=9, flags=("--execute-reviewed",))
+        response = managed.call(client, "GET", route, 200)
+        saved = response.json()
+        row = next(item for item in saved["state"]["editions"] if item["edition"]["edition_id"] == EDITION)
+        direct = next(item["slot_index"] for item in row["draw"]["main"]["slots"] if item["player_id"] is not None)
+        assert saved["post_draw_withdrawal_review"]["editions"][EDITION]["draw_fingerprint"] == canonical_hash(row["draw"])
+        subprocess.run(["node", str(PROJECT / "web/scripts/gen2-managed-post-draw-browser.mjs"), base, run["run_id"],
+                        run["branch_id"], str(direct)], check=True, timeout=100)
+        fresh = managed.call(client, "GET", route, 200)
+        assert fresh.json() == saved and fresh.headers["X-Gen2-Managed-Snapshot"] == response.headers["X-Gen2-Managed-Snapshot"]

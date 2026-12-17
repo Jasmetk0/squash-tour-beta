@@ -284,6 +284,15 @@ def create_gen2_admin_app(database, run_id, branch_id):
 
             if promotion := tour_inspection(runtime):
                 view["draft_promotion"] = promotion
+        from beta_engine.experiment_gen2.native_draft_recovery_status import admin_draft_recovery_status
+
+        if recovered := admin_draft_recovery_status(runtime, view):
+            view["draft_recovery"] = recovered
+        if view["saved"] and portfolio:
+            from beta_engine.experiment_gen2.native_post_draw_review import inspection_selectors
+
+            if selectors := inspection_selectors(runtime):
+                view["post_draw_withdrawal_review"] = selectors
         return view
 
     def check_position(request):

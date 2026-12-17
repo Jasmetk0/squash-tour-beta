@@ -42,3 +42,22 @@ unchanged-history replay. Scoped tests in
 Verified two actual local HTTP/SQLite tests on Linux, including managed
 read-only wire access, ordinary Qualification and Main play, cold restart and
 exact 22-command anchor-free replay. No hosted Actions or protected data.
+
+## Managed Admin
+
+The experimental Managed Admin now surfaces the same read-only review on the
+selected supported Portfolio Edition. The authenticated Saved Tour inspection
+advertises its Saved root, Draw fingerprint and physical Main positions. The UI
+uses those selectors and verifies the returned Run, Branch, snapshot, revision,
+root, Edition, Draw, slot and Main cutoff. Switching Edition or slot and reloading
+or mutating the Tour discards the old display, including late replies. This view
+does not determine eligibility, availability, Freeze, or any replacement; it has
+no write or Apply control and is not exposed in Viewer.
+
+The opt-in local Chromium test
+`test_managed_browser_read_only_candidates_from_saved_qualification` first
+plays and saves Qualification on a new generated Portfolio through the managed
+runtime. It then verifies the qualification order in the built Managed Admin,
+checks that changing Editions removes the pinned result, observes zero browser
+writes, and confirms identical Saved inspection/snapshot afterward. Run after
+`npm run build` with `SQUASH_MANAGED_BROWSER=1` and an available Chromium.

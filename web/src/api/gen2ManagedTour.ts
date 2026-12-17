@@ -1,5 +1,6 @@
 import {validateTourPreview, validateTourView, type TourCommand, type TourPreview, type TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
+import {readPostDrawSelectors, type PostDrawSelector} from './gen2ManagedPostDrawReview'
 import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
 import {readWithdrawalOptions, type WithdrawalOptions} from './gen2ManagedWithdrawal'
 
@@ -16,8 +17,20 @@ export type PortfolioRead = {
 }
 export type EntryCommitmentNotice = {player_id:string; editions:[string,string];
   reason:'potential_schedule_overlap'|'travel_unresolved'; timing:'main_close'|'final_commitment'}
-export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry; withdrawalOptions?:WithdrawalOptions;
-  pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]}
+export type ManagedDraftRecovery = {status:'verified_working_draft'|'journal_requires_review'; entries:number}
+export function readManagedDraftRecovery(value: unknown, view: Pick<TourView,'saved'|'saved_head_revision_id'>): ManagedDraftRecovery | undefined {
+  if (value === undefined) return
+  if (!record(value) || value.schema_version !== 'gen2_admin_draft_recovery.v1'
+    || (value.status !== 'verified_working_draft' && value.status !== 'journal_requires_review')
+    || typeof value.entries !== 'number' || !Number.isSafeInteger(value.entries) || value.entries < 1
+    || value.saved_head_revision_id !== view.saved_head_revision_id
+    || (value.status === 'verified_working_draft' && view.saved !== false)) {
+    throw new Error('Working Draft recovery does not match the live Saved position')
+  }
+  return {status:value.status,entries:value.entries}
+}
+export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry; withdrawalOptions?:WithdrawalOptions; postDrawSelectors?:PostDrawSelector[];
+  pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]; draftRecovery?:ManagedDraftRecovery}
 
 export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefined {
   if (value === undefined || value === null) return
@@ -124,13 +137,15 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
     week.season_index * week.calendar.weeks_per_year + week.week - 1)
   const pendingAutoEntry = pendingPortfolioEntry ? undefined : readPendingAutoEntry(value.pending_auto_entry)
   const portfolioRead = readPortfolio(value.entry_portfolio)
+  const draftRecovery = readManagedDraftRecovery(value.draft_recovery, view)
   const autoEntryOutcome = readAutoEntryOutcome(value.auto_entry_result)
   const commitmentAttention = readCommitmentAttention(value.entry_commitment_attention,portfolioRead)
   const withdrawalOptions = readWithdrawalOptions(value.pre_draw_withdrawal_options,view)
   if (withdrawalOptions && (pendingAutoEntry?.stage !== 'draw' || pendingAutoEntry.edition_id !== withdrawalOptions.editionId)) {
     throw Error('Withdrawal availability does not match the owned pending Draw')
   }
-  return {view, snapshot, ...(withdrawalOptions ? {withdrawalOptions} : {}), ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
+  const postDrawSelectors = readPostDrawSelectors(value.post_draw_withdrawal_review, view)
+  return {view, snapshot, ...(postDrawSelectors.length ? {postDrawSelectors} : {}), ...(draftRecovery ? {draftRecovery} : {}), ...(withdrawalOptions ? {withdrawalOptions} : {}), ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
     ...(pendingPortfolioEntry ? {pendingPortfolioEntry} : {}), ...(portfolioRead ? {portfolioRead} : {}),
     ...(autoEntryOutcome ? {autoEntryOutcome} : {}), ...(commitmentAttention ? {commitmentAttention} : {})}
 }

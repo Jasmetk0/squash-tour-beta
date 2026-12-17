@@ -131,3 +131,23 @@ For a single generated career with no Gen I migration, see the
 It exercises real Admin HTTP, a ranked Cup, Save, fresh server, Restore and
 standalone replay on short native scenarios. It does not replace this
 controlled migration matrix or release acceptance.
+
+### Profile one exact cold Saved Admin read
+
+Use a **checkpointed, synthetic** file only, with the verified physical digest,
+Run, Branch, Saved revision and root from its evidence:
+
+```sh
+PYTHONPATH=src:. python -m tools.gen2_controlled_bench.cold_saved_inspect \
+  --synthetic ./generated.sqlite --sha256 CHECKED_SHA256 \
+  --run-id RUN --branch-id BRANCH --saved-head REVISION --saved-root ROOT --profile
+```
+
+The operator tool refuses a nonempty WAL/journal, unknown/dirty ownership or
+digest mismatch, makes a disposable file and calls the real native Admin
+ASGI lifespan and GET without issuing writes. It checks the source and copy
+again after shutdown. The report separates app startup and first Admin GET,
+and includes the signed sporting fingerprints. CPU profiling lists only
+repo-relative source locations and distorts wall time; omit `--profile` for
+a plain comparison, and compare the same exact input and flags. This is
+in-process transport, not a network SLA or reference FAX/ATP acceptance.

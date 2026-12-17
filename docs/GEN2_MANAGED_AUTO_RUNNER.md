@@ -62,8 +62,16 @@ python tools/gen2_managed_auto_runner.py http://127.0.0.1:8000 RUN_ID BRANCH_ID 
   signed command: the tool finishes its own verified Save first, or reports an
   uncertain result requiring inspection. Clear the file before resuming.
   This is not a background service; a process kill cannot produce a report.
-- A dirty Working Draft, unknown gate, denied Preview, stale managed snapshot or
-  transport failure stops the run. On an uncertain Execute/Save, inspect Admin:
+- `--stop-at 2026-12-18T08:30:00+01:00` makes the operational cutoff an
+  explicit UTC-offset instant. A reached deadline refuses the next Execute
+  even if Preview already finished. If this runner already started one
+  signed operation, it verifies that operation's ordinary Save or reports
+  an uncertain write, then stops at the clean boundary. The clock never
+  enters the sporting command or signed replay.
+- A dirty Working Draft, unverified native recovery journal, unknown gate,
+  denied Preview, stale managed snapshot or transport failure stops the run.
+  A rejected recovery journal is refused before writing a receipt or issuing
+  Preview, even if the historical Saved projection can still be displayed. On an uncertain Execute/Save, inspect Admin:
   a committed Save may have generated a newer head; an unsaved Execute may have
   left a recovered Working Draft. Review it and explicitly Save in Admin if
   appropriate, then resume from the verified clean head. The tool never

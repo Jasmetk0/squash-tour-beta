@@ -13,6 +13,7 @@ import re
 import signal
 import stat
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -44,6 +45,7 @@ ENTRY_STAGES = {"announce", "main", "qualification", "draw"}
 HTTP_DETAIL = {
     "Refresh the current Saved/Draft position": "stale_managed_snapshot",
     "The verified career could not be opened": "verified_career_unavailable",
+    "Working Draft recovery requires review before writing": "working_draft_recovery_requires_review",
     "The Working Draft changed; inspect it again": "stale_working_draft",
     "Source HEAD or sporting/Tour input changed; Save and review again": "stale_sporting_position",
     "Entry Portfolio needs the exact next clean Saved slot": "entry_slot_not_ready",
@@ -187,12 +189,25 @@ def safe_blockers(values):
     return list(dict.fromkeys(result))
 
 
-class Control:
-    """Cooperative stop: never throw from a signal handler mid write."""
+def parse_deadline(value):
+    """Treat the operator's timestamp as an explicit instant, never local time."""
+    try:
+        deadline = datetime.fromisoformat(value)
+        if deadline.utcoffset() is None:
+            raise ValueError("Missing UTC offset")
+    except (ValueError, OverflowError) as exc:
+        raise argparse.ArgumentTypeError("Use an ISO timestamp with an explicit UTC offset") from exc
+    return deadline.astimezone(UTC)
 
-    def __init__(self, path=None):
+
+class Control:
+    """Cooperative stop: never interrupt an in-flight signed write."""
+
+    def __init__(self, path=None, *, deadline=None, now=lambda: datetime.now(UTC)):
         self.path = path
         self.requested = None
+        self.deadline = deadline
+        self.now = now
 
     def signal(self, signum, _frame):
         if signum == signal.SIGTERM:
@@ -201,7 +216,11 @@ class Control:
             self.requested = "pause"
 
     def __call__(self):
-        if self.requested == "stop" or self.path is None:
+        if self.requested == "stop":
+            return "stop"
+        if self.deadline is not None and self.now() >= self.deadline:
+            return "deadline"
+        if self.path is None:
             return self.requested
         try:
             descriptor = os.open(self.path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
@@ -226,6 +245,8 @@ def check_control(control):
     requested = control()
     if requested == "stop":
         raise Stop("stopped")
+    if requested == "deadline":
+        raise Stop("deadline_reached")
     if requested == "pause":
         raise Stop("paused")
 
@@ -310,6 +331,22 @@ def underfilled_editions(view):
             if entry["draw_outcome"] == "insufficient_applications"]
 
 
+def require_clean_saved_view(view):
+    recovery = view.get("draft_recovery")
+    if recovery is not None:
+        if (not isinstance(recovery, dict) or recovery.get("schema_version") != "gen2_admin_draft_recovery.v1"
+                or recovery.get("saved_head_revision_id") != view["saved_head_revision_id"]
+                or type(recovery.get("entries")) is not int or recovery["entries"] < 1
+                or recovery.get("status") not in {"verified_working_draft", "journal_requires_review"}):
+            raise Stop("unexpected_response")
+        if recovery["status"] == "journal_requires_review":
+            raise Stop("working_draft_recovery_requires_review")
+        if view["saved"] is not False:
+            raise Stop("unexpected_response")
+    if view["saved"] is not True:
+        raise Stop("working_draft_requires_review")
+
+
 def run(tour, policy, *, control=lambda: None, checkpoint=None):
     report = {"run_id": tour.run_id, "branch_id": tour.branch_id, "saved_head": policy.expected_head,
               "steps": [], "ordinal": None, "saved_position": None, "target_ordinal": policy.target_ordinal,
@@ -324,8 +361,7 @@ def run(tour, policy, *, control=lambda: None, checkpoint=None):
                 raise Stop("response_identity_changed")
             if view["saved_head_revision_id"] != report["saved_head"]:
                 raise Stop("saved_head_changed", observed_head=view["saved_head_revision_id"])
-            if view["saved"] is not True:
-                raise Stop("working_draft_requires_review")
+            require_clean_saved_view(view)
             ordinal, last_week, horizon = position(view)
             current_position = stable_saved_position(view)
             if first and policy.expected_position not in (None, current_position):
@@ -406,8 +442,7 @@ def verified_persisted_receipt(tour, directory, seed):
     view, _ = tour.request()
     if (view["run_id"], view["branch_id"]) != (tour.run_id, tour.branch_id):
         raise Stop("response_identity_changed")
-    if view["saved"] is not True:
-        raise Stop("working_draft_requires_review")
+    require_clean_saved_view(view)
     fingerprint = stable_saved_position(view)
     receipt = read_receipt_for_position(directory, fingerprint)
     if (receipt["run_id"], receipt["branch_id"], receipt["seed"], receipt["saved_head"], receipt["ordinal"]) != (
@@ -429,6 +464,7 @@ def main():
     parser.add_argument("--expected-position", help="Exact stable Saved position from the previous report")
     parser.add_argument("--checkpoint-dir", type=Path, help="Existing private directory for durable clean Saved receipts")
     parser.add_argument("--control-file", type=Path, help="Optional text file containing pause or stop")
+    parser.add_argument("--stop-at", type=parse_deadline, help="ISO timestamp with UTC offset; finish only an in-flight write")
     parser.add_argument("--target-ordinal", required=True, type=int, help="Zero-based Run week; stop before its actions")
     parser.add_argument("--max-steps", required=True, type=int, help="Maximum signed writes (Save after each command)")
     parser.add_argument("--seed", required=True, type=int)
@@ -446,7 +482,7 @@ def main():
         try:
             active = verified_persisted_receipt(tour, args.checkpoint_dir, args.seed)
         except Stop as stop:
-            print(json.dumps({"reason": stop.reason, "steps": [], "saved_position": None}))
+            print(json.dumps({"reason": stop.reason, **stop.details, "steps": [], "saved_position": None}))
             return 2
         except (OSError, KeyError, TypeError, ValueError):
             print(json.dumps({"reason": "live_saved_receipt_unavailable", "steps": [], "saved_position": None}))
@@ -463,7 +499,7 @@ def main():
             parser.error("Receipt does not match the explicit Run, Branch and seed")
         expected_head, expected_position = receipt["saved_head"], receipt["saved_position"]
     checkpoint = None if args.checkpoint_dir is None else lambda value: publish_receipt(args.checkpoint_dir, value)
-    control = Control(args.control_file)
+    control = Control(args.control_file, deadline=args.stop_at)
     old_int = signal.signal(signal.SIGINT, control.signal)
     old_term = signal.signal(signal.SIGTERM, control.signal)
     try:
@@ -476,7 +512,7 @@ def main():
         signal.signal(signal.SIGINT, old_int)
         signal.signal(signal.SIGTERM, old_term)
     print(json.dumps(result, indent=2))
-    return 0 if result["reason"] in {"target_reached", "step_budget", "paused", "stopped"} else 2
+    return 0 if result["reason"] in {"target_reached", "step_budget", "paused", "stopped", "deadline_reached"} else 2
 
 
 if __name__ == "__main__":

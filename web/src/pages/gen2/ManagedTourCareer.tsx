@@ -18,6 +18,7 @@ import {SectionCard} from '../../components/RunScopedUi'
 import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
 import {ManagedSavedHistory} from './ManagedSavedHistory'
+import {ManagedPostDrawReview} from './ManagedPostDrawReview'
 import {ManagedEditionDrafts} from './ManagedEditionDrafts'
 import {ManagedPreDrawWithdrawal, ManagedPreDrawWithdrawalReview} from './ManagedPreDrawWithdrawal'
 
@@ -158,6 +159,7 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   const portfolioMember = portfolioMembers.find(edition => edition.edition_id === pickedEdition) ?? portfolioMembers[0]
   const target = member ? {...profile,...member,label:profile.label} : portfolioMember
     ? {...profile,edition_id:portfolioMember.edition_id} : profile
+  const postDrawSelector = current?.postDrawSelectors?.find(item => item.editionId === target.edition_id)
   const operationLocked = operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen
   const edition = state?.editions.find(item => item.edition.edition_id === target.edition_id)
   const active = new Set(view?.players.filter(player => player.status === 'active').map(player => player.player_id))
@@ -323,6 +325,12 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
     {operation.busy && <p role="status">{cs ? 'Probíhá požadavek…' : 'Request in progress…'}</p>}
     {operation.error && <p role="alert">{operation.error}</p>}
     {notice && <p role="status">{notice}</p>}
+    {current?.draftRecovery?.status === 'verified_working_draft' && <p role="status">{cs
+      ? 'Po restartu se obnovila pracovní verze. Než ji uložíte, zkontrolujte její stav.'
+      : 'The Working Draft was recovered on restart. Review its state before saving.'}</p>}
+    {current?.draftRecovery?.status === 'journal_requires_review' && <p role="alert">{cs
+      ? 'Pracovní verzi při restartu nešlo ověřit. Pokračování nejdřív prověřte.'
+      : 'The Working Draft could not be verified on restart. Investigate before continuing.'}</p>}
     {forkCreated && <p><Link to={managedBranchPage(run,forkCreated.branch_id)}>
       {cs ? 'Otevřít novou větev' : 'Open newly created Branch'}
     </Link></p>}
@@ -370,6 +378,8 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
               : 'Too few applications; no draw.'))}
           </p>)}
         </fieldset>}
+        {current && view.saved && postDrawSelector && !operationLocked && view.run_id === run && view.branch_id === branch &&
+          <ManagedPostDrawReview view={view} snapshot={current.snapshot} selector={postDrawSelector} cs={cs} />}
         {mayAdopt && <p>{cs ? 'Hráči z uloženého žebříčku' : 'Players from the Saved ranking'}: {entrants.map(id => names.get(id) ?? id).join(', ')}</p>}
         {view.transition_blockers.length > 0 && <details>
           <summary>{cs ? 'Co brání posunu týdne' : 'Week advance blockers'}</summary>

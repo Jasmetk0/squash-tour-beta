@@ -1,0 +1,199 @@
+"""Actual Managed Viewer reads cannot follow a Working Draft or an Admin fork."""
+
+import json
+import os
+import subprocess
+from hashlib import sha256
+from pathlib import Path
+
+import pytest
+
+from tests.api.test_gen2_managed_auto_runner import invoke
+from tests.api.test_gen2_managed_saved_entries import build_case
+from tests.support.gen2_http import save_request
+from tests.support.gen2_managed import call, create, route, serve_managed
+from tools.gen2_managed_auto_runner import command_for
+
+TOKEN = "X-Gen2-Managed-Snapshot"
+A = "synthetic-portfolio-a"
+
+
+def _saved_bytes(root):
+    (path,) = root.rglob("career.sqlite")
+    return [sha256(p.read_bytes() if p.exists() else b"").hexdigest()
+            for p in (path, path.with_name("career.sqlite-wal"))]
+
+
+@pytest.mark.smoke
+def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp_path):
+    root = tmp_path / "owned"
+    with serve_managed(root) as (client, base, _):
+        run = create(client, "Native Viewer proof", "synthetic-w52-entry-portfolio-v1", "create-viewer-proof")
+        tour = route(run, "calendar-tour")
+        viewer = f"/viewer/gen2/runs/{run['run_id']}/entries"
+        ranking = f"/viewer/gen2/runs/{run['run_id']}/ranking"
+        opening = call(client, "GET", tour, 200).json()["saved_head_revision_id"]
+        initial = call(client, "GET", viewer, 200).json()
+        assert initial["revision_id"] == opening and initial["rows"] == []
+        initial_ranking = call(client, "GET", ranking, 200).json()
+        assert initial_ranking["revision_id"] == opening and initial_ranking["ranking_week"] == {
+            "season_index": 0, "week": 1,
+        }
+
+        schedule = invoke(base, run, opening, budget=1, target=9, flags=("--execute-reviewed",))
+        assert schedule["steps"][0]["command_id"] == "native-portfolio:schedule:0:1"
+        scheduled_ranking = call(client, "GET", ranking, 200).json()
+        assert scheduled_ranking == {**initial_ranking, "revision_id": schedule["saved_head"]}
+        birth = call(client, "GET", tour, 200)
+        advance = command_for(birth.json(), ("transition", None, {}, None), 231, 0)
+        review = call(client, "POST", tour + "/preview", 200, data=advance, snapshot=birth.headers[TOKEN]).json()
+        changed = call(client, "POST", tour + "/execute", 201, snapshot=birth.headers[TOKEN], data={
+            "command": advance, "expected_preview_fingerprint": review["preview_fingerprint"],
+            "explicit_confirmation": True,
+        })
+        unsaved = call(client, "GET", tour, 200).json()
+        assert not unsaved["saved"] and unsaved["state"]["week"]["week"] == 2
+        assert call(client, "GET", ranking, 200).json() == scheduled_ranking
+        week2 = call(client, "POST", tour + "/save", 201, data=save_request(unsaved),
+                     snapshot=changed.headers[TOKEN]).json()["saved_revision"]["revision_id"]
+        saved_week2 = call(client, "GET", ranking, 200).json()
+        assert saved_week2["revision_id"] == week2 and saved_week2["ranking_week"] == {"season_index": 0, "week": 2}
+
+        report = invoke(base, run, week2, budget=1, target=9, flags=("--execute-reviewed",))
+        before = call(client, "GET", tour, 200)
+        saved = before.json()
+        assert saved["saved_head_revision_id"] == report["saved_head"]
+        early = call(client, "GET", viewer, 200).json()
+        assert early["revision_id"] == report["saved_head"] and early["rows"] == []
+        early_ranking = call(client, "GET", ranking, 200).json()
+        assert early_ranking["revision_id"] == early["revision_id"]
+        assert early_ranking["ranking_week"] == {"season_index": 0, "week": 3}
+        assert call(client, "GET", f"{ranking}?revision_id={opening}", 200).json() == initial_ranking
+
+        pending = saved["pending_auto_entry"]
+        cmd = command_for(saved, ("resolve-live-entry", None, pending["data"], pending["command_id"]), 231, 2)
+        reviewed = call(client, "POST", tour + "/preview", 200, data=cmd, snapshot=before.headers[TOKEN]).json()
+        executed = call(client, "POST", tour + "/execute", 201, snapshot=before.headers[TOKEN], data={
+            "command": cmd, "expected_preview_fingerprint": reviewed["preview_fingerprint"],
+            "explicit_confirmation": True,
+        })
+        draft = call(client, "GET", tour, 200)
+        assert not draft.json()["saved"]
+        prior = _saved_bytes(root)
+        assert call(client, "GET", viewer, 200).json() == early
+        assert call(client, "GET", ranking, 200).json() == early_ranking
+        assert _saved_bytes(root) == prior and call(client, "GET", tour, 200).headers[TOKEN] == draft.headers[TOKEN]
+
+        committed = call(client, "POST", tour + "/save", 201, data=save_request(draft.json()),
+                         snapshot=executed.headers[TOKEN]).json()["saved_revision"]["revision_id"]
+        public = call(client, "GET", viewer, 200)
+        row, = public.json()["rows"]
+        public_ranking = call(client, "GET", ranking, 200).json()
+        assert public_ranking == {**early_ranking, "revision_id": committed}
+        for invalid in ("player_id=private", "ordinal=8", f"edition_id={A}", "limit=31", "offset=-1"):
+            call(client, "GET", f"{ranking}?{invalid}", 422)
+        assert TOKEN not in public.headers
+        assert public.headers["cache-control"] == "no-store"
+        assert public.json()["revision_id"] == committed and public.json()["viewer_branch_id"] == run["branch_id"]
+        assert row == {"edition_id": A, "name": "Generated native portfolio A", "season_index": 0,
+                       "week": 3, "slot": 1, "draw_outcome": None}
+        assert call(client, "GET", f"{viewer}?revision_id={opening}", 200).json() == initial
+        published = call(client, "GET", f"{viewer}?edition_id={A}&limit=1", 200).json()
+        assert published["next_offset"] == 1
+        assert {k for k in published["rows"][0]} == {"player_id", "display_name", "origin", "status"}
+        assert published["rows"][0]["origin"] == "main" and published["rows"][0]["status"] == "provisional"
+        unlisted = call(client, "GET", f"{viewer}?edition_id={A}&revision_id={opening}", 200).json()
+        assert unlisted["publication"] is None and unlisted["rows"] == []
+
+        pos = call(client, "GET", tour, 200)
+        fork = {"command_id": "viewer-proof-fork", "display_name": "Private Admin fork", "target_revision_id": opening}
+        proof = call(client, "POST", tour + "/fork/preview", 200, data=fork, snapshot=pos.headers[TOKEN]).json()
+        forked = call(client, "POST", tour + "/fork/execute", 201, snapshot=pos.headers[TOKEN], data={
+            "command": proof["command"], "expected_preview_fingerprint": proof["preview_fingerprint"],
+            "explicit_confirmation": True,
+        }).json()
+        child_head = call(client, "GET", route(forked, "calendar-tour"), 200).json()["saved_head_revision_id"]
+        assert child_head != opening
+        assert call(client, "GET", viewer, 200).json() == public.json()
+        for unknown in (child_head, "not-a-saved-revision"):
+            call(client, "GET", f"{viewer}?revision_id={unknown}", 404)
+            call(client, "GET", f"{ranking}?revision_id={unknown}", 404)
+        for invalid in (f"branch_id={forked['branch_id']}", "revision_id=a&revision_id=b", "limit=31", "offset=-1"):
+            call(client, "GET", f"{viewer}?{invalid}", 422)
+        call(client, "POST", viewer, 405, data={})
+        assert client.request("GET", viewer, headers={"Origin": "https://another.invalid"}).status_code == 403
+    before_restart = _saved_bytes(root)
+    with serve_managed(root) as (client, _, __):
+        assert call(client, "GET", viewer, 200).json() == public.json()
+        assert call(client, "GET", f"{viewer}?revision_id={opening}", 200).json() == initial
+        assert call(client, "GET", ranking, 200).json() == public_ranking
+        assert _saved_bytes(root) == before_restart
+
+        # Restore within the very same week to before Entry was committed.
+        # The superseded publication stays available in Admin audit/history,
+        # but selecting its former revision in Viewer must not leak it.
+        restored_path = f"{tour}/saved-revisions/{early['revision_id']}"
+        pos = call(client, "GET", tour, 200).headers[TOKEN]
+        review = call(client, "GET", restored_path + "/restore-preflight", 200).json()["review"]
+        restored = call(client, "POST", restored_path + "/restore", 201, snapshot=pos, data={
+            **review, "explicit_confirmation": True,
+        }).json()["saved_revision"]["revision_id"]
+        clean = call(client, "GET", viewer, 200).json()
+        assert clean == {**early, "revision_id": restored}
+        call(client, "GET", f"{viewer}?revision_id={committed}", 404)
+        call(client, "GET", f"{ranking}?revision_id={committed}", 404)
+        assert call(client, "GET", ranking, 200).json() == {**early_ranking, "revision_id": restored}
+        assert call(client, "GET", f"{viewer}?revision_id={early['revision_id']}", 200).json() == early
+        assert call(client, "GET", f"{tour}/saved-revisions/{committed}/sport-history?kind=entry-editions",
+                    200).json()["rows"] == [row]
+    with serve_managed(root) as (client, _, __):
+        assert call(client, "GET", viewer, 200).json() == clean
+        call(client, "GET", f"{viewer}?revision_id={committed}", 404)
+
+
+@pytest.mark.smoke
+@pytest.mark.skipif(os.environ.get("SQUASH_MANAGED_BROWSER") != "1", reason="Explicit real local Chromium smoke")
+def test_chromium_viewer_catalog_link_scope_and_historical_pages_are_read_only(tmp_path):
+    root = tmp_path / "owned"
+    run, tour, first, latest, _, _ = build_case(root, web=True)
+    before = _saved_bytes(root)
+    with serve_managed(root, web=True) as (client, base, _):
+        script = Path(__file__).resolve().parents[2] / "web/scripts/gen2-managed-viewer-entries-browser.mjs"
+        completed = subprocess.run(["node", str(script), base, run["run_id"], first, latest],
+                                   text=True, stdout=subprocess.PIPE, check=True, timeout=100)
+        assert json.loads(completed.stdout) == {"latest": latest, "historic": first, "writes": 0}
+        assert _saved_bytes(root) == before
+        assert call(client, "GET", tour, 200).json()["saved_head_revision_id"] == latest
+
+
+@pytest.mark.smoke
+def test_actual_ranking_is_paginated_and_never_uses_future_awards(tmp_path):
+    root = tmp_path / "owned"
+    run, tour, first, before_matches, _, _ = build_case(root)
+    with serve_managed(root) as (_, base, __):
+        complete = invoke(base, run, before_matches, budget=30, target=9,
+                          flags=("--execute-reviewed", "--confirm-results"))
+        assert complete["reason"] == "target_reached"
+        latest = complete["saved_head"]
+    route = f"/viewer/gen2/runs/{run['run_id']}/ranking"
+    before = _saved_bytes(root)
+    with serve_managed(root) as (client, _, __):
+        public = call(client, "GET", route, 200)
+        saved = public.json()
+        assert public.headers["cache-control"] == "no-store" and TOKEN not in public.headers
+        assert set(saved) == {"schema_version", "run_id", "viewer_branch_id", "revision_id",
+                              "ranking_week", "offset", "next_offset", "total_rows", "rows"}
+        assert saved["revision_id"] == latest and saved["viewer_branch_id"] == run["branch_id"]
+        assert saved["ranking_week"] == {"season_index": 0, "week": 10}
+        assert any(row["points"] > 0 for row in saved["rows"])
+        assert all(set(row) == {"rank", "player_id", "display_name", "points"} for row in saved["rows"])
+        authority = call(client, "GET", f"{tour}/saved-revisions/{latest}/ranking", 200).json()
+        assert authority["rows"] == saved["rows"]
+        early = call(client, "GET", f"{route}?revision_id={first}", 200).json()
+        assert early["ranking_week"] == {"season_index": 0, "week": 3}
+        assert not any(row["points"] > 0 for row in early["rows"])
+        for i in range(2):
+            pinned = call(client, "GET", f"{route}?revision_id={latest}&offset={i}&limit=1", 200).json()
+            assert pinned["rows"] == saved["rows"][i:i+1]
+            assert pinned["next_offset"] == i + 1
+        assert _saved_bytes(root) == before

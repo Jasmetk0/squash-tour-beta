@@ -88,3 +88,38 @@ its own measured harness; no real FAX/ATP claim.
   5,159 historical IDs, two actual Portfolio sentinels and 192 focused
   evidence tests passed. No workflow/runtime/default/protection change;
   the owner-only #2257 workflow's nine conflicts remain separate.
+
+### 23:19 Prague · integrated read surfaces, recovery and operator cutoff
+
+- **Managed Admin:** read-only exact post-Draw preview of one saved Main
+  bracket slot, actual replacement cutoff and the verified ranking order of
+  qualification losers. Changing Edition, Save or Draw discards the old
+  response. Neither an available replacement nor a default walkover can be
+  inferred or applied. A real Chromium fixture showed three ordered
+  candidates after played Q, with no writes, and the original Saved
+  position/audit remained unchanged.
+- **Native pilot Viewer:** entries and official ranking from the same
+  authenticated active Saved Viewer timeline. Real local API/browser
+  checks on the independent ranking source showed that the two actual
+  Editions' W10 ranking awards match Saved Admin authority, W3 did not see
+  those results, a private fork and an abandoned same-week Restore future
+  could not be read, and SQLite/WAL bytes stayed unchanged. Not generic
+  branch-switching or a stock/public-network Viewer rollout.
+- **Recovery:** the Managed Admin only reports a verified pending replay
+  at its exact Saved head; the notice clears after Save and does not
+  follow a new draft. In a separate actual negative fixture, corruption
+  only in a disposable unsigned journal produced a redacted 409 and no
+  managed or direct write, no fresh receipt or auto-continuation.
+- **Hard runner cutoff:** an explicit offset-aware `--stop-at` prevents
+  Execute after a late Preview and completes at most one already-started
+  verified Save. It changes no signed command or sporting policy. A
+  stale/tampered/lost-acknowledgement position cannot become an authority.
+- **Proof scope:** exact assembled UI checkpoint `c3a6d13e` passed the
+  locked production build, 39 focused Vitest cases and 10 local API/
+  Chromium/runner checks in 109.18 s. The exact combined operator-tools
+  checkpoint `89b3cc49` passed 10 real/negative checks in 56.09 s,
+  including the locked-environment ASGI cold profiler, redacted
+  recovery, deadline, and private clean receipts. The latest official
+  ranking leaf has independent exact HTTP and Chromium proof; a larger
+  integrated regression is still pending. No timing is reported as a
+  full reference benchmark.

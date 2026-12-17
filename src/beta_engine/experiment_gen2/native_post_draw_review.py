@@ -94,23 +94,47 @@ def _qualification(runtime, spec, authority, progress, records):
     return "qualification_order_bound", order
 
 
+def _reviewable(runtime, authority):
+    """One support gate for the current inspection selector and exact review."""
+    if not authority or not authority.canonical_binding or not authority.edition.ranked:
+        return False
+    return (authority.edition.week.ordinal >= runtime.signed.week.ordinal
+            and isinstance(authority.canonical_binding.schedule, NativeCanonicalRoundSchedule)
+            and bool(authority.draw.qualification_brackets)
+            and native_qmain.owned_edition(runtime.native_qmain, authority.edition.edition_id) is not None)
+
+
+def inspection_selectors(runtime):
+    """Publish authenticated exact Draw identities, never withdrawal availability."""
+    if runtime.pending or runtime.pointer_id != runtime.branch_id or not isinstance(
+        runtime.native_qmain, native_entry_portfolio.EntryPortfolio
+    ):
+        return None
+    editions = {}
+    for authority in runtime.signed.editions:
+        edition_id = authority.edition.edition_id
+        if _reviewable(runtime, authority):
+            editions[edition_id] = {
+                "draw_fingerprint": authority.draw.fingerprint,
+                "physical_main_slots": [row.slot_index for row in authority.draw.main.slots],
+            }
+    if editions:
+        return {"saved_root": runtime.head_root, "editions": editions}
+    return None
+
+
 def review(runtime, *, expected_revision_id, edition_id, physical_slot_index, expected_draw_fingerprint):
     if runtime.pending or runtime.head_id != expected_revision_id:
         raise ValueError("Withdrawal review requires the exact clean Saved revision")
     if runtime.pointer_id != runtime.branch_id:
         raise ValueError("Withdrawal review does not yet support inherited Branches")
-    pilot = runtime.native_qmain
-    if not isinstance(pilot, native_entry_portfolio.EntryPortfolio):
+    if not isinstance(runtime.native_qmain, native_entry_portfolio.EntryPortfolio):
         raise TypeError("Withdrawal review requires a native Entry Portfolio")
-    spec = native_qmain.owned_edition(pilot, edition_id)
     authority = next((row for row in runtime.signed.editions if row.edition.edition_id == edition_id), None)
-    if not spec or not authority or not authority.canonical_binding or not authority.edition.ranked:
-        raise ValueError("Withdrawal review requires the exact Saved ranked Portfolio Draw")
-    draw, binding = authority.draw, authority.canonical_binding
-    if (draw.fingerprint != expected_draw_fingerprint or authority.edition.week.ordinal < runtime.signed.week.ordinal
-            or not isinstance(binding.schedule, NativeCanonicalRoundSchedule)
-            or not draw.qualification_brackets):
+    if not _reviewable(runtime, authority) or authority.draw.fingerprint != expected_draw_fingerprint:
         raise ValueError("Withdrawal review requires the exact current or upcoming same-week Q/Main Draw")
+    spec = native_qmain.owned_edition(runtime.native_qmain, edition_id)
+    draw, binding = authority.draw, authority.canonical_binding
     position = next((row for row in draw.main.slots if row.slot_index == physical_slot_index), None)
     if position is None:
         raise ValueError("Main slot is outside this exact Draw")

@@ -1,6 +1,7 @@
 """Explicit, single-operator loopback Admin for backend-owned Gen II Runs."""
 
 import re
+import sqlite3
 from asyncio import Lock
 from contextlib import AsyncExitStack, asynccontextmanager
 from contextvars import ContextVar
@@ -19,6 +20,13 @@ from beta_engine.api.gen2_managed_history import (
     saved_match_details,
     saved_ranking,
     saved_sport_history,
+)
+from beta_engine.api.gen2_managed_viewer import (
+    ViewerUnavailable,
+    parse_entry_options,
+    parse_ranking_options,
+    viewer_entries,
+    viewer_ranking,
 )
 from beta_engine.api.gen2_manual_admin import manual_branch_verified, manual_directory
 from beta_engine.application.calendar_tour_service import CalendarTourCommit
@@ -222,6 +230,27 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
             raise ManagedNotFoundError("Managed career not found")
         return registry.open(run_id, primary.branch_id)
 
+    @app.get("/viewer/gen2/runs/{run_id}/entries")
+    @app.get("/viewer/gen2/runs/{run_id}/ranking")
+    async def read_viewer_publication(run_id: str, request: Request):
+        if not re.fullmatch(ID, run_id):
+            raise HTTPException(404)
+        ranking = request.url.path.endswith("/ranking")
+        try:
+            options = (parse_ranking_options if ranking else parse_entry_options)(request.query_params)
+        except ValueError as exc:
+            raise HTTPException(422, "Invalid Viewer publication page") from exc
+        async with app.state.lock:
+            try:
+                opened = _open_primary(run_id)
+                if not opened.run.package_key or not profiles.resolve_profile(opened.run.package_key).entry_portfolio:
+                    raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
+                return (viewer_ranking if ranking else viewer_entries)(opened, **options)
+            except (ManagedNotFoundError, ViewerUnavailable) as exc:
+                raise HTTPException(404, "Saved Viewer publication is unavailable") from exc
+            except (OSError, sqlite3.DatabaseError, KeyError, ValueError, ManagedRegistryError) as exc:
+                raise HTTPException(409, "Verified Viewer publication is unavailable") from exc
+
     @app.get(BASE + "/runs/{run_id}/branches")
     async def branches(run_id: str):
         if not re.fullmatch(ID, run_id):
@@ -288,6 +317,14 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
                 if manual:
                     child.state.manual._check()
                 if tour:
+                    from beta_engine.experiment_gen2.native_draft_recovery_status import (
+                        REQUIRES_REVIEW,
+                        native_draft_recovery_rejected,
+                    )
+
+                    if native_draft_recovery_rejected(child.state.gen2):
+                        child.state.gen2._check_head()
+                        return await JSONResponse({"detail": REQUIRES_REVIEW}, status_code=409)(scope, receive, send)
                     position = tour_position(child)
                     historical = re.fullmatch(rf"/calendar-tour/saved-revisions/({ID})/(ranking|sport-history|match-details)", suffix)
                     if method == "GET" and historical:
@@ -376,6 +413,12 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         @app.get("/admin/runs", include_in_schema=False)
         async def page(run_id: str | None = None, branch_id: str | None = None):
             if run_id is not None and not (re.fullmatch(ID, run_id) and re.fullmatch(ID, branch_id or "")):
+                raise HTTPException(404)
+            return FileResponse(index, media_type="text/html")
+
+        @app.get("/viewer/gen2/runs/{run_id}", include_in_schema=False)
+        async def viewer_page(run_id: str):
+            if not re.fullmatch(ID, run_id):
                 raise HTTPException(404)
             return FileResponse(index, media_type="text/html")
 

@@ -1,0 +1,152 @@
+{
+  "schema": "gen2.native-match-batch-abba.v1",
+  "source_commit": "c6aadec5b75e5da3e7f0e49830ddc300d7bb1a43",
+  "scenario": {
+    "population": 64,
+    "calendar": "W52",
+    "finished_at": [
+      1,
+      1
+    ],
+    "editions": {
+      "synthetic-dense-a-w04": 6,
+      "synthetic-dense-b-w04": 6,
+      "synthetic-dense-a-w20": 6,
+      "synthetic-dense-b-w20": 6,
+      "synthetic-dense-a-w51": 6,
+      "synthetic-dense-b-w51": 6
+    },
+    "played_matches": 36,
+    "rallies": 1930,
+    "source_sha256": "f72c197ab8e8aab6b1c532421275fec4eb309595f9bc2c35643b2188dae7dd43",
+    "saved_sqlite_sha256": "ddcf644daf7885161cafebacd854d36f0707a31b72441f42503d42540e44b3f4",
+    "exact_projection_sha256": "5eb46c2c3a9b48e9e42df8a6db6f3d230fbe2547a17e435d0f69497640d21719",
+    "full_match_records_sha256": "7e83f26a93a5350bc17712b6706fd767bc3d56373b5577fa30dc095d0b92d940",
+    "ranked_snapshot_sha256": "2b40d088183af667f7a96239293395d88c6e0a864f525dd2ecd506702ee0cdd7"
+  },
+  "audit": {
+    "revisions": 70,
+    "steps": 82,
+    "head": "gen2-saved-82a2a1a72bfd469f8c1e931902fe679b",
+    "started_at": "saved-revision-abc06dd36fcb4789cf49a4790e0ddf02",
+    "anchor": "not-used"
+  },
+  "trials": [
+    {
+      "mode": "single",
+      "total_fresh_process_wall_s": 41.06857782899999,
+      "exact_json_sha256": "b0529fa12cf1b32007c9e71ce9330f427714e7c5e1dc75bf1f7e2bf0ef0d0b56",
+      "lookup_cpu_s": 29.293069813,
+      "lookup_wall_s": 29.87338670700001,
+      "process_peak_rss_kib": 495156,
+      "ledger_counters": {
+        "blobs_read": 183,
+        "blobs_written": 0,
+        "bloom_positive": 0,
+        "bytes_read": 230914399,
+        "bytes_written": 0,
+        "headers_read": 0,
+        "index_hits": 36,
+        "index_misses": 0,
+        "scans": 0,
+        "segments_loaded": 0
+      },
+      "process_io_delta": {
+        "rchar": 26150999,
+        "wchar": 0,
+        "syscr": 6391,
+        "syscw": 0,
+        "read_bytes": 7344128,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      }
+    },
+    {
+      "mode": "batch",
+      "total_fresh_process_wall_s": 15.885749947000022,
+      "exact_json_sha256": "b0529fa12cf1b32007c9e71ce9330f427714e7c5e1dc75bf1f7e2bf0ef0d0b56",
+      "lookup_cpu_s": 4.6148201779999996,
+      "lookup_wall_s": 4.628456431000018,
+      "process_peak_rss_kib": 497712,
+      "ledger_counters": {
+        "blobs_read": 183,
+        "blobs_written": 0,
+        "bloom_positive": 0,
+        "bytes_read": 230914399,
+        "bytes_written": 0,
+        "headers_read": 0,
+        "index_hits": 36,
+        "index_misses": 0,
+        "scans": 0,
+        "segments_loaded": 0
+      },
+      "process_io_delta": {
+        "rchar": 26151002,
+        "wchar": 0,
+        "syscr": 6391,
+        "syscw": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      }
+    },
+    {
+      "mode": "batch",
+      "total_fresh_process_wall_s": 15.878047453000022,
+      "exact_json_sha256": "b0529fa12cf1b32007c9e71ce9330f427714e7c5e1dc75bf1f7e2bf0ef0d0b56",
+      "lookup_cpu_s": 4.384241785,
+      "lookup_wall_s": 4.44062778,
+      "process_peak_rss_kib": 498348,
+      "ledger_counters": {
+        "blobs_read": 183,
+        "blobs_written": 0,
+        "bloom_positive": 0,
+        "bytes_read": 230914399,
+        "bytes_written": 0,
+        "headers_read": 0,
+        "index_hits": 36,
+        "index_misses": 0,
+        "scans": 0,
+        "segments_loaded": 0
+      },
+      "process_io_delta": {
+        "rchar": 26150999,
+        "wchar": 0,
+        "syscr": 6391,
+        "syscw": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      }
+    },
+    {
+      "mode": "single",
+      "total_fresh_process_wall_s": 40.563663356999996,
+      "exact_json_sha256": "b0529fa12cf1b32007c9e71ce9330f427714e7c5e1dc75bf1f7e2bf0ef0d0b56",
+      "lookup_cpu_s": 28.680236072,
+      "lookup_wall_s": 29.262975970999946,
+      "process_peak_rss_kib": 494764,
+      "ledger_counters": {
+        "blobs_read": 183,
+        "blobs_written": 0,
+        "bloom_positive": 0,
+        "bytes_read": 230914399,
+        "bytes_written": 0,
+        "headers_read": 0,
+        "index_hits": 36,
+        "index_misses": 0,
+        "scans": 0,
+        "segments_loaded": 0
+      },
+      "process_io_delta": {
+        "rchar": 26150999,
+        "wchar": 0,
+        "syscr": 6391,
+        "syscw": 0,
+        "read_bytes": 128487424,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      }
+    }
+  ]
+}

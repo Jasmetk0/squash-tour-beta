@@ -1,6 +1,7 @@
 """Authenticated lookups in the current L5 prefix. No cross-command model state."""
 
 import json
+from itertools import islice
 
 from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
@@ -67,7 +68,9 @@ def owned(rt, record):
 
 def decode_event(text, select_model):
     """Use canonical member order as a parser hint only, never as schema evidence."""
-    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
+        CalendarNativeSportingWeek,
+    )
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
     if text.startswith('{"accepted":'):
@@ -91,7 +94,13 @@ def _position(rt):
             bool(rt.pending), bool(rt.sink.pending))
 
 
-def _events(rt, match_id, select_model, known_absent):
+def _accepted(rt, text, select_model):
+    event = decode_event(text, select_model)
+    owned(rt, getattr(event, "advance", event))
+    return getattr(event, "accepted", ()) or ()
+
+
+def _events(rt, match_id, select_model, known_absent, *, accepted=None):
     segment = rt._segment_element("cp.events", "match:" + match_id)
     if segment is None:
         raise KeyError(match_id)
@@ -101,9 +110,8 @@ def _events(rt, match_id, select_model, known_absent):
         # bytes. The event containing the match is always decoded from scratch.
         text = read(rt.sink, digest)
         if digest not in known_absent:
-            event = decode_event(text, select_model)
-            owned(rt, getattr(event, "advance", event))
-            for match in getattr(event, "accepted", ()) or ():
+            matches = _accepted(rt, text, select_model) if accepted is None else accepted(digest, text)
+            for match in matches:
                 if match.match_id == match_id:
                     return owned(rt, match), frozenset(absent)
         if len(absent) < 64:
@@ -135,3 +143,53 @@ def closed_match(rt, match_id, select_model):
         current[match_id] = absent
         rt._absent_matches = (before, tuple(current.items())[-2:])
     return match
+
+
+def window_match(rt, match_id):
+    for event in rt.cp.events:
+        for match in getattr(event, "accepted", ()) or ():
+            if match.match_id == match_id:
+                return owned(rt, match)
+    return None
+
+
+def match_batch(rt, match_ids, select_model):
+    """Strict ordered batch for a single Saved position, not a persistent cache.
+
+    Directory membership, event bytes/digests and the selected match owner
+    are still authenticated per lookup. Only strict decoding of identical
+    already authenticated event contents is reused within this one batch.
+    """
+    try:
+        ids = () if isinstance(match_ids, (str, bytes)) else tuple(islice(match_ids, 65))
+    except TypeError as exc:
+        raise ValueError("Match batch requires 1–64 distinct match IDs") from exc
+    if (not 1 <= len(ids) <= 64 or any(type(mid) is not str or not mid for mid in ids)
+            or len(set(ids)) != len(ids)):
+        raise ValueError("Match batch requires 1–64 distinct match IDs")
+    if rt._replay or rt.pending or rt.sink.pending or rt.store.db.in_transaction:
+        return tuple(rt.match_detail(mid) for mid in ids)
+
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    before = _position(rt)
+    rt._check_head()
+    requested, memo = set(ids), {}
+
+    def accepted(digest, text):
+        if digest not in memo:
+            matches = tuple(m for m in _accepted(rt, text, select_model) if m.match_id in requested)
+            if len(memo) >= 256:
+                memo.pop(next(iter(memo)))
+            memo[digest] = matches
+        return memo[digest]
+
+    def one(mid):
+        match = window_match(rt, mid)
+        return match if match is not None else _events(rt, mid, select_model, (), accepted=accepted)[0]
+
+    result = tuple(one(mid) for mid in ids)
+    rt._check_head()
+    if before != _position(rt):
+        raise G2ConflictError("Saved history changed during match batch lookup")
+    return result

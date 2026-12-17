@@ -13,6 +13,77 @@ from beta_engine.experiment_gen2 import native_entry_portfolio, native_qmain
 from beta_engine.experiment_gen2.native_post_draw_review import _records
 
 
+def _drawn(binding):
+    return (set(binding.draw_input.direct_main_player_ids) | set(binding.draw_input.qualification_player_ids)
+            | set(binding.draw_input.wild_card_player_ids))
+
+
+def inspection_capability(runtime, portfolio, selectors):
+    """Advertise only reviewable rows from actual signed Entry cutoff warnings."""
+    pilot = runtime.native_qmain
+    if (runtime.pending or runtime.pointer_id != runtime.branch_id
+            or not isinstance(pilot, native_entry_portfolio.EntryPortfolio)
+            or pilot.editions[0].availability_policy != native_entry_portfolio.CONCRETE_AVAILABILITY
+            or runtime.signed.week.calendar.weeks_per_year != 52):
+        return None
+    current = {}
+    cutoff_positions = set()
+    for authority in runtime.signed.editions:
+        eid, binding = authority.edition.edition_id, authority.canonical_binding
+        selector = selectors["editions"].get(eid)
+        if (selector is None or authority.edition.week != runtime.signed.week or not binding
+                or not isinstance(binding.schedule, NativeCanonicalRoundSchedule)
+                or authority.draw.fingerprint != selector["draw_fingerprint"]):
+            continue
+        spec = native_qmain.owned_edition(pilot, eid)
+        if spec is None:
+            continue
+        current[eid] = (binding.schedule.first_slot, _drawn(binding))
+        dates = spec.dates()
+        cutoff_positions.update((dates[key].ordinal, spec.decision_slots_per_week)
+                                for key in ("main_close", "final_commitment"))
+    if len(current) < 2:
+        return None
+    confirmed = {(app["player_id"], row["edition_id"]) for row in portfolio["edition_lists"]
+                 for app in row["applications"] if app["status"] == "confirmed"}
+    warnings = {}
+    for week, slot in sorted(cutoff_positions):
+        if week >= runtime.signed.week.ordinal:
+            continue
+        command_id = native_entry_portfolio.key(week, "decide", slot)
+        result = native_entry_portfolio._entry(runtime, pilot, command_id, allow_missing=True)
+        if result is None:
+            continue
+        if (result.get("stage"), result.get("week"), result.get("ordinal")) != ("decide", week, slot):
+            raise ValueError("Commitment warning has a mismatched Saved Entry slot")
+        for item in result.get("cutoff_attention", ()):
+            if (not isinstance(item, dict) or not isinstance(item.get("editions"), (tuple, list))
+                    or len(item["editions"]) != 2 or not isinstance(item.get("player_id"), str)):
+                raise ValueError("Commitment warning has a mismatched Saved scope")
+            a, b = item["editions"]
+            pid = item["player_id"]
+            if (a >= b or a not in current or b not in current or current[a][0] == current[b][0]
+                    or (pid, a) not in confirmed or (pid, b) not in confirmed
+                    or pid not in current[a][1] or pid not in current[b][1]):
+                continue
+            reason, timing = item["reason"], item["timing"]
+            if reason not in ("potential_schedule_overlap", "travel_unresolved") or timing not in (
+                "main_close", "final_commitment",
+            ):
+                raise ValueError("Commitment warning has an unrecognized Saved kind")
+            warnings[(a, b, pid, timing)] = {
+                "editions": [a, b], "player_id": pid, "reason": reason, "timing": timing,
+                "warning_position": [week, slot],
+            }
+    if warnings:
+        return {
+            "schema_version": "gen2_saved_commitment_review_capability.v1",
+            "saved_revision_id": runtime.head_id, "saved_root": runtime.head_root,
+            "rows": [warnings[key] for key in sorted(warnings)],
+        }
+    return None
+
+
 def _side(runtime, edition_id, player_id, draw_fingerprint):
     if not native_qmain.owned_edition(runtime.native_qmain, edition_id):
         raise ValueError("Commitment review requires two owned Portfolio Editions")

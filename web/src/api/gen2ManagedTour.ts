@@ -2,6 +2,7 @@ import {validateTourPreview, validateTourView, type TourCommand, type TourPrevie
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
 import {readPostDrawSelectors, type PostDrawSelector} from './gen2ManagedPostDrawReview'
 import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
+import {readSavedCommitmentCandidates, type SavedCommitmentCandidate} from './gen2ManagedSavedCommitment'
 import {readWithdrawalOptions, type WithdrawalOptions} from './gen2ManagedWithdrawal'
 
 export type AutoEntryStage = 'announce' | 'main' | 'qualification' | 'draw'
@@ -30,7 +31,7 @@ export function readManagedDraftRecovery(value: unknown, view: Pick<TourView,'sa
   return {status:value.status,entries:value.entries}
 }
 export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry; withdrawalOptions?:WithdrawalOptions; postDrawSelectors?:PostDrawSelector[];
-  pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]; draftRecovery?:ManagedDraftRecovery}
+  pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]; savedCommitmentCandidates?:SavedCommitmentCandidate[]; draftRecovery?:ManagedDraftRecovery}
 
 export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefined {
   if (value === undefined || value === null) return
@@ -161,9 +162,13 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
     throw Error('Withdrawal availability does not match the owned pending Draw')
   }
   const postDrawSelectors = readPostDrawSelectors(value.post_draw_withdrawal_review, view)
+  const savedCommitmentCandidates = readSavedCommitmentCandidates(
+    value.saved_commitment_review,view,postDrawSelectors,portfolioRead?.slot,
+  )
   return {view, snapshot, ...(postDrawSelectors.length ? {postDrawSelectors} : {}), ...(draftRecovery ? {draftRecovery} : {}), ...(withdrawalOptions ? {withdrawalOptions} : {}), ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
     ...(pendingPortfolioEntry ? {pendingPortfolioEntry} : {}), ...(portfolioRead ? {portfolioRead} : {}),
-    ...(autoEntryOutcome ? {autoEntryOutcome} : {}), ...(commitmentAttention ? {commitmentAttention} : {})}
+    ...(autoEntryOutcome ? {autoEntryOutcome} : {}), ...(commitmentAttention ? {commitmentAttention} : {}),
+    ...(savedCommitmentCandidates.length ? {savedCommitmentCandidates} : {})}
 }
 
 export async function previewManagedTour(current: ManagedTour, command: TourCommand, signal?: AbortSignal): Promise<TourPreview> {

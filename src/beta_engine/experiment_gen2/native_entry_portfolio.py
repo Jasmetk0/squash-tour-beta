@@ -173,10 +173,13 @@ def pending(rt):
     return None
 
 
-def _entry(rt, pilot, command_id):
+def _entry(rt, pilot, command_id, *, allow_missing=False):
     signed = receipt(rt, command_id)
+    if signed is None and allow_missing:
+        return None
     result = signed.result.get("entry") if signed else None
-    if not isinstance(result, dict) or result.get("portfolio") != pilot.fingerprint:
+    if (signed is None or signed.command_id != command_id or not isinstance(result, dict)
+            or result.get("portfolio") != pilot.fingerprint):
         raise G2IntegrityError("Automatic Entry Portfolio lacks exact Saved history")
     return result
 

@@ -38,6 +38,7 @@ def test_real_qualification_distinguishes_advance_elimination_and_actual_simulta
             receipt = tour.step("next-slot", f"qualify-earlier-edition-{ordinal}")
             assert receipt["completed"] == (2 if ordinal == 1 else 1) and not receipt["remaining"]
             assert not receipt["impact"].get("walkover_match_ids")
+            assert "saved_commitment_review" not in tour.view()  # A dirty slot cannot advertise a Saved review.
             saved = tour.save()
         assert saved["next_slot"]["number"] == 5
         pending_slots = saved["next_slot"]["matches"]
@@ -68,6 +69,13 @@ def test_real_qualification_distinguishes_advance_elimination_and_actual_simulta
         real_collision = call("GET", _review_url(tour, saved, min(a_players & b_players)), 200)
         assert real_collision["same_known_match_slot"] is True
         assert real_collision["collision_position"] == [8, 5]
+        capability = saved["saved_commitment_review"]
+        assert capability["schema_version"] == "gen2_saved_commitment_review_capability.v1"
+        assert capability["saved_revision_id"] == saved["saved_head_revision_id"]
+        assert capability["saved_root"] == real_collision["saved_root"]
+        advertised = [row for row in capability["rows"] if row["player_id"] == real_collision["player_id"]]
+        assert advertised and all(row["editions"] == [A, B] and row["warning_position"][0] < 8 for row in advertised)
+        assert all(set(row) == {"player_id", "editions", "timing", "reason", "warning_position"} for row in advertised)
         for review in (advanced, eliminated, real_collision):
             assert not review["conditional_declaration_verified"] and not review["travel_evaluated"]
             assert not review["can_withdraw"] and not review["can_assign_sanction"]

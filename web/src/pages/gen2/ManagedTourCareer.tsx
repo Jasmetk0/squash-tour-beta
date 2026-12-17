@@ -19,6 +19,7 @@ import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
 import {ManagedSavedHistory} from './ManagedSavedHistory'
 import {ManagedPostDrawReview} from './ManagedPostDrawReview'
+import {ManagedSavedCommitmentEvidence} from './ManagedSavedCommitmentEvidence'
 import {ManagedEditionDrafts} from './ManagedEditionDrafts'
 import {ManagedPreDrawWithdrawal, ManagedPreDrawWithdrawalReview} from './ManagedPreDrawWithdrawal'
 
@@ -170,6 +171,13 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
     ? {...profile,edition_id:portfolioMember.edition_id} : profile
   const postDrawSelector = current?.postDrawSelectors?.find(item => item.editionId === target.edition_id)
   const operationLocked = operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen
+  const warningKey = (item:{editions:[string,string];player_id:string;timing:string}) =>
+    JSON.stringify([item.editions,item.player_id,item.timing])
+  const exactWarnings = new Map((view?.saved && view.run_id === run && view.branch_id === branch
+    ? current?.savedCommitmentCandidates ?? [] : [])
+    .filter(item => item.editions.every(id => portfolioIds.has(id))).map(item => [warningKey(item),item] as const))
+  const warnings = new Map((current?.commitmentAttention ?? []).map(item => [warningKey(item),item] as const))
+  for (const [key,item] of exactWarnings) warnings.set(key,item)
   const edition = state?.editions.find(item => item.edition.edition_id === target.edition_id)
   const active = new Set(view?.players.filter(player => player.status === 'active').map(player => player.player_id))
   const names = new Map(view?.players.map(player => [player.player_id, player.name]))
@@ -445,15 +453,18 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
         <button type="button" disabled={operation.busy} onClick={confirm}>{cs ? 'Provést turnajový příkaz' : 'Execute tournament command'}</button>{' '}
         <button type="button" disabled={operation.busy} onClick={() => {setReview(undefined);setWithdrawalReview(undefined)}}>{cs ? 'Zrušit kontrolu příkazu' : 'Cancel command review'}</button>
       </SectionCard>}
-      {!!current?.commitmentAttention?.length && <SectionCard title={cs ? 'Uložená upozornění k přihláškám' : 'Saved Entry warnings'}>
+      {!!warnings.size && <SectionCard title={cs ? 'Uložená upozornění k přihláškám' : 'Saved Entry warnings'}>
         <p>{cs ? 'Možná kolize není zákaz startu. Systém nevybral přednostní turnaj ani neudělil postih.'
           : 'A potential conflict does not block entry. No tournament was prioritized and no sanction was applied.'}</p>
-        <ul>{current.commitmentAttention.map(item => <li key={JSON.stringify([item.editions,item.player_id,item.timing])}>
+        <ul>{Array.from(warnings, ([key,item]) => <li key={key}>
+          {exactWarnings.has(key) && <>{cs ? 'Dřívější uložené upozornění' : 'Earlier Saved warning'} · </>}
           {names.get(item.player_id) ?? item.player_id} · {item.editions.map(id =>
             portfolioMembers.find(edition => edition.edition_id === id)?.label ?? id).join(' / ')} · {item.reason === 'travel_unresolved'
             ? (cs ? 'přesun neověřen' : 'travel feasibility unverified')
             : (cs ? 'možný časový překryv' : 'potential scheduling overlap')} · {item.timing === 'main_close'
             ? (cs ? 'hlavní uzávěrka' : 'Main cutoff') : (cs ? 'konečné potvrzení účasti' : 'Final Commitment')}
+          {current && !operationLocked && exactWarnings.has(key) && <ManagedSavedCommitmentEvidence
+            view={view} snapshot={current.snapshot} candidate={exactWarnings.get(key)!} cs={cs} />}
         </li>)}</ul>
       </SectionCard>}
       <TourInspection view={view} profile={target} cs={cs} names={names} />

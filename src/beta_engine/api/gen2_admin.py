@@ -293,6 +293,10 @@ def create_gen2_admin_app(database, run_id, branch_id):
 
             if selectors := inspection_selectors(runtime):
                 view["post_draw_withdrawal_review"] = selectors
+                from beta_engine.experiment_gen2.native_saved_commitment_review import inspection_capability
+
+                if commitment_review := inspection_capability(runtime, portfolio, selectors):
+                    view["saved_commitment_review"] = commitment_review
         return view
 
     def check_position(request):

@@ -1735,11 +1735,12 @@ class L5Runtime(L2Runtime):
         return None
 
     def match_detail(self, match_id):
-        for event in self.cp.events:
-            for m in getattr(event, "accepted", ()) or ():
-                if m.match_id == match_id:
-                    return history_lookup.owned(self, m)
-        return history_lookup.closed_match(self, match_id, _event_model)
+        match = history_lookup.window_match(self, match_id)
+        return match if match is not None else history_lookup.closed_match(self, match_id, _event_model)
+
+    def match_details(self, match_ids, *, saved_revision=None):
+        """Read an ordered batch; historical callers must authorize the lineage first."""
+        return history_lookup.match_batch(self, match_ids, _event_model, saved_revision=saved_revision)
 
     # ================================================================ misc
     def events_total(self):

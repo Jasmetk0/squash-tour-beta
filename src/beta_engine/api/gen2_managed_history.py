@@ -214,3 +214,69 @@ def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=
                 **page, "rows": [project_row(it) for it in source[part]]}
 
     return _revision(runtime, target_id, project)
+
+
+MAX_MATCH_DETAILS = 8
+RALLIES_PER_MATCH = 50
+
+
+def read_match_options(params):
+    """Bound a read before opening a probe. Only explicit, unique match IDs."""
+    ids = tuple(params.getlist("match_id"))
+    positions = params.getlist("rally_offset")
+    raw_offset = positions[0] if positions else "0"
+    if (
+        set(params) - {"match_id", "rally_offset"}
+        or not 1 <= len(ids) <= MAX_MATCH_DETAILS
+        or len(set(ids)) != len(ids)
+        or any(not re.fullmatch(r"[A-Za-z0-9._:-]{1,100}", mid) for mid in ids)
+        or len(positions) > 1
+        or not re.fullmatch(r"[0-9]{1,9}", raw_offset)
+        or (len(ids) != 1 and positions)
+    ):
+        raise ValueError("Invalid Saved match selectors")
+    return {"match_ids": ids, "rally_offset": int(raw_offset)}
+
+
+def _match_detail(match, rally_offset):
+    result = match.result
+    events = result.rally_log.events
+    part, page = _page(len(events), rally_offset, RALLIES_PER_MATCH)
+    return {
+        "match_id": match.match_id,
+        "season_index": match.week.season_index,
+        "week": match.week.week,
+        "player_a_id": result.player_a_id,
+        "player_b_id": result.player_b_id,
+        "winner_player_id": result.winner_player_id,
+        "sets_a": result.sets_won.get(result.player_a_id, 0),
+        "sets_b": result.sets_won.get(result.player_b_id, 0),
+        "termination_reason": result.termination_reason,
+        "rally_offset": page["offset"],
+        "next_rally_offset": page["next_offset"],
+        "rally_count": page["total_rows"],
+        "rallies": [{
+            "index": event.rally_index,
+            "set": event.set_number,
+            "winner_player_id": event.winner_player_id,
+            "points_a": event.score_after.points_a,
+            "points_b": event.score_after.points_b,
+            "call": event.official_resolution,
+            "event_hash": event.event_hash,
+        } for event in events[part]],
+    }
+
+
+def saved_match_details(runtime, target_id, *, match_ids, rally_offset):
+    """Project only a bounded view after verifying full match membership/evidence."""
+    def project(probe):
+        try:
+            records = probe.match_details(match_ids, saved_revision=(probe.head_id, probe.head_root))
+        except KeyError:
+            raise ValueError("A requested match is absent at this Saved position") from None
+        return {
+            "schema_version": "gen2_managed_saved_match_details.v1",
+            "matches": [_match_detail(record, rally_offset) for record in records],
+        }
+
+    return _revision(runtime, target_id, project)

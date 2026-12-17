@@ -71,3 +71,48 @@ export async function inspectPagedRanking(view: TourView, row: ManagedSavedRow, 
   }
   return {...page, week:value.ranking_week.week, season:value.ranking_week.season_index, fingerprint:value.ranking_fingerprint}
 }
+
+export const MATCH_DETAILS_LIMIT = 8
+export const MATCH_RALLIES_LIMIT = 50
+
+export type SavedMatchDetail = {
+  match_id: string; season_index: number; week: number
+  player_a_id: string; player_b_id: string; winner_player_id: string
+  sets_a: number; sets_b: number; termination_reason: string
+  rally_offset: number; next_rally_offset: number | null; rally_count: number
+  rallies: {index: number; set: number; winner_player_id: string | null; points_a: number; points_b: number;
+    call: string; event_hash: string}[]
+}
+
+function matchDetail(value: unknown, matchId: string, offset: number): value is SavedMatchDetail {
+  if (!record(value) || value.match_id !== matchId || !int(value.season_index) || !int(value.week,1)
+    || !string(value.player_a_id) || !string(value.player_b_id) || value.player_a_id === value.player_b_id
+    || !string(value.winner_player_id) || ![value.player_a_id,value.player_b_id].includes(value.winner_player_id)
+    || !int(value.sets_a) || !int(value.sets_b) || !string(value.termination_reason) || value.rally_offset !== offset
+    || !int(value.rally_count,1) || !Array.isArray(value.rallies)
+    || value.rallies.length !== Math.min(MATCH_RALLIES_LIMIT,value.rally_count - offset)
+    || value.next_rally_offset !== (offset + value.rallies.length < value.rally_count ? offset + value.rallies.length : null)) {
+    return false
+  }
+  return value.rallies.every((event,i) => record(event) && event.index === offset+i+1 && int(event.set,1)
+    && (event.winner_player_id === null || event.winner_player_id === value.player_a_id || event.winner_player_id === value.player_b_id)
+    && int(event.points_a) && int(event.points_b) && string(event.call) && digest(event.event_hash))
+}
+
+export async function inspectSavedMatchDetails(view: TourView, row: ManagedSavedRow, ids: string[],
+  signal: AbortSignal, offset=0): Promise<SavedMatchDetail[]> {
+  if (ids.length < 1 || ids.length > MATCH_DETAILS_LIMIT || new Set(ids).size !== ids.length || (offset && ids.length !== 1)) {
+    throw new Error('Invalid Saved match selection')
+  }
+  const params = new URLSearchParams()
+  ids.forEach(id => params.append('match_id', id))
+  if (offset > 0) params.set('rally_offset',String(offset))
+  const {value} = await managedRequestWithHeaders(path(view,row,'match-details') + '?' + params, undefined, signal)
+  if (!record(value) || value.schema_version !== 'gen2_managed_saved_match_details.v1' || value.run_id !== view.run_id
+    || value.branch_id !== view.branch_id || value.revision_id !== row.revision_id || value.root !== row.root
+    || !Array.isArray(value.matches) || value.matches.length !== ids.length
+    || !value.matches.every((match,i) => matchDetail(match,ids[i],offset))) {
+    throw new Error('Invalid Saved match detail')
+  }
+  return value.matches as SavedMatchDetail[]
+}

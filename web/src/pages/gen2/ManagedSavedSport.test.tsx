@@ -1,0 +1,93 @@
+import { cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, expect, it, vi } from 'vitest'
+
+import type {TourView} from '../../api/calendarTour'
+import type {ManagedSavedRow} from '../../api/gen2ManagedTour'
+import {LanguageProvider} from '../../i18n/LanguageContext'
+import {ManagedSavedSport} from './ManagedSavedSport'
+
+const view = {run_id:'run',branch_id:'branch'} as TourView
+const row = {revision_id:'saved',root:'a'.repeat(64)} as ManagedSavedRow
+const envelope = {run_id:view.run_id,branch_id:view.branch_id,revision_id:row.revision_id,root:row.root}
+const matches = Array.from({length:9},(_,i) => ({
+  match_id:'tour:match:' + (i+1), player_a_id:'a', player_a_name:'First ' + (i+1),
+  player_b_id:'b', player_b_name:'Second ' + (i+1), winner_player_id:'a', winner_player_name:'First ' + (i+1), rally_count:51,
+}))
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+  vi.unstubAllGlobals()
+})
+
+function mockSeason(wrongRoot=false) {
+  const network = vi.fn((path:string, init?:RequestInit) => {
+    expect(init?.method ?? 'GET').toBe('GET')
+    const url = new URL(path,'http://127.0.0.1')
+    expect(url.pathname.startsWith('/admin/gen2/runs/run/branches/branch/calendar-tour/saved-revisions/saved/')).toBe(true)
+    const params = url.searchParams
+    let response: unknown
+    if (url.pathname.endsWith('/sport-history')) {
+      const kind = params.get('kind')
+      const data = kind === 'editions'
+        ? [{edition_id:'test-edition',name:'Test edition',season_index:0,week:4,confirmed:true}]
+        : matches
+      response = {
+        ...envelope, schema_version:'gen2_managed_saved_sport_history.v1', kind, edition_id:params.get('edition_id'),
+        player_id:null, offset:0, next_offset:null, total_rows:data.length, rows:data,
+      }
+    } else {
+      expect(url.pathname.endsWith('/match-details')).toBe(true)
+      const offset = Number(params.get('rally_offset') ?? 0)
+      response = {
+        ...envelope, root:wrongRoot ? 'f'.repeat(64) : envelope.root, schema_version:'gen2_managed_saved_match_details.v1',
+        matches:params.getAll('match_id').map(mid => ({
+          ...matches.find(m => m.match_id === mid), season_index:0, week:4, sets_a:3, sets_b:0, termination_reason:'COMPLETED',
+          rally_offset:offset, next_rally_offset:offset ? null : 50, rallies:Array.from({length:offset ? 1 : 50}, (_,i) => ({
+            index:offset+i+1, set:1, winner_player_id:'a', points_a:1, points_b:0, call:'POINT_AWARDED',
+            event_hash:i.toString(16).padStart(64,'0'),
+          })),
+        })),
+      }
+    }
+    return new Response(JSON.stringify(response),{headers:{'Content-Type':'application/json'}})
+  })
+  vi.stubGlobal('fetch',network)
+  localStorage.setItem('squash-engine-language-v1','en')
+  render(<LanguageProvider><ManagedSavedSport view={view} row={row} locked={false}/></LanguageProvider>)
+  return network
+}
+
+it('loads selected Saved matches in one bounded GET and pages one match without dropping its siblings', async () => {
+  const network = mockSeason()
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button',{name:'Saved tournaments'}))
+  await user.click(await screen.findByRole('button',{name:'Confirmed matches'}))
+  const boxes = await screen.findAllByRole('checkbox')
+  for (const box of boxes.slice(0,8)) await user.click(box)
+  expect(boxes[8]).toBeDisabled()
+  await user.click(screen.getByRole('button',{name:'Load selected match details (8/8)'}))
+  expect(await screen.findAllByRole('table')).toHaveLength(8)
+  const detail = network.mock.calls.filter(([url]) => url.includes('/match-details'))
+  expect(detail).toHaveLength(1)
+  expect(new URL(detail[0][0],'http://127.0.0.1').searchParams.getAll('match_id')).toEqual(matches.slice(0,8).map(m => m.match_id))
+  await user.click(screen.getAllByRole('button',{name:'Next rallies'})[0])
+  const firstTable = screen.getAllByRole('table')[0]
+  expect(await within(firstTable).findByRole('cell',{name:'51'})).toBeInTheDocument()
+  expect(screen.getAllByRole('table')).toHaveLength(8)
+  await user.click(screen.getByRole('button',{name:'Previous rallies'}))
+  expect(await within(firstTable).findByRole('cell',{name:'50'})).toBeInTheDocument()
+  await user.click(screen.getByRole('button',{name:'Saved tournaments'}))
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+})
+
+it('rejects match details from a different selected Saved root before rendering rallies', async () => {
+  mockSeason(true)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button',{name:'Saved tournaments'}))
+  await user.click(await screen.findByRole('button',{name:'Confirmed matches'}))
+  await user.click((await screen.findAllByRole('checkbox'))[0])
+  await user.click(screen.getByRole('button',{name:'Load selected match details (1/8)'}))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved match detail')
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+})

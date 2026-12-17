@@ -1,6 +1,8 @@
 """Read-only real HTTP reopens one signed snapshot and pages without recomputing sport."""
 
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlencode
 
 from tests.support.gen2_http import run_cli, save_request
 from tests.support.gen2_managed import call, create, route, serve_managed
@@ -44,7 +46,9 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         })
         _change(client, url, "w3", "transition")
         _change(client, url, "w4", "transition")
-        for slot in range(1, 5):
+        first_slot = _change(client, url, "slot-1", "next-slot")
+        first_slot_id = first_slot["saved_head_revision_id"]
+        for slot in range(2, 5):
             _change(client, url, f"slot-{slot}", "next-slot")
         _change(client, url, "confirm", "confirm-result", edition_id=EDITION)
         state = _change(client, url, "w5", "transition")
@@ -82,6 +86,34 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         assert Counter(m["match_id"] for m in matches) == Counter(
             m["match_id"] for m in state["edition_evidence"][EDITION]["matches"]
         )
+        by_match = {m["match_id"]: m for m in matches}
+        first_id = next(m["match_id"] for m in matches if m["slot"] == 1)
+        later_id = max((m for m in matches if m["slot"] > 1), key=lambda m: m["rally_count"])["match_id"]
+        match_route = "/match-details?"
+        def params(*ids):
+            return match_route + urlencode([("match_id", mid) for mid in ids])
+        batch = read(saved, params(later_id, first_id))
+        assert batch["root"] == later_first["root"] and batch["revision_id"] == final_id
+        assert [m["match_id"] for m in batch["matches"]] == [later_id, first_id]
+        for detail in batch["matches"]:
+            summary = by_match[detail["match_id"]]
+            assert detail["winner_player_id"] == summary["winner_player_id"]
+            assert detail["rally_count"] == summary["rally_count"]
+            assert detail["rallies"] and all(len(r["event_hash"]) == 64 for r in detail["rallies"])
+            assert detail == read(saved, params(detail["match_id"]))["matches"][0]
+        offset = batch["matches"][0]["next_rally_offset"]
+        assert offset == 50
+        page = read(saved, params(later_id) + f"&rally_offset={offset}")["matches"][0]
+        assert page["rallies"][0]["index"] == 51 and page["rally_count"] == batch["matches"][0]["rally_count"]
+        read(saved, params(later_id) + f"&rally_offset={page['rally_count']}", 409)
+        assert read(saved, params(first_id, first_id), 422) == {"detail": "Invalid Saved history page"}
+        read(saved, params(*(f"test-{n}" for n in range(9))), 422)
+        read(saved, params(first_id, later_id) + "&rally_offset=50", 422)
+        old_match = f"{url}/saved-revisions/{first_slot_id}"
+        first_details = read(old_match, params(first_id))["matches"]
+        assert first_details == batch["matches"][1:]
+        read(old_match, params(first_id, later_id), 409)
+        read(early, params(first_id), 409)
         results = read(saved, f"/sport-history?kind=results&edition_id={EDITION}")["rows"]
         expected = state["edition_evidence"][EDITION]["results"]
         assert [{k: v for k, v in row.items() if k != "display_name"} for row in results] == expected
@@ -99,6 +131,27 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         assert individual["rows"][1]["week"] == 4 and individual["rows"][1]["points"] == 0
         read(saved, "/sport-history?kind=player-rankings&player_id=foreign-player", 409)
 
+        snapshot = call(client, "GET", url, 200).headers[POS]
+        proof = call(client, "POST", url + "/fork/preview", 200, snapshot=snapshot, data={
+            "command_id": "match-history-fork", "display_name": "Historický fork", "target_revision_id": first_slot_id,
+        }).json()
+        fork = call(client, "POST", url + "/fork/execute", 201, snapshot=snapshot, data={
+            "command": proof["command"], "expected_preview_fingerprint": proof["preview_fingerprint"],
+            "explicit_confirmation": True,
+        }).json()
+        fork_url = route(fork, "calendar-tour")
+        fork_history = f"{fork_url}/saved-revisions/"
+        assert read(fork_history + first_slot_id, params(first_id))["matches"] == first_details
+        read(fork_history + final_id, params(later_id), 409)
+        fork_snapshot = call(client, "GET", fork_url, 200).headers[POS]
+        restore_at = fork_history + initial["saved_head_revision_id"]
+        restore = read(restore_at, "/restore-preflight")["review"]
+        restored = call(client, "POST", restore_at + "/restore", 201, snapshot=fork_snapshot, data={
+            **restore, "explicit_confirmation": True,
+        }).json()["saved_revision"]["revision_id"]
+        read(fork_history + restored, params(first_id), 409)
+        assert read(fork_history + first_slot_id, params(first_id))["matches"] == first_details
+
         stranger = create(client, "Izolovaná kariéra", "synthetic-w52-w4-v1", "another-tour")
         read(f"{route(stranger, 'calendar-tour')}/saved-revisions/{final_id}", "/ranking", 409)
         assert _change(client, url, "dirty-w6", "transition", save=False)["state"]["week"]["week"] == 6
@@ -106,6 +159,12 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
 
     with serve_managed(root) as (client, _, __):
         assert call(client, "GET", saved + "/ranking?limit=3", 200).json() == later_first
+        assert read(saved, params(later_id, first_id)) == batch
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            parent_read = pool.submit(read, saved, params(later_id, first_id))
+            fork_read = pool.submit(read, fork_history + first_slot_id, params(first_id))
+            assert parent_read.result() == batch
+            assert fork_read.result()["matches"] == first_details
         assert call(client, "GET", saved + f"/sport-history?kind=matches&edition_id={EDITION}", 200).json()["rows"] == matches
         view = call(client, "GET", url, 200)
         assert view.json()["saved"] is False

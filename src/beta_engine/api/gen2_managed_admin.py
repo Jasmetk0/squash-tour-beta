@@ -14,7 +14,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from beta_engine.api import gen2_managed_fork as managed_fork
 from beta_engine.api.gen2_admin import create_gen2_admin_app
 from beta_engine.api.gen2_managed_history import (
+    read_match_options,
     read_options,
+    saved_match_details,
     saved_ranking,
     saved_sport_history,
 )
@@ -37,7 +39,7 @@ BRANCH_PREFIX = "/admin/gen2/runs/{run_id}/branches/{branch_id}"
 BASE = "/admin/gen2"
 SNAPSHOT = "X-Gen2-Managed-Snapshot"
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
-READ_TOUR = re.compile(rf"/calendar-tour(?:/edition-drafts|/saved-revisions(?:/{ID}(?:/restore-preflight|/ranking|/sport-history)?)?)?")
+READ_TOUR = re.compile(rf"/calendar-tour(?:/edition-drafts|/saved-revisions(?:/{ID}(?:/restore-preflight|/ranking|/sport-history|/match-details)?)?)?")
 WRITE_TOUR = re.compile(
     rf"/calendar-tour/(?:preview|execute|save|(?:fork|edition-drafts)/(?:preview|execute)|saved-revisions/{ID}/restore)"
 )
@@ -274,15 +276,18 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
                     child.state.manual._check()
                 if tour:
                     position = tour_position(child)
-                    historical = re.fullmatch(rf"/calendar-tour/saved-revisions/({ID})/(ranking|sport-history)", suffix)
+                    historical = re.fullmatch(rf"/calendar-tour/saved-revisions/({ID})/(ranking|sport-history|match-details)", suffix)
                     if method == "GET" and historical:
-                        sport = historical[2] == "sport-history"
+                        kind = historical[2]
+                        params = Request(scope).query_params
                         try:
-                            options = read_options(Request(scope).query_params, view=sport)
+                            options = (read_match_options(params) if kind == "match-details"
+                                       else read_options(params, view=kind == "sport-history"))
                         except ValueError:
                             return await JSONResponse({"detail": "Invalid Saved history page"}, status_code=422)(
                                 scope, receive, send)
-                        project = saved_sport_history if sport else saved_ranking
+                        project = {"sport-history": saved_sport_history, "ranking": saved_ranking,
+                                   "match-details": saved_match_details}[kind]
                         value = project(child.state.gen2, historical[1], **options)
                         return await JSONResponse(value, headers={SNAPSHOT: position})(scope, receive, send)
                     if suffix in MANAGED_FORK_ROUTES:

@@ -267,6 +267,22 @@ try {
           const history = document.querySelector('[aria-label="Saved sporting history"]')
           return history?.querySelectorAll('li').length === 9 && history?.querySelector('h4')?.textContent === 'Confirmed matches'
         }), 20000)
+        assert.equal(await expr(() => {
+          const history = document.querySelector('[aria-label="Saved sporting history"]')
+          const selected = [...history.querySelectorAll('input[type="checkbox"]')].slice(0,2)
+          selected.forEach(input => input.click())
+          return selected.length
+        }), 2)
+        await click('button', 'Load selected match details (2/8)')
+        await browser.until('two bounded Saved rally pages', () => expr(() => {
+          const history = document.querySelector('[aria-label="Saved sporting history"]')
+          const pages = [...history.querySelectorAll('article table')]
+          return pages.length === 2 && pages.every(table => {
+            const rows = table.querySelectorAll('tbody tr')
+            return table.querySelector('caption')?.textContent?.startsWith('Saved match rallies')
+              && rows.length > 0 && rows.length <= 50 && rows[0].cells[0].textContent === '1'
+          })
+        }), 20000)
         await click('button', 'Saved tournaments')
         await click('button', 'Confirmed results and points')
         await browser.until('Saved title', () => expr(() => {

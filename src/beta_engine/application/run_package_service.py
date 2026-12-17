@@ -16,12 +16,11 @@ from beta_engine.domain.run_containers import (
 from beta_engine.domain.run_packages import (
     AppliedPackageVersion,
     CanonicalPackageDocument,
-    PackageEntity,
     PackagePreview,
-    RunPackageEntity,
     RunPackageState,
     canonical_hash,
-    entity_content_fingerprint,
+    package_entity_baseline as _baseline,
+    package_entity_snapshot,
 )
 from beta_engine.domain.run_revisions import (
     DIRTY_WORKING_DRAFT_STATUS,
@@ -47,33 +46,6 @@ class RunPackageConflictError(ValueError):
 
 class RunPackageNotFoundError(ValueError):
     pass
-
-
-def _baseline(entity: PackageEntity) -> str:
-    return entity_content_fingerprint(
-        entity_kind=entity.entity_kind,
-        entity_schema_version=entity.entity_schema_version,
-        scope=entity.scope,
-        payload=entity.payload,
-        references=entity.references,
-    )
-
-
-def package_entity_snapshot(leaf, entity, source_fingerprint, run_local_id):
-    """Freeze the same identity and source baseline in every Run store."""
-    return RunPackageEntity(
-        run_local_id=run_local_id,
-        source_package_id=leaf.package_id,
-        source_package_version=leaf.source_version,
-        source_package_fingerprint=source_fingerprint,
-        source_entity_id=entity.source_entity_id,
-        entity_kind=entity.entity_kind,
-        entity_schema_version=entity.entity_schema_version,
-        scope=entity.scope,
-        payload=entity.payload,
-        source_baseline_fingerprint=_baseline(entity),
-        references=entity.references,
-    )
 
 
 def _document_receipt_evidence(document: CanonicalPackageDocument) -> dict[str, object]:

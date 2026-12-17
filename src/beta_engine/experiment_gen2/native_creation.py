@@ -21,7 +21,6 @@ from beta_engine.application.run_calendar_initial_pool_preview_service import (
     RunCalendarInitialPoolPreviewRequest,
     RunCalendarInitialPoolPreviewService,
 )
-from beta_engine.application.run_package_service import package_entity_snapshot
 from beta_engine.application.world_package_registry_service import (
     WorldPackageRegistryService,
 )
@@ -47,6 +46,7 @@ from beta_engine.domain.run_packages import (
     PackageType,
     RunPackageState,
     canonical_hash,
+    package_entity_snapshot,
 )
 from beta_engine.domain.run_revisions import initial_saved_revision_payload
 from beta_engine.domain.tournaments.calendar_global_slots import (

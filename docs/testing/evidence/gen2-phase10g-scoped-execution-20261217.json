@@ -1,0 +1,136 @@
+{
+  "verified_plan": {
+    "mode": "plan",
+    "partition": null,
+    "plan_sha256": "cece3fc5c9eb46536e1d8002e73bfd61b9873baac8e5ad31bf760f9b6d5b560c",
+    "selected": 5779,
+    "case_sha256": "9dba0b0f05394dc3d9fffb0e9ecfc414e0c67aedb6355968d01950331366fd11",
+    "fixture_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "phase_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "phase_counts": {},
+    "collection_seconds": 60.54293204099997,
+    "pytest_wall_seconds": 62.386790824999935,
+    "usage": {
+      "process": {
+        "ru_utime": 61.834532,
+        "ru_stime": 0.9299339999999999,
+        "ru_maxrss": 375588,
+        "ru_inblock": 16016,
+        "ru_oublock": 0
+      },
+      "waited_children": {
+        "ru_utime": 0.055230999999999995,
+        "ru_stime": 0.120194,
+        "ru_maxrss": 375588,
+        "ru_inblock": 0,
+        "ru_oublock": 0
+      }
+    }
+  },
+  "initial_shared_w52_reference": {
+    "status": "interrupted",
+    "exit_code": 137,
+    "signal": "SIGKILL",
+    "visible_completed_progress_marks": 6,
+    "completed_local_report": false,
+    "nearest_host_available_memory_mib": 1339,
+    "cause_verified": false
+  },
+  "initial_shared_w52_scoped": {
+    "status": "not_started",
+    "reason": "reference arm interrupted"
+  },
+  "coordinated_retry": {
+    "reference": {
+      "mode": "reference",
+      "partition": null,
+      "plan_sha256": "cece3fc5c9eb46536e1d8002e73bfd61b9873baac8e5ad31bf760f9b6d5b560c",
+      "selected": 7,
+      "case_sha256": "1db59972c1f8de5e7230046b732abefcbb82810c800b34d429ee42902a3accd0",
+      "fixture_sha256": "912127bfff353dfeab76138925a26bd35c4cec1df22a165e8c84cd3aacfed596",
+      "phase_sha256": "2ad582976ee7d976c6beec9fefc348afdf99d2522889d63edf0a153362710de7",
+      "phase_counts": {
+        "setup:passed": 7,
+        "call:passed": 7,
+        "teardown:passed": 7
+      },
+      "collection_seconds": 60.53634474499995,
+      "pytest_wall_seconds": 144.96491985900002,
+      "usage": {
+        "process": {
+          "ru_utime": 141.426548,
+          "ru_stime": 3.056333,
+          "ru_maxrss": 678856,
+          "ru_inblock": 8440,
+          "ru_oublock": 0
+        },
+        "waited_children": {
+          "ru_utime": 0.134037,
+          "ru_stime": 0.13111899999999999,
+          "ru_maxrss": 678856,
+          "ru_inblock": 0,
+          "ru_oublock": 0
+        }
+      }
+    },
+    "scoped": {
+      "mode": "scoped",
+      "partition": null,
+      "plan_sha256": "cece3fc5c9eb46536e1d8002e73bfd61b9873baac8e5ad31bf760f9b6d5b560c",
+      "selected": 7,
+      "case_sha256": "1db59972c1f8de5e7230046b732abefcbb82810c800b34d429ee42902a3accd0",
+      "fixture_sha256": "912127bfff353dfeab76138925a26bd35c4cec1df22a165e8c84cd3aacfed596",
+      "phase_sha256": "2ad582976ee7d976c6beec9fefc348afdf99d2522889d63edf0a153362710de7",
+      "phase_counts": {
+        "setup:passed": 7,
+        "call:passed": 7,
+        "teardown:passed": 7
+      },
+      "collection_seconds": 6.86627343400005,
+      "pytest_wall_seconds": 84.29333960700001,
+      "usage": {
+        "process": {
+          "ru_utime": 81.534373,
+          "ru_stime": 2.649804,
+          "ru_maxrss": 564788,
+          "ru_inblock": 8,
+          "ru_oublock": 0
+        },
+        "waited_children": {
+          "ru_utime": 0.15304099999999998,
+          "ru_stime": 0.193656,
+          "ru_maxrss": 564788,
+          "ru_inblock": 64,
+          "ru_oublock": 0
+        }
+      }
+    },
+    "comparison": {
+      "scope": "local execution comparison, not CI attestation",
+      "selected": 7,
+      "plan_sha256": "cece3fc5c9eb46536e1d8002e73bfd61b9873baac8e5ad31bf760f9b6d5b560c",
+      "case_sha256": "1db59972c1f8de5e7230046b732abefcbb82810c800b34d429ee42902a3accd0",
+      "fixture_sha256": "912127bfff353dfeab76138925a26bd35c4cec1df22a165e8c84cd3aacfed596",
+      "phase_sha256": "2ad582976ee7d976c6beec9fefc348afdf99d2522889d63edf0a153362710de7",
+      "reference": {
+        "arms": 1,
+        "collection_median_seconds": 60.53634474499995,
+        "pytest_wall_median_seconds": 144.96491985900002,
+        "post_collection_remainder_median_seconds": 84.42857511400007
+      },
+      "scoped": {
+        "arms": 1,
+        "collection_median_seconds": 6.86627343400005,
+        "pytest_wall_median_seconds": 84.29333960700001,
+        "post_collection_remainder_median_seconds": 77.42706617299996
+      },
+      "observed_wall_ratio": 1.719767190799042
+    },
+    "host_available_memory_before_reference_kib": 3849040,
+    "host_available_memory_before_scoped_kib": 4264920,
+    "aggregate_oom_kill_before_after": [
+      3,
+      3
+    ]
+  }
+}

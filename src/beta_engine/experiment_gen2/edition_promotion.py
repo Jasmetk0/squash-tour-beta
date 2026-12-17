@@ -142,7 +142,11 @@ def inspect(runtime, working, saved):
             state = "save_draft_before_review"
         else:
             state = "ready_to_schedule"
-    from beta_engine.experiment_gen2.native_qmain import ADOPT_V2, PADDED_ADOPT, PADDED_KIND
+    from beta_engine.experiment_gen2.native_qmain import (
+        ADOPT_V2,
+        PADDED_ADOPT,
+        PADDED_KIND,
+    )
 
     return {
         "state": state, "source_fingerprint": fingerprint,

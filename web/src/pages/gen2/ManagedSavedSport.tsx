@@ -116,6 +116,9 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
         return <article key={match.match_id}>
           <h5>{left} {match.sets_a} : {match.sets_b} {right}</h5>
           <p>S{match.season_index + 1} · W{match.week} · {match.rally_count} {cs ? 'výměn' : 'rallies'}</p>
+          {match.games.length > 0 && <ul aria-label={cs ? 'Výsledky her' : 'Game scores'}>
+            {match.games.map(game => <li key={game.number}>{cs ? 'Hra' : 'Game'} {game.number}: {game.points_a} : {game.points_b}{game.ended_by_retirement && (cs ? ' (skreč)' : ' (retirement)')}</li>)}
+          </ul>}
           <table>
             <caption>{cs ? 'Uložené výměny zápasu' : 'Saved match rallies'}: {left} : {right}</caption>
             <thead><tr><th scope="col">#</th><th scope="col">{cs ? 'Set' : 'Game'}</th>

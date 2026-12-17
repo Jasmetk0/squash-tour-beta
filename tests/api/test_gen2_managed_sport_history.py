@@ -101,6 +101,9 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
             assert detail["rally_count"] == summary["rally_count"]
             assert detail["rallies"] and all(len(r["event_hash"]) == 64 for r in detail["rallies"])
             assert detail == read(saved, params(detail["match_id"]))["matches"][0]
+            assert [g["number"] for g in detail["games"]] == list(range(1, len(detail["games"]) + 1))
+            assert sum(g["points_a"] > g["points_b"] for g in detail["games"]) == detail["sets_a"]
+            assert sum(g["points_a"] < g["points_b"] for g in detail["games"]) == detail["sets_b"]
         offset = batch["matches"][0]["next_rally_offset"]
         assert offset == 50
         page = read(saved, params(later_id) + f"&rally_offset={offset}")["matches"][0]

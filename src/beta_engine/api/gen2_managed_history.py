@@ -251,6 +251,15 @@ def _match_detail(match, rally_offset):
         "winner_player_id": result.winner_player_id,
         "sets_a": result.sets_won.get(result.player_a_id, 0),
         "sets_b": result.sets_won.get(result.player_b_id, 0),
+        "games": [
+            {
+                "number": game.set_number,
+                "ended_by_retirement": game.ended_by_retirement,
+                "points_a": game.winner_games if game.winner_player_id == result.player_a_id else game.loser_games,
+                "points_b": game.winner_games if game.winner_player_id == result.player_b_id else game.loser_games,
+            }
+            for game in result.sets
+        ],
         "termination_reason": result.termination_reason,
         "rally_offset": page["offset"],
         "next_rally_offset": page["next_offset"],

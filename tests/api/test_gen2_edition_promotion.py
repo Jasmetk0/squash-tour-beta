@@ -3,9 +3,13 @@ from copy import deepcopy
 
 import pytest
 
-from tests.api.test_gen2_edition_drafts import apply, draft_view, header, review
 from beta_engine.experiment_gen2.managed_profiles import PADDED_DRAW, REVIEWED, package
-from tests.support.gen2_native_qmain import CompositionCase, PaddedCompositionCase, published_professionals
+from tests.api.test_gen2_edition_drafts import apply, draft_view, header, review
+from tests.support.gen2_native_qmain import (
+    CompositionCase,
+    PaddedCompositionCase,
+    published_professionals,
+)
 
 PROMOTE = "native_edition_draft_promotion.v1"
 

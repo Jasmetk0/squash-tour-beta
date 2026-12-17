@@ -19,8 +19,10 @@ from beta_engine.domain.run_packages import (
     PackagePreview,
     RunPackageState,
     canonical_hash,
-    package_entity_baseline as _baseline,
     package_entity_snapshot,
+)
+from beta_engine.domain.run_packages import (
+    package_entity_baseline as _baseline,
 )
 from beta_engine.domain.run_revisions import (
     DIRTY_WORKING_DRAFT_STATUS,

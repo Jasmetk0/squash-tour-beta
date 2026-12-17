@@ -79,6 +79,7 @@ export type SavedMatchDetail = {
   match_id: string; season_index: number; week: number
   player_a_id: string; player_b_id: string; winner_player_id: string
   sets_a: number; sets_b: number; termination_reason: string
+  games: {number: number; points_a: number; points_b: number; ended_by_retirement: boolean}[]
   rally_offset: number; next_rally_offset: number | null; rally_count: number
   rallies: {index: number; set: number; winner_player_id: string | null; points_a: number; points_b: number;
     call: string; event_hash: string}[]
@@ -89,6 +90,8 @@ function matchDetail(value: unknown, matchId: string, offset: number): value is 
     || !string(value.player_a_id) || !string(value.player_b_id) || value.player_a_id === value.player_b_id
     || !string(value.winner_player_id) || ![value.player_a_id,value.player_b_id].includes(value.winner_player_id)
     || !int(value.sets_a) || !int(value.sets_b) || !string(value.termination_reason) || value.rally_offset !== offset
+    || !Array.isArray(value.games) || !value.games.every((game,i) => record(game)
+      && game.number === i+1 && int(game.points_a) && int(game.points_b) && typeof game.ended_by_retirement === 'boolean')
     || !int(value.rally_count,1) || !Array.isArray(value.rallies)
     || value.rallies.length !== Math.min(MATCH_RALLIES_LIMIT,value.rally_count - offset)
     || value.next_rally_offset !== (offset + value.rallies.length < value.rally_count ? offset + value.rallies.length : null)) {

@@ -43,7 +43,7 @@ function mockSeason(wrongRoot=false) {
         ...envelope, root:wrongRoot ? 'f'.repeat(64) : envelope.root, schema_version:'gen2_managed_saved_match_details.v1',
         matches:params.getAll('match_id').map(mid => ({
           ...matches.find(m => m.match_id === mid), season_index:0, week:4, sets_a:3, sets_b:0, termination_reason:'COMPLETED',
-          rally_offset:offset, next_rally_offset:offset ? null : 50, rallies:Array.from({length:offset ? 1 : 50}, (_,i) => ({
+          games:[{number:1,points_a:11,points_b:7,ended_by_retirement:false}], rally_offset:offset, next_rally_offset:offset ? null : 50, rallies:Array.from({length:offset ? 1 : 50}, (_,i) => ({
             index:offset+i+1, set:1, winner_player_id:'a', points_a:1, points_b:0, call:'POINT_AWARDED',
             event_hash:i.toString(16).padStart(64,'0'),
           })),
@@ -68,6 +68,7 @@ it('loads selected Saved matches in one bounded GET and pages one match without 
   expect(boxes[8]).toBeDisabled()
   await user.click(screen.getByRole('button',{name:'Load selected match details (8/8)'}))
   expect(await screen.findAllByRole('table')).toHaveLength(8)
+  expect(screen.getAllByText('Game 1: 11 : 7')).toHaveLength(8)
   const detail = network.mock.calls.filter(([url]) => url.includes('/match-details'))
   expect(detail).toHaveLength(1)
   expect(new URL(detail[0][0],'http://127.0.0.1').searchParams.getAll('match_id')).toEqual(matches.slice(0,8).map(m => m.match_id))

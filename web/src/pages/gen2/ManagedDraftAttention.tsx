@@ -70,7 +70,8 @@ export function ManagedDraftAttention({drafts, cs, locked, repair}: {
           </span>{' '}
           <DraftFindingDetails finding={finding} cs={cs} />
           {action && <button type="button" disabled={locked} onClick={action}>
-            {cs ? 'Opravit' : 'Repair'} {finding.field} · {draft.name}
+            {finding.classification === 'optional_unknown' ? (cs ? 'Doplnit' : 'Fill in') : (cs ? 'Opravit' : 'Repair')}
+            {' '}{finding.field} · {draft.name}
           </button>}
         </li>
       })}</ul>

@@ -1,67 +1,21 @@
 """Internal Gen II handoff from an ordinary Gen I native Run, over real HTTP and SQLite."""
 
-from contextlib import contextmanager
 import hashlib
 import json
 import os
 import stat
 import subprocess
 import sys
-import time
 
 import pytest
 
 from tests.api.test_calendar_global_slots import copy_database
 from tests.api.test_calendar_tour_flow import command, execute, inspect
-from tests.api.test_saved_revision_history_api import ApiServer, _free_port, _request
+from tests.api.test_saved_revision_history_api import ApiServer, _request
+from tests.support.gen2_http import call, gen2_save, invoke, serve
 
 pytestmark = pytest.mark.smoke
 TOUR = "/admin/runs/run/branches/branch/calendar-tour"
-
-
-def invoke(*args):
-    return [sys.executable, "-m", "beta_engine.experiment_gen2.internal", *map(str, args)]
-
-
-@contextmanager
-def serve(database, *options):
-    port = _free_port()
-    base = f"http://127.0.0.1:{port}"
-    child = subprocess.Popen(invoke("serve", database, "--port", port, *options))
-    try:
-        until = time.monotonic() + 40
-        while time.monotonic() < until and child.poll() is None:
-            try:
-                status, body = _request("GET", base + "/health")
-            except OSError:
-                time.sleep(0.1)
-            else:
-                assert status == 200 and body["status"] == "ok"
-                break
-        else:
-            raise RuntimeError(f"Internal engine failed to start (exit {child.poll()})")
-        yield base, body
-    finally:
-        if child.poll() is None:
-            child.terminate()
-            try:
-                child.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                child.kill()
-                child.wait()
-
-
-def call(method, url, expected, body=None):
-    status, result = _request(method, url, body)
-    assert status == expected, (method, url, status, result)
-    return result
-
-
-def gen2_save(url, view):
-    return call("POST", url + "/save", 201, {
-        "expected_draft_version": view["draft_version"],
-        "expected_calendar_tour_fingerprint": view["tour_fingerprint"],
-    })["saved_revision"]["revision_id"]
 
 
 @pytest.mark.pr_critical

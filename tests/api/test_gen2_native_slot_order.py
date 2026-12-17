@@ -13,24 +13,15 @@ from tests.api.test_calendar_global_slots import copy_database
 from tests.api.test_calendar_tour_flow import command
 from tests.api.test_gen2_admin_restore import _rows
 from tests.api.test_gen2_internal import call, serve
-from tests.api.test_gen2_native_creation import run_cli
-from tests.api.test_gen2_native_sporting import EVENT, _package, _save, _step
+from tests.api.test_gen2_native_sporting import EVENT, _save, _step
+from tests.support.gen2_native import NativeScenario, RankedMain, run_cli
 
 
 def _draw_native_cup(database, source):
-    package = _package()
-    source.write_text(json.dumps(package), encoding="utf-8")
-    args = (
-        "create", database, "--name", "Native slot order", "--world", "official_fax_world",
-        "--players", "8", "--seed", "802", "--year", "2030", "--edition-package", source,
-    )
-    preview = run_cli(*args)
-    assert preview["preview_only"] and not database.exists()
-    created = run_cli(*args, "--confirm", preview["preview_fingerprint"])
-    assert created == {**preview, "preview_only": False, "root": created["root"]}
-    run, branch = created["run_id"], created["branch_id"]
-    owner = ("--run", run, "--branch", branch)
-    route = f"/admin/runs/{run}/branches/{branch}/calendar-tour"
+    scenario = NativeScenario(name="Native slot order", main=RankedMain())
+    career = scenario.create(database, source=source)
+    package = scenario.main.document(scenario.calendar)
+    owner, route = career.owner(), career.route()
     with serve(database, *owner) as (base, health):
         assert health["engine"] == "gen2"
         url = base + route
@@ -48,7 +39,7 @@ def _draw_native_cup(database, source):
         draw = _save(url)
     assert draw["state"]["week"]["week"] == 3
     assert not draw["edition_evidence"].get(EVENT, {}).get("matches")
-    return created["revision_id"], owner, route, draw, entrants
+    return career.root, owner, route, draw, entrants
 
 
 def _request_to_play(url, view, action, name, match_id=None):

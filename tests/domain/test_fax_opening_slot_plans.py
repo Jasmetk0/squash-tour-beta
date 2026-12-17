@@ -94,22 +94,26 @@ def test_terminal_reuse_preserves_owner_duplicates_and_changed_slots(
 def test_frozen_slot_reuse_binds_every_input_and_saved_head(monkeypatch):
     from beta_engine.domain.tournaments import calendar_global_slots as slots
 
-    state, checkpoint, world, lifecycle, health, source = (object() for _ in range(6))
-    kwargs = dict(world=world, lifecycle=lifecycle, health=health, source=source, head="saved")
-    calls = []
+    fields = ("state", "checkpoint", "world", "lifecycle", "health", "source")
+    inputs = {key: (key,) for key in fields}
+    inputs["head"] = "saved"
+    builds = []
 
-    def build(state, checkpoint, **inputs):
-        calls.append((state, checkpoint, inputs))
-        return object()
+    def build(state, checkpoint, **kwargs):
+        result = object()
+        builds.append(result)
+        return result
 
     monkeypatch.setattr(slots, "_freeze_slot", build)
-    with slots.global_replay_projection_scope():
-        original = slots.freeze_slot(state, checkpoint, **kwargs)
-        assert slots.freeze_slot(state, checkpoint, **kwargs) is original
-        assert slots.freeze_slot(object(), checkpoint, **kwargs) is not original
-        assert slots.freeze_slot(state, object(), **kwargs) is not original
-        for key in ("world", "lifecycle", "health", "source", "head"):
-            candidate = {**kwargs, key: "other-head" if key == "head" else object()}
-            assert slots.freeze_slot(state, checkpoint, **candidate) is not original
-    assert len(calls) == 8
-    assert slots.freeze_slot(state, checkpoint, **kwargs) is not original
+    for key in inputs:
+        # The cache holds only the last slot. Prime it again before each
+        # single change, using equal but distinct objects for identity keys.
+        candidate = {**inputs, key: "other-head" if key == "head" else (key,)}
+        with slots.global_replay_projection_scope():
+            original = slots.freeze_slot(**inputs)
+            assert slots.freeze_slot(**inputs) is original
+            changed = slots.freeze_slot(**candidate)
+            assert changed is not original, key
+            assert slots.freeze_slot(**candidate) is changed, key
+        assert slots.freeze_slot(**candidate) is not changed, key
+    assert len(builds) == 3 * len(inputs)

@@ -180,6 +180,14 @@ def command_for(view, choice, seed, ordinal):
             "expected_tour_fingerprint": view["tour_fingerprint"]}
 
 
+def underfilled_editions(view):
+    old = view.get("auto_entry_result", {})
+    if old.get("outcome") == "insufficient_applications":
+        return [old["edition_id"]]
+    return [entry["edition_id"] for entry in view.get("entry_portfolio", {}).get("edition_lists", ())
+            if entry["draw_outcome"] == "insufficient_applications"]
+
+
 def run(tour, policy):
     report = {"run_id": tour.run_id, "branch_id": tour.branch_id, "saved_head": policy.expected_head,
               "steps": [], "ordinal": None}
@@ -198,8 +206,8 @@ def run(tour, policy):
                 raise Stop("target_outside_calendar")
             if ordinal >= policy.target_ordinal:
                 raise Stop("target_reached" if ordinal == policy.target_ordinal else "target_passed")
-            if view.get("auto_entry_result", {}).get("outcome") == "insufficient_applications":
-                raise Stop("entry_underfilled", edition_id=view["auto_entry_result"]["edition_id"])
+            if underfilled := underfilled_editions(view):
+                raise Stop("entry_underfilled", edition_ids=underfilled)
             if len(report["steps"]) >= policy.max_steps:
                 raise Stop("step_budget")
             choice = select(view, ordinal=ordinal, last_week=last_week, confirm_results=policy.confirm_results)
@@ -236,7 +244,7 @@ def run(tour, policy):
             if snapshot != saved_position:
                 raise Stop("saved_position_changed")
             if execution.get("entry", {}).get("outcome") == "insufficient_applications":
-                raise Stop("entry_underfilled", edition_id=execution["entry"]["edition_id"])
+                raise Stop("entry_underfilled", edition_ids=[execution["entry"]["edition_id"]])
     except Stop as stop:
         return {**report, "reason": stop.reason, **stop.details}
     except (AttributeError, KeyError, TypeError, ValueError):

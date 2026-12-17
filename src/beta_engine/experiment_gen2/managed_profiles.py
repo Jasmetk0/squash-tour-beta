@@ -40,6 +40,7 @@ SECOND_DRAW = "synthetic-w52-two-round-q-v1"
 PADDED_DRAW = "synthetic-w52-padded-qmain-v1"
 CAMPAIGN = "synthetic-w52-reviewed-campaign-v1"
 AUTO_ENTRY = "synthetic-w52-auto-entry-v1"
+ENTRY_PORTFOLIO = "synthetic-w52-entry-portfolio-v1"
 CAMPAIGN_SCOPE = "native_qmain_reviewed_campaign.v1"
 PLAN_PREFIX = "synthetic-w52-plan-v1-"
 EXTENDED_PLAN_PREFIX = "synthetic-w52-plan-v2-"
@@ -70,6 +71,7 @@ class ReviewedTourProfile:
     input_version: int = 2
     campaign_windows: tuple[tuple[int, bool], ...] = ()
     auto_entry: bool = False
+    entry_portfolio: bool = False
 
     @property
     def campaign(self):
@@ -82,6 +84,13 @@ class ReviewedTourProfile:
         )
 
     def capability(self):
+        if self.entry_portfolio:
+            document = package(self)
+            return {"id": self.key, "kind": "tour", "label": self.label, "edition_id": self.edition_id,
+                    "auto_entry": True, "entry_portfolio": True, "cli_only": True,
+                    "source_fingerprint": document.source_fingerprint,
+                    "edition_portfolio": [{"edition_id": edition.source_entity_id, "label": edition.payload["name"]}
+                                          for edition in document.entities]}
         if self.auto_entry:
             return {"id": self.key, "kind": "tour", "label": self.label, "edition_id": self.edition_id,
                     "auto_entry": True, "source_fingerprint": package(self).source_fingerprint}
@@ -141,9 +150,21 @@ REVIEWED[AUTO_ENTRY] = replace(
 )
 
 
+# Separate exact-profile admission; not listed as a browser creation choice
+# before the managed frontend supports portfolio slot commands.
+PORTFOLIO_PROFILE = replace(
+    REVIEWED[AUTO_ENTRY], key=ENTRY_PORTFOLIO, label="Synthetic W52 automatic two-Edition Entry portfolio",
+    edition_id="entry-portfolio", entry_portfolio=True,
+)
+
+
 def package(profile=None):
     if profile is None:
         profile = REVIEWED[TOUR]
+    if profile.entry_portfolio:
+        from beta_engine.experiment_gen2.native_entry_portfolio import reviewed_package
+
+        return reviewed_package(profile.clock)
     if profile.auto_entry:
         from beta_engine.experiment_gen2.native_auto_entry import reviewed_package
 
@@ -211,6 +232,8 @@ PROFILES = (
 
 def resolve_profile(key):
     """Resolve immutable catalogue keys, never a package path or custom rules."""
+    if key == ENTRY_PORTFOLIO:
+        return PORTFOLIO_PROFILE
     static = REVIEWED.get(key) if isinstance(key, str) else None
     if static is not None:
         return static

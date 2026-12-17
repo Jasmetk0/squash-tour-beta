@@ -223,16 +223,21 @@ def _projection(runtime, identity, record, profile, perception, rng_seed, week):
     return projected_engine_player(projected), canonical_hash(observed.model_dump(mode="json"))
 
 
-def _applications(runtime, spec, life, stage, excluded):
+def _countries(runtime, event):
     package = load_saved_run_package_state(runtime.payload, run_id=runtime.run_id, branch_id=runtime.branch_id)
     countries = {c.code: c for c in WorldPackageRunAdapter.project_countries(
         package, package_id=runtime.world.world_package_id,
     ).countries}
-    event = spec.source_event()
     if event.host_country not in countries:
         raise ValueError("Automatic Entry requires the owned saved host Country")
     if countries[event.host_country].region != event.region:
         raise ValueError(f"Automatic Entry host region must match the owned saved Country: {countries[event.host_country].region}")
+    return countries
+
+
+def _applications(runtime, spec, life, stage, excluded):
+    event = spec.source_event()
+    countries = _countries(runtime, event)
     templates = entry_template_from_event_snapshot(event)
     engine = EntryEngine(DeterministicRng(spec.seed), spec.tuning)
     date = life.week.calendar_position

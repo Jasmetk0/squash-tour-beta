@@ -1,5 +1,6 @@
 """Master v87 Turn Pro model v2: a prospect decides from its own imperfect self-view."""
 
+import hashlib
 import json
 import math
 from statistics import mean, pstdev
@@ -69,6 +70,32 @@ def test_perception_is_deterministic_persistent_and_order_free():
     assert abs(later.perceived_overall - first.perceived_overall) < 4 * 1.4 * 2.0 * 2
     with pytest.raises(ValueError, match="not modelled yet"):
         perceive(financial_level=5)
+
+
+def test_perception_serialization_matches_existing_calibration_and_seed_contract():
+    """Fingerprint observations produced before the ordered-group optimization."""
+    alternate = type(PERCEPTION).model_validate({
+        **PERCEPTION.model_dump(), "model_id": "synthetic-β", "weekly_error_sd": 0.0,
+    })
+    rows = []
+    for i in range(64):
+        result = perceive_self(
+            policy=(PERCEPTION, alternate)[i % 2],
+            run_id=("run-a", "run-ž")[i % 2],
+            player_id=f"player-{i}",
+            attributes=tuple(
+                (name, (i * 37 + idx * 7 + idx * i) % 201 if i % 3 else i % 201)
+                for idx, name in enumerate(CANONICAL_PLAYER_ATTRIBUTES)
+            ),
+            seed=-5 if i % 2 else 123058,
+            week_ordinal=i % 57,
+            ambition=None if i % 2 else 0.46,
+            professionalism=None if i % 3 else 0.0,
+        )
+        rows.append(result.model_dump_json())
+    assert hashlib.sha256("\n".join(rows).encode()).hexdigest() == (
+        "e8e2b7292ff1cfb18f891a81e431ed2db9653ac5198d8a9c501605853e6008b0"
+    )
 
 
 def _many(n=400, **kw):

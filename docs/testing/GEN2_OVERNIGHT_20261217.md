@@ -177,3 +177,64 @@ its own measured harness; no real FAX/ATP claim.
   HTTP Save and cold reopen reached S2 W2. Wrong Run, Branch and signed
   engine index refused before writes. No real Drive, Windows, or private
   reference acceptance; binary artifacts were not published.
+
+### 23:40 Prague · combined browser path and stricter independent evidence
+
+- **Full frontend regression before the next deltas:** frozen `c8f2bfc3`:
+  locked production build, all **429 files / 4,323 Vitest cases** passed
+  (325.90 s). The later opening-status and Entry history deltas undergo
+  their own current-head acceptance; the full run does not cover them.
+- **Admin appears earlier without premature controls:** the Managed
+  loopback Admin can show the exact week, Saved revision and number of
+  pending journal entries before loading full history. No snapshot token
+  is issued by this partial route; no actions are rendered until actual
+  full inspection succeeds. Current and old servers use capability
+  negotiation; other Admin/Viewer routes are unchanged. Recovered draft,
+  stale external writes, bad scope and omitted authority are tested.
+  Exact Chromium renders the partial position while deliberately holding
+  delivery of the actual full HTTP response, then renders normal controls
+  with no POST. In ABBA on the same standard two-Edition re-opened
+  synthetic Managed S2 W1 copy (12 actual matches, SHA-256
+  `491b1909d4f5e0e18ddeb99723439c65b6a440724f0ac16fc7d0a34341e0998d`),
+  first status was **0.596–0.660 s**. Median full-ready time with vs
+  without the extra earlier GET was **3.909 s vs 3.398 s**: quicker
+  visible feedback, not quicker play; four local observations under
+  concurrent work, identical physical bytes, sporting fingerprints, and
+  Saved identity. The 1,000-player scale proof is a different native
+  package and is not in this ordinary Managed registry.
+- **Turn Pro:** ordered attribute group membership and policy fingerprint
+  reused without changing RNG keys, order of sums, policy, or saved
+  bytes. 59 focused tests; independent process ABBA×2 on 1,000 synthetic
+  observations: median CPU 0.528352→0.447906 s cold (−15.2%) and
+  0.167340→0.098171 s warm (−41.3%), exact serialized output on Python
+  3.11 and 3.12. This is a component result, not an end-to-end startup
+  claim. The combined 1,000-player exact physical Saved cold canary
+  still gives HTTP 200, 60 matches, one completed season and identical
+  projection fingerprints; its single uncontrolled timing is not credited.
+- **Saved Viewer Entry history:** the selected Edition links only to
+  actual completed Entry publications on the established Saved Viewer
+  lineage (not the physical Restore ancestors). No draft, wrong Edition
+  when not public in that slot, fork, or abandoned same-week publication.
+  Malformed signed step shape fails closed. Bounded by 128 headers and
+  128 step blobs, at most 10 linked receipt proofs plus continuation.
+  Selected real Chromium exact leaf `158938a9`: 28.55 s; a genuinely
+  later publication was absent from the historical view, correct
+  provisional list returned, GET only and no SQLite/WAL change.
+- [Fast CI exact partition binding](https://github.com/Jasmetk0/squash-tour-beta/commit/6d5872444fab1460154223bbe4ac7788a7176ae9):
+  equal-sized whole modules moved between numbered shards incorrectly
+  passed previous evidence verification despite identical unions and
+  counts. New strict evidence binds each ordered partition to its plan;
+  red-to-green regression, 181 focused checks. No change to tests
+  selected or CI wiring. The associated offline readback verifier
+  verifies saved real-host captures when approved runs exist (36 cases);
+  no provider result was fabricated or run today.
+- [Exact synthetic Draw Freeze and detached LL evidence](https://github.com/Jasmetk0/squash-tour-beta/commit/dc858416a62f310b2d62f43b40490221f91c6857):
+  only a configured exact owned Q boundary played and Saved can prove
+  Freeze. Separate Player AI offer-response and actual scheduler
+  availability must bind the same candidate and Draw. The exact branch
+  cold/replay integration passed with synthetic receipt stand-ins. No
+  production issuer, inferred acceptance, post-Draw change, or penalty.
+- [Two-season scale in progress](https://github.com/Jasmetk0/squash-tour-beta/commit/fd051653dda6efc1fefbe8bf7da320f933b32be0):
+  128 synthetic players through actual S1 W52 close and cold S2 W1, 4
+  Editions, 30 real matches, 1,533 rallies, 94 Saved revisions; S2
+  continues. S2 close, expiry and anchor-free replay are not yet credited.

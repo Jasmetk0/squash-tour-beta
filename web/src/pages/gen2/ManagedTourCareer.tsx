@@ -10,8 +10,8 @@ import {
   type ManagedBranchDirectory, type ManagedForkReview, type VerifiedBranch,
 } from '../../api/gen2ManagedFork'
 import {
-  executeManagedTour, inspectManagedTour, previewManagedRestore, previewManagedTour, restoreManagedTour, saveManagedTour,
-  type AutoEntryStage, type ManagedRestoreReview, type ManagedSavedRow, type ManagedSavedSelection, type ManagedTour, type PortfolioStage,
+  executeManagedTour, inspectManagedTour, inspectManagedTourOpening, previewManagedRestore, previewManagedTour, restoreManagedTour, saveManagedTour,
+  type AutoEntryStage, type ManagedRestoreReview, type ManagedSavedRow, type ManagedSavedSelection, type ManagedTour, type ManagedTourOpening, type PortfolioStage,
 } from '../../api/gen2ManagedTour'
 import {validateWithdrawalReview, withdrawalStage, type WithdrawalReason, type WithdrawalReview} from '../../api/gen2ManagedWithdrawal'
 import {SectionCard} from '../../components/RunScopedUi'
@@ -122,13 +122,14 @@ function TourInspection({view, profile, cs, names}: {
   </>
 }
 
-export function ManagedTourCareer({run, branch, profile, directory, onBranchesChanged}: {
-  run: string; branch: string; profile: TourProfile; directory?: ManagedBranchDirectory
+export function ManagedTourCareer({run, branch, profile, openingStatus, directory, onBranchesChanged}: {
+  run: string; branch: string; profile: TourProfile; openingStatus?: boolean; directory?: ManagedBranchDirectory
   onBranchesChanged?: (directory: ManagedBranchDirectory) => void
 }): JSX.Element {
   const cs = useLanguage().language === 'cs'
   const operation = useManagedOperation()
   const [current, setCurrent] = useState<ManagedTour>()
+  const [opening, setOpening] = useState<ManagedTourOpening>()
   const [review, setReview] = useState<TourPreview>()
   const [withdrawalReview, setWithdrawalReview] = useState<WithdrawalReview>()
   const [restoreReview, setRestoreReview] = useState<ManagedRestoreReview>()
@@ -144,11 +145,19 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   const duplicateForkName = Boolean(fork && directory?.branches.some(row => row.display_name === fork.name.trim()))
   const mayReviewFork = Boolean(directory && fork && fork.name.trim() && !duplicateForkName)
   function refresh() {
-    void operation.run(signal => inspectManagedTour(run, branch, signal), next => {
-      setCurrent(next); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined); setPickedPlayers([])
-    }, () => {setCurrent(undefined); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined); setPickedPlayers([])})
+    void operation.run(async signal => {
+      if (openingStatus && !current) {
+        try {
+          const status = await inspectManagedTourOpening(run, branch, signal)
+          if (!signal.aborted) setOpening(status)
+        } catch { /* Optional display; the full response remains authoritative. */ }
+      }
+      return inspectManagedTour(run, branch, signal)
+    }, next => {
+      setOpening(undefined); setCurrent(next); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined); setPickedPlayers([])
+    }, () => {setOpening(undefined); setCurrent(undefined); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined); setPickedPlayers([])})
   }
-  useEffect(refresh, [run, branch, profile.id])
+  useEffect(refresh, [run, branch, profile.id, openingStatus])
 
   const windows = profile.campaign ?? []
   const campaignMembers = windows.flatMap(window => window.editions)
@@ -323,6 +332,13 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
     <p>{profile.label} · Run <code>{run}</code> · Branch <code>{branch}</code></p>
     <button type="button" disabled={operation.busy} onClick={refresh}>{cs ? 'Načíst stav turnaje' : 'Reload tournament state'}</button>
     {operation.busy && <p role="status">{cs ? 'Probíhá požadavek…' : 'Request in progress…'}</p>}
+    {!view && opening && <SectionCard title={`S${opening.seasonIndex + 1} · W${opening.week}`}>
+      <p>{cs ? 'Uložená revize' : 'Saved revision'} <code>{opening.savedRevisionId}</code>
+        {opening.pendingDraftEntries > 0 && (cs
+          ? ` · Rozpracované příkazy: ${opening.pendingDraftEntries}`
+          : ` · Working Draft entries: ${opening.pendingDraftEntries}`)}</p>
+      <p role="status">{cs ? 'Ověřuji historii a dostupné akce…' : 'Verifying history and available actions…'}</p>
+    </SectionCard>}
     {operation.error && <p role="alert">{operation.error}</p>}
     {notice && <p role="status">{notice}</p>}
     {current?.draftRecovery?.status === 'verified_working_draft' && <p role="status">{cs

@@ -41,6 +41,12 @@ from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 
 ATTRIBUTE_GROUPS = tuple(dict.fromkeys(ATTRIBUTE_TO_GROUP[a] for a in CANONICAL_PLAYER_ATTRIBUTES))
+# Keep the original addition order within each group. In particular, changing
+# the order of floating-point sums can change persisted observations/replay.
+_ATTRIBUTES_BY_GROUP = tuple(
+    (group, tuple(name for name in CANONICAL_PLAYER_ATTRIBUTES if ATTRIBUTE_TO_GROUP[name] == group))
+    for group in ATTRIBUTE_GROUPS
+)
 REFLECTION_ATTRIBUTES = ("Analysis", "Self Control")
 CONFIDENCE_ATTRIBUTE = "Confidence"
 
@@ -159,11 +165,11 @@ def perceive_self(
     ) * min(max(reflection, 0.0), 200.0) / 200.0
     if financial_level is not None:
         raise ValueError("Financial Level is not modelled yet; record it as unknown")
-    persistent = (policy.fingerprint, run_id, player_id)
+    policy_fingerprint = policy.fingerprint
+    persistent = (policy_fingerprint, run_id, player_id)
     group_true = {
-        group: sum(true[a] for a in CANONICAL_PLAYER_ATTRIBUTES if ATTRIBUTE_TO_GROUP[a] == group)
-        / sum(1 for a in CANONICAL_PLAYER_ATTRIBUTES if ATTRIBUTE_TO_GROUP[a] == group)
-        for group in ATTRIBUTE_GROUPS
+        group: sum(true[name] for name in members) / len(members)
+        for group, members in _ATTRIBUTES_BY_GROUP
     }
     strongest = max(ATTRIBUTE_GROUPS, key=lambda g: (group_true[g], g))
     level = (
@@ -190,13 +196,9 @@ def perceive_self(
     groups = tuple(
         (
             group,
-            round(
-                sum(perceived[a] for a in CANONICAL_PLAYER_ATTRIBUTES if ATTRIBUTE_TO_GROUP[a] == group)
-                / sum(1 for a in CANONICAL_PLAYER_ATTRIBUTES if ATTRIBUTE_TO_GROUP[a] == group),
-                6,
-            ),
+            round(sum(perceived[name] for name in members) / len(members), 6),
         )
-        for group in ATTRIBUTE_GROUPS
+        for group, members in _ATTRIBUTES_BY_GROUP
     )
     readiness = 1.0 / (
         1.0 + math.exp(-(overall - policy.professional_threshold) / policy.readiness_scale)
@@ -212,5 +214,5 @@ def perceive_self(
         ambition=ambition,
         professionalism=professionalism,
         readiness=round(readiness, 12),
-        policy_fingerprint=policy.fingerprint,
+        policy_fingerprint=policy_fingerprint,
     )

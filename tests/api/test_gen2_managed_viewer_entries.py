@@ -33,6 +33,8 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         viewer = f"/viewer/gen2/runs/{run['run_id']}/entries"
         ranking = f"/viewer/gen2/runs/{run['run_id']}/ranking"
         publications = ranking + '-history'
+        entry_path = f"/viewer/gen2/runs/{run['run_id']}/entry-history"
+        entry_history = f"{entry_path}?edition_id={A}"
         opening = call(client, "GET", tour, 200).json()["saved_head_revision_id"]
         initial = call(client, "GET", viewer, 200).json()
         assert initial["revision_id"] == opening and initial["rows"] == []
@@ -86,12 +88,20 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         prior = _saved_bytes(root)
         assert call(client, "GET", viewer, 200).json() == early
         assert call(client, "GET", ranking, 200).json() == early_ranking
+        assert call(client, "GET", entry_history, 200).json()["rows"] == []
         assert _saved_bytes(root) == prior and call(client, "GET", tour, 200).headers[TOKEN] == draft.headers[TOKEN]
 
         committed = call(client, "POST", tour + "/save", 201, data=save_request(draft.json()),
                          snapshot=executed.headers[TOKEN]).json()["saved_revision"]["revision_id"]
         public = call(client, "GET", viewer, 200)
         row, = public.json()["rows"]
+        entry_public = call(client, "GET", entry_history, 200).json()
+        assert entry_public["rows"] == [{"revision_id": committed, "season_index": 0, "week": 3, "slot": 1}]
+        assert entry_public["next_before_revision_id"] is None
+        assert entry_public["revision_id"] == committed and entry_public["viewer_branch_id"] == run["branch_id"]
+        hidden = call(client, "GET", f"{entry_path}?edition_id=synthetic-portfolio-b", 200).json()
+        unknown = call(client, "GET", f"{entry_path}?edition_id=unknown-edition", 200).json()
+        assert hidden == {**unknown, "edition_id": "synthetic-portfolio-b"} and hidden["rows"] == []
         public_ranking = call(client, "GET", ranking, 200).json()
         assert public_ranking == {**early_ranking, "revision_id": committed}
         for invalid in ("player_id=private", "ordinal=8", f"edition_id={A}", "limit=31", "offset=-1"):
@@ -122,6 +132,7 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         for unknown in (child_head, "not-a-saved-revision"):
             call(client, "GET", f"{viewer}?revision_id={unknown}", 404)
             call(client, "GET", f"{ranking}?revision_id={unknown}", 404)
+            call(client, "GET", f"{entry_history}&revision_id={unknown}", 404)
         for invalid in (f"branch_id={forked['branch_id']}", "revision_id=a&revision_id=b", "limit=31", "offset=-1"):
             call(client, "GET", f"{viewer}?{invalid}", 422)
         call(client, "POST", viewer, 405, data={})
@@ -147,6 +158,8 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         call(client, "GET", f"{viewer}?revision_id={committed}", 404)
         call(client, "GET", f"{ranking}?revision_id={committed}", 404)
         call(client, "GET", f"{publications}?revision_id={committed}", 404)
+        call(client, "GET", f"{entry_history}&revision_id={committed}", 404)
+        assert call(client, "GET", entry_history, 200).json()["rows"] == []
         catalog = call(client, "GET", publications, 200).json()
         assert catalog["rows"] == [
             {"revision_id": early["revision_id"], "season_index": 0, "week": 3},
@@ -200,6 +213,32 @@ def test_actual_ranking_is_paginated_and_never_uses_future_awards(tmp_path):
         assert all(set(row) == {"rank", "player_id", "display_name", "points"} for row in saved["rows"])
         authority = call(client, "GET", f"{tour}/saved-revisions/{latest}/ranking", 200).json()
         assert authority["rows"] == saved["rows"]
+        viewer = route.removesuffix("/ranking")
+        entry = viewer + "/entry-history"
+        a = call(client, "GET", f"{entry}?edition_id={A}&limit=1", 200).json()
+        link, = a["rows"]
+        assert link["week"] == 5 and link["slot"] == 2 and a["revision_id"] == latest
+        assert set(link) == {"revision_id", "season_index", "week", "slot"}
+        cursor_a = a["next_before_revision_id"]
+        a2 = call(client, "GET", f"{entry}?edition_id={A}&revision_id={latest}&before_revision_id={cursor_a}&limit=1",
+                  200).json()
+        assert a2["rows"] != a["rows"]
+        for selected in a["rows"] + a2["rows"]:
+            details = call(client, "GET", f"{viewer}/entries?edition_id={A}&revision_id={selected['revision_id']}",
+                           200).json()
+            assert details["publication"] == {key: selected[key] for key in ("season_index", "week", "slot")} | {
+                "draw_outcome": None,
+            }
+            assert all(set(row) == {"player_id", "display_name", "origin", "status"} for row in details["rows"])
+        b = call(client, "GET", f"{entry}?edition_id=synthetic-portfolio-b&limit=1", 200).json()
+        assert b["rows"][0]["week"] == 6 and b["rows"][0]["slot"] == 2
+        shared = call(client, "GET",
+                      f"{entry}?edition_id=synthetic-portfolio-b&revision_id={latest}&before_revision_id={cursor_a}",
+                      200).json()
+        assert shared["rows"][0]["week"] == 5 and shared["rows"][0]["slot"] == 1
+        call(client, "GET", f"{entry}?edition_id=synthetic-portfolio-b&revision_id={latest}&before_revision_id={first}",
+             404)  # A had already published; B's first publication is W4.
+        call(client, "GET", f"{entry}?edition_id={A}&before_revision_id={cursor_a}", 422)
         publications = route + "-history"
         listing = call(client, "GET", f"{publications}?limit=2", 200).json()
         assert listing["revision_id"] == latest

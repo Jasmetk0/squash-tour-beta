@@ -38,7 +38,7 @@ against the exact signed Official Ranking blob in that publication's manifest
 and contains only `season_index`, `week`, and the target `revision_id`.
 Continuations require the original anchor `revision_id` plus the previous
 page's `next_before_revision_id`; stale/foreign/nonpublication cursors fail
-closed. Entries are not included in this weekly ranking index.
+closed. Entries use their own Edition-specific publication index.
 
 History authenticates the physical chain once (O(number of Saved headers),
 as the existing Viewer already does), walks the active Restore lineage, and
@@ -50,6 +50,27 @@ cannot prove a week's publication boundary before the scan limit, it doesn't
 invent a link. `history_limited` makes incomplete pages explicit; a very large
 block of same-week revisions can leave older publications unavailable in this
 pilot. No persisted index or cached proof is introduced.
+
+A published Edition also offers **Entry history**.
+`GET /viewer/gen2/runs/{run_id}/entry-history?edition_id={edition_id}`
+uses the same Saved authority and scans only the active history of that Edition.
+It requires a content-addressed Saved decision step and an exact matching
+signed receipt for the active portfolio and applicable Edition slot. The
+request must match the receipt; the recorded portfolio result must validate.
+A malformed non-object Saved step fails closed. Well-formed unrelated steps
+do not become publications. The endpoint never publishes the receipt or any hidden decision input. An
+unannounced or unknown Edition returns the same empty history shape. Per Save,
+only the last applicable slot can be offered; there is no link into an
+intermediate draft. Each link reopens the existing public Entry projection on
+that exact revision, so display names and statuses do not come from later Saves.
+
+Each page authenticates the existing Saved lineage, then inspects at most
+128 headers and 128 step blobs (combined with cursor review) and returns at most
+10 links. On a scan limit it does not partially inspect a large Save; it returns
+verified rows with an explicit incomplete indicator. The cursor requires the
+same anchored revision and must itself be an actual publication for the chosen
+Edition. This is not a timeline for unsaved, post-draw Admin overrides or
+arbitrary package formats.
 
 The registered opening Branch must match the Viewer Branch in the authenticated
 current Saved payload. A different Viewer pointer fails closed rather than
@@ -105,6 +126,7 @@ budget without rerunning Chromium:
 
 ```sh
 PYTHONPATH=src:. python -m pytest -q -o addopts= \
-  tests/api/test_gen2_managed_viewer_entries.py tests/api/test_gen2_managed_viewer_history_guard.py
+  tests/api/test_gen2_managed_viewer_entries.py \
+  tests/api/test_gen2_managed_viewer_history_guard.py tests/api/test_gen2_managed_entry_history_guard.py
 (cd web && npm exec vitest -- run src/pages/gen2/ManagedViewerEntries.test.tsx --maxWorkers=1)
 ```

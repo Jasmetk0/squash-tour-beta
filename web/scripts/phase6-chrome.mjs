@@ -104,6 +104,7 @@ export async function launch(measure) {
     }
     return {
       get, click, until, evaluate, close, pid:child.pid,
+      beforeDocument: source => send('Page.addScriptToEvaluateOnNewDocument', {source}),
       navigate: url => send('Page.navigate', {url}),
       fill: text => send('Input.insertText', {text}),
       rendered: () => evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))'),

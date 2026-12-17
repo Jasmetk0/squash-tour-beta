@@ -16,7 +16,7 @@ export type TourProfile = { id: string; label: string; kind: 'tour'; edition_id:
   adoption_schema: string; campaign?:CampaignWindow[]; auto_entry?:true; entryPortfolio?:PortfolioEdition[] }
 
 export type ManagedProfile = ManualProfile | TourProfile
-export type ManagedCapability = { enabled: true; profiles: ManagedProfile[]; manual_history?: boolean; calendar_authoring?: boolean }
+export type ManagedCapability = { enabled: true; profiles: ManagedProfile[]; manual_history?: boolean; calendar_authoring?: boolean; tour_opening_status?: boolean }
 export type ManagedRun = {
   run_id: string; branch_id: string | null; display_name: string; profile_id: string; status: 'ready' | 'creating'
 }
@@ -140,7 +140,8 @@ export async function managedCapability(signal?: AbortSignal): Promise<ManagedCa
     const profiles: ManagedProfile[] = value.profiles.map(readManagedProfile)
     if (!profiles.length || new Set(profiles.map(item => item.id)).size !== profiles.length) return null
     return { enabled: true, profiles, ...(value.manual_history === true ? {manual_history:true} : {}),
-      ...(value.calendar_authoring === true ? {calendar_authoring:true} : {}) }
+      ...(value.calendar_authoring === true ? {calendar_authoring:true} : {}),
+      ...(value.tour_opening_status === true ? {tour_opening_status:true} : {}) }
   } catch (error) {
     if (error instanceof ManagedResponseError && error.status === 404) return null
     throw error

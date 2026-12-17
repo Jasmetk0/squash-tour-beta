@@ -14,6 +14,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from beta_engine.api import gen2_managed_fork as managed_fork
 from beta_engine.api.gen2_admin import create_gen2_admin_app
+from beta_engine.api.gen2_managed_entry_history import (
+    parse_entry_history_options,
+    viewer_entry_history,
+)
 from beta_engine.api.gen2_managed_history import (
     read_match_options,
     read_options,
@@ -49,7 +53,7 @@ BRANCH_PREFIX = "/admin/gen2/runs/{run_id}/branches/{branch_id}"
 BASE = "/admin/gen2"
 SNAPSHOT = "X-Gen2-Managed-Snapshot"
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
-READ_TOUR = re.compile(rf"/calendar-tour(?:/edition-drafts|/post-draw-withdrawal-review|/saved-revisions(?:/{ID}(?:/restore-preflight|/ranking|/sport-history|/match-details)?)?)?")
+READ_TOUR = re.compile(rf"/calendar-tour(?:/opening-status|/edition-drafts|/post-draw-withdrawal-review|/saved-revisions(?:/{ID}(?:/restore-preflight|/ranking|/sport-history|/match-details)?)?)?")
 WRITE_TOUR = re.compile(
     rf"/calendar-tour/(?:preview|execute|save|(?:fork|edition-drafts)/(?:preview|execute)|saved-revisions/{ID}/restore)"
 )
@@ -149,7 +153,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
 
     @app.get(BASE + "/capabilities")
     async def capabilities():
-        return {"enabled": True, "profiles": profiles.PROFILES, "manual_history": True, "calendar_authoring": True}
+        return {"enabled": True, "profiles": profiles.PROFILES, "manual_history": True,
+                "calendar_authoring": True, "tour_opening_status": True}
 
     @app.get(BASE + "/profiles/{profile_id}")
     async def exact_profile(profile_id: str):
@@ -235,6 +240,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
     @app.get("/viewer/gen2/runs/{run_id}/entries")
     @app.get("/viewer/gen2/runs/{run_id}/ranking")
     @app.get("/viewer/gen2/runs/{run_id}/ranking-history")
+    @app.get("/viewer/gen2/runs/{run_id}/entry-history")
     async def read_viewer_publication(run_id: str, request: Request):
         if not re.fullmatch(ID, run_id):
             raise HTTPException(404)
@@ -242,6 +248,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
             "entries": (parse_entry_options, viewer_entries),
             "ranking": (parse_ranking_options, viewer_ranking),
             "ranking-history": (parse_ranking_history_options, viewer_ranking_history),
+            "entry-history": (parse_entry_history_options, viewer_entry_history),
         }[request.url.path.rsplit("/", 1)[-1]]
         try:
             options = parser(request.query_params)
@@ -319,7 +326,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
                     if runtime.store.file_identity != opened.file_identity:
                         await app.state.lifespan.aclose()
                         raise G2ConflictError("Managed file changed during open")
-                    app.state.active = (key, child)
+                    opened_version = (runtime.store.db.execute("PRAGMA data_version").fetchone()[0]
+                                      if tour else None)
+                    app.state.active = (key, child, opened_version)
                 child = app.state.active[1]
                 if manual:
                     child.state.manual._check()
@@ -332,6 +341,32 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
                     if native_draft_recovery_rejected(child.state.gen2):
                         child.state.gen2._check_head()
                         return await JSONResponse({"detail": REQUIRES_REVIEW}, status_code=409)(scope, receive, send)
+                    if method == "GET" and suffix == "/calendar-tour/opening-status":
+                        if scope["query_string"]:
+                            return await Response(status_code=422)(scope, receive, send)
+                        from beta_engine.api.gen2_admin import _inspection_version
+
+                        runtime = child.state.gen2
+                        version = _inspection_version(runtime)
+                        if version != app.state.active[2]:
+                            # Even an external update preserving HEAD and the journal tail
+                            # cannot make a cached in-memory week a freshly verified read.
+                            raise G2ConflictError("Reopen the managed Tour after an external write")
+                        runtime.store.read_header(runtime.run_id, runtime.head_id, runtime.head_root)
+                        week = runtime.state.week
+                        value = {
+                            "schema_version": "gen2_managed_tour_opening.v1",
+                            "run_id": runtime.run_id,
+                            "branch_id": runtime.pointer_id,
+                            "saved_head_revision_id": runtime.head_id,
+                            "season_index": week.season_index,
+                            "week": week.week,
+                            "pending_draft_entries": len(runtime.pending),
+                        }
+                        if _inspection_version(runtime) != version:
+                            raise G2ConflictError("Managed Tour changed during opening read")
+                        # Intentionally no authority token, controls, or closed-history projection.
+                        return await JSONResponse(value)(scope, receive, send)
                     position = tour_position(child)
                     historical = re.fullmatch(rf"/calendar-tour/saved-revisions/({ID})/(ranking|sport-history|match-details)", suffix)
                     if method == "GET" and historical:

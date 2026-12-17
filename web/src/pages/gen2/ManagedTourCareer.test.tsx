@@ -31,9 +31,9 @@ function json(value:unknown, snapshot?:string, status=200) {
   return new Response(JSON.stringify(value), {status, headers:{'Content-Type':'application/json',
     ...(snapshot ? {'X-Gen2-Managed-Snapshot':snapshot} : {})}})
 }
-function page(directory?: ManagedBranchDirectory, onBranchesChanged?: (value:ManagedBranchDirectory) => void, selectedProfile = profile) {
+function page(directory?: ManagedBranchDirectory, onBranchesChanged?: (value:ManagedBranchDirectory) => void, selectedProfile = profile, openingStatus = false) {
   render(<MemoryRouter><LanguageProvider><ManagedTourCareer run={run} branch={branch} profile={selectedProfile}
-    directory={directory} onBranchesChanged={onBranchesChanged} /></LanguageProvider></MemoryRouter>)
+    directory={directory} openingStatus={openingStatus} onBranchesChanged={onBranchesChanged} /></LanguageProvider></MemoryRouter>)
 }
 
 describe('managed synthetic tournament UI', () => {
@@ -42,6 +42,40 @@ describe('managed synthetic tournament UI', () => {
     localStorage.setItem('squash-engine-language-v1', 'en')
   })
   afterEach(() => {cleanup(); vi.unstubAllGlobals()})
+
+  it('shows a verified opening week before exposing any controls and replaces it with the full view', async () => {
+    let finish!: (response:Response) => void
+    const full = new Promise<Response>(resolve => {finish = resolve})
+    const network = vi.fn((route:string) => {
+      if (route === root + '/opening-status') return Promise.resolve(json({
+        schema_version:'gen2_managed_tour_opening.v1',run_id:run,branch_id:branch,
+        season_index:0,week:2,saved_head_revision_id:'initial-head',pending_draft_entries:1,
+      }))
+      expect(route).toBe(root)
+      return full
+    })
+    vi.stubGlobal('fetch',network)
+    page(undefined,undefined,profile,true)
+    expect(await screen.findByText('Verifying history and available actions…')).toBeInTheDocument()
+    expect(screen.getByText('Working Draft entries: 1', {exact:false})).toBeInTheDocument()
+    expect(screen.queryByRole('button',{name:'Review: Advance week'})).not.toBeInTheDocument()
+    finish(json(view(3,true,'later-head'), 'later-server-position'))
+    expect(await screen.findByText('S1 · W3 · Saved')).toBeInTheDocument()
+    expect(screen.queryByText('initial-head')).not.toBeInTheDocument()
+    expect(network.mock.calls).toEqual([[root + '/opening-status',expect.anything()],[root,expect.anything()]])
+  })
+
+  it('never displays an opening summary from another Run or from an authority-bearing response', async () => {
+    const network = vi.fn((route:string) => route === root + '/opening-status'
+      ? json({schema_version:'gen2_managed_tour_opening.v1',run_id:run,branch_id:'foreign',
+        season_index:1,week:52,saved_head_revision_id:'foreign-head',pending_draft_entries:0},hash('1'))
+      : json(view(2),'ordinary-view-position'))
+    vi.stubGlobal('fetch',network)
+    page(undefined,undefined,profile,true)
+    expect(await screen.findByText('S1 · W2 · Saved')).toBeInTheDocument()
+    expect(screen.queryByText('foreign-head')).not.toBeInTheDocument()
+    expect(screen.queryByText('Verifying history and available actions…')).not.toBeInTheDocument()
+  })
 
   it('scopes calendar conflict display to Play slot, without proposing or reserving players', async () => {
     const current = view(4)

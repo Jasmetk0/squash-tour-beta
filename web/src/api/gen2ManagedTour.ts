@@ -124,6 +124,22 @@ export function readAutoEntryOutcome(value: unknown): AutoEntryOutcome | undefin
 
 const tourPath = (run: string, branch: string) => managedBranchApi(run, branch) + '/calendar-tour'
 
+export type ManagedTourOpening = {seasonIndex:number; week:number; savedRevisionId:string; pendingDraftEntries:number}
+
+export async function inspectManagedTourOpening(run:string, branch:string, signal:AbortSignal):Promise<ManagedTourOpening> {
+  const {value, snapshot} = await managedRequestWithHeaders(tourPath(run, branch) + '/opening-status', undefined, signal)
+  const whole = (candidate: unknown, min: number): candidate is number =>
+    typeof candidate === 'number' && Number.isSafeInteger(candidate) && candidate >= min
+  if (snapshot !== null || !record(value) || value.schema_version !== 'gen2_managed_tour_opening.v1'
+    || value.run_id !== run || value.branch_id !== branch || typeof value.saved_head_revision_id !== 'string'
+    || !/^[a-zA-Z0-9._-]{1,128}$/.test(value.saved_head_revision_id)
+    || !whole(value.season_index, 0) || !whole(value.week, 1) || !whole(value.pending_draft_entries, 0)) {
+    throw Error('Opening status is not tied to this Run and Branch')
+  }
+  return {seasonIndex:value.season_index, week:value.week, savedRevisionId:value.saved_head_revision_id,
+    pendingDraftEntries:value.pending_draft_entries}
+}
+
 export async function inspectManagedTour(run: string, branch: string, signal?: AbortSignal): Promise<ManagedTour> {
   const {value, snapshot} = await managedRequestWithHeaders(tourPath(run, branch), undefined, signal)
   if (!snapshot || snapshot.length > 512 || !record(value)) throw new Error('Gen II Tour snapshot proof is unavailable')

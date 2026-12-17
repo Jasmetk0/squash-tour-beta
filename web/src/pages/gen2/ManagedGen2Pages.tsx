@@ -317,6 +317,7 @@ export function ManagedGen2CareerPage(): JSX.Element {
     {career?.branch_id && nativeBranchId && mayOpen && profile?.kind === 'tour'
       && <ManagedTourCareer key={JSON.stringify([career.run_id,nativeBranchId,profile.id])}
         run={career.run_id} branch={nativeBranchId} profile={profile}
+        openingStatus={capability.data?.tour_opening_status === true}
         directory={directory.isSuccess ? directory.data : undefined}
         onBranchesChanged={next => cache.setQueryData(managedBranchesKey(career.run_id),next)} />}
   </section>

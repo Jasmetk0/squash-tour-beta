@@ -156,7 +156,10 @@ function selfTestAwards(){
 }
 
 // NODE_CLI (not executed in connector-side V8)
+export {inspectPoints};
+import {pathToFileURL} from "node:url";
 import {parseCrosswalk,parseGeometryProfile,inspectGeometry} from "./universal_catalog_review.mjs";
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
 if(process.argv[2]==="--self-test"){
  process.stdout.write(JSON.stringify({tests:selfTestAwards()})+"\n");
 }else{
@@ -168,4 +171,5 @@ if(process.argv[2]==="--self-test"){
  const geometry=rows.map((r,i)=>inspectGeometry(parseGeometryProfile(r.id,profiles[i].source),r));
  const installed=JSON.parse(await readFile(process.argv[4],"utf8")).profiles;
  process.stdout.write(JSON.stringify({report:reportAwards(profiles,rows,geometry,installed),tests:selfTestAwards()},null,2)+"\n");
+}
 }

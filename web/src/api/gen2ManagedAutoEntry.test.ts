@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
 
-import {readAutoEntryOutcome, readPendingAutoEntry} from './gen2ManagedTour'
+import {readAutoEntryOutcome, readPendingAutoEntry, readPendingPortfolioEntry, readPortfolio} from './gen2ManagedTour'
 
 describe('managed automatic Entry review authority', () => {
   const valid = {
@@ -24,4 +24,27 @@ describe('managed automatic Entry review authority', () => {
     expect(() => readAutoEntryOutcome({...value, outcome:'manual_fill'})).toThrow('Invalid saved automatic Entry outcome')
     expect(() => readAutoEntryOutcome({...value, stage:'qualification'})).toThrow('Invalid saved automatic Entry outcome')
   })
+})
+
+it('binds exact portfolio slots to the Run position and keeps them separate from a single Edition', () => {
+  const valid = {edition_id:'entry-portfolio',stage:'decide',command_id:'native-portfolio:decide:4:2',
+    data:{schema_version:'native_entry_portfolio_slot.v1',stage:'decide',ordinal:2,edition_id:null}}
+  expect(readPendingPortfolioEntry(valid,4)).toEqual({command_id:valid.command_id,data:valid.data})
+  expect(() => readPendingPortfolioEntry(valid,5)).toThrow('exact Run position')
+  expect(() => readPendingPortfolioEntry({...valid,data:{...valid.data,players:['injected']}},4)).toThrow('exact Run position')
+  const draw = {edition_id:'synthetic-portfolio-a',stage:'draw',command_id:'native-portfolio:draw:synthetic-portfolio-a',
+    data:{...valid.data,stage:'draw',ordinal:1,edition_id:'synthetic-portfolio-a'}}
+  expect(readPendingPortfolioEntry(draw,6)?.data).toEqual(draw.data)
+  expect(() => readPendingPortfolioEntry({...draw,edition_id:'synthetic-portfolio-b'},6)).toThrow('exact Run position')
+})
+
+it('summarizes signed portfolio application origins without exposing per-player internals', () => {
+  const row = {edition_id:'synthetic-portfolio-a',draw_outcome:'insufficient_applications',
+    applications:[{player_id:'applicant-1',origin:'main',status:'provisional'},
+      {player_id:'applicant-2',origin:'qualification',status:'confirmed',ranking_priority:'sentinel-ignored'}]}
+  expect(readPortfolio({edition_lists:[row],saved_slot:[6,2]})).toEqual({
+    editions:[{edition_id:'synthetic-portfolio-a',main:1,qualification:1,outcome:'insufficient_applications'}],slot:[6,2],
+  })
+  expect(() => readPortfolio({edition_lists:[row,row],saved_slot:[6,2]})).toThrow('Invalid authenticated Entry')
+  expect(() => readPortfolio({edition_lists:[row],saved_slot:[6,9]})).toThrow('Invalid authenticated Entry')
 })

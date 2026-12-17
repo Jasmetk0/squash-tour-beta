@@ -44,6 +44,7 @@ read-only generated source (the tool rejects a different source SHA):
 
 ```sh
 for arm in A B B A; do
-  PYTHONPATH=src:. python -m tools.gen2_controlled_bench.weekly_canonical_ab       /absolute/path/to/generated-1000-16-editions-S2W1.sqlite "$arm" || exit
+  PYTHONPATH=src:. python -m tools.gen2_controlled_bench.weekly_canonical_ab \
+    /absolute/path/to/generated-1000-16-editions-S2W1.sqlite "$arm" || exit
 done
 ```

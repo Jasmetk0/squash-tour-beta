@@ -5,7 +5,16 @@ import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
 export type AutoEntryStage = 'announce' | 'main' | 'qualification' | 'draw'
 export type PendingAutoEntry = {edition_id:string; stage:AutoEntryStage; command_id:string}
 export type AutoEntryOutcome = {edition_id:string; stage:'draw'; outcome:'drawn' | 'insufficient_applications'}
-export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry; autoEntryOutcome?:AutoEntryOutcome}
+export type PortfolioStage = 'schedule' | 'decide' | 'draw'
+export type PendingPortfolioEntry = {command_id:string; data:{
+  schema_version:'native_entry_portfolio_slot.v1'; stage:PortfolioStage; ordinal:number; edition_id:string | null
+}}
+export type PortfolioRead = {
+  editions: {edition_id:string; main:number; qualification:number; outcome:null|'drawn'|'insufficient_applications'}[]
+  slot: null | [number,number]
+}
+export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry;
+  pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome}
 
 export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefined {
   if (value === undefined || value === null) return
@@ -17,6 +26,59 @@ export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefin
   }
   return {edition_id:value.edition_id, stage:value.stage, command_id:value.command_id}
 }
+export function readPendingPortfolioEntry(value: unknown, runOrdinal: number): PendingPortfolioEntry | undefined {
+  if (!record(value) || !Object.prototype.hasOwnProperty.call(value, 'data')) return
+  const {data} = value
+  const invalid = () => Error('Automatic Entry portfolio command is not tied to the exact Run position')
+  if (!record(data) || data.schema_version !== 'native_entry_portfolio_slot.v1'
+    || (data.stage !== 'schedule' && data.stage !== 'decide' && data.stage !== 'draw')
+    || typeof data.ordinal !== 'number' || !Number.isSafeInteger(data.ordinal) || data.ordinal < 1 || data.ordinal > 8
+    || data.stage !== value.stage || Object.keys(data).length !== 4
+    || !Number.isSafeInteger(runOrdinal) || runOrdinal < 0) throw invalid()
+  if (data.stage === 'draw'
+    ? (typeof data.edition_id !== 'string' || !/^synthetic-[a-z0-9][a-z0-9-]{0,62}$/.test(data.edition_id)
+      || data.ordinal !== 1 || value.edition_id !== data.edition_id
+      || value.command_id !== `native-portfolio:draw:${data.edition_id}`)
+    : (data.edition_id !== null || (data.stage === 'schedule' && data.ordinal !== 1) || value.edition_id !== 'entry-portfolio'
+      || value.command_id !== `native-portfolio:${data.stage}:${runOrdinal}:${data.ordinal}`)) throw invalid()
+  if (typeof value.command_id !== 'string' || (data.edition_id !== null && typeof data.edition_id !== 'string')) throw invalid()
+  return {command_id:value.command_id, data:{schema_version:data.schema_version,stage:data.stage,
+    ordinal:data.ordinal,edition_id:data.edition_id}}
+}
+export function readPortfolio(value: unknown): PortfolioRead | undefined {
+  if (value === undefined || value === null) return
+  const invalid = () => Error('Invalid authenticated Entry portfolio view')
+  if (!record(value) || !Array.isArray(value.edition_lists) || value.edition_lists.length > 24) throw invalid()
+  let slot: PortfolioRead['slot'] = null
+  const raw = value.saved_slot
+  if (raw !== null) {
+    if (!Array.isArray(raw) || raw.length !== 2 || !Number.isSafeInteger(raw[0]) || raw[0] < 0
+      || !Number.isSafeInteger(raw[1]) || raw[1] < 1 || raw[1] > 8) throw invalid()
+    slot = [raw[0],raw[1]]
+  }
+  const editionIds = new Set<string>()
+  const editions = value.edition_lists.map((row):PortfolioRead['editions'][number] => {
+    if (!record(row) || typeof row.edition_id !== 'string' || editionIds.has(row.edition_id)
+      || !/^synthetic-[a-z0-9][a-z0-9-]{0,62}$/.test(row.edition_id) || !Array.isArray(row.applications)
+      || (row.draw_outcome !== null && row.draw_outcome !== 'drawn' && row.draw_outcome !== 'insufficient_applications')) {
+      throw invalid()
+    }
+    editionIds.add(row.edition_id)
+    const applicants = new Set<string>()
+    let main = 0, qualification = 0
+    for (const app of row.applications) {
+      if (!record(app) || typeof app.player_id !== 'string' || !app.player_id || applicants.has(app.player_id)
+        || (app.status !== 'confirmed' && app.status !== 'provisional')) throw invalid()
+      applicants.add(app.player_id)
+      if (app.origin === 'main') main += 1
+      else if (app.origin === 'qualification') qualification += 1
+      else throw invalid()
+    }
+    return {edition_id:row.edition_id,main,qualification,outcome:row.draw_outcome}
+  })
+  return {editions,slot}
+}
+
 export function readAutoEntryOutcome(value: unknown): AutoEntryOutcome | undefined {
   if (value === undefined || value === null) return
   if (!record(value) || typeof value.edition_id !== 'string'
@@ -37,9 +99,15 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
     || !Number.isSafeInteger(view.draft_version) || view.draft_version < 0 || typeof view.saved !== 'boolean'
     || !record(view.edition_evidence)) throw new Error('Gen II Tour state is incomplete')
   inspectManagedDraftPromotionStatus(value)
-  const pendingAutoEntry = readPendingAutoEntry(value.pending_auto_entry)
+  const {week} = view.state
+  const pendingPortfolioEntry = readPendingPortfolioEntry(value.pending_auto_entry,
+    week.season_index * week.calendar.weeks_per_year + week.week - 1)
+  const pendingAutoEntry = pendingPortfolioEntry ? undefined : readPendingAutoEntry(value.pending_auto_entry)
+  const portfolioRead = readPortfolio(value.entry_portfolio)
   const autoEntryOutcome = readAutoEntryOutcome(value.auto_entry_result)
-  return {view, snapshot, ...(pendingAutoEntry ? {pendingAutoEntry} : {}), ...(autoEntryOutcome ? {autoEntryOutcome} : {})}
+  return {view, snapshot, ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
+    ...(pendingPortfolioEntry ? {pendingPortfolioEntry} : {}), ...(portfolioRead ? {portfolioRead} : {}),
+    ...(autoEntryOutcome ? {autoEntryOutcome} : {})}
 }
 
 export async function previewManagedTour(current: ManagedTour, command: TourCommand, signal?: AbortSignal): Promise<TourPreview> {

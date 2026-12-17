@@ -87,7 +87,7 @@ class ReviewedTourProfile:
         if self.entry_portfolio:
             document = package(self)
             return {"id": self.key, "kind": "tour", "label": self.label, "edition_id": self.edition_id,
-                    "auto_entry": True, "entry_portfolio": True, "cli_only": True,
+                    "auto_entry": True, "entry_portfolio": True,
                     "source_fingerprint": document.source_fingerprint,
                     "edition_portfolio": [{"edition_id": edition.source_entity_id, "label": edition.payload["name"]}
                                           for edition in document.entities]}
@@ -150,8 +150,7 @@ REVIEWED[AUTO_ENTRY] = replace(
 )
 
 
-# Separate exact-profile admission; not listed as a browser creation choice
-# before the managed frontend supports portfolio slot commands.
+# Explicit owned synthetic option. Existing profiles and their order remain unchanged.
 PORTFOLIO_PROFILE = replace(
     REVIEWED[AUTO_ENTRY], key=ENTRY_PORTFOLIO, label="Synthetic W52 automatic two-Edition Entry portfolio",
     edition_id="entry-portfolio", entry_portfolio=True,
@@ -227,6 +226,7 @@ def package(profile=None):
 PROFILES = (
     {"id": MANUAL, "kind": "manual", "label": "Empty career"},
     *(profile.capability() for profile in REVIEWED.values()),
+    PORTFOLIO_PROFILE.capability(),
 )
 
 

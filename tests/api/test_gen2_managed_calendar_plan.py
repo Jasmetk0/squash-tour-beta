@@ -54,6 +54,10 @@ def test_three_windows_use_exact_owned_recipes_and_reopen(tmp_path):
             call(client, "POST", BASE + "/runs/preview", 422,
                  data={"display_name": "Invalid extended plan", "profile_id": key})
         assert call(client, "GET", BASE + "/runs", 200).json() == {"runs": []}
+        maximum = "synthetic-w52-plan-v2-s04-x09-s14-x19-s24-x29-s34-x39"
+        largest = call(client, "GET", f"{BASE}/profiles/{maximum}", 200).json()
+        assert len(largest["campaign"]) == 8
+        assert len({edition["edition_id"] for window in largest["campaign"] for edition in window["editions"]}) == 16
         profile = call(client, "GET", f"{BASE}/profiles/{plan}", 200).json()
         assert [[p["main_week"] for p in w["editions"]] for w in profile["campaign"]] == [
             [5, 5], [10, 11], [17, 17],

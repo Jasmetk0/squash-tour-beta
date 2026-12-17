@@ -69,7 +69,7 @@ def test_portfolio_real_multi_edition_public_notice_decisions_and_play(tmp_path)
         published = tour.save()
     for week in (3, 4, 5, 6):
         assert [r["ordinal"] for r in results[week]] == [1, 2]
-    assert set(r["edition_id"] for r in (results[7][0], results[8][0])) == set(editions)
+    assert {r["edition_id"] for r in (results[7][0], results[8][0])} == set(editions)
     assert all(r["outcome"] == "drawn" for r in (results[7][0], results[8][0]))
     assert len({r["rankings"][editions[0]] for r in (*results[4], *results[5])}) == 1
     assert len({r["rankings"][editions[1]] for r in (*results[5], *results[6])}) == 1

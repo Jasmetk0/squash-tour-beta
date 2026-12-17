@@ -11,7 +11,7 @@ import {
 } from '../../api/gen2ManagedFork'
 import {
   executeManagedTour, inspectManagedTour, previewManagedRestore, previewManagedTour, restoreManagedTour, saveManagedTour,
-  type AutoEntryStage, type ManagedRestoreReview, type ManagedSavedRow, type ManagedSavedSelection, type ManagedTour,
+  type AutoEntryStage, type ManagedRestoreReview, type ManagedSavedRow, type ManagedSavedSelection, type ManagedTour, type PortfolioStage,
 } from '../../api/gen2ManagedTour'
 import {SectionCard} from '../../components/RunScopedUi'
 import {useLanguage} from '../../i18n/LanguageContext'
@@ -34,6 +34,12 @@ const stageLabels: Record<AutoEntryStage, readonly [string, string]> = {
   main:['Zpracovat hlavní přihlášky','Process Main applications'],
   qualification:['Zpracovat kvalifikační přihlášky','Process Qualification applications'],
   draw:['Sestavit los z ověřených přihlášek','Draw from verified applications'],
+}
+
+const portfolioLabels: Record<PortfolioStage, readonly [string, string]> = {
+  schedule:['Naplánovat ověřené turnaje','Schedule reviewed portfolio Editions'],
+  decide:['Vyhodnotit společné přihlášky','Process portfolio applications'],
+  draw:['Sestavit ověřený los','Draw the portfolio Edition'],
 }
 
 function resultPoints(result: TourResult): number { return result.main_points + result.qualification_points }
@@ -63,7 +69,7 @@ function TourInspection({view, profile, cs, names}: {
           ? who(slot.player_id) : slot.placeholder_id ?? (cs ? 'Neobsazené místo' : 'Unfilled slot')}</li>)}
       </ol>}
     </SectionCard>}
-    {view.next_slot && <SectionCard title={`${cs ? 'Nejbližší slot' : 'Next slot'} ${view.next_slot.number}${profile.campaign ? '' : ' · ' + phase(view.next_slot.number)}`}>
+    {view.next_slot && <SectionCard title={`${cs ? 'Nejbližší slot' : 'Next slot'} ${view.next_slot.number}${profile.campaign || profile.entryPortfolio ? '' : ' · ' + phase(view.next_slot.number)}`}>
       {Boolean(view.next_slot.conflicts?.length) && <ul aria-label={cs ? 'Konflikty slotu' : 'Slot conflicts'}>
         {view.next_slot.conflicts?.map(conflict => <li key={conflict.player_id}>
           {who(conflict.player_id)}: {conflict.match_ids.join(', ')}
@@ -73,7 +79,9 @@ function TourInspection({view, profile, cs, names}: {
         {view.next_slot.blockers?.map(reason => <li key={reason}>{reason}</li>)}
       </ul>}
       <ul>{view.next_slot.matches.map(match => <li key={match.match_id}>
-        {profile.campaign && (profile.campaign.flatMap(window => window.editions).find(edition => edition.edition_id === match.edition_id)?.label ?? match.edition_id) + ': '}
+        {(profile.campaign || profile.entryPortfolio) && ((profile.entryPortfolio
+          ?? profile.campaign?.flatMap(window => window.editions))?.find(edition => edition.edition_id === match.edition_id)?.label
+          ?? match.edition_id) + ': '}
         {match.player_a_id ? who(match.player_a_id) : '—'} : {match.player_b_id ? who(match.player_b_id) : '—'}
       </li>)}</ul>
     </SectionCard>}
@@ -142,7 +150,11 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   const campaignMembers = windows.flatMap(window => window.editions)
   const member = campaignMembers.find(item => item.edition_id === pickedEdition) ?? campaignMembers[0]
   const window = windows.find(row => row.editions.some(item => item.edition_id === member?.edition_id))
-  const target = member ? {...profile,...member,label:profile.label} : profile
+  const portfolioMembers = profile.entryPortfolio ?? []
+  const portfolioIds = new Set(portfolioMembers.map(edition => edition.edition_id))
+  const portfolioMember = portfolioMembers.find(edition => edition.edition_id === pickedEdition) ?? portfolioMembers[0]
+  const target = member ? {...profile,...member,label:profile.label} : portfolioMember
+    ? {...profile,edition_id:portfolioMember.edition_id} : profile
   const operationLocked = operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen
   const edition = state?.editions.find(item => item.edition.edition_id === target.edition_id)
   const active = new Set(view?.players.filter(player => player.status === 'active').map(player => player.player_id))
@@ -164,7 +176,7 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   const mayAdopt = Boolean(!profile.auto_entry && view?.saved && admissionAllowed && entrants.length === target.entry_count
     && new Set(entrants).size === entrants.length)
   const mayPlay = Boolean(view?.next_slot?.remaining && !view.next_slot.blockers?.length && !view.next_slot.conflicts?.length
-    && view.next_slot.matches.every(match => member
+    && view.next_slot.matches.every(match => portfolioMember ? portfolioIds.has(match.edition_id) : member
       ? campaignMembers.some(candidate => candidate.edition_id === match.edition_id)
       : match.edition_id === target.edition_id))
   const finishedUnconfirmed = Boolean(edition?.tournament_fingerprint && !edition.result_confirmed)
@@ -181,22 +193,29 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
     ? current.pendingAutoEntry : undefined
   const automaticResult = profile.auto_entry && current?.autoEntryOutcome?.edition_id === target.edition_id
     ? current.autoEntryOutcome : undefined
-  const mayResolveEntry = Boolean(view?.saved && pendingEntry)
+  const portfolio = current?.pendingPortfolioEntry
+  const pendingPortfolio = portfolioMember && portfolio && (portfolio.data.edition_id === null
+    || portfolioIds.has(portfolio.data.edition_id)) ? portfolio : undefined
+  const mayResolveEntry = Boolean(view?.saved && (pendingEntry || pendingPortfolio))
+  const portfolioRead = current?.portfolioRead
+  const visiblePortfolio = portfolioRead?.editions.filter(row => portfolioIds.has(row.edition_id)) ?? []
+  const pendingPortfolioName = portfolioMembers.find(edition => edition.edition_id === pendingPortfolio?.data.edition_id)?.label
   const actionAvailable: Record<ManagedAction, boolean> = {'resolve-live-entry': mayResolveEntry, transition: mayAdvance, 'season-transition': mayChangeSeason,
     'create-edition': mayAdopt, 'next-slot': mayPlay, 'confirm-result': mayConfirm}
 
   function prepare(action: ManagedAction) {
     if (!current || !view || review || restoreReview || forkOpen || !view.checkpoint_fingerprint || !actionAvailable[action]) return
     const automatic = action === 'resolve-live-entry' ? pendingEntry : undefined
-    if (action === 'resolve-live-entry' && !automatic) return
+    const portfolioAction = action === 'resolve-live-entry' ? pendingPortfolio : undefined
+    if (action === 'resolve-live-entry' && !automatic && !portfolioAction) return
     const command: TourCommand = {
-      action, command_id:automatic?.command_id ?? newCommandId(), seed:231, operator_label:'Admin',
+      action, command_id:(automatic ?? portfolioAction)?.command_id ?? newCommandId(), seed:231, operator_label:'Admin',
       audit_reason:'Explicitly reviewed managed synthetic Gen II Tour operation',
       expected_saved_head:view.saved_head_revision_id, expected_checkpoint_fingerprint:view.checkpoint_fingerprint,
       expected_tour_fingerprint:view.tour_fingerprint, edition_id:action === 'confirm-result' ? target.edition_id : null,
       data:action === 'create-edition' ? {
         schema_version:target.adoption_schema, edition_id:target.edition_id, player_ids:entrants,
-      } : automatic ? {
+      } : portfolioAction ? portfolioAction.data : automatic ? {
         schema_version:target.adoption_schema, edition_id:automatic.edition_id, stage:automatic.stage,
       } : {},
     }
@@ -270,8 +289,12 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
     })
   }
 
-  const label = (action: ManagedAction) => action === 'resolve-live-entry' && pendingEntry
-    ? stageLabels[pendingEntry.stage][cs ? 0 : 1] : actionLabels[action][cs ? 0 : 1]
+  const lang = cs ? 0 : 1
+  const label = (action: ManagedAction) => action !== 'resolve-live-entry' ? actionLabels[action][lang]
+    : pendingPortfolio ? portfolioLabels[pendingPortfolio.data.stage][lang]
+      + (pendingPortfolioName ? ': ' + pendingPortfolioName : pendingPortfolio.data.stage === 'decide'
+        ? ' · ' + pendingPortfolio.data.ordinal : '')
+      : pendingEntry ? stageLabels[pendingEntry.stage][lang] : actionLabels[action][lang]
   return <>
     <p>{profile.label} · Run <code>{run}</code> · Branch <code>{branch}</code></p>
     <button type="button" disabled={operation.busy} onClick={refresh}>{cs ? 'Načíst stav turnaje' : 'Reload tournament state'}</button>
@@ -308,6 +331,22 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
               {names.get(id) ?? id}
             </label></li>)}</ul>
           </>}
+        </fieldset>}
+        {portfolioMember && <fieldset disabled={operationLocked}>
+          <legend>{cs ? 'Ověřené automatické turnaje' : 'Reviewed automatic Editions'}</legend>
+          <label>{cs ? 'Vybraný turnaj' : 'Selected Edition'}
+            <select value={target.edition_id} onChange={event => setPickedEdition(event.target.value)}>
+              {portfolioMembers.map(edition => <option value={edition.edition_id} key={edition.edition_id}>
+                {edition.label}
+              </option>)}
+            </select>
+          </label>
+          {visiblePortfolio.map(row => <p key={row.edition_id}>{portfolioMembers.find(edition => edition.edition_id === row.edition_id)?.label}
+            {' · '}{cs ? 'Přihlášky do hlavního losu' : 'Main applications'}: {row.main}.
+            {' '}{cs ? 'Do kvalifikace' : 'Qualification applications'}: {row.qualification}.
+            {row.outcome === 'insufficient_applications' && (' ' + (cs ? 'Příliš málo přihlášek; bez losu.'
+              : 'Too few applications; no draw.'))}
+          </p>)}
         </fieldset>}
         {mayAdopt && <p>{cs ? 'Hráči z uloženého žebříčku' : 'Players from the Saved ranking'}: {entrants.map(id => names.get(id) ?? id).join(', ')}</p>}
         {view.transition_blockers.length > 0 && <details>

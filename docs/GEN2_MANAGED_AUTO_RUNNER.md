@@ -5,10 +5,10 @@ ordinary managed Gen II Admin server. Create an approved **synthetic** automatic
 Entry Run through Admin and inspect its selected branch's current Saved
 revision. The separately versioned two-Edition fixture is available as
 `synthetic-w52-entry-portfolio-v1` through the managed Run Preview/Confirm API.
-It is intentionally absent from the browser creation list until the browser
-supports its signed portfolio slots. The single-Edition browser profile and
-its fingerprint are unchanged. No database path, alternate writer, or new
-sporting policy is used.
+The same owned configuration is an explicit choice in managed Admin. It
+runs both signed Editions without requiring manual entrants. The existing
+single-Edition profile, its fingerprint and default UI selection are
+unchanged. No database path, alternate writer, or new sporting policy is used.
 
 ```sh
 python tools/gen2_managed_auto_runner.py http://127.0.0.1:8000 RUN_ID BRANCH_ID \

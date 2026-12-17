@@ -166,7 +166,7 @@ def resolve_entry_portfolio(frozen: FrozenEntryPortfolio, preferences) -> EntryP
     after = dict(existing)
     for player, rows in sorted(by_player.items()):
         def order(pair):
-            key, row = pair
+            key, _row = pair
             return (-scores[key], key[1]) if key in scores else (float("inf"), key[1])
 
         occupied = {row.priority for key, row in rows if row and (

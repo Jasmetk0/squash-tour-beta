@@ -197,6 +197,61 @@ try {
     await click('a', 'Open newly created career')
     await text('Saved players: 0. Draft players: 0.')
     assert.deepEqual(observed, ['/admin/gen2/runs/confirm'])
+  } else if (['tour-entry-portfolio-create', 'tour-entry-portfolio', 'tour-entry-portfolio-reopen'].includes(phase)) {
+    const execute = async action => {
+      await click('button', 'Review: ' + action)
+      await click('button', 'Execute tournament command')
+      await text('Command executed in the Working Draft.')
+    }
+    const save = async week => {
+      await click('button', 'Save tournament career')
+      await text(`S1 · W${week} · Saved`)
+      await browser.until('Saved Tour controls ready', () => expr(() =>
+        [...document.querySelectorAll('button')].some(el => !el.disabled && el.textContent.trim() === 'Reload tournament state')), 20000)
+    }
+    if (phase === 'tour-entry-portfolio-create') {
+      await text('No native careers.')
+      await fill('Run name', name)
+      await choose('Career configuration', 'Synthetic W52 automatic two-Edition Entry portfolio')
+      await click('button', 'Review career creation')
+      assert.equal(observed.filter(path => path.endsWith('/confirm')).length, 0)
+      await click('button', 'Confirm career creation')
+      await click('a', 'Open newly created career')
+      assert.deepEqual(observed, ['/admin/gen2/runs/preview', '/admin/gen2/runs/confirm'])
+    } else await click('a', 'Open ' + name)
+    await text('Reviewed automatic Editions')
+    if (!phase.endsWith('reopen')) {
+      assert(await expr(() => !document.body.innerText.includes('Adopt ranked field and draw')))
+      for (let week = 1; week <= 9; week++) {
+        await text(`S1 · W${week} · Saved`)
+        for (let step = 0; step < 16; step++) {
+          const action = await expr(() => [...document.querySelectorAll('button')]
+            .find(el => !el.disabled &&
+              /^Review: (Schedule reviewed portfolio Editions|Process portfolio applications|Draw the portfolio Edition|Play slot)/.test(el.textContent.trim()))
+            ?.textContent.trim().slice('Review: '.length))
+          if (!action) break
+          await execute(action)
+          await save(week)
+          assert(step < 15, 'bounded GUI scenario must drain supported work within its week')
+        }
+        if (week === 9) for (const edition of ['A','B']) {
+          await choose('Selected Edition', 'Generated native portfolio ' + edition)
+          await text('Played matches: 6')
+          await execute('Confirm tournament result')
+          await save(week)
+        }
+        await execute('Advance week')
+        await save(week + 1)
+      }
+    }
+    await text('S1 · W10 · Saved')
+    await text('Saved ranking')
+    for (const edition of ['A','B']) {
+      await choose('Selected Edition', 'Generated native portfolio ' + edition)
+      await text('Played matches: 6')
+      await text('Tournament points')
+    }
+    if (phase.endsWith('reopen')) assert.deepEqual(observed, [])
   } else if (['tour-auto-entry-defer', 'tour-auto-entry', 'tour-auto-entry-reopen'].includes(phase)) {
     const execute = async action => {
       await click('button', 'Review: ' + action)

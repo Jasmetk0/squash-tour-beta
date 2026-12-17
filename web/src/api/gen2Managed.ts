@@ -11,7 +11,9 @@ export const managedBranchApi = (run: string, branch: string) =>
 export type ManualProfile = { id: string; label: string; kind: 'manual' }
 type CampaignMember = {edition_id:string; label:string; entry_count:number; adoption_schema:string; qualification_week:number; main_week:number}
 type CampaignWindow = {template:string; review_week:number; season_index:number; editions:CampaignMember[]}
-export type TourProfile = { id: string; label: string; kind: 'tour'; edition_id: string; entry_count: number; adoption_schema: string; campaign?:CampaignWindow[]; auto_entry?:true }
+type PortfolioEdition = {edition_id:string; label:string}
+export type TourProfile = { id: string; label: string; kind: 'tour'; edition_id: string; entry_count: number;
+  adoption_schema: string; campaign?:CampaignWindow[]; auto_entry?:true; entryPortfolio?:PortfolioEdition[] }
 
 export type ManagedProfile = ManualProfile | TourProfile
 export type ManagedCapability = { enabled: true; profiles: ManagedProfile[]; manual_history?: boolean; calendar_authoring?: boolean }
@@ -79,9 +81,23 @@ function readManagedProfile(profile: unknown): ManagedProfile {
   if (profile.auto_entry !== undefined) {
     if (profile.auto_entry !== true || !identity(profile.edition_id) || profile.campaign !== undefined
       || !digest(profile.source_fingerprint)) throw new Error('Invalid Gen II automatic Entry configuration')
+    let entryPortfolio: PortfolioEdition[] | undefined
+    if (profile.entry_portfolio !== undefined || profile.edition_portfolio !== undefined) {
+      if (profile.entry_portfolio !== true || profile.edition_id !== 'entry-portfolio'
+        || !Array.isArray(profile.edition_portfolio) || profile.edition_portfolio.length < 2
+        || profile.edition_portfolio.length > 24) throw new Error('Invalid Gen II Entry portfolio')
+      const ids = new Set<string>()
+      entryPortfolio = profile.edition_portfolio.map((member:unknown) => {
+        if (!record(member) || !identity(member.edition_id) || !/^synthetic-[a-z0-9][a-z0-9-]{0,62}$/.test(member.edition_id)
+          || ids.has(member.edition_id) || !text(member.label)) throw new Error('Invalid owned Entry portfolio Edition')
+        ids.add(member.edition_id)
+        return {edition_id:member.edition_id,label:member.label}
+      })
+    }
     // No browser-defined eligibility or manual entrant selection.
     return {id: profile.id, label: profile.label, kind: 'tour', edition_id: profile.edition_id,
-      entry_count: 0, adoption_schema: 'native_qmain_auto_entry.v1', auto_entry: true}
+      entry_count: 0, adoption_schema: 'native_qmain_auto_entry.v1', auto_entry: true,
+      ...(entryPortfolio ? {entryPortfolio} : {})}
   }
   if (profile.campaign !== undefined) {
     if (!Array.isArray(profile.campaign) || profile.campaign.length < 2 || profile.campaign.length > 12
@@ -129,6 +145,15 @@ export async function managedCapability(signal?: AbortSignal): Promise<ManagedCa
     if (error instanceof ManagedResponseError && error.status === 404) return null
     throw error
   }
+}
+
+export const managedPortfolioProfileId = 'synthetic-w52-entry-portfolio-v1'
+export async function managedExistingPortfolioProfile(signal?: AbortSignal): Promise<TourProfile> {
+  const profile = readManagedProfile(await managedRequest(root + '/profiles/' + managedPortfolioProfileId, undefined, signal))
+  if (profile.kind !== 'tour' || profile.id !== managedPortfolioProfileId || !profile.entryPortfolio) {
+    throw new Error('Reviewed Entry portfolio differs from the stored configuration')
+  }
+  return profile
 }
 
 export const isManagedPlanKey = (key?: string) =>

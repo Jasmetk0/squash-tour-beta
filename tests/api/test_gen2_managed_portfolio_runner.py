@@ -12,13 +12,13 @@ def test_managed_cli_can_play_two_owned_portfolio_editions(tmp_path):
     flags = ("--execute-reviewed", "--confirm-results")
     with serve_managed(root) as (client, base, _):
         capability = call(client, "GET", f"/admin/gen2/profiles/{PROFILE}", 200).json()
-        assert capability["entry_portfolio"] is True and capability["cli_only"] is True
+        assert capability["entry_portfolio"] is True
         assert capability["edition_portfolio"] == [
             {"edition_id": "synthetic-portfolio-a", "label": "Generated native portfolio A"},
             {"edition_id": "synthetic-portfolio-b", "label": "Generated native portfolio B"},
         ]
         ordinary = call(client, "GET", "/admin/gen2/capabilities", 200).json()["profiles"]
-        assert PROFILE not in {profile["id"] for profile in ordinary}
+        assert ordinary[0]["id"] == "manual-v1" and ordinary[-1] == capability
         career = create(client, "Two signed automatic Editions", PROFILE, "bounded-managed-portfolio")
         url = route(career, "calendar-tour")
         birth = call(client, "GET", url, 200).json()

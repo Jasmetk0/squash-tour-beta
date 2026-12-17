@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router-dom'
 import {
   cancelManagedRunReservation, confirmManagedRun, listManagedPending, listManagedRuns, managedBranchPage, managedCapability,
   managedCapabilityKey, managedPage, managedPendingKey, managedRunsKey, previewManagedRun,
-  isManagedPlanKey, managedPlanProfile,
+  isManagedPlanKey, managedPlanProfile, managedExistingPortfolioProfile, managedPortfolioProfileId,
   type CreateConfirm, type ManagedProfile, type ManagedRun,
 } from '../../api/gen2Managed'
 import {inspectManagedBranches, managedBranchesKey} from '../../api/gen2ManagedFork'
@@ -256,7 +256,11 @@ export function ManagedGen2CareerPage(): JSX.Element {
   const exactKey = career?.profile_id ?? ''
   const authoring = capability.data?.calendar_authoring === true
   const exact = usePlanProfile(exactKey, authoring)
-  const profile = capability.data?.profiles.find(item => item.id === exactKey) ?? exact.data
+  const listed = capability.data?.profiles.find(item => item.id === exactKey)
+  const existingPortfolio = useQuery({queryKey:[...managedCapabilityKey,'admitted-portfolio'],
+    enabled:enabled && !listed && exactKey === managedPortfolioProfileId,
+    queryFn:({signal}) => managedExistingPortfolioProfile(signal),retry:false})
+  const profile = listed ?? exact.data ?? (exactKey === managedPortfolioProfileId ? existingPortfolio.data : undefined)
   const tour = profile?.kind === 'tour' && career?.branch_id
   const manualBranchHistory = profile?.kind === 'manual' && capability.data?.manual_history === true
   const hasDirectory = Boolean(tour || manualBranchHistory)
@@ -275,6 +279,7 @@ export function ManagedGen2CareerPage(): JSX.Element {
   const mayOpen = exactPrimary || Boolean(hasDirectory && selectedBranch)
   const loading = capability.isPending || (enabled && runs.isPending)
     || (authoring && isManagedPlanKey(exactKey) && exact.isPending)
+    || (enabled && !listed && exactKey === managedPortfolioProfileId && existingPortfolio.isPending)
     || Boolean(hasDirectory && !exactPrimary && directory.isPending)
 
   return <section className="panel">

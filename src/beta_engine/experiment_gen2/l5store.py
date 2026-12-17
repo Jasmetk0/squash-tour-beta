@@ -36,7 +36,11 @@ FORMAT_L5 = "g2.ledger.l5.v1"
 HEADER_L5 = "g2.l5.header.v1"
 NATIVE_CREATION = "g2_l5_creation"
 NATIVE_SCHEMA = "gen2.native_run.v1"
-ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION)
+EMPTY_SCHEMA = "gen2.native_manual_run.v1"
+EMPTY_CREATION = "g2_l5_manual_creation"
+EMPTY_SAVE = "g2_l5_manual_save"
+ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION)
+NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA)
 NATIVE_FORK_AUTHORITY = "g2.l5.native_fork.v1"
 NATIVE_FORK_MIGRATION = "g2_l5_native_fork_migration"
 NATIVE_FORK_SAVED = "g2_l5_native_fork_save"
@@ -319,8 +323,8 @@ class L5Store:
                     or header["sequence"] < 1):
                 raise G2IntegrityError("Saved revision has a foreign sporting owner or sequence")
             if child is not None:
-                if ((child.get("payload_schema_version") == NATIVE_SCHEMA)
-                        != (header.get("payload_schema_version") == NATIVE_SCHEMA)):
+                child_schema, parent_schema = child.get("payload_schema_version"), header.get("payload_schema_version")
+                if child_schema != parent_schema and (child_schema in NATIVE_SCHEMAS or parent_schema in NATIVE_SCHEMAS):
                     raise G2IntegrityError("Saved history crosses a native creation boundary")
                 if child["kind"] == "g2_ledger_fork":
                     fork, change = child.get("fork") or {}, child["change_summary"]
@@ -342,11 +346,14 @@ class L5Store:
             if header["kind"] in ROOT_KINDS:
                 if header["kind"] == NATIVE_CREATION:
                     self._check_creation(header)
-                elif header.get("payload_schema_version") == NATIVE_SCHEMA:
+                elif header["kind"] == EMPTY_CREATION:
+                    if header["payload_schema_version"] != EMPTY_SCHEMA or header["steps"]:
+                        raise G2IntegrityError("Invalid native manual creation history")
+                elif header.get("payload_schema_version") in NATIVE_SCHEMAS:
                     raise G2IntegrityError("Native creation cannot be relabelled as migration")
                 if (parent is not None or parent_root is not None or header["sequence"] != 1
                         or header["branch_id"] != sporting):
-                    if header["kind"] == NATIVE_CREATION:
+                    if header["kind"] in (NATIVE_CREATION, EMPTY_CREATION):
                         raise G2IntegrityError("Native creation has a foreign lineage")
                     raise G2IntegrityError("Migration revision has a foreign lineage")
                 break

@@ -45,8 +45,10 @@ def check_store(path, run_id, branch_id):
             raise ValueError("Gen II requires a separately migrated L5 database") from exc
     if meta.get("format") != FORMAT_L5 or meta.get("run_id") != run_id or branch is None:
         raise ValueError("Gen II database does not own the selected Run and Branch")
-    if is_native_fork_header(json.loads(branch[0])):
+    header = json.loads(branch[0])
+    if is_native_fork_header(header):
         raise ValueError("Native fork migration needs its dedicated internal draft reader")
+    return header
 
 
 def plan_migration(source, *, run_id):
@@ -152,6 +154,11 @@ def main():
     new.add_argument("--seasons", type=int, default=2)
     new.add_argument("--edition-package", type=Path, help="Review one custom Main or synthetic Q/Main Edition Package JSON.")
     new.add_argument("--confirm", metavar="PREVIEW_FINGERPRINT")
+
+    empty = subcommands.add_parser("create-empty", help="Review or confirm a name-only native L5 Run.")
+    empty.add_argument("database", type=Path)
+    empty.add_argument("--name", required=True)
+    empty.add_argument("--confirm", metavar="PREVIEW_FINGERPRINT")
 
     copy = subcommands.add_parser("migrate", help="Migrate one clean Saved head into a separate SQLite file.")
     copy.add_argument("source", type=Path)
@@ -276,6 +283,17 @@ def main():
     serve.add_argument("--web", action="store_true", help="Serve the built active Admin for this loopback Gen II process")
 
     args = parser.parse_args()
+    if args.action == "create-empty":
+        configure_internal_runtime()
+        from beta_engine.experiment_gen2.native_empty import create_empty
+
+        try:
+            result = create_empty(args.database, name=args.name, confirmation=args.confirm)
+        except (ValueError, KeyError, OSError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2))
+        return
+
     if args.action == "create":
         configure_internal_runtime()
         from beta_engine.domain.calendar.run_calendar import RunCalendar

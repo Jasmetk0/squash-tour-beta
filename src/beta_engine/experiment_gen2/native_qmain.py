@@ -1,4 +1,4 @@
-"""One reviewed, same-week synthetic Q/Main source on a parentless L5 Run."""
+"""Reviewed synthetic Q/Main sources in deliberately bounded parentless L5 Runs."""
 
 from dataclasses import dataclass
 from typing import ClassVar, Literal
@@ -207,8 +207,54 @@ class NativeQMainPair:
         return sum(edition.shape.population for edition in self.editions)
 
 
+@dataclass(frozen=True, slots=True)
+class NativeQMainTwoSeason:
+    """Two independent overlaps, in the first two W52 years of the same Category."""
+
+    configured: ClassVar[bool] = True
+    cross_week: ClassVar[bool] = False
+    groups: tuple[NativeQMainPair, ...]
+
+    def __post_init__(self):
+        if (
+            len(self.groups) != 2
+            or len({source.edition_id for source in self.editions}) != 4
+            or len({source.week.calendar for source in self.editions}) != 1
+            or any(
+                any(source.week.season_index != year or source.week.week != play_week
+                    or source.announcement_week.week != play_week - 1
+                    for source in group.editions)
+                for year, (group, play_week) in enumerate(zip(self.groups, (4, 5), strict=True))
+            )
+        ):
+            raise ValueError("A two-season Q/Main source needs distinct W52 pairs at S1 W4 and S2 W5")
+
+    @property
+    def editions(self):
+        return tuple(edition for group in self.groups for edition in group.editions)
+
+    @property
+    def population(self):
+        return max(group.population for group in self.groups)
+
+
+QMAIN_COMPOSITIONS = (NativeQMainPair, NativeQMainTwoSeason)
+QMAIN_PACKAGES = (NativeQMainSpec, *QMAIN_COMPOSITIONS)
+
+
+def pair_groups(pilot):
+    if isinstance(pilot, NativeQMainTwoSeason):
+        return pilot.groups
+    return (pilot,) if isinstance(pilot, NativeQMainPair) else ()
+
+
+def pair_group_for(pilot, edition_id):
+    return next((group for group in pair_groups(pilot)
+                 if any(source.edition_id == edition_id for source in group.editions)), None)
+
+
 def owned_edition(pilot, edition_id):
-    if isinstance(pilot, NativeQMainPair):
+    if isinstance(pilot, QMAIN_COMPOSITIONS):
         return next((edition for edition in pilot.editions if edition.edition_id == edition_id), None)
     if isinstance(pilot, NativeQMainSpec) and pilot.edition_id == edition_id:
         return pilot
@@ -216,11 +262,11 @@ def owned_edition(pilot, edition_id):
 
 
 def pair_review_blocker(runtime):
-    pilot = runtime.native_qmain
-    if not isinstance(pilot, NativeQMainPair) or runtime.state.week != pilot.review_week:
+    group = next((g for g in pair_groups(runtime.native_qmain) if runtime.state.week == g.review_week), None)
+    if group is None:
         return None
     reviewed = {authority.edition.edition_id for authority in runtime.signed.editions}
-    missing = tuple(edition.edition_id for edition in pilot.editions if edition.edition_id not in reviewed)
+    missing = tuple(edition.edition_id for edition in group.editions if edition.edition_id not in reviewed)
     return "configured_pair_saved_approval_required:" + ",".join(missing) if missing else None
 
 
@@ -229,7 +275,7 @@ def _draw_participants(binding):
     return {*inputs.direct_main_player_ids, *inputs.qualification_player_ids}
 
 
-def _verify_pair_approval_source(runtime, pilot, authority, selected, matched_source, owners, bases):
+def _verify_pair_approval_source(runtime, group, authority, selected, matched_source, owners, bases):
     from beta_engine.experiment_gen2.runtime_l5 import TOUR_KEY
 
     base_revision = authority.canonical_binding.saved_revision_id
@@ -240,7 +286,7 @@ def _verify_pair_approval_source(runtime, pilot, authority, selected, matched_so
     tour_manifest = runtime.store.get_json(matched_source["components"][TOUR_KEY])
     frame = tour_manifest["frame"]
     if (
-        frame["week"] != pilot.review_week.model_dump(mode="json")
+        frame["week"] != group.review_week.model_dump(mode="json")
         or (frame["run_id"], frame["branch_id"]) != (runtime.run_id, runtime.branch_id)
     ):
         raise G2IntegrityError("Configured Q/Main pair approval differs from the exact shared review week/owner")
@@ -289,13 +335,36 @@ def is_adoption(command):
     return command.action == "create-edition" and command.data.get("schema_version") in (ADOPT, ADOPT_V2, CROSS_ADOPT)
 
 
+def _authorities(runtime, pilot):
+    active = runtime.state.editions
+    if not isinstance(pilot, NativeQMainTwoSeason):
+        return active
+    active_ids = {authority.edition.edition_id for authority in active}
+    if len(active_ids) != len(active):
+        raise G2IntegrityError("Configured Q/Main source contains duplicate Editions")
+    # The two-season composition bounds this archive lookup to four Package IDs.
+    # An already reviewed year cannot lose a member when its Edition compacts.
+    archived = []
+    for group in pilot.groups:
+        for source in group.editions:
+            if runtime.state.week.ordinal < group.review_week.ordinal and source.edition_id in active_ids:
+                raise G2IntegrityError("Configured Q/Main authority predates its exact review week")
+            if runtime.state.week.ordinal <= group.review_week.ordinal or source.edition_id in active_ids:
+                continue
+            authority = runtime.history_edition(source.edition_id)
+            if authority is None:
+                raise G2IntegrityError("Configured Q/Main source lacks a required Saved approval")
+            archived.append(authority)
+    return (*active, *archived)
+
+
 def verify_live_sources(runtime, pilot, chain):
-    """Check active signed pilot bindings against the same immutable owner/package."""
-    owners, bases = set(), set()
-    for authority in runtime.state.editions:
+    """Check signed bindings against the same immutable owner/package."""
+    group_evidence = {}
+    for authority in _authorities(runtime, pilot):
         binding = authority.canonical_binding
         if binding is None or binding.schema_version not in NATIVE_QMAIN_BINDINGS:
-            if isinstance(pilot, NativeQMainPair):
+            if isinstance(pilot, QMAIN_COMPOSITIONS):
                 raise G2IntegrityError("Configured Q/Main pair contains a foreign Edition")
             continue
         spec = owned_edition(pilot, authority.edition.edition_id)
@@ -341,8 +410,10 @@ def verify_live_sources(runtime, pilot, chain):
             or receipt.result.get("adopted_source_plan_fingerprint") != binding.source_plan_fingerprint
         ):
             raise G2IntegrityError("Synthetic Q/Main adoption receipt differs from the frozen source")
-        if isinstance(pilot, NativeQMainPair):
-            _verify_pair_approval_source(runtime, pilot, authority, selected, source, owners, bases)
+        group = pair_group_for(pilot, spec.edition_id)
+        if group is not None:
+            owners, bases = group_evidence.setdefault(group.review_week.ordinal, (set(), set()))
+            _verify_pair_approval_source(runtime, group, authority, selected, source, owners, bases)
 
 
 class NativeQMainService(CalendarTourService):
@@ -378,11 +449,13 @@ class NativeQMainService(CalendarTourService):
         owned = {player.player_id: player for player in life.players}
         sporting = {player.player_id for player in runtime.cp.players}
         players = tuple(sorted(intent.player_ids))
-        if isinstance(pilot, NativeQMainPair):
-            if state.week != pilot.review_week:
+        group = pair_group_for(pilot, spec.edition_id)
+        if group is not None:
+            if state.week != group.review_week:
                 raise ValueError("Configured Q/Main pair must review both Editions in the exact shared Saved week")
+            group_ids = {edition.edition_id for edition in group.editions}
             reserved = {
-                player for entry in runtime.signed.editions
+                player for entry in runtime.signed.editions if entry.edition.edition_id in group_ids
                 for player in _draw_participants(entry.canonical_binding)
             }
             if reserved.intersection(players):

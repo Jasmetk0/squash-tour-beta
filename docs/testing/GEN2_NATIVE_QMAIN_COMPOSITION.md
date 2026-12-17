@@ -108,3 +108,26 @@ points match between arms; both independently replay, and the original
 Saved fork input is unchanged. Actual proof: 1/87.28s. All 43 focused input
 tests passed. The experiment does not claim general parallel command
 ordering, a speedup, or arbitrary overlapping editions.
+
+## Stage 7: two real W52 seasons, recurring pairs, expiry and Restore
+
+A separate four-edition source manifest groups two reviewed 4/4/1
+Editions in Season 1 and two distinct instances in Season 2. Within each
+overlap the fields stay disjoint; professionals may genuinely enter again
+the following season. This is a fixed authored two-season calendar, not
+general recurrence or automatic creation of new editions.
+
+The real native career crosses **two 52-week season transitions** and
+reaches S3 W2. Season 1 publishes at W5. The second pair plays one week later
+the following season: at S2 W4 the old points still count, at S2 W5 the old
+points are explicitly expired and ranking points are zero, and actual S2
+Main results publish at W6. The four archived editions each expose six
+real matches and both season completions survive restart. A child restores
+the exact S1 Saved ranking and source head is unchanged. The source and
+restored child independently replay **121 commands each** from root.
+
+Exact live test `tests/api/test_gen2_native_qmain_season_campaign.py`:
+1 passed in 105.68s; 96 focused source and canonical-domain tests also
+passed (four pre-existing enum warnings). This is synthetic sport on a
+real W52 chronology, not a fully populated ATP or FAX season, package-rights
+approval, ordinary Admin integration, or a performance comparison.

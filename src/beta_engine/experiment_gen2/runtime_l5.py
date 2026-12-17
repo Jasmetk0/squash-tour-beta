@@ -486,10 +486,10 @@ class L5Runtime(L2Runtime):
         self.native_edition = self.native_qmain = None
         if native:
             from beta_engine.experiment_gen2.native_creation import validate_origin
-            from beta_engine.experiment_gen2.native_qmain import NativeQMainPair, NativeQMainSpec
+            from beta_engine.experiment_gen2.native_qmain import QMAIN_PACKAGES
 
             edition = validate_origin(self, expected_head=expected_head)
-            if isinstance(edition, (NativeQMainSpec, NativeQMainPair)):
+            if isinstance(edition, QMAIN_PACKAGES):
                 self.native_qmain = edition
             else:
                 self.native_edition = edition
@@ -968,7 +968,9 @@ class L5Runtime(L2Runtime):
     def _preview_general(self, command):
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
-        from beta_engine.experiment_gen2.native_qmain import is_adoption, pair_review_blocker
+        from beta_engine.experiment_gen2.native_qmain import (
+            NativeQMainPair, NativeQMainTwoSeason, is_adoption, pair_review_blocker,
+        )
 
         if is_adoption(command):
             self._check_head()
@@ -977,7 +979,9 @@ class L5Runtime(L2Runtime):
                 _validate_planned=self._validate_tour,
             )
         if command.action == "create-edition" and self.native_qmain is not None:
-            if hasattr(self.native_qmain, "editions"):
+            if isinstance(self.native_qmain, NativeQMainTwoSeason):
+                raise ValueError("Two-season Q/Main source permits only its four reviewed Package Editions")
+            if isinstance(self.native_qmain, NativeQMainPair):
                 raise ValueError("Configured Q/Main pair permits only adoption of its two reviewed Package Editions")
             raise ValueError("Synthetic Q/Main pilot permits only adoption of its one reviewed Package Edition")
         if command.action in {"transition", "season-transition"} and (blocker := pair_review_blocker(self)):

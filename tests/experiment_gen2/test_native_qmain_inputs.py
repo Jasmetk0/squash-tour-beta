@@ -399,3 +399,98 @@ def test_configured_pair_preview_freezes_exact_members_and_requires_combined_pop
     )
     with pytest.raises(ValueError, match="enough generated players"):
         _prepare("Synthetic Q/Main pair preview", clock, setup, category)
+
+
+def _two_season_payloads():
+    first = _configured_pair_settings()
+    second = deepcopy(first)
+    for payload in second:
+        payload["edition_id"] += "-year-two"
+        payload["week"].update(season_index=1, week=5)
+        payload["announcement_week"].update(season_index=1, week=4)
+    return (*first, *second)
+
+
+def _parsed_two_season(payloads):
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.experiment_gen2.native_creation import _read_edition_document
+
+    category = _pair_source(payloads)
+    clock = RunCalendar.from_metadata(payloads[0]["week"]["calendar"])
+    return category, _read_edition_document(category.entities, clock, category.explicit_scope)
+
+
+@pytest.mark.parametrize("damage", ["three-in-one", "wrong-play-week", "wrong-review-week", "third-year"])
+def test_two_season_source_is_not_unbounded_composition(damage):
+    payloads = _two_season_payloads()
+    match damage:
+        case "three-in-one":
+            payloads[2]["week"]["season_index"] = payloads[2]["announcement_week"]["season_index"] = 0
+        case "wrong-play-week":
+            for payload in payloads[2:]:
+                payload["week"]["week"] = 6
+        case "wrong-review-week":
+            for payload in payloads[2:]:
+                payload["announcement_week"]["week"] = 3
+        case "third-year":
+            for payload in payloads:
+                for key in ("week", "announcement_week"):
+                    payload[key]["calendar"]["season_count"] = 3
+            for payload in payloads[2:]:
+                payload["week"]["season_index"] = payload["announcement_week"]["season_index"] = 2
+    with pytest.raises(ValueError, match="two configured same-week W52|S1 W4 and S2 W5"):
+        _parsed_two_season(payloads)
+
+
+def test_two_season_manifest_and_review_scope_remain_separate_from_one_pair_wire():
+    from beta_engine.experiment_gen2.native_creation import _edition_evidence
+    from beta_engine.experiment_gen2.native_qmain import pair_review_blocker
+
+    payloads = _two_season_payloads()
+    category, spec = _parsed_two_season(tuple(reversed(payloads)))
+    assert spec.population == 14  # the same eligible players can return next season
+    assert [(group.review_week.season_index, group.review_week.week) for group in spec.groups] == [(0, 2), (1, 3)]
+    result = _edition_evidence(category, spec)
+    assert result["schema_version"] == "native_qmain_two_season_source.v1"
+    assert result["package_id"] == category.package_id and result["source_fingerprint"] == category.source_fingerprint
+    assert [
+        (group["season_index"], [member["edition_id"] for member in group["editions"]])
+        for group in result["groups"]
+    ] == [(0, [p["edition_id"] for p in payloads[:2]]), (1, [p["edition_id"] for p in payloads[2:]])]
+    for group in spec.groups:
+        first, second = group.editions
+        authority = SimpleNamespace(edition=first)
+        runtime = SimpleNamespace(
+            native_qmain=spec, state=SimpleNamespace(week=group.review_week, editions=(authority,)),
+            signed=SimpleNamespace(editions=()),
+        )
+        assert pair_review_blocker(runtime).endswith(first.edition_id + "," + second.edition_id)
+        runtime.signed.editions = (authority,)
+        assert pair_review_blocker(runtime).endswith(":" + second.edition_id)
+        runtime.signed.editions = (authority, SimpleNamespace(edition=second))
+        assert pair_review_blocker(runtime) is None
+
+
+def test_two_season_cold_read_requires_exact_previous_approvals_even_after_compaction():
+    from beta_engine.experiment_gen2.native_qmain import _authorities
+
+    _, spec = _parsed_two_season(_two_season_payloads())
+    first_year, second_year = spec.groups
+    ids_read = []
+    archive = {source.edition_id: SimpleNamespace(edition=source) for source in first_year.editions}
+
+    def history(edition_id):
+        ids_read.append(edition_id)
+        return archive.get(edition_id)
+
+    state = SimpleNamespace(week=second_year.review_week, editions=())
+    runtime = SimpleNamespace(state=state, history_edition=history)
+    assert _authorities(runtime, spec) == tuple(archive.values())
+    assert ids_read == [source.edition_id for source in first_year.editions]
+    del archive[first_year.editions[0].edition_id]
+    with pytest.raises(G2IntegrityError, match="required Saved approval"):
+        _authorities(runtime, spec)
+    state.week = first_year.review_week
+    state.editions = (SimpleNamespace(edition=second_year.editions[0]),)
+    with pytest.raises(G2IntegrityError, match="predates its exact review week"):
+        _authorities(runtime, spec)

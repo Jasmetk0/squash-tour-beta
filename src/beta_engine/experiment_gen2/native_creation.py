@@ -166,25 +166,44 @@ def _read_edition_document(entities, clock, scope):
         raise ValueError("Native Edition Package requires the exact matching entity scope")
     if len(entities) == 1:
         return _read_edition(entities[0], clock)
-    if len(entities) == 2 and scope == (native_qmain.SCOPE,):
+    if len(entities) in (2, 4) and scope == (native_qmain.SCOPE,):
         editions = tuple(sorted(
             (_read_edition(entity, clock) for entity in entities),
             key=lambda edition: edition.edition_id,
         ))
-        return native_qmain.NativeQMainPair(editions)
-    raise ValueError("Native creation requires one Edition or one supported configured Q/Main pair")
+        if len(editions) == 2:
+            return native_qmain.NativeQMainPair(editions)
+        groups = tuple(native_qmain.NativeQMainPair(tuple(
+            edition for edition in editions if edition.week.season_index == year
+        )) for year in (0, 1))
+        return native_qmain.NativeQMainTwoSeason(groups)
+    raise ValueError("Native creation requires one Edition or one supported configured Q/Main pair or two-season source")
+
+
+def _edition_members(pair):
+    return [
+        {"edition_id": source.edition_id, "edition_fingerprint": source.fingerprint}
+        for source in pair.editions
+    ]
 
 
 def _edition_evidence(package, edition):
+    if isinstance(edition, native_qmain.NativeQMainTwoSeason):
+        return {
+            "schema_version": "native_qmain_two_season_source.v1",
+            "package_id": package.package_id,
+            "source_fingerprint": package.source_fingerprint,
+            "groups": [
+                {"season_index": group.editions[0].week.season_index, "editions": _edition_members(group)}
+                for group in edition.groups
+            ],
+        }
     if isinstance(edition, native_qmain.NativeQMainPair):
         return {
             "schema_version": "native_qmain_pair_source.v1",
             "package_id": package.package_id,
             "source_fingerprint": package.source_fingerprint,
-            "editions": [
-                {"edition_id": source.edition_id, "edition_fingerprint": source.fingerprint}
-                for source in edition.editions
-            ],
+            "editions": _edition_members(edition),
         }
     return {
         "package_id": package.package_id,
@@ -224,9 +243,11 @@ def _prepare(name, clock, generation, edition_package):
         ):
             raise ValueError("Provide one distinct Category Package with an explicit native Tour scope")
         edition = _read_edition_document(edition_package.entities, clock, edition_package.explicit_scope)
-        pilots = edition.editions if isinstance(edition, native_qmain.NativeQMainPair) else (edition,)
-        if isinstance(pilots[0], native_qmain.NativeQMainSpec):
-            if generation.target_pool_size < sum(source.shape.population for source in pilots):
+        if isinstance(edition, native_qmain.QMAIN_PACKAGES):
+            composed = isinstance(edition, native_qmain.QMAIN_COMPOSITIONS)
+            pilots = edition.editions if composed else (edition,)
+            population = edition.population if composed else edition.shape.population
+            if generation.target_pool_size < population:
                 raise ValueError("Native Q/Main requires enough generated players for its frozen geometry")
             # Preview and confirmation build the exact shared dated sources
             # before generating players or creating the parentless root.
@@ -317,7 +338,7 @@ def validate_origin(rt, *, expected_head):
         if (
             version.package_type != PackageType.CATEGORY
             or version.document_explicit_scope not in ((EDITION_SCOPE,), (native_qmain.SCOPE,))
-            or not 1 <= len(entities) <= 2
+            or len(entities) not in (1, 2, 4)
             or version.applied_entity_ids != tuple(sorted(entity.source_entity_id for entity in entities))
             or any(
                 (entity.scope,) != version.document_explicit_scope
@@ -367,7 +388,7 @@ def validate_origin(rt, *, expected_head):
     if rt.header["kind"] == NATIVE_CREATION:
         _check_opening(rt, root, origin)
     native_qmain.verify_live_sources(
-        rt, edition if isinstance(edition, (native_qmain.NativeQMainSpec, native_qmain.NativeQMainPair)) else None, chain,
+        rt, edition if isinstance(edition, native_qmain.QMAIN_PACKAGES) else None, chain,
     )
     return edition
 

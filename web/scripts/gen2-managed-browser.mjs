@@ -216,7 +216,8 @@ try {
     await text('Provisional application')
     await text('Applied in Main Entry window')
     assert.deepEqual(observed, [])
-  } else if (['tour-entry-portfolio-create', 'tour-entry-portfolio', 'tour-entry-portfolio-reopen'].includes(phase)) {
+  } else if (['tour-entry-availability', 'tour-entry-portfolio-create', 'tour-entry-portfolio', 'tour-entry-portfolio-reopen'].includes(phase)) {
+    const availability = phase === 'tour-entry-availability'
     const execute = async action => {
       await click('button', 'Review: ' + action)
       await click('button', 'Execute tournament command')
@@ -228,10 +229,11 @@ try {
       await browser.until('Saved Tour controls ready', () => expr(() =>
         [...document.querySelectorAll('button')].some(el => !el.disabled && el.textContent.trim() === 'Reload tournament state')), 20000)
     }
-    if (phase === 'tour-entry-portfolio-create') {
+    if (availability || phase === 'tour-entry-portfolio-create') {
       await text('No native careers.')
       await fill('Run name', name)
-      await choose('Career configuration', 'Synthetic W52 automatic two-Edition Entry portfolio')
+      await choose('Career configuration', availability ? 'Synthetic W52 · same-venue scheduling conflict demo'
+        : 'Synthetic W52 automatic two-Edition Entry portfolio')
       await click('button', 'Review career creation')
       assert.equal(observed.filter(path => path.endsWith('/confirm')).length, 0)
       await click('button', 'Confirm career creation')
@@ -241,7 +243,7 @@ try {
     await text('Reviewed automatic Editions')
     if (!phase.endsWith('reopen')) {
       assert(await expr(() => !document.body.innerText.includes('Adopt ranked field and draw')))
-      for (let week = 1; week <= 9; week++) {
+      for (let week = 1; week <= (availability ? 8 : 9); week++) {
         await text(`S1 · W${week} · Saved`)
         for (let step = 0; step < 16; step++) {
           const action = await expr(() => [...document.querySelectorAll('button')]
@@ -253,6 +255,11 @@ try {
           await save(week)
           assert(step < 15, 'bounded GUI scenario must drain supported work within its week')
         }
+        if (availability && (week === 5 || week === 6)) {
+          await text('Saved Entry warnings')
+          await text(week === 5 ? 'potential scheduling overlap · Main cutoff' : 'potential scheduling overlap · Final Commitment')
+          await text('A potential conflict does not block entry. No tournament was prioritized and no sanction was applied.')
+        }
         if (week === 9) for (const edition of ['A','B']) {
           await choose('Selected Edition', 'Generated native portfolio ' + edition)
           await text('Played matches: 6')
@@ -263,12 +270,21 @@ try {
         await save(week + 1)
       }
     }
-    await text('S1 · W10 · Saved')
-    await text('Saved ranking')
-    for (const edition of ['A','B']) {
-      await choose('Selected Edition', 'Generated native portfolio ' + edition)
-      await text('Played matches: 6')
-      await text('Tournament points')
+    if (availability) {
+      await text('S1 · W9 · Saved')
+      await browser.until('actual slot conflict blocks Play without choosing an Edition', () => expr(() => {
+        const conflicts = document.querySelector('[aria-label="Slot conflicts"]')
+        const play = [...document.querySelectorAll('button')].find(el => el.textContent.trim() === 'Review: Play slot')
+        return !!conflicts?.querySelector('li') && play?.disabled
+      }), 20000)
+    } else {
+      await text('S1 · W10 · Saved')
+      await text('Saved ranking')
+      for (const edition of ['A','B']) {
+        await choose('Selected Edition', 'Generated native portfolio ' + edition)
+        await text('Played matches: 6')
+        await text('Tournament points')
+      }
     }
     if (phase.endsWith('reopen')) assert.deepEqual(observed, [])
   } else if (['tour-auto-entry-defer', 'tour-auto-entry', 'tour-auto-entry-reopen'].includes(phase)) {

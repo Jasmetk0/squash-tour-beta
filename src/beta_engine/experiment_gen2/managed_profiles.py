@@ -41,6 +41,7 @@ PADDED_DRAW = "synthetic-w52-padded-qmain-v1"
 CAMPAIGN = "synthetic-w52-reviewed-campaign-v1"
 AUTO_ENTRY = "synthetic-w52-auto-entry-v1"
 ENTRY_PORTFOLIO = "synthetic-w52-entry-portfolio-v1"
+CONCRETE_AVAILABILITY = "synthetic-w52-concrete-availability-v1"
 CAMPAIGN_SCOPE = "native_qmain_reviewed_campaign.v1"
 PLAN_PREFIX = "synthetic-w52-plan-v1-"
 EXTENDED_PLAN_PREFIX = "synthetic-w52-plan-v2-"
@@ -157,13 +158,31 @@ PORTFOLIO_PROFILE = replace(
 )
 
 
+CONCRETE_AVAILABILITY_PROFILE = replace(
+    PORTFOLIO_PROFILE, key=CONCRETE_AVAILABILITY, population=24,
+    label="Synthetic W52 · same-venue scheduling conflict demo",
+)
+
+
 def package(profile=None):
     if profile is None:
         profile = REVIEWED[TOUR]
     if profile.entry_portfolio:
         from beta_engine.experiment_gen2.native_entry_portfolio import reviewed_package
 
-        return reviewed_package(profile.clock)
+        document = reviewed_package(profile.clock)
+        if profile.key != CONCRETE_AVAILABILITY:
+            return document
+        # A code-owned, opt-in test world deliberately exercises both a
+        # potential cutoff overlap and a real shared-slot match conflict.
+        data = document.model_dump(mode="json")
+        data["package_id"] = "generated-concrete-availability-demo-v1"
+        a, b = [entity["payload"] for entity in data["entities"]]
+        for spec in (a, b):
+            spec["availability_policy"] = "concrete-same-venue-slots.v1"
+            spec["tuning"].update(baseline_bias=20, main_quality_target=0.0, qualification_quality_target=0.0)
+        b.update(draw_week=a["draw_week"], qualification_slots=a["qualification_slots"], main_slots=a["main_slots"])
+        return CanonicalPackageDocument.model_validate(data)
     if profile.auto_entry:
         from beta_engine.experiment_gen2.native_auto_entry import reviewed_package
 
@@ -226,6 +245,7 @@ def package(profile=None):
 PROFILES = (
     {"id": MANUAL, "kind": "manual", "label": "Empty career"},
     *(profile.capability() for profile in REVIEWED.values()),
+    CONCRETE_AVAILABILITY_PROFILE.capability(),
     PORTFOLIO_PROFILE.capability(),
 )
 
@@ -234,6 +254,8 @@ def resolve_profile(key):
     """Resolve immutable catalogue keys, never a package path or custom rules."""
     if key == ENTRY_PORTFOLIO:
         return PORTFOLIO_PROFILE
+    if key == CONCRETE_AVAILABILITY:
+        return CONCRETE_AVAILABILITY_PROFILE
     static = REVIEWED.get(key) if isinstance(key, str) else None
     if static is not None:
         return static

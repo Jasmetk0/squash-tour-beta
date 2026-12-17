@@ -136,6 +136,9 @@ function selfTest(){
  return 12;
 }
 // NODE_CLI (not executed in connector-side V8)
+export {parseCrosswalk,parseGeometryProfile,inspectGeometry};
+import {pathToFileURL} from "node:url";
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
 if(process.argv[2]==="--self-test"){
   process.stdout.write(JSON.stringify({tests:selfTest()})+"\n");
 }else{
@@ -146,4 +149,5 @@ if(process.argv[2]==="--self-test"){
   const profiles=await Promise.all(rows.map(async r=>parseGeometryProfile(r.id,await readFile(join(process.argv[3],"docs",r.path),"utf8"))));
   const installed=JSON.parse(await readFile(process.argv[4],"utf8")).profiles;
   process.stdout.write(JSON.stringify({report:report(profiles,rows,installed),tests:selfTest()},null,2)+"\n");
+}
 }

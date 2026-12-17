@@ -54,3 +54,42 @@ W38 signed in 328.668 s, 99 revisions, root
 All six automatic editions to date drew and confirmed across 24 playing
 slots and 24 recurring decisions. The following segment cold-reopened
 this actual checkpoint for the W52 tail.
+
+## Exact final-tree W52 closure and S2 W1 cold projection
+
+Signed arrival at W52 506.176 s, 123 revisions. The final paired editions
+then played and confirmed 15 actual games, with clean combined W52 saved
+at 537.273 s (133 revisions) before their points were counted. The ordinary
+explicit season transition published those 17 new award rows, retained
+the same final pair's signed results, and closed S1. A fresh process
+reopened exact S2 W1 at 563.884 s (9.668 s cold read).
+
+The season retained all 256 identities, including five retired players
+(none of them held one of these event awards). All eight editions'
+60 matches, 3,069 rallies, 12 actual Q winners in Main and 68 published
+awards were verified. Historical signed contributions exactly match
+separate edition awards. Concrete witness passed all eight exact Main
+cutoffs, eight exact Final Commitment fields including 32 real
+Qualification candidates, and 12 distinct eligible decision deadlines.
+Forecasting was not enabled, and there were no false commitment warnings
+for these same-site staggering constraints.
+
+Clean SQLite 31,240,192 B, 134 revisions, zero pending WAL;
+head `gen2-saved-58910e9da29849928d2ff104ed03d04d`,
+root `c52cd30384d4045ec5fd7ced75424376d305941a666b66af073d51829b5f4349`,
+SHA-256 `f5200566ecd45fce44a0ace7c6a50bf0580e58588bf4603e7cfa90181059b78e`.
+Whole exact sporting projection SHA-256:
+`3f3e75db0c6fa2172d5f12e2ec40de13bba7251ce3850038804c4da743c51b18`.
+
+**Anchor-free exact verification passed:** 133 commands and 133 descendants
+from the actual opening revision took 92.314 s; independent replay produced
+the same terminal signed head and unchanged physical SQLite SHA-256 with
+zero pending WAL. Whole run 656.210 s, 620.575 s reaped child CPU, largest
+reaped individual child RSS 831,288 KiB, summed sampled peak RSS
+1,084,688 KiB (~1.03 GiB; potentially shared pages counted twice). Peak
+sampled WAL 4,647,392 B. These process/tree and SQLite footprint metrics
+are not host memory or physical-device I/O.
+
+[Exact generated final-tree 256 evidence](GEN2_PHASE10K_FULL_AUTOMATIC_SEASON_256_CONCRETE.jsonl).
+No raw SQLite, private package, hosted workflow or runtime changes are part
+of the proof branch.

@@ -47,3 +47,12 @@ the same frozen synthetic SQLite SHA, identical ordered 40 full match hashes,
 made two explicit authenticated header reads. Shape/scale and Linux workload
 are not comparable to the prior 64-player W52 measurement; these are within-
 fixture paired arms. [Exact measured evidence](evidence/gen2-strict-saved-match-batch-128-20261217.json).
+
+The concurrent-source/child checks also passed after a real Fork, HTTP Restore
+and separate child anchor-free audit: all forty W5 record hashes on each
+reachable branch (requests in opposite order), all sixteen Qualification hashes
+at the older selected revision, a rejected then-unplayed Main record, and
+unchanged SQLite bytes across those reads. Generation and cold verification
+were run in separate stages on the retained synthetic fixture after correcting
+the harness import order. The fast integrity suite passed all 41 cases, including
+cross-connection writes, owner rejection, dirty probes and bounded inputs.

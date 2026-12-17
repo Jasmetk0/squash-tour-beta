@@ -279,7 +279,9 @@ try {
           const pages = [...history.querySelectorAll('article table')]
           return pages.length === 2 && pages.every(table => {
             const rows = table.querySelectorAll('tbody tr')
+            const games = table.closest('article').querySelectorAll('ul[aria-label="Game scores"] li')
             return table.querySelector('caption')?.textContent?.startsWith('Saved match rallies')
+              && games.length > 0 && games[0].textContent.startsWith('Game 1:')
               && rows.length > 0 && rows.length <= 50 && rows[0].cells[0].textContent === '1'
           })
         }), 20000)

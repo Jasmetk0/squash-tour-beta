@@ -129,3 +129,82 @@ store sizes are not device I/O; no physical disk claim.
 This is synthetic, staggered match-slot acceptance only. Protected FAX/ATP,
 default policy changes, a dense full season, and real same-slot collision
 resolution were not tested by this workload.
+
+## 1,000-player staged admission probe: blocked before simulated work
+
+One initial generated six-edition strict package attempt on exact product
+`7efd82a5fdc235be8c82e5e1c8ba320d34858ac5`, proof checkout
+`adc8451919b063fc0549b658920433c139e9a641`, was accepted by Setup Preview
+but rejected by Setup Confirm with **Native Edition Package has foreign
+provenance** before a SQLite career was created. No fields, matches,
+benchmark, or replay existed. This is inconsistent count validation,
+not a performance ceiling, and not a reason to bypass provenance: in
+`native_creation.py` the saved-root admission path still limits most
+Package kinds to entity counts 1/2/4, while the actual saved Portfolio
+document validator admits 2–24 exact owned entities. Preserve the hash,
+scope, references and origin checks while aligning only the Portfolio
+cardinality. Do not retry this same code.
+
+## 1,000-player after the narrow saved-origin repair
+
+The next attempt was authorized specifically after the regression fix,
+with the same strict product code plus only `acd302fcea1baf88741018662fb8ed6f74c15fde`'s
+one-file source-validation patch. Exact proof checkout
+`e52751278c53ad91969ae4d710e71f603a2d65e3`. The repaired real
+Setup Preview+Confirm accepted all six declared owned editions, signed the
+1000-player SQLite root and reopened it for actual automatic Entry:
+13.109 s, clean initial 598,016 B/1 revision, root
+`ced89df154058ae91f4a942ce580e33ee8e5e4646d106ec48ce19819f551b3fd`.
+At 48.883 s a clean W5 signed checkpoint (four actual global decisions)
+was saved and the server stopped/restarted mid-Entry. W5 SQLite 6,758,400 B
+with 10 revisions, root
+`cbb9114edc3e042ecdf258797048035ff78eaa1e497ba94d4e612164a3b00fc0`.
+These are observed admission and progress milestones, not final outcomes.
+
+W10 first pair actually finished both W9 editions (15 matches in the two
+validated geometries), at 159.471 s cumulative. By then the run accepted
+12 global decisions, two signed draws, eight Sim Slots and both result
+confirmations. A separate local WAL-aware frozen copy reproduced the
+exact original signed head `gen2-saved-bf46d6a6f3524ee09bd359729469269a`
+and root `a359f6a04f9ec27338225212c6fc3d602aba92258463268752dd6cc4d5334de7`
+(35 revisions, 19,025,920 B, zero drafts and SQLite quick-check OK).
+
+W15 exact clean Save at 340.930 s: four real draws and confirmations after
+16 played simulation slots, with 20 global Entry decisions already signed.
+The separate server restarted toward the last pair, keeping all original
+60 revisions under root
+`b8249965405da326473ba3a49b612d544de05c13fc402891a31d00e513aba881`.
+
+W20 saved clean at 504.469 s. All six automatic editions (W9/W14/W19)
+played and confirmed, with 24 signed recurring decisions and 24 Sim Slots,
+before a fresh process matched the exact prior sporting projection at
+518.307 s. The independent sporting witness counted 45 actual matches,
+2,355 rallies, nine original Q winners occurring in Main, and 51 exact
+published awards. Each draw participant was independently linked back to a
+confirmed application and its saved valid origin decision; Main-close
+ranking identity remained fixed for each edition.
+
+W20 SQLite 44,044,288 B, zero pending WAL, 81 revisions, head
+`gen2-saved-42e123aff0b842bc9fdb438d93eee0c6`, root
+`af9201196e35ef42792c8d0764610b6b0961b0453e491c8a2b6484c62765a4f1`,
+SHA-256 `b5dc6d3a068fb69788e5cd8380fcf211a65b14564003ad9f971ebd435393936e`.
+Whole sporting outcome projection:
+`40e6707546827e65ba758139199e640f6e204b1d4688250b0d4b66ec83d87400`.
+
+**Independent replay passed:** 80 commands and 80 descendant revisions
+from the exact opening revision with no anchor, reproducing the W20
+signed head in 96.918 s. The physical SQLite SHA-256 remained unchanged
+after independent replay. Whole wall time 615.234 s; reaped child CPU
+550.716 s, largest reaped child RSS 927,592 KiB. At 2,295 samples, summed
+live process-tree RSS peaked at 1,230,524 KiB (about 1.17 GiB; at most
+six simultaneously observed processes); peak sampled WAL 5,285,992 B.
+Host minimum available memory 3,831,764 KiB is not this workload's use.
+No physical-device I/O claim. Earlier 256, strict 512, and repaired 1000
+have different workloads and exact revisions, so this is not a paired
+speedup comparison.
+
+[Exact generated repaired 1,000 evidence](GEN2_PHASE10J_AUTO_ENTRY_1000_PORTFOLIO.jsonl).
+No private career, protected FAX/ATP, hosted runner, or full season is
+represented in these fixtures. Same-week coordinated Entry and staggered
+actual playing slots were demonstrated; conflicting playing slots remain a
+separate reviewed product path.

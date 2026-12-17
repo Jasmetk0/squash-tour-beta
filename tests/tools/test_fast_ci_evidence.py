@@ -17,6 +17,7 @@ from tools.pytest_telemetry import (
 from tools.verify_critical_matrix import (
     COUNTRY_HISTORY,
     MIN_CRITICAL,
+    NATIVE_PORTFOLIO_REQUIRED,
     PLANNED_SKIPS,
     REQUIRED_CRITICAL,
     REVIEWED_SUBTESTS,
@@ -241,7 +242,7 @@ def test_critical_minimum_is_independent_of_named_sentinels():
     assert MIN_CRITICAL == 5159
     with pytest.raises(ValueError, match="minimum"):
         check_collection(REQUIRED_CRITICAL)
-    sample = critical_witness() | {"demo::added"}
+    sample = critical_witness() | NATIVE_PORTFOLIO_REQUIRED | {"demo::added"}
     check_collection(sample)
     with pytest.raises(ValueError, match="Missing"):
         check_collection(sample - {CASE})
@@ -252,9 +253,11 @@ def test_critical_minimum_is_independent_of_named_sentinels():
 
 def test_full_reviewed_witness_accepts_additions_and_rejects_a_same_count_replacement(tmp_path):
     original = critical_witness()
-    assert len(original) == 5159 and REQUIRED_CRITICAL <= original
-    check_collection(original)
-    roster = original | {"tests/tools/test_example.py::test_new"}
+    assert len(original) == 5159
+    assert REQUIRED_CRITICAL - NATIVE_PORTFOLIO_REQUIRED <= original
+    assert NATIVE_PORTFOLIO_REQUIRED.isdisjoint(original)
+    roster = original | NATIVE_PORTFOLIO_REQUIRED | {"tests/tools/test_example.py::test_new"}
+    check_collection(roster)
     api = sorted(node for node in roster if node.startswith("tests/api/"))
     other = sorted(roster - set(api))
     output = Reports(tmp_path, roster)
@@ -272,6 +275,29 @@ def test_full_reviewed_witness_accepts_additions_and_rejects_a_same_count_replac
     with pytest.raises(ValueError, match="Missing IDs from the reviewed critical witness") as error:
         run_matrix(tmp_path)
     assert f"- {lost}" in str(error.value)
+
+
+
+@pytest.mark.parametrize("sentinel", sorted(NATIVE_PORTFOLIO_REQUIRED))
+def test_native_portfolio_sentinel_cannot_be_replaced_by_an_unrelated_case(sentinel):
+    effective = critical_witness() | NATIVE_PORTFOLIO_REQUIRED
+    assert sentinel not in critical_witness()
+    with pytest.raises(ValueError, match="Missing required critical cases") as error:
+        check_collection((effective - {sentinel}) | {"unrelated::test_replacement"})
+    assert sentinel in str(error.value)
+
+
+@pytest.mark.parametrize("sentinel", sorted(NATIVE_PORTFOLIO_REQUIRED))
+def test_native_portfolio_critical_execution_cannot_count_a_skip(matrix, sentinel):
+    shard = matrix.parent / "pytest-shard-0-attempt-1"
+    summary, rows = load(shard)
+    row = next(row for row in rows
+               if row.get("node_id") == sentinel and row.get("phase") == "call")
+    row.update(outcome="skipped", skip_reason="bounded_tmpfs")
+    write_trace(shard, summary, rows)
+    with pytest.raises(ValueError, match="Unplanned skip") as error:
+        run_matrix(matrix.parent)
+    assert sentinel in str(error.value)
 
 
 def test_replacing_the_witness_alone_cannot_authorize_retirement(tmp_path, monkeypatch):
@@ -490,3 +516,25 @@ def test_backend_receipt_requires_complete_verified_execution(matrix, monkeypatc
             return
     assert not output.exists()
     assert not (root / "results.json").exists()
+
+
+def test_verified_matrix_without_published_results_cannot_emit_receipt(matrix, monkeypatch):
+    """Both the owner proof and the newer receipt need the same outcomes bytes."""
+    root = matrix.parent
+    blocked = root / "results.json"
+    blocked.mkdir()
+    output = root / "github-output"
+    output.write_text("unrelated=keep\n", encoding="utf-8")
+    monkeypatch.setattr("tools.verify_critical_matrix.checkout_proof", lambda *args: PROOF)
+    args = [
+        str(root), "--run", RUN, "--head", HEAD, "--base", PROOF.base,
+        "--checkout", PROOF.checkout, "--attempt", str(PROOF.attempt),
+        "--github-output", str(output), "--partitions", "[0,1]",
+    ]
+    # The complete owner's execution matrix itself is accepted. A failed
+    # publication is a different failure and must not emit receipt evidence.
+    assert set(run_matrix(root)) == REQUIRED_CRITICAL
+    with pytest.raises(IsADirectoryError):
+        main(args)
+    assert blocked.is_dir()
+    assert output.read_text(encoding="utf-8") == "unrelated=keep\n"

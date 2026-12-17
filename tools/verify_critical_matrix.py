@@ -51,11 +51,18 @@ REVIEWED_SUBTESTS = {
     },
 }
 
+# The historical witness is immutable. New production sentinels are additive.
+NATIVE_PORTFOLIO_REQUIRED = {
+    "tests/api/test_gen2_native_entry_portfolio.py::test_portfolio_real_multi_edition_public_notice_decisions_and_play",
+    "tests/api/test_gen2_native_entry_portfolio.py::test_concrete_same_venue_collision_keeps_both_draws_and_blocks_actual_slot",
+}
+
 # Sentinels catch coordinated losses from both the collection and execution.
 # Never use this subset as the set of tests to run.
 REQUIRED_CRITICAL = {
     *PLANNED_SKIPS,
     *REVIEWED_SUBTESTS,
+    *NATIVE_PORTFOLIO_REQUIRED,
     "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
     "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
     "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback",

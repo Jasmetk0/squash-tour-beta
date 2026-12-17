@@ -1,5 +1,7 @@
 """Generated W52: real simultaneous signed Entry, normal matches, restart/replay."""
 
+import pytest
+
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import CanonicalPackageDocument
 from beta_engine.experiment_gen2.native_entry_portfolio import reviewed_package
@@ -58,6 +60,7 @@ def finish_due(tour, week):
     return entries
 
 
+@pytest.mark.pr_critical
 def test_portfolio_real_multi_edition_public_notice_decisions_and_play(tmp_path):
     career = entry_career(tmp_path)
     editions = ("synthetic-portfolio-a", "synthetic-portfolio-b")
@@ -130,8 +133,6 @@ def test_simultaneous_conflicting_draws_do_not_choose_a_winner(tmp_path):
 def test_six_owned_editions_survive_the_exact_signed_origin_and_cold_open(tmp_path):
     from copy import deepcopy
 
-    import pytest
-
     from beta_engine.experiment_gen2.native_creation import _read_edition_document
 
     scenario = NativeScenario(population=24)
@@ -173,6 +174,7 @@ def test_six_owned_editions_survive_the_exact_signed_origin_and_cold_open(tmp_pa
     assert audit["anchor"] == "not-used" and audit["steps"] == 2 and audit["head"] == saved["saved_head_revision_id"]
 
 
+@pytest.mark.pr_critical
 def test_concrete_same_venue_collision_keeps_both_draws_and_blocks_actual_slot(tmp_path):
     career = entry_career(tmp_path, population=24, overlap=True, concrete=True)
     with career.serve() as tour:
@@ -201,7 +203,7 @@ def test_concrete_same_venue_collision_keeps_both_draws_and_blocks_actual_slot(t
         main = [(week, row["player_id"]) for week, row in deadlines if row["timing"] == "main_close"]
         final = [(week, row["player_id"]) for week, row in deadlines if row["timing"] == "final_commitment"]
         assert main == [(5, player) for player in sorted(common)]
-        qualified = set.intersection(*(set((*row["selected_main"], *row["selected_qualification"]))
+        qualified = set.intersection(*({*row["selected_main"], *row["selected_qualification"]}
                                        for row in final_fields.values()))
         assert qualified > common  # finalist warning must not discard Q commitments
         assert final == [(6, player) for player in sorted(qualified)]

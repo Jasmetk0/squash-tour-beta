@@ -54,7 +54,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.tournaments.opening_main import public_opening_notices
 from beta_engine.domain.tournaments.prestart_entry import canonical_announcement_week
-from beta_engine.domain.tournaments.configured_qmain import CONFIGURED_BINDINGS, CROSS_BINDING_SCHEMA
+from beta_engine.domain.tournaments.configured_qmain import BINDING_SCHEMA, CONFIGURED_BINDINGS, CROSS_BINDING_SCHEMA
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding, is_canonical_edition,
     saved_ranked_point_table, validate_ranked_publication_week,
@@ -170,6 +170,15 @@ class CalendarTourPolicy(FrozenInput):
     development: CalendarAnnualDevelopmentPolicy = CalendarAnnualDevelopmentPolicy()
 
 
+class NativeDraftPromotionEvidence(FrozenInput):
+    """Provenance on the existing Edition, not a second authority."""
+    schema_version: Literal["native_edition_draft_promotion.v1"]
+    command_id: str = Field(min_length=1, max_length=100)
+    saved_head: str = Field(min_length=1, max_length=128)
+    draft_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    source_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
 class CalendarEditionAuthority(FrozenInput):
     edition: CalendarTourEdition
     created_command_id: str
@@ -184,6 +193,7 @@ class CalendarEditionAuthority(FrozenInput):
     tournament_fingerprint: str | None = None
     result_confirmed: bool = False
     canonical_binding: NativeCanonicalDrawBinding | None = Field(default=None, exclude_if=lambda v: v is None)
+    draft_promotion: NativeDraftPromotionEvidence | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @property
     def execution_fingerprint(self):
@@ -204,11 +214,27 @@ class CalendarEditionAuthority(FrozenInput):
                 "created_command_id": self.created_command_id,
                 "created_saved_head": self.created_saved_head,
                 **({"canonical_binding": self.canonical_binding.fingerprint} if self.canonical_binding is not None else {}),
+                **({"draft_promotion": self.draft_promotion.model_dump(mode="json")} if self.draft_promotion else {}),
             }
         )
 
     @model_validator(mode="after")
     def validate_sources(self):
+        if self.draft_promotion is not None:
+            if not self.edition.ranked or (
+                self.canonical_binding is not None and self.canonical_binding.schema_version != BINDING_SCHEMA
+            ):
+                raise ValueError("A promoted synthetic Q/Main Edition requires its reviewed Ranked configured source")
+            if self.canonical_binding is None and (
+                self.edition.schema_version != "calendar_tournament_edition.v2"
+                or self.created_command_id != self.draft_promotion.command_id
+                or self.created_saved_head != self.draft_promotion.saved_head
+                or self.submissions or self.field is not None or self.draw is not None
+                or self.draw_seed is not None or self.draw_command_id is not None
+                or self.ranking_authority is not None or self.played_saved_head is not None
+                or self.tournament_fingerprint is not None or self.result_confirmed
+            ):
+                raise ValueError("Scheduled Q/Main before public Entry cannot carry sporting results")
         if is_canonical_edition(self):
             binding = self.canonical_binding
             if binding is None or self.draw is None or self.submissions or self.field is not None or self.ranking_authority is not None:

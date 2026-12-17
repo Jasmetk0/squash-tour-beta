@@ -450,6 +450,15 @@ def is_adoption(command):
 def _authorities(runtime, pilot):
     active = runtime.state.editions
     if not isinstance(pilot, (NativeQMainTwoSeason, *QMAIN_MIXED_COMPOSITIONS)):
+        from beta_engine.experiment_gen2.edition_promotion import source_for
+
+        source = source_for(runtime, pilot)
+        if source is not None and runtime.state.week.ordinal > source[2].week.ordinal and not any(
+            row.edition.edition_id == source[2].edition_id for row in active
+        ):
+            historical = runtime.history_edition(source[2].edition_id)
+            if historical is not None and historical.draft_promotion is not None:
+                return (*active, historical)
         return active
     active_ids = {authority.edition.edition_id for authority in active}
     if len(active_ids) != len(active):
@@ -472,8 +481,12 @@ def _authorities(runtime, pilot):
 
 def verify_live_sources(runtime, pilot, chain):
     """Check signed bindings against the same immutable owner/package."""
+    from beta_engine.experiment_gen2.edition_promotion import verify_scheduled
+
     group_evidence = {}
     for authority in _authorities(runtime, pilot):
+        if authority.draft_promotion is not None:
+            verify_scheduled(runtime, authority, pilot, chain)
         binding = authority.canonical_binding
         if binding is None or binding.schema_version not in NATIVE_QMAIN_BINDINGS:
             if isinstance(pilot, QMAIN_COMPOSITIONS):
@@ -541,14 +554,17 @@ class NativeQMainService(CalendarTourService):
         spec = owned_edition(pilot, command.data.get("edition_id"))
         if not is_adoption(command) or command.edition_id is not None or spec is None or authority is not None:
             raise ValueError("Synthetic Q/Main adoption requires the reviewed native Package and its exact command")
+        from beta_engine.experiment_gen2.edition_promotion import reviewed_entry
+
         intent = _read_adoption(spec, command.data)
+        scheduled = runtime.history_edition(spec.edition_id)
+        promotion = reviewed_entry(runtime, spec, scheduled)
         if (
             intent.edition_id != spec.edition_id
             or state.schema_version != "calendar_tour_authority.v5"
             or runtime.pending or state != runtime.signed
-            or runtime.state.week.ordinal >= spec.announcement_week.ordinal
+            or (promotion is None and (runtime.state.week.ordinal >= spec.announcement_week.ordinal or scheduled is not None))
             or state.week.calendar != spec.week.calendar
-            or runtime.history_edition(spec.edition_id) is not None
         ):
             raise ValueError("Synthetic Q/Main must adopt its owned exact source once from a clean Saved week before announcement")
 
@@ -620,7 +636,12 @@ class NativeQMainService(CalendarTourService):
         )
         binding = NativeCanonicalDrawBinding.from_plan(plan, schedule)
         adopted = edition_from_saved_plan(plan, binding, spec.week, spec.announcement_week, command.command_id)
-        return state.model_copy(update={"editions": (*state.editions, adopted)}), {
+        if promotion is None:
+            editions = (*state.editions, adopted)
+        else:
+            adopted = adopted.model_copy(update={"draft_promotion": promotion})
+            editions = tuple(adopted if item is scheduled else item for item in state.editions)
+        return state.model_copy(update={"editions": editions}), {
             "action": command.action,
             "command_id": command.command_id,
             "manual_save_required": True,

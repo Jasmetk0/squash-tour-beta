@@ -940,8 +940,10 @@ class L5Runtime(L2Runtime):
             require_resolved_entry(self)
 
     def _general_service(self, command):
-        from beta_engine.experiment_gen2 import native_qmain, saved_draw
+        from beta_engine.experiment_gen2 import edition_promotion, native_qmain, saved_draw
 
+        if edition_promotion.is_promotion(command):
+            return edition_promotion.PromoteEditionDraftService(self)
         if native_qmain.is_adoption(command):
             return native_qmain.NativeQMainService(self)
         if (
@@ -976,7 +978,13 @@ class L5Runtime(L2Runtime):
             NativeQMainMixedCampaign, NativeQMainPair, NativeQMainTwoSeason, is_adoption, pair_review_blocker,
         )
 
-        if is_adoption(command):
+        from beta_engine.experiment_gen2.edition_promotion import is_promotion
+
+        if command.edition_id is not None and "native_edition_drafts" in self.comp_texts:
+            current = next((a for a in self.state.editions if a.edition.edition_id == command.edition_id), None)
+            if current is not None and current.draft_promotion is not None and current.canonical_binding is None:
+                raise ValueError("Scheduled Q/Main awaits its exact public Saved Entry; generic Entry and Draw are unavailable")
+        if is_adoption(command) or is_promotion(command):
             self._check_head()
             return self._general_service(command)._prepare_from_context(
                 None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,

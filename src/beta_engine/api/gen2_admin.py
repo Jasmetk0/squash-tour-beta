@@ -257,6 +257,11 @@ def create_gen2_admin_app(database, run_id, branch_id):
                for request, _ in runtime.pending):
             view["sporting_saved"] = view["saved"]
             view["saved"] = False
+        if "native_edition_drafts" in runtime.comp_texts:
+            from beta_engine.experiment_gen2.edition_promotion import tour_inspection
+
+            if promotion := tour_inspection(runtime):
+                view["draft_promotion"] = promotion
         return view
 
     def check_position(request):

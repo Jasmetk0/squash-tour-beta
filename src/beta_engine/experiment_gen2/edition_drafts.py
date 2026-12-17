@@ -109,13 +109,20 @@ def _book(runtime, text=None):
         raise G2IntegrityError("Invalid owned Saved Edition Draft component") from exc
 
 
-def _require_unused_id(runtime, edition_id):
+def _require_unused_id(runtime, draft, *, saved_component=False):
+    from beta_engine.experiment_gen2 import edition_promotion
     from beta_engine.experiment_gen2.native_qmain import owned_edition
 
+    edition_id = draft.edition_id
+    source = edition_promotion.source_for(runtime)
+    linked = source is not None and (draft.source_package_id, edition_id) == (source[0], source[2].edition_id)
+    historical = runtime.history_edition(edition_id)
+    if linked and (historical is None or (saved_component and historical.draft_promotion is not None)):
+        return
     if (
         getattr(runtime.native_edition, "edition_id", None) == edition_id
         or owned_edition(runtime.native_qmain, edition_id) is not None
-        or runtime.history_edition(edition_id) is not None
+        or historical is not None
     ):
         raise G2ConflictError("An active, reviewed or historical Edition already owns this identity")
 
@@ -123,8 +130,8 @@ def _require_unused_id(runtime, edition_id):
 def validate_saved_component(runtime):
     """Cold reads and audit/Restore can only accept an owned canonical component."""
     book = _book(runtime, runtime.comp_texts[KEY])
-    for key in book.drafts:
-        _require_unused_id(runtime, key)
+    for draft in book.drafts.values():
+        _require_unused_id(runtime, draft, saved_component=True)
 
 
 def _position(runtime, *, replay=False):
@@ -138,32 +145,67 @@ def _position(runtime, *, replay=False):
     )
 
 
-def _project(draft, current_week):
-    findings = edition_findings(draft, current_week=current_week)
+def _project(draft, current_week, source=None, *, archived=False):
+    # Current readiness must not turn a successfully scheduled, immutable
+    # historical review into a past-date alert in Admin attention.
+    findings = () if archived else edition_findings(draft, current_week=current_week)
+    if not archived and source is not None and (draft.source_package_id, draft.edition_id) == (source[0], source[2].edition_id):
+        from beta_engine.domain.tournaments.edition_draft import EditionFinding
+        from beta_engine.experiment_gen2.edition_promotion import matches_source
+
+        findings = tuple(f for f in findings if f.code != "unadmitted-draft")
+        if not matches_source(draft, source):
+            findings = (*findings, EditionFinding(
+                code="reviewed-source-mismatch", field="source_package_id", classification="unresolved_dependency",
+                severity="critical", blocks=OPERATIONS,
+                reason="The Draft differs from the exact reviewed synthetic source frozen in this Run.",
+                repair="Complete the Draft with the selected source's exact reviewed fields; this editor cannot edit the Package.",
+            ))
+
     return {
         "draft": draft.model_dump(mode="json"), "lifecycle": "draft", "public_stage": "hidden",
+        **({"archived_review": True} if archived else {}),
         "findings": [item.model_dump(mode="json") for item in findings],
         "blocked_operations": [operation for operation in OPERATIONS if any(operation in item.blocks for item in findings)],
     }
 
 
 def inspect(runtime):
+    from beta_engine.experiment_gen2 import edition_promotion
+
     runtime._check_head()
     _native(runtime)
+    source = edition_promotion.source_for(runtime)
     working = _book(runtime, runtime.comp_texts.get(KEY))
     saved_digest = runtime.header["components"].get(KEY)
     saved = _book(runtime, runtime.store.get_blob(saved_digest) if saved_digest else None)
+    promotion = edition_promotion.inspect(runtime, working, saved) if source is not None else None
+    archived_working = archived_saved = None
+    if promotion is not None:
+        if promotion["state"] in {"schedule_pending_save", "scheduled", "announced", "ready_for_entry", "entered"}:
+            archived_working = promotion["draft"]["edition_id"]
+        if promotion["state"] != "schedule_pending_save":
+            archived_saved = archived_working
     return {
         "position": _position(runtime).model_dump(mode="json"),
-        "working": [_project(working.drafts[key], runtime.state.week) for key in sorted(working.drafts)],
-        "saved": [_project(saved.drafts[key], runtime.signed.week) for key in sorted(saved.drafts)],
+        "working": [
+            _project(working.drafts[key], runtime.state.week, source, archived=key == archived_working)
+            for key in sorted(working.drafts)
+        ],
+        "saved": [
+            _project(saved.drafts[key], runtime.signed.week, source, archived=key == archived_saved)
+            for key in sorted(saved.drafts)
+        ],
+        **({"promotion": promotion} if source is not None else {}),
     }
 
 
 def _preview(runtime, command, book):
     if command.position != _position(runtime, replay=runtime._replay):
         raise G2ConflictError("Edition Draft review needs the current owned Saved/Draft position")
-    _require_unused_id(runtime, command.draft.edition_id)
+    from beta_engine.experiment_gen2.edition_promotion import source_for
+
+    _require_unused_id(runtime, command.draft)
     if command.command_id in book.receipts:
         raise G2ConflictError("Edition Draft command ID was already used")
     if len(book.receipts) >= 512 or (len(book.drafts) >= 64 and command.draft.edition_id not in book.drafts):
@@ -173,7 +215,7 @@ def _preview(runtime, command, book):
     return {
         "command": command.model_dump(mode="json"),
         "preview_fingerprint": canonical_hash({"schema_version": COMMIT, "command": command.model_dump(mode="json")}),
-        "projection": _project(command.draft, runtime.state.week),
+        "projection": _project(command.draft, runtime.state.week, source_for(runtime)),
     }
 
 

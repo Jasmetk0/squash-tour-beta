@@ -1,0 +1,100 @@
+# ATP admission policy evidence routing 2000–2026 — coordination handoff
+
+17 December 2026. Follow-up to #2258 `c0fb8fe63403d159b42093488a610f8471e2ee07`; pinned integration base `fa4cd02dc5227768f75b3d12d3501a40ded30a68`. AGENTS blob `007aec1341db8c69be31aa5c40b62715ba8ea174`; Master v90 / assignments #2256 retained at `a0f19c7eec16f34934017f5c7bae97e42838821e`; #2243 checkpoint [7810732973](https://github.com/Jasmetk0/squash-tour-beta/issues/2243#issuecomment-7810732973). All 27 ATP 2000–26 W52 seasons incl. Grand Slams and 25 FAX W61 seasons still required for first pre-alpha. FIFA/PSA pilot requirements retained. **Documentation coordination ready for review, not runtime/release acceptance.** IP-02 BLOCKED; exact owner edition approval unchanged. No new historical research, source data publication, production templates/packages, native creation, engine, Master or CI edits, no merge.
+
+## 1. Concrete reusable deliverable
+
+[Research routing index](atp_admission_evidence_routing.json) is machine-readable **metadata only**, not a package or runnable sporting profile. It contains:
+- 27 years × 10 admission topics = 270 explicitly classified review routes; 41 pinned source pointers, 18 boundary/exception work units.
+- `draft` state and blocked rights in every year; incomplete values are not automatically supplemented. `normative_candidate` means a reviewed specialist note points to a normative rule, not that the whole historical season is verified or a squash policy approved.
+- `observed_only` = specific historical evidence, not nominal full rules; `candidate_only` = tentative research; `partial_normative_candidate` = incomplete scope; `edition_candidate_only` = concrete modern edition notes, no blanket annual effectivity. `known_gap` / `inventory_gap` / `conflicting_source` / `not_classified` remain distinct. Missing does not mean zero or not-applicable. The classifications do **not** justify activating any production bucket.
+- Each boundary includes evidence pointers, scope, decision-clock family and Draft status. It deliberately omits licensed numerical tables, source content, player identities, triggers as executable rules, approved parameter values and actual dates for binding intervals. The existing [multi-clock timeline](UNIVERSAL_HISTORICAL_RULE_TIMELINE.md) describes how an authorized component should later bind effectivity, with no silent extrapolation.
+
+Read 21 existing entry-specific or general rule notes (including the existing modern method notes), 2 regional appendices and 2 2007 round-robin/transition notes (25 pinned documents); reused 16 previously read modern profile records on exact #1919 HEAD. #1919, #2028, #2027, #2030 live heads match their pinned source revisions and remain open Draft. No independent re-verification of actual underlying ATP websites or normative originals; these are repository research artifacts with their stated provenance and gaps.
+
+| Source inventory for the 27-year routing | Years | Count |
+|---|---|---:|
+| Dedicated entry shards | 2003–12, 2015–19 | 15 |
+| General rule summaries only in this entry review | 2000–02, 2020 | 4 |
+| Edition-specific routes without consolidated season entry shard | 2024–25 | 2 |
+| Partial special entry shard | 2026 | 1 |
+| No dedicated season-rule shard in these source PRs, no admission policy classified here | 2013–14, 2021–23 | 5 |
+| Total | 2000–26 | 27 |
+
+The earlier timeline found 19/27 years with four season-wide files, 7 without those files and 2026 partial. The 15 dedicated entry files above are a different, narrower count, **not an increase or decrease in overall research progress**. Edition-specific records may exist for every gap; do not start an independent historical search until the existing source shards and rights are reconciled.
+
+## 2. Component reuse: choose mechanism plus reviewed dated policy, not one algorithm per edition
+
+This table is a decision queue for the existing runtime owner, not a normative rule enactment. Identities are candidate families; existing Entry/Draw/Ranking/PR/WC/LL authorities remain authoritative. All proposed rule versions require a real implementation/support classification and the Master-compatible adaptation decision before binding.
+
+| Topic / shared component | Reusable mechanics and source period | Remaining rule/engine work |
+|---|---|---|
+| Ordinary admission | Existing two windows, frozen ranking, Q promotion, withdrawal; 2003–05/09–11 observations, 2006–08 and 2015–19 stronger normative notes. | Master single Tournament Ranking Snapshot differs from historical split references. Entry action clock, alternate sign-in boundaries (2015–17), exact edition cutoffs, actual prestart data. Do not copy tennis eligibility or auto-entry into squash. |
+| SE reserve | Typed reserved Main seat, prior-event condition, eligible category/pair, own deadlines, existing DA release. 2006–08 files contain family plus internal quota conflicts; 2015–19 strong candidates. | 2017 trial for 250→500, 2018/19 explicit Exhibit M event pairs, not generic geographic regions; 2019 additional conditional 500→250 fallback, precise earlier effectivity unclear. Cross-week occupancy and real eligibility from application state; no default when evidence missing. |
+| WC and A+ | Existing original/RWC/ordered reservation logic; conditional additional eligible WC can be modeled as explicit policy branch, not extra capacity. 2006–08, 2015–19 candidates; Rotterdam 2025 edition witness. | Historical annual constraints/eligibility exceptions differ from Master Admin/AI authorization. A+ eligibility, edition-specific deadline and fallback into ordinary authority; ordinary vs extra reserved WC not assumed from final draw label. |
+| LL | Existing loss-round then single frozen ordinary ranking; temporal boundary/use of actual accepted match status. 2006–08 source ranking priority, 2009 case missing, 2015–19 source randomization variants. | Master expressly ranks same-round LL by actual Tournament Ranking Snapshot (not PR). Historical 2015 in-season shift from source lottery group to different lottery/ranking branch, 2016–19 continuation: **product conflict, not simple parameter default**. Preserve historical rule evidence. Recommend explicit approval of Master ranking-only squash adaptation; no new random behavior without Master review and deterministic seed/receipt/replay plan. 2005 Wimbledon observed retirement then LL: GS-specific eligibility must not be inferred for all ATP. |
+| PR | Already separate seasonal Protected Ranking Policy, stored PR Case policy snapshot, no fake Official Ranking; 2012 late-year rules and later sources provide candidate distinctions. | Historical medical duration/uses may not match W52 seasonal defaults and already fixed Master consumption/PR Case invariants. Bind only supported, approved seasonal policy inputs; no change to active PR case from later season revision. Exact effective date/sport eligibility audit. |
+| LE | Typed additive or explicitly released Main reservation, original cutoff eligibility and ranking provenance. 2024 method/source and edition witnesses; 2026 partial special entries. | Distinguish Dec 2023 rule version and Jan 2024 version from actual entry date/effectivity. No backfill on early 2024. 2026 Hamburg ATP500 special evidence does not authorize all ATP500. |
+| NG | Versioned shared allocation over eligible weeks/tournaments, explicit subset vs standalone phase bucket. 2025 source edition descriptions and 2026 partial revision. | Allocation across qualifying/Main phases and multiple eligible events, no assumption all simultaneous events receive quota; source date, exact event move, age/ranking eligibility, count and actual use. Shared-week selection is not local independent tally; later approved owner authority needed. |
+| PB | Conditional Performance Bye linked to physical geometry, not an actual extra entrant. Winston-Salem 2024/25. | Recompute active entrants/BYE graph only through approved geometry authority, conditional release to acceptance, correct award eligibility; no post-lock arbitrary shape change. |
+| ES | Exceptional emergency substitution under evidenced trigger and cut, not extra slot or interchangeable with WC. 2016–19 evidence and Gstaad/Winston-Salem 2025 witness. | Need existing vacancy/field transaction lineage and approval, preserve prior WC and displaced DA state where applicable, audit consequences; do not automatically add capacity. |
+| Fixed participant groups / Finals | Separate ranked Finals vs unranked Next Gen eligibility/selection and alternate authorities; shared group→KO geometry, separate ranking effect. | Not a normal seat reservation ledger. Rule scope and qualification snapshot independent. GS own series/shard, not automatic ATP rule inheritance. |
+
+### Historical routing priorities (not approvals)
+
+1. 2024/25: shared ordinary geometry and the above focused admission components. No new per-edition code; choose a handful of different policy boundary cases and exact edition evidence. Resolve adaptation choices first.
+2. 2007 hybrid/return to KO and 2020 COVID temporal boundary as distinct small technology probes; recorded research does not prove runtime supports either exception.
+3. 2008 and 2015–19 source-close variants; SE pair/trial and 2015–17 entry timing/LL boundaries, 2018/19 region/pair data and source scope. Use standard shared policy descriptors with dated intervals only when supported.
+4. 2000–06 and 2009–12: observed status/partial source notes, exact conflicting rules and missing norm text; do not back-port later rulebook. 2013/14 and 2021–23: first inspect existing specific edition evidence for inherited/shared rule candidates, keep unresolved year-specific evidence queue.
+5. 2026: provisional calendar and partial rulebook revision; planned vs occurred, Hamburg LE and multi-event NG trigger. The existing scope inventory must also resolve Next Gen 2026 status. No post-2026 extension implied.
+
+## 3. Resolve prior modern arithmetic flags with existing narrative evidence
+
+This is **follow-up to the strict text projection only** from [reservation review](UNIVERSAL_ADMISSION_RESERVATION_CONTRACT.md). No source table numbers copied. The 18/22 Main scalar equality result stays reproducible and unchanged. Four failures in the *projection* have a documented semantic explanation in source prose; this is not an independent proof of correct underlying history, actual player selection, authoritative full allocation lifecycle or approval. These four are no longer unexplained arithmetic gaps.
+
+| Prior flag / witness ID(s) | Existing evidence resolution | What remains Draft |
+|---|---|---|
+| 2025 Bucharest | Explicit description treats NG as within total DA; labels distinguish ordinary DA and NG. | Shared three-event week allocation; actual eligibility/acceptance ledger, exact clocks, rules/adaptation. |
+| 2025 s-Hertogenbosch | NG within DA; edition entry remarks describe initial reserves and subsequent used/unfilled seats. | Feb 7 expansion scope and two-event week allocation with Stuttgart, source acceptance timeline. |
+| 2025 Gstaad | NG within DA; emergency substitution separately recorded inside nominal geometry. | Actual ES/SE/LE transaction and displaced place/history, Q NG use. |
+| 2025 Kitzbuhel | Original acceptance total includes NG; combined reservation heading is split into SE + LE by companion evidence, not additional reserves. | Exact release/eligibility chronology, Q NG allocation, no inference from absence of a marker. |
+| 2025 Metz | Published press kit explicitly separates a nominal NG Q allocation; the existing arithmetic hypothesis is supported **for this edition's nominal plan**, not merely adding a number until it fits. Main NG inside the total field. | Actual usage and competition-wide Q priority remain unconfirmed. Eligible W45 source originally references Belgrade; current stable ID `atp_2025_belgrade` denotes moved Athens edition, not duplicated event. |
+| 2024 five alternative DA scenarios | Adelaide, Auckland, Montpellier, Cordoba, Dallas preserve multiple scenarios; LE/SE evidence versions in modern method. | Need each exact approved combination and condition, not first-row fallback. |
+| 2024/25 Winston-Salem | Explicit PB occupies an acceptance position, reduces actual entrant count and adds a BYE when activated; release not additive. 2025 also recorded ES/LE. | Trigger proof and equivalent approved squash geometry/entry effect, authenticated commands, source exact occupancy. |
+| 2025 Rotterdam | Source note records explicit A+ WC and conditional deadline, distinct from ordinary WC caps. | Evidence for exact other events, eligible branch and RWC/DA release priority under Master, runtime support. |
+| 2025 Montpellier | Original E gate remains open; numeric geometry/awards do not resolve missing actual entry evidence. | Leave Draft, no invented dates, limits or candidates. |
+
+All these source references are linked in the JSON index to exact commit and path. Source metadata only. In particular, evidence of one NG athlete at one tournament does not establish universal shared-week allocation; lack of a mark in a draw is not evidence that a rule did not exist.
+
+## 4. Completion of coordination scope and explicit delivery gates
+
+Original #2258 coordination work now has a single handoff rather than more isolated design documents. The documents and probes are reviewable; no approval by this review. Read in this order:
+
+1. [Phase 9 Gen II package acceptance](PHASE9_GEN2_PACKAGE_ACCEPTANCE.md) — 41 shared/package criteria with original evidence; update live status below.
+2. [ATP rule model and integration](ATP_GEN2_RULE_MODEL_AND_INTEGRATION.md), [research crosswalk](ATP_GEN2_RESEARCH_CROSSWALK.md), [research consolidation](ATP_RESEARCH_CONSOLIDATION_REVIEW.md) — identity, exact research inventory, rights-safe merge plan and scope/sequence. 1,742 distinct files for 1,743 potential editions in existing views, 584 nominal HOTOVO / 1,158 ROZPRACOVÁNO; this is *file/research coverage*, not data readiness. Separate source-only cancelled memberships.
+3. [Shared format projection](UNIVERSAL_SPORT_FORMAT_PROJECTION_CONTRACT.md), [sport template catalogue](UNIVERSAL_SPORT_TEMPLATE_CATALOG.md), [paired review](UNIVERSAL_PAIRED_EDITION_BINDING_REVIEW.md), [knockout probe](UNIVERSAL_KNOCKOUT_DOMAIN_PROBE.md) — 10 geometry shapes for 127 modern editions, 89 in two common shapes. Structural result only. Historical seed and field authority differences not resolved by matching shape.
+4. [Award policy](UNIVERSAL_AWARD_POLICY_CONTRACT.md), [award catalogue](UNIVERSAL_AWARD_CATALOG_REVIEW.md) — nominal points vectors vs actual play, Q bonus, BYE and consolation/LL nuance. No rewrite of ranking engine.
+5. [Entry policy binding](UNIVERSAL_ENTRY_POLICY_CONTRACT.md), [admission contract](UNIVERSAL_ADMISSION_RESERVATION_CONTRACT.md) and this index — 123 KO / 4 group, source projections, frozen single-snapshot conflict, shared admission types and historical exception routing.
+6. [Timeline](UNIVERSAL_HISTORICAL_RULE_TIMELINE.md), [phase calendar](UNIVERSAL_PHASE_CALENDAR_CONTRACT.md), [synthetic binding](ATP_SYNTHETIC_BINDING_CONTRACT.md) — temporal policy scopes, W52 phase/round dependency, calendar simulation vs source window. Unknown Draft blocks dependent operations, not ordinary storage or editing.
+
+| Remaining owner action | Gate / evidence | Class and ordering |
+|---|---|---|
+| Product and rights owner | Approve exact source-use/private consolidation destination under IP-02; approve squash adaptation decisions: one ranking snapshot vs split references; LL order vs historical lottery; Q seeds/canonical shape; special-reserve semantics, PR and ranking applicability. | **Rights and sports policy**, before producing approved source-backed pack; no inferred approvals. |
+| Existing research specialists/coordinator | Resolve missing/profile-specific evidence from known sources and queues, reconcile overlapping PRs privately; validate all expected dates/identity/source condition, handle cancellation and partial evidence. | **Data**, no repeat broad research now, no actual content consolidation into public repo. |
+| Runtime owner (separate PR) | Read-only inspect #2261 when updated; common native Run creation, ordinary Q/Main, format/slot/planning, acceptance and save/restart evidence on representative 2024/25 and 8 Slams. | **Technology**, synthetic or approved source fixtures; no core work here. |
+| Owner + package coordinator | Review and approve exact edition revisions in chronological workflow; bind approved components and verify rights & capability. Partial Draft can be saved but cannot become a production edition. | **Data/product gates**, after reviewed template adaptation; approval is not in this PR. |
+| Runtime / verification owner | First native FAX reference; native ATP consecutive 2024/25 + S3 W1 pilot; later full 27 seasons (1,404 weeks) and 25 FAX seasons, with authentic matches and Saved/Restore/restart. | **Runtime acceptance**, targeted tests before authorized full run, no broad simulations in this PR. |
+| FIFA/PSA workstream | Preserve their source paths, package identities and gates; apply shared format/entry/phase mechanisms only if appropriate, do not impose ATP categories. | **Separate pilots**, not current critical path. |
+
+### Live dependency check, not new runtime testing
+
+- #2259 at `41a33dd113710d104c57c41f854c25b5fa1dbc5b`: remains open Draft; PR author reports 102 focused local passes and native L5 root/transition/restore/reopen. Actual tournament play explicitly out of initial scope. No independent rerun in this document.
+- #2261 at `c2b20fa89d4e735b6bcf7beb8355287e9fc010e8`: remains open Draft, current PR reports native custom World + Main-only small edition and **HOLD** for reference FAX cold/Execute at W4 (120s timeout; no final workflow). No claim FAX or ATP live release readiness. Direct creation and sport runtime owner continues independently. Neither PR or branch modified.
+- FAX status: nearest existing reference but still HOLD fresh native performance/endurance. ATP status: HOLD full scope, only 23 existing named profile records at pinned base, 127 source candidates for intermediate pilot; no newly installed or owner-approved ATP edition. FIFA and PSA remain separate P2 pilots per original matrix. Earlier specialist reports are evidence at their exact revision, not this turn's new tests.
+- No merge, no manual workflow dispatch, no source imports or extensive simulations.
+
+## 5. Verification and limitations
+
+Local executor failed. 235 straightforward **metadata assertions** performed in portable V8, including 27-year exact sequence, all ten topics per year, unique source IDs, commit/blob shape, reference closure, every review in Draft/blocked IP-02 and boundary scope/reference join. These are structural checks on the index, not 235 independent sport tests, not historical validation. Exact GitHub readback required before handoff. A repeatable metadata guard is in [validate_admission_evidence_routing.mjs](validate_admission_evidence_routing.mjs): run locally with `node docs/coordination/packages/validate_admission_evidence_routing.mjs docs/coordination/packages/atp_admission_evidence_routing.json` (CLI not executed here). Node/Python/CI/native sport play not run. No new historical facts produced, no licensed data values added. The index is review routing only; no automatic ingestion, no valid production policy or profile output.
+
+Recommended next action: stop duplicating coordination/audit work until the owner reviews this consolidated package and chooses the rights-safe data destination and policy adaptations. The real work that follows is targeted bindings, supported engine integration by existing owners, and per-edition acceptance. Do not mark the product requirement completed or merge by implication.

@@ -185,6 +185,66 @@ def replayed_global_checkpoint_value(payload, proofs, *, run_id, branch_id, _pay
     return value
 
 
+def historical_edition_prefix(parent, payload, proofs, *, parent_proof, payload_proof):
+    """Reuse only an authenticated immediate predecessor for a pure Edition append.
+
+    A later Week Transition may backfill Health. Its replay under the later
+    Health history is *not* evidence for this earlier owner. Require the exact
+    complete inputs of a separately validated physical parent, including every
+    actual Health state, plus the identical checkpoint and command prefix.
+    Still replay the new command and compare its preview, result and final state.
+    Missing/changed evidence must take the ordinary replay from the root.
+    """
+    if parent_proof is None or payload_proof is None:
+        return None
+    try:
+        before = parent.payload
+        after = payload['content']
+        if not has_replayed_global_components(before, proofs, _payload_proof=parent_proof):
+            return None
+        owner = dict(run_id=parent.run_id, branch_id=parent.branch_id)
+        cp = replayed_global_checkpoint_value(before, proofs, **owner, _payload_proof=parent_proof)
+        tour = replayed_global_tour_value(before, proofs, **owner, _payload_proof=parent_proof)
+        if cp is None or tour is None:
+            return None
+        # The parent and child must have identical actual input histories.
+        # Compare canonical hashes: Python equality conflates e.g. 1 and True.
+        if _raw_global_inputs(before, parent_proof) != _raw_global_inputs(payload, payload_proof):
+            return None
+        key = 'calendar_player_sporting_checkpoint'
+        if (_proven_hash(parent_proof, ('content', key), before['content'][key])
+                != _proven_hash(payload_proof, ('content', key), after[key])):
+            return None
+        key = 'calendar_tour_authority'
+        old = before['content'][key]['state']
+        new = after[key]['state']
+        if (len(new['receipts']) != len(old['receipts']) + 1
+                or canonical_hash(new['receipts'][:-1]) != canonical_hash(old['receipts'])
+                or new['competition_root_saved_head'] != old['competition_root_saved_head']
+                or canonical_hash(new['competition_root_tour']) != canonical_hash(old['competition_root_tour'])):
+            return None
+        command = new['receipts'][-1]['request']['command']
+        if (command['action'] != 'create-edition'
+                or command['expected_saved_head'] != parent.revision_id
+                or command['expected_checkpoint_fingerprint'] != cp.fingerprint
+                or command['expected_tour_fingerprint'] != tour.fingerprint):
+            return None
+        # Require the child's complete command/result value from this walk,
+        # not just the declared fingerprint that routed this optional probe.
+        child = replayed_global_tour_value(payload, proofs, **owner, _payload_proof=payload_proof)
+        if child is None:
+            return None
+        # The private replay may memoize fingerprints by model identity.
+        # A receipt contains nested dictionaries: rehash the actual complete
+        # models *now*, without relying on any memoized fingerprint.
+        for value in (cp, tour, child):
+            if canonical_hash(value.model_dump(mode='json')) != value.fingerprint:
+                return None
+        return cp, tour, before
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
+
+
 def root_payload(payload, checkpoint, tour):
     content = dict(payload["content"])
     for key in ("player_lifecycle", "player_health_state"):

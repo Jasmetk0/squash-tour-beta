@@ -2743,14 +2743,15 @@ class SimulationPersistenceRepository:
             with self._revision_validation_lock:
                 needs_component_validation = signature not in self._revision_validation_cache
             already_replayed = False
+            historical_edition = False
             if global_slots and needs_component_validation and decoded_value.get('value') is not None:
                 # The prefix below only feeds the component replay, which
                 # _to_branch_saved_revision skips when this walk's complete
                 # replay already produced these exact actual values. Do not
                 # decode and copy the parent's sources for a prefix that is then
-                # unused. Only the declared identity selects this; if the actual
-                # values then differ, the component check replays the complete
-                # history without a prefix and reaches the same verdict.
+                # unused. A declared identity is only a routing hint. A miss
+                # in the actual evidence still needs complete replay unless
+                # the independent historical-parent check below succeeds.
                 content = decoded_value['value'][1].get('content', {}) if isinstance(
                     decoded_value['value'][1], dict) else {}
                 identity = tuple(
@@ -2758,6 +2759,15 @@ class SimulationPersistenceRepository:
                     for key in ('calendar_player_sporting_checkpoint', 'calendar_tour_authority'))
                 evidence = (sporting_component_proofs or {}).get('_prefixes', {}).get('_global_replayed_values', {})
                 already_replayed = None not in identity and identity in evidence
+                if already_replayed:
+                    # Negative routing hint ONLY: a later transition may have
+                    # added a previously absent Health week. In that case try
+                    # an independently authenticated parent, never a shortened
+                    # HEAD proof. All mismatches still replay from the root.
+                    health = content.get('player_health_state')
+                    states = health.get('states') if isinstance(health, dict) else None
+                    historical_edition = (isinstance(states, list) and bool(evidence[identity])
+                        and all(len(states) < len(inputs[2]) for inputs in evidence[identity]))
             elif global_slots and needs_component_validation:
                 # A cached routing hint skipped the decode. The same declared
                 # identity (selection only, as above) is read from the exact
@@ -2765,7 +2775,8 @@ class SimulationPersistenceRepository:
                 identity = _declared_global_identity(model)
                 evidence = (sporting_component_proofs or {}).get('_prefixes', {}).get('_global_replayed_values', {})
                 already_replayed = identity is not None and identity in evidence
-            if global_slots and needs_component_validation and model.parent_revision_id and not already_replayed:
+            if (global_slots and needs_component_validation and model.parent_revision_id
+                    and (not already_replayed or historical_edition)):
                 parent_model = session.get(BranchSavedRevisionModel, model.parent_revision_id)
                 with self._revision_validation_lock:
                     parent_component_known = (
@@ -2784,15 +2795,24 @@ class SimulationPersistenceRepository:
                         session=session, model=parent_model,
                         sporting_component_proofs=sporting_component_proofs,
                     )
-                    from beta_engine.infrastructure.db.calendar_standalone_match_state import decode_prevalidated_calendar_sources
-                    from beta_engine.infrastructure.db.native_fork_source_projection import decoded_global_tour_source
-                    _, parent_checkpoint, parent_tour = decoded_global_tour_source(
-                        self, parent_revision,
-                        lambda source: decode_prevalidated_calendar_sources(
-                            source.payload, run_id=model.run_id, branch_id=model.branch_id,
-                        ),
-                    )
-                    verified_global_prefix = (parent_checkpoint, parent_tour, parent_revision.payload)
+                    if historical_edition:
+                        from beta_engine.infrastructure.db.calendar_native_competition import historical_edition_prefix
+                        from beta_engine.infrastructure.db.canonical_text import PROOFS
+                        verified_global_prefix = historical_edition_prefix(
+                            parent_revision, decoded_value['value'][1], sporting_component_proofs,
+                            parent_proof=PROOFS.lookup(parent_model.payload_json),
+                            payload_proof=PROOFS.lookup(model.payload_json),
+                        )
+                    else:
+                        from beta_engine.infrastructure.db.calendar_standalone_match_state import decode_prevalidated_calendar_sources
+                        from beta_engine.infrastructure.db.native_fork_source_projection import decoded_global_tour_source
+                        _, parent_checkpoint, parent_tour = decoded_global_tour_source(
+                            self, parent_revision,
+                            lambda source: decode_prevalidated_calendar_sources(
+                                source.payload, run_id=model.run_id, branch_id=model.branch_id,
+                            ),
+                        )
+                        verified_global_prefix = (parent_checkpoint, parent_tour, parent_revision.payload)
             with work_lock:
                 revision, baseline = self._validate_saved_revision_once(
                     session=session, model=model, signature=signature,

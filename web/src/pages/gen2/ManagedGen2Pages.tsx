@@ -1,0 +1,222 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+
+import {
+  cancelManagedRunReservation, confirmManagedRun, listManagedPending, listManagedRuns, managedBranchPage, managedCapability,
+  managedCapabilityKey, managedPage, managedPendingKey, managedRunsKey, previewManagedRun,
+  type CreateConfirm, type ManagedProfile, type ManagedRun,
+} from '../../api/gen2Managed'
+import { newCommandId } from '../../admin/branchSimulation'
+import { PageIntro, SectionCard } from '../../components/RunScopedUi'
+import { useLanguage } from '../../i18n/LanguageContext'
+import { ManagedManualCareer } from './ManagedManualCareer'
+import { ManagedTourCareer } from './ManagedTourCareer'
+import { useManagedOperation } from './managedOperation'
+import {clearPendingManagedCreation, readPendingManagedCreation, storePendingManagedCreation} from './managedCreationRecovery'
+
+function useManagedCapability() {
+  return useQuery({queryKey: managedCapabilityKey, queryFn: ({signal}) => managedCapability(signal), retry: false})
+}
+
+export function ManagedGen2EntryLink(): JSX.Element | null {
+  const cs = useLanguage().language === 'cs'
+  const capability = useManagedCapability()
+  return capability.isSuccess && capability.data
+    ? <p><Link to={managedPage}>{cs ? 'Kariéry Gen II (experiment)' : 'Gen II careers (experimental)'}</Link></p> : null
+}
+
+function RunRow({ run, cs }: { run: ManagedRun; cs: boolean }): JSX.Element {
+  return <li>
+    {run.display_name}{' '}
+    {run.status === 'ready' && run.branch_id
+      ? <Link to={managedBranchPage(run.run_id, run.branch_id)}>{cs ? 'Otevřít' : 'Open'} {run.display_name}</Link>
+      : <span>{cs ? 'Vytváření není dokončeno' : 'Creation is not complete'}</span>}
+  </li>
+}
+
+function CreateCareer({profiles, created}: {profiles: ManagedProfile[]; created:(run: ManagedRun) => void}): JSX.Element {
+  const cs = useLanguage().language === 'cs'
+  const [initial] = useState(readPendingManagedCreation)
+  const [name, setName] = useState(initial.review?.display_name ?? '')
+  const [profileId, setProfileId] = useState(initial.review?.profile_id ?? profiles[0]?.id ?? '')
+  const [review, setReview] = useState<CreateConfirm | undefined>(initial.review)
+  const [attempted, setAttempted] = useState(Boolean(initial.review))
+  const [notice, setNotice] = useState<string>()
+  const pending = useQuery({queryKey:managedPendingKey, queryFn:({signal}) => listManagedPending(signal), retry:false})
+  const client = useQueryClient()
+  const operation = useManagedOperation()
+  const profile = profiles.find(candidate => candidate.id === profileId)
+  const reviewedProfile = profiles.find(candidate => candidate.id === review?.profile_id)
+  const blocked = initial.incompatible || (review !== undefined && reviewedProfile === undefined)
+
+  function updateName(value: string) {
+    setName(value)
+    setReview(undefined)
+    operation.clearError()
+  }
+
+  function loadPending(item: CreateConfirm) {
+    if (operation.busy || review) return
+    setName(item.display_name)
+    setProfileId(item.profile_id)
+    setReview(item)
+    setAttempted(true)
+    setNotice(undefined)
+    operation.clearError()
+  }
+
+  return <>
+    <SectionCard title={cs ? 'Nedokončené vytváření' : 'Pending creations'}>
+      <button type="button" disabled={pending.isFetching || operation.busy} onClick={() => {void pending.refetch()}}>
+        {cs ? 'Obnovit nedokončené požadavky' : 'Refresh pending creations'}
+      </button>
+      {pending.isError && <p role="status">{cs ? 'Nedokončené požadavky nejsou dostupné.' : 'Pending creations are unavailable.'}</p>}
+      {pending.isSuccess && pending.data.length === 0 && <p>{cs ? 'Žádné nedokončené požadavky.' : 'No pending creations.'}</p>}
+      {pending.isSuccess && <ul>{pending.data.map(item => {
+        const configuration = profiles.find(candidate => candidate.id === item.profile_id)
+        return <li key={item.command_id}>
+          <span>{configuration?.label ?? (cs ? 'Konfigurace není dostupná' : 'Configuration unavailable')}</span>{' '}
+          <button type="button" disabled={operation.busy || Boolean(review)} onClick={() => loadPending(item)}>
+            {cs ? 'Zkontrolovat žádost' : 'Review pending creation for'} {item.display_name}
+          </button>
+        </li>
+      })}</ul>}
+    </SectionCard>
+    <SectionCard title={cs ? 'Nová kariéra Gen II' : 'New Gen II career'}>
+    <form onSubmit={event => {
+      event.preventDefault()
+      if (!profile || !name.trim() || review || attempted || blocked) return
+      void operation.run(signal => previewManagedRun({display_name: name.trim(), profile_id: profile.id}, signal),
+        data => setReview({...data, command_id: newCommandId()}))
+    }}>
+      <label htmlFor="managed-gen2-run-name">{cs ? 'Název Runu' : 'Run name'}</label>
+      <input id="managed-gen2-run-name" maxLength={256} required autoComplete="off" value={name}
+        onChange={event => updateName(event.target.value)} disabled={operation.busy || attempted || blocked} />
+      <label htmlFor="managed-gen2-profile">{cs ? 'Konfigurace kariéry' : 'Career configuration'}</label>
+      <select id="managed-gen2-profile" value={profileId} disabled={operation.busy || attempted || blocked} onChange={event => {
+        setProfileId(event.target.value)
+        setReview(undefined)
+        operation.clearError()
+      }}>
+        {!profile && profileId && <option value={profileId} disabled>{cs ? 'Konfigurace není dostupná' : 'Configuration unavailable'}</option>}
+        {profiles.map(item => <option value={item.id} key={item.id}>{item.label}</option>)}
+      </select>
+      <button type="submit" disabled={!name.trim() || !profile || operation.busy || Boolean(review) || attempted || blocked}>
+        {cs ? 'Zkontrolovat vytvoření kariéry' : 'Review career creation'}
+      </button>
+    </form>
+    {blocked && <p role="alert">{cs
+      ? 'Rozpracovanou žádost nelze bezpečně načíst pro aktuální konfiguraci. Nové vytváření je v této kartě zablokované.'
+      : 'The pending request cannot be safely read for the current configuration. Further creation is blocked in this tab.'}</p>}
+    {review && <div aria-label={cs ? 'Kontrola vytvoření' : 'Creation review'}>
+      <p>{review.display_name} · {reviewedProfile?.label ?? (cs ? 'Konfigurace není dostupná' : 'Configuration unavailable')}</p>
+      {reviewedProfile ? <p>{reviewedProfile.kind === 'manual'
+        ? cs ? 'Prázdná kariéra bez balíčku, turnajů a hráčů.' : 'Empty career without a package, tournaments or players.'
+        : cs ? 'Izolovaná syntetická konfigurace, nikoliv historický balíček.' : 'Isolated synthetic configuration, not a historical package.'}</p>
+        : <p>{cs ? 'Požadavek nelze zopakovat, dokud není tato konfigurace dostupná.'
+          : 'This request cannot be retried while its configuration is unavailable.'}</p>}
+      {attempted && reviewedProfile && !operation.busy && <p role="status">{cs
+        ? 'Výsledek není potvrzen. Můžete zopakovat stejný příkaz nebo načíst seznam kariér.'
+        : 'The outcome is unconfirmed. You can retry the same command or refresh the career list.'}</p>}
+      {reviewedProfile && !blocked && <button type="button" disabled={operation.busy} onClick={() => {
+        void operation.run(signal => {
+          // Keep the exact command and reviewed inputs in this tab only, before
+          // the first POST. A reload is a prompt to decide, never an auto-retry.
+          storePendingManagedCreation(review)
+          setAttempted(true)
+          return confirmManagedRun(review, signal)
+        }, run => {
+          clearPendingManagedCreation(review)
+          setReview(undefined)
+          setAttempted(false)
+          setName('')
+          void client.invalidateQueries({queryKey:managedPendingKey})
+          created(run)
+        }, () => {void client.invalidateQueries({queryKey:managedPendingKey})})
+      }}>{cs ? 'Potvrdit vytvoření kariéry' : 'Confirm career creation'}</button>}{' '}
+      {!attempted ? <button type="button" disabled={operation.busy} onClick={() => setReview(undefined)}>
+        {cs ? 'Zrušit kontrolu' : 'Cancel review'}
+      </button> : <button type="button" disabled={operation.busy} onClick={() => {
+        void operation.run(signal => cancelManagedRunReservation(review.command_id, signal), () => {
+          clearPendingManagedCreation(review)
+          setReview(undefined)
+          setAttempted(false)
+          setProfileId(previous => profiles.some(candidate => candidate.id === previous) ? previous : profiles[0]?.id ?? '')
+          setNotice(cs ? 'Nedokončené vytvoření bylo zrušeno.' : 'Unfinished creation cancelled.')
+          void client.invalidateQueries({queryKey:managedPendingKey})
+        }, () => {void client.invalidateQueries({queryKey:managedPendingKey})})
+      }}>{cs ? 'Zrušit nedokončené vytvoření' : 'Cancel unfinished creation'}</button>}
+    </div>}
+    {operation.busy && <p role="status">{cs ? 'Probíhá požadavek…' : 'Request in progress…'}</p>}
+    {notice && <p role="status">{notice}</p>}
+    {operation.error && <p role="alert">{operation.error}</p>}
+    </SectionCard>
+  </>
+}
+
+export function ManagedGen2CatalogPage(): JSX.Element {
+  const cs = useLanguage().language === 'cs'
+  const capability = useManagedCapability()
+  const enabled = capability.isSuccess && capability.data !== null
+  const runs = useQuery({queryKey: managedRunsKey, queryFn: ({signal}) => listManagedRuns(signal), enabled, retry: false})
+  const client = useQueryClient()
+  const [created, setCreated] = useState<ManagedRun>()
+
+  return <section className="panel">
+    <PageIntro title={cs ? 'Kariéry Gen II' : 'Gen II careers'} subtitle={cs
+      ? 'Experimentální místní režim. Existující Runy se nepřevádějí.'
+      : 'Experimental local mode. Existing Runs are not migrated.'} />
+    <Link to="/admin/runs/new">{cs ? 'Běžné vytvoření Runu' : 'Standard Run creation'}</Link>
+    {capability.isPending && <p role="status">{cs ? 'Ověřuji dostupnost Gen II…' : 'Checking Gen II availability…'}</p>}
+    {!capability.isPending && !capability.data && <p role="status">{cs
+      ? 'Experimentální správa kariér Gen II není na tomto serveru zapnutá.'
+      : 'Experimental Gen II career management is not enabled on this server.'}</p>}
+    {enabled && capability.data && <>
+      {created?.branch_id && <p role="status">
+        <Link to={managedBranchPage(created.run_id, created.branch_id)}>{cs ? 'Otevřít právě vytvořenou kariéru' : 'Open newly created career'}</Link>
+      </p>}
+      <CreateCareer profiles={capability.data.profiles} created={run => {
+        setCreated(run)
+        void client.invalidateQueries({queryKey: managedRunsKey})
+      }} />
+      <SectionCard title={cs ? 'Nativní kariéry' : 'Native careers'}>
+        <button type="button" disabled={runs.isFetching} onClick={() => { void runs.refetch() }}>
+          {cs ? 'Obnovit seznam kariér' : 'Refresh career list'}
+        </button>
+        {runs.isPending && <p role="status">{cs ? 'Načítám kariéry…' : 'Loading careers…'}</p>}
+        {runs.isError && <p role="alert">{cs ? 'Seznam kariér není dostupný' : 'Career list is unavailable'}: {runs.error.message}</p>}
+        {runs.isSuccess && (runs.data.length === 0
+          ? <p>{cs ? 'Žádné nativní kariéry.' : 'No native careers.'}</p>
+          : <ul>{runs.data.map(run => <RunRow key={run.run_id} run={run} cs={cs} />)}</ul>)}
+      </SectionCard>
+    </>}
+  </section>
+}
+
+export function ManagedGen2CareerPage(): JSX.Element {
+  const cs = useLanguage().language === 'cs'
+  const {nativeRunId, nativeBranchId} = useParams()
+  const capability = useManagedCapability()
+  const enabled = capability.isSuccess && capability.data !== null
+  const runs = useQuery({queryKey: managedRunsKey, queryFn: ({signal}) => listManagedRuns(signal), enabled, retry: false})
+  const career = runs.isSuccess ? runs.data.find(run =>
+    run.status === 'ready' && run.run_id === nativeRunId && run.branch_id === nativeBranchId) : undefined
+  const profile = capability.data?.profiles.find(item => item.id === career?.profile_id)
+  const loading = capability.isPending || (enabled && runs.isPending)
+
+  return <section className="panel">
+    <PageIntro title={career?.display_name ?? (cs ? 'Kariéra Gen II' : 'Gen II career')} subtitle={cs
+      ? 'Nativní experimentální Admin. Neotevírá starší Runy.'
+      : 'Native experimental Admin. Does not open legacy Runs.'} />
+    <Link to={managedPage}>{cs ? 'Zpět na kariéry Gen II' : 'Back to Gen II careers'}</Link>
+    {loading && <p role="status">{cs ? 'Ověřuji kariéru a větev…' : 'Checking career and Branch…'}</p>}
+    {!loading && (!career || !profile) && <p role="alert">{cs
+      ? 'Přesná kariéra a větev nejsou dostupné v registru Gen II.'
+      : 'The exact career and Branch are unavailable in the Gen II catalogue.'}</p>}
+    {career?.branch_id && profile?.kind === 'manual' && <ManagedManualCareer key={JSON.stringify([career.run_id, career.branch_id])}
+      run={career.run_id} branch={career.branch_id} />}
+    {career?.branch_id && profile?.kind === 'tour' && <ManagedTourCareer key={JSON.stringify([career.run_id, career.branch_id, profile.id])}
+      run={career.run_id} branch={career.branch_id} profile={profile} />}
+  </section>
+}

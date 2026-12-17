@@ -1,0 +1,204 @@
+import { useEffect, useState } from 'react'
+
+import {newCommandId} from '../../admin/branchSimulation'
+import type {TourAction, TourCommand, TourPreview, TourResult, TourView} from '../../api/calendarTour'
+import type {TourProfile} from '../../api/gen2Managed'
+import {
+  executeManagedTour, inspectManagedTour, previewManagedTour, saveManagedTour, type ManagedTour,
+} from '../../api/gen2ManagedTour'
+import {SectionCard} from '../../components/RunScopedUi'
+import {useLanguage} from '../../i18n/LanguageContext'
+import {useManagedOperation} from './managedOperation'
+import {ManagedSavedHistory} from './ManagedSavedHistory'
+
+type ManagedAction = Extract<TourAction, 'transition' | 'season-transition' | 'create-edition' | 'next-slot' | 'confirm-result'>
+const actionLabels: Record<ManagedAction, readonly [string, string]> = {
+  transition: ['Posunout týden', 'Advance week'],
+  'season-transition': ['Převést sezónu', 'Transition season'],
+  'create-edition': ['Převzít přihlášky a los', 'Adopt ranked field and draw'],
+  'next-slot': ['Odehrát slot', 'Play slot'],
+  'confirm-result': ['Potvrdit výsledek turnaje', 'Confirm tournament result'],
+}
+
+function resultPoints(result: TourResult): number { return result.main_points + result.qualification_points }
+
+function TourInspection({view, profile, cs, names}: {
+  view: TourView; profile: TourProfile; cs: boolean; names: Map<string, string>
+}): JSX.Element | null {
+  const {state} = view
+  if (!state) return null
+  const who = (playerId: string) => names.get(playerId) ?? playerId
+  const edition = state.editions.find(item => item.edition.edition_id === profile.edition_id)
+  const evidence = view.edition_evidence[profile.edition_id]
+  const schedule = edition?.canonical_binding?.schedule
+  const phase = (slot: number) => schedule?.qualification.includes(slot) ? (cs ? 'Kvalifikace' : 'Qualification')
+    : schedule?.main.includes(slot) ? (cs ? 'Hlavní los' : 'Main draw') : (cs ? 'Fáze není dostupná' : 'Stage unavailable')
+  const ranking = state.rankings[state.rankings.length - 1]
+  return <>
+    {edition && <SectionCard title={edition.edition.name}>
+      <p>{cs ? 'Přihlášky' : 'Applications'}: {edition.submissions.length}. {edition.result_confirmed
+        ? (cs ? 'Výsledek potvrzen.' : 'Result confirmed.') : (cs ? 'Výsledek dosud nepotvrzen.' : 'Result not yet confirmed.')}</p>
+      {schedule && <p>{cs ? 'Kvalifikační sloty' : 'Qualification slots'}: {schedule.qualification.join(', ')}.
+        {' '}{cs ? 'Sloty hlavního losu' : 'Main draw slots'}: {schedule.main.join(', ')}.</p>}
+      {edition.canonical_binding && <p>{cs ? 'Přihlášení do kvalifikace' : 'Qualification entrants'}:{' '}
+        {edition.canonical_binding.draw_input.qualification_player_ids.map(who).join(', ')}</p>}
+      {edition.draw?.main?.slots && <ol aria-label={cs ? 'Hlavní los' : 'Main draw'}>
+        {edition.draw.main.slots.map(slot => <li key={slot.slot_index}>{slot.player_id
+          ? who(slot.player_id) : slot.placeholder_id ?? (cs ? 'Neobsazené místo' : 'Unfilled slot')}</li>)}
+      </ol>}
+    </SectionCard>}
+    {view.next_slot && <SectionCard title={`${cs ? 'Nejbližší slot' : 'Next slot'} ${view.next_slot.number} · ${phase(view.next_slot.number)}`}>
+      <ul>{view.next_slot.matches.map(match => <li key={match.match_id}>
+        {match.player_a_id ? who(match.player_a_id) : '—'} : {match.player_b_id ? who(match.player_b_id) : '—'}
+      </li>)}</ul>
+    </SectionCard>}
+    {evidence?.matches.length > 0 && <SectionCard title={cs ? 'Odehrané zápasy' : 'Played matches'}>
+      <p>{cs ? 'Odehrané zápasy' : 'Played matches'}: {evidence.matches.length}</p>
+      <table>
+        <caption>{edition?.edition.name ?? profile.edition_id}</caption>
+        <thead><tr><th scope="col">Slot</th><th scope="col">{cs ? 'Zápas' : 'Match'}</th>
+          <th scope="col">{cs ? 'Vítěz' : 'Winner'}</th><th scope="col">{cs ? 'Výměny' : 'Rallies'}</th></tr></thead>
+        <tbody>{evidence.matches.map(match => <tr key={match.match_id}>
+          <td>{match.slot}</td><td>{who(match.player_a_id)} : {who(match.player_b_id)}</td>
+          <td>{who(match.winner_player_id)}</td><td>{match.rally_count}</td>
+        </tr>)}</tbody>
+      </table>
+    </SectionCard>}
+    {evidence?.results.length > 0 && <SectionCard title={cs ? 'Body za turnaj' : 'Tournament points'}>
+      <ul>{evidence.results.map(result => <li key={result.player_id}>
+        {who(result.player_id)}: {resultPoints(result)} ({cs ? 'kvalifikace' : 'qualifying'} {result.qualification_points},
+        {' '}{cs ? 'hlavní los' : 'main'} {result.main_points})
+      </li>)}</ul>
+    </SectionCard>}
+    {ranking && <SectionCard title={view.saved ? (cs ? 'Uložený žebříček' : 'Saved ranking') : (cs ? 'Žebříček v pracovní verzi' : 'Working Draft ranking')}>
+      <p>S{ranking.week.season_index + 1} · W{ranking.week.week} · Best {ranking.policy.best_n}</p>
+      <table>
+        <thead><tr><th scope="col">#</th><th scope="col">{cs ? 'Hráč' : 'Player'}</th><th scope="col">{cs ? 'Body' : 'Points'}</th></tr></thead>
+        <tbody>{ranking.rows.map(row => <tr key={row.player_id}>
+          <td>{row.rank}</td><td>{who(row.player_id)}</td><td>{row.points}</td>
+        </tr>)}</tbody>
+      </table>
+    </SectionCard>}
+    <SectionCard title={cs ? 'Uložené dokončené sezóny' : 'Saved completed seasons'}>
+      {view.saved_completed_seasons.length ? <ul>{view.saved_completed_seasons.map(season => <li key={season}>S{season + 1}</li>)}</ul>
+        : <p>{cs ? 'Žádná dokončená sezóna není uložená.' : 'No completed seasons are saved.'}</p>}
+    </SectionCard>
+  </>
+}
+
+export function ManagedTourCareer({run, branch, profile}: {run: string; branch: string; profile: TourProfile}): JSX.Element {
+  const cs = useLanguage().language === 'cs'
+  const operation = useManagedOperation()
+  const [current, setCurrent] = useState<ManagedTour>()
+  const [review, setReview] = useState<TourPreview>()
+  const [notice, setNotice] = useState<string>()
+  const view = current?.view
+  const state = view?.state
+  function refresh() {
+    void operation.run(signal => inspectManagedTour(run, branch, signal), next => {
+      setCurrent(next); setReview(undefined); setNotice(undefined)
+    }, () => {setCurrent(undefined); setReview(undefined); setNotice(undefined)})
+  }
+  useEffect(refresh, [run, branch, profile.id])
+
+  const edition = state?.editions.find(item => item.edition.edition_id === profile.edition_id)
+  const active = new Set(view?.players.filter(player => player.status === 'active').map(player => player.player_id))
+  const names = new Map(view?.players.map(player => [player.player_id, player.name]))
+  const entrants = (state && state.rankings[state.rankings.length - 1])?.rows
+    .filter(row => active.has(row.player_id)).slice(0, profile.entry_count).map(row => row.player_id) ?? []
+  const editionSeen = Boolean(edition || view?.edition_evidence[profile.edition_id])
+  const mayAdopt = Boolean(view?.saved && !editionSeen && entrants.length === profile.entry_count
+    && new Set(entrants).size === entrants.length)
+  const mayPlay = Boolean(view?.next_slot?.remaining && !view.next_slot.blockers?.length && !view.next_slot.conflicts?.length
+    && view.next_slot.matches.every(match => match.edition_id === profile.edition_id))
+  const finishedUnconfirmed = Boolean(edition?.tournament_fingerprint && !edition.result_confirmed)
+  // The domain requires both the played checkpoint and the Tour authority
+  // to be Saved before independent result confirmation.
+  const mayConfirm = Boolean(view?.saved && finishedUnconfirmed)
+  const mayAdvance = Boolean(view?.saved && state && state.week.week < state.week.calendar.weeks_per_year
+    && !view.transition_blockers.length && !view.next_slot?.remaining)
+  const atSeasonEnd = Boolean(state && state.week.week === state.week.calendar.weeks_per_year)
+  const mayChangeSeason = Boolean(view?.saved && state && atSeasonEnd
+    && state.week.season_index + 1 < state.week.calendar.season_count
+    && !view.season_transition_blockers.length && !view.next_slot?.remaining)
+  const actionAvailable: Record<ManagedAction, boolean> = {transition: mayAdvance, 'season-transition': mayChangeSeason,
+    'create-edition': mayAdopt, 'next-slot': mayPlay, 'confirm-result': mayConfirm}
+
+  function prepare(action: ManagedAction) {
+    if (!current || !view || review || !view.checkpoint_fingerprint || !actionAvailable[action]) return
+    const command: TourCommand = {
+      action, command_id:newCommandId(), seed:231, operator_label:'Admin',
+      audit_reason:'Explicitly reviewed managed synthetic Gen II Tour operation',
+      expected_saved_head:view.saved_head_revision_id, expected_checkpoint_fingerprint:view.checkpoint_fingerprint,
+      expected_tour_fingerprint:view.tour_fingerprint, edition_id:action === 'confirm-result' ? profile.edition_id : null,
+      data:action === 'create-edition' ? {
+        schema_version:profile.adoption_schema, edition_id:profile.edition_id, player_ids:entrants,
+      } : {},
+    }
+    void operation.run(signal => previewManagedTour(current, command, signal), setReview)
+  }
+
+  function confirm() {
+    if (!current || !review) return
+    void operation.run(signal => executeManagedTour(current, review, signal), next => {
+      setCurrent(next); setReview(undefined)
+      setNotice(cs ? 'Příkaz proveden v pracovní verzi.' : 'Command executed in the Working Draft.')
+    }, () => {
+      setCurrent(undefined); setReview(undefined)
+      setNotice(cs ? 'Před opakováním načtěte skutečný stav.' : 'Reload actual state before any retry.')
+    })
+  }
+  function save() {
+    if (!current || !view || view.saved || review) return
+    void operation.run(signal => saveManagedTour(current, signal), next => {
+      setCurrent(next); setNotice(cs ? 'Turnajová kariéra uložena.' : 'Tournament career saved.')
+    }, () => {
+      setCurrent(undefined)
+      setNotice(cs ? 'Před dalším uložením načtěte skutečný stav.' : 'Reload actual state before saving again.')
+    })
+  }
+
+  const label = (action: ManagedAction) => actionLabels[action][cs ? 0 : 1]
+  return <>
+    <p>{profile.label} · Run <code>{run}</code> · Branch <code>{branch}</code></p>
+    <button type="button" disabled={operation.busy} onClick={refresh}>{cs ? 'Načíst stav turnaje' : 'Reload tournament state'}</button>
+    {operation.busy && <p role="status">{cs ? 'Probíhá požadavek…' : 'Request in progress…'}</p>}
+    {operation.error && <p role="alert">{operation.error}</p>}
+    {notice && <p role="status">{notice}</p>}
+    {view && state && <>
+      <SectionCard title={`S${state.week.season_index + 1} · W${state.week.week} · ${view.saved ? 'Saved' : 'Working Draft'}`}>
+        <p>{cs ? 'Uložená revize' : 'Saved revision'} <code>{view.saved_head_revision_id}</code></p>
+        {mayAdopt && <p>{cs ? 'Hráči z uloženého žebříčku' : 'Players from the Saved ranking'}: {entrants.map(id => names.get(id) ?? id).join(', ')}</p>}
+        {view.transition_blockers.length > 0 && <details>
+          <summary>{cs ? 'Co brání posunu týdne' : 'Week advance blockers'}</summary>
+          <ul>{view.transition_blockers.map(reason => <li key={reason}>{reason}</li>)}</ul>
+        </details>}
+        {finishedUnconfirmed && !view.saved && <p role="status">{cs
+          ? 'Před potvrzením výsledku uložte odehrané zápasy.'
+          : 'Save the played matches before confirming the result.'}</p>}
+        {atSeasonEnd && view.season_transition_blockers.length > 0 && <details>
+          <summary>{cs ? 'Co brání přechodu sezóny' : 'Season transition blockers'}</summary>
+          <ul>{view.season_transition_blockers.map(reason => <li key={reason}>{reason}</li>)}</ul>
+        </details>}
+        {(Object.keys(actionLabels) as ManagedAction[]).filter(action => action !== 'season-transition' || atSeasonEnd)
+          .map(action => <button key={action} type="button"
+          disabled={operation.busy || Boolean(review) || !actionAvailable[action]} onClick={() => prepare(action)}>
+          {cs ? 'Zkontrolovat' : 'Review'}: {label(action)}
+        </button>)}
+        <button type="button" disabled={view.saved || operation.busy || Boolean(review)} onClick={save}>
+          {cs ? 'Uložit turnajovou kariéru' : 'Save tournament career'}
+        </button>
+      </SectionCard>
+      {review && <SectionCard title={cs ? 'Kontrola turnajového příkazu' : 'Tournament command review'}>
+        <p>{label(review.command.action as ManagedAction)}</p>
+        {review.impact.target_week && <p>S{review.impact.target_week.season_index + 1} · W{review.impact.target_week.week}</p>}
+        {review.impact.slot && <p>Slot {review.impact.slot} · {review.impact.selected_match_ids?.length ?? 0} {cs ? 'zápasů' : 'matches'}</p>}
+        {review.command.action === 'create-edition' && <ul>{entrants.map(id => <li key={id}>{names.get(id) ?? id}</li>)}</ul>}
+        <button type="button" disabled={operation.busy} onClick={confirm}>{cs ? 'Provést turnajový příkaz' : 'Execute tournament command'}</button>{' '}
+        <button type="button" disabled={operation.busy} onClick={() => setReview(undefined)}>{cs ? 'Zrušit kontrolu příkazu' : 'Cancel command review'}</button>
+      </SectionCard>}
+      <TourInspection view={view} profile={profile} cs={cs} names={names} />
+      <ManagedSavedHistory key={view.saved_head_revision_id} view={view} locked={operation.busy} />
+    </>}
+  </>
+}

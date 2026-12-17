@@ -1,5 +1,6 @@
 """One reviewed, same-week synthetic Q/Main source on a parentless L5 Run."""
 
+from dataclasses import dataclass
 from typing import ClassVar, Literal
 
 from pydantic import Field, StrictInt, model_validator
@@ -168,6 +169,85 @@ class CrossWeekNativeQMainSpec(ConfiguredNativeQMainSpec):
         )
 
 
+@dataclass(frozen=True, slots=True)
+class NativeQMainPair:
+    """One bounded Category, two independently adopted configured Editions."""
+
+    configured: ClassVar[bool] = True
+    cross_week: ClassVar[bool] = False
+    editions: tuple[ConfiguredNativeQMainSpec, ...]
+
+    def __post_init__(self):
+        if len(self.editions) != 2 or any(
+            edition.schema_version != KIND_V2
+            or (edition.shape.main_entrants, edition.shape.qualification_entrants, edition.shape.qualifier_spots) != (4, 4, 1)
+            or edition.week.calendar.weeks_per_year != 52
+            for edition in self.editions
+        ):
+            raise ValueError("A native Q/Main pair needs exactly two configured same-week W52 4/4/1 Editions")
+        a, b = self.editions
+        if (
+            a.edition_id >= b.edition_id
+            or a.week != b.week
+            or a.announcement_week != b.announcement_week
+            or a.schedule() != b.schedule()
+        ):
+            raise ValueError("A native Q/Main pair requires distinct IDs and exactly matching play and review weeks/slots")
+
+    @property
+    def review_week(self):
+        announced = self.editions[0].announcement_week
+        review = announced.calendar.position_at_ordinal(announced.ordinal - 1)
+        return RunWeekPosition(
+            calendar=announced.calendar, season_index=review.season_index, week=review.season_week,
+        )
+
+    @property
+    def population(self):
+        return sum(edition.shape.population for edition in self.editions)
+
+
+def owned_edition(pilot, edition_id):
+    if isinstance(pilot, NativeQMainPair):
+        return next((edition for edition in pilot.editions if edition.edition_id == edition_id), None)
+    if isinstance(pilot, NativeQMainSpec) and pilot.edition_id == edition_id:
+        return pilot
+    return None
+
+
+def pair_review_blocker(runtime):
+    pilot = runtime.native_qmain
+    if not isinstance(pilot, NativeQMainPair) or runtime.state.week != pilot.review_week:
+        return None
+    reviewed = {authority.edition.edition_id for authority in runtime.signed.editions}
+    missing = tuple(edition.edition_id for edition in pilot.editions if edition.edition_id not in reviewed)
+    return "configured_pair_saved_approval_required:" + ",".join(missing) if missing else None
+
+
+def _draw_participants(binding):
+    inputs = binding.draw_input
+    return {*inputs.direct_main_player_ids, *inputs.qualification_player_ids}
+
+
+def _verify_pair_approval_source(runtime, pilot, authority, selected, matched_source, owners, bases):
+    from beta_engine.experiment_gen2.runtime_l5 import TOUR_KEY
+
+    base_revision = authority.canonical_binding.saved_revision_id
+    if base_revision in bases or owners.intersection(selected):
+        raise G2IntegrityError("Configured Q/Main pair approval reused a Saved base or an entrant")
+    # Read the content-addressed Tour frame of the exact reviewed pre-Save
+    # authority, not the current pointer or a user-supplied calendar.
+    tour_manifest = runtime.store.get_json(matched_source["components"][TOUR_KEY])
+    frame = tour_manifest["frame"]
+    if (
+        frame["week"] != pilot.review_week.model_dump(mode="json")
+        or (frame["run_id"], frame["branch_id"]) != (runtime.run_id, runtime.branch_id)
+    ):
+        raise G2IntegrityError("Configured Q/Main pair approval differs from the exact shared review week/owner")
+    owners.update(selected)
+    bases.add(base_revision)
+
+
 class NativeQMainAdoption(FrozenInput):
     schema_version: Literal["native_qmain_adoption.v1"]
     edition_id: str
@@ -209,12 +289,18 @@ def is_adoption(command):
     return command.action == "create-edition" and command.data.get("schema_version") in (ADOPT, ADOPT_V2, CROSS_ADOPT)
 
 
-def verify_live_sources(runtime, spec, chain):
+def verify_live_sources(runtime, pilot, chain):
     """Check active signed pilot bindings against the same immutable owner/package."""
+    owners, bases = set(), set()
     for authority in runtime.state.editions:
         binding = authority.canonical_binding
         if binding is None or binding.schema_version not in NATIVE_QMAIN_BINDINGS:
+            if isinstance(pilot, NativeQMainPair):
+                raise G2IntegrityError("Configured Q/Main pair contains a foreign Edition")
             continue
+        spec = owned_edition(pilot, authority.edition.edition_id)
+        source = next((header for revision, root, header in chain
+                       if revision == binding.saved_revision_id and root == binding.saved_content_hash), None)
         if (
             spec is None
             or binding.schema_version != spec.binding_schema
@@ -223,10 +309,7 @@ def verify_live_sources(runtime, spec, chain):
             or binding.calendar_projection_fingerprint != spec.fingerprint
             or binding.run_package_state_fingerprint != runtime.cp.competition_root.package_fingerprint
             or binding.schedule != spec.schedule()
-            or not any(
-                revision == binding.saved_revision_id and root == binding.saved_content_hash
-                for revision, root, _header in chain
-            )
+            or source is None
             or binding.draw_input.draw_seed != spec.seed
             or (binding.draw_input.run_id, binding.draw_input.branch_id) != (runtime.run_id, runtime.branch_id)
         ):
@@ -241,9 +324,7 @@ def verify_live_sources(runtime, spec, chain):
         if receipt is None:
             raise G2IntegrityError("Synthetic Q/Main adoption lacks its authenticated review receipt")
         request = receipt.request.get("command")
-        selected = {
-            *binding.draw_input.direct_main_player_ids, *binding.draw_input.qualification_player_ids,
-        }
+        selected = _draw_participants(binding)
         try:
             intent = _read_adoption(spec, request.get("data") if isinstance(request, dict) else None)
         except ValueError as exc:
@@ -260,6 +341,8 @@ def verify_live_sources(runtime, spec, chain):
             or receipt.result.get("adopted_source_plan_fingerprint") != binding.source_plan_fingerprint
         ):
             raise G2IntegrityError("Synthetic Q/Main adoption receipt differs from the frozen source")
+        if isinstance(pilot, NativeQMainPair):
+            _verify_pair_approval_source(runtime, pilot, authority, selected, source, owners, bases)
 
 
 class NativeQMainService(CalendarTourService):
@@ -271,7 +354,8 @@ class NativeQMainService(CalendarTourService):
 
     def _apply(self, _session, _ctx, state, authority, command, **kwargs):
         runtime = self.runtime
-        spec = runtime.native_qmain
+        pilot = runtime.native_qmain
+        spec = owned_edition(pilot, command.data.get("edition_id"))
         if not is_adoption(command) or command.edition_id is not None or spec is None or authority is not None:
             raise ValueError("Synthetic Q/Main adoption requires the reviewed native Package and its exact command")
         intent = _read_adoption(spec, command.data)
@@ -294,6 +378,15 @@ class NativeQMainService(CalendarTourService):
         owned = {player.player_id: player for player in life.players}
         sporting = {player.player_id for player in runtime.cp.players}
         players = tuple(sorted(intent.player_ids))
+        if isinstance(pilot, NativeQMainPair):
+            if state.week != pilot.review_week:
+                raise ValueError("Configured Q/Main pair must review both Editions in the exact shared Saved week")
+            reserved = {
+                player for entry in runtime.signed.editions
+                for player in _draw_participants(entry.canonical_binding)
+            }
+            if reserved.intersection(players):
+                raise ValueError("Configured Q/Main pair cannot double-book a player across its two approved fields")
         if not set(players) <= (owned.keys() & sporting):
             raise ValueError("Synthetic Q/Main application contains a foreign player")
         for player in players:

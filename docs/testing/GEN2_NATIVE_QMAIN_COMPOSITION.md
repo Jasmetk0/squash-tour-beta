@@ -89,3 +89,22 @@ weeks/slots. Points appear only after Main. A child fork restores completed
 Q at W4, actually plays the first Main slot from that inherited feed,
 and source and child each independently replay from the native root.
 This is not season-spanning or arbitrary historical calendar support.
+
+## Stage 6: two reviewed editions share one W52 slot ledger
+
+One explicitly authored Category may contain two distinct same-week W52
+4/4/1 v2 entries with the same round positions. Each edition has its own
+reviewed field and its own already-authenticated Saved source, both in
+the required common approval week. The second approval rejects a reused
+entrant; progression rejects a missing saved approval. One global scheduler
+runs both. Cross-week packages were not included in this paired configuration.
+
+The fresh L5 fixture prepares two disjoint seven-person groups and copies its
+one reviewed W4 start. Two real arms play 12 matches each: batch Next Slot
+versus the reverse order of individual matches **inside the same slot**.
+All complete accepted match hashes (rallies, timeline, stamina), one common
+frozen checkpoint per shared slot, and published Main and Qualification
+points match between arms; both independently replay, and the original
+Saved fork input is unchanged. Actual proof: 1/87.28s. All 43 focused input
+tests passed. The experiment does not claim general parallel command
+ordering, a speedup, or arbitrary overlapping editions.

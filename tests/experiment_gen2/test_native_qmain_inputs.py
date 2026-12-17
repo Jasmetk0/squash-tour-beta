@@ -312,3 +312,90 @@ def test_cross_week_scope_rejects_broader_calendars_or_wrong_phase_windows(damag
             payload["announcement_week"]["week"] = 4
     with pytest.raises(ValueError, match="consecutive same-season W52 pilot"):
         CrossWeekNativeQMainSpec.model_validate_json(json.dumps(payload))
+
+
+def _configured_pair_settings():
+    first = configured_settings()
+    first.update(
+        edition_id="synthetic-pair-first",
+        geometry={"main_entrants": 4, "qualification_entrants": 4, "qualifier_spots": 1, "main_seed_count": 1},
+        qualification_slots=[1, 2], main_slots=[3, 4],
+    )
+    del first["point_table"]["quarterfinal"]
+    first["point_table"]["qualification_semifinal"] = 1
+    second = deepcopy(first)
+    second.update(edition_id="synthetic-pair-second", seed=892)
+    return first, second
+
+
+def _pair_source(payloads):
+    from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity, PackageType
+    from beta_engine.experiment_gen2.native_qmain import SCOPE
+
+    return CanonicalPackageDocument(
+        package_type=PackageType.CATEGORY, package_id="synthetic_qmain_pair", source_version=1,
+        explicit_scope=(SCOPE,), entities=tuple(PackageEntity(
+            source_entity_id=p["edition_id"], entity_kind=p["schema_version"],
+            entity_schema_version=int(p["schema_version"][-1]), scope=SCOPE, payload=p,
+        ) for p in payloads),
+    )
+
+
+@pytest.mark.parametrize(("damage", "error"), [
+    ("cross-week", "exactly two configured same-week W52 4/4/1 Editions"),
+    ("geometry", "exactly two configured same-week W52 4/4/1 Editions"),
+    ("play-week", "distinct IDs and exactly matching play and review weeks/slots"),
+    ("review-week", "distinct IDs and exactly matching play and review weeks/slots"),
+    ("slots", "distinct IDs and exactly matching play and review weeks/slots"),
+    ("third-edition", "one Edition or one supported configured Q/Main pair"),
+])
+def test_configured_pair_preview_refuses_unreviewed_compositions(damage, error):
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.experiment_gen2.native_creation import _read_edition_document
+
+    first, second = _configured_pair_settings()
+    match damage:
+        case "cross-week":
+            second = {**cross_week_settings(), "edition_id": second["edition_id"]}
+        case "geometry":
+            second = {**configured_settings(), "edition_id": second["edition_id"]}
+        case "play-week":
+            second["week"]["week"] += 1
+        case "review-week":
+            second["announcement_week"]["week"] -= 1
+        case "slots":
+            second.update(qualification_slots=[1, 2], main_slots=[4, 5])
+    payloads = (first, second)
+    if damage == "third-edition":
+        payloads += ({**first, "edition_id": "synthetic-pair-third"},)
+    category = _pair_source(payloads)
+    clock = RunCalendar.from_metadata(first["week"]["calendar"])
+    with pytest.raises(ValueError, match=error):
+        _read_edition_document(category.entities, clock, category.explicit_scope)
+
+
+def test_configured_pair_preview_freezes_exact_members_and_requires_combined_population():
+    from beta_engine.application.run_calendar_initial_pool_preview_service import RunCalendarInitialPoolPreviewRequest
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.experiment_gen2.native_creation import _edition_evidence, _prepare, _read_edition_document
+
+    first, second = _configured_pair_settings()
+    category = _pair_source((second, first))
+    clock = RunCalendar.from_metadata(first["week"]["calendar"])
+    pair = _read_edition_document(category.entities, clock, category.explicit_scope)
+    assert pair.population == 14 and pair.review_week.week == 2
+    assert _edition_evidence(category, pair) == {
+        "schema_version": "native_qmain_pair_source.v1",
+        "package_id": category.package_id,
+        "source_fingerprint": category.source_fingerprint,
+        "editions": [
+            {"edition_id": spec.edition_id, "edition_fingerprint": spec.fingerprint}
+            for spec in pair.editions
+        ],
+    }
+    assert tuple(spec.edition_id for spec in pair.editions) == (first["edition_id"], second["edition_id"])
+    setup = RunCalendarInitialPoolPreviewRequest(
+        world_package_id="official_fax_world", target_pool_size=13, seed=802,
+    )
+    with pytest.raises(ValueError, match="enough generated players"):
+        _prepare("Synthetic Q/Main pair preview", clock, setup, category)

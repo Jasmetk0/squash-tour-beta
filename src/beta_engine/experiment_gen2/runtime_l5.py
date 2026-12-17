@@ -486,10 +486,10 @@ class L5Runtime(L2Runtime):
         self.native_edition = self.native_qmain = None
         if native:
             from beta_engine.experiment_gen2.native_creation import validate_origin
-            from beta_engine.experiment_gen2.native_qmain import NativeQMainSpec
+            from beta_engine.experiment_gen2.native_qmain import NativeQMainPair, NativeQMainSpec
 
             edition = validate_origin(self, expected_head=expected_head)
-            if isinstance(edition, NativeQMainSpec):
+            if isinstance(edition, (NativeQMainSpec, NativeQMainPair)):
                 self.native_qmain = edition
             else:
                 self.native_edition = edition
@@ -968,7 +968,7 @@ class L5Runtime(L2Runtime):
     def _preview_general(self, command):
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
-        from beta_engine.experiment_gen2.native_qmain import is_adoption
+        from beta_engine.experiment_gen2.native_qmain import is_adoption, pair_review_blocker
 
         if is_adoption(command):
             self._check_head()
@@ -977,7 +977,11 @@ class L5Runtime(L2Runtime):
                 _validate_planned=self._validate_tour,
             )
         if command.action == "create-edition" and self.native_qmain is not None:
+            if hasattr(self.native_qmain, "editions"):
+                raise ValueError("Configured Q/Main pair permits only adoption of its two reviewed Package Editions")
             raise ValueError("Synthetic Q/Main pilot permits only adoption of its one reviewed Package Edition")
+        if command.action in {"transition", "season-transition"} and (blocker := pair_review_blocker(self)):
+            raise ValueError(blocker)
         if (
             command.action == "create-edition"
             and self.native_edition is not None
@@ -1018,6 +1022,10 @@ class L5Runtime(L2Runtime):
         return prepared
 
     def transition_blockers(self, *, season):
+        from beta_engine.experiment_gen2.native_qmain import pair_review_blocker
+
+        if blocker := pair_review_blocker(self):
+            return [*super().transition_blockers(season=season), blocker]
         if self.k27_enabled and self.source is not None:
             # The prospect check needs the live lifecycle, just as Preview does.
             with _STEP_LOCK, self._patches({}):

@@ -161,7 +161,31 @@ def _read_edition(entity, clock):
     return edition
 
 
+def _read_edition_document(entities, clock, scope):
+    if any((entity.scope,) != scope for entity in entities):
+        raise ValueError("Native Edition Package requires the exact matching entity scope")
+    if len(entities) == 1:
+        return _read_edition(entities[0], clock)
+    if len(entities) == 2 and scope == (native_qmain.SCOPE,):
+        editions = tuple(sorted(
+            (_read_edition(entity, clock) for entity in entities),
+            key=lambda edition: edition.edition_id,
+        ))
+        return native_qmain.NativeQMainPair(editions)
+    raise ValueError("Native creation requires one Edition or one supported configured Q/Main pair")
+
+
 def _edition_evidence(package, edition):
+    if isinstance(edition, native_qmain.NativeQMainPair):
+        return {
+            "schema_version": "native_qmain_pair_source.v1",
+            "package_id": package.package_id,
+            "source_fingerprint": package.source_fingerprint,
+            "editions": [
+                {"edition_id": source.edition_id, "edition_fingerprint": source.fingerprint}
+                for source in edition.editions
+            ],
+        }
     return {
         "package_id": package.package_id,
         "source_fingerprint": package.source_fingerprint,
@@ -197,21 +221,17 @@ def _prepare(name, clock, generation, edition_package):
             edition_package.package_type != PackageType.CATEGORY
             or edition_package.package_id == document.package_id
             or edition_package.explicit_scope not in ((EDITION_SCOPE,), (native_qmain.SCOPE,))
-            or len(edition_package.entities) != 1
         ):
-            raise ValueError("Provide one distinct Category Package with one native Tour Edition")
-        entity = edition_package.entities[0]
-        if (entity.scope,) != edition_package.explicit_scope:
-            raise ValueError("Native Edition Package requires the exact matching entity scope")
-        edition = _read_edition(entity, clock)
-        if isinstance(edition, native_qmain.NativeQMainSpec):
-            if generation.target_pool_size < edition.shape.population:
+            raise ValueError("Provide one distinct Category Package with an explicit native Tour scope")
+        edition = _read_edition_document(edition_package.entities, clock, edition_package.explicit_scope)
+        pilots = edition.editions if isinstance(edition, native_qmain.NativeQMainPair) else (edition,)
+        if isinstance(pilots[0], native_qmain.NativeQMainSpec):
+            if generation.target_pool_size < sum(source.shape.population for source in pilots):
                 raise ValueError("Native Q/Main requires enough generated players for its frozen geometry")
-            # Validate the exact immutable source projection during preview as
-            # well as confirmation, before generating players or publishing a
-            # root. The shared CalendarEvent owns supported dates (including
-            # a display year that crosses the Run's base-year boundary).
-            edition.source_event()
+            # Preview and confirmation build the exact shared dated sources
+            # before generating players or creating the parentless root.
+            for source in pilots:
+                source.source_event()
         edition_source = _edition_evidence(edition_package, edition)
         documents.append(edition_package)
     run, branch, head = _identities(name, clock, setup, document.source_fingerprint, edition_source)
@@ -297,15 +317,18 @@ def validate_origin(rt, *, expected_head):
         if (
             version.package_type != PackageType.CATEGORY
             or version.document_explicit_scope not in ((EDITION_SCOPE,), (native_qmain.SCOPE,))
-            or len(entities) != 1
-            or (entities[0].scope,) != version.document_explicit_scope
-            or entities[0].provenance != "package"
-            or entities[0].references
-            or version.applied_entity_ids != (entities[0].source_entity_id,)
-            or entities[0].content_fingerprint != entities[0].source_baseline_fingerprint
+            or not 1 <= len(entities) <= 2
+            or version.applied_entity_ids != tuple(sorted(entity.source_entity_id for entity in entities))
+            or any(
+                (entity.scope,) != version.document_explicit_scope
+                or entity.provenance != "package"
+                or entity.references
+                or entity.content_fingerprint != entity.source_baseline_fingerprint
+                for entity in entities
+            )
         ):
             raise G2IntegrityError("Native Edition Package has foreign provenance")
-        edition = _read_edition(entities[0], rt.clock)
+        edition = _read_edition_document(entities, rt.clock, version.document_explicit_scope)
         edition_source = _edition_evidence(version, edition)
     setup = NativeSetup.model_validate(origin["command"])
     ids = _identities(origin["display_name"], rt.clock, setup, world_version.source_fingerprint, edition_source)
@@ -344,7 +367,7 @@ def validate_origin(rt, *, expected_head):
     if rt.header["kind"] == NATIVE_CREATION:
         _check_opening(rt, root, origin)
     native_qmain.verify_live_sources(
-        rt, edition if isinstance(edition, native_qmain.NativeQMainSpec) else None, chain,
+        rt, edition if isinstance(edition, (native_qmain.NativeQMainSpec, native_qmain.NativeQMainPair)) else None, chain,
     )
     return edition
 

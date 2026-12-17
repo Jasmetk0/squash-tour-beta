@@ -1,0 +1,19 @@
+{"stage": "export-start"}
+{"manifest": "a2422fae4b17591487a324af1f39e376148603b9a1e36aed77fd55c7f232dbbe", "stage": "export", "wall_s": 3.942}
+{"measure": {"blocks": 308, "database_bytes": 20127744, "index": "473d4a7692f808f74ab1f1a9f9191e6725a980ec8e9544c6accc2a2e8b8eb7bb", "index_bytes": 17552, "manifest": "a2422fae4b17591487a324af1f39e376148603b9a1e36aed77fd55c7f232dbbe", "new_bytes": 19151212, "packs": 5, "reused_block_bytes": 0, "transport_bytes": 19151212, "within_checkpoint_bytes": 0}, "stage": "pack", "wall_s": 0.593}
+{"stage": "negative", "wrong_engine_rejected": true, "wrong_owner_rejected": true}
+{"stage": "restore-start"}
+{"archive_target_sha256": "ceb022cc73112bd6ba73361ed9be4e1591c6c562ed743d1024e86c03e636451e", "replay": {"anchor": "not-used", "head": "gen2-saved-d0749d9aa4dd4cad96a877512f03b283", "revisions": 133, "started_at": "saved-revision-1cf3086ebad0543ee6671fda769ed4e9", "steps": 133}, "stage": "restore", "wall_s": 92.766}
+INFO:     127.0.0.1:54608 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54614 - "GET /admin/runs/run-1cf3086ebad0543ee6671fda769ed4e9/branches/branch-1cf3086ebad0543ee6671fda769ed4e9/calendar-tour HTTP/1.1" 200 OK
+{"editions": 8, "matches": 60, "rallies": 3388, "stage": "cold-open", "wall_s": 12.028, "week": {"calendar": {"schema_version": "run_calendar.v1", "season_count": 2, "season_start_year_week": 1, "start_year": 2030, "weeks_per_year": 52}, "season_index": 1, "week": 1}}
+INFO:     127.0.0.1:36112 - "GET /admin/runs/run-1cf3086ebad0543ee6671fda769ed4e9/branches/branch-1cf3086ebad0543ee6671fda769ed4e9/calendar-tour HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36122 - "POST /admin/runs/run-1cf3086ebad0543ee6671fda769ed4e9/branches/branch-1cf3086ebad0543ee6671fda769ed4e9/calendar-tour/preview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36124 - "GET /admin/runs/run-1cf3086ebad0543ee6671fda769ed4e9/branches/branch-1cf3086ebad0543ee6671fda769ed4e9/calendar-tour HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36138 - "POST /admin/runs/run-1cf3086ebad0543ee6671fda769ed4e9/branches/branch-1cf3086ebad0543ee6671fda769ed4e9/calendar-tour/execute HTTP/1.1" 201 Created
+INFO:     127.0.0.1:36152 - "GET /admin/runs/run-1cf3086ebad0543ee6671fda769ed4e9/branches/branch-1cf3086ebad0543ee6671fda769ed4e9/calendar-tour HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36154 - "POST /admin/runs/run-1cf3086ebad0543ee6671fda769ed4e9/branches/branch-1cf3086ebad0543ee6671fda769ed4e9/calendar-tour/save HTTP/1.1" 201 Created
+INFO:     127.0.0.1:36166 - "GET /admin/runs/run-1cf3086ebad0543ee6671fda769ed4e9/branches/branch-1cf3086ebad0543ee6671fda769ed4e9/calendar-tour HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53306 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53312 - "GET /admin/runs/run-1cf3086ebad0543ee6671fda769ed4e9/branches/branch-1cf3086ebad0543ee6671fda769ed4e9/calendar-tour HTTP/1.1" 200 OK
+{"owner_codec": "a8342ebdf0dac2f6995e88d8529a8f95de7e8a61", "product": "f1d8d0ddd93d78e94165dc10e550dd9e68b1b59d", "saved_head": "gen2-saved-a7a5bf60b56b4a0faef08e6f4f67857d", "source_sha256": "1ec169ee68c1ca97e3891fc2d773e59f1279dcc327a427d445356e7efed99844", "stage": "continued", "total_wall_s": 118.93, "wall_s": 9.471, "week": {"calendar": {"schema_version": "run_calendar.v1", "season_count": 2, "season_start_year_week": 1, "start_year": 2030, "weeks_per_year": 52}, "season_index": 1, "week": 2}}

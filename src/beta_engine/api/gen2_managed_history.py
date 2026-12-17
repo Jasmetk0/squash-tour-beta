@@ -1,33 +1,192 @@
-"""Small authenticated ranking read from one immutable Saved Tour revision."""
+"""Read-only, bounded projections of one authenticated immutable Tour revision."""
+
+import json
+import re
+from types import SimpleNamespace
 
 from beta_engine.api.gen2_admin import _consistent_history
-from beta_engine.experiment_gen2.ledger import G2ConflictError
+from beta_engine.application.calendar_tour_evidence import project_edition
+from beta_engine.application.calendar_tour_season_summary import (
+    completed_season_indices,
+    saved_final_closure,
+)
+from beta_engine.domain.rankings.calendar_official import (
+    CalendarOfficialRankingSnapshot,
+)
+from beta_engine.domain.tournaments.calendar_global_slots import completed_tournaments
+from beta_engine.domain.tournaments.calendar_tour import (
+    CalendarEditionAuthority,
+    CalendarTourTransition,
+)
+from beta_engine.experiment_gen2 import history_lookup
+from beta_engine.experiment_gen2.edition_inspection import _directory, _project_tail
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 MAX_ROWS = 30
+VIEWS = ("editions", "seasons", "players", "results", "matches", "publications")
 
 
-def saved_ranking(runtime, target_id):
-    """Use actual saved ranking rows, not a reconstruction from current results."""
+def read_options(params, *, view=False):
+    """Reject ambiguous/repeated selectors before doing any historical work."""
+    allowed = {"offset", "limit", *(("kind", "edition_id") if view else ("ordinal",))}
+    if set(params) - allowed or any(len(params.getlist(key)) != 1 for key in params):
+        raise ValueError("Invalid history selectors")
+    result = {}
+    for key in ("offset", "limit", "ordinal"):
+        if key in params:
+            if not re.fullmatch(r"[0-9]{1,9}", params[key]):
+                raise ValueError("Invalid history page position")
+            result[key] = int(params[key])
+    if not 1 <= result.get("limit", MAX_ROWS) <= MAX_ROWS:
+        raise ValueError("History page limit exceeded")
+    if view:
+        kind, edition = params.get("kind"), params.get("edition_id")
+        if kind not in VIEWS or ((kind in ("results", "matches")) != (edition is not None)):
+            raise ValueError("Invalid history view")
+        if edition is not None and not 3 <= len(edition) <= 80:
+            raise ValueError("Invalid Saved Edition identity")
+        result.update(kind=kind, edition_id=edition)
+    return result
+
+
+def _page(size, offset, limit):
+    if offset < 0 or offset > size or (size and offset == size):
+        raise ValueError("History offset is outside this revision")
+    end = min(size, offset + limit)
+    return slice(offset, end), {
+        "offset": offset, "next_offset": end if end < size else None, "total_rows": size,
+    }
+
+
+def _revision(runtime, target_id, project):
     def inspect(chain):
         selected = next((item for item in chain if item[0] == target_id), None)
         if selected is None:
-            raise G2ConflictError("Ranking target is outside this authenticated lineage")
+            raise G2ConflictError("Target is outside this authenticated lineage")
         revision, root, header = selected
         sporting = header.get("sporting_branch_id", header["branch_id"])
-        probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=runtime.pointer_id)
+        probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=header["branch_id"])
         try:
             probe._load_head(semantic=True, head=(revision, root))
-            snapshot = probe.signed.rankings[-1]
-            names = {p.player_id: p.name for p in probe.world.players}
-            rows = [{"rank": row.rank, "player_id": row.player_id, "display_name": names.get(row.player_id),
-                     "points": row.points} for row in snapshot.rows[:MAX_ROWS]]
             return {
-                "schema_version": "gen2_managed_saved_ranking.v1",
                 "run_id": runtime.run_id, "branch_id": runtime.pointer_id, "revision_id": revision, "root": root,
-                "ranking_week": snapshot.week.model_dump(mode="json"), "ranking_fingerprint": snapshot.fingerprint,
-                "total_rows": len(snapshot.rows), "rows": rows,
+                **project(probe),
             }
         finally:
             probe.close()
 
     return _consistent_history(runtime, inspect)
+
+
+def _members(probe, name, live):
+    return [*_directory(probe, name), *live]
+
+
+def _blob(probe, item, model):
+    if not isinstance(item, str):
+        return item
+    return model.model_validate_json(history_lookup.read(probe.sink, item))
+
+
+def _rankings(probe):
+    return _members(probe, "tour.rankings", probe.signed.rankings)
+
+
+def _ranking_at(probe, ordinal):
+    # The signed sequence need not contain every week, so an ordinal is
+    # never used as a physical offset. Look at its authenticated week.
+    seq = _rankings(probe)
+    for item in reversed(seq):
+        if isinstance(item, str):
+            text = history_lookup.read(probe.sink, item)
+            week = json.loads(text)["week"]
+            if probe.clock.ordinal(week["season_index"], week["week"]) != ordinal:
+                continue
+            snapshot = CalendarOfficialRankingSnapshot.model_validate_json(text)
+        else:
+            snapshot = item
+        if probe.clock.ordinal(snapshot.week.season_index, snapshot.week.week) == ordinal:
+            return history_lookup.owned(probe, snapshot)
+    raise ValueError("No ranking was published at that Saved position")
+
+
+def _names(probe):
+    return {player.player_id: player.name for player in probe.world.players}
+
+
+def saved_ranking(runtime, target_id, *, ordinal=None, offset=0, limit=MAX_ROWS):
+    """Default still returns the latest actual ranking on the selected revision."""
+    def project(probe):
+        snapshot = probe.signed.rankings[-1] if ordinal is None else _ranking_at(probe, ordinal)
+        part, page = _page(len(snapshot.rows), offset, limit)
+        names = _names(probe)
+        return {
+            "schema_version": "gen2_managed_saved_ranking.v1",
+            "ranking_week": snapshot.week.model_dump(mode="json"), "ranking_fingerprint": snapshot.fingerprint,
+            **page,
+            "rows": [{"rank": row.rank, "player_id": row.player_id, "display_name": names.get(row.player_id),
+                      "points": row.points} for row in snapshot.rows[part]],
+        }
+
+    return _revision(runtime, target_id, project)
+
+
+def _summary(edition):
+    return {"edition_id": edition.edition.edition_id, "name": edition.edition.name,
+            "season_index": edition.edition.week.season_index, "week": edition.edition.week.week,
+            "confirmed": edition.result_confirmed}
+
+
+def _played(probe, edition_id):
+    authority = probe.history_edition(edition_id)
+    if authority is None or not authority.result_confirmed:
+        raise ValueError("Edition is absent or not confirmed at this Saved position")
+    for event in (*probe.cp.tournaments, *completed_tournaments(probe.cp.events, edition_ids=(edition_id,))):
+        if event.tournament_id == edition_id:
+            return project_edition(authority, event, probe.cp.events)[0]
+    # The existing closed evidence reader accepts an exact subset of
+    # authorities. It still validates all selected event/slot input.
+    for digest in _directory(probe, "tour.editions"):
+        raw = history_lookup.read(probe.sink, digest)
+        if json.loads(raw)["edition"]["edition_id"] == edition_id:
+            data, _ = _project_tail(probe, (digest,), _directory(probe, "cp.events"))[edition_id]
+            return json.loads(data)
+    raise G2IntegrityError("Confirmed Edition has no authenticated result")
+
+
+def saved_sport_history(runtime, target_id, *, kind, edition_id=None, offset=0, limit=MAX_ROWS):
+    def project(probe):
+        if kind == "editions":
+            source = _members(probe, "tour.editions", probe.signed.editions)
+            project_row = lambda it: _summary(_blob(probe, it, CalendarEditionAuthority))
+        elif kind == "seasons":
+            transitions = _members(probe, "tour.transitions", probe.signed.transitions)
+            view = SimpleNamespace(week=probe.signed.week, transitions=(
+                _blob(probe, it, CalendarTourTransition) for it in transitions
+            ))
+            source = completed_season_indices(view, saved_final_closure(probe.payload, probe.pointer_id))
+            project_row = lambda it: {"season_index": it}
+        elif kind == "players":
+            source = probe.world.players
+            project_row = lambda it: {"player_id": it.player_id, "display_name": it.name}
+        elif kind == "publications":
+            source = _rankings(probe)
+            def project_row(it):
+                snapshot = history_lookup.owned(probe, _blob(probe, it, CalendarOfficialRankingSnapshot))
+                return {"ordinal": probe.clock.ordinal(snapshot.week.season_index, snapshot.week.week), "season_index": snapshot.week.season_index,
+                        "week": snapshot.week.week, "fingerprint": snapshot.fingerprint}
+        else:
+            source = _played(probe, edition_id)[kind]
+            names = _names(probe)
+            if kind == "results":
+                def project_row(it):
+                    return {**it, "display_name": names.get(it["player_id"])}
+            else:
+                def project_row(it):
+                    return {**it, **{key.replace("_id", "_name"): names.get(it[key])
+                                    for key in ("player_a_id", "player_b_id", "winner_player_id")}}
+        part, page = _page(len(source), offset, limit)
+        return {"schema_version": "gen2_managed_saved_sport_history.v1", "kind": kind, "edition_id": edition_id,
+                **page, "rows": [project_row(it) for it in source[part]]}
+
+    return _revision(runtime, target_id, project)

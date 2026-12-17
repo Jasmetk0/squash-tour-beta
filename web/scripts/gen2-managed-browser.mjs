@@ -211,6 +211,29 @@ try {
       await text(head + ' · S1 · W5')
       await click('button', 'Load Saved ranking')
       await text('Historical Official ranking')
+      if (phase === 'tour-reopen') {
+        await click('button', 'Saved tournaments')
+        await click('button', 'Confirmed matches')
+        await browser.until('nine Saved matches', () => expr(() => {
+          const history = document.querySelector('[aria-label="Saved sporting history"]')
+          return history?.querySelectorAll('li').length === 9 && history?.querySelector('h4')?.textContent === 'Confirmed matches'
+        }), 20000)
+        await click('button', 'Saved tournaments')
+        await click('button', 'Confirmed results and points')
+        await browser.until('Saved title', () => expr(() => {
+          const history = document.querySelector('[aria-label="Saved sporting history"]')
+          return [...history?.querySelectorAll('li') ?? []].some(li => li.textContent.includes('champion'))
+        }), 20000)
+        await click('button', 'Saved ranking publications')
+        await click('button', 'S1 · W1')
+        await browser.until('W1 signed ranking, not W5', () => expr(() => {
+          const history = document.querySelector('[aria-label="Saved sporting history"]')
+          return history?.querySelector('h4')?.textContent === 'Historical Official ranking'
+            && [...history.querySelectorAll('p')].some(p => p.textContent === 'S1 · W1')
+            && [...history.querySelectorAll('tbody tr')].every(tr => tr.lastElementChild.textContent === '0')
+        }), 20000)
+        assert.deepEqual(observed, [], 'browsing a selected sporting history revision must not write')
+      }
     }
   } else if (phase === 'tour-fork' || phase === 'tour-fork-reopen') {
     await click('a', 'Open ' + name)

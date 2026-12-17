@@ -1,0 +1,119 @@
+"""Read-only real HTTP reopens one signed snapshot and pages without recomputing sport."""
+
+from collections import Counter
+
+from tests.support.gen2_http import run_cli, save_request
+from tests.support.gen2_managed import call, create, route, serve_managed
+
+POS = "X-Gen2-Managed-Snapshot"
+EDITION = "synthetic-neutral-w52"
+
+
+def _change(client, url, key, action, *, data=None, edition_id=None, save=True):
+    before = call(client, "GET", url, 200)
+    old = before.json()
+    command = {"command_id": key, "action": action, "seed": 231, "operator_label": "Admin",
+               "audit_reason": "Verify Saved history stays independent of the draft",
+               "expected_saved_head": old["saved_head_revision_id"],
+               "expected_checkpoint_fingerprint": old["checkpoint_fingerprint"],
+               "expected_tour_fingerprint": old["tour_fingerprint"], "edition_id": edition_id, "data": data or {}}
+    proof = call(client, "POST", url + "/preview", 200, data=command, snapshot=before.headers[POS]).json()
+    execution = call(client, "POST", url + "/execute", 201, snapshot=before.headers[POS], data={
+        "command": proof["command"], "expected_preview_fingerprint": proof["preview_fingerprint"],
+        "explicit_confirmation": True,
+    })
+    current = call(client, "GET", url, 200)
+    assert execution.headers[POS] == current.headers[POS]
+    if save:
+        call(client, "POST", url + "/save", 201, data=save_request(current.json()), snapshot=current.headers[POS])
+        current = call(client, "GET", url, 200)
+    return current.json()
+
+
+def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_path):
+    root = tmp_path / "owned"
+    with serve_managed(root) as (client, _, __):
+        run = create(client, "Historie kariéry", "synthetic-w52-w4-v1", "create-tour-history")
+        url = route(run, "calendar-tour")
+        initial = call(client, "GET", url, 200).json()
+        early = f"{url}/saved-revisions/{initial['saved_head_revision_id']}"
+        week_two = _change(client, url, "w2", "transition")
+        entrants = [r["player_id"] for r in week_two["state"]["rankings"][-1]["rows"][:10]]
+        _change(client, url, "adopt", "create-edition", data={
+            "schema_version": "native_qmain_adoption.v2", "edition_id": EDITION, "player_ids": entrants,
+        })
+        _change(client, url, "w3", "transition")
+        _change(client, url, "w4", "transition")
+        for slot in range(1, 5):
+            _change(client, url, f"slot-{slot}", "next-slot")
+        _change(client, url, "confirm", "confirm-result", edition_id=EDITION)
+        state = _change(client, url, "w5", "transition")
+        final_id = state["saved_head_revision_id"]
+        saved = f"{url}/saved-revisions/{final_id}"
+
+        def read(path, query, status=200):
+            return call(client, "GET", f"{path}{query}", status).json()
+
+        early_rank = read(early, "/ranking?limit=3")
+        later_first = read(saved, "/ranking?limit=3")
+        assert early_rank["ranking_week"]["week"] == 1 and later_first["ranking_week"]["week"] == 5
+        assert later_first["next_offset"] == 3 and later_first["total_rows"] == 16
+        all_rows = []
+        for offset in range(0, 16, 3):
+            page = read(saved, f"/ranking?limit=3&offset={offset}")
+            all_rows.extend(page["rows"])
+            assert page["offset"] == offset and page["root"] == later_first["root"]
+            assert page["ranking_fingerprint"] == later_first["ranking_fingerprint"]
+        assert [r["rank"] for r in all_rows] == list(range(1, 17))
+        assert len({r["player_id"] for r in all_rows}) == 16
+        read(saved, "/ranking?offset=16", 409)
+        read(saved, "/ranking?limit=31", 422)
+        read(saved, "/ranking?limit=1&limit=2", 422)
+        read(saved, "/ranking?ordinal=6", 409)
+        assert read(saved, "/ranking?limit=3&ordinal=0")["rows"] == early_rank["rows"]
+
+        assert read(early, "/sport-history?kind=editions")["rows"] == []
+        assert read(early, f"/sport-history?kind=results&edition_id={EDITION}", 409)
+        assert read(saved, "/sport-history?kind=editions")["rows"] == [{
+            "edition_id": EDITION, "name": f"Generated {EDITION}", "confirmed": True, "season_index": 0, "week": 4,
+        }]
+        matches = read(saved, f"/sport-history?kind=matches&edition_id={EDITION}")["rows"]
+        assert len(matches) == 9
+        assert Counter(m["match_id"] for m in matches) == Counter(
+            m["match_id"] for m in state["edition_evidence"][EDITION]["matches"]
+        )
+        results = read(saved, f"/sport-history?kind=results&edition_id={EDITION}")["rows"]
+        expected = state["edition_evidence"][EDITION]["results"]
+        assert [{k: v for k, v in row.items() if k != "display_name"} for row in results] == expected
+        assert sum(r["stage"] == "champion" for r in results) == 1
+        assert read(saved, "/sport-history?kind=seasons")["rows"] == []
+        players = read(saved, "/sport-history?kind=players&limit=4&offset=8")
+        assert len(players["rows"]) == 4 and players["next_offset"] == 12
+        publication = read(saved, "/sport-history?kind=publications&limit=2")["rows"]
+        assert [r["week"] for r in publication] == [1, 2]
+        assert publication[0]["fingerprint"] == early_rank["ranking_fingerprint"]
+
+        stranger = create(client, "Izolovaná kariéra", "synthetic-w52-w4-v1", "another-tour")
+        read(f"{route(stranger, 'calendar-tour')}/saved-revisions/{final_id}", "/ranking", 409)
+        assert _change(client, url, "dirty-w6", "transition", save=False)["state"]["week"]["week"] == 6
+        assert read(saved, "/ranking?limit=3") == later_first
+
+    with serve_managed(root) as (client, _, __):
+        assert call(client, "GET", saved + "/ranking?limit=3", 200).json() == later_first
+        assert call(client, "GET", saved + f"/sport-history?kind=matches&edition_id={EDITION}", 200).json()["rows"] == matches
+        view = call(client, "GET", url, 200)
+        assert view.json()["saved"] is False
+        assert view.json()["state"]["week"]["week"] == 6
+    own = [db for db in root.rglob("career.sqlite") if db.parent.name == run["run_id"]]
+    if not own:
+        # Directory keys are backend-owned; use the established native audit
+        # on the only SQLite containing this Run's identity.
+        import sqlite3
+        from contextlib import closing
+        for db in root.rglob("career.sqlite"):
+            with closing(sqlite3.connect(db)) as conn:
+                if conn.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (run["branch_id"],)).fetchone():
+                    own.append(db)
+    (database,) = own
+    audit = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
+    assert audit["anchor"] == "not-used" and audit["head"] == final_id

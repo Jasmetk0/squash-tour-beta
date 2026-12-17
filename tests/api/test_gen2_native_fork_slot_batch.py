@@ -21,7 +21,7 @@ from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
 from tests.api.test_calendar_global_slots import ready
 from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour
 from tests.api.test_gen2_admin_restore import _digest
-from tests.api.test_gen2_native_fork_staging import run_cli
+from tests.api.test_gen2_native_fork_staging import read_private_cli, run_cli
 from tests.api.test_native_fork_public_continuation import Tour, fork
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 
@@ -68,8 +68,8 @@ def test_native_fork_slot_batch_from_verified_partial_saved(tmp_path, monkeypatc
     current_cli = ("--current-saved-head", head, "--current-saved-root", activated["migration_root"])
     request = tmp_path / "command.json"
     request.write_text(json.dumps(next_slot), encoding="utf-8")
-    prepared = json.loads(run_cli("prepare-native-chain-next-slot", native, *args, "--root", root,
-                                  *current_cli, "--command-file", request).stdout)
+    prepared = read_private_cli("prepare-native-chain-next-slot", native, *args, "--root", root,
+                                  *current_cli, "--command-file", request)
     with pytest.raises(ValueError, match="does not match the reviewed action"):
         prepare_native_chain_next_match(native, json.dumps(next_slot), **current, **scope)
     with ApiServer(database_url=f"sqlite:///{oracle}") as stock:
@@ -104,8 +104,8 @@ def test_native_fork_slot_batch_from_verified_partial_saved(tmp_path, monkeypatc
         with pytest.raises(RuntimeError, match="native_chain_draft_before_commit"):
             execute_native_chain_next_slot(native, json.dumps(commit), expected_tail=GENESIS, **current, **scope)
     assert inspect_native_chain(native, expected_tail=GENESIS, **current, **scope)["draft_version"] == view["draft_version"]
-    durable = json.loads(run_cli("execute-native-chain-next-slot", native, *args, "--root", root, *current_cli,
-                                 "--expected-tail", GENESIS, "--command-file", request).stdout)
+    durable = read_private_cli("execute-native-chain-next-slot", native, *args, "--root", root, *current_cli,
+                                 "--expected-tail", GENESIS, "--command-file", request)
     assert durable["matches"] == matches and durable["result"] == result
     assert durable["runtime_fingerprint"] == signed.fingerprint
     assert durable["checkpoint_fingerprint"] == dirty["checkpoint_fingerprint"]
@@ -129,9 +129,9 @@ def test_native_fork_slot_batch_from_verified_partial_saved(tmp_path, monkeypatc
         assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
         assert store.db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() == (1,)
     native_digest = _digest(native)
-    assert json.loads(run_cli("inspect-native-chain", native, *args, "--root", root,
+    assert read_private_cli("inspect-native-chain", native, *args, "--root", root,
                               "--current-saved-head", saved["saved_head"], "--current-saved-root", saved["saved_root"],
-                              "--expected-tail", GENESIS).stdout) == saved
+                              "--expected-tail", GENESIS) == saved
     assert _digest(native) == native_digest and _digest(source) == source_digest and _digest(staged) == staged_digest
     with pytest.raises(ValueError, match="Native fork migration needs"):
         check_store(native, "run", branch)

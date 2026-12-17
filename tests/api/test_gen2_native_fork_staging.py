@@ -1,10 +1,12 @@
 """Stage and cold-reopen genuine nested native fork inputs in Gen II physical storage."""
 from contextlib import closing
 import json
+from pathlib import Path
 import shutil
 import sqlite3
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 import pytest
 
@@ -19,7 +21,7 @@ from beta_engine.experiment_gen2.native_fork_draft import (
 )
 from beta_engine.experiment_gen2.native_fork_saved import save_native_fork_draft, inspect_native_fork_saved
 from beta_engine.experiment_gen2.native_fork_restore import (
-    preview_native_fork_restore, restore_native_fork_saved, inspect_native_fork_restored,
+    restore_native_fork_saved, inspect_native_fork_restored,
 )
 from beta_engine.experiment_gen2.native_fork_chain import (
     inspect_native_chain, execute_native_chain_next_match, save_native_chain_draft,
@@ -40,6 +42,14 @@ pytestmark = pytest.mark.smoke
 
 def run_cli(*args, check=True):
     return subprocess.run(invoke(*args), capture_output=True, text=True, check=check, timeout=120)
+
+
+def read_private_cli(*args, check=True):
+    with TemporaryDirectory(dir=args[1].parent) as directory:
+        report = Path(directory) / "report.json"
+        process = run_cli(*args, "--report-file", report, check=check)
+        assert not process.stdout
+        return json.loads(report.read_text(encoding="utf-8")) if check else process
 
 
 def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_path, monkeypatch):
@@ -147,7 +157,7 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
     def prepare_from_staging(cmd, *, check=True):
         request_file = tmp_path / "prepared-command.json"
         request_file.write_text(json.dumps(cmd), encoding="utf-8")
-        return run_cli("prepare-staged-fork", target, *args, "--root", root,
+        return read_private_cli("prepare-staged-fork", target, *args, "--root", root,
                        "--command-file", request_file, check=check)
 
     # Reconstruct the prior input-only manifest shape on a separate synthetic
@@ -164,7 +174,7 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
     with pytest.raises(ValueError, match="anchored clean draft version v2"):
         prepare_staged_next_match(legacy, json.dumps(next_command), **legacy_scope)
 
-    prepared = json.loads(prepare_from_staging(next_command).stdout)
+    prepared = prepare_from_staging(next_command)
     # Old v2 bundles still support exactly the previous preparation behavior,
     # but cannot claim the actual stock draft identity required for Restore.
     legacy_v2 = tmp_path / "legacy-v2-inputs.sqlite"
@@ -393,8 +403,8 @@ with closing(L5Store(sys.argv[1], run_id="run")) as store:
 
     request_file = tmp_path / "confirmed-command.json"
     request_file.write_text(json.dumps(commit), encoding="utf-8")
-    durable = json.loads(run_cli("execute-native-fork-draft", draftdb, *args, "--root", root,
-                                "--expected-tail", GENESIS, "--command-file", request_file).stdout)
+    durable = read_private_cli("execute-native-fork-draft", draftdb, *args, "--root", root,
+                                "--expected-tail", GENESIS, "--command-file", request_file)
     assert durable["persisted"] and not durable["saved"] and not durable["playable"]
     assert durable["saved_head"] == nested_head and durable["migration_root"] == activated["migration_root"]
     assert durable["draft_version"] == clean_version + 1 and durable["draft_link"] != GENESIS
@@ -405,8 +415,8 @@ with closing(L5Store(sys.argv[1], run_id="run")) as store:
     link = durable["draft_link"]
     # Fresh process cold replay, plus idempotent lost-response retry with the
     # previously reviewed GENESIS tail. The exact row count cannot increase.
-    cold = json.loads(run_cli("inspect-native-fork-draft", draftdb, *args, "--root", root,
-                             "--expected-tail", link).stdout)
+    cold = read_private_cli("inspect-native-fork-draft", draftdb, *args, "--root", root,
+                             "--expected-tail", link)
     assert cold == durable
     assert execute_draft(commit) == durable
     with pytest.raises(ValueError, match="pending command conflicts"):
@@ -730,8 +740,8 @@ restore_native_fork_saved(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(s
         **restored, "verified_revisions": 3,
     }
     request_file.write_text(json.dumps(continued_command), encoding="utf-8")
-    prepared_chain = json.loads(run_cli("prepare-native-chain-next-match", chain_db, *args, "--root", root,
-                                       *chain_cli, "--command-file", request_file).stdout)
+    prepared_chain = read_private_cli("prepare-native-chain-next-match", chain_db, *args, "--root", root,
+                                       *chain_cli, "--command-file", request_file)
     assert prepared_chain["preview"] == continued_preview and prepared_chain["result"] == continued_result
     assert prepared_chain["matches"] == continued_matches
     assert prepared_chain["candidate_checkpoint_fingerprint"] == continued_view["checkpoint_fingerprint"]
@@ -750,8 +760,8 @@ restore_native_fork_saved(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(s
             execute_chain(continued_commit)
     assert inspect_native_chain(chain_db, expected_tail=GENESIS, **chain_args, **scope)["verified_revisions"] == 3
     request_file.write_text(json.dumps(continued_commit), encoding="utf-8")
-    chain_draft = json.loads(run_cli("execute-native-chain-next-match", chain_db, *args, "--root", root,
-                                    *chain_cli, "--expected-tail", GENESIS, "--command-file", request_file).stdout)
+    chain_draft = read_private_cli("execute-native-chain-next-match", chain_db, *args, "--root", root,
+                                    *chain_cli, "--expected-tail", GENESIS, "--command-file", request_file)
     assert chain_draft["saved_root"] == restored["saved_root"]
     assert chain_draft["migration_root"] == restored["migration_root"]
     assert chain_draft["draft_version"] == continued_view["draft_version"]
@@ -789,13 +799,13 @@ restore_native_fork_saved(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(s
         assert db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone() == chain_blobs
         assert db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (3,)
         assert db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() == (2,)
-    chain_saved = json.loads(run_cli("save-native-chain-draft", chain_db, *args, "--root", root, *chain_cli,
+    chain_saved = read_private_cli("save-native-chain-draft", chain_db, *args, "--root", root, *chain_cli,
                                     "--expected-tail", chain_tail,
                                     "--expected-draft-version", str(chain_review["expected_draft_version"]),
                                     "--expected-tour-fingerprint", chain_review["expected_tour_fingerprint"],
                                     "--expected-viewer-branch-id", chain_review["expected_viewer_branch_id"],
                                     "--revision-id", chain_review["revision_id"],
-                                    "--audit-event-id", chain_review["audit_event_id"]).stdout)
+                                    "--audit-event-id", chain_review["audit_event_id"])
     assert chain_saved["verified_revisions"] == 4
     assert chain_saved["saved_head"] == continued_saved["revision_id"]
     assert chain_saved["draft_version"] == continued_saved_view["draft_version"]
@@ -817,8 +827,8 @@ restore_native_fork_saved(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(s
         assert store.revision_root(gen2_saved["saved_head"]) == gen2_saved["saved_root"]
     chain_digest = _digest(chain_db)
     final_cli = ("--current-saved-head", chain_saved["saved_head"], "--current-saved-root", chain_saved["saved_root"])
-    assert json.loads(run_cli("inspect-native-chain", chain_db, *args, "--root", root, *final_cli,
-                              "--expected-tail", GENESIS).stdout) == chain_saved
+    assert read_private_cli("inspect-native-chain", chain_db, *args, "--root", root, *final_cli,
+                              "--expected-tail", GENESIS) == chain_saved
     assert _digest(chain_db) == chain_digest
     forged_chain = tmp_path / "native-chain-forged.sqlite"
     shutil.copyfile(chain_db, forged_chain)
@@ -857,8 +867,8 @@ restore_native_fork_saved(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(s
     later_args = {"expected_current_head": chain_saved["saved_head"], "expected_current_root": chain_saved["saved_root"],
                   "target_saved_head": gen2_saved["saved_head"]}
     later_cli = (*final_cli, "--target-saved-head", gen2_saved["saved_head"])
-    later_native_review = json.loads(run_cli("preview-native-chain-restore", later_db, *args, "--root", root,
-                                             *later_cli).stdout)
+    later_native_review = read_private_cli("preview-native-chain-restore", later_db, *args, "--root", root,
+                                             *later_cli)
     assert {k: later_native_review[k] for k in later_review} == later_review
     assert later_native_review["target_root"] == gen2_saved["saved_root"]
     later_request = {
@@ -895,12 +905,12 @@ restore_native_fork_saved(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(s
         assert db.execute("SELECT COUNT(*) FROM l5_native_fork_audit").fetchone() == (3,)
     assert inspect_native_chain(later_db, expected_current_head=chain_saved["saved_head"],
                                 expected_current_root=chain_saved["saved_root"], expected_tail=GENESIS, **scope) == chain_saved
-    later = json.loads(run_cli("restore-native-chain", later_db, *args, "--root", root, *later_cli,
+    later = read_private_cli("restore-native-chain", later_db, *args, "--root", root, *later_cli,
                                "--expected-draft-version", str(later_request["expected_draft_version"]),
                                "--expected-current-viewer-branch-id", later_request["expected_current_viewer_branch_id"],
                                "--explicit-confirmation", "--restore-revision-id", later_request["restore_revision_id"],
                                "--checkpoint-id", later_request["checkpoint_id"],
-                               "--audit-event-id", later_request["audit_event_id"]).stdout)
+                               "--audit-event-id", later_request["audit_event_id"])
     assert later["verified_revisions"] == 5 and later["draft_version"] == later_view["draft_version"]
     assert later["saved_head"] == later_revision["revision_id"]
     assert later["stock_sequence"] == later_revision["sequence"]
@@ -922,9 +932,9 @@ restore_native_fork_saved(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(s
         assert store.revision_root(restored["saved_head"]) == restored["saved_root"]
         assert store.revision_root(chain_saved["saved_head"]) == chain_saved["saved_root"]
     later_digest = _digest(later_db)
-    assert json.loads(run_cli("inspect-native-chain", later_db, *args, "--root", root,
+    assert read_private_cli("inspect-native-chain", later_db, *args, "--root", root,
                               "--current-saved-head", later["saved_head"], "--current-saved-root", later["saved_root"],
-                              "--expected-tail", GENESIS).stdout) == later
+                              "--expected-tail", GENESIS) == later
     assert _digest(later_db) == later_digest and _digest(chain_db) == chain_digest
     broken_checkpoint = tmp_path / "native-chain-second-checkpoint-forged.sqlite"
     shutil.copyfile(later_db, broken_checkpoint)

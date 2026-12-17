@@ -2,6 +2,9 @@
 
 from contextlib import contextmanager
 import hashlib
+import json
+import os
+import stat
 import subprocess
 import sys
 import time
@@ -59,6 +62,56 @@ def gen2_save(url, view):
         "expected_draft_version": view["draft_version"],
         "expected_calendar_tour_fingerprint": view["tour_fingerprint"],
     })["saved_revision"]["revision_id"]
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("action", ["prepare-staged-fork", "prepare-native-chain-next-slot"])
+def test_internal_fork_reports_only_to_new_local_file(action, tmp_path, monkeypatch, capsys):
+    from beta_engine.experiment_gen2 import internal, native_fork_chain, native_fork_staging
+
+    command_file = tmp_path / "command.json"
+    command_file.write_text("{}", encoding="utf-8")
+    args = [
+        "internal", action, str(tmp_path / "store.sqlite"), "--run", "run", "--branch", "branch",
+        "--saved-head", "head", "--source-content-hash", "hash", "--root", "root",
+        "--command-file", str(command_file),
+    ]
+    if action == "prepare-staged-fork":
+        module, fn = native_fork_staging, "prepare_staged_next_match"
+    else:
+        module, fn = native_fork_chain, "prepare_native_chain_next_slot"
+        args += ["--current-saved-head", "head", "--current-saved-root", "root"]
+
+    report = {"result": {"participant_identities": {"p": {"name": "Private player", "country_code": "ZZ"}}}}
+    calls = []
+
+    def prepare(*args, **kwargs):
+        calls.append(True)
+        return report
+
+    monkeypatch.setattr(internal, "configure_internal_runtime", lambda: None)
+    monkeypatch.setattr(module, fn, prepare)
+    monkeypatch.setattr(sys, "argv", args)
+    with pytest.raises(SystemExit) as missing:
+        internal.main()
+    assert missing.value.code == 2 and "--report-file" in capsys.readouterr().err
+    assert not calls
+
+    path = tmp_path / "private.json"
+    path.write_text("keep", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", [*args, "--report-file", str(path)])
+    with pytest.raises(SystemExit) as existing:
+        internal.main()
+    assert existing.value.code == 2
+    assert capsys.readouterr().out == "" and not calls
+    assert path.read_text(encoding="utf-8") == "keep"
+
+    path.unlink()
+    internal.main()
+    assert capsys.readouterr() == ("", "")
+    assert json.loads(path.read_text(encoding="utf-8")) == report
+    if os.name == "posix":
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
 
 def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path, prepared_slots_w52):

@@ -79,7 +79,7 @@ Do not call the stock prevalidated-session shortcut outside that proof context.
 Staging v2 also binds the actual clean stock Working Draft version inside the
 externally anchored root; old v1 input-only bundles remain readable but may not
 prepare commands. `prepare-staged-fork DATABASE --run RUN --branch BRANCH
---saved-head HEAD --source-content-hash HASH --root ROOT --command-file COMMAND.json`
+--saved-head HEAD --source-content-hash HASH --root ROOT --command-file COMMAND.json --report-file REPORT.json`
 strictly decodes the original opening/world, source Tour/Health/lifecycle,
 prospects, inherited command identities and current selected Run calendar
 from the actual immutable Saved inputs. Only the single next-match action is
@@ -110,6 +110,10 @@ and `inspect-native-fork-draft` use the exact Run, Branch, source HEAD,
 source content hash and staged root. Execute additionally requires a reviewed
 commit (same stock CalendarTourCommit, explicit confirmation and preview
 fingerprint) and externally reviewed draft tail; inspect requires that tail too.
+The draft inspect and execute commands and all native-chain commands also take
+a required new `--report-file` destination. Use a private local directory.
+The report file contains the same complete JSON, including potentially private
+participant identities. CI should keep private reports out of logs and uploaded artifacts.
 The first command is limited to next-match. Under BEGIN IMMEDIATE the writer
 proves the exact header/HEAD, single-pointer boundary and actual empty draft,
 uses the shared reducer and confirmation, appends one canonical hash-linked

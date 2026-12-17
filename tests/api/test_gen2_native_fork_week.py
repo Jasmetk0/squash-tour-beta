@@ -19,7 +19,7 @@ from tests.api.test_calendar_global_slots import ready
 from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour
 from tests.api.test_gen2_admin_restore import _digest
 from tests.api.test_gen2_native_fork_slot_batch import _matches
-from tests.api.test_gen2_native_fork_staging import run_cli
+from tests.api.test_gen2_native_fork_staging import read_private_cli, run_cli
 from tests.api.test_native_fork_public_continuation import Tour, fork
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 
@@ -73,8 +73,8 @@ def test_native_fork_result_confirmation_and_week_from_complete_slot(tmp_path, m
             request_file.write_text(json.dumps(cmd), encoding="utf-8")
             current_cli = ("--current-saved-head", current["expected_current_head"],
                            "--current-saved-root", current["expected_current_root"])
-            prepared = json.loads(run_cli("prepare-native-chain-week-command", native, *args, "--root", root,
-                                          *current_cli, "--command-file", request_file).stdout)
+            prepared = read_private_cli("prepare-native-chain-week-command", native, *args, "--root", root,
+                                          *current_cli, "--command-file", request_file)
             status, preview = _request("POST", tour.url + "/preview", cmd)
             assert status == 200 and prepared["preview"] == preview, preview
             confirm = {"command": cmd, "expected_preview_fingerprint": preview["preview_fingerprint"],
@@ -94,8 +94,8 @@ def test_native_fork_result_confirmation_and_week_from_complete_slot(tmp_path, m
             stock_runtime = load_runtime(stock_record.payload)
             assert _matches(stock_repo, stock_record) == matches
             request_file.write_text(json.dumps(confirm), encoding="utf-8")
-            durable = json.loads(run_cli("execute-native-chain-week-command", native, *args, "--root", root,
-                                         *current_cli, "--expected-tail", GENESIS, "--command-file", request_file).stdout)
+            durable = read_private_cli("execute-native-chain-week-command", native, *args, "--root", root,
+                                         *current_cli, "--expected-tail", GENESIS, "--command-file", request_file)
             assert durable["matches"] == matches and durable["result"] == result
             assert durable["runtime_fingerprint"] == stock_runtime.fingerprint
             assert durable["checkpoint_fingerprint"] == dirty["checkpoint_fingerprint"]
@@ -128,9 +128,9 @@ def test_native_fork_result_confirmation_and_week_from_complete_slot(tmp_path, m
     assert len(stock_runtime.tour.transitions) > 0
     assert all(a.result_confirmed for a in stock_runtime.tour.editions if a.edition.edition_id in {"parallel-a", "parallel-b"})
     digest = _digest(native)
-    cold = json.loads(run_cli("inspect-native-chain", native, *args, "--root", root,
+    cold = read_private_cli("inspect-native-chain", native, *args, "--root", root,
                               "--current-saved-head", saved["saved_head"], "--current-saved-root", saved["saved_root"],
-                              "--expected-tail", GENESIS).stdout)
+                              "--expected-tail", GENESIS)
     assert cold == saved
     # Use the real persisted multi-revision chain and count physical staged
     # envelope reads, including the old alias if this test is run on the control.

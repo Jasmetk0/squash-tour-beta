@@ -127,6 +127,15 @@ def migrate(source, target, *, run_id, branch_id, expected_head, saved_draw_even
     return evidence
 
 
+def _open_private_report(parser, path):
+    try:
+        # Keep full career JSON off stdout, including when a runner captures it.
+        return open(path, "x", encoding="utf-8",
+                    opener=lambda name, flags: os.open(name, flags, 0o600))
+    except OSError:
+        parser.error("--report-file must be a new writable local file")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subcommands = parser.add_subparsers(dest="action", required=True)
@@ -167,6 +176,7 @@ def main():
     prepare_fork.add_argument("database", type=Path)
     prepare_fork.add_argument("--root", required=True)
     prepare_fork.add_argument("--command-file", type=Path, required=True)
+    prepare_fork.add_argument("--report-file", type=Path, required=True, help="New local file for the private JSON report.")
     for command in (stage_fork, inspect_fork, prepare_fork):
         command.add_argument("--run", required=True)
         command.add_argument("--branch", required=True)
@@ -191,6 +201,8 @@ def main():
     for command in (inspect_draft, execute_draft, save_draft):
         command.add_argument("--expected-tail", required=True)
     execute_draft.add_argument("--command-file", type=Path, required=True)
+    for command in (inspect_draft, execute_draft):
+        command.add_argument("--report-file", type=Path, required=True, help="New local file for the private JSON report.")
     save_draft.add_argument("--expected-draft-version", type=int, required=True)
     save_draft.add_argument("--expected-tour-fingerprint", required=True)
     save_draft.add_argument("--expected-viewer-branch-id", required=True)
@@ -225,6 +237,7 @@ def main():
         for option in ("root", "run", "branch", "saved-head", "source-content-hash",
                        "current-saved-head", "current-saved-root"):
             command.add_argument("--" + option, required=True)
+        command.add_argument("--report-file", type=Path, required=True, help="New local file for the private JSON report.")
     for command in (inspect_chain, execute_chain, execute_slot, execute_week, save_chain):
         command.add_argument("--expected-tail", required=True)
     for command in (prepare_chain, prepare_slot, prepare_week):
@@ -311,8 +324,11 @@ def main():
         if args.action == "stage-fork-inputs":
             print(json.dumps(stage_stock_fork(args.source, args.target, **scope), indent=2))
         elif args.action == "prepare-staged-fork":
-            print(json.dumps(prepare_staged_next_match(
-                args.database, args.command_file.read_text(encoding="utf-8"), expected_root=args.root, **scope), indent=2))
+            with _open_private_report(parser, args.report_file) as output:
+                report = prepare_staged_next_match(
+                    args.database, args.command_file.read_text(encoding="utf-8"), expected_root=args.root, **scope,
+                )
+                json.dump(report, output, indent=2)
         else:
             view = open_staged_fork(args.database, expected_root=args.root, **scope)
             print(json.dumps({"playable": False, "checkpoint_fingerprint": view.fingerprint,
@@ -329,13 +345,15 @@ def main():
         scope = {"run_id": args.run, "branch_id": args.branch, "expected_head": args.saved_head,
                  "expected_content_hash": args.source_content_hash, "expected_root": args.root}
         if args.action == "activate-native-fork-draft":
-            report = activate_native_fork_draft(args.database, **scope)
-        elif args.action == "inspect-native-fork-draft":
-            report = inspect_native_fork_draft(args.database, expected_tail=args.expected_tail, **scope)
-        else:
-            report = execute_native_fork_draft(args.database, args.command_file.read_text(encoding="utf-8"),
-                                               expected_tail=args.expected_tail, **scope)
-        print(json.dumps(report, indent=2))
+            print(json.dumps(activate_native_fork_draft(args.database, **scope), indent=2))
+            return
+        with _open_private_report(parser, args.report_file) as output:
+            if args.action == "inspect-native-fork-draft":
+                report = inspect_native_fork_draft(args.database, expected_tail=args.expected_tail, **scope)
+            else:
+                report = execute_native_fork_draft(args.database, args.command_file.read_text(encoding="utf-8"),
+                                                   expected_tail=args.expected_tail, **scope)
+            json.dump(report, output, indent=2)
         return
 
     if args.action in {"save-native-fork-draft", "inspect-native-fork-saved"}:
@@ -395,42 +413,43 @@ def main():
         scope = {"run_id": args.run, "branch_id": args.branch, "expected_head": args.saved_head,
                  "expected_content_hash": args.source_content_hash, "expected_root": args.root,
                  "expected_current_head": args.current_saved_head, "expected_current_root": args.current_saved_root}
-        if args.action == "inspect-native-chain":
-            report = inspect_native_chain(args.database, expected_tail=args.expected_tail, **scope)
-        elif args.action == "prepare-native-chain-next-match":
-            report = prepare_native_chain_next_match(args.database, args.command_file.read_text(encoding="utf-8"),
-                                                      expected_tail=args.expected_tail, **scope)
-        elif args.action == "execute-native-chain-next-match":
-            report = execute_native_chain_next_match(args.database, args.command_file.read_text(encoding="utf-8"),
-                                                     expected_tail=args.expected_tail, **scope)
-        elif args.action == "prepare-native-chain-next-slot":
-            report = prepare_native_chain_next_slot(args.database, args.command_file.read_text(encoding="utf-8"),
-                                                      expected_tail=args.expected_tail, **scope)
-        elif args.action == "execute-native-chain-next-slot":
-            report = execute_native_chain_next_slot(args.database, args.command_file.read_text(encoding="utf-8"),
-                                                    expected_tail=args.expected_tail, **scope)
-        elif args.action == "prepare-native-chain-week-command":
-            report = prepare_native_chain_week_command(args.database, args.command_file.read_text(encoding="utf-8"),
-                                                      expected_tail=args.expected_tail, **scope)
-        elif args.action == "execute-native-chain-week-command":
-            report = execute_native_chain_week_command(args.database, args.command_file.read_text(encoding="utf-8"),
-                                                       expected_tail=args.expected_tail, **scope)
-        elif args.action == "preview-native-chain-restore":
-            report = preview_native_chain_restore(args.database, target_saved_head=args.target_saved_head, **scope)
-        elif args.action == "restore-native-chain":
-            report = restore_native_chain(
-                args.database, target_saved_head=args.target_saved_head,
-                expected_draft_version=args.expected_draft_version,
-                expected_current_viewer_branch_id=args.expected_current_viewer_branch_id,
-                explicit_confirmation=args.explicit_confirmation, restore_revision_id=args.restore_revision_id,
-                checkpoint_id=args.checkpoint_id, audit_event_id=args.audit_event_id, **scope)
-        else:
-            report = save_native_chain_draft(
-                args.database, expected_tail=args.expected_tail, expected_draft_version=args.expected_draft_version,
-                expected_tour_fingerprint=args.expected_tour_fingerprint,
-                expected_viewer_branch_id=args.expected_viewer_branch_id,
-                revision_id=args.revision_id, audit_event_id=args.audit_event_id, **scope)
-        print(json.dumps(report, indent=2))
+        with _open_private_report(parser, args.report_file) as output:
+            if args.action == "inspect-native-chain":
+                report = inspect_native_chain(args.database, expected_tail=args.expected_tail, **scope)
+            elif args.action == "prepare-native-chain-next-match":
+                report = prepare_native_chain_next_match(args.database, args.command_file.read_text(encoding="utf-8"),
+                                                          expected_tail=args.expected_tail, **scope)
+            elif args.action == "execute-native-chain-next-match":
+                report = execute_native_chain_next_match(args.database, args.command_file.read_text(encoding="utf-8"),
+                                                         expected_tail=args.expected_tail, **scope)
+            elif args.action == "prepare-native-chain-next-slot":
+                report = prepare_native_chain_next_slot(args.database, args.command_file.read_text(encoding="utf-8"),
+                                                          expected_tail=args.expected_tail, **scope)
+            elif args.action == "execute-native-chain-next-slot":
+                report = execute_native_chain_next_slot(args.database, args.command_file.read_text(encoding="utf-8"),
+                                                        expected_tail=args.expected_tail, **scope)
+            elif args.action == "prepare-native-chain-week-command":
+                report = prepare_native_chain_week_command(args.database, args.command_file.read_text(encoding="utf-8"),
+                                                          expected_tail=args.expected_tail, **scope)
+            elif args.action == "execute-native-chain-week-command":
+                report = execute_native_chain_week_command(args.database, args.command_file.read_text(encoding="utf-8"),
+                                                           expected_tail=args.expected_tail, **scope)
+            elif args.action == "preview-native-chain-restore":
+                report = preview_native_chain_restore(args.database, target_saved_head=args.target_saved_head, **scope)
+            elif args.action == "restore-native-chain":
+                report = restore_native_chain(
+                    args.database, target_saved_head=args.target_saved_head,
+                    expected_draft_version=args.expected_draft_version,
+                    expected_current_viewer_branch_id=args.expected_current_viewer_branch_id,
+                    explicit_confirmation=args.explicit_confirmation, restore_revision_id=args.restore_revision_id,
+                    checkpoint_id=args.checkpoint_id, audit_event_id=args.audit_event_id, **scope)
+            else:
+                report = save_native_chain_draft(
+                    args.database, expected_tail=args.expected_tail, expected_draft_version=args.expected_draft_version,
+                    expected_tour_fingerprint=args.expected_tour_fingerprint,
+                    expected_viewer_branch_id=args.expected_viewer_branch_id,
+                    revision_id=args.revision_id, audit_event_id=args.audit_event_id, **scope)
+            json.dump(report, output, indent=2)
         return
 
     if args.action == "serve-native-fork":

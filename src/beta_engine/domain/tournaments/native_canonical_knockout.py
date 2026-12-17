@@ -312,9 +312,16 @@ class NativeCanonicalTournamentResult(FrozenInput):
 
     @property
     def fingerprint(self):
+        from beta_engine.domain.canonical_records import model_hash
+        from beta_engine.domain.replay_scope import identity_value
         from beta_engine.domain.tournaments.inspection_inputs import tournament_digest
 
-        return tournament_digest(self) or canonical_hash(self.model_dump(mode="json"))
+        # Preserve the inspection scope's exact match-byte guards. The replay
+        # can otherwise reuse the digest only for the same private result.
+        return tournament_digest(self) or identity_value(
+            self, "native_canonical_tournament_fingerprint",
+            lambda: model_hash(self),
+        )
 
     @property
     def sporting_fingerprint(self):

@@ -1159,6 +1159,21 @@ def next_schedule(state, checkpoint):
 
 
 def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
+    # Replay and apply may need the same freshly verified frozen inputs in
+    # succession. Keep only the last slot and never reuse it across scopes.
+    scope = _replay_projections.get()
+    inputs = (state, checkpoint, world, lifecycle, health, source)
+    last = scope.get("last_frozen_slot") if scope is not None else None
+    if last is not None and last[0] == head and all(a is b for a, b in zip(last[1], inputs, strict=True)):
+        return last[2]
+    result = _freeze_slot(state, checkpoint, world=world, lifecycle=lifecycle,
+                          health=health, source=source, head=head)
+    if scope is not None:
+        scope["last_frozen_slot"] = (head, inputs, result)
+    return result
+
+
+def _freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
     number, due, opened = next_schedule(state, checkpoint)
     if number is None:
         raise ValueError("No unresolved global match slot in the current week")
@@ -1252,12 +1267,10 @@ def _validated_slot_json(text):
     """``GlobalSlot.model_validate_json(text)``, shared by exact text in one replay.
 
     Strict JSON validation is a pure function of the text: the same characters
-    always yield an equal frozen slot or the same error. A native replay
-    freezes each slot twice from the same actual inputs (the replay step and
-    the command executor's own recomputation, which then compares both).
-    Both still serialize their own inputs; only validating identical text a
-    second time is skipped. Only successful results are kept, keyed by the
-    SHA-256 of the complete text, in the private replay scope.
+    always yield an equal frozen slot or the same error. Separate private
+    inputs can still produce identical text (for example during an independent
+    prefix replay). Only successful results are kept, keyed by the SHA-256 of
+    the complete text, in the private replay scope.
     """
     scope = _replay_projections.get()
     if scope is None:

@@ -89,3 +89,27 @@ def test_terminal_reuse_preserves_owner_duplicates_and_changed_slots(
         pytest.raises(ValueError, match="Duplicate"),
     ):
         slots._canonical_slot_result(authority, (first, neighbour, first), None)
+
+
+def test_frozen_slot_reuse_binds_every_input_and_saved_head(monkeypatch):
+    from beta_engine.domain.tournaments import calendar_global_slots as slots
+
+    state, checkpoint, world, lifecycle, health, source = (object() for _ in range(6))
+    kwargs = dict(world=world, lifecycle=lifecycle, health=health, source=source, head="saved")
+    calls = []
+
+    def build(state, checkpoint, **inputs):
+        calls.append((state, checkpoint, inputs))
+        return object()
+
+    monkeypatch.setattr(slots, "_freeze_slot", build)
+    with slots.global_replay_projection_scope():
+        original = slots.freeze_slot(state, checkpoint, **kwargs)
+        assert slots.freeze_slot(state, checkpoint, **kwargs) is original
+        assert slots.freeze_slot(object(), checkpoint, **kwargs) is not original
+        assert slots.freeze_slot(state, object(), **kwargs) is not original
+        for key in ("world", "lifecycle", "health", "source", "head"):
+            candidate = {**kwargs, key: "other-head" if key == "head" else object()}
+            assert slots.freeze_slot(state, checkpoint, **candidate) is not original
+    assert len(calls) == 8
+    assert slots.freeze_slot(state, checkpoint, **kwargs) is not original

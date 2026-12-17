@@ -141,3 +141,28 @@ stage is local-only; no protections or workflows changed.
   262.703s wall, 235.575s reaped CPU, 720,048 KiB sampled summed peak RSS,
   4,486,712 B sampled WAL, 17,448,960 B final SQLite. Different populations use
   different tournament counts; these are not an A/B performance claim.
+- **Final repaired 1,000-player scale:** six automatically entered and
+  played Editions in three paired weeks (W9/W14/W19), **45 real matches,
+  2,355 rallies, nine qualifiers in Main, 51 exact ranking contributions**.
+  Twenty-four shared signed Entry slots. Preserved intermediate ordinary
+  restarts and exact W20 Saved head with 81 revisions. Fresh cold equality
+  confirmed at 518.307 s cumulative; unanchored replay checked all 80 commands
+  and left SHA-256 `b5dc6d3a068fb69788e5cd8380fcf211a65b14564003ad9f971ebd435393936e`
+  unchanged. Whole observation 615.234 s wall / 550.716 s child CPU,
+  sampled summed RSS 1,230,524 KiB, peak WAL 5,285,992 B, final SQLite
+  44,044,288 B. Segmented ordinary processes, not uninterrupted full-season
+  or private FAX. The initial admission rejection and the exact fixed run
+  are both preserved in the scale evidence. One verified read-only synthetic
+  terminal copy is retained locally; no SQLite was uploaded.
+
+### Most important remaining product work
+
+Separate a potential conflict that needs review from a true match-time or
+travel failure, bind real availability and conditional Still Competing to
+the saved draw and early Main cutoff, add explicit audited late-withdrawal
+and override/lock commands, and expose only historically public lists to
+Viewer. Reuse existing field and replacement policies for WC, RWC and LL;
+do not infer them from the synthetic proof or create new sanction rates.
+The in-Run incomplete configuration is verified for Editions, not yet
+a universal editor for every object. No default, branch protection, licence,
+historical dataset or hosted workflow change was made.

@@ -9,7 +9,10 @@ export const managedBranchApi = (run: string, branch: string) =>
   `${root}/runs/${encodeURIComponent(run)}/branches/${encodeURIComponent(branch)}`
 
 export type ManualProfile = { id: string; label: string; kind: 'manual' }
-export type TourProfile = { id: string; label: string; kind: 'tour'; edition_id: string; entry_count: number; adoption_schema: string }
+type CampaignMember = {edition_id:string; label:string; entry_count:number; adoption_schema:string; qualification_week:number; main_week:number}
+type CampaignWindow = {template:string; review_week:number; season_index:number; editions:CampaignMember[]}
+export type TourProfile = { id: string; label: string; kind: 'tour'; edition_id: string; entry_count: number; adoption_schema: string; campaign?:CampaignWindow[] }
+
 export type ManagedProfile = ManualProfile | TourProfile
 export type ManagedCapability = { enabled: true; profiles: ManagedProfile[]; manual_history?: boolean }
 export type ManagedRun = {
@@ -75,6 +78,34 @@ export async function managedCapability(signal?: AbortSignal): Promise<ManagedCa
       if (!record(profile) || !identity(profile.id) || !text(profile.label)
         || (profile.kind !== 'manual' && profile.kind !== 'tour')) throw new Error('Invalid Gen II configuration')
       if (profile.kind === 'manual') return { id: profile.id, label: profile.label, kind: 'manual' }
+      if (profile.campaign !== undefined) {
+        if (!Array.isArray(profile.campaign) || profile.campaign.length < 2 || profile.campaign.length > 12
+          || !digest(profile.source_fingerprint)) throw new Error('Invalid Gen II campaign')
+        const editionIds = new Set<string>()
+        const campaign:CampaignWindow[] = profile.campaign.map((window:unknown) => {
+          if (!record(window) || !identity(window.template) || !integer(window.review_week)
+            || window.review_week < 1 || window.review_week > 50 || !integer(window.season_index)
+            || window.season_index < 0 || !Array.isArray(window.editions) || window.editions.length !== 2) {
+            throw new Error('Invalid Gen II campaign window')
+          }
+          const editions = window.editions.map((entry:unknown):CampaignMember => {
+            if (!record(entry) || !identity(entry.edition_id) || editionIds.has(entry.edition_id)
+              || !text(entry.label) || !identity(entry.adoption_schema)
+              || !integer(entry.entry_count) || entry.entry_count < 2 || entry.entry_count > 21
+              || !integer(entry.qualification_week) || !integer(entry.main_week)
+              || entry.qualification_week !== Number(window.review_week) + 2
+              || entry.main_week < entry.qualification_week || entry.main_week > 52
+              || entry.main_week > entry.qualification_week + 1) throw new Error('Invalid Gen II campaign Edition')
+            editionIds.add(entry.edition_id)
+            return {edition_id:entry.edition_id,label:entry.label,entry_count:entry.entry_count,
+              adoption_schema:entry.adoption_schema, qualification_week:entry.qualification_week,main_week:entry.main_week}
+          })
+          return {template:window.template,review_week:window.review_week,season_index:window.season_index,editions}
+        })
+        const first = campaign[0].editions[0]
+        return {id:profile.id,label:profile.label,kind:'tour',edition_id:first.edition_id,
+          entry_count:first.entry_count,adoption_schema:first.adoption_schema,campaign}
+      }
       if (!identity(profile.edition_id) || !integer(profile.entry_count) || profile.entry_count < 2
         || !identity(profile.adoption_schema)) throw new Error('Invalid Gen II tournament configuration')
       return { id: profile.id, label: profile.label, kind: 'tour', edition_id: profile.edition_id,

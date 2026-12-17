@@ -3,7 +3,7 @@ import {useState} from 'react'
 import type {TourView} from '../../api/calendarTour'
 import type {ManagedSavedRow} from '../../api/gen2ManagedTour'
 import {
-  inspectPagedRanking, inspectSavedMatchDetails, inspectSavedSport, MATCH_DETAILS_LIMIT, MATCH_RALLIES_LIMIT,
+  inspectPagedRanking, inspectRankingContributions, inspectSavedMatchDetails, inspectSavedSport, MATCH_DETAILS_LIMIT, MATCH_RALLIES_LIMIT,
   type RankingPage, type SavedMatchDetail, type SportKind, type SportPage,
 } from '../../api/gen2SavedSport'
 import {useLanguage} from '../../i18n/LanguageContext'
@@ -26,10 +26,12 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
   const cs = useLanguage().language === 'cs'
   const operation = useManagedOperation()
   const [selected,setSelected] = useState<{mode: Mode; page: SportPage; item?: string; itemName?: string; publication?: Publication}>()
+  const [contributions,setContributions] = useState<{player: Record<string,unknown>; page: SportPage & {zeros: number}}>()
   const [picked,setPicked] = useState<string[]>([])
   const [details,setDetails] = useState<SavedMatchDetail[]>([])
   const label = (mode: Mode) => labels[mode][cs ? 0 : 1]
   function load(mode: Mode, offset=0, item?: string, publication?: Publication, itemName?: string) {
+    setContributions(undefined)
     setPicked([])
     setDetails([])
     void operation.run(async signal => {
@@ -42,6 +44,16 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
       }
       return inspectSavedSport(view,row,mode,offset,signal,item)
     }, page => setSelected({mode,page,item,publication,itemName}), () => setSelected(undefined))
+  }
+  function loadContributions(player: Record<string,unknown>, offset=0) {
+    if (selected?.mode !== 'ranking') return
+    const publication = selected.page as RankingPage
+    setContributions(undefined)
+    void operation.run(signal => inspectRankingContributions(view,row,offset,signal,{
+      playerId:String(player.player_id), rank:Number(player.rank), points:Number(player.points),
+      fingerprint:publication.fingerprint, week:publication.week, season:publication.season,
+      ordinal:selected.publication?.ordinal,
+    }), page => setContributions({player,page}), () => setContributions(undefined))
   }
   function loadDetails(ids: string[], offset?: number) {
     if (selected?.mode !== 'matches') return
@@ -76,7 +88,8 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
       </button>}
       {selected.mode === 'ranking' ? <table>
         <thead><tr><th scope="col">#</th><th scope="col">{cs ? 'Hráč' : 'Player'}</th><th scope="col">{cs ? 'Body' : 'Points'}</th></tr></thead>
-        <tbody>{selected.page.rows.map(r => <tr key={String(r.player_id)}><td>{String(r.rank)}</td><td>{who(r)}</td><td>{String(r.points)}</td></tr>)}</tbody>
+        <tbody>{selected.page.rows.map(r => <tr key={String(r.player_id)}><td>{String(r.rank)}</td><td>{who(r)}</td><td><button type="button" disabled={busy} onClick={() => loadContributions(r)}
+          aria-label={`${cs ? 'Rozpis bodů' : 'Points breakdown'}: ${who(r)}`}>{String(r.points)}</button></td></tr>)}</tbody>
       </table> : <ul>{selected.page.rows.map((r, i) => <li key={selected.page.offset+i}>
         {selected.mode === 'players' && <button type="button" disabled={busy} onClick={() =>
           load('player-rankings',0,String(r.player_id),undefined,who(r))}>{who(r)}</button>}
@@ -108,6 +121,23 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
           {' · '}{cs ? 'Vítěz' : 'Winner'}: {who(r,'winner_player_name','winner_player_id')}
           {' · '}{cs ? 'Výměny' : 'Rallies'}: {String(r.rally_count)}</>}
       </li>)}</ul>}
+      {selected.mode === 'ranking' && contributions && <section aria-label={cs ? 'Rozpis započtených bodů' : 'Counted points breakdown'}>
+        <h5>{who(contributions.player)} · #{String(contributions.player.rank)} · {String(contributions.player.points)} {cs ? 'bodů' : 'points'}</h5>
+        <p>{cs ? 'Disciplinární nuly' : 'Disciplinary zeros'}: {contributions.page.zeros}</p>
+        {!contributions.page.total ? <p>{cs ? 'V této publikaci nebyly započteny žádné turnaje.' : 'No tournaments counted in this publication.'}</p>
+          : <ul>{contributions.page.rows.map(result => {
+              const week = result.completed_week as {season_index: number; week: number}
+              return <li key={String(result.edition_id)}>{String(result.edition_id)} · S{week.season_index+1} · W{week.week}
+                {' · '}{cs ? 'Kvalifikace' : 'Qualifying'}: {String(result.qualification_points)}
+                {' · '}{cs ? 'Hlavní los' : 'Main draw'}: {String(result.main_points)}</li>
+            })}</ul>}
+        {contributions.page.offset > 0 && <button type="button" disabled={busy} onClick={() =>
+          loadContributions(contributions.player,Math.max(0,contributions.page.offset-30))}>
+          {cs ? 'Předchozí započtené turnaje' : 'Previous counted tournaments'}</button>}
+        {contributions.page.next !== null && <button type="button" disabled={busy} onClick={() =>
+          loadContributions(contributions.player,contributions.page.next!)}>
+          {cs ? 'Další započtené turnaje' : 'Next counted tournaments'}</button>}
+      </section>}
       {selected.mode === 'matches' && details.map(match => {
         const summary = selected.page.rows.find(r => r.match_id === match.match_id)
         const left = summary ? who(summary,'player_a_name','player_a_id') : match.player_a_id

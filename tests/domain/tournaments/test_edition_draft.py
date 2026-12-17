@@ -53,7 +53,7 @@ def test_malformed_known_input_is_distinct_from_unknown_or_required():
         point_table={"champion": 4, "finalist": 5, "qualification_winner": -1},
         prize_money_table={"champion": 500},
     ))
-    for issue in ("foreign-run-clock-week", "invalid-round-slots", "invalid-points-qualification_winner",
+    for issue in ("foreign-run-clock-week", "invalid-qualification_slots", "invalid-points-qualification_winner",
                   "invalid-point-order", "invalid-prize-money"):
         assert result[issue].classification == "invalid" and result[issue].repair
     assert "simulate" not in result["invalid-prize-money"].blocks
@@ -64,3 +64,13 @@ def test_unranked_draft_never_requires_points_and_bad_money_is_not_unknown():
     assert not any(key.startswith("missing-points-") for key in result)
     result = findings(known_draft(ranking_status="unranked", point_table={"champion": 0}))
     assert result["unranked-points"].classification == "invalid"
+
+
+def test_partial_slots_and_cross_stage_collision_target_specific_repair():
+    partial = findings(known_draft(qualification_slots=(2, 1), main_slots=None))
+    assert partial["invalid-qualification_slots"].field == "qualification_slots"
+    assert partial["missing-main_slots"].classification == "required_parameter"
+    assert "announce" not in partial["invalid-qualification_slots"].blocks
+    collision = findings(known_draft(qualification_slots=(1,), main_slots=(1, 2, 3)))
+    assert collision["invalid-round-slots"].field == "main_slots"
+    assert "announce" not in collision["invalid-round-slots"].blocks

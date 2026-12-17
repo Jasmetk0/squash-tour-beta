@@ -16,9 +16,6 @@ from beta_engine.domain.tournaments.models import (
     PRIZE_MONEY_STAGE_ORDER,
     _validate_prize_money_configuration,
 )
-from beta_engine.domain.tournaments.native_canonical_knockout import (
-    NativeCanonicalRoundSchedule,
-)
 
 DRAFT_ID = r"^synthetic-[a-z0-9][a-z0-9-]{0,62}$"
 Operation = Literal["schedule", "announce", "entries", "draw", "simulate"]
@@ -116,18 +113,23 @@ def edition_findings(draft: EditionDraft, *, current_week: RunWeekPosition) -> t
             add("invalid-ranking-publication", "week", "invalid", OPERATIONS,
                 str(exc), "Choose a supported play week with a following ranking publication week.")
 
-    if draft.qualification_slots is not None and draft.main_slots is not None:
-        try:
-            schedule = NativeCanonicalRoundSchedule(qualification=draft.qualification_slots, main=draft.main_slots)
-            if draft.geometry is not None and (
-                len(schedule.qualification) != draft.geometry.qualification_rounds
-                or len(schedule.main) != draft.geometry.main_rounds
-            ):
-                raise ValueError("Slot counts differ from the supported round counts for this geometry.")
-        except ValueError:
-            add("invalid-round-slots", "qualification_slots/main_slots", "invalid", ACTIVE_OPERATIONS,
-                "The slot layout cannot place every Qualification/Main round in chronological order.",
-                "Use the supported positive increasing slots in exact qualification-then-main order.")
+    for field, stage in (("qualification_slots", "qualification"), ("main_slots", "main")):
+        slots = getattr(draft, field)
+        if slots is None:
+            continue
+        required_rounds = getattr(draft.geometry, stage + "_rounds") if draft.geometry else None
+        if (
+            not slots or slots[0] <= 0
+            or any(a >= b for a, b in zip(slots, slots[1:]))
+            or (required_rounds is not None and len(slots) != required_rounds)
+        ):
+            add("invalid-" + field, field, "invalid", ACTIVE_OPERATIONS,
+                "This stage must place every round in strictly increasing positive slots.",
+                "Correct the slot order and use the exact round count for this geometry.")
+    if draft.qualification_slots and draft.main_slots and max(draft.qualification_slots) >= min(draft.main_slots):
+        add("invalid-round-slots", "main_slots", "invalid", ACTIVE_OPERATIONS,
+            "The Qualification and Main slot ranges overlap or appear out of order.",
+            "Put every Main round after the last Qualification round.")
 
     points, shape = draft.point_table, draft.geometry
     if draft.ranking_status == "unranked":

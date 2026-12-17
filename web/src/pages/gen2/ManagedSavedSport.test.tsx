@@ -92,3 +92,49 @@ it('rejects match details from a different selected Saved root before rendering 
   expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved match detail')
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
 })
+
+it.each([false,true])('binds points breakdown to selected publication (stale: %s)', async stale => {
+  const fingerprint = 'c'.repeat(64)
+  const week = {season_index:0,week:5}
+  const common = {...envelope,offset:0,next_offset:null,total_rows:1,
+    ranking_week:week, ranking_fingerprint:fingerprint}
+  const network = vi.fn((path:string, init?:RequestInit) => {
+    expect(init?.method ?? 'GET').toBe('GET')
+    const url = new URL(path,'http://127.0.0.1')
+    const params = url.searchParams
+    let response: unknown
+    if (url.pathname.endsWith('/sport-history')) {
+      response = {...common,schema_version:'gen2_managed_saved_sport_history.v1',kind:'publications',edition_id:null,player_id:null,
+        rows:[{...week,ordinal:4,fingerprint}]}
+    } else {
+      expect(url.pathname.endsWith('/saved-revisions/saved/ranking')).toBe(true)
+      expect(params.get('ordinal')).toBe('4')
+      if (params.get('player_id')) {
+        expect(params.get('player_id')).toBe('player-1')
+        response = {...common,schema_version:'gen2_managed_saved_ranking_contributions.v1',
+          ranking_fingerprint:stale ? 'f'.repeat(64) : fingerprint,
+          player_id:'player-1',points:20,rank:1,disciplinary_zero_count:0,
+          rows:[{edition_id:'test-edition',completed_week:{season_index:0,week:4}, qualification_points:5,main_points:15}]}
+      } else {
+        response = {...common,schema_version:'gen2_managed_saved_ranking.v1',
+          rows:[{player_id:'player-1',display_name:'First player',points:20,rank:1}]}
+      }
+    }
+    return new Response(JSON.stringify(response),{headers:{'Content-Type':'application/json'}})
+  })
+  vi.stubGlobal('fetch',network)
+  localStorage.setItem('squash-engine-language-v1','en')
+  render(<LanguageProvider><ManagedSavedSport view={view} row={row} locked={false}/></LanguageProvider>)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button',{name:'Saved ranking publications'}))
+  await user.click(await screen.findByRole('button',{name:'S1 · W5'}))
+  await user.click(await screen.findByRole('button',{name:'Points breakdown: First player'}))
+  if (stale) {
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved ranking points breakdown')
+    expect(screen.queryByRole('region',{name:'Counted points breakdown'})).not.toBeInTheDocument()
+  } else {
+    const section = await screen.findByRole('region',{name:'Counted points breakdown'})
+    expect(section).toHaveTextContent('test-edition · S1 · W4 · Qualifying: 5 · Main draw: 15')
+    expect(section).toHaveTextContent('First player · #1 · 20 points')
+  }
+})

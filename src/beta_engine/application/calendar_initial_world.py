@@ -25,6 +25,7 @@ from beta_engine.domain.players.turn_pro_model import (
     InitialTurnProEvidence,
     InitialTurnProPlayer,
     TurnProModelPolicy,
+    default_turn_pro_model_policy,
     initial_professional_ids,
 )
 from beta_engine.domain.rankings.official import FrozenInput
@@ -269,3 +270,61 @@ def derive_calendar_bootstrap_lifecycle(
     from beta_engine.domain.players.calendar_lifecycle import bootstrap_calendar_lifecycle
 
     return bootstrap_calendar_lifecycle(world)
+
+
+def build_calendar_initial_population(run_id, branch_id, request, pool, *, history_branch_id=None):
+    """Apply the same bootstrap and recorded Turn Pro policy to a reviewed pool."""
+    calendar = RunCalendar.from_metadata(pool.run_calendar)
+    bootstrap_fp = canonical_hash(
+        {
+            "algorithm": "calendar_initial_world_bootstrap.v2",
+            "pool_preview_fingerprint": pool.preview_fingerprint,
+            "lifecycle_policy": request.lifecycle_policy.model_dump(mode="json"),
+        }
+    )
+    players = tuple(
+        sorted(
+            (
+                bootstrap_calendar_player(
+                    p,
+                    seed=request.generation.seed,
+                    bootstrap_fingerprint=bootstrap_fp,
+                )
+                for p in pool.result.players
+            ),
+            key=lambda p: p.player_id,
+        )
+    )
+    world = CalendarInitialWorldState(
+        run_id=run_id,
+        branch_id=branch_id,
+        run_calendar=calendar,
+        season=calendar.label(0),
+        players=players,
+        source_season=calendar.label(0),
+        source_fingerprint=pool.preview_fingerprint,
+        world_package_id=request.generation.world_package_id,
+        world_country_content_fingerprint=pool.world_country_content_fingerprint,
+        world_generation_content_fingerprint=pool.world_generation_content_fingerprint,
+        run_world_pool_preview_fingerprint=pool.preview_fingerprint,
+        bootstrap_seed=request.generation.seed,
+        bootstrap_fingerprint=bootstrap_fp,
+        adopted_by_command_id=request.command_id,
+        audit_label=request.audit_label,
+        audit_reason=request.audit_reason,
+        adoption_request_fingerprint=request.fingerprint(run_id, branch_id),
+        lifecycle_policy=request.lifecycle_policy,
+        initial_turn_pro=(
+            initial_turn_pro_evidence(
+                run_id=run_id,
+                run_calendar=calendar,
+                players=players,
+                model=default_turn_pro_model_policy(),
+                history_branch_id=history_branch_id,
+                seed=request.generation.seed,
+            )
+            if request.lifecycle_policy.requires_turn_pro
+            else None
+        ),
+    )
+    return world

@@ -128,6 +128,28 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         assert [r["week"] for r in publication] == [1, 2]
         assert publication[0]["fingerprint"] == early_rank["ranking_fingerprint"]
         leader = later_first["rows"][0]
+        contributions_query = "/ranking?" + urlencode({"player_id": leader["player_id"]})
+        breakdown = read(saved, contributions_query + "&limit=1")
+        assert breakdown["schema_version"] == "gen2_managed_saved_ranking_contributions.v1"
+        assert breakdown["player_id"] == leader["player_id"]
+        assert breakdown["ranking_fingerprint"] == later_first["ranking_fingerprint"]
+        assert breakdown["ranking_week"] == later_first["ranking_week"]
+        assert (breakdown["rank"], breakdown["points"]) == (leader["rank"], leader["points"])
+        assert breakdown["total_rows"] == 1 and breakdown["next_offset"] is None
+        match_result = next(r for r in results if r["player_id"] == leader["player_id"])
+        assert breakdown["rows"] == [{
+            "edition_id": EDITION, "completed_week": {"season_index": 0, "week": 4},
+            "qualification_points": match_result["qualification_points"], "main_points": match_result["main_points"],
+        }]
+        assert breakdown["points"] == sum(breakdown["rows"][0][key] for key in ("qualification_points", "main_points"))
+        earlier_breakdown = read(saved, contributions_query + "&ordinal=3")
+        assert earlier_breakdown == read(old_match, contributions_query) | {"revision_id": final_id, "root": breakdown["root"]}
+        read(early, contributions_query, 409)
+        assert earlier_breakdown["points"] == 0 and not earlier_breakdown["rows"]
+        read(saved, contributions_query + "&offset=1", 409)
+        read(saved, contributions_query + "&player_id=duplicate", 422)
+        read(saved, "/ranking?player_id=", 422)
+        read(saved, "/ranking?player_id=foreign-player", 409)
         individual = read(saved, f"/sport-history?kind=player-rankings&limit=2&player_id={leader['player_id']}")
         assert individual["next_offset"] == 2 and individual["total_rows"] == 5
         assert individual["rows"][0] == {"season_index": 0, "week": 5, "rank": leader["rank"], "points": leader["points"]}
@@ -146,6 +168,8 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         fork_history = f"{fork_url}/saved-revisions/"
         assert read(fork_history + first_slot_id, params(first_id))["matches"] == first_details
         read(fork_history + final_id, params(later_id), 409)
+        read(fork_history + final_id, contributions_query, 409)
+        assert not read(fork_history + first_slot_id, contributions_query)["rows"]
         fork_snapshot = call(client, "GET", fork_url, 200).headers[POS]
         restore_at = fork_history + initial["saved_head_revision_id"]
         restore = read(restore_at, "/restore-preflight")["review"]
@@ -154,15 +178,20 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         }).json()["saved_revision"]["revision_id"]
         read(fork_history + restored, params(first_id), 409)
         assert read(fork_history + first_slot_id, params(first_id))["matches"] == first_details
+        read(fork_history + restored, contributions_query, 409)
+        assert read(saved, contributions_query) == breakdown
 
         stranger = create(client, "Izolovaná kariéra", "synthetic-w52-w4-v1", "another-tour")
-        read(f"{route(stranger, 'calendar-tour')}/saved-revisions/{final_id}", "/ranking", 409)
+        foreign_revision = f"{route(stranger, 'calendar-tour')}/saved-revisions/{final_id}"
+        read(foreign_revision, "/ranking", 409)
+        read(foreign_revision, contributions_query, 409)
         assert _change(client, url, "dirty-w6", "transition", save=False)["state"]["week"]["week"] == 6
         assert read(saved, "/ranking?limit=3") == later_first
 
     with serve_managed(root) as (client, _, __):
         assert call(client, "GET", saved + "/ranking?limit=3", 200).json() == later_first
         assert read(saved, params(later_id, first_id)) == batch
+        assert read(saved, contributions_query) == breakdown
         with ThreadPoolExecutor(max_workers=2) as pool:
             parent_read = pool.submit(read, saved, params(later_id, first_id))
             fork_read = pool.submit(read, fork_history + first_slot_id, params(first_id))

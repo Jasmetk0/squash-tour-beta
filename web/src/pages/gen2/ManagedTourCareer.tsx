@@ -46,7 +46,7 @@ function TourInspection({view, profile, cs, names}: {
     {edition && <SectionCard title={edition.edition.name}>
       <p>{cs ? 'Přihlášky' : 'Applications'}: {edition.submissions.length}. {edition.result_confirmed
         ? (cs ? 'Výsledek potvrzen.' : 'Result confirmed.') : (cs ? 'Výsledek dosud nepotvrzen.' : 'Result not yet confirmed.')}</p>
-      {schedule && <p>{cs ? 'Kvalifikační sloty' : 'Qualification slots'}: {schedule.qualification.join(', ')}.
+      {schedule && !profile.campaign && <p>{cs ? 'Kvalifikační sloty' : 'Qualification slots'}: {schedule.qualification.join(', ')}.
         {' '}{cs ? 'Sloty hlavního losu' : 'Main draw slots'}: {schedule.main.join(', ')}.</p>}
       {edition.canonical_binding && <p>{cs ? 'Přihlášení do kvalifikace' : 'Qualification entrants'}:{' '}
         {edition.canonical_binding.draw_input.qualification_player_ids.map(who).join(', ')}</p>}
@@ -55,8 +55,17 @@ function TourInspection({view, profile, cs, names}: {
           ? who(slot.player_id) : slot.placeholder_id ?? (cs ? 'Neobsazené místo' : 'Unfilled slot')}</li>)}
       </ol>}
     </SectionCard>}
-    {view.next_slot && <SectionCard title={`${cs ? 'Nejbližší slot' : 'Next slot'} ${view.next_slot.number} · ${phase(view.next_slot.number)}`}>
+    {view.next_slot && <SectionCard title={`${cs ? 'Nejbližší slot' : 'Next slot'} ${view.next_slot.number}${profile.campaign ? '' : ' · ' + phase(view.next_slot.number)}`}>
+      {Boolean(view.next_slot.conflicts?.length) && <ul aria-label={cs ? 'Konflikty slotu' : 'Slot conflicts'}>
+        {view.next_slot.conflicts?.map(conflict => <li key={conflict.player_id}>
+          {who(conflict.player_id)}: {conflict.match_ids.join(', ')}
+        </li>)}
+      </ul>}
+      {Boolean(view.next_slot.blockers?.length) && <ul aria-label={cs ? 'Překážky tohoto slotu' : 'This slot is blocked by'}>
+        {view.next_slot.blockers?.map(reason => <li key={reason}>{reason}</li>)}
+      </ul>}
       <ul>{view.next_slot.matches.map(match => <li key={match.match_id}>
+        {profile.campaign && (profile.campaign.flatMap(window => window.editions).find(edition => edition.edition_id === match.edition_id)?.label ?? match.edition_id) + ': '}
         {match.player_a_id ? who(match.player_a_id) : '—'} : {match.player_b_id ? who(match.player_b_id) : '—'}
       </li>)}</ul>
     </SectionCard>}
@@ -107,6 +116,8 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   const [fork, setFork] = useState<{source:ManagedSavedRow; selected:ManagedSavedSelection; name:string}>()
   const [forkReview, setForkReview] = useState<ManagedForkReview>()
   const [forkCreated, setForkCreated] = useState<VerifiedBranch>()
+  const [pickedEdition, setPickedEdition] = useState<string>()
+  const [pickedPlayers, setPickedPlayers] = useState<string[]>([])
   const view = current?.view
   const state = view?.state
   const forkOpen = Boolean(fork)
@@ -114,23 +125,37 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   const mayReviewFork = Boolean(directory && fork && fork.name.trim() && !duplicateForkName)
   function refresh() {
     void operation.run(signal => inspectManagedTour(run, branch, signal), next => {
-      setCurrent(next); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined)
-    }, () => {setCurrent(undefined); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined)})
+      setCurrent(next); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined); setPickedPlayers([])
+    }, () => {setCurrent(undefined); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined); setPickedPlayers([])})
   }
   useEffect(refresh, [run, branch, profile.id])
 
-  const edition = state?.editions.find(item => item.edition.edition_id === profile.edition_id)
+  const windows = profile.campaign ?? []
+  const campaignMembers = windows.flatMap(window => window.editions)
+  const member = campaignMembers.find(item => item.edition_id === pickedEdition) ?? campaignMembers[0]
+  const window = windows.find(row => row.editions.some(item => item.edition_id === member?.edition_id))
+  const target = member ? {...profile,...member,label:profile.label} : profile
+  const operationLocked = operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen
+  const edition = state?.editions.find(item => item.edition.edition_id === target.edition_id)
   const active = new Set(view?.players.filter(player => player.status === 'active').map(player => player.player_id))
   const names = new Map(view?.players.map(player => [player.player_id, player.name]))
-  const entrants = (state && state.rankings[state.rankings.length - 1])?.rows
-    .filter(row => active.has(row.player_id)).slice(0, profile.entry_count).map(row => row.player_id) ?? []
-  const editionSeen = Boolean(edition || view?.edition_evidence[profile.edition_id])
+  const reserved = new Set(state?.editions.filter(item => item.edition.edition_id !== target.edition_id
+    && window?.editions.some(other => other.edition_id === item.edition.edition_id))
+    .flatMap(item => item.submissions.map(row => row.player_id)))
+  const candidates = (state && state.rankings[state.rankings.length - 1])?.rows
+    .filter(row => active.has(row.player_id) && !reserved.has(row.player_id)).map(row => row.player_id) ?? []
+  const entrants = member ? pickedPlayers.filter(id => candidates.includes(id)) : candidates.slice(0, target.entry_count)
+  const editionSeen = Boolean(edition || view?.edition_evidence[target.edition_id])
   const promotion = inspectManagedDraftPromotionStatus(view)
-  const admissionAllowed = promotion?.edition_id === profile.edition_id ? promotion.state === 'ready_for_entry' : !editionSeen
-  const mayAdopt = Boolean(view?.saved && admissionAllowed && entrants.length === profile.entry_count
+  const atPairReview = state?.week.week === window?.review_week && state?.week.season_index === window?.season_index
+  const admissionAllowed = member ? atPairReview && !editionSeen
+    : promotion?.edition_id === target.edition_id ? promotion.state === 'ready_for_entry' : !editionSeen
+  const mayAdopt = Boolean(view?.saved && admissionAllowed && entrants.length === target.entry_count
     && new Set(entrants).size === entrants.length)
   const mayPlay = Boolean(view?.next_slot?.remaining && !view.next_slot.blockers?.length && !view.next_slot.conflicts?.length
-    && view.next_slot.matches.every(match => match.edition_id === profile.edition_id))
+    && view.next_slot.matches.every(match => member
+      ? campaignMembers.some(candidate => candidate.edition_id === match.edition_id)
+      : match.edition_id === target.edition_id))
   const finishedUnconfirmed = Boolean(edition?.tournament_fingerprint && !edition.result_confirmed)
   // The domain requires both the played checkpoint and the Tour authority
   // to be Saved before independent result confirmation.
@@ -150,9 +175,9 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
       action, command_id:newCommandId(), seed:231, operator_label:'Admin',
       audit_reason:'Explicitly reviewed managed synthetic Gen II Tour operation',
       expected_saved_head:view.saved_head_revision_id, expected_checkpoint_fingerprint:view.checkpoint_fingerprint,
-      expected_tour_fingerprint:view.tour_fingerprint, edition_id:action === 'confirm-result' ? profile.edition_id : null,
+      expected_tour_fingerprint:view.tour_fingerprint, edition_id:action === 'confirm-result' ? target.edition_id : null,
       data:action === 'create-edition' ? {
-        schema_version:profile.adoption_schema, edition_id:profile.edition_id, player_ids:entrants,
+        schema_version:target.adoption_schema, edition_id:target.edition_id, player_ids:entrants,
       } : {},
     }
     void operation.run(signal => previewManagedTour(current, command, signal), setReview)
@@ -161,7 +186,7 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   function confirm() {
     if (!current || !review || restoreReview || forkOpen) return
     void operation.run(signal => executeManagedTour(current, review, signal), next => {
-      setCurrent(next); setReview(undefined)
+      setCurrent(next); setReview(undefined); setPickedPlayers([])
       setNotice(cs ? 'Příkaz proveden v pracovní verzi.' : 'Command executed in the Working Draft.')
     }, () => {
       setCurrent(undefined); setReview(undefined)
@@ -187,7 +212,7 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   function confirmRestore() {
     if (!current || !restoreReview || review || forkOpen) return
     void operation.run(signal => restoreManagedTour(current, restoreReview, signal), next => {
-      setCurrent(next); setRestoreReview(undefined)
+      setCurrent(next); setRestoreReview(undefined); setPickedPlayers([])
       setNotice(cs ? 'Obnova vytvořila novou uloženou revizi. Předchozí historie zůstala zachována.'
         : 'Restore created a new Saved revision. The previous history is preserved.')
     }, () => {
@@ -238,10 +263,42 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
     {view && state && <>
       <SectionCard title={`S${state.week.season_index + 1} · W${state.week.week} · ${view.saved ? 'Saved' : 'Working Draft'}`}>
         <p>{cs ? 'Uložená revize' : 'Saved revision'} <code>{view.saved_head_revision_id}</code></p>
+        {member && <fieldset disabled={operationLocked}>
+          <legend>{cs ? 'Ověřené turnaje v kampani' : 'Reviewed campaign Editions'}</legend>
+          <label>{cs ? 'Vybraný turnaj' : 'Selected Edition'}
+            <select value={target.edition_id} onChange={event => {
+              setPickedEdition(event.target.value); setPickedPlayers([])
+            }}>
+              {windows.map(window => <optgroup key={window.editions[0].edition_id}
+                label={`S${window.season_index + 1} W${window.review_week} · ${window.template}`}>
+                {window.editions.map(edition => <option value={edition.edition_id} key={edition.edition_id}>
+                  {edition.label} · Q W{edition.qualification_week} · Main W{edition.main_week}
+                </option>)}
+              </optgroup>)}
+            </select>
+          </label>
+          {atPairReview && view.saved && !editionSeen && <>
+            <p>{cs ? 'Ručně vyberte hráče z uloženého žebříčku. Již přihlášení do druhého turnaje se nenabízejí.'
+              : 'Select players manually from the Saved ranking. Players already booked by the paired Edition are excluded.'}</p>
+            <p role="status">{entrants.length} / {target.entry_count}</p>
+            <ul>{candidates.map(id => <li key={id}><label>
+              <input type="checkbox" checked={entrants.includes(id)} disabled={!entrants.includes(id) && entrants.length >= target.entry_count}
+                onChange={event => setPickedPlayers(event.target.checked ? [...entrants,id] : entrants.filter(item => item !== id))} />
+              {names.get(id) ?? id}
+            </label></li>)}</ul>
+          </>}
+        </fieldset>}
         {mayAdopt && <p>{cs ? 'Hráči z uloženého žebříčku' : 'Players from the Saved ranking'}: {entrants.map(id => names.get(id) ?? id).join(', ')}</p>}
         {view.transition_blockers.length > 0 && <details>
           <summary>{cs ? 'Co brání posunu týdne' : 'Week advance blockers'}</summary>
-          <ul>{view.transition_blockers.map(reason => <li key={reason}>{reason}</li>)}</ul>
+          <ul>{view.transition_blockers.map(reason => {
+            const prefix = 'configured_pair_saved_approval_required:'
+            const affected = profile.campaign && reason.startsWith(prefix)
+              ? reason.slice(prefix.length).split(',').map(id => campaignMembers.find(member => member.edition_id === id)?.label ?? id)
+              : null
+            return <li key={reason}>{affected ? (cs ? 'Nejprve uložte přihlášky a los: ' : 'Save these Edition approvals first: ')
+              + affected.join(', ') : reason}</li>
+          })}</ul>
         </details>}
         {finishedUnconfirmed && !view.saved && <p role="status">{cs
           ? 'Před potvrzením výsledku uložte odehrané zápasy.'
@@ -267,7 +324,7 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
         <button type="button" disabled={operation.busy} onClick={confirm}>{cs ? 'Provést turnajový příkaz' : 'Execute tournament command'}</button>{' '}
         <button type="button" disabled={operation.busy} onClick={() => setReview(undefined)}>{cs ? 'Zrušit kontrolu příkazu' : 'Cancel command review'}</button>
       </SectionCard>}
-      <TourInspection view={view} profile={profile} cs={cs} names={names} />
+      <TourInspection view={view} profile={target} cs={cs} names={names} />
       {restoreReview && <SectionCard title={cs ? 'Kontrola obnovy' : 'Restore review'}>
         <p>{cs ? 'Větev' : 'Branch'} <code>{branch}</code></p>
         <p>{cs ? 'Současná uložená revize' : 'Current Saved revision'} <code>{restoreReview.proof.expected_head_revision_id}</code>

@@ -117,6 +117,14 @@ function CreateCareer({profiles, created}: {profiles: ManagedProfile[]; created:
         : cs ? 'Izolovaná syntetická konfigurace, nikoliv historický balíček.' : 'Isolated synthetic configuration, not a historical package.'}</p>
         : <p>{cs ? 'Požadavek nelze zopakovat, dokud není tato konfigurace dostupná.'
           : 'This request cannot be retried while its configuration is unavailable.'}</p>}
+      {reviewedProfile?.kind === 'tour' && reviewedProfile.campaign && <ul>
+        {reviewedProfile.campaign.map(window => <li key={window.editions[0].edition_id}>
+          S{window.season_index + 1} · W{window.review_week} · {window.template}
+          <ul>{window.editions.map(edition => <li key={edition.edition_id}>
+            {edition.label} · Q W{edition.qualification_week} · Main W{edition.main_week}
+          </li>)}</ul>
+        </li>)}
+      </ul>}
       {attempted && reviewedProfile && !operation.busy && <p role="status">{cs
         ? 'Výsledek není potvrzen. Můžete zopakovat stejný příkaz nebo načíst seznam kariér.'
         : 'The outcome is unconfirmed. You can retry the same command or refresh the career list.'}</p>}

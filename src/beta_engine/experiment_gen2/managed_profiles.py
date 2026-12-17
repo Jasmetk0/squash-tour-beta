@@ -25,13 +25,15 @@ from beta_engine.experiment_gen2.l5store import (
     digest_text,
 )
 from beta_engine.experiment_gen2.ledger import u_text
-from beta_engine.experiment_gen2.native_creation import create
+from beta_engine.experiment_gen2.native_creation import _edition_evidence, _read_edition_document, create
 from beta_engine.experiment_gen2.native_empty import create_empty
 
 MANUAL = "manual-v1"
 TOUR = "synthetic-w52-w4-v1"
 SECOND_DRAW = "synthetic-w52-two-round-q-v1"
 PADDED_DRAW = "synthetic-w52-padded-qmain-v1"
+CAMPAIGN = "synthetic-w52-reviewed-campaign-v1"
+CAMPAIGN_SCOPE = "native_qmain_reviewed_campaign.v1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +60,21 @@ class ReviewedTourProfile:
         )
 
     def capability(self):
+        if self.key == CAMPAIGN:
+            document = package(self)
+            graph = _read_edition_document(document.entities, self.clock, document.explicit_scope)
+            return {"id": self.key, "kind": "tour", "label": self.label,
+                    "source_fingerprint": document.source_fingerprint, "campaign": [
+                        {"template": evidence["template"], "review_week": group.review_week.week,
+                         "season_index": group.review_week.season_index,
+                         "editions": [{"edition_id": source.edition_id, "label": source.name,
+                                       "entry_count": source.shape.population,
+                                       "qualification_week": (source.qualification_week if source.cross_week else source.week).week,
+                                       "main_week": source.week.week,
+                                       "adoption_schema": f"native_qmain_adoption.v{source.schema_version[-1]}"}
+                                      for source in group.editions]}
+                        for group, evidence in zip(graph.groups, _edition_evidence(document, graph)["groups"], strict=True)
+                    ]}
         if self.input_version not in (2, 4):
             raise ValueError("Unreviewed managed native format")
         main, qualifying, winners = self.geometry
@@ -85,6 +102,11 @@ REVIEWED = {
         (*COMMON_POINTS, ("qualification_semifinal", 1), ("quarterfinal", 15), ("round_of_16", 8)),
         main_seed_count=4, input_version=4,
     ),
+    CAMPAIGN: ReviewedTourProfile(
+        CAMPAIGN, "Synthetic W52 reviewed campaign · four Editions", "synthetic-reviewed-campaign",
+        RunCalendar(52, 1, 2030, 2), 24, 802, (1, 2), (3, 4), (4, 4, 1),
+        (*COMMON_POINTS, ("qualification_semifinal", 1)), 1,
+    ),
 }
 
 
@@ -99,6 +121,33 @@ def package(profile=None):
     geometry = {"main_entrants": main, "qualification_entrants": qualifying, "qualifier_spots": winners}
     if profile.main_seed_count is not None:
         geometry["main_seed_count"] = profile.main_seed_count
+    if profile.key == CAMPAIGN:
+        entities = []
+        for week in (4, 8):
+            for member in ("a", "b"):
+                cross = week == 8 and member == "b"
+                version = 3 if cross else 2
+                edition = f"synthetic-reviewed-w{week:02d}-{member}"
+                source_kind = f"native_qmain_edition.v{version}"
+                position = {"calendar": calendar, "season_index": 0}
+                payload = {
+                    "schema_version": source_kind, "edition_id": edition,
+                    "name": f"Generated W{week} {member.upper()}",
+                    "week": {**position, "week": week + int(cross)},
+                    "announcement_week": {**position, "week": week - 1},
+                    "seed": 891 + week + int(member == "b"),
+                    "qualification_slots": [1, 2], "main_slots": [3, 4],
+                    "geometry": geometry, "point_table": dict(profile.point_table),
+                }
+                if cross:
+                    payload["qualification_week"] = {**position, "week": week}
+                entities.append({"source_entity_id": edition, "entity_kind": source_kind,
+                                 "entity_schema_version": version, "scope": CAMPAIGN_SCOPE, "payload": payload})
+        return CanonicalPackageDocument.model_validate({
+            "schema_version": 1, "package_type": "Category", "package_id": f"generated-{edition_id}",
+            "source_version": 1, "provenance": {"purpose": "Authored local composition fixtures; no historical source data"},
+            "explicit_scope": [CAMPAIGN_SCOPE], "entities": entities,
+        })
     return CanonicalPackageDocument.model_validate({
         "schema_version": 1, "package_type": "Category",
         "package_id": f"generated-{edition_id}", "source_version": 1,
@@ -183,9 +232,14 @@ def inspect_identity(path: Path, name: str, key: str | None):
             if profile is not None:
                 source = origin["edition_package"]
                 expected_package = package(profile)
-                if (source["edition_id"], source["package_id"], source["source_fingerprint"]) != (
-                    profile.edition_id, expected_package.package_id, expected_package.source_fingerprint,
-                ):
+                if profile.key == CAMPAIGN:
+                    graph = _read_edition_document(expected_package.entities, profile.clock, expected_package.explicit_scope)
+                    matches = source == _edition_evidence(expected_package, graph)
+                else:
+                    matches = (source["edition_id"], source["package_id"], source["source_fingerprint"]) == (
+                        profile.edition_id, expected_package.package_id, expected_package.source_fingerprint,
+                    )
+                if not matches:
                     raise ValueError("Catalogue does not match the reviewed synthetic package")
                 if origin["calendar"] != profile.clock.to_metadata():
                     raise ValueError("Catalogue has a foreign synthetic calendar")

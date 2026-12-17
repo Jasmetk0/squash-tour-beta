@@ -197,6 +197,95 @@ try {
     await click('a', 'Open newly created career')
     await text('Saved players: 0. Draft players: 0.')
     assert.deepEqual(observed, ['/admin/gen2/runs/confirm'])
+  } else if (['tour-campaign', 'tour-campaign-reopen'].includes(phase)) {
+    const execute = async action => {
+      await click('button', 'Review: ' + action)
+      await click('button', 'Execute tournament command')
+      await text('Command executed in the Working Draft.')
+    }
+    const save = async week => {
+      await click('button', 'Save tournament career')
+      await text(`S1 · W${week} · Saved`)
+    }
+    const advance = async week => { await execute('Advance week'); await save(week) }
+    const chooseEdition = (w, side, main = w) =>
+      choose('Selected Edition', `Generated W${w} ${side} · Q W${w} · Main W${main}`)
+    const enter = async (window, side, review, main) => {
+      await chooseEdition(window, side, main)
+      await text('0 / 7')
+      const names = await expr(() => [...document.querySelectorAll('fieldset input[type=checkbox]')]
+        .map(row => row.closest('label').textContent.trim()))
+      assert(names.length >= 7)
+      for (let index = 0; index < 7; index++) {
+        assert(await expr(i => {
+          const field = document.querySelectorAll('fieldset input[type=checkbox]')[i]
+          if (!field || field.disabled || field.checked) return false
+          field.click()
+          return true
+        }, index))
+      }
+      await text('7 / 7')
+      await execute('Adopt ranked field and draw')
+      await save(review)
+      return names.slice(0,7)
+    }
+    if (phase === 'tour-campaign') {
+      await fill('Run name', name)
+      await choose('Career configuration', 'Synthetic W52 reviewed campaign · four Editions')
+      await click('button', 'Review career creation')
+      await text('shared-qualification.v1')
+      await click('button', 'Confirm career creation')
+      await click('a', 'Open newly created career')
+      await text('S1 · W1 · Saved')
+      await advance(2)
+      const first = await enter(4,'A',2)
+      const second = await enter(4,'B',2)
+      assert(first.every(player => !second.includes(player)))
+      await advance(3)
+      await advance(4)
+      for (const n of [1,2,3,4]) {
+        await text('Next slot ' + n)
+        await execute('Play slot')
+      }
+      await save(4)
+      for (const side of ['A','B']) {
+        await chooseEdition(4,side)
+        await text('Played matches: 6')
+        await execute('Confirm tournament result')
+        await save(4)
+      }
+      await advance(5)
+      await advance(6)
+      const third = await enter(8,'A',6)
+      const fourth = await enter(8,'B',6,9)
+      assert(third.every(player => !fourth.includes(player)))
+      await advance(7)
+      await advance(8)
+      for (const n of [1,2,3,4]) {
+        await text('Next slot ' + n)
+        await execute('Play slot')
+      }
+      await save(8)
+      await chooseEdition(8,'A')
+      await execute('Confirm tournament result')
+      await save(8)
+      await advance(9)
+      await chooseEdition(8,'B',9)
+      for (const n of [3,4]) {
+        await text('Next slot ' + n)
+        await execute('Play slot')
+      }
+      await save(9)
+      await text('Played matches: 6')
+      await execute('Confirm tournament result')
+      await save(9)
+      await advance(10)
+    } else await click('a', 'Open ' + name)
+    await text('S1 · W10 · Saved')
+    await chooseEdition(8,'B',9)
+    await text('Saved ranking')
+    await text('Played matches: 6')
+    if (phase.endsWith('reopen')) assert.deepEqual(observed, [])
   } else if (['tour-qualification', 'tour-main', 'tour-reopen'].includes(phase)) {
     const execute = async action => {
       await click('button', 'Review: ' + action)
@@ -261,6 +350,18 @@ try {
       await click('button', 'Load Saved ranking')
       await text('Historical Official ranking')
       if (phase === 'tour-reopen') {
+        await browser.until('open first published ranking points breakdown', () => expr(() => {
+          const top = document.querySelector('[aria-label="Saved sporting history"] tbody tr button')
+          if (!top || top.disabled || Number(top.textContent) <= 0) return false
+          top.click()
+          return true
+        }), 20000)
+        await browser.until('Saved counted tournament points', () => expr(() => {
+          const section = document.querySelector('[aria-label="Counted points breakdown"]')
+          return section?.querySelector('li')?.textContent?.includes('synthetic-neutral-w52')
+            && section.querySelector('li').textContent.includes('Qualifying:')
+            && section.querySelector('li').textContent.includes('Main draw:')
+        }), 20000)
         await click('button', 'Saved tournaments')
         await click('button', 'Confirmed matches')
         await browser.until('nine Saved matches', () => expr(() => {
@@ -292,13 +393,21 @@ try {
           return [...history?.querySelectorAll('li') ?? []].some(li => li.textContent.includes('champion'))
         }), 20000)
         await click('button', 'Saved ranking publications')
-        await click('button', 'S1 · W1')
-        await browser.until('W1 signed ranking, not W5', () => expr(() => {
+        await click('button', 'S1 · W4')
+        await browser.until('W4 signed ranking, not W5', () => expr(() => {
           const history = document.querySelector('[aria-label="Saved sporting history"]')
           return history?.querySelector('h4')?.textContent === 'Historical Official ranking'
-            && [...history.querySelectorAll('p')].some(p => p.textContent === 'S1 · W1')
+            && [...history.querySelectorAll('p')].some(p => p.textContent === 'S1 · W4')
+            && history.querySelectorAll('tbody tr').length > 0
             && [...history.querySelectorAll('tbody tr')].every(tr => tr.lastElementChild.textContent === '0')
         }), 20000)
+        await browser.until('open earlier ranking points breakdown', () => expr(() => {
+          const top = document.querySelector('[aria-label="Saved sporting history"] tbody tr button')
+          if (!top || top.disabled || top.textContent !== '0') return false
+          top.click()
+          return true
+        }), 20000)
+        await text('No tournaments counted in this publication.')
         assert.deepEqual(observed, [], 'browsing a selected sporting history revision must not write')
       }
     }

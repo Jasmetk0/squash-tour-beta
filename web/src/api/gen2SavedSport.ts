@@ -72,6 +72,27 @@ export async function inspectPagedRanking(view: TourView, row: ManagedSavedRow, 
   return {...page, week:value.ranking_week.week, season:value.ranking_week.season_index, fingerprint:value.ranking_fingerprint}
 }
 
+type RankingSelection = {playerId: string; rank: number; points: number; fingerprint: string; week: number; season: number; ordinal?: number}
+export async function inspectRankingContributions(view: TourView, row: ManagedSavedRow, offset: number,
+  signal: AbortSignal, selection: RankingSelection): Promise<SportPage & {zeros: number}> {
+  const params = new URLSearchParams({offset:String(offset), player_id:selection.playerId})
+  if (selection.ordinal !== undefined) params.set('ordinal',String(selection.ordinal))
+  const {value} = await managedRequestWithHeaders(path(view,row,'ranking') + '?' + params, undefined, signal)
+  const page = validatePage(value,view,row,offset)
+  if (!record(value) || value.schema_version !== 'gen2_managed_saved_ranking_contributions.v1'
+    || value.player_id !== selection.playerId || value.rank !== selection.rank || value.points !== selection.points
+    || value.ranking_fingerprint !== selection.fingerprint || !int(value.disciplinary_zero_count)
+    || !record(value.ranking_week) || value.ranking_week.season_index !== selection.season || value.ranking_week.week !== selection.week
+    || !page.rows.every(r => string(r.edition_id) && int(r.qualification_points) && int(r.main_points)
+      && record(r.completed_week) && int(r.completed_week.season_index) && int(r.completed_week.week,1))
+    || new Set(page.rows.map(r => r.edition_id)).size !== page.rows.length
+    || (page.total === page.rows.length && page.rows.reduce((sum,r) =>
+      sum + Number(r.qualification_points) + Number(r.main_points), 0) !== selection.points)) {
+    throw new Error('Invalid Saved ranking points breakdown')
+  }
+  return {...page, zeros:value.disciplinary_zero_count}
+}
+
 export const MATCH_DETAILS_LIMIT = 8
 export const MATCH_RALLIES_LIMIT = 50
 

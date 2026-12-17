@@ -11,7 +11,10 @@ SNAPSHOT = "X-Gen2-Managed-Snapshot"
 @pytest.mark.smoke
 def test_managed_catalogue_opens_exact_profiles_and_survives_restart(tmp_path):
     root = tmp_path / "owned"
-    expected_profiles = {"manual-v1", "synthetic-w52-w4-v1", "synthetic-w52-two-round-q-v1", "synthetic-w52-padded-qmain-v1"}
+    expected_profiles = {
+        "manual-v1", "synthetic-w52-w4-v1", "synthetic-w52-two-round-q-v1",
+        "synthetic-w52-padded-qmain-v1", "synthetic-w52-reviewed-campaign-v1",
+    }
     with serve_managed(root) as (client, _, __):
         assert {p["id"] for p in call(client, "GET", "/admin/gen2/capabilities", 200).json()["profiles"]} == expected_profiles
         initial = {"display_name": "Managed Empty", "profile_id": "manual-v1"}

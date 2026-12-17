@@ -15,8 +15,8 @@ from beta_engine.application.run_calendar_read_authority import (
 from beta_engine.domain.players.calendar_health import CalendarHealthState
 from beta_engine.domain.players.calendar_initial_health import (
     CalendarInitialHealthState,
+    build_fresh_calendar_health,
 )
-from beta_engine.domain.players.health import PlayerHealthProfile
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.infrastructure.db.initial_world_state import (
@@ -166,21 +166,7 @@ class CalendarInitialHealthService:
             raise ValueError("Initial health review is stale or health already exists")
         return self.fresh_state(world, life, request)
 
-    @staticmethod
-    def fresh_state(world, life, request):
-        return CalendarInitialHealthState(
-            run_id=world.run_id,
-            branch_id=world.branch_id,
-            week=life.week,
-            players=tuple(
-                PlayerHealthProfile(player_id=p.player_id) for p in life.players
-            ),
-            source_initial_world_fingerprint=world.fingerprint,
-            command_id=request.command_id,
-            request_fingerprint=request.fingerprint(world.run_id, world.branch_id),
-            audit_label=request.audit_label,
-            audit_reason=request.audit_reason,
-        )
+    fresh_state = staticmethod(build_fresh_calendar_health)
 
     def preview(self, *, run_id, branch_id, request):
         with self.repository._session_factory() as session:

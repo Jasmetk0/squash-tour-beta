@@ -29,7 +29,7 @@ VIEWS = ("editions", "seasons", "players", "results", "matches", "publications",
 
 def read_options(params, *, view=False):
     """Reject ambiguous/repeated selectors before doing any historical work."""
-    allowed = {"offset", "limit", *(("kind", "edition_id", "player_id") if view else ("ordinal",))}
+    allowed = {"offset", "limit", *(("kind", "edition_id", "player_id") if view else ("ordinal", "player_id"))}
     if set(params) - allowed or any(len(params.getlist(key)) != 1 for key in params):
         raise ValueError("Invalid history selectors")
     result = {}
@@ -53,6 +53,10 @@ def read_options(params, *, view=False):
             # A row reads one signed publication, not one ranked player.
             result["limit"] = min(result.get("limit", 8), 8)
         result.update(kind=kind, edition_id=edition, player_id=player)
+    elif "player_id" in params:
+        if not 1 <= len(params["player_id"]) <= 128:
+            raise ValueError("Invalid Saved player identity")
+        result["player_id"] = params["player_id"]
     return result
 
 
@@ -127,10 +131,28 @@ def _player_ids(probe, names):
     return sorted(names.keys() | {p.player_id for p in probe.cp.players})
 
 
-def saved_ranking(runtime, target_id, *, ordinal=None, offset=0, limit=MAX_ROWS):
+def saved_ranking(runtime, target_id, *, ordinal=None, player_id=None, offset=0, limit=MAX_ROWS):
     """Default still returns the latest actual ranking on the selected revision."""
     def project(probe):
         snapshot = probe.signed.rankings[-1] if ordinal is None else _ranking_at(probe, ordinal)
+        if player_id is not None:
+            snapshot = history_lookup.owned(probe, snapshot)
+            row = next((item for item in snapshot.rows if item.player_id == player_id), None)
+            if row is None:
+                raise ValueError("Player is not ranked in this Saved publication")
+            part, page = _page(len(row.counted_results), offset, limit)
+            return {
+                "schema_version": "gen2_managed_saved_ranking_contributions.v1",
+                "ranking_week": snapshot.week.model_dump(mode="json"), "ranking_fingerprint": snapshot.fingerprint,
+                "player_id": player_id, "rank": row.rank, "points": row.points,
+                "disciplinary_zero_count": len(row.disciplinary_zeros),
+                **page,
+                "rows": [{
+                    "edition_id": item.edition_id,
+                    "completed_week": item.completed_week.model_dump(mode="json"),
+                    "qualification_points": item.qualification_points, "main_points": item.main_points,
+                } for item in row.counted_results[part]],
+            }
         part, page = _page(len(snapshot.rows), offset, limit)
         names = _names(probe)
         return {

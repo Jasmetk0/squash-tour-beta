@@ -65,6 +65,26 @@ def test_native_child_cannot_replace_immutable_seed_audit_or_approve_for_the_ope
         validate_native_child(original, 0, {**request, "command": {**child, **changed}})
 
 
+@pytest.mark.parametrize("changed", [
+    {"command_id": "another-reviewed-command"},
+    {"audit_reason": "Independent review"},
+    {"expected_revision_id": "resigned-saved-head"},
+    {"expected_preview_fingerprint": "c" * 64},
+])
+def test_existing_parent_schema_binds_child_seed_to_review_identity(changed):
+    # DTO-level witness only: even with root seed/clock/target held fixed, the
+    # historical v2 derivation salts the sporting child from its full parent.
+    original = command(RunCalendar(52, 35, 2030, 3))
+    a = NativeFullSimulationCommand.model_validate(original)
+    retry = NativeFullSimulationCommand.model_validate(a.model_dump(mode="json"))
+    b = NativeFullSimulationCommand.model_validate({**original, **changed})
+
+    assert a.seed == b.seed and a.target_week == b.target_week
+    assert (child_id(a, 0), child_seed(a, 0)) == (child_id(retry, 0), child_seed(retry, 0))
+    assert child_id(a, 0) != child_id(b, 0)
+    assert child_seed(a, 0) != child_seed(b, 0)
+
+
 def test_benchmark_normalization_preserves_sport_and_configuration():
     from copy import deepcopy
 

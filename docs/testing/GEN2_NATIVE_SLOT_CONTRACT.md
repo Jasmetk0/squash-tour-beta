@@ -49,7 +49,7 @@ player-roster comparison. No skip/xfail changes this diagnostic's signal.
 
 ```sh
 PYTHONPATH=src python -m pytest -o addopts= -q --tb=short \
-  tests/api/gen2_native_restore_continuation_diagnostic.py
+  tests/api/gen2_native_restore_continuation_diagnostic.py -k reproduces_owned_publication
 ```
 
 This path exercises a real loopback Gen II Admin process and native L5

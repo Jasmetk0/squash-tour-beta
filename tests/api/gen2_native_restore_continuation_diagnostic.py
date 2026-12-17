@@ -1,12 +1,12 @@
 """Opt-in native Restore witness: byte replay passes; re-signed W4 sporting parity does not."""
 
-from contextlib import closing
 import json
 import subprocess
 import sys
+from contextlib import closing
+from pathlib import Path
 
 from tests.api import test_gen2_internal as internal_test
-
 from tests.api.test_gen2_admin_restore import _body, _path, _restore, _rows
 from tests.api.test_gen2_internal import call, serve
 from tests.api.test_gen2_native_creation import run_cli
@@ -23,7 +23,6 @@ from tests.api.test_gen2_native_sporting import (
     _save,
     _step,
 )
-
 
 # Stable receipt identities from the initial observed synthetic witness. The
 # API still verifies, persists and audits each full signed input as usual.
@@ -47,19 +46,29 @@ receipt_ids = iter(sys.argv.pop(1).split(','))
 gen2_admin.uuid4 = lambda: UUID(next(receipt_ids))
 internal.main()
 """
-_MATCH_SIGNATURE_PATHS = set("""
-    canonical_projections.[].source_sporting_fingerprint
-    command_id effects.[].result_fingerprint log_anchor_hash request_fingerprint
-    result.rally_log.events.[].event_hash result.rally_log.events.[].previous_event_hash
-    result.rally_log.input_snapshot_hash result.rally_log.match_log_hash
-    result.timeline_log.events.[].event_hash result.timeline_log.events.[].previous_event_hash
-    result.timeline_log.events.[].rally_event_hash result.timeline_log.input_snapshot_hash
-    result.timeline_log.match_log_hash result.stamina_log.match_log_hash
-    result.stamina_log.timeline_log_hash result.stamina_log.transitions.[].previous_transition_hash
-    result.stamina_log.transitions.[].source_timeline_event_hash
-    result.stamina_log.transitions.[].transition_hash
-    source_checkpoint_fingerprint source_saved_head
-""".split())
+_MATCH_SIGNATURE_PATHS = {
+    "canonical_projections.[].source_sporting_fingerprint",
+    "command_id",
+    "effects.[].result_fingerprint",
+    "log_anchor_hash",
+    "request_fingerprint",
+    "result.rally_log.events.[].event_hash",
+    "result.rally_log.events.[].previous_event_hash",
+    "result.rally_log.input_snapshot_hash",
+    "result.rally_log.match_log_hash",
+    "result.timeline_log.events.[].event_hash",
+    "result.timeline_log.events.[].previous_event_hash",
+    "result.timeline_log.events.[].rally_event_hash",
+    "result.timeline_log.input_snapshot_hash",
+    "result.timeline_log.match_log_hash",
+    "result.stamina_log.match_log_hash",
+    "result.stamina_log.timeline_log_hash",
+    "result.stamina_log.transitions.[].previous_transition_hash",
+    "result.stamina_log.transitions.[].source_timeline_event_hash",
+    "result.stamina_log.transitions.[].transition_hash",
+    "source_checkpoint_fingerprint",
+    "source_saved_head",
+}
 
 
 def _difference_paths(a, b, parent=""):
@@ -73,9 +82,10 @@ def _difference_paths(a, b, parent=""):
     return {parent.rstrip(".")}
 
 
-def _capture(database, owner, head, ids):
+def _capture(database, owner, head, ids, *, shadow=False):
     result = subprocess.run(
-        [sys.executable, "-m", _MODULE, "inspect", str(database), owner[1], owner[3], head, *ids],
+        [sys.executable, "-m", _MODULE, "shadow" if shadow else "inspect",
+         str(database), owner[1], owner[3], head, *ids],
         check=True, capture_output=True, text=True, timeout=120,
     )
     return json.loads(result.stdout)
@@ -104,7 +114,7 @@ def _publish_cup(url, draw):
     return published, [*semis, *final], next_semis
 
 
-def test_native_restore_cold_replay_reproduces_owned_publication(tmp_path, monkeypatch):
+def _exercise_native_restore_publication(tmp_path, monkeypatch, *, shadow=False):
     ids_by_start = iter(_RECEIPT_IDS)
     invoke = internal_test.invoke
 
@@ -124,10 +134,10 @@ def test_native_restore_cold_replay_reproduces_owned_publication(tmp_path, monke
         old_head = published["saved_head_revision_id"]
         old_detail = call("GET", _path(url, old_head), 200)
         assert old_detail["is_branch_head"]
-    original = _capture(database, owner, old_head, matches)
     assert run_cli("audit", database, *owner) == {
         "started_at": root, "head": old_head, "anchor": "not-used", "steps": 10, "revisions": 8,
     }
+    original = _capture(database, owner, old_head, matches, shadow=shadow)
 
     # Real immutable alternate whose new revision is outside the original
     # pointer's authenticated ancestry, even though its sporting payload agrees.
@@ -189,7 +199,7 @@ def test_native_restore_cold_replay_reproduces_owned_publication(tmp_path, monke
     assert run_cli("audit", database, *owner) == {
         "started_at": root, "head": new_head, "anchor": "not-used", "steps": 14, "revisions": 13,
     }
-    repeated = _capture(database, owner, new_head, matches)
+    repeated = _capture(database, owner, new_head, matches, shadow=shadow)
     # Every signed path is already verified within its own history by audit.
     # Between histories, only these exact provenance fields may differ.
     assert _difference_paths(original["matches"], repeated["matches"]) <= {
@@ -220,6 +230,14 @@ def test_native_restore_cold_replay_reproduces_owned_publication(tmp_path, monke
         for (name, v), (_, w) in zip(p["attributes"], q["attributes"], strict=True)
         if v != w
     ]
+    return original, repeated, differences, rolls
+
+
+def test_native_restore_cold_replay_reproduces_owned_publication(tmp_path, monkeypatch):
+    original, repeated, differences, rolls = _exercise_native_restore_publication(
+        tmp_path, monkeypatch,
+    )
+    a, b = original["advance"], repeated["advance"]
     if a["target_players"] != b["target_players"]:
         raise AssertionError(
             f"Re-signed continuation changed W4 player state; attribute differences: {differences}; "
@@ -229,23 +247,57 @@ def test_native_restore_cold_replay_reproduces_owned_publication(tmp_path, monke
         )
 
 
+def test_shadow_week_rng_keeps_resigned_development_equal_without_changing_replay(tmp_path, monkeypatch):
+    original, repeated, differences, rolls = _exercise_native_restore_publication(
+        tmp_path, monkeypatch, shadow=True,
+    )
+    a, b = original["advance"], repeated["advance"]
+    assert a["source_checkpoint_fingerprint"] != b["source_checkpoint_fingerprint"]
+    assert rolls == [75782, 353]
+    assert differences == [("P-2030-GER-0004", "Positioning", 128, 129)]
+    assert a["target_players"] != b["target_players"]  # Keep the real witness red.
+    assert original["shadow"] == repeated["shadow"]
+    assert len(original["shadow"]["developed"]) == len(original["shadow"]["recovered"]) == 8
+
+
 if __name__ == "__main__":
     from beta_engine.experiment_gen2 import internal
 
     internal.configure_internal_runtime()
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
-    _, _, path, run, branch, expected_head, *ids = sys.argv
+    _, mode, path, run, branch, expected_head, *ids = sys.argv
+    path = Path(path).resolve(strict=True)
+    identity = path.stat()
     with (
-        closing(L5Store(path, run_id=run)) as store,
-        closing(L5Runtime.open(store, run, branch)) as runtime,
+        closing(L5Store.inspection_reader(str(path), run, (identity.st_dev, identity.st_ino))) as store,
+        closing(L5Runtime.open(store, run, branch, recover=False)) as runtime,
     ):
         assert runtime.head_id == expected_head
         assert store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
         assert not store.db.execute("PRAGMA foreign_key_check").fetchall()
         assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
         advance = next(event.advance for event in reversed(runtime.cp.events) if hasattr(event, "advance"))
-        print(json.dumps({
+        output = {
             "matches": [runtime.match_detail(mid).model_dump(mode="json") for mid in ids],
             "advance": advance.model_dump(mode="json"),
-        }))
+        }
+        if mode == "shadow":
+            from tests.support.gen2_week_rng_identity import (
+                EXPERIMENT,
+                LEGACY,
+                project_native_week_shadow,
+            )
+
+            lifecycle, _health = runtime.history_at(advance.completed_week.ordinal)
+            assert project_native_week_shadow(advance, lifecycle, rng_policy=LEGACY) == (
+                advance.developed_players, advance.recovered_players,
+            )
+            developed, recovered = project_native_week_shadow(
+                advance, lifecycle, rng_policy=EXPERIMENT,
+            )
+            output["shadow"] = {
+                "developed": [p.model_dump(mode="json") for p in developed],
+                "recovered": [p.model_dump(mode="json") for p in recovered],
+            }
+        print(json.dumps(output))

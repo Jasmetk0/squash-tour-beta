@@ -1,0 +1,122 @@
+{
+  "name": "Generated 512-player reviewed W52 year, eight Editions/79 real matches",
+  "runtime": "3bc66af296b79bb0141fef7606f760d7317a70dc",
+  "milestones": [
+    {
+      "stage": "workspace_retained",
+      "elapsed_s": 0.003,
+      "generated_only": true,
+      "source_commit": "b5e8bc02c903af2e64569ffabe8df179183629b0",
+      "harness_sha256": "524c22f35be3832e8d628d682767a1d10d2bc66c3d2be67aee12e17a01a86d8c"
+    },
+    {
+      "stage": "created",
+      "elapsed_s": 8.971,
+      "population": 512,
+      "run": "run-ec3220f9256a8e04ad6af095641b0dca",
+      "sqlite_bytes": 344064,
+      "sqlite_sha256": "e8aca1fe16c4f852e3bd0fa54575ae8cad33147a7e138c959979a51ad61198bc",
+      "saved_revision": "saved-revision-ec3220f9256a8e04ad6af095641b0dca",
+      "saved_root_sha256": "42f5463335d752d0299b05270eff25a5ab86ee693a535af26b18eae5ee4564f6",
+      "revisions": 1,
+      "blobs": 14,
+      "compressed_blob_bytes": 275101
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 29.622,
+      "season": 1,
+      "week": 4,
+      "match_count": 12,
+      "sqlite_bytes": 4161536,
+      "sqlite_sha256": "3bb909c31949d1e9e5f641ddd96c9bd41d9e41d13ea32559f734e332e624b2a6",
+      "saved_revision": "gen2-saved-623e34030e4540c29c295e85270ace47",
+      "saved_root_sha256": "7feed606972da454ec97127dc6c54ef8c24711aa91623f4ee4a6b5a5923ab6cc",
+      "revisions": 9,
+      "blobs": 96,
+      "compressed_blob_bytes": 4005090
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 68.047,
+      "season": 1,
+      "week": 12,
+      "match_count": 24,
+      "sqlite_bytes": 12734464,
+      "sqlite_sha256": "a6018e60fe00a5873e3a63371efb8adea6f612bd4156b2a029fecc93e1acd061",
+      "saved_revision": "gen2-saved-329189a37db44960b189964aff05c24b",
+      "saved_root_sha256": "8b63675d5b2bb1d03840479216b2fdfdf686a394597254c486aafd707a26ea04",
+      "revisions": 24,
+      "blobs": 300,
+      "compressed_blob_bytes": 12415549
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 128.023,
+      "season": 1,
+      "week": 28,
+      "match_count": 39,
+      "sqlite_bytes": 26632192,
+      "sqlite_sha256": "b792de35dbf3285352e23059efc9cb99f0d3f7c7754ed374d65b11babe6ea40a",
+      "saved_revision": "gen2-saved-d990ff64821045eca25e81ed2c2190db",
+      "saved_root_sha256": "48d53fecee4c5d2e06e31dd68f23f20d00bde5df5920c356f4b161f2b309a024",
+      "revisions": 46,
+      "blobs": 629,
+      "compressed_blob_bytes": 26082464
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 222.646,
+      "season": 1,
+      "week": 52,
+      "match_count": 79,
+      "sqlite_bytes": 47935488,
+      "sqlite_sha256": "b65789efd3b814691938b95579d46a3b8167e188182a6d745b8b5d698cc6238d",
+      "saved_revision": "gen2-saved-99ca1c5b27b940ba8c6b631cb67072a9",
+      "saved_root_sha256": "749aa0aa0d2dde6b5aa16e3aa491b1ecccd1e458d27988de47a001b299c67de7",
+      "revisions": 74,
+      "blobs": 1082,
+      "compressed_blob_bytes": 47074206
+    },
+    {
+      "stage": "season_cold_verified",
+      "elapsed_s": 278.56,
+      "completed": 1,
+      "head": "gen2-saved-e7e3b6729ed14c12bea7d38aa966b313",
+      "published_rows": 87,
+      "edition_count": 8,
+      "match_count": 79,
+      "sqlite_bytes": 48717824,
+      "sqlite_sha256": "ee3ce2561ab7670ab9c95e981eaeb6f9865bff10ead73d0cd1b100f9a7a4bbb2",
+      "saved_revision": "gen2-saved-e7e3b6729ed14c12bea7d38aa966b313",
+      "saved_root_sha256": "ebfede5e8d76da788f0e3ad62b4c578039a83c7a912538fc5811a01c897f48fd",
+      "revisions": 75,
+      "blobs": 1104,
+      "compressed_blob_bytes": 47821226
+    },
+    {
+      "stage": "independent_audit",
+      "elapsed_s": 356.559,
+      "audit": {
+        "revisions": 74,
+        "steps": 90,
+        "head": "gen2-saved-e7e3b6729ed14c12bea7d38aa966b313",
+        "started_at": "saved-revision-ec3220f9256a8e04ad6af095641b0dca",
+        "anchor": "not-used"
+      },
+      "max_reaped_child_rss_kib": 646112,
+      "reaped_child_cpu_s": 339.52
+    }
+  ],
+  "resources": {
+    "sampled_tree_rss_peak_kib": 865124,
+    "sampled_wal_peak_bytes": 7115272,
+    "sampled_memory_available_min_kib": 4434456,
+    "process_exit": 0,
+    "wall_seconds": 364.369,
+    "reaped_cpu_s": 363.430728,
+    "io_block_inputs": 856,
+    "io_block_outputs": 0,
+    "cgroup_available": false
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "runtime_commit": "3bc66af296b79bb0141fef7606f760d7317a70dc",
+  "players": 128,
+  "application_checkpoints_before_interruption": [
+    {
+      "stage": "created",
+      "elapsed_s": 5.16,
+      "population": 128,
+      "run": "run-37fc921471beb1cb267745f43fae4134",
+      "sqlite_bytes": 151552,
+      "sqlite_sha256": "d6c8498be5ba937f2ae185c27118ee8d6cc686111759cfc2140a31b61ac59166",
+      "saved_revision": "saved-revision-37fc921471beb1cb267745f43fae4134",
+      "saved_root_sha256": "94b8670c01e021b9e83b99a2236039deb2c5627f3a990b7294f77c9aae39b516",
+      "revisions": 1,
+      "blobs": 14,
+      "compressed_blob_bytes": 82245
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 18.018,
+      "season": 1,
+      "week": 4,
+      "match_count": 12,
+      "sqlite_bytes": 1904640,
+      "sqlite_sha256": "821b65b72014822161939fa2343c5d0233b83bcdec43cff49f1973a989bb32d5",
+      "saved_revision": "gen2-saved-45f5ccf5a023435ab6ab9cbccac3ba4d",
+      "saved_root_sha256": "8d451e8a335b4761ae4fe9ba4055c5d9639011a74dc41b6b8879187aadf129ba",
+      "revisions": 9,
+      "blobs": 96,
+      "compressed_blob_bytes": 1748707
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 38.964,
+      "season": 1,
+      "week": 12,
+      "match_count": 24,
+      "sqlite_bytes": 5152768,
+      "sqlite_sha256": "9a9096ed7e7d1d4c2a38ec80a68ce8aa71653e19bb1a335faea44579e5f9d879",
+      "saved_revision": "gen2-saved-cbbc1953e41a4af784e807452387d829",
+      "saved_root_sha256": "5a5e2115f2d5806a5a5a6e37e394b4706ac35982a6ba22e04da3d9a85fbd6d8e",
+      "revisions": 24,
+      "blobs": 300,
+      "compressed_blob_bytes": 4821711
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 70.003,
+      "season": 1,
+      "week": 28,
+      "match_count": 39,
+      "sqlite_bytes": 10153984,
+      "sqlite_sha256": "6c9eb04bd4ce3b6bae6ffe904a69ad5508ee31e286dea91855cda423691afd44",
+      "saved_revision": "gen2-saved-4d7a5af94afb49d7af8ac98b6eb3d115",
+      "saved_root_sha256": "a7556d3b2e0d157d2f1b6a15eac50b561110ab65a1562f5ac97dd14a14d7aa81",
+      "revisions": 46,
+      "blobs": 629,
+      "compressed_blob_bytes": 9538112
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 131.722,
+      "season": 1,
+      "week": 52,
+      "match_count": 79,
+      "sqlite_bytes": 18980864,
+      "sqlite_sha256": "dcd275db9cda8a0c2da1215a384e3035e27ae04cd7bcecd0eb40289a89c77224",
+      "saved_revision": "gen2-saved-c43072cc706d46eaac1edf5b4ffee81f",
+      "saved_root_sha256": "760346516279a3d77628a4ac01b3a795c48b660ad73813a4ed5a4f344d84d4bd",
+      "revisions": 74,
+      "blobs": 1082,
+      "compressed_blob_bytes": 17949397
+    },
+    {
+      "stage": "season_cold_verified",
+      "elapsed_s": 182.085,
+      "completed": 1,
+      "head": "gen2-saved-252c2fc5fdcf4bd188c647612ae520d4",
+      "published_rows": 87,
+      "edition_count": 8,
+      "match_count": 79,
+      "sqlite_bytes": 19243008,
+      "sqlite_sha256": "2c9d3b942560336a24006bc7b35aab1b6588725cbc930b581e529f08fb8eb31d",
+      "saved_revision": "gen2-saved-252c2fc5fdcf4bd188c647612ae520d4",
+      "saved_root_sha256": "722b5f53df1a9df4db541f2bd06e43f8525bdb2683530ad5c750e0d709d3c4ac",
+      "revisions": 75,
+      "blobs": 1104,
+      "compressed_blob_bytes": 18175015
+    },
+    {
+      "stage": "window_saved",
+      "elapsed_s": 213.414,
+      "season": 2,
+      "week": 4,
+      "match_count": 91,
+      "sqlite_bytes": 21164032,
+      "sqlite_sha256": "34fd80f1858c47c6f97787547fd4ed4b78ceb333fcc48b8c677ce624134a96fb",
+      "saved_revision": "gen2-saved-cc8716adb952424597151e16bed71d62",
+      "saved_root_sha256": "bf0dd88678609ea241b171d0303308bd42379d0c8968d1e89f8799495076f406",
+      "revisions": 83,
+      "blobs": 1188,
+      "compressed_blob_bytes": 20024806
+    }
+  ],
+  "initial_trace": {
+    "samples": 1005,
+    "sample_through_seconds": 253.3,
+    "peak_tree_rss_kib": 802564,
+    "peak_wal_bytes": 7440752,
+    "minimum_memavailable_kib": 3433568,
+    "final_process_exit_sample": "unavailable_lease_boundary_not_inferred"
+  },
+  "original_artifact_sha256": {
+    "career.sqlite": "34fd80f1858c47c6f97787547fd4ed4b78ceb333fcc48b8c677ce624134a96fb",
+    "career.sqlite-wal": "a776410a2d7de5805dfe35274f8ecb620430c89b49c04f40a4f7ccb97a8d88b0",
+    "career.sqlite-shm": "e66c9f8a2d18448e2aa3ece432394d1d782ba92412342d6d0226fa7302171cb6"
+  },
+  "original_unchanged": true,
+  "recovery_saved_journal": {
+    "stage": "saved_recovered_two_working_draft_commands",
+    "elapsed": 18.418,
+    "head": "gen2-saved-476b8499961f4954ab33cb1ee119a834"
+  },
+  "resume_checkpoints": [
+    {
+      "stage": "recovered_window_complete",
+      "elapsed": 24.855,
+      "count": 103,
+      "sqlite_bytes": 24662016,
+      "sqlite_sha256": "221838287eb1b527fd4c7a8db616ddd078e7368dfee0cf1a0b54476d026b488d",
+      "saved_revision": "gen2-saved-a4a0eaaa4eb544c08e9caafd91697cab",
+      "saved_root_sha256": "3224c64dd0111f66f4aebf8c6d8ea8bd265ee2c154c23c2d55dfcbe216e49896",
+      "revisions": 99,
+      "blobs": 1396,
+      "compressed_blob_bytes": 23338332
+    },
+    {
+      "stage": "window_saved",
+      "elapsed": 79.675,
+      "season": 2,
+      "week": 28,
+      "matches": 118,
+      "sqlite_bytes": 29847552,
+      "sqlite_sha256": "8a006a5f8d250b4cc3dd4b816b9b788e2011f0b2569dacda91abf8e847ece832",
+      "saved_revision": "gen2-saved-bd08883b1ce04234973563b934e29222",
+      "saved_root_sha256": "6c845919c7789dc9873beee3a056e4bd534f07abf4284b6f5341cb4f83ffe6e7",
+      "revisions": 121,
+      "blobs": 1729,
+      "compressed_blob_bytes": 28296452
+    },
+    {
+      "stage": "window_saved",
+      "elapsed": 165.074,
+      "season": 2,
+      "week": 52,
+      "matches": 158,
+      "sqlite_bytes": 38936576,
+      "sqlite_sha256": "7046539ebdda7b28b4f3e88ef13dc548a060d4fdc9b320b5c40c016d13a5b96f",
+      "saved_revision": "gen2-saved-ac504cac860440d798847a4cb1f1a8bf",
+      "saved_root_sha256": "bf231d9c9ac2ebbb7cb9be1166d5ce6e0156aefe75e72ebedc53f81768793b95",
+      "revisions": 149,
+      "blobs": 2182,
+      "compressed_blob_bytes": 37075599
+    },
+    {
+      "stage": "season_cold_verified",
+      "elapsed": 240.839,
+      "completed": 2,
+      "matches": 158,
+      "published_rows": 87,
+      "sqlite_bytes": 39206912,
+      "sqlite_sha256": "624c2928e8d9fb686664a39010a5e9c17e5d8c44205865db3c1757d8953f4d5c",
+      "saved_revision": "gen2-saved-aba6fa2e3afc463394513257953a2338",
+      "saved_root_sha256": "92bf60f0d914c5dcbe43637c64b862a1d18de2830f02c49d87034c2db0a3ab72",
+      "revisions": 150,
+      "blobs": 2204,
+      "compressed_blob_bytes": 37301435
+    },
+    {
+      "stage": "window_saved",
+      "elapsed": 284.236,
+      "season": 3,
+      "week": 4,
+      "matches": 170,
+      "sqlite_bytes": 41222144,
+      "sqlite_sha256": "da75a5b79aca7e68a88b525d35e8d5a89623402b46f21c1789f8e7f44fa1ceb6",
+      "saved_revision": "gen2-saved-d3813786435a4aa6bf6f95c5b0b2c1cd",
+      "saved_root_sha256": "f0e4066f0fbfc70736fda80bdc083100e46c89d019220d66df0c0914ed40d93f",
+      "revisions": 158,
+      "blobs": 2288,
+      "compressed_blob_bytes": 39239669
+    },
+    {
+      "stage": "window_saved",
+      "elapsed": 339.594,
+      "season": 3,
+      "week": 12,
+      "matches": 182,
+      "sqlite_bytes": 44728320,
+      "sqlite_sha256": "37eabf5d954515124975c9437859ec746eb4bbd182e1e31204251227776784e5",
+      "saved_revision": "gen2-saved-5e47e5bfc50645b99047ce2e97b95fa9",
+      "saved_root_sha256": "b497e5d5732e7168535444a04f7074c4b3536e5821024ba074548048512d3d92",
+      "revisions": 173,
+      "blobs": 2492,
+      "compressed_blob_bytes": 42576402
+    },
+    {
+      "stage": "window_saved",
+      "elapsed": 405.26,
+      "season": 3,
+      "week": 28,
+      "matches": 197,
+      "sqlite_bytes": 50057216,
+      "sqlite_sha256": "ac08324288be32821bb11568350be52d4ad9d9c041aaac2e8789a859da2cd748",
+      "saved_revision": "gen2-saved-af5abc5db413448483ca6f9af1046cec",
+      "saved_root_sha256": "d6c94b96f2cbc1011e9c62de04a890921524271ec2dd75e7315389edd2acc6b0",
+      "revisions": 195,
+      "blobs": 2824,
+      "compressed_blob_bytes": 47652942
+    },
+    {
+      "stage": "window_saved",
+      "elapsed": 496.258,
+      "season": 3,
+      "week": 52,
+      "matches": 237,
+      "sqlite_bytes": 59121664,
+      "sqlite_sha256": "e9771b49a19e04aad163e3e22fb72cc8fc4dabad6467c5ce53b0f83adc8ca6ee",
+      "saved_revision": "gen2-saved-757ad732c46a493bb92802f565a7c8f3",
+      "saved_root_sha256": "d16cfcf924a2cbec3537577ccf2da1b5cde1a5588f6a98a9e371ea165c10e540",
+      "revisions": 223,
+      "blobs": 3280,
+      "compressed_blob_bytes": 56404794
+    },
+    {
+      "stage": "season_cold_verified",
+      "elapsed": 585.747,
+      "completed": 3,
+      "matches": 237,
+      "published_rows": 87,
+      "sqlite_bytes": 59383808,
+      "sqlite_sha256": "b8c4c053b7f9efcfd7ccb699992b983a09d4ee3ecb258b6fa5eb11b583e71ec4",
+      "saved_revision": "gen2-saved-999d766ac1bb42f287c705f45baf63a1",
+      "saved_root_sha256": "182bc7493e8d1372151203acb3cbf60c349472675b6967232187beb1a12b88c1",
+      "revisions": 224,
+      "blobs": 3302,
+      "compressed_blob_bytes": 56627998
+    },
+    {
+      "stage": "anchor_free_replay",
+      "elapsed": 717.058,
+      "audit": {
+        "revisions": 223,
+        "steps": 270,
+        "head": "gen2-saved-999d766ac1bb42f287c705f45baf63a1",
+        "started_at": "saved-revision-37fc921471beb1cb267745f43fae4134",
+        "anchor": "not-used"
+      },
+      "sqlite_bytes": 59383808,
+      "sqlite_sha256": "b8c4c053b7f9efcfd7ccb699992b983a09d4ee3ecb258b6fa5eb11b583e71ec4",
+      "saved_revision": "gen2-saved-999d766ac1bb42f287c705f45baf63a1",
+      "saved_root_sha256": "182bc7493e8d1372151203acb3cbf60c349472675b6967232187beb1a12b88c1",
+      "revisions": 224,
+      "blobs": 3302,
+      "compressed_blob_bytes": 56627998
+    }
+  ],
+  "exact_prior_headers_retained": {
+    "prefix_count": 93,
+    "prefix_hash": "937d5ce7bacac969278bb85933b3cb2b2c866698fdc6acc16d7facc06d7cde25",
+    "prefix_head": [
+      "gen2-saved-ae35c8c8db0f410696e3149d43785f17",
+      "5ec617b88da1f56cfa506ee2dd4543f6120edb58fe45e32014bf47800ddd0e3f"
+    ],
+    "final_head": [
+      "gen2-saved-999d766ac1bb42f287c705f45baf63a1",
+      "182bc7493e8d1372151203acb3cbf60c349472675b6967232187beb1a12b88c1"
+    ],
+    "final_revisions": 224
+  }
+}

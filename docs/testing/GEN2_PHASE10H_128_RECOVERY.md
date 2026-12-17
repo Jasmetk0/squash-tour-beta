@@ -42,3 +42,47 @@ checkpoint is `gen2-saved-ac504cac860440d798847a4cb1f1a8bf`, root
 `bf231d9c9ac2ebbb7cb9be1166d5ce6e0156aefe75e72ebedc53f81768793b95`,
 149 Saved revisions and 38,936,576 SQLite bytes. This checkpoint is not
 yet a third played year or an independent full-history replay.
+
+## Three complete played seasons and exact cold continuity
+
+The actual generated sports path finished **three W52 seasons**, 24 signed
+editions and **237 unique real matches** (79 per season). No edition crossed
+a season boundary: the cross-week qualifications and Main draws remained
+within their season. Each fresh process reopened the exact authenticated
+boundary and reproduced sporting state and the correct year-specific ranking.
+At S4 W1 all contributions from the first two seasons had expired; 87
+current season contributions remained, including the actual final
+week's draw results.
+
+| Clean boundary | Played matches so far | Saved revisions | SQLite bytes |
+|---|---:|---:|---:|
+| S2 W1 | 79 | 75 | 19,243,008 |
+| S3 W1 after recovery | 158 | 150 | 39,206,912 |
+| S4 W1 | 237 | 224 | 59,383,808 |
+
+The final head was `gen2-saved-999d766ac1bb42f287c705f45baf63a1`, root
+`182bc7493e8d1372151203acb3cbf60c349472675b6967232187beb1a12b88c1`;
+SQLite SHA-256 `b8c4c053b7f9efcfd7ccb699992b983a09d4ee3ecb258b6fa5eb11b583e71ec4`.
+The original pre-recovery SQLite, WAL and SHM were individually rehashed
+unchanged. A distinct read-only SQLite copy of the clean S4 boundary
+passed quick_check and found that all 93 revision IDs, roots and raw
+header SHA-256 values from the WAL-aware original checkpoint were
+identical, in order (aggregate
+`937d5ce7bacac969278bb85933b3cb2b2c866698fdc6acc16d7facc06d7cde25`).
+The preserved original draft had two journal commands, both applied
+through the standard Save, and the final career had no draft rows.
+
+During the initial uninterrupted observation before the execution job
+ended, S1 W52 Saved → S2 W1 published and cold-verified took 50.363 s;
+the equivalent end-of-season interval on the recovery copy was 75.765 s
+at S2 and 89.489 s at S3. These intervals include normal annual transition
+and verification as well as fresh processes and varying host activity;
+they are not pure restart or isolated history-CPU benchmarks.
+
+## Full independent replay
+
+An independent process replayed **270 exact commands across 223 successor
+revisions** from the original parentless revision, with no anchor. The
+final Saved head and SQLite checksum stayed identical. The audit and final
+read-only checks took 131.311 s after S4 W1 was cold verified. Full machine
+receipts: [128-player recovery and three seasons](evidence/gen2-phase10h-128-three-season-recovery-20261217.json).

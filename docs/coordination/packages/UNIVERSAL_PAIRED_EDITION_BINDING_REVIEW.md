@@ -49,7 +49,7 @@ The six common geometry/award pairs are candidates for **same immutable shape an
 
 ## 3. Sixteen phase-level binding dossiers, references only
 
-These are materialization review tickets, not approved W52 conversion proposals or new source records. Resolve each named component against the exact existing [crosswalk source link](ATP_GEN2_RESEARCH_CROSSWALK.md#b-20242025-edition-crosswalk), selection clock and Master; link the actual authorized immutable component revisions in a private/cleared proposal only. The table contains no historical point values, raw seat counts or additional source calendar data.
+These are materialization review tickets, not approved W52 conversion proposals or new source records. Resolve each named component against the exact existing [crosswalk source link](ATP_GEN2_RESEARCH_CROSSWALK.md#b-modern-pilot-exact-edition-crosswalk-127-unique-ids), selection clock and Master; link the actual authorized immutable component revisions in a private/cleared proposal only. The table contains no historical point values, raw seat counts or additional source calendar data.
 
 Legend: E = research entry gate; ref = installed sporting reference only, GS = separate research evidence only, none = no installed profile in the 23-reference input. Every row still needs exact edition approval, rights, compatible stage-slot projection, frozen ranking/award policy and native acceptance. Qualified E is not complete.
 

@@ -91,6 +91,9 @@ class CompositionCase:
             }],
         }
 
+    def _check_preview_edition(self, admitted):
+        assert admitted["edition_id"] == self.edition_id
+
     def create(self, directory, *, confirm_changed_source=False):
         scenario = self.scenario
         path, source = directory / "career.sqlite", directory / "neutral-edition.json"
@@ -106,7 +109,7 @@ class CompositionCase:
         )
         preview = run_cli(*command)
         assert preview["preview_only"] and not any(directory.glob("career.sqlite*"))
-        assert preview["edition_package"]["edition_id"] == self.edition_id
+        self._check_preview_edition(preview["edition_package"])
         assert preview["edition_package"]["package_id"] == doc["package_id"]
         if confirm_changed_source:
             doc["entities"][0]["payload"]["seed"] += 1
@@ -152,6 +155,67 @@ class PaddedCompositionCase(CompositionCase):
         entity["payload"]["announcement_week"]["week"] = self.play_week - 1
         return doc
 
+
+@dataclass(frozen=True)
+class PaddedPairCase(PaddedCompositionCase):
+    """Reusable synthetic 40-match simultaneous-slot acceptance/load case."""
+
+    population: int = 80
+    play_week: int = 4
+
+    @property
+    def edition_ids(self):
+        return self.edition_id + "-alpha", self.edition_id + "-beta"
+
+    def category(self):
+        scope = "native_qmain_padded_pair.v1"
+        source = super().category()
+        entities = []
+        for ordinal, eid in enumerate(self.edition_ids):
+            member = PaddedCompositionCase(
+                eid, population=self.population, width=self.width, offset=self.offset, play_week=self.play_week,
+            ).category()["entities"][0]
+            member["scope"] = scope
+            member["payload"]["seed"] += ordinal
+            entities.append(member)
+        return {**source, "explicit_scope": [scope], "entities": entities}
+
+    def _check_preview_edition(self, admitted):
+        assert admitted["schema_version"] == "native_qmain_padded_pair_source.v1"
+        assert tuple(e["edition_id"] for e in admitted["editions"]) == self.edition_ids
+
+    def intent(self, event, players):
+        return {"schema_version": "native_qmain_adoption.v4", "edition_id": event, "player_ids": players}
+
+    def review_fields(self, view):
+        assert view["state"]["week"]["week"] == self.play_week - 2
+        players = published_professionals(view)
+        assert len(players) >= 2 * self.entrants
+        return {eid: players[i * self.entrants:(i + 1) * self.entrants] for i, eid in enumerate(self.edition_ids)}
+
+    def approve(self, tour):
+        fields = self.review_fields(tour.view())
+        for eid, entrants in fields.items():
+            tour.step("create-edition", f"approve-{eid}", data=self.intent(eid, entrants))
+            tour.save()
+        return fields
+
+    def play(self, tour, *, first_slot=1, last_slot=6):
+        """Play full physical slots through the actual Tour entry point."""
+        counts = (*self.rounds[0], *self.rounds[1])
+        frozen = {}
+        for slot in range(first_slot, last_slot + 1):
+            view = tour.view()
+            assert view["state"]["week"]["week"] == self.play_week
+            due = view["next_slot"]
+            assert due["number"] == slot and not due["conflicts"]
+            matches = due["matches"]
+            assert len(matches) == len(self.edition_ids) * counts[slot - 1]
+            assert all(sum(m["edition_id"] == eid for m in matches) == counts[slot - 1] for eid in self.edition_ids)
+            done = tour.step("next-slot", f"padded-pair-slot-{slot}")
+            assert set(done["match_ids"]) == {m["match_id"] for m in matches}
+            frozen[slot] = tuple(matches)
+        return frozen
 
 def published_professionals(view):
     """Eligible candidates come from the actual current published ranking."""

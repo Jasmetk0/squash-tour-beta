@@ -84,3 +84,60 @@ def test_preserves_previous_admission_hash_and_plays_second_managed_draw(tmp_pat
     result = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
     assert result["anchor"] == "not-used" and result["steps"] == 10
     assert result["head"] == published["saved_head_revision_id"]
+
+
+def test_padded_profile_is_a_managed_playable_career_with_paginated_official_history(tmp_path):
+    root = tmp_path / "owned"
+    with serve_managed(root) as (client, _, __):
+        cap = call(client, "GET", "/admin/gen2/capabilities", 200).json()
+        profile = next(p for p in cap["profiles"] if p["id"] == "synthetic-w52-padded-qmain-v1")
+        assert profile["entry_count"] == 21 and profile["adoption_schema"] == "native_qmain_adoption.v4"
+        run = create(client, "Čtyři kvalifikační sekce", profile["id"], "versioned-padded-profile")
+        url = route(run, "calendar-tour")
+        event = profile["edition_id"]
+        _operate(client, url, "w2", "transition")
+        saved = _save(client, url)
+        entrants = published_professionals(saved)[:profile["entry_count"]]
+        assert len(entrants) == 21
+        _operate(client, url, "padded-draw-review", "create-edition", data={
+            "schema_version": profile["adoption_schema"], "edition_id": event, "player_ids": entrants,
+        })
+        _save(client, url)
+        for week in (3, 4):
+            _operate(client, url, f"w{week}", "transition")
+            _save(client, url)
+        for slot, expected in enumerate((4, 4), 1):
+            played = _operate(client, url, f"slot-{slot}", "next-slot")
+            assert played["slot"] == slot and len(played["match_ids"]) == expected
+        q_saved = _save(client, url)
+        assert q_saved["next_slot"]["number"] == 3
+
+    with serve_managed(root) as (client, _, __):
+        same = call(client, "GET", url, 200).json()
+        assert same == {**q_saved, "draft_version": 0}
+        for slot, expected in enumerate((5, 4, 2, 1), 3):
+            played = _operate(client, url, f"slot-{slot}", "next-slot")
+            assert played["slot"] == slot and len(played["match_ids"]) == expected
+        _save(client, url)
+        _operate(client, url, "confirmed-padded-result", "confirm-result", edition_id=event)
+        _save(client, url)
+        _operate(client, url, "w5", "transition")
+        state = _save(client, url)
+        evidence = state["edition_evidence"][event]
+        assert len(evidence["matches"]) == 20
+        assert all(m["rally_count"] for m in evidence["matches"])
+        qualifiers = {m["winner_player_id"] for m in evidence["matches"] if m["slot"] == 2}
+        main = {m[key] for m in evidence["matches"] if m["slot"] > 2 for key in ("player_a_id", "player_b_id")}
+        assert len(qualifiers) == 4 and len(main) == 13 and qualifiers <= main
+        history = f"{url}/saved-revisions/{state['saved_head_revision_id']}/ranking"
+        first = call(client, "GET", history, 200).json()
+        second = call(client, "GET", history + "?offset=30", 200).json()
+        actual = state["state"]["rankings"][-1]
+        assert first["next_offset"] == 30 and first["total_rows"] == second["total_rows"] == 40
+        assert second["next_offset"] is None and first["ranking_fingerprint"] == second["ranking_fingerprint"]
+        assert [(r["player_id"], r["points"]) for r in (*first["rows"], *second["rows"])] == [
+            (r["player_id"], r["points"]) for r in actual["rows"]
+        ]
+    (database,) = root.rglob("career.sqlite")
+    receipt = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
+    assert receipt["anchor"] == "not-used" and receipt["head"] == state["saved_head_revision_id"]

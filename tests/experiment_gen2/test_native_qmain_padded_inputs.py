@@ -6,7 +6,9 @@ import json
 
 import pytest
 
-from beta_engine.domain.tournaments.fax_reference_bracket_topology import build_configured_qmain_topology
+from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
+    build_configured_qmain_topology,
+)
 from beta_engine.experiment_gen2.native_qmain import (
     ConfiguredNativeQMainSpec,
     PaddedNativeQMainSpec,
@@ -80,3 +82,49 @@ def test_legacy_source_kind_and_adoption_cannot_silently_acquire_padded_geometry
         _read_adoption(spec, {**intent, "player_ids": [*players, "foreign"]})
     with pytest.raises(ValueError, match="distinct owned professional players"):
         _read_adoption(spec, {**intent, "player_ids": [players[1], *players[1:]]})
+
+
+def _read_pair(doc):
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.domain.run_packages import CanonicalPackageDocument
+    from beta_engine.experiment_gen2.native_creation import _read_edition_document
+
+    package = CanonicalPackageDocument.model_validate_json(json.dumps(doc))
+    clock = RunCalendar.from_metadata(doc["entities"][0]["payload"]["week"]["calendar"])
+    return _read_edition_document(package.entities, clock, package.explicit_scope)
+
+
+def test_padded_pair_has_two_exact_members_and_separately_reviewed_scope():
+    from beta_engine.experiment_gen2.native_qmain import NativeQMainPaddedPair
+    from tests.support.gen2_native_qmain import PaddedPairCase
+
+    case = PaddedPairCase("synthetic-exact-pair")
+    doc = case.category()
+    pair = _read_pair(doc)
+    assert isinstance(pair, NativeQMainPaddedPair)
+    assert pair.population == 42 and pair.review_week.week == 2
+    assert tuple(spec.edition_id for spec in pair.editions) == case.edition_ids
+    assert pair.editions[0].fingerprint != pair.editions[1].fingerprint
+    for entity in doc["entities"]:
+        entity["scope"] = "native_qmain_edition"
+    doc["explicit_scope"] = ["native_qmain_edition"]
+    with pytest.raises(ValueError, match="two configured same-week W52 4/4/1 Editions"):
+        _read_pair(doc)
+
+
+@pytest.mark.parametrize(("damage", "reason"), [
+    ("partial", "padded Q/Main Package requires exactly two owned Editions"),
+    ("plan-slot-shift", "exactly matching play and review weeks/slots"),
+    ("wrong-clock", "two configured same-week W52 13/12/4 Editions"),
+])
+def test_padded_pair_does_not_widen_shape_clock_or_matching_slots(damage, reason):
+    from tests.support.gen2_native_qmain import PaddedPairCase
+
+    case = PaddedPairCase("synthetic-invalid-pair", width=61 if damage == "wrong-clock" else 52)
+    doc = case.category()
+    if damage == "partial":
+        doc["entities"].pop()
+    if damage == "plan-slot-shift":
+        doc["entities"][-1]["payload"]["main_slots"][-1] += 1
+    with pytest.raises(ValueError, match=reason):
+        _read_pair(doc)

@@ -66,6 +66,7 @@ EDITION_SCOPE = "native_tour_edition"
 EDITION_SCOPES = (
     (EDITION_SCOPE,), (native_qmain.SCOPE,), (native_qmain.MIXED_SCOPE,),
     (native_qmain.MIXED_GEOMETRY_SCOPE,), (native_qmain.MIXED_CAMPAIGN_SCOPE,),
+    (native_qmain.PADDED_PAIR_SCOPE,),
 )
 
 
@@ -134,7 +135,7 @@ def _snapshot(documents, run_id, branch_id):
 
 def _read_edition(entity, clock):
     if entity.scope in (native_qmain.SCOPE, native_qmain.MIXED_SCOPE, native_qmain.MIXED_GEOMETRY_SCOPE,
-                        native_qmain.MIXED_CAMPAIGN_SCOPE):
+                        native_qmain.MIXED_CAMPAIGN_SCOPE, native_qmain.PADDED_PAIR_SCOPE):
         if entity.entity_kind == native_qmain.KIND and entity.entity_schema_version == 1:
             model = native_qmain.NativeQMainSpec
         elif entity.entity_kind == native_qmain.KIND_V2 and entity.entity_schema_version == 2:
@@ -171,6 +172,14 @@ def _read_edition(entity, clock):
 def _read_edition_document(entities, clock, scope):
     if any((entity.scope,) != scope for entity in entities):
         raise ValueError("Native Edition Package requires the exact matching entity scope")
+    if scope == (native_qmain.PADDED_PAIR_SCOPE,):
+        if len(entities) != 2:
+            raise ValueError("Native padded Q/Main Package requires exactly two owned Editions")
+        editions = tuple(sorted(
+            (_read_edition(entity, clock) for entity in entities),
+            key=lambda edition: edition.edition_id,
+        ))
+        return native_qmain.NativeQMainPaddedPair(editions)
     if scope in ((native_qmain.MIXED_SCOPE,), (native_qmain.MIXED_GEOMETRY_SCOPE,)):
         if len(entities) != 2:
             raise ValueError("Native mixed Q/Main Package requires exactly two owned Editions")
@@ -236,7 +245,9 @@ def _edition_evidence(package, edition):
             ],
         }
     if isinstance(edition, native_qmain.NativeQMainPair):
-        if isinstance(edition, native_qmain.NativeQMainMixedGeometryPair):
+        if isinstance(edition, native_qmain.NativeQMainPaddedPair):
+            schema = "native_qmain_padded_pair_source.v1"
+        elif isinstance(edition, native_qmain.NativeQMainMixedGeometryPair):
             schema = "native_qmain_mixed_geometry_pair_source.v1"
         elif isinstance(edition, native_qmain.NativeQMainMixedPair):
             schema = "native_qmain_mixed_pair_source.v1"

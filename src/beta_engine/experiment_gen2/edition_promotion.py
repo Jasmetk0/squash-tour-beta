@@ -102,6 +102,14 @@ def _announced(state, spec):
                for transition in state.transitions)
 
 
+def linked_draft(runtime, *, source):
+    """Cold validation can require the private review as well as the Tour marker."""
+    text = runtime.comp_texts.get(edition_drafts.KEY)
+    if source is None or text is None:
+        return None
+    return edition_drafts._book(runtime, text).drafts.get(source[2].edition_id)
+
+
 def inspect(runtime, working, saved):
     if (source := source_for(runtime)) is None:
         return None
@@ -231,13 +239,15 @@ def reviewed_entry(runtime, spec, scheduled):
     return scheduled.draft_promotion
 
 
-def verify_scheduled(runtime, authority, pilot, chain):
+def verify_scheduled(runtime, authority, *, source, current_draft, chain):
     """Authenticate proof against the original Saved Draft and ordinary Tour receipt."""
     proof = authority.draft_promotion
-    source = source_for(runtime, pilot)
     revision = next((h for rid, _, h in chain if rid == proof.saved_head), None)
     blob = revision["components"].get(edition_drafts.KEY) if revision else None
-    if source is None or blob is None or proof.source_fingerprint != source[1]:
+    if (
+        source is None or blob is None or proof.source_fingerprint != source[1]
+        or not matches_source(current_draft, source) or _digest(current_draft) != proof.draft_digest
+    ):
         raise G2IntegrityError("Scheduled Edition lacks an owned Saved Draft and reviewed Package")
     spec = source[2]
     book = edition_drafts._book(runtime, runtime.store.get_blob(blob))
@@ -252,7 +262,7 @@ def verify_scheduled(runtime, authority, pilot, chain):
     receipt = receipt or runtime.history_receipt(proof.command_id)
     command = receipt.request.get("command", {}) if receipt is not None else {}
     if (
-        receipt is None or command.get("expected_saved_head") != proof.saved_head
+        receipt is None or not isinstance(command, dict) or command.get("expected_saved_head") != proof.saved_head
         or command.get("command_id") != proof.command_id or command.get("action") != "create-edition"
         or command.get("edition_id") is not None or receipt.request.get("explicit_confirmation") is not True
         or command.get("data") != {"schema_version": SCHEMA, "edition_id": spec.edition_id,

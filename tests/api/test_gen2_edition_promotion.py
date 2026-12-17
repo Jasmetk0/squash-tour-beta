@@ -113,3 +113,18 @@ def test_promote_only_complete_saved_source_then_announce_enter_and_play(tmp_pat
     assert header(career, incomplete_id)["components"]["native_edition_drafts"] != header(
         career, complete_id,
     )["components"]["native_edition_drafts"]
+    if case.main == 8:
+        # Restore an incomplete pre-announcement ancestor on an independent
+        # pointer; the completed/announced parent stays exactly as played.
+        pointer = "phase10f-promotion-restore"
+        career.fork(branch=pointer, revision="fork-promoted-candidate")
+        with career.serve(branch=pointer) as alternative:
+            alternative.restore(incomplete_id)
+            historical = draft_view(alternative)
+            assert historical["promotion"]["state"] == "draft_needs_correction"
+            assert "archived_review" not in historical["saved"][0]
+            assert not alternative.view()["state"]["editions"]
+        assert career.audit(branch=pointer)["steps"] == 13
+        with career.serve() as original:
+            assert original.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
+            assert original.view()["edition_evidence"][edition] == final["edition_evidence"][edition]

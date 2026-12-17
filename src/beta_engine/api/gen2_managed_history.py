@@ -8,6 +8,7 @@ from beta_engine.api.gen2_admin import _consistent_history
 from beta_engine.application.calendar_tour_evidence import project_edition
 from beta_engine.application.calendar_tour_season_summary import (
     completed_season_indices,
+    native_tour_identities,
     saved_final_closure,
 )
 from beta_engine.domain.rankings.calendar_official import (
@@ -117,7 +118,13 @@ def _ranking_at(probe, ordinal):
 
 
 def _names(probe):
-    return {player.player_id: player.name for player in probe.world.players}
+    return {pid: player.name for pid, player in native_tour_identities(probe.signed, probe.world).items()}
+
+
+def _player_ids(probe, names):
+    # A signed lifecycle/checkpoint player without a frozen display name is
+    # still an actual identity. Never substitute a later-version name.
+    return sorted(names.keys() | {p.player_id for p in probe.cp.players})
 
 
 def saved_ranking(runtime, target_id, *, ordinal=None, offset=0, limit=MAX_ROWS):
@@ -173,8 +180,9 @@ def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=
             source = completed_season_indices(view, saved_final_closure(probe.payload, probe.pointer_id))
             project_row = lambda it: {"season_index": it}
         elif kind == "players":
-            source = probe.world.players
-            project_row = lambda it: {"player_id": it.player_id, "display_name": it.name}
+            names = _names(probe)
+            source = _player_ids(probe, names)
+            project_row = lambda it: {"player_id": it, "display_name": names.get(it)}
         elif kind == "publications":
             source = _rankings(probe)
             def project_row(it):
@@ -182,7 +190,7 @@ def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=
                 return {"ordinal": probe.clock.ordinal(snapshot.week.season_index, snapshot.week.week), "season_index": snapshot.week.season_index,
                         "week": snapshot.week.week, "fingerprint": snapshot.fingerprint}
         elif kind == "player-rankings":
-            if player_id not in _names(probe) and not any(r.player_id == player_id for r in probe.signed.rankings[-1].rows):
+            if player_id not in _player_ids(probe, _names(probe)):
                 raise ValueError("Player is unavailable at this Saved position")
             source = list(reversed(_rankings(probe)))
 

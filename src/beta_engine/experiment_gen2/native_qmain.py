@@ -39,6 +39,7 @@ SCOPE = "native_qmain_edition"
 MIXED_SCOPE = "native_qmain_mixed_pair.v1"
 MIXED_CAMPAIGN_SCOPE = "native_qmain_mixed_campaign.v1"
 MIXED_GEOMETRY_SCOPE = "native_qmain_mixed_geometry_pair.v1"
+PADDED_PAIR_SCOPE = "native_qmain_padded_pair.v1"
 KIND = "native_qmain_edition.v1"
 ADOPT = "native_qmain_adoption.v1"
 KIND_V2 = "native_qmain_edition.v2"
@@ -200,16 +201,20 @@ class NativeQMainPair:
 
     configured: ClassVar[bool] = True
     cross_week: ClassVar[bool] = False
+    member_kind: ClassVar[str] = KIND_V2
+    member_geometry: ClassVar[tuple[int, int, int]] = (4, 4, 1)
     editions: tuple[ConfiguredNativeQMainSpec, ...]
 
     def __post_init__(self):
         if len(self.editions) != 2 or any(
-            edition.schema_version != KIND_V2
-            or (edition.shape.main_entrants, edition.shape.qualification_entrants, edition.shape.qualifier_spots) != (4, 4, 1)
+            edition.schema_version != self.member_kind
+            or (edition.shape.main_entrants, edition.shape.qualification_entrants, edition.shape.qualifier_spots)
+            != self.member_geometry
             or edition.week.calendar.weeks_per_year != 52
             for edition in self.editions
         ):
-            raise ValueError("A native Q/Main pair needs exactly two configured same-week W52 4/4/1 Editions")
+            shape = "/".join(map(str, self.member_geometry))
+            raise ValueError(f"A native Q/Main pair needs exactly two configured same-week W52 {shape} Editions")
         a, b = self.editions
         if (
             a.edition_id >= b.edition_id
@@ -230,6 +235,14 @@ class NativeQMainPair:
     @property
     def population(self):
         return sum(edition.shape.population for edition in self.editions)
+
+
+@dataclass(frozen=True, slots=True)
+class NativeQMainPaddedPair(NativeQMainPair):
+    """Two v4 sources may share one W52 week only through this explicit owner."""
+
+    member_kind: ClassVar[str] = PADDED_KIND
+    member_geometry: ClassVar[tuple[int, int, int]] = (13, 12, 4)
 
 
 @dataclass(frozen=True, slots=True)
@@ -483,17 +496,14 @@ def is_adoption(command):
     )
 
 
-def _authorities(runtime, pilot):
+def _authorities(runtime, pilot, *, promotion_source=None, linked=False):
     active = runtime.state.editions
-    if not isinstance(pilot, (NativeQMainTwoSeason, *QMAIN_MIXED_COMPOSITIONS)):
-        from beta_engine.experiment_gen2.edition_promotion import source_for
-
-        source = source_for(runtime, pilot)
-        if source is not None and runtime.state.week.ordinal > source[2].week.ordinal and not any(
-            row.edition.edition_id == source[2].edition_id for row in active
+    if not isinstance(pilot, (NativeQMainTwoSeason, NativeQMainPaddedPair, *QMAIN_MIXED_COMPOSITIONS)):
+        if promotion_source is not None and runtime.state.week.ordinal > promotion_source[2].week.ordinal and not any(
+            row.edition.edition_id == promotion_source[2].edition_id for row in active
         ):
-            historical = runtime.history_edition(source[2].edition_id)
-            if historical is not None and historical.draft_promotion is not None:
+            historical = runtime.history_edition(promotion_source[2].edition_id)
+            if historical is not None and (linked or historical.draft_promotion is not None):
                 return (*active, historical)
         return active
     active_ids = {authority.edition.edition_id for authority in active}
@@ -517,12 +527,16 @@ def _authorities(runtime, pilot):
 
 def verify_live_sources(runtime, pilot, chain):
     """Check signed bindings against the same immutable owner/package."""
-    from beta_engine.experiment_gen2.edition_promotion import verify_scheduled
+    from beta_engine.experiment_gen2.edition_promotion import linked_draft, source_for, verify_scheduled
 
+    source = source_for(runtime, pilot)
+    current_draft = linked_draft(runtime, source=source)
     group_evidence = {}
-    for authority in _authorities(runtime, pilot):
+    for authority in _authorities(runtime, pilot, promotion_source=source, linked=current_draft is not None):
         if authority.draft_promotion is not None:
-            verify_scheduled(runtime, authority, pilot, chain)
+            verify_scheduled(runtime, authority, source=source, current_draft=current_draft, chain=chain)
+        elif current_draft is not None and current_draft.edition_id == authority.edition.edition_id:
+            raise G2IntegrityError("Linked native Edition is missing its Saved scheduling proof")
         binding = authority.canonical_binding
         if binding is None or binding.schema_version not in NATIVE_QMAIN_BINDINGS:
             if isinstance(pilot, QMAIN_COMPOSITIONS):

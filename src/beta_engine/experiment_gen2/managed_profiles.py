@@ -31,6 +31,7 @@ from beta_engine.experiment_gen2.native_empty import create_empty
 MANUAL = "manual-v1"
 TOUR = "synthetic-w52-w4-v1"
 SECOND_DRAW = "synthetic-w52-two-round-q-v1"
+PADDED_DRAW = "synthetic-w52-padded-qmain-v1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,6 +49,7 @@ class ReviewedTourProfile:
     geometry: tuple[int, int, int]  # main entrants, qualifying entrants, qualifiers
     point_table: tuple[tuple[str, int], ...]
     main_seed_count: int | None = None
+    input_version: int = 2
 
     @property
     def generation(self):
@@ -56,9 +58,11 @@ class ReviewedTourProfile:
         )
 
     def capability(self):
+        if self.input_version not in (2, 4):
+            raise ValueError("Unreviewed managed native format")
         main, qualifying, winners = self.geometry
         return {"id": self.key, "kind": "tour", "label": self.label, "edition_id": self.edition_id,
-                "entry_count": main + qualifying - winners, "adoption_schema": "native_qmain_adoption.v2",
+                "entry_count": main + qualifying - winners, "adoption_schema": f"native_qmain_adoption.v{self.input_version}",
                 "profile_schema": "managed_tour_profile.v1", "source_fingerprint": package(self).source_fingerprint}
 
 
@@ -74,13 +78,20 @@ REVIEWED = {
         "synthetic-neutral-w52-two-round-q", RunCalendar(52, 1, 2030, 2),
         16, 802, (1, 2), (3, 4), (4, 4, 1), (*COMMON_POINTS, ("qualification_semifinal", 1)), 1,
     ),
+    PADDED_DRAW: ReviewedTourProfile(
+        PADDED_DRAW, "Synthetic W52 · 13-player main draw and four qualifying sections",
+        "synthetic-neutral-w52-padded", RunCalendar(52, 1, 2030, 2),
+        40, 802, (1, 2), (3, 4, 5, 6), (13, 12, 4),
+        (*COMMON_POINTS, ("qualification_semifinal", 1), ("quarterfinal", 15), ("round_of_16", 8)),
+        main_seed_count=4, input_version=4,
+    ),
 }
 
 
 def package(profile=None):
     if profile is None:
         profile = REVIEWED[TOUR]
-    kind = "native_qmain_edition.v2"
+    kind = f"native_qmain_edition.v{profile.input_version}"
     scope = "native_qmain_edition"
     calendar = profile.clock.to_metadata()
     edition_id = profile.edition_id
@@ -95,7 +106,7 @@ def package(profile=None):
         "explicit_scope": [scope],
         "entities": [{
             "source_entity_id": edition_id, "entity_kind": kind,
-            "entity_schema_version": 2, "scope": scope,
+            "entity_schema_version": profile.input_version, "scope": scope,
             "payload": {
                 "schema_version": kind, "edition_id": edition_id, "name": f"Generated {edition_id}",
                 "week": {"calendar": calendar, "season_index": 0, "week": 4},

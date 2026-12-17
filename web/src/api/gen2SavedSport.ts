@@ -28,7 +28,7 @@ function path(view: TourView, row: ManagedSavedRow, leaf: string) {
 }
 
 const checks: Record<SportKind, (row: Record<string, unknown>) => boolean> = {
-  players: r => string(r.player_id) && string(r.display_name),
+  players: r => string(r.player_id) && name(r.display_name),
   seasons: r => int(r.season_index),
   editions: r => string(r.edition_id) && string(r.name) && int(r.season_index) && int(r.week, 1)
     && typeof r.confirmed === 'boolean',

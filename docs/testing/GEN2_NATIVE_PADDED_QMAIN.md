@@ -31,7 +31,12 @@ from origin, without an anchor, and separate inspection of the complete
 Master §6.8 forbids one Edition crossing the season boundary. The
 separate CLI negative rejects S1 W52 Qualification + S2 W1 Main
 before a career database is created. This does not forbid S1 W52 play
-from appearing in the first Official ranking of S2.
+from appearing in the first Official ranking of S2. A separate six-match
+case uses a W52 calendar starting at Year Week 2: Qualification plays
+in Season Week 51 / Year Week 52, then Main plays in Season Week 52 /
+the next calendar Year's Week 1. Both phases remain in S1; the points
+first count in S2 W1. It cold-opens from the Q Save and again after
+publication, and independently replays all 58 commands from origin.
 
 ```bash
 PYTHONPATH=src:. python -m pytest -q \
@@ -42,3 +47,27 @@ PYTHONPATH=src:. python -m pytest -q \
 This is a neutral synthetic Package fixture and a native CLI/HTTP proof,
 not browser package discovery, arbitrary bracket admission or product
 acceptance for a historical Package.
+
+## Two separately approved Editions in the same week
+
+The new explicit Category scope `native_qmain_padded_pair.v1` admits exactly
+two of these v4 Editions in the same W52 review, announcement and play
+weeks with identical physical round-slot schedules. Earlier Category
+scopes do not accept this pair. Each Edition's 21 professionals are
+approved separately from a distinct exact Saved base; both approvals
+are mandatory and simultaneous fields cannot share players. Both source
+bindings and receipts remain authenticated after compaction.
+
+The loopback fixture plays eight, eight, ten, eight, four and two actual
+matches across the six original Global Slots. It cold-opens after the Q
+Save, checks the 40 complete Match records, confirms both Editions and
+publishes points from both disjoint fields in one Official ranking. There is one unchanged pre-slot
+checkpoint across each group of simultaneous matches. Full anchor-free
+replay checks 14 commands. Test fixture `PaddedPairCase` also provides
+reusable creation, Saved approval and slot-play helpers with a default
+80-player synthetic pool, at least 42 distinct active professionals, and
+an explicit `play_week`.
+
+```bash
+PYTHONPATH=src:. python -m pytest -q tests/api/test_gen2_native_qmain_padded_pair.py
+```

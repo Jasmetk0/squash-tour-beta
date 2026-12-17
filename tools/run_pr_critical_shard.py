@@ -142,6 +142,7 @@ class CriticalPartition:
         self.measured = measured
         self.selection_size = None
         self.partition_counts: list[int] = []
+        self.allocation: tuple[set[str], ...] = ()
 
     @pytest.hookimpl(tryfirst=True)
     def pytest_collection_finish(self, session: pytest.Session) -> None:
@@ -154,6 +155,7 @@ class CriticalPartition:
             raise RuntimeError("The partition plan does not cover the critical selection")
         self.selection_size = len(session.items)
         self.partition_counts = totals
+        self.allocation = allocation
         print(f"Critical selection: {self.selection_size}; partition counts: {json.dumps(totals)}")
         if not self.audit:
             apply_partition(session, allocation[self.partition])
@@ -176,7 +178,22 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--github-output", type=Path, help="write the non-empty matrix in audit mode")
     parser.add_argument("--telemetry-dir", type=Path, help="write pytest timing JSON and JSONL")
     parser.add_argument("--legacy-weights", action="store_true", help="use pre-experiment shard weights")
+    parser.add_argument("--write-scoped-plan", type=Path, help="opt-in: save a verified audit plan")
+    parser.add_argument("--read-scoped-plan", type=Path, help="opt-in: execute the exact audited partition")
+    parser.add_argument("--scoped-plan-sha256", help="expected checksum from the successful planner")
+    parser.add_argument("--scoped-plan-producer-attempt", help="explicit attempt of the successful Actions planner")
+    parser.add_argument("--scoped-collect-only", action="store_true", help="measure scoped discovery, not execution")
     args = parser.parse_args()
+    if args.write_scoped_plan and (not args.audit or args.read_scoped_plan):
+        parser.error("--write-scoped-plan requires --audit and cannot consume a plan")
+    if bool(args.read_scoped_plan) != bool(args.scoped_plan_sha256) or (args.read_scoped_plan and args.audit):
+        parser.error("--read-scoped-plan requires its checksum and cannot run in audit mode")
+    if args.scoped_plan_producer_attempt is not None and not args.read_scoped_plan:
+        parser.error("--scoped-plan-producer-attempt requires a scoped plan")
+    if args.scoped_collect_only and (not args.read_scoped_plan or args.telemetry_dir):
+        parser.error("--scoped-collect-only requires a scoped plan and cannot emit execution telemetry")
+    if args.legacy_weights and (args.read_scoped_plan or args.write_scoped_plan):
+        parser.error("scoped plans require the current measured weights")
     if args.github_output and not args.audit:
         parser.error("--github-output requires --audit")
     if not 0 <= args.partition < args.partitions:
@@ -203,10 +220,30 @@ def main() -> int:
     plugin = CriticalPartition(
         partition=args.partition, partitions=args.partitions, audit=args.audit, measured=measured,
     )
+    plugins = [plugin]
+    modules = []
+    prepare = None
+    if args.write_scoped_plan or args.read_scoped_plan:
+        import fast_ci_scoped_plan as scoped
+
+        identity = scoped.context()
+        if args.write_scoped_plan:
+            prepare = scoped.PrepareScopedPlan(plugin, identity)
+            plugins.append(prepare)
+        else:
+            plan = scoped.read_plan(args.read_scoped_plan, args.scoped_plan_sha256,
+                                    identity=identity, partitions=args.partitions,
+                                    tracked=scoped.tracked_modules(),
+                                    producer_attempt=args.scoped_plan_producer_attempt)
+            partition = scoped.ScopedPartition(plan, args.partition)
+            modules = partition.modules
+            plugins = [partition]
     pytest_args = ["-o", "addopts=", "-m", "pr_critical", "--maxfail=1", "--durations=10"]
-    pytest_args.extend(("--collect-only", "-qq") if args.audit else ("-v",))
+    pytest_args.extend(("--collect-only", "-qq") if args.audit or args.scoped_collect_only else ("-v",))
+    if modules:
+        pytest_args.extend(("--", *modules))
     if args.telemetry_dir is None:
-        result = pytest.main(pytest_args, plugins=[plugin])
+        result = pytest.main(pytest_args, plugins=plugins)
     else:
         # The direct script puts tools/ on sys.path. Keep ordinary imports and
         # runs of the planner independent of optional telemetry.
@@ -216,7 +253,16 @@ def main() -> int:
             args.telemetry_dir, partition=args.partition, partitions=args.partitions,
             audit=args.audit,
         )
-        result = telemetry.run(pytest_args, plugins=[plugin])
+        result = telemetry.run(pytest_args, plugins=plugins)
+    if result == pytest.ExitCode.OK and args.read_scoped_plan:
+        if not partition.checked or scoped.context() != identity:
+            raise ValueError("Scoped run lost collection or environment evidence")
+    if result == pytest.ExitCode.OK and prepare is not None:
+        if prepare.result is None or scoped.context() != identity:
+            raise ValueError("Audit lost collection or environment evidence")
+        scoped.validate_plan(prepare.result, identity, args.partitions, scoped.tracked_modules())
+        checksum = scoped.write_plan(args.write_scoped_plan, prepare.result)
+        print(f"Scoped plan SHA-256: {checksum}")
     if result == pytest.ExitCode.OK and args.github_output:
         write_matrix(args.github_output, plugin.partition_counts)
     if result == pytest.ExitCode.NO_TESTS_COLLECTED and plugin.selection_size:

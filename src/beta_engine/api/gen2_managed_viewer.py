@@ -1,7 +1,11 @@
 """Saved public publication read transport for the isolated Managed Gen II pilot."""
 
 import re
+from collections import OrderedDict
 from contextlib import closing
+from dataclasses import dataclass
+from secrets import token_urlsafe
+from time import monotonic
 
 from beta_engine.api.gen2_managed_history import _names, _page
 from beta_engine.api.gen2_saved_entries import published_entries
@@ -17,10 +21,64 @@ _ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 _MAX_ROWS = 30
 _MAX_PUBLICATIONS = 10
 _MAX_PUBLICATION_SCAN = 128
+_PUBLICATION_SCAN_TOKEN = re.compile(r"[A-Za-z0-9_-]{32}")
+_PUBLICATION_SCAN_TTL = 600
+_MAX_PUBLICATION_SCAN_TOKENS = 128
 
 
 class ViewerUnavailable(ValueError):
     """The selected public view is not available on the supported Viewer Branch."""
+
+
+class ViewerContinuationExpired(ViewerUnavailable):
+    """A bounded read ticket can no longer resume this Saved Viewer view."""
+
+
+@dataclass(frozen=True, slots=True)
+class _ScanCursor:
+    scope: tuple[str, str, str, str]
+    offset: int
+    check_revision: str
+    check_position: tuple[int, str]
+    expires: float
+
+
+class RankingHistoryScans:
+    """Small per-app in-memory capability cache; never part of a Saved career."""
+
+    def __init__(self):
+        self._cursors: OrderedDict[str, _ScanCursor] = OrderedDict()
+
+    @staticmethod
+    def _scope(probe):
+        return probe.run_id, probe.pointer_id, probe.head_id, probe.head_root
+
+    def issue(self, probe, offset, revision_id, position):
+        now = monotonic()
+        for expired, cursor in tuple(self._cursors.items()):
+            if cursor.expires <= now:
+                del self._cursors[expired]
+        token = token_urlsafe(24)
+        while token in self._cursors:
+            token = token_urlsafe(24)
+        self._cursors[token] = _ScanCursor(
+            self._scope(probe), offset, revision_id, position, now + _PUBLICATION_SCAN_TTL,
+        )
+        while len(self._cursors) > _MAX_PUBLICATION_SCAN_TOKENS:
+            self._cursors.popitem(last=False)
+        return token
+
+    def resolve(self, probe, token):
+        cursor = self._cursors.get(token)
+        if cursor is None:
+            raise ViewerContinuationExpired("Viewer ranking history continuation expired")
+        if cursor.expires <= monotonic():
+            del self._cursors[token]
+            raise ViewerContinuationExpired("Viewer ranking history continuation expired")
+        if cursor.scope != self._scope(probe):
+            raise ViewerContinuationExpired("Viewer ranking history continuation expired")
+        self._cursors.move_to_end(token)
+        return cursor
 
 
 def _parse_options(params, *, entries):
@@ -55,18 +113,20 @@ def parse_ranking_options(params):
     return _parse_options(params, entries=False)
 
 
-def parse_ranking_history_options(params):
+def parse_ranking_history_options(params, *, continuation=None):
     allowed = {"revision_id", "before_revision_id", "limit"}
     if set(params) - allowed or any(len(params.getlist(key)) != 1 for key in params):
         raise ValueError("Invalid Viewer ranking history selectors")
     revision, before = params.get("revision_id"), params.get("before_revision_id")
     if (any(value is not None and not _ID.fullmatch(value) for value in (revision, before))
-            or (before is not None and revision is None)):
-        raise ValueError("A Viewer continuation must pin its Saved revision and publication")
+            or (before is not None and revision is None)
+            or (continuation is not None and (revision is None or before is not None
+                                               or not _PUBLICATION_SCAN_TOKEN.fullmatch(continuation)))):
+        raise ValueError("A Viewer continuation must pin its Saved revision")
     limit = params.get("limit", str(_MAX_PUBLICATIONS))
     if not re.fullmatch(r"[0-9]{1,2}", limit) or not 1 <= int(limit) <= _MAX_PUBLICATIONS:
         raise ValueError("Viewer ranking history page limit exceeded")
-    return {"revision_id": revision, "before_revision_id": before, "limit": int(limit)}
+    return {"revision_id": revision, "before_revision_id": before, "limit": int(limit), "continuation": continuation}
 
 
 def _entry_page(probe, edition_id, offset, limit):
@@ -206,8 +266,11 @@ def _publication_row(probe, revision, position):
     return {"revision_id": revision, "season_index": snapshot.week.season_index, "week": snapshot.week.week}
 
 
-def viewer_ranking_history(opened, *, revision_id=None, before_revision_id=None, limit=_MAX_PUBLICATIONS):
+def viewer_ranking_history(opened, *, revision_id=None, before_revision_id=None, limit=_MAX_PUBLICATIONS,
+                           continuation=None, scans=None):
     """Offer one canonical earliest Saved revision per actually published Week."""
+    if continuation is not None and (scans is None or revision_id is None or before_revision_id is not None):
+        raise ViewerContinuationExpired("Viewer ranking history continuation expired")
 
     def project(probe, active, anchor):
         # The authenticated chain supplied by _saved_view is newest-first and
@@ -222,7 +285,15 @@ def viewer_ranking_history(opened, *, revision_id=None, before_revision_id=None,
                 raise G2IntegrityError("Viewer ranking history is not monotone")
 
         i = anchor
-        if before_revision_id is not None:
+        if continuation is not None:
+            resume = scans.resolve(probe, continuation)
+            i = anchor + resume.offset
+            if resume.offset <= 0 or i >= len(active) or active[i][0] != resume.check_revision:
+                raise ViewerContinuationExpired("Viewer ranking history continuation expired")
+            following = at(i)
+            if following != resume.check_position:
+                raise G2IntegrityError("Viewer ranking scan proof no longer matches its Saved position")
+        elif before_revision_id is not None:
             i = next((j for j in range(anchor, len(active)) if active[j][0] == before_revision_id), None)
             if i is None:
                 raise ViewerUnavailable("Ranking continuation is outside this Saved view")
@@ -240,6 +311,7 @@ def viewer_ranking_history(opened, *, revision_id=None, before_revision_id=None,
             if probe.clock.ordinal(current.week.season_index, current.week.week) != following[0]:
                 raise G2IntegrityError("Viewer ranking anchor does not match its Saved Week")
 
+        start = i
         scanned, rows = (2 if before_revision_id is not None else 1), []
         while i < len(active):
             here = following
@@ -258,6 +330,10 @@ def viewer_ranking_history(opened, *, revision_id=None, before_revision_id=None,
                 break
         remaining = i < len(active)
         limited = remaining and len(rows) < limit and scanned >= _MAX_PUBLICATION_SCAN
+        # A ticket records the first not-yet-consumed row, whose preceding
+        # edges this request actually verified. It never names that row publicly.
+        resume_token = (scans.issue(probe, i - anchor, active[i][0], following)
+                        if scans is not None and limited and i > start else None)
         return {
             "schema_version": "gen2_managed_viewer_ranking_history.v1",
             "run_id": probe.run_id,
@@ -265,6 +341,7 @@ def viewer_ranking_history(opened, *, revision_id=None, before_revision_id=None,
             "revision_id": probe.head_id,
             "next_before_revision_id": rows[-1]["revision_id"] if rows and remaining else None,
             "history_limited": limited,
+            "scan_continuation": resume_token,
             "rows": rows,
         }
 

@@ -134,3 +134,57 @@ it('does not present a draw or an unconfirmed revision as a completed score', as
   expect(await screen.findByText('No confirmed results in this revision.')).toBeInTheDocument()
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
 })
+
+it('continues across empty dense-week pages without putting a ticket in the fetch URL', async () => {
+  const first = 'a'.repeat(32), second = 'b'.repeat(32)
+  const net = vi.fn((url:string, init?:RequestInit) => {
+    const target = new URL(url,'http://127.0.0.1')
+    expect(target.search).not.toContain(first)
+    expect(target.search).not.toContain(second)
+    expect(target.hash).toBe('')
+    const scan = new Headers(init?.headers).get('X-Gen2-Viewer-Scan')
+    const done = scan === second
+    if (scan !== null) expect(target.searchParams.get('revision_id')).toBe('current-rev')
+    return json({...scope,schema_version:'gen2_managed_viewer_ranking_history.v1',revision_id:'current-rev',
+      next_before_revision_id:null,history_limited:!done,scan_continuation:done ? null : scan === first ? second : first,
+      rows:done ? [{revision_id:'actual-public-week',season_index:0,week:8}] : []})
+  })
+  vi.stubGlobal('fetch',net)
+  page('?view=ranking-history')
+  const link = await screen.findByRole('link',{name:'Continue checking earlier publications'})
+  expect(link).toHaveAttribute('href',base+'?view=ranking-history&revision_id=current-rev#scan='+first)
+  expect(screen.queryByRole('link',{name:'S1 W8'})).not.toBeInTheDocument()
+  await userEvent.click(link)
+  const again = await screen.findByRole('link',{name:'Continue checking earlier publications'})
+  expect(again).toHaveAttribute('href',base+'?view=ranking-history&revision_id=current-rev#scan='+second)
+  await userEvent.click(again)
+  expect(await screen.findByRole('link',{name:'S1 W8'})).toHaveAttribute('href',base+'?view=ranking&revision_id=actual-public-week')
+  expect(screen.queryByRole('link',{name:'Continue checking earlier publications'})).not.toBeInTheDocument()
+  expect(net).toHaveBeenCalledTimes(3)
+})
+
+it('expires without showing stale ranking links and restarts the pinned anchor without a ticket', async () => {
+  const token = 'z'.repeat(32)
+  const net = vi.fn((_:string, init?:RequestInit) => {
+    if (new Headers(init?.headers).get('X-Gen2-Viewer-Scan')) return json({},410)
+    return json({...scope,schema_version:'gen2_managed_viewer_ranking_history.v1',revision_id:'current-rev',
+      next_before_revision_id:null,history_limited:false,scan_continuation:null,
+      rows:[{revision_id:'published-rev',season_index:0,week:9}]})
+  })
+  vi.stubGlobal('fetch',net)
+  page('?view=ranking-history&revision_id=current-rev#scan='+token)
+  expect(await screen.findByRole('alert')).toHaveTextContent('This history continuation is no longer available.')
+  await userEvent.click(screen.getByRole('link',{name:'Restart from this Saved revision'}))
+  expect(await screen.findByRole('link',{name:'S1 W9'})).toBeInTheDocument()
+  expect(net).toHaveBeenLastCalledWith(base+'/ranking-history?revision_id=current-rev',
+    expect.objectContaining({headers:{Accept:'application/json'}}))
+})
+
+it('does not follow a repeated continuation returned by the server', async () => {
+  const token = 'b'.repeat(32)
+  vi.stubGlobal('fetch',vi.fn(() => json({...scope,schema_version:'gen2_managed_viewer_ranking_history.v1',
+    revision_id:'current-rev',next_before_revision_id:null,history_limited:true,scan_continuation:token,rows:[]})))
+  page('?view=ranking-history&revision_id=current-rev#scan='+token)
+  expect(await screen.findByRole('alert')).toHaveTextContent('This history continuation is no longer available.')
+  expect(screen.queryByRole('link',{name:'Continue checking earlier publications'})).not.toBeInTheDocument()
+})

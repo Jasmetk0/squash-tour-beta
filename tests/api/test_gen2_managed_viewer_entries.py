@@ -3,6 +3,8 @@
 import json
 import os
 import subprocess
+import sys
+from contextlib import ExitStack
 from hashlib import sha256
 from pathlib import Path
 
@@ -10,6 +12,7 @@ import pytest
 
 from tests.api.test_gen2_managed_auto_runner import invoke
 from tests.api.test_gen2_managed_saved_entries import build_case
+from tests.support import gen2_managed as managed_support
 from tests.support.gen2_http import save_request
 from tests.support.gen2_managed import call, create, route, serve_managed
 from tools.gen2_managed_auto_runner import command_for
@@ -24,8 +27,29 @@ def _saved_bytes(root):
             for p in (path, path.with_name("career.sqlite-wal"))]
 
 
+@pytest.fixture
+def managed_scan_probe(monkeypatch):
+    # Exercise the production HTTP dispatch and Signed store while forcing
+    # a pagination boundary in the same tiny, already used native fixture.
+    # This limit is not a production option, and no authority is patched.
+    runner = """
+from beta_engine.experiment_gen2 import internal
+internal.configure_internal_runtime()
+from beta_engine.api import gen2_managed_viewer
+gen2_managed_viewer._MAX_PUBLICATION_SCAN = 3
+internal.main()
+"""
+    with ExitStack() as stack:
+        def open_catalogue(root):
+            with monkeypatch.context() as child:
+                child.setattr(managed_support, "invoke", lambda *args: [sys.executable, "-c", runner, *map(str, args)])
+                client, _, __ = stack.enter_context(serve_managed(root))
+            return client
+        yield open_catalogue
+
+
 @pytest.mark.smoke
-def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp_path):
+def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp_path, managed_scan_probe):
     root = tmp_path / "owned"
     with serve_managed(root) as (client, base, _):
         run = create(client, "Native Viewer proof", "synthetic-w52-entry-portfolio-v1", "create-viewer-proof")
@@ -76,6 +100,20 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         assert early_ranking["ranking_week"] == {"season_index": 0, "week": 3}
         assert call(client, "GET", f"{ranking}?revision_id={opening}", 200).json() == initial_ranking
 
+        scan = managed_scan_probe(root)
+        pinned = f"{publications}?revision_id={early['revision_id']}"
+        initial_history = scan.get(pinned)
+        assert initial_history.status_code == 200 and initial_history.headers["cache-control"] == "no-store"
+        first_page = initial_history.json()
+        ticket = first_page["scan_continuation"]
+        assert first_page["history_limited"] and ticket
+        assert first_page["rows"] == [
+            {"revision_id": early["revision_id"], "season_index": 0, "week": 3},
+            {"revision_id": week2, "season_index": 0, "week": 2},
+        ]
+        assert scan.get(f"{pinned}&scan_continuation={ticket}").status_code == 422
+        assert scan.request("GET", publications, headers={"X-Gen2-Viewer-Scan": ticket}).status_code == 422
+
         pending = saved["pending_auto_entry"]
         cmd = command_for(saved, ("resolve-live-entry", None, pending["data"], pending["command_id"]), 231, 2)
         reviewed = call(client, "POST", tour + "/preview", 200, data=cmd, snapshot=before.headers[TOKEN]).json()
@@ -95,6 +133,22 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
                          snapshot=executed.headers[TOKEN]).json()["saved_revision"]["revision_id"]
         public = call(client, "GET", viewer, 200)
         row, = public.json()["rows"]
+        # The real Save above advanced HEAD. The old ticket still selects the
+        # exact anchor, never the appended W3 revision.
+        continued = scan.request("GET", pinned, headers={"X-Gen2-Viewer-Scan": ticket})
+        assert continued.status_code == 200
+        assert continued.json()["rows"] == [{"revision_id": opening, "season_index": 0, "week": 1}]
+        assert continued.json()["revision_id"] == early["revision_id"]
+        assert not continued.json()["history_limited"] and continued.json()["scan_continuation"] is None
+        manual = scan.get(f"{pinned}&before_revision_id={week2}")
+        assert manual.status_code == 200 and manual.json() == continued.json()
+        discarded_path = f"{publications}?revision_id={committed}"
+        discarded_first_page = scan.get(discarded_path)
+        assert discarded_first_page.status_code == 200 and discarded_first_page.json()["history_limited"]
+        discarded_ticket = discarded_first_page.json()["scan_continuation"]
+        assert discarded_ticket
+        lost = managed_scan_probe(root).request("GET", pinned, headers={"X-Gen2-Viewer-Scan": ticket})
+        assert lost.status_code == 410 and "Start again" in lost.json()["detail"]
         entry_public = call(client, "GET", entry_history, 200).json()
         assert entry_public["rows"] == [{"revision_id": committed, "season_index": 0, "week": 3, "slot": 1}]
         assert entry_public["next_before_revision_id"] is None
@@ -158,6 +212,8 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         call(client, "GET", f"{viewer}?revision_id={committed}", 404)
         call(client, "GET", f"{ranking}?revision_id={committed}", 404)
         call(client, "GET", f"{publications}?revision_id={committed}", 404)
+        assert scan.request("GET", discarded_path, headers={"X-Gen2-Viewer-Scan": discarded_ticket}).status_code == 404
+        assert scan.request("GET", pinned, headers={"X-Gen2-Viewer-Scan": ticket}).json() == continued.json()
         call(client, "GET", f"{entry_history}&revision_id={committed}", 404)
         assert call(client, "GET", entry_history, 200).json()["rows"] == []
         catalog = call(client, "GET", publications, 200).json()

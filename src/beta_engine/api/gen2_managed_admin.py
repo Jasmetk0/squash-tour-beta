@@ -26,6 +26,8 @@ from beta_engine.api.gen2_managed_history import (
     saved_sport_history,
 )
 from beta_engine.api.gen2_managed_viewer import (
+    RankingHistoryScans,
+    ViewerContinuationExpired,
     ViewerUnavailable,
     parse_entry_options,
     parse_ranking_history_options,
@@ -106,6 +108,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         raise ValueError("Choose an explicit non-privileged loopback port")
     host = f"127.0.0.1:{port}"
     origin = f"http://{host}"
+    ranking_scans = RankingHistoryScans()
     if dist is not None:
         index, assets = dist / "index.html", dist / "assets"
         if any(p.is_symlink() for p in (dist, index, assets)) or not index.is_file() or not assets.is_dir():
@@ -256,8 +259,17 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
             "entry-history": (parse_entry_history_options, viewer_entry_history),
             "edition-scores": (parse_edition_score_options, viewer_edition_scores),
         }[request.url.path.rsplit("/", 1)[-1]]
+        continuations = request.headers.getlist("X-Gen2-Viewer-Scan")
         try:
-            options = parser(request.query_params)
+            if len(continuations) > 1 or (continuations and presenter is not viewer_ranking_history):
+                raise ValueError("Invalid Viewer history continuation")
+            if presenter is viewer_ranking_history:
+                options = parse_ranking_history_options(
+                    request.query_params, continuation=continuations[0] if continuations else None,
+                )
+                options["scans"] = ranking_scans
+            else:
+                options = parser(request.query_params)
         except ValueError as exc:
             raise HTTPException(422, "Invalid Viewer publication page") from exc
         async with app.state.lock:
@@ -266,6 +278,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
                 if not opened.run.package_key or not profiles.resolve_profile(opened.run.package_key).entry_portfolio:
                     raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
                 return presenter(opened, **options)
+            except ViewerContinuationExpired as exc:
+                raise HTTPException(410, "Viewer ranking history continuation expired. Start again from the Saved revision.") from exc
             except (ManagedNotFoundError, ViewerUnavailable) as exc:
                 raise HTTPException(404, "Saved Viewer publication is unavailable") from exc
             except (OSError, sqlite3.DatabaseError, KeyError, ValueError, ManagedRegistryError) as exc:

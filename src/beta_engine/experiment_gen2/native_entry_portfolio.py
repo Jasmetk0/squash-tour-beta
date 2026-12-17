@@ -1,5 +1,6 @@
 """Opt-in native automatic Entry for multiple owned generated Editions."""
 
+from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import Field, StrictInt, model_validator
@@ -230,8 +231,8 @@ def _entry(rt, pilot, command_id, *, portfolio_fingerprint=None):
     return _entry_from_receipt(receipt(rt, command_id), pilot, portfolio_fingerprint=portfolio_fingerprint)
 
 
-def _previous(rt, pilot, position, *, portfolio_fingerprint=None):
-    """Read one exact earlier slot; it retains all then-current applications."""
+def _previous_command(pilot, position):
+    """Select the chronologically applicable command, not receipt-reported metadata."""
     current, slot = position
     previous = []
     for spec in pilot.editions:
@@ -247,12 +248,29 @@ def _previous(rt, pilot, position, *, portfolio_fingerprint=None):
             previous.append((ordinal, count))
     if previous:
         ordinal, count = max(previous)
-        return _entry(rt, pilot, key(ordinal, "decide", count), portfolio_fingerprint=portfolio_fingerprint)
+        return key(ordinal, "decide", count)
     return None
 
 
-def public_inspection(rt):
-    """Saved-only list, with no technical provenance, hidden score or private priorities."""
+def _previous(rt, pilot, position):
+    """Read one exact earlier slot; it retains all then-current applications."""
+    command = _previous_command(pilot, position)
+    return _entry(rt, pilot, command) if command is not None else None
+
+
+@dataclass(frozen=True)
+class SavedEntryInspection:
+    """One exact probe's private authenticated Entry inputs and public result."""
+
+    public: dict
+    portfolio_fingerprint: str
+    command: str | None
+    result: dict | None
+    parsed: EntryPortfolioResult | None
+
+
+def inspect_saved_entries(rt, *, include_applications):
+    """Verify every Draw even when only publication labels are requested."""
     pilot = rt.native_qmain
     if not isinstance(pilot, EntryPortfolio):
         return None
@@ -265,8 +283,10 @@ def public_inspection(rt):
     # The inspection uses one immutable package projection; do not re-hash it
     # per receipt or retain a cache across Saved heads.
     fingerprint = pilot.fingerprint
-    last = _previous(rt, pilot, (week.ordinal, pending), portfolio_fingerprint=fingerprint)
-    apps = EntryPortfolioResult.model_validate_json(u_text(last["portfolio_result"])).applications if last else ()
+    command = _previous_command(pilot, (week.ordinal, pending))
+    last = _entry(rt, pilot, command, portfolio_fingerprint=fingerprint) if command is not None else None
+    parsed = EntryPortfolioResult.model_validate_json(u_text(last["portfolio_result"])) if last else None
+    apps = parsed.applications if parsed is not None and include_applications else ()
     editions = []
     for spec in pilot.editions:
         signed = receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id))
@@ -279,7 +299,16 @@ def public_inspection(rt):
                              for app in apps if app.edition_id == spec.edition_id and app.status != "withdrawn"],
             "draw_outcome": row.get("outcome") if row else None,
         })
-    return {"edition_lists": editions, "saved_slot": [last["week"], last["ordinal"]] if last else None}
+    return SavedEntryInspection(
+        public={"edition_lists": editions, "saved_slot": [last["week"], last["ordinal"]] if last else None},
+        portfolio_fingerprint=fingerprint, command=command, result=last, parsed=parsed,
+    )
+
+
+def public_inspection(rt):
+    """Saved-only list, with no technical provenance, hidden score or private priorities."""
+    result = inspect_saved_entries(rt, include_applications=True)
+    return result.public if result is not None else None
 
 
 def admin_commitment_attention(rt):

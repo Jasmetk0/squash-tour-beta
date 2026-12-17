@@ -47,9 +47,28 @@ lightweight manifest positions and validates at most 10 ranking snapshots per
 request, not a full runtime per historical revision. It checks every scanned
 active edge for monotonic Week and unchanged same-week ranking digest. If it
 cannot prove a week's publication boundary before the scan limit, it doesn't
-invent a link. `history_limited` makes incomplete pages explicit; a very large
-block of same-week revisions can leave older publications unavailable in this
-pilot. No persisted index or cached proof is introduced.
+invent a link. `history_limited` makes incomplete pages explicit, including
+pages that have not yet found any publication. When more verified scanning
+can make progress, `scan_continuation` reopens the same Saved anchor and
+resumes at the previously verified edge. It does not expose a mid-week
+revision ID or replace canonical weekly links. A newer Save does not move the
+anchor; an abandoned Restore future is still unavailable.
+
+The app issues random opaque continuation tickets across all Runs. Its one
+in-memory cache is limited to 128 tickets, each valid for 10 minutes and bound
+to Run, Viewer Branch and the exact anchor revision/root. Resumption first
+re-authenticates the active lineage, then rereads the bound starting manifest
+and checks every new edge. The browser keeps the ticket in a URL fragment
+and sends it only in the `X-Gen2-Viewer-Scan` header, not a server request URL;
+shareable revision links do not include it. An expired, evicted or restarted
+ticket can be replaced by restarting from the same Saved revision or opening
+the latest history. Nothing is written to career storage. Master §§6.2–6.3
+require choosing an actually generated historical Week without future data;
+the dense-week continuation preserves that boundary. The local HTTP test
+uses the existing small real signed Viewer/Restore career with a test-only
+three-manifest scan budget. It verifies the header/anchor across an appended
+Save, canonical manual pagination, explicit restart after process loss, and
+rejection of a ticket from a same-week future discarded by Restore.
 
 A published Edition also offers **Entry history**.
 `GET /viewer/gen2/runs/{run_id}/entry-history?edition_id={edition_id}`

@@ -1,10 +1,10 @@
 import {useEffect, useState} from 'react'
-import {Link, useParams, useSearchParams} from 'react-router-dom'
+import {Link, useLocation, useParams, useSearchParams} from 'react-router-dom'
 
 import {record} from '../../api/gen2Managed'
 import {LanguageProvider, useLanguage} from '../../i18n/LanguageContext'
 
-type Selection = {revision?:string; edition?:string; offset:number; view?:'ranking'|'ranking-history'|'entry-history'|'edition-scores'; before?:string}
+type Selection = {revision?:string; edition?:string; offset:number; view?:'ranking'|'ranking-history'|'entry-history'|'edition-scores'; before?:string; scan?:string}
 type Position = {season_index:number; week:number; slot:number; draw_outcome: 'drawn'|'insufficient_applications'|null}
 type Edition = Position & {edition_id:string; name:string}
 type Application = {player_id:string; display_name:string|null; origin:'main'|'qualification'; status:'provisional'|'confirmed'}
@@ -17,17 +17,18 @@ type View = {revision:string; next:number|null} & (
   {kind:'editions'; rows:Edition[]} |
   {kind:'ranking'; week:RankingWeek|null; rows:RankingRow[]} |
   {kind:'edition-scores'; confirmed:boolean; rows:Score[]} |
-  {kind:'ranking-history'|'entry-history'; before:string|null; limited:boolean; rows:PublicationLink[]} |
+  {kind:'ranking-history'|'entry-history'; before:string|null; scan:string|null; limited:boolean; rows:PublicationLink[]} |
   {kind:'applications'; publication:Position|null; rows:Application[]}
 )
 
 const id = /^[A-Za-z0-9_-]{1,128}$/
+const scanToken = /^[A-Za-z0-9_-]{32}$/
 const editionKey = /^[A-Za-z0-9_.-]{3,80}$/
 const integer = (value:unknown):value is number => typeof value === 'number' && Number.isSafeInteger(value)
 const viewerRoot = '/viewer/gen2/runs'
 export const managedViewerEntryPage = (run:string) => `${viewerRoot}/${encodeURIComponent(run)}`
 
-function selection(params:URLSearchParams):Selection {
+function selection(params:URLSearchParams, hash:string):Selection {
   const keys = new Set(['revision_id', 'edition_id', 'offset', 'view', 'before_revision_id'])
   if ([...params.keys()].some(key => !keys.has(key) || params.getAll(key).length !== 1)) throw new Error()
   const revision = params.get('revision_id') ?? undefined
@@ -41,19 +42,22 @@ function selection(params:URLSearchParams):Selection {
       || ((view === 'ranking' || view === 'ranking-history') && edition !== undefined)) throw new Error()
   if ((history && params.has('offset'))
       || (before !== undefined && (!history || revision === undefined || !id.test(before)))) throw new Error()
+  const scan = hash.startsWith('#scan=') ? hash.slice(6) : undefined
+  if (scan !== undefined && (view !== 'ranking-history' || revision === undefined || before !== undefined
+      || !scanToken.test(scan))) throw new Error()
   if ((revision !== undefined && !id.test(revision)) || (edition !== undefined && !editionKey.test(edition))
       || !/^[0-9]{1,9}$/.test(offset)) throw new Error()
-  return {revision,edition,offset:Number(offset),view,before}
+  return {revision,edition,offset:Number(offset),view,before,scan}
 }
 
-function query({revision,edition,offset,view,before}:Selection, page=true):string {
+function query({revision,edition,offset,view,before,scan}:Selection, page=true):string {
   const params = new URLSearchParams()
   if (page && view !== undefined) params.set('view', view)
   if (before !== undefined) params.set('before_revision_id', before)
   if (revision !== undefined) params.set('revision_id', revision)
   if (edition !== undefined) params.set('edition_id', edition)
   if (offset > 0) params.set('offset', String(offset))
-  return params.size ? `?${params}` : ''
+  return (params.size ? `?${params}` : '') + (page && scan ? `#scan=${scan}` : '')
 }
 
 function position(value:unknown):Position {
@@ -67,7 +71,7 @@ function position(value:unknown):Position {
 async function load(run:string, chosen:Selection, signal:AbortSignal):Promise<View> {
   const type = chosen.view ?? 'entries'
   const reply = await fetch(managedViewerEntryPage(run) + '/' + type + query(chosen,false), {
-    signal, headers:{Accept:'application/json'}, cache:'no-store', credentials:'same-origin', redirect:'error',
+    signal, headers:{Accept:'application/json', ...(chosen.scan ? {'X-Gen2-Viewer-Scan':chosen.scan} : {})}, cache:'no-store', credentials:'same-origin', redirect:'error',
   })
   if (!reply.ok || !reply.headers.get('Content-Type')?.toLowerCase().includes('application/json')) throw new Error()
   const value:unknown = await reply.json()
@@ -78,7 +82,10 @@ async function load(run:string, chosen:Selection, signal:AbortSignal):Promise<Vi
       || !Array.isArray(value.rows)) throw new Error()
   if (type === 'ranking-history' || type === 'entry-history') {
     const next = value.next_before_revision_id
-    if ((type === 'entry-history' && value.edition_id !== chosen.edition)
+    const scan = type === 'ranking-history' ? value.scan_continuation ?? null : null
+    if ((scan !== null && (typeof scan !== 'string' || !scanToken.test(scan)
+          || scan === chosen.scan || value.history_limited !== true))
+        || (type === 'entry-history' && value.edition_id !== chosen.edition)
         || value.rows.length > 10 || typeof value.history_limited !== 'boolean'
         || (next !== null && (typeof next !== 'string' || !id.test(next)))) throw new Error()
     const rows = value.rows.map((row:unknown):PublicationLink => {
@@ -96,7 +103,7 @@ async function load(run:string, chosen:Selection, signal:AbortSignal):Promise<Vi
     }
     if (new Set(rows.map(row => row.revision)).size !== rows.length || rows.some(row => row.revision === chosen.before)
         || (next !== null && rows[rows.length-1]?.revision !== next)) throw new Error()
-    return {revision:value.revision_id,next:null,kind:type,before:next,limited:value.history_limited,rows}
+    return {revision:value.revision_id,next:null,kind:type,before:next,scan,limited:value.history_limited,rows}
   }
   if (((type === 'entries' || type === 'edition-scores') && value.edition_id !== (chosen.edition ?? null)) || value.offset !== chosen.offset
       || value.rows.length > 30 || !integer(value.total_rows)) throw new Error()
@@ -167,20 +174,27 @@ function Entries({run,chosen}: {run:string; chosen:Selection}):JSX.Element {
   const cs = useLanguage().language === 'cs'
   const [view,setView] = useState<View>()
   const [unavailable,setUnavailable] = useState(false)
-  const {revision,edition,offset,view:mode,before} = chosen
+  const {revision,edition,offset,view:mode,before,scan} = chosen
   useEffect(() => {
     const controller = new AbortController()
-    void load(run,{revision,edition,offset,view:mode,before},controller.signal).then(result => {
+    void load(run,{revision,edition,offset,view:mode,before,scan},controller.signal).then(result => {
       if (!controller.signal.aborted) setView(result)
     }, () => {
       if (!controller.signal.aborted) setUnavailable(true)
     })
     return () => controller.abort()
-  },[run,revision,edition,offset,mode,before])
+  },[run,revision,edition,offset,mode,before,scan])
   const base = managedViewerEntryPage(run)
   const whenever = (p:Pick<Position,'season_index'|'week'|'slot'>) => `S${p.season_index+1} W${p.week} · slot ${p.slot}`
   const draw = (p:Position) => p.draw_outcome === 'drawn' ? (cs ? 'Los zveřejněn' : 'Draw published')
     : p.draw_outcome === 'insufficient_applications' ? (cs ? 'Nedostatek přihlášek' : 'Insufficient entries') : null
+  if (unavailable && scan) return <>
+    <p role="alert">{cs ? 'V procházení historie už nelze pokračovat.' : 'This history continuation is no longer available.'}</p>
+    <Link to={base+query({view:'ranking-history',revision,offset:0})}>
+      {cs ? 'Začít znovu od uložené revize' : 'Restart from this Saved revision'}</Link>{' · '}
+    <Link to={base+query({view:'ranking-history',offset:0})}>
+      {cs ? 'Nejnovější uložená historie' : 'Latest Saved history'}</Link>
+  </>
   if (unavailable) return <p role="alert">{mode === 'edition-scores'
     ? (cs ? 'Uložené výsledky nejsou dostupné.' : 'The Saved scores are unavailable.')
     : mode && mode !== 'entry-history'
@@ -197,7 +211,7 @@ function Entries({run,chosen}: {run:string; chosen:Selection}):JSX.Element {
     </nav>
     <p>{cs ? 'Uložená revize' : 'Saved revision'}: <code>{view.revision}</code></p>
     <p><Link to={base+query({view:mode,edition:mode === 'entry-history' || mode === 'edition-scores' ? edition : undefined,offset:0})}>{cs ? 'Nejnovější uložený přehled' : 'Latest Saved overview'}</Link>{' · '}
-      <Link to={base+query({...chosen,revision:view.revision})}>{cs ? 'Odkaz na tuto revizi' : 'Link to this revision'}</Link></p>
+      <Link to={base+query(scan ? {...pinned,view:mode} : {...chosen,revision:view.revision})}>{cs ? 'Odkaz na tuto revizi' : 'Link to this revision'}</Link></p>
     {!mode && !view.rows.length && <p>{cs ? 'Žádné zveřejněné přihlášky.' : 'No published entries.'}</p>}
     {view.kind === 'editions'
       ? <ul>{view.rows.map(row => <li key={row.edition_id}>
@@ -216,8 +230,13 @@ function Entries({run,chosen}: {run:string; chosen:Selection}):JSX.Element {
             {row.slot ? whenever(row) : `S${row.season_index+1} W${row.week}`}
           </Link></li>)}</ul>
           {!view.rows.length && !view.limited && <p>{cs ? 'Žádná zveřejnění.' : 'No publications.'}</p>}
-          {view.limited && <p role="status">{cs ? 'Byl dosažen limit čtení historie.' : 'The history read limit was reached.'}</p>}
-          {view.before && <Link to={base+query({...pinned,view:view.kind,edition,before:view.before})}>
+          {view.limited && <p role="status">{view.scan
+            ? (cs ? 'Ověřování historie lze dokončit po částech.' : 'History can be verified in several steps.')
+            : (cs ? 'Byl dosažen limit čtení historie.' : 'The history read limit was reached.')}</p>}
+          {view.scan && <Link to={base+query({...pinned,view:'ranking-history',scan:view.scan})}>
+            {cs ? 'Pokračovat v ověřování historie' : 'Continue checking earlier publications'}
+          </Link>}
+          {!view.scan && view.before && <Link to={base+query({...pinned,view:view.kind,edition,before:view.before})}>
             {cs ? 'Starší zveřejnění' : 'Older publications'}
           </Link>}
         </>
@@ -271,12 +290,13 @@ function Entries({run,chosen}: {run:string; chosen:Selection}):JSX.Element {
 function Page():JSX.Element {
   const {nativeViewerRunId:run = ''} = useParams()
   const [params] = useSearchParams()
+  const {hash} = useLocation()
   const cs = useLanguage().language === 'cs'
   let entries:JSX.Element
   let heading:Selection['view']
   try {
     if (!id.test(run)) throw new Error()
-    const chosen = selection(params)
+    const chosen = selection(params,hash)
     heading = chosen.view
     entries = <Entries key={run+query(chosen)} run={run} chosen={chosen} />
   } catch {

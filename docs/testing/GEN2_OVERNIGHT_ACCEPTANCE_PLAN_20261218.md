@@ -78,3 +78,22 @@ Ruff and Git diff check are clean. This is a leaf test run, not a replacement
 for the previous exact 37 UI/17 backend/Chromium evidence. The verified 1,000
 player × two-season workload uses the previous accepted product throughout
 (no mid-career code swap).
+
+## 00:44 Prague — combined read-only Viewer continuation
+
+Exact source `964f5bfc77763d84ef309c047285f184760331d1` (tree `6165c83eb9d5c8b2de4d9f78b21ac3a60964870b`) also reuses
+the selected authenticated Entry decision when the same Saved Viewer
+publication would otherwise fetch it again. No shared or cross-head
+receipt cache; other Editions still require their exact receipts. A dense
+week no longer strands a bounded ranking-history request: a short-lived,
+in-memory opaque continuation resumes fully verified ordering and retains
+the original Saved boundary. New Saves do not rebase it; Restore invalidates
+an abandoned anchor. A lost or expired receipt offers a safe restart.
+
+**14 focused Python checks (35.13 s)**, including one real signed SQLite/
+HTTP fixture exercising new Save, process loss and Restore, plus **40
+focused Vitest checks (5.77 s)**. Ruff and diff check passed. The dense
+pure fixture checked two adjacent 140-revision weeks and returned only
+canonical publications. The actual HTTP child lowers the scan cap in test
+only and never replaces an authority check. Production build and browser
+acceptance of this exact later source remain separate; not yet claimed.

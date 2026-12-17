@@ -1,0 +1,149 @@
+{
+  "executed_harness_reference": "d5d5a8edd93f1f7847f3bbdb313d5e04ce5ae1ef",
+  "executed_harness_sha256": "5ccc2be7869f306a8043b5c6756449a38238ec2f42c1bd44a2603fb4b907f6b6",
+  "generated_package_sha256": "f72c197ab8e8aab6b1c532421275fec4eb309595f9bc2c35643b2188dae7dd43",
+  "play": {
+    "command_exit": 1,
+    "editions": 6,
+    "full_play_rss_available": false,
+    "play_completed": true,
+    "players": 1000,
+    "retries": 0,
+    "server_processes_during_play": 1,
+    "stock_http_deadline_s": 120,
+    "windows": 3
+  },
+  "product_commit": "3bc66af296b79bb0141fef7606f760d7317a70dc",
+  "product_tree": "ea20aefe8e017f9a7f01bd1fcf1c23b893bc9cae",
+  "reread_telemetry": {
+    "exit": {
+      "cgroup": {
+        "available": false
+      },
+      "elapsed_s": 80.874,
+      "io_block_inputs": 160,
+      "io_block_outputs": 0,
+      "max_reaped_child_rss_kib": 441216,
+      "process_exit": 0,
+      "reaped_cpu_s": 80.784254,
+      "signal": null,
+      "sqlite": {
+        "synthetic.sqlite": 81907712
+      },
+      "stage": "exit"
+    },
+    "max_sampled_root_rss_kib": 211932,
+    "max_sampled_tree_rss_kib": 645136,
+    "min_reported_mem_available_kib": 2815180,
+    "sample_count": 320
+  },
+  "schema": "gen2.phase10h.continuous-native-year.v1",
+  "timeline": [
+    {
+      "elapsed_seconds": 0.0,
+      "stage": "workspace_retained"
+    },
+    {
+      "elapsed_seconds": 11.696,
+      "population": 1000,
+      "run": "run-99a5dd02fb80840d3743a320af03fea6",
+      "stage": "created"
+    },
+    {
+      "checkpoint_revision": "gen2-saved-e94a637720014e9e822bd59fb39a36d7",
+      "elapsed_seconds": 38.264,
+      "played_matches": 12,
+      "qualification_week": 4,
+      "stage": "completed_cohort"
+    },
+    {
+      "checkpoint_revision": "gen2-saved-9f0bb50a72364e90a16af5fe87fe5e7f",
+      "elapsed_seconds": 114.035,
+      "played_matches": 24,
+      "qualification_week": 20,
+      "stage": "completed_cohort"
+    },
+    {
+      "checkpoint_revision": "gen2-saved-0f50dc146a774b9d9842ea4e537f4ce4",
+      "elapsed_seconds": 242.08,
+      "played_matches": 36,
+      "qualification_week": 51,
+      "stage": "completed_cohort"
+    },
+    {
+      "checkpoint_revision": "gen2-saved-dd421443b1ce4f48ab13dc91fa6efea2",
+      "elapsed_seconds": 248.723,
+      "played_matches": 36,
+      "rallies": 1799,
+      "sqlite_sha256": "eb0364d096fa9469188fa55ffd4f96318110c9eac0f1d8042bda128e8f409a44",
+      "stage": "season_saved"
+    },
+    {
+      "checkpoint_revision": "gen2-saved-dd421443b1ce4f48ab13dc91fa6efea2",
+      "elapsed_seconds": 267.331,
+      "revisions": 71,
+      "stage": "restart_verified"
+    },
+    {
+      "anchor": "not-used",
+      "elapsed_seconds": 382.554,
+      "head": "gen2-saved-dd421443b1ce4f48ab13dc91fa6efea2",
+      "revisions": 70,
+      "stage": "anchor_free_replay",
+      "started_at": "saved-revision-99a5dd02fb80840d3743a320af03fea6",
+      "steps": 82
+    },
+    {
+      "elapsed_seconds": 382.556,
+      "error": "complete_match_hashes() got an unexpected keyword argument 'timeout'",
+      "sqlite_path_sizes": {
+        "synthetic.sqlite": 81907712
+      },
+      "stage": "measurement_failed",
+      "trace": {}
+    }
+  ],
+  "verified_reread": {
+    "checkpoints": [
+      {
+        "revision": "gen2-saved-e94a637720014e9e822bd59fb39a36d7",
+        "sequence": 11,
+        "signed_root": "369de114b254fc211adc92cad6cb7a54706b776c389ec417a44fb4ab007d7f61",
+        "stage": "completed_cohort"
+      },
+      {
+        "revision": "gen2-saved-9f0bb50a72364e90a16af5fe87fe5e7f",
+        "sequence": 33,
+        "signed_root": "414eeda4bdbad5e6e71d88105539e2956bd383ddc00a4e1dae218be3256b9c5c",
+        "stage": "completed_cohort"
+      },
+      {
+        "revision": "gen2-saved-0f50dc146a774b9d9842ea4e537f4ce4",
+        "sequence": 70,
+        "signed_root": "060fa6c18a4b60119a40f0b48ee5e2b052441ec8707a51cb3ce39a93af35016a",
+        "stage": "completed_cohort"
+      },
+      {
+        "revision": "gen2-saved-dd421443b1ce4f48ab13dc91fa6efea2",
+        "sequence": 71,
+        "signed_root": "5e9838432181dc233328e03d7aeec9c315f724ac2412b0836c7c48a38275f871",
+        "stage": "season_saved"
+      }
+    ],
+    "final_revision": "gen2-saved-dd421443b1ce4f48ab13dc91fa6efea2",
+    "full_details_sha256": "a21439a02376806133669efe2b3d6f2de2d96faef268da34657723d61376cb78",
+    "independent_cold_seconds": 15.064,
+    "independent_detail_seconds": 58.476,
+    "matched": 36,
+    "position": [
+      1,
+      1
+    ],
+    "projection_sha256": "f98ad3e686e382c9d337209ed8fd8995b073c46aff74111e41a704dcf0e01cd5",
+    "rallies": 1799,
+    "ranking_contributions": 42,
+    "ranking_rows": 900,
+    "sqlite_bytes": 81907712,
+    "sqlite_sha256": "eb0364d096fa9469188fa55ffd4f96318110c9eac0f1d8042bda128e8f409a44"
+  }
+}

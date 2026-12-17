@@ -91,10 +91,10 @@ class Measurement:
             label=label, sqlite_file_bytes=size(""), wal_file_bytes=size("-wal"), shm_file_bytes=size("-shm"),
         ))
 
-    def cli(self, op, *args):
+    def cli(self, op, *args, timeout=120):
         def run():
             reply = subprocess.run(
-                invoke(*args), env=self.env, cwd=ROOT, timeout=120,
+                invoke(*args), env=self.env, cwd=ROOT, timeout=timeout,
                 capture_output=True, text=True, check=False,
             )
             require(reply.returncode == 0, f"{op} exited {reply.returncode}: {reply.stderr}")
@@ -102,7 +102,7 @@ class Measurement:
         return self.perform(op, run)
 
     @contextmanager
-    def server(self, owner, phase):
+    def server(self, owner, phase, *, launch=None):
         # The existing HTTP transport and free-port helper also drive this benchmark.
         # We own the process here so resource counters can be read for the exact PID.
         port = _free_port()
@@ -115,6 +115,8 @@ class Measurement:
                 if self.profile_ledger and phase == "restart"
                 else invoke("serve", self.path, "--port", port, *owner)
             )
+            if launch is not None:
+                cli = launch(port)
             child = subprocess.Popen(cli, env=self.env, cwd=ROOT, stdout=logs, stderr=subprocess.STDOUT)
             try:
                 until = start + 40
@@ -136,17 +138,31 @@ class Measurement:
                     client_cpu_s=None, reaped_child_cpu_s=0.0, live_server_cpu_s=round(process_cpu(child.pid), 6),
                 ))
                 yield base, child.pid
+            except (OSError, RuntimeError) as exc:
+                # Preserve actual process termination evidence for the diagnostic.
+                logs.seek(0, os.SEEK_END)
+                logs.seek(max(0, logs.tell() - 4000))
+                raise RuntimeError(f"{phase} server exit={child.poll()}, log tail:\n"
+                                   f"{logs.read().decode(errors='replace')}") from exc
             finally:
+                observation = {"phase": phase, "stop": "already-exited"}
                 if child.poll() is None:
-                    # Read the kernel high-water mark with the owned server still live.
-                    self.servers.append(dict(phase=phase, cpu_s=round(process_cpu(child.pid), 6),
-                                             rss_hwm_kib=peak_rss(child.pid)))
+                    # Sample live before the expected benchmark-owned shutdown.
+                    try:
+                        observation.update(cpu_s=round(process_cpu(child.pid), 6),
+                                           rss_hwm_kib=peak_rss(child.pid))
+                    except (OSError, RuntimeError):
+                        pass  # The process can die after poll(); its true exit still matters.
+                    observation["stop"] = "requested-terminate"
                     child.terminate()
                     try:
                         child.wait(timeout=10)
                     except subprocess.TimeoutExpired:
+                        observation["stop"] = "requested-kill-after-terminate-timeout"
                         child.kill()
                         child.wait()
+                observation["returncode"] = child.returncode
+                self.servers.append(observation)
 
 
 class Tour:

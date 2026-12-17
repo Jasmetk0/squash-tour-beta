@@ -12,7 +12,7 @@ from typing import Literal
 
 from pydantic import Field, StrictBool, StrictInt, model_validator
 
-from beta_engine.application.standalone_match_service import StandaloneMatchService
+from beta_engine.application.manual_exhibition_player import authored_exhibition_player
 from beta_engine.core import DeterministicRng
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.matches.match_engine import MatchEngine
@@ -201,8 +201,8 @@ def _position(position, head, version, state):
 def _manual_player(player, roster, seed):
     if player.created_for_season != "2000/2001":
         raise ValueError("Manual exhibition starts in the default empty Run time frame")
-    # Reuse the stock service's pure authoring projection, never its repository.
-    return StandaloneMatchService._manual_player_to_active(
+    # Use the shared pure authoring projection, never a stock repository.
+    return authored_exhibition_player(
         player, workspace_fingerprint=_digest([_dump(p) for p in roster]), seed=seed,
     )
 

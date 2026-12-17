@@ -238,3 +238,48 @@ its own measured harness; no real FAX/ATP claim.
   128 synthetic players through actual S1 W52 close and cold S2 W1, 4
   Editions, 30 real matches, 1,533 rallies, 94 Saved revisions; S2
   continues. S2 close, expiry and anchor-free replay are not yet credited.
+
+### 23:51 Prague · exact combined regression, native WC and a declined experiment
+
+- Frozen product `b0fafea1` (published as `feefabeb`, identical tree):
+  **18 backend** checks (282.77 s) including actual Portfolio and Fork,
+  legacy forecast, ranking ownership and historical Entry guards; **30
+  engineering-focused frontend** checks with the locked production
+  build; **2 actual Chromium** smoke journeys (33.73 s), including the
+  earlier display without premature controls and historical Entries (zero
+  Viewer writes). Earlier `784a7f69`: 17 combined real API/Chromium
+  checks (197.20 s). These are not a full exact backend acceptance or
+  hosted provider check.
+- [Initial WC and Reserve WC, separate opt-in](https://github.com/Jasmetk0/squash-tour-beta/commit/a2ceca1b7d83184ffd455aad1b23cd141bef0665):
+  the ordinary nominee can retain the spot while both reserved players
+  remain available; when explicitly unavailable, the exact first reserve
+  takes it, or the second if the first is also confirmed unavailable.
+  The same declared unavailable player cannot slip back in through
+  ordinary Main/Q admission. All three 72-player synthetic careers
+  played both Editions, published rankings, reopened cold, and replayed
+  from their exact signed histories. Four tests in 159.14 s; legacy
+  package JSON/fingerprints unchanged. Not post-Draw substitution, no
+  changing availability policy, and not two successive real releases of
+  the same slot.
+- [Real local Fast CI shard witness](https://github.com/Jasmetk0/squash-tour-beta/commit/152287ef0cd6e3d03facbd65099ae4bc1d4a3122):
+  8 tests, 24 actual execution phases and real SQLite/monkeypatch
+  fixtures. A same-size swap of actual recorded event bodies with
+  recomputed checksums still fails. The production full-inventory
+  verifier refuses this deliberately narrow proof as a production receipt.
+- **Not adopted:** compact wire response for the local Managed CLI. It
+  kept all closed history checks, but on a supported two-Edition Saved
+  copy, response size 123,775→995 B changed median warm HTTP+parse only
+  **14.011→11.854 ms**. Small local benefit did not justify a separate
+  command read contract. The normal runner, proof thresholds and
+  product API stay unchanged; do not make verification optional.
+- **Ranking validator:** avoid constructing empty result/disciplinary
+  containers in point-free rows while still enforcing zero points,
+  unique players and rank order, and all nonempty result and discipline
+  checks. 32 focused tests passed. 51 authenticated closed Ranking
+  snapshots / 44,257 historical rows: matched ABBA×4 median CPU
+  0.232814→0.150489 s (−35.4%) validating original JSON; all model
+  serializations produced exact SHA-256
+  `fcfb035df91c98c269ce1277e58ceb3ad4ba32be48ba08a6854d55e8a80ac344`.
+  This is the validator component, not a 35% runtime, replay or
+  season speedup. Input and read-only copies were unchanged; no
+  schema, persisted bytes, or ranking policy change.

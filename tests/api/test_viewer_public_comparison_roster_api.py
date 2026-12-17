@@ -5,6 +5,7 @@ from urllib.parse import quote, urlencode
 import pytest
 
 from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
+from beta_engine.infrastructure.db.player_sporting_state import load_saved_sporting
 
 from tests.api.test_initial_world_ranking_integration import _create_saved_world
 from tests.api.test_saved_revision_history_api import ApiServer, _request
@@ -26,12 +27,21 @@ def test_bound_comparison_roster_withholds_ovr_and_rejects_stale_actual_saved_re
         assert context["official_branch_id"] == branch
         assert context["resolution_version"] == "viewer_saved_revision_v2"
 
-        # Establish real, non-null source data and keep the existing response
-        # unchanged for clients not requesting the public-comparison projection.
+        # Default Viewer has no reveal mode. The unbound directory may still
+        # navigate the current Saved branch without transmitting internal OVR.
         status, unbound = _request("GET", viewer + "/players")
-        assert status == 200, unbound
-        assert unbound["player_count"] == 4
-        assert all(player["current_ovr"] is not None for player in unbound["players"])
+        assert status == 200 and unbound["player_count"] == 4, unbound
+        assert all(player["current_ovr"] is None for player in unbound["players"])
+
+        status, countries = _request("GET", viewer + "/countries")
+        assert status == 200, countries
+        assert sum(country["player_count"] for country in countries["countries"]) == 4
+        assert sum(country["active_player_count"] for country in countries["countries"]) == unbound["active_player_count"]
+        assert all(
+            country[field] is None
+            for country in countries["countries"]
+            for field in ("average_current_ovr", "top_player_id", "top_player_name", "top_player_current_ovr")
+        )
 
         def trusted_read(revision_id):
             return _request(
@@ -43,12 +53,7 @@ def test_bound_comparison_roster_withholds_ovr_and_rejects_stale_actual_saved_re
 
         status, redacted = trusted_read(revision)
         assert status == 200, redacted
-        assert redacted == {
-            **unbound,
-            "players": [
-                {**player, "current_ovr": None} for player in unbound["players"]
-            ],
-        }
+        assert redacted == unbound
         assert all(
             player[key] is None
             for player in redacted["players"]
@@ -63,6 +68,11 @@ def test_bound_comparison_roster_withholds_ovr_and_rejects_stale_actual_saved_re
         assert status == 200, history
         revision_ids = [row["revision_id"] for row in history["saved_revisions"]]
         assert revision_ids[-1] == revision and len(revision_ids) >= 3
+        status, latest = _request("GET", f"{history_url}/{revision}")
+        assert status == 200, latest
+        sporting = load_saved_sporting(latest["payload"], run_id=run, branch_id=branch)
+        assert sporting and all(player.ovr > 0 for player in sporting[-1].players)
+
         prior_revision = revision_ids[-2]
         status, prior = _request("GET", f"{history_url}/{prior_revision}")
         assert status == 200, prior
@@ -192,3 +202,30 @@ def test_public_comparison_wire_ignores_future_internal_roster_and_player_fields
             "long_term_fatigue": None,
         }],
     }
+
+
+@pytest.mark.parametrize("route", ["players", "public-comparison-players", "countries"])
+@pytest.mark.parametrize("error,expected", [(ValueError, 409), (KeyError, 404)])
+def test_public_people_errors_do_not_echo_internal_saved_values(monkeypatch, route, error, expected):
+    from fastapi import HTTPException
+
+    from beta_engine.api.routers import viewer_people
+
+    def invalid_saved_value(**_kwargs):
+        raise error("not-public/synthetic-saved-field-value")
+
+    monkeypatch.setattr(viewer_people, "_resolve_people", invalid_saved_value)
+    endpoint, args = {
+        "players": (viewer_people.get_viewer_players, ("probe", None)),
+        "public-comparison-players": (
+            viewer_people.get_viewer_public_comparison_players, ("probe", None, "revision"),
+        ),
+        "countries": (viewer_people.get_viewer_countries, ("probe", None)),
+    }[route]
+    with pytest.raises(HTTPException) as exc:
+        endpoint(*args)
+    assert exc.value.status_code == expected
+    assert exc.value.detail["code"] == (
+        "viewer_countries_unavailable" if route == "countries" else "viewer_players_unavailable"
+    )
+    assert "not-public" not in exc.value.detail["message"]

@@ -171,12 +171,11 @@ class NativeCareer:
         assert report["started_at"] == self.root and report["anchor"] == "not-used"
         return report
 
-    def fork(self, *, branch, revision, from_branch=None):
-        # CLI does not have a parentless Fork endpoint. Use the existing L5
-        # operation in an independent process, not a row insert or fake HTTP route.
+    def fork(self, *, branch, revision):
+        # Fork from the generated source pointer only. A nested fork needs
+        # independent verification of its pointer and inherited sporting owner.
         proc = subprocess.run(
-            [sys.executable, "-m", __name__, str(self.database), self.run,
-             from_branch or self.source, branch, revision],
+            [sys.executable, "-m", __name__, str(self.database), self.run, self.source, branch, revision],
             check=True, capture_output=True, text=True, timeout=120,
         )
         receipt = json.loads(proc.stdout)

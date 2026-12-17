@@ -37,8 +37,9 @@ Use `tour.review()` and `tour.execute()` for assertion and retry of the same
 specific request; `tour.step()` for an ordinary command. Save takes the reviewed
 draft version and Tour fingerprint. A new `career.serve()` context reopens the
 durable state in a new OS process. `career.fork()` uses the real internal L5
-operation in a separate process (not a public Fork HTTP endpoint).
-Restore uses the real preflight and explicit Admin confirmation; `career.audit()`
+operation in a separate process (not a public Fork HTTP endpoint). The helper
+forks the generated source pointer only; nested fork construction is not in this
+fixture's contract. Restore uses the real preflight and explicit Admin confirmation; `career.audit()`
 reconstructs from the parentless root with no anchor in a separate CLI process.
 The ordinary production CLI clears all `G2_*` environment switches. The
 test-only crash child builds the same production Admin app and arms just

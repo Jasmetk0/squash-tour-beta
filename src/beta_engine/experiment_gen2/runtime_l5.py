@@ -483,11 +483,21 @@ class L5Runtime(L2Runtime):
                 or native != (cp.competition_root.schema_version == "native_sporting_root.v1")
                 or (header["kind"] == NATIVE_CREATION and not native)):
             raise G2IntegrityError("Inconsistent native opening authority")
-        self.native_edition = None
+        self.native_edition = self.native_qmain = None
         if native:
             from beta_engine.experiment_gen2.native_creation import validate_origin
+            from beta_engine.experiment_gen2.native_qmain import NativeQMainSpec
 
-            self.native_edition = validate_origin(self, expected_head=expected_head)
+            edition = validate_origin(self, expected_head=expected_head)
+            if isinstance(edition, NativeQMainSpec):
+                self.native_qmain = edition
+            else:
+                self.native_edition = edition
+        elif any(
+            getattr(authority.canonical_binding, "schema_version", None) == "native_canonical_draw_binding.v2"
+            for authority in self.state.editions
+        ):
+            raise G2IntegrityError("Synthetic Q/Main requires its parentless native Package")
         self.mirror = _Mirror(payload, self.run_id, self.branch_id, native=native)
         if self.k27_enabled and self.source is not None:
             k27.mirror_prospects(self)
@@ -924,8 +934,10 @@ class L5Runtime(L2Runtime):
             require_resolved_entry(self)
 
     def _general_service(self, command):
-        from beta_engine.experiment_gen2 import saved_draw
+        from beta_engine.experiment_gen2 import native_qmain, saved_draw
 
+        if native_qmain.is_adoption(command):
+            return native_qmain.NativeQMainService(self)
         if command.action == "transition" and self.state.week.ordinal == 58:
             from beta_engine.experiment_gen2.fax_finals_notice import FinalsPublisher
 
@@ -951,6 +963,16 @@ class L5Runtime(L2Runtime):
     def _preview_general(self, command):
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
+        from beta_engine.experiment_gen2.native_qmain import is_adoption
+
+        if is_adoption(command):
+            self._check_head()
+            return self._general_service(command)._prepare_from_context(
+                None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
+                _validate_planned=self._validate_tour,
+            )
+        if command.action == "create-edition" and self.native_qmain is not None:
+            raise ValueError("Synthetic Q/Main pilot permits only adoption of its one reviewed Package Edition")
         if (
             command.action == "create-edition"
             and self.native_edition is not None

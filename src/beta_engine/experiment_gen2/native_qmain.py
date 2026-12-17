@@ -1,0 +1,258 @@
+"""One reviewed, same-week synthetic Q/Main source on a parentless L5 Run."""
+
+from typing import Literal
+
+from pydantic import Field, StrictInt, model_validator
+
+from beta_engine.application.calendar_tour_service import CalendarTourService
+from beta_engine.application.native_canonical_draw_adoption import edition_from_saved_plan
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.players.turn_pro import require_professional_for_entry
+from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.canonical_knockout_feeders import freeze_knockout_feeder_plan
+from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
+from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthorityBuilder
+from beta_engine.domain.tournaments.entry_field import (
+    TournamentEntryApplication,
+    TournamentEntryFieldCapacity,
+    TournamentEntryFieldResolver,
+)
+from beta_engine.domain.tournaments.fax_reference_player_draw import FaxReferencePlayerDraw
+from beta_engine.domain.tournaments.models import SeasonCalendarEvent
+from beta_engine.domain.tournaments.native_canonical_knockout import (
+    NativeCanonicalDrawBinding,
+    NativeCanonicalRoundSchedule,
+    validate_ranked_publication_week,
+)
+from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
+from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
+
+SCOPE = "native_qmain_edition"
+KIND = "native_qmain_edition.v1"
+ADOPT = "native_qmain_adoption.v1"
+BINDING = "native_canonical_draw_binding.v2"
+
+
+class NativeQMainSpec(FrozenInput):
+    schema_version: Literal["native_qmain_edition.v1"]
+    edition_id: str = Field(pattern=r"^synthetic-[a-z0-9][a-z0-9-]{0,62}$")
+    name: str = Field(min_length=1, max_length=160)
+    week: RunWeekPosition
+    announcement_week: RunWeekPosition
+    seed: StrictInt = Field(ge=0, le=2**63 - 1)
+    qualification_slots: tuple[StrictInt, ...]
+    main_slots: tuple[StrictInt, ...]
+    point_table: dict[str, StrictInt]
+
+    @model_validator(mode="after")
+    def check_scope(self):
+        validate_ranked_publication_week(self.week)
+        if (
+            self.announcement_week.calendar != self.week.calendar
+            or self.announcement_week.season_index != self.week.season_index
+            or not 1 < self.announcement_week.week < self.week.week
+        ):
+            raise ValueError("Synthetic Q/Main needs a future announcement in its exact Run season")
+        schedule = self.schedule()
+        if len(schedule.qualification) != 1 or len(schedule.main) != 3:
+            raise ValueError("Synthetic Q/Main requires one Qualification and three Main rounds")
+        main = ("champion", "finalist", "semifinal", "quarterfinal")
+        q = ("qualification_winner", "qualification_final")
+        if (
+            set(self.point_table) != set((*main, *q))
+            or any(value < 0 for value in self.point_table.values())
+            or any(self.point_table[a] < self.point_table[b] for a, b in zip(main, main[1:]))
+            or self.point_table[q[0]] < self.point_table[q[1]]
+        ):
+            raise ValueError("Synthetic Q/Main needs its exact descending Main and Qualification point tables")
+        return self
+
+    @property
+    def fingerprint(self):
+        return canonical_hash(self.model_dump(mode="json"))
+
+    def schedule(self):
+        return NativeCanonicalRoundSchedule(qualification=self.qualification_slots, main=self.main_slots)
+
+    def source_event(self):
+        date = self.week.calendar_position
+        return SeasonCalendarEvent(
+            event_id=self.edition_id,
+            season=self.week.calendar.start_year + self.week.season_index,
+            season_week=self.week.week,
+            calendar_year=date.calendar_year,
+            year_week=date.year_week,
+            template_id="native_gen2_qmain_pilot_v1",
+            event_name=self.name,
+            category="SYNTHETIC_GEN2_PILOT",
+            host_country="ZZZ",
+            region="synthetic",
+            main_draw_size=8,
+            qualification_draw_size=4,
+            qualifier_spots=2,
+            seeds_count=2,
+            ranking_status="ranked",
+            ranking_configuration_legacy=False,
+            ranking_points_table=dict(self.point_table),
+            event_level_overrides={"native_announcement_week": self.announcement_week.model_dump(mode="json")},
+            calendar_fingerprint=self.fingerprint,
+        )
+
+
+class NativeQMainAdoption(FrozenInput):
+    schema_version: Literal["native_qmain_adoption.v1"]
+    edition_id: str
+    player_ids: tuple[str, ...] = Field(min_length=10, max_length=10)
+
+    @model_validator(mode="after")
+    def distinct_players(self):
+        if len(set(self.player_ids)) != 10 or not all(self.player_ids):
+            raise ValueError("Select exactly ten distinct owned professional players")
+        return self
+
+
+def is_adoption(command):
+    return command.action == "create-edition" and command.data.get("schema_version") == ADOPT
+
+
+def verify_live_sources(runtime, spec, chain):
+    """Check active signed pilot bindings against the same immutable owner/package."""
+    for authority in runtime.state.editions:
+        binding = authority.canonical_binding
+        if binding is None or binding.schema_version != BINDING:
+            continue
+        if (
+            spec is None
+            or authority.edition.edition_id != spec.edition_id
+            or binding.source_event != spec.source_event()
+            or binding.calendar_projection_fingerprint != spec.fingerprint
+            or binding.run_package_state_fingerprint != runtime.cp.competition_root.package_fingerprint
+            or binding.schedule != spec.schedule()
+            or not any(
+                revision == binding.saved_revision_id and root == binding.saved_content_hash
+                for revision, root, _header in chain
+            )
+            or binding.draw_input.draw_seed != spec.seed
+            or (binding.draw_input.run_id, binding.draw_input.branch_id) != (runtime.run_id, runtime.branch_id)
+        ):
+            raise G2IntegrityError("Synthetic Q/Main binding differs from its owned Package or Saved ancestry")
+
+        receipt = next(
+            (item for item in runtime.state.receipts if item.command_id == authority.created_command_id),
+            None,
+        )
+        if receipt is None:
+            receipt = runtime.history_receipt(authority.created_command_id)
+        if receipt is None:
+            raise G2IntegrityError("Synthetic Q/Main adoption lacks its authenticated review receipt")
+        request = receipt.request.get("command")
+        selected = {
+            *binding.draw_input.direct_main_player_ids, *binding.draw_input.qualification_player_ids,
+        }
+        try:
+            intent = NativeQMainAdoption.model_validate_json(u_text(
+                request.get("data") if isinstance(request, dict) else None,
+            ))
+        except ValueError as exc:
+            raise G2IntegrityError("Synthetic Q/Main adoption receipt has invalid command data") from exc
+        if (
+            not isinstance(request, dict)
+            or request.get("action") != "create-edition"
+            or request.get("edition_id") is not None
+            or request.get("command_id") != authority.created_command_id
+            or request.get("expected_saved_head") != binding.saved_revision_id
+            or receipt.request.get("explicit_confirmation") is not True
+            or intent.edition_id != spec.edition_id
+            or set(intent.player_ids) != selected
+            or receipt.result.get("adopted_source_plan_fingerprint") != binding.source_plan_fingerprint
+        ):
+            raise G2IntegrityError("Synthetic Q/Main adoption receipt differs from the frozen source")
+
+
+class NativeQMainService(CalendarTourService):
+    """Derive one canonical v4 authority; all later sports use the existing slot ledger."""
+
+    def __init__(self, runtime):
+        super().__init__(None)
+        self.runtime = runtime
+
+    def _apply(self, _session, _ctx, state, authority, command, **kwargs):
+        runtime = self.runtime
+        spec = runtime.native_qmain
+        if not is_adoption(command) or command.edition_id is not None or spec is None or authority is not None:
+            raise ValueError("Synthetic Q/Main adoption requires the reviewed native Package and its exact command")
+        intent = NativeQMainAdoption.model_validate_json(u_text(command.data))
+        if (
+            intent.edition_id != spec.edition_id
+            or state.schema_version != "calendar_tour_authority.v5"
+            or runtime.pending or state != runtime.signed
+            or runtime.state.week.ordinal >= spec.announcement_week.ordinal
+            or state.week.calendar != spec.week.calendar
+            or runtime.history_edition(spec.edition_id) is not None
+        ):
+            raise ValueError("Synthetic Q/Main must adopt its owned exact source once from a clean Saved week before announcement")
+
+        life, _prospect = runtime._native_inputs()
+        if (
+            not life.policy.requires_turn_pro
+            or (life.run_id, life.branch_id, life.fingerprint) != (state.run_id, state.branch_id, state.lifecycle_fingerprint)
+        ):
+            raise G2IntegrityError("Synthetic Q/Main requires the current owned professional lifecycle")
+        owned = {player.player_id: player for player in life.players}
+        sporting = {player.player_id for player in runtime.cp.players}
+        players = tuple(sorted(intent.player_ids))
+        if not set(players) <= (owned.keys() & sporting):
+            raise ValueError("Synthetic Q/Main application contains a foreign player")
+        for player in players:
+            require_professional_for_entry(life, player, state.week)
+            if owned[player].status != "active":
+                raise ValueError("Synthetic Q/Main players must be active professionals")
+
+        ranking = TournamentRankingSnapshotAuthority(
+            schema_version="tournament_ranking_snapshot_authority.v2",
+            run_id=state.run_id, branch_id=state.branch_id, event_id=spec.edition_id,
+            ranking_week=state.week, ranking_snapshot=state.rankings[-1], adopted_by_command_id=command.command_id,
+        )
+        schedule = spec.schedule()
+        applications = tuple(
+            TournamentEntryApplication(
+                application_id=f"{spec.edition_id}:{player}", run_id=state.run_id,
+                branch_id=state.branch_id, event_id=spec.edition_id, player_id=player,
+                entry_window="main", decision_slot_ordinal=schedule.first_slot,
+                nr_tie_break_token=canonical_hash({"run": state.run_id, "branch": state.branch_id, "player": player}),
+            )
+            for player in players
+        )
+        field = TournamentEntryFieldResolver.build_initial(
+            authority=ranking, applications=applications,
+            capacity=TournamentEntryFieldCapacity.for_main_entrant_count(
+                main_entrant_count=8, qualification_draw_size=4, qualifier_spots=2,
+            ),
+        )
+        inputs = TournamentDrawInputAuthorityBuilder.build(
+            authority=ranking, field=field, field_sequence=1, command_id=command.command_id,
+            draw_seed=spec.seed, schema_version="tournament_draw_input_authority.v3",
+            main_seed_count=2, qualification_seed_count=None,
+        )
+        draw = TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id=command.command_id)
+        plan = freeze_knockout_feeder_plan(
+            source=FaxReferencePlayerDraw(
+                schema_version="native_synthetic_qmain_player_draw.v1",
+                run_package_state_fingerprint=runtime.cp.competition_root.package_fingerprint,
+                calendar_projection_fingerprint=spec.fingerprint,
+                source_event=spec.source_event(), draw_input=inputs, draw=draw,
+            ),
+            source_saved_revision_id=runtime.head_id, source_saved_content_hash=runtime.head_root,
+            calendar=spec.week.calendar,
+        )
+        binding = NativeCanonicalDrawBinding.from_plan(plan, schedule)
+        adopted = edition_from_saved_plan(plan, binding, spec.week, spec.announcement_week, command.command_id)
+        return state.model_copy(update={"editions": (*state.editions, adopted)}), {
+            "action": command.action,
+            "command_id": command.command_id,
+            "manual_save_required": True,
+            "adopted_source_plan_fingerprint": plan.fingerprint,
+            "approved_field": field.model_dump(mode="json"),
+            "draw": draw.model_dump(mode="json"),
+        }

@@ -30,6 +30,7 @@ from beta_engine.domain.tournaments.draw_input_authority import (
 from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
     build_fax_finals_bracket_topology,
     build_fax_reference_bracket_topology,
+    build_synthetic_qmain_topology,
 )
 from beta_engine.domain.tournaments.fax_reference_player_draw import (
     FINALS_DRAW_INPUT_VERSIONS,
@@ -70,7 +71,7 @@ class NativeCanonicalRoundSchedule(FrozenInput):
 class NativeCanonicalDrawBinding(FrozenInput):
     """Store each Draw only once in its Edition authority, never a second ledger."""
 
-    schema_version: Literal["native_canonical_draw_binding.v1"] = (
+    schema_version: Literal["native_canonical_draw_binding.v1", "native_canonical_draw_binding.v2"] = (
         "native_canonical_draw_binding.v1"
     )
     saved_revision_id: str = Field(min_length=1)
@@ -92,11 +93,20 @@ class NativeCanonicalDrawBinding(FrozenInput):
             raise ValueError("A Main-only schedule cannot carry live Qualification")
         if main_only != finals_input:
             raise ValueError("Native Main-only scheduling requires a Finals Draw Input")
+        if self.schema_version == "native_canonical_draw_binding.v2" and (
+            main_only or self.live_qualification is not None
+        ):
+            raise ValueError("Synthetic Q/Main cannot use Finals or live FAX Qualification")
         return self
 
     @classmethod
     def from_plan(cls, plan, schedule):
         return cls(
+            schema_version=(
+                "native_canonical_draw_binding.v2"
+                if plan.source.schema_version == "native_synthetic_qmain_player_draw.v1"
+                else "native_canonical_draw_binding.v1"
+            ),
             saved_revision_id=plan.source_saved_revision_id,
             saved_content_hash=plan.source_saved_content_hash,
             source_plan_fingerprint=plan.fingerprint,
@@ -118,7 +128,9 @@ class NativeCanonicalDrawBinding(FrozenInput):
         finals = self.draw_input.schema_version in FINALS_DRAW_INPUT_VERSIONS
         source = FaxReferencePlayerDraw(
             schema_version=(
-                "fax_reference_player_draw.v2" if finals else "fax_reference_player_draw.v1"
+                "native_synthetic_qmain_player_draw.v1"
+                if self.schema_version == "native_canonical_draw_binding.v2"
+                else "fax_reference_player_draw.v2" if finals else "fax_reference_player_draw.v1"
             ),
             run_package_state_fingerprint=self.run_package_state_fingerprint,
             calendar_projection_fingerprint=self.calendar_projection_fingerprint,
@@ -155,12 +167,14 @@ def is_canonical_edition(authority):
     return authority.edition.schema_version == "calendar_tournament_edition.v4"
 
 
-def saved_ranked_point_table(event):
+def saved_ranked_point_table(event, *, synthetic=False):
     """Validate the exact reachable stages; never infer awards from defaults."""
     if event.ranking_status != "ranked":
         raise ValueError("Native canonical point projection requires a Ranked source")
     geometry = (
-        build_fax_finals_bracket_topology(event)
+        build_synthetic_qmain_topology(event)
+        if synthetic
+        else build_fax_finals_bracket_topology(event)
         if "fax_reference_finals" in event.event_level_overrides
         else build_fax_reference_bracket_topology(event)
     )

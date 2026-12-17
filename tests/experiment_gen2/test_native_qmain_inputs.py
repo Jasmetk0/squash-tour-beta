@@ -1,0 +1,155 @@
+"""Small schema/owner checks; real Entry and MatchEngine evidence is in HTTP acceptance."""
+
+from copy import deepcopy
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from beta_engine.experiment_gen2.native_qmain import (
+    ADOPT, BINDING, KIND, NativeQMainSpec, verify_live_sources,
+)
+
+
+def settings():
+    clock = {"schema_version": "run_calendar.v1", "weeks_per_year": 61,
+             "season_start_year_week": 37, "start_year": 2030, "season_count": 2}
+    return {
+        "schema_version": KIND, "edition_id": "synthetic-qmain", "name": "Generated Cup",
+        "week": {"calendar": dict(clock), "season_index": 0, "week": 4},
+        "announcement_week": {"calendar": dict(clock), "season_index": 0, "week": 3},
+        "seed": 891, "qualification_slots": [1], "main_slots": [2, 3, 4],
+        "point_table": {
+            "champion": 100, "finalist": 60, "semifinal": 30, "quarterfinal": 15,
+            "qualification_winner": 7, "qualification_final": 2,
+        },
+    }
+
+
+@pytest.mark.parametrize("damage", ["clock", "overlap", "rounds", "points", "bool", "name", "announce"])
+def test_synthetic_pilot_profile_requires_exact_supported_sporting_shape(damage):
+    payload = settings()
+    match damage:
+        case "clock":
+            for key in ("week", "announcement_week"):
+                payload[key]["calendar"]["weeks_per_year"] = 52
+        case "overlap":
+            payload["main_slots"][0] = 1
+        case "rounds":
+            payload["main_slots"].pop()
+        case "points":
+            payload["point_table"].pop("qualification_final")
+        case "bool":
+            payload["point_table"]["qualification_final"] = False
+        case "name":
+            payload["edition_id"] = "real-atp-edition"
+        case "announce":
+            payload["announcement_week"]["week"] = 4
+    with pytest.raises(ValueError):
+        NativeQMainSpec.model_validate_json(json.dumps(payload))
+
+
+@pytest.mark.parametrize("damage", [
+    None, "foreign_owner", "foreign_head", "changed_package", "wrong_geometry", "changed_seed",
+    "wrong_expected_head", "wrong_entrants", "unconfirmed", "receipt_plan",
+])
+def test_live_synthetic_binding_is_checked_against_owned_package_and_exact_reviewed_receipt(damage):
+    spec = NativeQMainSpec.model_validate_json(json.dumps(settings()))
+    source = spec.source_event()
+    players = tuple(f"p{i}" for i in range(10))
+    stored_root, package_hash, plan_hash = "1" * 64, "2" * 64, "3" * 64
+    inputs = SimpleNamespace(
+        run_id="run", branch_id="source", draw_seed=spec.seed,
+        direct_main_player_ids=players[:6], qualification_player_ids=players[6:],
+    )
+    binding = SimpleNamespace(
+        schema_version=BINDING, source_event=source, calendar_projection_fingerprint=spec.fingerprint,
+        run_package_state_fingerprint=package_hash, schedule=spec.schedule(), saved_revision_id="adoption-base",
+        saved_content_hash=stored_root, draw_input=inputs, source_plan_fingerprint=plan_hash,
+    )
+    reviewed = dict(
+        action="create-edition", command_id="adopt", edition_id=None, expected_saved_head="adoption-base",
+        data={"schema_version": ADOPT, "edition_id": spec.edition_id, "player_ids": list(players)},
+    )
+    receipt = SimpleNamespace(command_id="adopt", request={
+        "command": deepcopy(reviewed), "explicit_confirmation": True,
+    }, result={"adopted_source_plan_fingerprint": plan_hash})
+    authority = SimpleNamespace(
+        edition=SimpleNamespace(edition_id=spec.edition_id), canonical_binding=binding, created_command_id="adopt",
+    )
+    runtime = SimpleNamespace(
+        run_id="run", branch_id="source", pointer_id="fork",
+        state=SimpleNamespace(editions=(authority,), receipts=(receipt,)),
+        cp=SimpleNamespace(competition_root=SimpleNamespace(package_fingerprint=package_hash)),
+    )
+    chain = [("later", "4" * 64, {}), ("adoption-base", stored_root, {})]
+    match damage:
+        case "foreign_owner":
+            inputs.branch_id = runtime.pointer_id
+        case "foreign_head":
+            binding.saved_content_hash = "4" * 64
+        case "changed_package":
+            binding.run_package_state_fingerprint = "5" * 64
+        case "wrong_geometry":
+            source.wild_cards = 1
+        case "changed_seed":
+            inputs.draw_seed += 1
+        case "wrong_expected_head":
+            receipt.request["command"]["expected_saved_head"] = "later"
+        case "wrong_entrants":
+            receipt.request["command"]["data"]["player_ids"][-1] = "unowned"
+        case "unconfirmed":
+            receipt.request["explicit_confirmation"] = False
+        case "receipt_plan":
+            receipt.result["adopted_source_plan_fingerprint"] = "6" * 64
+    if damage is None:
+        verify_live_sources(runtime, spec, chain)
+        # Closed receipt fallback reads the exact command, not the latest head.
+        runtime.state.receipts = ()
+        runtime.history_receipt = lambda command: receipt if command == "adopt" else None
+        verify_live_sources(runtime, spec, chain)
+    else:
+        with pytest.raises(G2IntegrityError, match="Synthetic Q/Main"):
+            verify_live_sources(runtime, spec, chain)
+
+
+@pytest.mark.parametrize(("damage", "error"), [
+    ("unsupported-width", "61-week ranking clock"),
+    ("unsupported-base-year", "calendar_year"),
+    ("unsupported-mapped-year", "calendar_year"),
+    ("no-next-publication", "following publication week"),
+])
+def test_native_qmain_rejects_unsupported_source_during_creation_preview(damage, error):
+    from beta_engine.application.run_calendar_initial_pool_preview_service import RunCalendarInitialPoolPreviewRequest
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity, PackageType
+    from beta_engine.experiment_gen2.native_creation import _prepare
+    from beta_engine.experiment_gen2.native_qmain import SCOPE
+
+    payload = settings()
+    clock = payload["week"]["calendar"]
+    match damage:
+        case "unsupported-width":
+            clock["weeks_per_year"] = 52
+        case "unsupported-base-year":
+            clock["start_year"] = 1899
+        case "unsupported-mapped-year":
+            clock.update(start_year=2100, season_start_year_week=61)
+        case "no-next-publication":
+            payload["week"].update(season_index=1, week=61)
+            payload["announcement_week"].update(season_index=1, week=60)
+    payload["announcement_week"]["calendar"] = dict(clock)
+    package = CanonicalPackageDocument(
+        package_type=PackageType.CATEGORY, package_id="synthetic_qmain_preview", source_version=1,
+        explicit_scope=(SCOPE,), entities=(PackageEntity(
+            source_entity_id=payload["edition_id"], entity_kind=KIND, scope=SCOPE, payload=payload,
+        ),),
+    )
+    setup = RunCalendarInitialPoolPreviewRequest(
+        world_package_id="official_fax_world", target_pool_size=16, seed=802,
+    )
+    # This is the exact read-only path shared by CLI Preview and confirmation.
+    # An unplayable authored source must fail before producing an opening.
+    with pytest.raises(ValueError, match=error):
+        _prepare("Synthetic Q/Main preview", RunCalendar.from_metadata(clock), setup, package)

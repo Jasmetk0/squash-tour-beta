@@ -268,6 +268,35 @@ def build_fax_reference_bracket_topology(
     )
 
 
+def build_synthetic_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceBracketTopology:
+    """Versioned generated pilot shape, never a FAX source or an imported package."""
+    if (
+        event.template_id != "native_gen2_qmain_pilot_v1"
+        or event.category != "SYNTHETIC_GEN2_PILOT"
+        or event.tour_level is not None
+        or event.is_world_tour or event.is_elite_tour
+        or set(event.event_level_overrides) != {"native_announcement_week"}
+        or (event.main_draw_size, event.qualification_draw_size, event.qualifier_spots,
+            event.wild_cards, event.byes, event.seeds_count) != (8, 4, 2, 0, 0, 2)
+        or event.ranking_status != "ranked"
+        or event.ranking_configuration_legacy
+        or not event.calendar_fingerprint or len(event.calendar_fingerprint) != 64
+    ):
+        raise ValueError("Synthetic Q/Main requires its exact versioned pilot shape")
+    main, sections = build_knockout_bracket_parts(
+        event_id=event.event_id, main_entrants=8, qualification_entrants=4,
+        qualifier_spots=2, wild_cards=0, byes=0,
+    )
+    return FaxReferenceBracketTopology(
+        source_event_id=event.event_id,
+        source_template_id=event.template_id,
+        source_calendar_fingerprint=event.calendar_fingerprint,
+        source_event_fingerprint=canonical_hash(event.model_dump(mode="json")),
+        main=main,
+        qualification_sections=sections,
+    )
+
+
 def build_fax_finals_bracket_topology(event: SeasonCalendarEvent) -> FaxReferenceBracketTopology:
     """Structural Main bracket for the reviewed, ranked FAX Finals fixture."""
     plan = event.event_level_overrides.get("fax_reference_finals")

@@ -78,7 +78,8 @@ def prepare_native_canonical_ranked_awards(
             "Canonical point authority requires its existing 61-week ranking clock"
         )
 
-    table = saved_ranked_point_table(event)
+    synthetic = plan.source.schema_version == "native_synthetic_qmain_player_draw.v1"
+    table = saved_ranked_point_table(event, synthetic=synthetic)
 
     progress = native_progress(plan, matches)
     if progress.champion_player_id is None or len(progress.accepted_match_ids) != len(
@@ -149,7 +150,11 @@ def prepare_native_canonical_ranked_awards(
         point_authority=FrozenPointAwardAuthority(
             ranking_status="ranked",
             point_distribution=table,
-            point_distribution_source="saved_native_fax_draw.ranking_points.v1",
+            point_distribution_source=(
+                "saved_native_synthetic_qmain.ranking_points.v1"
+                if synthetic
+                else "saved_native_fax_draw.ranking_points.v1"
+            ),
         ),
         seed=plan.source.draw_input.draw_seed,
     )

@@ -57,6 +57,7 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourEdition
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
+from beta_engine.experiment_gen2 import native_qmain
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 
 
@@ -128,6 +129,16 @@ def _snapshot(documents, run_id, branch_id):
 
 
 def _read_edition(entity, clock):
+    if entity.scope == native_qmain.SCOPE:
+        edition = native_qmain.NativeQMainSpec.model_validate_json(u_text(entity.payload))
+        if (
+            entity.entity_kind != native_qmain.KIND
+            or entity.entity_schema_version != 1
+            or entity.source_entity_id != edition.edition_id
+            or edition.week.calendar != clock
+        ):
+            raise ValueError("Synthetic Q/Main Package differs from its owned identity or exact Run calendar")
+        return edition
     edition = CalendarTourEdition.model_validate_json(u_text(entity.payload))
     if (
         entity.entity_kind != EDITION_KIND
@@ -179,11 +190,22 @@ def _prepare(name, clock, generation, edition_package):
         if (
             edition_package.package_type != PackageType.CATEGORY
             or edition_package.package_id == document.package_id
-            or edition_package.explicit_scope != (EDITION_SCOPE,)
+            or edition_package.explicit_scope not in ((EDITION_SCOPE,), (native_qmain.SCOPE,))
             or len(edition_package.entities) != 1
         ):
             raise ValueError("Provide one distinct Category Package with one native Tour Edition")
-        edition = _read_edition(edition_package.entities[0], clock)
+        entity = edition_package.entities[0]
+        if (entity.scope,) != edition_package.explicit_scope:
+            raise ValueError("Native Edition Package requires the exact matching entity scope")
+        edition = _read_edition(entity, clock)
+        if isinstance(edition, native_qmain.NativeQMainSpec):
+            if generation.target_pool_size < 10:
+                raise ValueError("Synthetic Q/Main requires at least ten generated players")
+            # Validate the exact immutable source projection during preview as
+            # well as confirmation, before generating players or publishing a
+            # root. The shared CalendarEvent owns supported dates (including
+            # a display year that crosses the Run's base-year boundary).
+            edition.source_event()
         edition_source = _edition_evidence(edition_package, edition)
         documents.append(edition_package)
     run, branch, head = _identities(name, clock, setup, document.source_fingerprint, edition_source)
@@ -268,8 +290,9 @@ def validate_origin(rt, *, expected_head):
         entities = [e for e in packages.entities if e.source_package_id == version.package_id]
         if (
             version.package_type != PackageType.CATEGORY
-            or version.document_explicit_scope != (EDITION_SCOPE,)
+            or version.document_explicit_scope not in ((EDITION_SCOPE,), (native_qmain.SCOPE,))
             or len(entities) != 1
+            or (entities[0].scope,) != version.document_explicit_scope
             or entities[0].provenance != "package"
             or entities[0].references
             or version.applied_entity_ids != (entities[0].source_entity_id,)
@@ -314,6 +337,9 @@ def validate_origin(rt, *, expected_head):
         raise G2IntegrityError("Native creation source mismatch")
     if rt.header["kind"] == NATIVE_CREATION:
         _check_opening(rt, root, origin)
+    native_qmain.verify_live_sources(
+        rt, edition if isinstance(edition, native_qmain.NativeQMainSpec) else None, chain,
+    )
     return edition
 
 

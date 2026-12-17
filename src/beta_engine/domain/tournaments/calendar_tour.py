@@ -220,7 +220,9 @@ class CalendarEditionAuthority(FrozenInput):
                 raise ValueError("Canonical Edition ranking status differs from its Saved source")
             if self.edition.ranked:
                 validate_ranked_publication_week(self.edition.week)
-                if self.edition.point_table != saved_ranked_point_table(event):
+                if self.edition.point_table != saved_ranked_point_table(
+                    event, synthetic=binding.schema_version == "native_canonical_draw_binding.v2",
+                ):
                     raise ValueError("Canonical Edition changes its Saved point table")
             if event.duration_in_season_weeks != 1 or event.start_season_week != event.season_week or event.end_season_week != event.season_week:
                 raise ValueError("Canonical native v4 requires an explicit same-week source; multi-week execution is not yet supported")

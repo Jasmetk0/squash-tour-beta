@@ -21,6 +21,7 @@ from beta_engine.domain.tournaments.entry_field import TournamentEntryFieldCapac
 from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
     build_fax_finals_bracket_topology,
     build_fax_reference_bracket_topology,
+    build_synthetic_qmain_topology,
 )
 from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 
@@ -56,7 +57,8 @@ class FaxReferencePlayerDraw(FrozenInput):
     """
 
     schema_version: Literal[
-        "fax_reference_player_draw.v1", "fax_reference_player_draw.v2"
+        "fax_reference_player_draw.v1", "fax_reference_player_draw.v2",
+        "native_synthetic_qmain_player_draw.v1",
     ] = "fax_reference_player_draw.v1"
     source_binding_scope: Literal["current_copied_calendar_geometry"] = (
         "current_copied_calendar_geometry"
@@ -72,26 +74,37 @@ class FaxReferencePlayerDraw(FrozenInput):
     @model_validator(mode="after")
     def validate_source_draw(self) -> FaxReferencePlayerDraw:
         finals = self.schema_version == "fax_reference_player_draw.v2"
+        synthetic = self.schema_version == "native_synthetic_qmain_player_draw.v1"
         if self.live_qualification is not None:
-            if finals:
+            if finals or synthetic:
                 raise ValueError("A Finals field cannot inherit live Qualification")
             self.live_qualification.verify(self)
         if finals and self.draw_input.schema_version not in FINALS_DRAW_INPUT_VERSIONS:
             raise ValueError("Main-only FAX source requires a Finals Draw Input")
         topology = (
-            build_fax_finals_bracket_topology(self.source_event)
-            if finals
-            else build_fax_reference_bracket_topology(self.source_event)
+            build_synthetic_qmain_topology(self.source_event) if synthetic else
+            build_fax_finals_bracket_topology(self.source_event) if finals else
+            build_fax_reference_bracket_topology(self.source_event)
         )
         if self.draw_input.event_id != topology.source_event_id:
             raise ValueError("FAX Draw Input references another source Edition")
-        capacity = (
-            TournamentEntryFieldCapacity.for_main_entrant_count(
-                main_entrant_count=topology.main.source_main_entrants
+        if synthetic:
+            capacity = TournamentEntryFieldCapacity.for_main_entrant_count(
+                main_entrant_count=8, qualification_draw_size=4, qualifier_spots=2,
             )
-            if finals
-            else fax_reference_entry_capacity(self.source_event)
-        )
+            if (
+                self.draw_input.schema_version != "tournament_draw_input_authority.v3"
+                or self.draw_input.main_seed_count != self.source_event.seeds_count
+            ):
+                raise ValueError("Synthetic Q/Main requires its exact seeding and initial binary-section Draw Input")
+        else:
+            capacity = (
+                TournamentEntryFieldCapacity.for_main_entrant_count(
+                    main_entrant_count=topology.main.source_main_entrants
+                )
+                if finals
+                else fax_reference_entry_capacity(self.source_event)
+            )
         if self.draw_input.capacity != capacity:
             raise ValueError(
                 "FAX Draw Input changes source entrant/WC/BYE/Q capacities"

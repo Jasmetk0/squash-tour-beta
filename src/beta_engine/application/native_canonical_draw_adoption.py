@@ -279,7 +279,9 @@ def edition_from_saved_plan(plan, binding, week, notice, command_id):
         start_slot=binding.schedule.first_slot,
         main_entrant_count=event.main_draw_size,
         ranked=ranked,
-        point_table=saved_ranked_point_table(event) if ranked else {},
+        point_table=saved_ranked_point_table(
+            event, synthetic=binding.schema_version == "native_canonical_draw_binding.v2",
+        ) if ranked else {},
         validity_weeks=clock.weeks_per_year,
         simulation_seed=source.draw_input.draw_seed,
     )

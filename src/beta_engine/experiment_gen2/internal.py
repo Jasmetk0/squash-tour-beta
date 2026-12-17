@@ -150,7 +150,7 @@ def main():
     new.add_argument("--offset", type=int, default=1)
     new.add_argument("--year", type=int, default=2000)
     new.add_argument("--seasons", type=int, default=2)
-    new.add_argument("--edition-package", type=Path, help="Review one custom Main-only Edition Package JSON.")
+    new.add_argument("--edition-package", type=Path, help="Review one custom Main or synthetic Q/Main Edition Package JSON.")
     new.add_argument("--confirm", metavar="PREVIEW_FINGERPRINT")
 
     copy = subcommands.add_parser("migrate", help="Migrate one clean Saved head into a separate SQLite file.")

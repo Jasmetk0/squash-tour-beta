@@ -84,6 +84,53 @@ def inspection_capability(runtime, portfolio, selectors):
     return None
 
 
+def _played_position(item):
+    slot, _, record = item
+    return record.week.ordinal, slot
+
+
+def _sporting_state(player_id, last, progress, terminal_match_id):
+    if last and last.result.loser_player_id == player_id:
+        return "eliminated"
+    if (last and last.result.winner_player_id == player_id
+            and progress.champion_player_id == player_id and last.match_id == terminal_match_id):
+        return "completed_champion"
+    if last:
+        return "advanced_in_owned_draw"
+    return "drawn_without_accepted_match"
+
+
+def _played_fact(item, player_id):
+    if item is None:
+        return None
+    _, _, record = item
+    return {
+        "match_id": record.match_id, "position": list(_played_position(item)),
+        "outcome": "win" if record.result.winner_player_id == player_id else "loss",
+        "result_fingerprint": record.fingerprint,
+    }
+
+
+def _accepted_participation(source, source_play, target_play, player_id):
+    """Retrospective facts: not an allocation, permission, excuse or sanction."""
+    if {_played_position(item) for item in source_play} & {_played_position(item) for item in target_play}:
+        raise ValueError("Commitment evidence cannot contain accepted play in two Editions in one physical slot")
+    first_source = _played_fact(source_play[0] if source_play else None, player_id)
+    first_target = _played_fact(target_play[0] if target_play else None, player_id)
+    last_source = source["last_real_match"]
+    relation = "not_yet_proven"
+    if last_source is not None and first_target is not None:
+        earlier_start, earlier_last, later_start = (
+            _played_position(source_play[0]), _played_position(source_play[-1]), _played_position(target_play[0]),
+        )
+        if earlier_start < later_start < earlier_last:
+            relation = "source_continued_after_target_started"
+        elif earlier_last < later_start and source["sporting_state"] in ("eliminated", "completed_champion"):
+            relation = "source_ended_before_target_started"
+    return {"relation": relation, "first_source_match": first_source, "first_target_match": first_target}
+
+
+
 def _side(runtime, edition_id, player_id, draw_fingerprint):
     if not native_qmain.owned_edition(runtime.native_qmain, edition_id):
         raise ValueError("Commitment review requires two owned Portfolio Editions")
@@ -103,26 +150,23 @@ def _side(runtime, edition_id, player_id, draw_fingerprint):
         for node in bracket.nodes
     }
     records = _records(runtime, edition_id, set(nodes))
-    progress = native_progress(binding.plan(draw), tuple(row[1] for row in records.values()))
+    if any(slot.week.ordinal != authority.edition.week.ordinal or match.week.ordinal != slot.week.ordinal
+           for slot, match in records.values()):
+        raise ValueError("Commitment review cannot use accepted matches outside the owned play week")
+    plan = binding.plan(draw)
+    progress = native_progress(plan, tuple(row[1] for row in records.values()))
     personal = sorted(
         ((slot.number, record.sequence, record) for slot, record in records.values()
          if player_id in (record.result.player_a_id, record.result.player_b_id)),
-        key=lambda row: row[:2],
+        key=lambda row: (*_played_position(row), row[1]),
     )
     upcoming = [row for row in progress.ready_matches if player_id in row.player_ids]
     if len(upcoming) > 1:
         raise ValueError("Commitment review found multiple unresolved opponents for one player in an Edition")
-    last_number, _, last = personal[-1] if personal else (None, None, None)
+    last = personal[-1][2] if personal else None
     scheduled = None
     stage = "main" if player_id in main_ids or player_id in dict(progress.qualification_winners).values() else "qualification"
-    if last and last.result.loser_player_id == player_id:
-        state = "eliminated"
-    elif progress.champion_player_id == player_id:
-        state = "completed_champion"
-    elif last:
-        state = "advanced_in_owned_draw"
-    else:
-        state = "drawn_without_accepted_match"
+    state = _sporting_state(player_id, last, progress, plan.topology.terminal_group_id)
     if upcoming:
         row = upcoming[0]
         if state in ("eliminated", "completed_champion"):
@@ -137,11 +181,7 @@ def _side(runtime, edition_id, player_id, draw_fingerprint):
         "edition_id": edition_id, "draw_fingerprint": draw.fingerprint,
         "edition_authority_fingerprint": authority.execution_fingerprint, "sporting_state": state,
         "scheduled_start_position": [authority.edition.week.ordinal, binding.schedule.first_slot],
-        "last_real_match": {
-            "match_id": last.match_id, "position": [last.week.ordinal, last_number],
-            "outcome": "win" if last.result.winner_player_id == player_id else "loss",
-            "result_fingerprint": last.fingerprint,
-        } if last else None,
+        "last_real_match": _played_fact(personal[-1] if personal else None, player_id),
         "known_unplayed_match": scheduled,
     }
     obligation = EntryObligation(
@@ -151,7 +191,7 @@ def _side(runtime, edition_id, player_id, draw_fingerprint):
         # declaration. A real advance does not confer that legal entry state.
         still_competing_from=None,
     )
-    return body, obligation
+    return body, obligation, personal
 
 
 def review(runtime, *, expected_revision_id, player_id, source_edition_id, target_edition_id,
@@ -159,8 +199,8 @@ def review(runtime, *, expected_revision_id, player_id, source_edition_id, targe
     if (runtime.pending or runtime.head_id != expected_revision_id or runtime.pointer_id != runtime.branch_id
             or source_edition_id == target_edition_id or not isinstance(runtime.native_qmain, native_entry_portfolio.EntryPortfolio)):
         raise ValueError("Commitment review requires distinct owned Editions and the exact clean Saved revision")
-    source, a = _side(runtime, source_edition_id, player_id, expected_source_draw)
-    target, b = _side(runtime, target_edition_id, player_id, expected_target_draw)
+    source, a, source_play = _side(runtime, source_edition_id, player_id, expected_source_draw)
+    target, b, target_play = _side(runtime, target_edition_id, player_id, expected_target_draw)
     if source["scheduled_start_position"] >= target["scheduled_start_position"]:
         raise ValueError("Commitment review source must have the earlier exact scheduled start")
     entries, entry_position = native_entry_portfolio.saved_application_context(runtime)
@@ -173,6 +213,7 @@ def review(runtime, *, expected_revision_id, player_id, source_edition_id, targe
         "run_id": runtime.run_id, "branch_id": runtime.pointer_id, "saved_revision_id": runtime.head_id,
         "saved_root": runtime.head_root, "player_id": player_id, "saved_application_position": entry_position,
         "source": source, "target": target,
+        "accepted_participation": _accepted_participation(source, source_play, target_play, player_id),
         # No conclusion when either opponent/slot is unresolved. Even a
         # known different slot isn't evidence of travel feasibility.
         "same_known_match_slot": (bool(collisions) if source["known_unplayed_match"]

@@ -67,3 +67,33 @@ overlap exists in this verified scope, so a real browser acceptance of
 this particular overlap control is **not** claimed. The underlying real
 loopback sport proof, separate UI behavior tests and build are each
 recorded honestly.
+
+## Retrospective accepted participation (additive Admin evidence)
+
+A reviewed player can be confirmed in two Editions and later be observed
+actually playing in both without ever having an identical match slot. That
+is distinct from a projected opponent or a potential cutoff warning.
+The authenticated commitment response relates real accepted records only:
+
+- earlier Edition played both before and after the player's first accepted
+  later-Edition match;
+- earlier Edition reached a terminal real loss/championship before the
+  player's first accepted later-Edition match;
+- insufficient evidence (including when the earlier Edition started but
+  this athlete only began playing it after debuting in the later Edition).
+
+The review exposes the two debut receipts and uses its already authenticated
+earlier last match. Duplicated actual physical positions fail closed. No
+extra ledger read, application state mutation, travel inference, presumed
+declaration, sanction or early withdrawal is added. The existing Admin
+warning component ignores this optional metadata; no Viewer exposure.
+
+The local same-venue generated W52 proof interleaves eight separate global
+slots, exercises no actual overlapping physical slot, and only compares
+timing factually after signed accepted play.
+
+Accepted physical positions are compared by play week as well as global slot
+number. The same number in another week is not a collision; this defensive
+comparison does not enable cross-week reviews. An earlier championship in
+the chronology requires the athlete's actual accepted winning Main terminal,
+not an inferred graph state or any unplayed feeder.

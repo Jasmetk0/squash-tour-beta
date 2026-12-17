@@ -9,7 +9,7 @@ from tests.support.gen2_native import NativeCareer, NativeScenario
 
 def entry_career(
     tmp_path, population=72, *, overlap=False, concrete=False, overlap_final=False, transfer=None, forecast_policy=None,
-    commitment_collision=False,
+    commitment_collision=False, accepted_overlap=False,
 ):
     scenario = NativeScenario(population=population)
     source = tmp_path / "source.json"
@@ -35,6 +35,12 @@ def entry_career(
             item["tuning"].update(baseline_bias=20, main_quality_target=0.0, qualification_quality_target=0.0)
         a.update(qualification_slots=[1, 2], main_slots=[5, 6])
         b.update(qualification_slots=[5, 6], main_slots=[7, 8])
+    if accepted_overlap:
+        a, b = [item["payload"] for item in document["entities"]]
+        for item in (a, b):
+            item["tuning"].update(baseline_bias=20, main_quality_target=0.0, qualification_quality_target=0.0)
+        a.update(qualification_slots=[1, 2], main_slots=[5, 10])
+        b.update(qualification_slots=[6, 7], main_slots=[8, 9])
     if overlap_final:
         a, b = [item["payload"] for item in document["entities"]]
         b.update(qualification_slots=[4, 5], main_slots=[6, 8])

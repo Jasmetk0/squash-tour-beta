@@ -132,8 +132,11 @@ def install():
 
 
 def run(database, port, run_id, branch_id, phase):
-    if (database.is_symlink() or database.name != "synthetic.sqlite"
-            or not database.parent.name.startswith("gen2-native-year-") or phase not in {"play", "restart", *(f"play-{n}" for n in range(1, 6))}):
+    usual = (database.name == "synthetic.sqlite" and database.parent.name.startswith("gen2-native-year-")
+             and phase in {"play", "restart", *(f"play-{n}" for n in range(1, 6))})
+    padded = (database.name == "career.sqlite" and database.parent.name.startswith("gen2-native-year-padded-")
+              and phase in {"padded-qualifying", "padded-main", "padded-restart"})
+    if database.is_symlink() or not (usual or padded):
         raise ValueError("The profiler only accepts its generated native-year fixture")
     database = database.resolve(strict=True)
     os.environ.update(SQUASH_ENGINE_MODE="gen2", SQUASH_GEN2_DATABASE=str(database),

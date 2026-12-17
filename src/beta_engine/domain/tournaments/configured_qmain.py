@@ -1,5 +1,7 @@
 """Bounded neutral Q/Main source geometry for an explicitly reviewed Gen II package."""
 
+from typing import ClassVar
+
 from pydantic import StrictInt, model_validator
 
 from beta_engine.domain.rankings.official import FrozenInput
@@ -11,12 +13,28 @@ BINDING_SCHEMA = "native_canonical_draw_binding.v3"
 CROSS_TEMPLATE = "native_gen2_configured_qmain_v2"
 CROSS_SOURCE_SCHEMA = "native_configured_qmain_player_draw.v2"
 CROSS_BINDING_SCHEMA = "native_canonical_draw_binding.v4"
-CONFIGURED_SOURCES = frozenset((SOURCE_SCHEMA, CROSS_SOURCE_SCHEMA))
-CONFIGURED_BINDINGS = frozenset((BINDING_SCHEMA, CROSS_BINDING_SCHEMA))
+PADDED_TEMPLATE = "native_gen2_configured_qmain_v3"
+PADDED_SOURCE_SCHEMA = "native_configured_qmain_player_draw.v3"
+PADDED_BINDING_SCHEMA = "native_canonical_draw_binding.v5"
+CONFIGURED_TEMPLATES_BY_SOURCE = {
+    SOURCE_SCHEMA: TEMPLATE,
+    CROSS_SOURCE_SCHEMA: CROSS_TEMPLATE,
+    PADDED_SOURCE_SCHEMA: PADDED_TEMPLATE,
+}
+CONFIGURED_BINDINGS_BY_SOURCE = {
+    SOURCE_SCHEMA: BINDING_SCHEMA,
+    CROSS_SOURCE_SCHEMA: CROSS_BINDING_SCHEMA,
+    PADDED_SOURCE_SCHEMA: PADDED_BINDING_SCHEMA,
+}
+CONFIGURED_SOURCES_BY_BINDING = {b: s for s, b in CONFIGURED_BINDINGS_BY_SOURCE.items()}
+CONFIGURED_SOURCES = frozenset(CONFIGURED_TEMPLATES_BY_SOURCE)
+CONFIGURED_BINDINGS = frozenset(CONFIGURED_SOURCES_BY_BINDING)
 CROSS_SCHEDULE_KEY = "native_qmain_round_schedule"
 
 
 class ConfiguredQMainGeometry(FrozenInput):
+    reviewed_shapes: ClassVar[frozenset[tuple[int, int, int]]] = frozenset({(8, 4, 2), (4, 4, 1)})
+    draw_input_schema: ClassVar[str] = "tournament_draw_input_authority.v3"
     main_entrants: StrictInt
     qualification_entrants: StrictInt
     qualifier_spots: StrictInt
@@ -24,23 +42,35 @@ class ConfiguredQMainGeometry(FrozenInput):
 
     @model_validator(mode="after")
     def supported_shape(self):
-        if (self.main_entrants, self.qualification_entrants, self.qualifier_spots) not in {(8, 4, 2), (4, 4, 1)}:
+        if (self.main_entrants, self.qualification_entrants, self.qualifier_spots) not in self.reviewed_shapes:
             raise ValueError("Unsupported configured Q/Main geometry")
         if self.main_seed_count is not None and self.main_seed_count != self.standard_main_seeds:
             raise ValueError("Configured Main seed count differs from the canonical seeding rule")
         return self
 
     @property
+    def main_capacity(self):
+        return 1 << (self.main_entrants - 1).bit_length()
+
+    @property
+    def main_byes(self):
+        return self.main_capacity - self.main_entrants
+
+    @property
+    def qualification_section_capacity(self):
+        return 1 << (self.qualification_entrants // self.qualifier_spots - 1).bit_length()
+
+    @property
     def standard_main_seeds(self):
         from beta_engine.domain.tournaments.draw_input_authority import canonical_classic_seed_count
 
         return canonical_classic_seed_count(
-            bracket_capacity=self.main_entrants, actual_player_count=self.main_entrants - self.qualifier_spots,
+            bracket_capacity=self.main_capacity, actual_player_count=self.main_entrants - self.qualifier_spots,
         )
 
     @property
     def main_points_stages(self):
-        return ("champion", "finalist", "semifinal", "quarterfinal")[:1 + self.main_rounds]
+        return ("champion", "finalist", "semifinal", "quarterfinal", "round_of_16")[:1 + self.main_rounds]
 
     @property
     def population(self):
@@ -48,15 +78,22 @@ class ConfiguredQMainGeometry(FrozenInput):
 
     @property
     def qualification_rounds(self):
-        return (self.qualification_entrants // self.qualifier_spots).bit_length() - 1
+        return self.qualification_section_capacity.bit_length() - 1
 
     @property
     def main_rounds(self):
-        return self.main_entrants.bit_length() - 1
+        return self.main_capacity.bit_length() - 1
 
     @property
     def qualification_points_stages(self):
         return ("qualification_winner", "qualification_final", "qualification_semifinal")[:1 + self.qualification_rounds]
+
+
+class PaddedConfiguredQMainGeometry(ConfiguredQMainGeometry):
+    """First exact neutral geometry with physical Main and Qualification BYEs."""
+
+    reviewed_shapes: ClassVar[frozenset[tuple[int, int, int]]] = frozenset({(13, 12, 4)})
+    draw_input_schema: ClassVar[str] = "tournament_draw_input_authority.v12"
 
 
 def configured_ranked_publication_week(week):

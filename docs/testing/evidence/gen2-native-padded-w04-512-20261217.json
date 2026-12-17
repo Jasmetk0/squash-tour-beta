@@ -1,0 +1,4259 @@
+{
+  "schema": "gen2.native-padded-year-load.v1",
+  "source_commit": "3c15e0dc33bdeb841a1656711b071bd88d30550d",
+  "total_wall_s": 233.53986220299998,
+  "total_cpu_s": 236.73354199999997,
+  "case": {
+    "generated_players": 512,
+    "played_editions": 2,
+    "played_matches": 40,
+    "rallies": 1957,
+    "slots": [
+      8,
+      8,
+      10,
+      8,
+      4,
+      2
+    ],
+    "playing_week": 4,
+    "published_position": [
+      0,
+      5
+    ],
+    "memory_guard_min_available_mib": 1600,
+    "full_records_sha256": "ba0df5abd296d344fc7f485ec91670c6d571749e6cae6ab92d59abaa59cd804a",
+    "projection_sha256": "dac10531edd251ac41c64050d66906ca3fe82f5e62abf3ec6ec662777876fc63",
+    "source_canonical_json_sha256": "3b42308fdb362ca27d9309859faf744c734e5eb6e02b4f63c5e0216eaea8cacf",
+    "saved_sqlite_sha256": "fa36f74c377b086a69bcbb785445c8bac2fdfee97043499ccb787427aa297a15"
+  },
+  "audit": {
+    "revisions": 10,
+    "steps": 14,
+    "head": "gen2-saved-7b5b7b6a58664377923a81135d210286",
+    "started_at": "saved-revision-d7fa360f211aa3cab9dce4d75789acd0",
+    "anchor": "not-used"
+  },
+  "operations": [
+    {
+      "operation": "create_review_and_save",
+      "wall_s": 12.244034,
+      "client_cpu_s": 0.00263,
+      "reaped_child_cpu_s": 12.205029,
+      "live_server_cpu_s": null
+    },
+    {
+      "operation": "server_ready",
+      "phase": "calendar-build",
+      "wall_s": 4.914576,
+      "client_cpu_s": null,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 4.9
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.020743,
+      "client_cpu_s": 0.001972,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "first"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.531751,
+      "client_cpu_s": 0.019238,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.52,
+      "command": "transition",
+      "label": "advance-0-1"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.638777,
+      "client_cpu_s": 0.021216,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.63,
+      "command": "transition",
+      "label": "advance-0-1"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.026697,
+      "client_cpu_s": 0.00764,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-1"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.09891,
+      "client_cpu_s": 0.002944,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.1,
+      "label": "calendar-build-1"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.031976,
+      "client_cpu_s": 0.009399,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-1"
+    },
+    {
+      "operation": "server_ready",
+      "phase": "padded-qualifying",
+      "wall_s": 5.167073,
+      "client_cpu_s": null,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 5.1
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.105345,
+      "client_cpu_s": 0.01076,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.09,
+      "phase": "first"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.058205,
+      "client_cpu_s": 0.002362,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.06,
+      "command": "create-edition",
+      "label": "approve-synthetic-native-year-padded-load-alpha"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.07634,
+      "client_cpu_s": 0.00245,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.07,
+      "command": "create-edition",
+      "label": "approve-synthetic-native-year-padded-load-alpha"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.035545,
+      "client_cpu_s": 0.010758,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "phase": "after_execute",
+      "label": "approve-synthetic-native-year-padded-load-alpha"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.006169,
+      "client_cpu_s": 0.001242,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.0,
+      "label": "padded-qualifying-1"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.037307,
+      "client_cpu_s": 0.007683,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "phase": "after_save",
+      "label": "padded-qualifying-1"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.042582,
+      "client_cpu_s": 0.00203,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.05,
+      "command": "create-edition",
+      "label": "approve-synthetic-native-year-padded-load-beta"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.105598,
+      "client_cpu_s": 0.005724,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.1,
+      "command": "create-edition",
+      "label": "approve-synthetic-native-year-padded-load-beta"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.412991,
+      "client_cpu_s": 0.171426,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.36,
+      "phase": "after_execute",
+      "label": "approve-synthetic-native-year-padded-load-beta"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.036954,
+      "client_cpu_s": 0.009712,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "padded-qualifying-2"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.093058,
+      "client_cpu_s": 0.018446,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.07,
+      "phase": "after_save",
+      "label": "padded-qualifying-2"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.420988,
+      "client_cpu_s": 0.017388,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.41,
+      "command": "transition",
+      "label": "advance-0-2"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.709058,
+      "client_cpu_s": 0.018079,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.7,
+      "command": "transition",
+      "label": "advance-0-2"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.032612,
+      "client_cpu_s": 0.010499,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-2"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.108804,
+      "client_cpu_s": 0.003608,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.12,
+      "label": "padded-qualifying-3"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.029311,
+      "client_cpu_s": 0.00677,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "padded-qualifying-3"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.342052,
+      "client_cpu_s": 0.011526,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.34,
+      "command": "transition",
+      "label": "advance-0-3"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 1.225351,
+      "client_cpu_s": 0.22703,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.21,
+      "command": "transition",
+      "label": "advance-0-3"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.067223,
+      "client_cpu_s": 0.009532,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.05,
+      "phase": "after_execute",
+      "label": "advance-0-3"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.134261,
+      "client_cpu_s": 0.003781,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.14,
+      "label": "padded-qualifying-4"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.445164,
+      "client_cpu_s": 0.345698,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.08,
+      "phase": "after_save",
+      "label": "padded-qualifying-4"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.140762,
+      "client_cpu_s": 0.003373,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "command": "next-slot",
+      "label": "padded-pair-slot-1"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 2.350672,
+      "client_cpu_s": 0.231409,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 2.31,
+      "command": "next-slot",
+      "label": "padded-pair-slot-1"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.097777,
+      "client_cpu_s": 0.009791,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.09,
+      "phase": "after_execute",
+      "label": "padded-pair-slot-1"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.150883,
+      "client_cpu_s": 0.004568,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.15,
+      "command": "next-slot",
+      "label": "padded-pair-slot-2"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 2.09312,
+      "client_cpu_s": 0.190858,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 2.1,
+      "command": "next-slot",
+      "label": "padded-pair-slot-2"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.132881,
+      "client_cpu_s": 0.010673,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.11,
+      "phase": "after_execute",
+      "label": "padded-pair-slot-2"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.182103,
+      "client_cpu_s": 0.003992,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.18,
+      "label": "padded-qualifying-5"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.097184,
+      "client_cpu_s": 0.00899,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.1,
+      "phase": "after_save",
+      "label": "padded-qualifying-5"
+    },
+    {
+      "operation": "server_ready",
+      "phase": "padded-main",
+      "wall_s": 8.480194,
+      "client_cpu_s": null,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 8.41
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.202286,
+      "client_cpu_s": 0.013299,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.2,
+      "phase": "first"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.189983,
+      "client_cpu_s": 0.005302,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.19,
+      "command": "next-slot",
+      "label": "padded-pair-slot-3"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 1.899927,
+      "client_cpu_s": 0.087551,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.89,
+      "command": "next-slot",
+      "label": "padded-pair-slot-3"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.162937,
+      "client_cpu_s": 0.013324,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.14,
+      "phase": "after_execute",
+      "label": "padded-pair-slot-3"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.172044,
+      "client_cpu_s": 0.003976,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.17,
+      "command": "next-slot",
+      "label": "padded-pair-slot-4"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 1.631687,
+      "client_cpu_s": 0.056784,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.61,
+      "command": "next-slot",
+      "label": "padded-pair-slot-4"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.113648,
+      "client_cpu_s": 0.010732,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.1,
+      "phase": "after_execute",
+      "label": "padded-pair-slot-4"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.15181,
+      "client_cpu_s": 0.003495,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.15,
+      "command": "next-slot",
+      "label": "padded-pair-slot-5"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.988859,
+      "client_cpu_s": 0.020813,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.98,
+      "command": "next-slot",
+      "label": "padded-pair-slot-5"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.14457,
+      "client_cpu_s": 0.009827,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "phase": "after_execute",
+      "label": "padded-pair-slot-5"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.151121,
+      "client_cpu_s": 0.006321,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.15,
+      "command": "next-slot",
+      "label": "padded-pair-slot-6"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 3.584208,
+      "client_cpu_s": 0.11694,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 3.59,
+      "command": "next-slot",
+      "label": "padded-pair-slot-6"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 2.665279,
+      "client_cpu_s": 0.137625,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 2.64,
+      "phase": "after_execute",
+      "label": "padded-pair-slot-6"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.332353,
+      "client_cpu_s": 0.007526,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.33,
+      "label": "padded-main-1"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 1.47142,
+      "client_cpu_s": 0.043004,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.44,
+      "phase": "after_save",
+      "label": "padded-main-1"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.832734,
+      "client_cpu_s": 0.021173,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.83,
+      "command": "confirm-result",
+      "label": "confirm-synthetic-native-year-padded-load-alpha"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.952744,
+      "client_cpu_s": 0.025605,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.95,
+      "command": "confirm-result",
+      "label": "confirm-synthetic-native-year-padded-load-alpha"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 1.735987,
+      "client_cpu_s": 0.088776,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.7,
+      "phase": "after_execute",
+      "label": "confirm-synthetic-native-year-padded-load-alpha"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.00721,
+      "client_cpu_s": 0.001495,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "label": "padded-main-2"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 1.716319,
+      "client_cpu_s": 0.378356,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.34,
+      "phase": "after_save",
+      "label": "padded-main-2"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.772301,
+      "client_cpu_s": 0.065612,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.78,
+      "command": "confirm-result",
+      "label": "confirm-synthetic-native-year-padded-load-beta"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.608796,
+      "client_cpu_s": 0.013511,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.59,
+      "command": "confirm-result",
+      "label": "confirm-synthetic-native-year-padded-load-beta"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 1.695365,
+      "client_cpu_s": 0.106786,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.68,
+      "phase": "after_execute",
+      "label": "confirm-synthetic-native-year-padded-load-beta"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.008939,
+      "client_cpu_s": 0.002409,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "label": "padded-main-3"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 1.743059,
+      "client_cpu_s": 0.092821,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.73,
+      "phase": "after_save",
+      "label": "padded-main-3"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 1.713988,
+      "client_cpu_s": 0.050686,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.7,
+      "command": "transition",
+      "label": "advance-0-4"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 3.486924,
+      "client_cpu_s": 0.208081,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 3.47,
+      "command": "transition",
+      "label": "advance-0-4"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 6.197549,
+      "client_cpu_s": 0.390157,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 6.18,
+      "phase": "after_execute",
+      "label": "advance-0-4"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.133255,
+      "client_cpu_s": 0.004969,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "label": "padded-main-4"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.057161,
+      "client_cpu_s": 0.010631,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.05,
+      "phase": "after_save",
+      "label": "padded-main-4"
+    },
+    {
+      "operation": "server_ready",
+      "phase": "padded-restart",
+      "wall_s": 5.605429,
+      "client_cpu_s": null,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 5.53
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 6.922179,
+      "client_cpu_s": 0.892275,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 6.89,
+      "phase": "first"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.042277,
+      "client_cpu_s": 0.007872,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "phase": "warm"
+    },
+    {
+      "operation": "saved_history",
+      "wall_s": 0.004538,
+      "client_cpu_s": 0.001555,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.0
+    },
+    {
+      "operation": "anchor_free_replay",
+      "wall_s": 24.36295,
+      "client_cpu_s": 0.021388,
+      "reaped_child_cpu_s": 24.33801,
+      "live_server_cpu_s": null
+    },
+    {
+      "operation": "independent_full_match_detail",
+      "wall_s": 118.072117,
+      "client_cpu_s": 0.001452,
+      "reaped_child_cpu_s": 117.701527,
+      "live_server_cpu_s": null
+    }
+  ],
+  "storage": [
+    {
+      "label": "calendar-build-1",
+      "sqlite_file_bytes": 335872,
+      "wal_file_bytes": 782832,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "review_week_saved",
+      "sqlite_file_bytes": 1064960,
+      "wal_file_bytes": 0,
+      "shm_file_bytes": 0
+    },
+    {
+      "label": "padded-qualifying-1",
+      "sqlite_file_bytes": 1064960,
+      "wal_file_bytes": 61832,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-qualifying-2",
+      "sqlite_file_bytes": 1064960,
+      "wal_file_bytes": 123632,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-qualifying-3",
+      "sqlite_file_bytes": 1064960,
+      "wal_file_bytes": 910552,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-qualifying-4",
+      "sqlite_file_bytes": 1064960,
+      "wal_file_bytes": 1705712,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-qualifying-5",
+      "sqlite_file_bytes": 1064960,
+      "wal_file_bytes": 3312512,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "qualification_saved",
+      "sqlite_file_bytes": 4091904,
+      "wal_file_bytes": 0,
+      "shm_file_bytes": 0
+    },
+    {
+      "label": "padded-main-1",
+      "sqlite_file_bytes": 4091904,
+      "wal_file_bytes": 2579152,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-main-2",
+      "sqlite_file_bytes": 4091904,
+      "wal_file_bytes": 2645072,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-main-3",
+      "sqlite_file_bytes": 4091904,
+      "wal_file_bytes": 2710992,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-main-4",
+      "sqlite_file_bytes": 4091904,
+      "wal_file_bytes": 3559712,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "main_ranked_saved",
+      "sqlite_file_bytes": 7385088,
+      "wal_file_bytes": 0,
+      "shm_file_bytes": 0
+    },
+    {
+      "label": "anchor_free_replay_verified",
+      "sqlite_file_bytes": 7385088,
+      "wal_file_bytes": 0,
+      "shm_file_bytes": 0
+    }
+  ],
+  "stored_rows": {
+    "blobs": 126,
+    "blob_body_bytes": 7172832,
+    "revisions": 11,
+    "index_rows": 95
+  },
+  "server_processes": [
+    {
+      "phase": "calendar-build",
+      "cpu_s": 6.2,
+      "rss_hwm_kib": 215460
+    },
+    {
+      "phase": "padded-qualifying",
+      "cpu_s": 14.25,
+      "rss_hwm_kib": 283988
+    },
+    {
+      "phase": "padded-main",
+      "cpu_s": 43.27,
+      "rss_hwm_kib": 599216
+    },
+    {
+      "phase": "padded-restart",
+      "cpu_s": 12.46,
+      "rss_hwm_kib": 419904
+    }
+  ],
+  "resources": {
+    "calendar-build": {
+      "io_at_ready": {
+        "rchar": 22533073,
+        "wchar": 179393,
+        "syscr": 2064,
+        "syscw": 69,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_at_end": {
+        "rchar": 22782617,
+        "wchar": 3027873,
+        "syscr": 2108,
+        "syscw": 468,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_after_ready": {
+        "rchar": 249544,
+        "wchar": 2848480,
+        "syscr": 44,
+        "syscw": 399,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "sampled_main_rss_kib": 215792,
+      "sampled_tree_rss_kib": 215792,
+      "observed_live_descendants": 0,
+      "rss_samples": 66,
+      "rss_coverage": "sampled"
+    },
+    "padded-qualifying": {
+      "io_at_ready": {
+        "rchar": 23195638,
+        "wchar": 179393,
+        "syscr": 2240,
+        "syscw": 69,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_at_end": {
+        "rchar": 23527971,
+        "wchar": 13113581,
+        "syscr": 2324,
+        "syscw": 1794,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_after_ready": {
+        "rchar": 332333,
+        "wchar": 12934188,
+        "syscr": 84,
+        "syscw": 1725,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "sampled_main_rss_kib": 284568,
+      "sampled_tree_rss_kib": 284568,
+      "observed_live_descendants": 0,
+      "rss_samples": 419,
+      "rss_coverage": "sampled"
+    },
+    "padded-main": {
+      "io_at_ready": {
+        "rchar": 24935987,
+        "wchar": 179393,
+        "syscr": 2665,
+        "syscw": 69,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_at_end": {
+        "rchar": 30246564,
+        "wchar": 13622672,
+        "syscr": 3956,
+        "syscw": 1918,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_after_ready": {
+        "rchar": 5310577,
+        "wchar": 13443279,
+        "syscr": 1291,
+        "syscw": 1849,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "sampled_main_rss_kib": 599192,
+      "sampled_tree_rss_kib": 599192,
+      "observed_live_descendants": 0,
+      "rss_samples": 1641,
+      "rss_coverage": "sampled"
+    },
+    "padded-restart": {
+      "io_at_ready": {
+        "rchar": 23445390,
+        "wchar": 179393,
+        "syscr": 2300,
+        "syscw": 69,
+        "read_bytes": 4096,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_at_end": {
+        "rchar": 29477644,
+        "wchar": 1539527,
+        "syscr": 3759,
+        "syscw": 81,
+        "read_bytes": 4096,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_after_ready": {
+        "rchar": 6032254,
+        "wchar": 1360134,
+        "syscr": 1459,
+        "syscw": 12,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "sampled_main_rss_kib": 419952,
+      "sampled_tree_rss_kib": 419952,
+      "observed_live_descendants": 0,
+      "rss_samples": 303,
+      "rss_coverage": "sampled"
+    }
+  },
+  "profile": {
+    "padded-qualifying": [
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 564742,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 1557047,
+            "exclusive_thread_cpu_ns": 1555911
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 11029791,
+            "exclusive_thread_cpu_ns": 11032551
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 28982539,
+            "exclusive_thread_cpu_ns": 28983763
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 3,
+            "exclusive_wall_ns": 171019,
+            "exclusive_thread_cpu_ns": 171064
+          },
+          "sqlite_execute": {
+            "calls": 15,
+            "exclusive_wall_ns": 348466,
+            "exclusive_thread_cpu_ns": 344824
+          },
+          "sqlite_fetch_one": {
+            "calls": 15,
+            "exclusive_wall_ns": 67329,
+            "exclusive_thread_cpu_ns": 66918
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 54438202,
+            "exclusive_thread_cpu_ns": 54436291
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 3,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 26445,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "create-edition",
+        "status": 200,
+        "response_bytes": 14671,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 8028635,
+            "exclusive_thread_cpu_ns": 8027467
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 151488,
+            "exclusive_thread_cpu_ns": 149772
+          },
+          "sqlite_execute": {
+            "calls": 3,
+            "exclusive_wall_ns": 155456,
+            "exclusive_thread_cpu_ns": 151896
+          },
+          "sqlite_fetch_all": {
+            "calls": 1,
+            "exclusive_wall_ns": 1602,
+            "exclusive_thread_cpu_ns": 1662
+          },
+          "sqlite_fetch_one": {
+            "calls": 2,
+            "exclusive_wall_ns": 12459,
+            "exclusive_thread_cpu_ns": 12439
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 48167030,
+            "exclusive_thread_cpu_ns": 48170856
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 1,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "create-edition",
+        "status": 201,
+        "response_bytes": 13251,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 19220541,
+            "exclusive_thread_cpu_ns": 19221669
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 136526,
+            "exclusive_thread_cpu_ns": 135362
+          },
+          "ledger_canonical_serialization": {
+            "calls": 2,
+            "exclusive_wall_ns": 644873,
+            "exclusive_thread_cpu_ns": 645190
+          },
+          "sqlite_execute": {
+            "calls": 10,
+            "exclusive_wall_ns": 340033,
+            "exclusive_thread_cpu_ns": 335748
+          },
+          "sqlite_fetch_all": {
+            "calls": 2,
+            "exclusive_wall_ns": 2854,
+            "exclusive_thread_cpu_ns": 2804
+          },
+          "sqlite_fetch_one": {
+            "calls": 5,
+            "exclusive_wall_ns": 19880,
+            "exclusive_thread_cpu_ns": 19488
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 54813325,
+            "exclusive_thread_cpu_ns": 54816054
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 2,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 596259,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 1016622,
+            "exclusive_thread_cpu_ns": 1016835
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 7542513,
+            "exclusive_thread_cpu_ns": 7544309
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 12812207,
+            "exclusive_thread_cpu_ns": 12814991
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 3,
+            "exclusive_wall_ns": 162115,
+            "exclusive_thread_cpu_ns": 162842
+          },
+          "sqlite_execute": {
+            "calls": 15,
+            "exclusive_wall_ns": 144420,
+            "exclusive_thread_cpu_ns": 142439
+          },
+          "sqlite_fetch_one": {
+            "calls": 15,
+            "exclusive_wall_ns": 46509,
+            "exclusive_thread_cpu_ns": 46575
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3547959,
+            "exclusive_thread_cpu_ns": 3544008
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 3,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 26445,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 726,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 14402,
+            "exclusive_thread_cpu_ns": 14331
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 4,
+            "exclusive_wall_ns": 441984,
+            "exclusive_thread_cpu_ns": 441836
+          },
+          "sqlite_execute": {
+            "calls": 23,
+            "exclusive_wall_ns": 323831,
+            "exclusive_thread_cpu_ns": 320988
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 9174,
+            "exclusive_thread_cpu_ns": 9203
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 32408,
+            "exclusive_thread_cpu_ns": 32286
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3998539,
+            "exclusive_thread_cpu_ns": 3999295
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 4,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 6956,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 596258,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 1256915,
+            "exclusive_thread_cpu_ns": 1258232
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 12290776,
+            "exclusive_thread_cpu_ns": 12295162
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 10670990,
+            "exclusive_thread_cpu_ns": 10672827
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 3,
+            "exclusive_wall_ns": 392182,
+            "exclusive_thread_cpu_ns": 392212
+          },
+          "sqlite_execute": {
+            "calls": 15,
+            "exclusive_wall_ns": 301946,
+            "exclusive_thread_cpu_ns": 298232
+          },
+          "sqlite_fetch_one": {
+            "calls": 15,
+            "exclusive_wall_ns": 47290,
+            "exclusive_thread_cpu_ns": 47450
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 5278708,
+            "exclusive_thread_cpu_ns": 5275268
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 3,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 26578,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "create-edition",
+        "status": 200,
+        "response_bytes": 14615,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 9816191,
+            "exclusive_thread_cpu_ns": 9815584
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 195505,
+            "exclusive_thread_cpu_ns": 193808
+          },
+          "sqlite_execute": {
+            "calls": 3,
+            "exclusive_wall_ns": 81442,
+            "exclusive_thread_cpu_ns": 79659
+          },
+          "sqlite_fetch_all": {
+            "calls": 1,
+            "exclusive_wall_ns": 1793,
+            "exclusive_thread_cpu_ns": 1762
+          },
+          "sqlite_fetch_one": {
+            "calls": 2,
+            "exclusive_wall_ns": 18198,
+            "exclusive_thread_cpu_ns": 18006
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 31103887,
+            "exclusive_thread_cpu_ns": 31097334
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 1,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "create-edition",
+        "status": 201,
+        "response_bytes": 13197,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 33421081,
+            "exclusive_thread_cpu_ns": 32112161
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 292351,
+            "exclusive_thread_cpu_ns": 292155
+          },
+          "ledger_canonical_serialization": {
+            "calls": 2,
+            "exclusive_wall_ns": 1544780,
+            "exclusive_thread_cpu_ns": 1440889
+          },
+          "sqlite_execute": {
+            "calls": 10,
+            "exclusive_wall_ns": 296669,
+            "exclusive_thread_cpu_ns": 291834
+          },
+          "sqlite_fetch_all": {
+            "calls": 2,
+            "exclusive_wall_ns": 3595,
+            "exclusive_thread_cpu_ns": 3606
+          },
+          "sqlite_fetch_one": {
+            "calls": 5,
+            "exclusive_wall_ns": 21482,
+            "exclusive_thread_cpu_ns": 20761
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 66526481,
+            "exclusive_thread_cpu_ns": 66126333
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 2,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 627659,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 6131384,
+            "exclusive_thread_cpu_ns": 6134684
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 65663666,
+            "exclusive_thread_cpu_ns": 65665164
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 220942061,
+            "exclusive_thread_cpu_ns": 220512860
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 3,
+            "exclusive_wall_ns": 820888,
+            "exclusive_thread_cpu_ns": 821550
+          },
+          "sqlite_execute": {
+            "calls": 15,
+            "exclusive_wall_ns": 1371446,
+            "exclusive_thread_cpu_ns": 1365348
+          },
+          "sqlite_fetch_one": {
+            "calls": 15,
+            "exclusive_wall_ns": 100744,
+            "exclusive_thread_cpu_ns": 98768
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 30909505,
+            "exclusive_thread_cpu_ns": 30742266
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 3,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 26578,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 726,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 20811,
+            "exclusive_thread_cpu_ns": 19920
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 4,
+            "exclusive_wall_ns": 597222,
+            "exclusive_thread_cpu_ns": 597459
+          },
+          "sqlite_execute": {
+            "calls": 23,
+            "exclusive_wall_ns": 1327652,
+            "exclusive_thread_cpu_ns": 1323225
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 1753,
+            "exclusive_thread_cpu_ns": 1722
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 52119,
+            "exclusive_thread_cpu_ns": 52670
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 16608599,
+            "exclusive_thread_cpu_ns": 16610938
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 4,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 7061,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 627658,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 4309030,
+            "exclusive_thread_cpu_ns": 4458384
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 22922998,
+            "exclusive_thread_cpu_ns": 22926059
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 28101911,
+            "exclusive_thread_cpu_ns": 28102675
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 3,
+            "exclusive_wall_ns": 369156,
+            "exclusive_thread_cpu_ns": 369608
+          },
+          "sqlite_execute": {
+            "calls": 15,
+            "exclusive_wall_ns": 1080277,
+            "exclusive_thread_cpu_ns": 926989
+          },
+          "sqlite_fetch_one": {
+            "calls": 15,
+            "exclusive_wall_ns": 236414,
+            "exclusive_thread_cpu_ns": 234238
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 19071869,
+            "exclusive_thread_cpu_ns": 19071203
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 3,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 26712,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "transition",
+        "status": 200,
+        "response_bytes": 430842,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 7332546,
+            "exclusive_thread_cpu_ns": 7322780
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 1,
+            "exclusive_wall_ns": 29674,
+            "exclusive_thread_cpu_ns": 29724
+          },
+          "ledger_canonical_serialization": {
+            "calls": 4,
+            "exclusive_wall_ns": 107423581,
+            "exclusive_thread_cpu_ns": 107196068
+          },
+          "sqlite_cursor_step": {
+            "calls": 2,
+            "exclusive_wall_ns": 11077,
+            "exclusive_thread_cpu_ns": 11096
+          },
+          "sqlite_execute": {
+            "calls": 8,
+            "exclusive_wall_ns": 643631,
+            "exclusive_thread_cpu_ns": 632919
+          },
+          "sqlite_fetch_one": {
+            "calls": 7,
+            "exclusive_wall_ns": 59320,
+            "exclusive_thread_cpu_ns": 59348
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 298469007,
+            "exclusive_thread_cpu_ns": 290624727
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 1,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 152,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 2
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "transition",
+        "status": 201,
+        "response_bytes": 430041,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 20325598,
+            "exclusive_thread_cpu_ns": 20329715
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 4643531,
+            "exclusive_thread_cpu_ns": 4643740
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 3,
+            "exclusive_wall_ns": 67711,
+            "exclusive_thread_cpu_ns": 67710
+          },
+          "ledger_canonical_serialization": {
+            "calls": 11,
+            "exclusive_wall_ns": 308959244,
+            "exclusive_thread_cpu_ns": 308414029
+          },
+          "sqlite_cursor_step": {
+            "calls": 6,
+            "exclusive_wall_ns": 23155,
+            "exclusive_thread_cpu_ns": 23194
+          },
+          "sqlite_execute": {
+            "calls": 26,
+            "exclusive_wall_ns": 505190,
+            "exclusive_thread_cpu_ns": 489449
+          },
+          "sqlite_fetch_one": {
+            "calls": 20,
+            "exclusive_wall_ns": 69323,
+            "exclusive_thread_cpu_ns": 69445
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 369177345,
+            "exclusive_thread_cpu_ns": 368972217
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 3,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 453,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 1
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 638793,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 901733,
+            "exclusive_thread_cpu_ns": 901179
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 6963519,
+            "exclusive_thread_cpu_ns": 6965098
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 9025448,
+            "exclusive_thread_cpu_ns": 9027472
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 3,
+            "exclusive_wall_ns": 139550,
+            "exclusive_thread_cpu_ns": 139638
+          },
+          "sqlite_execute": {
+            "calls": 15,
+            "exclusive_wall_ns": 150694,
+            "exclusive_thread_cpu_ns": 149331
+          },
+          "sqlite_fetch_one": {
+            "calls": 15,
+            "exclusive_wall_ns": 44718,
+            "exclusive_thread_cpu_ns": 44758
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3997758,
+            "exclusive_thread_cpu_ns": 3994375
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 3,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 26712,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 726,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 39489,
+            "exclusive_thread_cpu_ns": 36935
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 18,
+            "exclusive_wall_ns": 95352497,
+            "exclusive_thread_cpu_ns": 95359197
+          },
+          "sqlite_execute": {
+            "calls": 37,
+            "exclusive_wall_ns": 1001767,
+            "exclusive_thread_cpu_ns": 990602
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 50666,
+            "exclusive_thread_cpu_ns": 50916
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 29827,
+            "exclusive_thread_cpu_ns": 29927
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 10904822,
+            "exclusive_thread_cpu_ns": 10896566
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 18,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 715355,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 638791,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 1450699,
+            "exclusive_thread_cpu_ns": 1450628
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 7120186,
+            "exclusive_thread_cpu_ns": 7122582
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 9515377,
+            "exclusive_thread_cpu_ns": 9517371
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 6,
+            "exclusive_wall_ns": 218459,
+            "exclusive_thread_cpu_ns": 218482
+          },
+          "sqlite_execute": {
+            "calls": 18,
+            "exclusive_wall_ns": 168582,
+            "exclusive_thread_cpu_ns": 166327
+          },
+          "sqlite_fetch_one": {
+            "calls": 18,
+            "exclusive_wall_ns": 49082,
+            "exclusive_thread_cpu_ns": 49152
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 4225554,
+            "exclusive_thread_cpu_ns": 4223176
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 6,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 43927,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "transition",
+        "status": 200,
+        "response_bytes": 428366,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 4070167,
+            "exclusive_thread_cpu_ns": 4068134
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 2,
+            "exclusive_wall_ns": 35555,
+            "exclusive_thread_cpu_ns": 35673
+          },
+          "ledger_canonical_serialization": {
+            "calls": 4,
+            "exclusive_wall_ns": 89019801,
+            "exclusive_thread_cpu_ns": 88857142
+          },
+          "sqlite_cursor_step": {
+            "calls": 3,
+            "exclusive_wall_ns": 14281,
+            "exclusive_thread_cpu_ns": 14272
+          },
+          "sqlite_execute": {
+            "calls": 8,
+            "exclusive_wall_ns": 176847,
+            "exclusive_thread_cpu_ns": 169492
+          },
+          "sqlite_fetch_one": {
+            "calls": 7,
+            "exclusive_wall_ns": 36946,
+            "exclusive_thread_cpu_ns": 36935
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 243704555,
+            "exclusive_thread_cpu_ns": 240197440
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 2,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 304,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 2
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "transition",
+        "status": 201,
+        "response_bytes": 427565,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 25722597,
+            "exclusive_thread_cpu_ns": 25729477
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 4805267,
+            "exclusive_thread_cpu_ns": 4804448
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 6,
+            "exclusive_wall_ns": 182005,
+            "exclusive_thread_cpu_ns": 182841
+          },
+          "ledger_canonical_serialization": {
+            "calls": 11,
+            "exclusive_wall_ns": 741793620,
+            "exclusive_thread_cpu_ns": 736505887
+          },
+          "sqlite_cursor_step": {
+            "calls": 9,
+            "exclusive_wall_ns": 80172,
+            "exclusive_thread_cpu_ns": 80182
+          },
+          "sqlite_execute": {
+            "calls": 24,
+            "exclusive_wall_ns": 1125343,
+            "exclusive_thread_cpu_ns": 944629
+          },
+          "sqlite_fetch_one": {
+            "calls": 18,
+            "exclusive_wall_ns": 81662,
+            "exclusive_thread_cpu_ns": 80726
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 445142750,
+            "exclusive_thread_cpu_ns": 444805331
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 6,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 906,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 1
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 698113,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 1616508,
+            "exclusive_thread_cpu_ns": 1616078
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 8006445,
+            "exclusive_thread_cpu_ns": 8008949
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 43519964,
+            "exclusive_thread_cpu_ns": 43521042
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 6,
+            "exclusive_wall_ns": 235885,
+            "exclusive_thread_cpu_ns": 236133
+          },
+          "sqlite_execute": {
+            "calls": 18,
+            "exclusive_wall_ns": 202636,
+            "exclusive_thread_cpu_ns": 200718
+          },
+          "sqlite_fetch_one": {
+            "calls": 18,
+            "exclusive_wall_ns": 52299,
+            "exclusive_thread_cpu_ns": 52338
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 5364940,
+            "exclusive_thread_cpu_ns": 5361808
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 6,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 43927,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 726,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 36245,
+            "exclusive_thread_cpu_ns": 34732
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 16,
+            "exclusive_wall_ns": 119718297,
+            "exclusive_thread_cpu_ns": 119551045
+          },
+          "sqlite_execute": {
+            "calls": 35,
+            "exclusive_wall_ns": 1477337,
+            "exclusive_thread_cpu_ns": 1466358
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 14962,
+            "exclusive_thread_cpu_ns": 14912
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 31086,
+            "exclusive_thread_cpu_ns": 31317
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 11760149,
+            "exclusive_thread_cpu_ns": 11636790
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 16,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 712887,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 698111,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 2280968,
+            "exclusive_thread_cpu_ns": 2013649
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 9616212,
+            "exclusive_thread_cpu_ns": 8948818
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 59299876,
+            "exclusive_thread_cpu_ns": 54049307
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 419574,
+            "exclusive_thread_cpu_ns": 351634
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 383990,
+            "exclusive_thread_cpu_ns": 240719
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 81822,
+            "exclusive_thread_cpu_ns": 70635
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 10423422,
+            "exclusive_thread_cpu_ns": 7367263
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58233,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 200,
+        "response_bytes": 1611,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 66711,
+            "exclusive_thread_cpu_ns": 63754
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 53580,
+            "exclusive_thread_cpu_ns": 53029
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 10546,
+            "exclusive_thread_cpu_ns": 10535
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 137756698,
+            "exclusive_thread_cpu_ns": 137721849
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 201,
+        "response_bytes": 2782,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 19036883,
+            "exclusive_thread_cpu_ns": 19038076
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 36956,
+            "exclusive_thread_cpu_ns": 35904
+          },
+          "ledger_canonical_serialization": {
+            "calls": 5,
+            "exclusive_wall_ns": 272967673,
+            "exclusive_thread_cpu_ns": 272237883
+          },
+          "match_engine": {
+            "calls": 8,
+            "exclusive_wall_ns": 1577235860,
+            "exclusive_thread_cpu_ns": 1544108547
+          },
+          "sqlite_execute": {
+            "calls": 9,
+            "exclusive_wall_ns": 449878,
+            "exclusive_thread_cpu_ns": 446384
+          },
+          "sqlite_fetch_one": {
+            "calls": 6,
+            "exclusive_wall_ns": 25789,
+            "exclusive_thread_cpu_ns": 25680
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 478697347,
+            "exclusive_thread_cpu_ns": 476554803
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 701545,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 2252957,
+            "exclusive_thread_cpu_ns": 2254247
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 8462104,
+            "exclusive_thread_cpu_ns": 8464556
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 70496659,
+            "exclusive_thread_cpu_ns": 70498154
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 290949,
+            "exclusive_thread_cpu_ns": 291054
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 178455,
+            "exclusive_thread_cpu_ns": 174911
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 54695,
+            "exclusive_thread_cpu_ns": 54934
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 7787428,
+            "exclusive_thread_cpu_ns": 7783682
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58233,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 200,
+        "response_bytes": 1611,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 58709,
+            "exclusive_thread_cpu_ns": 55423
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 78588,
+            "exclusive_thread_cpu_ns": 78467
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 8523,
+            "exclusive_thread_cpu_ns": 8513
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 149378735,
+            "exclusive_thread_cpu_ns": 149353513
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 201,
+        "response_bytes": 2784,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 20260389,
+            "exclusive_thread_cpu_ns": 20261904
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 40431,
+            "exclusive_thread_cpu_ns": 38998
+          },
+          "ledger_canonical_serialization": {
+            "calls": 5,
+            "exclusive_wall_ns": 273442729,
+            "exclusive_thread_cpu_ns": 273438445
+          },
+          "match_engine": {
+            "calls": 8,
+            "exclusive_wall_ns": 1261528297,
+            "exclusive_thread_cpu_ns": 1261477680
+          },
+          "sqlite_execute": {
+            "calls": 9,
+            "exclusive_wall_ns": 304128,
+            "exclusive_thread_cpu_ns": 299524
+          },
+          "sqlite_fetch_one": {
+            "calls": 6,
+            "exclusive_wall_ns": 29757,
+            "exclusive_thread_cpu_ns": 29342
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 534932511,
+            "exclusive_thread_cpu_ns": 534447813
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 705293,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 3774260,
+            "exclusive_thread_cpu_ns": 3389655
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 13259919,
+            "exclusive_thread_cpu_ns": 13262395
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 92717169,
+            "exclusive_thread_cpu_ns": 92717822
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 382947,
+            "exclusive_thread_cpu_ns": 383661
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 263947,
+            "exclusive_thread_cpu_ns": 256391
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 82939,
+            "exclusive_thread_cpu_ns": 82540
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 7902390,
+            "exclusive_thread_cpu_ns": 7900611
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58233,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 726,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 28743,
+            "exclusive_thread_cpu_ns": 27350
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 8,
+            "exclusive_wall_ns": 173398294,
+            "exclusive_thread_cpu_ns": 173401886
+          },
+          "sqlite_execute": {
+            "calls": 28,
+            "exclusive_wall_ns": 1836683,
+            "exclusive_thread_cpu_ns": 1826103
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 2363,
+            "exclusive_thread_cpu_ns": 2364
+          },
+          "sqlite_fetch_one": {
+            "calls": 15,
+            "exclusive_wall_ns": 32739,
+            "exclusive_thread_cpu_ns": 32949
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 5501557,
+            "exclusive_thread_cpu_ns": 5503907
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 8,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 1525723,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 705291,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 2676487,
+            "exclusive_thread_cpu_ns": 2678849
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 12373493,
+            "exclusive_thread_cpu_ns": 12376439
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 66703653,
+            "exclusive_thread_cpu_ns": 66705273
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 345711,
+            "exclusive_thread_cpu_ns": 346474
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 270335,
+            "exclusive_thread_cpu_ns": 264653
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 112902,
+            "exclusive_thread_cpu_ns": 112980
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 7458890,
+            "exclusive_thread_cpu_ns": 7455427
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58367,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      }
+    ],
+    "padded-main": [
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 705291,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 2615780,
+            "exclusive_thread_cpu_ns": 2615667
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 13588158,
+            "exclusive_thread_cpu_ns": 13591404
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 113942749,
+            "exclusive_thread_cpu_ns": 113942372
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 390638,
+            "exclusive_thread_cpu_ns": 391814
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 476536,
+            "exclusive_thread_cpu_ns": 470767
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 75812,
+            "exclusive_thread_cpu_ns": 75720
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 60832397,
+            "exclusive_thread_cpu_ns": 60828519
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58367,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 200,
+        "response_bytes": 1621,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 47011,
+            "exclusive_thread_cpu_ns": 43444
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 45749,
+            "exclusive_thread_cpu_ns": 44586
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 8473,
+            "exclusive_thread_cpu_ns": 8433
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 187838043,
+            "exclusive_thread_cpu_ns": 187836827
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 201,
+        "response_bytes": 3059,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 17934333,
+            "exclusive_thread_cpu_ns": 17936289
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 40381,
+            "exclusive_thread_cpu_ns": 39599
+          },
+          "ledger_canonical_serialization": {
+            "calls": 5,
+            "exclusive_wall_ns": 357502321,
+            "exclusive_thread_cpu_ns": 357535100
+          },
+          "match_engine": {
+            "calls": 10,
+            "exclusive_wall_ns": 999479407,
+            "exclusive_thread_cpu_ns": 999451054
+          },
+          "sqlite_execute": {
+            "calls": 9,
+            "exclusive_wall_ns": 362197,
+            "exclusive_thread_cpu_ns": 357251
+          },
+          "sqlite_fetch_one": {
+            "calls": 6,
+            "exclusive_wall_ns": 20923,
+            "exclusive_thread_cpu_ns": 21071
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 522623338,
+            "exclusive_thread_cpu_ns": 522560568
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 708594,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 2589870,
+            "exclusive_thread_cpu_ns": 2425933
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 17078082,
+            "exclusive_thread_cpu_ns": 15965590
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 121683476,
+            "exclusive_thread_cpu_ns": 116100659
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 356065,
+            "exclusive_thread_cpu_ns": 356829
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 262749,
+            "exclusive_thread_cpu_ns": 257616
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 100881,
+            "exclusive_thread_cpu_ns": 101172
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 8975257,
+            "exclusive_thread_cpu_ns": 7618826
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58367,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 200,
+        "response_bytes": 1515,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 43826,
+            "exclusive_thread_cpu_ns": 41522
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 54192,
+            "exclusive_thread_cpu_ns": 53500
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 11848,
+            "exclusive_thread_cpu_ns": 11938
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 170500515,
+            "exclusive_thread_cpu_ns": 170491121
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 201,
+        "response_bytes": 2600,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 18386362,
+            "exclusive_thread_cpu_ns": 18337295
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 37817,
+            "exclusive_thread_cpu_ns": 36584
+          },
+          "ledger_canonical_serialization": {
+            "calls": 5,
+            "exclusive_wall_ns": 199363962,
+            "exclusive_thread_cpu_ns": 191985229
+          },
+          "match_engine": {
+            "calls": 8,
+            "exclusive_wall_ns": 851585572,
+            "exclusive_thread_cpu_ns": 849827145
+          },
+          "sqlite_execute": {
+            "calls": 9,
+            "exclusive_wall_ns": 5234118,
+            "exclusive_thread_cpu_ns": 449478
+          },
+          "sqlite_fetch_one": {
+            "calls": 6,
+            "exclusive_wall_ns": 25417,
+            "exclusive_thread_cpu_ns": 25429
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 553548703,
+            "exclusive_thread_cpu_ns": 544832872
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 711034,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 1796402,
+            "exclusive_thread_cpu_ns": 1796227
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 11425790,
+            "exclusive_thread_cpu_ns": 11429412
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 77921182,
+            "exclusive_thread_cpu_ns": 77922916
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 280023,
+            "exclusive_thread_cpu_ns": 280488
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 220934,
+            "exclusive_thread_cpu_ns": 217968
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 81771,
+            "exclusive_thread_cpu_ns": 81800
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 5902477,
+            "exclusive_thread_cpu_ns": 5898020
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58367,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 200,
+        "response_bytes": 1305,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 44738,
+            "exclusive_thread_cpu_ns": 41451
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 42845,
+            "exclusive_thread_cpu_ns": 42393
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 7572,
+            "exclusive_thread_cpu_ns": 7571
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 146305107,
+            "exclusive_thread_cpu_ns": 146304220
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 201,
+        "response_bytes": 1672,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 20430217,
+            "exclusive_thread_cpu_ns": 20431787
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 46460,
+            "exclusive_thread_cpu_ns": 45377
+          },
+          "ledger_canonical_serialization": {
+            "calls": 5,
+            "exclusive_wall_ns": 146835905,
+            "exclusive_thread_cpu_ns": 146835924
+          },
+          "match_engine": {
+            "calls": 4,
+            "exclusive_wall_ns": 454338052,
+            "exclusive_thread_cpu_ns": 453911647
+          },
+          "sqlite_execute": {
+            "calls": 9,
+            "exclusive_wall_ns": 258241,
+            "exclusive_thread_cpu_ns": 254068
+          },
+          "sqlite_fetch_one": {
+            "calls": 6,
+            "exclusive_wall_ns": 27121,
+            "exclusive_thread_cpu_ns": 27222
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 365991454,
+            "exclusive_thread_cpu_ns": 365642914
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 712948,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 3327123,
+            "exclusive_thread_cpu_ns": 3349800
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 13107317,
+            "exclusive_thread_cpu_ns": 13110289
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 106877458,
+            "exclusive_thread_cpu_ns": 106877781
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 602539,
+            "exclusive_thread_cpu_ns": 604709
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 327284,
+            "exclusive_thread_cpu_ns": 300395
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 83657,
+            "exclusive_thread_cpu_ns": 83406
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 6593731,
+            "exclusive_thread_cpu_ns": 6589912
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58367,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 200,
+        "response_bytes": 1200,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 36435,
+            "exclusive_thread_cpu_ns": 32678
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 45068,
+            "exclusive_thread_cpu_ns": 45007
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 7972,
+            "exclusive_thread_cpu_ns": 7962
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 149437005,
+            "exclusive_thread_cpu_ns": 149435382
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 201,
+        "response_bytes": 21710,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 19975017,
+            "exclusive_thread_cpu_ns": 19976070
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 266873,
+            "exclusive_thread_cpu_ns": 266616
+          },
+          "ledger_canonical_serialization": {
+            "calls": 5,
+            "exclusive_wall_ns": 99882211,
+            "exclusive_thread_cpu_ns": 99871805
+          },
+          "match_engine": {
+            "calls": 2,
+            "exclusive_wall_ns": 385425885,
+            "exclusive_thread_cpu_ns": 385241410
+          },
+          "sqlite_execute": {
+            "calls": 9,
+            "exclusive_wall_ns": 222385,
+            "exclusive_thread_cpu_ns": 216794
+          },
+          "sqlite_fetch_one": {
+            "calls": 6,
+            "exclusive_wall_ns": 18157,
+            "exclusive_thread_cpu_ns": 18118
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3076207913,
+            "exclusive_thread_cpu_ns": 3074392682
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 759830,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 2942167,
+            "exclusive_thread_cpu_ns": 2943000
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 13722797,
+            "exclusive_thread_cpu_ns": 13726194
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 2622523128,
+            "exclusive_thread_cpu_ns": 2621392684
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 443630,
+            "exclusive_thread_cpu_ns": 445652
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 340203,
+            "exclusive_thread_cpu_ns": 333757
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 97487,
+            "exclusive_thread_cpu_ns": 97027
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 8133146,
+            "exclusive_thread_cpu_ns": 8130860
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58367,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 726,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 35083,
+            "exclusive_thread_cpu_ns": 33329
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 16,
+            "exclusive_wall_ns": 319878947,
+            "exclusive_thread_cpu_ns": 318878252
+          },
+          "sqlite_execute": {
+            "calls": 38,
+            "exclusive_wall_ns": 4158817,
+            "exclusive_thread_cpu_ns": 4142247
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 46860,
+            "exclusive_thread_cpu_ns": 46930
+          },
+          "sqlite_fetch_one": {
+            "calls": 17,
+            "exclusive_wall_ns": 56725,
+            "exclusive_thread_cpu_ns": 56514
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 6333177,
+            "exclusive_thread_cpu_ns": 6335566
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 16,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 2473242,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 759828,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 2572551,
+            "exclusive_thread_cpu_ns": 2573893
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 14114097,
+            "exclusive_thread_cpu_ns": 14118146
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 1426219382,
+            "exclusive_thread_cpu_ns": 1415969597
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 332410,
+            "exclusive_thread_cpu_ns": 333045
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 338960,
+            "exclusive_thread_cpu_ns": 333056
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 79199,
+            "exclusive_thread_cpu_ns": 78677
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 8984993,
+            "exclusive_thread_cpu_ns": 8982596
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58636,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "confirm-result",
+        "status": 200,
+        "response_bytes": 26163,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 12943252,
+            "exclusive_thread_cpu_ns": 12943892
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 549729,
+            "exclusive_thread_cpu_ns": 548385
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 81994,
+            "exclusive_thread_cpu_ns": 81732
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 7952,
+            "exclusive_thread_cpu_ns": 7972
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 815363266,
+            "exclusive_thread_cpu_ns": 807665623
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "confirm-result",
+        "status": 201,
+        "response_bytes": 8074,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 26580207,
+            "exclusive_thread_cpu_ns": 26582936
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 152360,
+            "exclusive_thread_cpu_ns": 152066
+          },
+          "ledger_canonical_serialization": {
+            "calls": 2,
+            "exclusive_wall_ns": 833226,
+            "exclusive_thread_cpu_ns": 833770
+          },
+          "sqlite_execute": {
+            "calls": 7,
+            "exclusive_wall_ns": 219539,
+            "exclusive_thread_cpu_ns": 215399
+          },
+          "sqlite_fetch_one": {
+            "calls": 4,
+            "exclusive_wall_ns": 17776,
+            "exclusive_thread_cpu_ns": 17665
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 920643305,
+            "exclusive_thread_cpu_ns": 920400114
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 777536,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 3189905,
+            "exclusive_thread_cpu_ns": 3193463
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 15244492,
+            "exclusive_thread_cpu_ns": 15248506
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 1679830481,
+            "exclusive_thread_cpu_ns": 1675002637
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 374184,
+            "exclusive_thread_cpu_ns": 374807
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 325209,
+            "exclusive_thread_cpu_ns": 317691
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 89903,
+            "exclusive_thread_cpu_ns": 89263
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 10522071,
+            "exclusive_thread_cpu_ns": 10520963
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58636,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 726,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 23365,
+            "exclusive_thread_cpu_ns": 23134
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 4,
+            "exclusive_wall_ns": 519914,
+            "exclusive_thread_cpu_ns": 521494
+          },
+          "sqlite_execute": {
+            "calls": 23,
+            "exclusive_wall_ns": 410011,
+            "exclusive_thread_cpu_ns": 403070
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 2684,
+            "exclusive_thread_cpu_ns": 2614
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 52691,
+            "exclusive_thread_cpu_ns": 52269
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 4769069,
+            "exclusive_thread_cpu_ns": 4772820
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 4,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 6899,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 777535,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 2585931,
+            "exclusive_thread_cpu_ns": 2587894
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 8990379,
+            "exclusive_thread_cpu_ns": 8992070
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 1323536977,
+            "exclusive_thread_cpu_ns": 1323076851
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 311199,
+            "exclusive_thread_cpu_ns": 311533
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 214693,
+            "exclusive_thread_cpu_ns": 210475
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 62445,
+            "exclusive_thread_cpu_ns": 62111
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 5380184,
+            "exclusive_thread_cpu_ns": 5377781
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58703,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "confirm-result",
+        "status": 200,
+        "response_bytes": 26079,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 8118335,
+            "exclusive_thread_cpu_ns": 8117540
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 265190,
+            "exclusive_thread_cpu_ns": 263231
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 58499,
+            "exclusive_thread_cpu_ns": 57325
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 10886,
+            "exclusive_thread_cpu_ns": 10615
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 758279179,
+            "exclusive_thread_cpu_ns": 758120203
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "confirm-result",
+        "status": 201,
+        "response_bytes": 8052,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 24164646,
+            "exclusive_thread_cpu_ns": 24164933
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 145650,
+            "exclusive_thread_cpu_ns": 144715
+          },
+          "ledger_canonical_serialization": {
+            "calls": 2,
+            "exclusive_wall_ns": 753377,
+            "exclusive_thread_cpu_ns": 754531
+          },
+          "sqlite_execute": {
+            "calls": 7,
+            "exclusive_wall_ns": 237828,
+            "exclusive_thread_cpu_ns": 233168
+          },
+          "sqlite_fetch_one": {
+            "calls": 4,
+            "exclusive_wall_ns": 15703,
+            "exclusive_thread_cpu_ns": 15485
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 581130122,
+            "exclusive_thread_cpu_ns": 580486061
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 795201,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 2885503,
+            "exclusive_thread_cpu_ns": 2885612
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 15129229,
+            "exclusive_thread_cpu_ns": 15133114
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 1646084486,
+            "exclusive_thread_cpu_ns": 1645484671
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 466774,
+            "exclusive_thread_cpu_ns": 467985
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 303549,
+            "exclusive_thread_cpu_ns": 270181
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 76855,
+            "exclusive_thread_cpu_ns": 76861
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 7578710,
+            "exclusive_thread_cpu_ns": 7605219
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58703,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 727,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 15343,
+            "exclusive_thread_cpu_ns": 15213
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 4,
+            "exclusive_wall_ns": 449557,
+            "exclusive_thread_cpu_ns": 450318
+          },
+          "sqlite_execute": {
+            "calls": 23,
+            "exclusive_wall_ns": 314563,
+            "exclusive_thread_cpu_ns": 308550
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 1832,
+            "exclusive_thread_cpu_ns": 1842
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 32897,
+            "exclusive_thread_cpu_ns": 32998
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 4644741,
+            "exclusive_thread_cpu_ns": 4648007
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 4,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 6950,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 795200,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 4212655,
+            "exclusive_thread_cpu_ns": 3351006
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 13363145,
+            "exclusive_thread_cpu_ns": 13270807
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 1705579186,
+            "exclusive_thread_cpu_ns": 1705141944
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 7,
+            "exclusive_wall_ns": 430428,
+            "exclusive_thread_cpu_ns": 432523
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 296867,
+            "exclusive_thread_cpu_ns": 290791
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 77056,
+            "exclusive_thread_cpu_ns": 76755
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 8139487,
+            "exclusive_thread_cpu_ns": 8135591
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 7,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 58770,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "transition",
+        "status": 200,
+        "response_bytes": 444241,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 8489875,
+            "exclusive_thread_cpu_ns": 8478798
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 3,
+            "exclusive_wall_ns": 56235,
+            "exclusive_thread_cpu_ns": 56304
+          },
+          "ledger_canonical_serialization": {
+            "calls": 46,
+            "exclusive_wall_ns": 94834224,
+            "exclusive_thread_cpu_ns": 94826548
+          },
+          "sqlite_cursor_step": {
+            "calls": 4,
+            "exclusive_wall_ns": 26278,
+            "exclusive_thread_cpu_ns": 26210
+          },
+          "sqlite_execute": {
+            "calls": 8,
+            "exclusive_wall_ns": 274975,
+            "exclusive_thread_cpu_ns": 263922
+          },
+          "sqlite_fetch_one": {
+            "calls": 7,
+            "exclusive_wall_ns": 53731,
+            "exclusive_thread_cpu_ns": 53388
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 1595366857,
+            "exclusive_thread_cpu_ns": 1595213995
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 3,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 456,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 2
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "transition",
+        "status": 201,
+        "response_bytes": 443440,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 1479578920,
+            "exclusive_thread_cpu_ns": 1479097007
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 7811432,
+            "exclusive_thread_cpu_ns": 7832006
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 9,
+            "exclusive_wall_ns": 137586,
+            "exclusive_thread_cpu_ns": 137584
+          },
+          "ledger_canonical_serialization": {
+            "calls": 53,
+            "exclusive_wall_ns": 332035613,
+            "exclusive_thread_cpu_ns": 332038192
+          },
+          "sqlite_cursor_step": {
+            "calls": 12,
+            "exclusive_wall_ns": 52147,
+            "exclusive_thread_cpu_ns": 52156
+          },
+          "sqlite_execute": {
+            "calls": 30,
+            "exclusive_wall_ns": 1133849,
+            "exclusive_thread_cpu_ns": 1104593
+          },
+          "sqlite_fetch_one": {
+            "calls": 24,
+            "exclusive_wall_ns": 76496,
+            "exclusive_thread_cpu_ns": 75441
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 1658316017,
+            "exclusive_thread_cpu_ns": 1657315075
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 9,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 1359,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 1
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 674120,
+        "exclusive_stages": {
+          "history_event_validation": {
+            "calls": 9,
+            "exclusive_wall_ns": 4229503340,
+            "exclusive_thread_cpu_ns": 4228289477
+          },
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 1783081884,
+            "exclusive_thread_cpu_ns": 1782915247
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 13035642,
+            "exclusive_thread_cpu_ns": 13038572
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 24961909,
+            "exclusive_thread_cpu_ns": 12970161
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 22,
+            "exclusive_wall_ns": 126049374,
+            "exclusive_thread_cpu_ns": 126084207
+          },
+          "sqlite_execute": {
+            "calls": 34,
+            "exclusive_wall_ns": 3875404,
+            "exclusive_thread_cpu_ns": 3837609
+          },
+          "sqlite_fetch_one": {
+            "calls": 34,
+            "exclusive_wall_ns": 910322,
+            "exclusive_thread_cpu_ns": 910955
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 5998407,
+            "exclusive_thread_cpu_ns": 5992274
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 22,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 46764701,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 727,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 60311,
+            "exclusive_thread_cpu_ns": 55813
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 22,
+            "exclusive_wall_ns": 101350900,
+            "exclusive_thread_cpu_ns": 101360147
+          },
+          "sqlite_execute": {
+            "calls": 41,
+            "exclusive_wall_ns": 1819012,
+            "exclusive_thread_cpu_ns": 1804110
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 390939,
+            "exclusive_thread_cpu_ns": 391712
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 36565,
+            "exclusive_thread_cpu_ns": 36254
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 25884058,
+            "exclusive_thread_cpu_ns": 25889227
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 22,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 728117,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 674118,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 5121723,
+            "exclusive_thread_cpu_ns": 5126986
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 16981794,
+            "exclusive_thread_cpu_ns": 16984946
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 14370966,
+            "exclusive_thread_cpu_ns": 14373416
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 10,
+            "exclusive_wall_ns": 571091,
+            "exclusive_thread_cpu_ns": 572541
+          },
+          "sqlite_execute": {
+            "calls": 22,
+            "exclusive_wall_ns": 412233,
+            "exclusive_thread_cpu_ns": 402090
+          },
+          "sqlite_fetch_one": {
+            "calls": 22,
+            "exclusive_wall_ns": 105692,
+            "exclusive_thread_cpu_ns": 105237
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 9559616,
+            "exclusive_thread_cpu_ns": 9557688
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 10,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 89305,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      }
+    ],
+    "padded-restart": [
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 674118,
+        "exclusive_stages": {
+          "history_event_validation": {
+            "calls": 9,
+            "exclusive_wall_ns": 5280359388,
+            "exclusive_thread_cpu_ns": 5261087138
+          },
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 1423846385,
+            "exclusive_thread_cpu_ns": 1423589644
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 10416661,
+            "exclusive_thread_cpu_ns": 10418239
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 15593430,
+            "exclusive_thread_cpu_ns": 15597715
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 27,
+            "exclusive_wall_ns": 135360956,
+            "exclusive_thread_cpu_ns": 135450017
+          },
+          "sqlite_execute": {
+            "calls": 39,
+            "exclusive_wall_ns": 4044738,
+            "exclusive_thread_cpu_ns": 3977815
+          },
+          "sqlite_fetch_one": {
+            "calls": 39,
+            "exclusive_wall_ns": 570143,
+            "exclusive_thread_cpu_ns": 569327
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 42904010,
+            "exclusive_thread_cpu_ns": 42899429
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 27,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 46801978,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 674118,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 561095,
+            "exclusive_thread_cpu_ns": 560044
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 9866211,
+            "exclusive_thread_cpu_ns": 9869854
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 10231457,
+            "exclusive_thread_cpu_ns": 10224066
+          },
+          "sqlite_execute": {
+            "calls": 11,
+            "exclusive_wall_ns": 130047,
+            "exclusive_thread_cpu_ns": 129292
+          },
+          "sqlite_fetch_one": {
+            "calls": 11,
+            "exclusive_wall_ns": 33370,
+            "exclusive_thread_cpu_ns": 33158
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 14202182,
+            "exclusive_thread_cpu_ns": 14198094
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/saved-revisions",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 7922,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 562599,
+            "exclusive_thread_cpu_ns": 563016
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 61663,
+            "exclusive_thread_cpu_ns": 61071
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 1,
+            "exclusive_wall_ns": 41052,
+            "exclusive_thread_cpu_ns": 41071
+          },
+          "sqlite_execute": {
+            "calls": 19,
+            "exclusive_wall_ns": 132411,
+            "exclusive_thread_cpu_ns": 131165
+          },
+          "sqlite_fetch_one": {
+            "calls": 19,
+            "exclusive_wall_ns": 45076,
+            "exclusive_thread_cpu_ns": 45218
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 2270885,
+            "exclusive_thread_cpu_ns": 2271103
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 1,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 3127,
+          "bytes_written": 0,
+          "headers_read": 11,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      }
+    ]
+  }
+}

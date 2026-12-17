@@ -495,7 +495,8 @@ class L5Runtime(L2Runtime):
                 self.native_edition = edition
         elif any(
             getattr(authority.canonical_binding, "schema_version", None) in (
-                "native_canonical_draw_binding.v2", "native_canonical_draw_binding.v3", "native_canonical_draw_binding.v4",
+                "native_canonical_draw_binding.v2", "native_canonical_draw_binding.v3",
+                "native_canonical_draw_binding.v4", "native_canonical_draw_binding.v5",
             )
             for authority in self.state.editions
         ):

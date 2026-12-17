@@ -1,0 +1,6640 @@
+{
+  "schema": "gen2.native-padded-year-load.v1",
+  "source_commit": "a929e216f85f11fd619ef3b0d8540113a90b2a06",
+  "total_wall_s": 245.58497819800004,
+  "total_cpu_s": 247.17488999999998,
+  "case": {
+    "generated_players": 128,
+    "played_editions": 2,
+    "played_matches": 40,
+    "rallies": 2184,
+    "slots": [
+      8,
+      8,
+      10,
+      8,
+      4,
+      2
+    ],
+    "playing_week": 52,
+    "published_position": [
+      1,
+      1
+    ],
+    "full_records_sha256": "9375be9b8d0dbd7ed522adf4f4e7d30a6261291180d577682b51b1a8203d2dc7",
+    "projection_sha256": "e7ff0100ee737e828eb03dbb249785a05eeb9b1f80a22369681199faedac3dd8",
+    "source_canonical_json_sha256": "18ea9d33d162c4db0201f4796d4b4879548a182dc4f295c0da16873fc8c302c3",
+    "saved_sqlite_sha256": "92e70d68e31bcefdcf24fb72eeaed1a09e61107c0f02e4ac6ebd2dc8ab29f006"
+  },
+  "audit": {
+    "revisions": 58,
+    "steps": 62,
+    "head": "gen2-saved-a7e720b6659945b38095f3355d3af05c",
+    "started_at": "saved-revision-d53fb6d684deb281c56d54c7faabca88",
+    "anchor": "not-used"
+  },
+  "operations": [
+    {
+      "operation": "create_review_and_save",
+      "wall_s": 8.028637,
+      "client_cpu_s": 0.004842,
+      "reaped_child_cpu_s": 7.941512,
+      "live_server_cpu_s": null
+    },
+    {
+      "operation": "server_ready",
+      "phase": "calendar-build",
+      "wall_s": 4.049365,
+      "client_cpu_s": null,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 4.02
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.016846,
+      "client_cpu_s": 0.001252,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "first"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.128321,
+      "client_cpu_s": 0.004727,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.12,
+      "command": "transition",
+      "label": "advance-0-1"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.119105,
+      "client_cpu_s": 0.006204,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.12,
+      "command": "transition",
+      "label": "advance-0-1"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.009236,
+      "client_cpu_s": 0.002859,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.0,
+      "phase": "after_execute",
+      "label": "advance-0-1"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.032292,
+      "client_cpu_s": 0.002035,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-1"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.009219,
+      "client_cpu_s": 0.002309,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-1"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.08949,
+      "client_cpu_s": 0.003728,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.09,
+      "command": "transition",
+      "label": "advance-0-2"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.16326,
+      "client_cpu_s": 0.004725,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.17,
+      "command": "transition",
+      "label": "advance-0-2"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.009635,
+      "client_cpu_s": 0.002873,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.0,
+      "phase": "after_execute",
+      "label": "advance-0-2"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.031161,
+      "client_cpu_s": 0.001183,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-2"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.013667,
+      "client_cpu_s": 0.002456,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-2"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.107112,
+      "client_cpu_s": 0.003871,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.1,
+      "command": "transition",
+      "label": "advance-0-3"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.136294,
+      "client_cpu_s": 0.004795,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.14,
+      "command": "transition",
+      "label": "advance-0-3"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.009598,
+      "client_cpu_s": 0.002794,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.0,
+      "phase": "after_execute",
+      "label": "advance-0-3"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.026463,
+      "client_cpu_s": 0.00128,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-3"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.010219,
+      "client_cpu_s": 0.002747,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-3"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.086063,
+      "client_cpu_s": 0.00369,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.08,
+      "command": "transition",
+      "label": "advance-0-4"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.156415,
+      "client_cpu_s": 0.005049,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.15,
+      "command": "transition",
+      "label": "advance-0-4"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.013893,
+      "client_cpu_s": 0.003418,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-4"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.032232,
+      "client_cpu_s": 0.001527,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "calendar-build-4"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.013927,
+      "client_cpu_s": 0.003769,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-4"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.091135,
+      "client_cpu_s": 0.00366,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.09,
+      "command": "transition",
+      "label": "advance-0-5"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.474271,
+      "client_cpu_s": 0.117487,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.46,
+      "command": "transition",
+      "label": "advance-0-5"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.015159,
+      "client_cpu_s": 0.003461,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-5"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.02763,
+      "client_cpu_s": 0.001259,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "label": "calendar-build-5"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.011915,
+      "client_cpu_s": 0.00259,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-5"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.088578,
+      "client_cpu_s": 0.003468,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.09,
+      "command": "transition",
+      "label": "advance-0-6"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.142782,
+      "client_cpu_s": 0.005824,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.14,
+      "command": "transition",
+      "label": "advance-0-6"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.011453,
+      "client_cpu_s": 0.002805,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-6"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.028284,
+      "client_cpu_s": 0.001573,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "label": "calendar-build-6"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.011426,
+      "client_cpu_s": 0.0028,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-6"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.084918,
+      "client_cpu_s": 0.003327,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.08,
+      "command": "transition",
+      "label": "advance-0-7"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.1611,
+      "client_cpu_s": 0.005931,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.16,
+      "command": "transition",
+      "label": "advance-0-7"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.013974,
+      "client_cpu_s": 0.004168,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-7"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.030077,
+      "client_cpu_s": 0.001594,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-7"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.013136,
+      "client_cpu_s": 0.002749,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-7"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.090204,
+      "client_cpu_s": 0.003244,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.1,
+      "command": "transition",
+      "label": "advance-0-8"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.182553,
+      "client_cpu_s": 0.005345,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.18,
+      "command": "transition",
+      "label": "advance-0-8"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.016024,
+      "client_cpu_s": 0.003829,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-8"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.034863,
+      "client_cpu_s": 0.001399,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-8"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.017348,
+      "client_cpu_s": 0.002705,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-8"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.090619,
+      "client_cpu_s": 0.003686,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.09,
+      "command": "transition",
+      "label": "advance-0-9"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.164386,
+      "client_cpu_s": 0.00508,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.17,
+      "command": "transition",
+      "label": "advance-0-9"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.011295,
+      "client_cpu_s": 0.001986,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-9"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.027535,
+      "client_cpu_s": 0.00127,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-9"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.013612,
+      "client_cpu_s": 0.00334,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-9"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.096955,
+      "client_cpu_s": 0.003488,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.09,
+      "command": "transition",
+      "label": "advance-0-10"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.154514,
+      "client_cpu_s": 0.004816,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.15,
+      "command": "transition",
+      "label": "advance-0-10"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.011009,
+      "client_cpu_s": 0.002611,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-10"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.029105,
+      "client_cpu_s": 0.00123,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-10"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.015366,
+      "client_cpu_s": 0.003581,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-10"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.113015,
+      "client_cpu_s": 0.004358,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.11,
+      "command": "transition",
+      "label": "advance-0-11"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.203366,
+      "client_cpu_s": 0.006972,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.2,
+      "command": "transition",
+      "label": "advance-0-11"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.019358,
+      "client_cpu_s": 0.005193,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-11"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.030791,
+      "client_cpu_s": 0.001749,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-11"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.013679,
+      "client_cpu_s": 0.003795,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-11"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.717038,
+      "client_cpu_s": 0.469937,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.71,
+      "command": "transition",
+      "label": "advance-0-12"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.249152,
+      "client_cpu_s": 0.009434,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.25,
+      "command": "transition",
+      "label": "advance-0-12"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.020988,
+      "client_cpu_s": 0.002681,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-12"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.032858,
+      "client_cpu_s": 0.001752,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-12"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.016182,
+      "client_cpu_s": 0.003663,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-12"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.130484,
+      "client_cpu_s": 0.005205,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "command": "transition",
+      "label": "advance-0-13"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.225522,
+      "client_cpu_s": 0.008747,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.23,
+      "command": "transition",
+      "label": "advance-0-13"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.01621,
+      "client_cpu_s": 0.003358,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-13"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.034877,
+      "client_cpu_s": 0.001436,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-13"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.019869,
+      "client_cpu_s": 0.00488,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-13"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.111192,
+      "client_cpu_s": 0.004233,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.11,
+      "command": "transition",
+      "label": "advance-0-14"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.177504,
+      "client_cpu_s": 0.006351,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.18,
+      "command": "transition",
+      "label": "advance-0-14"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.01586,
+      "client_cpu_s": 0.003904,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-14"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.033706,
+      "client_cpu_s": 0.001624,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-14"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.017971,
+      "client_cpu_s": 0.003499,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-14"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.132285,
+      "client_cpu_s": 0.006198,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.12,
+      "command": "transition",
+      "label": "advance-0-15"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.191158,
+      "client_cpu_s": 0.005563,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.19,
+      "command": "transition",
+      "label": "advance-0-15"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.012607,
+      "client_cpu_s": 0.003203,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-15"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.030461,
+      "client_cpu_s": 0.001706,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-15"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.020745,
+      "client_cpu_s": 0.003563,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-15"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.126945,
+      "client_cpu_s": 0.007045,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "command": "transition",
+      "label": "advance-0-16"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.149062,
+      "client_cpu_s": 0.005164,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.15,
+      "command": "transition",
+      "label": "advance-0-16"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.012187,
+      "client_cpu_s": 0.003028,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-16"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.03842,
+      "client_cpu_s": 0.001464,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "calendar-build-16"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.016141,
+      "client_cpu_s": 0.004317,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-16"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.490562,
+      "client_cpu_s": 0.241107,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.49,
+      "command": "transition",
+      "label": "advance-0-17"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.231527,
+      "client_cpu_s": 0.006718,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.22,
+      "command": "transition",
+      "label": "advance-0-17"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.016446,
+      "client_cpu_s": 0.002576,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-17"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.030824,
+      "client_cpu_s": 0.00163,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-17"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.017032,
+      "client_cpu_s": 0.002816,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-17"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.134449,
+      "client_cpu_s": 0.008552,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "command": "transition",
+      "label": "advance-0-18"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.227482,
+      "client_cpu_s": 0.007584,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.23,
+      "command": "transition",
+      "label": "advance-0-18"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.019477,
+      "client_cpu_s": 0.004165,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-18"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.035105,
+      "client_cpu_s": 0.002064,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "calendar-build-18"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.020819,
+      "client_cpu_s": 0.003174,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-18"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.147057,
+      "client_cpu_s": 0.005344,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.15,
+      "command": "transition",
+      "label": "advance-0-19"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.232878,
+      "client_cpu_s": 0.006563,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.23,
+      "command": "transition",
+      "label": "advance-0-19"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.022346,
+      "client_cpu_s": 0.004944,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-19"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.034161,
+      "client_cpu_s": 0.001674,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "calendar-build-19"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.021314,
+      "client_cpu_s": 0.003842,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-19"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.128341,
+      "client_cpu_s": 0.004278,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "command": "transition",
+      "label": "advance-0-20"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.212211,
+      "client_cpu_s": 0.006387,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.21,
+      "command": "transition",
+      "label": "advance-0-20"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.019256,
+      "client_cpu_s": 0.004488,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-20"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.03452,
+      "client_cpu_s": 0.00188,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "calendar-build-20"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.015752,
+      "client_cpu_s": 0.003292,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-20"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.1205,
+      "client_cpu_s": 0.004424,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.12,
+      "command": "transition",
+      "label": "advance-0-21"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.220846,
+      "client_cpu_s": 0.006319,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.22,
+      "command": "transition",
+      "label": "advance-0-21"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.023578,
+      "client_cpu_s": 0.003264,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-21"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.131484,
+      "client_cpu_s": 0.059979,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "label": "calendar-build-21"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.02005,
+      "client_cpu_s": 0.004704,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-21"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.150391,
+      "client_cpu_s": 0.006133,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.14,
+      "command": "transition",
+      "label": "advance-0-22"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.246474,
+      "client_cpu_s": 0.006736,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.23,
+      "command": "transition",
+      "label": "advance-0-22"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.035573,
+      "client_cpu_s": 0.011018,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-22"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.035175,
+      "client_cpu_s": 0.001767,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "calendar-build-22"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.02162,
+      "client_cpu_s": 0.00467,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-22"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.131731,
+      "client_cpu_s": 0.005437,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.12,
+      "command": "transition",
+      "label": "advance-0-23"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.19036,
+      "client_cpu_s": 0.006049,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.19,
+      "command": "transition",
+      "label": "advance-0-23"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.016235,
+      "client_cpu_s": 0.003063,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-23"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.032067,
+      "client_cpu_s": 0.001466,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "calendar-build-23"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.017469,
+      "client_cpu_s": 0.002896,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-23"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.118964,
+      "client_cpu_s": 0.005184,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.12,
+      "command": "transition",
+      "label": "advance-0-24"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.206561,
+      "client_cpu_s": 0.006708,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.2,
+      "command": "transition",
+      "label": "advance-0-24"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.022581,
+      "client_cpu_s": 0.003663,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-24"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.033133,
+      "client_cpu_s": 0.001767,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-24"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.022507,
+      "client_cpu_s": 0.003404,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-24"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.140066,
+      "client_cpu_s": 0.005732,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "command": "transition",
+      "label": "advance-0-25"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.2159,
+      "client_cpu_s": 0.00712,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.22,
+      "command": "transition",
+      "label": "advance-0-25"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.021814,
+      "client_cpu_s": 0.00408,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-25"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.036079,
+      "client_cpu_s": 0.001787,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-25"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.021591,
+      "client_cpu_s": 0.004212,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-25"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.135655,
+      "client_cpu_s": 0.005309,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "command": "transition",
+      "label": "advance-0-26"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.263145,
+      "client_cpu_s": 0.01902,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.26,
+      "command": "transition",
+      "label": "advance-0-26"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.414269,
+      "client_cpu_s": 0.35663,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-26"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.046337,
+      "client_cpu_s": 0.002032,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "calendar-build-26"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.026583,
+      "client_cpu_s": 0.004401,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-26"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.147957,
+      "client_cpu_s": 0.005422,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.14,
+      "command": "transition",
+      "label": "advance-0-27"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.234085,
+      "client_cpu_s": 0.006874,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.23,
+      "command": "transition",
+      "label": "advance-0-27"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.022667,
+      "client_cpu_s": 0.004298,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-27"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.034468,
+      "client_cpu_s": 0.00202,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-27"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.020716,
+      "client_cpu_s": 0.004206,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-27"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.123179,
+      "client_cpu_s": 0.004802,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.12,
+      "command": "transition",
+      "label": "advance-0-28"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.182518,
+      "client_cpu_s": 0.006194,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.18,
+      "command": "transition",
+      "label": "advance-0-28"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.01458,
+      "client_cpu_s": 0.003348,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-28"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.030099,
+      "client_cpu_s": 0.00132,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-28"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.020127,
+      "client_cpu_s": 0.003863,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-28"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.134602,
+      "client_cpu_s": 0.005975,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "command": "transition",
+      "label": "advance-0-29"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.208304,
+      "client_cpu_s": 0.00621,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.21,
+      "command": "transition",
+      "label": "advance-0-29"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.025708,
+      "client_cpu_s": 0.003115,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-29"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.03202,
+      "client_cpu_s": 0.001534,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-29"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.022485,
+      "client_cpu_s": 0.003016,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-29"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.12486,
+      "client_cpu_s": 0.005171,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "command": "transition",
+      "label": "advance-0-30"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.243491,
+      "client_cpu_s": 0.00714,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.23,
+      "command": "transition",
+      "label": "advance-0-30"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.019708,
+      "client_cpu_s": 0.003174,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-30"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.036092,
+      "client_cpu_s": 0.001658,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-30"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.019677,
+      "client_cpu_s": 0.003317,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-30"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.134001,
+      "client_cpu_s": 0.007396,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "command": "transition",
+      "label": "advance-0-31"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.203904,
+      "client_cpu_s": 0.00664,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.2,
+      "command": "transition",
+      "label": "advance-0-31"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.024466,
+      "client_cpu_s": 0.004245,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-31"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.039627,
+      "client_cpu_s": 0.001394,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-31"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.025596,
+      "client_cpu_s": 0.003848,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "phase": "after_save",
+      "label": "calendar-build-31"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.133981,
+      "client_cpu_s": 0.005085,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "command": "transition",
+      "label": "advance-0-32"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.2101,
+      "client_cpu_s": 0.007446,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.21,
+      "command": "transition",
+      "label": "advance-0-32"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.023065,
+      "client_cpu_s": 0.004438,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-32"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.039331,
+      "client_cpu_s": 0.001571,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-32"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.023852,
+      "client_cpu_s": 0.003867,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-32"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.14407,
+      "client_cpu_s": 0.005333,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "command": "transition",
+      "label": "advance-0-33"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.220331,
+      "client_cpu_s": 0.007804,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.22,
+      "command": "transition",
+      "label": "advance-0-33"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.02397,
+      "client_cpu_s": 0.004029,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-33"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.032264,
+      "client_cpu_s": 0.001805,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-33"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.026259,
+      "client_cpu_s": 0.005356,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-33"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.122319,
+      "client_cpu_s": 0.005692,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.12,
+      "command": "transition",
+      "label": "advance-0-34"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.187423,
+      "client_cpu_s": 0.005924,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.18,
+      "command": "transition",
+      "label": "advance-0-34"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.016573,
+      "client_cpu_s": 0.003344,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-34"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.02791,
+      "client_cpu_s": 0.001596,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-34"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.017075,
+      "client_cpu_s": 0.003364,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-34"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.104195,
+      "client_cpu_s": 0.004481,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.1,
+      "command": "transition",
+      "label": "advance-0-35"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.21159,
+      "client_cpu_s": 0.006133,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.2,
+      "command": "transition",
+      "label": "advance-0-35"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.021624,
+      "client_cpu_s": 0.003255,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-35"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.032274,
+      "client_cpu_s": 0.00203,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-35"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.020679,
+      "client_cpu_s": 0.002973,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-35"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.112624,
+      "client_cpu_s": 0.00489,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.11,
+      "command": "transition",
+      "label": "advance-0-36"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.198009,
+      "client_cpu_s": 0.007578,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.19,
+      "command": "transition",
+      "label": "advance-0-36"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.022031,
+      "client_cpu_s": 0.004515,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-36"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.033773,
+      "client_cpu_s": 0.001766,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-36"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.020162,
+      "client_cpu_s": 0.003986,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-36"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.136697,
+      "client_cpu_s": 0.009975,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "command": "transition",
+      "label": "advance-0-37"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.169521,
+      "client_cpu_s": 0.005949,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.17,
+      "command": "transition",
+      "label": "advance-0-37"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.022114,
+      "client_cpu_s": 0.004415,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-37"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.030391,
+      "client_cpu_s": 0.001168,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-37"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.018385,
+      "client_cpu_s": 0.00284,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-37"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.111634,
+      "client_cpu_s": 0.004317,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.11,
+      "command": "transition",
+      "label": "advance-0-38"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.172949,
+      "client_cpu_s": 0.005985,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.17,
+      "command": "transition",
+      "label": "advance-0-38"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.025343,
+      "client_cpu_s": 0.005801,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-38"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.034586,
+      "client_cpu_s": 0.001825,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-38"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.026833,
+      "client_cpu_s": 0.004328,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-38"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.1031,
+      "client_cpu_s": 0.003933,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.11,
+      "command": "transition",
+      "label": "advance-0-39"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.164786,
+      "client_cpu_s": 0.005192,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.16,
+      "command": "transition",
+      "label": "advance-0-39"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.016252,
+      "client_cpu_s": 0.003206,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-39"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.029597,
+      "client_cpu_s": 0.001295,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-39"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.019152,
+      "client_cpu_s": 0.005173,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-39"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.097507,
+      "client_cpu_s": 0.004791,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.1,
+      "command": "transition",
+      "label": "advance-0-40"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.177414,
+      "client_cpu_s": 0.00574,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.18,
+      "command": "transition",
+      "label": "advance-0-40"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.023491,
+      "client_cpu_s": 0.00415,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-40"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.035025,
+      "client_cpu_s": 0.00167,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-40"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.019163,
+      "client_cpu_s": 0.004166,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-40"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.107858,
+      "client_cpu_s": 0.004831,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.1,
+      "command": "transition",
+      "label": "advance-0-41"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.186661,
+      "client_cpu_s": 0.00602,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.18,
+      "command": "transition",
+      "label": "advance-0-41"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.022716,
+      "client_cpu_s": 0.003019,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-41"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.029686,
+      "client_cpu_s": 0.001346,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-41"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.022551,
+      "client_cpu_s": 0.004227,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-41"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.113289,
+      "client_cpu_s": 0.005081,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.11,
+      "command": "transition",
+      "label": "advance-0-42"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.379939,
+      "client_cpu_s": 0.084396,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.38,
+      "command": "transition",
+      "label": "advance-0-42"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.024869,
+      "client_cpu_s": 0.003838,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-42"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.035205,
+      "client_cpu_s": 0.001848,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "calendar-build-42"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.025856,
+      "client_cpu_s": 0.004412,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-42"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.114232,
+      "client_cpu_s": 0.0057,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.11,
+      "command": "transition",
+      "label": "advance-0-43"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.202012,
+      "client_cpu_s": 0.011282,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.2,
+      "command": "transition",
+      "label": "advance-0-43"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.020606,
+      "client_cpu_s": 0.004048,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-43"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.031413,
+      "client_cpu_s": 0.001917,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-43"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.022631,
+      "client_cpu_s": 0.00423,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-43"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.109077,
+      "client_cpu_s": 0.004418,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.11,
+      "command": "transition",
+      "label": "advance-0-44"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.170249,
+      "client_cpu_s": 0.005788,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.17,
+      "command": "transition",
+      "label": "advance-0-44"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.020097,
+      "client_cpu_s": 0.004818,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_execute",
+      "label": "advance-0-44"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.034997,
+      "client_cpu_s": 0.001386,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "calendar-build-44"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.020593,
+      "client_cpu_s": 0.004162,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "phase": "after_save",
+      "label": "calendar-build-44"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.112257,
+      "client_cpu_s": 0.005283,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.11,
+      "command": "transition",
+      "label": "advance-0-45"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.199628,
+      "client_cpu_s": 0.006566,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.19,
+      "command": "transition",
+      "label": "advance-0-45"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.023113,
+      "client_cpu_s": 0.003323,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-45"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.032734,
+      "client_cpu_s": 0.001573,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "calendar-build-45"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.025974,
+      "client_cpu_s": 0.004662,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-45"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.147687,
+      "client_cpu_s": 0.005008,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.15,
+      "command": "transition",
+      "label": "advance-0-46"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.225939,
+      "client_cpu_s": 0.006282,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.22,
+      "command": "transition",
+      "label": "advance-0-46"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.018884,
+      "client_cpu_s": 0.002872,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-46"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.034636,
+      "client_cpu_s": 0.002134,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-46"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.020595,
+      "client_cpu_s": 0.003012,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-46"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.10317,
+      "client_cpu_s": 0.005938,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.1,
+      "command": "transition",
+      "label": "advance-0-47"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.228102,
+      "client_cpu_s": 0.006855,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.22,
+      "command": "transition",
+      "label": "advance-0-47"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.022011,
+      "client_cpu_s": 0.002832,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-47"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.042401,
+      "client_cpu_s": 0.003043,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "calendar-build-47"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.030442,
+      "client_cpu_s": 0.004681,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-47"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.106474,
+      "client_cpu_s": 0.005191,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.11,
+      "command": "transition",
+      "label": "advance-0-48"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.199271,
+      "client_cpu_s": 0.007062,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.19,
+      "command": "transition",
+      "label": "advance-0-48"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.018819,
+      "client_cpu_s": 0.003753,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-48"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.031155,
+      "client_cpu_s": 0.001662,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "calendar-build-48"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.021716,
+      "client_cpu_s": 0.004008,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-48"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.101055,
+      "client_cpu_s": 0.004119,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.1,
+      "command": "transition",
+      "label": "advance-0-49"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.199343,
+      "client_cpu_s": 0.005635,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.19,
+      "command": "transition",
+      "label": "advance-0-49"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.023461,
+      "client_cpu_s": 0.004057,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-49"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.032386,
+      "client_cpu_s": 0.001648,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "calendar-build-49"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.02532,
+      "client_cpu_s": 0.003434,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "calendar-build-49"
+    },
+    {
+      "operation": "server_ready",
+      "phase": "padded-qualifying",
+      "wall_s": 3.138641,
+      "client_cpu_s": null,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 3.1
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.130644,
+      "client_cpu_s": 0.01212,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.12,
+      "phase": "first"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.072804,
+      "client_cpu_s": 0.002941,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.08,
+      "command": "create-edition",
+      "label": "approve-synthetic-native-year-padded-load-alpha"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.070919,
+      "client_cpu_s": 0.002418,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.06,
+      "command": "create-edition",
+      "label": "approve-synthetic-native-year-padded-load-alpha"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.024259,
+      "client_cpu_s": 0.005776,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "approve-synthetic-native-year-padded-load-alpha"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.005657,
+      "client_cpu_s": 0.001315,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "label": "padded-qualifying-1"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.032214,
+      "client_cpu_s": 0.004333,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "padded-qualifying-1"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.04444,
+      "client_cpu_s": 0.002051,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.05,
+      "command": "create-edition",
+      "label": "approve-synthetic-native-year-padded-load-beta"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.089494,
+      "client_cpu_s": 0.002369,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.09,
+      "command": "create-edition",
+      "label": "approve-synthetic-native-year-padded-load-beta"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.031551,
+      "client_cpu_s": 0.003458,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "approve-synthetic-native-year-padded-load-beta"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.006528,
+      "client_cpu_s": 0.001397,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "label": "padded-qualifying-2"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.031623,
+      "client_cpu_s": 0.005109,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "phase": "after_save",
+      "label": "padded-qualifying-2"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.140631,
+      "client_cpu_s": 0.00572,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.14,
+      "command": "transition",
+      "label": "advance-0-50"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.166344,
+      "client_cpu_s": 0.005106,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.16,
+      "command": "transition",
+      "label": "advance-0-50"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.021703,
+      "client_cpu_s": 0.002904,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_execute",
+      "label": "advance-0-50"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.033035,
+      "client_cpu_s": 0.001566,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.03,
+      "label": "padded-qualifying-3"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.026073,
+      "client_cpu_s": 0.003261,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.02,
+      "phase": "after_save",
+      "label": "padded-qualifying-3"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.098936,
+      "client_cpu_s": 0.003429,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.1,
+      "command": "transition",
+      "label": "advance-0-51"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.165288,
+      "client_cpu_s": 0.004867,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.17,
+      "command": "transition",
+      "label": "advance-0-51"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.07103,
+      "client_cpu_s": 0.004314,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.06,
+      "phase": "after_execute",
+      "label": "advance-0-51"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.037294,
+      "client_cpu_s": 0.002015,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "label": "padded-qualifying-4"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.075214,
+      "client_cpu_s": 0.004185,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.07,
+      "phase": "after_save",
+      "label": "padded-qualifying-4"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.09385,
+      "client_cpu_s": 0.002424,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.09,
+      "command": "next-slot",
+      "label": "padded-pair-slot-1"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 1.592593,
+      "client_cpu_s": 0.030409,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.59,
+      "command": "next-slot",
+      "label": "padded-pair-slot-1"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.41794,
+      "client_cpu_s": 0.306846,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.09,
+      "phase": "after_execute",
+      "label": "padded-pair-slot-1"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.12667,
+      "client_cpu_s": 0.003547,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.11,
+      "command": "next-slot",
+      "label": "padded-pair-slot-2"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 1.791833,
+      "client_cpu_s": 0.036756,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.79,
+      "command": "next-slot",
+      "label": "padded-pair-slot-2"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.124983,
+      "client_cpu_s": 0.006737,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.12,
+      "phase": "after_execute",
+      "label": "padded-pair-slot-2"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.224739,
+      "client_cpu_s": 0.005899,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.23,
+      "label": "padded-qualifying-5"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.091707,
+      "client_cpu_s": 0.005144,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.09,
+      "phase": "after_save",
+      "label": "padded-qualifying-5"
+    },
+    {
+      "operation": "server_ready",
+      "phase": "padded-main",
+      "wall_s": 6.483454,
+      "client_cpu_s": null,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 6.44
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.133738,
+      "client_cpu_s": 0.008019,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "phase": "first"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.267331,
+      "client_cpu_s": 0.089085,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.27,
+      "command": "next-slot",
+      "label": "padded-pair-slot-3"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 1.797442,
+      "client_cpu_s": 0.033697,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.79,
+      "command": "next-slot",
+      "label": "padded-pair-slot-3"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.135661,
+      "client_cpu_s": 0.005059,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "phase": "after_execute",
+      "label": "padded-pair-slot-3"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.246031,
+      "client_cpu_s": 0.040256,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.25,
+      "command": "next-slot",
+      "label": "padded-pair-slot-4"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 1.543863,
+      "client_cpu_s": 0.029675,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.54,
+      "command": "next-slot",
+      "label": "padded-pair-slot-4"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.143899,
+      "client_cpu_s": 0.007054,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "phase": "after_execute",
+      "label": "padded-pair-slot-4"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.089048,
+      "client_cpu_s": 0.00337,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.09,
+      "command": "next-slot",
+      "label": "padded-pair-slot-5"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 1.335181,
+      "client_cpu_s": 0.092048,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.27,
+      "command": "next-slot",
+      "label": "padded-pair-slot-5"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.135665,
+      "client_cpu_s": 0.005878,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.13,
+      "phase": "after_execute",
+      "label": "padded-pair-slot-5"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.130216,
+      "client_cpu_s": 0.004156,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.12,
+      "command": "next-slot",
+      "label": "padded-pair-slot-6"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 3.202856,
+      "client_cpu_s": 0.090536,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 3.2,
+      "command": "next-slot",
+      "label": "padded-pair-slot-6"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 2.907275,
+      "client_cpu_s": 0.065709,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 2.88,
+      "phase": "after_execute",
+      "label": "padded-pair-slot-6"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.295992,
+      "client_cpu_s": 0.006695,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.29,
+      "label": "padded-main-1"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 1.858751,
+      "client_cpu_s": 0.051119,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.83,
+      "phase": "after_save",
+      "label": "padded-main-1"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.966172,
+      "client_cpu_s": 0.020827,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.97,
+      "command": "confirm-result",
+      "label": "confirm-synthetic-native-year-padded-load-alpha"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.821964,
+      "client_cpu_s": 0.019793,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.81,
+      "command": "confirm-result",
+      "label": "confirm-synthetic-native-year-padded-load-alpha"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 1.768585,
+      "client_cpu_s": 0.046068,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.76,
+      "phase": "after_execute",
+      "label": "confirm-synthetic-native-year-padded-load-alpha"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.005881,
+      "client_cpu_s": 0.001513,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01,
+      "label": "padded-main-2"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 1.834688,
+      "client_cpu_s": 0.059469,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.83,
+      "phase": "after_save",
+      "label": "padded-main-2"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 0.783836,
+      "client_cpu_s": 0.017949,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.77,
+      "command": "confirm-result",
+      "label": "confirm-synthetic-native-year-padded-load-beta"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 0.902093,
+      "client_cpu_s": 0.026068,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.86,
+      "command": "confirm-result",
+      "label": "confirm-synthetic-native-year-padded-load-beta"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 2.063954,
+      "client_cpu_s": 0.123801,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 2.0,
+      "phase": "after_execute",
+      "label": "confirm-synthetic-native-year-padded-load-beta"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.007681,
+      "client_cpu_s": 0.001378,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.0,
+      "label": "padded-main-3"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 1.6968,
+      "client_cpu_s": 0.039617,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.69,
+      "phase": "after_save",
+      "label": "padded-main-3"
+    },
+    {
+      "operation": "preview",
+      "wall_s": 1.763696,
+      "client_cpu_s": 0.052724,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 1.76,
+      "command": "season-transition",
+      "label": "advance-0-52"
+    },
+    {
+      "operation": "execute",
+      "wall_s": 3.290988,
+      "client_cpu_s": 0.135873,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 3.28,
+      "command": "season-transition",
+      "label": "advance-0-52"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 6.624095,
+      "client_cpu_s": 0.223778,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 6.61,
+      "phase": "after_execute",
+      "label": "advance-0-52"
+    },
+    {
+      "operation": "save",
+      "wall_s": 0.048316,
+      "client_cpu_s": 0.001858,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.05,
+      "label": "padded-main-4"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.031293,
+      "client_cpu_s": 0.003702,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "phase": "after_save",
+      "label": "padded-main-4"
+    },
+    {
+      "operation": "server_ready",
+      "phase": "padded-restart",
+      "wall_s": 3.373059,
+      "client_cpu_s": null,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 3.3
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 7.231024,
+      "client_cpu_s": 0.294613,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 7.17,
+      "phase": "first"
+    },
+    {
+      "operation": "inspect",
+      "wall_s": 0.036378,
+      "client_cpu_s": 0.006272,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.04,
+      "phase": "warm"
+    },
+    {
+      "operation": "saved_history",
+      "wall_s": 0.010628,
+      "client_cpu_s": 0.001729,
+      "reaped_child_cpu_s": 0.0,
+      "live_server_cpu_s": 0.01
+    },
+    {
+      "operation": "anchor_free_replay",
+      "wall_s": 33.689168,
+      "client_cpu_s": 0.001419,
+      "reaped_child_cpu_s": 33.278054,
+      "live_server_cpu_s": null
+    },
+    {
+      "operation": "independent_full_match_detail",
+      "wall_s": 114.907731,
+      "client_cpu_s": 0.000863,
+      "reaped_child_cpu_s": 114.626085,
+      "live_server_cpu_s": null
+    }
+  ],
+  "storage": [
+    {
+      "label": "calendar-build-1",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 251352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-2",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 510912,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-3",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 778712,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-4",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 1042392,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-5",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 1310192,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-6",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 1582112,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-7",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 1849912,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-8",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 2121832,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-9",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 2401992,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-10",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 2678032,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-11",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 2958192,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-12",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 3234232,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-13",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 3514392,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-14",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 3798672,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-15",
+      "sqlite_file_bytes": 147456,
+      "wal_file_bytes": 4087072,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-16",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-17",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-18",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-19",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-20",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-21",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-22",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-23",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-24",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-25",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-26",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-27",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-28",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-29",
+      "sqlite_file_bytes": 3428352,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-30",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-31",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-32",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-33",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-34",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-35",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-36",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-37",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-38",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-39",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-40",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-41",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-42",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-43",
+      "sqlite_file_bytes": 6344704,
+      "wal_file_bytes": 4371352,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-44",
+      "sqlite_file_bytes": 9310208,
+      "wal_file_bytes": 4400192,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-45",
+      "sqlite_file_bytes": 9310208,
+      "wal_file_bytes": 4400192,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-46",
+      "sqlite_file_bytes": 9310208,
+      "wal_file_bytes": 4400192,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-47",
+      "sqlite_file_bytes": 9310208,
+      "wal_file_bytes": 4400192,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-48",
+      "sqlite_file_bytes": 9310208,
+      "wal_file_bytes": 4400192,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "calendar-build-49",
+      "sqlite_file_bytes": 9310208,
+      "wal_file_bytes": 4400192,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-qualifying-1",
+      "sqlite_file_bytes": 10395648,
+      "wal_file_bytes": 70072,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-qualifying-2",
+      "sqlite_file_bytes": 10395648,
+      "wal_file_bytes": 144232,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-qualifying-3",
+      "sqlite_file_bytes": 10395648,
+      "wal_file_bytes": 453232,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-qualifying-4",
+      "sqlite_file_bytes": 10395648,
+      "wal_file_bytes": 770472,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-qualifying-5",
+      "sqlite_file_bytes": 10395648,
+      "wal_file_bytes": 2315472,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-main-1",
+      "sqlite_file_bytes": 12292096,
+      "wal_file_bytes": 2348432,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-main-2",
+      "sqlite_file_bytes": 12292096,
+      "wal_file_bytes": 2434952,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-main-3",
+      "sqlite_file_bytes": 12292096,
+      "wal_file_bytes": 2509112,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "padded-main-4",
+      "sqlite_file_bytes": 12292096,
+      "wal_file_bytes": 2908752,
+      "shm_file_bytes": 32768
+    },
+    {
+      "label": "finished-full-year",
+      "sqlite_file_bytes": 14798848,
+      "wal_file_bytes": 0,
+      "shm_file_bytes": 0
+    }
+  ],
+  "stored_rows": {
+    "blobs": 990,
+    "blob_body_bytes": 14018476,
+    "revisions": 59,
+    "index_rows": 143
+  },
+  "server_processes": [
+    {
+      "phase": "calendar-build",
+      "cpu_s": 23.71,
+      "rss_hwm_kib": 171720
+    },
+    {
+      "phase": "padded-qualifying",
+      "cpu_s": 8.53,
+      "rss_hwm_kib": 266052
+    },
+    {
+      "phase": "padded-main",
+      "cpu_s": 42.93,
+      "rss_hwm_kib": 568016
+    },
+    {
+      "phase": "padded-restart",
+      "cpu_s": 10.52,
+      "rss_hwm_kib": 400404
+    }
+  ],
+  "resources": {
+    "calendar-build": {
+      "io_at_ready": {
+        "rchar": 22344835,
+        "wchar": 179393,
+        "syscr": 2018,
+        "syscw": 69,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_at_end": {
+        "rchar": 32144051,
+        "wchar": 51251134,
+        "syscr": 4608,
+        "syscw": 10178,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_after_ready": {
+        "rchar": 9799216,
+        "wchar": 51071741,
+        "syscr": 2590,
+        "syscw": 10109,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "sampled_main_rss_kib": 172232,
+      "sampled_tree_rss_kib": 172232,
+      "observed_live_descendants": 0,
+      "rss_samples": 942,
+      "rss_coverage": "sampled"
+    },
+    "padded-qualifying": {
+      "io_at_ready": {
+        "rchar": 23006606,
+        "wchar": 179393,
+        "syscr": 2184,
+        "syscw": 69,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_at_end": {
+        "rchar": 23953343,
+        "wchar": 5422062,
+        "syscr": 2419,
+        "syscw": 1310,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_after_ready": {
+        "rchar": 946737,
+        "wchar": 5242669,
+        "syscr": 235,
+        "syscw": 1241,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "sampled_main_rss_kib": 266400,
+      "sampled_tree_rss_kib": 266400,
+      "observed_live_descendants": 0,
+      "rss_samples": 267,
+      "rss_coverage": "sampled"
+    },
+    "padded-main": {
+      "io_at_ready": {
+        "rchar": 24558547,
+        "wchar": 179393,
+        "syscr": 2564,
+        "syscw": 69,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_at_end": {
+        "rchar": 37216218,
+        "wchar": 6412281,
+        "syscr": 5650,
+        "syscw": 1602,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_after_ready": {
+        "rchar": 12657671,
+        "wchar": 6232888,
+        "syscr": 3086,
+        "syscw": 1533,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "sampled_main_rss_kib": 567688,
+      "sampled_tree_rss_kib": 567688,
+      "observed_live_descendants": 0,
+      "rss_samples": 1734,
+      "rss_coverage": "sampled"
+    },
+    "padded-restart": {
+      "io_at_ready": {
+        "rchar": 23154223,
+        "wchar": 179393,
+        "syscr": 2222,
+        "syscw": 69,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_at_end": {
+        "rchar": 35161910,
+        "wchar": 673890,
+        "syscr": 5145,
+        "syscw": 80,
+        "read_bytes": 49152,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "io_after_ready": {
+        "rchar": 12007687,
+        "wchar": 494497,
+        "syscr": 2923,
+        "syscw": 11,
+        "read_bytes": 49152,
+        "write_bytes": 0,
+        "cancelled_write_bytes": 0
+      },
+      "sampled_main_rss_kib": 400512,
+      "sampled_tree_rss_kib": 400512,
+      "observed_live_descendants": 0,
+      "rss_samples": 337,
+      "rss_coverage": "sampled"
+    }
+  },
+  "profile": {
+    "padded-qualifying": [
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 163456,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 9949190,
+            "exclusive_thread_cpu_ns": 9961944
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 2955192,
+            "exclusive_thread_cpu_ns": 2956363
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 14689879,
+            "exclusive_thread_cpu_ns": 14691838
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 147,
+            "exclusive_wall_ns": 2593229,
+            "exclusive_thread_cpu_ns": 2593244
+          },
+          "sqlite_execute": {
+            "calls": 159,
+            "exclusive_wall_ns": 2135111,
+            "exclusive_thread_cpu_ns": 2119393
+          },
+          "sqlite_fetch_one": {
+            "calls": 159,
+            "exclusive_wall_ns": 506033,
+            "exclusive_thread_cpu_ns": 505304
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 91196883,
+            "exclusive_thread_cpu_ns": 91020765
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 147,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 305898,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "create-edition",
+        "status": 200,
+        "response_bytes": 14672,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 13860258,
+            "exclusive_thread_cpu_ns": 13625324
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 240493,
+            "exclusive_thread_cpu_ns": 238995
+          },
+          "sqlite_execute": {
+            "calls": 3,
+            "exclusive_wall_ns": 263057,
+            "exclusive_thread_cpu_ns": 259675
+          },
+          "sqlite_fetch_all": {
+            "calls": 1,
+            "exclusive_wall_ns": 2814,
+            "exclusive_thread_cpu_ns": 2694
+          },
+          "sqlite_fetch_one": {
+            "calls": 2,
+            "exclusive_wall_ns": 17266,
+            "exclusive_thread_cpu_ns": 17165
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 56736815,
+            "exclusive_thread_cpu_ns": 56739715
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 1,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "create-edition",
+        "status": 201,
+        "response_bytes": 13251,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 18268388,
+            "exclusive_thread_cpu_ns": 18268153
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 180903,
+            "exclusive_thread_cpu_ns": 180308
+          },
+          "ledger_canonical_serialization": {
+            "calls": 2,
+            "exclusive_wall_ns": 788699,
+            "exclusive_thread_cpu_ns": 789183
+          },
+          "sqlite_execute": {
+            "calls": 10,
+            "exclusive_wall_ns": 519202,
+            "exclusive_thread_cpu_ns": 514214
+          },
+          "sqlite_fetch_all": {
+            "calls": 2,
+            "exclusive_wall_ns": 34142,
+            "exclusive_thread_cpu_ns": 34230
+          },
+          "sqlite_fetch_one": {
+            "calls": 5,
+            "exclusive_wall_ns": 24488,
+            "exclusive_thread_cpu_ns": 24085
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 46361305,
+            "exclusive_thread_cpu_ns": 46364948
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 2,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 194981,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 6420006,
+            "exclusive_thread_cpu_ns": 6258897
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 2360476,
+            "exclusive_thread_cpu_ns": 2361419
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 3993946,
+            "exclusive_thread_cpu_ns": 3994455
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 147,
+            "exclusive_wall_ns": 2369940,
+            "exclusive_thread_cpu_ns": 2539913
+          },
+          "sqlite_execute": {
+            "calls": 159,
+            "exclusive_wall_ns": 1100715,
+            "exclusive_thread_cpu_ns": 1090516
+          },
+          "sqlite_fetch_one": {
+            "calls": 159,
+            "exclusive_wall_ns": 342713,
+            "exclusive_thread_cpu_ns": 342664
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 2029297,
+            "exclusive_thread_cpu_ns": 2028176
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 147,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 305898,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 727,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 15203,
+            "exclusive_thread_cpu_ns": 15043
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 4,
+            "exclusive_wall_ns": 441936,
+            "exclusive_thread_cpu_ns": 442207
+          },
+          "sqlite_execute": {
+            "calls": 23,
+            "exclusive_wall_ns": 335285,
+            "exclusive_thread_cpu_ns": 331712
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 14742,
+            "exclusive_thread_cpu_ns": 14822
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 30256,
+            "exclusive_thread_cpu_ns": 30425
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3668866,
+            "exclusive_thread_cpu_ns": 3671235
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 4,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 7088,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 194980,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 12652214,
+            "exclusive_thread_cpu_ns": 12678123
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 3484789,
+            "exclusive_thread_cpu_ns": 3486680
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 4699219,
+            "exclusive_thread_cpu_ns": 4700534
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 147,
+            "exclusive_wall_ns": 2699216,
+            "exclusive_thread_cpu_ns": 2706189
+          },
+          "sqlite_execute": {
+            "calls": 159,
+            "exclusive_wall_ns": 1468047,
+            "exclusive_thread_cpu_ns": 1435867
+          },
+          "sqlite_fetch_one": {
+            "calls": 159,
+            "exclusive_wall_ns": 415135,
+            "exclusive_thread_cpu_ns": 412686
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 2443770,
+            "exclusive_thread_cpu_ns": 2442238
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 147,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 306031,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "create-edition",
+        "status": 200,
+        "response_bytes": 14616,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 11375746,
+            "exclusive_thread_cpu_ns": 11375801
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 245209,
+            "exclusive_thread_cpu_ns": 244453
+          },
+          "sqlite_execute": {
+            "calls": 3,
+            "exclusive_wall_ns": 84797,
+            "exclusive_thread_cpu_ns": 83343
+          },
+          "sqlite_fetch_all": {
+            "calls": 1,
+            "exclusive_wall_ns": 1723,
+            "exclusive_thread_cpu_ns": 1722
+          },
+          "sqlite_fetch_one": {
+            "calls": 2,
+            "exclusive_wall_ns": 14331,
+            "exclusive_thread_cpu_ns": 14511
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 31255052,
+            "exclusive_thread_cpu_ns": 31255211
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 1,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "create-edition",
+        "status": 201,
+        "response_bytes": 13197,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 24035797,
+            "exclusive_thread_cpu_ns": 24036573
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 275545,
+            "exclusive_thread_cpu_ns": 274958
+          },
+          "ledger_canonical_serialization": {
+            "calls": 2,
+            "exclusive_wall_ns": 945895,
+            "exclusive_thread_cpu_ns": 946947
+          },
+          "sqlite_execute": {
+            "calls": 10,
+            "exclusive_wall_ns": 331309,
+            "exclusive_thread_cpu_ns": 324401
+          },
+          "sqlite_fetch_all": {
+            "calls": 2,
+            "exclusive_wall_ns": 4136,
+            "exclusive_thread_cpu_ns": 3886
+          },
+          "sqlite_fetch_one": {
+            "calls": 5,
+            "exclusive_wall_ns": 25509,
+            "exclusive_thread_cpu_ns": 25218
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 61147038,
+            "exclusive_thread_cpu_ns": 61150396
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 2,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 226389,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 9273789,
+            "exclusive_thread_cpu_ns": 9267572
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 4424034,
+            "exclusive_thread_cpu_ns": 4426787
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 6884110,
+            "exclusive_thread_cpu_ns": 6884980
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 147,
+            "exclusive_wall_ns": 2601151,
+            "exclusive_thread_cpu_ns": 2629480
+          },
+          "sqlite_execute": {
+            "calls": 159,
+            "exclusive_wall_ns": 1464021,
+            "exclusive_thread_cpu_ns": 1440414
+          },
+          "sqlite_fetch_one": {
+            "calls": 159,
+            "exclusive_wall_ns": 534818,
+            "exclusive_thread_cpu_ns": 533822
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3154691,
+            "exclusive_thread_cpu_ns": 3153417
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 147,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 306031,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 727,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 17416,
+            "exclusive_thread_cpu_ns": 16375
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 4,
+            "exclusive_wall_ns": 587716,
+            "exclusive_thread_cpu_ns": 588554
+          },
+          "sqlite_execute": {
+            "calls": 23,
+            "exclusive_wall_ns": 493409,
+            "exclusive_thread_cpu_ns": 490722
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 1913,
+            "exclusive_thread_cpu_ns": 1903
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 35223,
+            "exclusive_thread_cpu_ns": 37507
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3534138,
+            "exclusive_thread_cpu_ns": 3533044
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 4,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 7169,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 226388,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 6971435,
+            "exclusive_thread_cpu_ns": 6972095
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 3997022,
+            "exclusive_thread_cpu_ns": 3999703
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 7030776,
+            "exclusive_thread_cpu_ns": 7033355
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 147,
+            "exclusive_wall_ns": 2080953,
+            "exclusive_thread_cpu_ns": 2087696
+          },
+          "sqlite_execute": {
+            "calls": 159,
+            "exclusive_wall_ns": 1031787,
+            "exclusive_thread_cpu_ns": 1021217
+          },
+          "sqlite_fetch_one": {
+            "calls": 159,
+            "exclusive_wall_ns": 400316,
+            "exclusive_thread_cpu_ns": 402738
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3055784,
+            "exclusive_thread_cpu_ns": 3051874
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 147,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 306165,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "transition",
+        "status": 200,
+        "response_bytes": 113837,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 2388718,
+            "exclusive_thread_cpu_ns": 2388048
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 49,
+            "exclusive_wall_ns": 264177,
+            "exclusive_thread_cpu_ns": 265715
+          },
+          "ledger_canonical_serialization": {
+            "calls": 4,
+            "exclusive_wall_ns": 32639889,
+            "exclusive_thread_cpu_ns": 32636331
+          },
+          "sqlite_cursor_step": {
+            "calls": 50,
+            "exclusive_wall_ns": 247534,
+            "exclusive_thread_cpu_ns": 248543
+          },
+          "sqlite_execute": {
+            "calls": 8,
+            "exclusive_wall_ns": 283999,
+            "exclusive_thread_cpu_ns": 273768
+          },
+          "sqlite_fetch_one": {
+            "calls": 7,
+            "exclusive_wall_ns": 36154,
+            "exclusive_thread_cpu_ns": 35975
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 100921672,
+            "exclusive_thread_cpu_ns": 100928980
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 49,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 7487,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 2
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "transition",
+        "status": 201,
+        "response_bytes": 113035,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 7487025,
+            "exclusive_thread_cpu_ns": 7485011
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 1168400,
+            "exclusive_thread_cpu_ns": 1166753
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 147,
+            "exclusive_wall_ns": 1230727,
+            "exclusive_thread_cpu_ns": 1236916
+          },
+          "ledger_canonical_serialization": {
+            "calls": 11,
+            "exclusive_wall_ns": 72145512,
+            "exclusive_thread_cpu_ns": 72153428
+          },
+          "sqlite_cursor_step": {
+            "calls": 150,
+            "exclusive_wall_ns": 736143,
+            "exclusive_thread_cpu_ns": 739883
+          },
+          "sqlite_execute": {
+            "calls": 26,
+            "exclusive_wall_ns": 717089,
+            "exclusive_thread_cpu_ns": 703223
+          },
+          "sqlite_fetch_one": {
+            "calls": 20,
+            "exclusive_wall_ns": 52117,
+            "exclusive_thread_cpu_ns": 51316
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 80623626,
+            "exclusive_thread_cpu_ns": 80619512
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 147,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 22314,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 1
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 197825,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 6617708,
+            "exclusive_thread_cpu_ns": 6609836
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 2272440,
+            "exclusive_thread_cpu_ns": 2273648
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 4224723,
+            "exclusive_thread_cpu_ns": 4225868
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 147,
+            "exclusive_wall_ns": 2182355,
+            "exclusive_thread_cpu_ns": 2185109
+          },
+          "sqlite_execute": {
+            "calls": 159,
+            "exclusive_wall_ns": 1178005,
+            "exclusive_thread_cpu_ns": 1183819
+          },
+          "sqlite_fetch_one": {
+            "calls": 159,
+            "exclusive_wall_ns": 401273,
+            "exclusive_thread_cpu_ns": 399304
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 2007910,
+            "exclusive_thread_cpu_ns": 2006193
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 147,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 306165,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 727,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 31167,
+            "exclusive_thread_cpu_ns": 30095
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 18,
+            "exclusive_wall_ns": 25183587,
+            "exclusive_thread_cpu_ns": 25187970
+          },
+          "sqlite_execute": {
+            "calls": 37,
+            "exclusive_wall_ns": 914228,
+            "exclusive_thread_cpu_ns": 907318
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 27241,
+            "exclusive_thread_cpu_ns": 27300
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 26720,
+            "exclusive_thread_cpu_ns": 26847
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 5767168,
+            "exclusive_thread_cpu_ns": 5769415
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 18,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 202781,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 197823,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 7784988,
+            "exclusive_thread_cpu_ns": 7789916
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 2375796,
+            "exclusive_thread_cpu_ns": 2376250
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 4636078,
+            "exclusive_thread_cpu_ns": 4637400
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 150,
+            "exclusive_wall_ns": 4030111,
+            "exclusive_thread_cpu_ns": 4035843
+          },
+          "sqlite_execute": {
+            "calls": 162,
+            "exclusive_wall_ns": 1457481,
+            "exclusive_thread_cpu_ns": 1443482
+          },
+          "sqlite_fetch_one": {
+            "calls": 162,
+            "exclusive_wall_ns": 393611,
+            "exclusive_thread_cpu_ns": 394514
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 2437401,
+            "exclusive_thread_cpu_ns": 2437664
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 150,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 311915,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "transition",
+        "status": 200,
+        "response_bytes": 94010,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 1540885,
+            "exclusive_thread_cpu_ns": 1539807
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 50,
+            "exclusive_wall_ns": 262830,
+            "exclusive_thread_cpu_ns": 264421
+          },
+          "ledger_canonical_serialization": {
+            "calls": 4,
+            "exclusive_wall_ns": 26694934,
+            "exclusive_thread_cpu_ns": 26693010
+          },
+          "sqlite_cursor_step": {
+            "calls": 51,
+            "exclusive_wall_ns": 192232,
+            "exclusive_thread_cpu_ns": 192593
+          },
+          "sqlite_execute": {
+            "calls": 8,
+            "exclusive_wall_ns": 245059,
+            "exclusive_thread_cpu_ns": 239087
+          },
+          "sqlite_fetch_one": {
+            "calls": 7,
+            "exclusive_wall_ns": 31506,
+            "exclusive_thread_cpu_ns": 31334
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 66414355,
+            "exclusive_thread_cpu_ns": 66418574
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 50,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 7640,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 2
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "transition",
+        "status": 201,
+        "response_bytes": 93208,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 5760657,
+            "exclusive_thread_cpu_ns": 5758532
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 1589989,
+            "exclusive_thread_cpu_ns": 1587669
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 150,
+            "exclusive_wall_ns": 635636,
+            "exclusive_thread_cpu_ns": 639842
+          },
+          "ledger_canonical_serialization": {
+            "calls": 11,
+            "exclusive_wall_ns": 75105438,
+            "exclusive_thread_cpu_ns": 75111352
+          },
+          "sqlite_cursor_step": {
+            "calls": 153,
+            "exclusive_wall_ns": 526158,
+            "exclusive_thread_cpu_ns": 529417
+          },
+          "sqlite_execute": {
+            "calls": 24,
+            "exclusive_wall_ns": 720038,
+            "exclusive_thread_cpu_ns": 627233
+          },
+          "sqlite_fetch_one": {
+            "calls": 18,
+            "exclusive_wall_ns": 49915,
+            "exclusive_thread_cpu_ns": 49824
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 78661005,
+            "exclusive_thread_cpu_ns": 78731319
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 150,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 22770,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 1
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 197414,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 10484611,
+            "exclusive_thread_cpu_ns": 10568745
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 3018156,
+            "exclusive_thread_cpu_ns": 3019236
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 45744636,
+            "exclusive_thread_cpu_ns": 45678788
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 150,
+            "exclusive_wall_ns": 3126012,
+            "exclusive_thread_cpu_ns": 3134914
+          },
+          "sqlite_execute": {
+            "calls": 162,
+            "exclusive_wall_ns": 2046860,
+            "exclusive_thread_cpu_ns": 1953373
+          },
+          "sqlite_fetch_one": {
+            "calls": 162,
+            "exclusive_wall_ns": 624322,
+            "exclusive_thread_cpu_ns": 621976
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 2897031,
+            "exclusive_thread_cpu_ns": 2894940
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 150,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 311915,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 727,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 32599,
+            "exclusive_thread_cpu_ns": 31156
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 16,
+            "exclusive_wall_ns": 28331488,
+            "exclusive_thread_cpu_ns": 28339477
+          },
+          "sqlite_execute": {
+            "calls": 35,
+            "exclusive_wall_ns": 929618,
+            "exclusive_thread_cpu_ns": 918535
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 17045,
+            "exclusive_thread_cpu_ns": 17026
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 39768,
+            "exclusive_thread_cpu_ns": 38970
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 6455977,
+            "exclusive_thread_cpu_ns": 6459784
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 16,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 202029,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 197412,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 9236884,
+            "exclusive_thread_cpu_ns": 9262052
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 3129584,
+            "exclusive_thread_cpu_ns": 3130221
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 52182382,
+            "exclusive_thread_cpu_ns": 52183683
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 2598935,
+            "exclusive_thread_cpu_ns": 2599621
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 1510645,
+            "exclusive_thread_cpu_ns": 1483235
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 603389,
+            "exclusive_thread_cpu_ns": 602522
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 2645706,
+            "exclusive_thread_cpu_ns": 2643910
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317411,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 200,
+        "response_bytes": 1612,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 33110,
+            "exclusive_thread_cpu_ns": 30204
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 30366,
+            "exclusive_thread_cpu_ns": 29974
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 6360,
+            "exclusive_thread_cpu_ns": 6390
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 92907085,
+            "exclusive_thread_cpu_ns": 92907594
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 201,
+        "response_bytes": 2772,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 19337537,
+            "exclusive_thread_cpu_ns": 19338954
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 37076,
+            "exclusive_thread_cpu_ns": 35803
+          },
+          "ledger_canonical_serialization": {
+            "calls": 5,
+            "exclusive_wall_ns": 176115933,
+            "exclusive_thread_cpu_ns": 176113204
+          },
+          "match_engine": {
+            "calls": 8,
+            "exclusive_wall_ns": 939979478,
+            "exclusive_thread_cpu_ns": 939673998
+          },
+          "sqlite_execute": {
+            "calls": 9,
+            "exclusive_wall_ns": 216256,
+            "exclusive_thread_cpu_ns": 212324
+          },
+          "sqlite_fetch_one": {
+            "calls": 6,
+            "exclusive_wall_ns": 23515,
+            "exclusive_thread_cpu_ns": 23467
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 455280365,
+            "exclusive_thread_cpu_ns": 454802718
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 200834,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 7234907,
+            "exclusive_thread_cpu_ns": 7121982
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 3101001,
+            "exclusive_thread_cpu_ns": 3103190
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 70929553,
+            "exclusive_thread_cpu_ns": 70920135
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 1911669,
+            "exclusive_thread_cpu_ns": 1917054
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 958858,
+            "exclusive_thread_cpu_ns": 1062765
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 334956,
+            "exclusive_thread_cpu_ns": 336585
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 4728957,
+            "exclusive_thread_cpu_ns": 4725215
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317411,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 200,
+        "response_bytes": 1612,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 44768,
+            "exclusive_thread_cpu_ns": 41011
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 43526,
+            "exclusive_thread_cpu_ns": 42904
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 8613,
+            "exclusive_thread_cpu_ns": 8593
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 125071097,
+            "exclusive_thread_cpu_ns": 110363381
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 201,
+        "response_bytes": 2773,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 22008830,
+            "exclusive_thread_cpu_ns": 22010803
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 62234,
+            "exclusive_thread_cpu_ns": 61031
+          },
+          "ledger_canonical_serialization": {
+            "calls": 5,
+            "exclusive_wall_ns": 265835419,
+            "exclusive_thread_cpu_ns": 265823168
+          },
+          "match_engine": {
+            "calls": 8,
+            "exclusive_wall_ns": 972852662,
+            "exclusive_thread_cpu_ns": 972350991
+          },
+          "sqlite_execute": {
+            "calls": 9,
+            "exclusive_wall_ns": 264010,
+            "exclusive_thread_cpu_ns": 260076
+          },
+          "sqlite_fetch_one": {
+            "calls": 6,
+            "exclusive_wall_ns": 23717,
+            "exclusive_thread_cpu_ns": 23545
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 528940017,
+            "exclusive_thread_cpu_ns": 528732937
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 204569,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 9720768,
+            "exclusive_thread_cpu_ns": 9740764
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 4075682,
+            "exclusive_thread_cpu_ns": 4077308
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 97620956,
+            "exclusive_thread_cpu_ns": 97620852
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 2566725,
+            "exclusive_thread_cpu_ns": 2568939
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 1575033,
+            "exclusive_thread_cpu_ns": 1551064
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 542917,
+            "exclusive_thread_cpu_ns": 541103
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 4079327,
+            "exclusive_thread_cpu_ns": 4078317
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317411,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 727,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 47582,
+            "exclusive_thread_cpu_ns": 46039
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 8,
+            "exclusive_wall_ns": 208085003,
+            "exclusive_thread_cpu_ns": 208085786
+          },
+          "sqlite_execute": {
+            "calls": 28,
+            "exclusive_wall_ns": 7616892,
+            "exclusive_thread_cpu_ns": 7607246
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 3144,
+            "exclusive_thread_cpu_ns": 3155
+          },
+          "sqlite_fetch_one": {
+            "calls": 15,
+            "exclusive_wall_ns": 50214,
+            "exclusive_thread_cpu_ns": 49594
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 4923132,
+            "exclusive_thread_cpu_ns": 4903893
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 8,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 1443910,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 204567,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 10041184,
+            "exclusive_thread_cpu_ns": 10060918
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 4427168,
+            "exclusive_thread_cpu_ns": 4429551
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 64834606,
+            "exclusive_thread_cpu_ns": 64798516
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 2774836,
+            "exclusive_thread_cpu_ns": 2778081
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 1699338,
+            "exclusive_thread_cpu_ns": 1671726
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 557151,
+            "exclusive_thread_cpu_ns": 557309
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 4151422,
+            "exclusive_thread_cpu_ns": 4149088
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317545,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      }
+    ],
+    "padded-main": [
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 204567,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 6427354,
+            "exclusive_thread_cpu_ns": 6332041
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 2366562,
+            "exclusive_thread_cpu_ns": 2367748
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 75033319,
+            "exclusive_thread_cpu_ns": 75034033
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 2004642,
+            "exclusive_thread_cpu_ns": 2007508
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 1274327,
+            "exclusive_thread_cpu_ns": 1362285
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 365036,
+            "exclusive_thread_cpu_ns": 363953
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 40424056,
+            "exclusive_thread_cpu_ns": 40422367
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317545,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 200,
+        "response_bytes": 1622,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 42174,
+            "exclusive_thread_cpu_ns": 38327
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 37086,
+            "exclusive_thread_cpu_ns": 36525
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 8022,
+            "exclusive_thread_cpu_ns": 8012
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 264335827,
+            "exclusive_thread_cpu_ns": 264333868
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 201,
+        "response_bytes": 3040,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 20489645,
+            "exclusive_thread_cpu_ns": 20492196
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 38879,
+            "exclusive_thread_cpu_ns": 37866
+          },
+          "ledger_canonical_serialization": {
+            "calls": 5,
+            "exclusive_wall_ns": 230205375,
+            "exclusive_thread_cpu_ns": 230204230
+          },
+          "match_engine": {
+            "calls": 10,
+            "exclusive_wall_ns": 1088002082,
+            "exclusive_thread_cpu_ns": 1087938508
+          },
+          "sqlite_execute": {
+            "calls": 9,
+            "exclusive_wall_ns": 353312,
+            "exclusive_thread_cpu_ns": 347748
+          },
+          "sqlite_fetch_one": {
+            "calls": 6,
+            "exclusive_wall_ns": 79861,
+            "exclusive_thread_cpu_ns": 80341
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 456949203,
+            "exclusive_thread_cpu_ns": 456925065
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 207852,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 7086144,
+            "exclusive_thread_cpu_ns": 7092701
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 4739517,
+            "exclusive_thread_cpu_ns": 4741705
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 114075479,
+            "exclusive_thread_cpu_ns": 114076010
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 2099015,
+            "exclusive_thread_cpu_ns": 2102096
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 1215353,
+            "exclusive_thread_cpu_ns": 1204934
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 424791,
+            "exclusive_thread_cpu_ns": 422978
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3594409,
+            "exclusive_thread_cpu_ns": 3591137
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317545,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 200,
+        "response_bytes": 1516,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 40962,
+            "exclusive_thread_cpu_ns": 37706
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 43786,
+            "exclusive_thread_cpu_ns": 43054
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 8793,
+            "exclusive_thread_cpu_ns": 8793
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 244661253,
+            "exclusive_thread_cpu_ns": 244653489
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 201,
+        "response_bytes": 2577,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 22670835,
+            "exclusive_thread_cpu_ns": 22672126
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 64988,
+            "exclusive_thread_cpu_ns": 63864
+          },
+          "ledger_canonical_serialization": {
+            "calls": 5,
+            "exclusive_wall_ns": 173358468,
+            "exclusive_thread_cpu_ns": 173357227
+          },
+          "match_engine": {
+            "calls": 8,
+            "exclusive_wall_ns": 889006384,
+            "exclusive_thread_cpu_ns": 888976600
+          },
+          "sqlite_execute": {
+            "calls": 9,
+            "exclusive_wall_ns": 254833,
+            "exclusive_thread_cpu_ns": 248912
+          },
+          "sqlite_fetch_one": {
+            "calls": 6,
+            "exclusive_wall_ns": 59038,
+            "exclusive_thread_cpu_ns": 58687
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 456629221,
+            "exclusive_thread_cpu_ns": 456624487
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 210268,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 10059406,
+            "exclusive_thread_cpu_ns": 10079429
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 3975104,
+            "exclusive_thread_cpu_ns": 3977599
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 110945609,
+            "exclusive_thread_cpu_ns": 110945729
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 2524813,
+            "exclusive_thread_cpu_ns": 2528040
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 1619289,
+            "exclusive_thread_cpu_ns": 1592888
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 523666,
+            "exclusive_thread_cpu_ns": 523009
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3937279,
+            "exclusive_thread_cpu_ns": 3934908
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317545,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 200,
+        "response_bytes": 1306,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 28413,
+            "exclusive_thread_cpu_ns": 25348
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 43646,
+            "exclusive_thread_cpu_ns": 43165
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 8463,
+            "exclusive_thread_cpu_ns": 8553
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 86955766,
+            "exclusive_thread_cpu_ns": 86955394
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 201,
+        "response_bytes": 1662,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 23079165,
+            "exclusive_thread_cpu_ns": 23081224
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 43235,
+            "exclusive_thread_cpu_ns": 41972
+          },
+          "ledger_canonical_serialization": {
+            "calls": 5,
+            "exclusive_wall_ns": 111943250,
+            "exclusive_thread_cpu_ns": 111933531
+          },
+          "match_engine": {
+            "calls": 4,
+            "exclusive_wall_ns": 845685703,
+            "exclusive_thread_cpu_ns": 795117288
+          },
+          "sqlite_execute": {
+            "calls": 9,
+            "exclusive_wall_ns": 251510,
+            "exclusive_thread_cpu_ns": 246827
+          },
+          "sqlite_fetch_one": {
+            "calls": 6,
+            "exclusive_wall_ns": 28573,
+            "exclusive_thread_cpu_ns": 28312
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 351183404,
+            "exclusive_thread_cpu_ns": 335140206
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 212180,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 8961199,
+            "exclusive_thread_cpu_ns": 8972575
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 4351687,
+            "exclusive_thread_cpu_ns": 4352967
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 106661419,
+            "exclusive_thread_cpu_ns": 106650186
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 2467621,
+            "exclusive_thread_cpu_ns": 2470338
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 1375440,
+            "exclusive_thread_cpu_ns": 1357682
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 481267,
+            "exclusive_thread_cpu_ns": 482250
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3490868,
+            "exclusive_thread_cpu_ns": 3488564
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317545,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 200,
+        "response_bytes": 1201,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 37526,
+            "exclusive_thread_cpu_ns": 34721
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 55774,
+            "exclusive_thread_cpu_ns": 55803
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 10516,
+            "exclusive_thread_cpu_ns": 10446
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 128823772,
+            "exclusive_thread_cpu_ns": 124481440
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "next-slot",
+        "status": 201,
+        "response_bytes": 21618,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 16118122,
+            "exclusive_thread_cpu_ns": 16120361
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 195915,
+            "exclusive_thread_cpu_ns": 195250
+          },
+          "ledger_canonical_serialization": {
+            "calls": 5,
+            "exclusive_wall_ns": 71907000,
+            "exclusive_thread_cpu_ns": 71907922
+          },
+          "match_engine": {
+            "calls": 2,
+            "exclusive_wall_ns": 326699185,
+            "exclusive_thread_cpu_ns": 326583233
+          },
+          "sqlite_execute": {
+            "calls": 9,
+            "exclusive_wall_ns": 219731,
+            "exclusive_thread_cpu_ns": 215251
+          },
+          "sqlite_fetch_one": {
+            "calls": 6,
+            "exclusive_wall_ns": 16815,
+            "exclusive_thread_cpu_ns": 16955
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 2786264175,
+            "exclusive_thread_cpu_ns": 2772514266
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 259014,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 10212790,
+            "exclusive_thread_cpu_ns": 10251048
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 4906000,
+            "exclusive_thread_cpu_ns": 4908173
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 2865776077,
+            "exclusive_thread_cpu_ns": 2859756489
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 2724497,
+            "exclusive_thread_cpu_ns": 2728921
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 1592129,
+            "exclusive_thread_cpu_ns": 1547193
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 559805,
+            "exclusive_thread_cpu_ns": 559263
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3960106,
+            "exclusive_thread_cpu_ns": 3957880
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317545,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 727,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 73902,
+            "exclusive_thread_cpu_ns": 72698
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 16,
+            "exclusive_wall_ns": 283178151,
+            "exclusive_thread_cpu_ns": 278450909
+          },
+          "sqlite_execute": {
+            "calls": 38,
+            "exclusive_wall_ns": 4136342,
+            "exclusive_thread_cpu_ns": 4118847
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 146380,
+            "exclusive_thread_cpu_ns": 137846
+          },
+          "sqlite_fetch_one": {
+            "calls": 17,
+            "exclusive_wall_ns": 44699,
+            "exclusive_thread_cpu_ns": 44544
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 5815069,
+            "exclusive_thread_cpu_ns": 5817479
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 16,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 2208329,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 259012,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 10462003,
+            "exclusive_thread_cpu_ns": 10449575
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 5978318,
+            "exclusive_thread_cpu_ns": 5981087
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 1825680393,
+            "exclusive_thread_cpu_ns": 1813995358
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 2950261,
+            "exclusive_thread_cpu_ns": 2988029
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 1769072,
+            "exclusive_thread_cpu_ns": 1743005
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 590188,
+            "exclusive_thread_cpu_ns": 588458
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 4006522,
+            "exclusive_thread_cpu_ns": 4003329
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317813,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "confirm-result",
+        "status": 200,
+        "response_bytes": 26194,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 12506807,
+            "exclusive_thread_cpu_ns": 12505861
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 282456,
+            "exclusive_thread_cpu_ns": 280356
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 53171,
+            "exclusive_thread_cpu_ns": 52528
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 11817,
+            "exclusive_thread_cpu_ns": 11797
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 951132073,
+            "exclusive_thread_cpu_ns": 950037547
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "confirm-result",
+        "status": 201,
+        "response_bytes": 8096,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 27704664,
+            "exclusive_thread_cpu_ns": 27707122
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 673095,
+            "exclusive_thread_cpu_ns": 672530
+          },
+          "ledger_canonical_serialization": {
+            "calls": 2,
+            "exclusive_wall_ns": 972748,
+            "exclusive_thread_cpu_ns": 972274
+          },
+          "sqlite_execute": {
+            "calls": 7,
+            "exclusive_wall_ns": 240694,
+            "exclusive_thread_cpu_ns": 237232
+          },
+          "sqlite_fetch_one": {
+            "calls": 4,
+            "exclusive_wall_ns": 11227,
+            "exclusive_thread_cpu_ns": 11456
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 782132740,
+            "exclusive_thread_cpu_ns": 780327710
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 276764,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 9497651,
+            "exclusive_thread_cpu_ns": 9512044
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 5746298,
+            "exclusive_thread_cpu_ns": 5749062
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 1739536362,
+            "exclusive_thread_cpu_ns": 1737151903
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 2582195,
+            "exclusive_thread_cpu_ns": 2583933
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 1376747,
+            "exclusive_thread_cpu_ns": 1360147
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 490978,
+            "exclusive_thread_cpu_ns": 488684
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 4385628,
+            "exclusive_thread_cpu_ns": 4380018
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317813,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 727,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 22654,
+            "exclusive_thread_cpu_ns": 22173
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 4,
+            "exclusive_wall_ns": 496130,
+            "exclusive_thread_cpu_ns": 496750
+          },
+          "sqlite_execute": {
+            "calls": 23,
+            "exclusive_wall_ns": 381922,
+            "exclusive_thread_cpu_ns": 379013
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 2594,
+            "exclusive_thread_cpu_ns": 2583
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 41385,
+            "exclusive_thread_cpu_ns": 41412
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3464426,
+            "exclusive_thread_cpu_ns": 3465147
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 4,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 6904,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 276763,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 10660547,
+            "exclusive_thread_cpu_ns": 10668660
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 4240336,
+            "exclusive_thread_cpu_ns": 4157817
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 1805636136,
+            "exclusive_thread_cpu_ns": 1800641713
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 2626408,
+            "exclusive_thread_cpu_ns": 2631705
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 1412589,
+            "exclusive_thread_cpu_ns": 1394629
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 818322,
+            "exclusive_thread_cpu_ns": 819613
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 5173063,
+            "exclusive_thread_cpu_ns": 5088481
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317880,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "confirm-result",
+        "status": 200,
+        "response_bytes": 26110,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 11352405,
+            "exclusive_thread_cpu_ns": 11353558
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 412693,
+            "exclusive_thread_cpu_ns": 410179
+          },
+          "sqlite_execute": {
+            "calls": 1,
+            "exclusive_wall_ns": 44487,
+            "exclusive_thread_cpu_ns": 43665
+          },
+          "sqlite_fetch_one": {
+            "calls": 1,
+            "exclusive_wall_ns": 9224,
+            "exclusive_thread_cpu_ns": 9214
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 770034116,
+            "exclusive_thread_cpu_ns": 766995703
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "confirm-result",
+        "status": 201,
+        "response_bytes": 8074,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 26572678,
+            "exclusive_thread_cpu_ns": 26573311
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 207173,
+            "exclusive_thread_cpu_ns": 206466
+          },
+          "ledger_canonical_serialization": {
+            "calls": 2,
+            "exclusive_wall_ns": 766426,
+            "exclusive_thread_cpu_ns": 766458
+          },
+          "sqlite_execute": {
+            "calls": 7,
+            "exclusive_wall_ns": 249386,
+            "exclusive_thread_cpu_ns": 244793
+          },
+          "sqlite_fetch_one": {
+            "calls": 4,
+            "exclusive_wall_ns": 19069,
+            "exclusive_thread_cpu_ns": 18899
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 870121764,
+            "exclusive_thread_cpu_ns": 829854828
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 294473,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 10801644,
+            "exclusive_thread_cpu_ns": 10825599
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 6084871,
+            "exclusive_thread_cpu_ns": 6088015
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 2027710995,
+            "exclusive_thread_cpu_ns": 1972419592
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 2883534,
+            "exclusive_thread_cpu_ns": 2887466
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 1843390,
+            "exclusive_thread_cpu_ns": 1811596
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 590583,
+            "exclusive_thread_cpu_ns": 590714
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 4928905,
+            "exclusive_thread_cpu_ns": 4926418
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317880,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 727,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 24367,
+            "exclusive_thread_cpu_ns": 23735
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 4,
+            "exclusive_wall_ns": 533275,
+            "exclusive_thread_cpu_ns": 533954
+          },
+          "sqlite_execute": {
+            "calls": 23,
+            "exclusive_wall_ns": 429896,
+            "exclusive_thread_cpu_ns": 425002
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 2544,
+            "exclusive_thread_cpu_ns": 2543
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 85370,
+            "exclusive_thread_cpu_ns": 85109
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3870511,
+            "exclusive_thread_cpu_ns": 3873583
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 4,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 6952,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 294472,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 11090987,
+            "exclusive_thread_cpu_ns": 11118314
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 5907113,
+            "exclusive_thread_cpu_ns": 5910321
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 1663922825,
+            "exclusive_thread_cpu_ns": 1652439451
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 151,
+            "exclusive_wall_ns": 2858179,
+            "exclusive_thread_cpu_ns": 2864898
+          },
+          "sqlite_execute": {
+            "calls": 163,
+            "exclusive_wall_ns": 1647872,
+            "exclusive_thread_cpu_ns": 1613178
+          },
+          "sqlite_fetch_one": {
+            "calls": 163,
+            "exclusive_wall_ns": 612358,
+            "exclusive_thread_cpu_ns": 610551
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 3988298,
+            "exclusive_thread_cpu_ns": 3983446
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 151,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 317947,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "POST",
+        "action": "season-transition",
+        "status": 200,
+        "response_bytes": 117074,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 2652933,
+            "exclusive_thread_cpu_ns": 2652672
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 51,
+            "exclusive_wall_ns": 388635,
+            "exclusive_thread_cpu_ns": 388973
+          },
+          "ledger_canonical_serialization": {
+            "calls": 46,
+            "exclusive_wall_ns": 32480337,
+            "exclusive_thread_cpu_ns": 32474960
+          },
+          "sqlite_cursor_step": {
+            "calls": 52,
+            "exclusive_wall_ns": 285693,
+            "exclusive_thread_cpu_ns": 286007
+          },
+          "sqlite_execute": {
+            "calls": 8,
+            "exclusive_wall_ns": 296448,
+            "exclusive_thread_cpu_ns": 284302
+          },
+          "sqlite_fetch_one": {
+            "calls": 7,
+            "exclusive_wall_ns": 51939,
+            "exclusive_thread_cpu_ns": 51747
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 1723657911,
+            "exclusive_thread_cpu_ns": 1721478352
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 51,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 7793,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 2
+        }
+      },
+      {
+        "path": "/execute",
+        "method": "POST",
+        "action": "season-transition",
+        "status": 201,
+        "response_bytes": 116272,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 2,
+            "exclusive_wall_ns": 1410201523,
+            "exclusive_thread_cpu_ns": 1410104233
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 1357278,
+            "exclusive_thread_cpu_ns": 1355084
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 153,
+            "exclusive_wall_ns": 721777,
+            "exclusive_thread_cpu_ns": 722943
+          },
+          "ledger_canonical_serialization": {
+            "calls": 53,
+            "exclusive_wall_ns": 80557242,
+            "exclusive_thread_cpu_ns": 80556680
+          },
+          "sqlite_cursor_step": {
+            "calls": 156,
+            "exclusive_wall_ns": 461165,
+            "exclusive_thread_cpu_ns": 464532
+          },
+          "sqlite_execute": {
+            "calls": 30,
+            "exclusive_wall_ns": 818228,
+            "exclusive_thread_cpu_ns": 793206
+          },
+          "sqlite_fetch_one": {
+            "calls": 24,
+            "exclusive_wall_ns": 103154,
+            "exclusive_thread_cpu_ns": 102553
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 1790888562,
+            "exclusive_thread_cpu_ns": 1790612488
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 153,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 23226,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 1
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 225325,
+        "exclusive_stages": {
+          "history_event_validation": {
+            "calls": 57,
+            "exclusive_wall_ns": 3811560667,
+            "exclusive_thread_cpu_ns": 3808954688
+          },
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 2560380695,
+            "exclusive_thread_cpu_ns": 2559953938
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 4330214,
+            "exclusive_thread_cpu_ns": 4332316
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 5185524,
+            "exclusive_thread_cpu_ns": 5185734
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 262,
+            "exclusive_wall_ns": 223544161,
+            "exclusive_thread_cpu_ns": 223670828
+          },
+          "sqlite_execute": {
+            "calls": 274,
+            "exclusive_wall_ns": 10350202,
+            "exclusive_thread_cpu_ns": 10258930
+          },
+          "sqlite_fetch_one": {
+            "calls": 274,
+            "exclusive_wall_ns": 1938471,
+            "exclusive_thread_cpu_ns": 1941512
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 6326125,
+            "exclusive_thread_cpu_ns": 2808385
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 262,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 83013584,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/save",
+        "method": "POST",
+        "action": null,
+        "status": 201,
+        "response_bytes": 727,
+        "exclusive_stages": {
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 38829,
+            "exclusive_thread_cpu_ns": 35202
+          },
+          "ledger_blob_compress_and_digest": {
+            "calls": 22,
+            "exclusive_wall_ns": 24661326,
+            "exclusive_thread_cpu_ns": 24668318
+          },
+          "sqlite_execute": {
+            "calls": 41,
+            "exclusive_wall_ns": 891775,
+            "exclusive_thread_cpu_ns": 879982
+          },
+          "sqlite_execute_many": {
+            "calls": 1,
+            "exclusive_wall_ns": 215475,
+            "exclusive_thread_cpu_ns": 215770
+          },
+          "sqlite_fetch_one": {
+            "calls": 14,
+            "exclusive_wall_ns": 32238,
+            "exclusive_thread_cpu_ns": 32229
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 22233972,
+            "exclusive_thread_cpu_ns": 21170353
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 22,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 217343,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 225324,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 9973417,
+            "exclusive_thread_cpu_ns": 9990062
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 4445419,
+            "exclusive_thread_cpu_ns": 4448839
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 5886433,
+            "exclusive_thread_cpu_ns": 5888879
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 154,
+            "exclusive_wall_ns": 2403207,
+            "exclusive_thread_cpu_ns": 2404832
+          },
+          "sqlite_execute": {
+            "calls": 166,
+            "exclusive_wall_ns": 1259463,
+            "exclusive_thread_cpu_ns": 1241020
+          },
+          "sqlite_fetch_one": {
+            "calls": 166,
+            "exclusive_wall_ns": 406811,
+            "exclusive_thread_cpu_ns": 404985
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 7096961,
+            "exclusive_thread_cpu_ns": 3347037
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 154,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 339737,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      }
+    ],
+    "padded-restart": [
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 225324,
+        "exclusive_stages": {
+          "history_event_validation": {
+            "calls": 57,
+            "exclusive_wall_ns": 3989685777,
+            "exclusive_thread_cpu_ns": 3944227474
+          },
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 2912124432,
+            "exclusive_thread_cpu_ns": 2906953363
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 5808665,
+            "exclusive_thread_cpu_ns": 5811905
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 13008628,
+            "exclusive_thread_cpu_ns": 13010811
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 267,
+            "exclusive_wall_ns": 232690963,
+            "exclusive_thread_cpu_ns": 228730274
+          },
+          "sqlite_execute": {
+            "calls": 279,
+            "exclusive_wall_ns": 11925214,
+            "exclusive_thread_cpu_ns": 11837316
+          },
+          "sqlite_fetch_one": {
+            "calls": 279,
+            "exclusive_wall_ns": 1960156,
+            "exclusive_thread_cpu_ns": 1956990
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 58699209,
+            "exclusive_thread_cpu_ns": 58328708
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 267,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 83042117,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 225324,
+        "exclusive_stages": {
+          "history_projections": {
+            "calls": 1,
+            "exclusive_wall_ns": 894991,
+            "exclusive_thread_cpu_ns": 893337
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 6547800,
+            "exclusive_thread_cpu_ns": 6552034
+          },
+          "http_projection": {
+            "calls": 1,
+            "exclusive_wall_ns": 6701442,
+            "exclusive_thread_cpu_ns": 6701838
+          },
+          "sqlite_execute": {
+            "calls": 11,
+            "exclusive_wall_ns": 163708,
+            "exclusive_thread_cpu_ns": 160729
+          },
+          "sqlite_fetch_one": {
+            "calls": 11,
+            "exclusive_wall_ns": 36317,
+            "exclusive_thread_cpu_ns": 36106
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 15943973,
+            "exclusive_thread_cpu_ns": 15663391
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 0,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 0,
+          "bytes_written": 0,
+          "headers_read": 0,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      },
+      {
+        "path": "/saved-revisions",
+        "method": "GET",
+        "action": null,
+        "status": 200,
+        "response_bytes": 40802,
+        "exclusive_stages": {
+          "history_semantics": {
+            "calls": 1,
+            "exclusive_wall_ns": 3067733,
+            "exclusive_thread_cpu_ns": 3069088
+          },
+          "http_json": {
+            "calls": 1,
+            "exclusive_wall_ns": 485973,
+            "exclusive_thread_cpu_ns": 485131
+          },
+          "ledger_blob_verify_and_inflate": {
+            "calls": 1,
+            "exclusive_wall_ns": 50867,
+            "exclusive_thread_cpu_ns": 50936
+          },
+          "sqlite_execute": {
+            "calls": 67,
+            "exclusive_wall_ns": 472026,
+            "exclusive_thread_cpu_ns": 468990
+          },
+          "sqlite_fetch_one": {
+            "calls": 67,
+            "exclusive_wall_ns": 219433,
+            "exclusive_thread_cpu_ns": 220186
+          },
+          "unattributed_server_request": {
+            "calls": 1,
+            "exclusive_wall_ns": 4442233,
+            "exclusive_thread_cpu_ns": 4441668
+          }
+        },
+        "ledger_counters": {
+          "blobs_read": 1,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 3127,
+          "bytes_written": 0,
+          "headers_read": 59,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        }
+      }
+    ]
+  }
+}

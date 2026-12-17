@@ -13,8 +13,9 @@ from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.canonical_knockout_feeders import freeze_knockout_feeder_plan
 from beta_engine.domain.tournaments.configured_qmain import (
-    BINDING_SCHEMA, CATEGORY, CROSS_BINDING_SCHEMA, CROSS_SCHEDULE_KEY, CROSS_SOURCE_SCHEMA,
-    CROSS_TEMPLATE, SOURCE_SCHEMA, TEMPLATE, ConfiguredQMainGeometry,
+    BINDING_SCHEMA, CATEGORY, CONFIGURED_BINDINGS, CROSS_BINDING_SCHEMA, CROSS_SCHEDULE_KEY,
+    CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE, PADDED_BINDING_SCHEMA, PADDED_SOURCE_SCHEMA,
+    PADDED_TEMPLATE, SOURCE_SCHEMA, TEMPLATE, ConfiguredQMainGeometry, PaddedConfiguredQMainGeometry,
 )
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
 from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthorityBuilder
@@ -38,14 +39,17 @@ SCOPE = "native_qmain_edition"
 MIXED_SCOPE = "native_qmain_mixed_pair.v1"
 MIXED_CAMPAIGN_SCOPE = "native_qmain_mixed_campaign.v1"
 MIXED_GEOMETRY_SCOPE = "native_qmain_mixed_geometry_pair.v1"
+PADDED_PAIR_SCOPE = "native_qmain_padded_pair.v1"
 KIND = "native_qmain_edition.v1"
 ADOPT = "native_qmain_adoption.v1"
 KIND_V2 = "native_qmain_edition.v2"
 ADOPT_V2 = "native_qmain_adoption.v2"
 CROSS_KIND = "native_qmain_edition.v3"
 CROSS_ADOPT = "native_qmain_adoption.v3"
+PADDED_KIND = "native_qmain_edition.v4"
+PADDED_ADOPT = "native_qmain_adoption.v4"
 BINDING = "native_canonical_draw_binding.v2"
-NATIVE_QMAIN_BINDINGS = frozenset((BINDING, BINDING_SCHEMA, CROSS_BINDING_SCHEMA))
+NATIVE_QMAIN_BINDINGS = CONFIGURED_BINDINGS | {BINDING}
 
 
 class NativeQMainSpec(FrozenInput):
@@ -116,6 +120,7 @@ class NativeQMainSpec(FrozenInput):
             main_draw_size=shape.main_entrants,
             qualification_draw_size=shape.qualification_entrants,
             qualifier_spots=shape.qualifier_spots,
+            byes=shape.main_byes,
             seeds_count=shape.standard_main_seeds,
             ranking_status="ranked",
             ranking_configuration_legacy=False,
@@ -145,6 +150,15 @@ class ConfiguredNativeQMainSpec(NativeQMainSpec):
         return self.geometry
 
 
+class PaddedNativeQMainSpec(ConfiguredNativeQMainSpec):
+    source_schema: ClassVar[str] = PADDED_SOURCE_SCHEMA
+    binding_schema: ClassVar[str] = PADDED_BINDING_SCHEMA
+    template_id: ClassVar[str] = PADDED_TEMPLATE
+
+    schema_version: Literal["native_qmain_edition.v4"]
+    geometry: PaddedConfiguredQMainGeometry
+
+
 class CrossWeekNativeQMainSpec(ConfiguredNativeQMainSpec):
     cross_week: ClassVar[bool] = True
     source_schema: ClassVar[str] = CROSS_SOURCE_SCHEMA
@@ -153,6 +167,15 @@ class CrossWeekNativeQMainSpec(ConfiguredNativeQMainSpec):
 
     schema_version: Literal["native_qmain_edition.v3"]
     qualification_week: RunWeekPosition
+
+    @model_validator(mode="after")
+    def check_scope(self):
+        if self.qualification_week.season_index != self.week.season_index:
+            raise ValueError(
+                "Cross-week Q/Main supports one consecutive same-season W52 pilot; "
+                "a Tournament Edition cannot cross a Run season boundary"
+            )
+        return super().check_scope()
 
     def schedule(self):
         q, main = self.qualification_week, self.week
@@ -178,16 +201,20 @@ class NativeQMainPair:
 
     configured: ClassVar[bool] = True
     cross_week: ClassVar[bool] = False
+    member_kind: ClassVar[str] = KIND_V2
+    member_geometry: ClassVar[tuple[int, int, int]] = (4, 4, 1)
     editions: tuple[ConfiguredNativeQMainSpec, ...]
 
     def __post_init__(self):
         if len(self.editions) != 2 or any(
-            edition.schema_version != KIND_V2
-            or (edition.shape.main_entrants, edition.shape.qualification_entrants, edition.shape.qualifier_spots) != (4, 4, 1)
+            edition.schema_version != self.member_kind
+            or (edition.shape.main_entrants, edition.shape.qualification_entrants, edition.shape.qualifier_spots)
+            != self.member_geometry
             or edition.week.calendar.weeks_per_year != 52
             for edition in self.editions
         ):
-            raise ValueError("A native Q/Main pair needs exactly two configured same-week W52 4/4/1 Editions")
+            shape = "/".join(map(str, self.member_geometry))
+            raise ValueError(f"A native Q/Main pair needs exactly two configured same-week W52 {shape} Editions")
         a, b = self.editions
         if (
             a.edition_id >= b.edition_id
@@ -208,6 +235,14 @@ class NativeQMainPair:
     @property
     def population(self):
         return sum(edition.shape.population for edition in self.editions)
+
+
+@dataclass(frozen=True, slots=True)
+class NativeQMainPaddedPair(NativeQMainPair):
+    """Two v4 sources may share one W52 week only through this explicit owner."""
+
+    member_kind: ClassVar[str] = PADDED_KIND
+    member_geometry: ClassVar[tuple[int, int, int]] = (13, 12, 4)
 
 
 @dataclass(frozen=True, slots=True)
@@ -434,9 +469,21 @@ class CrossWeekNativeQMainAdoption(ConfiguredNativeQMainAdoption):
 
 
 
+class PaddedNativeQMainAdoption(ConfiguredNativeQMainAdoption):
+    schema_version: Literal["native_qmain_adoption.v4"]
+    player_ids: tuple[str, ...] = Field(min_length=21, max_length=21)
+
+
+_ADOPTION_BY_KIND = {
+    KIND: NativeQMainAdoption,
+    KIND_V2: ConfiguredNativeQMainAdoption,
+    CROSS_KIND: CrossWeekNativeQMainAdoption,
+    PADDED_KIND: PaddedNativeQMainAdoption,
+}
+
+
 def _read_adoption(spec, raw):
-    model = (CrossWeekNativeQMainAdoption if spec.cross_week else
-             ConfiguredNativeQMainAdoption if spec.configured else NativeQMainAdoption)
+    model = _ADOPTION_BY_KIND[spec.schema_version]
     intent = model.model_validate_json(u_text(raw))
     if len(intent.player_ids) != spec.shape.population:
         raise ValueError("Configured Q/Main entrant count differs from the frozen geometry")
@@ -444,12 +491,14 @@ def _read_adoption(spec, raw):
 
 
 def is_adoption(command):
-    return command.action == "create-edition" and command.data.get("schema_version") in (ADOPT, ADOPT_V2, CROSS_ADOPT)
+    return command.action == "create-edition" and command.data.get("schema_version") in (
+        ADOPT, ADOPT_V2, CROSS_ADOPT, PADDED_ADOPT,
+    )
 
 
 def _authorities(runtime, pilot):
     active = runtime.state.editions
-    if not isinstance(pilot, (NativeQMainTwoSeason, *QMAIN_MIXED_COMPOSITIONS)):
+    if not isinstance(pilot, (NativeQMainTwoSeason, NativeQMainPaddedPair, *QMAIN_MIXED_COMPOSITIONS)):
         return active
     active_ids = {authority.edition.edition_id for authority in active}
     if len(active_ids) != len(active):
@@ -604,7 +653,7 @@ class NativeQMainService(CalendarTourService):
         )
         inputs = TournamentDrawInputAuthorityBuilder.build(
             authority=ranking, field=field, field_sequence=1, command_id=command.command_id,
-            draw_seed=spec.seed, schema_version="tournament_draw_input_authority.v3",
+            draw_seed=spec.seed, schema_version=shape.draw_input_schema,
             main_seed_count=shape.standard_main_seeds, qualification_seed_count=None,
         )
         draw = TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id=command.command_id)

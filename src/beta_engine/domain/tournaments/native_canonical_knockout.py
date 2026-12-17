@@ -23,6 +23,7 @@ from beta_engine.domain.tournaments.canonical_knockout_feeders import (
     freeze_knockout_feeder_plan,
     project_knockout_progress,
 )
+from beta_engine.domain.tournaments.configured_qmain import BINDING_SCHEMA, SOURCE_SCHEMA, configured_ranked_publication_week
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
 from beta_engine.domain.tournaments.draw_input_authority import (
     TournamentDrawInputAuthority,
@@ -31,6 +32,7 @@ from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
     build_fax_finals_bracket_topology,
     build_fax_reference_bracket_topology,
     build_synthetic_qmain_topology,
+    build_configured_qmain_topology,
 )
 from beta_engine.domain.tournaments.fax_reference_player_draw import (
     FINALS_DRAW_INPUT_VERSIONS,
@@ -71,7 +73,9 @@ class NativeCanonicalRoundSchedule(FrozenInput):
 class NativeCanonicalDrawBinding(FrozenInput):
     """Store each Draw only once in its Edition authority, never a second ledger."""
 
-    schema_version: Literal["native_canonical_draw_binding.v1", "native_canonical_draw_binding.v2"] = (
+    schema_version: Literal[
+        "native_canonical_draw_binding.v1", "native_canonical_draw_binding.v2", "native_canonical_draw_binding.v3",
+    ] = (
         "native_canonical_draw_binding.v1"
     )
     saved_revision_id: str = Field(min_length=1)
@@ -93,7 +97,7 @@ class NativeCanonicalDrawBinding(FrozenInput):
             raise ValueError("A Main-only schedule cannot carry live Qualification")
         if main_only != finals_input:
             raise ValueError("Native Main-only scheduling requires a Finals Draw Input")
-        if self.schema_version == "native_canonical_draw_binding.v2" and (
+        if self.schema_version in {"native_canonical_draw_binding.v2", BINDING_SCHEMA} and (
             main_only or self.live_qualification is not None
         ):
             raise ValueError("Synthetic Q/Main cannot use Finals or live FAX Qualification")
@@ -103,7 +107,8 @@ class NativeCanonicalDrawBinding(FrozenInput):
     def from_plan(cls, plan, schedule):
         return cls(
             schema_version=(
-                "native_canonical_draw_binding.v2"
+                BINDING_SCHEMA if plan.source.schema_version == SOURCE_SCHEMA
+                else "native_canonical_draw_binding.v2"
                 if plan.source.schema_version == "native_synthetic_qmain_player_draw.v1"
                 else "native_canonical_draw_binding.v1"
             ),
@@ -128,7 +133,8 @@ class NativeCanonicalDrawBinding(FrozenInput):
         finals = self.draw_input.schema_version in FINALS_DRAW_INPUT_VERSIONS
         source = FaxReferencePlayerDraw(
             schema_version=(
-                "native_synthetic_qmain_player_draw.v1"
+                SOURCE_SCHEMA if self.schema_version == BINDING_SCHEMA
+                else "native_synthetic_qmain_player_draw.v1"
                 if self.schema_version == "native_canonical_draw_binding.v2"
                 else "fax_reference_player_draw.v2" if finals else "fax_reference_player_draw.v1"
             ),
@@ -167,13 +173,13 @@ def is_canonical_edition(authority):
     return authority.edition.schema_version == "calendar_tournament_edition.v4"
 
 
-def saved_ranked_point_table(event, *, synthetic=False):
+def saved_ranked_point_table(event, *, synthetic=False, configured=False):
     """Validate the exact reachable stages; never infer awards from defaults."""
     if event.ranking_status != "ranked":
         raise ValueError("Native canonical point projection requires a Ranked source")
     geometry = (
-        build_synthetic_qmain_topology(event)
-        if synthetic
+        build_configured_qmain_topology(event) if configured
+        else build_synthetic_qmain_topology(event) if synthetic
         else build_fax_finals_bracket_topology(event)
         if "fax_reference_finals" in event.event_level_overrides
         else build_fax_reference_bracket_topology(event)
@@ -192,7 +198,10 @@ def saved_ranked_point_table(event, *, synthetic=False):
     return {stage: table[stage] for stage in required}
 
 
-def validate_ranked_publication_week(week):
+def validate_ranked_publication_week(week, *, configured=False):
+    if configured:
+        configured_ranked_publication_week(week)
+        return
     if week.calendar.weeks_per_year != 61 or week.season_index >= 50:
         raise ValueError("Canonical Ranked awards require the existing 61-week ranking clock")
     if week.ordinal + 1 == week.calendar.weeks_per_year * week.calendar.season_count:
@@ -301,7 +310,7 @@ class NativeCanonicalTournamentResult(FrozenInput):
                 "Canonical native result version differs from its Saved ranking status"
             )
         if ranked:
-            validate_ranked_publication_week(self.week)
+            validate_ranked_publication_week(self.week, configured=self.binding.schema_version == BINDING_SCHEMA)
         return self
 
     @cached_property
@@ -310,12 +319,14 @@ class NativeCanonicalTournamentResult(FrozenInput):
         if self.schema_version != "native_canonical_tournament_result.v2":
             return ()
         from beta_engine.application.native_canonical_ranked_awards import (
+            prepare_configured_native_ranked_awards,
             prepare_native_canonical_ranked_awards,
         )
 
-        return prepare_native_canonical_ranked_awards(
-            plan=self.binding.plan(self.draw), matches=self.matches
-        ).awards.awards
+        plan = self.binding.plan(self.draw)
+        if self.binding.schema_version == BINDING_SCHEMA:
+            return prepare_configured_native_ranked_awards(plan=plan, matches=self.matches)
+        return prepare_native_canonical_ranked_awards(plan=plan, matches=self.matches).awards.awards
 
     @property
     def winner_player_id(self):

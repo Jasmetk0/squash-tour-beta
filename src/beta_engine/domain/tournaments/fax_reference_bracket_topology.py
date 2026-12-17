@@ -297,6 +297,38 @@ def build_synthetic_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceBr
     )
 
 
+def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceBracketTopology:
+    """Compile the reviewed neutral source using the shared canonical bracket rules."""
+    from beta_engine.domain.tournaments.configured_qmain import CATEGORY, TEMPLATE, ConfiguredQMainGeometry
+    from beta_engine.domain.tournaments.draw_input_authority import canonical_classic_seed_count
+
+    shape = ConfiguredQMainGeometry(
+        main_entrants=event.main_draw_size, qualification_entrants=event.qualification_draw_size,
+        qualifier_spots=event.qualifier_spots,
+    )
+    if (
+        event.template_id != TEMPLATE or event.category != CATEGORY
+        or event.tour_level is not None or event.is_world_tour or event.is_elite_tour
+        or set(event.event_level_overrides) != {"native_announcement_week"}
+        or event.wild_cards or event.byes or event.ranking_status != "ranked"
+        or event.ranking_configuration_legacy or not event.calendar_fingerprint or len(event.calendar_fingerprint) != 64
+        or event.seeds_count != canonical_classic_seed_count(
+            bracket_capacity=shape.main_entrants, actual_player_count=shape.main_entrants - shape.qualifier_spots,
+        )
+    ):
+        raise ValueError("Configured Q/Main requires its exact versioned source geometry")
+    main, sections = build_knockout_bracket_parts(
+        event_id=event.event_id, main_entrants=shape.main_entrants, qualification_entrants=shape.qualification_entrants,
+        qualifier_spots=shape.qualifier_spots, wild_cards=0, byes=0,
+    )
+    return FaxReferenceBracketTopology(
+        source_event_id=event.event_id, source_template_id=event.template_id,
+        source_calendar_fingerprint=event.calendar_fingerprint,
+        source_event_fingerprint=canonical_hash(event.model_dump(mode="json")),
+        main=main, qualification_sections=sections,
+    )
+
+
 def build_fax_finals_bracket_topology(event: SeasonCalendarEvent) -> FaxReferenceBracketTopology:
     """Structural Main bracket for the reviewed, ranked FAX Finals fixture."""
     plan = event.event_level_overrides.get("fax_reference_finals")

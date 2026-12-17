@@ -130,11 +130,15 @@ def _snapshot(documents, run_id, branch_id):
 
 def _read_edition(entity, clock):
     if entity.scope == native_qmain.SCOPE:
-        edition = native_qmain.NativeQMainSpec.model_validate_json(u_text(entity.payload))
+        if entity.entity_kind == native_qmain.KIND and entity.entity_schema_version == 1:
+            model = native_qmain.NativeQMainSpec
+        elif entity.entity_kind == native_qmain.KIND_V2 and entity.entity_schema_version == 2:
+            model = native_qmain.ConfiguredNativeQMainSpec
+        else:
+            raise ValueError("Native Q/Main needs the exact versioned Package entity")
+        edition = model.model_validate_json(u_text(entity.payload))
         if (
-            entity.entity_kind != native_qmain.KIND
-            or entity.entity_schema_version != 1
-            or entity.source_entity_id != edition.edition_id
+            entity.source_entity_id != edition.edition_id
             or edition.week.calendar != clock
         ):
             raise ValueError("Synthetic Q/Main Package differs from its owned identity or exact Run calendar")
@@ -199,8 +203,8 @@ def _prepare(name, clock, generation, edition_package):
             raise ValueError("Native Edition Package requires the exact matching entity scope")
         edition = _read_edition(entity, clock)
         if isinstance(edition, native_qmain.NativeQMainSpec):
-            if generation.target_pool_size < 10:
-                raise ValueError("Synthetic Q/Main requires at least ten generated players")
+            if generation.target_pool_size < edition.shape.population:
+                raise ValueError("Native Q/Main requires enough generated players for its frozen geometry")
             # Validate the exact immutable source projection during preview as
             # well as confirmation, before generating players or publishing a
             # root. The shared CalendarEvent owns supported dates (including

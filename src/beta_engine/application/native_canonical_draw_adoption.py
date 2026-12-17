@@ -15,6 +15,7 @@ from beta_engine.domain.tournaments.calendar_tour import (
 )
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.tournaments.prestart_entry import canonical_announcement_week
+from beta_engine.domain.tournaments.configured_qmain import BINDING_SCHEMA
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding,
     NativeCanonicalRoundSchedule,
@@ -268,8 +269,9 @@ def edition_from_saved_plan(plan, binding, week, notice, command_id):
     event = source.source_event
     clock = plan.calendar
     ranked = event.ranking_status == "ranked"
+    configured = binding.schema_version == BINDING_SCHEMA
     if ranked:
-        validate_ranked_publication_week(week)
+        validate_ranked_publication_week(week, configured=configured)
     edition = CalendarTourEdition(
         schema_version="calendar_tournament_edition.v4",
         edition_id=event.event_id,
@@ -280,7 +282,7 @@ def edition_from_saved_plan(plan, binding, week, notice, command_id):
         main_entrant_count=event.main_draw_size,
         ranked=ranked,
         point_table=saved_ranked_point_table(
-            event, synthetic=binding.schema_version == "native_canonical_draw_binding.v2",
+            event, synthetic=binding.schema_version == "native_canonical_draw_binding.v2", configured=configured,
         ) if ranked else {},
         validity_weeks=clock.weeks_per_year,
         simulation_seed=source.draw_input.draw_seed,

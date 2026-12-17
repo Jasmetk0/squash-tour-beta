@@ -153,3 +153,77 @@ def test_native_qmain_rejects_unsupported_source_during_creation_preview(damage,
     # An unplayable authored source must fail before producing an opening.
     with pytest.raises(ValueError, match=error):
         _prepare("Synthetic Q/Main preview", RunCalendar.from_metadata(clock), setup, package)
+
+
+def configured_settings():
+    payload = settings()
+    payload.update(schema_version="native_qmain_edition.v2", geometry={
+        "main_entrants": 8, "qualification_entrants": 4, "qualifier_spots": 2, "main_seed_count": 2,
+    })
+    for name in ("week", "announcement_week"):
+        payload[name]["calendar"].update(weeks_per_year=52, season_start_year_week=1)
+    return payload
+
+
+def test_new_w52_geometry_does_not_change_legacy_w61_package_or_derived_source_bytes():
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.experiment_gen2.native_qmain import ConfiguredNativeQMainSpec
+
+    historical = NativeQMainSpec.model_validate_json(json.dumps(settings()))
+    # Frozen under the predecessor a924e97; both values bind signed history.
+    assert historical.fingerprint == "6578092bc5db31e133a85482df0c437638452245feeb4df46330d12bb225a397"
+    assert canonical_hash(historical.source_event().model_dump(mode="json")) == (
+        "7a207448d52e3a3bdf2f26a3a9b3a227e4814e30fc886aa225233925cb223ecc"
+    )
+    neutral = ConfiguredNativeQMainSpec.model_validate_json(json.dumps(configured_settings()))
+    assert neutral.shape.population == 10 and neutral.shape.standard_main_seeds == 2
+    assert neutral.source_schema != historical.source_schema and neutral.binding_schema != historical.binding_schema
+    assert neutral.source_event().template_id != historical.source_event().template_id
+    legacy_w52 = configured_settings()
+    del legacy_w52["geometry"]
+    legacy_w52["schema_version"] = KIND
+    with pytest.raises(ValueError, match="61-week ranking clock"):
+        NativeQMainSpec.model_validate_json(json.dumps(legacy_w52))
+
+
+@pytest.mark.parametrize(("damage", "error"), [
+    ("unapproved-geometry", "Unsupported configured Q/Main geometry"),
+    ("noncanonical-seeds", "canonical seeding rule"),
+    ("unknown-switch", "Extra inputs"),
+    ("wrong-qualification-slots", "cover every round"),
+    ("unsupported-width", "supported W52 or W61"),
+])
+def test_configured_source_fail_closed_on_unreviewed_shape(damage, error):
+    from beta_engine.experiment_gen2.native_qmain import ConfiguredNativeQMainSpec
+
+    payload = configured_settings()
+    match damage:
+        case "unapproved-geometry":
+            payload["geometry"]["qualification_entrants"] = 16
+        case "noncanonical-seeds":
+            payload["geometry"]["main_seed_count"] = 3
+        case "unknown-switch":
+            payload["geometry"]["wild_cards"] = 1
+        case "wrong-qualification-slots":
+            payload["qualification_slots"] = [5, 6]
+            payload["main_slots"] = [7, 8, 9]
+        case "unsupported-width":
+            for name in ("week", "announcement_week"):
+                payload[name]["calendar"]["weeks_per_year"] = 53
+    with pytest.raises(ValueError, match=error):
+        ConfiguredNativeQMainSpec.model_validate_json(json.dumps(payload))
+
+
+def test_configured_w52_boundary_uses_actual_next_season_only_if_in_horizon():
+    from beta_engine.experiment_gen2.native_qmain import ConfiguredNativeQMainSpec
+
+    payload = configured_settings()
+    payload["week"]["week"] = 52
+    payload["announcement_week"]["week"] = 51
+    spec = ConfiguredNativeQMainSpec.model_validate_json(json.dumps(payload))
+    following = spec.week.calendar.position_at_ordinal(spec.week.ordinal + 1)
+    assert (following.season_index, following.season_week) == (1, 1)
+    for name in ("week", "announcement_week"):
+        payload[name]["season_index"] = 1
+    with pytest.raises(ValueError, match="following publication week"):
+        ConfiguredNativeQMainSpec.model_validate_json(json.dumps(payload))

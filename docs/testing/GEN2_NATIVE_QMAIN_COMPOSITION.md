@@ -1,0 +1,51 @@
+# Phase 10C: configured native Q/Main
+
+**Synthetic engineering candidate, not package or release acceptance.** Start
+from the isolated W61 pilot at `bd7f7424fa3b32dbe8a279d7a1e9776846daacd4`
+and keep that version readable and replayable. Historical research and
+edition approvals remain in #2258; unrelated runtime stabilization remains
+in #2261. Neither is included in this branch.
+
+## Contracts
+
+- A new authored configuration uses the existing canonical Category
+  document, actual reviewed preview/confirmation and the stored versioned
+  configuration. Unreviewed scope or caller-supplied winner or eligibility
+  flags cannot become a Draw.
+- Calendar width, geometry, explicit round slots, and point stages are
+  validated together. The package does not choose hidden historical defaults.
+  The shared Entry and Draw define positions, the shared frozen slot
+  machinery owns matches, and the shared Ranking rules publish actual awards.
+- W52 publication and validity use the actual Run clock. Preserve the
+  earlier W61 pilot's source, point and canonical serialization behavior.
+  A saved configuration with no following publication week is not valid.
+- No new RNG policy, full historic calendar sources, or changes to
+  existing supported stock Viewer/Admin routes.
+
+## Reproduce
+
+From the checkout's existing locked Python environment:
+
+```sh
+PYTHONPATH=src:. python -m pytest -q \
+  tests/api/test_gen2_native_qmain_composition.py \
+  tests/api/test_gen2_native_qmain_pilot.py
+```
+
+The W52 case uses real native creation and a real L5-only SQLite file.
+It picks professional entrants from the published saved roster and
+checks the configured Q winners enter Main while Q losers do not.
+Negative checks cover foreign, duplicate, incomplete lists and invented
+qualification winners. It confirms the actual ranking in the next week,
+opens the Saved Q and finished states in separate OS processes, and runs an
+independent anchor-free CLI audit. The original W61 test keeps separate
+coverage for source and child after Restore/Fork.
+
+## Subsequent evidence boundaries
+
+Same-week proof does not make cross-week play safe automatically. The
+global scheduler's candidate window, L5 closed-event retention, the
+frozen source plus physical week and slot evidence, and terminal ranking
+publication must all agree. Keep those invariants rather than skipping
+a Q week or substituting a generated participant. Do not equate an
+unexecuted format or a freely authored ATP example with an enabled package.

@@ -494,7 +494,9 @@ class L5Runtime(L2Runtime):
             else:
                 self.native_edition = edition
         elif any(
-            getattr(authority.canonical_binding, "schema_version", None) == "native_canonical_draw_binding.v2"
+            getattr(authority.canonical_binding, "schema_version", None) in (
+                "native_canonical_draw_binding.v2", "native_canonical_draw_binding.v3",
+            )
             for authority in self.state.editions
         ):
             raise G2IntegrityError("Synthetic Q/Main requires its parentless native Package")
@@ -938,7 +940,10 @@ class L5Runtime(L2Runtime):
 
         if native_qmain.is_adoption(command):
             return native_qmain.NativeQMainService(self)
-        if command.action == "transition" and self.state.week.ordinal == 58:
+        if (
+            command.action == "transition" and self.state.week.ordinal == 58
+            and not getattr(self.native_qmain, "configured", False)
+        ):
             from beta_engine.experiment_gen2.fax_finals_notice import FinalsPublisher
 
             return FinalsPublisher(self)
@@ -1003,7 +1008,10 @@ class L5Runtime(L2Runtime):
                     _validate_planned=self._validate_tour,
                 )
         prepared = super()._preview_general(command)
-        if command.action == "transition" and self.state.week.ordinal == 58:
+        if (
+            command.action == "transition" and self.state.week.ordinal == 58
+            and not getattr(self.native_qmain, "configured", False)
+        ):
             from beta_engine.experiment_gen2.fax_finals_notice import include_preview
 
             return include_preview(self, prepared)

@@ -137,6 +137,15 @@ Independently reviewable additions:
 - [Scoped CI/freshness][fast-ci]: local reconciliation only; no authorized
   hosted exact-merge acceptance has occurred. Exact preview of the product
   checkpoint found 9 textual conflicts with #2257 and 43 with #2207.
+- [#2207 exact packed-restore bridge][packed-restore]: a tiny eight-player
+  native synthetic career exported from the pinned product, packed using
+  the exact owner's three codec modules and restored with the product's
+  real manifest/engine verification. Wrong Branch rejected before cache or
+  target writes. Correct restore verified a byte-identical archive, one
+  anchor-free revision, then another actual HTTP transition and Save after
+  restart. 110,592 B archive → 47,280 B transport; wrapper run 24.388 s.
+  This resolves one concrete format boundary, not the 43 textual conflicts,
+  cross-SHA restores, real Drive, custody, encryption or release.
 - [Forecast cutoff optimization][forecast-perf], not adopted into product:
   1,000 candidate choices against two prior lists of 600 entries took
   20.4–21.7 CPU s on the direct resolver versus 0.022–0.024 CPU s reusing the
@@ -148,10 +157,34 @@ Independently reviewable additions:
   retained 128 players, 60 real matches, 3,388 rallies, 12 actual Q feeds and
   68 ranking award rows; 134 total revisions and a 20,127,744 B SQLite.
   Arrival at W52 was 692.394 s; genuine W52 closure 728.277 s; S2 W1 cold
-  verification at 756.036 s, including measured cold open of 9.078 s. These
-  are segmented loopback/Saved milestones, not uninterrupted engine speed.
+  verification at 756.036 s, including measured cold open of 9.078 s. The
+  independent replay did not use an anchor: 133 descendant commands matched
+  the exact same Saved head, SQLite hash unchanged with zero pending WAL.
+  Total 853.203 s, process-tree CPU sum 821.531 s and peak sampled process-tree
+  RSS 909,296 KiB (peak WAL 4,433,152 B). These are segmented loopback/Saved
+  milestones, not uninterrupted engine speed. See the [actual W52/S2 W1
+  report and reproducer][full-season-128].
+- The **256-player concrete** procedure used this product checkpoint
+  (`5557c044…` original local mirror), exact harness `61d9bd2b30686a6c7bbd6d49c01925974297d47f`,
+  prior Saved CAS reuse, and no forecast. It signed all eight Main cuts and
+  eight distinct Final Commitment fields (32 qualifying candidates), no false
+  same-site warning, 60 real matches (3,069 rallies, 12 actual qualifier feeds),
+  and 68 ranking award rows. W52 play and closure 537.273 s (15 actual W52
+  matches); cold S2 W1 at 563.884 s, 134 revisions, 256 identities retained
+  including five retired; complete 133-step anchor-free audit matched and
+  preserved SQLite SHA. 656.210 s whole observer wall, 620.575 s child CPU,
+  sampled peak process-tree RSS 1,084,688 KiB, peak WAL 4,647,392 B, final
+  SQLite 31,240,192 B. The harness and procedure differ from the 128-player
+  run; this is not a controlled engine speedup percentage. See the [exact
+  256-player proof, logs and reproduction][full-season-256].
 
 [product]: https://github.com/Jasmetk0/squash-tour-beta/commit/309dab9b7b67ac919abb2b2b5137bc547b6faddd
 [withdrawal]: https://github.com/Jasmetk0/squash-tour-beta/commit/26eb6df4f7362ccb95eda0c888e2d3e8254795e1
 [fast-ci]: https://github.com/Jasmetk0/squash-tour-beta/commit/52bd955e4eeb10d16993210af2cdec0d6da46685
 [forecast-perf]: https://github.com/Jasmetk0/squash-tour-beta/commit/d270c63c2efa7b63a3f2b6a807f32a6911d33594
+
+[full-season-128]: https://github.com/Jasmetk0/squash-tour-beta/commit/1a9a1cdb342ab31f51e1d8745ec3bafcbc3d711d
+
+[packed-restore]: https://github.com/Jasmetk0/squash-tour-beta/commit/d7ac5e916dcc5404f9bb7af9fa23f37fecbaba93
+
+[full-season-256]: https://github.com/Jasmetk0/squash-tour-beta/commit/cf512aa096298f6b0b7214d89d60d25d5b281f9d

@@ -26,5 +26,6 @@ automatic Entry decisions. No hosted workflow or manual field assignment.
 - Clean S1 W5 Saved at 40.546 s; 10 signed revisions and 0 actual tournament confirmations.
 - Clean S1 W10 Saved at 106.715 s; 31 signed revisions and 2 actual tournament confirmations.
 - Clean S1 W24 Saved at 300.441 s; 65 signed revisions, 23 week transitions and four actual tournament confirmations. A separate temporary byte copy matched the digest after the clean Save.
+- Clean S1 W38 Saved at 604.505 s; 99 signed revisions, 37 week transitions and six actual tournament confirmations.
 
 An intermediate Saved milestone is not an independent cold-audit or a completed season. The JSONL records its exact current scope.

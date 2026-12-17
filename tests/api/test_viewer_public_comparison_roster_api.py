@@ -84,3 +84,111 @@ def test_bound_comparison_roster_withholds_ovr_and_rejects_stale_actual_saved_re
             "expected_saved_revision_id": revision,
         })
         assert _request("GET", again) == (200, redacted)
+
+
+def test_public_comparison_wire_ignores_future_internal_roster_and_player_fields(monkeypatch):
+    import asyncio
+    import json
+
+    from fastapi import FastAPI
+
+    from beta_engine.api.routers import viewer_people
+    from beta_engine.application.viewer_people_read_model import ViewerPlayer, ViewerPlayers
+
+    class FuturePlayer(ViewerPlayer):
+        training_diagnosis: str
+
+    class FutureRoster(ViewerPlayers):
+        players: tuple[FuturePlayer, ...]
+        internal_batch_reference: str
+
+    future = FutureRoster(
+        product_run_id="probe",
+        viewer_branch_id="saved-view",
+        season_index=2,
+        week=4,
+        player_count=1,
+        active_player_count=1,
+        retired_player_count=0,
+        players=(
+            FuturePlayer(
+                player_id="p1",
+                name="Synthetic Player",
+                country_code="CZE",
+                age=20,
+                status="active",
+                identity_source="initial_world",
+                current_ovr=130,
+                potential_ovr=170,
+                current_form=132,
+                match_sharpness=77,
+                long_term_fatigue=23,
+                training_diagnosis="internal-value-1",
+            ),
+        ),
+        internal_batch_reference="internal-value-2",
+    )
+    observed = []
+
+    def fixture(**kwargs):
+        observed.append((kwargs["product_run_id"], kwargs["expected_saved_revision_id"]))
+        return future
+
+    app = FastAPI()
+    app.include_router(viewer_people.router)
+    app.dependency_overrides[viewer_people.get_runtime] = lambda: None
+    monkeypatch.setattr(viewer_people, "_resolve_people", fixture)
+    # Exercise FastAPI's registered response model without adding an HTTPX
+    # dependency to the locked backend environment.
+    async def request_public_roster():
+        messages = []
+
+        async def receive():
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        async def send(message):
+            messages.append(message)
+
+        await app(
+            {
+                "type": "http",
+                "method": "GET",
+                "path": "/viewer/runs/probe/public-comparison-players",
+                "query_string": b"expected_saved_revision_id=signed-42",
+                "headers": [],
+                "scheme": "http",
+                "http_version": "1.1",
+            },
+            receive,
+            send,
+        )
+        return messages
+
+    start, body = asyncio.run(request_public_roster())
+    assert start["status"] == 200
+    assert observed == [("probe", "signed-42")]
+    assert json.loads(body["body"]) == {
+        "schema_version": "viewer_players.v1",
+        "product_run_id": "probe",
+        "viewer_branch_id": "saved-view",
+        "season_index": 2,
+        "week": 4,
+        "player_count": 1,
+        "active_player_count": 1,
+        "retired_player_count": 0,
+        "players": [{
+            "player_id": "p1",
+            "name": "Synthetic Player",
+            "country_code": "CZE",
+            "age": 20,
+            "status": "active",
+            "identity_source": "initial_world",
+            "tour_entry_season_index": None,
+            "tour_entry_week": None,
+            "current_ovr": None,
+            "potential_ovr": None,
+            "current_form": None,
+            "match_sharpness": None,
+            "long_term_fatigue": None,
+        }],
+    }

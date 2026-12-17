@@ -45,6 +45,68 @@ class ViewerPlayers(BaseModel):
     players: tuple[ViewerPlayer, ...]
 
 
+class ViewerPublicComparisonPlayer(BaseModel):
+    """Fixed wire allowlist; never inherit fields from the internal read model."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    player_id: str = Field(min_length=1)
+    name: str = Field(min_length=1)
+    country_code: str = Field(min_length=3, max_length=3)
+    age: int = Field(ge=0, le=120)
+    status: Literal["active", "retired"]
+    tour_entry_season_index: int | None = Field(default=None, ge=0)
+    tour_entry_week: int | None = Field(default=None, ge=1, le=61)
+    identity_source: Literal["initial_world", "run_prospect"]
+    # Preserve the current comparison v1 wire shape. These fields cannot carry
+    # a value, even if the internal model starts populating them.
+    current_ovr: None = None
+    potential_ovr: None = None
+    current_form: None = None
+    match_sharpness: None = None
+    long_term_fatigue: None = None
+
+
+class ViewerPublicComparisonPlayers(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    schema_version: Literal["viewer_players.v1"] = "viewer_players.v1"
+    product_run_id: str
+    viewer_branch_id: str
+    season_index: int = Field(ge=0)
+    week: int = Field(ge=1, le=61)
+    player_count: int = Field(ge=0)
+    active_player_count: int = Field(ge=0)
+    retired_player_count: int = Field(ge=0)
+    players: tuple[ViewerPublicComparisonPlayer, ...]
+
+
+def project_public_comparison_players(roster: ViewerPlayers) -> ViewerPublicComparisonPlayers:
+    """Copy only currently approved comparison data from the exact Saved read."""
+    return ViewerPublicComparisonPlayers(
+        product_run_id=roster.product_run_id,
+        viewer_branch_id=roster.viewer_branch_id,
+        season_index=roster.season_index,
+        week=roster.week,
+        player_count=roster.player_count,
+        active_player_count=roster.active_player_count,
+        retired_player_count=roster.retired_player_count,
+        players=tuple(
+            ViewerPublicComparisonPlayer(
+                player_id=player.player_id,
+                name=player.name,
+                country_code=player.country_code,
+                age=player.age,
+                status=player.status,
+                tour_entry_season_index=player.tour_entry_season_index,
+                tour_entry_week=player.tour_entry_week,
+                identity_source=player.identity_source,
+            )
+            for player in roster.players
+        ),
+    )
+
+
 class ViewerCountry(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 

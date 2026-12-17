@@ -10,6 +10,8 @@ from beta_engine.api.deps import ApiRuntime, get_runtime
 from beta_engine.application.viewer_people_read_model import (
     ViewerCountries,
     ViewerPlayers,
+    ViewerPublicComparisonPlayers,
+    project_public_comparison_players,
     resolve_viewer_countries,
     resolve_viewer_players,
 )
@@ -78,23 +80,11 @@ def _viewer_players_response(
     expected_saved_revision_id: str | None = None,
 ) -> ViewerPlayers:
     try:
-        roster = _resolve_people(
+        return _resolve_people(
             product_run_id=product_run_id,
             runtime=runtime,
             expected_saved_revision_id=expected_saved_revision_id,
         )
-        if expected_saved_revision_id is not None:
-            # Remove exact OVR before serializing to the comparison client.
-            # Existing unbound directory/read-model consumers are unchanged.
-            return roster.model_copy(
-                update={
-                    "players": tuple(
-                        player.model_copy(update={"current_ovr": None})
-                        for player in roster.players
-                    ),
-                }
-            )
-        return roster
     except ViewerOfficialRunContextNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except KeyError as exc:
@@ -119,20 +109,20 @@ def get_viewer_players(
 
 @router.get(
     "/viewer/runs/{product_run_id:path}/public-comparison-players",
-    response_model=ViewerPlayers,
+    response_model=ViewerPublicComparisonPlayers,
 )
 def get_viewer_public_comparison_players(
     product_run_id: str,
     runtime: Annotated[ApiRuntime, Depends(get_runtime)],
     expected_saved_revision_id: Annotated[str, Query(min_length=1, max_length=256)],
-) -> ViewerPlayers:
-    """Read only the exact requested Viewer Saved revision, with no internal OVR."""
+) -> ViewerPublicComparisonPlayers:
+    """Read the exact requested Viewer Saved revision through a Public allowlist."""
     # A separate endpoint makes an older server fail closed with 404, rather
     # than treating an ignored query parameter as proof of revision binding.
-    return _viewer_players_response(
-        product_run_id,
-        runtime,
-        expected_saved_revision_id=expected_saved_revision_id,
+    return project_public_comparison_players(
+        _viewer_players_response(
+            product_run_id, runtime, expected_saved_revision_id=expected_saved_revision_id
+        )
     )
 
 

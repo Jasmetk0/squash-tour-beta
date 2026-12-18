@@ -977,7 +977,7 @@ class L2Runtime:
         return CalendarTourService(None)
 
     def execute(self, request_json, *, journal=True):
-        from beta_engine.application.calendar_tour_service import CalendarTourCommit
+        from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
         from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
 
         self._check_head()

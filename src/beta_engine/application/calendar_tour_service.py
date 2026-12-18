@@ -7,9 +7,7 @@ calculator. Save remains a separate, ordinary immutable revision operation.
 
 import json
 from dataclasses import dataclass
-from typing import Literal
 
-from pydantic import Field
 from sqlalchemy import select, text
 
 from beta_engine.application.calendar_followup_knockout_service import (
@@ -20,6 +18,10 @@ from beta_engine.application.calendar_followup_knockout_service import (
 from beta_engine.application.calendar_sporting_week_service import (
     CalendarSportingWeekCommand,
     CalendarSportingWeekService,
+)
+from beta_engine.application.calendar_tour_contracts import (
+    CalendarTourCommand,
+    CalendarTourCommit,
 )
 from beta_engine.application.calendar_tour_evidence import (
     append_contributions,
@@ -52,7 +54,6 @@ from beta_engine.domain.players.turn_pro_model import (
     turn_pro_candidates_for,
 )
 from beta_engine.domain.players.calendar_sporting_week import age_in_run_years
-from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.application_submission_authority import (
     TournamentApplicationSubmissionAuthority,
@@ -160,42 +161,6 @@ def _turn_pro_week(world, state, target, checkpoint, seed):
         (*tour_turn_pro_decisions(state), *decisions),
     )
     return lifecycle, decisions, model
-
-
-class CalendarTourCommand(FrozenInput):
-    action: Literal[
-        "initialize",
-        "create-edition",
-        "adopt-saved-draw",
-        "resolve-live-entry",
-        "submit",
-        "approve",
-        "draw",
-        "play",
-        "next-slot",
-        "next-match",
-        "resolve-group-tie",
-        "withdraw-group",
-        "confirm-result",
-        "policy",
-        "transition",
-        "season-transition",
-    ]
-    command_id: str = Field(min_length=1, max_length=100)
-    expected_saved_head: str = Field(min_length=1)
-    expected_checkpoint_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
-    expected_tour_fingerprint: str | None = None
-    edition_id: str | None = None
-    seed: int = 1
-    operator_label: str = Field(min_length=1, max_length=160)
-    audit_reason: str = Field(min_length=1, max_length=1000)
-    data: dict = Field(default_factory=dict)
-
-
-class CalendarTourCommit(FrozenInput):
-    command: CalendarTourCommand
-    expected_preview_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
-    explicit_confirmation: Literal[True]
 
 
 def _fault_injection_point(name):

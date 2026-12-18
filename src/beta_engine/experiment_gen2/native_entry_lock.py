@@ -49,7 +49,7 @@ def _proof(command, request, position, source, application, locked=None):
 
 
 def _verified_receipt(row, applications, position, source, previous, decision_id, operation, locked):
-    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
 
     try:
         command = CalendarTourCommand.model_validate_json(u_text(row.request["command"]))

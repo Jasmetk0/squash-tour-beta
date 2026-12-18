@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import os
 
-from beta_engine.application.calendar_tour_service import CalendarTourCommand, CalendarTourCommit
+from beta_engine.application.calendar_tour_contracts import CalendarTourCommand, CalendarTourCommit
 from beta_engine.application.native_fork_runtime_reducer import prepare_command
 from beta_engine.domain.players.calendar_native_competition import terminal_players
 from beta_engine.experiment_gen2.l5store import (

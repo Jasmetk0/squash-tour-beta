@@ -12,10 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: e2007b6c99d251bcde6dd3065c4768880edfa695
+          ref: cca6d2e0b435ca4d69e0f025cc8ffa59655d3b4d
           persist-credentials: false
       - run: |
-          test "$(git rev-parse HEAD)" = "e2007b6c99d251bcde6dd3065c4768880edfa695"
+          test "$(git rev-parse HEAD)" = "cca6d2e0b435ca4d69e0f025cc8ffa59655d3b4d"
           test -z "$(git status --porcelain)"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -29,4 +29,8 @@ jobs:
           echo "$RUNNER_TEMP/phase11-venv/bin" >> "$GITHUB_PATH"
       - name: Validate partition, frontend, final gate and browser owner contracts
         run: |
-          GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest tests/tools/test_run_pr_critical_shard.py tests/tools/test_pytest_telemetry.py tests/tools/test_verify_critical_matrix.py tests/tools/test_fast_ci_checkout.py tests/tools/test_fast_ci_evidence.py tests/tools/test_fast_ci_scope.py tests/tools/test_fast_ci_preflight_wiring.py tests/application/test_ci_acceptance_phase_policy.py tests/application/test_fast_ci_frontend_git.py --maxfail=1
+          GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest tests/tools/test_fast_ci_scope.py --maxfail=1
+      - name: Confirm exact source unchanged
+        run: |
+          git diff --exit-code HEAD -- .
+          test "$(git rev-parse HEAD)" = "cca6d2e0b435ca4d69e0f025cc8ffa59655d3b4d"

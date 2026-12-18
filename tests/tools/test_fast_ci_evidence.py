@@ -828,3 +828,28 @@ def test_archived_v4_is_exact_host_only_and_never_accepted_as_live_v5(matrix):
     configure_reviewed_pair(matrix)
     with pytest.raises(ValueError, match="Different execution environment"):
         CriticalRun(RUN, HEAD, legacy).verify(matrix.parent, [0, 1])
+
+
+def test_telemetry_publishes_exact_cohort_receipt_and_report(matrix, tmp_path, monkeypatch):
+    from tools import fast_ci_kernel_cohort as cohort, pytest_telemetry as telemetry, verify_critical_matrix as verifier
+
+    configure_reviewed_pair(matrix)
+    current, _ = load(matrix)
+    monkeypatch.setattr(telemetry, "fast_ci_identity", lambda: current["identity"])
+    monkeypatch.setattr(telemetry.platform, "python_version", lambda: current["python"])
+    monkeypatch.setattr(telemetry.platform, "system", lambda: current["os"])
+    monkeypatch.setattr(telemetry.platform, "machine", lambda: current["arch"])
+    monkeypatch.setattr(telemetry.pytest, "__version__", current["pytest"])
+    monkeypatch.setattr(verifier, "checkout_proof", lambda *args: PROOF)
+    monkeypatch.setattr(cohort, "run_witness", fixture_witness)
+    for key, value in {
+        "TEST_TELEMETRY_PR_HEAD": HEAD, "GITHUB_RUN_ID": RUN,
+        "GITHUB_RUN_ATTEMPT": str(PROOF.attempt), "ImageVersion": current["runner_image"],
+    }.items():
+        monkeypatch.setenv(key, value)
+    output = tmp_path / "live-shard"
+    output.mkdir()
+    writer = telemetry.PytestTelemetry(output, partition=1, partitions=2, audit=False)
+    reference = writer.check_collection_reference(matrix.parent)
+    assert writer.kernel_cohort_receipt == reference.kernel_receipt
+    assert (output / "kernel-witness.xml").read_bytes() == reference.kernel_junit

@@ -47,3 +47,17 @@ the exact ordinary Saved view and slot 2; original and copy bytes matched
 after shutdown. The exact option change ff50c83c914a7cbf6f6c527b1908c064742f302d
 also had 27/27 focused checks, including explicit rejects for stock Gen I,
 web and isolated ActiveRead. The binary still must be supplied locally.
+
+### Separate combination check: no additional rollout
+
+An isolated local composition ca47d525ebeaaac5b67c59b407f3431801b2fa43
+enabled the previously measured immutable-pair memory option in both arms;
+only B also enabled the one-shot C++ writer. Exact W18 verification again
+matched 126/126 events, full GET and sporting fingerprints, and all source
+and copy bytes. Thirty-five focused tests passed. The completed cold
+A/B/B/A runtime medians were **77.124 → 76.088 s** wall
+(**76.928 → 75.901 s** CPU). Startup times overlap, and peak RSS median
+rose from 1,837,070 to 1,857,990 KiB. This confirms compatibility and the
+different memory profile, not a reliable additional speedup for the
+low-memory option. Do not combine the two defaults; runtime composition
+was not published, and both experiments remain independent.

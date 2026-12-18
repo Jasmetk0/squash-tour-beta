@@ -282,6 +282,13 @@ def main():
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument("--web", action="store_true", help="Serve the built active Admin for this loopback Gen II process")
 
+    reviewed_fax = subcommands.add_parser(
+        "serve-reviewed-fax-w3", help="Opt in to shared local Admin routes for a reviewed W3 pilot copy.",
+    )
+    reviewed_fax.add_argument("database", type=Path)
+    reviewed_fax.add_argument("--review", type=Path, required=True)
+    reviewed_fax.add_argument("--port", type=int, required=True)
+
     managed = subcommands.add_parser("serve-managed", help="Opt in to the local native Gen II career catalogue.")
     managed.add_argument("root", type=Path, help="Private directory reserved for managed Gen II careers")
     managed.add_argument("--port", type=int, default=8000)
@@ -504,6 +511,21 @@ def main():
             expected_current_head=args.current_saved_head, expected_current_root=args.current_saved_root,
             expected_tail=args.expected_tail, port=args.port,
             capability=os.environ.get("SQUASH_NATIVE_FORK_ADMIN_CAPABILITY"))
+        uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)
+        return
+
+    if args.action == "serve-reviewed-fax-w3":
+        if not 1024 <= args.port <= 65535:
+            parser.error("Choose an explicit non-privileged loopback port")
+        from beta_engine.api.gen2_admin import create_gen2_admin_app
+        from beta_engine.experiment_gen2.fax_admin_review import FaxW3AdminReview
+        import uvicorn
+
+        configure_internal_runtime()
+        review = FaxW3AdminReview.model_validate_json(args.review.read_bytes())
+        app = create_gen2_admin_app(
+            args.database, review.run_id, review.branch_id, fax_w3_review=review,
+        )
         uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)
         return
 

@@ -257,6 +257,9 @@ def _open_verified_fax_w1_pilot(
         FAX_FOUR_W2_PUBLICATION_SAVE,
         FAX_FOUR_W3_COMPLETION_SAVE,
         FAX_FOUR_W3_PUBLICATION_SAVE,
+        FAX_FOUR_W3_RESTORE_SAVE,
+        FAX_FOUR_W3_RESUME_SAVE,
+        FAX_FOUR_W3_MAX_SEQUENCE,
         FAX_SETUP_FOUR_OPENING_FRAME,
         FAX_SETUP_OPENING_FRAME,
         FAX_W1_COMPLETION_MAX_SEQUENCE,
@@ -283,7 +286,11 @@ def _open_verified_fax_w1_pilot(
     ):
         raise G2IntegrityError("Mixed experimental FAX run modes are not supported")
 
+    restore_at = None
+
     def required_kind(sequence):
+        if four_w3_completion and restore_at is not None and sequence >= restore_at:
+            return FAX_FOUR_W3_RESTORE_SAVE if sequence == restore_at else FAX_FOUR_W3_RESUME_SAVE
         if four:
             if four_w3_completion and sequence > 33:
                 return FAX_FOUR_W3_COMPLETION_SAVE
@@ -322,7 +329,16 @@ def _open_verified_fax_w1_pilot(
                         FINAL_SEQUENCE as W3_FINAL_SEQUENCE,
                     )
 
-                    permitted = W2_FINAL_SEQUENCE + 1 <= len(chain) <= W3_FINAL_SEQUENCE
+                    permitted = W2_FINAL_SEQUENCE + 1 <= len(chain) <= FAX_FOUR_W3_MAX_SEQUENCE
+                    restores = [index for index, (_, _, row) in enumerate(reversed(chain), 1)
+                                if row["kind"] == FAX_FOUR_W3_RESTORE_SAVE]
+                    if len(restores) > 1:
+                        raise G2IntegrityError("Duplicate reviewed W3 Restore")
+                    restore_at = restores[0] if restores else None
+                    if ((restore_at is None and len(chain) > W3_FINAL_SEQUENCE)
+                            or (restore_at is not None and
+                                len(chain) - restore_at > W3_FINAL_SEQUENCE - 33)):
+                        raise G2IntegrityError("Reviewed W3 resume exceeds its exact sporting scope")
                 elif four_w3_publication:
                     permitted = len(chain) in (W2_FINAL_SEQUENCE, W2_FINAL_SEQUENCE + 1)
                 else:
@@ -403,7 +419,23 @@ def _open_verified_fax_w1_pilot(
         rt._native_writer = None
         rt._replay = True
         rt._bind_opening(chain[-9])
+        w3_publication = None
+        w3_abandoned_commands = []
         for rid, root, header in reversed(chain[:-9]):
+            if header["kind"] == FAX_FOUR_W3_RESTORE_SAVE:
+                from beta_engine.experiment_gen2.fax_four_w3_restore import (
+                    apply_verified_restore, restore_header,
+                )
+
+                if w3_publication is None or header != restore_header(
+                    (rt.head_id, rt.head_root, rt.header), w3_publication, rid,
+                ):
+                    raise G2IntegrityError("W3 Restore did not copy the independently replayed publication")
+                apply_verified_restore(
+                    rt, rid, root, header, w3_publication, w3_abandoned_commands,
+                )
+                audit_checkpoint(store, run_id, rid, root)
+                continue
             (step,) = header["steps"]
             rt.execute(store.get_json(step), journal=False)
             rt._require_single_pilot_step()
@@ -425,10 +457,14 @@ def _open_verified_fax_w1_pilot(
             }:
                 raise G2IntegrityError("Experimental W1 Saved header differs from the computed revision")
             rt.replay_check(header, root)
+            if kind == FAX_FOUR_W3_PUBLICATION_SAVE:
+                w3_publication = (rid, root, header)
+            if kind == FAX_FOUR_W3_COMPLETION_SAVE:
+                w3_abandoned_commands.append(store.get_json(step)["command"]["command_id"])
             has_sporting_closure = kind in (
                 FAX_W2_PUBLICATION_SAVE, FAX_FOUR_W2_PUBLICATION_SAVE,
                 FAX_FOUR_W2_FIRST_PLAY_SAVE, FAX_FOUR_W2_COMPLETION_SAVE,
-                FAX_FOUR_W3_PUBLICATION_SAVE, FAX_FOUR_W3_COMPLETION_SAVE,
+                FAX_FOUR_W3_PUBLICATION_SAVE, FAX_FOUR_W3_COMPLETION_SAVE, FAX_FOUR_W3_RESUME_SAVE,
             )
             _check_fax_pilot_blobs(store, header, publication=has_sporting_closure)
             audit_checkpoint(store, run_id, rid, root)
@@ -454,12 +490,13 @@ def _open_verified_fax_w1_pilot(
             )
 
             require_published_four_w3(rt, frozen=rt._frozen_four_w2_completion)
-        if four_w3_completion and rt.header["sequence"] == W3_FINAL_SEQUENCE:
+        if four_w3_completion:
             from beta_engine.experiment_gen2.fax_four_w3_completion import (
-                require_complete_four_w3,
+                logical_w3_sequence, require_complete_four_w3,
             )
 
-            require_complete_four_w3(rt, frozen=rt._frozen_four_w3_completion)
+            if logical_w3_sequence(rt) == W3_FINAL_SEQUENCE:
+                require_complete_four_w3(rt, frozen=rt._frozen_four_w3_completion)
         if publication and rt.header["sequence"] == 21:
             from beta_engine.experiment_gen2.fax_w2_publication import (
                 _require_terminal_pair,
@@ -608,14 +645,18 @@ def audit_fax_four_w3_completion(store, run_id, branch_id, *, expected_head):
         four_w2_completion=True, four_w3_publication=True, four_w3_completion=True,
     )
     try:
-        return {
+        restored = getattr(rt, "_w3_restore_sequence", None)
+        proof = {
             "started_at": rt._fax_review_heads[0][0],
             "head": rt.head_id,
             "root": rt.head_root,
             "setup_revisions": 9,
-            "steps": rt.header["sequence"] - 9,
+            "steps": rt.header["sequence"] - 9 - int(restored is not None),
             "anchor": "not-used",
         }
+        if restored is not None:
+            proof["restore_revisions"] = 1
+        return proof
     finally:
         rt.close()
 

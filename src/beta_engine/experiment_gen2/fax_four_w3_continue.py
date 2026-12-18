@@ -9,7 +9,9 @@ from beta_engine.experiment_gen2.fax_four_w3_publication import PUBLICATION_SEQU
 from beta_engine.experiment_gen2.fax_four_w3_publish_runtime import (
     FaxFourW3PublicationRuntime,
 )
-from beta_engine.experiment_gen2.l5store import FAX_FOUR_W3_COMPLETION_SAVE
+from beta_engine.experiment_gen2.l5store import (
+    FAX_FOUR_W3_COMPLETION_SAVE, FAX_FOUR_W3_RESUME_SAVE,
+)
 from beta_engine.experiment_gen2.ledger import G2ConflictError
 from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
@@ -43,6 +45,8 @@ class FaxFourW3CompletionRuntime(FaxFourW3PublicationRuntime):
             self._reject_existing_pilot_draft()
         if command.expected_saved_head != self.head_id:
             raise G2ConflictError("Four-Edition W3 completion requires an exact current Saved head")
+        if command.command_id in getattr(self, "_w3_abandoned_commands", ()):
+            raise G2ConflictError("W3 continuation needs a fresh command ID; the old future is retained")
         return require_four_w3_completion_command(
             self, command, frozen=self._frozen_four_w3_completion,
         )
@@ -70,4 +74,12 @@ class FaxFourW3CompletionRuntime(FaxFourW3PublicationRuntime):
         if self.header["sequence"] < PUBLICATION_SEQUENCE:
             return super().save(revision_id)
         self._require_single_pilot_step()
-        return L5Runtime.save(self, revision_id, kind=FAX_FOUR_W3_COMPLETION_SAVE)
+        kind = (FAX_FOUR_W3_RESUME_SAVE if getattr(self, "_w3_restore_sequence", None)
+                else FAX_FOUR_W3_COMPLETION_SAVE)
+        return L5Runtime.save(self, revision_id, kind=kind)
+
+    def restore(self, target_revision_id, revision_id, *, expected_data_version=None):
+        from beta_engine.experiment_gen2.fax_four_w3_restore import restore
+
+        return restore(self, target_revision_id, revision_id,
+                       expected_data_version=expected_data_version)

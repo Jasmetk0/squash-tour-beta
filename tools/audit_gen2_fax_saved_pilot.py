@@ -70,7 +70,11 @@ _FOUR_MILESTONES = {
         "audit_fax_four_w3_completion",
     ),
 }
-_MODES = (*_PAIR_MODES, "terminal-restore", "four-setup", *_FOUR_MILESTONES)
+_W3_RESTORE_MODES = {
+    "four-w3-restored": "FAX_FOUR_W3_RESTORE_SAVE",
+    "four-w3-resumed": "FAX_FOUR_W3_RESUME_SAVE",
+}
+_MODES = (*_PAIR_MODES, "terminal-restore", "four-setup", *_FOUR_MILESTONES, *_W3_RESTORE_MODES)
 _OPENING_PROFILE_SCOPE = "phase11a-generated-fax-saved-audit.v1"
 
 
@@ -114,7 +118,7 @@ def audit_local_saved_pilot(
     if not run_id or not branch_id or mode not in _MODES:
         raise ValueError("Choose exact Run/Branch owners and a bounded audit mode")
     if activation_sources is not None and (
-        mode not in ("four-setup", *_FOUR_MILESTONES)
+        mode not in ("four-setup", *_FOUR_MILESTONES, *_W3_RESTORE_MODES)
         or not isinstance(activation_sources, tuple)
         or len(activation_sources) != 2
         or not all(isinstance(digest, str) and _SHA256.fullmatch(digest)
@@ -176,7 +180,7 @@ def _select_replay(mode, header):
         four_symbols = {name for _, name in _FOUR_SETUP_HEADS} | {
             name for _, name, _ in _FOUR_MILESTONES.values()
         }
-        if header.get("kind") in {getattr(l5store, name) for name in four_symbols}:
+        if header.get("kind") in {getattr(l5store, name) for name in (*four_symbols, *_W3_RESTORE_MODES.values())}:
             raise ValueError(
                 f"Four-Edition Saved header cannot use paired {mode} audit"
             )
@@ -195,6 +199,13 @@ def _select_replay(mode, header):
                 "This checkout does not support paired terminal Restore audit"
             ) from exc
         return restored.audit_fax_w2_terminal_restore
+    if mode in _W3_RESTORE_MODES:
+        if (header.get("payload_schema_version") != l5store.FAX_SETUP_SCHEMA
+                or header.get("kind") != getattr(l5store, _W3_RESTORE_MODES[mode])
+                or type(header.get("sequence")) is not int
+                or not 35 <= header["sequence"] <= l5store.FAX_FOUR_W3_MAX_SEQUENCE):
+            raise ValueError(f"Saved header does not match the exact {mode} audit checkpoint")
+        return l5audit.audit_fax_four_w3_completion
     allowed = (
         _FOUR_SETUP_HEADS if mode == "four-setup" else (_FOUR_MILESTONES[mode][:2],)
     )
@@ -218,7 +229,7 @@ def _activation_preflight(store, run_id, branch_id, expected_head, sources):
     """Check exact signed ancestry and reviewed sources, never grant activation."""
     from beta_engine.experiment_gen2.fax_neutral_setup import _audit_setup_prefix
     from beta_engine.experiment_gen2.l5store import (
-        FAX_FOUR_W3_COMPLETION_SAVE, FAX_SETUP_SOURCES,
+        FAX_FOUR_W3_COMPLETION_SAVE, FAX_FOUR_W3_RESUME_SAVE, FAX_SETUP_SOURCES,
     )
 
     if store.db.execute("SELECT 1 FROM l5_drafts LIMIT 1").fetchone():
@@ -237,7 +248,7 @@ def _activation_preflight(store, run_id, branch_id, expected_head, sources):
     setup = _audit_setup_prefix(store, run_id, branch_id, list(reversed(ascending[:9])))
     head, head_root = expected_head
     blockers = ["ordinary-managed-fax-writer-and-restore-not-supported"]
-    if chain[0][2]["kind"] == FAX_FOUR_W3_COMPLETION_SAVE:
+    if chain[0][2]["kind"] in (FAX_FOUR_W3_COMPLETION_SAVE, FAX_FOUR_W3_RESUME_SAVE):
         blockers.append("authenticated-successor-input-not-verified")
     else:
         blockers.append("four-edition-w3-completion-not-present")

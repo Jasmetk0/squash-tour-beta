@@ -140,11 +140,18 @@ def _frame(rt, frozen, *, state, checkpoint):
     return authority, _played(state, checkpoint)
 
 
+def logical_w3_sequence(rt):
+    restored_at = getattr(rt, "_w3_restore_sequence", None)
+    if restored_at is None:
+        return rt.header["sequence"]
+    return PUBLICATION_SEQUENCE + rt.header["sequence"] - restored_at
+
+
 def _position(rt, frozen):
     authority, played = _frame(rt, frozen, state=rt.signed, checkpoint=rt.saved)
     if (
-        not PUBLICATION_SEQUENCE <= rt.header["sequence"] <= FINAL_SEQUENCE
-        or rt.header["sequence"]
+        not PUBLICATION_SEQUENCE <= logical_w3_sequence(rt) <= FINAL_SEQUENCE
+        or logical_w3_sequence(rt)
         != PUBLICATION_SEQUENCE + played + int(authority.result_confirmed)
         or (authority.result_confirmed and played != len(W3_SLOT_NUMBERS))
     ):
@@ -154,7 +161,7 @@ def _position(rt, frozen):
 
 def _step(rt, command, frozen):
     authority, played = _position(rt, frozen)
-    if rt.header["sequence"] == FINAL_SEQUENCE:
+    if logical_w3_sequence(rt) == FINAL_SEQUENCE:
         raise G2Unsupported(
             "Four-Edition W3 is complete; no W4 operation is authorized"
         )
@@ -250,7 +257,7 @@ def require_complete_four_w3(rt, *, frozen):
     """Recognize only fully replayed final completion, never W4."""
     authority, played = _position(rt, frozen)
     if (
-        rt.header["sequence"] != FINAL_SEQUENCE
+        logical_w3_sequence(rt) != FINAL_SEQUENCE
         or played != len(W3_SLOT_NUMBERS)
         or not authority.result_confirmed
         or not authority.tournament_fingerprint

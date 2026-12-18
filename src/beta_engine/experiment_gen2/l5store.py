@@ -62,6 +62,9 @@ FAX_FOUR_W2_FIRST_PLAY_SAVE = "g2_l5_fax_four_w2_first_play_save"
 FAX_FOUR_W2_COMPLETION_SAVE = "g2_l5_fax_four_w2_completion_save"
 FAX_FOUR_W3_PUBLICATION_SAVE = "g2_l5_fax_four_w3_publication_save"
 FAX_FOUR_W3_COMPLETION_SAVE = "g2_l5_fax_four_w3_completion_save"
+FAX_FOUR_W3_RESTORE_SAVE = "g2_l5_fax_four_w3_restore_save"
+FAX_FOUR_W3_RESUME_SAVE = "g2_l5_fax_four_w3_resume_save"
+FAX_FOUR_W3_MAX_SEQUENCE = 52
 FAX_W1_COMPLETION_SAVE = "g2_l5_fax_w1_completion_save"
 FAX_W2_PUBLICATION_SAVE = "g2_l5_fax_w2_publication_save"
 # Structural cap before replay; the experimental reducer derives the much
@@ -74,7 +77,7 @@ FAX_SETUP_CHILDREN = (
     FAX_SETUP_FOUR_FRESH_HEALTH, FAX_SETUP_FOUR_OPENING_FRAME,
     FAX_FOUR_W1_PILOT_SAVE, FAX_FOUR_W1_COMPLETION_SAVE, FAX_FOUR_W2_PUBLICATION_SAVE,
     FAX_FOUR_W2_FIRST_PLAY_SAVE, FAX_FOUR_W2_COMPLETION_SAVE, FAX_FOUR_W3_PUBLICATION_SAVE,
-    FAX_FOUR_W3_COMPLETION_SAVE,
+    FAX_FOUR_W3_COMPLETION_SAVE, FAX_FOUR_W3_RESTORE_SAVE, FAX_FOUR_W3_RESUME_SAVE,
 )
 ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION)
 NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA, FAX_SETUP_SCHEMA)
@@ -428,11 +431,31 @@ class L5Store:
             if header["kind"] == FAX_FOUR_W3_COMPLETION_SAVE and (
                 not 34 <= header["sequence"] <= 42
                 or len(header["steps"]) != 1
-                or (child is not None and (
-                    header["sequence"] == 42 or child["kind"] != FAX_FOUR_W3_COMPLETION_SAVE
+                or (child is not None and child["kind"] not in (
+                    (FAX_FOUR_W3_RESTORE_SAVE,) if header["sequence"] == 42
+                    else (FAX_FOUR_W3_COMPLETION_SAVE, FAX_FOUR_W3_RESTORE_SAVE)
                 ))
             ):
                 raise G2IntegrityError("Four-Edition W3 completion requires one bounded Saved step")
+            if header["kind"] == FAX_FOUR_W3_RESTORE_SAVE and (
+                not 35 <= header["sequence"] <= 43
+                or header["steps"]
+                or (child is not None and child["kind"] != FAX_FOUR_W3_RESUME_SAVE)
+            ):
+                raise G2IntegrityError("Four-Edition W3 permits one exact append-only Restore")
+            if header["kind"] == FAX_FOUR_W3_RESUME_SAVE and (
+                not 36 <= header["sequence"] <= FAX_FOUR_W3_MAX_SEQUENCE
+                or len(header["steps"]) != 1
+                or (child is not None and child["kind"] != FAX_FOUR_W3_RESUME_SAVE)
+            ):
+                raise G2IntegrityError("Four-Edition W3 resume requires one bounded Saved step")
+            if child is not None and (
+                (child["kind"] == FAX_FOUR_W3_RESTORE_SAVE
+                 and header["kind"] != FAX_FOUR_W3_COMPLETION_SAVE)
+                or (child["kind"] == FAX_FOUR_W3_RESUME_SAVE
+                    and header["kind"] not in (FAX_FOUR_W3_RESTORE_SAVE, FAX_FOUR_W3_RESUME_SAVE))
+            ):
+                raise G2IntegrityError("Four-Edition W3 Restore/resume does not have its exact own predecessor")
             if child is not None and child["kind"] == FAX_FOUR_W3_COMPLETION_SAVE and (
                 header["kind"] != (
                     FAX_FOUR_W3_PUBLICATION_SAVE if child["sequence"] == 34 else FAX_FOUR_W3_COMPLETION_SAVE
@@ -561,6 +584,21 @@ class L5Store:
             child, rid, root = header, parent, parent_root
         if not chain or chain[-1][2]["kind"] not in ROOT_KINDS:
             raise G2IntegrityError("Saved lineage does not reach its migration base")
+        if sporting == branch_id and chain[0][2]["kind"] in (
+            FAX_FOUR_W3_RESTORE_SAVE, FAX_FOUR_W3_RESUME_SAVE,
+        ):
+            from beta_engine.experiment_gen2.fax_four_w3_restore import restore_header
+
+            indices = [i for i, (_, _, row) in enumerate(chain)
+                       if row["kind"] == FAX_FOUR_W3_RESTORE_SAVE]
+            if len(indices) != 1 or indices[0] > 9:
+                raise G2IntegrityError("Four-Edition W3 resume exceeds its exact Restore scope")
+            index = indices[0]
+            rid_restore, _, restored = chain[index]
+            # Physical ancestry reaches the original publication at sequence 33.
+            target = chain[-33]
+            if restored != restore_header(chain[index + 1], target, rid_restore):
+                raise G2IntegrityError("Four-Edition W3 Restore differs from its owned publication")
         return chain
 
     def revision_root(self, revision_id):

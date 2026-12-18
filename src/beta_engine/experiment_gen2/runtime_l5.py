@@ -67,6 +67,7 @@ from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TO
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
+    FAX_SETUP_SCHEMA,
     HEADER_L5,
     NATIVE_CREATION,
     NATIVE_SCHEMA,
@@ -367,6 +368,8 @@ class L5Runtime(L2Runtime):
         store = self.store
         rid, root = head if head is not None else store.branch_head(self.run_id, self.pointer_id)
         header = store.read_header(self.run_id, rid, root)
+        if header.get("payload_schema_version") == FAX_SETUP_SCHEMA:
+            raise G2Unsupported("Native FAX setup has no verified sporting activation")
         if self.pointer_id != self.branch_id and head is None:
             fork = header.get("fork") or {}
             chain_ok = fork.get("sporting_branch_id") == self.branch_id or header.get("sporting_branch_id") == self.branch_id

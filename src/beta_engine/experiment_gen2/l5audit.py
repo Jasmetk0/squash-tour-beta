@@ -35,7 +35,7 @@ import json
 
 from beta_engine.experiment_gen2.l2 import CP_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash, checkpoint_suffix
-from beta_engine.experiment_gen2.l5store import EMPTY_SCHEMA, ClosedSeq
+from beta_engine.experiment_gen2.l5store import EMPTY_SCHEMA, FAX_SETUP_SCHEMA, ClosedSeq
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 
@@ -135,10 +135,18 @@ def verification_status(store, run_id, branch_id, head):
 
 def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_anchor=False, anchor=False):
     """Re-execute stored steps; ``from_anchor`` resumes at a usable K-26 anchor, ``anchor`` records one."""
+    bound = store.authenticated_lineage(run_id, branch_id)
+    if bound[-1][2].get("payload_schema_version") == FAX_SETUP_SCHEMA:
+        from beta_engine.experiment_gen2.fax_neutral_setup import audit_setup
+
+        if until is not None or progress is not None or from_anchor or anchor:
+            raise ValueError("Native FAX setup requires complete anchor-free replay")
+        return audit_setup(store, run_id, branch_id)
+
     from beta_engine.experiment_gen2 import k27
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
-    chain = lineage(store, run_id, branch_id)
+    chain = [(rid, root) for rid, root, _ in reversed(bound)]
     start, reason = read_anchor(store, run_id, branch_id, chain) if from_anchor else (None, "not-used")
     chain = chain[start or 0:]
     base = store.read_header(run_id, *chain[0])

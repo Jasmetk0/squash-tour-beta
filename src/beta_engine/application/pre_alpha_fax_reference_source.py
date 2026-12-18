@@ -157,13 +157,14 @@ class _PreAlphaFaxReferenceSourceReview:
             preview=self._preview_from_documents(request, world, calendar),
         )
 
+    @classmethod
     def _preview_from_documents(
-        self,
+        cls,
         request: PreAlphaFaxReferenceRequest,
         world: CanonicalPackageDocument,
         calendar: CanonicalPackageDocument,
     ) -> PreAlphaFaxReferencePreview:
-        event_count, world_tour, lower = self._calendar_counts(calendar)
+        event_count, world_tour, lower = cls._calendar_counts(calendar)
         blockers = []
         for entity in calendar.entities:
             if entity.entity_kind != "calendar.event.v1" or entity.payload.get("tour_level") != "WORLD_TOUR":

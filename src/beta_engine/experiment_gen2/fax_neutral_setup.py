@@ -1,0 +1,310 @@
+"""Experimental native FAX setup. Replayable metadata and reviewed sources only.
+
+The trust boundary is the locally supplied reviewed package adapters and an
+operator-pinned Preview. L5 authenticates data against the bound revision
+root; a digest alone does not establish historical or sporting approval.
+"""
+
+import json
+import os
+from contextlib import closing, contextmanager
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from beta_engine.application.pre_alpha_fax_reference_opening import (
+    OPENING_KEY,
+    with_opening_plan,
+)
+from beta_engine.application.pre_alpha_fax_reference_source import (
+    PreAlphaFaxReferenceRequest,
+    PreAlphaFaxReferenceSourcePreviewService,
+)
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.run_containers import (
+    INITIAL_BRANCH_DISPLAY_NAME,
+    WORKING_RUN_STATUS,
+    normalize_run_display_name,
+)
+from beta_engine.domain.run_packages import CanonicalPackageDocument
+from beta_engine.experiment_gen2.l5store import (
+    FAX_SETUP_CREATION,
+    FAX_SETUP_SCHEMA,
+    FAX_SETUP_SOURCES,
+    HEADER_L5,
+    L5Store,
+    digest_text,
+)
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
+
+_NO_PLAY = "reviewed_sources_are_not_sporting_authority"
+_COMMAND = "review_world_calendar.v1"
+_ORIGIN = "fax_setup_origin"
+# The experimental origin's inert v1 time frame is data, not a future default.
+_V1_TIME_FRAME = RunCalendar(61, 37, 2000, 50, schema_version="run_calendar.v1")
+
+
+def _origin(name):
+    name = normalize_run_display_name(name)
+    identity = digest_text(u_text({"schema": FAX_SETUP_SCHEMA, "display_name": name}))[
+        :32
+    ]
+    return {
+        "schema_version": FAX_SETUP_SCHEMA,
+        "display_name": name,
+        "run_id": f"run-{identity}",
+        "branch_id": f"branch-{identity}",
+        "viewer_branch_id": f"branch-{identity}",
+        "branch_status": "active",
+        "initial_revision_id": f"saved-revision-{identity}",
+        "branch_display_name": INITIAL_BRANCH_DISPLAY_NAME,
+        "run_status": WORKING_RUN_STATUS,
+        "time_frame": _V1_TIME_FRAME.to_metadata(),
+    }
+
+
+def _header(origin, *, parent=None, receipt=None):
+    before = parent is None
+    run, branch = origin["run_id"], origin["branch_id"]
+    kind = FAX_SETUP_CREATION if before else FAX_SETUP_SOURCES
+    origin_digest = digest_text(u_text(origin))
+    difference = {"kind": kind, _ORIGIN: origin_digest}
+    if before:
+        rid = origin["initial_revision_id"]
+        components, steps, phase = {}, [], "neutral"
+    else:
+        step = digest_text(u_text(receipt))
+        rid = f"saved-revision-{step[:32]}"
+        difference["source_review"] = step
+        components = {k: receipt[k] for k in ("world_document", "calendar_document")}
+        steps, phase = [step], "reviewed_sources_only"
+    summary = {"phase": phase, "activation": _NO_PLAY}
+    header = {
+        "format": HEADER_L5,
+        "payload_schema_version": FAX_SETUP_SCHEMA,
+        "run_id": run,
+        "branch_id": branch,
+        "sporting_branch_id": branch,
+        "revision_id": rid,
+        "sequence": 1 if before else 2,
+        "kind": kind,
+        "parent_revision_id": None if before else parent[0],
+        "parent_root": None if before else parent[1],
+        "top": {_ORIGIN: origin_digest},
+        "components": components,
+        "steps": steps,
+        "summary": digest_text(u_text(summary)),
+        "change_summary": difference,
+        "tour_fingerprint": None,
+        "checkpoint_fingerprint": None,
+    }
+    return header, summary
+
+
+@contextmanager
+def _write(store):
+    store.assert_same_file()
+    store.db.execute("BEGIN IMMEDIATE")
+    try:
+        yield
+        store.assert_same_file()
+        store.db.execute("COMMIT")
+    except BaseException:
+        if store.db.in_transaction:
+            store.db.execute("ROLLBACK")
+        raise
+
+
+def _unused(target):
+    for suffix in ("", "-journal", "-wal", "-shm"):
+        path = target.with_name(target.name + suffix)
+        if os.path.lexists(path):
+            raise FileExistsError(path)
+
+
+def create_neutral_setup(target: Path, *, display_name: str):
+    """Create one neutral Saved revision on a fresh isolated database."""
+    target = target.absolute()
+    _unused(target)
+    origin = _origin(display_name)
+    run, branch = origin["run_id"], origin["branch_id"]
+    with TemporaryDirectory(dir=target.parent, prefix=".gen2-fax-setup-") as work:
+        staging = Path(work) / "setup.sqlite"
+        with closing(L5Store(staging, create=True, run_id=run)) as store:
+            with _write(store):
+                header, summary = _header(origin)
+                store.put_blob(u_text(origin))
+                store.put_blob(u_text(summary))
+                root = store.put_revision(header)
+                store.move_branch(run, branch, header["revision_id"], root)
+            result = audit_setup(store, run, branch)
+            if store.db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                raise G2IntegrityError("Invalid new native FAX setup SQLite file")
+        _unused(target)
+        os.link(staging, target)
+    return {**result, "run_id": run, "branch_id": branch}
+
+
+def _request(value):
+    return PreAlphaFaxReferenceRequest.model_validate_json(u_text(value))
+
+
+def _verified_preview(request, world, calendar, *, expected):
+    if request.opening_mode != "native_v87.v1" or request.finals_plan is not None:
+        raise ValueError("Expected reviewed opening v87 without a Finals plan")
+    if request.world_package_id != world.package_id:
+        raise ValueError("Reviewed World does not match the setup request")
+    source_provenance = dict(calendar.provenance)
+    if source_provenance.pop(OPENING_KEY, None) != request.opening_plan:
+        raise ValueError("Reviewed Calendar does not match the pinned opening plan")
+    raw_calendar = calendar.model_copy(update={"provenance": source_provenance})
+    if with_opening_plan(world, raw_calendar, request.opening_plan) != calendar:
+        raise ValueError("Reviewed Calendar does not rebuild exactly")
+    preview = PreAlphaFaxReferenceSourcePreviewService._preview_from_documents(
+        request, world, calendar
+    )
+    if not preview.ready_to_materialize:
+        raise ValueError("Reviewed sources have incomplete Edition or point authority")
+    if preview.preview_fingerprint != expected:
+        raise G2ConflictError("Reviewed FAX source Preview changed")
+    return preview
+
+
+def _source_receipt(origin, parent, request, world, calendar, preview):
+    return {
+        "command": _COMMAND,
+        "run_id": origin["run_id"],
+        "branch_id": origin["branch_id"],
+        "expected_parent": list(parent),
+        "request": request.model_dump(mode="json"),
+        "world_document": digest_text(u_text(world.model_dump(mode="json"))),
+        "calendar_document": digest_text(u_text(calendar.model_dump(mode="json"))),
+        "preview_fingerprint": preview.preview_fingerprint,
+    }
+
+
+def admit_reviewed_sources(
+    store,
+    *,
+    run_id,
+    branch_id,
+    expected_head,
+    request,
+    source_service: PreAlphaFaxReferenceSourcePreviewService,
+    expected_preview_fingerprint,
+):
+    """Save exact reviewed documents from the supplied local source adapters."""
+    if (
+        not isinstance(expected_head, tuple)
+        or len(expected_head) != 2
+        or any(not isinstance(value, str) or not value for value in expected_head)
+    ):
+        raise ValueError("A pinned Saved revision and root are required")
+    before = audit_setup(store, run_id, branch_id, expected_head=expected_head)
+    if before["steps"] != 0:
+        raise G2ConflictError(
+            "The neutral FAX setup already has a reviewed source child"
+        )
+    request = _request(request.model_dump(mode="json"))
+    origin = before["origin"]
+    if request.display_name != origin["display_name"]:
+        raise ValueError("Source request belongs to another neutral Run")
+    prepared = source_service.prepared_sources(request)
+    # Detach nested mutable package JSON and re-check the very bytes being saved.
+    world, calendar = (
+        CanonicalPackageDocument.model_validate_json(
+            u_text(doc.model_dump(mode="json"))
+        )
+        for doc in (prepared.world, prepared.calendar)
+    )
+    preview = _verified_preview(
+        request, world, calendar, expected=expected_preview_fingerprint
+    )
+    parent = (before["head"], before["root"])
+    receipt = _source_receipt(origin, parent, request, world, calendar, preview)
+    with _write(store):
+        audit_setup(store, run_id, branch_id, expected_head=parent)
+        for doc in (world, calendar):
+            store.put_blob(u_text(doc.model_dump(mode="json")))
+        store.put_blob(u_text(receipt))
+        header, summary = _header(origin, parent=parent, receipt=receipt)
+        store.put_blob(u_text(summary))
+        head, root = header["revision_id"], store.put_revision(header)
+        store.move_branch(run_id, branch_id, head, root, expected=parent)
+        return audit_setup(store, run_id, branch_id, expected_head=(head, root))
+
+
+def _json_blob(store, digest):
+    text = store.get_blob(digest)
+    value = json.loads(text)
+    if u_text(value) != text:
+        raise G2IntegrityError("Non-canonical native FAX setup blob")
+    return value
+
+
+def audit_setup(store, run_id, branch_id, *, expected_head=None):
+    """Independently replay both revisions without adapters or a sporting runtime."""
+    chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
+    if len(chain) not in (1, 2):
+        raise G2IntegrityError(
+            "Only neutral and reviewed-source FAX setup revisions are supported"
+        )
+    if store.db.execute(
+        "SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (branch_id,)
+    ).fetchone():
+        raise G2IntegrityError("Native FAX setup does not support a Working Draft tail")
+    origin_id, origin_root, header = chain[-1]
+    if header["kind"] != FAX_SETUP_CREATION:
+        raise G2IntegrityError("Missing neutral FAX setup origin")
+    try:
+        origin = _json_blob(store, header["top"][_ORIGIN])
+        if origin != _origin(origin["display_name"]) or (
+            origin["run_id"],
+            origin["branch_id"],
+        ) != (run_id, branch_id):
+            raise G2IntegrityError("Foreign or malformed native FAX setup origin")
+        expected, summary = _header(origin)
+        if header != expected or _json_blob(store, header["summary"]) != summary:
+            raise G2IntegrityError("Neutral FAX setup origin has unsupported state")
+        head, root, active = chain[0]
+        if len(chain) == 2:
+            (step,) = active["steps"]
+            receipt = _json_blob(store, step)
+            request = _request(receipt["request"])
+            if request.display_name != origin["display_name"]:
+                raise G2IntegrityError("Foreign FAX source review request")
+            world, calendar = (
+                CanonicalPackageDocument.model_validate_json(
+                    u_text(_json_blob(store, receipt[key]))
+                )
+                for key in ("world_document", "calendar_document")
+            )
+            preview = _verified_preview(
+                request, world, calendar, expected=receipt["preview_fingerprint"]
+            )
+            parent = (origin_id, origin_root)
+            replayed = _source_receipt(
+                origin, parent, request, world, calendar, preview
+            )
+            expected, summary = _header(origin, parent=parent, receipt=replayed)
+            if (
+                receipt != replayed
+                or active != expected
+                or _json_blob(store, active["summary"]) != summary
+            ):
+                raise G2IntegrityError(
+                    "Native FAX source admission differs from replay"
+                )
+        if store.branch_head(run_id, branch_id) != (head, root):
+            raise G2ConflictError("Saved FAX setup moved during audit")
+        return {
+            "head": head,
+            "root": root,
+            "steps": len(chain) - 1,
+            "origin": origin,
+            **summary,
+            "anchor": "not-used",
+        }
+    except (G2IntegrityError, G2ConflictError):
+        raise
+    except (ValueError, KeyError, TypeError) as exc:
+        raise G2IntegrityError("Malformed native FAX setup history") from exc

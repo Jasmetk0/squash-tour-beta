@@ -39,8 +39,11 @@ NATIVE_SCHEMA = "gen2.native_run.v1"
 EMPTY_SCHEMA = "gen2.native_manual_run.v1"
 EMPTY_CREATION = "g2_l5_manual_creation"
 EMPTY_SAVE = "g2_l5_manual_save"
-ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION)
-NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA)
+FAX_SETUP_SCHEMA = "gen2.native_fax_setup.v1"
+FAX_SETUP_CREATION = "g2_l5_fax_setup_creation"
+FAX_SETUP_SOURCES = "g2_l5_fax_setup_sources"
+ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION)
+NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA, FAX_SETUP_SCHEMA)
 NATIVE_FORK_AUTHORITY = "g2.l5.native_fork.v1"
 NATIVE_FORK_MIGRATION = "g2_l5_native_fork_migration"
 NATIVE_FORK_SAVED = "g2_l5_native_fork_save"
@@ -320,6 +323,13 @@ class L5Store:
             header = self.read_header(run_id, rid, root)
             if is_native_fork_header(header):
                 raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
+            if header.get("payload_schema_version") == FAX_SETUP_SCHEMA and (
+                header["kind"] not in (FAX_SETUP_CREATION, FAX_SETUP_SOURCES)
+                or header["branch_id"] != branch_id
+            ):
+                raise G2IntegrityError("Unsupported native FAX setup history")
+            if header["kind"] == FAX_SETUP_SOURCES and header.get("payload_schema_version") != FAX_SETUP_SCHEMA:
+                raise G2IntegrityError("Invalid native FAX source admission schema")
             owner = header.get("sporting_branch_id", header["branch_id"])
             if sporting is None:
                 sporting = owner
@@ -353,11 +363,14 @@ class L5Store:
                 elif header["kind"] == EMPTY_CREATION:
                     if header["payload_schema_version"] != EMPTY_SCHEMA or header["steps"]:
                         raise G2IntegrityError("Invalid native manual creation history")
+                elif header["kind"] == FAX_SETUP_CREATION:
+                    if header["payload_schema_version"] != FAX_SETUP_SCHEMA or header["steps"]:
+                        raise G2IntegrityError("Invalid neutral native FAX setup history")
                 elif header.get("payload_schema_version") in NATIVE_SCHEMAS:
                     raise G2IntegrityError("Native creation cannot be relabelled as migration")
                 if (parent is not None or parent_root is not None or header["sequence"] != 1
                         or header["branch_id"] != sporting):
-                    if header["kind"] in (NATIVE_CREATION, EMPTY_CREATION):
+                    if header["kind"] in (NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION):
                         raise G2IntegrityError("Native creation has a foreign lineage")
                     raise G2IntegrityError("Migration revision has a foreign lineage")
                 break

@@ -279,6 +279,8 @@ class FaxV03InitialFinals:
         return self._advancement(standings, command_id)
 
     def _advancement(self, standings, command_id):
+        if standings.group_match_schedule_fingerprint != self.draw.schedule.fingerprint:
+            raise ValueError("Finals standings differ from the exact frozen group schedule")
         entrants = TournamentHybridKnockoutEntrantsBuilder.build(
             topology=self.draw.topology, standings=standings, command_id=command_id,
         )

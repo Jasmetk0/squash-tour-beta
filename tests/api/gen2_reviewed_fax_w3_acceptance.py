@@ -8,24 +8,26 @@ import argparse
 import hashlib
 import json
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from beta_engine.experiment_gen2.fax_admin_review import FaxW3AdminReview
-from tests.api.test_saved_revision_history_api import _free_port
 from tests.support.gen2_http import save_request
 from tools.audit_gen2_fax_saved_pilot import _closed_digest, audit_local_saved_pilot
 
 
 @contextmanager
-def _serve(path, review_path):
-    port = _free_port()
+def _serve(path, review_path, startup_seconds):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
     base = f"http://127.0.0.1:{port}"
     with tempfile.TemporaryFile() as logs:
         command = [
@@ -33,6 +35,7 @@ def _serve(path, review_path):
             "serve-reviewed-fax-w3", str(path), "--review", str(review_path),
             "--port", str(port),
         ]
+        started = time.monotonic()
         server = subprocess.Popen(command, stdout=logs, stderr=logs)
         try:
             until = time.monotonic() + 600
@@ -44,6 +47,7 @@ def _serve(path, review_path):
                     time.sleep(.2)
             else:
                 raise RuntimeError("Reviewed W3 server failed to start")
+            startup_seconds.append(round(time.monotonic() - started, 3))
             yield base
         except BaseException as exc:
             # Stay local: application diagnostics are not returned in reports.
@@ -111,8 +115,31 @@ def _slot(base, url, view, name, *, expected_slot=1):
     return result, receipt["saved_revision"]
 
 
+def _sporting_outcomes(path, review, saved, selected):
+    from beta_engine.experiment_gen2.l2 import CP_KEY
+    from beta_engine.experiment_gen2.l5store import L5Store
+
+    stat = path.stat()
+    with closing(L5Store.inspection_reader(path, review.run_id, (stat.st_dev, stat.st_ino))) as store:
+        store.db.execute("PRAGMA query_only=ON")
+        header = store.read_header(review.run_id, saved["revision_id"], saved["content_hash"])
+        part = store.get_json(header["components"][CP_KEY])["seqs"]["cp.events"]
+        slot = store.get_json(part["window"][-1])
+        outcomes = {
+            match["match_id"]: (
+                match["result"]["winner_player_id"],
+                match["result"]["sets"],
+                len(match["result"]["rally_log"]["events"]),
+            )
+            for match in slot["accepted"] if match["match_id"] in selected
+        }
+        assert set(outcomes) == selected
+        return outcomes
+
+
 def run(source, expected_sha256, review_path):
-    review = FaxW3AdminReview.model_validate_json(review_path.read_bytes())
+    reviewed_bytes = review_path.read_bytes()
+    review = FaxW3AdminReview.model_validate_json(reviewed_bytes)
     source = source.resolve(strict=True)
     identity = source.stat()
     if _closed_digest(source) != expected_sha256:
@@ -120,11 +147,14 @@ def run(source, expected_sha256, review_path):
     url = f"/admin/runs/{review.run_id}/branches/{review.branch_id}/calendar-tour"
     with tempfile.TemporaryDirectory(prefix="gen2-w3-admin-witness-") as dirname:
         private = Path(dirname) / "copy.sqlite"
+        private_review = Path(dirname) / "review.json"
+        private_review.write_bytes(reviewed_bytes)
         shutil.copyfile(source, private)
         if _closed_digest(private) != expected_sha256:
             raise ValueError("Disposable copy does not match reviewed primary")
         started = time.monotonic()
-        with _serve(private, review_path) as base:
+        startup_seconds = []
+        with _serve(private, private_review, startup_seconds) as base:
             initial = _request(base, "GET", url, 200)
             assert initial["saved_head_revision_id"] == review.publication_revision
             history = _request(base, "GET", url + "/saved-revisions", 200)
@@ -133,7 +163,7 @@ def run(source, expected_sha256, review_path):
             assert opening["sequence"] == 1 and opening["parent_revision_id"] is None
             assert "migration_base_revision_id" not in history
             first, future = _slot(base, url, initial, "w3-witness-first-branch")
-        with _serve(private, review_path) as base:
+        with _serve(private, private_review, startup_seconds) as base:
             cold = _request(base, "GET", url, 200)
             assert cold["saved_head_revision_id"] == future["revision_id"]
             old = _stable_detail(_history_detail(base, url, future["revision_id"]))
@@ -149,7 +179,7 @@ def run(source, expected_sha256, review_path):
             second, resumed = _slot(base, url, restored, "w3-witness-restored-branch")
             assert _played_match_ids(second) == _played_match_ids(first)
             assert resumed["content_hash"] != future["content_hash"]
-        with _serve(private, review_path) as base:
+        with _serve(private, private_review, startup_seconds) as base:
             cold = _request(base, "GET", url, 200)
             assert cold["saved_head_revision_id"] == resumed["revision_id"]
             assert _stable_detail(_history_detail(base, url, future["revision_id"])) == old
@@ -160,6 +190,10 @@ def run(source, expected_sha256, review_path):
             assert _stable_detail(_history_detail(base, url, future["revision_id"])) == old
         with private.open("rb") as data:
             digest = hashlib.file_digest(data, "sha256").hexdigest()
+        first_outcomes = _sporting_outcomes(private, review, future, _played_match_ids(first))
+        repeated = _sporting_outcomes(private, review, resumed, _played_match_ids(second))
+        identical_sporting_outcomes = first_outcomes == repeated
+        audit_started = time.monotonic()
         proof = audit_local_saved_pilot(
             private, expected_sha256=digest, run_id=review.run_id, branch_id=review.branch_id,
             expected_head=(final["revision_id"], final["content_hash"]), mode="four-w3-resumed",
@@ -167,13 +201,17 @@ def run(source, expected_sha256, review_path):
         assert proof["restore_revisions"] == 1 and proof["anchor"] == "not-used"
         assert proof["steps"] == 27 and proof["setup_revisions"] == 9
         assert final["sequence"] == 37
+        audit_seconds = round(time.monotonic() - audit_started, 3)
     if _closed_digest(source) != expected_sha256 or (
         source.stat().st_dev, source.stat().st_ino
     ) != (identity.st_dev, identity.st_ino):
         raise ValueError("Original source changed")
     return {"matches_each_first_slot": len(_played_match_ids(first)), "new_slot_matches": len(_played_match_ids(later)),
+            "same_winners_sets_and_rally_counts": identical_sporting_outcomes,
             "independent_commands": proof["steps"],
-            "restores": 1, "seconds": round(time.monotonic() - started, 3)}
+            "restores": 1, "saved_head": proof["head"], "saved_root": proof["root"],
+            "disposable_sha256": digest, "cold_start_seconds": startup_seconds, "audit_seconds": audit_seconds,
+            "seconds": round(time.monotonic() - started, 3)}
 
 
 def main():

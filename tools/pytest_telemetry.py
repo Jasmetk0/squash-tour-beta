@@ -21,6 +21,11 @@ from time import perf_counter
 
 import pytest
 
+if __package__:
+    from .verify_critical_matrix import PLAN_SCHEMA
+else:
+    from verify_critical_matrix import PLAN_SCHEMA
+
 # Dedicated acceptance jobs can choose other calendars or supplied stores.
 # A path digest cannot authenticate their contents across critical runners.
 EXTERNAL_INPUTS = frozenset({
@@ -439,7 +444,10 @@ class PytestTelemetry:
         with (self.path / "events.jsonl").open("wb") as self.stream:
             try:
                 if collection_reference is not None:
-                    self.check_collection_reference(collection_reference)
+                    reference = self.check_collection_reference(collection_reference)
+                    if not plugins or not hasattr(plugins[0], "require_collection_plan"):
+                        raise ValueError("Live shard requires the audited partition planner")
+                    plugins[0].require_collection_plan(reference.counts, reference.digests)
                 code = pytest.main(args, plugins=[*plugins, self])
                 possible_success = code in (pytest.ExitCode.OK, pytest.ExitCode.NO_TESTS_COLLECTED)
                 if self.identity and possible_success:
@@ -447,8 +455,9 @@ class PytestTelemetry:
                 result = code
                 return result
             finally:
-                plan = getattr(plugins[0], "partition_counts", None) if plugins else None
-                self.write_summary(result, plan)
+                planner = plugins[0] if plugins else None
+                self.write_summary(result, getattr(planner, "partition_counts", None),
+                                   getattr(planner, "partition_node_sha256", None))
 
     def check_collection_reference(self, directory):
         if self.audit or self.identity is None:
@@ -469,19 +478,20 @@ class PytestTelemetry:
         )
         source = CriticalRun(os.environ["GITHUB_RUN_ID"], head, proof)
         current = {
-            "schema_version": 3, "identity": self.identity, "python": platform.python_version(),
+            "schema_version": PLAN_SCHEMA, "identity": self.identity, "python": platform.python_version(),
             "pytest": pytest.__version__, "runner_image": self.runner_image,
             "os": platform.system(), "arch": platform.machine(),
         }
         receipt = verify_collection_reference(directory, source, current, self.partition, self.partitions)
-        print(f"Critical shard {self.partition} qualified against {receipt} before pytest.")
+        print(f"Critical shard {self.partition} qualified against {receipt.name} before pytest.")
+        return receipt
 
     def check_environment(self):
         if (fast_ci_identity() != self.identity
                 or (self.identity and os.environ.get("ImageVersion") != self.runner_image)):
             raise ValueError("Critical test environment changed during pytest")
 
-    def write_summary(self, result, plan):
+    def write_summary(self, result, plan, partition_digests):
         elapsed = self.elapsed()
         metadata = {
             field.removeprefix("GITHUB_").lower(): os.environ.get(field)
@@ -489,7 +499,7 @@ class PytestTelemetry:
                           "GITHUB_JOB", "GITHUB_EVENT_NAME", "GITHUB_SHA")
         }
         summary = {
-            "schema_version": 3 if self.identity else 1,
+            "schema_version": PLAN_SCHEMA if self.identity else 1,
             "identity": self.identity,
             "events_sha256": self.events_digest.hexdigest(),
             "linux_rusage": linux_usage(),
@@ -503,6 +513,7 @@ class PytestTelemetry:
             "partition": None if self.audit else self.partition,
             "partitions": self.partitions,
             "partition_counts": plan,
+            **({"partition_node_sha256": partition_digests} if self.identity else {}),
             "mode": "collection" if self.audit else "execution",
             "started_at": self.started_at,
             "exit_code": None if result is None else int(result),

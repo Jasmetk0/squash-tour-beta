@@ -57,6 +57,7 @@ import heapq
 import json
 import os
 import time
+from collections import Counter
 from threading import RLock
 from unittest import mock
 
@@ -314,6 +315,12 @@ class _MirrorMemo:
 _STEP_LOCK = RLock()
 
 
+def _checkpoint_streams(wanted, checkpoint_window):
+    """Only one-use event text can be read separately without re-reading a blob."""
+    counts = Counter(wanted)
+    return {digest for digest in checkpoint_window if counts[digest] == 1}
+
+
 class L5Runtime(L2Runtime):
     """Gen II-L5 runtime (see module docstring)."""
 
@@ -440,9 +447,10 @@ class L5Runtime(L2Runtime):
                 windows[seq_name] = part
         wanted = [d for part in windows.values() for d in part["window"]]
         wanted += [manifests[TOUR_KEY]["root_tour"], manifests[CP_KEY]["root_cp"]]
-        blobs = store.get_blobs(wanted)
+        streamed = _checkpoint_streams(wanted, windows["cp.events"]["window"])
+        blobs = store.get_blobs(digest for digest in wanted if digest not in streamed)
         self.windows = {}
-        cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"], blobs)
+        cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"], blobs, streamed=streamed)
         state = self._decode_tour(manifests[TOUR_KEY], {f: windows[f"tour.{f}"] for f in TOUR_SEQS}, blobs)
         life = self._decode_list(windows["lifecycle.states"], blobs, "lifecycle.states")
         health = self._decode_list(windows["health.states"], blobs, "health.states")
@@ -521,19 +529,25 @@ class L5Runtime(L2Runtime):
             return model.model_validate_json(text)
         return TypeAdapter(model).validate_json(text)
 
-    def _decode_cp(self, manifest, part, blobs):
+    def _decode_cp(self, manifest, part, blobs, *, streamed):
         from beta_engine.domain.tournaments.calendar_global_slots import (
             GlobalCompetitionCheckpoint,
         )
 
+        from beta_engine.domain.players.sporting import validated_checkpoint_attribute_pairs
+
         cls = GlobalCompetitionCheckpoint
-        root = self._strict(blobs[manifest["root_cp"]], cls.model_fields["competition_root"].annotation)
-        events = []
-        for digest in part["window"]:
-            text = blobs[digest]
-            event = history_lookup.decode_checkpoint_event(text, _event_model)
-            self._remember(event, digest)
-            events.append(event)
+        with validated_checkpoint_attribute_pairs():
+            root = self._strict(blobs[manifest["root_cp"]], cls.model_fields["competition_root"].annotation)
+            events = []
+            for digest in part["window"]:
+                # Authenticate and strictly decode one-use events in semantic order.
+                # Do not keep their inflated strings alongside the growing typed window.
+                event = history_lookup.decode_checkpoint_event(
+                    self.store.get_blob(digest) if digest in streamed else blobs[digest], _event_model,
+                )
+                self._remember(event, digest)
+                events.append(event)
         frame = manifest["frame"]
         cp = cls.model_construct(**{k: frame[k] for k in ("schema_version", "run_id", "branch_id")},
                                  competition_root=root, events=tuple(events))

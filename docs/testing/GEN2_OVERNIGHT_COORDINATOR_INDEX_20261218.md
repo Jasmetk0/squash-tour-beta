@@ -70,3 +70,20 @@ lint are clean; seven pre-existing fixture style diagnostics were unchanged.
   separate small W4 off/verify pair matched four real played matches,
   receipts, the Saved sporting fingerprints and 11/11 independent replay
   in both arms. No shared/default/Managed writer adopted.
+
+### Cross-contract check on the exact overnight core
+
+Local 2d4b5814c0faa0f0ae563e0f1057b2dd7fb35d81 (public 00ec18ac,
+tree 89e42cd11df63a27a99fa873ac3ab24eeae40744) passed **10/10 focused cases
+in 402.54 s**. This run used the normal product runtime, with no optional
+read-only browser pilot, native cold writer or memory-pair composition.
+It exercised native Wild Cards and reserve release (plus refusal of
+unreviewed combination), the two distinct entry-forecast modes, same-week
+overlap with real match order parity, automatic underfill pause/restart, and
+HTTP Restore review invalidation with a competing writer. This is focused
+synthetic acceptance on the same core, not a full backend or hosted gate.
+
+Restore emitted 196 existing SQLAlchemy deprecation warnings. The three
+largest single tests were competing-writer Restore (90.88 s), Q/Main
+overlap order parity (84.85 s), and one Wild Card case (46.56 s). These are
+test-file durations, not a runtime throughput comparison.

@@ -36,3 +36,21 @@ that historical package or production acceptance is complete.
 
 Measured-and-rejected branches are useful for avoiding duplicate work:
 - [Indexed attribute table](https://github.com/Jasmetk0/squash-tour-beta/commit/bc4f730b94f59e5e6b8ada88c6c6f147e869e109): W18 verified startup 74.48→78.02 s, post-read RSS difference only ~8.7 MiB, identical signed output. Keep the optional dictionary experiment unchanged, not a new runtime path.
+
+### Test-only consolidation of the exact core
+
+The local source `f5218d8b6822f5c79a27c1c90eba11f395be35cf` (tree
+`b1bf1f2fd2b093b06bdbaafcdc6c0553a05be942`) leaves the product runtime and
+frontend identical to the exact `6ba09bde` leaf. The synthetic
+direct-adoption receipt fixture previously omitted the currently required
+wild-card and Edition Draft links; the four-line fixture-only correction
+preserves original positive and negative authority checks. It does not
+include the opt-in attribute pair, compact Action API or browser pilot.
+The two small real Q1/mixed-W4 restart tests are now also on this core.
+
+**64 local cases passed in 99.35 s on the exact combined tree**: all 62
+native Q/Main input/binding checks, the actual interrupted Q1 Save and the
+mixed-geometry mid-W4 cold restart. The runtime tree is unchanged, so
+separate signed history/browser milestones remain on their original exact
+source, not re-executed by this step. Both new HTTP tests and Git whitespace
+lint are clean; seven pre-existing fixture style diagnostics were unchanged.

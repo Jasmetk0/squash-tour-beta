@@ -231,17 +231,37 @@ def test_distinct_geometry_shares_ordinary_main_with_other_qualification(tmp_pat
     assert set(fields[CROSS]).isdisjoint(fields[ORDINARY])
     matches_by_edition = {eid: [] for eid in EVENTS}
     shared = []
+
+    def play_round(tour, index, counts):
+        rows, ids = _round(tour, week=4, number=index, counts=counts, individually=False)
+        for row in rows:
+            matches_by_edition[row["edition_id"]].append(row["match_id"])
+        if index < 3:
+            shared.append(ids)
+        return rows
+
     with career.serve() as tour:
-        for index, counts in enumerate((
-            {ORDINARY: 2, CROSS: 2}, {ORDINARY: 4, CROSS: 1}, {ORDINARY: 2}, {ORDINARY: 1},
-        ), 1):
-            rows, ids = _round(tour, week=4, number=index, counts=counts, individually=False)
-            for row in rows:
-                matches_by_edition[row["edition_id"]].append(row["match_id"])
-            if index < 3:
-                shared.append(ids)
-            if index == 2:
-                ordinary_main = players_in([r for r in rows if r["edition_id"] == ORDINARY])
+        play_round(tour, 1, {ORDINARY: 2, CROSS: 2})
+        rows = play_round(tour, 2, {ORDINARY: 4, CROSS: 1})
+        ordinary_main = players_in([r for r in rows if r["edition_id"] == ORDINARY])
+        midweek = tour.save()
+        due = midweek["next_slot"]
+        assert due["number"] == 3 and not due["conflicts"]
+        assert {row["edition_id"] for row in due["matches"]} == {ORDINARY}
+        next_match_ids = {row["match_id"] for row in due["matches"]}
+        assert len(next_match_ids) == len(due["matches"]) == 2
+        assert next_match_ids.isdisjoint(set.union(*shared))
+
+    with career.serve() as tour:
+        cold_midweek = tour.view()
+        # The clean process-local draft counter resets; the exact Saved
+        # provenance, played state and scheduled read model must not change.
+        assert cold_midweek == {**midweek, "draft_version": 0}
+        assert cold_midweek["saved_head_revision_id"] == midweek["saved_head_revision_id"]
+        assert cold_midweek["saved"]
+        resumed = play_round(tour, 3, {ORDINARY: 2})
+        assert {row["match_id"] for row in resumed} == next_match_ids
+        play_round(tour, 4, {ORDINARY: 1})
         tour.save()
         tour.step("confirm-result", "confirm-eight-main-w4", edition_id=ORDINARY)
         tour.save()

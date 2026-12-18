@@ -302,6 +302,9 @@ class TournamentDrawAuthorityBuilder:
             raise ValueError("Unsupported Tournament Draw algorithm")
         if padded != (algorithm_version == "padded_qualification_sections.v3"):
             raise ValueError("Padded Qualification algorithm requires Draw Input v12 exclusively")
+        if (draw_input.schema_version == "tournament_draw_input_authority.v13"
+                and algorithm_version != "idealized_seed_tiers.v2"):
+            raise ValueError("Qualification WC requires the canonical idealized draw algorithm")
         source_draw_input = draw_input
         effective_draw_input = (
             draw_input.model_copy(update={"draw_seed": draw_seed_override})
@@ -393,6 +396,7 @@ class TournamentDrawAuthorityBuilder:
                     placeholder_ids=(),
                     explicit_byes=qualification_bye_count,
                     algorithm_version=algorithm_version,
+                    wild_card_player_ids=set(draw_input.qualification_wild_card_player_ids),
                 )
             else:
                 qualification_sections = cls._build_qualification_sections(
@@ -548,6 +552,7 @@ class TournamentDrawAuthorityBuilder:
                     section_ordinal=section_index,
                     section_count=section_count,
                     algorithm_version=algorithm_version,
+                    wild_card_player_ids=set(draw_input.qualification_wild_card_player_ids).intersection((*seeds, *extras)),
                 )
             )
         if cursor != len(unseeded):

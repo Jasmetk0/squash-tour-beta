@@ -150,5 +150,37 @@ root `2db73f8944864ac8de703b94113e682b8e01cb11cb9bd55fe1afd1af0a995270`.
 The guard also observed clean low-memory pauses before Preview and
 before first Execute, then resumed at the very same signed roots with
 reserves unchanged. The first W52 command's exact retry returned the
-same result before ordinary Save. S2 and independent whole replay are
-still running/pending.
+same result before ordinary Save.
+
+### Exact safe stop in S2 W9 — second season not completed
+
+Real S2 Entry/Draw work continued. The final clean source signed five
+S2 W9 Simulation Slots and 11 actual matches. One edition's matches
+finished, but no S2 tournament result was confirmed or ranking
+published. S2 W10 expiry and the second W52 were not reached.
+
+The resource guard observed 21 genuine pauses and 20 same-head resumes,
+with 660.381 s cumulative pause time. At the last clean boundary it
+waited its configured 180 s then refused the first Execute with an
+observed 2,320,543,744 B versus the 2,359,296,000 B live reserve.
+It exited with a clean distinct state; no threshold or protocol was
+changed to force completion. The capacity boundary is not evidence of
+a sporting error.
+
+Saved S2 W9 stop: 197 authenticated revisions, head
+`gen2-saved-f7095a704bf94c668c44ad625300748f`, root
+`960a734d5881f0b0e5a7caa26c4279215d5b42e97b07316df1c353af9e319273`.
+Original interrupted W52 SHA remained unchanged. Continued SQLite and
+rolling read-only copy both matched SHA-256
+`684e1ba8d5f10398c9c15a45044055685758305a9ba38127d3586e961d8ae71b`
+(133,005,312 B), SQLite quick_check ok, no Working Draft or pending WAL.
+Authenticated saved lineage and simulation receipts were read
+independently; full anchor-free replay of this large combined career
+was **not** completed.
+
+Continuation observer: 1,439.460 s wall, 721.739 child CPU seconds;
+5,574 RSS samples, sampled aggregate peak 3,825,300 KiB / peak child
+2,831,552 KiB, physical SQLite peak 133,005,312 B and sampled WAL peak
+4,857,512 B. Disk operations, bytes written and full original segment
+resource totals were not measured. The interrupted and continued
+segments must not be added into a controlled speed comparison.

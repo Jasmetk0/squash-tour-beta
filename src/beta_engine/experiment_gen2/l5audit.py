@@ -361,11 +361,15 @@ def _open_verified_fax_w1_pilot(
             from beta_engine.experiment_gen2.fax_four_w1_first_play import FaxFourW1PilotRuntime
 
             if four_w3_completion:
-                from beta_engine.experiment_gen2.fax_four_w3_continue import FaxFourW3CompletionRuntime
+                from beta_engine.experiment_gen2.fax_four_w3_continue import (
+                    FaxFourW3CompletionRuntime,
+                )
 
                 runtime_type = FaxFourW3CompletionRuntime
             elif four_w3_publication:
-                from beta_engine.experiment_gen2.fax_four_w3_publish_runtime import FaxFourW3PublicationRuntime
+                from beta_engine.experiment_gen2.fax_four_w3_publish_runtime import (
+                    FaxFourW3PublicationRuntime,
+                )
 
                 runtime_type = FaxFourW3PublicationRuntime
             elif four_w2_completion:
@@ -445,11 +449,15 @@ def _open_verified_fax_w1_pilot(
 
             require_complete_four_w2(rt, frozen=rt._frozen_four_w2_completion)
         if four_w3_publication and rt.header["sequence"] == W2_FINAL_SEQUENCE + 1:
-            from beta_engine.experiment_gen2.fax_four_w3_publication import require_published_four_w3
+            from beta_engine.experiment_gen2.fax_four_w3_publication import (
+                require_published_four_w3,
+            )
 
             require_published_four_w3(rt, frozen=rt._frozen_four_w2_completion)
         if four_w3_completion and rt.header["sequence"] == W3_FINAL_SEQUENCE:
-            from beta_engine.experiment_gen2.fax_four_w3_completion import require_complete_four_w3
+            from beta_engine.experiment_gen2.fax_four_w3_completion import (
+                require_complete_four_w3,
+            )
 
             require_complete_four_w3(rt, frozen=rt._frozen_four_w3_completion)
         if publication and rt.header["sequence"] == 21:

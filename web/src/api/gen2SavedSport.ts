@@ -1,6 +1,5 @@
-import type {TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
-import type {ManagedSavedRow} from './gen2ManagedTour'
+import type {ManagedSavedRow, TourScope} from './gen2ManagedTour'
 
 export type SportKind = 'players' | 'editions' | 'seasons' | 'publications' | 'results' | 'matches'
   | 'player-rankings' | 'entry-editions' | 'entry-applications'
@@ -17,7 +16,7 @@ const entryPublication = (value: unknown): value is EntryPublication => record(v
   && int(value.season_index) && int(value.week,1) && int(value.slot,1) && value.slot <= 8
   && (value.draw_outcome === null || value.draw_outcome === 'drawn' || value.draw_outcome === 'insufficient_applications')
 
-function validatePage(value: unknown, view: TourView, row: ManagedSavedRow, offset: number, limit = 30): SportPage {
+function validatePage(value: unknown, view: TourScope, row: ManagedSavedRow, offset: number, limit = 30): SportPage {
   if (!record(value) || value.run_id !== view.run_id || value.branch_id !== view.branch_id
     || value.revision_id !== row.revision_id || value.root !== row.root || value.offset !== offset
     || !int(value.total_rows) || !Array.isArray(value.rows) || !value.rows.every(record)
@@ -28,7 +27,7 @@ function validatePage(value: unknown, view: TourView, row: ManagedSavedRow, offs
   return {rows:value.rows, offset, next:value.next_offset as number | null, total:value.total_rows}
 }
 
-function path(view: TourView, row: ManagedSavedRow, leaf: string) {
+function path(view: TourScope, row: ManagedSavedRow, leaf: string) {
   return managedBranchApi(view.run_id, view.branch_id) + '/calendar-tour/saved-revisions/'
     + encodeURIComponent(row.revision_id) + '/' + leaf
 }
@@ -50,7 +49,7 @@ const checks: Record<SportKind, (row: Record<string, unknown>) => boolean> = {
     && [r.player_a_name, r.player_b_name, r.winner_player_name].every(name) && int(r.rally_count),
 }
 
-export async function inspectSavedSport(view: TourView, row: ManagedSavedRow, kind: SportKind, offset: number,
+export async function inspectSavedSport(view: TourScope, row: ManagedSavedRow, kind: SportKind, offset: number,
   signal: AbortSignal, item?: string): Promise<SportPage> {
   const limit = kind === 'player-rankings' ? 8 : 30
   const params = new URLSearchParams({kind, offset:String(offset), limit:String(limit)})
@@ -73,7 +72,7 @@ export async function inspectSavedSport(view: TourView, row: ManagedSavedRow, ki
   return page
 }
 
-export async function inspectPagedRanking(view: TourView, row: ManagedSavedRow, offset: number,
+export async function inspectPagedRanking(view: TourScope, row: ManagedSavedRow, offset: number,
   signal: AbortSignal, publication?: {ordinal: number, fingerprint: string}): Promise<RankingPage> {
   const params = new URLSearchParams({offset:String(offset)})
   if (publication) params.set('ordinal',String(publication.ordinal))
@@ -90,7 +89,7 @@ export async function inspectPagedRanking(view: TourView, row: ManagedSavedRow, 
 }
 
 type RankingSelection = {playerId: string; rank: number; points: number; fingerprint: string; week: number; season: number; ordinal?: number}
-export async function inspectRankingContributions(view: TourView, row: ManagedSavedRow, offset: number,
+export async function inspectRankingContributions(view: TourScope, row: ManagedSavedRow, offset: number,
   signal: AbortSignal, selection: RankingSelection): Promise<SportPage & {zeros: number}> {
   const params = new URLSearchParams({offset:String(offset), player_id:selection.playerId})
   if (selection.ordinal !== undefined) params.set('ordinal',String(selection.ordinal))
@@ -140,7 +139,7 @@ function matchDetail(value: unknown, matchId: string, offset: number): value is 
     && int(event.points_a) && int(event.points_b) && string(event.call) && digest(event.event_hash))
 }
 
-export async function inspectSavedMatchDetails(view: TourView, row: ManagedSavedRow, ids: string[],
+export async function inspectSavedMatchDetails(view: TourScope, row: ManagedSavedRow, ids: string[],
   signal: AbortSignal, offset=0): Promise<SavedMatchDetail[]> {
   if (ids.length < 1 || ids.length > MATCH_DETAILS_LIMIT || new Set(ids).size !== ids.length || (offset && ids.length !== 1)) {
     throw new Error('Invalid Saved match selection')

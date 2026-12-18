@@ -29,6 +29,12 @@ export function readManagedDraftRecovery(value: unknown, view: Pick<TourView,'sa
   }
   return {status:value.status,entries:value.entries}
 }
+export type TourScope = Pick<TourView, 'run_id' | 'branch_id'>
+export type TourSavedHead = TourScope & Pick<TourView, 'saved_head_revision_id'>
+export type TourPosition = {
+  view: TourSavedHead & Pick<TourView, 'draft_version' | 'tour_fingerprint' | 'checkpoint_fingerprint' | 'saved'>
+  snapshot: string
+}
 export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry; withdrawalOptions?:WithdrawalOptions; postDrawSelectors?:PostDrawSelector[];
   pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]; draftRecovery?:ManagedDraftRecovery}
 
@@ -167,14 +173,14 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
     ...(autoEntryOutcome ? {autoEntryOutcome} : {}), ...(commitmentAttention ? {commitmentAttention} : {})}
 }
 
-export async function previewManagedTour(current: ManagedTour, command: TourCommand, signal?: AbortSignal): Promise<TourPreview> {
+export async function previewManagedTour(current: TourPosition, command: TourCommand, signal?: AbortSignal): Promise<TourPreview> {
   const {view, snapshot} = current
   const {value} = await managedRequestWithHeaders(tourPath(view.run_id, view.branch_id) + '/preview', command, signal, snapshot)
   if (!record(value) || !record(value.impact)) throw new Error('Gen II Tour preview could not be verified')
   return validateTourPreview(value as TourPreview, command, view.run_id, view.branch_id)
 }
 
-export async function executeManagedTour(current: ManagedTour, review: TourPreview, signal?: AbortSignal): Promise<ManagedTour> {
+export async function executeManagedTour(current: TourPosition, review: TourPreview, signal?: AbortSignal): Promise<ManagedTour> {
   const {view, snapshot} = current
   await managedRequestWithHeaders(tourPath(view.run_id, view.branch_id) + '/execute', {
     command: review.command, expected_preview_fingerprint: review.preview_fingerprint, explicit_confirmation: true,
@@ -187,7 +193,7 @@ export async function executeManagedTour(current: ManagedTour, review: TourPrevi
   return latest
 }
 
-export async function saveManagedTour(current: ManagedTour, signal?: AbortSignal): Promise<ManagedTour> {
+export async function saveManagedTour(current: TourPosition, signal?: AbortSignal): Promise<ManagedTour> {
   const {view, snapshot} = current
   const {value} = await managedRequestWithHeaders(tourPath(view.run_id, view.branch_id) + '/save', {
     expected_draft_version: view.draft_version, expected_calendar_tour_fingerprint: view.tour_fingerprint,
@@ -212,7 +218,7 @@ export type ManagedSavedRow = {
   kind: string; parent_revision_id: string | null; is_shared_revision: boolean; is_branch_head: boolean
 }
 export type ManagedSavedPage = {saved_revisions: ManagedSavedRow[]; next_before_revision_id: string | null; total_count: number}
-export async function inspectManagedSavedHistory(view: TourView, before?: string, signal?: AbortSignal): Promise<ManagedSavedPage> {
+export async function inspectManagedSavedHistory(view: TourSavedHead, before?: string, signal?: AbortSignal): Promise<ManagedSavedPage> {
   const request = new URLSearchParams({limit:'50'})
   if (before) request.set('before_revision_id', before)
   const {value} = await managedRequestWithHeaders(tourPath(view.run_id, view.branch_id) + '/saved-revisions?' + request, undefined, signal)
@@ -240,7 +246,7 @@ export async function inspectManagedSavedHistory(view: TourView, before?: string
   return {saved_revisions: rows, next_before_revision_id:value.next_before_revision_id, total_count:value.total_count}
 }
 
-export async function inspectManagedSavedRevision(view: TourView, row: ManagedSavedRow, signal?: AbortSignal):
+export async function inspectManagedSavedRevision(view: TourScope, row: ManagedSavedRow, signal?: AbortSignal):
 Promise<{season_index: number; week: number}> {
   const path = tourPath(view.run_id, view.branch_id) + '/saved-revisions/' + encodeURIComponent(row.revision_id)
   const {value} = await managedRequestWithHeaders(path, undefined, signal)
@@ -288,7 +294,7 @@ function readRestoreTarget(value: unknown): RestoreTarget {
     checkpoint_fingerprint:value.checkpoint_fingerprint, tour_fingerprint:value.tour_fingerprint}
 }
 
-export async function previewManagedRestore(current: ManagedTour, source: ManagedSavedRow, selected: ManagedSavedSelection,
+export async function previewManagedRestore(current: TourPosition, source: ManagedSavedRow, selected: ManagedSavedSelection,
   signal?: AbortSignal): Promise<ManagedRestoreReview> {
   const {view} = current
   if (!view.saved || !source.is_branch_head || source.revision_branch_id !== view.branch_id
@@ -316,7 +322,7 @@ export async function previewManagedRestore(current: ManagedTour, source: Manage
     }}
 }
 
-export async function restoreManagedTour(current: ManagedTour, review: ManagedRestoreReview,
+export async function restoreManagedTour(current: TourPosition, review: ManagedRestoreReview,
   signal?: AbortSignal): Promise<ManagedTour> {
   const {view} = current
   if (!view.saved || review.run_id !== view.run_id || review.branch_id !== view.branch_id || review.snapshot !== current.snapshot

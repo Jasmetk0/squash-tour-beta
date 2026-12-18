@@ -3,7 +3,7 @@ import {useState} from 'react'
 import type {TourView} from '../../api/calendarTour'
 import {
   inspectManagedSavedHistory, inspectManagedSavedRevision,
-  type ManagedSavedPage, type ManagedSavedRow, type ManagedSavedSelection,
+  type ManagedSavedPage, type ManagedSavedRow, type ManagedSavedSelection, type TourSavedHead,
 } from '../../api/gen2ManagedTour'
 import {SectionCard} from '../../components/RunScopedUi'
 import {useLanguage} from '../../i18n/LanguageContext'
@@ -12,7 +12,7 @@ import {ManagedSavedSport} from './ManagedSavedSport'
 
 /** History and selection stay read-only; the parent owns separately confirmed Restore. */
 export function ManagedSavedHistory({view, locked, onReviewRestore, onPrepareFork}: {
-  view: TourView; locked: boolean; onReviewRestore: (source: ManagedSavedRow, selected: ManagedSavedSelection) => void;
+  view: TourSavedHead & Pick<TourView, 'saved'>; locked: boolean; onReviewRestore: (source: ManagedSavedRow, selected: ManagedSavedSelection) => void;
   onPrepareFork?: (source: ManagedSavedRow, selected: ManagedSavedSelection) => void;
 }): JSX.Element {
   const cs = useLanguage().language === 'cs'

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import {Link} from 'react-router-dom'
 
 import {newCommandId} from '../../admin/branchSimulation'
-import type {TourAction, TourCommand, TourPreview, TourResult, TourView} from '../../api/calendarTour'
+import type {TourAction, TourCommand, TourPreview, TourRanking, TourResult, TourView} from '../../api/calendarTour'
 import {managedBranchPage, type TourProfile} from '../../api/gen2Managed'
 import {inspectManagedDraftPromotionStatus} from '../../api/gen2ManagedDraftPromotion'
 import {
@@ -47,18 +47,24 @@ const portfolioLabels: Record<PortfolioStage, readonly [string, string]> = {
 
 function resultPoints(result: TourResult): number { return result.main_points + result.qualification_points }
 
-function TourInspection({view, profile, cs, names}: {
-  view: TourView; profile: TourProfile; cs: boolean; names: Map<string, string>
+type CurrentRanking = Pick<TourRanking, 'week' | 'policy'> & {
+  rows: readonly Pick<TourRanking['rows'][number], 'rank' | 'player_id' | 'points'>[]
+}
+type TourDisplay = Pick<TourView, 'saved' | 'next_slot' | 'edition_evidence' | 'saved_completed_seasons'>
+
+function TourInspection({view, current, profile, cs, names}: {
+  view: TourDisplay
+  current: {editions: NonNullable<TourView['state']>['editions']; ranking: CurrentRanking | undefined} | null
+  profile: TourProfile; cs: boolean; names: Map<string, string>
 }): JSX.Element | null {
-  const {state} = view
-  if (!state) return null
+  if (!current) return null
+  const {editions, ranking} = current
   const who = (playerId: string) => names.get(playerId) ?? playerId
-  const edition = state.editions.find(item => item.edition.edition_id === profile.edition_id)
+  const edition = editions.find(item => item.edition.edition_id === profile.edition_id)
   const evidence = view.edition_evidence[profile.edition_id]
   const schedule = edition?.canonical_binding?.schedule
   const phase = (slot: number) => schedule?.qualification.includes(slot) ? (cs ? 'Kvalifikace' : 'Qualification')
     : schedule?.main.includes(slot) ? (cs ? 'Hlavní los' : 'Main draw') : (cs ? 'Fáze není dostupná' : 'Stage unavailable')
-  const ranking = state.rankings[state.rankings.length - 1]
   return <>
     {edition && <SectionCard title={edition.edition.name}>
       <p>{cs ? 'Přihlášky' : 'Applications'}: {edition.submissions.length}. {edition.result_confirmed
@@ -179,7 +185,8 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
       ...(item.canonical_binding?.draw_input.direct_main_player_ids ?? []),
       ...(item.canonical_binding?.draw_input.qualification_player_ids ?? []),
     ]))
-  const candidates = (state && state.rankings[state.rankings.length - 1])?.rows
+  const currentRanking = state?.rankings[state.rankings.length - 1]
+  const candidates = currentRanking?.rows
     .filter(row => active.has(row.player_id) && !reserved.has(row.player_id)).map(row => row.player_id) ?? []
   const entrants = member ? pickedPlayers.filter(id => candidates.includes(id)) : candidates.slice(0, target.entry_count)
   const editionSeen = Boolean(edition || view?.edition_evidence[target.edition_id])
@@ -456,7 +463,8 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
             ? (cs ? 'hlavní uzávěrka' : 'Main cutoff') : (cs ? 'konečné potvrzení účasti' : 'Final Commitment')}
         </li>)}</ul>
       </SectionCard>}
-      <TourInspection view={view} profile={target} cs={cs} names={names} />
+      <TourInspection view={view} current={state ? {editions: state.editions, ranking: currentRanking} : null}
+        profile={target} cs={cs} names={names} />
       {restoreReview && <SectionCard title={cs ? 'Kontrola obnovy' : 'Restore review'}>
         <p>{cs ? 'Větev' : 'Branch'} <code>{branch}</code></p>
         <p>{cs ? 'Současná uložená revize' : 'Current Saved revision'} <code>{restoreReview.proof.expected_head_revision_id}</code>

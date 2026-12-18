@@ -8,4 +8,5 @@ declare module 'path' {
 
 declare const process: {
   cwd: () => string
+  readonly env: { readonly SQUASH_SYNTHETIC_ACTION_WIRE_CAPTURE?: string }
 }

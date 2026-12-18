@@ -115,3 +115,26 @@ synthetic capture only while running
 to the single `gen2ManagedActionInspection.signed.test.ts` Vitest test.
 Without that opt-in input ordinary frontend tests do not create a server or
 read a saved career. Do not commit captures.
+
+### Combined renderer/authority foundation (04:47 Prague)
+
+On exact local source `f646e2c051508469f1823f60a4e1b403271101c1`, tree
+`a884a475028f8b309bc1a8bfe7c9d2b92b5568eb`, existing managed commands use
+a narrow typed position and the current renderer consumes only the latest
+ranking, not an array of historical rankings. Saved reads still require
+their separately verified scope and revision. All existing command/Save,
+Restore, Fork and draft requests, postconditions and exact refetch paths
+are unchanged; the actual browser intentionally still uses the full GET.
+
+- Locked TypeScript/Vite production build, 45 focused frontend tests across
+  four files, and the exact optional signed-wire decoder check passed.
+- The real unmodified browser scenario with Chromium, Managed Admin and
+  SQLite passed in 85.19 s. It played two qualifiers and nine total
+  matches, followed the actual qualifiers into Main, verified W5 ranking
+  awards, Save and cold reopen, and reviewed a separate fork with original
+  branch history unchanged. This is regression evidence for the ordinary
+  full read, not a browser rollout or performance check for compact mode.
+- The first combined local compile found sparse checkout omissions, then
+  missing Node declarations for the optional test harness. A complete web
+  checkout and the existing test-only Node shim resolved those failures.
+  No new runtime dependency, permission or default was introduced.

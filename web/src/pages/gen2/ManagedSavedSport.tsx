@@ -1,7 +1,6 @@
 import {useState} from 'react'
 
-import type {TourView} from '../../api/calendarTour'
-import type {ManagedSavedRow} from '../../api/gen2ManagedTour'
+import type {ManagedSavedRow, TourScope} from '../../api/gen2ManagedTour'
 import {
   inspectPagedRanking, inspectRankingContributions, inspectSavedMatchDetails, inspectSavedSport, MATCH_DETAILS_LIMIT, MATCH_RALLIES_LIMIT,
   type RankingPage, type SavedMatchDetail, type SportKind, type SportPage,
@@ -24,7 +23,7 @@ const labels: Record<Mode, readonly [string, string]> = {
   matches: ['Potvrzené zápasy','Confirmed matches'],
 }
 
-export function ManagedSavedSport({view,row,locked}: {view: TourView; row: ManagedSavedRow; locked: boolean}): JSX.Element {
+export function ManagedSavedSport({view,row,locked}: {view: TourScope; row: ManagedSavedRow; locked: boolean}): JSX.Element {
   const cs = useLanguage().language === 'cs'
   const operation = useManagedOperation()
   const [selected,setSelected] = useState<{mode: Mode; page: SportPage; item?: string; itemName?: string; publication?: Publication}>()

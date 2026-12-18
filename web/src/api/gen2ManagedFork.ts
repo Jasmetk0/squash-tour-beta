@@ -1,6 +1,6 @@
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
 import {
-  inspectManagedSavedHistory, inspectManagedTour, type ManagedSavedRow, type ManagedSavedSelection, type ManagedTour,
+  inspectManagedSavedHistory, inspectManagedTour, type ManagedSavedRow, type ManagedSavedSelection, type ManagedTour, type TourPosition,
 } from './gen2ManagedTour'
 
 export type VerifiedBranch = {
@@ -63,7 +63,7 @@ export type ManagedForkReview = {
 
 const path = (run: string, branch: string) => managedBranchApi(run, branch) + '/calendar-tour/fork'
 
-export async function previewManagedFork(current: ManagedTour, source: ManagedSavedRow, selected: ManagedSavedSelection,
+export async function previewManagedFork(current: TourPosition, source: ManagedSavedRow, selected: ManagedSavedSelection,
   directory: ManagedBranchDirectory, name: string, id: string, signal?: AbortSignal): Promise<ManagedForkReview> {
   const {view,snapshot} = current
   if (!view.saved || !source.is_branch_head || source.revision_branch_id !== view.branch_id
@@ -89,7 +89,7 @@ export async function previewManagedFork(current: ManagedTour, source: ManagedSa
     snapshot,run:view.run_id,branch:view.branch_id}
 }
 
-export async function executeManagedFork(current: ManagedTour, review: ManagedForkReview, primary: string,
+export async function executeManagedFork(current: TourPosition, review: ManagedForkReview, primary: string,
   signal?: AbortSignal): Promise<{created: VerifiedBranch; directory: ManagedBranchDirectory; source: ManagedTour}> {
   const {view,snapshot} = current
   if (!view.saved || review.snapshot !== snapshot || review.run !== view.run_id || review.branch !== view.branch_id

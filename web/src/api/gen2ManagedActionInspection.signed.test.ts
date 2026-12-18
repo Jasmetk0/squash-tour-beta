@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs'
+import {readFileSync} from 'fs'
 import {expect, it} from 'vitest'
 import {record} from './gen2Managed'
 import {decodeManagedActionInspection} from './gen2ManagedActionInspection'

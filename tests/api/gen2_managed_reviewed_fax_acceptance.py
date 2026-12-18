@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import resource
 import subprocess
 import sys
 import time
@@ -79,7 +80,7 @@ def serve(root, review, name, *, source=None, sha256=None):
                 process.wait(timeout=20)
 
 
-def _step(client, url, current, name, *, number, blocked_switch=None):
+def _step(client, url, current, name, *, number, metrics, blocked_switch=None):
     view, token = current.json(), current.headers[SNAPSHOT]
     command = {
         "command_id": name,
@@ -91,17 +92,21 @@ def _step(client, url, current, name, *, number, blocked_switch=None):
         "audit_reason": "Verify reviewed W3 through Managed Admin",
     }
     call(client, "POST", url + "/preview", 409, data=command)
+    started = time.monotonic()
     preview = call(
         client, "POST", url + "/preview", 200, data=command, snapshot=token
     ).json()
+    metrics[name + "_preview_s"] = round(time.monotonic() - started, 3)
     commit = {
         "command": preview["command"],
         "expected_preview_fingerprint": preview["preview_fingerprint"],
         "explicit_confirmation": True,
     }
+    started = time.monotonic()
     result = call(
         client, "POST", url + "/execute", 201, data=commit, snapshot=token
     ).json()
+    metrics[name + "_execute_s"] = round(time.monotonic() - started, 3)
     assert result["slot"] == number and result["match_ids"]
     assert (
         call(client, "POST", url + "/execute", 201, data=commit, snapshot=token).json()
@@ -123,6 +128,7 @@ def _step(client, url, current, name, *, number, blocked_switch=None):
         data=save_request(draft.json()),
         snapshot=token,
     )
+    started = time.monotonic()
     saved = call(
         client,
         "POST",
@@ -131,6 +137,7 @@ def _step(client, url, current, name, *, number, blocked_switch=None):
         data=save_request(draft.json()),
         snapshot=draft.headers[SNAPSHOT],
     )
+    metrics[name + "_save_s"] = round(time.monotonic() - started, 3)
     return result, saved.json()["saved_revision"]
 
 
@@ -146,7 +153,9 @@ def run(root, review_file, name, source, sha256):
     url = route(registered, "calendar-tour")
     restore = url + "/saved-revisions/" + review.publication_revision
     start = time.monotonic()
+    metrics = {}
     with serve(root, review_file, name, source=source, sha256=sha256) as client:
+        metrics["initial_register_and_startup_s"] = round(time.monotonic() - start, 3)
         assert call(client, "GET", "/admin/gen2/runs", 200).json()["runs"] == [
             registered
         ]
@@ -178,13 +187,22 @@ def run(root, review_file, name, source, sha256):
         )
         other = route(empty, "standalone-match")
         first, future = _step(
-            client, url, initial, "managed-fax-first", number=1, blocked_switch=other
+            client,
+            url,
+            initial,
+            "managed-fax-first",
+            number=1,
+            metrics=metrics,
+            blocked_switch=other,
         )
 
+    cold_started = time.monotonic()
     with serve(root, review_file, name) as client:
+        metrics["second_startup_s"] = round(time.monotonic() - cold_started, 3)
         cold = call(client, "GET", url, 200)
         assert cold.json()["saved_head_revision_id"] == future["revision_id"]
         preflight = call(client, "GET", restore + "/restore-preflight", 200)
+        started = time.monotonic()
         receipt = call(
             client,
             "POST",
@@ -193,13 +211,16 @@ def run(root, review_file, name, source, sha256):
             data={**preflight.json()["review"], "explicit_confirmation": True},
             snapshot=preflight.headers[SNAPSHOT],
         ).json()
+        metrics["restore_s"] = round(time.monotonic() - started, 3)
         assert receipt["saved_revision"]["parent_root"] == future["content_hash"]
         rewound = call(client, "GET", url, 200)
         assert (
             rewound.json()["checkpoint_fingerprint"]
             == initial.json()["checkpoint_fingerprint"]
         )
-        second, redo = _step(client, url, rewound, "managed-fax-redo", number=1)
+        second, redo = _step(
+            client, url, rewound, "managed-fax-redo", number=1, metrics=metrics
+        )
         assert set(second["match_ids"]) == set(first["match_ids"])
         alternative = call(
             client, "GET", url + "/saved-revisions/" + future["revision_id"], 200
@@ -209,10 +230,14 @@ def run(root, review_file, name, source, sha256):
             and not alternative["is_branch_head"]
         )
 
+    cold_started = time.monotonic()
     with serve(root, review_file, name) as client:
+        metrics["third_startup_s"] = round(time.monotonic() - cold_started, 3)
         cold = call(client, "GET", url, 200)
         assert cold.json()["saved_head_revision_id"] == redo["revision_id"]
-        extra, last = _step(client, url, cold, "managed-fax-next", number=2)
+        extra, last = _step(
+            client, url, cold, "managed-fax-next", number=2, metrics=metrics
+        )
         assert not set(extra["match_ids"]) & set(second["match_ids"])
         assert last["parent_revision_id"] == redo["revision_id"]
         call(client, "GET", restore + "/restore-preflight", 409)
@@ -223,8 +248,13 @@ def run(root, review_file, name, source, sha256):
     assert _closed_digest(source) == sha256
     return {
         "seconds": round(time.monotonic() - start, 3),
-        "first_slot_played": len(first["match_ids"]),
-        "next_slot_played": len(extra["match_ids"]),
+        "largest_child_rss_kib": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
+        "catalogue_total_bytes": sum(
+            file.stat().st_size for file in root.rglob("*") if file.is_file()
+        ),
+        "timings": metrics,
+        "first_slot_matchups": len(first["match_ids"]),
+        "next_slot_matchups": len(extra["match_ids"]),
         "saved_head": last["revision_id"],
         "saved_root": last["content_hash"],
     }

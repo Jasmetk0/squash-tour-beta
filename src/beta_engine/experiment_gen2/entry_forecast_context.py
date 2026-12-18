@@ -9,7 +9,7 @@ from beta_engine.domain.tournaments.entry_field import (
 from beta_engine.domain.tournaments.entry_portfolio import EntryPortfolioResult
 from beta_engine.domain.tournaments.public_entry_forecast import (
     compare_entry_options,
-    estimate_entries,
+    estimate_entry,
 )
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
@@ -85,17 +85,16 @@ def forecast_choices(rt, life, openings, ordinal, choices, policy):
             main_entrant_count=shape.main_entrants, qualification_draw_size=shape.qualification_entrants,
             qualifier_spots=shape.qualifier_spots,
         )
-        choices_for_edition = candidates.get(edition_id, ())
-        applicants = tuple(TournamentEntryApplication(
-            application_id="forecast:" + canonical_hash([edition_id, choice.player_id, position]),
-            run_id=life.run_id, branch_id=life.branch_id, event_id=edition_id, player_id=choice.player_id,
-            entry_window=window, decision_slot_ordinal=order[position], nr_tie_break_token=tokens[choice.player_id],
-        ) for choice in choices_for_edition)
-        projected = estimate_entries(
-            ranking=ranking, scenarios=scenarios, applicants=applicants, capacity=capacity,
-            main_points_floor=spec.point_table[shape.main_points_stages[-1]],
-            qualification_points_floor=spec.point_table[shape.qualification_points_stages[-1]],
-        )
-        estimates.update((choice.key, value) for choice, value in zip(choices_for_edition, projected, strict=True))
+        for choice in candidates.get(edition_id, ()):
+            candidate = TournamentEntryApplication(
+                application_id="forecast:" + canonical_hash([edition_id, choice.player_id, position]),
+                run_id=life.run_id, branch_id=life.branch_id, event_id=edition_id, player_id=choice.player_id,
+                entry_window=window, decision_slot_ordinal=order[position], nr_tie_break_token=tokens[choice.player_id],
+            )
+            estimates[choice.key] = estimate_entry(
+                ranking=ranking, scenarios=scenarios, applicant=candidate, capacity=capacity,
+                main_points_floor=spec.point_table[shape.main_points_stages[-1]],
+                qualification_points_floor=spec.point_table[shape.qualification_points_stages[-1]],
+            )
     proof = {"policy": policy.schema_version, "opening_ids": sorted(by_edition), "source": scope}
     return compare_entry_options(policy, choices, estimates), proof

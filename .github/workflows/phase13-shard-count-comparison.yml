@@ -1,0 +1,75 @@
+name: Phase 13 shard count comparison (collect only)
+on:
+  push:
+    branches:
+      - 'verify/phase13-shard-count-comparison-20261218'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      PYTHONPATH: src:.
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: .github/requirements/fast-ci-linux.lock.txt
+      - name: Install locked CI dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          python tools/check_fast_ci_python_lock.py
+      - name: Compare exact same selection and reviewed placement for twelve shard counts
+        env:
+          GITHUB_EVENT_NAME: critical_partition_acceptance
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from collections import Counter
+          from pathlib import Path
+          import pytest
+          from tools.run_pr_critical_shard import assign_modules, placement_units, shared_consumers
+
+          weights = json.loads(Path("tools/fast_ci_observed_module_seconds.json").read_text())
+          measured = {k: tuple(v) for k, v in weights["measurements"].items()}
+          measured.update({k: tuple(v) for k, v in weights["case_measurements"].items()})
+          counts = [7, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 24]
+
+          class Comparison:
+              @pytest.hookimpl(tryfirst=True)
+              def pytest_collection_finish(self, session):
+                  nodes = [item.nodeid for item in session.items]
+                  assert len(nodes) == len(set(nodes)) == 5901
+                  raw = (json.dumps({"kind": "selection", "node_ids": nodes}) + "\n").encode()
+                  digest = hashlib.sha256(raw).hexdigest()
+                  assert digest == "8c32aa195c56e7e094fd651d4622b36acc78ba995e660508e87a1c85658359b7", digest
+                  units = placement_units(session.items, measured)
+                  modules = Counter(units[node] for node in nodes)
+                  consumers = shared_consumers(session.items)
+                  out = []
+                  for n in counts:
+                      loads = []
+                      plan = assign_modules(modules, n, measured=measured, consumers=consumers, estimated_loads=loads)
+                      allocated = [key for group in plan for key in group]
+                      assert len(allocated) == len(set(allocated)) == len(modules)
+                      assert set(allocated) == set(modules)
+                      case_counts = [sum(modules[key] for key in group) for group in plan]
+                      assert sum(case_counts) == len(nodes)
+                      assert all(case_counts)
+                      if n == 13:
+                          assert abs(max(loads) - 880.051) < 0.002
+                      out.append({"shards": n, "min_test_phase_s": min(loads),
+                                  "max_test_phase_s": max(loads), "total_test_phase_s": sum(loads),
+                                  "min_cases": min(case_counts), "max_cases": max(case_counts)})
+                  print("SHARD_COMPARISON", json.dumps({"ordered_selection_sha256": digest,
+                        "cases": len(nodes), "placement_units": len(modules), "plans": out}))
+
+          raise SystemExit(pytest.main(["-o", "addopts=", "-m", "pr_critical", "--collect-only", "-qq"], plugins=[Comparison()]))
+          PY

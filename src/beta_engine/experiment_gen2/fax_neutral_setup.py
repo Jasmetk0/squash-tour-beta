@@ -34,6 +34,7 @@ from beta_engine.domain.saved_run_package_component import (
 )
 from beta_engine.experiment_gen2.l5store import (
     FAX_SETUP_CREATION,
+    FAX_SETUP_FOUR_PRESTART_ENTRY,
     FAX_SETUP_FOUR_PRESTART_HISTORY,
     FAX_SETUP_FRESH_HEALTH,
     FAX_SETUP_PACKAGES,
@@ -582,8 +583,17 @@ def _entry_projection(origin, parent, history, packages, lifecycle_component):
         propose_fax_prestart_entry,
     )
     from beta_engine.domain.players.saved_week_state import _parse_lifecycle_json
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.experiment_gen2.fax_setup_prestart import _FOLLOWING_FINGERPRINT
 
-    if following_plan(packages) is not None:
+    plan = following_plan(packages)
+    four = history["kind"] == FAX_SETUP_FOUR_PRESTART_HISTORY
+    if four:
+        if canonical_hash(plan) != _FOLLOWING_FINGERPRINT:
+            raise G2IntegrityError(
+                "Four-Edition Entry requires the exact reviewed FOLLOWING History"
+            )
+    elif history["kind"] != FAX_SETUP_PRESTART_HISTORY or plan is not None:
         raise G2IntegrityError("Reviewed FAX Entry setup supports only the W1 contract")
     (life,) = lifecycle_component["states"]
     lifecycle = _parse_lifecycle_json(u_text(life))
@@ -597,7 +607,11 @@ def _entry_projection(origin, parent, history, packages, lifecycle_component):
     }
     fingerprints = {key: digest_text(u_text(body)) for key, body in components.items()}
     review = {
-        "schema": "fax_setup_prestart_entry_review.v1",
+        "schema": (
+            "fax_setup_four_prestart_entry_review.v1"
+            if four
+            else "fax_setup_prestart_entry_review.v1"
+        ),
         "run_id": origin["run_id"],
         "branch_id": origin["branch_id"],
         "parent": list(parent),
@@ -609,26 +623,38 @@ def _entry_projection(origin, parent, history, packages, lifecycle_component):
             len(resolution.slot.decisions) for resolution in result.resolutions
         ),
     }
+    if four:
+        review["following_plan_fingerprint"] = _FOLLOWING_FINGERPRINT
     fingerprint = digest_text(u_text(review))
     receipt = {
-        "command": "confirm_reviewed_prestart_entry.v1",
+        "command": (
+            "confirm_reviewed_four_prestart_entry.v1"
+            if four
+            else "confirm_reviewed_prestart_entry.v1"
+        ),
         "review": review,
         "review_fingerprint": fingerprint,
     }
     receipt_digest = digest_text(u_text(receipt))
-    summary = {"phase": "reviewed_prestart_entry_confirmed", "activation": _NO_PLAY}
+    kind = FAX_SETUP_FOUR_PRESTART_ENTRY if four else FAX_SETUP_PRESTART_ENTRY
+    phase = (
+        "reviewed_four_edition_prestart_entry_confirmed"
+        if four
+        else "reviewed_prestart_entry_confirmed"
+    )
+    summary = {"phase": phase, "activation": _NO_PLAY}
     header = {
         **history,
         "revision_id": f"saved-revision-{receipt_digest[:32]}",
         "sequence": 6,
         "parent_revision_id": parent[0],
         "parent_root": parent[1],
-        "kind": FAX_SETUP_PRESTART_ENTRY,
+        "kind": kind,
         "components": {**history["components"], **fingerprints},
         "steps": [receipt_digest],
         "summary": digest_text(u_text(summary)),
         "change_summary": {
-            "kind": FAX_SETUP_PRESTART_ENTRY,
+            "kind": kind,
             _ORIGIN: history["top"][_ORIGIN],
             "prestart_entry": receipt_digest,
         },
@@ -636,15 +662,20 @@ def _entry_projection(origin, parent, history, packages, lifecycle_component):
     return header, summary, receipt, components
 
 
-def _reviewed_entry(store, run_id, branch_id, expected_head):
+def _reviewed_entry(store, run_id, branch_id, expected_head, *, four=False):
     _require_pinned_head(expected_head)
     owned = audit_setup(store, run_id, branch_id, expected_head=expected_head)
     if owned["steps"] != 4:
         raise G2ConflictError(
             "Reviewed FAX Entry requires the prestart History Saved child"
         )
-    if owned["phase"] != "reviewed_prestart_history_installed":
-        raise G2ConflictError("Four-Edition setup ends at reviewed History")
+    phase = (
+        "reviewed_four_edition_prestart_history_installed"
+        if four
+        else "reviewed_prestart_history_installed"
+    )
+    if owned["phase"] != phase:
+        raise G2ConflictError("Reviewed FAX Entry API requires its exact History mode")
     history = store.read_header(run_id, *expected_head)
     package = _package_state(
         _json_blob(store, history["components"][RUN_PACKAGE_COMPONENT_KEY]),
@@ -675,11 +706,64 @@ def confirm_reviewed_prestart_entry(
     expected_review_fingerprint,
 ):
     """Save only the exact pending review; this is not sporting activation."""
+    return _confirm_prestart_entry(
+        store,
+        run_id,
+        branch_id,
+        expected_head,
+        expected_review_fingerprint,
+        four=False,
+    )
+
+
+def preview_reviewed_four_edition_prestart_entry(
+    store,
+    *,
+    run_id,
+    branch_id,
+    expected_head,
+):
+    """Review all historical applications in exact four-Edition History."""
+    _, _, receipt, _ = _reviewed_entry(
+        store, run_id, branch_id, expected_head, four=True
+    )
+    return {**receipt["review"], "review_fingerprint": receipt["review_fingerprint"]}
+
+
+def confirm_reviewed_four_edition_prestart_entry(
+    store,
+    *,
+    run_id,
+    branch_id,
+    expected_head,
+    expected_review_fingerprint,
+):
+    """Save only reviewed prestart Entry; do not adopt Draws or enable play."""
+    return _confirm_prestart_entry(
+        store,
+        run_id,
+        branch_id,
+        expected_head,
+        expected_review_fingerprint,
+        four=True,
+    )
+
+
+def _confirm_prestart_entry(
+    store,
+    run_id,
+    branch_id,
+    expected_head,
+    expected_review_fingerprint,
+    *,
+    four,
+):
     header, summary, receipt, components = _reviewed_entry(
         store,
         run_id,
         branch_id,
         expected_head,
+        four=four,
     )
     if expected_review_fingerprint != receipt["review_fingerprint"]:
         raise G2ConflictError("Reviewed FAX Entry evidence changed")
@@ -787,6 +871,8 @@ def _reviewed_draw(store, run_id, branch_id, expected_head):
         raise G2ConflictError(
             "Reviewed FAX Draw requires the completed prestart Entry Saved child"
         )
+    if owned["phase"] != "reviewed_prestart_entry_confirmed":
+        raise G2ConflictError("Four-Edition setup ends at reviewed prestart Entry")
     entry = store.read_header(run_id, *expected_head)
     population = {
         key: _json_blob(store, entry["components"][key])
@@ -1078,8 +1164,6 @@ def _audit_setup_prefix(store, run_id, branch_id, chain):
                     "Native FAX prestart History installation differs from replay"
                 )
         if len(chain) >= 6:
-            if history["kind"] == FAX_SETUP_FOUR_PRESTART_HISTORY:
-                raise G2IntegrityError("Four-Edition setup ends at reviewed History")
             entry_id, entry_root, entry = chain[-6]
             expected, summary, receipt, evidence = _entry_projection(
                 origin,
@@ -1099,6 +1183,10 @@ def _audit_setup_prefix(store, run_id, branch_id, chain):
             ):
                 raise G2IntegrityError("Native FAX prestart Entry differs from replay")
         if len(chain) >= 7:
+            if entry["kind"] == FAX_SETUP_FOUR_PRESTART_ENTRY:
+                raise G2IntegrityError(
+                    "Four-Edition setup ends at reviewed prestart Entry"
+                )
             draw_id, draw_root, draw = chain[-7]
             expected, summary, receipt, component = _draw_projection(
                 origin, (entry_id, entry_root), entry, components, evidence

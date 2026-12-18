@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from pathlib import Path
+import json
+
 import pytest
 
 from beta_engine.domain.run_packages import canonical_hash
@@ -141,3 +144,41 @@ def test_fax_opening_plan_is_exact_and_cannot_be_substituted_after_preview(tmp_p
             })
             assert code == 409 and "changed since review" in denied["detail"]["message"], denied
         assert server.app.state.runtime.repository.list_run_containers() == []
+
+
+def test_provisional_reference_profile_allows_review_and_preserves_old_preview_identity(tmp_path):
+    profile = Path("config/points/fax_reference_2000_2001_v1.json")
+    original = profile.read_bytes()
+    copy = tmp_path / "fax-provisional-points-v1.json"
+    copy.write_bytes(original)
+    with ApiServer(database_url=f"sqlite:///{tmp_path / 'provisional-review.db'}") as server:
+        server.app.state.season_category_points_registry_path = copy
+        url = server.base_url + "/run-containers/pre-alpha/fax-reference"
+        request = {
+            "display_name": "FAX provisional reference v1",
+            "world_package_id": "official_fax_world",
+            "opening_plan": fax_opening_plan(),
+        }
+        code, old = _request("POST", url + "/preview", request)
+        assert code == 200 and old["ready_to_materialize"], old
+        assert old["point_blockers"] == [] and old["incomplete_points_event_ids"] == []
+        assert old["calendar_event_count"] == 80
+        assert copy.read_bytes() == original
+        gold = next(row["ranking_points_table"] for row in json.loads(original)["seasons"]["2000/2001"]
+                    if row["category"] == "GOLD")
+        # A future operator tuning is reviewed as a new snapshot, not an
+        # implicit replacement of a previously approved preview.
+        code, changed = _request(
+            "PUT", server.base_url + "/admin/seasons/2000/2001/category-points/GOLD",
+            {"ranking_points_table": {**gold, "qualification_winner": 41}},
+        )
+        assert code == 200, changed
+        code, new = _request("POST", url + "/preview", request)
+        assert code == 200 and new["ready_to_materialize"], new
+        assert new["calendar_source_fingerprint"] != old["calendar_source_fingerprint"]
+        code, denied = _request("POST", url + "/materialize", {
+            "request": old["request"], "expected_preview_fingerprint": canonical_hash(old),
+        })
+        assert code == 409 and "changed since review" in denied["detail"]["message"], denied
+        assert server.app.state.runtime.repository.list_run_containers() == []
+    assert profile.read_bytes() == original

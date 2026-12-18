@@ -598,6 +598,8 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             tools/verify_critical_matrix.py
+            tools/critical_split_policy.py
+            tests/api/test_calendar_native_tournament_result_closure_flow.py
             tools/fast_ci_critical_witness.json
             .github/requirements/fast-ci-linux.lock.txt
           sparse-checkout-cone-mode: false

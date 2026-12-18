@@ -12,6 +12,11 @@ from datetime import date
 from hashlib import sha256
 from pathlib import Path
 
+if __package__:
+    from .critical_split_policy import approved_split_modules
+else:
+    from critical_split_policy import approved_split_modules
+
 # Fast CI run 49381009552 is the audited minimum on the locked Linux path.
 # A lower bound catches a collapsed selector. It cannot catch replacements.
 MIN_CRITICAL = 5159
@@ -433,6 +438,10 @@ class CriticalRun:
             check_artifact_plan(directory, partitions, summary)
         results = {}
         modules = set()
+        # The planner and verifier share the exact source pin and complete roster.
+        # Historical v2/v3 and unreviewed modules keep the whole-module rule.
+        split_modules = (approved_split_modules(audit)
+                         if self.proof and self.proof.schema_version == PLAN_SCHEMA else frozenset())
         for index in partitions:
             path = latest(directory, f"shard-{index}")
             raw, phases, shard = self.read_artifact(path, index)
@@ -444,7 +453,7 @@ class CriticalRun:
                     ordered_node_digest(raw) != summary["partition_node_sha256"][index]
                 ):
                     raise ValueError(f"Execution differs from audited ordered partition digest in {path.name}")
-                check_whole_modules(nodes, modules, path)
+                check_whole_modules(nodes, modules, path, split_modules=split_modules)
             add_partition(results, nodes, phases)
         compare_selection(set(audit), results)
         return results
@@ -597,8 +606,8 @@ def verify_collection_reference(directory, source, current, partition, partition
                                tuple(reference["partition_node_sha256"]))
 
 
-def check_whole_modules(nodes, modules, path):
-    batch = {node.split("::", 1)[0] for node in nodes}
+def check_whole_modules(nodes, modules, path, *, split_modules=frozenset()):
+    batch = {node.split("::", 1)[0] for node in nodes} - split_modules
     if batch & modules:
         raise ValueError(f"Module split across partitions in {path.name}")
     modules.update(batch)

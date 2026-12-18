@@ -341,12 +341,12 @@ def test_unrequested_extra_partition_cannot_hide_overlap(matrix):
         run_matrix(matrix.parent)
 
 
-def test_a_split_module_with_all_original_nodes_is_rejected(matrix):
+def repartition_one_api_case(matrix, node):
     root = matrix.parent
     inputs = (root / "pytest-shard-0-attempt-1", matrix)
     parts = {path: load(path)[1][0]["node_ids"] for path in inputs}
-    parts[inputs[0]].remove(CASE)
-    parts[matrix].insert(0, CASE)
+    parts[inputs[0]].remove(node)
+    parts[matrix].insert(0, node)
     counts = [len(nodes) for nodes in parts.values()]
     for path in (*inputs, root / "pytest-collection-attempt-1"):
         summary, rows = load(path)
@@ -357,8 +357,36 @@ def test_a_split_module_with_all_original_nodes_is_rejected(matrix):
             summary["cases_with_teardown_report"] = summary["selected_cases"] = len(nodes)
             rows = [{"kind": "selection", "node_ids": nodes}, *(row for node in nodes for row in reports(node))]
         write_trace(path, summary, rows)
+
+
+def test_a_split_module_with_all_original_nodes_is_rejected(matrix):
+    repartition_one_api_case(matrix, CASE)
     with pytest.raises(ValueError, match="Module split"):
-        run_matrix(root)
+        run_matrix(matrix.parent)
+
+
+@pytest.mark.parametrize("source_matches", [True, False])
+def test_only_exact_source_pinned_closure_split_can_pass_the_full_matrix(matrix, monkeypatch, source_matches):
+    from tools import critical_split_policy as policy
+
+    module, cases = next(iter(policy.REVIEWED_SPLIT_CASES.items()))
+    monkeypatch.setattr(policy, "reviewed_split_source_matches", lambda name: name == module and source_matches)
+    repartition_one_api_case(matrix, sorted(cases)[0])
+    if source_matches:
+        assert set(run_matrix(matrix.parent)) == REQUIRED_CRITICAL
+    else:
+        with pytest.raises(ValueError, match="Module split"):
+            run_matrix(matrix.parent)
+
+
+def test_extra_or_missing_closure_case_disables_split(monkeypatch):
+    from tools import critical_split_policy as policy
+
+    module, cases = next(iter(policy.REVIEWED_SPLIT_CASES.items()))
+    monkeypatch.setattr(policy, "reviewed_split_source_matches", lambda name: name == module)
+    assert policy.approved_split_modules(cases) == {module}
+    assert not policy.approved_split_modules([sorted(cases)[0]])
+    assert not policy.approved_split_modules([*cases, module + "::test_extra"])
 
 
 @pytest.mark.parametrize("section, field, value", [

@@ -58,6 +58,15 @@ def test_focused_workflow_precedes_every_critical_shard():
     assert steps.index(planner) < steps.index(audit)
 
 
+def test_aggregate_sparse_checkout_includes_the_reviewed_split_policy_and_sources():
+    from tools.critical_split_policy import REVIEWED_SPLIT_CASES
+
+    jobs = yaml.load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)["jobs"]
+    checkout, = [step for step in jobs["backend-tests"]["steps"] if step.get("uses", "").startswith("actions/checkout@")]
+    actual = set(checkout["with"]["sparse-checkout"].splitlines())
+    assert {"tools/critical_split_policy.py", *REVIEWED_SPLIT_CASES} <= actual
+
+
 @pytest.mark.parametrize("focused, critical, expected", [
     ("success", "true", 0),
     ("failure", "true", 1),

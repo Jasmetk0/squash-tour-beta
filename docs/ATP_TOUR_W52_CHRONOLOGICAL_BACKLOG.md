@@ -12,6 +12,8 @@ Před další systematickou rešerší a před jakoukoli externí distribucí po
 
 ## 1. Rešerše původních tenisových dat
 
+Souběžná nezávislá kontrola jednotlivých edic má [přehled pokrytí a mapu cílových souborů](coordination/packages/ATP_EARTH_EDITION_AUDIT.md). Přehled nenahrazuje historické profily, soubory otevřených bodů ani schvalování W52; nevyjasněná zdrojová evidence se do veřejného repozitáře nepřenáší.
+
 - Ověř aktuální `buuk`, [AGENTS.md](../AGENTS.md), [stav projektu](../CURRENT_STATE.md), [historickou referenci ATP Tour](ATP_TOUR_1990_2026_REFERENCE_PACKAGES.md) a skutečné commity a soubory aktivních PR. Odvoď inventuru z ročních seznamů, stabilních identit Category/Series a kalendářních výskytů. Současný název stabilního ID sám nedokládá dobový název ani místo.
 - Hlavní chronologická řada začíná sezonou 1990. Dílčí rešerše mohou probíhat souběžně v různých ročnících. Používej [historický registr reálného tenisu](https://github.com/Jasmetk0/squash-tour-beta/pull/1919) jako společný přehled pokrytí a před novou rešerší dohledávej existující zdroje i rozpracované edice. PR mohou mít rozdílné dílčí výstupy pro stejný rok. Před převodem slaď zdrojová tvrzení podle stejného stabilního výskytu a eviduj rozpory.
 - Pro každou edici hledej dobové ATP/ATP Tour podklady, oficiální dokumenty pořadatele, Grand Slamu či ITF a příslušná pravidla. Zaznamenej konkrétní zdroj, vydání nebo stránku, co dokládá, a mezery. Sekundární podklady označ podle jejich skutečné úrovně. Když úplný originál potřebný pro platný produkční profil chybí, zapiš překážku. SHA-256 může pocházet pouze z úplných bajtů dokumentu.

@@ -1949,25 +1949,16 @@ def l5_unchanged_root(self, runtime):
         first = self.receipts[need - base].request.get("command")
         actual = first.get("expected_saved_head") if isinstance(first, dict) else None
         if actual != self.competition_root_saved_head:
-            # First sport may follow a zero-step Fork or exact private Draft
-            # Saves. Both paths prove the reviewed native genesis; arbitrary
-            # Saved aliases/migrations and detached pointers remain invalid.
+            # A native first command may follow a verified administrative
+            # prefix, including Restore to the actual unopened sporting root.
+            # Physical history is not removed and still has to replay exactly.
             if actual is None or "native_creation" not in facts:
                 raise ValueError("Native competition lacks its actual Saved root")
-            chain = runtime.store.authenticated_lineage(runtime.run_id, runtime.pointer_id)
-            anchor = next((i for i, row in enumerate(chain) if row[0] == actual), None)
-            fork_only = (
-                anchor is not None and anchor < len(chain) - 1
-                and chain[-1][0] == self.competition_root_saved_head
-                and chain[-1][2]["kind"] == NATIVE_CREATION
-                and all(h["kind"] == "g2_ledger_fork" and not h["steps"] for _, _, h in chain[anchor:-1])
-            )
-            if not fork_only:
-                from beta_engine.experiment_gen2.edition_drafts import transparent_sporting_root
+            from beta_engine.experiment_gen2.edition_drafts import transparent_sporting_root
 
-                if not transparent_sporting_root(runtime, actual_root=self.competition_root_saved_head,
-                                                 first_saved_head=actual):
-                    raise ValueError("Native competition lacks its actual Saved root")
+            if not transparent_sporting_root(runtime, actual_root=self.competition_root_saved_head,
+                                             first_saved_head=actual):
+                raise ValueError("Native competition lacks its actual Saved root")
     return self
 
 

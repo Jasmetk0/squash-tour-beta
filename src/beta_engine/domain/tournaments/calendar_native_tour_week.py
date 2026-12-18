@@ -265,6 +265,7 @@ def prepare_native_tour_week(
         seed=command["seed"],
         policy=effective_policy(state, checkpoint.week).development,
         played_counts=counts,
+        weekly_rng=getattr(world, "weekly_rng", None),
     )
     successor = append_native_sporting_week(
         checkpoint,

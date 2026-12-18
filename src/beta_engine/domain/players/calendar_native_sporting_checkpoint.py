@@ -140,7 +140,7 @@ def append_native_sporting_week(previous, advance, *, lifecycle_fingerprint,
 
 
 def verify_native_sporting_checkpoint(state, *, lifecycle, health, source,
-                                      world_package_id, knockout, policy_for_week):
+                                      world_package_id, knockout, policy_for_week, weekly_rng=None):
     """Replay an already authenticated root against complete Signed inputs.
 
     This version deliberately supports natural weekly evolution only after the
@@ -188,6 +188,7 @@ def verify_native_sporting_checkpoint(state, *, lifecycle, health, source,
         rebuilt = project_native_sporting_birth_advance(
             checkpoint=expected, predecessor=predecessor, birth_event=event,
             seed=stored.seed, policy=policy_for_week(expected.week), played_counts=counts,
+            weekly_rng=weekly_rng,
         )
         if rebuilt != stored:
             raise ValueError("Native sporting week differs from genuine source and completed-week development")

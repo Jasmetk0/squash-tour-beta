@@ -56,6 +56,7 @@ FAX_SETUP_FOUR_OPENING_FRAME = "g2_l5_fax_setup_four_opening_frame"
 FAX_SETUP_OPENING_FRAME = "g2_l5_fax_setup_opening_frame"
 FAX_W1_PILOT_SAVE = "g2_l5_fax_w1_pilot_save"
 FAX_FOUR_W1_PILOT_SAVE = "g2_l5_fax_four_w1_pilot_save"
+FAX_FOUR_W1_COMPLETION_SAVE = "g2_l5_fax_four_w1_completion_save"
 FAX_W1_COMPLETION_SAVE = "g2_l5_fax_w1_completion_save"
 FAX_W2_PUBLICATION_SAVE = "g2_l5_fax_w2_publication_save"
 # Structural cap before replay; the experimental reducer derives the much
@@ -66,7 +67,7 @@ FAX_SETUP_CHILDREN = (
     FAX_SETUP_FOUR_PRESTART_HISTORY, FAX_SETUP_FOUR_PRESTART_ENTRY, FAX_SETUP_PRESTART_ENTRY, FAX_SETUP_FOUR_PRESTART_DRAW, FAX_SETUP_PRESTART_DRAW, FAX_SETUP_FRESH_HEALTH, FAX_SETUP_OPENING_FRAME, FAX_W1_PILOT_SAVE,
     FAX_W1_COMPLETION_SAVE, FAX_W2_PUBLICATION_SAVE,
     FAX_SETUP_FOUR_FRESH_HEALTH, FAX_SETUP_FOUR_OPENING_FRAME,
-    FAX_FOUR_W1_PILOT_SAVE,
+    FAX_FOUR_W1_PILOT_SAVE, FAX_FOUR_W1_COMPLETION_SAVE,
 )
 ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION)
 NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA, FAX_SETUP_SCHEMA)
@@ -374,11 +375,25 @@ class L5Store:
             if header["kind"] == FAX_FOUR_W1_PILOT_SAVE and (
                 header["sequence"] not in (10, 11, 12, 13)
                 or len(header["steps"]) != 1
-                or (child is not None and (
-                    header["sequence"] == 13 or child["kind"] != FAX_FOUR_W1_PILOT_SAVE
+                or (child is not None and child["kind"] != (
+                    FAX_FOUR_W1_COMPLETION_SAVE if header["sequence"] == 13 else FAX_FOUR_W1_PILOT_SAVE
                 ))
             ):
                 raise G2IntegrityError("Four-Edition W1 requires exactly four bounded Saved steps")
+            if header["kind"] == FAX_FOUR_W1_COMPLETION_SAVE and (
+                not 14 <= header["sequence"] <= 22
+                or len(header["steps"]) != 1
+                or (child is not None and (
+                    header["sequence"] == 22 or child["kind"] != FAX_FOUR_W1_COMPLETION_SAVE
+                ))
+            ):
+                raise G2IntegrityError("Four-Edition W1 completion requires one bounded Saved step")
+            if child is not None and child["kind"] == FAX_FOUR_W1_COMPLETION_SAVE and (
+                header["kind"] != (
+                    FAX_FOUR_W1_PILOT_SAVE if child["sequence"] == 14 else FAX_FOUR_W1_COMPLETION_SAVE
+                )
+            ):
+                raise G2IntegrityError("Four-Edition W1 completion requires the true first-slot ancestor")
             if child is not None and child["kind"] == FAX_FOUR_W1_PILOT_SAVE and (
                 header["kind"] != (
                     FAX_SETUP_FOUR_OPENING_FRAME

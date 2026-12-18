@@ -241,6 +241,7 @@ def _check_fax_pilot_blobs(store, header, *, publication=False):
 
 def _open_verified_fax_w1_pilot(
     store, run_id, branch_id, expected_head, *, completion=False, publication=False, four=False,
+    four_completion=False,
 ):
     """Replay the actual current pointer from its stage-nine authority, without an anchor."""
     from beta_engine.experiment_gen2.fax_neutral_setup import (
@@ -248,6 +249,7 @@ def _open_verified_fax_w1_pilot(
         _require_pinned_head,
     )
     from beta_engine.experiment_gen2.l5store import (
+        FAX_FOUR_W1_COMPLETION_SAVE,
         FAX_FOUR_W1_PILOT_SAVE,
         FAX_SETUP_FOUR_OPENING_FRAME,
         FAX_SETUP_OPENING_FRAME,
@@ -264,12 +266,12 @@ def _open_verified_fax_w1_pilot(
         FaxW2PublicationRuntime,
     )
 
-    if four and (completion or publication):
-        raise G2IntegrityError("Four-Edition W1 supports its first slot only")
+    if (four and (completion or publication)) or (four_completion and not four):
+        raise G2IntegrityError("Mixed experimental FAX run modes are not supported")
 
     def required_kind(sequence):
         if four:
-            return FAX_FOUR_W1_PILOT_SAVE
+            return FAX_FOUR_W1_COMPLETION_SAVE if four_completion and sequence > 13 else FAX_FOUR_W1_PILOT_SAVE
         if publication and sequence == 22:
             return FAX_W2_PUBLICATION_SAVE
         return FAX_W1_PILOT_SAVE if sequence <= 12 else FAX_W1_COMPLETION_SAVE
@@ -283,9 +285,13 @@ def _open_verified_fax_w1_pilot(
     try:
         chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
         if four:
+            from beta_engine.experiment_gen2.fax_four_w1_completion import FINAL_SEQUENCE
             from beta_engine.experiment_gen2.fax_four_w1_pilot_policy import FIRST_SLOT_SEQUENCE
 
-            permitted = 9 <= len(chain) <= FIRST_SLOT_SEQUENCE
+            if four_completion:
+                permitted = FIRST_SLOT_SEQUENCE <= len(chain) <= FINAL_SEQUENCE
+            else:
+                permitted = 9 <= len(chain) <= FIRST_SLOT_SEQUENCE
         elif publication:
             permitted = len(chain) in (21, 22)
         elif completion:
@@ -311,7 +317,12 @@ def _open_verified_fax_w1_pilot(
         if four:
             from beta_engine.experiment_gen2.fax_four_w1_first_play import FaxFourW1PilotRuntime
 
-            runtime_type = FaxFourW1PilotRuntime
+            if four_completion:
+                from beta_engine.experiment_gen2.fax_four_w1_continue import FaxFourW1CompletionRuntime
+
+                runtime_type = FaxFourW1CompletionRuntime
+            else:
+                runtime_type = FaxFourW1PilotRuntime
         rt = runtime_type(store, run_id, branch_id)
         if four:
             # One actually authenticated newest-first chain in the current
@@ -351,6 +362,10 @@ def _open_verified_fax_w1_pilot(
                 from beta_engine.experiment_gen2 import k27
 
                 k27.audit_history(rt)
+        if four_completion and rt.header["sequence"] == FINAL_SEQUENCE:
+            from beta_engine.experiment_gen2.fax_four_w1_completion import require_complete_four_w1
+
+            require_complete_four_w1(rt, frozen=rt._frozen_four_w2_edition)
         if publication and rt.header["sequence"] == 21:
             from beta_engine.experiment_gen2.fax_w2_publication import (
                 _require_terminal_pair,
@@ -380,6 +395,24 @@ def audit_fax_w1_pilot(store, run_id, branch_id, *, expected_head):
 def audit_fax_four_w1_first_slot(store, run_id, branch_id, *, expected_head):
     """Independently replay only the reviewed four-Edition W1 first slot."""
     rt = _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head, four=True)
+    try:
+        return {
+            "started_at": rt._fax_review_heads[0][0],
+            "head": rt.head_id,
+            "root": rt.head_root,
+            "setup_revisions": 9,
+            "steps": rt.header["sequence"] - 9,
+            "anchor": "not-used",
+        }
+    finally:
+        rt.close()
+
+
+def audit_fax_four_w1_completion(store, run_id, branch_id, *, expected_head):
+    """Independently replay the exact four-Edition W1, stopping before W2."""
+    rt = _open_verified_fax_w1_pilot(
+        store, run_id, branch_id, expected_head, four=True, four_completion=True,
+    )
     try:
         return {
             "started_at": rt._fax_review_heads[0][0],

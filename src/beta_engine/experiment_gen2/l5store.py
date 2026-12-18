@@ -46,6 +46,8 @@ FAX_SETUP_PACKAGES = "g2_l5_fax_setup_packages"
 FAX_SETUP_POPULATION = "g2_l5_fax_setup_population"
 FAX_SETUP_PRESTART_HISTORY = "g2_l5_fax_setup_prestart_history"
 FAX_SETUP_PRESTART_ENTRY = "g2_l5_fax_setup_prestart_entry"
+FAX_SETUP_PRESTART_DRAW = "g2_l5_fax_setup_prestart_draw"
+FAX_SETUP_FRESH_HEALTH = "g2_l5_fax_setup_fresh_health"
 ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION)
 NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA, FAX_SETUP_SCHEMA)
 NATIVE_FORK_AUTHORITY = "g2.l5.native_fork.v1"
@@ -328,11 +330,11 @@ class L5Store:
             if is_native_fork_header(header):
                 raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
             if header.get("payload_schema_version") == FAX_SETUP_SCHEMA and (
-                header["kind"] not in (FAX_SETUP_CREATION, FAX_SETUP_SOURCES, FAX_SETUP_PACKAGES, FAX_SETUP_POPULATION, FAX_SETUP_PRESTART_HISTORY, FAX_SETUP_PRESTART_ENTRY)
+                header["kind"] not in (FAX_SETUP_CREATION, FAX_SETUP_SOURCES, FAX_SETUP_PACKAGES, FAX_SETUP_POPULATION, FAX_SETUP_PRESTART_HISTORY, FAX_SETUP_PRESTART_ENTRY, FAX_SETUP_PRESTART_DRAW, FAX_SETUP_FRESH_HEALTH)
                 or header["branch_id"] != branch_id
             ):
                 raise G2IntegrityError("Unsupported native FAX setup history")
-            if (header["kind"] in (FAX_SETUP_SOURCES, FAX_SETUP_PACKAGES, FAX_SETUP_POPULATION, FAX_SETUP_PRESTART_HISTORY, FAX_SETUP_PRESTART_ENTRY)
+            if (header["kind"] in (FAX_SETUP_SOURCES, FAX_SETUP_PACKAGES, FAX_SETUP_POPULATION, FAX_SETUP_PRESTART_HISTORY, FAX_SETUP_PRESTART_ENTRY, FAX_SETUP_PRESTART_DRAW, FAX_SETUP_FRESH_HEALTH)
                     and header.get("payload_schema_version") != FAX_SETUP_SCHEMA):
                 raise G2IntegrityError("Invalid native FAX source admission schema")
             owner = header.get("sporting_branch_id", header["branch_id"])

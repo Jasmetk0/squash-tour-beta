@@ -225,3 +225,46 @@ verification accepted each final projection and the source bytes were
 unchanged. The focused generated sixth setup and 38 existing Entry lineage
 tests passed. This does not claim that the old and new Run give the same
 player decisions across different owners.
+
+## Seventh and eighth revisions: reviewed Draw Package and fresh W1 Health
+
+The exact complete Saved Entry authority now explicitly previews and writes
+only the reviewed opening Draw Package. Its reviewed fingerprint binds the
+canonical predecessor/root and exact gapless setup allocator high-water.
+The existing strict Draw builder reproduces the original sporting geometry;
+previously installed or changed sources, a foreign/stale head or incomplete
+Entry are refused. Earlier Package rows including locally edited Calendar
+bindings remain unchanged. This appends data; it does not execute Wild Cards,
+adopt a Draw into a live Tour, schedule a match or make a Run playable.
+
+The next explicit Preview/Confirm accepts only that exact reviewed Draw and
+the owned W1 InitialWorld/Lifecycle. It uses the stock fresh Health request
+and baseline serialization. Only `player_health_state` is added: sorted
+player IDs with no injury, consequences, training, or match effects. No
+existing records or defaults are overwritten. Each phase independently
+replays prior Saved authority and its own exact components/receipt.
+
+Independent actual opened test fixture: the new Draw stage appended **six
+rows, 1,745 to 1,751 entities**, changed only Package state, preserved all
+six prior revisions and passed a fresh no-ORM full replay (77.89 s). Then
+Health initialized **1,000 identity-only profiles**, preserved all seven
+prior revisions and passed a separate fresh no-ORM full replay (83.60 s).
+Times cover Preview/Confirm plus complete replay, not an isolated operation
+or a speedup. Input copies and fresh readbacks were byte-identical across
+checks. Neither proof runs a game.
+
+On the independent older signed stock Draw pair the same append recipe
+matched the entire Package component: **1,737 to 1,743**, prior Calendar
+and all existing rows exact. Five explicit source/owner/allocator/duplicate
+or missing-Entry controls rejected invalid proposals. A separate generated
+SQLite stage-seven test passed including stale/foreign/fork/Draft/review,
+rehashed Package substitution, and fresh no-ORM replay (149.37 s). Its
+reviewed test geometry, reserved Wild Cards and physical-round test points
+were completed in the fixture only; no runtime validation was relaxed.
+
+The compact Health witness passed in split checks: a real eighth SQLite Save,
+strict wire-JSON reading of all 1,000 identities, a new-interpreter no-ORM
+replay, and refusal of a rehashed record with its Health component missing.
+A complete rerun of the compact test after correcting its fixture/JSON read
+was in progress at this checkpoint. The independent reviewed test-source
+Health proof above already passed on unchanged engine code.

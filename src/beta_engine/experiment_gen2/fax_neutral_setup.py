@@ -34,8 +34,10 @@ from beta_engine.domain.saved_run_package_component import (
 )
 from beta_engine.experiment_gen2.l5store import (
     FAX_SETUP_CREATION,
+    FAX_SETUP_FRESH_HEALTH,
     FAX_SETUP_PACKAGES,
     FAX_SETUP_POPULATION,
+    FAX_SETUP_PRESTART_DRAW,
     FAX_SETUP_PRESTART_ENTRY,
     FAX_SETUP_PRESTART_HISTORY,
     FAX_SETUP_SCHEMA,
@@ -628,10 +630,218 @@ def confirm_reviewed_prestart_entry(
         return audit_setup(store, run_id, branch_id, expected_head=(head, root))
 
 
+def _draw_projection(origin, parent, entry, population, evidence):
+    from beta_engine.application.fax_prestart_draw_proposal import (
+        propose_fax_prestart_draw,
+    )
+    from beta_engine.domain.run_packages import canonical_hash
+
+    scope = {"run_id": origin["run_id"], "branch_id": origin["branch_id"]}
+    clock = RunCalendar.from_metadata(origin["time_frame"])
+    payload = {
+        "run": {
+            "run_id": scope["run_id"],
+            "display_name": origin["display_name"],
+            "status": origin["run_status"],
+            "viewer_branch_id": origin["viewer_branch_id"],
+            "run_calendar": origin["time_frame"],
+            "timeline_start_season": clock.start_year,
+            "timeline_end_season": clock.start_year + clock.season_count - 1,
+        },
+        "branch": {
+            "branch_id": scope["branch_id"],
+            "display_name": origin["branch_display_name"],
+            "status": origin["branch_status"],
+            "forked_from_branch_id": None,
+            "forked_from_saved_revision_id": None,
+        },
+        "content": {**population, **evidence},
+    }
+    # This prefix has no forks, edits of local IDs, deletions or other allocator.
+    # Derive the high-water from the authenticated applied source versions;
+    # the proposal independently verifies row count and contiguous local IDs.
+    versions = evidence[RUN_PACKAGE_COMPONENT_KEY]["state"]["package_versions"]
+    high_water = sum(len(version["applied_entity_ids"]) for version in versions)
+    input_fp = canonical_hash(payload)
+    proposal = propose_fax_prestart_draw(
+        payload,
+        **scope,
+        expected_payload_fingerprint=input_fp,
+        expected_last_allocated_id=high_water,
+    )
+    output = proposal.package_component()
+    output_digest = digest_text(u_text(output))
+    review = {
+        "schema": "fax_setup_prestart_draw_review.v1",
+        **scope,
+        "parent": list(parent),
+        "entry_step": entry["steps"][0],
+        "source_payload_fingerprint": input_fp,
+        "expected_last_allocated_id": high_water,
+        "draw_source_fingerprint": proposal.document.source_fingerprint,
+        "draw_entities": len(proposal.document.entities),
+        RUN_PACKAGE_COMPONENT_KEY: output_digest,
+    }
+    receipt = {
+        "command": "confirm_reviewed_prestart_draw.v1",
+        "review": review,
+        "review_fingerprint": digest_text(u_text(review)),
+    }
+    receipt_digest = digest_text(u_text(receipt))
+    summary = {"phase": "reviewed_prestart_draw_confirmed", "activation": _NO_PLAY}
+    header = {
+        **entry,
+        "revision_id": f"saved-revision-{receipt_digest[:32]}",
+        "sequence": 7,
+        "parent_revision_id": parent[0],
+        "parent_root": parent[1],
+        "kind": FAX_SETUP_PRESTART_DRAW,
+        "components": {**entry["components"], RUN_PACKAGE_COMPONENT_KEY: output_digest},
+        "steps": [receipt_digest],
+        "summary": digest_text(u_text(summary)),
+        "change_summary": {
+            "kind": FAX_SETUP_PRESTART_DRAW,
+            _ORIGIN: entry["top"][_ORIGIN],
+            "prestart_draw": receipt_digest,
+        },
+    }
+    return header, summary, receipt, output
+
+
+def _reviewed_draw(store, run_id, branch_id, expected_head):
+    from beta_engine.domain.tournaments.saved_application_validation_slots import (
+        APPLICATION_VALIDATION_SLOT_COMPONENT_KEY,
+    )
+    from beta_engine.domain.tournaments.saved_run_entry_decision_slots import (
+        RUN_ENTRY_DECISION_SLOT_COMPONENT_KEY,
+    )
+    from beta_engine.domain.tournaments.saved_tournament_application_submissions import (
+        TOURNAMENT_APPLICATION_SUBMISSION_COMPONENT_KEY,
+    )
+
+    _require_pinned_head(expected_head)
+    owned = audit_setup(store, run_id, branch_id, expected_head=expected_head)
+    if owned["steps"] != 5:
+        raise G2ConflictError(
+            "Reviewed FAX Draw requires the completed prestart Entry Saved child"
+        )
+    entry = store.read_header(run_id, *expected_head)
+    population = {
+        key: _json_blob(store, entry["components"][key])
+        for key in ("initial_world", "player_lifecycle")
+    }
+    evidence = {
+        key: _json_blob(store, entry["components"][key])
+        for key in (
+            RUN_PACKAGE_COMPONENT_KEY,
+            APPLICATION_VALIDATION_SLOT_COMPONENT_KEY,
+            RUN_ENTRY_DECISION_SLOT_COMPONENT_KEY,
+            TOURNAMENT_APPLICATION_SUBMISSION_COMPONENT_KEY,
+        )
+    }
+    return _draw_projection(owned["origin"], expected_head, entry, population, evidence)
+
+
+def preview_reviewed_prestart_draw(store, *, run_id, branch_id, expected_head):
+    """Review the exact W1 Draw Package; do not Save or activate it."""
+    _, _, receipt, _ = _reviewed_draw(store, run_id, branch_id, expected_head)
+    return {**receipt["review"], "review_fingerprint": receipt["review_fingerprint"]}
+
+
+def confirm_reviewed_prestart_draw(
+    store, *, run_id, branch_id, expected_head, expected_review_fingerprint
+):
+    """Save only the exact reviewed Draw Package in a new setup revision."""
+    header, summary, receipt, component = _reviewed_draw(
+        store, run_id, branch_id, expected_head
+    )
+    if expected_review_fingerprint != receipt["review_fingerprint"]:
+        raise G2ConflictError("Reviewed FAX Draw evidence changed")
+    with _write(store):
+        audit_setup(store, run_id, branch_id, expected_head=expected_head)
+        for value in (summary, receipt, component):
+            store.put_blob(u_text(value))
+        head, root = header["revision_id"], store.put_revision(header)
+        store.move_branch(run_id, branch_id, head, root, expected=expected_head)
+        return audit_setup(store, run_id, branch_id, expected_head=(head, root))
+
+
+def _health_projection(origin, parent, draw, population):
+    from beta_engine.experiment_gen2.fax_setup_health import HEALTH, prepare_health
+
+    component, receipt = prepare_health(origin, parent, draw, population)
+    receipt_digest = digest_text(u_text(receipt))
+    summary = {"phase": "fresh_opening_health_confirmed", "activation": _NO_PLAY}
+    header = {
+        **draw,
+        "revision_id": f"saved-revision-{receipt_digest[:32]}",
+        "sequence": 8,
+        "parent_revision_id": parent[0],
+        "parent_root": parent[1],
+        "kind": FAX_SETUP_FRESH_HEALTH,
+        "components": {**draw["components"], HEALTH: receipt["review"][HEALTH]},
+        "steps": [receipt_digest],
+        "summary": digest_text(u_text(summary)),
+        "change_summary": {
+            "kind": FAX_SETUP_FRESH_HEALTH,
+            _ORIGIN: draw["top"][_ORIGIN],
+            "fresh_opening_health": receipt_digest,
+        },
+    }
+    return header, summary, receipt, component
+
+
+def _reviewed_health(store, run_id, branch_id, expected_head):
+    _require_pinned_head(expected_head)
+    owned = audit_setup(store, run_id, branch_id, expected_head=expected_head)
+    if owned["steps"] != 6:
+        raise G2ConflictError(
+            "Fresh FAX Health requires the reviewed prestart Draw Saved child"
+        )
+    draw = store.read_header(run_id, *expected_head)
+    population = {
+        key: _json_blob(store, draw["components"][key])
+        for key in ("initial_world", "player_lifecycle")
+    }
+    return _health_projection(owned["origin"], expected_head, draw, population)
+
+
+def preview_fresh_opening_health(store, *, run_id, branch_id, expected_head):
+    """Preview identity-only Health for the exact reviewed Draw and nothing else."""
+    _, _, receipt, _ = _reviewed_health(store, run_id, branch_id, expected_head)
+    return {**receipt["review"], "review_fingerprint": receipt["review_fingerprint"]}
+
+
+def confirm_fresh_opening_health(
+    store,
+    *,
+    run_id,
+    branch_id,
+    expected_head,
+    expected_review_fingerprint,
+):
+    """Atomically save the baseline only; this does not authorize sporting activation."""
+    header, summary, receipt, component = _reviewed_health(
+        store,
+        run_id,
+        branch_id,
+        expected_head,
+    )
+    if expected_review_fingerprint != receipt["review_fingerprint"]:
+        raise G2ConflictError("Fresh FAX Health evidence changed")
+    with _write(store):
+        audit_setup(store, run_id, branch_id, expected_head=expected_head)
+        for value in (summary, receipt, component):
+            store.put_blob(u_text(value))
+        head, root = header["revision_id"], store.put_revision(header)
+        store.move_branch(run_id, branch_id, head, root, expected=expected_head)
+        return audit_setup(store, run_id, branch_id, expected_head=(head, root))
+
+
 def audit_setup(store, run_id, branch_id, *, expected_head=None):
     """Independently replay every setup revision without adapters or a sporting runtime."""
     chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
-    if len(chain) not in (1, 2, 3, 4, 5, 6):
+    if len(chain) not in (1, 2, 3, 4, 5, 6, 7, 8):
         raise G2IntegrityError("Unsupported FAX setup revision sequence")
     if store.db.execute(
         "SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (branch_id,)
@@ -748,7 +958,8 @@ def audit_setup(store, run_id, branch_id, *, expected_head=None):
                 raise G2IntegrityError(
                     "Native FAX prestart History installation differs from replay"
                 )
-        if len(chain) == 6:
+        if len(chain) >= 6:
+            entry_id, entry_root, entry = chain[-6]
             expected, summary, receipt, evidence = _entry_projection(
                 origin,
                 (history_id, history_root),
@@ -757,15 +968,47 @@ def audit_setup(store, run_id, branch_id, *, expected_head=None):
                 components["player_lifecycle"],
             )
             if (
-                active != expected
-                or _json_blob(store, active["steps"][0]) != receipt
-                or _json_blob(store, active["summary"]) != summary
+                entry != expected
+                or _json_blob(store, entry["steps"][0]) != receipt
+                or _json_blob(store, entry["summary"]) != summary
                 or any(
-                    u_text(_json_blob(store, active["components"][key])) != u_text(body)
+                    u_text(_json_blob(store, entry["components"][key])) != u_text(body)
                     for key, body in evidence.items()
                 )
             ):
                 raise G2IntegrityError("Native FAX prestart Entry differs from replay")
+        if len(chain) >= 7:
+            draw_id, draw_root, draw = chain[-7]
+            expected, summary, receipt, component = _draw_projection(
+                origin, (entry_id, entry_root), entry, components, evidence
+            )
+            if (
+                draw != expected
+                or _json_blob(store, draw["steps"][0]) != receipt
+                or _json_blob(store, draw["summary"]) != summary
+                or u_text(
+                    _json_blob(store, draw["components"][RUN_PACKAGE_COMPONENT_KEY])
+                )
+                != u_text(component)
+            ):
+                raise G2IntegrityError("Native FAX prestart Draw differs from replay")
+        if len(chain) == 8:
+            from beta_engine.experiment_gen2.fax_setup_health import HEALTH
+
+            expected, summary, receipt, component = _health_projection(
+                origin,
+                (draw_id, draw_root),
+                draw,
+                components,
+            )
+            if (
+                active != expected
+                or _json_blob(store, active["steps"][0]) != receipt
+                or _json_blob(store, active["summary"]) != summary
+                or u_text(_json_blob(store, active["components"][HEALTH]))
+                != u_text(component)
+            ):
+                raise G2IntegrityError("Native FAX opening Health differs from replay")
         if store.branch_head(run_id, branch_id) != (head, root):
             raise G2ConflictError("Saved FAX setup moved during audit")
         return {

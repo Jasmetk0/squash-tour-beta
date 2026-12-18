@@ -10,6 +10,27 @@ from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 
 
+class CalendarInitialHealthRequest(FrozenInput):
+    command_id: str = Field(min_length=1, max_length=128)
+    expected_saved_head: str = Field(min_length=1)
+    expected_draft_version: int = Field(ge=0)
+    expected_population_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    initialization_policy: Literal["fresh_without_history.v1"] = (
+        "fresh_without_history.v1"
+    )
+    audit_label: str = Field(min_length=1, max_length=160)
+    audit_reason: str = Field(min_length=1, max_length=1000)
+
+    def fingerprint(self, run_id, branch_id):
+        return canonical_hash(
+            {
+                "run_id": run_id,
+                "branch_id": branch_id,
+                "request": self.model_dump(mode="json"),
+            }
+        )
+
+
 class CalendarInitialHealthState(FrozenInput):
     schema_version: Literal["calendar_initial_health_state.v1"] = (
         "calendar_initial_health_state.v1"

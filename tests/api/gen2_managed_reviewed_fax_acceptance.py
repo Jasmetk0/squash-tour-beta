@@ -15,7 +15,13 @@ from beta_engine.experiment_gen2.fax_admin_review import FaxW3AdminReview
 from beta_engine.experiment_gen2.reviewed_fax_managed import PROFILE
 from tests.api.test_saved_revision_history_api import _free_port
 from tests.support.gen2_http import save_request
-from tests.support.gen2_managed import LoopbackClient, call, route
+from tests.support.gen2_managed import (
+    LoopbackClient,
+    call,
+    create,
+    route,
+    serve_managed,
+)
 from tools.audit_gen2_fax_saved_pilot import _closed_digest
 
 
@@ -73,7 +79,7 @@ def serve(root, review, name, *, source=None, sha256=None):
                 process.wait(timeout=20)
 
 
-def _step(client, url, current, name, *, number):
+def _step(client, url, current, name, *, number, blocked_switch=None):
     view, token = current.json(), current.headers[SNAPSHOT]
     command = {
         "command_id": name,
@@ -103,6 +109,12 @@ def _step(client, url, current, name, *, number):
     )
     draft = call(client, "GET", url, 200)
     assert not draft.json()["saved"]
+    if blocked_switch is not None:
+        switch = call(client, "GET", blocked_switch, 409)
+        assert "Save the current reviewed FAX draft" in switch.json()["detail"]
+        still_live = call(client, "GET", url, 200)
+        assert still_live.headers[SNAPSHOT] == draft.headers[SNAPSHOT]
+
     call(
         client,
         "POST",
@@ -161,7 +173,13 @@ def run(root, review_file, name, source, sha256):
             route({**registered, "branch_id": "foreign"}, "calendar-tour"),
             404,
         )
-        first, future = _step(client, url, initial, "managed-fax-first", number=1)
+        empty = create(
+            client, "Independent empty career", "manual-v1", "managed-fax-unrelated"
+        )
+        other = route(empty, "standalone-match")
+        first, future = _step(
+            client, url, initial, "managed-fax-first", number=1, blocked_switch=other
+        )
 
     with serve(root, review_file, name) as client:
         cold = call(client, "GET", url, 200)
@@ -198,6 +216,10 @@ def run(root, review_file, name, source, sha256):
         assert not set(extra["match_ids"]) & set(second["match_ids"])
         assert last["parent_revision_id"] == redo["revision_id"]
         call(client, "GET", restore + "/restore-preflight", 409)
+    with serve_managed(root) as (client, _, __):
+        assert call(client, "GET", "/admin/gen2/runs", 200).json()["runs"] == [empty]
+        call(client, "GET", url, 404)
+        call(client, "GET", other, 200)
     assert _closed_digest(source) == sha256
     return {
         "seconds": round(time.monotonic() - start, 3),

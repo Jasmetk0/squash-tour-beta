@@ -74,6 +74,10 @@ _REVIEWED_FAX_ROUTES = re.compile(
 )
 
 
+class _ReviewedFaxDraftPending(Exception):
+    """Keep the live writer available until the operator explicitly Saves."""
+
+
 class CreatePreview(BaseModel):
     model_config = ConfigDict(extra="forbid")
     display_name: str = Field(strict=True, min_length=1, max_length=RUN_DISPLAY_NAME_MAX_LENGTH)
@@ -146,12 +150,15 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
 
     registry = ManagedRegistry(root, initialize=initialize, inspect=inspect)
 
+    def exposed(run):
+        return run.package_key != _REVIEWED_FAX or (
+            reviewed_fax is not None and (run.run_id, run.branch_id, run.display_name) == (
+                reviewed_fax.review.run_id, reviewed_fax.review.branch_id, reviewed_fax.display_name,
+            )
+        )
+
     def exposed_runs():
-        return tuple(run for run in registry.list_runs() if run.package_key != _REVIEWED_FAX
-                     or (reviewed_fax is not None
-                         and (run.run_id, run.branch_id, run.display_name) == (
-                             reviewed_fax.review.run_id, reviewed_fax.review.branch_id, reviewed_fax.display_name,
-                         )))
+        return tuple(run for run in registry.list_runs() if exposed(run))
 
     @asynccontextmanager
     async def lifespan(app):
@@ -172,7 +179,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
             if reviewed_fax is not None and any(
                 run.package_key == _REVIEWED_FAX for run in exposed_runs()
             ):
-                opened = registry.open(reviewed_fax.review.run_id, reviewed_fax.review.branch_id)
+                opened = registry.open(reviewed_fax.review.run_id, reviewed_fax.review.branch_id, exposed=exposed)
                 # Full pilot replay may exceed the normal request deadline.
                 # Complete it before health goes ready, without changing that deadline.
                 await _activate(opened, opened.run.run_id, opened.run.branch_id, tour=True)
@@ -286,7 +293,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         primary = next((run for run in exposed_runs() if run.run_id == run_id), None)
         if primary is None:
             raise ManagedNotFoundError("Managed career not found")
-        return registry.open(run_id, primary.branch_id)
+        return registry.open(run_id, primary.branch_id, exposed=exposed)
 
     @app.get("/viewer/gen2/runs/{run_id}/entries")
     @app.get("/viewer/gen2/runs/{run_id}/ranking")
@@ -347,7 +354,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
 
     def _open_branch(run_id, branch_id, tour):
         try:
-            return registry.open(run_id, branch_id)
+            return registry.open(run_id, branch_id, exposed=exposed)
         except ManagedNotFoundError:
             opened = _open_primary(run_id)
             if opened.run.package_key == _REVIEWED_FAX or bool(opened.run.package_key) != bool(tour):
@@ -366,7 +373,13 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
 
     async def _activate(opened, run_id, branch_id, *, tour):
         key = (run_id, branch_id, opened.file_identity)
-        if app.state.active is None or app.state.active[0] != key:
+        active = app.state.active
+        if active is not None and active[0] != key and reviewed_fax is not None:
+            current_key, current_child, _ = active
+            if (current_key[:2] == (reviewed_fax.review.run_id, reviewed_fax.review.branch_id)
+                    and current_child.state.gen2.pending):
+                raise _ReviewedFaxDraftPending("Save the current reviewed FAX draft before switching careers")
+        if active is None or active[0] != key:
             app.state.active = None
             await app.state.lifespan.aclose()
             if opened.run.package_key == _REVIEWED_FAX:
@@ -503,6 +516,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                             scope, receive, send)
             except ManagedNotFoundError:
                 return await Response(status_code=404)(scope, receive, send)
+            except _ReviewedFaxDraftPending as exc:
+                return await JSONResponse({"detail": str(exc)}, status_code=409)(scope, receive, send)
             except G2ConflictError:
                 # The existing runtime CAS detects a changed external position.
                 # Retire the cached connection, never replay a write here.

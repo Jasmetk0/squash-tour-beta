@@ -66,9 +66,13 @@ def test_measured_session_seeds_share_a_runner_without_combining_unrelated_modul
     measured = {path: (1, 80 if path in "abcd" else 190) for path in modules}
     loads = []
     plan = assign_modules(modules, 3, measured=measured, consumers=groups, estimated_loads=loads)
-    assert plan == (set("abcd"), {"x"}, {"y"})
+    assert {frozenset(group) for group in plan} == {frozenset("abcd"), frozenset("x"), frozenset("y")}
     from tools.run_pr_critical_shard import SHARED_SETUP_SECONDS
-    assert loads == pytest.approx([320 - 3 * SHARED_SETUP_SECONDS["storage_fault_seed"], 190, 190])
+    by_group = dict(zip(map(frozenset, plan), loads, strict=True))
+    assert by_group == pytest.approx({
+        frozenset("abcd"): 320 - 3 * SHARED_SETUP_SECONDS["storage_fault_seed"],
+        frozenset("x"): 190, frozenset("y"): 190,
+    })
     assert plan == assign_modules(
         Counter("yxdcba"), 3, measured=measured, consumers=shared_consumers(reversed(items)),
     )

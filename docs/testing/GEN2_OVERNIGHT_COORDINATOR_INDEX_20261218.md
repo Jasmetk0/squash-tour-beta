@@ -54,3 +54,19 @@ mixed-geometry mid-W4 cold restart. The runtime tree is unchanged, so
 separate signed history/browser milestones remain on their original exact
 source, not re-executed by this step. Both new HTTP tests and Git whitespace
 lint are clean; seven pre-existing fixture style diagnostics were unchanged.
+
+### Later independent Admin and cold-dedicated proofs
+
+- [Actual loopback Fetch comparison](https://github.com/Jasmetk0/squash-tour-beta/commit/0eb06719e250514781b01758def1d58b97cb2c42):
+  two Chromium ABBA blocks, W18 1,000 players, 21.43→1.25 MB and
+  5.56→3.76 s through JSON (median). Startup (~65 s) is excluded.
+- [Explicit read-only Managed pilot](https://github.com/Jasmetk0/squash-tour-beta/commit/5888676bc90170ef6266c47b1d9e253aa1c918fd):
+  lazy-loaded open only on exact verified scope and explicit selector;
+  44 targeted tests, production build and real Chromium on a copy of a
+  signed generated Fork. No commands/fallback or default change.
+- [Cold-dedicated C++ CLI/worktree](https://github.com/Jasmetk0/squash-tour-beta/commit/a80a18c412448a53f0920d93a57dcc588ff33f8a):
+  diagnostic cold W18 62.47→58.34 s, peak +~12 MiB, and 126 exact
+  checkpoint-event byte comparisons in the actual opt-in factory. A
+  separate small W4 off/verify pair matched four real played matches,
+  receipts, the Saved sporting fingerprints and 11/11 independent replay
+  in both arms. No shared/default/Managed writer adopted.

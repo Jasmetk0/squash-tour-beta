@@ -1,0 +1,53 @@
+name: Phase 13 provisional FAX reference points v1
+on:
+  push:
+    branches:
+      - 'verify/phase13-fax-reference-points-v1-20261218'
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONPATH: src:.
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: .github/requirements/fast-ci-linux.lock.txt
+      - name: Install locked CI dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          python tools/check_fast_ci_python_lock.py
+      - name: Verify the exact profile, original default, and real Admin review
+        run: |
+          GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest -q -o addopts= --maxfail=1 \
+            tests/tools/test_fax_native_playability.py \
+            tests/api/test_pre_alpha_fax_reference_preview_api.py
+      - name: Capture actual opt-in source readiness
+        run: |
+          set +e
+          python -m tools.audit_fax_native_playability --canonical-summary --category-points config/points/fax_reference_2000_2001_v1.json --output "$RUNNER_TEMP/points-v1.json"
+          ec=$?
+          set -e
+          test "$ec" = 2
+          python - "$RUNNER_TEMP/points-v1.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          s = json.loads(Path(sys.argv[1]).read_text())
+          canonical = s["canonical_q_main_source"]
+          assert s["source_edition_count"] == 80
+          assert canonical["incomplete_physical_point_edition_count"] == 0
+          assert canonical["additional_calendar_gap_edition_count"] == 0
+          assert canonical["expected_real_matches_if_fully_played"] == 3440
+          assert s["playability_certified"] is False
+          print("PROVISIONAL_FAX_POINTS_SUMMARY", json.dumps(s, sort_keys=True))
+          PY
+          test -z "$(git status --porcelain --untracked-files=no)"

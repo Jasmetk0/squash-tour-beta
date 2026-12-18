@@ -1,0 +1,52 @@
+# Phase 11A handoff: new native FAX first week and first weekly publication
+
+## Integration boundary
+
+The work is isolated from Draft [#2262](https://github.com/Jasmetk0/squash-tour-beta/pull/2262)
+(`7615b038377cdc8179fe3ecef95b3f4b41b65df7` when last checked),
+[#2261](https://github.com/Jasmetk0/squash-tour-beta/pull/2261), and the
+coordinator's separate Viewer/CI work. The ledger admits the reviewed
+generated test career only with explicit experiment entry points. There is
+no production cutover, product policy or authorization change, no hosted
+CI run on these commits, no private FAX transfer and no merge. Windows
+remains unverified.
+
+## Review order and exact witnesses
+
+| Lane | Published evidence | What it shows |
+| --- | --- | --- |
+| Restore RNG | [e67d2f5f](https://github.com/Jasmetk0/squash-tour-beta/commit/e67d2f5f1ed13cbad2b186cad71cea160b0c8534) | Historical v1 can produce Positioning 128 vs 129 after Restore despite identical sporting inputs/seed. Both exact branch replays authenticate. Documented reproduction, no RNG policy change. |
+| Archived FAX v4 | [dbb8b6a8](https://github.com/Jasmetk0/squash-tour-beta/commit/dbb8b6a893c88386bc07ee05f870f8a660352673) | Real archived W5→W6 with 1,000 players, 35 distinct W5 matches, signed Restore/restart plus a separately verified 45-command anchor-free replay. Original source was unchanged. Work is separate from fresh career creation. |
+| Parentless native setup | [0e201b58](https://github.com/Jasmetk0/squash-tour-beta/commit/0e201b583f8054481b65c831aa2c4298a8a0e000) | A new generated signed Run with copied reviewed package records, 1,000 players, prestart Entry/Draw and fresh initial Health. Nine exact Saved setup revisions and strict independent read; no legacy career DB and no games at this point. |
+| First native play | [f95eb0d7](GEN2_PHASE11A_FAX_W1_FIRST_PLAY_20261218.md) | Two separate Draw Saves, 16 actual matches, an explicit Save and exact cold replay. 16 focused controls. |
+| Complete W1 | [8778a13c](GEN2_PHASE11A_FAX_W1_COMPLETION_20261218.md) | Eight Saved slots, both confirmed Editions, 86 distinct matches, 4,577 rallies, 88 contributions and 12 exact commands cold-replayed. 10 focused controls. |
+| Publish W2 | [ed34a668](GEN2_PHASE11A_FAX_W2_PUBLICATION_20261218.md) | One actual stock Week Transition and Save; 893 ranked and 1,000 Health states; all 21 past headers preserved and 13 commands cold-replayed. 17 focused controls. No W2 matches. |
+| Optional W1 mirror removal | [dff667dd](https://github.com/Jasmetk0/squash-tour-beta/commit/dff667ddda1bbdcc9a8c03966a5bef067b9c9881) | Exact Preview/Execute/Save parity for the original first Draw with stock mirror constructors disabled; 34 focused checks. No match/whole-week parity or speedup asserted. Keep separate from W2. |
+
+Review the pinned setup and ancestry checks before deciding whether to reuse
+the W1/W2 pilot wiring. Verified wire/content equivalence work for existing
+readers is a separately reviewable implementation lane. Do not equate any
+experimental completion/writer suffix with the normal managed L5 route.
+
+## Remaining blockers
+
+1. **Production source and next competition.** The generated W2 contains
+   no active Edition. The stock due-rule identified `FAX-ACCEPT-WT-003`
+   as currently due and unadopted. A Calendar row and a published ranking
+   do not establish the needed signed review path for the next Draw.
+2. **Restore/Fork.** The newly native experimental suffix intentionally
+   has neither. The archived W5 Restore proof is from a different
+   authenticated history; it does not close experimental Restore. Future
+   deterministic RNG decoupling needs a versioned opt-in and explicit
+   product decision, not a reinterpretation of old revisions.
+3. **Archived continuation and custody.** The inspected v4 W7 cannot
+   supply indispensable Saved Draws 009/010. Do not invent a
+   successor from another version or move a private original to make this
+   experiment green. Actual FAX and real-season pre-alpha acceptance remain
+   separate.
+4. **Latency and full ORM removal.** Current execution uses ordinary
+   stock sports reduction behind the private projection. The successful
+   W1 and W2 end-to-end proofs each take roughly four minutes including
+   both independent signed-replay passes and other operations; this is not
+   a claim that a cold API call meets a 120-second cap. The first-Draw
+   mirror experiment is not an end-to-end replacement for the stock path.

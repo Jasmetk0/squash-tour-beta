@@ -1,0 +1,47 @@
+name: Phase 13 FAX source prerequisite diagnostic
+on:
+  push:
+    branches:
+      - 'verify/phase13-fax-source-readiness-diagnostic-20261218'
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      PYTHONPATH: src:.
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: .github/requirements/fast-ci-linux.lock.txt
+      - name: Install locked CI dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          python tools/check_fast_ci_python_lock.py
+      - name: Check existing and new FAX source report contracts
+        run: |
+          GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest -q -o addopts= --maxfail=1 tests/tools/test_fax_native_playability.py
+      - name: Read current source summary without changing checked-in inputs
+        run: |
+          set +e
+          python -m tools.audit_fax_native_playability --canonical-summary --output "$RUNNER_TEMP/fax-summary.json"
+          ec=$?
+          set -e
+          test "$ec" = 2
+          python - "$RUNNER_TEMP/fax-summary.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          s = json.loads(Path(sys.argv[1]).read_text())
+          assert s["source_edition_count"] == 80
+          assert s["playability_certified"] is False
+          print("FAX_SOURCE_SUMMARY", json.dumps(s, sort_keys=True))
+          PY
+          test -z "$(git status --porcelain --untracked-files=no)"

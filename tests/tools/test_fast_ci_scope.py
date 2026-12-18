@@ -358,6 +358,8 @@ _OVERNIGHT_EVIDENCE = (  # 152287ef: JSON is outside both reviewed Markdown and 
                        "web/src/pages/gen2/ManagedGen2Pages.tsx",
                        "web/scripts/gen2-managed-browser.mjs",
                        "docs/testing/GEN2_MANAGED_ADMIN.md"), 5, _BACKEND + _WEB),
+    ("managed-viewer-web", ("web/src/pages/gen2/ManagedViewerEntries.tsx",), 1, _WEB),
+    ("managed-viewer-api", ("src/beta_engine/api/gen2_managed_viewer.py",), 1, _BACKEND),
     ("managed-gen2-history-and-drafts", ("src/beta_engine/api/gen2_managed_history.py",
                                    "src/beta_engine/experiment_gen2/edition_drafts.py",
                                    "tests/api/test_gen2_managed_drafts_browser.py",
@@ -386,19 +388,20 @@ def test_candidate_acceptance_from_path_classification_to_final_freshness(tmp_pa
     jobs["changes"] = {"result": "success", "outputs": scope}
     ci = {"jobs": JOBS}
     proc = run_final(ci, attach_receipts(jobs))
-    delegated = name.startswith("delegated-")
-    should_certify = bool(expected) and name != "incomplete-list" and not delegated
-    assert (proc.returncode == 0) is should_certify, proc.stderr
-    if delegated:
-        from tests.tools.test_fast_ci_preflight_wiring import BROWSER_CASES, browser_mock, owned_job, owned_run
+    from tests.tools.test_fast_ci_preflight_wiring import BROWSER_CASES, browser_mock, owned_job, owned_run
 
-        flag = "browser_replay"
-        assert scope[flag] == "true"
-        assert sum(scope[key] == "true" for key in BROWSER_CASES) == 1
+    delegated = name.startswith("delegated-")
+    managed_viewer = name in ("managed-admin", "managed-viewer-web", "managed-viewer-api")
+    expected_flags = {"browser_replay"} if delegated else {"browser_managed_viewer"} if managed_viewer else set()
+    assert {key for key in BROWSER_CASES if scope[key] == "true"} == expected_flags
+    should_certify = bool(expected) and name != "incomplete-list" and not expected_flags
+    assert (proc.returncode == 0) is should_certify, proc.stderr
+    if expected_flags:
+        flag, = expected_flags
         workflow, *_ = BROWSER_CASES[flag]
         proof = browser_mock(workflow, [owned_run(workflow)], [owned_job(flag)])
         assert run_final(ci, jobs, browser=proof).returncode == 0
-    if should_certify or delegated:
+    if should_certify or expected_flags:
         fresh = JOBS[FINAL_ID]["steps"][1]["run"]
         assert execute_freshness(fresh, ("open", "buuk", HEAD, PROOF.base, PROOF.base)) == 0
         assert execute_freshness(fresh, ("open", "buuk", HEAD, PROOF.base, PROOF.checkout)) != 0
@@ -535,9 +538,33 @@ def test_browser_owner_mapping_matches_each_exact_scope_exception_and_workload()
     for flag, (file, job_name, command) in BROWSER_CASES.items():
         workflow_path = ".github/workflows/" + file
         scripts = [path for path in rules[flag] if path.startswith("scripts/")]
-        assert scripts and all(file == OWNERS[Path(path).stem] + ".yml" for path in scripts)
-        assert set(rules[flag]) == {proof_action, workflow_path, *scripts}
         workflow = yaml.load((ROOT / workflow_path).read_text(), Loader=yaml.BaseLoader)
+        if flag == "browser_managed_viewer":
+            assert not scripts
+            expected = {
+                "src/beta_engine/api/gen2_managed_admin.py",
+                "src/beta_engine/api/gen2_managed_viewer*.py",
+                "src/beta_engine/api/gen2_managed_entry_history.py",
+                "src/beta_engine/api/gen2_saved_entries.py",
+                "src/beta_engine/application/viewer_people_read_model.py",
+                "tests/api/test_gen2_managed_viewer_entries.py",
+                "tests/api/test_gen2_managed_saved_entries.py",
+                "tests/support/gen2_managed.py",
+                "web/src/pages/gen2/ManagedViewerEntries*",
+                "web/src/pages/gen2/managedViewerRoute.ts",
+                "web/scripts/gen2-managed-viewer-entries-browser.mjs",
+                "web/scripts/gen2-managed-ranking-continuation-browser.mjs",
+                "web/scripts/phase6-chrome.mjs",
+                "web/package.json",
+                "web/package-lock.json",
+                ".github/requirements/fast-ci-linux.lock.txt",
+                ".github/workflows/gen2-managed-viewer-browser.yml",
+                ".github/actions/verify-browser-merge/action.yml",
+            }
+            assert set(rules[flag]) == expected == set(workflow["on"]["pull_request"]["paths"])
+        else:
+            assert scripts and all(file == OWNERS[Path(path).stem] + ".yml" for path in scripts)
+            assert set(rules[flag]) == {proof_action, workflow_path, *scripts}
         assert proof_action in workflow["on"]["pull_request"]["paths"]
         assert workflow_path in workflow["on"]["pull_request"]["paths"]
         jobs = workflow["jobs"].values()
@@ -593,6 +620,7 @@ def test_shared_proof_change_is_classified_and_requires_all_browser_owners(tmp_p
     "prealpha-saved-player-replay-browser.yml",
     "edition-entry-timing.yml",
     "claude-native-readers-acceptance.yml",
+    "gen2-managed-viewer-browser.yml",
 ])
 def test_changed_owner_workflow_requires_its_exact_browser_axes(tmp_path, file):
     from tests.tools.test_fast_ci_preflight_wiring import BROWSER_CASES
@@ -685,3 +713,36 @@ def test_exact_phase6_fax_reference_is_backend_input_not_docs_only(tmp_path):
     unknown = resolve(tmp_path, filters_for(path, "docs/diagnostics/gen2_phase6/unreviewed.json"), "2")
     assert unknown["paths_classified"] == "false"
     assert unknown["backend_core"] == unknown["frontend"] == unknown["world_package_security"] == "true"
+
+
+@pytest.mark.parametrize("damage", ["none", "missing", "duplicate", "wrong", "skipped", "failure", "error"])
+def test_managed_viewer_evidence_requires_both_exact_successful_junit_cases(tmp_path, damage):
+    import sys
+    import xml.etree.ElementTree as ET
+
+    workflow = yaml.load((ROOT / ".github/workflows/gen2-managed-viewer-browser.yml").read_text(),
+                         Loader=yaml.BaseLoader)
+    job = workflow["jobs"]["managed-viewer"]
+    command, = [s for s in job["steps"] if s.get("name", "").startswith("Saved lineage, restart")]
+    validation = command["run"].split("python - <<'PY'\n", 1)[1].split("\nPY", 1)[0]
+    names = [
+        "test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage",
+        "test_chromium_viewer_catalog_link_scope_and_historical_pages_are_read_only",
+    ]
+    assert all(f"tests/api/test_gen2_managed_viewer_entries.py::{name}" in command["run"] for name in names)
+    root = ET.Element("testsuite")
+    cases = [ET.SubElement(root, "testcase", name=name) for name in names]
+    if damage == "missing":
+        root.remove(cases[1])
+    elif damage == "duplicate":
+        cases[1].set("name", names[0])
+    elif damage == "wrong":
+        cases[1].set("name", "test_unrelated")
+    elif damage != "none":
+        ET.SubElement(cases[1], damage)
+    evidence = tmp_path / "managed-viewer-evidence"
+    evidence.mkdir()
+    ET.ElementTree(root).write(evidence / "results.xml", encoding="utf-8")
+    proc = subprocess.run([sys.executable, "-I", "-c", validation], env={**os.environ, "RUNNER_TEMP": str(tmp_path)},
+                          capture_output=True, check=False)
+    assert (proc.returncode == 0) is (damage == "none"), proc.stderr

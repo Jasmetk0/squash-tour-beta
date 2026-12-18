@@ -3,7 +3,6 @@
 from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.fax_opening_draw import DRAWS
 from beta_engine.application.fax_opening_history import CALENDAR, following_plan
-from beta_engine.application.fax_opening_play import opening_schedule
 from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
 from beta_engine.application.saved_fax_knockout_feeders import read_saved_fax_draw
 from beta_engine.domain.run_packages import canonical_hash
@@ -14,6 +13,7 @@ from beta_engine.domain.saved_run_package_component import (
 from beta_engine.domain.tournaments.canonical_knockout_feeders import (
     freeze_knockout_feeder_plan,
 )
+from beta_engine.domain.tournaments.fax_opening_schedule import opening_schedule
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding,
 )

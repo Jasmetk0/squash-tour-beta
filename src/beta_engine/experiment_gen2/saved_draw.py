@@ -13,13 +13,13 @@ from beta_engine.application.fax_opening_history import (
     FIRST_LIVE,
     following_plan,
 )
-from beta_engine.application.fax_opening_play import opening_schedule
 from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_ID
 from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
 from beta_engine.application.saved_fax_knockout_feeders import read_saved_fax_draw
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
+from beta_engine.domain.tournaments.fax_opening_schedule import opening_schedule
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding,
 )

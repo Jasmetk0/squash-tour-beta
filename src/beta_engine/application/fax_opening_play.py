@@ -56,12 +56,12 @@ from beta_engine.domain.tournaments.calendar_tour import (
 from beta_engine.domain.tournaments.canonical_knockout_feeders import (
     freeze_knockout_feeder_plan,
 )
+from beta_engine.domain.tournaments.fax_opening_schedule import opening_schedule
 from beta_engine.domain.tournaments.fax_reference_player_draw import (
     FaxReferencePlayerDraw,
 )
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding,
-    NativeCanonicalRoundSchedule,
     completed_canonical_result,
 )
 from beta_engine.domain.tournaments.prestart_entry import (
@@ -98,13 +98,6 @@ class OpeningCheckpoint(FrozenInput):
 class OpeningIntake:
     # No later prospect cohort can play an opening Draw.
     records: tuple = ()
-
-
-def opening_schedule(source):
-    rounds = source.draw.qualification_brackets[0].bracket_size.bit_length() - 1
-    return NativeCanonicalRoundSchedule(
-        qualification=tuple(range(1, rounds + 1)), main=(4, 5, 6, 7, 8)
-    )
 
 
 def _reviewed_draw(packages, expected, event, source_fp, projection):

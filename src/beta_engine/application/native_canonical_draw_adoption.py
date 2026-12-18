@@ -4,9 +4,6 @@ import json
 
 from pydantic import Field
 
-from beta_engine.application.saved_fax_knockout_feeders import (
-    SavedFaxKnockoutFeederService,
-)
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.tournaments.calendar_tour import (
@@ -158,7 +155,7 @@ def _require_source_schedule(clock, state, cp, source, data):
             raise ValueError("Native Finals adoption cannot precede the Race cutoff publication")
     if getattr(state, "opening_finals_race", None) is None or state.week.ordinal != 0:
         return
-    from beta_engine.application.fax_opening_play import opening_schedule
+    from beta_engine.domain.tournaments.fax_opening_schedule import opening_schedule
 
     if data.schedule != opening_schedule(source):
         raise ValueError("Opening pair requires the reviewed common Q/Main slots")
@@ -180,17 +177,20 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
             "Saved Draw adoption requires only its exact source identity and explicit round schedule"
         )
     data = SavedDrawAdoptionInput.model_validate_json(json.dumps(command.data))
-    plan = (
-        replay_plan
-        if replay_plan is not None
-        else SavedFaxKnockoutFeederService(repository).prepare(
+    if replay_plan is None:
+        from beta_engine.application.saved_fax_knockout_feeders import (
+            SavedFaxKnockoutFeederService,
+        )
+
+        plan = SavedFaxKnockoutFeederService(repository).prepare(
             run_id=state.run_id,
             branch_id=state.branch_id,
             season=data.season,
             event_id=data.event_id,
             expected_saved_revision_id=command.expected_saved_head,
         )
-    )
+    else:
+        plan = replay_plan
     source = plan.source
     if (
         source.draw.run_id,

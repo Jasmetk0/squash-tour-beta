@@ -24,7 +24,6 @@ from beta_engine.application.fax_opening_history import (
     following_plan,
     reviewed_plan,
 )
-from beta_engine.application.fax_opening_play import opening_schedule
 from beta_engine.application.fax_saved_opening_draw import (
     _original_draw as _read_original_draw,
 )
@@ -32,9 +31,10 @@ from beta_engine.application.fax_saved_opening_draw import (
     saved_opening_draw as _read_opening_draw,
 )
 from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
+from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
+from beta_engine.domain.tournaments.fax_opening_schedule import opening_schedule
 from beta_engine.infrastructure.db.player_health_state import load_saved_health
 from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
-from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 
 # Compatibility for callers of the legacy staging bridge.
 _latest_publication = _opening_latest_publication

@@ -380,7 +380,7 @@ class L5Runtime(L2Runtime):
         if is_native_fork_header(header):
             raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
         from beta_engine.domain.calendar.run_calendar import RunCalendar
-        from beta_engine.infrastructure.db.calendar_standalone_match_state import (
+        from beta_engine.domain.players.saved_calendar_match_evidence import (
             _parse_saved_calendar_match_evidence,
         )
         from beta_engine.infrastructure.db.initial_world_state import (

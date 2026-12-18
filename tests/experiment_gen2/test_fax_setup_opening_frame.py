@@ -28,7 +28,7 @@ from tests.experiment_gen2.test_fax_setup_draw import _draw_source, _entry
 def test_reviewed_opening_is_an_atomic_inert_child_and_replays_read_only(tmp_path):
     # The internal L5 profile has to be chosen before importing ledger runtime.
     subprocess.run(
-        [sys.executable, "-m", __name__, str(tmp_path)], check=True, timeout=300
+        [sys.executable, "-m", __name__, str(tmp_path)], check=True, timeout=420
     )
 
 
@@ -67,8 +67,16 @@ def _assert_reviewed_opening(tmp_path):
     side_effect=AssertionError("unexpected stock mirror"),
 )
 def _assert_saved_opening(path, scope, health, _mirror):
+    from beta_engine.experiment_gen2.fax_opening_inspection import (
+        inspect_reviewed_fax_opening_frame,
+    )
     from beta_engine.experiment_gen2.l5audit import replay_audit
     from beta_engine.experiment_gen2.runtime_l5 import G2Unsupported, L5Runtime
+
+    with pytest.raises(G2Unsupported, match="requires the exact reviewed FAX W1"):
+        inspect_reviewed_fax_opening_frame(
+            path, **scope, expected_head=_position(health)
+        )
 
     with closing(L5Store(path, run_id=scope["run_id"])) as store:
         before = store.db.execute(
@@ -139,6 +147,106 @@ def _assert_saved_opening(path, scope, health, _mirror):
                 audit_setup(store, **scope, expected_head=_position(saved))
         finally:
             store.db.execute("ROLLBACK")
+
+    _assert_read_only_inspection(path, scope, _position(saved), header)
+
+
+def _assert_read_only_inspection(path, scope, saved_head, header):
+    import hashlib
+    import sqlite3
+    from dataclasses import FrozenInstanceError
+
+    from beta_engine.experiment_gen2 import runtime_l5
+    from beta_engine.experiment_gen2.fax_opening_inspection import (
+        inspect_reviewed_fax_opening_frame,
+    )
+    from beta_engine.experiment_gen2.l5store import digest_text
+    from beta_engine.experiment_gen2.ledger import u_text
+
+    def inspect(**overrides):
+        return inspect_reviewed_fax_opening_frame(
+            path, **({"expected_head": saved_head, **scope} | overrides)
+        )
+
+    connect = sqlite3.connect
+    opens = []
+
+    def pinned_read_only(filename, *args, **kwargs):
+        assert filename == path.resolve().as_uri() + "?mode=ro"
+        assert kwargs["uri"] is True
+        opens.append(filename)
+        return connect(filename, *args, **kwargs)
+
+    def never_create_mirror(*args, **kwargs):
+        raise AssertionError(
+            "Cold FAX inspection must not create even a private stock DB"
+        )
+
+    original_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    with pytest.MonkeyPatch.context() as monkey:
+        monkey.setattr(sqlite3, "connect", pinned_read_only)
+        monkey.setattr(runtime_l5, "_Mirror", never_create_mirror)
+        view = inspect()
+        assert len(opens) == 1
+        assert (view.run_id, view.branch_id) == (scope["run_id"], scope["branch_id"])
+        assert (view.revision_id, view.root) == saved_head
+        assert view.source_health_revision_id == header["parent_revision_id"]
+        assert (view.season_index, view.week, view.calendar_year, view.year_week) == (
+            0,
+            1,
+            2000,
+            37,
+        )
+        assert view.population_size == view.fresh_health_profiles == 1000
+        assert view.reviewed_draw_edition_ids == (
+            "FAX-ACCEPT-WT-001",
+            "FAX-ACCEPT-WT-002",
+        )
+        assert view.ranked_players > 0
+        assert view.game_count == view.slot_cursor == 0
+        assert (view.checkpoint_fingerprint, view.tour_fingerprint) == (
+            header["checkpoint_fingerprint"],
+            header["tour_fingerprint"],
+        )
+        with pytest.raises(FrozenInstanceError):
+            view.root = "invalid"
+        with pytest.raises(G2ConflictError, match="HEAD changed"):
+            inspect(expected_head=(header["parent_revision_id"], header["parent_root"]))
+        with pytest.raises(G2IntegrityError, match="another Run"):
+            inspect(run_id="foreign")
+        with pytest.raises(G2IntegrityError, match="Branch"):
+            inspect(branch_id="foreign")
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == original_sha
+
+    # Change/reseal an owned test-only SQLite header to make the operator's
+    # supplied HEAD/root match, not just trip the immediate stale-head check.
+    forged = {**header, "tour_fingerprint": "f" * 64}
+    root = digest_text(u_text(forged))
+    with closing(L5Store(path, run_id=scope["run_id"])) as store:
+        store.db.execute("BEGIN")
+        store.db.execute(
+            "UPDATE l5_revisions SET root=?, header=? WHERE revision_id=?",
+            (root, u_text(forged), saved_head[0]),
+        )
+        store.db.execute(
+            "UPDATE l5_branches SET head_root=? WHERE branch_id=?",
+            (root, scope["branch_id"]),
+        )
+        store.db.execute("COMMIT")
+        try:
+            with pytest.raises(G2IntegrityError, match="frame differs from replay"):
+                inspect(expected_head=(saved_head[0], root))
+        finally:
+            store.db.execute("BEGIN")
+            store.db.execute(
+                "UPDATE l5_revisions SET root=?, header=? WHERE revision_id=?",
+                (saved_head[1], u_text(header), saved_head[0]),
+            )
+            store.db.execute(
+                "UPDATE l5_branches SET head_root=? WHERE branch_id=?",
+                (saved_head[1], scope["branch_id"]),
+            )
+            store.db.execute("COMMIT")
 
 
 if __name__ == "__main__":

@@ -68,6 +68,7 @@ from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TO
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
+    FAX_SETUP_OPENING_FRAME,
     FAX_SETUP_SCHEMA,
     HEADER_L5,
     NATIVE_CREATION,
@@ -380,7 +381,16 @@ class L5Runtime(L2Runtime):
             raise G2IntegrityError("Revision belongs to another sporting Branch")
         self._decode(rid, root, header, expected_head=(rid, root) if head is None else None)
 
-    def _decode(self, rid, root, header, *, expected_head):
+    def _decode(self, rid, root, header, *, expected_head, fax_frame_inspection=False):
+        if fax_frame_inspection and (
+            header.get("payload_schema_version") != FAX_SETUP_SCHEMA
+            or header.get("kind") != FAX_SETUP_OPENING_FRAME
+            or (header["run_id"], header["branch_id"]) != (self.run_id, self.branch_id)
+            or expected_head != (rid, root)
+            or self.pointer_id != self.branch_id
+            or self.store.db.execute("PRAGMA query_only").fetchone() != (1,)
+        ):
+            raise G2IntegrityError("Fax frame decode requires its owned, read-only inspection")
         if is_native_fork_header(header):
             raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
         from beta_engine.application.saved_initial_world_component import (
@@ -471,8 +481,22 @@ class L5Runtime(L2Runtime):
             raise G2IntegrityError("K-27 refuses an unverified partial L5 history")
         self.head_id, self.head_root, self.header = rid, root, header
         self._validated = _tour_elements(state)
-        with self._step_scope():
-            state = self._validate_tour(state)  # K-23 window validation of the decoded HEAD
+        if fax_frame_inspection:
+            from beta_engine.experiment_gen2.fax_opening_decode_context import (
+                verified_w1_validation_summary,
+            )
+
+            # The exact audited on-disk frame predates these ordinary validation
+            # inputs. Derive only a temporary context for the strict window checks.
+            self.summary = verified_w1_validation_summary(
+                summary, state, cp, self.windows, rid,
+            )
+        try:
+            with self._step_scope():
+                state = self._validate_tour(state)  # K-23 window validation of the decoded HEAD
+        finally:
+            if fax_frame_inspection:
+                self.summary = summary
         self.cp_fp = self.cp_fingerprint(cp)
         self.tour_fingerprint = self.tour_fingerprint_of(state)
         if (state.checkpoint_fingerprint != self.cp_fp or (state.run_id, state.branch_id) != (self.run_id, self.branch_id)
@@ -512,9 +536,14 @@ class L5Runtime(L2Runtime):
             from beta_engine.experiment_gen2.edition_drafts import validate_saved_component
 
             validate_saved_component(self)
-        self.mirror = _Mirror(payload, self.run_id, self.branch_id, native=native)
-        if self.k27_enabled and self.source is not None:
-            k27.mirror_prospects(self)
+        if fax_frame_inspection:
+            # The adapter is only inspecting the strict W1 windows. Do not initialize
+            # any stock persistence, even privately. Never return this runtime there.
+            self.mirror = None
+        else:
+            self.mirror = _Mirror(payload, self.run_id, self.branch_id, native=native)
+            if self.k27_enabled and self.source is not None:
+                k27.mirror_prospects(self)
         self._mirror_seen = {}  # comp_texts were just reloaded: compare the next capture again
         self._verified = False
 

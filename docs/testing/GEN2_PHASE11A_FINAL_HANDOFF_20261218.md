@@ -17,6 +17,12 @@ protection was changed. No private career file or input was published.
    on legacy persistence in specific saved-read paths, not the entire Gen I
    writer/runtime. Validate ordinary Admin rather than treating a private
    pilot as a drop-in replacement.
+   The separately reviewable [Tour command contract cut](https://github.com/Jasmetk0/squash-tour-beta/commit/64099d19ac71cc1e47820378f6bd20224db308b4)
+   removes the writer import from 14 validation-only native consumers.
+   The wire contract and class aliases were preserved; 61 checks passed,
+   including genuine Managed HTTP Fork and native transition readiness.
+   Select this commit separately; the stock writer is still needed for
+   paths that actually execute through it.
 2. **Read/restore compatibility on existing careers.** On a verified copy of a
    real archived FAX v4 1,000-player career, played 35 distinct matches at W5
    after Restore, Saved and reopened at W6. All 45 anchor-free replay commands

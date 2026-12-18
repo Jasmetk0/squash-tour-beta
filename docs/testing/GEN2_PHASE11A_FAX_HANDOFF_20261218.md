@@ -95,3 +95,27 @@ The [separate W1 Draw optimization](https://github.com/Jasmetk0/squash-tour-beta
 reproduced the exact second-Draw Candidate/Preview bytes in eight paired
 read-only samples. Its scoped median wall was 8.656 → 5.337 s, not an overall
 run, match simulation or cold-open speedup.
+
+## Separate generated four-Edition continuation
+
+The production/archive blocker above was not bypassed. A separately
+reviewed generated test lane diverged from the inert Stage-4 prefix,
+before any W1 state was signed. It has its own versioned receipts and
+does not edit the earlier paired W2/Restore witness or any real FAX save.
+
+- [Stock historical timing](https://github.com/Jasmetk0/squash-tour-beta/commit/57408c2536a4f21ab42007fd4ca16307821ffb64),
+  [1,838 validated submissions](https://github.com/Jasmetk0/squash-tour-beta/commit/5a89aaaf0d4b913e84d178b2ea2890f5a67e9969),
+  [Draw sources](https://github.com/Jasmetk0/squash-tour-beta/commit/d15b4cbac5cb9753a30413f1064913652693e1ed),
+  and [fresh Health / inert W1](https://github.com/Jasmetk0/squash-tour-beta/commit/84b80e3f1441503c9e955800cf8d87e7f12291a0)
+  came from the existing approved generated fixture and stock rules.
+- [Actual first slot](https://github.com/Jasmetk0/squash-tour-beta/commit/f06096199b623a8c2e9a7c0816d43b84b8eb29c6)
+  and [full W1](https://github.com/Jasmetk0/squash-tour-beta/commit/ff4f59dcdfb7801fd47bac744f1fcb00556b028e):
+  86 actual matches in W1, two confirmed results. WT-003 was correctly
+  adopted during W1 and then left unplayed and unchanged for W2.
+- [Stock W2 publication](https://github.com/Jasmetk0/squash-tour-beta/commit/62a9c723b6f8dcb512547fa8f1c4b114d0aa07c8):
+  893 ranked players; retained WT-003 is the sole current Edition.
+  This step did not deliver the subsequent WT-004 Draw or matches in W2.
+
+Keep the generated and archived proofs distinct. A generated four-Edition
+test is not production FAX season acceptance or authority to modify the
+already-signed paired Run.

@@ -1,0 +1,544 @@
+{
+  "mode": "profiled",
+  "database_bytes": 108695552,
+  "checked_sha256": "5a1fa952c587d4bd0c117ae39787945fbff53d0618f7f96fa39e3cdcb99b010f",
+  "saved_head": "gen2-saved-4211dd4cd098499586df0da11daa22c9",
+  "saved_root": "f9b2345eec95619946440bf1650428f0cf690c2d2959b7da0e1c4bb20ff8b061",
+  "revisions": 163,
+  "peak_parent_rss_linux_kib": 2392100,
+  "app_construction": {
+    "wall_s": 0.186545,
+    "cpu_s": 0.186541
+  },
+  "startup": {
+    "wall_s": 47.988198,
+    "cpu_s": 47.855214,
+    "largest_project_cumulative": [
+      {
+        "module": "src/beta_engine/api/gen2_admin.py",
+        "line": 214,
+        "function": "lifespan",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 5.1e-05,
+        "cumulative_s": 47.855167
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 345,
+        "function": "open",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 2.4e-05,
+        "cumulative_s": 47.854095
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 366,
+        "function": "_load_head",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 8e-06,
+        "cumulative_s": 47.853942
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 379,
+        "function": "_decode",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.000431,
+        "cumulative_s": 47.853311
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 524,
+        "function": "_decode_cp",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.001698,
+        "cumulative_s": 28.291317
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/history_lookup.py",
+        "line": 91,
+        "function": "decode_checkpoint_event",
+        "calls": 84,
+        "primitive": 84,
+        "own_s": 0.003086,
+        "cumulative_s": 27.882542
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 646,
+        "function": "cp_fingerprint",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 1.8e-05,
+        "cumulative_s": 10.944099
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/l5hash.py",
+        "line": 139,
+        "function": "fingerprint",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 2.6e-05,
+        "cumulative_s": 10.94408
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/l5hash.py",
+        "line": 126,
+        "function": "_extend",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.019522,
+        "cumulative_s": 10.943818
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 653,
+        "function": "_event_text",
+        "calls": 84,
+        "primitive": 84,
+        "own_s": 0.00134,
+        "cumulative_s": 10.618722
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 662,
+        "function": "_canonical_text",
+        "calls": 84,
+        "primitive": 84,
+        "own_s": 0.19127,
+        "cumulative_s": 10.617131
+      },
+      {
+        "module": "src/beta_engine/domain/tournaments/calendar_global_slots.py",
+        "line": 726,
+        "function": "canonical_evidence",
+        "calls": 40,
+        "primitive": 40,
+        "own_s": 0.063826,
+        "cumulative_s": 8.892798
+      },
+      {
+        "module": "src/beta_engine/domain/tournaments/calendar_global_slots.py",
+        "line": 671,
+        "function": "snapshot_fingerprint",
+        "calls": 40,
+        "primitive": 40,
+        "own_s": 0.001649,
+        "cumulative_s": 8.468707
+      },
+      {
+        "module": "src/beta_engine/domain/tournaments/calendar_global_slots.py",
+        "line": 693,
+        "function": "<listcomp>",
+        "calls": 40,
+        "primitive": 40,
+        "own_s": 0.036312,
+        "cumulative_s": 7.452322
+      },
+      {
+        "module": "src/beta_engine/domain/canonical_records.py",
+        "line": 337,
+        "function": "model_bytes",
+        "calls": 44,
+        "primitive": 44,
+        "own_s": 0.380097,
+        "cumulative_s": 7.243148
+      },
+      {
+        "module": "src/beta_engine/domain/canonical_records.py",
+        "line": 66,
+        "function": "canonical_bytes",
+        "calls": 44,
+        "primitive": 44,
+        "own_s": 0.001254,
+        "cumulative_s": 3.87004
+      },
+      {
+        "module": "src/beta_engine/domain/matches/rallies.py",
+        "line": 441,
+        "function": "validate_event",
+        "calls": 3786,
+        "primitive": 3786,
+        "own_s": 0.463036,
+        "cumulative_s": 2.671368
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/l5store.py",
+        "line": 188,
+        "function": "_inflate",
+        "calls": 508,
+        "primitive": 508,
+        "own_s": 0.011535,
+        "cumulative_s": 2.490915
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/l5store.py",
+        "line": 251,
+        "function": "get_blobs",
+        "calls": 4,
+        "primitive": 4,
+        "own_s": 0.0616,
+        "cumulative_s": 2.482312
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 517,
+        "function": "_strict",
+        "calls": 130,
+        "primitive": 130,
+        "own_s": 0.001861,
+        "cumulative_s": 2.296437
+      },
+      {
+        "module": "src/beta_engine/domain/run_packages.py",
+        "line": 16,
+        "function": "canonical_hash",
+        "calls": 69812,
+        "primitive": 69812,
+        "own_s": 0.154612,
+        "cumulative_s": 2.042395
+      },
+      {
+        "module": "src/beta_engine/infrastructure/db/initial_world_state.py",
+        "line": 116,
+        "function": "load_saved_initial_world",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.000418,
+        "cumulative_s": 1.957942
+      },
+      {
+        "module": "src/beta_engine/infrastructure/db/initial_world_state.py",
+        "line": 52,
+        "function": "_parse_saved_initial_world_text",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.001676,
+        "cumulative_s": 1.907511
+      },
+      {
+        "module": "src/beta_engine/application/initial_world.py",
+        "line": 199,
+        "function": "parse_initial_world_json",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 3.6e-05,
+        "cumulative_s": 1.905833
+      }
+    ],
+    "startup_phases_nested": [
+      {
+        "module": "src/beta_engine/api/gen2_admin.py",
+        "line": 214,
+        "function": "lifespan",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 5.1e-05,
+        "cumulative_s": 47.855167
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/l5store.py",
+        "line": 275,
+        "function": "read_header",
+        "calls": 165,
+        "primitive": 165,
+        "own_s": 0.000993,
+        "cumulative_s": 0.009213
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/l5store.py",
+        "line": 303,
+        "function": "authenticated_lineage",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.000765,
+        "cumulative_s": 0.01059
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/l5store.py",
+        "line": 251,
+        "function": "get_blobs",
+        "calls": 4,
+        "primitive": 4,
+        "own_s": 0.0616,
+        "cumulative_s": 2.482312
+      },
+      {
+        "module": "src/beta_engine/infrastructure/db/initial_world_state.py",
+        "line": 116,
+        "function": "load_saved_initial_world",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.000418,
+        "cumulative_s": 1.957942
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 345,
+        "function": "open",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 2.4e-05,
+        "cumulative_s": 47.854095
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 366,
+        "function": "_load_head",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 8e-06,
+        "cumulative_s": 47.853942
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 524,
+        "function": "_decode_cp",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.001698,
+        "cumulative_s": 28.291317
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 1783,
+        "function": "rankings_at",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 6.2e-05,
+        "cumulative_s": 0.001258
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 379,
+        "function": "_decode",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.000431,
+        "cumulative_s": 47.853311
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 546,
+        "function": "_decode_tour",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.000862,
+        "cumulative_s": 1.894921
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 1456,
+        "function": "_recover_draft",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 6e-06,
+        "cumulative_s": 5.7e-05
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/k27.py",
+        "line": 183,
+        "function": "check_head",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.000226,
+        "cumulative_s": 0.045151
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/native_creation.py",
+        "line": 405,
+        "function": "validate_origin",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.000346,
+        "cumulative_s": 0.398438
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/native_entry_portfolio.py",
+        "line": 705,
+        "function": "verify_planned",
+        "calls": 12,
+        "primitive": 12,
+        "own_s": 0.000308,
+        "cumulative_s": 0.027374
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/native_qmain.py",
+        "line": 607,
+        "function": "verify_live_sources",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.00091,
+        "cumulative_s": 0.28216
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/native_qmain.py",
+        "line": 563,
+        "function": "_authorities",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 1e-05,
+        "cumulative_s": 0.000643
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/native_entry_portfolio.py",
+        "line": 671,
+        "function": "verify_draw",
+        "calls": 12,
+        "primitive": 12,
+        "own_s": 0.000567,
+        "cumulative_s": 0.139757
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 877,
+        "function": "_validate_tour",
+        "calls": 1,
+        "primitive": 1,
+        "own_s": 0.000292,
+        "cumulative_s": 0.129906
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/runtime_l5.py",
+        "line": 1750,
+        "function": "history_receipt",
+        "calls": 48,
+        "primitive": 48,
+        "own_s": 0.017689,
+        "cumulative_s": 0.200716
+      },
+      {
+        "module": "src/beta_engine/experiment_gen2/l5store.py",
+        "line": 248,
+        "function": "get_blob",
+        "calls": 188,
+        "primitive": 188,
+        "own_s": 0.000594,
+        "cumulative_s": 0.07473
+      }
+    ],
+    "rss_markers": [
+      {
+        "mark": "lifespan:before",
+        "current_rss_linux_kib": 134168,
+        "max_rss_linux_kib": 133832
+      },
+      {
+        "mark": "l5_decode:1:before",
+        "current_rss_linux_kib": 134236,
+        "max_rss_linux_kib": 133832
+      },
+      {
+        "mark": "blob_group:1:before",
+        "current_rss_linux_kib": 134328,
+        "max_rss_linux_kib": 133960
+      },
+      {
+        "mark": "blob_group:1:after",
+        "current_rss_linux_kib": 134332,
+        "max_rss_linux_kib": 133960
+      },
+      {
+        "mark": "blob_group:2:before",
+        "current_rss_linux_kib": 140152,
+        "max_rss_linux_kib": 139736
+      },
+      {
+        "mark": "blob_group:2:after",
+        "current_rss_linux_kib": 608096,
+        "max_rss_linux_kib": 607764
+      },
+      {
+        "mark": "k27_check:1:before",
+        "current_rss_linux_kib": 2359580,
+        "max_rss_linux_kib": 2359244
+      },
+      {
+        "mark": "k27_check:1:after",
+        "current_rss_linux_kib": 2361224,
+        "max_rss_linux_kib": 2360908
+      },
+      {
+        "mark": "tour_validation:1:before",
+        "current_rss_linux_kib": 2361284,
+        "max_rss_linux_kib": 2361036
+      },
+      {
+        "mark": "tour_validation:1:after",
+        "current_rss_linux_kib": 2361288,
+        "max_rss_linux_kib": 2361036
+      },
+      {
+        "mark": "native_origin:1:before",
+        "current_rss_linux_kib": 2392296,
+        "max_rss_linux_kib": 2392056
+      },
+      {
+        "mark": "native_live_sources:1:before",
+        "current_rss_linux_kib": 2392296,
+        "max_rss_linux_kib": 2392056
+      },
+      {
+        "mark": "portfolio_rankings:1:before",
+        "current_rss_linux_kib": 2392296,
+        "max_rss_linux_kib": 2392056
+      },
+      {
+        "mark": "portfolio_rankings:1:after",
+        "current_rss_linux_kib": 2392296,
+        "max_rss_linux_kib": 2392056
+      },
+      {
+        "mark": "native_live_sources:1:after",
+        "current_rss_linux_kib": 2392296,
+        "max_rss_linux_kib": 2392056
+      },
+      {
+        "mark": "native_origin:1:after",
+        "current_rss_linux_kib": 2392296,
+        "max_rss_linux_kib": 2392056
+      },
+      {
+        "mark": "mirror:1:before",
+        "current_rss_linux_kib": 2392296,
+        "max_rss_linux_kib": 2392056
+      },
+      {
+        "mark": "mirror:1:after",
+        "current_rss_linux_kib": 2392480,
+        "max_rss_linux_kib": 2392100
+      },
+      {
+        "mark": "l5_decode:1:after",
+        "current_rss_linux_kib": 2392480,
+        "max_rss_linux_kib": 2392100
+      },
+      {
+        "mark": "lifespan:ready",
+        "current_rss_linux_kib": 2392480,
+        "max_rss_linux_kib": 2392100
+      }
+    ]
+  },
+  "full_get_executed": false,
+  "tour_fingerprint": "d04509421d4ed9b7a21688fac8972278fd3036542a9022142f6ab141c2a37c71",
+  "startup_ledger_counters": {
+    "blobs_read": 508,
+    "blobs_written": 0,
+    "blob_exact_reuses": 0,
+    "bloom_positive": 0,
+    "bytes_read": 486062455,
+    "bytes_written": 0,
+    "headers_read": 165,
+    "index_hits": 48,
+    "index_misses": 0,
+    "scans": 0,
+    "segments_loaded": 0
+  },
+  "checkpoint_fingerprint": "5aaaaf545da40899918192a6b80c847144a334150411358dac5280fa478ee695"
+}

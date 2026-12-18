@@ -674,3 +674,14 @@ def test_unreviewed_suite22_record_still_fails_closed(tmp_path, unknown):
     assert scope["paths_complete"] == "true"
     assert scope["paths_classified"] == "false"
     assert scope["backend_core"] == scope["frontend"] == scope["world_package_security"] == "true"
+
+
+def test_exact_phase6_fax_reference_is_backend_input_not_docs_only(tmp_path):
+    path = "docs/diagnostics/gen2_phase6/reference.json"
+    assert (ROOT / path).is_file()
+    known = resolve(tmp_path, filters_for(path), "1")
+    assert known["paths_classified"] == known["backend_core"] == "true"
+    assert known["docs_only"] == "false"
+    unknown = resolve(tmp_path, filters_for(path, "docs/diagnostics/gen2_phase6/unreviewed.json"), "2")
+    assert unknown["paths_classified"] == "false"
+    assert unknown["backend_core"] == unknown["frontend"] == unknown["world_package_security"] == "true"

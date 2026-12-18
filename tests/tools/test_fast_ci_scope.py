@@ -602,3 +602,75 @@ def test_changed_owner_workflow_requires_its_exact_browser_axes(tmp_path, file):
     assert {flag for flag in BROWSER_CASES if scope[flag] == "true"} == {
         flag for flag, (owner, _, _) in BROWSER_CASES.items() if owner == file
     }
+
+
+_SUITE22_RECORDS = (
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/SHA256SUMS",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/deletion-cli.json",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/paths.json",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/frontend-fd-b4218661.json",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/frontend-fd-b4218661.jsonl",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/mapping.json",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/paths.json",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/replay.json",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/static.json",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/verification.json",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/replay.json",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/revision.json",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/static.json",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/verification.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/ambiguous-pilot.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/ambiguous.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/archive-recheck-pilot.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/archive-recheck.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/archives.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/collections.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/faults.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/independent-matrix-5cf56.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/index-cost.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/iter-after-pilot.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/iter-before-pilot.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/iter.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/local-final.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/local.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/matrix-qa-0ebd63db.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/matrix-scheduler-qa-0ebd63db.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/matrix-static-c1822271.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/nested.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/retries.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/schema-v2.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/scope.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/selector-paths.json",
+    "docs/diagnostics/test_suite22_overnight/matrix/witness-cost.json",
+)
+
+
+def test_known_suite22_records_require_critical_matrix_without_docs_exemption(tmp_path):
+    rules = yaml.load(step("changes", id="filter")["with"]["filters"], Loader=yaml.BaseLoader)
+    prefix = "docs/diagnostics/test_suite22_overnight/"
+    assert {path for path in rules["backend_core"] if path.startswith(prefix)} == set(_SUITE22_RECORDS)
+    assert not any(path.startswith(prefix) for path in rules["outside_critical"])
+    assert all((ROOT / path).is_file() for path in _SUITE22_RECORDS)
+    scope = resolve(tmp_path, filters_for(*_SUITE22_RECORDS), str(len(_SUITE22_RECORDS)))
+    assert scope["paths_complete"] == scope["paths_classified"] == scope["backend_core"] == "true"
+    assert scope["docs_only"] == "false"
+    from tests.tools.test_fast_ci_preflight_wiring import FAST_CI_IDS, attach_receipts, run_final
+
+    jobs = {key: {"result": "success" if key in _BACKEND else "skipped", "outputs": {}}
+            for key in FAST_CI_IDS}
+    jobs["changes"] = {"result": "success", "outputs": scope}
+    assert run_final({"jobs": JOBS}, attach_receipts(jobs)).returncode == 0
+    jobs["backend-tests"] = {"result": "skipped", "outputs": {}}
+    assert run_final({"jobs": JOBS}, attach_receipts(jobs)).returncode != 0
+
+
+@pytest.mark.parametrize("unknown", [
+    "docs/diagnostics/test_suite22_overnight/matrix/new-unreviewed.json",
+    "docs/diagnostics/test_suite22_overnight/frontend-proof/new-script.py",
+])
+def test_unreviewed_suite22_record_still_fails_closed(tmp_path, unknown):
+    paths = (*_SUITE22_RECORDS, unknown)
+    scope = resolve(tmp_path, filters_for(*paths), str(len(paths)))
+    assert scope["paths_complete"] == "true"
+    assert scope["paths_classified"] == "false"
+    assert scope["backend_core"] == scope["frontend"] == scope["world_package_security"] == "true"

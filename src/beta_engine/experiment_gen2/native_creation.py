@@ -44,6 +44,7 @@ from beta_engine.domain.run_packages import (
     package_entity_snapshot,
 )
 from beta_engine.domain.run_revisions import initial_saved_revision_payload
+from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 from beta_engine.domain.tournaments.calendar_global_slots import (
     GlobalCompetitionCheckpoint,
     GlobalTourState,
@@ -51,10 +52,13 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourEdition
 from beta_engine.domain.tournaments.calendar_tour_bootstrap import initial_tour
-from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio, native_qmain
+from beta_engine.experiment_gen2 import (
+    native_auto_entry,
+    native_entry_portfolio,
+    native_qmain,
+)
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
-from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 
 EDITION_KIND = "calendar_tournament_edition.v2"
 EDITION_SCOPE = "native_tour_edition"

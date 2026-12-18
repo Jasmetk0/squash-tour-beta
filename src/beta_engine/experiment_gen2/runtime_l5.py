@@ -571,9 +571,8 @@ class L5Runtime(L2Runtime):
         return cls.model_construct(**values)
 
     def _decode_list(self, part, blobs, seq_name):
-        from beta_engine.infrastructure.db.player_health_state import _parse_health_json
-        from beta_engine.infrastructure.db.player_lifecycle_state import (
-            _parse_lifecycle_json,
+        from beta_engine.domain.players.saved_week_state import (
+            _parse_health_json, _parse_lifecycle_json,
         )
 
         parse = _parse_lifecycle_json if seq_name == "lifecycle.states" else _parse_health_json
@@ -1192,9 +1191,8 @@ class L5Runtime(L2Runtime):
         return change
 
     def _accept(self, tour, captured, change):
-        from beta_engine.infrastructure.db.player_health_state import _parse_health_json
-        from beta_engine.infrastructure.db.player_lifecycle_state import (
-            _parse_lifecycle_json,
+        from beta_engine.domain.players.saved_week_state import (
+            _parse_health_json, _parse_lifecycle_json,
         )
 
         week_before = self.cp.week.ordinal

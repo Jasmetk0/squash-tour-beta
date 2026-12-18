@@ -23,7 +23,7 @@ from beta_engine.experiment_gen2 import fax_regular_entry as regular
 from beta_engine.experiment_gen2.fax_regular_draw import _current_players, _notice, _qualified
 from beta_engine.experiment_gen2.fax_second_preview import boundary_work, reviewed_calendar
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
-from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 
 
 @dataclass(frozen=True, slots=True)

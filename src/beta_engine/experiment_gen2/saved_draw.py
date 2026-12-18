@@ -12,7 +12,7 @@ from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan
 from beta_engine.application.saved_fax_knockout_feeders import read_saved_fax_draw
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
 from beta_engine.domain.tournaments.opening_main import second_week_receipt
-from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 
 KEY = "saved_draw_plans"

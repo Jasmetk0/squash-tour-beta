@@ -103,3 +103,14 @@ test-file durations, not a runtime throughput comparison.
   exact 126-event parity while both opt-ins applied, with a small and
   overlapping timing difference (77.12→76.09 s) within the low-memory
   option. Not evidence for enabling both; runtime composition not published.
+
+### Additional exact frontend acceptance
+
+The separate [read-only pilot's full local acceptance](https://github.com/Jasmetk0/squash-tour-beta/commit/33a3f8526cace41676637b5f81ddcec3d263ead2)
+finished six disjoint partitions: 4,369 passed, five intentionally gated
+signed-capture tests and no failures across 441 files. Each gated capture
+had separate positive evidence. The initial sparse checkout lacked a
+tracked Viewer QA document; only the failed partition and the remaining
+partition were executed after restoring the tracked input. This is an exact
+different variant from the earlier 4,343-case core Viewer source and is
+not a hosted run or a change to the normal route.

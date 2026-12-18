@@ -1,0 +1,37 @@
+name: FAX v0.3 exact source publication boundary verification
+on:
+  push:
+    branches:
+      - verify/fax-v03-publication-boundary-20261218
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Confirm verification-only child of exact source candidate
+        run: |
+          test "$(git rev-parse HEAD^)" = "823abf9a4dc81e6ba9df00fe45da9f093f8215a5"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/verify-fax-v03-publication-boundary.yml"
+          git diff --stat HEAD^ HEAD
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Typed FAX binding and real signed native publication
+        run: |
+          GITHUB_EVENT_NAME=fax_v03_contract python -m pytest -vv --maxfail=1 \
+            tests/domain/test_fax_reference_season_v03_contract.py \
+            tests/domain/test_fax_reference_v03_entry_plan.py \
+            tests/api/test_fax_reference_v03_calendar_preview.py \
+            tests/api/test_fax_reference_v03_publication_boundary.py

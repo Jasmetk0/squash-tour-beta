@@ -30,9 +30,11 @@ from beta_engine.api.gen2_managed_viewer import (
     ViewerContinuationExpired,
     ViewerUnavailable,
     parse_entry_options,
+    parse_player_options,
     parse_ranking_history_options,
     parse_ranking_options,
     viewer_entries,
+    viewer_players,
     viewer_ranking,
     viewer_ranking_history,
 )
@@ -244,6 +246,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
             raise ManagedNotFoundError("Managed career not found")
         return registry.open(run_id, primary.branch_id)
 
+    @app.get("/viewer/gen2/runs/{run_id}/players")
     @app.get("/viewer/gen2/runs/{run_id}/entries")
     @app.get("/viewer/gen2/runs/{run_id}/ranking")
     @app.get("/viewer/gen2/runs/{run_id}/ranking-history")
@@ -253,6 +256,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         if not re.fullmatch(ID, run_id):
             raise HTTPException(404)
         parser, presenter = {
+            "players": (parse_player_options, viewer_players),
             "entries": (parse_entry_options, viewer_entries),
             "ranking": (parse_ranking_options, viewer_ranking),
             "ranking-history": (parse_ranking_history_options, viewer_ranking_history),

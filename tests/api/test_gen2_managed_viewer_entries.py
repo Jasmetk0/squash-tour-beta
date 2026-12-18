@@ -7,6 +7,7 @@ import sys
 from contextlib import ExitStack
 from hashlib import sha256
 from pathlib import Path
+from urllib.parse import urlencode
 
 import pytest
 
@@ -48,6 +49,73 @@ internal.main()
         yield open_catalogue
 
 
+@pytest.mark.pr_critical
+def test_managed_viewer_players_exact_saved_roster(tmp_path):
+    """Small real HTTP/SQLite gate: native opening, bounded pages and exact ID."""
+    root = tmp_path / "owned"
+    with serve_managed(root) as (client, _, __):
+        run = create(client, "Native public roster", "synthetic-w52-entry-portfolio-v1", "create-public-roster")
+        path = f"/viewer/gen2/runs/{run['run_id']}/players"
+        before = _saved_bytes(root)
+        first = call(client, "GET", path, 200).json()
+        rev = first["revision_id"]
+        assert first["viewer_branch_id"] == run["branch_id"]
+        assert first["week"] == {"season_index": 0, "week": 1}
+        assert first["total_rows"] == 72 and len(first["rows"]) == 30 and first["next_offset"] == 30
+        tail = call(client, "GET", f"{path}?revision_id={rev}&offset=60", 200).json()
+        assert len(tail["rows"]) == 12 and tail["next_offset"] is None
+        row = tail["rows"][-1]
+        assert row["player_id"] not in {p["player_id"] for p in first["rows"]}
+        assert set(row) == {"player_id", "display_name", "country_code", "age", "status",
+                            "tour_entry_season_index", "tour_entry_week"}
+        query = urlencode({"revision_id": rev, "player_id": row["player_id"]})
+        exact = call(client, "GET", f"{path}?{query}", 200)
+        assert exact.json()["rows"] == [row] and exact.json()["total_rows"] == 1
+        assert TOKEN not in exact.headers and exact.headers["cache-control"] == "no-store"
+        for invalid in ("offset=30", "player_id=unknown", f"{query}&offset=0",
+                        f"{query}&player_id=other", f"revision_id={rev}&limit=31", "branch_id=other"):
+            call(client, "GET", f"{path}?{invalid}", 422)
+        call(client, "GET", f"{path}?revision_id={rev}&player_id=unknown-player", 404)
+        call(client, "POST", path, 405, data={})
+        assert _saved_bytes(root) == before
+
+
+@pytest.mark.pr_critical
+def test_native_player_projection_never_promotes_future_prospect_or_missing_identity():
+    """Pure projection test; synthetic authorities are not Saved/HTTP evidence."""
+    from types import SimpleNamespace as NS
+
+    from beta_engine.api.gen2_managed_viewer import ViewerUnavailable, _player_page
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+    owner = {"run_id": "run", "branch_id": "branch"}
+    week = NS(ordinal=4, season_index=0, week=5)
+    opening = NS(player_id="a", name="Opening player", country_code="CZE", potential_ability=99)
+    active = NS(player_id="a", age=18, status="active", tour_entry_week=None)
+    born = NS(player_id="b", age=15, status="active", tour_entry_week=None)
+    life = NS(**owner, week=week, players=(active, born), fingerprint="life", source_initial_world_fingerprint="world")
+    cp = NS(**owner, week=week, players=(NS(player_id="a"), NS(player_id="b")), source_initial_world_fingerprint="world")
+    source = NS(records=(
+        {"prospect_id": "b", "display_name": "Born player", "country_code": "GBR", "secret": "private"},
+        {"prospect_id": "c", "display_name": "Future player", "country_code": "GBR"},
+    ))
+    probe = NS(run_id="run", pointer_id="branch", head_id="saved", world=NS(**owner, players=(opening,), fingerprint="world"),
+               signed=NS(week=week, lifecycle_fingerprint="life"), cp=cp, lifecycle={4: life}, source=source)
+    result = _player_page(probe, player_id=None, offset=0, limit=30)
+    assert [row["player_id"] for row in result["rows"]] == ["a", "b"]
+    assert result["rows"][1]["display_name"] == "Born player"
+    assert "secret" not in result["rows"][1] and "potential_ability" not in result["rows"][0]
+    with pytest.raises(ViewerUnavailable):
+        _player_page(probe, player_id="c", offset=0, limit=30)
+    with pytest.raises(G2IntegrityError):
+        probe.source = None
+        _player_page(probe, player_id=None, offset=0, limit=30)
+    probe.source = source
+    with pytest.raises(G2IntegrityError):
+        probe.cp.players = (NS(player_id="a"),)
+        _player_page(probe, player_id=None, offset=0, limit=30)
+
+
 @pytest.mark.smoke
 def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp_path, managed_scan_probe):
     root = tmp_path / "owned"
@@ -56,6 +124,7 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         tour = route(run, "calendar-tour")
         viewer = f"/viewer/gen2/runs/{run['run_id']}/entries"
         ranking = f"/viewer/gen2/runs/{run['run_id']}/ranking"
+        players = f"/viewer/gen2/runs/{run['run_id']}/players"
         publications = ranking + '-history'
         entry_path = f"/viewer/gen2/runs/{run['run_id']}/entry-history"
         entry_history = f"{entry_path}?edition_id={A}"
@@ -67,8 +136,15 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
             "season_index": 0, "week": 1,
         }
 
+        roster = call(client, "GET", players, 200).json()
+        assert roster["revision_id"] == opening and roster["week"] == {"season_index": 0, "week": 1}
+        exact_query = urlencode({"revision_id": opening, "player_id": roster["rows"][0]["player_id"]})
+        exact = call(client, "GET", f"{players}?{exact_query}", 200)
+
         schedule = invoke(base, run, opening, budget=1, target=9, flags=("--execute-reviewed",))
         assert schedule["steps"][0]["command_id"] == "native-portfolio:schedule:0:1"
+        scheduled_roster = call(client, "GET", players, 200).json()
+        assert scheduled_roster == {**roster, "revision_id": schedule["saved_head"]}
         scheduled_ranking = call(client, "GET", ranking, 200).json()
         assert scheduled_ranking == {**initial_ranking, "revision_id": schedule["saved_head"]}
         assert call(client, "GET", publications, 200).json()["rows"] == [
@@ -84,8 +160,12 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         unsaved = call(client, "GET", tour, 200).json()
         assert not unsaved["saved"] and unsaved["state"]["week"]["week"] == 2
         assert call(client, "GET", ranking, 200).json() == scheduled_ranking
+        assert call(client, "GET", players, 200).json() == scheduled_roster
         week2 = call(client, "POST", tour + "/save", 201, data=save_request(unsaved),
                      snapshot=changed.headers[TOKEN]).json()["saved_revision"]["revision_id"]
+        roster_week2 = call(client, "GET", players, 200).json()
+        assert roster_week2["revision_id"] == week2 and roster_week2["week"] == {"season_index": 0, "week": 2}
+        assert call(client, "GET", f"{players}?{exact_query}", 200).json() == exact.json()
         saved_week2 = call(client, "GET", ranking, 200).json()
         assert saved_week2["revision_id"] == week2 and saved_week2["ranking_week"] == {"season_index": 0, "week": 2}
 
@@ -187,6 +267,7 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         for unknown in (child_head, "not-a-saved-revision"):
             call(client, "GET", f"{viewer}?revision_id={unknown}", 404)
             call(client, "GET", f"{ranking}?revision_id={unknown}", 404)
+            call(client, "GET", f"{players}?revision_id={unknown}", 404)
             call(client, "GET", f"{entry_history}&revision_id={unknown}", 404)
         for invalid in (f"branch_id={forked['branch_id']}", "revision_id=a&revision_id=b", "limit=31", "offset=-1"):
             call(client, "GET", f"{viewer}?{invalid}", 422)
@@ -197,6 +278,8 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         assert call(client, "GET", viewer, 200).json() == public.json()
         assert call(client, "GET", f"{viewer}?revision_id={opening}", 200).json() == initial
         assert call(client, "GET", ranking, 200).json() == public_ranking
+        assert call(client, "GET", f"{players}?{exact_query}", 200).json() == exact.json()
+        roster_before_restore = call(client, "GET", f"{players}?revision_id={early['revision_id']}", 200).json()
         assert _saved_bytes(root) == before_restart
 
         # Restore within the very same week to before Entry was committed.
@@ -212,6 +295,8 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         assert clean == {**early, "revision_id": restored}
         call(client, "GET", f"{viewer}?revision_id={committed}", 404)
         call(client, "GET", f"{ranking}?revision_id={committed}", 404)
+        call(client, "GET", f"{players}?revision_id={committed}", 404)
+        assert call(client, "GET", players, 200).json() == {**roster_before_restore, "revision_id": restored}
         call(client, "GET", f"{publications}?revision_id={committed}", 404)
         assert scan.request("GET", discarded_path, headers={"X-Gen2-Viewer-Scan": discarded_ticket}).status_code == 404
         assert scan.request("GET", pinned, headers={"X-Gen2-Viewer-Scan": ticket}).json() == continued.json()

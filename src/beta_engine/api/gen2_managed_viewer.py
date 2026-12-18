@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from secrets import token_urlsafe
 from time import monotonic
 
+from starlette.datastructures import QueryParams
+
 from beta_engine.api.gen2_managed_history import _names, _page
 from beta_engine.api.gen2_saved_entries import published_entries
 from beta_engine.domain.rankings.calendar_official import (
@@ -113,6 +115,24 @@ def parse_ranking_options(params):
     return _parse_options(params, entries=False)
 
 
+def parse_player_options(params):
+    # Every page after the first and every exact selection identifies one
+    # Saved revision explicitly. Never mix a new head with an old selection.
+    player_id = params.get("player_id")
+    page_params = QueryParams([(key, value) for key, value in params.multi_items()
+                               if key != "player_id"])
+    if len(params.getlist("player_id")) > 1:
+        raise ValueError("Invalid Viewer player selector")
+    options = _parse_options(page_params, entries=False)
+    if player_id is not None:
+        if (not 1 <= len(player_id) <= 128 or not player_id.isprintable()
+                or "offset" in page_params or "limit" in page_params):
+            raise ValueError("Invalid exact Viewer player selector")
+    if (player_id is not None or options.get("offset", 0) > 0) and options["revision_id"] is None:
+        raise ValueError("Viewer player selection requires a Saved revision")
+    return {**options, "player_id": player_id}
+
+
 def parse_ranking_history_options(params, *, continuation=None):
     allowed = {"revision_id", "before_revision_id", "limit"}
     if set(params) - allowed or any(len(params.getlist(key)) != 1 for key in params):
@@ -212,6 +232,74 @@ def _saved_view(opened, revision_id, project, *, with_lineage=False):
 
 def viewer_entries(opened, *, revision_id=None, edition_id=None, offset=0, limit=_MAX_ROWS):
     return _saved_view(opened, revision_id, lambda probe: _entry_page(probe, edition_id, offset, limit))
+
+
+def _player_page(probe, *, player_id, offset, limit):
+    """Project public identities at the authenticated Saved lifecycle boundary.
+
+    The prospect source can include future births; only lifecycle membership
+    authorizes a row. Do not recover identities from receipts or use a live
+    roster, and never serialize sporting records into the public response.
+    """
+    from beta_engine.application.viewer_people_read_model import _prospect_identity
+
+    world, state, cp = probe.world, probe.signed, probe.cp
+    life = probe.lifecycle.get(state.week.ordinal)
+    owner = (probe.run_id, probe.pointer_id)
+    if (world is None or life is None or life.week != state.week or cp.week != state.week
+            or (world.run_id, world.branch_id) != owner
+            or (life.run_id, life.branch_id) != owner
+            or (cp.run_id, cp.branch_id) != owner
+            or life.source_initial_world_fingerprint != world.fingerprint
+            or cp.source_initial_world_fingerprint != life.source_initial_world_fingerprint
+            or state.lifecycle_fingerprint != life.fingerprint):
+        raise G2IntegrityError("Viewer population does not bind the Saved Week")
+    ids = tuple(p.player_id for p in life.players)
+    sporting = tuple(p.player_id for p in cp.players)
+    if ids != tuple(sorted(set(ids))) or ids != sporting:
+        raise G2IntegrityError("Viewer lifecycle and sporting populations differ")
+
+    initial = {p.player_id: (p.name, p.country_code) for p in world.players}
+    prospects = _prospect_identity(probe.source)
+    if len(initial) != len(world.players) or initial.keys() & prospects.keys():
+        raise G2IntegrityError("Viewer population has conflicting identities")
+    identities = {**initial, **prospects}
+    if not set(ids).issubset(identities):
+        raise G2IntegrityError("Viewer population lacks its Saved identity")
+    selected = life.players
+    if player_id is not None:
+        selected = tuple(p for p in selected if p.player_id == player_id)
+        if not selected:
+            raise ViewerUnavailable("Saved player unavailable")
+    part, page = _page(len(selected), offset, limit)
+    rows = []
+    for player in selected[part]:
+        name, country = identities[player.player_id]
+        if not isinstance(name, str) or not name or not isinstance(country, str) or len(country.strip()) != 3:
+            raise G2IntegrityError("Invalid Saved public identity")
+        entry = getattr(player, "tour_entry_week", None)
+        rows.append({
+            "player_id": player.player_id, "display_name": name,
+            "country_code": country.strip().upper(), "age": player.age, "status": player.status,
+            "tour_entry_season_index": entry.season_index if entry is not None else None,
+            "tour_entry_week": entry.week if entry is not None else None,
+        })
+    return {
+        "schema_version": "gen2_managed_viewer_players.v1",
+        "run_id": probe.run_id,
+        "viewer_branch_id": probe.pointer_id,
+        "revision_id": probe.head_id,
+        "week": {"season_index": state.week.season_index, "week": state.week.week},
+        "player_id": player_id,
+        **page,
+        "rows": rows,
+    }
+
+
+def viewer_players(opened, *, revision_id=None, player_id=None, offset=0, limit=_MAX_ROWS):
+    return _saved_view(opened, revision_id, lambda probe: _player_page(
+        probe, player_id=player_id, offset=offset, limit=limit,
+    ))
 
 
 def viewer_ranking(opened, *, revision_id=None, offset=0, limit=_MAX_ROWS):

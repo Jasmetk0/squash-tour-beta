@@ -188,3 +188,54 @@ it('does not follow a repeated continuation returned by the server', async () =>
   expect(await screen.findByRole('alert')).toHaveTextContent('This history continuation is no longer available.')
   expect(screen.queryByRole('link',{name:'Continue checking earlier publications'})).not.toBeInTheDocument()
 })
+
+it('pins native player pages and selects an exact player outside the first page without revealing ratings', async () => {
+  const net = vi.fn((url:string, init?:RequestInit) => {
+    expect(init?.method).toBeUndefined()
+    const {pathname,searchParams} = new URL(url,'http://127.0.0.1')
+    expect(pathname).toBe(base+'/players')
+    const offset = Number(searchParams.get('offset') ?? '0')
+    const player = searchParams.get('player_id')
+    if (offset || player) expect(searchParams.get('revision_id')).toBe('current-rev')
+    const last = offset > 0 || player !== null
+    return json({...scope,schema_version:'gen2_managed_viewer_players.v1',revision_id:'current-rev',
+      week:{season_index:0,week:5},player_id:player,offset,next_offset:last ? null : 1,total_rows:player ? 1 : 2,
+      rows:[{player_id:last ? 'p2' : 'p1',display_name:last ? 'Player two' : 'Player one',
+        country_code:'CZE',age:23,status:'active',tour_entry_season_index:0,tour_entry_week:1,
+        current_ovr:178,hidden_trait:'private evidence'}]})
+  })
+  vi.stubGlobal('fetch',net)
+  page('?view=players')
+  expect(await screen.findByRole('link',{name:'Player one'})).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('link',{name:'Next page'}))
+  expect(await screen.findByRole('link',{name:'Player two'})).toHaveAttribute('href',
+    base+'?view=players&revision_id=current-rev&player_id=p2')
+  await userEvent.click(screen.getByRole('link',{name:'Player two'}))
+  expect(await screen.findByRole('cell',{name:'Player two'})).toBeInTheDocument()
+  expect(net).toHaveBeenLastCalledWith(base+'/players?revision_id=current-rev&player_id=p2',
+    expect.objectContaining({cache:'no-store'}))
+  expect(screen.queryByText('178')).not.toBeInTheDocument()
+  expect(screen.queryByText('private evidence')).not.toBeInTheDocument()
+  expect(screen.queryByRole('cell',{name:'Player one'})).not.toBeInTheDocument()
+})
+
+it('rejects an exact player without its revision and an unbound later roster page', () => {
+  const net = vi.fn()
+  vi.stubGlobal('fetch',net)
+  const first = page('?view=players&player_id=p2')
+  expect(screen.getByRole('alert')).toBeInTheDocument()
+  first.unmount()
+  page('?view=players&offset=30')
+  expect(screen.getByRole('alert')).toBeInTheDocument()
+  expect(net).not.toHaveBeenCalled()
+})
+
+it('rejects a mismatched exact native player response', async () => {
+  vi.stubGlobal('fetch',vi.fn(() => json({...scope,schema_version:'gen2_managed_viewer_players.v1',
+    revision_id:'current-rev',week:{season_index:0,week:5},player_id:'p2',offset:0,next_offset:null,total_rows:1,
+    rows:[{player_id:'p1',display_name:'Wrong player',country_code:'CZE',age:23,status:'active',
+      tour_entry_season_index:0,tour_entry_week:1}]})))
+  page('?view=players&revision_id=current-rev&player_id=p2')
+  expect(await screen.findByRole('alert')).toHaveTextContent('The Saved players are unavailable.')
+  expect(screen.queryByText('Wrong player')).not.toBeInTheDocument()
+})

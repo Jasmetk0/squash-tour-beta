@@ -243,6 +243,7 @@ def _open_verified_fax_w1_pilot(
     store, run_id, branch_id, expected_head, *, completion=False, publication=False, four=False,
     four_completion=False, four_publication=False, four_w2_first_play=False,
     four_w2_completion=False, four_w3_publication=False, four_w3_completion=False,
+    reviewed_from_frame=False,
 ):
     """Replay the actual current pointer from its stage-nine authority, without an anchor."""
     from beta_engine.experiment_gen2.fax_neutral_setup import (
@@ -283,6 +284,7 @@ def _open_verified_fax_w1_pilot(
         or (four_w2_completion and not four_w2_first_play)
         or (four_w3_publication and not four_w2_completion)
         or (four_w3_completion and not four_w3_publication)
+        or (reviewed_from_frame and not four_w3_completion)
     ):
         raise G2IntegrityError("Mixed experimental FAX run modes are not supported")
 
@@ -329,7 +331,8 @@ def _open_verified_fax_w1_pilot(
                         FINAL_SEQUENCE as W3_FINAL_SEQUENCE,
                     )
 
-                    permitted = W2_FINAL_SEQUENCE + 1 <= len(chain) <= FAX_FOUR_W3_MAX_SEQUENCE
+                    minimum = 9 if reviewed_from_frame else W2_FINAL_SEQUENCE + 1
+                    permitted = minimum <= len(chain) <= FAX_FOUR_W3_MAX_SEQUENCE
                     restores = [index for index, (_, _, row) in enumerate(reversed(chain), 1)
                                 if row["kind"] == FAX_FOUR_W3_RESTORE_SAVE]
                     if len(restores) > 1:

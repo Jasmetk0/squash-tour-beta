@@ -49,3 +49,5 @@ did **not** go through the new four-Edition adapter. First live slot times:
 Preview 0.972 s, Execute 2.941 s, Save 0.181 s; Restore 7.501 s. Not a
 browser, season, or generalized size/latency claim. No source used here is
 published with this change.
+
+Follow-up control: preserve the verified W1 origin validation facts across W3 Restore; reject absent facts before publishing. W3's windows cannot rederive W1's zero-slot facts. Focused suite after the change: **64 passed in 1.70 s**.

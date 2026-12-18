@@ -76,6 +76,7 @@ def test_second_restore_and_foreign_target_refused():
     runtime = Record(
         header={"kind": ledger.FAX_FOUR_W3_COMPLETION_SAVE},
         _frozen_four_w3_completion=Record(source_head=("publication", "a" * 64)),
+        _fax_validation_facts={"root_prefix_verified": True},
     )
     assert restore.restore_target(runtime, "publication") == ("publication", "a" * 64)
     with pytest.raises(G2ConflictError, match="exact original"):
@@ -95,3 +96,28 @@ def test_rehashed_restore_receipt_cannot_redirect_its_authenticated_target(tmp_p
         store.move_branch("run", "branch", "bad-restore", bad, expected=future)
         with pytest.raises(G2IntegrityError, match="differs from its owned publication"):
             store.authenticated_lineage("run", "branch")
+
+
+def test_restore_decode_preserves_the_original_audited_w1_validation_facts():
+    header = {"sequence": 35}
+    target = ("publication", "a" * 64, {})
+    facts = {"root_prefix_verified": True, "initial_ranking_ordinal": 0}
+    calls = []
+
+    def decode(rid, root, value, *, expected_head):
+        assert runtime._fax_validation_facts is facts
+        calls.append((rid, root, value, expected_head))
+
+    runtime = Record(
+        _frozen_four_w3_completion=Record(source_head=target[:2]),
+        _fax_validation_facts=facts,
+        _decode=decode,
+        _bind_draw_proof=lambda: calls.append("draw proof rebound"),
+    )
+    restore.apply_verified_restore(runtime, "restore", "e" * 64, header, target, ["previous-command"])
+    assert calls == [
+        ("restore", "e" * 64, header, ("restore", "e" * 64)),
+        "draw proof rebound",
+    ]
+    assert runtime._w3_restore_sequence == 35
+    assert runtime._w3_abandoned_commands == frozenset({"previous-command"})

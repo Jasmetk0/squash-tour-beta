@@ -50,6 +50,8 @@ def restore_target(runtime, target_id):
     """Used by shared Admin preflight and writer; the exact scope is identical."""
     if getattr(runtime, "_w3_restore_sequence", None) is not None:
         raise G2ConflictError("The reviewed W3 publication may be restored only once")
+    if not getattr(runtime, "_fax_validation_facts", {}).get("root_prefix_verified"):
+        raise G2IntegrityError("W3 Restore lacks its verified W1 origin validation facts")
     target = runtime._frozen_four_w3_completion.source_head
     if runtime.header["kind"] != FAX_FOUR_W3_COMPLETION_SAVE or target_id != target[0]:
         raise G2ConflictError("W3 Restore is limited to the exact original publication after a Saved W3 step")
@@ -62,7 +64,11 @@ def apply_verified_restore(runtime, rid, root, header, target, abandoned_command
         raise G2IntegrityError("Duplicate reviewed W3 Restore")
     if target[:2] != runtime._frozen_four_w3_completion.source_head:
         raise G2IntegrityError("W3 Restore target differs from the frozen publication")
-    runtime.__dict__.pop("_fax_validation_facts", None)
+    # K-23's origin facts were derived only from the independently replayed,
+    # zero-game W1 frame. W3's windows cannot re-derive them. Both the
+    # abandoned and restored W3 sports positions share that authenticated root.
+    if not getattr(runtime, "_fax_validation_facts", {}).get("root_prefix_verified"):
+        raise G2IntegrityError("W3 Restore lacks its verified W1 origin validation facts")
     runtime._decode(rid, root, header, expected_head=(rid, root))
     runtime._w3_restore_sequence = header["sequence"]
     runtime._w3_abandoned_commands = frozenset(abandoned_commands)

@@ -291,3 +291,21 @@ a separate clean reproduction confirmed the same frame root, not an actual
 match. An eight-player configured-native control produced byte-identical
 SQLite and original creation responses across the shared encoder extraction.
 Independent experimental read/open/Draw adoption/Play remain distinct gates.
+
+## Dormant W1 Draw launch gate
+
+A prepared selector binds the two approved W1 Edition IDs to the exact
+runtime-verified current Saved W1 frame, clock, Package and Draw fingerprint.
+Persisted summary facts alone cannot grant that authority. It uses the
+approved W1 feeder source and never falls through to the regular/migration
+providers. The first Draw has to be adopted and Saved; the second is only
+reviewed against the new authenticated head. A Draft adoption never counts
+toward available Play. The default engine has not yet been wired to this
+trust signal or permitted to open an experimental setup for games.
+
+20 focused checks passed in 5.279 s, including actual strict FAX Draw
+extraction for both W1 geometries, the two distinct Saved transitions, and
+stale root, foreign branch, changed clock/Package/Draw/schedule or injected
+facts refused. Existing regular/migrated controls remain green. Separately,
+the final compact stage-eight generated Health test finished successfully
+(218.72 s), including full round-trip and missing-baseline refusal.

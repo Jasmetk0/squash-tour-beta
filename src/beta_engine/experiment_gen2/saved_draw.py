@@ -1,21 +1,202 @@
-"""Read authenticated Saved Draw plans for migrated and continuing FAX Runs."""
+"""Read authenticated Saved Draw plans, including dormant reviewed W1 setup."""
+
+from dataclasses import dataclass
 
 from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.canonical_knockout_feeders import (
     CanonicalKnockoutFeederPlan,
     freeze_knockout_feeder_plan,
 )
-from beta_engine.application.fax_opening_history import CALENDAR, FIRST_LIVE, following_plan
+from beta_engine.application.fax_opening_draw import DRAWS
+from beta_engine.application.fax_opening_history import (
+    CALENDAR,
+    FIRST_LIVE,
+    following_plan,
+)
 from beta_engine.application.fax_opening_play import opening_schedule
 from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_ID
 from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
 from beta_engine.application.saved_fax_knockout_feeders import read_saved_fax_draw
-from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
-from beta_engine.domain.tournaments.opening_main import second_week_receipt
+from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
+from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
+from beta_engine.domain.tournaments.native_canonical_knockout import (
+    NativeCanonicalDrawBinding,
+)
+from beta_engine.domain.tournaments.opening_main import second_week_receipt
+from beta_engine.experiment_gen2.l5store import FAX_SETUP_SCHEMA
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 
 KEY = "saved_draw_plans"
+
+
+@dataclass(frozen=True, slots=True)
+class AuthenticatedFaxW1Draw:
+    """Runtime-only attestation produced by a future authenticated L5 activation load.
+
+    Rebind to each authenticated Saved successor; previous review heads are
+    the exact reachable W1 heads from this same activation, never raw facts.
+    Both signed object references come from the verified L5 decode, not Draft.
+    """
+
+    run_id: str
+    branch_id: str
+    head: tuple[str, str]
+    clock: RunCalendar
+    checkpoint_fingerprint: str
+    tour_fingerprint: str
+    package_fingerprint: str
+    draw_package_fingerprint: str
+    signed: object
+    competition_root: object
+    allowed_review_heads: tuple[tuple[str, str], ...]
+
+
+def _setup_schema(runtime):
+    return (
+        getattr(runtime, "header", {}).get("payload_schema_version") == FAX_SETUP_SCHEMA
+    )
+
+
+def _w1_owner(runtime):
+    proof = getattr(runtime, "_authenticated_fax_w1_draw", None)
+    if type(proof) is not AuthenticatedFaxW1Draw:
+        raise G2IntegrityError(
+            "Reviewed W1 Draw requires authenticated native FAX activation"
+        )
+    header, signed = runtime.header, runtime.signed
+    root = runtime.saved.competition_root
+    if (
+        (proof.run_id, proof.branch_id) != (runtime.run_id, runtime.branch_id)
+        or runtime.pointer_id != runtime.branch_id
+        or proof.head != (runtime.head_id, runtime.head_root)
+        or (
+            header.get("revision_id"),
+            header.get("run_id"),
+            header.get("branch_id"),
+            header.get("sporting_branch_id"),
+        )
+        != (runtime.head_id, proof.run_id, proof.branch_id, proof.branch_id)
+        or proof.head not in proof.allowed_review_heads
+        or proof.signed is not signed
+        or proof.competition_root is not root
+        or signed.checkpoint_fingerprint != proof.checkpoint_fingerprint
+        or header.get("checkpoint_fingerprint") != proof.checkpoint_fingerprint
+        or header.get("tour_fingerprint") != proof.tour_fingerprint
+        or (signed.run_id, signed.branch_id) != (proof.run_id, proof.branch_id)
+        or (root.run_id, root.branch_id) != (proof.run_id, proof.branch_id)
+        or proof.clock != runtime.clock
+        or signed.week.calendar != runtime.clock
+        or root.week.calendar != runtime.clock
+        or root.week.ordinal != 0
+        or root.schema_version != "fax_sporting_root.v1"
+        or root.package_fingerprint != proof.package_fingerprint
+    ):
+        raise G2IntegrityError(
+            "Reviewed W1 Draw differs from its authenticated Saved owner"
+        )
+    return proof
+
+
+def _w1_opening(runtime):
+    proof = _w1_owner(runtime)
+    if runtime.signed.week.ordinal != 0:
+        raise ValueError("Reviewed native FAX Draw is only supported for W1")
+    packages = load_saved_run_package_state(
+        runtime.payload,
+        run_id=proof.run_id,
+        branch_id=proof.branch_id,
+    )
+    if packages is None or packages.fingerprint != proof.package_fingerprint:
+        raise G2IntegrityError(
+            "Reviewed W1 Draw Package differs from its signed authority"
+        )
+    draw_versions = [
+        row for row in packages.package_versions if row.package_id == DRAWS
+    ]
+    if (
+        len(draw_versions) != 1
+        or draw_versions[0].source_fingerprint != proof.draw_package_fingerprint
+    ):
+        raise G2IntegrityError(
+            "Reviewed W1 Draw Package differs from its frozen source"
+        )
+    plan = opening_plan_for(packages, CALENDAR)
+    if not plan or following_plan(packages) is not None:
+        raise G2IntegrityError("Reviewed native FAX Draw requires the original W1 pair")
+    return proof, packages, plan
+
+
+def _w1_saved_source(runtime, event_id, season):
+    root, week = runtime.saved.competition_root, runtime.signed.week
+    content = {
+        **runtime.payload["content"],
+        "calendar_player_sporting_checkpoint": {"state": root.model_dump(mode="json")},
+        "calendar_tour_authority": {
+            "state": {
+                "week": week.model_dump(mode="json"),
+                "slot_cursor": runtime.signed.slot_cursor,
+                "receipts": [],
+            }
+        },
+    }
+    source = read_saved_fax_draw(
+        {**runtime.payload, "content": content},
+        run_id=runtime.run_id,
+        branch_id=runtime.branch_id,
+        season=season,
+        event_id=event_id,
+    )
+    if (
+        source.schema_version != "fax_reference_player_draw.v1"
+        or str(source.source_event.season) != season
+        or source.source_event.start_season_week != 1
+        or source.source_event.event_id != event_id
+        or source.live_qualification is not None
+        or (source.draw.run_id, source.draw.branch_id, source.draw.event_id)
+        != (runtime.run_id, runtime.branch_id, event_id)
+        or source.run_package_state_fingerprint != root.package_fingerprint
+    ):
+        raise G2IntegrityError("Reviewed W1 Draw has a foreign scheduled source")
+    return source
+
+
+def _w1_due(runtime, proof, plan):
+    ids = tuple(plan["edition_ids"])
+    signed = {}
+    for authority in runtime.signed.editions:
+        eid = authority.edition.edition_id
+        if eid not in ids:
+            continue
+        if eid in signed:
+            raise G2IntegrityError("Duplicate Signed W1 Draw Edition")
+        signed[eid] = authority
+    due = []
+    for eid in ids:
+        authority = signed.get(eid)
+        if authority is None or authority.canonical_binding is None:
+            due.append(eid)
+            continue
+        binding = authority.canonical_binding
+        bound_head = binding.saved_revision_id, binding.saved_content_hash
+        if bound_head not in proof.allowed_review_heads:
+            raise G2IntegrityError("Signed W1 Draw binds an unverified source head")
+        source = _w1_saved_source(runtime, eid, plan["season"])
+        reviewed = freeze_knockout_feeder_plan(
+            source=source,
+            source_saved_revision_id=bound_head[0],
+            source_saved_content_hash=bound_head[1],
+            calendar=runtime.clock,
+        )
+        if (
+            binding
+            != NativeCanonicalDrawBinding.from_plan(reviewed, opening_schedule(source))
+            or authority.draw != source.draw
+        ):
+            raise G2IntegrityError(
+                "Signed W1 Draw differs from the original reviewed source"
+            )
+    return tuple(due)
 
 
 def capture_migration_plans(source, events):
@@ -104,6 +285,11 @@ def pending_entry(runtime):
 
 
 def has_saved_draw_sources(runtime):
+    if _setup_schema(runtime):
+        # Dispatch all explicit setup-schema Draw requests through its own
+        # validation path. A false answer would select the generic provider.
+        _w1_owner(runtime)
+        return True
     if runtime.signed.week.ordinal == 60 and not runtime.pending:
         from beta_engine.experiment_gen2.fax_finals_entry import receipt
 
@@ -127,6 +313,11 @@ def require_resolved_entry(runtime):
 
 def required_draws(runtime):
     """IDs still missing from the signed week, including a not-yet-Saved adoption."""
+    if _setup_schema(runtime):
+        if runtime.signed.week.ordinal != 0:
+            return ()
+        proof, _, plan = _w1_opening(runtime)
+        return _w1_due(runtime, proof, plan)
     from beta_engine.domain.tournaments.opening_main import regular_receipt
 
     state = runtime.state
@@ -153,6 +344,10 @@ def _require_clean_review(runtime):
         raise ValueError("Saved Draw review requires the original sporting Branch")
     if runtime.pending or runtime.state != runtime.signed:
         raise ValueError("Saved Draw review requires a clean Saved Tour")
+    if _setup_schema(runtime):
+        _w1_owner(runtime)
+        _require_draw_position(runtime)
+        return
     require_resolved_entry(runtime)
     facts = runtime.summary["facts"]
     if "native_creation" in facts:
@@ -164,6 +359,9 @@ def _require_clean_review(runtime):
 def eligible_sources(runtime):
     """Select reviewed Draws due at this clean, authenticated Saved position."""
     _require_clean_review(runtime)
+    if _setup_schema(runtime):
+        proof, packages, plan = _w1_opening(runtime)
+        return {eid: plan["season"] for eid in _w1_due(runtime, proof, plan)}, packages
     facts = runtime.summary["facts"]
     if runtime.head_id == facts["migrated_from"]["revision_id"]:
         return facts[KEY], None
@@ -206,6 +404,23 @@ def _migrated_plan(runtime, event_id, value):
 
 
 def plan_for(runtime, event_id, value, packages):
+    if _setup_schema(runtime):
+        _require_clean_review(runtime)
+        proof, owned, plan = _w1_opening(runtime)
+        if (
+            packages is None
+            or packages.fingerprint != owned.fingerprint
+            or value != plan["season"]
+            or event_id not in _w1_due(runtime, proof, plan)
+        ):
+            raise ValueError("Reviewed W1 Draw is not due at this Saved revision")
+        source = _w1_saved_source(runtime, event_id, value)
+        return freeze_knockout_feeder_plan(
+            source=source,
+            source_saved_revision_id=runtime.head_id,
+            source_saved_content_hash=runtime.head_root,
+            calendar=runtime.clock,
+        )
     if packages is None:
         return _migrated_plan(runtime, event_id, value)
 
@@ -262,7 +477,7 @@ def adoption_inputs(runtime):
     values, packages = eligible_sources(runtime)
     planned = []
     for event_id, value in values.items():
-        if runtime.history_edition(event_id) is not None:
+        if not _setup_schema(runtime) and runtime.history_edition(event_id) is not None:
             continue
         plan = plan_for(runtime, event_id, value, packages)
         planned.append({

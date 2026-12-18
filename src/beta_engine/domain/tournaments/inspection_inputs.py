@@ -7,7 +7,7 @@ import hashlib
 from pydantic import BaseModel
 from pydantic_core import to_json
 
-from beta_engine.domain.canonical_records import canonical_bytes, join_object
+from beta_engine.domain.canonical_records import canonical_bytes
 
 _inputs = ContextVar("closed_inspection_inputs", default=None)
 
@@ -52,26 +52,44 @@ def verified_plan(binding, draw, build):
     return plan
 
 
-def tournament_digest(event):
-    """Hash the ordinary projection once, checking a fresh value snapshot before reuse.
+def _hash_matches(digest, records):
+    """Stream canonical array bytes. Keep exact mutation guards for the award builder."""
+    verified = {}
+    digest.update(b"[")
+    for index, row in enumerate(records):
+        if index:
+            digest.update(b",")
+        raw = canonical_bytes(row.model_dump(mode="json"))
+        digest.update(raw)
+        verified[id(row)] = (row, _snapshot(row), hashlib.sha256(raw).hexdigest())
+    digest.update(b"]")
+    return verified
 
-    The caller owns a freshly constructed frozen event and all decoded records
-    for this single week. The second consumer is the award builder for exactly
-    those same objects. Never reuse an ID or digest from a stored record.
+
+def tournament_digest(event):
+    """Stream the same sorted JSON as canonical_hash without joining an entire draw.
+
+    Only make the per-match digests visible after the complete event has been
+    encoded. They belong to the same privately decoded week and every reuse
+    still checks the current nested value against the exact captured bytes.
     """
     cache = _current()
     if cache is None:
         return None
     data = event.model_dump(mode="json", exclude={"matches"})
-    fields = {k: canonical_bytes(v) for k, v in data.items()}
-    encoded = []
-    matches = cache.setdefault("matches", {})
-    for row in event.matches:
-        raw = canonical_bytes(row.model_dump(mode="json"))
-        encoded.append(raw)
-        matches[id(row)] = (row, _snapshot(row), hashlib.sha256(raw).hexdigest())
-    fields["matches"] = b"[" + b",".join(encoded) + b"]"
-    return hashlib.sha256(join_object(fields)).hexdigest()
+    verified = {}
+    digest = hashlib.sha256(b"{")
+    for index, key in enumerate(sorted(data.keys() | {"matches"})):
+        if index:
+            digest.update(b",")
+        digest.update(canonical_bytes(key) + b":")
+        if key == "matches":
+            verified = _hash_matches(digest, event.matches)
+        else:
+            digest.update(canonical_bytes(data[key]))
+    digest.update(b"}")
+    cache.setdefault("matches", {}).update(verified)
+    return digest.hexdigest()
 
 
 def match_digest(record):

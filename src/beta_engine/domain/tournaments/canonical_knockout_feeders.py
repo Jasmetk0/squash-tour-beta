@@ -17,6 +17,7 @@ from beta_engine.domain.players.calendar_continuation_match import (
 )
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.configured_qmain import CONFIGURED_SOURCES
 from beta_engine.domain.tournaments.canonical_knockout_topology import (
     CanonicalTournamentTopologyProjection,
     project_canonical_draw_nodes,
@@ -49,9 +50,13 @@ class CanonicalKnockoutFeederPlan(FrozenInput):
         if self.topology != project_canonical_draw_nodes(draw=source.draw):
             raise ValueError("Frozen feeder topology differs from its canonical Draw")
         year = int(str(source.source_event.season).split("/")[0])
-        self.calendar.ordinal(
-            year - self.calendar.start_year, source.source_event.season_week
-        )
+        season_index = year - self.calendar.start_year
+        self.calendar.ordinal(season_index, source.source_event.season_week)
+        if (
+            source.schema_version == "fax_reference_player_draw.v2"
+            and source.draw_input.finals_target_season_index != season_index
+        ):
+            raise ValueError("Finals Draw Input targets another Run season")
         return self
 
     @property
@@ -169,8 +174,10 @@ def _project_draw_progress(*, plan, draw, source_season_index, matches, runtime_
     if len({(m.week.ordinal, m.sequence) for m in matches}) != len(matches):
         raise ValueError("Canonical feeder ledger repeats chronological sequence")
     done: dict[str, str] = dict(topology.bye_winners)
+    configured = getattr(getattr(plan, "source", None), "schema_version", None) in CONFIGURED_SOURCES
     terminals = {
-        b.section_id: max(b.nodes, key=lambda n: n.round_number).node_id
+        (b.section_id or "Q1") if configured else b.section_id:
+            max(b.nodes, key=lambda n: n.round_number).node_id
         for b in draw.qualification_brackets
     }
     q_complete = all(mid in done or mid in records for mid in terminals.values())

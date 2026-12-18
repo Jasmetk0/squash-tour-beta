@@ -265,6 +265,7 @@ def prepare_native_tour_week(
         seed=command["seed"],
         policy=effective_policy(state, checkpoint.week).development,
         played_counts=counts,
+        weekly_rng=getattr(world, "weekly_rng", None),
     )
     successor = append_native_sporting_week(
         checkpoint,
@@ -276,7 +277,15 @@ def prepare_native_tour_week(
         ),
     )
     results = native_confirmed_results(state, checkpoint, target, clock, key=results_key)
+    from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot
+
     ranking, proof = calculate_native_ranking_from_signed_lifecycle(
+        opening=(
+            state.competition_root_tour
+            if checkpoint.week.ordinal == 0
+            and isinstance(getattr(checkpoint, "competition_root", None), FaxSportingRoot)
+            else None
+        ),
         states=(*lifecycle, successor_life),
         source=source,
         world_package_id=world.world_package_id,

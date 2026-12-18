@@ -8,30 +8,26 @@ It does not create Calendar, Tournament, Entry, Draw, Ranking or Week-transition
 from __future__ import annotations
 
 import hashlib
-import json
 from typing import Literal
 
-from pydantic import ConfigDict, Field, model_validator
+from pydantic import Field, model_validator
 from sqlalchemy import select, text
 
-from beta_engine.application.authoritative_slot_matches import AuthoritativeSlotMatchExecutor
-from beta_engine.application.initial_world import InitialWorldState
-from beta_engine.application.season_player_bootstrap_service import SeasonActivePlayer
-from beta_engine.domain.calendar.season_weeks import (
-    age_at_calendar_position,
-    completed_weeks_at_calendar_position,
-    season_week_to_calendar_position,
+from beta_engine.application.authoritative_slot_matches import (
+    AuthoritativeSlotMatchExecutor,
 )
+from beta_engine.application.initial_world import InitialWorldState
+from beta_engine.application.manual_exhibition_player import authored_exhibition_player
 from beta_engine.domain.players.initial_pool import CustomInitialPoolPlayerCreate
-from beta_engine.domain.players.models import MAX_RUNTIME_PLAYER_AGE, MIN_RUNTIME_PLAYER_AGE
 from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 from beta_engine.domain.simulation_slots import SimulationMatchEventPlan, fingerprint
-from beta_engine.infrastructure.db.initial_world_state import get_initial_world, put_initial_world
+from beta_engine.infrastructure.db.initial_world_state import (
+    get_initial_world,
+    put_initial_world,
+)
 from beta_engine.infrastructure.db.models import (
     AdoptedTournamentAuthorityModel,
     AuthoritativeSimulationCommandModel,
-    PlayerLifecycleWeekStateModel,
-    PlayerSportingWeekStateModel,
     RunBranchModel,
     RunContainerModel,
     SimulationEventGroupModel,
@@ -39,10 +35,9 @@ from beta_engine.infrastructure.db.models import (
     StandaloneMatchWorkspaceModel,
     WeekSimulationScheduleModel,
 )
-from beta_engine.infrastructure.db.player_lifecycle_state import bootstrap_lifecycle
 from beta_engine.infrastructure.db.player_health_state import bootstrap_health
+from beta_engine.infrastructure.db.player_lifecycle_state import bootstrap_lifecycle
 from beta_engine.infrastructure.db.player_sporting_state import bootstrap_sporting
-
 
 STANDALONE_EVENT_ID = "standalone-match"
 STANDALONE_MATCH_ID = "standalone-match-1"
@@ -180,75 +175,7 @@ class StandaloneMatchService:
         ) is not None:
             raise ValueError("Standalone authoring does not use a Week Simulation Schedule")
 
-    @staticmethod
-    def _manual_player_to_active(
-        player: CustomInitialPoolPlayerCreate,
-        *,
-        workspace_fingerprint: str,
-        seed: int,
-    ) -> SeasonActivePlayer:
-        if player.player_id is None:
-            raise ValueError("Standalone manual player requires an explicit player_id")
-        position = season_week_to_calendar_position(2000, 1)
-        age = age_at_calendar_position(
-            birth_year=player.birth_year,
-            birth_year_week=player.birth_year_week,
-            calendar_year=position.calendar_year,
-            year_week=position.year_week,
-        )
-        if not MIN_RUNTIME_PLAYER_AGE <= age <= MAX_RUNTIME_PLAYER_AGE:
-            raise ValueError(
-                f"Standalone match participant age must be {MIN_RUNTIME_PLAYER_AGE}-{MAX_RUNTIME_PLAYER_AGE} at 2000/01 Week 1"
-            )
-        age_weeks = completed_weeks_at_calendar_position(
-            birth_year=player.birth_year,
-            birth_year_week=player.birth_year_week,
-            calendar_year=position.calendar_year,
-            year_week=position.year_week,
-        )
-        source_payload = {
-            "scope": "standalone-manual-player.v1",
-            "workspace": workspace_fingerprint,
-            "player": player.model_dump(mode="json"),
-        }
-        source_fp = hashlib.sha256(
-            json.dumps(source_payload, sort_keys=True, separators=(",", ":")).encode()
-        ).hexdigest()
-        bootstrap_fp = hashlib.sha256(
-            f"standalone-bootstrap|{workspace_fingerprint}|{player.player_id}|{seed}|{source_fp}".encode()
-        ).hexdigest()
-        return SeasonActivePlayer(
-            player_id=player.player_id,
-            name=player.name,
-            country_code=player.country_code,
-            nationality=player.nationality or player.country_code,
-            birth_year=player.birth_year,
-            birth_year_week=player.birth_year_week,
-            age_years_at_season_start=age,
-            age_weeks_at_season_start=age_weeks,
-            current_ability=player.current_ability,
-            potential_ability=player.potential_ability,
-            potential_tier=player.potential_tier,
-            career_stage=player.career_stage,
-            play_style=player.play_style,
-            archetype=player.archetype,
-            attributes=player.attributes,
-            hidden_career_traits=player.hidden_career_traits,
-            health_status="fresh",
-            active_status="active",
-            ranking_points=0,
-            race_points=0,
-            protected_ranking_points=0,
-            season="2000/2001",
-            source_pool_player_id=player.player_id,
-            source_generation_fingerprint=source_fp,
-            source_generation="manual",
-            manual_override=True,
-            locked_from_initial_pool=True,
-            bootstrap_fingerprint=bootstrap_fp,
-            bootstrap_seed=seed,
-            bootstrap_id=f"STANDALONE-{workspace_fingerprint[:16]}",
-        )
+    _manual_player_to_active = staticmethod(authored_exhibition_player)
 
     @staticmethod
     def _result_payload(group, *, terminal_sporting_fingerprint: str | None = None) -> dict:
@@ -378,7 +305,9 @@ class StandaloneMatchService:
                     raise ValueError("Standalone command_id conflicts with an earlier request")
                 return StandaloneMatchState.model_validate_json(receipt.result_json)
 
-            from beta_engine.application.run_calendar_read_authority import guard_versioned_sporting_write
+            from beta_engine.application.run_calendar_read_authority import (
+                guard_versioned_sporting_write,
+            )
 
             guard_versioned_sporting_write(
                 session, run_id=run_id, branch_id=branch_id,

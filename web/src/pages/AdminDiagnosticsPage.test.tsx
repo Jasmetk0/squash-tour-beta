@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,13 +13,16 @@ vi.mock('../viewer/activeRun', () => ({
 }))
 
 function mount() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
-    <MemoryRouter>
-      <LanguageProvider>
-        <AppShellHeader mode="admin" pathname="/admin/diagnostics" adminScope={{ kind: 'global' }} />
-        <AdminDiagnosticsPage />
-      </LanguageProvider>
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <LanguageProvider>
+          <AppShellHeader mode="admin" pathname="/admin/diagnostics" adminScope={{ kind: 'global' }} />
+          <AdminDiagnosticsPage />
+        </LanguageProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 }
 

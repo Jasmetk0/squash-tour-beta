@@ -80,15 +80,7 @@ def slot_inspection(state, checkpoint):
     }
 
 
-def prepare_global_slot(
-    session, ctx, state, command, *, signed=None, native_inputs=None
-):
-    from beta_engine.infrastructure.db.player_lifecycle_state import get_lifecycle
-    from beta_engine.infrastructure.db.run_prospect_source_state import (
-        load_saved_run_prospect_source,
-    )
-
-    _clock, revision, world, health, cp, _, _ = ctx
+def _require_global_command(cp, command):
     if (
         not isinstance(cp, GlobalCompetitionCheckpoint)
         and getattr(cp, "schema_version", None) != "native_fork_competition.v1"
@@ -102,6 +94,72 @@ def prepare_global_slot(
         )
     if command.action == "next-slot" and command.data:
         raise ValueError("Next Slot cannot select an individual match")
+
+
+def _require_opening_draws(state, revision):
+    if getattr(state, "opening_finals_race", None) is None:
+        return
+    from beta_engine.application.fax_native_opening import missing_opening_editions
+
+    if missing := missing_opening_editions(state, revision.saved_revision.payload):
+        raise ValueError("Missing due Saved Draws: " + ", ".join(missing))
+
+
+def _require_saved_draws(slot, signed):
+    if signed is not None:
+        # All draws must be present in the actual authenticated Saved source.
+        frozen = {a.edition.edition_id: a for a in signed.editions}
+        if any(
+            a.edition.edition_id not in frozen
+            or frozen[a.edition.edition_id].execution_fingerprint
+            != a.execution_fingerprint
+            or frozen[a.edition.edition_id].draw != a.draw
+            for a in slot.authorities
+        ):
+            raise ValueError("Manual Save of every due Edition draw is required first")
+
+
+def _selected_matches(slot, command):
+    match_id = command.data.get("match_id")
+    if command.action == "next-match":
+        match_id = match_id or slot.remaining[0].match_id
+        if not isinstance(match_id, str) or match_id not in {
+            m.match_id for m in slot.remaining
+        }:
+            raise ValueError(
+                "Selected match is not unresolved in the nearest global slot"
+            )
+    return [
+        s.match_id for s in slot.remaining if match_id is None or s.match_id == match_id
+    ]
+
+
+def _require_playable_selection(cp, slot, selected, walkovers):
+    for item in slot.remaining:
+        if item.match_id in selected and item.match_id not in walkovers and any(
+            p.numeric_calibration_required for p in item.health.player_profiles
+        ):
+            raise ValueError(
+                f"Global slot {slot.number}, {item.match_id}: unresolved numeric Health effects"
+            )
+    for pid, ids in playing_slot_conflicts(cp, slot).items():
+        if set(selected).intersection(ids):
+            raise ValueError(
+                f"Global slot {slot.number}: player {pid} collides in {', '.join(ids)}"
+            )
+
+
+def prepare_global_slot(
+    session, ctx, state, command, *, signed=None, native_inputs=None
+):
+    from beta_engine.infrastructure.db.player_lifecycle_state import get_lifecycle
+    from beta_engine.infrastructure.db.run_prospect_source_state import (
+        load_saved_run_prospect_source,
+    )
+
+    _clock, revision, world, health, cp, _, _ = ctx
+    _require_global_command(cp, command)
+    _require_opening_draws(state, revision)
     lifecycle = (
         native_inputs[0]
         if native_inputs is not None
@@ -130,42 +188,10 @@ def prepare_global_slot(
         source=source,
         head=command.expected_saved_head,
     )
-    if signed is not None:
-        # All draws must be present in the actual authenticated Saved source.
-        frozen = {a.edition.edition_id: a for a in signed.editions}
-        if any(
-            a.edition.edition_id not in frozen
-            or frozen[a.edition.edition_id].execution_fingerprint
-            != a.execution_fingerprint
-            or frozen[a.edition.edition_id].draw != a.draw
-            for a in slot.authorities
-        ):
-            raise ValueError("Manual Save of every due Edition draw is required first")
-    match_id = command.data.get("match_id")
-    if command.action == "next-match":
-        match_id = match_id or slot.remaining[0].match_id
-        if not isinstance(match_id, str) or match_id not in {
-            m.match_id for m in slot.remaining
-        }:
-            raise ValueError(
-                "Selected match is not unresolved in the nearest global slot"
-            )
-    selected = [
-        s.match_id for s in slot.remaining if match_id is None or s.match_id == match_id
-    ]
+    _require_saved_draws(slot, signed)
+    selected = _selected_matches(slot, command)
     walkovers = pending_group_walkovers(cp, slot)
-    for item in slot.remaining:
-        if item.match_id in selected and item.match_id not in walkovers and any(
-            p.numeric_calibration_required for p in item.health.player_profiles
-        ):
-            raise ValueError(
-                f"Global slot {slot.number}, {item.match_id}: unresolved numeric Health effects"
-            )
-    for pid, ids in playing_slot_conflicts(cp, slot).items():
-        if set(selected).intersection(ids):
-            raise ValueError(
-                f"Global slot {slot.number}: player {pid} collides in {', '.join(ids)}"
-            )
+    _require_playable_selection(cp, slot, selected, walkovers)
     return slot, {
         "action": command.action,
         "manual_save_required": True,

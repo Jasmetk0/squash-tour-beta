@@ -10,18 +10,20 @@ status, decides which results count today.
 from __future__ import annotations
 
 import gc
-import threading
 import json
+import threading
 from contextlib import contextmanager
 
-from pydantic import BaseModel, StrictStr
+from pydantic import BaseModel, StrictStr, ValidationError
 
 from beta_engine.application.calendar_tour_evidence import (
     append_contributions,
     counted_sources,
     project_edition,
 )
-from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
+    CalendarNativeSportingWeek,
+)
 from beta_engine.domain.tournaments.calendar_global_slots import (
     GlobalSlot,
     completed_tournaments,
@@ -29,9 +31,16 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
 from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
+from beta_engine.domain.tournaments.native_cross_week import is_cross_week
 from beta_engine.experiment_gen2.l5store import digest_text
-from beta_engine.experiment_gen2.ledger import GENESIS, G2ConflictError, G2IntegrityError
+from beta_engine.experiment_gen2.ledger import (
+    GENESIS,
+    G2ConflictError,
+    G2IntegrityError,
+)
+from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.runtime_l5 import _event_model, acc_fold
+from beta_engine.experiment_gen2.saved_seasons import SavedSeasons
 
 
 def _directory(runtime, name):
@@ -71,13 +80,30 @@ def _closed_week(*, private_process=False):
             gc.collect(0)
 
 
-def _event(runtime, digest):
-    text = _read(runtime, digest)
+def _decode_event(text):
+    # A canonical GlobalSlot starts with its large accepted array. This is
+    # only a parsing hint. The slot validator must accept the entire object
+    # and its literal version must be explicit, never supplied by a default.
+    if text.startswith('{"accepted":'):
+        try:
+            slot = GlobalSlot.model_validate_json(text)
+        except ValidationError:
+            pass  # The ordinary discriminator decides all other shapes.
+        else:
+            if "schema_version" not in slot.model_fields_set:
+                raise ValueError("Missing closed slot schema_version")
+            return slot
     tag = _EventTag.model_validate_json(text)
     model = _event_model({"schema_version": tag.schema_version})
     if model is CalendarNativeSportingWeek:
         return None
-    event = model.model_validate_json(text)
+    return model.model_validate_json(text)
+
+
+def _event(runtime, digest):
+    event = _decode_event(_read(runtime, digest))
+    if event is None:
+        return None
     if (event.run_id, event.branch_id) != (runtime.run_id, runtime.branch_id):
         raise G2IntegrityError("Closed competition event belongs to a different Run or Branch")
     return event
@@ -142,8 +168,13 @@ def _scan(projection, events, *, require_boundary=False, private_process=False):
     pending = iter(events)
     if require_boundary and _event(runtime, next(pending)) is not None:
         return False
+    # Spawned readers have their own store. Keep the optional writer local
+    # to this scan, including the same strict verification and Python fallback.
+    writer = configured_writer(runtime.sink.store)
+    if getattr(getattr(runtime, "native_qmain", None), "cross_week", False):
+        return _scan_cross_week(projection, pending, writer, private_process=private_process)
     while True:
-        with _closed_week(private_process=private_process):
+        with _closed_week(private_process=private_process), active_writer(writer):
             week = _week(runtime, pending)
             if not week:
                 return True
@@ -152,12 +183,61 @@ def _scan(projection, events, *, require_boundary=False, private_process=False):
             del week, direct
 
 
+def _scan_cross_week(projection, pending, writer, *, private_process):
+    """Retain only owner-bound cross-week chains; never split a frozen slot."""
+    from beta_engine.experiment_gen2.native_qmain import QMAIN_MIXED_COMPOSITIONS
+
+    runtime = projection.runtime
+    package = runtime.native_qmain
+    mixed = isinstance(package, QMAIN_MIXED_COMPOSITIONS)
+    specs = package.editions if mixed else (package,)
+    cross_ids = {source.edition_id for source in specs if source.cross_week}
+    ordinary_ids = projection.ids.keys() - cross_ids
+    cross_slots = {}
+    while True:
+        with _closed_week(private_process=private_process), active_writer(writer):
+            week = _week(runtime, pending)
+            if not week:
+                if cross_slots:
+                    raise G2IntegrityError("Closed cross-week Edition lacks its complete Qualification/Main slot history")
+                return True
+            for slot in week:
+                sources = [a for a in slot.authorities if is_cross_week(a)] if isinstance(slot, GlobalSlot) else ()
+                if not sources:
+                    continue
+                if len(sources) != 1 or (
+                    len(slot.authorities) != 1 and not (mixed and package.owns_shared_slot(slot))
+                ):
+                    raise G2IntegrityError("Closed cross-week slot is outside its reviewed shared authority")
+                authority, = sources
+                eid = authority.edition.edition_id
+                if eid not in cross_ids:
+                    raise G2IntegrityError("Closed cross-week slot belongs to a foreign Edition")
+                if eid in projection.ids:
+                    selected = cross_slots.setdefault(eid, [])
+                    selected.append(slot)
+                    schedule = authority.canonical_binding.schedule
+                    if len(selected) > len(schedule.qualification) + len(schedule.main):
+                        raise G2IntegrityError("Cross-week closed history exceeds its exact round count")
+            for eid, selected in tuple(cross_slots.items()):
+                complete = completed_tournaments(selected, edition_ids=(eid,))
+                if complete:
+                    projection.add(complete, selected)
+                    del cross_slots[eid]
+            direct = [e for e in week if not isinstance(e, GlobalSlot)]
+            projection.add((*direct, *completed_tournaments(week, edition_ids=ordinary_ids)), week)
+            del week, direct
+
+
 def _project_tail(runtime, authorities, events):
     from beta_engine.experiment_gen2.inspection_workers import parallel_rows
 
     ids = _identities(runtime, authorities)
     projection = _Projection(runtime, ids)
-    rows = parallel_rows(runtime, ids, events)
+    # Worker partitions are on week boundaries. The bounded cross-week
+    # package uses the serial reader so the W4 feeder reaches the W5 Main.
+    cross_week = getattr(getattr(runtime, "native_qmain", None), "cross_week", False)
+    rows = None if cross_week else parallel_rows(runtime, ids, events)
     if rows is None:
         _scan(projection, events)
     else:
@@ -165,16 +245,54 @@ def _project_tail(runtime, authorities, events):
     return projection.finish()
 
 
+def _local_writes(runtime):
+    # A pure projection can also run over an in-memory sequence with no store.
+    store = getattr(runtime, "store", None)
+    return store.db.total_changes if store is not None else None
+
+
 class EditionInspection:
     """One cache per Admin lifetime, invalidated on restore or external SQLite writes."""
 
     def __init__(self):
-        self.source = self.version = None
+        self.saved_seasons = SavedSeasons()
+        self.source = self.version = self.local_writes = None
+        self.scanning = None
         self.editions = self.events = ()
         self.rows = {}
 
     def _same_source(self, runtime, version):
-        return self.source is runtime.closed and version == self.version
+        return (self.source is runtime.closed and version == self.version
+                and self.local_writes == _local_writes(runtime))
+
+    @contextmanager
+    def append_scope(self, runtime):
+        """Only successful local ledger appends may carry an immutable prefix forward.
+
+        SQLite data_version excludes writes by this very connection. In particular
+        do not acknowledge an earlier unexpected change or a transaction failure.
+        """
+        db = runtime.store.db
+        trusted = not db.in_transaction and self._same_source(runtime, self.version)
+        scan, self.scanning = self.scanning, None
+        observed = scan is not None and scan.matches(runtime)
+        completed = False
+        try:
+            yield
+            completed = True
+        finally:
+            # Failed appends must not restore a scan or acknowledge local writes.
+            if completed and not db.in_transaction:
+                if observed:
+                    scan.changes = db.total_changes
+                    self.scanning = scan
+                if trusted and self.source is runtime.closed:
+                    self.local_writes = db.total_changes
+
+    def install(self, runtime, version, editions, events, rows):
+        self.editions, self.events, self.rows = editions, events, rows
+        self.source, self.version = runtime.closed, version
+        self.local_writes = _local_writes(runtime)
 
     def _extends(self, editions, events):
         return editions[:len(self.editions)] == self.editions and events[:len(self.events)] == self.events
@@ -189,7 +307,8 @@ class EditionInspection:
 
     def _refresh(self, runtime, version):
         same = self._same_source(runtime, version)
-        if same and runtime.closed["tour.editions"].base == len(self.editions):
+        if (same and runtime.closed["tour.editions"].base == len(self.editions)
+                and runtime.closed["cp.events"].base == len(self.events)):
             return
         editions = _directory(runtime, "tour.editions")
         events = _directory(runtime, "cp.events")
@@ -197,16 +316,25 @@ class EditionInspection:
             rows = self._extend(runtime, editions, events)
         else:
             rows = _project_tail(runtime, editions, events)
-        self.editions, self.events, self.rows = editions, events, rows
-        self.source, self.version = runtime.closed, version
+        self.install(runtime, version, editions, events, rows)
 
     def attach(self, runtime, view):
-        if not runtime.closed["tour.editions"].base:
+        has_editions = runtime.closed["tour.editions"].base
+        if not has_editions and "saved_completed_seasons" not in view:
             return view
         db = runtime.store.db
+        if db.in_transaction:
+            raise G2ConflictError("Cannot publish uncommitted Edition evidence")
         version = db.execute("PRAGMA data_version").fetchone()[0]
-        self._refresh(runtime, version)
-        result = self._combine(runtime, view)
+        if has_editions:
+            self._refresh(runtime, version)
+            result = self._combine(runtime, view)
+        else:
+            result = dict(view)
+        if "saved_completed_seasons" in view:
+            result["saved_completed_seasons"] = self.saved_seasons.project(
+                runtime, view["saved_completed_seasons"]
+            )
         if db.execute("PRAGMA data_version").fetchone()[0] != version:
             self.source = None
             raise G2ConflictError("Saved history changed while reading Edition evidence")

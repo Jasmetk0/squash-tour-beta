@@ -34,6 +34,63 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 FORMAT_L5 = "g2.ledger.l5.v1"
 HEADER_L5 = "g2.l5.header.v1"
+NATIVE_CREATION = "g2_l5_creation"
+NATIVE_SCHEMA = "gen2.native_run.v1"
+EMPTY_SCHEMA = "gen2.native_manual_run.v1"
+EMPTY_CREATION = "g2_l5_manual_creation"
+EMPTY_SAVE = "g2_l5_manual_save"
+FAX_SETUP_SCHEMA = "gen2.native_fax_setup.v1"
+FAX_SETUP_CREATION = "g2_l5_fax_setup_creation"
+FAX_SETUP_SOURCES = "g2_l5_fax_setup_sources"
+FAX_SETUP_PACKAGES = "g2_l5_fax_setup_packages"
+FAX_SETUP_POPULATION = "g2_l5_fax_setup_population"
+FAX_SETUP_PRESTART_HISTORY = "g2_l5_fax_setup_prestart_history"
+FAX_SETUP_FOUR_PRESTART_HISTORY = "g2_l5_fax_setup_four_prestart_history"
+FAX_SETUP_FOUR_PRESTART_ENTRY = "g2_l5_fax_setup_four_prestart_entry"
+FAX_SETUP_PRESTART_ENTRY = "g2_l5_fax_setup_prestart_entry"
+FAX_SETUP_FOUR_PRESTART_DRAW = "g2_l5_fax_setup_four_prestart_draw"
+FAX_SETUP_PRESTART_DRAW = "g2_l5_fax_setup_prestart_draw"
+FAX_SETUP_FRESH_HEALTH = "g2_l5_fax_setup_fresh_health"
+FAX_SETUP_FOUR_FRESH_HEALTH = "g2_l5_fax_setup_four_fresh_health"
+FAX_SETUP_FOUR_OPENING_FRAME = "g2_l5_fax_setup_four_opening_frame"
+FAX_SETUP_OPENING_FRAME = "g2_l5_fax_setup_opening_frame"
+FAX_W1_PILOT_SAVE = "g2_l5_fax_w1_pilot_save"
+FAX_FOUR_W1_PILOT_SAVE = "g2_l5_fax_four_w1_pilot_save"
+FAX_FOUR_W1_COMPLETION_SAVE = "g2_l5_fax_four_w1_completion_save"
+FAX_FOUR_W2_PUBLICATION_SAVE = "g2_l5_fax_four_w2_publication_save"
+FAX_FOUR_W2_FIRST_PLAY_SAVE = "g2_l5_fax_four_w2_first_play_save"
+FAX_FOUR_W2_COMPLETION_SAVE = "g2_l5_fax_four_w2_completion_save"
+FAX_FOUR_W3_PUBLICATION_SAVE = "g2_l5_fax_four_w3_publication_save"
+FAX_FOUR_W3_COMPLETION_SAVE = "g2_l5_fax_four_w3_completion_save"
+FAX_FOUR_W3_RESTORE_SAVE = "g2_l5_fax_four_w3_restore_save"
+FAX_FOUR_W3_RESUME_SAVE = "g2_l5_fax_four_w3_resume_save"
+FAX_FOUR_W3_MAX_SEQUENCE = 52
+FAX_W1_COMPLETION_SAVE = "g2_l5_fax_w1_completion_save"
+FAX_W2_PUBLICATION_SAVE = "g2_l5_fax_w2_publication_save"
+# Structural cap before replay; the experimental reducer derives the much
+# narrower horizon from the two reviewed W1 round schedules.
+FAX_W1_COMPLETION_MAX_SEQUENCE = 32
+FAX_SETUP_CHILDREN = (
+    FAX_SETUP_SOURCES, FAX_SETUP_PACKAGES, FAX_SETUP_POPULATION, FAX_SETUP_PRESTART_HISTORY,
+    FAX_SETUP_FOUR_PRESTART_HISTORY, FAX_SETUP_FOUR_PRESTART_ENTRY, FAX_SETUP_PRESTART_ENTRY, FAX_SETUP_FOUR_PRESTART_DRAW, FAX_SETUP_PRESTART_DRAW, FAX_SETUP_FRESH_HEALTH, FAX_SETUP_OPENING_FRAME, FAX_W1_PILOT_SAVE,
+    FAX_W1_COMPLETION_SAVE, FAX_W2_PUBLICATION_SAVE,
+    FAX_SETUP_FOUR_FRESH_HEALTH, FAX_SETUP_FOUR_OPENING_FRAME,
+    FAX_FOUR_W1_PILOT_SAVE, FAX_FOUR_W1_COMPLETION_SAVE, FAX_FOUR_W2_PUBLICATION_SAVE,
+    FAX_FOUR_W2_FIRST_PLAY_SAVE, FAX_FOUR_W2_COMPLETION_SAVE, FAX_FOUR_W3_PUBLICATION_SAVE,
+    FAX_FOUR_W3_COMPLETION_SAVE, FAX_FOUR_W3_RESTORE_SAVE, FAX_FOUR_W3_RESUME_SAVE,
+)
+ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION)
+NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA, FAX_SETUP_SCHEMA)
+NATIVE_FORK_AUTHORITY = "g2.l5.native_fork.v1"
+NATIVE_FORK_MIGRATION = "g2_l5_native_fork_migration"
+NATIVE_FORK_SAVED = "g2_l5_native_fork_save"
+NATIVE_FORK_RESTORE = "g2_l5_native_fork_restore"
+
+
+def is_native_fork_header(header):
+    return (header.get("authority") == NATIVE_FORK_AUTHORITY
+            or header.get("kind") in {NATIVE_FORK_MIGRATION, NATIVE_FORK_SAVED, NATIVE_FORK_RESTORE})
+
 MAX_BODY_BYTES = 1 << 31
 PAGE = int(os.environ.get("G2_L5_PAGE", "64"))  # segments per frozen page
 XZ_MAGIC = b"\xfd7zXZ\x00"  # cold-tier body; a zlib body starts with 0x78
@@ -63,6 +120,7 @@ class Counters:
     __slots__ = (
         "blobs_read",
         "blobs_written",
+        "blob_exact_reuses",
         "bloom_positive",
         "bytes_read",
         "bytes_written",
@@ -130,8 +188,9 @@ class L5Store:
         return reader
 
     @classmethod
-    def inspection_reader(cls, path, run_id, identity):
-        reader = cls._reader(path, run_id, identity)
+    def inspection_reader(cls, path, run_id, identity, *, immutable=False):
+        # Only a caller that owns a closed staging copy may ignore WAL.
+        reader = cls._reader(path, run_id, identity, immutable=immutable)
         try:
             reader.assert_same_file()
             reader._require_format()
@@ -141,13 +200,14 @@ class L5Store:
         return reader
 
     @classmethod
-    def _reader(cls, path, run_id, identity):
+    def _reader(cls, path, run_id, identity, *, immutable=False):
         reader = object.__new__(cls)
         reader.path, reader.run_id = path, run_id
         reader.file_identity = identity
         reader.counters = Counters()
         reader.serial_encoding_stats = {}
-        reader.db = sqlite3.connect(Path(path).as_uri() + "?mode=ro", uri=True, isolation_level=None)
+        uri = Path(path).as_uri() + "?mode=ro" + ("&immutable=1" if immutable else "")
+        reader.db = sqlite3.connect(uri, uri=True, isolation_level=None)
         return reader
 
     def close(self):
@@ -221,11 +281,14 @@ class L5Store:
                 done += len(updates)
         return {"blobs": len(wanted), "recompressed": done, "bytes_before": before, "bytes_after": after}
 
-    def get_blob(self, digest: str) -> str:
+    def _read_blob_body(self, digest: str) -> bytes:
         row = self.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()
         if row is None:
             raise G2IntegrityError(f"Blob {digest[:12]} is missing")
-        return self._inflate(digest, row[0])
+        return row[0]
+
+    def get_blob(self, digest: str) -> str:
+        return self._inflate(digest, self._read_blob_body(digest))
 
     def get_blobs(self, digests) -> dict:
         out, wanted = {}, sorted(set(digests))
@@ -268,15 +331,294 @@ class L5Store:
         self.counters.headers_read += 1
         return header
 
+    def _check_creation(self, header):
+        summary = self.get_json(header["summary"])
+        facts = summary.get("facts") if isinstance(summary, dict) else None
+        origin = facts.get("native_creation") if isinstance(facts, dict) else None
+        if (header.get("payload_schema_version") != NATIVE_SCHEMA or header.get("steps") != []
+                or not isinstance(origin, dict) or "migrated_from" in facts
+                or origin.get("revision_id") != header["revision_id"]
+                or origin.get("run_id") != self.run_id or origin.get("branch_id") != header["branch_id"]
+                or header.get("change_summary") != {"kind": NATIVE_CREATION, "native_creation": origin}):
+            raise G2IntegrityError("Invalid native creation history")
+
+    def authenticated_lineage(self, run_id, branch_id, *, expected_head=None):
+        """Newest-first L5 header chain, with explicit pointer / sporting owner edges.
+
+        A creation or migration root bounds the available L5 history. No payload reconstruction
+        or replay here. Never infer ancestry from sequence alone (forks reset it).
+        """
+        head = self.branch_head(run_id, branch_id)
+        if expected_head is not None and head != tuple(expected_head):
+            raise G2ConflictError("Saved Branch HEAD changed; review again")
+        rid, root = head
+        chain, seen = [], set()
+        child = None
+        sporting = None
+        while rid is not None:
+            if rid in seen:
+                raise G2IntegrityError("Cycle in Saved revision lineage")
+            seen.add(rid)
+            header = self.read_header(run_id, rid, root)
+            if is_native_fork_header(header):
+                raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
+            if header.get("payload_schema_version") == FAX_SETUP_SCHEMA and (
+                header["kind"] not in (FAX_SETUP_CREATION, *FAX_SETUP_CHILDREN)
+                or header["branch_id"] != branch_id
+            ):
+                raise G2IntegrityError("Unsupported native FAX setup history")
+            if (header["kind"] in FAX_SETUP_CHILDREN
+                    and header.get("payload_schema_version") != FAX_SETUP_SCHEMA):
+                raise G2IntegrityError("Invalid native FAX source admission schema")
+            if header["kind"] == FAX_SETUP_FOUR_PRESTART_DRAW and (
+                header["sequence"] != 7 or len(header["steps"]) != 1
+                or (child is not None and child["kind"] != FAX_SETUP_FOUR_FRESH_HEALTH)
+            ):
+                raise G2IntegrityError("Four-Edition Draw requires its exact separate Health successor")
+            if header["kind"] == FAX_SETUP_FOUR_FRESH_HEALTH and (
+                header["sequence"] != 8 or len(header["steps"]) != 1
+                or (child is not None and child["kind"] != FAX_SETUP_FOUR_OPENING_FRAME)
+            ):
+                raise G2IntegrityError("Four-Edition Health requires its exact inert frame successor")
+            if header["kind"] == FAX_SETUP_FOUR_OPENING_FRAME and (
+                header["sequence"] != 9 or (child is not None and child["kind"] != FAX_FOUR_W1_PILOT_SAVE) or len(header["steps"]) != 1
+            ):
+                raise G2IntegrityError("Four-Edition opening frame is terminal and inert")
+            if header["kind"] == FAX_FOUR_W1_PILOT_SAVE and (
+                header["sequence"] not in (10, 11, 12, 13)
+                or len(header["steps"]) != 1
+                or (child is not None and child["kind"] != (
+                    FAX_FOUR_W1_COMPLETION_SAVE if header["sequence"] == 13 else FAX_FOUR_W1_PILOT_SAVE
+                ))
+            ):
+                raise G2IntegrityError("Four-Edition W1 requires exactly four bounded Saved steps")
+            if header["kind"] == FAX_FOUR_W1_COMPLETION_SAVE and (
+                not 14 <= header["sequence"] <= 22
+                or len(header["steps"]) != 1
+                or (child is not None and child["kind"] != (
+                    FAX_FOUR_W2_PUBLICATION_SAVE
+                    if header["sequence"] == 22 else FAX_FOUR_W1_COMPLETION_SAVE
+                ))
+            ):
+                raise G2IntegrityError("Four-Edition W1 completion requires one bounded Saved step")
+            if header["kind"] == FAX_FOUR_W2_PUBLICATION_SAVE and (
+                header["sequence"] != 23
+                or len(header["steps"]) != 1
+                or (child is not None and child["kind"] != FAX_FOUR_W2_FIRST_PLAY_SAVE)
+            ):
+                raise G2IntegrityError("Four-Edition W2 publication requires its exact Saved step")
+            if header["kind"] == FAX_FOUR_W2_FIRST_PLAY_SAVE and (
+                header["sequence"] not in (24, 25)
+                or len(header["steps"]) != 1
+                or (child is not None and child["kind"] != (
+                    FAX_FOUR_W2_COMPLETION_SAVE
+                    if header["sequence"] == 25 else FAX_FOUR_W2_FIRST_PLAY_SAVE
+                ))
+            ):
+                raise G2IntegrityError("Four-Edition W2 first play requires exactly two bounded Saved steps")
+            if header["kind"] == FAX_FOUR_W2_COMPLETION_SAVE and (
+                not 26 <= header["sequence"] <= 32
+                or len(header["steps"]) != 1
+                or (child is not None and child["kind"] != (
+                    FAX_FOUR_W3_PUBLICATION_SAVE if header["sequence"] == 32 else FAX_FOUR_W2_COMPLETION_SAVE
+                ))
+            ):
+                raise G2IntegrityError("Four-Edition W2 completion requires one bounded Saved step")
+            if header["kind"] == FAX_FOUR_W3_PUBLICATION_SAVE and (
+                header["sequence"] != 33
+                or len(header["steps"]) != 1
+                or (child is not None and child["kind"] != FAX_FOUR_W3_COMPLETION_SAVE)
+            ):
+                raise G2IntegrityError("Four-Edition W3 publication requires its exact Saved step")
+            if header["kind"] == FAX_FOUR_W3_COMPLETION_SAVE and (
+                not 34 <= header["sequence"] <= 42
+                or len(header["steps"]) != 1
+                or (child is not None and child["kind"] not in (
+                    (FAX_FOUR_W3_RESTORE_SAVE,) if header["sequence"] == 42
+                    else (FAX_FOUR_W3_COMPLETION_SAVE, FAX_FOUR_W3_RESTORE_SAVE)
+                ))
+            ):
+                raise G2IntegrityError("Four-Edition W3 completion requires one bounded Saved step")
+            if header["kind"] == FAX_FOUR_W3_RESTORE_SAVE and (
+                not 35 <= header["sequence"] <= 43
+                or header["steps"]
+                or (child is not None and child["kind"] != FAX_FOUR_W3_RESUME_SAVE)
+            ):
+                raise G2IntegrityError("Four-Edition W3 permits one exact append-only Restore")
+            if header["kind"] == FAX_FOUR_W3_RESUME_SAVE and (
+                not 36 <= header["sequence"] <= FAX_FOUR_W3_MAX_SEQUENCE
+                or len(header["steps"]) != 1
+                or (child is not None and child["kind"] != FAX_FOUR_W3_RESUME_SAVE)
+            ):
+                raise G2IntegrityError("Four-Edition W3 resume requires one bounded Saved step")
+            if child is not None and (
+                (child["kind"] == FAX_FOUR_W3_RESTORE_SAVE
+                 and header["kind"] != FAX_FOUR_W3_COMPLETION_SAVE)
+                or (child["kind"] == FAX_FOUR_W3_RESUME_SAVE
+                    and header["kind"] not in (FAX_FOUR_W3_RESTORE_SAVE, FAX_FOUR_W3_RESUME_SAVE))
+            ):
+                raise G2IntegrityError("Four-Edition W3 Restore/resume does not have its exact own predecessor")
+            if child is not None and child["kind"] == FAX_FOUR_W3_COMPLETION_SAVE and (
+                header["kind"] != (
+                    FAX_FOUR_W3_PUBLICATION_SAVE if child["sequence"] == 34 else FAX_FOUR_W3_COMPLETION_SAVE
+                )
+            ):
+                raise G2IntegrityError("Four-Edition W3 completion requires its own previous verified Saved source")
+            if child is not None and child["kind"] == FAX_FOUR_W3_PUBLICATION_SAVE and (
+                header["kind"] != FAX_FOUR_W2_COMPLETION_SAVE or header["sequence"] != 32
+            ):
+                raise G2IntegrityError("Four-Edition W3 publication requires its own completed W2 parent")
+            if child is not None and child["kind"] == FAX_FOUR_W2_COMPLETION_SAVE and (
+                header["kind"] != (
+                    FAX_FOUR_W2_FIRST_PLAY_SAVE if child["sequence"] == 26 else FAX_FOUR_W2_COMPLETION_SAVE
+                )
+            ):
+                raise G2IntegrityError("Four-Edition W2 completion requires its own previous verified slot")
+            if child is not None and child["kind"] == FAX_FOUR_W2_FIRST_PLAY_SAVE and (
+                header["kind"] != (
+                    FAX_FOUR_W2_PUBLICATION_SAVE if child["sequence"] == 24 else FAX_FOUR_W2_FIRST_PLAY_SAVE
+                )
+            ):
+                raise G2IntegrityError("Four-Edition W2 first play requires its original publication")
+            if child is not None and child["kind"] == FAX_FOUR_W2_PUBLICATION_SAVE and (
+                header["kind"] != FAX_FOUR_W1_COMPLETION_SAVE or header["sequence"] != 22
+            ):
+                raise G2IntegrityError("Four-Edition W2 publication requires exact completed W1 parent")
+            if child is not None and child["kind"] == FAX_FOUR_W1_COMPLETION_SAVE and (
+                header["kind"] != (
+                    FAX_FOUR_W1_PILOT_SAVE if child["sequence"] == 14 else FAX_FOUR_W1_COMPLETION_SAVE
+                )
+            ):
+                raise G2IntegrityError("Four-Edition W1 completion requires the true first-slot ancestor")
+            if child is not None and child["kind"] == FAX_FOUR_W1_PILOT_SAVE and (
+                header["kind"] != (
+                    FAX_SETUP_FOUR_OPENING_FRAME
+                    if child["sequence"] == 10 else FAX_FOUR_W1_PILOT_SAVE
+                )
+            ):
+                raise G2IntegrityError("Four-Edition W1 Save does not follow its own inert opening frame")
+            if child is not None and (
+                (child["kind"] == FAX_SETUP_FOUR_FRESH_HEALTH and header["kind"] != FAX_SETUP_FOUR_PRESTART_DRAW)
+                or (child["kind"] == FAX_SETUP_FOUR_OPENING_FRAME and header["kind"] != FAX_SETUP_FOUR_FRESH_HEALTH)
+            ):
+                raise G2IntegrityError("Four-Edition opening requires its exact separate lineage")
+            if header["kind"] == FAX_SETUP_OPENING_FRAME and (
+                header["sequence"] != 9
+                or (child is not None and child["kind"] != FAX_W1_PILOT_SAVE)
+            ):
+                raise G2IntegrityError("Native FAX opening frame must be the ninth Saved revision")
+            if header["kind"] == FAX_W1_PILOT_SAVE and (
+                header["sequence"] not in (10, 11, 12) or len(header["steps"]) != 1
+            ):
+                raise G2IntegrityError("Experimental W1 requires exactly one step per bounded Save")
+            if child is not None and child["kind"] == FAX_W1_PILOT_SAVE and (
+                header["kind"] != (FAX_SETUP_OPENING_FRAME if child["sequence"] == 10 else FAX_W1_PILOT_SAVE)
+            ):
+                raise G2IntegrityError("Experimental W1 Save does not follow the authenticated frame")
+            if header["kind"] == FAX_W1_COMPLETION_SAVE and (
+                type(header["sequence"]) is not int
+                or not 13 <= header["sequence"] <= FAX_W1_COMPLETION_MAX_SEQUENCE
+                or len(header["steps"]) != 1
+            ):
+                raise G2IntegrityError("Experimental W1 completion requires one bounded Saved step")
+            if child is not None and child["kind"] == FAX_W1_COMPLETION_SAVE and (
+                header["kind"] != (
+                    FAX_W1_PILOT_SAVE if child["sequence"] == 13 else FAX_W1_COMPLETION_SAVE
+                )
+            ):
+                raise G2IntegrityError("Experimental W1 completion requires the original three-step pilot")
+            if header["kind"] == FAX_W2_PUBLICATION_SAVE and (
+                header["sequence"] != 22 or child is not None or len(header["steps"]) != 1
+            ):
+                raise G2IntegrityError("Experimental W2 publication must be one terminal Saved step at sequence 22")
+            if child is not None and child["kind"] == FAX_W2_PUBLICATION_SAVE and (
+                header["kind"] != FAX_W1_COMPLETION_SAVE or header["sequence"] != 21
+            ):
+                raise G2IntegrityError("Experimental W2 publication requires exact completed W1 parent")
+            if child is not None and child["kind"] == FAX_SETUP_OPENING_FRAME and header["kind"] != FAX_SETUP_FRESH_HEALTH:
+                raise G2IntegrityError("Native FAX opening frame requires its fresh Health parent")
+            owner = header.get("sporting_branch_id", header["branch_id"])
+            if sporting is None:
+                sporting = owner
+            if (owner != sporting or type(header["sequence"]) is not int
+                    or header["sequence"] < 1):
+                raise G2IntegrityError("Saved revision has a foreign sporting owner or sequence")
+            if child is not None:
+                child_schema, parent_schema = child.get("payload_schema_version"), header.get("payload_schema_version")
+                if child_schema != parent_schema and (child_schema in NATIVE_SCHEMAS or parent_schema in NATIVE_SCHEMAS):
+                    raise G2IntegrityError("Saved history crosses a native creation boundary")
+                if child["kind"] == "g2_ledger_fork":
+                    fork, change = child.get("fork") or {}, child["change_summary"]
+                    if (not isinstance(fork, dict) or not isinstance(change, dict)
+                            or child["sequence"] != 1 or child["branch_id"] == header["branch_id"]
+                            or child["steps"]
+                            or any(child[k] != header[k] for k in ("top", "components", "summary",
+                                                                  "tour_fingerprint", "checkpoint_fingerprint"))
+                            or fork.get("sporting_branch_id") != sporting
+                            or fork.get("source_pointer") != header["branch_id"]
+                            or change.get("forked_from_pointer") != header["branch_id"]
+                            or change.get("forked_from_revision_id") != rid):
+                        raise G2IntegrityError("Saved fork does not bind its actual source pointer")
+                elif (child["branch_id"] != header["branch_id"]
+                      or child["sequence"] != header["sequence"] + 1):
+                    raise G2IntegrityError("Saved revision does not extend its own pointer sequence")
+            chain.append((rid, root, header))
+            parent, parent_root = header["parent_revision_id"], header["parent_root"]
+            if header["kind"] in ROOT_KINDS:
+                if header["kind"] == NATIVE_CREATION:
+                    self._check_creation(header)
+                elif header["kind"] == EMPTY_CREATION:
+                    if header["payload_schema_version"] != EMPTY_SCHEMA or header["steps"]:
+                        raise G2IntegrityError("Invalid native manual creation history")
+                elif header["kind"] == FAX_SETUP_CREATION:
+                    if header["payload_schema_version"] != FAX_SETUP_SCHEMA or header["steps"]:
+                        raise G2IntegrityError("Invalid neutral native FAX setup history")
+                elif header.get("payload_schema_version") in NATIVE_SCHEMAS:
+                    raise G2IntegrityError("Native creation cannot be relabelled as migration")
+                if (parent is not None or parent_root is not None or header["sequence"] != 1
+                        or header["branch_id"] != sporting):
+                    if header["kind"] in (NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION):
+                        raise G2IntegrityError("Native creation has a foreign lineage")
+                    raise G2IntegrityError("Migration revision has a foreign lineage")
+                break
+            if not isinstance(parent, str) or not parent or not isinstance(parent_root, str) or not parent_root:
+                raise G2IntegrityError("Saved lineage does not reach its migration base")
+            child, rid, root = header, parent, parent_root
+        if not chain or chain[-1][2]["kind"] not in ROOT_KINDS:
+            raise G2IntegrityError("Saved lineage does not reach its migration base")
+        if sporting == branch_id and chain[0][2]["kind"] in (
+            FAX_FOUR_W3_RESTORE_SAVE, FAX_FOUR_W3_RESUME_SAVE,
+        ):
+            from beta_engine.experiment_gen2.fax_four_w3_restore import restore_header
+
+            indices = [i for i, (_, _, row) in enumerate(chain)
+                       if row["kind"] == FAX_FOUR_W3_RESTORE_SAVE]
+            if len(indices) != 1 or indices[0] > 9:
+                raise G2IntegrityError("Four-Edition W3 resume exceeds its exact Restore scope")
+            index = indices[0]
+            rid_restore, _, restored = chain[index]
+            # Physical ancestry reaches the original publication at sequence 33.
+            target = chain[-33]
+            if restored != restore_header(chain[index + 1], target, rid_restore):
+                raise G2IntegrityError("Four-Edition W3 Restore differs from its owned publication")
+        return chain
+
     def revision_root(self, revision_id):
         row = self.db.execute("SELECT root FROM l5_revisions WHERE revision_id=?", (revision_id,)).fetchone()
         return row[0] if row else None
 
     def branch_head(self, run_id, branch_id):
-        row = self.db.execute("SELECT head_revision_id, head_root FROM l5_branches WHERE branch_id=?",
-                              (branch_id,)).fetchone()
+        """A sporting Branch can be shared across forks, a Saved HEAD cannot."""
+        if run_id != self.run_id:
+            raise G2IntegrityError("Branch lookup belongs to another Run")
+        row = self.db.execute(
+            "SELECT b.head_revision_id, b.head_root FROM l5_branches AS b "
+            "JOIN l5_revisions AS r ON r.revision_id=b.head_revision_id "
+            "AND r.root=b.head_root AND r.branch_id=b.branch_id WHERE b.branch_id=?",
+            (branch_id,),
+        ).fetchone()
         if row is None:
-            raise G2IntegrityError(f"Branch {branch_id} has no HEAD")
+            raise G2IntegrityError(f"Branch {branch_id} has no HEAD with its own bound root")
         return row
 
     def move_branch(self, run_id, branch_id, revision_id, root, *, expected=None):

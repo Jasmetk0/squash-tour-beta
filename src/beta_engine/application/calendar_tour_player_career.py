@@ -82,6 +82,10 @@ def _turn_pro(state, world, player_id, as_of):
     }, False
 
 
+class CareerIdentityNotFound(KeyError):
+    """No authenticated player identity at the requested Saved position."""
+
+
 def native_player_career(state, world, player_id, *, as_of_ordinal=None):
     if (state.run_id, state.branch_id) != (world.run_id, world.branch_id):
         raise ValueError("Player career requires the same Saved Run/Branch world")
@@ -91,9 +95,9 @@ def native_player_career(state, world, player_id, *, as_of_ordinal=None):
     identities = native_tour_identities(state, world)
     profile = identities.get(player_id)
     if profile is None:
-        raise KeyError("Player does not belong to this Run/Branch")
+        raise CareerIdentityNotFound("Player does not belong to this Run/Branch")
     if as_of < getattr(world, "career_birth_ordinals", {}).get(player_id, 0):
-        raise KeyError("Player has no recorded identity at this historical week")
+        raise CareerIdentityNotFound("Player has no recorded identity at this historical week")
 
     events = []
     entry_week, entry_source, opening_pro = _turn_pro(state, world, player_id, as_of)
@@ -269,4 +273,13 @@ def native_player_career(state, world, player_id, *, as_of_ordinal=None):
         "timeline": timeline,
         "retirement_summary": summary,
         "unsupported": list(UNSUPPORTED),
+    }
+
+
+def saved_player_career_response(state, world, *, saved_revision_id,
+                                 player_id, as_of_ordinal=None):
+    """Common wire response after the caller verifies the exact Saved state."""
+    return {
+        **native_player_career(state, world, player_id, as_of_ordinal=as_of_ordinal),
+        "saved_head_revision_id": saved_revision_id,
     }

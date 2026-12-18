@@ -1,0 +1,56 @@
+{
+  "scope": "Independent local CLI diagnostic for frontend deletion handling. No project tests or GitHub Actions executed.",
+  "policy_base": "642e209574408af660c8c44713e6e6133812aad9",
+  "candidate": "917041bd2b3e39f5f6ed6b2d0a5320488ff4c384",
+  "cli_source": {
+    "version": "4.1.12",
+    "file": "cli-api.B0Pz1_R7.js",
+    "sha256": "222aa60f8555aea9311703c68edaaa8eba0888ea29bfb4a49b37f98e0811ee2d",
+    "has_failed_empty_line": 12688,
+    "failed_exit_line": 12673
+  },
+  "methods": [
+    "Use the existing local Node, npm and Vitest installations in a fresh isolated source folder and cache with npm offline. Copy the test script value verbatim from the candidate package. Confirm the installed Vitest version matches the candidate lock.",
+    "Create one synthetic src/A.test.ts with a single passing assertion. Leave src/gone.test.ts absent. Run the three listed npm command argument vectors. Capture subprocess exit code, no-files message and one-passing-case summary.",
+    "Use the Node test environment, globals enabled, one worker, no file parallelism and cache disabled. Do not load the product React plugin, jsdom or app setup. Both synthetic selectors use the standard Vitest test file extensions. Neither candidate Vite config nor the synthetic project enables passWithNoTests."
+  ],
+  "node": "20.20.2",
+  "npm": "10.8.2",
+  "vitest": "4.1.12",
+  "script": "vitest run",
+  "observations": {
+    "absent_only": {
+      "arguments": [
+        "src/gone.test.ts"
+      ],
+      "exit_status": 1,
+      "no_files": true,
+      "one_passed": false,
+      "vitest_version_visible": true
+    },
+    "absent_and_materialized": {
+      "arguments": [
+        "src/gone.test.ts",
+        "src/A.test.ts"
+      ],
+      "exit_status": 0,
+      "no_files": false,
+      "one_passed": true,
+      "vitest_version_visible": true
+    },
+    "full_remaining": {
+      "arguments": [
+        "--no-passWithNoTests"
+      ],
+      "exit_status": 0,
+      "no_files": false,
+      "one_passed": true,
+      "vitest_version_visible": true
+    }
+  },
+  "cpu_s": 3.6202,
+  "findings": [
+    "A sole absent direct test filter returns a failing status. Mixing in an unrelated real file returns success. Running all remaining tests with --no-passWithNoTests also returns success when any unrelated test exists.",
+    "This establishes filter behavior for this synthetic layout only. A full run on its own cannot prove that a removed test contract survives. No inference about similarity matching or the number of real project tests executed follows."
+  ]
+}

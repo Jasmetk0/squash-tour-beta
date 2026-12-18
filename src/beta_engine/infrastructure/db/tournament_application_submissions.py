@@ -3,16 +3,21 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import hashlib
-import json
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.players.tour_entry import PlayerTourEntryTrigger
 from beta_engine.domain.tournaments.application_submission_authority import (
     TournamentApplicationSubmissionAuthority,
     TournamentApplicationSubmissionBatchAuthority,
+)
+from beta_engine.domain.tournaments.saved_tournament_application_submissions import (
+    TOURNAMENT_APPLICATION_SUBMISSION_COMPONENT_KEY,
+    _canonical,
+    _component_fingerprint,
+    load_saved_application_submissions,
 )
 from beta_engine.infrastructure.db.models import (
     RunBranchModel,
@@ -21,11 +26,6 @@ from beta_engine.infrastructure.db.models import (
 )
 from beta_engine.infrastructure.db.player_tour_entry_triggers import (
     PlayerTourEntryTriggerStore,
-)
-
-
-TOURNAMENT_APPLICATION_SUBMISSION_COMPONENT_KEY = (
-    "tournament_application_submissions"
 )
 
 
@@ -47,31 +47,6 @@ class ValidApplicationSubmissionBatchCommit:
 
     batch: TournamentApplicationSubmissionBatchAuthority
     first_tour_entry_triggers: tuple[PlayerTourEntryTrigger, ...]
-
-
-def _component_fingerprint(
-    submissions: tuple[TournamentApplicationSubmissionAuthority, ...],
-) -> str:
-    body = [item.model_dump(mode="json") for item in submissions]
-    return hashlib.sha256(
-        json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
-
-
-def _canonical(
-    submissions: tuple[TournamentApplicationSubmissionAuthority, ...]
-    | list[TournamentApplicationSubmissionAuthority],
-) -> tuple[TournamentApplicationSubmissionAuthority, ...]:
-    return tuple(
-        sorted(
-            submissions,
-            key=lambda item: (
-                item.submission_week.ordinal,
-                item.decision_slot_ordinal,
-                item.application_id,
-            ),
-        )
-    )
 
 
 def _load(
@@ -197,6 +172,24 @@ class TournamentApplicationSubmissionStore:
         ).all()
         return tuple(_load(row) for row in rows)
 
+    def list_for_prestart_slot(
+        self, *, run_id: str, branch_id: str, week: PrestartWeek, decision_slot_ordinal: int
+    ) -> tuple[TournamentApplicationSubmissionAuthority, ...]:
+        """Authenticate all rows at one position, including unexpected applications."""
+        self._scope(run_id, branch_id)
+        table = TournamentApplicationSubmissionAuthorityModel
+        rows = self.session.scalars(
+            select(table)
+            .where(
+                table.run_id == run_id,
+                table.branch_id == branch_id,
+                table.submission_week_ordinal == week.ordinal,
+                table.decision_slot_ordinal == decision_slot_ordinal,
+            )
+            .order_by(table.application_id)
+        )
+        return tuple(_load(row) for row in rows)
+
     def append(
         self,
         submission: TournamentApplicationSubmissionAuthority,
@@ -242,6 +235,12 @@ def record_valid_application_submission_batch(
             raise TournamentApplicationSubmissionConflict(
                 "Application ID already has different submission authority"
             )
+
+    if isinstance(batch.submission_week, PrestartWeek):
+        # v87 membership is already proven independently for each valid decision.
+        for submission in batch.submissions:
+            submission_store.append(submission)
+        return ValidApplicationSubmissionBatchCommit(batch=batch, first_tour_entry_triggers=())
 
     by_player: dict[str, tuple[TournamentApplicationSubmissionAuthority, ...]] = {}
     for submission in batch.submissions:
@@ -303,6 +302,8 @@ def record_valid_application_submission(
     batch writer so technical processing order cannot select first-entry provenance.
     """
 
+    if isinstance(submission.submission_week, PrestartWeek):
+        raise ValueError("Prestart applications require complete validation-slot authority")
     batch = TournamentApplicationSubmissionBatchAuthority.from_submissions((submission,))
     committed = record_valid_application_submission_batch(session, batch)
     return ValidApplicationSubmissionCommit(
@@ -326,42 +327,6 @@ def capture_saved_application_submissions(
         "fingerprint": _component_fingerprint(submissions),
         "submissions": [item.model_dump(mode="json") for item in submissions],
     }
-
-
-def load_saved_application_submissions(
-    payload: dict,
-    *,
-    run_id: str,
-    branch_id: str,
-) -> tuple[TournamentApplicationSubmissionAuthority, ...] | None:
-    component = payload.get("content", {}).get(
-        TOURNAMENT_APPLICATION_SUBMISSION_COMPONENT_KEY
-    )
-    if component is None:
-        return None
-    if not isinstance(component, dict) or set(component) != {
-        "fingerprint",
-        "submissions",
-    }:
-        raise ValueError("Invalid Saved Revision tournament application component")
-    raw = component["submissions"]
-    if not isinstance(raw, list):
-        raise ValueError("Saved tournament application submissions must be a list")
-    submissions = tuple(
-        TournamentApplicationSubmissionAuthority.model_validate_json(json.dumps(item))
-        for item in raw
-    )
-    if submissions != _canonical(submissions):
-        raise ValueError("Saved tournament application submissions are not ordered")
-    if len({item.application_id for item in submissions}) != len(submissions):
-        raise ValueError("Saved tournament application submissions contain duplicate IDs")
-    if any(
-        (item.run_id, item.branch_id) != (run_id, branch_id) for item in submissions
-    ):
-        raise ValueError("Saved tournament application submission scope mismatch")
-    if _component_fingerprint(submissions) != component["fingerprint"]:
-        raise ValueError("Saved tournament application submission fingerprint mismatch")
-    return submissions
 
 
 def remap_saved_application_submissions_component(

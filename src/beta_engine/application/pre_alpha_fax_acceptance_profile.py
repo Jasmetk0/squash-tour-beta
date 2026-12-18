@@ -16,6 +16,25 @@ from sqlalchemy import select, text
 from beta_engine.application.calendar_package_run_adapter import (
     CalendarPackageRunAdapter,
 )
+from beta_engine.application.pre_alpha_fax_acceptance_calendar_source import (
+    fax_reference_point_blocker,
+)
+from beta_engine.application.pre_alpha_fax_reference_finals import (
+    FINALS_ID,
+    FINALS_KEY,
+    FINALS_NATIVE_BLOCKER,
+    FaxReferenceFinalsPlan,
+)
+from beta_engine.application.pre_alpha_fax_reference_opening import (
+    OPENING_BLOCKER,
+    OPENING_DETAIL,
+    opening_plan_for,
+)
+from beta_engine.application.pre_alpha_fax_reference_source import (
+    FAX_ACCEPTANCE_FIRST_SEASON,
+    FAX_ACCEPTANCE_MIN_INITIAL_PLAYERS,
+    FAX_ACCEPTANCE_WORLD_TOUR_EDITIONS,
+)
 from beta_engine.application.run_calendar_read_authority import (
     resolve_saved_run_calendar,
 )
@@ -37,9 +56,6 @@ from beta_engine.infrastructure.db.run_package_state import (
 FAX_ACCEPTANCE_START_SEASON = 2000
 FAX_ACCEPTANCE_END_SEASON = 2049
 FAX_ACCEPTANCE_SEASON_COUNT = 50
-FAX_ACCEPTANCE_FIRST_SEASON = "2000/2001"
-FAX_ACCEPTANCE_MIN_INITIAL_PLAYERS = 1000
-FAX_ACCEPTANCE_WORLD_TOUR_EDITIONS = 80
 
 
 class PreAlphaFaxAcceptanceIssue(BaseModel):
@@ -115,6 +131,36 @@ def _saved_inputs_match(session, *, run_id, branch_id, world, package_state):
     saved_world = load_saved_initial_world(payload, run_id=run_id, branch_id=head.branch_id)
     saved_packages = load_saved_run_package_state(payload, run_id=run_id, branch_id=head.branch_id)
     return saved_world == world and saved_packages == package_state
+
+
+def _finals_issue(package_state, package_id, events):
+    plans = [
+        version.provenance[FINALS_KEY] for version in package_state.package_versions
+        if version.package_id == package_id and FINALS_KEY in version.provenance
+    ]
+    if not plans and not any(
+        e.event_id == FINALS_ID or FINALS_KEY in e.event_level_overrides
+        for e in events if e.tour_level == "WORLD_TOUR"
+    ):
+        return None
+    try:
+        if not plans:
+            raise ValueError("Missing Calendar provenance for the test Finals")
+        plan = FaxReferenceFinalsPlan.model_validate(plans[-1])
+        plan.validate_calendar(events)
+    except ValueError:
+        return PreAlphaFaxAcceptanceIssue(
+            severity="error", code="FAX_FINALS_PLAN_INVALID",
+            message="Review the Finals field, source Editions and awards against the copied Calendar plan.",
+        )
+    return PreAlphaFaxAcceptanceIssue(
+        severity="info", code="FAX_FINALS_PLANNED",
+        message=(
+            f"{plan.finals_event_id} is scheduled in W{plan.play_week} for {plan.capacity} players. "
+            f"Race Best {plan.race_best_n} requires the W{plan.cutoff_week} publication. "
+            "Calendar inputs alone do not establish qualification or results."
+        ),
+    )
 
 
 class PreAlphaFaxAcceptanceProfileService:
@@ -258,6 +304,11 @@ class PreAlphaFaxAcceptanceProfileService:
                         )
                     )
 
+            if package_state is not None and opening_plan_for(package_state, package_id) is not None:
+                issues.append(PreAlphaFaxAcceptanceIssue(
+                    severity="error", code=OPENING_BLOCKER, message=OPENING_DETAIL,
+                ))
+
             events = tuple(calendar.calendar.events) if calendar is not None else ()
             world_tour = tuple(
                 event for event in events if event.tour_level == "WORLD_TOUR"
@@ -279,7 +330,7 @@ class PreAlphaFaxAcceptanceProfileService:
                 )
 
             incomplete_points = tuple(
-                event for event in world_tour if not event.points_table_complete
+                event for event in world_tour if fax_reference_point_blocker(event) is not None
             )
             if incomplete_points:
                 issues.append(
@@ -295,6 +346,20 @@ class PreAlphaFaxAcceptanceProfileService:
                 )
 
             if calendar is not None:
+                finals_issue = _finals_issue(package_state, package_id, calendar.calendar.events)
+                if finals_issue is not None:
+                    issues.append(finals_issue)
+                    if finals_issue.code == "FAX_FINALS_PLANNED":
+                        # The Saved feeder currently requires actual Q slots and v3/v12 inputs.
+                        # NativeCanonicalRoundSchedule also requires a Q round. Keep this
+                        # independent of the W1 gate until a Main-only bridge is verified.
+                        issues.append(PreAlphaFaxAcceptanceIssue(
+                            severity="error", code=FINALS_NATIVE_BLOCKER,
+                            message=(
+                                "The Saved FAX Q/Main path cannot adopt a Finals Draw without "
+                                "Qualification. A frozen Race and Main-only execution are required."
+                            ),
+                        ))
                 issues.append(
                     PreAlphaFaxAcceptanceIssue(
                         severity="info",

@@ -1,0 +1,121 @@
+name: Phase 6 private FAX, browser and independent replay
+on:
+  push:
+    branches: ['work/phase6-fax-accept-20261214']
+permissions: {}
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    permissions:
+      contents: read
+    env:
+      PYTHONPATH: src:.
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build opt-in Admin and check client scope
+        env:
+          VITE_API_BASE_URL: ''
+        run: |
+          google-chrome --version
+          npm --prefix web ci --ignore-scripts
+          npm --prefix web test -- src/pages/gen2
+          npm --prefix web run build
+      - name: Verify writer, private inputs and starting capacity
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test ! -e "$RUNNER_TEMP/fax-phase5"
+          df -h "$RUNNER_TEMP"
+          nproc
+          free -m
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+          python -c "import tools.phase5_fax_chain, tools.phase6_reference"
+      - name: Native prestart, eleven announcements, independent SQLite backup and restore
+        run: |
+          for stage in create restart history check; do
+            python -u tools/phase5_fax_inputs.py "$stage"
+          done
+          python -u tools/phase6_reference.py prestart
+      - name: Enter from the restored prestart database, play W1 and reopen
+        run: |
+          for stage in validate draw native joint play verify; do
+            python -u tools/phase5_fax_inputs.py "$stage"
+          done
+      - name: Verify source and migration, reopen an independent W2
+        run: |
+          python -u tools/phase5_fax_chain.py migrate
+          python -u tools/phase6_reference.py W2-open
+      - name: Verify Python and C++ on W2 to W5
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'verify'
+        run: |
+          python -u tools/phase5_fax_chain.py 2
+          python -u tools/phase5_fax_chain.py 5
+      - name: Reach W13, verify every blob and resume on a separate restore
+        run: |
+          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 13
+          python -u tools/phase6_reference.py W13
+          df -h "$RUNNER_TEMP"
+      - name: Reach W26, verify every blob and resume on a separate restore
+        run: |
+          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 26
+          python -u tools/phase6_reference.py W26
+          df -h "$RUNNER_TEMP"
+      - name: Reach W39, verify every blob and resume on a separate restore
+        run: |
+          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 39
+          python -u tools/phase6_reference.py W39
+          df -h "$RUNNER_TEMP"
+      - name: Reach W52, verify every blob and resume on a separate restore
+        run: |
+          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 52
+          python -u tools/phase6_reference.py W52
+          df -h "$RUNNER_TEMP"
+      - name: Public Finals announcement in W60, then freeze a clean W61 before selection
+        id: late
+        run: |
+          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 59
+          SQUASH_GEN2_CPP_CANONICAL=on python -u tools/phase5_fax_chain.py 60
+          python -u tools/phase6_reference.py before-finals
+      - name: Real browser, Race, explicit Save, restart, Draw, play, confirmation and transition
+        run: python -u tools/phase6_reference.py browser
+      - name: Independent fixed-ID selection, adoption, 7 matches and 8 awards
+        id: finals
+        if: "!cancelled() && steps.late.outcome == 'success'"
+        run: |
+          for stage in select adopt play; do
+            python -u tools/phase5_fax_chain.py "$stage"
+          done
+          python -u tools/phase6_reference.py after-finals
+      - name: Resume after Finals, cross to S2 W2 and verify another restore
+        id: finish
+        if: "!cancelled() && steps.finals.outcome == 'success'"
+        run: |
+          for stage in transition continue reopen; do
+            python -u tools/phase5_fax_chain.py "$stage"
+          done
+          python -u tools/phase6_reference.py S2-W2
+          python -u tools/phase5_fax_chain.py reopen
+      - name: Replay the restored career from its migration without anchors
+        if: "!cancelled() && steps.finish.outcome == 'success'"
+        run: python -u tools/phase5_fax_chain.py audit
+      - name: Strict native, ledger and command comparison
+        if: "!cancelled() && steps.finish.outcome == 'success'"
+        run: |
+          python -u tools/phase6_reference.py compare
+          git diff --exit-code

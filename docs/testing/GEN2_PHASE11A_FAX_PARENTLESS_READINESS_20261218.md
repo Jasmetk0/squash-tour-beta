@@ -45,3 +45,43 @@ production FAX category or historical source approval.
 The optional longer stock W1/W2 execution witness is separate; its result
 must be tracked independently. This boundary is not parentless creation
 and does not change RNG, policy or hosting controls.
+
+## Bounded stock play and recovery (exact `db6f30e5` runtime)
+
+The existing stock preparation path staged and Saved the W1 projection on a
+fresh SQLite backup of the already verified **generated 1,000-player reviewed
+fixture** (40.40 s). Its original Saved parent and fixture bytes stayed
+unchanged. A second bounded witness adopted both reviewed Draws, correctly
+refused Play after only one Draw (HTTP 409), then used real Preview/Execute
+for the first W1 slot: **16 actual matches**. Save and a fresh server received
+the identical signed match IDs and the next slot (2); current and source
+revision hashes, SQLite `quick_check` and foreign keys all passed. That
+continuation took 135.51 s end-to-end, not a paired performance baseline.
+
+The separate, longer W1–W2 stock harness on earlier local `805b1f1` was
+interrupted with exit 137 after the focused tests passed. Its disposable
+SQLite contains both W1 confirmations and a W2 Saved row, but the complete
+restart/Restore acceptance test is **not green**. The bounded witness above
+and the archived FAX v4 W5→W6 proof are not substitutes for that test. The W1
+witness uses reviewed test points, not approval of the official FAX genesis.
+
+A read-only check of that interrupted copy independently authenticated its
+exact W2 Saved envelope (sequence 17), counted 86 recorded match IDs across
+both confirmed Editions, and passed SQLite integrity/foreign-key checks.
+It did not repair, restart or Restore that run. Use the shorter surviving
+W1 acceptance witness and the separate archived runtime proof for those claims.
+
+## Saved Draw parser seam
+
+Seven Draw derivation functions moved with identical syntax trees. For an
+already authenticated package-only W1 envelope, `read_saved_fax_draw` now
+rebuilds the exact two input/Draw fingerprints with both SQLAlchemy and
+stock database modules explicitly blocked. A present physical Saved slot
+projection still goes through its original complete validator; an empty or
+malformed component cannot be passed off as absent. Legacy SQLite feeder
+Save, reopen, source pinning and invalid/missing point tests all pass.
+
+Evidence: 27 focused Import/Entry/Draw boundary tests (3.05 s), five actual
+legacy feeder tests (19.34 s), identical fingerprints from both runtime
+paths on the independently hash-verified generated W1 Saved row. Neither
+wire formats nor the actual stock SQL writer are changed.

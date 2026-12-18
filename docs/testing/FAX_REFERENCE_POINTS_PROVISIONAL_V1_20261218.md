@@ -49,3 +49,17 @@ Acceptance harness: `tests/experiment_gen2/fax_reference_profile_native_acceptan
 - World fingerprint `e21077edc830ae636256f941e85495193d8065b7998c452625a5ce273df8418c`; Calendar document with opening plan `5e1a3a1d5d875c0875f83fafb01f024be3c88bdc3034128c29490f6fac2e1c94`. Calendar document digest differs from the earlier plan-less audit build fingerprint by design.
 - HEAD `saved-revision-a50b23d6199632df6fa3e50e74f36a6f`; root `7dae2c85e35b365c14ec6c3292caba5ef7916e62f79fef1879bc13cdd53a76fc`. No dirty draft; SQLite quick/foreign key checks passed. Original World, templates, profile and saved primary unchanged by the replay.
 - No accepted Entry decisions, Draw, Health, matches, activation, Browser or full-season acceptance claimed. Source and existing approved test-only timing unchanged.
+
+## Extended same-source native Entry / Draw / Health evidence
+
+Harness extended at `7693538972991f432b3a4997398c4c3fbecd44e9` (test blob `df4056ca97d70284f6937e88bbc1858e5276050c`). [GitHub Actions 50382260252](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50382260252) on verification-only head `bd0f21b09ce74925431202757a0e665097dc344f`: **1 passed in 99.92 s**, Python 3.11.18, wall 1:41.27, max RSS 337276 KiB. Same source fingerprints as stage-five witness; fresh Run identity, not a mutable reuse of that earlier database.
+
+| New review and Save | Evidence | Seconds (includes prefix audit) |
+| --- | --- | ---: |
+| Entry | 2 historical slots, 738 verdicts | 17.749 |
+| Draw | 6 reviewed package entities | 29.487 |
+| Fresh Health | 1,000 identity profiles | 33.329 |
+
+All three previews succeeded with SQLite query_only enabled. Each confirmed action preserved all its prior authenticated headers; final eight immutable revisions had no live Tour/checkpoint, no pending Draft. Full setup 89.581 s; independent no-stock-ORM/no-sporting-runtime replay 9.896 s after disposable source registry was removed; primary 3,424,256 bytes, SHA-256 `34a1c6620b84c8a340b83ef0cef57e3502eb7f0d4ca15ecf19feb170876f3ab0`. HEAD `saved-revision-59dd2f60871afc65babc22a14bf32a2d`, root `cf529b20a5a0cb501c7df29899f2fbf80b094edc3c6f9efa420aae99f278f1f5`. Primary checks and source immutability passed; no database uploaded. Counts and timings are per generated witness, not cross-owner determinism/throughput claims.
+
+Next: reviewed stage-nine physical W1 frame and actual Saved Draw adoption/play, then the four-Edition native mode and its W3 pilot; extend only with distinctly versioned scope, following the existing approved v5 prestart and T−8 regular schedule (005–079, `docs/FAX_REGULAR_ENTRY_SCHEDULE.md`), not new invented announcement dates. Position 080/FAX Finals remains separately controlled. The two-Edition fresh reference now has real saved preparation through Health but no actual match or public readiness. Full Fast CI for #2270 is still held by the earlier checkout failure; do not infer merge authorization from either isolated run.

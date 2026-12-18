@@ -100,6 +100,8 @@ jobs:
               - '.github/workflows/**'
               # The shared proof code is reviewed executable CI input.
               - '.github/actions/verify-browser-merge/action.yml'
+              # Exact historical Gen II FAX reference evidence (not a docs-only exemption).
+              - 'docs/diagnostics/gen2_phase6/reference.json'
               # Exact historical #2257 evidence inputs. Never a docs-only exemption.
               - 'docs/diagnostics/test_suite22_overnight/frontend-proof/SHA256SUMS'
               - 'docs/diagnostics/test_suite22_overnight/frontend-proof/deletion-cli.json'

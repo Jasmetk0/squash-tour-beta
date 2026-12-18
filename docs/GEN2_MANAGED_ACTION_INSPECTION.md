@@ -174,3 +174,39 @@ Tour history. The ordinary browser still calls the standard full GET.
 No private/generated DB, capture, token or per-player wire output is
 published. Recommended next work remains a separately scoped, mode-stable
 browser acceptance; the API speed measurements do not install that mode.
+
+### Actual Chromium loopback wire experiment (05:07 Prague)
+
+Two independent local processes opened separate read-only disposable copies of
+the same owned 235-revision, 1,000-player synthetic S2 W18 state. In each,
+Chromium loaded the loopback health document and issued Full / Action / Action /
+Full GETs. The browser timed response headers, the transfer, and then parsing;
+projection/attestation time is outside the reported ready-JSON measure.
+
+| Median over four warm GETs per arm | Full | Action |
+| --- | ---: | ---: |
+| Body bytes (identical within each arm) | 21,434,199 | 1,246,999 |
+| First response headers | 5.400 s | 3.742 s |
+| Body available | 5.439 s | 3.748 s |
+| JSON parsed | 5.561 s | 3.757 s |
+
+Warm JSON median was 32.45% lower, with the unchanged 94.18% fewer bytes.
+Both blocks agreed on the normalized projection digest and exact Run,
+Branch, Saved Head and sporting/checkpoint fingerprints. Full and compact
+body SHA-256 values were stable, no mutations were attempted, and the original
+and copies' SQLite bytes were verified unchanged. First Full calls can include
+cache warming. The actual wall-time arms overlap, so this is not a guarantee
+for every request. Startup was 65.05 s and 64.59 s respectively and is **excluded**:
+the optional read does not accelerate opening the retained signed state.
+
+This is actual browser Fetch + JSON against the native loopback API, not
+network, full Managed UI, FAX, ATP, or Windows performance. No browser route
+was switched. The first block used the same Chromium script in an ephemeral
+driver. The second used the tracked guarded reproduction
+`PYTHONPATH=src:. python -m tools.gen2_controlled_bench.managed_action_browser --synthetic <path-to-generated-fixture>`
+on exact source `2ec0ad740d32a156725221792eb1a73430251e37` (tree
+`be9ed1388bf1c1c134ac45bd5dda0ca8b0b72352`). The harness only accepts the
+exact generated fixture, needs local Chromium/Node and rejects a wrong
+checksum, an active journal or low RAM/disk before opening the server.
+[Recorded metrics and attestation hashes](GEN2_MANAGED_ACTION_BROWSER_ABBA_20261218.json);
+no response bodies or stored career bytes are checked in.

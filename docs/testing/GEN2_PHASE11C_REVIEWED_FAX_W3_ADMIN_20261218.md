@@ -80,3 +80,34 @@ replay of the final witness remains necessary; the positively exercised
 HTTP lifecycle is separate. No reference FAX source, W4 or Managed catalogue
 activation is claimed. Focused check count is now **65 passed in 1.99 s**, with
 an additional guard against reusing a command ID from the retained future.
+
+## Completed independent generated W3 Restore and continuation proof
+
+Supersedes the offline-audit gap above. On the exact runtime and harness at
+`bb4eda4570e669cb6ea334d46146a0ec36c06011`, the sealed, reviewed **generated**
+1,000-player W3 publication was copied and verified from its exact pins.
+Through the real shared loopback API, the witness:
+
+1. Previewed, executed and Saved **8 played W3 slot-1 matches** (walkovers
+   excluded), then cold reopened that Saved head.
+2. Restored to the original reviewed W3 publication, preserving the first
+   future as authenticated, reachable history. Replayed slot 1 with fresh
+   command IDs, the same actual match IDs, and equal winner IDs, full set
+   scores, and rally counts. This scopes parity to these 8 matches, not
+   player-development RNG or arbitrary restored careers.
+3. Cold reopened again, executed **8 distinct real slot-2 matches**, then
+   Saved them. The second Restore was rejected and the old future remained
+   unchanged except its current-head flag. Final physical sequence was **37**.
+4. Closed the source of the audit before any post-audit outcome reads. Fresh
+   query-only independent replay reproduced the final Saved root with **9
+   setup revisions, 27 sporting commands (including the old future), 1 exact
+   Restore and no anchor**. The sealed source retained its original bytes.
+
+Measured cold Ready: **222.212 / 223.616 / 250.407 s**; independent replay
+**246.045 s**; total witness **1,051.271 s**. These are full workflow timings
+on this generated source, not a 120-second startup acceptance or a general
+benchmark. The generated inputs/result are not embedded or uploaded.
+
+No ordinary Managed default registration, browser acceptance, W4, later
+reference Draws, or full production reference FAX claim. Review the exact
+runtime and the proof before selecting any separate Managed route candidate.

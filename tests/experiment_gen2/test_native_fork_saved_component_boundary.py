@@ -58,3 +58,47 @@ def test_legacy_and_l5_share_exact_functions():
     assert legacy.component is native_fork_saved.component is native_fork_restore.component is pure.component
     assert legacy.commit_prepared is native_fork_draft.commit_prepared is pure.commit_prepared
     assert legacy.SAVED_SCHEMA == native_fork_saved.SAVED_SCHEMA == native_fork_restore.SAVED_SCHEMA == pure.SAVED_SCHEMA
+
+
+def test_staged_fork_supporting_readers_are_available_without_orm():
+    code = """
+import sys
+
+class NoPersistence:
+    def find_spec(self, name, *_):
+        if name.split(".")[0] == "sqlalchemy" or name.startswith(
+            "beta_engine.infrastructure.db"
+        ):
+            raise AssertionError(name)
+
+sys.meta_path.insert(0, NoPersistence())
+from beta_engine.application.saved_initial_world_component import load_saved_initial_world
+from beta_engine.domain.players.saved_calendar_match_evidence import (
+    _parse_saved_calendar_match_evidence,
+)
+from beta_engine.domain.saved_run_prospect_source import load_saved_run_prospect_source
+
+scope = {"run_id": "run", "branch_id": "branch"}
+assert load_saved_initial_world({}, **scope) is None
+assert _parse_saved_calendar_match_evidence({}, **scope) is None
+assert load_saved_run_prospect_source({"content": {}}, run_id="run") is None
+for reader, key, ownership in (
+    (load_saved_initial_world, "initial_world", scope),
+    (_parse_saved_calendar_match_evidence, "calendar_standalone_match", scope),
+    (load_saved_run_prospect_source, "run_prospect_source", {"run_id": "run"}),
+):
+    try:
+        reader({"content": {key: {"not": "an authenticated component"}}}, **ownership)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("malformed staged input accepted: " + key)
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        check=False,
+        text=True,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr

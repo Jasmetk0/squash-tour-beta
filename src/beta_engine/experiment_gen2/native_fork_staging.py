@@ -207,14 +207,14 @@ def _competition(record, records):
 
 def _source_context(record, records):
     """Build the shared reducer's source inputs solely from anchored Saved envelopes."""
-    from beta_engine.infrastructure.db.calendar_standalone_match_state import (
+    from beta_engine.domain.players.saved_calendar_match_evidence import (
         _parse_saved_calendar_match_evidence,
     )
-    from beta_engine.infrastructure.db.initial_world_state import load_saved_initial_world
+    from beta_engine.application.saved_initial_world_component import load_saved_initial_world
     from beta_engine.domain.native_fork_saved_component import SAVED_SCHEMA, load_staged_runtime
     from beta_engine.infrastructure.db.player_health_state import load_saved_health
     from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
-    from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
+    from beta_engine.domain.saved_run_prospect_source import load_saved_run_prospect_source
 
     if record.payload_schema_version == SAVED_SCHEMA:
         runtime = load_staged_runtime(record.payload)
@@ -319,7 +319,7 @@ def _fork_command_inputs(head, records, manifest):
     from beta_engine.application.native_full_simulation_closure import saved_native_closure
     from beta_engine.domain.calendar.run_calendar import RunCalendar
     from beta_engine.domain.native_fork_saved_component import load_staged_runtime
-    from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
+    from beta_engine.domain.saved_run_prospect_source import load_saved_run_prospect_source
 
     if manifest["schema_version"] not in (SCHEMA_V2, SCHEMA):
         raise ValueError("Next-match preparation requires anchored clean draft version v2 or v3")

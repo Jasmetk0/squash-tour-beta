@@ -1,0 +1,5 @@
+INFO:     127.0.0.1:49874 - "GET /health HTTP/1.1" 200 OK
+{"stage": "process_ready", "startup_observer_s": 120, "startup_s": 55.902}
+INFO:     127.0.0.1:49884 - "GET /admin/runs/run-dd18cf34e1e004c245c66d8974c5223f/branches/branch-dd18cf34e1e004c245c66d8974c5223f/calendar-tour HTTP/1.1" 200 OK
+{"head": "gen2-saved-a127433496054e2f9fb7718ed9c870c7", "revisions": 203, "root": "c342df91f40fa2fa3850cdd0b1d24c0e4efdd01047b90dbbc74d8e026c0c628d", "sqlite_bytes": 135700480, "sqlite_sha256": "64f37ad437804f0417ba671ec7066ae6a1c1ad3ec33af09ff63a1c42805ca24e", "stage": "w10_cold_verified", "wall_s": 63.616}
+{"audit": {"anchor": "not-used", "head": "gen2-saved-a127433496054e2f9fb7718ed9c870c7", "revisions": 202, "started_at": "saved-revision-dd18cf34e1e004c245c66d8974c5223f", "steps": 202}, "audit_wall_s": 329.128, "head": "gen2-saved-a127433496054e2f9fb7718ed9c870c7", "revisions": 203, "root": "c342df91f40fa2fa3850cdd0b1d24c0e4efdd01047b90dbbc74d8e026c0c628d", "sqlite_bytes": 135700480, "sqlite_sha256": "64f37ad437804f0417ba671ec7066ae6a1c1ad3ec33af09ff63a1c42805ca24e", "stage": "w10_anchor_free_replay"}

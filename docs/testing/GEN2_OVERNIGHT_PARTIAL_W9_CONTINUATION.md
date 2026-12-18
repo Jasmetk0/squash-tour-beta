@@ -49,3 +49,16 @@ six writes will not be repeated just to recover it. Exact Saved SHA
 `64f37ad437804f0417ba671ec7066ae6a1c1ad3ec33af09ff63a1c42805ca24e`,
 203 revisions, fully pinned in the JSONL. Further cold/replay proof on
 a fresh independent copy will be recorded separately.
+
+### Independent cold read and anchor-free replay passed (01:52 Prague)
+
+A fresh disposable copy revalidated the 203 authenticated Saved revisions.
+The new normal server process was ready after 55.902 s; the cold read
+including startup, full unchanged-120s HTTP and shutdown took 63.616 s.
+The exact W10 head, excluded old W9 points, included old W52/new W9 points,
+and all 12 first-season editions were verified. Separate native replay ran
+from genesis without a checkpoint anchor: **202/202 commands**, in
+329.128 s. The inspected file and its disposable copy kept identical bytes,
+with no pending WAL. Evidence is in `GEN2_OVERNIGHT_W10_COLD_AUDIT.jsonl`.
+This proves the full prefix through S2 W10, not a second completed season or
+the reference FAX/ATP catalogues.

@@ -41,6 +41,10 @@ def _scope(runtime):
         raise G2IntegrityError(
             "Four-Edition W1 Draws require an exact clean cursor-zero Saved position"
         )
+    return proof, _review_season(runtime, proof), _review_ancestry(runtime, proof)
+
+
+def _review_season(runtime, proof):
     packages = load_saved_run_package_state(
         runtime.payload,
         run_id=proof.run_id,
@@ -63,10 +67,10 @@ def _scope(runtime):
         raise G2IntegrityError(
             "Four-Edition W1 Draws require exact reviewed FOLLOWING and frozen Draw Package"
         )
-    return proof, opening["season"], _review_ancestry(runtime, proof)
+    return opening["season"]
 
 
-def _review_ancestry(runtime, proof):
+def _review_ancestry(runtime, proof, *, replay_chain_attr="_four_w1_replay_chain"):
     store = runtime.store
     if getattr(runtime, "_replay", False) is not True:
         rows = store.authenticated_lineage(
@@ -79,7 +83,7 @@ def _review_ancestry(runtime, proof):
     # The replay owner derives this private chain from the actual physical
     # tip before re-executing a historic cursor-zero command. Never resolve
     # an archived parent by temporarily moving that physical branch.
-    rows = getattr(runtime, "_four_w1_replay_chain", None)
+    rows = getattr(runtime, replay_chain_attr, None)
     if (
         not isinstance(rows, tuple)
         or not rows
@@ -113,20 +117,50 @@ def _review_ancestry(runtime, proof):
 
 
 def _saved_plan(runtime, proof, season, ancestry, head, event_id):
-    """Use only the physical cursor of the actual attested source revision."""
+    """Use only the physical cursor of the actual attested W1 source revision."""
     if (
         event_id not in FOUR_W1_DRAW_IDS
         or head not in proof.allowed_review_heads
         or head not in ancestry
     ):
         raise G2IntegrityError("Four-Edition W1 Draw binds an unverified Saved source")
+    return _frozen_source_plan(
+        runtime,
+        proof,
+        season,
+        ancestry,
+        head,
+        event_id,
+        source_week=runtime.signed.week,
+        checkpoint_fingerprint=proof.checkpoint_fingerprint,
+        checkpoint_events=0,
+        play_week=1 if event_id in FOUR_W1_PLAY_IDS else 2,
+    )
+
+
+def _frozen_source_plan(
+    runtime,
+    proof,
+    season,
+    ancestry,
+    head,
+    event_id,
+    *,
+    source_week,
+    checkpoint_fingerprint,
+    checkpoint_events,
+    play_week,
+):
+    if head not in proof.allowed_review_heads or head not in ancestry:
+        raise G2IntegrityError("Four-Edition Draw binds an unverified Saved source")
+
     header = runtime.store.read_header(proof.run_id, *head)
     if (
         header != ancestry[head]
         or header["payload_schema_version"] != FAX_SETUP_SCHEMA
         or (header["run_id"], header["branch_id"], header.get("sporting_branch_id"))
         != (proof.run_id, proof.branch_id, proof.branch_id)
-        or header["checkpoint_fingerprint"] != proof.checkpoint_fingerprint
+        or header["checkpoint_fingerprint"] != checkpoint_fingerprint
         or header["components"][RUN_PACKAGE_COMPONENT_KEY]
         != runtime.header["components"][RUN_PACKAGE_COMPONENT_KEY]
     ):
@@ -145,12 +179,12 @@ def _saved_plan(runtime, proof, season, ancestry, head, event_id):
     root = runtime.store.get_json(checkpoint["root_cp"])
     if (
         (frame["run_id"], frame["branch_id"]) != (proof.run_id, proof.branch_id)
-        or frame["week"] != runtime.signed.week.model_dump(mode="json")
+        or frame["week"] != source_week.model_dump(mode="json")
         or type(frame["slot_cursor"]) is not int
         or frame["slot_cursor"] != 0
         or frame["competition_root_saved_head"]
         != runtime.signed.competition_root_saved_head
-        or checkpoint["seqs"]["cp.events"]["count"] != 0
+        or checkpoint["seqs"]["cp.events"]["count"] != checkpoint_events
         or root != proof.competition_root.model_dump(mode="json")
         or digest_text(u_text(runtime._logical(tour))) != header["tour_fingerprint"]
     ):
@@ -171,7 +205,6 @@ def _saved_plan(runtime, proof, season, ancestry, head, event_id):
         season=season,
         event_id=event_id,
     )
-    play_week = 1 if event_id in FOUR_W1_PLAY_IDS else 2
     if (
         source.schema_version != "fax_reference_player_draw.v1"
         or source.source_event.start_season_week != play_week

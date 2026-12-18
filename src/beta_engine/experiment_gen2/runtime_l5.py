@@ -536,8 +536,12 @@ class L5Runtime(L2Runtime):
             from beta_engine.experiment_gen2.edition_drafts import validate_saved_component
 
             validate_saved_component(self)
-        if fax_frame_inspection:
-            # Read-only frame inspection never initializes sporting persistence.
+        if fax_frame_inspection or (
+            isinstance(self, FaxW1PilotRuntime)
+            and self._without_stock_mirror
+            and header["kind"] == FAX_SETUP_OPENING_FRAME
+        ):
+            # The reviewed opening uses strict Saved inputs, not stock projections.
             self.mirror = None
         else:
             self.mirror = _Mirror(
@@ -1203,6 +1207,9 @@ class L5Runtime(L2Runtime):
             raise ValueError("Command ID collides with existing sporting history")
         return super()._preview_slot(command)
 
+    def _captured_mirror_components(self, command):
+        return self._mirror_memo.capture(self.mirror)
+
     def _increment(self, tour, captured, command):
         change = {}
         checkpoints = captured.get("checkpoint", ())
@@ -1216,7 +1223,7 @@ class L5Runtime(L2Runtime):
         if captured.get("health"):
             change[HEALTH_KEY] = {"states": tuple(captured["health"])}
         if command.action not in {"next-slot", "next-match"}:
-            for name, value in self._mirror_memo.capture(self.mirror).items():
+            for name, value in self._captured_mirror_components(command).items():
                 if self._mirror_seen.get(name) is value:
                     continue  # the same rows as at the last capture: nothing to encode or compare
                 text = u_text(value)
@@ -2069,11 +2076,16 @@ def _materialize_migration(src, rt, run_id, branch_id, semantic, draw_plans):
 class FaxW1PilotRuntime(L5Runtime):
     """Explicit local W1 pilot only; never used by the normal product loader."""
 
+    _without_stock_mirror = False
+
     @classmethod
-    def open(cls, store, run_id, branch_id, *, expected_head):
+    def open(cls, store, run_id, branch_id, *, expected_head, without_stock_mirror=False):
         from beta_engine.experiment_gen2.l5audit import _open_verified_fax_w1_pilot
 
-        return _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head)
+        return _open_verified_fax_w1_pilot(
+            store, run_id, branch_id, expected_head,
+            without_stock_mirror=without_stock_mirror,
+        )
 
     def _bind_opening(self, frame):
         from beta_engine.application.fax_opening_draw import DRAWS
@@ -2094,6 +2106,45 @@ class FaxW1PilotRuntime(L5Runtime):
         self._fax_draws = tuple(plan["edition_ids"])
         self._fax_draw_package = draw.source_fingerprint
         self._bind_draw_proof()
+        if self._without_stock_mirror:
+            from beta_engine.experiment_gen2.fax_w1_mirrorless import ReviewedW1Projection
+
+            self._reviewed_w1_projection = ReviewedW1Projection(self)
+
+    def _ensure_transition_mirror(self):
+        # Transitions/explicit blocker inspections still use every original
+        # staged ranking and live prospect source check.
+        if self.mirror is None:
+            self.mirror = _Mirror(self.payload, self.run_id, self.branch_id, native=True)
+            if self.k27_enabled and self.source is not None:
+                k27.mirror_prospects(self)
+        return self.mirror
+
+    def _command_session(self, command):
+        if not self._without_stock_mirror:
+            return super()._command_session(command)
+        from beta_engine.experiment_gen2.fax_w1_mirrorless import ACTIONS
+
+        if command.action in ACTIONS:
+            self._reviewed_w1_projection.check(self)
+            return None
+        if command.action in {"transition", "season-transition"}:
+            return self._ensure_transition_mirror().session
+        raise G2Unsupported("Experimental W1 cannot access the stock command session")
+
+    def _captured_mirror_components(self, command):
+        if not self._without_stock_mirror:
+            return super()._captured_mirror_components(command)
+        from beta_engine.experiment_gen2.fax_w1_mirrorless import ACTIONS
+
+        if command.action in ACTIONS:
+            return self._reviewed_w1_projection.capture(self)
+        return super()._captured_mirror_components(command)
+
+    def transition_blockers(self, *, season):
+        if self._without_stock_mirror:
+            self._ensure_transition_mirror()
+        return super().transition_blockers(season=season)
 
     def _validate_tour(self, planned):
         from beta_engine.experiment_gen2.fax_opening_decode_context import verified_w1_validation_summary
@@ -2149,7 +2200,11 @@ class FaxW1PilotRuntime(L5Runtime):
             raise G2ConflictError("Experimental W1 command has a stale Saved head")
 
     def preview(self, command):
+        from beta_engine.experiment_gen2.fax_w1_mirrorless import ACTIONS
+
         self._pilot_command(command)
+        if self._without_stock_mirror and command.action in ACTIONS:
+            self._reviewed_w1_projection.check(self)
         return super().preview(command)
 
     def execute(self, request_json, *, journal=True):
@@ -2208,11 +2263,12 @@ class FaxW1CompletionRuntime(FaxW1PilotRuntime):
     """Separate explicit continuation; does not change the first-slot pilot."""
 
     @classmethod
-    def open(cls, store, run_id, branch_id, *, expected_head):
+    def open(cls, store, run_id, branch_id, *, expected_head, without_stock_mirror=False):
         from beta_engine.experiment_gen2.l5audit import _open_verified_fax_w1_pilot
 
         return _open_verified_fax_w1_pilot(
             store, run_id, branch_id, expected_head, completion=True,
+            without_stock_mirror=without_stock_mirror,
         )
 
     def _pilot_command(self, command):

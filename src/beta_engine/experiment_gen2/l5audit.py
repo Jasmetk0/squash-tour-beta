@@ -232,7 +232,9 @@ def _check_fax_pilot_blobs(store, header):
                 store.get_blob(item)
 
 
-def _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head, *, completion=False):
+def _open_verified_fax_w1_pilot(
+    store, run_id, branch_id, expected_head, *, completion=False, without_stock_mirror=False
+):
     """Replay the actual current pointer from its stage-nine authority, without an anchor."""
     from beta_engine.experiment_gen2.fax_neutral_setup import (
         _audit_setup_prefix,
@@ -255,6 +257,8 @@ def _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head, *, comp
         return FAX_W1_PILOT_SAVE if sequence <= 12 else FAX_W1_COMPLETION_SAVE
 
     _require_pinned_head(expected_head)
+    if type(without_stock_mirror) is not bool:
+        raise TypeError("Mirror-free experimental W1 requires an explicit Boolean opt-in")
     if store.db.in_transaction:
         raise G2IntegrityError("Experimental W1 requires its own coherent read snapshot")
     store.assert_same_file()
@@ -278,6 +282,7 @@ def _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head, *, comp
         runtime_type = FaxW1CompletionRuntime if completion else FaxW1PilotRuntime
         rt = runtime_type(store, run_id, branch_id)
         rt._native_writer = None
+        rt._without_stock_mirror = without_stock_mirror
         rt._replay = True
         rt._bind_opening(chain[-9])
         for rid, root, header in reversed(chain[:-9]):

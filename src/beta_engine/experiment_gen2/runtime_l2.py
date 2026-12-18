@@ -812,6 +812,9 @@ class L2Runtime:
                 return self._preview_slot(command)
             return self._preview_general(command)
 
+    def _command_session(self, command):
+        return self.mirror.session
+
     def _preview_general(self, command):
         from beta_engine.application.calendar_tour_service import CalendarTourService
 
@@ -820,7 +823,8 @@ class L2Runtime:
         captured = {}
         with self._patches(captured), (self._incremental() if INCR else contextlib.nullcontext()):
             prepared = CalendarTourService(None)._prepare_from_context(
-                self.mirror.session, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed)
+                self._command_session(command), self.run_id, self.branch_id, command,
+                self._ctx(), self.state, self.signed)
         if captured:
             raise G2Unsupported("Preview attempted a write")
         return prepared
@@ -988,6 +992,7 @@ class L2Runtime:
             if found.request != request.model_dump(mode="json"):
                 raise ValueError("Command ID already has a different payload or confirmation")
             return found.result
+        session = self._command_session(command)
         captured = {}
         with self._step_scope():
             with self._timed("preview"):
@@ -1005,11 +1010,13 @@ class L2Runtime:
                     try:
                         with self._patches(captured):
                             planned, result = self._general_service(command)._apply(
-                                self.mirror.session, ctx, state, authority, command,
+                                session, ctx, state, authority, command,
                                 transition_candidate=(preview["impact"], transition_successor))
-                        self.mirror.session.flush()
+                        if session is not None:
+                            session.flush()
                     except BaseException:
-                        self.mirror.session.rollback()
+                        if session is not None:
+                            session.rollback()
                         raise
             tour = planned.model_copy(update={"receipts": planned.receipts + (
                 CalendarTourReceipt(command_id=command.command_id, request=request.model_dump(mode="json"),
@@ -1019,7 +1026,8 @@ class L2Runtime:
         if journal:
             with self._timed("journal"):
                 self._journal(request.model_dump(mode="json"), change)
-        self.mirror.session.commit()
+        if session is not None:
+            session.commit()
         self._accept(tour, captured, change)
         self.pending.append((request.model_dump(mode="json"), change))
         self.draft_version += 1

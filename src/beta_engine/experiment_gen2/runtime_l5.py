@@ -386,7 +386,7 @@ class L5Runtime(L2Runtime):
         from beta_engine.infrastructure.db.initial_world_state import (
             load_saved_initial_world,
         )
-        from beta_engine.infrastructure.db.run_prospect_source_state import (
+        from beta_engine.domain.saved_run_prospect_source import (
             load_saved_run_prospect_source,
         )
 

@@ -55,7 +55,7 @@ def _extend(state, count, values):
 
 def _source(rt):
     # Same empty snapshot as CalendarTourService._transition_candidate for v13.
-    from beta_engine.infrastructure.db.run_prospect_source_state import (
+    from beta_engine.domain.saved_run_prospect_source import (
         RunProspectSourceSnapshot,
     )
 

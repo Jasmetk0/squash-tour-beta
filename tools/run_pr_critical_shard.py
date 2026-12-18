@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -175,10 +176,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--audit", action="store_true", help="collect unpartitioned and print the plan")
     parser.add_argument("--github-output", type=Path, help="write the non-empty matrix in audit mode")
     parser.add_argument("--telemetry-dir", type=Path, help="write pytest timing JSON and JSONL")
+    parser.add_argument("--collection-reference", type=Path,
+                        help="qualify the live runner against the same-run collection before pytest")
     parser.add_argument("--legacy-weights", action="store_true", help="use pre-experiment shard weights")
     args = parser.parse_args()
     if args.github_output and not args.audit:
         parser.error("--github-output requires --audit")
+    if args.collection_reference is not None and (args.audit or args.telemetry_dir is None):
+        parser.error("--collection-reference requires execution telemetry")
+    if (os.environ.get("GITHUB_JOB") == "backend-critical-shards"
+            and os.environ.get("GITHUB_EVENT_NAME") == "pull_request"
+            and args.collection_reference is None):
+        parser.error("Live critical shards require --collection-reference")
     if not 0 <= args.partition < args.partitions:
         parser.error("--partition must be a zero-based index within --partitions")
     return args
@@ -216,7 +225,7 @@ def main() -> int:
             args.telemetry_dir, partition=args.partition, partitions=args.partitions,
             audit=args.audit,
         )
-        result = telemetry.run(pytest_args, plugins=[plugin])
+        result = telemetry.run(pytest_args, plugins=[plugin], collection_reference=args.collection_reference)
     if result == pytest.ExitCode.OK and args.github_output:
         write_matrix(args.github_output, plugin.partition_counts)
     if result == pytest.ExitCode.NO_TESTS_COLLECTED and plugin.selection_size:

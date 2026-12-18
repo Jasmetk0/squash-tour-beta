@@ -202,8 +202,13 @@ def create_gen2_admin_app(database, run_id, branch_id):
     experimental = os.environ.get('SQUASH_GEN2_READ_V2') == '1'
     path = Path(database).resolve(strict=True)
     selected_header = check_store(path, run_id, branch_id)
-    from beta_engine.experiment_gen2.l5store import EMPTY_SCHEMA
+    from beta_engine.experiment_gen2.l5store import EMPTY_SCHEMA, FAX_SETUP_SCHEMA
 
+    if selected_header.get("payload_schema_version") == FAX_SETUP_SCHEMA:
+        raise ValueError(
+            "Experimental native FAX setup is not a Managed Admin career; "
+            "use the pinned offline FAX replay audit until sporting activation is supported"
+        )
     if selected_header.get("payload_schema_version") == EMPTY_SCHEMA:
         if experimental:
             raise ValueError("Native manual exhibition uses its scoped Admin surface, not Active Tour reads")

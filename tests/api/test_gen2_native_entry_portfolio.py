@@ -1,5 +1,7 @@
 """Generated W52: real simultaneous signed Entry, normal matches, restart/replay."""
 
+import pytest
+
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import CanonicalPackageDocument
 from beta_engine.experiment_gen2.native_entry_portfolio import reviewed_package
@@ -61,6 +63,7 @@ def finish_due(tour, week):
     return entries
 
 
+@pytest.mark.pr_critical
 def test_portfolio_real_multi_edition_public_notice_decisions_and_play(tmp_path):
     career = entry_career(tmp_path)
     editions = ("synthetic-portfolio-a", "synthetic-portfolio-b")
@@ -176,6 +179,7 @@ def test_six_owned_editions_survive_the_exact_signed_origin_and_cold_open(tmp_pa
     assert audit["anchor"] == "not-used" and audit["steps"] == 2 and audit["head"] == saved["saved_head_revision_id"]
 
 
+@pytest.mark.pr_critical
 def test_concrete_same_venue_collision_keeps_both_draws_and_blocks_actual_slot(tmp_path):
     career = entry_career(tmp_path, population=24, overlap=True, concrete=True)
     with career.serve() as tour:

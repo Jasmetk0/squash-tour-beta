@@ -202,6 +202,21 @@ def _fault_injection_point(name):
     """Late-write failure seam used only by rollback tests."""
 
 
+def _inspection_state_fields(state, *, action_projection):
+    if not action_projection:
+        return {"state": state.model_dump(mode="json") if state else None}
+
+    # Exclude at the serializer boundary. Serializing history and dropping it
+    # afterward keeps its allocation cost. The current ranking is published
+    # separately, and this state never claims to be a Tour authority DTO.
+    return {
+        "action_state": state.model_dump(
+            mode="json", exclude={"schema_version", "rankings", "receipts", "transitions"}
+        ) if state else None,
+        "current_ranking": state.rankings[-1].model_dump(mode="json") if state else None,
+    }
+
+
 @dataclass
 class CalendarTourService:
     repository: object
@@ -608,7 +623,9 @@ class CalendarTourService:
             ),
         }
 
-    def _inspection_from_context(self, session, run_id, branch_id, ctx, state, signed, fingerprints):
+    def _inspection_from_context(
+        self, session, run_id, branch_id, ctx, state, signed, fingerprints, *, action_projection=False
+    ):
         _clock, rev, world, _health, cp, saved, _ = ctx
         checkpoint_fingerprint = (fingerprints[id(cp)][1] if id(cp) in fingerprints
             else cp.fingerprint if cp else None)
@@ -670,7 +687,10 @@ class CalendarTourService:
         return {
             **entry,
             "groups": inspect_groups(state, cp),
-            "schema_version": "calendar_tour_inspection.v1",
+            "schema_version": (
+                "gen2_calendar_tour_action_inspection.v1" if action_projection
+                else "calendar_tour_inspection.v1"
+            ),
             "run_id": run_id,
             "branch_id": branch_id,
             "saved_head_revision_id": rev.saved_head_revision_id,
@@ -719,7 +739,7 @@ class CalendarTourService:
                 }
                 for pid in population
             ],
-            "state": state.model_dump(mode="json") if state else None,
+            **_inspection_state_fields(state, action_projection=action_projection),
             "edition_evidence": evidence,
             "next_slot": slot_inspection(state, cp) if state and cp and any(a.edition.schema_version in {"calendar_tournament_edition.v2", "calendar_tournament_edition.v3", "calendar_tournament_edition.v4"} for a in state.editions) else None,
             "contributions": contributions,

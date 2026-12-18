@@ -1,0 +1,92 @@
+# Managed Gen II Tour action inspection: client contract proposal
+
+Status: private Admin endpoint candidate, not an activated browser mode. The
+existing browser continues to request full Tour inspection. No change to
+Viewer, Manual careers, public endpoints, defaults, or command policy.
+
+## Wire contract
+
+GET `/admin/gen2/runs/{run}/branches/{branch}/calendar-tour/action-inspection`
+takes no query selectors. It returns
+`gen2_calendar_tour_action_inspection.v1`, a separate read shape, with
+`action_state` and the singular `current_ranking` instead of `state`. It
+does not serialize the historical ranking collection, receipts, transitions or
+the nested full-authority schema marker. Live controls and evidence, current
+ranking, authentic Saved HEAD, Working Draft version, checkpoint and Tour
+fingerprints are derived under the same guards. The Managed wrapper returns
+the normal `X-Gen2-Managed-Snapshot` under the same branch authority. The
+endpoint does not bypass hydration, validation, closed-edition/season evidence,
+or physical read consistency. The existing Saved APIs remain the history source.
+
+## Why there is no client switch in this candidate
+
+`web/src/api/gen2ManagedTour.ts` returns a full `TourView` today; that schema
+requires historical rankings and transitions. Inserting fabricated empty
+histories, a singleton `rankings` list, or rewriting the new schema discriminator
+would make a partial read look like complete history. This is especially unsafe
+around `confirmedSavedTourView` in `calendarTour.ts`, which requires real
+transitions to reject a shortcut across a season boundary. It must never receive
+the action shape.
+
+Making only `ManagedTourCareer.tsx` load the action endpoint is incomplete:
+Execute, Save and Restore refetch in `gen2ManagedTour.ts`, Fork checks both child
+and parent through `gen2ManagedFork.ts`, and the edition-draft commit lane
+refetches directly in `ManagedEditionDrafts.tsx`. Those paths would silently
+switch to the full DTO. Saved and post-draw helpers also currently accept the
+full type despite using only scope/position fields. This is a separate,
+cross-lane client change, not a safe query-only switch.
+
+## Safe next slice
+
+1. Define separate validated wire discriminators, and an explicit Managed live
+   position type shared by both modes: exact Run, selected and sporting Branch
+   where present, Saved HEAD, Draft version/saved flags, existing fingerprints,
+   week, editions, players, blockers and live evidence. Expose current ranking
+   separately from the transport: legacy chooses its latest existing
+   publication; action requires exactly one matching current publication.
+   Narrow Saved/post-draw helpers to the fields they actually verify. Do not
+   optionalize complete history or pass the action response through the legacy
+   full validator/Save shortcut.
+2. Keep read mode on the validated Managed position. An explicit, exact
+   Managed-only page selector such as `inspection=action-v1` can select the
+   mode for a single open page; duplicate or conflicting selectors are
+   invalid. Remount or invalidate the whole position (including all pending
+   reviews and in-flight reads) when the Run, Branch, profile or mode changes.
+   Do not reuse a previous position while the new response is loading or after
+   a validation error. Never silently request full after an action failure.
+3. Centralize live refetch from the existing position and mode. Use it in
+   Execute, Save, Restore, edition-draft operations and both Fork verification
+   reads, keeping each existing postcondition. Validate schema, scope, nonempty
+   head, a single exact snapshot token, fingerprint shapes, Draft state,
+   calendar/week, blocker arrays, and required current-ranking fields before
+   arming controls. Leave Preview/Execute/Save/Restore/Fork requests, exact
+   tokens, receipts, CAS and historical endpoint behavior unchanged. Do not
+   propagate the mode into Saved and public routes or persist it as a default.
+
+## Acceptance before enabling that selector
+
+- Prove the legacy page still requests only full inspection; one exact opt-in
+  requests only action inspection, including after every command and
+  recovery-path refetch. Wrong/ambiguous DTO, token, scope or selector disables
+  controls, with no fallback. Changing branch/mode while a read is delayed
+  must not install the old result or rearm its reviews.
+- Compare the two modes against one signed synthetic career across clean HEAD,
+  dirty Draft, and Save. Match displayed controls, blockers, results, current
+  ranking and warnings. Prove Preview equivalence; run one real Execute/Save,
+  then Restore/Fork and edition-draft recovery, verifying unchanged receipt,
+  token, identity and Saved-lineage acceptance. Include stale token, missing
+  ranking and malformed mixed-schema negatives.
+- Open Saved ranking, sport/match history and an archived season from action
+  mode; verify the pages use the appropriate separately authenticated Saved
+  sources. Do not show absent history as empty.
+- Measure end-to-end route/browser latency and resource use with the real client
+  on the pinned synthetic checkpoint before proposing default use. Native
+  response-size/GET gains are not a Managed/browser or steady-state speed
+  measurement.
+
+## Linux evidence, 2026-12-18
+
+- Native loopback through in-process ASGI, exact read-only synthetic 1,000-player S2 W18 copy: full/action/action/full response sizes were 21,434,199 / 1,246,999 / 1,246,999 / 21,434,199 bytes (94.18% smaller). GET wall times were 6.939 / 3.541 / 3.128 / 3.951 s (median full 5.445 s, action 3.335 s). This is a four-read comparison in a shared process, not a cold-start, browser, or network result. The first full read can include cache effects.
+- Each arm agreed on live identity, signed fingerprints and all fields retained by the documented projection. The input checksum and Saved/Draft state did not change; the full response remained byte-identical.
+- The signed local Managed HTTP witness uses the checked-in synthetic profile inputs (include `config/` in sparse checkouts). It validates actual clean and dirty SQLite career reads, one token, no-store, identical Preview and no DB/WAL writes from reads/Preview. Its only Execute is explicit fixture preparation.
+- This is a separate read endpoint, not a browser rollout. No CI dispatch, default switch or supported production latency claim.

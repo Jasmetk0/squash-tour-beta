@@ -239,12 +239,13 @@ def create_gen2_admin_app(database, run_id, branch_id):
     branch_path = f"/admin/runs/{run_id}/branches/{branch_id}"
     prefix = branch_path + "/calendar-tour"
 
-    def inspection(runtime):
+    def inspection(runtime, *, action_projection=False):
         runtime._check_head()
         with runtime._step_scope(), runtime._patches({}):
             view = CalendarTourService(None)._inspection_from_context(
                 runtime.mirror.session, run_id, runtime.branch_id, runtime._ctx(), runtime.state,
                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},
+                **({"action_projection": True} if action_projection else {}),
             )
 
         if runtime.pointer_id != runtime.branch_id:
@@ -334,15 +335,26 @@ def create_gen2_admin_app(database, run_id, branch_id):
         # A legacy reader and v2/verified share the same bounded worker budget.
         return app.state.active_read.lock if experimental else nullcontext()
 
-    @app.get(prefix)
-    async def inspect():
+    async def inspect_with(project):
         try:
             runtime = app.state.gen2
             async with inspection_lock():
-                view = _consistent_inspection(runtime, app.state.edition_history, inspection)
+                view = _consistent_inspection(runtime, app.state.edition_history, project)
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
         return _inspection_response(view)
+
+    @app.get(prefix)
+    async def inspect():
+        return await inspect_with(inspection)
+
+    @app.get(prefix + "/action-inspection")
+    async def action_inspection(request: Request):
+        # Deliberately a separate, read-only resource. Unknown selectors must
+        # not appear to select a different history or any write authority.
+        if request.scope["query_string"]:
+            return JSONResponse({"detail": "Action inspection takes no query parameters"}, status_code=422)
+        return await inspect_with(lambda runtime: inspection(runtime, action_projection=True))
 
     @app.get(prefix + "/post-draw-withdrawal-review")
     async def post_draw_withdrawal_review(request: Request):

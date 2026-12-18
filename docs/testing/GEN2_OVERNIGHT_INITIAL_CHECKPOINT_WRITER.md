@@ -25,3 +25,16 @@ disposable copy: 126/126 canonical comparisons, no command writer use, same
 full GET/CP/Tour fingerprints and unchanged source/copy. Verify mode does
 both encodings, so its runtime is not a speed result. No extension binary,
 stored career bytes or response content is committed.
+
+A separate small live continuation tested the same opt-in app source on two
+disposable copies of the generated browser fixture's restored primary W4,
+with the writer off vs verify. Both ran a genuine next-slot Preview, Execute,
+and Save of four Main matches. The loaded state, Preview, Execute receipt,
+Working Draft, saved sporting fingerprints and next slot agreed. Both
+outputs passed 11 independent anchor-free replay steps on their own head;
+technical Save IDs were not compared. The verify arm encoded its two initial
+events only: the initial writer counts were unchanged across the commands and
+the separate command writer was never invoked. Both original SQLite files
+were unchanged. An initial diagnostic assertion incorrectly treated other
+serialization telemetry as writer calls; the corrected check used the
+writer call counter itself. No default was touched.

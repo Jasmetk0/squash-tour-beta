@@ -9,7 +9,7 @@ that historical package or production acceptance is complete.
 | --- | --- | --- |
 | Core and product | [6ba09bde](https://github.com/Jasmetk0/squash-tour-beta/commit/6ba09bde6ef34b1a3960b78ab12d95c08bc7ca02) | Admin receipt and scoped Viewer controls, bounded authenticated hydration, 8 focused combined backend/real Chromium tests. |
 | Frontend | [81770ac0](https://github.com/Jasmetk0/squash-tour-beta/commit/81770ac0380d15724528a1638c6545c3e23b2ceb) | 4,343/4,343 cases in 430 files; Managed Viewer 915.51 → 99.61 kB gzip estimate for initial JS build, not measured navigation speed. |
-| Auto season and replay | [82fda83f](https://github.com/Jasmetk0/squash-tour-beta/commit/82fda83f352658af2f3608331f88def3267ee5a1) | 1,000 generated players, two complete W52 seasons and cold S3 W1; 24 editions, 180 real matches, 9,271 rallies, 36 Q→Main feeds, 204 award rows; 345/345 independent commands, no anchor. |
+| Auto season and replay | [389e7811](https://github.com/Jasmetk0/squash-tour-beta/commit/389e7811dac35b7d81fc609477d93258afcfe481) + [4d195950 replay](https://github.com/Jasmetk0/squash-tour-beta/commit/4d195950c22e7101627dfb3deb8d8a57e7eb8c1a) | 1,000 generated players, two complete W52 seasons and cold S3 W1; 24 editions, 180 real matches, 9,271 rallies, 36 Q→Main feeds, 204 award rows; 345/345 independent commands, no anchor. |
 | Actual cross-season Restore | [a7bc5838](https://github.com/Jasmetk0/squash-tour-beta/commit/a7bc58387931adf53763dc688140972f7dfddc5c) | From S3 W1 to authentic S2 W1 then real Preview/Execute/Save and fresh S2 W2. Original input and old S3 history unchanged. Full replay claim applies to the original 346-revision lineage, not the extra Restore proof copy. |
 | Interrupted Q1 Save | [d9ddc4f8](https://github.com/Jasmetk0/squash-tour-beta/commit/d9ddc4f8c11130f228d1a79e6e605e867a69b6f8) | Two real matches; exact retry receipt after pre-COMMIT interruption, no duplicate effects; one Saved child and 5/5 independent steps. |
 | Cold memory | [58b19968](https://github.com/Jasmetk0/squash-tour-beta/commit/58b19968f50dd8712f03d4e56ea22abb2c0a4632) | Bounded authenticated object hydration: W52 peak 2,391,788→1,949,072 KiB (−18.51%), not a speedup. All verified output counters agree. |
@@ -167,3 +167,12 @@ future-publication rejection and expiry (382 → 0). Ran both probes with
 `PYTHONPATH=src:. python -m docs.coordination.packages.universal_<name>_probe`
 on Python 3.11.18; no database, package activation, real match, historical
 source, hosted CI or policy change was involved.
+
+**Performance test selection.** Use a dense mid-season saved head for
+open/inspect latency, not just the end-of-season head. The
+[authenticated cold census](https://github.com/Jasmetk0/squash-tour-beta/commit/82fda83f352658af2f3608331f88def3267ee5a1)
+measured 106.282 s ready at synthetic S2 W35 versus 8.447 s at S3 W1 in
+the same generated career despite a larger SQLite file at S3 W1
+(254.6 MB vs 203.6 MB). These are different Saved heads, not a speedup:
+the active checkpoint sets were 159 vs 1 events. The final replay and
+separate Restore witnesses remain the integrity references.

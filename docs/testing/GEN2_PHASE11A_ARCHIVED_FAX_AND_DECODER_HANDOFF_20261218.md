@@ -105,3 +105,23 @@ the import isolation and old/new parser cache controls, byte-identical
 legacy/v87 Week and Season Transition from the real Admin, and real native
 Save/Restore/replay. Do not copy the whole old and new implementations:
 select this decoder delta once. It is independent of the W7 experiment.
+
+## Resolved reader composition
+
+[829f46d0](https://github.com/Jasmetk0/squash-tour-beta/commit/829f46d056bb549fdb96a08b04156e500fcb8468)
+adds the reviewed opening builder, InitialWorld reader and
+[Run prospect decoder](https://github.com/Jasmetk0/squash-tour-beta/commit/291aa4d24bb0b56aff8fd996595477e4b2b35b65)
+to the earlier product composition. One adjacent-import conflict in
+`runtime_l5.py` was resolved by retaining both independently tested pure
+readers; persistence/mirror writes remain in their current owner. The
+prospect decoder's 22 focused tests include v1/v2/v3 and initial absence,
+real Restore/replay and future prospect admission after restart.
+
+On two separate private copies of the *same* authenticated 1,000-player
+W6 source, before and after the composition cold Admin returned identical
+full GET, exact Saved revision details and identical real next-slot
+Preview. Canonical combined response SHA-256:
+`545217ae0eba2b6c9fb6ebe03c484dc58b9e180757f2c965aabb5e249c41a85a`.
+No Execute/Save, history rewrite, change in root or file bytes. The
+**45-step replay above is evidence on the earlier dbb8b6a8 engine**,
+not a new replay on this later composition.

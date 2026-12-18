@@ -5,6 +5,7 @@ from beta_engine.domain.rankings.calendar_terminal_result import (
     result_activation_ordinal,
 )
 from beta_engine.domain.tournaments.calendar_tour import edition_results
+from beta_engine.domain.tournaments.native_cross_week import is_cross_week
 
 
 def _match_slot(authority, event, index, slots):
@@ -35,6 +36,7 @@ def project_edition(authority, event, slots):
             {
                 "match_id": match.match_id,
                 "slot": _match_slot(authority, event, index, slots),
+                **({"week": match.week.model_dump(mode="json")} if is_cross_week(authority) else {}),
                 "player_a_id": match.result.player_a_id,
                 "player_b_id": match.result.player_b_id,
                 "winner_player_id": match.result.winner_player_id,

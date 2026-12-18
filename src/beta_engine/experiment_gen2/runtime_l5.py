@@ -60,6 +60,8 @@ import time
 from threading import RLock
 from unittest import mock
 
+from beta_engine.domain.canonical_records import model_bytes
+from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
@@ -230,7 +232,6 @@ NATIVE_WEEK_SCHEMA = "calendar_native_sporting_week.v1"
 
 def _event_model(entry):
     from beta_engine.domain.players.calendar_followup_knockout import CalendarFollowupKnockout
-    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
     if not isinstance(entry, dict):
@@ -462,6 +463,7 @@ class L5Runtime(L2Runtime):
             k27.check_head(self)
         elif self.k27_enabled and any(self.closed[k].base for k in (k27.LIFE, k27.HEALTH)):
             raise G2IntegrityError("K-27 refuses an unverified partial L5 history")
+        self.head_id, self.head_root, self.header = rid, root, header
         self._validated = _tour_elements(state)
         with self._step_scope():
             state = self._validate_tour(state)  # K-23 window validation of the decoded HEAD
@@ -472,7 +474,6 @@ class L5Runtime(L2Runtime):
             raise G2IntegrityError("Tour authority does not bind this checkpoint/Run/Branch")
         if self.tour_fingerprint != header["tour_fingerprint"] or self.cp_fp != header["checkpoint_fingerprint"]:
             raise G2IntegrityError("HEAD fingerprints differ from the decoded window")
-        self.head_id, self.head_root, self.header = rid, root, header
         self.receipt_ids = _Receipts(self)
         self.pending, self.draft_link, self.draft_version = [], GENESIS, 0
         self._journal_digests = None
@@ -483,11 +484,28 @@ class L5Runtime(L2Runtime):
                 or native != (cp.competition_root.schema_version == "native_sporting_root.v1")
                 or (header["kind"] == NATIVE_CREATION and not native)):
             raise G2IntegrityError("Inconsistent native opening authority")
-        self.native_edition = None
+        self.native_edition = self.native_qmain = None
         if native:
             from beta_engine.experiment_gen2.native_creation import validate_origin
+            from beta_engine.experiment_gen2.native_qmain import QMAIN_PACKAGES
 
-            self.native_edition = validate_origin(self, expected_head=expected_head)
+            edition = validate_origin(self, expected_head=expected_head)
+            if isinstance(edition, QMAIN_PACKAGES):
+                self.native_qmain = edition
+            else:
+                self.native_edition = edition
+        elif any(
+            getattr(authority.canonical_binding, "schema_version", None) in (
+                "native_canonical_draw_binding.v2", "native_canonical_draw_binding.v3",
+                "native_canonical_draw_binding.v4", "native_canonical_draw_binding.v5",
+            )
+            for authority in self.state.editions
+        ):
+            raise G2IntegrityError("Synthetic Q/Main requires its parentless native Package")
+        if "native_edition_drafts" in self.comp_texts:
+            from beta_engine.experiment_gen2.edition_drafts import validate_saved_component
+
+            validate_saved_component(self)
         self.mirror = _Mirror(payload, self.run_id, self.branch_id, native=native)
         if self.k27_enabled and self.source is not None:
             k27.mirror_prospects(self)
@@ -511,7 +529,7 @@ class L5Runtime(L2Runtime):
         events = []
         for digest in part["window"]:
             text = blobs[digest]
-            event = _event_model(json.loads(text)).model_validate_json(text)
+            event = history_lookup.decode_checkpoint_event(text, _event_model)
             self._remember(event, digest)
             events.append(event)
         frame = manifest["frame"]
@@ -644,6 +662,11 @@ class L5Runtime(L2Runtime):
             text = self._slot_encoding.compose(self, obj)
             if text is not None:
                 return text
+        if type(obj) is CalendarNativeSportingWeek and self._native_writer is None:
+            # One live transition carries four copies/variants of the 57-attribute
+            # roster. Reuse its exact canonical record encoding within the step,
+            # as native replay already does; no saved bytes or validation change.
+            return model_bytes(obj).decode("utf-8")
         return u_text(obj.model_dump(mode="json"))
 
     def list_manifest(self, seq_name, objs):
@@ -924,9 +947,20 @@ class L5Runtime(L2Runtime):
             require_resolved_entry(self)
 
     def _general_service(self, command):
-        from beta_engine.experiment_gen2 import saved_draw
+        from beta_engine.experiment_gen2 import edition_promotion, native_auto_entry, native_entry_portfolio, native_qmain, saved_draw
 
-        if command.action == "transition" and self.state.week.ordinal == 58:
+        if native_entry_portfolio.is_portfolio(command):
+            return native_entry_portfolio.PortfolioEntryService(self)
+        if native_auto_entry.is_auto(command):
+            return native_auto_entry.AutoEntryService(self)
+        if edition_promotion.is_promotion(command):
+            return edition_promotion.PromoteEditionDraftService(self)
+        if native_qmain.is_adoption(command):
+            return native_qmain.NativeQMainService(self)
+        if (
+            command.action == "transition" and self.state.week.ordinal == 58
+            and not getattr(self.native_qmain, "configured", False)
+        ):
             from beta_engine.experiment_gen2.fax_finals_notice import FinalsPublisher
 
             return FinalsPublisher(self)
@@ -951,6 +985,56 @@ class L5Runtime(L2Runtime):
     def _preview_general(self, command):
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
+        from beta_engine.experiment_gen2.native_qmain import (
+            NativeQMainMixedCampaign,
+            NativeQMainPair,
+            NativeQMainReviewedCampaign,
+            NativeQMainTwoSeason,
+            is_adoption,
+            pair_review_blocker,
+        )
+
+        from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
+        from beta_engine.experiment_gen2.edition_promotion import is_promotion
+
+        if command.edition_id is not None and "native_edition_drafts" in self.comp_texts:
+            current = next((a for a in self.state.editions if a.edition.edition_id == command.edition_id), None)
+            if current is not None and current.draft_promotion is not None and current.canonical_binding is None:
+                raise ValueError("Scheduled Q/Main awaits its exact public Saved Entry; generic Entry and Draw are unavailable")
+        if isinstance(self.native_qmain, native_entry_portfolio.EntryPortfolio) and (
+            command.action in {"create-edition", "adopt-saved-draw"}
+            or (command.action == "resolve-live-entry" and not native_entry_portfolio.is_portfolio(command))
+            or (command.edition_id in {e.edition_id for e in self.native_qmain.editions}
+                and command.action in {"submit", "approve", "draw", "play"})
+        ):
+            raise ValueError("Entry Portfolio owns this Edition; manual roster adoption is unavailable")
+        if isinstance(self.native_qmain, native_auto_entry.AutoQMainSpec):
+            if command.action == "create-edition" or (
+                command.edition_id == self.native_qmain.edition_id
+                and command.action in {"submit", "approve", "draw", "play"}
+            ):
+                raise ValueError("Automatic Entry owns this Edition; manual roster adoption is unavailable")
+        if (is_adoption(command) or is_promotion(command) or native_auto_entry.is_auto(command)
+                or native_entry_portfolio.is_portfolio(command)):
+            self._check_head()
+            return self._general_service(command)._prepare_from_context(
+                None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
+                _validate_planned=self._validate_tour,
+            )
+        if command.action == "create-edition" and self.native_qmain is not None:
+            if isinstance(self.native_qmain, NativeQMainReviewedCampaign):
+                raise ValueError("Reviewed Q/Main campaign permits only its owned exact Package Editions")
+            if isinstance(self.native_qmain, NativeQMainMixedCampaign):
+                raise ValueError("Mixed Q/Main campaign permits only its six reviewed Package Editions")
+            if isinstance(self.native_qmain, NativeQMainTwoSeason):
+                raise ValueError("Two-season Q/Main source permits only its four reviewed Package Editions")
+            if isinstance(self.native_qmain, NativeQMainPair):
+                raise ValueError("Configured Q/Main pair permits only adoption of its two reviewed Package Editions")
+            raise ValueError("Synthetic Q/Main pilot permits only adoption of its one reviewed Package Edition")
+        if command.action in {"transition", "season-transition"} and (pending := native_entry_portfolio.pending(self) or native_auto_entry.pending(self)):
+            raise ValueError(f"Save automatic Entry stage {pending['stage']} before advancing")
+        if command.action in {"transition", "season-transition"} and (blocker := pair_review_blocker(self)):
+            raise ValueError(blocker)
         if (
             command.action == "create-edition"
             and self.native_edition is not None
@@ -981,13 +1065,24 @@ class L5Runtime(L2Runtime):
                     _validate_planned=self._validate_tour,
                 )
         prepared = super()._preview_general(command)
-        if command.action == "transition" and self.state.week.ordinal == 58:
+        if (
+            command.action == "transition" and self.state.week.ordinal == 58
+            and not getattr(self.native_qmain, "configured", False)
+        ):
             from beta_engine.experiment_gen2.fax_finals_notice import include_preview
 
             return include_preview(self, prepared)
         return prepared
 
     def transition_blockers(self, *, season):
+        from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
+
+        if pending := native_entry_portfolio.pending(self) or native_auto_entry.pending(self):
+            return [*super().transition_blockers(season=season), f"native_auto_entry:{pending['stage']}"]
+        from beta_engine.experiment_gen2.native_qmain import pair_review_blocker
+
+        if blocker := pair_review_blocker(self):
+            return [*super().transition_blockers(season=season), blocker]
         if self.k27_enabled and self.source is not None:
             # The prospect check needs the live lifecycle, just as Preview does.
             with _STEP_LOCK, self._patches({}):
@@ -995,9 +1090,18 @@ class L5Runtime(L2Runtime):
         return super().transition_blockers(season=season)
 
     def execute(self, request_json, *, journal=True):
+        if isinstance(request_json, dict) and request_json.get("schema_version") == "native_edition_draft_commit.v1":
+            from beta_engine.experiment_gen2.edition_drafts import DraftCommit, execute
+
+            with _STEP_LOCK:
+                return execute(self, DraftCommit.model_validate_json(u_text(request_json)), journal=journal)
+        from beta_engine.experiment_gen2.native_entry_portfolio import COMMAND_SCHEMAS
+
         command = request_json.get("command") if isinstance(request_json, dict) else None
+        data = command.get("data") if isinstance(command, dict) else None
         if (journal and isinstance(command, dict) and command.get("action") == "resolve-live-entry"
-                and self.state.week.ordinal == 60):
+                and self.state.week.ordinal == 60
+                and (not isinstance(data, dict) or data.get("schema_version") not in COMMAND_SCHEMAS)):
             from beta_engine.experiment_gen2.finals_execution import confirming
 
             with _STEP_LOCK, confirming(self):
@@ -1239,8 +1343,14 @@ class L5Runtime(L2Runtime):
             CalendarNativeSportingWeek,
         )
 
+        from beta_engine.domain.tournaments.native_cross_week import is_cross_week
+
         events = self.cp.events
-        open_weeks = [a.edition.week.ordinal for a in self.state.editions if a.edition.week.ordinal < week]
+        open_weeks = [
+            a.canonical_binding.schedule.qualification[0].week.ordinal if is_cross_week(a) else a.edition.week.ordinal
+            for a in self.state.editions
+        ]
+        open_weeks = [ordinal for ordinal in open_weeks if ordinal < week]
         first_week = min([week, *open_weeks])
         start = None
         for i, event in enumerate(events):
@@ -1509,19 +1619,63 @@ class L5Runtime(L2Runtime):
             db.rollback()
             raise
 
-    def fork(self, new_pointer_id, revision_id, *, display_name=None):
+    def fork(self, new_pointer_id, revision_id, *, display_name=None, target_saved=None,
+             reviewed_version=None, managed_receipt=None):
+        """Create a new pointer on the clean HEAD or an exact authenticated ancestor."""
         if self.pending:
             raise ValueError("Fork requires a clean Working Draft")
         self._check_head()
         store, db = self.store, self.store.db
-        header = {**self.header, "revision_id": revision_id, "branch_id": new_pointer_id, "sequence": 1,
-                  "parent_revision_id": self.head_id, "parent_root": self.head_root, "kind": "g2_ledger_fork",
-                  "steps": [], "fork": {"sporting_branch_id": self.branch_id, "source_pointer": self.pointer_id},
-                  "change_summary": {"forked_from_pointer": self.pointer_id, "forked_from_revision_id": self.head_id,
-                                     "display_name": display_name or new_pointer_id}}
-        with self._clean_branch_write():
+        source_id, source_root = (self.head_id, self.head_root)
+        source = self.header
+        if target_saved is not None:
+            current_version = db.execute("PRAGMA data_version").fetchone()[0]
+            if reviewed_version != current_version:
+                raise G2ConflictError("Saved history changed since Fork review")
+            selected = next(((rid, root, h) for rid, root, h in store.authenticated_lineage(
+                self.run_id, self.pointer_id, expected_head=(self.head_id, self.head_root),
+            ) if (rid, root) == target_saved), None)
+            if selected is None:
+                raise G2ConflictError("Fork target is not an authenticated Saved ancestor")
+            source_id, source_root, source = selected
+            if (source_id, source_root) != (self.head_id, self.head_root):
+                probe = type(self)(store, self.run_id, self.branch_id, pointer=self.pointer_id)
+                try:
+                    probe._load_head(semantic=True, head=(source_id, source_root))
+                    if "k27" in probe.summary:
+                        k27.audit_history(probe)
+                finally:
+                    probe.close()
+
+        owner = source["branch_id"]
+        change = {"forked_from_pointer": owner, "forked_from_revision_id": source_id,
+                  "display_name": display_name or new_pointer_id}
+        if managed_receipt is not None:
+            change["managed_fork_receipt"] = managed_receipt
+        header = {**source, "revision_id": revision_id, "branch_id": new_pointer_id, "sequence": 1,
+                  "parent_revision_id": source_id, "parent_root": source_root, "kind": "g2_ledger_fork",
+                  "steps": [], "fork": {"sporting_branch_id": self.branch_id, "source_pointer": owner},
+                  "change_summary": change}
+        with self._clean_branch_write(checked_version=None if reviewed_version is None else (reviewed_version,)):
             if db.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (new_pointer_id,)).fetchone():
                 raise ValueError("Branch pointer already exists")
+            if target_saved is not None:
+                store.read_header(self.run_id, source_id, source_root)
+            if managed_receipt is not None:
+                from beta_engine.domain.run_branches import normalize_branch_display_name
+                from beta_engine.domain.run_containers import INITIAL_BRANCH_DISPLAY_NAME
+
+                names = {INITIAL_BRANCH_DISPLAY_NAME}
+                for rid, branch, revision_root in db.execute(
+                    "SELECT r.revision_id,r.branch_id,r.root FROM l5_revisions r "
+                    "JOIN l5_branches b ON b.branch_id=r.branch_id WHERE r.sequence=1"
+                ):
+                    if branch != self.branch_id:
+                        origin = store.read_header(self.run_id, rid, revision_root)
+                        avail_name = normalize_branch_display_name(origin["change_summary"]["display_name"])
+                        names.add(avail_name)
+                if change["display_name"] in names:
+                    raise G2ConflictError("That exact Branch name is already in use")
             root = store.put_revision(header)
             store.move_branch(self.run_id, new_pointer_id, revision_id, root)
             store.read_header(self.run_id, revision_id, root)
@@ -1623,11 +1777,12 @@ class L5Runtime(L2Runtime):
         return None
 
     def match_detail(self, match_id):
-        for event in self.cp.events:
-            for m in getattr(event, "accepted", ()) or ():
-                if m.match_id == match_id:
-                    return history_lookup.owned(self, m)
-        return history_lookup.closed_match(self, match_id, _event_model)
+        match = history_lookup.window_match(self, match_id)
+        return match if match is not None else history_lookup.closed_match(self, match_id, _event_model)
+
+    def match_details(self, match_ids, *, saved_revision=None):
+        """Read an ordered batch; historical callers must authorize the lineage first."""
+        return history_lookup.match_batch(self, match_ids, _event_model, saved_revision=saved_revision)
 
     # ================================================================ misc
     def events_total(self):
@@ -1754,8 +1909,27 @@ def l5_unchanged_root(self, runtime):
     need = len(root.receipts)
     if need >= base and need - base < len(self.receipts):
         first = self.receipts[need - base].request.get("command")
-        if not isinstance(first, dict) or first.get("expected_saved_head") != self.competition_root_saved_head:
-            raise ValueError("Native competition lacks its actual Saved root")
+        actual = first.get("expected_saved_head") if isinstance(first, dict) else None
+        if actual != self.competition_root_saved_head:
+            # First sport may follow a zero-step Fork or exact private Draft
+            # Saves. Both paths prove the reviewed native genesis; arbitrary
+            # Saved aliases/migrations and detached pointers remain invalid.
+            if actual is None or "native_creation" not in facts:
+                raise ValueError("Native competition lacks its actual Saved root")
+            chain = runtime.store.authenticated_lineage(runtime.run_id, runtime.pointer_id)
+            anchor = next((i for i, row in enumerate(chain) if row[0] == actual), None)
+            fork_only = (
+                anchor is not None and anchor < len(chain) - 1
+                and chain[-1][0] == self.competition_root_saved_head
+                and chain[-1][2]["kind"] == NATIVE_CREATION
+                and all(h["kind"] == "g2_ledger_fork" and not h["steps"] for _, _, h in chain[anchor:-1])
+            )
+            if not fork_only:
+                from beta_engine.experiment_gen2.edition_drafts import transparent_sporting_root
+
+                if not transparent_sporting_root(runtime, actual_root=self.competition_root_saved_head,
+                                                 first_saved_head=actual):
+                    raise ValueError("Native competition lacks its actual Saved root")
     return self
 
 

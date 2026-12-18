@@ -1,6 +1,7 @@
 """Authenticated lookups in the current L5 prefix. No cross-command model state."""
 
 import json
+from itertools import islice
 
 from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
@@ -65,21 +66,48 @@ def owned(rt, record):
     return record
 
 
-def decode_event(text, select_model):
-    """Use canonical member order as a parser hint only, never as schema evidence."""
-    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+def _hinted_event_model(text):
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
+        CalendarNativeSportingWeek,
+    )
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
     if text.startswith('{"accepted":'):
-        model = GlobalSlot
-    elif text.startswith('{"advance":'):
-        model = CalendarNativeSportingWeek
-    else:
-        model = select_model(json.loads(text))
+        return GlobalSlot
+    if text.startswith('{"advance":'):
+        return CalendarNativeSportingWeek
+    return None
+
+
+def decode_event(text, select_model):
+    """Use canonical member order as a parser hint only, never as schema evidence."""
+    model = _hinted_event_model(text) or select_model(json.loads(text))
     event = model.model_validate_json(text)
     if "schema_version" not in event.model_fields_set:
         raise G2IntegrityError("Closed event lacks an explicit schema version")
     return event
+
+
+def decode_checkpoint_event(text, select_model):
+    """Avoid a redundant full parse of a known canonical checkpoint event.
+
+    Keep the old dispatcher and strict validation for any uncertain shape,
+    missing version or validation error. Owner/lineage checks remain with
+    the checkpoint reader, which authenticates the event before reaching us.
+    """
+    from pydantic import ValidationError
+
+    model = _hinted_event_model(text)
+    if model is not None:
+        try:
+            event = model.model_validate_json(text)
+        except ValidationError:
+            pass
+        else:
+            if ("schema_version" in event.model_fields_set
+                    and select_model({"schema_version": event.schema_version}) is model):
+                return event
+    return select_model(json.loads(text)).model_validate_json(text)
 
 
 def _position(rt):
@@ -91,19 +119,25 @@ def _position(rt):
             bool(rt.pending), bool(rt.sink.pending))
 
 
-def _events(rt, match_id, select_model, known_absent):
+def _accepted(rt, text, select_model):
+    event = decode_event(text, select_model)
+    owned(rt, getattr(event, "advance", event))
+    return getattr(event, "accepted", ()) or ()
+
+
+def _events(rt, match_id, select_model, known_absent, *, accepted=None):
     segment = rt._segment_element("cp.events", "match:" + match_id)
     if segment is None:
         raise KeyError(match_id)
     absent = []
     for digest in segment["elements"]:
-        # Even a repeated negative answer requires the original authenticated
-        # bytes. The event containing the match is always decoded from scratch.
-        text = read(rt.sink, digest)
-        if digest not in known_absent:
-            event = decode_event(text, select_model)
-            owned(rt, getattr(event, "advance", event))
-            for match in getattr(event, "accepted", ()) or ():
+        # A previous negative never skips the authenticated row lookup.
+        if digest in known_absent:
+            read(rt.sink, digest)
+        else:
+            matches = (_accepted(rt, read(rt.sink, digest), select_model)
+                       if accepted is None else accepted(digest))
+            for match in matches:
                 if match.match_id == match_id:
                     return owned(rt, match), frozenset(absent)
         if len(absent) < 64:
@@ -135,3 +169,92 @@ def closed_match(rt, match_id, select_model):
         current[match_id] = absent
         rt._absent_matches = (before, tuple(current.items())[-2:])
     return match
+
+
+def window_match(rt, match_id):
+    for event in rt.cp.events:
+        for match in getattr(event, "accepted", ()) or ():
+            if match.match_id == match_id:
+                return owned(rt, match)
+    return None
+
+
+def match_batch(rt, match_ids, select_model, *, saved_revision=None):
+    """Strict ordered batch for a single Saved position, not a persistent cache.
+
+    Directory membership, event bytes/digests and the selected match owner
+    are still authenticated per lookup. Only strict decoding of identical
+    already authenticated event contents is reused within this one batch.
+    """
+    try:
+        ids = () if isinstance(match_ids, (str, bytes)) else tuple(islice(match_ids, 65))
+    except TypeError as exc:
+        raise ValueError("Match batch requires 1–64 distinct match IDs") from exc
+    if (not 1 <= len(ids) <= 64 or any(type(mid) is not str or not mid for mid in ids)
+            or len(set(ids)) != len(ids)):
+        raise ValueError("Match batch requires 1–64 distinct match IDs")
+    if rt._replay or rt.pending or rt.sink.pending or rt.store.db.in_transaction:
+        if saved_revision is not None:
+            raise ValueError("A historical batch requires a clean Saved probe")
+        return tuple(rt.match_detail(mid) for mid in ids)
+
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    def check_position():
+        if saved_revision is None:
+            rt._check_head()
+            return
+        # The caller binds this exact immutable revision to a requester-visible
+        # lineage. Here verify the probe owns that exact revision and authenticate
+        # its stored header, independent of the live branch HEAD.
+        if (rt.head_id, rt.head_root) != saved_revision:
+            raise G2ConflictError("Saved history probe does not match the requested revision")
+        header = rt.store.read_header(rt.run_id, *saved_revision)
+        if header["branch_id"] != rt.pointer_id or header.get("sporting_branch_id", header["branch_id"]) != rt.branch_id:
+            raise G2IntegrityError("Saved history probe is outside its stored owner")
+
+    before = _position(rt)
+    check_position()
+    requested, memo, packed = set(ids), {}, {}
+    packed_limit, packed_bytes = 2 * 1024 * 1024, 0
+    owner = (rt.run_id, rt.pointer_id, rt.branch_id)
+
+    def accepted(digest):
+        nonlocal packed_bytes
+        if rt.sink.pending or (rt.run_id, rt.pointer_id, rt.branch_id) != owner:
+            return _accepted(rt, read(rt.sink, digest), select_model)
+        # Exact packed bytes prove the same authenticated and strictly parsed
+        # payload. Always fetch again; a missing row or different encoding
+        # never takes the shortcut. Parser and owner are fixed by this call.
+        body = rt.store._read_blob_body(digest)
+        prior = packed.get(digest)
+        if prior is not None and digest in memo and type(body) is bytes and body == prior:
+            rt.counters.blob_exact_reuses += 1
+            return memo[digest]
+        text = rt.store._inflate(digest, body)
+        if digest not in memo:
+            # Preserve the old bounded decoded cache after full inflation and
+            # digest verification, including when packed budget is exhausted.
+            matches = tuple(m for m in _accepted(rt, text, select_model) if m.match_id in requested)
+            if len(memo) >= 256:
+                drop = next(iter(memo))
+                memo.pop(drop)
+                prior_body = packed.pop(drop, None)
+                if prior_body is not None:
+                    packed_bytes -= len(prior_body)
+            memo[digest] = matches
+        if (prior is None and type(body) is bytes and len(packed) < 32
+                and packed_bytes + len(body) <= packed_limit):
+            packed[digest] = body
+            packed_bytes += len(body)
+        return memo[digest]
+
+    def one(mid):
+        match = window_match(rt, mid)
+        return match if match is not None else _events(rt, mid, select_model, (), accepted=accepted)[0]
+
+    result = tuple(one(mid) for mid in ids)
+    check_position()
+    if before != _position(rt):
+        raise G2ConflictError("Saved history changed during match batch lookup")
+    return result

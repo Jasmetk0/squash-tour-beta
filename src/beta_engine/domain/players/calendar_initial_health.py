@@ -44,3 +44,20 @@ class CalendarInitialHealthState(FrozenInput):
     @property
     def fingerprint(self):
         return canonical_hash(self.model_dump(mode="json"))
+
+
+def build_fresh_calendar_health(world, life, request):
+    """Build the same fresh, history-free Health for either persistence adapter."""
+    return CalendarInitialHealthState(
+        run_id=world.run_id,
+        branch_id=world.branch_id,
+        week=life.week,
+        players=tuple(
+            PlayerHealthProfile(player_id=p.player_id) for p in life.players
+        ),
+        source_initial_world_fingerprint=world.fingerprint,
+        command_id=request.command_id,
+        request_fingerprint=request.fingerprint(world.run_id, world.branch_id),
+        audit_label=request.audit_label,
+        audit_reason=request.audit_reason,
+    )

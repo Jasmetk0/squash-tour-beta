@@ -9,35 +9,12 @@ import pytest
 
 from tests.api.test_calendar_tour_flow import command
 from tests.api.test_gen2_admin_restore import _restore
-from tests.api.test_gen2_internal import call, gen2_save, invoke, serve
-
-
-def run_cli(*args):
-    return json.loads(
-        subprocess.run(invoke(*args), check=True, stdout=subprocess.PIPE, text=True, timeout=120).stdout
-    )
+from tests.support.gen2_http import call, gen2_save, serve
+from tests.support.gen2_native import NativeScenario, run_cli as run_cli
 
 
 def _create(path, seed=802):
-    args = (
-        "create",
-        path,
-        "--name",
-        "Native Eight",
-        "--world",
-        "official_fax_world",
-        "--players",
-        "8",
-        "--seed",
-        str(seed),
-        "--year",
-        "2030",
-    )
-    review = run_cli(*args)
-    assert review["preview_only"] and not path.exists()
-    saved = run_cli(*args, "--confirm", review["preview_fingerprint"])
-    assert saved == {**review, "preview_only": False, "root": saved["root"]}
-    return saved
+    return NativeScenario(name="Native Eight", seed=seed).create(path).opening
 
 
 def _saved(path, opening):

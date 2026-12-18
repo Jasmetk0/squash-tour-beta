@@ -23,6 +23,10 @@ from beta_engine.domain.tournaments.canonical_knockout_feeders import (
     freeze_knockout_feeder_plan,
     project_knockout_progress,
 )
+from beta_engine.domain.tournaments.configured_qmain import (
+    CONFIGURED_BINDINGS, CONFIGURED_BINDINGS_BY_SOURCE, CONFIGURED_SOURCES_BY_BINDING, CROSS_BINDING_SCHEMA,
+    configured_ranked_publication_week, cross_week_source_schedule,
+)
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
 from beta_engine.domain.tournaments.draw_input_authority import (
     TournamentDrawInputAuthority,
@@ -30,11 +34,14 @@ from beta_engine.domain.tournaments.draw_input_authority import (
 from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
     build_fax_finals_bracket_topology,
     build_fax_reference_bracket_topology,
+    build_synthetic_qmain_topology,
+    build_configured_qmain_topology,
 )
 from beta_engine.domain.tournaments.fax_reference_player_draw import (
     FINALS_DRAW_INPUT_VERSIONS,
     FaxReferencePlayerDraw,
 )
+from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
 from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 
 
@@ -70,7 +77,10 @@ class NativeCanonicalRoundSchedule(FrozenInput):
 class NativeCanonicalDrawBinding(FrozenInput):
     """Store each Draw only once in its Edition authority, never a second ledger."""
 
-    schema_version: Literal["native_canonical_draw_binding.v1"] = (
+    schema_version: Literal[
+        "native_canonical_draw_binding.v1", "native_canonical_draw_binding.v2",
+        "native_canonical_draw_binding.v3", "native_canonical_draw_binding.v4", "native_canonical_draw_binding.v5",
+    ] = (
         "native_canonical_draw_binding.v1"
     )
     saved_revision_id: str = Field(min_length=1)
@@ -81,22 +91,40 @@ class NativeCanonicalDrawBinding(FrozenInput):
     source_event: SeasonCalendarEvent
     draw_input: TournamentDrawInputAuthority
     calendar: RunCalendar
-    schedule: NativeCanonicalRoundSchedule
+    schedule: NativeCanonicalRoundSchedule | KnockoutRunSchedule
     live_qualification: LiveFaxQualification | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def validate_schedule_source(self):
+        cross = self.schema_version == CROSS_BINDING_SCHEMA
+        if cross != isinstance(self.schedule, KnockoutRunSchedule):
+            raise ValueError("Only a versioned cross-week binding may carry Run round positions")
+        if cross and (
+            self.schedule != cross_week_source_schedule(self.source_event)
+            or self.schedule.calendar != self.calendar
+        ):
+            raise ValueError("Cross-week Q/Main binding differs from the frozen source chronology")
         finals_input = self.draw_input.schema_version in FINALS_DRAW_INPUT_VERSIONS
         main_only = self.schedule.schema_version == "native_canonical_round_schedule.v2"
         if main_only and self.live_qualification is not None:
             raise ValueError("A Main-only schedule cannot carry live Qualification")
         if main_only != finals_input:
             raise ValueError("Native Main-only scheduling requires a Finals Draw Input")
+        if (self.schema_version == "native_canonical_draw_binding.v2" or self.schema_version in CONFIGURED_BINDINGS) and (
+            main_only or self.live_qualification is not None
+        ):
+            raise ValueError("Synthetic Q/Main cannot use Finals or live FAX Qualification")
         return self
 
     @classmethod
     def from_plan(cls, plan, schedule):
         return cls(
+            schema_version=CONFIGURED_BINDINGS_BY_SOURCE.get(
+                plan.source.schema_version,
+                "native_canonical_draw_binding.v2"
+                if plan.source.schema_version == "native_synthetic_qmain_player_draw.v1"
+                else "native_canonical_draw_binding.v1",
+            ),
             saved_revision_id=plan.source_saved_revision_id,
             saved_content_hash=plan.source_saved_content_hash,
             source_plan_fingerprint=plan.fingerprint,
@@ -117,8 +145,11 @@ class NativeCanonicalDrawBinding(FrozenInput):
     def _build_plan(self, draw):
         finals = self.draw_input.schema_version in FINALS_DRAW_INPUT_VERSIONS
         source = FaxReferencePlayerDraw(
-            schema_version=(
-                "fax_reference_player_draw.v2" if finals else "fax_reference_player_draw.v1"
+            schema_version=CONFIGURED_SOURCES_BY_BINDING.get(
+                self.schema_version,
+                "native_synthetic_qmain_player_draw.v1"
+                if self.schema_version == "native_canonical_draw_binding.v2"
+                else "fax_reference_player_draw.v2" if finals else "fax_reference_player_draw.v1",
             ),
             run_package_state_fingerprint=self.run_package_state_fingerprint,
             calendar_projection_fingerprint=self.calendar_projection_fingerprint,
@@ -147,6 +178,12 @@ class NativeCanonicalDrawBinding(FrozenInput):
         return plan
 
     @property
+    def start_slot(self):
+        if self.schema_version == CROSS_BINDING_SCHEMA:
+            return self.schedule.qualification[0].slot
+        return self.schedule.first_slot
+
+    @property
     def fingerprint(self):
         return canonical_hash(self.model_dump(mode="json"))
 
@@ -155,12 +192,14 @@ def is_canonical_edition(authority):
     return authority.edition.schema_version == "calendar_tournament_edition.v4"
 
 
-def saved_ranked_point_table(event):
+def saved_ranked_point_table(event, *, synthetic=False, configured=False):
     """Validate the exact reachable stages; never infer awards from defaults."""
     if event.ranking_status != "ranked":
         raise ValueError("Native canonical point projection requires a Ranked source")
     geometry = (
-        build_fax_finals_bracket_topology(event)
+        build_configured_qmain_topology(event) if configured
+        else build_synthetic_qmain_topology(event) if synthetic
+        else build_fax_finals_bracket_topology(event)
         if "fax_reference_finals" in event.event_level_overrides
         else build_fax_reference_bracket_topology(event)
     )
@@ -178,7 +217,10 @@ def saved_ranked_point_table(event):
     return {stage: table[stage] for stage in required}
 
 
-def validate_ranked_publication_week(week):
+def validate_ranked_publication_week(week, *, configured=False):
+    if configured:
+        configured_ranked_publication_week(week)
+        return
     if week.calendar.weeks_per_year != 61 or week.season_index >= 50:
         raise ValueError("Canonical Ranked awards require the existing 61-week ranking clock")
     if week.ordinal + 1 == week.calendar.weeks_per_year * week.calendar.season_count:
@@ -254,6 +296,15 @@ class NativeCanonicalTournamentResult(FrozenInput):
     @model_validator(mode="after")
     def actual_terminal(self):
         plan = self.binding.plan(self.draw)
+        if self.binding.schema_version == CROSS_BINDING_SCHEMA:
+            from beta_engine.domain.tournaments.native_cross_week import expected_positions
+
+            positions = expected_positions(self.binding, self.draw)
+            if self.week != self.binding.schedule.main[-1].week or any(
+                match.match_id not in positions or match.week != positions[match.match_id].week
+                for match in self.matches
+            ):
+                raise ValueError("Cross-week result does not bind Main completion and exact phase match weeks")
         progress = native_progress(plan, self.matches)
         expected = tuple(
             sorted(
@@ -287,7 +338,7 @@ class NativeCanonicalTournamentResult(FrozenInput):
                 "Canonical native result version differs from its Saved ranking status"
             )
         if ranked:
-            validate_ranked_publication_week(self.week)
+            validate_ranked_publication_week(self.week, configured=self.binding.schema_version in CONFIGURED_BINDINGS)
         return self
 
     @cached_property
@@ -296,12 +347,14 @@ class NativeCanonicalTournamentResult(FrozenInput):
         if self.schema_version != "native_canonical_tournament_result.v2":
             return ()
         from beta_engine.application.native_canonical_ranked_awards import (
+            prepare_configured_native_ranked_awards,
             prepare_native_canonical_ranked_awards,
         )
 
-        return prepare_native_canonical_ranked_awards(
-            plan=self.binding.plan(self.draw), matches=self.matches
-        ).awards.awards
+        plan = self.binding.plan(self.draw)
+        if self.binding.schema_version in CONFIGURED_BINDINGS:
+            return prepare_configured_native_ranked_awards(plan=plan, matches=self.matches)
+        return prepare_native_canonical_ranked_awards(plan=plan, matches=self.matches).awards.awards
 
     @property
     def winner_player_id(self):
@@ -331,15 +384,21 @@ class NativeCanonicalTournamentResult(FrozenInput):
 def completed_canonical_result(authority, slots, *, owner=None):
     plan = authority.canonical_binding.plan(authority.draw)
     event_id = authority.edition.edition_id
-    selected = []
-    for slot in slots:
-        # Use the frozen slot owner, so an invalid node assigned to this Edition
-        # still reaches the feeder validator. Ignore only other Editions' matches.
-        scheduled_ids = {
-            match.match_id for match in slot.scheduled if match.edition_id == event_id
-        }
-        if scheduled_ids:
-            selected.extend(m for m in slot.accepted if m.match_id in scheduled_ids)
+    cross = authority.canonical_binding.schema_version == CROSS_BINDING_SCHEMA
+    if cross:
+        from beta_engine.domain.tournaments.native_cross_week import accepted_positions
+
+        _positions, selected = accepted_positions(authority, slots)
+    else:
+        selected = []
+        for slot in slots:
+            # Use the frozen slot owner, so an invalid node assigned to this Edition
+            # still reaches the feeder validator. Ignore only other Editions' matches.
+            scheduled_ids = {
+                match.match_id for match in slot.scheduled if match.edition_id == event_id
+            }
+            if scheduled_ids:
+                selected.extend(m for m in slot.accepted if m.match_id in scheduled_ids)
     # Never hide a duplicated ledger record by collapsing it to a dictionary.
     progress = native_progress(plan, tuple(selected))
     records = {m.match_id: m for m in selected}
@@ -359,7 +418,7 @@ def completed_canonical_result(authority, slots, *, owner=None):
         run_id=first.run_id,
         branch_id=first.branch_id,
         tournament_id=authority.edition.edition_id,
-        week=first.week,
+        week=records[plan.topology.terminal_group_id].week if cross else first.week,
         command_id="global-tournament:" + authority.execution_fingerprint,
         source_saved_head=plan.source_saved_revision_id,
         source_checkpoint_fingerprint=first.source_checkpoint_fingerprint,

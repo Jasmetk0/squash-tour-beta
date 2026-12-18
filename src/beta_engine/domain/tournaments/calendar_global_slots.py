@@ -84,6 +84,9 @@ from beta_engine.domain.tournaments.calendar_group_withdrawals import (
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     is_canonical_edition, canonical_edition_plan, completed_canonical_result,
 )
+from beta_engine.domain.tournaments.native_cross_week import (
+    due_rounds_cross_week, expected_positions, is_cross_week,
+)
 
 from beta_engine.domain.canonical_records import (
     canonical_bytes, join_object, model_bytes, model_bytes_and_core, records_array_bytes,
@@ -730,6 +733,7 @@ class GlobalSlot(FrozenInput):
         # A slot can contain many matches from the same Draw. Reconstruct
         # its exact feeder plan once per authority in this validation only.
         plans = {}
+        cross_positions = {}
         for item in self.scheduled:
             authority = next((a for a in self.authorities if a.edition.edition_id == item.edition_id), None)
             canonical = authority is not None and is_canonical_edition(authority)
@@ -746,6 +750,12 @@ class GlobalSlot(FrozenInput):
                     or item.source_saved_head != authority.canonical_binding.saved_revision_id
                 ):
                     raise ValueError("Canonical frozen match differs from its exact source node/seed/Saved head")
+                if is_cross_week(authority):
+                    if item.edition_id not in cross_positions:
+                        cross_positions[item.edition_id] = expected_positions(authority.canonical_binding, authority.draw)
+                    position = cross_positions[item.edition_id].get(item.match_id)
+                    if position is None or (position.week, position.slot) != (self.week, self.number):
+                        raise ValueError("Cross-week frozen match differs from its exact scheduled round")
         if self.schema_version not in {'calendar_global_slot.v3', 'calendar_global_slot.v4'} and (self.group_withdrawals or self.walkovers):
             raise ValueError('Historical slot cannot acquire withdrawal or walkover evidence')
         if self.schema_version == "calendar_global_slot.v1" and (self.group_tie_decisions or any(isinstance(m, FrozenGroupSlotMatch) for m in self.scheduled) or any(is_group_edition(a) for a in self.authorities)):
@@ -1000,16 +1010,24 @@ def _canonical_slot_result(authority, slots, owner):
     )
 
 
-def completed_tournaments(events, *, owner=None):
+def completed_tournaments(events, *, owner=None, edition_ids=None):
+    """Derive terminal projections without rewriting shared frozen slots.
+
+    A history reader may select Edition authorities, not strip other matches
+    from a slot: all accepted records share its original snapshot fingerprint.
+    """
     slots = tuple(e for e in events if isinstance(e, GlobalSlot))
+    selected = None if edition_ids is None else frozenset(edition_ids)
     scope = _replay_projections.get()
-    key = (tuple(id(slot) for slot in slots), owner)
+    key = (tuple(id(slot) for slot in slots), owner, selected)
     if scope is not None and key in scope["tournaments"]:
         return scope["tournaments"][key][1]
     authorities = {a.edition.edition_id: a for e in slots for a in e.authorities}
     matches = {m.match_id: m for e in slots for m in e.accepted}
     result = []
     for eid, a in sorted(authorities.items()):
+        if selected is not None and eid not in selected:
+            continue
         if is_canonical_edition(a):
             event = _canonical_slot_result(a, slots, owner)
             if event is not None:
@@ -1126,11 +1144,13 @@ def next_schedule(state, checkpoint):
     accepted = group_resolved_matches(tuple(s for s in history if isinstance(s, GlobalSlot)))
     due = []
     for a in state.editions:
-        if (
-            not is_slot_edition(a)
-            or a.edition.week.ordinal != state.week.ordinal
-            or a.tournament_fingerprint
-        ):
+        if not is_slot_edition(a) or a.tournament_fingerprint:
+            continue
+        if is_cross_week(a):
+            due.extend((slot, a, index, ids) for index, slot, ids in
+                       due_rounds_cross_week(a, history, current=state.week))
+            continue
+        if a.edition.week.ordinal != state.week.ordinal:
             continue
         if not a.draw:
             due.append((a.edition.start_slot + 3, a, 0, ()))

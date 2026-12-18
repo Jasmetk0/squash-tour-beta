@@ -45,8 +45,10 @@ def check_store(path, run_id, branch_id):
             raise ValueError("Gen II requires a separately migrated L5 database") from exc
     if meta.get("format") != FORMAT_L5 or meta.get("run_id") != run_id or branch is None:
         raise ValueError("Gen II database does not own the selected Run and Branch")
-    if is_native_fork_header(json.loads(branch[0])):
+    header = json.loads(branch[0])
+    if is_native_fork_header(header):
         raise ValueError("Native fork migration needs its dedicated internal draft reader")
+    return header
 
 
 def plan_migration(source, *, run_id):
@@ -150,8 +152,13 @@ def main():
     new.add_argument("--offset", type=int, default=1)
     new.add_argument("--year", type=int, default=2000)
     new.add_argument("--seasons", type=int, default=2)
-    new.add_argument("--edition-package", type=Path, help="Review one custom Main-only Edition Package JSON.")
+    new.add_argument("--edition-package", type=Path, help="Review one custom Main or synthetic Q/Main Edition Package JSON.")
     new.add_argument("--confirm", metavar="PREVIEW_FINGERPRINT")
+
+    empty = subcommands.add_parser("create-empty", help="Review or confirm a name-only native L5 Run.")
+    empty.add_argument("database", type=Path)
+    empty.add_argument("--name", required=True)
+    empty.add_argument("--confirm", metavar="PREVIEW_FINGERPRINT")
 
     copy = subcommands.add_parser("migrate", help="Migrate one clean Saved head into a separate SQLite file.")
     copy.add_argument("source", type=Path)
@@ -275,7 +282,41 @@ def main():
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument("--web", action="store_true", help="Serve the built active Admin for this loopback Gen II process")
 
+    managed = subcommands.add_parser("serve-managed", help="Opt in to the local native Gen II career catalogue.")
+    managed.add_argument("root", type=Path, help="Private directory reserved for managed Gen II careers")
+    managed.add_argument("--port", type=int, default=8000)
+    managed.add_argument("--api-only", action="store_true", help="Start without serving the trusted local Admin build")
+
     args = parser.parse_args()
+    if args.action == "serve-managed":
+        if os.environ.get("SQUASH_GEN1_DATABASE_URL") or os.environ.get("SQUASH_GEN2_READ_V2") == "1":
+            parser.error("Managed Admin cannot share a stock database or the isolated ActiveRead process")
+        configure_internal_runtime()
+        import uvicorn
+
+        from beta_engine.api.gen2_managed_admin import create_managed_admin_app
+        from beta_engine.experiment_gen2.managed_registry import ManagedRegistryError
+
+        dist = None if args.api_only else Path(__file__).resolve().parents[3] / "web" / "dist"
+        try:
+            app = create_managed_admin_app(args.root, port=args.port, dist=dist)
+        except (ValueError, OSError, ManagedRegistryError) as exc:
+            parser.error(str(exc))
+        if dist is not None:
+            print(f"Gen II managed Admin http://127.0.0.1:{args.port}/admin/runs/new", flush=True)
+        uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)
+        return
+    if args.action == "create-empty":
+        configure_internal_runtime()
+        from beta_engine.experiment_gen2.native_empty import create_empty
+
+        try:
+            result = create_empty(args.database, name=args.name, confirmation=args.confirm)
+        except (ValueError, KeyError, OSError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2))
+        return
+
     if args.action == "create":
         configure_internal_runtime()
         from beta_engine.domain.calendar.run_calendar import RunCalendar

@@ -30,7 +30,7 @@ def saved(tmp_path, monkeypatch):
 
         def decode(text, select):
             calls.append(text)
-            owner = dict(run_id="run", branch_id="branch")
+            owner = {"run_id": "run", "branch_id": "branch"}
             match = Record(**owner, match_id=text, result={"winner": text})
             return Record(**owner, accepted=(match,))
 
@@ -157,3 +157,145 @@ def test_transaction_does_not_consume_or_publish_membership(saved):
         rt.store.db.rollback()
     rt.match_detail("c")
     assert calls == list("abc" * 3)
+
+
+def test_exact_batch_keeps_order_authenticates_again_and_does_not_retain_mutable_models(saved):
+    rt, calls, _ = saved
+    before = rt.counters.blobs_read
+    normal = [rt.match_detail(mid).result for mid in ("c", "b", "a")]
+    normal_reads = rt.counters.blobs_read - before
+    calls.clear()
+    before = rt.counters.blobs_read
+    actual = rt.match_details(("c", "b", "a"))
+    assert [row.result for row in actual] == normal
+    assert calls == list("abc")
+    assert rt.counters.blobs_read - before + rt.counters.blob_exact_reuses == normal_reads
+    assert rt.counters.blob_exact_reuses == 3
+    actual[0].result["winner"] = "external"
+    assert rt.match_details(("c", "b", "a"))[0].result["winner"] == "c"
+    assert calls == list("abcabc")
+
+
+@pytest.mark.parametrize("ids", [[], ["a", "a"], [""], [False], "abc", None, [str(n) for n in range(65)]])
+def test_batch_request_rejects_bad_cardinality_and_identifiers(saved, ids):
+    rt, calls, _ = saved
+    with pytest.raises(ValueError, match="1–64 distinct"):
+        rt.match_details(ids)
+    assert not calls
+
+
+def test_batch_missing_match_and_foreign_event_are_not_ignored(saved):
+    rt, _, _ = saved
+    with pytest.raises(KeyError, match="missing"):
+        rt.match_details(("a", "missing"))
+    rt.branch_id = "other"
+    with pytest.raises(G2IntegrityError, match="another Run or Branch"):
+        rt.match_details(("a", "b"))
+
+
+def test_batch_proof_cannot_authorize_cached_event_after_external_change(saved, monkeypatch):
+    rt, calls, keys = saved
+    original = history_lookup.decode_event
+    with closing(L5Store(rt.store.path)) as writer:
+        def delete_earlier_event(text, select):
+            if text == "c":
+                assert writer.db.execute("DELETE FROM l5_blobs WHERE digest=?", (keys[0],)).rowcount == 1
+            return original(text, select)
+
+        monkeypatch.setattr(history_lookup, "decode_event", delete_earlier_event)
+        with pytest.raises(G2IntegrityError, match="missing"):
+            rt.match_details(("c", "b"))
+        assert calls == list("abc")
+
+
+def test_batch_rejects_snapshot_switch_after_last_authenticated_blob(saved, monkeypatch):
+    rt, _, _ = saved
+    original = history_lookup.decode_event
+    with closing(L5Store(rt.store.path)) as writer:
+        def commit_unrelated_blob(text, select):
+            if text == "c":
+                writer.put_blob("concurrent-append")
+            return original(text, select)
+
+        monkeypatch.setattr(history_lookup, "decode_event", commit_unrelated_blob)
+        with pytest.raises(G2ConflictError, match="Saved history changed"):
+            rt.match_details(("b", "c"))
+
+
+def test_draft_batch_uses_existing_uncached_lookup(saved):
+    rt, calls, _ = saved
+    rt.pending.append("draft")
+    assert [row.match_id for row in rt.match_details(("c", "b"))] == ["c", "b"]
+    assert calls == list("abcab")
+
+
+def test_match_batch_reads_at_most_the_first_overflow_id(saved):
+    rt, calls, _ = saved
+    consumed = []
+
+    def ids():
+        for n in range(1000):
+            consumed.append(n)
+            yield str(n)
+
+    with pytest.raises(ValueError, match="1–64 distinct"):
+        rt.match_details(ids())
+    assert consumed == list(range(65)) and not calls
+
+
+def test_historical_batch_detects_other_connection_write_after_decode(saved, monkeypatch):
+    rt, _, _ = saved
+    monkeypatch.setattr(rt.store, "read_header", lambda *_: {"branch_id": "ptr", "sporting_branch_id": "branch"})
+    original = history_lookup.decode_event
+    with closing(L5Store(rt.store.path)) as writer:
+        def update(text, select):
+            if text == "c":
+                writer.put_blob("other-reader-generation")
+            return original(text, select)
+
+        monkeypatch.setattr(history_lookup, "decode_event", update)
+        with pytest.raises(G2ConflictError, match="Saved history changed"):
+            rt.match_details(("b", "c"), saved_revision=("s", "root"))
+
+
+def test_historical_batch_refuses_dirty_and_foreign_ownership(saved, monkeypatch):
+    rt, calls, _ = saved
+    monkeypatch.setattr(rt.store, "read_header", lambda *_: {"branch_id": "ptr", "sporting_branch_id": "other"})
+    with pytest.raises(G2IntegrityError, match="outside its stored owner"):
+        rt.match_details(("a",), saved_revision=("s", "root"))
+    rt.pending.append("dirty")
+    with pytest.raises(ValueError, match="clean Saved probe"):
+        rt.match_details(("a",), saved_revision=("s", "root"))
+    assert not calls
+
+
+def test_batch_requires_new_validation_after_byte_distinct_encoding(saved, monkeypatch):
+    import lzma
+
+    rt, calls, keys = saved
+    read_blob = rt.store._read_blob_body
+    inflate = rt.store._inflate
+    requests = []
+    inflations = []
+
+    def representation(digest):
+        body = read_blob(digest)
+        if digest == keys[0]:
+            requests.append(digest)
+            if len(requests) == 2:
+                return lzma.compress(b"a")
+        return body
+
+    def counted(digest, body):
+        if digest == keys[0]:
+            inflations.append(digest)
+        return inflate(digest, body)
+
+    monkeypatch.setattr(rt.store, "_read_blob_body", representation)
+    monkeypatch.setattr(rt.store, "_inflate", counted)
+    records = rt.match_details(("c", "b", "a"))
+    assert [row.match_id for row in records] == list("cba")
+    assert len(requests) == 3
+    assert len(inflations) == 2
+    assert calls == list("abc")
+    assert rt.counters.blob_exact_reuses == 2

@@ -1,0 +1,22 @@
+[
+  {
+    "opt_in": "0",
+    "verified_head": "gen2-saved-46c7639e0b7749638eae16d108c6a5f5",
+    "preserved_revisions": 346,
+    "body_sha256": "47f99956bcbccce8ab5cee9c3d98cbf4e17d159da9a0996499145210b64dcdec",
+    "checkpoint_fingerprint": "bcf03949ec782b84fd80b1a9546836b5121125e16571eb24597b8f829aac865e",
+    "tour_fingerprint": "c32b824b99e21cc21f05a5e677b44181dda7aa1be423556ab167580a6aed333e",
+    "cp_events": 1,
+    "cp_hash_chain": 1
+  },
+  {
+    "opt_in": "1",
+    "verified_head": "gen2-saved-46c7639e0b7749638eae16d108c6a5f5",
+    "preserved_revisions": 346,
+    "body_sha256": "47f99956bcbccce8ab5cee9c3d98cbf4e17d159da9a0996499145210b64dcdec",
+    "checkpoint_fingerprint": "bcf03949ec782b84fd80b1a9546836b5121125e16571eb24597b8f829aac865e",
+    "tour_fingerprint": "c32b824b99e21cc21f05a5e677b44181dda7aa1be423556ab167580a6aed333e",
+    "cp_events": 1,
+    "cp_hash_chain": 1
+  }
+]

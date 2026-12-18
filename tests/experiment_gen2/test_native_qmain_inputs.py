@@ -62,6 +62,7 @@ def test_live_synthetic_binding_is_checked_against_owned_package_and_exact_revie
     inputs = SimpleNamespace(
         run_id="run", branch_id="source", draw_seed=spec.seed,
         direct_main_player_ids=players[:6], qualification_player_ids=players[6:],
+        wild_card_player_ids=(),
     )
     binding = SimpleNamespace(
         schema_version=BINDING, source_event=source, calendar_projection_fingerprint=spec.fingerprint,
@@ -77,9 +78,12 @@ def test_live_synthetic_binding_is_checked_against_owned_package_and_exact_revie
     }, result={"adopted_source_plan_fingerprint": plan_hash})
     authority = SimpleNamespace(
         edition=SimpleNamespace(edition_id=spec.edition_id), canonical_binding=binding, created_command_id="adopt",
+        draft_promotion=None,
     )
     runtime = SimpleNamespace(
         run_id="run", branch_id="source", pointer_id="fork",
+        # Direct adoption does not have a linked Edition Draft or scheduling proof.
+        comp_texts={},
         state=SimpleNamespace(editions=(authority,), receipts=(receipt,)),
         cp=SimpleNamespace(competition_root=SimpleNamespace(package_fingerprint=package_hash)),
     )

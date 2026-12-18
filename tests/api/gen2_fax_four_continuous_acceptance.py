@@ -42,7 +42,7 @@ def run(database, review_path, expected_sha, stop, strict_roots=None):
     from beta_engine.application.calendar_tour_service import CalendarTourCommand
     from beta_engine.experiment_gen2.fax_four_w1_draw import four_w1_adoption_inputs
     from beta_engine.experiment_gen2.fax_four_w2_draw import four_w2_adoption_inputs
-    from beta_engine.experiment_gen2.ledger import G2Unsupported
+    from beta_engine.experiment_gen2.runtime_l2 import G2Unsupported
 
     database = database.resolve(strict=True)
     for suffix in ("-wal", "-shm", "-journal"):

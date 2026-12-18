@@ -13,9 +13,12 @@ import pytest
 from tools.pytest_telemetry import (
     EXTERNAL_INPUTS,
     fast_ci_identity,
+    host_qualification,
 )
 from tools.verify_critical_matrix import (
     CriticalRun,
+    HOST_COMPONENTS,
+    valid_digest,
     Proof,
     attempt_number,
     check_plan,
@@ -114,7 +117,11 @@ def test_real_partition_writes_consistent_strict_events(checkout, tmp_path, leak
     directory = tmp_path / "pytest-shard-0-attempt-1"
     result = run_partition(head, directory, leak)
     summary, rows = load(directory)
-    assert summary["schema_version"] == 2
+    assert summary["schema_version"] == 3
+    if sys.platform.startswith("linux"):
+        host = summary["identity"]["host"]
+        assert set(host) == set(HOST_COMPONENTS)
+        assert all(valid_digest(value) for value in host.values())
     assert summary["identity"]["lock_sha256"] == checkout_proof(head, base, merge, 1).lock
     assert any(row["kind"] == "fixture_setup" for row in rows)
     nodes, phases = read_events(directory / "events.jsonl", summary, strict=True)
@@ -131,7 +138,7 @@ def test_real_partition_writes_consistent_strict_events(checkout, tmp_path, leak
 
 @pytest.mark.parametrize("variable", [
     "BETA_ENGINE_NEW_RUN_SAVED_STORAGE", "SQUASH_ENGINE_MODE", "SQUASH_GEN2_SERIAL_RESULT_BYTES",
-    "G2_K27", "PYTHONHASHSEED", "PYTHONPATH", "PYTEST_ADDOPTS",
+    "G2_K27", "PYTHONHASHSEED", "PYTHONPATH", "PYTEST_ADDOPTS", "CXXFLAGS", "TZ",
 ])
 def test_success_does_not_certify_an_environment_leak(checkout, tmp_path, variable, monkeypatch):
     head, *_ = checkout
@@ -242,3 +249,11 @@ def test_a_directly_constructed_proof_must_also_have_a_real_identity():
         Proof(PROOF.base, PROOF.checkout, 1, "a" * 63)
     with pytest.raises(ValueError, match="PR head digest"):
         CriticalRun("1", "a" * 39, PROOF)
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux host proof only")
+def test_real_host_manifest_is_stable_without_disclosing_paths():
+    first = host_qualification()
+    assert set(first) == set(HOST_COMPONENTS)
+    assert all(valid_digest(value) for value in first.values())
+    assert host_qualification() == first

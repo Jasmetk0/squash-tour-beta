@@ -146,3 +146,58 @@ blocked. The earlier neutral/source/Package headers remained exact, with no
 Health, sporting checkpoint or working tail. Original test inputs and the
 successfully reopened copy remained byte-identical across the check.
 This is the reviewed test fixture, not an official product FAX Run.
+
+## Fifth revision: reviewed W1 prestart History and timing bindings
+
+The operator supplies the typed Entry tuning and one typed review per
+opening Edition. `prepare_prestart_review_fingerprint` commits to the complete
+canonical `fax_setup_prestart_review_inputs.v1` snapshot, including
+`entry_tuning_snapshot.v1` and `fax_edition_timing_reviews.v1`. The explicit
+`install_reviewed_prestart_history` call requires that exact configuration
+fingerprint and the exact population Saved revision/root. It detaches and
+validates all inputs before persistence; replay never reads a live
+configuration file. No default Entry or RNG policy changes.
+
+The reviewed W1 v87 population and exact approved original source are bound
+to the existing detached prestart History and Edition timing calculations.
+This saves History records and historical binding metadata in the owned
+PackageState only. Proposed decisions and known publication records are not
+accepted application slots or verdict receipts. No WC assignment, Draw,
+Health, live ranking, Tour, games, or activation is written. The W1 plan's
+explicit v1 61/37/2000/50 clock is kept independent of mutable defaults;
+no following/v5 mode is inferred.
+
+The first four Saved revision envelopes remain exact. The new revision
+commits only when its parent is still current and no pending Draft is present.
+A fresh, read-only process reconstructed the entire five-revision setup with
+stock ORM and sporting-runtime imports blocked. The same test refused a
+valid but earlier PackageState wired to the final Saved revision without the
+new History; matching physical hashes alone are insufficient.
+
+Focused local fifth-stage SQLite batch: 6 tests in 28.85 s (231,608 KiB
+peak RSS), including the generated 1,000-player setup, two timing bindings,
+typed review/no-op controls and exact cold replay. The deliberately malformed
+Pydantic input emitted its expected serialization warning. Fifteen existing
+stock historical timing (real W61 HTTP Save/reopen/Fork), setup and manual
+ledger controls passed in 11.83 s (277,720 KiB peak RSS, existing SQLAlchemy
+warnings). No match, season, or hosted job was run. The separate real reviewed
+source witness, if performed, is independent of this synthetic fixture.
+
+## Independent prestart History write on the reviewed test source
+
+On exact `837d214`, the already persisted four-stage setup now Saved
+**1,655 historical records, both reviewed timing bindings and 758 recorded
+application decisions** for its 1,000-player reviewed test FAX. The application
+decisions are not accepted submissions yet. Both original W1 Editions still
+bind the YW29 announcement and the YW31 publication. All earlier four
+headers and non-Package components were exactly unchanged; SQLite checks and
+clean Draft state passed. A fresh no-ORM process re-derived all four setup
+commands and the exact new receipt with no file changes. End-to-end 18.98 s.
+
+This is distinct from the read-only stock comparison: the pure historical
+builder reproduced that older signed stock setup's complete PackageState
+exactly (1,647 History rows, 756 recorded decisions, both exact original
+review command identities and timing bindings, 8.301 s on the 1,000-player
+fixture). Different origins need not share generated player decisions.
+No Entry verdict, actual Draw, Health, Tour or match was written by either
+witness.

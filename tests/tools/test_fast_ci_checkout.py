@@ -100,10 +100,13 @@ def checkout(tmp_path, monkeypatch):
     return head, base, merge, lock
 
 
-def run_partition(head, directory, leak=False):
+def run_partition(head, directory, leak=False, *, reference=None):
+    command = [sys.executable, str(ROOT / "tools/run_pr_critical_shard.py"), "--partition", "0",
+               "--partitions", "1", "--telemetry-dir", str(directory)]
+    if reference is not None:
+        command.extend(("--collection-reference", str(reference)))
     return subprocess.run(
-        [sys.executable, str(ROOT / "tools/run_pr_critical_shard.py"), "--partition", "0",
-         "--partitions", "1", "--telemetry-dir", str(directory)],
+        command,
         check=False, timeout=60, capture_output=True, text=True,
         env={**os.environ, "TEST_TELEMETRY_PR_HEAD": head, "PYTHONDONTWRITEBYTECODE": "1",
              "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTEST_ADDOPTS": "-p no:cacheprovider",
@@ -134,6 +137,31 @@ def test_real_partition_writes_consistent_strict_events(checkout, tmp_path, leak
         assert "/private/source" not in result.stderr
     else:
         assert result.returncode == summary["exit_code"] == 0, result.stderr
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux host proof only")
+def test_missing_collection_stops_real_partition_before_any_pytest_event(checkout, tmp_path, monkeypatch):
+    head, *_ = checkout
+    monkeypatch.setenv("GITHUB_RUN_ID", "123")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "2")
+    directory = tmp_path / "report"
+    reference = tmp_path / "missing-reference"
+    reference.mkdir()
+    result = run_partition(head, directory, reference=reference)
+    summary, rows = load(directory)
+    assert result.returncode != 0 and summary["exit_code"] is None
+    assert "Missing telemetry for collection" in result.stderr
+    assert not rows and summary["selected_cases"] is None
+
+
+def test_live_shard_cannot_omit_collection_reference(checkout, tmp_path, monkeypatch):
+    head, *_ = checkout
+    monkeypatch.setenv("GITHUB_JOB", "backend-critical-shards")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request")
+    result = run_partition(head, tmp_path / "no-report")
+    assert result.returncode != 0
+    assert "Live critical shards require --collection-reference" in result.stderr
+    assert not (tmp_path / "no-report").exists()
 
 
 @pytest.mark.parametrize("variable", [

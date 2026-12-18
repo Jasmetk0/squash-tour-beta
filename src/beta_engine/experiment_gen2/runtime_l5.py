@@ -350,11 +350,15 @@ class L5Runtime(L2Runtime):
 
     # ================================================================ open
     @classmethod
-    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None):
+    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None,
+             cold_checkpoint_writer=None):
         self = cls(store, run_id, branch_id, pointer=pointer)
         self._semantic = semantic
         started = time.perf_counter()
-        self._load_head(semantic=semantic)
+        if cold_checkpoint_writer is None:
+            self._load_head(semantic=semantic)
+        else:
+            self._load_head(semantic=semantic, cold_checkpoint_writer=cold_checkpoint_writer)
         self.timers["open"] = time.perf_counter() - started
         if WRITE_GATE:
             from beta_engine.experiment_gen2.l5audit import verification_status
@@ -370,7 +374,7 @@ class L5Runtime(L2Runtime):
                 self.recovery_saved_identity = (self.head_id, self.head_root)
         return self
 
-    def _load_head(self, *, semantic, head=None):
+    def _load_head(self, *, semantic, head=None, cold_checkpoint_writer=None):
         store = self.store
         rid, root = head if head is not None else store.branch_head(self.run_id, self.pointer_id)
         header = store.read_header(self.run_id, rid, root)
@@ -381,9 +385,13 @@ class L5Runtime(L2Runtime):
                 raise G2IntegrityError("Branch pointer has no authenticated fork from this sporting Branch")
         if header.get("sporting_branch_id", self.branch_id) != self.branch_id:
             raise G2IntegrityError("Revision belongs to another sporting Branch")
-        self._decode(rid, root, header, expected_head=(rid, root) if head is None else None)
+        expected_head = (rid, root) if head is None else None
+        if cold_checkpoint_writer is None:
+            self._decode(rid, root, header, expected_head=expected_head)
+        else:
+            self._decode(rid, root, header, expected_head=expected_head, cold_checkpoint_writer=cold_checkpoint_writer)
 
-    def _decode(self, rid, root, header, *, expected_head):
+    def _decode(self, rid, root, header, *, expected_head, cold_checkpoint_writer=None):
         if is_native_fork_header(header):
             raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
         from beta_engine.domain.calendar.run_calendar import RunCalendar
@@ -477,7 +485,7 @@ class L5Runtime(L2Runtime):
         self._validated = _tour_elements(state)
         with self._step_scope():
             state = self._validate_tour(state)  # K-23 window validation of the decoded HEAD
-        self.cp_fp = self.cp_fingerprint(cp)
+        self.cp_fp = self._initial_checkpoint_fingerprint(cp, expected_head, cold_checkpoint_writer)
         self.tour_fingerprint = self.tour_fingerprint_of(state)
         if (state.checkpoint_fingerprint != self.cp_fp or (state.run_id, state.branch_id) != (self.run_id, self.branch_id)
                 or state.schema_version != "calendar_tour_authority.v5"):
@@ -660,6 +668,31 @@ class L5Runtime(L2Runtime):
                                                                                                 self.branch_id):
             return _ORIGINAL_CP_FINGERPRINT(cp)
         return self.cp_hash.fingerprint(cp)
+
+    def _initial_checkpoint_fingerprint(self, cp, expected_head, writer):
+        if (
+            writer is None
+            or expected_head != (self.head_id, self.head_root)
+            or self.pointer_id != self.branch_id
+            or cp is not self.cp
+            or (cp.run_id, cp.branch_id) != (self.run_id, self.branch_id)
+            or self.cp_hash.chain
+            or self._slot_encoding is not None
+            or self._native_writer is not None
+        ):
+            return self.cp_fingerprint(cp)
+
+        def first_cold_event_text(event):
+            # Only the retained events just decoded from authenticated blobs.
+            # No warm reuse, disk access, new hash input, or retained writer.
+            known = self._digests.get(id(event))
+            if known is None or known[0] is not event or known[2] is not None:
+                return self._event_text(event)
+            value = event.model_dump(mode="json")
+            raw = writer(value)
+            return u_text(value) if raw is None else raw.decode("utf-8")
+
+        return self.cp_hash.fingerprint(cp, text_of=first_cold_event_text)
 
     def _event_text(self, event):
         known = self._digests.get(id(event))

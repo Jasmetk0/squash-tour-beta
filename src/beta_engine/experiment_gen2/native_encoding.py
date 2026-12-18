@@ -43,8 +43,7 @@ def _load():
     return _g2_canonical.encode
 
 
-def configured_writer(store):
-    mode = os.environ.get("G2_CPP_CANONICAL")
+def _writer_for(mode, read_stats):
     if mode not in {"on", "verify"}:
         return None
     try:
@@ -53,7 +52,23 @@ def configured_writer(store):
         if mode == "verify":
             raise RuntimeError("Requested verification requires the compiled canonical writer") from error
         return None
-    return LocalWriter(encoder, mode == "verify", store.serial_encoding_stats)
+    return LocalWriter(encoder, mode == "verify", read_stats())
+
+
+def configured_writer(store):
+    mode = os.environ.get("G2_CPP_CANONICAL")
+    if mode not in {"on", "verify"}:
+        return None
+    return _writer_for(mode, lambda: store.serial_encoding_stats)
+
+
+def configured_checkpoint_writer(mode, store):
+    """Explicit one-open diagnostic; never changes the private command writer."""
+    if mode not in {"off", "on", "verify"}:
+        raise ValueError("invalid initial checkpoint writer mode")
+    if mode == "off":
+        return None
+    return _writer_for(mode, lambda: store.initial_checkpoint_encoding_stats)
 
 
 @contextmanager

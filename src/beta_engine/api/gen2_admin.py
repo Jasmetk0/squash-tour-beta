@@ -193,17 +193,23 @@ def _inspection_response(view):
     return view if b'"_sa' in response.body else response
 
 
-def create_gen2_admin_app(database, run_id, branch_id):
+def create_gen2_admin_app(database, run_id, branch_id, *, cold_checkpoint_writer_mode="off"):
     from beta_engine.experiment_gen2.edition_inspection import EditionInspection
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
     if not all(re.fullmatch(r"[A-Za-z0-9._-]{1,128}", value or "") for value in (run_id, branch_id)):
         raise ValueError("Gen II Admin needs an explicit Run and Branch identity")
     experimental = os.environ.get('SQUASH_GEN2_READ_V2') == '1'
+    if cold_checkpoint_writer_mode not in {"off", "on", "verify"}:
+        raise ValueError("invalid initial checkpoint writer mode")
+    if experimental and cold_checkpoint_writer_mode != "off":
+        raise ValueError("The initial checkpoint writer is for dedicated Gen II only")
     path = Path(database).resolve(strict=True)
     selected_header = check_store(path, run_id, branch_id)
     from beta_engine.experiment_gen2.l5store import EMPTY_SCHEMA
 
+    if cold_checkpoint_writer_mode != "off" and selected_header.get("payload_schema_version") != NATIVE_SCHEMA:
+        raise ValueError("The initial checkpoint writer requires a native Gen II Tour")
     if selected_header.get("payload_schema_version") == EMPTY_SCHEMA:
         if experimental:
             raise ValueError("Native manual exhibition uses its scoped Admin surface, not Active Tour reads")
@@ -221,7 +227,16 @@ def create_gen2_admin_app(database, run_id, branch_id):
             # sporting owner. Verify their actual source chain before exposing it.
             if sporting != branch_id:
                 store.authenticated_lineage(run_id, branch_id, expected_head=head)
-            with closing(L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True)) as runtime:
+            writer = None
+            if cold_checkpoint_writer_mode != "off":
+                if sporting != branch_id:
+                    raise ValueError("The initial checkpoint writer is unavailable on inherited Branches")
+                from beta_engine.experiment_gen2.native_encoding import configured_checkpoint_writer
+
+                writer = configured_checkpoint_writer(cold_checkpoint_writer_mode, store)
+            cold = {"cold_checkpoint_writer": writer} if writer is not None else {}
+            with closing(L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True, **cold)) as runtime:
+                del writer, cold
                 if (runtime.head_id, runtime.head_root) != head:
                     raise ValueError("Saved Branch HEAD changed during Admin startup")
                 app.state.gen2 = runtime

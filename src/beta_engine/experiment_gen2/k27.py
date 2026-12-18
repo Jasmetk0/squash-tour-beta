@@ -55,7 +55,7 @@ def _extend(state, count, values):
 
 def _source(rt):
     # Same empty snapshot as CalendarTourService._transition_candidate for v13.
-    from beta_engine.infrastructure.db.run_prospect_source_state import (
+    from beta_engine.domain.saved_run_prospect_source import (
         RunProspectSourceSnapshot,
     )
 
@@ -243,9 +243,8 @@ def close_history(rt, record):
 
 
 def _read_pair(rt, reader, ordinal, life, health):
-    from beta_engine.infrastructure.db.player_health_state import _parse_health_json
-    from beta_engine.infrastructure.db.player_lifecycle_state import (
-        _parse_lifecycle_json,
+    from beta_engine.domain.players.saved_week_state import (
+        _parse_health_json, _parse_lifecycle_json,
     )
 
     if min(len(life), len(health)) <= ordinal:

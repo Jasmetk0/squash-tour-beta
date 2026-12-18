@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import hashlib
-import json
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -13,6 +11,12 @@ from beta_engine.domain.players.tour_entry import PlayerTourEntryTrigger
 from beta_engine.domain.tournaments.definitive_wild_card_assignment import (
     DefinitiveWildCardAssignmentAuthority,
 )
+from beta_engine.domain.tournaments.saved_definitive_wild_card_assignments import (
+    DEFINITIVE_WILD_CARD_ASSIGNMENT_COMPONENT_KEY as DEFINITIVE_WILD_CARD_ASSIGNMENT_COMPONENT_KEY,
+    _component_fingerprint as _component_fingerprint,
+    _canonical as _canonical,
+    load_saved_definitive_wild_card_assignments as load_saved_definitive_wild_card_assignments,
+)
 from beta_engine.infrastructure.db.models import (
     DefinitiveWildCardAssignmentAuthorityModel,
     RunBranchModel,
@@ -20,11 +24,6 @@ from beta_engine.infrastructure.db.models import (
 )
 from beta_engine.infrastructure.db.player_tour_entry_triggers import (
     PlayerTourEntryTriggerStore,
-)
-
-
-DEFINITIVE_WILD_CARD_ASSIGNMENT_COMPONENT_KEY = (
-    "definitive_wild_card_assignments"
 )
 
 
@@ -38,31 +37,6 @@ class DefinitiveWildCardAssignmentCommit:
 
     assignment: DefinitiveWildCardAssignmentAuthority
     first_tour_entry_trigger: PlayerTourEntryTrigger
-
-
-def _component_fingerprint(
-    assignments: tuple[DefinitiveWildCardAssignmentAuthority, ...],
-) -> str:
-    body = [item.model_dump(mode="json") for item in assignments]
-    return hashlib.sha256(
-        json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
-
-
-def _canonical(
-    assignments: tuple[DefinitiveWildCardAssignmentAuthority, ...]
-    | list[DefinitiveWildCardAssignmentAuthority],
-) -> tuple[DefinitiveWildCardAssignmentAuthority, ...]:
-    return tuple(
-        sorted(
-            assignments,
-            key=lambda item: (
-                item.assignment_week.ordinal,
-                item.decision_slot_ordinal,
-                item.source_evidence_id,
-            ),
-        )
-    )
 
 
 def _load(
@@ -252,42 +226,6 @@ def capture_saved_definitive_wild_card_assignments(
         "fingerprint": _component_fingerprint(assignments),
         "assignments": [item.model_dump(mode="json") for item in assignments],
     }
-
-
-def load_saved_definitive_wild_card_assignments(
-    payload: dict,
-    *,
-    run_id: str,
-    branch_id: str,
-) -> tuple[DefinitiveWildCardAssignmentAuthority, ...] | None:
-    component = payload.get("content", {}).get(
-        DEFINITIVE_WILD_CARD_ASSIGNMENT_COMPONENT_KEY
-    )
-    if component is None:
-        return None
-    if not isinstance(component, dict) or set(component) != {
-        "fingerprint",
-        "assignments",
-    }:
-        raise ValueError("Invalid Saved Revision definitive WC component")
-    raw = component["assignments"]
-    if not isinstance(raw, list):
-        raise ValueError("Saved definitive WC assignments must be a list")
-    assignments = tuple(
-        DefinitiveWildCardAssignmentAuthority.model_validate_json(json.dumps(item))
-        for item in raw
-    )
-    if assignments != _canonical(assignments):
-        raise ValueError("Saved definitive WC assignments are not ordered")
-    if len({item.source_evidence_id for item in assignments}) != len(assignments):
-        raise ValueError("Saved definitive WC assignments contain duplicate IDs")
-    if any(
-        (item.run_id, item.branch_id) != (run_id, branch_id) for item in assignments
-    ):
-        raise ValueError("Saved definitive WC assignment scope mismatch")
-    if _component_fingerprint(assignments) != component["fingerprint"]:
-        raise ValueError("Saved definitive WC assignment fingerprint mismatch")
-    return assignments
 
 
 def remap_saved_definitive_wild_card_assignments_component(

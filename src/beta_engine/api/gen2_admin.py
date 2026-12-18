@@ -193,7 +193,7 @@ def _inspection_response(view):
     return view if b'"_sa' in response.body else response
 
 
-def create_gen2_admin_app(database, run_id, branch_id):
+def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
     from beta_engine.experiment_gen2.edition_inspection import EditionInspection
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
@@ -202,8 +202,24 @@ def create_gen2_admin_app(database, run_id, branch_id):
     experimental = os.environ.get('SQUASH_GEN2_READ_V2') == '1'
     path = Path(database).resolve(strict=True)
     selected_header = check_store(path, run_id, branch_id)
-    from beta_engine.experiment_gen2.l5store import EMPTY_SCHEMA
+    from beta_engine.experiment_gen2.l5store import (
+        EMPTY_SCHEMA, FAX_SETUP_CREATION, FAX_SETUP_SCHEMA,
+    )
 
+    if fax_w3_review is not None:
+        from beta_engine.experiment_gen2.fax_admin_review import FaxW3AdminReview
+
+        if (not isinstance(fax_w3_review, FaxW3AdminReview)
+                or (run_id, branch_id) != (fax_w3_review.run_id, fax_w3_review.branch_id)
+                or experimental
+                or selected_header.get("payload_schema_version") != FAX_SETUP_SCHEMA):
+            raise ValueError("Reviewed W3 Admin requires its exact pilot owner and ordinary routes")
+        fax_w3_review.inspect(path)
+    elif selected_header.get("payload_schema_version") == FAX_SETUP_SCHEMA:
+        raise ValueError(
+            "Experimental native FAX setup is not a Managed Admin career; "
+            "use the pinned offline FAX replay audit until sporting activation is supported"
+        )
     if selected_header.get("payload_schema_version") == EMPTY_SCHEMA:
         if experimental:
             raise ValueError("Native manual exhibition uses its scoped Admin surface, not Active Tour reads")
@@ -221,7 +237,12 @@ def create_gen2_admin_app(database, run_id, branch_id):
             # sporting owner. Verify their actual source chain before exposing it.
             if sporting != branch_id:
                 store.authenticated_lineage(run_id, branch_id, expected_head=head)
-            with closing(L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True)) as runtime:
+            runtime_source = (
+                L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True)
+                if fax_w3_review is None
+                else fax_w3_review.open(store, expected_head=head)
+            )
+            with closing(runtime_source) as runtime:
                 if (runtime.head_id, runtime.head_root) != head:
                     raise ValueError("Saved Branch HEAD changed during Admin startup")
                 app.state.gen2 = runtime
@@ -418,6 +439,10 @@ def create_gen2_admin_app(database, run_id, branch_id):
     restore_path = prefix + "/saved-revisions/{target_id}"
 
     def reviewed_restore(runtime, target_id):
+        if fax_w3_review is not None:
+            from beta_engine.experiment_gen2.fax_four_w3_restore import restore_target
+
+            restore_target(runtime, target_id)
         version = app.state.active_read.version if experimental else None
         return _restore_review(runtime, target_id, active_version=version)
 
@@ -444,8 +469,9 @@ def create_gen2_admin_app(database, run_id, branch_id):
                         "sporting_branch_id": runtime.branch_id,
                         "saved_head_revision_id": runtime.head_id, "head_root": runtime.head_root,
                         **({"native_root_revision_id": chain[-1][0]}
-                           if chain[-1][2]["kind"] == NATIVE_CREATION else
-                           {"migration_base_revision_id": chain[-1][0],
+                           if chain[-1][2]["kind"] == NATIVE_CREATION or (
+                               fax_w3_review is not None and chain[-1][2]["kind"] == FAX_SETUP_CREATION
+                           ) else {"migration_base_revision_id": chain[-1][0],
                             "includes_pre_migration_history": False}),
                         "total_count": len(chain),
                         "saved_revisions": [_history_entry(runtime, item) for item in reversed(selected)],

@@ -1,41 +1,16 @@
 """Atomic prestart validation with strictly read-only retries."""
 
-from beta_engine.infrastructure.db.run_entry_decision_slots import RunEntryDecisionSlotStore
+from beta_engine.application.prestart_entry_audit import (
+    _audited_row,
+    audited_prestart_packages,
+)
+from beta_engine.infrastructure.db.run_entry_decision_slots import (
+    RunEntryDecisionSlotStore,
+)
 from beta_engine.infrastructure.db.run_package_state import get_run_package_state
 from beta_engine.infrastructure.db.tournament_application_submissions import (
     TournamentApplicationSubmissionStore,
 )
-
-
-def _calendar_metadata(saved, event):
-    entity = next(
-        e
-        for e in saved.entities
-        if e.entity_kind == "calendar.event.v1" and e.source_entity_id == event
-    )
-    metadata = [
-        e
-        for e in saved.entities
-        if e.source_package_id == entity.source_package_id
-        and e.entity_kind == "calendar.metadata.v1"
-    ]
-    if len(metadata) != 1:
-        raise ValueError("Historical Entry needs its Calendar metadata")
-    return metadata[0]
-
-
-def _audited_row(saved, resolved, *, retry):
-    row = _calendar_metadata(saved, resolved.slot.decisions[0].event_id)
-    audit = row.payload.get("prestart_validations", {})
-    if not isinstance(audit, dict):
-        raise ValueError("Inconsistent historical slot audit")
-    key = resolved.slot.fingerprint
-    if key in audit:
-        if retry and audit[key] == resolved.fingerprint:
-            return row
-        raise ValueError("Inconsistent historical slot audit")
-    payload = {**row.payload, "prestart_validations": {**audit, key: resolved.fingerprint}}
-    return row.model_copy(update={"payload": payload, "provenance": "manual"})
 
 
 def stage_audit(session, service, saved, draft, resolved):
@@ -55,11 +30,7 @@ def stage_audit(session, service, saved, draft, resolved):
 def _expected_packages(saved, resolved):
     # Before Save only this slot's audit edit may differ. After Save the
     # already recorded audit must match exactly, under the new Saved head.
-    updated = _audited_row(saved, resolved, retry=True)
-    entities = tuple(
-        updated if row.run_local_id == updated.run_local_id else row for row in saved.entities
-    )
-    return saved.model_copy(update={"entities": entities})
+    return audited_prestart_packages(saved, resolved, retry=True)
 
 
 def _verify_retry(resolved, source, rows):

@@ -8,7 +8,7 @@ week scheduler or its first-application membership trigger.
 from dataclasses import dataclass
 from typing import Literal
 
-from beta_engine.application.automatic_entry_validation import stable_application_identity
+from beta_engine.application.automatic_entry_plan import stable_application_identity
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.players.turn_pro import require_professional_for_entry

@@ -23,6 +23,11 @@ protection was changed. No private career file or input was published.
    including genuine Managed HTTP Fork and native transition readiness.
    Select this commit separately; the stock writer is still needed for
    paths that actually execute through it.
+   The follow-on [Saved Draw boundary cut](https://github.com/Jasmetk0/squash-tour-beta/commit/09e2b5f9eb719974da699ddbf560faaf93a61ae4)
+   moves the exact opening slot policy and package decoding out of the
+   stock playback/persistence imports. Pinned replay skips loading the
+   live feeder. Evidence: 26 scoped plus 3 adoption cases, including
+   rejection of invalid historical participation and untouched storage.
 2. **Read/restore compatibility on existing careers.** On a verified copy of a
    real archived FAX v4 1,000-player career, played 35 distinct matches at W5
    after Restore, Saved and reopened at W6. All 45 anchor-free replay commands

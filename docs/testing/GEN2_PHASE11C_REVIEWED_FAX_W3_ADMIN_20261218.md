@@ -60,3 +60,23 @@ The harness validates the copy, uses three independent loopback server starts,
 checks old future reachability and resumed match IDs, and invokes the fresh
 independent audit. The harness help entry point was validated; an actual
 sporting run is required before claiming that new HTTP path.
+
+## Generated W3 HTTP witness (subsequent run)
+
+A newly generated exact-authority 1,000-player release-test Run (not the same
+physical file as the earlier Phase 11A Run) reached signed W3 publication.
+Using an owned copy, the explicit shared Admin completed **Preview, Execute,
+Save, cold restart, Restore, redo with the same played match IDs, another
+cold restart, and a distinct next-slot Save**. The first future revision
+remained readable and unchanged except its current-head flag. The history
+API named the true parentless native setup root, not a fictional migration.
+Further Restore was correctly refused.
+
+The first independent offline audit attempt correctly refused the copy with
+SQLite sidecars left by a read-only outcome projection performed ahead of it.
+The harness now does the strict closed-file audit and optional private sealed
+copy first, then reads winner, set and rally evidence. A fresh exact offline
+replay of the final witness remains necessary; the positively exercised
+HTTP lifecycle is separate. No reference FAX source, W4 or Managed catalogue
+activation is claimed. Focused check count is now **65 passed in 1.99 s**, with
+an additional guard against reusing a command ID from the retained future.

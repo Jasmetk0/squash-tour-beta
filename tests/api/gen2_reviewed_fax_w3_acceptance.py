@@ -5,8 +5,8 @@ The temporary career is disposable and only match counts leave the process.
 """
 
 import argparse
-import hashlib
 import json
+import os
 import shutil
 import socket
 import subprocess
@@ -137,7 +137,7 @@ def _sporting_outcomes(path, review, saved, selected):
         return outcomes
 
 
-def run(source, expected_sha256, review_path):
+def run(source, expected_sha256, review_path, *, sealed_output=None):
     reviewed_bytes = review_path.read_bytes()
     review = FaxW3AdminReview.model_validate_json(reviewed_bytes)
     source = source.resolve(strict=True)
@@ -188,11 +188,17 @@ def run(source, expected_sha256, review_path):
             assert not _played_match_ids(later) & _played_match_ids(second)
             assert final["parent_revision_id"] == resumed["revision_id"]
             assert _stable_detail(_history_detail(base, url, future["revision_id"])) == old
-        with private.open("rb") as data:
-            digest = hashlib.file_digest(data, "sha256").hexdigest()
-        first_outcomes = _sporting_outcomes(private, review, future, _played_match_ids(first))
-        repeated = _sporting_outcomes(private, review, resumed, _played_match_ids(second))
-        identical_sporting_outcomes = first_outcomes == repeated
+        digest = _closed_digest(private)
+        if sealed_output is not None:
+            stat = os.open(sealed_output, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            with os.fdopen(stat, "wb") as target, private.open("rb") as origin:
+                shutil.copyfileobj(origin, target)
+            if _closed_digest(sealed_output) != digest:
+                raise ValueError("Sealed local output differs from the disposable Saved proof")
+        print(
+            "W3 HTTP phases complete; start independent 27-command replay",
+            file=sys.stderr, flush=True,
+        )
         audit_started = time.monotonic()
         proof = audit_local_saved_pilot(
             private, expected_sha256=digest, run_id=review.run_id, branch_id=review.branch_id,
@@ -202,6 +208,11 @@ def run(source, expected_sha256, review_path):
         assert proof["steps"] == 27 and proof["setup_revisions"] == 9
         assert final["sequence"] == 37
         audit_seconds = round(time.monotonic() - audit_started, 3)
+        # Read-only SQLite outcome inspection can create WAL-index sidecars.
+        # Run it only after the strict closed-file audit and sealed copy.
+        first_outcomes = _sporting_outcomes(private, review, future, _played_match_ids(first))
+        repeated = _sporting_outcomes(private, review, resumed, _played_match_ids(second))
+        identical_sporting_outcomes = first_outcomes == repeated
     if _closed_digest(source) != expected_sha256 or (
         source.stat().st_dev, source.stat().st_ino
     ) != (identity.st_dev, identity.st_ino):
@@ -219,8 +230,10 @@ def main():
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--review", type=Path, required=True)
+    parser.add_argument("--sealed-output", type=Path, help="Optional new private local witness copy")
     options = parser.parse_args()
-    print(json.dumps(run(options.db, options.sha256, options.review), sort_keys=True))
+    proof = run(options.db, options.sha256, options.review, sealed_output=options.sealed_output)
+    print(json.dumps(proof, sort_keys=True))
 
 
 if __name__ == "__main__":

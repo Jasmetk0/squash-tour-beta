@@ -122,3 +122,21 @@ def test_restore_decode_preserves_the_original_audited_w1_validation_facts():
     ]
     assert runtime._w3_restore_sequence == 35
     assert runtime._w3_abandoned_commands == frozenset({"previous-command"})
+
+
+def test_redo_cannot_reuse_a_command_id_from_the_abandoned_future():
+    from beta_engine.experiment_gen2.fax_four_w3_continue import (
+        FaxFourW3CompletionRuntime,
+    )
+
+    runtime = object.__new__(FaxFourW3CompletionRuntime)
+    runtime.header = {"sequence": 35}
+    runtime.head_id = "restore"
+    runtime._w3_restore_sequence = 35
+    runtime._w3_abandoned_commands = frozenset({"original-future-command"})
+    runtime._check_head = lambda: None
+    runtime._reject_existing_pilot_draft = lambda: None
+    runtime.pending = []
+    cmd = Record(command_id="original-future-command", expected_saved_head="restore")
+    with pytest.raises(G2ConflictError, match="fresh command ID"):
+        runtime._pilot_command(cmd)

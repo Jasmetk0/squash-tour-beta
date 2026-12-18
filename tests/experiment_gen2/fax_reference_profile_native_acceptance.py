@@ -36,11 +36,17 @@ from beta_engine.domain.saved_run_package_component import (
 from beta_engine.domain.tournaments.prestart_entry import BINDING
 from beta_engine.experiment_gen2.fax_neutral_setup import (
     admit_reviewed_sources,
+    confirm_fresh_opening_health,
+    confirm_reviewed_prestart_draw,
+    confirm_reviewed_prestart_entry,
     create_neutral_setup,
     generate_reviewed_population,
     install_reviewed_packages,
     install_reviewed_prestart_history,
     prepare_prestart_review_fingerprint,
+    preview_fresh_opening_health,
+    preview_reviewed_prestart_draw,
+    preview_reviewed_prestart_entry,
 )
 from beta_engine.experiment_gen2.l5store import L5Store
 from tests.experiment_gen2.test_fax_neutral_setup import (
@@ -56,7 +62,7 @@ from tests.support.fax_reference import (
 )
 
 
-def test_provisional_reference_profile_native_population_and_prestart(tmp_path):
+def test_provisional_reference_profile_native_prestart_entry_draw_health(tmp_path):
     started = perf_counter()
     root = Path(__file__).resolve().parents[2]
     builtin = root / "config/world_packages/official_fax_world"
@@ -154,10 +160,41 @@ def test_provisional_reference_profile_native_population_and_prestart(tmp_path):
             else:
                 assert row.payload["category"] == "PLATINUM"
                 assert [table[k] for k in ("qualification_winner", "qualification_final", "qualification_semifinal", "qualification_round")] == [70, 35, 18, 9]
+        # Require explicit separate reviews of History's proposed decisions,
+        # later Draws and identity-only Health. Preview does not move HEAD.
+        for phase, preview_command, confirm_command in (
+            ("entry", preview_reviewed_prestart_entry, confirm_reviewed_prestart_entry),
+            ("draw", preview_reviewed_prestart_draw, confirm_reviewed_prestart_draw),
+            ("health", preview_fresh_opening_health, confirm_fresh_opening_health),
+        ):
+            stage_start = perf_counter()
+            prior_chain = store.authenticated_lineage(**scope)
+            args = dict(**scope, expected_head=_position(saved))
+            store.db.execute("PRAGMA query_only=ON")
+            review = preview_command(store, **args)
+            store.db.execute("PRAGMA query_only=OFF")
+            assert store.authenticated_lineage(**scope) == prior_chain
+            if phase == "entry":
+                assert review["slots"] == 2 and review["verdicts"] > 0
+                print(f"Entry: {review['slots']} slots, {review['verdicts']} verdicts")
+            elif phase == "draw":
+                assert review["draw_entities"] == 6
+                print(f"Draw: {review['draw_entities']} reviewed package entities")
+            else:
+                assert review["player_count"] == 1000
+                print(f"Health: {review['player_count']} fresh identity profiles")
+            saved = confirm_command(store, **args, expected_review_fingerprint=review["review_fingerprint"])
+            chain_after = store.authenticated_lineage(**scope)
+            assert chain_after[1:] == prior_chain
+            assert chain_after[0][2]["checkpoint_fingerprint"] is None
+            assert chain_after[0][2]["tour_fingerprint"] is None
+            print(f"{phase} review and Save seconds: {perf_counter()-stage_start:.3f}")
+        assert saved["steps"] == 7 and saved["phase"] == "fresh_opening_health_confirmed"
+        assert store.revision_count() == 8
         assert list(store.db.execute("PRAGMA quick_check")) == [("ok",)]
         assert list(store.db.execute("PRAGMA foreign_key_check")) == []
         assert not store.db.execute("SELECT 1 FROM l5_drafts LIMIT 1").fetchone()
-        print(f"Native reference: 1000 players; 80 editions; {len(bound)} signed opening bindings; 5 immutable revisions")
+        print(f"Native reference: 1000 players; 80 editions; {len(bound)} signed opening bindings; 8 immutable revisions")
         print(f"World source: {preview.world_source_fingerprint}; Calendar source: {preview.calendar_source_fingerprint}")
         print(f"Saved head: {saved['head']}; root: {saved['root']}; setup seconds: {perf_counter()-started:.3f}")
     # Reopen in an independent process without stock ORM, after removing the
@@ -166,7 +203,7 @@ def test_provisional_reference_profile_native_population_and_prestart(tmp_path):
     registry.unlink()
     before = sha256(path.read_bytes()).hexdigest()
     replay_started = perf_counter()
-    _assert_fresh_without_orm(path, scope, saved, timeout=90)
+    _assert_fresh_without_orm(path, scope, saved, timeout=180)
     assert sha256(path.read_bytes()).hexdigest() == before
     assert sha256(point_source.read_bytes()).hexdigest() == points_digest
     assert sha256(templates_path.read_bytes()).hexdigest() == templates_digest

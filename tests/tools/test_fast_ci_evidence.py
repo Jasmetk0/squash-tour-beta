@@ -30,6 +30,7 @@ from tools.verify_critical_matrix import (
     decode_record,
     read_events,
     verify,
+    verify_collection_reference,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -324,6 +325,61 @@ def test_bad_latest_artifact_cannot_reuse_old_success(matrix, section, field, va
     (matrix / "summary.json").write_text(json.dumps(summary))
     with pytest.raises(ValueError):
         run_matrix(matrix.parent)
+
+
+def qualify(matrix, **kwargs):
+    current, _ = load(matrix)
+    return verify_collection_reference(
+        matrix.parent, CriticalRun(RUN, HEAD, PROOF), kwargs.get("current", current),
+        kwargs.get("partition", 1), kwargs.get("partitions", 2),
+    )
+
+
+def test_shard_qualifies_against_retained_collection_on_partial_retry(matrix):
+    assert qualify(matrix) == "pytest-collection-attempt-1"
+    current, _ = load(matrix)
+    current["runner_image"] = "20261214.36.1"
+    assert qualify(matrix, current=current) == "pytest-collection-attempt-1"
+
+
+@pytest.mark.parametrize("component", HOST_COMPONENTS)
+def test_shard_reports_exact_host_drift_before_pytest(matrix, component):
+    current, _ = load(matrix)
+    current["identity"]["host"][component] = "2" * 64
+    with pytest.raises(ValueError, match=rf"before pytest: host\.{component}"):
+        qualify(matrix, current=current)
+
+
+@pytest.mark.parametrize("field", ["installed_sha256", "settings_sha256", "checkout_sha", "lock_sha256"])
+def test_shard_does_not_run_on_wrong_checkout_or_environment(matrix, field):
+    current, _ = load(matrix)
+    current["identity"][field] = "0" * len(current["identity"][field])
+    with pytest.raises(ValueError):
+        qualify(matrix, current=current)
+
+
+@pytest.mark.parametrize("damage", ["future", "wrong run", "wrong schema", "tampered stream"])
+def test_shard_never_falls_back_to_an_older_collection(matrix, damage):
+    old = matrix.parent / "pytest-collection-attempt-1"
+    _, rows = load(old)
+    attempt = 3 if damage == "future" else 2
+    latest_path = Reports(matrix.parent).write(None, rows[0]["node_ids"], attempt=attempt)
+    summary, trace = load(latest_path)
+    if damage == "wrong run":
+        summary["ci"]["run_id"] = "9"
+    elif damage == "wrong schema":
+        summary["schema_version"] = 2
+    write_trace(latest_path, summary, trace)
+    if damage == "tampered stream":
+        (latest_path / "events.jsonl").write_bytes(b"{}\n")
+    with pytest.raises(ValueError):
+        qualify(matrix)
+
+
+@pytest.mark.parametrize("partition,partitions", [(2, 2), (1, 3), (True, 2), (1, False)])
+def test_shard_requires_the_actual_active_partition_plan(matrix, partition, partitions):
+    with pytest.raises(ValueError):
+        qualify(matrix, partition=partition, partitions=partitions)
 
 
 def test_qualified_different_images_can_share_one_execution_matrix(matrix):

@@ -6,7 +6,10 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from beta_engine.experiment_gen2.l5store import (
-    FAX_FOUR_W3_MAX_SEQUENCE, FAX_FOUR_W3_PUBLICATION_SAVE, FAX_SETUP_SOURCES, L5Store,
+    FAX_FOUR_W3_MAX_SEQUENCE,
+    FAX_FOUR_W3_PUBLICATION_SAVE,
+    FAX_SETUP_SOURCES,
+    L5Store,
 )
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
@@ -27,7 +30,9 @@ class FaxW3AdminReview(BaseModel):
 
     def verify(self, store):
         """Check semantic replay admission inputs; do not authorize any command."""
-        from beta_engine.experiment_gen2.fax_four_w3_publication import PUBLICATION_SEQUENCE
+        from beta_engine.experiment_gen2.fax_four_w3_publication import (
+            PUBLICATION_SEQUENCE,
+        )
 
         if store.db.execute("SELECT 1 FROM l5_drafts LIMIT 1").fetchone():
             raise G2IntegrityError("Reviewed W3 Admin requires a clean Saved source")
@@ -60,7 +65,9 @@ class FaxW3AdminReview(BaseModel):
             return self.verify(store)
 
     def open(self, store, *, expected_head):
-        from beta_engine.experiment_gen2.fax_four_w3_continue import FaxFourW3CompletionRuntime
+        from beta_engine.experiment_gen2.fax_four_w3_continue import (
+            FaxFourW3CompletionRuntime,
+        )
 
         if self.verify(store) != expected_head:
             raise G2IntegrityError("Reviewed W3 Admin source changed during startup")

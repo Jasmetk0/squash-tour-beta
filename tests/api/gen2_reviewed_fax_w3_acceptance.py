@@ -5,15 +5,15 @@ The temporary career is disposable and only match counts leave the process.
 """
 
 import argparse
-from contextlib import contextmanager
 import hashlib
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -75,6 +75,10 @@ def _stable_detail(detail):
     return {key: value for key, value in detail.items() if key != "is_branch_head"}
 
 
+def _played_match_ids(result):
+    return set(result["match_ids"]) - set(result["impact"].get("walkover_match_ids", ()))
+
+
 def _slot(base, url, view, name, *, expected_slot=1):
     command = {
         "command_id": name, "action": "next-slot",
@@ -91,7 +95,7 @@ def _slot(base, url, view, name, *, expected_slot=1):
         "explicit_confirmation": True,
     }
     result = _request(base, "POST", url + "/execute", 201, packed)
-    assert result["match_ids"] and result["slot"] == expected_slot
+    assert _played_match_ids(result) and result["slot"] == expected_slot
     draft = _request(base, "GET", url, 200)
     receipt = _request(base, "POST", url + "/save", 201, save_request(draft))
     return result, receipt["saved_revision"]
@@ -128,7 +132,7 @@ def run(source, expected_sha256, review_path):
             assert restored["checkpoint_fingerprint"] == initial["checkpoint_fingerprint"]
             assert _stable_detail(_history_detail(base, url, future["revision_id"])) == old
             second, resumed = _slot(base, url, restored, "w3-witness-restored-branch")
-            assert set(second["match_ids"]) == set(first["match_ids"])
+            assert _played_match_ids(second) == _played_match_ids(first)
             assert resumed["content_hash"] != future["content_hash"]
         with _serve(private, review_path) as base:
             cold = _request(base, "GET", url, 200)
@@ -136,7 +140,7 @@ def run(source, expected_sha256, review_path):
             assert _stable_detail(_history_detail(base, url, future["revision_id"])) == old
             _request(base, "GET", restore_path + "/restore-preflight", 409)
             later, final = _slot(base, url, cold, "w3-witness-next-after-restart", expected_slot=2)
-            assert not set(later["match_ids"]) & set(second["match_ids"])
+            assert not _played_match_ids(later) & _played_match_ids(second)
             assert final["parent_revision_id"] == resumed["revision_id"]
             assert _stable_detail(_history_detail(base, url, future["revision_id"])) == old
         with private.open("rb") as data:
@@ -146,11 +150,13 @@ def run(source, expected_sha256, review_path):
             expected_head=(final["revision_id"], final["content_hash"]), mode="four-w3-resumed",
         )["audit"]
         assert proof["restore_revisions"] == 1 and proof["anchor"] == "not-used"
+        assert proof["steps"] == 27 and proof["setup_revisions"] == 9
+        assert final["sequence"] == 37
     if _closed_digest(source) != expected_sha256 or (
         source.stat().st_dev, source.stat().st_ino
     ) != (identity.st_dev, identity.st_ino):
         raise ValueError("Original source changed")
-    return {"matches_each_first_slot": len(first["match_ids"]), "new_slot_matches": len(later["match_ids"]),
+    return {"matches_each_first_slot": len(_played_match_ids(first)), "new_slot_matches": len(_played_match_ids(later)),
             "independent_commands": proof["steps"],
             "restores": 1, "seconds": round(time.monotonic() - started, 3)}
 

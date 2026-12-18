@@ -5,7 +5,8 @@ from types import SimpleNamespace as Record
 
 import pytest
 
-from beta_engine.experiment_gen2 import fax_four_w3_restore as restore, l5store as ledger
+from beta_engine.experiment_gen2 import fax_four_w3_restore as restore
+from beta_engine.experiment_gen2 import l5store as ledger
 from beta_engine.experiment_gen2.fax_four_w3_completion import logical_w3_sequence
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from tests.experiment_gen2.test_fax_w1_pilot_authority import _append

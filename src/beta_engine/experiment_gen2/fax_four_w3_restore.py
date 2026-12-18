@@ -2,7 +2,9 @@
 
 from beta_engine.experiment_gen2.fax_four_w3_publication import PUBLICATION_SEQUENCE
 from beta_engine.experiment_gen2.l5store import (
-    FAX_FOUR_W3_COMPLETION_SAVE, FAX_FOUR_W3_PUBLICATION_SAVE, FAX_FOUR_W3_RESTORE_SAVE,
+    FAX_FOUR_W3_COMPLETION_SAVE,
+    FAX_FOUR_W3_PUBLICATION_SAVE,
+    FAX_FOUR_W3_RESTORE_SAVE,
     FAX_SETUP_SCHEMA,
 )
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError

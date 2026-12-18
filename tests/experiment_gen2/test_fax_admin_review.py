@@ -9,7 +9,8 @@ from beta_engine.api.gen2_admin import create_gen2_admin_app
 from beta_engine.experiment_gen2.fax_admin_review import FaxW3AdminReview
 from beta_engine.experiment_gen2.fax_neutral_setup import create_neutral_setup
 from beta_engine.experiment_gen2.l5store import (
-    FAX_FOUR_W3_PUBLICATION_SAVE, FAX_SETUP_SOURCES,
+    FAX_FOUR_W3_PUBLICATION_SAVE,
+    FAX_SETUP_SOURCES,
 )
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
@@ -44,7 +45,9 @@ def _store():
 
 
 def test_reopen_checks_descendant_and_reuses_full_semantic_pilot(monkeypatch):
-    from beta_engine.experiment_gen2.fax_four_w3_continue import FaxFourW3CompletionRuntime
+    from beta_engine.experiment_gen2.fax_four_w3_continue import (
+        FaxFourW3CompletionRuntime,
+    )
 
     store = _store()
     opener = Mock()

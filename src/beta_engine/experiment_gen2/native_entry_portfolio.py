@@ -1,5 +1,6 @@
 """Opt-in native automatic Entry for multiple owned generated Editions."""
 
+from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import Field, StrictInt, model_validator
@@ -15,7 +16,9 @@ from beta_engine.domain.entries.models import EntryTarget
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
+from beta_engine.domain.tournaments.configured_qmain import SYNTHETIC_WC_OVERRIDE
 from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at
+from beta_engine.domain.tournaments.entry_field import TournamentEntryField
 from beta_engine.domain.tournaments.entry_portfolio import (
     EntryOpening,
     EntryPortfolioResult,
@@ -34,12 +37,17 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 )
 from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecisionEvidence
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
-from beta_engine.experiment_gen2 import native_qmain
+from beta_engine.experiment_gen2 import native_entry_lock, native_qmain
 from beta_engine.experiment_gen2.edition_promotion import _announced, _planned_edition
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.experiment_gen2.native_commitment_review import (
     ReviewedTransfer,
     reviewed_transfer,
+)
+from beta_engine.experiment_gen2.native_initial_wild_cards import (
+    SyntheticInitialWildCards,
+    initial_wild_cards,
+    remaining_reviewed_reserves,
 )
 
 SCOPE = "native_entry_portfolio_edition.v1"
@@ -48,7 +56,7 @@ POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
 FORECAST_SCHEMA = "native_entry_portfolio_slot.v2"
 FORECAST_POLICY = "native-reviewed-portfolio-public-forecast.v1"
-COMMAND_SCHEMAS = (SCHEMA, FORECAST_SCHEMA)
+COMMAND_SCHEMAS = (SCHEMA, FORECAST_SCHEMA, native_entry_lock.SCHEMA)
 
 
 class PortfolioEdition(legacy.AutoQMainSpec):
@@ -61,9 +69,33 @@ class PortfolioEdition(legacy.AutoQMainSpec):
         default=None, exclude_if=lambda value: value is None,
     )
     reviewed_transfers: tuple[ReviewedTransfer, ...] = Field(default=(), exclude_if=lambda value: not value)
+    synthetic_initial_wild_cards: SyntheticInitialWildCards | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+
+    @property
+    def wild_card_slots(self):
+        return 1 if self.synthetic_initial_wild_cards is not None else 0
+
+    def source_event(self):
+        event = super().source_event()
+        if self.wild_card_slots:
+            event = event.model_copy(update={
+                "wild_cards": self.wild_card_slots,
+                "event_level_overrides": {**event.event_level_overrides, SYNTHETIC_WC_OVERRIDE: self.wild_card_slots},
+            })
+        return event
 
     @model_validator(mode="after")
     def check_entry_timing(self):
+        if self.wild_card_slots and (
+                self.cross_week or self.shape.main_entrants != 4 or not self.edition_id.startswith("synthetic-")
+        ):
+            raise ValueError("Explicit initial WC/RWC only supports the generated same-week four-player Main Draw")
+        if self.wild_card_slots and self.forecast_policy is not None:
+            # Neither signed experimental forecast establishes how a reviewed
+            # initial WC availability list becomes public to players.
+            raise ValueError("Synthetic initial WC/RWC and Entry forecasting require separate package proofs")
         dates = self.dates()
         ids = tuple(row.from_edition_id for row in self.reviewed_transfers)
         if (ids != tuple(sorted(set(ids))) or (ids and self.availability_policy != CONCRETE_AVAILABILITY)):
@@ -118,7 +150,9 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
 
 
 class PortfolioCommand(FrozenInput):
-    schema_version: Literal["native_entry_portfolio_slot.v1", "native_entry_portfolio_slot.v2"] = SCHEMA
+    schema_version: Literal[
+        "native_entry_portfolio_slot.v1", "native_entry_portfolio_slot.v2",
+    ] = SCHEMA
     stage: Literal["schedule", "decide", "draw"]
     ordinal: StrictInt = Field(ge=1)
     edition_id: str | None = None
@@ -173,16 +207,22 @@ def pending(rt):
     return None
 
 
-def _entry(rt, pilot, command_id):
-    signed = receipt(rt, command_id)
+def _entry_from_receipt(signed, pilot, *, portfolio_fingerprint=None):
+    """Use one authenticated row, with the same fail-closed portfolio binding."""
     result = signed.result.get("entry") if signed else None
-    if not isinstance(result, dict) or result.get("portfolio") != pilot.fingerprint:
+    if not isinstance(result, dict) or result.get("portfolio") != (
+        pilot.fingerprint if portfolio_fingerprint is None else portfolio_fingerprint
+    ):
         raise G2IntegrityError("Automatic Entry Portfolio lacks exact Saved history")
     return result
 
 
-def _previous(rt, pilot, position):
-    """Read one exact earlier slot; it retains all then-current applications."""
+def _entry(rt, pilot, command_id, *, portfolio_fingerprint=None):
+    return _entry_from_receipt(receipt(rt, command_id), pilot, portfolio_fingerprint=portfolio_fingerprint)
+
+
+def _previous_command(pilot, position):
+    """Select the chronologically applicable command, not receipt-reported metadata."""
     current, slot = position
     previous = []
     for spec in pilot.editions:
@@ -198,12 +238,29 @@ def _previous(rt, pilot, position):
             previous.append((ordinal, count))
     if previous:
         ordinal, count = max(previous)
-        return _entry(rt, pilot, key(ordinal, "decide", count))
+        return key(ordinal, "decide", count)
     return None
 
 
-def public_inspection(rt):
-    """Saved-only list, with no technical provenance, hidden score or private priorities."""
+def _previous(rt, pilot, position):
+    """Read one exact earlier slot; it retains all then-current applications."""
+    command = _previous_command(pilot, position)
+    return _entry(rt, pilot, command) if command is not None else None
+
+
+@dataclass(frozen=True)
+class SavedEntryInspection:
+    """One exact probe's private authenticated Entry inputs and public result."""
+
+    public: dict
+    portfolio_fingerprint: str
+    command: str | None
+    result: dict | None
+    parsed: EntryPortfolioResult | None
+
+
+def inspect_saved_entries(rt, *, include_applications):
+    """Verify every Draw even when only publication labels are requested."""
     pilot = rt.native_qmain
     if not isinstance(pilot, EntryPortfolio):
         return None
@@ -213,13 +270,17 @@ def public_inspection(rt):
     # A same-week future decision must not look like missing persisted history.
     pending = next((slot for slot in range(1, maximum + 1)
                     if not receipt(rt, key(week.ordinal, "decide", slot))), maximum + 1)
-    last = _previous(rt, pilot, (week.ordinal, pending))
-    apps = EntryPortfolioResult.model_validate_json(u_text(last["portfolio_result"])).applications if last else ()
+    # The inspection uses one immutable package projection; do not re-hash it
+    # per receipt or retain a cache across Saved heads.
+    fingerprint = pilot.fingerprint
+    command = _previous_command(pilot, (week.ordinal, pending))
+    last = _entry(rt, pilot, command, portfolio_fingerprint=fingerprint) if command is not None else None
+    parsed = EntryPortfolioResult.model_validate_json(u_text(last["portfolio_result"])) if last else None
+    apps = parsed.applications if parsed is not None and include_applications else ()
     editions = []
     for spec in pilot.editions:
-        row = _entry(rt, pilot, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)) if receipt(
-            rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)
-        ) else None
+        signed = receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id))
+        row = _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint) if signed is not None else None
         if row is None and not _announced(rt.signed, spec):
             continue
         editions.append({
@@ -228,7 +289,16 @@ def public_inspection(rt):
                              for app in apps if app.edition_id == spec.edition_id and app.status != "withdrawn"],
             "draw_outcome": row.get("outcome") if row else None,
         })
-    return {"edition_lists": editions, "saved_slot": [last["week"], last["ordinal"]] if last else None}
+    return SavedEntryInspection(
+        public={"edition_lists": editions, "saved_slot": [last["week"], last["ordinal"]] if last else None},
+        portfolio_fingerprint=fingerprint, command=command, result=last, parsed=parsed,
+    )
+
+
+def public_inspection(rt):
+    """Saved-only list, with no technical provenance, hidden score or private priorities."""
+    result = inspect_saved_entries(rt, include_applications=True)
+    return result.public if result is not None else None
 
 
 def admin_commitment_attention(rt):
@@ -239,16 +309,20 @@ def admin_commitment_attention(rt):
     week = rt.signed.week
     openings = _windows(pilot, week)
     rows = []
+    fingerprint = None
     for slot in range(1, max((spec.decision_slots_per_week for spec, _ in openings), default=0) + 1):
-        command_id = key(week.ordinal, "decide", slot)
-        if receipt(rt, command_id) is not None:
-            rows.extend(_entry(rt, pilot, command_id).get("cutoff_attention", ()))
+        signed = receipt(rt, key(week.ordinal, "decide", slot))
+        if signed is not None:
+            if fingerprint is None:
+                fingerprint = pilot.fingerprint
+            rows.extend(_entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint).get("cutoff_attention", ()))
     return rows
 
 
-def _snapshot(rt, spec):
+def _snapshot(rt, spec, *, verified_rankings=None):
     publication = spec.dates()["ranking_publication_week"]
-    snapshot = rt.ranking_at(publication.ordinal)
+    snapshot = (rt.ranking_at(publication.ordinal) if verified_rankings is None
+                else verified_rankings.get(publication.ordinal))
     if snapshot is None or (snapshot.week.season_index, snapshot.week.week) != (publication.season_index, publication.week):
         raise ValueError("Portfolio Draw requires its exact Official ranking")
     return snapshot
@@ -293,8 +367,12 @@ class PortfolioEntryService(CalendarTourService):
     def _apply(self, _session, _ctx, state, authority, command, **_kwargs):
         rt = self.runtime
         pilot = rt.native_qmain
-        intent = PortfolioCommand.model_validate_json(u_text(command.data))
         due = pending(rt)
+        if command.data.get("schema_version") == native_entry_lock.SCHEMA:
+            if not isinstance(pilot, EntryPortfolio):
+                raise ValueError("Manual Entry lock requires the exact owned Portfolio")
+            return native_entry_lock.apply_admin(rt, pilot, state, authority, command, due, _previous, _windows)
+        intent = PortfolioCommand.model_validate_json(u_text(command.data))
         if (not isinstance(pilot, EntryPortfolio) or command.edition_id is not None or authority is not None
                 or not due or command.command_id != due["command_id"] or due["data"] != intent.model_dump(mode="json")
                 or state != rt.signed or rt.pending):
@@ -331,9 +409,14 @@ class PortfolioEntryService(CalendarTourService):
                 final_commitment=(life.week == spec.dates()["final_commitment"]
                                   and intent.ordinal == spec.decision_slots_per_week),
             ) for spec, window in active)
+            eligible = tuple(c.key for c in choices)
+            position = (life.week.ordinal, intent.ordinal)
+            prior, lock_proof = native_entry_lock.apply_to_slot(
+                rt, pilot, position, previous, previous_apps, command.command_id, eligible,
+            )
             frozen = FrozenEntryPortfolio(run_id=life.run_id, branch_id=life.branch_id, week=life.week,
-                                          slot=intent.ordinal, eligible=tuple(c.key for c in choices),
-                                          openings=openings, applications=previous_apps)
+                                          slot=intent.ordinal, eligible=eligible,
+                                          openings=openings, applications=prior)
             changed = resolve_entry_portfolio(frozen, choices)
             source = {c.key: c.evidence for c in choices}
             decisions = tuple(sorted((
@@ -341,10 +424,11 @@ class PortfolioEntryService(CalendarTourService):
                                       target=app.origin.upper(), source_decision_fingerprint=source[app.key])
                 for app in changed.applications if app.origin_position == frozen.position and app.status != "withdrawn"
             ), key=lambda row: (row.event_id, row.player_id, row.target)))
+            policy_id = FORECAST_POLICY if intent.schema_version == FORECAST_SCHEMA else POLICY
             resolution, _ = validate_native_decisions(
                 life, decisions, slot_ordinal=intent.ordinal, batch_fp=changed.preferences_fingerprint,
                 context=(frozen.fingerprint if forecast is None else canonical_hash([frozen.fingerprint, forecast])),
-                policy_id=POLICY if forecast is None else FORECAST_POLICY,
+                policy_id=policy_id,
             )
             if len(resolution.to_validated_entry_slot().valid_applications) != len(decisions):
                 raise G2IntegrityError("Portfolio application lacks real sporting eligibility")
@@ -355,7 +439,8 @@ class PortfolioEntryService(CalendarTourService):
                                             resolution, command.command_id))
             return state, {**result, "entry": {**info, "portfolio_result": changed.model_dump(mode="json"),
                                               "resolution": resolution.model_dump(mode="json"), "rankings": rankings,
-                                              **({"forecast": forecast} if forecast is not None else {})}}
+                                              **({"forecast": forecast} if forecast is not None else {}),
+                                              **({"manual_lock_fingerprint": lock_proof} if lock_proof else {})}}
         spec = next(e for e in pilot.editions if e.edition_id == intent.edition_id)
         snapshot, ranking, field = _build_field(rt, pilot, spec, state, life, previous_apps, command.command_id)
         others = tuple(row for row in state.editions if row.edition.edition_id != spec.edition_id)
@@ -363,7 +448,8 @@ class PortfolioEntryService(CalendarTourService):
         if not _complete(spec, field):
             return state.model_copy(update={"editions": others}), {
                 **result, "entry": {**info, "outcome": "insufficient_applications"}}
-        warnings = list(_require_available_draw(pilot, spec, field, others))
+        wild_cards = _resolve_reviewed_wc(rt, life, spec, field, command.command_id)
+        warnings = list(_require_available_draw(pilot, spec, _participants(field, wild_cards), others))
         for other in pilot.editions:
             if other.edition_id == spec.edition_id or other.draw_week != spec.draw_week:
                 continue
@@ -372,12 +458,16 @@ class PortfolioEntryService(CalendarTourService):
             other_id = key(other.draw_week.ordinal, "draw", edition_id=other.edition_id)
             _, _, other_field = _build_field(rt, pilot, other, state, life, previous_apps, other_id)
             if _complete(other, other_field):
-                warning = _check_pair(spec, _participants(field), other, _participants(other_field))
+                other_wc = _resolve_reviewed_wc(rt, life, other, other_field, other_id)
+                warning = _check_pair(spec, _participants(field, wild_cards), other, _participants(other_field, other_wc))
                 if warning:
                     warnings.append(warning)
         if spec.availability_policy == CONCRETE_AVAILABILITY:
             info["commitment_review"] = sorted(warnings, key=lambda row: row["editions"])
-        adopted, detail = native_qmain.bind_draw(rt, spec, command, ranking, field)
+        adopted, detail = native_qmain.bind_draw(rt, spec, command, ranking, field, wild_card_authority=wild_cards)
+        if wild_cards is not None:
+            detail["initial_wild_card_authority"] = wild_cards.model_dump(mode="json")
+            detail["initial_rwc_available_player_ids"] = remaining_reviewed_reserves(field, wild_cards)
         return state.model_copy(update={"editions": (*others, adopted)}), {
             **result, **detail, "entry": {**info, "outcome": "drawn"}}
 
@@ -391,6 +481,10 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id):
     if _entry(rt, pilot, key(main_close.ordinal, "decide", close_count))["rankings"].get(spec.edition_id) != snapshot.fingerprint:
         raise G2IntegrityError("Portfolio Draw changed the frozen Main close ranking")
     eligible = {identity.player_id for identity, _ in legacy._eligible(rt, life, spec.source_event())}
+    if spec.synthetic_initial_wild_cards is not None:
+        # Exact reviewed Draw-time facts only: an explicitly unavailable
+        # athlete cannot enter Q/Main by passing through ordinary admissions.
+        eligible.difference_update(spec.synthetic_initial_wild_cards.explicitly_unavailable)
     apps = tuple(app for app in previous_apps if app.edition_id == spec.edition_id
                  and app.status == "confirmed" and app.player_id in eligible)
     rows = _application_evidence(rt, pilot, apps)
@@ -482,12 +576,25 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
 
 
 def _complete(spec, field):
-    return (len(field.direct_main_player_ids) == spec.shape.main_entrants - spec.shape.qualifier_spots
+    return (len(field.direct_main_player_ids) == field.capacity.direct_main_slots
             and len(field.qualification_player_ids) == spec.shape.qualification_entrants)
 
 
-def _participants(field):
-    return set(field.direct_main_player_ids) | set(field.qualification_player_ids)
+def _resolve_reviewed_wc(rt, life, spec, field, command_id):
+    if spec.synthetic_initial_wild_cards is None:
+        return None
+    return initial_wild_cards(
+        spec, field, command_id,
+        eligible={identity.player_id for identity, _ in legacy._eligible(rt, life, spec.source_event())},
+        owned={identity.player_id for identity in life.players},
+    )
+
+
+def _participants(field, wild_cards=None):
+    direct = set(field.direct_main_player_ids)
+    if wild_cards is None:
+        return direct | set(field.qualification_player_ids)
+    return direct | set(wild_cards.active_wild_card_player_ids) | set(wild_cards.adjusted_qualification_player_ids)
 
 
 def _check_pair(spec, own, other, theirs):
@@ -526,14 +633,14 @@ def _check_pair(spec, own, other, theirs):
                      f" {reason}. No automatic priority or sanction applied.")
 
 
-def _require_available_draw(pilot, spec, field, others):
+def _require_available_draw(pilot, spec, participants, others):
     for row in others:
         if not row.canonical_binding:
             continue
         other = native_qmain.owned_edition(pilot, row.edition.edition_id)
         if other is None:
             raise G2IntegrityError("Portfolio Draw conflicts are scoped to exact owned Editions")
-        warning = _check_pair(spec, _participants(field), other, native_qmain._draw_participants(row.canonical_binding))
+        warning = _check_pair(spec, participants, other, native_qmain._draw_participants(row.canonical_binding))
         if warning:
             yield warning
 
@@ -585,7 +692,7 @@ def archived_authorities(rt, pilot, active):
     return (*active, *archived)
 
 
-def verify_draw(rt, pilot, spec, binding, receipt_row):
+def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None):
     command_id = key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)
     row = _entry(rt, pilot, command_id)
     expected_data = PortfolioCommand(stage="draw", ordinal=1, edition_id=spec.edition_id).model_dump(mode="json")
@@ -596,10 +703,26 @@ def verify_draw(rt, pilot, spec, binding, receipt_row):
         or command.get("data") != expected_data or command.get("edition_id") is not None
         or command.get("expected_saved_head") != binding.saved_revision_id
         or row.get("outcome") != "drawn" or row.get("ranking") != binding.draw_input.ranking_snapshot_fingerprint
-        or row.get("ranking") != _snapshot(rt, spec).fingerprint
+        or row.get("ranking") != _snapshot(rt, spec, verified_rankings=verified_rankings).fingerprint
         or receipt_row.result.get("adopted_source_plan_fingerprint") != binding.source_plan_fingerprint
     ):
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan")
+
+    if spec.synthetic_initial_wild_cards is not None:
+        try:
+            field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
+            wild_cards = initial_wild_cards(spec, field, command_id)
+            if (
+                field.fingerprint != binding.draw_input.entry_field_fingerprint
+                or wild_cards.fingerprint != binding.draw_input.wild_card_authority_fingerprint
+                or receipt_row.result.get("initial_wild_card_authority") != wild_cards.model_dump(mode="json")
+                or receipt_row.result.get("initial_rwc_available_player_ids") != remaining_reviewed_reserves(field, wild_cards)
+            ):
+                raise ValueError("WC authority differs")
+        except (ValueError, KeyError) as exc:
+            raise G2IntegrityError("Portfolio Draw differs from its signed WC/RWC scope") from exc
+    elif binding.draw_input.wild_card_authority_fingerprint is not None:
+        raise G2IntegrityError("Portfolio Draw has no reviewed WC/RWC configuration")
 
 
 

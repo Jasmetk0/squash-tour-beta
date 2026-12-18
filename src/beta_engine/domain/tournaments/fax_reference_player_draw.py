@@ -103,6 +103,7 @@ class FaxReferencePlayerDraw(FrozenInput):
                 main_entrant_count=topology.main.source_main_entrants,
                 qualification_draw_size=self.source_event.qualification_draw_size,
                 qualifier_spots=self.source_event.qualifier_spots,
+                wild_card_slots=topology.main.wild_card_slots,
             )
             input_schema = (
                 "tournament_draw_input_authority.v12" if self.schema_version == PADDED_SOURCE_SCHEMA

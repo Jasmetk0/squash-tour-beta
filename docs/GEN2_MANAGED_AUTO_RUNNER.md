@@ -35,14 +35,43 @@ python tools/gen2_managed_auto_runner.py http://127.0.0.1:8000 RUN_ID BRANCH_ID 
   `saved_position`, reusing the target and seed. The position binds the
   Run/Branch, revision, signed Tour/checkpoint and calendar position and
   survives a server restart. It does not replace the live API CAS.
+- Optionally pass `--checkpoint-dir PATH` (an existing private directory you
+  own, for example created with `mkdir -m 700 receipts` on Linux). The runner
+  atomically adds a private, immutable JSON receipt for each **verified
+  clean** Saved position, including the starting position. It stops before
+  another mutation if it cannot persist that receipt. The file contains
+  Run/Branch, Saved identity, stable position, ordinal and seed: no raw API
+  token, database, player data or authorization. The directory is not a
+  backup and must live somewhere durable if it needs to survive a restart.
+- For preplanned continuation from a persisted position, use
+  `--resume-checkpoint receipts/saved-….json` instead of `--expected-head`
+  and `--expected-position`, explicitly supply the same Run, Branch and seed,
+  and reauthorize execution/confirmation as needed. Keep using the same
+  receipt directory for future clean positions. A receipt is refused if
+  the head changed, the Run/Branch/seed differs, a Working Draft exists,
+  or live verification cannot reproduce its position. A previously valid
+  receipt may be stale after an uncertain transition; inspect Admin before
+  trying another write. If the process ended without printing a path, use
+  `--resume-persisted --checkpoint-dir receipts`. This looks up only the
+  receipt for the exact live clean position; it never chooses a previous
+  file by modification time. If that position has no receipt, the tool
+  stops with `live_saved_receipt_unavailable` and does not write.
 - Ctrl+C requests a cooperative pause; SIGTERM requests a cooperative stop.
   Alternatively, pass `--control-file PATH` and write `pause` or `stop`
   to that file. Missing/empty means run. Neither interrupts an in-flight
   signed command: the tool finishes its own verified Save first, or reports an
   uncertain result requiring inspection. Clear the file before resuming.
   This is not a background service; a process kill cannot produce a report.
-- A dirty Working Draft, unknown gate, denied Preview, stale managed snapshot or
-  transport failure stops the run. On an uncertain Execute/Save, inspect Admin:
+- `--stop-at 2026-12-18T08:30:00+01:00` makes the operational cutoff an
+  explicit UTC-offset instant. A reached deadline refuses the next Execute
+  even if Preview already finished. If this runner already started one
+  signed operation, it verifies that operation's ordinary Save or reports
+  an uncertain write, then stops at the clean boundary. The clock never
+  enters the sporting command or signed replay.
+- A dirty Working Draft, unverified native recovery journal, unknown gate,
+  denied Preview, stale managed snapshot or transport failure stops the run.
+  A rejected recovery journal is refused before writing a receipt or issuing
+  Preview, even if the historical Saved projection can still be displayed. On an uncertain Execute/Save, inspect Admin:
   a committed Save may have generated a newer head; an unsaved Execute may have
   left a recovered Working Draft. Review it and explicitly Save in Admin if
   appropriate, then resume from the verified clean head. The tool never

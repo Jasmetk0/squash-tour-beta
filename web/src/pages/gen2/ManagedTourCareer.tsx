@@ -10,14 +10,16 @@ import {
   type ManagedBranchDirectory, type ManagedForkReview, type VerifiedBranch,
 } from '../../api/gen2ManagedFork'
 import {
-  executeManagedTour, inspectManagedTour, previewManagedRestore, previewManagedTour, restoreManagedTour, saveManagedTour,
-  type AutoEntryStage, type ManagedRestoreReview, type ManagedSavedRow, type ManagedSavedSelection, type ManagedTour, type PortfolioStage,
+  executeManagedTour, inspectManagedTour, inspectManagedTourOpening, previewManagedRestore, previewManagedTour, restoreManagedTour, saveManagedTour,
+  type AutoEntryStage, type ManagedRestoreReview, type ManagedSavedRow, type ManagedSavedSelection, type ManagedTour, type ManagedTourOpening, type PortfolioStage,
 } from '../../api/gen2ManagedTour'
+import {validateWithdrawalReview, withdrawalStage, type WithdrawalReason, type WithdrawalReview} from '../../api/gen2ManagedWithdrawal'
 import {SectionCard} from '../../components/RunScopedUi'
 import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
 import {ManagedSavedHistory} from './ManagedSavedHistory'
 import {ManagedEditionDrafts} from './ManagedEditionDrafts'
+import {ManagedPreDrawWithdrawal, ManagedPreDrawWithdrawalReview} from './ManagedPreDrawWithdrawal'
 
 type ManagedAction = Extract<TourAction, 'transition' | 'season-transition' | 'create-edition' | 'next-slot' | 'confirm-result' | 'resolve-live-entry'>
 const actionLabels: Record<ManagedAction, readonly [string, string]> = {
@@ -119,14 +121,16 @@ function TourInspection({view, profile, cs, names}: {
   </>
 }
 
-export function ManagedTourCareer({run, branch, profile, directory, onBranchesChanged}: {
-  run: string; branch: string; profile: TourProfile; directory?: ManagedBranchDirectory
+export function ManagedTourCareer({run, branch, profile, openingStatus, directory, onBranchesChanged}: {
+  run: string; branch: string; profile: TourProfile; openingStatus?: boolean; directory?: ManagedBranchDirectory
   onBranchesChanged?: (directory: ManagedBranchDirectory) => void
 }): JSX.Element {
   const cs = useLanguage().language === 'cs'
   const operation = useManagedOperation()
   const [current, setCurrent] = useState<ManagedTour>()
+  const [opening, setOpening] = useState<ManagedTourOpening>()
   const [review, setReview] = useState<TourPreview>()
+  const [withdrawalReview, setWithdrawalReview] = useState<WithdrawalReview>()
   const [restoreReview, setRestoreReview] = useState<ManagedRestoreReview>()
   const [notice, setNotice] = useState<string>()
   const [fork, setFork] = useState<{source:ManagedSavedRow; selected:ManagedSavedSelection; name:string}>()
@@ -140,11 +144,19 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
   const duplicateForkName = Boolean(fork && directory?.branches.some(row => row.display_name === fork.name.trim()))
   const mayReviewFork = Boolean(directory && fork && fork.name.trim() && !duplicateForkName)
   function refresh() {
-    void operation.run(signal => inspectManagedTour(run, branch, signal), next => {
-      setCurrent(next); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined); setPickedPlayers([])
-    }, () => {setCurrent(undefined); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined); setPickedPlayers([])})
+    void operation.run(async signal => {
+      if (openingStatus && !current) {
+        try {
+          const status = await inspectManagedTourOpening(run, branch, signal)
+          if (!signal.aborted) setOpening(status)
+        } catch { /* Optional display; the full response remains authoritative. */ }
+      }
+      return inspectManagedTour(run, branch, signal)
+    }, next => {
+      setOpening(undefined); setCurrent(next); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined); setPickedPlayers([])
+    }, () => {setOpening(undefined); setCurrent(undefined); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined); setPickedPlayers([])})
   }
-  useEffect(refresh, [run, branch, profile.id])
+  useEffect(refresh, [run, branch, profile.id, openingStatus])
 
   const windows = profile.campaign ?? []
   const campaignMembers = windows.flatMap(window => window.editions)
@@ -191,6 +203,8 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
     && !view.season_transition_blockers.length && !view.next_slot?.remaining)
   const pendingEntry = profile.auto_entry && current?.pendingAutoEntry?.edition_id === target.edition_id
     ? current.pendingAutoEntry : undefined
+  const withdrawalOptions = pendingEntry?.stage === 'draw'
+    && current?.withdrawalOptions?.editionId === target.edition_id ? current.withdrawalOptions : undefined
   const automaticResult = profile.auto_entry && current?.autoEntryOutcome?.edition_id === target.edition_id
     ? current.autoEntryOutcome : undefined
   const portfolio = current?.pendingPortfolioEntry
@@ -222,10 +236,27 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
     void operation.run(signal => previewManagedTour(current, command, signal), setReview)
   }
 
+  function prepareWithdrawal(ids: string[], reason: WithdrawalReason) {
+    if (!current || !view?.saved || !view.checkpoint_fingerprint || operationLocked || !withdrawalOptions) return
+    const command: TourCommand = {
+      action:'resolve-live-entry', command_id:withdrawalOptions.commandId, seed:231, operator_label:'Admin',
+      audit_reason:'Explicitly reviewed staged withdrawal before the native Draw',
+      expected_saved_head:view.saved_head_revision_id, expected_checkpoint_fingerprint:view.checkpoint_fingerprint,
+      expected_tour_fingerprint:view.tour_fingerprint, edition_id:null,
+      data:{schema_version:target.adoption_schema,edition_id:withdrawalOptions.editionId,stage:withdrawalStage,
+        withdrawals:ids.map(player_id => ({player_id,reason_category:reason}))},
+    }
+    void operation.run(async signal => {
+      const proposed = await previewManagedTour(current,command,signal)
+      return {proposed,withdrawal:validateWithdrawalReview(proposed,withdrawalOptions,ids,reason)}
+    }, ({proposed,withdrawal}) => {setReview(proposed); setWithdrawalReview(withdrawal)})
+  }
+
   function confirm() {
-    if (!current || !review || restoreReview || forkOpen) return
+    if (!current || !review || restoreReview || forkOpen
+      || (review.command.data.stage === withdrawalStage && !withdrawalReview)) return
     void operation.run(signal => executeManagedTour(current, review, signal), next => {
-      setCurrent(next); setReview(undefined); setPickedPlayers([])
+      setCurrent(next); setReview(undefined); setWithdrawalReview(undefined); setPickedPlayers([])
       setNotice(cs ? 'Příkaz proveden v pracovní verzi.' : 'Command executed in the Working Draft.')
     }, () => {
       setCurrent(undefined); setReview(undefined)
@@ -299,8 +330,21 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
     <p>{profile.label} · Run <code>{run}</code> · Branch <code>{branch}</code></p>
     <button type="button" disabled={operation.busy} onClick={refresh}>{cs ? 'Načíst stav turnaje' : 'Reload tournament state'}</button>
     {operation.busy && <p role="status">{cs ? 'Probíhá požadavek…' : 'Request in progress…'}</p>}
+    {!view && opening && <SectionCard title={`S${opening.seasonIndex + 1} · W${opening.week}`}>
+      <p>{cs ? 'Uložená revize' : 'Saved revision'} <code>{opening.savedRevisionId}</code>
+        {opening.pendingDraftEntries > 0 && (cs
+          ? ` · Rozpracované příkazy: ${opening.pendingDraftEntries}`
+          : ` · Working Draft entries: ${opening.pendingDraftEntries}`)}</p>
+      <p role="status">{cs ? 'Ověřuji historii a dostupné akce…' : 'Verifying history and available actions…'}</p>
+    </SectionCard>}
     {operation.error && <p role="alert">{operation.error}</p>}
     {notice && <p role="status">{notice}</p>}
+    {current?.draftRecovery?.status === 'verified_working_draft' && <p role="status">{cs
+      ? 'Po restartu se obnovila pracovní verze. Než ji uložíte, zkontrolujte její stav.'
+      : 'The Working Draft was recovered on restart. Review its state before saving.'}</p>}
+    {current?.draftRecovery?.status === 'journal_requires_review' && <p role="alert">{cs
+      ? 'Pracovní verzi při restartu nešlo ověřit. Pokračování nejdřív prověřte.'
+      : 'The Working Draft could not be verified on restart. Investigate before continuing.'}</p>}
     {forkCreated && <p><Link to={managedBranchPage(run,forkCreated.branch_id)}>
       {cs ? 'Otevřít novou větev' : 'Open newly created Branch'}
     </Link></p>}
@@ -370,6 +414,8 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
         {profile.auto_entry && <p>{cs
           ? 'Přihlášky rozhoduje engine; Admin kontroluje akci, hráče nevybírá.'
           : 'The engine decides applications; Admin reviews the action without selecting players.'}</p>}
+        {withdrawalOptions && <ManagedPreDrawWithdrawal key={view.saved_head_revision_id}
+          options={withdrawalOptions} names={names} cs={cs} locked={operationLocked} onReview={prepareWithdrawal}/>}
         {automaticResult?.outcome === 'insufficient_applications' && <p role="status">{cs
           ? 'Přihlásilo se příliš málo způsobilých hráčů. Los nevznikl; engine žádné přihlášky nedoplnil.'
           : 'Too few eligible players applied. No draw was made and the engine did not add applicants.'}</p>}
@@ -386,12 +432,14 @@ export function ManagedTourCareer({run, branch, profile, directory, onBranchesCh
         </button>
       </SectionCard>
       {review && <SectionCard title={cs ? 'Kontrola turnajového příkazu' : 'Tournament command review'}>
-        <p>{label(review.command.action as ManagedAction)}</p>
+        {review.command.data.stage === withdrawalStage && withdrawalReview
+          ? <ManagedPreDrawWithdrawalReview review={withdrawalReview} names={names} cs={cs}/>
+          : <p>{label(review.command.action as ManagedAction)}</p>}
         {review.impact.target_week && <p>S{review.impact.target_week.season_index + 1} · W{review.impact.target_week.week}</p>}
         {review.impact.slot && <p>Slot {review.impact.slot} · {review.impact.selected_match_ids?.length ?? 0} {cs ? 'zápasů' : 'matches'}</p>}
         {review.command.action === 'create-edition' && <ul>{entrants.map(id => <li key={id}>{names.get(id) ?? id}</li>)}</ul>}
         <button type="button" disabled={operation.busy} onClick={confirm}>{cs ? 'Provést turnajový příkaz' : 'Execute tournament command'}</button>{' '}
-        <button type="button" disabled={operation.busy} onClick={() => setReview(undefined)}>{cs ? 'Zrušit kontrolu příkazu' : 'Cancel command review'}</button>
+        <button type="button" disabled={operation.busy} onClick={() => {setReview(undefined);setWithdrawalReview(undefined)}}>{cs ? 'Zrušit kontrolu příkazu' : 'Cancel command review'}</button>
       </SectionCard>}
       {!!current?.commitmentAttention?.length && <SectionCard title={cs ? 'Uložená upozornění k přihláškám' : 'Saved Entry warnings'}>
         <p>{cs ? 'Možná kolize není zákaz startu. Systém nevybral přednostní turnaj ani neudělil postih.'

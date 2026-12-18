@@ -1,6 +1,7 @@
 """Explicit, single-operator loopback Admin for backend-owned Gen II Runs."""
 
 import re
+import sqlite3
 from asyncio import Lock
 from contextlib import AsyncExitStack, asynccontextmanager
 from contextvars import ContextVar
@@ -13,12 +14,31 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from beta_engine.api import gen2_managed_fork as managed_fork
 from beta_engine.api.gen2_admin import create_gen2_admin_app
+from beta_engine.api.gen2_managed_entry_history import (
+    parse_entry_history_options,
+    viewer_entry_history,
+)
 from beta_engine.api.gen2_managed_history import (
     read_match_options,
     read_options,
     saved_match_details,
     saved_ranking,
     saved_sport_history,
+)
+from beta_engine.api.gen2_managed_viewer import (
+    RankingHistoryScans,
+    ViewerContinuationExpired,
+    ViewerUnavailable,
+    parse_entry_options,
+    parse_ranking_history_options,
+    parse_ranking_options,
+    viewer_entries,
+    viewer_ranking,
+    viewer_ranking_history,
+)
+from beta_engine.api.gen2_managed_viewer_results import (
+    parse_edition_score_options,
+    viewer_edition_scores,
 )
 from beta_engine.api.gen2_manual_admin import manual_branch_verified, manual_directory
 from beta_engine.application.calendar_tour_service import CalendarTourCommit
@@ -39,7 +59,7 @@ BRANCH_PREFIX = "/admin/gen2/runs/{run_id}/branches/{branch_id}"
 BASE = "/admin/gen2"
 SNAPSHOT = "X-Gen2-Managed-Snapshot"
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
-READ_TOUR = re.compile(rf"/calendar-tour(?:/edition-drafts|/saved-revisions(?:/{ID}(?:/restore-preflight|/ranking|/sport-history|/match-details)?)?)?")
+READ_TOUR = re.compile(rf"/calendar-tour(?:/opening-status|/edition-drafts|/post-draw-withdrawal-review|/saved-revisions(?:/{ID}(?:/restore-preflight|/ranking|/sport-history|/match-details)?)?)?")
 WRITE_TOUR = re.compile(
     rf"/calendar-tour/(?:preview|execute|save|(?:fork|edition-drafts)/(?:preview|execute)|saved-revisions/{ID}/restore)"
 )
@@ -88,6 +108,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         raise ValueError("Choose an explicit non-privileged loopback port")
     host = f"127.0.0.1:{port}"
     origin = f"http://{host}"
+    ranking_scans = RankingHistoryScans()
     if dist is not None:
         index, assets = dist / "index.html", dist / "assets"
         if any(p.is_symlink() for p in (dist, index, assets)) or not index.is_file() or not assets.is_dir():
@@ -139,7 +160,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
 
     @app.get(BASE + "/capabilities")
     async def capabilities():
-        return {"enabled": True, "profiles": profiles.PROFILES, "manual_history": True, "calendar_authoring": True}
+        return {"enabled": True, "profiles": profiles.PROFILES, "manual_history": True,
+                "calendar_authoring": True, "tour_opening_status": True}
 
     @app.get(BASE + "/profiles/{profile_id}")
     async def exact_profile(profile_id: str):
@@ -222,6 +244,47 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
             raise ManagedNotFoundError("Managed career not found")
         return registry.open(run_id, primary.branch_id)
 
+    @app.get("/viewer/gen2/runs/{run_id}/entries")
+    @app.get("/viewer/gen2/runs/{run_id}/ranking")
+    @app.get("/viewer/gen2/runs/{run_id}/ranking-history")
+    @app.get("/viewer/gen2/runs/{run_id}/entry-history")
+    @app.get("/viewer/gen2/runs/{run_id}/edition-scores")
+    async def read_viewer_publication(run_id: str, request: Request):
+        if not re.fullmatch(ID, run_id):
+            raise HTTPException(404)
+        parser, presenter = {
+            "entries": (parse_entry_options, viewer_entries),
+            "ranking": (parse_ranking_options, viewer_ranking),
+            "ranking-history": (parse_ranking_history_options, viewer_ranking_history),
+            "entry-history": (parse_entry_history_options, viewer_entry_history),
+            "edition-scores": (parse_edition_score_options, viewer_edition_scores),
+        }[request.url.path.rsplit("/", 1)[-1]]
+        continuations = request.headers.getlist("X-Gen2-Viewer-Scan")
+        try:
+            if len(continuations) > 1 or (continuations and presenter is not viewer_ranking_history):
+                raise ValueError("Invalid Viewer history continuation")
+            if presenter is viewer_ranking_history:
+                options = parse_ranking_history_options(
+                    request.query_params, continuation=continuations[0] if continuations else None,
+                )
+                options["scans"] = ranking_scans
+            else:
+                options = parser(request.query_params)
+        except ValueError as exc:
+            raise HTTPException(422, "Invalid Viewer publication page") from exc
+        async with app.state.lock:
+            try:
+                opened = _open_primary(run_id)
+                if not opened.run.package_key or not profiles.resolve_profile(opened.run.package_key).entry_portfolio:
+                    raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
+                return presenter(opened, **options)
+            except ViewerContinuationExpired as exc:
+                raise HTTPException(410, "Viewer ranking history continuation expired. Start again from the Saved revision.") from exc
+            except (ManagedNotFoundError, ViewerUnavailable) as exc:
+                raise HTTPException(404, "Saved Viewer publication is unavailable") from exc
+            except (OSError, sqlite3.DatabaseError, KeyError, ValueError, ManagedRegistryError) as exc:
+                raise HTTPException(409, "Verified Viewer publication is unavailable") from exc
+
     @app.get(BASE + "/runs/{run_id}/branches")
     async def branches(run_id: str):
         if not re.fullmatch(ID, run_id):
@@ -283,11 +346,47 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
                     if runtime.store.file_identity != opened.file_identity:
                         await app.state.lifespan.aclose()
                         raise G2ConflictError("Managed file changed during open")
-                    app.state.active = (key, child)
+                    opened_version = (runtime.store.db.execute("PRAGMA data_version").fetchone()[0]
+                                      if tour else None)
+                    app.state.active = (key, child, opened_version)
                 child = app.state.active[1]
                 if manual:
                     child.state.manual._check()
                 if tour:
+                    from beta_engine.experiment_gen2.native_draft_recovery_status import (
+                        REQUIRES_REVIEW,
+                        native_draft_recovery_rejected,
+                    )
+
+                    if native_draft_recovery_rejected(child.state.gen2):
+                        child.state.gen2._check_head()
+                        return await JSONResponse({"detail": REQUIRES_REVIEW}, status_code=409)(scope, receive, send)
+                    if method == "GET" and suffix == "/calendar-tour/opening-status":
+                        if scope["query_string"]:
+                            return await Response(status_code=422)(scope, receive, send)
+                        from beta_engine.api.gen2_admin import _inspection_version
+
+                        runtime = child.state.gen2
+                        version = _inspection_version(runtime)
+                        if version != app.state.active[2]:
+                            # Even an external update preserving HEAD and the journal tail
+                            # cannot make a cached in-memory week a freshly verified read.
+                            raise G2ConflictError("Reopen the managed Tour after an external write")
+                        runtime.store.read_header(runtime.run_id, runtime.head_id, runtime.head_root)
+                        week = runtime.state.week
+                        value = {
+                            "schema_version": "gen2_managed_tour_opening.v1",
+                            "run_id": runtime.run_id,
+                            "branch_id": runtime.pointer_id,
+                            "saved_head_revision_id": runtime.head_id,
+                            "season_index": week.season_index,
+                            "week": week.week,
+                            "pending_draft_entries": len(runtime.pending),
+                        }
+                        if _inspection_version(runtime) != version:
+                            raise G2ConflictError("Managed Tour changed during opening read")
+                        # Intentionally no authority token, controls, or closed-history projection.
+                        return await JSONResponse(value)(scope, receive, send)
                     position = tour_position(child)
                     historical = re.fullmatch(rf"/calendar-tour/saved-revisions/({ID})/(ranking|sport-history|match-details)", suffix)
                     if method == "GET" and historical:
@@ -376,6 +475,12 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         @app.get("/admin/runs", include_in_schema=False)
         async def page(run_id: str | None = None, branch_id: str | None = None):
             if run_id is not None and not (re.fullmatch(ID, run_id) and re.fullmatch(ID, branch_id or "")):
+                raise HTTPException(404)
+            return FileResponse(index, media_type="text/html")
+
+        @app.get("/viewer/gen2/runs/{run_id}", include_in_schema=False)
+        async def viewer_page(run_id: str):
+            if not re.fullmatch(ID, run_id):
                 raise HTTPException(404)
             return FileResponse(index, media_type="text/html")
 

@@ -1,6 +1,7 @@
 import {validateTourPreview, validateTourView, type TourCommand, type TourPreview, type TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
 import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
+import {readWithdrawalOptions, type WithdrawalOptions} from './gen2ManagedWithdrawal'
 
 export type AutoEntryStage = 'announce' | 'main' | 'qualification' | 'draw'
 export type PendingAutoEntry = {edition_id:string; stage:AutoEntryStage; command_id:string}
@@ -15,8 +16,20 @@ export type PortfolioRead = {
 }
 export type EntryCommitmentNotice = {player_id:string; editions:[string,string];
   reason:'potential_schedule_overlap'|'travel_unresolved'; timing:'main_close'|'final_commitment'}
-export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry;
-  pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]}
+export type ManagedDraftRecovery = {status:'verified_working_draft'|'journal_requires_review'; entries:number}
+export function readManagedDraftRecovery(value: unknown, view: Pick<TourView,'saved'|'saved_head_revision_id'>): ManagedDraftRecovery | undefined {
+  if (value === undefined) return
+  if (!record(value) || value.schema_version !== 'gen2_admin_draft_recovery.v1'
+    || (value.status !== 'verified_working_draft' && value.status !== 'journal_requires_review')
+    || typeof value.entries !== 'number' || !Number.isSafeInteger(value.entries) || value.entries < 1
+    || value.saved_head_revision_id !== view.saved_head_revision_id
+    || (value.status === 'verified_working_draft' && view.saved !== false)) {
+    throw new Error('Working Draft recovery does not match the live Saved position')
+  }
+  return {status:value.status,entries:value.entries}
+}
+export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry; withdrawalOptions?:WithdrawalOptions;
+  pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]; draftRecovery?:ManagedDraftRecovery}
 
 export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefined {
   if (value === undefined || value === null) return
@@ -33,7 +46,8 @@ export function readPendingPortfolioEntry(value: unknown, runOrdinal: number): P
   const {data} = value
   const invalid = () => Error('Automatic Entry portfolio command is not tied to the exact Run position')
   if (!record(data) || (data.schema_version !== 'native_entry_portfolio_slot.v1'
-    && !(data.schema_version === 'native_entry_portfolio_slot.v2' && data.stage === 'decide'))
+    && !((data.schema_version === 'native_entry_portfolio_slot.v2')
+      && data.stage === 'decide'))
     || (data.stage !== 'schedule' && data.stage !== 'decide' && data.stage !== 'draw')
     || typeof data.ordinal !== 'number' || !Number.isSafeInteger(data.ordinal) || data.ordinal < 1 || data.ordinal > 8
     || data.stage !== value.stage || Object.keys(data).length !== 4
@@ -110,6 +124,22 @@ export function readAutoEntryOutcome(value: unknown): AutoEntryOutcome | undefin
 
 const tourPath = (run: string, branch: string) => managedBranchApi(run, branch) + '/calendar-tour'
 
+export type ManagedTourOpening = {seasonIndex:number; week:number; savedRevisionId:string; pendingDraftEntries:number}
+
+export async function inspectManagedTourOpening(run:string, branch:string, signal:AbortSignal):Promise<ManagedTourOpening> {
+  const {value, snapshot} = await managedRequestWithHeaders(tourPath(run, branch) + '/opening-status', undefined, signal)
+  const whole = (candidate: unknown, min: number): candidate is number =>
+    typeof candidate === 'number' && Number.isSafeInteger(candidate) && candidate >= min
+  if (snapshot !== null || !record(value) || value.schema_version !== 'gen2_managed_tour_opening.v1'
+    || value.run_id !== run || value.branch_id !== branch || typeof value.saved_head_revision_id !== 'string'
+    || !/^[a-zA-Z0-9._-]{1,128}$/.test(value.saved_head_revision_id)
+    || !whole(value.season_index, 0) || !whole(value.week, 1) || !whole(value.pending_draft_entries, 0)) {
+    throw Error('Opening status is not tied to this Run and Branch')
+  }
+  return {seasonIndex:value.season_index, week:value.week, savedRevisionId:value.saved_head_revision_id,
+    pendingDraftEntries:value.pending_draft_entries}
+}
+
 export async function inspectManagedTour(run: string, branch: string, signal?: AbortSignal): Promise<ManagedTour> {
   const {value, snapshot} = await managedRequestWithHeaders(tourPath(run, branch), undefined, signal)
   if (!snapshot || snapshot.length > 512 || !record(value)) throw new Error('Gen II Tour snapshot proof is unavailable')
@@ -123,9 +153,14 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
     week.season_index * week.calendar.weeks_per_year + week.week - 1)
   const pendingAutoEntry = pendingPortfolioEntry ? undefined : readPendingAutoEntry(value.pending_auto_entry)
   const portfolioRead = readPortfolio(value.entry_portfolio)
+  const draftRecovery = readManagedDraftRecovery(value.draft_recovery, view)
   const autoEntryOutcome = readAutoEntryOutcome(value.auto_entry_result)
   const commitmentAttention = readCommitmentAttention(value.entry_commitment_attention,portfolioRead)
-  return {view, snapshot, ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
+  const withdrawalOptions = readWithdrawalOptions(value.pre_draw_withdrawal_options,view)
+  if (withdrawalOptions && (pendingAutoEntry?.stage !== 'draw' || pendingAutoEntry.edition_id !== withdrawalOptions.editionId)) {
+    throw Error('Withdrawal availability does not match the owned pending Draw')
+  }
+  return {view, snapshot, ...(draftRecovery ? {draftRecovery} : {}), ...(withdrawalOptions ? {withdrawalOptions} : {}), ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
     ...(pendingPortfolioEntry ? {pendingPortfolioEntry} : {}), ...(portfolioRead ? {portfolioRead} : {}),
     ...(autoEntryOutcome ? {autoEntryOutcome} : {}), ...(commitmentAttention ? {commitmentAttention} : {})}
 }

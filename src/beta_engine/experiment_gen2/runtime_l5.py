@@ -359,6 +359,8 @@ class L5Runtime(L2Runtime):
                 self.verification = {**self.verification, "status": "verified-in-process"}
         if recover:
             self.recovery = self._recover_draft()
+            if self.recovery:
+                self.recovery_saved_identity = (self.head_id, self.head_root)
         return self
 
     def _load_head(self, *, semantic, head=None):
@@ -1089,7 +1091,19 @@ class L5Runtime(L2Runtime):
                 return super().transition_blockers(season=season)
         return super().transition_blockers(season=season)
 
+    def _reject_unverified_draft_writes(self):
+        if getattr(self, "recovery", None):
+            from beta_engine.experiment_gen2.native_draft_recovery_status import (
+                REQUIRES_REVIEW,
+                native_draft_recovery_rejected,
+            )
+
+            if native_draft_recovery_rejected(self):
+                raise G2ConflictError(REQUIRES_REVIEW)
+
     def execute(self, request_json, *, journal=True):
+        if journal:
+            self._reject_unverified_draft_writes()
         if isinstance(request_json, dict) and request_json.get("schema_version") == "native_edition_draft_commit.v1":
             from beta_engine.experiment_gen2.edition_drafts import DraftCommit, execute
 
@@ -1493,6 +1507,7 @@ class L5Runtime(L2Runtime):
         return components, summary_digest, steps, index_rows
 
     def save(self, revision_id, *, kind="calendar_tour_authority"):
+        self._reject_unverified_draft_writes()
         if not self.pending:
             raise ValueError("Nothing to Save")
         if self._replay:
@@ -1622,6 +1637,7 @@ class L5Runtime(L2Runtime):
     def fork(self, new_pointer_id, revision_id, *, display_name=None, target_saved=None,
              reviewed_version=None, managed_receipt=None):
         """Create a new pointer on the clean HEAD or an exact authenticated ancestor."""
+        self._reject_unverified_draft_writes()
         if self.pending:
             raise ValueError("Fork requires a clean Working Draft")
         self._check_head()
@@ -1689,6 +1705,7 @@ class L5Runtime(L2Runtime):
     def restore(self, target_revision_id, revision_id, *, previous_viewer_branch_id=None,
                 restored_viewer_branch_id=None, semantic=True, expected_data_version=None):
         """Restore ANY Saved ancestor: its header carries its complete window and closed summary."""
+        self._reject_unverified_draft_writes()
         if self.pending:
             raise ValueError("Restore requires a clean Working Draft")
         self._check_head()
@@ -1761,20 +1778,41 @@ class L5Runtime(L2Runtime):
 
     def ranking_at(self, ordinal):
         """Official ranking published for a week ordinal (window or closed segments)."""
+        return self.rankings_at((ordinal,)).get(ordinal)
+
+    def rankings_at(self, ordinals):
+        """Authenticate a single archive prefix for a bounded set of exact publications.
+
+        Consume the same closed blobs and owner checks as individual ordered
+        lookups up to the latest requested match. Keep only the requested
+        snapshots, and no cache across calls, Saved roots or Working Drafts.
+        """
         from beta_engine.domain.rankings.calendar_official import (
             CalendarOfficialRankingSnapshot,
         )
 
+        pending = set(ordinals)
+        resolved = {}
+
+        def publish(snapshot):
+            ordinal = self.clock.ordinal(snapshot.week.season_index, snapshot.week.week)
+            if ordinal in pending:
+                resolved[ordinal] = snapshot
+                pending.remove(ordinal)
+
+        if not pending:
+            return resolved
         for snapshot in self.state.rankings:
-            if self.clock.ordinal(snapshot.week.season_index, snapshot.week.week) == ordinal:
-                return snapshot
-        digests = self.closed["tour.rankings"].element_digests(self.sink)
-        for digest in digests:
+            publish(snapshot)
+            if not pending:
+                return resolved
+        for digest in self.closed["tour.rankings"].element_digests(self.sink):
             snapshot = CalendarOfficialRankingSnapshot.model_validate_json(history_lookup.read(self.sink, digest))
             history_lookup.owned(self, snapshot)
-            if self.clock.ordinal(snapshot.week.season_index, snapshot.week.week) == ordinal:
-                return snapshot
-        return None
+            publish(snapshot)
+            if not pending:
+                break
+        return resolved
 
     def match_detail(self, match_id):
         match = history_lookup.window_match(self, match_id)

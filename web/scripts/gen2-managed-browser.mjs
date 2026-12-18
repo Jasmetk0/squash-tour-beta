@@ -7,6 +7,7 @@ assert.match(origin ?? '', /^http:\/\/127\.0\.0\.1:[1-9][0-9]{3,4}$/)
 const name = phase.startsWith('tour-') ? 'Browser generated tour'
   : phase === 'manual-recover' ? 'Interrupted native creation' : 'Browser authored career'
 const observed = []
+let withdrawn
 const browser = await launch((kind, data) => {
   if (kind === 'Network.requestWillBeSent' && data.request.method === 'POST') {
     observed.push(new URL(data.request.url).pathname)
@@ -216,7 +217,8 @@ try {
     await text('Provisional application')
     await text('Applied in Main Entry window')
     assert.deepEqual(observed, [])
-  } else if (['tour-entry-portfolio-create', 'tour-entry-portfolio', 'tour-entry-portfolio-reopen'].includes(phase)) {
+  } else if (['tour-entry-availability', 'tour-entry-portfolio-create', 'tour-entry-portfolio', 'tour-entry-portfolio-reopen'].includes(phase)) {
+    const availability = phase === 'tour-entry-availability'
     const execute = async action => {
       await click('button', 'Review: ' + action)
       await click('button', 'Execute tournament command')
@@ -228,10 +230,11 @@ try {
       await browser.until('Saved Tour controls ready', () => expr(() =>
         [...document.querySelectorAll('button')].some(el => !el.disabled && el.textContent.trim() === 'Reload tournament state')), 20000)
     }
-    if (phase === 'tour-entry-portfolio-create') {
+    if (availability || phase === 'tour-entry-portfolio-create') {
       await text('No native careers.')
       await fill('Run name', name)
-      await choose('Career configuration', 'Synthetic W52 automatic two-Edition Entry portfolio')
+      await choose('Career configuration', availability ? 'Synthetic W52 · same-venue scheduling conflict demo'
+        : 'Synthetic W52 automatic two-Edition Entry portfolio')
       await click('button', 'Review career creation')
       assert.equal(observed.filter(path => path.endsWith('/confirm')).length, 0)
       await click('button', 'Confirm career creation')
@@ -241,7 +244,7 @@ try {
     await text('Reviewed automatic Editions')
     if (!phase.endsWith('reopen')) {
       assert(await expr(() => !document.body.innerText.includes('Adopt ranked field and draw')))
-      for (let week = 1; week <= 9; week++) {
+      for (let week = 1; week <= (availability ? 8 : 9); week++) {
         await text(`S1 · W${week} · Saved`)
         for (let step = 0; step < 16; step++) {
           const action = await expr(() => [...document.querySelectorAll('button')]
@@ -253,6 +256,11 @@ try {
           await save(week)
           assert(step < 15, 'bounded GUI scenario must drain supported work within its week')
         }
+        if (availability && (week === 5 || week === 6)) {
+          await text('Saved Entry warnings')
+          await text(week === 5 ? 'potential scheduling overlap · Main cutoff' : 'potential scheduling overlap · Final Commitment')
+          await text('A potential conflict does not block entry. No tournament was prioritized and no sanction was applied.')
+        }
         if (week === 9) for (const edition of ['A','B']) {
           await choose('Selected Edition', 'Generated native portfolio ' + edition)
           await text('Played matches: 6')
@@ -263,15 +271,24 @@ try {
         await save(week + 1)
       }
     }
-    await text('S1 · W10 · Saved')
-    await text('Saved ranking')
-    for (const edition of ['A','B']) {
-      await choose('Selected Edition', 'Generated native portfolio ' + edition)
-      await text('Played matches: 6')
-      await text('Tournament points')
+    if (availability) {
+      await text('S1 · W9 · Saved')
+      await browser.until('actual slot conflict blocks Play without choosing an Edition', () => expr(() => {
+        const conflicts = document.querySelector('[aria-label="Slot conflicts"]')
+        const play = [...document.querySelectorAll('button')].find(el => el.textContent.trim() === 'Review: Play slot')
+        return !!conflicts?.querySelector('li') && play?.disabled
+      }), 20000)
+    } else {
+      await text('S1 · W10 · Saved')
+      await text('Saved ranking')
+      for (const edition of ['A','B']) {
+        await choose('Selected Edition', 'Generated native portfolio ' + edition)
+        await text('Played matches: 6')
+        await text('Tournament points')
+      }
     }
     if (phase.endsWith('reopen')) assert.deepEqual(observed, [])
-  } else if (['tour-auto-entry-defer', 'tour-auto-entry', 'tour-auto-entry-reopen'].includes(phase)) {
+  } else if (['tour-auto-entry-defer', 'tour-auto-entry', 'tour-auto-entry-reopen', 'tour-auto-withdraw', 'tour-auto-withdraw-reopen'].includes(phase)) {
     const execute = async action => {
       await click('button', 'Review: ' + action)
       await click('button', 'Execute tournament command')
@@ -290,13 +307,15 @@ try {
       await click('button', 'Save internal draft')
       await text('Internal Edition Draft saved.')
     }
-    if (phase === 'tour-auto-entry-defer') {
+    if (phase === 'tour-auto-entry-defer' || phase === 'tour-auto-withdraw') {
       await fill('Run name', name)
       await choose('Career configuration', 'Synthetic W52 automatic Entry · reviewed Edition')
       await click('button', 'Review career creation')
       await click('button', 'Confirm career creation')
       await click('a', 'Open newly created career')
       await text('S1 · W1 · Saved')
+    } else await click('a', 'Open ' + name)
+    if (phase === 'tour-auto-entry-defer') {
       await click('button', 'Set up an Edition later')
       await text('Saved internal drafts: 0. Working: 0.')
       await browser.until('focus new Draft name', () => expr(() =>
@@ -306,7 +325,7 @@ try {
       await saveIdea()
       await text('Saved internal drafts: 1. Working: 1.')
       assert.deepEqual(observed.slice(-3).map(path=>path.split('/').at(-1)), ['preview','execute','save'])
-    } else await click('a', 'Open ' + name)
+    }
     if (phase === 'tour-auto-entry') {
       await text('S1 · W1 · Saved')
       await click('button', 'Open internal Edition Drafts')
@@ -317,6 +336,8 @@ try {
         document.activeElement?.labels?.[0]?.textContent.trim() === 'Seed'), 20000)
       await fill('Seed', '41')
       await saveIdea()
+    }
+    if (['tour-auto-entry','tour-auto-withdraw'].includes(phase)) {
       await text('The engine decides applications; Admin reviews the action without selecting players.')
       assert(await expr(() => !document.body.innerText.includes('Adopt ranked field and draw')))
       await execute('Schedule the reviewed Edition')
@@ -335,7 +356,37 @@ try {
       await advance(5)
       await execute('Process Qualification applications')
       await save(5)
+      assert(!await expr(() => document.body.innerText.includes('Record a withdrawal before the draw')))
       await advance(6)
+      if (phase === 'tour-auto-withdraw') {
+        await click('summary', 'Record a withdrawal before the draw')
+        withdrawn = await expr(async () => {
+          const [,,run,branch] = location.pathname.split('/').filter(Boolean)
+          const res = await fetch('/admin/gen2/runs/' + run + '/branches/' + branch + '/calendar-tour')
+          if (!res.ok) return null
+          const v = await res.json()
+          const option = v.pre_draw_withdrawal_options?.candidates.find(row => row.field === 'main')
+          return option && v.players.find(row => row.player_id === option.player_id)
+        })
+        assert(withdrawn?.player_id)
+        const buttonDisabled = () => expr(() => [...document.querySelectorAll('button')]
+          .find(button => button.textContent.trim() === 'Review withdrawal')?.disabled)
+        assert(await buttonDisabled(), 'no unnamed or reasonless withdrawal')
+        await click('label', withdrawn.name + ' · Main')
+        assert(await buttonDisabled(), 'selecting an applicant does not invent a reason')
+        await choose('Withdrawal reason for all selected players', 'Illness')
+        const before = observed.length
+        await click('button', 'Review withdrawal')
+        await text('Withdrawal before the draw: ' + withdrawn.name + ' · Illness')
+        await text('Confirming the withdrawal does not save the career or make the draw.')
+        assert.deepEqual(observed.slice(before).map(path=>path.split('/').at(-1)), ['preview'])
+        await click('button', 'Execute tournament command')
+        await text('S1 · W6 · Working Draft')
+        assert.deepEqual(observed.slice(before).map(path=>path.split('/').at(-1)), ['preview','execute'])
+        await save(6)
+        assert.deepEqual(observed.slice(before).map(path=>path.split('/').at(-1)), ['preview','execute','save'])
+        assert(!await expr(() => document.body.innerText.includes('Record a withdrawal before the draw')))
+      }
       await execute('Draw from verified applications')
       await save(6)
       await advance(7)
@@ -353,9 +404,13 @@ try {
       await text('Saved ranking')
       await text('Played matches: 6')
     }
-    if (phase.endsWith('reopen')) {
+    if (phase === 'tour-auto-entry-reopen') {
       await click('button', 'Open internal Edition Drafts')
       await text(note + ' · Saved')
+      assert.deepEqual(observed, [])
+    }
+    if (phase === 'tour-auto-withdraw-reopen') {
+      assert(!await expr(() => document.body.innerText.includes('Record a withdrawal before the draw')))
       assert.deepEqual(observed, [])
     }
   } else if (['tour-campaign', 'tour-campaign-reopen', 'tour-calendar', 'tour-calendar-reopen'].includes(phase)) {
@@ -687,6 +742,7 @@ try {
       ?? [...document.querySelectorAll('h2,h3,h4')].find(p => /^Next slot [1-9]/.test(p.textContent))?.textContent,
   }))
   assert.match(result.exact_path, /^\/admin\/gen2\/run-[a-f0-9]+\/(?:branch|fork|manual-branch)-[a-f0-9]+$/)
+  if (withdrawn) result.withdrawn = withdrawn.player_id
   assert(result.saved && (result.result || ['manual-recover','tour-auto-entry-defer'].includes(phase)))
   console.log(JSON.stringify({...result, writes: observed.length}))
 } finally {

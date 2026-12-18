@@ -483,7 +483,7 @@ def pair_review_blocker(runtime):
 
 def _draw_participants(binding):
     inputs = binding.draw_input
-    return {*inputs.direct_main_player_ids, *inputs.qualification_player_ids}
+    return {*inputs.direct_main_player_ids, *inputs.qualification_player_ids, *inputs.wild_card_player_ids}
 
 
 def _verify_pair_approval_source(runtime, group, authority, selected, matched_source, owners, bases):
@@ -606,20 +606,21 @@ def _authorities(runtime, pilot, *, promotion_source=None, linked=False):
 
 def verify_live_sources(runtime, pilot, chain):
     """Check signed bindings against the same immutable owner/package."""
+    from beta_engine.experiment_gen2 import native_entry_portfolio
     from beta_engine.experiment_gen2.edition_promotion import linked_draft, source_for, verify_scheduled
 
     source = source_for(runtime, pilot)
     current_draft = linked_draft(runtime, source=source)
     group_evidence = {}
-    for authority in _authorities(runtime, pilot, promotion_source=source, linked=current_draft is not None):
+    portfolio_rankings = None
+    authorities = _authorities(runtime, pilot, promotion_source=source, linked=current_draft is not None)
+    for authority in authorities:
         if authority.draft_promotion is not None:
             verify_scheduled(runtime, authority, source=source, current_draft=current_draft, chain=chain)
         elif current_draft is not None and current_draft.edition_id == authority.edition.edition_id:
             raise G2IntegrityError("Linked native Edition is missing its Saved scheduling proof")
         binding = authority.canonical_binding
         if binding is None or binding.schema_version not in NATIVE_QMAIN_BINDINGS:
-            from beta_engine.experiment_gen2 import native_entry_portfolio
-
             if isinstance(pilot, native_entry_portfolio.EntryPortfolio):
                 native_entry_portfolio.verify_planned(runtime, pilot, authority)
             elif isinstance(pilot, QMAIN_COMPOSITIONS):
@@ -652,10 +653,18 @@ def verify_live_sources(runtime, pilot, chain):
             raise G2IntegrityError("Synthetic Q/Main adoption lacks its authenticated review receipt")
         request = receipt.request.get("command")
         selected = _draw_participants(binding)
-        from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
+        from beta_engine.experiment_gen2 import native_auto_entry
 
         if isinstance(spec, native_entry_portfolio.PortfolioEdition):
-            native_entry_portfolio.verify_draw(runtime, pilot, spec, binding, receipt)
+            if portfolio_rankings is None:
+                drawn = {a.edition.edition_id for a in authorities if a.canonical_binding is not None}
+                portfolio_rankings = runtime.rankings_at(
+                    entry.dates()["ranking_publication_week"].ordinal
+                    for entry in pilot.editions if entry.edition_id in drawn
+                )
+            native_entry_portfolio.verify_draw(
+                runtime, pilot, spec, binding, receipt, verified_rankings=portfolio_rankings,
+            )
             continue
         if isinstance(spec, native_auto_entry.AutoQMainSpec):
             native_auto_entry.verify_draw_receipt(runtime, spec, binding, receipt, selected)
@@ -774,16 +783,17 @@ def build_field(spec, ranking, applications):
             main_entrant_count=shape.main_entrants,
             qualification_draw_size=shape.qualification_entrants,
             qualifier_spots=shape.qualifier_spots,
+            wild_card_slots=getattr(spec, "wild_card_slots", 0),
         ),
     )
 
 
-def bind_draw(runtime, spec, command, ranking, field):
+def bind_draw(runtime, spec, command, ranking, field, *, wild_card_authority=None):
     schedule, shape = spec.schedule(), spec.shape
     inputs = TournamentDrawInputAuthorityBuilder.build(
         authority=ranking, field=field, field_sequence=1, command_id=command.command_id,
         draw_seed=spec.seed, schema_version=shape.draw_input_schema,
-        main_seed_count=shape.standard_main_seeds, qualification_seed_count=None,
+        main_seed_count=shape.standard_main_seeds, qualification_seed_count=None, wild_card_authority=wild_card_authority,
     )
     draw = TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id=command.command_id)
     plan = freeze_knockout_feeder_plan(

@@ -268,6 +268,9 @@ def create_gen2_admin_app(database, run_id, branch_id):
             view["entry_portfolio"] = portfolio
         if attention := native_entry_portfolio.admin_commitment_attention(runtime):
             view["entry_commitment_attention"] = attention
+        # Only the owned Admin branch read exposes eligible withdrawal candidates.
+        if withdrawal := native_auto_entry.withdrawal_options(runtime):
+            view["pre_draw_withdrawal_options"] = withdrawal
         if entry_result := native_auto_entry.draw_outcome(runtime):
             view["auto_entry_result"] = entry_result
         # The shared inspector only compares sporting projections. An
@@ -281,6 +284,10 @@ def create_gen2_admin_app(database, run_id, branch_id):
 
             if promotion := tour_inspection(runtime):
                 view["draft_promotion"] = promotion
+        from beta_engine.experiment_gen2.native_draft_recovery_status import admin_draft_recovery_status
+
+        if recovered := admin_draft_recovery_status(runtime, view):
+            view["draft_recovery"] = recovered
         return view
 
     def check_position(request):

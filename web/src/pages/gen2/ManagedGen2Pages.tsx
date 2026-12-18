@@ -17,6 +17,7 @@ import {
 } from './ManagedCalendarPlan'
 import { ManagedManualCareer } from './ManagedManualCareer'
 import { ManagedTourCareer } from './ManagedTourCareer'
+import { managedViewerEntryPage } from './managedViewerRoute'
 import { useManagedOperation } from './managedOperation'
 import {clearPendingManagedCreation, readPendingManagedCreation, storePendingManagedCreation} from './managedCreationRecovery'
 
@@ -31,11 +32,14 @@ export function ManagedGen2EntryLink(): JSX.Element | null {
     ? <p><Link to={managedPage}>{cs ? 'Kariéry Gen II (experiment)' : 'Gen II careers (experimental)'}</Link></p> : null
 }
 
-function RunRow({ run, cs }: { run: ManagedRun; cs: boolean }): JSX.Element {
+function RunRow({ run, cs, viewer }: { run: ManagedRun; cs: boolean; viewer: boolean }): JSX.Element {
   return <li>
     {run.display_name}{' '}
     {run.status === 'ready' && run.branch_id
-      ? <Link to={managedBranchPage(run.run_id, run.branch_id)}>{cs ? 'Otevřít' : 'Open'} {run.display_name}</Link>
+      ? <><Link to={managedBranchPage(run.run_id, run.branch_id)}>{cs ? 'Otevřít' : 'Open'} {run.display_name}</Link>
+        {viewer && <> · <Link to={managedViewerEntryPage(run.run_id)}>
+          {cs ? 'Zveřejněné přihlášky' : 'Published entries'} ({run.display_name})
+        </Link></>}</>
       : <span>{cs ? 'Vytváření není dokončeno' : 'Creation is not complete'}</span>}
   </li>
 }
@@ -230,7 +234,10 @@ export function ManagedGen2CatalogPage(): JSX.Element {
         {runs.isError && <p role="alert">{cs ? 'Seznam kariér není dostupný' : 'Career list is unavailable'}: {runs.error.message}</p>}
         {runs.isSuccess && (runs.data.length === 0
           ? <p>{cs ? 'Žádné nativní kariéry.' : 'No native careers.'}</p>
-          : <ul>{runs.data.map(run => <RunRow key={run.run_id} run={run} cs={cs} />)}</ul>)}
+          : <ul>{runs.data.map(run => <RunRow key={run.run_id} run={run} cs={cs} viewer={
+            run.profile_id === managedPortfolioProfileId || capability.data?.profiles.some(
+              profile => profile.id === run.profile_id && profile.kind === 'tour' && !!profile.entryPortfolio) === true
+          } />)}</ul>)}
       </SectionCard>
     </>}
   </section>
@@ -310,6 +317,7 @@ export function ManagedGen2CareerPage(): JSX.Element {
     {career?.branch_id && nativeBranchId && mayOpen && profile?.kind === 'tour'
       && <ManagedTourCareer key={JSON.stringify([career.run_id,nativeBranchId,profile.id])}
         run={career.run_id} branch={nativeBranchId} profile={profile}
+        openingStatus={capability.data?.tour_opening_status === true}
         directory={directory.isSuccess ? directory.data : undefined}
         onBranchesChanged={next => cache.setQueryData(managedBranchesKey(career.run_id),next)} />}
   </section>

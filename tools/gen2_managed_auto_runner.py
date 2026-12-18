@@ -12,25 +12,41 @@ import os
 import re
 import signal
 import stat
+import sys
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+if __package__:
+    from .gen2_auto_saved_receipt import (
+        publish_receipt,
+        read_receipt,
+        read_receipt_for_position,
+    )
+else:
+    from gen2_auto_saved_receipt import (
+        publish_receipt,
+        read_receipt,
+        read_receipt_for_position,
+    )
+
 SNAPSHOT = "X-Gen2-Managed-Snapshot"
 TOKEN = re.compile(r"[0-9a-f]{64}")
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]{1,128}")
 ENTRY_SCHEMA = "native_qmain_auto_entry.v1"
 PORTFOLIO_SCHEMA = "native_entry_portfolio_slot.v1"
-PORTFOLIO_POLICY_SCHEMA = "native_entry_portfolio_slot.v2"
+PORTFOLIO_POLICY_SCHEMAS = ("native_entry_portfolio_slot.v2",)
 ENTRY_STAGES = {"announce", "main", "qualification", "draw"}
 # Expose known explanations as stable codes. Never echo arbitrary backend
 # messages, exception strings, path names, player data, or response bodies.
 HTTP_DETAIL = {
     "Refresh the current Saved/Draft position": "stale_managed_snapshot",
     "The verified career could not be opened": "verified_career_unavailable",
+    "Working Draft recovery requires review before writing": "working_draft_recovery_requires_review",
     "The Working Draft changed; inspect it again": "stale_working_draft",
     "Source HEAD or sporting/Tour input changed; Save and review again": "stale_sporting_position",
     "Entry Portfolio needs the exact next clean Saved slot": "entry_slot_not_ready",
@@ -74,12 +90,18 @@ class Policy:
     execute_reviewed: bool = False
     confirm_results: bool = False
     expected_position: str | None = None
+    expected_receipt_ordinal: int | None = None
 
     def __post_init__(self):
         if not IDENTIFIER.fullmatch(self.expected_head):
             raise ValueError("Invalid expected Saved revision")
         if self.expected_position is not None and not TOKEN.fullmatch(self.expected_position):
             raise ValueError("Invalid expected Saved position")
+        if self.expected_receipt_ordinal is not None and (
+            self.expected_position is None or type(self.expected_receipt_ordinal) is not int
+            or self.expected_receipt_ordinal < 0
+        ):
+            raise ValueError("Invalid expected Saved receipt ordinal")
         if not 0 <= self.target_ordinal or not 1 <= self.max_steps <= 1000:
             raise ValueError("Use a nonnegative target ordinal and 1–1000 steps")
         if not 0 <= self.seed <= 2**53 - 1:
@@ -174,12 +196,27 @@ def safe_blockers(values):
     return list(dict.fromkeys(result))
 
 
-class Control:
-    """Cooperative stop: never throw from a signal handler mid write."""
+def parse_deadline(value):
+    """Treat the operator's timestamp as an explicit instant, never local time."""
+    try:
+        deadline = datetime.fromisoformat(value)
+        if deadline.utcoffset() is None:
+            raise ValueError("Missing UTC offset")
+        return deadline.astimezone(UTC)
+    except (ValueError, OverflowError) as exc:
+        raise argparse.ArgumentTypeError("Use an ISO timestamp with an explicit UTC offset") from exc
 
-    def __init__(self, path=None):
+
+class Control:
+    """Cooperative stop: never interrupt an in-flight signed write."""
+
+    MAX_MARKER_BYTES = 16
+
+    def __init__(self, path=None, *, deadline=None, now=lambda: datetime.now(UTC)):
         self.path = path
         self.requested = None
+        self.deadline = deadline
+        self.now = now
 
     def signal(self, signum, _frame):
         if signum == signal.SIGTERM:
@@ -188,14 +225,23 @@ class Control:
             self.requested = "pause"
 
     def __call__(self):
-        if self.requested == "stop" or self.path is None:
+        if self.requested == "stop":
+            return "stop"
+        if self.deadline is not None and self.now() >= self.deadline:
+            return "deadline"
+        if self.path is None:
             return self.requested
         try:
             descriptor = os.open(self.path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
             with os.fdopen(descriptor, "rb") as stream:
                 if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
                     raise Stop("control_file_invalid")
-                value = stream.read(16).strip()
+                # A bounded read must detect overflow, not accept a prefix
+                # as the whole file (even a whitespace-only prefix).
+                raw = stream.read(self.MAX_MARKER_BYTES + 1)
+                if len(raw) > self.MAX_MARKER_BYTES:
+                    raise Stop("control_file_invalid")
+                value = raw.strip()
         except FileNotFoundError:
             return self.requested
         except OSError as exc:
@@ -213,6 +259,8 @@ def check_control(control):
     requested = control()
     if requested == "stop":
         raise Stop("stopped")
+    if requested == "deadline":
+        raise Stop("deadline_reached")
     if requested == "pause":
         raise Stop("paused")
 
@@ -237,7 +285,7 @@ def package_entry(pending, ordinal):
         else:
             raise Stop("unknown_entry_stage")
         schema = supplied.get("schema_version")
-        if schema != PORTFOLIO_SCHEMA and (schema != PORTFOLIO_POLICY_SCHEMA or stage != "decide"):
+        if schema != PORTFOLIO_SCHEMA and (schema not in PORTFOLIO_POLICY_SCHEMAS or stage != "decide"):
             raise Stop("unknown_entry_stage")
         data = {"schema_version": schema, "stage": stage, "ordinal": slot, "edition_id": target}
         if command_id != expected_id or supplied != data:
@@ -297,7 +345,33 @@ def underfilled_editions(view):
             if entry["draw_outcome"] == "insufficient_applications"]
 
 
-def run(tour, policy, *, control=lambda: None):
+def require_clean_saved_view(view):
+    recovery = view.get("draft_recovery")
+    if recovery is not None:
+        if (not isinstance(recovery, dict) or recovery.get("schema_version") != "gen2_admin_draft_recovery.v1"
+                or recovery.get("saved_head_revision_id") != view["saved_head_revision_id"]
+                or type(recovery.get("entries")) is not int or recovery["entries"] < 1
+                or recovery.get("status") not in {"verified_working_draft", "journal_requires_review"}):
+            raise Stop("unexpected_response")
+        if recovery["status"] == "journal_requires_review":
+            raise Stop("working_draft_recovery_requires_review")
+        if view["saved"] is not False:
+            raise Stop("unexpected_response")
+    if view["saved"] is not True:
+        raise Stop("working_draft_requires_review")
+
+
+def clean_progress_event(report):
+    """Report only a confirmed clean position, never a draft or command token."""
+    return {
+        "schema_version": "managed-auto-progress.v1",
+        "event": "clean_saved_position",
+        **{key: report[key] for key in ("run_id", "branch_id", "saved_head", "saved_position", "ordinal")},
+        "signed_steps": len(report["steps"]),
+    }
+
+
+def run(tour, policy, *, control=lambda: None, checkpoint=None, progress=None):
     report = {"run_id": tour.run_id, "branch_id": tour.branch_id, "saved_head": policy.expected_head,
               "steps": [], "ordinal": None, "saved_position": None, "target_ordinal": policy.target_ordinal,
               "seed": policy.seed}
@@ -311,11 +385,11 @@ def run(tour, policy, *, control=lambda: None):
                 raise Stop("response_identity_changed")
             if view["saved_head_revision_id"] != report["saved_head"]:
                 raise Stop("saved_head_changed", observed_head=view["saved_head_revision_id"])
-            if view["saved"] is not True:
-                raise Stop("working_draft_requires_review")
+            require_clean_saved_view(view)
             ordinal, last_week, horizon = position(view)
             current_position = stable_saved_position(view)
-            if first and policy.expected_position not in (None, current_position):
+            if first and (policy.expected_position not in (None, current_position)
+                          or policy.expected_receipt_ordinal not in (None, ordinal)):
                 raise Stop("saved_position_mismatch")
             first = False
             if saved_view is not None and any(view[key] != saved_view[key]
@@ -323,6 +397,19 @@ def run(tour, policy, *, control=lambda: None):
                 raise Stop("saved_position_changed", requires_inspection=True)
             in_flight = None
             report.update(ordinal=ordinal, saved_position=current_position)
+            if checkpoint is not None:
+                try:
+                    checkpoint(report)
+                except (OSError, ValueError):
+                    raise Stop("clean_receipt_not_persisted") from None
+            if progress is not None:
+                try:
+                    progress(clean_progress_event(report))
+                except OSError:
+                    # No authorization to continue an explicitly monitored
+                    # run after losing its progress channel. This point is
+                    # already a confirmed Saved position; no retry is needed.
+                    raise Stop("progress_stream_unavailable") from None
             if policy.target_ordinal >= horizon:
                 raise Stop("target_outside_calendar")
             if ordinal >= policy.target_ordinal:
@@ -383,34 +470,92 @@ def run(tour, policy, *, control=lambda: None):
         return {**report, "reason": "unexpected_response"}
 
 
+def verified_persisted_receipt(tour, directory, seed):
+    """Match the actual live clean position, never a file's date or alleged priority."""
+    view, _ = tour.request()
+    if (view["run_id"], view["branch_id"]) != (tour.run_id, tour.branch_id):
+        raise Stop("response_identity_changed")
+    require_clean_saved_view(view)
+    fingerprint = stable_saved_position(view)
+    receipt = read_receipt_for_position(directory, fingerprint)
+    if (receipt["run_id"], receipt["branch_id"], receipt["seed"], receipt["saved_head"], receipt["ordinal"]) != (
+        tour.run_id, tour.branch_id, seed, view["saved_head_revision_id"], position(view)[0],
+    ):
+        raise Stop("saved_position_mismatch")
+    return receipt
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("origin")
     parser.add_argument("run_id")
     parser.add_argument("branch_id")
-    parser.add_argument("--expected-head", required=True)
+    starting = parser.add_mutually_exclusive_group(required=True)
+    starting.add_argument("--expected-head")
+    starting.add_argument("--resume-checkpoint", type=Path, help="Revalidate this previously verified clean Saved receipt")
+    starting.add_argument("--resume-persisted", action="store_true", help="Find a persisted receipt at the exact live clean position")
     parser.add_argument("--expected-position", help="Exact stable Saved position from the previous report")
-    parser.add_argument("--control-file", type=Path, help="Optional text file containing pause or stop")
+    parser.add_argument("--checkpoint-dir", type=Path, help="Existing private directory for durable clean Saved receipts")
+    parser.add_argument("--control-file", type=Path, help="Optional file (up to 16 bytes) containing pause or stop")
+    parser.add_argument("--progress-jsonl", action="store_true",
+                        help="Stream verified clean positions as JSON Lines to local stderr")
+    parser.add_argument("--stop-at", type=parse_deadline, help="ISO timestamp with UTC offset; finish only an in-flight write")
     parser.add_argument("--target-ordinal", required=True, type=int, help="Zero-based Run week; stop before its actions")
     parser.add_argument("--max-steps", required=True, type=int, help="Maximum signed writes (Save after each command)")
     parser.add_argument("--seed", required=True, type=int)
     parser.add_argument("--execute-reviewed", action="store_true")
     parser.add_argument("--confirm-results", action="store_true")
     args = parser.parse_args()
-    control = Control(args.control_file)
+    try:
+        tour = ManagedTour(args.origin, args.run_id, args.branch_id)
+    except ValueError as exc:
+        parser.error(str(exc))
+    expected_head, expected_position = args.expected_head, args.expected_position
+    expected_receipt_ordinal = None
+    if args.resume_persisted:
+        if args.checkpoint_dir is None or expected_position is not None:
+            parser.error("--resume-persisted requires --checkpoint-dir and no explicit --expected-position")
+        try:
+            active = verified_persisted_receipt(tour, args.checkpoint_dir, args.seed)
+        except Stop as stop:
+            print(json.dumps({"reason": stop.reason, **stop.details, "steps": [], "saved_position": None}))
+            return 2
+        except (OSError, KeyError, TypeError, ValueError):
+            print(json.dumps({"reason": "live_saved_receipt_unavailable", "steps": [], "saved_position": None}))
+            return 2
+        expected_head, expected_position = active["saved_head"], active["saved_position"]
+    if args.resume_checkpoint is not None:
+        if expected_position is not None:
+            parser.error("--resume-checkpoint already supplies an expected position")
+        try:
+            receipt = read_receipt(args.resume_checkpoint)
+        except (OSError, ValueError):
+            parser.error("Cannot load the exact private clean Saved receipt")
+        if (receipt["run_id"], receipt["branch_id"], receipt["seed"]) != (args.run_id, args.branch_id, args.seed):
+            parser.error("Receipt does not match the explicit Run, Branch and seed")
+        expected_head, expected_position = receipt["saved_head"], receipt["saved_position"]
+        expected_receipt_ordinal = receipt["ordinal"]
+    checkpoint = None if args.checkpoint_dir is None else lambda value: publish_receipt(args.checkpoint_dir, value)
+    def print_progress(value):
+        print(json.dumps(value, separators=(",", ":"), sort_keys=True), file=sys.stderr, flush=True)
+
+    progress = print_progress if args.progress_jsonl else None
+    control = Control(args.control_file, deadline=args.stop_at)
     old_int = signal.signal(signal.SIGINT, control.signal)
     old_term = signal.signal(signal.SIGTERM, control.signal)
     try:
-        result = run(ManagedTour(args.origin, args.run_id, args.branch_id), Policy(
-            args.expected_head, args.target_ordinal, args.max_steps, args.seed,
-            args.execute_reviewed, args.confirm_results, args.expected_position), control=control)
+        result = run(tour, Policy(
+            expected_head, args.target_ordinal, args.max_steps, args.seed,
+            args.execute_reviewed, args.confirm_results, expected_position,
+            expected_receipt_ordinal=expected_receipt_ordinal), control=control,
+            checkpoint=checkpoint, progress=progress)
     except ValueError as exc:
         parser.error(str(exc))
     finally:
         signal.signal(signal.SIGINT, old_int)
         signal.signal(signal.SIGTERM, old_term)
     print(json.dumps(result, indent=2))
-    return 0 if result["reason"] in {"target_reached", "step_budget", "paused", "stopped"} else 2
+    return 0 if result["reason"] in {"target_reached", "step_budget", "paused", "stopped", "deadline_reached"} else 2
 
 
 if __name__ == "__main__":

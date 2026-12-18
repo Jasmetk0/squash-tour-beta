@@ -307,6 +307,67 @@ def _rows(runtime, spec, stage, snapshot):
     return rows
 
 
+def _frozen_draw_field(rt, spec, state, life, snapshot, main):
+    q = _rows(rt, spec, "qualification", snapshot)
+    eligible = {identity.player_id for identity, _ in _eligible(rt, life, spec.source_event())}
+    apps = field_applications(tuple(row for row in (*main, *q) if row.player_id in eligible))
+    ranking = TournamentRankingSnapshotAuthority(
+        schema_version="tournament_ranking_snapshot_authority.v2",
+        run_id=state.run_id, branch_id=state.branch_id, event_id=spec.edition_id,
+        ranking_week=spec.dates()["ranking_publication_week"], ranking_snapshot=snapshot,
+        adopted_by_command_id=command_id(spec, "draw"),
+    )
+    return native_qmain.build_field(spec, ranking, apps), ranking, apps
+
+
+def withdrawal_options(runtime):
+    """Only Managed Admin candidates, from the same exact field used by Preview."""
+    spec = runtime.native_qmain
+    if (
+        not isinstance(spec, AutoQMainSpec) or runtime.pending or runtime.state != runtime.signed
+        or runtime.state.week != spec.draw_week
+        or _receipt(runtime, spec, "draw") or _receipt(runtime, spec, withdrawals.STAGE)
+    ):
+        return None
+    state = runtime.signed
+    from beta_engine.experiment_gen2.edition_promotion import _announced
+
+    _signed(runtime, spec, "announce")
+    if not _announced(state, spec):
+        raise G2IntegrityError("Pre-draw options lack the actual Saved public announcement")
+    life, _ = runtime._native_inputs()
+    if (
+        not life.policy.requires_turn_pro or life.week != state.week
+        or (life.run_id, life.branch_id, life.fingerprint) != (state.run_id, state.branch_id, state.lifecycle_fingerprint)
+    ):
+        raise G2IntegrityError("Pre-draw options lack the exact owned lifecycle")
+    publication = spec.dates()["ranking_publication_week"]
+    snapshot = runtime.ranking_at(publication.ordinal)
+    if snapshot is None or (snapshot.week.season_index, snapshot.week.week) != (publication.season_index, publication.week):
+        raise G2IntegrityError("Pre-draw options lack the exact Main-close ranking")
+    main = _rows(runtime, spec, "main", snapshot)
+    field, _, _ = _frozen_draw_field(runtime, spec, state, life, snapshot, main)
+    candidates = [
+        {"player_id": pid, "field": lane}
+        for lane, ids in (
+            ("main", field.direct_main_player_ids),
+            ("qualification", field.qualification_player_ids),
+            ("reserve", field.below_qualification_cut_player_ids),
+        )
+        for pid in ids
+    ]
+    if not candidates:
+        return None
+    return {
+        "schema_version": "native_pre_draw_withdrawal_options.v1",
+        "edition_id": spec.edition_id,
+        "command_id": command_id(spec, withdrawals.STAGE),
+        "saved_revision_id": runtime.head_id,
+        "week": state.week.model_dump(mode="json"),
+        "candidates": candidates,
+    }
+
+
 class AutoEntryService(CalendarTourService):
     def __init__(self, runtime):
         super().__init__(None)
@@ -364,16 +425,7 @@ class AutoEntryService(CalendarTourService):
         if stage == "qualification":
             payload = _applications(rt, spec, life, stage, {row.player_id for row in main})
             return state, {**result, "entry": {**info, **payload}}
-        q = _rows(rt, spec, "qualification", snapshot)
-        eligible = {identity.player_id for identity, _ in _eligible(rt, life, spec.source_event())}
-        apps = field_applications(tuple(row for row in (*main, *q) if row.player_id in eligible))
-        ranking = TournamentRankingSnapshotAuthority(
-            schema_version="tournament_ranking_snapshot_authority.v2",
-            run_id=state.run_id, branch_id=state.branch_id, event_id=spec.edition_id,
-            ranking_week=spec.dates()["ranking_publication_week"], ranking_snapshot=snapshot,
-            adopted_by_command_id=command_id(spec, "draw"),
-        )
-        field = native_qmain.build_field(spec, ranking, apps)
+        field, ranking, apps = _frozen_draw_field(rt, spec, state, life, snapshot, main)
         if is_withdrawal:
             repaired = withdrawals.repair(intent, ranking=ranking, applications=apps, initial=field)
             proof = withdrawals.record(command, spec, field, repaired)

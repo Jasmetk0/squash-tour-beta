@@ -2246,6 +2246,44 @@ class FaxW1CompletionRuntime(FaxW1PilotRuntime):
         return L5Runtime.save(self, revision_id, kind=FAX_W1_COMPLETION_SAVE)
 
 
+
+class FaxW2PublicationRuntime(FaxW1CompletionRuntime):
+    """Separate terminal publication mode. This is not a W2 play runtime."""
+
+    @classmethod
+    def open(cls, store, run_id, branch_id, *, expected_head):
+        from beta_engine.experiment_gen2.l5audit import _open_verified_fax_w1_pilot
+
+        return _open_verified_fax_w1_pilot(
+            store, run_id, branch_id, expected_head, completion=True, publication=True,
+        )
+
+    def _pilot_command(self, command):
+        from beta_engine.experiment_gen2.fax_w2_publication import SOURCE_SEQUENCE, require_publication_command
+
+        if self._replay and self.header["sequence"] < SOURCE_SEQUENCE:
+            return super()._pilot_command(command)
+        self._check_head()
+        if not self._replay:
+            self._reject_existing_pilot_draft()
+        if command.expected_saved_head != self.head_id:
+            raise G2ConflictError("Experimental publication command has a stale Saved head")
+        require_publication_command(self, command)
+
+    def _require_single_pilot_step(self):
+        from beta_engine.experiment_gen2.fax_w2_publication import SOURCE_SEQUENCE, require_publication_successor
+
+        if self._replay and self.header["sequence"] < SOURCE_SEQUENCE:
+            return super()._require_single_pilot_step()
+        require_publication_successor(self)
+
+    def save(self, revision_id):
+        from beta_engine.experiment_gen2.l5store import FAX_W2_PUBLICATION_SAVE
+
+        self._require_single_pilot_step()
+        return L5Runtime.save(self, revision_id, kind=FAX_W2_PUBLICATION_SAVE)
+
+
 class _StartingFrame(NamedTuple):
     top: dict[str, str | None]
     components: dict[str, str]

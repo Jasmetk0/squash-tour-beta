@@ -207,7 +207,7 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_an
             "started_at": chain[0][0], "anchor": reason}
 
 
-def _check_fax_pilot_blobs(store, header):
+def _check_fax_pilot_blobs(store, header, *, publication=False):
     """Read every reachable physical blob; a matching metadata digest alone is insufficient."""
     from beta_engine.experiment_gen2.l2 import HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 
@@ -215,8 +215,15 @@ def _check_fax_pilot_blobs(store, header):
         if digest is not None:
             store.get_blob(digest)
     summary = store.get_json(header["summary"])
-    if any(item["base"] or item["pages"] or item["tail"] for item in summary["closed"].values()):
-        raise G2IntegrityError("Experimental W1 cannot gain closed history")
+    for name, item in summary["closed"].items():
+        if not (item["base"] or item["pages"] or item["tail"]):
+            continue
+        if not publication:
+            raise G2IntegrityError("Experimental W1 cannot gain closed history")
+        closed = ClosedSeq(name, item["base"], item["pages"], item["tail"])
+        closed.load(store)
+        for digest in closed.element_digests(store):
+            store.get_blob(digest)
     for name, digest in header["components"].items():
         if name not in (TOUR_KEY, CP_KEY, LIFECYCLE_KEY, HEALTH_KEY):
             store.get_blob(digest)
@@ -226,13 +233,15 @@ def _check_fax_pilot_blobs(store, header):
             if key in manifest:
                 store.get_blob(manifest[key])
         for part in manifest["seqs"].values():
-            if part["base"]:
+            if part["base"] and not publication:
                 raise G2IntegrityError("Experimental W1 cannot gain a closed window")
             for item in part["window"]:
                 store.get_blob(item)
 
 
-def _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head, *, completion=False):
+def _open_verified_fax_w1_pilot(
+    store, run_id, branch_id, expected_head, *, completion=False, publication=False,
+):
     """Replay the actual current pointer from its stage-nine authority, without an anchor."""
     from beta_engine.experiment_gen2.fax_neutral_setup import (
         _audit_setup_prefix,
@@ -243,15 +252,19 @@ def _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head, *, comp
         FAX_W1_COMPLETION_MAX_SEQUENCE,
         FAX_W1_COMPLETION_SAVE,
         FAX_W1_PILOT_SAVE,
+        FAX_W2_PUBLICATION_SAVE,
     )
     from beta_engine.experiment_gen2.ledger import G2ConflictError
     from beta_engine.experiment_gen2.runtime_l5 import (
         TOUR_SUMMARY,
         FaxW1CompletionRuntime,
         FaxW1PilotRuntime,
+        FaxW2PublicationRuntime,
     )
 
     def required_kind(sequence):
+        if publication and sequence == 22:
+            return FAX_W2_PUBLICATION_SAVE
         return FAX_W1_PILOT_SAVE if sequence <= 12 else FAX_W1_COMPLETION_SAVE
 
     _require_pinned_head(expected_head)
@@ -262,21 +275,30 @@ def _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head, *, comp
     rt = None
     try:
         chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
-        permitted = (
-            12 <= len(chain) <= FAX_W1_COMPLETION_MAX_SEQUENCE
-            if completion else 9 <= len(chain) <= 12
-        )
+        if publication:
+            permitted = len(chain) in (21, 22)
+        elif completion:
+            permitted = 12 <= len(chain) <= FAX_W1_COMPLETION_MAX_SEQUENCE
+        else:
+            permitted = 9 <= len(chain) <= 12
         if (
             not permitted
             or chain[-9][2]["kind"] != FAX_SETUP_OPENING_FRAME
             or any(h["kind"] != required_kind(h["sequence"]) for _, _, h in chain[:-9])
         ):
+            if publication:
+                raise G2IntegrityError("Experimental publication requires the exact completed W1 lineage")
             raise G2IntegrityError("Experimental W1 requires an authenticated stage-nine opening and bounded Saves")
         if store.db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (branch_id,)).fetchone():
             raise G2ConflictError("Experimental W1 refuses a Working Draft tail")
         _audit_setup_prefix(store, run_id, branch_id, chain[-9:])
-        runtime_type = FaxW1CompletionRuntime if completion else FaxW1PilotRuntime
+        runtime_type = (
+            FaxW2PublicationRuntime if publication else
+            FaxW1CompletionRuntime if completion else FaxW1PilotRuntime
+        )
         rt = runtime_type(store, run_id, branch_id)
+        if publication and not rt.k27_enabled:
+            raise G2IntegrityError("Experimental publication requires the configured K-27 L5 profile")
         rt._native_writer = None
         rt._replay = True
         rt._bind_opening(chain[-9])
@@ -302,8 +324,18 @@ def _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head, *, comp
             }:
                 raise G2IntegrityError("Experimental W1 Saved header differs from the computed revision")
             rt.replay_check(header, root)
-            _check_fax_pilot_blobs(store, header)
+            _check_fax_pilot_blobs(store, header, publication=kind == FAX_W2_PUBLICATION_SAVE)
             audit_checkpoint(store, run_id, rid, root)
+            if kind == FAX_W2_PUBLICATION_SAVE:
+                from beta_engine.experiment_gen2 import k27
+
+                k27.audit_history(rt)
+        if publication and rt.header["sequence"] == 21:
+            from beta_engine.experiment_gen2.fax_w2_publication import (
+                _require_terminal_pair,
+            )
+
+            _require_terminal_pair(rt)
         store.db.execute("ROLLBACK")  # End the read snapshot; no ledger writes.
         rt._replay = False
         rt._check_head()  # A writer may have moved the pointer after the snapshot.
@@ -327,8 +359,15 @@ def audit_fax_w1_completion(store, run_id, branch_id, *, expected_head):
     return _audit_fax_w1(store, run_id, branch_id, expected_head, completion=True)
 
 
-def _audit_fax_w1(store, run_id, branch_id, expected_head, *, completion):
-    rt = _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head, completion=completion)
+def audit_fax_w2_publication(store, run_id, branch_id, *, expected_head):
+    """Complete dedicated replay including the optional single terminal W2 Save."""
+    return _audit_fax_w1(store, run_id, branch_id, expected_head, completion=True, publication=True)
+
+
+def _audit_fax_w1(store, run_id, branch_id, expected_head, *, completion, publication=False):
+    rt = _open_verified_fax_w1_pilot(
+        store, run_id, branch_id, expected_head, completion=completion, publication=publication,
+    )
     try:
         return {
             "started_at": rt._fax_review_heads[0][0],

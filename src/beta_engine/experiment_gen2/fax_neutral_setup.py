@@ -34,6 +34,7 @@ from beta_engine.domain.saved_run_package_component import (
 )
 from beta_engine.experiment_gen2.l5store import (
     FAX_SETUP_CREATION,
+    FAX_SETUP_FOUR_PRESTART_HISTORY,
     FAX_SETUP_FRESH_HEALTH,
     FAX_SETUP_PACKAGES,
     FAX_SETUP_POPULATION,
@@ -423,6 +424,15 @@ def prepare_prestart_review_fingerprint(tuning, timing_reviews):
     return digest_text(u_text(freeze_inputs(tuning, timing_reviews)))
 
 
+def prepare_four_edition_prestart_review_fingerprint(tuning, timing_reviews):
+    """Review the separately versioned exact stock four-Edition configuration."""
+    from beta_engine.experiment_gen2.fax_setup_prestart import (
+        freeze_four_edition_inputs,
+    )
+
+    return digest_text(u_text(freeze_four_edition_inputs(tuning, timing_reviews)))
+
+
 def _prestart_projection(
     origin, parent, population, packages, components, sources, inputs
 ):
@@ -433,14 +443,21 @@ def _prestart_projection(
     )
     receipt["population_step"] = population["steps"][0]
     receipt_digest = digest_text(u_text(receipt))
-    summary = {"phase": "reviewed_prestart_history_installed", "activation": _NO_PLAY}
+    following = "following_plan_fingerprint" in receipt
+    kind = FAX_SETUP_FOUR_PRESTART_HISTORY if following else FAX_SETUP_PRESTART_HISTORY
+    phase = (
+        "reviewed_four_edition_prestart_history_installed"
+        if following
+        else "reviewed_prestart_history_installed"
+    )
+    summary = {"phase": phase, "activation": _NO_PLAY}
     header = {
         **population,
         "revision_id": f"saved-revision-{receipt_digest[:32]}",
         "sequence": 5,
         "parent_revision_id": parent[0],
         "parent_root": parent[1],
-        "kind": FAX_SETUP_PRESTART_HISTORY,
+        "kind": kind,
         "components": {
             **population["components"],
             RUN_PACKAGE_COMPONENT_KEY: receipt[RUN_PACKAGE_COMPONENT_KEY],
@@ -448,7 +465,7 @@ def _prestart_projection(
         "steps": [receipt_digest],
         "summary": digest_text(u_text(summary)),
         "change_summary": {
-            "kind": FAX_SETUP_PRESTART_HISTORY,
+            "kind": kind,
             _ORIGIN: population["top"][_ORIGIN],
             "prestart_history": receipt_digest,
         },
@@ -470,7 +487,50 @@ def install_reviewed_prestart_history(
     from beta_engine.experiment_gen2.fax_setup_prestart import freeze_inputs
 
     _require_pinned_head(expected_head)
-    inputs = freeze_inputs(tuning, timing_reviews)
+    return _install_prestart_history(
+        store,
+        run_id,
+        branch_id,
+        expected_head,
+        freeze_inputs(tuning, timing_reviews),
+        expected_review_fingerprint,
+    )
+
+
+def install_reviewed_four_edition_prestart_history(
+    store,
+    *,
+    run_id,
+    branch_id,
+    expected_head,
+    tuning,
+    timing_reviews,
+    expected_review_fingerprint,
+):
+    """Save only the exact, separately reviewed stock four-Edition History."""
+    from beta_engine.experiment_gen2.fax_setup_prestart import (
+        freeze_four_edition_inputs,
+    )
+
+    return _install_prestart_history(
+        store,
+        run_id,
+        branch_id,
+        expected_head,
+        freeze_four_edition_inputs(tuning, timing_reviews),
+        expected_review_fingerprint,
+    )
+
+
+def _install_prestart_history(
+    store,
+    run_id,
+    branch_id,
+    expected_head,
+    inputs,
+    expected_review_fingerprint,
+):
+    _require_pinned_head(expected_head)
     if digest_text(u_text(inputs)) != expected_review_fingerprint:
         raise G2ConflictError("Reviewed FAX prestart configuration changed")
     before = audit_setup(store, run_id, branch_id, expected_head=expected_head)
@@ -583,6 +643,8 @@ def _reviewed_entry(store, run_id, branch_id, expected_head):
         raise G2ConflictError(
             "Reviewed FAX Entry requires the prestart History Saved child"
         )
+    if owned["phase"] != "reviewed_prestart_history_installed":
+        raise G2ConflictError("Four-Edition setup ends at reviewed History")
     history = store.read_header(run_id, *expected_head)
     package = _package_state(
         _json_blob(store, history["components"][RUN_PACKAGE_COMPONENT_KEY]),
@@ -1016,6 +1078,8 @@ def _audit_setup_prefix(store, run_id, branch_id, chain):
                     "Native FAX prestart History installation differs from replay"
                 )
         if len(chain) >= 6:
+            if history["kind"] == FAX_SETUP_FOUR_PRESTART_HISTORY:
+                raise G2IntegrityError("Four-Edition setup ends at reviewed History")
             entry_id, entry_root, entry = chain[-6]
             expected, summary, receipt, evidence = _entry_projection(
                 origin,

@@ -142,3 +142,21 @@ claim that the underlying repository/clock is ORM-free.
 18 focused tests passed, including SQLite persistence/remap/Restore and a
 real HTTP verification of application and resolved Wild Card proof, cold
 reopen and rejection after reference ownership or valid evidence differs.
+
+## Pure prestart Entry verdict planning
+
+After the existing storage adapter authenticates the exact Saved Calendar
+and confirms Saved/Live lifecycle parity, the same planner now resolves the
+frozen Entry batch without the stock ORM. The storage transaction, stale
+Preview rejection, audit edits, and identity/eligibility policy are unchanged.
+The planner itself does not authenticate a raw payload or write a Save.
+
+Read-only proof on the exact archived **FAX v4** signed L5 source: all seven
+historical slots, **3,536 complete serialized validation verdicts and 3,536
+submissions** from 1,000 opening players were rederived and exactly matched
+their signed originals. The audit pinned the current head/root, authenticated
+all 27 header links, used the original migration-root lifecycle, and left
+source bytes untouched. Wall 8.001 s; peak 212,292 KiB. No new match or Save,
+no v5 certification, no claimed speedup. Separately, 16 focused checks passed,
+including stock Preview/Commit/Save/cold reopen, stale CAS, rollback, and
+foreign owner/timing/lifecycle/source negatives.

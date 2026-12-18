@@ -51,6 +51,8 @@ FAX_SETUP_PRESTART_ENTRY = "g2_l5_fax_setup_prestart_entry"
 FAX_SETUP_FOUR_PRESTART_DRAW = "g2_l5_fax_setup_four_prestart_draw"
 FAX_SETUP_PRESTART_DRAW = "g2_l5_fax_setup_prestart_draw"
 FAX_SETUP_FRESH_HEALTH = "g2_l5_fax_setup_fresh_health"
+FAX_SETUP_FOUR_FRESH_HEALTH = "g2_l5_fax_setup_four_fresh_health"
+FAX_SETUP_FOUR_OPENING_FRAME = "g2_l5_fax_setup_four_opening_frame"
 FAX_SETUP_OPENING_FRAME = "g2_l5_fax_setup_opening_frame"
 FAX_W1_PILOT_SAVE = "g2_l5_fax_w1_pilot_save"
 FAX_W1_COMPLETION_SAVE = "g2_l5_fax_w1_completion_save"
@@ -62,6 +64,7 @@ FAX_SETUP_CHILDREN = (
     FAX_SETUP_SOURCES, FAX_SETUP_PACKAGES, FAX_SETUP_POPULATION, FAX_SETUP_PRESTART_HISTORY,
     FAX_SETUP_FOUR_PRESTART_HISTORY, FAX_SETUP_FOUR_PRESTART_ENTRY, FAX_SETUP_PRESTART_ENTRY, FAX_SETUP_FOUR_PRESTART_DRAW, FAX_SETUP_PRESTART_DRAW, FAX_SETUP_FRESH_HEALTH, FAX_SETUP_OPENING_FRAME, FAX_W1_PILOT_SAVE,
     FAX_W1_COMPLETION_SAVE, FAX_W2_PUBLICATION_SAVE,
+    FAX_SETUP_FOUR_FRESH_HEALTH, FAX_SETUP_FOUR_OPENING_FRAME,
 )
 ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION)
 NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA, FAX_SETUP_SCHEMA)
@@ -352,6 +355,25 @@ class L5Store:
             if (header["kind"] in FAX_SETUP_CHILDREN
                     and header.get("payload_schema_version") != FAX_SETUP_SCHEMA):
                 raise G2IntegrityError("Invalid native FAX source admission schema")
+            if header["kind"] == FAX_SETUP_FOUR_PRESTART_DRAW and (
+                header["sequence"] != 7 or len(header["steps"]) != 1
+                or (child is not None and child["kind"] != FAX_SETUP_FOUR_FRESH_HEALTH)
+            ):
+                raise G2IntegrityError("Four-Edition Draw requires its exact separate Health successor")
+            if header["kind"] == FAX_SETUP_FOUR_FRESH_HEALTH and (
+                header["sequence"] != 8 or len(header["steps"]) != 1
+                or (child is not None and child["kind"] != FAX_SETUP_FOUR_OPENING_FRAME)
+            ):
+                raise G2IntegrityError("Four-Edition Health requires its exact inert frame successor")
+            if header["kind"] == FAX_SETUP_FOUR_OPENING_FRAME and (
+                header["sequence"] != 9 or child is not None or len(header["steps"]) != 1
+            ):
+                raise G2IntegrityError("Four-Edition opening frame is terminal and inert")
+            if child is not None and (
+                (child["kind"] == FAX_SETUP_FOUR_FRESH_HEALTH and header["kind"] != FAX_SETUP_FOUR_PRESTART_DRAW)
+                or (child["kind"] == FAX_SETUP_FOUR_OPENING_FRAME and header["kind"] != FAX_SETUP_FOUR_FRESH_HEALTH)
+            ):
+                raise G2IntegrityError("Four-Edition opening requires its exact separate lineage")
             if header["kind"] == FAX_SETUP_OPENING_FRAME and (
                 header["sequence"] != 9
                 or (child is not None and child["kind"] != FAX_W1_PILOT_SAVE)

@@ -32,8 +32,14 @@ from beta_engine.domain.saved_run_package_component import (
     RUN_PACKAGE_COMPONENT_KEY,
     load_saved_run_package_state,
 )
+from beta_engine.experiment_gen2.fax_setup_four_opening import (
+    FOUR_FRAME_PHASE,
+    FOUR_HEALTH_PHASE,
+    reviewed_health_receipt,
+)
 from beta_engine.experiment_gen2.l5store import (
     FAX_SETUP_CREATION,
+    FAX_SETUP_FOUR_FRESH_HEALTH,
     FAX_SETUP_FOUR_PRESTART_DRAW,
     FAX_SETUP_FOUR_PRESTART_ENTRY,
     FAX_SETUP_FOUR_PRESTART_HISTORY,
@@ -995,24 +1001,31 @@ def _confirm_prestart_draw(
         return audit_setup(store, run_id, branch_id, expected_head=(head, root))
 
 
-def _health_projection(origin, parent, draw, population):
+def _health_projection(origin, parent, draw, population, *, four_draw_receipt=None):
     from beta_engine.experiment_gen2.fax_setup_health import HEALTH, prepare_health
 
     component, receipt = prepare_health(origin, parent, draw, population)
+    kind = FAX_SETUP_FRESH_HEALTH
+    phase = "fresh_opening_health_confirmed"
+    if draw["kind"] == FAX_SETUP_FOUR_PRESTART_DRAW:
+        receipt = reviewed_health_receipt(draw, four_draw_receipt, receipt)
+        kind, phase = FAX_SETUP_FOUR_FRESH_HEALTH, FOUR_HEALTH_PHASE
+    elif draw["kind"] != FAX_SETUP_PRESTART_DRAW or four_draw_receipt is not None:
+        raise G2IntegrityError("Fresh FAX Health requires its exact reviewed Draw mode")
     receipt_digest = digest_text(u_text(receipt))
-    summary = {"phase": "fresh_opening_health_confirmed", "activation": _NO_PLAY}
+    summary = {"phase": phase, "activation": _NO_PLAY}
     header = {
         **draw,
         "revision_id": f"saved-revision-{receipt_digest[:32]}",
         "sequence": 8,
         "parent_revision_id": parent[0],
         "parent_root": parent[1],
-        "kind": FAX_SETUP_FRESH_HEALTH,
+        "kind": kind,
         "components": {**draw["components"], HEALTH: receipt["review"][HEALTH]},
         "steps": [receipt_digest],
         "summary": digest_text(u_text(summary)),
         "change_summary": {
-            "kind": FAX_SETUP_FRESH_HEALTH,
+            "kind": kind,
             _ORIGIN: draw["top"][_ORIGIN],
             "fresh_opening_health": receipt_digest,
         },
@@ -1020,21 +1033,30 @@ def _health_projection(origin, parent, draw, population):
     return header, summary, receipt, component
 
 
-def _reviewed_health(store, run_id, branch_id, expected_head):
+def _reviewed_health(store, run_id, branch_id, expected_head, *, four=False):
     _require_pinned_head(expected_head)
     owned = audit_setup(store, run_id, branch_id, expected_head=expected_head)
     if owned["steps"] != 6:
         raise G2ConflictError(
             "Fresh FAX Health requires the reviewed prestart Draw Saved child"
         )
-    if owned["phase"] != "reviewed_prestart_draw_confirmed":
-        raise G2ConflictError("Four-Edition setup ends at reviewed prestart Draw")
+    phase = (
+        "reviewed_four_edition_prestart_draw_confirmed" if four
+        else "reviewed_prestart_draw_confirmed"
+    )
+    if owned["phase"] != phase:
+        if not four:
+            raise G2ConflictError("Four-Edition setup ends at reviewed prestart Draw in the pair endpoint")
+        raise G2ConflictError("Four-Edition Health requires the distinct four-Edition reviewed Draw")
     draw = store.read_header(run_id, *expected_head)
     population = {
         key: _json_blob(store, draw["components"][key])
         for key in ("initial_world", "player_lifecycle")
     }
-    return _health_projection(owned["origin"], expected_head, draw, population)
+    return _health_projection(
+        owned["origin"], expected_head, draw, population,
+        four_draw_receipt=_json_blob(store, draw["steps"][0]) if four else None,
+    )
 
 
 def preview_fresh_opening_health(store, *, run_id, branch_id, expected_head):
@@ -1052,11 +1074,33 @@ def confirm_fresh_opening_health(
     expected_review_fingerprint,
 ):
     """Atomically save the baseline only; this does not authorize sporting activation."""
+    return _confirm_health(
+        store, run_id, branch_id, expected_head, expected_review_fingerprint, four=False,
+    )
+
+
+def preview_reviewed_four_edition_fresh_health(store, *, run_id, branch_id, expected_head):
+    """Review only identity-only W1 Health for the exact four-Edition Draw."""
+    _, _, receipt, _ = _reviewed_health(store, run_id, branch_id, expected_head, four=True)
+    return {**receipt["review"], "review_fingerprint": receipt["review_fingerprint"]}
+
+
+def confirm_reviewed_four_edition_fresh_health(
+    store, *, run_id, branch_id, expected_head, expected_review_fingerprint,
+):
+    """Append the explicit four-Edition Health baseline without creating sport."""
+    return _confirm_health(
+        store, run_id, branch_id, expected_head, expected_review_fingerprint, four=True,
+    )
+
+
+def _confirm_health(store, run_id, branch_id, expected_head, expected_review_fingerprint, *, four):
     header, summary, receipt, component = _reviewed_health(
         store,
         run_id,
         branch_id,
         expected_head,
+        four=four,
     )
     if expected_review_fingerprint != receipt["review_fingerprint"]:
         raise G2ConflictError("Fresh FAX Health evidence changed")
@@ -1069,7 +1113,7 @@ def confirm_fresh_opening_health(
         return audit_setup(store, run_id, branch_id, expected_head=(head, root))
 
 
-def _reviewed_opening_frame(store, run_id, branch_id, expected_head):
+def _reviewed_opening_frame(store, run_id, branch_id, expected_head, *, four=False):
     from beta_engine.experiment_gen2.fax_setup_opening_frame import (
         prepare_opening_frame,
     )
@@ -1078,8 +1122,14 @@ def _reviewed_opening_frame(store, run_id, branch_id, expected_head):
     owned = audit_setup(store, run_id, branch_id, expected_head=expected_head)
     if owned["steps"] != 7:
         raise G2ConflictError("FAX opening frame requires the reviewed fresh Health Saved child")
+    phase = FOUR_HEALTH_PHASE if four else "fresh_opening_health_confirmed"
+    if owned["phase"] != phase:
+        raise G2ConflictError("FAX opening frame requires the original, matching Health mode")
     health = store.read_header(run_id, *expected_head)
-    return prepare_opening_frame(store, owned["origin"], expected_head, health, inactive=_NO_PLAY)
+    return prepare_opening_frame(
+        store, owned["origin"], expected_head, health, inactive=_NO_PLAY,
+        four_health_receipt=_json_blob(store, health["steps"][0]) if four else None,
+    )
 
 
 def preview_reviewed_opening_frame(store, *, run_id, branch_id, expected_head):
@@ -1092,13 +1142,36 @@ def confirm_reviewed_opening_frame(
     store, *, run_id, branch_id, expected_head, expected_review_fingerprint
 ):
     """Save an inert, reviewed ninth setup revision; ordinary play stays disabled."""
+    return _confirm_opening_frame(
+        store, run_id, branch_id, expected_head, expected_review_fingerprint, four=False,
+    )
+
+
+def preview_reviewed_four_edition_opening_frame(store, *, run_id, branch_id, expected_head):
+    """Review the separately scoped four-Edition inert W1 frame."""
+    with _reviewed_opening_frame(store, run_id, branch_id, expected_head, four=True) as (_, receipt, _):
+        return {**receipt["review"], "review_fingerprint": receipt["review_fingerprint"]}
+
+
+def confirm_reviewed_four_edition_opening_frame(
+    store, *, run_id, branch_id, expected_head, expected_review_fingerprint,
+):
+    """Append the terminal four-Edition frame without enabling any play."""
+    return _confirm_opening_frame(
+        store, run_id, branch_id, expected_head, expected_review_fingerprint, four=True,
+    )
+
+
+def _confirm_opening_frame(
+    store, run_id, branch_id, expected_head, expected_review_fingerprint, *, four,
+):
     from beta_engine.experiment_gen2.fax_setup_opening_frame import PHASE
 
     # Authenticate and rebuild against one write-locked snapshot. A stale
     # parent or unexpected bytes anywhere abort before the pointer moves.
     with (
         _write(store),
-        _reviewed_opening_frame(store, run_id, branch_id, expected_head) as (header, receipt, sink),
+        _reviewed_opening_frame(store, run_id, branch_id, expected_head, four=four) as (header, receipt, sink),
     ):
         if expected_review_fingerprint != receipt["review_fingerprint"]:
             raise G2ConflictError("Reviewed FAX opening frame evidence changed")
@@ -1112,7 +1185,7 @@ def confirm_reviewed_opening_frame(
         "head": head,
         "root": root,
         "steps": 8,
-        "phase": PHASE,
+        "phase": FOUR_FRAME_PHASE if four else PHASE,
         "activation": _NO_PLAY,
         "anchor": "not-used",
     }
@@ -1281,10 +1354,6 @@ def _audit_setup_prefix(store, run_id, branch_id, chain):
             ):
                 raise G2IntegrityError("Native FAX prestart Draw differs from replay")
         if len(chain) >= 8:
-            if draw["kind"] == FAX_SETUP_FOUR_PRESTART_DRAW:
-                raise G2IntegrityError(
-                    "Four-Edition setup ends at reviewed prestart Draw"
-                )
             health_id, health_root, health = chain[-8]
             from beta_engine.experiment_gen2.fax_setup_health import HEALTH
 
@@ -1293,6 +1362,7 @@ def _audit_setup_prefix(store, run_id, branch_id, chain):
                 (draw_id, draw_root),
                 draw,
                 components,
+                four_draw_receipt=receipt if draw["kind"] == FAX_SETUP_FOUR_PRESTART_DRAW else None,
             )
             if (
                 health != expected
@@ -1309,7 +1379,8 @@ def _audit_setup_prefix(store, run_id, branch_id, chain):
             )
 
             with prepare_opening_frame(
-                store, origin, (health_id, health_root), health, inactive=_NO_PLAY
+                store, origin, (health_id, health_root), health, inactive=_NO_PLAY,
+                four_health_receipt=receipt if health["kind"] == FAX_SETUP_FOUR_FRESH_HEALTH else None,
             ) as (expected, replayed, sink):
                 if (
                     active != expected
@@ -1317,7 +1388,10 @@ def _audit_setup_prefix(store, run_id, branch_id, chain):
                     or any(store.get_blob(digest) != text for digest, text in sink.pending.items())
                 ):
                     raise G2IntegrityError("Native FAX opening frame differs from replay")
-            summary = {"phase": PHASE, "activation": _NO_PLAY}
+            summary = {
+                "phase": FOUR_FRAME_PHASE if health["kind"] == FAX_SETUP_FOUR_FRESH_HEALTH else PHASE,
+                "activation": _NO_PLAY,
+            }
         return {
             "head": head,
             "root": root,

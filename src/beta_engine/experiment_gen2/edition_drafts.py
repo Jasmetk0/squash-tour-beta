@@ -266,12 +266,12 @@ def execute(runtime, request, *, journal):
 
 
 def transparent_sporting_root(runtime, *, actual_root, first_saved_head):
-    """Prove that a private Save did not move the pre-first-sporting root.
+    """Follow a reviewed pre-sporting position back to its native genesis.
 
-    Never weaken the original command's current-HEAD check or the identity of
-    the immutable genesis. At decode/replay inspect only ancestors reachable
-    from this exact selected revision; refuse ordinary sporting saves in this
-    narrow administrative prefix, even if they happen to have no matches.
+    A Restore preserves the physical future but resumes the target's sporting
+    lineage. Traverse only exact owned copy edges, then check every remaining
+    administrative step against the actual immutable opening. The command's
+    confirmed current Saved head is never rewritten.
     """
     from beta_engine.experiment_gen2.l5store import NATIVE_CREATION
 
@@ -289,23 +289,47 @@ def transparent_sporting_root(runtime, *, actual_root, first_saved_head):
     genesis = chain[0][2]
     base = genesis["components"]
     fixed = ("summary", "top", "tour_fingerprint", "checkpoint_fingerprint", "payload_schema_version")
-    private_save = False
-    for i, (_, _, header) in enumerate(chain[1:index[first_saved_head] + 1], 1):
+    i = index[first_saved_head]
+    while i:
+        rid, _, header = chain[i]
         if any(header[field] != genesis[field] for field in fixed):
             return False
         if {key: value for key, value in header["components"].items() if key != KEY} != base:
             return False
+        parent_id, parent_root, parent = chain[i - 1]
         if header["kind"] == "g2_ledger_fork":
-            # The authenticated lineage already binds the copied literal components.
+            # The authenticated physical-lineage walk already validates that
+            # this zero-step Fork copies its exact parent.
+            i -= 1
             continue
         if header["kind"] == "branch_restore_saved_revision":
-            target = index.get(header["change_summary"].get("target_saved_revision_id"), i)
-            if target >= i or header["components"] != chain[target][2]["components"] or header["steps"]:
+            change = header["change_summary"]
+            target_id = change.get("target_saved_revision_id") if isinstance(change, dict) else None
+            target_index = index.get(target_id, i) if isinstance(target_id, str) else i
+            if target_index >= i:
                 return False
+            target = chain[target_index][2]
+            expected = {
+                **target,
+                "kind": "branch_restore_saved_revision",
+                "revision_id": rid,
+                "branch_id": parent["branch_id"],
+                "sequence": parent["sequence"] + 1,
+                "parent_revision_id": parent_id,
+                "parent_root": parent_root,
+                "steps": [],
+                "change_summary": {
+                    "previous_head_revision_id": parent_id,
+                    "target_saved_revision_id": target_id,
+                },
+            }
+            expected.pop("fork", None)
+            if header != expected:
+                return False
+            i = target_index
             continue
         if header["kind"] != "calendar_tour_authority" or KEY not in header["components"] or not header["steps"]:
             return False
-        parent_id, parent_root, _ = chain[i - 1]
         for offset, blob in enumerate(header["steps"]):
             try:
                 request = DraftCommit.model_validate_json(runtime.store.get_blob(blob))
@@ -315,5 +339,5 @@ def transparent_sporting_root(runtime, *, actual_root, first_saved_head):
             if (position.run_id, position.branch_id, position.expected_head, position.expected_head_root,
                     position.expected_draft_count) != (runtime.run_id, header["branch_id"], parent_id, parent_root, offset):
                 return False
-        private_save = True
-    return private_save
+        i -= 1
+    return True

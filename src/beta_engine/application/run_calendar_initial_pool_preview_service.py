@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from beta_engine.application.run_world_initial_pool_preview_service import (
+from beta_engine.application.run_world_exact_country_quota import (
     RunWorldExactCountryQuota,
 )
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter

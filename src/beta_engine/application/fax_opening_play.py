@@ -8,6 +8,10 @@ from dataclasses import dataclass
 from beta_engine.application.calendar_package_run_adapter import (
     CalendarPackageRunAdapter,
 )
+from beta_engine.application.fax_native_opening_root import (
+    _initial_race,
+    opening_ranking,
+)
 from beta_engine.application.fax_opening_draw import build_draws, require_document
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
@@ -20,11 +24,6 @@ from beta_engine.application.native_canonical_draw_adoption import (
 )
 from beta_engine.application.prestart_draw import verify_saved_participation
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
-from beta_engine.domain.finals.race import (
-    WorldTourFinalsRaceInput,
-    WorldTourFinalsRacePlayer,
-    calculate_world_tour_finals_race,
-)
 from beta_engine.domain.players.calendar_lifecycle import (
     CalendarInitialProfessionalIdentity,
 )
@@ -35,16 +34,12 @@ from beta_engine.domain.players.sporting import (
 )
 from beta_engine.domain.players.sporting_bootstrap import derive_bootstrap_record
 from beta_engine.domain.rankings.calendar_official import (
-    CalendarOfficialRankingSnapshot,
     CalendarRankingPlayer,
-    CalendarRankingRow,
     CalendarRankingWeek,
     calculate_calendar_official_ranking,
 )
 from beta_engine.domain.rankings.official import (
     FrozenInput,
-    RankingWeek,
-    ranking_order_key,
 )
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.calendar_global_slots import (
@@ -222,37 +217,6 @@ def _play(tour, world, life, health, head):
     return checkpoint
 
 
-def opening_ranking(life, publication):
-    # Carry YW31 ranks forward with no intervening results. Later professionals
-    # enter the zero-point list with their Saved stable tokens.
-    policy = publication.policy
-    previous = {r.player_id: r.rank for r in publication.rows}
-    pros = [
-        p for p in life.players if isinstance(p, CalendarInitialProfessionalIdentity)
-    ]
-    ordered = sorted(
-        pros, key=lambda p: ranking_order_key(p, (), previous, policy.best_n)
-    )
-    week = CalendarRankingWeek(season_index=0, week=1)
-    w1 = CalendarOfficialRankingSnapshot(
-        run_id=life.run_id,
-        branch_id=life.branch_id,
-        run_calendar=life.week.calendar.to_metadata(),
-        week=week,
-        policy=policy,
-        input_fingerprint=canonical_hash(
-            {"publication": publication.fingerprint, "life": life.fingerprint}
-        ),
-        rows=tuple(
-            CalendarRankingRow(
-                rank=i, player_id=p.player_id, points=0, counted_results=()
-            )
-            for i, p in enumerate(ordered, 1)
-        ),
-    )
-    return w1
-
-
 def _publish(life, publication, results):
     w1 = opening_ranking(life, publication)
     week = w1.week
@@ -286,32 +250,6 @@ def _publish(life, publication, results):
             "Next Official publication must count every opening result exactly once"
         )
     return w1, following
-
-
-def _initial_race(life, opening):
-    """Season starts empty. No assumption about future event eligibility."""
-    return calculate_world_tour_finals_race(
-        WorldTourFinalsRaceInput(
-            run_id=life.run_id,
-            branch_id=life.branch_id,
-            target_season_index=0,
-            cutoff_week=RankingWeek(season_index=0, week=1),
-            cutoff_official_ranking_fingerprint=opening.fingerprint,
-            eligibility_fingerprint=canonical_hash(
-                {"opening": opening.fingerprint, "results": []}
-            ),
-            policy_id="fax-opening-empty-race.v1",
-            best_n=opening.policy.best_n,
-            players=tuple(
-                WorldTourFinalsRacePlayer(
-                    player_id=p.player_id, tie_break_token=p.tie_break_token
-                )
-                for p in life.players
-                if isinstance(p, CalendarInitialProfessionalIdentity)
-            ),
-            eligible_results=(),
-        )
-    )
 
 
 def _match_log(slot, replay):

@@ -21,6 +21,7 @@ from beta_engine.application.world_package_registry_service import (
 )
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.players.calendar_sporting_week import LogicalWeeklyRng
 from beta_engine.domain.players.calendar_initial_health import (
     CalendarInitialHealthState,
@@ -38,14 +39,12 @@ from beta_engine.domain.run_containers import (
     normalize_run_display_name,
 )
 from beta_engine.domain.run_packages import (
-    AppliedPackageVersion,
     CanonicalPackageDocument,
     PackageType,
-    RunPackageState,
     canonical_hash,
-    package_entity_snapshot,
 )
 from beta_engine.domain.run_revisions import initial_saved_revision_payload
+from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 from beta_engine.domain.tournaments.calendar_global_slots import (
     GlobalCompetitionCheckpoint,
     GlobalTourState,
@@ -53,10 +52,13 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourEdition
 from beta_engine.domain.tournaments.calendar_tour_bootstrap import initial_tour
-from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio, native_qmain
+from beta_engine.experiment_gen2 import (
+    native_auto_entry,
+    native_entry_portfolio,
+    native_qmain,
+)
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
-from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 
 EDITION_KIND = "calendar_tournament_edition.v2"
 EDITION_SCOPE = "native_tour_edition"
@@ -106,31 +108,8 @@ class Opening:
 
 
 def _snapshot(documents, run_id, branch_id):
-    """Freeze complete self-contained documents under one local identity allocator."""
-    versions, entities = [], []
-    for document in documents:
-        if (
-            document.children
-            or not document.entities
-            or any(not entity.valid or entity.references for entity in document.entities)
-        ):
-            raise ValueError("Native creation requires complete self-contained Packages")
-        fingerprint = document.source_fingerprint
-        versions.append(AppliedPackageVersion(
-            package_type=document.package_type,
-            package_id=document.package_id,
-            source_version=document.source_version,
-            source_fingerprint=fingerprint,
-            parent_source_fingerprint=document.parent_source_fingerprint,
-            document_explicit_scope=document.explicit_scope,
-            provenance=document.provenance,
-            applied_entity_ids=tuple(sorted(e.source_entity_id for e in document.entities)),
-        ))
-        for entity in document.entities:
-            entities.append(package_entity_snapshot(document, entity, fingerprint, len(entities) + 1))
-    return RunPackageState(
-        run_id=run_id, branch_id=branch_id, package_versions=tuple(versions), entities=tuple(entities),
-    )
+    # Existing configured-native v1 fingerprints require the original order.
+    return snapshot_new_run_packages(documents, run_id, branch_id)
 
 
 def _read_edition(entity, clock):

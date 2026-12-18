@@ -1,7 +1,6 @@
 """Reviewed initial health for an already saved calendar-owned population."""
 
 from dataclasses import dataclass
-from typing import Literal
 
 from pydantic import Field
 from sqlalchemy import select
@@ -14,11 +13,11 @@ from beta_engine.application.run_calendar_read_authority import (
 )
 from beta_engine.domain.players.calendar_health import CalendarHealthState
 from beta_engine.domain.players.calendar_initial_health import (
+    CalendarInitialHealthRequest,
     CalendarInitialHealthState,
     build_fresh_calendar_health,
 )
 from beta_engine.domain.rankings.official import FrozenInput
-from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.infrastructure.db.initial_world_state import (
     get_initial_world,
     load_saved_initial_world,
@@ -34,27 +33,6 @@ from beta_engine.infrastructure.db.player_health_state import (
     put_health,
 )
 from beta_engine.infrastructure.db.player_lifecycle_state import get_lifecycle
-
-
-class CalendarInitialHealthRequest(FrozenInput):
-    command_id: str = Field(min_length=1, max_length=128)
-    expected_saved_head: str = Field(min_length=1)
-    expected_draft_version: int = Field(ge=0)
-    expected_population_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
-    initialization_policy: Literal["fresh_without_history.v1"] = (
-        "fresh_without_history.v1"
-    )
-    audit_label: str = Field(min_length=1, max_length=160)
-    audit_reason: str = Field(min_length=1, max_length=1000)
-
-    def fingerprint(self, run_id, branch_id):
-        return canonical_hash(
-            {
-                "run_id": run_id,
-                "branch_id": branch_id,
-                "request": self.model_dump(mode="json"),
-            }
-        )
 
 
 class CalendarInitialHealthConfirmation(FrozenInput):

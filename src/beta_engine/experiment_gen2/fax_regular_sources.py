@@ -16,7 +16,7 @@ from beta_engine.domain.tournaments.opening_main import (
 )
 from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
-from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 
 
 def sources(runtime):

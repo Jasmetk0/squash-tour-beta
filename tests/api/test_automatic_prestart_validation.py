@@ -4,8 +4,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
+from beta_engine.application.automatic_entry_plan import plan_historical_entry_slot
 from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 from beta_engine.infrastructure.db.application_validation_slots import (
     load_saved_application_validation_slots,
 )
@@ -114,6 +116,37 @@ def _reject_invalid_history(code, view, req, url, path, before):
     assert dump(path) == before
 
 
+def _assert_pure_evidence_matches_saved(server, life, at, clock, view):
+    scope = {"run_id": "run", "branch_id": "branch"}
+    state = server.app.state.runtime.repository.get_branch_revision_state(branch_id="branch")
+    packages = load_saved_run_package_state(state.saved_revision.payload, **scope)
+    assert packages is not None
+    args = scope | {"week": at, "clock": clock, "decision_slot_ordinal": 1}
+    resolved = plan_historical_entry_slot(packages, life, **args)
+    assert resolved.fingerprint == view["validation_fingerprint"]
+    assert resolved.slot.fingerprint == view["entry_slot_fingerprint"]
+    assert [row.model_dump(mode="json") for row in resolved.validations] == view["validations"]
+
+    with pytest.raises(ValueError, match="scope mismatch"):
+        plan_historical_entry_slot(packages, life, **(args | {"branch_id": "other"}))
+    foreign_clock = RunCalendar(61, 11, 1999, 3)
+    with pytest.raises(ValueError, match="exact native v87 clock"):
+        plan_historical_entry_slot(
+            packages, life, **(args | {"week": entry_position(foreign_clock, -7)})
+        )
+    with pytest.raises(ValueError, match="exact native v87 clock"):
+        plan_historical_entry_slot(
+            packages,
+            life.model_copy(update={"week": entry_position(clock, 1)}),
+            **args,
+        )
+    with pytest.raises(ValueError, match="Missing or duplicate historical Entry"):
+        plan_historical_entry_slot(
+            packages, life, **(args | {"decision_slot_ordinal": 2})
+        )
+    return resolved
+
+
 @pytest.mark.parametrize(
     "width,offset,damage",
     [
@@ -177,6 +210,7 @@ def test_complete_frozen_slot_validation(tmp_path, width, offset, damage):
             assert code == 409 and "audit" in error["detail"]["message"], error
             assert dump(path) == before
             return
+        pure = _assert_pure_evidence_matches_saved(server, life, at, clock, view)
         _concurrent_commit(url, commit, path)
         revision = save_packages(server)
     with ApiServer(database_url=db) as fresh:
@@ -190,9 +224,15 @@ def test_complete_frozen_slot_validation(tmp_path, width, offset, damage):
             state.saved_revision.payload, **scope
         )
         assert validation.fingerprint == view["validation_fingerprint"]
+        assert validation.model_dump_json() == pure.model_dump_json()
         (submission,) = load_saved_application_submissions(
             state.saved_revision.payload, **scope
         )
         assert submission.player_id == a.player_id and submission.submission_week == at
         assert submission.application_id == rows[0]["application_id"]
+        expected = pure.to_validated_entry_slot().to_submission_batch()
+        assert expected is not None
+        assert [row.model_dump_json() for row in expected.submissions] == [
+            submission.model_dump_json()
+        ]
         assert dump(path) == before

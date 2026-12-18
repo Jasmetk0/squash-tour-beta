@@ -70,3 +70,42 @@ def test_a_failed_parse_is_never_remembered_and_nested_scopes_share(parses):
             iws.load_saved_initial_world(_payload({"x": 1}), run_id="run", branch_id="branch")
         iws.load_saved_initial_world(_payload({"x": 1}), run_id="run", branch_id="branch")
         assert len(parses) == 3
+
+
+def test_pure_reader_and_compatibility_wrapper_share_one_scoped_parse(parses):
+    from beta_engine.application.saved_initial_world_component import (
+        load_saved_initial_world,
+        saved_initial_world_parse_scope,
+    )
+
+    payload = _payload({"x": 1})
+    with saved_initial_world_parse_scope():
+        old = iws.load_saved_initial_world(payload, run_id="run", branch_id="branch")
+        new = load_saved_initial_world(
+            payload, run_id="run", branch_id="branch", parse=iws.parse_initial_world_json,
+        )
+        assert old is new and len(parses) == 1
+        with pytest.raises(ValueError, match="identity or fingerprint"):
+            load_saved_initial_world(
+                payload, run_id="run", branch_id="wrong", parse=iws.parse_initial_world_json,
+            )
+
+
+def test_standalone_saved_initial_world_reader_does_not_import_legacy_orm():
+    import subprocess
+    import sys
+
+    child = subprocess.run(
+        [sys.executable, "-c", """
+import sys
+from beta_engine.application.saved_initial_world_component import load_saved_initial_world
+assert load_saved_initial_world({}, run_id='run', branch_id='branch') is None
+assert 'beta_engine.infrastructure.db.models' not in sys.modules
+assert 'sqlalchemy' not in sys.modules
+"""],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert child.returncode == 0, child.stderr

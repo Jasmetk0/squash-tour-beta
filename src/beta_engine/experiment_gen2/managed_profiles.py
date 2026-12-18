@@ -41,6 +41,7 @@ PADDED_DRAW = "synthetic-w52-padded-qmain-v1"
 CAMPAIGN = "synthetic-w52-reviewed-campaign-v1"
 AUTO_ENTRY = "synthetic-w52-auto-entry-v1"
 ENTRY_PORTFOLIO = "synthetic-w52-entry-portfolio-v1"
+FAX_CLOCK = "synthetic-fax-clock-w61-v1"
 CAMPAIGN_SCOPE = "native_qmain_reviewed_campaign.v1"
 PLAN_PREFIX = "synthetic-w52-plan-v1-"
 EXTENDED_PLAN_PREFIX = "synthetic-w52-plan-v2-"
@@ -72,6 +73,7 @@ class ReviewedTourProfile:
     campaign_windows: tuple[tuple[int, bool], ...] = ()
     auto_entry: bool = False
     entry_portfolio: bool = False
+    play_week: int = 4
 
     @property
     def campaign(self):
@@ -157,6 +159,17 @@ PORTFOLIO_PROFILE = replace(
 )
 
 
+# Exact-key operator witness only. Do not list it in the default Admin
+# catalogue or confuse synthetic awards/entrants with reference FAX data.
+FAX_CLOCK_PROFILE = replace(
+    REVIEWED[SECOND_DRAW], key=FAX_CLOCK,
+    label="Synthetic FAX clock · W61 qualification + main draw",
+    edition_id="synthetic-fax-clock-w61-finale",
+    clock=RunCalendar.fax_default(start_year=2030, season_count=2),
+    play_week=61,
+)
+
+
 def package(profile=None):
     if profile is None:
         profile = REVIEWED[TOUR]
@@ -213,8 +226,8 @@ def package(profile=None):
             "entity_schema_version": profile.input_version, "scope": scope,
             "payload": {
                 "schema_version": kind, "edition_id": edition_id, "name": f"Generated {edition_id}",
-                "week": {"calendar": calendar, "season_index": 0, "week": 4},
-                "announcement_week": {"calendar": calendar, "season_index": 0, "week": 3},
+                "week": {"calendar": calendar, "season_index": 0, "week": profile.play_week},
+                "announcement_week": {"calendar": calendar, "season_index": 0, "week": profile.play_week - 1},
                 "seed": 891, "qualification_slots": list(profile.qualification_slots),
                 "main_slots": list(profile.main_slots),
                 "geometry": geometry, "point_table": dict(profile.point_table),
@@ -234,6 +247,8 @@ def resolve_profile(key):
     """Resolve immutable catalogue keys, never a package path or custom rules."""
     if key == ENTRY_PORTFOLIO:
         return PORTFOLIO_PROFILE
+    if key == FAX_CLOCK:
+        return FAX_CLOCK_PROFILE
     static = REVIEWED.get(key) if isinstance(key, str) else None
     if static is not None:
         return static

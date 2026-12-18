@@ -28,3 +28,14 @@ PYTHONPATH=src:. python -m tools.audit_fax_native_playability --canonical-summar
 ```
 
 The existing legacy v2 diagnostic still returns its nonzero exit; this is intentional. The explicit profile clears only the point-input prerequisites of the 80 copied ordinary Gold/Platinum reference editions. It cannot authorize announcements, Entry, draws, match execution, playability, Finals, other categories, other seasons or a pre-alpha release. Existing Saved careers, earlier test-only data and default initialization remain unchanged. Future calibration must be another version with reviewed adoption into new source snapshots; never retrospectively recompute already signed results.
+
+## Verification evidence
+
+Exact implementation commit: `571dccbd99229328b6cb5abc3a07293f1ca7d2e1`. Isolated [GitHub Actions verification 50380599501](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50380599501) (verification-only head `a46f6d21f8844809cb356212ccc9d986eb38d29f`): **16 passed, 24 warnings, 12.88 seconds**. Includes HTTP Admin source preview and rejection of a stale preview after the explicit points input changes (409; no Run written).
+
+Read-only canonical audit with explicit profile, source fingerprint `58fdf7fe3b0cb169bf98eb681c186b58b51490a6291cefbbfb846fdfffd312cb`:
+
+- Ordinary copied reference editions: 80; expected physical matches: 3440 (unchanged).
+- Missing physical point-input awards by edition: 80 → 0; missing additional shared gate values by edition: 40 → 0.
+- Still missing explicit announcement fields in 80 editions; the two earliest W1 editions have no preceding in-Run week. Legacy v2 refuses all 80 by design.
+- This is not a full native career or season acceptance. Next: positive native Gen II creation and announcement lifecycle witness with the explicit versioned source; preserve separate authority and deterministic replay.

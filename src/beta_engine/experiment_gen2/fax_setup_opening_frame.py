@@ -43,7 +43,7 @@ from beta_engine.experiment_gen2.l5store import (
     digest_text,
 )
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
-from beta_engine.experiment_gen2.native_creation import Opening
+from beta_engine.experiment_gen2.native_opening import Opening
 
 PHASE = "reviewed_opening_frame_confirmed"
 COMMAND = "confirm_reviewed_fax_opening_frame.v1"

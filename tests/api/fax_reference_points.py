@@ -1,7 +1,5 @@
 """Versioned test input for an isolated FAX 2000/01 Category registry only."""
 
-from tests.api.test_saved_revision_history_api import _request
-
 # Test calibration v1, not a production default. Each step halves the preceding
 # award (round up), starting at the loss in the first physical Main round.
 # Gold's fourth Q key is required by the shared Entry gate but unreachable
@@ -24,6 +22,8 @@ FAX_2000_QUALIFICATION_V1 = {
 
 def configure_fax_test_points(server, tmp_path):
     """Use the ordinary Admin commands, never the application's shared registry."""
+    from tests.api.test_saved_revision_history_api import _request
+
     registry = tmp_path / "fax-test-points-v1.json"
     assert tmp_path.is_absolute() and not registry.exists()
     server.app.state.season_category_points_registry_path = registry

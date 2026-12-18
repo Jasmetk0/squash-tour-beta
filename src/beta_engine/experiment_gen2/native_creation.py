@@ -2,12 +2,10 @@
 
 import os
 from contextlib import closing
-from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from beta_engine.application.calendar_initial_world import (
-    CalendarInitialWorldState,
     build_calendar_initial_population,
     derive_calendar_bootstrap_lifecycle,
 )
@@ -22,10 +20,8 @@ from beta_engine.application.world_package_run_adapter import WorldPackageRunAda
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.players.calendar_initial_health import (
-    CalendarInitialHealthState,
     build_fresh_calendar_health,
 )
-from beta_engine.domain.players.calendar_lifecycle import CalendarPlayerLifecycleState
 from beta_engine.domain.players.fax_sporting_root import NativeSportingRoot
 from beta_engine.domain.players.lifecycle import PlayerLifecyclePolicy
 from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
@@ -44,8 +40,6 @@ from beta_engine.domain.run_packages import (
 from beta_engine.domain.run_revisions import initial_saved_revision_payload
 from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 from beta_engine.domain.tournaments.calendar_global_slots import (
-    GlobalCompetitionCheckpoint,
-    GlobalTourState,
     upgrade,
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourEdition
@@ -57,6 +51,7 @@ from beta_engine.experiment_gen2 import (
 )
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
+from beta_engine.experiment_gen2.native_opening import Opening
 
 EDITION_KIND = "calendar_tournament_edition.v2"
 EDITION_SCOPE = "native_tour_edition"
@@ -88,18 +83,6 @@ class NativeSetup(FrozenInput):
         )
 
 
-@dataclass(frozen=True)
-class Opening:
-    head_id: str
-    clock: RunCalendar
-    payload: dict
-    world: CalendarInitialWorldState
-    lifecycle: dict[int, CalendarPlayerLifecycleState]
-    health: CalendarInitialHealthState
-    cp: GlobalCompetitionCheckpoint
-    state: GlobalTourState
-    evidence = None
-    source = None
 
 
 def _snapshot(documents, run_id, branch_id):

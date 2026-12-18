@@ -717,6 +717,13 @@ class L5Runtime(L2Runtime):
             yield
 
     @contextlib.contextmanager
+    def _inert_frame_encoding_scope(self):
+        # No sporting command or database binding is being invoked. Retain
+        # exact encoding policy, replay memo and adapter exclusion lock.
+        with _STEP_LOCK, active_writer(self._native_writer), L2Runtime._step_scope(self):
+            yield
+
+    @contextlib.contextmanager
     def _l5_patches(self):
         import beta_engine.application.calendar_official_ranking_preview as ranking_preview
         import beta_engine.application.calendar_tour_service as service
@@ -2324,7 +2331,15 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
         rt.mirror = _Mirror(src.payload, run_id, branch_id)
     rt.cp_hash = CheckpointHash.start(cp, rt._event_text)
     production_cp = src.state.checkpoint_fingerprint
-    with rt._step_scope():
+    inert_fax = "fax_opening_frame" in facts
+    if inert_fax and (
+        use_stock_mirror or rt.mirror is not None or cp.week.ordinal != 0
+        or state.week != cp.week or state.slot_cursor or cp.events or state.editions
+        or state.receipts or state.transitions or len(state.rankings) != 1
+        or len(life) != 1 or len(health) != 1
+    ):
+        raise G2IntegrityError("Reviewed FAX opening must be an inert first-week frame")
+    with (rt._inert_frame_encoding_scope() if inert_fax else rt._step_scope()):
         if rt.cp_fingerprint(rt.cp) != production_cp:
             raise G2IntegrityError("K-24 state does not reproduce the production checkpoint fingerprint")
         rt._sync_lists()

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 from beta_engine.application.native_fork_runtime_reducer import tour_fingerprint
+from beta_engine.domain.native_fork_saved_component import commit_prepared
 from beta_engine.experiment_gen2.l5store import (
     HEADER_L5, NATIVE_FORK_AUTHORITY, NATIVE_FORK_MIGRATION, L5Store, digest_text,
 )
@@ -23,7 +24,6 @@ from beta_engine.experiment_gen2.native_fork_staging import (
     _read_staged_records, _require_empty_staging,
 )
 from beta_engine.experiment_gen2.runtime_l2 import _fault
-from beta_engine.infrastructure.db.native_fork_runtime_state import commit_prepared
 
 DRAFT_SCHEMA = "g2.l5.native_fork_confirmed_draft.v1"
 

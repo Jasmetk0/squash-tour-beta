@@ -16,6 +16,7 @@ from types import SimpleNamespace
 from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 from beta_engine.application.native_fork_runtime_reducer import tour_fingerprint
 from beta_engine.domain.run_revisions import saved_revision_content_hash
+from beta_engine.domain.native_fork_saved_component import KEY, SAVED_SCHEMA, component
 from beta_engine.experiment_gen2.l5store import (
     HEADER_L5, NATIVE_FORK_AUTHORITY, NATIVE_FORK_SAVED, L5Store, digest_text,
 )
@@ -25,7 +26,6 @@ from beta_engine.experiment_gen2.ledger import (
 from beta_engine.experiment_gen2.native_fork_draft import _base, _confirmed, _row, _verified_base
 from beta_engine.experiment_gen2.native_fork_staging import _put_record
 from beta_engine.experiment_gen2.runtime_l2 import _fault
-from beta_engine.infrastructure.db.native_fork_runtime_state import KEY, SAVED_SCHEMA, component
 
 STOCK_KIND = "native_fork_save"
 AUDIT_TABLE = "l5_native_fork_audit"

@@ -15,17 +15,15 @@ from beta_engine.application.native_fork_runtime_reducer import (
     prepare_command,
     source_inputs,
 )
-from beta_engine.domain.native_fork_runtime import ForkRuntimeCommand, NativeForkRuntime
+from beta_engine.domain.native_fork_runtime import NativeForkRuntime
+from beta_engine.domain.native_fork_saved_component import KEY, SAVED_SCHEMA, commit_prepared, component
 from beta_engine.domain.run_revisions import canonical_json
-from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
 from beta_engine.infrastructure.db.exact_text_digest import physical_text_sha256
 from beta_engine.infrastructure.db.models import BranchSavedRevisionModel
 from beta_engine.infrastructure.db.run_prospect_source_state import (
     load_saved_run_prospect_source,
 )
 
-KEY = "native_fork_runtime"
-SAVED_SCHEMA = "native_fork_saved_root.v2"
 DRAFT_SCHEMA = "native_fork_runtime_draft.v1"
 _proofs = ContextVar("native_read_proofs", default=None)
 _append_ancestor_proofs = ContextVar("append_ancestor_proofs", default=None)
@@ -852,42 +850,6 @@ def load_runtime(payload):
         while len(cache) > _MAX_PARSED_RUNTIMES or sum(item[0] for item in cache.values()) > _MAX_PARSED_RUNTIME_BYTES:
             cache.pop(next(iter(cache)))
     return runtime
-
-
-def component(runtime):
-    return {
-        "state": runtime.model_dump(mode="json"),
-        "fingerprint": runtime.fingerprint,
-    }
-
-
-def commit_prepared(previous, candidate, request, result, version):
-    return NativeForkRuntime.model_validate_json(
-        candidate.model_copy(
-            update={
-                "tour": candidate.tour.model_copy(
-                    update={
-                        "receipts": candidate.tour.receipts
-                        + (
-                            CalendarTourReceipt(
-                                command_id=request.command.command_id,
-                                request=request.model_dump(mode="json"),
-                                result=result,
-                            ),
-                        )
-                    }
-                ),
-                "journal": previous.journal
-                + (
-                    ForkRuntimeCommand(
-                        draft_version_before=version,
-                        request=request.model_dump(mode="json"),
-                        result=result,
-                    ),
-                ),
-            }
-        ).model_dump_json()
-    )
 
 
 def verify_runtime(repository, session, *, runtime, revision, original, working=False):

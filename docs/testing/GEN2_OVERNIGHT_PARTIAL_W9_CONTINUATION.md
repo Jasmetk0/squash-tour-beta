@@ -49,3 +49,16 @@ six writes will not be repeated just to recover it. Exact Saved SHA
 `64f37ad437804f0417ba671ec7066ae6a1c1ad3ec33af09ff63a1c42805ca24e`,
 203 revisions, fully pinned in the JSONL. Further cold/replay proof on
 a fresh independent copy will be recorded separately.
+
+### Bounded later-season continuation could not start more work (01:57 Prague)
+
+A separately guarded continuation at `00eafc4ff1d9e0bb8918a529701a3ad9ff7bd0b1`
+reopened the exact 203-revision W10 point and rechecked expiry. Startup
+took 57.473 s for the verifier and 61.082 s for the driving process.
+Available host memory was below the same 2,250 MiB reserve before Preview.
+The complete cumulative clean pause was about 120 s; it stopped before
+issuing any new Preview, Execute, or Save. Peak sampled process-tree RSS
+was 3,291,156 KiB. No retries, threshold change, or season completion.
+Source and both disposable copies matched the original W10 SHA. After
+verifying they had no pending WAL or active holder, redundant physical
+copies were released; the independently replayed original is preserved.

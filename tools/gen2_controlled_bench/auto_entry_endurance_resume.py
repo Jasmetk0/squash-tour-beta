@@ -44,7 +44,7 @@ def _records(store, header, name):
     return [store.get_json(link) for link in complete]
 
 
-def _read_prefix(original, run, branch, expected):
+def _read_prefix(original, run, branch, expected, *, arrival=(0, 52, 51)):
     """No WAL or SHM is opened or created on the owned original."""
     wal = original.with_name(original.name + "-wal")
     if wal.exists() and wal.stat().st_size:
@@ -80,10 +80,10 @@ def _read_prefix(original, run, branch, expected):
             raise ValueError("Signed ancestry and retained receipts disagree")
         transitions = _records(store, chain[0][2], "tour.transitions")
         final_week = transitions[-1]["target_week"]
-        if (final_week["season_index"], final_week["week"], len(transitions)) != (0, 52, 51):
-            raise ValueError("Resume expects S1 W52 arrival with no final-week mutations")
+        if (final_week["season_index"], final_week["week"], len(transitions)) != arrival:
+            raise ValueError("Unexpected authenticated arrival position or transition count")
         if receipts[-1]["request"]["command"]["action"] != "transition":
-            raise ValueError("Last command must be the transition into S1 W52")
+            raise ValueError("Last command must be the transition into the pinned week")
         return chain[-1][0], receipts, transitions
 
 

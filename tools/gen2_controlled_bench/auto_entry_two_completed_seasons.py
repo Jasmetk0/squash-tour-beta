@@ -137,11 +137,13 @@ def prove(directory, players, emit, *, total_editions=8, gate=None, retained=Non
         raise
 
 
-def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_timeout=600, resumed_w52=None):
+def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_timeout=600, resumed_w52=None, resumed_w10=None):
     initial = checkpoint(career)
-    if resumed_w52 is not None:
-        assert initial == resumed_w52[0]
-    emit("created" if resumed_w52 is None else "resumed_clean_copy", players=players,
+    assert resumed_w52 is None or resumed_w10 is None
+    prefix = resumed_w52 or resumed_w10
+    if prefix is not None:
+        assert initial == prefix[0]
+    emit("created" if prefix is None else "resumed_clean_copy", players=players,
          installed_editions=len(plans), horizon=HORIZON, **initial)
     verified = initial
 
@@ -158,7 +160,23 @@ def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_
     all_ids = set()
     first_sport = None
     previously = ()
-    for season in range(2):
+    if resumed_w10 is not None:
+        previously = tuple(case for case in plans if case.season_index == 0)
+        all_ids = only_editions(previously)
+        boundary("before_pinned_w10_open")
+        with career.serve() as tour:
+            first = tour.view()
+            assert first["saved"] and position(first) == (1, 10)
+            assert first["saved_completed_seasons"] == [0]
+            local = live_clean_record(career, first)
+            assert all(local[key] == initial[key] for key in ("head", "root", "revisions"))
+            assert first["edition_evidence"].keys() == all_ids | only_editions(plans, 9)
+            first_sport = {eid: first["edition_evidence"][eid] for eid in all_ids}
+            counted = {eid for _, eid in live_rows(first)}
+            assert not only_editions(previously, 9) & counted
+            assert only_editions(previously, WIDTH) <= counted
+        emit("pinned_w10_expiry_reopened", **initial)
+    for season in range(1 if resumed_w10 is not None else 0, 2):
         owned = tuple(case for case in plans if case.season_index == season)
         finals = only_editions(owned, WIDTH)
         resume = resumed_w52 is not None and season == 0
@@ -166,7 +184,10 @@ def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_
                                     reuse_saved_view=True, season_index=season,
                                     week_offset=season * WIDTH,
                                     first_retry_stage="schedule" if not season else "decide")
-        for target in (() if resume else (5, 10, 24, 35, WIDTH)):
+        if resumed_w10 is not None:
+            proof = resumed_w10[1]
+        targets = (24, 35, WIDTH) if resumed_w10 is not None else (5, 10, 24, 35, WIDTH)
+        for target in (() if resume else targets):
             boundary("before_restart_window")
             with career.serve() as tour:
                 arrived = proof.drive(tour, target)
@@ -238,8 +259,9 @@ def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_
         emit("next_season_exact_cold", closed_seasons=cold["saved_completed_seasons"],
              season=season + 2, week=1, cold_wall_s=round(time.monotonic() - start, 3),
              current_season_sport=tournament_projection(cold, owned, proof), **verified)
-    boundary("before_independent_replay")
-    emit("independent_replay", **replay(career, verified, timeout=replay_timeout))
+    if replay_timeout is not None:
+        boundary("before_independent_replay")
+        emit("independent_replay", **replay(career, verified, timeout=replay_timeout))
 
 
 def main():

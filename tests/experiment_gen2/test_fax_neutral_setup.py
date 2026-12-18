@@ -17,12 +17,18 @@ from beta_engine.domain.run_packages import (
     CanonicalPackageDocument,
     PackageEntity,
     PackageType,
+    SourceReference,
+)
+from beta_engine.domain.saved_run_package_component import (
+    RUN_PACKAGE_COMPONENT_KEY,
+    load_saved_run_package_state,
 )
 from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 from beta_engine.experiment_gen2.fax_neutral_setup import (
     admit_reviewed_sources,
     audit_setup,
     create_neutral_setup,
+    install_reviewed_packages,
 )
 from beta_engine.experiment_gen2.l5audit import replay_audit
 from beta_engine.experiment_gen2.l5store import (
@@ -191,6 +197,10 @@ def test_neutral_setup_and_exact_sources_round_trip(tmp_path, reviewed, monkeypa
         with pytest.raises(G2Unsupported, match="no verified sporting activation"):
             runtime._load_head(semantic=False)
 
+    _assert_fresh_without_orm(path, scope, admitted)
+
+
+def _assert_fresh_without_orm(path, scope, admitted):
     # Real fresh-process, read-only replay cannot quietly hydrate stock ORM
     # or the sporting runtime to pass this setup-only proof.
     script = """
@@ -209,12 +219,12 @@ sys.meta_path.insert(0, RejectStock())
 from beta_engine.experiment_gen2.l5audit import replay_audit
 from beta_engine.experiment_gen2.l5store import L5Store
 
-path, run_id, branch_id, expected_root = sys.argv[1:]
+path, run_id, branch_id, expected_root, steps = sys.argv[1:]
 stat = os.stat(path)
 with closing(L5Store.inspection_reader(str(Path(path).resolve()), run_id,
                                         (stat.st_dev, stat.st_ino))) as store:
     report = replay_audit(store, run_id, branch_id)
-assert report['root'] == expected_root and report['steps'] == 1
+assert report['root'] == expected_root and report['steps'] == int(steps)
 """
     subprocess.run(
         [
@@ -225,6 +235,7 @@ assert report['root'] == expected_root and report['steps'] == 1
             scope["run_id"],
             scope["branch_id"],
             admitted["root"],
+            str(admitted["steps"]),
         ],
         check=True,
         timeout=15,
@@ -341,3 +352,190 @@ def test_head_change_during_review_cannot_publish_second_child(tmp_path, reviewe
         with pytest.raises(G2ConflictError, match="HEAD changed"):
             admit_reviewed_sources(store, source_service=source, **common)
         assert store.revision_count() == 2 and winner == [audit_setup(store, **scope)]
+
+
+def _admit(store, created, reviewed):
+    request, source = reviewed
+    return admit_reviewed_sources(
+        store,
+        **_owner(created),
+        expected_head=_position(created),
+        request=request,
+        source_service=source,
+        expected_preview_fingerprint=source.preview(request).preview_fingerprint,
+    )
+
+
+def test_reviewed_package_install_keeps_both_v1_ancestors_and_is_cold_replayable(
+    tmp_path, reviewed
+):
+    path = tmp_path / "packages.sqlite"
+    created = create_neutral_setup(path, display_name=reviewed[0].display_name)
+    scope = _owner(created)
+    with closing(L5Store(path, run_id=scope["run_id"])) as store:
+        second = _admit(store, created, reviewed)
+        # Exact outputs captured from the pre-install parent on this fixture.
+        assert _position(created) == (
+            "saved-revision-af1cf05983b021ec9eedbac4f8c40975",
+            "413ce8200dd6cbdeac55d29339bb1218cf145fd9efe40296281a3a14e91bf737",
+        )
+        assert _position(second) == (
+            "saved-revision-b056ab7729d31416fe9b0682c3d29078",
+            "a23dfe0030b2c8e1aba4e9071f093653e76f6a3edd19a6a4705f785deaab0200",
+        )
+        saved = install_reviewed_packages(
+            store, **scope, expected_head=_position(second)
+        )
+        assert saved["steps"] == 2 and saved["phase"] == "reviewed_packages_installed"
+        headers = store.authenticated_lineage(**scope)
+        assert tuple(row[:2] for row in headers) == (
+            _position(saved),
+            _position(second),
+            _position(created),
+        )
+        current, source, origin = (row[2] for row in headers)
+        assert origin["components"] == {}
+        assert set(current["components"]) == {
+            RUN_PACKAGE_COMPONENT_KEY,
+            *source["components"],
+        }
+        assert current["tour_fingerprint"] is current["checkpoint_fingerprint"] is None
+        component = store.get_json(current["components"][RUN_PACKAGE_COMPONENT_KEY])
+        state = load_saved_run_package_state(
+            {"content": {RUN_PACKAGE_COMPONENT_KEY: component}},
+            **scope,
+        )
+        assert [p.package_id for p in state.package_versions] == [
+            "calendar-2000-2001",
+            "official_fax_world",
+        ]
+        assert [e.run_local_id for e in state.entities] == list(range(1, 82))
+        assert [e.source_entity_id for e in state.entities] == [
+            "CZ",
+            *(f"FAX-ACCEPT-WT-{i:03d}" for i in range(1, 81)),
+        ]
+        assert all(
+            e.provenance == "package"
+            and not e.references
+            and e.content_fingerprint == e.source_baseline_fingerprint
+            for e in state.entities
+        )
+        assert list(store.db.execute("PRAGMA quick_check")) == [("ok",)]
+    _assert_fresh_without_orm(path, scope, saved)
+
+
+def test_wrong_stage_stale_foreign_and_rolled_back_install_leave_no_writes(
+    tmp_path, reviewed, monkeypatch
+):
+    path = tmp_path / "packages.sqlite"
+    created = create_neutral_setup(path, display_name=reviewed[0].display_name)
+    scope = _owner(created)
+    with closing(L5Store(path, run_id=scope["run_id"])) as store:
+
+        def counts():
+            return store.revision_count(), store.db.execute(
+                "SELECT COUNT(*) FROM l5_blobs"
+            ).fetchone()[0]
+
+        before = counts()
+        with pytest.raises(G2ConflictError, match="requires the Reviewed Sources"):
+            install_reviewed_packages(store, **scope, expected_head=_position(created))
+        assert counts() == before
+
+        source = _admit(store, created, reviewed)
+        before = counts()
+        with pytest.raises(G2ConflictError, match="HEAD changed"):
+            install_reviewed_packages(store, **scope, expected_head=_position(created))
+        with pytest.raises(G2IntegrityError, match="another Run"):
+            install_reviewed_packages(
+                store,
+                run_id="other",
+                branch_id=scope["branch_id"],
+                expected_head=_position(source),
+            )
+
+        def fail_pointer(*args, **kwargs):
+            raise G2ConflictError(
+                "Injected publication failure after inserting revision"
+            )
+
+        monkeypatch.setattr(store, "move_branch", fail_pointer)
+        with pytest.raises(G2ConflictError, match="Injected publication failure"):
+            install_reviewed_packages(store, **scope, expected_head=_position(source))
+        assert counts() == before
+        assert audit_setup(store, **scope) == source
+
+
+def test_referenced_input_can_be_reviewed_but_not_installed_without_resolver(
+    tmp_path, reviewed
+):
+    request, adapter = reviewed
+    calendar = adapter.calendar_adapter.build_document.return_value
+    first, *rest = calendar.entities
+    foreign = SourceReference(
+        source_package_id="other",
+        source_entity_id="external",
+        expected_entity_kind="calendar.event.v1",
+    )
+    adapter.calendar_adapter.build_document.return_value = calendar.model_copy(
+        update={
+            "entities": (first.model_copy(update={"references": (foreign,)}), *rest)
+        }
+    )
+    path = tmp_path / "packages.sqlite"
+    created = create_neutral_setup(path, display_name=request.display_name)
+    scope = _owner(created)
+    with closing(L5Store(path, run_id=scope["run_id"])) as store:
+        source = _admit(store, created, reviewed)
+        before = store.db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone()
+        with pytest.raises(ValueError, match="complete self-contained"):
+            install_reviewed_packages(store, **scope, expected_head=_position(source))
+        assert audit_setup(store, **scope) == source
+        assert store.db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone() == before
+
+
+def test_package_replay_rejects_another_valid_but_unreviewed_snapshot(
+    tmp_path, reviewed
+):
+    path = tmp_path / "packages.sqlite"
+    created = create_neutral_setup(path, display_name=reviewed[0].display_name)
+    scope = _owner(created)
+    with closing(L5Store(path, run_id=scope["run_id"])) as store:
+        second = _admit(store, created, reviewed)
+        saved = install_reviewed_packages(
+            store, **scope, expected_head=_position(second)
+        )
+        header = store.read_header(scope["run_id"], *_position(saved))
+        key = RUN_PACKAGE_COMPONENT_KEY
+        original = store.get_json(header["components"][key])
+        state = load_saved_run_package_state({"content": {key: original}}, **scope)
+        # Reordering versions preserves DTO validity and ownership, but it
+        # must not reproduce the exact reviewed stock layout on replay.
+        changed = state.model_copy(
+            update={"package_versions": tuple(reversed(state.package_versions))}
+        )
+        component = {
+            "fingerprint": changed.fingerprint,
+            "state": changed.model_dump(mode="json"),
+        }
+        assert (
+            load_saved_run_package_state({"content": {key: component}}, **scope)
+            == changed
+        )
+        header["components"][key] = store.put_blob(u_text(component))
+        from beta_engine.experiment_gen2.l5store import digest_text
+
+        raw = u_text(header)
+        root = digest_text(raw)
+        store.db.execute(
+            "UPDATE l5_revisions SET root=?, header=? WHERE revision_id=?",
+            (root, raw, saved["head"]),
+        )
+        store.db.execute(
+            "UPDATE l5_branches SET head_root=? WHERE branch_id=?",
+            (root, scope["branch_id"]),
+        )
+        with pytest.raises(
+            G2IntegrityError, match="Package installation differs from replay"
+        ):
+            replay_audit(store, **scope)

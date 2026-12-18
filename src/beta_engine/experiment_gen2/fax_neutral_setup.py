@@ -1,4 +1,4 @@
-"""Experimental native FAX setup. Replayable metadata and reviewed sources only.
+"""Experimental native FAX setup. Replayable metadata and owned Packages, without sport.
 
 The trust boundary is the locally supplied reviewed package adapters and an
 operator-pinned Preview. L5 authenticates data against the bound revision
@@ -20,14 +20,20 @@ from beta_engine.application.pre_alpha_fax_reference_source import (
     PreAlphaFaxReferenceSourcePreviewService,
 )
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.run_containers import (
     INITIAL_BRANCH_DISPLAY_NAME,
     WORKING_RUN_STATUS,
     normalize_run_display_name,
 )
 from beta_engine.domain.run_packages import CanonicalPackageDocument
+from beta_engine.domain.saved_run_package_component import (
+    RUN_PACKAGE_COMPONENT_KEY,
+    load_saved_run_package_state,
+)
 from beta_engine.experiment_gen2.l5store import (
     FAX_SETUP_CREATION,
+    FAX_SETUP_PACKAGES,
     FAX_SETUP_SCHEMA,
     FAX_SETUP_SOURCES,
     HEADER_L5,
@@ -38,6 +44,7 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 _NO_PLAY = "reviewed_sources_are_not_sporting_authority"
 _COMMAND = "review_world_calendar.v1"
+_INSTALL = "install_reviewed_world_calendar.v1"
 _ORIGIN = "fax_setup_origin"
 # The experimental origin's inert v1 time frame is data, not a future default.
 _V1_TIME_FRAME = RunCalendar(61, 37, 2000, 50, schema_version="run_calendar.v1")
@@ -182,6 +189,15 @@ def _source_receipt(origin, parent, request, world, calendar, preview):
     }
 
 
+def _require_pinned_head(expected_head):
+    if (
+        not isinstance(expected_head, tuple)
+        or len(expected_head) != 2
+        or any(not isinstance(value, str) or not value for value in expected_head)
+    ):
+        raise ValueError("A pinned Saved revision and root are required")
+
+
 def admit_reviewed_sources(
     store,
     *,
@@ -193,12 +209,7 @@ def admit_reviewed_sources(
     expected_preview_fingerprint,
 ):
     """Save exact reviewed documents from the supplied local source adapters."""
-    if (
-        not isinstance(expected_head, tuple)
-        or len(expected_head) != 2
-        or any(not isinstance(value, str) or not value for value in expected_head)
-    ):
-        raise ValueError("A pinned Saved revision and root are required")
+    _require_pinned_head(expected_head)
     before = audit_setup(store, run_id, branch_id, expected_head=expected_head)
     if before["steps"] != 0:
         raise G2ConflictError(
@@ -241,13 +252,90 @@ def _json_blob(store, digest):
     return value
 
 
-def audit_setup(store, run_id, branch_id, *, expected_head=None):
-    """Independently replay both revisions without adapters or a sporting runtime."""
-    chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
-    if len(chain) not in (1, 2):
-        raise G2IntegrityError(
-            "Only neutral and reviewed-source FAX setup revisions are supported"
+def _reviewed_documents(store, components):
+    return tuple(
+        CanonicalPackageDocument.model_validate_json(
+            u_text(_json_blob(store, components[key]))
         )
+        for key in ("world_document", "calendar_document")
+    )
+
+
+def _installed_projection(origin, parent, source, documents):
+    state = snapshot_new_run_packages(
+        documents,
+        origin["run_id"],
+        origin["branch_id"],
+        sort_versions=True,
+    )
+    component = {
+        "fingerprint": state.fingerprint,
+        "state": state.model_dump(mode="json"),
+    }
+    component_digest = digest_text(u_text(component))
+    receipt = {
+        "command": _INSTALL,
+        "run_id": state.run_id,
+        "branch_id": state.branch_id,
+        "expected_parent": list(parent),
+        "source_review": source["steps"][0],
+        RUN_PACKAGE_COMPONENT_KEY: component_digest,
+        "package_state_fingerprint": state.fingerprint,
+    }
+    receipt_digest = digest_text(u_text(receipt))
+    summary = {"phase": "reviewed_packages_installed", "activation": _NO_PLAY}
+    header = {
+        **source,
+        "revision_id": f"saved-revision-{receipt_digest[:32]}",
+        "sequence": 3,
+        "parent_revision_id": parent[0],
+        "parent_root": parent[1],
+        "kind": FAX_SETUP_PACKAGES,
+        "components": {
+            **source["components"],
+            RUN_PACKAGE_COMPONENT_KEY: component_digest,
+        },
+        "steps": [receipt_digest],
+        "summary": digest_text(u_text(summary)),
+        "change_summary": {
+            "kind": FAX_SETUP_PACKAGES,
+            _ORIGIN: source["top"][_ORIGIN],
+            "package_install": receipt_digest,
+        },
+    }
+    return header, summary, receipt, component
+
+
+def install_reviewed_packages(store, *, run_id, branch_id, expected_head):
+    """Install exactly the strict packages reviewed on the current source Saved child."""
+    _require_pinned_head(expected_head)
+    before = audit_setup(store, run_id, branch_id, expected_head=expected_head)
+    if before["steps"] != 1:
+        raise G2ConflictError(
+            "Package installation requires the Reviewed Sources Saved child"
+        )
+    source = store.read_header(run_id, *expected_head)
+    documents = _reviewed_documents(store, source["components"])
+    header, summary, receipt, component = _installed_projection(
+        before["origin"],
+        expected_head,
+        source,
+        documents,
+    )
+    with _write(store):
+        audit_setup(store, run_id, branch_id, expected_head=expected_head)
+        for value in (component, receipt, summary):
+            store.put_blob(u_text(value))
+        head, root = header["revision_id"], store.put_revision(header)
+        store.move_branch(run_id, branch_id, head, root, expected=expected_head)
+        return audit_setup(store, run_id, branch_id, expected_head=(head, root))
+
+
+def audit_setup(store, run_id, branch_id, *, expected_head=None):
+    """Independently replay every setup revision without adapters or a sporting runtime."""
+    chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
+    if len(chain) not in (1, 2, 3):
+        raise G2IntegrityError("Unsupported FAX setup revision sequence")
     if store.db.execute(
         "SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (branch_id,)
     ).fetchone():
@@ -266,18 +354,14 @@ def audit_setup(store, run_id, branch_id, *, expected_head=None):
         if header != expected or _json_blob(store, header["summary"]) != summary:
             raise G2IntegrityError("Neutral FAX setup origin has unsupported state")
         head, root, active = chain[0]
-        if len(chain) == 2:
-            (step,) = active["steps"]
+        if len(chain) >= 2:
+            source_id, source_root, source = chain[-2]
+            (step,) = source["steps"]
             receipt = _json_blob(store, step)
             request = _request(receipt["request"])
             if request.display_name != origin["display_name"]:
                 raise G2IntegrityError("Foreign FAX source review request")
-            world, calendar = (
-                CanonicalPackageDocument.model_validate_json(
-                    u_text(_json_blob(store, receipt[key]))
-                )
-                for key in ("world_document", "calendar_document")
-            )
+            world, calendar = _reviewed_documents(store, receipt)
             preview = _verified_preview(
                 request, world, calendar, expected=receipt["preview_fingerprint"]
             )
@@ -288,11 +372,36 @@ def audit_setup(store, run_id, branch_id, *, expected_head=None):
             expected, summary = _header(origin, parent=parent, receipt=replayed)
             if (
                 receipt != replayed
-                or active != expected
-                or _json_blob(store, active["summary"]) != summary
+                or source != expected
+                or _json_blob(store, source["summary"]) != summary
             ):
                 raise G2IntegrityError(
                     "Native FAX source admission differs from replay"
+                )
+        if len(chain) == 3:
+            expected, summary, receipt, component = _installed_projection(
+                origin,
+                (source_id, source_root),
+                source,
+                (world, calendar),
+            )
+            (step,) = active["steps"]
+            installed = _json_blob(
+                store, active["components"][RUN_PACKAGE_COMPONENT_KEY]
+            )
+            load_saved_run_package_state(
+                {"content": {RUN_PACKAGE_COMPONENT_KEY: installed}},
+                run_id=run_id,
+                branch_id=branch_id,
+            )
+            if (
+                active != expected
+                or _json_blob(store, step) != receipt
+                or u_text(installed) != u_text(component)
+                or _json_blob(store, active["summary"]) != summary
+            ):
+                raise G2IntegrityError(
+                    "Native FAX Package installation differs from replay"
                 )
         if store.branch_head(run_id, branch_id) != (head, root):
             raise G2ConflictError("Saved FAX setup moved during audit")

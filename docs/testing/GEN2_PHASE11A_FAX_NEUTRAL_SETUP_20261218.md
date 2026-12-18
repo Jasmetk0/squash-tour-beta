@@ -62,3 +62,47 @@ blocked independently rebuilt the exact reviewed receipt, with SQLite
 integrity/foreign keys green, no Draft and original inputs unchanged.
 The two-stage witness took 1.49 s; it did not generate players, install a
 sporting Package state, simulate, or approve any production FAX points.
+
+## Third revision: explicit installation of reviewed World and Calendar
+
+`install_reviewed_packages` now writes the owned `RunPackageState` as a
+third experimental Saved revision. This step requires the exact reviewed
+source HEAD and root, reuses both authenticated source documents without
+adapter reads, and rebuilds the exact PackageState on independent replay.
+It links the previous source review and keeps direct references to its
+unchanged source documents. It still creates no sporting or player state.
+
+Both existing first-two headers and receipts remain byte-identical.
+Configured native v1 and this installation share one pure allocator.
+Entity IDs always follow input order (World then Calendar here); only
+explicit installation adds the stock version ordering by
+`(package_id, source_version)`. Documents with entity references are not
+installable by this bounded helper, even if a future resolver can prove them.
+
+The formatter, SQLite store, and RUN/Branch identity checks are the existing
+ones. A stale/foreign/wrong stage cannot append; failure after inserting
+but before advancing the pointer rolls back the new revision and blobs.
+Independent fresh-process read-only replay refuses a valid but different
+PackageState order, even when the changed component has a valid fingerprint.
+
+## Independent stock PackageState parity and earlier archive compatibility
+
+On `efe8f56`, opened a byte-identical disposable copy of the two-stage
+reviewed test FAX setup made on the preceding engine. The third Saved command
+installed **90 exact World and Calendar entities** (including Calendar
+metadata). The complete package state matched the independent stock Saved
+package state after substituting only the new Run/Branch owner. The first
+neutral and source-review revisions remained exactly equal to those stored
+before installation. A fresh no-ORM process rebuilt all three Saved revisions
+exactly; SQLite checks passed, no Draft existed, and both input databases were
+unchanged. This isolated proof took **1.67 s** and did not generate players.
+The focused installation, manual ledger and configured-native suite passed
+15 tests in 43.07 s. Fresh-process replay is the positive proof; a separate
+control rejects a rehashed but different PackageState during replay.
+
+The preceding exact neutral/source engine `4a3831a` (published as `fd402d4`)
+also replayed **45/45 actual commands over 26 successor revisions** from the
+archived v4 FAX origin to its signed W6 head, independently and without an
+anchor (181.020 s, source unchanged). This is evidence for old archive
+compatibility of the earlier neutral/source engine; it is not replay of the
+newly installed W1 package state as sport.

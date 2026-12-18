@@ -8,12 +8,15 @@ import re
 import subprocess
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from datetime import date
 from hashlib import sha256
 from pathlib import Path
 
 # Fast CI run 49381009552 is the audited minimum on the locked Linux path.
 # A lower bound catches a collapsed selector. It cannot catch replacements.
 MIN_CRITICAL = 5159
+# v2: exact image; v3: actual host qualification; v4: host + ordered partition proof.
+PLAN_SCHEMA = 4
 WITNESS = Path(__file__).with_name("fast_ci_critical_witness.json")
 # Fresh runs may add cases. Any intentional retirement or rename should be
 # visible in a reviewed change to the roster and this independent pin.
@@ -81,10 +84,10 @@ class Proof:
     checkout: str
     attempt: int
     lock: str
-    schema_version: int = 3
+    schema_version: int = PLAN_SCHEMA
 
     def __post_init__(self):
-        if type(self.schema_version) is not int or self.schema_version not in (2, 3):
+        if type(self.schema_version) is not int or self.schema_version not in (2, 3, PLAN_SCHEMA):
             raise ValueError("Invalid proof schema")
         if not valid_attempt(self.attempt) or not all(map(valid_sha, (self.base, self.checkout))):
             raise ValueError("Invalid proof identity")
@@ -191,12 +194,17 @@ def environment(summary):
     if summary["schema_version"] == 2:
         # Explicit offline schema-2 replay retains the historical exact-image rule.
         return (*common, summary["runner_image"])
-    if summary["schema_version"] != 3:
+    if summary["schema_version"] not in (3, PLAN_SCHEMA):
         raise ValueError("Unsupported runner proof schema")
     # Keep the actual GitHub image label for provenance, but qualify the
     # runner by the observed host components, not by a rolling image label.
     if not re.fullmatch(r"[0-9]{8}\.[0-9]+\.[0-9]+", summary["runner_image"]):
         raise ValueError("Malformed runner image provenance")
+    if summary["schema_version"] == PLAN_SCHEMA:
+        try:
+            date.fromisoformat(summary["runner_image"][:8])
+        except ValueError:
+            raise ValueError("Invalid runner image date") from None
     host = identity.get("host")
     if type(host) is not dict or set(host) != set(HOST_COMPONENTS):
         raise ValueError("Missing or incomplete host qualification")
@@ -420,6 +428,10 @@ class CriticalRun:
             nodes = ordered_subset(raw, audit, path)
             if self.proof:
                 compare_run(summary, shard, path)
+                if self.proof.schema_version == PLAN_SCHEMA and (
+                    ordered_node_digest(raw) != summary["partition_node_sha256"][index]
+                ):
+                    raise ValueError(f"Execution differs from audited ordered partition digest in {path.name}")
                 check_whole_modules(nodes, modules, path)
             add_partition(results, nodes, phases)
         compare_selection(set(audit), results)
@@ -437,6 +449,10 @@ def valid_count(value):
     return type(value) is int and value >= 0
 
 
+def ordered_node_digest(nodes):
+    return sha256(json.dumps(nodes, ensure_ascii=True, separators=(",", ":")).encode("ascii")).hexdigest()
+
+
 def check_plan(summary, partition, selected):
     counts = summary["partition_counts"]
     if not valid_list(counts) or not all(map(valid_count, counts)):
@@ -444,6 +460,13 @@ def check_plan(summary, partition, selected):
     check_fields(summary, {"partitions": len(counts)})
     if selected != planned_count(counts, partition):
         raise ValueError("Selection and critical partition counts disagree")
+    if summary.get("schema_version") == PLAN_SCHEMA:
+        digests = summary.get("partition_node_sha256")
+        if (type(digests) is not list or len(digests) != len(counts)
+                or not all(valid_digest(digest) for digest in digests)
+                or any((count == 0) != (digest == ordered_node_digest([]))
+                       for count, digest in zip(counts, digests, strict=True))):
+            raise ValueError("Missing or invalid ordered partition digests")
 
 
 def planned_count(counts, partition):
@@ -522,6 +545,16 @@ def require_environment_match(reference, current, label):
 def compare_run(summary, shard, path):
     check_fields(shard, {"partition_counts": summary["partition_counts"]})
     require_environment_match(summary, shard, path.name)
+    if summary["schema_version"] == PLAN_SCHEMA:
+        if summary["partition_node_sha256"] != shard["partition_node_sha256"]:
+            raise ValueError(f"Different audited ordered partition digests in {path.name}")
+
+
+@dataclass(frozen=True)
+class CollectionReference:
+    name: str
+    counts: tuple[int, ...]
+    digests: tuple[str, ...]
 
 
 def verify_collection_reference(directory, source, current, partition, partitions):
@@ -533,9 +566,9 @@ def verify_collection_reference(directory, source, current, partition, partition
     complete execution receipts and the collection.
     """
     proof = source.proof
-    if proof is None or proof.schema_version != 3:
-        raise ValueError("A live schema-3 collection reference is required")
-    check_fields(current, {"schema_version": 3, "os": "Linux", "arch": "x86_64"})
+    if proof is None or proof.schema_version != PLAN_SCHEMA:
+        raise ValueError("A live schema-4 collection reference is required")
+    check_fields(current, {"schema_version": PLAN_SCHEMA, "os": "Linux", "arch": "x86_64"})
     check_fields(current["identity"], {
         "checkout_sha": proof.checkout, "pr_base_sha": proof.base, "lock_sha256": proof.lock,
         "implementation": "CPython", "optimization": 0,
@@ -548,7 +581,8 @@ def verify_collection_reference(directory, source, current, partition, partition
     if planned_count(reference["partition_counts"], partition) == 0:
         raise ValueError("Unplanned empty critical partition")
     require_environment_match(reference, current, f"shard-{partition} before pytest")
-    return path.name
+    return CollectionReference(path.name, tuple(reference["partition_counts"]),
+                               tuple(reference["partition_node_sha256"]))
 
 
 def check_whole_modules(nodes, modules, path):
@@ -573,7 +607,7 @@ def compare_selection(reference, results):
         )
 
 
-def parse_args():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--run", type=action_id, required=True)
@@ -584,18 +618,24 @@ def parse_args():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--partitions", type=json.loads)
     mode.add_argument("--audit-only", action="store_true")
-    return parser.parse_args()
+    parser.add_argument("--github-output", type=Path)
+    args = parser.parse_args(argv)
+    if args.audit_only and args.github_output is not None:
+        parser.error("Matrix receipt requires verified execution, not collection")
+    return args
 
 
 def report(directory, results):
     payload = json.dumps(results, sort_keys=True, separators=(",", ":")).encode()
     (directory / "results.json").write_bytes(payload)
     print(f"Critical coverage: {len(results)} distinct nodes, 0 overlaps, {dict(Counter(results.values()))}")
-    print(f"Node and outcome SHA-256: {sha256(payload).hexdigest()}")
+    digest = sha256(payload).hexdigest()
+    print(f"Node and outcome SHA-256: {digest}")
+    return digest
 
 
-if __name__ == "__main__":
-    args = parse_args()
+def main(argv=None):
+    args = parse_args(argv)
     proof = checkout_proof(args.head, args.base, args.checkout, args.attempt)
     source = CriticalRun(args.run, args.head, proof)
     if args.audit_only:
@@ -605,4 +645,13 @@ if __name__ == "__main__":
     else:
         results = source.verify(args.directory, args.partitions)
         print(f"Critical merge {proof.checkout} from base {proof.base} and head {args.head}, lock {proof.lock}")
-        report(args.directory, results)
+        digest = report(args.directory, results)
+        if args.github_output is not None:
+            # Emit only after verified execution and successful results publication.
+            with args.github_output.open("a", encoding="utf-8") as output:
+                output.write(f"matrix_receipt={source.run}:{proof.attempt}:{proof.checkout}:"
+                             f"{source.head}:{proof.base}:{digest}\n")
+
+
+if __name__ == "__main__":
+    main()

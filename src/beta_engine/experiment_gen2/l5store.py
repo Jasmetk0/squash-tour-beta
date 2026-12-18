@@ -61,6 +61,7 @@ FAX_FOUR_W2_PUBLICATION_SAVE = "g2_l5_fax_four_w2_publication_save"
 FAX_FOUR_W2_FIRST_PLAY_SAVE = "g2_l5_fax_four_w2_first_play_save"
 FAX_FOUR_W2_COMPLETION_SAVE = "g2_l5_fax_four_w2_completion_save"
 FAX_FOUR_W3_PUBLICATION_SAVE = "g2_l5_fax_four_w3_publication_save"
+FAX_FOUR_W3_COMPLETION_SAVE = "g2_l5_fax_four_w3_completion_save"
 FAX_W1_COMPLETION_SAVE = "g2_l5_fax_w1_completion_save"
 FAX_W2_PUBLICATION_SAVE = "g2_l5_fax_w2_publication_save"
 # Structural cap before replay; the experimental reducer derives the much
@@ -73,6 +74,7 @@ FAX_SETUP_CHILDREN = (
     FAX_SETUP_FOUR_FRESH_HEALTH, FAX_SETUP_FOUR_OPENING_FRAME,
     FAX_FOUR_W1_PILOT_SAVE, FAX_FOUR_W1_COMPLETION_SAVE, FAX_FOUR_W2_PUBLICATION_SAVE,
     FAX_FOUR_W2_FIRST_PLAY_SAVE, FAX_FOUR_W2_COMPLETION_SAVE, FAX_FOUR_W3_PUBLICATION_SAVE,
+    FAX_FOUR_W3_COMPLETION_SAVE,
 )
 ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION)
 NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA, FAX_SETUP_SCHEMA)
@@ -418,9 +420,25 @@ class L5Store:
             ):
                 raise G2IntegrityError("Four-Edition W2 completion requires one bounded Saved step")
             if header["kind"] == FAX_FOUR_W3_PUBLICATION_SAVE and (
-                header["sequence"] != 33 or child is not None or len(header["steps"]) != 1
+                header["sequence"] != 33
+                or len(header["steps"]) != 1
+                or (child is not None and child["kind"] != FAX_FOUR_W3_COMPLETION_SAVE)
             ):
-                raise G2IntegrityError("Four-Edition W3 publication requires one terminal Saved step")
+                raise G2IntegrityError("Four-Edition W3 publication requires its exact Saved step")
+            if header["kind"] == FAX_FOUR_W3_COMPLETION_SAVE and (
+                not 34 <= header["sequence"] <= 42
+                or len(header["steps"]) != 1
+                or (child is not None and (
+                    header["sequence"] == 42 or child["kind"] != FAX_FOUR_W3_COMPLETION_SAVE
+                ))
+            ):
+                raise G2IntegrityError("Four-Edition W3 completion requires one bounded Saved step")
+            if child is not None and child["kind"] == FAX_FOUR_W3_COMPLETION_SAVE and (
+                header["kind"] != (
+                    FAX_FOUR_W3_PUBLICATION_SAVE if child["sequence"] == 34 else FAX_FOUR_W3_COMPLETION_SAVE
+                )
+            ):
+                raise G2IntegrityError("Four-Edition W3 completion requires its own previous verified Saved source")
             if child is not None and child["kind"] == FAX_FOUR_W3_PUBLICATION_SAVE and (
                 header["kind"] != FAX_FOUR_W2_COMPLETION_SAVE or header["sequence"] != 32
             ):

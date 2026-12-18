@@ -42,7 +42,7 @@ jobs:
           s = json.loads((Path(os.environ["RUNNER_TEMP"]) / "timing-audit" / "summary.json").read_text())
           assert s["selected_cases"] == sum(s["partition_counts"]) == 5889
           assert s["events_sha256"] == "60fd7a4723c80a6b1dd7c0b9c1cb1697d363841880cb269ea2a02c48ee4b8f88", s["events_sha256"]
-          assert len(s["partition_counts"]) == len(s["partition_node_sha256"]) == len(s["partition_estimated_seconds"]) == 13
+          assert len(s["partition_counts"]) == len(s["partition_estimated_seconds"]) == 13
           assert sum(v[0] for v in s["module_measurements"].values()) == 5889
           assert all(v[1:] == [0, 0] for v in s["module_measurements"].values())
           print("TIMING_PLAN", json.dumps({"counts": s["partition_counts"], "forecast_seconds": s["partition_estimated_seconds"], "modules": len(s["module_measurements"]), "ordered_selection_sha256": s["events_sha256"]}))

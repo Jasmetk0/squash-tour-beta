@@ -21,6 +21,7 @@ on:
       - 'web/package-lock.json'
       - '.github/requirements/fast-ci-linux.lock.txt'
       - '.github/workflows/gen2-managed-viewer-browser.yml'
+      - '.github/actions/verify-browser-merge/action.yml'
   workflow_dispatch:
 
 permissions:
@@ -40,6 +41,8 @@ jobs:
       SQUASH_MANAGED_BROWSER: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
@@ -56,6 +59,7 @@ jobs:
           ci_python="$RUNNER_TEMP/managed-viewer-venv/bin/python"
           "$ci_python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$ci_python" -m pip check
+          "$ci_python" tools/check_fast_ci_python_lock.py
           echo "$RUNNER_TEMP/managed-viewer-venv/bin" >> "$GITHUB_PATH"
           npm --prefix web ci --ignore-scripts
           npm --prefix web run build
@@ -82,16 +86,31 @@ jobs:
           from pathlib import Path
           root = ET.parse(Path(os.environ["RUNNER_TEMP"]) / "managed-viewer-evidence/results.xml").getroot()
           cases = list(root.iter("testcase"))
-          assert len(cases) == 2, "Both real acceptance cases must execute"
+          expected = {
+              "test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage",
+              "test_chromium_viewer_catalog_link_scope_and_historical_pages_are_read_only",
+          }
+          assert len(cases) == len(expected) and {case.get("name") for case in cases} == expected, (
+              "Both exact real acceptance cases must execute"
+          )
           assert all(not list(case.findall("skipped")) and not list(case.findall("failure"))
                      and not list(case.findall("error")) for case in cases), "No skipped acceptance case is a pass"
           PY
       - name: Verify that the tests did not modify tracked source
         if: always()
         run: git diff --exit-code HEAD -- .
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - name: Preserve managed Viewer browser evidence
+        id: preserve-browser-evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: gen2-managed-viewer-evidence-${{ github.run_id }}
+          name: gen2-managed-viewer-evidence-${{ github.run_id }}${{ github.run_attempt > 1 && format('-attempt-{0}', github.run_attempt) || '' }}
           path: ${{ runner.temp }}/managed-viewer-evidence/
           retention-days: 14
+          if-no-files-found: error
+      - name: Fast CI browser proof v2 ${{ github.event.pull_request.number }}:${{ github.sha }}:${{ github.event.pull_request.base.sha }}:${{ github.run_attempt }}:${{ steps.preserve-browser-evidence.outputs.artifact-id }}:${{ steps.preserve-browser-evidence.outputs.artifact-digest }}
+        if: github.event_name == 'pull_request'
+        uses: ./.github/actions/verify-browser-merge
+        with:
+          artifact-id: ${{ steps.preserve-browser-evidence.outputs.artifact-id }}
+          artifact-digest: ${{ steps.preserve-browser-evidence.outputs.artifact-digest }}

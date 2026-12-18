@@ -92,3 +92,21 @@ def test_stricter_startup_reserve_does_not_become_repeated_active_floor(tmp_path
     c.require("before_execute", lambda: CLEAN)
     assert [x[0] for x in events][:2] == ["capacity_paused", "capacity_resumed"]
     assert all(x[1]["required_free_bytes"] == 95 for x in events[:2])
+
+
+def test_cumulative_timeout_refuses_new_execute_at_same_clean_head(tmp_path):
+    elapsed, events = [0], []
+    readings = iter([(49, 100, "mock"), (100, 100, "mock")] * 2)
+    def fake_sleep(seconds):
+        elapsed[0] += seconds
+
+    c = CapacityGate(tmp_path, memory=50, disk=50, deadline=AT,
+                     emit=lambda stage, **data: events.append((stage, data)),
+                     wait_seconds=180, total_wait_seconds=10, measure=lambda _: next(readings),
+                     monotonic=lambda: elapsed[0], sleep=fake_sleep,
+                     now=lambda: AT - timedelta(minutes=15))
+    c.require("before_preview", lambda: CLEAN)
+    with pytest.raises(AdmissionStopped, match="cumulative_pause_budget_exhausted"):
+        c.require("before_execute", lambda: CLEAN)
+    assert events[-1][1]["clean"] == CLEAN
+    assert events[-1][1]["cumulative_pause_s"] == 10

@@ -53,13 +53,17 @@ class AdmissionStopped(RuntimeError):
 
 class CapacityGate:
     def __init__(self, directory, *, memory, disk, deadline, emit, wait_seconds,
-                 measure=sample_capacity, monotonic=time.monotonic, sleep=time.sleep,
+                 measure=sample_capacity, monotonic=time.monotonic, sleep=time.sleep, total_wait_seconds=None,
                  now=lambda: datetime.now(timezone.utc)):
         if memory <= 0 or disk <= 0 or wait_seconds < 0 or deadline.utcoffset() is None:
             raise ValueError("Capacity gate requires positive reserves and an offset-aware deadline")
         self.directory, self.memory, self.disk, self.deadline = directory, memory, disk, deadline
         self.wait_seconds, self.measure, self.now = wait_seconds, measure, now
         self.emit, self.monotonic, self.sleep = emit, monotonic, sleep
+        if total_wait_seconds is not None and total_wait_seconds < 0:
+            raise ValueError("Cumulative pause budget must be nonnegative")
+        self.total_wait_seconds = total_wait_seconds
+        self.pause_spent = 0.0
         self.announced = False
 
     def require(self, phase, clean_snapshot=lambda: None, *, starting_memory=None, starting_disk=None):
@@ -81,18 +85,31 @@ class CapacityGate:
                         "observed_free_bytes": disk, "required_memory_bytes": required_memory,
                         "required_free_bytes": required_disk, "accounting": basis,
                         "deadline": self.deadline.isoformat()}
+            spent_here = self.monotonic() - began if paused or reason is not None else 0
+            if (paused and self.total_wait_seconds is not None
+                    and self.pause_spent + spent_here >= self.total_wait_seconds and reason is None):
+                reason = evidence["reason"] = "cumulative_pause_budget_exhausted"
             if reason is None:
                 if paused:
-                    self.emit("capacity_resumed", clean=record, **evidence)
+                    self.pause_spent += spent_here
+                    self.emit("capacity_resumed", clean=record, cumulative_pause_s=round(self.pause_spent, 3), **evidence)
                 elif not self.announced:
                     self.emit("capacity_admitted", **evidence)
                     self.announced = True
                 return
             if not paused:
                 record = clean_snapshot()
-            remaining = self.wait_seconds - (self.monotonic() - began)
+            remaining = self.wait_seconds - spent_here
+            if self.total_wait_seconds is not None:
+                cumulative_remaining = self.total_wait_seconds - self.pause_spent - spent_here
+                remaining = min(remaining, cumulative_remaining)
+                if cumulative_remaining <= 0 and reason not in ("deadline_reached", "capacity_unobserved"):
+                    evidence["predicate"] = reason
+                    reason = evidence["reason"] = "cumulative_pause_budget_exhausted"
             if reason in ("deadline_reached", "capacity_unobserved") or remaining <= 0:
-                self.emit("capacity_stopped", clean=record, **evidence)
+                if paused:
+                    self.pause_spent += spent_here
+                self.emit("capacity_stopped", clean=record, cumulative_pause_s=round(self.pause_spent, 3), **evidence)
                 raise AdmissionStopped(reason)
             if not paused:
                 self.emit("capacity_paused", clean=record, **evidence)

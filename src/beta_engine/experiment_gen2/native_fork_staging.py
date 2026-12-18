@@ -359,7 +359,7 @@ def _prepare_next_match(head, current, version, sources, command, *, is_saved=Tr
 
 def prepare_staged_next_match(path, command_json, **scope):
     """Pure next-match preparation only; cannot confirm, persist or serve a fork."""
-    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
 
     command = CalendarTourCommand.model_validate_json(command_json)
     head, records, manifest = _open_staged_records(path, **scope)

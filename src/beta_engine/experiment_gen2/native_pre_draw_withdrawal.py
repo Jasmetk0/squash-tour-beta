@@ -62,7 +62,7 @@ def repair(request, *, ranking, applications, initial):
 
 
 def signed_repair(receipt, spec, *, expected_command_id, ranking, applications, initial):
-    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
 
     try:
         command = CalendarTourCommand.model_validate_json(u_text(receipt.request["command"]))

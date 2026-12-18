@@ -32,3 +32,15 @@ World `e21077edc830ae636256f941e85495193d8065b7998c452625a5ce273df8418c`;
 Calendar `5e1a3a1d5d875c0875f83fafb01f024be3c88bdc3034128c29490f6fac2e1c94`.
 No production default or schema changes; no new Entry, Draw, pilot activation,
 ordinary front end, historical schedule or post-Stage9 ORM-free claim.
+
+## Independent fresh build, also with imports blocked
+
+The full `build NEW_DIRECTORY` invocation (without `--source-only`) freshly
+wrote all nine signed setup revisions for 1,000 generated players. It used
+exact committed regular config files (the template validator correctly
+refuses symlinked configuration). Output 5,361,664 B and SHA-256
+`09c0120b7fb76ceadb1bcc48216d299604e6fc403fb4c393b7b4d697d445571c`,
+byte-identical to the sealed earlier baseline, with the same exact Stage 9
+head and root. No Draft; quick integrity and foreign-key checks passed.
+Observed wall 345.497 s; not a controlled performance comparison. This builds
+an inert test opening only, not a released creating/playing workflow.

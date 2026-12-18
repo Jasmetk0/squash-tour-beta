@@ -97,9 +97,10 @@ No extra SQLite copy was created at this ordinary window checkpoint.
 - S1 W52 arrival: 1,413.197 s, 163 signed revisions, ten earlier
   editions closed, 40 actual Simulation Slots, 48 signed automatic
   Entry decisions and 12 draws. Final-week games were not started.
-- The fresh server was still alive but not ready at the 40-second
-  startup watchdog supplied by the test helper; the helper terminated
-  it and no final-week mutation was witnessed. This is a bounded
+- The 40-second startup watchdog supplied by the test helper had not
+  observed readiness while the fresh server was alive; the helper then
+  shut it down and no final-week mutation was witnessed. Untimed
+  startup/listening messages do not establish a process failure. This is a bounded
   startup observation, not a simulation failure or data-loss claim.
 - The original SQLite remains byte-identical to W52 arrival, SQLite
   quick_check ok, zero drafts, no pending WAL. Exact head
@@ -108,3 +109,19 @@ No extra SQLite copy was created at this ordinary window checkpoint.
   SHA-256 `5a1fa952c587d4bd0c117ae39787945fbff53d0618f7f96fa39e3cdcb99b010f`
   (108,695,552 B). The first observer did not finish; end-to-end
   resource totals and independent replay are not yet measured.
+
+### One exact clean continuation
+
+Continuation harness `c1cc10fcbba78fbbe29959e4a8f21287aa565c25` on the
+same accepted product. Re-verified the byte-exact original and authenticated
+all 162 prefix requests and receipts plus 51 signed week transitions,
+restoring witness accounting for all 12 draws, 12 Main cutoffs and 12
+Final Commitment fields (48 Q candidates, 18 deadline slots, no warnings).
+Used a disposable exact copy and a single local 120-second health
+observer. The engine and standard HTTP 120-second request timeout stayed
+unchanged. Normal native health became ready in 45.260 s; the first
+full Calendar Tour GET after readiness took 5.767 s. Before any mutation,
+the GET and clean ledger position matched the original exact W52
+head/root, 163 revisions and the expected first final-week slot.
+This confirms a bounded previously unobserved startup was possible; no
+end-to-end timing is inferred from the interrupted observer.

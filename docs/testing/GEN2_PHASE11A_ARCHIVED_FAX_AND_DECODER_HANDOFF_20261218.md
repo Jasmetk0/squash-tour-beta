@@ -125,3 +125,15 @@ Preview. Canonical combined response SHA-256:
 No Execute/Save, history rewrite, change in root or file bytes. The
 **45-step replay above is evidence on the earlier dbb8b6a8 engine**,
 not a new replay on this later composition.
+
+The optional final read-stack composition
+[`bab7ef8b`](https://github.com/Jasmetk0/squash-tour-beta/commit/bab7ef8b05117875c51d8f8cd29c84a5256501fc)
+adds [independent Saved match evidence and scored knockout decoding](https://github.com/Jasmetk0/squash-tour-beta/commit/1f9d625101ba72d1c6aa4c794c6932d6e592f4e2).
+The latter passed 70 targeted cases on its own (including existing proof
+instrumentation and actual Save/Restore/replay). The composition passed
+38 focused proof/component tests and reproduced the same foregoing W6
+read-only digest and next-slot Preview. The only overlap resolved was the
+adjacent L5 import block; retain the pure imports for all three readers.
+Do not infer that registration, legacy migration or the production
+Run-scoped in-memory mirror no longer use ORM. No owner branch or workflow
+file was modified.

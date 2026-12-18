@@ -71,3 +71,27 @@ experimental completion/writer suffix with the normal managed L5 route.
    both independent signed-replay passes and other operations; this is not
    a claim that a cold API call meets a 120-second cap. The first-Draw
    mirror experiment is not an end-to-end replacement for the stock path.
+
+## Repeat an independent local audit
+
+Use only a closed reviewed SQLite copy, not a live or private original lacking
+authorization. From the engine checkout:
+
+```sh
+PYTHONPATH=src:. python tools/audit_gen2_fax_saved_pilot.py \
+  --db "$APPROVED_CLOSED_COPY" --sha256 "$PRIMARY_SHA256" \
+  --run "$RUN" --branch "$BRANCH" --revision "$SAVED_REVISION" \
+  --root "$SAVED_ROOT" --mode terminal-restore
+```
+
+Other bounded modes are `first-slot`, `w1` and `w2`. The tool fails closed
+on a sidecar, source or owner/root mismatch; only a transient private copy
+is given to the existing query-only replay. Seven wrapper controls passed
+and a real invocation on the exact generated first-slot witness reproduced
+all nine setup and three later commands in 52.98 seconds. The source pin
+remained unchanged; this is correctness evidence for the wrapper only.
+
+The [separate W1 Draw optimization](https://github.com/Jasmetk0/squash-tour-beta/commit/4d8304b05a5ccfe437d50c8f68534359c2f8540f)
+reproduced the exact second-Draw Candidate/Preview bytes in eight paired
+read-only samples. Its scoped median wall was 8.656 → 5.337 s, not an overall
+run, match simulation or cold-open speedup.

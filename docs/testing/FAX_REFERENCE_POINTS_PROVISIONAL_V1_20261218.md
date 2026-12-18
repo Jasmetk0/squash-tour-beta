@@ -39,3 +39,13 @@ Read-only canonical audit with explicit profile, source fingerprint `58fdf7fe3b0
 - Missing physical point-input awards by edition: 80 → 0; missing additional shared gate values by edition: 40 → 0.
 - Still missing explicit announcement fields in 80 editions; the two earliest W1 editions have no preceding in-Run week. Legacy v2 refuses all 80 by design.
 - This is not a full native career or season acceptance. Next: positive native Gen II creation and announcement lifecycle witness with the explicit versioned source; preserve separate authority and deterministic replay.
+
+## Native L5 independent creation evidence
+
+Acceptance harness: `tests/experiment_gen2/fax_reference_profile_native_acceptance.py`, implementation commit `cf829c0ad746661dc33592e11c4cd741e9197a57`. Real [GitHub Actions run 50381903472](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50381903472), verification-only head `9a9c3cd9b5b9db17221fabb1ac5b4f9acefa12c4`, **1 passed in 20.22 s** (Python 3.11.18). First run 50381750635 reached native population, but the new harness incorrectly omitted the signed lifecycle from its strict InitialWorld reader payload; fixed only in harness, not engine.
+
+- Parentless neutral L5 origin → reviewed source → installed packages → v87 population → signed opening prestart History. Five immutable revisions; 1,000 distinct players, 80 ordinary reference Editions; exact owner-reviewed W1 two-Edition plan and bindings. Other 78 notices are not asserted.
+- Setup 12.982 s; fresh, read-only replay with stock ORM and sporting runtime imports forbidden, after deleting the disposable registry: 6.688 s. Maximum RSS 246104 KiB for timed pytest command; end-to-end wall 21.59 s. Native SQLite primary 1,236,992 bytes, SHA-256 `e9fa6fb45b6fbabfc95f478bba17ff55c49da1a6456c9a26420e1f2ac1124672` (disposable, not uploaded).
+- World fingerprint `e21077edc830ae636256f941e85495193d8065b7998c452625a5ce273df8418c`; Calendar document with opening plan `5e1a3a1d5d875c0875f83fafb01f024be3c88bdc3034128c29490f6fac2e1c94`. Calendar document digest differs from the earlier plan-less audit build fingerprint by design.
+- HEAD `saved-revision-a50b23d6199632df6fa3e50e74f36a6f`; root `7dae2c85e35b365c14ec6c3292caba5ef7916e62f79fef1879bc13cdd53a76fc`. No dirty draft; SQLite quick/foreign key checks passed. Original World, templates, profile and saved primary unchanged by the replay.
+- No accepted Entry decisions, Draw, Health, matches, activation, Browser or full-season acceptance claimed. Source and existing approved test-only timing unchanged.

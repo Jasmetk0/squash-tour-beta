@@ -117,6 +117,14 @@ def scheduled_knockout_ranking_rows(*, result, clock: RunCalendar, draw_seed: in
     One row per player/Edition, using the existing canonical additive and BYE rule.
     This is not a publication or persistence operation.
     """
+    source_clock = result.completed_week.calendar
+    if (
+        (clock.schema_version, clock.weeks_per_year, clock.season_start_year_week, clock.start_year)
+        != (source_clock.schema_version, source_clock.weeks_per_year,
+            source_clock.season_start_year_week, source_clock.start_year)
+        or clock.season_count < source_clock.season_count
+    ):
+        raise ValueError("Scheduled ranking projection may only extend the frozen Run calendar")
     # The result is valid at the terminal horizon, but this publication adapter
     # requires a next week. It must not invent an out-of-horizon ranking date.
     if result.completed_week.ordinal+1 >= clock.weeks_per_year*clock.season_count:

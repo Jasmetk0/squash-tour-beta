@@ -106,3 +106,43 @@ archived v4 FAX origin to its signed W6 head, independently and without an
 anchor (181.020 s, source unchanged). This is evidence for old archive
 compatibility of the earlier neutral/source engine; it is not replay of the
 newly installed W1 package state as sport.
+## Fourth revision: v87 InitialWorld and initial Lifecycle only
+
+`generate_reviewed_population` binds to the exact Installed Packages revision
+and content root. The command ID is derived from that package-stage identity.
+The generation seed and count are not caller inputs: they come from the
+independently authenticated reviewed source receipt. The inert origin clock,
+package/Run/Branch identity, and historical Turn Pro owner are verified by
+the existing detached pool and reviewed v87 population algorithms.
+
+The Saved revision adds only the stock-shaped InitialWorld and initial
+Lifecycle components. No new Health, Entry/Draw history, ranking, Tour or
+sporting checkpoint is emitted. Turn Pro evidence in the generated World
+is the existing v87 bootstrap projection, not acceptance of an authored
+historical timeline or a played season. Package admission and all earlier
+Saved ancestry remain unchanged; ordinary sporting open is still blocked.
+
+The existing pool Preview fingerprint includes the Python version. This
+setup also records implementation/version in its receipt and checks those
+before independently deriving exact World/Lifecycle bytes again. A runtime
+mismatch or a drifted pinned v87 Turn Pro/lifecycle policy fails closed; no
+new cross-platform or cross-Python replay guarantee is claimed.
+
+A real local SQLite fixture generated 1,000 players from a synthetic authored
+one-country World and the reviewed Calendar test shape. It preserved all three
+prior headers, passed the strict InitialWorld reader and lifecycle coupling,
+then independently re-derived the fourth Saved revision in a new read-only
+process with stock ORM and the sporting runtime blocked. The wrong runtime
+was refused before sampling. The 14-test setup/manual matrix passed in
+12.71 s (169,924 KiB peak RSS, 2 MiB test scratch). The shared exact-quota
+DTO extraction removes a hidden stock ORM import; existing Calendar/World
+Preview and shared quota JSON Schemas match the previous source byte-for-byte.
+
+Independent use of the already verified **reviewed 80-Edition test
+World/Calendar fixture** populated the persisted three-stage Run with
+**1,000 players, including 893 professionals**. A separate cold process
+replayed all three setup actions in 6.03 s with stock persistence imports
+blocked. The earlier neutral/source/Package headers remained exact, with no
+Health, sporting checkpoint or working tail. Original test inputs and the
+successfully reopened copy remained byte-identical across the check.
+This is the reviewed test fixture, not an official product FAX Run.

@@ -1,4 +1,4 @@
-"""Experimental native FAX setup. Replayable metadata and owned Packages, without sport.
+"""Experimental native FAX setup. Replayable metadata, owned Packages and population, without sport.
 
 The trust boundary is the locally supplied reviewed package adapters and an
 operator-pinned Preview. L5 authenticates data against the bound revision
@@ -34,6 +34,7 @@ from beta_engine.domain.saved_run_package_component import (
 from beta_engine.experiment_gen2.l5store import (
     FAX_SETUP_CREATION,
     FAX_SETUP_PACKAGES,
+    FAX_SETUP_POPULATION,
     FAX_SETUP_SCHEMA,
     FAX_SETUP_SOURCES,
     HEADER_L5,
@@ -331,10 +332,89 @@ def install_reviewed_packages(store, *, run_id, branch_id, expected_head):
         return audit_setup(store, run_id, branch_id, expected_head=(head, root))
 
 
+def _population_projection(
+    origin, parent, package_header, request, packages, *, runtime
+):
+    from beta_engine.experiment_gen2 import fax_setup_population
+
+    components, receipt = fax_setup_population.build_initial_population(
+        origin,
+        parent,
+        packages,
+        request,
+        recorded_runtime=runtime,
+    )
+    additions = {key: digest_text(u_text(value)) for key, value in components.items()}
+    receipt["package_install"] = package_header["steps"][0]
+    receipt["population_components"] = additions
+    receipt_digest = digest_text(u_text(receipt))
+    summary = {"phase": "v87_population_prepared", "activation": _NO_PLAY}
+    header = {
+        **package_header,
+        "revision_id": f"saved-revision-{receipt_digest[:32]}",
+        "sequence": 4,
+        "parent_revision_id": parent[0],
+        "parent_root": parent[1],
+        "kind": FAX_SETUP_POPULATION,
+        "components": {**package_header["components"], **additions},
+        "steps": [receipt_digest],
+        "summary": digest_text(u_text(summary)),
+        "change_summary": {
+            "kind": FAX_SETUP_POPULATION,
+            _ORIGIN: package_header["top"][_ORIGIN],
+            "v87_population": receipt_digest,
+        },
+    }
+    return header, summary, receipt, components
+
+
+def _package_state(component, *, run_id, branch_id):
+    return load_saved_run_package_state(
+        {"content": {RUN_PACKAGE_COMPONENT_KEY: component}},
+        run_id=run_id,
+        branch_id=branch_id,
+    )
+
+
+def generate_reviewed_population(store, *, run_id, branch_id, expected_head):
+    """Save only v87 InitialWorld/Lifecycle for the authenticated installed Packages."""
+    from beta_engine.experiment_gen2 import fax_setup_population
+
+    _require_pinned_head(expected_head)
+    before = audit_setup(store, run_id, branch_id, expected_head=expected_head)
+    if before["steps"] != 2:
+        raise G2ConflictError("Population requires the Installed Packages Saved child")
+    package_header = store.read_header(run_id, *expected_head)
+    source = store.read_header(
+        run_id, package_header["parent_revision_id"], package_header["parent_root"]
+    )
+    request = _request(_json_blob(store, source["steps"][0])["request"])
+    packages = _package_state(
+        _json_blob(store, package_header["components"][RUN_PACKAGE_COMPONENT_KEY]),
+        run_id=run_id,
+        branch_id=branch_id,
+    )
+    header, summary, receipt, components = _population_projection(
+        before["origin"],
+        expected_head,
+        package_header,
+        request,
+        packages,
+        runtime=fax_setup_population.python_runtime(),
+    )
+    with _write(store):
+        audit_setup(store, run_id, branch_id, expected_head=expected_head)
+        for value in (summary, receipt, *components.values()):
+            store.put_blob(u_text(value))
+        head, root = header["revision_id"], store.put_revision(header)
+        store.move_branch(run_id, branch_id, head, root, expected=expected_head)
+        return audit_setup(store, run_id, branch_id, expected_head=(head, root))
+
+
 def audit_setup(store, run_id, branch_id, *, expected_head=None):
     """Independently replay every setup revision without adapters or a sporting runtime."""
     chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
-    if len(chain) not in (1, 2, 3):
+    if len(chain) not in (1, 2, 3, 4):
         raise G2IntegrityError("Unsupported FAX setup revision sequence")
     if store.db.execute(
         "SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (branch_id,)
@@ -378,31 +458,50 @@ def audit_setup(store, run_id, branch_id, *, expected_head=None):
                 raise G2IntegrityError(
                     "Native FAX source admission differs from replay"
                 )
-        if len(chain) == 3:
+        if len(chain) >= 3:
+            package_id, package_root, package_header = chain[-3]
             expected, summary, receipt, component = _installed_projection(
                 origin,
                 (source_id, source_root),
                 source,
                 (world, calendar),
             )
-            (step,) = active["steps"]
+            (step,) = package_header["steps"]
             installed = _json_blob(
-                store, active["components"][RUN_PACKAGE_COMPONENT_KEY]
+                store, package_header["components"][RUN_PACKAGE_COMPONENT_KEY]
             )
-            load_saved_run_package_state(
-                {"content": {RUN_PACKAGE_COMPONENT_KEY: installed}},
-                run_id=run_id,
-                branch_id=branch_id,
-            )
+            packages = _package_state(installed, run_id=run_id, branch_id=branch_id)
             if (
-                active != expected
+                package_header != expected
                 or _json_blob(store, step) != receipt
                 or u_text(installed) != u_text(component)
-                or _json_blob(store, active["summary"]) != summary
+                or _json_blob(store, package_header["summary"]) != summary
             ):
                 raise G2IntegrityError(
                     "Native FAX Package installation differs from replay"
                 )
+        if len(chain) == 4:
+            (step,) = active["steps"]
+            recorded = _json_blob(store, step)
+            expected, summary, receipt, components = _population_projection(
+                origin,
+                (package_id, package_root),
+                package_header,
+                request,
+                packages,
+                runtime=recorded["python_runtime"],
+            )
+            if (
+                active != expected
+                or recorded != receipt
+                or any(
+                    u_text(_json_blob(store, active["components"][key]))
+                    != u_text(component)
+                    for key, component in components.items()
+                )
+                or _json_blob(store, active["summary"]) != summary
+            ):
+                raise G2IntegrityError("Native FAX v87 population differs from replay")
         if store.branch_head(run_id, branch_id) != (head, root):
             raise G2ConflictError("Saved FAX setup moved during audit")
         return {

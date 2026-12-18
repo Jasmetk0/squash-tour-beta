@@ -200,7 +200,7 @@ def test_neutral_setup_and_exact_sources_round_trip(tmp_path, reviewed, monkeypa
     _assert_fresh_without_orm(path, scope, admitted)
 
 
-def _assert_fresh_without_orm(path, scope, admitted):
+def _assert_fresh_without_orm(path, scope, admitted, *, timeout=15):
     # Real fresh-process, read-only replay cannot quietly hydrate stock ORM
     # or the sporting runtime to pass this setup-only proof.
     script = """
@@ -238,7 +238,7 @@ assert report['root'] == expected_root and report['steps'] == int(steps)
             str(admitted["steps"]),
         ],
         check=True,
-        timeout=15,
+        timeout=timeout,
     )
 
 

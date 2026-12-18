@@ -1,0 +1,77 @@
+name: Phase 11 Gen II plus Fast CI focused acceptance
+on:
+  push:
+    branches: [verify/phase11-gen2-fast-ci-focused-20261218]
+    paths: [.github/workflows/phase11-gen2-fast-ci-focused.yml]
+permissions:
+  contents: read
+jobs:
+  focused:
+    if: github.repository == 'Jasmetk0/squash-tour-beta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONPATH: src:.
+      EXACT_SOURCE: '8937fc56403056702324984b03828a73255a15bb'
+      EXACT_BASE: 'fa4cd02dc5227768f75b3d12d3501a40ded30a68'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '8937fc56403056702324984b03828a73255a15bb'
+          persist-credentials: false
+      - name: Require exact source and base tree
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          test -z "$(git status --porcelain)"
+          git fetch --no-tags --depth=1 origin "$EXACT_BASE"
+          test "$(git rev-parse FETCH_HEAD)" = "$EXACT_BASE"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install locked CI dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/phase11-venv"
+          source "$RUNNER_TEMP/phase11-venv/bin/activate"
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          python tools/check_fast_ci_python_lock.py
+          echo "$RUNNER_TEMP/phase11-venv/bin" >> "$GITHUB_PATH"
+      - name: Check complete joined path inventory with actual scope validator
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, tempfile
+          from pathlib import Path
+          from tests.tools.test_fast_ci_scope import filters_for, resolve
+          paths = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z", os.environ["EXACT_BASE"], "HEAD"]).decode("utf-8").split("\0")[:-1]
+          assert len(paths) == len(set(paths)) == 521, len(paths)
+          filters = filters_for(*paths)
+          with tempfile.TemporaryDirectory() as work:
+              scope = resolve(Path(work), filters, str(len(paths)))
+          print("Exact changed paths:", len(paths), "Scope:", json.dumps(scope, sort_keys=True))
+          assert scope["paths_complete"] == scope["paths_classified"] == scope["backend_core"] == "true"
+          assert scope["frontend"] == scope["world_package_security"] == "true"
+          PY
+      - name: Collect real critical selection and check frozen witness plus both native sentinels
+        run: |
+          GITHUB_EVENT_NAME=selector_reference python -m tools.selector_collection --require-complete-collection -m pr_critical > "$RUNNER_TEMP/critical-contracts.json"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from tools.selector_collection import read_selection, require_default, validate
+          from tools.verify_critical_matrix import NATIVE_PORTFOLIO_REQUIRED, critical_witness
+          cases = read_selection((Path(os.environ["RUNNER_TEMP"]) / "critical-contracts.json").read_bytes())
+          nodes = set(validate(cases))
+          require_default(cases)
+          assert NATIVE_PORTFOLIO_REQUIRED <= nodes
+          print("Real distinct critical IDs:", len(nodes), "Frozen witness:", len(critical_witness()), "Native sentinels:", len(NATIVE_PORTFOLIO_REQUIRED))
+          PY
+      - name: Focused proof and path regression tests
+        run: |
+          GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest tests/tools/test_fast_ci_evidence.py tests/tools/test_fast_ci_scope.py tests/tools/test_selector_collection.py --maxfail=1
+      - name: Execute both native portfolio sentinels on real synthetic careers
+        run: |
+          GITHUB_EVENT_NAME=critical_partition_acceptance PYTHONHASHSEED=0 python -m pytest tests/api/test_gen2_native_entry_portfolio.py::test_portfolio_real_multi_edition_public_notice_decisions_and_play tests/api/test_gen2_native_entry_portfolio.py::test_concrete_same_venue_collision_keeps_both_draws_and_blocks_actual_slot --maxfail=1 --durations=2
+      - name: Check exact tracked source remained unchanged
+        run: |
+          git diff --exit-code HEAD -- .
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"

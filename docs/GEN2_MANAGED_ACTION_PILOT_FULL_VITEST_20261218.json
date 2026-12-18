@@ -1,0 +1,59 @@
+{
+  "distinct_files": 441,
+  "exact_source": "e396b724a9717bed28010849df1ea274aaa05edc",
+  "numFailedTests": 0,
+  "numPassedTests": 4369,
+  "numPendingTests": 5,
+  "numTodoTests": 0,
+  "numTotalTests": 4374,
+  "shards": [
+    {
+      "failed": 0,
+      "files": 74,
+      "passed": 771,
+      "pending": 0,
+      "report_sha256": "f4c2b452c5f5deb9d4899fe3c4d9378b2212cff8905e8555dab2d0ac9da83b2e",
+      "shard": 1
+    },
+    {
+      "failed": 0,
+      "files": 74,
+      "passed": 644,
+      "pending": 2,
+      "report_sha256": "a8b9b0e2286079a611b2af534887d221cd1036fe5dc45d3f916cadf52fc92d9f",
+      "shard": 2
+    },
+    {
+      "failed": 0,
+      "files": 74,
+      "passed": 693,
+      "pending": 2,
+      "report_sha256": "1c1b5f417a01e5f69534f3a197399b70ccdc78d6a3cf5f43363df1f5e30d7098",
+      "shard": 3
+    },
+    {
+      "failed": 0,
+      "files": 73,
+      "passed": 932,
+      "pending": 1,
+      "report_sha256": "77ff558834075f5ebc98c83c1267e2f1c459a29e36861538c8c5d67faef3fd08",
+      "shard": 4
+    },
+    {
+      "failed": 0,
+      "files": 73,
+      "passed": 655,
+      "pending": 0,
+      "report_sha256": "44730e8aefb5464d92222e80c3e27aa29fb1d0964cb8c13fbb046b2dc77d44a4",
+      "shard": 5
+    },
+    {
+      "failed": 0,
+      "files": 73,
+      "passed": 674,
+      "pending": 0,
+      "report_sha256": "159e7ee4534c56b5789db6dddcec77db56454f905b2351833b242cb1757844f5",
+      "shard": 6
+    }
+  ]
+}

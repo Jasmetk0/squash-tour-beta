@@ -250,3 +250,17 @@ Reproduce via the existing generated Q/Main-browser fixture followed by
 `managed` output with `SQUASH_SYNTHETIC_BROWSER_ACTION_SOURCE` and
 `SQUASH_SYNTHETIC_ACTION_BROWSER=1`, after local production build.
 No actual career storage, captures or cookies are part of this change.
+
+### Full local frontend acceptance of the separate browser pilot
+
+On exact source e396b724a9717bed28010849df1ea274aaa05edc (public
+5888676bc90170ef6266c47b1d9e253aa1c918fd), all six disjoint local Vitest
+partitions completed: **4,369 passes, zero failures, five intentionally
+opt-in signed captures skipped** across 441 distinct files. The captures
+were checked separately on the same decoder code. One initial shard
+could not load a tracked Viewer QA document from the sparse checkout.
+Materializing that exact document fixed the test environment, not the
+source; only that unsuccessful and the not-yet-run shard were run again.
+The [summary](GEN2_MANAGED_ACTION_PILOT_FULL_VITEST_20261218.json)
+attests the six non-overlapping actual reports. This is not a hosted
+check and the pilot still does not change the query-free default.

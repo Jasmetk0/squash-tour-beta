@@ -383,9 +383,7 @@ class L5Runtime(L2Runtime):
         from beta_engine.infrastructure.db.calendar_standalone_match_state import (
             _parse_saved_calendar_match_evidence,
         )
-        from beta_engine.infrastructure.db.initial_world_state import (
-            load_saved_initial_world,
-        )
+        from beta_engine.application.saved_initial_world_component import load_saved_initial_world
         from beta_engine.infrastructure.db.run_prospect_source_state import (
             load_saved_run_prospect_source,
         )

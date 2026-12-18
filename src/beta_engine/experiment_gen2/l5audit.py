@@ -241,6 +241,7 @@ def _check_fax_pilot_blobs(store, header, *, publication=False):
 
 def _open_verified_fax_w1_pilot(
     store, run_id, branch_id, expected_head, *, completion=False, publication=False,
+    terminal_restore=False,
 ):
     """Replay the actual current pointer from its stage-nine authority, without an anchor."""
     from beta_engine.experiment_gen2.fax_neutral_setup import (
@@ -275,6 +276,16 @@ def _open_verified_fax_w1_pilot(
     rt = None
     try:
         chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
+        restore = None
+        if terminal_restore:
+            from beta_engine.experiment_gen2.l5store import FAX_W2_TERMINAL_RESTORE
+
+            if (
+                not publication or len(chain) != 23
+                or chain[0][2]["kind"] != FAX_W2_TERMINAL_RESTORE
+            ):
+                raise G2IntegrityError("Experimental Restore requires the exact terminal Saved lineage")
+            restore, chain = chain[0], chain[1:]
         if publication:
             permitted = len(chain) in (21, 22)
         elif completion:
@@ -336,6 +347,20 @@ def _open_verified_fax_w1_pilot(
             )
 
             _require_terminal_pair(rt)
+        if restore is not None:
+            from beta_engine.experiment_gen2.fax_w2_terminal_restore import verify_terminal_restore
+
+            # Both source and target were actually re-executed above in this
+            # same read snapshot. The restored header must copy the verified
+            # target byte-for-byte, with only the exact append envelope.
+            result = verify_terminal_restore(restore, chain[0], chain[1])
+            store.db.execute("ROLLBACK")
+            store.assert_same_file()
+            if store.branch_head(run_id, branch_id) != expected_head:
+                raise G2ConflictError("Saved Branch HEAD changed during Restore inspection")
+            rt._reject_existing_pilot_draft()
+            rt.close()
+            return result
         store.db.execute("ROLLBACK")  # End the read snapshot; no ledger writes.
         rt._replay = False
         rt._check_head()  # A writer may have moved the pointer after the snapshot.

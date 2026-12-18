@@ -25,7 +25,7 @@ from tools.selector_collection import (
     require_tools,
     validate,
 )
-from tools.verify_critical_matrix import critical_witness
+from tools.verify_critical_matrix import NATIVE_PORTFOLIO_REQUIRED, critical_witness
 
 pytestmark = pytest.mark.pr_critical
 
@@ -130,7 +130,7 @@ def test_standalone_collection_permits_platform_skips_but_never_failed_collector
 
 def _reviewed_cases(*paths):
     return [Case(node, (REQUIRED_SEEDS[node],) if node in REQUIRED_SEEDS else (), ("pr_critical",))
-            for node in sorted(critical_witness())
+            for node in sorted(critical_witness() | NATIVE_PORTFOLIO_REQUIRED)
             if not paths or node.partition("::")[0] in paths]
 
 
@@ -234,3 +234,15 @@ def test_only_the_original_tests_root_can_omit_earth_from_the_default():
         require_tools(EARTH, [TOOL], [TEST, TOOL._replace(fixtures=())], ["tests"])
     with pytest.raises(ValueError):
         require_tools(EARTH, [TOOL._replace(node_id=EARTH)], [TEST], ["tests"])
+
+
+@pytest.mark.parametrize("sentinel", sorted(NATIVE_PORTFOLIO_REQUIRED))
+def test_native_portfolio_marker_demotion_cannot_certify_matching_collections(sentinel):
+    reviewed = _reviewed_cases()
+    target = next(case for case in reviewed if case.node_id == sentinel)
+    other = [case for case in reviewed if case != target]
+    for replacement in (TEST, target._replace(markers=("smoke",))):
+        damaged = [*other, replacement]
+        require_same("coordinated native sentinel loss", damaged, damaged)
+        with pytest.raises(ValueError):
+            require_default(damaged)

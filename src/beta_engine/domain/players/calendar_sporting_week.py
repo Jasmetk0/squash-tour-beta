@@ -19,6 +19,9 @@ from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 
 
+LogicalWeeklyRng = Literal["logical-week.v2"]
+
+
 class CalendarAnnualDevelopmentPolicy(FrozenInput):
     policy_id: Literal["calendar-annual-development.provisional.v1"] = (
         "calendar-annual-development.provisional.v1"
@@ -163,7 +166,7 @@ _USES_PHYSICAL_DECLINE = {
 }
 
 
-def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, counts, official=False):
+def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, counts, official=False, weekly_rng: LogicalWeeklyRng | None = None):
     """Two pure stages consuming only end-of-completed-week facts.
 
     Per player, the age comparisons and the rate split are evaluated once, not
@@ -180,7 +183,17 @@ def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, coun
         raise ValueError("Sporting development population/counts mismatch")
     old = policy.weekly_state_policy
     width = completed_week.calendar.weeks_per_year
-    source = checkpoint.fingerprint
+    if weekly_rng is None:
+        source = checkpoint.fingerprint
+    elif weekly_rng == "logical-week.v2":
+        clock = completed_week.calendar
+        source = canonical_hash([
+            weekly_rng, clock.start_year, clock.weeks_per_year,
+            clock.season_start_year_week, completed_week.season_index,
+            completed_week.week, policy.model_dump(mode="json"), seed,
+        ])
+    else:
+        raise ValueError("Unknown weekly development RNG version")
     developed, recovered = [], []
     count_by_id = dict(counts)
     modulus = 10000 * width
@@ -206,7 +219,11 @@ def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, coun
         }
         # _roll joins str() of its parts with "|", so joining the four
         # per-player parts once gives the identical hashed text per attribute.
-        prefix = "|".join(str(part) for part in (policy.policy_id, source, seed, player.player_id))
+        prefix = (
+            "|".join(str(part) for part in (policy.policy_id, source, seed, player.player_id))
+            if weekly_rng is None
+            else canonical_hash([source, player.player_id])
+        )
         attrs = []
         for name, value in player.attributes:
             direction = directions[_USES_PHYSICAL_DECLINE[name]]

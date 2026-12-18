@@ -546,6 +546,7 @@ def saved_checkpoint(payload, evidence, *, run_id, branch_id, _prefix_proofs=Non
             health=load_saved_health(payload, run_id=run_id, branch_id=branch_id),
             source=load_saved_run_prospect_source(payload, run_id=run_id),
             policy_for_week=lambda week: effective_policy(tour, week).development,
+            weekly_rng=getattr(world, "weekly_rng", None),
         )
     verify_checkpoint(state, world, evidence, _prefix_proofs=_prefix_proofs,
         _verified_saved_prefix=_verified_saved_prefix, _native_inputs=native_inputs)

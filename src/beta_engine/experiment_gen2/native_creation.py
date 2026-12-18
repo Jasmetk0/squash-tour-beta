@@ -5,6 +5,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from pydantic import Field
 
 from beta_engine.application.calendar_initial_world import (
     CalendarInitialWorldState,
@@ -20,6 +21,7 @@ from beta_engine.application.world_package_registry_service import (
 )
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.players.calendar_sporting_week import LogicalWeeklyRng
 from beta_engine.domain.players.calendar_initial_health import (
     CalendarInitialHealthState,
     build_fresh_calendar_health,
@@ -65,10 +67,13 @@ EDITION_SCOPES = (
 )
 
 
+
+
 class NativeSetup(FrozenInput):
     """One initialization command shared by population and Health, before any Save."""
 
     generation: RunCalendarInitialPoolPreviewRequest
+    weekly_rng: LogicalWeeklyRng | None = Field(default=None, exclude_if=lambda v: v is None)
     lifecycle_policy: PlayerLifecyclePolicy = PlayerLifecyclePolicy(
         policy_id="gen2-native.v1",
         automatic_retirement_age=46,
@@ -320,11 +325,11 @@ def _identities(name, clock, setup, source, edition_source):
     return tuple(f"{kind}-{key[:32]}" for kind in ("run", "branch", "saved-revision"))
 
 
-def _prepare(name, clock, generation, edition_package):
+def _prepare(name, clock, generation, edition_package, *, weekly_rng=None):
     name = normalize_run_display_name(name)
     adapter = WorldPackageRunAdapter(WorldPackageRegistryService())
     document = adapter.build_document(generation.world_package_id)
-    setup = NativeSetup(generation=generation)
+    setup = NativeSetup(generation=generation, weekly_rng=weekly_rng)
     documents = [document]
     edition_source = None
     if edition_package is not None:
@@ -478,6 +483,7 @@ def validate_origin(rt, *, expected_head):
         or not rt.world.lifecycle_policy.requires_turn_pro
         or setup.generation.seed != rt.world.bootstrap_seed
         or setup.lifecycle_policy != rt.world.lifecycle_policy
+        or setup.weekly_rng != rt.world.weekly_rng
         or setup.fingerprint(rt.run_id, rt.branch_id) != rt.world.adoption_request_fingerprint
         or setup.generation.target_pool_size != len(rt.world.players)
         or setup.generation.world_package_id != rt.world.world_package_id
@@ -529,6 +535,7 @@ def create(
     generation: RunCalendarInitialPoolPreviewRequest,
     confirmation: str | None = None,
     edition_package: CanonicalPackageDocument | None = None,
+    weekly_rng: LogicalWeeklyRng | None = None,
 ):
     """Preview without I/O to the destination, or atomically publish exactly the reviewed opening."""
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
@@ -539,7 +546,7 @@ def create(
 
     target = target.absolute()
     _require_unused_destination(target)
-    opening, origin = _prepare(name, clock, generation, edition_package)
+    opening, origin = _prepare(name, clock, generation, edition_package, weekly_rng=weekly_rng)
     review = canonical_hash(origin)
     if confirmation is None:
         return {**origin, "preview_fingerprint": review, "preview_only": True}

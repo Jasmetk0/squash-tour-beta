@@ -180,3 +180,20 @@ def test_kernel_hashes_the_identical_roll_texts():
     finally:
         module["_roll"] = original
     assert seen_new and set(seen_new) <= set(seen_old)
+
+
+def test_logical_week_rng_ignores_saved_identity_and_horizon_but_not_seed():
+    checkpoint, world = _population(52, 80, random.Random(72))
+    args = dict(completed_week=checkpoint.week, seed=9, policy=CalendarAnnualDevelopmentPolicy(),
+                counts=tuple((p.player_id, 0) for p in checkpoint.players), official=True)
+    original = develop_and_recover(checkpoint, world, **args, weekly_rng="logical-week.v2")
+    old_v1 = develop_and_recover(checkpoint, world, **args)
+    assert original != old_v1
+    checkpoint.fingerprint = "b" * 64
+    checkpoint.week = RunWeekPosition(calendar=RunCalendar(52, 52, 2030, 3), season_index=0, week=1)
+    args["completed_week"] = checkpoint.week
+    assert develop_and_recover(checkpoint, world, **args, weekly_rng="logical-week.v2") == original
+    args["seed"] = 10
+    assert develop_and_recover(checkpoint, world, **args, weekly_rng="logical-week.v2") != original
+    with pytest.raises(ValueError, match="Unknown weekly development RNG"):
+        develop_and_recover(checkpoint, world, **args, weekly_rng="unknown")

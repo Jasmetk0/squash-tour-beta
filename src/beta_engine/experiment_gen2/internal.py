@@ -153,6 +153,7 @@ def main():
     new.add_argument("--year", type=int, default=2000)
     new.add_argument("--seasons", type=int, default=2)
     new.add_argument("--edition-package", type=Path, help="Review one custom Main or synthetic Q/Main Edition Package JSON.")
+    new.add_argument("--experimental-weekly-rng", choices=("logical-week.v2",))
     new.add_argument("--confirm", metavar="PREVIEW_FINGERPRINT")
 
     empty = subcommands.add_parser("create-empty", help="Review or confirm a name-only native L5 Run.")
@@ -333,6 +334,7 @@ def main():
             )
             result = create(
                 args.database, name=args.name, confirmation=args.confirm, edition_package=edition_package,
+                weekly_rng=args.experimental_weekly_rng,
                 clock=RunCalendar(args.weeks, args.offset, args.year, args.seasons),
                 generation=RunCalendarInitialPoolPreviewRequest(
                     world_package_id=args.world, seed=args.seed, target_pool_size=args.players),

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 import hashlib
 import json
 from operator import itemgetter
@@ -18,8 +20,19 @@ from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 DevelopmentTiming = Literal["Early Bloomer", "Standard", "Late Bloomer"]
 
 _SPORTING_ATTRIBUTE_COPY_MEMO_KEY = object()
+_COLD_ATTRIBUTE_PAIRS = ContextVar("_cold_attribute_pairs", default=None)
 _pair_name = itemgetter(0)
 _pair_value = itemgetter(1)
+
+
+@contextmanager
+def validated_checkpoint_attribute_pairs():
+    """Share immutable pair values only during one strict JSON checkpoint decode."""
+    token = _COLD_ATTRIBUTE_PAIRS.set({})
+    try:
+        yield
+    finally:
+        _COLD_ATTRIBUTE_PAIRS.reset(token)
 
 
 def _immutable_copy_attributes(attributes, memo):
@@ -180,6 +193,17 @@ class PlayerSportingRecord(FrozenInput):
         values = tuple(map(_pair_value, attributes))
         if set(map(type, values)) != {int} or min(values) < 0 or max(values) > 200:
             raise ValueError("Canonical attributes must be integers from 0 through 200")
+        pairs = _COLD_ATTRIBUTE_PAIRS.get()
+        if (pairs is not None and type(self) is PlayerSportingRecord
+                and "attributes" in self.model_fields_set and type(attributes) is tuple
+                and all(type(item) is tuple and len(item) == 2 and type(item[0]) is str
+                        for item in attributes)):
+            # Full strict validation has already run. Bound the pool by the exact
+            # canonical catalog and the validated integer interval (57 * 201).
+            # Do not mutate an admitted model, or share models/outer tuples.
+            shared = tuple(pairs.setdefault((index, value), (CANONICAL_PLAYER_ATTRIBUTES[index], value))
+                           for index, value in enumerate(values))
+            return self.model_copy(update={"attributes": shared})
         return self
 
     @property

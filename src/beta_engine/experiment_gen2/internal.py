@@ -19,6 +19,9 @@ def configure_internal_runtime():
     # migration. Unrecognized values conservatively use the full serializer.
     if os.environ.get("SQUASH_GEN2_SERIAL_RESULT_BYTES", "1") == "1":
         os.environ["G2_SERIAL_RESULT_BYTES"] = "1"
+    # Explicit local opt-in: retain strict decoding with no default memory/CPU trade-off.
+    if os.environ.get("SQUASH_GEN2_COLD_ATTRIBUTE_PAIRS") == "1":
+        os.environ["G2_COLD_ATTRIBUTE_PAIRS"] = "1"
     requested = os.environ.get("SQUASH_GEN2_CPP_CANONICAL")
     if requested in {"on", "verify"}:
         os.environ["G2_CPP_CANONICAL"] = requested

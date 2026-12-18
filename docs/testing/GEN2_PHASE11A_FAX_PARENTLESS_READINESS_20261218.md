@@ -109,3 +109,22 @@ document. Original Save and per-event preview/CAS order are unchanged, and
 - Initial FAX Finals generation without a temporary SQL store is proved only
   as a byte-identical [separate proposal](https://github.com/Jasmetk0/squash-tour-beta/commit/516de0b529f2c8a70da7058a86663032271b6e67).
   Its active switch still requires a genuine authorized W61 replay witness.
+
+## Shared source-alignment gate
+
+The copied-FAX World/Calendar review now runs independently of the database
+writer. `prepared_sources` captures exactly one pair of documents and its
+Preview. The stock materializer still rejects a changed or incomplete Preview
+before any Run is created, and now shares that preparation object directly.
+This is source review, not permission to install unreviewed sources, unknown
+points, or a new FAX sporting root.
+
+Ten targeted tests passed (10.83 s): source-only import, exact same documents
+and one adapter call each, incomplete points, opening-plan pin, and both
+World/Calendar stale-source cases on the real HTTP/SQLite entry points. Three
+unrelated expensive materialization cases were not selected. No Save format,
+Preview wire shape, threshold or owner policy changed.
+
+Two additional actual materialization tests (15.77 s) changed each adapter
+on any second read. Each installed the original reviewed pair, verifying
+that the stock writer never switches to a second, unreviewed read after Preview.

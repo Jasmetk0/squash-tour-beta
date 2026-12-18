@@ -30,6 +30,11 @@ from beta_engine.application.pre_alpha_fax_reference_opening import (
     OPENING_DETAIL,
     opening_plan_for,
 )
+from beta_engine.application.pre_alpha_fax_reference_source import (
+    FAX_ACCEPTANCE_FIRST_SEASON,
+    FAX_ACCEPTANCE_MIN_INITIAL_PLAYERS,
+    FAX_ACCEPTANCE_WORLD_TOUR_EDITIONS,
+)
 from beta_engine.application.run_calendar_read_authority import (
     resolve_saved_run_calendar,
 )
@@ -51,9 +56,6 @@ from beta_engine.infrastructure.db.run_package_state import (
 FAX_ACCEPTANCE_START_SEASON = 2000
 FAX_ACCEPTANCE_END_SEASON = 2049
 FAX_ACCEPTANCE_SEASON_COUNT = 50
-FAX_ACCEPTANCE_FIRST_SEASON = "2000/2001"
-FAX_ACCEPTANCE_MIN_INITIAL_PLAYERS = 1000
-FAX_ACCEPTANCE_WORLD_TOUR_EDITIONS = 80
 
 
 class PreAlphaFaxAcceptanceIssue(BaseModel):

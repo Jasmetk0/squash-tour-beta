@@ -1,0 +1,42 @@
+{
+  "seasons": {
+    "2000/2001": [
+      {
+        "season": "2000/2001",
+        "category": "GOLD",
+        "provenance": "fax_reference_provisional_v1",
+        "source_season": null,
+        "ranking_points_table": {
+          "champion": 1400,
+          "finalist": 920,
+          "semifinal": 560,
+          "quarterfinal": 290,
+          "round_of_16": 150,
+          "round_of_32": 80,
+          "qualification_winner": 40,
+          "qualification_final": 20,
+          "qualification_semifinal": 10,
+          "qualification_round": 5
+        }
+      },
+      {
+        "season": "2000/2001",
+        "category": "PLATINUM",
+        "provenance": "fax_reference_provisional_v1",
+        "source_season": null,
+        "ranking_points_table": {
+          "champion": 2500,
+          "finalist": 1650,
+          "semifinal": 1000,
+          "quarterfinal": 520,
+          "round_of_16": 270,
+          "round_of_32": 140,
+          "qualification_winner": 70,
+          "qualification_final": 35,
+          "qualification_semifinal": 18,
+          "qualification_round": 9
+        }
+      }
+    ]
+  }
+}

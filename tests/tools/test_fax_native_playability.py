@@ -10,6 +10,7 @@ import pytest
 
 from beta_engine.application.pre_alpha_fax_acceptance_calendar_source import (
     PreAlphaFaxAcceptanceCalendarSource,
+    fax_reference_point_blocker,
 )
 from beta_engine.application.season_calendar_service import SeasonCalendarService
 from beta_engine.application.season_category_points_service import (
@@ -325,3 +326,53 @@ def test_canonical_summary_never_treats_complete_physical_values_as_entry_or_pla
     assert summary["legacy_v2_probe"]["structurally_blocked_edition_count"] == 80
     assert summary["actually_played_edition_count_proven"] == 0
     assert not summary["playability_certified"]
+
+
+@pytest.mark.pr_critical
+def test_provisional_reference_profile_clears_only_point_prerequisites_without_default_or_geometry_changes(tmp_path):
+    profile = Path("config/points/fax_reference_2000_2001_v1.json")
+    before = profile.read_bytes()
+    empty_registry = tmp_path / "missing.json"
+    baseline_source = _source(registry=empty_registry).build_calendar()
+    configured_source = _source(registry=profile).build_calendar()
+    baseline_by_id = {e.event_id: e for e in baseline_source.events}
+    assert len(configured_source.events) == len(baseline_by_id) == 80
+    expected_q = {
+        "GOLD": {"qualification_winner": 40, "qualification_final": 20,
+                 "qualification_semifinal": 10, "qualification_round": 5},
+        "PLATINUM": {"qualification_winner": 70, "qualification_final": 35,
+                     "qualification_semifinal": 18, "qualification_round": 9},
+    }
+    for event in configured_source.events:
+        old = baseline_by_id[event.event_id]
+        assert (event.template_id, event.season_week, event.main_draw_size,
+                event.qualification_draw_size, event.qualifier_spots, event.byes,
+                event.wild_cards, event.event_level_overrides) == (
+                    old.template_id, old.season_week, old.main_draw_size,
+                    old.qualification_draw_size, old.qualifier_spots, old.byes,
+                    old.wild_cards, old.event_level_overrides)
+        assert not old.ranking_points_table.keys() & expected_q[event.category].keys()
+        assert event.ranking_points_table == {
+            **old.ranking_points_table, **expected_q[event.category],
+        }
+        assert fax_reference_point_blocker(event) is None
+        assert fax_reference_point_blocker(old) is not None
+        physical = _canonical_source_prerequisites(event)
+        assert physical["authored_ranked_point_values_complete"] is True
+        assert ("qualification_round" in physical["required_ranked_point_stages"]) == (
+            event.category == "PLATINUM"
+        )
+
+    report = build_current_source_report(category_registry_path=profile)
+    old_report = build_current_source_report(category_registry_path=empty_registry)
+    assert report["source_calendar_fingerprint"] != old_report["source_calendar_fingerprint"]
+    summary = canonical_source_summary(report)
+    canonical = summary["canonical_q_main_source"]
+    assert canonical["incomplete_physical_point_edition_count"] == 0
+    assert canonical["additional_calendar_gap_edition_count"] == 0
+    assert canonical["explicit_announcement_field_edition_count"] == 0
+    assert canonical["expected_real_matches_if_fully_played"] == 3440
+    assert summary["legacy_v2_probe"]["structurally_blocked_edition_count"] == 80
+    assert summary["actually_played_edition_count_proven"] == 0
+    assert not summary["playability_certified"]
+    assert profile.read_bytes() == before and not empty_registry.exists()

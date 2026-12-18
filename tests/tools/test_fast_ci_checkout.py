@@ -14,6 +14,7 @@ from tools.pytest_telemetry import (
     EXTERNAL_INPUTS,
     fast_ci_identity,
     host_qualification,
+    platform_diagnostic,
 )
 from tools.verify_critical_matrix import (
     CriticalRun,
@@ -283,11 +284,31 @@ def test_a_directly_constructed_proof_must_also_have_a_real_identity():
 
 
 @pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux host proof only")
-def test_real_host_manifest_is_stable_without_disclosing_paths():
+def test_real_host_manifest_is_stable_without_disclosing_paths(capsys):
     first = host_qualification()
     assert set(first) == set(HOST_COMPONENTS)
     assert all(valid_digest(value) for value in first.values())
-    assert host_qualification() == first
+    assert host_qualification(report_platform=True) == first
+    line = capsys.readouterr().out.strip()
+    assert line.startswith("PYTEST_HOST_PLATFORM ")
+    diagnostic = json.loads(line.removeprefix("PYTEST_HOST_PLATFORM "))
+    assert diagnostic["platform"] == first["platform"]
+    assert set(diagnostic["components"]) == {
+        "distribution", "kernel", "architecture", "libc", "byteorder", "privilege",
+    }
+    assert all(valid_digest(value) for value in diagnostic["components"].values())
+
+
+def test_platform_diagnostic_localizes_a_change_without_raw_values():
+    first = {"distribution": ["ubuntu", "26.04"], "kernel": "example-kernel-a",
+             "architecture": "x86_64", "libc": ["glibc", "example"], "byteorder": "little",
+             "privilege": False}
+    before = platform_diagnostic(first)
+    after = platform_diagnostic({**first, "kernel": "example-kernel-b"})
+    assert before["platform"] != after["platform"]
+    assert {key for key, value in before["components"].items()
+            if value != after["components"][key]} == {"kernel"}
+    assert "example-kernel" not in json.dumps(before)
 
 
 def test_leaked_image_cannot_replace_the_original_runner_receipt(checkout, tmp_path, monkeypatch):

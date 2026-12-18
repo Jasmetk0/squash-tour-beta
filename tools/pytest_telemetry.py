@@ -153,7 +153,15 @@ def component_digest(value):
     return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def host_qualification():
+def platform_diagnostic(components):
+    """Identify a differing platform input without publishing its raw value."""
+    return {
+        "platform": component_digest(components),
+        "components": {name: component_digest(value) for name, value in components.items()},
+    }
+
+
+def host_qualification(*, report_platform=False):
     """Bounded Linux runtime qualification, not an attestation of the whole OS.
 
     Recompute at both ends of each pytest process; do not cache across calls.
@@ -217,6 +225,8 @@ def host_qualification():
         "libc": platform.libc_ver(), "byteorder": sys.byteorder,
         "privilege": os.geteuid() == 0,
     }
+    if report_platform:
+        print("PYTEST_HOST_PLATFORM " + json.dumps(platform_diagnostic(os_component), sort_keys=True))
     python_component = {
         "executable": native_binary(sys.executable),
         "abi": sysconfig.get_config_var("SOABI"),
@@ -269,7 +279,7 @@ def fast_ci_identity():
         "implementation": platform.python_implementation(),
         "optimization": sys.flags.optimize,
         "sqlite": sqlite3.sqlite_version,
-        "host": host_qualification(),
+        "host": host_qualification(report_platform=True),
     }
 
 

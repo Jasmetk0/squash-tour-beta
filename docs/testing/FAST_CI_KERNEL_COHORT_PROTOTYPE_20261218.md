@@ -1,0 +1,13 @@
+# Isolated Fast CI kernel-cohort prototype (2026-12-18)
+
+This is not live CI and does not change schema-4 environment equality. It prepares a strictly scoped qualification candidate for owner review. The only possible platform pair is the two exact full platform digests observed in run 50359349858; all Python, pytest, SQLite, installed dependencies, settings, lock, checkout, native libraries and C++ tools must still match. Unknown platforms and all other mismatches fail.
+
+A different reviewed kernel must execute five exact positive witness cases under the same real runner, proving native OpenSSL state, deterministic match and RNG bytes, real L5 competing-writer ownership, and rejection of missing Saved content. No skipped, duplicated, extra, failed or missing witness is accepted. Require the exact JUnit report bytes, same run/attempt/partition, both normalized identities, and matching before/after live host and checkout digests. The positive test run is still pending; the prototype does not implement a full native C++ or FAX season comparison.
+
+Before live rollout: validate actual JUnit output with pinned Python and pytest, review proof schema evolution (retain historical schema-4 behavior), attach witness to same-shard artifact, independently verify it at aggregation with exact known metadata and artifact attempts, exercise negative fault injections plus a real heterogeneous-host run. Keep unknown kernels fail-closed. Never invoke the prototype as a fallback for a failed test or bypass of the original ordered collection contract. No retry loop and no automatic merge.
+
+The parent fixes a separate bug: the original planner already split exactly two source-pinned long closure cases, while the verifier rejected all split modules. Both now share reviewed roster and source guard; aggregate sparse checkout includes the policy and pinned test source. Its tests also await execution.
+
+## Hosted verification
+
+[Isolated push run 50363219566](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50363219566), verification head `26e75d946b0f9a9ab5ce55222855992681b0ed72` = prototype `b02a07a7396addeaf15c40b631f3cf4f59839d3d` plus one branch-only short workflow. Job 155370462550: 424 regression/negative controls passed in 35.67 s, five actual witness cases passed in 1.62 s, exact JUnit parser returned SHA-256 `1338d449ed5f439f38a4475b6ac21f97003387358141117f5ae842c35d80992f`. All job steps completed successfully. This confirms the isolated implementation and actual report shape on one hosted runner; it is not a two-cohort live acceptance or full Fast CI. No product workflow changes from the verification branch are to be integrated.

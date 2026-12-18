@@ -27,6 +27,7 @@ from beta_engine.domain.players.lifecycle import (
 from beta_engine.domain.players.tour_entry_projection import (
     project_lifecycle_tour_entries,
 )
+from beta_engine.domain.players.saved_week_state import _parse_lifecycle_json
 from beta_engine.domain.rankings.official import RankingWeek
 from beta_engine.infrastructure.db.models import (
     PlayerLifecycleWeekStateModel,
@@ -40,20 +41,6 @@ if TYPE_CHECKING:
     from beta_engine.application.calendar_initial_world import CalendarInitialWorldState
 
 PLAYER_LIFECYCLE_COMPONENT_KEY = "player_lifecycle"
-
-
-def _parse_lifecycle_json(raw):
-    value = json.loads(raw)
-    if isinstance(value, dict) and value.get("schema_version") == "player_lifecycle_calendar_state.v2":
-        return CalendarPlayerLifecycleState.model_validate_json(raw)
-    if isinstance(value, dict) and value.get("schema_version") == "player_lifecycle_calendar_state.v3":
-        return CalendarTourLifecycleState.model_validate_json(raw)
-    if isinstance(value, dict) and value.get("schema_version") == "player_lifecycle_calendar_state.v4":
-        from beta_engine.domain.players.calendar_prospect_birth import (
-            CalendarTourLifecycleIntakeState,
-        )
-        return CalendarTourLifecycleIntakeState.model_validate_json(raw)
-    return PlayerLifecycleWeekState.model_validate_json(raw)
 
 
 def decode_prevalidated_lifecycle(payload, *, run_id, branch_id):

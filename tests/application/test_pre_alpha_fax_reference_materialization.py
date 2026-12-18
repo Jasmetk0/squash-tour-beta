@@ -475,3 +475,59 @@ def test_opening_history_guard_follows_the_pair_without_blocking_other_weeks():
     plan["draw_year_week"] = 37
     with pytest.raises(ValueError, match="exact owner-reviewed"):
         check(1)
+
+
+def test_pure_source_review_matches_stock_and_preserves_compatibility():
+    import subprocess
+    import sys
+
+    from beta_engine.application.pre_alpha_fax_reference_source import (
+        PreAlphaFaxReferenceRequest as SourceRequest,
+        PreAlphaFaxReferenceSourcePreviewService,
+    )
+
+    subprocess.run(
+        [sys.executable, "-c", """
+import sys
+import beta_engine.application.pre_alpha_fax_reference_source
+assert "sqlalchemy" not in sys.modules
+assert "beta_engine.application.pre_alpha_fax_reference_materialization" not in sys.modules
+"""],
+        check=True,
+        timeout=30,
+    )
+    assert SourceRequest is PreAlphaFaxReferenceRequest
+    request = SourceRequest(display_name="Source-only review", world_package_id="official_fax_world")
+    for edition_count in (79, 80):
+        world, calendar = _WorldAdapter(), _CalendarAdapter(edition_count)
+        preview = PreAlphaFaxReferenceSourcePreviewService(world, calendar)
+        writer = PreAlphaFaxReferenceMaterializationService(None, None, world, calendar, None)
+        source = preview.preview(request)
+        stock = writer.preview(request)
+        assert source.model_dump_json() == stock.model_dump_json()
+        assert source.preview_fingerprint == stock.preview_fingerprint
+        assert source.ready_to_materialize is (edition_count == 80)
+
+
+def test_prepared_sources_keeps_exact_single_capture_from_each_adapter():
+    from beta_engine.application.pre_alpha_fax_reference_source import PreAlphaFaxReferenceSourcePreviewService
+
+    request = PreAlphaFaxReferenceRequest(display_name="Exact pair", world_package_id="official_fax_world")
+    world = _WorldAdapter().build_document(request.world_package_id)
+    calendar = _CalendarAdapter().build_document(request.season)
+    seen = []
+
+    class Adapter:
+        def __init__(self, value):
+            self.value = value
+
+        def build_document(self, source_id):
+            seen.append(source_id)
+            return self.value
+
+    result = PreAlphaFaxReferenceSourcePreviewService(Adapter(world), Adapter(calendar)).prepared_sources(request)
+    assert seen == [request.world_package_id, request.season]
+    assert result.world is world
+    assert result.calendar is calendar
+    assert result.preview.world_source_fingerprint == world.source_fingerprint
+    assert result.preview.calendar_source_fingerprint == calendar.source_fingerprint

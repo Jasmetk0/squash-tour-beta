@@ -8,11 +8,14 @@ from beta_engine.application.calendar_initial_world_adoption_service import (
     CalendarInitialWorldConfirmation,
     CalendarInitialWorldReviewRequest,
 )
+from beta_engine.application.fax_opening_population_candidate import (
+    FAX_OPENING_LIFECYCLE,
+    build_reviewed_fax_opening_population,
+)
 from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
 from beta_engine.application.run_calendar_initial_pool_preview_service import (
     RunCalendarInitialPoolPreviewRequest,
 )
-from beta_engine.domain.players.lifecycle import PlayerLifecyclePolicy
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import CanonicalPackageDocument
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
@@ -36,6 +39,7 @@ class _ReviewedCopyAdoption(CalendarInitialWorldAdoptionService):
     """Only for the precise clean Package pair captured by the materializer."""
 
     reviewed_package_fingerprint: str
+    build_population = staticmethod(build_reviewed_fax_opening_population)
 
     def _accept_fax_target(self, request):
         return (
@@ -83,12 +87,7 @@ def _population_request(service, command, scope, revision, packages, world_docum
             seed=command.request.seed,
             target_pool_size=command.request.target_pool_size,
         ),
-        lifecycle_policy=PlayerLifecyclePolicy(
-            policy_id="fax-opening-native.v1",
-            automatic_retirement_age=46,
-            provenance="Reviewed disposable FAX opening",
-            tour_entry_rule="turn_pro.v87",
-        ),
+        lifecycle_policy=FAX_OPENING_LIFECYCLE,
         audit_label="FAX opening preparation",
         audit_reason="Generate native v87 population before Entry on the reviewed copy",
     )

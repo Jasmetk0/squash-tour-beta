@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
-from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -13,8 +12,12 @@ import pytest
 
 if __package__:
     from .verify_critical_matrix import ordered_node_digest
+    from .critical_split_policy import REVIEWED_SPLIT_CASES, REVIEWED_SPLIT_SHA256, _SPLIT_FIXTURES
+    from .critical_split_policy import reviewed_split_source_matches as _reviewed_split_source_matches
 else:
     from verify_critical_matrix import ordered_node_digest
+    from critical_split_policy import REVIEWED_SPLIT_CASES, REVIEWED_SPLIT_SHA256, _SPLIT_FIXTURES
+    from critical_split_policy import reviewed_split_source_matches as _reviewed_split_source_matches
 
 
 # Rounded observed module durations from backend jobs 146058675235 and
@@ -83,29 +86,8 @@ SHARED_SETUP_SECONDS = {
 }
 
 
-# This expensive module has only two individually isolated HTTP/SQLite cases.
-# Each creates its own tmp_path database and server; it does not share the
-# expensive session seeds. Keep all other modules whole. Source run 50346887488.
-# A changed selection or any new fixture dependency falls back to the module.
-_CLOSURE_MODULE = "tests/api/test_calendar_native_tournament_result_closure_flow.py"
-REVIEWED_SPLIT_CASES = {
-    _CLOSURE_MODULE: frozenset(
-        f"{_CLOSURE_MODULE}::test_close_native_eight_results_from_signed_saved_player_history[{width}]"
-        for width in (52, 80)
-    ),
-}
-_SPLIT_FIXTURES = frozenset({"tmp_path", "tmp_path_factory", "request", "width"})
-REVIEWED_SPLIT_SHA256 = {
-    _CLOSURE_MODULE: "3df308292bc6dfc4d3e6917565e8d352feb6d5e5c34f9d8fc6da52b519277bb8",
-}
-
-
 def reviewed_split_source_matches(module):
-    try:
-        return sha256(Path(module).read_bytes()).hexdigest() == REVIEWED_SPLIT_SHA256[module]
-    except (OSError, KeyError):
-        return False
-
+    return _reviewed_split_source_matches(module, source_hashes=REVIEWED_SPLIT_SHA256)
 
 def placement_units(items, measured):
     """Use exact case IDs only for a reviewed, currently measured isolated module."""

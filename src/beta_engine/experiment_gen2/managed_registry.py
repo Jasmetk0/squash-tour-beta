@@ -410,7 +410,9 @@ class ManagedRegistry:
             records.append(ManagedPending(command, name, key, fingerprint))
         return tuple(records)
 
-    def open(self, run_id: str, branch_id: str) -> ManagedOpen:
+    def open(
+        self, run_id: str, branch_id: str, *, exposed: Callable[[ManagedRun], bool] | None = None,
+    ) -> ManagedOpen:
         _key(run_id)
         _key(branch_id)
         with self._connection() as db:
@@ -420,11 +422,14 @@ class ManagedRegistry:
             ).fetchone()
         if row is None:
             raise ManagedNotFoundError("Managed Run or Branch was not found")
+        run = self._run(row)
+        if exposed is not None and not exposed(run):
+            raise ManagedNotFoundError("Managed Run or Branch was not found")
         home = self._home(row)
         _directory(home)
         path = home / "career.sqlite"
         _, identity = self._verified(path, row)
-        return ManagedOpen(self._run(row), path, identity)
+        return ManagedOpen(run, path, identity)
 
     def _reserve(
         self,

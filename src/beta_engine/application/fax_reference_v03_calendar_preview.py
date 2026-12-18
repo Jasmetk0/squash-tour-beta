@@ -15,8 +15,13 @@ from beta_engine.application.calendar_package_run_adapter import (
     CALENDAR_SCOPE,
     calendar_package_entities,
 )
+from beta_engine.application.fax_reference_v03_entry_plan import (
+    FAX_V03_DESIGN_FINGERPRINT,
+    build_fax_v03_preseason_plan,
+)
 from beta_engine.application.season_calendar_service import SeasonCalendarService
 from beta_engine.application.world_package_run_adapter import WORLD_COUNTRY_ENTITY_KIND
+from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.season_weeks import season_week_to_calendar_position
 from beta_engine.domain.countries import Country
 from beta_engine.domain.run_packages import (
@@ -32,8 +37,8 @@ from beta_engine.domain.tournaments.models import (
 )
 from beta_engine.world_packages import OFFICIAL_FAX_WORLD_ID
 
-FAX_V03_DESIGN_FINGERPRINT = "f6fe3c0c2c75d45a43eba4c31896a25c206ae400e8d973cbf8419a43ca6841b7"
 FAX_V03_PREVIEW_PACKAGE_ID = "fax-reference-v03-preview-2000-2001"
+FAX_V03_BOUND_PREVIEW_PACKAGE_ID = "fax-reference-v03-preseason-preview-2000-2001"
 FAX_V03_PREVIEW_SEASON = "2000/2001"
 FAX_V03_PREVIEW_HOST = "GER"
 _CATEGORY = {
@@ -63,6 +68,8 @@ class FaxReferenceV03CalendarPreview:
         *,
         design: dict[str, Any],
         world: CanonicalPackageDocument,
+        run_calendar: RunCalendar | None = None,
+        target_season_index: int | None = None,
     ) -> CanonicalPackageDocument:
         design = deepcopy(design)
         if canonical_hash(design) != FAX_V03_DESIGN_FINGERPRINT:
@@ -80,6 +87,18 @@ class FaxReferenceV03CalendarPreview:
         host = Country.model_validate(host_entities[0].payload)
         if host.code != FAX_V03_PREVIEW_HOST:
             raise ValueError("FAX v0.3 preview host identity mismatch")
+
+        if (run_calendar is None) != (target_season_index is None):
+            raise ValueError("Provide both the explicit Run calendar and target season")
+        preseason = None
+        entry_by_id = {}
+        if run_calendar is not None:
+            preseason = build_fax_v03_preseason_plan(
+                design=design, calendar=run_calendar, target_season_index=target_season_index,
+            )
+            if run_calendar.label(target_season_index) != FAX_V03_PREVIEW_SEASON:
+                raise ValueError("Run target season differs from the preview source season")
+            entry_by_id = {item.event_id: item for item in preseason.ordinary}
 
         events = []
         for row in design["editions"]:
@@ -127,6 +146,9 @@ class FaxReferenceV03CalendarPreview:
                 event_level_overrides={
                     "ranking_points_geometry": design["ranking"]["ordinary_points_geometry"],
                     "fax_v03_design_preview": row,
+                    **({
+                        "fax_v03_preseason_preview": entry_by_id[f"FAX-V03-{row['id']}"].preview_payload(),
+                    } if preseason is not None else {}),
                 },
                 travel_group=host.travel_region or host.region,
             )
@@ -145,6 +167,7 @@ class FaxReferenceV03CalendarPreview:
             "design": FAX_V03_DESIGN_FINGERPRINT,
             "world": world.source_fingerprint,
             "events": [event.model_dump(mode="json") for event in events],
+            **({"publication_plan": preseason.publication_preview()} if preseason is not None else {}),
         })
         for event in events:
             event.calendar_fingerprint = build_fingerprint
@@ -166,10 +189,10 @@ class FaxReferenceV03CalendarPreview:
         )
         return CanonicalPackageDocument(
             package_type=PackageType.CALENDAR,
-            package_id=FAX_V03_PREVIEW_PACKAGE_ID,
+            package_id=FAX_V03_BOUND_PREVIEW_PACKAGE_ID if preseason is not None else FAX_V03_PREVIEW_PACKAGE_ID,
             source_version=1,
             provenance={
-                "adapter": "fax_reference_v03_blocked_preview.v1",
+                "adapter": "fax_reference_v03_blocked_preview.v2" if preseason is not None else "fax_reference_v03_blocked_preview.v1",
                 "preview_only": True,
                 "source_season": FAX_V03_PREVIEW_SEASON,
                 "design_fingerprint": FAX_V03_DESIGN_FINGERPRINT,
@@ -179,6 +202,7 @@ class FaxReferenceV03CalendarPreview:
                 "calendar_plan": design["calendar"],
                 "ranking_plan": design["ranking"],
                 "unprojected_finals_plan": design["finals"],
+                **({"publication_plan_preview": preseason.publication_preview()} if preseason is not None else {}),
             },
             explicit_scope=(CALENDAR_SCOPE,),
             entities=calendar_package_entities(calendar),

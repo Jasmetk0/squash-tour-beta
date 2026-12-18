@@ -114,3 +114,25 @@ tracked Viewer QA document; only the failed partition and the remaining
 partition were executed after restoring the tracked input. This is an exact
 different variant from the earlier 4,343-case core Viewer source and is
 not a hosted run or a change to the normal route.
+
+### Exact owner-head compatibility dry run (06:39 Prague)
+
+Read-only pairwise `git merge-tree --write-tree --name-only` on
+`5eaa5c39f7f2f3f259b666b01a8219a51fe81431` (tree
+`d66a312e6b39cc2335e53aa254491710a806eb29`), not a merge, combined-tree
+test, or modification of any owner branch:
+
+| Input | Exact SHA | Result |
+| --- | --- | --- |
+| `buuk` | `fa4cd02dc5227768f75b3d12d3501a40ded30a68` | Exact ancestor; dry-run tree identical. |
+| #2261 | `c2b20fa89d4e735b6bcf7beb8355287e9fc010e8` | Exact ancestor; dry-run tree identical. |
+| #2257 | `f21a233338a613a0487f24126363b9198e2c446b` | 9 conflicting paths including primary CI workflow, frontend selector, shard verification, telemetry and tests. |
+| #2258 | `53814bb3d563da2810004f0cb7cf44eaca27f28e` | No textual conflicts; 29 files added relative to this candidate. No package rights or behavioral acceptance. |
+| #2207 | `a8342ebdf0dac2f6995e88d8529a8f95de7e8a61` | 44 conflicting paths, including Admin API, Viewer and sporting modules. Do not combine as a whole; start from an explicitly owner-selected storage slice. |
+
+The full overnight branch is **not the product release diff**: it changes
+624 paths relative to the checked `buuk`, including workflow history and
+other inherited material. Use it as the evidence baseline; isolate the
+product slices on the coordinator-approved base and repeat focused acceptance
+there. Keep #2257 as the CI authority and port only its reviewed fixes.
+A clean textual dry run is not proof of compatible runtime behavior.

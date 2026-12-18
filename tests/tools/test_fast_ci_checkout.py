@@ -18,12 +18,14 @@ from tools.pytest_telemetry import (
 from tools.verify_critical_matrix import (
     CriticalRun,
     HOST_COMPONENTS,
+    PLAN_SCHEMA,
     valid_digest,
     Proof,
     attempt_number,
     check_plan,
     checkout_proof,
     outcome,
+    ordered_node_digest,
     read_events,
 )
 
@@ -120,7 +122,7 @@ def test_real_partition_writes_consistent_strict_events(checkout, tmp_path, leak
     directory = tmp_path / "pytest-shard-0-attempt-1"
     result = run_partition(head, directory, leak)
     summary, rows = load(directory)
-    assert summary["schema_version"] == 3
+    assert summary["schema_version"] == PLAN_SCHEMA
     if sys.platform.startswith("linux"):
         host = summary["identity"]["host"]
         assert set(host) == set(HOST_COMPONENTS)
@@ -129,6 +131,7 @@ def test_real_partition_writes_consistent_strict_events(checkout, tmp_path, leak
     assert any(row["kind"] == "fixture_setup" for row in rows)
     nodes, phases = read_events(directory / "events.jsonl", summary, strict=True)
     assert nodes == ["test_example.py::test_sample"]
+    assert summary["partition_node_sha256"] == [ordered_node_digest(nodes)]
     check_plan(summary, 0, len(nodes))
     assert outcome(nodes[0], phases[nodes[0]]) == "passed"
     if leak:
@@ -285,3 +288,16 @@ def test_real_host_manifest_is_stable_without_disclosing_paths():
     assert set(first) == set(HOST_COMPONENTS)
     assert all(valid_digest(value) for value in first.values())
     assert host_qualification() == first
+
+
+def test_leaked_image_cannot_replace_the_original_runner_receipt(checkout, tmp_path, monkeypatch):
+    head, *_ = checkout
+    monkeypatch.setenv("ImageVersion", "20261129.15.1")
+    monkeypatch.setenv("CHANGE_SETTING", "ImageVersion")
+    directory = tmp_path / "report"
+    result = run_partition(head, directory)
+    summary, _ = load(directory)
+    assert summary["runner_image"] == "20261129.15.1"
+    assert result.returncode != 0 and summary["exit_code"] is None
+    assert "Critical test environment changed during pytest" in result.stderr
+    assert "private-value" not in result.stdout + result.stderr

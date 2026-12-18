@@ -433,11 +433,13 @@ class PytestTelemetry:
                 owner_node_id=request.node.nodeid, seconds=seconds,
             )
 
-    def run(self, args, *, plugins):
+    def run(self, args, *, plugins, collection_reference=None):
         self.path.mkdir(parents=True, exist_ok=True)
         result = None
         with (self.path / "events.jsonl").open("wb") as self.stream:
             try:
+                if collection_reference is not None:
+                    self.check_collection_reference(collection_reference)
                 code = pytest.main(args, plugins=[*plugins, self])
                 possible_success = code in (pytest.ExitCode.OK, pytest.ExitCode.NO_TESTS_COLLECTED)
                 if self.identity and possible_success:
@@ -447,6 +449,32 @@ class PytestTelemetry:
             finally:
                 plan = getattr(plugins[0], "partition_counts", None) if plugins else None
                 self.write_summary(result, plan)
+
+    def check_collection_reference(self, directory):
+        if self.audit or self.identity is None:
+            raise ValueError("Collection qualification requires a live execution identity")
+        if __package__:
+            from .verify_critical_matrix import (
+                CriticalRun, attempt_number, checkout_proof, verify_collection_reference,
+            )
+        else:
+            from verify_critical_matrix import (
+                CriticalRun, attempt_number, checkout_proof, verify_collection_reference,
+            )
+
+        head = os.environ["TEST_TELEMETRY_PR_HEAD"]
+        proof = checkout_proof(
+            head, self.identity["pr_base_sha"], self.identity["checkout_sha"],
+            attempt_number(os.environ["GITHUB_RUN_ATTEMPT"]),
+        )
+        source = CriticalRun(os.environ["GITHUB_RUN_ID"], head, proof)
+        current = {
+            "schema_version": 3, "identity": self.identity, "python": platform.python_version(),
+            "pytest": pytest.__version__, "runner_image": self.runner_image,
+            "os": platform.system(), "arch": platform.machine(),
+        }
+        receipt = verify_collection_reference(directory, source, current, self.partition, self.partitions)
+        print(f"Critical shard {self.partition} qualified against {receipt} before pytest.")
 
     def check_environment(self):
         if (fast_ci_identity() != self.identity

@@ -3,11 +3,11 @@
 from dataclasses import dataclass
 
 from beta_engine.application.calendar_tour_service import CalendarTourService
-from beta_engine.application.fax_opening_play import opening_schedule
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
     CalendarNativeSportingWeek,
 )
 from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+from beta_engine.domain.tournaments.fax_opening_schedule import opening_schedule
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding,
 )

@@ -1,8 +1,8 @@
 """Resolve prestart eligibility from the exact Saved Draw source, including replay."""
 
+from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 from beta_engine.domain.tournaments.prestart_entry import confirmed_binding
 from beta_engine.domain.tournaments.prestart_participation import require_prestart_draw
-from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 
 
 def verify_saved_participation(payload, authority, lifecycle, *, tour=None, opening_receipt=None):

@@ -19,6 +19,7 @@ from beta_engine.application.tournament_templates_service import (
     TournamentTemplatesConfigService,
 )
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.run_packages import canonical_hash
 from tools.audit_fax_native_playability import (
     SCHEMA,
     _canonical_source_prerequisites,
@@ -314,7 +315,8 @@ def test_canonical_summary_never_treats_complete_physical_values_as_entry_or_pla
             "native_announcement_week": event.season_week - 1,
         },
     })
-    report = audit(events, source_fingerprint=original.metadata.build_fingerprint)
+    synthetic_fingerprint = canonical_hash([event.model_dump(mode="json") for event in events])
+    report = audit(events, source_fingerprint=synthetic_fingerprint)
     summary = canonical_source_summary(report)
     canonical = summary["canonical_q_main_source"]
     assert canonical["incomplete_physical_point_edition_count"] == 79

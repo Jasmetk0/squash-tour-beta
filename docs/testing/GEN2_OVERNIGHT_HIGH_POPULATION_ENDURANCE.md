@@ -125,3 +125,30 @@ the GET and clean ledger position matched the original exact W52
 head/root, 163 revisions and the expected first final-week slot.
 This confirms a bounded previously unobserved startup was possible; no
 end-to-end timing is inferred from the interrupted observer.
+
+### First completed 1,000-player season and cold S2 W1
+
+The resumed copy actually played both final-week editions (15 games)
+and signed W52 at 210.611 s **of this continuation segment**. Normal
+rollover Saved the week and published ranking awards at 280.959 s.
+Separate cold S2 W1 verified at segment 340.093 s (59.132 s observed
+restart and view, including 53.214 s to health). The original segment
+only measured through S1 W52 arrival at 1,413.197 s; these observations
+do not constitute an uninterrupted whole-season benchmark.
+
+All 12 owned first-season editions were played: 90 matches, 4,508
+rallies, 18 actual qualifying winners moved into their Main draws,
+102 published ranking award rows, 17 from the last week. All 1,000
+identities survived, including eight retired, with no historic award
+loss. Exact 12 Main and Final cutoffs, 48 Q candidate entries, 18
+signed deadlines and no availability warnings or forecast.
+
+The clean rolling SQLite copy had 174 signed revisions; SHA-256
+`b1941670c7c313f9d49321845a207facf7983f95846f85d28e7dfa08aebc62b9`
+(113,795,072 B), Saved head `gen2-saved-2af67d098f0744f686bb485be0394996`,
+root `2db73f8944864ac8de703b94113e682b8e01cb11cb9bd55fe1afd1af0a995270`.
+The guard also observed clean low-memory pauses before Preview and
+before first Execute, then resumed at the very same signed roots with
+reserves unchanged. The first W52 command's exact retry returned the
+same result before ordinary Save. S2 and independent whole replay are
+still running/pending.

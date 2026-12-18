@@ -337,6 +337,42 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
             except (OSError, sqlite3.DatabaseError, KeyError, ValueError, ManagedRegistryError) as exc:
                 raise HTTPException(409, "Verified Viewer publication is unavailable") from exc
 
+    @app.get(BASE + "/runs/{run_id}/existing-profile")
+    async def existing_profile(run_id: str, request: Request):
+        # Do not advertise a new Create profile or resolve arbitrary user paths.
+        if (reviewed_fax is None or run_id != reviewed_fax.review.run_id
+                or not re.fullmatch(ID, run_id)):
+            raise HTTPException(404, "Existing career profile is unavailable")
+        if request.scope["query_string"]:
+            raise HTTPException(422, "Existing career profile takes no parameters")
+        async with app.state.lock:
+            try:
+                opened = registry.open(run_id, reviewed_fax.review.branch_id, exposed=exposed)
+                if opened.run.package_key != _REVIEWED_FAX:
+                    raise ManagedNotFoundError("Managed Run does not use this reviewed profile")
+                from beta_engine.experiment_gen2.fax_four_w3_completion import W3_EDITION_ID
+
+                return {
+                    "schema_version": "gen2_managed_existing_tour_profile.v1",
+                    "run_id": opened.run.run_id,
+                    "primary_branch_id": opened.run.branch_id,
+                    "profile": {"id": _REVIEWED_FAX, "kind": "tour", "label": "Reviewed FAX W3"},
+                    "creation_enabled": False,
+                    "controls": {
+                        "tour": ["preview", "execute", "save"],
+                        "sporting_actions": ["next-slot", "confirm-result"],
+                        "edition_id": W3_EDITION_ID,
+                        "restore": "reviewed-w3-publication",
+                        "fork": False,
+                        "viewer": False,
+                        "calendar_authoring": False,
+                    },
+                }
+            except ManagedNotFoundError as exc:
+                raise HTTPException(404, "Existing career profile is unavailable") from exc
+            except (OSError, sqlite3.DatabaseError, ValueError, ManagedRegistryError) as exc:
+                raise HTTPException(409, "Verified existing profile is unavailable") from exc
+
     @app.get(BASE + "/runs/{run_id}/branches")
     async def branches(run_id: str):
         if not re.fullmatch(ID, run_id):

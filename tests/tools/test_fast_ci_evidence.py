@@ -397,7 +397,7 @@ def test_extra_or_missing_closure_case_disables_split(monkeypatch):
     ("identity", "settings_sha256", "0" * 64), ("identity", "sqlite", "3.41.0"),
     ("identity", "optimization", 1), ("identity", "implementation", "PyPy"),
     (None, "pr_head_sha", PROOF.base), (None, "schema_version", 1),
-    (None, "schema_version", 2), (None, "schema_version", 3), (None, "partition", True),
+    (None, "schema_version", 2), (None, "schema_version", 3), (None, "schema_version", 4), (None, "partition", True),
     (None, "partition_node_sha256", [None, None]), (None, "partition_node_sha256", ["b" * 64, "d" * 64]),
     (None, "exit_code", False), (None, "python", "3.11.17"), (None, "pytest", "8.0.0"),
     (None, "runner_image", None), (None, "runner_image", "different"), (None, "os", "Windows"),
@@ -417,6 +417,7 @@ def qualify(matrix, **kwargs):
     return verify_collection_reference(
         matrix.parent, CriticalRun(RUN, HEAD, PROOF), kwargs.get("current", current),
         kwargs.get("partition", 1), kwargs.get("partitions", 2),
+        qualify_kernel=kwargs.get("qualify_kernel"),
     )
 
 
@@ -496,7 +497,7 @@ def test_same_image_cannot_hide_host_drift_or_incomplete_qualification(matrix, d
         run_matrix(matrix.parent)
 
 
-def test_archived_v2_keeps_exact_image_and_cannot_satisfy_live_v4(matrix):
+def test_archived_v2_keeps_exact_image_and_cannot_satisfy_live_v5(matrix):
     legacy = Proof(PROOF.base, PROOF.checkout, PROOF.attempt, PROOF.lock, schema_version=2)
     for path in matrix.parent.glob("pytest-*-attempt-*"):
         summary, rows = load(path)
@@ -685,7 +686,7 @@ def test_same_size_whole_module_swap_cannot_pass_as_audited_shards(tmp_path, mon
         run_matrix(tmp_path)
 
 
-def test_archived_v3_has_host_proof_but_cannot_satisfy_live_v4(matrix):
+def test_archived_v3_has_host_proof_but_cannot_satisfy_live_v5(matrix):
     legacy = Proof(PROOF.base, PROOF.checkout, PROOF.attempt, PROOF.lock, schema_version=3)
     for path in matrix.parent.glob("pytest-*-attempt-*"):
         summary, rows = load(path)
@@ -696,7 +697,7 @@ def test_archived_v3_has_host_proof_but_cannot_satisfy_live_v4(matrix):
     with pytest.raises(ValueError, match="schema_version"):
         run_matrix(matrix.parent)
     current, _ = load(matrix)
-    with pytest.raises(ValueError, match="live schema-4"):
+    with pytest.raises(ValueError, match="live schema-5"):
         verify_collection_reference(matrix.parent, CriticalRun(RUN, HEAD, legacy), current, 1, 2)
 
 
@@ -704,7 +705,7 @@ def test_archived_v3_has_host_proof_but_cannot_satisfy_live_v4(matrix):
     "unknown", " ", "20261129.15", "20261129.15.1\n", "20261129.１５.1",
     "20261131.15.1", "20260229.1.1", "20261129.-1.1", "20261129..1",
 ])
-def test_unanimous_invalid_runner_image_fails_live_v4_preflight_and_aggregate(matrix, image):
+def test_unanimous_invalid_runner_image_fails_live_v5_preflight_and_aggregate(matrix, image):
     for path in matrix.parent.glob("pytest-*-attempt-*"):
         summary, rows = load(path)
         summary["runner_image"] = image
@@ -714,3 +715,116 @@ def test_unanimous_invalid_runner_image_fails_live_v4_preflight_and_aggregate(ma
         environment(collection)
     with pytest.raises(ValueError, match="runner image"):
         run_matrix(matrix.parent)
+
+
+def configure_reviewed_pair(matrix):
+    from tools.fast_ci_kernel_cohort import REVIEWED_PLATFORMS
+
+    a, b = sorted(REVIEWED_PLATFORMS)
+    for path in matrix.parent.glob("pytest-*-attempt-*"):
+        summary, rows = load(path)
+        summary["identity"]["host"]["platform"] = b if path == matrix else a
+        write_trace(path, summary, rows)
+
+
+def fixture_witness(reference, current, **context):
+    """Use a synthetic exact JUnit stream at the verifier boundary only."""
+    from xml.etree import ElementTree as ET
+    from tools.fast_ci_kernel_cohort import WITNESS_CASES, expected_cases, make_receipt
+
+    root = ET.Element("testsuites")
+    suite = ET.SubElement(root, "testsuite", tests=str(len(WITNESS_CASES)),
+                          errors="0", failures="0", skipped="0")
+    for classname, name in sorted(expected_cases()):
+        ET.SubElement(suite, "testcase", classname=classname, name=name)
+    junit = ET.tostring(root)
+    return make_receipt(reference, current, **context, junit=junit), junit
+
+
+def attach_cohort_witness(matrix):
+    result = qualify(matrix, qualify_kernel=fixture_witness)
+    assert result.kernel_receipt is not None
+    summary, rows = load(matrix)
+    summary["kernel_cohort_receipt"] = result.kernel_receipt
+    write_trace(matrix, summary, rows)
+    (matrix / "kernel-witness.xml").write_bytes(result.kernel_junit)
+    return result
+
+
+def test_reviewed_kernel_pair_requires_same_shard_witness_and_complete_matrix(matrix):
+    configure_reviewed_pair(matrix)
+    with pytest.raises(ValueError, match="Different execution environment"):
+        qualify(matrix)
+    with pytest.raises(ValueError, match="Different execution environment"):
+        run_matrix(matrix.parent)
+    result = attach_cohort_witness(matrix)
+    assert result.kernel_receipt["attempt"] == "2"
+    assert result.kernel_receipt["partition"] == 1
+    assert result.kernel_receipt["collection"] == "pytest-collection-attempt-1"
+    assert set(run_matrix(matrix.parent)) == REQUIRED_CRITICAL
+
+
+@pytest.mark.parametrize("damage", [
+    "missing_receipt", "missing_report", "malformed_report", "alter_receipt",
+    "wrong_attempt", "wrong_collection", "unreviewed_kernel", "native_drift", "same_platform",
+])
+def test_cohort_proof_cannot_allow_damaged_or_unreviewed_artifact(matrix, damage):
+    configure_reviewed_pair(matrix)
+    attach_cohort_witness(matrix)
+    summary, rows = load(matrix)
+    report = matrix / "kernel-witness.xml"
+    if damage == "missing_receipt":
+        del summary["kernel_cohort_receipt"]
+    elif damage == "missing_report":
+        report.unlink()
+    elif damage == "malformed_report":
+        report.write_bytes(b"<testsuites/>")
+    elif damage == "alter_receipt":
+        summary["kernel_cohort_receipt"]["junit_sha256"] = "0" * 64
+    elif damage == "wrong_attempt":
+        summary["kernel_cohort_receipt"]["attempt"] = "1"
+    elif damage == "wrong_collection":
+        old, old_rows = load(matrix.parent / "pytest-collection-attempt-1")
+        path = Reports(matrix.parent).write(None, old_rows[0]["node_ids"], attempt=2)
+        old["ci"]["run_attempt"] = "2"
+        write_trace(path, old, old_rows)
+    elif damage == "unreviewed_kernel":
+        summary["identity"]["host"]["platform"] = "0" * 64
+    elif damage == "native_drift":
+        summary["identity"]["host"]["native_tools"] = "0" * 64
+    elif damage == "same_platform":
+        reference, _ = load(matrix.parent / "pytest-collection-attempt-1")
+        summary["identity"]["host"]["platform"] = reference["identity"]["host"]["platform"]
+    write_trace(matrix, summary, rows)
+    with pytest.raises(ValueError):
+        run_matrix(matrix.parent)
+
+
+def test_same_host_never_calls_kernel_witness(matrix):
+    def forbidden(*args, **kwargs):
+        pytest.fail("A matching runner requires no cohort witness")
+    result = qualify(matrix, qualify_kernel=forbidden)
+    assert result.kernel_receipt is None and result.kernel_junit is None
+
+
+def test_unreviewed_host_drift_is_rejected_before_witness(matrix):
+    current, _ = load(matrix)
+    current["identity"]["host"]["platform"] = "0" * 64
+    def forbidden(*args, **kwargs):
+        pytest.fail("Unknown platform must fail before the witness")
+    with pytest.raises(ValueError, match="before pytest: host.platform"):
+        qualify(matrix, current=current, qualify_kernel=forbidden)
+
+
+def test_archived_v4_is_exact_host_only_and_never_accepted_as_live_v5(matrix):
+    legacy = Proof(PROOF.base, PROOF.checkout, PROOF.attempt, PROOF.lock, schema_version=4)
+    for path in matrix.parent.glob("pytest-*-attempt-*"):
+        summary, rows = load(path)
+        summary["schema_version"] = 4
+        write_trace(path, summary, rows)
+    assert set(CriticalRun(RUN, HEAD, legacy).verify(matrix.parent, [0, 1])) == REQUIRED_CRITICAL
+    with pytest.raises(ValueError, match="schema_version"):
+        run_matrix(matrix.parent)
+    configure_reviewed_pair(matrix)
+    with pytest.raises(ValueError, match="Different execution environment"):
+        CriticalRun(RUN, HEAD, legacy).verify(matrix.parent, [0, 1])

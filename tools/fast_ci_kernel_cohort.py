@@ -1,7 +1,7 @@
-"""Prototype: explicitly reviewed kernel cohorts for Fast CI.
+"""Exact reviewed kernel cohorts for schema-5 Fast CI.
 
-No caller in the live verifier yet.  A different kernel is never accepted
-without a local exact-case witness; the existing schema-4 gate stays strict.
+A different kernel requires a same-run, same-shard exact-case witness.
+Historical schemas retain their earlier exact environment policy.
 """
 from __future__ import annotations
 
@@ -15,9 +15,14 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from .verify_critical_matrix import (
-    PLAN_SCHEMA, action_id, environment, valid_digest, valid_sha,
-)
+if __package__:
+    from .verify_critical_matrix import (
+        PLAN_SCHEMA, action_id, attempt_number, environment, valid_digest, valid_sha,
+    )
+else:
+    from verify_critical_matrix import (
+        PLAN_SCHEMA, action_id, attempt_number, environment, valid_digest, valid_sha,
+    )
 
 # Run 50359349858: identical five non-kernel component digests, different
 # kernel digests. Pin both aggregate digests, not a general kernel exception.
@@ -100,15 +105,31 @@ def check_junit(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def make_receipt(reference, current, *, run, attempt, partition, junit):
+def make_receipt(reference, current, *, run, attempt, partition, collection, junit):
     require_reviewed_pair(reference, current)
     action_id(run)
     action_id(attempt)
     if type(partition) is not int or partition < 0:
         raise ValueError("Invalid qualification partition")
+    if type(collection) is not dict or set(collection) != {
+        "name", "events_sha256", "partition_counts", "partition_node_sha256"
+    }:
+        raise ValueError("Invalid qualification collection binding")
+    prefix = "pytest-collection-attempt-"
+    name = collection["name"]
+    counts, digests = collection["partition_counts"], collection["partition_node_sha256"]
+    if (type(name) is not str or not name.startswith(prefix)
+            or attempt_number(name.removeprefix(prefix)) > attempt_number(attempt)
+            or not valid_digest(collection["events_sha256"])
+            or type(counts) is not list or type(digests) is not list
+            or len(counts) != len(digests) or partition >= len(counts)
+            or any(type(n) is not int or n < 0 for n in counts)
+            or counts[partition] == 0 or not all(map(valid_digest, digests))):
+        raise ValueError("Invalid qualification collection binding")
     return {
         "version": 1, "run": run, "attempt": attempt, "partition": partition,
         "checkout": current["identity"]["checkout_sha"],
+        "collection": collection["name"], "collection_sha256": digest(collection),
         "reference_identity": digest(reference),
         "current_identity": digest(current),
         "junit_sha256": check_junit(junit),
@@ -116,10 +137,10 @@ def make_receipt(reference, current, *, run, attempt, partition, junit):
     }
 
 
-def verify_receipt(reference, current, *, run, attempt, partition, junit, receipt):
+def verify_receipt(reference, current, *, run, attempt, partition, collection, junit, receipt):
     """An aggregate must reconstruct this from report bytes and exact identities."""
     expected = make_receipt(reference, current, run=run, attempt=attempt,
-                            partition=partition, junit=junit)
+                            partition=partition, collection=collection, junit=junit)
     if type(receipt) is not dict or digest(receipt) != digest(expected):
         raise ValueError("Qualification receipt mismatch")
     return expected
@@ -128,7 +149,10 @@ def verify_receipt(reference, current, *, run, attempt, partition, junit, receip
 def live_environment():
     # Keep production identity checks and tracked-source checks in one place.
     import pytest
-    from .pytest_telemetry import fast_ci_identity
+    if __package__:
+        from .pytest_telemetry import fast_ci_identity
+    else:
+        from pytest_telemetry import fast_ci_identity
 
     return {
         "schema_version": PLAN_SCHEMA, "identity": fast_ci_identity(),
@@ -138,12 +162,12 @@ def live_environment():
     }
 
 
-def run_witness(reference, current, *, run, attempt, partition):
+def run_witness(reference, current, *, run, attempt, partition, collection):
     """Run on this exact runner, not just another runner with the same label.
 
     The caller must pass the normalized environment fields used by live_environment.
-    A later live integration must attach both return values to the shard's verified
-    same-run artifact and independently recheck them in the final aggregate.
+    The caller attaches both results to the shard's verified same-run artifact;
+    the aggregate reconstructs the receipt independently.
     """
     require_reviewed_pair(reference, current)
     if (os.environ.get("GITHUB_RUN_ID") != run
@@ -167,5 +191,5 @@ def run_witness(reference, current, *, run, attempt, partition):
     if live_environment() != current:
         raise ValueError("Qualification environment changed during witness")
     receipt = make_receipt(reference, current, run=run, attempt=attempt,
-                           partition=partition, junit=junit)
+                           partition=partition, collection=collection, junit=junit)
     return receipt, junit

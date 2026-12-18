@@ -20,8 +20,10 @@ else:
 # Fast CI run 49381009552 is the audited minimum on the locked Linux path.
 # A lower bound catches a collapsed selector. It cannot catch replacements.
 MIN_CRITICAL = 5159
-# v2: exact image; v3: actual host qualification; v4: host + ordered partition proof.
-PLAN_SCHEMA = 4
+# v2: exact image; v3: actual host; v4: exact host + ordered plan;
+# v5: v4 plus an independently verified witness for one reviewed kernel pair.
+PLAN_SCHEMA = 5
+ORDERED_SCHEMAS = (4, PLAN_SCHEMA)
 WITNESS = Path(__file__).with_name("fast_ci_critical_witness.json")
 # Fresh runs may add cases. Any intentional retirement or rename should be
 # visible in a reviewed change to the roster and this independent pin.
@@ -99,7 +101,7 @@ class Proof:
     schema_version: int = PLAN_SCHEMA
 
     def __post_init__(self):
-        if type(self.schema_version) is not int or self.schema_version not in (2, 3, PLAN_SCHEMA):
+        if type(self.schema_version) is not int or self.schema_version not in (2, 3, *ORDERED_SCHEMAS):
             raise ValueError("Invalid proof schema")
         if not valid_attempt(self.attempt) or not all(map(valid_sha, (self.base, self.checkout))):
             raise ValueError("Invalid proof identity")
@@ -206,13 +208,13 @@ def environment(summary):
     if summary["schema_version"] == 2:
         # Explicit offline schema-2 replay retains the historical exact-image rule.
         return (*common, summary["runner_image"])
-    if summary["schema_version"] not in (3, PLAN_SCHEMA):
+    if summary["schema_version"] not in (3, *ORDERED_SCHEMAS):
         raise ValueError("Unsupported runner proof schema")
     # Keep the actual GitHub image label for provenance, but qualify the
     # runner by the observed host components, not by a rolling image label.
     if not re.fullmatch(r"[0-9]{8}\.[0-9]+\.[0-9]+", summary["runner_image"]):
         raise ValueError("Malformed runner image provenance")
-    if summary["schema_version"] == PLAN_SCHEMA:
+    if summary["schema_version"] in ORDERED_SCHEMAS:
         try:
             date.fromisoformat(summary["runner_image"][:8])
         except ValueError:
@@ -374,10 +376,10 @@ def critical_witness():
 
 def check_collection(nodes, *, schema_version=PLAN_SCHEMA):
     # Explicit archival v2/v3 replays keep their original required roster.
-    # Live assertions always use schema 4; the CLI has no downgrade switch.
-    if type(schema_version) is not int or schema_version not in (2, 3, PLAN_SCHEMA):
+    # Live assertions always use the current schema; the CLI has no downgrade switch.
+    if type(schema_version) is not int or schema_version not in (2, 3, *ORDERED_SCHEMAS):
         raise ValueError("Invalid collection proof schema")
-    required = REQUIRED_CRITICAL if schema_version == PLAN_SCHEMA else REQUIRED_CRITICAL - NATIVE_PORTFOLIO_REQUIRED
+    required = REQUIRED_CRITICAL if schema_version in ORDERED_SCHEMAS else REQUIRED_CRITICAL - NATIVE_PORTFOLIO_REQUIRED
     witness = critical_witness()
     errors = []
     if len(nodes) < MIN_CRITICAL:
@@ -419,6 +421,9 @@ class CriticalRun:
     def read_artifact(self, path, partition, *, audit_only=False):
         summary = decode_record((path / "summary.json").read_text(encoding="utf-8"))
         check_identity(summary, self, partition, self.attempt_for(path, audit_only))
+        if partition is None and (summary.get("kernel_cohort_receipt") is not None
+                                  or (path / "kernel-witness.xml").exists()):
+            raise ValueError("Unexpected kernel witness in collection artifact")
         raw_nodes, phases = read_events(path / "events.jsonl", summary, self.proof is not None)
         nodes = selected_nodes(path, raw_nodes, summary["selected_cases"])
         if self.proof:
@@ -432,7 +437,8 @@ class CriticalRun:
         return raw_nodes, phases, summary
 
     def verify(self, directory, partitions):
-        audit, _, summary = self.read_artifact(latest(directory, "collection"), None)
+        collection_path = latest(directory, "collection")
+        audit, _, summary = self.read_artifact(collection_path, None)
         check_partition_indices(partitions, summary["partitions"])
         if self.proof:
             check_artifact_plan(directory, partitions, summary)
@@ -441,15 +447,15 @@ class CriticalRun:
         # The planner and verifier share the exact source pin and complete roster.
         # Historical v2/v3 and unreviewed modules keep the whole-module rule.
         split_modules = (approved_split_modules(audit)
-                         if self.proof and self.proof.schema_version == PLAN_SCHEMA else frozenset())
+                         if self.proof and self.proof.schema_version in ORDERED_SCHEMAS else frozenset())
         for index in partitions:
             path = latest(directory, f"shard-{index}")
             raw, phases, shard = self.read_artifact(path, index)
             check_fields(shard, {"partitions": summary["partitions"]})
             nodes = ordered_subset(raw, audit, path)
             if self.proof:
-                compare_run(summary, shard, path)
-                if self.proof.schema_version == PLAN_SCHEMA and (
+                compare_run(summary, shard, path, collection_path=collection_path)
+                if self.proof.schema_version in ORDERED_SCHEMAS and (
                     ordered_node_digest(raw) != summary["partition_node_sha256"][index]
                 ):
                     raise ValueError(f"Execution differs from audited ordered partition digest in {path.name}")
@@ -481,7 +487,7 @@ def check_plan(summary, partition, selected):
     check_fields(summary, {"partitions": len(counts)})
     if selected != planned_count(counts, partition):
         raise ValueError("Selection and critical partition counts disagree")
-    if summary.get("schema_version") == PLAN_SCHEMA:
+    if summary.get("schema_version") in ORDERED_SCHEMAS:
         digests = summary.get("partition_node_sha256")
         if (type(digests) is not list or len(digests) != len(counts)
                 or not all(valid_digest(digest) for digest in digests)
@@ -563,12 +569,52 @@ def require_environment_match(reference, current, label):
         raise ValueError(f"Different execution environment for {label}: {', '.join(changed)}")
 
 
-def compare_run(summary, shard, path):
+def normalized_environment(summary):
+    """Only the live environment fields, not mutable timing/result fields."""
+    return {key: summary[key] for key in ("schema_version", "identity", "python",
+                                          "pytest", "runner_image", "os", "arch")}
+
+
+def collection_binding(reference, path):
+    return {"name": path.name, "events_sha256": reference["events_sha256"],
+            "partition_counts": reference["partition_counts"],
+            "partition_node_sha256": reference["partition_node_sha256"]}
+
+
+def kernel_policy():
+    # Lazy import avoids a cycle and allows the sparse aggregate to run without pytest.
+    if __package__:
+        from . import fast_ci_kernel_cohort
+    else:
+        import fast_ci_kernel_cohort
+    return fast_ci_kernel_cohort
+
+
+def compare_run(summary, shard, path, *, collection_path):
     check_fields(shard, {"partition_counts": summary["partition_counts"]})
-    require_environment_match(summary, shard, path.name)
-    if summary["schema_version"] == PLAN_SCHEMA:
+    if summary["schema_version"] in ORDERED_SCHEMAS:
         if summary["partition_node_sha256"] != shard["partition_node_sha256"]:
             raise ValueError(f"Different audited ordered partition digests in {path.name}")
+    receipt = shard.get("kernel_cohort_receipt")
+    witness_path = path / "kernel-witness.xml"
+    try:
+        require_environment_match(summary, shard, path.name)
+    except ValueError:
+        # Never a fallback for failed cases, missing cohorts or old schemas.
+        if (summary["schema_version"] != PLAN_SCHEMA or receipt is None
+                or not witness_path.is_file()):
+            raise
+        with witness_path.open("rb") as stream:
+            junit = stream.read(1024 * 1024 + 1)
+        kernel_policy().verify_receipt(
+            normalized_environment(summary), normalized_environment(shard),
+            run=shard["ci"]["run_id"], attempt=shard["ci"]["run_attempt"],
+            partition=shard["partition"], collection=collection_binding(summary, collection_path),
+            junit=junit, receipt=receipt,
+        )
+    else:
+        if receipt is not None or witness_path.exists():
+            raise ValueError("Unexpected kernel witness on a matching execution environment")
 
 
 @dataclass(frozen=True)
@@ -576,9 +622,11 @@ class CollectionReference:
     name: str
     counts: tuple[int, ...]
     digests: tuple[str, ...]
+    kernel_receipt: dict | None = None
+    kernel_junit: bytes | None = None
 
 
-def verify_collection_reference(directory, source, current, partition, partitions):
+def verify_collection_reference(directory, source, current, partition, partitions, *, qualify_kernel=None):
     """Reject an incompatible live shard before importing/collecting its tests.
 
     Use the latest collection receipt from this exact run, including a retained
@@ -588,7 +636,7 @@ def verify_collection_reference(directory, source, current, partition, partition
     """
     proof = source.proof
     if proof is None or proof.schema_version != PLAN_SCHEMA:
-        raise ValueError("A live schema-4 collection reference is required")
+        raise ValueError("A live schema-5 collection reference is required")
     check_fields(current, {"schema_version": PLAN_SCHEMA, "os": "Linux", "arch": "x86_64"})
     check_fields(current["identity"], {
         "checkout_sha": proof.checkout, "pr_base_sha": proof.base, "lock_sha256": proof.lock,
@@ -601,9 +649,24 @@ def verify_collection_reference(directory, source, current, partition, partition
         raise ValueError("Invalid live partition plan")
     if planned_count(reference["partition_counts"], partition) == 0:
         raise ValueError("Unplanned empty critical partition")
-    require_environment_match(reference, current, f"shard-{partition} before pytest")
+    receipt = junit = None
+    try:
+        require_environment_match(reference, current, f"shard-{partition} before pytest")
+    except ValueError as mismatch:
+        if qualify_kernel is None:
+            raise
+        # Reject any unreviewed host/input drift before running even the witness.
+        left, right = normalized_environment(reference), normalized_environment(current)
+        try:
+            kernel_policy().require_reviewed_pair(left, right)
+        except ValueError:
+            raise mismatch from None
+        context = {"run": source.run, "attempt": str(proof.attempt), "partition": partition,
+                   "collection": collection_binding(reference, path)}
+        receipt, junit = qualify_kernel(left, right, **context)
+        kernel_policy().verify_receipt(left, right, **context, junit=junit, receipt=receipt)
     return CollectionReference(path.name, tuple(reference["partition_counts"]),
-                               tuple(reference["partition_node_sha256"]))
+                               tuple(reference["partition_node_sha256"]), receipt, junit)
 
 
 def check_whole_modules(nodes, modules, path, *, split_modules=frozenset()):

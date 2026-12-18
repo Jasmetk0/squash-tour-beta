@@ -21,6 +21,7 @@ PLANNER_CASES = (
     "tests/tools/test_verify_critical_matrix.py",
     "tests/tools/test_fast_ci_checkout.py",
     "tests/tools/test_fast_ci_evidence.py",
+    "tests/tools/test_fast_ci_kernel_cohort.py",
     "tests/tools/test_fast_ci_scope.py",
     "tests/application/test_ci_acceptance_phase_policy.py",
 )
@@ -64,7 +65,7 @@ def test_aggregate_sparse_checkout_includes_the_reviewed_split_policy_and_source
     jobs = yaml.load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)["jobs"]
     checkout, = [step for step in jobs["backend-tests"]["steps"] if step.get("uses", "").startswith("actions/checkout@")]
     actual = set(checkout["with"]["sparse-checkout"].splitlines())
-    assert {"tools/critical_split_policy.py", *REVIEWED_SPLIT_CASES} <= actual
+    assert {"tools/critical_split_policy.py", "tools/fast_ci_kernel_cohort.py", *REVIEWED_SPLIT_CASES} <= actual
 
 
 @pytest.mark.parametrize("focused, critical, expected", [

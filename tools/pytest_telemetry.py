@@ -353,6 +353,7 @@ class PytestTelemetry:
         self.fixture_invocations = Counter()
         self.outcomes = Counter()
         self.torn_down = set()
+        self.kernel_cohort_receipt = None
 
     def elapsed(self):
         return perf_counter() - self.started
@@ -492,7 +493,18 @@ class PytestTelemetry:
             "pytest": pytest.__version__, "runner_image": self.runner_image,
             "os": platform.system(), "arch": platform.machine(),
         }
-        receipt = verify_collection_reference(directory, source, current, self.partition, self.partitions)
+        if __package__:
+            from .fast_ci_kernel_cohort import run_witness
+        else:
+            from fast_ci_kernel_cohort import run_witness
+        receipt = verify_collection_reference(
+            directory, source, current, self.partition, self.partitions,
+            qualify_kernel=run_witness,
+        )
+        if receipt.kernel_receipt is not None:
+            (self.path / "kernel-witness.xml").write_bytes(receipt.kernel_junit)
+            self.kernel_cohort_receipt = receipt.kernel_receipt
+            print(f"Critical shard {self.partition}: same-run reviewed kernel witness verified.")
         print(f"Critical shard {self.partition} qualified against {receipt.name} before pytest.")
         return receipt
 
@@ -524,6 +536,8 @@ class PytestTelemetry:
             "partitions": self.partitions,
             "partition_counts": plan,
             **({"partition_node_sha256": partition_digests} if self.identity else {}),
+            **({"kernel_cohort_receipt": self.kernel_cohort_receipt}
+               if self.kernel_cohort_receipt is not None else {}),
             "mode": "collection" if self.audit else "execution",
             "started_at": self.started_at,
             "exit_code": None if result is None else int(result),

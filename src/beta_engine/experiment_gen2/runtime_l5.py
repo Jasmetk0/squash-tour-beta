@@ -379,15 +379,15 @@ class L5Runtime(L2Runtime):
     def _decode(self, rid, root, header, *, expected_head):
         if is_native_fork_header(header):
             raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
-        from beta_engine.domain.calendar.run_calendar import RunCalendar
-        from beta_engine.infrastructure.db.calendar_standalone_match_state import (
-            _parse_saved_calendar_match_evidence,
-        )
-        from beta_engine.infrastructure.db.initial_world_state import (
+        from beta_engine.application.saved_initial_world_component import (
             load_saved_initial_world,
         )
-        from beta_engine.infrastructure.db.run_prospect_source_state import (
+        from beta_engine.domain.calendar.run_calendar import RunCalendar
+        from beta_engine.domain.saved_run_prospect_source import (
             load_saved_run_prospect_source,
+        )
+        from beta_engine.infrastructure.db.calendar_standalone_match_state import (
+            _parse_saved_calendar_match_evidence,
         )
 
         store = self.store

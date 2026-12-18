@@ -6,6 +6,24 @@ on:
       - '.github/workflows/test-suite-selector-audit.yml'
       - 'docs/TEST_SUITE_SELECTOR_AND_OVERLAP.md'
       - 'tests/conftest.py'
+      - 'tests/api/conftest.py'
+      - 'tests/tools/test_selector_collection.py'
+      - 'tools/selector_collection.py'
+      - 'tools/pytest_telemetry.py'
+      - 'tests/domain/test_match_result_outcome_integrity.py'
+      - 'tests/domain/test_tournament_config.py'
+      - 'tests/api/test_storage_fault_resilience_http.py'
+      - 'tests/api/test_crash_phase_recovery_http.py'
+      - 'tests/api/test_resilience_v2_commit_boundary_http.py'
+      - 'tests/api/test_resilience_v2_crash_operations_http.py'
+      - 'tools/fast_ci_critical_witness.json'
+      - 'tools/verify_critical_matrix.py'
+      - 'tools/tests/**'
+      - 'tools/conftest.py'
+      - 'conftest.py'
+      - 'pyproject.toml'
+      - '.github/requirements/fast-ci-linux.lock.txt'
+      - 'tools/run_pr_critical_shard.py'
 
 permissions:
   contents: read
@@ -33,17 +51,27 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/selector-audit"
           python - <<'PY'
+          import hashlib
           import json
           import os
           from pathlib import Path
           import subprocess
           import sys
+          import tomllib
+
+          from tools.selector_collection import (
+              read_selection, require_default, require_domain, require_earth,
+              require_same, require_storage, validate,
+          )
 
           output = Path(os.environ["RUNNER_TEMP"]) / "selector-audit"
           base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
           event = output / "event.json"
           event.write_text(json.dumps({"pull_request": {"base": {"sha": base}}}), encoding="utf-8")
 
+          # Keep the actual command inputs independent from the reviewed witnesses.
+          tools_case = "tools/tests/test_audit_earth_packages.py"
+          hashes = {}
           changed = "tests/domain/test_match_result_outcome_integrity.py"
           unchanged = "tests/domain/test_tournament_config.py"
           production = "src/beta_engine/application/calendar_tour_service.py"
@@ -56,16 +84,16 @@ jobs:
 
           def collect(label, event_name, *selectors):
               proc = subprocess.run(
-                  [sys.executable, "-m", "pytest", "-o", "addopts=", "--collect-only", "-q", *selectors],
+                  [sys.executable, "-m", "tools.selector_collection", "--require-complete-collection", *selectors],
                   env={**os.environ, "PYTHONPATH": "src:.", "GITHUB_EVENT_PATH": str(event),
                        "GITHUB_EVENT_NAME": event_name},
-                  check=True, capture_output=True, text=True,
+                  check=True, stdout=subprocess.PIPE,
               )
-              nodes = [line for line in proc.stdout.splitlines() if line.startswith("tests/") and "::" in line]
-              if not nodes or len(set(nodes)) != len(nodes):
-                  raise SystemExit(f"Unexpected collection in {label}")
-              (output / f"{label}.json").write_text(json.dumps(nodes), encoding="utf-8")
-              return set(nodes)
+              cases = read_selection(proc.stdout)
+              (output / f"{label}.json").write_text(json.dumps(validate(cases)), encoding="utf-8")
+              (output / f"{label}.contracts.json").write_bytes(proc.stdout)
+              hashes[label] = hashlib.sha256(proc.stdout).hexdigest()
+              return cases
 
           def edit(*paths):
               for path in paths:
@@ -80,24 +108,29 @@ jobs:
                   check=True,
               )
 
-          def require_same(label, reference, candidate):
-              if reference != candidate:
-                  missing = sorted(reference - candidate)
-                  unexpected = sorted(candidate - reference)
-                  raise SystemExit(
-                      f"{label}: missing {len(missing)} cases {missing[:5]}, "
-                      f"unexpected {len(unexpected)} cases {unexpected[:5]}"
-                  )
-
           all_critical = collect("critical-reference", "selector_reference", "-m", "pr_critical")
-          edit(changed, production)
-          commit(changed, production)
+          require_default(all_critical)
+          edit(production)
+          commit(production)
+          production_only = collect("critical-production-pr", "pull_request", "-m", "pr_critical")
+          require_same("Production edit", all_critical, production_only)
+
+          edit(changed)
+          commit(changed)
           mixed = collect("critical-mixed-pr", "pull_request", "-m", "pr_critical")
           require_same("Mixed PR", all_critical, mixed)
 
           explicit = collect("explicit-reference", "selector_reference", changed, unchanged)
+          require_domain(explicit, all_critical)
           explicit_pr = collect("explicit-mixed-pr", "pull_request", changed, unchanged)
           require_same("Explicit acceptance on mixed PR", explicit, explicit_pr)
+
+          tools_ref = collect("tools-reference", "selector_reference", tools_case)
+          tools_pr = collect("tools-mixed-pr", "pull_request", tools_case)
+          require_same("Explicit tools on mixed PR", tools_ref, tools_pr)
+          config = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+          roots = config["tool"]["pytest"]["ini_options"]["testpaths"]
+          require_earth(tools_ref, all_critical, roots)
 
           subprocess.run(["git", "restore", "--source", base, "--", changed, production], check=True)
           edit(provider)
@@ -109,18 +142,30 @@ jobs:
           test_only = collect("critical-test-only-pr", "pull_request", "-m", "pr_critical")
           require_same("Shared fixture edit", all_critical, test_only)
           for path in consumers:
-              if not any(node.startswith(path + "::") for node in test_only):
+              if not any(case.node_id.startswith(path + "::") for case in test_only):
                   raise SystemExit(f"No critical cases collected for fixture consumer {path}")
 
           explicit_critical = collect(
               "explicit-critical-reference", "selector_reference", "-m", "pr_critical", provider, *consumers
           )
+          require_storage(explicit_critical, all_critical)
           explicit_critical_pr = collect(
               "explicit-critical-test-only-pr", "pull_request", "-m", "pr_critical", provider, *consumers
           )
           require_same("Explicit critical acceptance on test-only PR", explicit_critical, explicit_critical_pr)
 
+          event.write_text(json.dumps({"pull_request": {"base": {"sha": "0" * 40}}}), encoding="utf-8")
+          bad_base = collect("critical-invalid-base-pr", "pull_request", "-m", "pr_critical")
+          require_same("Invalid base", all_critical, bad_base)
+
           summary = {
+              "checkout": base,
+              "contracts_sha256": hashes,
+              "critical_production_pr": len(production_only),
+              "critical_invalid_base_pr": len(bad_base),
+              "explicit_tools": len(tools_pr),
+              "testpaths": roots,
+              "tools_in_critical": sum(c.node_id.startswith(tools_case + "::") for c in all_critical),
               "critical_reference": len(all_critical),
               "critical_mixed_pr": len(mixed),
               "critical_test_only_pr": len(test_only),
@@ -135,6 +180,7 @@ jobs:
           print("SELECTOR_AUDIT " + payload)
           PY
       - name: Upload the exact node IDs and counts
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: selector-collection-audit

@@ -5,6 +5,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/claude-native-readers-acceptance.yml'
+      - '.github/actions/verify-browser-merge/action.yml'
       - 'scripts/*_browser_acceptance.py'
       - 'src/beta_engine/application/calendar_*turn_pro.py'
       - 'src/beta_engine/application/calendar_initial_world*.py'
@@ -224,9 +225,16 @@ jobs:
         run: git diff --exit-code HEAD -- .
       - name: Preserve actual browser and SQLite evidence
         if: always()
+        id: preserve-browser-evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: native-reader-${{ matrix.script }}-${{ github.run_id }}
+          name: native-reader-${{ matrix.script }}-${{ github.run_id }}${{ github.run_attempt > 1 && format('-attempt-{0}', github.run_attempt) || '' }}
           path: ${{ runner.temp }}/native-reader-evidence/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
+      - name: Fast CI browser proof v2 ${{ github.event.pull_request.number }}:${{ github.sha }}:${{ github.event.pull_request.base.sha }}:${{ github.run_attempt }}:${{ steps.preserve-browser-evidence.outputs.artifact-id }}:${{ steps.preserve-browser-evidence.outputs.artifact-digest }}
+        if: github.event_name == 'pull_request'
+        uses: ./.github/actions/verify-browser-merge
+        with:
+          artifact-id: ${{ steps.preserve-browser-evidence.outputs.artifact-id }}
+          artifact-digest: ${{ steps.preserve-browser-evidence.outputs.artifact-digest }}

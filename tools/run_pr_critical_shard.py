@@ -5,9 +5,15 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import json
+import os
 from pathlib import Path
 
 import pytest
+
+if __package__:
+    from .verify_critical_matrix import ordered_node_digest
+else:
+    from verify_critical_matrix import ordered_node_digest
 
 
 # Rounded observed module durations from backend jobs 146058675235 and
@@ -142,6 +148,11 @@ class CriticalPartition:
         self.measured = measured
         self.selection_size = None
         self.partition_counts: list[int] = []
+        self.partition_node_sha256: list[str] = []
+        self.expected_plan = None
+
+    def require_collection_plan(self, counts, digests):
+        self.expected_plan = (tuple(counts), tuple(digests))
 
     @pytest.hookimpl(tryfirst=True)
     def pytest_collection_finish(self, session: pytest.Session) -> None:
@@ -154,6 +165,17 @@ class CriticalPartition:
             raise RuntimeError("The partition plan does not cover the critical selection")
         self.selection_size = len(session.items)
         self.partition_counts = totals
+        # Derive the exact ordered plan from all collected IDs, before deselection.
+        owner = {module: index for index, group in enumerate(allocation) for module in group}
+        ordered = [[] for _ in allocation]
+        for item in session.items:
+            node_id = item.nodeid
+            ordered[owner[node_id.split("::", 1)[0]]].append(node_id)
+        self.partition_node_sha256 = [ordered_node_digest(nodes) for nodes in ordered]
+        if self.expected_plan is not None and (
+            tuple(totals), tuple(self.partition_node_sha256)
+        ) != self.expected_plan:
+            raise ValueError("Partition plan differs from verified collection reference before test execution")
         print(f"Critical selection: {self.selection_size}; partition counts: {json.dumps(totals)}")
         if not self.audit:
             apply_partition(session, allocation[self.partition])
@@ -175,10 +197,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--audit", action="store_true", help="collect unpartitioned and print the plan")
     parser.add_argument("--github-output", type=Path, help="write the non-empty matrix in audit mode")
     parser.add_argument("--telemetry-dir", type=Path, help="write pytest timing JSON and JSONL")
+    parser.add_argument("--collection-reference", type=Path,
+                        help="qualify the live runner against the same-run collection before pytest")
     parser.add_argument("--legacy-weights", action="store_true", help="use pre-experiment shard weights")
     args = parser.parse_args()
     if args.github_output and not args.audit:
         parser.error("--github-output requires --audit")
+    if args.collection_reference is not None and (args.audit or args.telemetry_dir is None):
+        parser.error("--collection-reference requires execution telemetry")
+    if (os.environ.get("GITHUB_JOB") == "backend-critical-shards"
+            and os.environ.get("GITHUB_EVENT_NAME") == "pull_request"
+            and args.collection_reference is None):
+        parser.error("Live critical shards require --collection-reference")
     if not 0 <= args.partition < args.partitions:
         parser.error("--partition must be a zero-based index within --partitions")
     return args
@@ -216,7 +246,7 @@ def main() -> int:
             args.telemetry_dir, partition=args.partition, partitions=args.partitions,
             audit=args.audit,
         )
-        result = telemetry.run(pytest_args, plugins=[plugin])
+        result = telemetry.run(pytest_args, plugins=[plugin], collection_reference=args.collection_reference)
     if result == pytest.ExitCode.OK and args.github_output:
         write_matrix(args.github_output, plugin.partition_counts)
     if result == pytest.ExitCode.NO_TESTS_COLLECTED and plugin.selection_size:

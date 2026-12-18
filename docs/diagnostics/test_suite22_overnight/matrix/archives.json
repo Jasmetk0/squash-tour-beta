@@ -1,0 +1,390 @@
+{
+  "code": "3186be485c11ad2a00c8a9a778a36d160a75ca4a",
+  "scope": "Offline schema v1 analysis only. The strict live verifier requires schema v2.",
+  "references": [
+    {
+      "pr": 2190,
+      "run_id": 49327686198,
+      "attempt": 1,
+      "reported_head": "3bb106e5b532c523732a19bfd5595958f058288e",
+      "reported_checkout": "ce34b1bba545ecf8bbb9f49f41baaed38f4d2e1f",
+      "reported_python": [
+        "3.11.18"
+      ],
+      "reported_pytest": [
+        "9.2.0"
+      ],
+      "reported_runner_image": [
+        "20261129.15.1"
+      ],
+      "shards": 13,
+      "distinct_nodes": 5116,
+      "outcomes": {
+        "passed": 5111,
+        "skipped": 5
+      },
+      "distinct_modules": 568,
+      "duplicate_nodes": 0,
+      "reviewed_2192_ids_absent": 43,
+      "extra_vs_2192": 0,
+      "collection_events_sha256": "f3a231848494c505e85d92c3e696e898bea2816c7a6c5e5433859912eba43ba3",
+      "published_results_sha256": "fc424694845720028416bd32166aed9f4287ff52525042db0a3645306327c6ad",
+      "replayed_bytes_identical": true,
+      "workflow_elapsed_seconds": 1367,
+      "critical_shard_job_seconds_sum": 12614,
+      "critical_shard_job_created_to_started_seconds_sum": 29,
+      "backend_jobs_seconds_sum": 12797,
+      "critical_shard_pytest_process_seconds_sum": 12263.750011,
+      "critical_shard_collection_seconds_sum": 412.825519,
+      "critical_shard_phase_seconds_sum": 11820.397518,
+      "earth_seed_module_nodes": 397,
+      "earth_seed_module_phase_seconds_sum": 13.304885,
+      "earth_focused_preflight": "skipped",
+      "observed_shard_cases": [
+        2,
+        408,
+        358,
+        343,
+        370,
+        807,
+        379,
+        373,
+        390,
+        601,
+        370,
+        347,
+        368
+      ],
+      "same_five_skip_ids_and_phases": true,
+      "modules_split_across_shards": 0,
+      "nested_reports": {
+        "passed": 17
+      },
+      "phase_xfail": 0,
+      "ordered_subsequences_match": true,
+      "shard_events_sha256_by_index_digest": "4746f3028c097248ad128797456d319b422299d8a5e855971753efb836de5896"
+    },
+    {
+      "pr": 2189,
+      "run_id": 49352475009,
+      "attempt": 1,
+      "reported_head": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "reported_checkout": "bb8d842e9f324c66c0f06847843799f190a5bf9b",
+      "reported_python": [
+        "3.11.18"
+      ],
+      "reported_pytest": [
+        "9.2.0"
+      ],
+      "reported_runner_image": [
+        "20261129.15.1"
+      ],
+      "shards": 13,
+      "distinct_nodes": 5395,
+      "outcomes": {
+        "passed": 5390,
+        "skipped": 5
+      },
+      "distinct_modules": 592,
+      "duplicate_nodes": 0,
+      "reviewed_2192_ids_absent": 0,
+      "extra_vs_2192": 236,
+      "collection_events_sha256": "e46ba0ae3f78e946b19473419645bb9e3d411414ae91ff1de04dc43bd34a46b9",
+      "published_results_sha256": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908",
+      "replayed_bytes_identical": true,
+      "workflow_elapsed_seconds": 1277,
+      "critical_shard_job_seconds_sum": 11829,
+      "critical_shard_job_created_to_started_seconds_sum": 36,
+      "backend_jobs_seconds_sum": 12075,
+      "critical_shard_pytest_process_seconds_sum": 11458.174362,
+      "critical_shard_collection_seconds_sum": 390.236515,
+      "critical_shard_phase_seconds_sum": 11037.494523,
+      "earth_seed_module_nodes": 397,
+      "earth_seed_module_phase_seconds_sum": 12.772508,
+      "earth_focused_preflight": "skipped",
+      "observed_shard_cases": [
+        2,
+        377,
+        455,
+        387,
+        391,
+        402,
+        393,
+        472,
+        410,
+        416,
+        751,
+        469,
+        470
+      ],
+      "same_five_skip_ids_and_phases": true,
+      "modules_split_across_shards": 0,
+      "nested_reports": {
+        "passed": 17
+      },
+      "phase_xfail": 0,
+      "ordered_subsequences_match": true,
+      "shard_events_sha256_by_index_digest": "961be7ec50eb1e061042a7d0ca76900900d5d24a4b6cc7c34a7cb9d2aa6cd555"
+    },
+    {
+      "pr": 2192,
+      "run_id": 49381009552,
+      "attempt": 1,
+      "reported_head": "71b859334d787f19433ae9d0016e545d54909a3d",
+      "reported_checkout": "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9",
+      "reported_python": [
+        "3.11.18"
+      ],
+      "reported_pytest": [
+        "9.2.0"
+      ],
+      "reported_runner_image": [
+        "20261129.15.1"
+      ],
+      "shards": 13,
+      "distinct_nodes": 5159,
+      "outcomes": {
+        "passed": 5154,
+        "skipped": 5
+      },
+      "distinct_modules": 573,
+      "duplicate_nodes": 0,
+      "reviewed_2192_ids_absent": 0,
+      "extra_vs_2192": 0,
+      "collection_events_sha256": "67be1aafc9caa3be1590b54f7512a9cae8a7b49c99db46e5989002871063b35c",
+      "published_results_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+      "replayed_bytes_identical": true,
+      "workflow_elapsed_seconds": 1513,
+      "critical_shard_job_seconds_sum": 12000,
+      "critical_shard_job_created_to_started_seconds_sum": 1702,
+      "backend_jobs_seconds_sum": 12215,
+      "critical_shard_pytest_process_seconds_sum": 11664.204106,
+      "critical_shard_collection_seconds_sum": 397.184347,
+      "critical_shard_phase_seconds_sum": 11236.708749,
+      "earth_seed_module_nodes": 397,
+      "earth_seed_module_phase_seconds_sum": 15.196134,
+      "earth_focused_preflight": "skipped",
+      "observed_shard_cases": [
+        2,
+        530,
+        474,
+        266,
+        271,
+        394,
+        353,
+        472,
+        276,
+        445,
+        378,
+        965,
+        333
+      ],
+      "same_five_skip_ids_and_phases": true,
+      "modules_split_across_shards": 0,
+      "nested_reports": {
+        "passed": 17
+      },
+      "phase_xfail": 0,
+      "ordered_subsequences_match": true,
+      "shard_events_sha256_by_index_digest": "a7fd522f0ac638051dd49761b8685a07971f9b946f4c173cd8e63acfb3430ab0"
+    },
+    {
+      "pr": 2193,
+      "run_id": 49399212682,
+      "attempt": 1,
+      "reported_head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "reported_checkout": "6a0a27891fdbca3476945460b80ef8490bc97f4b",
+      "reported_python": [
+        "3.11.18"
+      ],
+      "reported_pytest": [
+        "9.2.0"
+      ],
+      "reported_runner_image": [
+        "20261129.15.1"
+      ],
+      "shards": 13,
+      "distinct_nodes": 5159,
+      "outcomes": {
+        "passed": 5154,
+        "skipped": 5
+      },
+      "distinct_modules": 573,
+      "duplicate_nodes": 0,
+      "reviewed_2192_ids_absent": 0,
+      "extra_vs_2192": 0,
+      "collection_events_sha256": "67be1aafc9caa3be1590b54f7512a9cae8a7b49c99db46e5989002871063b35c",
+      "published_results_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+      "replayed_bytes_identical": true,
+      "workflow_elapsed_seconds": 1271,
+      "critical_shard_job_seconds_sum": 11213,
+      "critical_shard_job_created_to_started_seconds_sum": 26,
+      "backend_jobs_seconds_sum": 11438,
+      "critical_shard_pytest_process_seconds_sum": 10867.921738,
+      "critical_shard_collection_seconds_sum": 374.701294,
+      "critical_shard_phase_seconds_sum": 10463.757427,
+      "earth_seed_module_nodes": 397,
+      "earth_seed_module_phase_seconds_sum": 11.3191,
+      "earth_focused_preflight": "skipped",
+      "observed_shard_cases": [
+        2,
+        530,
+        474,
+        266,
+        271,
+        394,
+        353,
+        472,
+        276,
+        445,
+        378,
+        965,
+        333
+      ],
+      "same_five_skip_ids_and_phases": true,
+      "modules_split_across_shards": 0,
+      "nested_reports": {
+        "passed": 17
+      },
+      "phase_xfail": 0,
+      "ordered_subsequences_match": true,
+      "shard_events_sha256_by_index_digest": "a7a6b82621dbeed13d6272e91b0a427a346cf82af6a5b14a0212007619cff68c"
+    },
+    {
+      "pr": 2194,
+      "run_id": 49400903818,
+      "attempt": 1,
+      "reported_head": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+      "reported_checkout": "72305ef3b46f91f18083a2618624e1cde01a1994",
+      "reported_python": [
+        "3.11.18"
+      ],
+      "reported_pytest": [
+        "9.2.0"
+      ],
+      "reported_runner_image": [
+        "20261129.15.1"
+      ],
+      "shards": 13,
+      "distinct_nodes": 5395,
+      "outcomes": {
+        "passed": 5390,
+        "skipped": 5
+      },
+      "distinct_modules": 592,
+      "duplicate_nodes": 0,
+      "reviewed_2192_ids_absent": 0,
+      "extra_vs_2192": 236,
+      "collection_events_sha256": "e46ba0ae3f78e946b19473419645bb9e3d411414ae91ff1de04dc43bd34a46b9",
+      "published_results_sha256": "76d2e8974fc25433091ec1886c33e7f3fdb2e7ed34eb4bddbc60349d19dbd908",
+      "replayed_bytes_identical": true,
+      "workflow_elapsed_seconds": 1230,
+      "critical_shard_job_seconds_sum": 11872,
+      "critical_shard_job_created_to_started_seconds_sum": 30,
+      "backend_jobs_seconds_sum": 12080,
+      "critical_shard_pytest_process_seconds_sum": 11507.410154,
+      "critical_shard_collection_seconds_sum": 394.018964,
+      "critical_shard_phase_seconds_sum": 11083.907745,
+      "earth_seed_module_nodes": 397,
+      "earth_seed_module_phase_seconds_sum": 11.596625,
+      "earth_focused_preflight": "skipped",
+      "observed_shard_cases": [
+        2,
+        377,
+        455,
+        387,
+        391,
+        402,
+        393,
+        472,
+        410,
+        416,
+        751,
+        469,
+        470
+      ],
+      "same_five_skip_ids_and_phases": true,
+      "modules_split_across_shards": 0,
+      "nested_reports": {
+        "passed": 17
+      },
+      "phase_xfail": 0,
+      "ordered_subsequences_match": true,
+      "shard_events_sha256_by_index_digest": "0e685e294f7edaf94972b847a1f76e8383ebb7efeea17d0332f91d3c15ef9015"
+    },
+    {
+      "pr": 2195,
+      "run_id": 49401722908,
+      "attempt": 1,
+      "reported_head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "reported_checkout": "2753836bd9f94f5baba6ecedad0df1f07b6a12e7",
+      "reported_python": [
+        "3.11.18"
+      ],
+      "reported_pytest": [
+        "9.2.0"
+      ],
+      "reported_runner_image": [
+        "20261129.15.1"
+      ],
+      "shards": 13,
+      "distinct_nodes": 5161,
+      "outcomes": {
+        "passed": 5156,
+        "skipped": 5
+      },
+      "distinct_modules": 573,
+      "duplicate_nodes": 0,
+      "reviewed_2192_ids_absent": 0,
+      "extra_vs_2192": 2,
+      "collection_events_sha256": "3c58198b599866bd0391fd996af34783be6ab8b77526699378a128616b52f90c",
+      "published_results_sha256": "803e2ba456a4ab282af7ec8b9e9259e779c68aa9ac35791296a71f084facf596",
+      "replayed_bytes_identical": true,
+      "workflow_elapsed_seconds": 1352,
+      "critical_shard_job_seconds_sum": 11590,
+      "critical_shard_job_created_to_started_seconds_sum": 55,
+      "backend_jobs_seconds_sum": 11808,
+      "critical_shard_pytest_process_seconds_sum": 11280.911938,
+      "critical_shard_collection_seconds_sum": 379.63874,
+      "critical_shard_phase_seconds_sum": 10873.499828,
+      "earth_seed_module_nodes": 397,
+      "earth_seed_module_phase_seconds_sum": 9.786708,
+      "earth_focused_preflight": "skipped",
+      "observed_shard_cases": [
+        2,
+        579,
+        295,
+        310,
+        203,
+        255,
+        524,
+        346,
+        351,
+        552,
+        402,
+        915,
+        427
+      ],
+      "same_five_skip_ids_and_phases": true,
+      "modules_split_across_shards": 0,
+      "nested_reports": {
+        "passed": 17
+      },
+      "phase_xfail": 0,
+      "ordered_subsequences_match": true,
+      "shard_events_sha256_by_index_digest": "f2acb6e0fe4269b43e6b2cc5c212f8368e6627790773011b1fbef912a0718302"
+    }
+  ],
+  "additional_shape_check": {
+    "code": "e1a07f5327c90964c88b8c01ca7d734628bfb3d7",
+    "scope": "Read original events without changing them. Compare exact skipped node IDs and phases, nested report outcomes, module locations and per-shard order. Schema v1 has no bounded skip-reason evidence or strict checkout proof.",
+    "expected_skipped_node_phases": {
+      "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction": "setup",
+      "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small": "call",
+      "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing": "call",
+      "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database": "call",
+      "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause": "call"
+    },
+    "shard_events_sha256_by_index_digest": "SHA-256 of compact key-sorted JSON mapping shard index as a decimal string to lowercase SHA-256 of its raw events.jsonl bytes."
+  }
+}

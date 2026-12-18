@@ -1,6 +1,8 @@
 from collections import Counter
 from types import SimpleNamespace
 
+import pytest
+
 from tools.run_pr_critical_shard import CriticalPartition, assign_modules, shared_consumers
 
 
@@ -98,3 +100,36 @@ def test_changed_case_count_prevents_obsolete_setup_discount():
     assert assign_modules(modules, 2, measured=prices, consumers=groups) == (
         {"a", "d"}, {"b", "c"},
     )
+
+
+@pytest.mark.parametrize("damage", ["none", "same count different ID", "different order", "different plan"])
+def test_reference_plan_is_checked_before_shard_deselection(damage):
+    nodes = ["tests/a.py::test_a[1]", "tests/a.py::test_a[2]", "tests/b.py::test_b"]
+    def session(ids, deselected):
+        items = [SimpleNamespace(nodeid=node) for node in ids]
+        hook = SimpleNamespace(pytest_deselected=lambda *, items: deselected.extend(items))
+        return SimpleNamespace(items=items, config=SimpleNamespace(hook=hook))
+
+    audited = CriticalPartition(partition=0, partitions=2, audit=True)
+    audited.pytest_collection_finish(session(nodes, []))
+    runner = CriticalPartition(partition=0, partitions=2, audit=False)
+    digests = audited.partition_node_sha256.copy()
+    if damage == "different plan":
+        digests[0] = "0" * 64
+    runner.require_collection_plan(audited.partition_counts, digests)
+    changed = nodes.copy()
+    if damage == "same count different ID":
+        changed[0] = "tests/a.py::test_replacement"
+    elif damage == "different order":
+        changed[:2] = reversed(changed[:2])
+    deselected = []
+    actual = session(changed, deselected)
+    if damage == "none":
+        runner.pytest_collection_finish(actual)
+        assert sorted(item.nodeid for item in [*actual.items, *deselected]) == sorted(nodes)
+        assert runner.partition_node_sha256 == audited.partition_node_sha256
+    else:
+        with pytest.raises(ValueError, match="before test execution"):
+            runner.pytest_collection_finish(actual)
+        assert not deselected
+        assert [item.nodeid for item in actual.items] == changed

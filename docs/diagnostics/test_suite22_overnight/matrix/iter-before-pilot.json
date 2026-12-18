@@ -1,0 +1,15 @@
+{
+  "pin": "225e9342935696a80d7b38b61e67ad3ec8330d0f",
+  "workflow_input": "read_selection returns a list",
+  "size": 5159,
+  "accepted": {
+    "list": true,
+    "tuple": true,
+    "unmarked_list": false,
+    "unmarked_iterator": true,
+    "unmarked_set": false,
+    "unbound_list": false,
+    "unbound_iterator": true,
+    "unbound_set": false
+  }
+}

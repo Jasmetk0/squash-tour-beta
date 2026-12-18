@@ -1,0 +1,999 @@
+{
+  "schema_version": 1,
+  "scope": "Local locked Linux checks. Temporary commits with two parents simulate PR checkouts. No hosted execution, billing claim or full matrix execution is implied. CPU scheduling differed across probes.",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "backend_only": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+  "backend_tree": "01bbe2816471498e93145e244a09925950a68288",
+  "sources_in_order": [
+    "ac3b25610662df67f12afb7fa26f3e280b9314eb",
+    "6971f2c38ce9b77f7d73ae4b2c1cecbb49758688",
+    "9454494831054960ed19ead190751998cded13a4",
+    "3186be485c11ad2a00c8a9a778a36d160a75ca4a",
+    "e1a07f5327c90964c88b8c01ca7d734628bfb3d7",
+    "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+    "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+  ],
+  "fixture_guard_origin_with_viewer": "b99887bcd34737a500c98c16d32c77f8ef81649c",
+  "omitted_viewer_commit": "b53dc80af6cd8fd52a50d9ecf36b5ee274e51ecb",
+  "platform_delta": "Local CPython 3.11.16 versus 3.11.18 in all six hosted archives. Both report pytest 9.2.0.",
+  "hosted_candidate_runner_minutes": null,
+  "static_checks": {
+    "actionlint_1.7.12": {
+      "target": ".github/workflows/ci.yml",
+      "exit_code": 0,
+      "external_shellcheck_and_pyflakes_available": false
+    },
+    "actionlint_1.7.9": {
+      "target": ".github/workflows/ci.yml",
+      "exit_code": 1,
+      "error": "Older parser rejects YAML step aliases."
+    },
+    "ruff_0.16.10": {
+      "targets": [
+        "tests/tools/test_fast_ci_evidence.py",
+        "tests/tools/test_pytest_telemetry.py",
+        "tools/pytest_telemetry.py",
+        "tools/verify_critical_matrix.py"
+      ],
+      "exit_code": 0
+    },
+    "complexity": "Ruff C901 at max-complexity 9, PLR0912 and PLR0915 passed on all four changed Python files. Hosted CodeScene pending."
+  },
+  "base_collection": {
+    "schema_version": 1,
+    "started_at": "2026-12-14T22:42:08.198632+00:00",
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "os": "Linux",
+    "arch": "x86_64",
+    "mode": "collection",
+    "exit_code": 0,
+    "selected_cases": 5159,
+    "cases_with_teardown_report": 0,
+    "collection_seconds": 251.76976662200008,
+    "test_process_wall_seconds": 263.39290009600006,
+    "events_sha256": "67be1aafc9caa3be1590b54f7512a9cae8a7b49c99db46e5989002871063b35c"
+  },
+  "strict_collections": [
+    {
+      "schema_version": 2,
+      "pr_head_sha": "ac3b25610662df67f12afb7fa26f3e280b9314eb",
+      "started_at": "2026-12-14T22:56:30.800916+00:00",
+      "identity": {
+        "checkout_sha": "3eeaf4ab2771c3945e7295628d53fde915dd053c",
+        "pr_base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "installed_sha256": "1c3df0103fdfb461b25fa0e3c2798be7c608239300d4c143411d99dbd4eaa18e",
+        "settings_sha256": "d54b36fc3e3aef02799ef0b94b7a767eb3fa850c22453d93b819cba23eb1fbbf",
+        "implementation": "CPython",
+        "optimization": 0,
+        "sqlite": "3.53.1"
+      },
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": "local-container",
+      "mode": "collection",
+      "partition_counts": [
+        2,
+        530,
+        474,
+        266,
+        271,
+        394,
+        353,
+        472,
+        276,
+        445,
+        378,
+        965,
+        333
+      ],
+      "exit_code": 0,
+      "selected_cases": 5159,
+      "cases_with_teardown_report": 0,
+      "collection_seconds": 437.34884854200004,
+      "test_process_wall_seconds": 446.9121769770002,
+      "linux_rusage": {
+        "process": {
+          "ru_utime": 53.630272,
+          "ru_stime": 1.547202,
+          "ru_maxrss": 365560,
+          "ru_inblock": 8,
+          "ru_oublock": 108472
+        },
+        "waited_children": {
+          "ru_utime": 0.091845,
+          "ru_stime": 0.104042,
+          "ru_maxrss": 365560,
+          "ru_inblock": 8,
+          "ru_oublock": 0
+        }
+      },
+      "events_sha256": "67be1aafc9caa3be1590b54f7512a9cae8a7b49c99db46e5989002871063b35c",
+      "ordered_events_equal_base": true,
+      "audit_only_verifier_passed": true
+    },
+    {
+      "schema_version": 2,
+      "pr_head_sha": "6971f2c38ce9b77f7d73ae4b2c1cecbb49758688",
+      "started_at": "2026-12-14T23:10:42.871066+00:00",
+      "identity": {
+        "checkout_sha": "d5242193737f20c066e2b36fd7a0fd2181dca0f9",
+        "pr_base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "installed_sha256": "1c3df0103fdfb461b25fa0e3c2798be7c608239300d4c143411d99dbd4eaa18e",
+        "settings_sha256": "fd3c3b0cb75684b85a39ddc152ff710f542e1e65ec92797c75cb86852f53a329",
+        "implementation": "CPython",
+        "optimization": 0,
+        "sqlite": "3.53.1"
+      },
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": "local-container",
+      "mode": "collection",
+      "partition_counts": [
+        2,
+        530,
+        474,
+        266,
+        271,
+        394,
+        353,
+        472,
+        276,
+        445,
+        378,
+        965,
+        333
+      ],
+      "exit_code": 0,
+      "selected_cases": 5159,
+      "cases_with_teardown_report": 0,
+      "collection_seconds": 1657.256973693,
+      "test_process_wall_seconds": 1733.590074457,
+      "linux_rusage": {
+        "process": {
+          "ru_utime": 54.636022,
+          "ru_stime": 1.8757139999999999,
+          "ru_maxrss": 365472,
+          "ru_inblock": 11240,
+          "ru_oublock": 111448
+        },
+        "waited_children": {
+          "ru_utime": 0.08273699999999999,
+          "ru_stime": 0.134257,
+          "ru_maxrss": 365472,
+          "ru_inblock": 5592,
+          "ru_oublock": 0
+        }
+      },
+      "events_sha256": "67be1aafc9caa3be1590b54f7512a9cae8a7b49c99db46e5989002871063b35c",
+      "ordered_events_equal_base": true,
+      "audit_only_verifier_passed": true
+    },
+    {
+      "schema_version": 2,
+      "pr_head_sha": "3186be485c11ad2a00c8a9a778a36d160a75ca4a",
+      "started_at": "2026-12-14T23:19:06.102915+00:00",
+      "identity": {
+        "checkout_sha": "875ba67d82231f8deb286bdd222f2add3ef5bbbc",
+        "pr_base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "installed_sha256": "1c3df0103fdfb461b25fa0e3c2798be7c608239300d4c143411d99dbd4eaa18e",
+        "settings_sha256": "fd3c3b0cb75684b85a39ddc152ff710f542e1e65ec92797c75cb86852f53a329",
+        "implementation": "CPython",
+        "optimization": 0,
+        "sqlite": "3.53.1"
+      },
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": "local-container",
+      "mode": "collection",
+      "partition_counts": [
+        2,
+        530,
+        474,
+        266,
+        271,
+        394,
+        353,
+        472,
+        276,
+        445,
+        378,
+        965,
+        333
+      ],
+      "exit_code": 0,
+      "selected_cases": 5159,
+      "cases_with_teardown_report": 0,
+      "collection_seconds": 773.8587991989998,
+      "test_process_wall_seconds": 801.4237871140003,
+      "linux_rusage": {
+        "process": {
+          "ru_utime": 54.95762,
+          "ru_stime": 2.083891,
+          "ru_maxrss": 365596,
+          "ru_inblock": 104,
+          "ru_oublock": 110584
+        },
+        "waited_children": {
+          "ru_utime": 0.031219,
+          "ru_stime": 0.14558,
+          "ru_maxrss": 365596,
+          "ru_inblock": 1312,
+          "ru_oublock": 0
+        }
+      },
+      "events_sha256": "67be1aafc9caa3be1590b54f7512a9cae8a7b49c99db46e5989002871063b35c",
+      "ordered_events_equal_base": true,
+      "audit_only_verifier_passed": true
+    },
+    {
+      "schema_version": 2,
+      "pr_head_sha": "e1a07f5327c90964c88b8c01ca7d734628bfb3d7",
+      "started_at": "2026-12-14T23:34:18.471919+00:00",
+      "identity": {
+        "checkout_sha": "000a7f82cde57d437c4286f3c6de36654bd02a34",
+        "pr_base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "installed_sha256": "1c3df0103fdfb461b25fa0e3c2798be7c608239300d4c143411d99dbd4eaa18e",
+        "settings_sha256": "fd3c3b0cb75684b85a39ddc152ff710f542e1e65ec92797c75cb86852f53a329",
+        "implementation": "CPython",
+        "optimization": 0,
+        "sqlite": "3.53.1"
+      },
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": "local-container",
+      "mode": "collection",
+      "partition_counts": [
+        2,
+        530,
+        474,
+        266,
+        271,
+        394,
+        353,
+        472,
+        276,
+        445,
+        378,
+        965,
+        333
+      ],
+      "exit_code": 0,
+      "selected_cases": 5159,
+      "cases_with_teardown_report": 0,
+      "collection_seconds": 1212.0122153809998,
+      "test_process_wall_seconds": 1248.8390225850003,
+      "linux_rusage": {
+        "process": {
+          "ru_utime": 54.55413,
+          "ru_stime": 1.80514,
+          "ru_maxrss": 365504,
+          "ru_inblock": 1344,
+          "ru_oublock": 111032
+        },
+        "waited_children": {
+          "ru_utime": 0.035366999999999996,
+          "ru_stime": 0.165762,
+          "ru_maxrss": 365504,
+          "ru_inblock": 3016,
+          "ru_oublock": 0
+        }
+      },
+      "events_sha256": "67be1aafc9caa3be1590b54f7512a9cae8a7b49c99db46e5989002871063b35c",
+      "ordered_events_equal_base": true,
+      "audit_only_verifier_passed": true
+    },
+    {
+      "schema_version": 2,
+      "pr_head_sha": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+      "started_at": "2026-12-14T23:51:07.394241+00:00",
+      "identity": {
+        "checkout_sha": "9e5125c09248d2d64a8e9159fa487a4e07a686a9",
+        "pr_base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "installed_sha256": "1c3df0103fdfb461b25fa0e3c2798be7c608239300d4c143411d99dbd4eaa18e",
+        "settings_sha256": "fd3c3b0cb75684b85a39ddc152ff710f542e1e65ec92797c75cb86852f53a329",
+        "implementation": "CPython",
+        "optimization": 0,
+        "sqlite": "3.53.1"
+      },
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": "local-container",
+      "mode": "collection",
+      "partition_counts": [
+        2,
+        530,
+        474,
+        266,
+        271,
+        394,
+        353,
+        472,
+        276,
+        445,
+        378,
+        965,
+        333
+      ],
+      "exit_code": 0,
+      "selected_cases": 5159,
+      "cases_with_teardown_report": 0,
+      "collection_seconds": 992.1485216780002,
+      "test_process_wall_seconds": 1032.1764220509995,
+      "linux_rusage": {
+        "process": {
+          "ru_utime": 57.419684,
+          "ru_stime": 1.809816,
+          "ru_maxrss": 365580,
+          "ru_inblock": 208,
+          "ru_oublock": 111280
+        },
+        "waited_children": {
+          "ru_utime": 0.035755999999999996,
+          "ru_stime": 0.145876,
+          "ru_maxrss": 365580,
+          "ru_inblock": 1960,
+          "ru_oublock": 8
+        }
+      },
+      "events_sha256": "67be1aafc9caa3be1590b54f7512a9cae8a7b49c99db46e5989002871063b35c",
+      "ordered_events_equal_base": true,
+      "audit_only_verifier_passed": true
+    },
+    {
+      "schema_version": 2,
+      "pr_head_sha": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "started_at": "2026-12-15T00:19:39.781138+00:00",
+      "identity": {
+        "checkout_sha": "5bbbbb46ab477ee974d20836f57fc4b827222020",
+        "pr_base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "installed_sha256": "1c3df0103fdfb461b25fa0e3c2798be7c608239300d4c143411d99dbd4eaa18e",
+        "settings_sha256": "fd3c3b0cb75684b85a39ddc152ff710f542e1e65ec92797c75cb86852f53a329",
+        "implementation": "CPython",
+        "optimization": 0,
+        "sqlite": "3.53.1"
+      },
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": "local-container",
+      "mode": "collection",
+      "partition_counts": [
+        2,
+        530,
+        474,
+        266,
+        271,
+        394,
+        353,
+        472,
+        276,
+        445,
+        378,
+        965,
+        333
+      ],
+      "exit_code": 0,
+      "selected_cases": 5159,
+      "cases_with_teardown_report": 0,
+      "collection_seconds": 165.90887795199978,
+      "test_process_wall_seconds": 171.43478695400063,
+      "linux_rusage": {
+        "process": {
+          "ru_utime": 48.835217,
+          "ru_stime": 1.4286919999999999,
+          "ru_maxrss": 362328,
+          "ru_inblock": 1304,
+          "ru_oublock": 87904
+        },
+        "waited_children": {
+          "ru_utime": 0.061935,
+          "ru_stime": 0.090184,
+          "ru_maxrss": 362328,
+          "ru_inblock": 1056,
+          "ru_oublock": 0
+        }
+      },
+      "events_sha256": "67be1aafc9caa3be1590b54f7512a9cae8a7b49c99db46e5989002871063b35c",
+      "ordered_events_equal_base": true,
+      "audit_only_verifier_passed": true,
+      "scheduling_note": "Discarded the interrupted audit before any selection record was written. A fresh process repeated the entire collection at ordinary priority."
+    }
+  ],
+  "freshness_probe": {
+    "scope": "Read-only live GitHub API observation, local shell. Does not verify hosted runner token permissions.",
+    "repository": "Jasmetk0/squash-tour-beta",
+    "pr": 2195,
+    "started": "2026-12-14T23:36:55.695782+00:00",
+    "completed": "2026-12-14T23:37:02.229035+00:00",
+    "cli": "gh version 2.46.0 (2025-01-13 Debian 2.46.0-3)",
+    "source_shell_sha256": "e7c434d9462a90cee7c49d79434de48d058d4722ab0faca093409fa4c799b273",
+    "pr_snapshot": {
+      "base_ref": "buuk",
+      "base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "changed_files": 2,
+      "draft": true,
+      "head_sha": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "merge_commit_sha": "2753836bd9f94f5baba6ecedad0df1f07b6a12e7",
+      "state": "open"
+    },
+    "live_base": "642e209574408af660c8c44713e6e6133812aad9",
+    "actual_merge_parents": [
+      "642e209574408af660c8c44713e6e6133812aad9",
+      "174781d2baf9b674802393a8b3c27f4b661f887f"
+    ],
+    "checks": [
+      {
+        "scenario": "live_draft",
+        "event_head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+        "event_base": "642e209574408af660c8c44713e6e6133812aad9",
+        "exit_code": 0
+      },
+      {
+        "scenario": "wrong_head",
+        "event_head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "event_base": "642e209574408af660c8c44713e6e6133812aad9",
+        "exit_code": 1
+      },
+      {
+        "scenario": "old_base",
+        "event_head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+        "event_base": "3a14d21fc6f19050176232073e4a7d1b07eeba3b",
+        "exit_code": 1
+      }
+    ]
+  },
+  "checks": {
+    "identity_encoding": "SHA-256 of UTF-8 JUnit classname::name entries in observation order, with LF after every entry. Overlapping development checks are separate.",
+    "backend_preflight": {
+      "tests": 243,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 243,
+      "junit_elapsed_seconds": 41.618,
+      "modules": {
+        "tests.tools.test_run_pr_critical_shard": 7,
+        "tests.tools.test_pytest_telemetry": 2,
+        "tests.tools.test_verify_critical_matrix": 8,
+        "tests.tools.test_fast_ci_evidence": 181,
+        "tests.application.test_ci_acceptance_phase_policy": 45
+      },
+      "ordered_junit_cases_sha256": "2a3baae7ea4b7be95e4d2bb944d6b6d8c8b0a1be0fed071c6b0e6551fc9b14b4"
+    },
+    "backend_wiring": {
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 6,
+      "junit_elapsed_seconds": 1.008,
+      "modules": {
+        "tests.tools.test_fast_ci_preflight_wiring": 6
+      },
+      "ordered_junit_cases_sha256": "0a293c9f9deba69b45500ab6548d51d1d68b78928275f1146ee8e45b9692b6d9"
+    },
+    "previous_backend_preflight": {
+      "tests": 217,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 217,
+      "junit_elapsed_seconds": 88.324,
+      "modules": {
+        "tests.tools.test_run_pr_critical_shard": 7,
+        "tests.tools.test_pytest_telemetry": 2,
+        "tests.tools.test_verify_critical_matrix": 8,
+        "tests.tools.test_fast_ci_evidence": 155,
+        "tests.application.test_ci_acceptance_phase_policy": 45
+      },
+      "ordered_junit_cases_sha256": "49bc280db4749a5b2af13412fc43ad3bf9e01bd817d3675e5e3eec5307d299cb",
+      "commit": "e1a07f5327c90964c88b8c01ca7d734628bfb3d7"
+    },
+    "index_guard_slice": {
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 5,
+      "junit_elapsed_seconds": 30.31,
+      "modules": {
+        "tests.tools.test_fast_ci_evidence": 5
+      },
+      "ordered_junit_cases_sha256": "e4920c3be52c8b6e8884d562ace6c294c50b03b23d255b14de6ea66f09151dc0",
+      "commit": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e"
+    },
+    "previous_backend_wiring": {
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 6,
+      "junit_elapsed_seconds": 2.162,
+      "modules": {
+        "tests.tools.test_fast_ci_preflight_wiring": 6
+      },
+      "ordered_junit_cases_sha256": "0a293c9f9deba69b45500ab6548d51d1d68b78928275f1146ee8e45b9692b6d9",
+      "commit": "e1a07f5327c90964c88b8c01ca7d734628bfb3d7"
+    },
+    "earlier_fixture_guard_slice": {
+      "tests": 12,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 12,
+      "junit_elapsed_seconds": 27.388,
+      "modules": {
+        "tests.tools.test_fast_ci_evidence": 12
+      },
+      "ordered_junit_cases_sha256": "7c67a67f340814f4c1461b9fc4941aa0c20ad3da7bbc57dccc8994d41f52da50",
+      "commit": "b99887bcd34737a500c98c16d32c77f8ef81649c"
+    },
+    "separate_frontend_trigger_slice": {
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 6,
+      "junit_elapsed_seconds": 12.426,
+      "modules": {
+        "tests.tools.test_fast_ci_evidence": 6
+      },
+      "ordered_junit_cases_sha256": "8e67faa7f74cbbd980f19d8502f6d90579440f434160fce72936dba8dc32746e",
+      "commit": "b53dc80af6cd8fd52a50d9ecf36b5ee274e51ecb"
+    },
+    "index_guard_preflight": {
+      "tests": 219,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 219,
+      "junit_elapsed_seconds": 84.291,
+      "modules": {
+        "tests.tools.test_run_pr_critical_shard": 7,
+        "tests.tools.test_pytest_telemetry": 2,
+        "tests.tools.test_verify_critical_matrix": 8,
+        "tests.tools.test_fast_ci_evidence": 157,
+        "tests.application.test_ci_acceptance_phase_policy": 45
+      },
+      "ordered_junit_cases_sha256": "f8dcf7c7ed86cc3f945d0fc0a57bf602fa1f07ef4291f0c78511deccb7d4c9f0",
+      "commit": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e"
+    },
+    "index_guard_wiring": {
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 6,
+      "junit_elapsed_seconds": 1.119,
+      "modules": {
+        "tests.tools.test_fast_ci_preflight_wiring": 6
+      },
+      "ordered_junit_cases_sha256": "0a293c9f9deba69b45500ab6548d51d1d68b78928275f1146ee8e45b9692b6d9",
+      "commit": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e"
+    },
+    "nested_guard_slice": {
+      "tests": 181,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 181,
+      "junit_elapsed_seconds": 32.392,
+      "modules": {
+        "tests.tools.test_fast_ci_evidence": 181
+      },
+      "ordered_junit_cases_sha256": "5df3be4a9a9bc6c022761757d18b58233769a4fbd67659eb95fce55afe0cda66",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec"
+    }
+  },
+  "conditional_case_probes": {
+    "scope": "Three earlier probes requested only the five conditional Linux cases. The final eight-ID probe also requested the three reviewed nested parents. Skips provide no positive disk-full or Windows evidence.",
+    "earlier_failed_attempt": {
+      "commit": "3186be485c11ad2a00c8a9a778a36d160a75ca4a",
+      "cpu": 4,
+      "nice": 6,
+      "scope": "Non-strict diagnostic on the roster commit. Three setups failed at tests/api/test_saved_revision_history_api.py:47 after the unchanged 10-second server startup deadline on a contended CPU. The remaining two cases skipped.",
+      "schema_version": 1,
+      "started_at": "2026-12-14T23:20:47.326910+00:00",
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "mode": "execution",
+      "exit_code": 1,
+      "selected_cases": 5,
+      "cases_with_teardown_report": 5,
+      "collection_seconds": 70.05902212000001,
+      "test_process_wall_seconds": 100.01205418200016,
+      "linux_rusage": {
+        "process": {
+          "ru_utime": 7.747164,
+          "ru_stime": 1.017876,
+          "ru_maxrss": 216016,
+          "ru_inblock": 640,
+          "ru_oublock": 20240
+        },
+        "waited_children": {
+          "ru_utime": 0.003898,
+          "ru_stime": 0.0031249999999999997,
+          "ru_maxrss": 216016,
+          "ru_inblock": 8,
+          "ru_oublock": 0
+        }
+      },
+      "events_sha256": "9fb780e7dc43c2478f02e96aa63bfb81c35ff61d316aeebc93d2aa88a077c66c",
+      "phase_outcomes": {
+        "setup:failed": 3,
+        "teardown:passed": 5,
+        "setup:skipped": 1,
+        "setup:passed": 1,
+        "call:skipped": 1
+      }
+    },
+    "fixture_guard": {
+      "scope": "One diagnostic shard containing only five conditional IDs. CriticalPartition with partitions=1, strict read_artifact and outcome validation. Same checkout, runtime and settings as the backend-only collection. Original startup and transport deadlines retained.",
+      "cpu": 4,
+      "nice": 3,
+      "checked_environment_matches_collection": true,
+      "passed": 0,
+      "skipped": 5,
+      "schema_version": 2,
+      "pr_head_sha": "e1a07f5327c90964c88b8c01ca7d734628bfb3d7",
+      "started_at": "2026-12-14T23:36:38.309107+00:00",
+      "identity": {
+        "checkout_sha": "000a7f82cde57d437c4286f3c6de36654bd02a34",
+        "pr_base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "installed_sha256": "1c3df0103fdfb461b25fa0e3c2798be7c608239300d4c143411d99dbd4eaa18e",
+        "settings_sha256": "fd3c3b0cb75684b85a39ddc152ff710f542e1e65ec92797c75cb86852f53a329",
+        "implementation": "CPython",
+        "optimization": 0,
+        "sqlite": "3.53.1"
+      },
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": "local-container",
+      "mode": "execution",
+      "partition_counts": [
+        5
+      ],
+      "exit_code": 0,
+      "selected_cases": 5,
+      "cases_with_teardown_report": 5,
+      "collection_seconds": 115.79489303199989,
+      "test_process_wall_seconds": 682.9189660329998,
+      "linux_rusage": {
+        "process": {
+          "ru_utime": 64.317835,
+          "ru_stime": 3.274377,
+          "ru_maxrss": 453496,
+          "ru_inblock": 384,
+          "ru_oublock": 378904
+        },
+        "waited_children": {
+          "ru_utime": 0.093292,
+          "ru_stime": 0.0846,
+          "ru_maxrss": 453496,
+          "ru_inblock": 3080,
+          "ru_oublock": 8
+        }
+      },
+      "events_sha256": "46adfc8d00c3df6c082c13022047e1cb683cc795124d517dff12a5d70cb35146",
+      "phase_outcomes": {
+        "setup:passed": 4,
+        "call:skipped": 4,
+        "teardown:passed": 5,
+        "setup:skipped": 1
+      },
+      "nodes": [
+        {
+          "node_id": "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+          "observed": "skipped",
+          "phase": "call",
+          "reason": "bounded_tmpfs"
+        },
+        {
+          "node_id": "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+          "observed": "skipped",
+          "phase": "call",
+          "reason": "bounded_tmpfs"
+        },
+        {
+          "node_id": "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+          "observed": "skipped",
+          "phase": "call",
+          "reason": "bounded_tmpfs"
+        },
+        {
+          "node_id": "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+          "observed": "skipped",
+          "phase": "setup",
+          "reason": "windows_junction"
+        },
+        {
+          "node_id": "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause",
+          "observed": "skipped",
+          "phase": "call",
+          "reason": "bounded_tmpfs"
+        }
+      ]
+    },
+    "index_guard": {
+      "scope": "One diagnostic shard containing only five conditional IDs. CriticalPartition with partitions=1, strict read_artifact and outcome validation. Same checkout, runtime and settings as the backend-only collection. Original startup and transport deadlines retained.",
+      "cpu": 4,
+      "nice": 3,
+      "checked_environment_matches_collection": true,
+      "passed": 0,
+      "skipped": 5,
+      "schema_version": 2,
+      "pr_head_sha": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+      "started_at": "2026-12-14T23:51:12.432310+00:00",
+      "identity": {
+        "checkout_sha": "9e5125c09248d2d64a8e9159fa487a4e07a686a9",
+        "pr_base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "installed_sha256": "1c3df0103fdfb461b25fa0e3c2798be7c608239300d4c143411d99dbd4eaa18e",
+        "settings_sha256": "fd3c3b0cb75684b85a39ddc152ff710f542e1e65ec92797c75cb86852f53a329",
+        "implementation": "CPython",
+        "optimization": 0,
+        "sqlite": "3.53.1"
+      },
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": "local-container",
+      "mode": "execution",
+      "partition_counts": [
+        5
+      ],
+      "exit_code": 0,
+      "selected_cases": 5,
+      "cases_with_teardown_report": 5,
+      "collection_seconds": 65.07210212500013,
+      "test_process_wall_seconds": 488.75085179800044,
+      "linux_rusage": {
+        "process": {
+          "ru_utime": 63.3948,
+          "ru_stime": 2.831662,
+          "ru_maxrss": 431292,
+          "ru_inblock": 352,
+          "ru_oublock": 378384
+        },
+        "waited_children": {
+          "ru_utime": 0.066435,
+          "ru_stime": 0.149282,
+          "ru_maxrss": 431292,
+          "ru_inblock": 120,
+          "ru_oublock": 8
+        }
+      },
+      "events_sha256": "22c9f9e6bc96ae79a97c903d3cbbd773be376a47ff0098c03ee00f0eb62a64bd",
+      "phase_outcomes": {
+        "setup:passed": 4,
+        "call:skipped": 4,
+        "teardown:passed": 5,
+        "setup:skipped": 1
+      },
+      "nodes": [
+        {
+          "node_id": "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small",
+          "observed": "skipped",
+          "phase": "call",
+          "reason": "bounded_tmpfs"
+        },
+        {
+          "node_id": "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database",
+          "observed": "skipped",
+          "phase": "call",
+          "reason": "bounded_tmpfs"
+        },
+        {
+          "node_id": "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing",
+          "observed": "skipped",
+          "phase": "call",
+          "reason": "bounded_tmpfs"
+        },
+        {
+          "node_id": "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction",
+          "observed": "skipped",
+          "phase": "setup",
+          "reason": "windows_junction"
+        },
+        {
+          "node_id": "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause",
+          "observed": "skipped",
+          "phase": "call",
+          "reason": "bounded_tmpfs"
+        }
+      ]
+    },
+    "interrupted": {
+      "scope": "Operator interrupted the first eight-ID attempt to reserve CPU capacity for the concurrent W52 transport. No exit summary, no acceptance credit. Full fresh-process repeat used the original deadlines.",
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "checkout": "5bbbbb46ab477ee974d20836f57fc4b827222020",
+      "events_sha256": "42cff2974cc096e3a3ce3d7d371174272be24bf4680aab2d0e31d1abec04d281",
+      "record_kinds": {
+        "selection": 1,
+        "fixture_setup": 2
+      }
+    },
+    "backend_only": {
+      "scope": "One diagnostic shard containing the five conditional cases and three reviewed nested parents. Direct tools/ script imports, CriticalPartition with partitions=1, strict read_artifact and outcome validation. Same checkout, runtime and settings as the backend-only collection. Original startup and transport deadlines retained.",
+      "cpu": 4,
+      "nice": 0,
+      "checked_environment_matches_collection": true,
+      "passed": 3,
+      "skipped": 5,
+      "nested_reports_passed": 17,
+      "schema_version": 2,
+      "pr_head_sha": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "started_at": "2026-12-15T00:15:14.108021+00:00",
+      "identity": {
+        "checkout_sha": "5bbbbb46ab477ee974d20836f57fc4b827222020",
+        "pr_base_sha": "642e209574408af660c8c44713e6e6133812aad9",
+        "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "installed_sha256": "1c3df0103fdfb461b25fa0e3c2798be7c608239300d4c143411d99dbd4eaa18e",
+        "settings_sha256": "fd3c3b0cb75684b85a39ddc152ff710f542e1e65ec92797c75cb86852f53a329",
+        "implementation": "CPython",
+        "optimization": 0,
+        "sqlite": "3.53.1"
+      },
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "os": "Linux",
+      "arch": "x86_64",
+      "runner_image": "local-container",
+      "mode": "execution",
+      "partition_counts": [
+        8
+      ],
+      "exit_code": 0,
+      "selected_cases": 8,
+      "cases_with_teardown_report": 8,
+      "collection_seconds": 23.62241365400041,
+      "test_process_wall_seconds": 192.0757752139998,
+      "linux_rusage": {
+        "process": {
+          "ru_utime": 55.976888,
+          "ru_stime": 2.523471,
+          "ru_maxrss": 435368,
+          "ru_inblock": 3768,
+          "ru_oublock": 362064
+        },
+        "waited_children": {
+          "ru_utime": 0.084321,
+          "ru_stime": 0.172475,
+          "ru_maxrss": 435368,
+          "ru_inblock": 5664,
+          "ru_oublock": 8
+        }
+      },
+      "events_sha256": "41257eacac9093f23e2127befa1141c2ead90e72139466882661bb4f413472f5",
+      "phase_outcomes": {
+        "setup:passed": 7,
+        "call:skipped": 4,
+        "teardown:passed": 8,
+        "setup:skipped": 1,
+        "call:passed": 3
+      },
+      "conditional_nodes": {
+        "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction": {
+          "phase": "setup",
+          "reason": "windows_junction"
+        },
+        "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small": {
+          "phase": "call",
+          "reason": "bounded_tmpfs"
+        },
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing": {
+          "phase": "call",
+          "reason": "bounded_tmpfs"
+        },
+        "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database": {
+          "phase": "call",
+          "reason": "bounded_tmpfs"
+        },
+        "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause": {
+          "phase": "call",
+          "reason": "bounded_tmpfs"
+        }
+      }
+    }
+  },
+  "isolated_scheduler_combination": {
+    "scope": "Private detached checkout with the scheduling and evidence commits applied on the backend-only code. The offline Python API remains schema v1. The live CLI always requires schema v2.",
+    "sources_in_order": [
+      "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "81f4fb8210fb5435fc6655144fe333dd4916b2f1",
+      "c827548a1d7ebf9b60070289402df972a00acf34"
+    ],
+    "temporary_commit": "f8472fb5d52abc91da69ba4454cc0ec56d08c6e9",
+    "temporary_tree": "ab60803493097df360ae93d2f33d596d3630e773",
+    "focused_checks": {
+      "tests": 46,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 46,
+      "junit_elapsed_seconds": 31.805,
+      "modules": {
+        "tests.tools.test_critical_costs": 37,
+        "tests.tools.test_run_pr_critical_shard": 7,
+        "tests.tools.test_fast_ci_evidence": 2
+      },
+      "ordered_junit_cases_sha256": "2c8ec77493a1a3cff246cc42ae9e3044cbe792a82e0ee2fc98bba741b0550e9a"
+    },
+    "scheduler_only_roster": {
+      "scope": "Independent roster admission of the scheduler-only recorded collection. No execution claim.",
+      "source": "81f4fb8210fb5435fc6655144fe333dd4916b2f1",
+      "ordered_ids_sha256": "d75527da2822e41dd995bf2eab61daadc87d89a4c8e8a816ac23c287ea1697da",
+      "events_sha256": "6a6a17a91843eea4c5616645877a6c40d12047acbc877a280a50d5e0eedc4c3e",
+      "selected": 5213,
+      "new_ids": 54,
+      "reviewed_ids_lost": 0,
+      "base_order_preserved": true
+    },
+    "raw_vs_retained_vs_checked_in_identical_sha256": {
+      "module-samples.jsonl": "af5b91933abf7c80f07e0a9b051bce5eedf4d1e69990c1164a5c4d7d46d19cd7",
+      "replay.json": "30a4fbff8963aad203eafb27e28d9ae83a53b1d80dbe2f33911057a324c1ad92",
+      "fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b"
+    }
+  },
+  "interrupted_collection": {
+    "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+    "checkout": "5bbbbb46ab477ee974d20836f57fc4b827222020",
+    "summary_present": false,
+    "event_bytes": 0,
+    "accepted": false,
+    "reason": "Terminated by the operator to reserve CPU capacity for a concurrent W52 HTTP control."
+  },
+  "earlier_scheduler_combination": {
+    "scope": "Private detached checkout with the scheduling and evidence commits applied on the backend-only code. The offline Python API remains schema v1. The live CLI always requires schema v2.",
+    "sources_in_order": [
+      "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+      "81f4fb8210fb5435fc6655144fe333dd4916b2f1",
+      "c827548a1d7ebf9b60070289402df972a00acf34"
+    ],
+    "temporary_commit": "67885939831e286d8b7626636bc3c66c2fbc76dd",
+    "temporary_tree": "4393792fbca5bb9856eb9d285db6ca91b6048642",
+    "focused_checks": {
+      "tests": 46,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 46,
+      "junit_elapsed_seconds": 26.005,
+      "modules": {
+        "tests.tools.test_critical_costs": 37,
+        "tests.tools.test_run_pr_critical_shard": 7,
+        "tests.tools.test_fast_ci_evidence": 2
+      },
+      "ordered_junit_cases_sha256": "2c8ec77493a1a3cff246cc42ae9e3044cbe792a82e0ee2fc98bba741b0550e9a"
+    },
+    "raw_vs_retained_vs_checked_in_identical_sha256": {
+      "module-samples.jsonl": "af5b91933abf7c80f07e0a9b051bce5eedf4d1e69990c1164a5c4d7d46d19cd7",
+      "replay.json": "30a4fbff8963aad203eafb27e28d9ae83a53b1d80dbe2f33911057a324c1ad92",
+      "fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b"
+    }
+  }
+}

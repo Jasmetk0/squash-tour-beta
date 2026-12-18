@@ -1,0 +1,17 @@
+{
+  "commit": "c182227118371a375bfdcce02c161acd88858067",
+  "verifier_sha256": "d4ecfc3be7c97a06a98f0a8a1515e557b2630cbea30d4ab149d35b7335284dbd",
+  "scope": "A single strict execution shard with one real node ID and synthetic event rows. The event digest is refreshed except for the stale digest control. This checks only unambiguous decoding at artifact intake, not a hosted run or end-to-end aggregate. A standard Python JSON emitter cannot generate duplicate keys.",
+  "accepted": {
+    "clean": true,
+    "explicit_failure": false,
+    "duplicate_outcome_failed_first": false,
+    "duplicate_outcome_failed_last": false,
+    "duplicate_xfail_true_first": false,
+    "duplicate_checkout_first": false,
+    "duplicate_event_kind_first": false,
+    "boolean_phase_count": false,
+    "duplicate_exit_failure_first": false,
+    "stale_digest_control": false
+  }
+}

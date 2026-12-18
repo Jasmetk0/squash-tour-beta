@@ -15,6 +15,7 @@ on:
       - 'scripts/edition_entry_timing_browser.py'
       - 'tests/api/test_run_edition_entry_timing_api.py'
       - '.github/workflows/edition-entry-timing.yml'
+      - '.github/actions/verify-browser-merge/action.yml'
   workflow_dispatch:
 
 permissions:
@@ -46,9 +47,18 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - name: Actual server Preview, lost Confirm reply, exact retry, explicit Save and physical reopen
         run: python scripts/edition_entry_timing_browser.py --root work/entry-timing-browser
-      - uses: actions/upload-artifact@v4
+      - name: Preserve browser evidence
         if: always()
+        id: preserve-browser-evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: edition-entry-timing-browser
+          name: edition-entry-timing-browser${{ github.run_attempt > 1 && format('-attempt-{0}', github.run_attempt) || '' }}
           path: work/entry-timing-browser/
+          if-no-files-found: error
           retention-days: 7
+      - name: Fast CI browser proof v2 ${{ github.event.pull_request.number }}:${{ github.sha }}:${{ github.event.pull_request.base.sha }}:${{ github.run_attempt }}:${{ steps.preserve-browser-evidence.outputs.artifact-id }}:${{ steps.preserve-browser-evidence.outputs.artifact-digest }}
+        if: github.event_name == 'pull_request'
+        uses: ./.github/actions/verify-browser-merge
+        with:
+          artifact-id: ${{ steps.preserve-browser-evidence.outputs.artifact-id }}
+          artifact-digest: ${{ steps.preserve-browser-evidence.outputs.artifact-digest }}

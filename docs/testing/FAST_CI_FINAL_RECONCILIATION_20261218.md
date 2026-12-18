@@ -1,0 +1,19 @@
+# Fast CI Final reconciliation — 2026-12-18
+
+Staging only; do not merge. Runtime and protected integration branch are untouched.
+- Source: ordered partition + runner schema 4 candidate `45529b171f32e84e966638a87e01bd9442b51a5e` (focused 349 tests passed).
+- Reuse Final CI-only changes and earlier measured frontend dedup from `ebb74cf4b98ebbe7cc1079f4d58f156f2347f4da` / its predecessor; historical measurement is not a new benchmark on the joined candidate.
+- Staged code and prior evidence: `bf83518fa232b9b2691bad1b903ddb06f0da1919`.
+- Keep the live backend shard's same-run collection receipt download and prequalification, ordered node contract, and schema 4 aggregation. Use the Final path completeness/classification, frontend execution and receipt verification, and unconditional final gate. Do not copy runtime trees.
+- Preserve the original separate frontend stable/changed checks as fallback whenever exact Vitest identity equivalence is not proven. The former stable-only and unpaired type tests have expanded checks for the combined invocation and mixed paths.
+- Classify the exact shared browser proof action as backend CI and all six browser owner axes; each owning workflow's own YAML change selects its axes. The shared action is explicitly included in every owner trigger. Unknown paths remain fail-closed. Browser proof rejects hidden tracked index flags, mismatched merge parents, dirty inputs and missing artifact ID/digest.
+- No native portfolio sentinels enabled on this CI-only tree; they must be reconciled with the actual product join.
+- Earlier evidence in this directory refers to its original tree and run. No full matrix, real frontend benchmark or real browser run is claimed for this staged tree. Required next: narrow hosted test of exact staged SHA; owner review followed by exact classified path inventory of the real native join (including diagnostic JSON; do not blanket exempt), real delegated owner checks when scoped, and full qualified CI on the actual integration candidate.
+- Do not change required branch protection checks or launch a full matrix/probe merely to sample runner images. Runner qualification remains fail-closed.
+
+## Hosted narrow acceptance and exact inventory
+
+- Exact reconciliation source `e2007b6c99d251bcde6dd3065c4768880edfa695`: [run 50295425626](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50295425626), job 155135841448; 619 passed in 52.22 seconds, no skips. Nine selected modules, locked Python, exact source; real Git with fixture-driven npm/GitHub/browser evidence. Not a real product/browser run or full matrix.
+- GitHub PR filename readback: #2257 54 files (37 non-Markdown diagnostics without prior classification); #2262 234, #2263 5, #2264 2, #2265 7, no analogous unknown path on their respective diffs. The reviewed historical #2257 records are exact backend-required paths, **not** outside-critical paths; unknown new siblings still broadly select and cannot certify. They are retained as evidence, not counted as current acceptance. The actual joined diff must still be examined.
+- Exact inventory delta source `cca6d2e0b435ca4d69e0f025cc8ffa59655d3b4d`: [run 50295850022](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50295850022), job 155137262526; 123 passed in 3.02 seconds, no skips, scope module only, exact clean tracked source confirmed. This is a covering rerun of affected scope checks, not 123 additional distinct cases.
+- #2265 [run 50279366841](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50279366841), bounded retry ended with 12/13 shards passing, shard 12 rejected before pytest again with mismatched platform, Python native and toolchain fingerprints. Aggregate failed as designed. Stop sampling heterogeneous hosts; investigate qualified execution cohort/pinned runtime with owner approval, without simply ignoring kernel or binary differences.

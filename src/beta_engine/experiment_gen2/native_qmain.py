@@ -5,7 +5,6 @@ from typing import ClassVar, Literal
 
 from pydantic import Field, StrictInt, model_validator
 
-from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.native_canonical_draw_adoption import edition_from_saved_plan
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.players.turn_pro import require_professional_for_entry
@@ -691,88 +690,96 @@ def verify_live_sources(runtime, pilot, chain):
             _verify_pair_approval_source(runtime, group, authority, selected, source, owners, bases)
 
 
-class NativeQMainService(CalendarTourService):
-    """Derive one canonical v4 authority; all later sports use the existing slot ledger."""
+def __getattr__(name):
+    if name != "NativeQMainService":
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    from beta_engine.application.calendar_tour_service import CalendarTourService
 
-    def __init__(self, runtime):
-        super().__init__(None)
-        self.runtime = runtime
+    class NativeQMainService(CalendarTourService):
+        """Derive one canonical v4 authority; all later sports use the existing slot ledger."""
 
-    def _apply(self, _session, _ctx, state, authority, command, **kwargs):
-        runtime = self.runtime
-        pilot = runtime.native_qmain
-        spec = owned_edition(pilot, command.data.get("edition_id"))
-        if not is_adoption(command) or command.edition_id is not None or spec is None or authority is not None:
-            raise ValueError("Synthetic Q/Main adoption requires the reviewed native Package and its exact command")
-        from beta_engine.experiment_gen2.edition_promotion import reviewed_entry
+        def __init__(self, runtime):
+            super().__init__(None)
+            self.runtime = runtime
 
-        intent = _read_adoption(spec, command.data)
-        scheduled = runtime.history_edition(spec.edition_id)
-        promotion = reviewed_entry(runtime, spec, scheduled)
-        if (
-            intent.edition_id != spec.edition_id
-            or state.schema_version != "calendar_tour_authority.v5"
-            or runtime.pending or state != runtime.signed
-            or (promotion is None and (runtime.state.week.ordinal >= spec.announcement_week.ordinal or scheduled is not None))
-            or state.week.calendar != spec.week.calendar
-        ):
-            raise ValueError("Synthetic Q/Main must adopt its owned exact source once from a clean Saved week before announcement")
+        def _apply(self, _session, _ctx, state, authority, command, **kwargs):
+            runtime = self.runtime
+            pilot = runtime.native_qmain
+            spec = owned_edition(pilot, command.data.get("edition_id"))
+            if not is_adoption(command) or command.edition_id is not None or spec is None or authority is not None:
+                raise ValueError("Synthetic Q/Main adoption requires the reviewed native Package and its exact command")
+            from beta_engine.experiment_gen2.edition_promotion import reviewed_entry
 
-        life, _prospect = runtime._native_inputs()
-        if (
-            not life.policy.requires_turn_pro
-            or (life.run_id, life.branch_id, life.fingerprint) != (state.run_id, state.branch_id, state.lifecycle_fingerprint)
-        ):
-            raise G2IntegrityError("Synthetic Q/Main requires the current owned professional lifecycle")
-        owned = {player.player_id: player for player in life.players}
-        sporting = {player.player_id for player in runtime.cp.players}
-        players = tuple(sorted(intent.player_ids))
-        group = pair_group_for(pilot, spec.edition_id)
-        if group is not None:
-            if state.week != group.review_week:
-                raise ValueError("Configured Q/Main pair must review both Editions in the exact shared Saved week")
-            group_ids = {edition.edition_id for edition in group.editions}
-            reserved = {
-                player for entry in runtime.signed.editions if entry.edition.edition_id in group_ids
-                for player in _draw_participants(entry.canonical_binding)
-            }
-            if reserved.intersection(players):
-                raise ValueError("Configured Q/Main pair cannot double-book a player across its two approved fields")
-        if not set(players) <= (owned.keys() & sporting):
-            raise ValueError("Synthetic Q/Main application contains a foreign player")
-        for player in players:
-            require_professional_for_entry(life, player, state.week)
-            if owned[player].status != "active":
-                raise ValueError("Synthetic Q/Main players must be active professionals")
+            intent = _read_adoption(spec, command.data)
+            scheduled = runtime.history_edition(spec.edition_id)
+            promotion = reviewed_entry(runtime, spec, scheduled)
+            if (
+                intent.edition_id != spec.edition_id
+                or state.schema_version != "calendar_tour_authority.v5"
+                or runtime.pending or state != runtime.signed
+                or (promotion is None and (runtime.state.week.ordinal >= spec.announcement_week.ordinal or scheduled is not None))
+                or state.week.calendar != spec.week.calendar
+            ):
+                raise ValueError("Synthetic Q/Main must adopt its owned exact source once from a clean Saved week before announcement")
 
-        ranking = TournamentRankingSnapshotAuthority(
-            schema_version="tournament_ranking_snapshot_authority.v2",
-            run_id=state.run_id, branch_id=state.branch_id, event_id=spec.edition_id,
-            ranking_week=state.week, ranking_snapshot=state.rankings[-1], adopted_by_command_id=command.command_id,
-        )
-        schedule = spec.schedule()
-        applications = tuple(
-            TournamentEntryApplication(
-                application_id=f"{spec.edition_id}:{player}", run_id=state.run_id,
-                branch_id=state.branch_id, event_id=spec.edition_id, player_id=player,
-                entry_window="main", decision_slot_ordinal=schedule.qualification[0].slot if spec.cross_week else schedule.first_slot,
-                nr_tie_break_token=canonical_hash({"run": state.run_id, "branch": state.branch_id, "player": player}),
+            life, _prospect = runtime._native_inputs()
+            if (
+                not life.policy.requires_turn_pro
+                or (life.run_id, life.branch_id, life.fingerprint) != (state.run_id, state.branch_id, state.lifecycle_fingerprint)
+            ):
+                raise G2IntegrityError("Synthetic Q/Main requires the current owned professional lifecycle")
+            owned = {player.player_id: player for player in life.players}
+            sporting = {player.player_id for player in runtime.cp.players}
+            players = tuple(sorted(intent.player_ids))
+            group = pair_group_for(pilot, spec.edition_id)
+            if group is not None:
+                if state.week != group.review_week:
+                    raise ValueError("Configured Q/Main pair must review both Editions in the exact shared Saved week")
+                group_ids = {edition.edition_id for edition in group.editions}
+                reserved = {
+                    player for entry in runtime.signed.editions if entry.edition.edition_id in group_ids
+                    for player in _draw_participants(entry.canonical_binding)
+                }
+                if reserved.intersection(players):
+                    raise ValueError("Configured Q/Main pair cannot double-book a player across its two approved fields")
+            if not set(players) <= (owned.keys() & sporting):
+                raise ValueError("Synthetic Q/Main application contains a foreign player")
+            for player in players:
+                require_professional_for_entry(life, player, state.week)
+                if owned[player].status != "active":
+                    raise ValueError("Synthetic Q/Main players must be active professionals")
+
+            ranking = TournamentRankingSnapshotAuthority(
+                schema_version="tournament_ranking_snapshot_authority.v2",
+                run_id=state.run_id, branch_id=state.branch_id, event_id=spec.edition_id,
+                ranking_week=state.week, ranking_snapshot=state.rankings[-1], adopted_by_command_id=command.command_id,
             )
-            for player in players
-        )
-        field = build_field(spec, ranking, applications)
-        adopted, detail = bind_draw(runtime, spec, command, ranking, field)
-        if promotion is None:
-            editions = (*state.editions, adopted)
-        else:
-            adopted = adopted.model_copy(update={"draft_promotion": promotion})
-            editions = tuple(adopted if item is scheduled else item for item in state.editions)
-        return state.model_copy(update={"editions": editions}), {
-            "action": command.action,
-            "command_id": command.command_id,
-            "manual_save_required": True,
-            **detail,
-        }
+            schedule = spec.schedule()
+            applications = tuple(
+                TournamentEntryApplication(
+                    application_id=f"{spec.edition_id}:{player}", run_id=state.run_id,
+                    branch_id=state.branch_id, event_id=spec.edition_id, player_id=player,
+                    entry_window="main", decision_slot_ordinal=schedule.qualification[0].slot if spec.cross_week else schedule.first_slot,
+                    nr_tie_break_token=canonical_hash({"run": state.run_id, "branch": state.branch_id, "player": player}),
+                )
+                for player in players
+            )
+            field = build_field(spec, ranking, applications)
+            adopted, detail = bind_draw(runtime, spec, command, ranking, field)
+            if promotion is None:
+                editions = (*state.editions, adopted)
+            else:
+                adopted = adopted.model_copy(update={"draft_promotion": promotion})
+                editions = tuple(adopted if item is scheduled else item for item in state.editions)
+            return state.model_copy(update={"editions": editions}), {
+                "action": command.action,
+                "command_id": command.command_id,
+                "manual_save_required": True,
+                **detail,
+            }
+
+    NativeQMainService.__qualname__ = "NativeQMainService"
+    return globals().setdefault(name, NativeQMainService)
 
 
 def build_field(spec, ranking, applications):

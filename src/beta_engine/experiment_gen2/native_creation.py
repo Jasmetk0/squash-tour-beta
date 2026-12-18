@@ -510,12 +510,6 @@ def create(
     edition_package: CanonicalPackageDocument | None = None,
 ):
     """Preview without I/O to the destination, or atomically publish exactly the reviewed opening."""
-    from beta_engine.experiment_gen2.internal import configure_internal_runtime
-
-    configure_internal_runtime()
-    from beta_engine.experiment_gen2.l5audit import audit_checkpoint
-    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, write_initial_root
-
     target = target.absolute()
     _require_unused_destination(target)
     opening, origin = _prepare(name, clock, generation, edition_package)
@@ -524,6 +518,13 @@ def create(
         return {**origin, "preview_fingerprint": review, "preview_only": True}
     if confirmation != review:
         raise ValueError("Creation inputs changed. Review the current opening again.")
+    # The confirmed writer may load the execution bridge; Preview does not.
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    configure_internal_runtime()
+    from beta_engine.experiment_gen2.l5audit import audit_checkpoint
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, write_initial_root
+
     run, branch = origin["run_id"], origin["branch_id"]
     facts = {
         "initial_ranking_ordinal": 0,

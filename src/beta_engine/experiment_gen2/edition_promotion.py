@@ -4,7 +4,6 @@ from typing import Literal
 
 from pydantic import Field
 
-from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.calendar_tour import (
@@ -192,45 +191,53 @@ def _planned_edition(spec):
     )
 
 
-class PromoteEditionDraftService(CalendarTourService):
-    def __init__(self, runtime):
-        super().__init__(None)
-        self.runtime = runtime
+def __getattr__(name):
+    if name != "PromoteEditionDraftService":
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    from beta_engine.application.calendar_tour_service import CalendarTourService
 
-    def _apply(self, _session, _ctx, state, authority, command, **kwargs):
-        runtime = self.runtime
-        data = PromotionData.model_validate_json(u_text(command.data))
-        source = source_for(runtime)
-        if (
-            not is_promotion(command) or command.edition_id is not None or authority is not None or source is None
-            or runtime.pending or state != runtime.signed
-            or runtime.state.week.ordinal >= source[2].announcement_week.ordinal
-        ):
-            raise G2ConflictError("Schedule requires its exact reviewed native source, clean Saved Draft and future announcement")
-        _, fingerprint, spec = source
-        book = edition_drafts._book(runtime, runtime.comp_texts.get(edition_drafts.KEY))
-        draft = book.drafts.get(data.edition_id)
-        if (
-            data.edition_id != spec.edition_id or fingerprint != data.source_fingerprint
-            or not matches_source(draft, source) or _digest(draft) != data.expected_draft_digest
-            or runtime.history_edition(spec.edition_id) is not None
-            or any(f.blocks for f in edition_findings(draft, current_week=state.week) if f.code != "unadmitted-draft")
-        ):
-            raise G2ConflictError("The complete Saved Draft differs from its owned reviewed Package or already has a Tour Edition")
-        proof = NativeDraftPromotionEvidence(
-            schema_version=SCHEMA, command_id=command.command_id, saved_head=runtime.head_id,
-            draft_digest=data.expected_draft_digest, source_fingerprint=data.source_fingerprint,
-        )
-        planned = CalendarEditionAuthority(
-            edition=_planned_edition(spec), created_command_id=command.command_id, created_saved_head=runtime.head_id,
-            draft_promotion=proof,
-        )
-        return state.model_copy(update={"editions": (*state.editions, planned)}), {
-            "action": command.action, "command_id": command.command_id, "manual_save_required": True,
-            "scheduled_edition_id": spec.edition_id, "scheduled_announcement_week": spec.announcement_week.model_dump(mode="json"),
-            "scheduled_play_week": spec.week.model_dump(mode="json"), "scheduled_source_fingerprint": fingerprint,
-            "entries_open": False, "draw_created": False,
-        }
+    class PromoteEditionDraftService(CalendarTourService):
+        def __init__(self, runtime):
+            super().__init__(None)
+            self.runtime = runtime
+
+        def _apply(self, _session, _ctx, state, authority, command, **kwargs):
+            runtime = self.runtime
+            data = PromotionData.model_validate_json(u_text(command.data))
+            source = source_for(runtime)
+            if (
+                not is_promotion(command) or command.edition_id is not None or authority is not None or source is None
+                or runtime.pending or state != runtime.signed
+                or runtime.state.week.ordinal >= source[2].announcement_week.ordinal
+            ):
+                raise G2ConflictError("Schedule requires its exact reviewed native source, clean Saved Draft and future announcement")
+            _, fingerprint, spec = source
+            book = edition_drafts._book(runtime, runtime.comp_texts.get(edition_drafts.KEY))
+            draft = book.drafts.get(data.edition_id)
+            if (
+                data.edition_id != spec.edition_id or fingerprint != data.source_fingerprint
+                or not matches_source(draft, source) or _digest(draft) != data.expected_draft_digest
+                or runtime.history_edition(spec.edition_id) is not None
+                or any(f.blocks for f in edition_findings(draft, current_week=state.week) if f.code != "unadmitted-draft")
+            ):
+                raise G2ConflictError("The complete Saved Draft differs from its owned reviewed Package or already has a Tour Edition")
+            proof = NativeDraftPromotionEvidence(
+                schema_version=SCHEMA, command_id=command.command_id, saved_head=runtime.head_id,
+                draft_digest=data.expected_draft_digest, source_fingerprint=data.source_fingerprint,
+            )
+            planned = CalendarEditionAuthority(
+                edition=_planned_edition(spec), created_command_id=command.command_id, created_saved_head=runtime.head_id,
+                draft_promotion=proof,
+            )
+            return state.model_copy(update={"editions": (*state.editions, planned)}), {
+                "action": command.action, "command_id": command.command_id, "manual_save_required": True,
+                "scheduled_edition_id": spec.edition_id, "scheduled_announcement_week": spec.announcement_week.model_dump(mode="json"),
+                "scheduled_play_week": spec.week.model_dump(mode="json"), "scheduled_source_fingerprint": fingerprint,
+                "entries_open": False, "draw_created": False,
+            }
+
+    PromoteEditionDraftService.__qualname__ = "PromoteEditionDraftService"
+    return globals().setdefault(name, PromoteEditionDraftService)
 
 
 def reviewed_entry(runtime, spec, scheduled):

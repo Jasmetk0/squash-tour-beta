@@ -4,7 +4,6 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.native_entry_validation import (
     NativeEntryResolution,
     field_applications,
@@ -368,85 +367,93 @@ def withdrawal_options(runtime):
     }
 
 
-class AutoEntryService(CalendarTourService):
-    def __init__(self, runtime):
-        super().__init__(None)
-        self.runtime = runtime
+def __getattr__(name):
+    if name != "AutoEntryService":
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    from beta_engine.application.calendar_tour_service import CalendarTourService
 
-    def _entry_checkpoint_allowed(self, checkpoint, command):
-        return isinstance(self.runtime.native_qmain, AutoQMainSpec) and checkpoint.week == self.runtime.signed.week
+    class AutoEntryService(CalendarTourService):
+        def __init__(self, runtime):
+            super().__init__(None)
+            self.runtime = runtime
 
-    def _apply(self, _session, _ctx, state, authority, command, **_kwargs):
-        rt = self.runtime
-        spec = rt.native_qmain
-        is_withdrawal = command.data.get("stage") == withdrawals.STAGE
-        intent = withdrawals.intent(command.data) if is_withdrawal else AutoEntryCommand.model_validate_json(u_text(command.data))
-        stage = intent.stage
-        active_stage = "draw" if is_withdrawal else stage
-        if (
-            not isinstance(spec, AutoQMainSpec) or not is_auto(command)
-            or command.edition_id is not None or authority is not None
-            or intent.edition_id != spec.edition_id or command.command_id != command_id(spec, stage)
-            or state.week != spec.stage_weeks()[active_stage] or state != rt.signed
-            or rt.pending or _receipt(rt, spec, stage)
-            or (is_withdrawal and _receipt(rt, spec, "draw"))
-        ):
-            raise ValueError("Automatic Entry needs the exact owned clean Saved week and stage")
-        life, _ = rt._native_inputs()
-        if (
-            not life.policy.requires_turn_pro or life.week != state.week
-            or (life.run_id, life.branch_id, life.fingerprint) != (state.run_id, state.branch_id, state.lifecycle_fingerprint)
-        ):
-            raise G2IntegrityError("Entry lifecycle does not own this Saved native week")
-        info = {"schema_version": SCHEMA, "source": spec.fingerprint,
-                "edition_id": spec.edition_id, "stage": stage, "week": state.week.model_dump(mode="json")}
-        result = {"command_id": command.command_id, "action": command.action,
-                  "manual_save_required": True, "entry": info}
-        from beta_engine.experiment_gen2.edition_promotion import (
-            _announced,
-            _planned_edition,
-        )
+        def _entry_checkpoint_allowed(self, checkpoint, command):
+            return isinstance(self.runtime.native_qmain, AutoQMainSpec) and checkpoint.week == self.runtime.signed.week
 
-        if stage == "announce":
-            planned = CalendarEditionAuthority(
-                edition=_planned_edition(spec), created_command_id=command.command_id, created_saved_head=rt.head_id,
+        def _apply(self, _session, _ctx, state, authority, command, **_kwargs):
+            rt = self.runtime
+            spec = rt.native_qmain
+            is_withdrawal = command.data.get("stage") == withdrawals.STAGE
+            intent = withdrawals.intent(command.data) if is_withdrawal else AutoEntryCommand.model_validate_json(u_text(command.data))
+            stage = intent.stage
+            active_stage = "draw" if is_withdrawal else stage
+            if (
+                not isinstance(spec, AutoQMainSpec) or not is_auto(command)
+                or command.edition_id is not None or authority is not None
+                or intent.edition_id != spec.edition_id or command.command_id != command_id(spec, stage)
+                or state.week != spec.stage_weeks()[active_stage] or state != rt.signed
+                or rt.pending or _receipt(rt, spec, stage)
+                or (is_withdrawal and _receipt(rt, spec, "draw"))
+            ):
+                raise ValueError("Automatic Entry needs the exact owned clean Saved week and stage")
+            life, _ = rt._native_inputs()
+            if (
+                not life.policy.requires_turn_pro or life.week != state.week
+                or (life.run_id, life.branch_id, life.fingerprint) != (state.run_id, state.branch_id, state.lifecycle_fingerprint)
+            ):
+                raise G2IntegrityError("Entry lifecycle does not own this Saved native week")
+            info = {"schema_version": SCHEMA, "source": spec.fingerprint,
+                    "edition_id": spec.edition_id, "stage": stage, "week": state.week.model_dump(mode="json")}
+            result = {"command_id": command.command_id, "action": command.action,
+                      "manual_save_required": True, "entry": info}
+            from beta_engine.experiment_gen2.edition_promotion import (
+                _announced,
+                _planned_edition,
             )
-            return state.model_copy(update={"editions": (*state.editions, planned)}), result
-        _signed(rt, spec, "announce")
-        if not _announced(state, spec):
-            raise ValueError("Automatic Entry requires the actual Saved public announcement")
-        if stage == "main":
-            return state, {**result, "entry": {**info, **_applications(rt, spec, life, stage, set())}}
-        publication = spec.dates()["ranking_publication_week"]
-        snapshot = rt.ranking_at(publication.ordinal)
-        if snapshot is None or (snapshot.week.season_index, snapshot.week.week) != (publication.season_index, publication.week):
-            raise ValueError("Official Main-close ranking unavailable")
-        main = _rows(rt, spec, "main", snapshot)
-        if stage == "qualification":
-            payload = _applications(rt, spec, life, stage, {row.player_id for row in main})
-            return state, {**result, "entry": {**info, **payload}}
-        field, ranking, apps = _frozen_draw_field(rt, spec, state, life, snapshot, main)
-        if is_withdrawal:
-            repaired = withdrawals.repair(intent, ranking=ranking, applications=apps, initial=field)
-            proof = withdrawals.record(command, spec, field, repaired)
-            return state, {**result, "withdrawal": proof, "withdrawal_fingerprint": canonical_hash(proof)}
-        if withdrawn := _receipt(rt, spec, withdrawals.STAGE):
-            field, proof_fingerprint = withdrawals.signed_repair(
-                withdrawn, spec, expected_command_id=command_id(spec, withdrawals.STAGE),
-                ranking=ranking, applications=apps, initial=field,
-            )
-            info["withdrawal_fingerprint"] = proof_fingerprint
-        others = tuple(row for row in state.editions if row.edition.edition_id != spec.edition_id)
-        if (len(field.direct_main_player_ids) != spec.shape.main_entrants - spec.shape.qualifier_spots
-                or len(field.qualification_player_ids) != spec.shape.qualification_entrants):
-            # Neither invent applicants nor silently choose a different format.
-            return state.model_copy(update={"editions": others}), {
-                **result, "entry": {**info, "outcome": "insufficient_applications",
-                           "ranking": snapshot.fingerprint, "field": field.model_dump(mode="json")}}
-        adopted, detail = native_qmain.bind_draw(rt, spec, command, ranking, field)
-        return state.model_copy(update={"editions": (*others, adopted)}), {
-            **result, **detail, "entry": {**info, "outcome": "drawn", "ranking": snapshot.fingerprint},
-        }
+
+            if stage == "announce":
+                planned = CalendarEditionAuthority(
+                    edition=_planned_edition(spec), created_command_id=command.command_id, created_saved_head=rt.head_id,
+                )
+                return state.model_copy(update={"editions": (*state.editions, planned)}), result
+            _signed(rt, spec, "announce")
+            if not _announced(state, spec):
+                raise ValueError("Automatic Entry requires the actual Saved public announcement")
+            if stage == "main":
+                return state, {**result, "entry": {**info, **_applications(rt, spec, life, stage, set())}}
+            publication = spec.dates()["ranking_publication_week"]
+            snapshot = rt.ranking_at(publication.ordinal)
+            if snapshot is None or (snapshot.week.season_index, snapshot.week.week) != (publication.season_index, publication.week):
+                raise ValueError("Official Main-close ranking unavailable")
+            main = _rows(rt, spec, "main", snapshot)
+            if stage == "qualification":
+                payload = _applications(rt, spec, life, stage, {row.player_id for row in main})
+                return state, {**result, "entry": {**info, **payload}}
+            field, ranking, apps = _frozen_draw_field(rt, spec, state, life, snapshot, main)
+            if is_withdrawal:
+                repaired = withdrawals.repair(intent, ranking=ranking, applications=apps, initial=field)
+                proof = withdrawals.record(command, spec, field, repaired)
+                return state, {**result, "withdrawal": proof, "withdrawal_fingerprint": canonical_hash(proof)}
+            if withdrawn := _receipt(rt, spec, withdrawals.STAGE):
+                field, proof_fingerprint = withdrawals.signed_repair(
+                    withdrawn, spec, expected_command_id=command_id(spec, withdrawals.STAGE),
+                    ranking=ranking, applications=apps, initial=field,
+                )
+                info["withdrawal_fingerprint"] = proof_fingerprint
+            others = tuple(row for row in state.editions if row.edition.edition_id != spec.edition_id)
+            if (len(field.direct_main_player_ids) != spec.shape.main_entrants - spec.shape.qualifier_spots
+                    or len(field.qualification_player_ids) != spec.shape.qualification_entrants):
+                # Neither invent applicants nor silently choose a different format.
+                return state.model_copy(update={"editions": others}), {
+                    **result, "entry": {**info, "outcome": "insufficient_applications",
+                               "ranking": snapshot.fingerprint, "field": field.model_dump(mode="json")}}
+            adopted, detail = native_qmain.bind_draw(rt, spec, command, ranking, field)
+            return state.model_copy(update={"editions": (*others, adopted)}), {
+                **result, **detail, "entry": {**info, "outcome": "drawn", "ranking": snapshot.fingerprint},
+            }
+
+    AutoEntryService.__qualname__ = "AutoEntryService"
+    return globals().setdefault(name, AutoEntryService)
 
 
 def verify_draw_receipt(runtime, spec, binding, receipt, selected):

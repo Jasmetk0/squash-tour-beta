@@ -1,0 +1,301 @@
+"""Canonical played opening match evidence and strict Saved payload decoding."""
+
+from __future__ import annotations
+
+import json
+from typing import Literal
+
+from pydantic import Field, model_serializer, model_validator
+
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.matches.health import EffectiveMatchHealthSnapshot
+from beta_engine.domain.matches.models import MatchContext, MatchResult
+from beta_engine.domain.players.calendar_canonical_match import (
+    CalendarCanonicalMatchSource,
+    canonical_participant,
+)
+from beta_engine.domain.players.calendar_knockout_health import (
+    CalendarKnockoutHealthSource,
+    calendar_knockout_match_anchor,
+)
+from beta_engine.domain.players.calendar_match_state import (
+    CalendarKnockoutSportingState,
+)
+from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.simulation_slots import CanonicalPlayerMatchProjection
+
+COMPONENT_KEY = "calendar_standalone_match"
+
+
+class CalendarStandaloneMatch(FrozenInput):
+    schema_version: Literal["calendar_standalone_match.v1"] = "calendar_standalone_match.v1"
+    run_id: str = Field(min_length=1)
+    branch_id: str = Field(min_length=1)
+    match_id: str = Field(min_length=1, max_length=128)
+    command_id: str = Field(min_length=1, max_length=128)
+    request_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_saved_head: str = Field(min_length=1)
+    source_initial_world_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    week: RunWeekPosition
+    seed: int
+    input_context: MatchContext
+    result: MatchResult
+    operator_label: str = Field(min_length=1)
+    audit_reason: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_match(self):
+        if (self.week.season_index, self.week.week) != (0, 1):
+            raise ValueError("Standalone match v1 supports opening Week 1 only")
+        if self.input_context.match_id != self.match_id or self.result.match_id != self.match_id:
+            raise ValueError("Calendar match identity mismatch")
+        if (
+            self.result.player_a_id != self.input_context.player_a.player.player_id
+            or self.result.player_b_id != self.input_context.player_b.player.player_id
+            or {self.result.winner_player_id, self.result.loser_player_id}
+            != {self.result.player_a_id, self.result.player_b_id}
+        ):
+            raise ValueError("Calendar match participants or winner differ from input")
+        if self.result.rally_log is None or not self.result.rally_log.events:
+            raise ValueError("Calendar match requires authoritative played rally history")
+        if self.result.timeline_log is None or self.result.stamina_log is None:
+            raise ValueError("Calendar match requires complete MatchEngine logs")
+        return self
+
+    @property
+    def fingerprint(self) -> str:
+        return canonical_hash(self.model_dump(mode="json"))
+
+
+
+class CalendarKnockoutMatch(FrozenInput):
+    """A played MatchEngine match with an exact frozen input and log anchor."""
+    round: Literal["semifinal_1", "semifinal_2", "final"]
+    slot: int = Field(ge=1, le=2)
+    seed: int
+    input_context: MatchContext
+    result: MatchResult
+    log_anchor_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    effective_health: EffectiveMatchHealthSnapshot | None = None
+    canonical_projections: tuple[CanonicalPlayerMatchProjection, CanonicalPlayerMatchProjection] | None = None
+
+    @model_serializer(mode="wrap")
+    def historical_shape(self, handler):
+        body = handler(self)
+        if self.effective_health is None:
+            body.pop("effective_health", None)
+        if self.canonical_projections is None:
+            body.pop("canonical_projections", None)
+        return body
+
+    @model_validator(mode="after")
+    def verify_played_result(self):
+        left = self.input_context.player_a.player.player_id
+        right = self.input_context.player_b.player.player_id
+        if left == right or (
+            self.input_context.match_id != self.result.match_id
+            or self.result.player_a_id != left or self.result.player_b_id != right
+            or {self.result.winner_player_id, self.result.loser_player_id} != {left, right}
+        ):
+            raise ValueError("Knockout match identity, finalists or winner invalid")
+        if not self.result.rally_log or not self.result.rally_log.events:
+            raise ValueError("Knockout match has no authoritative rally history")
+        if self.result.timeline_log is None or self.result.stamina_log is None:
+            raise ValueError("Knockout match requires timeline and stamina evidence")
+        return self
+
+
+class CalendarOpeningKnockout(FrozenInput):
+    """One complete four-player main-only knockout, not ranking publication."""
+    schema_version: Literal["calendar_opening_knockout.v1", "calendar_opening_knockout.v2", "calendar_opening_knockout.v3", "calendar_opening_knockout.v4", "calendar_opening_knockout.v5"] = "calendar_opening_knockout.v1"
+    run_id: str = Field(min_length=1)
+    branch_id: str = Field(min_length=1)
+    match_id: str = Field(min_length=1, max_length=128)  # Edition-scoped root ID.
+    command_id: str = Field(min_length=1, max_length=128)
+    request_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_saved_head: str = Field(min_length=1)
+    source_initial_world_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    week: RunWeekPosition
+    seed: int
+    entrant_ids: tuple[str, str, str, str]
+    pre_slot_anchor: str = Field(pattern=r"^[0-9a-f]{64}$")
+    matches: tuple[CalendarKnockoutMatch, CalendarKnockoutMatch, CalendarKnockoutMatch]
+    operator_label: str = Field(min_length=1)
+    audit_reason: str = Field(min_length=1)
+
+    sporting: CalendarKnockoutSportingState | None = None
+    health_source: CalendarKnockoutHealthSource | None = None
+    canonical_source: CalendarCanonicalMatchSource | None = None
+
+    @model_serializer(mode="wrap")
+    def historical_shape(self, handler):
+        body = handler(self)
+        if self.schema_version not in ("calendar_opening_knockout.v4", "calendar_opening_knockout.v5"):
+            body.pop("canonical_source", None)
+        if self.schema_version != "calendar_opening_knockout.v3" and self.health_source is None:
+            body.pop("health_source", None)
+        if self.schema_version == "calendar_opening_knockout.v1":
+            body.pop("sporting", None)
+        return body
+
+    @model_validator(mode="after")
+    def validate_bracket(self):
+        if (self.week.season_index, self.week.week) != (0, 1):
+            raise ValueError("Opening knockout is supported in Season 1 Week 1 only")
+        if len(set(self.entrant_ids)) != 4:
+            raise ValueError("Opening knockout requires four distinct saved players")
+        semi_a, semi_b, final = self.matches
+        if [(m.round, m.slot) for m in self.matches] != [
+            ("semifinal_1", 1), ("semifinal_2", 1), ("final", 2)
+        ]:
+            raise ValueError("Knockout rounds must have two simultaneous semis and winner-fed final")
+        def pair(match):
+            ctx = match.input_context
+            return (ctx.player_a.player.player_id, ctx.player_b.player.player_id)
+        if pair(semi_a) != self.entrant_ids[:2] or pair(semi_b) != self.entrant_ids[2:]:
+            raise ValueError("Knockout semifinal pairings differ from frozen draw")
+        if pair(final) != (semi_a.result.winner_player_id, semi_b.result.winner_player_id):
+            raise ValueError("Knockout final must be fed by actual semifinal winners")
+        for semi in (semi_a, semi_b):
+            original = (
+                semi.input_context.player_a
+                if semi.result.winner_player_id == semi.input_context.player_a.player.player_id
+                else semi.input_context.player_b
+            )
+            finalist = (
+                final.input_context.player_a if semi is semi_a else final.input_context.player_b
+            )
+            if self.schema_version == "calendar_opening_knockout.v1":
+                if original.model_dump(mode="json") != finalist.model_dump(mode="json"):
+                    raise ValueError("Winner-fed final changes frozen player inputs")
+            elif original.player != finalist.player:
+                raise ValueError("Winner-fed final changes frozen player attributes")
+        if self.schema_version in ("calendar_opening_knockout.v2", "calendar_opening_knockout.v3", "calendar_opening_knockout.v4", "calendar_opening_knockout.v5"):
+            if self.sporting is None:
+                raise ValueError("v2 knockout requires owned sporting checkpoints")
+            if set(p.player_id for p in self.sporting.initial) != set(self.entrant_ids):
+                raise ValueError("Sporting checkpoints differ from knockout entrants")
+            self.sporting.verify_matches(self.matches)
+        elif "sporting" in self.model_fields_set:
+            raise ValueError("Historical v1 knockout cannot carry v2 sporting state")
+        if self.schema_version in ("calendar_opening_knockout.v4", "calendar_opening_knockout.v5"):
+            source = self.canonical_source
+            if (source is None or source.source_initial_world_fingerprint != self.source_initial_world_fingerprint
+                    or set(p.player_id for p in source.records) != set(self.entrant_ids)):
+                raise ValueError("Canonical source does not match knockout population/entrants")
+            for match in self.matches:
+                states = self.sporting.initial if match.slot == 1 else self.sporting.after_semifinals
+                ctx = match.input_context
+                projections = tuple(source.project(pid, states) for pid in (
+                    ctx.player_a.player.player_id, ctx.player_b.player.player_id))
+                if (match.canonical_projections != projections
+                        or (ctx.player_a, ctx.player_b) != tuple(canonical_participant(p) for p in projections)):
+                    raise ValueError("Match does not consume its 57-attribute canonical projection")
+        elif "canonical_source" in self.model_fields_set or any(m.canonical_projections is not None for m in self.matches):
+            raise ValueError("Historical knockout cannot acquire canonical v4 inputs")
+        if self.schema_version == "calendar_opening_knockout.v3" or (
+                self.schema_version in ("calendar_opening_knockout.v4", "calendar_opening_knockout.v5") and self.health_source is not None):
+            source = self.health_source
+            if source is None or set(p.player_id for p in source.profiles) != set(self.entrant_ids):
+                raise ValueError("Health-backed knockout requires exact entrant Health source")
+            original, current = source.source_week.calendar, self.week.calendar
+            if ((original.weeks_per_year, original.season_start_year_week, original.start_year)
+                    != (current.weeks_per_year, current.season_start_year_week, current.start_year)
+                    or original.season_count > current.season_count):
+                raise ValueError("Knockout Health source clock differs from played calendar")
+            for match in self.matches:
+                ctx = match.input_context
+                expected = source.for_players(ctx.player_a.player.player_id, ctx.player_b.player.player_id)
+                if match.effective_health != expected:
+                    raise ValueError("Played Health input differs from frozen Saved source")
+                anchor = calendar_knockout_match_anchor(
+                    run_id=self.run_id, branch_id=self.branch_id, clock=self.week.calendar,
+                    saved_head=self.source_saved_head, world_fingerprint=self.source_initial_world_fingerprint,
+                    pre_slot_anchor=self.pre_slot_anchor, round_name=match.round, slot=match.slot,
+                    context=ctx, seed=match.seed, effective_health=expected,
+                    canonical_projections=match.canonical_projections,
+                )
+                if match.log_anchor_hash != anchor or match.result.rally_log.input_snapshot_hash != anchor:
+                    raise ValueError("Health snapshot is detached from actual played log anchor")
+        elif (self.schema_version not in ("calendar_opening_knockout.v4", "calendar_opening_knockout.v5") and "health_source" in self.model_fields_set
+              or any(m.effective_health is not None for m in self.matches)):
+            raise ValueError("Historical knockout cannot acquire newer Health inputs")
+        if self.schema_version in ("calendar_opening_knockout.v4", "calendar_opening_knockout.v5"):
+            for match in self.matches:
+                anchor = calendar_knockout_match_anchor(
+                    run_id=self.run_id, branch_id=self.branch_id, clock=self.week.calendar,
+                    saved_head=self.source_saved_head, world_fingerprint=self.source_initial_world_fingerprint,
+                    pre_slot_anchor=self.pre_slot_anchor, round_name=match.round, slot=match.slot,
+                    context=match.input_context, seed=match.seed, effective_health=match.effective_health,
+                    canonical_projections=match.canonical_projections,
+                )
+                if match.log_anchor_hash != anchor or match.result.rally_log.input_snapshot_hash != anchor:
+                    raise ValueError("Canonical attributes are detached from played log input")
+        if len({m.input_context.match_id for m in self.matches}) != 3:
+            raise ValueError("Knockout match IDs must be distinct")
+        return self
+
+    @property
+    def fingerprint(self) -> str:
+        return canonical_hash(self.model_dump(mode="json"))
+
+
+CalendarMatchEvidence = CalendarStandaloneMatch | CalendarOpeningKnockout
+
+
+def _parse_calendar_match(serialized: str) -> CalendarMatchEvidence:
+    raw = json.loads(serialized)
+    if not isinstance(raw, dict):
+        raise ValueError("Malformed calendar match evidence")
+    if raw.get("schema_version") == "calendar_standalone_match.v1":
+        return CalendarStandaloneMatch.model_validate_json(serialized)
+    if raw.get("schema_version") in ("calendar_opening_knockout.v1", "calendar_opening_knockout.v2", "calendar_opening_knockout.v3", "calendar_opening_knockout.v4", "calendar_opening_knockout.v5"):
+        return CalendarOpeningKnockout.model_validate_json(serialized)
+    if raw.get("schema_version") == "calendar_scored_opening_knockout.v1":
+        # Delayed import avoids a circular dependency on the historical,
+        # byte-stable v1 tournament model.
+        from beta_engine.domain.players.saved_calendar_knockout_awards import (
+            CalendarScoredOpeningKnockout,
+        )
+        return CalendarScoredOpeningKnockout.model_validate_json(serialized)
+    raise ValueError("Unknown calendar match evidence schema; refuse reinterpretation")
+
+
+def _parse_saved_calendar_match_evidence(payload: dict, *, run_id: str, branch_id: str,
+                                         _parse_match=_parse_calendar_match) -> CalendarMatchEvidence | None:
+    """Validate original signed MatchEngine evidence, not the sporting checkpoint.
+
+    Restore calls the full Saved sporting verifier itself immediately below, in
+    the same transaction; avoid performing that entire 7-match replay twice.
+    """
+    component = payload.get("content", {}).get(COMPONENT_KEY)
+    if component is None:
+        return None
+    if not isinstance(component, dict) or set(component) != {"fingerprint", "state"}:
+        raise ValueError("Invalid Saved calendar standalone match component")
+    # MatchEngine rally/timeline objects contain enum-valued fields. Use the
+    # JSON validation boundary just as for the live SQLite row: strict frozen
+    # input models must decode serialized enum values, not treat dict strings
+    # as in-process Enum instances.
+    state = _parse_match(json.dumps(component["state"]))
+    if (state.run_id, state.branch_id, state.fingerprint) != (
+        run_id, branch_id, component["fingerprint"]
+    ):
+        raise ValueError("Saved calendar standalone match identity/hash mismatch")
+    if payload.get("run", {}).get("run_calendar") != state.week.calendar.to_metadata():
+        # A Run-wide horizon extension keeps earlier match W, basis and source
+        # untouched. The old signed match clock remains independently verifiable.
+        from beta_engine.domain.calendar.run_calendar import RunCalendar
+        metadata = payload.get("run", {}).get("run_calendar")
+        if not isinstance(metadata, dict):
+            raise ValueError("Saved calendar match has no Run calendar")
+        current = RunCalendar.from_metadata(metadata)
+        original = state.week.calendar
+        if (
+            (current.weeks_per_year, current.season_start_year_week, current.start_year)
+            != (original.weeks_per_year, original.season_start_year_week, original.start_year)
+            or current.season_count <= original.season_count
+        ):
+            raise ValueError("Saved calendar match clock cannot be reinterpreted")
+    return state

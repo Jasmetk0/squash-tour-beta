@@ -45,10 +45,20 @@ def _serve(path, review_path):
             else:
                 raise RuntimeError("Reviewed W3 server failed to start")
             yield base
+        except BaseException as exc:
+            # Stay local: application diagnostics are not returned in reports.
+            logs.seek(0, 2)
+            logs.seek(max(0, logs.tell() - 8192))
+            exc.add_note(logs.read().decode(errors="replace"))
+            raise
         finally:
             if server.poll() is None:
                 server.terminate()
-                server.wait(timeout=20)
+                try:
+                    server.wait(timeout=20)
+                except subprocess.TimeoutExpired:
+                    server.kill()
+                    server.wait()
 
 
 def _request(base, method, path, status, payload=None, *, timeout=180):
@@ -117,6 +127,11 @@ def run(source, expected_sha256, review_path):
         with _serve(private, review_path) as base:
             initial = _request(base, "GET", url, 200)
             assert initial["saved_head_revision_id"] == review.publication_revision
+            history = _request(base, "GET", url + "/saved-revisions", 200)
+            opening = history["saved_revisions"][0]
+            assert history["native_root_revision_id"] == opening["revision_id"]
+            assert opening["sequence"] == 1 and opening["parent_revision_id"] is None
+            assert "migration_base_revision_id" not in history
             first, future = _slot(base, url, initial, "w3-witness-first-branch")
         with _serve(private, review_path) as base:
             cold = _request(base, "GET", url, 200)

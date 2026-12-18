@@ -202,7 +202,9 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
     experimental = os.environ.get('SQUASH_GEN2_READ_V2') == '1'
     path = Path(database).resolve(strict=True)
     selected_header = check_store(path, run_id, branch_id)
-    from beta_engine.experiment_gen2.l5store import EMPTY_SCHEMA, FAX_SETUP_SCHEMA
+    from beta_engine.experiment_gen2.l5store import (
+        EMPTY_SCHEMA, FAX_SETUP_CREATION, FAX_SETUP_SCHEMA,
+    )
 
     if fax_w3_review is not None:
         from beta_engine.experiment_gen2.fax_admin_review import FaxW3AdminReview
@@ -467,8 +469,9 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
                         "sporting_branch_id": runtime.branch_id,
                         "saved_head_revision_id": runtime.head_id, "head_root": runtime.head_root,
                         **({"native_root_revision_id": chain[-1][0]}
-                           if chain[-1][2]["kind"] == NATIVE_CREATION else
-                           {"migration_base_revision_id": chain[-1][0],
+                           if chain[-1][2]["kind"] == NATIVE_CREATION or (
+                               fax_w3_review is not None and chain[-1][2]["kind"] == FAX_SETUP_CREATION
+                           ) else {"migration_base_revision_id": chain[-1][0],
                             "includes_pre_migration_history": False}),
                         "total_count": len(chain),
                         "saved_revisions": [_history_entry(runtime, item) for item in reversed(selected)],

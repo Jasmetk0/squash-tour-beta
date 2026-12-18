@@ -15,11 +15,13 @@ from beta_engine.domain.saved_run_package_component import (
 from beta_engine.domain.tournaments.prestart_entry import BINDING
 from beta_engine.experiment_gen2.fax_neutral_setup import (
     audit_setup,
+    confirm_reviewed_prestart_entry,
     create_neutral_setup,
     generate_reviewed_population,
     install_reviewed_packages,
     install_reviewed_prestart_history,
     prepare_prestart_review_fingerprint,
+    preview_reviewed_prestart_entry,
 )
 from beta_engine.experiment_gen2.l5store import L5Store, digest_text
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
@@ -226,3 +228,108 @@ def test_w1_review_schema_errors_are_noop_before_any_save(tmp_path, changed):
                 expected_review_fingerprint=expected,
             )
         assert (store.revision_count(), _blob_count(store)) == before
+
+
+def test_complete_entry_review_save_and_cold_replay(tmp_path):
+    reviewed = _prestart_source()
+    request, _ = reviewed
+    reviews, tuning = _reviews(request), EntryTuningConfig()
+    path = tmp_path / "entry.sqlite"
+    created = create_neutral_setup(path, display_name=request.display_name)
+    scope = _owner(created)
+    with closing(L5Store(path, run_id=scope["run_id"])) as store:
+        source = _admit(store, created, reviewed)
+        packages = install_reviewed_packages(
+            store, **scope, expected_head=_position(source)
+        )
+        population = generate_reviewed_population(
+            store, **scope, expected_head=_position(packages)
+        )
+        with pytest.raises(G2ConflictError, match="requires the prestart History"):
+            preview_reviewed_prestart_entry(
+                store, **scope, expected_head=_position(population)
+            )
+        history = install_reviewed_prestart_history(
+            store,
+            **scope,
+            expected_head=_position(population),
+            tuning=tuning,
+            timing_reviews=reviews,
+            expected_review_fingerprint=prepare_prestart_review_fingerprint(
+                tuning, reviews
+            ),
+        )
+        chain = store.authenticated_lineage(**scope)
+        before = store.revision_count(), _blob_count(store)
+        with pytest.raises(G2ConflictError, match="HEAD changed"):
+            preview_reviewed_prestart_entry(
+                store, **scope, expected_head=_position(population)
+            )
+        with pytest.raises(G2IntegrityError, match="another Run"):
+            preview_reviewed_prestart_entry(
+                store,
+                **{**scope, "run_id": "foreign"},
+                expected_head=_position(history),
+            )
+        options = dict(**scope, expected_head=_position(history))
+        store.db.execute("BEGIN")
+        try:
+            store.db.execute(
+                "INSERT INTO l5_drafts VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    scope["branch_id"],
+                    1,
+                    history["root"],
+                    "draft-parent",
+                    "draft-link",
+                    b"x",
+                ),
+            )
+            with pytest.raises(G2IntegrityError, match="Working Draft tail"):
+                preview_reviewed_prestart_entry(store, **options)
+        finally:
+            store.db.execute("ROLLBACK")
+        review = preview_reviewed_prestart_entry(store, **options)
+        assert review["slots"] > 0 and review["verdicts"] > 0
+        assert review == preview_reviewed_prestart_entry(store, **options)
+        assert len(review["components"]) == 4
+        with pytest.raises(G2ConflictError, match="evidence changed"):
+            confirm_reviewed_prestart_entry(
+                store, **options, expected_review_fingerprint="0" * 64
+            )
+        assert (store.revision_count(), _blob_count(store)) == before
+        saved = confirm_reviewed_prestart_entry(
+            store, **options, expected_review_fingerprint=review["review_fingerprint"]
+        )
+        assert saved["steps"] == 5
+        assert saved["phase"] == "reviewed_prestart_entry_confirmed"
+        new_chain = store.authenticated_lineage(**scope)
+        assert new_chain[1:] == chain
+        head = new_chain[0][2]
+        assert head["components"] == {
+            **chain[0][2]["components"],
+            **review["components"],
+        }
+        assert head["tour_fingerprint"] is head["checkpoint_fingerprint"] is None
+        assert list(store.db.execute("PRAGMA quick_check")) == [("ok",)]
+    _assert_fresh_without_orm(path, scope, saved, timeout=100)
+    with closing(L5Store(path, run_id=scope["run_id"])) as store:
+        # A correctly hashed replacement cannot remove a required evidence component.
+        removed = next(
+            key for key in review["components"] if key != RUN_PACKAGE_COMPONENT_KEY
+        )
+        del head["components"][removed]
+        raw = u_text(head)
+        root = digest_text(raw)
+        store.db.execute(
+            "UPDATE l5_revisions SET root=?, header=? WHERE revision_id=?",
+            (root, raw, saved["head"]),
+        )
+        store.db.execute(
+            "UPDATE l5_branches SET head_root=? WHERE branch_id=?",
+            (root, scope["branch_id"]),
+        )
+        with pytest.raises(
+            G2IntegrityError, match="prestart Entry differs from replay"
+        ):
+            audit_setup(store, **scope)

@@ -36,6 +36,7 @@ from beta_engine.experiment_gen2.l5store import (
     FAX_SETUP_CREATION,
     FAX_SETUP_PACKAGES,
     FAX_SETUP_POPULATION,
+    FAX_SETUP_PRESTART_ENTRY,
     FAX_SETUP_PRESTART_HISTORY,
     FAX_SETUP_SCHEMA,
     FAX_SETUP_SOURCES,
@@ -513,10 +514,124 @@ def install_reviewed_prestart_history(
         return audit_setup(store, run_id, branch_id, expected_head=(head, root))
 
 
+def _entry_projection(origin, parent, history, packages, lifecycle_component):
+    from beta_engine.application.fax_opening_history import following_plan
+    from beta_engine.application.fax_prestart_entry_proposal import (
+        propose_fax_prestart_entry,
+    )
+    from beta_engine.domain.players.saved_week_state import _parse_lifecycle_json
+
+    if following_plan(packages) is not None:
+        raise G2IntegrityError("Reviewed FAX Entry setup supports only the W1 contract")
+    (life,) = lifecycle_component["states"]
+    lifecycle = _parse_lifecycle_json(u_text(life))
+    result = propose_fax_prestart_entry(packages, lifecycle, clock=_V1_TIME_FRAME)
+    components = {
+        **result.components,
+        RUN_PACKAGE_COMPONENT_KEY: {
+            "fingerprint": result.packages.fingerprint,
+            "state": result.packages.model_dump(mode="json"),
+        },
+    }
+    fingerprints = {key: digest_text(u_text(body)) for key, body in components.items()}
+    review = {
+        "schema": "fax_setup_prestart_entry_review.v1",
+        "run_id": origin["run_id"],
+        "branch_id": origin["branch_id"],
+        "parent": list(parent),
+        "history_step": history["steps"][0],
+        "lifecycle": history["components"]["player_lifecycle"],
+        "components": fingerprints,
+        "slots": len(result.resolutions),
+        "verdicts": sum(
+            len(resolution.slot.decisions) for resolution in result.resolutions
+        ),
+    }
+    fingerprint = digest_text(u_text(review))
+    receipt = {
+        "command": "confirm_reviewed_prestart_entry.v1",
+        "review": review,
+        "review_fingerprint": fingerprint,
+    }
+    receipt_digest = digest_text(u_text(receipt))
+    summary = {"phase": "reviewed_prestart_entry_confirmed", "activation": _NO_PLAY}
+    header = {
+        **history,
+        "revision_id": f"saved-revision-{receipt_digest[:32]}",
+        "sequence": 6,
+        "parent_revision_id": parent[0],
+        "parent_root": parent[1],
+        "kind": FAX_SETUP_PRESTART_ENTRY,
+        "components": {**history["components"], **fingerprints},
+        "steps": [receipt_digest],
+        "summary": digest_text(u_text(summary)),
+        "change_summary": {
+            "kind": FAX_SETUP_PRESTART_ENTRY,
+            _ORIGIN: history["top"][_ORIGIN],
+            "prestart_entry": receipt_digest,
+        },
+    }
+    return header, summary, receipt, components
+
+
+def _reviewed_entry(store, run_id, branch_id, expected_head):
+    _require_pinned_head(expected_head)
+    owned = audit_setup(store, run_id, branch_id, expected_head=expected_head)
+    if owned["steps"] != 4:
+        raise G2ConflictError(
+            "Reviewed FAX Entry requires the prestart History Saved child"
+        )
+    history = store.read_header(run_id, *expected_head)
+    package = _package_state(
+        _json_blob(store, history["components"][RUN_PACKAGE_COMPONENT_KEY]),
+        run_id=run_id,
+        branch_id=branch_id,
+    )
+    return _entry_projection(
+        owned["origin"],
+        expected_head,
+        history,
+        package,
+        _json_blob(store, history["components"]["player_lifecycle"]),
+    )
+
+
+def preview_reviewed_prestart_entry(store, *, run_id, branch_id, expected_head):
+    """Review the entire exact owned W1 validation set, without writing."""
+    _, _, receipt, _ = _reviewed_entry(store, run_id, branch_id, expected_head)
+    return {**receipt["review"], "review_fingerprint": receipt["review_fingerprint"]}
+
+
+def confirm_reviewed_prestart_entry(
+    store,
+    *,
+    run_id,
+    branch_id,
+    expected_head,
+    expected_review_fingerprint,
+):
+    """Save only the exact pending review; this is not sporting activation."""
+    header, summary, receipt, components = _reviewed_entry(
+        store,
+        run_id,
+        branch_id,
+        expected_head,
+    )
+    if expected_review_fingerprint != receipt["review_fingerprint"]:
+        raise G2ConflictError("Reviewed FAX Entry evidence changed")
+    with _write(store):
+        audit_setup(store, run_id, branch_id, expected_head=expected_head)
+        for value in (summary, receipt, *components.values()):
+            store.put_blob(u_text(value))
+        head, root = header["revision_id"], store.put_revision(header)
+        store.move_branch(run_id, branch_id, head, root, expected=expected_head)
+        return audit_setup(store, run_id, branch_id, expected_head=(head, root))
+
+
 def audit_setup(store, run_id, branch_id, *, expected_head=None):
     """Independently replay every setup revision without adapters or a sporting runtime."""
     chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
-    if len(chain) not in (1, 2, 3, 4, 5):
+    if len(chain) not in (1, 2, 3, 4, 5, 6):
         raise G2IntegrityError("Unsupported FAX setup revision sequence")
     if store.db.execute(
         "SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (branch_id,)
@@ -605,8 +720,9 @@ def audit_setup(store, run_id, branch_id, *, expected_head=None):
                 or _json_blob(store, population["summary"]) != summary
             ):
                 raise G2IntegrityError("Native FAX v87 population differs from replay")
-        if len(chain) == 5:
-            (step,) = active["steps"]
+        if len(chain) >= 5:
+            history_id, history_root, history = chain[-5]
+            (step,) = history["steps"]
             recorded = _json_blob(store, step)
             inputs = _json_blob(store, recorded["review_inputs"])
             sources = PreparedFaxReferenceSources(
@@ -621,17 +737,35 @@ def audit_setup(store, run_id, branch_id, *, expected_head=None):
                 sources,
                 inputs,
             )
-            state = _json_blob(store, active["components"][RUN_PACKAGE_COMPONENT_KEY])
-            _package_state(state, run_id=run_id, branch_id=branch_id)
+            state = _json_blob(store, history["components"][RUN_PACKAGE_COMPONENT_KEY])
+            owned_history = _package_state(state, run_id=run_id, branch_id=branch_id)
             if (
-                active != expected
+                history != expected
                 or recorded != receipt
                 or u_text(state) != u_text(component)
-                or _json_blob(store, active["summary"]) != summary
+                or _json_blob(store, history["summary"]) != summary
             ):
                 raise G2IntegrityError(
                     "Native FAX prestart History installation differs from replay"
                 )
+        if len(chain) == 6:
+            expected, summary, receipt, evidence = _entry_projection(
+                origin,
+                (history_id, history_root),
+                history,
+                owned_history,
+                components["player_lifecycle"],
+            )
+            if (
+                active != expected
+                or _json_blob(store, active["steps"][0]) != receipt
+                or _json_blob(store, active["summary"]) != summary
+                or any(
+                    u_text(_json_blob(store, active["components"][key])) != u_text(body)
+                    for key, body in evidence.items()
+                )
+            ):
+                raise G2IntegrityError("Native FAX prestart Entry differs from replay")
         if store.branch_head(run_id, branch_id) != (head, root):
             raise G2ConflictError("Saved FAX setup moved during audit")
         return {

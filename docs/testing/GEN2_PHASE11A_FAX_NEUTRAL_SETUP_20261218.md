@@ -183,21 +183,45 @@ ledger controls passed in 11.83 s (277,720 KiB peak RSS, existing SQLAlchemy
 warnings). No match, season, or hosted job was run. The separate real reviewed
 source witness, if performed, is independent of this synthetic fixture.
 
-## Independent prestart History write on the reviewed test source
+## Sixth Saved revision: explicit, complete reviewed W1 Entry
 
-On exact `837d214`, the already persisted four-stage setup now Saved
-**1,655 historical records, both reviewed timing bindings and 758 recorded
-application decisions** for its 1,000-player reviewed test FAX. The application
-decisions are not accepted submissions yet. Both original W1 Editions still
-bind the YW29 announcement and the YW31 publication. All earlier four
-headers and non-Package components were exactly unchanged; SQLite checks and
-clean Draft state passed. A fresh no-ORM process re-derived all four setup
-commands and the exact new receipt with no file changes. End-to-end 18.98 s.
+`preview_reviewed_prestart_entry(store, *, run_id, branch_id, expected_head)`
+pins the owned stage-five revision and root, verifies every predecessor,
+and returns `fax_setup_prestart_entry_review.v1`. Its fingerprint covers
+all three stock Entry evidence component shapes (decision slots, resolved
+validation slots, and application submissions) and the owned PackageState
+with exact Calendar validation audit metadata. It also binds the prior
+History receipt, original Lifecycle digest and complete slot/verdict counts.
+Preview writes nothing. `confirm_reviewed_prestart_entry` accepts the same
+parameters and the exact `expected_review_fingerprint`; the action is
+atomic and never accepts a caller-supplied partial component set.
 
-This is distinct from the read-only stock comparison: the pure historical
-builder reproduced that older signed stock setup's complete PackageState
-exactly (1,647 History rows, 756 recorded decisions, both exact original
-review command identities and timing bindings, 8.301 s on the 1,000-player
-fixture). Different origins need not share generated player decisions.
-No Entry verdict, actual Draw, Health, Tour or match was written by either
-witness.
+The sixth revision reuses the historical Entry planner, existing canonical
+component readers and stock Calendar audit transformation, not an
+alternative Entry rule. Only the reviewed opening, no following plan, is
+supported. No additional first-live-Entry step, Wild Card execution, Draw,
+Health, runtime, Tour, games, or activation is authorized. The first five
+revision envelopes are unchanged and independent replay rederives this
+entire review without reading live tuning, ORM state or stock databases.
+
+## Independent native Entry confirmation on the reviewed test source
+
+On exact `3ddf0f6`, the 1,000-player native test fixture confirmed both
+reviewed historical Entry slots and **758 exact verdicts and valid
+submissions** from the previously Saved History. It rejected a wrong review
+fingerprint without moving the branch. All five prior headers remained
+exact; only the reviewed Calendar audit and three stock-shaped Saved Entry
+components were installed. The unchanged FAX Draw input verifier accepted
+all of them. A fresh no-ORM process re-derived the complete setup and exact
+receipt, unchanged on disk; SQLite checks passed and no Draft, actual Draw,
+Health, sporting state or match was written. End-to-end 54.90 s included
+review, negative confirmation, valid Save and full cold replay, not an
+isolated latency/speedup claim.
+
+Independent read-only stock comparison: exact complete Archive Package
+state/audit and all three component encodings match at separately signed
+prefix/final Saves with 580 and 756 submissions. The existing Draw input
+verification accepted each final projection and the source bytes were
+unchanged. The focused generated sixth setup and 38 existing Entry lineage
+tests passed. This does not claim that the old and new Run give the same
+player decisions across different owners.

@@ -27,10 +27,14 @@ class FaxW3AdminReview(BaseModel):
 
     def verify(self, store):
         """Check semantic replay admission inputs; do not authorize any command."""
-        from beta_engine.experiment_gen2.fax_four_w3_publication import PUBLICATION_SEQUENCE
-
         if store.db.execute("SELECT 1 FROM l5_drafts LIMIT 1").fetchone():
             raise G2IntegrityError("Reviewed W3 Admin requires a clean Saved source")
+        return self.verify_lineage(store)
+
+    def verify_lineage(self, store):
+        """Check Saved ownership only; callers still need the exact draft position."""
+        from beta_engine.experiment_gen2.fax_four_w3_publication import PUBLICATION_SEQUENCE
+
         head = store.branch_head(self.run_id, self.branch_id)
         ascending = tuple(reversed(store.authenticated_lineage(
             self.run_id, self.branch_id, expected_head=head,

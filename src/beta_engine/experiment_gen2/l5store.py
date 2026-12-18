@@ -188,8 +188,9 @@ class L5Store:
         return reader
 
     @classmethod
-    def inspection_reader(cls, path, run_id, identity):
-        reader = cls._reader(path, run_id, identity)
+    def inspection_reader(cls, path, run_id, identity, *, immutable=False):
+        # Only a caller that owns a closed staging copy may ignore WAL.
+        reader = cls._reader(path, run_id, identity, immutable=immutable)
         try:
             reader.assert_same_file()
             reader._require_format()
@@ -199,13 +200,14 @@ class L5Store:
         return reader
 
     @classmethod
-    def _reader(cls, path, run_id, identity):
+    def _reader(cls, path, run_id, identity, *, immutable=False):
         reader = object.__new__(cls)
         reader.path, reader.run_id = path, run_id
         reader.file_identity = identity
         reader.counters = Counters()
         reader.serial_encoding_stats = {}
-        reader.db = sqlite3.connect(Path(path).as_uri() + "?mode=ro", uri=True, isolation_level=None)
+        uri = Path(path).as_uri() + "?mode=ro" + ("&immutable=1" if immutable else "")
+        reader.db = sqlite3.connect(uri, uri=True, isolation_level=None)
         return reader
 
     def close(self):

@@ -53,6 +53,7 @@ from beta_engine.experiment_gen2.managed_registry import (
     ManagedRegistry,
     ManagedRegistryError,
 )
+from beta_engine.experiment_gen2.reviewed_fax_managed import PROFILE as _REVIEWED_FAX
 
 ID = r"[A-Za-z0-9_-]{1,128}"
 BRANCH_PREFIX = "/admin/gen2/runs/{run_id}/branches/{branch_id}"
@@ -67,6 +68,10 @@ MANUAL = "/standalone-match"
 READ_MANUAL = re.compile(rf"{MANUAL}(?:/matches/{ID}|/saved-revisions(?:/{ID}(?:/restore-preflight)?)?)?")
 WRITE_MANUAL = re.compile(rf"{MANUAL}/(?:preview|execute|save|fork/(?:preview|execute)|saved-revisions/{ID}/restore)")
 MANAGED_FORK_ROUTES = frozenset({"/calendar-tour/fork/preview", "/calendar-tour/fork/execute"})
+_REVIEWED_FAX_ROUTES = re.compile(
+    rf"/calendar-tour(?:/(?:opening-status|preview|execute|save|saved-revisions"
+    rf"(?:/{ID}(?:/(?:restore-preflight|restore))?)?))?"
+)
 
 
 class CreatePreview(BaseModel):
@@ -103,12 +108,17 @@ def public_run(run):
             "profile_id": run.package_key or profiles.MANUAL}
 
 
-def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None):
+def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None, reviewed_fax=None):
     if not 1024 <= port <= 65535:
         raise ValueError("Choose an explicit non-privileged loopback port")
     host = f"127.0.0.1:{port}"
     origin = f"http://{host}"
     ranking_scans = RankingHistoryScans()
+    if reviewed_fax is not None:
+        from beta_engine.experiment_gen2.reviewed_fax_managed import ManagedReviewedFax
+
+        if not isinstance(reviewed_fax, ManagedReviewedFax):
+            raise ValueError("Managed FAX must be pinned in the operator launch configuration")
     if dist is not None:
         index, assets = dist / "index.html", dist / "assets"
         if any(p.is_symlink() for p in (dist, index, assets)) or not index.is_file() or not assets.is_dir():
@@ -121,23 +131,51 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
     reviewed = ContextVar("managed_creation_review", default=None)
 
     def initialize(path, name, key):
+        if key == _REVIEWED_FAX and reviewed_fax is not None:
+            return reviewed_fax.initialize(path, name, key)
         fingerprint = reviewed.get()
         if fingerprint is None:
             raise ValueError("Managed creation requires the exact confirmed opening")
         saved = profiles.opening(path, name, key, confirmation=fingerprint)
         return ManagedIdentity(saved["run_id"], saved["branch_id"], saved["preview_fingerprint"])
 
-    registry = ManagedRegistry(root, initialize=initialize, inspect=profiles.inspect_identity)
+    def inspect(path, name, key):
+        if key == _REVIEWED_FAX and reviewed_fax is not None:
+            return reviewed_fax.inspect(path, name, key)
+        return profiles.inspect_identity(path, name, key)
+
+    registry = ManagedRegistry(root, initialize=initialize, inspect=inspect)
+
+    def exposed_runs():
+        return tuple(run for run in registry.list_runs() if run.package_key != _REVIEWED_FAX
+                     or (reviewed_fax is not None
+                         and (run.run_id, run.branch_id, run.display_name) == (
+                             reviewed_fax.review.run_id, reviewed_fax.review.branch_id, reviewed_fax.display_name,
+                         )))
 
     @asynccontextmanager
     async def lifespan(app):
         registry.recover()
+        if reviewed_fax is not None and reviewed_fax.source is not None:
+            registry.create(
+                command_id=reviewed_fax.command_id,
+                name=reviewed_fax.display_name,
+                package_key=_REVIEWED_FAX,
+                review_fingerprint=reviewed_fax.fingerprint,
+            )
         # One runtime connection, owned on the main event loop; swapping
         # careers closes the old runtime without silently saving its journal.
         app.state.lock = Lock()
         app.state.active = None
         app.state.lifespan = AsyncExitStack()
         async with app.state.lifespan:
+            if reviewed_fax is not None and any(
+                run.package_key == _REVIEWED_FAX for run in exposed_runs()
+            ):
+                opened = registry.open(reviewed_fax.review.run_id, reviewed_fax.review.branch_id)
+                # Full pilot replay may exceed the normal request deadline.
+                # Complete it before health goes ready, without changing that deadline.
+                await _activate(opened, opened.run.run_id, opened.run.branch_id, tour=True)
             yield
 
     app = FastAPI(title="Squash Engine · Managed Gen II Admin", lifespan=lifespan,
@@ -176,7 +214,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
     @app.get(BASE + "/runs")
     async def runs():
         try:
-            return {"runs": [public_run(run) for run in registry.list_runs()]}
+            return {"runs": [public_run(run) for run in exposed_runs()]}
         except ManagedRegistryError as exc:
             raise HTTPException(503, "Managed career catalogue is unavailable") from exc
 
@@ -189,12 +227,14 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         return {"pending": [
             {"command_id": item.command_id, "display_name": item.display_name,
              "profile_id": item.package_key or profiles.MANUAL, "preview_fingerprint": item.review_fingerprint}
-            for item in reservations
+            for item in reservations if item.package_key != _REVIEWED_FAX
         ]}
 
     def review(body):
         key = None if body.profile_id == profiles.MANUAL else body.profile_id
         try:
+            if key == _REVIEWED_FAX:
+                raise ValueError("Reviewed FAX is not a public creation profile")
             if profiles.is_plan_key(key):
                 try:
                     profiles.resolve_profile(key)
@@ -231,6 +271,10 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         if re.fullmatch(ID, command_id) is None:
             raise HTTPException(404)
         try:
+            if command_id.startswith("reviewed-fax-") and any(
+                p.command_id == command_id and p.package_key == _REVIEWED_FAX for p in registry.list_pending()
+            ):
+                raise HTTPException(404)
             registry.cancel(command_id)
         except ManagedNotFoundError as exc:
             raise HTTPException(404, "Creation reservation not found") from exc
@@ -239,7 +283,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         return {"status": "cancelled"}
 
     def _open_primary(run_id):
-        primary = next((run for run in registry.list_runs() if run.run_id == run_id), None)
+        primary = next((run for run in exposed_runs() if run.run_id == run_id), None)
         if primary is None:
             raise ManagedNotFoundError("Managed career not found")
         return registry.open(run_id, primary.branch_id)
@@ -275,7 +319,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         async with app.state.lock:
             try:
                 opened = _open_primary(run_id)
-                if not opened.run.package_key or not profiles.resolve_profile(opened.run.package_key).entry_portfolio:
+                if (not opened.run.package_key or opened.run.package_key == _REVIEWED_FAX
+                        or not profiles.resolve_profile(opened.run.package_key).entry_portfolio):
                     raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
                 return presenter(opened, **options)
             except ViewerContinuationExpired as exc:
@@ -292,6 +337,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         async with app.state.lock:
             try:
                 opened = _open_primary(run_id)
+                if opened.run.package_key == _REVIEWED_FAX:
+                    return reviewed_fax.directory(opened)
                 return managed_fork.directory(opened) if opened.run.package_key is not None else manual_directory(opened)
             except ManagedNotFoundError as exc:
                 raise HTTPException(404) from exc
@@ -303,8 +350,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
             return registry.open(run_id, branch_id)
         except ManagedNotFoundError:
             opened = _open_primary(run_id)
-            if bool(opened.run.package_key) != bool(tour):
-                raise ManagedNotFoundError("Managed career type differs from request")
+            if opened.run.package_key == _REVIEWED_FAX or bool(opened.run.package_key) != bool(tour):
+                raise ManagedNotFoundError("Managed Branch is unavailable")
             verified = managed_fork.branch_verified if tour else manual_branch_verified
             if not verified(opened, branch_id):
                 raise ManagedNotFoundError("Managed Branch not found")
@@ -316,6 +363,28 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
         _inspection_version(runtime)
         return canonical_hash([runtime.run_id, runtime.pointer_id, runtime.head_id, runtime.head_root,
                                runtime.draft_version, runtime.draft_link, runtime.tour_fingerprint])
+
+    async def _activate(opened, run_id, branch_id, *, tour):
+        key = (run_id, branch_id, opened.file_identity)
+        if app.state.active is None or app.state.active[0] != key:
+            app.state.active = None
+            await app.state.lifespan.aclose()
+            if opened.run.package_key == _REVIEWED_FAX:
+                child = create_gen2_admin_app(
+                    opened.path, run_id, branch_id, fax_w3_review=reviewed_fax.review,
+                )
+            else:
+                child = create_gen2_admin_app(opened.path, run_id, branch_id)
+            await app.state.lifespan.enter_async_context(child.router.lifespan_context(child))
+            runtime = child.state.gen2 if tour else child.state.manual
+            if runtime.store.file_identity != opened.file_identity:
+                await app.state.lifespan.aclose()
+                raise G2ConflictError("Managed file changed during open")
+            opened_version = (
+                runtime.store.db.execute("PRAGMA data_version").fetchone()[0] if tour else None
+            )
+            app.state.active = (key, child, opened_version)
+        return app.state.active[1]
 
     async def career(scope, receive, send):
         # Starlette's mount has selected only the managed branch namespace.
@@ -336,20 +405,10 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None)
                 opened = _open_branch(run_id, branch_id, tour)
                 if bool(opened.run.package_key) != bool(tour):
                     return await Response(status_code=404)(scope, receive, send)
-                key = (run_id, branch_id, opened.file_identity)
-                if app.state.active is None or app.state.active[0] != key:
-                    app.state.active = None
-                    await app.state.lifespan.aclose()
-                    child = create_gen2_admin_app(opened.path, run_id, branch_id)
-                    await app.state.lifespan.enter_async_context(child.router.lifespan_context(child))
-                    runtime = child.state.gen2 if tour else child.state.manual
-                    if runtime.store.file_identity != opened.file_identity:
-                        await app.state.lifespan.aclose()
-                        raise G2ConflictError("Managed file changed during open")
-                    opened_version = (runtime.store.db.execute("PRAGMA data_version").fetchone()[0]
-                                      if tour else None)
-                    app.state.active = (key, child, opened_version)
-                child = app.state.active[1]
+                is_reviewed_fax = opened.run.package_key == _REVIEWED_FAX
+                if is_reviewed_fax and (reviewed_fax is None or not _REVIEWED_FAX_ROUTES.fullmatch(suffix)):
+                    return await Response(status_code=404)(scope, receive, send)
+                child = await _activate(opened, run_id, branch_id, tour=bool(tour))
                 if manual:
                     child.state.manual._check()
                 if tour:

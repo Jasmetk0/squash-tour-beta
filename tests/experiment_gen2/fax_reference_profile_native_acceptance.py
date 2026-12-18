@@ -113,6 +113,7 @@ def test_provisional_reference_profile_native_population_and_prestart(tmp_path):
             "run": {"run_calendar": populated["origin"]["time_frame"]},
             "content": {
                 INITIAL_WORLD_COMPONENT_KEY: store.get_json(head["components"][INITIAL_WORLD_COMPONENT_KEY]),
+                "player_lifecycle": store.get_json(head["components"]["player_lifecycle"]),
             },
         }, **scope)
         assert len({p.player_id for p in world.players}) == len(world.players) == 1000

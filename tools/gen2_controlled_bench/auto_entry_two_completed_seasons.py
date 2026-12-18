@@ -137,9 +137,12 @@ def prove(directory, players, emit, *, total_editions=8, gate=None, retained=Non
         raise
 
 
-def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_timeout=600):
+def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_timeout=600, resumed_w52=None):
     initial = checkpoint(career)
-    emit("created", players=players, installed_editions=len(plans), horizon=HORIZON, **initial)
+    if resumed_w52 is not None:
+        assert initial == resumed_w52[0]
+    emit("created" if resumed_w52 is None else "resumed_clean_copy", players=players,
+         installed_editions=len(plans), horizon=HORIZON, **initial)
     verified = initial
 
     def boundary(phase):
@@ -158,10 +161,12 @@ def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_
     for season in range(2):
         owned = tuple(case for case in plans if case.season_index == season)
         finals = only_editions(owned, WIDTH)
-        proof = GuardedCutoffProof(owned, gate=gate, career=career, reuse_saved_view=True, season_index=season,
+        resume = resumed_w52 is not None and season == 0
+        proof = resumed_w52[1] if resume else GuardedCutoffProof(owned, gate=gate, career=career,
+                                    reuse_saved_view=True, season_index=season,
                                     week_offset=season * WIDTH,
                                     first_retry_stage="schedule" if not season else "decide")
-        for target in (5, 10, 24, 35, WIDTH):
+        for target in (() if resume else (5, 10, 24, 35, WIDTH)):
             boundary("before_restart_window")
             with career.serve() as tour:
                 arrived = proof.drive(tour, target)
@@ -179,6 +184,20 @@ def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_
             emit("week_saved", season=season + 1, week=target, actions=dict(proof.actions), **verified)
         boundary("before_w52_play")
         with career.serve() as tour:
+            if resume:
+                started = time.monotonic()
+                try:
+                    first = tour.view()
+                except (OSError, TimeoutError):
+                    emit("resumed_first_full_get_unavailable", observed_s=round(time.monotonic() - started, 3),
+                         http_transport_s=120)
+                    raise
+                first_wall = round(time.monotonic() - started, 3)
+                assert position(first) == (0, WIDTH) and first["saved"] and first["next_slot"]["number"] == 1
+                assert first["saved_completed_seasons"] == []
+                local = live_clean_record(career, first)
+                assert local["head"] == initial["head"] and local["root"] == initial["root"]
+                emit("resumed_first_full_get_verified", first_full_get_s=first_wall, **local)
             ready = proof.drive(tour, WIDTH, close_target=True)
             assert position(ready) == (season, WIDTH) and ready["saved"]
             assert ready["saved_completed_seasons"] == list(range(season))

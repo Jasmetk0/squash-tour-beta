@@ -98,6 +98,7 @@ BROWSER_WORKFLOWS = {
     "prealpha-saved-player-replay-browser.yml": 381113573,
     "edition-entry-timing.yml": 402609139,
     "claude-native-readers-acceptance.yml": 417659577,
+    "gen2-managed-viewer-browser.yml": 459068717,
 }
 BROWSER_CASES = {
     "browser_boundary": (
@@ -112,6 +113,11 @@ BROWSER_CASES = {
     "browser_entry": (
         "edition-entry-timing.yml", "Entry timing / real Chromium CS EN Save restart",
         "Actual server Preview, lost Confirm reply, exact retry, explicit Save and physical reopen",
+    ),
+    "browser_managed_viewer": (
+        "gen2-managed-viewer-browser.yml",
+        "Native L5 / Saved lineage and real Chromium",
+        "Saved lineage, restart, Restore, exact public player and language in real Chromium",
     ),
     **{
         flag: ("claude-native-readers-acceptance.yml", f"Native readers / real Chromium / {script}",
@@ -421,6 +427,7 @@ def browser_archive(job):
         "browser_career": f"native-reader-player_career-{owner}",
         "browser_archive": f"native-reader-season_archive-{owner}",
         "browser_follow": f"native-reader-follow_alerts-{owner}",
+        "browser_managed_viewer": f"gen2-managed-viewer-evidence-{owner}",
     }[flag]
     artifact_id = 5000 + job["id"]
     return {
@@ -465,8 +472,8 @@ def test_delegated_browser_needs_exact_latest_workflow_job_and_merge(ci, flag, s
     {"event": "workflow_dispatch"}, {"path": ".github/workflows/lookalike.yml"},
     {"head_sha": "f" * 40}, {"workflow_id": 777},
 ])
-def test_bad_newer_owner_run_never_falls_back_to_an_older_green(ci, change):
-    flag = "browser_entry"
+@pytest.mark.parametrize("flag", ["browser_entry", "browser_managed_viewer"])
+def test_bad_newer_owner_run_never_falls_back_to_an_older_green(ci, change, flag):
     workflow, *_ = BROWSER_CASES[flag]
     newer = owned_run(workflow, run_id=22, run_number=89, **change)
     old = owned_run(workflow)
@@ -476,8 +483,8 @@ def test_bad_newer_owner_run_never_falls_back_to_an_older_green(ci, change):
 
 @pytest.mark.parametrize("damage", ["workflow-page", "jobs-page", "conclusion", "command", "proof", "phase",
                                     "checkout", "base", "pr", "attempt", "run", "duplicate", "changed-run"])
-def test_bad_browser_evidence_does_not_certify_an_otherwise_green_mixed_pr(ci, damage):
-    flag = "browser_career"
+@pytest.mark.parametrize("flag", ["browser_career", "browser_managed_viewer"])
+def test_bad_browser_evidence_does_not_certify_an_otherwise_green_mixed_pr(ci, damage, flag):
     workflow, *_ = BROWSER_CASES[flag]
     owner = owned_run(workflow)
     job = owned_job(flag)
@@ -539,8 +546,8 @@ def test_incomplete_listing_cannot_certify_unselected_browser_work(ci):
 
 @pytest.mark.parametrize("damage", ["missing", "expired", "empty", "wrong-id", "wrong-name",
                                     "wrong-digest", "wrong-run", "wrong-head", "legacy-proof"])
-def test_publication_step_alone_cannot_substitute_for_current_browser_archive(ci, damage):
-    flag = "browser_entry"
+@pytest.mark.parametrize("flag", ["browser_entry", "browser_managed_viewer"])
+def test_publication_step_alone_cannot_substitute_for_current_browser_archive(ci, damage, flag):
     workflow, *_ = BROWSER_CASES[flag]
     job = owned_job(flag, attempt=2)
     mock = browser_mock(workflow, [owned_run(workflow, attempt=2)], [job])
@@ -696,3 +703,14 @@ def test_two_pending_owners_share_one_short_grace_instead_of_polling(ci):
     needs["changes"]["outputs"][entry] = "true"
     result = run_final(ci, needs, browser=mock)
     assert result.returncode == 1 and f"{second_workflow}: Owning browser run is pending" in result.stderr
+
+
+def test_managed_viewer_retry_requires_attempt_specific_archive(ci):
+    flag = "browser_managed_viewer"
+    workflow, *_ = BROWSER_CASES[flag]
+    job = owned_job(flag, attempt=2)
+    mock = browser_mock(workflow, [owned_run(workflow, attempt=2)], [job])
+    assert run_final(ci, needs_browser(ci, flag, "mixed"), browser=mock).returncode == 0
+    archive = mock[f"actions/artifacts/{browser_archive(job)['id']}"]
+    archive["name"] = archive["name"].removesuffix("-attempt-2")
+    assert run_final(ci, needs_browser(ci, flag, "mixed"), browser=mock).returncode == 1

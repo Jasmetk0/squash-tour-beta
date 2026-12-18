@@ -75,7 +75,7 @@ def _stable_detail(detail):
     return {key: value for key, value in detail.items() if key != "is_branch_head"}
 
 
-def _slot(base, url, view, name):
+def _slot(base, url, view, name, *, expected_slot=1):
     command = {
         "command_id": name, "action": "next-slot",
         "expected_saved_head": view["saved_head_revision_id"],
@@ -91,7 +91,7 @@ def _slot(base, url, view, name):
         "explicit_confirmation": True,
     }
     result = _request(base, "POST", url + "/execute", 201, packed)
-    assert result["match_ids"] and result["slot"] == 1
+    assert result["match_ids"] and result["slot"] == expected_slot
     draft = _request(base, "GET", url, 200)
     receipt = _request(base, "POST", url + "/save", 201, save_request(draft))
     return result, receipt["saved_revision"]
@@ -135,18 +135,23 @@ def run(source, expected_sha256, review_path):
             assert cold["saved_head_revision_id"] == resumed["revision_id"]
             assert _stable_detail(_history_detail(base, url, future["revision_id"])) == old
             _request(base, "GET", restore_path + "/restore-preflight", 409)
+            later, final = _slot(base, url, cold, "w3-witness-next-after-restart", expected_slot=2)
+            assert not set(later["match_ids"]) & set(second["match_ids"])
+            assert final["parent_revision_id"] == resumed["revision_id"]
+            assert _stable_detail(_history_detail(base, url, future["revision_id"])) == old
         with private.open("rb") as data:
             digest = hashlib.file_digest(data, "sha256").hexdigest()
         proof = audit_local_saved_pilot(
             private, expected_sha256=digest, run_id=review.run_id, branch_id=review.branch_id,
-            expected_head=(resumed["revision_id"], resumed["content_hash"]), mode="four-w3-resumed",
+            expected_head=(final["revision_id"], final["content_hash"]), mode="four-w3-resumed",
         )["audit"]
         assert proof["restore_revisions"] == 1 and proof["anchor"] == "not-used"
     if _closed_digest(source) != expected_sha256 or (
         source.stat().st_dev, source.stat().st_ino
     ) != (identity.st_dev, identity.st_ino):
         raise ValueError("Original source changed")
-    return {"actual_matches": len(first["match_ids"]), "independent_commands": proof["steps"],
+    return {"matches_each_first_slot": len(first["match_ids"]), "new_slot_matches": len(later["match_ids"]),
+            "independent_commands": proof["steps"],
             "restores": 1, "seconds": round(time.monotonic() - started, 3)}
 
 

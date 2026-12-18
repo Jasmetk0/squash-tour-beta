@@ -631,18 +631,15 @@ class TournamentEntryFieldResolver:
             for row in authority.ranking_snapshot.rows
         }
 
-        def key(app: TournamentEntryApplication):
-            rank = rank_by_player.get(app.player_id)
-            if rank is not None:
-                return (0, rank, 0, "")
-            return (
-                1,
-                app.decision_slot_ordinal,
-                0,
-                app.nr_tie_break_token,
-            )
+        return tuple(sorted(applications, key=lambda app: cls.entry_priority_key(rank_by_player, app)))
 
-        return tuple(sorted(applications, key=key))
+    @staticmethod
+    def entry_priority_key(rank_by_player, app: TournamentEntryApplication):
+        """One canonical Main/Q priority key for a Ranked or NR application."""
+        rank = rank_by_player.get(app.player_id)
+        if rank is not None:
+            return (0, rank, 0, "")
+        return (1, app.decision_slot_ordinal, 0, app.nr_tie_break_token)
 
     @staticmethod
     def _validate_nr_tokens(

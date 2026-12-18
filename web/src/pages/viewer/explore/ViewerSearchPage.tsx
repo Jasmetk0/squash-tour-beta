@@ -210,7 +210,7 @@ export function ViewerSearchPage(): JSX.Element {
   }
 
   const searchForm = (
-    <form onSubmit={submitSearch} role="search" aria-label={isCzech ? 'Vyhledávání ve Vieweru' : 'Viewer search'}>
+    <form onSubmit={submitSearch} role="search" aria-label={isCzech ? 'Vyhledávání ve výsledcích Vieweru' : 'Viewer results search'}>
       <label className="field-label" htmlFor="viewer-search-shell-input">{isCzech ? 'Hledat' : 'Search'}</label>
       <input
         id="viewer-search-shell-input"

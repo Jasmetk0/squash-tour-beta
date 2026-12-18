@@ -9,7 +9,6 @@ from typing import Any, Literal
 
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 
-
 TECHNICAL_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
 SHA256_HEX_PATTERN = r"^[0-9a-f]{64}$"
 
@@ -146,6 +145,36 @@ class RunPackageEntity(BaseModel):
             payload=self.payload,
             references=self.references,
         )
+
+
+def package_entity_baseline(entity: PackageEntity) -> str:
+    return entity_content_fingerprint(
+        entity_kind=entity.entity_kind,
+        entity_schema_version=entity.entity_schema_version,
+        scope=entity.scope,
+        payload=entity.payload,
+        references=entity.references,
+    )
+
+
+def package_entity_snapshot(
+    leaf: CanonicalPackageDocument, entity: PackageEntity,
+    source_fingerprint: str, run_local_id: int,
+) -> RunPackageEntity:
+    """Freeze the same identity and source baseline in every Run store."""
+    return RunPackageEntity(
+        run_local_id=run_local_id,
+        source_package_id=leaf.package_id,
+        source_package_version=leaf.source_version,
+        source_package_fingerprint=source_fingerprint,
+        source_entity_id=entity.source_entity_id,
+        entity_kind=entity.entity_kind,
+        entity_schema_version=entity.entity_schema_version,
+        scope=entity.scope,
+        payload=entity.payload,
+        source_baseline_fingerprint=package_entity_baseline(entity),
+        references=entity.references,
+    )
 
 
 class AppliedPackageVersion(BaseModel):

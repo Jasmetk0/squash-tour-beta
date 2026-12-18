@@ -26,7 +26,9 @@ def test_tie_cannot_skip_its_playoff_frontier(monkeypatch, fork, start):
         schema_version='calendar_tournament_edition.v3', edition_id='groups',
         week=authority('other').edition.week, start_slot=1,
         group_configuration=SimpleNamespace(format_kind='groups_knockout')),
-        tournament_fingerprint=None, draw=SimpleNamespace(schedule=SimpleNamespace(
+        # Same-week groups carry no cross-week canonical knockout binding.
+        canonical_binding=None, tournament_fingerprint=None,
+        draw=SimpleNamespace(schedule=SimpleNamespace(
             match_day_count=3, matches=tuple(range(12)))))
     other = authority('other', start=start)
     original = slots.edition_plan

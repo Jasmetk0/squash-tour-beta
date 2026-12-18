@@ -396,3 +396,31 @@ def test_unsorted_disciplinary_zeros_belong_to_one_player_across_seasons(width):
     assert all(row.points == 100 for row in after.rows)
     with pytest.raises(ValueError, match="Future disciplinary zero"):
         calc(clock, w(1, 1), players, facts, zeros=(*zeros, z("c", w(1, 2), zero_id="future")))
+
+
+def test_empty_awards_rows_keep_points_order_and_owner_validation():
+    clock = RunCalendar(52, 1, 2030, 3)
+    snapshot = calc(clock, w(0, 3), players=(p("a"), p("b")))
+    assert len(snapshot.rows) > 1 and all(not row.counted_results for row in snapshot.rows)
+    raw = snapshot.model_dump(mode="json")
+    assert CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw)) == snapshot
+
+    raw["rows"][0]["points"] = 1
+    with pytest.raises(ValidationError, match="points do not equal"):
+        CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw))
+    raw["rows"][0]["points"] = 0
+    raw["rows"][0]["rank"] = 2
+    with pytest.raises(ValidationError, match="positions are not canonical"):
+        CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw))
+    raw["rows"][0]["rank"] = 1
+    raw["rows"][0]["player_id"] = raw["rows"][1]["player_id"]
+    with pytest.raises(ValidationError, match="Duplicate ranked player"):
+        CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw))
+
+    zero = calc(clock, w(0, 3), zeros=(z("a", w(0, 2)),))
+    raw = zero.model_dump(mode="json")
+    row, = (entry for entry in raw["rows"] if entry["disciplinary_zeros"])
+    assert not row["counted_results"] and row["points"] == 0
+    row["disciplinary_zeros"][0]["branch_id"] = "foreign"
+    with pytest.raises(ValidationError, match="ineligible"):
+        CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw))

@@ -7569,6 +7569,23 @@ class SimulationPersistenceRepository:
             native_tour = decode_authenticated_tour(
                 revision.payload, run_id=product_run_id, branch_id=component_branch_id,
             )
+            initial_clock = None
+            if native_tour is None and (
+                ranking is None or ranking.authoritative_transition_state is None
+            ):
+                from beta_engine.infrastructure.db.viewer_initial_clock import (
+                    saved_initial_population_clock,
+                )
+                try:
+                    initial_clock = saved_initial_population_clock(
+                        revision.payload,
+                        run_id=product_run_id,
+                        branch_id=component_branch_id,
+                    )
+                except (TypeError, ValueError, KeyError) as exc:
+                    raise ViewerOfficialRunContextConflictError(
+                        "Saved initial population clock could not be verified"
+                    ) from exc
             context = ViewerOfficialRunContext(
                 product_run_id=container.run_id,
                 product_run_display_name=container.display_name or container.run_id,
@@ -7590,11 +7607,12 @@ class SimulationPersistenceRepository:
                     if native_tour else
                     2000 + public_ordinal // 61
                     if isinstance(public_ordinal, int)
-                    else None
+                    else initial_clock[0] if initial_clock is not None else None
                 ),
                 current_week=(
                     native_tour.week.week if native_tour else
-                    public_ordinal % 61 + 1 if isinstance(public_ordinal, int) else None
+                    public_ordinal % 61 + 1 if isinstance(public_ordinal, int)
+                    else initial_clock[1] if initial_clock is not None else None
                 ),
                 current_event_id=None,
                 current_event_sequence=None,

@@ -76,6 +76,12 @@ class CalendarRankingRow(FrozenInput):
 
     @model_validator(mode="after")
     def validate_local_consistency(self):
+        # A player with no recorded awards or disciplinary zeros still belongs
+        # to the ranking. Check the only non-vacuous row invariant directly.
+        if not self.counted_results and not self.disciplinary_zeros:
+            if self.points != 0:
+                raise ValueError("Calendar ranking row points do not equal counted results")
+            return self
         if self.points != sum(result.points for result in self.counted_results):
             raise ValueError("Calendar ranking row points do not equal counted results")
         if len({result.edition_id for result in self.counted_results}) != len(self.counted_results):
@@ -119,6 +125,8 @@ class CalendarOfficialRankingSnapshot(FrozenInput):
             raise ValueError("Calendar ranking points are not descending")
         all_zero_ids: set[str] = set()
         for row in self.rows:
+            if not row.counted_results and not row.disciplinary_zeros:
+                continue  # Rank/value/order invariants were checked on every row above.
             if len(row.counted_results) > max(0, self.policy.best_n - len(row.disciplinary_zeros)):
                 raise ValueError("Counted results exceed Best N after zeros")
             ordering = tuple(sorted(

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { expectViewerControls } from '../../test/viewerSourceGuard'
 import appSource from '../../App.tsx?raw'
 import { viewerAppRoutePaths } from '../../test/viewerAppRouteSource'
 import viewerRoutesSource from '../../viewer/viewerRoutes.ts?raw'
@@ -9,12 +10,19 @@ import viewerRunPlayersCountriesSource from '../ViewerRunPlayersCountriesPage.ts
 import viewerRunSnapshotsSource from '../ViewerRunSnapshotsPage.tsx?raw'
 import viewerRunTournamentsSource from '../ViewerRunTournamentsPage.tsx?raw'
 
-const completedRunScopedSources = [
-  viewerRunSnapshotsSource,
-  viewerRunPlayersCountriesSource,
-  viewerRunCalendarSource,
-  viewerRunTournamentsSource,
-  viewerRunHistoryFinalsSource
+const completedRunScopedSourceByName = {
+  snapshots: viewerRunSnapshotsSource,
+  playersCountries: viewerRunPlayersCountriesSource,
+  calendar: viewerRunCalendarSource,
+  tournaments: viewerRunTournamentsSource,
+  historyFinals: viewerRunHistoryFinalsSource,
+}
+
+const completedRunScopedSources = Object.values(completedRunScopedSourceByName)
+const directViewerReaders = [
+  'getViewerCountries', 'getViewerFinalsRace', 'getViewerPlayers', 'getViewerRunCalendar',
+  'getViewerTournamentDraw', 'getViewerTournamentEntryField', 'getViewerTournamentHistory',
+  'getViewerTournamentResult', 'getViewerTournamentWildCards', 'listViewerOfficialRankingHistory',
 ]
 
 const expectedRunScopedRoutePatterns = [
@@ -94,10 +102,12 @@ describe('Viewer run-scoped module final source guard', () => {
   })
 
   it('keeps completed run-scoped Viewer sources Viewer-only and read-only', () => {
-    for (const source of completedRunScopedSources) {
+    for (const [name, source] of Object.entries(completedRunScopedSourceByName)) {
       expect(source).not.toContain('/admin')
-      expect(source).not.toContain('<button')
-      expect(source).not.toContain('type="submit"')
+      expectViewerControls(source, name, {
+        readers: [...directViewerReaders, ...(name === 'snapshots' ? ['getRaceSnapshot', 'listRaceSnapshots'] : [])],
+        ...(name === 'playersCountries' ? { forms: true, localFormSubmit: 'submitJump' } : {}),
+      })
       expect(source).not.toMatch(forbiddenMutationCalls)
       expect(source).not.toMatch(forbiddenMutationLabelText)
     }

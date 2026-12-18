@@ -17,6 +17,7 @@ from beta_engine.domain.players.calendar_continuation_match import (
 )
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.configured_qmain import CONFIGURED_SOURCES
 from beta_engine.domain.tournaments.canonical_knockout_topology import (
     CanonicalTournamentTopologyProjection,
     project_canonical_draw_nodes,
@@ -173,8 +174,10 @@ def _project_draw_progress(*, plan, draw, source_season_index, matches, runtime_
     if len({(m.week.ordinal, m.sequence) for m in matches}) != len(matches):
         raise ValueError("Canonical feeder ledger repeats chronological sequence")
     done: dict[str, str] = dict(topology.bye_winners)
+    configured = getattr(getattr(plan, "source", None), "schema_version", None) in CONFIGURED_SOURCES
     terminals = {
-        b.section_id: max(b.nodes, key=lambda n: n.round_number).node_id
+        (b.section_id or "Q1") if configured else b.section_id:
+            max(b.nodes, key=lambda n: n.round_number).node_id
         for b in draw.qualification_brackets
     }
     q_complete = all(mid in done or mid in records for mid in terminals.values())

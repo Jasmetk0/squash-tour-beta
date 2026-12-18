@@ -54,6 +54,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.tournaments.opening_main import public_opening_notices
 from beta_engine.domain.tournaments.prestart_entry import canonical_announcement_week
+from beta_engine.domain.tournaments.configured_qmain import BINDING_SCHEMA, CONFIGURED_BINDINGS, CROSS_BINDING_SCHEMA, PADDED_BINDING_SCHEMA
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding, is_canonical_edition,
     saved_ranked_point_table, validate_ranked_publication_week,
@@ -169,6 +170,15 @@ class CalendarTourPolicy(FrozenInput):
     development: CalendarAnnualDevelopmentPolicy = CalendarAnnualDevelopmentPolicy()
 
 
+class NativeDraftPromotionEvidence(FrozenInput):
+    """Provenance on the existing Edition, not a second authority."""
+    schema_version: Literal["native_edition_draft_promotion.v1"]
+    command_id: str = Field(min_length=1, max_length=100)
+    saved_head: str = Field(min_length=1, max_length=128)
+    draft_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    source_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
 class CalendarEditionAuthority(FrozenInput):
     edition: CalendarTourEdition
     created_command_id: str
@@ -183,6 +193,7 @@ class CalendarEditionAuthority(FrozenInput):
     tournament_fingerprint: str | None = None
     result_confirmed: bool = False
     canonical_binding: NativeCanonicalDrawBinding | None = Field(default=None, exclude_if=lambda v: v is None)
+    draft_promotion: NativeDraftPromotionEvidence | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @property
     def execution_fingerprint(self):
@@ -203,11 +214,27 @@ class CalendarEditionAuthority(FrozenInput):
                 "created_command_id": self.created_command_id,
                 "created_saved_head": self.created_saved_head,
                 **({"canonical_binding": self.canonical_binding.fingerprint} if self.canonical_binding is not None else {}),
+                **({"draft_promotion": self.draft_promotion.model_dump(mode="json")} if self.draft_promotion else {}),
             }
         )
 
     @model_validator(mode="after")
     def validate_sources(self):
+        if self.draft_promotion is not None:
+            if not self.edition.ranked or (
+                self.canonical_binding is not None and self.canonical_binding.schema_version not in (BINDING_SCHEMA, PADDED_BINDING_SCHEMA)
+            ):
+                raise ValueError("A promoted synthetic Q/Main Edition requires its reviewed Ranked configured source")
+            if self.canonical_binding is None and (
+                self.edition.schema_version != "calendar_tournament_edition.v2"
+                or self.created_command_id != self.draft_promotion.command_id
+                or self.created_saved_head != self.draft_promotion.saved_head
+                or self.submissions or self.field is not None or self.draw is not None
+                or self.draw_seed is not None or self.draw_command_id is not None
+                or self.ranking_authority is not None or self.played_saved_head is not None
+                or self.tournament_fingerprint is not None or self.result_confirmed
+            ):
+                raise ValueError("Scheduled Q/Main before public Entry cannot carry sporting results")
         if is_canonical_edition(self):
             binding = self.canonical_binding
             if binding is None or self.draw is None or self.submissions or self.field is not None or self.ranking_authority is not None:
@@ -219,12 +246,19 @@ class CalendarEditionAuthority(FrozenInput):
             if self.edition.ranked != (event.ranking_status == "ranked"):
                 raise ValueError("Canonical Edition ranking status differs from its Saved source")
             if self.edition.ranked:
-                validate_ranked_publication_week(self.edition.week)
-                if self.edition.point_table != saved_ranked_point_table(event):
+                configured = binding.schema_version in CONFIGURED_BINDINGS
+                validate_ranked_publication_week(self.edition.week, configured=configured)
+                if self.edition.point_table != saved_ranked_point_table(
+                    event, synthetic=binding.schema_version == "native_canonical_draw_binding.v2",
+                    configured=configured,
+                ):
                     raise ValueError("Canonical Edition changes its Saved point table")
-            if event.duration_in_season_weeks != 1 or event.start_season_week != event.season_week or event.end_season_week != event.season_week:
-                raise ValueError("Canonical native v4 requires an explicit same-week source; multi-week execution is not yet supported")
-            if (self.edition.name, self.edition.start_slot, self.edition.simulation_seed, self.edition.validity_weeks) != (event.event_name, binding.schedule.first_slot, binding.draw_input.draw_seed, binding.calendar.weeks_per_year):
+            if binding.schema_version == CROSS_BINDING_SCHEMA:
+                if self.edition.week != binding.schedule.main[-1].week:
+                    raise ValueError("Cross-week Edition must name its exact Main completion week")
+            elif event.duration_in_season_weeks != 1 or event.start_season_week != event.season_week or event.end_season_week != event.season_week:
+                raise ValueError("Canonical native v4 requires an explicit same-week source; multi-week execution requires its own version")
+            if (self.edition.name, self.edition.start_slot, self.edition.simulation_seed, self.edition.validity_weeks) != (event.event_name, binding.start_slot, binding.draw_input.draw_seed, binding.calendar.weeks_per_year):
                 raise ValueError("Canonical Edition changes its frozen name/schedule/seed/validity")
             if (self.edition.edition_id, self.edition.main_entrant_count, self.edition.week.calendar,
                 self.edition.week.week, self.created_saved_head, self.played_saved_head,

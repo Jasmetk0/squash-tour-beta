@@ -242,6 +242,7 @@ def _check_fax_pilot_blobs(store, header, *, publication=False):
 def _open_verified_fax_w1_pilot(
     store, run_id, branch_id, expected_head, *, completion=False, publication=False, four=False,
     four_completion=False, four_publication=False, four_w2_first_play=False,
+    four_w2_completion=False,
 ):
     """Replay the actual current pointer from its stage-nine authority, without an anchor."""
     from beta_engine.experiment_gen2.fax_neutral_setup import (
@@ -251,6 +252,7 @@ def _open_verified_fax_w1_pilot(
     from beta_engine.experiment_gen2.l5store import (
         FAX_FOUR_W1_COMPLETION_SAVE,
         FAX_FOUR_W1_PILOT_SAVE,
+        FAX_FOUR_W2_COMPLETION_SAVE,
         FAX_FOUR_W2_FIRST_PLAY_SAVE,
         FAX_FOUR_W2_PUBLICATION_SAVE,
         FAX_SETUP_FOUR_OPENING_FRAME,
@@ -273,11 +275,14 @@ def _open_verified_fax_w1_pilot(
         or (four_completion and not four)
         or (four_publication and not four_completion)
         or (four_w2_first_play and not four_publication)
+        or (four_w2_completion and not four_w2_first_play)
     ):
         raise G2IntegrityError("Mixed experimental FAX run modes are not supported")
 
     def required_kind(sequence):
         if four:
+            if four_w2_completion and sequence > 25:
+                return FAX_FOUR_W2_COMPLETION_SAVE
             if four_w2_first_play and sequence in (24, 25):
                 return FAX_FOUR_W2_FIRST_PLAY_SAVE
             if four_publication and sequence == 23:
@@ -299,7 +304,13 @@ def _open_verified_fax_w1_pilot(
             from beta_engine.experiment_gen2.fax_four_w1_completion import FINAL_SEQUENCE
             from beta_engine.experiment_gen2.fax_four_w1_pilot_policy import FIRST_SLOT_SEQUENCE
 
-            if four_w2_first_play:
+            if four_w2_completion:
+                from beta_engine.experiment_gen2.fax_four_w2_completion import (
+                    FINAL_SEQUENCE as W2_FINAL_SEQUENCE,
+                )
+
+                permitted = 25 <= len(chain) <= W2_FINAL_SEQUENCE
+            elif four_w2_first_play:
                 permitted = len(chain) in (23, 24, 25)
             elif four_publication:
                 permitted = len(chain) in (FINAL_SEQUENCE, FINAL_SEQUENCE + 1)
@@ -332,7 +343,11 @@ def _open_verified_fax_w1_pilot(
         if four:
             from beta_engine.experiment_gen2.fax_four_w1_first_play import FaxFourW1PilotRuntime
 
-            if four_w2_first_play:
+            if four_w2_completion:
+                from beta_engine.experiment_gen2.fax_four_w2_continue import FaxFourW2CompletionRuntime
+
+                runtime_type = FaxFourW2CompletionRuntime
+            elif four_w2_first_play:
                 from beta_engine.experiment_gen2.fax_four_w2_first_play import FaxFourW2FirstSlotRuntime
 
                 runtime_type = FaxFourW2FirstSlotRuntime
@@ -382,7 +397,8 @@ def _open_verified_fax_w1_pilot(
                 raise G2IntegrityError("Experimental W1 Saved header differs from the computed revision")
             rt.replay_check(header, root)
             is_w2_history = kind in (
-                FAX_W2_PUBLICATION_SAVE, FAX_FOUR_W2_PUBLICATION_SAVE, FAX_FOUR_W2_FIRST_PLAY_SAVE,
+                FAX_W2_PUBLICATION_SAVE, FAX_FOUR_W2_PUBLICATION_SAVE,
+                FAX_FOUR_W2_FIRST_PLAY_SAVE, FAX_FOUR_W2_COMPLETION_SAVE,
             )
             _check_fax_pilot_blobs(store, header, publication=is_w2_history)
             audit_checkpoint(store, run_id, rid, root)
@@ -398,6 +414,10 @@ def _open_verified_fax_w1_pilot(
             from beta_engine.experiment_gen2.fax_four_w2_publication import require_published_four_w2
 
             require_published_four_w2(rt, frozen=rt._frozen_four_w2_edition)
+        if four_w2_completion and rt.header["sequence"] == W2_FINAL_SEQUENCE:
+            from beta_engine.experiment_gen2.fax_four_w2_completion import require_complete_four_w2
+
+            require_complete_four_w2(rt, frozen=rt._frozen_four_w2_completion)
         if publication and rt.header["sequence"] == 21:
             from beta_engine.experiment_gen2.fax_w2_publication import (
                 _require_terminal_pair,
@@ -484,6 +504,26 @@ def audit_fax_four_w2_first_slot(store, run_id, branch_id, *, expected_head):
     rt = _open_verified_fax_w1_pilot(
         store, run_id, branch_id, expected_head, four=True,
         four_completion=True, four_publication=True, four_w2_first_play=True,
+    )
+    try:
+        return {
+            "started_at": rt._fax_review_heads[0][0],
+            "head": rt.head_id,
+            "root": rt.head_root,
+            "setup_revisions": 9,
+            "steps": rt.header["sequence"] - 9,
+            "anchor": "not-used",
+        }
+    finally:
+        rt.close()
+
+
+def audit_fax_four_w2_completion(store, run_id, branch_id, *, expected_head):
+    """Independently replay exact four-Edition W2 through WT003 confirmation."""
+    rt = _open_verified_fax_w1_pilot(
+        store, run_id, branch_id, expected_head, four=True,
+        four_completion=True, four_publication=True, four_w2_first_play=True,
+        four_w2_completion=True,
     )
     try:
         return {

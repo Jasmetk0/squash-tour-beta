@@ -454,6 +454,10 @@ jobs:
 
   backend-tests:
     name: Backend PR critical
+    outputs:
+      matrix_receipt: ${{ steps.verify-matrix.outputs.matrix_receipt }}
+      artifact_id: ${{ steps.publish-matrix.outputs.artifact-id }}
+      artifact_digest: ${{ steps.publish-matrix.outputs.artifact-digest }}
     needs: [changes, backend-preflight, focused-backend-contracts, backend-critical-shards]
     if: always() && (needs.changes.result != 'success' || needs.changes.outputs.backend != 'false')
     permissions:
@@ -491,6 +495,7 @@ jobs:
           pattern: pytest-*-attempt-*
           path: ${{ runner.temp }}/matrix
       - name: Verify the exact critical node IDs and completed phases
+        id: verify-matrix
         if: env.CRITICAL_NEEDED == 'true'
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -499,9 +504,11 @@ jobs:
         run: |
           python3 tools/verify_critical_matrix.py "$RUNNER_TEMP/matrix" \
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --checkout "$GITHUB_SHA" \
-            --head "$HEAD_SHA" --base "$BASE_SHA" --partitions "$PARTITIONS"
+            --head "$HEAD_SHA" --base "$BASE_SHA" --partitions "$PARTITIONS" \
+            --github-output "$GITHUB_OUTPUT"
       - *require_current_pr
       - name: Publish per-case outcomes
+        id: publish-matrix
         if: env.CRITICAL_NEEDED == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

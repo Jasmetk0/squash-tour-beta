@@ -6,6 +6,7 @@ import argparse
 from contextlib import closing, contextmanager
 from dataclasses import asdict, dataclass
 import json
+import math
 import os
 from pathlib import Path
 import resource
@@ -186,7 +187,10 @@ def main():
     p.add_argument("--revisions", type=int, required=True)
     p.add_argument("--deadline", type=deadline_arg, required=True)
     p.add_argument("--startup-observer-s", type=int, choices=(90, 120), default=120)
+    p.add_argument("--pause-total-max-s", type=float, help="Positive cumulative clean wait budget for this process")
     a = p.parse_args()
+    if a.pause_total_max_s is not None and (not math.isfinite(a.pause_total_max_s) or a.pause_total_max_s <= 0):
+        p.error("--pause-total-max-s must be positive and finite")
     if not __debug__:
         p.error("Run with assertions enabled")
     a.work.mkdir(mode=0o700, exist_ok=False)
@@ -200,7 +204,7 @@ def main():
                               **fields}, sort_keys=True), file=output, flush=True)
 
         gate = CapacityGate(a.work, memory=2250 * MIB, disk=512 * MIB, deadline=a.deadline, emit=emit,
-                            wait_seconds=180)
+                            wait_seconds=180, total_wait_seconds=a.pause_total_max_s)
         expected = {"head": a.head, "root": a.root, "revisions": a.revisions, "sqlite_sha256": a.sha256,
                     "sqlite_bytes": original.stat().st_size}
         stats_finished = False

@@ -92,3 +92,35 @@ def test_stricter_startup_reserve_does_not_become_repeated_active_floor(tmp_path
     c.require("before_execute", lambda: CLEAN)
     assert [x[0] for x in events][:2] == ["capacity_paused", "capacity_resumed"]
     assert all(x[1]["required_free_bytes"] == 95 for x in events[:2])
+
+
+def test_cumulative_clean_wait_stops_after_multiple_healthy_resumes(tmp_path):
+    events, samples, naps = [], [], []
+    now = [0.0]
+    readings = iter([(5, 100, "mock"), (100, 100, "mock")] * 3)
+
+    def nap(seconds):
+        naps.append(seconds)
+        now[0] += seconds
+
+    c = gate(tmp_path, events, readings, monotonic=lambda: now[0], sleep=nap, total_wait_seconds=12,
+             now=lambda: AT - timedelta(minutes=10) + timedelta(seconds=now[0]))
+    for index in range(3):
+        receipt = {"head": f"saved-{index}", "root": f"root-{index}"}
+
+        def clean(receipt=receipt):
+            samples.append(receipt)
+            return receipt
+
+        if index < 2:
+            c.require("before_execute", clean)
+            now[0] += 6  # Time spent on real Preview/Execute/Save doesn't count as a pause.
+        else:
+            with pytest.raises(AdmissionStopped, match="total_capacity_wait_exhausted"):
+                c.require("before_execute", clean)
+    assert naps == [5, 5, 2]
+    assert [stage for stage, _ in events] == ["capacity_paused", "capacity_resumed"] * 2 + [
+        "capacity_paused", "capacity_stopped"]
+    assert [row["clean"]["head"] for _, row in events] == ["saved-0"] * 2 + ["saved-1"] * 2 + ["saved-2"] * 2
+    assert [row["capacity_wait_total_s"] for _, row in events] == [0, 5, 5, 10, 10, 12]
+    assert [row["head"] for row in samples] == ["saved-0"] * 2 + ["saved-1"] * 2 + ["saved-2"]

@@ -252,6 +252,7 @@ def main():
     parser.add_argument("--startup-min-memory-mib", type=int)
     parser.add_argument("--startup-min-free-mib", type=int)
     parser.add_argument("--pause-max-s", type=float, default=0)
+    parser.add_argument("--pause-total-max-s", type=float, help="Positive cumulative clean wait budget for this process")
     parser.add_argument("--replay-timeout-s", type=int, default=600)
     parser.add_argument("--rolling-dir", type=Path)
     parser.add_argument("--progress", type=Path, required=True)
@@ -259,7 +260,7 @@ def main():
     if not __debug__:
         parser.error("Evidence verification needs Python assertions")
     wants_capacity = any(x is not None for x in (args.deadline, args.min_memory_mib, args.min_free_mib,
-                                                    args.startup_min_memory_mib, args.startup_min_free_mib))
+                                                    args.startup_min_memory_mib, args.startup_min_free_mib, args.pause_total_max_s))
     if ((wants_capacity or args.players == 1000 or args.rolling_dir)
             and not (args.deadline and (args.min_memory_mib or 0) > 0 and (args.min_free_mib or 0) > 0)):
         parser.error("Supply deadline and positive memory/filesystem reserves for a guarded run")
@@ -267,6 +268,8 @@ def main():
             (args.startup_min_memory_mib, args.min_memory_mib or 0),
             (args.startup_min_free_mib, args.min_free_mib or 0))):
         parser.error("Bootstrap reserves cannot be lower than the corresponding active reserves")
+    if args.pause_total_max_s is not None and (not math.isfinite(args.pause_total_max_s) or args.pause_total_max_s <= 0):
+        parser.error("--pause-total-max-s must be positive and finite")
     if not math.isfinite(args.pause_max_s) or args.pause_max_s < 0 or not 1 <= args.replay_timeout_s <= 2400:
         parser.error("Bad diagnostic pause or replay observer deadline")
     with args.progress.open("x", encoding="utf-8") as output:
@@ -284,7 +287,8 @@ def main():
             if args.rolling_dir.stat().st_dev != directory.stat().st_dev:
                 parser.error("Rolling witness and synthetic trial must share the same temporary filesystem")
         gate = CapacityGate(directory, memory=args.min_memory_mib * MIB, disk=args.min_free_mib * MIB,
-                            deadline=args.deadline, emit=emit, wait_seconds=args.pause_max_s) if wants_capacity else None
+                            deadline=args.deadline, emit=emit, wait_seconds=args.pause_max_s,
+                            total_wait_seconds=args.pause_total_max_s) if wants_capacity else None
         stopped = False
         with observe(directory / "career.sqlite") as peaks:
             try:

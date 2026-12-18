@@ -2,6 +2,7 @@
 
 from contextlib import closing
 from datetime import datetime, timezone
+import math
 import os
 from pathlib import Path
 import sys
@@ -52,7 +53,7 @@ class AdmissionStopped(RuntimeError):
 
 
 class CapacityGate:
-    def __init__(self, directory, *, memory, disk, deadline, emit, wait_seconds,
+    def __init__(self, directory, *, memory, disk, deadline, emit, wait_seconds, total_wait_seconds=None,
                  measure=sample_capacity, monotonic=time.monotonic, sleep=time.sleep,
                  now=lambda: datetime.now(timezone.utc)):
         if memory <= 0 or disk <= 0 or wait_seconds < 0 or deadline.utcoffset() is None:
@@ -60,6 +61,9 @@ class CapacityGate:
         self.directory, self.memory, self.disk, self.deadline = directory, memory, disk, deadline
         self.wait_seconds, self.measure, self.now = wait_seconds, measure, now
         self.emit, self.monotonic, self.sleep = emit, monotonic, sleep
+        if total_wait_seconds is not None and (not math.isfinite(total_wait_seconds) or total_wait_seconds <= 0):
+            raise ValueError("Total capacity pause budget must be positive and finite")
+        self.total_wait_seconds, self.waited_seconds = total_wait_seconds, 0.0
         self.announced = False
 
     def require(self, phase, clean_snapshot=lambda: None, *, starting_memory=None, starting_disk=None):
@@ -81,6 +85,25 @@ class CapacityGate:
                         "observed_free_bytes": disk, "required_memory_bytes": required_memory,
                         "required_free_bytes": required_disk, "accounting": basis,
                         "deadline": self.deadline.isoformat()}
+            total_remaining = None
+            if self.total_wait_seconds is not None:
+                pause_elapsed = self.monotonic() - began if paused else 0
+                total_used = self.waited_seconds + pause_elapsed
+                total_remaining = self.total_wait_seconds - total_used
+                evidence.update(capacity_wait_total_s=round(total_used, 3),
+                                capacity_wait_budget_s=self.total_wait_seconds)
+                if reason not in ("deadline_reached", "capacity_unobserved"):
+                    if total_remaining <= 0:
+                        evidence.update(capacity_reason=reason, reason="total_capacity_wait_exhausted")
+                        reason = "total_capacity_wait_exhausted"
+                    elif reason is None and paused:
+                        current = clean_snapshot()
+                        if self.now() >= self.deadline:
+                            evidence["reason"] = reason = "deadline_reached"
+                        elif current != record:
+                            evidence["reason"] = reason = "clean_position_changed_during_capacity_wait"
+                if paused and reason in (None, "total_capacity_wait_exhausted", "clean_position_changed_during_capacity_wait"):
+                    self.waited_seconds = total_used
             if reason is None:
                 if paused:
                     self.emit("capacity_resumed", clean=record, **evidence)
@@ -91,11 +114,13 @@ class CapacityGate:
             if not paused:
                 record = clean_snapshot()
             remaining = self.wait_seconds - (self.monotonic() - began)
-            if reason in ("deadline_reached", "capacity_unobserved") or remaining <= 0:
+            if reason in ("deadline_reached", "capacity_unobserved", "total_capacity_wait_exhausted",
+                          "clean_position_changed_during_capacity_wait") or remaining <= 0:
                 self.emit("capacity_stopped", clean=record, **evidence)
                 raise AdmissionStopped(reason)
             if not paused:
                 self.emit("capacity_paused", clean=record, **evidence)
                 paused = True
             before_deadline = (self.deadline - timestamp).total_seconds()
-            self.sleep(min(5, remaining, before_deadline))
+            self.sleep(min(5, remaining, before_deadline,
+                           total_remaining if total_remaining is not None else remaining))

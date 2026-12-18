@@ -152,3 +152,22 @@ before first Execute, then resumed at the very same signed roots with
 reserves unchanged. The first W52 command's exact retry returned the
 same result before ordinary Save. S2 and independent whole replay are
 still running/pending.
+
+### Optional clean capacity-wait budget (staged)
+
+For a future generated full endurance or W52 resume invocation, add
+`--pause-total-max-s 300` to stop after five minutes **total** spent waiting
+at clean capacity gates, even when brief recoveries reset each gate's own
+`--pause-max-s` / resume wait cap. This applies only to the current process;
+a later explicitly launched resume has its own new budget. Default behavior,
+admission floors, absolute cutoff, readiness timeouts and HTTP timeouts are
+unchanged. Time spent doing useful work does not count against this budget.
+
+When opted in, wait telemetry records cumulative/budget seconds. A recovery
+only admits the next operation if the gate still sees the same clean receipt.
+An exhausted budget emits `capacity_stopped` with
+`reason=total_capacity_wait_exhausted`, then follows the existing clean
+checkpoint/retention path and returns 75. It does not add a gate between
+Execute and Save or interrupt a write. The existing active process is
+unaffected. This bounds accumulated waiting across capacity oscillations; it
+does not invent a new floor, hysteresis or product behavior.

@@ -130,7 +130,10 @@ def test_reviewed_race_deduplicates_winners_and_seeds_only_by_race(plan, race_ev
     assert len(snapshot.rows[0].counted_results) == 15
     assert len(initial.selection.participants) == 8
     selected = initial.selection.participants
-    assert [p.player_id for p in selected] == [*ROSTER[:6], "P12", "P11"]
+    # P04's actual synthetic D03 award lifts his Race total above P01;
+    # selection must not restore the pre-award ordering.
+    assert snapshot.rows[0].player_id == "P04"
+    assert [p.player_id for p in selected] == ["P04", "P01", "P02", "P03", "P05", "P06", "P12", "P11"]
     assert [p.seed for p in selected] == list(range(1, 9))
     assert [p.race_rank for p in selected] == sorted(p.race_rank for p in selected)
     assert next(p for p in selected if p.player_id == "P12").direct_entry_event_ids == (
@@ -208,7 +211,7 @@ def test_fifteen_real_matches_and_exact_single_edition_awards(initial, played):
     )
 
 
-@pytest.mark.parametrize("damage", ["cutoff", "best_n", "category", "missing", "late", "foreign_race"])
+@pytest.mark.parametrize("damage", ["cutoff", "best_n", "category", "missing", "late", "foreign_race", "finals_in_race"])
 def test_reference_selection_rejects_mismatched_frozen_evidence(plan, race_evidence, damage):
     config, snapshot, sources = race_evidence
     if damage == "cutoff":
@@ -225,6 +228,11 @@ def test_reference_selection_rejects_mismatched_frozen_evidence(plan, race_evide
             binding=SimpleNamespace(**{**vars(original.binding), "first_publication_week": at(56)}),
             canonical_result=original.canonical_result,
         ))
+    elif damage == "finals_in_race":
+        first = snapshot.rows[0]
+        bad = first.counted_results[0].model_copy(update={"event_id": plan.reservation.event_id})
+        first = first.model_copy(update={"counted_results": (bad, *first.counted_results[1:])})
+        snapshot = snapshot.model_copy(update={"rows": (first, *snapshot.rows[1:])})
     else:
         snapshot = snapshot.model_copy(update={"branch_id": "foreign"})
     with pytest.raises(ValueError):

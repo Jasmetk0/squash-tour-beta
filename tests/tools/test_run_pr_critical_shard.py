@@ -39,8 +39,10 @@ def test_each_pytest_partition_emits_only_its_original_items():
 def test_measured_cost_balances_modules_and_preserves_every_case():
     modules = Counter({"tests/a.py": 10, "tests/b.py": 1, "tests/c.py": 1, "tests/d.py": 1})
     measured = {"tests/a.py": (10, 0.1), "tests/b.py": (1, 8.0), "tests/c.py": (1, 7.0)}
-    plan = assign_modules(modules, 2, measured=measured)
+    loads = []
+    plan = assign_modules(modules, 2, measured=measured, estimated_loads=loads)
     assert plan == ({"tests/b.py", "tests/a.py"}, {"tests/c.py", "tests/d.py"})
+    assert loads == pytest.approx([8.1, 8.0])
     assert set().union(*plan) == set(modules)
     assert sum(map(len, plan)) == len(modules)
 
@@ -62,8 +64,11 @@ def test_measured_session_seeds_share_a_runner_without_combining_unrelated_modul
     assert groups["prepared_slots"] == set()
     modules = Counter("abcdxy")
     measured = {path: (1, 80 if path in "abcd" else 190) for path in modules}
-    plan = assign_modules(modules, 3, measured=measured, consumers=groups)
+    loads = []
+    plan = assign_modules(modules, 3, measured=measured, consumers=groups, estimated_loads=loads)
     assert plan == (set("abcd"), {"x"}, {"y"})
+    from tools.run_pr_critical_shard import SHARED_SETUP_SECONDS
+    assert loads == pytest.approx([320 - 3 * SHARED_SETUP_SECONDS["storage_fault_seed"], 190, 190])
     assert plan == assign_modules(
         Counter("yxdcba"), 3, measured=measured, consumers=shared_consumers(reversed(items)),
     )

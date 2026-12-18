@@ -346,6 +346,9 @@ class PytestTelemetry:
         self.started = perf_counter()
         self.collection_seconds = None
         self.selected = None
+        self.selected_nodeids = ()
+        self.active_node = None
+        self.shared_seed_setups = []
         self.first_failure_seconds = None
         self.phase_seconds = defaultdict(float)
         self.node_seconds = defaultdict(float)
@@ -392,13 +395,18 @@ class PytestTelemetry:
                 require_seed(item.nodeid, item.fixturenames)
         nodes = [item.nodeid for item in session.items]
         self.selected = len(nodes)
+        self.selected_nodeids = tuple(nodes)
         self.event("selection", node_ids=nodes)
 
     def pytest_runtest_logstart(self, nodeid, location):
+        self.active_node = nodeid
         # A later test could restore a leak before the final check. Stop
         # before running it with a different engine or storage selection.
         if self.identity and settings_digest() != self.identity["settings_sha256"]:
             raise ValueError("Critical test environment changed between cases")
+
+    def pytest_runtest_logfinish(self, nodeid, location):
+        self.active_node = None
 
     def pytest_runtest_logreport(self, report):
         # pytest creates the outer report first, then labels unittest subtests
@@ -444,6 +452,13 @@ class PytestTelemetry:
             name = f"{source}::{fixturedef.argname}"
             self.fixture_seconds[name] += seconds
             self.fixture_invocations[name] += 1
+            if (fixturedef.scope == "session"
+                    and fixturedef.argname in {"prepared_slots", "storage_fault_seed"}):
+                # The session itself has no case node ID, so retain the active
+                # test at fixture setup. This is diagnostic cost attribution only.
+                self.shared_seed_setups.append({
+                    "fixture": name, "case_id": self.active_node, "seconds": seconds,
+                })
             self.event(
                 "fixture_setup", fixture=name, scope=fixturedef.scope,
                 owner_node_id=request.node.nodeid, seconds=seconds,
@@ -468,7 +483,8 @@ class PytestTelemetry:
             finally:
                 planner = plugins[0] if plugins else None
                 self.write_summary(result, getattr(planner, "partition_counts", None),
-                                   getattr(planner, "partition_node_sha256", None))
+                                   getattr(planner, "partition_node_sha256", None),
+                                   getattr(planner, "partition_estimated_seconds", None))
 
     def check_collection_reference(self, directory):
         if self.audit or self.identity is None:
@@ -513,7 +529,18 @@ class PytestTelemetry:
                 or (self.identity and os.environ.get("ImageVersion") != self.runner_image)):
             raise ValueError("Critical test environment changed during pytest")
 
-    def write_summary(self, result, plan, partition_digests):
+    def module_measurements(self):
+        # Counts describe the actual selection and completed teardowns. Phase
+        # durations include setup/call/teardown, not subtest double-counts.
+        selected = Counter(node.split("::", 1)[0] for node in self.selected_nodeids)
+        completed = Counter(node.split("::", 1)[0] for node in self.torn_down)
+        seconds = defaultdict(float)
+        for node, elapsed in self.node_seconds.items():
+            seconds[node.split("::", 1)[0]] += elapsed
+        return {module: [selected[module], completed[module], seconds[module]]
+                for module in sorted(selected.keys() | completed.keys() | seconds.keys())}
+
+    def write_summary(self, result, plan, partition_digests, partition_estimates=None):
         elapsed = self.elapsed()
         metadata = {
             field.removeprefix("GITHUB_").lower(): os.environ.get(field)
@@ -535,6 +562,9 @@ class PytestTelemetry:
             "partition": None if self.audit else self.partition,
             "partitions": self.partitions,
             "partition_counts": plan,
+            "partition_estimated_seconds": partition_estimates,
+            "module_measurements": self.module_measurements(),
+            "shared_seed_setups": self.shared_seed_setups,
             **({"partition_node_sha256": partition_digests} if self.identity else {}),
             **({"kernel_cohort_receipt": self.kernel_cohort_receipt}
                if self.kernel_cohort_receipt is not None else {}),

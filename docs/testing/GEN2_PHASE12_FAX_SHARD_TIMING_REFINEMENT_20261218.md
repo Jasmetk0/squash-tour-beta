@@ -1,0 +1,27 @@
+# Phase 12 — FAX shard timing refinement (partial, 2026-12-18)
+
+Baseline: [#2269 Fast CI run 50364748188](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50364748188), head `958775f6e8b420e437a570ceda7aa2d2c7b5b88e`. Preflight selected exactly 5,889 cases, including 68 added FAX regressions. 11 shards completed successfully, 5,144 selected cases. Shards 4 and 7 (745 cases) rejected before pytest: runner image 20261129.15.1 versus 20261214.36.1, with different platform, Python native libraries and C++ tools. Schema 5 correctly rejected non-kernel drift. All 11 successful shards matched the collection host; no live cross-kernel witness yet. Only failed jobs were retried once. Other success/skipped gates do not establish full FAX reference acceptance.
+
+| Shard | Cases | Test process wall (s) |
+| ---: | ---: | ---: |
+| 0 | 297 | 927 |
+| 1 | 391 | 861 |
+| 2 | 385 | 1220 |
+| 3 | 348 | 1016 |
+| 5 | 508 | 937 |
+| 6 | 724 | 868 |
+| 8 | 393 | 1068 |
+| 9 | 407 | 703 |
+| 10 | 597 | 772 |
+| 11 | 465 | 939 |
+| 12 | 629 | 1009 |
+
+Successful shard wall range 703–1,220 s. The observed max is not yet a full-matrix result. Most expensive single case remains the legacy FIFA Earth fork (780 s in shard 0); shard 2 combines storage-fault recovery plus other modules and has the longest observed elapsed time. The previous timing estimate was not accurate enough.
+
+## Recalibration
+
+- Parsed all 5,144 successful verbose result IDs, including separately printed stdout/terminal statuses. Independently computed SHA-256 of exactly ordered JSON case IDs using the same canonical ASCII encoding; all 11 match their audited partition digests. Timestamp intervals sum within 0.66 s of each reported phase total. These are elapsed approximations, not exact per-module phase measurements.
+- Update 535 complete modules (13 newly measured). Retain prior estimates for the 95 earlier modules lacking complete observation, including the closure module fallback. Keep W80 closure case weight and update W52 from its exact measured top-test phase duration. No selection, proof, test body or fixture lifetime changes.
+- For the seven known shared fixture consumers, top fixtures show exactly one setup on each observed relevant shard. Normalize standalone estimates by subtracting the first owner's observed setup, then adding the median setup to every consumer. Median prepared_slots 47.717 s (2 samples), storage_fault_seed 54.270 s (1 sample). The current allocator still discounts repeated setup for appropriately sized groups. Shared attribution is a placement model derived from existing seed contract and observed ordering; rerun exact calibration after all 13 pass.
+- Add advisory telemetry: per-module selected/completed counts and exact total test-phase seconds; per-partition forecast and two reviewed shared seed setup costs with active test ID. This is not a new acceptance proof, and cannot waive any CI failure.
+- Validate the new planner using a single collect-only diagnostic and focused controls before any next full matrix. Report projected times separately from measured wall. Retain the prior matrix's exact head and avoid restarting running shards. No merge or product change.

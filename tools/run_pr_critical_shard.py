@@ -77,12 +77,12 @@ MODULE_SECONDS = {
 }
 
 
-# Runs 49136437274 and 49137787578 were measured before the storage seed
-# became session-scoped. Each contributing module paid for one setup then.
+# Qualified run 50364748188 attempt 1: median observed session seed setup.
+# Recalibrated module costs are normalized to one standalone setup per consumer.
 # Estimates only affect placement. Pytest owns fixture lifetime and isolation.
 SHARED_SETUP_SECONDS = {
-    "prepared_slots": 41.855,
-    "storage_fault_seed": 42.441,
+    "prepared_slots": 47.717,
+    "storage_fault_seed": 54.27,
 }
 
 
@@ -149,6 +149,7 @@ def assign_modules(
     *,
     measured: dict[str, tuple[int, float]] | None = None,
     consumers: dict[str, set[str]] | None = None,
+    estimated_loads: list[float] | None = None,
 ) -> tuple[set[str], ...]:
     """Place whole modules or explicitly reviewed case units, largest estimated cost first."""
     if partitions < 1:
@@ -170,6 +171,8 @@ def assign_modules(
         target = min(range(partitions), key=lambda index: (load[index], index))
         allocated[target].update(modules)
         load[target] += seconds
+    if estimated_loads is not None:
+        estimated_loads[:] = load
     return allocated
 
 
@@ -185,6 +188,7 @@ class CriticalPartition:
         self.selection_size = None
         self.partition_counts: list[int] = []
         self.partition_node_sha256: list[str] = []
+        self.partition_estimated_seconds: list[float] = []
         self.expected_plan = None
 
     def require_collection_plan(self, counts, digests):
@@ -196,7 +200,8 @@ class CriticalPartition:
         units = placement_units(session.items, self.measured)
         modules = Counter(units[item.nodeid] for item in session.items)
         consumers = shared_consumers(session.items) if self.measured is not None else None
-        allocation = assign_modules(modules, self.partitions, measured=self.measured, consumers=consumers)
+        allocation = assign_modules(modules, self.partitions, measured=self.measured, consumers=consumers,
+                                    estimated_loads=self.partition_estimated_seconds)
         totals = [sum(modules[module] for module in group) for group in allocation]
         if sum(totals) != len(session.items) or set().union(*allocation) != set(modules):
             raise RuntimeError("The partition plan does not cover the critical selection")

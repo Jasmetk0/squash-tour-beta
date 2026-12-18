@@ -22,12 +22,17 @@ import pytest
 def shared():
     yield 42
 
+@pytest.fixture(scope="session")
+def prepared_slots():
+    return "seed"
+
 @pytest.fixture
 def broken():
     pytest.fail("fixture failed")
 
 @pytest.mark.parametrize("expected", [42, 0])
-def test_value(shared, expected):
+def test_value(shared, prepared_slots, expected):
+    assert prepared_slots == 'seed'
     assert shared == expected
 
 def test_setup_error(broken):
@@ -74,12 +79,21 @@ sys.exit(PytestTelemetry(Path("out"), partition=1, partitions=5, audit=audit).ru
         assert len(events) == 1
         assert summary["partition"] is None
         assert summary["time_to_first_failure_seconds"] is None
+        assert summary["module_measurements"] == {"test_sample.py": [3, 0, 0]}
+        assert summary["shared_seed_setups"] == []
         return
 
     assert summary["partition"] == 1
     assert summary["cases_with_teardown_report"] == 3
     assert 0 < summary["time_to_first_failure_seconds"] <= summary["test_process_wall_seconds"]
     check_failed_execution(events)
+    selected, completed, seconds = summary["module_measurements"]["test_sample.py"]
+    assert (selected, completed) == (3, 3)
+    assert seconds == pytest.approx(sum(summary["phase_seconds"].values()))
+    seed, = summary["shared_seed_setups"]
+    assert seed["fixture"].endswith("::prepared_slots")
+    assert seed["case_id"] == "test_sample.py::test_value[42]"
+    assert seed["seconds"] >= 0
 
 
 def check_failed_execution(events):

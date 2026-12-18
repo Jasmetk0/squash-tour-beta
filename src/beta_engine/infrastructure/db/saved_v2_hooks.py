@@ -97,7 +97,14 @@ def _drop_pooled_snapshot(_dbapi_connection, record, *_args):
     store.bump_snapshot(state)
 
 
-for _name in ("reset", "checkin", "close", "invalidate", "soft_invalidate", "detach"):
+@event.listens_for(Pool, "reset")
+def _reset_pooled_snapshot(dbapi_connection, record, _reset_state):
+    # SQLAlchemy 2 supplies PoolResetState. Keep using the same invalidation
+    # for every reset, including terminate-only or rolled-back transactions.
+    _drop_pooled_snapshot(dbapi_connection, record)
+
+
+for _name in ("checkin", "close", "invalidate", "soft_invalidate", "detach"):
     event.listen(Pool, _name, _drop_pooled_snapshot)
 
 

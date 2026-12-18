@@ -32,6 +32,7 @@ jobs:
       browser_career: ${{ steps.scope.outputs.browser_career }}
       browser_archive: ${{ steps.scope.outputs.browser_archive }}
       browser_follow: ${{ steps.scope.outputs.browser_follow }}
+      browser_managed_viewer: ${{ steps.scope.outputs.browser_managed_viewer }}
       paths_complete: ${{ steps.scope.outputs.paths_complete }}
       paths_classified: ${{ steps.scope.outputs.paths_classified }}
     steps:
@@ -75,6 +76,26 @@ jobs:
               - '.github/actions/verify-browser-merge/action.yml'
               - '.github/workflows/claude-native-readers-acceptance.yml'
               - 'scripts/follow_alerts_browser_acceptance.py'
+            # Native Viewer is an additional exact owner, not a backend exemption.
+            browser_managed_viewer:
+              - 'src/beta_engine/api/gen2_managed_admin.py'
+              - 'src/beta_engine/api/gen2_managed_viewer*.py'
+              - 'src/beta_engine/api/gen2_managed_entry_history.py'
+              - 'src/beta_engine/api/gen2_saved_entries.py'
+              - 'src/beta_engine/application/viewer_people_read_model.py'
+              - 'tests/api/test_gen2_managed_viewer_entries.py'
+              - 'tests/api/test_gen2_managed_saved_entries.py'
+              - 'tests/support/gen2_managed.py'
+              - 'web/src/pages/gen2/ManagedViewerEntries*'
+              - 'web/src/pages/gen2/managedViewerRoute.ts'
+              - 'web/scripts/gen2-managed-viewer-entries-browser.mjs'
+              - 'web/scripts/gen2-managed-ranking-continuation-browser.mjs'
+              - 'web/scripts/phase6-chrome.mjs'
+              - 'web/package.json'
+              - 'web/package-lock.json'
+              - '.github/requirements/fast-ci-linux.lock.txt'
+              - '.github/workflows/gen2-managed-viewer-browser.yml'
+              - '.github/actions/verify-browser-merge/action.yml'
             outside_critical:
               # Docs also contains executable diagnostics and data. A non-Markdown
               # file with no explicit owner must take the broad fallback.
@@ -242,7 +263,7 @@ jobs:
           keys = ("backend", "backend_core", "python_environment", "world_package_security",
                   "earth_realism", "earth_data", "fifa_calibration", "frontend", "docs_only")
           browser = ("browser_boundary", "browser_replay", "browser_entry", "browser_career",
-                     "browser_archive", "browser_follow")
+                     "browser_archive", "browser_follow", "browser_managed_viewer")
           selected = {key: filters.get(key) for key in (*keys, *browser)}
           if any(value not in ("true", "false") for value in selected.values()):
               raise SystemExit("Missing or invalid Fast CI path filter result")
@@ -763,6 +784,7 @@ jobs:
               "prealpha-full-simulation-boundary-targets-browser.yml": 385328447,
               "prealpha-saved-player-replay-browser.yml": 381113573,
               "edition-entry-timing.yml": 402609139, native_readers: 417659577,
+              "gen2-managed-viewer-browser.yml": 459068717,
           }
           browser_owners = {
               "browser_boundary": (
@@ -779,6 +801,12 @@ jobs:
                   "edition-entry-timing.yml", "Entry timing / real Chromium CS EN Save restart",
                   "Actual server Preview, lost Confirm reply, exact retry, explicit Save and physical reopen",
                   "edition-entry-timing-browser",
+              ),
+              "browser_managed_viewer": (
+                  "gen2-managed-viewer-browser.yml",
+                  "Native L5 / Saved lineage and real Chromium",
+                  "Saved lineage, restart, Restore, exact public player and language in real Chromium",
+                  "gen2-managed-viewer-evidence-{owner_id}",
               ),
               **{name: (native_readers, f"Native readers / real Chromium / {script}", native_step,
                          "native-reader-" + script + "-{owner_id}")

@@ -17,6 +17,7 @@ from tools.pytest_telemetry import (
 from tools.verify_critical_matrix import (
     COUNTRY_HISTORY,
     HOST_COMPONENTS,
+    PLAN_SCHEMA,
     MIN_CRITICAL,
     PLANNED_SKIPS,
     REQUIRED_CRITICAL,
@@ -28,6 +29,9 @@ from tools.verify_critical_matrix import (
     check_plan,
     critical_witness,
     decode_record,
+    environment,
+    main,
+    ordered_node_digest,
     read_events,
     verify,
     verify_collection_reference,
@@ -75,8 +79,10 @@ class Reports:
 
     def __init__(self, root, roster=REQUIRED_CRITICAL):
         self.root = root
-        api_count = sum(node.startswith("tests/api/") for node in roster)
-        self.counts = [api_count, len(roster) - api_count]
+        api = sorted(node for node in roster if node.startswith("tests/api/"))
+        other = sorted(set(roster) - set(api))
+        self.counts = [len(api), len(other)]
+        self.digests = [ordered_node_digest(api), ordered_node_digest(other)]
 
     def write(self, partition, nodes, attempt=1):
         audit = partition is None
@@ -84,10 +90,10 @@ class Reports:
         path = self.root / f"pytest-{label}-attempt-{attempt}"
         path.mkdir()
         summary = {
-            "schema_version": 3, "pr_head_sha": HEAD, "exit_code": 0,
+            "schema_version": PLAN_SCHEMA, "pr_head_sha": HEAD, "exit_code": 0,
             "mode": "collection" if audit else "execution", "partition": partition,
             "partitions": 2, "selected_cases": len(nodes), "time_to_first_failure_seconds": None,
-            "partition_counts": self.counts,
+            "partition_counts": self.counts, "partition_node_sha256": self.digests,
             "cases_with_teardown_report": 0 if audit else len(nodes),
             "ci": {"sha": PROOF.checkout, "run_id": RUN, "run_attempt": str(attempt),
                    "event_name": "pull_request", "workflow": "Fast CI",
@@ -296,6 +302,7 @@ def test_a_split_module_with_all_original_nodes_is_rejected(matrix):
     for path in (*inputs, root / "pytest-collection-attempt-1"):
         summary, rows = load(path)
         summary["partition_counts"] = counts
+        summary["partition_node_sha256"] = [ordered_node_digest(nodes) for nodes in parts.values()]
         if path in inputs:
             nodes = parts[path]
             summary["cases_with_teardown_report"] = summary["selected_cases"] = len(nodes)
@@ -313,7 +320,8 @@ def test_a_split_module_with_all_original_nodes_is_rejected(matrix):
     ("identity", "settings_sha256", "0" * 64), ("identity", "sqlite", "3.41.0"),
     ("identity", "optimization", 1), ("identity", "implementation", "PyPy"),
     (None, "pr_head_sha", PROOF.base), (None, "schema_version", 1),
-    (None, "schema_version", 2), (None, "partition", True),
+    (None, "schema_version", 2), (None, "schema_version", 3), (None, "partition", True),
+    (None, "partition_node_sha256", [None, None]), (None, "partition_node_sha256", ["b" * 64, "d" * 64]),
     (None, "exit_code", False), (None, "python", "3.11.17"), (None, "pytest", "8.0.0"),
     (None, "runner_image", None), (None, "runner_image", "different"), (None, "os", "Windows"),
     (None, "arch", "aarch64"), (None, "events_sha256", "0" * 64), (None, "phase_outcomes", {}),
@@ -336,10 +344,13 @@ def qualify(matrix, **kwargs):
 
 
 def test_shard_qualifies_against_retained_collection_on_partial_retry(matrix):
-    assert qualify(matrix) == "pytest-collection-attempt-1"
+    reference = qualify(matrix)
+    assert reference.name == "pytest-collection-attempt-1"
+    assert reference.counts == tuple(Reports(matrix.parent).counts)
+    assert reference.digests == tuple(Reports(matrix.parent).digests)
     current, _ = load(matrix)
     current["runner_image"] = "20261214.36.1"
-    assert qualify(matrix, current=current) == "pytest-collection-attempt-1"
+    assert qualify(matrix, current=current) == reference
 
 
 @pytest.mark.parametrize("component", HOST_COMPONENTS)
@@ -408,12 +419,13 @@ def test_same_image_cannot_hide_host_drift_or_incomplete_qualification(matrix, d
         run_matrix(matrix.parent)
 
 
-def test_archived_v2_keeps_exact_image_and_cannot_satisfy_live_v3(matrix):
+def test_archived_v2_keeps_exact_image_and_cannot_satisfy_live_v4(matrix):
     legacy = Proof(PROOF.base, PROOF.checkout, PROOF.attempt, PROOF.lock, schema_version=2)
     for path in matrix.parent.glob("pytest-*-attempt-*"):
         summary, rows = load(path)
         summary["schema_version"] = 2
         del summary["identity"]["host"]
+        del summary["partition_node_sha256"]
         write_trace(path, summary, rows)
     assert set(CriticalRun(RUN, HEAD, legacy).verify(matrix.parent, [0, 1])) == REQUIRED_CRITICAL
     with pytest.raises(ValueError, match="schema_version"):
@@ -521,3 +533,107 @@ def test_a_boolean_cannot_stand_in_for_one_pass(tmp_path):
 def test_non_integer_or_out_of_bounds_partition_cannot_select_another_count(invalid):
     with pytest.raises(ValueError, match="outside its reported partition plan"):
         check_plan({"partitions": 2, "partition_counts": [1, 1]}, invalid, 1)
+
+
+@pytest.mark.parametrize("damage", ["none", "missing-latest-phases", "missing-collection", "audit-only"])
+def test_backend_receipt_requires_complete_verified_execution(matrix, monkeypatch, damage):
+    root = matrix.parent
+    output = root / "github-output"
+    monkeypatch.setattr("tools.verify_critical_matrix.checkout_proof", lambda *args: PROOF)
+    args = [
+        str(root), "--run", RUN, "--head", HEAD, "--base", PROOF.base,
+        "--checkout", PROOF.checkout, "--attempt", str(PROOF.attempt),
+        "--github-output", str(output),
+    ]
+    if damage == "audit-only":
+        with pytest.raises(SystemExit) as error:
+            main(args + ["--audit-only"])
+        assert error.value.code == 2
+    else:
+        args += ["--partitions", "[0,1]"]
+        if damage == "missing-latest-phases":
+            (matrix / "events.jsonl").unlink()
+            # Attempt 1 is complete, but cannot cover up a damaged latest attempt.
+            with pytest.raises(FileNotFoundError):
+                main(args)
+        elif damage == "missing-collection":
+            (root / "pytest-collection-attempt-1").rename(root / "absent-collection")
+            with pytest.raises(ValueError, match="Missing telemetry"):
+                main(args)
+        else:
+            main(args)
+            digest = sha256((root / "results.json").read_bytes()).hexdigest()
+            assert output.read_text() == (
+                f"matrix_receipt={RUN}:{PROOF.attempt}:{PROOF.checkout}:{HEAD}:{PROOF.base}:{digest}\n"
+            )
+            return
+    assert not output.exists()
+    assert not (root / "results.json").exists()
+
+
+def test_verified_matrix_without_published_results_cannot_emit_receipt(matrix, monkeypatch):
+    """Both the owner proof and the newer receipt need the same outcomes bytes."""
+    root = matrix.parent
+    blocked = root / "results.json"
+    blocked.mkdir()
+    output = root / "github-output"
+    output.write_text("unrelated=keep\n", encoding="utf-8")
+    monkeypatch.setattr("tools.verify_critical_matrix.checkout_proof", lambda *args: PROOF)
+    args = [
+        str(root), "--run", RUN, "--head", HEAD, "--base", PROOF.base,
+        "--checkout", PROOF.checkout, "--attempt", str(PROOF.attempt),
+        "--github-output", str(output), "--partitions", "[0,1]",
+    ]
+    # The complete owner's execution matrix itself is accepted. A failed
+    # publication is a different failure and must not emit receipt evidence.
+    assert set(run_matrix(root)) == REQUIRED_CRITICAL
+    with pytest.raises(IsADirectoryError):
+        main(args)
+    assert blocked.is_dir()
+    assert output.read_text(encoding="utf-8") == "unrelated=keep\n"
+
+
+def test_same_size_whole_module_swap_cannot_pass_as_audited_shards(tmp_path, monkeypatch):
+    nodes = REQUIRED_CRITICAL | {"tests/api/partition_a.py::test_a", "tests/domain/partition_b.py::test_b"}
+    monkeypatch.setattr("tools.verify_critical_matrix.MIN_CRITICAL", len(nodes))
+    monkeypatch.setattr("tools.verify_critical_matrix.critical_witness", lambda: nodes)
+    roster = sorted(nodes)
+    api = [node for node in roster if node.startswith("tests/api/")]
+    other = [node for node in roster if node not in api]
+    output = Reports(tmp_path, roster)
+    output.write(None, roster)
+    output.write(0, sorted((set(api) - {"tests/api/partition_a.py::test_a"}) | {"tests/domain/partition_b.py::test_b"}))
+    output.write(1, sorted((set(other) - {"tests/domain/partition_b.py::test_b"}) | {"tests/api/partition_a.py::test_a"}))
+    with pytest.raises(ValueError, match="ordered partition digest"):
+        run_matrix(tmp_path)
+
+
+def test_archived_v3_has_host_proof_but_cannot_satisfy_live_v4(matrix):
+    legacy = Proof(PROOF.base, PROOF.checkout, PROOF.attempt, PROOF.lock, schema_version=3)
+    for path in matrix.parent.glob("pytest-*-attempt-*"):
+        summary, rows = load(path)
+        summary["schema_version"] = 3
+        del summary["partition_node_sha256"]
+        write_trace(path, summary, rows)
+    assert set(CriticalRun(RUN, HEAD, legacy).verify(matrix.parent, [0, 1])) == REQUIRED_CRITICAL
+    with pytest.raises(ValueError, match="schema_version"):
+        run_matrix(matrix.parent)
+    current, _ = load(matrix)
+    with pytest.raises(ValueError, match="live schema-4"):
+        verify_collection_reference(matrix.parent, CriticalRun(RUN, HEAD, legacy), current, 1, 2)
+
+
+@pytest.mark.parametrize("image", [
+    "unknown", " ", "20261129.15", "20261129.15.1\n", "20261129.１５.1",
+    "20261131.15.1", "20260229.1.1", "20261129.-1.1", "20261129..1",
+])
+def test_unanimous_invalid_runner_image_fails_live_v4_preflight_and_aggregate(matrix, image):
+    for path in matrix.parent.glob("pytest-*-attempt-*"):
+        summary, rows = load(path)
+        summary["runner_image"] = image
+        write_trace(path, summary, rows)
+    collection, _ = load(matrix.parent / "pytest-collection-attempt-1")
+    with pytest.raises(ValueError, match="runner image"):
+        environment(collection)
+    with pytest.raises(ValueError, match="runner image"):
+        run_matrix(matrix.parent)

@@ -54,3 +54,14 @@ SHA `3966ce333580215ddf09e9ed4bfa59d8129adf3b5e1869ef1ddfe6cab0b16ede`,
 with exit 0. The original W18 input is unchanged. An independent full audit
 from genesis has started on a new disposable copy and is not yet credited
 here. This does not certify FAX/ATP, Windows, or a production rollout.
+
+### Independent full two-season audit passed (03:43 Prague)
+
+Another process replayed the exact two-season S3 W1 checkpoint from the
+initial synthetic creation, **345 of 345 native commands verified**, no
+checkpoint anchor. The head, root, physical SHA and 346 revision count
+matched; source and replay copy were unmodified. Audit process wall time
+698.491 s, distinct from the game-driving and cold-opening times. The
+synthetic tests still do not grant release, FAX/ATP authenticity or a
+Windows performance guarantee. A separate Restore on a disposable copy
+is an additional witness, not included in these 345 commands.

@@ -506,10 +506,49 @@ def ordered_subset(raw, audit, path):
     return nodes
 
 
+def require_environment_match(reference, current, label):
+    check_fields(current, {"schema_version": reference["schema_version"]})
+    expected, actual = environment(reference), environment(current)
+    if expected != actual:
+        fields = ("python", "pytest", "sqlite", "installed", "settings")
+        fields += ("runner_image",) if reference["schema_version"] == 2 else tuple(
+            f"host.{name}" for name in HOST_COMPONENTS
+        )
+        changed = [name for name, a, b in zip(fields, expected, actual, strict=True) if a != b]
+        # Only reviewed component labels; never raw environment or runner paths.
+        raise ValueError(f"Different execution environment for {label}: {', '.join(changed)}")
+
+
 def compare_run(summary, shard, path):
     check_fields(shard, {"partition_counts": summary["partition_counts"]})
-    if environment(summary) != environment(shard):
-        raise ValueError(f"Different execution environment for {path.name}")
+    require_environment_match(summary, shard, path.name)
+
+
+def verify_collection_reference(directory, source, current, partition, partitions):
+    """Reject an incompatible live shard before importing/collecting its tests.
+
+    Use the latest collection receipt from this exact run, including a retained
+    successful preflight on partial retries. A corrupt/newer receipt must never
+    fall back to an older success. Aggregation still independently checks all
+    complete execution receipts and the collection.
+    """
+    proof = source.proof
+    if proof is None or proof.schema_version != 3:
+        raise ValueError("A live schema-3 collection reference is required")
+    check_fields(current, {"schema_version": 3, "os": "Linux", "arch": "x86_64"})
+    check_fields(current["identity"], {
+        "checkout_sha": proof.checkout, "pr_base_sha": proof.base, "lock_sha256": proof.lock,
+        "implementation": "CPython", "optimization": 0,
+    })
+    path = latest(directory, "collection")
+    _, _, reference = source.read_artifact(path, None)
+    check_fields(reference, {"partitions": partitions})
+    if not valid_count(partitions) or not valid_count(partition):
+        raise ValueError("Invalid live partition plan")
+    if planned_count(reference["partition_counts"], partition) == 0:
+        raise ValueError("Unplanned empty critical partition")
+    require_environment_match(reference, current, f"shard-{partition} before pytest")
+    return path.name
 
 
 def check_whole_modules(nodes, modules, path):

@@ -22,6 +22,7 @@ from beta_engine.domain.players.turn_pro_perception import (
 )
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
+from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 from beta_engine.domain.simulation_slots import (
     CanonicalMatchInputProjectionPolicy,
     project_player,
@@ -42,7 +43,6 @@ from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecision
 from beta_engine.experiment_gen2 import native_pre_draw_withdrawal as withdrawals
 from beta_engine.experiment_gen2 import native_qmain
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
-from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 
 KIND = "native_qmain_auto_edition.v1"
 SCHEMA = "native_qmain_auto_entry.v1"

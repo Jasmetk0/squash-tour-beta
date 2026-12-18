@@ -35,17 +35,17 @@ from beta_engine.domain.tournaments.prestart_entry import (
     confirmed_binding,
 )
 from beta_engine.domain.tournaments.prestart_participation import participation_index
-from beta_engine.domain.tournaments.wild_card_authority import (
-    TournamentWildCardAuthorityBuilder,
-)
-from beta_engine.infrastructure.db.application_validation_slots import (
+from beta_engine.domain.tournaments.saved_application_validation_slots import (
     load_saved_application_validation_slots,
 )
-from beta_engine.infrastructure.db.run_entry_decision_slots import (
+from beta_engine.domain.tournaments.saved_run_entry_decision_slots import (
     load_saved_run_entry_decision_slots,
 )
-from beta_engine.infrastructure.db.tournament_application_submissions import (
+from beta_engine.domain.tournaments.saved_tournament_application_submissions import (
     load_saved_application_submissions,
+)
+from beta_engine.domain.tournaments.wild_card_authority import (
+    TournamentWildCardAuthorityBuilder,
 )
 
 DRAWS = "fax-opening-draws-v1"

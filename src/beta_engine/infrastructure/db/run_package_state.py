@@ -5,9 +5,11 @@ from __future__ import annotations
 from sqlalchemy.orm import Session
 
 from beta_engine.domain.run_packages import RunPackageState
+from beta_engine.domain.saved_run_package_component import (
+    RUN_PACKAGE_COMPONENT_KEY,
+    load_saved_run_package_state,
+)
 from beta_engine.infrastructure.db.models import RunPackageStateModel
-
-RUN_PACKAGE_COMPONENT_KEY = "run_package_state"
 
 
 def get_run_package_state(
@@ -61,24 +63,6 @@ def capture_saved_run_package_state(
             "fingerprint": state.fingerprint,
             "state": state.model_dump(mode="json"),
         }
-
-
-def load_saved_run_package_state(
-    payload: dict, *, run_id: str, branch_id: str
-) -> RunPackageState | None:
-    component = payload.get("content", {}).get(RUN_PACKAGE_COMPONENT_KEY)
-    if component is None:
-        return None
-    if not isinstance(component, dict) or set(component) != {"fingerprint", "state"}:
-        raise ValueError("Invalid Saved Revision Run Package component")
-    state = RunPackageState.model_validate(component["state"])
-    if (state.run_id, state.branch_id, state.fingerprint) != (
-        run_id,
-        branch_id,
-        component["fingerprint"],
-    ):
-        raise ValueError("Saved Run Package state identity or fingerprint mismatch")
-    return state
 
 
 def remap_saved_run_package_state(

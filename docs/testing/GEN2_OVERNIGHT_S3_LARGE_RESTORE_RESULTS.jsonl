@@ -1,0 +1,9 @@
+{"accounting": "linux_host_only", "deadline": "2026-12-18T07:30:00+00:00", "observed_free_bytes": 1245388800, "observed_memory_bytes": 5315575808, "phase": "before_validate_and_copy", "reason": null, "required_free_bytes": 791449600, "required_memory_bytes": 4831838208, "stage": "capacity_admitted"}
+{"before": "gen2-saved-46c7639e0b7749638eae16d108c6a5f5", "source_sha256": "3966ce333580215ddf09e9ed4bfa59d8129adf3b5e1869ef1ddfe6cab0b16ede", "stage": "copied_exact", "target": "gen2-saved-2af67d098f0744f686bb485be0394996"}
+{"stage": "process_ready", "startup_observer_s": 120, "startup_s": 6.432}
+{"elapsed_s": 143.616, "head": "gen2-restore-9f03fb17a02b4867a5906f78522713f1", "restored_ranking_sha256": "cd9db131bc323cf2559b9564266108846fd210c95c5a461266881f2905ba861f", "retained_s1_evidence_sha256": "76ee7e88c25b6725a98431a18b989c8ec0f316ea7df553b0da45dfa3fa914678", "root": "3b0cb381840716498c8c547c1b8eef979135095e15bf85b6bd0d3470c921c623", "s1_counted_points": 3174, "s1_counted_rows": 102, "s1_matches": 90, "stage": "restored"}
+{"stage": "process_ready", "startup_observer_s": 120, "startup_s": 54.125}
+{"stage": "process_ready", "startup_observer_s": 120, "startup_s": 53.367}
+{"head": "gen2-saved-432eed6e198744c893e8d3bea1f23f8f", "old_s3_w1_header_exact": true, "projection_sha256": "614688aafa59de8c3d007e2d641cc7b70d4c5dbc89ab4d141b65e59db77703d1", "revisions": 348, "root": "aebad34662b8bb6354db2394bc74fdd8f02164b6f5b18f37aa07ed8a5db51da3", "s1_matches": 90, "sqlite_bytes": 254713856, "sqlite_sha256": "e72c451c16b25adfb20f9129c0ea661b01f623a2e2fb19a8cdba5f39957b7de6", "stage": "continued_and_cold"}
+{"sha256": "3966ce333580215ddf09e9ed4bfa59d8129adf3b5e1869ef1ddfe6cab0b16ede", "stage": "source_unchanged"}
+{"independent_replay_requested": false, "stage": "complete"}

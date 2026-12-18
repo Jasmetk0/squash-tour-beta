@@ -84,6 +84,26 @@ class FaxFourOpeningReview(BaseModel):
             store.db.execute("PRAGMA query_only=ON")
             return self.verify(store)
 
+    @staticmethod
+    def adoption_inputs(runtime):
+        """Expose only the existing reviewed Draws due in the active milestone."""
+        from beta_engine.experiment_gen2.fax_four_w1_draw import four_w1_adoption_inputs
+        from beta_engine.experiment_gen2.fax_four_w1_pilot_policy import (
+            FIRST_DRAW_SEQUENCE,
+            PLAY_SEQUENCE,
+        )
+        from beta_engine.experiment_gen2.fax_four_w2_draw import four_w2_adoption_inputs
+        from beta_engine.experiment_gen2.fax_four_w2_publication import (
+            PUBLICATION_SEQUENCE,
+        )
+
+        sequence = runtime.header["sequence"]
+        if FIRST_DRAW_SEQUENCE <= sequence < PLAY_SEQUENCE:
+            return four_w1_adoption_inputs(runtime)
+        if sequence == PUBLICATION_SEQUENCE:
+            return four_w2_adoption_inputs(runtime)
+        return []
+
     def open(self, store, *, expected_head):
         from beta_engine.experiment_gen2.l5audit import _open_verified_fax_w1_pilot
 

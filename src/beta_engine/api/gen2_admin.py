@@ -193,7 +193,7 @@ def _inspection_response(view):
     return view if b'"_sa' in response.body else response
 
 
-def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
+def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, fax_opening_review=None):
     from beta_engine.experiment_gen2.edition_inspection import EditionInspection
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
@@ -206,15 +206,24 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
         EMPTY_SCHEMA, FAX_SETUP_CREATION, FAX_SETUP_SCHEMA,
     )
 
-    if fax_w3_review is not None:
-        from beta_engine.experiment_gen2.fax_admin_review import FaxW3AdminReview
+    if fax_w3_review is not None and fax_opening_review is not None:
+        raise ValueError("Choose exactly one explicit FAX review boundary")
+    fax_review = fax_opening_review if fax_opening_review is not None else fax_w3_review
+    if fax_review is not None:
+        if fax_opening_review is not None:
+            from beta_engine.experiment_gen2.fax_four_opening_review import FaxFourOpeningReview
 
-        if (not isinstance(fax_w3_review, FaxW3AdminReview)
-                or (run_id, branch_id) != (fax_w3_review.run_id, fax_w3_review.branch_id)
+            review_type = FaxFourOpeningReview
+        else:
+            from beta_engine.experiment_gen2.fax_admin_review import FaxW3AdminReview
+
+            review_type = FaxW3AdminReview
+        if (not isinstance(fax_review, review_type)
+                or (run_id, branch_id) != (fax_review.run_id, fax_review.branch_id)
                 or experimental
                 or selected_header.get("payload_schema_version") != FAX_SETUP_SCHEMA):
-            raise ValueError("Reviewed W3 Admin requires its exact pilot owner and ordinary routes")
-        fax_w3_review.inspect(path)
+            raise ValueError("Reviewed FAX Admin requires its exact pilot owner and ordinary routes")
+        fax_review.inspect(path)
     elif selected_header.get("payload_schema_version") == FAX_SETUP_SCHEMA:
         raise ValueError(
             "Experimental native FAX setup is not a Managed Admin career; "
@@ -239,8 +248,8 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
                 store.authenticated_lineage(run_id, branch_id, expected_head=head)
             runtime_source = (
                 L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True)
-                if fax_w3_review is None
-                else fax_w3_review.open(store, expected_head=head)
+                if fax_review is None
+                else fax_review.open(store, expected_head=head)
             )
             with closing(runtime_source) as runtime:
                 if (runtime.head_id, runtime.head_root) != head:
@@ -342,6 +351,15 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
             runtime._check_head()
             if expected_revision_id != runtime.head_id:
                 raise ValueError("Saved Draw review requires the current Saved revision")
+            if fax_opening_review is not None:
+                async with inspection_lock():
+                    version = _inspection_version(runtime)
+                    if expected_revision_id != runtime.head_id or runtime.pending:
+                        raise ValueError("Saved Draw review requires a clean exact Saved revision")
+                    result = fax_opening_review.adoption_inputs(runtime)
+                    if _inspection_version(runtime) != version:
+                        raise ValueError("Saved Draw position changed during review")
+                    return result
             return adoption_inputs(runtime)
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
@@ -439,9 +457,11 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
     restore_path = prefix + "/saved-revisions/{target_id}"
 
     def reviewed_restore(runtime, target_id):
-        if fax_w3_review is not None:
+        if fax_review is not None:
             from beta_engine.experiment_gen2.fax_four_w3_restore import restore_target
 
+            if getattr(runtime, "_frozen_four_w3_completion", None) is None:
+                raise ValueError("This reviewed FAX opening has no W3 Restore target")
             restore_target(runtime, target_id)
         version = app.state.active_read.version if experimental else None
         return _restore_review(runtime, target_id, active_version=version)
@@ -470,7 +490,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
                         "saved_head_revision_id": runtime.head_id, "head_root": runtime.head_root,
                         **({"native_root_revision_id": chain[-1][0]}
                            if chain[-1][2]["kind"] == NATIVE_CREATION or (
-                               fax_w3_review is not None and chain[-1][2]["kind"] == FAX_SETUP_CREATION
+                               fax_review is not None and chain[-1][2]["kind"] == FAX_SETUP_CREATION
                            ) else {"migration_base_revision_id": chain[-1][0],
                             "includes_pre_migration_history": False}),
                         "total_count": len(chain),

@@ -173,7 +173,20 @@ def _check_repeatability(tmp_path, monkeypatch):
     assert not first.exists()
     saved = create(first, **options, confirmation=review["preview_fingerprint"])
     assert create(second, **options, confirmation=review["preview_fingerprint"]) == saved
-    assert databases and all(name == ":memory:" or Path(name).name == "new.sqlite" for name in databases)
+    from urllib.parse import parse_qs, urlsplit
+
+    # Each confirmation writes one private staging file and validates it using
+    # a read-only connection. No in-memory (or detached) stock DB is needed.
+    stages = []
+    for name in databases:
+        path = urlsplit(name) if name.startswith("file:") else None
+        if path is None:
+            assert Path(name).name == "new.sqlite"
+            stages.append("write")
+        else:
+            assert Path(path.path).name == "new.sqlite" and parse_qs(path.query) == {"mode": ["ro"]}
+            stages.append("read")
+    assert stages == ["write", "read", "write", "read"]
     assert _saved(first, saved) == _saved(second, saved)
     with pytest.raises(FileExistsError):
         create(first, **options, confirmation=review["preview_fingerprint"])

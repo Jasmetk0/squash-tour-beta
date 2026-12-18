@@ -500,6 +500,16 @@ def _require_unused_destination(target):
             raise FileExistsError(path)
 
 
+def _require_checkpointed_stage(path):
+    # The publication links the primary file alone. Never authenticate a
+    # prospective root whose data still exists only in a staging journal.
+    wal = path.with_name(path.name + "-wal")
+    journal = path.with_name(path.name + "-journal")
+    if (wal.is_symlink() or (wal.exists() and wal.stat().st_size)
+            or journal.exists() or journal.is_symlink()):
+        raise G2IntegrityError("Staged native creation must be checkpointed before publication")
+
+
 def create(
     target: Path,
     *,
@@ -546,13 +556,22 @@ def create(
                     change={"native_creation": origin},
                     payload_schema=NATIVE_SCHEMA,
                 )
-        with closing(L5Store(path, run_id=run)) as store:
-            with closing(L5Runtime.open(store, run, branch)) as rt:
-                if rt.pending or rt.head_id != opening.head_id or rt.head_root != written["root"]:
-                    raise G2IntegrityError("Creation produced an unexpected Saved head")
-                audit_checkpoint(store, run, rt.head_id, rt.head_root)
-            if store.db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
-                raise G2IntegrityError("Invalid SQLite file")
+        _require_checkpointed_stage(path)
+        stat = path.stat()
+        with closing(L5Store.inspection_reader(path, run, (stat.st_dev, stat.st_ino))) as store:
+            store.db.execute("PRAGMA query_only=ON")
+            store.db.execute("BEGIN")
+            try:
+                head = (opening.head_id, written["root"])
+                with closing(L5Runtime.inspect_staged_native_opening(store, run, branch, expected_head=head)) as rt:
+                    if rt.pending or (rt.head_id, rt.head_root) != head:
+                        raise G2IntegrityError("Creation produced an unexpected Saved head")
+                    audit_checkpoint(store, run, rt.head_id, rt.head_root)
+                if store.db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                    raise G2IntegrityError("Invalid SQLite file")
+            finally:
+                store.db.execute("ROLLBACK")
+        _require_checkpointed_stage(path)
         _require_unused_destination(target)
         os.link(path, target)
     return {**origin, "root": written["root"], "preview_fingerprint": review, "preview_only": False}

@@ -366,6 +366,32 @@ class L5Runtime(L2Runtime):
                 self.recovery_saved_identity = (self.head_id, self.head_root)
         return self
 
+    @classmethod
+    def inspect_staged_native_opening(cls, store, run_id, branch_id, *, expected_head):
+        """Strictly decode an unpublished root without a sporting persistence session."""
+        if store.db.execute("PRAGMA query_only").fetchone() != (1,):
+            raise G2IntegrityError("Staged native creation requires a read-only inspection")
+        store.assert_same_file()
+        if store.branch_head(run_id, branch_id) != expected_head:
+            raise G2IntegrityError("Staged native creation requires its exact head")
+        rid, root = expected_head
+        header = store.read_header(run_id, rid, root)
+        if (
+            header["kind"] != NATIVE_CREATION or header["payload_schema_version"] != NATIVE_SCHEMA
+            or header["branch_id"] != branch_id or header["sporting_branch_id"] != branch_id
+            or header["sequence"] != 1 or header["parent_revision_id"] is not None
+            or header["parent_root"] is not None or header["steps"] or header.get("fork")
+            or store.db.execute("SELECT 1 FROM l5_drafts LIMIT 1").fetchone()
+        ):
+            raise G2IntegrityError("Staged native inspection accepts only an unplayed, owned, parentless creation")
+        runtime = cls(store, run_id, branch_id)
+        try:
+            runtime._decode(rid, root, header, expected_head=expected_head, native_creation_inspection=True)
+            return runtime
+        except BaseException:
+            runtime.close()
+            raise
+
     def _load_head(self, *, semantic, head=None):
         store = self.store
         rid, root = head if head is not None else store.branch_head(self.run_id, self.pointer_id)
@@ -381,7 +407,8 @@ class L5Runtime(L2Runtime):
             raise G2IntegrityError("Revision belongs to another sporting Branch")
         self._decode(rid, root, header, expected_head=(rid, root) if head is None else None)
 
-    def _decode(self, rid, root, header, *, expected_head, fax_frame_inspection=False):
+    def _decode(self, rid, root, header, *, expected_head, fax_frame_inspection=False,
+                native_creation_inspection=False):
         if fax_frame_inspection and (
             header.get("payload_schema_version") != FAX_SETUP_SCHEMA
             or header.get("kind") != FAX_SETUP_OPENING_FRAME
@@ -491,8 +518,10 @@ class L5Runtime(L2Runtime):
             self.summary = verified_w1_validation_summary(
                 summary, state, cp, self.windows, rid,
             )
+        if native_creation_inspection:
+            _require_inert_first_frame(cp, state, life, health)
         try:
-            with self._step_scope():
+            with (self._inert_frame_encoding_scope() if native_creation_inspection else self._step_scope()):
                 state = self._validate_tour(state)  # K-23 window validation of the decoded HEAD
         finally:
             if fax_frame_inspection:
@@ -536,7 +565,7 @@ class L5Runtime(L2Runtime):
             from beta_engine.experiment_gen2.edition_drafts import validate_saved_component
 
             validate_saved_component(self)
-        if fax_frame_inspection:
+        if fax_frame_inspection or native_creation_inspection:
             # Read-only frame inspection never initializes sporting persistence.
             self.mirror = None
         else:
@@ -714,6 +743,13 @@ class L5Runtime(L2Runtime):
     @contextlib.contextmanager
     def _step_scope(self):
         with _STEP_LOCK, active_writer(self._native_writer), super()._step_scope(), self._l5_patches():
+            yield
+
+    @contextlib.contextmanager
+    def _inert_frame_encoding_scope(self):
+        # This scope uses the identical private encoding and replay memos.
+        # It never executes a sporting command or binds persistence adapters.
+        with _STEP_LOCK, active_writer(self._native_writer), L2Runtime._step_scope(self):
             yield
 
     @contextlib.contextmanager
@@ -2293,7 +2329,16 @@ class _StartingFrame(NamedTuple):
     index_rows: list[tuple[str, str, str, int]]
 
 
-def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirror: bool):
+def _require_inert_first_frame(cp, state, lifecycle, health):
+    if (cp.week.ordinal != 0 or state.week != cp.week or state.slot_cursor
+            or cp.events or state.editions or state.receipts or state.transitions
+            or len(state.rankings) != 1 or len(lifecycle) != 1 or len(health) != 1):
+        raise G2IntegrityError("A native starting frame must contain one unplayed first week")
+
+
+def prepare_starting_frame(
+    src, rt, run_id, branch_id, facts, *, use_stock_mirror: bool, inert_creation: bool = False,
+):
     """Encode validated starting authority in an unopened, throwaway runtime.
 
     The caller chooses whether to build the stock mirror. Without one, the
@@ -2322,9 +2367,13 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
     rt._validated = _tour_elements(state)
     if use_stock_mirror:
         rt.mirror = _Mirror(src.payload, run_id, branch_id)
+    if inert_creation:
+        if use_stock_mirror or rt.mirror is not None:
+            raise G2IntegrityError("Native starting frame inspection cannot use a stock mirror")
+        _require_inert_first_frame(cp, state, life, health)
     rt.cp_hash = CheckpointHash.start(cp, rt._event_text)
     production_cp = src.state.checkpoint_fingerprint
-    with rt._step_scope():
+    with (rt._inert_frame_encoding_scope() if inert_creation else rt._step_scope()):
         if rt.cp_fingerprint(rt.cp) != production_cp:
             raise G2IntegrityError("K-24 state does not reproduce the production checkpoint fingerprint")
         rt._sync_lists()
@@ -2356,7 +2405,10 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
 def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, payload_schema):
     """Serialize validated starting authority into a fresh L5 ledger."""
     store = rt.store
-    frame = prepare_starting_frame(src, rt, run_id, branch_id, facts, use_stock_mirror=kind != NATIVE_CREATION)
+    native = kind == NATIVE_CREATION
+    frame = prepare_starting_frame(
+        src, rt, run_id, branch_id, facts, use_stock_mirror=not native, inert_creation=native,
+    )
     header = {"format": HEADER_L5, "run_id": run_id, "revision_id": src.head_id, "branch_id": branch_id,
               "sporting_branch_id": branch_id, "sequence": 1, "parent_revision_id": None, "parent_root": None,
               "kind": kind, "payload_schema_version": payload_schema,

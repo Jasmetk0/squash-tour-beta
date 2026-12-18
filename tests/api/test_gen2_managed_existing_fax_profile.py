@@ -95,6 +95,7 @@ def test_registered_existing_shape_is_not_creatable(tmp_path, monkeypatch):
             "creation_enabled": False,
             "controls": {
                 "tour": ["preview", "execute", "save"],
+                "position_projection": "reviewed-controls",
                 "sporting_actions": ["next-slot", "confirm-result"],
                 "edition_id": "FAX-ACCEPT-WT-004",
                 "restore": "reviewed-w3-publication",

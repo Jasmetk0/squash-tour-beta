@@ -60,16 +60,17 @@ BRANCH_PREFIX = "/admin/gen2/runs/{run_id}/branches/{branch_id}"
 BASE = "/admin/gen2"
 SNAPSHOT = "X-Gen2-Managed-Snapshot"
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
-READ_TOUR = re.compile(rf"/calendar-tour(?:/opening-status|/edition-drafts|/post-draw-withdrawal-review|/saved-revisions(?:/{ID}(?:/restore-preflight|/ranking|/sport-history|/match-details)?)?)?")
+READ_TOUR = re.compile(rf"/calendar-tour(?:/opening-status|/reviewed-controls|/edition-drafts|/post-draw-withdrawal-review|/saved-revisions(?:/{ID}(?:/restore-preflight|/ranking|/sport-history|/match-details)?)?)?")
 WRITE_TOUR = re.compile(
     rf"/calendar-tour/(?:preview|execute|save|(?:fork|edition-drafts)/(?:preview|execute)|saved-revisions/{ID}/restore)"
 )
 MANUAL = "/standalone-match"
 READ_MANUAL = re.compile(rf"{MANUAL}(?:/matches/{ID}|/saved-revisions(?:/{ID}(?:/restore-preflight)?)?)?")
 WRITE_MANUAL = re.compile(rf"{MANUAL}/(?:preview|execute|save|fork/(?:preview|execute)|saved-revisions/{ID}/restore)")
+_REVIEWED_FAX_CONTROLS = "/calendar-tour/reviewed-controls"
 MANAGED_FORK_ROUTES = frozenset({"/calendar-tour/fork/preview", "/calendar-tour/fork/execute"})
 _REVIEWED_FAX_ROUTES = re.compile(
-    rf"/calendar-tour(?:/(?:opening-status|preview|execute|save|saved-revisions"
+    rf"/calendar-tour(?:/(?:opening-status|reviewed-controls|preview|execute|save|saved-revisions"
     rf"(?:/{ID}(?:/(?:restore-preflight|restore))?)?))?"
 )
 
@@ -110,6 +111,40 @@ def allowed(request: Request, host: str, origin: str):
 def public_run(run):
     return {"run_id": run.run_id, "branch_id": run.branch_id, "display_name": run.display_name,
             "profile_id": run.package_key or profiles.MANUAL}
+
+
+def reviewed_fax_controls(runtime, opened_data_version):
+    """The authenticated position only; never materialize Tour history or eligibility."""
+    from beta_engine.api.gen2_admin import _inspection_version
+
+    version = _inspection_version(runtime)
+    if version != opened_data_version:
+        raise G2ConflictError("Reopen the managed Tour after an external write")
+    runtime.store.read_header(runtime.run_id, runtime.head_id, runtime.head_root)
+    week = runtime.state.week
+    value = {
+        "schema_version": "gen2_managed_reviewed_fax_controls.v1",
+        "run_id": runtime.run_id,
+        "branch_id": runtime.pointer_id,
+        "saved_head_revision_id": runtime.head_id,
+        "checkpoint_fingerprint": runtime.cp_fp,
+        "tour_fingerprint": runtime.tour_fingerprint,
+        "draft_version": runtime.draft_version,
+        "pending_draft_entries": len(runtime.pending),
+        "saved": not runtime.pending,
+        "season_index": week.season_index,
+        "week": week.week,
+        "slot_cursor": runtime.state.slot_cursor,
+    }
+    position = _tour_position_token(runtime)
+    if _inspection_version(runtime) != version:
+        raise G2ConflictError("Managed Tour changed during controls read")
+    return value, position
+
+
+def _tour_position_token(runtime):
+    return canonical_hash([runtime.run_id, runtime.pointer_id, runtime.head_id, runtime.head_root,
+                           runtime.draft_version, runtime.draft_link, runtime.tour_fingerprint])
 
 
 def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None, reviewed_fax=None):
@@ -360,6 +395,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                     "creation_enabled": False,
                     "controls": {
                         "tour": ["preview", "execute", "save"],
+                        "position_projection": "reviewed-controls",
                         "sporting_actions": ["next-slot", "confirm-result"],
                         "edition_id": W3_EDITION_ID,
                         "restore": "reviewed-w3-publication",
@@ -404,8 +440,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         from beta_engine.api.gen2_admin import _inspection_version
         runtime = child.state.gen2
         _inspection_version(runtime)
-        return canonical_hash([runtime.run_id, runtime.pointer_id, runtime.head_id, runtime.head_root,
-                               runtime.draft_version, runtime.draft_link, runtime.tour_fingerprint])
+        return _tour_position_token(runtime)
 
     async def _activate(opened, run_id, branch_id, *, tour):
         key = (run_id, branch_id, opened.file_identity)
@@ -457,6 +492,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 is_reviewed_fax = opened.run.package_key == _REVIEWED_FAX
                 if is_reviewed_fax and (reviewed_fax is None or not _REVIEWED_FAX_ROUTES.fullmatch(suffix)):
                     return await Response(status_code=404)(scope, receive, send)
+                if suffix == _REVIEWED_FAX_CONTROLS and not is_reviewed_fax:
+                    return await Response(status_code=404)(scope, receive, send)
                 child = await _activate(opened, run_id, branch_id, tour=bool(tour))
                 if manual:
                     child.state.manual._check()
@@ -469,6 +506,11 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                     if native_draft_recovery_rejected(child.state.gen2):
                         child.state.gen2._check_head()
                         return await JSONResponse({"detail": REQUIRES_REVIEW}, status_code=409)(scope, receive, send)
+                    if method == "GET" and suffix == _REVIEWED_FAX_CONTROLS:
+                        if scope["query_string"]:
+                            return await Response(status_code=422)(scope, receive, send)
+                        value, position = reviewed_fax_controls(child.state.gen2, app.state.active[2])
+                        return await JSONResponse(value, headers={SNAPSHOT: position})(scope, receive, send)
                     if method == "GET" and suffix == "/calendar-tour/opening-status":
                         if scope["query_string"]:
                             return await Response(status_code=422)(scope, receive, send)

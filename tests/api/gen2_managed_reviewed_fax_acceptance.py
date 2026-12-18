@@ -27,7 +27,7 @@ from tools.audit_gen2_fax_saved_pilot import _closed_digest
 
 
 @contextmanager
-def serve(root, review, name, *, source=None, sha256=None):
+def serve(root, review, name, *, source=None, sha256=None, expose_process=False):
     port = _free_port()
     client = LoopbackClient(f"http://127.0.0.1:{port}")
     args = [
@@ -73,7 +73,7 @@ def serve(root, review, name, *, source=None, sha256=None):
                     "Managed test application did not start:\n"
                     + logs.read().decode()[-4000:]
                 )
-            yield client
+            yield (client, process) if expose_process else client
         finally:
             if process.poll() is None:
                 process.terminate()

@@ -21,13 +21,13 @@ class FaxFourW3CompletionRuntime(FaxFourW3PublicationRuntime):
     """Bounded same-week WT004 stock slots and exact final confirmation."""
 
     @classmethod
-    def open(cls, store, run_id, branch_id, *, expected_head):
+    def open(cls, store, run_id, branch_id, *, expected_head, draft_review=None):
         from beta_engine.experiment_gen2.l5audit import _open_verified_fax_w1_pilot
 
         return _open_verified_fax_w1_pilot(
             store, run_id, branch_id, expected_head, four=True,
             four_completion=True, four_publication=True, four_w2_first_play=True,
-            four_w2_completion=True, four_w3_publication=True, four_w3_completion=True,
+            four_w2_completion=True, four_w3_publication=True, four_w3_completion=True, reviewed_w3_draft=draft_review,
         )
 
     def _after_save(self, revision_id, root, header, components):

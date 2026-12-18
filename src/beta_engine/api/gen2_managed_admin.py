@@ -174,6 +174,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         # careers closes the old runtime without silently saving its journal.
         app.state.lock = Lock()
         app.state.active = None
+        app.state.fax_draft_review_unused = bool(reviewed_fax and reviewed_fax.draft_review)
         app.state.lifespan = AsyncExitStack()
         async with app.state.lifespan:
             if reviewed_fax is not None and any(
@@ -382,9 +383,13 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         if active is None or active[0] != key:
             app.state.active = None
             await app.state.lifespan.aclose()
+            draft_review = None
             if opened.run.package_key == _REVIEWED_FAX:
+                if app.state.fax_draft_review_unused:
+                    draft_review = reviewed_fax.draft_review
                 child = create_gen2_admin_app(
                     opened.path, run_id, branch_id, fax_w3_review=reviewed_fax.review,
+                    fax_w3_draft_review=draft_review,
                 )
             else:
                 child = create_gen2_admin_app(opened.path, run_id, branch_id)
@@ -397,6 +402,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 runtime.store.db.execute("PRAGMA data_version").fetchone()[0] if tour else None
             )
             app.state.active = (key, child, opened_version)
+            if draft_review is not None:
+                app.state.fax_draft_review_unused = False
         return app.state.active[1]
 
     async def career(scope, receive, send):

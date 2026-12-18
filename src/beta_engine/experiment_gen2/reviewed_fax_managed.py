@@ -51,6 +51,7 @@ class ManagedReviewedFax:
     display_name: str
     source: Path | None = None
     source_sha256: str | None = None
+    draft_review: str | None = None
 
     def __post_init__(self):
         if not isinstance(self.review, FaxW3AdminReview):
@@ -67,6 +68,11 @@ class ManagedReviewedFax:
             r"[a-f0-9]{64}", self.source_sha256
         ):
             raise ValueError("Review the exact FAX primary file SHA-256")
+        if self.draft_review is not None and (
+            self.source is not None or not isinstance(self.draft_review, str)
+            or not re.fullmatch(r"[a-f0-9]{64}", self.draft_review)
+        ):
+            raise ValueError("Reviewed Working Draft requires its exact fingerprint on an existing career")
         if any(
             not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", value)
             for value in (

@@ -22,6 +22,8 @@ def main():
     parser.add_argument(
         "--source-sha256", help="Exact reviewed SHA-256 of the primary source file"
     )
+    parser.add_argument("--recover-draft-fingerprint",
+                        help="Exact reviewed fingerprint from the last owned unsaved W3 slot")
     parser.add_argument("--port", type=int, required=True)
     args = parser.parse_args()
     if os.environ.get("SQUASH_GEN1_DATABASE_URL") or os.environ.get("SQUASH_GEN2_READ_V2") == "1":
@@ -40,6 +42,7 @@ def main():
         args.display_name,
         args.source,
         args.source_sha256,
+        args.recover_draft_fingerprint,
     )
     app = create_managed_admin_app(args.root, port=args.port, reviewed_fax=reviewed)
     uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)

@@ -243,6 +243,7 @@ def _open_verified_fax_w1_pilot(
     store, run_id, branch_id, expected_head, *, completion=False, publication=False, four=False,
     four_completion=False, four_publication=False, four_w2_first_play=False,
     four_w2_completion=False, four_w3_publication=False, four_w3_completion=False,
+    reviewed_w3_draft=None,
 ):
     """Replay the actual current pointer from its stage-nine authority, without an anchor."""
     from beta_engine.experiment_gen2.fax_neutral_setup import (
@@ -283,6 +284,7 @@ def _open_verified_fax_w1_pilot(
         or (four_w2_completion and not four_w2_first_play)
         or (four_w3_publication and not four_w2_completion)
         or (four_w3_completion and not four_w3_publication)
+        or (reviewed_w3_draft is not None and not four_w3_completion)
     ):
         raise G2IntegrityError("Mixed experimental FAX run modes are not supported")
 
@@ -366,7 +368,13 @@ def _open_verified_fax_w1_pilot(
             if publication:
                 raise G2IntegrityError("Experimental publication requires the exact completed W1 lineage")
             raise G2IntegrityError("Experimental W1 requires an authenticated stage-nine opening and bounded Saves")
-        if store.db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (branch_id,)).fetchone():
+        draft_slot = None
+        if reviewed_w3_draft is not None:
+            from beta_engine.experiment_gen2.fax_w3_draft_recovery import pinned_slot
+            if len(chain) < 33:
+                raise G2IntegrityError("Reviewed Draft recovery requires the exact W3 publication")
+            draft_slot = pinned_slot(store, run_id, branch_id, expected_head, reviewed_w3_draft)
+        elif store.db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (branch_id,)).fetchone():
             raise G2ConflictError("Experimental W1 refuses a Working Draft tail")
         _audit_setup_prefix(store, run_id, branch_id, chain[-9:])
         runtime_type = (
@@ -503,6 +511,16 @@ def _open_verified_fax_w1_pilot(
             )
 
             _require_terminal_pair(rt)
+        if draft_slot is not None:
+            # Nothing is journaled here. Full Saved verification above includes
+            # any abandoned future. Apply exactly the ordinary approved slot,
+            # then compare both its recomputed components and entire body.
+            if rt.pending:
+                raise G2IntegrityError("Reviewed W3 replay must reach a clean in-memory Saved head")
+            rt.execute(draft_slot.request(), journal=False)
+            rt._require_single_pilot_step()
+            rt.draft_link = draft_slot.link
+            rt._require_exact_pilot_journal()
         store.db.execute("ROLLBACK")  # End the read snapshot; no ledger writes.
         rt._replay = False
         if four:
@@ -510,7 +528,14 @@ def _open_verified_fax_w1_pilot(
         if four_w2_first_play:
             del rt._four_w2_replay_chain
         rt._check_head()  # A writer may have moved the pointer after the snapshot.
-        rt._reject_existing_pilot_draft()
+        if draft_slot is None:
+            rt._reject_existing_pilot_draft()
+        else:
+            if pinned_slot(store, run_id, branch_id, expected_head, reviewed_w3_draft) != draft_slot:
+                raise G2IntegrityError("Reviewed W3 draft changed after replay")
+            rt._require_exact_pilot_journal()
+            rt.recovery = {"status": "recovered", "entries": 1}
+            rt.recovery_saved_identity = expected_head
         return rt
     except BaseException:
         if store.db.in_transaction:

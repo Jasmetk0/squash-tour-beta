@@ -25,11 +25,18 @@ class FaxW3AdminReview(BaseModel):
     world_document: str = Field(pattern=_SHA256)
     calendar_document: str = Field(pattern=_SHA256)
 
-    def verify(self, store):
+    def verify(self, store, *, draft_review=None):
         """Check semantic replay admission inputs; do not authorize any command."""
-        if store.db.execute("SELECT 1 FROM l5_drafts LIMIT 1").fetchone():
-            raise G2IntegrityError("Reviewed W3 Admin requires a clean Saved source")
-        return self.verify_lineage(store)
+        if draft_review is None:
+            if store.db.execute("SELECT 1 FROM l5_drafts LIMIT 1").fetchone():
+                raise G2IntegrityError("Reviewed W3 Admin requires a clean Saved source")
+            return self.verify_lineage(store)
+
+        from beta_engine.experiment_gen2.fax_w3_draft_recovery import pinned_slot
+
+        head = self.verify_lineage(store)
+        pinned_slot(store, self.run_id, self.branch_id, head, draft_review)
+        return head
 
     def verify_lineage(self, store):
         """Check Saved ownership only; callers still need the exact draft position."""
@@ -56,18 +63,19 @@ class FaxW3AdminReview(BaseModel):
             raise G2IntegrityError("W3 Admin source digests do not match the operator review")
         return head
 
-    def inspect(self, path: Path):
+    def inspect(self, path: Path, *, draft_review=None):
         """Refuse an invalid mount before creating a writable connection."""
         stat = path.stat()
         with closing(L5Store.inspection_reader(path, self.run_id, (stat.st_dev, stat.st_ino))) as store:
             store.db.execute("PRAGMA query_only=ON")
-            return self.verify(store)
+            return self.verify(store, draft_review=draft_review)
 
-    def open(self, store, *, expected_head):
+    def open(self, store, *, expected_head, draft_review=None):
         from beta_engine.experiment_gen2.fax_four_w3_continue import FaxFourW3CompletionRuntime
 
-        if self.verify(store) != expected_head:
+        if self.verify(store, draft_review=draft_review) != expected_head:
             raise G2IntegrityError("Reviewed W3 Admin source changed during startup")
+        options = {} if draft_review is None else {"draft_review": draft_review}
         return FaxFourW3CompletionRuntime.open(
-            store, self.run_id, self.branch_id, expected_head=expected_head,
+            store, self.run_id, self.branch_id, expected_head=expected_head, **options,
         )

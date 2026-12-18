@@ -26,7 +26,7 @@ from tools.audit_gen2_fax_saved_pilot import _closed_digest
 
 
 @contextmanager
-def serve(root, review, name, *, source=None, sha256=None):
+def serve(root, review, name, *, source=None, sha256=None, draft_review=None):
     port = _free_port()
     client = LoopbackClient(f"http://127.0.0.1:{port}")
     args = [
@@ -43,6 +43,8 @@ def serve(root, review, name, *, source=None, sha256=None):
     ]
     if source is not None:
         args += ["--source", str(source), "--source-sha256", sha256]
+    if draft_review is not None:
+        args += ["--recover-draft-fingerprint", draft_review]
     env = os.environ.copy()
     for flag in (
         "SQUASH_GEN1_DATABASE_URL",

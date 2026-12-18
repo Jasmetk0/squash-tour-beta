@@ -193,7 +193,7 @@ def _inspection_response(view):
     return view if b'"_sa' in response.body else response
 
 
-def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
+def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, fax_w3_draft_review=None):
     from beta_engine.experiment_gen2.edition_inspection import EditionInspection
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
@@ -206,6 +206,12 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
         EMPTY_SCHEMA, FAX_SETUP_CREATION, FAX_SETUP_SCHEMA,
     )
 
+    if fax_w3_draft_review is not None and (
+        fax_w3_review is None or not isinstance(fax_w3_draft_review, str)
+        or not re.fullmatch(r"[a-f0-9]{64}", fax_w3_draft_review)
+    ):
+        raise ValueError("Reviewed W3 draft recovery requires an exact startup fingerprint")
+
     if fax_w3_review is not None:
         from beta_engine.experiment_gen2.fax_admin_review import FaxW3AdminReview
 
@@ -214,7 +220,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
                 or experimental
                 or selected_header.get("payload_schema_version") != FAX_SETUP_SCHEMA):
             raise ValueError("Reviewed W3 Admin requires its exact pilot owner and ordinary routes")
-        fax_w3_review.inspect(path)
+        fax_w3_review.inspect(path, draft_review=fax_w3_draft_review)
     elif selected_header.get("payload_schema_version") == FAX_SETUP_SCHEMA:
         raise ValueError(
             "Experimental native FAX setup is not a Managed Admin career; "
@@ -240,7 +246,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
             runtime_source = (
                 L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True)
                 if fax_w3_review is None
-                else fax_w3_review.open(store, expected_head=head)
+                else fax_w3_review.open(store, expected_head=head, draft_review=fax_w3_draft_review)
             )
             with closing(runtime_source) as runtime:
                 if (runtime.head_id, runtime.head_root) != head:
@@ -309,6 +315,11 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
 
         if recovered := admin_draft_recovery_status(runtime, view):
             view["draft_recovery"] = recovered
+        if fax_w3_review is not None and not view["saved"]:
+            from beta_engine.experiment_gen2.fax_w3_draft_recovery import view as recovery_review
+
+            if review := recovery_review(runtime):
+                view["fax_w3_draft_review"] = review
         return view
 
     def check_position(request):

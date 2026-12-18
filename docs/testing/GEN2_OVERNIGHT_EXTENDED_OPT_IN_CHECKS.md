@@ -31,3 +31,26 @@ Verified binary SHA
 The binary is not committed and the writer remains opt-in. Existing
 SQLAlchemy deprecation warnings remain visible. No hosted runs and
 this is not all backend tests.
+
+## Full replay with both explicit runtime options
+
+On the exact same independently audited, generated S3 W1 source (346
+Saved revisions), a separate local process set
+`SQUASH_GEN2_CPP_CANONICAL=verify` and
+`SQUASH_GEN2_COLD_ATTRIBUTE_PAIRS=1`. The combined runtime source was
+`cb0f38b7735547ea1ce1206b128d8d3b82a55200`. We explicitly checked the local
+native ABI and fail-closed verify policy, opened a digest-identical read-only
+clone and ran the usual L5 independent audit from genesis, without using
+or writing an anchor. The original checksum and preserved copy are unchanged.
+
+**345/345 commands** reproduced the exact final signed head in 821.91 s.
+An observational wrapper only accumulated counter deltas around the original
+`L5Runtime.execute`; **224 of 345 commands** made **431,787 observed native
+encoder calls**, all **431,787 exact comparisons passed** against the
+existing Python canonical bytes, covering 8,301,524,454 cumulative emitted
+bytes (not storage), with zero observed unsupported-input fallbacks in these
+calls. Some paths remained ordinary Python by design. The 698.491s separate
+Python-only run is not a timed matched benchmark and verify serializes twice;
+no whole-engine speedup or rollback removal is claimed. Closing and cold
+validators stay unchanged. Full aggregate evidence in
+`GEN2_OVERNIGHT_S3_HYBRID_VERIFY.jsonl`; no binary or career included.

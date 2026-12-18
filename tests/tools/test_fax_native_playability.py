@@ -24,6 +24,7 @@ from tools.audit_fax_native_playability import (
     _canonical_source_prerequisites,
     audit,
     build_current_source_report,
+    canonical_source_summary,
     classify_event,
     main,
 )
@@ -245,3 +246,53 @@ def test_json_cli_returns_nonzero_for_incomplete_release_readiness_without_modif
     assert list(tmp_path.iterdir()) == [output]
     assert main(["--category-points", str(registry), "--output", str(output)]) == 2
     assert json.loads(output.read_text(encoding="utf-8")) == report
+
+
+@pytest.mark.pr_critical
+def test_canonical_source_summary_separates_legacy_geometry_physical_points_and_shared_entry(tmp_path):
+    registry = tmp_path / "missing.json"
+    before = build_current_source_report(category_registry_path=registry)
+    summary = canonical_source_summary(before)
+    assert summary["schema_version"] == "fax_canonical_source_readiness_summary.v1"
+    assert summary["source_calendar_fingerprint"] == before["source_calendar_fingerprint"]
+    assert summary["source_edition_count"] == 80
+    assert summary["legacy_v2_probe"]["structurally_blocked_edition_count"] == 80
+    source = summary["canonical_q_main_source"]
+    assert source["match_count_distribution"] == {"35": 40, "51": 40}
+    assert source["expected_real_matches_if_fully_played"] == 3440
+    assert source["incomplete_physical_point_edition_count"] == 80
+    assert source["missing_physical_point_stage_counts"] == {
+        "qualification_winner": 80, "qualification_final": 80,
+        "qualification_semifinal": 80, "qualification_round": 40,
+    }
+    assert source["invalid_physical_point_stage_counts"] == {}
+    assert source["additional_calendar_gap_edition_count"] == 40
+    assert source["additional_calendar_gap_stage_counts"] == {"qualification_round": 40}
+    assert source["explicit_announcement_field_edition_count"] == 0
+    assert source["without_preceding_in_run_week_edition_ids"] == [
+        "FAX-ACCEPT-WT-001", "FAX-ACCEPT-WT-002",
+    ]
+    assert source["by_source_template"]["wt_gold_24"] == {
+        "editions": 40, "expected_real_matches_if_fully_played": 1400,
+        "incomplete_physical_point_editions": 40, "additional_calendar_gap_editions": 40,
+    }
+    assert source["by_source_template"]["wt_platinum_32"] == {
+        "editions": 40, "expected_real_matches_if_fully_played": 2040,
+        "incomplete_physical_point_editions": 40, "additional_calendar_gap_editions": 0,
+    }
+    assert summary["actually_played_edition_count_proven"] == 0
+    assert not summary["playability_certified"]
+    assert before == build_current_source_report(category_registry_path=registry)
+    assert not registry.exists()
+
+
+def test_canonical_summary_cli_preserves_original_report_and_gate_exit(tmp_path):
+    registry = tmp_path / "missing.json"
+    full, summary = tmp_path / "full.json", tmp_path / "summary.json"
+    base = ["--category-points", str(registry)]
+    assert main([*base, "--output", str(full)]) == 2
+    original = full.read_bytes()
+    assert main([*base, "--canonical-summary", "--output", str(summary)]) == 2
+    assert json.loads(summary.read_text()) == canonical_source_summary(json.loads(original))
+    assert full.read_bytes() == original
+    assert not registry.exists()

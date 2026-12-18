@@ -228,6 +228,88 @@ def audit(
     }
 
 
+
+def canonical_source_summary(report: dict[str, Any]) -> dict[str, Any]:
+    """Summarize source prerequisites independently of the legacy v2 probe.
+
+    This is derived from the exact read-only audit, never from a played Run.
+    Presence of an announcement override is not proof of valid signed Entry.
+    """
+    rows = report["editions"]
+    physical_missing: Counter[str] = Counter()
+    physical_invalid: Counter[str] = Counter()
+    shared_only: Counter[str] = Counter()
+    match_count_distribution: Counter[int] = Counter()
+    per_category: dict[str, dict[str, int]] = {}
+    incomplete_points = []
+    shared_only_gap_editions = []
+    explicit_announcement_editions = []
+    first_week_editions = []
+    for row in rows:
+        source = row["canonical_q_main_source_prerequisites"]
+        physical_missing.update(source["missing_ranked_point_stages"])
+        physical_invalid.update(source["invalid_ranked_point_stages"])
+        # These are genuine requirements of the existing shared Calendar gate,
+        # not necessarily reachable outcomes of the reviewed physical Draw.
+        extra = sorted(set(row["missing_required_category_stages"])
+                       - set(source["required_ranked_point_stages"]))
+        shared_only.update(extra)
+        matches = source["expected_real_match_count"]
+        match_count_distribution[matches] += 1
+        # The source release fixture uses authored category identity, not a
+        # guessed tournament name. The source template ID is stable per row.
+        category = row["source_template_id"]
+        current = per_category.setdefault(category, {
+            "editions": 0, "expected_real_matches_if_fully_played": 0,
+            "incomplete_physical_point_editions": 0, "additional_calendar_gap_editions": 0,
+        })
+        current["editions"] += 1
+        current["expected_real_matches_if_fully_played"] += matches
+        if source["authored_ranked_point_values_complete"] is False:
+            incomplete_points.append(row["event_id"])
+            current["incomplete_physical_point_editions"] += 1
+        if extra:
+            shared_only_gap_editions.append(row["event_id"])
+            current["additional_calendar_gap_editions"] += 1
+        if source["source_has_explicit_native_announcement"]:
+            explicit_announcement_editions.append(row["event_id"])
+        if source["latest_in_run_announcement_week_from_play_only"] is None:
+            first_week_editions.append(row["event_id"])
+    return {
+        "schema_version": "fax_canonical_source_readiness_summary.v1",
+        "source_calendar_fingerprint": report["source_calendar_fingerprint"],
+        "source_edition_count": report["source_edition_count"],
+        "legacy_v2_probe": {
+            "initial_native_tour_week_assumption": report["initial_native_tour_week_assumption"],
+            "structurally_blocked_edition_count": report["structurally_blocked_edition_count"],
+            "blocker_counts": dict(report["blocker_counts"]),
+        },
+        "canonical_q_main_source": {
+            "expected_real_matches_if_fully_played": sum(
+                matches * count for matches, count in match_count_distribution.items()
+            ),
+            "match_count_distribution": {str(k): v for k, v in sorted(match_count_distribution.items())},
+            "by_source_template": dict(sorted(per_category.items())),
+            "incomplete_physical_point_edition_count": len(incomplete_points),
+            "missing_physical_point_stage_counts": dict(sorted(physical_missing.items())),
+            "invalid_physical_point_stage_counts": dict(sorted(physical_invalid.items())),
+            "additional_calendar_gap_edition_count": len(shared_only_gap_editions),
+            "additional_calendar_gap_stage_counts": dict(sorted(shared_only.items())),
+            "explicit_announcement_field_edition_count": len(explicit_announcement_editions),
+            "without_preceding_in_run_week_edition_ids": first_week_editions,
+        },
+        "actually_played_edition_count_proven": 0,
+        "playability_certified": False,
+        "limitations": [
+            "The legacy v2 probe does not assess the later canonical Q/Main executor.",
+            "Expected matches describe source geometry, not results or coverage.",
+            "An explicit announcement field does not prove signed announcement or Entry.",
+            "Additional Calendar gaps are not necessarily physically reachable point stages.",
+            "No approved awards, source changes, sporting execution or release acceptance are supplied.",
+        ],
+    }
+
+
 def build_current_source_report(
     *,
     templates_path: Path = Path("config/tournament_templates/mvp_templates.json"),
@@ -264,6 +346,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--category-points", type=Path,
                         default=Path("config/simulation/season_category_points.json"))
     parser.add_argument("--initial-native-week", type=int, default=2)
+    parser.add_argument("--canonical-summary", action="store_true",
+                        help="Output separate canonical source gap summary; retains legacy gate exit status")
     parser.add_argument("--output", type=Path,
                         help="Write deterministic JSON report (never changes authoritative inputs)")
     args = parser.parse_args(argv)
@@ -272,7 +356,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         category_registry_path=args.category_points,
         initial_native_week=args.initial_native_week,
     )
-    rendered = json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+    output = canonical_source_summary(report) if args.canonical_summary else report
+    rendered = json.dumps(output, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     if args.output:
         # Intentionally no storage/config/API edits: operator chooses output.
         write_report(args.output, rendered, args.templates, args.category_points)

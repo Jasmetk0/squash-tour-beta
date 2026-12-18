@@ -31,9 +31,25 @@ experimental completion/writer suffix with the normal managed L5 route.
 ## Remaining blockers
 
 1. **Production source and next competition.** The generated W2 contains
-   no active Edition. The stock due-rule identified `FAX-ACCEPT-WT-003`
-   as currently due and unadopted. A Calendar row and a published ranking
-   do not establish the needed signed review path for the next Draw.
+   no active Edition and the stock due-rule identified `FAX-ACCEPT-WT-003`
+   as currently due and unadopted. In the exact signed Package, WT-003
+   appears only once as a Calendar row (S1 W2/YW38, ranked Gold with Main24,
+   Q16, 4 qualifiers and 2 WC). It has no owned notice, Entry, timing,
+   participation, or frozen Draw records. The signed opening History has no
+   `following` provenance; Draw artifacts are exclusively WT-001/002.
+   The stock four-Edition `FOLLOWING` contract requires YW30 notice,
+   YW31 Main opening, YW32 Main cutoff/publication, YW33 Q and final
+   commitment, and adoption/Save at clean W1 cursor 0 before W2 play.
+   `fax_week_two.SecondWeekEntry` and `fax_regular_entry` do not authorize
+   WT-003. Do not inject a retroactive review: the full reviewed plan changes
+   the originally signed W1 ranking publication via `_root_publication`.
+   Use a new explicitly reviewed versioned Gen II Run with the existing
+   History/Entry/Draw builders, or bind an already authenticated same-owner
+   earlier source read-only. For the latter, reuse `read_saved_fax_draw`,
+   `saved_opening_draw._following_draw`, `freeze_knockout_feeder_plan` and
+   the ordinary adoption service. The full four-Edition path also binds
+   WT-004's W2 Draw for its W3 play; today's generated W2 blocker is only 003.
+
 2. **Restore/Fork.** The newly native experimental suffix intentionally
    has neither. The archived W5 Restore proof is from a different
    authenticated history; it does not close experimental Restore. Future

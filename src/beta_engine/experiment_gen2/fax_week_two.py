@@ -29,7 +29,7 @@ from beta_engine.domain.tournaments.prestart_entry import edition_version
 from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
 from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecisionEvidence
 from beta_engine.experiment_gen2.saved_draw import first_receipt, pending_entry
-from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 
 SCOPE = {"scope": "fax-second-week.v1"}
 NEW_MAIN = "FAX-ACCEPT-WT-012"

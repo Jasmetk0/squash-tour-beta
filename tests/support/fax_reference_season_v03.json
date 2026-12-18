@@ -46,7 +46,8 @@
     "best_n": 15,
     "validity_weeks": 61,
     "combine": "one actual qualification outcome plus one main outcome",
-    "publication": "next_week_after_terminal_edition"
+    "publication": "next_week_after_terminal_edition",
+    "ordinary_points_geometry": "classic_equal_qualification_sections.v1"
   },
   "category_counts": {
     "WC": 1,

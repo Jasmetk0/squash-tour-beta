@@ -5,8 +5,12 @@ import json
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from beta_engine.domain.rankings.points import (
+    CLASSIC_SECTION_POINTS_GEOMETRY_V1,
+    POINTS_GEOMETRY_OVERRIDE_KEY,
+    classic_section_point_stages,
     knockout_loss_point_stage,
     normalize_ranking_points_table,
 )
@@ -37,12 +41,15 @@ def awards(design, row):
     })
 
 
-def structural_event(design, row, fingerprint):
+def structural_event(design, row, fingerprint, *, versioned=True):
     """Test-only projection, not a Calendar Package or a signed Run input."""
     first = week(row["qualification_round_days"][0])
     last = week(row["main_round_days"][-1])
+    overrides = {"pre_alpha_release_fixture": True}
+    if versioned:
+        overrides[POINTS_GEOMETRY_OVERRIDE_KEY] = design["ranking"]["ordinary_points_geometry"]
     return SeasonCalendarEvent(
-        event_id=row["id"], season="2000/2001", season_week=first,
+        event_id=f"FAX-V03-{row['id']}", season="2000/2001", season_week=first,
         start_season_week=first, end_season_week=last,
         duration_in_season_weeks=last - first + 1,
         template_id="test_fax_v03_geometry",
@@ -55,7 +62,7 @@ def structural_event(design, row, fingerprint):
         seeds_count=row["main_seeds"], ranking_status="ranked",
         ranking_configuration_legacy=False, ranking_points_table=awards(design, row),
         calendar_fingerprint=fingerprint,
-        event_level_overrides={"pre_alpha_release_fixture": True},
+        event_level_overrides=overrides,
     )
 
 
@@ -105,8 +112,8 @@ def test_reference_inventory_and_real_canonical_knockout_graphs(design):
     assert sum(r["main_draw_size"] for r in rows) + finals["main_draw_size"] == 3484
 
 
-def test_physical_awards_and_current_calendar_validator_gap(design):
-    """Document the known aggregate-Q validation gap without padding awards."""
+def test_versioned_physical_awards_and_historical_calendar_contract(design):
+    """All 75 new profiles complete; unmarked historical calculation unchanged."""
     fingerprint = canonical_hash(design)
     gaps = Counter()
     for row in design["editions"]:
@@ -114,6 +121,9 @@ def test_physical_awards_and_current_calendar_validator_gap(design):
         graph = build_fax_reference_bracket_topology(event)
         table = awards(design, row)
         assert set(table) == set(graph.ranked_point_stages), row["id"]
+        assert event.required_ranking_point_stages == list(graph.ranked_point_stages), row["id"]
+        assert event.points_table_complete and not event.missing_required_point_stages, row["id"]
+        assert SeasonCalendarEvent.model_validate_json(event.model_dump_json()) == event
         winner = table["champion"]
         q = len(row["qualification_round_days"])
         m = len(row["main_round_days"])
@@ -126,9 +136,13 @@ def test_physical_awards_and_current_calendar_validator_gap(design):
         assert main_first == winner // 100
         assert table["qualification_winner"] == winner * 8 // 1000 < main_first
         assert all(a < b for a, b in zip(q_losses, q_losses[1:] + [table["qualification_winner"]], strict=True))
-        # Diagnostic on unchanged legacy aggregate-Q rule. A versioned repair
-        # may change these observations, never fabricate unreachable awards.
-        missing = tuple(sorted(event.missing_required_point_stages))
+        # Unmarked source snapshots intentionally retain the original
+        # aggregate-Q computation, even when it asks for unreachable awards.
+        legacy = structural_event(design, row, fingerprint, versioned=False)
+        missing = tuple(sorted(legacy.missing_required_point_stages))
+        assert legacy.points_table_complete == (not missing)
+        assert POINTS_GEOMETRY_OVERRIDE_KEY not in legacy.event_level_overrides
+        assert SeasonCalendarEvent.model_validate_json(legacy.model_dump_json()).model_dump(mode="json") == legacy.model_dump(mode="json")
         assert not set(missing) & set(graph.ranked_point_stages), row["id"]
         if missing:
             gaps[missing] += 1
@@ -203,3 +217,48 @@ def test_finals_group_geometry_race_cutoff_and_award_order(design):
         ranges.append((min(values), max(values)))
     assert ranges == [(0, 700), (1250, 1950), (2000, 2700), (2800, 3500)]
     assert all(left[1] < right[0] for left, right in zip(ranges, ranges[1:]))
+
+
+def test_section_geometry_blocks_missing_awards_and_invalid_opt_in(design):
+    row = next(r for r in design["editions"] if r["id"] == "B02")
+    event = structural_event(design, row, canonical_hash(design))
+    assert event.event_level_overrides[POINTS_GEOMETRY_OVERRIDE_KEY] == CLASSIC_SECTION_POINTS_GEOMETRY_V1
+    assert "round_of_32" in event.required_ranking_point_stages
+    assert "qualification_round" not in event.required_ranking_point_stages
+    payload = event.model_dump(mode="json", exclude_computed_fields=True)
+
+    for missing in ("round_of_32", "qualification_winner", "qualification_final", "qualification_semifinal"):
+        incomplete = SeasonCalendarEvent.model_validate({
+            **payload, "ranking_points_table": {
+                k: v for k, v in payload["ranking_points_table"].items() if k != missing
+            },
+        })
+        assert not incomplete.points_table_complete
+        assert incomplete.missing_required_point_stages == [missing]
+
+    for invalid_award in (True, -1, "8"):
+        invalid = SeasonCalendarEvent.model_validate({
+            **payload, "ranking_points_table": {**payload["ranking_points_table"], "qualification_winner": invalid_award},
+        })
+        assert invalid.missing_required_point_stages == ["qualification_winner"]
+
+    for invalid in (
+        {"event_level_overrides": {POINTS_GEOMETRY_OVERRIDE_KEY: "unknown"}},
+        {"qualification_draw_size": 15},
+        {"qualification_draw_size": 0},
+        {"qualifier_spots": 0},
+        {"wild_cards": 23},
+        {"byes": 0},
+        {"ranking_configuration_legacy": True},
+    ):
+        with pytest.raises(ValidationError):
+            SeasonCalendarEvent.model_validate({**payload, **invalid})
+
+    # Pydantic model_copy can bypass validation; the gate still fails closed.
+    with pytest.raises(ValueError, match="explicit Edition"):
+        _ = event.model_copy(update={"ranking_configuration_legacy": True}).points_table_complete
+    with pytest.raises(ValueError, match="integer"):
+        classic_section_point_stages(
+            main_entrants=True, qualification_entrants=16, qualifier_spots=4,
+            main_wild_cards=2, main_byes=8,
+        )

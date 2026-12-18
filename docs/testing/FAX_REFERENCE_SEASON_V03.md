@@ -48,9 +48,13 @@ Do not rebase or merge the ongoing runtime candidate from this fixture PR.
    rounds. Static arithmetic identifies 67 affected Editions (65 need an
    unreachable qualification_round and 2 also qualification_semifinal).
    Phase 12 `fax_reference_point_blocker` deliberately separates physical and
-   additional Calendar requirements. Fix through a versioned geometry-aware
-   validator/profile, retaining the old path for historical inputs. Do not
-   add false sporting awards or bypass completeness to make a Preview green.
+   additional Calendar requirements. This candidate implements a narrowly
+   versioned opt-in on `event_level_overrides.ranking_points_geometry`:
+   `classic_equal_qualification_sections.v1`. The unmarked calculation and
+   serialized fields remain unchanged; malformed geometry/unknown version fail
+   closed and all physical Main/Q awards remain mandatory. No fake awards.
+   Source profile materialization must persist the same marker on new Editions
+   only; do not add it retrospectively to signed histories.
 2. **Preview/Materialize:** `PreAlphaFaxReferenceMaterializationService` and
    `PreAlphaFaxAcceptanceProfileService` bind the existing 80-edition contract.
    Phase 12 source review keeps the same 80-count gate. Add an explicit
@@ -84,10 +88,16 @@ Do not rebase or merge the ongoing runtime candidate from this fixture PR.
 PYTHONPATH=src:. GITHUB_EVENT_NAME=fax_v03_contract python -m pytest tests/domain/test_fax_reference_season_v03_contract.py -q
 ```
 
-Four focused contracts cover geometry and feeder identities, real physical
+Five focused contracts cover geometry and feeder identities, real physical
 ranking stage mapping and the observed legacy validation gap, announcement /
-entry chronology and protected weeks, and exhaustive 64 normal group-outcome
-patterns for Finals award-range ordering. This is structural/component evidence,
-not sports simulation, integration, or persistence acceptance. The old 80-edition
-fixture and all production code are unchanged. GitHub-hosted execution is needed
-because local provisioning failed; results must bind to the exact source SHA.
+entry chronology and protected weeks, exhaustive 64 normal group-outcome
+patterns for Finals award-range ordering, and malformed/missing awards and
+invalid version/geometry rejection. The source design identifier WC is
+namespaced as FAX-V03-WC in structural projection to meet minimum ID length.
+The initial #2272 CI failed on this two-character test projection ID (not
+on the sporting geometry); this revision corrects the projection for all IDs.
+This is structural/component evidence, not sports simulation, integration, or
+persistence acceptance. The old 80-edition fixture and its unmarked semantics
+are unchanged. Only two production domain modules change, with no default
+activation or writer change. GitHub-hosted execution is needed because local
+provisioning failed; results must bind to the exact source SHA.

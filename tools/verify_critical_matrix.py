@@ -81,8 +81,11 @@ class Proof:
     checkout: str
     attempt: int
     lock: str
+    schema_version: int = 3
 
     def __post_init__(self):
+        if type(self.schema_version) is not int or self.schema_version not in (2, 3):
+            raise ValueError("Invalid proof schema")
         if not valid_attempt(self.attempt) or not all(map(valid_sha, (self.base, self.checkout))):
             raise ValueError("Invalid proof identity")
         if not isinstance(self.lock, str) or not re.fullmatch(r"[a-f0-9]{64}", self.lock):
@@ -150,7 +153,7 @@ def check_identity(summary, source, partition, attempt):
     run, head, proof = source.run, source.head, source.proof
     mode = "collection" if partition is None else "execution"
     check_fields(summary, {
-        "schema_version": 2 if proof else 1, "pr_head_sha": head, "mode": mode,
+        "schema_version": proof.schema_version if proof else 1, "pr_head_sha": head, "mode": mode,
         "partition": partition, "exit_code": 0,
     })
     check_fields(summary["ci"], {"run_id": run})
@@ -166,17 +169,40 @@ def check_identity(summary, source, partition, attempt):
         })
 
 
+HOST_COMPONENTS = ("platform", "python_native", "native_tools")
+
+
+def valid_digest(value):
+    return isinstance(value, str) and re.fullmatch(r"[a-f0-9]{64}", value) is not None
+
+
 def environment(summary):
     identity = summary["identity"]
     for field in ("installed_sha256", "settings_sha256"):
-        if not re.fullmatch(r"[a-f0-9]{64}", identity[field]):
+        if not valid_digest(identity.get(field)):
             raise ValueError(f"Invalid {field}")
     if not re.fullmatch(r"3\.11\.\d+", summary["python"]):
         raise ValueError("Fast CI requires CPython 3.11 for every critical shard")
     values = (summary["python"], summary["pytest"], summary["runner_image"], identity["sqlite"])
     if not nonempty_strings(values):
         raise ValueError("Missing runner identity")
-    return (*values, identity["installed_sha256"], identity["settings_sha256"])
+    common = (summary["python"], summary["pytest"], identity["sqlite"],
+              identity["installed_sha256"], identity["settings_sha256"])
+    if summary["schema_version"] == 2:
+        # Explicit offline schema-2 replay retains the historical exact-image rule.
+        return (*common, summary["runner_image"])
+    if summary["schema_version"] != 3:
+        raise ValueError("Unsupported runner proof schema")
+    # Keep the actual GitHub image label for provenance, but qualify the
+    # runner by the observed host components, not by a rolling image label.
+    if not re.fullmatch(r"[0-9]{8}\.[0-9]+\.[0-9]+", summary["runner_image"]):
+        raise ValueError("Malformed runner image provenance")
+    host = identity.get("host")
+    if type(host) is not dict or set(host) != set(HOST_COMPONENTS):
+        raise ValueError("Missing or incomplete host qualification")
+    if not all(valid_digest(host[key]) for key in HOST_COMPONENTS):
+        raise ValueError("Malformed host qualification")
+    return (*common, *(host[key] for key in HOST_COMPONENTS))
 
 
 def validate_report(row, strict):

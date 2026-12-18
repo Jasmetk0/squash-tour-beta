@@ -403,6 +403,16 @@ def _migrated_plan(runtime, event_id, value):
     return plan
 
 
+def _freeze_w1_target(runtime, event_id, season):
+    """Freeze a target just proved due by this synchronous caller."""
+    return freeze_knockout_feeder_plan(
+        source=_w1_saved_source(runtime, event_id, season),
+        source_saved_revision_id=runtime.head_id,
+        source_saved_content_hash=runtime.head_root,
+        calendar=runtime.clock,
+    )
+
+
 def plan_for(runtime, event_id, value, packages):
     if _setup_schema(runtime):
         _require_clean_review(runtime)
@@ -414,13 +424,7 @@ def plan_for(runtime, event_id, value, packages):
             or event_id not in _w1_due(runtime, proof, plan)
         ):
             raise ValueError("Reviewed W1 Draw is not due at this Saved revision")
-        source = _w1_saved_source(runtime, event_id, value)
-        return freeze_knockout_feeder_plan(
-            source=source,
-            source_saved_revision_id=runtime.head_id,
-            source_saved_content_hash=runtime.head_root,
-            calendar=runtime.clock,
-        )
+        return _freeze_w1_target(runtime, event_id, value)
     if packages is None:
         return _migrated_plan(runtime, event_id, value)
 
@@ -475,11 +479,17 @@ def reviewed_schedule(source):
 
 def adoption_inputs(runtime):
     values, packages = eligible_sources(runtime)
+    setup_w1 = _setup_schema(runtime)
     planned = []
     for event_id, value in values.items():
-        if not _setup_schema(runtime) and runtime.history_edition(event_id) is not None:
+        if not setup_w1 and runtime.history_edition(event_id) is not None:
             continue
-        plan = plan_for(runtime, event_id, value, packages)
+        # The W1 eligibility call already checked the complete exact Saved owner,
+        # Package and adopted bindings. Do not recompute that proof for each row.
+        plan = (
+            _freeze_w1_target(runtime, event_id, value) if setup_w1
+            else plan_for(runtime, event_id, value, packages)
+        )
         planned.append({
             "season": str(plan.source.source_event.season),
             "event_id": event_id,
@@ -498,7 +508,13 @@ class SavedDrawService(CalendarTourService):
         event_id = command.data.get("event_id")
         if not isinstance(event_id, str) or event_id not in values:
             raise ValueError("Saved Draw is not due at this revision")
-        plan = plan_for(runtime, event_id, values[event_id], packages)
+        # Reuse only this preparation's due check, never an earlier request's.
+        # The actual due source and plan are still re-derived.
+        value = values[event_id]
+        plan = (
+            _freeze_w1_target(runtime, event_id, value) if _setup_schema(runtime)
+            else plan_for(runtime, event_id, value, packages)
+        )
         if command.data.get("schedule") != reviewed_schedule(plan.source).model_dump(mode="json"):
             raise ValueError("Saved Draw requires the reviewed common Q/Main slots")
         life, prospect = runtime._native_inputs()

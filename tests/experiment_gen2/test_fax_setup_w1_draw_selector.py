@@ -246,3 +246,127 @@ def test_w1_play_gate_rejects_malformed_signed_draw_binding(w1, change):
     _save(runtime, signed, 1)
     with pytest.raises(G2IntegrityError, match=expected):
         saved_draw.require_signed_draws(runtime)
+
+
+def _request_data(plan):
+    return {
+        "season": str(plan.source.source_event.season),
+        "event_id": plan.source.source_event.event_id,
+        "source_plan_fingerprint": plan.fingerprint,
+        "schedule": saved_draw.reviewed_schedule(plan.source).model_dump(mode="json"),
+    }
+
+
+def test_dedup_preserves_review_rows_and_rederives_first_and_second_draw_per_call(
+    w1, monkeypatch
+):
+    from collections import Counter
+
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.experiment_gen2.ledger import u_text
+
+    runtime, packages, (first, second) = w1
+    old_first = saved_draw.plan_for(runtime, first, "2000/2001", packages)
+    signed = SimpleNamespace(
+        **(vars(runtime.signed) | {"editions": (_signed_edition(old_first),)})
+    )
+    _save(runtime, signed, 1)
+    old_second = saved_draw.plan_for(runtime, second, "2000/2001", packages)
+    counters = Counter()
+    read = saved_draw._w1_saved_source
+    seen = []
+
+    for key in ("_require_clean_review", "_w1_opening", "_w1_due"):
+        original = getattr(saved_draw, key)
+
+        def tracked(*args, original=original, key=key, **kwargs):
+            counters[key] += 1
+            return original(*args, **kwargs)
+
+        monkeypatch.setattr(saved_draw, key, tracked)
+
+    def read_source(current, eid, season):
+        seen.append((eid, current.head_id, current.head_root))
+        return read(current, eid, season)
+
+    monkeypatch.setattr(saved_draw, "_w1_saved_source", read_source)
+    expected_data = _request_data(old_second)
+    preview_rows = saved_draw.adoption_inputs(runtime)
+    assert u_text(preview_rows) == u_text([expected_data])
+    assert counters == {"_require_clean_review": 1, "_w1_opening": 1, "_w1_due": 1}
+    expected_reads = [(first, *_HEADS[1]), (second, *_HEADS[1])]
+    assert seen == expected_reads
+
+    command = CalendarTourCommand(
+        action="adopt-saved-draw",
+        command_id="commit-2",
+        expected_saved_head=runtime.head_id,
+        expected_checkpoint_fingerprint=runtime.signed.checkpoint_fingerprint,
+        data=preview_rows[0],
+        operator_label="control",
+        audit_reason="Exact draw preparation",
+    )
+    service = saved_draw.SavedDrawService(runtime, command)
+    assert counters == {"_require_clean_review": 2, "_w1_opening": 2, "_w1_due": 2}
+    assert seen == expected_reads * 2
+    assert service.inputs[2] == old_second
+    assert u_text(service.inputs[2].model_dump(mode="json")) == u_text(
+        old_second.model_dump(mode="json")
+    )
+    assert u_text(command.data) == u_text(_request_data(service.inputs[2]))
+
+
+@pytest.mark.parametrize(
+    "change", ["working", "stale", "foreign", "tampered_binding", "tampered_schedule"]
+)
+def test_dedup_preparation_reauthenticates_after_previous_review(w1, change):
+    runtime, packages, (first, _) = w1
+    first_plan = saved_draw.plan_for(runtime, first, "2000/2001", packages)
+    authority = _signed_edition(first_plan)
+    signed = SimpleNamespace(**(vars(runtime.signed) | {"editions": (authority,)}))
+    _save(runtime, signed, 1)
+    (review,) = saved_draw.adoption_inputs(runtime)
+    if change == "working":
+        runtime.pending = ("unsaved",)
+        expected = "clean Saved Tour"
+    elif change == "stale":
+        runtime.head_root = "0" * 64
+        expected = "authenticated Saved owner"
+    elif change == "foreign":
+        runtime.pointer_id = "foreign"
+        expected = "original sporting Branch"
+    elif change == "tampered_binding":
+        binding = authority.canonical_binding
+        authority.canonical_binding = binding.model_copy(
+            update={
+                "schedule": binding.schedule.model_copy(
+                    update={"main": (4, 5, 6, 7, 9)}
+                )
+            }
+        )
+        expected = "original reviewed source"
+    else:
+        review["schedule"]["main"][-1] += 1
+        expected = "reviewed common Q/Main slots"
+    with pytest.raises((ValueError, G2IntegrityError), match=expected):
+        saved_draw.SavedDrawService(runtime, SimpleNamespace(data=review))
+
+
+def test_stock_adoption_still_rejects_tampered_fingerprint_from_optimized_preparation(
+    w1,
+):
+    from beta_engine.application.native_canonical_draw_adoption import adopt_saved_draw
+
+    runtime, _, _ = w1
+    review = {
+        **saved_draw.adoption_inputs(runtime)[0],
+        "source_plan_fingerprint": "0" * 64,
+    }
+    command = SimpleNamespace(
+        expected_saved_head=runtime.head_id, edition_id=None, data=review
+    )
+    service = saved_draw.SavedDrawService(runtime, command)
+    ctx = (runtime.clock, None, None, None, runtime.saved, None, None)
+    state = SimpleNamespace(schema_version="calendar_tour_authority.v5", **_SCOPE)
+    with pytest.raises(ValueError, match="differs from its authenticated source"):
+        adopt_saved_draw(None, ctx, state, command, replay_plan=service.inputs[2])

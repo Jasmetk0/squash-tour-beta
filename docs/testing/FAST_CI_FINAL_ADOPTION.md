@@ -145,10 +145,12 @@ coordinator, not with a protection change.
 
 ## Delegated browsers: read existing execution, do not launch duplicates
 
-Only the seven exact browser-script exclusions in Fast CI's reviewed path
-policy have new cross-workflow owners. Other browser, API, release and
-security checks remain separately required when applicable. Owner workflow
-IDs are pinned as well as paths and actual job/command names.
+The seven exact browser-script exclusions in Fast CI's reviewed path policy
+retain their cross-workflow owners. The Native Gen II Managed Viewer has an
+additional independent owner axis on its existing explicitly scoped PR paths.
+It is not a new exclusion from backend or frontend coverage. Other browser,
+API, release and security checks remain separately required when applicable.
+Owner workflow IDs are pinned as well as paths and actual job/command names.
 
 | Changed delegated scope | Owning workflow ID and required job |
 | --- | --- |
@@ -156,8 +158,13 @@ IDs are pinned as well as paths and actual job/command names.
 | Saved player or Tour replay | `381113573`, real saved tournament replay after restart |
 | Entry timing | `402609139`, real Chromium entry timing |
 | Player career, season archive, or follow alerts | `417659577`, the respective Chromium matrix axis (each touched axis required) |
+| Native Gen II Managed Viewer (existing owner paths, including shared proof action) | `459068717`, Native L5 / Saved lineage and real Chromium |
 
-Owner scheduling and expensive test commands are unchanged. The owner
+The Managed Viewer owner path list must match Final's corresponding scope
+exactly. Shared proof-action changes select every applicable browser axis,
+including the Managed Viewer. The test scripts and underlying expensive real
+browser commands are unchanged; the Managed Viewer validates the two exact
+expected successful JUnit test names before evidence publication. The owner
 records a successful final named proof step **after** the named real browser
 step and official evidence upload. The proof checks actual Git HEAD, both
 ordered synthetic merge parents, clean tracked inputs, and an upload ID and
@@ -206,8 +213,9 @@ fallback works on GitHub Actions.
   [outputs from jobs outside a partial rerun](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs);
   confirm the actual candidate check's receipts and selected jobs before
   relying on this procedure. Draft
-  browser skips remain unexecuted; Ready-for-review already triggers the
-  scoped owner workflows (entry timing also runs on Draft). A base change
+  browser skips remain unexecuted; Ready-for-review triggers the existing
+  scoped owner workflows (entry timing and Managed Viewer also run on Draft).
+  A base change
   requires fresh exact owner evidence, not a stale rerun.
 - An ambiguous PR association, missing fork event/source metadata, inexact
   synthetic merge, persistent API indexing lag or exhausted metadata listing
@@ -215,7 +223,8 @@ fallback works on GitHub Actions.
   fixtures, not a hosted fork; organization approval and token policy can
   still prevent the owner execution or receipt lookup. GitHub evaluates
   owner `paths` filters over a limited changed-file
-  list; an exception beyond the first 3,000 may have no independent PR run
+  list, independently of the PR file-list API used by Fast CI. A relevant path
+  outside the owner trigger's diff window may have no independent PR run
   even if Fast CI found it. Split an oversized adoption PR or review a
   separate trigger policy. Do not equate manual or missing execution with a
   pass. See [GitHub's path filter and diff limits](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#git-diff-comparisons).
@@ -233,3 +242,8 @@ These checks assume the owner workflows, verifier, scope mapping and evidence
 steps were reviewed as trusted code for this candidate; an Actions provider
 is not itself attestation of adversarial PR-authored commands. There is no
 `pull_request_target` execution, status injection, or added write permission.
+
+
+### Native Managed Viewer follow-up (18 December 2026)
+
+Staged from the joined Gen II + Fast CI exact source `44ae748534107c1076b534eab1c91c5f31ed8464`, not on the integration or Dot branch. Registered owner workflow ID `459068717` was verified against its [successful earlier real Chromium run 50271395653](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50271395653) at the original native source. The new receipt wiring on exact source `fbe701b733a6201f83f42ea9c94e04e9684919b4` passed [focused hosted run 50301883768](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50301883768), job 155157695254: **382 passed in 47.07s**; exact tracked source clean. Scope, actual disposable Git checkout proof, JUnit record validation and simulated GitHub artifact/owner faults were exercised. New JUnit guard rejects wrong, duplicate, missing, skipped, failed or errored cases. Retried owners need an attempt-specific artifact. No new real Chromium run or actual PR receipt is claimed here; the earlier browser result covers a different source. Real exact-merge owner evidence remains required at adoption. No branch protection, product runtime or other work branches changed.

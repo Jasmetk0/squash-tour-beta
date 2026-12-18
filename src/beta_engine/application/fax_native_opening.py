@@ -4,12 +4,19 @@ import json
 
 from sqlalchemy import text
 
+from beta_engine.application.fax_native_opening_root import (
+    ROOT_MISMATCH,
+    _opening_packages,
+    initial_root,
+    verify_reviewed_opening_projection,
+)
+from beta_engine.application.fax_native_opening_root import (
+    _latest_publication as _opening_latest_publication,
+)
 from beta_engine.application.fax_opening_draw import (
     DRAWS,
     HistoricalCut,
-    build_draws,
     draw_from_field,
-    require_document,
 )
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
@@ -18,23 +25,11 @@ from beta_engine.application.fax_opening_history import (
     FIRST_LIVE,
     HISTORY,
     following_plan,
-    opening_events,
     reviewed_plan,
 )
-from beta_engine.application.fax_opening_play import (
-    _initial_race,
-    opening_ranking,
-    opening_schedule,
-)
+from beta_engine.application.fax_opening_play import opening_schedule
 from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
 from beta_engine.domain.calendar.prestart_week import entry_position
-from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot
-from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
-from beta_engine.domain.players.sporting_bootstrap import derive_bootstrap_record
-from beta_engine.domain.tournaments.calendar_tour import (
-    CalendarTourPolicy,
-    CalendarTourState,
-)
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
 from beta_engine.domain.tournaments.fax_reference_player_draw import (
     FaxReferencePlayerDraw,
@@ -47,134 +42,23 @@ from beta_engine.infrastructure.db.player_health_state import load_saved_health
 from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 
-
-def _publications_by_week(publications):
-    by_week = {}
-    for publication in publications:
-        first = by_week.setdefault(publication.effective.ordinal, publication)
-        if first != publication or first.fingerprint != publication.fingerprint:
-            raise ValueError("Conflicting Official publications in the same week")
-    return by_week
-
-
-def _latest_publication(publications):
-    by_week = _publications_by_week(publications)
-    weeks = sorted(by_week)
-    previous = by_week[weeks[0]]
-    for week in weeks[1:]:
-        current = by_week[week]
-        if (
-            week != previous.effective.ordinal + 1
-            or current.completed_through != previous.effective
-        ):
-            raise ValueError("Missing weekly test publication")
-        previous = current
-    return previous
-
-
-def _owns_opening_population(world, life):
-    return (
-        world.lifecycle_policy.policy_id == "fax-opening-native.v1"
-        and bool(getattr(world, "initial_turn_pro", None))
-        and world.initial_turn_pro.history_branch_id == life.branch_id
-    )
-
-
-def _same_opening_snapshot(world, life, health):
-    return (
-        world.fingerprint == life.source_initial_world_fingerprint
-        and health.source_initial_world_fingerprint == world.fingerprint
-        and health.week == life.week
-    )
-
-
-def _opening_packages(packages):
-    return bool(packages) and len(packages.package_versions) == 4
-
-
-def _require_opening_sources(world, packages, life, health):
-    error = "Opening requires the reviewed unplayed native copy and fresh Saved health"
-    if not _opening_packages(packages) or not health:
-        raise ValueError(error)
-    if not _owns_opening_population(world, life):
-        raise ValueError(error)
-    if not _same_opening_snapshot(world, life, health):
-        raise ValueError(error)
-
-
-def _following_publications(packages, week, following):
-    for event, entity, _ in opening_events(packages, week, following=following):
-        if event.start_season_week > 1:
-            play = entry_position(week.calendar, event.start_season_week - 1)
-            yield confirmed_binding(packages, entity, play).publication
-
-
-def _root_publication(packages, life):
-    publications = [
-        confirmed_binding(packages, e, life.week).publication
-        for _, e, _ in opening_events(packages, life.week)
-    ]
-    if len(publications) != 2 or publications[0] != publications[1]:
-        raise ValueError("Both opening Draws require the same YW31")
-    following = following_plan(packages)
-    if following:
-        publications.extend(_following_publications(packages, life.week, following))
-    return _latest_publication(publications)
-
-
-def initial_root(head, world, packages, life, health):
-    _require_opening_sources(world, packages, life, health)
-    publication = _root_publication(packages, life)
-    bootstrap = PlayerSportingBootstrapPolicy.model_validate(
-        world.initial_turn_pro.sporting_bootstrap_policy
-    )
-    cp = FaxSportingRoot(
-        run_id=life.run_id,
-        branch_id=life.branch_id,
-        week=life.week,
-        source_saved_head=head,
-        source_initial_world_fingerprint=world.fingerprint,
-        source_health_fingerprint=health.fingerprint,
-        package_fingerprint=packages.fingerprint,
-        publication_fingerprint=publication.fingerprint,
-        bootstrap_policy=bootstrap,
-        players=tuple(derive_bootstrap_record(p, bootstrap) for p in world.players),
-    )
-    ranking = opening_ranking(life, publication)
-    tour = CalendarTourState(
-        run_id=life.run_id,
-        branch_id=life.branch_id,
-        week=life.week,
-        checkpoint_fingerprint=cp.fingerprint,
-        lifecycle_fingerprint=life.fingerprint,
-        policies=(
-            CalendarTourPolicy(effective_week=life.week, ranking=publication.policy),
-        ),
-        rankings=(ranking,),
-        opening_finals_race=_initial_race(life, ranking),
-    )
-    return cp, tour
-
-
-_ROOT_MISMATCH = "Native FAX root differs from its Saved W1 sources"
+_latest_publication = _opening_latest_publication  # compatibility for existing callers
 
 
 def _opening_record(rows):
     if not rows or len(rows) != 1:
-        raise ValueError(_ROOT_MISMATCH)
+        raise ValueError(ROOT_MISMATCH)
     return rows[0]
 
 
 def verify_root(state, cp, world, payload):
     if not world or payload["content"].get("calendar_standalone_match") is not None:
-        raise ValueError(_ROOT_MISMATCH)
+        raise ValueError(ROOT_MISMATCH)
     scope = {"run_id": cp.run_id, "branch_id": cp.branch_id}
     life = _opening_record(load_saved_lifecycle(payload, **scope))
     health = _opening_record(load_saved_health(payload, **scope))
     packages = load_saved_run_package_state(payload, **scope)
-    if (cp, state) != initial_root(cp.source_saved_head, world, packages, life, health):
-        raise ValueError(_ROOT_MISMATCH)
-    require_document(packages, build_draws(payload, packages, world, life))
+    verify_reviewed_opening_projection(state, cp, world, packages, life, health, payload)
 
 
 def _original_draw(packages, event_id):
@@ -439,7 +323,10 @@ def _reviewed_following(calendar):
 
 
 def _live_entry_blocker(state, payload) -> str | None:
-    from beta_engine.domain.tournaments.opening_main import opening_publication, second_week_receipt
+    from beta_engine.domain.tournaments.opening_main import (
+        opening_publication,
+        second_week_receipt,
+    )
 
     if state.week.season_index == 0 and state.week.week == 2 and opening_publication(state):
         return "opening_entry_required:W2" if second_week_receipt(state) is None else None

@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import hashlib
-import json
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from beta_engine.domain.tournaments.application_validation_authority import (
     ResolvedApplicationValidationSlot,
+)
+from beta_engine.domain.tournaments.saved_application_validation_slots import (
+    APPLICATION_VALIDATION_SLOT_COMPONENT_KEY,
+    _canonical,
+    _component_fingerprint,
+    load_saved_application_validation_slots,
 )
 from beta_engine.infrastructure.db.models import (
     ResolvedApplicationValidationSlotModel,
@@ -26,9 +30,6 @@ from beta_engine.infrastructure.db.tournament_application_submissions import (
 )
 
 
-APPLICATION_VALIDATION_SLOT_COMPONENT_KEY = "application_validation_slots"
-
-
 class ApplicationValidationSlotConflict(ValueError):
     """Persisted validation-slot truth conflicts with existing authority."""
 
@@ -39,30 +40,6 @@ class ResolvedApplicationValidationCommit:
 
     validation_slot: ResolvedApplicationValidationSlot
     submission_commit: ValidApplicationSubmissionBatchCommit | None
-
-
-def _canonical(
-    slots: tuple[ResolvedApplicationValidationSlot, ...]
-    | list[ResolvedApplicationValidationSlot],
-) -> tuple[ResolvedApplicationValidationSlot, ...]:
-    return tuple(
-        sorted(
-            slots,
-            key=lambda item: (
-                item.slot.week.ordinal,
-                item.slot.decision_slot_ordinal,
-            ),
-        )
-    )
-
-
-def _component_fingerprint(
-    slots: tuple[ResolvedApplicationValidationSlot, ...],
-) -> str:
-    body = [item.model_dump(mode="json") for item in slots]
-    return hashlib.sha256(
-        json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
 
 
 def _load(
@@ -239,41 +216,6 @@ def capture_saved_application_validation_slots(
         "fingerprint": _component_fingerprint(slots),
         "slots": [item.model_dump(mode="json") for item in slots],
     }
-
-
-def load_saved_application_validation_slots(
-    payload: dict,
-    *,
-    run_id: str,
-    branch_id: str,
-) -> tuple[ResolvedApplicationValidationSlot, ...] | None:
-    component = payload.get("content", {}).get(APPLICATION_VALIDATION_SLOT_COMPONENT_KEY)
-    if component is None:
-        return None
-    if not isinstance(component, dict) or set(component) != {"fingerprint", "slots"}:
-        raise ValueError("Invalid Saved Revision application validation component")
-    raw = component["slots"]
-    if not isinstance(raw, list):
-        raise ValueError("Saved application validation slots must be a list")
-    slots = tuple(
-        ResolvedApplicationValidationSlot.model_validate_json(json.dumps(item))
-        for item in raw
-    )
-    if slots != _canonical(slots):
-        raise ValueError("Saved application validation slots are not ordered")
-    keys = [
-        (item.slot.week.ordinal, item.slot.decision_slot_ordinal) for item in slots
-    ]
-    if len(set(keys)) != len(keys):
-        raise ValueError("Saved application validation slots contain duplicate positions")
-    if any(
-        (item.slot.run_id, item.slot.branch_id) != (run_id, branch_id)
-        for item in slots
-    ):
-        raise ValueError("Saved application validation slot scope mismatch")
-    if _component_fingerprint(slots) != component["fingerprint"]:
-        raise ValueError("Saved application validation slot fingerprint mismatch")
-    return slots
 
 
 def remap_saved_application_validation_slots_component(

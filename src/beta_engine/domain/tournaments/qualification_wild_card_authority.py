@@ -141,7 +141,7 @@ def build_qualification_wild_cards(
         slots.append(TournamentWildCardSlotResolution(
             wildcard_index=index, original_player_id=original, active_player_id=active,
             source=source, reserve_ordinal=ordinal,
-            released_because_direct_acceptance=original in occupied,
+            released_because_direct_acceptance=original in (set(field.direct_main_player_ids) | set(direct)),
         ))
     selected = set(direct) | used
     return QualificationWildCardAuthority(

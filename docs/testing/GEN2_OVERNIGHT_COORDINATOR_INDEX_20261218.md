@@ -1,0 +1,38 @@
+# Generation II overnight checkpoints — 18 December 2026
+
+Start was Phase 10K `f1d8d0ddd93d78e94165dc10e550dd9e68b1b59d`. All new
+checks were isolated, local Linux, and used generated careers. These are
+separate evidence lanes, not an assertion that their union was tested or
+that historical package or production acceptance is complete.
+
+| Lane | Exact public evidence | What was established |
+| --- | --- | --- |
+| Core and product | [6ba09bde](https://github.com/Jasmetk0/squash-tour-beta/commit/6ba09bde6ef34b1a3960b78ab12d95c08bc7ca02) | Admin receipt and scoped Viewer controls, bounded authenticated hydration, 8 focused combined backend/real Chromium tests. |
+| Frontend | [81770ac0](https://github.com/Jasmetk0/squash-tour-beta/commit/81770ac0380d15724528a1638c6545c3e23b2ceb) | 4,343/4,343 cases in 430 files; Managed Viewer 915.51 → 99.61 kB gzip estimate for initial JS build, not measured navigation speed. |
+| Auto season and replay | [82fda83f](https://github.com/Jasmetk0/squash-tour-beta/commit/82fda83f352658af2f3608331f88def3267ee5a1) | 1,000 generated players, two complete W52 seasons and cold S3 W1; 24 editions, 180 real matches, 9,271 rallies, 36 Q→Main feeds, 204 award rows; 345/345 independent commands, no anchor. |
+| Actual cross-season Restore | [a7bc5838](https://github.com/Jasmetk0/squash-tour-beta/commit/a7bc58387931adf53763dc688140972f7dfddc5c) | From S3 W1 to authentic S2 W1 then real Preview/Execute/Save and fresh S2 W2. Original input and old S3 history unchanged. Full replay claim applies to the original 346-revision lineage, not the extra Restore proof copy. |
+| Interrupted Q1 Save | [d9ddc4f8](https://github.com/Jasmetk0/squash-tour-beta/commit/d9ddc4f8c11130f228d1a79e6e605e867a69b6f8) | Two real matches; exact retry receipt after pre-COMMIT interruption, no duplicate effects; one Saved child and 5/5 independent steps. |
+| Cold memory | [58b19968](https://github.com/Jasmetk0/squash-tour-beta/commit/58b19968f50dd8712f03d4e56ea22abb2c0a4632) | Bounded authenticated object hydration: W52 peak 2,391,788→1,949,072 KiB (−18.51%), not a speedup. All verified output counters agree. |
+| Optional attribute memory / C++ | [1fdb8618](https://github.com/Jasmetk0/squash-tour-beta/commit/1fdb861834159956c0c2bc7b734beb0973dc4110) | Exact scoped 378 backend tests; hybrid verify-mode independent replay 345/345 with 431,787 comparisons in the instrumented C++ scope. W18 immutable pairs gave −1.04 GiB post-read RSS at +13.77 s ready time in [separate comparison](https://github.com/Jasmetk0/squash-tour-beta/commit/e5d511d67f3b67da2b6d9972f3d03039b0e6ecc7). Not on by default or a C++ speed claim. |
+| Optional compact Admin API | [7b40583d](https://github.com/Jasmetk0/squash-tour-beta/commit/7b40583dd320b2b36c62a6f4ea7c7373979a1ec2) | 21.43→1.25 MB native W18 response; 8 local tests including exact, read-only Managed HTTP parity and Preview. Exact clean/dirty signed data decoded in TypeScript. Browser not switched; no client latency claim. |
+| Local CI | [152287ef](https://github.com/Jasmetk0/squash-tour-beta/commit/152287ef0cd6e3d03facbd65099ae4bc1d4a3122) | 5,798 reconciled IDs across 13 shards, distinct from executed passes; integrity and provider logic evaluated offline. No authorization of a hosted job or future protection rule. |
+| Storage and portability | [af0b710e](https://github.com/Jasmetk0/squash-tour-beta/commit/af0b710ee436c3a6ad5ca7ff36e0a038380f5071) | Verified locally reconstructed generated career; no Drive custody, rights, Windows or real FAX acceptance. |
+
+## Independence and next exact proofs
+
+- The core is pinned to existing engine ancestry. Keep CI (#2257), historical
+  packages (#2258) and storage (#2207) separate from the exact runtime (#2261)
+  review. Do not lift tests to a hypothetical combined tree. No owner ref,
+  license, default policy, RNG, branch protection or hosted workflow was changed.
+- Start from the exact ordinary Admin product path with an authorized reference
+  late-FAX checkpoint on its documented test machine; bind source/target hashes,
+  render a real action, play it, Save, restart, and verify continuation and the
+  immutable previous lineup. Avoid re-running an entire synthetic season just
+  to learn whether this path is comfortable at user scale.
+- Hosted check identity, cancellation and equivalent runner evidence are
+  separate and require explicit approval. Historical ATP/package source and
+  rights remain under #2258; Windows remains deferred. Disciplines and automated
+  replacement/default rules without Product Owner evidence remain unchanged.
+
+Measured-and-rejected branches are useful for avoiding duplicate work:
+- [Indexed attribute table](https://github.com/Jasmetk0/squash-tour-beta/commit/bc4f730b94f59e5e6b8ada88c6c6f147e869e109): W18 verified startup 74.48→78.02 s, post-read RSS difference only ~8.7 MiB, identical signed output. Keep the optional dictionary experiment unchanged, not a new runtime path.

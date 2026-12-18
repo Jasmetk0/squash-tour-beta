@@ -425,6 +425,12 @@ jobs:
           "$ci_python" -m pip check
           "$ci_python" tools/check_fast_ci_python_lock.py
           echo "$RUNNER_TEMP/fast-ci-venv/bin" >> "$GITHUB_PATH"
+      - name: Download the same-run critical collection for early host qualification
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: pytest-collection-attempt-*
+          path: ${{ runner.temp }}/critical-reference
+          merge-multiple: false
       - name: Run this partition of the PR-critical selection
         id: critical-tests
         env:
@@ -432,7 +438,8 @@ jobs:
           TEST_TELEMETRY_PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           python tools/run_pr_critical_shard.py --partition "$CRITICAL_PARTITION" \
-            --telemetry-dir "$RUNNER_TEMP/pytest-shard"
+            --telemetry-dir "$RUNNER_TEMP/pytest-shard" \
+            --collection-reference "$RUNNER_TEMP/critical-reference"
       - name: Upload critical test telemetry
         if: always() && (steps.critical-tests.outcome == 'success' || steps.critical-tests.outcome == 'failure' || steps.critical-tests.outcome == 'cancelled')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

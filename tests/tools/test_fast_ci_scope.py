@@ -35,6 +35,17 @@ def test_preflight_execution_and_aggregation_bind_the_same_event():
         assert any("tools/check_fast_ci_python_lock.py" in s.get("run", "") for s in JOBS[job]["steps"])
     audit = step("backend-preflight", id="critical-plan")["run"]
     assert "--audit-only" in audit
+    shards = JOBS["backend-critical-shards"]["steps"]
+    reference = step("backend-critical-shards", name="Download the same-run critical collection for early host qualification")
+    execution = step("backend-critical-shards", id="critical-tests")
+    assert shards.index(reference) < shards.index(execution)
+    assert reference["uses"] == "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093"
+    assert reference["with"] == {
+        "pattern": "pytest-collection-attempt-*", "path": "${{ runner.temp }}/critical-reference",
+        "merge-multiple": "false",
+    }
+    assert not any(key in reference for key in ("if", "continue-on-error"))
+    assert '--collection-reference "$RUNNER_TEMP/critical-reference"' in execution["run"]
     final = step("backend-tests", name="Verify the exact critical node IDs and completed phases")["run"]
     for script in (audit, final):
         assert '--checkout "$GITHUB_SHA"' in script

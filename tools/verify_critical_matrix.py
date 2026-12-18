@@ -81,8 +81,11 @@ class Proof:
     checkout: str
     attempt: int
     lock: str
+    schema_version: int = 3
 
     def __post_init__(self):
+        if type(self.schema_version) is not int or self.schema_version not in (2, 3):
+            raise ValueError("Invalid proof schema")
         if not valid_attempt(self.attempt) or not all(map(valid_sha, (self.base, self.checkout))):
             raise ValueError("Invalid proof identity")
         if not isinstance(self.lock, str) or not re.fullmatch(r"[a-f0-9]{64}", self.lock):
@@ -150,7 +153,7 @@ def check_identity(summary, source, partition, attempt):
     run, head, proof = source.run, source.head, source.proof
     mode = "collection" if partition is None else "execution"
     check_fields(summary, {
-        "schema_version": 2 if proof else 1, "pr_head_sha": head, "mode": mode,
+        "schema_version": proof.schema_version if proof else 1, "pr_head_sha": head, "mode": mode,
         "partition": partition, "exit_code": 0,
     })
     check_fields(summary["ci"], {"run_id": run})
@@ -166,17 +169,40 @@ def check_identity(summary, source, partition, attempt):
         })
 
 
+HOST_COMPONENTS = ("platform", "python_native", "native_tools")
+
+
+def valid_digest(value):
+    return isinstance(value, str) and re.fullmatch(r"[a-f0-9]{64}", value) is not None
+
+
 def environment(summary):
     identity = summary["identity"]
     for field in ("installed_sha256", "settings_sha256"):
-        if not re.fullmatch(r"[a-f0-9]{64}", identity[field]):
+        if not valid_digest(identity.get(field)):
             raise ValueError(f"Invalid {field}")
     if not re.fullmatch(r"3\.11\.\d+", summary["python"]):
         raise ValueError("Fast CI requires CPython 3.11 for every critical shard")
     values = (summary["python"], summary["pytest"], summary["runner_image"], identity["sqlite"])
     if not nonempty_strings(values):
         raise ValueError("Missing runner identity")
-    return (*values, identity["installed_sha256"], identity["settings_sha256"])
+    common = (summary["python"], summary["pytest"], identity["sqlite"],
+              identity["installed_sha256"], identity["settings_sha256"])
+    if summary["schema_version"] == 2:
+        # Explicit offline schema-2 replay retains the historical exact-image rule.
+        return (*common, summary["runner_image"])
+    if summary["schema_version"] != 3:
+        raise ValueError("Unsupported runner proof schema")
+    # Keep the actual GitHub image label for provenance, but qualify the
+    # runner by the observed host components, not by a rolling image label.
+    if not re.fullmatch(r"[0-9]{8}\.[0-9]+\.[0-9]+", summary["runner_image"]):
+        raise ValueError("Malformed runner image provenance")
+    host = identity.get("host")
+    if type(host) is not dict or set(host) != set(HOST_COMPONENTS):
+        raise ValueError("Missing or incomplete host qualification")
+    if not all(valid_digest(host[key]) for key in HOST_COMPONENTS):
+        raise ValueError("Malformed host qualification")
+    return (*common, *(host[key] for key in HOST_COMPONENTS))
 
 
 def validate_report(row, strict):
@@ -480,10 +506,49 @@ def ordered_subset(raw, audit, path):
     return nodes
 
 
+def require_environment_match(reference, current, label):
+    check_fields(current, {"schema_version": reference["schema_version"]})
+    expected, actual = environment(reference), environment(current)
+    if expected != actual:
+        fields = ("python", "pytest", "sqlite", "installed", "settings")
+        fields += ("runner_image",) if reference["schema_version"] == 2 else tuple(
+            f"host.{name}" for name in HOST_COMPONENTS
+        )
+        changed = [name for name, a, b in zip(fields, expected, actual, strict=True) if a != b]
+        # Only reviewed component labels; never raw environment or runner paths.
+        raise ValueError(f"Different execution environment for {label}: {', '.join(changed)}")
+
+
 def compare_run(summary, shard, path):
     check_fields(shard, {"partition_counts": summary["partition_counts"]})
-    if environment(summary) != environment(shard):
-        raise ValueError(f"Different execution environment for {path.name}")
+    require_environment_match(summary, shard, path.name)
+
+
+def verify_collection_reference(directory, source, current, partition, partitions):
+    """Reject an incompatible live shard before importing/collecting its tests.
+
+    Use the latest collection receipt from this exact run, including a retained
+    successful preflight on partial retries. A corrupt/newer receipt must never
+    fall back to an older success. Aggregation still independently checks all
+    complete execution receipts and the collection.
+    """
+    proof = source.proof
+    if proof is None or proof.schema_version != 3:
+        raise ValueError("A live schema-3 collection reference is required")
+    check_fields(current, {"schema_version": 3, "os": "Linux", "arch": "x86_64"})
+    check_fields(current["identity"], {
+        "checkout_sha": proof.checkout, "pr_base_sha": proof.base, "lock_sha256": proof.lock,
+        "implementation": "CPython", "optimization": 0,
+    })
+    path = latest(directory, "collection")
+    _, _, reference = source.read_artifact(path, None)
+    check_fields(reference, {"partitions": partitions})
+    if not valid_count(partitions) or not valid_count(partition):
+        raise ValueError("Invalid live partition plan")
+    if planned_count(reference["partition_counts"], partition) == 0:
+        raise ValueError("Unplanned empty critical partition")
+    require_environment_match(reference, current, f"shard-{partition} before pytest")
+    return path.name
 
 
 def check_whole_modules(nodes, modules, path):

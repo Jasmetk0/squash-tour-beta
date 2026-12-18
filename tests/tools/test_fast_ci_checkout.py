@@ -13,9 +13,12 @@ import pytest
 from tools.pytest_telemetry import (
     EXTERNAL_INPUTS,
     fast_ci_identity,
+    host_qualification,
 )
 from tools.verify_critical_matrix import (
     CriticalRun,
+    HOST_COMPONENTS,
+    valid_digest,
     Proof,
     attempt_number,
     check_plan,
@@ -97,10 +100,13 @@ def checkout(tmp_path, monkeypatch):
     return head, base, merge, lock
 
 
-def run_partition(head, directory, leak=False):
+def run_partition(head, directory, leak=False, *, reference=None):
+    command = [sys.executable, str(ROOT / "tools/run_pr_critical_shard.py"), "--partition", "0",
+               "--partitions", "1", "--telemetry-dir", str(directory)]
+    if reference is not None:
+        command.extend(("--collection-reference", str(reference)))
     return subprocess.run(
-        [sys.executable, str(ROOT / "tools/run_pr_critical_shard.py"), "--partition", "0",
-         "--partitions", "1", "--telemetry-dir", str(directory)],
+        command,
         check=False, timeout=60, capture_output=True, text=True,
         env={**os.environ, "TEST_TELEMETRY_PR_HEAD": head, "PYTHONDONTWRITEBYTECODE": "1",
              "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTEST_ADDOPTS": "-p no:cacheprovider",
@@ -114,7 +120,11 @@ def test_real_partition_writes_consistent_strict_events(checkout, tmp_path, leak
     directory = tmp_path / "pytest-shard-0-attempt-1"
     result = run_partition(head, directory, leak)
     summary, rows = load(directory)
-    assert summary["schema_version"] == 2
+    assert summary["schema_version"] == 3
+    if sys.platform.startswith("linux"):
+        host = summary["identity"]["host"]
+        assert set(host) == set(HOST_COMPONENTS)
+        assert all(valid_digest(value) for value in host.values())
     assert summary["identity"]["lock_sha256"] == checkout_proof(head, base, merge, 1).lock
     assert any(row["kind"] == "fixture_setup" for row in rows)
     nodes, phases = read_events(directory / "events.jsonl", summary, strict=True)
@@ -129,9 +139,34 @@ def test_real_partition_writes_consistent_strict_events(checkout, tmp_path, leak
         assert result.returncode == summary["exit_code"] == 0, result.stderr
 
 
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux host proof only")
+def test_missing_collection_stops_real_partition_before_any_pytest_event(checkout, tmp_path, monkeypatch):
+    head, *_ = checkout
+    monkeypatch.setenv("GITHUB_RUN_ID", "123")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "2")
+    directory = tmp_path / "report"
+    reference = tmp_path / "missing-reference"
+    reference.mkdir()
+    result = run_partition(head, directory, reference=reference)
+    summary, rows = load(directory)
+    assert result.returncode != 0 and summary["exit_code"] is None
+    assert "Missing telemetry for collection" in result.stderr
+    assert not rows and summary["selected_cases"] is None
+
+
+def test_live_shard_cannot_omit_collection_reference(checkout, tmp_path, monkeypatch):
+    head, *_ = checkout
+    monkeypatch.setenv("GITHUB_JOB", "backend-critical-shards")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request")
+    result = run_partition(head, tmp_path / "no-report")
+    assert result.returncode != 0
+    assert "Live critical shards require --collection-reference" in result.stderr
+    assert not (tmp_path / "no-report").exists()
+
+
 @pytest.mark.parametrize("variable", [
     "BETA_ENGINE_NEW_RUN_SAVED_STORAGE", "SQUASH_ENGINE_MODE", "SQUASH_GEN2_SERIAL_RESULT_BYTES",
-    "G2_K27", "PYTHONHASHSEED", "PYTHONPATH", "PYTEST_ADDOPTS",
+    "G2_K27", "PYTHONHASHSEED", "PYTHONPATH", "PYTEST_ADDOPTS", "CXXFLAGS", "TZ",
 ])
 def test_success_does_not_certify_an_environment_leak(checkout, tmp_path, variable, monkeypatch):
     head, *_ = checkout
@@ -242,3 +277,11 @@ def test_a_directly_constructed_proof_must_also_have_a_real_identity():
         Proof(PROOF.base, PROOF.checkout, 1, "a" * 63)
     with pytest.raises(ValueError, match="PR head digest"):
         CriticalRun("1", "a" * 39, PROOF)
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux host proof only")
+def test_real_host_manifest_is_stable_without_disclosing_paths():
+    first = host_qualification()
+    assert set(first) == set(HOST_COMPONENTS)
+    assert all(valid_digest(value) for value in first.values())
+    assert host_qualification() == first

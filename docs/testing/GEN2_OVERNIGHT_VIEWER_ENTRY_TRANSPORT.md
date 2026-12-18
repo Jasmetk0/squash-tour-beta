@@ -229,3 +229,16 @@ compressed build size. These are asset-set sizes, not an asserted network
 speedup or gzip transfer from the loopback server. Stock Admin and stock
 Viewer still load the full application chunk. The split uses separate
 requests; no stock page latency improvement is claimed.
+
+### Full exact frontend regression (02:24 Prague)
+
+All **4,343 tests across 430 distinct files** passed on the same exact
+Viewer application source in six disjoint Vitest shards, zero failed,
+pending, or duplicate files. Each invocation exited 0 and wrote a separate
+JSON report; verified report digests and counts are in
+`GEN2_OVERNIGHT_VIEWER_FULL_VITEST.json`. An initial single invocation
+lost its environment before emitting totals and is not counted. In the
+successful sharded execution, the outer shell's reporting tail was not
+used (it saw an edited launcher); the independent JSON aggregation checked
+all six committed-source run markers, test outcomes and unique files.
+No Actions were triggered.

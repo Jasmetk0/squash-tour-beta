@@ -1,0 +1,57 @@
+{
+  "exact_web_source": "b15c895b3a97995aa75b67a376335a91ae9203d7",
+  "files": 430,
+  "tests": 4343,
+  "shards": [
+    {
+      "shard": "1/6",
+      "files": 72,
+      "total": 760,
+      "passed": 760,
+      "failed": 0,
+      "report_sha256": "eff3cced82bbec3499c04b9b93d07dff77f2b325e33989691146a06458e4744b"
+    },
+    {
+      "shard": "2/6",
+      "files": 72,
+      "total": 638,
+      "passed": 638,
+      "failed": 0,
+      "report_sha256": "258438c9a8e430310731b79d0dee0628537e73026246a6ff8c219f9ae7eb5d92"
+    },
+    {
+      "shard": "3/6",
+      "files": 72,
+      "total": 692,
+      "passed": 692,
+      "failed": 0,
+      "report_sha256": "7a661540bfcf0faee3f44a1e63f14b386a48dced9e419239d7fecbaa61011a62"
+    },
+    {
+      "shard": "4/6",
+      "files": 72,
+      "total": 940,
+      "passed": 940,
+      "failed": 0,
+      "report_sha256": "036cb71164df3f23b490e5b25ab1ab9bb81ed74c5739746f2b9707bb55ce9f3b"
+    },
+    {
+      "shard": "5/6",
+      "files": 71,
+      "total": 651,
+      "passed": 651,
+      "failed": 0,
+      "report_sha256": "bfa2cfea8aa45928eb411f1cd47ddd5f66ddfe939bea1abce14e9476f8be4538"
+    },
+    {
+      "shard": "6/6",
+      "files": 71,
+      "total": 662,
+      "passed": 662,
+      "failed": 0,
+      "report_sha256": "8b6c2fb3453a264938061a24425e2552ed499e557415da800dd84052e45ad94a"
+    }
+  ],
+  "duplicates": 0,
+  "hosted": false
+}

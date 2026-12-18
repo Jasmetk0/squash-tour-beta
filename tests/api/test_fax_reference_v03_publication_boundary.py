@@ -129,8 +129,10 @@ def test_real_saved_common_publication_is_atomic_historical_and_restore_safe(tmp
     route = "/viewer/runs/run/calendar-tour"
     with ApiServer(database_url=db) as server:
         repo, _ = setup(server, clock, count=8)
-        for eid in (*batch.edition_ids, "other-tour"):
-            create_edition(server, eid, size=4)
+        # Same announcement, different sporting weeks: the publication
+        # witness is independent of the legacy v1 simultaneous-slot guard.
+        for offset, eid in enumerate((*batch.edition_ids, "other-tour"), start=2):
+            create_edition(server, eid, size=4, offset=offset)
         planned_head = inspect(server)["saved_head_revision_id"]
         before = authenticated_state(repo, planned_head)
         assert before.week.week == 2

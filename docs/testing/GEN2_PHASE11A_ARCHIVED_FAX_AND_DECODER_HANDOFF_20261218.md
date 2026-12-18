@@ -96,3 +96,12 @@ creation. The independent
 proved the 1,000-player materializer's saved InitialWorld/lifecycle parity
 with isolated projection (one test/102.48s, reviewed test awards only).
 It is a population seam, not a bypass for pre-Run Entry, Draw, or Health.
+
+The separate [pure InitialWorld Saved reader](https://github.com/Jasmetk0/squash-tour-beta/commit/3f0a842c1317636d62e139e7fadf3ef4d1fe0931)
+now serves native L5 decoding without importing legacy ORM persistence.
+The old entry point preserves the same one-operation parse scope and
+legacy behavior. **8 focused tests passed** in 195.47 s, including
+the import isolation and old/new parser cache controls, byte-identical
+legacy/v87 Week and Season Transition from the real Admin, and real native
+Save/Restore/replay. Do not copy the whole old and new implementations:
+select this decoder delta once. It is independent of the W7 experiment.

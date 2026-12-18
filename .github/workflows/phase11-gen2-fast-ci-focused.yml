@@ -12,12 +12,12 @@ jobs:
     timeout-minutes: 12
     env:
       PYTHONPATH: src:.
-      EXACT_SOURCE: '902a6a4daa53b98f3143808e3cea0a4bacbd469a'
+      EXACT_SOURCE: '44ae748534107c1076b534eab1c91c5f31ed8464'
       EXACT_BASE: 'fa4cd02dc5227768f75b3d12d3501a40ded30a68'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: '902a6a4daa53b98f3143808e3cea0a4bacbd469a'
+          ref: '44ae748534107c1076b534eab1c91c5f31ed8464'
           persist-credentials: false
       - name: Require exact source and base tree
         run: |

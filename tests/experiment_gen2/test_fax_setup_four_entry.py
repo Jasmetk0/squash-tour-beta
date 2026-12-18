@@ -75,7 +75,7 @@ def test_four_entry_refuses_early_and_stale_saved_positions_without_writes(tmp_p
             setup.preview_reviewed_prestart_draw,
             "reviewed_four_edition_prestart_entry_confirmed",
             5,
-            "ends at reviewed prestart Entry",
+            "exact Entry mode",
         ),
     ],
 )

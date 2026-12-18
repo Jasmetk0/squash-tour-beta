@@ -34,6 +34,7 @@ from beta_engine.domain.saved_run_package_component import (
 )
 from beta_engine.experiment_gen2.l5store import (
     FAX_SETUP_CREATION,
+    FAX_SETUP_FOUR_PRESTART_DRAW,
     FAX_SETUP_FOUR_PRESTART_ENTRY,
     FAX_SETUP_FOUR_PRESTART_HISTORY,
     FAX_SETUP_FRESH_HEALTH,
@@ -782,6 +783,9 @@ def _draw_projection(origin, parent, entry, population, evidence):
     )
     from beta_engine.domain.run_packages import canonical_hash
 
+    four = entry["kind"] == FAX_SETUP_FOUR_PRESTART_ENTRY
+    if not four and entry["kind"] != FAX_SETUP_PRESTART_ENTRY:
+        raise G2IntegrityError("Reviewed FAX Draw requires its exact Entry mode")
     scope = {"run_id": origin["run_id"], "branch_id": origin["branch_id"]}
     clock = RunCalendar.from_metadata(origin["time_frame"])
     payload = {
@@ -818,7 +822,11 @@ def _draw_projection(origin, parent, entry, population, evidence):
     output = proposal.package_component()
     output_digest = digest_text(u_text(output))
     review = {
-        "schema": "fax_setup_prestart_draw_review.v1",
+        "schema": (
+            "fax_setup_four_prestart_draw_review.v1"
+            if four
+            else "fax_setup_prestart_draw_review.v1"
+        ),
         **scope,
         "parent": list(parent),
         "entry_step": entry["steps"][0],
@@ -828,25 +836,41 @@ def _draw_projection(origin, parent, entry, population, evidence):
         "draw_entities": len(proposal.document.entities),
         RUN_PACKAGE_COMPONENT_KEY: output_digest,
     }
+    if four:
+        from beta_engine.experiment_gen2.fax_setup_four_draw import (
+            review_four_draw_document,
+        )
+
+        review.update(review_four_draw_document(proposal, clock))
     receipt = {
-        "command": "confirm_reviewed_prestart_draw.v1",
+        "command": (
+            "confirm_reviewed_four_prestart_draw.v1"
+            if four
+            else "confirm_reviewed_prestart_draw.v1"
+        ),
         "review": review,
         "review_fingerprint": digest_text(u_text(review)),
     }
     receipt_digest = digest_text(u_text(receipt))
-    summary = {"phase": "reviewed_prestart_draw_confirmed", "activation": _NO_PLAY}
+    kind = FAX_SETUP_FOUR_PRESTART_DRAW if four else FAX_SETUP_PRESTART_DRAW
+    phase = (
+        "reviewed_four_edition_prestart_draw_confirmed"
+        if four
+        else "reviewed_prestart_draw_confirmed"
+    )
+    summary = {"phase": phase, "activation": _NO_PLAY}
     header = {
         **entry,
         "revision_id": f"saved-revision-{receipt_digest[:32]}",
         "sequence": 7,
         "parent_revision_id": parent[0],
         "parent_root": parent[1],
-        "kind": FAX_SETUP_PRESTART_DRAW,
+        "kind": kind,
         "components": {**entry["components"], RUN_PACKAGE_COMPONENT_KEY: output_digest},
         "steps": [receipt_digest],
         "summary": digest_text(u_text(summary)),
         "change_summary": {
-            "kind": FAX_SETUP_PRESTART_DRAW,
+            "kind": kind,
             _ORIGIN: entry["top"][_ORIGIN],
             "prestart_draw": receipt_digest,
         },
@@ -854,7 +878,7 @@ def _draw_projection(origin, parent, entry, population, evidence):
     return header, summary, receipt, output
 
 
-def _reviewed_draw(store, run_id, branch_id, expected_head):
+def _reviewed_draw(store, run_id, branch_id, expected_head, *, four=False):
     from beta_engine.domain.tournaments.saved_application_validation_slots import (
         APPLICATION_VALIDATION_SLOT_COMPONENT_KEY,
     )
@@ -871,8 +895,13 @@ def _reviewed_draw(store, run_id, branch_id, expected_head):
         raise G2ConflictError(
             "Reviewed FAX Draw requires the completed prestart Entry Saved child"
         )
-    if owned["phase"] != "reviewed_prestart_entry_confirmed":
-        raise G2ConflictError("Four-Edition setup ends at reviewed prestart Entry")
+    phase = (
+        "reviewed_four_edition_prestart_entry_confirmed"
+        if four
+        else "reviewed_prestart_entry_confirmed"
+    )
+    if owned["phase"] != phase:
+        raise G2ConflictError("Reviewed FAX Draw API requires its exact Entry mode")
     entry = store.read_header(run_id, *expected_head)
     population = {
         key: _json_blob(store, entry["components"][key])
@@ -900,8 +929,60 @@ def confirm_reviewed_prestart_draw(
     store, *, run_id, branch_id, expected_head, expected_review_fingerprint
 ):
     """Save only the exact reviewed Draw Package in a new setup revision."""
+    return _confirm_prestart_draw(
+        store,
+        run_id,
+        branch_id,
+        expected_head,
+        expected_review_fingerprint,
+        four=False,
+    )
+
+
+def preview_reviewed_four_edition_prestart_draw(
+    store,
+    *,
+    run_id,
+    branch_id,
+    expected_head,
+):
+    """Review the W1 Draws and unassigned later fields; this authorizes no play."""
+    _, _, receipt, _ = _reviewed_draw(
+        store, run_id, branch_id, expected_head, four=True
+    )
+    return {**receipt["review"], "review_fingerprint": receipt["review_fingerprint"]}
+
+
+def confirm_reviewed_four_edition_prestart_draw(
+    store,
+    *,
+    run_id,
+    branch_id,
+    expected_head,
+    expected_review_fingerprint,
+):
+    """Save only the exact four-Edition proposal, without adoption or activation."""
+    return _confirm_prestart_draw(
+        store,
+        run_id,
+        branch_id,
+        expected_head,
+        expected_review_fingerprint,
+        four=True,
+    )
+
+
+def _confirm_prestart_draw(
+    store,
+    run_id,
+    branch_id,
+    expected_head,
+    expected_review_fingerprint,
+    *,
+    four,
+):
     header, summary, receipt, component = _reviewed_draw(
-        store, run_id, branch_id, expected_head
+        store, run_id, branch_id, expected_head, four=four
     )
     if expected_review_fingerprint != receipt["review_fingerprint"]:
         raise G2ConflictError("Reviewed FAX Draw evidence changed")
@@ -946,6 +1027,8 @@ def _reviewed_health(store, run_id, branch_id, expected_head):
         raise G2ConflictError(
             "Fresh FAX Health requires the reviewed prestart Draw Saved child"
         )
+    if owned["phase"] != "reviewed_prestart_draw_confirmed":
+        raise G2ConflictError("Four-Edition setup ends at reviewed prestart Draw")
     draw = store.read_header(run_id, *expected_head)
     population = {
         key: _json_blob(store, draw["components"][key])
@@ -1183,10 +1266,6 @@ def _audit_setup_prefix(store, run_id, branch_id, chain):
             ):
                 raise G2IntegrityError("Native FAX prestart Entry differs from replay")
         if len(chain) >= 7:
-            if entry["kind"] == FAX_SETUP_FOUR_PRESTART_ENTRY:
-                raise G2IntegrityError(
-                    "Four-Edition setup ends at reviewed prestart Entry"
-                )
             draw_id, draw_root, draw = chain[-7]
             expected, summary, receipt, component = _draw_projection(
                 origin, (entry_id, entry_root), entry, components, evidence
@@ -1202,6 +1281,10 @@ def _audit_setup_prefix(store, run_id, branch_id, chain):
             ):
                 raise G2IntegrityError("Native FAX prestart Draw differs from replay")
         if len(chain) >= 8:
+            if draw["kind"] == FAX_SETUP_FOUR_PRESTART_DRAW:
+                raise G2IntegrityError(
+                    "Four-Edition setup ends at reviewed prestart Draw"
+                )
             health_id, health_root, health = chain[-8]
             from beta_engine.experiment_gen2.fax_setup_health import HEALTH
 

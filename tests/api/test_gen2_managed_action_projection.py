@@ -1,5 +1,7 @@
 """Real authenticated Managed HTTP witness using only a disposable signed career."""
 
+import json
+import os
 from hashlib import sha256
 
 from tests.api.test_gen2_managed_profiles import SNAPSHOT, _operate
@@ -32,7 +34,7 @@ def _assert_wire_parity(full, action):
     return expected, state
 
 
-def test_signed_managed_action_inspection_retains_live_authority_and_never_writes(tmp_path):
+def test_signed_managed_action_inspection_retains_live_authority_and_never_writes(tmp_path, tmp_path_factory):
     root = tmp_path / "owned"
     with serve_managed(root) as (client, _, _):
         run = create(client, "Action projection witness", "synthetic-w52-two-round-q-v1", "action-projection")
@@ -91,3 +93,16 @@ def test_signed_managed_action_inspection_retains_live_authority_and_never_write
         assert draft.headers[SNAPSHOT] != baseline.headers[SNAPSHOT]
         assert call(client, "GET", url, 200).text == draft.text
         assert _durable_bytes(database) == before
+
+    # Optional bridge for the independent TypeScript decoder. Only capture the
+    # actual HTTP text and header from this disposable, asserted fixture, and
+    # only after the signed SQLite witness and server shutdown succeeded.
+    if os.environ.get("SQUASH_CAPTURE_SYNTHETIC_ACTION_WIRE") == "1":
+        capture = {
+            "scope": {"run": run["run_id"], "branch": run["branch_id"]},
+            "clean": {"body": result.text, "snapshot": result.headers[SNAPSHOT]},
+            "dirty": {"body": projected_draft.text, "snapshot": projected_draft.headers[SNAPSHOT]},
+        }
+        destination = tmp_path_factory.getbasetemp() / "managed-action-wire.json"
+        with destination.open("x", encoding="utf-8") as output:
+            json.dump(capture, output, ensure_ascii=False)

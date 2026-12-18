@@ -90,3 +90,28 @@ cross-lane client change, not a safe query-only switch.
 - Each arm agreed on live identity, signed fingerprints and all fields retained by the documented projection. The input checksum and Saved/Draft state did not change; the full response remained byte-identical.
 - The signed local Managed HTTP witness uses the checked-in synthetic profile inputs (include `config/` in sparse checkouts). It validates actual clean and dirty SQLite career reads, one token, no-store, identical Preview and no DB/WAL writes from reads/Preview. Its only Execute is explicit fixture preparation.
 - This is a separate read endpoint, not a browser rollout. No CI dispatch, default switch or supported production latency claim.
+
+### Decoder foundation — not wired to the browser
+
+The separate frontend decoder validates a distinct v1 wire schema, exact
+Run/Branch and optional already-reviewed snapshot, immutable sporting branch
+alias, current published ranking and Draft identity. It does not manufacture
+full-history arrays or enable actions from an uninitialized response. The
+signed substrate remains server-owned; a client check does not grant authority.
+
+On local source `0ff63d8288161ebc134f0aeb37d21966396cf7da`, the optional
+one-run bridge passed: real signed synthetic Managed SQLite/HTTP produced W1
+clean and W2 dirty bodies plus headers (13.1 s shell elapsed), then the
+exact TypeScript decoder accepted both (0.9 s). Same Saved Head, Draft +1,
+rotated token, matching current ranking window. The focused decoder-only suite
+passed six tests and strict TypeScript checking before the bridge. No capture,
+browser routing, production configuration or default is included.
+
+To reproduce, request an owned fresh pytest base directory and enable the
+synthetic capture only while running
+`tests/api/test_gen2_managed_action_projection.py` with
+`SQUASH_CAPTURE_SYNTHETIC_ACTION_WIRE=1`. Then pass its resulting
+`managed-action-wire.json` path via `SQUASH_SYNTHETIC_ACTION_WIRE_CAPTURE`
+to the single `gen2ManagedActionInspection.signed.test.ts` Vitest test.
+Without that opt-in input ordinary frontend tests do not create a server or
+read a saved career. Do not commit captures.

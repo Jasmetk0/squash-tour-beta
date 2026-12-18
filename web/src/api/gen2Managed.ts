@@ -33,7 +33,7 @@ export function record(value: unknown): value is Record<string, unknown> {
 }
 
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0
-const identity = (value: unknown): value is string =>
+export const identity = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-zA-Z0-9._-]{1,128}$/.test(value) && value !== '.' && value !== '..'
 const integer = (value: unknown): value is number => Number.isSafeInteger(value)
 export const digest = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value)

@@ -100,6 +100,7 @@ def audit_local_saved_pilot(
     branch_id: str,
     expected_head: tuple[str, str],
     mode: str,
+    activation_sources: tuple[str, str] | None = None,
 ) -> dict:
     if not isinstance(expected_sha256, str) or not _SHA256.fullmatch(expected_sha256):
         raise ValueError("An exact primary file SHA-256 is required")
@@ -112,6 +113,14 @@ def audit_local_saved_pilot(
         raise ValueError("An exact Saved revision and root are required")
     if not run_id or not branch_id or mode not in _MODES:
         raise ValueError("Choose exact Run/Branch owners and a bounded audit mode")
+    if activation_sources is not None and (
+        mode not in ("four-setup", *_FOUR_MILESTONES)
+        or not isinstance(activation_sources, tuple)
+        or len(activation_sources) != 2
+        or not all(isinstance(digest, str) and _SHA256.fullmatch(digest)
+                   for digest in activation_sources)
+    ):
+        raise ValueError("Activation preflight needs exact reviewed World and Calendar source digests")
     path = path.resolve(strict=True)
     identity = path.stat()
     if _closed_digest(path) != expected_sha256:
@@ -121,7 +130,13 @@ def audit_local_saved_pilot(
         shutil.copyfile(path, copied)
         if _closed_digest(copied) != expected_sha256:
             raise ValueError("Temporary copy does not match the reviewed SHA-256")
-        report = _query_only_replay(copied, run_id, branch_id, expected_head, mode)
+        if activation_sources is None:
+            report = _query_only_replay(copied, run_id, branch_id, expected_head, mode)
+        else:
+            report = _query_only_replay(
+                copied, run_id, branch_id, expected_head, mode,
+                activation_sources=activation_sources,
+            )
         with copied.open("rb") as data:
             # SQLite may create scratch WAL-index sidecars; the primary file
             # must remain immutable and the source never acquires sidecars.
@@ -139,6 +154,13 @@ def audit_local_saved_pilot(
         raise ValueError(
             "The independent audit did not reproduce the requested Saved head"
         )
+    if activation_sources is not None:
+        return {
+            "schema": "phase11b-fax-activation-preflight.v1",
+            "mode": mode,
+            "input_sha256": expected_sha256,
+            "preflight": report,
+        }
     return {
         "schema": _OPENING_PROFILE_SCOPE,
         "mode": mode,
@@ -192,7 +214,46 @@ def _select_replay(mode, header):
     return getattr(l5audit, _FOUR_MILESTONES[mode][2])
 
 
-def _query_only_replay(path, run_id, branch_id, expected_head, mode):
+def _activation_preflight(store, run_id, branch_id, expected_head, sources):
+    """Check exact signed ancestry and reviewed sources, never grant activation."""
+    from beta_engine.experiment_gen2.fax_neutral_setup import _audit_setup_prefix
+    from beta_engine.experiment_gen2.l5store import (
+        FAX_FOUR_W3_COMPLETION_SAVE, FAX_SETUP_SOURCES,
+    )
+
+    if store.db.execute("SELECT 1 FROM l5_drafts LIMIT 1").fetchone():
+        raise ValueError("Activation preflight requires a closed Saved source without drafts")
+    chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
+    ascending = list(reversed(chain))
+    if len(ascending) < 2:
+        raise ValueError("Activation preflight needs independently reviewed Signed sources")
+    rid, root, source = ascending[1]
+    if source["kind"] != FAX_SETUP_SOURCES or len(source["steps"]) != 1:
+        raise ValueError("Missing canonical FAX source admission receipt")
+    receipt = json.loads(store.get_blob(source["steps"][0]))
+    observed = (receipt.get("world_document"), receipt.get("calendar_document"))
+    if observed != sources:
+        raise ValueError("Saved FAX sources differ from the operator's reviewed digests")
+    setup = _audit_setup_prefix(store, run_id, branch_id, list(reversed(ascending[:9])))
+    head, head_root = expected_head
+    blockers = ["ordinary-managed-fax-writer-and-restore-not-supported"]
+    if chain[0][2]["kind"] == FAX_FOUR_W3_COMPLETION_SAVE:
+        blockers.append("authenticated-successor-input-not-verified")
+    else:
+        blockers.append("four-edition-w3-completion-not-present")
+    return {
+        "head": head, "root": head_root, "anchor": "not-used",
+        "source_revision": rid, "source_root": root,
+        "world_document": sources[0], "calendar_document": sources[1],
+        "authenticated_revisions": len(chain),
+        "replayed_setup_head": setup["head"],
+        "sporting_replay_performed": False,
+        "activation_allowed": False,
+        "blockers": blockers,
+    }
+
+
+def _query_only_replay(path, run_id, branch_id, expected_head, mode, *, activation_sources=None):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
@@ -213,7 +274,12 @@ def _query_only_replay(path, run_id, branch_id, expected_head, mode):
         if (header["run_id"], header["branch_id"]) != (run_id, branch_id):
             raise ValueError("The Saved header does not match the reviewed owners")
         replay = _select_replay(mode, header)
-        report = replay(store, run_id, branch_id, expected_head=expected_head)
+        if activation_sources is not None:
+            report = _activation_preflight(
+                store, run_id, branch_id, expected_head, activation_sources,
+            )
+        else:
+            report = replay(store, run_id, branch_id, expected_head=expected_head)
         if (
             store.db.total_changes != previous
             or store.db.in_transaction
@@ -238,6 +304,8 @@ def main():
     parser.add_argument("--revision", required=True)
     parser.add_argument("--root", required=True)
     parser.add_argument("--mode", choices=_MODES, required=True)
+    parser.add_argument("--activation-sources", nargs=2, metavar=("WORLD_SHA256", "CALENDAR_SHA256"),
+                        help="Check activation prerequisites; this never grants writer access")
     args = parser.parse_args()
     try:
         report = audit_local_saved_pilot(
@@ -247,6 +315,7 @@ def main():
             branch_id=args.branch,
             expected_head=(args.revision, args.root),
             mode=args.mode,
+            activation_sources=tuple(args.activation_sources) if args.activation_sources else None,
         )
     except (OSError, ValueError, sqlite3.DatabaseError) as exc:
         parser.exit(2, f"Audit failed: {exc}\n")

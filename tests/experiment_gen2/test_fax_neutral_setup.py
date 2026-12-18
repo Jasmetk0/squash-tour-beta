@@ -539,3 +539,41 @@ def test_package_replay_rejects_another_valid_but_unreviewed_snapshot(
             G2IntegrityError, match="Package installation differs from replay"
         ):
             replay_audit(store, **scope)
+
+
+def test_activation_preflight_pins_signed_documents_and_never_grants_write(tmp_path, reviewed):
+    import hashlib
+
+    from tools.audit_gen2_fax_saved_pilot import _activation_preflight
+
+    request, source = reviewed
+    path = tmp_path / "preflight.sqlite"
+    created = create_neutral_setup(path, display_name=request.display_name)
+    scope = _owner(created)
+    preview = source.preview(request)
+    with closing(L5Store(path, run_id=scope["run_id"])) as store:
+        admitted = admit_reviewed_sources(
+            store, **scope, expected_head=_position(created), request=request,
+            source_service=source, expected_preview_fingerprint=preview.preview_fingerprint,
+        )
+        saved = store.read_header(scope["run_id"], *_position(admitted))
+        pins = tuple(saved["components"][name] for name in ("world_document", "calendar_document"))
+
+    before = hashlib.sha256(path.read_bytes()).hexdigest()
+    info = path.stat()
+    with closing(L5Store.inspection_reader(path, scope["run_id"], (info.st_dev, info.st_ino))) as store:
+        store.db.execute("PRAGMA query_only=ON")
+        with pytest.raises(ValueError, match="reviewed digests"):
+            _activation_preflight(store, **scope, expected_head=_position(admitted), sources=("0" * 64, pins[1]))
+        with pytest.raises(G2ConflictError, match="HEAD changed"):
+            _activation_preflight(store, **scope, expected_head=_position(created), sources=pins)
+        proof = _activation_preflight(store, **scope, expected_head=_position(admitted), sources=pins)
+        assert not proof["activation_allowed"] and not proof["sporting_replay_performed"]
+        assert proof["source_root"] == admitted["root"]
+        assert proof["authenticated_revisions"] == 2
+        assert set(proof["blockers"]) == {
+            "ordinary-managed-fax-writer-and-restore-not-supported",
+            "four-edition-w3-completion-not-present",
+        }
+        assert store.db.total_changes == 0
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == before

@@ -53,11 +53,18 @@ REVIEWED_SUBTESTS = {
     },
 }
 
+# Gen II native product sentinels are additive to the immutable historical witness.
+NATIVE_PORTFOLIO_REQUIRED = {
+    "tests/api/test_gen2_native_entry_portfolio.py::test_portfolio_real_multi_edition_public_notice_decisions_and_play",
+    "tests/api/test_gen2_native_entry_portfolio.py::test_concrete_same_venue_collision_keeps_both_draws_and_blocks_actual_slot",
+}
+
 # Sentinels catch coordinated losses from both the collection and execution.
 # Never use this subset as the set of tests to run.
 REQUIRED_CRITICAL = {
     *PLANNED_SKIPS,
     *REVIEWED_SUBTESTS,
+    *NATIVE_PORTFOLIO_REQUIRED,
     "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
     "tests/api/test_gen2_internal.py::test_serial_evidence_is_cleared_after_rejected_execution",
     "tests/api/test_gen2_internal.py::test_internal_serial_profile_has_an_explicit_rollback",
@@ -360,12 +367,17 @@ def critical_witness():
     return set(nodes)
 
 
-def check_collection(nodes):
+def check_collection(nodes, *, schema_version=PLAN_SCHEMA):
+    # Explicit archival v2/v3 replays keep their original required roster.
+    # Live assertions always use schema 4; the CLI has no downgrade switch.
+    if type(schema_version) is not int or schema_version not in (2, 3, PLAN_SCHEMA):
+        raise ValueError("Invalid collection proof schema")
+    required = REQUIRED_CRITICAL if schema_version == PLAN_SCHEMA else REQUIRED_CRITICAL - NATIVE_PORTFOLIO_REQUIRED
     witness = critical_witness()
     errors = []
     if len(nodes) < MIN_CRITICAL:
         errors.append(f"Critical collection below reviewed minimum of {MIN_CRITICAL} cases")
-    missing = REQUIRED_CRITICAL - nodes
+    missing = required - nodes
     if missing:
         errors.append(f"Missing required critical cases: {sorted(missing)}")
     lost = witness - nodes
@@ -442,7 +454,7 @@ def check_collection_report(summary, phases, nodes):
     check_fields(summary, {"cases_with_teardown_report": 0})
     if phases:
         raise ValueError("Unexpected execution in the unpartitioned collection")
-    check_collection(nodes)
+    check_collection(nodes, schema_version=summary["schema_version"])
 
 
 def valid_count(value):

@@ -1,9 +1,10 @@
-"""Run one deterministic module partition of the existing PR-critical selection."""
+"""Run one deterministic partition of the existing PR-critical selection."""
 
 from __future__ import annotations
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -82,6 +83,59 @@ SHARED_SETUP_SECONDS = {
 }
 
 
+# This expensive module has only two individually isolated HTTP/SQLite cases.
+# Each creates its own tmp_path database and server; it does not share the
+# expensive session seeds. Keep all other modules whole. Source run 50346887488.
+# A changed selection or any new fixture dependency falls back to the module.
+_CLOSURE_MODULE = "tests/api/test_calendar_native_tournament_result_closure_flow.py"
+REVIEWED_SPLIT_CASES = {
+    _CLOSURE_MODULE: frozenset(
+        f"{_CLOSURE_MODULE}::test_close_native_eight_results_from_signed_saved_player_history[{width}]"
+        for width in (52, 80)
+    ),
+}
+_SPLIT_FIXTURES = frozenset({"tmp_path", "tmp_path_factory", "request", "width"})
+REVIEWED_SPLIT_SHA256 = {
+    _CLOSURE_MODULE: "3df308292bc6dfc4d3e6917565e8d352feb6d5e5c34f9d8fc6da52b519277bb8",
+}
+
+
+def reviewed_split_source_matches(module):
+    try:
+        return sha256(Path(module).read_bytes()).hexdigest() == REVIEWED_SPLIT_SHA256[module]
+    except (OSError, KeyError):
+        return False
+
+
+def placement_units(items, measured):
+    """Use exact case IDs only for a reviewed, currently measured isolated module."""
+    by_module = defaultdict(list)
+    units = {}
+    for item in items:
+        module = item.nodeid.split("::", 1)[0]
+        units[item.nodeid] = module
+        if module in REVIEWED_SPLIT_CASES:
+            by_module[module].append(item)
+    if measured is None:
+        return units
+    for module, members in by_module.items():
+        expected = REVIEWED_SPLIT_CASES[module]
+        if (len(members) != len(expected) or {item.nodeid for item in members} != expected
+                or not reviewed_split_source_matches(module)):
+            continue
+        if not all(
+            item.nodeid in measured and measured[item.nodeid][0] == 1
+            and measured[item.nodeid][1] > 0
+            and "tmp_path" in getattr(item, "fixturenames", ())
+            and set(item.fixturenames) <= _SPLIT_FIXTURES
+            for item in members
+        ):
+            continue
+        for item in members:
+            units[item.nodeid] = item.nodeid
+    return units
+
+
 def shared_consumers(items) -> dict[str, set[str]]:
     """Use pytest's resolved dependencies, including transitive fixtures."""
     groups = {name: set() for name in SHARED_SETUP_SECONDS}
@@ -114,7 +168,7 @@ def assign_modules(
     measured: dict[str, tuple[int, float]] | None = None,
     consumers: dict[str, set[str]] | None = None,
 ) -> tuple[set[str], ...]:
-    """Place complete modules on independent runners, largest estimated cost first."""
+    """Place whole modules or explicitly reviewed case units, largest estimated cost first."""
     if partitions < 1:
         raise ValueError("the partition count must be positive")
 
@@ -157,7 +211,8 @@ class CriticalPartition:
     @pytest.hookimpl(tryfirst=True)
     def pytest_collection_finish(self, session: pytest.Session) -> None:
         # Collection and the existing PR/marker selectors have finished here.
-        modules = Counter(item.nodeid.split("::", 1)[0] for item in session.items)
+        units = placement_units(session.items, self.measured)
+        modules = Counter(units[item.nodeid] for item in session.items)
         consumers = shared_consumers(session.items) if self.measured is not None else None
         allocation = assign_modules(modules, self.partitions, measured=self.measured, consumers=consumers)
         totals = [sum(modules[module] for module in group) for group in allocation]
@@ -170,7 +225,7 @@ class CriticalPartition:
         ordered = [[] for _ in allocation]
         for item in session.items:
             node_id = item.nodeid
-            ordered[owner[node_id.split("::", 1)[0]]].append(node_id)
+            ordered[owner[units[node_id]]].append(node_id)
         self.partition_node_sha256 = [ordered_node_digest(nodes) for nodes in ordered]
         if self.expected_plan is not None and (
             tuple(totals), tuple(self.partition_node_sha256)
@@ -178,14 +233,14 @@ class CriticalPartition:
             raise ValueError("Partition plan differs from verified collection reference before test execution")
         print(f"Critical selection: {self.selection_size}; partition counts: {json.dumps(totals)}")
         if not self.audit:
-            apply_partition(session, allocation[self.partition])
+            apply_partition(session, allocation[self.partition], units=units)
 
 
-def apply_partition(session: pytest.Session, modules: set[str]) -> None:
+def apply_partition(session: pytest.Session, modules: set[str], *, units=None) -> None:
     selected, deselected = [], []
     for item in session.items:
-        module = item.nodeid.split("::", 1)[0]
-        (selected if module in modules else deselected).append(item)
+        unit = item.nodeid.split("::", 1)[0] if units is None else units[item.nodeid]
+        (selected if unit in modules else deselected).append(item)
     session.config.hook.pytest_deselected(items=deselected)
     session.items[:] = selected
 
@@ -229,7 +284,12 @@ def main() -> int:
         if weights["schema_version"] != 1:
             raise ValueError(f"Unsupported shard timing schema in {weights_path}")
         measured = {module: (cases, seconds) for module, (cases, seconds) in weights["measurements"].items()}
-        print(f"Critical weights: {len(measured)} observed modules through run {weights['source_run']}")
+        case_weights = {case: (cases, seconds) for case, (cases, seconds) in weights.get("case_measurements", {}).items()}
+        if measured.keys() & case_weights.keys():
+            raise ValueError("Overlapping module and case timing keys")
+        print(f"Critical weights: {len(measured)} observed modules, {len(case_weights)} reviewed case timings "
+              f"through run {weights['source_run']}")
+        measured.update(case_weights)
     plugin = CriticalPartition(
         partition=args.partition, partitions=args.partitions, audit=args.audit, measured=measured,
     )

@@ -72,3 +72,27 @@ Median wall 30.055→29.896 s overlaps baseline spread; CPU
 Do not enable it from this witness. The distinct earlier W52 memory gain
 may still matter on a denser event window; do not infer it from position
 or database size alone. Profile the next verified late-v5/Phase-9 source.
+
+## Archived W5 post-Restore continuation through cold W6
+
+On the exact `dbb8b6a8` composed code, continued the authenticated
+post-Restore W5 Save, not the untouched archive. Six remaining actual slots
+(2, 4, 5, 6, 7, 8) contained 4 + 8 + 8 + 4 + 2 + 1 = **27 additional
+matches**, on top of the eight verified in slot 1. Edition 007 was
+confirmed and a real Week Transition published the next week. Saved and
+cold-reopened at W6, with the original W5 checkpoint and resumed history
+still readable. No draft; SQLite/foreign-key checks were clean. Wall
+105.40 s for this witness including both server processes. An independent
+interpreter then re-executed **45/45 steps across 26 successor revisions**
+from the migrated L5 origin, without an anchor, and matched the exact
+signed W6 head. The replay input and the original archive remained
+byte-identical. Private verified snapshot retained without uploading it.
+
+This closes one full, actually played week on an archived v4 lineage and
+its recovery path on the current composition. It does not repair v4's
+known W7 009/010 authority boundary or establish native parentless FAX
+creation. The independent
+[reviewed opening projection](https://github.com/Jasmetk0/squash-tour-beta/commit/cda6aa39b9b9c8dd118c99f1455d78e2fa6c2dbf)
+proved the 1,000-player materializer's saved InitialWorld/lifecycle parity
+with isolated projection (one test/102.48s, reviewed test awards only).
+It is a population seam, not a bypass for pre-Run Entry, Draw, or Health.

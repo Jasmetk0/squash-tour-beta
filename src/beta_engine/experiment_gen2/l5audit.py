@@ -240,7 +240,7 @@ def _check_fax_pilot_blobs(store, header, *, publication=False):
 
 
 def _open_verified_fax_w1_pilot(
-    store, run_id, branch_id, expected_head, *, completion=False, publication=False,
+    store, run_id, branch_id, expected_head, *, completion=False, publication=False, four=False,
 ):
     """Replay the actual current pointer from its stage-nine authority, without an anchor."""
     from beta_engine.experiment_gen2.fax_neutral_setup import (
@@ -248,6 +248,8 @@ def _open_verified_fax_w1_pilot(
         _require_pinned_head,
     )
     from beta_engine.experiment_gen2.l5store import (
+        FAX_FOUR_W1_PILOT_SAVE,
+        FAX_SETUP_FOUR_OPENING_FRAME,
         FAX_SETUP_OPENING_FRAME,
         FAX_W1_COMPLETION_MAX_SEQUENCE,
         FAX_W1_COMPLETION_SAVE,
@@ -262,7 +264,12 @@ def _open_verified_fax_w1_pilot(
         FaxW2PublicationRuntime,
     )
 
+    if four and (completion or publication):
+        raise G2IntegrityError("Four-Edition W1 supports its first slot only")
+
     def required_kind(sequence):
+        if four:
+            return FAX_FOUR_W1_PILOT_SAVE
         if publication and sequence == 22:
             return FAX_W2_PUBLICATION_SAVE
         return FAX_W1_PILOT_SAVE if sequence <= 12 else FAX_W1_COMPLETION_SAVE
@@ -275,15 +282,20 @@ def _open_verified_fax_w1_pilot(
     rt = None
     try:
         chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
-        if publication:
+        if four:
+            from beta_engine.experiment_gen2.fax_four_w1_pilot_policy import FIRST_SLOT_SEQUENCE
+
+            permitted = 9 <= len(chain) <= FIRST_SLOT_SEQUENCE
+        elif publication:
             permitted = len(chain) in (21, 22)
         elif completion:
             permitted = 12 <= len(chain) <= FAX_W1_COMPLETION_MAX_SEQUENCE
         else:
             permitted = 9 <= len(chain) <= 12
+        opening_kind = FAX_SETUP_FOUR_OPENING_FRAME if four else FAX_SETUP_OPENING_FRAME
         if (
             not permitted
-            or chain[-9][2]["kind"] != FAX_SETUP_OPENING_FRAME
+            or chain[-9][2]["kind"] != opening_kind
             or any(h["kind"] != required_kind(h["sequence"]) for _, _, h in chain[:-9])
         ):
             if publication:
@@ -296,7 +308,16 @@ def _open_verified_fax_w1_pilot(
             FaxW2PublicationRuntime if publication else
             FaxW1CompletionRuntime if completion else FaxW1PilotRuntime
         )
+        if four:
+            from beta_engine.experiment_gen2.fax_four_w1_first_play import FaxFourW1PilotRuntime
+
+            runtime_type = FaxFourW1PilotRuntime
         rt = runtime_type(store, run_id, branch_id)
+        if four:
+            # One actually authenticated newest-first chain in the current
+            # read snapshot. The selector may only examine the suffix rooted
+            # at each re-executed historical cursor-zero head.
+            rt._four_w1_replay_chain = tuple(chain)
         if publication and not rt.k27_enabled:
             raise G2IntegrityError("Experimental publication requires the configured K-27 L5 profile")
         rt._native_writer = None
@@ -338,6 +359,8 @@ def _open_verified_fax_w1_pilot(
             _require_terminal_pair(rt)
         store.db.execute("ROLLBACK")  # End the read snapshot; no ledger writes.
         rt._replay = False
+        if four:
+            del rt._four_w1_replay_chain
         rt._check_head()  # A writer may have moved the pointer after the snapshot.
         rt._reject_existing_pilot_draft()
         return rt
@@ -352,6 +375,22 @@ def _open_verified_fax_w1_pilot(
 def audit_fax_w1_pilot(store, run_id, branch_id, *, expected_head):
     """Dedicated, complete read-only replay; does not create or accept an anchor."""
     return _audit_fax_w1(store, run_id, branch_id, expected_head, completion=False)
+
+
+def audit_fax_four_w1_first_slot(store, run_id, branch_id, *, expected_head):
+    """Independently replay only the reviewed four-Edition W1 first slot."""
+    rt = _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head, four=True)
+    try:
+        return {
+            "started_at": rt._fax_review_heads[0][0],
+            "head": rt.head_id,
+            "root": rt.head_root,
+            "setup_revisions": 9,
+            "steps": rt.header["sequence"] - 9,
+            "anchor": "not-used",
+        }
+    finally:
+        rt.close()
 
 
 def audit_fax_w1_completion(store, run_id, branch_id, *, expected_head):

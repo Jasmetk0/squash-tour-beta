@@ -4,6 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
+pytestmark = pytest.mark.pr_critical
+
 from beta_engine.experiment_gen2.edition_drafts import transparent_sporting_root
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA
 
@@ -117,3 +119,31 @@ def test_sporting_root_refuses_nontransparent_restore(tamper):
     assert not transparent_sporting_root(
         rt, actual_root="root", first_saved_head="restored"
     )
+
+
+@pytest.mark.parametrize("tamper_first_copy", [False, True])
+def test_sporting_root_checks_every_restore_edge_across_a_second_played_future(
+    tamper_first_copy,
+):
+    rt, first_restore = _case()
+    second_restore = {
+        **first_restore,
+        "revision_id": "restored-again",
+        "sequence": 5,
+        "parent_revision_id": "continued",
+        "parent_root": "continued-hash",
+        "change_summary": {
+            "previous_head_revision_id": "continued",
+            "target_saved_revision_id": "restored",
+        },
+    }
+    chain = rt.store.authenticated_lineage()
+    chain.insert(0, ("restored-again", "second-restore-hash", second_restore))
+    rt.header = second_restore
+    rt.head_id = "restored-again"
+    rt.head_root = "second-restore-hash"
+    if tamper_first_copy:
+        first_restore["change_summary"]["previous_head_revision_id"] = "fork-root"
+    assert transparent_sporting_root(
+        rt, actual_root="root", first_saved_head="restored-again"
+    ) is (not tamper_first_copy)

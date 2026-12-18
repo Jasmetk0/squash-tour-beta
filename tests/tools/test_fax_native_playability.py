@@ -296,3 +296,30 @@ def test_canonical_summary_cli_preserves_original_report_and_gate_exit(tmp_path)
     assert json.loads(summary.read_text()) == canonical_source_summary(json.loads(original))
     assert full.read_bytes() == original
     assert not registry.exists()
+
+
+def test_canonical_summary_never_treats_complete_physical_values_as_entry_or_play(tmp_path):
+    original = _source(registry=tmp_path / "missing.json").build_calendar()
+    events = list(original.events)
+    index = next(i for i, event in enumerate(events)
+                 if event.main_draw_size == 24 and event.season_week > 1)
+    event = events[index]
+    # Explicit synthetic values only for reachable physical outcomes. The
+    # shared Calendar requirement remains, even if it is not a real Q stage.
+    stages = _canonical_source_prerequisites(event)["required_ranked_point_stages"]
+    events[index] = event.model_copy(update={
+        "ranking_points_table": {stage: 0 for stage in stages},
+        "event_level_overrides": {
+            **event.event_level_overrides,
+            "native_announcement_week": event.season_week - 1,
+        },
+    })
+    report = audit(events, source_fingerprint=original.metadata.build_fingerprint)
+    summary = canonical_source_summary(report)
+    canonical = summary["canonical_q_main_source"]
+    assert canonical["incomplete_physical_point_edition_count"] == 79
+    assert canonical["additional_calendar_gap_edition_count"] == 40
+    assert canonical["explicit_announcement_field_edition_count"] == 1
+    assert summary["legacy_v2_probe"]["structurally_blocked_edition_count"] == 80
+    assert summary["actually_played_edition_count_proven"] == 0
+    assert not summary["playability_certified"]

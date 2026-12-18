@@ -1,33 +1,35 @@
 """Read the actual first Tour Entry evidence for an authenticated Saved FAX Draw."""
 
-from typing import Literal
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import Field
 
 from beta_engine.application.saved_fax_knockout_feeders import (
     SavedFaxKnockoutFeederService,
+    _read_physical_draw_component,
+)
+from beta_engine.domain.players.saved_player_tour_entry_triggers import (
+    load_saved_tour_entry_triggers,
 )
 from beta_engine.domain.players.tour_entry import PlayerTourEntryTrigger
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.tournaments.definitive_wild_card_assignment import (
     DefinitiveWildCardAssignmentAuthority,
 )
+from beta_engine.domain.tournaments.saved_definitive_wild_card_assignments import (
+    load_saved_definitive_wild_card_assignments,
+)
+from beta_engine.domain.tournaments.saved_tournament_application_submissions import (
+    load_saved_application_submissions,
+)
 from beta_engine.domain.tournaments.wild_card_authority import (
     TournamentWildCardAuthority,
 )
-from beta_engine.infrastructure.db.definitive_wild_card_assignments import (
-    load_saved_definitive_wild_card_assignments,
-)
-from beta_engine.infrastructure.db.player_tour_entry_triggers import (
-    load_saved_tour_entry_triggers,
-)
-from beta_engine.infrastructure.db.repositories import SimulationPersistenceRepository
-from beta_engine.infrastructure.db.simulation_slot_state import (
-    load_saved_simulation_slot_component,
-)
-from beta_engine.infrastructure.db.tournament_application_submissions import (
-    load_saved_application_submissions,
-)
+
+if TYPE_CHECKING:
+    from beta_engine.infrastructure.db.repositories import SimulationPersistenceRepository
 
 DrawRole = Literal["direct_main", "qualification", "wild_card"]
 
@@ -109,9 +111,7 @@ def inspect_saved_fax_entry_evidence(
                         "Saved first-Entry trigger differs from its definitive Wild Card"
                     )
                 if wild_cards is None:
-                    component = (
-                        load_saved_simulation_slot_component(payload, **scope) or {}
-                    )
+                    component = _read_physical_draw_component(payload, **scope)
                     wild_cards = {
                         row["authority_fingerprint"]: row["payload_json"]
                         for row in component.get("wild_card_authorities", ())

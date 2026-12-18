@@ -128,3 +128,17 @@ Preview wire shape, threshold or owner policy changed.
 Two additional actual materialization tests (15.77 s) changed each adapter
 on any second read. Each installed the original reviewed pair, verifying
 that the stock writer never switches to a second, unreviewed read after Preview.
+
+## First Tour Entry evidence
+
+The strict Saved first-entry trigger and definitive Wild Card decoders no
+longer import the legacy stores. The FAX inspection still authenticates the
+original feeder owner/clock, checks the exact trigger against the original
+application or assignment, and sends a present physical Wild Card component
+through the unchanged restore-grade validator. Missing resolution is still
+rejected. Stock writes and branch remapping are unchanged; this is not a
+claim that the underlying repository/clock is ORM-free.
+
+18 focused tests passed, including SQLite persistence/remap/Restore and a
+real HTTP verification of application and resolved Wild Card proof, cold
+reopen and rejection after reference ownership or valid evidence differs.

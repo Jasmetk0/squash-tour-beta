@@ -890,12 +890,20 @@ def confirm_reviewed_opening_frame(
 def audit_setup(store, run_id, branch_id, *, expected_head=None):
     """Independently replay setup without external adapters or enabling gameplay."""
     chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
-    if len(chain) not in (1, 2, 3, 4, 5, 6, 7, 8, 9):
-        raise G2IntegrityError("Unsupported FAX setup revision sequence")
     if store.db.execute(
         "SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (branch_id,)
     ).fetchone():
         raise G2IntegrityError("Native FAX setup does not support a Working Draft tail")
+    restored = _audit_setup_prefix(store, run_id, branch_id, chain)
+    if store.branch_head(run_id, branch_id) != (restored["head"], restored["root"]):
+        raise G2ConflictError("Saved FAX setup moved during audit")
+    return restored
+
+
+def _audit_setup_prefix(store, run_id, branch_id, chain):
+    """Replay only the setup prefix of an already authenticated live lineage."""
+    if len(chain) not in (1, 2, 3, 4, 5, 6, 7, 8, 9):
+        raise G2IntegrityError("Unsupported FAX setup revision sequence")
     origin_id, origin_root, header = chain[-1]
     if header["kind"] != FAX_SETUP_CREATION:
         raise G2IntegrityError("Missing neutral FAX setup origin")
@@ -1075,8 +1083,6 @@ def audit_setup(store, run_id, branch_id, *, expected_head=None):
                 ):
                     raise G2IntegrityError("Native FAX opening frame differs from replay")
             summary = {"phase": PHASE, "activation": _NO_PLAY}
-        if store.branch_head(run_id, branch_id) != (head, root):
-            raise G2ConflictError("Saved FAX setup moved during audit")
         return {
             "head": head,
             "root": root,

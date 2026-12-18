@@ -109,12 +109,16 @@ def read_anchor(store, run_id, branch_id, chain=None):
     position = (anchor.get("revision_id"), anchor.get("root"))
     if position not in chain:
         return None, "stale-lineage"
+    if store.read_header(run_id, *position).get("payload_schema_version") == FAX_SETUP_SCHEMA:
+        return None, "unsupported-fax-setup"
     return chain.index(position), "ok"
 
 
 def write_anchor(store, run_id, branch_id, revision_id, root, steps):
     from beta_engine.experiment_gen2.attest import validator_manifest
 
+    if store.read_header(run_id, revision_id, root).get("payload_schema_version") == FAX_SETUP_SCHEMA:
+        raise ValueError("Native FAX setup and W1 pilot forbid audit anchors")
     value = json.dumps({"format": ANCHOR_FORMAT, "revision_id": revision_id, "root": root,
                         "manifest": validator_manifest(), "replayed_steps": steps}, sort_keys=True)
     store.db.execute("INSERT OR REPLACE INTO l5_meta VALUES (?, ?)", (_anchor_key(run_id, branch_id), value))
@@ -197,3 +201,108 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_an
         write_anchor(store, run_id, branch_id, *chain[-1], steps)
     return {"revisions": len(chain[1:until]), "steps": steps, "head": chain[-1][0] if until is None else None,
             "started_at": chain[0][0], "anchor": reason}
+
+
+def _check_fax_pilot_blobs(store, header):
+    """Read every reachable physical blob; a matching metadata digest alone is insufficient."""
+    from beta_engine.experiment_gen2.l2 import HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
+
+    for digest in header["top"].values():
+        if digest is not None:
+            store.get_blob(digest)
+    summary = store.get_json(header["summary"])
+    if any(item["base"] or item["pages"] or item["tail"] for item in summary["closed"].values()):
+        raise G2IntegrityError("Experimental W1 cannot gain closed history")
+    for name, digest in header["components"].items():
+        if name not in (TOUR_KEY, CP_KEY, LIFECYCLE_KEY, HEALTH_KEY):
+            store.get_blob(digest)
+            continue
+        manifest = store.get_json(digest)
+        for key in ("root_cp", "root_tour"):
+            if key in manifest:
+                store.get_blob(manifest[key])
+        for part in manifest["seqs"].values():
+            if part["base"]:
+                raise G2IntegrityError("Experimental W1 cannot gain a closed window")
+            for item in part["window"]:
+                store.get_blob(item)
+
+
+def _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head):
+    """Replay the actual current pointer from its stage-nine authority, without an anchor."""
+    from beta_engine.experiment_gen2.fax_neutral_setup import _audit_setup_prefix, _require_pinned_head
+    from beta_engine.experiment_gen2.l5store import FAX_SETUP_OPENING_FRAME, FAX_W1_PILOT_SAVE
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+    from beta_engine.experiment_gen2.runtime_l5 import TOUR_SUMMARY, FaxW1PilotRuntime
+
+    _require_pinned_head(expected_head)
+    if store.db.in_transaction:
+        raise G2IntegrityError("Experimental W1 requires its own coherent read snapshot")
+    store.assert_same_file()
+    store.db.execute("BEGIN")
+    rt = None
+    try:
+        chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
+        if (
+            len(chain) not in (9, 10, 11, 12)
+            or chain[-9][2]["kind"] != FAX_SETUP_OPENING_FRAME
+            or any(h["kind"] != FAX_W1_PILOT_SAVE for _, _, h in chain[:-9])
+        ):
+            raise G2IntegrityError("Experimental W1 requires an authenticated stage-nine opening and bounded Saves")
+        if store.db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (branch_id,)).fetchone():
+            raise G2ConflictError("Experimental W1 refuses a Working Draft tail")
+        _audit_setup_prefix(store, run_id, branch_id, chain[-9:])
+        rt = FaxW1PilotRuntime(store, run_id, branch_id)
+        rt._native_writer = None
+        rt._replay = True
+        rt._bind_opening(chain[-9])
+        for rid, root, header in reversed(chain[:-9]):
+            (step,) = header["steps"]
+            rt.execute(store.get_json(step), journal=False)
+            rt._require_single_pilot_step()
+            if header != {
+                **rt.header,
+                "kind": FAX_W1_PILOT_SAVE,
+                "revision_id": rid,
+                "sequence": rt.header["sequence"] + 1,
+                "parent_revision_id": rt.head_id,
+                "parent_root": rt.head_root,
+                "change_summary": {"kind": FAX_W1_PILOT_SAVE, "summary": TOUR_SUMMARY,
+                                   "tour_fingerprint": rt.tour_fingerprint},
+                "components": header["components"],
+                "summary": header["summary"],
+                "steps": [step],
+                "tour_fingerprint": rt.tour_fingerprint,
+                "checkpoint_fingerprint": rt.cp_fp,
+            }:
+                raise G2IntegrityError("Experimental W1 Saved header differs from the computed revision")
+            rt.replay_check(header, root)
+            _check_fax_pilot_blobs(store, header)
+            audit_checkpoint(store, run_id, rid, root)
+        store.db.execute("ROLLBACK")  # End the read snapshot; no ledger writes.
+        rt._replay = False
+        rt._check_head()  # A writer may have moved the pointer after the snapshot.
+        rt._reject_existing_pilot_draft()
+        return rt
+    except BaseException:
+        if store.db.in_transaction:
+            store.db.execute("ROLLBACK")
+        if rt is not None:
+            rt.close()
+        raise
+
+
+def audit_fax_w1_pilot(store, run_id, branch_id, *, expected_head):
+    """Dedicated, complete read-only replay; does not create or accept an anchor."""
+    rt = _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head)
+    try:
+        return {
+            "started_at": rt._fax_review_heads[0][0],
+            "head": rt.head_id,
+            "root": rt.head_root,
+            "setup_revisions": 9,
+            "steps": rt.header["sequence"] - 9,
+            "anchor": "not-used",
+        }
+    finally:
+        rt.close()

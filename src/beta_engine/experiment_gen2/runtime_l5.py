@@ -537,11 +537,13 @@ class L5Runtime(L2Runtime):
 
             validate_saved_component(self)
         if fax_frame_inspection:
-            # The adapter is only inspecting the strict W1 windows. Do not initialize
-            # any stock persistence, even privately. Never return this runtime there.
+            # Read-only frame inspection never initializes sporting persistence.
             self.mirror = None
         else:
-            self.mirror = _Mirror(payload, self.run_id, self.branch_id, native=native)
+            self.mirror = _Mirror(
+                payload, self.run_id, self.branch_id,
+                native=native or type(self) is FaxW1PilotRuntime,
+            )
             if self.k27_enabled and self.source is not None:
                 k27.mirror_prospects(self)
         self._mirror_seen = {}  # comp_texts were just reloaded: compare the next capture again
@@ -1566,6 +1568,8 @@ class L5Runtime(L2Runtime):
             ).fetchone()
             if tail != (len(self.pending), self.head_root, self.draft_link):
                 raise G2ConflictError("Working Draft journal changed; reopen and review again")
+            if type(self) is FaxW1PilotRuntime:
+                self._require_exact_pilot_journal()
             self.sink.flush()
             store.index_put(index_rows)
             _fault("save_after_entries")
@@ -2059,6 +2063,144 @@ def _materialize_migration(src, rt, run_id, branch_id, semantic, draw_plans):
     return write_initial_root(src, rt, run_id, branch_id, facts, kind="g2_l5_migration",
                               change={"migrated_from": facts["migrated_from"]},
                               payload_schema=src.header["payload_schema_version"])
+
+
+
+class FaxW1PilotRuntime(L5Runtime):
+    """Explicit local W1 pilot only; never used by the normal product loader."""
+
+    @classmethod
+    def open(cls, store, run_id, branch_id, *, expected_head):
+        from beta_engine.experiment_gen2.l5audit import _open_verified_fax_w1_pilot
+
+        return _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head)
+
+    def _bind_opening(self, frame):
+        from beta_engine.application.fax_opening_draw import DRAWS
+        from beta_engine.application.fax_opening_history import CALENDAR
+        from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
+        from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
+
+        rid, root, header = frame
+        self._fax_review_heads = ()
+        self._decode(rid, root, header, expected_head=(rid, root))
+        packages = load_saved_run_package_state(self.payload, run_id=self.run_id, branch_id=self.branch_id)
+        if packages is None or packages.fingerprint != self.cp.competition_root.package_fingerprint:
+            raise G2IntegrityError("W1 pilot does not reproduce its signed Package")
+        (draw,) = [row for row in packages.package_versions if row.package_id == DRAWS]
+        plan = opening_plan_for(packages, CALENDAR)
+        if not plan or len(plan["edition_ids"]) != 2 or len(set(plan["edition_ids"])) != 2:
+            raise G2IntegrityError("W1 pilot requires the reviewed opening pair")
+        self._fax_draws = tuple(plan["edition_ids"])
+        self._fax_draw_package = draw.source_fingerprint
+        self._bind_draw_proof()
+
+    def _validate_tour(self, planned):
+        from beta_engine.experiment_gen2.fax_opening_decode_context import verified_w1_validation_summary
+
+        original = self.summary
+        if not hasattr(self, "_fax_validation_facts"):
+            overlay = verified_w1_validation_summary(
+                original, planned, self.cp, self.windows, self.head_id
+            )
+            self._fax_validation_facts = overlay["facts"]
+        self.summary = {**original, "facts": self._fax_validation_facts}
+        try:
+            return super()._validate_tour(planned)
+        finally:
+            self.summary = original
+
+    def _bind_draw_proof(self):
+        from beta_engine.experiment_gen2.saved_draw import AuthenticatedFaxW1Draw
+
+        head = self.head_id, self.head_root
+        self._fax_review_heads += (head,)
+        self._authenticated_fax_w1_draw = AuthenticatedFaxW1Draw(
+            self.run_id, self.branch_id, head, self.clock, self.cp_fp,
+            self.tour_fingerprint, self.saved.competition_root.package_fingerprint,
+            self._fax_draw_package, self.signed, self.saved.competition_root, self._fax_review_heads,
+        )
+
+    def _reject_existing_pilot_draft(self):
+        if self.store.db.execute(
+            "SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (self.pointer_id,)
+        ).fetchone():
+            raise G2ConflictError("Experimental W1 refuses a Working Draft tail")
+
+    def _pilot_command(self, command):
+        self._check_head()
+        if not self._replay and not self.pending:
+            self._reject_existing_pilot_draft()
+        position = self.header["sequence"] - 9
+        if self.pending or position not in (0, 1, 2) or self.state.week.ordinal != 0:
+            raise G2Unsupported("Experimental W1 allows one command per Save in the opening pilot")
+        if position < 2:
+            edition = self._fax_draws[position]
+            allowed = (
+                command.action == "adopt-saved-draw"
+                and command.data.get("event_id") == edition
+                and command.edition_id in (None, edition)
+            )
+        else:
+            allowed = command.action == "next-slot" and command.edition_id is None and not command.data
+        if not allowed:
+            raise G2Unsupported("Experimental W1 requires the original Draw pair, then its first slot")
+        if command.expected_saved_head != self.head_id:
+            raise G2ConflictError("Experimental W1 command has a stale Saved head")
+
+    def preview(self, command):
+        self._pilot_command(command)
+        return super().preview(command)
+
+    def execute(self, request_json, *, journal=True):
+        from beta_engine.application.calendar_tour_service import CalendarTourCommit
+
+        if journal == self._replay:
+            raise G2Unsupported("Experimental W1 already requires its dedicated replay/write mode")
+        request = CalendarTourCommit.model_validate(request_json)
+        self._pilot_command(request.command)
+        return super().execute(request_json, journal=journal)
+
+    def _require_exact_pilot_journal(self):
+        (request, changes), = self.pending
+        body = u_text({"request": request, "components": sorted(changes)}).encode()
+        rows = self.store.db.execute(
+            "SELECT seq, base_root, parent_link, link, body FROM l5_drafts WHERE branch_id=?",
+            (self.pointer_id,),
+        ).fetchall()
+        if rows != [(1, self.head_root, GENESIS, self.draft_link, body)]:
+            raise G2ConflictError("Experimental W1 Working Draft no longer binds the executed command")
+
+    def _require_single_pilot_step(self):
+        if len(self.pending) != 1 or self.header["sequence"] not in (9, 10, 11):
+            raise G2Unsupported("Experimental W1 requires exactly one bounded pending command")
+        if self.header["sequence"] == 11:
+            from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+            if (
+                len(self.cp.events) != 1
+                or not isinstance(self.cp.events[0], GlobalSlot)
+                or not self.cp.events[0].accepted
+            ):
+                raise G2IntegrityError("Experimental W1 first slot must contain actual accepted matches")
+        elif self.cp.events:
+            raise G2IntegrityError("Experimental W1 Draw changed the zero-game checkpoint")
+
+    def save(self, revision_id):
+        from beta_engine.experiment_gen2.l5store import FAX_W1_PILOT_SAVE
+
+        self._require_single_pilot_step()
+        return super().save(revision_id, kind=FAX_W1_PILOT_SAVE)
+
+    def _after_save(self, revision_id, root, header, components):
+        super()._after_save(revision_id, root, header, components)
+        self._bind_draw_proof()
+
+    def fork(self, *args, **kwargs):
+        raise G2Unsupported("Experimental W1 pilot cannot Fork")
+
+    def restore(self, *args, **kwargs):
+        raise G2Unsupported("Experimental W1 pilot cannot Restore")
 
 
 class _StartingFrame(NamedTuple):

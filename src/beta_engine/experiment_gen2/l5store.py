@@ -49,9 +49,10 @@ FAX_SETUP_PRESTART_ENTRY = "g2_l5_fax_setup_prestart_entry"
 FAX_SETUP_PRESTART_DRAW = "g2_l5_fax_setup_prestart_draw"
 FAX_SETUP_FRESH_HEALTH = "g2_l5_fax_setup_fresh_health"
 FAX_SETUP_OPENING_FRAME = "g2_l5_fax_setup_opening_frame"
+FAX_W1_PILOT_SAVE = "g2_l5_fax_w1_pilot_save"
 FAX_SETUP_CHILDREN = (
     FAX_SETUP_SOURCES, FAX_SETUP_PACKAGES, FAX_SETUP_POPULATION, FAX_SETUP_PRESTART_HISTORY,
-    FAX_SETUP_PRESTART_ENTRY, FAX_SETUP_PRESTART_DRAW, FAX_SETUP_FRESH_HEALTH, FAX_SETUP_OPENING_FRAME,
+    FAX_SETUP_PRESTART_ENTRY, FAX_SETUP_PRESTART_DRAW, FAX_SETUP_FRESH_HEALTH, FAX_SETUP_OPENING_FRAME, FAX_W1_PILOT_SAVE,
 )
 ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION)
 NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA, FAX_SETUP_SCHEMA)
@@ -342,8 +343,19 @@ class L5Store:
             if (header["kind"] in FAX_SETUP_CHILDREN
                     and header.get("payload_schema_version") != FAX_SETUP_SCHEMA):
                 raise G2IntegrityError("Invalid native FAX source admission schema")
-            if header["kind"] == FAX_SETUP_OPENING_FRAME and (child is not None or header["sequence"] != 9):
-                raise G2IntegrityError("Native FAX opening frame must be the inert ninth Saved revision")
+            if header["kind"] == FAX_SETUP_OPENING_FRAME and (
+                header["sequence"] != 9
+                or (child is not None and child["kind"] != FAX_W1_PILOT_SAVE)
+            ):
+                raise G2IntegrityError("Native FAX opening frame must be the ninth Saved revision")
+            if header["kind"] == FAX_W1_PILOT_SAVE and (
+                header["sequence"] not in (10, 11, 12) or len(header["steps"]) != 1
+            ):
+                raise G2IntegrityError("Experimental W1 requires exactly one step per bounded Save")
+            if child is not None and child["kind"] == FAX_W1_PILOT_SAVE and (
+                header["kind"] != (FAX_SETUP_OPENING_FRAME if child["sequence"] == 10 else FAX_W1_PILOT_SAVE)
+            ):
+                raise G2IntegrityError("Experimental W1 Save does not follow the authenticated frame")
             if child is not None and child["kind"] == FAX_SETUP_OPENING_FRAME and header["kind"] != FAX_SETUP_FRESH_HEALTH:
                 raise G2IntegrityError("Native FAX opening frame requires its fresh Health parent")
             owner = header.get("sporting_branch_id", header["branch_id"])

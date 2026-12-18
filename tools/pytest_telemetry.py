@@ -5,10 +5,14 @@ from __future__ import annotations
 import json
 import os
 import platform
+import shutil
 import sqlite3
+import ssl
 import subprocess
 import sys
+import sysconfig
 from collections import Counter, defaultdict
+from contextlib import closing
 from datetime import UTC, datetime
 from hashlib import sha256
 from importlib.metadata import distributions
@@ -111,6 +115,17 @@ def require_complete_checkout():
         raise ValueError("Untracked files in the tested checkout")
 
 
+# Inputs capable of changing the selected interpreter, native loader/compiler,
+# locale or time-zone semantics. Hash values only; never publish raw paths.
+HOST_SETTINGS = (
+    "PATH", "LANG", "LANGUAGE", "LC_ALL", "LC_CTYPE", "LC_NUMERIC", "LC_TIME",
+    "TZ", "TZDIR", "LD_LIBRARY_PATH", "LD_PRELOAD", "LD_AUDIT",
+    "CC", "CXX", "CFLAGS", "CPPFLAGS", "CXXFLAGS", "LDFLAGS", "LIBRARY_PATH",
+    "CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "COMPILER_PATH",
+    "GCC_EXEC_PREFIX", "PYTHONHOME", "PYTHONNOUSERSITE",
+)
+
+
 def settings_digest():
     # pytest sets the active test and its own version during pytest.main.
     # The summary already records the version independently.
@@ -119,6 +134,7 @@ def settings_digest():
         if key.startswith(("BETA_ENGINE_", "G2_", "SQUASH_", "PYTEST_", "GLOBAL_SLOT_", "NATIVE_GROUP_", "SAVED_V2_"))
         and key not in {"PYTEST_CURRENT_TEST", "PYTEST_VERSION"}
     }
+    settings.update({key: os.environ.get(key) for key in HOST_SETTINGS})
     settings["PYTHONHASHSEED"] = os.environ.get("PYTHONHASHSEED")
     # Normalize the checked-out source root, never emit runner paths.
     settings["PYTHONPATH"] = [
@@ -126,6 +142,109 @@ def settings_digest():
         for entry in os.environ.get("PYTHONPATH", "").split(os.pathsep)
     ]
     return sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
+
+
+def component_digest(value):
+    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def host_qualification():
+    """Bounded Linux runtime qualification, not an attestation of the whole OS.
+
+    Recompute at both ends of each pytest process; do not cache across calls.
+    Neither raw executable paths nor raw environment values enter the receipt.
+    Non-Linux local profiling cannot satisfy the Linux acceptance verifier.
+    """
+    if platform.system() != "Linux":
+        return None
+
+    import _hashlib
+    import _sqlite3
+    import _ssl
+    import zlib
+
+    digests = {}
+
+    def executable(name):
+        path = shutil.which(name)
+        if path is None:
+            raise ValueError("Required host executable is unavailable")
+        return Path(path).resolve(strict=True)
+
+    def file_digest(path):
+        path = Path(path).resolve(strict=True)
+        if path not in digests:
+            with path.open("rb") as stream:
+                digests[path] = sha256_stream(stream)
+        return digests[path]
+
+    def native_binary(path):
+        path = Path(path).resolve(strict=True)
+        # Inspect actual resolved shared objects, excluding ASLR addresses and
+        # the kernel's virtual DSO. Refuse missing or ambiguous dependencies.
+        output = subprocess.check_output(
+            [str(executable("ldd")), str(path)], text=True,
+            env={**os.environ, "LC_ALL": "C"}, stderr=subprocess.STDOUT,
+        )
+        libraries = {}
+        for line in output.splitlines():
+            item = line.strip().split(" (0x", 1)[0].strip()
+            if item.startswith("linux-vdso.so."):
+                continue
+            if " => " in item:
+                name, target = item.split(" => ", 1)
+            else:
+                target = item
+                name = Path(target).name
+            if not Path(target).is_absolute() or name in libraries:
+                raise ValueError("Unresolved or ambiguous native host dependency")
+            libraries[name] = file_digest(target)
+        if not libraries:
+            raise ValueError("Missing native dependency evidence")
+        return {"binary": file_digest(path), "libraries": libraries}
+
+    release = platform.freedesktop_os_release()
+    with closing(sqlite3.connect(":memory:")) as connection:
+        sqlite_options = sorted(row[0] for row in connection.execute("PRAGMA compile_options"))
+    os_component = {
+        "distribution": [release["ID"], release["VERSION_ID"]],
+        "kernel": platform.release(), "architecture": platform.machine(),
+        "libc": platform.libc_ver(), "byteorder": sys.byteorder,
+        "privilege": os.geteuid() == 0,
+    }
+    python_component = {
+        "executable": native_binary(sys.executable),
+        "abi": sysconfig.get_config_var("SOABI"),
+        "openssl": ssl.OPENSSL_VERSION, "sqlite_options": sqlite_options,
+        "extensions": {module.__name__: native_binary(module.__file__)
+                       for module in (_hashlib, _sqlite3, _ssl, zlib)},
+    }
+    native_component = {
+        name: native_binary(executable(name))
+        for name in ("git", "bash", "c++", "g++", "gcc", "as", "ld")
+    }
+    native_component["ldd"] = file_digest(executable("ldd"))
+    # The driver is not the whole compiler; include its actual C++ frontend,
+    # linker frontend and C++ standard-library binary as selected by g++.
+    compiler = executable("g++")
+    for flag in ("-print-prog-name=cc1plus", "-print-prog-name=collect2",
+                 "-print-file-name=libstdc++.so"):
+        selected = subprocess.check_output([str(compiler), flag], text=True).strip()
+        path = Path(selected) if Path(selected).is_absolute() else executable(selected)
+        native_component[flag] = native_binary(path)
+
+    return {
+        "platform": component_digest(os_component),
+        "python_native": component_digest(python_component),
+        "native_tools": component_digest(native_component),
+    }
+
+
+def sha256_stream(stream):
+    digest = sha256()
+    for block in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(block)
+    return digest.hexdigest()
 
 
 def fast_ci_identity():
@@ -145,6 +264,7 @@ def fast_ci_identity():
         "implementation": platform.python_implementation(),
         "optimization": sys.flags.optimize,
         "sqlite": sqlite3.sqlite_version,
+        "host": host_qualification(),
     }
 
 
@@ -205,6 +325,7 @@ class PytestTelemetry:
         self.partitions = partitions
         self.audit = audit
         self.identity = fast_ci_identity()
+        self.runner_image = os.environ.get("ImageVersion")
         self.events_digest = sha256()
         self.started_at = datetime.now(UTC).isoformat()
         self.started = perf_counter()
@@ -328,7 +449,8 @@ class PytestTelemetry:
                 self.write_summary(result, plan)
 
     def check_environment(self):
-        if fast_ci_identity() != self.identity:
+        if (fast_ci_identity() != self.identity
+                or (self.identity and os.environ.get("ImageVersion") != self.runner_image)):
             raise ValueError("Critical test environment changed during pytest")
 
     def write_summary(self, result, plan):
@@ -339,7 +461,7 @@ class PytestTelemetry:
                           "GITHUB_JOB", "GITHUB_EVENT_NAME", "GITHUB_SHA")
         }
         summary = {
-            "schema_version": 2 if self.identity else 1,
+            "schema_version": 3 if self.identity else 1,
             "identity": self.identity,
             "events_sha256": self.events_digest.hexdigest(),
             "linux_rusage": linux_usage(),
@@ -349,7 +471,7 @@ class PytestTelemetry:
             "pytest": pytest.__version__,
             "os": platform.system(),
             "arch": platform.machine(),
-            "runner_image": os.environ.get("ImageVersion"),
+            "runner_image": self.runner_image,
             "partition": None if self.audit else self.partition,
             "partitions": self.partitions,
             "partition_counts": plan,

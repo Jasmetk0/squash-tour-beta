@@ -52,6 +52,17 @@ def test_preflight_execution_and_aggregation_bind_the_same_event():
         assert '--attempt "$GITHUB_RUN_ATTEMPT"' in script
         assert "--head" in script and "--base" in script
     assert '--partitions "$PARTITIONS"' in final
+    assert '--github-output "$GITHUB_OUTPUT"' in final
+    assert step("backend-tests", id="verify-matrix")["run"] == final
+    assert GATE["outputs"] == {
+        "matrix_receipt": "${{ steps.verify-matrix.outputs.matrix_receipt }}",
+        "artifact_id": "${{ steps.publish-matrix.outputs.artifact-id }}",
+        "artifact_digest": "${{ steps.publish-matrix.outputs.artifact-digest }}",
+    }
+    publish = step("backend-tests", id="publish-matrix")
+    assert publish["with"]["if-no-files-found"] == "error"
+    assert publish["with"]["path"] == "${{ runner.temp }}/matrix/results.json"
+    assert GATE["steps"].index(step("backend-tests", id="verify-matrix")) < GATE["steps"].index(publish)
     sparse = next(s["with"]["sparse-checkout"] for s in GATE["steps"] if "sparse-checkout" in s.get("with", {}))
     assert WITNESS.relative_to(ROOT).as_posix() in sparse.splitlines()
     assert "needs.changes.result != 'success'" in GATE["if"]

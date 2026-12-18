@@ -51,3 +51,12 @@ browser, season, or generalized size/latency claim. No source used here is
 published with this change.
 
 Follow-up control: preserve the verified W1 origin validation facts across W3 Restore; reject absent facts before publishing. W3's windows cannot rederive W1's zero-slot facts. Focused suite after the change: **64 passed in 1.70 s**.
+
+Focused regression on the untouched normal route: existing ordinary Gen II
+`test_gen2_http_restore_review_cache_and_competing_writer` passed (131.68 s).
+To run the new positive pilot HTTP acceptance once a closed approved data
+file is available, use `PYTHONPATH=src:. python -m tests.api.gen2_reviewed_fax_w3_acceptance --db PUBLISHED_W3.sqlite --sha256 REVIEWED_PRIMARY_SHA --review review.json`.
+The harness validates the copy, uses three independent loopback server starts,
+checks old future reachability and resumed match IDs, and invokes the fresh
+independent audit. The harness help entry point was validated; an actual
+sporting run is required before claiming that new HTTP path.

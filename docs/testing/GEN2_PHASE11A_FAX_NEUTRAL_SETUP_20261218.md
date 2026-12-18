@@ -268,3 +268,26 @@ replay, and refusal of a rehashed record with its Health component missing.
 A complete rerun of the compact test after correcting its fixture/JSON read
 was in progress at this checkpoint. The independent reviewed test-source
 Health proof above already passed on unchanged engine code.
+
+## Ninth revision: exact W1 opening frame, still not playable by default
+
+The new optional Saved child contains the independently rebuilt starting
+L5 frame and coupled `FaxSportingRoot`/Tour, with zero matches, slots or
+live results. It derives its own ID from the exact Health parent/root and
+versioned setup scope, keeps the actual Health revision as the population
+source, and binds the Tour's opening-frame owner to this new Saved child.
+The existing L5 start encoder is shared; its old native and migration entry
+points still select the same mirror and write the same sequence-one header
+and transaction. The new rehearsal writes no stock mirror and is neither a
+migration nor a default sporting open.
+
+The actual reviewed test source with 1,000 players independently generated
+and re-opened this exact frame: all eight earlier Saved headers unchanged,
+zero events, exact parent/current root, exact query-only replay and no
+Working Draft. Wrong review and stale head failed; ordinary sporting open
+remained blocked; corruption of a nested physical checkpoint root was
+rejected. The original verified Health source was unchanged. This test and
+a separate clean reproduction confirmed the same frame root, not an actual
+match. An eight-player configured-native control produced byte-identical
+SQLite and original creation responses across the shared encoder extraction.
+Independent experimental read/open/Draw adoption/Play remain distinct gates.

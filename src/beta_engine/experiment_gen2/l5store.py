@@ -48,6 +48,11 @@ FAX_SETUP_PRESTART_HISTORY = "g2_l5_fax_setup_prestart_history"
 FAX_SETUP_PRESTART_ENTRY = "g2_l5_fax_setup_prestart_entry"
 FAX_SETUP_PRESTART_DRAW = "g2_l5_fax_setup_prestart_draw"
 FAX_SETUP_FRESH_HEALTH = "g2_l5_fax_setup_fresh_health"
+FAX_SETUP_OPENING_FRAME = "g2_l5_fax_setup_opening_frame"
+FAX_SETUP_CHILDREN = (
+    FAX_SETUP_SOURCES, FAX_SETUP_PACKAGES, FAX_SETUP_POPULATION, FAX_SETUP_PRESTART_HISTORY,
+    FAX_SETUP_PRESTART_ENTRY, FAX_SETUP_PRESTART_DRAW, FAX_SETUP_FRESH_HEALTH, FAX_SETUP_OPENING_FRAME,
+)
 ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION)
 NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA, FAX_SETUP_SCHEMA)
 NATIVE_FORK_AUTHORITY = "g2.l5.native_fork.v1"
@@ -330,13 +335,17 @@ class L5Store:
             if is_native_fork_header(header):
                 raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
             if header.get("payload_schema_version") == FAX_SETUP_SCHEMA and (
-                header["kind"] not in (FAX_SETUP_CREATION, FAX_SETUP_SOURCES, FAX_SETUP_PACKAGES, FAX_SETUP_POPULATION, FAX_SETUP_PRESTART_HISTORY, FAX_SETUP_PRESTART_ENTRY, FAX_SETUP_PRESTART_DRAW, FAX_SETUP_FRESH_HEALTH)
+                header["kind"] not in (FAX_SETUP_CREATION, *FAX_SETUP_CHILDREN)
                 or header["branch_id"] != branch_id
             ):
                 raise G2IntegrityError("Unsupported native FAX setup history")
-            if (header["kind"] in (FAX_SETUP_SOURCES, FAX_SETUP_PACKAGES, FAX_SETUP_POPULATION, FAX_SETUP_PRESTART_HISTORY, FAX_SETUP_PRESTART_ENTRY, FAX_SETUP_PRESTART_DRAW, FAX_SETUP_FRESH_HEALTH)
+            if (header["kind"] in FAX_SETUP_CHILDREN
                     and header.get("payload_schema_version") != FAX_SETUP_SCHEMA):
                 raise G2IntegrityError("Invalid native FAX source admission schema")
+            if header["kind"] == FAX_SETUP_OPENING_FRAME and (child is not None or header["sequence"] != 9):
+                raise G2IntegrityError("Native FAX opening frame must be the inert ninth Saved revision")
+            if child is not None and child["kind"] == FAX_SETUP_OPENING_FRAME and header["kind"] != FAX_SETUP_FRESH_HEALTH:
+                raise G2IntegrityError("Native FAX opening frame requires its fresh Health parent")
             owner = header.get("sporting_branch_id", header["branch_id"])
             if sporting is None:
                 sporting = owner

@@ -58,6 +58,7 @@ import json
 import os
 import time
 from threading import RLock
+from typing import NamedTuple
 from unittest import mock
 
 from beta_engine.domain.canonical_records import model_bytes
@@ -2031,9 +2032,23 @@ def _materialize_migration(src, rt, run_id, branch_id, semantic, draw_plans):
                               payload_schema=src.header["payload_schema_version"])
 
 
-def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, payload_schema):
-    """Serialize validated starting authority into a fresh L5 ledger."""
-    store = rt.store
+class _StartingFrame(NamedTuple):
+    top: dict[str, str | None]
+    components: dict[str, str]
+    summary: str
+    checkpoint_fingerprint: str
+    tour_fingerprint: str
+    index_rows: list[tuple[str, str, str, int]]
+
+
+def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirror: bool):
+    """Encode validated starting authority in an unopened, throwaway runtime.
+
+    The caller chooses whether to build the stock mirror. Without one, the
+    runtime must be fresh (e.g. native W1, with no games yet). Update the
+    in-memory authority and queue content blobs, but leave the ledger, branch
+    pointer and transaction untouched. The caller owns header and publication.
+    """
     state, cp = src.state, src.cp.model_copy(update={"events": tuple(src.cp.events)})
     rt.summary = {"ranking_results": [], "facts": facts}
     rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
@@ -2053,7 +2068,7 @@ def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, paylo
     rt._saved_life, rt._saved_health, rt._draft_life, rt._draft_health = life, health, [], []
     rt.state, rt.cp = state, cp
     rt._validated = _tour_elements(state)
-    if kind != NATIVE_CREATION:
+    if use_stock_mirror:
         rt.mirror = _Mirror(src.payload, run_id, branch_id)
     rt.cp_hash = CheckpointHash.start(cp, rt._event_text)
     production_cp = src.state.checkpoint_fingerprint
@@ -2082,17 +2097,25 @@ def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, paylo
     summary = {**rt.summary, "kind": "g2.l5.summary.v1", "closing_policy": CLOSING_POLICY,
                "cp_hash": rt.cp_hash.to_json(),
                "closed": {name: seq.to_json() for name, seq in rt.closed.items()}}
+    return _StartingFrame(top, components, rt.sink.put_blob(u_text(summary)),
+                          rt.cp_fp, rt.tour_fingerprint, index_rows)
+
+
+def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, payload_schema):
+    """Serialize validated starting authority into a fresh L5 ledger."""
+    store = rt.store
+    frame = prepare_starting_frame(src, rt, run_id, branch_id, facts, use_stock_mirror=kind != NATIVE_CREATION)
     header = {"format": HEADER_L5, "run_id": run_id, "revision_id": src.head_id, "branch_id": branch_id,
               "sporting_branch_id": branch_id, "sequence": 1, "parent_revision_id": None, "parent_root": None,
               "kind": kind, "payload_schema_version": payload_schema,
               "change_summary": {"kind": kind, **change},
-              "top": top, "components": components, "summary": rt.sink.put_blob(u_text(summary)), "steps": [],
-              "tour_fingerprint": rt.tour_fingerprint, "checkpoint_fingerprint": rt.cp_fp}
+              "top": frame.top, "components": frame.components, "summary": frame.summary, "steps": [],
+              "tour_fingerprint": frame.tour_fingerprint, "checkpoint_fingerprint": frame.checkpoint_fingerprint}
     db = store.db
     db.execute("BEGIN IMMEDIATE")
     try:
         rt.sink.flush()
-        store.index_put(index_rows)
+        store.index_put(frame.index_rows)
         root_digest = store.put_revision(header)
         store.move_branch(run_id, branch_id, src.head_id, root_digest)
         db.execute("COMMIT")

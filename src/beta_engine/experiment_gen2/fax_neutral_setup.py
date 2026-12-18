@@ -838,10 +838,59 @@ def confirm_fresh_opening_health(
         return audit_setup(store, run_id, branch_id, expected_head=(head, root))
 
 
+def _reviewed_opening_frame(store, run_id, branch_id, expected_head):
+    from beta_engine.experiment_gen2.fax_setup_opening_frame import (
+        prepare_opening_frame,
+    )
+
+    _require_pinned_head(expected_head)
+    owned = audit_setup(store, run_id, branch_id, expected_head=expected_head)
+    if owned["steps"] != 7:
+        raise G2ConflictError("FAX opening frame requires the reviewed fresh Health Saved child")
+    health = store.read_header(run_id, *expected_head)
+    return prepare_opening_frame(store, owned["origin"], expected_head, health, inactive=_NO_PLAY)
+
+
+def preview_reviewed_opening_frame(store, *, run_id, branch_id, expected_head):
+    """Review the exact W1 physical frame without writing to the ledger."""
+    with _reviewed_opening_frame(store, run_id, branch_id, expected_head) as (_, receipt, _):
+        return {**receipt["review"], "review_fingerprint": receipt["review_fingerprint"]}
+
+
+def confirm_reviewed_opening_frame(
+    store, *, run_id, branch_id, expected_head, expected_review_fingerprint
+):
+    """Save an inert, reviewed ninth setup revision; ordinary play stays disabled."""
+    from beta_engine.experiment_gen2.fax_setup_opening_frame import PHASE
+
+    # Authenticate and rebuild against one write-locked snapshot. A stale
+    # parent or unexpected bytes anywhere abort before the pointer moves.
+    with (
+        _write(store),
+        _reviewed_opening_frame(store, run_id, branch_id, expected_head) as (header, receipt, sink),
+    ):
+        if expected_review_fingerprint != receipt["review_fingerprint"]:
+            raise G2ConflictError("Reviewed FAX opening frame evidence changed")
+        expected_blobs = sink.pending
+        sink.flush()
+        if any(store.get_blob(digest) != text for digest, text in expected_blobs.items()):
+            raise G2IntegrityError("FAX opening frame bytes changed before publication")
+        head, root = header["revision_id"], store.put_revision(header)
+        store.move_branch(run_id, branch_id, head, root, expected=expected_head)
+    return {
+        "head": head,
+        "root": root,
+        "steps": 8,
+        "phase": PHASE,
+        "activation": _NO_PLAY,
+        "anchor": "not-used",
+    }
+
+
 def audit_setup(store, run_id, branch_id, *, expected_head=None):
-    """Independently replay every setup revision without adapters or a sporting runtime."""
+    """Independently replay setup without external adapters or enabling gameplay."""
     chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
-    if len(chain) not in (1, 2, 3, 4, 5, 6, 7, 8):
+    if len(chain) not in (1, 2, 3, 4, 5, 6, 7, 8, 9):
         raise G2IntegrityError("Unsupported FAX setup revision sequence")
     if store.db.execute(
         "SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (branch_id,)
@@ -992,7 +1041,8 @@ def audit_setup(store, run_id, branch_id, *, expected_head=None):
                 != u_text(component)
             ):
                 raise G2IntegrityError("Native FAX prestart Draw differs from replay")
-        if len(chain) == 8:
+        if len(chain) >= 8:
+            health_id, health_root, health = chain[-8]
             from beta_engine.experiment_gen2.fax_setup_health import HEALTH
 
             expected, summary, receipt, component = _health_projection(
@@ -1002,13 +1052,29 @@ def audit_setup(store, run_id, branch_id, *, expected_head=None):
                 components,
             )
             if (
-                active != expected
-                or _json_blob(store, active["steps"][0]) != receipt
-                or _json_blob(store, active["summary"]) != summary
-                or u_text(_json_blob(store, active["components"][HEALTH]))
+                health != expected
+                or _json_blob(store, health["steps"][0]) != receipt
+                or _json_blob(store, health["summary"]) != summary
+                or u_text(_json_blob(store, health["components"][HEALTH]))
                 != u_text(component)
             ):
                 raise G2IntegrityError("Native FAX opening Health differs from replay")
+        if len(chain) == 9:
+            from beta_engine.experiment_gen2.fax_setup_opening_frame import (
+                PHASE,
+                prepare_opening_frame,
+            )
+
+            with prepare_opening_frame(
+                store, origin, (health_id, health_root), health, inactive=_NO_PLAY
+            ) as (expected, replayed, sink):
+                if (
+                    active != expected
+                    or _json_blob(store, active["steps"][0]) != replayed
+                    or any(store.get_blob(digest) != text for digest, text in sink.pending.items())
+                ):
+                    raise G2IntegrityError("Native FAX opening frame differs from replay")
+            summary = {"phase": PHASE, "activation": _NO_PLAY}
         if store.branch_head(run_id, branch_id) != (head, root):
             raise G2ConflictError("Saved FAX setup moved during audit")
         return {

@@ -87,3 +87,19 @@ Restore emitted 196 existing SQLAlchemy deprecation warnings. The three
 largest single tests were competing-writer Restore (90.88 s), Q/Main
 overlap order parity (84.85 s), and one Wild Card case (46.56 s). These are
 test-file durations, not a runtime throughput comparison.
+
+### Other standalone evidence; not folded into the core
+
+- [Fast CI scope fail-closed](https://github.com/Jasmetk0/squash-tour-beta/commit/ebb74cf4b98ebbe7cc1079f4d58f156f2347f4da):
+  reproduced a green Final for a complete but unclassified path set despite
+  stable-only frontend execution; new Final refuses that certification. 280
+  offline tests passed; zero hosted jobs. Passing an actual PR does not imply
+  the targeted Q/Main recovery or Chromium pilot was executed.
+- [SQLAlchemy pool hook](https://github.com/Jasmetk0/squash-tour-beta/commit/b8c7a78e23788ca5d963e1af1f744d8c1ef1b1b8):
+  actual pool reset and check-in preserve snapshot invalidation, 52 direct
+  checks and competing-writer Restore passed, with the previous 196
+  reset-signature deprecations gone. No speedup claim.
+- [Cold-writer/low-memory composition](https://github.com/Jasmetk0/squash-tour-beta/commit/6da8555f4941a32af7eb55a565c525baac9f9b13):
+  exact 126-event parity while both opt-ins applied, with a small and
+  overlapping timing difference (77.12→76.09 s) within the low-memory
+  option. Not evidence for enabling both; runtime composition not published.

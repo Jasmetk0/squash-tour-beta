@@ -50,9 +50,14 @@ FAX_SETUP_PRESTART_DRAW = "g2_l5_fax_setup_prestart_draw"
 FAX_SETUP_FRESH_HEALTH = "g2_l5_fax_setup_fresh_health"
 FAX_SETUP_OPENING_FRAME = "g2_l5_fax_setup_opening_frame"
 FAX_W1_PILOT_SAVE = "g2_l5_fax_w1_pilot_save"
+FAX_W1_COMPLETION_SAVE = "g2_l5_fax_w1_completion_save"
+# Structural cap before replay; the experimental reducer derives the much
+# narrower horizon from the two reviewed W1 round schedules.
+FAX_W1_COMPLETION_MAX_SEQUENCE = 32
 FAX_SETUP_CHILDREN = (
     FAX_SETUP_SOURCES, FAX_SETUP_PACKAGES, FAX_SETUP_POPULATION, FAX_SETUP_PRESTART_HISTORY,
     FAX_SETUP_PRESTART_ENTRY, FAX_SETUP_PRESTART_DRAW, FAX_SETUP_FRESH_HEALTH, FAX_SETUP_OPENING_FRAME, FAX_W1_PILOT_SAVE,
+    FAX_W1_COMPLETION_SAVE,
 )
 ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION)
 NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA, FAX_SETUP_SCHEMA)
@@ -356,6 +361,18 @@ class L5Store:
                 header["kind"] != (FAX_SETUP_OPENING_FRAME if child["sequence"] == 10 else FAX_W1_PILOT_SAVE)
             ):
                 raise G2IntegrityError("Experimental W1 Save does not follow the authenticated frame")
+            if header["kind"] == FAX_W1_COMPLETION_SAVE and (
+                type(header["sequence"]) is not int
+                or not 13 <= header["sequence"] <= FAX_W1_COMPLETION_MAX_SEQUENCE
+                or len(header["steps"]) != 1
+            ):
+                raise G2IntegrityError("Experimental W1 completion requires one bounded Saved step")
+            if child is not None and child["kind"] == FAX_W1_COMPLETION_SAVE and (
+                header["kind"] != (
+                    FAX_W1_PILOT_SAVE if child["sequence"] == 13 else FAX_W1_COMPLETION_SAVE
+                )
+            ):
+                raise G2IntegrityError("Experimental W1 completion requires the original three-step pilot")
             if child is not None and child["kind"] == FAX_SETUP_OPENING_FRAME and header["kind"] != FAX_SETUP_FRESH_HEALTH:
                 raise G2IntegrityError("Native FAX opening frame requires its fresh Health parent")
             owner = header.get("sporting_branch_id", header["branch_id"])

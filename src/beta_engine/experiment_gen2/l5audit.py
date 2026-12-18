@@ -35,7 +35,11 @@ import json
 
 from beta_engine.experiment_gen2.l2 import CP_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash, checkpoint_suffix
-from beta_engine.experiment_gen2.l5store import EMPTY_SCHEMA, FAX_SETUP_SCHEMA, ClosedSeq
+from beta_engine.experiment_gen2.l5store import (
+    EMPTY_SCHEMA,
+    FAX_SETUP_SCHEMA,
+    ClosedSeq,
+)
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 
@@ -228,12 +232,27 @@ def _check_fax_pilot_blobs(store, header):
                 store.get_blob(item)
 
 
-def _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head):
+def _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head, *, completion=False):
     """Replay the actual current pointer from its stage-nine authority, without an anchor."""
-    from beta_engine.experiment_gen2.fax_neutral_setup import _audit_setup_prefix, _require_pinned_head
-    from beta_engine.experiment_gen2.l5store import FAX_SETUP_OPENING_FRAME, FAX_W1_PILOT_SAVE
+    from beta_engine.experiment_gen2.fax_neutral_setup import (
+        _audit_setup_prefix,
+        _require_pinned_head,
+    )
+    from beta_engine.experiment_gen2.l5store import (
+        FAX_SETUP_OPENING_FRAME,
+        FAX_W1_COMPLETION_MAX_SEQUENCE,
+        FAX_W1_COMPLETION_SAVE,
+        FAX_W1_PILOT_SAVE,
+    )
     from beta_engine.experiment_gen2.ledger import G2ConflictError
-    from beta_engine.experiment_gen2.runtime_l5 import TOUR_SUMMARY, FaxW1PilotRuntime
+    from beta_engine.experiment_gen2.runtime_l5 import (
+        TOUR_SUMMARY,
+        FaxW1CompletionRuntime,
+        FaxW1PilotRuntime,
+    )
+
+    def required_kind(sequence):
+        return FAX_W1_PILOT_SAVE if sequence <= 12 else FAX_W1_COMPLETION_SAVE
 
     _require_pinned_head(expected_head)
     if store.db.in_transaction:
@@ -243,16 +262,21 @@ def _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head):
     rt = None
     try:
         chain = store.authenticated_lineage(run_id, branch_id, expected_head=expected_head)
+        permitted = (
+            12 <= len(chain) <= FAX_W1_COMPLETION_MAX_SEQUENCE
+            if completion else 9 <= len(chain) <= 12
+        )
         if (
-            len(chain) not in (9, 10, 11, 12)
+            not permitted
             or chain[-9][2]["kind"] != FAX_SETUP_OPENING_FRAME
-            or any(h["kind"] != FAX_W1_PILOT_SAVE for _, _, h in chain[:-9])
+            or any(h["kind"] != required_kind(h["sequence"]) for _, _, h in chain[:-9])
         ):
             raise G2IntegrityError("Experimental W1 requires an authenticated stage-nine opening and bounded Saves")
         if store.db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (branch_id,)).fetchone():
             raise G2ConflictError("Experimental W1 refuses a Working Draft tail")
         _audit_setup_prefix(store, run_id, branch_id, chain[-9:])
-        rt = FaxW1PilotRuntime(store, run_id, branch_id)
+        runtime_type = FaxW1CompletionRuntime if completion else FaxW1PilotRuntime
+        rt = runtime_type(store, run_id, branch_id)
         rt._native_writer = None
         rt._replay = True
         rt._bind_opening(chain[-9])
@@ -260,14 +284,15 @@ def _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head):
             (step,) = header["steps"]
             rt.execute(store.get_json(step), journal=False)
             rt._require_single_pilot_step()
+            kind = required_kind(header["sequence"])
             if header != {
                 **rt.header,
-                "kind": FAX_W1_PILOT_SAVE,
+                "kind": kind,
                 "revision_id": rid,
                 "sequence": rt.header["sequence"] + 1,
                 "parent_revision_id": rt.head_id,
                 "parent_root": rt.head_root,
-                "change_summary": {"kind": FAX_W1_PILOT_SAVE, "summary": TOUR_SUMMARY,
+                "change_summary": {"kind": kind, "summary": TOUR_SUMMARY,
                                    "tour_fingerprint": rt.tour_fingerprint},
                 "components": header["components"],
                 "summary": header["summary"],
@@ -294,7 +319,16 @@ def _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head):
 
 def audit_fax_w1_pilot(store, run_id, branch_id, *, expected_head):
     """Dedicated, complete read-only replay; does not create or accept an anchor."""
-    rt = _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head)
+    return _audit_fax_w1(store, run_id, branch_id, expected_head, completion=False)
+
+
+def audit_fax_w1_completion(store, run_id, branch_id, *, expected_head):
+    """Independently replay the original pilot and all explicitly saved W1 completion steps."""
+    return _audit_fax_w1(store, run_id, branch_id, expected_head, completion=True)
+
+
+def _audit_fax_w1(store, run_id, branch_id, expected_head, *, completion):
+    rt = _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head, completion=completion)
     try:
         return {
             "started_at": rt._fax_review_heads[0][0],

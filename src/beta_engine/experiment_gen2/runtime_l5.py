@@ -542,7 +542,7 @@ class L5Runtime(L2Runtime):
         else:
             self.mirror = _Mirror(
                 payload, self.run_id, self.branch_id,
-                native=native or type(self) is FaxW1PilotRuntime,
+                native=native or isinstance(self, FaxW1PilotRuntime),
             )
             if self.k27_enabled and self.source is not None:
                 k27.mirror_prospects(self)
@@ -1568,7 +1568,7 @@ class L5Runtime(L2Runtime):
             ).fetchone()
             if tail != (len(self.pending), self.head_root, self.draft_link):
                 raise G2ConflictError("Working Draft journal changed; reopen and review again")
-            if type(self) is FaxW1PilotRuntime:
+            if isinstance(self, FaxW1PilotRuntime):
                 self._require_exact_pilot_journal()
             self.sink.flush()
             store.index_put(index_rows)
@@ -2201,6 +2201,49 @@ class FaxW1PilotRuntime(L5Runtime):
 
     def restore(self, *args, **kwargs):
         raise G2Unsupported("Experimental W1 pilot cannot Restore")
+
+
+
+class FaxW1CompletionRuntime(FaxW1PilotRuntime):
+    """Separate explicit continuation; does not change the first-slot pilot."""
+
+    @classmethod
+    def open(cls, store, run_id, branch_id, *, expected_head):
+        from beta_engine.experiment_gen2.l5audit import _open_verified_fax_w1_pilot
+
+        return _open_verified_fax_w1_pilot(
+            store, run_id, branch_id, expected_head, completion=True,
+        )
+
+    def _pilot_command(self, command):
+        if self.header["sequence"] < 12:
+            return super()._pilot_command(command)
+        from beta_engine.experiment_gen2.fax_w1_completion import require_completion_command
+
+        self._check_head()
+        if self.pending or self.state.week.ordinal != 0:
+            raise G2Unsupported("Experimental W1 completion requires a clean Saved W1")
+        if not self._replay:
+            self._reject_existing_pilot_draft()
+        if command.expected_saved_head != self.head_id:
+            raise G2ConflictError("Experimental W1 completion command has a stale Saved head")
+        require_completion_command(self, command)
+
+    def _require_single_pilot_step(self):
+        if self.header["sequence"] < 12:
+            return super()._require_single_pilot_step()
+        from beta_engine.experiment_gen2.fax_w1_completion import require_completion_successor
+
+        if len(self.pending) != 1:
+            raise G2Unsupported("Experimental W1 completion requires one executed command per Save")
+        (request, _), = self.pending
+        require_completion_successor(self, request["command"])
+
+    def save(self, revision_id):
+        from beta_engine.experiment_gen2.l5store import FAX_W1_COMPLETION_SAVE
+
+        self._require_single_pilot_step()
+        return L5Runtime.save(self, revision_id, kind=FAX_W1_COMPLETION_SAVE)
 
 
 class _StartingFrame(NamedTuple):

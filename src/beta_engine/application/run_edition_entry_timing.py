@@ -5,43 +5,62 @@ stages the normal Package edit and optional published-ranking adoption in one
 SQLite transaction; the ordinary Working Draft Save remains explicit.
 """
 
-from copy import deepcopy
-from dataclasses import dataclass
 import json
+from dataclasses import dataclass
 
-from sqlalchemy import text, select
+from sqlalchemy import select, text
 
 from beta_engine.application.calendar_package_run_adapter import (
-    CALENDAR_EVENT_ENTITY_KIND, CalendarPackageRunAdapter,
+    CALENDAR_EVENT_ENTITY_KIND,
+    CalendarPackageRunAdapter,
+)
+from beta_engine.application.prestart_entry_timing import (
+    TIMING_KEY,
+    HistoricalEntryRecordsMissing,
+    historical_entry_timing_payload,
+    historical_preview,
+    planned_opening,
+    recorded_entry_timing,
+    reviewed_entry_timing_payload,
 )
 from beta_engine.application.run_calendar_read_authority import (
-    resolve_saved_run_calendar, require_supported_legacy_sporting_calendar,
+    require_supported_legacy_sporting_calendar,
+    resolve_saved_run_calendar,
 )
 from beta_engine.application.run_package_service import (
-    RunPackageService, RunPackageConflictError, RunPackageNotFoundError,
-    _load_receipt_result, _require_writable, _require_component_authority,
+    RunPackageConflictError,
+    RunPackageNotFoundError,
+    RunPackageService,
+    _load_receipt_result,
+    _require_component_authority,
+    _require_writable,
 )
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
-from beta_engine.domain.rankings.official import RankingWeek, load_official_ranking_snapshot
+from beta_engine.domain.rankings.official import (
+    RankingWeek,
+    load_official_ranking_snapshot,
+)
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.edition_entry_timing import (
-    PrestartEntryTiming, parse_entry_timing, resolve_entry_timing, entry_window_at,
+    PrestartEntryTiming,
+    entry_window_at,
+    parse_entry_timing,
+    resolve_entry_timing,
 )
-from beta_engine.application.prestart_entry_timing import historical_preview, planned_opening
 from beta_engine.domain.tournaments.prestart_entry import (
-    BINDING, edition_version, resolve_records,
+    BINDING,
+    edition_version,
+    resolve_records,
 )
 from beta_engine.infrastructure.db.models import (
-    AuthoritativeWorldStateModel, PublishedOfficialRankingModel,
+    AuthoritativeWorldStateModel,
+    PublishedOfficialRankingModel,
     RunPackageApplicationReceiptModel,
 )
 from beta_engine.infrastructure.db.run_package_state import get_run_package_state
 from beta_engine.infrastructure.db.tournament_ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthorityStore,
 )
-
-
-TIMING_KEY = "entry_timing"
 
 
 @dataclass(slots=True)
@@ -77,12 +96,7 @@ class RunEditionEntryTimingService:
             session, run_id, branch_id, package_id, event_id)
         resolved = resolve_entry_timing(timing, play)
         configuration = timing.model_dump(mode="json")
-        old = event.event_level_overrides.get(TIMING_KEY)
-        if TIMING_KEY in event.event_level_overrides:
-            # A malformed saved input is not silently normalized away by editing.
-            old_timing = parse_entry_timing(old)
-            resolve_entry_timing(old_timing, play)
-            old = old_timing.model_dump(mode="json")
+        old = recorded_entry_timing(event.event_level_overrides, play)
         blockers = []
         writable = True
         try:
@@ -250,22 +264,20 @@ class RunEditionEntryTimingService:
             if not preview["can_confirm_configuration"]:
                 raise RunPackageConflictError("Entry timing configuration is blocked")
             _, _, _, state, entity, _, play = self._context(session, run_id, branch_id, package_id, event_id)
-            payload = deepcopy(entity.payload)
-            payload.setdefault("event_level_overrides", {})[TIMING_KEY] = timing.model_dump(mode="json")
-            # The explicit review is part of the local Calendar edit even when
-            # unchanged window inputs now bind a newly available publication.
-            # It is provenance, not a second ranking authority. Ordinary Package
-            # Save must see that effective edit and capture both components.
-            payload["event_level_overrides"]["entry_timing_review"] = {
+            review = {
                 "command_id": command_id, "operator_label": operator_label,
                 "audit_reason": audit_reason,
             }
             historical = None
             if isinstance(timing, PrestartEntryTiming):
-                historical, missing = resolve_records(state, entity, timing, play)
-                if missing:
-                    raise RunPackageConflictError("Missing historical records")
-                payload["event_level_overrides"][BINDING] = historical.model_dump(mode="json")
+                try:
+                    payload, historical = historical_entry_timing_payload(
+                        state, entity, play, timing, **review,
+                    )
+                except HistoricalEntryRecordsMissing as exc:
+                    raise RunPackageConflictError(str(exc)) from exc
+            else:
+                payload = reviewed_entry_timing_payload(entity, timing, **review)
             state = self.packages._edit_entity_in_session(session, run_id=run_id, branch_id=branch_id,
                 run_local_id=entity.run_local_id, payload=payload,
                 expected_draft_version=preview["draft_version"], expected_state_fingerprint=preview["state_fingerprint"])

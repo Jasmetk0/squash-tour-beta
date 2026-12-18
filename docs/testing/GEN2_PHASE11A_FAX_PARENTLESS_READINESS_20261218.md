@@ -160,3 +160,18 @@ source bytes untouched. Wall 8.001 s; peak 212,292 KiB. No new match or Save,
 no v5 certification, no claimed speedup. Separately, 16 focused checks passed,
 including stock Preview/Commit/Save/cold reopen, stale CAS, rollback, and
 foreign owner/timing/lifecycle/source negatives.
+
+## Historical Calendar timing write
+
+Stock Confirm now uses a pure builder for the exact historical timing edit
+and bound publication. Reviewed dates and prior-history locks still apply;
+the unchanged transaction approves the original Preview, verifies the
+Working Draft, and writes the same reviewed payload. The live ranking and
+receipt flow is unchanged. This is a prerequisite for doing the same edit
+from a native setup, not an installed natively signed Calendar history.
+
+Five focused HTTP/SQLite controls covered exact persisted timing/binding,
+restart/Fork, no fallback on missing publication, live ranking and rollback,
+and automatic Entry on W52. On the final lint-clean source, both the W61
+historical restart/Fork and approved-schedule negative controls passed again
+in 9.60 s; no new 1,000-player simulation was run.

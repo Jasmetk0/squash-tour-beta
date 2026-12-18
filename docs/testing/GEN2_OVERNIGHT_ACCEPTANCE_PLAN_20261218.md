@@ -97,3 +97,20 @@ pure fixture checked two adjacent 140-revision weeks and returned only
 canonical publications. The actual HTTP child lowers the scan cap in test
 only and never replaces an authority check. Production build and browser
 acceptance of this exact later source remain separate; not yet claimed.
+
+## 01:00 Prague — exact new Viewer/browser and receipt protections
+
+Exact source `ca5a07671c2706e442a96b705d0388e56beed8bc` (tree `4dfd3c7c84accb9bf3e7290f8c061b523ae8a193`) passed the
+locked production tsc/Vite build and **40 scoped Vitest tests** (6.83 s).
+One real local Chromium + signed SQLite/HTTP scenario passed in **42.29 s**:
+the browser used a dedicated same-origin header (not the URL query), followed
+a canonical publication, and recovered from a lost ticket via an explicit
+restart. The existing pinned revision/Restore proof still ran, with no browser
+writes and no application authority bypass. Vite still emits the stock
+3,639.80 kB initial JS chunk (915.51 kB gzip); no browser speedup is claimed.
+
+The separate same-code explicit-resume test set passed four focused checks in
+25.60 s, including actual old-code reproduction and the new refusal before
+Preview when the operator's private receipt claims a different Saved Week.
+The accepted one-season/scale product source remained fixed throughout its
+first measured run: no browser or CLI leaf was switched into that workload.

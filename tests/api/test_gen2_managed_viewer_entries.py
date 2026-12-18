@@ -43,7 +43,7 @@ internal.main()
         def open_catalogue(root):
             with monkeypatch.context() as child:
                 child.setattr(managed_support, "invoke", lambda *args: [sys.executable, "-c", runner, *map(str, args)])
-                client, _, __ = stack.enter_context(serve_managed(root))
+                client, _, __ = stack.enter_context(serve_managed(root, web=os.environ.get("SQUASH_MANAGED_BROWSER") == "1"))
             return client
         yield open_catalogue
 
@@ -147,7 +147,8 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
         assert discarded_first_page.status_code == 200 and discarded_first_page.json()["history_limited"]
         discarded_ticket = discarded_first_page.json()["scan_continuation"]
         assert discarded_ticket
-        lost = managed_scan_probe(root).request("GET", pinned, headers={"X-Gen2-Viewer-Scan": ticket})
+        restarted_scan = managed_scan_probe(root)
+        lost = restarted_scan.request("GET", pinned, headers={"X-Gen2-Viewer-Scan": ticket})
         assert lost.status_code == 410 and "Start again" in lost.json()["detail"]
         entry_public = call(client, "GET", entry_history, 200).json()
         assert entry_public["rows"] == [{"revision_id": committed, "season_index": 0, "week": 3, "slot": 1}]
@@ -229,6 +230,15 @@ def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp
     with serve_managed(root) as (client, _, __):
         assert call(client, "GET", viewer, 200).json() == clean
         call(client, "GET", f"{viewer}?revision_id={committed}", 404)
+    if os.environ.get("SQUASH_MANAGED_BROWSER") == "1":
+        before_browser = _saved_bytes(root)
+        script = Path(__file__).resolve().parents[2] / "web/scripts/gen2-managed-ranking-continuation-browser.mjs"
+        gesture = subprocess.run(
+            ["node", str(script), scan.base_url, restarted_scan.base_url, run["run_id"], early["revision_id"], opening],
+            text=True, stdout=subprocess.PIPE, check=True, timeout=100,
+        )
+        assert json.loads(gesture.stdout) == {"canonicalOlder": True, "restart": True, "writes": 0}
+        assert _saved_bytes(root) == before_browser
 
 
 @pytest.mark.smoke

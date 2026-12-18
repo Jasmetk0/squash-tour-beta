@@ -68,7 +68,14 @@ the dense-week continuation preserves that boundary. The local HTTP test
 uses the existing small real signed Viewer/Restore career with a test-only
 three-manifest scan budget. It verifies the header/anchor across an appended
 Save, canonical manual pagination, explicit restart after process loss, and
-rejection of a ticket from a same-week future discarded by Restore.
+rejection of a ticket from a same-week future discarded by Restore. With the
+existing browser opt-in, that same small fixture (not a second simulation)
+also checks the actual Chromium gesture on the built shared bundle, including
+the fragment-to-header hop and recovery after process loss:
+```sh
+PYTHONPATH=src:. SQUASH_MANAGED_BROWSER=1 CHROME_BIN=/path/to/chromium \
+  python -m pytest -q -o addopts= tests/api/test_gen2_managed_viewer_entries.py -k only_reads_saved
+```
 
 A published Edition also offers **Entry history**.
 `GET /viewer/gen2/runs/{run_id}/entry-history?edition_id={edition_id}`

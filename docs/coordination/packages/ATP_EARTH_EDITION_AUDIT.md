@@ -29,10 +29,10 @@ The large rendered register and legacy baseline snapshots are outputs or archive
 | Inherited research profiles | 1,742 |
 | Inherited nominally complete | 584 |
 | Inherited in progress | 1,158 |
-| Independent edition audits started | 5 |
+| Independent edition audits started | 8 |
 | Independent nominal audits completed with qualifications | 1 |
 
-A completed nominal audit is included in the started count. These figures are audit progress, not the fraction of editions playable or legally cleared. No production pack or runtime change is part of this snapshot. Next work: continue the pilot, resolve remaining evidence conflicts without defaulting missing fields, and extend the same per-edition audit across the remaining seasons.
+A completed nominal audit is included in the started count. These figures are audit progress, not the fraction of editions playable or legally cleared. No production pack or runtime change is part of this snapshot. Active audit queue: start at season 2000 and continue in calendar order through 2026, including ATP Tour and Grand Slams together. The modern pilot records remain available but are no longer the first queue. The 1990–1999 research is deferred to the final history phase, not a pre-alpha prerequisite.
 
 ## Work boundaries
 

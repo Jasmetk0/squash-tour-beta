@@ -21,6 +21,8 @@ remains unverified.
 | First native play | [f95eb0d7](GEN2_PHASE11A_FAX_W1_FIRST_PLAY_20261218.md) | Two separate Draw Saves, 16 actual matches, an explicit Save and exact cold replay. 16 focused controls. |
 | Complete W1 | [8778a13c](GEN2_PHASE11A_FAX_W1_COMPLETION_20261218.md) | Eight Saved slots, both confirmed Editions, 86 distinct matches, 4,577 rallies, 88 contributions and 12 exact commands cold-replayed. 10 focused controls. |
 | Publish W2 | [ed34a668](GEN2_PHASE11A_FAX_W2_PUBLICATION_20261218.md) | One actual stock Week Transition and Save; 893 ranked and 1,000 Health states; all 21 past headers preserved and 13 commands cold-replayed. 17 focused controls. No W2 matches. |
+| Terminal Restore | [Evidence](GEN2_PHASE11A_FAX_TERMINAL_RESTORE_20261218.md) | Explicit zero-step rollback from W2 to exact completed W1; all 22 prior headers preserved, cold replay passed. Does not allow resumed play. |
+| Cold audit profile | [Measurements](GEN2_PHASE11A_FAX_W2_AUDIT_PROFILE_20261218.md) | 130.590 s across the full cold audit; re-execution dominates and individual match calculations account for 13.164 s. No speedup claimed. |
 | Optional W1 mirror removal | [dff667dd](https://github.com/Jasmetk0/squash-tour-beta/commit/dff667ddda1bbdcc9a8c03966a5bef067b9c9881) | Exact Preview/Execute/Save parity for the original first Draw with stock mirror constructors disabled; 34 focused checks. No match/whole-week parity or speedup asserted. Keep separate from W2. |
 
 Review the pinned setup and ancestry checks before deciding whether to reuse
@@ -50,11 +52,14 @@ experimental completion/writer suffix with the normal managed L5 route.
    the ordinary adoption service. The full four-Edition path also binds
    WT-004's W2 Draw for its W3 play; today's generated W2 blocker is only 003.
 
-2. **Restore/Fork.** The newly native experimental suffix intentionally
-   has neither. The archived W5 Restore proof is from a different
-   authenticated history; it does not close experimental Restore. Future
-   deterministic RNG decoupling needs a versioned opt-in and explicit
-   product decision, not a reinterpretation of old revisions.
+2. **Restore/Resume/Fork.** The new experiment can Restore once to its
+   own verified completed W1 and re-open the restored state after restart.
+   It cannot resume sports play from that rollback or Fork. The archived
+   W5 continuation proof is from a different authenticated history and
+   does not establish a resumable protocol here. Future deterministic RNG
+   decoupling needs a versioned opt-in and explicit product decision, not a
+   reinterpretation of old revisions.
+
 3. **Archived continuation and custody.** The inspected v4 W7 cannot
    supply indispensable Saved Draws 009/010. Do not invent a
    successor from another version or move a private original to make this

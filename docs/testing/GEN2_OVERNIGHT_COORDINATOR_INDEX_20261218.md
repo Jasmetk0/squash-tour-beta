@@ -136,3 +136,34 @@ other inherited material. Use it as the evidence baseline; isolate the
 product slices on the coordinator-approved base and repeat focused acceptance
 there. Keep #2257 as the CI authority and port only its reviewed fixes.
 A clean textual dry run is not proof of compatible runtime behavior.
+
+### First executable cross-owner probe: #2258 + exact overnight runtime
+
+The clean #2258 dry-run addition is 29 files under
+`docs/coordination/packages/`, including executable review probes; no
+`src/`, test, frontend or workflow delta compared with `5eaa5c39`. In a
+disposable checkout of that exact runtime, the unmodified synthetic
+`universal_knockout_probe.py` passed **11 positive and 11 negative**
+cases. It explicitly does not certify sporting execution.
+
+The exact unmodified `universal_award_policy_probe.py` passed 10 positive
+and 22 negative policy vectors and hybrid composition, then failed at
+`ScheduledKnockoutResult.completed_week`: the fixture supplied
+`RunCalendarPosition`; the authoritative constructor requires
+`RunWeekPosition`. This was a fixture mismatch, not a calculated point
+discrepancy. The following two-line owner-review candidate (tested
+locally, not written to #2258) leaves season 0 / week 6 / ordinal 5 and
+the underlying calendar position identical:
+
+```diff
++from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+-        completed_week=clock.position_at_ordinal(5),
++        completed_week=RunWeekPosition(calendar=clock, season_index=0, week=6),
+```
+
+With this correction all original assertions passed, including expected
+four-player awards (137/106/73/66), distinct Q BYE/W/O points (94/106),
+future-publication rejection and expiry (382 → 0). Ran both probes with
+`PYTHONPATH=src:. python -m docs.coordination.packages.universal_<name>_probe`
+on Python 3.11.18; no database, package activation, real match, historical
+source, hosted CI or policy change was involved.

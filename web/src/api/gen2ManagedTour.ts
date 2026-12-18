@@ -1,8 +1,8 @@
 import {validateTourPreview, validateTourView, type TourCommand, type TourPreview, type TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
-import {readPostDrawSelectors, type PostDrawSelector} from './gen2ManagedPostDrawReview'
+import {readPostDrawSelectors, type PostDrawSelectionPosition, type PostDrawSelector} from './gen2ManagedPostDrawReview'
 import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
-import {readWithdrawalOptions, type WithdrawalOptions} from './gen2ManagedWithdrawal'
+import {readWithdrawalOptions, type WithdrawalOptions, type WithdrawalPosition} from './gen2ManagedWithdrawal'
 
 export type AutoEntryStage = 'announce' | 'main' | 'qualification' | 'draw'
 export type PendingAutoEntry = {edition_id:string; stage:AutoEntryStage; command_id:string}
@@ -35,8 +35,9 @@ export type TourPosition = {
   view: TourSavedHead & Pick<TourView, 'draft_version' | 'tour_fingerprint' | 'checkpoint_fingerprint' | 'saved'>
   snapshot: string
 }
-export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry; withdrawalOptions?:WithdrawalOptions; postDrawSelectors?:PostDrawSelector[];
+type ManagedActionAux = {pendingAutoEntry?:PendingAutoEntry; withdrawalOptions?:WithdrawalOptions; postDrawSelectors?:PostDrawSelector[];
   pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]; draftRecovery?:ManagedDraftRecovery}
+export type ManagedTour = {view: TourView; snapshot: string} & ManagedActionAux
 
 export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefined {
   if (value === undefined || value === null) return
@@ -154,21 +155,30 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
   if (!view.state || !digest(view.tour_fingerprint) || !digest(view.checkpoint_fingerprint)
     || !Number.isSafeInteger(view.draft_version) || view.draft_version < 0 || typeof view.saved !== 'boolean'
     || !record(view.edition_evidence)) throw new Error('Gen II Tour state is incomplete')
+  return {view, snapshot, ...readManagedActionAux(value, view)}
+}
+
+/** Decode operation-specific evidence against a verified live position.
+ * Accept only the scope/week/players/draw needed by these checks, not full history.
+ */
+export function readManagedActionAux(value: Readonly<Record<string, unknown>>,
+  authority: WithdrawalPosition & PostDrawSelectionPosition): ManagedActionAux {
   inspectManagedDraftPromotionStatus(value)
-  const {week} = view.state
+  const week = authority.state?.week
+  if (!week) throw new Error('Gen II Tour state is incomplete')
   const pendingPortfolioEntry = readPendingPortfolioEntry(value.pending_auto_entry,
     week.season_index * week.calendar.weeks_per_year + week.week - 1)
   const pendingAutoEntry = pendingPortfolioEntry ? undefined : readPendingAutoEntry(value.pending_auto_entry)
   const portfolioRead = readPortfolio(value.entry_portfolio)
-  const draftRecovery = readManagedDraftRecovery(value.draft_recovery, view)
+  const draftRecovery = readManagedDraftRecovery(value.draft_recovery, authority)
   const autoEntryOutcome = readAutoEntryOutcome(value.auto_entry_result)
   const commitmentAttention = readCommitmentAttention(value.entry_commitment_attention,portfolioRead)
-  const withdrawalOptions = readWithdrawalOptions(value.pre_draw_withdrawal_options,view)
+  const withdrawalOptions = readWithdrawalOptions(value.pre_draw_withdrawal_options,authority)
   if (withdrawalOptions && (pendingAutoEntry?.stage !== 'draw' || pendingAutoEntry.edition_id !== withdrawalOptions.editionId)) {
     throw Error('Withdrawal availability does not match the owned pending Draw')
   }
-  const postDrawSelectors = readPostDrawSelectors(value.post_draw_withdrawal_review, view)
-  return {view, snapshot, ...(postDrawSelectors.length ? {postDrawSelectors} : {}), ...(draftRecovery ? {draftRecovery} : {}), ...(withdrawalOptions ? {withdrawalOptions} : {}), ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
+  const postDrawSelectors = readPostDrawSelectors(value.post_draw_withdrawal_review, authority)
+  return {...(postDrawSelectors.length ? {postDrawSelectors} : {}), ...(draftRecovery ? {draftRecovery} : {}), ...(withdrawalOptions ? {withdrawalOptions} : {}), ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
     ...(pendingPortfolioEntry ? {pendingPortfolioEntry} : {}), ...(portfolioRead ? {portfolioRead} : {}),
     ...(autoEntryOutcome ? {autoEntryOutcome} : {}), ...(commitmentAttention ? {commitmentAttention} : {})}
 }

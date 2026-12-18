@@ -1,4 +1,4 @@
-import type {TourPreview, TourView} from './calendarTour'
+import type {TourPreview, TourView, TourWeek} from './calendarTour'
 import {digest, record} from './gen2Managed'
 
 export const withdrawalStage = 'pre-draw-withdrawal'
@@ -11,7 +11,12 @@ export type WithdrawalOptions = {
 type Field = Record<Lane,string[]>
 export type WithdrawalReview = {before:Field; after:Field; removed:string[]; reason:WithdrawalReason}
 
-export function readWithdrawalOptions(value:unknown, view:TourView):WithdrawalOptions|undefined {
+export type WithdrawalPosition = Pick<TourView, 'saved' | 'saved_head_revision_id'> & {
+  state: {week: TourWeek} | null
+  players: readonly Pick<TourView['players'][number], 'player_id'>[]
+}
+
+export function readWithdrawalOptions(value:unknown, view:WithdrawalPosition):WithdrawalOptions|undefined {
   if (value === undefined) return
   const fail = () => Error('Withdrawal options do not match the Saved Draw week')
   if (!view.saved || !view.state || !record(value) || value.schema_version !== 'native_pre_draw_withdrawal_options.v1'

@@ -1,4 +1,4 @@
-import type {TourView} from './calendarTour'
+import type {TourDrawSlot, TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
 
 export type PostDrawSelector = {editionId: string; savedRoot: string; draw: string; slots: number[]}
@@ -19,7 +19,17 @@ const integer = (value: unknown, min: number): value is number =>
 const validEnum = <T extends string>(choices: readonly T[], value: unknown): value is T =>
   typeof value === 'string' && (choices as readonly string[]).includes(value)
 
-export function readPostDrawSelectors(value: unknown, view: TourView): PostDrawSelector[] {
+type PhysicalMainSlot = Pick<TourDrawSlot, 'slot_index' | 'entrant_kind' | 'placeholder_id' | 'player_id'>
+export type PostDrawSelectionPosition = Pick<TourView, 'saved'> & {
+  state: {editions: readonly {
+    edition: {edition_id: string}
+    draw: {main?: {slots: readonly PhysicalMainSlot[]}} | null
+  }[]} | null
+}
+
+type PostDrawPosition = PostDrawSelectionPosition & Pick<TourView, 'run_id' | 'branch_id' | 'saved_head_revision_id'>
+
+export function readPostDrawSelectors(value: unknown, view: PostDrawSelectionPosition): PostDrawSelector[] {
   if (value === undefined) return []
   const invalid = () => Error('Withdrawal review selectors do not match the loaded Saved Tour')
   if (!view.saved || !record(value) || !digest(value.saved_root) || !record(value.editions)) throw invalid()
@@ -33,7 +43,7 @@ export function readPostDrawSelectors(value: unknown, view: TourView): PostDrawS
   })
 }
 
-export async function inspectPostDrawReview(view: TourView, position: string, selector: PostDrawSelector, slot: number,
+export async function inspectPostDrawReview(view: PostDrawPosition, position: string, selector: PostDrawSelector, slot: number,
   signal?: AbortSignal): Promise<PostDrawReview> {
   const pattern = view.state?.editions.find(row => row.edition.edition_id === selector.editionId)
     ?.draw?.main?.slots.find(row => row.slot_index === slot)

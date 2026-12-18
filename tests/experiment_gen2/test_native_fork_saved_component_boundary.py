@@ -16,7 +16,7 @@ class NoPersistence:
             raise AssertionError(name)
 
 sys.meta_path.insert(0, NoPersistence())
-from beta_engine.domain.native_fork_saved_component import KEY, SAVED_SCHEMA, component
+from beta_engine.domain.native_fork_saved_component import KEY, SAVED_SCHEMA, component, load_staged_runtime
 
 class Runtime:
     fingerprint = "exact-runtime-fingerprint"
@@ -24,6 +24,14 @@ class Runtime:
     def model_dump(self, *, mode):
         assert mode == "json"
         return {"owned": "saved-state"}
+
+for malformed in ({}, {"content": {KEY: {"state": {}, "fingerprint": "bad", "extra": True}}}):
+    try:
+        load_staged_runtime(malformed)
+    except ValueError as exc:
+        assert str(exc) == "Malformed native fork runtime component"
+    else:
+        raise AssertionError("malformed staged component was accepted")
 
 assert KEY == "native_fork_runtime"
 assert SAVED_SCHEMA == "native_fork_saved_root.v2"

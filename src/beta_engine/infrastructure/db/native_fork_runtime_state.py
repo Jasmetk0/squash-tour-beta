@@ -16,7 +16,10 @@ from beta_engine.application.native_fork_runtime_reducer import (
     source_inputs,
 )
 from beta_engine.domain.native_fork_runtime import NativeForkRuntime
-from beta_engine.domain.native_fork_saved_component import KEY, SAVED_SCHEMA, commit_prepared, component
+from beta_engine.domain.native_fork_saved_component import (
+    KEY, SAVED_SCHEMA, commit_prepared, component, decode_runtime_state,
+    require_runtime_component,
+)
 from beta_engine.domain.run_revisions import canonical_json
 from beta_engine.infrastructure.db.exact_text_digest import physical_text_sha256
 from beta_engine.infrastructure.db.models import BranchSavedRevisionModel
@@ -832,9 +835,7 @@ def _canonical_runtime_identity(raw):
 
 
 def load_runtime(payload):
-    raw = payload.get("content", {}).get(KEY)
-    if not isinstance(raw, dict) or set(raw) != {"state", "fingerprint"}:
-        raise ValueError("Malformed native fork runtime component")
+    raw = require_runtime_component(payload)
     signature, size, state_json = _canonical_runtime_identity(raw)
     memo = _proofs.get()
     cache = memo.setdefault("parsed_native_runtimes", {}) if memo is not None else {}
@@ -842,9 +843,7 @@ def load_runtime(payload):
     if prior is not None:
         cache[signature] = prior
         return prior[1]
-    runtime = NativeForkRuntime.model_validate_json(state_json)
-    if runtime.fingerprint != raw["fingerprint"]:
-        raise ValueError("Native fork runtime fingerprint differs")
+    runtime = decode_runtime_state(state_json, raw["fingerprint"])
     if memo is not None and size <= _MAX_PARSED_RUNTIME_BYTES:
         cache[signature] = (size, runtime)
         while len(cache) > _MAX_PARSED_RUNTIMES or sum(item[0] for item in cache.values()) > _MAX_PARSED_RUNTIME_BYTES:

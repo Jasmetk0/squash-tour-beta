@@ -196,11 +196,11 @@ def _owned_fork_view(runtime, inherited):
 
 
 def _competition(record, records):
-    from beta_engine.infrastructure.db.native_fork_runtime_state import SAVED_SCHEMA, load_runtime
+    from beta_engine.domain.native_fork_saved_component import SAVED_SCHEMA, load_staged_runtime
 
     if record.payload_schema_version != SAVED_SCHEMA:
         return _original_sporting(record)[0]
-    runtime = load_runtime(record.payload)
+    runtime = load_staged_runtime(record.payload)
     source = records[runtime.baseline.source_binding.source.revision_id]
     return _owned_fork_view(runtime, _competition(source, records))
 
@@ -211,13 +211,13 @@ def _source_context(record, records):
         _parse_saved_calendar_match_evidence,
     )
     from beta_engine.infrastructure.db.initial_world_state import load_saved_initial_world
-    from beta_engine.infrastructure.db.native_fork_runtime_state import SAVED_SCHEMA, load_runtime
+    from beta_engine.domain.native_fork_saved_component import SAVED_SCHEMA, load_staged_runtime
     from beta_engine.infrastructure.db.player_health_state import load_saved_health
     from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
     from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
 
     if record.payload_schema_version == SAVED_SCHEMA:
-        runtime = load_runtime(record.payload)
+        runtime = load_staged_runtime(record.payload)
         original = records[runtime.baseline.source_binding.source.revision_id]
         inherited = _source_context(original, records)
         result = SimpleNamespace(**vars(inherited))
@@ -318,12 +318,12 @@ def open_staged_fork(path, **scope):
 def _fork_command_inputs(head, records, manifest):
     from beta_engine.application.native_full_simulation_closure import saved_native_closure
     from beta_engine.domain.calendar.run_calendar import RunCalendar
-    from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime
+    from beta_engine.domain.native_fork_saved_component import load_staged_runtime
     from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
 
     if manifest["schema_version"] not in (SCHEMA_V2, SCHEMA):
         raise ValueError("Next-match preparation requires anchored clean draft version v2 or v3")
-    current = load_runtime(head.payload)
+    current = load_staged_runtime(head.payload)
     version = manifest["clean_draft_version"]
     original = records[current.baseline.source_binding.source.revision_id]
     sources = _source_context(original, records)

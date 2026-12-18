@@ -38,3 +38,12 @@ the separate command writer was never invoked. Both original SQLite files
 were unchanged. An initial diagnostic assertion incorrectly treated other
 serialization telemetry as writer calls; the corrected check used the
 writer call counter itself. No default was touched.
+
+Dedicated loopback repro option: `python -m beta_engine.experiment_gen2.internal
+serve <disposable-generated-native-tour.sqlite> --run <id> --branch <id>
+--initial-checkpoint-writer verify`. The ordinary invocation remains off.
+Actual CLI on a clean copy of the small generated restored W4 source produced
+the exact ordinary Saved view and slot 2; original and copy bytes matched
+after shutdown. The exact option change ff50c83c914a7cbf6f6c527b1908c064742f302d
+also had 27/27 focused checks, including explicit rejects for stock Gen I,
+web and isolated ActiveRead. The binary still must be supplied locally.

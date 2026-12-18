@@ -281,6 +281,8 @@ def main():
     serve.add_argument("--branch")
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument("--web", action="store_true", help="Serve the built active Admin for this loopback Gen II process")
+    serve.add_argument("--initial-checkpoint-writer", choices=("off", "on", "verify"), default="off",
+                       help="Opt in to the one-shot native writer on the dedicated Gen II local API")
 
     managed = subcommands.add_parser("serve-managed", help="Opt in to the local native Gen II career catalogue.")
     managed.add_argument("root", type=Path, help="Private directory reserved for managed Gen II careers")
@@ -516,6 +518,21 @@ def main():
         check_store(database, args.run, args.branch)
         with closing(L5Store(database, run_id=args.run)) as store:
             print(json.dumps(replay_audit(store, args.run, args.branch, from_anchor=False), indent=2))
+        return
+
+    if args.initial_checkpoint_writer != "off":
+        if args.engine != "gen2" or args.web or os.environ.get("SQUASH_GEN2_READ_V2") == "1":
+            parser.error("--initial-checkpoint-writer requires the dedicated Gen II local API")
+        if not args.run or not args.branch:
+            parser.error("Gen II requires --run and --branch.")
+        configure_internal_runtime()
+        import uvicorn
+
+        from beta_engine.api.gen2_admin import create_gen2_admin_app
+
+        app = create_gen2_admin_app(database, args.run, args.branch,
+                                   cold_checkpoint_writer_mode=args.initial_checkpoint_writer)
+        uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)
         return
 
     if args.web and (args.engine != "gen2" or os.environ.get("SQUASH_GEN2_READ_V2") != "1"):

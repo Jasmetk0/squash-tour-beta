@@ -120,3 +120,24 @@ def test_api_mode_rejects_active_reader_migrated_and_invalid_request(monkeypatch
     monkeypatch.setattr(gen2_admin, "check_store", lambda *_: {"payload_schema_version": "migrated"})
     with pytest.raises(ValueError, match="requires a native Gen II Tour"):
         gen2_admin.create_gen2_admin_app(database, "run", "branch", cold_checkpoint_writer_mode="verify")
+
+
+@pytest.mark.parametrize("extra, env", [
+    (["--engine", "gen1"], None), (["--web"], None), ([], "1"),
+])
+def test_only_dedicated_local_cli_accepts_the_optional_writer(tmp_path, monkeypatch, capsys, extra, env):
+    import sys
+
+    from beta_engine.experiment_gen2 import internal
+
+    database = tmp_path / "not-a-career.sqlite"
+    database.touch()
+    monkeypatch.delenv("SQUASH_GEN2_READ_V2", raising=False)
+    if env is not None:
+        monkeypatch.setenv("SQUASH_GEN2_READ_V2", env)
+    monkeypatch.setattr(sys, "argv", ["internal", "serve", str(database), "--run", "run", "--branch", "branch",
+                                     "--initial-checkpoint-writer", "verify", *extra])
+    with pytest.raises(SystemExit) as result:
+        internal.main()
+    assert result.value.code == 2
+    assert "dedicated Gen II local API" in capsys.readouterr().err

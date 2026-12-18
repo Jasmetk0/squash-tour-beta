@@ -13,7 +13,7 @@ from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
 
-from beta_engine.application.calendar_tour_service import CalendarTourCommit
+from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 from beta_engine.application.native_fork_runtime_reducer import tour_fingerprint
 from beta_engine.domain.run_revisions import saved_revision_content_hash
 from beta_engine.experiment_gen2.l5store import (

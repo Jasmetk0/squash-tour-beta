@@ -2144,7 +2144,7 @@ class FaxW1PilotRuntime(L5Runtime):
         return super().preview(command)
 
     def execute(self, request_json, *, journal=True):
-        from beta_engine.application.calendar_tour_service import CalendarTourCommit
+        from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 
         if journal == self._replay:
             raise G2Unsupported("Experimental W1 already requires its dedicated replay/write mode")

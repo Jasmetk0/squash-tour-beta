@@ -224,7 +224,7 @@ def require_four_w1_completion_command(rt, command, *, frozen):
 
 def require_four_w1_completion_successor(rt, *, frozen):
     """Inspect one executed stock command before Save; perform no writes."""
-    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
 
     if len(rt.pending) != 1:
         raise G2Unsupported(

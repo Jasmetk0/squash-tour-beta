@@ -10,7 +10,7 @@ from contextlib import closing
 import json
 from pathlib import Path
 
-from beta_engine.application.calendar_tour_service import CalendarTourCommit
+from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 from beta_engine.application.native_fork_runtime_reducer import tour_fingerprint
 from beta_engine.experiment_gen2.l5store import (
     HEADER_L5, NATIVE_FORK_AUTHORITY, NATIVE_FORK_MIGRATION, L5Store, digest_text,

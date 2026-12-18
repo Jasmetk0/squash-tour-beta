@@ -117,7 +117,7 @@ def require_completion_command(rt, command):
 
 
 def require_completion_successor(rt, command):
-    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
 
     command = CalendarTourCommand.model_validate(command)
     number, results = require_completion_command(rt, command)

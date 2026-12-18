@@ -1,6 +1,6 @@
 """Finite four-Edition W2 publication checks; no loader, writer or W2 play."""
 
-from beta_engine.application.calendar_tour_service import CalendarTourCommand
+from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
     CalendarNativeSportingWeek,
 )

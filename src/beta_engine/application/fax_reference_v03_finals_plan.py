@@ -260,6 +260,13 @@ class FaxV03InitialFinals:
         by_id = {r.match_id: r for r in results}
         if len(by_id) != len(results) or set(by_id) != {m.match_id for m in self.draw.schedule.matches}:
             raise ValueError("Finals requires exactly one result per frozen group match")
+        for result in results:
+            if isinstance(result, MatchResult) and (
+                result.games_to != 11 or result.win_by != 2
+                or (result.termination_reason == MatchTerminationReason.COMPLETED
+                    and (result.rally_log is None or not result.rally_log.events))
+            ):
+                raise ValueError("Finals group result requires its reviewed format and genuine played evidence")
         receipts = tuple(TournamentGroupStandingsBuilder.receipt_from_result(
             scheduled_match=m, result=by_id[m.match_id],
             result_fingerprint=canonical_hash(by_id[m.match_id].model_dump(mode="json")),
@@ -311,6 +318,8 @@ class FaxV03InitialFinals:
             if (
                 result.termination_reason != MatchTerminationReason.COMPLETED
                 or result.best_of != self.config.knockout_best_of
+                or result.games_to != 11 or result.win_by != 2
+                or result.rally_log is None or not result.rally_log.events
                 or {result.winner_player_id, result.loser_player_id} != players
             ):
                 raise ValueError("Finals knockout result differs from normal frozen match")

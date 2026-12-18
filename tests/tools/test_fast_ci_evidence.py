@@ -19,6 +19,7 @@ from tools.verify_critical_matrix import (
     HOST_COMPONENTS,
     PLAN_SCHEMA,
     MIN_CRITICAL,
+    NATIVE_PORTFOLIO_REQUIRED,
     PLANNED_SKIPS,
     REQUIRED_CRITICAL,
     REVIEWED_SUBTESTS,
@@ -216,7 +217,7 @@ def test_critical_minimum_is_independent_of_named_sentinels():
     assert MIN_CRITICAL == 5159
     with pytest.raises(ValueError, match="minimum"):
         check_collection(REQUIRED_CRITICAL)
-    sample = critical_witness() | {"demo::added"}
+    sample = critical_witness() | NATIVE_PORTFOLIO_REQUIRED | {"demo::added"}
     check_collection(sample)
     with pytest.raises(ValueError, match="Missing"):
         check_collection(sample - {CASE})
@@ -227,9 +228,11 @@ def test_critical_minimum_is_independent_of_named_sentinels():
 
 def test_full_reviewed_witness_accepts_additions_and_rejects_a_same_count_replacement(tmp_path):
     original = critical_witness()
-    assert len(original) == 5159 and REQUIRED_CRITICAL <= original
-    check_collection(original)
-    roster = original | {"tests/tools/test_example.py::test_new"}
+    assert len(original) == 5159
+    assert REQUIRED_CRITICAL - NATIVE_PORTFOLIO_REQUIRED <= original
+    assert NATIVE_PORTFOLIO_REQUIRED.isdisjoint(original)
+    roster = original | NATIVE_PORTFOLIO_REQUIRED | {"tests/tools/test_example.py::test_new"}
+    check_collection(roster)
     api = sorted(node for node in roster if node.startswith("tests/api/"))
     other = sorted(roster - set(api))
     output = Reports(tmp_path, roster)
@@ -247,6 +250,52 @@ def test_full_reviewed_witness_accepts_additions_and_rejects_a_same_count_replac
     with pytest.raises(ValueError, match="Missing IDs from the reviewed critical witness") as error:
         run_matrix(tmp_path)
     assert f"- {lost}" in str(error.value)
+
+
+@pytest.mark.parametrize("sentinel", sorted(NATIVE_PORTFOLIO_REQUIRED))
+def test_native_portfolio_sentinel_cannot_be_replaced_by_an_unrelated_case(sentinel):
+    effective = critical_witness() | NATIVE_PORTFOLIO_REQUIRED
+    assert sentinel not in critical_witness()
+    with pytest.raises(ValueError, match="Missing required critical cases") as error:
+        check_collection((effective - {sentinel}) | {"unrelated::test_replacement"})
+    assert sentinel in str(error.value)
+
+
+@pytest.mark.parametrize("sentinel", sorted(NATIVE_PORTFOLIO_REQUIRED))
+def test_native_portfolio_critical_execution_cannot_count_a_skip(matrix, sentinel):
+    shard = matrix.parent / "pytest-shard-0-attempt-1"
+    summary, rows = load(shard)
+    row = next(row for row in rows
+               if row.get("node_id") == sentinel and row.get("phase") == "call")
+    row.update(outcome="skipped", skip_reason="bounded_tmpfs")
+    write_trace(shard, summary, rows)
+    with pytest.raises(ValueError, match="Unplanned skip") as error:
+        run_matrix(matrix.parent)
+    assert sentinel in str(error.value)
+
+
+@pytest.mark.parametrize("schema_version", [2, 3])
+def test_archived_roster_without_new_product_sentinels_is_not_live_evidence(tmp_path, monkeypatch, schema_version):
+    roster = REQUIRED_CRITICAL - NATIVE_PORTFOLIO_REQUIRED
+    monkeypatch.setattr("tools.verify_critical_matrix.MIN_CRITICAL", len(roster))
+    monkeypatch.setattr("tools.verify_critical_matrix.critical_witness", lambda: roster)
+    api = sorted(node for node in roster if node.startswith("tests/api/"))
+    other = sorted(roster - set(api))
+    output = Reports(tmp_path, roster)
+    paths = (output.write(None, api + other), output.write(0, api), output.write(1, other, attempt=2))
+    with pytest.raises(ValueError, match="Missing required critical cases"):
+        run_matrix(tmp_path)
+    for path in paths:
+        summary, rows = load(path)
+        summary["schema_version"] = schema_version
+        del summary["partition_node_sha256"]
+        if schema_version == 2:
+            del summary["identity"]["host"]
+        write_trace(path, summary, rows)
+    archived = Proof(PROOF.base, PROOF.checkout, PROOF.attempt, PROOF.lock, schema_version=schema_version)
+    assert set(CriticalRun(RUN, HEAD, archived).verify(tmp_path, [0, 1])) == roster
+    with pytest.raises(ValueError, match="schema_version"):
+        run_matrix(tmp_path)
 
 
 def test_replacing_the_witness_alone_cannot_authorize_retirement(tmp_path, monkeypatch):

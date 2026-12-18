@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import runpy
 import subprocess
 from fnmatch import fnmatchcase
 from pathlib import Path
@@ -133,8 +134,9 @@ def test_checked_filter_outputs_preserve_docs_focused_and_critical_paths(tmp_pat
     assert flags["backend"] == ("false" if path == "docs/notes.md" else "true")
     result = resolve(tmp_path, flags, "1")
     assert result == {
-        **{key: flags[key] for key in JOBS["changes"]["outputs"] if key != "paths_complete"},
+        **{key: flags[key] for key in JOBS["changes"]["outputs"] if key not in {"paths_complete", "paths_classified"}},
         "paths_complete": "true",
+        "paths_classified": "true",
     }
 
 
@@ -231,6 +233,7 @@ def test_reviewed_noncritical_paths_do_not_trigger_unrelated_backend_jobs(tmp_pa
 def test_unaccounted_changes_expand_the_matrix(tmp_path, paths, count):
     result = resolve(tmp_path, filters_for(*paths), count)
     assert result["backend"] == result["backend_core"] == result["frontend"] == "true"
+    assert result["paths_classified"] == "false"
 
 
 @pytest.mark.parametrize("change", [
@@ -305,6 +308,32 @@ _BACKEND = ("backend-preflight", "focused-backend-contracts", "backend-critical-
 _WEB = ("frontend-checks",)
 _SECURITY = ("python312-world-package-security",)
 
+# Paths, not imported product code/artifacts, from the exact published leaves.
+_OVERNIGHT_INDEX = "docs/testing/GEN2_OVERNIGHT_COORDINATOR_INDEX_20261218.md"  # f2b3c1e
+_OVERNIGHT_CORE = (  # 5b58ec53: these tests' explicit execution is separate from route selection
+    _OVERNIGHT_INDEX,
+    "tests/api/test_gen2_native_qmain_mixed.py",
+    "tests/api/test_gen2_native_qmain_slot_save_recovery.py",
+    "tests/experiment_gen2/test_native_qmain_inputs.py",
+)
+_OVERNIGHT_PILOT_WEB = (
+    "web/scripts/gen2-action-inspection-pilot-browser.mjs",
+    "web/src/pages/gen2/ManagedGen2Pages.test.tsx",
+    "web/src/pages/gen2/ManagedGen2Pages.tsx",
+    "web/src/pages/gen2/ManagedTourInspectionReadOnly.test.tsx",
+    "web/src/pages/gen2/ManagedTourInspectionReadOnly.tsx",
+)
+_OVERNIGHT_PILOT = (  # 5888676b: the Chromium driver is optional, not a delegated workflow
+    "docs/GEN2_MANAGED_ACTION_INSPECTION.md",
+    "tests/api/test_gen2_managed_action_projection.py",
+    *_OVERNIGHT_PILOT_WEB,
+)
+_OVERNIGHT_EVIDENCE = (  # 152287ef: JSON is outside both reviewed Markdown and backend
+    "docs/testing/FAST_CI_REAL_PARTITION_COHORT.json",
+    "docs/testing/FAST_CI_REAL_PARTITION_COHORT.md",
+    "tools/prove_fast_ci_real_partition_cohort.py",
+)
+
 
 @pytest.mark.parametrize("name, paths, reported, expected", [
     ("backend", ("src/beta_engine/engine.py",), 1, _BACKEND),
@@ -327,6 +356,10 @@ _SECURITY = ("python312-world-package-security",)
     ("delegated-browser", ("scripts/saved_tour_calendar_browser_checks.py",), 1, ()),
     ("delegated-mixed", ("scripts/saved_tour_calendar_browser_checks.py", "src/beta_engine/engine.py"), 2, _BACKEND),
     ("incomplete-list", ("docs/note.md",), 2, _BACKEND + _WEB + _SECURITY),
+    ("overnight-index-docs", (_OVERNIGHT_INDEX,), 1, ("docs-only-check",)),
+    ("overnight-core-tests", _OVERNIGHT_CORE, len(_OVERNIGHT_CORE), _BACKEND),
+    ("overnight-pilot-web-only", _OVERNIGHT_PILOT_WEB, len(_OVERNIGHT_PILOT_WEB), _WEB),
+    ("overnight-pilot-mixed", _OVERNIGHT_PILOT, len(_OVERNIGHT_PILOT), _BACKEND + _WEB),
 ], ids=lambda value: value if isinstance(value, str) else None)
 def test_candidate_acceptance_from_path_classification_to_final_freshness(tmp_path, name, paths, reported, expected):
     # Execute both actual YAML scripts. Local fixtures substitute pinned
@@ -355,6 +388,68 @@ def test_candidate_acceptance_from_path_classification_to_final_freshness(tmp_pa
         fresh = JOBS[FINAL_ID]["steps"][1]["run"]
         assert execute_freshness(fresh, ("open", "buuk", HEAD, PROOF.base, PROOF.base)) == 0
         assert execute_freshness(fresh, ("open", "buuk", HEAD, PROOF.base, PROOF.checkout)) != 0
+
+
+@pytest.mark.parametrize(("paths", "targets", "full"), [
+    (_OVERNIGHT_PILOT, (
+        "src/pages/gen2/ManagedGen2Pages.test.tsx",
+        "src/pages/gen2/ManagedTourInspectionReadOnly.test.tsx",
+    ), True),
+    (_OVERNIGHT_EVIDENCE, (), False),
+], ids=("read-only-pilot", "unclassified-evidence"))
+def test_overnight_frontend_selector_uses_the_exact_paths(tmp_path, monkeypatch, paths, targets, full):
+    # Prove real Git selection and materialization with synthetic file contents.
+    # No npm install, browser driver, checkout of a pilot branch, or application test.
+    selector = runpy.run_path(str(ROOT / "web/scripts/ci_frontend_changed.py"))
+
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(tmp_path), *args], text=True).strip()
+
+    def write(path):
+        dest = tmp_path / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(f"{path}\n", encoding="utf-8")
+
+    git("init", "--quiet")
+    git("config", "user.name", "Fast CI")
+    git("config", "user.email", "fast-ci@example.invalid")
+    for path in selector["STABLE"]:
+        write(f"web/{path}")
+    git("add", ".")
+    git("commit", "--quiet", "-m", "Materialized stable frontend fixture")
+    base = git("rev-parse", "HEAD")
+    for path in paths:
+        write(path)
+    git("add", ".")
+    git("commit", "--quiet", "-m", "Materialized exact overnight changed paths")
+    head = git("rev-parse", "HEAD")
+    merge = git("commit-tree", "HEAD^{tree}", "-p", base, "-p", head, "-m", "Synthetic PR merge")
+    git("checkout", "--detach", "--quiet", merge)
+
+    monkeypatch.chdir(tmp_path / "web")
+    pr = selector["PullRequest"](base, head, merge, str(len(paths)))
+    assert selector["changed_tests"](pr) == (list(targets), full, False)
+
+
+def test_complete_unclassified_overnight_scope_cannot_certify(tmp_path):
+    from tests.tools.test_fast_ci_preflight_wiring import FAST_CI_IDS, attach_receipts, run_final
+
+    flags = filters_for(*_OVERNIGHT_EVIDENCE)
+    assert flags["all_paths_count"] == str(len(_OVERNIGHT_EVIDENCE))
+    assert int(flags["outside_critical_count"]) + int(flags["backend_count"]) == len(_OVERNIGHT_EVIDENCE) - 1
+    scope = resolve(tmp_path, flags, str(len(_OVERNIGHT_EVIDENCE)))
+    assert scope["paths_complete"] == "true"
+    assert scope["paths_classified"] == "false"
+    assert scope["backend"] == scope["frontend"] == scope["world_package_security"] == "true"
+    assert scope["docs_only"] == "false"
+    # This route schedules conservative jobs, but the proven frontend
+    # selection above is stable-only. Even green jobs must not certify it.
+    expected = _BACKEND + _WEB + _SECURITY
+    jobs = {key: {"result": "success" if key in expected else "skipped", "outputs": {}} for key in FAST_CI_IDS}
+    jobs["changes"] = {"result": "success", "outputs": scope}
+    proc = run_final({"jobs": JOBS}, attach_receipts(jobs))
+    assert proc.returncode != 0, proc.stdout
+    assert "Unclassified changed paths cannot certify Fast CI scope" in proc.stderr
 
 
 def test_selector_audit_covers_its_explicit_modules_and_telemetry_inputs():

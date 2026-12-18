@@ -182,6 +182,7 @@ def final_results(ci, scope):
     jobs = {k: {"result": "skipped", "outputs": {}} for k in FAST_CI_IDS}
     flags = {k: "false" for k in ci["jobs"]["changes"]["outputs"]}
     flags["paths_complete"] = "true"
+    flags["paths_classified"] = "true"
 
     def selected(flags_to_set, jobs_to_run):
         flags.update({k: "true" for k in flags_to_set})

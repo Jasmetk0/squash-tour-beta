@@ -33,6 +33,7 @@ jobs:
       browser_archive: ${{ steps.scope.outputs.browser_archive }}
       browser_follow: ${{ steps.scope.outputs.browser_follow }}
       paths_complete: ${{ steps.scope.outputs.paths_complete }}
+      paths_classified: ${{ steps.scope.outputs.paths_classified }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -222,6 +223,7 @@ jobs:
               if selected["backend_core"] != "true":
                   print(f"All {count} paths matched the reviewed outside_critical filter.")
           selected["paths_complete"] = "true" if complete else "false"
+          selected["paths_classified"] = "true" if complete and explained else "false"
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               for key, value in selected.items():
                   print(f"{key}={value}", file=output)
@@ -726,7 +728,7 @@ jobs:
           needs = json.loads(os.environ["JOB_RESULTS"])
           keys = ("backend", "backend_core", "python_environment", "world_package_security",
                   "earth_realism", "earth_data", "fifa_calibration", "frontend", "docs_only",
-                  "paths_complete", *browser_owners)
+                  "paths_complete", "paths_classified", *browser_owners)
           expected_jobs = {
               "changes", "python312-world-package-security", "backend-preflight",
               "focused-backend-contracts", "backend-critical-shards", "backend-tests",
@@ -763,6 +765,8 @@ jobs:
               raise SystemExit("Fast CI has no applicable gate or verified docs-only scope")
           if not selected["paths_complete"]:
               raise SystemExit("Incomplete changed-file list cannot certify browser scope")
+          if not selected["paths_classified"]:
+              raise SystemExit("Unclassified changed paths cannot certify Fast CI scope")
           failures = []
           for name, required in expected.items():
               result = needs[name].get("result")

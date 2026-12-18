@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import sqlite3
+import subprocess
 from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
@@ -140,8 +141,10 @@ def test_nonempty_generated_browser_fork_action_wire(tmp_path, tmp_path_factory)
     # The local server sees only physically copied files, never source links,
     # SHM/WAL sidecars, or user data. The source path is not passed to it.
     root = tmp_path / "disposable-managed-action-copy"
+    root.mkdir(mode=0o700)
+    (root / "runs").mkdir(mode=0o700)
     copy = root / relative
-    copy.parent.mkdir(parents=True)
+    copy.parent.mkdir(mode=0o700)
     shutil.copy2(catalogue, root / "catalogue.sqlite")
     shutil.copy2(source_db, copy)
     assert (root / "catalogue.sqlite").stat().st_ino != catalogue.stat().st_ino
@@ -154,7 +157,8 @@ def test_nonempty_generated_browser_fork_action_wire(tmp_path, tmp_path_factory)
 
     capture = {}
     expected_edition = "synthetic-neutral-w52"
-    with serve_managed(root) as (client, _, _):
+    browser = os.environ.get("SQUASH_SYNTHETIC_ACTION_BROWSER") == "1"
+    with serve_managed(root, web=browser) as (client, origin, _):
         directory = call(client, "GET", f"/admin/gen2/runs/{run}/branches", 200).json()
         assert directory["run_id"] == run and directory["primary_branch_id"] == primary
         (fork,) = [row for row in directory["branches"] if row["branch_id"] != primary]
@@ -187,6 +191,16 @@ def test_nonempty_generated_browser_fork_action_wire(tmp_path, tmp_path_factory)
                 "scope": {"run": run, "branch": branch["branch_id"]}, "full": raw(full), "action": raw(compact),
             }
         assert capture["primary"]["action"]["snapshot"] != capture["fork"]["action"]["snapshot"]
+        if browser:
+            project = Path(__file__).resolve().parents[2]
+            assert (project / "web/dist/index.html").is_file(), "Build the real Managed Admin first"
+            witness = subprocess.run(
+                ["node", str(project / "web/scripts/gen2-action-inspection-pilot-browser.mjs"),
+                 origin, run, fork["branch_id"]],
+                check=True, capture_output=True, text=True, timeout=120,
+            )
+            assert json.loads(witness.stdout) == {"compact": 2, "explicitFull": 1, "writes": 0,
+                                                  "invalidModeDenied": True}
     assert (_durable_bytes(root / "catalogue.sqlite"), _durable_bytes(copy)) == before
     assert (_durable_bytes(catalogue), _durable_bytes(source_db)) == source_before
     destination = tmp_path_factory.getbasetemp() / "managed-action-nonempty-wire.json"

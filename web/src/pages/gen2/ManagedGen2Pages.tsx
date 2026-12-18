@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { lazy, Suspense, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 
 import {
   cancelManagedRunReservation, confirmManagedRun, listManagedPending, listManagedRuns, managedBranchPage, managedCapability,
@@ -20,6 +20,10 @@ import { ManagedTourCareer } from './ManagedTourCareer'
 import { managedViewerEntryPage } from './managedViewerRoute'
 import { useManagedOperation } from './managedOperation'
 import {clearPendingManagedCreation, readPendingManagedCreation, storePendingManagedCreation} from './managedCreationRecovery'
+
+const ManagedTourInspectionReadOnly = lazy(async () => ({
+  default: (await import('./ManagedTourInspectionReadOnly')).ManagedTourInspectionReadOnly,
+}))
 
 function useManagedCapability() {
   return useQuery({queryKey: managedCapabilityKey, queryFn: ({signal}) => managedCapability(signal), retry: false})
@@ -255,6 +259,10 @@ function usePlanProfile(key: string, enabled: boolean) {
 export function ManagedGen2CareerPage(): JSX.Element {
   const cs = useLanguage().language === 'cs'
   const {nativeRunId, nativeBranchId} = useParams()
+  const [query] = useSearchParams()
+  const selectors = query.getAll('inspection')
+  const inspectionMode = selectors.length === 0 ? 'standard'
+    : selectors.length === 1 && selectors[0] === 'read-only-v1' ? 'read-only-v1' : 'invalid'
   const capability = useManagedCapability()
   const enabled = capability.isSuccess && capability.data !== null
   const runs = useQuery({queryKey: managedRunsKey, queryFn: ({signal}) => listManagedRuns(signal), enabled, retry: false})
@@ -274,7 +282,7 @@ export function ManagedGen2CareerPage(): JSX.Element {
   const cache = useQueryClient()
   const directory = useQuery({
     queryKey: managedBranchesKey(career?.run_id ?? ''),
-    enabled:hasDirectory,
+    enabled:hasDirectory && inspectionMode !== 'invalid',
     queryFn:({signal}) => {
       if (!career?.branch_id || !hasDirectory) throw new Error('Registered Gen II career is required')
       return inspectManagedBranches(career.run_id, career.branch_id, signal)
@@ -284,21 +292,29 @@ export function ManagedGen2CareerPage(): JSX.Element {
   const exactPrimary = career?.branch_id === nativeBranchId
   const selectedBranch = directory.isSuccess ? directory.data.branches.find(item => item.branch_id === nativeBranchId) : undefined
   const mayOpen = exactPrimary || Boolean(hasDirectory && selectedBranch)
+  const pilotProfile = profile?.kind === 'tour' && profile.id === exactKey ? profile : undefined
+  const pilotDirectory = directory.isSuccess && directory.data.run_id === nativeRunId
+    && directory.data.primary_branch_id === career?.branch_id && Boolean(selectedBranch)
+  const mayOpenSelectedMode = inspectionMode === 'read-only-v1' ? Boolean(pilotProfile && pilotDirectory) : mayOpen
+  const waitDirectory = hasDirectory && (!exactPrimary || inspectionMode === 'read-only-v1') && directory.isPending
   const loading = capability.isPending || (enabled && runs.isPending)
     || (authoring && isManagedPlanKey(exactKey) && exact.isPending)
     || (enabled && !listed && exactKey === managedPortfolioProfileId && existingPortfolio.isPending)
-    || Boolean(hasDirectory && !exactPrimary && directory.isPending)
+    || Boolean(waitDirectory)
 
   return <section className="panel">
     <PageIntro title={career?.display_name ?? (cs ? 'Kariéra Gen II' : 'Gen II career')} subtitle={cs
       ? 'Nativní experimentální Admin. Neotevírá starší Runy.'
       : 'Native experimental Admin. Does not open legacy Runs.'} />
     <Link to={managedPage}>{cs ? 'Zpět na kariéry Gen II' : 'Back to Gen II careers'}</Link>
-    {loading && <p role="status">{cs ? 'Ověřuji kariéru a větev…' : 'Checking career and Branch…'}</p>}
-    {!loading && (!career || !profile || !mayOpen) && <p role="alert">{cs
+    {inspectionMode === 'invalid' && <p role="alert">{cs
+      ? 'Neplatná nebo nejednoznačná volba prohlížení. Kariéru jsem neotevřel.'
+      : 'Invalid or ambiguous inspection mode. The career was not opened.'}</p>}
+    {inspectionMode !== 'invalid' && loading && <p role="status">{cs ? 'Ověřuji kariéru a větev…' : 'Checking career and Branch…'}</p>}
+    {inspectionMode !== 'invalid' && !loading && (!career || !profile || !mayOpenSelectedMode) && <p role="alert">{cs
       ? 'Přesná kariéra a větev nejsou dostupné v registru Gen II.'
       : 'The exact career and Branch are unavailable in the Gen II catalogue.'}</p>}
-    {hasDirectory && career && <SectionCard title={cs ? 'Větve této kariéry' : 'Branches of this career'}>
+    {inspectionMode === 'standard' && hasDirectory && career && <SectionCard title={cs ? 'Větve této kariéry' : 'Branches of this career'}>
       <button type="button" disabled={directory.isFetching} onClick={() => {void directory.refetch()}}>
         {cs ? 'Načíst ověřené větve' : 'Reload verified Branches'}
       </button>
@@ -309,12 +325,17 @@ export function ManagedGen2CareerPage(): JSX.Element {
           : <Link to={managedBranchPage(career.run_id,item.branch_id)}>{cs ? 'Otevřít' : 'Open'} {item.display_name}</Link>}
       </li>)}</ul>}
     </SectionCard>}
-    {mayOpen && career?.branch_id && nativeBranchId && profile?.kind === 'manual'
+    {inspectionMode === 'standard' && mayOpen && career?.branch_id && nativeBranchId && profile?.kind === 'manual'
       && <ManagedManualCareer key={JSON.stringify([career.run_id,nativeBranchId])}
         run={career.run_id} branch={nativeBranchId} primaryBranch={career.branch_id} historyEnabled={manualBranchHistory}
         directory={directory.isSuccess ? directory.data : undefined}
         onBranchesChanged={next => cache.setQueryData(managedBranchesKey(career.run_id),next)} />}
-    {career?.branch_id && nativeBranchId && mayOpen && profile?.kind === 'tour'
+    {inspectionMode === 'read-only-v1' && mayOpenSelectedMode && career && nativeBranchId && pilotProfile
+      && <Suspense fallback={<p role="status">{cs ? 'Načítám prohlídku stavu…' : 'Loading read-only inspection…'}</p>}>
+        <ManagedTourInspectionReadOnly key={JSON.stringify([career.run_id,nativeBranchId,pilotProfile.id,inspectionMode])}
+          run={career.run_id} branch={nativeBranchId} profile={pilotProfile} />
+      </Suspense>}
+    {inspectionMode === 'standard' && career?.branch_id && nativeBranchId && mayOpen && profile?.kind === 'tour'
       && <ManagedTourCareer key={JSON.stringify([career.run_id,nativeBranchId,profile.id])}
         run={career.run_id} branch={nativeBranchId} profile={profile}
         openingStatus={capability.data?.tour_opening_status === true}

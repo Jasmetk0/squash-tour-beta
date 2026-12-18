@@ -210,3 +210,43 @@ exact generated fixture, needs local Chromium/Node and rejects a wrong
 checksum, an active journal or low RAM/disk before opening the server.
 [Recorded metrics and attestation hashes](GEN2_MANAGED_ACTION_BROWSER_ABBA_20261218.json);
 no response bodies or stored career bytes are checked in.
+
+### Separate read-only browser pilot (05:13 Prague)
+
+On a separate integration leaf, the exact query
+`?inspection=read-only-v1` on a normally verified native Managed Tour
+Run/Branch opens a **read-only** inspection. It does not change the ordinary
+query-free route, draw eligibility, browser action defaults, private registry,
+or any Viewer. It requires the exact registered Tour profile and a verified
+Branch directory entry even on the primary Branch; it does not equate the
+possibly newer live response head with a cached directory listing. Empty,
+duplicate or unknown selectors fail closed and mount no career controls.
+
+The pilot displays the current ranking and selected-profile evidence/next
+slot, with an explicit notice for a blocked slot. It has no Preview, Execute,
+Save, Restore, Fork, or history-writing APIs. Reload clears the older
+display; no error or incomplete response silently falls back. Its explicit
+**Open full controls** link returns to the same exact Run and Branch without
+the selector. The browser section is lazy-loaded; the locked production
+build emitted a separate 15.65 kB raw / 5.18 kB gzip-estimated chunk rather
+than loading that implementation with the normal initial App. This is not
+a default activation, a write-capable compact mode, or an opening-speed claim.
+
+Exact local source `9f77ee2624001ee6e16a1d85ebcadd7409bc14e1` (tree
+`3bcd58cacd1bbfe55a65199eba7f3261a18e4b4e`): production TypeScript/Vite
+build, **44/44 focused Vitest** across existing and pilot views, plus
+actual **Chromium + signed Managed HTTP/SQLite** on the owned copied
+synthetic Fork (**1 passed, 12.39 s**). The browser saw the expected next
+slot and ranking. It issued exactly two compact GETs (open/reload), no
+ordinary GET until the explicit full-controls link (one GET thereafter),
+no mutations, and rejected a duplicate selector. The checked SQLite/WAL
+and catalogue hashes of both the source and the copy were unchanged.
+The first two local proof attempts intentionally failed the server's
+ordinary private-directory check on the test copy; the corrected test
+creates all owned directories as 0700, without weakening the server.
+
+Reproduce via the existing generated Q/Main-browser fixture followed by
+`test_nonempty_generated_browser_fork_action_wire` on its disposable
+`managed` output with `SQUASH_SYNTHETIC_BROWSER_ACTION_SOURCE` and
+`SQUASH_SYNTHETIC_ACTION_BROWSER=1`, after local production build.
+No actual career storage, captures or cookies are part of this change.

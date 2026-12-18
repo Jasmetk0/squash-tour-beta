@@ -277,3 +277,106 @@ describe('scoped managed Tour Branch navigation', () => {
     expect(transport.mock.calls.some(([url]) => url.includes('/calendar-tour'))).toBe(false)
   })
 })
+
+describe('strict read-only Tour inspection route', () => {
+  const tour = {...run,profile_id:'synthetic-w52-w4-v1',status:'ready'}
+  const fork = 'fork-verified'
+  const catalogue = {enabled:true,profiles:[{id:tour.profile_id,kind:'tour',label:'Generated synthetic configuration',
+    edition_id:'synthetic-neutral-w52',entry_count:2,adoption_schema:'native_qmain_adoption.v2'}]}
+  const directoryPath = `/admin/gen2/runs/${run.run_id}/branches`
+  const branchDirectory = {run_id:run.run_id,primary_branch_id:run.branch_id,branches:[
+    {branch_id:run.branch_id,display_name:'Timeline 1',parent_branch_id:null,from_revision_id:null,saved_head_revision_id:'saved-initial'},
+    {branch_id:fork,display_name:'Timeline 2',parent_branch_id:run.branch_id,from_revision_id:'saved-initial',saved_head_revision_id:'fork-advertised'},
+  ]}
+  const ordinary = `${directoryPath}/${fork}/calendar-tour`
+  const action = ordinary + '/action-inspection'
+  const url = `/admin/gen2/${run.run_id}/${fork}`
+  const inspection = '?inspection=read-only-v1'
+  const calendar = {schema_version:'run_calendar.v1',weeks_per_year:52,season_start_year_week:1,start_year:2026,season_count:2}
+  const week = {season_index:0,week:4}
+
+  function wire(name = 'Verified Player', branch = fork) {
+    const player = {player_id:'synthetic-player',name,status:'active'}
+    return new Response(JSON.stringify({
+      schema_version:'gen2_calendar_tour_action_inspection.v1',run_id:run.run_id,branch_id:branch,
+      sporting_branch_id:run.branch_id,saved_head_revision_id:'newer-than-directory',draft_version:0,saved:true,
+      can_initialize:false,run_calendar:calendar,checkpoint_fingerprint:hash('1'),tour_fingerprint:hash('2'),players:[player],
+      transition_blockers:[],season_transition_blockers:[],saved_completed_seasons:[],edition_evidence:{},next_slot:null,
+      action_state:{run_id:run.run_id,branch_id:run.branch_id,checkpoint_fingerprint:hash('1'),week:{...week,calendar},editions:[]},
+      current_ranking:{schema_version:'calendar_official_ranking_candidate.v1',run_id:run.run_id,branch_id:run.branch_id,
+        week,run_calendar:calendar,input_fingerprint:hash('3'),previous_fingerprint:hash('4'),
+        policy:{policy_id:'official',best_n:15,tie_break_version:'result_profile_age_previous_token.v1'},
+        rows:[{rank:1,player_id:player.player_id,points:20,counted_results:[],disciplinary_zeros:[]}]},
+    }), {headers:{'Content-Type':'application/json','X-Gen2-Managed-Snapshot':hash('5')}})
+  }
+  function configured(actionResponse: () => Response | Promise<Response>, directory: unknown = branchDirectory) {
+    return mockNetwork(path => {
+      if (path.endsWith('/capabilities')) return json(catalogue)
+      if (path.endsWith('/runs')) return json({runs:[tour]})
+      if (path === directoryPath) return json(directory)
+      if (path === action) return actionResponse()
+      if (path === ordinary) return json({detail:'Full controls explicitly selected'},404)
+      throw Error('Unexpected route: ' + path)
+    })
+  }
+  const hit = (mock: ReturnType<typeof mockNetwork>, path: string) => mock.mock.calls.filter(([call]) => call === path)
+
+  beforeEach(() => { localStorage.clear(); localStorage.setItem('squash-engine-language-v1','en') })
+  afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+
+  it('reads the exact Fork and reloads without full reads until the explicit controls link is chosen', async () => {
+    let reads = 0
+    const fetch = configured(() => wire(++reads === 1 ? 'Verified Player' : 'Updated Player'))
+    const user = userEvent.setup()
+    page(<ManagedGen2CareerPage />, url + inspection)
+    expect(await screen.findByText('Verified Player')).toBeInTheDocument()
+    expect(hit(fetch, action)).toHaveLength(1)
+    expect(hit(fetch, ordinary)).toHaveLength(0)
+    await user.click(screen.getByRole('button',{name:'Reload read-only view'}))
+    expect(await screen.findByText('Updated Player')).toBeInTheDocument()
+    expect(screen.queryByText('Verified Player')).not.toBeInTheDocument()
+    expect(hit(fetch, action)).toHaveLength(2)
+    const full = screen.getByRole('link',{name:'Open full controls'})
+    expect(full).toHaveAttribute('href',url)
+    await user.click(full)
+    await waitFor(() => expect(hit(fetch, ordinary)).toHaveLength(1))
+    expect(fetch.mock.calls.every(([,init]) => init?.method === 'GET')).toBe(true)
+  })
+  it.each(['?inspection=', '?inspection=unknown', '?inspection=read-only-v1&inspection=read-only-v1'])(
+    'does not mount any Tour controls/request for the ambiguous or invalid selector %s', async query => {
+      const fetch = configured(() => wire())
+      page(<ManagedGen2CareerPage />, url + query)
+      expect(await screen.findByRole('alert')).toHaveTextContent('Invalid or ambiguous inspection mode')
+      expect(screen.queryByRole('link',{name:'Open full controls'})).not.toBeInTheDocument()
+      expect(hit(fetch, action)).toHaveLength(0)
+      expect(hit(fetch, ordinary)).toHaveLength(0)
+    },
+  )
+  it('fails closed on a foreign directory or an unverified payload without silently opening full controls', async () => {
+    const foreign = configured(() => wire(), {...branchDirectory,run_id:'other-run'})
+    page(<ManagedGen2CareerPage />, url + inspection)
+    expect(await screen.findByRole('alert')).toHaveTextContent('exact career and Branch are unavailable')
+    expect(hit(foreign, action)).toHaveLength(0)
+    expect(hit(foreign, ordinary)).toHaveLength(0)
+    cleanup()
+    const payload = configured(() => wire('Foreign Player','different-branch'))
+    page(<ManagedGen2CareerPage />, url + inspection)
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByText('Foreign Player')).not.toBeInTheDocument()
+    expect(hit(payload, action)).toHaveLength(1)
+    expect(hit(payload, ordinary)).toHaveLength(0)
+  })
+  it('cannot paint a delayed compact response after explicitly changing back to standard controls', async () => {
+    let resolve!: (response: Response) => void
+    const fetch = configured(() => new Promise<Response>(done => {resolve = done}))
+    const user = userEvent.setup()
+    page(<ManagedGen2CareerPage />, url + inspection)
+    await waitFor(() => expect(hit(fetch, action)).toHaveLength(1))
+    await user.click(screen.getByRole('link',{name:'Open full controls'}))
+    await waitFor(() => expect(hit(fetch, ordinary)).toHaveLength(1))
+    resolve(wire('Delayed stale Compact Player'))
+    expect(hit(fetch, action)[0][1]?.signal?.aborted).toBe(true)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Full controls explicitly selected')
+    expect(screen.queryByText('Delayed stale Compact Player')).not.toBeInTheDocument()
+  })
+})

@@ -11,6 +11,9 @@ from beta_engine.application.fax_native_opening_root import (
 from beta_engine.application.fax_native_opening_root import (
     _latest_publication as _opening_latest_publication,
 )
+from beta_engine.application.fax_native_opening_root import (
+    _require_opening_sources as _assert_opening_sources,
+)
 from beta_engine.application.fax_opening_draw import DRAWS as _DRAWS
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
@@ -35,6 +38,7 @@ from beta_engine.infrastructure.db.run_package_state import load_saved_run_packa
 
 # Compatibility for callers of the legacy staging bridge.
 _latest_publication = _opening_latest_publication
+_require_opening_sources = _assert_opening_sources
 DRAWS = _DRAWS
 _original_draw = _read_original_draw
 saved_opening_draw = _read_opening_draw

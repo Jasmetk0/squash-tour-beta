@@ -85,3 +85,27 @@ Evidence: 27 focused Import/Entry/Draw boundary tests (3.05 s), five actual
 legacy feeder tests (19.34 s), identical fingerprints from both runtime
 paths on the independently hash-verified generated W1 Saved row. Neither
 wire formats nor the actual stock SQL writer are changed.
+
+## Reusable reviewed prestart preparation
+
+`prepare_opening_history` exposes the already approved History document,
+publications, application counts and ordered timings without database access.
+The stock write command now takes its timings from the same calculation as
+its simulation, instead of reprojecting the Calendar after installing the
+document. Original Save and per-event preview/CAS order are unchanged, and
+`generate_history` retains its existing three-value replay contract.
+
+- The exact signed two-Package snapshot for the generated 1,000-player
+  fixture yielded an identical History document hash, publication hashes,
+  application counts and ordered complete timings in both source versions.
+- 62 focused boundary tests passed (7.56 s), including invalid preparation
+  before any write, a stale second timing before confirmation/Save, and
+  legacy timing, owner and publication contracts.
+- A real local stock HTTP test materialized the reviewed 1,000-player source,
+  passed the exact opening History command, Saved both verified timings,
+  refused reuse of the stale expected revision and preserved the original
+  Saved revision. The working Draft was clean and SQLite `quick_check` and
+  foreign keys passed. Total 32.19 s for this test, not a speedup estimate.
+- Initial FAX Finals generation without a temporary SQL store is proved only
+  as a byte-identical [separate proposal](https://github.com/Jasmetk0/squash-tour-beta/commit/516de0b529f2c8a70da7058a86663032271b6e67).
+  Its active switch still requires a genuine authorized W61 replay witness.

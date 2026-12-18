@@ -24,11 +24,11 @@ from beta_engine.domain.players.calendar_lifecycle import (
     CalendarInitialProfessionalIdentity,
 )
 from beta_engine.domain.players.prestart_turn_pro import TURN_PRO, PrestartTurnPro
+from beta_engine.domain.prestart_history import historical_records
 from beta_engine.domain.rankings.official import (
     OfficialRankingPolicy,
     ranking_order_key,
 )
-from beta_engine.domain.prestart_history import historical_records
 from beta_engine.domain.run_packages import (
     CanonicalPackageDocument,
     PackageEntity,
@@ -39,7 +39,10 @@ from beta_engine.domain.tournaments.edition_entry_timing import (
     PrestartEntryTiming,
     resolve_entry_timing,
 )
-from beta_engine.domain.tournaments.opening_main import AnnouncedOpeningMain, OpeningMainTiming
+from beta_engine.domain.tournaments.opening_main import (
+    AnnouncedOpeningMain,
+    OpeningMainTiming,
+)
 from beta_engine.domain.tournaments.prestart_entry import (
     ANNOUNCEMENT,
     PUBLICATION,
@@ -660,6 +663,7 @@ def _notice(world, life, entity, timing):
 def _opening_groups(world, life, packages, following):
     notices = {}
     groups = {}
+    timings = []
     for event, entity, timing in opening_events(
         packages, life.week, following=following
     ):
@@ -667,6 +671,7 @@ def _opening_groups(world, life, packages, following):
         dates = resolve_entry_timing(timing, play)
         _, events = groups.setdefault(timing.main_open.ordinal, (dates, []))
         eid = event.event_id
+        timings.append((eid, timing))
         notices[eid] = _notice(world, life, entity, timing)
         # On replay the Saved event also carries the binding. Entry AI must
         # only see the approved unbound event even when recomputing YW30.
@@ -680,7 +685,7 @@ def _opening_groups(world, life, packages, following):
                 }
             )
         )
-    return groups, notices
+    return groups, notices, tuple(timings)
 
 
 def _prestart_windows(groups, plan):
@@ -784,11 +789,37 @@ def _event_publications(groups, publications):
     }
 
 
-def generate_history(world, life, packages, tuning, *, following=None):
+@dataclass(frozen=True, slots=True)
+class PreparedOpeningHistory:
+    """Derived planning only; installation still owns Save and authorization."""
+
+    document: CanonicalPackageDocument
+    publications: dict[str, OfficialPublication]
+    counts: Counter[tuple[str, str]]
+    timings: tuple[tuple[str, PrestartEntryTiming], ...]
+
+    @property
+    def primary_publication(self) -> OfficialPublication:
+        return next(iter(self.publications.values()))
+
+
+def check_opening_history(following, counts, publications):
+    if following == ELEVEN_NOTICE and any(not counts[(eid, "main")] for eid in OPENING_MAIN[:2]):
+        raise ValueError("Missing simultaneous YW36 Main submissions")
+    publication = next(iter(publications.values()))
+    for eid in publications:
+        # The first live edition has no prestart qualification window.
+        windows = ("main",) if eid == FIRST_LIVE else ("main", "qualification")
+        if any(not counts[(eid, kind)] for kind in windows):
+            raise ValueError("Missing opening applications for one of the reviewed windows")
+    return publication
+
+
+def _calculate_history(world, life, packages, tuning, *, following=None):
     # Existing disposable Saves must replay the exact selection they used.
     plan = reviewed_plan(following) if following else None
     pros = _professionals(world, life)
-    groups, notices = _opening_groups(world, life, packages, following)
+    groups, notices, timings = _opening_groups(world, life, packages, following)
     countries = {
         c.code: c
         for c in WorldPackageRunAdapter.project_countries(
@@ -804,7 +835,7 @@ def generate_history(world, life, packages, tuning, *, following=None):
     crossing_main = simulation.crossing_main(packages) if plan == ELEVEN_NOTICE else []
     actions, records = _recorded_actions(pros, notices, publications, decisions, crossing_main)
     provenance = _entry_provenance(world, tuning, following, plan)
-    return (
+    return PreparedOpeningHistory(
         document(
             HISTORY,
             [*sources, *(r.model_dump(mode="json") for r in records)],
@@ -812,4 +843,18 @@ def generate_history(world, life, packages, tuning, *, following=None):
         ),
         _event_publications(groups, publications),
         Counter((a.event_id, a.action) for a in actions),
+        timings,
     )
+
+
+def generate_history(world, life, packages, tuning, *, following=None):
+    """Legacy replay contract: derive the same exact document, counts and publications."""
+    result = _calculate_history(world, life, packages, tuning, following=following)
+    return result.document, result.publications, result.counts
+
+
+def prepare_opening_history(world, life, packages, tuning, *, following=None):
+    """Prepare one reviewed History and exact timings before any persistence."""
+    result = _calculate_history(world, life, packages, tuning, following=following)
+    check_opening_history(following, result.counts, result.publications)
+    return result

@@ -175,3 +175,18 @@ restart/Fork, no fallback on missing publication, live ranking and rollback,
 and automatic Entry on W52. On the final lint-clean source, both the W61
 historical restart/Fork and approved-schedule negative controls passed again
 in 9.60 s; no new 1,000-player simulation was run.
+
+## Exact fresh Health request for native setup
+
+The existing typed Initial Health request now lives beside the pure domain
+builder; the stock service still exposes the same type and calls the same
+persistence transaction. On the independently hash-verified generated
+stock Draw→Health Saved pair, restored the exact request identity and
+pre-confirmation draft version (cross-checked against the signed request
+fingerprint) and rebuilt the complete canonical Health component for **1,000
+players** without importing stock persistence. All other Saved components
+and source bytes were unchanged. Fresh Health contains only player identity,
+no injury, consequence, training, or match history. Exact witness 3.42 s,
+plus three actual HTTP/SQLite Save/Fork/Restore/restart and failure/stale
+transaction checks (12.69 s). This is not a new natively installed Health
+revision or permission to write Health before the reviewed Draw stage.

@@ -1,15 +1,26 @@
 """Real HTTP/SQLite and reviewed synthetic historical records, no generated results."""
 
+import json
 import sqlite3
+from copy import deepcopy
 
 import pytest
 
+from beta_engine.application.prestart_entry_timing import (
+    HistoricalEntryRecordsMissing,
+    historical_entry_timing_payload,
+)
+from beta_engine.application.run_edition_entry_timing import (
+    RunEditionEntryTimingService,
+)
+from beta_engine.application.run_package_service import RunPackageService
 from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.edition_entry_timing import PrestartEntryTiming
 from beta_engine.domain.tournaments.prestart_entry import (
     ANNOUNCEMENT,
+    BINDING,
     PUBLICATION,
     PrestartBinding,
 )
@@ -95,6 +106,42 @@ def examples(clock, rid, bid, version, event_id=EVENT):
     return timing, notice, publication
 
 
+def _expected_historical_edit(server, preview, request, publication):
+    repo = server.app.state.runtime.repository
+    service = RunEditionEntryTimingService(RunPackageService(repo))
+    with repo._session_factory() as session:
+        _, _, _, state, entity, _, play = service._context(
+            session, preview["run_id"], preview["branch_id"],
+            preview["package_id"], preview["event_id"],
+        )
+    timing = PrestartEntryTiming.model_validate_json(json.dumps(request["timing"]))
+    review = {k: request[k] for k in ("command_id", "operator_label", "audit_reason")}
+    before = deepcopy(entity.payload)
+    payload, binding = historical_entry_timing_payload(
+        state, entity, play, timing, **review
+    )
+    assert binding.publication.fingerprint == canonical_hash(publication)
+    overrides = before.setdefault("event_level_overrides", {})
+    assert payload == before | {"event_level_overrides": overrides | {
+        "entry_timing": request["timing"],
+        "entry_timing_review": review,
+        BINDING: binding.model_dump(mode="json"),
+    }}
+    original = deepcopy(entity.payload)
+    entity_with_notice = entity.model_copy(update={"payload": original | {
+        "event_level_overrides": overrides | {"native_announcement_week": {}},
+    }})
+    with pytest.raises(ValueError, match="Cannot replace existing Entry history"):
+        historical_entry_timing_payload(state, entity_with_notice, play, timing, **review)
+    no_publication = state.model_copy(update={
+        "entities": tuple(e for e in state.entities if e.entity_kind != PUBLICATION),
+    })
+    with pytest.raises(HistoricalEntryRecordsMissing):
+        historical_entry_timing_payload(no_publication, entity, play, timing, **review)
+    assert entity.payload == original
+    return entity.run_local_id, payload, binding
+
+
 @pytest.mark.parametrize("width,offset", [(52, 1), (61, 37), (80, 4)])
 def test_reviewed_exact_history_save_restart_and_fork(tmp_path, width, offset):
     path = tmp_path / "entry.db"
@@ -122,8 +169,14 @@ def test_reviewed_exact_history_save_restart_and_fork(tmp_path, width, offset):
         assert dump(path) == before
         preview, request = reviewed(server, entry, config)
         assert preview["ranking_will_be_bound"]
+        local_id, expected_payload, binding = _expected_historical_edit(
+            server, preview, request, publication
+        )
         code, result = _request("POST", entry + "/confirm", request)
         assert code == 200, result
+        actual = next(e for e in result["state"]["entities"] if e["run_local_id"] == local_id)
+        assert actual["payload"] == expected_payload
+        assert result["ranking_authority_fingerprint"] == binding.fingerprint
         assert _request("POST", entry + "/confirm", request)[1]["already_applied"]
         assert result["ranking_authority_fingerprint"]
         code, saved = _request(
@@ -160,8 +213,6 @@ def test_reviewed_exact_history_save_restart_and_fork(tmp_path, width, offset):
 
 
 def test_ai_sees_announcement_then_only_published_rows():
-    import json
-
     clock = RunCalendar.fax_default()
     timing, notice, publication = examples(clock, "run", "branch", "a" * 64)
     binding = PrestartBinding.model_validate_json(

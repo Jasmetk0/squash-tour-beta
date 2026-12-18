@@ -58,6 +58,7 @@ import json
 import os
 import time
 from threading import RLock
+from typing import NamedTuple
 from unittest import mock
 
 from beta_engine.domain.canonical_records import model_bytes
@@ -67,6 +68,8 @@ from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TO
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
+    FAX_SETUP_OPENING_FRAME,
+    FAX_SETUP_SCHEMA,
     HEADER_L5,
     NATIVE_CREATION,
     NATIVE_SCHEMA,
@@ -367,6 +370,8 @@ class L5Runtime(L2Runtime):
         store = self.store
         rid, root = head if head is not None else store.branch_head(self.run_id, self.pointer_id)
         header = store.read_header(self.run_id, rid, root)
+        if header.get("payload_schema_version") == FAX_SETUP_SCHEMA:
+            raise G2Unsupported("Native FAX setup has no verified sporting activation")
         if self.pointer_id != self.branch_id and head is None:
             fork = header.get("fork") or {}
             chain_ok = fork.get("sporting_branch_id") == self.branch_id or header.get("sporting_branch_id") == self.branch_id
@@ -376,17 +381,26 @@ class L5Runtime(L2Runtime):
             raise G2IntegrityError("Revision belongs to another sporting Branch")
         self._decode(rid, root, header, expected_head=(rid, root) if head is None else None)
 
-    def _decode(self, rid, root, header, *, expected_head):
+    def _decode(self, rid, root, header, *, expected_head, fax_frame_inspection=False):
+        if fax_frame_inspection and (
+            header.get("payload_schema_version") != FAX_SETUP_SCHEMA
+            or header.get("kind") != FAX_SETUP_OPENING_FRAME
+            or (header["run_id"], header["branch_id"]) != (self.run_id, self.branch_id)
+            or expected_head != (rid, root)
+            or self.pointer_id != self.branch_id
+            or self.store.db.execute("PRAGMA query_only").fetchone() != (1,)
+        ):
+            raise G2IntegrityError("Fax frame decode requires its owned, read-only inspection")
         if is_native_fork_header(header):
             raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
-        from beta_engine.domain.calendar.run_calendar import RunCalendar
-        from beta_engine.infrastructure.db.calendar_standalone_match_state import (
-            _parse_saved_calendar_match_evidence,
-        )
-        from beta_engine.infrastructure.db.initial_world_state import (
+        from beta_engine.application.saved_initial_world_component import (
             load_saved_initial_world,
         )
-        from beta_engine.infrastructure.db.run_prospect_source_state import (
+        from beta_engine.domain.calendar.run_calendar import RunCalendar
+        from beta_engine.domain.players.saved_calendar_match_evidence import (
+            _parse_saved_calendar_match_evidence,
+        )
+        from beta_engine.domain.saved_run_prospect_source import (
             load_saved_run_prospect_source,
         )
 
@@ -467,8 +481,22 @@ class L5Runtime(L2Runtime):
             raise G2IntegrityError("K-27 refuses an unverified partial L5 history")
         self.head_id, self.head_root, self.header = rid, root, header
         self._validated = _tour_elements(state)
-        with self._step_scope():
-            state = self._validate_tour(state)  # K-23 window validation of the decoded HEAD
+        if fax_frame_inspection:
+            from beta_engine.experiment_gen2.fax_opening_decode_context import (
+                verified_w1_validation_summary,
+            )
+
+            # The exact audited on-disk frame predates these ordinary validation
+            # inputs. Derive only a temporary context for the strict window checks.
+            self.summary = verified_w1_validation_summary(
+                summary, state, cp, self.windows, rid,
+            )
+        try:
+            with self._step_scope():
+                state = self._validate_tour(state)  # K-23 window validation of the decoded HEAD
+        finally:
+            if fax_frame_inspection:
+                self.summary = summary
         self.cp_fp = self.cp_fingerprint(cp)
         self.tour_fingerprint = self.tour_fingerprint_of(state)
         if (state.checkpoint_fingerprint != self.cp_fp or (state.run_id, state.branch_id) != (self.run_id, self.branch_id)
@@ -508,9 +536,16 @@ class L5Runtime(L2Runtime):
             from beta_engine.experiment_gen2.edition_drafts import validate_saved_component
 
             validate_saved_component(self)
-        self.mirror = _Mirror(payload, self.run_id, self.branch_id, native=native)
-        if self.k27_enabled and self.source is not None:
-            k27.mirror_prospects(self)
+        if fax_frame_inspection:
+            # Read-only frame inspection never initializes sporting persistence.
+            self.mirror = None
+        else:
+            self.mirror = _Mirror(
+                payload, self.run_id, self.branch_id,
+                native=native or isinstance(self, FaxW1PilotRuntime),
+            )
+            if self.k27_enabled and self.source is not None:
+                k27.mirror_prospects(self)
         self._mirror_seen = {}  # comp_texts were just reloaded: compare the next capture again
         self._verified = False
 
@@ -571,9 +606,8 @@ class L5Runtime(L2Runtime):
         return cls.model_construct(**values)
 
     def _decode_list(self, part, blobs, seq_name):
-        from beta_engine.infrastructure.db.player_health_state import _parse_health_json
-        from beta_engine.infrastructure.db.player_lifecycle_state import (
-            _parse_lifecycle_json,
+        from beta_engine.domain.players.saved_week_state import (
+            _parse_health_json, _parse_lifecycle_json,
         )
 
         parse = _parse_lifecycle_json if seq_name == "lifecycle.states" else _parse_health_json
@@ -1192,9 +1226,8 @@ class L5Runtime(L2Runtime):
         return change
 
     def _accept(self, tour, captured, change):
-        from beta_engine.infrastructure.db.player_health_state import _parse_health_json
-        from beta_engine.infrastructure.db.player_lifecycle_state import (
-            _parse_lifecycle_json,
+        from beta_engine.domain.players.saved_week_state import (
+            _parse_health_json, _parse_lifecycle_json,
         )
 
         week_before = self.cp.week.ordinal
@@ -1535,6 +1568,8 @@ class L5Runtime(L2Runtime):
             ).fetchone()
             if tail != (len(self.pending), self.head_root, self.draft_link):
                 raise G2ConflictError("Working Draft journal changed; reopen and review again")
+            if isinstance(self, FaxW1PilotRuntime):
+                self._require_exact_pilot_journal()
             self.sink.flush()
             store.index_put(index_rows)
             _fault("save_after_entries")
@@ -2021,9 +2056,242 @@ def _materialize_migration(src, rt, run_id, branch_id, semantic, draw_plans):
                               payload_schema=src.header["payload_schema_version"])
 
 
-def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, payload_schema):
-    """Serialize validated starting authority into a fresh L5 ledger."""
-    store = rt.store
+
+class FaxW1PilotRuntime(L5Runtime):
+    """Explicit local W1 pilot only; never used by the normal product loader."""
+
+    @classmethod
+    def open(cls, store, run_id, branch_id, *, expected_head):
+        from beta_engine.experiment_gen2.l5audit import _open_verified_fax_w1_pilot
+
+        return _open_verified_fax_w1_pilot(store, run_id, branch_id, expected_head)
+
+    def _bind_opening(self, frame):
+        from beta_engine.application.fax_opening_draw import DRAWS
+        from beta_engine.application.fax_opening_history import CALENDAR
+        from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
+        from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
+
+        rid, root, header = frame
+        self._fax_review_heads = ()
+        self._decode(rid, root, header, expected_head=(rid, root))
+        packages = load_saved_run_package_state(self.payload, run_id=self.run_id, branch_id=self.branch_id)
+        if packages is None or packages.fingerprint != self.cp.competition_root.package_fingerprint:
+            raise G2IntegrityError("W1 pilot does not reproduce its signed Package")
+        (draw,) = [row for row in packages.package_versions if row.package_id == DRAWS]
+        plan = opening_plan_for(packages, CALENDAR)
+        if not plan or len(plan["edition_ids"]) != 2 or len(set(plan["edition_ids"])) != 2:
+            raise G2IntegrityError("W1 pilot requires the reviewed opening pair")
+        self._fax_draws = tuple(plan["edition_ids"])
+        self._fax_draw_package = draw.source_fingerprint
+        self._bind_draw_proof()
+
+    def _validate_tour(self, planned):
+        from beta_engine.experiment_gen2.fax_opening_decode_context import verified_w1_validation_summary
+
+        original = self.summary
+        if not hasattr(self, "_fax_validation_facts"):
+            overlay = verified_w1_validation_summary(
+                original, planned, self.cp, self.windows, self.head_id
+            )
+            self._fax_validation_facts = overlay["facts"]
+        self.summary = {**original, "facts": self._fax_validation_facts}
+        try:
+            return super()._validate_tour(planned)
+        finally:
+            self.summary = original
+
+    def _bind_draw_proof(self):
+        from beta_engine.experiment_gen2.saved_draw import AuthenticatedFaxW1Draw
+
+        head = self.head_id, self.head_root
+        self._fax_review_heads += (head,)
+        self._authenticated_fax_w1_draw = AuthenticatedFaxW1Draw(
+            self.run_id, self.branch_id, head, self.clock, self.cp_fp,
+            self.tour_fingerprint, self.saved.competition_root.package_fingerprint,
+            self._fax_draw_package, self.signed, self.saved.competition_root, self._fax_review_heads,
+        )
+
+    def _reject_existing_pilot_draft(self):
+        if self.store.db.execute(
+            "SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (self.pointer_id,)
+        ).fetchone():
+            raise G2ConflictError("Experimental W1 refuses a Working Draft tail")
+
+    def _pilot_command(self, command):
+        self._check_head()
+        if not self._replay and not self.pending:
+            self._reject_existing_pilot_draft()
+        position = self.header["sequence"] - 9
+        if self.pending or position not in (0, 1, 2) or self.state.week.ordinal != 0:
+            raise G2Unsupported("Experimental W1 allows one command per Save in the opening pilot")
+        if position < 2:
+            edition = self._fax_draws[position]
+            allowed = (
+                command.action == "adopt-saved-draw"
+                and command.data.get("event_id") == edition
+                and command.edition_id in (None, edition)
+            )
+        else:
+            allowed = command.action == "next-slot" and command.edition_id is None and not command.data
+        if not allowed:
+            raise G2Unsupported("Experimental W1 requires the original Draw pair, then its first slot")
+        if command.expected_saved_head != self.head_id:
+            raise G2ConflictError("Experimental W1 command has a stale Saved head")
+
+    def preview(self, command):
+        self._pilot_command(command)
+        return super().preview(command)
+
+    def execute(self, request_json, *, journal=True):
+        from beta_engine.application.calendar_tour_service import CalendarTourCommit
+
+        if journal == self._replay:
+            raise G2Unsupported("Experimental W1 already requires its dedicated replay/write mode")
+        request = CalendarTourCommit.model_validate(request_json)
+        self._pilot_command(request.command)
+        return super().execute(request_json, journal=journal)
+
+    def _require_exact_pilot_journal(self):
+        (request, changes), = self.pending
+        body = u_text({"request": request, "components": sorted(changes)}).encode()
+        rows = self.store.db.execute(
+            "SELECT seq, base_root, parent_link, link, body FROM l5_drafts WHERE branch_id=?",
+            (self.pointer_id,),
+        ).fetchall()
+        if rows != [(1, self.head_root, GENESIS, self.draft_link, body)]:
+            raise G2ConflictError("Experimental W1 Working Draft no longer binds the executed command")
+
+    def _require_single_pilot_step(self):
+        if len(self.pending) != 1 or self.header["sequence"] not in (9, 10, 11):
+            raise G2Unsupported("Experimental W1 requires exactly one bounded pending command")
+        if self.header["sequence"] == 11:
+            from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+            if (
+                len(self.cp.events) != 1
+                or not isinstance(self.cp.events[0], GlobalSlot)
+                or not self.cp.events[0].accepted
+            ):
+                raise G2IntegrityError("Experimental W1 first slot must contain actual accepted matches")
+        elif self.cp.events:
+            raise G2IntegrityError("Experimental W1 Draw changed the zero-game checkpoint")
+
+    def save(self, revision_id):
+        from beta_engine.experiment_gen2.l5store import FAX_W1_PILOT_SAVE
+
+        self._require_single_pilot_step()
+        return super().save(revision_id, kind=FAX_W1_PILOT_SAVE)
+
+    def _after_save(self, revision_id, root, header, components):
+        super()._after_save(revision_id, root, header, components)
+        self._bind_draw_proof()
+
+    def fork(self, *args, **kwargs):
+        raise G2Unsupported("Experimental W1 pilot cannot Fork")
+
+    def restore(self, *args, **kwargs):
+        raise G2Unsupported("Experimental W1 pilot cannot Restore")
+
+
+
+class FaxW1CompletionRuntime(FaxW1PilotRuntime):
+    """Separate explicit continuation; does not change the first-slot pilot."""
+
+    @classmethod
+    def open(cls, store, run_id, branch_id, *, expected_head):
+        from beta_engine.experiment_gen2.l5audit import _open_verified_fax_w1_pilot
+
+        return _open_verified_fax_w1_pilot(
+            store, run_id, branch_id, expected_head, completion=True,
+        )
+
+    def _pilot_command(self, command):
+        if self.header["sequence"] < 12:
+            return super()._pilot_command(command)
+        from beta_engine.experiment_gen2.fax_w1_completion import require_completion_command
+
+        self._check_head()
+        if self.pending or self.state.week.ordinal != 0:
+            raise G2Unsupported("Experimental W1 completion requires a clean Saved W1")
+        if not self._replay:
+            self._reject_existing_pilot_draft()
+        if command.expected_saved_head != self.head_id:
+            raise G2ConflictError("Experimental W1 completion command has a stale Saved head")
+        require_completion_command(self, command)
+
+    def _require_single_pilot_step(self):
+        if self.header["sequence"] < 12:
+            return super()._require_single_pilot_step()
+        from beta_engine.experiment_gen2.fax_w1_completion import require_completion_successor
+
+        if len(self.pending) != 1:
+            raise G2Unsupported("Experimental W1 completion requires one executed command per Save")
+        (request, _), = self.pending
+        require_completion_successor(self, request["command"])
+
+    def save(self, revision_id):
+        from beta_engine.experiment_gen2.l5store import FAX_W1_COMPLETION_SAVE
+
+        self._require_single_pilot_step()
+        return L5Runtime.save(self, revision_id, kind=FAX_W1_COMPLETION_SAVE)
+
+
+
+class FaxW2PublicationRuntime(FaxW1CompletionRuntime):
+    """Separate terminal publication mode. This is not a W2 play runtime."""
+
+    @classmethod
+    def open(cls, store, run_id, branch_id, *, expected_head):
+        from beta_engine.experiment_gen2.l5audit import _open_verified_fax_w1_pilot
+
+        return _open_verified_fax_w1_pilot(
+            store, run_id, branch_id, expected_head, completion=True, publication=True,
+        )
+
+    def _pilot_command(self, command):
+        from beta_engine.experiment_gen2.fax_w2_publication import SOURCE_SEQUENCE, require_publication_command
+
+        if self._replay and self.header["sequence"] < SOURCE_SEQUENCE:
+            return super()._pilot_command(command)
+        self._check_head()
+        if not self._replay:
+            self._reject_existing_pilot_draft()
+        if command.expected_saved_head != self.head_id:
+            raise G2ConflictError("Experimental publication command has a stale Saved head")
+        require_publication_command(self, command)
+
+    def _require_single_pilot_step(self):
+        from beta_engine.experiment_gen2.fax_w2_publication import SOURCE_SEQUENCE, require_publication_successor
+
+        if self._replay and self.header["sequence"] < SOURCE_SEQUENCE:
+            return super()._require_single_pilot_step()
+        require_publication_successor(self)
+
+    def save(self, revision_id):
+        from beta_engine.experiment_gen2.l5store import FAX_W2_PUBLICATION_SAVE
+
+        self._require_single_pilot_step()
+        return L5Runtime.save(self, revision_id, kind=FAX_W2_PUBLICATION_SAVE)
+
+
+class _StartingFrame(NamedTuple):
+    top: dict[str, str | None]
+    components: dict[str, str]
+    summary: str
+    checkpoint_fingerprint: str
+    tour_fingerprint: str
+    index_rows: list[tuple[str, str, str, int]]
+
+
+def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirror: bool):
+    """Encode validated starting authority in an unopened, throwaway runtime.
+
+    The caller chooses whether to build the stock mirror. Without one, the
+    runtime must be fresh (e.g. native W1, with no games yet). Update the
+    in-memory authority and queue content blobs, but leave the ledger, branch
+    pointer and transaction untouched. The caller owns header and publication.
+    """
     state, cp = src.state, src.cp.model_copy(update={"events": tuple(src.cp.events)})
     rt.summary = {"ranking_results": [], "facts": facts}
     rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
@@ -2043,7 +2311,7 @@ def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, paylo
     rt._saved_life, rt._saved_health, rt._draft_life, rt._draft_health = life, health, [], []
     rt.state, rt.cp = state, cp
     rt._validated = _tour_elements(state)
-    if kind != NATIVE_CREATION:
+    if use_stock_mirror:
         rt.mirror = _Mirror(src.payload, run_id, branch_id)
     rt.cp_hash = CheckpointHash.start(cp, rt._event_text)
     production_cp = src.state.checkpoint_fingerprint
@@ -2072,17 +2340,25 @@ def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, paylo
     summary = {**rt.summary, "kind": "g2.l5.summary.v1", "closing_policy": CLOSING_POLICY,
                "cp_hash": rt.cp_hash.to_json(),
                "closed": {name: seq.to_json() for name, seq in rt.closed.items()}}
+    return _StartingFrame(top, components, rt.sink.put_blob(u_text(summary)),
+                          rt.cp_fp, rt.tour_fingerprint, index_rows)
+
+
+def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, payload_schema):
+    """Serialize validated starting authority into a fresh L5 ledger."""
+    store = rt.store
+    frame = prepare_starting_frame(src, rt, run_id, branch_id, facts, use_stock_mirror=kind != NATIVE_CREATION)
     header = {"format": HEADER_L5, "run_id": run_id, "revision_id": src.head_id, "branch_id": branch_id,
               "sporting_branch_id": branch_id, "sequence": 1, "parent_revision_id": None, "parent_root": None,
               "kind": kind, "payload_schema_version": payload_schema,
               "change_summary": {"kind": kind, **change},
-              "top": top, "components": components, "summary": rt.sink.put_blob(u_text(summary)), "steps": [],
-              "tour_fingerprint": rt.tour_fingerprint, "checkpoint_fingerprint": rt.cp_fp}
+              "top": frame.top, "components": frame.components, "summary": frame.summary, "steps": [],
+              "tour_fingerprint": frame.tour_fingerprint, "checkpoint_fingerprint": frame.checkpoint_fingerprint}
     db = store.db
     db.execute("BEGIN IMMEDIATE")
     try:
         rt.sink.flush()
-        store.index_put(index_rows)
+        store.index_put(frame.index_rows)
         root_digest = store.put_revision(header)
         store.move_branch(run_id, branch_id, src.head_id, root_digest)
         db.execute("COMMIT")

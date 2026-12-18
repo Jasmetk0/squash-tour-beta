@@ -7,13 +7,11 @@ from beta_engine.application.fax_opening_history import (
     CALENDAR,
     EIGHT_MAIN,
     ELEVEN_NOTICE,
-    OPENING_MAIN,
-    FIRST_LIVE,
     FOLLOWING,
     SEVEN,
+    check_opening_history,
     following_plan,
-    generate_history,
-    opening_events,
+    prepare_opening_history,
 )
 from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
 from beta_engine.application.run_edition_entry_timing import (
@@ -27,7 +25,6 @@ from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_life
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 from beta_engine.infrastructure.entry_config import load_entry_tuning_config
 
-
 _FRESH_NATIVE = "Opening requires a fresh native v87 planned FAX copy"
 
 
@@ -37,18 +34,6 @@ def _native_turn_pro(world, branch):
         and world.initial_turn_pro.history_branch_id == branch
         and world.lifecycle_policy.policy_id == "fax-opening-native.v1"
     )
-
-
-def _require_simultaneous_main(counts):
-    if any(not counts[(eid, "main")] for eid in OPENING_MAIN[:2]):
-        raise ValueError("Missing simultaneous YW36 Main submissions")
-
-
-def _require_prestart_entries(counts, eid):
-    # The first live edition has no prestart qualification window.
-    windows = ("main",) if eid == FIRST_LIVE else ("main", "qualification")
-    if any(not counts[(eid, kind)] for kind in windows):
-        raise ValueError("Missing opening applications for one of the reviewed windows")
 
 
 @dataclass
@@ -128,21 +113,11 @@ class FaxOpeningService:
     def history_seven(self, **kwargs):
         return self.history(**kwargs, following=SEVEN)
 
-    @staticmethod
-    def _check_history(following, counts, publications):
-        if following == ELEVEN_NOTICE:
-            _require_simultaneous_main(counts)
-        publication = next(iter(publications.values()))
-        for eid in publications:
-            _require_prestart_entries(counts, eid)
-        return publication
+    _check_history = staticmethod(check_opening_history)
 
-    def _stage_timings(self, scope, version, packages, life, following):
+    def _stage_timings(self, scope, version, timings):
         owner = RunEditionEntryTimingService(RunPackageService(self.repository))
-        for event, _, timing in opening_events(
-            packages, life.week, following=following
-        ):
-            eid = event.event_id
+        for eid, timing in timings:
             args = dict(**scope, event_id=eid, package_id=CALENDAR, timing=timing)
             preview = owner.preview(**args)
             if preview["draft_version"] != version:
@@ -162,20 +137,20 @@ class FaxOpeningService:
         _, packages, world, life = self._load(scope, expected_revision_id)
         if len(packages.package_versions) != 2:
             raise ValueError("Opening history requires the initial two Packages")
-        doc, publications, counts = generate_history(
+        prepared = prepare_opening_history(
             world, life, packages, load_entry_tuning_config(), following=following
         )
-        publication = self._check_history(following, counts, publications)
-        version = self._install(scope, expected_revision_id, doc, packages)
-        version = self._stage_timings(scope, version, packages, life, following)
+        publication = prepared.primary_publication
+        version = self._install(scope, expected_revision_id, prepared.document, packages)
+        version = self._stage_timings(scope, version, prepared.timings)
         saved = self._save(scope, version)
         return {
             "saved_revision_id": saved.revision_id,
             "publication": publication.fingerprint,
             "ranked": len(publication.rows),
-            "publications": {eid: pub.fingerprint for eid, pub in publications.items()},
+            "publications": {eid: pub.fingerprint for eid, pub in prepared.publications.items()},
             "applications": {
-                f"{eid}:{kind}": count for (eid, kind), count in counts.items()
+                f"{eid}:{kind}": count for (eid, kind), count in prepared.counts.items()
             },
         }
 

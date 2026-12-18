@@ -7,6 +7,8 @@ import pytest
 from beta_engine.api.gen2_admin import create_gen2_admin_app
 from beta_engine.experiment_gen2.fax_neutral_setup import create_neutral_setup
 
+pytestmark = pytest.mark.pr_critical
+
 
 def test_standard_tour_admin_rejects_fax_setup_before_opening_writer(tmp_path):
     setup = tmp_path / "setup.sqlite"

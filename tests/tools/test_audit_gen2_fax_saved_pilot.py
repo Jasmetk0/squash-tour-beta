@@ -7,6 +7,8 @@ import pytest
 
 from tools import audit_gen2_fax_saved_pilot as audit
 
+pytestmark = pytest.mark.pr_critical
+
 ROOT = "1" * 64
 PRIOR = hashlib.sha256(b"closed witness").hexdigest()
 

@@ -14,6 +14,8 @@ from tests.experiment_gen2.test_fax_four_w2_completion import Serialized
 from tests.experiment_gen2.test_fax_four_w3_publication import _before
 from tests.experiment_gen2.test_fax_four_w3_publication import _stage as _publish
 
+pytestmark = pytest.mark.pr_critical
+
 
 def _setup(monkeypatch, *, played=0, confirmed=False):
     rt, frozen_w2, target = _before(monkeypatch)

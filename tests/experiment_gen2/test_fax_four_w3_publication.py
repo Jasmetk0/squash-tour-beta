@@ -20,6 +20,8 @@ from beta_engine.experiment_gen2.runtime_l5 import GENESIS, L5Runtime
 from tests.experiment_gen2.test_fax_four_w1_completion import _command
 from tests.experiment_gen2.test_fax_four_w2_completion import Serialized, _setup
 
+pytestmark = pytest.mark.pr_critical
+
 
 class MemoryDirectory:
     def __init__(self):

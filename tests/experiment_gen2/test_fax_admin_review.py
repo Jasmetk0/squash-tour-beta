@@ -13,6 +13,8 @@ from beta_engine.experiment_gen2.l5store import (
 )
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
+pytestmark = pytest.mark.pr_critical
+
 
 def _review(**kwargs):
     return FaxW3AdminReview(

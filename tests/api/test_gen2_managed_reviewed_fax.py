@@ -14,6 +14,8 @@ from beta_engine.experiment_gen2.reviewed_fax_managed import PROFILE, ManagedRev
 from tests.api.gen2_managed_reviewed_fax_acceptance import serve
 from tests.support.gen2_managed import call
 
+pytestmark = pytest.mark.pr_critical
+
 _NAME = "Generated FAX admission only"
 
 

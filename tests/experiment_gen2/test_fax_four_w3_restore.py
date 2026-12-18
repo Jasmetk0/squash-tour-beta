@@ -10,6 +10,8 @@ from beta_engine.experiment_gen2.fax_four_w3_completion import logical_w3_sequen
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from tests.experiment_gen2.test_fax_w1_pilot_authority import _append
 
+pytestmark = pytest.mark.pr_critical
+
 
 def _prefix(store):
     stages = (

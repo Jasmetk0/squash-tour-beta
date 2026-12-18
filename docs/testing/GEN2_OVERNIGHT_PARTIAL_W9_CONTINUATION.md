@@ -62,3 +62,24 @@ was 3,291,156 KiB. No retries, threshold change, or season completion.
 Source and both disposable copies matched the original W10 SHA. After
 verifying they had no pending WAL or active holder, redundant physical
 copies were released; the independently replayed original is preserved.
+
+### Warm excursion to S2 W18 with same checkpoints and memory floor
+
+Changed only harness reference lifetime and optional per-process observations
+in `4d03704ff155df9b77711b38ff14c116405dff9a`; same bounded-hydration
+engine and same W10 source. This run progressed 32 ordinary Saves from
+W10 to W18; both W16 editions published, 15 additional matches in eight
+slots. The second-season verified prefix now has four confirmed editions
+and 30 matches, not a second complete season.
+
+Memory reserve stopped the next Preview at exact clean revision 235
+after ~120 seconds cumulative pause. At that recorded pressure boundary,
+the parent harness held 438,412 KiB and the native server 2,779,728 KiB RSS;
+this is matched in time, not inferred from a prior peak. Overall sampled
+tree peak 3,252,788 KiB, wall 823.212 s. These are observations, not a
+paired steady-state RSS saving or proof that releasing wrapper references
+alone caused progress. SQLite quick-check passed, signed lineage has all
+235 revisions, zero drafts, zero pending WAL, both retained copies match
+`59b25b9a1ad0c119b66e05d92e8624ec72363261afbe94f1de36f63618fe1c61`.
+W10 source unchanged and preserved. Independent anchor-free replay
+continues to be proven only through earlier W10 unless separately run.

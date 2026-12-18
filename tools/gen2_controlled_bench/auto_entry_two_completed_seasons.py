@@ -51,6 +51,12 @@ def only_editions(plans, week=None):
     return {case.edition_id for case in plans if week is None or case.play_week == week}
 
 
+def compact_edition_evidence(view, ids):
+    """Retain only independently immutable, exact JSON evidence for selected Editions."""
+    return tuple((eid, json.dumps(view["edition_evidence"][eid], sort_keys=True, separators=(",", ":"),
+                                 ensure_ascii=False).encode()) for eid in sorted(ids))
+
+
 def tournament_projection(view, plans, proof):
     ids = only_editions(plans)
     assert proof.retry_checked and proof.public == ids and proof.adopted.keys() == ids
@@ -171,10 +177,11 @@ def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_
             local = live_clean_record(career, first)
             assert all(local[key] == initial[key] for key in ("head", "root", "revisions"))
             assert first["edition_evidence"].keys() == all_ids | only_editions(plans, 9)
-            first_sport = {eid: first["edition_evidence"][eid] for eid in all_ids}
+            first_sport = compact_edition_evidence(first, all_ids)
             counted = {eid for _, eid in live_rows(first)}
             assert not only_editions(previously, 9) & counted
             assert only_editions(previously, WIDTH) <= counted
+        del first
         emit("pinned_w10_expiry_reopened", **initial)
     for season in range(1 if resumed_w10 is not None else 0, 2):
         owned = tuple(case for case in plans if case.season_index == season)
@@ -201,6 +208,8 @@ def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_
                     assert only_editions(owned, 9) <= counted
                     emit("previous_w9_expired_w52_still_counted", season=2, week=10,
                          expired=len(first_w9), retained_later=len(first_w52))
+            if resumed_w10 is not None:
+                del arrived
             verified = record(keep=season == 1 and target == 10)
             emit("week_saved", season=season + 1, week=target, actions=dict(proof.actions), **verified)
         boundary("before_w52_play")
@@ -251,10 +260,10 @@ def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_
         all_ids |= only_editions(owned)
         assert cold["edition_evidence"].keys() == all_ids
         if season == 0:
-            first_sport = cold["edition_evidence"]
+            first_sport = compact_edition_evidence(cold, only_editions(owned))
             previously = owned
         else:
-            assert {eid: cold["edition_evidence"][eid] for eid in first_sport} == first_sport
+            assert compact_edition_evidence(cold, (eid for eid, _ in first_sport)) == first_sport
             assert not all_ids.difference(only_editions(owned)) & {x[1] for x in live_rows(cold)}
         emit("next_season_exact_cold", closed_seasons=cold["saved_completed_seasons"],
              season=season + 2, week=1, cold_wall_s=round(time.monotonic() - start, 3),

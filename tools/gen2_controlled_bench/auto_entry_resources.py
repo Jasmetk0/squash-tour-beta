@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-def tree_sample(pid, proc=Path("/proc")):
+def tree_sample(pid, proc=Path("/proc"), *, detail=False):
     """Read process PPids: sandboxed Linux need not expose per-thread child files."""
     rss_by_pid, children = {}, {}
     with suppress(OSError):
@@ -28,6 +28,9 @@ def tree_sample(pid, proc=Path("/proc")):
         if current not in seen:
             seen.add(current)
             todo.extend(children.get(current, ()))
+    if detail:
+        return [{"pid": current, "rss_kib": rss_by_pid[current]} for current in sorted(seen)
+                if current in rss_by_pid]
     observed = [rss_by_pid[current] for current in seen if current in rss_by_pid]
     return (sum(observed), len(observed)) if observed else None
 

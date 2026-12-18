@@ -2,6 +2,7 @@
 import argparse
 from dataclasses import asdict
 import json
+import os
 from pathlib import Path
 import resource
 import shutil
@@ -10,7 +11,7 @@ import time
 from .auto_entry_capacity import AdmissionStopped, CapacityGate, MIB, deadline_arg
 from .auto_entry_endurance_resume import ObservedCareer, _read_prefix, _rehydrate
 from .auto_entry_partial_w9_audit import no_pending_wal
-from .auto_entry_resources import observe
+from .auto_entry_resources import observe, tree_sample
 from .auto_entry_scale import checkpoint, digest
 from .auto_entry_two_completed_seasons import GuardedCutoffProof, cases, only_editions, retain_clean, run_owned
 
@@ -45,6 +46,8 @@ def main():
     p.add_argument("--deadline", type=deadline_arg, required=True)
     p.add_argument("--startup-observer-s", type=int, choices=(90, 120), default=120)
     p.add_argument("--cumulative-pause-s", type=int, choices=range(121), default=120, metavar="0..120")
+    p.add_argument("--pressure-process-rss", action="store_true",
+                   help="Sample parent/child RSS only at existing pressure and preflight events")
     a = p.parse_args()
     if not __debug__:
         p.error("Evidence verification needs assertions")
@@ -59,6 +62,11 @@ def main():
         start = time.monotonic()
 
         def emit(stage, **fields):
+            if a.pressure_process_rss and stage in {
+                "capacity_admitted", "capacity_paused", "capacity_resumed", "capacity_stopped",
+                "pinned_w10_expiry_reopened", "prefix_verified_released",
+            }:
+                fields["process_rss_at_emit_kib"] = tree_sample(os.getpid(), detail=True)
             print(json.dumps({"stage": stage, "elapsed_s": round(time.monotonic() - start, 3),
                               **fields}, sort_keys=True), file=output, flush=True)
 
@@ -84,6 +92,11 @@ def main():
                 assert proof.actions["simulated_slots"] == 8 and proof.actions["confirmed_results"] == 2
                 assert proof.actions["week_transitions"] == 9
                 proof.verify_complete(only_editions(owned, 9))
+                # Proof keeps selected ranking/application members, not the full
+                # receipt or transition wrapper lists.
+                del receipts, transitions
+                if a.pressure_process_rss:
+                    emit("prefix_verified_released")
                 run_owned(career, 1000, plans, emit, gate=gate, retained=retained,
                           replay_timeout=None, resumed_w10=(PIN, proof))
                 complete = True

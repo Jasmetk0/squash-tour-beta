@@ -363,3 +363,30 @@ def test_weekly_rng_opt_in_is_review_bound_and_unknown_version_is_rejected(tmp_p
         )
         assert result.returncode != 0 and message in result.stderr
         assert not destination.exists()
+
+
+def test_weekly_rng_opt_in_survives_cold_season_transition(tmp_path):
+    destination = tmp_path / "career.sqlite"
+    args = ("create", destination, "--name", "Weekly RNG rollover", "--world", "official_fax_world",
+            "--players", "8", "--seed", "802", "--weeks", "2", "--offset", "2",
+            "--year", "2030", "--seasons", "2", "--experimental-weekly-rng", "logical-week.v2")
+    preview = run_cli(*args)
+    assert preview["command"]["weekly_rng"] == "logical-week.v2"
+    created = run_cli(*args, "--confirm", preview["preview_fingerprint"])
+    run, branch = created["run_id"], created["branch_id"]
+    owner = ("--run", run, "--branch", branch)
+    path = f"/admin/runs/{run}/branches/{branch}/calendar-tour"
+    with serve(destination, *owner) as (base, _):
+        _step(base + path, "transition", "advance-to-w2")
+        before = _save(base + path)
+        assert before["state"]["week"]["week"] == 2
+    with serve(destination, *owner) as (base, _):
+        assert call("GET", base + path, 200) == {**before, "draft_version": 0}
+        _step(base + path, "season-transition", "advance-to-season-2")
+        after = _save(base + path)
+        assert (after["state"]["week"]["season_index"], after["state"]["week"]["week"]) == (1, 1)
+    audit = run_cli("audit", destination, *owner)
+    assert audit["anchor"] == "not-used" and audit["steps"] == 2
+    assert audit["head"] == after["saved_head_revision_id"]
+    advance = _capture(destination, owner, audit["head"], [])["advance"]
+    assert advance["weekly_rng"] == "logical-week.v2" and advance["seed"] == 231

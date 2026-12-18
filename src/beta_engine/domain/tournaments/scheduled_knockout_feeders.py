@@ -68,14 +68,19 @@ class ScheduledKnockoutFeederPlan(FrozenInput):
         return self
 
     def match_seed(self, match_id):
-        if match_id not in {p.match_id for p in self.topology.plans}:
-            raise ValueError('Scheduled seed requires an executable match, never a BYE')
-        return int(canonical_hash({'schema_version':'scheduled_knockout_match_seed.v1',
-            'root':self.draw_input.draw_seed,'event':self.draw.event_id,
-            'season_index':self.schedule.main[0].week.season_index,'match':match_id})[:15],16)
+        return scheduled_knockout_match_seed(self, match_id)
 
 
-def scheduled_knockout_progress(*, plan: ScheduledKnockoutFeederPlan, matches,
+def scheduled_knockout_match_seed(plan, match_id):
+    """Shared stable seed for an executable match of a validated scheduled source."""
+    if match_id not in {p.match_id for p in plan.topology.plans}:
+        raise ValueError('Scheduled seed requires an executable match, never a BYE')
+    return int(canonical_hash({'schema_version':'scheduled_knockout_match_seed.v1',
+        'root':plan.draw_input.draw_seed,'event':plan.draw.event_id,
+        'season_index':plan.schedule.main[0].week.season_index,'match':match_id})[:15],16)
+
+
+def scheduled_knockout_progress(*, plan, matches,
                                 positions: Mapping[str, KnockoutRoundPosition], current: KnockoutRoundPosition):
     """Select due matches after validating accepted results and their slot dates.
 

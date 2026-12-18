@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 import gc
+import hashlib
 import itertools
 import json
 import os
@@ -112,8 +113,11 @@ async def observe(copy):
         if (week["season_index"], week["week"]) != (1, 18) or rt.store.counters.blobs_written:
             raise ValueError("Expected read-only S2 W18")
         body_len = len(body)
+        body_sha = hashlib.sha256(body).hexdigest()
         del value, body, week
-        emit({**measure("full_get_released", rt, cache), "response_bytes": body_len, "seconds": time.monotonic() - start})
+        emit({**measure("full_get_released", rt, cache), "response_bytes": body_len,
+              "response_sha256": body_sha, "verified_tour_fingerprint": rt.tour_fingerprint,
+              "verified_checkpoint_fingerprint": rt.cp_fp, "seconds": time.monotonic() - start})
     del rt, cache, app
     emit(measure("lifespan_closed_refs_dropped"))
 

@@ -143,10 +143,13 @@ def prove(directory, players, emit, *, total_editions=8, gate=None, retained=Non
         raise
 
 
-def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_timeout=600, resumed_w52=None, resumed_w10=None):
+def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_timeout=600, resumed_w52=None, resumed_w10=None, resumed_w18=None):
     initial = checkpoint(career)
-    assert resumed_w52 is None or resumed_w10 is None
-    prefix = resumed_w52 or resumed_w10
+    assert sum(x is not None for x in (resumed_w52, resumed_w10, resumed_w18)) <= 1
+    resume_second = resumed_w10 or resumed_w18
+    start_week = 18 if resumed_w18 is not None else 10
+    completed_weeks = (9, 16) if start_week == 18 else (9,)
+    prefix = resumed_w52 or resume_second
     if prefix is not None:
         assert initial == prefix[0]
     emit("created" if prefix is None else "resumed_clean_copy", players=players,
@@ -165,25 +168,29 @@ def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_
 
     all_ids = set()
     first_sport = None
+    resumed_sport = ()
     previously = ()
-    if resumed_w10 is not None:
+    if resume_second is not None:
         previously = tuple(case for case in plans if case.season_index == 0)
         all_ids = only_editions(previously)
-        boundary("before_pinned_w10_open")
+        boundary(f"before_pinned_w{start_week}_open")
         with career.serve() as tour:
             first = tour.view()
-            assert first["saved"] and position(first) == (1, 10)
+            assert first["saved"] and position(first) == (1, start_week)
             assert first["saved_completed_seasons"] == [0]
             local = live_clean_record(career, first)
             assert all(local[key] == initial[key] for key in ("head", "root", "revisions"))
-            assert first["edition_evidence"].keys() == all_ids | only_editions(plans, 9)
+            assert first["edition_evidence"].keys() == all_ids | set().union(*(only_editions(plans, w) for w in completed_weeks))
             first_sport = compact_edition_evidence(first, all_ids)
+            if resumed_w18 is not None:
+                s2_prefix = set(first["edition_evidence"]) - all_ids
+                resumed_sport = compact_edition_evidence(first, s2_prefix)
             counted = {eid for _, eid in live_rows(first)}
             assert not only_editions(previously, 9) & counted
             assert only_editions(previously, WIDTH) <= counted
         del first
-        emit("pinned_w10_expiry_reopened", **initial)
-    for season in range(1 if resumed_w10 is not None else 0, 2):
+        emit(f"pinned_w{start_week}_expiry_reopened", **initial)
+    for season in range(1 if resume_second is not None else 0, 2):
         owned = tuple(case for case in plans if case.season_index == season)
         finals = only_editions(owned, WIDTH)
         resume = resumed_w52 is not None and season == 0
@@ -191,9 +198,9 @@ def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_
                                     reuse_saved_view=True, season_index=season,
                                     week_offset=season * WIDTH,
                                     first_retry_stage="schedule" if not season else "decide")
-        if resumed_w10 is not None:
-            proof = resumed_w10[1]
-        targets = (24, 35, WIDTH) if resumed_w10 is not None else (5, 10, 24, 35, WIDTH)
+        if resume_second is not None:
+            proof = resume_second[1]
+        targets = (24, 35, WIDTH) if resume_second is not None else (5, 10, 24, 35, WIDTH)
         for target in (() if resume else targets):
             boundary("before_restart_window")
             with career.serve() as tour:
@@ -208,7 +215,7 @@ def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_
                     assert only_editions(owned, 9) <= counted
                     emit("previous_w9_expired_w52_still_counted", season=2, week=10,
                          expired=len(first_w9), retained_later=len(first_w52))
-            if resumed_w10 is not None:
+            if resume_second is not None:
                 del arrived
             verified = record(keep=season == 1 and target == 10)
             emit("week_saved", season=season + 1, week=target, actions=dict(proof.actions), **verified)
@@ -264,6 +271,7 @@ def run_owned(career, players, plans, emit, *, gate=None, retained=None, replay_
             previously = owned
         else:
             assert compact_edition_evidence(cold, (eid for eid, _ in first_sport)) == first_sport
+            assert compact_edition_evidence(cold, (eid for eid, _ in resumed_sport)) == resumed_sport
             assert not all_ids.difference(only_editions(owned)) & {x[1] for x in live_rows(cold)}
         emit("next_season_exact_cold", closed_seasons=cold["saved_completed_seasons"],
              season=season + 2, week=1, cold_wall_s=round(time.monotonic() - start, 3),

@@ -534,17 +534,20 @@ class L5Runtime(L2Runtime):
             GlobalCompetitionCheckpoint,
         )
 
+        from beta_engine.domain.players.sporting import validated_checkpoint_attribute_pairs
+
         cls = GlobalCompetitionCheckpoint
-        root = self._strict(blobs[manifest["root_cp"]], cls.model_fields["competition_root"].annotation)
-        events = []
-        for digest in part["window"]:
-            # Authenticate and strictly decode one-use events in semantic order.
-            # Do not keep their inflated strings alongside the growing typed window.
-            event = history_lookup.decode_checkpoint_event(
-                self.store.get_blob(digest) if digest in streamed else blobs[digest], _event_model,
-            )
-            self._remember(event, digest)
-            events.append(event)
+        with validated_checkpoint_attribute_pairs():
+            root = self._strict(blobs[manifest["root_cp"]], cls.model_fields["competition_root"].annotation)
+            events = []
+            for digest in part["window"]:
+                # Authenticate and strictly decode one-use events in semantic order.
+                # Do not keep their inflated strings alongside the growing typed window.
+                event = history_lookup.decode_checkpoint_event(
+                    self.store.get_blob(digest) if digest in streamed else blobs[digest], _event_model,
+                )
+                self._remember(event, digest)
+                events.append(event)
         frame = manifest["frame"]
         cp = cls.model_construct(**{k: frame[k] for k in ("schema_version", "run_id", "branch_id")},
                                  competition_root=root, events=tuple(events))

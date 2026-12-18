@@ -138,3 +138,39 @@ are unchanged; the actual browser intentionally still uses the full GET.
   missing Node declarations for the optional test harness. A complete web
   checkout and the existing test-only Node shim resolved those failures.
   No new runtime dependency, permission or default was introduced.
+
+### Strict read model on actual restored, forked and published data
+
+Exact source `049fe4124bb053c9d936fac567e2b604918915fb`, tree
+`59f5c7990b6e9190d6089e04bb5bf88e8e50486f`, integrates the independently
+tested auxiliary, roster/draw, slot/conflict and Edition display decoders.
+One explicit experimental same-origin GET is available to internal callers;
+it rejects a foreign or ambiguous snapshot and has no automatic Full
+fallback, write or route mounting. Its ready result exposes live authority,
+the single current ranking, and checked display fields, not a faux full
+Tour history. The ordinary browser still calls the standard full GET.
+
+- On a physical copy of the already-tested synthetic browser fixture,
+  actual signed Managed HTTP returned an independently scoped restored W4
+  primary and inherited W4 Fork. Both selected positions had 16 players and
+  ranks, one actual Edition, eight Main slots, and no published results in
+  the selected W4 projection. Next slots were 2 and 3 respectively.
+  The older published W5 remained immutable in the primary's Saved lineage.
+  Full and compact accepted shape, scope, token, fingerprints and inputs
+  checked exactly. Original source and disposable copy's DB/WAL bytes were
+  unchanged. One copied HTTP proof in 16.4 s, then TypeScript confirmation.
+- An independent generated two-qualification-round fixture really played
+  six matches, Saved W5, cold reopened and completed its existing replay
+  check, then its published DTO capture produced six matched rows and
+  seven ranking awards in the same strict display decoder. Python 1 passed
+  in 27.51 s. This is not the restored fixture and not a claimed W5 read
+  through the live Fork.
+- Integrated TypeScript checks: 26 focused tests across seven files,
+  three actual restored/Fork capture tests, one actual published capture
+  test, and full TS typecheck against ES2020. An initial ES2022-only array
+  shortcut in the optional test was replaced without changing application
+  behavior; the exact corrected Fork test and ES2020 check both passed.
+
+No private/generated DB, capture, token or per-player wire output is
+published. Recommended next work remains a separately scoped, mode-stable
+browser acceptance; the API speed measurements do not install that mode.

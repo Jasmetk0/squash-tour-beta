@@ -2,7 +2,14 @@
 
 import json
 import os
+import re
+import shutil
+import sqlite3
+from contextlib import closing
 from hashlib import sha256
+from pathlib import Path
+
+import pytest
 
 from tests.api.test_gen2_managed_profiles import SNAPSHOT, _operate
 from tests.support.gen2_managed import call, create, route, serve_managed
@@ -106,3 +113,82 @@ def test_signed_managed_action_inspection_retains_live_authority_and_never_write
         destination = tmp_path_factory.getbasetemp() / "managed-action-wire.json"
         with destination.open("x", encoding="utf-8") as output:
             json.dump(capture, output, ensure_ascii=False)
+
+
+def test_nonempty_generated_browser_fork_action_wire(tmp_path, tmp_path_factory):
+    source_arg = os.environ.get("SQUASH_SYNTHETIC_BROWSER_ACTION_SOURCE")
+    if not source_arg:
+        pytest.skip("Supply the disposable generated Q/Main browser test output")
+    source = Path(source_arg).resolve(strict=True)
+    assert source.name == "managed"
+    assert source.parent.name.startswith("test_managed_admin_browser_qua")
+    catalogue = source / "catalogue.sqlite"
+    assert catalogue.is_file() and not catalogue.is_symlink()
+    assert not catalogue.with_name("catalogue.sqlite-wal").exists()
+    with closing(sqlite3.connect(catalogue.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+        ((name, profile, storage, state, run, primary),) = db.execute(
+            "SELECT display_name,package_key,storage_id,state,run_id,branch_id FROM managed_run"
+        ).fetchall()
+    assert (name, profile, state) == ("Browser generated tour", "synthetic-w52-w4-v1", "ready")
+    assert re.fullmatch(r"[0-9a-f]{32}", storage)
+    relative = Path("runs") / storage / "career.sqlite"
+    source_db = source / relative
+    assert source_db.is_file() and source_db == source_db.resolve(strict=True)
+    assert not source_db.with_name("career.sqlite-wal").exists()
+    source_before = (_durable_bytes(catalogue), _durable_bytes(source_db))
+
+    # The local server sees only physically copied files, never source links,
+    # SHM/WAL sidecars, or user data. The source path is not passed to it.
+    root = tmp_path / "disposable-managed-action-copy"
+    copy = root / relative
+    copy.parent.mkdir(parents=True)
+    shutil.copy2(catalogue, root / "catalogue.sqlite")
+    shutil.copy2(source_db, copy)
+    assert (root / "catalogue.sqlite").stat().st_ino != catalogue.stat().st_ino
+    assert copy.stat().st_ino != source_db.stat().st_ino
+    before = (_durable_bytes(root / "catalogue.sqlite"), _durable_bytes(copy))
+    assert before == source_before
+
+    def raw(response):
+        return {"body": response.text, "snapshot": response.headers[SNAPSHOT]}
+
+    capture = {}
+    expected_edition = "synthetic-neutral-w52"
+    with serve_managed(root) as (client, _, _):
+        directory = call(client, "GET", f"/admin/gen2/runs/{run}/branches", 200).json()
+        assert directory["run_id"] == run and directory["primary_branch_id"] == primary
+        (fork,) = [row for row in directory["branches"] if row["branch_id"] != primary]
+        assert fork["parent_branch_id"] == primary and fork["from_revision_id"]
+        for branch in directory["branches"]:
+            is_primary = branch["branch_id"] == primary
+            url = route({"run_id": run, "branch_id": branch["branch_id"]}, "calendar-tour")
+            full = call(client, "GET", url, 200)
+            compact = call(client, "GET", url + "/action-inspection", 200)
+            view, tournament = _assert_wire_parity(full, compact)
+            assert view["saved"] and view["saved_head_revision_id"] == branch["saved_head_revision_id"]
+            assert view["branch_id"] == branch["branch_id"]
+            assert view.get("sporting_branch_id", primary) == primary
+            assert ("sporting_branch_id" in view) is not is_primary
+            (edition,) = tournament["editions"]
+            assert edition["edition"]["edition_id"] == expected_edition and edition["draw"]["main"]["slots"]
+            # This exact browser fixture ends on a primary restored to W4
+            # plus the live W4 Fork. Published W5 is retained in Saved history,
+            # not a completed Edition in either of these selected positions.
+            assert tournament["week"]["week"] == 4
+            assert expected_edition not in view["edition_evidence"]
+            assert view["next_slot"]["matches"]
+            if is_primary:
+                lineage = call(client, "GET", url + "/saved-revisions", 200).json()
+                (head,) = [entry for entry in lineage["saved_revisions"] if entry["is_branch_head"]]
+                assert head["kind"] == "branch_restore_saved_revision"
+                previous = call(client, "GET", url + "/saved-revisions/" + head["parent_revision_id"], 200).json()
+                assert previous["week"]["week"] == 5 and not previous["is_branch_head"]
+            capture["primary" if is_primary else "fork"] = {
+                "scope": {"run": run, "branch": branch["branch_id"]}, "full": raw(full), "action": raw(compact),
+            }
+        assert capture["primary"]["action"]["snapshot"] != capture["fork"]["action"]["snapshot"]
+    assert (_durable_bytes(root / "catalogue.sqlite"), _durable_bytes(copy)) == before
+    assert (_durable_bytes(catalogue), _durable_bytes(source_db)) == source_before
+    destination = tmp_path_factory.getbasetemp() / "managed-action-nonempty-wire.json"
+    with destination.open("x", encoding="utf-8") as output:
+        json.dump(capture, output, ensure_ascii=False)

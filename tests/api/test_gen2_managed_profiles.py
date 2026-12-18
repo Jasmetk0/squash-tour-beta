@@ -1,5 +1,7 @@
 """Existing approved geometry adapted through a versioned local profile."""
 
+import json
+import os
 from pathlib import Path
 
 from tests.support.gen2_http import run_cli, save_request
@@ -64,6 +66,26 @@ def test_preserves_previous_admission_hash_and_plays_second_managed_draw(tmp_pat
         _save(client, url)
         _operate(client, url, "w5", "transition")
         published = _save(client, url)
+        if os.environ.get("SQUASH_CAPTURE_SYNTHETIC_PUBLISHED_ACTION_WIRE") == "1":
+            # This optional witness uses only the career created above, never
+            # an externally supplied database or a published real career.
+            full = call(client, "GET", url, 200)
+            action = call(client, "GET", url + "/action-inspection", 200)
+            assert full.json() == published
+            assert action.headers[SNAPSHOT] == full.headers[SNAPSHOT]
+            raw = action.json()
+            for key in ("edition_evidence", "next_slot", "saved_head_revision_id",
+                        "tour_fingerprint", "checkpoint_fingerprint"):
+                assert raw[key] == published[key]
+            evidence_capture = {
+                "edition": edition,
+                "full": full.text,
+                "action": action.text,
+            }
+            destination = tmp_path / "managed-action-published-wire.json"
+            with destination.open("x", encoding="utf-8") as handle:
+                destination.chmod(0o600)
+                json.dump(evidence_capture, handle, ensure_ascii=False)
         evidence = published["edition_evidence"][edition]
         assert len(evidence["matches"]) == 6 and len(evidence["results"]) == 7
         assert all(m["rally_count"] > 0 for m in evidence["matches"])

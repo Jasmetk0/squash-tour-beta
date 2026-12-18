@@ -5,6 +5,7 @@ import {tourWeekOffset} from './nativeTourCalendar'
 const schema = 'gen2_calendar_tour_action_inspection.v1' as const
 const fullOnly = ['rankings', 'receipts', 'transitions'] as const
 const owns = (value: object, key: PropertyKey) => Object.prototype.hasOwnProperty.call(value, key)
+const nonblank = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0
 const integer = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value)
 const strings = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every(item => typeof item === 'string' && item.length > 0)
@@ -15,6 +16,19 @@ type Calendar = TourWeek['calendar']
 // remain in raw evidence and are not treated as verified history by this decoder.
 type CurrentRanking = Pick<TourRanking, 'week' | 'policy'> & {
   rows: Pick<TourRanking['rows'][number], 'rank' | 'player_id' | 'points'>[]
+}
+
+type RosterPlayer = {player_id: string; name: string; status: 'active' | 'retired'}
+type SlotKind = 'player' | 'qualifier_placeholder' | 'lucky_loser_placeholder' | 'bye'
+type MainSlot = {slot_index: number; entrant_kind: SlotKind; player_id: string | null; placeholder_id: string | null}
+type EditionSchedule =
+  | {kind: 'same-week'; qualification: readonly number[]; main: readonly number[]}
+  | {kind: 'run-positions'; qualification: readonly RoundPosition[]; main: readonly RoundPosition[]}
+type RoundPosition = {week: TourWeek; slot: number}
+type EditionPosition = {
+  edition: {edition_id: string; name: string}
+  draw: null | {kind: 'group'; main?: never} | {kind: 'knockout'; main: {slots: readonly MainSlot[]}}
+  schedule: EditionSchedule | null
 }
 
 type ActionSource = {
@@ -34,7 +48,10 @@ type ActionSource = {
 export type ManagedActionInspection = ActionSource & (
   | {ready: false; saved: false; canInitialize: boolean; checkpointFingerprint: string | null}
   | {ready: true; saved: boolean; canInitialize: false; checkpointFingerprint: string; tourFingerprint: string;
-      week: TourWeek; currentRanking: CurrentRanking}
+      week: TourWeek; currentRanking: CurrentRanking; authority: {
+        run_id: string; branch_id: string; saved_head_revision_id: string; saved: boolean
+        players: readonly RosterPlayer[]; state: {week: TourWeek; editions: readonly EditionPosition[]}
+      }}
 )
 
 function readCalendar(value: unknown): Calendar {
@@ -58,6 +75,132 @@ function readWeek(value: unknown): TourWeek {
   const week = {calendar: readCalendar(value.calendar), season_index: value.season_index, week: value.week}
   if (!tourWeekOffset(week, 0)) throw invalid()
   return week
+}
+
+function sameCalendar(a: Calendar, b: Calendar) {
+  return sameClockBasis(a, b) && a.season_count === b.season_count
+}
+
+function readRoster(value: unknown): readonly RosterPlayer[] {
+  if (!Array.isArray(value)) throw invalid()
+  const seen = new Set<string>()
+  return value.map((row: unknown) => {
+    if (!record(row) || !nonblank(row.player_id) || !nonblank(row.name)
+      || (row.status !== 'active' && row.status !== 'retired') || seen.has(row.player_id)) throw invalid()
+    seen.add(row.player_id)
+    return {player_id: row.player_id, name: row.name, status: row.status}
+  })
+}
+
+function readMainSlot(raw: unknown, index: number): MainSlot {
+  if (!record(raw) || raw.slot_index !== index + 1) throw invalid()
+  const {entrant_kind, player_id, placeholder_id} = raw
+  switch (entrant_kind) {
+    case 'player':
+      if (!nonblank(player_id) || placeholder_id !== null) throw invalid()
+      return {slot_index: index + 1, entrant_kind, player_id, placeholder_id}
+    case 'qualifier_placeholder':
+    case 'lucky_loser_placeholder':
+      // Native authority uses Q/LL prefixes; do not infer reserve policy or
+      // assign a player to a currently unfilled placeholder.
+      if (player_id !== null || !nonblank(placeholder_id)
+        || !placeholder_id.startsWith(entrant_kind === 'qualifier_placeholder' ? 'Q' : 'LL')) throw invalid()
+      return {slot_index: index + 1, entrant_kind, player_id, placeholder_id}
+    case 'bye':
+      if (player_id !== null || placeholder_id !== null) throw invalid()
+      return {slot_index: index + 1, entrant_kind, player_id, placeholder_id}
+    default: throw invalid()
+  }
+}
+
+function ownedEdition(value: Record<string, unknown>, source: ActionSource, edition: string) {
+  return value.run_id === source.run && value.branch_id === source.sportingBranch && value.event_id === edition
+}
+
+function readDraw(value: unknown, source: ActionSource, edition: string): EditionPosition['draw'] {
+  if (value === null) return null
+  if (!record(value)) throw invalid()
+  if (value.schema_version === 'native_group_draw.v1') {
+    // Group topology is not a physical Main bracket for Post-Draw review.
+    if (owns(value, 'main') || !record(value.format) || value.format.schema_version !== 'tournament_format_authority.v1'
+      || !ownedEdition(value.format, source, edition) || !record(value.topology)
+      || value.topology.schema_version !== 'tournament_topology_authority.v1'
+      || !ownedEdition(value.topology, source, edition) || !record(value.schedule)
+      || value.schedule.schema_version !== 'tournament_group_match_schedule_authority.v1'
+      || !ownedEdition(value.schedule, source, edition)) throw invalid()
+    return {kind: 'group'}
+  }
+  if ((value.schema_version !== 'tournament_draw_authority.v1' && value.schema_version !== 'tournament_draw_authority.v2')
+    || !ownedEdition(value, source, edition) || !record(value.main) || value.main.draw_type !== 'main'
+    || !Array.isArray(value.main.slots) || !integer(value.main.bracket_size)
+    || value.main.bracket_size < 2 || value.main.slots.length !== value.main.bracket_size) throw invalid()
+  const slots = value.main.slots.map(readMainSlot)
+  const occupants = new Set<string>()
+  const placeholders = new Set<string>()
+  for (const slot of slots) {
+    for (const [id, seen] of [[slot.player_id, occupants], [slot.placeholder_id, placeholders]] as const) {
+      if (id === null) continue
+      if (seen.has(id)) throw invalid()
+      seen.add(id)
+    }
+  }
+  return {kind: 'knockout', main: {slots}}
+}
+
+function readEditionSchedule(value: unknown, calendar: Calendar): EditionSchedule | null {
+  if (value === undefined || value === null) return null
+  if (!record(value) || !identity(value.saved_revision_id) || !record(value.schedule)) throw invalid()
+  const {schema_version, schedule} = value
+  if (schema_version !== 'native_canonical_draw_binding.v1' && schema_version !== 'native_canonical_draw_binding.v2'
+    && schema_version !== 'native_canonical_draw_binding.v3' && schema_version !== 'native_canonical_draw_binding.v4'
+    && schema_version !== 'native_canonical_draw_binding.v5') throw invalid()
+  const bindingCalendar = readCalendar(value.calendar)
+  if (!sameClockBasis(bindingCalendar, calendar) || bindingCalendar.season_count > calendar.season_count
+    || !Array.isArray(schedule.qualification) || !Array.isArray(schedule.main) || !schedule.main.length) throw invalid()
+  if (schema_version === 'native_canonical_draw_binding.v4') {
+    if (schedule.schema_version !== 'knockout_run_round_schedule.v1'
+      || !sameCalendar(readCalendar(schedule.calendar), bindingCalendar)) throw invalid()
+    let previous: RoundPosition | undefined
+    const positions = (rows: unknown[]): RoundPosition[] => rows.map(raw => {
+      if (!record(raw) || !integer(raw.slot) || raw.slot < 1) throw invalid()
+      const week = readWeek(raw.week)
+      if (!sameCalendar(week.calendar, bindingCalendar)
+        || (previous && (week.season_index !== previous.week.season_index || week.week < previous.week.week
+          || (week.week === previous.week.week && raw.slot <= previous.slot)))) throw invalid()
+      previous = {week, slot: raw.slot}
+      return previous
+    })
+    return {kind: 'run-positions', qualification: positions(schedule.qualification), main: positions(schedule.main)}
+  }
+  const mainOnly = schedule.schema_version === 'native_canonical_round_schedule.v2'
+  if ((!mainOnly && schedule.schema_version !== 'native_canonical_round_schedule.v1')
+    || (mainOnly && schema_version !== 'native_canonical_draw_binding.v1')
+    || mainOnly !== (schedule.qualification.length === 0)) throw invalid()
+  let previousSlot = 0
+  const slots = (rows: unknown[]): number[] => rows.map(slot => {
+    if (!integer(slot) || slot <= previousSlot) throw invalid()
+    previousSlot = slot
+    return slot
+  })
+  return {kind: 'same-week', qualification: slots(schedule.qualification), main: slots(schedule.main)}
+}
+
+function readEditions(value: unknown, source: ActionSource, calendar: Calendar): readonly EditionPosition[] {
+  if (!Array.isArray(value)) throw invalid()
+  const seen = new Set<string>()
+  return value.map((row: unknown) => {
+    if (!record(row) || !record(row.edition) || !nonblank(row.edition.edition_id)
+      || row.edition.edition_id.length < 3 || row.edition.edition_id.length > 80
+      || !nonblank(row.edition.name) || seen.has(row.edition.edition_id)
+      || (row.edition.schema_version !== 'calendar_tournament_edition.v1'
+        && row.edition.schema_version !== 'calendar_tournament_edition.v2'
+        && row.edition.schema_version !== 'calendar_tournament_edition.v3'
+        && row.edition.schema_version !== 'calendar_tournament_edition.v4')) throw invalid()
+    const edition_id = row.edition.edition_id
+    seen.add(edition_id)
+    return {edition: {edition_id, name: row.edition.name}, draw: readDraw(row.draw, source, edition_id),
+      schedule: readEditionSchedule(row.canonical_binding, calendar)}
+  })
 }
 
 function readCurrentRanking(value: unknown, source: ActionSource, week: TourWeek): CurrentRanking {
@@ -112,6 +255,7 @@ export function decodeManagedActionInspection(payload: unknown, snapshot: unknow
     transitionBlockers: payload.transition_blockers, seasonTransitionBlockers: payload.season_transition_blockers,
     payload}
   const calendar = readCalendar(payload.run_calendar)
+  const players = readRoster(payload.players)
   const state = payload.action_state
   const checkpointFingerprint = payload.checkpoint_fingerprint
   if (state === null && payload.current_ranking === null && payload.tour_fingerprint === null && !payload.saved
@@ -123,9 +267,11 @@ export function decodeManagedActionInspection(payload: unknown, snapshot: unknow
   if (!record(state) || owns(state, 'schema_version') || fullOnly.some(key => owns(state, key))
     || state.run_id !== source.run || state.branch_id !== source.sportingBranch
     || !digest(checkpointFingerprint) || state.checkpoint_fingerprint !== checkpointFingerprint
-    || !digest(payload.tour_fingerprint) || payload.can_initialize || !Array.isArray(state.editions)) throw invalid()
+    || !digest(payload.tour_fingerprint) || payload.can_initialize) throw invalid()
   const week = readWeek(state.week)
-  if (!sameClockBasis(week.calendar, calendar) || week.calendar.season_count !== calendar.season_count) throw invalid()
+  if (!sameCalendar(week.calendar, calendar)) throw invalid()
   return {...source, ready: true, saved: payload.saved, canInitialize: false, checkpointFingerprint,
-    tourFingerprint: payload.tour_fingerprint, week, currentRanking: readCurrentRanking(payload.current_ranking, source, week)}
+    tourFingerprint: payload.tour_fingerprint, week, currentRanking: readCurrentRanking(payload.current_ranking, source, week),
+    authority: {run_id: source.run, branch_id: source.branch, saved_head_revision_id: source.savedHead, saved: payload.saved,
+      players, state: {week, editions: readEditions(state.editions, source, calendar)}}}
 }

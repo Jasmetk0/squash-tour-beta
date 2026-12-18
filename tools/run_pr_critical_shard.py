@@ -10,6 +10,11 @@ from pathlib import Path
 
 import pytest
 
+if __package__:
+    from .verify_critical_matrix import ordered_node_digest
+else:
+    from verify_critical_matrix import ordered_node_digest
+
 
 # Rounded observed module durations from backend jobs 146058675235 and
 # 146377302314. Estimates affect balance only, never selection or coverage.
@@ -143,6 +148,11 @@ class CriticalPartition:
         self.measured = measured
         self.selection_size = None
         self.partition_counts: list[int] = []
+        self.partition_node_sha256: list[str] = []
+        self.expected_plan = None
+
+    def require_collection_plan(self, counts, digests):
+        self.expected_plan = (tuple(counts), tuple(digests))
 
     @pytest.hookimpl(tryfirst=True)
     def pytest_collection_finish(self, session: pytest.Session) -> None:
@@ -155,6 +165,17 @@ class CriticalPartition:
             raise RuntimeError("The partition plan does not cover the critical selection")
         self.selection_size = len(session.items)
         self.partition_counts = totals
+        # Derive the exact ordered plan from all collected IDs, before deselection.
+        owner = {module: index for index, group in enumerate(allocation) for module in group}
+        ordered = [[] for _ in allocation]
+        for item in session.items:
+            node_id = item.nodeid
+            ordered[owner[node_id.split("::", 1)[0]]].append(node_id)
+        self.partition_node_sha256 = [ordered_node_digest(nodes) for nodes in ordered]
+        if self.expected_plan is not None and (
+            tuple(totals), tuple(self.partition_node_sha256)
+        ) != self.expected_plan:
+            raise ValueError("Partition plan differs from verified collection reference before test execution")
         print(f"Critical selection: {self.selection_size}; partition counts: {json.dumps(totals)}")
         if not self.audit:
             apply_partition(session, allocation[self.partition])

@@ -1,5 +1,6 @@
 """Reviewed Finals component evidence; synthetic Race inputs, real MatchEngine games."""
 from collections import Counter
+from dataclasses import replace
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -16,7 +17,7 @@ from beta_engine.domain.finals import (
     WorldTourFinalsRaceResult,
     calculate_world_tour_finals_race,
 )
-from beta_engine.domain.matches import MatchContext, MatchEngine, MatchParticipantContext
+from beta_engine.domain.matches import MatchContext, MatchEngine, MatchParticipantContext, RetirementRule
 from beta_engine.domain.rankings.official import RankingWeek
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.calendar_groups import NativeGroupDraw
@@ -261,6 +262,11 @@ def test_unresolved_abnormal_ranking_is_not_silently_awarded(initial, played):
 
 def test_wrong_or_incomplete_match_evidence_is_rejected(initial, played):
     group, advance, knockout = played
+    stale = replace(advance, standings=advance.standings.model_copy(
+        update={"group_match_schedule_fingerprint": fp("another schedule")},
+    ))
+    with pytest.raises(ValueError, match="exact frozen group schedule"):
+        initial.preview_normal_point_components(advancement=stale, knockout_results=knockout)
     with pytest.raises(ValueError, match="one result per frozen group"):
         initial.advance_from_group_results(results=group[:-1], command_id="advance")
     with pytest.raises(ValueError, match="genuine played evidence"):
@@ -273,3 +279,24 @@ def test_wrong_or_incomplete_match_evidence_is_rejected(initial, played):
         initial.preview_normal_point_components(advancement=advance, knockout_results=(
             *knockout[:-1], knockout[-1].model_copy(update={"best_of":3}),
         ))
+
+def test_played_retirement_preserves_table_but_blocks_reference_ranking(initial, played):
+    group, _, knockout = played
+    first = group[0]
+    players = [_player(player_id=p, base=max(40, 98-int(p[1:])*4))
+               for p in (first.player_a_id, first.player_b_id)]
+    context = MatchContext(
+        match_id=first.match_id, player_a=MatchParticipantContext(player=players[0]),
+        player_b=MatchParticipantContext(player=players[1]), best_of=3,
+        retirement_rule=RetirementRule(
+            enabled=True, retired_player_id=first.loser_player_id,
+            trigger="EXPLICIT_SET_START", set_number=2,
+        ),
+    )
+    retired = MatchEngine(rng=DeterministicRng(int(fp(first.match_id)[:8], 16))).simulate(context)
+    assert retired.rally_log.events and retired.winner_player_id == first.winner_player_id
+    advance = initial.advance_from_group_results(results=(retired, *group[1:]), command_id="ret-advance")
+    receipt = next(r for r in advance.standings.source_results if r.match_id == first.match_id)
+    assert receipt.result_kind == "retirement" and not receipt.games
+    with pytest.raises(ValueError, match="abnormal group ranking"):
+        initial.preview_normal_point_components(advancement=advance, knockout_results=knockout)

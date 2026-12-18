@@ -32,6 +32,7 @@ from beta_engine.domain.tournaments.opening_main import REGULAR_SCOPE, regular_c
 from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecisionEvidence
 from beta_engine.experiment_gen2 import fax_finals_notice, fax_regular_entry as entry
 from beta_engine.experiment_gen2.fax_finals_draw import capture
+from beta_engine.experiment_gen2.fax_finals_draw_models import stage_draw_models
 from beta_engine.experiment_gen2.fax_regular_draw import _notice, _qualified
 from beta_engine.experiment_gen2.fax_second_preview import boundary_work, race_preview, reviewed_calendar
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
@@ -461,6 +462,13 @@ def test_finals_selection_and_sqlite_capture_have_distinct_s2_authorities(pair):
     qualification = config, snapshot, selection, selected
     data = capture(qualification, 231, plan)
     assert capture(qualification, 231, plan) == data
+    models = stage_draw_models(qualification, 231, plan)
+    for table, proposed in models.items():
+        row, = data[table]
+        assert proposed.model_dump_json() == row["payload_json"]
+        assert proposed.fingerprint == row[
+            "field_fingerprint" if table == "entry_fields" else "authority_fingerprint"
+        ]
     for table in ("finals_race_configurations", "finals_race_snapshots", "finals_participant_snapshots"):
         row, = data[table]
         assert row["target_season_index"] == 1
@@ -473,6 +481,8 @@ def test_finals_selection_and_sqlite_capture_have_distinct_s2_authorities(pair):
     assert inputs["finals_participant_selection_fingerprint"] == selected.fingerprint
     with pytest.raises(ValueError, match="Foreign"):
         capture(qualification, 231, FaxReferenceFinalsPlan.model_validate(fax_finals_plan()))
+    with pytest.raises(ValueError, match="Foreign"):
+        stage_draw_models(qualification, 231, FaxReferenceFinalsPlan.model_validate(fax_finals_plan()))
     with pytest.raises(ValueError, match="Unreviewed"):
         capture(qualification, 231, plan.model_copy(update={"race_best_n": 12}))
     with pytest.raises(ValueError, match="Foreign"):
@@ -481,4 +491,93 @@ def test_finals_selection_and_sqlite_capture_have_distinct_s2_authorities(pair):
         select_world_tour_finals_participants(
             configuration=selection, race_snapshot=snapshot,
             direct_entry_winners=((S1 + "003", "p9"), (S1 + "004", "p8")),
+        )
+
+
+def _compact_finals_qualification(pair, plan, season):
+    from beta_engine.domain.finals import (
+        WorldTourFinalsRaceConfiguration, WorldTourFinalsRaceInput,
+        calculate_world_tour_finals_race,
+    )
+
+    common = dict(
+        **SCOPE, target_season_index=season, finals_event_id=plan.finals_event_id,
+        calendar_content_fingerprint="c" * 64, adopted_by_command_id="approved-sélection",
+    )
+    players = tuple(
+        WorldTourFinalsRacePlayer(player_id=f"p{i}", tie_break_token=f"p{i}")
+        for i in range(10)
+    )
+    events = pair.first if season == 0 else pair.second
+    winners = tuple(zip(plan.direct_entry_event_ids, ("p9", "p8"), strict=True))
+    results = tuple(WorldTourFinalsRaceResult(
+        **SCOPE, edition_id=eid, event_id=eid, player_id=pid,
+        completed_week=RankingWeek(season_index=season, week=events[eid].season_week),
+        race_points=events[eid].ranking_points_table["champion"],
+        source_award_fingerprint=canonical_hash(eid),
+    ) for eid, pid in winners)
+    config = WorldTourFinalsRaceConfiguration(
+        **common, eligible_categories=tuple(plan.eligible_categories), best_n=plan.race_best_n,
+        cutoff_week=RankingWeek(season_index=season, week=plan.cutoff_week),
+        cutoff_official_ranking_fingerprint="a" * 64,
+        cutoff_transition_fingerprint="b" * 64,
+    )
+    race = calculate_world_tour_finals_race(WorldTourFinalsRaceInput(
+        **SCOPE, target_season_index=season, cutoff_week=config.cutoff_week,
+        cutoff_official_ranking_fingerprint=config.cutoff_official_ranking_fingerprint,
+        eligibility_fingerprint=config.eligibility_fingerprint, policy_id=config.policy_id,
+        best_n=config.best_n, players=players, eligible_results=results,
+    ))
+    field = WorldTourFinalsParticipantSelectionConfiguration(
+        **common, participant_capacity=plan.capacity,
+        direct_entry_event_ids=tuple(plan.direct_entry_event_ids),
+        race_snapshot_fingerprint=race.fingerprint,
+    )
+    return config, race, field, select_world_tour_finals_participants(
+        configuration=field, race_snapshot=race, direct_entry_winners=winners,
+    )
+
+
+@pytest.mark.parametrize("season", [0, 1])
+def test_opt_in_initial_finals_component_matches_sql_bytes_and_restore_validator(pair, season):
+    from beta_engine.experiment_gen2.fax_finals_saved_proposal import (
+        propose_saved_initial_finals_component,
+    )
+    from beta_engine.experiment_gen2.ledger import u_text
+    from beta_engine.infrastructure.db.simulation_slot_state import (
+        COMPONENT_KEY, load_saved_simulation_slot_component,
+    )
+
+    plan = (
+        FaxReferenceFinalsPlan.model_validate(fax_finals_plan()) if season == 0 else
+        SecondSeasonFinals.model_validate(pair.second[S2 + "FINALS"].event_level_overrides[FINALS_KEY])
+    )
+    qualification = _compact_finals_qualification(pair, plan, season)
+    config, race, field, selected = qualification
+    hashes = []
+    for seed in (231, 742):
+        sql = capture(qualification, seed, plan)
+        proposed = propose_saved_initial_finals_component(qualification, seed, plan)
+        assert proposed == sql
+        assert u_text(proposed) == u_text(sql)
+        payload = {"content": {COMPONENT_KEY: proposed}}
+        assert load_saved_simulation_slot_component(payload, **SCOPE) == proposed
+        with pytest.raises(ValueError, match="scope mismatch"):
+            load_saved_simulation_slot_component(payload, **{**SCOPE, "branch_id": "foreign"})
+        hashes.append(sql["fingerprint"])
+    assert len(set(hashes)) == 2
+
+    with pytest.raises(ValueError, match="Unreviewed"):
+        propose_saved_initial_finals_component(qualification, 231, plan.model_copy(update={"race_best_n": 12}))
+    with pytest.raises(ValueError, match="Foreign|configuration"):
+        propose_saved_initial_finals_component(
+            (config, race.model_copy(update={"branch_id": "other"}), field, selected), 231, plan,
+        )
+    with pytest.raises(ValueError, match="schema_version"):
+        propose_saved_initial_finals_component(
+            (config, race, field, selected.model_copy(update={"schema_version": "unknown.v9"})), 231, plan,
+        )
+    with pytest.raises(ValueError, match="does not match stored configuration"):
+        propose_saved_initial_finals_component(
+            (config, race, field, selected.model_copy(update={"configuration_fingerprint": "d" * 64})), 231, plan,
         )

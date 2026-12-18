@@ -8,11 +8,8 @@ from beta_engine.application.pre_alpha_fax_reference_finals import (
 )
 from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.experiment_gen2.fax_finals_draw_models import PLAN
 from beta_engine.experiment_gen2.fax_regular_sources import sources
-
-
-# Reviewed #2084 test input only. PLATINUM 080 remains unsupported.
-PLAN = "db6a815b8aea0c8e5d5e1e9f76a94b7f90c5d70e04bb90cd93cfeb5fc4880a8b"
 
 
 def planned(rt):

@@ -17,7 +17,7 @@ import {
 } from './ManagedCalendarPlan'
 import { ManagedManualCareer } from './ManagedManualCareer'
 import { ManagedTourCareer } from './ManagedTourCareer'
-import { managedViewerEntryPage } from './ManagedViewerEntries'
+import { managedViewerEntryPage } from './managedViewerRoute'
 import { useManagedOperation } from './managedOperation'
 import {clearPendingManagedCreation, readPendingManagedCreation, storePendingManagedCreation} from './managedCreationRecovery'
 

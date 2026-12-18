@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
 import {launch} from './phase6-chrome.mjs'
 
 const [active, restarted, run, anchor, opening] = process.argv.slice(2)
@@ -6,6 +7,11 @@ for (const origin of [active,restarted]) assert.match(origin ?? '', /^http:\/\/1
 for (const value of [run,anchor,opening]) assert.match(value ?? '', /^[A-Za-z0-9_-]{1,128}$/)
 assert.notEqual(active,restarted)
 const origins = new Set([active,restarted])
+const manifestText = await readFile(new URL('../dist/.vite/manifest.json', import.meta.url),'utf8').catch(error => {
+  if (error.code !== 'ENOENT') throw error
+  return null
+})
+const manifest = manifestText === null ? null : JSON.parse(manifestText)
 const path = `/viewer/gen2/runs/${run}`
 const query = `?view=ranking-history&revision_id=${anchor}`
 const requests = new Map(), extra = new Map(), received = new Map()
@@ -61,6 +67,14 @@ try {
   assert.equal(await expr(() => new URLSearchParams(location.search).get('revision_id')), anchor)
   await browser.until('restart GET without stale header', () => observed(restarted,null,200), 5000)
   assert.ok([...requests.values()].every(request => request.method === 'GET'))
+  if (manifest) {
+    const files = new Set([...requests.values()].map(request => new URL(request.url).pathname))
+    const stock = manifest['src/App.tsx']?.file
+    const viewer = manifest['src/pages/gen2/ManagedViewerEntries.tsx']?.file
+    assert.ok(stock && viewer && stock !== viewer, 'Expected distinct lazy entry files in the manifest')
+    assert.ok(files.has('/' + viewer), 'Direct Viewer did not request its verified bundle')
+    assert.ok(!files.has('/' + stock), 'Direct Viewer unexpectedly requested the stock App')
+  }
   console.log(JSON.stringify({canonicalOlder:true,restart:true,writes:0}))
 } finally {
   await browser.close()

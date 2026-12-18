@@ -72,7 +72,6 @@ import { RunDiagnosticsPage } from './pages/RunDiagnosticsPage'
 import { RunPage } from './pages/RunPage'
 import { RunCreatePage } from './pages/RunCreatePage'
 import { ManagedGen2CatalogPage, ManagedGen2CareerPage } from './pages/gen2/ManagedGen2Pages'
-import { ManagedViewerEntryPage } from './pages/gen2/ManagedViewerEntries'
 import { RunSimulationPage } from './pages/RunSimulationPage'
 import { AdminRankingCandidatesPage } from './pages/AdminRankingCandidatesPage'
 import { AdminRunBranchesPage } from './pages/AdminRunBranchesPage'
@@ -139,7 +138,6 @@ function LegacyWorldRedirect(): JSX.Element {
 export default function App(): JSX.Element {
   return (
     <Routes>
-      <Route path="/viewer/gen2/runs/:nativeViewerRunId" element={<ManagedViewerEntryPage />} />
       <Route path="/" element={<Layout />}>
         <Route index element={<Navigate to="/admin" replace />} />
 

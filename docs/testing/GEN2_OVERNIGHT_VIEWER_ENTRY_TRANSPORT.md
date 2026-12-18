@@ -169,3 +169,63 @@ PYTHONPATH=src:. python -m pytest -q -o addopts= \
   tests/api/test_gen2_managed_viewer_history_guard.py tests/api/test_gen2_managed_entry_history_guard.py
 (cd web && npm exec vitest -- run src/pages/gen2/ManagedViewerEntries.test.tsx --maxWorkers=1)
 ```
+
+## Managed Viewer bootstrap isolation
+
+The existing exact Managed Viewer path moves from the stock `App` routes to
+one lazy sibling of the existing stock wildcard in the same browser router.
+Paths outside that exact shape still use the original `App` layout and its
+redirects, including nested stock Viewer and legacy Admin URLs. There is no
+pathname sniffing, change to which HTML the servers provide, alternative
+static asset mount, or change to the Viewer/Managed/stock authority. The
+root StrictMode/QueryClient provider and shared CSS are unchanged; the
+Viewer retains its own LanguageProvider. The catalogue imports only a
+route string from the small route module, not a component from the Viewer.
+
+Acceptance, in a free local execution slot, from the exact candidate:
+
+```sh
+(cd web && npm run build -- --manifest)
+node web/scripts/check-managed-viewer-build-graph.mjs web/dist/.vite/manifest.json
+(cd web && npm exec vitest -- run src/browserRoutes.test.tsx src/App.runtimeSmoke.test.tsx --maxWorkers=1)
+PYTHONPATH=src:. SQUASH_MANAGED_BROWSER=1 CHROME_BIN=/path/to/chromium \
+  python -m pytest -q -o addopts= tests/api/test_gen2_managed_viewer_entries.py \
+    -k 'only_reads_saved or chromium_viewer_catalog_link'
+```
+
+The Vite manifest check walks the production entry's static dependency
+graph, the two distinct lazy entries, the Viewer's static dependency graph,
+and verifies shared CSS is still an initial asset. When that same manifest
+is present, the direct-entry Chromium fixture checks actual asset requests:
+the Viewer chunk must load and the stock App must not. The catalogue-to-Viewer
+fixture separately starts on the normal Managed Admin page, follows its link
+through the same router, and exercises historical private-authority guards.
+The focused route tests cover trailing slash/deep/sibling paths, legacy
+fallback ownership, query/fragment retention and in-app navigation. The
+build graph and browser checks, not source structure alone, are the acceptance
+for this boot change. No bundle-size or latency improvement is claimed until
+measured on that exact build.
+
+### Exact Linux build and runtime evidence (01:33 Prague)
+
+Source `9de4bc83b6dbc60504c612b955d6e38b3a1f3ce1` (tree `11b0a409ac0b7769f679319bc3a6f8dc581059ee`) passed locked production
+tsc/Vite with manifest, **25 focused Vitest cases** (11.82 s), and **two
+real Chromium plus SQLite/HTTP cases** (61.97 s). The maintained stock
+router smoke still runs. Chrome directly loaded the signed Managed Viewer,
+opened a canonical rank page across the verified continuation, and never
+requested the stock App chunk. Starting at the Managed catalogue and
+following its actual Viewer link worked too. No browser writes or changed
+read authority.
+
+Vite's exact set of required JavaScript assets for direct Managed Viewer:
+
+| Comparable builds | Raw JavaScript | Sum of Vite gzip sizes |
+|---|---:|---:|
+| Accepted monolithic boot (ca5a0767) | 3,639.80 kB | 915.51 kB |
+| Direct Managed Viewer: entry + language + Viewer | 306.51 kB | 99.61 kB |
+
+That is about 91.6% less built JS raw, 89.1% less by independently
+compressed build size. These are asset-set sizes, not an asserted network
+speedup or gzip transfer from the loopback server. Stock Admin and stock
+Viewer still load the full application chunk. The split uses separate
+requests; no stock page latency improvement is claimed.

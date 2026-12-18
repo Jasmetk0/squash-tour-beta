@@ -3,6 +3,7 @@ import {Link, useLocation, useParams, useSearchParams} from 'react-router-dom'
 
 import {record} from '../../api/gen2Managed'
 import {LanguageProvider, useLanguage} from '../../i18n/LanguageContext'
+import {managedViewerEntryPage} from './managedViewerRoute'
 
 type Selection = {revision?:string; edition?:string; offset:number; view?:'ranking'|'ranking-history'|'entry-history'|'edition-scores'; before?:string; scan?:string}
 type Position = {season_index:number; week:number; slot:number; draw_outcome: 'drawn'|'insufficient_applications'|null}
@@ -25,8 +26,6 @@ const id = /^[A-Za-z0-9_-]{1,128}$/
 const scanToken = /^[A-Za-z0-9_-]{32}$/
 const editionKey = /^[A-Za-z0-9_.-]{3,80}$/
 const integer = (value:unknown):value is number => typeof value === 'number' && Number.isSafeInteger(value)
-const viewerRoot = '/viewer/gen2/runs'
-export const managedViewerEntryPage = (run:string) => `${viewerRoot}/${encodeURIComponent(run)}`
 
 function selection(params:URLSearchParams, hash:string):Selection {
   const keys = new Set(['revision_id', 'edition_id', 'offset', 'view', 'before_revision_id'])

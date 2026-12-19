@@ -50,6 +50,7 @@ from beta_engine.experiment_gen2.native_commitment_review import (
 )
 from beta_engine.experiment_gen2.native_initial_wild_cards import (
     SyntheticInitialWildCards, ReviewedInitialMainWildCards, ReviewedInitialQualificationWildCards,
+    ReviewedInitialWildCardFieldPositions,
     initial_wild_cards, initial_qualification_wild_cards,
     remaining_reviewed_reserves,
 )
@@ -273,10 +274,10 @@ class ReviewedQualificationWildCardPortfolioEdition(ReviewedMainWildCardPortfoli
     """General binary Q sections with explicit Q WC and optional Main WC."""
 
     schema_version: Literal["native_entry_portfolio_edition.v7"]
-    reviewed_initial_main_wild_cards: ReviewedInitialMainWildCards | None = Field(
+    reviewed_initial_main_wild_cards: ReviewedInitialMainWildCards | ReviewedInitialWildCardFieldPositions | None = Field(
         default=None, exclude_if=lambda value: value is None,
     )
-    reviewed_initial_qualification_wild_cards: ReviewedInitialQualificationWildCards
+    reviewed_initial_qualification_wild_cards: ReviewedInitialQualificationWildCards | ReviewedInitialWildCardFieldPositions
 
     @property
     def initial_qualification_wild_cards(self):
@@ -284,6 +285,9 @@ class ReviewedQualificationWildCardPortfolioEdition(ReviewedMainWildCardPortfoli
 
     @model_validator(mode="after")
     def check_reviewed_qualification_wild_cards(self):
+        main = self.initial_main_wild_cards
+        if isinstance(main, ReviewedInitialWildCardFieldPositions) and main.explicitly_unavailable:
+            raise ValueError("Main WC ordinal review cannot imply a withdrawal")
         if (len(self.initial_qualification_wild_cards.nominees) > self.shape.qualification_entrants
                 or self.shape.draw_input_schema != "tournament_draw_input_authority.v3"):
             raise ValueError("Reviewed Qualification WC requires full binary Q sections and exact capacity")

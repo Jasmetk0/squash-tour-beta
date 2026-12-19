@@ -326,6 +326,7 @@ class L5Runtime(L2Runtime):
         if not runtime_l2.INCR or runtime_l2.CHECK:
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
+        self.native_fax_reference = None
         self._slot_encoding = None
         self._finals_execution = None
         self._native_writer = configured_writer(store)

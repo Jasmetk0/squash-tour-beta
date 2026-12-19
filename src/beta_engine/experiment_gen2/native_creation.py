@@ -128,6 +128,8 @@ def _read_edition(entity, clock):
             model = native_entry_portfolio.GeneralSchedulePortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.REVIEWED_WC_KIND, 6):
             model = native_entry_portfolio.ReviewedMainWildCardPortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.REVIEWED_Q_WC_KIND, 7):
+            model = native_entry_portfolio.ReviewedQualificationWildCardPortfolioEdition
         else:
             raise ValueError("Entry Portfolio needs exact versioned owned Editions")
         edition = model.model_validate_json(u_text(entity.payload))

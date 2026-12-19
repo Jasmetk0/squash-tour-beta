@@ -22,7 +22,7 @@ from beta_engine.domain.tournaments.configured_qmain import (
     CROSS_BINDING_SCHEMA, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE, PaddedConfiguredQMainGeometry,
     EXPLICIT_SCHEDULE_KEY, EXPLICIT_SCHEDULE_VERSION,
     GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry,
-    REVIEWED_MAIN_WC_OVERRIDE,
+    REVIEWED_MAIN_WC_OVERRIDE, REVIEWED_QUALIFICATION_WC_OVERRIDE,
 )
 from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at, resolve_entry_timing
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
@@ -49,8 +49,9 @@ from beta_engine.experiment_gen2.native_commitment_review import (
     reviewed_transfer,
 )
 from beta_engine.experiment_gen2.native_initial_wild_cards import (
-    SyntheticInitialWildCards, ReviewedInitialMainWildCards,
-    initial_wild_cards,
+    SyntheticInitialWildCards, ReviewedInitialMainWildCards, ReviewedInitialQualificationWildCards,
+    ReviewedInitialWildCardFieldPositions,
+    initial_wild_cards, initial_qualification_wild_cards,
     remaining_reviewed_reserves,
 )
 
@@ -60,6 +61,7 @@ CROSS_KIND = "native_entry_portfolio_edition.v3"
 EXPLICIT_KIND = "native_entry_portfolio_edition.v4"
 GENERAL_KIND = "native_entry_portfolio_edition.v5"
 REVIEWED_WC_KIND = "native_entry_portfolio_edition.v6"
+REVIEWED_Q_WC_KIND = "native_entry_portfolio_edition.v7"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -96,6 +98,10 @@ class PortfolioEdition(legacy.AutoQMainSpec):
     @property
     def initial_main_wild_cards(self):
         return self.synthetic_initial_wild_cards
+
+    @property
+    def initial_qualification_wild_cards(self):
+        return None
 
     @property
     def wild_card_slots(self):
@@ -241,7 +247,8 @@ class ReviewedMainWildCardPortfolioEdition(GeneralSchedulePortfolioEdition):
 
     @property
     def wild_card_slots(self):
-        return len(self.reviewed_initial_main_wild_cards.nominees)
+        config = self.reviewed_initial_main_wild_cards
+        return len(config.nominees) if config is not None else 0
 
     @model_validator(mode="after")
     def check_reviewed_main_wild_cards(self):
@@ -253,12 +260,47 @@ class ReviewedMainWildCardPortfolioEdition(GeneralSchedulePortfolioEdition):
 
     def source_event(self):
         base = super().source_event()
+        if not self.wild_card_slots:
+            return base
         return base.model_copy(update={
             "wild_cards": self.wild_card_slots,
             "event_level_overrides": {
                 **base.event_level_overrides, REVIEWED_MAIN_WC_OVERRIDE: self.wild_card_slots,
             },
         })
+
+
+class ReviewedQualificationWildCardPortfolioEdition(ReviewedMainWildCardPortfolioEdition):
+    """General binary Q sections with explicit Q WC and optional Main WC."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v7"]
+    reviewed_initial_main_wild_cards: ReviewedInitialMainWildCards | ReviewedInitialWildCardFieldPositions | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    reviewed_initial_qualification_wild_cards: ReviewedInitialQualificationWildCards | ReviewedInitialWildCardFieldPositions
+
+    @property
+    def initial_qualification_wild_cards(self):
+        return self.reviewed_initial_qualification_wild_cards
+
+    @model_validator(mode="after")
+    def check_reviewed_qualification_wild_cards(self):
+        main = self.initial_main_wild_cards
+        if isinstance(main, ReviewedInitialWildCardFieldPositions) and main.explicitly_unavailable:
+            raise ValueError("Main WC ordinal review cannot imply a withdrawal")
+        if (len(self.initial_qualification_wild_cards.nominees) > self.shape.qualification_entrants
+                or self.shape.draw_input_schema != "tournament_draw_input_authority.v3"):
+            raise ValueError("Reviewed Qualification WC requires full binary Q sections and exact capacity")
+        if self.forecast_policy is not None:
+            raise ValueError("Reviewed Qualification WC and Entry forecasting require separate package proofs")
+        return self
+
+    def source_event(self):
+        base = super().source_event()
+        return base.model_copy(update={"event_level_overrides": {
+            **base.event_level_overrides,
+            REVIEWED_QUALIFICATION_WC_OVERRIDE: len(self.initial_qualification_wild_cards.nominees),
+        }})
 
 
 class EntryPortfolio(native_qmain.NativeQMainPair):
@@ -611,8 +653,9 @@ class PortfolioEntryService(CalendarTourService):
         if not _complete(spec, field):
             return state.model_copy(update={"editions": others}), {
                 **result, "entry": {**info, "outcome": "insufficient_applications"}}
-        wild_cards = _resolve_reviewed_wc(rt, life, spec, field, command.command_id)
-        warnings = list(_require_available_draw(pilot, spec, _participants(field, wild_cards), others))
+        wild_cards, q_wc = _resolve_reviewed_wc(rt, life, spec, field, command.command_id)
+        participants = _participants(field, wild_cards, q_wc)
+        warnings = list(_require_available_draw(pilot, spec, participants, others))
         for other in pilot.editions:
             if other.edition_id == spec.edition_id or other.draw_week != spec.draw_week:
                 continue
@@ -621,16 +664,20 @@ class PortfolioEntryService(CalendarTourService):
             other_id = key(other.draw_week.ordinal, "draw", edition_id=other.edition_id)
             _, _, other_field = _build_field(rt, pilot, other, state, life, previous_apps, other_id)
             if _complete(other, other_field):
-                other_wc = _resolve_reviewed_wc(rt, life, other, other_field, other_id)
-                warning = _check_pair(spec, _participants(field, wild_cards), other, _participants(other_field, other_wc))
+                other_wc, other_q_wc = _resolve_reviewed_wc(rt, life, other, other_field, other_id)
+                warning = _check_pair(spec, participants, other, _participants(other_field, other_wc, other_q_wc))
                 if warning:
                     warnings.append(warning)
         if spec.availability_policy == CONCRETE_AVAILABILITY:
             info["commitment_review"] = sorted(warnings, key=lambda row: row["editions"])
-        adopted, detail = native_qmain.bind_draw(rt, spec, command, ranking, field, wild_card_authority=wild_cards)
+        adopted, detail = native_qmain.bind_draw(
+            rt, spec, command, ranking, field, wild_card_authority=wild_cards, qualification_wild_card_authority=q_wc,
+        )
         if wild_cards is not None:
             detail["initial_wild_card_authority"] = wild_cards.model_dump(mode="json")
             detail["initial_rwc_available_player_ids"] = remaining_reviewed_reserves(field, wild_cards)
+        if q_wc is not None:
+            detail["initial_qualification_wild_card_authority"] = q_wc.model_dump(mode="json")
         return state.model_copy(update={"editions": (*others, adopted)}), {
             **result, **detail, "entry": {**info, "outcome": "drawn"}}
 
@@ -717,7 +764,19 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
             evidence = {"selected_main": list(field.direct_main_player_ids),
                         "ranking": snapshot.fingerprint, "position": list(position)}
             if final:
-                new_final[eid] = {**evidence, "selected_qualification": list(field.qualification_player_ids)}
+                q_wc = spec.initial_qualification_wild_cards
+                if q_wc is None:
+                    new_final[eid] = {**evidence, "selected_qualification": list(field.qualification_player_ids)}
+                else:
+                    # Warnings at Final Commitment are provisional: the signed
+                    # Draw command resolves both WC lanes and rechecks the exact
+                    # resulting participants. Do not label reserved Q places
+                    # as ordinary direct acceptances in this earlier snapshot.
+                    direct_count = spec.shape.qualification_entrants - len(q_wc.nominees)
+                    new_final[eid] = {
+                        **evidence, "selected_qualification": list(field.qualification_player_ids[:direct_count]),
+                        "qualification_wc_allocation_pending": len(q_wc.nominees),
+                    }
             else:
                 current_cuts[eid] = evidence
 
@@ -746,20 +805,24 @@ def _complete(spec, field):
 
 
 def _resolve_reviewed_wc(rt, life, spec, field, command_id):
-    if spec.initial_main_wild_cards is None:
-        return None
-    return initial_wild_cards(
-        spec, field, command_id,
-        eligible={identity.player_id for identity, _ in legacy._eligible(rt, life, spec.source_event())},
-        owned={identity.player_id for identity in life.players},
+    if spec.initial_main_wild_cards is None and spec.initial_qualification_wild_cards is None:
+        return None, None
+    eligible = {identity.player_id for identity, _ in legacy._eligible(rt, life, spec.source_event())}
+    owned = {identity.player_id for identity in life.players}
+    main = initial_wild_cards(spec, field, command_id, eligible=eligible, owned=owned)
+    qualification = initial_qualification_wild_cards(
+        spec, field, command_id, main, eligible=eligible, owned=owned,
     )
+    return main, qualification
 
 
-def _participants(field, wild_cards=None):
+def _participants(field, wild_cards=None, qualification_wild_cards=None):
     direct = set(field.direct_main_player_ids)
-    if wild_cards is None:
-        return direct | set(field.qualification_player_ids)
-    return direct | set(wild_cards.active_wild_card_player_ids) | set(wild_cards.adjusted_qualification_player_ids)
+    if wild_cards is not None:
+        direct.update(wild_cards.active_wild_card_player_ids)
+    qualification = (qualification_wild_cards.qualification_player_ids if qualification_wild_cards is not None else
+                     wild_cards.adjusted_qualification_player_ids if wild_cards is not None else field.qualification_player_ids)
+    return direct | set(qualification)
 
 
 def _check_pair(spec, own, other, theirs):
@@ -881,6 +944,7 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     ):
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan")
 
+    wild_cards = None
     if spec.initial_main_wild_cards is not None:
         try:
             field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
@@ -896,6 +960,25 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
             raise G2IntegrityError("Portfolio Draw differs from its signed WC/RWC scope") from exc
     elif binding.draw_input.wild_card_authority_fingerprint is not None:
         raise G2IntegrityError("Portfolio Draw has no reviewed WC/RWC configuration")
+
+    if spec.initial_qualification_wild_cards is not None:
+        try:
+            field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
+            q_wc = initial_qualification_wild_cards(spec, field, command_id, wild_cards)
+            if (
+                field.fingerprint != binding.draw_input.entry_field_fingerprint
+                or q_wc.fingerprint != binding.draw_input.qualification_wild_card_authority_fingerprint
+                or q_wc.slot_count != binding.draw_input.qualification_wild_card_slot_count
+                or q_wc.active_player_ids != binding.draw_input.qualification_wild_card_player_ids
+                or q_wc.qualification_player_ids != binding.draw_input.qualification_player_ids
+                or receipt_row.result.get("initial_qualification_wild_card_authority") != q_wc.model_dump(mode="json")
+            ):
+                raise ValueError("Qualification WC authority differs")
+        except (ValueError, KeyError) as exc:
+            raise G2IntegrityError("Portfolio Draw differs from its signed Qualification WC scope") from exc
+    elif (binding.draw_input.qualification_wild_card_authority_fingerprint is not None
+          or "initial_qualification_wild_card_authority" in receipt_row.result):
+        raise G2IntegrityError("Portfolio Draw has no reviewed Qualification WC configuration")
 
 
 

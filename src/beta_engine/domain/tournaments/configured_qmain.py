@@ -39,6 +39,7 @@ GENERAL_GEOMETRY_VERSION = "native_general_knockout_geometry.v1"
 # Explicit generated proof only. No configured Q/Main package gains WC slots by default.
 SYNTHETIC_WC_OVERRIDE = "native_synthetic_initial_wild_card_slots"
 REVIEWED_MAIN_WC_OVERRIDE = "native_reviewed_initial_main_wild_card_slots"
+REVIEWED_QUALIFICATION_WC_OVERRIDE = "native_reviewed_initial_qualification_wild_card_slots"
 
 
 class ConfiguredQMainGeometry(FrozenInput):
@@ -153,12 +154,29 @@ class GeneralConfiguredQMainGeometry(ConfiguredQMainGeometry):
         return tuple(stage for stage in self._point_stages if stage.startswith("qualification_"))
 
 
+def reviewed_qualification_wild_card_slots(event):
+    """Only explicit general binary Q geometry can opt into existing Draw Input v13."""
+    if REVIEWED_QUALIFICATION_WC_OVERRIDE not in event.event_level_overrides:
+        return 0
+    slots = event.event_level_overrides[REVIEWED_QUALIFICATION_WC_OVERRIDE]
+    if (event.event_level_overrides.get(GENERAL_GEOMETRY_KEY) != GENERAL_GEOMETRY_VERSION
+            or event.template_id != CROSS_TEMPLATE
+            or type(slots) is not int or not 1 <= slots <= event.qualification_draw_size
+            or event.qualifier_spots < 1 or event.qualification_draw_size % event.qualifier_spots):
+        raise ValueError("Reviewed Qualification WC requires exact general Q capacity")
+    section = event.qualification_draw_size // event.qualifier_spots
+    if section < 2 or section & (section - 1):
+        raise ValueError("Reviewed Qualification WC requires binary Q sections in Draw Input v13")
+    return slots
+
+
 def configured_geometry_from_event(event):
     """Resolve the geometry contract from a versioned frozen source, never its size alone."""
     from beta_engine.domain.rankings.points import (
         CLASSIC_SECTION_POINTS_GEOMETRY_V1, POINTS_GEOMETRY_OVERRIDE_KEY,
     )
 
+    reviewed_qualification_wild_card_slots(event)
     if GENERAL_GEOMETRY_KEY in event.event_level_overrides:
         if (
             event.template_id != CROSS_TEMPLATE

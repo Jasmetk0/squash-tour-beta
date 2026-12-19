@@ -803,12 +803,13 @@ def build_field(spec, ranking, applications):
     )
 
 
-def bind_draw(runtime, spec, command, ranking, field, *, wild_card_authority=None):
+def bind_draw(runtime, spec, command, ranking, field, *, wild_card_authority=None, qualification_wild_card_authority=None):
     schedule, shape = spec.schedule(), spec.shape
     inputs = TournamentDrawInputAuthorityBuilder.build(
         authority=ranking, field=field, field_sequence=1, command_id=command.command_id,
-        draw_seed=spec.seed, schema_version=shape.draw_input_schema,
+        draw_seed=spec.seed, schema_version=("tournament_draw_input_authority.v13" if qualification_wild_card_authority is not None else shape.draw_input_schema),
         main_seed_count=shape.standard_main_seeds, qualification_seed_count=None, wild_card_authority=wild_card_authority,
+        qualification_wild_card_authority=qualification_wild_card_authority,
     )
     draw = TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id=command.command_id)
     plan = freeze_knockout_feeder_plan(

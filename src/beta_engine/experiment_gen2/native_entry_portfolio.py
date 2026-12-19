@@ -1,7 +1,7 @@
 """Opt-in native automatic Entry for multiple owned generated Editions."""
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field, StrictInt, model_validator
 
@@ -58,6 +58,10 @@ COMMAND_SCHEMAS = (SCHEMA, FORECAST_SCHEMA, native_entry_lock.SCHEMA)
 
 
 class PortfolioEdition(legacy.AutoQMainSpec):
+    # This lifecycle schedules and announces before Entry, even if the
+    # edition belongs to a later season. Standalone manual Q/Main retains
+    # its narrower reviewed same-season admission.
+    allows_prior_season_announcement: ClassVar[bool] = True
     schema_version: Literal["native_entry_portfolio_edition.v1"]
     decision_slots_per_week: StrictInt = Field(default=1, ge=1, le=8)
     forecast_policy: PublicEntryForecastPolicy | None = Field(default=None, exclude_if=lambda value: value is None)
@@ -102,8 +106,6 @@ class PortfolioEdition(legacy.AutoQMainSpec):
             self.announcement_week.ordinal < 1
             or self.announcement_week.ordinal + 1 > dates["main_open"].ordinal
             or self.draw_week.calendar != self.week.calendar
-            or self.draw_week.season_index != self.week.season_index
-            or dates["main_open"].season_index != self.week.season_index
             or dates["qualification_close"].ordinal >= self.draw_week.ordinal
             or dates["final_commitment"] != dates["qualification_close"]
             or self.draw_week.ordinal >= self.week.ordinal

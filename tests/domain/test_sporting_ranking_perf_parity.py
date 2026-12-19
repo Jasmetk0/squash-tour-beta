@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import dataclass
 
 import pytest
 from pydantic import ValidationError
@@ -209,22 +210,24 @@ def _ref_input_payload(
     return payload
 
 
-def _ref_ranking(
-    *,
-    run_id: str,
-    branch_id: str,
-    week: RankingWeek,
-    policy: OfficialRankingPolicy,
-    players: tuple[OfficialRankingPlayer, ...],
-    results: tuple[OfficialRankingResult, ...],
-    previous: OfficialRankingSnapshot | None = None,
-    disciplinary_zeros: tuple[DisciplinaryZero, ...] = (),
-) -> OfficialRankingSnapshot:
-    prev_ranks = {row.player_id: row.rank for row in previous.rows} if previous else {}
-    active_zeros = _ref_active_zeros(players, disciplinary_zeros, week)
-    by_player = _ref_eligible_results(players, results, week)
-    candidates = _ref_candidates(players, by_player, active_zeros, (week, policy, prev_ranks))
-    input_payload = _ref_input_payload(players, results, disciplinary_zeros)
+@dataclass(frozen=True, slots=True)
+class _RefRankingCall:
+    run_id: str
+    branch_id: str
+    week: RankingWeek
+    policy: OfficialRankingPolicy
+    players: tuple[OfficialRankingPlayer, ...]
+    results: tuple[OfficialRankingResult, ...]
+    previous: OfficialRankingSnapshot | None = None
+    disciplinary_zeros: tuple[DisciplinaryZero, ...] = ()
+
+
+def _ref_ranking(call: _RefRankingCall) -> OfficialRankingSnapshot:
+    prev_ranks = {row.player_id: row.rank for row in call.previous.rows} if call.previous else {}
+    active_zeros = _ref_active_zeros(call.players, call.disciplinary_zeros, call.week)
+    by_player = _ref_eligible_results(call.players, call.results, call.week)
+    candidates = _ref_candidates(call.players, by_player, active_zeros, (call.week, call.policy, prev_ranks))
+    input_payload = _ref_input_payload(call.players, call.results, call.disciplinary_zeros)
     rows = tuple(
         {
             "rank": i,
@@ -235,12 +238,12 @@ def _ref_ranking(
         }
         for i, (_, pid, points, counted) in enumerate(candidates, start=1)
     )
-    prev_fp = _ref_fingerprint(previous.model_dump(mode="json")) if previous else None
+    prev_fp = _ref_fingerprint(call.previous.model_dump(mode="json")) if call.previous else None
     return OfficialRankingSnapshot(
-        run_id=run_id,
-        branch_id=branch_id,
-        week=week,
-        policy=policy,
+        run_id=call.run_id,
+        branch_id=call.branch_id,
+        week=call.week,
+        policy=call.policy,
         previous_fingerprint=prev_fp,
         input_fingerprint=_ref_fingerprint(input_payload),
         rows=rows,
@@ -464,8 +467,10 @@ def test_official_ranking_exact_parity_with_non_ascii_and_zeros():
             players=players, results=results, previous=prev_actual, disciplinary_zeros=active,
         )
         expected = _ref_ranking(
-            run_id="rún-č", branch_id="větev-ž", week=_week(w_num), policy=policy,
-            players=players, results=results, previous=prev_expected, disciplinary_zeros=active,
+            _RefRankingCall(
+                run_id="rún-č", branch_id="větev-ž", week=_week(w_num), policy=policy,
+                players=players, results=results, previous=prev_expected, disciplinary_zeros=active,
+            )
         )
         _assert_ranking_week_match(actual, expected, w_num)
         prev_actual, prev_expected = actual, expected

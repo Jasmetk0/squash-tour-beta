@@ -514,13 +514,16 @@ class L5Runtime(L2Runtime):
                 or native != (cp.competition_root.schema_version == "native_sporting_root.v1")
                 or (header["kind"] == NATIVE_CREATION and not native)):
             raise G2IntegrityError("Inconsistent native opening authority")
-        self.native_edition = self.native_qmain = None
+        self.native_edition = self.native_qmain = self.native_fax_reference = None
         if native:
             from beta_engine.experiment_gen2.native_creation import validate_origin
             from beta_engine.experiment_gen2.native_qmain import QMAIN_PACKAGES
+            from beta_engine.experiment_gen2.native_fax_v03_reference import NativeFaxV03Reference
 
             edition = validate_origin(self, expected_head=expected_head)
-            if isinstance(edition, QMAIN_PACKAGES):
+            if isinstance(edition, NativeFaxV03Reference):
+                self.native_fax_reference = edition
+            elif isinstance(edition, QMAIN_PACKAGES):
                 self.native_qmain = edition
             else:
                 self.native_edition = edition
@@ -1019,6 +1022,7 @@ class L5Runtime(L2Runtime):
         return super()._general_service(command)
 
     def _preview_general(self, command):
+        self._require_executable_reference()
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
         from beta_engine.experiment_gen2.native_qmain import (
@@ -1111,6 +1115,9 @@ class L5Runtime(L2Runtime):
         return prepared
 
     def transition_blockers(self, *, season):
+        if self.native_fax_reference is not None:
+            from beta_engine.experiment_gen2.native_fax_v03_reference import BLOCKER
+            return [BLOCKER]
         from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
 
         if pending := native_entry_portfolio.pending(self) or native_auto_entry.pending(self):
@@ -1125,7 +1132,13 @@ class L5Runtime(L2Runtime):
                 return super().transition_blockers(season=season)
         return super().transition_blockers(season=season)
 
+    def _require_executable_reference(self):
+        if self.native_fax_reference is not None:
+            from beta_engine.experiment_gen2.native_fax_v03_reference import BLOCKER
+            raise G2ConflictError(BLOCKER)
+
     def _reject_unverified_draft_writes(self):
+        self._require_executable_reference()
         if getattr(self, "recovery", None):
             from beta_engine.experiment_gen2.native_draft_recovery_status import (
                 REQUIRES_REVIEW,
@@ -1136,6 +1149,7 @@ class L5Runtime(L2Runtime):
                 raise G2ConflictError(REQUIRES_REVIEW)
 
     def execute(self, request_json, *, journal=True):
+        self._require_executable_reference()
         if journal:
             self._reject_unverified_draft_writes()
         if isinstance(request_json, dict) and request_json.get("schema_version") == "native_edition_draft_commit.v1":
@@ -1195,6 +1209,7 @@ class L5Runtime(L2Runtime):
         return super()._apply_slot(command, preview, slot, observe_match=observer)
 
     def _preview_slot(self, command):
+        self._require_executable_reference()
         from beta_engine.experiment_gen2.saved_draw import require_signed_draws
 
         self._require_entry()

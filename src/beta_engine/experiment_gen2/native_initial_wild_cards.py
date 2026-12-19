@@ -10,6 +10,7 @@ from beta_engine.domain.tournaments.wild_card_authority import (
 )
 
 SOURCE_POLICY = "explicit-reviewed-synthetic-wc.v1"
+GENERAL_SOURCE_POLICY = "explicit-reviewed-general-main-wc.v1"
 
 
 class SyntheticInitialWildCards(FrozenInput):
@@ -36,9 +37,19 @@ class SyntheticInitialWildCards(FrozenInput):
         return self
 
 
+class ReviewedInitialMainWildCards(SyntheticInitialWildCards):
+    """General full-field Main WC allocations, explicitly reviewed, not tournament AI."""
+
+    schema_version: Literal["reviewed_initial_main_wild_cards.v1"] = "reviewed_initial_main_wild_cards.v1"
+    nominees: tuple[str, ...] = Field(min_length=1, max_length=127)
+    reserve_order: tuple[str, ...] = Field(default=(), max_length=128)
+    explicitly_available: tuple[str, ...] = Field(min_length=1, max_length=255)
+    explicitly_unavailable: tuple[str, ...] = Field(default=(), max_length=254)
+
+
 def initial_wild_cards(spec, field, command_id, *, eligible=None, owned=None):
     """Reuse the sole canonical resolver; eligibility must be provided on live Draw."""
-    config = spec.synthetic_initial_wild_cards
+    config = spec.initial_main_wild_cards
     if config is None:
         return None
     participants = set(config.nominees + config.reserve_order)
@@ -57,7 +68,8 @@ def initial_wild_cards(spec, field, command_id, *, eligible=None, owned=None):
         original_wild_card_player_ids=config.nominees, reserve_wild_card_player_ids=config.reserve_order,
         unavailable_player_ids=config.explicitly_unavailable,
         decision_week=RankingWeek(season_index=week.season_index, week=week.week), decision_slot_ordinal=1,
-        selection_policy_id=SOURCE_POLICY, operator_label=config.operator_label, audit_reason=config.audit_reason,
+        selection_policy_id=(GENERAL_SOURCE_POLICY if isinstance(config, ReviewedInitialMainWildCards) else SOURCE_POLICY),
+        operator_label=config.operator_label, audit_reason=config.audit_reason,
     )
     if (
         len(authority.active_wild_card_player_ids) != field.capacity.wild_card_slots

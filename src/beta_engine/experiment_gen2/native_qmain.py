@@ -780,16 +780,19 @@ class NativeQMainService(CalendarTourService):
         }
 
 
-def build_field(spec, ranking, applications):
+def entry_capacity(spec):
     shape = spec.shape
+    return TournamentEntryFieldCapacity.for_main_entrant_count(
+        main_entrant_count=shape.main_entrants,
+        qualification_draw_size=shape.qualification_entrants,
+        qualifier_spots=shape.qualifier_spots,
+        wild_card_slots=getattr(spec, "wild_card_slots", 0),
+    )
+
+
+def build_field(spec, ranking, applications):
     return TournamentEntryFieldResolver.build_initial(
-        authority=ranking, applications=applications,
-        capacity=TournamentEntryFieldCapacity.for_main_entrant_count(
-            main_entrant_count=shape.main_entrants,
-            qualification_draw_size=shape.qualification_entrants,
-            qualifier_spots=shape.qualifier_spots,
-            wild_card_slots=getattr(spec, "wild_card_slots", 0),
-        ),
+        authority=ranking, applications=applications, capacity=entry_capacity(spec),
     )
 
 

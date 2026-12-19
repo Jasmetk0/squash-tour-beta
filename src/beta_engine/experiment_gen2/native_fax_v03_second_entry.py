@@ -3,7 +3,10 @@ from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.native_entry_validation import NativeEntryResolution, validate_native_decisions
 from beta_engine.domain.run_packages import canonical_hash
-from beta_engine.application.native_entry_portfolio_slot import resolve_native_portfolio_slot, resolve_origin_submissions
+from beta_engine.application.native_entry_portfolio_slot import (
+    NativeEntrySchedule, resolve_native_portfolio_slot, resolve_origin_submissions,
+    validate_calendar_entry_submissions,
+)
 from beta_engine.domain.tournaments.entry_portfolio import EntryPortfolioResult
 from beta_engine.experiment_gen2 import native_fax_v03_first_entry as first
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
@@ -160,7 +163,7 @@ def _build(runtime, source, state, life, command, prior):
     old_resolution = NativeEntryResolution.model_validate_json(u_text(prior["resolution"]))
     origins = {old_resolution.slot.decision_position: old_resolution, resolution.slot.decision_position: resolution}
     try:
-        submissions = resolve_origin_submissions(retained, origins.get)
+        submissions = resolve_origin_submissions(retained, origins.get, scope=(life.run_id, life.branch_id))
     except ValueError as error:
         raise G2IntegrityError("Main close lost a player's original validated application") from error
     closed_ids = {item.event_id: [] for item in closing}
@@ -169,6 +172,16 @@ def _build(runtime, source, state, life, command, prior):
             raise G2IntegrityError("Main close has a non-Main original validated application")
         if actual.event_id in closed_ids:
             closed_ids[actual.event_id].append(actual.application_id)
+    for item in closing:
+        validate_calendar_entry_submissions(
+            NativeEntrySchedule(
+                edition_id=item.event_id, timing=item.timing, first_play=item.first_play,
+                source_fingerprint=canonical_hash([public, item.event_id, item.preview_payload()]),
+            ),
+            submissions=(row for row in submissions if row.event_id == item.event_id),
+            as_of=life.week, stage="main_close", scope=(life.run_id, life.branch_id),
+            decision_slot=1,
+        )
     main_closes = {
         item.event_id: {
             "ranking_snapshot_fingerprint": rankings[item.event_id],

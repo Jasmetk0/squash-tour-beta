@@ -121,6 +121,16 @@ def test_portfolio_real_multi_edition_public_notice_decisions_and_play(tmp_path)
     assert all(row.decision_position == app.origin_position and row.entry_window == app.origin
                for row, app in zip(evidence, retained, strict=True))
     assert len({row.application_id for row in evidence}) == len(evidence)
+    # Even a genuine old decision with the right player, edition and time
+    # cannot authorize a different Run/Branch, including via the cache.
+    cached_origins = {}
+    assert resolve_origin_submissions(
+        retained, origins.get, cache=cached_origins, scope=(career.run, career.source),
+    ) == evidence
+    with pytest.raises(ValueError, match="foreign Run or Branch"):
+        resolve_origin_submissions(
+            retained, origins.get, cache=cached_origins, scope=(career.run, "foreign-branch"),
+        )
     with pytest.raises(ValueError, match="foreign original decision slot"):
         resolve_origin_submissions((retained_main[0],), lambda _: origins[(4, 2)])
 

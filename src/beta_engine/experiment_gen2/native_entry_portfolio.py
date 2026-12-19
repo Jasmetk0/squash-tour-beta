@@ -6,12 +6,10 @@ from typing import ClassVar, Literal
 from pydantic import Field, StrictInt, model_validator
 
 from beta_engine.application.calendar_tour_service import CalendarTourService
-from beta_engine.application.native_entry_validation import (
-    NativeEntryResolution,
-    field_applications,
-)
+from beta_engine.application.native_entry_validation import NativeEntryResolution
 from beta_engine.application.native_entry_portfolio_slot import (
-    NativeEntrySchedule, freeze_calendar_entry_slot, resolve_native_portfolio_slot, resolve_origin_submissions,
+    NativeEntrySchedule, freeze_calendar_entry_slot, resolve_native_portfolio_slot,
+    resolve_origin_submissions, resolve_calendar_entry_field,
 )
 from beta_engine.domain.entries.engine import EntryEngine
 from beta_engine.domain.entries.models import EntryTarget
@@ -176,6 +174,14 @@ def key(week, stage, ordinal=1, edition_id=None):
 
 def receipt(rt, command_id):
     return next((row for row in rt.signed.receipts if row.command_id == command_id), None) or rt.history_receipt(command_id)
+
+
+def _entry_schedule(spec):
+    return NativeEntrySchedule(
+        edition_id=spec.edition_id, source_fingerprint=spec.fingerprint,
+        timing=spec.entry_timing, first_play=spec.week,
+        decision_slots_per_week=spec.decision_slots_per_week,
+    )
 
 
 def _windows(pilot, week):
@@ -404,11 +410,7 @@ class PortfolioEntryService(CalendarTourService):
                 )
 
                 choices, forecast = forecast_choices(rt, life, active, intent.ordinal, choices, pilot.forecast_policy)
-            schedules = tuple(NativeEntrySchedule(
-                edition_id=spec.edition_id, source_fingerprint=spec.fingerprint,
-                timing=spec.entry_timing, first_play=spec.week,
-                decision_slots_per_week=spec.decision_slots_per_week,
-            ) for spec, _ in active)
+            schedules = tuple(_entry_schedule(spec) for spec, _ in active)
             eligible = tuple(c.key for c in choices)
             position = (life.week.ordinal, intent.ordinal)
             prior, lock_proof = native_entry_lock.apply_to_slot(
@@ -482,7 +484,11 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id):
                  and app.status == "confirmed" and app.player_id in eligible)
     rows = _application_evidence(rt, pilot, apps)
     ranking = _ranking_authority(spec, state, snapshot, command_id)
-    return snapshot, ranking, native_qmain.build_field(spec, ranking, field_applications(rows))
+    field = resolve_calendar_entry_field(
+        _entry_schedule(spec), ranking=ranking, submissions=rows,
+        capacity=native_qmain.entry_capacity(spec), as_of=life.week, stage="draw",
+    )
+    return snapshot, ranking, field
 
 
 def _ranking_authority(spec, state, snapshot, command_id):
@@ -502,7 +508,7 @@ def _application_evidence(rt, pilot, apps, *, current=None, cache=None):
         return NativeEntryResolution.model_validate_json(u_text(proof["resolution"]))
 
     try:
-        return resolve_origin_submissions(apps, resolution_at, cache=cache)
+        return resolve_origin_submissions(apps, resolution_at, cache=cache, scope=(rt.run_id, rt.branch_id))
     except ValueError as error:
         raise G2IntegrityError("Portfolio field applicant lacks original eligibility evidence") from error
 
@@ -535,7 +541,11 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
                                   and (app.status == "confirmed" if final else app.origin == "main" and app.status != "withdrawn"))
             rows = _application_evidence(rt, pilot, accepted_apps, current=(position, current_resolution), cache=cache)
             ranking = _ranking_authority(spec, state, snapshot, command_id)
-            field = native_qmain.build_field(spec, ranking, field_applications(rows))
+            field = resolve_calendar_entry_field(
+                _entry_schedule(spec), ranking=ranking, submissions=rows,
+                capacity=native_qmain.entry_capacity(spec), as_of=life.week,
+                stage="final_commitment" if final else "main_close", decision_slot=position[1],
+            )
             evidence = {"selected_main": list(field.direct_main_player_ids),
                         "ranking": snapshot.fingerprint, "position": list(position)}
             if final:

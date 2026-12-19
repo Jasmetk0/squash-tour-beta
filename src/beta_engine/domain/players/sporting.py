@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import dataclass
 from operator import itemgetter
 from typing import Literal
 
@@ -20,6 +21,29 @@ DevelopmentTiming = Literal["Early Bloomer", "Standard", "Late Bloomer"]
 _SPORTING_ATTRIBUTE_COPY_MEMO_KEY = object()
 _pair_name = itemgetter(0)
 _pair_value = itemgetter(1)
+_ATTRIBUTE_ROLL_META: tuple[tuple[str, bool, bytes], ...] = tuple(
+    (name, ATTRIBUTE_TO_GROUP[name] in {"Physical", "Move"}, name.encode())
+    for name in CANONICAL_PLAYER_ATTRIBUTES
+)
+
+
+@dataclass(frozen=True)
+class _DevRunParams:
+    week_hasher: hashlib.blake2b
+    growth_end_age: int
+    physical_decline_age: int
+    other_decline_age: int
+    weekly_change_bp: int
+    form_influence_bp: int
+    timing_shifts: dict[DevelopmentTiming, int]
+    player_ages: dict[str, int]
+
+
+@dataclass(frozen=True)
+class _RecoveryPolicy:
+    form_regression_divisor: int
+    inactive_sharpness_decay: int
+    fatigue_recovery: int
 
 
 def _immutable_copy_attributes(attributes, memo):
@@ -40,6 +64,129 @@ def _immutable_copy_attributes(attributes, memo):
     if memo is not None:
         memo.setdefault(_SPORTING_ATTRIBUTE_COPY_MEMO_KEY, {})[id(attributes)] = attributes
     return True
+
+
+def _is_exact_model(obj: object, model_type: type) -> bool:
+    return type(obj) is model_type and obj.__pydantic_extra__ is None
+
+
+def _week_dict(week: RankingWeek) -> dict[str, int]:
+    return {"season_index": week.season_index, "week": week.week}
+
+
+def _bootstrap_policy_dict(bp: PlayerSportingBootstrapPolicy) -> dict[str, object]:
+    # Keys are in strict ASCII alphabetical order to match sort_keys=True.
+    return {
+        "default_fatigue": bp.default_fatigue,
+        "default_form": bp.default_form,
+        "default_form_norm": bp.default_form_norm,
+        "default_match_sharpness": bp.default_match_sharpness,
+        "deterministic_jitter": bp.deterministic_jitter,
+        "policy_id": bp.policy_id,
+        "provenance": bp.provenance,
+        "scale_denominator": bp.scale_denominator,
+        "scale_numerator": bp.scale_numerator,
+    }
+
+
+def _policy_dict(policy: PlayerDevelopmentPolicy) -> dict[str, object]:
+    # Keys are in strict ASCII alphabetical order to match sort_keys=True.
+    return {
+        "bootstrap_policy": _bootstrap_policy_dict(policy.bootstrap_policy),
+        "early_bloomer_shift_years": policy.early_bloomer_shift_years,
+        "fatigue_recovery": policy.fatigue_recovery,
+        "form_influence_basis_points": policy.form_influence_basis_points,
+        "form_regression_divisor": policy.form_regression_divisor,
+        "growth_end_age": policy.growth_end_age,
+        "inactive_sharpness_decay": policy.inactive_sharpness_decay,
+        "late_bloomer_shift_years": policy.late_bloomer_shift_years,
+        "other_decline_age": policy.other_decline_age,
+        "physical_decline_age": policy.physical_decline_age,
+        "policy_id": policy.policy_id,
+        "provenance": policy.provenance,
+        "standard_shift_years": policy.standard_shift_years,
+        "weekly_change_basis_points": policy.weekly_change_basis_points,
+    }
+
+
+def _record_dict(player: PlayerSportingRecord) -> dict[str, object]:
+    # Keys are in strict ASCII alphabetical order to match sort_keys=True.
+    return {
+        "attributes": player.attributes,
+        "current_form": player.current_form,
+        "development_timing": player.development_timing,
+        "health_state": player.health_state,
+        "long_term_fatigue": player.long_term_fatigue,
+        "long_term_form_norm": player.long_term_form_norm,
+        "match_sharpness": player.match_sharpness,
+        "player_id": player.player_id,
+        "potential_identity": player.potential_identity,
+        "potential_ovr": player.potential_ovr,
+        "potential_provenance": player.potential_provenance,
+    }
+
+
+def _context_dict(ctx: CompletedWeekSportingContext) -> dict[str, object]:
+    # Keys are in strict ASCII alphabetical order to match sort_keys=True.
+    return {
+        "branch_id": ctx.branch_id,
+        "competitive_match_counts": [
+            {"count": item.count, "player_id": item.player_id}
+            for item in ctx.competitive_match_counts
+        ],
+        "completed_week": _week_dict(ctx.completed_week),
+        "match_effect_fingerprints": ctx.match_effect_fingerprints,
+        "provenance": ctx.provenance,
+        "run_id": ctx.run_id,
+        "schema_version": ctx.schema_version,
+        "source_fingerprints": ctx.source_fingerprints,
+        "terminal_sporting_fingerprint": ctx.terminal_sporting_fingerprint,
+    }
+
+
+def _week_state_dict(state: PlayerSportingWeekState) -> dict[str, object]:
+    # Keys are in strict ASCII alphabetical order to match sort_keys=True.
+    return {
+        "applied_development_policy_fingerprint": state.applied_development_policy_fingerprint,
+        "applied_development_policy_id": state.applied_development_policy_id,
+        "branch_id": state.branch_id,
+        "completed_context_fingerprint": state.completed_context_fingerprint,
+        "effective_development_policy": _policy_dict(state.effective_development_policy),
+        "players": [_record_dict(player) for player in state.players],
+        "predecessor_fingerprint": state.predecessor_fingerprint,
+        "run_id": state.run_id,
+        "schema_version": state.schema_version,
+        "source_initial_world_fingerprint": state.source_initial_world_fingerprint,
+        "stage_provenance": state.stage_provenance,
+        "week": _week_dict(state.week),
+    }
+
+
+def _sorted_fingerprint(value: object) -> str:
+    return hashlib.sha256(
+        json.dumps(value, separators=(",", ":"), ensure_ascii=True).encode()
+    ).hexdigest()
+
+
+def _has_exact_context_models(ctx: CompletedWeekSportingContext) -> bool:
+    if not _is_exact_model(ctx, CompletedWeekSportingContext):
+        return False
+    if not _is_exact_model(ctx.completed_week, RankingWeek):
+        return False
+    return all(_is_exact_model(item, CompetitiveMatchCount) for item in ctx.competitive_match_counts)
+
+
+def _has_exact_state_models(state: PlayerSportingWeekState) -> bool:
+    if not _is_exact_model(state, PlayerSportingWeekState):
+        return False
+    policy = state.effective_development_policy
+    if not _is_exact_model(state.week, RankingWeek):
+        return False
+    if not _is_exact_model(policy, PlayerDevelopmentPolicy):
+        return False
+    if not _is_exact_model(policy.bootstrap_policy, PlayerSportingBootstrapPolicy):
+        return False
+    return all(_is_exact_model(player, PlayerSportingRecord) for player in state.players)
 
 
 class PlayerSportingBootstrapPolicy(FrozenInput):
@@ -130,6 +277,8 @@ class CompletedWeekSportingContext(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
+        if _has_exact_context_models(self):
+            return _sorted_fingerprint(_context_dict(self))
         return _fingerprint(self.model_dump(mode="json"))
 
 
@@ -216,6 +365,8 @@ class PlayerSportingWeekState(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
+        if _has_exact_state_models(self):
+            return _sorted_fingerprint(_week_state_dict(self))
         return _fingerprint(self.model_dump(mode="json"))
 
 
@@ -226,21 +377,140 @@ def _fingerprint(value: object) -> str:
 
 
 def _roll(*parts: object, modulus: int) -> int:
-    value = "|".join(str(part) for part in parts)
+    value = "|".join(map(str, parts))
     return (
         int.from_bytes(hashlib.blake2b(value.encode(), digest_size=8).digest(), "big")
         % modulus
     )
 
 
-def weekly_player_development_update(
+def _direction_for(shifted_age: int, growth_end_age: int, decline_age: int) -> int:
+    if shifted_age <= growth_end_age:
+        return 1
+    return -1 if shifted_age >= decline_age else 0
+
+
+def _clamp_attr(value: int) -> int:
+    if value < 0:
+        return 0
+    return min(value, 200)
+
+
+def _develop_guaranteed(
+    player: PlayerSportingRecord, attrs: tuple[tuple[str, int], ...], dirs: tuple[int, int]
+) -> tuple[tuple[str, int], ...] | None:
+    phys_dir, other_dir = dirs
+    changed = False
+    updated: list[tuple[str, int]] = []
+    for (attr_name, old_val), (name, is_phys, _) in zip(attrs, _ATTRIBUTE_ROLL_META):
+        base_val = old_val if attr_name == name else player.attribute_value(name)
+        direction = phys_dir if is_phys else other_dir
+        new_val = _clamp_attr(base_val + direction) if direction else base_val
+        if new_val != base_val:
+            changed = True
+        updated.append((name, new_val))
+    return tuple(updated) if changed else None
+
+
+def _develop_rolled(
+    player: PlayerSportingRecord,
+    params: _DevRunParams,
+    dirs: tuple[int, int],
+    threshold: int,
+) -> tuple[tuple[str, int], ...] | None:
+    phys_dir, other_dir = dirs
+    player_hasher = params.week_hasher.copy()
+    player_hasher.update(f"{player.player_id}|".encode())
+    h_copy = player_hasher.copy
+    from_bytes = int.from_bytes
+    changed = False
+    updated: list[tuple[str, int]] = []
+    for (attr_name, old_val), (name, is_phys, name_bytes) in zip(
+        player.attributes, _ATTRIBUTE_ROLL_META
+    ):
+        base_val = old_val if attr_name == name else player.attribute_value(name)
+        direction = phys_dir if is_phys else other_dir
+        if direction == 0:
+            updated.append((name, base_val))
+            continue
+        attr_h = h_copy()
+        attr_h.update(name_bytes)
+        new_val = (
+            _clamp_attr(base_val + direction)
+            if from_bytes(attr_h.digest(), "big") % 10000 < threshold
+            else base_val
+        )
+        changed = changed or (new_val != base_val)
+        updated.append((name, new_val))
+    return tuple(updated) if changed else None
+
+
+def _develop_noncanonical_player(
+    player: PlayerSportingRecord, params: _DevRunParams, phys_dir: int, other_dir: int
+) -> tuple[tuple[str, int], ...] | None:
+    threshold = max(
+        0,
+        params.weekly_change_bp
+        + (player.current_form - player.long_term_form_norm) * params.form_influence_bp,
+    )
+    player_hasher = None
+    if threshold < 10000:
+        player_hasher = params.week_hasher.copy()
+        player_hasher.update(f"{player.player_id}|".encode())
+    updated = []
+    changed = False
+    for name, is_phys, name_bytes in _ATTRIBUTE_ROLL_META:
+        base_val = player.attribute_value(name)
+        direction = phys_dir if is_phys else other_dir
+        new_val = _noncanonical_step(base_val, direction, threshold, (player_hasher, name_bytes))
+        if new_val != base_val:
+            changed = True
+        updated.append((name, new_val))
+    return tuple(updated) if changed else None
+
+
+def _noncanonical_step(
+    base_val: int, direction: int, threshold: int, hash_ctx: tuple[hashlib.blake2b | None, bytes]
+) -> int:
+    if direction == 0:
+        return base_val
+    hasher, name_bytes = hash_ctx
+    if hasher is not None:
+        attr_h = hasher.copy()
+        attr_h.update(name_bytes)
+        if int.from_bytes(attr_h.digest(), "big") % 10000 >= threshold:
+            return base_val
+    return _clamp_attr(base_val + direction)
+
+
+def _develop_player_attributes(
+    player: PlayerSportingRecord, params: _DevRunParams
+) -> tuple[tuple[str, int], ...] | None:
+    shifted_age = params.player_ages[player.player_id] - params.timing_shifts[player.development_timing]
+    phys_dir = _direction_for(shifted_age, params.growth_end_age, params.physical_decline_age)
+    other_dir = _direction_for(shifted_age, params.growth_end_age, params.other_decline_age)
+    threshold = max(
+        0,
+        params.weekly_change_bp
+        + (player.current_form - player.long_term_form_norm) * params.form_influence_bp,
+    )
+    if threshold == 0:
+        return None
+    if phys_dir == 0 and other_dir == 0:
+        return None
+    attrs = player.attributes
+    if len(attrs) != len(_ATTRIBUTE_ROLL_META):
+        return _develop_noncanonical_player(player, params, phys_dir, other_dir)
+    if threshold >= 10000:
+        return _develop_guaranteed(player, attrs, (phys_dir, other_dir))
+    return _develop_rolled(player, params, (phys_dir, other_dir), threshold)
+
+
+def _validate_development_inputs(
     predecessor: PlayerSportingWeekState,
-    *,
     target: RankingWeek,
-    player_ages: dict[str, int],
     context: CompletedWeekSportingContext,
-) -> PlayerSportingWeekState:
-    """Develop from completed-week inputs; target-week state is intentionally absent."""
+) -> None:
     if target.ordinal != predecessor.week.ordinal + 1:
         raise ValueError("Sporting development requires consecutive weeks")
     if (context.run_id, context.branch_id, context.completed_week) != (
@@ -255,70 +525,106 @@ def weekly_player_development_update(
         raise ValueError(
             "Completed-week context must contain exactly the predecessor sporting roster"
         )
+
+
+def _policy_fingerprint(policy: PlayerDevelopmentPolicy) -> str:
+    if _is_exact_model(policy, PlayerDevelopmentPolicy) and _is_exact_model(
+        policy.bootstrap_policy, PlayerSportingBootstrapPolicy
+    ):
+        return _sorted_fingerprint(_policy_dict(policy))
+    return _fingerprint(policy.model_dump(mode="json"))
+
+
+def _build_dev_params(
+    predecessor: PlayerSportingWeekState,
+    predecessor_fingerprint: str,
+    context_fingerprint: str,
+    player_ages: dict[str, int],
+) -> _DevRunParams:
+    policy = predecessor.effective_development_policy
+    prefix = (
+        f"{predecessor.run_id}|{predecessor.branch_id}|{predecessor_fingerprint}|"
+        f"{predecessor.week.ordinal}|{policy.policy_id}|{context_fingerprint}|"
+    )
+    return _DevRunParams(
+        week_hasher=hashlib.blake2b(prefix.encode(), digest_size=8),
+        growth_end_age=policy.growth_end_age,
+        physical_decline_age=policy.physical_decline_age,
+        other_decline_age=policy.other_decline_age,
+        weekly_change_bp=policy.weekly_change_basis_points,
+        form_influence_bp=policy.form_influence_basis_points,
+        timing_shifts={
+            "Early Bloomer": policy.early_bloomer_shift_years,
+            "Standard": policy.standard_shift_years,
+            "Late Bloomer": policy.late_bloomer_shift_years,
+        },
+        player_ages=player_ages,
+    )
+
+
+def weekly_player_development_update(
+    predecessor: PlayerSportingWeekState,
+    *,
+    target: RankingWeek,
+    player_ages: dict[str, int],
+    context: CompletedWeekSportingContext,
+) -> PlayerSportingWeekState:
+    """Develop from completed-week inputs; target-week state is intentionally absent."""
+    _validate_development_inputs(predecessor, target, context)
     # These command-local inputs do not change while developing the roster.
     # Hashing the whole roster for each attribute made this step quadratic.
     predecessor_fingerprint = predecessor.fingerprint
     context_fingerprint = context.fingerprint
+    policy = predecessor.effective_development_policy
+    params = _build_dev_params(
+        predecessor, predecessor_fingerprint, context_fingerprint, player_ages
+    )
     developed = []
     for player in sorted(predecessor.players, key=lambda item: item.player_id):
-        age = player_ages[player.player_id]
-        shifted_age = age - predecessor.effective_development_policy.timing_shift(
-            player.development_timing
-        )
-        values = {}
-        for attribute in CANONICAL_PLAYER_ATTRIBUTES:
-            group = ATTRIBUTE_TO_GROUP[attribute]
-            decline_age = (
-                predecessor.effective_development_policy.physical_decline_age
-                if group in {"Physical", "Move"}
-                else predecessor.effective_development_policy.other_decline_age
-            )
-            direction = (
-                1
-                if shifted_age
-                <= predecessor.effective_development_policy.growth_end_age
-                else (-1 if shifted_age >= decline_age else 0)
-            )
-            form_adjustment = (
-                player.current_form - player.long_term_form_norm
-            ) * predecessor.effective_development_policy.form_influence_basis_points
-            threshold = max(
-                0,
-                predecessor.effective_development_policy.weekly_change_basis_points
-                + form_adjustment,
-            )
-            roll = _roll(
-                predecessor.run_id,
-                predecessor.branch_id,
-                predecessor_fingerprint,
-                predecessor.week.ordinal,
-                predecessor.effective_development_policy.policy_id,
-                context_fingerprint,
-                player.player_id,
-                attribute,
-                modulus=10000,
-            )
-            delta = direction if roll < threshold else 0
-            values[attribute] = min(
-                200, max(0, player.attribute_value(attribute) + delta)
-            )
-        developed.append(
-            player.model_copy(update={"attributes": tuple(values.items())})
-        )
+        updated_attrs = _develop_player_attributes(player, params)
+        if updated_attrs is None:
+            developed.append(player)
+        else:
+            developed.append(player.model_copy(update={"attributes": updated_attrs}))
     return PlayerSportingWeekState(
         run_id=predecessor.run_id,
         branch_id=predecessor.branch_id,
         week=target,
         players=tuple(developed),
-        effective_development_policy=predecessor.effective_development_policy,
-        applied_development_policy_id=predecessor.effective_development_policy.policy_id,
-        applied_development_policy_fingerprint=_fingerprint(
-            predecessor.effective_development_policy.model_dump(mode="json")
-        ),
+        effective_development_policy=policy,
+        applied_development_policy_id=policy.policy_id,
+        applied_development_policy_fingerprint=_policy_fingerprint(policy),
         completed_context_fingerprint=context_fingerprint,
         source_initial_world_fingerprint=predecessor.source_initial_world_fingerprint,
         predecessor_fingerprint=predecessor_fingerprint,
         stage_provenance="weekly_player_development_update.v1:pre-between-week",
+    )
+
+
+def _recover_player(
+    player: PlayerSportingRecord, played: int, policy: _RecoveryPolicy
+) -> PlayerSportingRecord:
+    difference = player.long_term_form_norm - player.current_form
+    regression = int(difference / policy.form_regression_divisor)
+    if regression == 0 and difference:
+        regression = 1 if difference > 0 else -1
+    new_form = player.current_form + regression
+    new_sharpness = player.match_sharpness
+    if played == 0:
+        new_sharpness = max(0, new_sharpness - policy.inactive_sharpness_decay)
+    new_fatigue = max(0, player.long_term_fatigue - policy.fatigue_recovery)
+    if (new_form, new_sharpness, new_fatigue) == (
+        player.current_form,
+        player.match_sharpness,
+        player.long_term_fatigue,
+    ):
+        return player
+    return player.model_copy(
+        update={
+            "current_form": new_form,
+            "match_sharpness": new_sharpness,
+            "long_term_fatigue": new_fatigue,
+        }
     )
 
 
@@ -328,38 +634,20 @@ def between_week_state_update(
     context: CompletedWeekSportingContext,
     target_effective_development_policy: PlayerDevelopmentPolicy,
 ) -> PlayerSportingWeekState:
-    players = []
-    for player in developed.players:
-        difference = player.long_term_form_norm - player.current_form
-        regression = int(
-            difference / developed.effective_development_policy.form_regression_divisor
-        )
-        if regression == 0 and difference:
-            regression = 1 if difference > 0 else -1
-        played = context.match_count(player.player_id)
-        sharpness = player.match_sharpness
-        if played == 0:
-            sharpness = max(
-                0,
-                sharpness
-                - developed.effective_development_policy.inactive_sharpness_decay,
-            )
-        players.append(
-            player.model_copy(
-                update={
-                    "current_form": player.current_form + regression,
-                    "match_sharpness": sharpness,
-                    "long_term_fatigue": max(
-                        0,
-                        player.long_term_fatigue
-                        - developed.effective_development_policy.fatigue_recovery,
-                    ),
-                }
-            )
-        )
+    source_policy = developed.effective_development_policy
+    recovery = _RecoveryPolicy(
+        form_regression_divisor=source_policy.form_regression_divisor,
+        inactive_sharpness_decay=source_policy.inactive_sharpness_decay,
+        fatigue_recovery=source_policy.fatigue_recovery,
+    )
+    match_counts = {item.player_id: item.count for item in context.competitive_match_counts}
+    players = tuple(
+        _recover_player(player, match_counts.get(player.player_id, 0), recovery)
+        for player in developed.players
+    )
     return developed.model_copy(
         update={
-            "players": tuple(players),
+            "players": players,
             "effective_development_policy": target_effective_development_policy,
             "stage_provenance": "between_week_state_update.v1:post-regression-recovery;health-unsupported",
         }

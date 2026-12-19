@@ -3,8 +3,8 @@ from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.native_entry_validation import NativeEntryResolution, validate_native_decisions
 from beta_engine.domain.run_packages import canonical_hash
-from beta_engine.domain.tournaments.entry_portfolio import EntryPortfolioResult, resolve_entry_portfolio
-from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecisionEvidence
+from beta_engine.application.native_entry_portfolio_slot import resolve_native_portfolio_slot, resolve_origin_submissions
+from beta_engine.domain.tournaments.entry_portfolio import EntryPortfolioResult
 from beta_engine.experiment_gen2 import native_fax_v03_first_entry as first
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.experiment_gen2.native_fax_v03_publication import signed_publication
@@ -134,27 +134,6 @@ def _build(runtime, source, state, life, command, prior):
     previous = EntryPortfolioResult.model_validate_json(u_text(prior["portfolio_result"]))
     frozen = first._freeze_main(life, active, public, prior=previous.applications)
     choices, extra = first._automatic_choices(runtime, source, life, active, frozen)
-    changed = resolve_entry_portfolio(frozen, choices)
-
-    # Portfolio decisions deal with eligible pairs; an actual loss of sporting
-    # eligibility is separate evidence, not a fabricated AI decline.
-    eligible_pairs = set(frozen.eligible)
-    ineligible = tuple(row.key for row in previous.applications if row.status == "provisional"
-                       and row.key not in eligible_pairs)
-    forced = set(ineligible)
-    if forced:
-        before = {row.key: row for row in previous.applications}
-        after = tuple(row.model_copy(update={"status": "withdrawn"}) if row.key in forced else row
-                      for row in changed.applications)
-        changed = changed.model_copy(update={
-            "applications": after,
-            "changed": tuple(row.key for row in after if row != before.get(row.key)),
-        })
-    eligible = {row.key for row in choices if row.interested}
-    retained = tuple(row for row in changed.applications if row.status != "withdrawn")
-    if {row.key for row in retained} != eligible:
-        raise G2IntegrityError("Second Main portfolio does not cover its actual interested eligible pairs")
-
     snapshot = state.rankings[-1]
     transition = state.transitions[-1]
     if ((snapshot.run_id, snapshot.branch_id, snapshot.week.season_index, snapshot.week.week)
@@ -167,30 +146,29 @@ def _build(runtime, source, state, life, command, prior):
         raise G2IntegrityError("Main close differs from its reviewed ranking chronology")
     rankings = {item.event_id: snapshot.fingerprint for item in closing}
     previous_fp = canonical_hash(prior)
-    evidence = {row.key: row.evidence for row in choices}
-    decisions = tuple(sorted((EntryDecisionEvidence(
-        event_id=row.edition_id, player_id=row.player_id, target="MAIN",
-        source_decision_fingerprint=evidence[row.key],
-    ) for row in retained if row.origin_position == frozen.position), key=lambda row: (row.event_id, row.player_id)))
-    resolution, batch = validate_native_decisions(
-        life, decisions, slot_ordinal=1, batch_fp=changed.preferences_fingerprint,
+    resolved = resolve_native_portfolio_slot(
+        life, frozen, choices, withdraw_ineligible_open=True,
         context=canonical_hash([frozen.fingerprint, previous_fp, extra["automatic_policy_fingerprint"], public, rankings]),
         policy_id=POLICY,
     )
+    changed, resolution, batch = resolved.portfolio, resolved.resolution, resolved.batch
+    ineligible = resolved.ineligible_withdrawals
+    eligible = {row.key for row in choices if row.interested}
+    retained = tuple(row for row in changed.applications if row.status != "withdrawn")
+    if {row.key for row in retained} != eligible:
+        raise G2IntegrityError("Second Main portfolio does not cover its actual interested eligible pairs")
     old_resolution = NativeEntryResolution.model_validate_json(u_text(prior["resolution"]))
-    earlier = old_resolution.to_validated_entry_slot().to_submission_batch()
-    submissions = {}
-    for authority in (earlier, batch):
-        if authority:
-            for row in authority.submissions:
-                submissions[(row.player_id, row.event_id, row.decision_position)] = row
+    origins = {old_resolution.slot.decision_position: old_resolution, resolution.slot.decision_position: resolution}
+    try:
+        submissions = resolve_origin_submissions(retained, origins.get)
+    except ValueError as error:
+        raise G2IntegrityError("Main close lost a player's original validated application") from error
     closed_ids = {item.event_id: [] for item in closing}
-    for app in retained:
-        actual = submissions.get((*app.key, app.origin_position))
-        if actual is None or actual.entry_window != "main":
-            raise G2IntegrityError("Main close lost a player's original validated application")
-        if app.edition_id in closed_ids:
-            closed_ids[app.edition_id].append(actual.application_id)
+    for actual in submissions:
+        if actual.entry_window != "main":
+            raise G2IntegrityError("Main close has a non-Main original validated application")
+        if actual.event_id in closed_ids:
+            closed_ids[actual.event_id].append(actual.application_id)
     main_closes = {
         item.event_id: {
             "ranking_snapshot_fingerprint": rankings[item.event_id],

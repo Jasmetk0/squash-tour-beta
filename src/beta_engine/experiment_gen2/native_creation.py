@@ -122,6 +122,8 @@ def _read_edition(entity, clock):
             model = native_entry_portfolio.PaddedPortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.CROSS_KIND, 3):
             model = native_entry_portfolio.CrossWeekPortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.EXPLICIT_KIND, 4):
+            model = native_entry_portfolio.ExplicitSchedulePortfolioEdition
         else:
             raise ValueError("Entry Portfolio needs exact versioned owned Editions")
         edition = model.model_validate_json(u_text(entity.payload))

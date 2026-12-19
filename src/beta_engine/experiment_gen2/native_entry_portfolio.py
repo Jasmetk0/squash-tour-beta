@@ -18,9 +18,9 @@ from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
 from beta_engine.domain.tournaments.configured_qmain import (
     SYNTHETIC_WC_OVERRIDE, PADDED_BINDING_SCHEMA, PADDED_SOURCE_SCHEMA, PADDED_TEMPLATE,
-    PaddedConfiguredQMainGeometry,
+    CROSS_BINDING_SCHEMA, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE, PaddedConfiguredQMainGeometry,
 )
-from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at
+from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at, resolve_entry_timing
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
 from beta_engine.domain.tournaments.entry_portfolio import (
     EntryPortfolioResult,
@@ -51,6 +51,7 @@ from beta_engine.experiment_gen2.native_initial_wild_cards import (
 
 SCOPE = "native_entry_portfolio_edition.v1"
 PADDED_KIND = "native_entry_portfolio_edition.v2"
+CROSS_KIND = "native_entry_portfolio_edition.v3"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -76,6 +77,13 @@ class PortfolioEdition(legacy.AutoQMainSpec):
     synthetic_initial_wild_cards: SyntheticInitialWildCards | None = Field(
         default=None, exclude_if=lambda value: value is None,
     )
+
+    @property
+    def first_play(self):
+        return self.week
+
+    def dates(self):
+        return resolve_entry_timing(self.entry_timing, self.first_play)
 
     @property
     def wild_card_slots(self):
@@ -110,7 +118,7 @@ class PortfolioEdition(legacy.AutoQMainSpec):
             or self.draw_week.calendar != self.week.calendar
             or dates["qualification_close"].ordinal >= self.draw_week.ordinal
             or dates["final_commitment"] != dates["qualification_close"]
-            or self.draw_week.ordinal >= self.week.ordinal
+            or self.draw_week.ordinal >= self.first_play.ordinal
             or (self.entry_timing.ranking_publication_override is not None
                 and self.entry_timing.ranking_publication_override.ordinal > dates["main_close"].ordinal)
         ):
@@ -126,6 +134,24 @@ class PaddedPortfolioEdition(PortfolioEdition):
     template_id: ClassVar[str] = PADDED_TEMPLATE
     schema_version: Literal["native_entry_portfolio_edition.v2"]
     geometry: PaddedConfiguredQMainGeometry
+
+
+class CrossWeekPortfolioEdition(PortfolioEdition):
+    """The existing reviewed consecutive W52 Q→Main shape, with automatic Entry."""
+
+    cross_week: ClassVar[bool] = True
+    source_schema: ClassVar[str] = CROSS_SOURCE_SCHEMA
+    binding_schema: ClassVar[str] = CROSS_BINDING_SCHEMA
+    template_id: ClassVar[str] = CROSS_TEMPLATE
+    schema_version: Literal["native_entry_portfolio_edition.v3"]
+    qualification_week: RunWeekPosition
+
+    @property
+    def first_play(self):
+        return self.qualification_week
+
+    def schedule(self):
+        return native_qmain.CrossWeekNativeQMainSpec.schedule(self)
 
 
 class EntryPortfolio(native_qmain.NativeQMainPair):
@@ -193,8 +219,9 @@ def receipt(rt, command_id):
 def _entry_schedule(spec):
     return NativeEntrySchedule(
         edition_id=spec.edition_id, source_fingerprint=spec.fingerprint,
-        timing=spec.entry_timing, first_play=spec.week,
+        timing=spec.entry_timing, first_play=spec.first_play,
         decision_slots_per_week=spec.decision_slots_per_week,
+        eligibility_at=spec.week if spec.cross_week else None,
     )
 
 
@@ -609,10 +636,14 @@ def _participants(field, wild_cards=None):
 
 
 def _check_pair(spec, own, other, theirs):
-    if not own & theirs or spec.week.ordinal != other.week.ordinal:
+    if not own & theirs:
         return
     slots = _slots(spec.schedule(), spec.week.ordinal)
     other_slots = _slots(other.schedule(), other.week.ordinal)
+    # A Qualification week can overlap another Edition's Main week even
+    # when their terminal weeks differ. Inspect the actual round schedule.
+    if not ({w for w, _ in slots} & {w for w, _ in other_slots}):
+        return
     if (spec.availability_policy == other.availability_policy == CONCRETE_AVAILABILITY
             and spec.site_id and spec.site_id == other.site_id):
         # Being in two fields is not a double booking. Use the existing global

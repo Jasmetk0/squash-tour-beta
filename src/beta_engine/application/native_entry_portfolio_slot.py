@@ -1,0 +1,172 @@
+"""Source-neutral native Entry slot: schedule, eligibility, decisions and evidence.
+
+Package adapters supply actual reviewed edition timing, saved public identities
+and the preference policy. No package ID, sport code, host, or Week constant
+belongs to the common lifecycle.
+"""
+from dataclasses import dataclass
+
+from beta_engine.application.native_entry_validation import NativeEntryResolution, validate_native_decisions
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.calendar.season_weeks import age_at_calendar_position
+from beta_engine.domain.tournaments.application_submission_authority import TournamentApplicationSubmissionBatchAuthority
+from beta_engine.domain.tournaments.edition_entry_timing import (
+    EditionEntryTiming, entry_window_at, resolve_entry_timing,
+)
+from beta_engine.domain.tournaments.entry_portfolio import (
+    EntryOpening, EntryPortfolioResult, FrozenEntryPortfolio, resolve_entry_portfolio,
+)
+from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecisionEvidence
+
+
+@dataclass(frozen=True, slots=True)
+class NativeEntrySchedule:
+    edition_id: str
+    source_fingerprint: str
+    timing: EditionEntryTiming
+    first_play: RunWeekPosition
+    decision_slots_per_week: int = 1
+
+    def opening_at(self, week, slot):
+        if type(slot) is not int or slot < 1:
+            raise ValueError("Entry decision slot must be a positive integer")
+        if type(self.decision_slots_per_week) is not int or self.decision_slots_per_week < 1:
+            raise ValueError("Entry schedule requires a positive decision slot count")
+        dates = resolve_entry_timing(self.timing, self.first_play)
+        window = entry_window_at(dates, week)
+        if window not in ("main", "qualification") or slot > self.decision_slots_per_week:
+            return None
+        return EntryOpening(
+            edition_id=self.edition_id, window=window, source_fingerprint=self.source_fingerprint,
+            final_commitment=(week == dates["final_commitment"] and slot == self.decision_slots_per_week),
+        )
+
+
+def eligible_native_identities(life, *, calendar_year, year_week):
+    """Actual active Turn Pro identities, excluding known retirement by play."""
+    for identity in life.players:
+        pro = getattr(identity, "tour_entry_week", None)
+        if identity.status != "active" or pro is None or pro.ordinal > life.week.ordinal:
+            continue
+        age = age_at_calendar_position(
+            birth_year=identity.birth_year, birth_year_week=identity.birth_year_week,
+            calendar_year=calendar_year, year_week=year_week,
+            weeks_per_calendar_year=life.week.calendar.weeks_per_year,
+        )
+        if age < life.policy.automatic_retirement_age:
+            yield identity
+
+
+def freeze_calendar_entry_slot(life, schedules, *, slot, public_ids, prior=(),
+                               obligations=(), travel=()):
+    """Derive all currently due windows on any Run clock from reviewed timing.
+
+    Publication IDs must be obtained from the Saved announcement authority by
+    the caller. A future/non-due Edition is never included merely because it
+    is in the package. A due but unpublished Edition fails closed.
+    """
+    schedules = tuple(sorted(schedules, key=lambda row: row.edition_id))
+    ids = tuple(row.edition_id for row in schedules)
+    if ids != tuple(sorted(set(ids))):
+        raise ValueError("Entry schedules must have unique Edition identities")
+    if type(slot) is not int or slot < 1:
+        raise ValueError("Entry decision slot must be a positive integer")
+    public = set(public_ids)
+    openings = []
+    eligible = []
+    for schedule in schedules:
+        opening = schedule.opening_at(life.week, slot)
+        if opening is None:
+            continue
+        if opening.edition_id not in public:
+            raise ValueError("Native Entry requires actual Saved public announcements")
+        openings.append(opening)
+        date = schedule.first_play.calendar_position
+        eligible.extend((p.player_id, schedule.edition_id) for p in eligible_native_identities(
+            life, calendar_year=date.calendar_year, year_week=date.year_week,
+        ))
+    if not openings:
+        raise ValueError("No reviewed Entry window is due at this decision slot")
+    return FrozenEntryPortfolio(
+        run_id=life.run_id, branch_id=life.branch_id, week=life.week, slot=slot,
+        eligible=tuple(sorted(eligible)), openings=tuple(openings), applications=prior,
+        obligations=obligations, travel=travel,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class NativePortfolioSlot:
+    portfolio: EntryPortfolioResult
+    resolution: NativeEntryResolution
+    batch: TournamentApplicationSubmissionBatchAuthority | None
+    ineligible_withdrawals: tuple[tuple[str, str], ...] = ()
+
+
+def resolve_native_portfolio_slot(life, frozen, preferences, *, context, policy_id,
+                                  withdraw_ineligible_open=False):
+    """Resolve the entire slot and validate only genuinely new applications.
+
+    Retaining an earlier Main application in a Qualification window never
+    issues a new submission or destroys its original ranking eligibility.
+    A withdrawn application that re-enters obtains a new origin. The optional
+    eligibility-loss policy applies only to unlocked, provisional applications
+    in currently open, unallocated fields; existing locks/frozen fields keep
+    their established semantics.
+    """
+    if (frozen.run_id, frozen.branch_id, frozen.week) != (life.run_id, life.branch_id, life.week):
+        raise ValueError("Entry portfolio and Lifecycle scope/time differ")
+    preferences = tuple(preferences)
+    result = resolve_entry_portfolio(frozen, preferences)
+    ineligible = ()
+    if withdraw_ineligible_open:
+        eligible = set(frozen.eligible)
+        openings = {row.edition_id: row for row in frozen.openings}
+        ineligible = tuple(row.key for row in frozen.applications if row.status == "provisional"
+                           and row.key not in eligible and row.edition_id in openings
+                           and not openings[row.edition_id].field_frozen
+                           and (row.locked_through is None or frozen.position > row.locked_through))
+        if ineligible:
+            forced = set(ineligible)
+            before = {row.key: row for row in frozen.applications}
+            after = tuple(row.model_copy(update={"status": "withdrawn"}) if row.key in forced else row
+                          for row in result.applications)
+            result = result.model_copy(update={"applications": after,
+                                                "changed": tuple(row.key for row in after if row != before.get(row.key))})
+    evidence = {row.key: row.evidence for row in preferences}
+    decisions = tuple(sorted((EntryDecisionEvidence(
+        event_id=row.edition_id, player_id=row.player_id, target=row.origin.upper(),
+        source_decision_fingerprint=evidence[row.key],
+    ) for row in result.applications if row.origin_position == frozen.position and row.status != "withdrawn"),
+        key=lambda row: (row.event_id, row.player_id, row.target)))
+    resolution, batch = validate_native_decisions(
+        life, decisions, slot_ordinal=frozen.slot, batch_fp=result.preferences_fingerprint,
+        context=context, policy_id=policy_id,
+    )
+    if len(resolution.to_validated_entry_slot().valid_applications) != len(decisions):
+        raise ValueError("Portfolio application lacks real sporting eligibility")
+    return NativePortfolioSlot(result, resolution, batch, ineligible)
+
+
+def resolve_origin_submissions(applications, resolution_for_position, *, cache=None):
+    """Recover each surviving application from its original native decision slot.
+
+    The caller supplies authenticated historic resolutions, optionally including
+    the just-computed current slot. A new ranking or current lifecycle cannot
+    manufacture old submission evidence. Cache is scoped to the caller's single
+    inspection, so it cannot survive a changed Saved head.
+    """
+    origins = {} if cache is None else cache
+    rows = []
+    for app in applications:
+        position = app.origin_position
+        if position not in origins:
+            resolution = resolution_for_position(position)
+            if resolution is None or resolution.slot.decision_position != position:
+                raise ValueError("Portfolio application has a missing or foreign original decision slot")
+            batch = resolution.to_validated_entry_slot().to_submission_batch()
+            origins[position] = {(s.event_id, s.player_id, s.entry_window): s for s in batch.submissions} if batch else {}
+        row = origins[position].get((app.edition_id, app.player_id, app.origin))
+        if row is None or row.decision_position != position:
+            raise ValueError("Portfolio field applicant lacks original eligibility evidence")
+        rows.append(row)
+    return tuple(rows)

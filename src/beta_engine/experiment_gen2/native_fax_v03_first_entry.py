@@ -11,14 +11,12 @@ from pydantic import Field, StrictInt, model_validator
 from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.fax_reference_v03_entry_plan import build_fax_v03_preseason_plan
-from beta_engine.application.native_entry_validation import validate_native_decisions
-from beta_engine.domain.calendar.season_weeks import age_at_calendar_position
+from beta_engine.application.native_entry_portfolio_slot import (
+    NativeEntrySchedule, freeze_calendar_entry_slot, resolve_native_portfolio_slot,
+)
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
-from beta_engine.domain.tournaments.entry_portfolio import (
-    EntryOpening, EntryPreference, FrozenEntryPortfolio, resolve_entry_portfolio,
-)
-from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecisionEvidence
+from beta_engine.domain.tournaments.entry_portfolio import EntryPreference
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.experiment_gen2.native_fax_v03_publication import signed_publication
 
@@ -118,28 +116,14 @@ def _plan(source, week):
 
 
 def _freeze_main(life, active, public, *, prior=()):
-    if not active or public is None or any(item.event_id not in public["edition_ids"] for item in active):
-        raise ValueError("First Main requires its actual Saved public announcements")
-    openings = tuple(EntryOpening(
-        edition_id=item.event_id, window="main",
+    if not active or public is None:
+        raise ValueError("Reference Entry requires its actual Saved public announcements")
+    schedules = tuple(NativeEntrySchedule(
+        edition_id=item.event_id, timing=item.timing, first_play=item.first_play,
         source_fingerprint=canonical_hash([public, item.event_id, item.preview_payload()]),
     ) for item in active)
-    eligible = []
-    for item in active:
-        date = item.first_play.calendar_position
-        for player in life.players:
-            pro = player.tour_entry_week
-            if (player.status == "active" and pro is not None and pro.ordinal <= life.week.ordinal
-                    and age_at_calendar_position(
-                        birth_year=player.birth_year, birth_year_week=player.birth_year_week,
-                        calendar_year=date.calendar_year, year_week=date.year_week,
-                        weeks_per_calendar_year=life.week.calendar.weeks_per_year,
-                    ) < life.policy.automatic_retirement_age):
-                eligible.append((player.player_id, item.event_id))
-    eligible = tuple(sorted(eligible))
-    return FrozenEntryPortfolio(
-        run_id=life.run_id, branch_id=life.branch_id, week=life.week,
-        slot=1, eligible=eligible, openings=openings, applications=prior,
+    return freeze_calendar_entry_slot(
+        life, schedules, slot=1, public_ids=public["edition_ids"], prior=prior,
     )
 
 
@@ -183,16 +167,10 @@ def _build(runtime, source, state, life, public, command):
         ) for pid, eid in eligible)
         policy_id = POLICY
     selected_count = sum(row.interested for row in choices)
-    portfolio = resolve_entry_portfolio(frozen, choices)
-    evidence = {row.key: row.evidence for row in choices}
-    decisions = tuple(sorted((EntryDecisionEvidence(
-        event_id=row.edition_id, player_id=row.player_id, target="MAIN",
-        source_decision_fingerprint=evidence[row.key],
-    ) for row in portfolio.applications), key=lambda row: (row.event_id, row.player_id)))
-    resolution, batch = validate_native_decisions(
-        life, decisions, slot_ordinal=1, batch_fp=portfolio.preferences_fingerprint,
-        context=canonical_hash([frozen_fp, intent_fp, public]), policy_id=policy_id,
+    resolved = resolve_native_portfolio_slot(
+        life, frozen, choices, context=canonical_hash([frozen_fp, intent_fp, public]), policy_id=policy_id,
     )
+    portfolio, resolution, batch = resolved.portfolio, resolved.resolution, resolved.batch
     if len(resolution.to_validated_entry_slot().valid_applications) != selected_count:
         raise G2IntegrityError("First Main applications lack real sporting eligibility")
     return {

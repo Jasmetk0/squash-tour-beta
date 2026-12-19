@@ -22,6 +22,7 @@ SCOPE = "native_fax_v03_reference_source"
 KIND = "native_fax_v03_reference_source.v1"
 PUBLICATION_KIND = "native_fax_v03_reference_source.v2"
 ENTRY_KIND = "native_fax_v03_reference_source.v3"
+AUTO_KIND = "native_fax_v03_reference_source.v4"
 PACKAGE_ID = "fax-reference-v03-native-source"
 ENTITY_ID = "fax-reference-v03-design"
 BLOCKER = "FAX v0.3 reference source only; native sporting lifecycle is not installed"
@@ -33,11 +34,15 @@ class NativeFaxV03Reference:
 
     @property
     def publication_enabled(self):
-        return self.document.entities[0].entity_kind in (PUBLICATION_KIND, ENTRY_KIND)
+        return self.document.entities[0].entity_kind in (PUBLICATION_KIND, ENTRY_KIND, AUTO_KIND)
 
     @property
     def entry_enabled(self):
-        return self.document.entities[0].entity_kind == ENTRY_KIND
+        return self.document.entities[0].entity_kind in (ENTRY_KIND, AUTO_KIND)
+
+    @property
+    def automatic_entry_enabled(self):
+        return self.document.entities[0].entity_kind == AUTO_KIND
 
     @property
     def announcement(self):
@@ -59,10 +64,40 @@ class NativeFaxV03Reference:
             "sporting_execution_ready": False,
             **({"preseason_publication_only": True} if self.publication_enabled and not self.entry_enabled else {}),
             **({"preseason_first_main_only": True} if self.entry_enabled else {}),
+            **({"automatic_entry_policy": payload["automatic_entry_policy"]["schema_version"]}
+               if self.automatic_entry_enabled else {}),
         }
 
 
-def build_document(*, design, clock, target_season_index, publication_enabled=False, entry_enabled=False):
+def _automatic_policy(design):
+    from beta_engine.domain.entries.models import EntryTuningConfig
+    from beta_engine.domain.players.turn_pro_perception import default_self_perception_policy
+
+    # Provisional acceptance calibration, not a decided historical prestige
+    # table: express the relative public champion award. Do not infer field
+    # strength or a host from that award.
+    points = {}
+    for row in design["editions"]:
+        score = design["main_ranking_points"][row["main_points_profile"]]["champion"]
+        prior = points.setdefault(row["category_code"], score)
+        if prior != score:
+            raise ValueError("Automatic pilot requires consistent category champion awards")
+    max_points = max(points.values())
+    tuning = EntryTuningConfig(
+        category_prestige={key: value / max_points for key, value in sorted(points.items())},
+    )
+    return {
+        "schema_version": "fax_v03_unlocated_entry_policy.v1",
+        "location": "not_configured",
+        "calibration": "provisional_champion_points_relative_prestige",
+        "rng": "native_bootstrap_seed_week_edition_slot",
+        "tuning": tuning.model_dump(mode="json"),
+        "perception": default_self_perception_policy().model_dump(mode="json"),
+    }
+
+
+def build_document(*, design, clock, target_season_index, publication_enabled=False, entry_enabled=False,
+                   automatic_entry_enabled=False):
     """Freeze the canonical design and its deterministic derived source plan."""
     design = deepcopy(design)
     if type(target_season_index) is not int:
@@ -73,7 +108,9 @@ def build_document(*, design, clock, target_season_index, publication_enabled=Fa
         raise ValueError("Publication pilot requires the first real preceding season")
     if type(entry_enabled) is not bool or (entry_enabled and not publication_enabled):
         raise ValueError("First Main pilot needs explicit Entry and publication opt-in")
-    kind = ENTRY_KIND if entry_enabled else PUBLICATION_KIND if publication_enabled else KIND
+    if type(automatic_entry_enabled) is not bool or (automatic_entry_enabled and not entry_enabled):
+        raise ValueError("Automatic Main requires explicit publication and Entry opt-in")
+    kind = AUTO_KIND if automatic_entry_enabled else ENTRY_KIND if entry_enabled else PUBLICATION_KIND if publication_enabled else KIND
     preseason = build_fax_v03_preseason_plan(
         design=design, calendar=clock, target_season_index=target_season_index,
     )
@@ -82,7 +119,7 @@ def build_document(*, design, clock, target_season_index, publication_enabled=Fa
     )
     return CanonicalPackageDocument(
         package_type=PackageType.CALENDAR, package_id=PACKAGE_ID,
-        source_version=3 if entry_enabled else 2 if publication_enabled else 1,
+        source_version=4 if automatic_entry_enabled else 3 if entry_enabled else 2 if publication_enabled else 1,
         explicit_scope=(SCOPE,),
         provenance={"adapter": kind, "sporting_execution_ready": False},
         entities=(PackageEntity(
@@ -98,6 +135,7 @@ def build_document(*, design, clock, target_season_index, publication_enabled=Fa
                     for row in rounds.ordinary
                 ],
                 "potential_match_count": rounds.potential_matches,
+                **({"automatic_entry_policy": _automatic_policy(design)} if automatic_entry_enabled else {}),
             },
         ),),
     )
@@ -111,8 +149,9 @@ def validate_document(document, clock):
         rebuilt = build_document(
             design=payload["design"], clock=clock,
             target_season_index=payload["target_season_index"],
-            publication_enabled=payload["schema_version"] in (PUBLICATION_KIND, ENTRY_KIND),
-            entry_enabled=payload["schema_version"] == ENTRY_KIND,
+            publication_enabled=payload["schema_version"] in (PUBLICATION_KIND, ENTRY_KIND, AUTO_KIND),
+            entry_enabled=payload["schema_version"] in (ENTRY_KIND, AUTO_KIND),
+            automatic_entry_enabled=payload["schema_version"] == AUTO_KIND,
         )
     except (KeyError, TypeError) as error:
         raise ValueError("Malformed FAX v0.3 reference source") from error
@@ -130,8 +169,9 @@ def read_owned_reference(version, entities, *, clock, run_id, branch_id):
         document = build_document(
             design=entity.payload["design"], clock=clock,
             target_season_index=entity.payload["target_season_index"],
-            publication_enabled=entity.payload["schema_version"] in (PUBLICATION_KIND, ENTRY_KIND),
-            entry_enabled=entity.payload["schema_version"] == ENTRY_KIND,
+            publication_enabled=entity.payload["schema_version"] in (PUBLICATION_KIND, ENTRY_KIND, AUTO_KIND),
+            entry_enabled=entity.payload["schema_version"] in (ENTRY_KIND, AUTO_KIND),
+            automatic_entry_enabled=entity.payload["schema_version"] == AUTO_KIND,
         )
     except (KeyError, TypeError) as error:
         raise ValueError("Malformed owned FAX v0.3 reference") from error

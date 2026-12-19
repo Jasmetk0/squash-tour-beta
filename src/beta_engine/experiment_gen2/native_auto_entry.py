@@ -213,15 +213,16 @@ def _projection(runtime, identity, record, profile, perception, rng_seed, week):
     perceived = record.model_copy(update={
         "attributes": tuple((name, min(200, max(0, round(value)))) for name, value in observed.perceived_attributes),
     })
+    obs_fp = canonical_hash(observed.model_dump(mode="json"))
     projected = project_player(
-        perceived, source_sporting_fingerprint=canonical_hash(observed.model_dump(mode="json")),
+        perceived, source_sporting_fingerprint=obs_fp,
         profile_source_fingerprint=profile.source_generation_fingerprint,
         profile_provenance="Current Saved native self-perception and owned player profile",
         policy=CanonicalMatchInputProjectionPolicy(), age=identity.age, name=profile.name,
         nationality=profile.nationality or profile.country_code, play_style=profile.play_style,
         archetype=profile.archetype, hidden_career_traits=traits,
     )
-    return projected_engine_player(projected), canonical_hash(observed.model_dump(mode="json"))
+    return projected_engine_player(projected), obs_fp
 
 
 def _countries(runtime, event):

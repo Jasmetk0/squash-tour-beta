@@ -62,6 +62,7 @@ EXPLICIT_KIND = "native_entry_portfolio_edition.v4"
 GENERAL_KIND = "native_entry_portfolio_edition.v5"
 REVIEWED_WC_KIND = "native_entry_portfolio_edition.v6"
 REVIEWED_Q_WC_KIND = "native_entry_portfolio_edition.v7"
+FAX_V03_PORTFOLIO_KIND = "native_entry_portfolio_edition.v8"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -303,6 +304,29 @@ class ReviewedQualificationWildCardPortfolioEdition(ReviewedMainWildCardPortfoli
         }})
 
 
+FAX_V03_WORLD_TOUR_CATEGORIES = Literal[
+    "BRONZE",
+    "SILVER",
+    "GOLD",
+    "PLATINUM",
+    "EMERALD",
+    "DIAMOND",
+    "WORLD_CHAMPIONSHIP",
+]
+
+
+class ReviewedFaxV03PortfolioEdition(ReviewedQualificationWildCardPortfolioEdition):
+    """Reviewed FAX v0.3 ordinary Edition with canonical ID and World Tour category."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v8"]
+    edition_id: str = Field(pattern=r"^FAX-V03-[A-Z0-9]{2,16}$")
+    category: FAX_V03_WORLD_TOUR_CATEGORIES
+
+    def source_event(self):
+        base = super().source_event()
+        return base.model_copy(update={"category": self.category})
+
+
 class EntryPortfolio(native_qmain.NativeQMainPair):
     """Reuse the existing composed-source lifecycle, not its manual adoption."""
 
@@ -413,8 +437,11 @@ def pending(rt):
         candidates.extend(PortfolioCommand(stage="decide", ordinal=slot,
                                            schema_version=FORECAST_SCHEMA if pilot.forecast_policy else SCHEMA) for slot in
                           range(1, max(e.decision_slots_per_week for e, _ in openings) + 1))
+    draw_editions = [e for e in pilot.editions if e.draw_week == week]
+    if draw_editions and all(isinstance(e, ReviewedFaxV03PortfolioEdition) for e in draw_editions):
+        draw_editions.sort(key=lambda e: (-e.point_table["champion"], e.edition_id))
     candidates.extend(PortfolioCommand(stage="draw", ordinal=1, edition_id=e.edition_id)
-                      for e in pilot.editions if e.draw_week == week)
+                      for e in draw_editions)
     for command in candidates:
         command_id = key(week.ordinal, command.stage, command.ordinal, command.edition_id)
         if not receipt(rt, command_id):
@@ -548,20 +575,32 @@ def _preferences(rt, life, openings, ordinal):
     from beta_engine.core import DeterministicRng, SeedScope
 
     choices = []
+    profiles = {p.player_id: p for p in rt.world.players}
+    countries_cache = None
+    projection_cache = {}
+    date = life.week.calendar_position
     for spec, _ in openings:
         event = spec.source_event()
-        countries = legacy._countries(rt, event)
-        profiles = {p.player_id: p for p in rt.world.players}
+        if countries_cache is None:
+            countries_cache = legacy._countries(rt, event)
+        elif event.host_country not in countries_cache:
+            countries_cache = legacy._countries(rt, event)
+        countries = countries_cache
         engine = EntryEngine(DeterministicRng(spec.seed), spec.tuning)
         templates = entry_template_from_event_snapshot(event)
-        date = life.week.calendar_position
         rng = engine.rng.branch(SeedScope.WEEK, date.calendar_year, date.year_week, event.event_id, ordinal)
+        perc_key = (spec.seed, spec.perception.model_dump_json())
         for identity, record in legacy._eligible(rt, life, event):
             if identity.player_id not in profiles:
                 raise ValueError("Automatic Portfolio requires the owned saved player profile")
-            player, observation = legacy._projection(
-                rt, identity, record, profiles[identity.player_id], spec.perception, spec.seed, life.week,
-            )
+            pkey = (identity.player_id, perc_key)
+            cached = projection_cache.get(pkey)
+            if cached is None:
+                cached = legacy._projection(
+                    rt, identity, record, profiles[identity.player_id], spec.perception, spec.seed, life.week,
+                )
+                projection_cache[pkey] = cached
+            player, observation = cached
             decision = engine.decide_entry(player=player, player_country=countries[player.nationality],
                                            event=event, template=templates, event_rng=rng)
             choices.append(EntryPreference(
@@ -656,18 +695,19 @@ class PortfolioEntryService(CalendarTourService):
         wild_cards, q_wc = _resolve_reviewed_wc(rt, life, spec, field, command.command_id)
         participants = _participants(field, wild_cards, q_wc)
         warnings = list(_require_available_draw(pilot, spec, participants, others))
-        for other in pilot.editions:
-            if other.edition_id == spec.edition_id or other.draw_week != spec.draw_week:
-                continue
-            if receipt(rt, key(other.draw_week.ordinal, "draw", edition_id=other.edition_id)):
-                continue
-            other_id = key(other.draw_week.ordinal, "draw", edition_id=other.edition_id)
-            _, _, other_field = _build_field(rt, pilot, other, state, life, previous_apps, other_id)
-            if _complete(other, other_field):
-                other_wc, other_q_wc = _resolve_reviewed_wc(rt, life, other, other_field, other_id)
-                warning = _check_pair(spec, participants, other, _participants(other_field, other_wc, other_q_wc))
-                if warning:
-                    warnings.append(warning)
+        if not isinstance(spec, ReviewedFaxV03PortfolioEdition):
+            for other in pilot.editions:
+                if other.edition_id == spec.edition_id or other.draw_week != spec.draw_week:
+                    continue
+                if receipt(rt, key(other.draw_week.ordinal, "draw", edition_id=other.edition_id)):
+                    continue
+                other_id = key(other.draw_week.ordinal, "draw", edition_id=other.edition_id)
+                _, _, other_field = _build_field(rt, pilot, other, state, life, previous_apps, other_id)
+                if _complete(other, other_field):
+                    other_wc, other_q_wc = _resolve_reviewed_wc(rt, life, other, other_field, other_id)
+                    warning = _check_pair(spec, participants, other, _participants(other_field, other_wc, other_q_wc))
+                    if warning:
+                        warnings.append(warning)
         if spec.availability_policy == CONCRETE_AVAILABILITY:
             info["commitment_review"] = sorted(warnings, key=lambda row: row["editions"])
         adopted, detail = native_qmain.bind_draw(
@@ -695,6 +735,19 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id):
         # Exact reviewed Draw-time facts only: an explicitly unavailable
         # athlete cannot enter Q/Main by passing through ordinary admissions.
         eligible.difference_update(spec.initial_main_wild_cards.explicitly_unavailable)
+    if isinstance(spec, ReviewedFaxV03PortfolioEdition):
+        # Provisional FAX v0.3 commitment policy: higher-prestige overlapping
+        # editions draw first; players already committed to an overlapping drawn
+        # edition are excluded from lower-prestige overlapping draws.
+        own_weeks = {w for w, _ in _slots(spec.schedule(), spec.week.ordinal)}
+        for row in state.editions:
+            if row.canonical_binding is None or row.edition.edition_id == spec.edition_id:
+                continue
+            other = native_qmain.owned_edition(pilot, row.edition.edition_id)
+            if other is None:
+                continue
+            if {w for w, _ in _slots(other.schedule(), other.week.ordinal)} & own_weeks:
+                eligible.difference_update(native_qmain._draw_participants(row.canonical_binding))
     apps = tuple(app for app in previous_apps if app.edition_id == spec.edition_id
                  and app.status == "confirmed" and app.player_id in eligible)
     rows = _application_evidence(rt, pilot, apps)

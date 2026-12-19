@@ -340,8 +340,17 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
         ):
             raise ValueError("Unsupported configured Q/Main Wild Card source")
         expected_overrides.add(SYNTHETIC_WC_OVERRIDE)
+    valid_category = (
+        event.category == CATEGORY
+        or (
+            event.event_id.startswith("FAX-V03-")
+            and event.category in {
+                "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND", "WORLD_CHAMPIONSHIP",
+            }
+        )
+    )
     if (
-        event.template_id not in CONFIGURED_TEMPLATES_BY_SOURCE.values() or event.category != CATEGORY
+        event.template_id not in CONFIGURED_TEMPLATES_BY_SOURCE.values() or not valid_category
         or event.tour_level is not None or event.is_world_tour or event.is_elite_tour
         or set(event.event_level_overrides) != expected_overrides
         or event.byes != shape.main_byes or event.ranking_status != "ranked"

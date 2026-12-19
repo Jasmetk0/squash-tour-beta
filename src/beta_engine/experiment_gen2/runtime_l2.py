@@ -806,11 +806,26 @@ class L2Runtime:
         stack.enter_context(mock.patch.object(health_module, "put_health", put_health))
         return stack
 
+    def _preview_cache_key(self, command):
+        return (
+            self.head_id,
+            self.draft_version,
+            self.tour_fingerprint,
+            self.cp_fp,
+            command.action,
+            command.model_dump_json(),
+        )
+
     def preview(self, command):
         with self._step_scope():
             if command.action in {"next-slot", "next-match"}:
-                return self._preview_slot(command)
-            return self._preview_general(command)
+                prepared = self._preview_slot(command)
+            else:
+                prepared = self._preview_general(command)
+        if not getattr(self, "_replay", False) and getattr(self, "_finals_execution", None) is None:
+            self._preview_cache = (self._preview_cache_key(command), prepared)
+            return (dict(prepared[0]), *prepared[1:])
+        return prepared
 
     def _preview_general(self, command):
         from beta_engine.application.calendar_tour_service import CalendarTourService
@@ -989,12 +1004,22 @@ class L2Runtime:
                 raise ValueError("Command ID already has a different payload or confirmation")
             return found.result
         captured = {}
+        cached = getattr(self, "_preview_cache", None)
+        self._preview_cache = None
+        use_cached = (
+            cached is not None
+            and not getattr(self, "_replay", False)
+            and getattr(self, "_finals_execution", None) is None
+            and cached[0] == self._preview_cache_key(command)
+        )
         with self._step_scope():
             with self._timed("preview"):
                 if command.action in {"next-slot", "next-match"}:
-                    preview, slot = self._preview_slot(command)
+                    preview, slot = cached[1] if use_cached else self._preview_slot(command)
                 else:
-                    preview, ctx, state, authority, transition_successor = self._preview_general(command)
+                    preview, ctx, state, authority, transition_successor = (
+                        cached[1] if use_cached else self._preview_general(command)
+                    )
             if preview["preview_fingerprint"] != request.expected_preview_fingerprint:
                 raise ValueError("Confirmation is stale; review the current inputs again")
             with self._timed("apply"):

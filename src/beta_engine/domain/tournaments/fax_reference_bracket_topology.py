@@ -305,24 +305,24 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
         CROSS_SCHEDULE_KEY,
         CROSS_TEMPLATE,
         EXPLICIT_SCHEDULE_KEY,
+        GENERAL_GEOMETRY_KEY,
         PADDED_TEMPLATE,
         SYNTHETIC_WC_OVERRIDE,
-        ConfiguredQMainGeometry,
-        PaddedConfiguredQMainGeometry,
+        configured_geometry_from_event,
         cross_week_source_schedule,
     )
 
-    model = PaddedConfiguredQMainGeometry if event.template_id == PADDED_TEMPLATE else ConfiguredQMainGeometry
-    shape = model(
-        main_entrants=event.main_draw_size, qualification_entrants=event.qualification_draw_size,
-        qualifier_spots=event.qualifier_spots,
-    )
+    shape = configured_geometry_from_event(event)
     cross_week = event.template_id == CROSS_TEMPLATE
     expected_overrides = {"native_announcement_week"}
     if cross_week:
         expected_overrides.add(CROSS_SCHEDULE_KEY)
         if EXPLICIT_SCHEDULE_KEY in event.event_level_overrides:
             expected_overrides.add(EXPLICIT_SCHEDULE_KEY)
+        if GENERAL_GEOMETRY_KEY in event.event_level_overrides:
+            from beta_engine.domain.rankings.points import POINTS_GEOMETRY_OVERRIDE_KEY
+
+            expected_overrides.update((GENERAL_GEOMETRY_KEY, POINTS_GEOMETRY_OVERRIDE_KEY))
         cross_week_source_schedule(event)
     if event.wild_cards:
         if (

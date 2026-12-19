@@ -8,6 +8,7 @@ target Run's fixed weeks-per-year ``W``.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Any
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
@@ -15,22 +16,102 @@ from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEnt
 
 CALENDAR_EVENT_ENTITY_KIND = "calendar.event.v1"
 
+_BOUND_WEEK_REASONS: Mapping[str, str] = {
+    "start_season_week": "start_season_week_out_of_range",
+    "end_season_week": "end_season_week_out_of_range",
+    "year_week": "year_week_out_of_range",
+}
+
+
+@dataclass(frozen=True)
+class _WeekCheckContext:
+    weeks_per_year: int
+    reasons: set[str]
+
 
 def _is_strict_int(value: Any) -> bool:
     return type(value) is int
 
 
+def _is_positive_int(value: Any) -> bool:
+    if not _is_strict_int(value):
+        return False
+    return value >= 1
+
+
 def _validate_week_value(
     value: Any,
-    *,
-    weeks_per_year: int,
     reason: str,
-    reasons: set[str],
+    context: _WeekCheckContext,
 ) -> int | None:
-    if not _is_strict_int(value) or not 1 <= value <= weeks_per_year:
-        reasons.add(reason)
+    if not _is_strict_int(value):
+        context.reasons.add(reason)
         return None
+    if not 1 <= value <= context.weeks_per_year:
+        context.reasons.add(reason)
     return value
+
+
+def _validate_primary_week(
+    payload: Mapping[str, Any],
+    weeks_per_year: int,
+    reasons: set[str],
+) -> Any:
+    context = _WeekCheckContext(weeks_per_year, reasons)
+    season_week_raw = payload.get("season_week")
+    if season_week_raw is not None:
+        return _validate_week_value(season_week_raw, "season_week_out_of_range", context)
+    week_raw = payload.get("week")
+    if week_raw is not None:
+        return _validate_week_value(week_raw, "season_week_out_of_range", context)
+    if "season_week" in payload:
+        reasons.add("invalid_calendar_event_payload")
+        return None
+    if "week" in payload:
+        reasons.add("invalid_calendar_event_payload")
+    return None
+
+
+def _validate_bound_week(
+    payload: Mapping[str, Any],
+    key: str,
+    context: _WeekCheckContext,
+) -> int | None:
+    raw = payload.get(key)
+    if raw is None:
+        return None
+    return _validate_week_value(raw, _BOUND_WEEK_REASONS[key], context)
+
+
+def _validate_range_order(
+    start_raw: Any,
+    end_raw: Any,
+    reasons: set[str],
+) -> None:
+    if not _is_strict_int(start_raw):
+        return
+    if not _is_strict_int(end_raw):
+        return
+    if start_raw > end_raw:
+        reasons.add("invalid_week_range")
+
+
+def _validate_duration(
+    payload: Mapping[str, Any],
+    start_fallback: Any,
+    weeks_per_year: int,
+    reasons: set[str],
+) -> None:
+    duration_raw = payload.get("duration_in_season_weeks")
+    if duration_raw is None:
+        return
+    if not _is_positive_int(duration_raw):
+        reasons.add("invalid_calendar_event_payload")
+        return
+    if not _is_strict_int(start_fallback):
+        return
+    if start_fallback + duration_raw - 1 > weeks_per_year:
+        reasons.add("duration_overflows_run_calendar")
 
 
 def calendar_event_incompatibilities(
@@ -57,74 +138,17 @@ def calendar_event_incompatibilities(
 
     weeks = target_calendar.weeks_per_year
     reasons: set[str] = set()
+    context = _WeekCheckContext(weeks, reasons)
 
-    has_season_week = "season_week" in payload
-    season_week_raw = payload.get("season_week")
-    week_raw = payload.get("week")
+    primary_raw = _validate_primary_week(payload, weeks, reasons)
+    start_raw = _validate_bound_week(payload, "start_season_week", context)
+    end_raw = _validate_bound_week(payload, "end_season_week", context)
+    _validate_bound_week(payload, "year_week", context)
+    _validate_range_order(start_raw, end_raw, reasons)
 
-    effective_season_week_raw: Any = None
-    if has_season_week and season_week_raw is not None:
-        effective_season_week_raw = season_week_raw
-        _validate_week_value(
-            season_week_raw,
-            weeks_per_year=weeks,
-            reason="season_week_out_of_range",
-            reasons=reasons,
-        )
-    elif "week" in payload and week_raw is not None:
-        effective_season_week_raw = week_raw
-        _validate_week_value(
-            week_raw,
-            weeks_per_year=weeks,
-            reason="season_week_out_of_range",
-            reasons=reasons,
-        )
-    elif (has_season_week and season_week_raw is None) or ("week" in payload and week_raw is None):
-        reasons.add("invalid_calendar_event_payload")
-
-    has_start = "start_season_week" in payload and payload["start_season_week"] is not None
-    start_raw = payload.get("start_season_week") if has_start else None
-    if has_start:
-        _validate_week_value(
-            start_raw,
-            weeks_per_year=weeks,
-            reason="start_season_week_out_of_range",
-            reasons=reasons,
-        )
-
-    has_end = "end_season_week" in payload and payload["end_season_week"] is not None
-    end_raw = payload.get("end_season_week") if has_end else None
-    if has_end:
-        _validate_week_value(
-            end_raw,
-            weeks_per_year=weeks,
-            reason="end_season_week_out_of_range",
-            reasons=reasons,
-        )
-
-    if _is_strict_int(start_raw) and _is_strict_int(end_raw) and start_raw > end_raw:
-        reasons.add("invalid_week_range")
-
-    if "year_week" in payload and payload["year_week"] is not None:
-        _validate_week_value(
-            payload["year_week"],
-            weeks_per_year=weeks,
-            reason="year_week_out_of_range",
-            reasons=reasons,
-        )
-
-    if (
-        "duration_in_season_weeks" in payload
-        and payload["duration_in_season_weeks"] is not None
-    ):
-        duration_raw = payload["duration_in_season_weeks"]
-        if not _is_strict_int(duration_raw) or duration_raw < 1:
-            reasons.add("invalid_calendar_event_payload")
-        else:
-            duration_start = start_raw if has_start else effective_season_week_raw
-            if _is_strict_int(duration_start) and duration_start + duration_raw - 1 > weeks:
-                reasons.add("duration_overflows_run_calendar")
-
+    has_start = payload.get("start_season_week") is not None
+    start_fallback = start_raw if has_start else primary_raw
+    _validate_duration(payload, start_fallback, weeks, reasons)
     return tuple(sorted(reasons))
 
 

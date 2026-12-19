@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from urllib.parse import quote
 
 import pytest
@@ -22,25 +23,26 @@ pytestmark = pytest.mark.pr_critical
 PACKAGE_ID = "calendar-2000-2001"
 
 
-def _make_run(
-    server: ApiServer,
-    *,
-    name: str,
-    weeks: int,
-    offset: int = 1,
-    start: int = 2000,
-    count: int = 2,
-) -> tuple[str, str]:
+@dataclass(frozen=True)
+class _RunSpec:
+    display_name: str
+    weeks_per_year: int
+    season_start_year_week: int = 1
+    start_year: int = 2000
+    season_count: int = 2
+
+
+def _make_run(server: ApiServer, spec: _RunSpec) -> tuple[str, str]:
     status, run = _request(
         "POST",
         f"{server.base_url}/run-containers",
         {
-            "display_name": name,
+            "display_name": spec.display_name,
             "calendar": {
-                "weeks_per_year": weeks,
-                "season_start_year_week": offset,
-                "start_year": start,
-                "season_count": count,
+                "weeks_per_year": spec.weeks_per_year,
+                "season_start_year_week": spec.season_start_year_week,
+                "start_year": spec.start_year,
+                "season_count": spec.season_count,
             },
         },
     )
@@ -148,12 +150,13 @@ def _confirm_payload(
     }
 
 
-def test_w61_into_w52_rejects_unresolved_and_allows_explicit_exclusion(tmp_path):
-    db_url = f"sqlite:///{tmp_path / 'w61-into-w52.db'}"
+def test_w61_into_w52_rejects_unresolved_without_mutation(tmp_path):
+    db_url = f"sqlite:///{tmp_path / 'w61-into-w52-reject.db'}"
     document = _calendar_document((10, 58), total_season_weeks=61, season_start_year_week=1)
+    w52_spec = _RunSpec(display_name="W52 Target", weeks_per_year=52, season_start_year_week=1)
 
     with ApiServer(database_url=db_url) as server:
-        run_id, branch_id = _make_run(server, name="W52 Target", weeks=52, offset=1)
+        run_id, branch_id = _make_run(server, w52_spec)
         packages = _packages_url(server, run_id, branch_id)
         branch = _branch_url(server, run_id, branch_id)
 
@@ -189,13 +192,23 @@ def test_w61_into_w52_rejects_unresolved_and_allows_explicit_exclusion(tmp_path)
         assert _request("GET", f"{branch}/saved-revisions") == before_revisions
         assert _request("GET", packages)[1]["state"] is None
 
-    # Confirm zero mutations persisted across reopen, then explicitly exclude probe-w58.
     with ApiServer(database_url=db_url) as reopened:
         packages = _packages_url(reopened, run_id, branch_id)
         branch = _branch_url(reopened, run_id, branch_id)
         assert _request("GET", f"{branch}/working-draft") == before_draft
         assert _request("GET", f"{branch}/saved-revisions") == before_revisions
         assert _request("GET", packages)[1]["state"] is None
+
+
+def test_w61_into_w52_allows_explicit_exclusion_and_reopens(tmp_path):
+    db_url = f"sqlite:///{tmp_path / 'w61-into-w52-exclude.db'}"
+    document = _calendar_document((10, 58), total_season_weeks=61, season_start_year_week=1)
+    w52_spec = _RunSpec(display_name="W52 Target", weeks_per_year=52, season_start_year_week=1)
+
+    with ApiServer(database_url=db_url) as server:
+        run_id, branch_id = _make_run(server, w52_spec)
+        packages = _packages_url(server, run_id, branch_id)
+        branch = _branch_url(server, run_id, branch_id)
 
         status, preview = _request(
             "POST",
@@ -225,8 +238,8 @@ def test_w61_into_w52_rejects_unresolved_and_allows_explicit_exclusion(tmp_path)
         )
         assert status == 201, saved
 
-    with ApiServer(database_url=db_url) as final:
-        packages = _packages_url(final, run_id, branch_id)
+    with ApiServer(database_url=db_url) as reopened:
+        packages = _packages_url(reopened, run_id, branch_id)
         status, projection = _request("GET", f"{packages}/calendar/{PACKAGE_ID}")
         assert status == 200, projection
         assert [event["event_id"] for event in projection["calendar"]["events"]] == [
@@ -237,9 +250,14 @@ def test_w61_into_w52_rejects_unresolved_and_allows_explicit_exclusion(tmp_path)
 def test_w61_into_w61_offset_37_succeeds(tmp_path):
     db_url = f"sqlite:///{tmp_path / 'w61-into-w61.db'}"
     document = _calendar_document((10, 58), total_season_weeks=61, season_start_year_week=37)
+    w61_spec = _RunSpec(
+        display_name="W61 FAX Target",
+        weeks_per_year=61,
+        season_start_year_week=37,
+    )
 
     with ApiServer(database_url=db_url) as server:
-        run_id, branch_id = _make_run(server, name="W61 FAX Target", weeks=61, offset=37)
+        run_id, branch_id = _make_run(server, w61_spec)
         packages = _packages_url(server, run_id, branch_id)
         branch = _branch_url(server, run_id, branch_id)
 
@@ -309,7 +327,8 @@ def test_w80_run_accepts_week_61_and_rejects_week_81(tmp_path):
     )
 
     with ApiServer(database_url=db_url) as server:
-        run_id, branch_id = _make_run(server, name="W80 Target", weeks=80, offset=1)
+        w80_spec = _RunSpec(display_name="W80 Target", weeks_per_year=80, season_start_year_week=1)
+        run_id, branch_id = _make_run(server, w80_spec)
         packages = _packages_url(server, run_id, branch_id)
 
         status, preview = _request(

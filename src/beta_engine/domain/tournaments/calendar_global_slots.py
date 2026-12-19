@@ -4,11 +4,15 @@ The v13 sporting ledger owns results. Tournament views below are derived from
 that ledger, never a second mutable result store. Old executors retain old seeds.
 """
 
+import atexit
 from contextlib import contextmanager
 from contextvars import ContextVar
 import hashlib
-import threading
 import json
+import multiprocessing
+import os
+import sys
+import threading
 from types import SimpleNamespace
 from typing import Literal
 
@@ -1307,7 +1311,7 @@ def _validated_slot_json(text):
     return slot
 
 
-def calculate_match(slot, item, *, _observe_match=None):
+def _prepare_match_inputs(slot, item):
     snapshot = slot.snapshot_fingerprint
     ctx = MatchContext(
         match_id=item.match_id,
@@ -1353,7 +1357,10 @@ def calculate_match(slot, item, *, _observe_match=None):
         "effective_health": item.health,
     }
     anchor = continuation_anchor(SimpleNamespace(**inputs))
-    result = _simulate_slot_match(ctx, seed=item.seed, anchor=anchor, health=item.health)
+    return ctx, inputs, anchor
+
+
+def _finalize_slot_match(slot, ctx, inputs, anchor, result, *, _observe_match=None):
     snapshots = [] if _observe_match is not None else None
     _, effects = continuation_effects(
         SimpleNamespace(players=slot.players), ctx, result, inputs["state_policy"],
@@ -1365,6 +1372,78 @@ def calculate_match(slot, item, *, _observe_match=None):
     if snapshots is not None and len(snapshots) == 1:
         _observe_match(match, snapshots[0])
     return match
+
+
+def _simulate_worker_task(task):
+    ctx_json, seed, anchor, health_json = task
+    ctx = MatchContext.model_validate_json(ctx_json)
+    health = EffectiveMatchHealthSnapshot.model_validate_json(health_json)
+    result = MatchEngine(DeterministicRng(seed)).simulate(
+        ctx, log_anchor_hash=anchor, effective_match_health=health,
+    )
+    return result.model_dump_json()
+
+
+_SLOT_POOL_LOCK = threading.Lock()
+_SLOT_POOL = None
+_SLOT_POOL_SIZE = 0
+
+
+def _close_slot_pool():
+    global _SLOT_POOL, _SLOT_POOL_SIZE
+    with _SLOT_POOL_LOCK:
+        if _SLOT_POOL is not None:
+            _SLOT_POOL.terminate()
+            _SLOT_POOL.join()
+            _SLOT_POOL = None
+            _SLOT_POOL_SIZE = 0
+
+
+atexit.register(_close_slot_pool)
+
+
+def _get_slot_pool(workers: int):
+    global _SLOT_POOL, _SLOT_POOL_SIZE
+    with _SLOT_POOL_LOCK:
+        if _SLOT_POOL is not None and _SLOT_POOL_SIZE == workers:
+            return _SLOT_POOL
+        if _SLOT_POOL is not None:
+            _SLOT_POOL.terminate()
+            _SLOT_POOL.join()
+        _SLOT_POOL = multiprocessing.get_context("fork").Pool(processes=workers)
+        _SLOT_POOL_SIZE = workers
+        return _SLOT_POOL
+
+
+def _slot_worker_count() -> int:
+    raw = os.environ.get("SQUASH_GEN2_SLOT_WORKERS", "1")
+    try:
+        n = int(raw)
+    except ValueError:
+        return 1
+    return n if (n > 1 and sys.platform == "linux") else 1
+
+
+def _calculate_slot_matches_parallel(slot, playable, workers: int):
+    prepared = [_prepare_match_inputs(slot, item) for item in playable]
+    tasks = [
+        (ctx.model_dump_json(), item.seed, anchor, item.health.model_dump_json())
+        for item, (ctx, _inputs, anchor) in zip(playable, prepared, strict=True)
+    ]
+    pool = _get_slot_pool(min(workers, len(playable)))
+    result_jsons = pool.map(_simulate_worker_task, tasks)
+    return tuple(
+        _finalize_slot_match(
+            slot, ctx, inputs, anchor, MatchResult.model_validate_json(res_json),
+        )
+        for (ctx, inputs, anchor), res_json in zip(prepared, result_jsons, strict=True)
+    )
+
+
+def calculate_match(slot, item, *, _observe_match=None):
+    ctx, inputs, anchor = _prepare_match_inputs(slot, item)
+    result = _simulate_slot_match(ctx, seed=item.seed, anchor=anchor, health=item.health)
+    return _finalize_slot_match(slot, ctx, inputs, anchor, result, _observe_match=_observe_match)
 
 
 def _simulate_slot_match(context, *, seed, anchor, health):
@@ -1416,7 +1495,15 @@ def accept_slot(checkpoint, slot, *, match_id=None, _observe_match=None):
                 f"Global slot {slot.number}: player {pid} collides in {', '.join(ids)}"
             )
     playable = tuple(s for s in selected if s.match_id not in walkovers)
-    if _observe_match is None or slot.accepted or len(playable) < 2:
+    workers = _slot_worker_count()
+    if (
+        workers > 1
+        and _observe_match is None
+        and _replay_projections.get() is None
+        and len(playable) >= 4
+    ):
+        played = _calculate_slot_matches_parallel(slot, playable, workers)
+    elif _observe_match is None or slot.accepted or len(playable) < 2:
         played = tuple(calculate_match(slot, item) for item in playable)
     else:
         played = tuple(calculate_match(slot, item, _observe_match=_observe_match) for item in playable)

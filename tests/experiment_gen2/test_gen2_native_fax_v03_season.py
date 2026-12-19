@@ -63,3 +63,16 @@ def test_fax_v03_v8_portfolio_rejects_wrong_calendar_or_tampered_design():
     tampered = {**design, "status": "tampered"}
     with pytest.raises(ValueError, match="fingerprint"):
         build_fax_v03_ordinary_portfolio_document(tampered, clock, target_season_index=1)
+
+
+def test_slot_worker_count_env_parsing(monkeypatch):
+    from beta_engine.domain.tournaments.calendar_global_slots import _slot_worker_count
+
+    monkeypatch.delenv("SQUASH_GEN2_SLOT_WORKERS", raising=False)
+    assert _slot_worker_count() == 1
+    monkeypatch.setenv("SQUASH_GEN2_SLOT_WORKERS", "invalid")
+    assert _slot_worker_count() == 1
+    monkeypatch.setenv("SQUASH_GEN2_SLOT_WORKERS", "0")
+    assert _slot_worker_count() == 1
+    monkeypatch.setenv("SQUASH_GEN2_SLOT_WORKERS", "4")
+    assert _slot_worker_count() in (1, 4)

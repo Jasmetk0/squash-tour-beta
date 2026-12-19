@@ -20,9 +20,11 @@ from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthorit
 from beta_engine.domain.tournaments.configured_qmain import (
     SYNTHETIC_WC_OVERRIDE, PADDED_BINDING_SCHEMA, PADDED_SOURCE_SCHEMA, PADDED_TEMPLATE,
     CROSS_BINDING_SCHEMA, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE, PaddedConfiguredQMainGeometry,
+    EXPLICIT_SCHEDULE_KEY, EXPLICIT_SCHEDULE_VERSION,
 )
 from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at, resolve_entry_timing
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
+from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
 from beta_engine.domain.tournaments.entry_portfolio import (
     EntryPortfolioResult,
     EntryPreference,
@@ -53,6 +55,7 @@ from beta_engine.experiment_gen2.native_initial_wild_cards import (
 SCOPE = "native_entry_portfolio_edition.v1"
 PADDED_KIND = "native_entry_portfolio_edition.v2"
 CROSS_KIND = "native_entry_portfolio_edition.v3"
+EXPLICIT_KIND = "native_entry_portfolio_edition.v4"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -153,6 +156,49 @@ class CrossWeekPortfolioEdition(PortfolioEdition):
 
     def schedule(self):
         return native_qmain.CrossWeekNativeQMainSpec.schedule(self)
+
+
+class ExplicitSchedulePortfolioEdition(PortfolioEdition):
+    """Owned round positions, including Main rounds across several weeks."""
+
+    cross_week: ClassVar[bool] = True
+    source_schema: ClassVar[str] = CROSS_SOURCE_SCHEMA
+    binding_schema: ClassVar[str] = CROSS_BINDING_SCHEMA
+    template_id: ClassVar[str] = CROSS_TEMPLATE
+    schema_version: Literal["native_entry_portfolio_edition.v4"]
+    round_schedule: KnockoutRunSchedule
+
+    @property
+    def qualification_week(self):
+        return self.round_schedule.qualification[0].week
+
+    @property
+    def first_play(self):
+        return self.qualification_week
+
+    def schedule(self):
+        schedule = self.round_schedule
+        if (
+            schedule.calendar != self.week.calendar
+            or not schedule.qualification
+            or schedule.main[-1].week != self.week
+            or schedule.qualification[0].week.ordinal >= self.week.ordinal
+            or self.announcement_week.ordinal >= schedule.qualification[0].week.ordinal
+            or tuple(row.slot for row in schedule.qualification) != self.qualification_slots
+            or tuple(row.slot for row in schedule.main) != self.main_slots
+        ):
+            raise ValueError("Explicit multi-week schedule must match its owned first/last dates and exact slots")
+        schedule.validate_capacities(
+            main_capacity=self.shape.main_capacity,
+            qualification_capacities=(self.shape.qualification_section_capacity,) * self.shape.qualifier_spots,
+        )
+        return schedule
+
+    def source_event(self):
+        base = super().source_event()
+        return base.model_copy(update={"event_level_overrides": {
+            **base.event_level_overrides, EXPLICIT_SCHEDULE_KEY: EXPLICIT_SCHEDULE_VERSION,
+        }})
 
 
 class EntryPortfolio(native_qmain.NativeQMainPair):

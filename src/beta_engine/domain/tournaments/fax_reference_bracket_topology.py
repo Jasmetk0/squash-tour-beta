@@ -304,6 +304,7 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
         CONFIGURED_TEMPLATES_BY_SOURCE,
         CROSS_SCHEDULE_KEY,
         CROSS_TEMPLATE,
+        EXPLICIT_SCHEDULE_KEY,
         PADDED_TEMPLATE,
         SYNTHETIC_WC_OVERRIDE,
         ConfiguredQMainGeometry,
@@ -320,6 +321,8 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
     expected_overrides = {"native_announcement_week"}
     if cross_week:
         expected_overrides.add(CROSS_SCHEDULE_KEY)
+        if EXPLICIT_SCHEDULE_KEY in event.event_level_overrides:
+            expected_overrides.add(EXPLICIT_SCHEDULE_KEY)
         cross_week_source_schedule(event)
     if event.wild_cards:
         if (

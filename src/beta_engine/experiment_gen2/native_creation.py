@@ -116,9 +116,13 @@ def _snapshot(documents, run_id, branch_id):
 
 def _read_edition(entity, clock):
     if entity.scope == native_entry_portfolio.SCOPE:
-        if entity.entity_kind != native_entry_portfolio.SCOPE or entity.entity_schema_version != 1:
+        if (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.SCOPE, 1):
+            model = native_entry_portfolio.PortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.PADDED_KIND, 2):
+            model = native_entry_portfolio.PaddedPortfolioEdition
+        else:
             raise ValueError("Entry Portfolio needs exact versioned owned Editions")
-        edition = native_entry_portfolio.PortfolioEdition.model_validate_json(u_text(entity.payload))
+        edition = model.model_validate_json(u_text(entity.payload))
         if (entity.source_entity_id, edition.week.calendar) != (edition.edition_id, clock):
             raise ValueError("Entry Portfolio source differs from its owned identity or calendar")
         return edition

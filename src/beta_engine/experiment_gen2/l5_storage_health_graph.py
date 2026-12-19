@@ -300,7 +300,11 @@ def _check_draft_row(ctx: _DraftCtx, entry: tuple[Any, ...], cursor: _DraftCurso
 
 
 def _draft_staleness(ctx: _DraftCtx, base: str | None, head: str | None) -> bool:
-    if base is None or head is None or base == head:
+    if base is None:
+        return False
+    if head is None:
+        return False
+    if base == head:
         return False
     ctx.errors.append(f"stale draft: base_root {base[:12]} != head_root {head[:12]}")
     append_unique_reason(ctx.reasons, "draft_stale_base_root", "warning")

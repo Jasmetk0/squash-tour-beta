@@ -211,33 +211,45 @@ def _initial_state(path: Path, config: InspectionConfig, usage: Any) -> Inspecti
     return InspectionState(report=report, reasons=reasons)
 
 
-def inspect_l5_storage(
-    database: Path | str,
-    *,
-    integrity: str = "full",
-    verify_blobs: bool = True,
-    run_id: str | None = None,
-    budget_seconds: float | None = None,
-) -> dict[str, Any]:
-    """Read-only diagnostic inspection of a Gen II-L5 SQLite store."""
-    if integrity not in INTEGRITY_MODES:
+def _validate_config(config: InspectionConfig) -> None:
+    if config.integrity not in INTEGRITY_MODES:
         raise ValueError(f"integrity must be one of {', '.join(INTEGRITY_MODES)}")
-    if budget_seconds is not None and budget_seconds <= 0:
+    if config.budget_seconds is not None and config.budget_seconds <= 0:
         raise ValueError("budget_seconds must be positive")
+
+
+def _finalize_inspection(state: InspectionState, free_bytes: int) -> dict[str, Any]:
+    thresholds = state.report["thresholds"]
+    space = _space_reason(free_bytes, thresholds["critical_free_bytes"], thresholds["warning_free_bytes"])
+    if space is not None:
+        state.reasons.append(space)
+    state.report["status"] = compute_status(state.reasons)
+    return state.report
+
+
+def inspect_l5_storage_configured(database: Path | str, config: InspectionConfig) -> dict[str, Any]:
+    """Read-only diagnostic inspection configured via ``InspectionConfig``."""
+    _validate_config(config)
     path = Path(database).resolve()
-    config = InspectionConfig(integrity, verify_blobs, run_id, budget_seconds)
     usage = shutil.disk_usage(_existing_parent(path))
     state = _initial_state(path, config, usage)
     if state.report["database"]["exists"]:
         _inspect_sqlite(path, config, state)
     else:
         state.reasons.append(reason_entry("database_missing", "critical"))
-    thresholds = state.report["thresholds"]
-    space = _space_reason(usage.free, thresholds["critical_free_bytes"], thresholds["warning_free_bytes"])
-    if space is not None:
-        state.reasons.append(space)
-    state.report["status"] = compute_status(state.reasons)
-    return state.report
+    return _finalize_inspection(state, usage.free)
+
+
+def inspect_l5_storage(
+    database: Path | str,
+    *,
+    integrity: str = "full",
+    verify_blobs: bool = True,
+    run_id: str | None = None,
+) -> dict[str, Any]:
+    """Read-only diagnostic inspection of a Gen II-L5 SQLite store."""
+    config = InspectionConfig(integrity, verify_blobs, run_id, None)
+    return inspect_l5_storage_configured(database, config)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -253,11 +265,9 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint returning ``storage_check``-compatible exit codes."""
     args = _build_parser().parse_args(argv)
+    config = InspectionConfig(args.integrity, args.verify_blobs, args.run_id, args.budget_seconds)
     try:
-        report = inspect_l5_storage(
-            args.database, integrity=args.integrity, verify_blobs=args.verify_blobs,
-            run_id=args.run_id, budget_seconds=args.budget_seconds,
-        )
+        report = inspect_l5_storage_configured(args.database, config)
     except (OSError, ValueError) as exc:
         print(json.dumps({"status": "error", "message": str(exc)}), file=sys.stderr)
         return 3

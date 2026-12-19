@@ -31,13 +31,21 @@ def _decompress_xz(data: bytes) -> tuple[bytes | None, str | None]:
     return raw, None
 
 
+def _zlib_incomplete(inflater: Any) -> bool:
+    if inflater.unconsumed_tail:
+        return True
+    if not inflater.eof:
+        return True
+    return bool(inflater.unused_data)
+
+
 def _decompress_zlib(data: bytes) -> tuple[bytes | None, str | None]:
     try:
         inflater = zlib.decompressobj()
         raw = inflater.decompress(data, MAX_BODY_BYTES)
     except zlib.error as exc:
         return None, f"does not inflate ({exc})"
-    if inflater.unconsumed_tail or not inflater.eof or inflater.unused_data:
+    if _zlib_incomplete(inflater):
         return None, "truncated or has trailing bytes"
     return raw, None
 

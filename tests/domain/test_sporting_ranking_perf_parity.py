@@ -397,7 +397,7 @@ def test_sporting_unchanged_player_and_ensure_ascii():
     assert post.players[0] == unchanged
 
 
-def test_official_ranking_exact_parity_with_non_ascii_and_zeros():
+def _non_ascii_ranking_fixture():
     players = (
         OfficialRankingPlayer(player_id="hráč-α", tie_break_token="tok-č-2", tour_entry_week=_week(1)),
         OfficialRankingPlayer(player_id="hráč-β", tie_break_token="tok-ř-1", tour_entry_week=_week(1)),
@@ -406,207 +406,127 @@ def test_official_ranking_exact_parity_with_non_ascii_and_zeros():
     )
     results = (
         OfficialRankingResult(
-            edition_id="turnaj-č-1",
-            player_id="hráč-α",
-            source_fingerprint="zdroj-ě-1",
-            completed_week=_week(1),
-            first_publication_week=_week(2),
-            qualification_points=10,
-            main_points=90,
-            validity_weeks=61,
+            edition_id="turnaj-č-1", player_id="hráč-α", source_fingerprint="zdroj-ě-1",
+            completed_week=_week(1), first_publication_week=_week(2),
+            qualification_points=10, main_points=90, validity_weeks=61,
         ),
         OfficialRankingResult(
-            edition_id="turnaj-č-2",
-            player_id="hráč-α",
-            source_fingerprint="zdroj-ě-2",
-            completed_week=_week(2),
-            first_publication_week=_week(3),
-            main_points=50,
-            terminal_status="abandoned",
+            edition_id="turnaj-č-2", player_id="hráč-α", source_fingerprint="zdroj-ě-2",
+            completed_week=_week(2), first_publication_week=_week(3),
+            main_points=50, terminal_status="abandoned",
         ),
         OfficialRankingResult(
-            edition_id="turnaj-č-1",
-            player_id="hráč-β",
-            source_fingerprint="zdroj-ř-1",
-            completed_week=_week(1),
-            first_publication_week=_week(2),
-            main_points=100,
+            edition_id="turnaj-č-1", player_id="hráč-β", source_fingerprint="zdroj-ř-1",
+            completed_week=_week(1), first_publication_week=_week(2), main_points=100,
         ),
         OfficialRankingResult(
-            edition_id="turnaj-č-3",
-            player_id="hráč-γ",
-            source_fingerprint="zdroj-ž-1",
-            completed_week=_week(2),
-            first_publication_week=_week(3),
-            main_points=40,
-            ranked=False,
+            edition_id="turnaj-č-3", player_id="hráč-γ", source_fingerprint="zdroj-ž-1",
+            completed_week=_week(2), first_publication_week=_week(3), main_points=40, ranked=False,
         ),
     )
     zeros = (
         DisciplinaryZero(
-            zero_id="zéro-1",
-            run_id="rún-č",
-            branch_id="větev-ž",
-            player_id="hráč-α",
-            source_fingerprint="trest-ě",
-            effective_week=_week(3),
-            duration_weeks=2,
+            zero_id="zéro-1", run_id="rún-č", branch_id="větev-ž", player_id="hráč-α",
+            source_fingerprint="trest-ě", effective_week=_week(3), duration_weeks=2,
         ),
         DisciplinaryZero(
-            zero_id="zéro-2",
-            run_id="rún-č",
-            branch_id="větev-ž",
-            player_id="hráč-α",
-            source_fingerprint="trest-ř",
-            effective_week=_week(4),
-            duration_weeks=1,
+            zero_id="zéro-2", run_id="rún-č", branch_id="větev-ž", player_id="hráč-α",
+            source_fingerprint="trest-ř", effective_week=_week(4), duration_weeks=1,
         ),
     )
+    return players, results, zeros
+
+
+def _assert_ranking_week_match(actual, expected, w_num: int) -> None:
+    assert actual == expected
+    assert actual.fingerprint == _ref_fingerprint(expected.model_dump(mode="json"))
+    assert actual.input_fingerprint == expected.input_fingerprint
+    serialized = actual.model_dump_json()
+    assert "closing_eligibility_ordinal" not in serialized
+    if w_num == 2:
+        assert "disciplinary_zeros" not in serialized
+    loaded = load_official_ranking_snapshot(
+        serialized, expected_fingerprint=expected.fingerprint,
+        run_id="rún-č", branch_id="větev-ž", week=_week(w_num),
+    )
+    assert loaded == expected
+
+
+def test_official_ranking_exact_parity_with_non_ascii_and_zeros():
+    players, results, zeros = _non_ascii_ranking_fixture()
     policy = OfficialRankingPolicy(policy_id="polítika-best-2", best_n=2)
     prev_actual = None
     prev_expected = None
     for w_num in (2, 3, 4, 5):
+        active = zeros if w_num >= 3 else ()
         actual = calculate_official_ranking(
-            run_id="rún-č",
-            branch_id="větev-ž",
-            week=_week(w_num),
-            policy=policy,
-            players=players,
-            results=results,
-            previous=prev_actual,
-            disciplinary_zeros=zeros if w_num >= 3 else (),
+            run_id="rún-č", branch_id="větev-ž", week=_week(w_num), policy=policy,
+            players=players, results=results, previous=prev_actual, disciplinary_zeros=active,
         )
         expected = _ref_ranking(
-            run_id="rún-č",
-            branch_id="větev-ž",
-            week=_week(w_num),
-            policy=policy,
-            players=players,
-            results=results,
-            previous=prev_expected,
-            disciplinary_zeros=zeros if w_num >= 3 else (),
+            run_id="rún-č", branch_id="větev-ž", week=_week(w_num), policy=policy,
+            players=players, results=results, previous=prev_expected, disciplinary_zeros=active,
         )
-        assert actual == expected
-        assert actual.fingerprint == _ref_fingerprint(expected.model_dump(mode="json"))
-        assert actual.input_fingerprint == expected.input_fingerprint
-        serialized = actual.model_dump_json()
-        assert "closing_eligibility_ordinal" not in serialized
-        if w_num == 2:
-            assert "disciplinary_zeros" not in serialized
-        loaded = load_official_ranking_snapshot(
-            serialized,
-            expected_fingerprint=expected.fingerprint,
-            run_id="rún-č",
-            branch_id="větev-ž",
-            week=_week(w_num),
-        )
-        assert loaded == expected
-        prev_actual = actual
-        prev_expected = expected
+        _assert_ranking_week_match(actual, expected, w_num)
+        prev_actual, prev_expected = actual, expected
 
 
-def test_official_ranking_rejects_tampered_previous_and_zeros():
+def _tamper_fixture():
     p = OfficialRankingPlayer(player_id="a", tie_break_token="a", tour_entry_week=_week(1))
     r = OfficialRankingResult(
-        edition_id="e1",
-        player_id="a",
-        source_fingerprint="sf",
-        completed_week=_week(2),
-        first_publication_week=_week(3),
-        main_points=100,
+        edition_id="e1", player_id="a", source_fingerprint="sf",
+        completed_week=_week(2), first_publication_week=_week(3), main_points=100,
     )
     policy = OfficialRankingPolicy(policy_id="best-15", best_n=15)
     snap = calculate_official_ranking(
         run_id="run", branch_id="branch", week=_week(3), policy=policy, players=(p,), results=(r,)
     )
-    tampered_cases = [
-        snap.model_copy(update={"rows": (snap.rows[0].model_copy(update={"points": 999}),)}),
-        snap.model_copy(update={"rows": (snap.rows[0].model_copy(update={"rank": 2}),)}),
+    return p, r, policy, snap
+
+
+def _tampered_snapshots(snap, r, policy) -> list[OfficialRankingSnapshot]:
+    row = snap.rows[0]
+    return [
+        snap.model_copy(update={"rows": (row.model_copy(update={"points": 999}),)}),
+        snap.model_copy(update={"rows": (row.model_copy(update={"rank": 2}),)}),
         snap.model_copy(update={"input_fingerprint": "not-a-hash"}),
-        snap.model_copy(
-            update={
-                "rows": (
-                    snap.rows[0].model_copy(
-                        update={"counted_results": (r.model_copy(update={"main_points": -5}),)}
-                    ),
-                )
-            }
-        ),
-        snap.model_copy(
-            update={
-                "rows": (
-                    snap.rows[0].model_copy(
-                        update={"counted_results": (r.model_copy(update={"first_publication_week": _week(2)}),)}
-                    ),
-                )
-            }
-        ),
-        snap.model_copy(
-            update={
-                "rows": (
-                    snap.rows[0].model_copy(
-                        update={"counted_results": (r.model_copy(update={"first_publication_week": None, "closing_eligibility_ordinal": 3}),)}
-                    ),
-                )
-            }
-        ),
+        snap.model_copy(update={"rows": (row.model_copy(update={"counted_results": (r.model_copy(update={"main_points": -5}),)}),)}),
+        snap.model_copy(update={"rows": (row.model_copy(update={"counted_results": (r.model_copy(update={"first_publication_week": _week(2)}),)}),)}),
+        snap.model_copy(update={"rows": (row.model_copy(update={"counted_results": (r.model_copy(update={"first_publication_week": None, "closing_eligibility_ordinal": 3}),)}),)}),
         snap.model_copy(update={"policy": policy.model_copy(update={"best_n": 0})}),
         snap.model_copy(update={"week": RankingWeek.model_construct(season_index=0, week=99)}),
     ]
-    for bad in tampered_cases:
+
+
+def test_official_ranking_rejects_tampered_previous_snapshots():
+    p, r, policy, snap = _tamper_fixture()
+    for bad in _tampered_snapshots(snap, r, policy):
         with pytest.raises(ValidationError):
             calculate_official_ranking(
                 run_id="run", branch_id="branch", week=_week(4), policy=policy, players=(p,), results=(r,), previous=bad
             )
 
-    bad_zero = DisciplinaryZero(
-        zero_id="z1",
-        run_id="run",
-        branch_id="branch",
-        player_id="a",
-        source_fingerprint="sf",
-        effective_week=_week(3),
-        duration_weeks=2,
-    ).model_copy(update={"duration_weeks": 0})
-    with pytest.raises(ValidationError):
-        calculate_official_ranking(
-            run_id="run",
-            branch_id="branch",
-            week=_week(4),
-            policy=policy,
-            players=(p,),
-            results=(r,),
-            disciplinary_zeros=(bad_zero,),
-        )
-    bad_zero_week = DisciplinaryZero(
-        zero_id="z2",
-        run_id="run",
-        branch_id="branch",
-        player_id="a",
-        source_fingerprint="sf",
-        effective_week=_week(3),
-        duration_weeks=2,
-    ).model_copy(update={"effective_week": RankingWeek.model_construct(season_index=-1, week=1)})
-    with pytest.raises(ValidationError):
-        calculate_official_ranking(
-            run_id="run",
-            branch_id="branch",
-            week=_week(4),
-            policy=policy,
-            players=(p,),
-            results=(r,),
-            disciplinary_zeros=(bad_zero_week,),
-        )
-    bad_prev_zero = snap.model_copy(
-        update={
-            "rows": (
-                snap.rows[0].model_copy(update={"disciplinary_zeros": (bad_zero,)}),
-            )
-        }
+
+def test_official_ranking_rejects_tampered_zeros():
+    p, r, policy, snap = _tamper_fixture()
+    base_zero = DisciplinaryZero(
+        zero_id="z1", run_id="run", branch_id="branch", player_id="a",
+        source_fingerprint="sf", effective_week=_week(3), duration_weeks=2,
     )
+    bad_zero = base_zero.model_copy(update={"duration_weeks": 0})
+    bad_zero_week = base_zero.model_copy(
+        update={"zero_id": "z2", "effective_week": RankingWeek.model_construct(season_index=-1, week=1)}
+    )
+    for bad in (bad_zero, bad_zero_week):
+        with pytest.raises(ValidationError):
+            calculate_official_ranking(
+                run_id="run", branch_id="branch", week=_week(4), policy=policy,
+                players=(p,), results=(r,), disciplinary_zeros=(bad,),
+            )
+    bad_prev = snap.model_copy(update={"rows": (snap.rows[0].model_copy(update={"disciplinary_zeros": (bad_zero,)}),)})
     with pytest.raises(ValidationError):
         calculate_official_ranking(
-            run_id="run", branch_id="branch", week=_week(4), policy=policy, players=(p,), results=(r,), previous=bad_prev_zero
+            run_id="run", branch_id="branch", week=_week(4), policy=policy, players=(p,), results=(r,), previous=bad_prev
         )
 
 

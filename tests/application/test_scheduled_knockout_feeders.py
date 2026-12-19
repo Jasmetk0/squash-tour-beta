@@ -57,9 +57,9 @@ def played():
     return play_scheduled(plan())
 
 
-def play_scheduled(p, *, extend_after_qualification_to=None, player_ids=PLAYERS):
+def play_scheduled(p, *, extend_after_qualification_to=None):
     profiles={pid:CalendarCanonicalPlayerSource(player=_player(player_id=pid,base=55+i%25),
-        source_generation_fingerprint=f'explicit-test-{pid}',potential_ability=90) for i,pid in enumerate(player_ids)}
+        source_generation_fingerprint=f'explicit-test-{pid}',potential_ability=90) for i,pid in enumerate(PLAYERS)}
     roster=tuple(derive_bootstrap_record(v,PlayerSportingBootstrapPolicy()) for v in profiles.values())
     matches=()
     positions={}
@@ -99,7 +99,7 @@ def play_scheduled(p, *, extend_after_qualification_to=None, player_ids=PLAYERS)
         if current == p.schedule.qualification[-1]:
             # Reopen the frozen plan and ordinary match DTOs between phases.
             # This is serialization recovery, not a native database Save claim.
-            p=type(p).model_validate_json(p.model_dump_json())
+            p=ScheduledKnockoutFeederPlan.model_validate_json(p.model_dump_json())
             matches=tuple(CalendarContinuationMatch.model_validate_json(m.model_dump_json()) for m in matches)
     return p,matches,positions,frozen
 

@@ -138,3 +138,36 @@ def test_calendar_cutoff_rejects_foreign_or_late_original_evidence(clock):
             ranking=SimpleNamespace(event_id=schedule.edition_id, ranking_week=at(1, 1)),
             as_of=at(1, 3), stage="draw",
         )
+
+
+def test_cross_week_entry_uses_first_play_for_dates_and_terminal_play_for_eligibility():
+    from dataclasses import replace
+
+    clock = RunCalendar.earth_default(start_year=2030, season_count=2)
+    def at(season, week):
+        return RunWeekPosition(calendar=clock, season_index=season, week=week)
+
+    first, terminal = at(1, 1), at(1, 2)
+    player = SimpleNamespace(
+        player_id="turns-forty-during-tournament", status="active",
+        birth_year=terminal.calendar_position.calendar_year - 40,
+        birth_year_week=terminal.calendar_position.year_week, tour_entry_week=at(0, 1),
+    )
+    life = SimpleNamespace(
+        run_id="real-run", branch_id="real-branch", week=at(0, 50),
+        policy=SimpleNamespace(automatic_retirement_age=40), players=(player,),
+    )
+    schedule = NativeEntrySchedule(
+        "cross-week-edition", "a" * 64, EditionEntryTiming(main_open=life.week),
+        first_play=first, eligibility_at=terminal,
+    )
+    # Main/Q dates still derive from first play, while a player already
+    # reaching the configured retirement limit during play is excluded.
+    assert freeze_calendar_entry_slot(life, (schedule,), slot=1, public_ids=(schedule.edition_id,)).eligible == ()
+    same_week = replace(schedule, eligibility_at=None)
+    assert freeze_calendar_entry_slot(life, (same_week,), slot=1, public_ids=(schedule.edition_id,)).eligible == (
+        (player.player_id, schedule.edition_id),
+    )
+    with pytest.raises(ValueError, match="reviewed Run play interval"):
+        freeze_calendar_entry_slot(life, (replace(schedule, eligibility_at=life.week),), slot=1,
+                                   public_ids=(schedule.edition_id,))

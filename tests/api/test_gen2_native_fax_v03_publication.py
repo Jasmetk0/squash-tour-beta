@@ -1,12 +1,15 @@
 """Real native FAX v0.3 preseason publication (no fabricated past weeks)."""
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.experiment_gen2 import native_fax_v03_reference as source
-from beta_engine.experiment_gen2.native_fax_v03_publication import NOTICE_KEY, notice
+from beta_engine.experiment_gen2.native_fax_v03_publication import NOTICE_KEY, notice, publication_read, signed_publication
+from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
+from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt, CalendarTourTransition
 from tests.support.gen2_http import run_cli
 from tests.support.gen2_native import NativeCareer
 
@@ -65,7 +68,7 @@ def test_actual_native_55_transitions_publish_all_76_only_on_save_and_replay(tmp
     career = NativeCareer(db, opening)
     with career.serve() as tour:
         before = tour.view()
-        assert before["fax_reference_publication"] is None
+        assert before["fax_reference_publication"] is None and before["fax_reference_catalog"] is None
         assert source.BLOCKER not in before["transition_blockers"]
         for action in ("next-slot", "create-edition", "season-transition", "resolve-live-entry"):
             assert source.BLOCKER in str(tour.review(action, "blocked-" + action, expected=409))
@@ -76,7 +79,7 @@ def test_actual_native_55_transitions_publish_all_76_only_on_save_and_replay(tmp
             tour.step("transition", f"preseason-w{week}")
             saved = tour.save()
             assert saved["state"]["week"]["week"] == week
-            assert saved["fax_reference_publication"] is None
+            assert saved["fax_reference_publication"] is None and saved["fax_reference_catalog"] is None
             event = saved["state"]["transitions"][-1]["public_event"]
             assert event["announced_edition_ids"] == [] and NOTICE_KEY not in event
         prior = saved
@@ -86,7 +89,7 @@ def test_actual_native_55_transitions_publish_all_76_only_on_save_and_replay(tmp
         draft = tour.view()
         assert not draft["saved"] and draft["state"]["week"]["week"] == 56
         assert draft["saved_head_revision_id"] == prior["saved_head_revision_id"]
-        assert draft["fax_reference_publication"] is None
+        assert draft["fax_reference_publication"] is None and draft["fax_reference_catalog"] is None
         event = draft["state"]["transitions"][-1]["public_event"]
         assert event[NOTICE_KEY] == expected
         assert event["announced_edition_ids"] == expected["edition_ids"]
@@ -98,10 +101,22 @@ def test_actual_native_55_transitions_publish_all_76_only_on_save_and_replay(tmp
     with career.serve() as tour:
         recovered = tour.view()
         assert recovered["state"]["week"]["week"] == 56
-        assert recovered["fax_reference_publication"] is None
+        assert recovered["fax_reference_publication"] is None and recovered["fax_reference_catalog"] is None
         assert recovered["saved_head_revision_id"] == prior["saved_head_revision_id"]
         signed = tour.save()
         assert signed["fax_reference_publication"] == expected
+        catalog = signed["fax_reference_catalog"]
+        assert catalog["source_fingerprint"] == expected["source_fingerprint"]
+        assert [row["event_id"] for row in catalog["editions"]] == expected["edition_ids"]
+        assert all(not row["entry_execution_ready"] for row in catalog["editions"])
+        assert all(row["planned_entry_window"] == "not_open" for row in catalog["editions"][:-1])
+        first = catalog["editions"][0]
+        assert first["main_open"] == {"season_index": 0, "week": 57}
+        assert first["first_play"] == {"season_index": 1, "week": 3}
+        assert first["main_entrants"] == 32 and first["qualification_entrants"] == 24
+        finals = catalog["editions"][-1]
+        assert (finals["group_count"], finals["players_per_group"], finals["advance_per_group"]) == (2, 4, 2)
+        assert finals["planned_entry_window"] == "race_only"
         assert signed["state"]["editions"] == []
         assert signed["state"]["transitions"][-1]["public_event"][NOTICE_KEY] == expected
         assert source.BLOCKER in signed["transition_blockers"]
@@ -109,8 +124,28 @@ def test_actual_native_55_transitions_publish_all_76_only_on_save_and_replay(tmp
         reopened = tour.view()
         assert reopened["saved_head_revision_id"] == signed["saved_head_revision_id"]
         assert reopened["fax_reference_publication"] == expected
+        assert reopened["fax_reference_catalog"] == catalog
         assert reopened["state"]["week"]["week"] == 56
         assert source.BLOCKER in str(tour.review("transition", "cannot-open-after-restart", expected=409))
         assert source.BLOCKER in str(tour.review("next-slot", "cannot-play", expected=409))
         assert source.BLOCKER in str(tour.review("resolve-live-entry", "cannot-submit", expected=409))
     assert career.audit()["started_at"] == career.root
+
+    # Counterexamples are copies of the real Saved witness, never actual
+    # authorized writes. Cover exact (not merely superset) publication.
+    state = signed["state"]
+    parse = lambda model, rows: tuple(model.model_validate_json(json.dumps(row)) for row in rows)
+    transitions = parse(CalendarTourTransition, state["transitions"])
+    rankings = parse(CalendarOfficialRankingSnapshot, state["rankings"])
+    receipts = parse(CalendarTourReceipt, state["receipts"])
+    witness = SimpleNamespace(week=ref.announcement, transitions=transitions, rankings=rankings, receipts=receipts)
+    assert publication_read(SimpleNamespace(signed=witness), ref) == (expected, catalog)
+    latest = transitions[-1]
+    ids = expected["edition_ids"]
+    for altered_ids in (ids[:-1], [*ids, ids[0]], [*ids, "foreign"]):
+        changed = latest.model_copy(update={"public_event": {
+            **latest.public_event, "announced_edition_ids": altered_ids,
+        }})
+        corrupted = SimpleNamespace(**{**vars(witness), "transitions": (*transitions[:-1], changed)})
+        with pytest.raises(ValueError):
+            signed_publication(SimpleNamespace(signed=corrupted), ref)

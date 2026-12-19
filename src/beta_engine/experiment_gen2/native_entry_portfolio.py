@@ -175,6 +175,26 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
             raise ValueError("All owned Editions must use the exact same frozen forecast policy")
 
     @property
+    def cross_week(self):
+        return any(edition.cross_week for edition in self.editions)
+
+    def owns_shared_slot(self, slot):
+        """Authenticate every participating authority against its owned schedule."""
+        sources = {source.edition_id: source for source in self.editions}
+        if not slot.authorities:
+            return False
+        for authority in slot.authorities:
+            source = sources.get(authority.edition.edition_id)
+            binding = authority.canonical_binding
+            if (source is None or binding is None
+                    or binding.schema_version != source.binding_schema
+                    or binding.calendar_projection_fingerprint != source.fingerprint
+                    or binding.schedule != source.schedule()
+                    or (slot.week.ordinal, slot.number) not in _slots(source.schedule(), source.week.ordinal)):
+                return False
+        return True
+
+    @property
     def forecast_policy(self):
         return self.editions[0].forecast_policy
 

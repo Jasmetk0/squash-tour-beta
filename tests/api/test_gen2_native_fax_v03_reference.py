@@ -31,6 +31,7 @@ def test_reference_rebuild_checks_exact_reviewed_document_and_owned_entities(doc
     summary = reference.evidence()
     assert summary["design_fingerprint"] == FAX_V03_DESIGN_FINGERPRINT
     assert len(summary["planned_edition_ids"]) == 76
+    assert summary["potential_match_count"] == 5258
     assert not summary["sporting_execution_ready"]
     entity, = document.entities
     assert len(entity.payload["ordinary_rounds"]) == 75
@@ -105,7 +106,13 @@ def test_reference_is_owned_by_real_native_root_and_cold_reopens_without_source(
             "explicit_confirmation": True,
         }, expected=409)
         assert source.BLOCKER in str(error)
-        assert source.BLOCKER in str(call("POST", tour.url + "/save", 409, save_request(before)))
+        # A clean opening has draft version zero (invalid for Save); a
+        # syntactically valid forged version is rejected as stale.
+        call("POST", tour.url + "/save", 422, save_request(before))
+        save_error = call("POST", tour.url + "/save", 409, {
+            **save_request(before), "expected_draft_version": 1,
+        })
+        assert "Working Draft changed" in str(save_error)
         error = tour.review("transition", "blocked-reference", expected=409)
         assert source.BLOCKER in str(error)
         tour.review("next-slot", "blocked-slot", expected=409)

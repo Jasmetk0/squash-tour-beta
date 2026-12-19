@@ -571,3 +571,27 @@ def test_official_ranking_rejects_tampered_previous_and_zeros():
         calculate_official_ranking(
             run_id="run", branch_id="branch", week=_week(4), policy=policy, players=(p,), results=(r,), previous=bad_prev_zero
         )
+
+
+def test_calculate_official_ranking_rejects_lone_surrogate_in_previous():
+    policy = OfficialRankingPolicy(policy_id="p1", best_n=15)
+    p = OfficialRankingPlayer(player_id="a", tie_break_token="a", tour_entry_week=_week(1))
+    r = OfficialRankingResult(
+        edition_id="e1",
+        player_id="a",
+        source_fingerprint="sf",
+        completed_week=_week(2),
+        first_publication_week=_week(3),
+        main_points=50,
+    )
+    snap = calculate_official_ranking(
+        run_id="run", branch_id="branch", week=_week(3), policy=policy, players=(p,), results=(r,)
+    )
+    bad_result = r.model_copy(update={"source_fingerprint": "\ud800"})
+    bad_row = snap.rows[0].model_copy(update={"counted_results": (bad_result,)})
+    bad_prev = snap.model_copy(update={"rows": (bad_row,)})
+    with pytest.raises(ValueError, match="surrogates|UnicodeEncodeError|serializing"):
+        calculate_official_ranking(
+            run_id="run", branch_id="branch", week=_week(4), policy=policy, players=(p,), results=(r,), previous=bad_prev
+        )
+

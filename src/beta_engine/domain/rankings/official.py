@@ -267,7 +267,15 @@ def _is_exact_model(obj: object, model_type: type) -> bool:
 
 
 def _is_nonempty_str(value: object) -> bool:
-    return type(value) is str and bool(value)
+    if type(value) is not str or not value:
+        return False
+    if value.isascii():
+        return True
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
 
 
 def _is_valid_week_fields(week: RankingWeek) -> bool:
@@ -344,12 +352,11 @@ def _has_valid_eligibility(result: OfficialRankingResult) -> bool:
 
 
 def _is_valid_result_identity(result: OfficialRankingResult) -> bool:
-    ed = result.edition_id
-    pid = result.player_id
-    sf = result.source_fingerprint
-    if (type(ed), type(pid), type(sf)) != (str, str, str):
-        return False
-    return all((ed, pid, sf))
+    return (
+        _is_nonempty_str(result.edition_id)
+        and _is_nonempty_str(result.player_id)
+        and _is_nonempty_str(result.source_fingerprint)
+    )
 
 
 def _is_valid_result_metrics(result: OfficialRankingResult) -> bool:

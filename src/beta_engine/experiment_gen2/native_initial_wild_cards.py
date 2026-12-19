@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
+from beta_engine.domain.tournaments.qualification_wild_card_authority import build_qualification_wild_cards
 from beta_engine.domain.tournaments.wild_card_authority import (
     TournamentWildCardAuthorityBuilder,
 )
@@ -45,6 +46,36 @@ class ReviewedInitialMainWildCards(SyntheticInitialWildCards):
     reserve_order: tuple[str, ...] = Field(default=(), max_length=128)
     explicitly_available: tuple[str, ...] = Field(min_length=1, max_length=255)
     explicitly_unavailable: tuple[str, ...] = Field(default=(), max_length=254)
+
+
+class ReviewedInitialQualificationWildCards(ReviewedInitialMainWildCards):
+    """Explicit nomination availability, not withdrawal of an ordinary application."""
+
+    schema_version: Literal["reviewed_initial_qualification_wild_cards.v1"] = "reviewed_initial_qualification_wild_cards.v1"
+    nominees: tuple[str, ...] = Field(min_length=1, max_length=128)
+    explicitly_available: tuple[str, ...] = Field(min_length=1, max_length=256)
+    explicitly_unavailable: tuple[str, ...] = Field(default=(), max_length=255)
+
+
+def initial_qualification_wild_cards(spec, field, command_id, main_wild_cards, *, eligible=None, owned=None):
+    """Bind the existing Q WC authority to the exact reviewed native Edition."""
+    config = spec.initial_qualification_wild_cards
+    if config is None:
+        return None
+    participants = set(config.nominees + config.reserve_order)
+    if owned is not None and not participants <= owned:
+        raise ValueError("Qualification WC review names someone outside the owned Run")
+    if eligible is not None and not set(config.explicitly_available) <= eligible:
+        raise ValueError("Qualification WC availability disagrees with the eligible professional roster")
+    authority = build_qualification_wild_cards(
+        field=field, main_wild_cards=main_wild_cards, field_sequence=1, command_id=command_id,
+        slot_count=len(config.nominees), original_player_ids=config.nominees,
+        reserve_player_ids=config.reserve_order, unavailable_nominee_ids=config.explicitly_unavailable,
+    )
+    if (len(authority.active_player_ids) != len(config.nominees)
+            or len(authority.qualification_player_ids) != spec.shape.qualification_entrants):
+        raise ValueError("Reviewed Qualification WC cannot fill the whole initial Draw; no fallback is inferred")
+    return authority
 
 
 def initial_wild_cards(spec, field, command_id, *, eligible=None, owned=None):

@@ -128,9 +128,17 @@ def classify_l5_sqlite_error(exc: sqlite3.Error) -> L5StorageFault:
     return L5StorageFault(kind=kind, sqlite_code=code, recoverable=recoverable, message=message)
 
 
+def _is_non_negative_int(value: object) -> bool:
+    if isinstance(value, bool):
+        return False
+    if not isinstance(value, int):
+        return False
+    return value >= 0
+
+
 def configure_l5_busy_timeout(store: L5Store, timeout_ms: int = 5000) -> int:
     """Set ``PRAGMA busy_timeout`` on an L5 store connection and return it."""
-    if isinstance(timeout_ms, bool) or not isinstance(timeout_ms, int) or timeout_ms < 0:
+    if not _is_non_negative_int(timeout_ms):
         raise ValueError("timeout_ms must be a non-negative integer")
     row = _run_sqlite(lambda: store.db.execute(f"PRAGMA busy_timeout = {timeout_ms}").fetchone())
     return int(row[0]) if row is not None else timeout_ms

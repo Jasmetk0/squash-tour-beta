@@ -235,7 +235,6 @@ def apply_global_slot(session, ctx, state, command, *, persist, native_inputs=No
         # changed bytes fall back to ordinary strict decoding and comparison.
         replace_checkpoint(session, previous=cp, successor=successor, _verified_previous=cp, _repository=_repository)
         _fault_injection_point("after_global_slot_matches_write")
-    events = {e.tournament_id: e for e in successor.tournaments}
     starts = {
         a.edition.edition_id: next(
             s.source_saved_head
@@ -244,6 +243,10 @@ def apply_global_slot(session, ctx, state, command, *, persist, native_inputs=No
         )
         for a in slot.authorities
     }
+    if hasattr(successor, "tournaments_for"):
+        events = {e.tournament_id: e for e in successor.tournaments_for(starts)}
+    else:
+        events = {e.tournament_id: e for e in successor.tournaments}
     editions = tuple(
         a.model_copy(
             update={

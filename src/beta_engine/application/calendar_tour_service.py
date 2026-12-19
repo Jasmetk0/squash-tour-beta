@@ -613,9 +613,24 @@ class CalendarTourService:
         if state and cp:
             counted = counted_sources(state)
             slots = getattr(cp, "history_global_slots", getattr(cp, "events", ()))
+            played_ids = {a.edition.edition_id for a in state.editions if a.tournament_fingerprint}
+            by_tid = (
+                {
+                    t.tournament_id: t
+                    for t in (
+                        cp.tournaments_for(played_ids)
+                        if hasattr(cp, "tournaments_for")
+                        else cp.tournaments
+                    )
+                }
+                if played_ids
+                else {}
+            )
             for a in state.editions:
-                event = next((t for t in cp.tournaments if t.tournament_id == a.edition.edition_id), None)
-                if event is None or not a.tournament_fingerprint:
+                if not a.tournament_fingerprint:
+                    continue
+                event = by_tid.get(a.edition.edition_id)
+                if event is None:
                     continue
                 evidence[a.edition.edition_id], results = project_edition(a, event, slots)
                 if a.result_confirmed:
@@ -2107,9 +2122,14 @@ class CalendarTourService:
                     raise ValueError(
                         "Results require a Saved played Edition and independent confirmation"
                     )
+                tournaments = (
+                    cp.tournaments_for((authority.edition.edition_id,))
+                    if hasattr(cp, "tournaments_for")
+                    else cp.tournaments
+                )
                 event = next(
                     t
-                    for t in cp.tournaments
+                    for t in tournaments
                     if t.tournament_id == authority.edition.edition_id
                 )
                 result["results"] = [

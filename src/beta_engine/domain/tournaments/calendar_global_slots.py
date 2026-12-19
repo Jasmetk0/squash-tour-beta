@@ -927,6 +927,25 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
             + completed_tournaments(self.events)
         )
 
+    def tournaments_for(self, edition_ids):
+        selected = frozenset(edition_ids)
+        if not selected:
+            return ()
+        return (
+            tuple(
+                e
+                for e in self.competition_root.tournaments
+                if e.tournament_id in selected
+            )
+            + tuple(
+                e
+                for e in self.events
+                if isinstance(e, CalendarFollowupKnockout)
+                and e.tournament_id in selected
+            )
+            + completed_tournaments(self.events, edition_ids=selected)
+        )
+
     @property
     def played_continuations(self):
         return self.competition_root.played_continuations + tuple(

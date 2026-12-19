@@ -9,7 +9,7 @@ from beta_engine.application.fax_reference_v03_entry_plan import FAX_V03_DESIGN_
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.experiment_gen2 import native_fax_v03_reference as source
-from tests.support.gen2_http import invoke, run_cli
+from tests.support.gen2_http import call, invoke, run_cli, save_request
 from tests.support.gen2_native import NativeCareer
 
 DESIGN = Path(__file__).resolve().parents[1] / "support/fax_reference_season_v03.json"
@@ -89,6 +89,23 @@ def test_reference_is_owned_by_real_native_root_and_cold_reopens_without_source(
         assert before["state"]["editions"] == []
         assert before["state"]["transitions"] == []
         assert before["saved"]
+        assert before["fax_reference_source"] == opening["edition_package"]
+        assert source.BLOCKER in before["transition_blockers"]
+        # Direct Execute (not merely Preview) and Save cannot change the root.
+        command = {
+            "action": "transition", "command_id": "forged-transition",
+            "expected_saved_head": before["saved_head_revision_id"],
+            "expected_checkpoint_fingerprint": before["checkpoint_fingerprint"],
+            "expected_tour_fingerprint": before["tour_fingerprint"],
+            "seed": 231, "operator_label": "Admin", "audit_reason": "Negative control",
+            "data": {},
+        }
+        error = tour.execute({
+            "command": command, "expected_preview_fingerprint": "0" * 64,
+            "explicit_confirmation": True,
+        }, expected=409)
+        assert source.BLOCKER in str(error)
+        assert source.BLOCKER in str(call("POST", tour.url + "/save", 409, save_request(before)))
         error = tour.review("transition", "blocked-reference", expected=409)
         assert source.BLOCKER in str(error)
         tour.review("next-slot", "blocked-slot", expected=409)

@@ -121,14 +121,19 @@ def test_actual_native_q_wc_reserve_release_points_restart_replay(tmp_path, with
         assert due["stage"] == "draw"
         return tour.step("resolve-live-entry", due["command_id"], data=due["data"])
 
-    base = general_document(clock, shape, multi_week=True)
+    def full_interest(document):
+        raw = document.model_dump(mode="json")
+        raw["entities"][0]["payload"]["tuning"]["baseline_bias"] = 20
+        return CanonicalPackageDocument.model_validate(raw)
+
+    base = full_interest(general_document(clock, shape, multi_week=True))
     with create(base, "ordinary-reference").serve() as tour:
         field = draw(tour)["approved_field"]
     if with_main_wc:
         # Use the exact same-seed W61 eligible roster. Obtain the actual
         # post-Main-WC frozen pool before choosing explicit Q nominations.
-        base = reviewed_document(clock, shape, multi_week=True,
-                                 candidates=tuple(field["qualification_player_ids"][-4:]))
+        base = full_interest(reviewed_document(clock, shape, multi_week=True,
+                                              candidates=tuple(field["qualification_player_ids"][-4:])))
         with create(base, "main-wc-reference").serve() as tour:
             main = draw(tour)["initial_wild_card_authority"]
         pool = main["adjusted_qualification_player_ids"]
@@ -159,6 +164,25 @@ def test_actual_native_q_wc_reserve_release_points_restart_replay(tmp_path, with
         assert not actual_main & q_wc
         assert {slot["player_id"] for section in result["draw"]["qualification_sections"]
                 for slot in section["slots"] if slot.get("entry_status") == "wild_card"} == q_wc
+        # A reviewed configuration that exhausts reserves must fail closed;
+        # do not silently convert Q WC to ordinary admissions.
+        from beta_engine.domain.tournaments.entry_field import TournamentEntryField
+        from beta_engine.domain.tournaments.wild_card_authority import TournamentWildCardAuthority
+        from beta_engine.experiment_gen2.native_initial_wild_cards import initial_qualification_wild_cards
+        from beta_engine.experiment_gen2.ledger import u_text
+        remaining = tuple(authority["direct_qualification_player_ids"][:4])
+        bad = spec.initial_qualification_wild_cards.model_copy(update={
+            "nominees": remaining, "reserve_order": (),
+            "explicitly_available": remaining, "explicitly_unavailable": (),
+        })
+        invalid = spec.model_copy(update={"reviewed_initial_qualification_wild_cards": bad})
+        main = (TournamentWildCardAuthority.model_validate_json(u_text(result["initial_wild_card_authority"]))
+                if with_main_wc else None)
+        with pytest.raises(ValueError, match="cannot fill"):
+            initial_qualification_wild_cards(
+                invalid, TournamentEntryField.model_validate_json(u_text(result["approved_field"])),
+                authority["resolved_by_command_id"], main,
+            )
         tour.save()
         row, = tour.view()["state"]["editions"]
         inputs = row["canonical_binding"]["draw_input"]
@@ -171,7 +195,6 @@ def test_actual_native_q_wc_reserve_release_points_restart_replay(tmp_path, with
             source_event=spec.source_event().model_dump(mode="json"), draw_input=inputs, draw=result["draw"],
         )
         # Validate exact source agreement, not just the presence of a WC label.
-        from beta_engine.experiment_gen2.ledger import u_text
         FaxReferencePlayerDraw.model_validate_json(u_text(frozen))
         for overrides in (
             {k: v for k, v in spec.source_event().event_level_overrides.items()

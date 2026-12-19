@@ -135,33 +135,44 @@ def test_actual_native_q_wc_reserve_release_points_restart_replay(tmp_path, with
         base = full_interest(reviewed_document(clock, shape, multi_week=True,
                                               candidates=tuple(field["qualification_player_ids"][-4:])))
         with create(base, "main-wc-reference").serve() as tour:
-            main = draw(tour)["initial_wild_card_authority"]
+            reference = draw(tour)
+        main = reference["initial_wild_card_authority"]
+        field = reference["approved_field"]
         pool = main["adjusted_qualification_player_ids"]
     else:
         pool = field["qualification_player_ids"]
-    ordinary = pool[0]  # unavailable to nomination, still ordinary Q acceptance
+    ordinary = pool[0]  # unavailable only to nomination; keep ordinary application
     nominees = [ordinary, *pool[12:15]]
-    fallback = pool[15]
-    doc = q_document(base, nominees, reserves=[fallback], unavailable=[ordinary])
+    # Run ownership contributes to NR tie-break evidence. A reviewed reserve
+    # list from the whole eligible application pool can fill the four seats
+    # without assuming the independent Run's ranking/cut is identical.
+    candidates = (*field["direct_main_player_ids"], *field["qualification_player_ids"],
+                  *field["below_qualification_cut_player_ids"])
+    reserves = [pid for pid in candidates if pid not in nominees]
+    doc = q_document(base, nominees, reserves=reserves, unavailable=[ordinary])
     spec = read(doc, clock)
     career = create(doc, "q-wc")
     with career.serve() as tour:
         result = draw(tour)
         authority = result["initial_qualification_wild_card_authority"]
         assert authority["slot_count"] == 4
-        assert authority["direct_qualification_player_ids"] == pool[:12]
+        assert len(authority["direct_qualification_player_ids"]) == 12
         assert authority["slots"][0]["source"] == "reserve_wc"
-        assert authority["slots"][0]["active_player_id"] == fallback
-        assert authority["slots"][0]["released_because_direct_acceptance"]
-        assert ordinary in authority["direct_qualification_player_ids"]
+        assert authority["slots"][0]["active_player_id"] in reserves
         assert ordinary in authority["unavailable_nominee_ids"]
         q_wc = {slot["active_player_id"] for slot in authority["slots"]}
-        assert q_wc == set(pool[12:16])
+        assert len(q_wc) == 4 and None not in q_wc and ordinary not in q_wc
+        actual_field = result["approved_field"]
+        assert ordinary in (*actual_field["direct_main_player_ids"], *actual_field["qualification_player_ids"],
+                            *actual_field["below_qualification_cut_player_ids"])
         assert not q_wc & set(authority["direct_qualification_player_ids"])
         assert len(authority["qualification_player_ids"]) == 16
         actual_main = {slot["active_player_id"] for slot in result.get("initial_wild_card_authority", {}).get("slots", [])}
         assert len(actual_main) == (2 if with_main_wc else 0)
         assert not actual_main & q_wc
+        occupied = set(actual_field["direct_main_player_ids"]) | actual_main | set(authority["direct_qualification_player_ids"])
+        protected = set(nominees) - occupied - {ordinary}
+        assert authority["slots"][0]["active_player_id"] == next(pid for pid in reserves if pid not in occupied | protected)
         assert {slot["player_id"] for section in result["draw"]["qualification_sections"]
                 for slot in section["slots"] if slot.get("entry_status") == "wild_card"} == q_wc
         # A reviewed configuration that exhausts reserves must fail closed;
@@ -178,11 +189,27 @@ def test_actual_native_q_wc_reserve_release_points_restart_replay(tmp_path, with
         invalid = spec.model_copy(update={"reviewed_initial_qualification_wild_cards": bad})
         main = (TournamentWildCardAuthority.model_validate_json(u_text(result["initial_wild_card_authority"]))
                 if with_main_wc else None)
+        exact_field = TournamentEntryField.model_validate_json(u_text(result["approved_field"]))
         with pytest.raises(ValueError, match="cannot fill"):
             initial_qualification_wild_cards(
-                invalid, TournamentEntryField.model_validate_json(u_text(result["approved_field"])),
-                authority["resolved_by_command_id"], main,
+                invalid, exact_field, authority["resolved_by_command_id"], main,
             )
+        # Direct Q acceptance survives explicit nomination unavailability.
+        # Audit this edge on the actual field, not the independent NR order.
+        direct = authority["direct_qualification_player_ids"][0]
+        active = tuple(slot["active_player_id"] for slot in authority["slots"])
+        config = spec.initial_qualification_wild_cards.model_copy(update={
+            "nominees": (direct, *active[1:]), "reserve_order": active[:1],
+            "explicitly_available": active, "explicitly_unavailable": (direct,),
+        })
+        same_field = spec.model_copy(update={"reviewed_initial_qualification_wild_cards": config})
+        reviewed = initial_qualification_wild_cards(
+            same_field, exact_field, authority["resolved_by_command_id"], main,
+        )
+        assert reviewed.slots[0].released_because_direct_acceptance
+        assert reviewed.slots[0].active_player_id == active[0]
+        assert direct in reviewed.direct_qualification_player_ids
+        assert direct in reviewed.qualification_player_ids
         tour.save()
         row, = tour.view()["state"]["editions"]
         inputs = row["canonical_binding"]["draw_input"]
@@ -223,8 +250,10 @@ def test_actual_native_q_wc_reserve_release_points_restart_replay(tmp_path, with
     assert len(evidence["matches"]) == 35
     assert len(evidence["results"]) == 36
     results = {row["player_id"]: row for row in evidence["results"]}
-    for pid in q_wc | {ordinary}:
+    for pid in q_wc:
         assert results[pid]["qualification_points"] > 0
+    if ordinary in authority["direct_qualification_player_ids"]:
+        assert results[ordinary]["qualification_points"] > 0
     for pid in actual_main:
         assert results[pid]["qualification_points"] == 0
         assert results[pid]["main_points"] > 0

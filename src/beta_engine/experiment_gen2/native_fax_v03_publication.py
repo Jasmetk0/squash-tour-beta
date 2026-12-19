@@ -5,6 +5,8 @@ authority. Advance only through its one public announcement; the next week
 would open the first Entry window, so that transition remains blocked.
 """
 from beta_engine.application.calendar_announcement_batch import CalendarAnnouncementBatch
+from beta_engine.application.fax_reference_v03_entry_plan import build_fax_v03_preseason_plan
+from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at, resolve_entry_timing
 from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 from beta_engine.domain.run_packages import canonical_hash
@@ -16,7 +18,10 @@ NOTICE_SCHEMA = "fax_v03_season_announcement.v1"
 
 
 def can_advance(source, week):
-    return source.publication_enabled and week.ordinal < source.announcement.ordinal
+    if not source.publication_enabled:
+        return False
+    announcement = source.announcement
+    return week.calendar == announcement.calendar and week.ordinal < announcement.ordinal
 
 
 def notice(source):
@@ -80,7 +85,10 @@ def signed_publication(runtime, source):
     batch.public_ids(state, as_of=at)
     transition, = (t for t in state.transitions if t.target_week == at)
     receipt = next((r for r in state.receipts if r.command_id == transition.command_id), None)
-    if receipt is None or transition.public_event.get(NOTICE_KEY) != expected:
+    if (
+        receipt is None or transition.public_event.get(NOTICE_KEY) != expected
+        or transition.public_event.get("announced_edition_ids") != expected["edition_ids"]
+    ):
         raise G2IntegrityError("Reference publication is missing its exact Saved notice and receipt")
     request = CalendarTourCommit.model_validate(receipt.request)
     command, result = request.command, receipt.result
@@ -125,3 +133,78 @@ def validate_saved_boundary(runtime, source):
         ):
             raise G2IntegrityError("Reference history contains an early or foreign announcement")
     signed_publication(runtime, source)
+
+
+def publication_read(runtime, source):
+    """Project a compact, date-accurate catalog only from the Saved notice.
+
+    This is visibility of planned reservations, not an installed Entry list.
+    Calendar metadata is carried once, rather than repeated per date.
+    """
+    public = signed_publication(runtime, source)
+    if public is None:
+        return None, None
+    payload = source.document.entities[0].payload
+    design = payload["design"]
+    plan = build_fax_v03_preseason_plan(
+        design=design, calendar=source.announcement.calendar,
+        target_season_index=payload["target_season_index"],
+    )
+    at = plan.announcement
+    def date(position):
+        return {"season_index": position.season_index, "week": position.week}
+    records = []
+    for row, item in zip(design["editions"], plan.ordinary, strict=True):
+        if item.event_id != f"FAX-V03-{row['id']}":
+            raise G2IntegrityError("Reference catalog differs from its owned Edition identity")
+        records.append({
+            "event_id": item.event_id,
+            "category_code": row["category_code"],
+            "main_entrants": row["main_draw_size"],
+            "qualification_entrants": row["qualification_draw_size"],
+            "qualifier_spots": row["qualifier_spots"],
+            "main_wild_cards": row["main_wild_cards"],
+            "qualification_wild_cards": row["qualification_wild_cards"],
+            "main_byes": row["main_byes"],
+            "main_seeds": row["main_seeds"],
+            "planned_entry_window": entry_window_at(resolve_entry_timing(item.timing, item.first_play), at),
+            "entry_execution_ready": False,
+            "main_open": date(item.timing.main_open),
+            "main_close": date(item.main_close),
+            "qualification_open": date(item.qualification_open),
+            "qualification_close": date(item.qualification_close),
+            "stabilization_start": date(item.stabilization_start),
+            "stabilization_end": date(item.stabilization_end),
+            "draw": date(item.draw),
+            "first_play": date(item.first_play),
+            "ranking_completed_week": date(item.ranking_completed_week),
+            "ranking_publication_week": date(item.ranking_publication_week),
+            "qualification_round_days": row["qualification_round_days"],
+            "main_round_days": row["main_round_days"],
+        })
+    finals = design["finals"]
+    records.append({
+        "event_id": plan.finals_event_id,
+        "category_code": finals["category_code"],
+        "main_entrants": finals["main_draw_size"],
+        "qualification_entrants": 0,
+        "planned_entry_window": "race_only",
+        "entry_execution_ready": False,
+        "race_cutoff": date(plan.finals_race_cutoff),
+        "group_count": finals["group_count"],
+        "players_per_group": finals["players_per_group"],
+        "advance_per_group": finals["advance_per_group"],
+        "group_round_days": finals["group_round_days"],
+        "semifinal_day": finals["semifinal_day"],
+        "final_day": finals["final_day"],
+    })
+    if [row["event_id"] for row in records] != public["edition_ids"]:
+        raise G2IntegrityError("Reference catalog differs from its Saved publication")
+    return public, {
+        "schema_version": "fax_v03_saved_reference_catalog.v1",
+        "source_fingerprint": public["source_fingerprint"],
+        "calendar": at.calendar.to_metadata(),
+        "target_season_index": plan.finals_race_cutoff.season_index,
+        "editions": records,
+        "sporting_execution_ready": False,
+    }

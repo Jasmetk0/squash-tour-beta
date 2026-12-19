@@ -138,6 +138,77 @@ def _ref_between_week(
     )
 
 
+def _ref_active_zeros(
+    players: tuple[OfficialRankingPlayer, ...],
+    zeros: tuple[DisciplinaryZero, ...],
+    week: RankingWeek,
+) -> dict[str, tuple[DisciplinaryZero, ...]]:
+    grouped: dict[str, list[DisciplinaryZero]] = {p.player_id: [] for p in players}
+    for zero in zeros:
+        if zero.active_at(week):
+            grouped[zero.player_id].append(zero)
+    return {
+        pid: tuple(sorted(items, key=lambda z: z.zero_id))
+        for pid, items in grouped.items()
+    }
+
+
+def _ref_eligible_results(
+    players: tuple[OfficialRankingPlayer, ...],
+    results: tuple[OfficialRankingResult, ...],
+    week: RankingWeek,
+) -> dict[str, list[OfficialRankingResult]]:
+    by_player: dict[str, list[OfficialRankingResult]] = {p.player_id: [] for p in players}
+    for res in results:
+        assert res.first_publication_week is not None
+        age = week.ordinal - res.first_publication_week.ordinal
+        if res.ranked and 0 <= age < res.validity_weeks:
+            by_player[res.player_id].append(res)
+    return by_player
+
+
+def _ref_candidates(
+    players: tuple[OfficialRankingPlayer, ...],
+    by_player: dict[str, list[OfficialRankingResult]],
+    active_zeros: dict[str, tuple[DisciplinaryZero, ...]],
+    context: tuple[RankingWeek, OfficialRankingPolicy, dict[str, int]],
+) -> list[tuple[object, str, int, tuple[OfficialRankingResult, ...]]]:
+    week, policy, prev_ranks = context
+    candidates = []
+    for player in players:
+        if player.retired or player.tour_entry_week.ordinal >= week.ordinal:
+            continue
+        limit = max(0, policy.best_n - len(active_zeros[player.player_id]))
+        ordered = sorted(
+            by_player[player.player_id],
+            key=lambda r: (-r.points, -r.completed_week.ordinal, r.edition_id),
+        )
+        counted = tuple(ordered[:limit])
+        key = ranking_order_key(player, counted, prev_ranks, policy.best_n)
+        candidates.append((key, player.player_id, sum(r.points for r in counted), counted))
+    candidates.sort(key=lambda item: item[0])
+    return candidates
+
+
+def _ref_input_payload(
+    players: tuple[OfficialRankingPlayer, ...],
+    results: tuple[OfficialRankingResult, ...],
+    disciplinary_zeros: tuple[DisciplinaryZero, ...],
+) -> dict[str, object]:
+    payload: dict[str, object] = {
+        "players": [p.model_dump(mode="json") for p in sorted(players, key=lambda p: p.player_id)],
+        "results": [
+            r.model_dump(mode="json")
+            for r in sorted(results, key=lambda r: (r.edition_id, r.player_id))
+        ],
+    }
+    if disciplinary_zeros:
+        payload["disciplinary_zeros"] = [
+            z.model_dump(mode="json") for z in sorted(disciplinary_zeros, key=lambda z: z.zero_id)
+        ]
+    return payload
+
+
 def _ref_ranking(
     *,
     run_id: str,
@@ -150,63 +221,29 @@ def _ref_ranking(
     disciplinary_zeros: tuple[DisciplinaryZero, ...] = (),
 ) -> OfficialRankingSnapshot:
     prev_ranks = {row.player_id: row.rank for row in previous.rows} if previous else {}
-    active_zeros = {
-        p.player_id: tuple(
-            sorted(
-                (z for z in disciplinary_zeros if z.player_id == p.player_id and z.active_at(week)),
-                key=lambda z: z.zero_id,
-            )
-        )
-        for p in players
-    }
-    by_player: dict[str, list[OfficialRankingResult]] = {p.player_id: [] for p in players}
-    for res in results:
-        assert res.first_publication_week is not None
-        age = week.ordinal - res.first_publication_week.ordinal
-        if res.ranked and 0 <= age < res.validity_weeks:
-            by_player[res.player_id].append(res)
-    candidates = []
-    for player in players:
-        if player.retired or player.tour_entry_week.ordinal >= week.ordinal:
-            continue
-        counted = tuple(
-            sorted(
-                by_player[player.player_id],
-                key=lambda r: (-r.points, -r.completed_week.ordinal, r.edition_id),
-            )[: max(0, policy.best_n - len(active_zeros[player.player_id]))]
-        )
-        points = sum(r.points for r in counted)
-        key = ranking_order_key(player, counted, prev_ranks, policy.best_n)
-        candidates.append((key, player.player_id, points, counted))
-    candidates.sort(key=lambda item: item[0])
-    input_payload: dict[str, object] = {
-        "players": [p.model_dump(mode="json") for p in sorted(players, key=lambda p: p.player_id)],
-        "results": [
-            r.model_dump(mode="json")
-            for r in sorted(results, key=lambda r: (r.edition_id, r.player_id))
-        ],
-    }
-    if disciplinary_zeros:
-        input_payload["disciplinary_zeros"] = [
-            z.model_dump(mode="json") for z in sorted(disciplinary_zeros, key=lambda z: z.zero_id)
-        ]
+    active_zeros = _ref_active_zeros(players, disciplinary_zeros, week)
+    by_player = _ref_eligible_results(players, results, week)
+    candidates = _ref_candidates(players, by_player, active_zeros, (week, policy, prev_ranks))
+    input_payload = _ref_input_payload(players, results, disciplinary_zeros)
+    rows = tuple(
+        {
+            "rank": i,
+            "player_id": pid,
+            "points": points,
+            "counted_results": counted,
+            "disciplinary_zeros": active_zeros[pid],
+        }
+        for i, (_, pid, points, counted) in enumerate(candidates, start=1)
+    )
+    prev_fp = _ref_fingerprint(previous.model_dump(mode="json")) if previous else None
     return OfficialRankingSnapshot(
         run_id=run_id,
         branch_id=branch_id,
         week=week,
         policy=policy,
-        previous_fingerprint=_ref_fingerprint(previous.model_dump(mode="json")) if previous else None,
+        previous_fingerprint=prev_fp,
         input_fingerprint=_ref_fingerprint(input_payload),
-        rows=tuple(
-            {
-                "rank": i,
-                "player_id": pid,
-                "points": points,
-                "counted_results": counted,
-                "disciplinary_zeros": active_zeros[pid],
-            }
-            for i, (_, pid, points, counted) in enumerate(candidates, start=1)
-        ),
+        rows=rows,
     )
 
 

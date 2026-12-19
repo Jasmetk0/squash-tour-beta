@@ -94,6 +94,36 @@ def test_portfolio_real_multi_edition_public_notice_decisions_and_play(tmp_path)
         published = tour.save()
     for week in (3, 4, 5, 6):
         assert [r["ordinal"] for r in results[week]] == [1, 2]
+    # Separate W52 native portfolio, not the FAX v0.3 acceptance adapter.
+    # In W5 A is in Qualification and B reaches Main close simultaneously.
+    from beta_engine.application.native_entry_portfolio_slot import resolve_origin_submissions
+    from beta_engine.application.native_entry_validation import NativeEntryResolution
+    from beta_engine.domain.tournaments.entry_portfolio import EntryPortfolioResult
+    from beta_engine.experiment_gen2.ledger import u_text
+
+    mixed = results[5]
+    origins = {}
+    for week in (3, 4, 5):
+        for info in results[week]:
+            resolution = NativeEntryResolution.model_validate_json(u_text(info["resolution"]))
+            origins[resolution.slot.decision_position] = resolution
+    mixed_decisions = [decision for info in mixed for decision in info["resolution"]["slot"]["decisions"]]
+    assert {(d["event_id"], d["target"]) for d in mixed_decisions} == {
+        (editions[0], "QUALIFICATION"), (editions[1], "MAIN"),
+    }
+    portfolio = EntryPortfolioResult.model_validate_json(u_text(mixed[-1]["portfolio_result"]))
+    retained = tuple(app for app in portfolio.applications if app.status != "withdrawn")
+    evidence = resolve_origin_submissions(retained, origins.get)
+    retained_main = [app for app in retained if app.edition_id == editions[0] and app.origin == "main"]
+    assert retained_main and all(app.origin_position[0] < 4 and app.status == "confirmed" for app in retained_main)
+    assert any(app.edition_id == editions[0] and app.origin == "qualification" and app.status == "confirmed"
+               for app in retained)
+    assert all(row.decision_position == app.origin_position and row.entry_window == app.origin
+               for row, app in zip(evidence, retained, strict=True))
+    assert len({row.application_id for row in evidence}) == len(evidence)
+    with pytest.raises(ValueError, match="foreign original decision slot"):
+        resolve_origin_submissions((retained_main[0],), lambda _: origins[(4, 2)])
+
     assert {r["edition_id"] for r in (results[7][0], results[8][0])} == set(editions)
     assert all(r["outcome"] == "drawn" for r in (results[7][0], results[8][0]))
     assert len({r["rankings"][editions[0]] for r in (*results[4], *results[5])}) == 1

@@ -11,6 +11,7 @@ from beta_engine.application.native_entry_portfolio_slot import (
     NativeEntrySchedule, freeze_calendar_entry_slot, resolve_native_portfolio_slot,
     resolve_origin_submissions, resolve_calendar_entry_field,
 )
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.entries.engine import EntryEngine
 from beta_engine.domain.entries.models import EntryTarget
 from beta_engine.domain.rankings.official import FrozenInput

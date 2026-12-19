@@ -990,6 +990,10 @@ class L5Runtime(L2Runtime):
         if self.native_fax_reference is not None:
             from beta_engine.experiment_gen2.native_fax_v03_publication import ReferencePublisher
             self._require_reference_transition(command)
+            if command.action == "resolve-live-entry":
+                from beta_engine.experiment_gen2.native_fax_v03_first_entry import FirstMainEntry
+
+                return FirstMainEntry(self)
             return ReferencePublisher(self)
         from beta_engine.experiment_gen2 import edition_promotion, native_auto_entry, native_entry_portfolio, native_qmain, saved_draw
 
@@ -1032,6 +1036,12 @@ class L5Runtime(L2Runtime):
             self._require_reference_transition(command)
             if self.closed_has("cmd:" + command.command_id):
                 raise ValueError("Command ID collides with existing sporting history")
+            if command.action == "resolve-live-entry":
+                self._check_head()
+                return self._general_service(command)._prepare_from_context(
+                    None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
+                    _validate_planned=self._validate_tour,
+                )
             return include_preview(self, super()._preview_general(command))
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
@@ -1153,9 +1163,20 @@ class L5Runtime(L2Runtime):
     def _require_reference_transition(self, command):
         from beta_engine.experiment_gen2.native_fax_v03_publication import can_advance
         from beta_engine.experiment_gen2.native_fax_v03_reference import BLOCKER
+        source = self.native_fax_reference
+        if source.entry_enabled and command.action == "resolve-live-entry":
+            from beta_engine.experiment_gen2.native_fax_v03_first_entry import COMMAND_ID, SCHEMA
+
+            if (
+                self.state.week.ordinal == source.announcement.ordinal + 1
+                and command.command_id == COMMAND_ID and command.edition_id is None
+                and command.data.get("schema_version") == SCHEMA
+            ):
+                return
         if (
             command.action != "transition" or command.data or command.edition_id is not None
-            or not can_advance(self.native_fax_reference, self.state.week)
+            or not can_advance(source, self.state.week)
+            or (source.entry_enabled and self.state.week == source.announcement and self.state != self.signed)
         ):
             raise G2ConflictError(BLOCKER)
 
@@ -1396,6 +1417,10 @@ class L5Runtime(L2Runtime):
             if t.target_week.ordinal + 1 == week and "fax_finals_announcement" in t.public_event:
                 k = min(k, i)
                 break
+            if (self.native_fax_reference is not None and self.native_fax_reference.entry_enabled
+                    and "fax_v03_season_announcement" in t.public_event):
+                k = min(k, i)
+                break
             if open_ids & set(t.public_event.get("announced_edition_ids", [])) and t.target_week.ordinal <= week:
                 k = min(k, i)
                 break
@@ -1406,6 +1431,9 @@ class L5Runtime(L2Runtime):
         receipts = state.receipts
         last = max((i for i, r in enumerate(receipts)
                     if r.request["command"]["action"] in {"transition", "season-transition"}), default=0)
+        if self.native_fax_reference is not None and self.native_fax_reference.entry_enabled:
+            notice_ids = {t.command_id for t in transitions if "fax_v03_season_announcement" in t.public_event}
+            last = min([last, *(i for i, receipt in enumerate(receipts) if receipt.command_id in notice_ids)])
         if last > 0:
             self._close("tour.receipts", receipts[:last], ["cmd:" + r.command_id for r in receipts[:last]])
             record["receipts"] = last

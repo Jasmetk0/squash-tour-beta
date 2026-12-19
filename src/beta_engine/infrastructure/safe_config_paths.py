@@ -51,43 +51,64 @@ def _find_child_entry(directory: Path, name: str, source: Path) -> Path:
     return child
 
 
+def _require_real_directory(child: Path) -> None:
+    if child.is_symlink() or not child.is_dir():
+        raise ValueError("configuration directory must not be a symlink")
+
+
 def _walk_trusted_parents(base: Path, parents: tuple[str, ...], source: Path) -> Path:
     directory = base
     for component in parents:
         child = _find_child_entry(directory, component, source)
-        if child.is_symlink() or not child.is_dir():
-            raise ValueError("configuration directory must not be a symlink")
+        _require_real_directory(child)
         directory = child
     return directory
 
 
+def _readonly_nofollow_flags() -> int:
+    return os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+
+
+def _reraise_symlink_error(exc: OSError) -> None:
+    if exc.errno == errno.ELOOP:
+        raise ValueError("configuration must be a regular JSON file, not a symlink") from exc
+    raise exc
+
+
 def _open_nofollow(selected: Path, source: Path) -> int:
-    flags = (
-        os.O_RDONLY
-        | getattr(os, "O_NOFOLLOW", 0)
-        | getattr(os, "O_NONBLOCK", 0)
-    )
     try:
-        return os.open(selected, flags)
+        return os.open(selected, _readonly_nofollow_flags())
     except FileNotFoundError as exc:
         raise FileNotFoundError(f"configuration file is unavailable: {source}") from exc
     except OSError as exc:
-        if exc.errno == errno.ELOOP:
-            raise ValueError("configuration must be a regular JSON file, not a symlink") from exc
-        raise
+        _reraise_symlink_error(exc)
+        raise AssertionError("unreachable") from exc
+
+
+def _require_regular_fd(handle: int) -> None:
+    if not stat.S_ISREG(os.fstat(handle).st_mode):
+        raise ValueError("configuration must be a regular JSON file")
+
+
+def _close_if_open(handle: int) -> None:
+    if handle != -1:
+        os.close(handle)
 
 
 def _read_regular_json_file(selected: Path, source: Path) -> Any:
     handle = _open_nofollow(selected, source)
     try:
-        if not stat.S_ISREG(os.fstat(handle).st_mode):
-            raise ValueError("configuration must be a regular JSON file")
+        _require_regular_fd(handle)
         with os.fdopen(handle, "r", encoding="utf-8") as fh:
             handle = -1
             return json.load(fh)
     finally:
-        if handle != -1:
-            os.close(handle)
+        _close_if_open(handle)
+
+
+def _require_not_symlink_file(selected: Path) -> None:
+    if selected.is_symlink():
+        raise ValueError("configuration must be a regular JSON file, not a symlink")
 
 
 def open_trusted_json_config(source: str | Path, trusted_root: str | Path) -> Any:
@@ -104,8 +125,7 @@ def open_trusted_json_config(source: str | Path, trusted_root: str | Path) -> An
     base, components = _relative_components(source_path, root_path)
     directory = _walk_trusted_parents(base, components[:-1], source_path)
     selected = _find_child_entry(directory, components[-1], source_path)
-    if selected.is_symlink():
-        raise ValueError("configuration must be a regular JSON file, not a symlink")
+    _require_not_symlink_file(selected)
     return _read_regular_json_file(selected, source_path)
 
 

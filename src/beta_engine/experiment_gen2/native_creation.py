@@ -55,10 +55,12 @@ from beta_engine.domain.tournaments.calendar_tour_bootstrap import initial_tour
 from beta_engine.experiment_gen2 import (
     native_auto_entry,
     native_entry_portfolio,
+    native_fax_v03_reference,
     native_qmain,
 )
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
+from beta_engine.world_packages import OFFICIAL_FAX_WORLD_ID
 
 EDITION_KIND = "calendar_tournament_edition.v2"
 EDITION_SCOPE = "native_tour_edition"
@@ -233,6 +235,8 @@ def _edition_members(pair):
 
 
 def _edition_evidence(package, edition):
+    if isinstance(edition, native_fax_v03_reference.NativeFaxV03Reference):
+        return edition.evidence()
     if isinstance(edition, native_qmain.NativeQMainReviewedCampaign):
         return {
             "schema_version": "native_qmain_reviewed_campaign_source.v1",
@@ -312,13 +316,18 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None):
     documents = [document]
     edition_source = None
     if edition_package is not None:
-        if (
-            edition_package.package_type != PackageType.CATEGORY
-            or edition_package.package_id == document.package_id
-            or edition_package.explicit_scope not in EDITION_SCOPES
-        ):
-            raise ValueError("Provide one distinct Category Package with an explicit native Tour scope")
-        edition = _read_edition_document(edition_package.entities, clock, edition_package.explicit_scope)
+        if edition_package.explicit_scope == (native_fax_v03_reference.SCOPE,):
+            if generation.world_package_id != OFFICIAL_FAX_WORLD_ID:
+                raise ValueError("FAX v0.3 reference source requires the official FAX World")
+            edition = native_fax_v03_reference.validate_document(edition_package, clock)
+        else:
+            if (
+                edition_package.package_type != PackageType.CATEGORY
+                or edition_package.package_id == document.package_id
+                or edition_package.explicit_scope not in EDITION_SCOPES
+            ):
+                raise ValueError("Provide one distinct Category Package with an explicit native Tour scope")
+            edition = _read_edition_document(edition_package.entities, clock, edition_package.explicit_scope)
         if isinstance(edition, native_qmain.QMAIN_PACKAGES):
             composed = isinstance(edition, native_qmain.QMAIN_COMPOSITIONS)
             pilots = edition.editions if composed else (edition,)
@@ -411,28 +420,36 @@ def validate_origin(rt, *, expected_head):
     if edition_versions:
         version = edition_versions[0]
         entities = [e for e in packages.entities if e.source_package_id == version.package_id]
-        if (
-            version.package_type != PackageType.CATEGORY
-            or version.document_explicit_scope not in EDITION_SCOPES
-            # Variable-size owned scopes enforce their exact supported
-            # bounds in _read_edition_document, identically to Preview.
-            or (version.document_explicit_scope not in (
-                    (native_qmain.REVIEWED_CAMPAIGN_SCOPE,), (native_entry_portfolio.SCOPE,),
-                ) and len(entities) not in (
-                    (6,) if version.document_explicit_scope == (native_qmain.MIXED_CAMPAIGN_SCOPE,) else (1, 2, 4)
-                ))
-            or version.applied_entity_ids != tuple(sorted(entity.source_entity_id for entity in entities))
-            or any(
-                (entity.scope,) != version.document_explicit_scope
-                or entity.provenance != "package"
-                or entity.references
-                or entity.content_fingerprint != entity.source_baseline_fingerprint
-                for entity in entities
+        if version.document_explicit_scope == (native_fax_v03_reference.SCOPE,):
+            if world_version.package_id != OFFICIAL_FAX_WORLD_ID or rt.header["kind"] != NATIVE_CREATION:
+                raise G2IntegrityError("FAX v0.3 reference must remain an unplayed, parentless FAX opening")
+            edition = native_fax_v03_reference.read_owned_reference(
+                version, entities, clock=rt.clock, run_id=rt.run_id, branch_id=rt.branch_id,
             )
-        ):
-            raise G2IntegrityError("Native Edition Package has foreign provenance")
-        edition = _read_edition_document(entities, rt.clock, version.document_explicit_scope)
-        edition_source = _edition_evidence(version, edition)
+            edition_source = edition.evidence()
+        else:
+            if (
+                version.package_type != PackageType.CATEGORY
+                or version.document_explicit_scope not in EDITION_SCOPES
+                # Variable-size owned scopes enforce their exact supported
+                # bounds in _read_edition_document, identically to Preview.
+                or (version.document_explicit_scope not in (
+                        (native_qmain.REVIEWED_CAMPAIGN_SCOPE,), (native_entry_portfolio.SCOPE,),
+                    ) and len(entities) not in (
+                        (6,) if version.document_explicit_scope == (native_qmain.MIXED_CAMPAIGN_SCOPE,) else (1, 2, 4)
+                    ))
+                or version.applied_entity_ids != tuple(sorted(entity.source_entity_id for entity in entities))
+                or any(
+                    (entity.scope,) != version.document_explicit_scope
+                    or entity.provenance != "package"
+                    or entity.references
+                    or entity.content_fingerprint != entity.source_baseline_fingerprint
+                    for entity in entities
+                )
+            ):
+                raise G2IntegrityError("Native Edition Package has foreign provenance")
+            edition = _read_edition_document(entities, rt.clock, version.document_explicit_scope)
+            edition_source = _edition_evidence(version, edition)
     setup = NativeSetup.model_validate(origin["command"])
     ids = _identities(origin["display_name"], rt.clock, setup, world_version.source_fingerprint, edition_source)
     if (

@@ -193,8 +193,14 @@ def test_six_owned_editions_survive_the_exact_signed_origin_and_cold_open(tmp_pa
         rows.append(row)
     for count in (1, 25):
         candidate = CanonicalPackageDocument.model_validate({**document, "entities": rows[:count]})
-        with pytest.raises(ValueError, match="two to twenty-four distinct owned Editions"):
-            _read_edition_document(candidate.entities, clock, candidate.explicit_scope)
+        admitted = _read_edition_document(candidate.entities, clock, candidate.explicit_scope)
+        assert len(admitted.editions) == count
+        from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
+
+        with pytest.raises(ValueError, match="nonempty, distinct owned Editions"):
+            EntryPortfolio((admitted.editions[0], admitted.editions[0]))
+    with pytest.raises(ValueError, match="nonempty, distinct owned Editions"):
+        _read_edition_document((), clock, tuple(document["explicit_scope"]))
     candidate = CanonicalPackageDocument.model_validate({**document, "entities": rows[:6]})
     source, path = tmp_path / "owned.json", tmp_path / "career.sqlite"
     source.write_text(candidate.model_dump_json(), encoding="utf-8")

@@ -183,6 +183,9 @@ def validate_calendar_entry_submissions(schedule, *, submissions, as_of, stage, 
     dates = resolve_entry_timing(schedule.timing, schedule.first_play)
     if as_of.calendar != schedule.first_play.calendar:
         raise ValueError("Entry cutoff clock differs from Edition schedule")
+    slot_count = schedule.decision_slots_per_week
+    if type(slot_count) is not int or slot_count < 1:
+        raise ValueError("Entry schedule requires a positive decision slot count")
     if stage == "main_close":
         valid_time = (as_of == dates["main_close"] and type(decision_slot) is int
                       and decision_slot == schedule.decision_slots_per_week)
@@ -203,8 +206,11 @@ def validate_calendar_entry_submissions(schedule, *, submissions, as_of, stage, 
             raise ValueError("Entry submission belongs to a foreign Run, Branch or Edition")
         if not isinstance(row.submission_week, RunWeekPosition):
             raise ValueError("Native calendar cutoff requires real Run weeks")
-        opening = schedule.opening_at(row.submission_week, row.decision_slot_ordinal)
-        if (opening is None or opening.window != row.entry_window
+        # Reuse the one resolved schedule across the entire field.
+        window = entry_window_at(dates, row.submission_week)
+        if (window not in ("main", "qualification") or window != row.entry_window
+                or type(row.decision_slot_ordinal) is not int
+                or not 1 <= row.decision_slot_ordinal <= slot_count
                 or row.submission_week.ordinal > as_of.ordinal
                 or (stage == "main_close" and row.entry_window != "main")):
             raise ValueError("Entry submission origin is outside its reviewed window or cutoff")

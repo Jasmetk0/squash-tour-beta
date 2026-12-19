@@ -180,10 +180,14 @@ def _planned_edition(spec):
     # Pre-Entry view on the existing Tour. The exact complete Q and Main
     # awards remain in the Package; the v2 Tour planning view carries Main
     # only and may never be simulated or mutated by generic Main-only lanes.
+    schedule = spec.schedule()
+    # The pending shell must use the same start-slot projection as the
+    # eventual canonical cross-week binding, without executing any matches.
+    start_slot = schedule.qualification[0].slot if spec.cross_week else schedule.first_slot
     return CalendarTourEdition(
         schema_version="calendar_tournament_edition.v2", edition_id=spec.edition_id,
         name=spec.name, week=spec.week, announcement_week=spec.announcement_week,
-        main_entrant_count=spec.shape.main_entrants, start_slot=spec.schedule().first_slot,
+        main_entrant_count=spec.shape.main_entrants, start_slot=start_slot,
         simulation_seed=spec.seed, ranked=True, validity_weeks=spec.week.calendar.weeks_per_year,
         # The unsporting v2 shell uses its existing legacy Main-only
         # vocabulary; Entry binds the exact versioned source and replaces it.

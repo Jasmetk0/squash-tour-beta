@@ -186,11 +186,13 @@ def _scan(projection, events, *, require_boundary=False, private_process=False):
 def _scan_cross_week(projection, pending, writer, *, private_process):
     """Retain only owner-bound cross-week chains; never split a frozen slot."""
     from beta_engine.experiment_gen2.native_qmain import QMAIN_MIXED_COMPOSITIONS
+    from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
 
     runtime = projection.runtime
     package = runtime.native_qmain
+    portfolio = isinstance(package, EntryPortfolio)
     mixed = isinstance(package, QMAIN_MIXED_COMPOSITIONS)
-    specs = package.editions if mixed else (package,)
+    specs = package.editions if mixed or portfolio else (package,)
     cross_ids = {source.edition_id for source in specs if source.cross_week}
     ordinary_ids = projection.ids.keys() - cross_ids
     cross_slots = {}
@@ -205,20 +207,24 @@ def _scan_cross_week(projection, pending, writer, *, private_process):
                 sources = [a for a in slot.authorities if is_cross_week(a)] if isinstance(slot, GlobalSlot) else ()
                 if not sources:
                     continue
-                if len(sources) != 1 or (
-                    len(slot.authorities) != 1 and not (mixed and package.owns_shared_slot(slot))
-                ):
+                if portfolio:
+                    owned = package.owns_shared_slot(slot)
+                else:
+                    owned = len(sources) == 1 and (
+                        len(slot.authorities) == 1 or (mixed and package.owns_shared_slot(slot))
+                    )
+                if not owned:
                     raise G2IntegrityError("Closed cross-week slot is outside its reviewed shared authority")
-                authority, = sources
-                eid = authority.edition.edition_id
-                if eid not in cross_ids:
-                    raise G2IntegrityError("Closed cross-week slot belongs to a foreign Edition")
-                if eid in projection.ids:
-                    selected = cross_slots.setdefault(eid, [])
-                    selected.append(slot)
-                    schedule = authority.canonical_binding.schedule
-                    if len(selected) > len(schedule.qualification) + len(schedule.main):
-                        raise G2IntegrityError("Cross-week closed history exceeds its exact round count")
+                for authority in sources:
+                    eid = authority.edition.edition_id
+                    if eid not in cross_ids:
+                        raise G2IntegrityError("Closed cross-week slot belongs to a foreign Edition")
+                    if eid in projection.ids:
+                        selected = cross_slots.setdefault(eid, [])
+                        selected.append(slot)
+                        schedule = authority.canonical_binding.schedule
+                        if len(selected) > len(schedule.qualification) + len(schedule.main):
+                            raise G2IntegrityError("Cross-week closed history exceeds its exact round count")
             for eid, selected in tuple(cross_slots.items()):
                 complete = completed_tournaments(selected, edition_ids=(eid,))
                 if complete:

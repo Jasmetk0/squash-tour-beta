@@ -26,6 +26,8 @@ class NativeEntrySchedule:
     timing: EditionEntryTiming
     first_play: RunWeekPosition
     decision_slots_per_week: int = 1
+    # A reviewed cross-week source may require eligibility through its last play.
+    eligibility_at: RunWeekPosition | None = None
 
     def opening_at(self, week, slot):
         if type(slot) is not int or slot < 1:
@@ -81,7 +83,11 @@ def freeze_calendar_entry_slot(life, schedules, *, slot, public_ids, prior=(),
         if opening.edition_id not in public:
             raise ValueError("Native Entry requires actual Saved public announcements")
         openings.append(opening)
-        date = schedule.first_play.calendar_position
+        eligibility_at = schedule.eligibility_at or schedule.first_play
+        if (eligibility_at.calendar != schedule.first_play.calendar
+                or eligibility_at.ordinal < schedule.first_play.ordinal):
+            raise ValueError("Entry eligibility must use the reviewed Run play interval")
+        date = eligibility_at.calendar_position
         eligible.extend((p.player_id, schedule.edition_id) for p in eligible_native_identities(
             life, calendar_year=date.calendar_year, year_week=date.year_week,
         ))

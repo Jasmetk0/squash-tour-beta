@@ -56,6 +56,7 @@ NATIVE_QMAIN_BINDINGS = CONFIGURED_BINDINGS | {BINDING}
 
 class NativeQMainSpec(FrozenInput):
     configured: ClassVar[bool] = False
+    allows_prior_season_announcement: ClassVar[bool] = False
     cross_week: ClassVar[bool] = False
     source_schema: ClassVar[str] = "native_synthetic_qmain_player_draw.v1"
     binding_schema: ClassVar[str] = BINDING
@@ -77,8 +78,12 @@ class NativeQMainSpec(FrozenInput):
         validate_ranked_publication_week(self.week, configured=self.configured)
         if (
             self.announcement_week.calendar != self.week.calendar
-            or self.announcement_week.season_index != self.week.season_index
-            or not 1 < self.announcement_week.week < self.week.week
+            or (
+                not 0 < self.announcement_week.ordinal < self.week.ordinal
+                if self.allows_prior_season_announcement
+                else (self.announcement_week.season_index != self.week.season_index
+                      or not 1 < self.announcement_week.week < self.week.week)
+            )
         ):
             raise ValueError("Synthetic Q/Main needs a future announcement in its exact Run season")
         schedule = self.schedule()

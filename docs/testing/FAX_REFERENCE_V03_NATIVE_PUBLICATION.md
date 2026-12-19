@@ -15,7 +15,11 @@ At W56 the existing World Event records all 76 exact planned identities
 (75 ordinary and Finals), with the original authenticated source and design
 fingerprints and target season. The signed ranking and confirmed command
 receipt carry matching evidence. Admin separates the Saved reference notice
-from the unsaved Working Draft, including after draft-journal recovery.
+from the unsaved Working Draft, including after draft-journal recovery. The
+Saved-only catalog lists all 76 reservations with exact reviewed capacities,
+entry dates, round days, point publication dates and Finals group/Race structure;
+all Entry execution remains explicitly unavailable. An extra, missing or
+duplicate public identity cannot authenticate as the exact reference batch.
 No independent announcement table, no synthetic Tournament Draw/Entry and no
 pretended playable Edition are created. The original source is sufficient on
 cold reopen; no mutable external JSON or registry is consulted for its dates.

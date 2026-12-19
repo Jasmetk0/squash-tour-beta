@@ -618,6 +618,9 @@ def verify_live_sources(runtime, pilot, chain):
     current_draft = linked_draft(runtime, source=source)
     group_evidence = {}
     portfolio_rankings = None
+    # Hash the authenticated owned portfolio once per inspection. Never retain
+    # this value across Saved heads or use it to bypass per-Edition checks.
+    portfolio_fingerprint = pilot.fingerprint if isinstance(pilot, native_entry_portfolio.EntryPortfolio) else None
     authorities = _authorities(runtime, pilot, promotion_source=source, linked=current_draft is not None)
     for authority in authorities:
         if authority.draft_promotion is not None:
@@ -627,7 +630,9 @@ def verify_live_sources(runtime, pilot, chain):
         binding = authority.canonical_binding
         if binding is None or binding.schema_version not in NATIVE_QMAIN_BINDINGS:
             if isinstance(pilot, native_entry_portfolio.EntryPortfolio):
-                native_entry_portfolio.verify_planned(runtime, pilot, authority)
+                native_entry_portfolio.verify_planned(
+                    runtime, pilot, authority, portfolio_fingerprint=portfolio_fingerprint,
+                )
             elif isinstance(pilot, QMAIN_COMPOSITIONS):
                 raise G2IntegrityError("Configured Q/Main pair contains a foreign Edition")
             continue
@@ -669,6 +674,7 @@ def verify_live_sources(runtime, pilot, chain):
                 )
             native_entry_portfolio.verify_draw(
                 runtime, pilot, spec, binding, receipt, verified_rankings=portfolio_rankings,
+                portfolio_fingerprint=portfolio_fingerprint,
             )
             continue
         if isinstance(spec, native_auto_entry.AutoQMainSpec):

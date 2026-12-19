@@ -4,6 +4,7 @@ This is a non-executable reference source, not a calendar installation or
 public announcement. The ordinary and Finals schedules must remain reviewed
 inputs until their native lifecycle owners exist.
 """
+import json
 from copy import deepcopy
 from dataclasses import dataclass
 
@@ -35,9 +36,9 @@ class NativeFaxV03Reference:
 
     @property
     def announcement(self):
-        return RunWeekPosition.model_validate(
+        return RunWeekPosition.model_validate_json(json.dumps(
             self.document.entities[0].payload["publication_plan"]["planned_announcement"]
-        )
+        ))
 
     def evidence(self):
         entity, = self.document.entities

@@ -29,9 +29,9 @@ The large rendered register and legacy baseline snapshots are outputs or archive
 | Inherited research profiles | 1,742 |
 | Inherited nominally complete | 584 |
 | Inherited in progress | 1,158 |
-| Independent edition audits started | 529 |
+| Independent edition audits started | 530 |
 | Independent nominal audits completed with qualifications | 1 |
-| First deep passes complete, nominal audit still open | 524 |
+| First deep passes complete, nominal audit still open | 525 |
 | Companion passes outside the inherited edition index | 2 |
 
 The first detailed pass covers all 67 in-scope editions in the 2005 season and all 67 in-scope editions in the 2006 season. Nominal validation and release approval remain separate; the next chronological season is 2007.

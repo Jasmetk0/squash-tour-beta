@@ -32,6 +32,8 @@ CONFIGURED_BINDINGS = frozenset(CONFIGURED_SOURCES_BY_BINDING)
 CROSS_SCHEDULE_KEY = "native_qmain_round_schedule"
 EXPLICIT_SCHEDULE_KEY = "native_explicit_round_schedule"
 EXPLICIT_SCHEDULE_VERSION = "native_explicit_round_schedule.v1"
+GENERAL_GEOMETRY_KEY = "native_general_knockout_geometry"
+GENERAL_GEOMETRY_VERSION = "native_general_knockout_geometry.v1"
 
 
 # Explicit generated proof only. No configured Q/Main package gains WC slots by default.
@@ -102,6 +104,78 @@ class PaddedConfiguredQMainGeometry(ConfiguredQMainGeometry):
     draw_input_schema: ClassVar[str] = "tournament_draw_input_authority.v12"
 
 
+class GeneralConfiguredQMainGeometry(ConfiguredQMainGeometry):
+    """Data-driven classic full fields; WC authority is deliberately separate."""
+
+    @model_validator(mode="after")
+    def supported_shape(self):
+        # Validate admits exactly equal real Q sections, independent of BYE padding.
+        if (
+            not 2 <= self.main_entrants <= 128
+            or not 1 <= self.qualifier_spots < self.main_entrants
+            or self.qualification_entrants % self.qualifier_spots
+            or not 2 <= self.qualification_entrants // self.qualifier_spots <= 128
+        ):
+            raise ValueError("General Q/Main geometry requires valid Main and equal Qualification sections")
+        if self.main_seed_count is not None and self.main_seed_count != self.standard_main_seeds:
+            raise ValueError("Configured Main seed count differs from the canonical seeding rule")
+        return self
+
+    @property
+    def draw_input_schema(self):
+        from beta_engine.domain.tournaments.draw_input_authority import requires_padded_qualification_sections
+        from beta_engine.domain.tournaments.entry_field import TournamentEntryFieldCapacity
+
+        capacity = TournamentEntryFieldCapacity.for_main_entrant_count(
+            main_entrant_count=self.main_entrants,
+            qualification_draw_size=self.qualification_entrants,
+            qualifier_spots=self.qualifier_spots,
+        )
+        return ("tournament_draw_input_authority.v12" if requires_padded_qualification_sections(capacity)
+                else "tournament_draw_input_authority.v3")
+
+    @property
+    def _point_stages(self):
+        from beta_engine.domain.rankings.points import classic_section_point_stages
+
+        return classic_section_point_stages(
+            main_entrants=self.main_entrants, qualification_entrants=self.qualification_entrants,
+            qualifier_spots=self.qualifier_spots, main_wild_cards=0, main_byes=self.main_byes,
+        )
+
+    @property
+    def main_points_stages(self):
+        return tuple(stage for stage in self._point_stages if not stage.startswith("qualification_"))
+
+    @property
+    def qualification_points_stages(self):
+        return tuple(stage for stage in self._point_stages if stage.startswith("qualification_"))
+
+
+def configured_geometry_from_event(event):
+    """Resolve the geometry contract from a versioned frozen source, never its size alone."""
+    from beta_engine.domain.rankings.points import (
+        CLASSIC_SECTION_POINTS_GEOMETRY_V1, POINTS_GEOMETRY_OVERRIDE_KEY,
+    )
+
+    if GENERAL_GEOMETRY_KEY in event.event_level_overrides:
+        if (
+            event.template_id != CROSS_TEMPLATE
+            or event.event_level_overrides[GENERAL_GEOMETRY_KEY] != GENERAL_GEOMETRY_VERSION
+            or event.event_level_overrides.get(EXPLICIT_SCHEDULE_KEY) != EXPLICIT_SCHEDULE_VERSION
+            or event.event_level_overrides.get(POINTS_GEOMETRY_OVERRIDE_KEY) != CLASSIC_SECTION_POINTS_GEOMETRY_V1
+            or event.wild_cards
+        ):
+            raise ValueError("General Q/Main source requires explicit dated geometry and no implicit Wild Cards")
+        model = GeneralConfiguredQMainGeometry
+    else:
+        model = PaddedConfiguredQMainGeometry if event.template_id == PADDED_TEMPLATE else ConfiguredQMainGeometry
+    return model(
+        main_entrants=event.main_draw_size, qualification_entrants=event.qualification_draw_size,
+        qualifier_spots=event.qualifier_spots,
+    )
+
+
 def configured_ranked_publication_week(week):
     """Use only the supported saved calendar and require a real next publication."""
     calendar = week.calendar
@@ -130,17 +204,13 @@ def cross_week_source_schedule(event):
     if EXPLICIT_SCHEDULE_KEY in event.event_level_overrides:
         if event.event_level_overrides[EXPLICIT_SCHEDULE_KEY] != EXPLICIT_SCHEDULE_VERSION:
             raise ValueError("Unknown explicit round schedule version")
-        shape = ConfiguredQMainGeometry(
-            main_entrants=event.main_draw_size,
-            qualification_entrants=event.qualification_draw_size,
-            qualifier_spots=event.qualifier_spots,
-        )
+        shape = configured_geometry_from_event(event)
         schedule.validate_capacities(
             main_capacity=shape.main_capacity,
             qualification_capacities=(shape.qualification_section_capacity,) * shape.qualifier_spots,
         )
         if (
-            first.ordinal >= last.ordinal
+            (first.ordinal >= last.ordinal and not isinstance(shape, GeneralConfiguredQMainGeometry))
             or (event.start_season_week, event.end_season_week, event.season_week,
                 event.duration_in_season_weeks)
             != (first.week, last.week, last.week, last.ordinal - first.ordinal + 1)

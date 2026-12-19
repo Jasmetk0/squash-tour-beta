@@ -1,5 +1,6 @@
 """Reviewed FAX points: full synthetic outcome matrix and real match component."""
 from copy import deepcopy
+from types import SimpleNamespace
 
 import pytest
 
@@ -19,7 +20,17 @@ from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorit
 from beta_engine.domain.tournaments.result_authority import TournamentMatchResultAuthority, assemble_knockout_result_facts
 from tests.application.test_fax_reference_v03_qualification_wild_cards import field_sources, inputs, q_authority
 from tests.application.test_fax_reference_v03_round_plan import CLOCK, DESIGN, plan, snapshot
-from tests.application.test_scheduled_knockout_feeders import play_scheduled
+from beta_engine.domain.tournaments.scheduled_knockout_feeders import scheduled_knockout_progress
+from beta_engine.domain.tournaments.calendar_global_slots import calculate_match
+from beta_engine.domain.players.calendar_canonical_match import CalendarCanonicalPlayerSource
+from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+from beta_engine.domain.players.sporting_bootstrap import derive_bootstrap_record
+from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
+from beta_engine.domain.players.calendar_native_competition import terminal_players
+from beta_engine.domain.players.health import PlayerHealthProfile
+from beta_engine.domain.matches.health import EffectiveMatchHealthSnapshot, project_player_health
+from beta_engine.domain.simulation_slots import CanonicalMatchInputProjectionPolicy, project_player
+from tests.domain.test_match_engine import _player
 
 pytestmark = [pytest.mark.smoke, pytest.mark.pr_critical]
 MAIN_LOSS = {
@@ -114,6 +125,67 @@ def test_every_reviewed_edition_exact_candidate_points(plan, snapshot, index):
     assert all(r.first_publication_week.week == sched.schedule.main[-1].week.week + 1 for r in ranking_rows)
 
 
+
+def play_fax_component(p, ids):
+    """Use real shared MatchEngine and frozen round snapshots, without a Saved database.
+
+    Kept in this candidate test to avoid altering the concurrently relocated
+    generic scheduled ATP test driver in the Gen II consolidation.
+    """
+    profiles = {
+        pid: CalendarCanonicalPlayerSource(
+            player=_player(player_id=pid, base=55 + i % 25),
+            source_generation_fingerprint=f"explicit-test-{pid}", potential_ability=90,
+        ) for i, pid in enumerate(ids)
+    }
+    roster = tuple(derive_bootstrap_record(v, PlayerSportingBootstrapPolicy()) for v in profiles.values())
+    matches, positions, batches = (), {}, []
+    for current in (*p.schedule.qualification, *p.schedule.main):
+        _, due = scheduled_knockout_progress(plan=p, matches=matches, positions=positions, current=current)
+        assert due
+        snapshot = canonical_hash({
+            "plan": p.fingerprint, "position": current.model_dump(mode="json"),
+            "players": [r.model_dump(mode="json") for r in roster],
+            "accepted": [m.fingerprint for m in matches],
+        })
+        slot = SimpleNamespace(
+            run_id=p.draw.run_id, branch_id=p.draw.branch_id, week=current.week,
+            players=roster, snapshot_fingerprint=snapshot, source_health_fingerprint="c"*64,
+        )
+        records = {r.player_id: r for r in roster}
+        made = []
+        for ready in due:
+            projections = []
+            for pid in ready.player_ids:
+                bio = profiles[pid]
+                projections.append(project_player(
+                    records[pid], source_sporting_fingerprint=snapshot,
+                    policy=CanonicalMatchInputProjectionPolicy(),
+                    profile_source_fingerprint=bio.source_generation_fingerprint,
+                    profile_provenance="Explicit FAX component test population",
+                    age=bio.player.age, name=bio.player.name, nationality=bio.player.nationality,
+                    play_style=bio.player.play_style, archetype=bio.player.archetype,
+                    hidden_career_traits=bio.player.hidden_career_traits,
+                ))
+            item = SimpleNamespace(
+                match_id=ready.match_id, seed=ready.seed, sequence=len(matches)+len(made)+1,
+                source_saved_head=p.source_saved_revision_id, projections=tuple(projections),
+                health=EffectiveMatchHealthSnapshot(player_profiles=tuple(
+                    project_player_health(PlayerHealthProfile(player_id=pid)) for pid in ready.player_ids
+                )),
+            )
+            made.append(calculate_match(slot, item))
+        assert terminal_players(roster, made) == terminal_players(roster, tuple(reversed(made)))
+        roster = terminal_players(roster, made)
+        matches += tuple(made)
+        positions.update({m.match_id: current for m in made})
+        batches.append((current, tuple(made)))
+        if current == p.schedule.qualification[-1]:
+            p = FaxV03ScheduledKnockoutPlan.model_validate_json(p.model_dump_json())
+            matches = tuple(CalendarContinuationMatch.model_validate_json(m.model_dump_json()) for m in matches)
+    return p, matches, positions, batches
+
+
 @pytest.fixture(scope="module")
 def played_fax(snapshot):
     # G01 crosses W3->W4 and includes 16 Main BYEs; exercise actual QWC draw.
@@ -127,7 +199,7 @@ def played_fax(snapshot):
     )
     ids = tuple(sorted({*p.draw_input.direct_main_player_ids, *p.draw_input.wild_card_player_ids,
                         *p.draw_input.qualification_player_ids}))
-    return row, ids, play_scheduled(p, player_ids=ids)
+    return row, ids, play_fax_component(p, ids)
 
 
 def project(p, matches, positions, **kwargs):
@@ -197,9 +269,9 @@ def test_source_point_edit_rejected():
 
 def test_qualification_bonus_cannot_equal_main_first_round():
     p = build_fax_v03_point_profile(design=DESIGN, event_id="FAX-V03-G01")
-    data = p.model_dump(mode="json")
-    data["qualification_points"] = sorted({
+    data = p.model_dump(mode="python")
+    data["qualification_points"] = tuple(sorted({
         **dict(p.qualification_points), "qualification_winner": min(dict(p.main_points).values()),
-    }.items())
+    }.items()))
     with pytest.raises(ValueError, match="below first Main"):
         FaxV03PointProfile.model_validate(data)

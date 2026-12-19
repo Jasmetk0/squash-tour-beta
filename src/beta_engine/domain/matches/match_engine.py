@@ -2991,6 +2991,12 @@ class MatchEngine:
                 weight *= 1.0 + abs(current_value) * 0.12
             weights[idx] = weight
             total += weight
+        return cls._sample_control_state(rng, total, weights)
+
+    @classmethod
+    def _sample_control_state(
+        cls, rng: DeterministicRng, total: float, weights: list[float]
+    ) -> RallyControlState:
         roll = rng.random() * total
         cumulative = 0.0
         for candidate_value, weight in zip((-2, -1, 0, 1, 2), weights, strict=True):

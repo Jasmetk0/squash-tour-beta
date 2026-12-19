@@ -266,24 +266,33 @@ def _parse_args(argv: list[str] | None):
     return parser.parse_args(argv)
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = _parse_args(argv)
-    cases = build_cases(args.matches)
+def _execute_repeats(cases: list, repeats: int, profile: bool) -> tuple[list[dict], str]:
     reports = []
     profile_text = ""
-    for run_index in range(args.repeats):
-        if args.profile and run_index == 0:
+    for run_index in range(repeats):
+        if profile and run_index == 0:
             report, profile_text = _profile_run(cases)
         else:
             report = run_benchmark(cases)
         reports.append(report)
+    return reports, profile_text
+
+
+def _single_digest(reports: list[dict]) -> str:
     digests = {item["sha256"] for item in reports}
     if len(digests) != 1:
         raise SystemExit(f"non-deterministic benchmark digests: {sorted(digests)}")
+    return next(iter(digests))
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parse_args(argv)
+    cases = build_cases(args.matches)
+    reports, profile_text = _execute_repeats(cases, args.repeats, args.profile)
     output = {
         "matches": args.matches,
         "repeats": args.repeats,
-        "sha256": next(iter(digests)),
+        "sha256": _single_digest(reports),
         "runs": reports,
     }
     print(json.dumps(output, indent=2))

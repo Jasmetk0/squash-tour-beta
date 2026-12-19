@@ -41,12 +41,12 @@ encoded in this replay. It is bounded by total retained bytes.
 
 from __future__ import annotations
 
-from contextvars import ContextVar
 import hashlib
 import itertools
 import json
 import typing
 import weakref
+from contextvars import ContextVar
 
 from pydantic_core import to_json
 
@@ -57,6 +57,9 @@ MAX_RECORD_IDENTITIES = 262144
 
 _PLAN_CACHE: dict = {}
 _PLANS_IN_PROGRESS: set = set()
+_TYPE_PREFIX: dict[type, bytes] = {}
+_KEY_BYTES_CACHE: dict[str, bytes] = {}
+_KEY_BYTES_CACHE_LIMIT = 4096
 
 
 # Set only inside an explicitly configured internal L5 step.
@@ -125,7 +128,14 @@ def _value_key(record):
         text = to_json(record, by_alias=False, inf_nan_mode="constants")
     except ValueError:  # e.g. a lone surrogate: the original path decides
         return None
-    return hashlib.sha256(type(record).__qualname__.encode() + b"\0" + text).digest()
+    cls = type(record)
+    prefix = _TYPE_PREFIX.get(cls)
+    if prefix is None:
+        prefix = cls.__qualname__.encode() + b"\0"
+        _TYPE_PREFIX[cls] = prefix
+    digest = hashlib.sha256(prefix)
+    digest.update(text)
+    return digest.digest()
 
 
 def _entry_size(entry):
@@ -329,9 +339,23 @@ def _compose(value, records, with_core):
     return join_object(members), core
 
 
+def _cached_key_bytes(key) -> bytes:
+    if type(key) is str:
+        cached = _KEY_BYTES_CACHE.get(key)
+        if cached is not None:
+            return cached
+        encoded = json.dumps(key, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+        if len(_KEY_BYTES_CACHE) < _KEY_BYTES_CACHE_LIMIT:
+            _KEY_BYTES_CACHE[key] = encoded
+        return encoded
+    return json.dumps(key, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
 def join_object(members: dict) -> bytes:
     """``{`` + sorted ``key:value`` members + ``}`` (values already encoded)."""
-    return b"{" + b",".join(canonical_bytes(key) + b":" + members[key] for key in sorted(members)) + b"}"
+    if scoped_writer.get() is not None:
+        return b"{" + b",".join(canonical_bytes(key) + b":" + members[key] for key in sorted(members)) + b"}"
+    return b"{" + b",".join(_cached_key_bytes(key) + b":" + members[key] for key in sorted(members)) + b"}"
 
 
 def model_bytes(value) -> bytes:

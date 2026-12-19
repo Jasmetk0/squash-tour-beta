@@ -49,6 +49,11 @@ struct Layout {
         if (!same) sort_keys();
     }
 
+    void clear() {
+        fields.clear();
+        order.clear();
+    }
+
     void sort_keys() {
         order.resize(fields.size());
         std::iota(order.begin(), order.end(), size_t{0});

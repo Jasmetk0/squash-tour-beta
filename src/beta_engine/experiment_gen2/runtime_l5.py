@@ -987,6 +987,10 @@ class L5Runtime(L2Runtime):
             require_resolved_entry(self)
 
     def _general_service(self, command):
+        if self.native_fax_reference is not None:
+            from beta_engine.experiment_gen2.native_fax_v03_publication import ReferencePublisher
+            self._require_reference_transition(command)
+            return ReferencePublisher(self)
         from beta_engine.experiment_gen2 import edition_promotion, native_auto_entry, native_entry_portfolio, native_qmain, saved_draw
 
         if native_entry_portfolio.is_portfolio(command):
@@ -1023,7 +1027,12 @@ class L5Runtime(L2Runtime):
         return super()._general_service(command)
 
     def _preview_general(self, command):
-        self._require_executable_reference()
+        if self.native_fax_reference is not None:
+            from beta_engine.experiment_gen2.native_fax_v03_publication import include_preview
+            self._require_reference_transition(command)
+            if self.closed_has("cmd:" + command.command_id):
+                raise ValueError("Command ID collides with existing sporting history")
+            return include_preview(self, super()._preview_general(command))
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
         from beta_engine.experiment_gen2.native_qmain import (
@@ -1117,8 +1126,11 @@ class L5Runtime(L2Runtime):
 
     def transition_blockers(self, *, season):
         if self.native_fax_reference is not None:
+            from beta_engine.experiment_gen2.native_fax_v03_publication import can_advance
             from beta_engine.experiment_gen2.native_fax_v03_reference import BLOCKER
-            return [BLOCKER]
+            if season or not can_advance(self.native_fax_reference, self.state.week):
+                return [BLOCKER]
+            return super().transition_blockers(season=season)
         from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
 
         if pending := native_entry_portfolio.pending(self) or native_auto_entry.pending(self):
@@ -1138,8 +1150,18 @@ class L5Runtime(L2Runtime):
             from beta_engine.experiment_gen2.native_fax_v03_reference import BLOCKER
             raise G2ConflictError(BLOCKER)
 
+    def _require_reference_transition(self, command):
+        from beta_engine.experiment_gen2.native_fax_v03_publication import can_advance
+        from beta_engine.experiment_gen2.native_fax_v03_reference import BLOCKER
+        if (
+            command.action != "transition" or command.data or command.edition_id is not None
+            or not can_advance(self.native_fax_reference, self.state.week)
+        ):
+            raise G2ConflictError(BLOCKER)
+
     def _reject_unverified_draft_writes(self):
-        self._require_executable_reference()
+        if self.native_fax_reference is not None and not self.native_fax_reference.publication_enabled:
+            self._require_executable_reference()
         if getattr(self, "recovery", None):
             from beta_engine.experiment_gen2.native_draft_recovery_status import (
                 REQUIRES_REVIEW,
@@ -1150,7 +1172,11 @@ class L5Runtime(L2Runtime):
                 raise G2ConflictError(REQUIRES_REVIEW)
 
     def execute(self, request_json, *, journal=True):
-        self._require_executable_reference()
+        if self.native_fax_reference is not None:
+            from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
+            if not self.native_fax_reference.publication_enabled:
+                self._require_executable_reference()
+            self._require_reference_transition(CalendarTourCommit.model_validate(request_json).command)
         if journal:
             self._reject_unverified_draft_writes()
         if isinstance(request_json, dict) and request_json.get("schema_version") == "native_edition_draft_commit.v1":
@@ -1556,6 +1582,8 @@ class L5Runtime(L2Runtime):
         return components, summary_digest, steps, index_rows
 
     def save(self, revision_id, *, kind="calendar_tour_authority"):
+        if self.native_fax_reference is not None and kind != "calendar_tour_authority":
+            self._require_executable_reference()
         self._reject_unverified_draft_writes()
         if not self.pending:
             raise ValueError("Nothing to Save")
@@ -1688,6 +1716,7 @@ class L5Runtime(L2Runtime):
     def fork(self, new_pointer_id, revision_id, *, display_name=None, target_saved=None,
              reviewed_version=None, managed_receipt=None):
         """Create a new pointer on the clean HEAD or an exact authenticated ancestor."""
+        self._require_executable_reference()
         self._reject_unverified_draft_writes()
         if self.pending:
             raise ValueError("Fork requires a clean Working Draft")
@@ -1756,6 +1785,7 @@ class L5Runtime(L2Runtime):
     def restore(self, target_revision_id, revision_id, *, previous_viewer_branch_id=None,
                 restored_viewer_branch_id=None, semantic=True, expected_data_version=None):
         """Restore ANY Saved ancestor: its header carries its complete window and closed summary."""
+        self._require_executable_reference()
         self._reject_unverified_draft_writes()
         if self.pending:
             raise ValueError("Restore requires a clean Working Draft")

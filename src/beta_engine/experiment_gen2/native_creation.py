@@ -421,11 +421,19 @@ def validate_origin(rt, *, expected_head):
         version = edition_versions[0]
         entities = [e for e in packages.entities if e.source_package_id == version.package_id]
         if version.document_explicit_scope == (native_fax_v03_reference.SCOPE,):
-            if world_version.package_id != OFFICIAL_FAX_WORLD_ID or rt.header["kind"] != NATIVE_CREATION:
-                raise G2IntegrityError("FAX v0.3 reference must remain an unplayed, parentless FAX opening")
+            if world_version.package_id != OFFICIAL_FAX_WORLD_ID:
+                raise G2IntegrityError("FAX v0.3 reference requires its owned FAX World")
             edition = native_fax_v03_reference.read_owned_reference(
                 version, entities, clock=rt.clock, run_id=rt.run_id, branch_id=rt.branch_id,
             )
+            if edition.publication_enabled:
+                from beta_engine.experiment_gen2.native_fax_v03_publication import validate_saved_boundary
+
+                if rt.header["kind"] not in (NATIVE_CREATION, "calendar_tour_authority"):
+                    raise G2IntegrityError("Reference publication requires normal native Saved transitions")
+                validate_saved_boundary(rt, edition)
+            elif rt.header["kind"] != NATIVE_CREATION:
+                raise G2IntegrityError("FAX v0.3 v1 reference must remain an unplayed, parentless FAX opening")
             edition_source = edition.evidence()
         else:
             if (

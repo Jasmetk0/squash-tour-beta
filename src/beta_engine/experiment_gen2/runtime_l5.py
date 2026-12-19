@@ -1485,6 +1485,8 @@ class L5Runtime(L2Runtime):
 
         from beta_engine.domain.tournaments.native_cross_week import is_cross_week
 
+        from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
         events = self.cp.events
         open_weeks = [
             a.canonical_binding.schedule.qualification[0].week.ordinal if is_cross_week(a) else a.edition.week.ordinal
@@ -1492,13 +1494,33 @@ class L5Runtime(L2Runtime):
         ]
         open_weeks = [ordinal for ordinal in open_weeks if ordinal < week]
         first_week = min([week, *open_weeks])
-        start = None
-        for i, event in enumerate(events):
-            if isinstance(event, CalendarNativeSportingWeek) and event.advance.target_week.ordinal == first_week:
-                start = i
-        if not start:
-            return
-        from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+        edition_first_week: dict[str, int] = {}
+        for event in events:
+            if not isinstance(event, GlobalSlot):
+                continue
+            ev_ord = event.week.ordinal
+            for a in event.authorities:
+                eid = a.edition.edition_id
+                prev = edition_first_week.get(eid)
+                if prev is None or ev_ord < prev:
+                    edition_first_week[eid] = ev_ord
+        while True:
+            start = None
+            for i, event in enumerate(events):
+                if isinstance(event, CalendarNativeSportingWeek) and event.advance.target_week.ordinal == first_week:
+                    start = i
+            if not start:
+                return
+            pulled = first_week
+            for event in events[start:]:
+                if not isinstance(event, GlobalSlot):
+                    continue
+                for a in event.authorities:
+                    ew = edition_first_week.get(a.edition.edition_id, pulled)
+                    pulled = min(pulled, ew)
+            if pulled == first_week:
+                break
+            first_week = pulled
 
         keys = []
         played = 0

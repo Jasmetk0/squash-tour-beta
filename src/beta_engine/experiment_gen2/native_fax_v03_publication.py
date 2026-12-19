@@ -21,7 +21,11 @@ def can_advance(source, week):
     if not source.publication_enabled:
         return False
     announcement = source.announcement
-    return week.calendar == announcement.calendar and week.ordinal < announcement.ordinal
+    return week.calendar == announcement.calendar and week.ordinal < boundary_ordinal(source)
+
+
+def boundary_ordinal(source):
+    return source.announcement.ordinal + int(source.entry_enabled)
 
 
 def notice(source):
@@ -78,7 +82,7 @@ def signed_publication(runtime, source):
     at = source.announcement
     if not source.publication_enabled or state.week.ordinal < at.ordinal:
         return None
-    if state.week != at:
+    if state.week.calendar != at.calendar or state.week.ordinal > boundary_ordinal(source):
         raise G2IntegrityError("Reference source cannot advance beyond its publication boundary")
     expected = notice(source)
     batch = CalendarAnnouncementBatch(at, tuple(expected["edition_ids"]))
@@ -108,10 +112,13 @@ def validate_saved_boundary(runtime, source):
     week = runtime.state.week
     if (
         runtime.pointer_id != runtime.branch_id
-        or week.ordinal > source.announcement.ordinal
+        or week.ordinal > boundary_ordinal(source)
         or runtime.windows["tour.editions"].count != 0
         or runtime.windows["tour.transitions"].count != week.ordinal
-        or runtime.windows["tour.receipts"].count != week.ordinal
+        or runtime.windows["tour.receipts"].count not in (
+            (week.ordinal, week.ordinal + 1) if source.entry_enabled and week.ordinal == boundary_ordinal(source)
+            else (week.ordinal,)
+        )
         or runtime.windows["cp.events"].count != week.ordinal
     ):
         raise G2IntegrityError("Reference publication history contains unsupported sporting operations")
@@ -133,6 +140,12 @@ def validate_saved_boundary(runtime, source):
         ):
             raise G2IntegrityError("Reference history contains an early or foreign announcement")
     signed_publication(runtime, source)
+    if source.entry_enabled:
+        from beta_engine.experiment_gen2.native_fax_v03_first_entry import signed_entry
+
+        entry = signed_entry(runtime, source)
+        if runtime.windows["tour.receipts"].count != week.ordinal + int(entry is not None):
+            raise G2IntegrityError("Reference Entry receipt count differs from the Saved authority")
 
 
 def publication_read(runtime, source):
@@ -150,7 +163,7 @@ def publication_read(runtime, source):
         design=design, calendar=source.announcement.calendar,
         target_season_index=payload["target_season_index"],
     )
-    at = plan.announcement
+    at = runtime.signed.week
     def date(position):
         return {"season_index": position.season_index, "week": position.week}
     records = []

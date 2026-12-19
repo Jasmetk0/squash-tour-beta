@@ -118,12 +118,12 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
     """Reuse the existing composed-source lifecycle, not its manual adoption."""
 
     def __post_init__(self):
-        if (not 2 <= len(self.editions) <= 24
+        if (not self.editions
                 or any(not isinstance(edition, PortfolioEdition) for edition in self.editions)
                 or len({edition.week.calendar for edition in self.editions}) != 1
             or len({edition.availability_policy for edition in self.editions}) != 1
                 or tuple(e.edition_id for e in self.editions) != tuple(sorted({e.edition_id for e in self.editions}))):
-            raise ValueError("Native Entry Portfolio needs two to twenty-four distinct owned Editions")
+            raise ValueError("Native Entry Portfolio needs nonempty, distinct owned Editions on one Run calendar")
         by_id = {edition.edition_id: edition for edition in self.editions}
         for target in self.editions:
             for move in target.reviewed_transfers:
@@ -675,10 +675,14 @@ def reviewed_package(clock, *, forecast_policy=None):
 def archived_authorities(rt, pilot, active):
     active_ids = {row.edition.edition_id for row in active}
     archived = []
+    fingerprint = None
     for spec in pilot.editions:
         if rt.state.week.ordinal <= spec.week.ordinal or spec.edition_id in active_ids:
             continue
-        row = _entry(rt, pilot, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id))
+        if fingerprint is None:
+            fingerprint = pilot.fingerprint
+        row = _entry(rt, pilot, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id),
+                     portfolio_fingerprint=fingerprint)
         if row.get("outcome") == "drawn":
             historical = rt.history_edition(spec.edition_id)
             if historical is None:
@@ -689,9 +693,9 @@ def archived_authorities(rt, pilot, active):
     return (*active, *archived)
 
 
-def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None):
+def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None, portfolio_fingerprint=None):
     command_id = key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)
-    row = _entry(rt, pilot, command_id)
+    row = _entry(rt, pilot, command_id, portfolio_fingerprint=portfolio_fingerprint)
     expected_data = PortfolioCommand(stage="draw", ordinal=1, edition_id=spec.edition_id).model_dump(mode="json")
     command = receipt_row.request.get("command", {})
     if (
@@ -723,7 +727,7 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
 
 
 
-def verify_planned(rt, pilot, authority):
+def verify_planned(rt, pilot, authority, *, portfolio_fingerprint=None):
     spec = native_qmain.owned_edition(pilot, authority.edition.edition_id)
     schedule_week = min(e.announcement_week.ordinal for e in pilot.editions) - 1
     schedule_id = key(schedule_week, "schedule")
@@ -737,6 +741,6 @@ def verify_planned(rt, pilot, authority):
         or command.get("edition_id") is not None
         or command.get("data") != PortfolioCommand(stage="schedule", ordinal=1).model_dump(mode="json")
         or not signed.request.get("explicit_confirmation")
-        or _entry(rt, pilot, schedule_id).get("week") != schedule_week
+        or _entry(rt, pilot, schedule_id, portfolio_fingerprint=portfolio_fingerprint).get("week") != schedule_week
     ):
         raise G2IntegrityError("Portfolio planning differs from its owned signed Schedule")

@@ -147,7 +147,7 @@ def resolve_native_portfolio_slot(life, frozen, preferences, *, context, policy_
     return NativePortfolioSlot(result, resolution, batch, ineligible)
 
 
-def resolve_origin_submissions(applications, resolution_for_position, *, cache=None):
+def resolve_origin_submissions(applications, resolution_for_position, *, cache=None, scope=None):
     """Recover each surviving application from its original native decision slot.
 
     The caller supplies authenticated historic resolutions, optionally including
@@ -168,5 +168,67 @@ def resolve_origin_submissions(applications, resolution_for_position, *, cache=N
         row = origins[position].get((app.edition_id, app.player_id, app.origin))
         if row is None or row.decision_position != position:
             raise ValueError("Portfolio field applicant lacks original eligibility evidence")
+        if scope is not None and (row.run_id, row.branch_id) != scope:
+            raise ValueError("Portfolio application origin belongs to a foreign Run or Branch")
         rows.append(row)
     return tuple(rows)
+
+
+def validate_calendar_entry_submissions(schedule, *, submissions, as_of, stage, scope, decision_slot=None):
+    """Check original window, Run scope and cutoff before any field is resolved.
+
+    Source adapters supply reviewed dates, not a calendar-specific collection
+    of accepted players. Earlier Main applications remain Main during Q.
+    """
+    dates = resolve_entry_timing(schedule.timing, schedule.first_play)
+    if as_of.calendar != schedule.first_play.calendar:
+        raise ValueError("Entry cutoff clock differs from Edition schedule")
+    if stage == "main_close":
+        valid_time = (as_of == dates["main_close"] and type(decision_slot) is int
+                      and decision_slot == schedule.decision_slots_per_week)
+    elif stage == "final_commitment":
+        valid_time = (as_of == dates["final_commitment"] and type(decision_slot) is int
+                      and decision_slot == schedule.decision_slots_per_week)
+    elif stage == "draw":
+        valid_time = decision_slot is None and dates["final_commitment"].ordinal < as_of.ordinal < schedule.first_play.ordinal
+    else:
+        raise ValueError("Unknown Entry cutoff stage")
+    if not valid_time:
+        raise ValueError("Entry cutoff is outside its reviewed calendar position")
+    rows = tuple(submissions)
+    if len({s.player_id for s in rows}) != len(rows):
+        raise ValueError("Entry cutoff contains duplicate active player applications")
+    for row in rows:
+        if (row.run_id, row.branch_id, row.event_id) != (*scope, schedule.edition_id):
+            raise ValueError("Entry submission belongs to a foreign Run, Branch or Edition")
+        if not isinstance(row.submission_week, RunWeekPosition):
+            raise ValueError("Native calendar cutoff requires real Run weeks")
+        opening = schedule.opening_at(row.submission_week, row.decision_slot_ordinal)
+        if (opening is None or opening.window != row.entry_window
+                or row.submission_week.ordinal > as_of.ordinal
+                or (stage == "main_close" and row.entry_window != "main")):
+            raise ValueError("Entry submission origin is outside its reviewed window or cutoff")
+    return rows
+
+
+def resolve_calendar_entry_field(schedule, *, ranking, submissions, capacity, as_of, stage, decision_slot=None):
+    """One canonical Main/Q admission cut over original validated applications.
+
+    The caller must obtain the historical snapshot from authenticated Saved
+    ranking publication (and compare its frozen receipt fingerprint at Draw).
+    This boundary additionally prevents a later or foreign ranking from being
+    substituted even when a caller has an internally valid ranking authority.
+    """
+    from beta_engine.application.native_entry_validation import field_applications
+    from beta_engine.domain.tournaments.entry_field import TournamentEntryFieldResolver
+
+    dates = resolve_entry_timing(schedule.timing, schedule.first_play)
+    if ranking.event_id != schedule.edition_id or ranking.ranking_week != dates["ranking_publication_week"]:
+        raise ValueError("Entry field requires its exact reviewed ranking publication")
+    rows = validate_calendar_entry_submissions(
+        schedule, submissions=submissions, as_of=as_of, stage=stage,
+        scope=(ranking.run_id, ranking.branch_id), decision_slot=decision_slot,
+    )
+    return TournamentEntryFieldResolver.build_initial(
+        authority=ranking, applications=field_applications(rows), capacity=capacity,
+    )

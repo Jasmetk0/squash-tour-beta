@@ -191,7 +191,7 @@ def _planned_edition(spec):
         simulation_seed=spec.seed, ranked=True, validity_weeks=spec.week.calendar.weeks_per_year,
         # The unsporting v2 shell uses its existing legacy Main-only
         # vocabulary; Entry binds the exact versioned source and replaces it.
-        point_table={"round16" if stage == "round_of_16" else stage: spec.point_table[stage]
+        point_table={stage.replace("round_of_", "round", 1) if stage.startswith("round_of_") else stage: spec.point_table[stage]
                      for stage in spec.shape.main_points_stages},
     )
 

@@ -21,6 +21,7 @@ from beta_engine.domain.tournaments.configured_qmain import (
     SYNTHETIC_WC_OVERRIDE, PADDED_BINDING_SCHEMA, PADDED_SOURCE_SCHEMA, PADDED_TEMPLATE,
     CROSS_BINDING_SCHEMA, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE, PaddedConfiguredQMainGeometry,
     EXPLICIT_SCHEDULE_KEY, EXPLICIT_SCHEDULE_VERSION,
+    GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry,
 )
 from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at, resolve_entry_timing
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
@@ -56,6 +57,7 @@ SCOPE = "native_entry_portfolio_edition.v1"
 PADDED_KIND = "native_entry_portfolio_edition.v2"
 CROSS_KIND = "native_entry_portfolio_edition.v3"
 EXPLICIT_KIND = "native_entry_portfolio_edition.v4"
+GENERAL_KIND = "native_entry_portfolio_edition.v5"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -166,6 +168,7 @@ class ExplicitSchedulePortfolioEdition(PortfolioEdition):
     binding_schema: ClassVar[str] = CROSS_BINDING_SCHEMA
     template_id: ClassVar[str] = CROSS_TEMPLATE
     schema_version: Literal["native_entry_portfolio_edition.v4"]
+    permits_same_week: ClassVar[bool] = False
     round_schedule: KnockoutRunSchedule
 
     @property
@@ -182,7 +185,7 @@ class ExplicitSchedulePortfolioEdition(PortfolioEdition):
             schedule.calendar != self.week.calendar
             or not schedule.qualification
             or schedule.main[-1].week != self.week
-            or schedule.qualification[0].week.ordinal >= self.week.ordinal
+            or (not self.permits_same_week and schedule.qualification[0].week.ordinal >= self.week.ordinal)
             or self.announcement_week.ordinal >= schedule.qualification[0].week.ordinal
             or tuple(row.slot for row in schedule.qualification) != self.qualification_slots
             or tuple(row.slot for row in schedule.main) != self.main_slots
@@ -198,6 +201,25 @@ class ExplicitSchedulePortfolioEdition(PortfolioEdition):
         base = super().source_event()
         return base.model_copy(update={"event_level_overrides": {
             **base.event_level_overrides, EXPLICIT_SCHEDULE_KEY: EXPLICIT_SCHEDULE_VERSION,
+        }})
+
+
+class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
+    """General full Q/Main shapes using the explicit round position ledger."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v5"]
+    geometry: GeneralConfiguredQMainGeometry
+    permits_same_week: ClassVar[bool] = True
+
+    def source_event(self):
+        from beta_engine.domain.rankings.points import (
+            CLASSIC_SECTION_POINTS_GEOMETRY_V1, POINTS_GEOMETRY_OVERRIDE_KEY,
+        )
+
+        base = super().source_event()
+        return base.model_copy(update={"event_level_overrides": {
+            **base.event_level_overrides, GENERAL_GEOMETRY_KEY: GENERAL_GEOMETRY_VERSION,
+            POINTS_GEOMETRY_OVERRIDE_KEY: CLASSIC_SECTION_POINTS_GEOMETRY_V1,
         }})
 
 

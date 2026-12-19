@@ -11,7 +11,7 @@ from beta_engine.domain.tournaments.fax_live_qualification import LiveFaxQualifi
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.configured_qmain import (
-    CONFIGURED_SOURCES, CONFIGURED_TEMPLATES_BY_SOURCE, PADDED_SOURCE_SCHEMA,
+    CONFIGURED_SOURCES, CONFIGURED_TEMPLATES_BY_SOURCE, configured_geometry_from_event,
 )
 from beta_engine.domain.tournaments.draw_authority import (
     TournamentDrawAuthority,
@@ -105,10 +105,8 @@ class FaxReferencePlayerDraw(FrozenInput):
                 qualifier_spots=self.source_event.qualifier_spots,
                 wild_card_slots=topology.main.wild_card_slots,
             )
-            input_schema = (
-                "tournament_draw_input_authority.v12" if self.schema_version == PADDED_SOURCE_SCHEMA
-                else "tournament_draw_input_authority.v3"
-            )
+            input_schema = (configured_geometry_from_event(self.source_event).draw_input_schema if configured
+                            else "tournament_draw_input_authority.v3")
             if self.draw_input.schema_version != input_schema or self.draw_input.main_seed_count != self.source_event.seeds_count:
                 raise ValueError("Native Q/Main requires its exact seeding and versioned initial Draw Input")
         else:

@@ -136,7 +136,8 @@ class NativeQMainSpec(FrozenInput):
                 "native_announcement_week": self.announcement_week.model_dump(mode="json"),
                 **({CROSS_SCHEDULE_KEY: self.schedule().model_dump(mode="json")} if self.cross_week else {}),
             },
-            **({"duration_in_season_weeks": 2, "start_season_week": self.qualification_week.week}
+            **({"duration_in_season_weeks": self.week.ordinal - self.qualification_week.ordinal + 1,
+                "start_season_week": self.qualification_week.week}
                if self.cross_week else {}),
             calendar_fingerprint=self.fingerprint,
         )

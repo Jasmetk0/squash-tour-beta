@@ -30,6 +30,8 @@ CONFIGURED_SOURCES_BY_BINDING = {b: s for s, b in CONFIGURED_BINDINGS_BY_SOURCE.
 CONFIGURED_SOURCES = frozenset(CONFIGURED_TEMPLATES_BY_SOURCE)
 CONFIGURED_BINDINGS = frozenset(CONFIGURED_SOURCES_BY_BINDING)
 CROSS_SCHEDULE_KEY = "native_qmain_round_schedule"
+EXPLICIT_SCHEDULE_KEY = "native_explicit_round_schedule"
+EXPLICIT_SCHEDULE_VERSION = "native_explicit_round_schedule.v1"
 
 
 # Explicit generated proof only. No configured Q/Main package gains WC slots by default.
@@ -110,7 +112,7 @@ def configured_ranked_publication_week(week):
 
 
 def cross_week_source_schedule(event):
-    """Compile the one W52 Q→Main pilot, with its exact immutable round positions."""
+    """Compile exact frozen positions; legacy sources keep their narrower shape."""
     import json
 
     from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
@@ -125,6 +127,29 @@ def cross_week_source_schedule(event):
     first = schedule.qualification[0].week
     last = schedule.main[-1].week
     date = last.calendar_position
+    if EXPLICIT_SCHEDULE_KEY in event.event_level_overrides:
+        if event.event_level_overrides[EXPLICIT_SCHEDULE_KEY] != EXPLICIT_SCHEDULE_VERSION:
+            raise ValueError("Unknown explicit round schedule version")
+        shape = ConfiguredQMainGeometry(
+            main_entrants=event.main_draw_size,
+            qualification_entrants=event.qualification_draw_size,
+            qualifier_spots=event.qualifier_spots,
+        )
+        schedule.validate_capacities(
+            main_capacity=shape.main_capacity,
+            qualification_capacities=(shape.qualification_section_capacity,) * shape.qualifier_spots,
+        )
+        if (
+            first.ordinal >= last.ordinal
+            or (event.start_season_week, event.end_season_week, event.season_week,
+                event.duration_in_season_weeks)
+            != (first.week, last.week, last.week, last.ordinal - first.ordinal + 1)
+            or (event.calendar_year, event.year_week) != (date.calendar_year, date.year_week)
+            or int(str(event.season).split("/")[0]) != schedule.calendar.start_year + last.season_index
+        ):
+            raise ValueError("Explicit multi-week schedule differs from the frozen Edition dates")
+        configured_ranked_publication_week(last)
+        return schedule
     if (
         schedule.calendar.weeks_per_year != 52
         or first.ordinal + 1 != last.ordinal

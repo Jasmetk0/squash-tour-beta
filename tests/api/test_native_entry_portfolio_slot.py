@@ -64,3 +64,77 @@ def test_mixed_entry_windows_cross_any_supported_season_boundary(clock):
         freeze_calendar_entry_slot(life, (*schedules, opening), slot=1, public_ids=public)
     with pytest.raises(ValueError, match="No reviewed Entry window"):
         freeze_calendar_entry_slot(life, schedules, slot=3, public_ids=public)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("clock", [
+    RunCalendar.earth_default(start_year=2030, season_count=2),
+    RunCalendar.fax_default(start_year=2030, season_count=2),
+])
+def test_calendar_cutoff_rejects_foreign_or_late_original_evidence(clock):
+    from beta_engine.application.native_entry_portfolio_slot import (
+        resolve_calendar_entry_field, validate_calendar_entry_submissions,
+    )
+
+    def at(season, week):
+        return RunWeekPosition(calendar=clock, season_index=season, week=week)
+
+    width = clock.weeks_per_year
+    schedule = NativeEntrySchedule(
+        "independent-edition", "a" * 64,
+        EditionEntryTiming(main_open=at(0, width - 1)),
+        first_play=at(1, 4), decision_slots_per_week=2,
+    )
+    scope = ("real-run", "real-branch")
+
+    # These are narrow boundary unit cases. The native W52 and W61 API tests
+    # exercise the same functions with genuinely signed submission batches.
+    def row(pid, window, week, slot=1, **overrides):
+        return SimpleNamespace(**{
+            "player_id": pid, "event_id": schedule.edition_id,
+            "run_id": scope[0], "branch_id": scope[1], "entry_window": window,
+            "submission_week": week, "decision_slot_ordinal": slot, **overrides,
+        })
+
+    main = row("player-a", "main", at(0, width - 1))
+    main_last = row("player-b", "main", at(0, width), 2)
+    qualification = row("player-c", "qualification", at(1, 1))
+    base = dict(schedule=schedule, as_of=at(0, width), stage="main_close",
+                scope=scope, decision_slot=2)
+    assert validate_calendar_entry_submissions(submissions=(main, main_last), **base) == (main, main_last)
+    with pytest.raises(ValueError, match="outside its reviewed calendar position"):
+        validate_calendar_entry_submissions(submissions=(main,), **{**base, "decision_slot": 1})
+    with pytest.raises(ValueError, match="outside its reviewed window or cutoff"):
+        validate_calendar_entry_submissions(submissions=(main, qualification), **base)
+    with pytest.raises(ValueError, match="duplicate active"):
+        validate_calendar_entry_submissions(submissions=(main, main), **base)
+    with pytest.raises(ValueError, match="foreign Run, Branch or Edition"):
+        validate_calendar_entry_submissions(submissions=(
+            row("player-a", "main", at(0, width - 1), run_id="different-run"),
+        ), **base)
+    with pytest.raises(ValueError, match="foreign Run, Branch or Edition"):
+        validate_calendar_entry_submissions(submissions=(
+            row("player-a", "main", at(0, width - 1), event_id="different-edition"),
+        ), **base)
+    commitment = {**base, "as_of": at(1, 1), "stage": "final_commitment"}
+    assert validate_calendar_entry_submissions(
+        submissions=(main, main_last, qualification), **commitment,
+    ) == (main, main_last, qualification)
+    with pytest.raises(ValueError, match="outside its reviewed window or cutoff"):
+        validate_calendar_entry_submissions(
+            submissions=(row("player-a", "main", at(1, 1)),), **commitment,
+        )
+    with pytest.raises(ValueError, match="outside its reviewed window or cutoff"):
+        validate_calendar_entry_submissions(
+            submissions=(row("player-a", "main", at(0, width), 3),), **commitment,
+        )
+    draw = {**base, "as_of": at(1, 3), "stage": "draw", "decision_slot": None}
+    assert validate_calendar_entry_submissions(
+        submissions=(main, qualification), **draw,
+    ) == (main, qualification)
+    with pytest.raises(ValueError, match="exact reviewed ranking publication"):
+        resolve_calendar_entry_field(
+            schedule, submissions=(main, qualification), capacity=None,
+            ranking=SimpleNamespace(event_id=schedule.edition_id, ranking_week=at(1, 1)),
+            as_of=at(1, 3), stage="draw",
+        )

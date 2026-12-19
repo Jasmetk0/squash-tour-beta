@@ -1,4 +1,7 @@
 """General Main WC/RWC uses canonical allocation, actual play, and exact Saved replay."""
+import json
+from collections import Counter
+
 import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
@@ -13,7 +16,7 @@ from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.api.test_gen2_native_initial_wild_cards import (
     ORDINARY_WC, RELEASED_NOMINEE, FIRST_RESERVE, SECOND_RESERVE,
 )
-from tests.api.test_gen2_native_portfolio_general_geometry import general_document
+from tests.api.test_gen2_native_portfolio_general_geometry import DESIGN, general_document
 from tests.support.gen2_http import run_cli
 from tests.support.gen2_native import NativeCareer
 
@@ -59,6 +62,36 @@ def test_reviewed_main_wc_geometry_keeps_real_capacity_and_rejects_tampering(key
     ):
         with pytest.raises(ValueError):
             build_configured_qmain_topology(event.model_copy(update={"event_level_overrides": overrides}))
+
+
+def test_every_fax_reference_main_wc_allocation_compiles_without_individual_code():
+    clock = RunCalendar.fax_default(start_year=2030, season_count=2)
+    design = json.loads(DESIGN.read_text(encoding="utf-8"))
+    counts = Counter()
+    for edition in design["editions"]:
+        shape = GeneralConfiguredQMainGeometry(
+            main_entrants=edition["main_draw_size"],
+            qualification_entrants=edition["qualification_draw_size"],
+            qualifier_spots=edition["qualifier_spots"],
+        )
+        raw = reviewed_document(clock, shape, multi_week=True).model_dump(mode="json")
+        n = edition["main_wild_cards"]
+        counts[n] += 1
+        config = raw["entities"][0]["payload"]["reviewed_initial_main_wild_cards"]
+        # Structural compilation only, no claim of owned/eligible real nominees.
+        candidates = [f"reviewed-wc-{i}" for i in range(n)]
+        config.update(nominees=candidates, explicitly_available=candidates,
+                      reserve_order=[], explicitly_unavailable=[])
+        doc = CanonicalPackageDocument.model_validate(raw)
+        spec, = _read_edition_document(doc.entities, clock, doc.explicit_scope).editions
+        event = spec.source_event()
+        topology = build_configured_qmain_topology(event)
+        assert topology.main.direct_main_slots == edition["main_direct_slots"]
+        assert topology.main.wild_card_slots == n
+        assert topology.main.unplaced_byes == edition["main_byes"]
+        assert topology.main.actual_match_count_if_fully_played == edition["main_match_count"]
+        assert event.seeds_count == edition["main_seeds"]
+    assert counts == {2: 44, 4: 27, 8: 4}
 
 
 @pytest.mark.pr_critical

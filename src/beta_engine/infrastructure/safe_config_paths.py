@@ -14,8 +14,18 @@ def _has_symlink_component(path: Path) -> bool:
     return any(component.is_symlink() for component in (path, *path.parents))
 
 
+def _is_json_file_name(source: Path) -> bool:
+    return source.suffix.lower() == ".json"
+
+
+def _has_unsafe_path_text(source: Path) -> bool:
+    return ".." in source.parts or "\x00" in str(source)
+
+
 def _validate_source_path(source: Path) -> None:
-    if source.suffix.lower() != ".json" or ".." in source.parts or "\x00" in str(source):
+    if not _is_json_file_name(source):
+        raise ValueError("configuration must be a regular JSON file without traversal")
+    if _has_unsafe_path_text(source):
         raise ValueError("configuration must be a regular JSON file without traversal")
     if _has_symlink_component(source):
         raise ValueError("configuration must be a regular JSON file, not a symlink")

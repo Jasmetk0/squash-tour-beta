@@ -129,33 +129,48 @@ def _median(values: list[float]) -> float:
     return ordered[mid] if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2.0
 
 
-def main(argv: list[str] | None = None) -> int:
+def _parse_args(argv: list[str] | None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args(argv)
     if args.repeats < 1:
         raise ValueError("--repeats must be >= 1")
+    return args.repeats
 
-    runs = [_benchmark_once() for _ in range(args.repeats)]
+
+def _verify_repeats(runs: list[dict[str, object]]) -> None:
     digests = {str(run["sha256"]) for run in runs}
     if len(digests) != 1:
         raise RuntimeError(f"Non-deterministic SHA-256 across repeats: {sorted(digests)}")
 
-    summary = {
-        "repeats": args.repeats,
-        "derive_calls": runs[0]["derive_calls"],
-        "branch_calls": runs[0]["branch_calls"],
-        "median_derive_seconds": round(_median([float(r["derive_seconds"]) for r in runs]), 6),
-        "median_branch_seconds": round(_median([float(r["branch_seconds"]) for r in runs]), 6),
-        "median_total_seconds": round(_median([float(r["total_seconds"]) for r in runs]), 6),
-        "median_derive_per_sec": round(_median([float(r["derive_per_sec"]) for r in runs]), 1),
-        "median_branch_per_sec": round(_median([float(r["branch_per_sec"]) for r in runs]), 1),
-        "derive_sha256": runs[0]["derive_sha256"],
-        "branch_sha256": runs[0]["branch_sha256"],
-        "sha256": runs[0]["sha256"],
+
+def _median_field(runs: list[dict[str, object]], key: str, digits: int) -> float:
+    return round(_median([float(r[key]) for r in runs]), digits)
+
+
+def _build_summary(runs: list[dict[str, object]]) -> dict[str, object]:
+    first = runs[0]
+    return {
+        "repeats": len(runs),
+        "derive_calls": first["derive_calls"],
+        "branch_calls": first["branch_calls"],
+        "median_derive_seconds": _median_field(runs, "derive_seconds", 6),
+        "median_branch_seconds": _median_field(runs, "branch_seconds", 6),
+        "median_total_seconds": _median_field(runs, "total_seconds", 6),
+        "median_derive_per_sec": _median_field(runs, "derive_per_sec", 1),
+        "median_branch_per_sec": _median_field(runs, "branch_per_sec", 1),
+        "derive_sha256": first["derive_sha256"],
+        "branch_sha256": first["branch_sha256"],
+        "sha256": first["sha256"],
         "runs": runs,
     }
-    print(json.dumps(summary, indent=2))
+
+
+def main(argv: list[str] | None = None) -> int:
+    repeats = _parse_args(argv)
+    runs = [_benchmark_once() for _ in range(repeats)]
+    _verify_repeats(runs)
+    print(json.dumps(_build_summary(runs), indent=2))
     return 0
 
 

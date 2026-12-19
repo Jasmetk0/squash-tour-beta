@@ -29,7 +29,7 @@ def preseason_document(clock):
             week=at(1, 4),
         )
         payload["tuning"].update(
-            baseline_bias=20, main_quality_target=0.0, qualification_quality_target=0.0,
+            baseline_bias=-0.2, main_quality_target=0.0, qualification_quality_target=0.0,
         )
     return CanonicalPackageDocument.model_validate(raw)
 
@@ -63,13 +63,13 @@ def test_prior_season_entry_uses_absolute_dates_not_season_week_labels(width, of
 
 @pytest.mark.pr_critical
 def test_actual_w61_generic_portfolio_entry_survives_season_transition_and_play(tmp_path):
-    scenario = NativeScenario(population=24, width=61, offset=37)
+    scenario = NativeScenario(population=48, width=61, offset=37)
     clock = RunCalendar.from_metadata(scenario.calendar)
     doc = preseason_document(clock)
     source, db = tmp_path / "source.json", tmp_path / "preseason.sqlite"
     source.write_text(doc.model_dump_json(), encoding="utf-8")
     args = ("create", db, "--edition-package", source, "--name", scenario.name,
-            "--world", "official_fax_world", "--players", "24", "--seed", str(scenario.seed),
+            "--world", "official_fax_world", "--players", "48", "--seed", str(scenario.seed),
             "--year", str(scenario.year), "--weeks", "61", "--offset", "37", "--seasons", "2")
     preview = run_cli(*args)
     career = NativeCareer(db, run_cli(*args, "--confirm", preview["preview_fingerprint"]))

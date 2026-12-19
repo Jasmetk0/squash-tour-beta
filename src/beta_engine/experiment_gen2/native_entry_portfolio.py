@@ -16,7 +16,10 @@ from beta_engine.domain.entries.models import EntryTarget
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
-from beta_engine.domain.tournaments.configured_qmain import SYNTHETIC_WC_OVERRIDE
+from beta_engine.domain.tournaments.configured_qmain import (
+    SYNTHETIC_WC_OVERRIDE, PADDED_BINDING_SCHEMA, PADDED_SOURCE_SCHEMA, PADDED_TEMPLATE,
+    PaddedConfiguredQMainGeometry,
+)
 from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
 from beta_engine.domain.tournaments.entry_portfolio import (
@@ -47,6 +50,7 @@ from beta_engine.experiment_gen2.native_initial_wild_cards import (
 )
 
 SCOPE = "native_entry_portfolio_edition.v1"
+PADDED_KIND = "native_entry_portfolio_edition.v2"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -112,6 +116,16 @@ class PortfolioEdition(legacy.AutoQMainSpec):
         ):
             raise ValueError("Portfolio requires reviewed notice, entry, commitment, draw and play chronology")
         return self
+
+
+class PaddedPortfolioEdition(PortfolioEdition):
+    """Reuse the already executable padded Q/Main shape in automatic Entry."""
+
+    source_schema: ClassVar[str] = PADDED_SOURCE_SCHEMA
+    binding_schema: ClassVar[str] = PADDED_BINDING_SCHEMA
+    template_id: ClassVar[str] = PADDED_TEMPLATE
+    schema_version: Literal["native_entry_portfolio_edition.v2"]
+    geometry: PaddedConfiguredQMainGeometry
 
 
 class EntryPortfolio(native_qmain.NativeQMainPair):

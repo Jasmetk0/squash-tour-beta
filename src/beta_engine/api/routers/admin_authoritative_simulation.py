@@ -14,6 +14,11 @@ from beta_engine.api.deps import (
     get_season_match_service,
     get_season_point_awards_service,
 )
+from beta_engine.api.safe_errors import (
+    ErrorDetail,
+    safe_internal_http_error,
+    sanitize_public_error_message,
+)
 from beta_engine.application.authoritative_run_simulation_driver import (
     AuthoritativeApplicationValidationCommand,
     AuthoritativeEmptyWeekCompletionCommand,
@@ -136,10 +141,13 @@ def _safe_simulation_conflict_message(exc: Exception) -> str:
 
 def _internal_simulation_failure(operation: str) -> HTTPException:
     # Keep implementation details in server logs, never in an HTTP response.
-    _logger.exception("Unhandled %s failure", operation)
-    return HTTPException(
-        status_code=500,
-        detail={"code": "internal_simulation_error", "message": "Internal simulation failure"},
+    return safe_internal_http_error(
+        _logger,
+        operation,
+        ErrorDetail(
+            code="internal_simulation_error",
+            message="Internal simulation failure",
+        ),
     )
 
 
@@ -1978,7 +1986,10 @@ def inspect_full_simulation_terminal_summary(
             run_id=run_id, branch_id=branch_id, command_id=command_id)
     except (KeyError, TypeError, ValueError) as exc:
         raise HTTPException(status_code=409, detail={
-            "code": "full_simulation_summary_conflict", "message": str(exc),
+            "code": "full_simulation_summary_conflict",
+            "message": sanitize_public_error_message(
+                str(exc), "Full simulation summary conflicts with the current Run state"
+            ),
         }) from exc
 
 

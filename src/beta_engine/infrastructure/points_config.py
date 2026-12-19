@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from beta_engine.domain.rankings.points import (
@@ -10,6 +9,7 @@ from beta_engine.domain.rankings.points import (
     LEGACY_POINT_STAGE_KEYS,
     normalize_ranking_points_table,
 )
+from beta_engine.infrastructure.safe_config_paths import load_trusted_json_object
 
 __all__ = [
     "CANONICAL_RANKING_POINT_STAGES", "LEGACY_POINT_STAGE_KEYS",
@@ -17,9 +17,14 @@ __all__ = [
 ]
 
 
-def load_points_config(path: str | Path = "config/points/mvp_points.json") -> dict[str, dict[str, int]]:
-    with Path(path).open("r", encoding="utf-8") as fh:
-        payload = json.load(fh)
+def load_points_config(
+    path: str | Path = "config/points/mvp_points.json",
+    *,
+    trusted_root: Path | None = None,
+) -> dict[str, dict[str, int]]:
+    source = Path(path)
+    root = source.parent if trusted_root is None else Path(trusted_root)
+    payload = load_trusted_json_object(source, root)
 
     distributions = payload.get("point_distributions", {})
     if not isinstance(distributions, dict) or not distributions:

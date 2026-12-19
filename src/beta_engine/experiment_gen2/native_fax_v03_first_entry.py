@@ -244,7 +244,12 @@ def signed_entry(runtime, source):
     if (not request.explicit_confirmation or receipt.command_id != COMMAND_ID
             or request.command.command_id != receipt.command_id):
         raise G2IntegrityError("Reference first Main differs from the confirmed receipt")
-    life = runtime.lifecycle[state.week.ordinal]
+    life = runtime.lifecycle.get(state.week.ordinal)
+    if life is None:
+        # A Working Draft may already have closed the last Saved week in K-27.
+        life = next((row for row in runtime._saved_life if row.week == state.week), None)
+    if life is None:
+        raise G2IntegrityError("First Main lacks its Saved opening Lifecycle")
     expected = _build(runtime, source, state, life, signed_publication(runtime, source), request.command)
     if receipt.result != {"command_id": COMMAND_ID, "action": "resolve-live-entry",
                           "manual_save_required": True, "entry": expected}:

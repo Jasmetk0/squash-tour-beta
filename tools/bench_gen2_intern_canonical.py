@@ -105,26 +105,34 @@ def _build_weeks(config: BenchConfig) -> list[_BenchWeek]:
     return result
 
 
-def _measure(fn, repeats: int, setup=None) -> tuple[float, int, str, dict[str, object]]:
-    samples: list[BenchSample] = []
-    for _ in range(repeats):
-        prepared = setup() if setup is not None else None
-        tracemalloc.start()
-        t0 = time.perf_counter()
-        digest, extra = fn(prepared) if setup is not None else fn()
-        elapsed = time.perf_counter() - t0
-        _, peak = tracemalloc.get_traced_memory()
-        tracemalloc.stop()
-        samples.append(BenchSample(elapsed, peak, digest, extra))
+def _run_sample(fn, setup) -> BenchSample:
+    prepared = setup() if setup is not None else None
+    tracemalloc.start()
+    t0 = time.perf_counter()
+    digest, extra = fn(prepared) if setup is not None else fn()
+    elapsed = time.perf_counter() - t0
+    _, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    return BenchSample(elapsed, peak, digest, extra)
+
+
+def _verify_samples(samples: list[BenchSample]) -> tuple[str, dict[str, object]]:
     digests = {s.digest for s in samples}
     if len(digests) != 1:
         raise RuntimeError(f"Non-deterministic digests across repeats: {digests}")
-    extras = [s.extra for s in samples]
-    if any(item != extras[0] for item in extras[1:]):
-        raise RuntimeError(f"Non-deterministic stats across repeats: {extras}")
+    baseline_extra = samples[0].extra
+    for sample in samples[1:]:
+        if sample.extra != baseline_extra:
+            raise RuntimeError("Non-deterministic stats across repeats")
+    return samples[0].digest, baseline_extra
+
+
+def _measure(fn, repeats: int, setup=None) -> tuple[float, int, str, dict[str, object]]:
+    samples = [_run_sample(fn, setup) for _ in range(repeats)]
+    digest, extra = _verify_samples(samples)
     med_time = statistics.median(s.seconds for s in samples)
     med_peak = int(statistics.median(s.peak_bytes for s in samples))
-    return med_time, med_peak, samples[0].digest, extras[0]
+    return med_time, med_peak, digest, extra
 
 
 def _run_intern(weeks: list[_BenchWeek]) -> tuple[str, dict[str, object]]:
@@ -258,30 +266,42 @@ def _cpp_samples() -> tuple[list[object], dict[str, object]]:
     return scalars, player_dict
 
 
+def _encode_checked(encode_fn, value, expected: bytes) -> int:
+    out = encode_fn(value)
+    if out != expected:
+        raise RuntimeError(f"Encoding mismatch for {type(value).__name__}")
+    return len(out)
+
+
+def _cpp_iteration(
+    encode_fn,
+    scalar_pairs: list[tuple[object, bytes]],
+    dict_pairs: list[tuple[object, bytes]],
+) -> int:
+    total = sum(_encode_checked(encode_fn, val, ref) for val, ref in scalar_pairs)
+    total += sum(_encode_checked(encode_fn, val, ref) for val, ref in dict_pairs)
+    return total
+
+
+def _cpp_digest(player_ref: bytes, repeated_ref: bytes, scalar_refs: list[bytes]) -> str:
+    h = hashlib.sha256()
+    h.update(player_ref)
+    h.update(repeated_ref)
+    for ref in scalar_refs:
+        h.update(ref)
+    return h.hexdigest()
+
+
 def _run_cpp_encode(encode_fn) -> tuple[str, dict[str, object]]:
     scalars, player_dict = _cpp_samples()
     scalar_refs = [_ref_bytes(s) for s in scalars]
     player_ref = _ref_bytes(player_dict)
     repeated = [dict(player_dict) for _ in range(8)]
     repeated_ref = _ref_bytes(repeated)
-    h = hashlib.sha256()
-    total = 0
-    for _ in range(CPP_ITERS):
-        for s, ref in zip(scalars, scalar_refs, strict=True):
-            out = encode_fn(s)
-            if out != ref:
-                raise RuntimeError(f"Scalar mismatch for {s!r}")
-            total += len(out)
-        p_out = encode_fn(player_dict)
-        r_out = encode_fn(repeated)
-        if p_out != player_ref or r_out != repeated_ref:
-            raise RuntimeError("Dict encoding mismatch vs json.dumps")
-        total += len(p_out) + len(r_out)
-    h.update(player_ref)
-    h.update(repeated_ref)
-    for ref in scalar_refs:
-        h.update(ref)
-    return h.hexdigest(), {"bytes": total, "iters": CPP_ITERS}
+    scalar_pairs = list(zip(scalars, scalar_refs, strict=True))
+    dict_pairs = [(player_dict, player_ref), (repeated, repeated_ref)]
+    total = sum(_cpp_iteration(encode_fn, scalar_pairs, dict_pairs) for _ in range(CPP_ITERS))
+    return _cpp_digest(player_ref, repeated_ref, scalar_refs), {"bytes": total, "iters": CPP_ITERS}
 
 
 def _record(name: str, fn, repeats: int, setup=None) -> dict[str, object]:

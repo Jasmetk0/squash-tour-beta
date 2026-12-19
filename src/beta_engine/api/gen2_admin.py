@@ -273,7 +273,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
             view["branch_id"] = runtime.pointer_id
         view = _with_pending_entry(runtime, view)
         if getattr(runtime, "native_fax_reference", None) is not None:
-            from beta_engine.experiment_gen2.native_fax_v03_publication import can_advance, signed_publication
+            from beta_engine.experiment_gen2.native_fax_v03_publication import can_advance, publication_read
             from beta_engine.experiment_gen2.native_fax_v03_reference import BLOCKER
 
             reference = runtime.native_fax_reference
@@ -281,7 +281,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
             if reference.publication_enabled:
                 # The ordinary Admin state may include a reviewed Working
                 # Draft; this separate field exposes only the Saved notice.
-                view["fax_reference_publication"] = signed_publication(runtime, reference)
+                view["fax_reference_publication"], view["fax_reference_catalog"] = publication_read(runtime, reference)
             if not can_advance(reference, runtime.state.week):
                 view["transition_blockers"] = list(dict.fromkeys([*view["transition_blockers"], BLOCKER]))
         # The shared Tour read model doesn't know the sealed pair-review lane.

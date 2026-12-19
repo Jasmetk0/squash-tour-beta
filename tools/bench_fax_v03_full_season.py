@@ -337,6 +337,10 @@ def run_benchmark(
                 final_ranking_fp = final_ranking.fingerprint if final_ranking is not None else None
                 serial_stats = dict(store.serial_encoding_stats)
                 l5_runtime_timings = dict(getattr(rt, "timings", {}))
+                # Authoritative cumulative counts from persisted L5 state (works across resume)
+                auth_drawn = sum(1 for a in rt.state.editions if a.draw is not None)
+                auth_confirmed = sum(1 for a in rt.state.editions if a.result_confirmed)
+                auth_matches = len(rt.cp.played_continuations) + len(rt.closed["cp.played_continuations"].element_digests(rt.sink)) if "cp.played_continuations" in rt.closed else total_ordinary_matches
 
             # SQLite sizes before & after WAL checkpoint
             wal_path = db.with_name(db.name + "-wal")
@@ -411,15 +415,16 @@ def run_benchmark(
                 "peak_rss_mb": round(peak_rss_kb / 1024.0, 2),
             },
             "sporting_counts": {
-                "ordinary_editions_drawn": editions_drawn,
+                "ordinary_editions_drawn": max(editions_drawn, auth_drawn),
                 "ordinary_editions_insufficient": editions_insufficient,
-                "ordinary_editions_confirmed": editions_confirmed,
-                "ordinary_matches_played": total_ordinary_matches,
+                "ordinary_editions_confirmed": max(editions_confirmed, auth_confirmed),
+                "ordinary_matches_played": max(total_ordinary_matches, auth_matches),
+                "session_ordinary_matches_played": total_ordinary_matches,
                 "finals_matches_played": (
                     (finals_summary_dict["group_match_count"] + finals_summary_dict["knockout_match_count"])
                     if finals_summary_dict else 0
                 ),
-                "total_matches_played": total_ordinary_matches + (
+                "total_matches_played": max(total_ordinary_matches, auth_matches) + (
                     (finals_summary_dict["group_match_count"] + finals_summary_dict["knockout_match_count"])
                     if finals_summary_dict else 0
                 ),

@@ -248,6 +248,8 @@ def signed_entry(runtime, source):
     if life is None:
         # A Working Draft may already have closed the last Saved week in K-27.
         life = next((row for row in runtime._saved_life if row.week == state.week), None)
+    if life is None and runtime.k27_enabled:
+        life, _ = runtime.history_at(state.week.ordinal)
     if life is None:
         raise G2IntegrityError("First Main lacks its Saved opening Lifecycle")
     expected = _build(runtime, source, state, life, signed_publication(runtime, source), request.command)

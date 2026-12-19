@@ -9,7 +9,9 @@ from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.native_entry_validation import (
     NativeEntryResolution,
     field_applications,
-    validate_native_decisions,
+)
+from beta_engine.application.native_entry_portfolio_slot import (
+    NativeEntrySchedule, freeze_calendar_entry_slot, resolve_native_portfolio_slot, resolve_origin_submissions,
 )
 from beta_engine.domain.entries.engine import EntryEngine
 from beta_engine.domain.entries.models import EntryTarget
@@ -20,11 +22,8 @@ from beta_engine.domain.tournaments.configured_qmain import SYNTHETIC_WC_OVERRID
 from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
 from beta_engine.domain.tournaments.entry_portfolio import (
-    EntryOpening,
     EntryPortfolioResult,
     EntryPreference,
-    FrozenEntryPortfolio,
-    resolve_entry_portfolio,
 )
 from beta_engine.domain.tournaments.entry_template import (
     entry_template_from_event_snapshot,
@@ -35,7 +34,6 @@ from beta_engine.domain.tournaments.public_entry_forecast import (
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
-from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecisionEvidence
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
 from beta_engine.experiment_gen2 import native_entry_lock, native_qmain
 from beta_engine.experiment_gen2.edition_promotion import _announced, _planned_edition
@@ -404,34 +402,27 @@ class PortfolioEntryService(CalendarTourService):
                 )
 
                 choices, forecast = forecast_choices(rt, life, active, intent.ordinal, choices, pilot.forecast_policy)
-            openings = tuple(EntryOpening(
-                edition_id=spec.edition_id, window=window, source_fingerprint=spec.fingerprint,
-                final_commitment=(life.week == spec.dates()["final_commitment"]
-                                  and intent.ordinal == spec.decision_slots_per_week),
-            ) for spec, window in active)
+            schedules = tuple(NativeEntrySchedule(
+                edition_id=spec.edition_id, source_fingerprint=spec.fingerprint,
+                timing=spec.entry_timing, first_play=spec.week,
+                decision_slots_per_week=spec.decision_slots_per_week,
+            ) for spec, _ in active)
             eligible = tuple(c.key for c in choices)
             position = (life.week.ordinal, intent.ordinal)
             prior, lock_proof = native_entry_lock.apply_to_slot(
                 rt, pilot, position, previous, previous_apps, command.command_id, eligible,
             )
-            frozen = FrozenEntryPortfolio(run_id=life.run_id, branch_id=life.branch_id, week=life.week,
-                                          slot=intent.ordinal, eligible=eligible,
-                                          openings=openings, applications=prior)
-            changed = resolve_entry_portfolio(frozen, choices)
-            source = {c.key: c.evidence for c in choices}
-            decisions = tuple(sorted((
-                EntryDecisionEvidence(event_id=app.edition_id, player_id=app.player_id,
-                                      target=app.origin.upper(), source_decision_fingerprint=source[app.key])
-                for app in changed.applications if app.origin_position == frozen.position and app.status != "withdrawn"
-            ), key=lambda row: (row.event_id, row.player_id, row.target)))
+            frozen = freeze_calendar_entry_slot(
+                life, schedules, slot=intent.ordinal, public_ids=(spec.edition_id for spec, _ in active),
+                prior=prior,
+            )
             policy_id = FORECAST_POLICY if intent.schema_version == FORECAST_SCHEMA else POLICY
-            resolution, _ = validate_native_decisions(
-                life, decisions, slot_ordinal=intent.ordinal, batch_fp=changed.preferences_fingerprint,
+            resolved = resolve_native_portfolio_slot(
+                life, frozen, choices,
                 context=(frozen.fingerprint if forecast is None else canonical_hash([frozen.fingerprint, forecast])),
                 policy_id=policy_id,
             )
-            if len(resolution.to_validated_entry_slot().valid_applications) != len(decisions):
-                raise G2IntegrityError("Portfolio application lacks real sporting eligibility")
+            changed, resolution = resolved.portfolio, resolved.resolution
             rankings = {spec.edition_id: _snapshot(rt, spec).fingerprint for spec, window in active
                         if life.week.ordinal >= spec.dates()["main_close"].ordinal}
             if pilot.editions[0].availability_policy == CONCRETE_AVAILABILITY:
@@ -502,22 +493,16 @@ def _ranking_authority(spec, state, snapshot, command_id):
 
 
 def _application_evidence(rt, pilot, apps, *, current=None, cache=None):
-    rows = []
-    origins = {} if cache is None else cache
-    for app in apps:
-        if app.origin_position not in origins:
-            if current is not None and current[0] == app.origin_position:
-                resolution = current[1]
-            else:
-                proof = _entry(rt, pilot, key(app.origin_position[0], "decide", app.origin_position[1]))
-                resolution = NativeEntryResolution.model_validate_json(u_text(proof["resolution"]))
-            batch = resolution.to_validated_entry_slot().to_submission_batch()
-            origins[app.origin_position] = {(s.event_id, s.player_id, s.entry_window): s for s in batch.submissions} if batch else {}
-        row = origins[app.origin_position].get((app.edition_id, app.player_id, app.origin))
-        if row is None:
-            raise G2IntegrityError("Portfolio field applicant lacks original eligibility evidence")
-        rows.append(row)
-    return tuple(rows)
+    def resolution_at(position):
+        if current is not None and current[0] == position:
+            return current[1]
+        proof = _entry(rt, pilot, key(position[0], "decide", position[1]))
+        return NativeEntryResolution.model_validate_json(u_text(proof["resolution"]))
+
+    try:
+        return resolve_origin_submissions(apps, resolution_at, cache=cache)
+    except ValueError as error:
+        raise G2IntegrityError("Portfolio field applicant lacks original eligibility evidence") from error
 
 
 def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, command_id):

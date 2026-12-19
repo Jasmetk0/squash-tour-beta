@@ -27,9 +27,9 @@ The large rendered register and legacy baseline snapshots are outputs or archive
 | Measure | Count |
 | --- | ---: |
 | Inherited research profiles | 1,742 |
-| Inherited nominally complete | 592 |
+| Inherited nominally complete | 593 |
 | Inherited in progress | 1,158 |
-| Independent edition audits started | 587 |
+| Independent edition audits started | 588 |
 | Independent nominal audits completed with qualifications | 1 |
 | First deep passes complete, nominal audit still open | 584 |
 | Companion passes outside the inherited edition index | 2 |

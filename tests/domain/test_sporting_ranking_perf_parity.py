@@ -255,27 +255,29 @@ def _week(n: int) -> RankingWeek:
     return RankingWeek(season_index=idx // 61, week=(idx % 61) + 1)
 
 
-def _sporting_record(
-    pid: str,
-    *,
-    timing: DevelopmentTiming,
-    attr_value: int,
-    form: int,
-    norm: int,
-    sharpness: int = 80,
-    fatigue: int = 12,
-) -> PlayerSportingRecord:
+@dataclass(frozen=True, slots=True)
+class _SportingSpec:
+    pid: str
+    timing: DevelopmentTiming
+    attr_value: int
+    form: int
+    norm: int
+    sharpness: int = 80
+    fatigue: int = 12
+
+
+def _sporting_record(spec: _SportingSpec) -> PlayerSportingRecord:
     return PlayerSportingRecord(
-        player_id=pid,
-        attributes=tuple((name, attr_value) for name in CANONICAL_PLAYER_ATTRIBUTES),
+        player_id=spec.pid,
+        attributes=tuple((name, spec.attr_value) for name in CANONICAL_PLAYER_ATTRIBUTES),
         potential_ovr=150,
-        potential_identity=f"pot:{pid}",
+        potential_identity=f"pot:{spec.pid}",
         potential_provenance="parity-test",
-        development_timing=timing,
-        current_form=form,
-        long_term_form_norm=norm,
-        match_sharpness=sharpness,
-        long_term_fatigue=fatigue,
+        development_timing=spec.timing,
+        current_form=spec.form,
+        long_term_form_norm=spec.norm,
+        match_sharpness=spec.sharpness,
+        long_term_fatigue=spec.fatigue,
     )
 
 
@@ -308,12 +310,12 @@ def test_sporting_development_and_between_week_exact_parity(base_bp, form_bp):
     players = tuple(
         sorted(
             (
-                _sporting_record("hráč-α", timing="Early Bloomer", attr_value=199, form=120, norm=100, sharpness=50, fatigue=5),
-                _sporting_record("hráč-β", timing="Standard", attr_value=1, form=80, norm=100, sharpness=0, fatigue=0),
-                _sporting_record("hráč-γ", timing="Late Bloomer", attr_value=100, form=100, norm=100, sharpness=90, fatigue=0),
-                _sporting_record("p-decline-both", timing="Early Bloomer", attr_value=100, form=101, norm=100, sharpness=40, fatigue=20),
-                _sporting_record("p-plateau", timing="Standard", attr_value=100, form=99, norm=100, sharpness=100, fatigue=0),
-                _sporting_record("p-phys-only", timing="Standard", attr_value=100, form=130, norm=100, sharpness=70, fatigue=3),
+                _sporting_record(_SportingSpec("hráč-α", timing="Early Bloomer", attr_value=199, form=120, norm=100, sharpness=50, fatigue=5)),
+                _sporting_record(_SportingSpec("hráč-β", timing="Standard", attr_value=1, form=80, norm=100, sharpness=0, fatigue=0)),
+                _sporting_record(_SportingSpec("hráč-γ", timing="Late Bloomer", attr_value=100, form=100, norm=100, sharpness=90, fatigue=0)),
+                _sporting_record(_SportingSpec("p-decline-both", timing="Early Bloomer", attr_value=100, form=101, norm=100, sharpness=40, fatigue=20)),
+                _sporting_record(_SportingSpec("p-plateau", timing="Standard", attr_value=100, form=99, norm=100, sharpness=100, fatigue=0)),
+                _sporting_record(_SportingSpec("p-phys-only", timing="Standard", attr_value=100, form=130, norm=100, sharpness=70, fatigue=3)),
             ),
             key=lambda p: p.player_id,
         )
@@ -372,7 +374,7 @@ def test_sporting_development_and_between_week_exact_parity(base_bp, form_bp):
 
 
 def test_sporting_unchanged_player_and_ensure_ascii():
-    unchanged = _sporting_record("hráč-š", timing="Standard", attr_value=100, form=100, norm=100, sharpness=80, fatigue=0)
+    unchanged = _sporting_record(_SportingSpec("hráč-š", timing="Standard", attr_value=100, form=100, norm=100, sharpness=80, fatigue=0))
     policy = PlayerDevelopmentPolicy(policy_id="žluťoučký", weekly_change_basis_points=0, form_influence_basis_points=0)
     state = PlayerSportingWeekState(
         run_id="rún-š",

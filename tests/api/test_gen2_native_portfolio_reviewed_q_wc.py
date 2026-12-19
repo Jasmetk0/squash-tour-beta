@@ -168,7 +168,7 @@ def test_actual_native_q_wc_reserve_release_points_restart_replay(tmp_path, with
         frozen = dict(
             schema_version=spec.source_schema, run_package_state_fingerprint="0" * 64,
             calendar_projection_fingerprint=spec.fingerprint,
-            source_event=spec.source_event(), draw_input=inputs, draw=result["draw"],
+            source_event=spec.source_event().model_dump(mode="json"), draw_input=inputs, draw=result["draw"],
         )
         # Validate exact source agreement, not just the presence of a WC label.
         from beta_engine.experiment_gen2.ledger import u_text
@@ -180,7 +180,7 @@ def test_actual_native_q_wc_reserve_release_points_restart_replay(tmp_path, with
         ):
             changed = spec.source_event().model_copy(update={"event_level_overrides": overrides})
             with pytest.raises(ValueError):
-                FaxReferencePlayerDraw.model_validate_json(u_text({**frozen, "source_event": changed}))
+                FaxReferencePlayerDraw.model_validate_json(u_text({**frozen, "source_event": changed.model_dump(mode="json")}))
         tour.step("transition", "open-play")
         opened = tour.save()
     schedule = spec.schedule()

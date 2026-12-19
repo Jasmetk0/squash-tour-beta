@@ -29,9 +29,9 @@ The large rendered register and legacy baseline snapshots are outputs or archive
 | Inherited research profiles | 1,742 |
 | Inherited nominally complete | 584 |
 | Inherited in progress | 1,158 |
-| Independent edition audits started | 965 |
+| Independent edition audits started | 966 |
 | Independent nominal audits completed with qualifications | 1 |
-| First deep passes complete, nominal audit still open | 960 |
+| First deep passes complete, nominal audit still open | 961 |
 | Companion passes outside the inherited edition index | 2 |
 
 The first detailed pass covers all 67 in-scope editions in the 2005 season and all 67 in-scope editions in the 2006 season. Nominal validation and release approval remain separate; all 66 in-scope editions in 2007 now also have a first detailed pass. All 65 played and in-scope 2008 editions now have a first detailed pass, verified against the pinned season inventory. The cancelled Bangalore alias does not count as a played edition. The next chronological season is 2009.

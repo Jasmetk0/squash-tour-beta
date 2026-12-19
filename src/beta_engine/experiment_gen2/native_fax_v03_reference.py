@@ -1,0 +1,114 @@
+"""Parentless L5 ownership of the exact reviewed FAX v0.3 source.
+
+This is a non-executable reference source, not a calendar installation or
+public announcement. The ordinary and Finals schedules must remain reviewed
+inputs until their native lifecycle owners exist.
+"""
+from copy import deepcopy
+from dataclasses import dataclass
+
+from beta_engine.application.fax_reference_v03_entry_plan import (
+    FAX_V03_DESIGN_FINGERPRINT, build_fax_v03_preseason_plan,
+)
+from beta_engine.application.fax_reference_v03_round_plan import build_fax_v03_round_plan
+from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
+from beta_engine.domain.run_packages import (
+    CanonicalPackageDocument, PackageEntity, PackageType, package_entity_snapshot,
+)
+
+SCOPE = "native_fax_v03_reference_source"
+KIND = "native_fax_v03_reference_source.v1"
+PACKAGE_ID = "fax-reference-v03-native-source"
+ENTITY_ID = "fax-reference-v03-design"
+BLOCKER = "FAX v0.3 reference source only; native sporting lifecycle is not installed"
+
+
+@dataclass(frozen=True, slots=True)
+class NativeFaxV03Reference:
+    document: CanonicalPackageDocument
+
+    def evidence(self):
+        entity, = self.document.entities
+        payload = entity.payload
+        return {
+            "schema_version": KIND,
+            "package_id": self.document.package_id,
+            "source_fingerprint": self.document.source_fingerprint,
+            "design_fingerprint": FAX_V03_DESIGN_FINGERPRINT,
+            "target_season_index": payload["target_season_index"],
+            "planned_edition_ids": payload["publication_plan"]["planned_edition_ids"],
+            "potential_match_count": payload["potential_match_count"],
+            "sporting_execution_ready": False,
+        }
+
+
+def build_document(*, design, clock, target_season_index):
+    """Freeze the canonical design and its deterministic derived source plan."""
+    design = deepcopy(design)
+    if type(target_season_index) is not int:
+        raise ValueError("Reference source needs an explicit integer target season")
+    preseason = build_fax_v03_preseason_plan(
+        design=design, calendar=clock, target_season_index=target_season_index,
+    )
+    rounds = build_fax_v03_round_plan(
+        design=design, calendar=clock, target_season_index=target_season_index,
+    )
+    return CanonicalPackageDocument(
+        package_type=PackageType.CALENDAR, package_id=PACKAGE_ID, source_version=1,
+        explicit_scope=(SCOPE,),
+        provenance={"adapter": KIND, "sporting_execution_ready": False},
+        entities=(PackageEntity(
+            source_entity_id=ENTITY_ID, entity_kind=KIND, scope=SCOPE,
+            payload={
+                "schema_version": KIND,
+                "calendar": clock.to_metadata(),
+                "target_season_index": target_season_index,
+                "design": design,
+                "publication_plan": preseason.publication_preview(),
+                "ordinary_rounds": [
+                    {"event_id": row.event_id, "schedule": row.schedule.model_dump(mode="json")}
+                    for row in rounds.ordinary
+                ],
+                "potential_match_count": rounds.potential_matches,
+            },
+        ),),
+    )
+
+
+def validate_document(document, clock):
+    if len(document.entities) != 1:
+        raise ValueError("FAX v0.3 reference requires exactly one canonical source entity")
+    payload = document.entities[0].payload
+    try:
+        rebuilt = build_document(
+            design=payload["design"], clock=clock,
+            target_season_index=payload["target_season_index"],
+        )
+    except (KeyError, TypeError) as error:
+        raise ValueError("Malformed FAX v0.3 reference source") from error
+    if document != rebuilt:
+        raise ValueError("FAX v0.3 reference differs from the exact reviewed source")
+    return NativeFaxV03Reference(rebuilt)
+
+
+def read_owned_reference(version, entities, *, clock, run_id, branch_id):
+    """Reconstruct the exact document from its independently owned Saved rows."""
+    if len(entities) != 1:
+        raise ValueError("FAX v0.3 reference requires exactly one owned entity")
+    entity, = entities
+    try:
+        document = build_document(
+            design=entity.payload["design"], clock=clock,
+            target_season_index=entity.payload["target_season_index"],
+        )
+    except (KeyError, TypeError) as error:
+        raise ValueError("Malformed owned FAX v0.3 reference") from error
+    expected = snapshot_new_run_packages((document,), run_id, branch_id)
+    if (
+        version != expected.package_versions[0]
+        or entity != package_entity_snapshot(
+            document, document.entities[0], document.source_fingerprint, entity.run_local_id,
+        )
+    ):
+        raise ValueError("Owned FAX v0.3 reference differs from the exact reviewed source")
+    return NativeFaxV03Reference(document)

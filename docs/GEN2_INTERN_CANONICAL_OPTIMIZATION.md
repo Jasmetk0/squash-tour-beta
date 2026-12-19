@@ -1,4 +1,4 @@
-# Gen II Interning, Canonical Records, L5 Hash & C++ Writer Optimization (Slice 1)
+# Gen II Interning, Canonical Records & C++ Writer Optimization (Slice 1)
 
 This note records the exactness-preserving optimizations and reproducible component
 measurements on branch `antigravity/claude/gen2-intern-and-canonical-perf`
@@ -9,6 +9,8 @@ measurements on branch `antigravity/claude/gen2-intern-and-canonical-perf`
 > and `tracemalloc` peak). Whole-simulation / end-to-end API / SQLite replay timings were
 > **not** measured here (`sqlalchemy`, `httpx`, and `memray` are not installed in this
 > environment), so component speedups must not be extrapolated linearly to full runs.
+> `src/beta_engine/experiment_gen2/l5hash.py` was **left unchanged** after adversarial review
+> flagged a 0.91× regression on the 250-event mix and a `_crypto()` fake-lib mockability issue.
 
 ## Changes
 
@@ -52,12 +54,10 @@ measurements on branch `antigravity/claude/gen2-intern-and-canonical-perf`
      active, `canonical_bytes(key)` is still called for every key so stats/verify stay
      exact.
 
-4. **`src/beta_engine/experiment_gen2/l5hash.py`**
-   - Cached bound `SHA256_Init`, `SHA256_Update`, and `SHA256_Final` callables once in
-     `_crypto()` (while still calling `_crypto()` from `Sha256State.__init__` so tests
-     that patch `_crypto` continue to work).
-   - `CheckpointHash._extend()` updates `b","` (when non-empty) and the encoded event in
-     separate `.update()` calls instead of concatenating `separator + encoded`.
+4. **`src/beta_engine/experiment_gen2/l5hash.py` — unchanged (reverted)**
+   - Splitting `separator + encoded` into two `.update()` calls regressed the 250-event
+     benchmark (`0.007079 s → 0.007813 s`, 0.91×) and caching bound ctypes functions broke
+     `_crypto()` fake-lib return-value patching. Reverted to `buuk`.
 
 ## Reproducible Before / After Results
 
@@ -85,12 +85,9 @@ Exact bytes preserved on `canonical_model_bytes_and_core`:
 Exact mid/final digests preserved on `l5hash_checkpoint_hash`:
 `mid_fp=231c453c02d9f43d`, full SHA-256 `ae26014a…`.
 
-> **Observation on `l5hash_checkpoint_hash`:** On this 250-event mix (200 events ~240 B,
-> 50 events ~3.2 KB), replacing `separator + encoded` with two `.update()` calls added
-> 249 extra `ctypes` calls to `SHA256_Update`, making the 7 ms micro-bench ~0.73 ms slower
-> (0.91×). The change eliminates transient concatenation copies for very large events;
-> follow-up work could benchmark a multi-MB event stream or move the extension loop to a
-> single buffer/native helper if `l5hash` ever shows up in profiling.
+> **Observation on `l5hash_checkpoint_hash`:** Initial trial numbers above showed 0.91×
+> (`0.007079 s → 0.007813 s`) due to 249 extra `ctypes` calls; `l5hash.py` was reverted to
+> `buuk` before push so this PR introduces zero regression there.
 
 ## Verification
 

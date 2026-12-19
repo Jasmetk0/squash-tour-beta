@@ -28,16 +28,13 @@ import base64
 import ctypes
 import ctypes.util
 import json
-import sys
 from pathlib import Path
+import sys
 
 CTX_BYTES = 112  # sizeof(SHA256_CTX): h[8], Nl, Nh, data[16], num, md_len (all 32-bit)
 STATE_KIND = f"openssl.sha256_ctx.v1.{sys.byteorder}"
 
 _lib = None
-_sha256_init = None
-_sha256_update = None
-_sha256_final = None
 
 
 def _crypto_path():
@@ -53,7 +50,7 @@ def _crypto_path():
 
 
 def _crypto():
-    global _lib, _sha256_init, _sha256_update, _sha256_final
+    global _lib
     if _lib is None:
         name = _crypto_path()
         if not name:
@@ -62,9 +59,6 @@ def _crypto():
         lib.SHA256_Init.argtypes = [ctypes.c_void_p]
         lib.SHA256_Update.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t]
         lib.SHA256_Final.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
-        _sha256_init = lib.SHA256_Init
-        _sha256_update = lib.SHA256_Update
-        _sha256_final = lib.SHA256_Final
         _lib = lib
     return _lib
 
@@ -77,28 +71,23 @@ class Sha256State:
     def __init__(self, raw: bytes | None = None):
         if raw is None:
             self.ctx = ctypes.create_string_buffer(CTX_BYTES)
-            _crypto()
-            _sha256_init(self.ctx)
+            _crypto().SHA256_Init(self.ctx)
         else:
             if len(raw) != CTX_BYTES:
                 raise ValueError("SHA-256 state has a foreign size")
             self.ctx = ctypes.create_string_buffer(raw, CTX_BYTES)
 
     def update(self, data: bytes) -> Sha256State:
-        if _sha256_update is None:
-            _crypto()
-        _sha256_update(self.ctx, data, len(data))
+        _crypto().SHA256_Update(self.ctx, data, len(data))
         return self
 
     def copy(self) -> Sha256State:
         return Sha256State(self.ctx.raw)
 
     def hexdigest(self) -> str:
-        if _sha256_final is None:
-            _crypto()
         work = ctypes.create_string_buffer(self.ctx.raw, CTX_BYTES)
         out = ctypes.create_string_buffer(32)
-        _sha256_final(out, work)
+        _crypto().SHA256_Final(out, work)
         return out.raw.hex()
 
     def raw(self) -> bytes:
@@ -142,11 +131,8 @@ class CheckpointHash:
         del chain[keep:]
         state = chain[-1][1] if chain else self.base
         for event in events[keep:]:
-            next_state = state.copy()
-            if self.closed or chain:
-                next_state.update(b",")
-            next_state.update(self.text_of(event).encode())
-            state = next_state
+            separator = b"," if self.closed + len(chain) else b""
+            state = state.copy().update(separator + self.text_of(event).encode())
             chain.append((event, state))
         return state
 

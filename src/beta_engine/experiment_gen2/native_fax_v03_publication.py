@@ -109,7 +109,7 @@ def validate_saved_boundary(runtime, source):
         raise G2IntegrityError("Reference publication history contains unsupported sporting operations")
     # Earlier closed windows must not contain even a partial/foreign notice.
     historical = (
-        CalendarTourTransition.model_validate(runtime.sink.get_json(digest))
+        CalendarTourTransition.model_validate_json(runtime.sink.get_blob(digest))
         for digest in runtime.closed["tour.transitions"].element_digests(runtime.sink)
     )
     for ordinal, transition in enumerate(

@@ -18,7 +18,8 @@ from tests.support.gen2_http import run_cli
 from tests.support.gen2_native import NativeCareer
 
 
-def reviewed_document(clock, shape, *, multi_week):
+def reviewed_document(clock, shape, *, multi_week, candidates=None):
+    ordinary, unavailable, first, second = candidates or (ORDINARY_WC, RELEASED_NOMINEE, FIRST_RESERVE, SECOND_RESERVE)
     raw = general_document(clock, shape, multi_week=multi_week).model_dump(mode="json")
     row, = raw["entities"]
     row.update(entity_kind=REVIEWED_WC_KIND, entity_schema_version=6)
@@ -26,10 +27,10 @@ def reviewed_document(clock, shape, *, multi_week):
         schema_version=REVIEWED_WC_KIND,
         reviewed_initial_main_wild_cards={
             "schema_version": "reviewed_initial_main_wild_cards.v1",
-            "nominees": [ORDINARY_WC, RELEASED_NOMINEE],
-            "reserve_order": [FIRST_RESERVE, SECOND_RESERVE],
-            "explicitly_available": [ORDINARY_WC, FIRST_RESERVE, SECOND_RESERVE],
-            "explicitly_unavailable": [RELEASED_NOMINEE],
+            "nominees": [ordinary, unavailable],
+            "reserve_order": [first, second],
+            "explicitly_available": [ordinary, first, second],
+            "explicitly_unavailable": [unavailable],
             "operator_label": "Generated test reviewer",
             "audit_reason": "Two explicit WC allocations; one unavailable nomination",
         },
@@ -64,35 +65,48 @@ def test_reviewed_main_wc_geometry_keeps_real_capacity_and_rejects_tampering(key
 def test_actual_two_main_wc_slots_and_reserve_release_in_large_dated_edition(tmp_path):
     shape = GeneralConfiguredQMainGeometry(main_entrants=24, qualification_entrants=16, qualifier_spots=4)
     clock = RunCalendar.fax_default(start_year=2030, season_count=2)
-    doc = reviewed_document(clock, shape, multi_week=True)
-    spec, = _read_edition_document(doc.entities, clock, doc.explicit_scope).editions
-    source, db = tmp_path / "source.json", tmp_path / "reviewed.sqlite"
-    source.write_text(doc.model_dump_json(), encoding="utf-8")
-    args = ("create", db, "--edition-package", source, "--name", "W61 review",
-            "--world", "official_fax_world", "--players", "96", "--seed", "802",
-            "--year", "2030", "--weeks", "61", "--offset", "37", "--seasons", "2")
-    preview = run_cli(*args)
-    career = NativeCareer(db, run_cli(*args, "--confirm", preview["preview_fingerprint"]))
-    source.unlink()
-    with career.serve() as tour:
+    # Fixture nominations come from the actual same-seed W61 eligible field,
+    # not from a different calendar's generated professional roster.
+    def create(document, label):
+        source, db = tmp_path / (label + ".json"), tmp_path / (label + ".sqlite")
+        source.write_text(document.model_dump_json(), encoding="utf-8")
+        args = ("create", db, "--edition-package", source, "--name", "W61 review",
+                "--world", "official_fax_world", "--players", "96", "--seed", "802",
+                "--year", "2030", "--weeks", "61", "--offset", "37", "--seasons", "2")
+        preview = run_cli(*args)
+        career = NativeCareer(db, run_cli(*args, "--confirm", preview["preview_fingerprint"]))
+        source.unlink()
+        return career
+
+    def draw(tour):
         for week in range(1, 8):
             finish_due(tour, week)
             tour.step("transition", f"open-w{week+1}")
             tour.save()
         due = tour.view()["pending_auto_entry"]
         assert due["stage"] == "draw"
-        receipt = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
+        return tour.step("resolve-live-entry", due["command_id"], data=due["data"])
+
+    reference = create(general_document(clock, shape, multi_week=True), "reference")
+    with reference.serve() as tour:
+        candidates = tuple(draw(tour)["approved_field"]["qualification_player_ids"][-4:])
+    ordinary, unavailable, first, second = candidates
+    doc = reviewed_document(clock, shape, multi_week=True, candidates=candidates)
+    spec, = _read_edition_document(doc.entities, clock, doc.explicit_scope).editions
+    career = create(doc, "reviewed")
+    with career.serve() as tour:
+        receipt = draw(tour)
         authority = receipt["initial_wild_card_authority"]
         slots = authority["slots"]
         assert len(slots) == 2
         assert slots[1]["source"] == "reserve_wc"
-        assert slots[1]["active_player_id"] in (FIRST_RESERVE, SECOND_RESERVE)
+        assert slots[1]["active_player_id"] in (first, second)
         field = receipt["approved_field"]
         assert len(field["direct_main_player_ids"]) == 18
         assert len(authority["adjusted_qualification_player_ids"]) == 16
         actual = {slot["active_player_id"] for slot in slots}
         assert len(actual) == 2 and None not in actual
-        assert RELEASED_NOMINEE not in actual
+        assert unavailable not in actual
         assert not actual & set(authority["adjusted_qualification_player_ids"])
         assert not actual & set(field["direct_main_player_ids"])
         assert {slot["player_id"] for slot in receipt["draw"]["main"]["slots"]
@@ -120,7 +134,7 @@ def test_actual_two_main_wc_slots_and_reserve_release_in_large_dated_edition(tmp
     for pid in actual:
         assert results[pid]["main_points"] > 0
         assert results[pid]["qualification_points"] == 0
-    assert RELEASED_NOMINEE not in results
+    assert unavailable not in results
     with career.serve() as tour:
         assert tour.view()["edition_evidence"][spec.edition_id] == evidence
     assert career.audit()["head"] == opened["saved_head_revision_id"]

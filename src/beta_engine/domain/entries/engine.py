@@ -14,9 +14,10 @@ from beta_engine.domain.entries.models import (
     EntryTarget,
     EntryTuningConfig,
     TournamentEntry,
+    UnlocatedEntryDecision,
 )
 from beta_engine.domain.players.models import Player
-from beta_engine.domain.tournaments.models import CalendarEvent, TournamentTemplate
+from beta_engine.domain.tournaments.models import CalendarEvent, TournamentTemplate, TourLevel
 
 
 @dataclass(slots=True)
@@ -157,10 +158,32 @@ class EntryEngine:
         template: TournamentTemplate,
         event_rng: DeterministicRng,
     ) -> EntryDecision:
+        return self._decide(
+            player=player, event_id=event.event_id, week=event.week, event_rng=event_rng,
+            strength_score=self._tournament_strength(template),
+            prestige_score=self._tournament_prestige(template),
+            travel_score=self._travel_score(player_country, event),
+        )
+
+    def decide_unlocated_entry(
+        self, *, player: Player, event_id: str, week: int, tour_level: TourLevel,
+        category: str, event_rng: DeterministicRng,
+    ) -> UnlocatedEntryDecision:
+        """Same preference scorer for explicitly unlocated reviewed schedules.
+
+        Omit both travel-distance and travel-tolerance terms. This is not a
+        claim of zero distance or a resolved travel obligation.
+        """
+        return self._decide(
+            player=player, event_id=event_id, week=week, event_rng=event_rng,
+            strength_score=self._strength_for(tour_level, category),
+            prestige_score=self._prestige_for(tour_level, category),
+            travel_score=None,
+        )
+
+    def _decide(self, *, player, event_id, week, event_rng, strength_score,
+                prestige_score, travel_score):
         quality_score = self._player_quality(player)
-        strength_score = self._tournament_strength(template)
-        prestige_score = self._tournament_prestige(template)
-        travel_score = self._travel_score(player_country, event)
         age_score = self._age_score(player.age)
 
         traits = player.hidden_career_traits
@@ -169,11 +192,11 @@ class EntryEngine:
             + quality_score * self.tuning.player_quality_weight
             + strength_score * self.tuning.tournament_strength_weight
             + prestige_score * self.tuning.prestige_weight
-            + travel_score * self.tuning.travel_weight
+            + (travel_score * self.tuning.travel_weight if travel_score is not None else 0.0)
             + traits.ambition * self.tuning.ambition_weight
             + traits.professionalism * self.tuning.professionalism_weight
             + traits.schedule_aggression * self.tuning.schedule_aggression_weight
-            + traits.travel_tolerance * self.tuning.travel_tolerance_weight
+            + (traits.travel_tolerance * self.tuning.travel_tolerance_weight if travel_score is not None else 0.0)
             + age_score * self.tuning.age_weight
         )
         entry_probability = self._sigmoid(weighted_score)
@@ -189,14 +212,15 @@ class EntryEngine:
         else:
             target = EntryTarget.NONE
 
-        return EntryDecision(
+        decision_type = UnlocatedEntryDecision if travel_score is None else EntryDecision
+        return decision_type(
             player_id=player.player_id,
-            event_id=event.event_id,
-            week=event.week,
+            event_id=event_id,
+            week=week,
             target=target,
             entry_score=round(weighted_score, 6),
             entry_probability=round(entry_probability, 6),
-            travel_score=round(travel_score, 6),
+            travel_score=round(travel_score, 6) if travel_score is not None else None,
             quality_score=round(quality_score, 6),
             prestige_score=round(prestige_score, 6),
         )
@@ -266,13 +290,19 @@ class EntryEngine:
         return total / (7 * 99)
 
     def _tournament_strength(self, template: TournamentTemplate) -> float:
-        level_strength = self.tuning.tour_level_strength.get(template.tour_level, 0.5)
-        category_strength = self.tuning.category_strength.get(template.category, 0.5)
+        return self._strength_for(template.tour_level, template.category)
+
+    def _strength_for(self, tour_level, category):
+        level_strength = self.tuning.tour_level_strength.get(tour_level, 0.5)
+        category_strength = self.tuning.category_strength.get(category, 0.5)
         return min(1.0, max(0.0, (level_strength * 0.58 + category_strength * 0.42)))
 
     def _tournament_prestige(self, template: TournamentTemplate) -> float:
-        level_prestige = self.tuning.tour_level_prestige.get(template.tour_level, 0.5)
-        category_prestige = self.tuning.category_prestige.get(template.category, 0.5)
+        return self._prestige_for(template.tour_level, template.category)
+
+    def _prestige_for(self, tour_level, category):
+        level_prestige = self.tuning.tour_level_prestige.get(tour_level, 0.5)
+        category_prestige = self.tuning.category_prestige.get(category, 0.5)
         return min(1.0, max(0.0, (level_prestige * 0.4 + category_prestige * 0.6)))
 
     @staticmethod

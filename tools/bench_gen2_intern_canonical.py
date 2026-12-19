@@ -135,27 +135,32 @@ def _measure(fn, repeats: int, setup=None) -> tuple[float, int, str, dict[str, o
     return med_time, med_peak, digest, extra
 
 
-def _run_intern(weeks: list[_BenchWeek]) -> tuple[str, dict[str, object]]:
-    expected_first = (weeks[0].players[0].attributes[0][0], weeks[0].players[0].attributes[0][1])
-    share = StreamShare()
-    root_ids = [id(w) for w in weeks]
-    for w in weeks:
-        share.root(w)
+def _verify_intern_roots(weeks: list[_BenchWeek], root_ids: list[int], expected_first: tuple[str, int]) -> None:
     if [id(w) for w in weeks] != root_ids:
         raise RuntimeError("StreamShare replaced a root object identity")
-    first_pair = weeks[0].players[0].attributes[0]
-    if first_pair != expected_first:
+    if weeks[0].players[0].attributes[0] != expected_first:
         raise RuntimeError("StreamShare changed attribute value")
+
+
+def _intern_digest(weeks: list[_BenchWeek], stats: dict[str, object]) -> str:
     h = hashlib.sha256()
-    for w in weeks:
-        for p in w.players:
-            h.update(p.player_id.encode())
-            h.update(b":")
-            h.update(str(p.attributes[0][1]).encode())
-            h.update(b"|")
-    stats = share.stats
+    for week in weeks:
+        for player in week.players:
+            h.update(f"{player.player_id}:{player.attributes[0][1]}|".encode())
     h.update(json.dumps(stats, sort_keys=True).encode())
-    return h.hexdigest(), dict(stats)
+    return h.hexdigest()
+
+
+def _run_intern(weeks: list[_BenchWeek]) -> tuple[str, dict[str, object]]:
+    first_attr = weeks[0].players[0].attributes[0]
+    expected_first = (first_attr[0], first_attr[1])
+    share = StreamShare()
+    root_ids = [id(w) for w in weeks]
+    for week in weeks:
+        share.root(week)
+    _verify_intern_roots(weeks, root_ids, expected_first)
+    stats = dict(share.stats)
+    return _intern_digest(weeks, stats), stats
 
 
 def _run_canonical(weeks: list[_BenchWeek]) -> tuple[str, dict[str, object]]:

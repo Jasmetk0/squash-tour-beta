@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, StrictInt, model_validator
 
 from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 from beta_engine.domain.tournaments.qualification_wild_card_authority import build_qualification_wild_cards
@@ -12,6 +12,7 @@ from beta_engine.domain.tournaments.wild_card_authority import (
 
 SOURCE_POLICY = "explicit-reviewed-synthetic-wc.v1"
 GENERAL_SOURCE_POLICY = "explicit-reviewed-general-main-wc.v1"
+FIELD_POSITION_SOURCE_POLICY = "explicit-reviewed-frozen-field-positions.v1"
 
 
 class SyntheticInitialWildCards(FrozenInput):
@@ -57,11 +58,57 @@ class ReviewedInitialQualificationWildCards(ReviewedInitialMainWildCards):
     explicitly_unavailable: tuple[str, ...] = Field(default=(), max_length=255)
 
 
+class ReviewedInitialWildCardFieldPositions(FrozenInput):
+    """Opt-in ordinal review on the actual frozen field, not a calibrated sporting AI.
+
+    Main positions refer to direct Main followed by the frozen Q/below-cut pool.
+    Q positions refer to the Q/below-cut pool after Main WC resolution.
+    One-based positions and the entire order are explicitly configured.
+    """
+
+    schema_version: Literal["reviewed_initial_wc_field_positions.v1"] = "reviewed_initial_wc_field_positions.v1"
+    nominees: tuple[StrictInt, ...] = Field(min_length=1, max_length=128)
+    reserve_order: tuple[StrictInt, ...] = Field(default=(), max_length=128)
+    explicitly_unavailable: tuple[StrictInt, ...] = ()
+    operator_label: str = Field(min_length=1, max_length=128)
+    audit_reason: str = Field(min_length=1, max_length=512)
+
+    @model_validator(mode="after")
+    def check_positions(self):
+        selected = self.nominees + self.reserve_order
+        unavailable = self.explicitly_unavailable
+        if (any(i < 1 for i in selected) or len(set(selected)) != len(selected)
+                or len(set(unavailable)) != len(unavailable) or not set(unavailable) <= set(selected)
+                or not self.operator_label.strip() or self.operator_label != self.operator_label.strip()
+                or not self.audit_reason.strip() or self.audit_reason != self.audit_reason.strip()):
+            raise ValueError("Reviewed WC field positions require unique positive ordinals and explicit audit")
+        return self
+
+    def materialize(self, pool, model):
+        selected = self.nominees + self.reserve_order
+        if max(selected) > len(pool) or len(set(pool)) != len(pool):
+            raise ValueError("Reviewed WC field position is outside the actual frozen field")
+        unavailable = set(self.explicitly_unavailable)
+        return model(
+            nominees=tuple(pool[i - 1] for i in self.nominees),
+            reserve_order=tuple(pool[i - 1] for i in self.reserve_order),
+            explicitly_available=tuple(pool[i - 1] for i in selected if i not in unavailable),
+            explicitly_unavailable=tuple(pool[i - 1] for i in self.explicitly_unavailable),
+            operator_label=self.operator_label,
+            audit_reason=self.audit_reason,
+        )
+
+
 def initial_qualification_wild_cards(spec, field, command_id, main_wild_cards, *, eligible=None, owned=None):
     """Bind the existing Q WC authority to the exact reviewed native Edition."""
     config = spec.initial_qualification_wild_cards
     if config is None:
         return None
+    if isinstance(config, ReviewedInitialWildCardFieldPositions):
+        pool = ((*main_wild_cards.adjusted_qualification_player_ids, *main_wild_cards.adjusted_below_qualification_cut_player_ids)
+                if main_wild_cards is not None else
+                (*field.qualification_player_ids, *field.below_qualification_cut_player_ids))
+        config = config.materialize(pool, ReviewedInitialQualificationWildCards)
     participants = set(config.nominees + config.reserve_order)
     if owned is not None and not participants <= owned:
         raise ValueError("Qualification WC review names someone outside the owned Run")
@@ -83,6 +130,12 @@ def initial_wild_cards(spec, field, command_id, *, eligible=None, owned=None):
     config = spec.initial_main_wild_cards
     if config is None:
         return None
+    positional = isinstance(config, ReviewedInitialWildCardFieldPositions)
+    if positional:
+        if config.explicitly_unavailable:
+            raise ValueError("Main WC ordinal review cannot withdraw a player from the already frozen field")
+        pool = (*field.direct_main_player_ids, *field.qualification_player_ids, *field.below_qualification_cut_player_ids)
+        config = config.materialize(pool, ReviewedInitialMainWildCards)
     participants = set(config.nominees + config.reserve_order)
     if owned is not None and not participants <= owned:
         raise ValueError("Synthetic WC/RWC review names someone outside the owned Run")
@@ -99,7 +152,8 @@ def initial_wild_cards(spec, field, command_id, *, eligible=None, owned=None):
         original_wild_card_player_ids=config.nominees, reserve_wild_card_player_ids=config.reserve_order,
         unavailable_player_ids=config.explicitly_unavailable,
         decision_week=RankingWeek(season_index=week.season_index, week=week.week), decision_slot_ordinal=1,
-        selection_policy_id=(GENERAL_SOURCE_POLICY if isinstance(config, ReviewedInitialMainWildCards) else SOURCE_POLICY),
+        selection_policy_id=(FIELD_POSITION_SOURCE_POLICY if positional else
+                             GENERAL_SOURCE_POLICY if isinstance(config, ReviewedInitialMainWildCards) else SOURCE_POLICY),
         operator_label=config.operator_label, audit_reason=config.audit_reason,
     )
     if (

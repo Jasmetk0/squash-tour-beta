@@ -13,7 +13,7 @@ from beta_engine.application.native_entry_validation import (
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
 from beta_engine.core import DeterministicRng, SeedScope
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
-from beta_engine.domain.calendar.season_weeks import age_at_calendar_position
+from beta_engine.application.native_entry_portfolio_slot import eligible_native_identities
 from beta_engine.domain.entries import EntryEngine, EntryTarget, EntryTuningConfig
 from beta_engine.domain.players.turn_pro_perception import (
     SelfPerceptionPolicy,
@@ -195,19 +195,12 @@ def draw_outcome(runtime, *, spec=None):
 def _eligible(runtime, life, event):
     """Exact active v87 roster, excluding those already at the stored retirement limit by play."""
     players = {p.player_id: p for p in runtime.cp.players}
-    for identity in life.players:
-        pro = getattr(identity, "tour_entry_week", None)
-        if identity.status != "active" or pro is None or pro.ordinal > life.week.ordinal:
-            continue
-        age = age_at_calendar_position(
-            birth_year=identity.birth_year, birth_year_week=identity.birth_year_week,
-            calendar_year=event.calendar_year, year_week=event.year_week,
-            weeks_per_calendar_year=life.week.calendar.weeks_per_year,
-        )
-        if age < life.policy.automatic_retirement_age:
-            if identity.player_id not in players:
-                raise G2IntegrityError("Native professional lacks current sporting state")
-            yield identity, players[identity.player_id]
+    for identity in eligible_native_identities(
+        life, calendar_year=event.calendar_year, year_week=event.year_week,
+    ):
+        if identity.player_id not in players:
+            raise G2IntegrityError("Native professional lacks current sporting state")
+        yield identity, players[identity.player_id]
 
 
 def _projection(runtime, identity, record, profile, perception, rng_seed, week):

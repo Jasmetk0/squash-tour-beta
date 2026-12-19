@@ -11,6 +11,7 @@ from beta_engine.application.fax_reference_v03_entry_plan import (
     FAX_V03_DESIGN_FINGERPRINT, build_fax_v03_preseason_plan,
 )
 from beta_engine.application.fax_reference_v03_round_plan import build_fax_v03_round_plan
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.run_packages import (
     CanonicalPackageDocument, PackageEntity, PackageType, package_entity_snapshot,
@@ -18,6 +19,7 @@ from beta_engine.domain.run_packages import (
 
 SCOPE = "native_fax_v03_reference_source"
 KIND = "native_fax_v03_reference_source.v1"
+PUBLICATION_KIND = "native_fax_v03_reference_source.v2"
 PACKAGE_ID = "fax-reference-v03-native-source"
 ENTITY_ID = "fax-reference-v03-design"
 BLOCKER = "FAX v0.3 reference source only; native sporting lifecycle is not installed"
@@ -27,11 +29,21 @@ BLOCKER = "FAX v0.3 reference source only; native sporting lifecycle is not inst
 class NativeFaxV03Reference:
     document: CanonicalPackageDocument
 
+    @property
+    def publication_enabled(self):
+        return self.document.entities[0].entity_kind == PUBLICATION_KIND
+
+    @property
+    def announcement(self):
+        return RunWeekPosition.model_validate(
+            self.document.entities[0].payload["publication_plan"]["planned_announcement"]
+        )
+
     def evidence(self):
         entity, = self.document.entities
         payload = entity.payload
         return {
-            "schema_version": KIND,
+            "schema_version": entity.entity_kind,
             "package_id": self.document.package_id,
             "source_fingerprint": self.document.source_fingerprint,
             "design_fingerprint": FAX_V03_DESIGN_FINGERPRINT,
@@ -39,14 +51,20 @@ class NativeFaxV03Reference:
             "planned_edition_ids": payload["publication_plan"]["planned_edition_ids"],
             "potential_match_count": payload["potential_match_count"],
             "sporting_execution_ready": False,
+            **({"preseason_publication_only": True} if self.publication_enabled else {}),
         }
 
 
-def build_document(*, design, clock, target_season_index):
+def build_document(*, design, clock, target_season_index, publication_enabled=False):
     """Freeze the canonical design and its deterministic derived source plan."""
     design = deepcopy(design)
     if type(target_season_index) is not int:
         raise ValueError("Reference source needs an explicit integer target season")
+    if type(publication_enabled) is not bool:
+        raise ValueError("Reference publication must be explicitly enabled")
+    if publication_enabled and target_season_index != 1:
+        raise ValueError("Publication pilot requires the first real preceding season")
+    kind = PUBLICATION_KIND if publication_enabled else KIND
     preseason = build_fax_v03_preseason_plan(
         design=design, calendar=clock, target_season_index=target_season_index,
     )
@@ -54,13 +72,14 @@ def build_document(*, design, clock, target_season_index):
         design=design, calendar=clock, target_season_index=target_season_index,
     )
     return CanonicalPackageDocument(
-        package_type=PackageType.CALENDAR, package_id=PACKAGE_ID, source_version=1,
+        package_type=PackageType.CALENDAR, package_id=PACKAGE_ID,
+        source_version=2 if publication_enabled else 1,
         explicit_scope=(SCOPE,),
-        provenance={"adapter": KIND, "sporting_execution_ready": False},
+        provenance={"adapter": kind, "sporting_execution_ready": False},
         entities=(PackageEntity(
-            source_entity_id=ENTITY_ID, entity_kind=KIND, scope=SCOPE,
+            source_entity_id=ENTITY_ID, entity_kind=kind, scope=SCOPE,
             payload={
-                "schema_version": KIND,
+                "schema_version": kind,
                 "calendar": clock.to_metadata(),
                 "target_season_index": target_season_index,
                 "design": design,
@@ -83,6 +102,7 @@ def validate_document(document, clock):
         rebuilt = build_document(
             design=payload["design"], clock=clock,
             target_season_index=payload["target_season_index"],
+            publication_enabled=payload["schema_version"] == PUBLICATION_KIND,
         )
     except (KeyError, TypeError) as error:
         raise ValueError("Malformed FAX v0.3 reference source") from error
@@ -100,6 +120,7 @@ def read_owned_reference(version, entities, *, clock, run_id, branch_id):
         document = build_document(
             design=entity.payload["design"], clock=clock,
             target_season_index=entity.payload["target_season_index"],
+            publication_enabled=entity.payload["schema_version"] == PUBLICATION_KIND,
         )
     except (KeyError, TypeError) as error:
         raise ValueError("Malformed owned FAX v0.3 reference") from error

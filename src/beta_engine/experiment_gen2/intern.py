@@ -33,54 +33,102 @@ import sys
 from pydantic import BaseModel
 
 _SCALARS = (str, int, bool, type(None), bytes)
+_EXACT_SCALARS = frozenset((str, int, bool, type(None), bytes, float))
+_SCALAR_FALLBACK = (str, int, bool, type(None), bytes, float)
 
 
 class _Pass:
-    __slots__ = ("table", "seen", "stats", "skip")
+    __slots__ = ("seen", "skip", "stats", "str_int_pairs", "table")
 
     def __init__(self, skip=frozenset()):
         self.skip = skip  # field names whose subtrees are left untouched (Gen II-L4 streaming)
         self.table = {}   # structural key -> canonical object
+        self.str_int_pairs = {}  # exact (str, int) 2-tuple -> canonical 2-tuple
         self.seen = {}    # id(original) -> (original, canonical): visit each object once
         self.stats = {"visited": 0, "shared": 0}
 
     def key(self, value):
+        tv = type(value)
+        if tv is float:
+            return (float, value.hex())
+        if tv in _EXACT_SCALARS:
+            return (tv, value)
         if isinstance(value, float):
             return (float, value.hex())
         if isinstance(value, _SCALARS):
-            return (type(value), value)
+            return (tv, value)
         return ("id", id(value))
 
-    def walk(self, value, *, root=False):
-        if isinstance(value, float) or isinstance(value, _SCALARS):
+    def _walk_general_tuple(self, value, root):
+        items = []
+        key_parts = []
+        changed = False
+        walk = self.walk
+        key_fn = self.key
+        for child in value:
+            shared = walk(child)
+            if shared is not child:
+                changed = True
+            items.append(shared)
+            key_parts.append(key_fn(shared))
+        canonical = tuple(items) if changed else value
+        if root:
+            return canonical
+        return self.table.setdefault((tuple, tuple(key_parts)), canonical)
+
+    def _walk_tuple(self, value, root):
+        if root:
+            return self._walk_general_tuple(value, True)
+        if len(value) == 2:
+            a, b = value
+            if type(a) is str and type(b) is int:
+                return self.str_int_pairs.setdefault(value, value)
+        return self._walk_general_tuple(value, False)
+
+    def _walk_model(self, value, root):
+        fields = value.__dict__
+        skip = self.skip
+        walk = self.walk
+        for name, child in fields.items():
+            if name in skip:
+                continue
+            shared = walk(child)
+            if shared is not child:
+                fields[name] = shared  # equal deep-immutable value; frozen model internals
+        if root or value.__pydantic_private__:
             return value
-        found = self.seen.get(id(value))
+        if value.__pydantic_extra__ is not None:
+            return value
+        key_fn = self.key
+        key = (
+            type(value),
+            frozenset(value.model_fields_set),
+            tuple((name, key_fn(child)) for name, child in fields.items()),
+        )
+        return self.table.setdefault(key, value)
+
+    def _canonicalize(self, value, tv, root):
+        if tv is tuple:
+            return self._walk_tuple(value, root)
+        if isinstance(value, BaseModel) and value.model_config.get("frozen"):
+            return self._walk_model(value, root)
+        return value
+
+    def walk(self, value, *, root=False):
+        tv = type(value)
+        if tv in _EXACT_SCALARS:
+            return value
+        if isinstance(value, _SCALAR_FALLBACK):
+            return value
+        vid = id(value)
+        found = self.seen.get(vid)
         if found is not None and found[0] is value:
             return found[1]
         self.stats["visited"] += 1
-        canonical = value
-        if isinstance(value, tuple) and type(value) is tuple:
-            items = tuple(self.walk(v) for v in value)
-            if any(a is not b for a, b in zip(items, value)):
-                canonical = items
-            if not root:
-                key = (tuple, tuple(self.key(v) for v in items))
-                canonical = self.table.setdefault(key, canonical)
-        elif isinstance(value, BaseModel) and value.model_config.get("frozen"):
-            fields = value.__dict__
-            for name, child in list(fields.items()):
-                if name in self.skip:
-                    continue
-                shared = self.walk(child)
-                if shared is not child:
-                    fields[name] = shared  # equal deep-immutable value; frozen model internals
-            if not root and not value.__pydantic_private__ and value.__pydantic_extra__ is None:
-                key = (type(value), frozenset(value.model_fields_set),
-                       tuple((name, self.key(child)) for name, child in fields.items()))
-                canonical = self.table.setdefault(key, value)
+        canonical = self._canonicalize(value, tv, root)
         if canonical is not value:
             self.stats["shared"] += 1
-        self.seen[id(value)] = (value, canonical)
+        self.seen[vid] = (value, canonical)
         return canonical
 
 
@@ -123,4 +171,7 @@ class StreamShare:
 
     @property
     def stats(self):
-        return {**self.state.stats, "canonical_values": len(self.state.table)}
+        return {
+            **self.state.stats,
+            "canonical_values": len(self.state.table) + len(self.state.str_int_pairs),
+        }

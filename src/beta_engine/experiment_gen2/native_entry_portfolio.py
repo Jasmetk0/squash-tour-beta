@@ -636,9 +636,14 @@ class PortfolioEntryService(CalendarTourService):
         info = {"portfolio": pilot.fingerprint, "stage": intent.stage, "week": state.week.ordinal,
                 "ordinal": intent.ordinal}
         if intent.stage == "schedule":
+            ordered_specs = (
+                sorted(pilot.editions, key=lambda spec: (spec.week.ordinal, spec.edition_id))
+                if all(isinstance(spec, ReviewedFaxV03PortfolioEdition) for spec in pilot.editions)
+                else pilot.editions
+            )
             planned = tuple(CalendarEditionAuthority(
                 edition=_planned_edition(spec), created_command_id=command.command_id, created_saved_head=rt.head_id,
-            ) for spec in pilot.editions)
+            ) for spec in ordered_specs)
             return state.model_copy(update={"editions": (*state.editions, *planned)}), {**result, "entry": info}
         life, _ = rt._native_inputs()
         if (not life.policy.requires_turn_pro or life.week != state.week
@@ -718,7 +723,12 @@ class PortfolioEntryService(CalendarTourService):
             detail["initial_rwc_available_player_ids"] = remaining_reviewed_reserves(field, wild_cards)
         if q_wc is not None:
             detail["initial_qualification_wild_card_authority"] = q_wc.model_dump(mode="json")
-        return state.model_copy(update={"editions": (*others, adopted)}), {
+        next_editions = (
+            tuple(adopted if row.edition.edition_id == spec.edition_id else row for row in state.editions)
+            if isinstance(spec, ReviewedFaxV03PortfolioEdition)
+            else (*others, adopted)
+        )
+        return state.model_copy(update={"editions": next_editions}), {
             **result, **detail, "entry": {**info, "outcome": "drawn"}}
 
 

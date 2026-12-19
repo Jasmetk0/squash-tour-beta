@@ -320,6 +320,8 @@ _STEP_LOCK = RLock()
 class L5Runtime(L2Runtime):
     """Gen II-L5 runtime (see module docstring)."""
 
+    native_fax_reference = None
+
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
 

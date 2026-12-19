@@ -65,33 +65,35 @@ No memory-safety or undefined-behavior defects were detected in `canonical_write
   - Separate `asan_probe.so` (`-fsanitize=address`) and `ubsan_probe.so` (`-fsanitize=undefined`) are compiled and executed under the exact same `LD_PRELOAD` CPython harness so UBSan's `object-size` check does not mask ASan's redzone check.
   - ASan probe: **PASS** (`returncode: -6`, matched `ERROR: AddressSanitizer: heap-buffer-overflow`).
   - UBSan probe: **PASS** (`returncode: 1`, matched `runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'`).
-- **Sanitized test suite**: `tests/experiment_gen2/test_gen2_native_fuzz_and_boundaries.py` — **10 passed in 4.25s** (`returncode: 0`).
+- **Sanitized test suite**: `tests/experiment_gen2/test_gen2_native_fuzz_and_boundaries.py` — **12 passed in 5.62s** (`returncode: 0`).
 - **Native microbenchmark proof**:
   - Verify pass: `stats = {"calls": 60, "verified": 60, "bytes": 54312}` (zero silent fallbacks).
   - Benchmark loop (20 iterations × 60 payloads = 1,200 calls, 1,086,240 bytes):
-    - Sanitized (`-O1` + ASan/UBSan): `0.096698s`
-    - Reference (`-O3`, uninstrumented): `0.025420s`
-    - Overhead ratio vs `-O3`: **`3.804x`**
+    - Sanitized (`-O1` + ASan/UBSan): `0.095150s`
+    - Reference (`-O3`, uninstrumented): `0.025049s`
+    - Overhead ratio vs `-O3`: **`3.799x`**
 - **`--compiler clang++` check**: Fails fast with clear runtime diagnostic (`ASan runtime DSO not found`) because `libclang_rt.asan*` is not installed in this image; `find_sanitizer_dso` intentionally avoids matching GCC's `libasan.so` for clang.
 
 ## Observed `tracemalloc` / RSS Profiling Results
 
 Configuration: `--revisions 8 --blobs 200 --payload-bytes 512` (`closed_seq_page_size: 64`, `segments_appended: 66`, `frozen_pages: 1`, `elements_replayed: 198`).
-`memray` status in both runs: `{"available": false, "reason": "memray is not installed in this environment"}`.
+Synthetic payloads are generated deterministically via SHA-256 (no `random` module / PRNG). Optional `--output-json` and `--output-dir` targets are restricted to non-symlink paths outside the repository checkout without `..` segments (`dir_fd` + `O_NOFOLLOW` + mode `0o600`).
+`memray` status: `{"available": false, "reason": "memray is not installed in this environment"}`.
 
-### Mode: `python`
+### Mode: `python` (re-verified after SHA-256 payload update)
 
-- Baseline wall: `1.501747s` | `tracemalloc` wall: `1.396156s` | ratio: `0.93` (baseline ran cold first on a short 1.4s workload; SQLite/OS page cache warmed the second pass)
+- Baseline wall: `1.781478s` | `tracemalloc` wall: `1.948404s` | ratio: `1.094`
 - `serial_encoding_stats`: `{}` (pure Python `json.dumps` path)
+- `store_metrics`: `write_counters.bytes_written = 27,244`, `read_counters.bytes_read = 75,131`, `compact_cold = {"blobs": 200, "bytes_before": 27244, "bytes_after": 27244, "recompressed": 0}`
 
 | Phase | Wall (s) | `tracemalloc` current (B) | `tracemalloc` peak (B) | `VmRSS` (B) | `VmHWM` (B) | `ru_maxrss` (B) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `save` | 0.944867 | 29,294 | 345,728 | 49,639,424 | 49,639,424 | 49,131,520 |
-| `cold_reopen_read` | 0.009951 | 29,040 | 213,208 | 49,623,040 | 49,623,040 | 49,131,520 |
-| `closed_seq_replay` | 0.339299 | 30,107 | 377,721 | 49,688,576 | 49,688,576 | 49,262,592 |
-| `compact_cold` | 0.102039 | 30,782 | 32,674,834 | 49,909,760 | 49,909,760 | 49,393,664 |
+| `save` | 1.292684 | 24,408 | 345,598 | 49,967,104 | 49,967,104 | 49,848,320 |
+| `cold_reopen_read` | 0.010040 | 25,346 | 209,513 | 49,983,488 | 49,983,488 | 49,848,320 |
+| `closed_seq_replay` | 0.537446 | 26,357 | 373,971 | 50,053,120 | 50,053,120 | 49,979,392 |
+| `compact_cold` | 0.108234 | 26,872 | 32,671,355 | 50,192,384 | 50,192,384 | 50,110,464 |
 
-### Mode: `native`
+### Mode: `native` (earlier baseline prior to SHA-256 payload change)
 
 - Baseline wall: `1.374824s` | `tracemalloc` wall: `1.362930s` | ratio: `0.991`
 - `serial_encoding_stats`: `{"calls": 200, "bytes": 76131}` (confirmed zero fallback)
@@ -105,7 +107,7 @@ Configuration: `--revisions 8 --blobs 200 --payload-bytes 512` (`closed_seq_page
 
 Notes from real measurements:
 - `compact_cold` shows a ~32.7 MB `tracemalloc` peak in both modes due to `lzma.compress` buffer allocation (`preset=3`), while `save`, `cold_reopen_read`, and `closed_seq_replay` stay under ~0.4 MB traced peak.
-- In this small synthetic corpus (~380 B average blob, 25,916 B total zlib-compressed), `compact_cold` kept all 200 blobs in zlib (`recompressed: 0`) because xz framing exceeded zlib length.
+- In this small synthetic corpus (~376 B average blob, 27,244 B total zlib-compressed with SHA-256 filler), `compact_cold` kept all 200 blobs in zlib (`recompressed: 0`) because xz framing exceeded zlib length.
 - Full native-allocation flamegraphs/stats require installing `memray` in an online/CI environment and running `tools/profile_gen2_memray.py` there; the tool's `memray` integration and `memray stats --json` parser are wired and unit-tested with synthetic JSON.
 
 ## Standard Unsanitized Test Run

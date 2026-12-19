@@ -88,26 +88,43 @@ def _nested_mixed(depth: int, leaf="x"):
     return value
 
 
+_SCALAR_ALPHABET = ("a", "z", "é", "Ž", "č", "中", "𝄞", "\x00", "\n", "\\", '"', "\x1f")
+_EDGE_INTS = (-2**63, -2**63 + 1, -1, 0, 1, 2**63 - 1)
+_EDGE_FLOATS = (0.0, -0.0, 5e-324, 1e-308, 1.7976931348623157e308)
+
+
+def _scalar_int(rng: random.Random) -> int:
+    return rng.choice((*_EDGE_INTS, rng.randint(-10**12, 10**12)))
+
+
+def _scalar_float(rng: random.Random) -> float:
+    return rng.choice((*_EDGE_FLOATS, rng.uniform(-1e6, 1e6)))
+
+
+def _scalar_ascii(rng: random.Random) -> str:
+    return "".join(chr(rng.randint(0, 0x7F)) for _ in range(rng.randint(1, 12)))
+
+
+def _scalar_unicode(rng: random.Random) -> str:
+    return "".join(rng.choice(_SCALAR_ALPHABET) for _ in range(rng.randint(1, 8)))
+
+
+_SCALAR_GENERATORS = (
+    lambda _rng: None,
+    lambda _rng: True,
+    lambda _rng: False,
+    _scalar_int,
+    _scalar_float,
+    lambda _rng: "",
+    _scalar_ascii,
+    _scalar_unicode,
+    lambda rng: f"dyn_{rng.randint(0, 999999)}",
+)
+
+
 def _random_scalar(rng: random.Random):
-    choice = rng.randrange(9)
-    if choice == 0:
-        return None
-    if choice == 1:
-        return True
-    if choice == 2:
-        return False
-    if choice == 3:
-        return rng.choice((-2**63, -2**63 + 1, -1, 0, 1, 2**63 - 1, rng.randint(-10**12, 10**12)))
-    if choice == 4:
-        return rng.choice((0.0, -0.0, 5e-324, 1e-308, 1.7976931348623157e308, rng.uniform(-1e6, 1e6)))
-    if choice == 5:
-        return ""
-    if choice == 6:
-        return "".join(chr(rng.randint(0, 0x7F)) for _ in range(rng.randint(1, 12)))
-    if choice == 7:
-        alphabet = ["a", "z", "é", "Ž", "č", "中", "𝄞", "\x00", "\n", "\\", '"', "\x1f"]
-        return "".join(rng.choice(alphabet) for _ in range(rng.randint(1, 8)))
-    return f"dyn_{rng.randint(0, 999999)}"
+    return rng.choice(_SCALAR_GENERATORS)(rng)
+
 
 
 def _random_value(rng: random.Random, depth: int = 0):
@@ -350,54 +367,53 @@ def test_l5hash_chunked_parity_and_midstream_restore():
         assert st.copy().update(payload[split:]).hexdigest() == expected
 
 
+def _assert_checkpoint_rejected(payload: dict, match: str | None = None) -> None:
+    if match is None:
+        with pytest.raises(ValueError):
+            CheckpointHash.from_json(payload, text_of=None)
+    else:
+        with pytest.raises(ValueError, match=match):
+            CheckpointHash.from_json(payload, text_of=None)
+
+
 def test_l5hash_rejects_corrupted_states():
     st = Sha256State().update(b"squash-gen2-boundary-check")
     valid = CheckpointHash(st, closed=3, text_of=None).to_json()
 
-    # Wrong format / endianness marker.
     opposite = "big" if sys.byteorder == "little" else "little"
     for bad_kind in (f"openssl.sha256_ctx.v1.{opposite}", "openssl.sha256_ctx.v2.little", ""):
-        with pytest.raises(ValueError, match="foreign encoding"):
-            CheckpointHash.from_json({**valid, "kind": bad_kind}, text_of=None)
+        _assert_checkpoint_rejected({**valid, "kind": bad_kind}, "foreign encoding")
 
-    # Truncated and extended state payloads.
     raw = bytearray(st.raw())
     assert len(raw) == CTX_BYTES
     for bad_raw in (bytes(raw[:-1]), bytes(raw) + b"\x00", b""):
-        with pytest.raises(ValueError, match="foreign size"):
-            CheckpointHash.from_json(
-                {**valid, "state": base64.b64encode(bad_raw).decode()}, text_of=None
-            )
+        encoded = base64.b64encode(bad_raw).decode()
+        _assert_checkpoint_rejected({**valid, "state": encoded}, "foreign size")
 
-    # Invalid base64 / hex-like corrupted text.
     for bad_text in ("not!valid!base64!", "deadbeef", valid["state"][:-3]):
-        with pytest.raises(ValueError):
-            CheckpointHash.from_json({**valid, "state": bad_text}, text_of=None)
+        _assert_checkpoint_rejected({**valid, "state": bad_text})
 
-    # Length/alignment/digest-size mismatches.
     for offset, bad_val in ((32, 3), (32, 9), (104, 65), (104, 1), (108, 0), (108, 31), (108, 64)):
         corrupt = bytearray(raw)
         corrupt[offset : offset + 4] = bad_val.to_bytes(4, sys.byteorder)
-        with pytest.raises(ValueError, match="Invalid checkpoint"):
-            CheckpointHash.from_json(
-                {**valid, "state": base64.b64encode(corrupt).decode()}, text_of=None
-            )
+        encoded = base64.b64encode(corrupt).decode()
+        _assert_checkpoint_rejected({**valid, "state": encoded}, "Invalid checkpoint")
 
 
 @pytest.mark.pr_critical
-def test_sanitizer_tool_helpers_and_cli():
+def test_sanitizer_tool_helpers():
     import check_gen2_native_sanitizers as san
 
-    args = san.build_compile_args(
-        Path("/tmp/src.cpp"), Path("/tmp/out.so"), "/usr/include/python3.12", sanitized=True
-    )
+    san_spec = san.CompileSpec(Path("/tmp/src.cpp"), Path("/tmp/out.so"), "/usr/include/python3.12")
+    args = san.build_compile_args(san_spec)
     assert "-fsanitize=address,undefined" in args
     assert "-fno-sanitize-recover=all" in args
     assert "-O1" in args
 
-    o3_args = san.build_compile_args(
+    o3_spec = san.CompileSpec(
         Path("/tmp/src.cpp"), Path("/tmp/out.so"), "/usr/include/python3.12", sanitized=False
     )
+    o3_args = san.build_compile_args(o3_spec)
     assert "-O3" in o3_args
     assert "-fsanitize=address,undefined" not in o3_args
 
@@ -412,16 +428,14 @@ def test_sanitizer_tool_helpers_and_cli():
     assert "halt_on_error=1" in env["UBSAN_OPTIONS"]
     assert env["SQUASH_GEN2_SANITIZED_MODULE_PATH"] == "/tmp/fake.so"
 
-    asan_ok = san.parse_detector_result(
-        "asan", -6, "", "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x1"
-    )
-    assert asan_ok["passed"] is True
-    asan_miss = san.parse_detector_result("asan", 0, "", "")
-    assert asan_miss["passed"] is False
-    ubsan_ok = san.parse_detector_result(
-        "ubsan", 1, "", "probe.cpp:10: runtime error: signed integer overflow"
-    )
-    assert ubsan_ok["passed"] is True
+    assert san.parse_detector_result("asan", -6, "", "ERROR: AddressSanitizer: heap-buffer-overflow")["passed"] is True
+    assert san.parse_detector_result("asan", 0, "", "")["passed"] is False
+    assert san.parse_detector_result("ubsan", 1, "", "probe.cpp:10: runtime error: signed integer overflow")["passed"] is True
+
+
+@pytest.mark.pr_critical
+def test_sanitizer_tool_cli_and_safe_output(tmp_path: Path):
+    import check_gen2_native_sanitizers as san
 
     valid_report = {
         "schema_version": san.SCHEMA_VERSION,
@@ -429,7 +443,7 @@ def test_sanitizer_tool_helpers_and_cli():
         "compiler_version": "g++ 13.3.0",
         "python_version": "3.12.16",
         "platform": "linux",
-        "sanitizer_flags": args,
+        "sanitizer_flags": ["-O1"],
         "asan_dso": "/usr/lib/libasan.so",
         "asan_options": san.ASAN_OPTIONS,
         "ubsan_options": san.UBSAN_OPTIONS,
@@ -444,6 +458,14 @@ def test_sanitizer_tool_helpers_and_cli():
     with pytest.raises(ValueError, match="missing keys"):
         san.validate_report_schema({"schema_version": san.SCHEMA_VERSION})
 
+    out_file = san._write_safe_json(str(tmp_path / "san_report.json"), valid_report, repo_root=REPO_ROOT)
+    assert json.loads(out_file.read_text(encoding="utf-8"))["schema_version"] == san.SCHEMA_VERSION
+    sym_target = tmp_path / "sym_report.json"
+    sym_target.symlink_to(out_file)
+    for bad in ("../escape.json", str(sym_target), str(REPO_ROOT / "escape.json")):
+        with pytest.raises(ValueError):
+            san._write_safe_json(bad, valid_report, repo_root=REPO_ROOT)
+
     help_proc = subprocess.run(
         [sys.executable, str(TOOLS_DIR / "check_gen2_native_sanitizers.py"), "--help"],
         check=False,
@@ -452,14 +474,8 @@ def test_sanitizer_tool_helpers_and_cli():
     )
     assert help_proc.returncode == 0
     assert "--verify-detector" in help_proc.stdout
-
     bad_proc = subprocess.run(
-        [
-            sys.executable,
-            str(TOOLS_DIR / "check_gen2_native_sanitizers.py"),
-            "--bench-iterations",
-            "0",
-        ],
+        [sys.executable, str(TOOLS_DIR / "check_gen2_native_sanitizers.py"), "--bench-iterations", "0"],
         check=False,
         capture_output=True,
         text=True,
@@ -468,8 +484,14 @@ def test_sanitizer_tool_helpers_and_cli():
 
 
 @pytest.mark.pr_critical
-def test_memray_profiler_helpers_and_cli():
+def test_memray_profiler_helpers():
     import profile_gen2_memray as prof
+
+    assert "random" not in prof.__dict__
+    rec_a = prof._make_synthetic_record(7, 512)
+    rec_b = prof._make_synthetic_record(7, 512)
+    assert rec_a == rec_b
+    assert rec_a != prof._make_synthetic_record(8, 512)
 
     synthetic_memray_json = {
         "metadata": {"peak_memory": 12_582_912, "total_allocations": 42_000},
@@ -485,10 +507,14 @@ def test_memray_profiler_helpers_and_cli():
     assert parsed["total_bytes_allocated"] == 98_765_432
     assert len(parsed["top_allocators_by_size"]) == 2
 
-    # Alternate memray stats JSON schema shape (top-level peak_memory).
     alt = prof.parse_memray_stats_json({"peak_memory": 1024, "total_allocations": 5})
     assert alt["peak_memory_bytes"] == 1024
     assert alt["total_allocations"] == 5
+
+
+@pytest.mark.pr_critical
+def test_memray_profiler_cli_and_safe_output(tmp_path: Path):
+    import profile_gen2_memray as prof
 
     valid_report = {
         "schema_version": prof.SCHEMA_VERSION,
@@ -506,6 +532,16 @@ def test_memray_profiler_helpers_and_cli():
     with pytest.raises(ValueError, match="missing keys"):
         prof.validate_profile_report({"schema_version": prof.SCHEMA_VERSION})
 
+    out_file = prof._write_safe_json(str(tmp_path / "prof_report.json"), valid_report, repo_root=REPO_ROOT)
+    assert json.loads(out_file.read_text(encoding="utf-8"))["schema_version"] == prof.SCHEMA_VERSION
+    sym_target = tmp_path / "sym_prof.json"
+    sym_target.symlink_to(out_file)
+    for bad in ("../escape.json", str(sym_target), str(REPO_ROOT / "escape.json")):
+        with pytest.raises(ValueError):
+            prof._write_safe_json(bad, valid_report, repo_root=REPO_ROOT)
+    with pytest.raises(ValueError, match="outside the repository"):
+        prof._resolve_safe_output_dir(str(REPO_ROOT / "out"), repo_root=REPO_ROOT)
+
     help_proc = subprocess.run(
         [sys.executable, str(TOOLS_DIR / "profile_gen2_memray.py"), "--help"],
         check=False,
@@ -514,7 +550,6 @@ def test_memray_profiler_helpers_and_cli():
     )
     assert help_proc.returncode == 0
     assert "--keep-profiles" in help_proc.stdout
-
     bad_proc = subprocess.run(
         [sys.executable, str(TOOLS_DIR / "profile_gen2_memray.py"), "--revisions", "0"],
         check=False,
@@ -522,3 +557,4 @@ def test_memray_profiler_helpers_and_cli():
         text=True,
     )
     assert bad_proc.returncode != 0
+

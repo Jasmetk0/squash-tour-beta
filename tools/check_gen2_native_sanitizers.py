@@ -22,13 +22,53 @@ import glob
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
 import sysconfig
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
+
+SAFE_FILENAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+DETECTOR_MATCHERS: dict[str, tuple[str, str]] = {
+    "asan": ("AddressSanitizer", "heap-buffer-overflow"),
+    "ubsan": ("runtime error:", "signed integer overflow"),
+}
+DSO_SPECS: dict[str, tuple[str, tuple[str, ...], str]] = {
+    "asan": (
+        "libasan.so",
+        (
+            "libclang_rt.asan-x86_64.so",
+            "libclang_rt.asan-aarch64.so",
+            "libclang_rt.asan.so",
+        ),
+        "libclang_rt.asan*.so",
+    ),
+    "ubsan": (
+        "libubsan.so",
+        (
+            "libclang_rt.ubsan_standalone-x86_64.so",
+            "libclang_rt.ubsan_standalone-aarch64.so",
+            "libclang_rt.ubsan_standalone.so",
+        ),
+        "libclang_rt.ubsan_standalone*.so",
+    ),
+}
+
+
+@dataclass(frozen=True)
+class CompileSpec:
+    """Inputs for compiling a C++17 shared module or detector probe."""
+
+    source: Path
+    output: Path
+    include_dir: str
+    sanitized: bool = True
+    extra_link_flags: tuple[str, ...] = ()
+
 
 SCHEMA_VERSION = "gen2_native_sanitizer_report.v1"
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -204,19 +244,71 @@ else:
 """
 
 
-def build_compile_args(
-    source: Path,
-    output: Path,
-    include_dir: str,
-    *,
-    sanitized: bool,
-    extra_link_flags: list[str] | None = None,
-) -> list[str]:
+def _reject_bad_path_text(raw: str, label: str) -> None:
+    if not raw or "\x00" in raw:
+        raise ValueError(f"{label} must be a non-empty path without NUL bytes")
+    if ".." in Path(raw).parts:
+        raise ValueError(f"{label} must not contain '..' path segments")
+
+
+def _reject_symlinks(path: Path, label: str) -> None:
+    current = path
+    while True:
+        if os.path.islink(current):
+            raise ValueError(f"{label} must not traverse or target a symlink: {current}")
+        parent = current.parent
+        if parent == current:
+            return
+        current = parent
+
+
+def _resolve_safe_output_dir(raw_dir: str, *, repo_root: Path) -> Path:
+    _reject_bad_path_text(raw_dir, "output directory")
+    abs_path = Path(os.path.abspath(raw_dir))
+    _reject_symlinks(abs_path, "output directory")
+    resolved = Path(os.path.realpath(abs_path))
+    repo_resolved = repo_root.resolve()
+    if resolved == repo_resolved or resolved.is_relative_to(repo_resolved):
+        raise ValueError("output directory must be outside the repository checkout")
+    return resolved
+
+
+def _ensure_safe_dir_fd(parent_dir: Path) -> int:
+    parent_dir.mkdir(parents=True, exist_ok=True)
+    _reject_symlinks(parent_dir, "output directory")
+    dir_flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    return os.open(parent_dir, dir_flags)
+
+
+def _write_safe_json(raw_path: str, payload: dict[str, Any], *, repo_root: Path) -> Path:
+    """Write JSON strictly to a validated non-symlink file outside ``repo_root``."""
+    _reject_bad_path_text(raw_path, "output JSON path")
+    raw_dir, raw_name = os.path.split(raw_path)
+    match = SAFE_FILENAME_RE.fullmatch(raw_name)
+    if match is None:
+        raise ValueError(f"Invalid output JSON filename: {raw_name!r}")
+    safe_name = match.group(0)
+    parent_dir = _resolve_safe_output_dir(raw_dir or ".", repo_root=repo_root)
+    if os.path.islink(parent_dir / safe_name):
+        raise ValueError(f"output JSON path must not target a symlink: {safe_name}")
+    text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
+    open_flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    dir_fd = _ensure_safe_dir_fd(parent_dir)
+    try:
+        file_fd = os.open(safe_name, open_flags, 0o600, dir_fd=dir_fd)
+    finally:
+        os.close(dir_fd)
+    with os.fdopen(file_fd, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    return parent_dir / safe_name
+
+
+def build_compile_args(spec: CompileSpec) -> list[str]:
     """Build C++17 compiler arguments for sanitized or -O3 reference builds."""
-    flags = list(SANITIZER_FLAGS if sanitized else O3_FLAGS)
-    flags.extend([f"-I{include_dir}", str(source), "-o", str(output)])
-    if extra_link_flags:
-        flags.extend(extra_link_flags)
+    flags = list(SANITIZER_FLAGS if spec.sanitized else O3_FLAGS)
+    flags.extend([f"-I{spec.include_dir}", str(spec.source), "-o", str(spec.output)])
+    if spec.extra_link_flags:
+        flags.extend(spec.extra_link_flags)
     return flags
 
 
@@ -231,88 +323,85 @@ def _query_compiler_file(compiler_path: str, name: str) -> str | None:
         return None
     if not out or out == name:
         return None
-    p = Path(out)
-    return str(p) if p.is_file() else None
+    candidate = Path(out)
+    return str(candidate) if candidate.is_file() else None
 
 
-def find_sanitizer_dso(compiler_path: str, kind: str = "asan") -> str | None:
-    """Locate the matching ASan or UBSan shared runtime DSO for ``compiler_path``."""
-    is_clang = "clang" in Path(compiler_path).name.lower()
-    if kind == "asan":
-        candidates = (
-            (
-                "libclang_rt.asan-x86_64.so",
-                "libclang_rt.asan-aarch64.so",
-                "libclang_rt.asan.so",
-            )
-            if is_clang
-            else ("libasan.so",)
-        )
-        glob_pattern = "libclang_rt.asan*.so"
-    elif kind == "ubsan":
-        candidates = (
-            (
-                "libclang_rt.ubsan_standalone-x86_64.so",
-                "libclang_rt.ubsan_standalone-aarch64.so",
-                "libclang_rt.ubsan_standalone.so",
-            )
-            if is_clang
-            else ("libubsan.so",)
-        )
-        glob_pattern = "libclang_rt.ubsan_standalone*.so"
-    else:
-        raise ValueError(f"Unsupported sanitizer kind: {kind}")
-
+def _resolve_first_existing(compiler_path: str, candidates: tuple[str, ...]) -> str | None:
     for name in candidates:
         found = _query_compiler_file(compiler_path, name)
         if found:
             return found
+    return None
 
-    if not is_clang:
-        return None
 
+def _compiler_resource_dir(compiler_path: str) -> str:
     try:
-        res_dir = subprocess.check_output(
+        return subprocess.check_output(
             [compiler_path, "-print-resource-dir"],
             text=True,
             stderr=subprocess.DEVNULL,
         ).strip()
     except (OSError, subprocess.CalledProcessError):
-        res_dir = ""
+        return ""
 
-    if res_dir:
-        matches = sorted(glob.glob(str(Path(res_dir) / "lib" / "linux" / glob_pattern)))
-        for match in matches:
-            if Path(match).is_file():
-                return match
 
-    return None
+def _find_gcc_dso(compiler_path: str, kind: str) -> str | None:
+    gcc_name, _, _ = DSO_SPECS[kind]
+    return _query_compiler_file(compiler_path, gcc_name)
+
+
+def _find_clang_dso(compiler_path: str, kind: str) -> str | None:
+    _, clang_names, glob_pattern = DSO_SPECS[kind]
+    direct = _resolve_first_existing(compiler_path, clang_names)
+    if direct:
+        return direct
+    res_dir = _compiler_resource_dir(compiler_path)
+    if not res_dir:
+        return None
+    matches = sorted(glob.glob(str(Path(res_dir) / "lib" / "linux" / glob_pattern)))
+    return next((match for match in matches if Path(match).is_file()), None)
+
+
+def find_sanitizer_dso(compiler_path: str, kind: str = "asan") -> str | None:
+    """Locate the matching ASan or UBSan shared runtime DSO for ``compiler_path``."""
+    if kind not in DSO_SPECS:
+        raise ValueError(f"Unsupported sanitizer kind: {kind}")
+    is_clang = "clang" in Path(compiler_path).name.lower()
+    return _find_clang_dso(compiler_path, kind) if is_clang else _find_gcc_dso(compiler_path, kind)
+
+
+def _probe_compiler_candidate(name: str) -> tuple[tuple[str, str, str | None] | None, str]:
+    path = shutil.which(name)
+    if not path:
+        return None, f"{name}: not found on PATH"
+    asan_dso = find_sanitizer_dso(path, "asan")
+    if not asan_dso:
+        return None, f"{name} ({path}): ASan runtime DSO not found"
+    return (path, asan_dso, find_sanitizer_dso(path, "ubsan")), ""
 
 
 def resolve_compiler(requested: str) -> tuple[str, str, str | None]:
     """Resolve ``(compiler_path, asan_dso, ubsan_dso)`` for ``auto|g++|clang++|c++``."""
-    if requested == "auto":
-        order = ("g++", "clang++", "c++")
-    else:
-        order = (requested,)
-
+    order = ("g++", "clang++", "c++") if requested == "auto" else (requested,)
     diagnostics: list[str] = []
     for name in order:
-        path = shutil.which(name)
-        if not path:
-            diagnostics.append(f"{name}: not found on PATH")
-            continue
-        asan_dso = find_sanitizer_dso(path, "asan")
-        if not asan_dso:
-            diagnostics.append(f"{name} ({path}): ASan runtime DSO not found")
-            continue
-        ubsan_dso = find_sanitizer_dso(path, "ubsan")
-        return path, asan_dso, ubsan_dso
-
+        found, error = _probe_compiler_candidate(name)
+        if found is not None:
+            return found
+        diagnostics.append(error)
     raise RuntimeError(
         f"No compiler with ASan runtime DSO available for --compiler={requested!r}: "
         + "; ".join(diagnostics)
     )
+
+
+def _append_pythonpath(env: dict[str, str]) -> None:
+    py_parts = [str(REPO_ROOT / "src"), str(REPO_ROOT)]
+    existing_py = env.get("PYTHONPATH", "")
+    if existing_py:
+        py_parts.append(existing_py)
+    env["PYTHONPATH"] = os.pathsep.join(py_parts)
 
 
 def build_sanitizer_env(
@@ -334,13 +423,7 @@ def build_sanitizer_env(
     env["ASAN_OPTIONS"] = ASAN_OPTIONS
     env["UBSAN_OPTIONS"] = UBSAN_OPTIONS
     env["SQUASH_BENCH_SRC"] = str(REPO_ROOT / "src")
-
-    py_parts = [str(REPO_ROOT / "src"), str(REPO_ROOT)]
-    existing_py = env.get("PYTHONPATH", "")
-    if existing_py:
-        py_parts.append(existing_py)
-    env["PYTHONPATH"] = os.pathsep.join(py_parts)
-
+    _append_pythonpath(env)
     if sanitized_module_path is not None:
         env["SQUASH_GEN2_SANITIZED_MODULE_PATH"] = sanitized_module_path
     return env
@@ -353,13 +436,11 @@ def parse_detector_result(
     stderr: str,
 ) -> dict[str, Any]:
     """Evaluate a negative-control sanitizer probe execution."""
-    combined = f"{stdout}\n{stderr}"
-    if mode == "asan":
-        matched = "AddressSanitizer" in combined and "heap-buffer-overflow" in combined
-    elif mode == "ubsan":
-        matched = "runtime error:" in combined and "signed integer overflow" in combined
-    else:
+    if mode not in DETECTOR_MATCHERS:
         raise ValueError(f"Unknown detector mode: {mode}")
+    first, second = DETECTOR_MATCHERS[mode]
+    combined = f"{stdout}\n{stderr}"
+    matched = first in combined and second in combined
     return {
         "mode": mode,
         "returncode": returncode,
@@ -406,32 +487,20 @@ def _compiler_version(compiler_path: str) -> str:
         return "unknown"
 
 
-def _compile(
-    compiler_path: str,
-    source: Path,
-    output: Path,
-    include_dir: str,
-    *,
-    sanitized: bool,
-) -> list[str]:
-    args = build_compile_args(source, output, include_dir, sanitized=sanitized)
+def _compile(compiler_path: str, spec: CompileSpec) -> list[str]:
+    args = build_compile_args(spec)
     cmd = [compiler_path, *args]
     proc = subprocess.run(cmd, check=False, capture_output=True, text=True)
     if proc.returncode != 0:
+        label = "sanitized" if spec.sanitized else "o3"
         raise RuntimeError(
-            f"Compilation failed ({'sanitized' if sanitized else 'o3'}):\n"
+            f"Compilation failed ({label}):\n"
             f"cmd: {' '.join(cmd)}\nstdout:\n{proc.stdout}\nstderr:\n{proc.stderr}"
         )
     return args
 
 
-def _compile_probe(
-    compiler_path: str,
-    source: Path,
-    output: Path,
-    include_dir: str,
-    sanitizer_flag: str,
-) -> None:
+def _compile_probe(compiler_path: str, spec: CompileSpec, sanitizer_flag: str) -> None:
     cmd = [
         compiler_path,
         "-std=c++17",
@@ -443,10 +512,10 @@ def _compile_probe(
         "-fPIC",
         "-fvisibility=hidden",
         "-shared",
-        f"-I{include_dir}",
-        str(source),
+        f"-I{spec.include_dir}",
+        str(spec.source),
         "-o",
-        str(output),
+        str(spec.output),
     ]
     proc = subprocess.run(cmd, check=False, capture_output=True, text=True)
     if proc.returncode != 0:
@@ -454,6 +523,17 @@ def _compile_probe(
             f"Probe compilation failed ({sanitizer_flag}):\n"
             f"cmd: {' '.join(cmd)}\nstdout:\n{proc.stdout}\nstderr:\n{proc.stderr}"
         )
+
+
+def _run_probe(probe_so: Path, mode: str, env: dict[str, str]) -> dict[str, Any]:
+    proc = subprocess.run(
+        [sys.executable, "-c", PROBE_RUNNER_SCRIPT, str(probe_so), mode],
+        check=False,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    return parse_detector_result(mode, proc.returncode, proc.stdout, proc.stderr)
 
 
 def _run_detector_verification(
@@ -466,27 +546,14 @@ def _run_detector_verification(
     asan_probe_so = temp_dir / "asan_probe.so"
     ubsan_probe_so = temp_dir / "ubsan_probe.so"
     probe_cpp.write_text(DETECTOR_PROBE_CPP, encoding="utf-8")
-    _compile_probe(compiler_path, probe_cpp, asan_probe_so, include_dir, "-fsanitize=address")
-    _compile_probe(compiler_path, probe_cpp, ubsan_probe_so, include_dir, "-fsanitize=undefined")
-
-    asan_proc = subprocess.run(
-        [sys.executable, "-c", PROBE_RUNNER_SCRIPT, str(asan_probe_so), "asan"],
-        check=False,
-        env=env,
-        capture_output=True,
-        text=True,
+    _compile_probe(
+        compiler_path, CompileSpec(probe_cpp, asan_probe_so, include_dir), "-fsanitize=address"
     )
-    ubsan_proc = subprocess.run(
-        [sys.executable, "-c", PROBE_RUNNER_SCRIPT, str(ubsan_probe_so), "ubsan"],
-        check=False,
-        env=env,
-        capture_output=True,
-        text=True,
+    _compile_probe(
+        compiler_path, CompileSpec(probe_cpp, ubsan_probe_so, include_dir), "-fsanitize=undefined"
     )
-    asan_res = parse_detector_result("asan", asan_proc.returncode, asan_proc.stdout, asan_proc.stderr)
-    ubsan_res = parse_detector_result(
-        "ubsan", ubsan_proc.returncode, ubsan_proc.stdout, ubsan_proc.stderr
-    )
+    asan_res = _run_probe(asan_probe_so, "asan", env)
+    ubsan_res = _run_probe(ubsan_probe_so, "ubsan", env)
     return {
         "requested": True,
         "asan": asan_res,
@@ -525,12 +592,62 @@ def _run_microbenchmark(
 def _clean_env_for_o3() -> dict[str, str]:
     env = dict(os.environ)
     env["SQUASH_BENCH_SRC"] = str(REPO_ROOT / "src")
-    py_parts = [str(REPO_ROOT / "src"), str(REPO_ROOT)]
-    existing_py = env.get("PYTHONPATH", "")
-    if existing_py:
-        py_parts.append(existing_py)
-    env["PYTHONPATH"] = os.pathsep.join(py_parts)
+    _append_pythonpath(env)
     return env
+
+
+def _measure_overhead(
+    compiler_path: str,
+    o3_spec: CompileSpec,
+    bench_iterations: int,
+    san_seconds: float,
+) -> dict[str, Any]:
+    _compile(compiler_path, o3_spec)
+    o3_bench = _run_microbenchmark(o3_spec.output, bench_iterations, _clean_env_for_o3())
+    o3_seconds = o3_bench["elapsed_seconds"]
+    ratio = san_seconds / o3_seconds if o3_seconds > 0 else None
+    return {
+        "measured": True,
+        "sanitized_seconds": round(san_seconds, 6),
+        "o3_seconds": round(o3_seconds, 6),
+        "overhead_ratio_vs_o3": round(ratio, 3) if ratio is not None else None,
+    }
+
+
+def _run_in_temp_dirs(
+    compiler_path: str,
+    asan_dso: str,
+    ubsan_dso: str | None,
+    options: dict[str, Any],
+) -> tuple[list[str], dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+    include_dir = sysconfig.get_path("include")
+    ext_suffix = sysconfig.get_config_var("EXT_SUFFIX") or ".so"
+    with (
+        TemporaryDirectory(prefix="gen2-san-") as san_dir_str,
+        TemporaryDirectory(prefix="gen2-o3-") as o3_dir_str,
+    ):
+        san_dir = Path(san_dir_str)
+        san_spec = CompileSpec(SOURCE_CPP, san_dir / f"_g2_canonical{ext_suffix}", include_dir)
+        san_flags = _compile(compiler_path, san_spec)
+        child_env = build_sanitizer_env(
+            asan_dso, ubsan_dso=ubsan_dso, sanitized_module_path=str(san_spec.output)
+        )
+        detector_result: dict[str, Any] = {"requested": False, "passed": None}
+        if options["verify_detector"]:
+            detector_result = _run_detector_verification(
+                compiler_path, include_dir, san_dir, child_env
+            )
+        pytest_result = _run_pytest_suite(child_env)
+        san_bench = _run_microbenchmark(san_spec.output, options["bench_iterations"], child_env)
+        overhead: dict[str, Any] = {"measured": False}
+        if not options["skip_overhead"]:
+            o3_spec = CompileSpec(
+                SOURCE_CPP, Path(o3_dir_str) / f"_g2_canonical{ext_suffix}", include_dir, False
+            )
+            overhead = _measure_overhead(
+                compiler_path, o3_spec, options["bench_iterations"], san_bench["elapsed_seconds"]
+            )
+    return san_flags, detector_result, pytest_result, san_bench, overhead
 
 
 def run_diagnostics(
@@ -541,50 +658,14 @@ def run_diagnostics(
     bench_iterations: int = 20,
 ) -> dict[str, Any]:
     compiler_path, asan_dso, ubsan_dso = resolve_compiler(compiler)
-    include_dir = sysconfig.get_path("include")
-    ext_suffix = sysconfig.get_config_var("EXT_SUFFIX") or ".so"
-
-    with (
-        TemporaryDirectory(prefix="gen2-san-") as san_dir_str,
-        TemporaryDirectory(prefix="gen2-o3-") as o3_dir_str,
-    ):
-        san_dir = Path(san_dir_str)
-        o3_dir = Path(o3_dir_str)
-        san_so = san_dir / f"_g2_canonical{ext_suffix}"
-
-        san_flags = _compile(compiler_path, SOURCE_CPP, san_so, include_dir, sanitized=True)
-        child_env = build_sanitizer_env(
-            asan_dso,
-            ubsan_dso=ubsan_dso,
-            sanitized_module_path=str(san_so),
-        )
-
-        detector_result: dict[str, Any] = {"requested": False, "passed": None}
-        if verify_detector:
-            detector_result = _run_detector_verification(
-                compiler_path, include_dir, san_dir, child_env
-            )
-
-        pytest_result = _run_pytest_suite(child_env)
-        san_bench = _run_microbenchmark(san_so, bench_iterations, child_env)
-
-        overhead: dict[str, Any] = {"measured": False}
-        if not skip_overhead:
-            o3_so = o3_dir / f"_g2_canonical{ext_suffix}"
-            _compile(compiler_path, SOURCE_CPP, o3_so, include_dir, sanitized=False)
-            o3_bench = _run_microbenchmark(o3_so, bench_iterations, _clean_env_for_o3())
-            ratio = (
-                san_bench["elapsed_seconds"] / o3_bench["elapsed_seconds"]
-                if o3_bench["elapsed_seconds"] > 0
-                else None
-            )
-            overhead = {
-                "measured": True,
-                "sanitized_seconds": round(san_bench["elapsed_seconds"], 6),
-                "o3_seconds": round(o3_bench["elapsed_seconds"], 6),
-                "overhead_ratio_vs_o3": round(ratio, 3) if ratio is not None else None,
-            }
-
+    options = {
+        "verify_detector": verify_detector,
+        "skip_overhead": skip_overhead,
+        "bench_iterations": bench_iterations,
+    }
+    san_flags, detector_result, pytest_result, san_bench, overhead = _run_in_temp_dirs(
+        compiler_path, asan_dso, ubsan_dso, options
+    )
     passed = pytest_result["passed"] and (
         not verify_detector or bool(detector_result.get("passed"))
     )
@@ -636,9 +717,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--output-json",
-        type=Path,
+        type=str,
         default=None,
-        help="Optional path to write the JSON diagnostic report.",
+        help="Optional external path to write the JSON diagnostic report.",
     )
     args = parser.parse_args(argv)
     if args.bench_iterations <= 0:
@@ -654,13 +735,12 @@ def main(argv: list[str] | None = None) -> int:
         skip_overhead=args.skip_overhead,
         bench_iterations=args.bench_iterations,
     )
-    text = json.dumps(report, indent=2, sort_keys=True)
     if args.output_json is not None:
-        args.output_json.parent.mkdir(parents=True, exist_ok=True)
-        args.output_json.write_text(text + "\n", encoding="utf-8")
-    print(text)
+        _write_safe_json(args.output_json, report, repo_root=REPO_ROOT)
+    print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if report["passed"] else 1
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

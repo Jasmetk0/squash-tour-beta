@@ -23,6 +23,7 @@ KIND = "native_fax_v03_reference_source.v1"
 PUBLICATION_KIND = "native_fax_v03_reference_source.v2"
 ENTRY_KIND = "native_fax_v03_reference_source.v3"
 AUTO_KIND = "native_fax_v03_reference_source.v4"
+SECOND_KIND = "native_fax_v03_reference_source.v5"
 PACKAGE_ID = "fax-reference-v03-native-source"
 ENTITY_ID = "fax-reference-v03-design"
 BLOCKER = "FAX v0.3 reference source only; native sporting lifecycle is not installed"
@@ -34,15 +35,19 @@ class NativeFaxV03Reference:
 
     @property
     def publication_enabled(self):
-        return self.document.entities[0].entity_kind in (PUBLICATION_KIND, ENTRY_KIND, AUTO_KIND)
+        return self.document.entities[0].entity_kind in (PUBLICATION_KIND, ENTRY_KIND, AUTO_KIND, SECOND_KIND)
 
     @property
     def entry_enabled(self):
-        return self.document.entities[0].entity_kind in (ENTRY_KIND, AUTO_KIND)
+        return self.document.entities[0].entity_kind in (ENTRY_KIND, AUTO_KIND, SECOND_KIND)
 
     @property
     def automatic_entry_enabled(self):
-        return self.document.entities[0].entity_kind == AUTO_KIND
+        return self.document.entities[0].entity_kind in (AUTO_KIND, SECOND_KIND)
+
+    @property
+    def second_entry_enabled(self):
+        return self.document.entities[0].entity_kind == SECOND_KIND
 
     @property
     def announcement(self):
@@ -63,7 +68,8 @@ class NativeFaxV03Reference:
             "potential_match_count": payload["potential_match_count"],
             "sporting_execution_ready": False,
             **({"preseason_publication_only": True} if self.publication_enabled and not self.entry_enabled else {}),
-            **({"preseason_first_main_only": True} if self.entry_enabled else {}),
+            **({"preseason_first_main_only": True} if self.entry_enabled and not self.second_entry_enabled else {}),
+            **({"preseason_through_second_main": True} if self.second_entry_enabled else {}),
             **({"automatic_entry_policy": payload["automatic_entry_policy"]["schema_version"]}
                if self.automatic_entry_enabled else {}),
         }
@@ -97,7 +103,7 @@ def _automatic_policy(design):
 
 
 def build_document(*, design, clock, target_season_index, publication_enabled=False, entry_enabled=False,
-                   automatic_entry_enabled=False):
+                   automatic_entry_enabled=False, second_entry_enabled=False):
     """Freeze the canonical design and its deterministic derived source plan."""
     design = deepcopy(design)
     if type(target_season_index) is not int:
@@ -110,7 +116,9 @@ def build_document(*, design, clock, target_season_index, publication_enabled=Fa
         raise ValueError("First Main pilot needs explicit Entry and publication opt-in")
     if type(automatic_entry_enabled) is not bool or (automatic_entry_enabled and not entry_enabled):
         raise ValueError("Automatic Main requires explicit publication and Entry opt-in")
-    kind = AUTO_KIND if automatic_entry_enabled else ENTRY_KIND if entry_enabled else PUBLICATION_KIND if publication_enabled else KIND
+    if type(second_entry_enabled) is not bool or (second_entry_enabled and not automatic_entry_enabled):
+        raise ValueError("Second Main requires explicit automatic Entry opt-in")
+    kind = SECOND_KIND if second_entry_enabled else AUTO_KIND if automatic_entry_enabled else ENTRY_KIND if entry_enabled else PUBLICATION_KIND if publication_enabled else KIND
     preseason = build_fax_v03_preseason_plan(
         design=design, calendar=clock, target_season_index=target_season_index,
     )
@@ -119,7 +127,7 @@ def build_document(*, design, clock, target_season_index, publication_enabled=Fa
     )
     return CanonicalPackageDocument(
         package_type=PackageType.CALENDAR, package_id=PACKAGE_ID,
-        source_version=4 if automatic_entry_enabled else 3 if entry_enabled else 2 if publication_enabled else 1,
+        source_version=5 if second_entry_enabled else 4 if automatic_entry_enabled else 3 if entry_enabled else 2 if publication_enabled else 1,
         explicit_scope=(SCOPE,),
         provenance={"adapter": kind, "sporting_execution_ready": False},
         entities=(PackageEntity(
@@ -149,9 +157,10 @@ def validate_document(document, clock):
         rebuilt = build_document(
             design=payload["design"], clock=clock,
             target_season_index=payload["target_season_index"],
-            publication_enabled=payload["schema_version"] in (PUBLICATION_KIND, ENTRY_KIND, AUTO_KIND),
-            entry_enabled=payload["schema_version"] in (ENTRY_KIND, AUTO_KIND),
-            automatic_entry_enabled=payload["schema_version"] == AUTO_KIND,
+            publication_enabled=payload["schema_version"] in (PUBLICATION_KIND, ENTRY_KIND, AUTO_KIND, SECOND_KIND),
+            entry_enabled=payload["schema_version"] in (ENTRY_KIND, AUTO_KIND, SECOND_KIND),
+            automatic_entry_enabled=payload["schema_version"] in (AUTO_KIND, SECOND_KIND),
+            second_entry_enabled=payload["schema_version"] == SECOND_KIND,
         )
     except (KeyError, TypeError) as error:
         raise ValueError("Malformed FAX v0.3 reference source") from error
@@ -169,9 +178,10 @@ def read_owned_reference(version, entities, *, clock, run_id, branch_id):
         document = build_document(
             design=entity.payload["design"], clock=clock,
             target_season_index=entity.payload["target_season_index"],
-            publication_enabled=entity.payload["schema_version"] in (PUBLICATION_KIND, ENTRY_KIND, AUTO_KIND),
-            entry_enabled=entity.payload["schema_version"] in (ENTRY_KIND, AUTO_KIND),
-            automatic_entry_enabled=entity.payload["schema_version"] == AUTO_KIND,
+            publication_enabled=entity.payload["schema_version"] in (PUBLICATION_KIND, ENTRY_KIND, AUTO_KIND, SECOND_KIND),
+            entry_enabled=entity.payload["schema_version"] in (ENTRY_KIND, AUTO_KIND, SECOND_KIND),
+            automatic_entry_enabled=entity.payload["schema_version"] in (AUTO_KIND, SECOND_KIND),
+            second_entry_enabled=entity.payload["schema_version"] == SECOND_KIND,
         )
     except (KeyError, TypeError) as error:
         raise ValueError("Malformed owned FAX v0.3 reference") from error

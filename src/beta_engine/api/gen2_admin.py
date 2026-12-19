@@ -286,6 +286,12 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
                 from beta_engine.experiment_gen2.native_fax_v03_first_entry import signed_entry
 
                 view["fax_reference_first_main"] = signed_entry(runtime, reference)
+            if reference.second_entry_enabled:
+                from beta_engine.experiment_gen2.native_fax_v03_second_entry import FIRST_SLOT_BLOCKER, first_slot_blocks_advance, signed_second
+
+                view["fax_reference_second_main"] = signed_second(runtime, reference)
+                if first_slot_blocks_advance(runtime, reference):
+                    view["transition_blockers"] = list(dict.fromkeys([*view["transition_blockers"], FIRST_SLOT_BLOCKER]))
             if not can_advance(reference, runtime.state.week):
                 view["transition_blockers"] = list(dict.fromkeys([*view["transition_blockers"], BLOCKER]))
         # The shared Tour read model doesn't know the sealed pair-review lane.

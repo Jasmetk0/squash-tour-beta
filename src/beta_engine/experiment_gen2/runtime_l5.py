@@ -991,6 +991,10 @@ class L5Runtime(L2Runtime):
             from beta_engine.experiment_gen2.native_fax_v03_publication import ReferencePublisher
             self._require_reference_transition(command)
             if command.action == "resolve-live-entry":
+                from beta_engine.experiment_gen2.native_fax_v03_second_entry import COMMAND_ID, SecondMainEntry
+
+                if self.native_fax_reference.second_entry_enabled and command.command_id == COMMAND_ID:
+                    return SecondMainEntry(self)
                 from beta_engine.experiment_gen2.native_fax_v03_first_entry import FirstMainEntry
 
                 return FirstMainEntry(self)
@@ -1140,6 +1144,11 @@ class L5Runtime(L2Runtime):
             from beta_engine.experiment_gen2.native_fax_v03_reference import BLOCKER
             if season or not can_advance(self.native_fax_reference, self.state.week):
                 return [BLOCKER]
+            if self.native_fax_reference.second_entry_enabled:
+                from beta_engine.experiment_gen2.native_fax_v03_second_entry import FIRST_SLOT_BLOCKER, first_slot_blocks_advance
+
+                if first_slot_blocks_advance(self, self.native_fax_reference):
+                    return [FIRST_SLOT_BLOCKER]
             return super().transition_blockers(season=season)
         from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
 
@@ -1173,6 +1182,18 @@ class L5Runtime(L2Runtime):
                 and command.data.get("schema_version") == (AUTO_SCHEMA if source.automatic_entry_enabled else SCHEMA)
             ):
                 return
+        if source.second_entry_enabled:
+            from beta_engine.experiment_gen2.native_fax_v03_second_entry import (
+                COMMAND_ID as SECOND_ID, SCHEMA as SECOND_SCHEMA, FIRST_SLOT_BLOCKER, first_slot_blocks_advance,
+            )
+
+            if (command.action == "resolve-live-entry"
+                    and self.state.week.ordinal == source.announcement.ordinal + 2
+                    and command.command_id == SECOND_ID and command.edition_id is None
+                    and command.data.get("schema_version") == SECOND_SCHEMA):
+                return
+            if command.action == "transition" and first_slot_blocks_advance(self, source):
+                raise G2ConflictError(FIRST_SLOT_BLOCKER)
         if (
             command.action != "transition" or command.data or command.edition_id is not None
             or not can_advance(source, self.state.week)

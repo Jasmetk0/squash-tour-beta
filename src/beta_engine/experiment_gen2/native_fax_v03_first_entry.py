@@ -109,28 +109,15 @@ def _automatic_choices(runtime, source, life, active, frozen):
     }
 
 
-def _build(runtime, source, state, life, public, command):
-    automatic = source.automatic_entry_enabled
-    if automatic:
-        if command.data != {"schema_version": AUTO_SCHEMA}:
-            raise ValueError("Automatic Main accepts only its exact slot command, not caller preferences")
-    else:
-        intent = FirstMainIntent.model_validate_json(u_text(command.data))
-    if (command.action != "resolve-live-entry" or command.command_id != COMMAND_ID
-            or command.edition_id is not None or not source.entry_enabled
-            or state.week.ordinal != source.announcement.ordinal + 1):
-        raise ValueError("First Main requires the exact reviewed opening slot")
-    if (not life.policy.requires_turn_pro or life.week != state.week
-            or (life.run_id, life.branch_id, life.fingerprint) !=
-            (state.run_id, state.branch_id, state.lifecycle_fingerprint)):
-        raise G2IntegrityError("First Main lifecycle does not own this Saved week")
+def _plan(source, week):
     payload = source.document.entities[0].payload
-    plan = build_fax_v03_preseason_plan(
-        design=payload["design"], calendar=state.week.calendar,
+    return build_fax_v03_preseason_plan(
+        design=payload["design"], calendar=week.calendar,
         target_season_index=payload["target_season_index"],
     )
-    active = tuple(sorted((item for item in plan.ordinary if item.timing.main_open == state.week),
-                          key=lambda item: item.event_id))
+
+
+def _freeze_main(life, active, public, *, prior=()):
     if not active or public is None or any(item.event_id not in public["edition_ids"] for item in active):
         raise ValueError("First Main requires its actual Saved public announcements")
     openings = tuple(EntryOpening(
@@ -150,10 +137,32 @@ def _build(runtime, source, state, life, public, command):
                     ) < life.policy.automatic_retirement_age):
                 eligible.append((player.player_id, item.event_id))
     eligible = tuple(sorted(eligible))
-    frozen = FrozenEntryPortfolio(
-        run_id=state.run_id, branch_id=state.branch_id, week=state.week,
-        slot=1, eligible=eligible, openings=openings, applications=(),
+    return FrozenEntryPortfolio(
+        run_id=life.run_id, branch_id=life.branch_id, week=life.week,
+        slot=1, eligible=eligible, openings=openings, applications=prior,
     )
+
+
+def _build(runtime, source, state, life, public, command):
+    automatic = source.automatic_entry_enabled
+    if automatic:
+        if command.data != {"schema_version": AUTO_SCHEMA}:
+            raise ValueError("Automatic Main accepts only its exact slot command, not caller preferences")
+    else:
+        intent = FirstMainIntent.model_validate_json(u_text(command.data))
+    if (command.action != "resolve-live-entry" or command.command_id != COMMAND_ID
+            or command.edition_id is not None or not source.entry_enabled
+            or state.week.ordinal != source.announcement.ordinal + 1):
+        raise ValueError("First Main requires the exact reviewed opening slot")
+    if (not life.policy.requires_turn_pro or life.week != state.week
+            or (life.run_id, life.branch_id, life.fingerprint) !=
+            (state.run_id, state.branch_id, state.lifecycle_fingerprint)):
+        raise G2IntegrityError("First Main lifecycle does not own this Saved week")
+    plan = _plan(source, state.week)
+    active = tuple(sorted((item for item in plan.ordinary if item.timing.main_open == state.week),
+                          key=lambda item: item.event_id))
+    frozen = _freeze_main(life, active, public)
+    eligible, openings = frozen.eligible, frozen.openings
     frozen_fp = frozen.fingerprint
     extra = {}
     if automatic:
@@ -219,6 +228,10 @@ class FirstMainEntry(CalendarTourService):
 def signed_entry(runtime, source):
     """Rebuild the Saved receipt from its own reviewed request and real lifecycle."""
     state = runtime.signed
+    if source.second_entry_enabled and state.week.ordinal == source.announcement.ordinal + 2:
+        from beta_engine.experiment_gen2.native_fax_v03_second_entry import historical_first
+
+        return historical_first(runtime, source)
     if not source.entry_enabled or state.week.ordinal != source.announcement.ordinal + 1:
         return None
     receipts = [row for row in state.receipts if row.request["command"]["action"] == "resolve-live-entry"]
@@ -231,7 +244,14 @@ def signed_entry(runtime, source):
     if (not request.explicit_confirmation or receipt.command_id != COMMAND_ID
             or request.command.command_id != receipt.command_id):
         raise G2IntegrityError("Reference first Main differs from the confirmed receipt")
-    life = runtime.lifecycle[state.week.ordinal]
+    life = runtime.lifecycle.get(state.week.ordinal)
+    if life is None:
+        # A Working Draft may already have closed the last Saved week in K-27.
+        life = next((row for row in runtime._saved_life if row.week == state.week), None)
+    if life is None and runtime.k27_enabled:
+        life, _ = runtime.history_at(state.week.ordinal)
+    if life is None:
+        raise G2IntegrityError("First Main lacks its Saved opening Lifecycle")
     expected = _build(runtime, source, state, life, signed_publication(runtime, source), request.command)
     if receipt.result != {"command_id": COMMAND_ID, "action": "resolve-live-entry",
                           "manual_save_required": True, "entry": expected}:

@@ -12,6 +12,7 @@ from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.configured_qmain import (
     CONFIGURED_SOURCES, CONFIGURED_TEMPLATES_BY_SOURCE, configured_geometry_from_event,
+    reviewed_qualification_wild_card_slots,
 )
 from beta_engine.domain.tournaments.draw_authority import (
     TournamentDrawAuthority,
@@ -105,8 +106,14 @@ class FaxReferencePlayerDraw(FrozenInput):
                 qualifier_spots=self.source_event.qualifier_spots,
                 wild_card_slots=topology.main.wild_card_slots,
             )
-            input_schema = (configured_geometry_from_event(self.source_event).draw_input_schema if configured
-                            else "tournament_draw_input_authority.v3")
+            q_wc_slots = reviewed_qualification_wild_card_slots(self.source_event) if configured else 0
+            input_schema = (
+                "tournament_draw_input_authority.v13" if q_wc_slots else
+                configured_geometry_from_event(self.source_event).draw_input_schema if configured else
+                "tournament_draw_input_authority.v3"
+            )
+            if self.draw_input.qualification_wild_card_slot_count != q_wc_slots:
+                raise ValueError("Native Q/Main Draw Input changes reviewed Qualification WC capacity")
             if self.draw_input.schema_version != input_schema or self.draw_input.main_seed_count != self.source_event.seeds_count:
                 raise ValueError("Native Q/Main requires its exact seeding and versioned initial Draw Input")
         else:
@@ -134,10 +141,10 @@ class FaxReferencePlayerDraw(FrozenInput):
             )
         if finals and self.draw_input.main_seed_count != self.source_event.seeds_count:
             raise ValueError("Finals Draw Input changes source seed count")
-        if not finals and self.draw_input.schema_version not in {
-            "tournament_draw_input_authority.v3",
-            "tournament_draw_input_authority.v12",
-        }:
+        allowed_initial = {"tournament_draw_input_authority.v3", "tournament_draw_input_authority.v12"}
+        if configured and reviewed_qualification_wild_card_slots(self.source_event):
+            allowed_initial.add("tournament_draw_input_authority.v13")
+        if not finals and self.draw_input.schema_version not in allowed_initial:
             raise ValueError(
                 "FAX initial Draw requires canonical pre-repair WC Draw Input"
             )

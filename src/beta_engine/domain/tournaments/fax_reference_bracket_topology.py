@@ -306,6 +306,7 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
         CROSS_TEMPLATE,
         EXPLICIT_SCHEDULE_KEY,
         GENERAL_GEOMETRY_KEY,
+        REVIEWED_MAIN_WC_OVERRIDE,
         PADDED_TEMPLATE,
         SYNTHETIC_WC_OVERRIDE,
         configured_geometry_from_event,
@@ -324,7 +325,9 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
 
             expected_overrides.update((GENERAL_GEOMETRY_KEY, POINTS_GEOMETRY_OVERRIDE_KEY))
         cross_week_source_schedule(event)
-    if event.wild_cards:
+    if REVIEWED_MAIN_WC_OVERRIDE in event.event_level_overrides:
+        expected_overrides.add(REVIEWED_MAIN_WC_OVERRIDE)
+    elif event.wild_cards:
         if (
             cross_week or event.template_id == PADDED_TEMPLATE or shape.main_entrants != 4
             or not event.event_id.startswith("synthetic-")

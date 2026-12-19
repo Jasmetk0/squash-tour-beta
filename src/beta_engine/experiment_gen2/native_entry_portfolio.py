@@ -22,6 +22,7 @@ from beta_engine.domain.tournaments.configured_qmain import (
     CROSS_BINDING_SCHEMA, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE, PaddedConfiguredQMainGeometry,
     EXPLICIT_SCHEDULE_KEY, EXPLICIT_SCHEDULE_VERSION,
     GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry,
+    REVIEWED_MAIN_WC_OVERRIDE,
 )
 from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at, resolve_entry_timing
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
@@ -48,7 +49,7 @@ from beta_engine.experiment_gen2.native_commitment_review import (
     reviewed_transfer,
 )
 from beta_engine.experiment_gen2.native_initial_wild_cards import (
-    SyntheticInitialWildCards,
+    SyntheticInitialWildCards, ReviewedInitialMainWildCards,
     initial_wild_cards,
     remaining_reviewed_reserves,
 )
@@ -58,6 +59,7 @@ PADDED_KIND = "native_entry_portfolio_edition.v2"
 CROSS_KIND = "native_entry_portfolio_edition.v3"
 EXPLICIT_KIND = "native_entry_portfolio_edition.v4"
 GENERAL_KIND = "native_entry_portfolio_edition.v5"
+REVIEWED_WC_KIND = "native_entry_portfolio_edition.v6"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -92,12 +94,16 @@ class PortfolioEdition(legacy.AutoQMainSpec):
         return resolve_entry_timing(self.entry_timing, self.first_play)
 
     @property
+    def initial_main_wild_cards(self):
+        return self.synthetic_initial_wild_cards
+
+    @property
     def wild_card_slots(self):
         return 1 if self.synthetic_initial_wild_cards is not None else 0
 
     def source_event(self):
         event = super().source_event()
-        if self.wild_card_slots:
+        if self.synthetic_initial_wild_cards is not None:
             event = event.model_copy(update={
                 "wild_cards": self.wild_card_slots,
                 "event_level_overrides": {**event.event_level_overrides, SYNTHETIC_WC_OVERRIDE: self.wild_card_slots},
@@ -106,7 +112,7 @@ class PortfolioEdition(legacy.AutoQMainSpec):
 
     @model_validator(mode="after")
     def check_entry_timing(self):
-        if self.wild_card_slots and (
+        if self.synthetic_initial_wild_cards is not None and (
                 self.cross_week or self.shape.main_entrants != 4 or not self.edition_id.startswith("synthetic-")
         ):
             raise ValueError("Explicit initial WC/RWC only supports the generated same-week four-player Main Draw")
@@ -221,6 +227,38 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
             **base.event_level_overrides, GENERAL_GEOMETRY_KEY: GENERAL_GEOMETRY_VERSION,
             POINTS_GEOMETRY_OVERRIDE_KEY: CLASSIC_SECTION_POINTS_GEOMETRY_V1,
         }})
+
+
+class ReviewedMainWildCardPortfolioEdition(GeneralSchedulePortfolioEdition):
+    """General dated geometry with explicit Main WC/RWC evidence."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v6"]
+    reviewed_initial_main_wild_cards: ReviewedInitialMainWildCards
+
+    @property
+    def initial_main_wild_cards(self):
+        return self.reviewed_initial_main_wild_cards
+
+    @property
+    def wild_card_slots(self):
+        return len(self.reviewed_initial_main_wild_cards.nominees)
+
+    @model_validator(mode="after")
+    def check_reviewed_main_wild_cards(self):
+        if self.synthetic_initial_wild_cards is not None:
+            raise ValueError("General reviewed Main WC cannot mix legacy synthetic nominations")
+        if self.wild_card_slots >= self.shape.main_entrants - self.shape.qualifier_spots:
+            raise ValueError("General reviewed Main WC must leave at least one direct Main slot")
+        return self
+
+    def source_event(self):
+        base = super().source_event()
+        return base.model_copy(update={
+            "wild_cards": self.wild_card_slots,
+            "event_level_overrides": {
+                **base.event_level_overrides, REVIEWED_MAIN_WC_OVERRIDE: self.wild_card_slots,
+            },
+        })
 
 
 class EntryPortfolio(native_qmain.NativeQMainPair):
@@ -606,10 +644,10 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id):
     if _entry(rt, pilot, key(main_close.ordinal, "decide", close_count))["rankings"].get(spec.edition_id) != snapshot.fingerprint:
         raise G2IntegrityError("Portfolio Draw changed the frozen Main close ranking")
     eligible = {identity.player_id for identity, _ in legacy._eligible(rt, life, spec.source_event())}
-    if spec.synthetic_initial_wild_cards is not None:
+    if spec.initial_main_wild_cards is not None:
         # Exact reviewed Draw-time facts only: an explicitly unavailable
         # athlete cannot enter Q/Main by passing through ordinary admissions.
-        eligible.difference_update(spec.synthetic_initial_wild_cards.explicitly_unavailable)
+        eligible.difference_update(spec.initial_main_wild_cards.explicitly_unavailable)
     apps = tuple(app for app in previous_apps if app.edition_id == spec.edition_id
                  and app.status == "confirmed" and app.player_id in eligible)
     rows = _application_evidence(rt, pilot, apps)
@@ -708,7 +746,7 @@ def _complete(spec, field):
 
 
 def _resolve_reviewed_wc(rt, life, spec, field, command_id):
-    if spec.synthetic_initial_wild_cards is None:
+    if spec.initial_main_wild_cards is None:
         return None
     return initial_wild_cards(
         spec, field, command_id,
@@ -843,7 +881,7 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     ):
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan")
 
-    if spec.synthetic_initial_wild_cards is not None:
+    if spec.initial_main_wild_cards is not None:
         try:
             field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
             wild_cards = initial_wild_cards(spec, field, command_id)

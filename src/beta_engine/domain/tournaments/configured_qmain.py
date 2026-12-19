@@ -38,6 +38,7 @@ GENERAL_GEOMETRY_VERSION = "native_general_knockout_geometry.v1"
 
 # Explicit generated proof only. No configured Q/Main package gains WC slots by default.
 SYNTHETIC_WC_OVERRIDE = "native_synthetic_initial_wild_card_slots"
+REVIEWED_MAIN_WC_OVERRIDE = "native_reviewed_initial_main_wild_card_slots"
 
 
 class ConfiguredQMainGeometry(FrozenInput):
@@ -164,11 +165,19 @@ def configured_geometry_from_event(event):
             or event.event_level_overrides[GENERAL_GEOMETRY_KEY] != GENERAL_GEOMETRY_VERSION
             or event.event_level_overrides.get(EXPLICIT_SCHEDULE_KEY) != EXPLICIT_SCHEDULE_VERSION
             or event.event_level_overrides.get(POINTS_GEOMETRY_OVERRIDE_KEY) != CLASSIC_SECTION_POINTS_GEOMETRY_V1
-            or event.wild_cards
         ):
-            raise ValueError("General Q/Main source requires explicit dated geometry and no implicit Wild Cards")
+            raise ValueError("General Q/Main source requires explicit dated geometry")
+        if REVIEWED_MAIN_WC_OVERRIDE in event.event_level_overrides:
+            slots = event.event_level_overrides[REVIEWED_MAIN_WC_OVERRIDE]
+            if (type(slots) is not int or slots != event.wild_cards
+                    or not 1 <= slots < event.main_draw_size - event.qualifier_spots):
+                raise ValueError("General Q/Main source requires exact reviewed Main WC capacity")
+        elif event.wild_cards:
+            raise ValueError("General Q/Main source does not permit implicit Wild Cards")
         model = GeneralConfiguredQMainGeometry
     else:
+        if REVIEWED_MAIN_WC_OVERRIDE in event.event_level_overrides:
+            raise ValueError("Reviewed Main WC requires general Q/Main geometry")
         model = PaddedConfiguredQMainGeometry if event.template_id == PADDED_TEMPLATE else ConfiguredQMainGeometry
     return model(
         main_entrants=event.main_draw_size, qualification_entrants=event.qualification_draw_size,

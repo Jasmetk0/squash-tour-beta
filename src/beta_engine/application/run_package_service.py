@@ -224,6 +224,31 @@ class RunPackageService:
             if document.package_type.value == "Setup"
             else document.leaf_documents()
         )
+        target_calendar = None
+        validate_calendar_entity = None
+        if any(
+            entity.entity_kind == "calendar.event.v1"
+            for leaf in reviewed_documents
+            for entity in leaf.entities
+        ):
+            from beta_engine.application.run_calendar_read_authority import (
+                resolve_saved_run_calendar,
+            )
+            from beta_engine.domain.calendar.calendar_import_compatibility import (
+                validate_calendar_entity_for_run_calendar,
+            )
+
+            target_calendar = resolve_saved_run_calendar(
+                session,
+                run_id=run_id,
+                branch_id=branch_id,
+                _repository=(
+                    self.repository
+                    if hasattr(self.repository, "_known_saved_run_projection")
+                    else None
+                ),
+            )
+            validate_calendar_entity = validate_calendar_entity_for_run_calendar
         for leaf in reviewed_documents:
             leaf_source_fingerprint = leaf.source_fingerprint
             prior_same = versions.get((leaf.package_id, leaf.source_version))
@@ -262,6 +287,12 @@ class RunPackageService:
                 if not entity.valid:
                     invalid.append(label)
                     continue
+                if target_calendar is not None and validate_calendar_entity is not None:
+                    reasons = validate_calendar_entity(entity, target_calendar)
+                    if reasons:
+                        invalid.append(label)
+                        conflicts.append(f"{label}:incompatible_run_calendar")
+                        continue
                 old = current.get(key)
                 if old is None:
                     additions.append(label)
@@ -277,11 +308,12 @@ class RunPackageService:
             for e in entities
             if (e.source_package_id, e.source_entity_id) not in included
         ]
+        invalid_set = set(invalid)
         incoming_targets = {
             (leaf.package_id, entity.source_entity_id): entity
             for leaf in document.leaf_documents()
             for entity in leaf.entities
-            if entity.valid
+            if entity.valid and f"{leaf.package_id}/{entity.source_entity_id}" not in invalid_set
         }
         available_targets = {**current, **incoming_targets}
         unresolved = []
@@ -424,11 +456,13 @@ class RunPackageService:
             }
             if set(resolutions) - divergence_labels:
                 raise RunPackageConflictError("Conflict resolution is not reviewed")
-            if any(item in selected for item in preview.invalid):
-                raise RunPackageConflictError("Selected logical bundle is invalid")
             selected_packages = {label.split("/", 1)[0] for label in selected}
             hard = []
             for conflict in preview.conflicts:
+                if conflict.endswith(":incompatible_run_calendar"):
+                    if conflict.removesuffix(":incompatible_run_calendar") in selected:
+                        hard.append(conflict)
+                    continue
                 if conflict.endswith("incompatible_reference"):
                     source_label, target_part = conflict.split("->", 1)
                     target_label = target_part.rsplit(":", 1)[0]
@@ -443,9 +477,16 @@ class RunPackageService:
                 if package_id == document.package_id or package_id in selected_packages:
                     hard.append(conflict)
             if hard:
+                if any(item.endswith(":incompatible_run_calendar") for item in hard):
+                    raise RunPackageConflictError(
+                        "Selected Package scope has a hard conflict: "
+                        "calendar event is incompatible with the Run calendar"
+                    )
                 raise RunPackageConflictError(
                     "Selected Package scope has a hard conflict"
                 )
+            if any(item in selected for item in preview.invalid):
+                raise RunPackageConflictError("Selected logical bundle is invalid")
             for conflict in preview.conflicts:
                 if (
                     conflict.endswith(":local_divergence")

@@ -25,7 +25,7 @@ def can_advance(source, week):
 
 
 def boundary_ordinal(source):
-    return source.announcement.ordinal + int(source.entry_enabled)
+    return source.announcement.ordinal + int(source.entry_enabled) + int(source.second_entry_enabled)
 
 
 def notice(source):
@@ -110,15 +110,15 @@ def signed_publication(runtime, source):
 def validate_saved_boundary(runtime, source):
     """Cold-open guard over the actual authenticated history and source."""
     week = runtime.state.week
+    first_due = source.entry_enabled and week.ordinal >= source.announcement.ordinal + 1
+    second_due = source.second_entry_enabled and week.ordinal == source.announcement.ordinal + 2
+    allowed_extra = (1, 2) if second_due else (0, 1) if first_due else (0,)
     if (
         runtime.pointer_id != runtime.branch_id
         or week.ordinal > boundary_ordinal(source)
         or runtime.windows["tour.editions"].count != 0
         or runtime.windows["tour.transitions"].count != week.ordinal
-        or runtime.windows["tour.receipts"].count not in (
-            (week.ordinal, week.ordinal + 1) if source.entry_enabled and week.ordinal == boundary_ordinal(source)
-            else (week.ordinal,)
-        )
+        or runtime.windows["tour.receipts"].count - week.ordinal not in allowed_extra
         or runtime.windows["cp.events"].count != week.ordinal
     ):
         raise G2IntegrityError("Reference publication history contains unsupported sporting operations")
@@ -144,7 +144,14 @@ def validate_saved_boundary(runtime, source):
         from beta_engine.experiment_gen2.native_fax_v03_first_entry import signed_entry
 
         entry = signed_entry(runtime, source)
-        if runtime.windows["tour.receipts"].count != week.ordinal + int(entry is not None):
+        second = None
+        if second_due:
+            from beta_engine.experiment_gen2.native_fax_v03_second_entry import signed_second
+
+            if entry is None:
+                raise G2IntegrityError("Second Main needs the historical first Saved slot")
+            second = signed_second(runtime, source)
+        if runtime.windows["tour.receipts"].count != week.ordinal + int(entry is not None) + int(second is not None):
             raise G2IntegrityError("Reference Entry receipt count differs from the Saved authority")
 
 

@@ -9,6 +9,7 @@ from beta_engine.domain.run_packages import CanonicalPackageDocument
 from beta_engine.domain.tournaments.configured_qmain import GeneralConfiguredQMainGeometry, configured_geometry_from_event
 from beta_engine.domain.tournaments.fax_reference_bracket_topology import build_configured_qmain_topology
 from beta_engine.experiment_gen2.native_creation import _read_edition_document
+from beta_engine.experiment_gen2.edition_promotion import _planned_edition
 from beta_engine.experiment_gen2.native_entry_portfolio import GENERAL_KIND, reviewed_package
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.support.gen2_http import run_cli
@@ -71,6 +72,11 @@ def test_all_reference_geometries_compile_without_fixture_specific_shapes():
         assert topology.ranked_point_stages == (*shape.main_points_stages, *shape.qualification_points_stages)
         assert set(event.required_ranking_point_stages) == set(topology.ranked_point_stages)
         assert event.points_table_complete
+        planned = _planned_edition(spec)
+        assert planned.point_table == {
+            stage.replace("round_of_", "round", 1): spec.point_table[stage]
+            for stage in shape.main_points_stages
+        }
     assert len(seen) == 18
 
 

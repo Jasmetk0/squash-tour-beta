@@ -76,9 +76,12 @@ COUNTRY_OPTIONAL_TABULAR_FIELDS = (
 COUNTRY_EXPORT_TABULAR_FIELDS = (*COUNTRY_TABULAR_FIELDS, *COUNTRY_OPTIONAL_TABULAR_FIELDS)
 
 
-def _load_json(path: str | Path) -> dict:
-    with Path(path).open("r", encoding="utf-8") as fh:
-        return json.load(fh)
+def _load_json(path: str | Path, *, trusted_root: Path | None = None) -> dict:
+    from beta_engine.infrastructure.safe_config_paths import load_trusted_json_object
+
+    source = Path(path)
+    root = source.parent if trusted_root is None else Path(trusted_root)
+    return load_trusted_json_object(source, root)
 
 
 def _write_json(path: str | Path, payload: dict) -> None:
@@ -87,24 +90,32 @@ def _write_json(path: str | Path, payload: dict) -> None:
         fh.write("\n")
 
 
-def load_countries_config(path: str | Path) -> "CountriesConfig":
+def load_countries_config(
+    path: str | Path,
+    *,
+    trusted_root: Path | None = None,
+) -> "CountriesConfig":
     from beta_engine.domain.countries.models import CountriesConfig
 
-    return CountriesConfig.model_validate(_load_json(path))
+    return CountriesConfig.model_validate(_load_json(path, trusted_root=trusted_root))
 
 
 def load_player_identity_config(
     path: str | Path = "config/player_generation/player_identity.json",
+    *,
+    trusted_root: Path | None = None,
 ) -> PlayerIdentityConfig:
-    return PlayerIdentityConfig.model_validate(_load_json(path))
+    return PlayerIdentityConfig.model_validate(_load_json(path, trusted_root=trusted_root))
 
 
 def load_manual_player_overrides_config(
     path: str | Path = "config/player_generation/manual_player_overrides.json",
+    *,
+    trusted_root: Path | None = None,
 ) -> "ManualPlayerOverridesRegistry":
     from beta_engine.domain.players import ManualPlayerOverridesRegistry
 
-    return ManualPlayerOverridesRegistry.model_validate(_load_json(path))
+    return ManualPlayerOverridesRegistry.model_validate(_load_json(path, trusted_root=trusted_root))
 
 
 def export_countries_to_csv(

@@ -7,6 +7,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from beta_engine.api.deps import ApiRuntime, get_run_working_draft_service, get_runtime
+from beta_engine.api.safe_errors import (
+    ErrorDetail,
+    safe_internal_http_error,
+    sanitize_public_error_message,
+)
 from beta_engine.application.atp_next_gen_edition import (
     ATPNextGenEditionPreviewRequest,
     preview_atp_next_gen_edition,
@@ -30,8 +35,11 @@ _logger = logging.getLogger(__name__)
 
 
 def conflict(exc):
+    message = sanitize_public_error_message(
+        str(exc), "Calendar tour request conflicts with the current Run state"
+    )
     return HTTPException(
-        status_code=409, detail={"code": "calendar_tour_conflict", "message": str(exc)}
+        status_code=409, detail={"code": "calendar_tour_conflict", "message": message}
     )
 
 
@@ -111,10 +119,13 @@ def native_transition_readiness(
     except HTTPException:
         raise
     except Exception as exc:
-        _logger.exception("Unhandled native transition readiness failure")
-        raise HTTPException(
-            status_code=500,
-            detail={"code": "internal_calendar_tour_error", "message": "Internal transition readiness failure"},
+        raise safe_internal_http_error(
+            _logger,
+            "native transition readiness",
+            ErrorDetail(
+                code="internal_calendar_tour_error",
+                message="Internal transition readiness failure",
+            ),
         ) from exc
 
 

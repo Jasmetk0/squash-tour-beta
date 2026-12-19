@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -39,6 +40,13 @@ class EntryDecision(BaseModel):
     travel_score: float = Field(ge=0.0, le=1.0)
     quality_score: float = Field(ge=0.0, le=1.0)
     prestige_score: float = Field(ge=0.0, le=1.0)
+
+
+class UnlocatedEntryDecision(EntryDecision):
+    """Explicit unknown venue: never encode missing travel as a real distance."""
+
+    travel_score: None = None
+    travel_evidence: Literal["not_configured"] = "not_configured"
 
 
 class TournamentEntry(BaseModel):

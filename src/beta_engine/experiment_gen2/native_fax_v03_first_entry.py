@@ -1,8 +1,8 @@
 """Bounded opt-in first Main application slot for the owned FAX v0.3 source.
 
-Explicit reviewed player intents are an acceptance input, not a substitute for
-the future automatic AI preference policy. No accepted field, host, or Draw is
-created by these applications.
+The v3 source accepts explicit reviewed intents; the v4 source generates
+preferences from owned player observations and an explicit unlocated policy.
+Neither creates an accepted field, host, or Draw.
 """
 from typing import Literal
 
@@ -23,6 +23,8 @@ from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.experiment_gen2.native_fax_v03_publication import signed_publication
 
 SCHEMA = "fax_v03_reviewed_first_main.v1"
+AUTO_SCHEMA = "fax_v03_automatic_first_main.v1"
+AUTO_POLICY = "fax-v03-automatic-unlocated-main.v1"
 COMMAND_ID = "fax-v03-entry-main-w57-s1"
 POLICY = "fax-v03-reviewed-first-main.v1"
 
@@ -50,8 +52,70 @@ class FirstMainIntent(FrozenInput):
         return self
 
 
-def _build(source, state, life, public, command):
-    intent = FirstMainIntent.model_validate_json(u_text(command.data))
+def _automatic_choices(runtime, source, life, active, frozen):
+    from beta_engine.core import DeterministicRng, SeedScope
+    from beta_engine.domain.entries.engine import EntryEngine
+    from beta_engine.domain.entries.models import EntryTarget, EntryTuningConfig
+    from beta_engine.domain.players.turn_pro_perception import SelfPerceptionPolicy
+    from beta_engine.experiment_gen2.native_auto_entry import _projection
+
+    policy = source.document.entities[0].payload["automatic_entry_policy"]
+    policy_fp = canonical_hash(policy)
+    engine = EntryEngine(DeterministicRng(runtime.world.bootstrap_seed),
+                         EntryTuningConfig.model_validate(policy["tuning"]))
+    perception = SelfPerceptionPolicy.model_validate_json(u_text(policy["perception"]))
+    if runtime.saved.week != life.week:
+        raise G2IntegrityError("Automatic Main needs its own Saved sporting checkpoint")
+    profiles = {p.player_id: p for p in runtime.world.players}
+    records = {p.player_id: p for p in runtime.saved.players}
+    identities = {p.player_id: p for p in life.players}
+    date = life.week.calendar_position
+    rngs = {item.event_id: engine.rng.branch(
+        SeedScope.WEEK, date.calendar_year, date.year_week, item.event_id, frozen.slot,
+    ) for item in active}
+    plans = {item.event_id: item for item in active}
+    categories = {
+        f"FAX-V03-{row['id']}": row["category_code"]
+        for row in source.document.entities[0].payload["design"]["editions"]
+    }
+    projected = {}
+    choices = []
+    counts = {target.value: 0 for target in EntryTarget}
+    for pid, eid in frozen.eligible:
+        if pid not in projected:
+            if pid not in profiles or pid not in records:
+                raise G2IntegrityError("Automatic Main requires an owned player profile and sporting record")
+            projected[pid] = _projection(
+                runtime, identities[pid], records[pid], profiles[pid], perception,
+                runtime.world.bootstrap_seed, life.week,
+            )
+        player, observation = projected[pid]
+        decision = engine.decide_unlocated_entry(
+            player=player, event_id=eid, week=plans[eid].first_play.week,
+            tour_level="WORLD_TOUR", category=categories[eid], event_rng=rngs[eid],
+        )
+        counts[decision.target.value] += 1
+        # The Main window is an application to the whole Edition, not a
+        # promise of direct Main acceptance (Master §15.1).
+        choices.append(EntryPreference(
+            player_id=pid, edition_id=eid, interested=decision.target != EntryTarget.NONE,
+            score=decision.entry_score,
+            evidence=canonical_hash([policy_fp, decision.model_dump(mode="json"), observation]),
+        ))
+    return tuple(choices), {
+        "automatic_policy_fingerprint": policy_fp,
+        "location": "not_configured",
+        "target_counts": counts,
+    }
+
+
+def _build(runtime, source, state, life, public, command):
+    automatic = source.automatic_entry_enabled
+    if automatic:
+        if command.data != {"schema_version": AUTO_SCHEMA}:
+            raise ValueError("Automatic Main accepts only its exact slot command, not caller preferences")
+    else:
+        intent = FirstMainIntent.model_validate_json(u_text(command.data))
     if (command.action != "resolve-live-entry" or command.command_id != COMMAND_ID
             or command.edition_id is not None or not source.entry_enabled
             or state.week.ordinal != source.announcement.ordinal + 1):
@@ -86,22 +150,30 @@ def _build(source, state, life, public, command):
                     ) < life.policy.automatic_retirement_age):
                 eligible.append((player.player_id, item.event_id))
     eligible = tuple(sorted(eligible))
-    selected = {row.key: row.priority for row in intent.applications}
-    if not selected.keys() <= set(eligible):
-        raise ValueError("Main intent requires a known eligible professional and currently open Edition")
-    # Explicit priority is not an inferred AI score. Omitted candidates decline
-    # this reviewed slot, with one complete simultaneous set of preferences.
     frozen = FrozenEntryPortfolio(
         run_id=state.run_id, branch_id=state.branch_id, week=state.week,
         slot=1, eligible=eligible, openings=openings, applications=(),
     )
-    intent_fp = canonical_hash(intent.model_dump(mode="json"))
     frozen_fp = frozen.fingerprint
-    choices = tuple(EntryPreference(
-        player_id=pid, edition_id=eid, interested=(pid, eid) in selected,
-        score=-float(selected.get((pid, eid), 0)),
-        evidence=canonical_hash([frozen_fp, intent_fp, pid, eid, selected.get((pid, eid))]),
-    ) for pid, eid in eligible)
+    extra = {}
+    if automatic:
+        choices, extra = _automatic_choices(runtime, source, life, active, frozen)
+        intent_fp = canonical_hash([AUTO_SCHEMA, extra["automatic_policy_fingerprint"]])
+        policy_id = AUTO_POLICY
+    else:
+        selected = {row.key: row.priority for row in intent.applications}
+        if not selected.keys() <= set(eligible):
+            raise ValueError("Main intent requires a known eligible professional and currently open Edition")
+        # Omitted candidates decline this reviewed slot; explicit priority is
+        # not an inferred AI score.
+        intent_fp = canonical_hash(intent.model_dump(mode="json"))
+        choices = tuple(EntryPreference(
+            player_id=pid, edition_id=eid, interested=(pid, eid) in selected,
+            score=-float(selected.get((pid, eid), 0)),
+            evidence=canonical_hash([frozen_fp, intent_fp, pid, eid, selected.get((pid, eid))]),
+        ) for pid, eid in eligible)
+        policy_id = POLICY
+    selected_count = sum(row.interested for row in choices)
     portfolio = resolve_entry_portfolio(frozen, choices)
     evidence = {row.key: row.evidence for row in choices}
     decisions = tuple(sorted((EntryDecisionEvidence(
@@ -110,14 +182,15 @@ def _build(source, state, life, public, command):
     ) for row in portfolio.applications), key=lambda row: (row.event_id, row.player_id)))
     resolution, batch = validate_native_decisions(
         life, decisions, slot_ordinal=1, batch_fp=portfolio.preferences_fingerprint,
-        context=canonical_hash([frozen_fp, intent_fp, public]), policy_id=POLICY,
+        context=canonical_hash([frozen_fp, intent_fp, public]), policy_id=policy_id,
     )
-    if len(resolution.to_validated_entry_slot().valid_applications) != len(selected):
+    if len(resolution.to_validated_entry_slot().valid_applications) != selected_count:
         raise G2IntegrityError("First Main applications lack real sporting eligibility")
     return {
-        "schema_version": SCHEMA, "source_fingerprint": source.document.source_fingerprint,
+        "schema_version": AUTO_SCHEMA if automatic else SCHEMA, "source_fingerprint": source.document.source_fingerprint,
         "week": state.week.model_dump(mode="json"), "ordinal": 1,
-        "input_mode": "reviewed_explicit_intents", "open_event_ids": [r.edition_id for r in openings],
+        "input_mode": "automatic_unlocated" if automatic else "reviewed_explicit_intents",
+        "open_event_ids": [r.edition_id for r in openings], **extra,
         "eligible_pair_count": len(eligible), "portfolio_result": portfolio.model_dump(mode="json"),
         "resolution": resolution.model_dump(mode="json"),
         "submission_batch": batch.model_dump(mode="json") if batch else None,
@@ -137,7 +210,7 @@ class FirstMainEntry(CalendarTourService):
         if authority is not None or state != rt.signed or rt.pending or signed_entry(rt, rt.native_fax_reference):
             raise ValueError("First Main needs its one clean Saved opening slot")
         life, _ = rt._native_inputs()
-        info = _build(rt.native_fax_reference, state, life,
+        info = _build(rt, rt.native_fax_reference, state, life,
                       signed_publication(rt, rt.native_fax_reference), command)
         return state, {"command_id": command.command_id, "action": command.action,
                        "manual_save_required": True, "entry": info}
@@ -159,7 +232,7 @@ def signed_entry(runtime, source):
             or request.command.command_id != receipt.command_id):
         raise G2IntegrityError("Reference first Main differs from the confirmed receipt")
     life = runtime.lifecycle[state.week.ordinal]
-    expected = _build(source, state, life, signed_publication(runtime, source), request.command)
+    expected = _build(runtime, source, state, life, signed_publication(runtime, source), request.command)
     if receipt.result != {"command_id": COMMAND_ID, "action": "resolve-live-entry",
                           "manual_save_required": True, "entry": expected}:
         raise G2IntegrityError("Reference first Main differs from its authenticated inputs")

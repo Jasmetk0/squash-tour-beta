@@ -1165,12 +1165,12 @@ class L5Runtime(L2Runtime):
         from beta_engine.experiment_gen2.native_fax_v03_reference import BLOCKER
         source = self.native_fax_reference
         if source.entry_enabled and command.action == "resolve-live-entry":
-            from beta_engine.experiment_gen2.native_fax_v03_first_entry import COMMAND_ID, SCHEMA
+            from beta_engine.experiment_gen2.native_fax_v03_first_entry import AUTO_SCHEMA, COMMAND_ID, SCHEMA
 
             if (
                 self.state.week.ordinal == source.announcement.ordinal + 1
                 and command.command_id == COMMAND_ID and command.edition_id is None
-                and command.data.get("schema_version") == SCHEMA
+                and command.data.get("schema_version") == (AUTO_SCHEMA if source.automatic_entry_enabled else SCHEMA)
             ):
                 return
         if (

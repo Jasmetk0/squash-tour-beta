@@ -1140,7 +1140,7 @@ def _chronological_authorities(rt, pilot, active):
         raise G2IntegrityError("Chronological Portfolio differs from its owned Schedule order")
     active_ids = tuple(row.edition.edition_id for row in active)
     active_set = set(active_ids)
-    cancelled, archived = set(), []
+    cancelled, archive_ids = set(), []
     finals_archived = 0
     for source in sources:
         eid = source.edition_id
@@ -1162,10 +1162,12 @@ def _chronological_authorities(rt, pilot, active):
             continue
         if row.get("outcome") != "drawn" or rt.state.week.ordinal <= source.week.ordinal:
             raise G2IntegrityError("Chronological Portfolio lacks its active drawn Edition")
-        history = rt.history_edition(eid)
-        if history is None or not history.result_confirmed:
-            raise G2IntegrityError("Chronological Portfolio lacks its confirmed archived Edition")
-        archived.append(history)
+        archive_ids.append(eid)
+    histories = ({a.edition.edition_id: a for a in rt.iter_history_editions(archive_ids)}
+                 if archive_ids else {})
+    if set(histories) != set(archive_ids) or any(not a.result_confirmed for a in histories.values()):
+        raise G2IntegrityError("Chronological Portfolio lacks its confirmed archived Edition")
+    archived = [histories[eid] for eid in archive_ids]
     remaining = tuple(eid for eid in all_ids if eid not in cancelled)
     closed_count = len(archived) + finals_archived
     if (closed_count != rt.closed["tour.editions"].base
@@ -1199,7 +1201,9 @@ def archived_authorities(rt, pilot, active):
 
 def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None, portfolio_fingerprint=None):
     command_id = key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)
-    row = _entry(rt, pilot, command_id, portfolio_fingerprint=portfolio_fingerprint)
+    # The caller already authenticated this exact receipt. Don't inflate and
+    # parse the same archive segment again merely to read its entry field.
+    row = _entry_from_receipt(receipt_row, pilot, portfolio_fingerprint=portfolio_fingerprint)
     expected_data = PortfolioCommand(stage="draw", ordinal=1, edition_id=spec.edition_id).model_dump(mode="json")
     command = receipt_row.request.get("command", {})
     if (

@@ -1,0 +1,75 @@
+name: Verify Gen II rally validation hot path
+on:
+  push:
+    branches:
+      - verify/gen2-rally-validation-hotpath-20261220
+permissions:
+  contents: read
+env:
+  G2_L5: '1'
+  G2_INCR: '1'
+  G2_SHARE: '1'
+  G2_K27: '1'
+  G2_SERIAL_RESULT_BYTES: '1'
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - run: PYTHONPATH=src:. GITHUB_EVENT_NAME=gen2_finals_reservation python -m pytest -vv --maxfail=1 tests/domain/test_rally_control_validation_hotpath.py tests/domain/test_rally_control.py tests/core/test_rng_derive_parity.py tests/domain/test_match_engine_performance_equivalence.py tests/domain/test_match_engine_hot_loop_determinism.py
+      - name: Confirm original RNG tests fail for both positions
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin 07ae8c416c9b906c9aa5c6691a4de73641a7de0f
+          git worktree add --detach "$RUNNER_TEMP/rng-old" 07ae8c416c9b906c9aa5c6691a4de73641a7de0f
+          cp tests/core/test_rng_derive_parity.py "$RUNNER_TEMP/rng-old/tests/core/test_rng_derive_parity.py"
+          cd "$RUNNER_TEMP/rng-old"
+          set +e
+          PYTHONPATH=src:. GITHUB_EVENT_NAME=gen2_finals_reservation python -m pytest -q tests/core/test_rng_derive_parity.py -k two_part_fast_path > "$RUNNER_TEMP/negative.txt" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/negative.txt"
+          test "$rc" = 1
+          grep -Fq 'FAILED tests/core/test_rng_derive_parity.py::test_two_part_fast_path_uses_str_not_custom_format[True]' "$RUNNER_TEMP/negative.txt"
+          grep -Fq 'FAILED tests/core/test_rng_derive_parity.py::test_two_part_fast_path_uses_str_not_custom_format[False]' "$RUNNER_TEMP/negative.txt"
+  paired-kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - name: ABBA BAAB full-match benchmark in fresh processes
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin ba2f0bc791bcd0aa61d6c2be10c9b65e7228399e
+          git worktree add --detach "$RUNNER_TEMP/base" ba2f0bc791bcd0aa61d6c2be10c9b65e7228399e
+          root="$PWD"
+          for label in A1 B1 B2 A2 B3 A3 A4 B4; do
+            code="$root"
+            if [[ "$label" = A* ]]; then code="$RUNNER_TEMP/base"; fi
+            (cd "$code" && PYTHONPATH=src:. PYTHONHASHSEED=0 python tools/bench_match_engine.py --matches 64) > "$RUNNER_TEMP/$label.json"
+          done
+          python - "$RUNNER_TEMP" <<'PY'
+          import json, pathlib, statistics, sys
+          root = pathlib.Path(sys.argv[1])
+          result = {}
+          for arm in "AB":
+              runs = []
+              for i in range(1, 5):
+                  report = json.loads((root / f"{arm}{i}.json").read_text())
+                  assert report["sha256"] == "cf2420584b5d7b9f8ebb03134e30e508e49e0a6cffa19518e2176e1523620ad9"
+                  assert report["runs"][0]["total_rallies"] == 3961
+                  runs.append(report["runs"][0]["wall_seconds"])
+              result[arm] = {"runs": runs, "median": statistics.median(runs)}
+          print("VALIDATION_PAIR_RESULT", json.dumps(result, sort_keys=True))
+          PY

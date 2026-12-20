@@ -1,0 +1,227 @@
+"""Authenticate and freeze package-owned Finals Race and initial field.
+
+The ordinary native portfolio is the complete source universe in this slice.
+No client entrant lists, historical FAX W61 constants or simulated matches.
+The resulting receipt is not a Draw: slot execution remains blocked.
+"""
+from __future__ import annotations
+
+import json
+from typing import Literal
+
+from beta_engine.domain.finals import (
+    WorldTourFinalsRaceConfiguration, WorldTourFinalsRaceInput,
+    WorldTourFinalsRacePlayer, WorldTourFinalsRaceResult, WorldTourFinalsRaceSnapshot,
+    WorldTourFinalsParticipantSelectionConfiguration, WorldTourFinalsParticipantSelectionSnapshot,
+    calculate_world_tour_finals_race, select_world_tour_finals_participants,
+)
+from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
+from beta_engine.domain.rankings.calendar_official import CalendarRankingWeek
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.calendar_tour import (
+    CalendarTourReceipt, CalendarTourTransition, canonical_award_result, professional_ranking_players,
+)
+from beta_engine.domain.tournaments.point_award_authority import TournamentPlayerPointAwardAuthority
+from beta_engine.experiment_gen2.fax_finals_race import winner
+from beta_engine.experiment_gen2.history_lookup import read
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+STAGE = "finals-admission"
+DRAW_BLOCKER = "native_finals_draw_adoption_required"
+
+
+class NativeFinalsAdmission(FrozenInput):
+    schema_version: Literal["native_finals_admission.v1"] = "native_finals_admission.v1"
+    reservation_fingerprint: str
+    portfolio_fingerprint: str
+    source_saved_head: str
+    configuration: WorldTourFinalsRaceConfiguration
+    race: WorldTourFinalsRaceSnapshot
+    selection_configuration: WorldTourFinalsParticipantSelectionConfiguration
+    direct_winners: tuple[tuple[str, str], ...]
+    selection: WorldTourFinalsParticipantSelectionSnapshot
+
+    @property
+    def fingerprint(self):
+        return canonical_hash(self.model_dump(mode="json"))
+
+
+def eligible_sources(pilot):
+    """Select by actual Run ordinal, never by fixed historical FAX ordinal."""
+    finals = pilot.finals
+    return tuple(sorted((
+        e for e in pilot.editions
+        if e.week.season_index == finals.cutoff_week.season_index
+        and e.week.ordinal < finals.cutoff_week.ordinal
+        and e.source_event().category in finals.eligible_categories
+    ), key=lambda e: e.edition_id))
+
+
+def _records(rt, sequence, active, model):
+    for digest in rt.closed[sequence].element_digests(rt.sink):
+        yield model.model_validate_json(read(rt.sink, digest))
+    yield from active
+
+
+def _terminal_receipts(rt, required):
+    found = {}
+    for rec in _records(rt, "tour.receipts", rt.signed.receipts, CalendarTourReceipt):
+        for eid, result in rec.result.get("completed_editions", {}).items():
+            if eid in required:
+                if eid in found:
+                    raise ValueError(f"Duplicate Finals source completion: {eid}")
+                found[eid] = result
+    if set(found) != required:
+        raise ValueError(f"Missing Finals source completions: {sorted(required - found.keys())}")
+    return found
+
+
+def _cutoff(rt, spec):
+    week = spec.cutoff_week
+    if rt.state != rt.signed or rt.pending or rt.signed.week != week or rt.state.slot_cursor:
+        raise ValueError("Finals admission requires the clean Saved cutoff before play")
+    life, _ = rt.history_at(week.ordinal)
+    official = rt.ranking_at(week.ordinal)
+    transitions = tuple(t for t in _records(
+        rt, "tour.transitions", rt.signed.transitions, CalendarTourTransition,
+    ) if t.target_week == week)
+    owner = (rt.run_id, rt.branch_id)
+    if (len(transitions) != 1 or life.week != week or not life.policy.requires_turn_pro
+            or official is None or (official.week.season_index, official.week.week) != (week.season_index, week.week)
+            or official.fingerprint != transitions[0].ranking_fingerprint
+            or any((v.run_id, v.branch_id) != owner for v in (life, official))):
+        raise ValueError("Finals admission requires the exact owned cutoff publication and Lifecycle")
+    players = tuple(WorldTourFinalsRacePlayer(player_id=p.player_id, tie_break_token=p.tie_break_token)
+                    for p in professional_ranking_players(life, before=week))
+    if not {row.player_id for row in official.rows} <= {p.player_id for p in players}:
+        raise ValueError("Finals cutoff publication has a foreign player")
+    return players, official, transitions[0]
+
+
+def _awards(rt, source, terminal, contributions):
+    eid = source.edition_id
+    authority = rt.history_edition(eid)
+    if authority is None or not authority.result_confirmed or not authority.canonical_binding or authority.draw is None:
+        raise ValueError(f"Finals source lacks confirmed canonical Edition: {eid}")
+    binding = authority.canonical_binding
+    if (
+        authority.edition.week != source.week or not authority.edition.ranked
+        or authority.edition.point_table != source.point_table
+        or binding.schema_version != source.binding_schema
+        or binding.source_event != source.source_event()
+        or binding.calendar_projection_fingerprint != source.fingerprint
+        or binding.schedule != source.schedule()
+        or (authority.draw.run_id, authority.draw.branch_id) != (rt.run_id, rt.branch_id)
+        or not authority.tournament_fingerprint
+        or terminal.get("fingerprint") != authority.tournament_fingerprint
+    ):
+        raise ValueError(f"Finals source differs from owned Edition: {eid}")
+    draw = binding.draw_input
+    entrants = {*draw.direct_main_player_ids, *draw.wild_card_player_ids, *draw.qualification_player_ids}
+    awards = tuple(TournamentPlayerPointAwardAuthority.model_validate_json(json.dumps(a))
+                   for a in terminal.get("prepared_awards", ()))
+    if not entrants or len(awards) != len(entrants) or {a.player_id for a in awards} != entrants:
+        raise ValueError(f"Finals awards do not cover the exact field: {eid}")
+    completed = CalendarRankingWeek(season_index=source.week.season_index, week=source.week.week)
+    position = rt.clock.position_at_ordinal(source.week.ordinal + 1)
+    published = CalendarRankingWeek(season_index=position.season_index, week=position.season_week)
+    for award in awards:
+        expected = canonical_award_result(authority, award, edition_id=eid, completed=completed, published=published)
+        if contributions.pop((eid, award.player_id), None) != expected or expected.points != award.race_points_awarded:
+            raise ValueError(f"Finals award differs from published contribution: {eid}/{award.player_id}")
+    return awards
+
+
+def build(rt, pilot, *, command_id, source_saved_head):
+    """Derive exact selection from authenticated native Saved data, without writes."""
+    spec = pilot.finals
+    if spec is None or not rt.k27_enabled:
+        raise ValueError("Finals admission requires an owned reservation and K-27 history")
+    # The shared v1 Race types still use bounded historical RankingWeek labels.
+    # Within one season their ordering is identical to the native Run clock.
+    if spec.cutoff_week.week > 61 or spec.cutoff_week.season_index >= 50 or spec.participant_capacity > 128:
+        raise ValueError("Finals admission exceeds the shared v1 Race schema bounds")
+    players, official, transition = _cutoff(rt, spec)
+    sources = eligible_sources(pilot)
+    required = {e.edition_id for e in sources}
+    if not required or not set(spec.direct_entry_event_ids) <= required:
+        raise ValueError("Finals has no complete owned eligible source universe")
+    played = _terminal_receipts(rt, required)
+    published = tuple(row for row in rt.ranking_results(rt.signed, rt.cp, spec.cutoff_week, rt.clock)
+                      if row.edition_id in required)
+    contributions = {(r.edition_id, r.player_id): r for r in published}
+    if len(contributions) != len(published):
+        raise ValueError("Duplicate published Finals contributions")
+    results = []
+    winners = []
+    for source in sources:
+        eid = source.edition_id
+        for award in _awards(rt, source, played[eid], contributions):
+            results.append(WorldTourFinalsRaceResult(
+                run_id=rt.run_id, branch_id=rt.branch_id, event_id=eid, edition_id=eid,
+                completed_week=RankingWeek(season_index=source.week.season_index, week=source.week.week),
+                player_id=award.player_id, race_points=award.race_points_awarded,
+                source_award_fingerprint=award.award_fingerprint,
+            ))
+        if eid in spec.direct_entry_event_ids:
+            winners.append(winner(rt, eid, played[eid]))
+    if contributions:
+        raise ValueError("Unexpected published Finals contributions")
+    common = dict(
+        run_id=rt.run_id, branch_id=rt.branch_id, target_season_index=spec.cutoff_week.season_index,
+        finals_event_id=spec.edition_id, calendar_content_fingerprint=pilot.fingerprint,
+        adopted_by_command_id=command_id,
+    )
+    config = WorldTourFinalsRaceConfiguration(
+        **common, eligible_categories=spec.eligible_categories, best_n=spec.best_n,
+        cutoff_week=RankingWeek(season_index=spec.cutoff_week.season_index, week=spec.cutoff_week.week),
+        cutoff_official_ranking_fingerprint=official.fingerprint,
+        cutoff_transition_fingerprint=canonical_hash(transition.model_dump(mode="json")),
+    )
+    race = calculate_world_tour_finals_race(WorldTourFinalsRaceInput(
+        run_id=rt.run_id, branch_id=rt.branch_id, target_season_index=config.target_season_index,
+        cutoff_week=config.cutoff_week, cutoff_official_ranking_fingerprint=official.fingerprint,
+        eligibility_fingerprint=config.eligibility_fingerprint, policy_id=config.policy_id,
+        best_n=config.best_n, players=players, eligible_results=tuple(results),
+    ))
+    selection_config = WorldTourFinalsParticipantSelectionConfiguration(
+        **common, race_snapshot_fingerprint=race.fingerprint, participant_capacity=spec.participant_capacity,
+        direct_entry_event_ids=spec.direct_entry_event_ids,
+    )
+    selection = select_world_tour_finals_participants(
+        configuration=selection_config, race_snapshot=race, direct_entry_winners=tuple(winners),
+    )
+    return NativeFinalsAdmission(
+        reservation_fingerprint=spec.fingerprint, portfolio_fingerprint=pilot.fingerprint,
+        source_saved_head=source_saved_head, configuration=config, race=race,
+        selection_configuration=selection_config, direct_winners=tuple(winners), selection=selection,
+    )
+
+
+def verify_saved(rt, pilot, chain, signed, command_id, expected_data):
+    """Recompute the signed selection from the same cutoff evidence on reopen."""
+    request = signed.request.get("command", {})
+    source = request.get("expected_saved_head")
+    info = signed.result.get("entry", {})
+    if (not source or not any(rid == source for rid, _, _ in chain)
+            or request.get("action") != "resolve-live-entry" or request.get("command_id") != command_id
+            or request.get("edition_id") is not None or request.get("data") != expected_data
+            or not signed.request.get("explicit_confirmation")
+            or info.get("portfolio") != pilot.fingerprint or info.get("stage") != STAGE
+            or info.get("week") != pilot.finals.cutoff_week.ordinal or info.get("ordinal") != 1):
+        raise G2IntegrityError("Finals admission lacks the exact Saved command and owner")
+    # A mere ancestor ID is insufficient: require the actual authenticated
+    # Saved step consuming that parent, not another week or a detached receipt.
+    if not any(
+        header.get("parent_revision_id") == source
+        and any(rt.store.get_json(digest) == signed.request for digest in header.get("steps", ()))
+        for _, _, header in chain
+    ):
+        raise G2IntegrityError("Finals admission is not present in the authenticated Saved step")
+    try:
+        frozen = NativeFinalsAdmission.model_validate_json(json.dumps(info["admission"]))
+        expected = build(rt, pilot, command_id=command_id, source_saved_head=source)
+        if frozen != expected or info.get("admission_fingerprint") != expected.fingerprint:
+            raise ValueError("Finals selection differs from authenticated Race")
+    except (ValueError, KeyError) as exc:
+        raise G2IntegrityError("Finals admission differs from the exact cutoff sources") from exc

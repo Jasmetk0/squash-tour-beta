@@ -402,7 +402,7 @@ class PortfolioCommand(FrozenInput):
     schema_version: Literal[
         "native_entry_portfolio_slot.v1", "native_entry_portfolio_slot.v2",
     ] = SCHEMA
-    stage: Literal["schedule", "decide", "draw"]
+    stage: Literal["schedule", "decide", "draw", "finals-admission"]
     ordinal: StrictInt = Field(ge=1)
     edition_id: str | None = None
 
@@ -460,6 +460,8 @@ def pending(rt):
         draw_editions.sort(key=lambda e: (-e.point_table["champion"], e.edition_id))
     candidates.extend(PortfolioCommand(stage="draw", ordinal=1, edition_id=e.edition_id)
                       for e in draw_editions)
+    if pilot.finals is not None and week == pilot.finals.cutoff_week:
+        candidates.append(PortfolioCommand(stage="finals-admission", ordinal=1))
     for command in candidates:
         command_id = key(week.ordinal, command.stage, command.ordinal, command.edition_id)
         if not receipt(rt, command_id):
@@ -559,7 +561,25 @@ def inspect_saved_entries(rt, *, include_applications):
 def public_inspection(rt):
     """Saved-only list, with no technical provenance, hidden score or private priorities."""
     result = inspect_saved_entries(rt, include_applications=True)
-    return result.public if result is not None else None
+    if result is None:
+        return None
+    pilot = rt.native_qmain
+    if pilot.finals is None or rt.signed.week.ordinal < pilot.finals.cutoff_week.ordinal:
+        return result.public
+    signed = receipt(rt, key(pilot.finals.cutoff_week.ordinal, "finals-admission"))
+    if signed is None:
+        return result.public
+    frozen = _entry_from_receipt(signed, pilot, portfolio_fingerprint=result.portfolio_fingerprint)["admission"]
+    # Race standings are sporting public data; do not expose private tie
+    # tokens, full provenance, or unsaved candidates in the Admin view.
+    return {**result.public, "finals": {
+        "edition_id": pilot.finals.edition_id,
+        "cutoff_week": pilot.finals.cutoff_week.model_dump(mode="json"),
+        "race": [{"rank": row["rank"], "player_id": row["player_id"], "race_points": row["race_points"]}
+                 for row in frozen["race"]["rows"]],
+        "participants": frozen["selection"]["participants"],
+        "draw_status": "admission_saved",
+    }}
 
 
 def admin_commitment_attention(rt):
@@ -670,6 +690,16 @@ class PortfolioEntryService(CalendarTourService):
                 ))
                 info["finals_reservation_fingerprint"] = pilot.finals.fingerprint
             return state.model_copy(update={"editions": (*state.editions, *planned)}), {**result, "entry": info}
+        if intent.stage == "finals-admission":
+            from beta_engine.experiment_gen2 import native_finals_admission
+
+            rt._check_head()
+            admission = native_finals_admission.build(
+                rt, pilot, command_id=command.command_id, source_saved_head=rt.head_id,
+            )
+            info["admission"] = admission.model_dump(mode="json")
+            info["admission_fingerprint"] = admission.fingerprint
+            return state, {**result, "entry": info}
         life, _ = rt._native_inputs()
         if (not life.policy.requires_turn_pro or life.week != state.week
                 or (life.run_id, life.branch_id, life.fingerprint) != (state.run_id, state.branch_id, state.lifecycle_fingerprint)):
@@ -1073,12 +1103,16 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
 def finals_admission_blocker(rt):
     pilot = rt.native_qmain
     if isinstance(pilot, EntryPortfolio) and pilot.finals is not None and rt.state.week.ordinal >= pilot.finals.cutoff_week.ordinal:
+        if receipt(rt, key(pilot.finals.cutoff_week.ordinal, "finals-admission")) is not None:
+            from beta_engine.experiment_gen2.native_finals_admission import DRAW_BLOCKER
+
+            return DRAW_BLOCKER
         return FINALS_BLOCKER
     return None
 
 
 def verify_finals_reservation_presence(rt, pilot, chain, *, portfolio_fingerprint=None):
-    """Only the appended planned authority is allowed; Race/Draw are not yet enabled."""
+    """Only the planned authority and an independently derived Race receipt are allowed."""
     if pilot.finals is None:
         return
     spec = pilot.finals
@@ -1108,6 +1142,17 @@ def verify_finals_reservation_presence(rt, pilot, chain, *, portfolio_fingerprin
         raise G2IntegrityError("Finals reservation Schedule has a foreign owner or week")
     verify_planned_finals(rt, pilot, authority, portfolio_fingerprint=portfolio_fingerprint)
     verify_finals_publication(rt.state, pilot)
+    admission_id = key(spec.cutoff_week.ordinal, "finals-admission")
+    admission = receipt(rt, admission_id)
+    if admission is not None:
+        from beta_engine.experiment_gen2 import native_finals_admission
+
+        if rt.state.week != spec.cutoff_week:
+            raise G2IntegrityError("Finals admission outside the exact cutoff")
+        native_finals_admission.verify_saved(
+            rt, pilot, chain, admission, admission_id,
+            PortfolioCommand(stage="finals-admission", ordinal=1).model_dump(mode="json"),
+        )
 
 
 def verify_finals_publication(state, pilot):

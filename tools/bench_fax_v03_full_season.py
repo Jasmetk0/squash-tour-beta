@@ -23,7 +23,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import resource
 import sqlite3
 import sys
 import tempfile
@@ -65,6 +64,11 @@ from beta_engine.experiment_gen2.native_fax_v03_season import (
     load_fax_v03_design,
 )
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+if __package__:
+    from .gen2_benchmark_memory import peak_rss_kib
+else:
+    from gen2_benchmark_memory import peak_rss_kib
 
 
 def _file_size(path: Path) -> int:
@@ -305,6 +309,7 @@ def _restore_on_copy(source_store, run_id, branch_id, final_head_id, final_head_
                 "target_revision_id": target_revision_id,
                 "target_root": target_root,
                 "restored_head_id": copy_rt.head_id,
+                "restored_head_root": copy_rt.head_root,
                 "restore_s": round(restore_s, 4),
             }
 
@@ -698,7 +703,7 @@ def run_benchmark(
 
         total_wall_s = time.perf_counter() - wall_start
         total_cpu_s = time.process_time() - cpu_start
-        peak_rss_kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        peak_rss_kb = peak_rss_kib()
 
         s0_wall = sum(m["wall_s"] for m in week_metrics if m["season"] == 0)
         s1_wall = sum(m["wall_s"] for m in week_metrics if m["season"] == 1)

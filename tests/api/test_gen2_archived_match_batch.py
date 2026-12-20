@@ -17,8 +17,7 @@ def _digest(path):
 
 
 def _read(path, run, pointer, revision, ids, *, mode):
-    import resource
-
+    from tools.gen2_benchmark_memory import peak_rss_kib
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
     configure_internal_runtime()
     from beta_engine.experiment_gen2.ledger import G2ConflictError
@@ -49,7 +48,7 @@ def _read(path, run, pointer, revision, ids, *, mode):
                 with pytest.raises(G2ConflictError, match="does not match"):
                     probe.match_details(ids, saved_revision=("other", root))
             return {"full_record_sha256": exact, "wall_s": elapsed, "cpu_s": used,
-                    "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                    "peak_rss_kib": peak_rss_kib(),
                     "counters": {k: after[k] - before[k] for k in before}}
 
 

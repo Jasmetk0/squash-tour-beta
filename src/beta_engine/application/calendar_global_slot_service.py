@@ -247,14 +247,15 @@ def apply_global_slot(session, ctx, state, command, *, persist, native_inputs=No
         events = {e.tournament_id: e for e in successor.tournaments_for(starts)}
     else:
         events = {e.tournament_id: e for e in successor.tournaments}
+    # Bind the updated Edition and command receipt to the same terminal
+    # evidence without serializing every accepted rally a second time.
+    fingerprints = {eid: event.fingerprint for eid, event in events.items() if eid in starts}
     editions = tuple(
         a.model_copy(
             update={
                 "played_saved_head": a.played_saved_head
                 or starts[a.edition.edition_id],
-                "tournament_fingerprint": events[a.edition.edition_id].fingerprint
-                if a.edition.edition_id in events
-                else None,
+                "tournament_fingerprint": fingerprints.get(a.edition.edition_id),
             }
         )
         if a.edition.edition_id in starts
@@ -270,7 +271,7 @@ def apply_global_slot(session, ctx, state, command, *, persist, native_inputs=No
     )
     completed_editions = {
         eid: {
-            "fingerprint": event.fingerprint,
+            "fingerprint": fingerprints[eid],
             "winner_player_id": event.winner_player_id if hasattr(event, "winner_player_id") else event.matches[-1].result.winner_player_id,
             "prepared_awards": [
                 a.model_dump(mode="json") for a in (

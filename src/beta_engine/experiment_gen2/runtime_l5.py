@@ -63,6 +63,7 @@ from unittest import mock
 
 from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
 from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
@@ -1322,9 +1323,16 @@ class L5Runtime(L2Runtime):
             if native_draft_recovery_rejected(self):
                 raise G2ConflictError(REQUIRES_REVIEW)
 
+    def preview(self, command):
+        if command.action in {"next-slot", "next-match"}:
+            with inspection_inputs(match_guard_budget=0):
+                return super().preview(command)
+        return super().preview(command)
+
     def execute(self, request_json, *, journal=True):
+        from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
+
         if self.native_fax_reference is not None:
-            from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
             if not self.native_fax_reference.publication_enabled:
                 self._require_executable_reference()
             self._require_reference_transition(CalendarTourCommit.model_validate(request_json).command)
@@ -1352,7 +1360,15 @@ class L5Runtime(L2Runtime):
         # The checkpoint guard is required even with result reuse switched off.
         # Create evidence only after slot validation. It must survive through
         # _accept but never cross a command boundary, even during draft replay.
-        with _STEP_LOCK:
+        # Share verified Draw plans across preparation, projection and Tour
+        # validation. Terminal match bytes are streamed once for both the
+        # tournament and awards, with bounded, exact nested mutation guards.
+        action = command.get("action") if isinstance(command, dict) else None
+        if isinstance(request_json, CalendarTourCommit):
+            action = request_json.command.action
+        inputs = (inspection_inputs(match_guard_budget=64 * 1024 * 1024)
+                  if action in ("next-slot", "next-match") else contextlib.nullcontext())
+        with _STEP_LOCK, inputs:
             previous, self._slot_encoding = self._slot_encoding, None
             try:
                 return super().execute(request_json, journal=journal)

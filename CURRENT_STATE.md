@@ -1,3 +1,11 @@
+# Gen II slot profiling — 20 December 2026 (isolated candidate)
+
+Stacked on #2333, outside the merged buuk baseline. [Local replay and recovery
+evidence](docs/testing/GEN2_SLOT_REPLAY_20261220.md) covers eight recorded
+FAX slot commands and a separate native two-Finals parity check. Median replay
+wall time fell 12.4% on the measured Windows window. Live full-season timing,
+native-writer comparison and release acceptance remain open.
+
 # Export and independent recovery evidence — 12 December 2026 (candidate)
 
 Integration base `ce1aea32c0be3caa0078559ba9a02e64388adbd5` includes #2104 and

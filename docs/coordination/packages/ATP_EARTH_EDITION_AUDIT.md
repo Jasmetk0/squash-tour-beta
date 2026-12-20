@@ -22,19 +22,19 @@ Status: in progress. This branch carries the public-safe coordination record for
 
 The large rendered register and legacy baseline snapshots are outputs or archives, not additional files to edit. The historical research workflow can publish a combined artifact: keep uncleared source changes off this public branch and off public Actions. For cross-lane handoff, reuse the existing [pinned crosswalk and consolidation review](https://github.com/Jasmetk0/squash-tour-beta/pull/2258) rather than creating a parallel registry. **Private now** means use the same identifiers and file roles in the audit record, not put the restricted payload into public source shards. Any later source transfer must preserve lineage and be checked against the exact allowed audience and use.
 
-## Snapshot — 2026-12-19
+## Snapshot — 2026-12-20
 
 | Measure | Count |
 | --- | ---: |
 | Inherited research profiles | 1,742 |
 | Inherited nominally complete | 584 |
 | Inherited in progress | 1,158 |
-| Independent edition audits started | 1,063 |
+| Independent edition audits started | 1,064 |
 | Independent nominal audits completed with qualifications | 1 |
-| First deep passes complete, nominal audit still open | 1,058 |
+| First deep passes complete, nominal audit still open | 1,059 |
 | Companion passes outside the inherited edition index | 2 |
 
-The first detailed pass covers all 67 in-scope editions in the 2005 season and all 67 in-scope editions in the 2006 season. Nominal validation and release approval remain separate; all 66 in-scope editions in 2007 now also have a first detailed pass. All 65 played and in-scope 2008 editions now have a first detailed pass, verified against the pinned season inventory. The cancelled Bangalore alias does not count as a played edition. The next chronological season is 2009.
+The 2015 first-pass checkpoint matches all 66 edition keys in the pinned season inventory, with no gaps or duplicate entries. The chronological queue has entered 2016. Nominal validation, rights clearance, and production playability remain separate.
 
 Completed nominal audits and blocked first passes are subsets of the started count. A blocked first pass is not counted as nominally complete. A separately held, doubles-only companion is tracked outside the inherited singles-edition denominator and does not change it. These figures are audit progress, not the fraction of editions playable or legally cleared. No production pack or runtime change is part of this snapshot. Active audit queue: start at season 2000 and continue in calendar order through 2026, including ATP Tour and Grand Slams together. The modern pilot records remain available but are no longer the first queue. The 1990–1999 research is deferred to the final history phase, not a pre-alpha prerequisite.
 

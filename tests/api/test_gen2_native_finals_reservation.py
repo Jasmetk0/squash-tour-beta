@@ -3,6 +3,7 @@ import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.experiment_gen2.native_finals_reservation import BLOCKER
+from beta_engine.experiment_gen2.native_finals_admission import DRAW_BLOCKER
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.experiment_gen2.test_native_finals_reservation import synthetic_document
 from tests.support.gen2_http import run_cli
@@ -80,11 +81,16 @@ def test_saved_finals_reservation_announces_and_stops_before_unowned_draw(tmp_pa
         assert next(row for row in selected if row["player_id"] == champion_id)["qualification_source"] == "direct_entry"
         assert admission["configuration"]["cutoff_official_ranking_fingerprint"] == cutoff["state"]["transitions"][-1]["ranking_fingerprint"]
         admitted = tour.view()
-        assert BLOCKER in admitted["transition_blockers"]
+        assert DRAW_BLOCKER in admitted["transition_blockers"]
+        assert BLOCKER not in admitted["transition_blockers"]
+        public = admitted["entry_portfolio"]["finals"]
+        assert public["participants"] == selected
+        assert all("tie_break_token" not in row for row in public["race"])
         assert not admitted.get("pending_auto_entry")
         tour.review("draw", "cannot-bypass-native-group-adoption", edition_id=finals, expected=409)
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == admitted["saved_head_revision_id"]
-        assert BLOCKER in tour.view()["transition_blockers"]
+        assert DRAW_BLOCKER in tour.view()["transition_blockers"]
+        assert tour.view()["entry_portfolio"]["finals"] == public
         assert not tour.view().get("pending_auto_entry")
     assert career.audit()["head"] == admitted["saved_head_revision_id"]

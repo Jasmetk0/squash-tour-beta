@@ -1070,7 +1070,8 @@ class L5Runtime(L2Runtime):
         if (isinstance(self.native_qmain, native_entry_portfolio.EntryPortfolio)
                 and self.native_qmain.finals is not None
                 and command.edition_id == self.native_qmain.finals.edition_id):
-            raise ValueError("Package-owned Finals reservation awaits authenticated Race admission")
+            raise ValueError(native_entry_portfolio.finals_admission_blocker(self)
+                             or "Package-owned Finals reservation awaits authenticated Race admission")
         if command.action in {"transition", "season-transition"} and (blocker := native_entry_portfolio.finals_admission_blocker(self)):
             raise ValueError(blocker)
         if isinstance(self.native_qmain, native_entry_portfolio.EntryPortfolio) and (

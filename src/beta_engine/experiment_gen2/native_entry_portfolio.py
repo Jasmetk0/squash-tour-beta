@@ -561,7 +561,25 @@ def inspect_saved_entries(rt, *, include_applications):
 def public_inspection(rt):
     """Saved-only list, with no technical provenance, hidden score or private priorities."""
     result = inspect_saved_entries(rt, include_applications=True)
-    return result.public if result is not None else None
+    if result is None:
+        return None
+    pilot = rt.native_qmain
+    if pilot.finals is None or rt.signed.week.ordinal < pilot.finals.cutoff_week.ordinal:
+        return result.public
+    signed = receipt(rt, key(pilot.finals.cutoff_week.ordinal, "finals-admission"))
+    if signed is None:
+        return result.public
+    frozen = _entry_from_receipt(signed, pilot, portfolio_fingerprint=result.portfolio_fingerprint)["admission"]
+    # Race standings are sporting public data; do not expose private tie
+    # tokens, full provenance, or unsaved candidates in the Admin view.
+    return {**result.public, "finals": {
+        "edition_id": pilot.finals.edition_id,
+        "cutoff_week": pilot.finals.cutoff_week.model_dump(mode="json"),
+        "race": [{"rank": row["rank"], "player_id": row["player_id"], "race_points": row["race_points"]}
+                 for row in frozen["race"]["rows"]],
+        "participants": frozen["selection"]["participants"],
+        "draw_status": "admission_saved",
+    }}
 
 
 def admin_commitment_attention(rt):
@@ -1085,6 +1103,10 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
 def finals_admission_blocker(rt):
     pilot = rt.native_qmain
     if isinstance(pilot, EntryPortfolio) and pilot.finals is not None and rt.state.week.ordinal >= pilot.finals.cutoff_week.ordinal:
+        if receipt(rt, key(pilot.finals.cutoff_week.ordinal, "finals-admission")) is not None:
+            from beta_engine.experiment_gen2.native_finals_admission import DRAW_BLOCKER
+
+            return DRAW_BLOCKER
         return FINALS_BLOCKER
     return None
 

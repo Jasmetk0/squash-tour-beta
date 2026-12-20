@@ -9,6 +9,7 @@ from beta_engine.application.fax_reference_v03_round_plan import build_fax_v03_r
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity, canonical_hash
+from beta_engine.domain.tournaments.configured_qmain import CATEGORY
 from beta_engine.experiment_gen2 import native_entry_portfolio
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.native_creation import _read_edition_document
@@ -57,7 +58,7 @@ def synthetic_document(clock):
     payload = {
         "schema_version": KIND, "edition_id": "synthetic-finals", "name": "Generated Finals",
         "announcement_week": at(2), "week": at(10), "cutoff_week": at(10),
-        "best_n": 2, "eligible_categories": ["SYNTHETIC_GEN2_PILOT"],
+        "best_n": 2, "eligible_categories": [CATEGORY],
         "direct_entry_event_ids": ["synthetic-portfolio-a"],
         "group_count": 2, "group_size": 4, "seed_slots_per_group": 0, "seed_placements": [],
         "advancing_per_group": 2, "crossings": [

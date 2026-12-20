@@ -143,6 +143,16 @@ FP_DOMAIN = {"tour": "g2.l5.fp.tour.v1", "cp": "g2.l5.fp.checkpoint.v1"}
 CHECK = os.environ.get("G2_L5_CHECK") == "1"
 TERMINAL = "calendar_terminal_edition_result.v1"
 _L5_PLANS = {}
+# Match encodings duplicate detailed sporting objects. Bound the retained
+# encoded bytes in the long-lived L5 scope as well as the production entry cap.
+MAX_L5_RESULT_MATCH_CACHE_BYTES = 128 * 1024 * 1024
+
+
+def _trim_result_match_cache(memo):
+    total = sum(len(encoded) for _, encoded in memo.values())
+    while total > MAX_L5_RESULT_MATCH_CACHE_BYTES:
+        _, encoded = memo.pop(next(iter(memo)))
+        total -= len(encoded)
 
 
 def enabled():
@@ -1455,7 +1465,9 @@ class L5Runtime(L2Runtime):
         match objects (and so their whole rally/stamina detail): at 1,040 players
         that is gigabytes of closed history. Entries survive only while some other
         object still references the match (CPython reference count: the memo
-        tuple and the call argument are the only other holders)."""
+        tuple and the call argument are the only other holders). Also cap the
+        retained canonical bytes of still-live matches; eviction only removes
+        computed encodings, never sporting evidence or authenticated state."""
         import sys
 
         super()._prune_scope()
@@ -1465,6 +1477,7 @@ class L5Runtime(L2Runtime):
         if memo:
             for key in [k for k, (item, _) in memo.items() if sys.getrefcount(item) <= 3]:
                 del memo[key]
+            _trim_result_match_cache(memo)
 
     def _prune_digests(self):
         live = {}

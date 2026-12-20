@@ -829,7 +829,8 @@ def edition_results(authority, event):
         "played": played_fingerprint,
     }
     if terminal:
-        owner = authority.finals_draw_evidence.selection if authority.finals_draw_evidence else authority.ranking_authority
+        finals_evidence = getattr(authority, "finals_draw_evidence", None)
+        owner = finals_evidence.selection if finals_evidence else authority.ranking_authority
         inherited = event.schema_version in {"calendar_followup_knockout.v8", "calendar_group_tournament_result.v1", "calendar_group_tournament_result.v2"} and event.branch_id != owner.branch_id
         if event.run_id != owner.run_id or event.source_saved_head != authority.played_saved_head or (event.branch_id != owner.branch_id and not inherited):
             raise ValueError("Terminal Edition has a foreign played owner/source")

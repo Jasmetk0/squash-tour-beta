@@ -38,7 +38,8 @@ def configuration(group_count=2, group_size=4, *, hybrid=True, width=52, group_w
             'advancing_per_group': 2 if hybrid else 0, 'knockout_crossings': crossings}}
 
 
-def ready_groups(server, *, groups=2, size=4, hybrid=True, width=None, parallel=False, group_win_points=7):
+def ready_groups(server, *, groups=2, size=4, hybrid=True, width=None, parallel=False, group_win_points=7,
+                 group_slot_schedule=None):
     width = width or int(os.environ.get("NATIVE_GROUP_CALENDAR", "52"))
     repo, _ = setup(server, RunCalendar(width, 1, 2030, 2), groups * size + (4 if parallel else 0))
     view = inspect(server)
@@ -52,6 +53,7 @@ def ready_groups(server, *, groups=2, size=4, hybrid=True, width=None, parallel=
         'point_table': ({'champion': 100, 'finalist': 60, 'semifinal': 30,
                          **({'quarterfinal': 15} if groups == 4 else {})} if hybrid else {}),
         'group_configuration': configuration(groups, size, hybrid=hybrid, width=width, group_win_points=group_win_points),
+        **({'group_slot_schedule': group_slot_schedule} if group_slot_schedule is not None else {}),
     }))
     save_tour(server)
     if parallel:
@@ -80,20 +82,35 @@ def ready_groups(server, *, groups=2, size=4, hybrid=True, width=None, parallel=
     return repo
 
 
-def test_two_groups_real_fifteen_matches_save_restart_and_points(tmp_path):
+@pytest.mark.parametrize('group_slot_schedule,expected_slots', [
+    (None, (4, 5, 6, 7, 8)),
+    ({'group_slots': [1, 3, 5], 'knockout_slots': [8, 11]}, (1, 3, 5, 8, 11)),
+])
+def test_two_groups_real_fifteen_matches_save_restart_and_points(tmp_path, group_slot_schedule, expected_slots):
     path = tmp_path / 'groups.db'
     with ApiServer(database_url=f'sqlite:///{path}') as server:
-        ready_groups(server)
+        ready_groups(server, group_slot_schedule=group_slot_schedule)
+        assert inspect(server)['next_slot']['number'] == expected_slots[0]
         result, request = execute(server, command(inspect(server), 'next-match', name='first-group-match'))
         assert result['remaining'] == 3
         assert _request('POST', server.base_url + '/admin/runs/run/branches/branch/calendar-tour/execute', request) == (201, result)
         view = inspect(server)
         frozen = view['next_slot']['snapshot_fingerprint']
         save_tour(server)
+        if group_slot_schedule is not None:
+            from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+            from tests.api.test_calendar_global_slots import sporting
+
+            original = sporting(server).events[-1]
+            assert original.number == expected_slots[0]
+            moved = original.model_copy(update={'number': expected_slots[1]})
+            with pytest.raises(ValueError, match='Explicit group frozen match differs'):
+                GlobalSlot.model_validate_json(moved.model_dump_json())
     with ApiServer(database_url=f'sqlite:///{path}') as server:
         view = inspect(server)
         assert view['next_slot']['snapshot_fingerprint'] == frozen
-        for index in range(5):
+        for index, slot in enumerate(expected_slots):
+            assert inspect(server)['next_slot']['number'] == slot
             execute(server, command(inspect(server), 'next-slot', name=f'complete-slot-{index}'))
             save_tour(server)
         view = inspect(server)
@@ -271,11 +288,15 @@ def test_native_groups_reject_stale_foreign_sources_rollback_and_rehashed_slot(t
         assert inspect(server)['checkpoint_fingerprint'] == clean['checkpoint_fingerprint']
 
 
-def test_mixed_formats_reverse_order_and_cold_restart(tmp_path):
+@pytest.mark.parametrize('group_slot_schedule', [
+    None,
+    {'group_slots': [4, 6, 9], 'knockout_slots': [10, 12]},
+])
+def test_mixed_formats_reverse_order_and_cold_restart(tmp_path, group_slot_schedule):
     from tests.api.test_calendar_global_slots import copy_database, sporting
     source = tmp_path / 'mixed-source.db'
     with ApiServer(database_url=f'sqlite:///{source}') as server:
-        ready_groups(server, parallel=True)
+        ready_groups(server, parallel=True, group_slot_schedule=group_slot_schedule)
         view = inspect(server)['next_slot']
         assert view['remaining'] == 6 and not view['conflicts']
         mids = [m['match_id'] for m in view['matches']]

@@ -1067,6 +1067,12 @@ class L5Runtime(L2Runtime):
             current = next((a for a in self.state.editions if a.edition.edition_id == command.edition_id), None)
             if current is not None and current.draft_promotion is not None and current.canonical_binding is None:
                 raise ValueError("Scheduled Q/Main awaits its exact public Saved Entry; generic Entry and Draw are unavailable")
+        if (isinstance(self.native_qmain, native_entry_portfolio.EntryPortfolio)
+                and self.native_qmain.finals is not None
+                and command.edition_id == self.native_qmain.finals.edition_id):
+            raise ValueError("Package-owned Finals reservation awaits authenticated Race admission")
+        if command.action in {"transition", "season-transition"} and (blocker := native_entry_portfolio.finals_admission_blocker(self)):
+            raise ValueError(blocker)
         if isinstance(self.native_qmain, native_entry_portfolio.EntryPortfolio) and (
             command.action in {"create-edition", "adopt-saved-draw"}
             or (command.action == "resolve-live-entry" and not native_entry_portfolio.is_portfolio(command))
@@ -1154,6 +1160,8 @@ class L5Runtime(L2Runtime):
             return super().transition_blockers(season=season)
         from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
 
+        if blocker := native_entry_portfolio.finals_admission_blocker(self):
+            return [*super().transition_blockers(season=season), blocker]
         if pending := native_entry_portfolio.pending(self) or native_auto_entry.pending(self):
             return [*super().transition_blockers(season=season), f"native_auto_entry:{pending['stage']}"]
         from beta_engine.experiment_gen2.native_qmain import pair_review_blocker

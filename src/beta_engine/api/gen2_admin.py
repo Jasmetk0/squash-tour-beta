@@ -302,6 +302,9 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
 
         if blocker := pair_review_blocker(runtime):
             view["transition_blockers"] = list(dict.fromkeys([*view["transition_blockers"], blocker]))
+        if blocker := native_entry_portfolio.finals_admission_blocker(runtime):
+            for key in ("transition_blockers", "season_transition_blockers"):
+                view[key] = list(dict.fromkeys([*view[key], blocker]))
         if entry := native_entry_portfolio.pending(runtime) or native_auto_entry.pending(runtime):
             view["pending_auto_entry"] = entry
             view["transition_blockers"] = list(dict.fromkeys([

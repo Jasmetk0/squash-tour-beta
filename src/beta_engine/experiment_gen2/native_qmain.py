@@ -622,8 +622,16 @@ def verify_live_sources(runtime, pilot, chain):
     # Hash the authenticated owned portfolio once per inspection. Never retain
     # this value across Saved heads or use it to bypass per-Edition checks.
     portfolio_fingerprint = pilot.fingerprint if isinstance(pilot, native_entry_portfolio.EntryPortfolio) else None
+    if isinstance(pilot, native_entry_portfolio.EntryPortfolio):
+        native_entry_portfolio.verify_finals_reservation_presence(
+            runtime, pilot, chain, portfolio_fingerprint=portfolio_fingerprint,
+        )
     authorities = _authorities(runtime, pilot, promotion_source=source, linked=current_draft is not None)
     for authority in authorities:
+        if (isinstance(pilot, native_entry_portfolio.EntryPortfolio) and pilot.finals is not None
+                and authority.edition.edition_id == pilot.finals.edition_id):
+            # The presence check above authenticated this exact inert source.
+            continue
         if authority.draft_promotion is not None:
             verify_scheduled(runtime, authority, source=source, current_draft=current_draft, chain=chain)
         elif current_draft is not None and current_draft.edition_id == authority.edition.edition_id:

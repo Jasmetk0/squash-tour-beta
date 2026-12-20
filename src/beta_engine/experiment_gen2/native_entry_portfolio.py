@@ -42,6 +42,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 )
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
 from beta_engine.experiment_gen2 import native_entry_lock, native_qmain
+from beta_engine.experiment_gen2.native_finals_reservation import NativeFinalsReservation, BLOCKER as FINALS_BLOCKER
 from beta_engine.experiment_gen2.edition_promotion import _announced, _planned_edition
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.experiment_gen2.native_commitment_review import (
@@ -327,8 +328,11 @@ class ReviewedFaxV03PortfolioEdition(ReviewedQualificationWildCardPortfolioEditi
         return base.model_copy(update={"category": self.category})
 
 
+@dataclass(frozen=True, slots=True)
 class EntryPortfolio(native_qmain.NativeQMainPair):
     """Reuse the existing composed-source lifecycle, not its manual adoption."""
+
+    finals: NativeFinalsReservation | None = None
 
     def __post_init__(self):
         if (not self.editions
@@ -345,6 +349,15 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
                     raise ValueError("Reviewed transfer does not match the owned venues and full schedule interval")
         if any(edition.forecast_policy != self.editions[0].forecast_policy for edition in self.editions):
             raise ValueError("All owned Editions must use the exact same frozen forecast policy")
+        if self.finals is not None:
+            self.finals.validate_portfolio(self.editions)
+
+    @property
+    def schedule_week(self):
+        earliest = min(e.announcement_week.ordinal for e in self.editions)
+        if self.finals is not None:
+            earliest = min(earliest, self.finals.announcement_week.ordinal)
+        return earliest - 1
 
     @property
     def cross_week(self):
@@ -373,11 +386,16 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
 
     @property
     def population(self):
-        return max(edition.shape.population for edition in self.editions)
+        ordinary = max(edition.shape.population for edition in self.editions)
+        return max(ordinary, self.finals.participant_capacity) if self.finals is not None else ordinary
 
     @property
     def fingerprint(self):
-        return canonical_hash([edition.fingerprint for edition in self.editions])
+        ordinary = [edition.fingerprint for edition in self.editions]
+        if self.finals is None:
+            return canonical_hash(ordinary)
+        return canonical_hash({"schema_version": "native_entry_portfolio_with_finals.v1",
+                               "ordinary": ordinary, "finals": self.finals.fingerprint})
 
 
 class PortfolioCommand(FrozenInput):
@@ -428,7 +446,7 @@ def pending(rt):
     if not isinstance(pilot, EntryPortfolio):
         return None
     week = rt.state.week
-    schedule_week = min(e.announcement_week.ordinal for e in pilot.editions) - 1
+    schedule_week = pilot.schedule_week
     candidates = []
     if week.ordinal == schedule_week:
         candidates.append(PortfolioCommand(stage="schedule", ordinal=1))
@@ -644,6 +662,13 @@ class PortfolioEntryService(CalendarTourService):
             planned = tuple(CalendarEditionAuthority(
                 edition=_planned_edition(spec), created_command_id=command.command_id, created_saved_head=rt.head_id,
             ) for spec in ordered_specs)
+            if pilot.finals is not None:
+                planned = (*planned, CalendarEditionAuthority(
+                    edition=pilot.finals.planned_edition(run_id=state.run_id, branch_id=state.branch_id,
+                                                         command_id=command.command_id),
+                    created_command_id=command.command_id, created_saved_head=rt.head_id,
+                ))
+                info["finals_reservation_fingerprint"] = pilot.finals.fingerprint
             return state.model_copy(update={"editions": (*state.editions, *planned)}), {**result, "entry": info}
         life, _ = rt._native_inputs()
         if (not life.policy.requires_turn_pro or life.week != state.week
@@ -1045,9 +1070,74 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
 
 
 
+def finals_admission_blocker(rt):
+    pilot = rt.native_qmain
+    if isinstance(pilot, EntryPortfolio) and pilot.finals is not None and rt.state.week.ordinal >= pilot.finals.cutoff_week.ordinal:
+        return FINALS_BLOCKER
+    return None
+
+
+def verify_finals_reservation_presence(rt, pilot, chain, *, portfolio_fingerprint=None):
+    """Only the appended planned authority is allowed; Race/Draw are not yet enabled."""
+    if pilot.finals is None:
+        return
+    spec = pilot.finals
+    schedule_id = key(pilot.schedule_week, "schedule")
+    signed = receipt(rt, schedule_id)
+    matches = tuple(a for a in rt.state.editions if a.edition.edition_id == spec.edition_id)
+    if rt.state.week.ordinal > spec.cutoff_week.ordinal:
+        raise G2IntegrityError("Finals reservation cannot advance beyond its unadmitted Race cutoff")
+    if signed is None:
+        if matches or rt.state.week.ordinal > pilot.schedule_week:
+            raise G2IntegrityError("Finals reservation lacks its exact Saved Schedule")
+        return
+    if len(matches) != 1 or rt.state.week.ordinal < pilot.schedule_week:
+        raise G2IntegrityError("Finals reservation does not match the Saved Schedule state")
+    authority = matches[0]
+    parent = next((header for revision, _, header in chain if revision == authority.created_saved_head), None)
+    if parent is None:
+        raise G2IntegrityError("Finals reservation Schedule is outside authenticated Saved ancestry")
+    from beta_engine.experiment_gen2.runtime_l5 import TOUR_KEY
+
+    frame = rt.store.get_json(parent["components"][TOUR_KEY])["frame"]
+    if ((frame["run_id"], frame["branch_id"]) != (rt.run_id, rt.branch_id)
+            or RunWeekPosition.model_validate(frame["week"]).ordinal != pilot.schedule_week):
+        raise G2IntegrityError("Finals reservation Schedule has a foreign owner or week")
+    verify_planned_finals(rt, pilot, authority, portfolio_fingerprint=portfolio_fingerprint)
+
+
+def verify_planned_finals(rt, pilot, authority, *, portfolio_fingerprint=None):
+    spec = pilot.finals
+    schedule_week = pilot.schedule_week
+    schedule_id = key(schedule_week, "schedule")
+    signed = receipt(rt, schedule_id)
+    command = signed.request.get("command", {}) if signed else {}
+    if (
+        spec is None or not signed
+        or authority != CalendarEditionAuthority(
+            edition=spec.planned_edition(run_id=rt.run_id, branch_id=rt.branch_id, command_id=schedule_id),
+            created_command_id=schedule_id, created_saved_head=command.get("expected_saved_head") or "",
+        )
+        or not command.get("expected_saved_head")
+        or command.get("command_id") != schedule_id or command.get("action") != "resolve-live-entry"
+        or command.get("edition_id") is not None
+        or command.get("data") != PortfolioCommand(stage="schedule", ordinal=1).model_dump(mode="json")
+        or not signed.request.get("explicit_confirmation")
+    ):
+        raise G2IntegrityError("Finals reservation differs from its owned signed Schedule")
+    info = _entry(rt, pilot, schedule_id, portfolio_fingerprint=portfolio_fingerprint)
+    if (info.get("week") != schedule_week or info.get("stage") != "schedule" or info.get("ordinal") != 1
+            or info.get("finals_reservation_fingerprint") != spec.fingerprint):
+        raise G2IntegrityError("Finals reservation fingerprint differs from its signed Schedule")
+
+
 def verify_planned(rt, pilot, authority, *, portfolio_fingerprint=None):
+    if pilot.finals is not None and authority.edition.edition_id == pilot.finals.edition_id:
+        # The complete reservation presence check also verifies this authority.
+        verify_planned_finals(rt, pilot, authority, portfolio_fingerprint=portfolio_fingerprint)
+        return
     spec = native_qmain.owned_edition(pilot, authority.edition.edition_id)
-    schedule_week = min(e.announcement_week.ordinal for e in pilot.editions) - 1
+    schedule_week = pilot.schedule_week
     schedule_id = key(schedule_week, "schedule")
     signed = receipt(rt, schedule_id)
     command = signed.request.get("command", {}) if signed else {}

@@ -59,6 +59,7 @@ from beta_engine.experiment_gen2 import (
     native_qmain,
 )
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
+from beta_engine.experiment_gen2 import native_finals_reservation
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.world_packages import OFFICIAL_FAX_WORLD_ID
 
@@ -116,6 +117,11 @@ def _snapshot(documents, run_id, branch_id):
 
 def _read_edition(entity, clock):
     if entity.scope == native_entry_portfolio.SCOPE:
+        if (entity.entity_kind, entity.entity_schema_version) == (native_finals_reservation.KIND, 1):
+            reservation = native_finals_reservation.NativeFinalsReservation.model_validate_json(u_text(entity.payload))
+            if entity.references or (entity.source_entity_id, reservation.week.calendar) != (reservation.edition_id, clock):
+                raise ValueError("Finals reservation source differs from its owned identity or calendar")
+            return reservation
         if (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.SCOPE, 1):
             model = native_entry_portfolio.PortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.PADDED_KIND, 2):
@@ -184,9 +190,13 @@ def _read_edition_document(entities, clock, scope):
     if any((entity.scope,) != scope for entity in entities):
         raise ValueError("Native Edition Package requires the exact matching entity scope")
     if scope == (native_entry_portfolio.SCOPE,):
-        return native_entry_portfolio.EntryPortfolio(tuple(sorted(
-            (_read_edition(entity, clock) for entity in entities), key=lambda edition: edition.edition_id,
-        )))
+        sources = tuple(_read_edition(entity, clock) for entity in entities)
+        reservations = tuple(source for source in sources if isinstance(source, native_finals_reservation.NativeFinalsReservation))
+        if len(reservations) > 1:
+            raise ValueError("Native Entry Portfolio currently supports one exact Finals reservation")
+        ordinary = tuple(sorted((source for source in sources if not isinstance(
+            source, native_finals_reservation.NativeFinalsReservation)), key=lambda edition: edition.edition_id))
+        return native_entry_portfolio.EntryPortfolio(ordinary, finals=reservations[0] if reservations else None)
     if scope == (native_qmain.PADDED_PAIR_SCOPE,):
         if len(entities) != 2:
             raise ValueError("Native padded Q/Main Package requires exactly two owned Editions")
@@ -286,6 +296,15 @@ def _edition_evidence(package, edition):
         }
     if isinstance(edition, native_qmain.NativeQMainPair):
         if isinstance(edition, native_entry_portfolio.EntryPortfolio):
+            if edition.finals is not None:
+                return {
+                    "schema_version": "native_entry_portfolio_source.v2",
+                    "package_id": package.package_id,
+                    "source_fingerprint": package.source_fingerprint,
+                    "editions": _edition_members(edition),
+                    "finals": {"edition_id": edition.finals.edition_id,
+                               "reservation_fingerprint": edition.finals.fingerprint},
+                }
             schema = "native_entry_portfolio_source.v1"
         elif isinstance(edition, native_qmain.NativeQMainPaddedPair):
             schema = "native_qmain_padded_pair_source.v1"

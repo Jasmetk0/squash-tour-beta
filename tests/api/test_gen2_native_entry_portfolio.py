@@ -149,6 +149,50 @@ def test_portfolio_real_multi_edition_public_notice_decisions_and_play(tmp_path)
         assert tour.view()["saved_head_revision_id"] == published["saved_head_revision_id"]
     assert career.audit()["head"] == published["saved_head_revision_id"]
 
+    # Reuse the same genuine Played/Saved career instead of simulating a
+    # second season for the diagnostic. A separate process opens its exact
+    # head without Draft recovery and SQL query-only prevents writes.
+    import json
+    import subprocess
+    import sys
+
+    diagnostic_script = """
+import json
+import sys
+from contextlib import closing
+from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+configure_internal_runtime()
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+from beta_engine.experiment_gen2.saved_entry_opportunity import inspect_saved_initial_entry_opportunity
+
+path, run, branch, *editions = sys.argv[1:]
+with closing(L5Store(path, run_id=run)) as store:
+    store.db.execute("PRAGMA query_only=ON")
+    head = store.branch_head(run, branch)
+    changes = store.db.total_changes
+    with closing(L5Runtime.open(store, run, branch, recover=False)) as runtime:
+        reports = [
+            inspect_saved_initial_entry_opportunity(runtime, edition).model_dump(mode="json")
+            for edition in editions
+        ]
+        assert (runtime.head_id, runtime.head_root) == tuple(head)
+        assert not runtime.pending
+    assert store.branch_head(run, branch) == head
+    assert store.db.total_changes == changes
+print(json.dumps(reports))
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", diagnostic_script, str(career.database), career.run, career.source, *editions],
+        check=True, capture_output=True, text=True, timeout=120,
+    )
+    reports = json.loads(completed.stdout)
+    assert len(reports) == 2
+    for report, info in zip(reports, (results[7][0], results[8][0]), strict=True):
+        assert report["ranking_snapshot_fingerprint"] == info["ranking"]
+        assert sum(row["initial_draw_place"] != "not_selected" for row in report["rows"]) == 7
+        assert {row["initial_draw_place"] for row in report["rows"]} >= {"direct_main", "qualification"}
+
 
 
 def test_simultaneous_conflicting_draws_do_not_choose_a_winner(tmp_path):

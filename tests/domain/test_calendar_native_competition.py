@@ -7,8 +7,10 @@ import pytest
 from beta_engine.application.calendar_tour_service import CalendarTourCommand
 from beta_engine.domain.players.calendar_native_competition import (
     competition_checkpoint,
+    native_projection_builder,
     native_projections,
     play_native_tournament,
+    terminal_players,
 )
 from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
     parse_checkpoint_json,
@@ -125,3 +127,102 @@ def test_future_or_retired_identity_cannot_enter_native_match_projection():
             cp, inputs["world"], life, inputs["source"], ("newborn", "a")
         )
     assert competition_checkpoint(cp).competition_root is cp
+
+
+def _sequential_terminal_players(players, matches):
+    """Independent pre-optimization reference fold."""
+    for match in matches:
+        effects = {effect.player_id: effect for effect in match.effects}
+        players = tuple(
+            player.model_copy(
+                update={
+                    "current_form": effects[player.player_id].form_after,
+                    "match_sharpness": effects[player.player_id].sharpness_after,
+                    "long_term_fatigue": effects[player.player_id].fatigue_after,
+                }
+            )
+            if player.player_id in effects
+            else player
+            for player in players
+        )
+    return players
+
+
+def test_terminal_fold_matches_sequential_reference_with_repeated_effects():
+    cp, inputs = fixture()
+    event, _ = play_native_tournament(**inputs)
+    players = cp.players
+    original = cp.model_dump_json()
+    assert terminal_players(players, iter(())) is players
+    for matches in (event.matches, event.matches * 2, tuple(reversed(event.matches)),
+                    (SimpleNamespace(effects=()),)):
+        actual = terminal_players(players, iter(matches))
+        expected = _sequential_terminal_players(players, matches)
+        assert tuple(p.model_dump_json() for p in actual) == tuple(
+            p.model_dump_json() for p in expected
+        )
+    assert cp.model_dump_json() == original
+
+
+def test_projection_builder_indexes_each_roster_once_and_keeps_guards():
+    cp, inputs = fixture()
+
+    class Counted:
+        def __init__(self, values):
+            self.values = values
+            self.iterations = 0
+
+        def __iter__(self):
+            self.iterations += 1
+            return iter(self.values)
+
+    records = Counted(cp.players)
+    identities = Counted(inputs["lifecycle"].players)
+    originals = Counted(inputs["world"].players)
+    prospects = Counted(inputs["source"].records)
+    project = native_projection_builder(
+        SimpleNamespace(players=records, fingerprint=cp.fingerprint),
+        SimpleNamespace(players=originals),
+        SimpleNamespace(players=identities),
+        SimpleNamespace(records=prospects),
+    )
+    for ids in (("newborn", "a"), ("b", "c"), ("a", "newborn")):
+        assert project(ids) == native_projections(
+            cp, inputs["world"], inputs["lifecycle"], inputs["source"], ids
+        )
+    with pytest.raises(ValueError, match="not admitted"):
+        project(("newborn", "future"))
+    with pytest.raises(ValueError, match="not admitted"):
+        project(("newborn", "newborn"))
+    assert [r.iterations for r in (records, identities, originals, prospects)] == [1, 1, 1, 1]
+
+
+def test_global_terminal_projection_resets_on_full_weekly_roster():
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        CalendarNativeSportingWeek,
+        GlobalCompetitionCheckpoint,
+        GlobalSlot,
+    )
+
+    cp, inputs = fixture()
+    event, successor = play_native_tournament(**inputs)
+    # Construct only the fields read by this pure projection, not a persisted
+    # checkpoint. Full chronology, validation and replay have separate tests.
+    before = GlobalSlot.model_construct(accepted=event.matches[:2])
+    reset = CalendarNativeSportingWeek.model_construct(
+        advance=SimpleNamespace(target_players=successor.players)
+    )
+    after = GlobalSlot.model_construct(accepted=event.matches[2:])
+    for events in ((before, after), (before, reset), (before, reset, after),
+                   (before, reset, after, reset, before)):
+        expected = cp.players
+        for item in events:
+            expected = (item.advance.target_players
+                        if isinstance(item, CalendarNativeSportingWeek)
+                        else _sequential_terminal_players(expected, item.accepted))
+        checkpoint = GlobalCompetitionCheckpoint.model_construct(
+            competition_root=cp, events=events
+        )
+        assert tuple(p.model_dump_json() for p in checkpoint._terminal_players()) == tuple(
+            p.model_dump_json() for p in expected
+        )

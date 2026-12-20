@@ -49,7 +49,7 @@ from beta_engine.domain.players.calendar_match_state import CalendarMatchStatePo
 from beta_engine.domain.players.calendar_native_competition import (
     CalendarNativeCompetitionCheckpoint,
     native_match_slot,
-    native_projections,
+    native_projection_builder,
     terminal_players,
 )
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
@@ -928,17 +928,28 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
         return identity_value(self, "terminal_players", self._terminal_players)
 
     def _terminal_players(self):
-        players = self.competition_root.players
-        for event in self.events:
-            players = (
-                event.advance.target_players
-                if isinstance(event, CalendarNativeSportingWeek)
-                else terminal_players(
-                    players,
-                    event.accepted if isinstance(event, GlobalSlot) else event.matches,
+        # A weekly advance carries the entire successor roster. Earlier match
+        # effects are already represented in that snapshot. This is only a
+        # projection; chronological event and fingerprint validation is unchanged.
+        for index in range(len(self.events) - 1, -1, -1):
+            event = self.events[index]
+            if isinstance(event, CalendarNativeSportingWeek):
+                players = event.advance.target_players
+                suffix = self.events[index + 1 :]
+                break
+        else:
+            players = self.competition_root.players
+            suffix = self.events
+        return terminal_players(
+            players,
+            (
+                match
+                for event in suffix
+                for match in (
+                    event.accepted if isinstance(event, GlobalSlot) else event.matches
                 )
-            )
-        return players
+            ),
+        )
 
     @property
     def tournaments(self):
@@ -1279,6 +1290,7 @@ def _freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
             key=lambda a: a.edition.edition_id,
         )
     )
+    players = checkpoint.players
     initial = GlobalSlot.model_construct(
         schema_version="calendar_global_slot.v4" if any(is_canonical_edition(a) for a in authorities) else "calendar_global_slot.v2" if any(is_group_edition(a) for a in authorities) else "calendar_global_slot.v1",
         run_id=state.run_id,
@@ -1287,14 +1299,13 @@ def _freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
         number=number,
         source_checkpoint_fingerprint=checkpoint.fingerprint,
         source_health_fingerprint=health.fingerprint,
-        players=checkpoint.players,
+        players=players,
         authorities=authorities,
         scheduled=(),
         accepted=(),
     )
-    baseline = SimpleNamespace(
-        players=checkpoint.players, fingerprint=initial.snapshot_fingerprint
-    )
+    baseline = SimpleNamespace(players=players, fingerprint=initial.snapshot_fingerprint)
+    project = native_projection_builder(baseline, world, lifecycle, source)
     profiles = {p.player_id: p for p in health.players}
     scheduled = []
     for a, i, pids in due:
@@ -1313,9 +1324,7 @@ def _freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
                 index=i,
                 match_id=mid,
                 seed=match_seed(a, mid),
-                projections=native_projections(
-                    baseline, world, lifecycle, source, pids
-                ),
+                projections=project(pids),
                 health=medical,
                 source_saved_head=a.played_saved_head or head,
                 sequence=1,

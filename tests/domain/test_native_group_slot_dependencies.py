@@ -24,8 +24,11 @@ def case():
 
 
 @pytest.mark.parametrize('fork', [False, True])
-@pytest.mark.parametrize('start', [3, 4, 5, 7, 8])
-@pytest.mark.parametrize('explicit', [False, True])
+@pytest.mark.parametrize('start,explicit', [
+    # Keep the reviewed same-week frontier IDs while adding explicit geometry.
+    *(pytest.param(start, False, id=str(start)) for start in (3, 4, 5, 7, 8)),
+    *(pytest.param(start, True, id=f'{start}-explicit') for start in (3, 4, 5, 7, 8)),
+])
 def test_tie_cannot_skip_its_playoff_frontier(monkeypatch, fork, start, explicit):
     group = SimpleNamespace(edition=SimpleNamespace(
         schema_version='calendar_tournament_edition.v3', edition_id='groups',

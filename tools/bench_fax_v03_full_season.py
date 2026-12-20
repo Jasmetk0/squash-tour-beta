@@ -92,7 +92,7 @@ def _exec_and_save(
         audit_reason=f"FAX v0.3 native benchmark: {action}",
     )
     t_prev0 = time.perf_counter()
-    preview = rt.preview(cmd)[0]
+    preview = rt.preview_payload(cmd)
     t_prev = time.perf_counter() - t_prev0
     req = CalendarTourCommit(
         command=cmd,

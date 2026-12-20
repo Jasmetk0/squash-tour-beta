@@ -29,12 +29,12 @@ The large rendered register and legacy baseline snapshots are outputs or archive
 | Inherited research profiles | 1,742 |
 | Inherited nominally complete | 584 |
 | Inherited in progress | 1,158 |
-| Independent edition audits started | 1,188 |
+| Independent edition audits started | 1,189 |
 | Independent nominal audits completed with qualifications | 1 |
-| First deep passes complete, nominal audit still open | 1,183 |
+| First deep passes complete, nominal audit still open | 1,184 |
 | Companion passes outside the inherited edition index | 2 |
 
-The 2015 first-pass checkpoint matches all 66 edition keys in the pinned season inventory, with no gaps or duplicate entries. The chronological queue has entered 2016. Nominal validation, rights clearance, and production playability remain separate.
+The 2015 first-pass checkpoint matches all 66 edition keys in the pinned season inventory, with no gaps or duplicate entries. Nominal validation, rights clearance, and production playability remain separate.
 
 Completed nominal audits and blocked first passes are subsets of the started count. A blocked first pass is not counted as nominally complete. A separately held, doubles-only companion is tracked outside the inherited singles-edition denominator and does not change it. These figures are audit progress, not the fraction of editions playable or legally cleared. No production pack or runtime change is part of this snapshot. Active audit queue: start at season 2000 and continue in calendar order through 2026, including ATP Tour and Grand Slams together. The modern pilot records remain available but are no longer the first queue. The 1990–1999 research is deferred to the final history phase, not a pre-alpha prerequisite.
 

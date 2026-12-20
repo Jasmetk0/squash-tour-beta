@@ -1457,10 +1457,33 @@ def _prepare_match_inputs(slot, item):
     return ctx, inputs, anchor
 
 
-def _finalize_slot_match(slot, ctx, inputs, anchor, result, *, _observe_match=None):
+def _slot_effect_roster(players):
+    """Index the original ordered roster once, only for one bulk slot."""
+    indexed = {}
+    for position, player in enumerate(players):
+        indexed.setdefault(player.player_id, []).append((position, player))
+    return players, indexed
+
+
+def _effect_players(players, roster, ids):
+    if roster is None or roster[0] is not players:
+        # Never use an index belonging to another frozen slot.
+        return players
+    # Match the full-scan predicate exactly, including order, missing
+    # participants and duplicates in malformed input. Never substitute the
+    # frozen projection's form/sharpness/fatigue for the actual roster.
+    selected = [
+        item for pid in dict.fromkeys(ids) for item in roster[1].get(pid, ())
+    ]
+    return tuple(player for _, player in sorted(selected, key=lambda item: item[0]))
+
+
+def _finalize_slot_match(slot, ctx, inputs, anchor, result, *, _observe_match=None, _effect_roster=None):
     snapshots = [] if _observe_match is not None else None
+    ids = (ctx.player_a.player.player_id, ctx.player_b.player.player_id)
+    players = _effect_players(slot.players, _effect_roster, ids)
     _, effects = continuation_effects(
-        SimpleNamespace(players=slot.players), ctx, result, inputs["state_policy"],
+        SimpleNamespace(players=players), ctx, result, inputs["state_policy"],
         _observe_result=snapshots.append if snapshots is not None else None,
     )
     match = CalendarContinuationMatch(
@@ -1529,18 +1552,23 @@ def _calculate_slot_matches_parallel(slot, playable, workers: int):
     ]
     pool = _get_slot_pool(min(workers, len(playable)))
     result_jsons = pool.map(_simulate_worker_task, tasks)
+    roster = _slot_effect_roster(slot.players)
     return tuple(
         _finalize_slot_match(
             slot, ctx, inputs, anchor, MatchResult.model_validate_json(res_json),
+            _effect_roster=roster,
         )
         for (ctx, inputs, anchor), res_json in zip(prepared, result_jsons, strict=True)
     )
 
 
-def calculate_match(slot, item, *, _observe_match=None):
+def calculate_match(slot, item, *, _observe_match=None, _effect_roster=None):
     ctx, inputs, anchor = _prepare_match_inputs(slot, item)
     result = _simulate_slot_match(ctx, seed=item.seed, anchor=anchor, health=item.health)
-    return _finalize_slot_match(slot, ctx, inputs, anchor, result, _observe_match=_observe_match)
+    return _finalize_slot_match(
+        slot, ctx, inputs, anchor, result, _observe_match=_observe_match,
+        _effect_roster=_effect_roster,
+    )
 
 
 def _simulate_slot_match(context, *, seed, anchor, health):
@@ -1600,10 +1628,16 @@ def accept_slot(checkpoint, slot, *, match_id=None, _observe_match=None):
         and len(playable) >= 4
     ):
         played = _calculate_slot_matches_parallel(slot, playable, workers)
-    elif _observe_match is None or slot.accepted or len(playable) < 2:
+    elif len(playable) < 2:
+        # Keep the ordinary full roster scan for isolated matches.
         played = tuple(calculate_match(slot, item) for item in playable)
     else:
-        played = tuple(calculate_match(slot, item, _observe_match=_observe_match) for item in playable)
+        roster = _slot_effect_roster(slot.players)
+        observer = None if slot.accepted else _observe_match
+        played = tuple(
+            calculate_match(slot, item, _observe_match=observer, _effect_roster=roster)
+            for item in playable
+        )
     accepted = tuple(sorted((*slot.accepted, *played), key=lambda m: m.match_id))
     nonplayed = tuple(sorted((*slot.walkovers, *(walkovers[s.match_id] for s in selected
         if s.match_id in walkovers)), key=lambda m: m.match_id))

@@ -50,7 +50,6 @@ from beta_engine.domain.finals import (
 from beta_engine.domain.matches import (
     MatchContext,
     MatchEngine,
-    MatchParticipantContext,
     RetirementRule,
 )
 from beta_engine.domain.matches.models import MatchResult
@@ -520,28 +519,32 @@ def execute_fax_v03_finals_from_runtime(
         topology_seed=topology_seed,
     )
 
-    # Build real MatchEngine Players from current L5 sporting records + identities.
-    identities = {p.player_id: p for p in life.players}
-    sporting_by_id = {p.player_id: p for p in rt.cp.players}
-    selected_player_ids = tuple(p.player_id for p in selection.participants)
-    selected_players = {
-        pid: _player_from_sporting_record(sporting_by_id[pid], identities[pid])
-        for pid in selected_player_ids
-    }
+    # Project real MatchEngine participants per match via canonical native_projections.
+    from beta_engine.domain.players.calendar_canonical_match import (
+        canonical_participant,
+    )
+    from beta_engine.domain.players.calendar_native_competition import (
+        native_projections,
+    )
 
-    engine = MatchEngine()
+    baseline = SimpleNamespace(players=rt.cp.players, fingerprint=rt.cp.fingerprint)
+    prospect_source = rt.source if rt.source is not None else SimpleNamespace(records=())
     base_rng = DeterministicRng(match_seed)
 
     def _play(match_id: str, player_a_id: str, player_b_id: str, best_of: int) -> MatchResult:
+        proj_a, proj_b = native_projections(
+            baseline, rt.world, life, prospect_source, (player_a_id, player_b_id),
+        )
         ctx = MatchContext(
             match_id=match_id,
-            event_id=plan.reservation.event_id,
+            player_a=canonical_participant(proj_a),
+            player_b=canonical_participant(proj_b),
             best_of=best_of,
+            games_to=11,
+            win_by=2,
             retirement_rule=RetirementRule.DISABLED,
-            participant_a=MatchParticipantContext(player=selected_players[player_a_id]),
-            participant_b=MatchParticipantContext(player=selected_players[player_b_id]),
         )
-        return engine.simulate(ctx, base_rng.derive("fax-v03-finals", match_id))
+        return MatchEngine(base_rng.derive("fax-v03-finals", match_id)).simulate(ctx)
 
     group_by_id = {m.match_id: m for m in initial.draw.schedule.matches}
     group_results = tuple(

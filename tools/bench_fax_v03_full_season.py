@@ -67,6 +67,52 @@ def _file_size(path: Path) -> int:
     return path.stat().st_size if path.exists() else 0
 
 
+def _benchmark_paths(db: Path) -> tuple[Path, ...]:
+    return (
+        db, db.with_suffix(".meta.json"),
+        *(db.with_name(db.name + suffix) for suffix in ("-wal", "-shm", "-journal")),
+    )
+
+
+def _path_present(path: Path) -> bool:
+    # Broken symlinks are occupied destinations too.
+    return path.exists() or path.is_symlink()
+
+
+def _resume_metadata(db: Path) -> dict[str, Any] | None:
+    """Never delete an occupied path in order to start a new benchmark."""
+    database, meta, *sidecars = _benchmark_paths(db)
+    if not any(_path_present(path) for path in (database, meta, *sidecars)):
+        return None
+    if (
+        database.is_symlink() or meta.is_symlink() or any(p.is_symlink() for p in sidecars)
+        or not database.is_file() or not meta.is_file()
+    ):
+        raise FileExistsError(
+            "Existing benchmark database/metadata/sidecar is incomplete or unsafe; "
+            "preserve all files and use a separate empty destination or a complete copy."
+        )
+    if any(_path_present(p) and (not p.is_file() or p.stat().st_nlink != 1) for p in sidecars):
+        raise FileExistsError("Benchmark SQLite sidecar is not an independent regular file")
+    if database.stat().st_nlink != 1:
+        raise FileExistsError("Benchmark database is hard-linked; use an independent copy")
+    created = json.loads(meta.read_text(encoding="utf-8"))
+    if not isinstance(created, dict) or any(
+        not isinstance(created.get(key), str) or not created[key].strip()
+        for key in ("run_id", "branch_id")
+    ):
+        raise ValueError("Invalid benchmark resume metadata; original files left untouched")
+    return created
+
+
+def _check_json_destination(output: Path, db: Path | None) -> None:
+    """Check before a long simulation; exclusive creation also protects at write time."""
+    if _path_present(output):
+        raise FileExistsError(f"Telemetry output already exists: {output}")
+    if db is not None and output.resolve() in {path.resolve() for path in _benchmark_paths(db)}:
+        raise ValueError("Telemetry output must not alias the database, metadata or SQLite sidecar")
+
+
 def _exec_and_save(
     rt: L5Runtime,
     action: str,
@@ -141,16 +187,12 @@ def run_benchmark(
         timers: dict[str, float] = {}
 
         t_create0 = time.perf_counter()
-        if db.exists() and meta_path.exists():
-            created = json.loads(meta_path.read_text(encoding="utf-8"))
+        created = _resume_metadata(db)
+        if created is not None:
             create_s = 0.0
             if verbose:
                 print(f"[resume] {db} run_id={created['run_id']}", flush=True)
         else:
-            for suf in ("", "-wal", "-shm", "-journal"):
-                p = db.with_name(db.name + suf)
-                if p.exists():
-                    p.unlink()
             doc = build_fax_v03_ordinary_portfolio_document(design, clock, target_season_index=1)
             gen = RunCalendarInitialPoolPreviewRequest(
                 world_package_id="official_fax_world",
@@ -164,10 +206,9 @@ def run_benchmark(
                 db, name="FAX v0.3 Full Season Benchmark", clock=clock, generation=gen, edition_package=doc,
                 confirmation=preview["preview_fingerprint"],
             )
-            meta_path.write_text(
-                json.dumps({"run_id": created["run_id"], "branch_id": created["branch_id"]}),
-                encoding="utf-8",
-            )
+            # A competing or unrelated sidecar must not be overwritten either.
+            with meta_path.open("x", encoding="utf-8") as destination:
+                json.dump({"run_id": created["run_id"], "branch_id": created["branch_id"]}, destination)
             create_s = time.perf_counter() - t_create0
             if verbose:
                 print(
@@ -474,6 +515,9 @@ def main() -> None:
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
 
+    if args.json_out is not None:
+        _check_json_destination(args.json_out, args.db)
+
     report = run_benchmark(
         players=args.players,
         seed=args.seed,
@@ -485,7 +529,8 @@ def main() -> None:
         verbose=not args.quiet,
     )
     if args.json_out is not None:
-        args.json_out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        with args.json_out.open("x", encoding="utf-8") as destination:
+            json.dump(report, destination, indent=2)
     print(json.dumps({k: v for k, v in report.items() if k != "weeks"}, indent=2))
 
 

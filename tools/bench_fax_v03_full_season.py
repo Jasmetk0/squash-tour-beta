@@ -24,6 +24,7 @@ import argparse
 import json
 import os
 import resource
+import sqlite3
 import sys
 import tempfile
 import time
@@ -49,15 +50,17 @@ from beta_engine.application.run_calendar_initial_pool_preview_service import (
 )
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.calendar_global_slots import slot_match_id
 from beta_engine.experiment_gen2 import (
     native_creation,
     native_entry_portfolio,
+    native_finals_draw,
 )
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.native_fax_v03_season import (
     build_fax_v03_ordinary_portfolio_document,
-    execute_fax_v03_finals_from_runtime,
+    build_fax_v03_portfolio_document,
     load_fax_v03_design,
 )
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
@@ -113,14 +116,64 @@ def _check_json_destination(output: Path, db: Path | None) -> None:
         raise ValueError("Telemetry output must not alias the database, metadata or SQLite sidecar")
 
 
-def _saved_ordinary_counts(rt: L5Runtime) -> tuple[int, int, int]:
-    """The diagnostic FAX bridge has only ordinary matches in the L5 ledger.
+def _saved_finals_summary(rt: L5Runtime) -> dict[str, Any] | None:
+    """Read owned Finals evidence from the Saved ledger, even after prefix closing."""
+    if rt.pending:
+        raise ValueError("Benchmark counts require a fully Saved runtime")
+    pilot = rt.native_qmain
+    spec = pilot.finals
+    if spec is None:
+        return None
+    admission_id = native_entry_portfolio.key(spec.cutoff_week.ordinal, "finals-admission")
+    row = native_entry_portfolio.receipt(rt, admission_id)
+    authority = rt.history_edition(spec.edition_id)
+    admission = native_finals_draw.read_admission(row, pilot, admission_id) if row else None
+    drawn = authority is not None and authority.draw is not None
+    confirmed = authority is not None and authority.result_confirmed
+    if drawn and (admission is None or authority.finals_draw_evidence is None
+                  or authority.finals_draw_evidence.admission_fingerprint != admission.fingerprint):
+        raise ValueError("Saved Finals Draw differs from its owned admission")
+    groups, knockout = (), ()
+    played_groups, played_knockout = (), ()
+    champion = None
+    if drawn:
+        groups = tuple(m.match_id for m in authority.draw.schedule.matches)
+        knockout = tuple(slot_match_id(authority, i) for i in range(
+            len(groups), len(groups) + spec.group_count * spec.advancing_per_group - 1,
+        ))
+        ids = (*groups, *knockout)
+        if len(set(ids)) != len(ids):
+            raise ValueError("Saved Finals topology has duplicate match identities")
+        # Only actual accepted matches, not scheduled fixtures or walkovers.
+        details = rt.match_details(ids)
+        if len(details) != len(ids) or any(
+            m is not None and m.match_id != mid for mid, m in zip(ids, details)
+        ):
+            raise ValueError("Saved Finals match evidence differs from its topology")
+        played_groups = tuple(mid for mid, m in zip(groups, details[:len(groups)]) if m is not None)
+        played_knockout = tuple(mid for mid, m in zip(knockout, details[len(groups):]) if m is not None)
+        if details[-1] is not None:
+            champion = details[-1].result.winner_player_id
+    return {
+        "edition_id": spec.edition_id,
+        "status": ("confirmed" if confirmed else "draw_saved" if drawn else
+                   "admission_saved" if admission else "planned" if authority else "reserved"),
+        "drawn": drawn,
+        "confirmed": confirmed,
+        "admission_fingerprint": admission.fingerprint if admission else None,
+        "source_saved_head": admission.source_saved_head if admission else None,
+        "participant_count": len(admission.selection.participants) if admission else 0,
+        "draw_fingerprint": authority.draw.fingerprint if drawn else None,
+        "tournament_fingerprint": authority.tournament_fingerprint if authority else None,
+        "group_match_count": len(played_groups),
+        "knockout_match_count": len(played_knockout),
+        "played_match_ids": [*played_groups, *played_knockout],
+        "champion_player_id": champion,
+    }
 
-    Gen II prefix closing moves confirmed Editions and played matches out of
-    the active window. The authenticated decoded summary and closed sequence
-    length represent those archived records; the unpatched checkpoint property
-    represents the remaining open matches. Do not mix in session counts.
-    """
+
+def _saved_counts(rt: L5Runtime) -> tuple[int, int, int]:
+    """Closed authenticated prefix plus active window, without session totals."""
     if rt.pending:
         raise ValueError("Benchmark counts require a fully Saved runtime")
     closed_editions = rt.closed["tour.editions"].base
@@ -133,12 +186,23 @@ def _saved_ordinary_counts(rt: L5Runtime) -> tuple[int, int, int]:
     )
 
 
+def _saved_ordinary_counts(rt: L5Runtime, finals_summary=None) -> tuple[int, int, int]:
+    drawn, confirmed, matches = _saved_counts(rt)
+    if finals_summary is not None:
+        drawn -= int(finals_summary["drawn"])
+        confirmed -= int(finals_summary["confirmed"])
+        matches -= finals_summary["group_match_count"] + finals_summary["knockout_match_count"]
+    if not (0 <= confirmed <= drawn and matches >= 0):
+        raise ValueError("Inconsistent Saved sporting counts")
+    return drawn, confirmed, matches
+
+
 def _sporting_counts(rt: L5Runtime, *, session_drawn: int, session_confirmed: int,
                      session_matches: int, insufficient: list[str],
                      finals_summary: dict[str, Any] | None) -> dict[str, Any]:
-    drawn, confirmed, matches = _saved_ordinary_counts(rt)
+    drawn, confirmed, matches = _saved_ordinary_counts(rt, finals_summary)
     if not (0 <= session_drawn <= drawn and 0 <= session_confirmed <= confirmed
-            and 0 <= session_matches <= matches and confirmed <= drawn):
+            and 0 <= session_matches <= matches):
         raise ValueError("Session telemetry exceeds the Saved sporting counts")
     finals_matches = (finals_summary["group_match_count"] + finals_summary["knockout_match_count"]
                       if finals_summary else 0)
@@ -150,13 +214,70 @@ def _sporting_counts(rt: L5Runtime, *, session_drawn: int, session_confirmed: in
         "session_ordinary_editions_drawn": session_drawn,
         "session_ordinary_editions_confirmed": session_confirmed,
         "session_ordinary_matches_played": session_matches,
-        # Keep the older totals for report consumers, but distinguish the bridge
-        # from real persisted competition. It may be absent on a later resume.
+        "finals_editions_drawn": int(finals_summary["drawn"]) if finals_summary else 0,
+        "finals_editions_confirmed": int(finals_summary["confirmed"]) if finals_summary else 0,
         "finals_matches_played": finals_matches,
-        "diagnostic_finals_matches_played_this_session": finals_matches,
-        "persisted_matches_played": matches,
+        "diagnostic_finals_matches_played_this_session": 0,
+        "persisted_matches_played": matches + finals_matches,
         "total_matches_played": matches + finals_matches,
     }
+
+
+def _check_frozen_configuration(rt, *, pilot, clock, players, seed):
+    if (not isinstance(rt.native_qmain, native_entry_portfolio.EntryPortfolio)
+            or rt.native_qmain.fingerprint != pilot.fingerprint or rt.clock != clock
+            or rt.world.world_package_id != "official_fax_world"
+            or rt.world.bootstrap_seed != seed or len(rt.world.players) != players):
+        raise ValueError("Benchmark resume configuration differs from the frozen Saved career")
+    if rt.pending:
+        raise ValueError("Benchmark resume requires a clean Saved career")
+
+
+def _played_slot_counts(inspection, result, finals_id):
+    """Count only accepted played matches in this command's result."""
+    rows = {r["match_id"]: r for r in inspection["matches"] if not r["completed"]}
+    selected = result["match_ids"]
+    walkovers = set(result["impact"].get("walkover_match_ids", ()))
+    if (len(set(selected)) != len(selected) or set(selected) != set(rows)
+            or not walkovers <= set(selected)):
+        raise ValueError("Slot receipt differs from the benchmark's due matches")
+    actual = [rows[mid] for mid in selected if mid not in walkovers]
+    finals = sum(row["edition_id"] == finals_id for row in actual)
+    return len(actual) - finals, finals
+
+
+def _restore_on_copy(source_store, run_id, branch_id, final_head_id, final_head_root,
+                     target_revision_id, revision_id):
+    """Measure Restore without ever moving the retained reference career."""
+    with tempfile.TemporaryDirectory(prefix="fax-v03-restore-") as directory:
+        copy_path = Path(directory) / "restore.sqlite"
+        t_copy0 = time.perf_counter()
+        with closing(sqlite3.connect(copy_path)) as destination:
+            source_store.db.backup(destination)
+        copy_s = time.perf_counter() - t_copy0
+        with (closing(L5Store(copy_path, run_id=run_id)) as copy_store,
+              closing(L5Runtime.open(copy_store, run_id, branch_id)) as copy_rt):
+            if (copy_rt.head_id, copy_rt.head_root) != (final_head_id, final_head_root):
+                raise ValueError("Restore copy does not have the measured final HEAD")
+            target_root = dict(copy_rt.ancestors()).get(target_revision_id)
+            if target_root is None:
+                raise ValueError("Restore target is not a Saved ancestor")
+            target = copy_store.read_header(run_id, target_revision_id, target_root)
+            t_rest0 = time.perf_counter()
+            copy_rt.restore(target_revision_id, revision_id,
+                            previous_viewer_branch_id=branch_id,
+                            restored_viewer_branch_id=branch_id)
+            restore_s = time.perf_counter() - t_rest0
+            if (copy_rt.head_id != revision_id or copy_rt.header["components"] != target["components"]):
+                raise ValueError("Restore copy differs from the target Saved components")
+            return {
+                "scope": "isolated_sqlite_backup",
+                "copy_s": round(copy_s, 4),
+                "target_revision_id": target_revision_id,
+                "target_root": target_root,
+                "restored_head_id": copy_rt.head_id,
+                "restore_s": round(restore_s, 4),
+            }
 
 
 def _exec_and_save(
@@ -225,6 +346,8 @@ def run_benchmark(
     cpu_start = time.process_time()
     design = load_fax_v03_design()
     clock = RunCalendar.fax_default(start_year=start_year, season_count=2)
+    if not 0 <= target_ordinal <= clock.weeks_per_year * clock.season_count:
+        raise ValueError("Benchmark target ordinal is outside the configured Run")
 
     temp_ctx = tempfile.TemporaryDirectory(prefix="fax-v03-bench-") if db_path is None else None
     try:
@@ -234,12 +357,15 @@ def run_benchmark(
 
         t_create0 = time.perf_counter()
         created = _resume_metadata(db)
+        builder = build_fax_v03_portfolio_document if run_finals else build_fax_v03_ordinary_portfolio_document
+        doc = builder(design, clock, target_season_index=1)
+        pilot = native_creation._read_edition_document(doc.entities, clock, doc.explicit_scope)
+        finals_id = pilot.finals.edition_id if pilot.finals else None
         if created is not None:
             create_s = 0.0
             if verbose:
                 print(f"[resume] {db} run_id={created['run_id']}", flush=True)
         else:
-            doc = build_fax_v03_ordinary_portfolio_document(design, clock, target_season_index=1)
             gen = RunCalendarInitialPoolPreviewRequest(
                 world_package_id="official_fax_world",
                 target_pool_size=players,
@@ -258,7 +384,7 @@ def run_benchmark(
             create_s = time.perf_counter() - t_create0
             if verbose:
                 print(
-                    f"[create] {players} players, 75 ordinary editions in {create_s:.2f}s (run_id={created['run_id']})",
+                    f"[create] {players} players, {len(doc.entities)} owned editions in {create_s:.2f}s (run_id={created['run_id']})",
                     flush=True,
                 )
 
@@ -273,11 +399,12 @@ def run_benchmark(
         finals_summary_dict: dict[str, Any] | None = None
         finals_wall_s = 0.0
         restore_check: dict[str, Any] | None = None
-        pre_finals_rev_id: str | None = None
-        pre_finals_root: str | None = None
 
         with closing(L5Store(db, run_id=run_id)) as store:
             with closing(L5Runtime.open(store, run_id, branch_id)) as rt:
+                _check_frozen_configuration(rt, pilot=pilot, clock=clock, players=players, seed=seed)
+                if rt.state.week.ordinal > target_ordinal:
+                    raise ValueError("Benchmark target precedes the Saved career")
                 rev_seq = int(rt.head_id.split("-")[-1]) if rt.head_id.startswith("rev-") else 0
                 while rt.state.week.ordinal < target_ordinal:
                     w = rt.state.week
@@ -287,6 +414,10 @@ def run_benchmark(
                     w_slots = 0
                     w_matches = 0
                     w_confirmed = 0
+                    w_finals_matches = 0
+                    w_finals_draws = 0
+                    w_finals_confirmed = 0
+                    w_finals_admissions = 0
                     t_entry_s = 0.0
                     t_draw_s = 0.0
                     t_slot_s = 0.0
@@ -304,7 +435,15 @@ def run_benchmark(
                             data=due["data"], save_id=f"rev-{rev_seq:06d}", timers=timers,
                         )
                         dt_step = time.perf_counter() - t_step0
-                        if due["stage"] == "draw":
+                        if due["stage"] == "finals-admission":
+                            t_entry_s += dt_step
+                            finals_wall_s += dt_step
+                            w_finals_admissions += 1
+                        elif due["stage"] == "finals-draw":
+                            t_draw_s += dt_step
+                            finals_wall_s += dt_step
+                            w_finals_draws += 1
+                        elif due["stage"] == "draw":
                             t_draw_s += dt_step
                             outcome = res.get("entry", {}).get("outcome")
                             if outcome == "drawn":
@@ -329,15 +468,21 @@ def run_benchmark(
                             break
                         rev_seq += 1
                         t_step0 = time.perf_counter()
-                        _exec_and_save(
+                        res = _exec_and_save(
                             rt, "next-slot", f"slot-o{w.ordinal}-s{ns['number']}-{rev_seq}",
                             save_id=f"rev-{rev_seq:06d}", timers=timers,
                         )
-                        t_slot_s += time.perf_counter() - t_step0
+                        dt_slot = time.perf_counter() - t_step0
+                        t_slot_s += dt_slot
                         w_slots += 1
-                        n_m = int(ns["remaining"])
+                        n_m, n_f = _played_slot_counts(ns, res, finals_id)
                         w_matches += n_m
+                        w_finals_matches += n_f
                         total_ordinary_matches += n_m
+                        # Do not attribute an entire shared ordinary/Finals slot
+                        # to Finals; it remains included in the global slot timer.
+                        if n_f and all(row["edition_id"] == finals_id for row in ns["matches"] if not row["completed"]):
+                            finals_wall_s += dt_slot
 
                     # 3. Confirm any completed editions whose terminal week is this week
                     for ed_auth in rt.state.editions:
@@ -352,31 +497,16 @@ def run_benchmark(
                                 rt, "confirm-result", f"confirm-{ed_auth.edition.edition_id}",
                                 edition_id=ed_auth.edition.edition_id, save_id=f"rev-{rev_seq:06d}", timers=timers,
                             )
-                            t_confirm_s += time.perf_counter() - t_step0
-                            w_confirmed += 1
-                            editions_confirmed += 1
+                            dt_confirm = time.perf_counter() - t_step0
+                            t_confirm_s += dt_confirm
+                            if ed_auth.edition.edition_id == finals_id:
+                                w_finals_confirmed += 1
+                                finals_wall_s += dt_confirm
+                            else:
+                                w_confirmed += 1
+                                editions_confirmed += 1
 
-                    # 4. At Season 1 SW55 (ordinal 115), execute FAX v0.3 Finals (76th tournament)
-                    if run_finals and w.season_index == 1 and w.week == 55 and finals_summary_dict is None:
-                        pre_finals_rev_id = rt.head_id
-                        pre_finals_root = rt.head_root
-                        t_f0 = time.perf_counter()
-                        finals_res = execute_fax_v03_finals_from_runtime(
-                            rt, design, target_season_index=1,
-                            command_id="fax-v03-finals-sw55", topology_seed=180, match_seed=seed + 55,
-                        )
-                        finals_wall_s = time.perf_counter() - t_f0
-                        finals_summary_dict = finals_res.to_summary_dict()
-                        if verbose:
-                            print(
-                                f"  [FINALS SW55] champion={finals_res.champion_player_id} "
-                                f"finalist={finals_res.finalist_player_id} "
-                                f"matches={len(finals_res.group_results)}+{len(finals_res.knockout_results)} "
-                                f"({finals_wall_s:.3f}s)",
-                                flush=True,
-                            )
-
-                    # 5. Week / Season transition (unless we reached the last week of the Run)
+                    # 4. Week / Season transition (unless we reached the last week of the Run)
                     t_trans0 = time.perf_counter()
                     if w.ordinal + 1 < clock.weeks_per_year * clock.season_count:
                         rev_seq += 1
@@ -388,7 +518,6 @@ def run_benchmark(
                         t_trans_s = time.perf_counter() - t_trans0
                     else:
                         t_trans_s = 0.0
-                        break
 
                     w_wall = time.perf_counter() - t_w0
                     wm = {
@@ -406,6 +535,10 @@ def run_benchmark(
                         "slots": w_slots,
                         "matches": w_matches,
                         "confirmed": w_confirmed,
+                        "finals_admissions": w_finals_admissions,
+                        "finals_draws": w_finals_draws,
+                        "finals_matches": w_finals_matches,
+                        "finals_confirmed": w_finals_confirmed,
                     }
                     week_metrics.append(wm)
                     if verbose and (w_entries or w_draws or w_slots or w_confirmed or w.ordinal >= 54 or w.ordinal % 10 == 0):
@@ -417,6 +550,10 @@ def run_benchmark(
                             flush=True,
                         )
 
+                    if w.ordinal + 1 == clock.weeks_per_year * clock.season_count:
+                        break
+
+                t_summary0 = time.perf_counter()
                 final_head_id = rt.head_id
                 final_head_root = rt.head_root
                 final_week = rt.state.week.model_dump(mode="json")
@@ -424,11 +561,14 @@ def run_benchmark(
                 final_ranking_fp = final_ranking.fingerprint if final_ranking is not None else None
                 serial_stats = dict(store.serial_encoding_stats)
                 l5_runtime_timings = dict(getattr(rt, "timings", {}))
+                finals_summary_dict = _saved_finals_summary(rt)
+                pre_finals_rev_id = finals_summary_dict["source_saved_head"] if finals_summary_dict else None
                 sporting_counts = _sporting_counts(
                     rt, session_drawn=editions_drawn, session_confirmed=editions_confirmed,
                     session_matches=total_ordinary_matches, insufficient=editions_insufficient,
                     finals_summary=finals_summary_dict,
                 )
+                saved_summary_s = time.perf_counter() - t_summary0
 
             # SQLite sizes before & after WAL checkpoint
             wal_path = db.with_name(db.name + "-wal")
@@ -456,20 +596,11 @@ def run_benchmark(
                     audit_checkpoint(store2, run_id, rt2.head_id, rt2.head_root)
                     audit_s = time.perf_counter() - t_aud0
                     if pre_finals_rev_id is not None and pre_finals_rev_id != final_head_id:
-                        t_rest0 = time.perf_counter()
-                        rt2.restore(
-                            pre_finals_rev_id,
-                            f"rev-restore-{rev_seq + 1:06d}",
-                            previous_viewer_branch_id=branch_id,
-                            restored_viewer_branch_id=branch_id,
+                        restore_check = _restore_on_copy(
+                            store2, run_id, branch_id, final_head_id, final_head_root,
+                            pre_finals_rev_id, f"rev-restore-{rev_seq + 1:06d}",
                         )
-                        restore_s = time.perf_counter() - t_rest0
-                        restore_check = {
-                            "target_revision_id": pre_finals_rev_id,
-                            "target_root": pre_finals_root,
-                            "restored_head_id": rt2.head_id,
-                            "restore_s": round(restore_s, 4),
-                        }
+                        rt2._check_head()
 
         total_wall_s = time.perf_counter() - wall_start
         total_cpu_s = time.process_time() - cpu_start
@@ -479,15 +610,18 @@ def run_benchmark(
         s1_wall = sum(m["wall_s"] for m in week_metrics if m["season"] == 1)
 
         report = {
-            "schema_version": "fax_v03_full_season_benchmark.v2",
+            "schema_version": "fax_v03_full_season_benchmark.v3",
             "config": {
                 "players": players,
                 "seed": seed,
                 "start_year": start_year,
-                "weeks_per_season": 61,
-                "offset": 37,
+                "weeks_per_season": clock.weeks_per_year,
+                "offset": clock.season_start_year_week,
+                "native_finals": run_finals,
+                "portfolio_fingerprint": pilot.fingerprint,
+                "owned_editions": len(doc.entities),
                 "target_ordinal": target_ordinal,
-                "cpp_canonical": os.environ.get("G2_CPP_CANONICAL"),
+                "cpp_canonical": os.environ.get("SQUASH_GEN2_CPP_CANONICAL"),
                 "slot_workers_requested": os.environ.get("SQUASH_GEN2_SLOT_WORKERS", "1"),
             },
             "totals": {
@@ -497,6 +631,8 @@ def run_benchmark(
                 "season0_preseason_wall_s": round(s0_wall, 4),
                 "season1_wall_s": round(s1_wall, 4),
                 "finals_wall_s": round(finals_wall_s, 4),
+                "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+                "saved_summary_s": round(saved_summary_s, 4),
                 "cold_reopen_s": round(cold_reopen_s, 4),
                 "audit_checkpoint_s": round(audit_s, 4),
                 "wal_checkpoint_s": round(wal_checkpoint_s, 4),
@@ -531,6 +667,7 @@ def run_benchmark(
             "ordinary_editions_drawn": sporting_counts["ordinary_editions_drawn"],
             "ordinary_editions_confirmed": sporting_counts["ordinary_editions_confirmed"],
             "persisted_matches_played": sporting_counts["persisted_matches_played"],
+            "finals": finals_summary_dict,
         })
         # Diagnostic session digest; not a replay/segmentation equivalence witness.
         report["combined_digest"] = canonical_hash({
@@ -552,7 +689,8 @@ def main() -> None:
     parser.add_argument("--start-year", type=int, default=2030)
     parser.add_argument("--target-ordinal", type=int, default=122)
     parser.add_argument("--db", type=Path, default=None)
-    parser.add_argument("--no-finals", action="store_true")
+    parser.add_argument("--no-finals", action="store_true",
+                        help="Use the original ordinary-only package; cannot resume a native Finals career.")
     parser.add_argument("--no-reopen-check", action="store_true")
     parser.add_argument("--json-out", type=Path, default=None)
     parser.add_argument("--quiet", action="store_true")

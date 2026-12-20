@@ -53,11 +53,40 @@ def test_prefix_closing_preserves_totals():
     assert bench._saved_ordinary_counts(before) == bench._saved_ordinary_counts(after) == (4, 3, 69)
 
 
-def test_diagnostic_finals_not_claimed_as_saved():
-    result = report(runtime(3, 92), finals={"group_match_count": 12, "knockout_match_count": 3})
-    assert result["persisted_matches_played"] == 92
-    assert result["diagnostic_finals_matches_played_this_session"] == 15
-    assert result["total_matches_played"] == 107
+@pytest.mark.parametrize("archived", [False, True])
+def test_native_finals_are_saved_and_not_double_counted(archived):
+    rt = runtime(4, 107) if archived else runtime(3, 92, (edition(),), 15)
+    result = report(rt, finals={"drawn": True, "confirmed": True,
+                                "group_match_count": 12, "knockout_match_count": 3})
+    assert result["ordinary_editions_drawn"] == result["ordinary_editions_confirmed"] == 3
+    assert result["ordinary_matches_played"] == 92
+    assert result["finals_editions_drawn"] == result["finals_editions_confirmed"] == 1
+    assert result["finals_matches_played"] == 15
+    assert result["diagnostic_finals_matches_played_this_session"] == 0
+    assert result["persisted_matches_played"] == result["total_matches_played"] == 107
+
+
+def test_partial_finals_match_counts():
+    result = report(runtime(3, 92, (edition(confirmed=False),), 4),
+                    finals={"drawn": True, "confirmed": False,
+                            "group_match_count": 4, "knockout_match_count": 0})
+    assert result["ordinary_matches_played"] == 92
+    assert result["finals_matches_played"] == 4
+    assert result["finals_editions_confirmed"] == 0
+    assert result["persisted_matches_played"] == 96
+
+
+def test_slot_counts_exclude_already_played_and_walkovers():
+    inspection = {"matches": [
+        {"match_id": "old", "edition_id": "finals", "completed": True},
+        {"match_id": "a", "edition_id": "ordinary", "completed": False},
+        {"match_id": "b", "edition_id": "finals", "completed": False},
+        {"match_id": "c", "edition_id": "finals", "completed": False},
+    ]}
+    result = {"match_ids": ["a", "b", "c"], "impact": {"walkover_match_ids": ["b"]}}
+    assert bench._played_slot_counts(inspection, result, "finals") == (1, 1)
+    with pytest.raises(ValueError, match="differs"):
+        bench._played_slot_counts(inspection, {**result, "match_ids": ["old", "a", "b"]}, "finals")
 
 
 def test_clean_initial_run_has_no_closed_played_key():

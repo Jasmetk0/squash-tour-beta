@@ -48,6 +48,7 @@ from beta_engine.domain.players.calendar_followup_points import (
 from beta_engine.domain.players.calendar_match_state import CalendarMatchStatePolicy
 from beta_engine.domain.players.calendar_native_competition import (
     CalendarNativeCompetitionCheckpoint,
+    count_played_continuations,
     native_match_slot,
     native_projection_builder,
     terminal_players,
@@ -993,6 +994,14 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
         )
 
     @property
+    def played_continuation_count(self):
+        return count_played_continuations(self.competition_root) + sum(
+            len(event.accepted) if isinstance(event, GlobalSlot) else len(event.matches)
+            for event in self.events
+            if not isinstance(event, CalendarNativeSportingWeek)
+        )
+
+    @property
     def week_events(self):
         # The public match-count reader needs each accepted match exactly once.
         return (
@@ -1330,9 +1339,11 @@ def _freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
                 sequence=1,
             )
         )
-    # Sequence is stable within the complete slot and independent of accepted order.
+    # Only the length matters; do not reconstruct all accepted Match evidence
+    # once per scheduled match. Preserve the same inherited history count.
+    sequence_base = count_played_continuations(checkpoint)
     scheduled = tuple(
-        s.model_copy(update={"sequence": len(checkpoint.played_continuations) + i + 1})
+        s.model_copy(update={"sequence": sequence_base + i + 1})
         for i, s in enumerate(sorted(scheduled, key=lambda s: s.match_id))
     )
     return _validated_slot_json(

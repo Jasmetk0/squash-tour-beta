@@ -111,6 +111,14 @@ class CalendarNativeCompetitionCheckpoint(FrozenInput):
         )
 
     @property
+    def played_continuation_count(self):
+        return count_played_continuations(self.competition_root) + sum(
+            len(event.matches)
+            for event in self.events
+            if isinstance(event, CalendarFollowupKnockout)
+        )
+
+    @property
     def weekly_advances(self):
         return self.source_checkpoint.weekly_advances
 
@@ -143,6 +151,18 @@ class CalendarNativeCompetitionCheckpoint(FrozenInput):
     @property
     def bootstrap_policy(self):
         return self.source_checkpoint.bootstrap_policy
+
+
+def count_played_continuations(checkpoint):
+    """Count the same accepted evidence as played_continuations without flattening.
+
+    Historical checkpoint types without a count projection retain their existing
+    reader. The count is derived, never persisted or used as validation proof.
+    """
+    count = getattr(checkpoint, "played_continuation_count", None)
+    if count is not None:
+        return count
+    return len(checkpoint.played_continuations)
 
 
 def competition_checkpoint(checkpoint):
@@ -262,9 +282,13 @@ def play_native_tournament(
     cp = competition_checkpoint(checkpoint)
     ids = tuple(s.player_id for s in authority.draw.main.slots)
     rounds = ROUNDS_EIGHT if len(ids) == 8 else ROUNDS
-    reserved_matches = {m.match_id for m in checkpoint.played_continuations}
-    reserved_commands = {m.command_id for m in checkpoint.played_continuations}
-    reserved_commands.update(t.command_id for t in checkpoint.tournaments)
+    played = checkpoint.played_continuations
+    sequence_base = len(played)
+    reserved_matches = {m.match_id for m in played}
+    reserved_commands = {m.command_id for m in played}
+    del played
+    tournaments = checkpoint.tournaments
+    reserved_commands.update(t.command_id for t in tournaments)
     if knockout is not None:
         reserved_matches.update(m.input_context.match_id for m in knockout.matches)
         reserved_matches.add(knockout.match_id)
@@ -272,7 +296,7 @@ def play_native_tournament(
     if (
         command.command_id in reserved_commands
         or authority.edition.edition_id
-        in {t.tournament_id for t in checkpoint.tournaments}
+        in {t.tournament_id for t in tournaments}
         or any(
             f"{authority.edition.edition_id}:{suffix}" in reserved_matches
             or f"{command.command_id}:{suffix}" in reserved_commands
@@ -312,6 +336,7 @@ def play_native_tournament(
     )
     results = []
     prior_players = cp.players
+    profiles = {p.player_id: p for p in health.players}
     for index, suffix in enumerate(ROUNDS_EIGHT if eight else ROUNDS):
         # Players in a round are disjoint. Freeze the entire pre-round owner,
         # including its fingerprint; commit effects only at the round boundary.
@@ -333,6 +358,7 @@ def play_native_tournament(
                     }
                 ),
             )
+            project = native_projection_builder(baseline, world, lifecycle, source)
         participants = (
             ids[2 * index : 2 * index + 2]
             if index < (4 if eight else 2)
@@ -347,9 +373,7 @@ def play_native_tournament(
                 )
             )
         )
-        projections = native_projections(
-            baseline, world, lifecycle, source, participants
-        )
+        projections = project(participants)
         match_id = f"{authority.edition.edition_id}:{suffix}"
         ctx = MatchContext(
             match_id=match_id,
@@ -359,7 +383,6 @@ def play_native_tournament(
             games_to=11,
             win_by=2,
         )
-        profiles = {p.player_id: p for p in health.players}
         medical = EffectiveMatchHealthSnapshot(
             player_profiles=tuple(
                 project_player_health(profiles[pid]) for pid in participants
@@ -383,7 +406,7 @@ def play_native_tournament(
             "run_id": cp.run_id,
             "branch_id": cp.branch_id,
             "week": lifecycle.week,
-            "sequence": len(initial.played_continuations) + index + 1,
+            "sequence": sequence_base + index + 1,
             "command_id": nested.command_id,
             "match_id": match_id,
             "source_saved_head": command.expected_saved_head,

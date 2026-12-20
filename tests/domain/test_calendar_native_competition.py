@@ -7,6 +7,7 @@ import pytest
 from beta_engine.application.calendar_tour_service import CalendarTourCommand
 from beta_engine.domain.players.calendar_native_competition import (
     competition_checkpoint,
+    count_played_continuations,
     native_projection_builder,
     native_projections,
     play_native_tournament,
@@ -226,3 +227,60 @@ def test_global_terminal_projection_resets_on_full_weekly_roster():
         assert tuple(p.model_dump_json() for p in checkpoint._terminal_players()) == tuple(
             p.model_dump_json() for p in expected
         )
+
+
+def test_continuation_count_matches_materialized_native_and_fork_history():
+    from beta_engine.domain.native_fork_runtime import ForkCompetitionView
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        CalendarNativeSportingWeek,
+        GlobalCompetitionCheckpoint,
+        GlobalSlot,
+    )
+
+    cp, inputs = fixture()
+    event, successor = play_native_tournament(**inputs)
+    reset = CalendarNativeSportingWeek.model_construct(
+        advance=SimpleNamespace(target_players=successor.players)
+    )
+    empty = GlobalSlot.model_construct(accepted=())
+    partial = GlobalSlot.model_construct(accepted=event.matches[:1])
+    complete = GlobalSlot.model_construct(accepted=event.matches)
+    # Construct only the fields required by the read-only count. Include both
+    # inherited evidence and new accepted records, not scheduled matches.
+    for events in ((), (empty,), (event, reset, partial), (event, complete)):
+        global_cp = GlobalCompetitionCheckpoint.model_construct(
+            competition_root=successor, events=events
+        )
+        for checkpoint in (cp, successor, global_cp, ForkCompetitionView(
+            SimpleNamespace(tournaments=(event,), global_slots=(empty, partial)),
+            global_cp, events=(event,),
+        )):
+            assert count_played_continuations(checkpoint) == len(
+                checkpoint.played_continuations
+            )
+    assert count_played_continuations(SimpleNamespace(played_continuations=())) == 0
+
+
+def test_continuation_count_does_not_read_full_inherited_matches():
+    from beta_engine.domain.native_fork_runtime import ForkCompetitionView
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        GlobalCompetitionCheckpoint,
+        GlobalSlot,
+    )
+
+    class CountOnlyRoot:
+        played_continuation_count = 5000
+
+        @property
+        def played_continuations(self):
+            raise AssertionError("count must not reconstruct accepted records")
+
+    partial = GlobalSlot.model_construct(accepted=(object(), object()))
+    global_cp = GlobalCompetitionCheckpoint.model_construct(
+        competition_root=CountOnlyRoot(), events=(partial,)
+    )
+    fork = ForkCompetitionView(
+        SimpleNamespace(tournaments=(), global_slots=(partial,)), global_cp
+    )
+    assert count_played_continuations(global_cp) == 5002
+    assert count_played_continuations(fork) == 5004

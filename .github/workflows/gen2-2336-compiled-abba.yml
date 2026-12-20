@@ -1,0 +1,72 @@
+name: Gen II 2336 compiled generated ABBA
+on:
+  push:
+    branches:
+      - 'verify/gen2-codex-2336-compiled-abba'
+permissions:
+  contents: read
+jobs:
+  compiled-abba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      PYTHONHASHSEED: '0'
+      PYTHONUTF8: '1'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      SQUASH_GEN2_CPP_CANONICAL: 'on'
+      SQUASH_GEN2_SLOT_WORKERS: '1'
+      SQUASH_GEN2_SERIAL_RESULT_BYTES: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked requirements and compile both exact trees
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          git worktree add --detach "$RUNNER_TEMP/base" ba2f0bc791bcd0aa61d6c2be10c9b65e7228399e
+          git worktree add --detach "$RUNNER_TEMP/head" d7d60bfc2a5bf5fb716f7cb282e00310719f9aa7
+          for code in "$RUNNER_TEMP/base" "$RUNNER_TEMP/head"; do
+            (cd "$code" && python -I tools/build_gen2_canonical.py && python -I tools/build_gen2_canonical.py --check)
+            (cd "$code" && PYTHONPATH="$code/src:$code" python -c "from beta_engine.experiment_gen2.native_encoding import _load; assert _load()(True) == b'true'")
+          done
+      - name: Byte-verifying two-Finals Save restart Restore parity
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: verify
+        run: |
+          set -euo pipefail
+          script="$PWD/.github/verification/codex_slot_overlap.py"
+          for label in base head; do
+            code="$RUNNER_TEMP/$label"
+            (cd "$code" && PYTHONPATH="$code/src:$code" python "$script" small "$RUNNER_TEMP/$label-small.sqlite" "$RUNNER_TEMP/$label-small.json")
+          done
+          cmp "$RUNNER_TEMP/base-small.json" "$RUNNER_TEMP/head-small.json"
+          echo "Exact two-Finals lineage, blob and Restore parity in compiled verify mode"
+      - name: Generate one synthetic 1040-player cutoff
+        run: |
+          set -euo pipefail
+          script="$PWD/.github/verification/codex_slot_overlap.py"
+          code="$RUNNER_TEMP/base"
+          (cd "$code" && PYTHONPATH="$code/src:$code" python "$script" generate "$RUNNER_TEMP/cutoff.sqlite" "$RUNNER_TEMP/cutoff.json")
+          test ! -s "$RUNNER_TEMP/cutoff.sqlite-wal"
+          (cd "$RUNNER_TEMP" && sha256sum cutoff.sqlite cutoff.meta.json > cutoff.sha256)
+      - name: Live ABBA W8-W11 preview execute save
+        run: |
+          set -euo pipefail
+          script="$PWD/.github/verification/codex_slot_overlap.py"
+          for label in a1 b1 b2 a2; do
+            code="$RUNNER_TEMP/head"
+            if [[ "$label" == a* ]]; then code="$RUNNER_TEMP/base"; fi
+            mkdir "$RUNNER_TEMP/$label"
+            cp "$RUNNER_TEMP/cutoff.sqlite" "$RUNNER_TEMP/$label/run.sqlite"
+            cp "$RUNNER_TEMP/cutoff.meta.json" "$RUNNER_TEMP/$label/run.meta.json"
+            (cd "$code" && PYTHONPATH="$code/src:$code" python "$script" play "$RUNNER_TEMP/$label/run.sqlite" "$RUNNER_TEMP/$label.json")
+            (cd "$RUNNER_TEMP" && sha256sum -c cutoff.sha256)
+            rm -r "$RUNNER_TEMP/$label"
+          done
+          python "$script" summary "$RUNNER_TEMP" | tee -a "$GITHUB_STEP_SUMMARY"

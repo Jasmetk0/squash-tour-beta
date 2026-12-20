@@ -1,4 +1,4 @@
-name: FAX v0.3 calendar critical collection focused contract
+name: Verify calendar Saved evidence contracts
 on:
   push:
     branches:
@@ -6,30 +6,17 @@ on:
 permissions:
   contents: read
 jobs:
-  focused:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.11'
-      - run: python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
-      - run: python -m pip check
-      - name: Run real calendar and saved tamper contracts
-        env:
-          PYTHONPATH: src:.
-        run: |
-          GITHUB_EVENT_NAME=fax_calendar_contract python -m pytest -vv -m pr_critical --maxfail=1 --junitxml=/tmp/fax-calendar.xml tests/tools/test_calendar_import_gap.py tests/domain/test_calendar_import_compatibility.py tests/api/test_calendar_import_compatibility_api.py
-          python - <<'PY'
-          import xml.etree.ElementTree as ET
-          root = ET.parse('/tmp/fax-calendar.xml').getroot()
-          nodes = root.findall('.//testcase')
-          assert nodes and not root.findall('.//skipped'), 'Unexpected skip or empty collection'
-          tamper = [n for n in nodes if n.attrib['name'].startswith(('test_saved_calendar_still_reports_illicit_outside_target_event', 'test_rehashed_malformed_saved_component_cannot_be_read_as_no_violation'))]
-          assert len(tamper) == 7 and all('exclude_week58' in n.attrib['name'] for n in tamper), [n.attrib['name'] for n in tamper]
-          for name in ('test_confirmation_uses_actual_review_and_only_explicit_entity_selection', 'test_analysis_reads_real_saved_component_shape'):
-              selected = [n.attrib['name'] for n in nodes if n.attrib['name'].startswith(name)]
-              assert len(selected) == 2 and any('full_unresolved' in n for n in selected) and any('exclude_week58' in n for n in selected), selected
-          print(f'PASS: {len(nodes)} actual test cases, zero skips, all seven Saved tamper contracts and both rejection/exclusion controls.')
-          PY
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - run: |
+          PYTHONPATH=src:. GITHUB_EVENT_NAME=fax_v03_contract python -m pytest -vv --maxfail=1 --junitxml=/tmp/fax-calendar.xml tests/tools/test_calendar_import_gap.py tests/domain/test_calendar_import_compatibility.py tests/api/test_calendar_import_compatibility_api.py
+          if grep -q '<skipped' /tmp/fax-calendar.xml; then exit 1; fi

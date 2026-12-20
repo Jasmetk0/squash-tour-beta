@@ -67,6 +67,98 @@ def _file_size(path: Path) -> int:
     return path.stat().st_size if path.exists() else 0
 
 
+def _benchmark_paths(db: Path) -> tuple[Path, ...]:
+    return (
+        db, db.with_suffix(".meta.json"),
+        *(db.with_name(db.name + suffix) for suffix in ("-wal", "-shm", "-journal")),
+    )
+
+
+def _path_present(path: Path) -> bool:
+    # Broken symlinks are occupied destinations too.
+    return path.exists() or path.is_symlink()
+
+
+def _resume_metadata(db: Path) -> dict[str, Any] | None:
+    """Never delete an occupied path in order to start a new benchmark."""
+    database, meta, *sidecars = _benchmark_paths(db)
+    if not any(_path_present(path) for path in (database, meta, *sidecars)):
+        return None
+    if (
+        database.is_symlink() or meta.is_symlink() or any(p.is_symlink() for p in sidecars)
+        or not database.is_file() or not meta.is_file()
+    ):
+        raise FileExistsError(
+            "Existing benchmark database/metadata/sidecar is incomplete or unsafe; "
+            "preserve all files and use a separate empty destination or a complete copy."
+        )
+    if any(_path_present(p) and (not p.is_file() or p.stat().st_nlink != 1) for p in sidecars):
+        raise FileExistsError("Benchmark SQLite sidecar is not an independent regular file")
+    if database.stat().st_nlink != 1:
+        raise FileExistsError("Benchmark database is hard-linked; use an independent copy")
+    created = json.loads(meta.read_text(encoding="utf-8"))
+    if not isinstance(created, dict) or any(
+        not isinstance(created.get(key), str) or not created[key].strip()
+        for key in ("run_id", "branch_id")
+    ):
+        raise ValueError("Invalid benchmark resume metadata; original files left untouched")
+    return created
+
+
+def _check_json_destination(output: Path, db: Path | None) -> None:
+    """Check before a long simulation; exclusive creation also protects at write time."""
+    if _path_present(output):
+        raise FileExistsError(f"Telemetry output already exists: {output}")
+    if db is not None and output.resolve() in {path.resolve() for path in _benchmark_paths(db)}:
+        raise ValueError("Telemetry output must not alias the database, metadata or SQLite sidecar")
+
+
+def _saved_ordinary_counts(rt: L5Runtime) -> tuple[int, int, int]:
+    """The diagnostic FAX bridge has only ordinary matches in the L5 ledger.
+
+    Gen II prefix closing moves confirmed Editions and played matches out of
+    the active window. The authenticated decoded summary and closed sequence
+    length represent those archived records; the unpatched checkpoint property
+    represents the remaining open matches. Do not mix in session counts.
+    """
+    if rt.pending:
+        raise ValueError("Benchmark counts require a fully Saved runtime")
+    closed_editions = rt.closed["tour.editions"].base
+    closed_matches = rt.summary.get("closed_played", 0)
+    active_editions = rt.state.editions
+    return (
+        closed_editions + sum(a.draw is not None for a in active_editions),
+        closed_editions + sum(a.result_confirmed for a in active_editions),
+        closed_matches + len(rt.cp.played_continuations),
+    )
+
+
+def _sporting_counts(rt: L5Runtime, *, session_drawn: int, session_confirmed: int,
+                     session_matches: int, insufficient: list[str],
+                     finals_summary: dict[str, Any] | None) -> dict[str, Any]:
+    drawn, confirmed, matches = _saved_ordinary_counts(rt)
+    if not (0 <= session_drawn <= drawn and 0 <= session_confirmed <= confirmed
+            and 0 <= session_matches <= matches and confirmed <= drawn):
+        raise ValueError("Session telemetry exceeds the Saved sporting counts")
+    finals_matches = (finals_summary["group_match_count"] + finals_summary["knockout_match_count"]
+                      if finals_summary else 0)
+    return {
+        "ordinary_editions_drawn": drawn,
+        "ordinary_editions_confirmed": confirmed,
+        "ordinary_matches_played": matches,
+        "ordinary_editions_insufficient": insufficient,
+        "session_ordinary_editions_drawn": session_drawn,
+        "session_ordinary_editions_confirmed": session_confirmed,
+        "session_ordinary_matches_played": session_matches,
+        # Keep the older totals for report consumers, but distinguish the bridge
+        # from real persisted competition. It may be absent on a later resume.
+        "finals_matches_played": finals_matches,
+        "diagnostic_finals_matches_played_this_session": finals_matches,
+        "persisted_matches_played": matches,
+        "total_matches_played": matches + finals_matches,
+    }
+
+
 def _exec_and_save(
     rt: L5Runtime,
     action: str,
@@ -92,7 +184,7 @@ def _exec_and_save(
         audit_reason=f"FAX v0.3 native benchmark: {action}",
     )
     t_prev0 = time.perf_counter()
-    preview = rt.preview(cmd)[0]
+    preview = rt.preview_payload(cmd)
     t_prev = time.perf_counter() - t_prev0
     req = CalendarTourCommit(
         command=cmd,
@@ -141,16 +233,12 @@ def run_benchmark(
         timers: dict[str, float] = {}
 
         t_create0 = time.perf_counter()
-        if db.exists() and meta_path.exists():
-            created = json.loads(meta_path.read_text(encoding="utf-8"))
+        created = _resume_metadata(db)
+        if created is not None:
             create_s = 0.0
             if verbose:
                 print(f"[resume] {db} run_id={created['run_id']}", flush=True)
         else:
-            for suf in ("", "-wal", "-shm", "-journal"):
-                p = db.with_name(db.name + suf)
-                if p.exists():
-                    p.unlink()
             doc = build_fax_v03_ordinary_portfolio_document(design, clock, target_season_index=1)
             gen = RunCalendarInitialPoolPreviewRequest(
                 world_package_id="official_fax_world",
@@ -164,10 +252,9 @@ def run_benchmark(
                 db, name="FAX v0.3 Full Season Benchmark", clock=clock, generation=gen, edition_package=doc,
                 confirmation=preview["preview_fingerprint"],
             )
-            meta_path.write_text(
-                json.dumps({"run_id": created["run_id"], "branch_id": created["branch_id"]}),
-                encoding="utf-8",
-            )
+            # A competing or unrelated sidecar must not be overwritten either.
+            with meta_path.open("x", encoding="utf-8") as destination:
+                json.dump({"run_id": created["run_id"], "branch_id": created["branch_id"]}, destination)
             create_s = time.perf_counter() - t_create0
             if verbose:
                 print(
@@ -337,10 +424,11 @@ def run_benchmark(
                 final_ranking_fp = final_ranking.fingerprint if final_ranking is not None else None
                 serial_stats = dict(store.serial_encoding_stats)
                 l5_runtime_timings = dict(getattr(rt, "timings", {}))
-                # Authoritative cumulative counts from persisted L5 state (works across resume)
-                auth_drawn = sum(1 for a in rt.state.editions if a.draw is not None)
-                auth_confirmed = sum(1 for a in rt.state.editions if a.result_confirmed)
-                auth_matches = len(rt.cp.played_continuations) + len(rt.closed["cp.played_continuations"].element_digests(rt.sink)) if "cp.played_continuations" in rt.closed else total_ordinary_matches
+                sporting_counts = _sporting_counts(
+                    rt, session_drawn=editions_drawn, session_confirmed=editions_confirmed,
+                    session_matches=total_ordinary_matches, insufficient=editions_insufficient,
+                    finals_summary=finals_summary_dict,
+                )
 
             # SQLite sizes before & after WAL checkpoint
             wal_path = db.with_name(db.name + "-wal")
@@ -391,7 +479,7 @@ def run_benchmark(
         s1_wall = sum(m["wall_s"] for m in week_metrics if m["season"] == 1)
 
         report = {
-            "schema_version": "fax_v03_full_season_benchmark.v1",
+            "schema_version": "fax_v03_full_season_benchmark.v2",
             "config": {
                 "players": players,
                 "seed": seed,
@@ -400,6 +488,7 @@ def run_benchmark(
                 "offset": 37,
                 "target_ordinal": target_ordinal,
                 "cpp_canonical": os.environ.get("G2_CPP_CANONICAL"),
+                "slot_workers_requested": os.environ.get("SQUASH_GEN2_SLOT_WORKERS", "1"),
             },
             "totals": {
                 "total_wall_s": round(total_wall_s, 4),
@@ -413,22 +502,9 @@ def run_benchmark(
                 "wal_checkpoint_s": round(wal_checkpoint_s, 4),
                 "peak_rss_kb": peak_rss_kb,
                 "peak_rss_mb": round(peak_rss_kb / 1024.0, 2),
+                "cpu_and_rss_scope": "main_process_only_workers_excluded",
             },
-            "sporting_counts": {
-                "ordinary_editions_drawn": max(editions_drawn, auth_drawn),
-                "ordinary_editions_insufficient": editions_insufficient,
-                "ordinary_editions_confirmed": max(editions_confirmed, auth_confirmed),
-                "ordinary_matches_played": max(total_ordinary_matches, auth_matches),
-                "session_ordinary_matches_played": total_ordinary_matches,
-                "finals_matches_played": (
-                    (finals_summary_dict["group_match_count"] + finals_summary_dict["knockout_match_count"])
-                    if finals_summary_dict else 0
-                ),
-                "total_matches_played": max(total_ordinary_matches, auth_matches) + (
-                    (finals_summary_dict["group_match_count"] + finals_summary_dict["knockout_match_count"])
-                    if finals_summary_dict else 0
-                ),
-            },
+            "sporting_counts": sporting_counts,
             "phase_timers": {k: (round(v, 4) if isinstance(v, float) else v) for k, v in sorted(timers.items())},
             "l5_runtime_timings": l5_runtime_timings,
             "serialization": serial_stats,
@@ -449,6 +525,14 @@ def run_benchmark(
             "finals": finals_summary_dict,
             "weeks": week_metrics,
         }
+        report["saved_state_digest"] = canonical_hash({
+            "final_head_root": final_head_root,
+            "final_ranking_fingerprint": final_ranking_fp,
+            "ordinary_editions_drawn": sporting_counts["ordinary_editions_drawn"],
+            "ordinary_editions_confirmed": sporting_counts["ordinary_editions_confirmed"],
+            "persisted_matches_played": sporting_counts["persisted_matches_played"],
+        })
+        # Diagnostic session digest; not a replay/segmentation equivalence witness.
         report["combined_digest"] = canonical_hash({
             "final_head_root": final_head_root,
             "final_ranking_fingerprint": final_ranking_fp,
@@ -474,6 +558,9 @@ def main() -> None:
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
 
+    if args.json_out is not None:
+        _check_json_destination(args.json_out, args.db)
+
     report = run_benchmark(
         players=args.players,
         seed=args.seed,
@@ -485,7 +572,8 @@ def main() -> None:
         verbose=not args.quiet,
     )
     if args.json_out is not None:
-        args.json_out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        with args.json_out.open("x", encoding="utf-8") as destination:
+            json.dump(report, destination, indent=2)
     print(json.dumps({k: v for k, v in report.items() if k != "weeks"}, indent=2))
 
 

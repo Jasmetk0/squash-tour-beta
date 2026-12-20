@@ -141,10 +141,12 @@ def test_analysis_reads_real_saved_component_shape(actual_saved_shape):
     assert len(observed["content_hash"]) == 64
 
 
+# A rejected import has no Saved Package to tamper with. Restrict collection
+# to the successful exclusion case, rather than collecting non-applicable skips.
+@pytest.mark.parametrize("actual_saved_shape", ["exclude_week58"], indirect=True)
 def test_saved_calendar_still_reports_illicit_outside_target_event(actual_saved_shape):
     case, _, original, _ = actual_saved_shape
-    if case != "exclude_week58":
-        pytest.skip("Requires saved Package component from exclude_week58")
+    assert case == "exclude_week58"
     snapshot = deepcopy(original)
     row = snapshot["saved_rows"][-1]
     payload = json.loads(row["payload_json"])
@@ -178,12 +180,12 @@ def test_saved_calendar_still_reports_illicit_outside_target_event(actual_saved_
     assert observed["outside_target"] == ["probe-w58"]
 
 
+@pytest.mark.parametrize("actual_saved_shape", ["exclude_week58"], indirect=True)
 @pytest.mark.parametrize("damage", ["missing-content", "missing-component", "empty-component",
                                    "missing-state", "bad-state-schema", "foreign-state"])
 def test_rehashed_malformed_saved_component_cannot_be_read_as_no_violation(actual_saved_shape, damage):
     case, _, original, _ = actual_saved_shape
-    if case != "exclude_week58":
-        pytest.skip("full_unresolved is rejected before Save; exclude_week58 exercises saved component tampering")
+    assert case == "exclude_week58"
     snapshot = deepcopy(original)
     row = snapshot["saved_rows"][-1]
     payload = json.loads(row["payload_json"])

@@ -807,25 +807,45 @@ class L2Runtime:
         return stack
 
     def _preview_cache_key(self, command):
+        db = self.store.db
+        # These SQLite counters only invalidate reuse; equality does not
+        # authenticate history. The normal HEAD and Save checks still apply.
         return (
+            self.pointer_id,
             self.head_id,
+            self.head_root,
+            self.draft_link,
             self.draft_version,
             self.tour_fingerprint,
             self.cp_fp,
+            db.total_changes,
+            db.execute("PRAGMA data_version").fetchone()[0],
             command.action,
             command.model_dump_json(),
         )
 
     def preview(self, command):
+        # The internal tuple exposes preparation objects to trusted tooling.
+        # Never retain these objects for a later Execute after exposing them.
+        self._preview_cache = None
         with self._step_scope():
             if command.action in {"next-slot", "next-match"}:
-                prepared = self._preview_slot(command)
-            else:
-                prepared = self._preview_general(command)
-        if not getattr(self, "_replay", False) and getattr(self, "_finals_execution", None) is None:
-            self._preview_cache = (self._preview_cache_key(command), prepared)
-            return (dict(prepared[0]), *prepared[1:])
-        return prepared
+                return self._preview_slot(command)
+            return self._preview_general(command)
+
+    def preview_payload(self, command):
+        """Review the public JSON without exposing retained preparation objects."""
+        from copy import deepcopy
+
+        self._preview_cache = None
+        if getattr(self, "_replay", False) or getattr(self, "_finals_execution", None) is not None:
+            return deepcopy(self.preview(command)[0])
+        key = self._preview_cache_key(command)
+        prepared = self.preview(command)
+        payload = deepcopy(prepared[0])
+        if key == self._preview_cache_key(command):
+            self._preview_cache = (key, prepared)
+        return payload
 
     def _preview_general(self, command):
         from beta_engine.application.calendar_tour_service import CalendarTourService

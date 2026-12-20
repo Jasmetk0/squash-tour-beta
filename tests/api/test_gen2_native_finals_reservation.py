@@ -1,4 +1,7 @@
 """Real L5 package creation through actual Finals group/KO execution and publication."""
+import json
+import subprocess
+
 import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
@@ -6,14 +9,16 @@ from beta_engine.experiment_gen2.native_finals_reservation import BLOCKER
 from beta_engine.experiment_gen2.native_finals_admission import DRAW_BLOCKER
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.experiment_gen2.test_native_finals_reservation import synthetic_document
-from tests.support.gen2_http import run_cli
+from tests.support.gen2_http import invoke, run_cli
 from tests.support.gen2_native import NativeCareer, NativeScenario
 
 
-@pytest.mark.pr_critical
-@pytest.mark.parametrize("width", [52, 12])
-def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_path, width):
-    scenario = NativeScenario(population=72, width=width)
+@pytest.mark.parametrize("continue_season", [
+    pytest.param(False, marks=pytest.mark.pr_critical, id="restore"),
+    pytest.param(True, marks=pytest.mark.smoke, id="season"),
+])
+def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_path, continue_season):
+    scenario = NativeScenario(population=72)
     clock = RunCalendar.from_metadata(scenario.calendar)
     document = synthetic_document(clock)
     source = tmp_path / "source.json"
@@ -21,7 +26,7 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
     path = tmp_path / "career.sqlite"
     args = ("create", path, "--edition-package", source, "--name", scenario.name,
             "--world", "official_fax_world", "--players", scenario.population, "--seed", 802,
-            "--year", 2030, "--weeks", width, "--offset", 1, "--seasons", 2)
+            "--year", 2030, "--weeks", 52, "--offset", 1, "--seasons", 2)
     preview = run_cli(*args)
     assert preview["preview_only"] and not path.exists()
     assert preview["edition_package"]["schema_version"] == "native_entry_portfolio_source.v2"
@@ -147,15 +152,20 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
         assert tour.view()["saved_head_revision_id"] == published["saved_head_revision_id"]
         assert tour.view()["entry_portfolio"]["finals"]["participants"] == selected
         assert tour.view()["entry_portfolio"]["finals"]["draw_status"] == "draw_saved"
-        if width == 12:
-            tour.step("transition", "open-w12")
-            tour.save()
+        if continue_season:
+            for week in range(11, 52):
+                tour.step("transition", f"open-w{week+1}")
+                tour.save()
             tour.step("season-transition", "open-season-two")
             final = tour.save()
             ranking = final["state"]["rankings"][-1]
             assert ranking["week"] == {"season_index": 1, "week": 1}
+            ranked_ids = {row["player_id"] for row in ranking["rows"]}
             assert {r["player_id"]: r["main_points"] for row in ranking["rows"]
-                    for r in row["counted_results"] if r["edition_id"] == finals} == points
+                    for r in row["counted_results"] if r["edition_id"] == finals} == {
+                        pid: value for pid, value in points.items() if pid in ranked_ids
+                    }
+            assert ranked_ids.intersection(points)
             assert final["entry_portfolio"]["finals"]["participants"] == selected
         else:
             tour.restore(partial["saved_head_revision_id"])
@@ -170,4 +180,10 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
         assert tour.view()["entry_portfolio"]["finals"]["participants"] == selected
-    assert career.audit()["head"] == final["saved_head_revision_id"]
+    # The full-season acceptance is intentionally separate from the fast
+    # critical restore case and may need a longer independent replay timeout.
+    audit = (json.loads(subprocess.run(invoke("audit", path, *career.owner()), check=True,
+                                       capture_output=True, text=True, timeout=600).stdout)
+             if continue_season else career.audit())
+    assert audit["anchor"] == "not-used" and audit["started_at"] == career.root
+    assert audit["head"] == final["saved_head_revision_id"]

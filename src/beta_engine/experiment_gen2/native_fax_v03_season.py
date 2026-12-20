@@ -40,6 +40,8 @@ from beta_engine.application.fax_reference_v03_round_plan import (
 from beta_engine.core import DeterministicRng
 from beta_engine.core.rng import SeedScope
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.tournaments.calendar_groups import NativeGroupSlotSchedule
+from beta_engine.experiment_gen2.native_finals_reservation import KIND as FINALS_RESERVATION_KIND, NativeFinalsReservation
 from beta_engine.domain.finals import (
     WorldTourFinalsRaceConfiguration,
     WorldTourFinalsRaceInput,
@@ -237,6 +239,63 @@ def build_fax_v03_ordinary_portfolio_document(
             "calibration": "provisional_champion_points_relative_prestige_and_ordinal_wc",
         },
         entities=tuple(entities),
+    )
+
+
+
+def build_fax_v03_portfolio_document(
+    design: dict[str, Any], clock: RunCalendar, *, target_season_index: int = 1,
+    reserve_depth: int = 32, decision_slots_per_week: int = 1,
+    simulation_seed: int = 203055, topology_seed: int = 180,
+    seed_placements: tuple[TournamentGroupSeedPlacement, ...] = DEFAULT_FINALS_SEED_PLACEMENTS,
+) -> CanonicalPackageDocument:
+    """All 76 owned reservations; Finals remain inert until authenticated admission.
+
+    The ordinary-only builder keeps its exact existing package identity.
+    Both paths reuse the reviewed reference planner, not a second calendar.
+    """
+    ordinary = build_fax_v03_ordinary_portfolio_document(
+        design, clock, target_season_index=target_season_index,
+        reserve_depth=reserve_depth, decision_slots_per_week=decision_slots_per_week,
+    )
+    preseason = build_fax_v03_preseason_plan(
+        design=design, calendar=clock, target_season_index=target_season_index,
+    )
+    plan = build_fax_v03_finals_plan(
+        design=design, calendar=clock, target_season_index=target_season_index,
+    )
+    reservation = plan.reservation
+    positions = tuple(day.position for day in (*reservation.group_rounds, reservation.semifinals, reservation.final))
+    if (any(position.week != preseason.finals_race_cutoff for position in positions)
+            or preseason.finals_event_id != reservation.event_id):
+        raise ValueError("Native Finals v1 requires the exact same-week reservation and Race cutoff")
+    finals = NativeFinalsReservation(
+        edition_id=reservation.event_id, name="FAX World Tour Finals",
+        announcement_week=preseason.announcement, week=positions[-1].week,
+        cutoff_week=preseason.finals_race_cutoff, best_n=plan.best_n,
+        eligible_categories=plan.eligible_categories, direct_entry_event_ids=plan.direct_entry_event_ids,
+        group_count=plan.group_count, group_size=plan.group_size,
+        seed_slots_per_group=plan.seed_slots_per_group, seed_placements=seed_placements,
+        advancing_per_group=plan.advance_per_group, crossings=plan.crossings,
+        group_best_of=plan.group_best_of, group_rules_default_best_of=5,
+        knockout_best_of=plan.knockout_best_of, group_win_points=plan.group_win_points,
+        knockout_points=dict(plan.knockout_points), validity_weeks=clock.weeks_per_year,
+        slot_schedule=NativeGroupSlotSchedule(
+            group_slots=tuple(day.position.slot for day in reservation.group_rounds),
+            knockout_slots=(reservation.semifinals.position.slot, reservation.final.position.slot),
+        ),
+        simulation_seed=simulation_seed, topology_seed=topology_seed,
+    )
+    entity = PackageEntity(
+        source_entity_id=finals.edition_id, entity_kind=FINALS_RESERVATION_KIND,
+        entity_schema_version=1, scope=SCOPE, payload=finals.model_dump(mode="json"),
+    )
+    return CanonicalPackageDocument(
+        package_type=PackageType.CATEGORY, package_id="fax-reference-v03-portfolio-with-finals",
+        source_version=1, explicit_scope=(SCOPE,),
+        provenance={**ordinary.provenance, "finals_adapter": FINALS_RESERVATION_KIND,
+                    "finals_seed_placement": "provisional_explicit_reviewed_placement"},
+        entities=tuple(sorted((*ordinary.entities, entity), key=lambda item: item.source_entity_id)),
     )
 
 

@@ -32,6 +32,11 @@ def _fingerprint(value: object) -> str:
     ).hexdigest()
 
 
+def group_match_day_count(group_size: int) -> int:
+    """Canonical minimal Match Day count of a single round-robin circle."""
+    return group_size - 1 if group_size % 2 == 0 else group_size
+
+
 class TournamentGroupScheduledMatch(FrozenInput):
     """One frozen group match with sporting format and Match Day chronology."""
 
@@ -87,7 +92,7 @@ class TournamentGroupMatchScheduleAuthority(FrozenInput):
         if len(ids) != len(set(ids)):
             raise ValueError("Group Match Schedule contains duplicate match identity")
 
-        expected_days = self.group_size - 1 if self.group_size % 2 == 0 else self.group_size
+        expected_days = group_match_day_count(self.group_size)
         if self.match_day_count != expected_days:
             raise ValueError("Group Match Schedule has non-canonical Match Day count")
         days = tuple(sorted({match.match_day_ordinal for match in self.matches}))
@@ -168,8 +173,7 @@ class TournamentGroupMatchScheduleBuilder:
             day: 0
             for day in range(
                 1,
-                (group.group_size - 1 if group.group_size % 2 == 0 else group.group_size)
-                + 1,
+                group_match_day_count(group.group_size) + 1,
             )
         }
 
@@ -220,11 +224,7 @@ class TournamentGroupMatchScheduleBuilder:
             group_rules_policy_fingerprint=group.group_rules_policy_fingerprint,
             group_count=group.group_count,
             group_size=group.group_size,
-            match_day_count=(
-                group.group_size - 1
-                if group.group_size % 2 == 0
-                else group.group_size
-            ),
+            match_day_count=group_match_day_count(group.group_size),
             matches=tuple(
                 sorted(
                     scheduled,

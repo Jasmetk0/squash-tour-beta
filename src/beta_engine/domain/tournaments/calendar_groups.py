@@ -4,7 +4,7 @@ This module owns no second round robin, tie-break or crossing algorithm. Plans
 are rebuilt from the frozen Entry/format/topology and actual global-slot results.
 """
 from types import SimpleNamespace
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
@@ -22,6 +22,7 @@ from beta_engine.domain.tournaments.format_authority import (
 from beta_engine.domain.tournaments.group_match_schedule_authority import (
     TournamentGroupMatchScheduleAuthority,
     TournamentGroupMatchScheduleBuilder,
+    group_match_day_count,
 )
 from beta_engine.domain.tournaments.group_standings_authority import (
     TournamentGroupStandingsAuthority,
@@ -80,6 +81,49 @@ def knockout_stages(count):
         {2: 'finalist', 4: 'semifinal', 8: 'quarterfinal'}.get(n, f'round_of_{n}')
         for n in (2 ** i for i in range(1, count.bit_length()))
     )
+
+
+class NativeGroupSlotSchedule(FrozenInput):
+    """Same-week group Match Days and dependent KO rounds on the global slot axis.
+
+    Each entry is an already configured global Simulation Slot number, not a
+    physical calendar day or a duration/Health-rest unit. Absence preserves
+    the historical implicit start_slot + offset mapping.
+    """
+    schema_version: Literal['native_group_slot_schedule.v1'] = 'native_group_slot_schedule.v1'
+    group_slots: tuple[Annotated[int, Field(ge=1)], ...] = Field(min_length=1)
+    knockout_slots: tuple[Annotated[int, Field(ge=1)], ...] = ()
+
+    @model_validator(mode='after')
+    def validate_order(self):
+        slots = self.group_slots + self.knockout_slots
+        if any(previous >= following for previous, following in zip(slots, slots[1:])):
+            raise ValueError('Group and knockout slots must be strictly increasing')
+        return self
+
+    def validate_configuration(self, config: NativeGroupConfiguration):
+        if len(self.group_slots) != group_match_day_count(config.groups.group_size):
+            raise ValueError('Explicit group slots must cover every canonical group Match Day')
+        rounds = 0
+        if config.format_kind == 'groups_knockout':
+            count = config.groups.group_count * config.groups.advancing_per_group
+            rounds = len(knockout_stages(count)) - 1
+        if len(self.knockout_slots) != rounds:
+            raise ValueError('Explicit knockout slots must cover every configured knockout round')
+
+
+def group_day_slot(edition, match_day_ordinal):
+    schedule = getattr(edition, 'group_slot_schedule', None)
+    if schedule is not None:
+        return schedule.group_slots[match_day_ordinal - 1]
+    return edition.start_slot + 2 + match_day_ordinal
+
+
+def group_knockout_slot(edition, match_day_count, round_number):
+    schedule = getattr(edition, 'group_slot_schedule', None)
+    if schedule is not None:
+        return schedule.knockout_slots[round_number - 1]
+    return edition.start_slot + 2 + match_day_count + round_number
 
 
 class NativeGroupDraw(FrozenInput):
@@ -177,7 +221,7 @@ def group_plan(authority, matches, decisions=()):
         return ()
     schedule = authority.draw.schedule
     config = authority.edition.group_configuration
-    result = [(m.match_id, authority.edition.start_slot + 2 + m.match_day_ordinal,
+    result = [(m.match_id, group_day_slot(authority.edition, m.match_day_ordinal),
                (m.top_player_id, m.bottom_player_id), m.effective_match_format.format.best_of)
               for m in schedule.matches]
     if any(mid not in matches for mid, *_ in result):
@@ -190,7 +234,7 @@ def group_plan(authority, matches, decisions=()):
                          else matches[s.removeprefix('winner:')].result.winner_player_id
                          if s.removeprefix('winner:') in matches else None
                          for s in m.participant_sources)
-            result.append((m.match_id, authority.edition.start_slot + 2 + schedule.match_day_count + m.round_number,
+            result.append((m.match_id, group_knockout_slot(authority.edition, schedule.match_day_count, m.round_number),
                            pids, config.knockout_best_of))
     return tuple(result)
 

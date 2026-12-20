@@ -19,9 +19,8 @@ jobs:
       - name: Run real calendar and saved tamper contracts
         env:
           PYTHONPATH: src:.
-          GITHUB_EVENT_NAME: fax_calendar_contract
         run: |
-          python -m pytest -vv -m pr_critical --maxfail=1 --junitxml=/tmp/fax-calendar.xml tests/tools/test_calendar_import_gap.py tests/domain/test_calendar_import_compatibility.py tests/api/test_calendar_import_compatibility_api.py
+          GITHUB_EVENT_NAME=fax_calendar_contract python -m pytest -vv -m pr_critical --maxfail=1 --junitxml=/tmp/fax-calendar.xml tests/tools/test_calendar_import_gap.py tests/domain/test_calendar_import_compatibility.py tests/api/test_calendar_import_compatibility_api.py
           python - <<'PY'
           import xml.etree.ElementTree as ET
           root = ET.parse('/tmp/fax-calendar.xml').getroot()

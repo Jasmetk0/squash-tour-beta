@@ -145,6 +145,21 @@ def _events(rt, match_id, select_model, known_absent, *, accepted=None):
     raise KeyError(match_id)
 
 
+def check_history_head(rt):
+    """Guard reads during a private ancestor decode, never authorize writes."""
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    anchor = getattr(rt, "_historical_decode_anchor", None)
+    if anchor is None:
+        rt._check_head()
+        return
+    pointer_head, version = anchor
+    rt.store.assert_same_file()
+    if (tuple(rt.store.branch_head(rt.run_id, rt.pointer_id)) != pointer_head
+            or rt.store.db.execute("PRAGMA data_version").fetchone() != version):
+        raise G2ConflictError("Saved history changed during ancestor verification")
+
+
 def closed_match(rt, match_id, select_model):
     """Reuse only prior negative membership checks in the same clean Saved view.
 
@@ -157,12 +172,13 @@ def closed_match(rt, match_id, select_model):
     prior, rt._absent_matches = rt._absent_matches, ()
     if rt._replay:
         return _events(rt, match_id, select_model, ())[0]
-    reuse = not (rt.pending or rt.sink.pending or rt.store.db.in_transaction)
+    reuse = not (rt.pending or rt.sink.pending or rt.store.db.in_transaction
+                 or getattr(rt, "_historical_decode_anchor", None) is not None)
     before = _position(rt)
-    rt._check_head()
+    check_history_head(rt)
     current = dict(prior[1]) if reuse and prior and prior[0] == before else {}
     match, absent = _events(rt, match_id, select_model, current.pop(match_id, ()))
-    rt._check_head()
+    check_history_head(rt)
     if before != _position(rt):
         raise G2ConflictError("Saved history changed during match lookup")
     if reuse:

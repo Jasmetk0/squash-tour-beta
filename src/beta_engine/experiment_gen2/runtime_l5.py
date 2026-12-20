@@ -382,7 +382,20 @@ class L5Runtime(L2Runtime):
                 raise G2IntegrityError("Branch pointer has no authenticated fork from this sporting Branch")
         if header.get("sporting_branch_id", self.branch_id) != self.branch_id:
             raise G2IntegrityError("Revision belongs to another sporting Branch")
-        self._decode(rid, root, header, expected_head=(rid, root) if head is None else None)
+        if head is None:
+            self._decode(rid, root, header, expected_head=(rid, root))
+            return
+        # A Restore/Fork probe decodes an ancestor before publishing anything.
+        # Its closed matches must authenticate against that ancestor's prefix,
+        # while concurrent changes to the actual Branch HEAD still fail closed.
+        anchor = tuple(store.branch_head(self.run_id, self.pointer_id))
+        self._historical_decode_anchor = (anchor, store.db.execute("PRAGMA data_version").fetchone())
+        try:
+            self._decode(rid, root, header, expected_head=anchor)
+            history_lookup.check_history_head(self)
+        finally:
+            self._historical_decode_anchor = None
+            self._absent_matches = ()
 
     def _decode(self, rid, root, header, *, expected_head, fax_frame_inspection=False):
         if fax_frame_inspection and (

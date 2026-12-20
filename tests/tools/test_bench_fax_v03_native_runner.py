@@ -115,6 +115,22 @@ def test_runner_two_finals_season_resume_and_exact_saved_totals(tmp_path, monkey
     assert result["integrity"]["restore_check"]["scope"] == "isolated_sqlite_backup"
     assert result["integrity"]["restore_check"]["finals_edition_id"] == latest["edition_id"]
     assert result["integrity"]["restore_check"]["target_revision_id"] == latest["source_saved_head"]
+    # The detached read scope ends with decoding. A stale historical probe
+    # must not silently become an ordinary live Branch match reader.
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    owner = json.loads(db.with_suffix(".meta.json").read_text())
+    with (closing(bench.L5Store(db, run_id=owner["run_id"])) as store,
+          closing(bench.L5Runtime.open(store, owner["run_id"], owner["branch_id"])) as live,
+          closing(bench.L5Runtime(store, owner["run_id"], owner["branch_id"])) as probe):
+        target = next(pair for pair in live.ancestors() if pair[0] == latest["source_saved_head"])
+        probe._load_head(semantic=True, head=target)
+        mid = saved_first["played_match_ids"][0]
+        assert probe.closed["cp.events"].contains(probe.sink, "match:" + mid)
+        assert live.match_detail(mid).match_id == mid
+        assert probe._historical_decode_anchor is None and not probe._absent_matches
+        with pytest.raises(G2ConflictError, match="Branch HEAD changed"):
+            probe.match_detail(mid)
     resumed = bench.run_benchmark(**config, target_ordinal=67, verify_reopen_restore=False)
     assert not resumed["weeks"] and not resumed["session_by_season"]
     assert resumed["sporting_counts"]["session_finals_matches_played"] == 0

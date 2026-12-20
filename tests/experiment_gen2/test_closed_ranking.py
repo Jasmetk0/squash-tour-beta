@@ -225,6 +225,7 @@ def _historical_fixture(rt):
         return RunWeekPosition(calendar=rt.clock, season_index=season, week=week)
     rt.state = rt.signed = SimpleNamespace(week=at(1, 20), editions=())
     rt.pending = ()
+    rt._ranking_results = {}
     rt.summary = {"ranking_results": []}  # expired from the rolling summary
     rt.cp = SimpleNamespace(tournaments=())
     def award(eid, player, publication=10, points=100):
@@ -265,4 +266,41 @@ def test_historical_awards_reject_duplicate_players(rt):
     target, award, block = _historical_fixture(rt)
     append(rt, RESULTS, block("old", award("old", "one"), award("old", "one", points=50)))
     with pytest.raises(G2IntegrityError, match="Duplicate"):
+        rt.published_results_for_editions(target, {"old"})
+
+
+def test_historical_awards_scope_active_tournament_projection(rt, monkeypatch):
+    from types import SimpleNamespace
+    from beta_engine.domain.rankings.calendar_official import CalendarRankingResult
+    from beta_engine.domain.tournaments import calendar_tour
+
+    target, award, block = _historical_fixture(rt)
+    append(rt, RESULTS, block("closed", award("closed", "one")))
+    active = SimpleNamespace(edition=SimpleNamespace(edition_id="active",
+                                                    week=SimpleNamespace(ordinal=8)),
+                             result_confirmed=True)
+    unused = SimpleNamespace(edition=SimpleNamespace(edition_id="unused",
+                                                    week=SimpleNamespace(ordinal=8)),
+                             result_confirmed=True)
+    rt.signed.editions = (active, unused)
+    event = SimpleNamespace(tournament_id="active")
+    def scoped(ids):
+        assert ids == {"active"}
+        return (event,)
+    rt.cp.tournaments_for = scoped
+    def publish(authority, played, clock):
+        assert authority is active and played is event and clock == rt.clock
+        return (CalendarRankingResult.model_validate(award("active", "two")),)
+    monkeypatch.setattr(calendar_tour, "published_edition_results", publish)
+    assert [(r.edition_id, r.player_id) for r in rt.published_results_for_editions(
+        target, {"active", "closed"})] == [("active", "two"), ("closed", "one")]
+    rt.signed.editions += (SimpleNamespace(edition=SimpleNamespace(edition_id="closed"), result_confirmed=True),)
+    with pytest.raises(G2IntegrityError, match="Duplicate historical Edition authority"):
+        rt.published_results_for_editions(target, {"closed", "active"})
+
+
+def test_historical_awards_refuse_pending_draft(rt):
+    target, _, _ = _historical_fixture(rt)
+    rt.pending = ["uncommitted"]
+    with pytest.raises(ValueError, match="clean Saved"):
         rt.published_results_for_editions(target, {"old"})

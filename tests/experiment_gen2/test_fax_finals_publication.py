@@ -104,7 +104,7 @@ def final():
     binding = SimpleNamespace(plan=lambda draw: plan, saved_revision_id="draw")
     owner = dict(run_id="run", branch_id="branch")
     authority = SimpleNamespace(canonical_binding=binding, draw=SimpleNamespace(**owner),
-                                result_confirmed=True, edition=SimpleNamespace(week=2))
+                                result_confirmed=True, edition=SimpleNamespace(edition_id="FAX-ACCEPT-WT-003", week=2))
     match = SimpleNamespace(**owner, match_id="final", week=2, seed=13, source_saved_head="draw",
                             result=SimpleNamespace(winner_player_id="champion"))
     return SimpleNamespace(**owner, history_edition=lambda _: authority,
@@ -121,6 +121,20 @@ def test_direct_winner_must_win_the_unique_topology_final(final):
     for ids in (["semi"], ["final", "final"]):
         with pytest.raises(ValueError, match="unique championship"):
             winner(runtime, event, dict(result, match_ids=ids))
+
+
+@pytest.mark.parametrize("provided_authority", [False, True])
+def test_direct_winner_rejects_foreign_edition_authority(final, provided_authority):
+    event = "FAX-ACCEPT-WT-003"
+    authority = final.history_edition(event)
+    authority.edition.edition_id = "FAX-ACCEPT-WT-004"
+    # Even the correct match, winner, owner and seed must not authorize another edition.
+    def unexpected_match(_):
+        pytest.fail("A foreign edition must be rejected before reading the championship match")
+    final.match_detail = unexpected_match
+    kwargs = {"authority": authority} if provided_authority else {}
+    with pytest.raises(ValueError, match="No confirmed championship source"):
+        winner(final, event, {"winner_player_id": "champion", "match_ids": ["final"]}, **kwargs)
 
 
 @pytest.mark.parametrize("field", ["run_id", "branch_id", "match_id", "seed", "week", "source_saved_head"])

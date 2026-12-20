@@ -51,6 +51,11 @@ if mode == "small":
     assert restore and result["sporting_counts"]["persisted_matches_played"] == 48
     for key in ("restore_s", "copy_s"):
         restore.pop(key)
+    # #2336 adds this reporting field; the baseline does not expose it.
+    extra_root = restore.pop("restored_head_root", None)
+    if extra_root is not None:
+        assert len(extra_root) == 64
+        print("Candidate restored head root", extra_root)
     with closing(sqlite3.connect(db)) as conn:
         rev = conn.execute("SELECT revision_id, root FROM l5_revisions ORDER BY branch_id, sequence").fetchall()
         blobs = conn.execute("SELECT digest FROM l5_blobs ORDER BY digest").fetchall()

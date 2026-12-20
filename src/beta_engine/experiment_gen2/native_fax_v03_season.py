@@ -542,7 +542,7 @@ def execute_fax_v03_finals_from_runtime(
             best_of=best_of,
             games_to=11,
             win_by=2,
-            retirement_rule=RetirementRule.DISABLED,
+            retirement_rule=RetirementRule(),
         )
         return MatchEngine(base_rng.derive("fax-v03-finals", match_id)).simulate(ctx)
 

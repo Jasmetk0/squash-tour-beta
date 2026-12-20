@@ -1,6 +1,10 @@
 """Path safety for the full-season diagnostic runner (never touch real career data)."""
 import json
+import os
 import sqlite3
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -9,14 +13,48 @@ from tools import bench_fax_v03_full_season as bench
 pytestmark = pytest.mark.pr_critical
 
 
+@pytest.mark.parametrize("preconfigured", [False, True])
+def test_import_benchmark_does_not_select_process_runtime(preconfigured):
+    # Import in a clean interpreter, as during pytest collection. Existing
+    # explicit settings must remain unchanged, not merely be re-applied.
+    env = {key: value for key, value in os.environ.items()
+           if not key.startswith("G2_") and key != "SQUASH_GEN2_CPP_CANONICAL"}
+    if preconfigured:
+        env.update(G2_SCOPE="fresh", G2_K27="0", SQUASH_GEN2_CPP_CANONICAL="verify")
+    script = """
+import os
+import sys
+before = dict(os.environ)
+from tools import bench_fax_v03_full_season
+assert dict(os.environ) == before
+assert 'beta_engine.experiment_gen2.runtime_l2' not in sys.modules
+assert 'beta_engine.experiment_gen2.runtime_l5' not in sys.modules
+bench_fax_v03_full_season.configure_benchmark_runtime()
+assert os.environ['G2_L5'] == '1'
+assert os.environ['G2_CPP_CANONICAL'] == before.get('SQUASH_GEN2_CPP_CANONICAL', 'on')
+from beta_engine.experiment_gen2.runtime_l2 import INCR, SHARE
+assert INCR and SHARE
+assert bench_fax_v03_full_season.L5Runtime is not None
+assert bench_fax_v03_full_season.L5Store is not None
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=Path(__file__).resolve().parents[2], env=env,
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_database_without_metadata_survives_actual_runner(tmp_path):
     db = tmp_path / "career.sqlite"
     with sqlite3.connect(db) as connection:
         connection.execute("CREATE TABLE career (name TEXT)")
         connection.execute("INSERT INTO career VALUES ('keep me')")
     before = db.read_bytes()
+    environment = dict(os.environ)
     with pytest.raises(FileExistsError, match="preserve all files"):
         bench.run_benchmark(db_path=db, verbose=False)
+    assert dict(os.environ) == environment
     assert db.read_bytes() == before
     assert not db.with_suffix(".meta.json").exists()
 
@@ -127,6 +165,8 @@ def test_report_is_written_exclusively(tmp_path, monkeypatch):
 ])
 def test_invalid_multi_season_configuration_does_not_create_database(tmp_path, settings, match):
     db = tmp_path / "career.sqlite"
+    environment = dict(os.environ)
     with pytest.raises(ValueError, match=match):
         bench.run_benchmark(db_path=db, verbose=False, **settings)
+    assert dict(os.environ) == environment
     assert not db.exists() and not db.with_suffix(".meta.json").exists()

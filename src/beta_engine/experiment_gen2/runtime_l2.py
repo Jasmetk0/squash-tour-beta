@@ -319,6 +319,25 @@ def _drop_dead(table, live, *, key, value):
         del table[k]
 
 
+def _prune_slot_projections(projections, slots, *, state, checkpoint, head):
+    """Keep Preview's exact current inputs, not superseded slot/roster graphs."""
+    last = projections.get("last_frozen_slot")
+    if last is not None and (
+        last[0] != head or last[1][0] is not state or last[1][1] is not checkpoint
+    ):
+        projections.pop("last_frozen_slot", None)
+        last = None
+
+    validated = projections.get("validated_slot_texts")
+    if validated:
+        live = {id(slot) for slot in slots}
+        if last is not None:
+            live.add(id(last[2]))
+        for digest in list(validated):
+            if id(validated[digest]) not in live:
+                del validated[digest]
+
+
 def _prune_tournaments(tournaments, slots):
     for key in list(tournaments):
         held = tournaments[key][0]
@@ -526,6 +545,10 @@ class L2Runtime:
         projections.pop("checkpoint_value_hashes", None)
         events = getattr(self.cp, "events", ())  # a replayed pre-v13 root has none
         slots = tuple(e for e in events if isinstance(e, GlobalSlot))
+        _prune_slot_projections(
+            projections, slots, state=getattr(self, "state", None),
+            checkpoint=self.cp, head=getattr(self, "head_id", None),
+        )
         _prune_tournaments(projections["tournaments"], slots)
         _prune_prefixes(projections.get("checkpoint_prefixes") or {}, self.cp, events)
         self._prune_tour_json(projections.get("tour_element_json"))

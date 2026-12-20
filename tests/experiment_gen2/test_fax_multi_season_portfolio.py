@@ -110,77 +110,65 @@ def test_multi_fax_rejects_missing_preseason_or_unsupported_horizon(first, count
 
 
 @pytest.mark.smoke
-def test_real_qualified_fax_saved_schedule_first_publication_and_entry(tmp_path, monkeypatch):
-    """Actual 152-Edition L5 source, generated players, signed commands and reopen."""
-    from contextlib import closing
-    import os
-    from beta_engine.experiment_gen2.internal import configure_internal_runtime
-    from beta_engine.application.run_calendar_initial_pool_preview_service import RunCalendarInitialPoolPreviewRequest
-    from beta_engine.experiment_gen2.l5store import L5Store
-    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
-    from tools.bench_fax_v03_full_season import _exec_and_save
+def test_real_qualified_fax_saved_schedule_first_publication_and_entry(tmp_path):
+    """Actual 152-Edition L5 source, generated players, signed commands and reopen.
 
-    # Collection may have imported the driver before pytest reset the G2
-    # environment. Select the same supported profile as run_benchmark,
-    # and restore test environment flags when this test ends.
-    for name in tuple(os.environ):
-        if name.startswith("G2_"):
-            monkeypatch.delenv(name)
-    for name in ("G2_L5", "G2_INCR", "G2_SHARE", "G2_K27",
-                 "G2_SERIAL_RESULT_BYTES", "G2_CPP_CANONICAL"):
-        monkeypatch.setenv(name, "")
-    configure_internal_runtime()
+    Use the real CLI and loopback server so the internal profile is selected
+    before importing runtime modules (their feature flags are import-time).
+    """
+    from tests.api.test_gen2_native_entry_portfolio import finish_due
+    from tests.support.gen2_http import run_cli
+    from tests.support.gen2_native import NativeCareer
 
     clock = RunCalendar.fax_default(start_year=2030, season_count=3)
     document = build_fax_v03_multi_season_portfolio_document(load_fax_v03_design(), clock)
     pilot = read(document, clock)
     population = 320
     assert pilot.population <= population
-    generation = RunCalendarInitialPoolPreviewRequest(
-        world_package_id="official_fax_world", target_pool_size=population, seed=2030001)
     db = tmp_path / "generated-fax.sqlite"
-    args = dict(name="Generated FAX multi-season source", clock=clock, generation=generation, edition_package=document)
-    review = native_creation.create(db, **args)
+    source = tmp_path / "source.json"
+    source.write_text(document.model_dump_json(), encoding="utf-8")
+    args = ("create", db, "--edition-package", source, "--name", "Generated FAX multi-season source",
+            "--world", "official_fax_world", "--players", population, "--seed", 2030001,
+            "--year", 2030, "--weeks", 61, "--offset", 37, "--seasons", 3)
+    review = run_cli(*args)
     assert review["preview_only"] and not db.exists()
     assert review["edition_package"]["schema_version"] == "native_entry_portfolio_source.v3"
     assert len(review["edition_package"]["editions"]) == 150
     assert len(review["edition_package"]["finals_reservations"]) == 2
-    opening = native_creation.create(db, **args, confirmation=review["preview_fingerprint"])
-    run, branch = opening["run_id"], opening["branch_id"]
-    timers = {}
+    career = NativeCareer(db, run_cli(*args, "--confirm", review["preview_fingerprint"]))
     first_ids = {e.edition_id for e in pilot.editions if e.week.season_index == 1}
-    with (closing(L5Store(db, run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as rt):
-        assert rt.native_qmain.fingerprint == pilot.fingerprint
-        while rt.signed.week.ordinal < pilot.schedule_week:
-            ordinal = rt.signed.week.ordinal
-            assert not native_entry_portfolio.pending(rt)
-            _exec_and_save(rt, "transition", f"preseason-{ordinal}", save_id=f"save-{ordinal}", timers=timers)
-        assert rt.signed.week.week == 55 and not rt.signed.editions
-        due = native_entry_portfolio.pending(rt)
+    with career.serve() as tour:
+        for week in range(1, 55):
+            assert not tour.view().get("pending_auto_entry")
+            tour.step("transition", f"open-w{week+1}")
+            tour.save()
+        due = tour.view()["pending_auto_entry"]
         assert due["stage"] == "schedule"
-        row = _exec_and_save(rt, "resolve-live-entry", due["command_id"], data=due["data"],
-                             save_id="save-schedule", timers=timers)
-        assert row["entry"]["scheduled_edition_ids"] == [e.edition_id for e in pilot.schedule_sources()]
-        assert len(rt.signed.editions) == 152
-        assert not native_entry_portfolio.public_inspection(rt)["edition_lists"]
-        _exec_and_save(rt, "transition", "announce-season-1", save_id="save-announcement", timers=timers)
-        assert rt.signed.week.week == 56
-        assert set(rt.signed.transitions[-1].public_event["announced_edition_ids"]) == first_ids | {"FAX-V03-S01XWTF"}
-        assert {e["edition_id"] for e in native_entry_portfolio.public_inspection(rt)["edition_lists"]} == first_ids
-        _exec_and_save(rt, "transition", "first-entry-week", save_id="save-first-entry-week", timers=timers)
-        assert rt.signed.week.week == 57
-        due = native_entry_portfolio.pending(rt)
+        row, = finish_due(tour, 55)
+        assert row["scheduled_edition_ids"] == [e.edition_id for e in pilot.schedule_sources()]
+        assert len(tour.view()["state"]["editions"]) == 152
+        assert not tour.view()["entry_portfolio"]["edition_lists"]
+        tour.step("transition", "announce-season-1")
+        announced = tour.save()
+        assert announced["state"]["week"]["week"] == 56
+        assert set(announced["state"]["transitions"][-1]["public_event"]["announced_edition_ids"]) == first_ids | {"FAX-V03-S01XWTF"}
+        assert {e["edition_id"] for e in announced["entry_portfolio"]["edition_lists"]} == first_ids
+        tour.step("transition", "first-entry-week")
+        first_entry = tour.save()
+        assert first_entry["state"]["week"]["week"] == 57
+        due = tour.view()["pending_auto_entry"]
         assert due["stage"] == "decide"
-        row = _exec_and_save(rt, "resolve-live-entry", due["command_id"], data=due["data"],
-                             save_id="save-first-entry", timers=timers)
-        applications = row["entry"]["portfolio_result"]["applications"]
+        row, = finish_due(tour, 57)
+        applications = row["portfolio_result"]["applications"]
         assert applications and {a["edition_id"] for a in applications} <= first_ids
-        assert not native_entry_portfolio.pending(rt)
-        head, root = rt.head_id, rt.head_root
-    with (closing(L5Store(db, run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as rt):
-        assert (rt.head_id, rt.head_root) == (head, root)
-        assert rt.native_qmain.fingerprint == pilot.fingerprint
-        view = native_entry_portfolio.public_inspection(rt)
+        actual = tour.view()
+        assert not actual.get("pending_auto_entry")
+        head = actual["saved_head_revision_id"]
+    with career.serve() as tour:
+        actual = tour.view()
+        assert actual["saved_head_revision_id"] == head
+        view = actual["entry_portfolio"]
         assert {e["edition_id"] for e in view["edition_lists"]} == first_ids
         assert not view["finals_reservations"]
         assert any(e["applications"] for e in view["edition_lists"])

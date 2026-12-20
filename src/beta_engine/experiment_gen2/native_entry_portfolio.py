@@ -1100,8 +1100,11 @@ def verify_finals_reservation_presence(rt, pilot, chain, *, portfolio_fingerprin
     from beta_engine.experiment_gen2.runtime_l5 import TOUR_KEY
 
     frame = rt.store.get_json(parent["components"][TOUR_KEY])["frame"]
+    calendar = spec.week.calendar
+    position = calendar.position_at_ordinal(pilot.schedule_week)
+    expected_week = RunWeekPosition(calendar=calendar, season_index=position.season_index, week=position.season_week)
     if ((frame["run_id"], frame["branch_id"]) != (rt.run_id, rt.branch_id)
-            or RunWeekPosition.model_validate(frame["week"]).ordinal != pilot.schedule_week):
+            or frame["week"] != expected_week.model_dump(mode="json")):
         raise G2IntegrityError("Finals reservation Schedule has a foreign owner or week")
     verify_planned_finals(rt, pilot, authority, portfolio_fingerprint=portfolio_fingerprint)
 

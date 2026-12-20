@@ -853,6 +853,63 @@ class L5Runtime(L2Runtime):
                        for r in published_edition_results(a, events[a.edition.edition_id], clock))
         return self.closed_results(clock, target.ordinal) + window
 
+    def published_results_for_editions(self, target, edition_ids):
+        """Read exact source Edition awards at a historical Saved publication.
+
+        Unlike ranking_results(), this is not a live-ranking eligibility
+        projection: expired awards remain in the authenticated tour.results
+        archive. Callers must name the complete expected source set. Never
+        reconstruct a historical Race from the current rolling summary.
+        """
+        from beta_engine.domain.rankings.calendar_official import CalendarRankingResult
+        from beta_engine.domain.tournaments.calendar_tour import published_edition_results
+
+        if self.pending or self.state != self.signed or target.ordinal > self.signed.week.ordinal:
+            raise ValueError("Historical Edition results require a clean Saved publication")
+        if target.calendar != self.clock:
+            raise ValueError("Historical Edition results have a foreign Run calendar")
+        required = frozenset(edition_ids)
+        if not required:
+            return ()
+        closed_rows, closed_ids = self.closed_result_texts(self.clock.to_metadata())
+        # Preserve the live summary's integrity check, but do not require
+        # expired source Editions to still be present there.
+        closed_ranking.verify_summary(self._closed_results, self.summary["ranking_results"])
+        active = {a.edition.edition_id: a for a in self.signed.editions
+                  if a.edition.edition_id in required}
+        if (set(active) & closed_ids
+                or len(active) != sum(a.edition.edition_id in required for a in self.signed.editions)):
+            raise G2IntegrityError("Duplicate historical Edition authority")
+        results = []
+        for eid, pid, encoded in closed_rows:
+            if eid not in required:
+                continue
+            row = CalendarRankingResult.model_validate_json(encoded)
+            if (row.edition_id, row.player_id) != (eid, pid):
+                raise G2IntegrityError("Detached historical Edition award")
+            results.append(row)
+        live_ids = {eid for eid, a in active.items()
+                    if a.result_confirmed and a.edition.week.ordinal < target.ordinal}
+        if live_ids:
+            events = (self.cp.tournaments_for(live_ids) if hasattr(self.cp, "tournaments_for")
+                      else self.cp.tournaments)
+            by_id = {e.tournament_id: e for e in events if e.tournament_id in live_ids}
+            if set(by_id) != live_ids:
+                raise G2IntegrityError("Historical Edition is missing a confirmed played result")
+            for eid in sorted(live_ids):
+                results.extend(published_edition_results(active[eid], by_id[eid], self.clock))
+        seen = set()
+        for row in results:
+            key = (row.edition_id, row.player_id)
+            if (row.edition_id not in required or key in seen
+                    or self.clock.ordinal(row.completed_week.season_index, row.completed_week.week) >= target.ordinal
+                    or self.clock.ordinal(row.first_publication_week.season_index, row.first_publication_week.week) > target.ordinal):
+                raise G2IntegrityError("Duplicate or future historical Edition award")
+            seen.add(key)
+        if {eid for eid, _ in seen} != required:
+            raise G2IntegrityError("Missing historical Edition awards")
+        return tuple(sorted(results, key=lambda row: (row.edition_id, row.player_id)))
+
     def closed_results(self, calendar, target_ordinal):
         from beta_engine.domain.rankings.calendar_official import CalendarRankingResult
         from beta_engine.domain.rankings.calendar_terminal_result import (

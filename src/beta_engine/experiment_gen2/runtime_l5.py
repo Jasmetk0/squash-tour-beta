@@ -2017,6 +2017,12 @@ class L5Runtime(L2Runtime):
                 return authority
         return None
 
+    def iter_history_editions(self, edition_ids):
+        """Read a set of exact Edition authorities with one bounded archive traversal."""
+        from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
+
+        return history_lookup.iter_editions(self, edition_ids, CalendarEditionAuthority)
+
     def ranking_at(self, ordinal):
         """Official ranking published for a week ordinal (window or closed segments)."""
         return self.rankings_at((ordinal,)).get(ordinal)

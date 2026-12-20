@@ -31,6 +31,24 @@ def test_runner_native_finals_saved_resume_and_nonmutating_restore(tmp_path, mon
     with pytest.raises(ValueError, match="frozen Saved career"):
         bench.run_benchmark(**config, target_ordinal=10, run_finals=False,
                             verify_reopen_restore=False)
+    # Compare one exact real cutoff against the former per-Edition read path.
+    # Both use the same authenticated DB, admission algorithm and sporting IDs.
+    from beta_engine.experiment_gen2 import native_finals_admission
+
+    owner = json.loads(db.with_suffix(".meta.json").read_text())
+    with (closing(bench.L5Store(db, run_id=owner["run_id"])) as store,
+          closing(bench.L5Runtime.open(store, owner["run_id"], owner["branch_id"])) as rt):
+        pilot = rt.native_qmain
+        spec = pilot.finals_at_cutoff(rt.state.week)
+        args = dict(command_id=native_entry_portfolio.key(spec.cutoff_week.ordinal, "finals-admission"),
+                    source_saved_head=rt.head_id, spec=spec)
+        with monkeypatch.context() as old:
+            old.setattr(rt, "iter_history_editions",
+                        lambda ids: (rt.history_edition(eid) for eid in ids))
+            expected = native_finals_admission.build(rt, pilot, **args)
+        optimized = native_finals_admission.build(rt, pilot, **args)
+        assert optimized == expected and optimized.fingerprint == expected.fingerprint
+        assert rt.head_id == before["integrity"]["final_head_id"] and not rt.pending
     after = bench.run_benchmark(**config, target_ordinal=10)
     assert after["finals"]["status"] == "confirmed"
     assert after["finals"]["participant_count"] == 8

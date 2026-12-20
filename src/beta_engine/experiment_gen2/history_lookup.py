@@ -60,6 +60,69 @@ def locate(rt, name, key):
     raise G2IntegrityError("Closed key has no matching segment")
 
 
+def iter_editions(rt, edition_ids, model):
+    """Stream requested authorities from one authenticated prefix traversal.
+
+    The caller must exhaust the iterator before accepting its output. Only
+    intersecting segments need model decoding, but their complete key/element
+    correspondence is checked, and any traversed directory is checked for gaps or
+    duplicate keys. No locator or persistent cache supplies any evidence.
+    """
+    if isinstance(edition_ids, (str, bytes)):
+        raise ValueError("Edition batch requires distinct Edition IDs")
+    ids = tuple(edition_ids)
+    if any(type(eid) is not str or not eid for eid in ids) or len(set(ids)) != len(ids):
+        raise ValueError("Edition batch requires distinct Edition IDs")
+    if not ids:
+        return
+    wanted, seen = set(ids), set()
+    check_history_head(rt)
+    for authority in rt.state.editions:
+        eid = authority.edition.edition_id
+        if eid in wanted:
+            if eid in seen:
+                raise G2IntegrityError("Duplicate active Edition authority")
+            seen.add(eid)
+            yield authority
+    if seen != wanted:
+        seq = rt.closed["tour.editions"]
+        expected_start, directory_keys = 0, set()
+        wanted_keys = {"ed:" + eid for eid in wanted}
+        for digest in _segments(rt.sink, seq):
+            body = json.loads(read(rt.sink, digest))
+            seq._check_segment(body)
+            start, elements, keys = body.get("start"), body.get("elements"), body.get("keys")
+            if (type(start) is not int or start != expected_start
+                    or not isinstance(elements, list) or not elements
+                    or not isinstance(keys, list) or len(keys) != len(elements)
+                    or any(type(key) is not str or not key.startswith("ed:") or len(key) <= 3 for key in keys)
+                    or keys != sorted(set(keys)) or directory_keys.intersection(keys)
+                    or start + len(elements) > seq.base):
+                raise G2IntegrityError("Invalid closed Edition directory")
+            expected_start += len(elements)
+            directory_keys.update(keys)
+            if not wanted_keys.intersection(keys):
+                continue
+            actual = set()
+            for element in elements:
+                authority = model.model_validate_json(read(rt.sink, element))
+                eid = authority.edition.edition_id
+                key = "ed:" + eid
+                if key not in keys or key in actual:
+                    raise G2IntegrityError("Closed Edition key differs from its authority")
+                actual.add(key)
+                if eid in wanted:
+                    if eid in seen:
+                        raise G2IntegrityError("Duplicate historical Edition authority")
+                    seen.add(eid)
+                    yield authority
+            if actual != set(keys):
+                raise G2IntegrityError("Closed Edition keys do not cover the authorities")
+        if expected_start != seq.base:
+            raise G2IntegrityError("Closed Edition segments do not add up to their base")
+    check_history_head(rt)
+
+
 def owned(rt, record):
     if (record.run_id, record.branch_id) != (rt.run_id, rt.branch_id):
         raise G2IntegrityError("History belongs to another Run or Branch")

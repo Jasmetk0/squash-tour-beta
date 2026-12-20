@@ -96,15 +96,17 @@ def checked_awards(rt, eid, terminal, contributions, plan, planned_event):
     return week.week, awards
 
 
-def winner(rt, eid, terminal):
-    """Share exact, mutation-checked feeder plans only inside this one verification."""
+def winner(rt, eid, terminal, *, authority=None):
+    """Use the caller's authenticated Edition or look it up for legacy callers."""
     with inspection_inputs():
-        return _verify_final(rt, eid, terminal)
+        return _verify_final(rt, eid, terminal, authority=authority)
 
 
-def _verify_final(rt, eid, terminal):
-    authority = rt.history_edition(eid)
-    if not authority or not authority.result_confirmed or not authority.canonical_binding:
+def _verify_final(rt, eid, terminal, *, authority=None):
+    if authority is None:
+        authority = rt.history_edition(eid)
+    if (not authority or authority.edition.edition_id != eid
+            or not authority.result_confirmed or not authority.canonical_binding):
         raise ValueError(f"No confirmed championship source for {eid}")
     owned(rt, authority.draw)
     plan = authority.canonical_binding.plan(authority.draw)

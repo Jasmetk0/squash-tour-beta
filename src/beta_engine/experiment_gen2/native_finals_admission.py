@@ -22,7 +22,7 @@ from beta_engine.domain.tournaments.calendar_tour import (
     CalendarTourReceipt, CalendarTourTransition, canonical_award_result, professional_ranking_players,
 )
 from beta_engine.domain.tournaments.point_award_authority import TournamentPlayerPointAwardAuthority
-from beta_engine.experiment_gen2.fax_finals_race import winner
+from beta_engine.experiment_gen2.fax_finals_race import championship_reference, checked_champions
 from beta_engine.experiment_gen2.history_lookup import read
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
@@ -153,7 +153,7 @@ def build(rt, pilot, *, command_id, source_saved_head, historical=False, spec=No
     if len(contributions) != len(published):
         raise ValueError("Duplicate published Finals contributions")
     by_id = {source.edition_id: source for source in sources}
-    results_by_edition, winners_by_edition = {}, {}
+    results_by_edition, winner_references = {}, {}
     # Archive order may differ from Race order. Stream the authority models,
     # retaining only the much smaller projected awards and direct winners;
     # reconstruct the previous canonical source order exactly afterwards.
@@ -169,14 +169,14 @@ def build(rt, pilot, *, command_id, source_saved_head, historical=False, spec=No
             source_award_fingerprint=award.award_fingerprint,
         ) for award in _awards(rt, source, played[eid], contributions, authority))
         if eid in spec.direct_entry_event_ids:
-            winners_by_edition[eid] = winner(rt, eid, played[eid], authority=authority)
+            winner_references[eid] = championship_reference(rt, eid, played[eid], authority=authority)
     if set(results_by_edition) != required:
         raise ValueError("Missing Finals source authorities")
     if contributions:
         raise ValueError("Unexpected published Finals contributions")
     results = tuple(row for source in sources for row in results_by_edition[source.edition_id])
-    winners = tuple(winners_by_edition[source.edition_id] for source in sources
-                    if source.edition_id in winners_by_edition)
+    winners = checked_champions(rt, (winner_references[source.edition_id] for source in sources
+                                     if source.edition_id in winner_references))
     common = dict(
         run_id=rt.run_id, branch_id=rt.branch_id, target_season_index=spec.cutoff_week.season_index,
         finals_event_id=spec.edition_id, calendar_content_fingerprint=pilot.fingerprint,

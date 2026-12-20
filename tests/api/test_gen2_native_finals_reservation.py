@@ -1,4 +1,5 @@
 """Real L5 package creation through actual Finals group/KO execution and publication."""
+from contextlib import closing
 import json
 import subprocess
 
@@ -21,6 +22,23 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
     scenario = NativeScenario(population=72)
     clock = RunCalendar.from_metadata(scenario.calendar)
     document = synthetic_document(clock)
+    later = "synthetic-portfolio-later"
+    if continue_season:
+        # A later real Edition must actually CLOSE after expiry: the current
+        # summary is pruned when new confirmed Editions are closed, not merely
+        # when the ranking snapshot stops counting the old points.
+        from beta_engine.domain.run_packages import CanonicalPackageDocument
+        raw = document.model_dump(mode="json")
+        template = next(e for e in raw["entities"] if e["source_entity_id"] == "synthetic-portfolio-a")
+        def at(week):
+            return {"calendar": clock.to_metadata(), "season_index": 1, "week": week}
+        entity = {**template, "source_entity_id": later, "payload": {
+            **template["payload"], "edition_id": later, "name": "Generated later-season Edition",
+            "week": at(14), "announcement_week": at(7), "draw_week": at(12),
+            "entry_timing": {"main_open": at(8)},
+        }}
+        raw["entities"] = sorted((*raw["entities"], entity), key=lambda e: e["source_entity_id"])
+        document = CanonicalPackageDocument.model_validate(raw)
     source = tmp_path / "source.json"
     source.write_text(document.model_dump_json(), encoding="utf-8")
     path = tmp_path / "career.sqlite"
@@ -170,10 +188,19 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
             # Continue past expiry of the first season's W9 ordinary results.
             # The historical Finals Race must survive both summary pruning and
             # a physical reopen, although these awards no longer rank today.
-            for week in range(1, 13):
+            for week in range(1, 14):
+                finish_due(tour, clock.weeks_per_year + week)
                 tour.step("transition", f"open-season-two-w{week+1}")
                 final = tour.save()
-            assert final["state"]["rankings"][-1]["week"] == {"season_index": 1, "week": 13}
+            for slot in range(1, 5):
+                assert tour.view()["next_slot"]["number"] == slot
+                tour.step("next-slot", f"later-edition-slot-{slot}")
+                tour.save()
+            tour.step("confirm-result", "confirm-later", edition_id=later)
+            tour.save()
+            tour.step("transition", "publish-later-and-prune-old-awards")
+            final = tour.save()
+            assert final["state"]["rankings"][-1]["week"] == {"season_index": 1, "week": 15}
             expired_ordinary = {r["edition_id"] for row in final["state"]["rankings"][-1]["rows"]
                                 for r in row["counted_results"]} & set(ordinary)
             assert not expired_ordinary
@@ -188,6 +215,13 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
             assert repeated["match_ids"] == first_remainder["match_ids"]
             assert repeated["checkpoint_fingerprint"] == first_remainder["checkpoint_fingerprint"]
             final = tour.save()
+    if continue_season:
+        from beta_engine.experiment_gen2.l5store import L5Store
+        with closing(L5Store(path, run_id=career.run)) as store:
+            head, root = store.branch_head(career.run, career.source)
+            assert head == final["saved_head_revision_id"]
+            summary = store.get_json(store.read_header(career.run, head, root)["summary"])
+            assert {entry["edition_id"] for entry in summary["ranking_results"]} == {later}
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
         assert tour.view()["entry_portfolio"]["finals"]["participants"] == selected

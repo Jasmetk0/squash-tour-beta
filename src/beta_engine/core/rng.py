@@ -116,7 +116,9 @@ class DeterministicRng:
         if count == 1:
             hasher.update(str(parts[0]).encode("utf-8"))
         elif count == 2:
-            hasher.update(f"{parts[0]}|{parts[1]}".encode())
+            # The seed protocol uses str(part), not the object's __format__.
+            # Joining explicit strings preserves that contract even for custom IDs.
+            hasher.update("|".join((str(parts[0]), str(parts[1]))).encode("utf-8"))
         else:
             hasher.update("|".join(map(str, parts)).encode("utf-8"))
         return Seed(_int_from_bytes(hasher.digest(), "big"))

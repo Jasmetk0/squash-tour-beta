@@ -610,6 +610,24 @@ def _authorities(runtime, pilot, *, promotion_source=None, linked=False):
     return (*active, *archived)
 
 
+def _portfolio_receipt_batches(runtime, authorities):
+    """Preserve authority order, with at most 16 requested receipt models live.
+
+    Only existing canonical Q/Main bindings need this evidence. The source
+    verifier still checks every receipt against its actual owner and binding.
+    """
+    for start in range(0, len(authorities), 16):
+        batch = authorities[start:start + 16]
+        ids = tuple(dict.fromkeys(
+            a.created_command_id for a in batch
+            if a.canonical_binding is not None and a.canonical_binding.schema_version in NATIVE_QMAIN_BINDINGS
+        ))
+        receipts = {r.command_id: r for r in runtime.iter_history_receipts(ids)} if ids else {}
+        for authority in batch:
+            yield authority, receipts.get(authority.created_command_id)
+        receipts.clear()
+
+
 def verify_live_sources(runtime, pilot, chain):
     """Check signed bindings against the same immutable owner/package."""
     from beta_engine.experiment_gen2 import native_entry_portfolio
@@ -627,7 +645,10 @@ def verify_live_sources(runtime, pilot, chain):
             runtime, pilot, chain, portfolio_fingerprint=portfolio_fingerprint,
         )
     authorities = _authorities(runtime, pilot, promotion_source=source, linked=current_draft is not None)
-    for authority in authorities:
+    portfolio = isinstance(pilot, native_entry_portfolio.EntryPortfolio)
+    rows = (_portfolio_receipt_batches(runtime, authorities) if portfolio
+            else ((authority, None) for authority in authorities))
+    for authority, batch_receipt in rows:
         if (isinstance(pilot, native_entry_portfolio.EntryPortfolio)
                 and pilot.finals_for(authority.edition.edition_id) is not None):
             # The presence check above authenticated this exact inert source.
@@ -662,12 +683,14 @@ def verify_live_sources(runtime, pilot, chain):
         ):
             raise G2IntegrityError("Synthetic Q/Main binding differs from its owned Package or Saved ancestry")
 
-        receipt = next(
-            (item for item in runtime.state.receipts if item.command_id == authority.created_command_id),
-            None,
-        )
-        if receipt is None:
-            receipt = runtime.history_receipt(authority.created_command_id)
+        receipt = batch_receipt
+        if not portfolio:
+            receipt = next(
+                (item for item in runtime.state.receipts if item.command_id == authority.created_command_id),
+                None,
+            )
+            if receipt is None:
+                receipt = runtime.history_receipt(authority.created_command_id)
         if receipt is None:
             raise G2IntegrityError("Synthetic Q/Main adoption lacks its authenticated review receipt")
         request = receipt.request.get("command")

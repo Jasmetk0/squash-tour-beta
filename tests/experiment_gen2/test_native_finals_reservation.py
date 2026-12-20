@@ -151,6 +151,7 @@ def test_chronological_prefix_rejects_reorder_missing_upcoming_and_false_archive
         signed=SimpleNamespace(receipts=()),
         closed={"tour.editions": SimpleNamespace(base=0)},
         history_receipt=entries.get,
+        iter_history_receipts=lambda ids: (entries[i] for i in ids if i in entries),
     )
     verify = native_entry_portfolio.archived_authorities
     assert verify(rt, pilot, authorities) == authorities
@@ -185,6 +186,7 @@ def test_chronological_prefix_accepts_explicitly_cancelled_ordinary_edition():
         signed=SimpleNamespace(receipts=()),
         closed={"tour.editions": SimpleNamespace(base=0)},
         history_receipt=entries.get,
+        iter_history_receipts=lambda ids: (entries[i] for i in ids if i in entries),
     )
     assert native_entry_portfolio.archived_authorities(rt, pilot, active) == active
     entries[draw_id].result["entry"]["outcome"] = "drawn"

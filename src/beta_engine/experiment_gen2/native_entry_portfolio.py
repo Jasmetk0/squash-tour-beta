@@ -1142,6 +1142,7 @@ def _chronological_authorities(rt, pilot, active):
     active_set = set(active_ids)
     cancelled, archive_ids = set(), []
     finals_archived = 0
+    missing = {}
     for source in sources:
         eid = source.edition_id
         if eid in active_set:
@@ -1155,12 +1156,23 @@ def _chronological_authorities(rt, pilot, active):
             continue
         if rt.state.week.ordinal < source.draw_week.ordinal:
             raise G2IntegrityError("Chronological Portfolio lacks an upcoming Edition")
-        row = _entry(rt, pilot, key(source.draw_week.ordinal, "draw", edition_id=eid),
-                     portfolio_fingerprint=fingerprint)
-        if row.get("outcome") == "insufficient_applications":
+        missing[key(source.draw_week.ordinal, "draw", edition_id=eid)] = source
+    # Stream each intersecting archive segment only once. Keep only the small
+    # outcome projection, not the potentially large receipt (field and draw).
+    outcomes = {}
+    for signed_draw in rt.iter_history_receipts(missing) if missing else ():
+        outcomes[signed_draw.command_id] = _entry_from_receipt(
+            signed_draw, pilot, portfolio_fingerprint=fingerprint,
+        ).get("outcome")
+    for command_id, source in missing.items():
+        eid = source.edition_id
+        if command_id not in outcomes:
+            raise G2IntegrityError("Automatic Entry Portfolio lacks exact Saved history")
+        outcome = outcomes[command_id]
+        if outcome == "insufficient_applications":
             cancelled.add(eid)
             continue
-        if row.get("outcome") != "drawn" or rt.state.week.ordinal <= source.week.ordinal:
+        if outcome != "drawn" or rt.state.week.ordinal <= source.week.ordinal:
             raise G2IntegrityError("Chronological Portfolio lacks its active drawn Edition")
         archive_ids.append(eid)
     histories = ({a.edition.edition_id: a for a in rt.iter_history_editions(archive_ids)}

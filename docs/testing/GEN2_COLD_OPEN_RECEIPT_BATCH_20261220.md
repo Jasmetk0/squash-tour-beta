@@ -1,0 +1,9 @@
+# Gen II cold open: scoped authenticated receipt batches
+
+Draft incremental candidate atop #2328 (dbe1aad99b46a0c1484bbfd34079d6ec5bdbadaa). No merge authorized. The 1,040-player S1 baseline cold reopen was 207.0049 s; this observation does not attribute its time to receipts.
+
+- Existing chronological archive verification individually located Draw receipts, then verified drawn authorities with additional individual receipt lookups. Each individual lookup could traverse the closed directory and repeatedly inflate/parse the same receipt segment.
+- Stream requested archived Draw receipts once for the chronological missing-Edition classification; retain only outcome strings. The full source verification still runs in original authority order, reading requested signed receipts in groups of at most 16. The original checks of command payload, source, binding, ranking, results, Finals and Saved ancestry are retained.
+- Share the authenticated keyed segment traversal used by Edition reads, with exact key/model correspondence and duplicate/bounds/missing-body checks; no cross-Saved cache, new schema, or trusting a locator. The iterator must be exhausted before its output is accepted. Restore uses its authenticated ancestor anchor.
+- Trade-off: all receipt bodies in an intersecting segment are authenticated/validated, which can read extra unrelated rows compared with early exit from a single lookup. The group limit bounds requested models, not their absolute byte size. Directory metadata is retained per traversal, not between calls.
+- Focused gate: existing Edition stream, receipt SQLite/read-count/negative cases, chronological cancellation/order, exact paired synthetic multi-Finals Saved/Restore. Repeat a late-season paired cold open on a common immutable checkpoint before claiming practical speed gains; use existing benchmark results instead of generating another full season unnecessarily.

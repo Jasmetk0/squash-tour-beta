@@ -38,6 +38,7 @@ from beta_engine.application.fax_reference_v03_round_plan import (
     build_fax_v03_round_plan,
 )
 from beta_engine.core import DeterministicRng
+from beta_engine.core.rng import SeedScope
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.finals import (
     WorldTourFinalsRaceConfiguration,
@@ -544,7 +545,10 @@ def execute_fax_v03_finals_from_runtime(
             win_by=2,
             retirement_rule=RetirementRule(),
         )
-        return MatchEngine(base_rng.derive("fax-v03-finals", match_id)).simulate(ctx)
+        match_rng = DeterministicRng(
+            base_rng.derive(SeedScope.MATCH, "fax-v03-finals", match_id)
+        )
+        return MatchEngine(match_rng).simulate(ctx)
 
     group_by_id = {m.match_id: m for m in initial.draw.schedule.matches}
     group_results = tuple(

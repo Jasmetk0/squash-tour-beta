@@ -995,6 +995,9 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
 
     @property
     def played_continuation_count(self):
+        return self._window_played_continuation_count()
+
+    def _window_played_continuation_count(self):
         return count_played_continuations(self.competition_root) + sum(
             len(event.accepted) if isinstance(event, GlobalSlot) else len(event.matches)
             for event in self.events

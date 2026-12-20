@@ -284,3 +284,26 @@ def test_continuation_count_does_not_read_full_inherited_matches():
     )
     assert count_played_continuations(global_cp) == 5002
     assert count_played_continuations(fork) == 5004
+
+
+def test_l5_count_includes_closed_match_summary_and_restores_scope():
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        GlobalCompetitionCheckpoint,
+        GlobalSlot,
+    )
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    checkpoint = GlobalCompetitionCheckpoint.model_construct(
+        competition_root=SimpleNamespace(played_continuations=()),
+        events=(GlobalSlot.model_construct(accepted=(object(), object())),),
+    )
+    runtime = L5Runtime.__new__(L5Runtime)
+    runtime.summary = {"closed_played": 5000}
+    assert count_played_continuations(checkpoint) == 2
+    with runtime._l5_patches():
+        assert count_played_continuations(checkpoint) == len(
+            checkpoint.played_continuations
+        ) == 5002
+        with runtime._l5_patches():
+            assert count_played_continuations(checkpoint) == 5002
+    assert count_played_continuations(checkpoint) == 2

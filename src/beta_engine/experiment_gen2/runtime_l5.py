@@ -820,6 +820,17 @@ class L5Runtime(L2Runtime):
 
             stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "played_continuations",
                                                   property(l5_played)))
+
+            def l5_played_count(checkpoint):
+                # K-25: the materialized window does not contain closed
+                # matches, but the next sequence must include their count.
+                # Call the unpatched window projection so nested scopes do
+                # not add the closed summary twice.
+                return (checkpoint._window_played_continuation_count()
+                        + runtime.summary.get("closed_played", 0))
+
+            stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "played_continuation_count",
+                                                  property(l5_played_count)))
             stack.enter_context(mock.patch.object(GlobalTourState, "fingerprint",
                                                   property(lambda s: runtime.tour_fingerprint_of(s))))
             stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "fingerprint",

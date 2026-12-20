@@ -33,7 +33,7 @@ def test_runner_native_finals_saved_resume_and_nonmutating_restore(tmp_path, mon
                             verify_reopen_restore=False)
     # Compare one exact real cutoff against the former per-Edition read path.
     # Both use the same authenticated DB, admission algorithm and sporting IDs.
-    from beta_engine.experiment_gen2 import native_finals_admission, native_entry_portfolio
+    from beta_engine.experiment_gen2 import native_finals_admission
 
     owner = json.loads(db.with_suffix(".meta.json").read_text())
     with (closing(bench.L5Store(db, run_id=owner["run_id"])) as store,

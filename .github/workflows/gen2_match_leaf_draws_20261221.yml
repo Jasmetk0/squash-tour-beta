@@ -1,0 +1,108 @@
+name: Gen II draw-only RNG leaf acceptance
+on:
+  push:
+    branches:
+      - verify/gen2-match-leaf-draws-20261221
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: src:.
+      PYTHONHASHSEED: "0"
+      GITHUB_EVENT_NAME: gen2_match_leaf_acceptance
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 52bdf99e37240cf5c2f3ae32cdd2e3dbd5d8715b
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = "52bdf99e37240cf5c2f3ae32cdd2e3dbd5d8715b"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Locked environment
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          python tools/check_fast_ci_python_lock.py
+      - name: Exact RNG sequence, injected overrides and golden match digest
+        run: python -m pytest -q tests/core/test_rng*.py tests/domain/test_match_engine_hot_loop_determinism.py
+      - name: Match and rally contract regression
+        run: python -m pytest -q tests/domain/test_match_*.py tests/domain/test_rally_*.py --ignore=tests/domain/test_match_engine_hot_loop_determinism.py
+  abba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: src:.
+      PYTHONHASHSEED: "0"
+      GITHUB_EVENT_NAME: gen2_match_leaf_acceptance
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e72b5657ddf4b031ec279d2d1cba632cf2a3e71e
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 52bdf99e37240cf5c2f3ae32cdd2e3dbd5d8715b
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Lock dependencies and compile native writer on both exact trees
+        run: |
+          test "$(git -C baseline rev-parse HEAD)" = "e72b5657ddf4b031ec279d2d1cba632cf2a3e71e"
+          test "$(git -C candidate rev-parse HEAD)" = "52bdf99e37240cf5c2f3ae32cdd2e3dbd5d8715b"
+          python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          for variant in baseline candidate; do
+            (cd "$variant" && python -I tools/build_gen2_canonical.py && python -I tools/build_gen2_canonical.py --check)
+          done
+      - name: Two paired 64-match ABBA runs in Python and compiled writer modes
+        run: |
+          cat >"$RUNNER_TEMP/leaf_bench.py" <<'PY'
+          from pathlib import Path
+          import json, sys, time
+          from tools import bench_match_engine as bench
+          from beta_engine.experiment_gen2.native_encoding import LocalWriter, _load, active_writer
+          mode, target = sys.argv[1:]
+          stats = {}
+          writer = LocalWriter(_load(), False, stats) if mode == "compiled" else None
+          cases = bench.build_cases(64)
+          start = time.process_time()
+          with active_writer(writer):
+              result = bench.run_benchmark(cases)
+          result["cpu_seconds"] = time.process_time() - start
+          result["native"] = stats
+          assert result["total_rallies"] == 3961, result
+          assert result["matches"] == 64, result
+          assert result["sha256"] == "cf2420584b5d7b9f8ebb03134e30e508e49e0a6cffa19518e2176e1523620ad9", result
+          if mode == "compiled":
+              assert stats["calls"] > 0 and stats["bytes"] > 0, stats
+          else:
+              assert not stats, stats
+          Path(target).write_text(json.dumps(result, sort_keys=True))
+          print("LEAF_ABBA_LEG", json.dumps(result, sort_keys=True), flush=True)
+          PY
+          for mode in python compiled; do
+            for label in a1 b1 b2 a2; do
+              case "$label" in a*) variant=baseline;; b*) variant=candidate;; esac
+              (cd "$variant" && python "$RUNNER_TEMP/leaf_bench.py" "$mode" "$RUNNER_TEMP/$mode-$label.json")
+            done
+          done
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from statistics import median
+          root = Path(os.environ["RUNNER_TEMP"])
+          for mode in ("python", "compiled"):
+              rows = {label: json.loads((root / f"{mode}-{label}.json").read_text()) for label in ("a1","b1","b2","a2")}
+              for metric in ("wall_seconds", "cpu_seconds"):
+                  a = median([rows[k][metric] for k in ("a1", "a2")])
+                  b = median([rows[k][metric] for k in ("b1", "b2")])
+                  print(f"LEAF_ABBA_SUMMARY {mode} {metric} baseline={a:.6f} candidate={b:.6f} delta={(b/a-1)*100:.2f}%", flush=True)
+          print("Exact golden match digest matched all eight runs")
+          PY

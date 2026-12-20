@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 import random
 from collections.abc import MutableSequence, Sequence
-from typing import Any, TypeVar
+from typing import Any, Protocol, TypeVar
 
 from beta_engine.core.types import Seed, SeedPath, SeedScope
 
@@ -127,6 +127,41 @@ class DeterministicRng:
         """Create a child RNG deterministically derived from this RNG's seed."""
 
         return DeterministicRng(self.derive(scope, *parts))
+
+
+# A draw-only leaf has no child hierarchy, typed seed access or other RNG
+# responsibilities. The implementation is still the exact stdlib generator
+# seeded from the existing normalized hierarchy, not a new random algorithm.
+class FloatDrawRng(Protocol):
+    def random(self) -> float: ...
+    def uniform(self, a: float, b: float) -> float: ...
+
+
+_BRANCH = DeterministicRng.branch
+_DERIVE = DeterministicRng.derive
+_RANDOM = DeterministicRng.random
+_UNIFORM = DeterministicRng.uniform
+_GENERATOR = DeterministicRng._random
+_INIT = DeterministicRng.__init__
+
+
+def leaf_float_rng(parent: DeterministicRng, scope: SeedScope, *parts: object) -> FloatDrawRng:
+    """Independent child used only for float draws, with the original seed.
+
+    Callers must never branch from it or read its typed seed. Retain the
+    injected RNG protocol for subclasses, adapters and overridden methods.
+    """
+    if (
+        type(parent) is DeterministicRng
+        and DeterministicRng.branch is _BRANCH
+        and DeterministicRng.derive is _DERIVE
+        and DeterministicRng.random is _RANDOM
+        and DeterministicRng.uniform is _UNIFORM
+        and DeterministicRng._random is _GENERATOR
+        and DeterministicRng.__init__ is _INIT
+    ):
+        return random.Random(parent.derive(scope, *parts).value)
+    return parent.branch(scope, *parts)
 
 
 def derive_child_seed(parent_seed: Seed | int, scope: SeedScope, *parts: object) -> Seed:

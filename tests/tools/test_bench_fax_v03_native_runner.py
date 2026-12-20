@@ -133,6 +133,9 @@ def test_runner_two_finals_season_resume_and_exact_saved_totals(tmp_path, monkey
     assert result["integrity"]["restore_check"]["scope"] == "isolated_sqlite_backup"
     assert result["integrity"]["restore_check"]["finals_edition_id"] == latest["edition_id"]
     assert result["integrity"]["restore_check"]["target_revision_id"] == latest["source_saved_head"]
+    assert result["integrity"]["restore_check"]["target_root"] == cutoff["integrity"]["final_head_root"]
+    assert len(result["integrity"]["restore_check"]["restored_head_root"]) == 64
+    assert result["totals"]["peak_rss_kb"] > 0
     # The detached read scope ends with decoding. A stale historical probe
     # must not silently become an ordinary live Branch match reader.
     from beta_engine.experiment_gen2.ledger import G2ConflictError

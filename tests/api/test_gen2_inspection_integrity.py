@@ -7,7 +7,10 @@ from types import SimpleNamespace
 import pytest
 from pydantic import BaseModel, ConfigDict
 
-from beta_engine.domain.tournaments.inspection_inputs import match_digest, tournament_digest, verified_plan
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.inspection_inputs import (
+    inspection_inputs, match_digest, tournament_digest, verified_plan,
+)
 from beta_engine.experiment_gen2 import edition_inspection as history
 from beta_engine.experiment_gen2 import inspection_budget as budget
 from beta_engine.experiment_gen2.ledger import G2ConflictError
@@ -22,6 +25,62 @@ class FrozenRow(BaseModel):
 
 class FrozenEvent(BaseModel):
     matches: tuple[FrozenRow, ...]
+
+
+@pytest.mark.parametrize("extra", [-1, 0, 1])
+def test_slot_guard_limit_is_shared_across_editions_and_never_changes_bytes(extra):
+    a = FrozenRow(results={"skóre": [11, 6]})
+    b = a.model_copy(deep=True)
+    with inspection_inputs(match_guard_budget=len(a.model_dump_json().encode()) + extra):
+        for row in (a, b):
+            event = FrozenEvent(matches=(row,))
+            assert tournament_digest(event) == canonical_hash(event.model_dump(mode="json"))
+        expected = canonical_hash(a.model_dump(mode="json")) if extra >= 0 else None
+        assert match_digest(a) == expected
+        assert match_digest(b) is None
+        if expected:
+            a.results["skóre"].reverse()
+            with pytest.raises(ValueError, match="Match changed"):
+                match_digest(a)
+    assert match_digest(a) is None
+
+
+@pytest.mark.parametrize("typed", [True, False])
+@pytest.mark.parametrize("action", ["next-match", "next-slot", "transition"])
+def test_l5_command_scope_ends_even_on_failure(monkeypatch, typed, action):
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommand, CalendarTourCommit
+    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    command = CalendarTourCommand(action=action, command_id="probe", expected_saved_head="saved",
+                                  expected_checkpoint_fingerprint="a" * 64, operator_label="Admin",
+                                  audit_reason="Scope probe")
+    request = CalendarTourCommit(command=command, expected_preview_fingerprint="b" * 64,
+                                 explicit_confirmation=True)
+    rt = object.__new__(L5Runtime)
+    rt._slot_encoding = None
+    row = FrozenRow(results={"scores": [11, 9]})
+    event = FrozenEvent(matches=(row,))
+    contexts = []
+
+    def probe(self, value, *, journal=False):
+        contexts.append(copy_context())
+        first = verified_plan(row, row, lambda _: object())
+        second = verified_plan(row, row, lambda _: object())
+        assert (first is second) == (action != "transition")
+        tournament_digest(event)
+        assert bool(match_digest(row)) == (action != "transition" and value is not command)
+        raise RuntimeError("interrupted")
+
+    monkeypatch.setattr(L2Runtime, "preview", probe)
+    monkeypatch.setattr(L2Runtime, "execute", probe)
+    with pytest.raises(RuntimeError, match="interrupted"):
+        rt.preview(command)
+    with pytest.raises(RuntimeError, match="interrupted"):
+        rt.execute(request if typed else request.model_dump(mode="json"), journal=False)
+    for context in contexts:
+        assert context.run(tournament_digest, event) is None
+    assert tournament_digest(event) is None
 
 
 def test_frozen_parent_cannot_hide_mutation_or_revive_copied_context():

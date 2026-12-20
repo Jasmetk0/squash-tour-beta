@@ -1,4 +1,4 @@
-"""Value reuse limited to private, decoded history within one inspection week."""
+"""Value reuse limited to one private inspection week or one L5 slot command."""
 
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -13,8 +13,10 @@ _inputs = ContextVar("closed_inspection_inputs", default=None)
 
 
 @contextmanager
-def inspection_inputs():
+def inspection_inputs(*, match_guard_budget=None):
     cache = {"active": True}
+    if match_guard_budget is not None:
+        cache["remaining"] = match_guard_budget
     token = _inputs.set(cache)
     try:
         yield
@@ -52,7 +54,7 @@ def verified_plan(binding, draw, build):
     return plan
 
 
-def _hash_matches(digest, records):
+def _hash_matches(digest, records, remaining):
     """Stream canonical array bytes. Keep exact mutation guards for the award builder."""
     verified = {}
     digest.update(b"[")
@@ -61,16 +63,23 @@ def _hash_matches(digest, records):
             digest.update(b",")
         raw = canonical_bytes(row.model_dump(mode="json"))
         digest.update(raw)
-        verified[id(row)] = (row, _snapshot(row), hashlib.sha256(raw).hexdigest())
+        # A miss leaves the award builder's ordinary full fingerprint path.
+        if remaining is None or remaining > 0:
+            guard = _snapshot(row)
+            if remaining is not None:
+                if len(guard) > remaining:
+                    continue
+                remaining -= len(guard)
+            verified[id(row)] = (row, guard, hashlib.sha256(raw).hexdigest())
     digest.update(b"]")
-    return verified
+    return verified, remaining
 
 
 def tournament_digest(event):
     """Stream the same sorted JSON as canonical_hash without joining an entire draw.
 
     Only make the per-match digests visible after the complete event has been
-    encoded. They belong to the same privately decoded week and every reuse
+    encoded. They belong to this private scope and every reuse
     still checks the current nested value against the exact captured bytes.
     """
     cache = _current()
@@ -78,17 +87,20 @@ def tournament_digest(event):
         return None
     data = event.model_dump(mode="json", exclude={"matches"})
     verified = {}
+    remaining = cache.get("remaining")
     digest = hashlib.sha256(b"{")
     for index, key in enumerate(sorted(data.keys() | {"matches"})):
         if index:
             digest.update(b",")
         digest.update(canonical_bytes(key) + b":")
         if key == "matches":
-            verified = _hash_matches(digest, event.matches)
+            verified, remaining = _hash_matches(digest, event.matches, remaining)
         else:
             digest.update(canonical_bytes(data[key]))
     digest.update(b"}")
     cache.setdefault("matches", {}).update(verified)
+    if remaining is not None:
+        cache["remaining"] = remaining
     return digest.hexdigest()
 
 

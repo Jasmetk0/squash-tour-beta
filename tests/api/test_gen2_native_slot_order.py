@@ -84,7 +84,12 @@ def _play_and_publish(database, owner, route, draw, *, split):
     # the result, but must not reseed it, expose it as Saved, or accept it twice.
     with serve(database, *owner) as (base, _):
         url = base + route
+        recovery = {
+            "schema_version": "gen2_admin_draft_recovery.v1", "status": "verified_working_draft",
+            "entries": 1, "saved_head_revision_id": draw_id,
+        }
         if split:
+            partial = {**partial, "draft_recovery": recovery}
             assert call("GET", url, 200) == partial
             pristine = _rows(database)
             assert call("POST", url + "/execute", 201, first) == reply
@@ -101,10 +106,13 @@ def _play_and_publish(database, owner, route, draw, *, split):
             pristine = _rows(database)
             call("POST", url + "/save", 409, stale)
             assert _rows(database) == pristine
+        else:
+            completed = {**completed, "draft_recovery": recovery}
         assert call("GET", url, 200) == completed and not completed["saved"]
         assert completed["saved_head_revision_id"] == draw_id
         assert completed["next_slot"]["number"] > draw["next_slot"]["number"]
         semis_saved = _save(url)
+        assert "draft_recovery" not in semis_saved
         final = _step(url, "next-slot", "final")
         assert len(final["match_ids"]) == 1
         _save(url)

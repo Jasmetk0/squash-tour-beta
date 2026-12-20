@@ -210,15 +210,21 @@ class RallyControlSegment(BaseModel):
         )
         if self.transition_kind != expected:
             raise ValueError("control transition kind does not match its distance")
-        player_ids = tuple(workload.player_id for workload in self.player_workloads)
-        if len(set(player_ids)) != 2:
+        workloads = self.player_workloads
+        if len(workloads) != 2 or workloads[0].player_id == workloads[1].player_id:
             raise ValueError("control segment requires two distinct player workloads")
-        if any(change.player_id not in player_ids for change in self.effort_changes):
-            raise ValueError("effort change references a non-participant")
-        if len({change.player_id for change in self.effort_changes}) != len(
-            self.effort_changes
-        ):
-            raise ValueError("a player may change effort only once per segment")
+        changes = self.effort_changes
+        if changes:
+            player_ids = (workloads[0].player_id, workloads[1].player_id)
+            for change in changes:
+                if change.player_id not in player_ids:
+                    raise ValueError("effort change references a non-participant")
+            # With exactly two valid participants, a third change necessarily
+            # repeats one. Keep foreign-ID rejection ahead of duplicate rejection.
+            if len(changes) > 2 or (
+                len(changes) == 2 and changes[0].player_id == changes[1].player_id
+            ):
+                raise ValueError("a player may change effort only once per segment")
         if self.closed_rally != (self.closure_roll < self.closure_probability):
             raise ValueError("segment closure does not match its probability roll")
         return self
@@ -320,17 +326,18 @@ class RallyControlTrace(BaseModel):
         )
         if self.active_rally_duration != expected_duration:
             raise ValueError("control trace duration total is inconsistent")
-        if len({workload.player_id for workload in self.player_workloads}) != 2:
+        workloads = self.player_workloads
+        if len(workloads) != 2 or workloads[0].player_id == workloads[1].player_id:
             raise ValueError("control trace requires two distinct player workloads")
-        workload_player_ids = tuple(
-            workload.player_id for workload in self.player_workloads
-        )
-        if any(
-            tuple(workload.player_id for workload in segment.player_workloads)
-            != workload_player_ids
-            for segment in self.segments
-        ):
-            raise ValueError("control segment workload order is inconsistent")
+        player_a, player_b = workloads[0].player_id, workloads[1].player_id
+        for segment in self.segments:
+            segment_workloads = segment.player_workloads
+            if (
+                len(segment_workloads) != 2
+                or segment_workloads[0].player_id != player_a
+                or segment_workloads[1].player_id != player_b
+            ):
+                raise ValueError("control segment workload order is inconsistent")
         return self
 
 

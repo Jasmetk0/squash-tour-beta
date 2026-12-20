@@ -360,3 +360,62 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None):
     if before != _position(rt):
         raise G2ConflictError("Saved history changed during match batch lookup")
     return result
+
+
+def grouped_matches(rt, match_ids, select_model):
+    """One clean, private Finals read: authenticate each selected segment once.
+
+    Unlike the public match batch's per-lookup byte checks, this is a single
+    guarded operation over a fixed Saved position. Every locator is still
+    checked against the authenticated directory and each read event is strictly
+    decoded and owner-checked. No cached evidence survives this call.
+    """
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    ids = () if isinstance(match_ids, (str, bytes)) else tuple(islice(match_ids, 65))
+    if (not 1 <= len(ids) <= 64 or any(type(mid) is not str or not mid for mid in ids)
+            or len(set(ids)) != len(ids)):
+        raise ValueError("Grouped match read requires 1–64 distinct match IDs")
+    if rt._replay or rt.pending or rt.sink.pending or rt.store.db.in_transaction:
+        # Keep the existing individual semantics in replay and Working Drafts.
+        return tuple(rt.match_detail(mid) for mid in ids)
+
+    before = _position(rt)
+    check_history_head(rt)
+    missing, found = set(ids), {}
+    # Window order and first-match semantics are identical to window_match.
+    for event in rt.cp.events:
+        for record in getattr(event, "accepted", ()) or ():
+            if record.match_id in missing:
+                found[record.match_id] = owned(rt, record)
+                missing.remove(record.match_id)
+        if not missing:
+            break
+
+    groups = {}
+    for mid in ids:
+        if mid not in missing:
+            continue
+        segment = rt._segment_element("cp.events", "match:" + mid)
+        if segment is None:
+            raise KeyError(mid)
+        # Exact authenticated element sequence; the locator never supplies
+        # model data. Different directory members with equal starts but
+        # different bytes cannot be silently merged.
+        key = (segment["start"], tuple(segment["elements"]))
+        groups.setdefault(key, set()).add(mid)
+
+    for (_, elements), remaining in groups.items():
+        for digest in elements:
+            for record in _accepted(rt, read(rt.sink, digest), select_model):
+                if record.match_id in remaining:
+                    found[record.match_id] = owned(rt, record)
+                    remaining.remove(record.match_id)
+            if not remaining:
+                break
+        if remaining:
+            raise KeyError(next(mid for mid in ids if mid in remaining))
+    check_history_head(rt)
+    if before != _position(rt):
+        raise G2ConflictError("Saved history changed during grouped match lookup")
+    return tuple(found[mid] for mid in ids)

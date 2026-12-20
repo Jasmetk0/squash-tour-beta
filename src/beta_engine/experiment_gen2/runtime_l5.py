@@ -2106,6 +2106,10 @@ class L5Runtime(L2Runtime):
         """Read an ordered batch; historical callers must authorize the lineage first."""
         return history_lookup.match_batch(self, match_ids, _event_model, saved_revision=saved_revision)
 
+    def grouped_match_details(self, match_ids):
+        """Private, one-position Finals read; no cross-command memo."""
+        return history_lookup.grouped_matches(self, match_ids, _event_model)
+
     # ================================================================ misc
     def events_total(self):
         return self.windows["cp.events"].count

@@ -2,6 +2,9 @@
 
 import json
 from itertools import chain
+from dataclasses import dataclass
+
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 
 from beta_engine.domain.finals import (
     WorldTourFinalsParticipantSelectionConfiguration,
@@ -102,7 +105,23 @@ def winner(rt, eid, terminal, *, authority=None):
         return _verify_final(rt, eid, terminal, authority=authority)
 
 
-def _verify_final(rt, eid, terminal, *, authority=None):
+@dataclass(frozen=True)
+class ChampionshipReference:
+    edition_id: str
+    match_id: str
+    week: RunWeekPosition
+    seed: int
+    source_saved_head: str
+    winner_player_id: str
+
+
+def championship_reference(rt, eid, terminal, *, authority=None):
+    """Extract the exact authenticated championship inputs without fetching the match."""
+    with inspection_inputs():
+        return _championship_reference(rt, eid, terminal, authority=authority)
+
+
+def _championship_reference(rt, eid, terminal, *, authority=None):
     if authority is None:
         authority = rt.history_edition(eid)
     if (not authority or authority.edition.edition_id != eid
@@ -113,15 +132,38 @@ def _verify_final(rt, eid, terminal, *, authority=None):
     key = plan.topology.terminal_group_id
     if terminal["match_ids"].count(key) != 1:
         raise ValueError(f"No unique championship match for {eid}")
-    champion = rt.match_detail(key)
-    if champion is None or champion.result.winner_player_id != terminal["winner_player_id"]:
+    return ChampionshipReference(
+        eid, key, authority.edition.week, plan.match_seed(key),
+        authority.canonical_binding.saved_revision_id, terminal["winner_player_id"],
+    )
+
+
+def checked_champion(rt, reference, champion):
+    eid = reference.edition_id
+    if champion is None or champion.result.winner_player_id != reference.winner_player_id:
         raise ValueError(f"Conflicting direct-entry champion for {eid}")
     owned(rt, champion)
-    if (champion.match_id != key or champion.week != authority.edition.week
-            or champion.seed != plan.match_seed(key)
-            or champion.source_saved_head != authority.canonical_binding.saved_revision_id):
+    if (champion.match_id != reference.match_id or champion.week != reference.week
+            or champion.seed != reference.seed
+            or champion.source_saved_head != reference.source_saved_head):
         raise ValueError(f"Detached championship match for {eid}")
     return eid, champion.result.winner_player_id
+
+
+def _verify_final(rt, eid, terminal, *, authority=None):
+    reference = _championship_reference(rt, eid, terminal, authority=authority)
+    return checked_champion(rt, reference, rt.match_detail(reference.match_id))
+
+
+def checked_champions(rt, references):
+    """Read direct winners in bounded groups, keeping the exact source order."""
+    references = tuple(references)
+    result = []
+    for start in range(0, len(references), 64):
+        batch = references[start:start + 64]
+        matches = rt.grouped_match_details(ref.match_id for ref in batch)
+        result.extend(checked_champion(rt, ref, match) for ref, match in zip(batch, matches, strict=True))
+    return tuple(result)
 
 
 def race_results(rt, played, plan, calendar):

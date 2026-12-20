@@ -110,13 +110,26 @@ def test_multi_fax_rejects_missing_preseason_or_unsupported_horizon(first, count
 
 
 @pytest.mark.smoke
-def test_real_qualified_fax_saved_schedule_first_publication_and_entry(tmp_path):
+def test_real_qualified_fax_saved_schedule_first_publication_and_entry(tmp_path, monkeypatch):
     """Actual 152-Edition L5 source, generated players, signed commands and reopen."""
     from contextlib import closing
+    import os
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
     from beta_engine.application.run_calendar_initial_pool_preview_service import RunCalendarInitialPoolPreviewRequest
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
     from tools.bench_fax_v03_full_season import _exec_and_save
+
+    # Collection may have imported the driver before pytest reset the G2
+    # environment. Select the same supported profile as run_benchmark,
+    # and restore test environment flags when this test ends.
+    for name in tuple(os.environ):
+        if name.startswith("G2_"):
+            monkeypatch.delenv(name)
+    for name in ("G2_L5", "G2_INCR", "G2_SHARE", "G2_K27",
+                 "G2_SERIAL_RESULT_BYTES", "G2_CPP_CANONICAL"):
+        monkeypatch.setenv(name, "")
+    configure_internal_runtime()
 
     clock = RunCalendar.fax_default(start_year=2030, season_count=3)
     document = build_fax_v03_multi_season_portfolio_document(load_fax_v03_design(), clock)

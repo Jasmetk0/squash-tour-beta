@@ -213,3 +213,56 @@ def test_unrelated_staged_changes_do_not_bypass_dependency_check(rt):
     rt.sink.pending[body] = u_text(submission(2))
     with pytest.raises(G2IntegrityError):
         read(rt, SUBS)
+
+
+def _historical_fixture(rt):
+    from types import SimpleNamespace
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+
+    rt.clock = RunCalendar(52, 1, 2030, 3)
+    def at(season, week):
+        return RunWeekPosition(calendar=rt.clock, season_index=season, week=week)
+    rt.state = rt.signed = SimpleNamespace(week=at(1, 20), editions=())
+    rt.pending = ()
+    rt.summary = {"ranking_results": []}  # expired from the rolling summary
+    rt.cp = SimpleNamespace(tournaments=())
+    def award(eid, player, publication=10, points=100):
+        return dict(edition_id=eid, player_id=player, source_fingerprint="proof",
+                    completed_week={"season_index": 0, "week": publication - 1},
+                    first_publication_week={"season_index": 0, "week": publication},
+                    main_points=points, validity_weeks=52)
+    def block(eid, *awards):
+        return {"edition_id": eid, "calendar": rt.clock.to_metadata(), "results": list(awards)}
+    return at(0, 10), award, block
+
+
+def test_historical_awards_survive_live_summary_expiry(rt):
+    target, award, block = _historical_fixture(rt)
+    append(rt, RESULTS, block("older", award("older", "one"), award("older", "two", points=50)),
+           block("later", award("later", "three", publication=11)))
+    assert not rt.closed_results(rt.clock, target.ordinal)
+    actual = rt.published_results_for_editions(target, {"older"})
+    assert [(r.edition_id, r.player_id, r.points) for r in actual] == [
+        ("older", "one", 100), ("older", "two", 50),
+    ]
+    with pytest.raises(G2IntegrityError, match="future"):
+        rt.published_results_for_editions(target, {"later"})
+    with pytest.raises(G2IntegrityError, match="Missing"):
+        rt.published_results_for_editions(target, {"missing"})
+
+
+def test_historical_awards_reauthenticate_warm_archive(rt):
+    target, award, block = _historical_fixture(rt)
+    body, _ = append(rt, RESULTS, block("old", award("old", "one")))
+    assert rt.published_results_for_editions(target, {"old"})[0].points == 100
+    rt.store.db.execute("DELETE FROM l5_blobs WHERE digest=?", (body,))
+    with pytest.raises(G2IntegrityError, match="missing"):
+        rt.published_results_for_editions(target, {"old"})
+
+
+def test_historical_awards_reject_duplicate_players(rt):
+    target, award, block = _historical_fixture(rt)
+    append(rt, RESULTS, block("old", award("old", "one"), award("old", "one", points=50)))
+    with pytest.raises(G2IntegrityError, match="Duplicate"):
+        rt.published_results_for_editions(target, {"old"})

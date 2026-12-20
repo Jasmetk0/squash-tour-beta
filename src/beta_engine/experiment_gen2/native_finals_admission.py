@@ -148,8 +148,7 @@ def build(rt, pilot, *, command_id, source_saved_head, historical=False):
     if not required or not set(spec.direct_entry_event_ids) <= required:
         raise ValueError("Finals has no complete owned eligible source universe")
     played = _terminal_receipts(rt, required)
-    published = tuple(row for row in rt.ranking_results(rt.signed, rt.cp, spec.cutoff_week, rt.clock)
-                      if row.edition_id in required)
+    published = rt.published_results_for_editions(spec.cutoff_week, required)
     contributions = {(r.edition_id, r.player_id): r for r in published}
     if len(contributions) != len(published):
         raise ValueError("Duplicate published Finals contributions")

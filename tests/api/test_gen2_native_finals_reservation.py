@@ -167,6 +167,17 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
                     }
             assert ranked_ids.intersection(points)
             assert final["entry_portfolio"]["finals"]["participants"] == selected
+            # Continue past expiry of the first season's W9 ordinary results.
+            # The historical Finals Race must survive both summary pruning and
+            # a physical reopen, although these awards no longer rank today.
+            for week in range(1, 13):
+                tour.step("transition", f"open-season-two-w{week+1}")
+                final = tour.save()
+            assert final["state"]["rankings"][-1]["week"] == {"season_index": 1, "week": 13}
+            expired_ordinary = {r["edition_id"] for row in final["state"]["rankings"][-1]["rows"]
+                                for r in row["counted_results"]} & set(ordinary)
+            assert not expired_ordinary
+            assert final["entry_portfolio"]["finals"]["participants"] == selected
         else:
             tour.restore(partial["saved_head_revision_id"])
             restored = tour.view()

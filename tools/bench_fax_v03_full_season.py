@@ -29,16 +29,13 @@ import tempfile
 import time
 from contextlib import closing
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.append(str(ROOT / "src"))
 
 from beta_engine.experiment_gen2.internal import configure_internal_runtime
-
-os.environ.setdefault("SQUASH_GEN2_CPP_CANONICAL", "on")
-configure_internal_runtime()
 
 from beta_engine.application.calendar_tour_contracts import (
     CalendarTourCommand,
@@ -51,24 +48,45 @@ from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.calendar_global_slots import slot_match_id
 from beta_engine.experiment_gen2 import (
-    native_creation,
     native_entry_portfolio,
     native_finals_draw,
 )
-from beta_engine.experiment_gen2.l5audit import audit_checkpoint
-from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.native_fax_v03_season import (
     build_fax_v03_multi_season_portfolio_document,
     build_fax_v03_ordinary_portfolio_document,
     build_fax_v03_portfolio_document,
     load_fax_v03_design,
 )
-from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+if TYPE_CHECKING:
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
 if __package__:
     from .gen2_benchmark_memory import peak_rss_kib
 else:
     from gen2_benchmark_memory import peak_rss_kib
+
+
+def configure_benchmark_runtime() -> None:
+    """Select the benchmark profile explicitly, before importing the L5 runtime.
+
+    A real benchmark is process-scoped: use a fresh process, not a shared
+    pytest collection or an already initialized incompatible engine.
+    """
+    os.environ.setdefault("SQUASH_GEN2_CPP_CANONICAL", "on")
+    configure_internal_runtime()
+
+
+def __getattr__(name: str):
+    # Existing diagnostic readers use bench.L5Store / bench.L5Runtime after
+    # explicitly selecting the runtime or completing a benchmark. Keep those
+    # imports lazy; importing this helper must never configure the process.
+    if name == "L5Store":
+        from beta_engine.experiment_gen2.l5store import L5Store
+        return L5Store
+    if name == "L5Runtime":
+        from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+        return L5Runtime
+    raise AttributeError(name)
 
 
 def _file_size(path: Path) -> int:
@@ -282,6 +300,9 @@ def _played_slot_counts(inspection, result, finals_id):
 def _restore_on_copy(source_store, run_id, branch_id, final_head_id, final_head_root,
                      target_revision_id, revision_id):
     """Measure Restore without ever moving the retained reference career."""
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
     with tempfile.TemporaryDirectory(prefix="fax-v03-restore-") as directory:
         copy_path = Path(directory) / "restore.sqlite"
         t_copy0 = time.perf_counter()
@@ -397,9 +418,6 @@ def run_benchmark(
     verify_reopen_restore: bool = True,
     verbose: bool = True,
 ) -> dict[str, Any]:
-    os.environ.setdefault("SQUASH_GEN2_CPP_CANONICAL", "on")
-    configure_internal_runtime()
-
     wall_start = time.perf_counter()
     cpu_start = time.process_time()
     if type(planned_seasons) is not int or not 1 <= planned_seasons <= 49:
@@ -423,6 +441,15 @@ def run_benchmark(
 
         t_create0 = time.perf_counter()
         created = _resume_metadata(db)
+        # Rejected arguments and occupied/invalid paths must not mutate
+        # process-wide settings. Configure only when actual work can begin,
+        # before importing the environment-sensitive L2/L5 runtime.
+        configure_benchmark_runtime()
+        from beta_engine.experiment_gen2 import native_creation
+        from beta_engine.experiment_gen2.l5audit import audit_checkpoint
+        from beta_engine.experiment_gen2.l5store import L5Store
+        from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
         if multi:
             doc = build_fax_v03_multi_season_portfolio_document(
                 design, clock, first_season_index=1, season_count=planned_seasons)

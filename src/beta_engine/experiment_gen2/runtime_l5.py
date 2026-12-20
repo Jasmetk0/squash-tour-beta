@@ -1125,8 +1125,7 @@ class L5Runtime(L2Runtime):
             if current is not None and current.draft_promotion is not None and current.canonical_binding is None:
                 raise ValueError("Scheduled Q/Main awaits its exact public Saved Entry; generic Entry and Draw are unavailable")
         if (isinstance(self.native_qmain, native_entry_portfolio.EntryPortfolio)
-                and self.native_qmain.finals is not None
-                and command.edition_id == self.native_qmain.finals.edition_id):
+                and self.native_qmain.finals_for(command.edition_id) is not None):
             blocker = native_entry_portfolio.finals_admission_blocker(self)
             if blocker or command.action not in {"confirm-result", "resolve-group-tie"}:
                 raise ValueError(blocker or "Package-owned Finals requires its exact automatic admission and Draw")
@@ -1358,8 +1357,8 @@ class L5Runtime(L2Runtime):
         from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
 
         pilot = self.native_qmain
-        if isinstance(pilot, EntryPortfolio) and pilot.finals is not None and any(
-            a.edition.edition_id == pilot.finals.edition_id for a in slot.authorities
+        if isinstance(pilot, EntryPortfolio) and any(
+            pilot.finals_for(a.edition.edition_id) is not None for a in slot.authorities
         ) and not pilot.owns_shared_slot(slot):
             raise G2IntegrityError("Finals shared slot differs from its owned reservation and Draw")
         return preview, slot

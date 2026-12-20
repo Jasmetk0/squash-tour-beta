@@ -9,6 +9,7 @@ from math import exp, log
 from typing import ClassVar
 
 from beta_engine.core import DeterministicRng, SeedScope
+from beta_engine.core.rng import FloatDrawRng, leaf_float_rng
 from beta_engine.domain.matches.control import RallyCalibrationProfile
 from beta_engine.domain.matches.gameplans import (
     EffectiveMatchGameplanSnapshot,
@@ -1689,35 +1690,35 @@ class MatchEngine:
         server_profile = timing.profile_for(server_player_id)
         receiver_profile = timing.profile_for(receiver_player_id)
         server_intent, server_factors = self._sample_restart_intent(
-            rng=interval_rng.branch(SeedScope.MATCH, "server-intent"),
+            rng=leaf_float_rng(interval_rng, SeedScope.MATCH, "server-intent"),
             tendency=server_profile.serve_tendency,
             previous_rally=previous_rally,
             games_to=context.games_to,
         )
         receiver_intent, receiver_factors = self._sample_restart_intent(
-            rng=interval_rng.branch(SeedScope.MATCH, "receiver-intent"),
+            rng=leaf_float_rng(interval_rng, SeedScope.MATCH, "receiver-intent"),
             tendency=receiver_profile.return_tendency,
             previous_rally=previous_rally,
             games_to=context.games_to,
         )
         server_ready = self._player_ready_seconds(
-            rng=interval_rng.branch(SeedScope.MATCH, "server-ready"),
+            rng=leaf_float_rng(interval_rng, SeedScope.MATCH, "server-ready"),
             intent=server_intent,
             previous_rally=previous_rally,
             role="server",
         )
         receiver_ready = self._player_ready_seconds(
-            rng=interval_rng.branch(SeedScope.MATCH, "receiver-ready"),
+            rng=leaf_float_rng(interval_rng, SeedScope.MATCH, "receiver-ready"),
             intent=receiver_intent,
             previous_rally=previous_rally,
             role="receiver",
         )
         official_ready = round(
-            interval_rng.branch(SeedScope.MATCH, "official-ready").uniform(5.5, 9.5),
+            leaf_float_rng(interval_rng, SeedScope.MATCH, "official-ready").uniform(5.5, 9.5),
             3,
         )
         court_ready = round(
-            interval_rng.branch(SeedScope.MATCH, "court-ready").uniform(4.0, 8.5),
+            leaf_float_rng(interval_rng, SeedScope.MATCH, "court-ready").uniform(4.0, 8.5),
             3,
         )
         readiness = {
@@ -1796,7 +1797,7 @@ class MatchEngine:
     @staticmethod
     def _sample_restart_intent(
         *,
-        rng: DeterministicRng,
+        rng: FloatDrawRng,
         tendency: RestartIntent,
         previous_rally: RallyEvent,
         games_to: int,
@@ -1853,7 +1854,7 @@ class MatchEngine:
     @staticmethod
     def _player_ready_seconds(
         *,
-        rng: DeterministicRng,
+        rng: FloatDrawRng,
         intent: RestartIntent,
         previous_rally: RallyEvent,
         role: str,
@@ -2392,7 +2393,7 @@ class MatchEngine:
             context=context,
             server_player_id=server_player_id,
             base_probability_player_a=base_probability_player_a,
-            rng=opening_rng.branch(SeedScope.MATCH, "control"),
+            rng=leaf_float_rng(opening_rng, SeedScope.MATCH, "control"),
             gameplan_context=gameplan_context,
         )
         current_levels = [effort.intended_level for effort in efforts]
@@ -2416,12 +2417,12 @@ class MatchEngine:
             ),
             8,
         )
-        opening_terminal_roll = opening_rng.branch(SeedScope.MATCH, "closure").random()
+        opening_terminal_roll = leaf_float_rng(opening_rng, SeedScope.MATCH, "closure").random()
 
         opening_shots = 2
         opening_duration_range = calibration.opening_elapsed_seconds_range
         opening_elapsed = round(
-            opening_rng.branch(SeedScope.MATCH, "duration").uniform(
+            leaf_float_rng(opening_rng, SeedScope.MATCH, "duration").uniform(
                 *opening_duration_range
             ),
             3,
@@ -2463,7 +2464,7 @@ class MatchEngine:
             winner_player_id = (
                 player_ids[0] if terminal_roll < terminal_probability else player_ids[1]
             )
-            cause_rng = rng.branch(SeedScope.MATCH, "terminal", "cause")
+            cause_rng = leaf_float_rng(rng, SeedScope.MATCH, "terminal", "cause")
             if winner_player_id != server_player_id and cause_rng.random() < 0.22:
                 trigger = RallyTerminalTrigger.SERVE_FAULT
                 attribution = RallyAnalyticalAttribution.UNFORCED_ERROR
@@ -2472,7 +2473,7 @@ class MatchEngine:
                     calibration.serve_fault_elapsed_seconds_range
                 )
                 opening_elapsed = round(
-                    opening_rng.branch(SeedScope.MATCH, "serve-fault-duration").uniform(
+                    leaf_float_rng(opening_rng, SeedScope.MATCH, "serve-fault-duration").uniform(
                         *serve_fault_duration_range
                     ),
                     3,
@@ -2566,8 +2567,8 @@ class MatchEngine:
                     current_level=current_levels[player_index],
                     perceived_reserve=perceived_reserve,
                     calibration=calibration,
-                    rng=segment_rng.branch(
-                        SeedScope.MATCH,
+                    rng=leaf_float_rng(
+                        segment_rng, SeedScope.MATCH,
                         "effort",
                         participant.player.player_id,
                     ),
@@ -2596,7 +2597,7 @@ class MatchEngine:
                 intensity_a=intensities[0],
                 intensity_b=intensities[1],
                 calibration=calibration,
-                rng=segment_rng.branch(SeedScope.MATCH, "transition"),
+                rng=leaf_float_rng(segment_rng, SeedScope.MATCH, "transition"),
                 gameplan_control_drive=(
                     gameplan_context.control_drive_adjustment_player_a
                     if gameplan_context is not None
@@ -2618,19 +2619,19 @@ class MatchEngine:
             pace = cls._rally_phase_pace(
                 participants=participants,
                 intensities=intensities,
-                rng=segment_rng.branch(SeedScope.MATCH, "pace"),
+                rng=leaf_float_rng(segment_rng, SeedScope.MATCH, "pace"),
                 gameplan_context=gameplan_context,
             )
             segment_shots = cls._segment_shot_count(
                 pace=pace,
                 calibration=calibration,
-                rng=segment_rng.branch(SeedScope.MATCH, "shots"),
+                rng=leaf_float_rng(segment_rng, SeedScope.MATCH, "shots"),
             )
             segment_elapsed = cls._segment_elapsed_seconds(
                 pace=pace,
                 estimated_shot_count=segment_shots,
                 calibration=calibration,
-                rng=segment_rng.branch(SeedScope.MATCH, "duration"),
+                rng=leaf_float_rng(segment_rng, SeedScope.MATCH, "duration"),
             )
             segment_base_workload = (
                 0.055 + segment_elapsed * 0.045 + segment_shots * 0.022
@@ -2684,7 +2685,7 @@ class MatchEngine:
                     else 0.0
                 ),
             )
-            closure_roll = segment_rng.branch(SeedScope.MATCH, "closure").random()
+            closure_roll = leaf_float_rng(segment_rng, SeedScope.MATCH, "closure").random()
             closed_rally = closure_roll < closure_probability
             segment = RallyControlSegment(
                 segment_index=segment_index,
@@ -2744,7 +2745,7 @@ class MatchEngine:
         terminal_shots = 1
         terminal_duration_range = calibration.terminal_elapsed_seconds_range
         terminal_elapsed = round(
-            terminal_rng.branch(SeedScope.MATCH, "duration").uniform(
+            leaf_float_rng(terminal_rng, SeedScope.MATCH, "duration").uniform(
                 *terminal_duration_range
             ),
             3,
@@ -2832,7 +2833,7 @@ class MatchEngine:
         context: MatchContext,
         server_player_id: str,
         base_probability_player_a: float,
-        rng: DeterministicRng,
+        rng: FloatDrawRng,
         gameplan_context: RallyGameplanContext | None = None,
     ) -> RallyControlState:
         player_a = context.player_a.player
@@ -2882,7 +2883,7 @@ class MatchEngine:
         current_level: RallyEffortLevel,
         perceived_reserve: float,
         calibration: RallyCalibrationProfile,
-        rng: DeterministicRng,
+        rng: FloatDrawRng,
         gameplan: PlayerRallyGameplanDecision | None = None,
     ) -> tuple[RallyEffortLevel, RallyEffortChange | None]:
         state_value = cls.CONTROL_VALUE[control_state]
@@ -2968,7 +2969,7 @@ class MatchEngine:
         intensity_a: float,
         intensity_b: float,
         calibration: RallyCalibrationProfile,
-        rng: DeterministicRng,
+        rng: FloatDrawRng,
         gameplan_control_drive: float = 0.0,
     ) -> RallyControlState:
         current_value = cls.CONTROL_VALUE[current_state]
@@ -2995,7 +2996,7 @@ class MatchEngine:
 
     @classmethod
     def _sample_control_state(
-        cls, rng: DeterministicRng, total: float, weights: list[float]
+        cls, rng: FloatDrawRng, total: float, weights: list[float]
     ) -> RallyControlState:
         roll = rng.random() * total
         cumulative = 0.0
@@ -3010,7 +3011,7 @@ class MatchEngine:
         *,
         participants: tuple[MatchParticipantContext, MatchParticipantContext],
         intensities: tuple[float, float],
-        rng: DeterministicRng,
+        rng: FloatDrawRng,
         gameplan_context: RallyGameplanContext | None = None,
     ) -> RallyPhasePace:
         if gameplan_context is not None:
@@ -3038,7 +3039,7 @@ class MatchEngine:
         *,
         pace: RallyPhasePace,
         calibration: RallyCalibrationProfile,
-        rng: DeterministicRng,
+        rng: FloatDrawRng,
     ) -> int:
         if pace == RallyPhasePace.FAST:
             thresholds = calibration.fast_segment_shot_cdf
@@ -3058,7 +3059,7 @@ class MatchEngine:
         pace: RallyPhasePace,
         estimated_shot_count: int,
         calibration: RallyCalibrationProfile,
-        rng: DeterministicRng,
+        rng: FloatDrawRng,
     ) -> float:
         if pace == RallyPhasePace.FAST:
             lower, upper = calibration.fast_seconds_per_shot_range

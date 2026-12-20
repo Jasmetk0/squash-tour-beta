@@ -191,3 +191,81 @@ def test_verified_results_cache_is_bounded_and_never_keeps_a_failure(monkeypatch
     # No key (no private scope / unverified input): always the full path.
     assert week.native_confirmed_results("a", None, None, None, key=None) == ("a1",)
     assert calls[-1] == "a" and len(calls) == 9
+
+
+def test_group_and_legacy_terminal_results_never_reuse_foreign_played_head(monkeypatch):
+    """The actual terminal award validator must reject on both cold and warm paths."""
+    from copy import copy
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+    from beta_engine.domain.tournaments import calendar_native_tour_week as week
+
+    monkeypatch.setattr(week, "_VERIFIED_EDITION_RESULTS", type(week._VERIFIED_EDITION_RESULTS)())
+    old = RunCalendar(4, 1, 2030, 1)
+    extended = RunCalendar(4, 1, 2030, 2)
+    position = RunWeekPosition(calendar=old, season_index=0, week=4)
+    edition = SimpleNamespace(
+        schema_version="calendar_tournament_edition.v2", edition_id="last-cup",
+        week=position, fingerprint="a" * 64, ranked=True, validity_weeks=4,
+        point_table={"champion": 20, "finalist": 10},
+    )
+    authority = SimpleNamespace(
+        edition=edition, tournament_fingerprint="b" * 64, execution_fingerprint="c" * 64,
+        canonical_binding=None, created_saved_head="creation", played_saved_head="actual",
+        draw=SimpleNamespace(fingerprint="d" * 64,
+                             main=SimpleNamespace(slots=(SimpleNamespace(player_id="p"),))),
+        field=SimpleNamespace(fingerprint="e" * 64),
+        ranking_authority=SimpleNamespace(run_id="r", branch_id="b"),
+    )
+    event = SimpleNamespace(
+        fingerprint=authority.tournament_fingerprint, schema_version="calendar_followup_knockout.v8",
+        edition_authority_fingerprint=authority.execution_fingerprint, tournament_id="last-cup",
+        entrant_ids=("p",), week=position, run_id="r", branch_id="b", source_saved_head="actual",
+        prepared_policy=SimpleNamespace(champion=20, finalist=10, validity_weeks=4),
+        prepared_awards=(SimpleNamespace(player_id="p", main_points=20,
+                                         model_dump=lambda **_: {"player_id": "p", "main_points": 20}),),
+    )
+    cold = calendar_tour.published_edition_results(authority, event, extended)
+    assert len(cold) == 1 and cold[0].points == 20
+    assert week._edition_results_cached(authority, event, extended) == cold
+    damaged = copy(authority)
+    damaged.played_saved_head = "foreign"
+    assert damaged.execution_fingerprint == authority.execution_fingerprint
+    with pytest.raises(ValueError, match="foreign played owner/source"):
+        calendar_tour.published_edition_results(damaged, event, extended)
+    with pytest.raises(ValueError, match="foreign played owner/source"):
+        week._edition_results_cached(damaged, event, extended)
+    assert week._edition_results_cached(authority, event, extended) == cold
+
+
+def test_canonical_result_cache_preserves_reuse_and_binds_played_head(monkeypatch):
+    """A counted projection seam, not a sporting simulation."""
+    from copy import copy
+    from beta_engine.domain.tournaments import calendar_native_tour_week as week
+
+    monkeypatch.setattr(week, "_VERIFIED_EDITION_RESULTS", type(week._VERIFIED_EDITION_RESULTS)())
+    clock = RunCalendar(61, 37, 2030, 2)
+    authority = SimpleNamespace(
+        edition=SimpleNamespace(schema_version="calendar_tournament_edition.v4",
+                                edition_id="canonical-cup", week=SimpleNamespace(ordinal=4)),
+        tournament_fingerprint="result", execution_fingerprint="execution",
+        played_saved_head="initial", canonical_binding=SimpleNamespace(saved_revision_id="draw"),
+    )
+    event = SimpleNamespace(fingerprint="result")
+    calls = []
+
+    def rebuild(a, e, c):
+        calls.append(a.played_saved_head)
+        if a.played_saved_head != "initial":
+            raise ValueError("changed owner")
+        return ("point",)
+
+    monkeypatch.setattr(week, "published_edition_results", rebuild)
+    assert week._edition_results_cached(authority, event, clock) == ("point",)
+    assert week._edition_results_cached(copy(authority), event, clock) == ("point",)
+    changed = copy(authority)
+    changed.played_saved_head = "other"
+    for _ in range(2):
+        with pytest.raises(ValueError, match="changed owner"):
+            week._edition_results_cached(changed, event, clock)
+    assert week._edition_results_cached(authority, event, clock) == ("point",)
+    assert calls == ["initial", "other", "other"]

@@ -303,7 +303,9 @@ def _edition_evidence(package, edition):
                     "source_fingerprint": package.source_fingerprint,
                     "editions": _edition_members(edition),
                     "finals": {"edition_id": edition.finals.edition_id,
-                               "reservation_fingerprint": edition.finals.fingerprint},
+                               "reservation_fingerprint": edition.finals.fingerprint,
+                               **({"portfolio_order_policy": edition.finals.portfolio_order_policy}
+                                  if edition.chronological_closure else {})},
                 }
             schema = "native_entry_portfolio_source.v1"
         elif isinstance(edition, native_qmain.NativeQMainPaddedPair):

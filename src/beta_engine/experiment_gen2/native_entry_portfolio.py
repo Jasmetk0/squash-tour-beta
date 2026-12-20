@@ -42,7 +42,9 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 )
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
 from beta_engine.experiment_gen2 import native_entry_lock, native_qmain
-from beta_engine.experiment_gen2.native_finals_reservation import NativeFinalsReservation, BLOCKER as FINALS_BLOCKER
+from beta_engine.experiment_gen2.native_finals_reservation import (
+    NativeFinalsReservation, BLOCKER as FINALS_BLOCKER, CHRONOLOGICAL_ORDER,
+)
 from beta_engine.experiment_gen2.edition_promotion import _announced, _planned_edition
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.experiment_gen2.native_commitment_review import (
@@ -358,6 +360,22 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
         if self.finals is not None:
             earliest = min(earliest, self.finals.announcement_week.ordinal)
         return earliest - 1
+
+    @property
+    def chronological_closure(self):
+        return self.finals is not None and self.finals.portfolio_order_policy == CHRONOLOGICAL_ORDER
+
+    def schedule_sources(self):
+        """Freeze one prefix-closable order, without changing legacy schedules."""
+        if self.chronological_closure:
+            return tuple(sorted((*self.editions, self.finals),
+                                key=lambda source: (source.week.ordinal, source.edition_id)))
+        ordinary = (
+            tuple(sorted(self.editions, key=lambda source: (source.week.ordinal, source.edition_id)))
+            if all(isinstance(source, ReviewedFaxV03PortfolioEdition) for source in self.editions)
+            else self.editions
+        )
+        return (*ordinary, self.finals) if self.finals is not None else ordinary
 
     @property
     def cross_week(self):
@@ -684,21 +702,17 @@ class PortfolioEntryService(CalendarTourService):
         info = {"portfolio": pilot.fingerprint, "stage": intent.stage, "week": state.week.ordinal,
                 "ordinal": intent.ordinal}
         if intent.stage == "schedule":
-            ordered_specs = (
-                sorted(pilot.editions, key=lambda spec: (spec.week.ordinal, spec.edition_id))
-                if all(isinstance(spec, ReviewedFaxV03PortfolioEdition) for spec in pilot.editions)
-                else pilot.editions
-            )
             planned = tuple(CalendarEditionAuthority(
-                edition=_planned_edition(spec), created_command_id=command.command_id, created_saved_head=rt.head_id,
-            ) for spec in ordered_specs)
+                edition=(spec.planned_edition(run_id=state.run_id, branch_id=state.branch_id,
+                                              command_id=command.command_id)
+                         if isinstance(spec, NativeFinalsReservation) else _planned_edition(spec)),
+                created_command_id=command.command_id, created_saved_head=rt.head_id,
+            ) for spec in pilot.schedule_sources())
             if pilot.finals is not None:
-                planned = (*planned, CalendarEditionAuthority(
-                    edition=pilot.finals.planned_edition(run_id=state.run_id, branch_id=state.branch_id,
-                                                         command_id=command.command_id),
-                    created_command_id=command.command_id, created_saved_head=rt.head_id,
-                ))
                 info["finals_reservation_fingerprint"] = pilot.finals.fingerprint
+            if pilot.chronological_closure:
+                info["portfolio_order_policy"] = CHRONOLOGICAL_ORDER
+                info["scheduled_edition_ids"] = [row.edition.edition_id for row in planned]
             return state.model_copy(update={"editions": (*state.editions, *planned)}), {**result, "entry": info}
         if intent.stage == "finals-admission":
             from beta_engine.experiment_gen2 import native_finals_admission
@@ -814,7 +828,7 @@ class PortfolioEntryService(CalendarTourService):
             detail["initial_qualification_wild_card_authority"] = q_wc.model_dump(mode="json")
         next_editions = (
             tuple(adopted if row.edition.edition_id == spec.edition_id else row for row in state.editions)
-            if isinstance(spec, ReviewedFaxV03PortfolioEdition)
+            if pilot.chronological_closure or isinstance(spec, ReviewedFaxV03PortfolioEdition)
             else (*others, adopted)
         )
         return state.model_copy(update={"editions": next_editions}), {
@@ -1068,7 +1082,66 @@ def reviewed_package(clock, *, forecast_policy=None):
     })
 
 
+def _chronological_authorities(rt, pilot, active):
+    """Check opted-in archive prefix and active suffix against the frozen order.
+
+    Missing ordinary Editions require an actual insufficient-field outcome or
+    an authenticated confirmed archive record. Finals admission/Draw ownership
+    is independently checked by verify_finals_reservation_presence before this
+    function. Never change the order of a historical Saved position.
+    """
+    sources = pilot.schedule_sources()
+    schedule_id = key(pilot.schedule_week, "schedule")
+    signed = receipt(rt, schedule_id)
+    if signed is None:
+        if active or rt.closed["tour.editions"].base:
+            raise G2IntegrityError("Chronological Portfolio lacks its Saved Schedule")
+        return active
+    fingerprint = pilot.fingerprint
+    info = _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint)
+    all_ids = tuple(source.edition_id for source in sources)
+    if (info.get("portfolio_order_policy") != CHRONOLOGICAL_ORDER
+            or info.get("scheduled_edition_ids") != list(all_ids)):
+        raise G2IntegrityError("Chronological Portfolio differs from its owned Schedule order")
+    active_ids = tuple(row.edition.edition_id for row in active)
+    active_set = set(active_ids)
+    cancelled, archived = set(), []
+    finals_archived = False
+    for source in sources:
+        eid = source.edition_id
+        if eid in active_set:
+            continue
+        if isinstance(source, NativeFinalsReservation):
+            if rt.state.week.ordinal <= source.week.ordinal:
+                raise G2IntegrityError("Chronological Portfolio lacks its active Finals")
+            # Full source/confirmed-result proof was performed by the Finals
+            # presence verifier (including historical archive lookup).
+            finals_archived = True
+            continue
+        if rt.state.week.ordinal < source.draw_week.ordinal:
+            raise G2IntegrityError("Chronological Portfolio lacks an upcoming Edition")
+        row = _entry(rt, pilot, key(source.draw_week.ordinal, "draw", edition_id=eid),
+                     portfolio_fingerprint=fingerprint)
+        if row.get("outcome") == "insufficient_applications":
+            cancelled.add(eid)
+            continue
+        if row.get("outcome") != "drawn" or rt.state.week.ordinal <= source.week.ordinal:
+            raise G2IntegrityError("Chronological Portfolio lacks its active drawn Edition")
+        history = rt.history_edition(eid)
+        if history is None or not history.result_confirmed:
+            raise G2IntegrityError("Chronological Portfolio lacks its confirmed archived Edition")
+        archived.append(history)
+    remaining = tuple(eid for eid in all_ids if eid not in cancelled)
+    closed_count = len(archived) + int(finals_archived)
+    if (closed_count != rt.closed["tour.editions"].base
+            or active_ids != remaining[closed_count:]):
+        raise G2IntegrityError("Chronological Portfolio archive/active order is not a prefix/suffix")
+    return (*active, *archived)
+
+
 def archived_authorities(rt, pilot, active):
+    if pilot.chronological_closure:
+        return _chronological_authorities(rt, pilot, active)
     active_ids = {row.edition.edition_id for row in active}
     archived = []
     fingerprint = None

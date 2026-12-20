@@ -23,6 +23,7 @@ from beta_engine.domain.tournaments.format_authority import (
 
 KIND = "native_finals_reservation.v1"
 BLOCKER = "native_finals_race_admission_required"
+CHRONOLOGICAL_ORDER = "terminal_week_then_edition_id.v1"
 
 
 class NativeFinalsReservation(FrozenInput):
@@ -50,6 +51,10 @@ class NativeFinalsReservation(FrozenInput):
     slot_schedule: NativeGroupSlotSchedule
     simulation_seed: StrictInt = Field(ge=0, le=2**63 - 1)
     topology_seed: StrictInt = Field(ge=0, le=2**63 - 1)
+    # Opt-in only: omission preserves every existing package/replay identity.
+    portfolio_order_policy: Literal["terminal_week_then_edition_id.v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
     @property
     def participant_capacity(self):

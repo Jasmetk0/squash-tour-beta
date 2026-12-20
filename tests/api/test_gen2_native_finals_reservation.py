@@ -9,36 +9,23 @@ from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.experiment_gen2.native_finals_reservation import BLOCKER
 from beta_engine.experiment_gen2.native_finals_admission import DRAW_BLOCKER
 from tests.api.test_gen2_native_entry_portfolio import finish_due
-from tests.experiment_gen2.test_native_finals_reservation import synthetic_document
+from beta_engine.experiment_gen2.native_finals_reservation import CHRONOLOGICAL_ORDER
+from tests.experiment_gen2.test_native_finals_reservation import synthetic_document, later_season_document
 from tests.support.gen2_http import invoke, run_cli
 from tests.support.gen2_native import NativeCareer, NativeScenario
 
 
-@pytest.mark.parametrize("continue_season", [
-    pytest.param(False, marks=pytest.mark.pr_critical, id="restore"),
-    pytest.param(True, marks=pytest.mark.smoke, id="season"),
+@pytest.mark.parametrize("continue_season,chronological", [
+    pytest.param(False, False, marks=pytest.mark.pr_critical, id="restore"),
+    pytest.param(True, False, marks=pytest.mark.smoke, id="season"),
+    pytest.param(True, True, marks=pytest.mark.smoke, id="chronological"),
 ])
-def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_path, continue_season):
+def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_path, continue_season, chronological):
     scenario = NativeScenario(population=72)
     clock = RunCalendar.from_metadata(scenario.calendar)
-    document = synthetic_document(clock)
+    document = (later_season_document(clock, chronological=chronological) if continue_season
+                else synthetic_document(clock))
     later = "synthetic-portfolio-later"
-    if continue_season:
-        # A later real Edition must actually CLOSE after expiry: the current
-        # summary is pruned when new confirmed Editions are closed, not merely
-        # when the ranking snapshot stops counting the old points.
-        from beta_engine.domain.run_packages import CanonicalPackageDocument
-        raw = document.model_dump(mode="json")
-        template = next(e for e in raw["entities"] if e["source_entity_id"] == "synthetic-portfolio-a")
-        def at(week):
-            return {"calendar": clock.to_metadata(), "season_index": 1, "week": week}
-        entity = {**template, "source_entity_id": later, "payload": {
-            **template["payload"], "edition_id": later, "name": "Generated later-season Edition",
-            "week": at(14), "announcement_week": at(7), "draw_week": at(12),
-            "entry_timing": {"main_open": at(8)},
-        }}
-        raw["entities"] = sorted((*raw["entities"], entity), key=lambda e: e["source_entity_id"])
-        document = CanonicalPackageDocument.model_validate(raw)
     source = tmp_path / "source.json"
     source.write_text(document.model_dump_json(), encoding="utf-8")
     path = tmp_path / "career.sqlite"
@@ -49,6 +36,8 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
     assert preview["preview_only"] and not path.exists()
     assert preview["edition_package"]["schema_version"] == "native_entry_portfolio_source.v2"
     assert preview["edition_package"]["finals"]["edition_id"] == "synthetic-finals"
+    assert preview["edition_package"]["finals"].get("portfolio_order_policy") == (
+        CHRONOLOGICAL_ORDER if chronological else None)
     career = NativeCareer(path, run_cli(*args, "--confirm", preview["preview_fingerprint"]))
     ordinary = ("synthetic-portfolio-a", "synthetic-portfolio-b")
     finals = "synthetic-finals"
@@ -56,6 +45,8 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
         tour.review("transition", "cannot-skip", expected=409)
         results = finish_due(tour, 1)
         assert results[0]["stage"] == "schedule"
+        if chronological:
+            assert results[0]["scheduled_edition_ids"] == [*ordinary, finals, later]
         assert results[0]["finals_reservation_fingerprint"] == preview["edition_package"]["finals"]["reservation_fingerprint"]
         schedule_head = tour.view()["saved_head_revision_id"]
         # A manual field/draw route cannot bypass the Race reservation, even
@@ -166,6 +157,18 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
                   for r in row["counted_results"] if r["edition_id"] == finals}
         assert points == {a["player_id"]: a["main_points"] for a in awards}
         assert published["entry_portfolio"]["finals"]["participants"] == selected
+    if chronological:
+        # Exactly three completed Editions already belong to the closed
+        # prefix at W11; the distant next-season reservation cannot pin them
+        # or their 15 Finals matches in the active sporting window.
+        from beta_engine.experiment_gen2.l5store import L5Store
+        with closing(L5Store(path, run_id=career.run)) as store:
+            head, root = store.branch_head(career.run, career.source)
+            assert head == published["saved_head_revision_id"]
+            summary = store.get_json(store.read_header(career.run, head, root)["summary"])
+            assert summary["closed"]["tour.editions"]["base"] == 3
+            assert summary["closed_played"] >= 15
+            assert summary["closed"]["cp.events"]["base"] > 0
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == published["saved_head_revision_id"]
         assert tour.view()["entry_portfolio"]["finals"]["participants"] == selected

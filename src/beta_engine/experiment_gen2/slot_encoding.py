@@ -41,15 +41,20 @@ def _object_parts(value, name, chunks):
     fields = value.model_dump(mode="json", exclude={name})
     if name in fields or not set(fields) <= set(type(value).model_fields):
         return None
+    # The canonical writer already sorts object keys. Serialize the two
+    # contiguous key ranges with one call each instead of crossing the
+    # Python/native boundary for every field name and value. Keep the
+    # independently authenticated nested chunks untouched. A read-only view
+    # removes the outer braces without copying a potentially large roster.
+    before = {key: item for key, item in fields.items() if key < name}
+    after = {key: item for key, item in fields.items() if key > name}
     parts = [b"{"]
-    for index, key in enumerate(sorted((*fields, name))):
-        if index:
-            parts.append(b",")
-        parts.extend((canonical_bytes(key), b":"))
-        if key == name:
-            parts.extend(chunks)
-        else:
-            parts.append(canonical_bytes(fields[key]))
+    if before:
+        parts.extend((memoryview(canonical_bytes(before))[1:-1], b","))
+    parts.extend((canonical_bytes(name), b":"))
+    parts.extend(chunks)
+    if after:
+        parts.extend((b",", memoryview(canonical_bytes(after))[1:-1]))
     parts.append(b"}")
     return parts
 

@@ -125,6 +125,27 @@ def load_fax_v03_design(path: Path | None = None) -> dict[str, Any]:
     return design
 
 
+SEASON_EDITION_IDENTITY_POLICY = "fax_v03_season_index_edition_id.v1"
+
+
+def _native_edition_id(template_id: str, season_index: int, *, qualified: bool) -> str:
+    """Distinguish a recurring template from its Run-owned sporting Edition.
+
+    The two-digit season index is absolute in the Run, not relative to the
+    selected generation range. Keep v8 IDs within their existing grammar.
+    """
+    if not qualified:
+        return template_id
+    if type(season_index) is not int or not 1 <= season_index < 50:
+        raise ValueError("Season-qualified FAX Finals requires Run season indices 1..49")
+    prefix = "FAX-V03-"
+    suffix = template_id.removeprefix(prefix)
+    if (not template_id.startswith(prefix) or not suffix.isascii() or not suffix.isalnum()
+            or suffix != suffix.upper() or not 2 <= len(suffix) <= 12):
+        raise ValueError("Season-qualified FAX Edition requires its exact reviewed template ID")
+    return f"{prefix}S{season_index:02d}X{suffix}"
+
+
 def build_fax_v03_ordinary_portfolio_document(
     design: dict[str, Any],
     clock: RunCalendar,
@@ -132,8 +153,13 @@ def build_fax_v03_ordinary_portfolio_document(
     target_season_index: int = 1,
     reserve_depth: int = 32,
     decision_slots_per_week: int = 1,
+    season_qualified_ids: bool = False,
 ) -> CanonicalPackageDocument:
-    """Build all 75 ordinary FAX v0.3 editions as a native v8 EntryPortfolio document."""
+    """Build all 75 ordinary FAX v0.3 editions as a native v8 EntryPortfolio document.
+
+    The default retains the original single-season package byte-for-byte.
+    Season-qualified IDs are opt-in for new multi-season source construction.
+    """
     if canonical_hash(design) != FAX_V03_DESIGN_FINGERPRINT:
         raise ValueError("FAX v0.3 design differs from reviewed reference fingerprint")
     if clock.weeks_per_year != 61 or clock.season_start_year_week != 37:
@@ -165,10 +191,11 @@ def build_fax_v03_ordinary_portfolio_document(
     entities: list[PackageEntity] = []
     for row in design["editions"]:
         raw_id = row["id"]
-        eid = f"FAX-V03-{raw_id}"
-        ep = entry_by_id[eid]
-        rp = rounds_by_id[eid]
-        pp = build_fax_v03_point_profile(design=design, event_id=eid)
+        template_id = f"FAX-V03-{raw_id}"
+        eid = _native_edition_id(template_id, target_season_index, qualified=season_qualified_ids)
+        ep = entry_by_id[template_id]
+        rp = rounds_by_id[template_id]
+        pp = build_fax_v03_point_profile(design=design, event_id=template_id)
         point_table = {**dict(pp.main_points), **dict(pp.qualification_points)}
         shape = GeneralConfiguredQMainGeometry(
             main_entrants=row["main_draw_size"],
@@ -239,6 +266,7 @@ def build_fax_v03_ordinary_portfolio_document(
             "design_fingerprint": FAX_V03_DESIGN_FINGERPRINT,
             "target_season_index": target_season_index,
             "calibration": "provisional_champion_points_relative_prestige_and_ordinal_wc",
+            **({"edition_identity_policy": SEASON_EDITION_IDENTITY_POLICY} if season_qualified_ids else {}),
         },
         entities=tuple(entities),
     )
@@ -250,6 +278,7 @@ def build_fax_v03_portfolio_document(
     reserve_depth: int = 32, decision_slots_per_week: int = 1,
     simulation_seed: int = 203055, topology_seed: int = 180,
     chronological_closure: bool = False,
+    season_qualified_ids: bool = False,
     seed_placements: tuple[TournamentGroupSeedPlacement, ...] = DEFAULT_FINALS_SEED_PLACEMENTS,
 ) -> CanonicalPackageDocument:
     """All 76 owned reservations; Finals remain inert until authenticated admission.
@@ -260,6 +289,7 @@ def build_fax_v03_portfolio_document(
     ordinary = build_fax_v03_ordinary_portfolio_document(
         design, clock, target_season_index=target_season_index,
         reserve_depth=reserve_depth, decision_slots_per_week=decision_slots_per_week,
+        season_qualified_ids=season_qualified_ids,
     )
     preseason = build_fax_v03_preseason_plan(
         design=design, calendar=clock, target_season_index=target_season_index,
@@ -273,10 +303,14 @@ def build_fax_v03_portfolio_document(
             or preseason.finals_event_id != reservation.event_id):
         raise ValueError("Native Finals v1 requires the exact same-week reservation and Race cutoff")
     finals = NativeFinalsReservation(
-        edition_id=reservation.event_id, name="FAX World Tour Finals",
+        edition_id=_native_edition_id(reservation.event_id, target_season_index, qualified=season_qualified_ids),
+        name="FAX World Tour Finals",
         announcement_week=preseason.announcement, week=positions[-1].week,
         cutoff_week=preseason.finals_race_cutoff, best_n=plan.best_n,
-        eligible_categories=plan.eligible_categories, direct_entry_event_ids=plan.direct_entry_event_ids,
+        eligible_categories=plan.eligible_categories, direct_entry_event_ids=tuple(sorted(
+            _native_edition_id(eid, target_season_index, qualified=season_qualified_ids)
+            for eid in plan.direct_entry_event_ids
+        )),
         group_count=plan.group_count, group_size=plan.group_size,
         seed_slots_per_group=plan.seed_slots_per_group, seed_placements=seed_placements,
         advancing_per_group=plan.advance_per_group, crossings=plan.crossings,
@@ -300,6 +334,55 @@ def build_fax_v03_portfolio_document(
         provenance={**ordinary.provenance, "finals_adapter": FINALS_RESERVATION_KIND,
                     "finals_seed_placement": "provisional_explicit_reviewed_placement"},
         entities=tuple(sorted((*ordinary.entities, entity), key=lambda item: item.source_entity_id)),
+    )
+
+
+
+def build_fax_v03_multi_season_portfolio_document(
+    design: dict[str, Any], clock: RunCalendar, *,
+    first_season_index: int = 1, season_count: int = 2,
+    reserve_depth: int = 32, decision_slots_per_week: int = 1,
+    simulation_seed: int = 203055, topology_seed: int = 180,
+    seed_placements: tuple[TournamentGroupSeedPlacement, ...] = DEFAULT_FINALS_SEED_PLACEMENTS,
+) -> CanonicalPackageDocument:
+    """Compose the reviewed recurring template into one immutable native source.
+
+    A real preceding preseason is required. Each season retains its own
+    publication, Entry, round schedule, Race cutoff and direct-winner IDs.
+    No season is appended to an existing Saved Run and no source is simulated
+    during construction. New hybrid portfolios always close chronologically.
+    """
+    if (type(first_season_index) is not int or type(season_count) is not int
+            or first_season_index < 1 or season_count < 2
+            or first_season_index + season_count > min(clock.season_count, 50)):
+        raise ValueError("Multi-season FAX requires at least two consecutive in-horizon seasons in indices 1..49")
+    indices = range(first_season_index, first_season_index + season_count)
+    documents = tuple(build_fax_v03_portfolio_document(
+        design, clock, target_season_index=index, reserve_depth=reserve_depth,
+        decision_slots_per_week=decision_slots_per_week,
+        simulation_seed=simulation_seed, topology_seed=topology_seed,
+        chronological_closure=True, season_qualified_ids=True, seed_placements=seed_placements,
+    ) for index in indices)
+    return CanonicalPackageDocument(
+        package_type=PackageType.CATEGORY, package_id="fax-reference-v03-multi-season-portfolio",
+        source_version=1, explicit_scope=(SCOPE,),
+        provenance={
+            "adapter": "fax_v03_multi_season_portfolio.v1",
+            "design_fingerprint": FAX_V03_DESIGN_FINGERPRINT,
+            "edition_identity_policy": SEASON_EDITION_IDENTITY_POLICY,
+            "portfolio_order_policy": CHRONOLOGICAL_ORDER,
+            "target_season_indices": list(indices),
+            "season_source_fingerprints": [
+                {"season_index": index, "source_fingerprint": document.source_fingerprint}
+                for index, document in zip(indices, documents, strict=True)
+            ],
+            "calibration": documents[0].provenance["calibration"],
+            "finals_seed_placement": documents[0].provenance["finals_seed_placement"],
+        },
+        entities=tuple(sorted(
+            (entity for document in documents for entity in document.entities),
+            key=lambda entity: entity.source_entity_id,
+        )),
     )
 
 

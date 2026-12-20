@@ -1,4 +1,7 @@
-"""Real L5 package creation -> Schedule -> public announcement -> cutoff guard."""
+"""Real L5 package creation through actual Finals group/KO execution and publication."""
+import json
+import subprocess
+
 import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
@@ -6,12 +9,15 @@ from beta_engine.experiment_gen2.native_finals_reservation import BLOCKER
 from beta_engine.experiment_gen2.native_finals_admission import DRAW_BLOCKER
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.experiment_gen2.test_native_finals_reservation import synthetic_document
-from tests.support.gen2_http import run_cli
+from tests.support.gen2_http import invoke, run_cli
 from tests.support.gen2_native import NativeCareer, NativeScenario
 
 
-@pytest.mark.pr_critical
-def test_saved_finals_reservation_announces_and_stops_before_unowned_draw(tmp_path):
+@pytest.mark.parametrize("continue_season", [
+    pytest.param(False, marks=pytest.mark.pr_critical, id="restore"),
+    pytest.param(True, marks=pytest.mark.smoke, id="season"),
+])
+def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_path, continue_season):
     scenario = NativeScenario(population=72)
     clock = RunCalendar.from_metadata(scenario.calendar)
     document = synthetic_document(clock)
@@ -67,9 +73,11 @@ def test_saved_finals_reservation_announces_and_stops_before_unowned_draw(tmp_pa
         assert due["stage"] == "finals-admission"
         tour.review("resolve-live-entry", due["command_id"],
                     data={**due["data"], "player_ids": ["invented"]}, expected=409)
-        admissions = finish_due(tour, 10)
-        assert len(admissions) == 1
-        entry = admissions[0]
+        reviewed_admission = tour.review("resolve-live-entry", due["command_id"], data=due["data"])
+        before = tour.view()["entry_portfolio"]
+        entry = tour.execute(reviewed_admission)["entry"]
+        assert tour.view()["entry_portfolio"] == before
+        admitted = tour.save()
         admission = entry["admission"]
         assert admission["source_saved_head"] == cutoff["saved_head_revision_id"]
         assert admission["race"]["eligible_result_count"] == 14
@@ -80,17 +88,102 @@ def test_saved_finals_reservation_announces_and_stops_before_unowned_draw(tmp_pa
         champion_id = admission["direct_winners"][0][1]
         assert next(row for row in selected if row["player_id"] == champion_id)["qualification_source"] == "direct_entry"
         assert admission["configuration"]["cutoff_official_ranking_fingerprint"] == cutoff["state"]["transitions"][-1]["ranking_fingerprint"]
-        admitted = tour.view()
         assert DRAW_BLOCKER in admitted["transition_blockers"]
         assert BLOCKER not in admitted["transition_blockers"]
         public = admitted["entry_portfolio"]["finals"]
         assert public["participants"] == selected
         assert all("tie_break_token" not in row for row in public["race"])
-        assert not admitted.get("pending_auto_entry")
+        assert admitted["pending_auto_entry"]["stage"] == "finals-draw"
         tour.review("draw", "cannot-bypass-native-group-adoption", edition_id=finals, expected=409)
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == admitted["saved_head_revision_id"]
         assert DRAW_BLOCKER in tour.view()["transition_blockers"]
         assert tour.view()["entry_portfolio"]["finals"] == public
-        assert not tour.view().get("pending_auto_entry")
-    assert career.audit()["head"] == admitted["saved_head_revision_id"]
+        due = tour.view()["pending_auto_entry"]
+        assert due["stage"] == "finals-draw"
+        tour.review("resolve-live-entry", due["command_id"], data={**due["data"], "seed": 999}, expected=409)
+        draw_receipt = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
+        assert draw_receipt["entry"]["admission_fingerprint"] == entry["admission_fingerprint"]
+        assert {s["player_id"] for s in draw_receipt["draw"]["topology"]["group_slots"]} == {p["player_id"] for p in selected}
+        assert tour.view()["entry_portfolio"]["finals"]["draw_status"] == "admission_saved"
+        tour.review("next-slot", "no-unsaved-final-draw", expected=409)
+        drawn = tour.save()
+        assert drawn["entry_portfolio"]["finals"]["draw_status"] == "draw_saved"
+        assert not drawn.get("pending_auto_entry")
+        assert DRAW_BLOCKER not in drawn["transition_blockers"]
+        tour.review("confirm-result", "cannot-confirm-unplayed-final", edition_id=finals, expected=409)
+        tour.review("transition", "cannot-skip-finals", expected=409)
+        assert drawn["next_slot"]["number"] == 1 and drawn["next_slot"]["remaining"] == 4
+        first = tour.step("next-match", "finals-first-match")
+        assert len(first["match_ids"]) == 1
+        partial = tour.save()
+        assert partial["next_slot"]["remaining"] == 3
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == partial["saved_head_revision_id"]
+        assert tour.view()["next_slot"]["remaining"] == 3
+        match_ids = list(first["match_ids"])
+        for slot, count in ((1, 3), (3, 4), (5, 4), (7, 2), (9, 1)):
+            view = tour.view()
+            assert view["next_slot"]["number"] == slot
+            receipt = tour.step("next-slot", f"finals-slot-{slot}")
+            assert len(receipt["match_ids"]) == count
+            match_ids.extend(receipt["match_ids"])
+            if slot == 1:
+                first_remainder = receipt
+            tour.save()
+        assert len(match_ids) == len(set(match_ids)) == 15
+        terminal = receipt["completed_editions"][finals]
+        awards = terminal["prepared_awards"]
+        assert len(awards) == 8 and {a["player_id"] for a in awards} == {p["player_id"] for p in selected}
+        assert sum(a["group_points"] for a in awards) == 12 * 7
+        assert sum(a["knockout_points"] for a in awards) == 100 + 60 + 2 * 30
+        assert all(a["main_points"] == a["group_points"] + a["knockout_points"] for a in awards)
+        assert next(a for a in awards if a["player_id"] == terminal["winner_player_id"])["reached_stage"] == "champion"
+        confirmed = tour.step("confirm-result", "confirm-finals", edition_id=finals)
+        assert len(confirmed["results"]) == 8
+        tour.save()
+        tour.step("transition", "publish-finals-w11")
+        published = tour.save()
+        points = {r["player_id"]: r["main_points"] for row in published["state"]["rankings"][-1]["rows"]
+                  for r in row["counted_results"] if r["edition_id"] == finals}
+        assert points == {a["player_id"]: a["main_points"] for a in awards}
+        assert published["entry_portfolio"]["finals"]["participants"] == selected
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == published["saved_head_revision_id"]
+        assert tour.view()["entry_portfolio"]["finals"]["participants"] == selected
+        assert tour.view()["entry_portfolio"]["finals"]["draw_status"] == "draw_saved"
+        if continue_season:
+            for week in range(11, 52):
+                tour.step("transition", f"open-w{week+1}")
+                tour.save()
+            tour.step("season-transition", "open-season-two")
+            final = tour.save()
+            ranking = final["state"]["rankings"][-1]
+            assert ranking["week"] == {"season_index": 1, "week": 1}
+            ranked_ids = {row["player_id"] for row in ranking["rows"]}
+            assert {r["player_id"]: r["main_points"] for row in ranking["rows"]
+                    for r in row["counted_results"] if r["edition_id"] == finals} == {
+                        pid: value for pid, value in points.items() if pid in ranked_ids
+                    }
+            assert ranked_ids.intersection(points)
+            assert final["entry_portfolio"]["finals"]["participants"] == selected
+        else:
+            tour.restore(partial["saved_head_revision_id"])
+            restored = tour.view()
+            assert restored["next_slot"] == partial["next_slot"]
+            assert restored["entry_portfolio"]["finals"]["participants"] == selected
+            assert restored["state"]["rankings"][-1] == partial["state"]["rankings"][-1]
+            repeated = tour.step("next-slot", "finals-slot-1-after-restore")
+            assert repeated["match_ids"] == first_remainder["match_ids"]
+            assert repeated["checkpoint_fingerprint"] == first_remainder["checkpoint_fingerprint"]
+            final = tour.save()
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
+        assert tour.view()["entry_portfolio"]["finals"]["participants"] == selected
+    # The full-season acceptance is intentionally separate from the fast
+    # critical restore case and may need a longer independent replay timeout.
+    audit = (json.loads(subprocess.run(invoke("audit", path, *career.owner()), check=True,
+                                       capture_output=True, text=True, timeout=600).stdout)
+             if continue_season else career.audit())
+    assert audit["anchor"] == "not-used" and audit["started_at"] == career.root
+    assert audit["head"] == final["saved_head_revision_id"]

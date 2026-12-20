@@ -2,7 +2,7 @@
 
 The ordinary native portfolio is the complete source universe in this slice.
 No client entrant lists, historical FAX W61 constants or simulated matches.
-The resulting receipt is not a Draw: slot execution remains blocked.
+The resulting receipt is not a Draw: the separately Saved Draw step unlocks slots.
 """
 from __future__ import annotations
 
@@ -219,6 +219,13 @@ def verify_saved(rt, pilot, chain, signed, command_id, expected_data):
         for _, _, header in chain
     ):
         raise G2IntegrityError("Finals admission is not present in the authenticated Saved step")
+    from beta_engine.experiment_gen2.runtime_l5 import TOUR_KEY
+
+    parent = next(header for rid, _, header in chain if rid == source)
+    frame = rt.store.get_json(parent["components"][TOUR_KEY])["frame"]
+    if ((frame["run_id"], frame["branch_id"]) != (rt.run_id, rt.branch_id)
+            or frame["week"] != pilot.finals.cutoff_week.model_dump(mode="json")):
+        raise G2IntegrityError("Finals admission parent is not its exact owned cutoff week")
     try:
         frozen = NativeFinalsAdmission.model_validate_json(json.dumps(info["admission"]))
         expected = build(rt, pilot, command_id=command_id, source_saved_head=source, historical=True)

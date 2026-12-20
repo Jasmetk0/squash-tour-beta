@@ -11,8 +11,9 @@ from tests.support.gen2_native import NativeCareer, NativeScenario
 
 
 @pytest.mark.pr_critical
-def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_path):
-    scenario = NativeScenario(population=72)
+@pytest.mark.parametrize("width", [52, 12])
+def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_path, width):
+    scenario = NativeScenario(population=72, width=width)
     clock = RunCalendar.from_metadata(scenario.calendar)
     document = synthetic_document(clock)
     source = tmp_path / "source.json"
@@ -20,7 +21,7 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
     path = tmp_path / "career.sqlite"
     args = ("create", path, "--edition-package", source, "--name", scenario.name,
             "--world", "official_fax_world", "--players", scenario.population, "--seed", 802,
-            "--year", 2030, "--weeks", 52, "--offset", 1, "--seasons", 2)
+            "--year", 2030, "--weeks", width, "--offset", 1, "--seasons", 2)
     preview = run_cli(*args)
     assert preview["preview_only"] and not path.exists()
     assert preview["edition_package"]["schema_version"] == "native_entry_portfolio_source.v2"
@@ -122,6 +123,8 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
             receipt = tour.step("next-slot", f"finals-slot-{slot}")
             assert len(receipt["match_ids"]) == count
             match_ids.extend(receipt["match_ids"])
+            if slot == 1:
+                first_remainder = receipt
             tour.save()
         assert len(match_ids) == len(set(match_ids)) == 15
         terminal = receipt["completed_editions"][finals]
@@ -144,4 +147,27 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
         assert tour.view()["saved_head_revision_id"] == published["saved_head_revision_id"]
         assert tour.view()["entry_portfolio"]["finals"]["participants"] == selected
         assert tour.view()["entry_portfolio"]["finals"]["draw_status"] == "draw_saved"
-    assert career.audit()["head"] == published["saved_head_revision_id"]
+        if width == 12:
+            tour.step("transition", "open-w12")
+            tour.save()
+            tour.step("season-transition", "open-season-two")
+            final = tour.save()
+            ranking = final["state"]["rankings"][-1]
+            assert ranking["week"] == {"season_index": 1, "week": 1}
+            assert {r["player_id"]: r["main_points"] for row in ranking["rows"]
+                    for r in row["counted_results"] if r["edition_id"] == finals} == points
+            assert final["entry_portfolio"]["finals"]["participants"] == selected
+        else:
+            tour.restore(partial["saved_head_revision_id"])
+            restored = tour.view()
+            assert restored["next_slot"] == partial["next_slot"]
+            assert restored["entry_portfolio"]["finals"]["participants"] == selected
+            assert restored["state"]["rankings"][-1] == partial["state"]["rankings"][-1]
+            repeated = tour.step("next-slot", "finals-slot-1-after-restore")
+            assert repeated["match_ids"] == first_remainder["match_ids"]
+            assert repeated["checkpoint_fingerprint"] == first_remainder["checkpoint_fingerprint"]
+            final = tour.save()
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
+        assert tour.view()["entry_portfolio"]["finals"]["participants"] == selected
+    assert career.audit()["head"] == final["saved_head_revision_id"]

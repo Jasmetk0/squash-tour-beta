@@ -43,6 +43,8 @@ def read_admission(row, pilot, admission_id):
 
 
 def build(planned, spec, admission, *, admission_id, command_id, source_saved_head):
+    if admission.reservation_fingerprint != spec.fingerprint:
+        raise ValueError("Finals Draw admission has a foreign reservation")
     selection = admission.selection
     evidence = CalendarFinalsDrawEvidence(
         admission_command_id=admission_id, admission_fingerprint=admission.fingerprint,
@@ -84,6 +86,17 @@ def verify_saved(rt, pilot, chain, signed, authority, admission, *, admission_id
                    for _, _, header in chain)
     ):
         raise G2IntegrityError("Finals Draw lacks its authenticated Saved step")
+    from beta_engine.experiment_gen2.runtime_l5 import TOUR_KEY
+
+    parent = next(header for rid, _, header in chain if rid == source)
+    frame = rt.store.get_json(parent["components"][TOUR_KEY])["frame"]
+    # authenticated_lineage is newest-to-oldest. The Draw source must be a
+    # later revision than the admission's base, never a pre-admission head.
+    ids = tuple(rid for rid, _, _ in chain)
+    if ((frame["run_id"], frame["branch_id"]) != (rt.run_id, rt.branch_id)
+            or frame["week"] != pilot.finals.cutoff_week.model_dump(mode="json")
+            or admission.source_saved_head not in ids or ids.index(source) >= ids.index(admission.source_saved_head)):
+        raise G2IntegrityError("Finals Draw parent must follow the exact owned Saved cutoff admission")
     try:
         expected = build(planned_part(authority), pilot.finals, admission, admission_id=admission_id,
                          command_id=command_id, source_saved_head=source)

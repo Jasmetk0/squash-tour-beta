@@ -2054,6 +2054,12 @@ class L5Runtime(L2Runtime):
 
         return history_lookup.iter_editions(self, edition_ids, CalendarEditionAuthority)
 
+    def iter_history_receipts(self, command_ids):
+        """Read exact signed receipts from one authenticated prefix traversal."""
+        from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
+
+        return history_lookup.iter_receipts(self, command_ids, CalendarTourReceipt)
+
     def ranking_at(self, ordinal):
         """Official ranking published for a week ordinal (window or closed segments)."""
         return self.rankings_at((ordinal,)).get(ordinal)

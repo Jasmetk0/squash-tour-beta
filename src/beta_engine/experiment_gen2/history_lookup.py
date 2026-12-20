@@ -60,34 +60,32 @@ def locate(rt, name, key):
     raise G2IntegrityError("Closed key has no matching segment")
 
 
-def iter_editions(rt, edition_ids, model):
-    """Stream requested authorities from one authenticated prefix traversal.
+def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, record_name):
+    """One authenticated traversal, with strict key/element correspondence.
 
-    The caller must exhaust the iterator before accepting its output. Only
-    intersecting segments need model decoding, but their complete key/element
-    correspondence is checked, and any traversed directory is checked for gaps or
-    duplicate keys. No locator or persistent cache supplies any evidence.
+    Exhaust before accepting results; the final guard checks the Saved position.
+    Only intersecting segments need model decoding. Never retain a cross-call cache.
     """
-    if isinstance(edition_ids, (str, bytes)):
-        raise ValueError("Edition batch requires distinct Edition IDs")
-    ids = tuple(edition_ids)
+    if isinstance(ids, (str, bytes)):
+        raise ValueError(f"{label} batch requires distinct {label} IDs")
+    ids = tuple(ids)
     if any(type(eid) is not str or not eid for eid in ids) or len(set(ids)) != len(ids):
-        raise ValueError("Edition batch requires distinct Edition IDs")
+        raise ValueError(f"{label} batch requires distinct {label} IDs")
     if not ids:
         return
     wanted, seen = set(ids), set()
     check_history_head(rt)
-    for authority in rt.state.editions:
-        eid = authority.edition.edition_id
+    for record in active:
+        eid = identity(record)
         if eid in wanted:
             if eid in seen:
-                raise G2IntegrityError("Duplicate active Edition authority")
+                raise G2IntegrityError(f"Duplicate active {label} {record_name}")
             seen.add(eid)
-            yield authority
+            yield record
     if seen != wanted:
-        seq = rt.closed["tour.editions"]
+        seq = rt.closed[seq_name]
         expected_start, directory_keys = 0, set()
-        wanted_keys = {"ed:" + eid for eid in wanted}
+        wanted_keys = {prefix + eid for eid in wanted}
         for digest in _segments(rt.sink, seq):
             body = json.loads(read(rt.sink, digest))
             seq._check_segment(body)
@@ -95,32 +93,57 @@ def iter_editions(rt, edition_ids, model):
             if (type(start) is not int or start != expected_start
                     or not isinstance(elements, list) or not elements
                     or not isinstance(keys, list) or len(keys) != len(elements)
-                    or any(type(key) is not str or not key.startswith("ed:") or len(key) <= 3 for key in keys)
+                    or any(type(key) is not str or not key.startswith(prefix) or len(key) <= len(prefix) for key in keys)
                     or keys != sorted(set(keys)) or directory_keys.intersection(keys)
                     or start + len(elements) > seq.base):
-                raise G2IntegrityError("Invalid closed Edition directory")
+                raise G2IntegrityError(f"Invalid closed {label} directory")
             expected_start += len(elements)
             directory_keys.update(keys)
             if not wanted_keys.intersection(keys):
                 continue
             actual = set()
             for element in elements:
-                authority = model.model_validate_json(read(rt.sink, element))
-                eid = authority.edition.edition_id
-                key = "ed:" + eid
+                record = model.model_validate_json(read(rt.sink, element))
+                eid = identity(record)
+                key = prefix + eid
                 if key not in keys or key in actual:
-                    raise G2IntegrityError("Closed Edition key differs from its authority")
+                    raise G2IntegrityError(f"Closed {label} key differs from its {record_name}")
                 actual.add(key)
                 if eid in wanted:
                     if eid in seen:
-                        raise G2IntegrityError("Duplicate historical Edition authority")
+                        raise G2IntegrityError(f"Duplicate historical {label} {record_name}")
                     seen.add(eid)
-                    yield authority
+                    yield record
             if actual != set(keys):
-                raise G2IntegrityError("Closed Edition keys do not cover the authorities")
+                raise G2IntegrityError(f"Closed {label} keys do not cover the {'authorities' if label == 'Edition' else 'receipts'}")
         if expected_start != seq.base:
-            raise G2IntegrityError("Closed Edition segments do not add up to their base")
+            raise G2IntegrityError(f"Closed {label} segments do not add up to their base")
     check_history_head(rt)
+
+
+def iter_editions(rt, edition_ids, model):
+    """Stream exact Edition authorities from the authenticated window/archive."""
+    return _iter_keyed(
+        rt, edition_ids, model, seq_name="tour.editions", active=rt.state.editions,
+        identity=lambda row: row.edition.edition_id, prefix="ed:", label="Edition", record_name="authority",
+    )
+
+
+def iter_receipts(rt, command_ids, model):
+    """Stream exact receipts, not an index hint or persistent receipt cache."""
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    rt.store.assert_same_file()
+    db = rt.store.db
+    before = (db.total_changes, db.execute("PRAGMA data_version").fetchone())
+    yield from _iter_keyed(
+        rt, command_ids, model, seq_name="tour.receipts", active=rt.signed.receipts,
+        identity=lambda row: row.command_id, prefix="cmd:", label="receipt", record_name="row",
+    )
+    rt.store.assert_same_file()
+    if before != (db.total_changes, db.execute("PRAGMA data_version").fetchone()):
+        raise G2ConflictError("Saved history changed during receipt batch")
+
 
 
 def owned(rt, record):

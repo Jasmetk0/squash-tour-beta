@@ -1,0 +1,174 @@
+"""The reviewed W61 template can be repeated without reusing sporting identities."""
+from copy import deepcopy
+from collections import Counter
+
+import pytest
+
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.experiment_gen2 import native_creation, native_entry_portfolio
+from beta_engine.experiment_gen2.native_fax_v03_season import (
+    SEASON_EDITION_IDENTITY_POLICY,
+    build_fax_v03_multi_season_portfolio_document,
+    build_fax_v03_portfolio_document,
+    load_fax_v03_design,
+)
+from beta_engine.experiment_gen2.native_finals_admission import eligible_sources
+from beta_engine.experiment_gen2.native_finals_reservation import CHRONOLOGICAL_ORDER, KIND
+
+
+def read(document, clock):
+    return native_creation._read_edition_document(document.entities, clock, document.explicit_scope)
+
+
+@pytest.mark.pr_critical
+def test_two_fax_seasons_preserve_every_reviewed_rule_date_and_field():
+    design = load_fax_v03_design()
+    clock = RunCalendar.fax_default(start_year=2030, season_count=3)
+    document = build_fax_v03_multi_season_portfolio_document(design, clock)
+    pilot = read(document, clock)
+    assert len(document.entities) == 152
+    assert len({entity.source_entity_id for entity in document.entities}) == 152
+    assert len(pilot.editions) == 150 and len(pilot.all_finals) == 2
+    assert pilot.chronological_closure and pilot.schedule_week == clock.ordinal(0, 55)
+    assert document.provenance["edition_identity_policy"] == SEASON_EDITION_IDENTITY_POLICY
+    assert document.provenance["target_season_indices"] == [1, 2]
+
+    by_id = {entity.source_entity_id: entity for entity in document.entities}
+    for index in (1, 2):
+        legacy = build_fax_v03_portfolio_document(design, clock, target_season_index=index,
+                                                  chronological_closure=True)
+        qualified = build_fax_v03_portfolio_document(design, clock, target_season_index=index,
+                                                     chronological_closure=True, season_qualified_ids=True)
+        assert document.provenance["season_source_fingerprints"][index - 1] == {
+            "season_index": index, "source_fingerprint": qualified.source_fingerprint}
+        prefix = f"FAX-V03-S{index:02d}X"
+        for original in legacy.entities:
+            eid = prefix + original.source_entity_id.removeprefix("FAX-V03-")
+            expected = deepcopy(original.payload)
+            expected["edition_id"] = eid
+            if original.entity_kind == KIND:
+                expected["direct_entry_event_ids"] = sorted(
+                    prefix + old.removeprefix("FAX-V03-") for old in expected["direct_entry_event_ids"])
+            else:
+                for key in ("reviewed_initial_main_wild_cards", "reviewed_initial_qualification_wild_cards"):
+                    expected[key]["audit_reason"] = expected[key]["audit_reason"].replace(original.source_entity_id, eid)
+            assert by_id[eid].payload == expected
+            assert by_id[eid].entity_schema_version == original.entity_schema_version
+            assert by_id[eid].scope == original.scope
+            assert by_id[eid].references == original.references == ()
+        assert len([entity for entity in document.entities if entity.source_entity_id.startswith(prefix)]) == 76
+
+        finals = pilot.all_finals[index - 1]
+        assert finals.edition_id == prefix + "WTF"
+        assert finals.announcement_week.ordinal == clock.ordinal(index - 1, 56)
+        assert finals.cutoff_week.ordinal == clock.ordinal(index, 55)
+        assert finals.week == finals.cutoff_week
+        assert finals.portfolio_order_policy == CHRONOLOGICAL_ORDER
+        assert set(finals.direct_entry_event_ids) == {prefix + code for code in ("WC", "D01", "D02", "D03")}
+        eligible = eligible_sources(pilot, spec=finals)
+        assert len(eligible) == 75
+        assert all(source.week.season_index == index and source.edition_id.startswith(prefix) for source in eligible)
+        assert Counter(s.source_event().category for s in eligible) == {
+            "BRONZE": 31, "SILVER": 17, "GOLD": 11, "PLATINUM": 7,
+            "EMERALD": 5, "DIAMOND": 3, "WORLD_CHAMPIONSHIP": 1,
+        }
+    order = pilot.schedule_sources()
+    assert [s.week.season_index for s in order] == [1] * 76 + [2] * 76
+    assert order[75].edition_id == "FAX-V03-S01XWTF"
+    assert order[-1].edition_id == "FAX-V03-S02XWTF"
+
+
+@pytest.mark.pr_critical
+def test_qualified_ids_independent_of_requested_range_and_legacy_default():
+    design = load_fax_v03_design()
+    clock = RunCalendar.fax_default(start_year=2030, season_count=4)
+    first = build_fax_v03_multi_season_portfolio_document(design, clock)
+    later = build_fax_v03_multi_season_portfolio_document(design, clock, first_season_index=2)
+    again = build_fax_v03_multi_season_portfolio_document(design, clock)
+    assert first.source_fingerprint == again.source_fingerprint
+    overlaps = lambda doc: tuple(e for e in doc.entities if e.source_entity_id.startswith("FAX-V03-S02X"))
+    assert len(overlaps(first)) == 76 and overlaps(first) == overlaps(later)
+    assert first.provenance["season_source_fingerprints"][1] == later.provenance["season_source_fingerprints"][0]
+
+    legacy = build_fax_v03_portfolio_document(design, clock, target_season_index=2)
+    explicit = build_fax_v03_portfolio_document(design, clock, target_season_index=2, season_qualified_ids=False)
+    assert legacy == explicit and legacy.source_fingerprint == explicit.source_fingerprint
+    assert "edition_identity_policy" not in legacy.provenance
+    assert read(legacy, clock).finals.edition_id == "FAX-V03-WTF"
+    assert {e.source_entity_id for e in legacy.entities} == {
+        "FAX-V03-" + row["id"] for row in (*design["editions"], design["finals"])}
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("first,count,horizon", [(0, 2, 3), (1, 1, 3), (2, 2, 3), (48, 3, 60), (True, 2, 3)])
+def test_multi_fax_rejects_missing_preseason_or_unsupported_horizon(first, count, horizon):
+    design = load_fax_v03_design()
+    clock = RunCalendar.fax_default(start_year=2030, season_count=horizon)
+    with pytest.raises(ValueError, match="at least two consecutive in-horizon"):
+        build_fax_v03_multi_season_portfolio_document(
+            design, clock, first_season_index=first, season_count=count)
+
+
+@pytest.mark.smoke
+def test_real_qualified_fax_saved_schedule_first_publication_and_entry(tmp_path):
+    """Actual 152-Edition L5 source, generated players, signed commands and reopen.
+
+    Use the real CLI and loopback server so the internal profile is selected
+    before importing runtime modules (their feature flags are import-time).
+    """
+    from tests.api.test_gen2_native_entry_portfolio import finish_due
+    from tests.support.gen2_http import run_cli
+    from tests.support.gen2_native import NativeCareer
+
+    clock = RunCalendar.fax_default(start_year=2030, season_count=3)
+    document = build_fax_v03_multi_season_portfolio_document(load_fax_v03_design(), clock)
+    pilot = read(document, clock)
+    population = 320
+    assert pilot.population <= population
+    db = tmp_path / "generated-fax.sqlite"
+    source = tmp_path / "source.json"
+    source.write_text(document.model_dump_json(), encoding="utf-8")
+    args = ("create", db, "--edition-package", source, "--name", "Generated FAX multi-season source",
+            "--world", "official_fax_world", "--players", population, "--seed", 2030001,
+            "--year", 2030, "--weeks", 61, "--offset", 37, "--seasons", 3)
+    review = run_cli(*args)
+    assert review["preview_only"] and not db.exists()
+    assert review["edition_package"]["schema_version"] == "native_entry_portfolio_source.v3"
+    assert len(review["edition_package"]["editions"]) == 150
+    assert len(review["edition_package"]["finals_reservations"]) == 2
+    career = NativeCareer(db, run_cli(*args, "--confirm", review["preview_fingerprint"]))
+    first_ids = {e.edition_id for e in pilot.editions if e.week.season_index == 1}
+    with career.serve() as tour:
+        for week in range(1, 55):
+            assert not tour.view().get("pending_auto_entry")
+            tour.step("transition", f"open-w{week+1}")
+            tour.save()
+        due = tour.view()["pending_auto_entry"]
+        assert due["stage"] == "schedule"
+        row, = finish_due(tour, 55)
+        assert row["scheduled_edition_ids"] == [e.edition_id for e in pilot.schedule_sources()]
+        assert len(tour.view()["state"]["editions"]) == 152
+        assert not tour.view()["entry_portfolio"]["edition_lists"]
+        tour.step("transition", "announce-season-1")
+        announced = tour.save()
+        assert announced["state"]["week"]["week"] == 56
+        assert set(announced["state"]["transitions"][-1]["public_event"]["announced_edition_ids"]) == first_ids | {"FAX-V03-S01XWTF"}
+        assert {e["edition_id"] for e in announced["entry_portfolio"]["edition_lists"]} == first_ids
+        tour.step("transition", "first-entry-week")
+        first_entry = tour.save()
+        assert first_entry["state"]["week"]["week"] == 57
+        due = tour.view()["pending_auto_entry"]
+        assert due["stage"] == "decide"
+        row, = finish_due(tour, 57)
+        applications = row["portfolio_result"]["applications"]
+        assert applications and {a["edition_id"] for a in applications} <= first_ids
+        actual = tour.view()
+        assert not actual.get("pending_auto_entry")
+        head = actual["saved_head_revision_id"]
+    with career.serve() as tour:
+        actual = tour.view()
+        assert actual["saved_head_revision_id"] == head
+        view = actual["entry_portfolio"]
+        assert {e["edition_id"] for e in view["edition_lists"]} == first_ids
+        assert not view["finals_reservations"]
+        assert any(e["applications"] for e in view["edition_lists"])

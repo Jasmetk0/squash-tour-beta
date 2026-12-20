@@ -257,8 +257,12 @@ class FaxV03FinalsExecutionSummary:
             "draw_fingerprint": self.initial.draw.fingerprint,
             "standings_fingerprint": self.advancement.standings.fingerprint,
             "bracket_fingerprint": self.advancement.bracket.fingerprint,
-            "selected_player_ids": list(self.initial.selection.selected_player_ids),
-            "direct_entry_winner_player_ids": list(self.initial.selection.direct_entry_winner_player_ids),
+            "selected_player_ids": [p.player_id for p in self.initial.selection.participants],
+            "direct_entry_winner_player_ids": [
+                p.player_id
+                for p in self.initial.selection.participants
+                if p.direct_entry_event_ids
+            ],
             "group_match_count": len(self.group_results),
             "knockout_match_count": len(self.knockout_results),
             "champion_player_id": self.champion_player_id,
@@ -519,9 +523,10 @@ def execute_fax_v03_finals_from_runtime(
     # Build real MatchEngine Players from current L5 sporting records + identities.
     identities = {p.player_id: p for p in life.players}
     sporting_by_id = {p.player_id: p for p in rt.cp.players}
+    selected_player_ids = tuple(p.player_id for p in selection.participants)
     selected_players = {
         pid: _player_from_sporting_record(sporting_by_id[pid], identities[pid])
-        for pid in selection.selected_player_ids
+        for pid in selected_player_ids
     }
 
     engine = MatchEngine()
@@ -555,7 +560,7 @@ def execute_fax_v03_finals_from_runtime(
             break
         except TournamentGroupStandingsUnresolvedTie as exc:
             # Deterministic Race-order tie-break fallback, explicitly recorded.
-            race_rank = {pid: idx for idx, pid in enumerate(selection.selected_player_ids)}
+            race_rank = {p.player_id: p.race_rank for p in selection.participants}
             ordered = tuple(sorted(exc.case.tied_player_ids, key=lambda pid: race_rank.get(pid, 999)))
             tie_decisions.append(
                 TournamentGroupTieResolutionDecision(
@@ -584,10 +589,13 @@ def execute_fax_v03_finals_from_runtime(
         ko_results_by_id[pos.match_id] = res
         ko_results.append(res)
 
-    ranking_awards = initial.project_normal_ranking_awards(
+    raw_components = initial.preview_normal_point_components(
         advancement=advancement,
-        group_results=group_results,
         knockout_results=tuple(ko_results),
+    )
+    ranking_awards = tuple(
+        (pid, comps, sum(c.points_awarded for c in comps))
+        for pid, comps in raw_components
     )
     final_res = ko_results[-1]
     return FaxV03FinalsExecutionSummary(

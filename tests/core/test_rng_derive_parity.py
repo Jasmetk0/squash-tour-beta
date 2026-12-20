@@ -157,3 +157,29 @@ def test_deterministic_rng_uses_slots_and_preserves_seed_property() -> None:
     assert not hasattr(rng, "__dict__")
     assert rng.__slots__ == ("_generator", "_prefix_hashers", "_seed", "_seed_text")
     assert rng.seed == Seed(777)
+
+
+
+@pytest.mark.parametrize("as_first", [True, False])
+def test_two_part_fast_path_uses_str_not_custom_format(as_first: bool) -> None:
+    class CustomIdentity:
+        def __str__(self) -> str:
+            return "canonical|identity 🏟"
+
+        def __format__(self, spec: str) -> str:
+            return "different-format"
+
+    class RejectFormatting:
+        def __str__(self) -> str:
+            return "canonical"
+
+        def __format__(self, spec: str) -> str:
+            raise AssertionError("seed identity must not invoke __format__")
+
+    for part in (CustomIdentity(), RejectFormatting()):
+        parts = (part, "other") if as_first else ("other", part)
+        rng = DeterministicRng(42)
+        for scope in SeedScope:
+            # Exercise cold prefix, cached prefix, and branch seeds.
+            for _ in range(2):
+                _assert_derive_matches(rng, 42, scope, parts)

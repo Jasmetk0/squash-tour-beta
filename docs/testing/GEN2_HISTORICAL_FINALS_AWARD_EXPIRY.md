@@ -46,7 +46,12 @@ the closed archive.
   to retain only that later Edition before physical reopen and replay.
   Baseline [50622124026](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50622124026)
   and candidate [50622125998](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50622125998)
-  are running at this documentation checkpoint.
+  completed: old implementation failed on physical reopen in 327.24 s with
+  `Finals award differs from published contribution`, wrapped by
+  `Finals admission differs from the exact cutoff sources`; the corrected
+  implementation passed the same real career and independent replay in
+  343.07 s. The actual SQLite summary eviction is verified, not inferred
+  from ranking age. No private FAX data were used.
 
 ## Follow-up
 

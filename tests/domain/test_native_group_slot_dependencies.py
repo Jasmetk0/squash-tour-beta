@@ -7,7 +7,7 @@ import pytest
 from beta_engine.application import calendar_native_groups as commands
 from beta_engine.domain.tournaments import calendar_global_slots as slots
 from beta_engine.domain.tournaments.calendar_groups import NativeGroupSlotSchedule
-from beta_engine.domain.tournaments.calendar_tour import CalendarTourEdition
+from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority, CalendarTourEdition
 from beta_engine.domain.tournaments.format_authority import TournamentGroupRulesPolicy
 from beta_engine.domain.tournaments.group_standings_authority import (
     TournamentGroupStandingsTieCase,
@@ -160,7 +160,9 @@ def test_explicit_group_first_slot_blocks_play_until_its_draw_is_saved(fork):
     edition = _decode_edition({**_group_edition_data(), 'group_slot_schedule': {
         'group_slots': [2, 4, 6], 'knockout_slots': [9, 12],
     }})
-    group = SimpleNamespace(edition=edition, canonical_binding=None, tournament_fingerprint=None, draw=None)
+    group = CalendarEditionAuthority(
+        edition=edition, created_command_id='schedule-group', created_saved_head='saved',
+    )
     other = authority('other', start=1)
     state = SimpleNamespace(week=edition.week, editions=(other, group))
     cp = SimpleNamespace(global_slots=(), history_global_slots=()) if fork else SimpleNamespace(events=())
@@ -225,7 +227,7 @@ def test_explicit_group_schedule_is_fingerprinted_without_changing_absent_legacy
 
 
 def test_new_explicit_group_week_does_not_mix_with_legacy_sequential_executor():
-    from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority, CalendarTourState
+    from beta_engine.domain.tournaments.calendar_tour import CalendarTourState
     from tests.domain.test_calendar_tour_contract import approved_authority
 
     legacy, _ = approved_authority()

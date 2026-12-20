@@ -388,7 +388,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
             runtime = app.state.gen2
             runtime._check_head()
             check_position(request)
-            reviewed = runtime.preview(payload)[0]
+            reviewed = runtime.preview_payload(payload)
             if reviewed.get("run_id") != run_id or reviewed.get("branch_id") not in (branch_id, runtime.branch_id):
                 raise ValueError("Preview does not belong to the selected Run/Branch")
             if reviewed["branch_id"] != branch_id:

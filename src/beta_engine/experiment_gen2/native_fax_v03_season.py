@@ -56,6 +56,7 @@ from beta_engine.domain.matches import (
 from beta_engine.domain.matches.models import MatchResult
 from beta_engine.domain.players.attribute_catalog import CANONICAL_PLAYER_ATTRIBUTES
 from beta_engine.domain.players.models import HiddenCareerTraits, Player
+from beta_engine.domain.rankings.calendar_official import CalendarRankingWeek
 from beta_engine.domain.rankings.official import RankingWeek
 from beta_engine.domain.run_packages import (
     CanonicalPackageDocument,
@@ -65,6 +66,8 @@ from beta_engine.domain.run_packages import (
 )
 from beta_engine.domain.tournaments.calendar_tour import (
     CalendarTourReceipt,
+    CalendarTourTransition,
+    canonical_award_result,
     professional_ranking_players,
 )
 from beta_engine.domain.tournaments.configured_qmain import (
@@ -75,13 +78,14 @@ from beta_engine.domain.tournaments.format_authority import (
     TournamentGroupSeedPlacement,
 )
 from beta_engine.domain.tournaments.group_standings_authority import (
-    TournamentGroupStandingsUnresolvedTie,
     TournamentGroupTieResolutionDecision,
 )
 from beta_engine.domain.tournaments.point_award_authority import (
     TournamentPhasePointComponent,
     TournamentPlayerPointAwardAuthority,
 )
+from beta_engine.experiment_gen2.fax_finals_race import winner as verified_winner
+from beta_engine.experiment_gen2.history_lookup import read as read_history
 from beta_engine.experiment_gen2.native_entry_portfolio import (
     FAX_V03_PORTFOLIO_KIND,
     SCOPE,
@@ -303,22 +307,85 @@ def _player_from_sporting_record(record, identity) -> Player:
     )
 
 
-def _collect_confirmed_ordinary_editions(rt, target_season_index: int) -> dict[str, dict[str, Any]]:
-    from itertools import chain
+def _saved_records(rt, sequence, active, model):
+    """Read closed records with content authentication and signed active records."""
+    for digest in rt.closed[sequence].element_digests(rt.sink):
+        yield model.model_validate_json(read_history(rt.sink, digest))
+    yield from active
 
+
+def _collect_confirmed_ordinary_editions(rt, required_ids: set[str]) -> dict[str, dict[str, Any]]:
     played: dict[str, dict[str, Any]] = {}
-    archived = rt.closed["tour.receipts"].element_digests(rt.sink)
-    history = (CalendarTourReceipt.model_validate_json(rt.sink.get_blob(d)) for d in archived)
-    for rec in chain(history, rt.signed.receipts):
-        results = rec.result.get("completed_editions") or {}
-        if results:
-            played.update(results)
-        # Native confirm-result also records single edition completion in result["edition_id"] / result["result"]
-        if rec.result.get("action") == "confirm-result" and rec.result.get("edition_id"):
-            eid = rec.result["edition_id"]
-            if eid not in played:
-                played[eid] = rec.result
+    for rec in _saved_records(rt, "tour.receipts", rt.signed.receipts, CalendarTourReceipt):
+        for eid, result in rec.result.get("completed_editions", {}).items():
+            if eid not in required_ids:
+                continue
+            if eid in played:
+                raise ValueError(f"Duplicate terminal receipt for {eid}")
+            played[eid] = result
+    if set(played) != required_ids:
+        raise ValueError(f"Missing terminal receipts: {sorted(required_ids - played.keys())}")
     return played
+
+
+def _cutoff_inputs(rt, cutoff_week, cutoff_ordinal):
+    rt._check_head()
+    if rt.pending or rt.state != rt.signed or rt.signed.week.ordinal != cutoff_ordinal:
+        raise ValueError("Finals bridge requires a clean Saved at the exact cutoff week")
+    life, _ = rt.history_at(cutoff_ordinal)
+    official = rt.ranking_at(cutoff_ordinal)
+    transitions = [
+        t for t in _saved_records(rt, "tour.transitions", rt.signed.transitions, CalendarTourTransition)
+        if t.target_week.ordinal == cutoff_ordinal
+    ]
+    if len(transitions) != 1:
+        raise ValueError("Missing or duplicate authentic cutoff transition")
+    transition = transitions[0]
+    if (
+        life.week != transition.target_week or not life.policy.requires_turn_pro
+        or official is None or transition.ranking_fingerprint != official.fingerprint
+        or (official.week.season_index, official.week.week) != (cutoff_week.season_index, cutoff_week.week)
+        or any((value.run_id, value.branch_id) != (rt.run_id, rt.branch_id) for value in (life, official))
+    ):
+        raise ValueError("Invalid cutoff lifecycle, owner or official ranking")
+    return life, official, transition
+
+
+def _checked_race_awards(rt, eid, terminal, contributions, term_week, target_season_index,
+                         expected_category, expected_points):
+    """Require the full terminal field and exact published contribution for every award."""
+    authority = rt.history_edition(eid)
+    if authority is None or not authority.result_confirmed or not authority.canonical_binding:
+        raise ValueError(f"Missing confirmed canonical Edition {eid}")
+    binding = authority.canonical_binding
+    event = binding.source_event
+    week = authority.edition.week
+    if (
+        (authority.draw.run_id, authority.draw.branch_id) != (rt.run_id, rt.branch_id)
+        or (week.season_index, week.week) != (target_season_index, term_week)
+        or (event.event_id, event.category, event.end_season_week, event.tour_level)
+            != (eid, expected_category, term_week, "WORLD_TOUR")
+        or authority.edition.point_table != expected_points
+        or not authority.edition.ranked
+        or not authority.tournament_fingerprint
+        or terminal.get("fingerprint") != authority.tournament_fingerprint
+    ):
+        raise ValueError(f"Detached or ineligible terminal Edition {eid}")
+    draw = binding.draw_input
+    entrants = {*draw.direct_main_player_ids, *draw.wild_card_player_ids, *draw.qualification_player_ids}
+    awards = tuple(TournamentPlayerPointAwardAuthority.model_validate_json(json.dumps(a))
+                   for a in terminal.get("prepared_awards", ()))
+    if not entrants or len(awards) != len(entrants) or {a.player_id for a in awards} != entrants:
+        raise ValueError(f"Awards do not cover the field of {eid} exactly once")
+    for award in awards:
+        expected = canonical_award_result(
+            authority, award, edition_id=eid,
+            completed=CalendarRankingWeek(season_index=target_season_index, week=term_week),
+            published=CalendarRankingWeek(season_index=target_season_index, week=term_week + 1),
+        )
+        if contributions.pop((eid, award.player_id), None) != expected:
+            raise ValueError(f"Missing or mismatched published contribution for {eid}/{award.player_id}")
+    return authority, awards
 
 
 def execute_fax_v03_finals_from_runtime(
@@ -330,6 +397,7 @@ def execute_fax_v03_finals_from_runtime(
     topology_seed: int = 180,
     match_seed: int = 203055,
     seed_placements: tuple[TournamentGroupSeedPlacement, ...] = DEFAULT_FINALS_SEED_PLACEMENTS,
+    admin_decisions: tuple[TournamentGroupTieResolutionDecision, ...] = (),
 ) -> FaxV03FinalsExecutionSummary:
     """Execute the 76th tournament (FAX v0.3 Finals, WTF) from real Season 1 L5 state.
 
@@ -346,32 +414,8 @@ def execute_fax_v03_finals_from_runtime(
     cutoff_week = plan.cutoff_week
     cutoff_ordinal = target_season_index * clock.weeks_per_year + (cutoff_week.week - 1)
 
-    life, _ = rt.history_at(cutoff_ordinal)
-    official = rt.ranking_at(cutoff_ordinal)
-    if official is None:
-        raise ValueError(f"Missing Official Ranking publication at SW{cutoff_week.week} (ordinal {cutoff_ordinal})")
-
-    cutoff_transition = next(
-        (t for t in rt.signed.transitions if t.target_week.ordinal == cutoff_ordinal),
-        None,
-    )
-    if cutoff_transition is None:
-        # Check closed transitions archive if already archived
-        archived_t = rt.closed["tour.transitions"].element_digests(rt.sink)
-        from beta_engine.domain.tournaments.calendar_tour import (
-            CalendarTourWeekTransition,
-        )
-
-        for digest in archived_t:
-            cand = CalendarTourWeekTransition.model_validate_json(rt.sink.get_blob(digest))
-            if cand.target_week.ordinal == cutoff_ordinal:
-                cutoff_transition = cand
-                break
-    cutoff_transition_fp = (
-        canonical_hash(cutoff_transition.model_dump(mode="json"))
-        if cutoff_transition is not None
-        else canonical_hash(["cutoff-transition", rt.run_id, rt.branch_id, cutoff_ordinal])
-    )
+    life, official, cutoff_transition = _cutoff_inputs(rt, cutoff_week, cutoff_ordinal)
+    cutoff_transition_fp = canonical_hash(cutoff_transition.model_dump(mode="json"))
 
     race_cmd = plan.race_command(
         run_id=rt.run_id, branch_id=rt.branch_id, command_id=f"{command_id}-race",
@@ -395,94 +439,71 @@ def execute_fax_v03_finals_from_runtime(
         for p in professional_ranking_players(life, before=life.week)
     )
 
-    # Extract real confirmed ordinary Season 1 awards and direct-entry winners from L5Runtime.
+    if not {row.player_id for row in official.rows} <= {p.player_id for p in players}:
+        raise ValueError("Official publication has a foreign player")
     terminal_weeks = dict(plan.ordinary_terminal_weeks)
+    categories = {
+        f"FAX-V03-{row['id']}": CATEGORY_CODE_TO_WORLD_TOUR[row["category_code"]]
+        for row in design["editions"]
+    }
     race_results: list[WorldTourFinalsRaceResult] = []
     direct_sources: list[Any] = []
-    played_map = _collect_confirmed_ordinary_editions(rt, target_season_index)
+    owned_specs = {spec.edition_id: spec for spec in rt.native_qmain.editions}
+    if not set(terminal_weeks) <= owned_specs.keys():
+        raise ValueError("Missing owned FAX ordinary Edition definitions")
+    played_map = _collect_confirmed_ordinary_editions(rt, set(terminal_weeks))
+    published = [
+        row for row in rt.ranking_results(rt.state, rt.cp, life.week, clock)
+        if row.edition_id in terminal_weeks and row.completed_week.season_index == target_season_index
+    ]
+    contributions = {(row.edition_id, row.player_id): row for row in published}
+    if len(contributions) != len(published):
+        raise ValueError("Duplicate published contribution in Finals Race")
 
     for eid, term_week in sorted(terminal_weeks.items()):
-        authority = rt.history_edition(eid)
-        if authority is None or not authority.result_confirmed:
-            continue
-        # Extract awards from canonical confirmed results
-        confirmed_info = played_map.get(eid)
-        prepared_awards = None
-        winner_pid = None
-        if confirmed_info is not None:
-            prepared_awards = confirmed_info.get("prepared_awards")
-            winner_pid = confirmed_info.get("winner_player_id")
-            if prepared_awards is None and isinstance(confirmed_info.get("result"), dict):
-                prepared_awards = confirmed_info["result"].get("prepared_awards")
-                winner_pid = confirmed_info["result"].get("winner_player_id")
-        if prepared_awards:
-            awards = tuple(
-                TournamentPlayerPointAwardAuthority.model_validate_json(json.dumps(a))
-                for a in prepared_awards
-            )
-            for award in awards:
-                race_results.append(
-                    WorldTourFinalsRaceResult(
-                        run_id=rt.run_id,
-                        branch_id=rt.branch_id,
-                        event_id=eid,
-                        edition_id=eid,
-                        completed_week=RankingWeek(season_index=target_season_index, week=term_week),
-                        player_id=award.player_id,
-                        race_points=award.race_points_awarded,
-                        source_award_fingerprint=award.award_fingerprint,
-                    )
-                )
-        else:
-            # Fallback: read published ranking contributions directly from runtime
-            contributions = rt.ranking_results(rt.state, rt.cp, life.week, clock)
-            for row in contributions:
-                if row.edition_id == eid and row.completed_week.season_index == target_season_index:
-                    race_results.append(
-                        WorldTourFinalsRaceResult(
-                            run_id=rt.run_id,
-                            branch_id=rt.branch_id,
-                            event_id=eid,
-                            edition_id=eid,
-                            completed_week=RankingWeek(season_index=target_season_index, week=term_week),
-                            player_id=row.player_id,
-                            race_points=row.points,
-                            source_award_fingerprint=canonical_hash([eid, row.player_id, row.points]),
-                        )
-                    )
-
-        if eid in plan.direct_entry_event_ids:
-            if winner_pid is None:
-                # Resolve champion from the terminal match of the confirmed edition
-                plan_obj = authority.canonical_binding.plan(authority.draw)
-                champ_match = rt.match_detail(plan_obj.topology.terminal_group_id)
-                if champ_match is None:
-                    raise ValueError(f"Missing terminal match for direct-entry event {eid}")
-                winner_pid = champ_match.result.winner_player_id
-            comp_week = RankingWeek(season_index=target_season_index, week=term_week)
-            pub_week = RankingWeek(season_index=target_season_index, week=term_week + 1)
-            res_fp = authority.tournament_fingerprint or canonical_hash([eid, winner_pid, "result"])
-            canon_result = SimpleNamespace(
+        profile = build_fax_v03_point_profile(design=design, event_id=eid)
+        authority, awards = _checked_race_awards(
+            rt, eid, played_map[eid], contributions, term_week, target_season_index,
+            categories[eid], {**dict(profile.main_points), **dict(profile.qualification_points)},
+        )
+        spec = owned_specs[eid]
+        binding = authority.canonical_binding
+        if (binding.source_event != spec.source_event()
+                or binding.calendar_projection_fingerprint != spec.fingerprint
+                or binding.schedule != spec.schedule()):
+            raise ValueError(f"Finals source differs from the owned Edition {eid}")
+        for award in awards:
+            race_results.append(WorldTourFinalsRaceResult(
                 run_id=rt.run_id,
                 branch_id=rt.branch_id,
                 event_id=eid,
-                completed_week=comp_week,
-                fingerprint=res_fp,
-                champion_player_id=winner_pid,
+                edition_id=eid,
+                completed_week=RankingWeek(season_index=target_season_index, week=term_week),
+                player_id=award.player_id,
+                race_points=award.race_points_awarded,
+                source_award_fingerprint=award.award_fingerprint,
+            ))
+
+        if eid in plan.direct_entry_event_ids:
+            _, winner_pid = verified_winner(rt, eid, played_map[eid])
+            comp_week = RankingWeek(season_index=target_season_index, week=term_week)
+            pub_week = RankingWeek(season_index=target_season_index, week=term_week + 1)
+            res_fp = authority.tournament_fingerprint
+            # This adapter is an experimental proposal, not a persisted Finals authority.
+            canon_result = SimpleNamespace(
+                run_id=rt.run_id, branch_id=rt.branch_id, event_id=eid,
+                completed_week=comp_week, fingerprint=res_fp, champion_player_id=winner_pid,
             )
-            direct_sources.append(
-                SimpleNamespace(
-                    binding=SimpleNamespace(
-                        run_id=rt.run_id,
-                        branch_id=rt.branch_id,
-                        event_id=eid,
-                        completed_week=comp_week,
-                        first_publication_week=pub_week,
-                        expected_result_fingerprint=res_fp,
-                    ),
-                    canonical_result=canon_result,
-                )
-            )
+            direct_sources.append(SimpleNamespace(
+                binding=SimpleNamespace(
+                    run_id=rt.run_id, branch_id=rt.branch_id, event_id=eid,
+                    completed_week=comp_week, first_publication_week=pub_week,
+                    expected_result_fingerprint=res_fp,
+                ),
+                canonical_result=canon_result,
+            ))
+    if contributions:
+        raise ValueError("Unexpected published contributions in Finals Race")
 
     race_snapshot = calculate_world_tour_finals_race(
         WorldTourFinalsRaceInput(
@@ -556,28 +577,12 @@ def execute_fax_v03_finals_from_runtime(
         for pos in initial.group_positions
     )
 
-    tie_decisions: list[TournamentGroupTieResolutionDecision] = []
-    while True:
-        try:
-            advancement = initial.advance_from_group_results(
-                results=group_results,
-                command_id=f"{command_id}-advance",
-                admin_decisions=tuple(tie_decisions),
-            )
-            break
-        except TournamentGroupStandingsUnresolvedTie as exc:
-            # Deterministic Race-order tie-break fallback, explicitly recorded.
-            race_rank = {p.player_id: p.race_rank for p in selection.participants}
-            ordered = tuple(sorted(exc.case.tied_player_ids, key=lambda pid: race_rank.get(pid, 999)))
-            tie_decisions.append(
-                TournamentGroupTieResolutionDecision(
-                    group_index=exc.case.group_index,
-                    tied_player_ids=exc.case.tied_player_ids,
-                    ordered_player_ids=ordered,
-                    operator_label="FAX v0.3 Finals deterministic tie-break",
-                    audit_reason="Unresolved group tie ordered deterministically by Finals Race rank",
-                )
-            )
+    # Unresolved ties require a real operator decision under the reviewed rules.
+    advancement = initial.advance_from_group_results(
+        results=group_results,
+        command_id=f"{command_id}-advance",
+        admin_decisions=admin_decisions,
+    )
 
     ko_by_id = {m.match_id: m for m in advancement.bracket.matches}
     ko_results_by_id: dict[str, MatchResult] = {}
@@ -615,5 +620,5 @@ def execute_fax_v03_finals_from_runtime(
         ranking_awards=ranking_awards,
         champion_player_id=final_res.winner_player_id,
         finalist_player_id=final_res.loser_player_id,
-        tie_break_decisions_used=tuple(tie_decisions),
+        tie_break_decisions_used=admin_decisions,
     )

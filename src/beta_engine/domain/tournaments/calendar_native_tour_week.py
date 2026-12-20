@@ -190,6 +190,11 @@ _MAX_VERIFIED_EDITION_ENTRIES = 512
 
 
 def _edition_results_cached(authority, event, clock):
+    # The cross-week cache was introduced for canonical Q/Main results.
+    # Group and legacy Editions have additional played-owner and terminal
+    # publication rules; keep their original, complete validation path.
+    if authority.edition.schema_version != "calendar_tournament_edition.v4":
+        return published_edition_results(authority, event, clock)
     t_fp = authority.tournament_fingerprint
     e_fp = getattr(event, "fingerprint", None)
     if t_fp is None or e_fp is None:
@@ -200,6 +205,7 @@ def _edition_results_cached(authority, event, clock):
         authority.edition.week.ordinal,
         t_fp,
         authority.execution_fingerprint,
+        authority.played_saved_head,
         getattr(binding, "saved_revision_id", None) if binding is not None else None,
         e_fp,
         clock.weeks_per_year,

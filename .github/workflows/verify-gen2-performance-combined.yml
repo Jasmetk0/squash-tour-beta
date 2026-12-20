@@ -1,0 +1,129 @@
+name: Verify combined Gen II performance and overlap window
+on:
+  push:
+    branches:
+      - verify/gen2-performance-combined-20261220
+permissions:
+  contents: read
+env:
+  G2_L5: '1'
+  G2_INCR: '1'
+  G2_SHARE: '1'
+  G2_K27: '1'
+  G2_SERIAL_RESULT_BYTES: '1'
+  SQUASH_GEN2_SLOT_WORKERS: '1'
+  PYTHONHASHSEED: '0'
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - run: PYTHONPATH=src:. GITHUB_EVENT_NAME=gen2_finals_reservation python -m pytest -vv --maxfail=1 tests/domain/test_calendar_native_competition.py tests/experiment_gen2/test_batched_edition_history.py tests/experiment_gen2/test_native_finals_reservation.py tests/experiment_gen2/test_l5_streaming_decode.py tests/experiment_gen2/test_replay_cache_retention.py tests/tools/test_bench_fax_v03_saved_counts.py tests/tools/test_bench_fax_v03_native_runner.py
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - run: env -u G2_L5 -u G2_K27 -u G2_INCR -u G2_SHARE -u G2_SERIAL_RESULT_BYTES PYTHONPATH=src:. GITHUB_EVENT_NAME=gen2_finals_reservation python -m pytest -vv --maxfail=1 tests/api/test_l5_replay_cache_eviction.py
+  pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - run: |
+          set -euo pipefail
+          git fetch --depth=1 origin 5ce0553069231052592beb9b186bde518f5f2e88
+          git worktree add --detach "$RUNNER_TEMP/base" 5ce0553069231052592beb9b186bde518f5f2e88
+          probe="$PWD/.github/verification/combined_native_pair.py"
+          root="$PWD"
+          for label in base candidate; do
+            code="$root"
+            if [ "$label" = base ]; then code="$RUNNER_TEMP/base"; fi
+            (cd "$code" && PYTHONPATH="$code/src:$code" GITHUB_EVENT_NAME=gen2_finals_reservation python "$probe" "$RUNNER_TEMP/$label.json")
+          done
+          python - "$RUNNER_TEMP" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          a = json.loads((root / "base.json").read_text())
+          b = json.loads((root / "candidate.json").read_text())
+          for key in ("saved_state_digest", "final_head_id", "final_head_root", "ranking",
+                      "sporting_counts", "finals_reservations", "restore_identity"):
+              assert a[key] == b[key], key
+          print("IDENTICAL: combined Saved ID/root/digest, ranking, results, Finals and Restore")
+          print("Small career wall/peak baseline/candidate:", a["totals"]["total_wall_s"], b["totals"]["total_wall_s"],
+                a["totals"]["peak_rss_mb"], b["totals"]["peak_rss_mb"])
+          PY
+  overlap:
+    needs: [contracts, api, pair]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - name: Materialize exact common base
+        run: |
+          git fetch --depth=1 origin 5ce0553069231052592beb9b186bde518f5f2e88
+          git worktree add --detach "$RUNNER_TEMP/base" 5ce0553069231052592beb9b186bde518f5f2e88
+      - name: Generate one shared 1040-player S1 W8 cutoff
+        run: |
+          set -euo pipefail
+          code="$RUNNER_TEMP/base"
+          cd "$code"
+          PYTHONPATH="$code/src:$code" python tools/bench_fax_v03_full_season.py --players 1040 --seed 2030001 --planned-seasons 2 --target-ordinal 68 --no-reopen-check --db "$RUNNER_TEMP/cutoff.sqlite" --json-out "$RUNNER_TEMP/cutoff.json"
+          test ! -s "$RUNNER_TEMP/cutoff.sqlite-wal"
+          cd "$RUNNER_TEMP"
+          sha256sum cutoff.sqlite cutoff.meta.json > cutoff.sha256
+      - name: ABBA from same immutable W8 to W18 overlapping Edition window
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          for label in a1 b1 b2 a2; do
+            code="$root"
+            if [ "${label:0:1}" = a ]; then code="$RUNNER_TEMP/base"; fi
+            mkdir "$RUNNER_TEMP/$label"
+            cp "$RUNNER_TEMP/cutoff.sqlite" "$RUNNER_TEMP/$label/run.sqlite"
+            cp "$RUNNER_TEMP/cutoff.meta.json" "$RUNNER_TEMP/$label/run.meta.json"
+            (cd "$code" && PYTHONPATH="$code/src:$code" python tools/bench_fax_v03_full_season.py --players 1040 --seed 2030001 --planned-seasons 2 --target-ordinal 78 --no-reopen-check --db "$RUNNER_TEMP/$label/run.sqlite" --json-out "$RUNNER_TEMP/$label.json")
+            test ! -s "$RUNNER_TEMP/$label/run.sqlite-wal"
+            if [ "$label" = a1 ]; then
+              cp "$RUNNER_TEMP/$label/run.sqlite" "$RUNNER_TEMP/end.sqlite"
+              cp "$RUNNER_TEMP/$label/run.meta.json" "$RUNNER_TEMP/end.meta.json"
+            fi
+            rm -r "$RUNNER_TEMP/$label"
+            (cd "$RUNNER_TEMP" && sha256sum -c cutoff.sha256)
+          done
+          (cd "$RUNNER_TEMP" && sha256sum end.sqlite end.meta.json > end.sha256)
+      - name: ABBA cold opening same heavy active-window W18 database
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          for label in a1 b1 b2 a2; do
+            code="$root"
+            if [ "${label:0:1}" = a ]; then code="$RUNNER_TEMP/base"; fi
+            mkdir "$RUNNER_TEMP/open-$label"
+            cp "$RUNNER_TEMP/end.sqlite" "$RUNNER_TEMP/open-$label/run.sqlite"
+            cp "$RUNNER_TEMP/end.meta.json" "$RUNNER_TEMP/open-$label/run.meta.json"
+            (cd "$code" && PYTHONPATH="$code/src:$code" python "$root/.github/verification/combined_open.py" "$RUNNER_TEMP/open-$label/run.sqlite" "$RUNNER_TEMP/open-$label.json")
+            rm -r "$RUNNER_TEMP/open-$label"
+            (cd "$RUNNER_TEMP" && sha256sum -c end.sha256)
+          done
+      - name: Enforce exact results and publish aggregate observations
+        run: python .github/verification/combined_overlap_summary.py "$RUNNER_TEMP"

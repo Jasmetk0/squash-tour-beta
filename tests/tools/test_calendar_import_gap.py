@@ -180,15 +180,26 @@ def test_saved_calendar_still_reports_illicit_outside_target_event(actual_saved_
     assert observed["outside_target"] == ["probe-w58"]
 
 
-@pytest.mark.parametrize("actual_saved_shape", ["exclude_week58"], indirect=True)
 @pytest.mark.parametrize("damage", ["missing-content", "missing-component", "empty-component",
                                    "missing-state", "bad-state-schema", "foreign-state"])
 def test_rehashed_malformed_saved_component_cannot_be_read_as_no_violation(actual_saved_shape, damage):
-    case, _, original, _ = actual_saved_shape
-    assert case == "exclude_week58"
+    case, before, original, _ = actual_saved_shape
     snapshot = deepcopy(original)
     row = snapshot["saved_rows"][-1]
     payload = json.loads(row["payload_json"])
+    if case == "full_unresolved":
+        # The real rejected import leaves the initial Saved root untouched.
+        # Exercise tampering on a detached forensic copy, not a fictional
+        # successful import or a second write to the source database.
+        assert original == before
+        assert "run_package_state" not in payload["content"]
+        state = RunPackageState(run_id=SCOPE[0], branch_id=SCOPE[1])
+        payload["content"]["run_package_state"] = {
+            "fingerprint": state.fingerprint, "state": state.model_dump(mode="json"),
+        }
+    else:
+        assert case == "exclude_week58"
+        assert "run_package_state" in payload["content"]
     if damage == "missing-content":
         payload.pop("content")
     elif damage == "missing-component":
@@ -203,9 +214,12 @@ def test_rehashed_malformed_saved_component_cannot_be_read_as_no_violation(actua
             component["state"]["schema_version"] = 999
         else:
             component["state"]["branch_id"] = "other-branch"
+            component["fingerprint"] = RunPackageState.model_validate(component["state"]).fingerprint
     reseal(row, payload)
     with pytest.raises((ValueError, KeyError, TypeError)):
         saved_calendar(snapshot, SCOPE)
+    if case == "full_unresolved":
+        assert original == before  # the original Saved witness remains unmodified
 
 
 @pytest.mark.parametrize("damage", ["foreign-row", "bad-hash", "invalid-json", "missing-column"])

@@ -101,3 +101,37 @@ def test_dirty_draft_cannot_be_audited_as_closed(saved, tmp_path):
     result = _run(saved, path=path)
     assert result.returncode == 2 and "without drafts" in result.stderr
     assert before == _digest(path)
+
+
+def test_restored_native_saved_preserves_reviewed_checkpoint(tmp_path):
+    """The reference career was rewound; audit the Restore head, not its target."""
+    path = tmp_path / "restored.sqlite"
+    career = NativeScenario().create(path)
+    with career.serve() as tour:
+        tour.step("transition", "advance-to-w2")
+        target = tour.save()
+        target_head = target["saved_head_revision_id"]
+        tour.step("transition", "advance-to-w3")
+        later = tour.save()
+        assert later["saved_head_revision_id"] != target_head
+        receipt = tour.restore(target_head)
+        restored = tour.view()
+        assert restored["saved_head_revision_id"] == receipt["saved_revision"]["revision_id"]
+        assert restored["checkpoint_fingerprint"] == target["checkpoint_fingerprint"]
+    with closing(sqlite3.connect(path)) as db:
+        head, root = db.execute(
+            "SELECT head_revision_id, head_root FROM l5_branches WHERE branch_id=?",
+            (career.source,),
+        ).fetchone()
+        db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+    assert head == restored["saved_head_revision_id"] != target_head
+    before = _digest(path)
+    result = _run((path, career.run, career.source, head, root), extra=("--replay",))
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["authenticated_revisions"] == 4
+    assert report["checkpoint"]["fingerprint"] == target["checkpoint_fingerprint"]
+    assert report["sporting_replay"]["revisions"] == 3
+    assert report["sporting_replay"]["steps"] == 2
+    assert report["head"] == head
+    assert _digest(path) == before

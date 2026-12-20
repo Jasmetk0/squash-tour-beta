@@ -143,6 +143,16 @@ FP_DOMAIN = {"tour": "g2.l5.fp.tour.v1", "cp": "g2.l5.fp.checkpoint.v1"}
 CHECK = os.environ.get("G2_L5_CHECK") == "1"
 TERMINAL = "calendar_terminal_edition_result.v1"
 _L5_PLANS = {}
+# Match encodings duplicate detailed sporting objects. Bound the retained
+# encoded bytes in the long-lived L5 scope as well as the production entry cap.
+MAX_L5_RESULT_MATCH_CACHE_BYTES = 128 * 1024 * 1024
+
+
+def _trim_result_match_cache(memo):
+    total = sum(len(encoded) for _, encoded in memo.values())
+    while total > MAX_L5_RESULT_MATCH_CACHE_BYTES:
+        _, encoded = memo.pop(next(iter(memo)))
+        total -= len(encoded)
 
 
 def enabled():
@@ -468,19 +478,24 @@ class L5Runtime(L2Runtime):
                         or acc_fold(part["closed_acc"], part["window"]) != part["acc"]):
                     raise G2IntegrityError(f"{seq_name}: window does not extend its closed accumulator")
                 windows[seq_name] = part
-        wanted = [d for part in windows.values() for d in part["window"]]
-        wanted += [manifests[TOUR_KEY]["root_tour"], manifests[CP_KEY]["root_cp"]]
-        blobs = store.get_blobs(wanted)
+        # Authenticate and parse each window in bounded batches rather than
+        # holding all inflated JSON alongside the reconstructed models.
         self.windows = {}
-        cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"], blobs)
-        state = self._decode_tour(manifests[TOUR_KEY], {f: windows[f"tour.{f}"] for f in TOUR_SEQS}, blobs)
-        life = self._decode_list(windows["lifecycle.states"], blobs, "lifecycle.states")
-        health = self._decode_list(windows["health.states"], blobs, "health.states")
+        cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"])
+        state = self._decode_tour(manifests[TOUR_KEY], {f: windows[f"tour.{f}"] for f in TOUR_SEQS})
+        life, life_docs = self._decode_list(windows["lifecycle.states"], "lifecycle.states")
+        health, health_docs = self._decode_list(windows["health.states"], "health.states")
+        # Preserve the old reader's physical integrity coverage even for
+        # extra manifest sequences not consumed by the ordinary projections.
+        for name, part in windows.items():
+            if name not in self.windows:
+                for _ in store.iter_blobs(part["window"]):
+                    pass
         self.payload = payload
         payload["content"][LIFECYCLE_KEY] = {"fingerprint": comps[LIFECYCLE_KEY],
-                                             "states": [json.loads(blobs[d]) for d in windows["lifecycle.states"]["window"]]}
+                                             "states": life_docs}
         payload["content"][HEALTH_KEY] = {"fingerprint": comps[HEALTH_KEY],
-                                          "states": [json.loads(blobs[d]) for d in windows["health.states"]["window"]]}
+                                          "states": health_docs}
         self.clock = RunCalendar.from_metadata(payload["run"]["run_calendar"])
         self.world = load_saved_initial_world(payload, run_id=self.run_id, branch_id=self.branch_id)
         self.evidence = _parse_saved_calendar_match_evidence(payload, run_id=self.run_id, branch_id=self.branch_id)
@@ -575,16 +590,15 @@ class L5Runtime(L2Runtime):
             return model.model_validate_json(text)
         return TypeAdapter(model).validate_json(text)
 
-    def _decode_cp(self, manifest, part, blobs):
+    def _decode_cp(self, manifest, part):
         from beta_engine.domain.tournaments.calendar_global_slots import (
             GlobalCompetitionCheckpoint,
         )
 
         cls = GlobalCompetitionCheckpoint
-        root = self._strict(blobs[manifest["root_cp"]], cls.model_fields["competition_root"].annotation)
+        root = self._strict(self.store.get_blob(manifest["root_cp"]), cls.model_fields["competition_root"].annotation)
         events = []
-        for digest in part["window"]:
-            text = blobs[digest]
+        for digest, text in self.store.iter_blobs(part["window"]):
             event = history_lookup.decode_checkpoint_event(text, _event_model)
             self._remember(event, digest)
             events.append(event)
@@ -597,7 +611,7 @@ class L5Runtime(L2Runtime):
         self.windows["cp.events"] = Window(part["base"], part["closed_acc"], events, part["window"])
         return cp
 
-    def _decode_tour(self, manifest, parts, blobs):
+    def _decode_tour(self, manifest, parts):
         from pydantic import TypeAdapter
 
         from beta_engine.domain.tournaments.calendar_global_slots import GlobalTourState
@@ -607,14 +621,14 @@ class L5Runtime(L2Runtime):
         values = {}
         for name, value in manifest["frame"].items():
             values[name] = TypeAdapter(fields[name].annotation).validate_json(u_text(value))
-        root = self._strict(blobs[manifest["root_tour"]], fields["competition_root_tour"].annotation)
+        root = self._strict(self.store.get_blob(manifest["root_tour"]), fields["competition_root_tour"].annotation)
         self._remember(root, manifest["root_tour"])
         values["competition_root_tour"] = root
         for f in TOUR_SEQS:
             element_type = fields[f].annotation.__args__[0]
             objs = []
-            for digest in parts[f]["window"]:
-                obj = self._strict(blobs[digest], element_type)
+            for digest, text in self.store.iter_blobs(parts[f]["window"]):
+                obj = self._strict(text, element_type)
                 self._remember(obj, digest)
                 objs.append(obj)
             values[f] = tuple(objs)
@@ -624,19 +638,22 @@ class L5Runtime(L2Runtime):
             raise G2IntegrityError(f"Tour frame lacks {sorted(missing)}")
         return cls.model_construct(**values)
 
-    def _decode_list(self, part, blobs, seq_name):
+    def _decode_list(self, part, seq_name):
         from beta_engine.domain.players.saved_week_state import (
             _parse_health_json, _parse_lifecycle_json,
         )
 
         parse = _parse_lifecycle_json if seq_name == "lifecycle.states" else _parse_health_json
-        objs = []
-        for digest in part["window"]:
-            obj = parse(blobs[digest])
+        objs, documents = [], []
+        for digest, text in self.store.iter_blobs(part["window"]):
+            obj = parse(text)
             self._remember(obj, digest)
             objs.append(obj)
+            # The mirror consumes the original JSON document, not a model dump
+            # that might normalize optional/default fields.
+            documents.append(json.loads(text))
         self.windows[seq_name] = Window(part["base"], part["closed_acc"], objs, part["window"])
-        return objs
+        return objs, documents
 
     # ================================================================ digests / fingerprints
     def _remember(self, obj, digest):
@@ -820,6 +837,17 @@ class L5Runtime(L2Runtime):
 
             stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "played_continuations",
                                                   property(l5_played)))
+
+            def l5_played_count(checkpoint):
+                # K-25: the materialized window does not contain closed
+                # matches, but the next sequence must include their count.
+                # Call the unpatched window projection so nested scopes do
+                # not add the closed summary twice.
+                return (checkpoint._window_played_continuation_count()
+                        + runtime.summary.get("closed_played", 0))
+
+            stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "played_continuation_count",
+                                                  property(l5_played_count)))
             stack.enter_context(mock.patch.object(GlobalTourState, "fingerprint",
                                                   property(lambda s: runtime.tour_fingerprint_of(s))))
             stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "fingerprint",
@@ -1455,7 +1483,9 @@ class L5Runtime(L2Runtime):
         match objects (and so their whole rally/stamina detail): at 1,040 players
         that is gigabytes of closed history. Entries survive only while some other
         object still references the match (CPython reference count: the memo
-        tuple and the call argument are the only other holders)."""
+        tuple and the call argument are the only other holders). Also cap the
+        retained canonical bytes of still-live matches; eviction only removes
+        computed encodings, never sporting evidence or authenticated state."""
         import sys
 
         super()._prune_scope()
@@ -1465,6 +1495,7 @@ class L5Runtime(L2Runtime):
         if memo:
             for key in [k for k, (item, _) in memo.items() if sys.getrefcount(item) <= 3]:
                 del memo[key]
+            _trim_result_match_cache(memo)
 
     def _prune_digests(self):
         live = {}
@@ -2016,6 +2047,12 @@ class L5Runtime(L2Runtime):
             if authority.edition.edition_id == edition_id:
                 return authority
         return None
+
+    def iter_history_editions(self, edition_ids):
+        """Read a set of exact Edition authorities with one bounded archive traversal."""
+        from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
+
+        return history_lookup.iter_editions(self, edition_ids, CalendarEditionAuthority)
 
     def ranking_at(self, ordinal):
         """Official ranking published for a week ordinal (window or closed segments)."""

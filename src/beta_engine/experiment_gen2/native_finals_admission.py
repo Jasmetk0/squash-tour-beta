@@ -99,10 +99,10 @@ def _cutoff(rt, spec, *, historical=False):
     return players, official, transitions[0]
 
 
-def _awards(rt, source, terminal, contributions):
+def _awards(rt, source, terminal, contributions, authority):
     eid = source.edition_id
-    authority = rt.history_edition(eid)
-    if authority is None or not authority.result_confirmed or not authority.canonical_binding or authority.draw is None:
+    if (authority is None or authority.edition.edition_id != eid or not authority.result_confirmed
+            or not authority.canonical_binding or authority.draw is None):
         raise ValueError(f"Finals source lacks confirmed canonical Edition: {eid}")
     binding = authority.canonical_binding
     if (
@@ -152,21 +152,31 @@ def build(rt, pilot, *, command_id, source_saved_head, historical=False, spec=No
     contributions = {(r.edition_id, r.player_id): r for r in published}
     if len(contributions) != len(published):
         raise ValueError("Duplicate published Finals contributions")
-    results = []
-    winners = []
-    for source in sources:
-        eid = source.edition_id
-        for award in _awards(rt, source, played[eid], contributions):
-            results.append(WorldTourFinalsRaceResult(
-                run_id=rt.run_id, branch_id=rt.branch_id, event_id=eid, edition_id=eid,
-                completed_week=RankingWeek(season_index=source.week.season_index, week=source.week.week),
-                player_id=award.player_id, race_points=award.race_points_awarded,
-                source_award_fingerprint=award.award_fingerprint,
-            ))
+    by_id = {source.edition_id: source for source in sources}
+    results_by_edition, winners_by_edition = {}, {}
+    # Archive order may differ from Race order. Stream the authority models,
+    # retaining only the much smaller projected awards and direct winners;
+    # reconstruct the previous canonical source order exactly afterwards.
+    for authority in rt.iter_history_editions(tuple(by_id)):
+        eid = authority.edition.edition_id
+        source = by_id[eid]
+        if eid in results_by_edition:
+            raise ValueError(f"Duplicate Finals source authority: {eid}")
+        results_by_edition[eid] = tuple(WorldTourFinalsRaceResult(
+            run_id=rt.run_id, branch_id=rt.branch_id, event_id=eid, edition_id=eid,
+            completed_week=RankingWeek(season_index=source.week.season_index, week=source.week.week),
+            player_id=award.player_id, race_points=award.race_points_awarded,
+            source_award_fingerprint=award.award_fingerprint,
+        ) for award in _awards(rt, source, played[eid], contributions, authority))
         if eid in spec.direct_entry_event_ids:
-            winners.append(winner(rt, eid, played[eid]))
+            winners_by_edition[eid] = winner(rt, eid, played[eid], authority=authority)
+    if set(results_by_edition) != required:
+        raise ValueError("Missing Finals source authorities")
     if contributions:
         raise ValueError("Unexpected published Finals contributions")
+    results = tuple(row for source in sources for row in results_by_edition[source.edition_id])
+    winners = tuple(winners_by_edition[source.edition_id] for source in sources
+                    if source.edition_id in winners_by_edition)
     common = dict(
         run_id=rt.run_id, branch_id=rt.branch_id, target_season_index=spec.cutoff_week.season_index,
         finals_event_id=spec.edition_id, calendar_content_fingerprint=pilot.fingerprint,

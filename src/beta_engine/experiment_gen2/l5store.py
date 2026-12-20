@@ -23,6 +23,7 @@ to be walked from the genesis to authenticate HEAD:
 from __future__ import annotations
 
 import hashlib
+from itertools import islice
 import json
 import lzma
 import os
@@ -302,6 +303,23 @@ class L5Store:
         if missing:
             raise G2IntegrityError(f"Blob {missing[0][:12]} is missing")
         return out
+
+    def iter_blobs(self, digests, *, batch_size=8):
+        """Yield authenticated text in request order, retaining one small batch.
+
+        Each batch uses the existing checked reader. Repeated digests retain
+        their sequence positions; no global inflated-text cache is needed.
+        A single large blob can still dominate memory, so this bounds the
+        number of simultaneously retained texts, not their absolute byte size.
+        """
+        if type(batch_size) is not int or not 1 <= batch_size <= 500:
+            raise ValueError("Blob batch size must be an integer from 1 to 500")
+        source = iter(digests)
+        while chunk := list(islice(source, batch_size)):
+            blobs = self.get_blobs(chunk)
+            for digest in chunk:
+                yield digest, blobs[digest]
+            del blobs
 
     def get_json(self, digest):
         return json.loads(self.get_blob(digest))

@@ -18,7 +18,10 @@ from beta_engine.domain.players.calendar_lifecycle import (
     CalendarTourLifecycleIdentity,
     CalendarTourLifecycleState,
 )
-from beta_engine.domain.players.calendar_native_competition import terminal_players
+from beta_engine.domain.players.calendar_native_competition import (
+    count_played_continuations,
+    terminal_players,
+)
 from beta_engine.domain.players.calendar_native_health_transition import (
     CalendarNativeHealthTransitionState,
 )
@@ -247,6 +250,15 @@ class ForkCompetitionView:
         return self.original.played_continuations + tuple(
             m for e in self.runtime.tournaments + self.events for m in e.matches
         ) + tuple(m for s in self.runtime.global_slots for m in s.accepted)
+
+    @property
+    def played_continuation_count(self):
+        return (
+            count_played_continuations(self.original, materialized=True)
+            + sum(len(event.matches) for event in self.runtime.tournaments)
+            + sum(len(event.matches) for event in self.events)
+            + sum(len(slot.accepted) for slot in self.runtime.global_slots)
+        )
 
     @property
     def week_events(self):

@@ -292,6 +292,7 @@ def test_l5_count_includes_closed_match_summary_and_restores_scope():
         GlobalSlot,
     )
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+    from beta_engine.domain.native_fork_runtime import ForkCompetitionView
 
     checkpoint = GlobalCompetitionCheckpoint.model_construct(
         competition_root=SimpleNamespace(played_continuations=()),
@@ -299,11 +300,20 @@ def test_l5_count_includes_closed_match_summary_and_restores_scope():
     )
     runtime = L5Runtime.__new__(L5Runtime)
     runtime.summary = {"closed_played": 5000}
+    fork = ForkCompetitionView(
+        SimpleNamespace(tournaments=(), global_slots=()), checkpoint
+    )
     assert count_played_continuations(checkpoint) == 2
     with runtime._l5_patches():
         assert count_played_continuations(checkpoint) == len(
             checkpoint.played_continuations
         ) == 5002
+        # The existing fork tuple concatenation observes only the physical
+        # window of this artificial L5 source, not the overridden tuple len.
+        assert count_played_continuations(fork) == len(
+            fork.played_continuations
+        ) == 2
         with runtime._l5_patches():
             assert count_played_continuations(checkpoint) == 5002
+            assert count_played_continuations(fork) == 2
     assert count_played_continuations(checkpoint) == 2

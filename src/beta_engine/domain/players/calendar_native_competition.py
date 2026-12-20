@@ -112,7 +112,7 @@ class CalendarNativeCompetitionCheckpoint(FrozenInput):
 
     @property
     def played_continuation_count(self):
-        return count_played_continuations(self.competition_root) + sum(
+        return count_played_continuations(self.competition_root, materialized=True) + sum(
             len(event.matches)
             for event in self.events
             if isinstance(event, CalendarFollowupKnockout)
@@ -153,16 +153,25 @@ class CalendarNativeCompetitionCheckpoint(FrozenInput):
         return self.source_checkpoint.bootstrap_policy
 
 
-def count_played_continuations(checkpoint):
-    """Count the same accepted evidence as played_continuations without flattening.
+def count_played_continuations(checkpoint, *, materialized=False):
+    """Count accepted evidence without flattening its history.
 
-    Historical checkpoint types without a count projection retain their existing
-    reader. The count is derived, never persisted or used as validation proof.
+    The logical L5 count includes closed records. A parent reader concatenating
+    a tuple of materialized records instead sees only the actual elements
+    (tuple concatenation discards ClosedPlayed's overridden length). Preserve
+    that distinct contract when counting an inherited tuple.
     """
+    if materialized:
+        window_count = getattr(checkpoint, "_window_played_continuation_count", None)
+        if window_count is not None:
+            return window_count()
     count = getattr(checkpoint, "played_continuation_count", None)
     if count is not None:
         return count
-    return len(checkpoint.played_continuations)
+    played = checkpoint.played_continuations
+    if materialized and isinstance(played, tuple):
+        return tuple.__len__(played)
+    return len(played)
 
 
 def competition_checkpoint(checkpoint):

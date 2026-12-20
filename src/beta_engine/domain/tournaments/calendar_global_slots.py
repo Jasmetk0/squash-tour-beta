@@ -998,7 +998,7 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
         return self._window_played_continuation_count()
 
     def _window_played_continuation_count(self):
-        return count_played_continuations(self.competition_root) + sum(
+        return count_played_continuations(self.competition_root, materialized=True) + sum(
             len(event.accepted) if isinstance(event, GlobalSlot) else len(event.matches)
             for event in self.events
             if not isinstance(event, CalendarNativeSportingWeek)

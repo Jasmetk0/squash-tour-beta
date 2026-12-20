@@ -254,7 +254,7 @@ class ForkCompetitionView:
     @property
     def played_continuation_count(self):
         return (
-            count_played_continuations(self.original)
+            count_played_continuations(self.original, materialized=True)
             + sum(len(event.matches) for event in self.runtime.tournaments)
             + sum(len(event.matches) for event in self.events)
             + sum(len(slot.accepted) for slot in self.runtime.global_slots)

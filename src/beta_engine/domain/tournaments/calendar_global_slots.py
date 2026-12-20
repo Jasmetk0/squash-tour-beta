@@ -1064,15 +1064,35 @@ def participants(ids, matches, index):
     return tuple(matches[i].result.winner_player_id for i in feeders)
 
 
-def _canonical_slot_result(authority, slots, owner):
+def _slots_by_edition(slots, edition_ids):
+    """Index complete frozen slots, without changing ledger order or ownership."""
+    if not edition_ids:
+        return {}
+    if len(edition_ids) == 1:
+        eid = next(iter(edition_ids))
+        relevant = tuple(
+            slot for slot in slots
+            if isinstance(slot, GlobalSlot)
+            and any(match.edition_id == eid for match in slot.scheduled)
+        )
+        return {eid: relevant} if relevant else {}
+    indexed = {}
+    for slot in slots:
+        if not isinstance(slot, GlobalSlot):
+            continue
+        # An Edition may own several scheduled matches in one shared slot.
+        # Keep each occurrence of that slot once, even if the ledger repeats
+        # it (the downstream validators must still reject repeated evidence).
+        present = {match.edition_id for match in slot.scheduled}
+        for eid in present & edition_ids:
+            indexed.setdefault(eid, []).append(slot)
+    return {eid: tuple(relevant) for eid, relevant in indexed.items()}
+
+
+def _canonical_slot_result(authority, relevant, owner):
     """Later Editions do not change this Edition's frozen slot ledger."""
     from beta_engine.domain.replay_scope import identity_values
 
-    eid = authority.edition.edition_id
-    relevant = tuple(
-        slot for slot in slots
-        if any(match.edition_id == eid for match in slot.scheduled)
-    )
     # Keep every selected slot, in order, even a repeated one. A new match
     # or reassignment must pass the canonical feeder validator again.
     return identity_values(
@@ -1096,12 +1116,17 @@ def completed_tournaments(events, *, owner=None, edition_ids=None):
         return scope["tournaments"][key][1]
     authorities = {a.edition.edition_id: a for e in slots for a in e.authorities}
     matches = {m.match_id: m for e in slots for m in e.accepted}
+    canonical_ids = {
+        eid for eid, a in authorities.items()
+        if (selected is None or eid in selected) and is_canonical_edition(a)
+    }
+    by_edition = _slots_by_edition(slots, canonical_ids)
     result = []
     for eid, a in sorted(authorities.items()):
         if selected is not None and eid not in selected:
             continue
         if is_canonical_edition(a):
-            event = _canonical_slot_result(a, slots, owner)
+            event = _canonical_slot_result(a, by_edition.get(eid, ()), owner)
             if event is not None:
                 result.append(event)
             continue
@@ -1214,13 +1239,15 @@ def next_schedule(state, checkpoint):
         )
     history = getattr(checkpoint, "history_global_slots", slots)
     accepted = group_resolved_matches(tuple(s for s in history if isinstance(s, GlobalSlot)))
+    eligible = tuple(a for a in state.editions if is_slot_edition(a) and not a.tournament_fingerprint)
+    cross_ids = {a.edition.edition_id for a in eligible if is_cross_week(a)}
+    by_edition = _slots_by_edition(history, cross_ids)
     due = []
-    for a in state.editions:
-        if not is_slot_edition(a) or a.tournament_fingerprint:
-            continue
+    for a in eligible:
         if is_cross_week(a):
+            relevant = by_edition.get(a.edition.edition_id, ())
             due.extend((slot, a, index, ids) for index, slot, ids in
-                       due_rounds_cross_week(a, history, current=state.week))
+                       due_rounds_cross_week(a, relevant, current=state.week))
             continue
         if a.edition.week.ordinal != state.week.ordinal:
             continue

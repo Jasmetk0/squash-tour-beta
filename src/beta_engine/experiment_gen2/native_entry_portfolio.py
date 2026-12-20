@@ -1107,6 +1107,20 @@ def verify_finals_reservation_presence(rt, pilot, chain, *, portfolio_fingerprin
             or frame["week"] != expected_week.model_dump(mode="json")):
         raise G2IntegrityError("Finals reservation Schedule has a foreign owner or week")
     verify_planned_finals(rt, pilot, authority, portfolio_fingerprint=portfolio_fingerprint)
+    verify_finals_publication(rt.state, pilot)
+
+
+def verify_finals_publication(state, pilot):
+    """Reuse the actual Saved common notice, retained while the Edition is open."""
+    from beta_engine.application.calendar_announcement_batch import CalendarAnnouncementBatch
+
+    spec = pilot.finals
+    ids = tuple(sorted((spec.edition_id, *(e.edition_id for e in pilot.editions
+                                           if e.announcement_week == spec.announcement_week))))
+    try:
+        CalendarAnnouncementBatch(spec.announcement_week, ids).public_ids(state, as_of=state.week)
+    except ValueError as exc:
+        raise G2IntegrityError("Finals reservation lacks its exact common Saved announcement") from exc
 
 
 def verify_planned_finals(rt, pilot, authority, *, portfolio_fingerprint=None):

@@ -125,3 +125,14 @@ def test_cutoff_cannot_precede_owned_ranking_publications():
             entity["payload"]["cutoff_week"]["week"] = 8
     with pytest.raises(ValueError, match="Race categories"):
         read(CanonicalPackageDocument.model_validate(raw), clock)
+
+
+def test_publication_cannot_be_inferred_from_a_planned_reservation():
+    clock = RunCalendar(52, 1, 2030, 2)
+    pilot = read(synthetic_document(clock), clock)
+    state = SimpleNamespace(week=RunWeekPosition(calendar=clock, season_index=0, week=1),
+                            transitions=(), rankings=())
+    native_entry_portfolio.verify_finals_publication(state, pilot)
+    state.week = pilot.finals.announcement_week
+    with pytest.raises(G2IntegrityError, match="exact common Saved announcement"):
+        native_entry_portfolio.verify_finals_publication(state, pilot)

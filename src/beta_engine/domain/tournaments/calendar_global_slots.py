@@ -77,6 +77,7 @@ from beta_engine.domain.tournaments.calendar_tour import (
 
 from beta_engine.domain.tournaments.calendar_groups import (
     NativeGroupTieDecision, completed_group_result, group_plan, group_decisions,
+    group_day_slot, group_knockout_slot,
     TournamentGroupStandingsUnresolvedTie,
 )
 from beta_engine.domain.matches.formats import EffectiveMatchFormatSnapshot, MatchFormat
@@ -584,6 +585,28 @@ def _slot_feeders(authority):
     )
 
 
+def _group_knockout_match_position(authority, index):
+    """The same canonical round/offset used by the group's knockout match IDs."""
+    offset = index - len(authority.draw.schedule.matches)
+    config = authority.edition.group_configuration.groups
+    count = config.group_count * config.advancing_per_group
+    if offset < 0 or offset >= count - 1:
+        raise ValueError("Group slot match index is outside its configured bracket")
+    round_number = 1
+    while offset >= count // (2 ** round_number):
+        offset -= count // (2 ** round_number)
+        round_number += 1
+    return round_number, offset
+
+
+def _group_slot_for_index(authority, index):
+    schedule = authority.draw.schedule
+    if index < len(schedule.matches):
+        return group_day_slot(authority.edition, schedule.matches[index].match_day_ordinal)
+    round_number, _ = _group_knockout_match_position(authority, index)
+    return group_knockout_slot(authority.edition, schedule.match_day_count, round_number)
+
+
 def slot_match_id(authority, index):
     if is_canonical_edition(authority):
         return _slot_feeders(authority).topology.plans[index].match_id
@@ -593,14 +616,7 @@ def slot_match_id(authority, index):
         schedule = authority.draw.schedule
         if index < len(schedule.matches):
             return schedule.matches[index].match_id
-        offset = index - len(schedule.matches)
-        count = authority.edition.group_configuration.groups.group_count * authority.edition.group_configuration.groups.advancing_per_group
-        if offset < 0 or offset >= count - 1:
-            raise ValueError("Group slot match index is outside its configured bracket")
-        round_number = 1
-        while offset >= count // (2 ** round_number):
-            offset -= count // (2 ** round_number)
-            round_number += 1
+        round_number, offset = _group_knockout_match_position(authority, index)
         suffix = f"first:M{offset + 1}" if round_number == 1 else f"R{round_number}:M{offset + 1}"
         return f"{authority.edition.edition_id}:hybrid:knockout:{suffix}"
     return f"{authority.edition.edition_id}:{bracket(authority)[index]}"
@@ -741,6 +757,16 @@ class GlobalSlot(FrozenInput):
         for item in self.scheduled:
             authority = next((a for a in self.authorities if a.edition.edition_id == item.edition_id), None)
             canonical = authority is not None and is_canonical_edition(authority)
+            if authority is not None and authority.edition.group_slot_schedule is not None:
+                if (
+                    not isinstance(item, FrozenGroupSlotMatch)
+                    or authority.draw is None
+                    or self.week.ordinal != authority.edition.week.ordinal
+                    or self.number != _group_slot_for_index(authority, item.index)
+                    or item.match_id != slot_match_id(authority, item.index)
+                    or item.seed != match_seed(authority, item.match_id)
+                ):
+                    raise ValueError("Explicit group frozen match differs from its scheduled slot")
             if canonical != isinstance(item, FrozenCanonicalSlotMatch):
                 raise ValueError("Canonical Edition requires its explicitly versioned frozen match type")
             if canonical:
@@ -1176,7 +1202,9 @@ def next_schedule(state, checkpoint):
         if a.edition.week.ordinal != state.week.ordinal:
             continue
         if not a.draw:
-            due.append((a.edition.start_slot + 3, a, 0, ()))
+            number = (group_day_slot(a.edition, 1) if is_group_edition(a)
+                      else a.edition.start_slot + 3)
+            due.append((number, a, 0, ()))
             continue
         try:
             plan = edition_plan(a, accepted, history)
@@ -1185,7 +1213,7 @@ def next_schedule(state, checkpoint):
             # then resume from a later sporting snapshot after Admin resolves it.
             if a.edition.group_configuration.format_kind == "groups_knockout":
                 schedule = a.draw.schedule
-                due.append((a.edition.start_slot + 3 + schedule.match_day_count,
+                due.append((group_knockout_slot(a.edition, schedule.match_day_count, 1),
                             a, len(schedule.matches), ()))
             continue
         missing = [(i, item) for i, item in enumerate(plan) if item[0] not in accepted]

@@ -64,7 +64,9 @@ def ranking_week(week):
     return CalendarRankingWeek(season_index=week.season_index, week=week.week)
 
 
-from beta_engine.domain.tournaments.calendar_groups import NativeGroupConfiguration, NativeGroupDraw, build_group_draw, knockout_stages
+from beta_engine.domain.tournaments.calendar_groups import (
+    NativeGroupConfiguration, NativeGroupDraw, NativeGroupSlotSchedule, build_group_draw, knockout_stages,
+)
 
 
 class CalendarTourEdition(FrozenInput):
@@ -83,6 +85,9 @@ class CalendarTourEdition(FrozenInput):
     point_table: dict[str, int]
     validity_weeks: int = Field(ge=1)
     group_configuration: NativeGroupConfiguration | None = Field(default=None, exclude_if=lambda v: v is None)
+    # Optional explicit schedule of same-week native group Editions. Historical
+    # payloads and fingerprints retain exactly their original absent-field shape.
+    group_slot_schedule: NativeGroupSlotSchedule | None = Field(default=None, exclude_if=lambda v: v is None)
     # Master v87 home opportunity input; omitted when absent so earlier Editions
     # keep their exact bytes.
     host_country_code: str | None = Field(
@@ -122,6 +127,8 @@ class CalendarTourEdition(FrozenInput):
             config = self.group_configuration
             if config is None or config.groups.participant_capacity != self.main_entrant_count:
                 raise ValueError("Group Edition requires its exact equal-group capacity")
+            if self.group_slot_schedule is not None:
+                self.group_slot_schedule.validate_configuration(config)
             if config.rules.effective_from_season_index > self.week.season_index:
                 raise ValueError("Group rules are not yet effective")
             count = config.groups.group_count * config.groups.advancing_per_group
@@ -129,7 +136,7 @@ class CalendarTourEdition(FrozenInput):
             if not self.ranked and config.played_group_win_points:
                 raise ValueError("Unranked group Edition cannot grant ranking rewards")
         else:
-            if self.group_configuration is not None:
+            if self.group_configuration is not None or self.group_slot_schedule is not None:
                 raise ValueError("Historical knockout Edition cannot carry group configuration")
             stages = required_stages(self.capacity.main_draw_size)
         if self.ranked and self.schema_version == "calendar_tournament_edition.v4":
@@ -490,6 +497,21 @@ class CalendarTourState(FrozenInput):
     pre_tour_turn_pro: CalendarPreTourTurnPro | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
+
+    @model_validator(mode="after")
+    def validate_explicit_group_weeks(self):
+        # The sequential v1 executor uses implicit operation offsets, not the
+        # shared slot chronology. Do not mix it with newly explicit schedules.
+        explicit_group_weeks = {
+            a.edition.week.ordinal for a in self.editions if a.edition.group_slot_schedule is not None
+        }
+        if explicit_group_weeks and any(
+            a.edition.schema_version == "calendar_tournament_edition.v1"
+            and a.edition.week.ordinal in explicit_group_weeks
+            for a in self.editions
+        ):
+            raise ValueError("Explicit group schedule cannot share a week with the legacy sequential executor")
+        return self
 
     @model_validator(mode="after")
     def validate_state(self):

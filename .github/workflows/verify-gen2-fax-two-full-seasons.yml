@@ -1,0 +1,38 @@
+name: Verify two full native FAX seasons and historical Restore
+on:
+  push:
+    branches:
+      - verify/gen2-fax-two-full-seasons-20261220
+permissions:
+  contents: read
+env:
+  G2_L5: '1'
+  G2_INCR: '1'
+  G2_SHARE: '1'
+  G2_K27: '1'
+  G2_SERIAL_RESULT_BYTES: '1'
+jobs:
+  full-career:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: First full 1040-player sporting season and Saved transition
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/fax-two-season"
+          PYTHONPATH=src:. PYTHONHASHSEED=0 SQUASH_GEN2_SLOT_WORKERS=1 python .github/verification/fax_two_full_seasons.py "$RUNNER_TEMP/fax-two-season" first
+      - name: Cold resume and second complete 1040-player sporting season
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src:. PYTHONHASHSEED=0 SQUASH_GEN2_SLOT_WORKERS=1 python .github/verification/fax_two_full_seasons.py "$RUNNER_TEMP/fax-two-season" second
+      - name: Restore old first Finals cutoff on independent SQLite copy
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src:. PYTHONHASHSEED=0 SQUASH_GEN2_SLOT_WORKERS=1 python .github/verification/fax_two_full_seasons.py "$RUNNER_TEMP/fax-two-season" restore

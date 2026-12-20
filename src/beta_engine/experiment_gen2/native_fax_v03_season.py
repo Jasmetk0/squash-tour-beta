@@ -41,7 +41,9 @@ from beta_engine.core import DeterministicRng
 from beta_engine.core.rng import SeedScope
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.tournaments.calendar_groups import NativeGroupSlotSchedule
-from beta_engine.experiment_gen2.native_finals_reservation import KIND as FINALS_RESERVATION_KIND, NativeFinalsReservation
+from beta_engine.experiment_gen2.native_finals_reservation import (
+    KIND as FINALS_RESERVATION_KIND, NativeFinalsReservation, CHRONOLOGICAL_ORDER,
+)
 from beta_engine.domain.finals import (
     WorldTourFinalsRaceConfiguration,
     WorldTourFinalsRaceInput,
@@ -247,6 +249,7 @@ def build_fax_v03_portfolio_document(
     design: dict[str, Any], clock: RunCalendar, *, target_season_index: int = 1,
     reserve_depth: int = 32, decision_slots_per_week: int = 1,
     simulation_seed: int = 203055, topology_seed: int = 180,
+    chronological_closure: bool = False,
     seed_placements: tuple[TournamentGroupSeedPlacement, ...] = DEFAULT_FINALS_SEED_PLACEMENTS,
 ) -> CanonicalPackageDocument:
     """All 76 owned reservations; Finals remain inert until authenticated admission.
@@ -285,6 +288,7 @@ def build_fax_v03_portfolio_document(
             knockout_slots=(reservation.semifinals.position.slot, reservation.final.position.slot),
         ),
         simulation_seed=simulation_seed, topology_seed=topology_seed,
+        portfolio_order_policy=CHRONOLOGICAL_ORDER if chronological_closure else None,
     )
     entity = PackageEntity(
         source_entity_id=finals.edition_id, entity_kind=FINALS_RESERVATION_KIND,

@@ -28,14 +28,15 @@ def _draw_part(authority):
     })
 
 
-def read_admission(row, pilot, admission_id):
+def read_admission(row, pilot, admission_id, *, spec=None):
+    spec = spec if spec is not None else pilot.finals
     info = row.result.get("entry", {}) if row else {}
     if (row is None or row.command_id != admission_id
             or info.get("portfolio") != pilot.fingerprint or info.get("stage") != "finals-admission"):
         raise ValueError("Finals Draw requires the exact Saved admission")
     admission = NativeFinalsAdmission.model_validate_json(json.dumps(info["admission"]))
     if (admission.fingerprint != info.get("admission_fingerprint")
-            or admission.reservation_fingerprint != pilot.finals.fingerprint
+            or spec is None or admission.reservation_fingerprint != spec.fingerprint
             or admission.portfolio_fingerprint != pilot.fingerprint
             or admission.configuration.adopted_by_command_id != admission_id):
         raise ValueError("Finals Draw requires the immutable owned Race selection")
@@ -70,7 +71,8 @@ def result_info(admission, authority):
     }
 
 
-def verify_saved(rt, pilot, chain, signed, authority, admission, *, admission_id, command_id, expected_data):
+def verify_saved(rt, pilot, chain, signed, authority, admission, *, admission_id, command_id, expected_data, spec=None):
+    spec = spec if spec is not None else pilot.finals
     request = signed.request.get("command", {})
     source = request.get("expected_saved_head")
     info = signed.result.get("entry", {})
@@ -80,7 +82,7 @@ def verify_saved(rt, pilot, chain, signed, authority, admission, *, admission_id
         or request.get("edition_id") is not None or request.get("data") != expected_data
         or not signed.request.get("explicit_confirmation")
         or info.get("portfolio") != pilot.fingerprint or info.get("stage") != STAGE
-        or info.get("week") != pilot.finals.cutoff_week.ordinal or info.get("ordinal") != 1
+        or info.get("week") != spec.cutoff_week.ordinal or info.get("ordinal") != 1
         or not any(header.get("parent_revision_id") == source
                    and any(rt.store.get_json(d) == signed.request for d in header.get("steps", ()))
                    for _, _, header in chain)
@@ -94,16 +96,16 @@ def verify_saved(rt, pilot, chain, signed, authority, admission, *, admission_id
     # later revision than the admission's base, never a pre-admission head.
     ids = tuple(rid for rid, _, _ in chain)
     if ((frame["run_id"], frame["branch_id"]) != (rt.run_id, rt.branch_id)
-            or frame["week"] != pilot.finals.cutoff_week.model_dump(mode="json")
+            or frame["week"] != spec.cutoff_week.model_dump(mode="json")
             or admission.source_saved_head not in ids or ids.index(source) >= ids.index(admission.source_saved_head)):
         raise G2IntegrityError("Finals Draw parent must follow the exact owned Saved cutoff admission")
     try:
-        expected = build(planned_part(authority), pilot.finals, admission, admission_id=admission_id,
+        expected = build(planned_part(authority), spec, admission, admission_id=admission_id,
                          command_id=command_id, source_saved_head=source)
         if _draw_part(authority) != expected or any(info.get(k) != v for k, v in result_info(admission, expected).items()):
             raise ValueError("Finals Draw differs from its owned selection")
         if (authority.played_saved_head is not None
-                and (rt.state.week.ordinal < pilot.finals.week.ordinal
+                and (rt.state.week.ordinal < spec.week.ordinal
                      or not any(rid == authority.played_saved_head for rid, _, _ in chain))):
             raise ValueError("Finals result has a foreign or future played source")
     except (ValueError, KeyError) as exc:

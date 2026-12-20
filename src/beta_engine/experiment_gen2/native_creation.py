@@ -192,10 +192,11 @@ def _read_edition_document(entities, clock, scope):
     if scope == (native_entry_portfolio.SCOPE,):
         sources = tuple(_read_edition(entity, clock) for entity in entities)
         reservations = tuple(source for source in sources if isinstance(source, native_finals_reservation.NativeFinalsReservation))
-        if len(reservations) > 1:
-            raise ValueError("Native Entry Portfolio currently supports one exact Finals reservation")
         ordinary = tuple(sorted((source for source in sources if not isinstance(
             source, native_finals_reservation.NativeFinalsReservation)), key=lambda edition: edition.edition_id))
+        if len(reservations) > 1:
+            return native_entry_portfolio.EntryPortfolio(ordinary, finals_reservations=tuple(sorted(
+                reservations, key=lambda spec: (spec.week.ordinal, spec.edition_id))))
         return native_entry_portfolio.EntryPortfolio(ordinary, finals=reservations[0] if reservations else None)
     if scope == (native_qmain.PADDED_PAIR_SCOPE,):
         if len(entities) != 2:
@@ -296,6 +297,18 @@ def _edition_evidence(package, edition):
         }
     if isinstance(edition, native_qmain.NativeQMainPair):
         if isinstance(edition, native_entry_portfolio.EntryPortfolio):
+            if edition.finals_reservations:
+                return {
+                    "schema_version": "native_entry_portfolio_source.v3",
+                    "package_id": package.package_id,
+                    "source_fingerprint": package.source_fingerprint,
+                    "editions": _edition_members(edition),
+                    "finals_reservations": [
+                        {"edition_id": spec.edition_id, "reservation_fingerprint": spec.fingerprint,
+                         "portfolio_order_policy": spec.portfolio_order_policy}
+                        for spec in edition.all_finals
+                    ],
+                }
             if edition.finals is not None:
                 return {
                     "schema_version": "native_entry_portfolio_source.v2",

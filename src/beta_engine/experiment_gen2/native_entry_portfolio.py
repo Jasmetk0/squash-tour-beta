@@ -335,6 +335,7 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
     """Reuse the existing composed-source lifecycle, not its manual adoption."""
 
     finals: NativeFinalsReservation | None = None
+    finals_reservations: tuple[NativeFinalsReservation, ...] = ()
 
     def __post_init__(self):
         if (not self.editions
@@ -351,24 +352,45 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
                     raise ValueError("Reviewed transfer does not match the owned venues and full schedule interval")
         if any(edition.forecast_policy != self.editions[0].forecast_policy for edition in self.editions):
             raise ValueError("All owned Editions must use the exact same frozen forecast policy")
-        if self.finals is not None:
-            self.finals.validate_portfolio(self.editions)
+        if self.finals_reservations:
+            specs = self.finals_reservations
+            if any(spec.cutoff_week.week > 61 or spec.cutoff_week.season_index >= 50
+                   or spec.participant_capacity > 128 for spec in specs):
+                raise ValueError("Multiple Finals exceed the shared v1 Race schema bounds")
+            if (self.finals is not None or len(specs) < 2
+                    or any(spec.portfolio_order_policy != CHRONOLOGICAL_ORDER for spec in specs)
+                    or tuple(sorted(specs, key=lambda spec: (spec.week.ordinal, spec.edition_id))) != specs
+                    or len({spec.edition_id for spec in specs}) != len(specs)
+                    or len({spec.week.season_index for spec in specs}) != len(specs)):
+                raise ValueError("Multiple Finals require distinct seasons and Edition identities in chronological order")
+        for spec in self.all_finals:
+            spec.validate_portfolio(self.editions)
+
+    @property
+    def all_finals(self):
+        return (self.finals,) if self.finals is not None else self.finals_reservations
+
+    def finals_for(self, edition_id):
+        return next((spec for spec in self.all_finals if spec.edition_id == edition_id), None)
+
+    def finals_at_cutoff(self, week):
+        return next((spec for spec in self.all_finals if spec.cutoff_week == week), None)
 
     @property
     def schedule_week(self):
         earliest = min(e.announcement_week.ordinal for e in self.editions)
-        if self.finals is not None:
-            earliest = min(earliest, self.finals.announcement_week.ordinal)
+        earliest = min((earliest, *(spec.announcement_week.ordinal for spec in self.all_finals)))
         return earliest - 1
 
     @property
     def chronological_closure(self):
-        return self.finals is not None and self.finals.portfolio_order_policy == CHRONOLOGICAL_ORDER
+        return bool(self.all_finals) and all(
+            spec.portfolio_order_policy == CHRONOLOGICAL_ORDER for spec in self.all_finals)
 
     def schedule_sources(self):
         """Freeze one prefix-closable order, without changing legacy schedules."""
         if self.chronological_closure:
-            return tuple(sorted((*self.editions, self.finals),
+            return tuple(sorted((*self.editions, *self.all_finals),
                                 key=lambda source: (source.week.ordinal, source.edition_id)))
         ordinary = (
             tuple(sorted(self.editions, key=lambda source: (source.week.ordinal, source.edition_id)))
@@ -387,8 +409,7 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
         if not slot.authorities:
             return False
         for authority in slot.authorities:
-            if self.finals is not None and authority.edition.edition_id == self.finals.edition_id:
-                final = self.finals
+            if (final := self.finals_for(authority.edition.edition_id)) is not None:
                 evidence = authority.finals_draw_evidence
                 if (evidence is None or authority.draw is None or authority.draw_seed != final.topology_seed
                         or authority.edition != final.planned_edition(run_id=slot.run_id, branch_id=slot.branch_id,
@@ -414,11 +435,15 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
     @property
     def population(self):
         ordinary = max(edition.shape.population for edition in self.editions)
-        return max(ordinary, self.finals.participant_capacity) if self.finals is not None else ordinary
+        return max((ordinary, *(spec.participant_capacity for spec in self.all_finals)))
 
     @property
     def fingerprint(self):
         ordinary = [edition.fingerprint for edition in self.editions]
+        if self.finals_reservations:
+            return canonical_hash({"schema_version": "native_entry_portfolio_with_finals.v2",
+                                   "ordinary": ordinary,
+                                   "finals_reservations": [spec.fingerprint for spec in self.all_finals]})
         if self.finals is None:
             return canonical_hash(ordinary)
         return canonical_hash({"schema_version": "native_entry_portfolio_with_finals.v1",
@@ -487,7 +512,7 @@ def pending(rt):
         draw_editions.sort(key=lambda e: (-e.point_table["champion"], e.edition_id))
     candidates.extend(PortfolioCommand(stage="draw", ordinal=1, edition_id=e.edition_id)
                       for e in draw_editions)
-    if pilot.finals is not None and week == pilot.finals.cutoff_week:
+    if pilot.finals_at_cutoff(week) is not None:
         candidates.append(PortfolioCommand(stage="finals-admission", ordinal=1))
         candidates.append(PortfolioCommand(stage="finals-draw", ordinal=1))
     for command in candidates:
@@ -592,22 +617,27 @@ def public_inspection(rt):
     if result is None:
         return None
     pilot = rt.native_qmain
-    if pilot.finals is None or rt.signed.week.ordinal < pilot.finals.cutoff_week.ordinal:
-        return result.public
-    signed = receipt(rt, key(pilot.finals.cutoff_week.ordinal, "finals-admission"))
-    if signed is None:
-        return result.public
-    frozen = _entry_from_receipt(signed, pilot, portfolio_fingerprint=result.portfolio_fingerprint)["admission"]
-    # Race standings are sporting public data; do not expose private tie
-    # tokens, full provenance, or unsaved candidates in the Admin view.
-    return {**result.public, "finals": {
-        "edition_id": pilot.finals.edition_id,
-        "cutoff_week": pilot.finals.cutoff_week.model_dump(mode="json"),
-        "race": [{"rank": row["rank"], "player_id": row["player_id"], "race_points": row["race_points"]}
-                 for row in frozen["race"]["rows"]],
-        "participants": frozen["selection"]["participants"],
-        "draw_status": "draw_saved" if receipt(rt, key(pilot.finals.cutoff_week.ordinal, "finals-draw")) else "admission_saved",
-    }}
+    rows = []
+    for spec in pilot.all_finals:
+        if rt.signed.week.ordinal < spec.cutoff_week.ordinal:
+            continue
+        signed = receipt(rt, key(spec.cutoff_week.ordinal, "finals-admission"))
+        if signed is None:
+            continue
+        frozen = _entry_from_receipt(signed, pilot, portfolio_fingerprint=result.portfolio_fingerprint)["admission"]
+        # Race standings are sporting public data; never expose private tie
+        # tokens, full provenance, or unsaved candidates in the Admin view.
+        rows.append({
+            "edition_id": spec.edition_id,
+            "cutoff_week": spec.cutoff_week.model_dump(mode="json"),
+            "race": [{"rank": row["rank"], "player_id": row["player_id"], "race_points": row["race_points"]}
+                     for row in frozen["race"]["rows"]],
+            "participants": frozen["selection"]["participants"],
+            "draw_status": "draw_saved" if receipt(rt, key(spec.cutoff_week.ordinal, "finals-draw")) else "admission_saved",
+        })
+    if pilot.finals_reservations:
+        return {**result.public, "finals_reservations": rows}
+    return {**result.public, "finals": rows[0]} if rows else result.public
 
 
 def admin_commitment_attention(rt):
@@ -710,6 +740,10 @@ class PortfolioEntryService(CalendarTourService):
             ) for spec in pilot.schedule_sources())
             if pilot.finals is not None:
                 info["finals_reservation_fingerprint"] = pilot.finals.fingerprint
+            elif pilot.finals_reservations:
+                info["finals_reservation_fingerprints"] = {
+                    spec.edition_id: spec.fingerprint for spec in pilot.all_finals}
+
             if pilot.chronological_closure:
                 info["portfolio_order_policy"] = CHRONOLOGICAL_ORDER
                 info["scheduled_edition_ids"] = [row.edition.edition_id for row in planned]
@@ -719,7 +753,8 @@ class PortfolioEntryService(CalendarTourService):
 
             rt._check_head()
             admission = native_finals_admission.build(
-                rt, pilot, command_id=command.command_id, source_saved_head=rt.head_id,
+                rt, pilot, spec=pilot.finals_at_cutoff(state.week),
+                command_id=command.command_id, source_saved_head=rt.head_id,
             )
             info["admission"] = admission.model_dump(mode="json")
             info["admission_fingerprint"] = admission.fingerprint
@@ -727,16 +762,16 @@ class PortfolioEntryService(CalendarTourService):
         if intent.stage == "finals-draw":
             from beta_engine.experiment_gen2 import native_finals_draw
 
-            spec = pilot.finals
+            spec = pilot.finals_at_cutoff(state.week)
             if spec is None or state.week != spec.cutoff_week or state.slot_cursor:
                 raise ValueError("Finals Draw requires the clean exact Saved cutoff")
             admission_id = key(spec.cutoff_week.ordinal, "finals-admission")
-            admission = native_finals_draw.read_admission(receipt(rt, admission_id), pilot, admission_id)
+            admission = native_finals_draw.read_admission(receipt(rt, admission_id), pilot, admission_id, spec=spec)
             planned = next((a for a in state.editions if a.edition.edition_id == spec.edition_id), None)
             if planned is None or planned.draw is not None:
                 raise ValueError("Finals Draw requires the exact unplayed reservation")
             verify_planned_finals(rt, pilot, planned)
-            verify_finals_publication(state, pilot)
+            verify_finals_publication(state, pilot, spec=spec)
             drawn = native_finals_draw.build(planned, spec, admission, admission_id=admission_id,
                                             command_id=command.command_id, source_saved_head=rt.head_id)
             participants = set(drawn.field.direct_main_player_ids)
@@ -1039,8 +1074,8 @@ def _check_finals_overlap(finals, finalists, ordinary, participants):
 
 def _require_available_draw(pilot, spec, participants, others):
     for row in others:
-        if pilot.finals is not None and row.edition.edition_id == pilot.finals.edition_id and row.finals_draw_evidence:
-            _check_finals_overlap(pilot.finals, row.field.direct_main_player_ids, spec, participants)
+        if (final := pilot.finals_for(row.edition.edition_id)) is not None and row.finals_draw_evidence:
+            _check_finals_overlap(final, row.field.direct_main_player_ids, spec, participants)
             continue
         if not row.canonical_binding:
             continue
@@ -1106,7 +1141,7 @@ def _chronological_authorities(rt, pilot, active):
     active_ids = tuple(row.edition.edition_id for row in active)
     active_set = set(active_ids)
     cancelled, archived = set(), []
-    finals_archived = False
+    finals_archived = 0
     for source in sources:
         eid = source.edition_id
         if eid in active_set:
@@ -1116,7 +1151,7 @@ def _chronological_authorities(rt, pilot, active):
                 raise G2IntegrityError("Chronological Portfolio lacks its active Finals")
             # Full source/confirmed-result proof was performed by the Finals
             # presence verifier (including historical archive lookup).
-            finals_archived = True
+            finals_archived += 1
             continue
         if rt.state.week.ordinal < source.draw_week.ordinal:
             raise G2IntegrityError("Chronological Portfolio lacks an upcoming Edition")
@@ -1132,7 +1167,7 @@ def _chronological_authorities(rt, pilot, active):
             raise G2IntegrityError("Chronological Portfolio lacks its confirmed archived Edition")
         archived.append(history)
     remaining = tuple(eid for eid in all_ids if eid not in cancelled)
-    closed_count = len(archived) + int(finals_archived)
+    closed_count = len(archived) + finals_archived
     if (closed_count != rt.closed["tour.editions"].base
             or active_ids != remaining[closed_count:]):
         raise G2IntegrityError("Chronological Portfolio archive/active order is not a prefix/suffix")
@@ -1218,24 +1253,28 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
 
 def finals_admission_blocker(rt):
     pilot = rt.native_qmain
-    if isinstance(pilot, EntryPortfolio) and pilot.finals is not None and rt.state.week.ordinal >= pilot.finals.cutoff_week.ordinal:
-        if receipt(rt, key(pilot.finals.cutoff_week.ordinal, "finals-admission")) is not None:
-            from beta_engine.experiment_gen2.native_finals_admission import DRAW_BLOCKER
+    if isinstance(pilot, EntryPortfolio):
+        from beta_engine.experiment_gen2.native_finals_admission import DRAW_BLOCKER
 
-            if receipt(rt, key(pilot.finals.cutoff_week.ordinal, "finals-draw")) is None:
+        for spec in pilot.all_finals:
+            if rt.state.week.ordinal < spec.cutoff_week.ordinal:
+                continue
+            if receipt(rt, key(spec.cutoff_week.ordinal, "finals-admission")) is None:
+                return FINALS_BLOCKER
+            if receipt(rt, key(spec.cutoff_week.ordinal, "finals-draw")) is None:
                 return DRAW_BLOCKER
-            return None
-        return FINALS_BLOCKER
     return None
 
 
 def verify_finals_reservation_presence(rt, pilot, chain, *, portfolio_fingerprint=None):
     """Authenticate Schedule, admission and Draw also after the Edition closes."""
-    if pilot.finals is None:
-        return
+    for spec in pilot.all_finals:
+        _verify_finals_reservation(rt, pilot, chain, spec, portfolio_fingerprint=portfolio_fingerprint)
+
+
+def _verify_finals_reservation(rt, pilot, chain, spec, *, portfolio_fingerprint=None):
     from beta_engine.experiment_gen2 import native_finals_admission, native_finals_draw
 
-    spec = pilot.finals
     schedule_id = key(pilot.schedule_week, "schedule")
     signed = receipt(rt, schedule_id)
     matches = tuple(a for a in rt.state.editions if a.edition.edition_id == spec.edition_id)
@@ -1280,30 +1319,30 @@ def verify_finals_reservation_presence(rt, pilot, chain, *, portfolio_fingerprin
         state = SimpleNamespace(week=rt.state.week, transitions=tuple(native_finals_admission._records(
             rt, "tour.transitions", rt.signed.transitions, CalendarTourTransition,
         )), rankings=(rt.ranking_at(spec.announcement_week.ordinal),))
-    verify_finals_publication(state, pilot)
+    verify_finals_publication(state, pilot, spec=spec)
     if admission is not None:
         if rt.state.week.ordinal < spec.cutoff_week.ordinal:
             raise G2IntegrityError("Finals admission outside the exact cutoff")
         frozen = native_finals_admission.verify_saved(
             rt, pilot, chain, admission, admission_id,
-            PortfolioCommand(stage="finals-admission", ordinal=1).model_dump(mode="json"),
+            PortfolioCommand(stage="finals-admission", ordinal=1).model_dump(mode="json"), spec=spec,
         )
         if draw is not None:
             native_finals_draw.verify_saved(
                 rt, pilot, chain, draw, authority, frozen, admission_id=admission_id, command_id=draw_id,
-                expected_data=PortfolioCommand(stage="finals-draw", ordinal=1).model_dump(mode="json"),
+                expected_data=PortfolioCommand(stage="finals-draw", ordinal=1).model_dump(mode="json"), spec=spec,
             )
     elif draw is not None:
         raise G2IntegrityError("Finals Draw without its Saved admission")
 
 
-def verify_finals_publication(state, pilot):
+def verify_finals_publication(state, pilot, *, spec=None):
     """Reuse the actual Saved common notice, retained while the Edition is open."""
     from beta_engine.application.calendar_announcement_batch import CalendarAnnouncementBatch
 
-    spec = pilot.finals
-    ids = tuple(sorted((spec.edition_id, *(e.edition_id for e in pilot.editions
-                                           if e.announcement_week == spec.announcement_week))))
+    spec = spec if spec is not None else pilot.finals
+    ids = tuple(sorted(e.edition_id for e in (*pilot.editions, *pilot.all_finals)
+                       if e.announcement_week == spec.announcement_week))
     try:
         CalendarAnnouncementBatch(spec.announcement_week, ids).public_ids(state, as_of=state.week)
     except ValueError as exc:
@@ -1311,7 +1350,7 @@ def verify_finals_publication(state, pilot):
 
 
 def verify_planned_finals(rt, pilot, authority, *, portfolio_fingerprint=None):
-    spec = pilot.finals
+    spec = pilot.finals_for(authority.edition.edition_id)
     schedule_week = pilot.schedule_week
     schedule_id = key(schedule_week, "schedule")
     signed = receipt(rt, schedule_id)
@@ -1330,13 +1369,16 @@ def verify_planned_finals(rt, pilot, authority, *, portfolio_fingerprint=None):
     ):
         raise G2IntegrityError("Finals reservation differs from its owned signed Schedule")
     info = _entry(rt, pilot, schedule_id, portfolio_fingerprint=portfolio_fingerprint)
+    expected = ({"finals_reservation_fingerprints": {
+        row.edition_id: row.fingerprint for row in pilot.all_finals}}
+        if pilot.finals_reservations else {"finals_reservation_fingerprint": spec.fingerprint})
     if (info.get("week") != schedule_week or info.get("stage") != "schedule" or info.get("ordinal") != 1
-            or info.get("finals_reservation_fingerprint") != spec.fingerprint):
+            or any(info.get(k) != v for k, v in expected.items())):
         raise G2IntegrityError("Finals reservation fingerprint differs from its signed Schedule")
 
 
 def verify_planned(rt, pilot, authority, *, portfolio_fingerprint=None):
-    if pilot.finals is not None and authority.edition.edition_id == pilot.finals.edition_id:
+    if pilot.finals_for(authority.edition.edition_id) is not None:
         # The complete reservation presence check also verifies this authority.
         verify_planned_finals(rt, pilot, authority, portfolio_fingerprint=portfolio_fingerprint)
         return

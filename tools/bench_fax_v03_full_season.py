@@ -121,6 +121,8 @@ def _saved_finals_summary(rt: L5Runtime) -> dict[str, Any] | None:
     if rt.pending:
         raise ValueError("Benchmark counts require a fully Saved runtime")
     pilot = rt.native_qmain
+    if pilot.finals_reservations:
+        raise ValueError("Single-season FAX benchmark cannot report a multi-Finals portfolio")
     spec = pilot.finals
     if spec is None:
         return None

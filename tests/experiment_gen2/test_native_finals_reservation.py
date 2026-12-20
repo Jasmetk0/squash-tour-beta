@@ -246,3 +246,85 @@ def test_publication_cannot_be_inferred_from_a_planned_reservation():
     state.week = pilot.finals.announcement_week
     with pytest.raises(G2IntegrityError, match="exact common Saved announcement"):
         native_entry_portfolio.verify_finals_publication(state, pilot)
+
+
+def two_finals_document(clock):
+    """Two independent seasons sharing only the owned portfolio, never IDs."""
+    raw = later_season_document(clock, chronological=True).model_dump(mode="json")
+    template = next(e for e in raw["entities"] if e["entity_kind"] == KIND)
+
+    def at(week):
+        return RunWeekPosition(calendar=clock, season_index=1, week=week).model_dump(mode="json")
+
+    entity = {**template, "source_entity_id": "synthetic-finals-second", "payload": {
+        **template["payload"], "edition_id": "synthetic-finals-second", "name": "Generated second Finals",
+        "announcement_week": at(7), "cutoff_week": at(15), "week": at(15),
+        "direct_entry_event_ids": ["synthetic-portfolio-later"], "simulation_seed": 234, "topology_seed": 567,
+    }}
+    raw["entities"] = sorted((*raw["entities"], entity), key=lambda e: e["source_entity_id"])
+    return CanonicalPackageDocument.model_validate(raw)
+
+
+def test_multiple_finals_are_independently_owned_and_ordered():
+    from beta_engine.experiment_gen2.native_finals_admission import eligible_sources
+
+    clock = RunCalendar(52, 1, 2030, 2)
+    pilot = read(two_finals_document(clock), clock)
+    first, second = pilot.all_finals
+    assert pilot.finals is None and pilot.chronological_closure
+    assert pilot.finals_for(first.edition_id) == pilot.finals_at_cutoff(first.cutoff_week) == first
+    assert pilot.finals_for(second.edition_id) == pilot.finals_at_cutoff(second.cutoff_week) == second
+    assert pilot.finals_for("unknown") is None
+    assert [s.edition_id for s in eligible_sources(pilot, spec=first)] == [
+        "synthetic-portfolio-a", "synthetic-portfolio-b"]
+    assert [s.edition_id for s in eligible_sources(pilot, spec=second)] == ["synthetic-portfolio-later"]
+    assert tuple(s.edition_id for s in pilot.schedule_sources()) == (
+        "synthetic-portfolio-a", "synthetic-portfolio-b", first.edition_id,
+        "synthetic-portfolio-later", second.edition_id)
+    assert pilot.fingerprint == canonical_hash({
+        "schema_version": "native_entry_portfolio_with_finals.v2",
+        "ordinary": [e.fingerprint for e in pilot.editions],
+        "finals_reservations": [first.fingerprint, second.fingerprint],
+    })
+    assert pilot.fingerprint != read(later_season_document(clock, chronological=True), clock).fingerprint
+
+
+@pytest.mark.parametrize("change", ["duplicate-season", "legacy-order", "foreign-direct-entry"])
+def test_multi_final_reservations_reject_ambiguous_or_foreign_sources(change):
+    clock = RunCalendar(52, 1, 2030, 2)
+    raw = two_finals_document(clock).model_dump(mode="json")
+    first = next(e for e in raw["entities"] if e["source_entity_id"] == "synthetic-finals")
+    second = next(e for e in raw["entities"] if e["source_entity_id"] == "synthetic-finals-second")
+    if change == "duplicate-season":
+        for key in ("announcement_week", "cutoff_week", "week", "direct_entry_event_ids"):
+            second["payload"][key] = first["payload"][key]
+    elif change == "legacy-order":
+        second["payload"].pop("portfolio_order_policy")
+    else:
+        second["payload"]["direct_entry_event_ids"] = ["synthetic-portfolio-a"]
+    with pytest.raises(ValueError, match="Multiple Finals require|direct entry source"):
+        read(CanonicalPackageDocument.model_validate(raw), clock)
+
+
+def test_multiple_cutoff_blockers_and_admission_binding_are_separate():
+    from beta_engine.experiment_gen2.native_finals_admission import DRAW_BLOCKER
+
+    clock = RunCalendar(52, 1, 2030, 2)
+    pilot = read(two_finals_document(clock), clock)
+    first, second = pilot.all_finals
+    rows = {}
+    rt = SimpleNamespace(native_qmain=pilot, state=SimpleNamespace(week=first.cutoff_week),
+                         signed=SimpleNamespace(receipts=()), history_receipt=rows.get)
+    blocker = native_entry_portfolio.finals_admission_blocker
+    key = native_entry_portfolio.key
+    assert blocker(rt) == BLOCKER
+    rows[key(first.cutoff_week.ordinal, "finals-admission")] = object()
+    assert blocker(rt) == DRAW_BLOCKER
+    rows[key(first.cutoff_week.ordinal, "finals-draw")] = object()
+    assert blocker(rt) is None
+    rt.state.week = second.cutoff_week
+    assert blocker(rt) == BLOCKER
+    rows[key(second.cutoff_week.ordinal, "finals-admission")] = object()
+    assert blocker(rt) == DRAW_BLOCKER
+    rows[key(second.cutoff_week.ordinal, "finals-draw")] = object()
+    assert blocker(rt) is None

@@ -628,8 +628,8 @@ def verify_live_sources(runtime, pilot, chain):
         )
     authorities = _authorities(runtime, pilot, promotion_source=source, linked=current_draft is not None)
     for authority in authorities:
-        if (isinstance(pilot, native_entry_portfolio.EntryPortfolio) and pilot.finals is not None
-                and authority.edition.edition_id == pilot.finals.edition_id):
+        if (isinstance(pilot, native_entry_portfolio.EntryPortfolio)
+                and pilot.finals_for(authority.edition.edition_id) is not None):
             # The presence check above authenticated this exact inert source.
             continue
         if authority.draft_promotion is not None:

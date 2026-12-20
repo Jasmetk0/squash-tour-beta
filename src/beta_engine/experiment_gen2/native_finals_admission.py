@@ -46,9 +46,9 @@ class NativeFinalsAdmission(FrozenInput):
         return canonical_hash(self.model_dump(mode="json"))
 
 
-def eligible_sources(pilot):
+def eligible_sources(pilot, *, spec=None):
     """Select by actual Run ordinal, never by fixed historical FAX ordinal."""
-    finals = pilot.finals
+    finals = spec if spec is not None else pilot.finals
     return tuple(sorted((
         e for e in pilot.editions
         if e.week.season_index == finals.cutoff_week.season_index
@@ -133,17 +133,17 @@ def _awards(rt, source, terminal, contributions):
     return awards
 
 
-def build(rt, pilot, *, command_id, source_saved_head, historical=False):
+def build(rt, pilot, *, command_id, source_saved_head, historical=False, spec=None):
     """Derive exact selection from authenticated native Saved data, without writes."""
-    spec = pilot.finals
-    if spec is None or not rt.k27_enabled:
+    spec = spec if spec is not None else pilot.finals
+    if spec is None or pilot.finals_for(spec.edition_id) != spec or not rt.k27_enabled:
         raise ValueError("Finals admission requires an owned reservation and K-27 history")
     # The shared v1 Race types still use bounded historical RankingWeek labels.
     # Within one season their ordering is identical to the native Run clock.
     if spec.cutoff_week.week > 61 or spec.cutoff_week.season_index >= 50 or spec.participant_capacity > 128:
         raise ValueError("Finals admission exceeds the shared v1 Race schema bounds")
     players, official, transition = _cutoff(rt, spec, historical=historical)
-    sources = eligible_sources(pilot)
+    sources = eligible_sources(pilot, spec=spec)
     required = {e.edition_id for e in sources}
     if not required or not set(spec.direct_entry_event_ids) <= required:
         raise ValueError("Finals has no complete owned eligible source universe")
@@ -198,8 +198,9 @@ def build(rt, pilot, *, command_id, source_saved_head, historical=False):
     )
 
 
-def verify_saved(rt, pilot, chain, signed, command_id, expected_data):
+def verify_saved(rt, pilot, chain, signed, command_id, expected_data, *, spec=None):
     """Recompute the signed selection from the same cutoff evidence on reopen."""
+    spec = spec if spec is not None else pilot.finals
     request = signed.request.get("command", {})
     source = request.get("expected_saved_head")
     info = signed.result.get("entry", {})
@@ -208,7 +209,7 @@ def verify_saved(rt, pilot, chain, signed, command_id, expected_data):
             or request.get("edition_id") is not None or request.get("data") != expected_data
             or not signed.request.get("explicit_confirmation")
             or info.get("portfolio") != pilot.fingerprint or info.get("stage") != STAGE
-            or info.get("week") != pilot.finals.cutoff_week.ordinal or info.get("ordinal") != 1):
+            or info.get("week") != spec.cutoff_week.ordinal or info.get("ordinal") != 1):
         raise G2IntegrityError("Finals admission lacks the exact Saved command and owner")
     # A mere ancestor ID is insufficient: require the actual authenticated
     # Saved step consuming that parent, not another week or a detached receipt.
@@ -223,11 +224,11 @@ def verify_saved(rt, pilot, chain, signed, command_id, expected_data):
     parent = next(header for rid, _, header in chain if rid == source)
     frame = rt.store.get_json(parent["components"][TOUR_KEY])["frame"]
     if ((frame["run_id"], frame["branch_id"]) != (rt.run_id, rt.branch_id)
-            or frame["week"] != pilot.finals.cutoff_week.model_dump(mode="json")):
+            or frame["week"] != spec.cutoff_week.model_dump(mode="json")):
         raise G2IntegrityError("Finals admission parent is not its exact owned cutoff week")
     try:
         frozen = NativeFinalsAdmission.model_validate_json(json.dumps(info["admission"]))
-        expected = build(rt, pilot, command_id=command_id, source_saved_head=source, historical=True)
+        expected = build(rt, pilot, command_id=command_id, source_saved_head=source, historical=True, spec=spec)
         if frozen != expected or info.get("admission_fingerprint") != expected.fingerprint:
             raise ValueError("Finals selection differs from authenticated Race")
         return frozen

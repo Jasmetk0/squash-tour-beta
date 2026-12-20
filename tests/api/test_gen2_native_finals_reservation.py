@@ -235,3 +235,118 @@ def test_saved_finals_reservation_admission_draw_play_publish_and_replay(tmp_pat
              if continue_season else career.audit())
     assert audit["anchor"] == "not-used" and audit["started_at"] == career.root
     assert audit["head"] == final["saved_head_revision_id"]
+
+
+@pytest.mark.smoke
+def test_two_finals_in_one_native_career_with_isolated_races_and_replay(tmp_path):
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from tests.experiment_gen2.test_native_finals_reservation import two_finals_document
+
+    scenario = NativeScenario(population=72)
+    clock = RunCalendar.from_metadata(scenario.calendar)
+    source = tmp_path / "source.json"
+    source.write_text(two_finals_document(clock).model_dump_json(), encoding="utf-8")
+    path = tmp_path / "career.sqlite"
+    args = ("create", path, "--edition-package", source, "--name", scenario.name,
+            "--world", "official_fax_world", "--players", scenario.population, "--seed", 802,
+            "--year", 2030, "--weeks", 52, "--offset", 1, "--seasons", 2)
+    review = run_cli(*args)
+    assert review["edition_package"]["schema_version"] == "native_entry_portfolio_source.v3"
+    reservations = review["edition_package"]["finals_reservations"]
+    assert [r["edition_id"] for r in reservations] == ["synthetic-finals", "synthetic-finals-second"]
+    career = NativeCareer(path, run_cli(*args, "--confirm", review["preview_fingerprint"]))
+    first_editions = ("synthetic-portfolio-a", "synthetic-portfolio-b")
+    later = "synthetic-portfolio-later"
+    seen_matches, frozen = set(), {}
+
+    def transition(tour, command, action="transition"):
+        tour.step(action, command)
+        return tour.save()
+
+    def play_slots(tour, prefix, slots):
+        match_ids = []
+        for slot in slots:
+            assert tour.view()["next_slot"]["number"] == slot
+            answer = tour.step("next-slot", f"{prefix}-slot-{slot}")
+            match_ids.extend(answer["match_ids"])
+            tour.save()
+        assert len(match_ids) == len(set(match_ids))
+        assert not seen_matches.intersection(match_ids)
+        seen_matches.update(match_ids)
+        return match_ids
+
+    def play_finals(tour, index, week, expected_sources):
+        eid = reservations[index]["edition_id"]
+        before = tour.view()["entry_portfolio"]["finals_reservations"]
+        assert len(before) == index
+        assert BLOCKER in tour.view()["transition_blockers"]
+        assert tour.view()["pending_auto_entry"]["stage"] == "finals-admission"
+        tour.review("draw", f"manual-{eid}", edition_id=eid, expected=409)
+        tour.review("transition", f"skip-{eid}", expected=409)
+        results = finish_due(tour, week)
+        assert [r["stage"] for r in results] == ["finals-admission", "finals-draw"]
+        admission = results[0]["admission"]
+        assert admission["reservation_fingerprint"] == reservations[index]["reservation_fingerprint"]
+        assert admission["configuration"]["target_season_index"] == index
+        assert admission["configuration"]["finals_event_id"] == eid
+        assert {winner[0] for winner in admission["direct_winners"]} == {expected_sources[0]}
+        assert admission["race"]["eligible_result_count"] == 7 * len(expected_sources)
+        public = tour.view()["entry_portfolio"]["finals_reservations"]
+        assert public[:index] == before
+        assert public[index]["edition_id"] == eid
+        assert public[index]["participants"] == admission["selection"]["participants"]
+        assert public[index]["draw_status"] == "draw_saved"
+        assert len(play_slots(tour, eid, (1, 3, 5, 7, 9))) == 15
+        confirmed = tour.step("confirm-result", f"confirm-{eid}", edition_id=eid)
+        assert len(confirmed["results"]) == 8
+        tour.save()
+        frozen[eid] = public[index]
+        return transition(tour, f"publish-{eid}")
+
+    with career.serve() as tour:
+        schedule = finish_due(tour, 1)[0]
+        assert schedule["finals_reservation_fingerprints"] == {
+            r["edition_id"]: r["reservation_fingerprint"] for r in reservations}
+        assert schedule["scheduled_edition_ids"] == [*first_editions, "synthetic-finals", later, "synthetic-finals-second"]
+        for week in range(1, 9):
+            if week > 1:
+                finish_due(tour, week)
+            transition(tour, f"s0-open-{week+1}")
+        play_slots(tour, "s0-ordinary", range(1, 9))
+        for eid in first_editions:
+            tour.step("confirm-result", f"confirm-{eid}", edition_id=eid)
+            tour.save()
+        transition(tour, "s0-cutoff")
+        first = play_finals(tour, 0, 10, first_editions)
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == first["saved_head_revision_id"]
+        assert tour.view()["entry_portfolio"]["finals_reservations"] == [frozen["synthetic-finals"]]
+        for week in range(11, 52):
+            transition(tour, f"s0-open-{week+1}")
+        transition(tour, "s1-open-1", action="season-transition")
+        for week in range(1, 14):
+            finish_due(tour, 52 + week)
+            transition(tour, f"s1-open-{week+1}")
+        play_slots(tour, "s1-ordinary", range(1, 5))
+        tour.step("confirm-result", "confirm-later", edition_id=later)
+        tour.save()
+        cutoff = transition(tour, "s1-cutoff")
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == cutoff["saved_head_revision_id"]
+        final = play_finals(tour, 1, 52 + 15, (later,))
+        assert final["entry_portfolio"]["finals_reservations"] == list(frozen.values())
+        assert not ({row["edition_id"] for row in final["entry_portfolio"]["finals_reservations"]} & set(first_editions))
+    with closing(L5Store(path, run_id=career.run)) as store:
+        head, root = store.branch_head(career.run, career.source)
+        assert head == final["saved_head_revision_id"]
+        summary = store.get_json(store.read_header(career.run, head, root)["summary"])
+        assert summary["closed"]["tour.editions"]["base"] == 5
+        assert summary["closed_played"] >= 30
+        assert {entry["edition_id"] for entry in summary["ranking_results"]} == {later, "synthetic-finals-second"}
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
+        assert tour.view()["entry_portfolio"]["finals_reservations"] == list(frozen.values())
+    audit = json.loads(subprocess.run(invoke("audit", path, *career.owner()), check=True,
+                                      capture_output=True, text=True, timeout=600).stdout)
+    assert audit["anchor"] == "not-used" and audit["started_at"] == career.root
+    assert audit["head"] == final["saved_head_revision_id"]

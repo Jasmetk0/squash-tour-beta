@@ -104,3 +104,58 @@ def test_session_telemetry_cannot_override_actual_saved_counts(drawn, confirmed,
 def test_unsaved_work_cannot_be_reported_as_saved():
     with pytest.raises(ValueError, match="fully Saved"):
         report(runtime(0, 0, pending=(object(),)))
+
+
+def _multi_finals_row(eid, *, drawn=True, confirmed=True, played=15):
+    return {"edition_id": eid, "drawn": drawn, "confirmed": confirmed,
+            "group_match_count": min(played, 12), "knockout_match_count": max(0, played - 12),
+            "played_match_ids": [f"{eid}-{i}" for i in range(played)]}
+
+
+def test_multiple_archived_finals_are_subtracted_once_in_total_counts():
+    first = _multi_finals_row("season-one")
+    second = _multi_finals_row("season-two", confirmed=False, played=4)
+    result = report(runtime(4, 107, (edition(confirmed=False),), 4), finals=(first, second))
+    assert result["ordinary_editions_drawn"] == result["ordinary_editions_confirmed"] == 3
+    assert result["ordinary_matches_played"] == 92
+    assert result["finals_editions_drawn"] == 2 and result["finals_editions_confirmed"] == 1
+    assert result["finals_matches_played"] == 19
+    assert result["persisted_matches_played"] == 111
+
+
+@pytest.mark.parametrize("collision", ["edition", "match", "count"])
+def test_multi_finals_counts_reject_duplicate_or_inexact_evidence(collision):
+    first = _multi_finals_row("season-one")
+    second = _multi_finals_row("season-two")
+    if collision == "edition":
+        second["edition_id"] = first["edition_id"]
+    elif collision == "match":
+        second["played_match_ids"][0] = first["played_match_ids"][0]
+    else:
+        second["played_match_ids"].pop()
+    with pytest.raises(ValueError, match="Duplicate Finals|exact played identities"):
+        report(runtime(5, 122), finals=(first, second))
+
+
+def test_slot_counts_group_multiple_finals_without_counting_walkovers():
+    inspection = {"matches": [
+        {"match_id": "a", "edition_id": "f1", "completed": False},
+        {"match_id": "b", "edition_id": "f2", "completed": False},
+        {"match_id": "c", "edition_id": "ordinary", "completed": False},
+        {"match_id": "d", "edition_id": "f2", "completed": False},
+    ]}
+    result = {"match_ids": ["a", "b", "c", "d"], "impact": {"walkover_match_ids": ["d"]}}
+    assert bench._played_slot_counts(inspection, result, frozenset({"f1", "f2"})) == (1, 2)
+
+
+def test_season_telemetry_only_sums_current_session_weeks():
+    def week(season, ordinal, played):
+        return {"season": season, "ordinal": ordinal, "wall_s": 1.5, "entry_s": 0.1,
+                "draw_s": 0.2, "slot_s": 0.3, "confirm_s": 0.1, "transition_s": 0.2,
+                "entries": 1, "draws": 0, "slots": 1, "matches": played, "confirmed": 0,
+                "finals_admissions": 0, "finals_draws": 0, "finals_matches": 0, "finals_confirmed": 0}
+    summaries = bench._season_session_metrics([week(1, 121, 3), week(2, 122, 5), week(2, 123, 7)])
+    assert [(r["season_index"], r["first_ordinal"], r["last_ordinal"], r["observed_weeks"],
+             r["matches"], r["wall_s"]) for r in summaries] == [
+        (1, 121, 121, 1, 3, 1.5), (2, 122, 123, 2, 12, 3.0)]
+    assert bench._season_session_metrics([]) == []

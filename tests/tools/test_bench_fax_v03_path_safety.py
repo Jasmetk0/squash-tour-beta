@@ -115,3 +115,18 @@ def test_report_is_written_exclusively(tmp_path, monkeypatch):
     with pytest.raises(FileExistsError):
         bench.main()
     assert destination.read_text(encoding="utf-8") == "keep concurrent evidence"
+
+
+@pytest.mark.parametrize("settings,match", [
+    ({"planned_seasons": 0}, "planned seasons"),
+    ({"planned_seasons": 50}, "planned seasons"),
+    ({"planned_seasons": True}, "planned seasons"),
+    ({"planned_seasons": 2, "run_finals": False}, "requires native Finals"),
+    ({"chronological_closure": True, "run_finals": False}, "requires native Finals"),
+    ({"planned_seasons": 2, "target_ordinal": 184}, "outside the configured Run"),
+])
+def test_invalid_multi_season_configuration_does_not_create_database(tmp_path, settings, match):
+    db = tmp_path / "career.sqlite"
+    with pytest.raises(ValueError, match=match):
+        bench.run_benchmark(db_path=db, verbose=False, **settings)
+    assert not db.exists() and not db.with_suffix(".meta.json").exists()

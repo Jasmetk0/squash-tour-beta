@@ -61,3 +61,69 @@ def test_runner_native_finals_saved_resume_and_nonmutating_restore(tmp_path, mon
     assert resumed["finals"] == after["finals"]
     assert resumed["saved_state_digest"] == after["saved_state_digest"]
     assert resumed["integrity"]["final_head_id"] == after["integrity"]["final_head_id"]
+
+
+@pytest.mark.smoke
+def test_runner_two_finals_season_resume_and_exact_saved_totals(tmp_path, monkeypatch):
+    from tests.experiment_gen2.test_native_finals_reservation import two_finals_document
+
+    clock = RunCalendar(52, 1, 2030, 2)
+    document = two_finals_document(clock)
+    # Only the clock and owned source are small synthetic substitutes. The
+    # runner's actual matching, ranking, archive, reopen, audit and Restore
+    # all use the real L5 sporting runtime.
+    monkeypatch.setattr(bench.RunCalendar, "fax_default", lambda **kw: clock)
+    monkeypatch.setattr(bench, "load_fax_v03_design", lambda: {})
+    monkeypatch.setattr(bench, "build_fax_v03_multi_season_portfolio_document", lambda *a, **kw: document)
+    monkeypatch.setattr(bench, "build_fax_v03_portfolio_document", lambda *a, **kw: synthetic_document(clock))
+    db = tmp_path / "multi.sqlite"
+    config = dict(players=72, seed=802, db_path=db, verbose=False, planned_seasons=2)
+    first = bench.run_benchmark(**config, target_ordinal=10, verify_reopen_restore=False)
+    assert first["schema_version"] == "fax_v03_multi_season_benchmark.v4"
+    assert first["config"]["owned_editions"] == 5
+    assert first["config"]["planned_seasons"] == 2 and first["config"]["chronological_closure"]
+    assert "finals" not in first
+    saved_first, future = first["finals_reservations"]
+    assert saved_first["confirmed"] and saved_first["season_index"] == 0
+    assert future["status"] == "planned" and future["season_index"] == 1
+    assert first["sporting_counts"]["finals_matches_played"] == 15
+    with pytest.raises(ValueError, match="frozen Saved career"):
+        bench.run_benchmark(**{**config, "planned_seasons": 1}, target_ordinal=10, verify_reopen_restore=False)
+    cutoff = bench.run_benchmark(**config, target_ordinal=66, verify_reopen_restore=False)
+    assert cutoff["finals_reservations"] == first["finals_reservations"]
+    assert cutoff["sporting_counts"]["ordinary_editions_confirmed"] == 3
+    assert cutoff["sporting_counts"]["finals_matches_played"] == 15
+    assert [row["season_index"] for row in cutoff["session_by_season"]] == [0, 1]
+    result = bench.run_benchmark(**config, target_ordinal=67)
+    assert result["finals_reservations"][0] == saved_first
+    latest = result["finals_reservations"][1]
+    assert latest["confirmed"] and latest["participant_count"] == 8
+    assert latest["source_saved_head"] == cutoff["integrity"]["final_head_id"]
+    assert not set(saved_first["played_match_ids"]) & set(latest["played_match_ids"])
+    assert latest["group_match_count"] == 12 and latest["knockout_match_count"] == 3
+    counts = result["sporting_counts"]
+    assert counts["ordinary_editions_confirmed"] == 3
+    assert counts["ordinary_matches_played"] == cutoff["sporting_counts"]["ordinary_matches_played"]
+    assert counts["session_ordinary_matches_played"] == 0
+    assert counts["finals_editions_drawn"] == counts["finals_editions_confirmed"] == 2
+    assert counts["finals_matches_played"] == 30
+    assert counts["session_finals_matches_played"] == 15
+    assert counts["session_finals_editions_drawn"] == counts["session_finals_editions_confirmed"] == 1
+    assert counts["total_matches_played"] == counts["persisted_matches_played"] == counts["ordinary_matches_played"] + 30
+    assert result["session_by_season"][0]["season_index"] == 1
+    assert result["session_by_season"][0]["finals_matches"] == 15
+    assert result["integrity"]["restore_check"]["scope"] == "isolated_sqlite_backup"
+    assert result["integrity"]["restore_check"]["finals_edition_id"] == latest["edition_id"]
+    assert result["integrity"]["restore_check"]["target_revision_id"] == latest["source_saved_head"]
+    resumed = bench.run_benchmark(**config, target_ordinal=67, verify_reopen_restore=False)
+    assert not resumed["weeks"] and not resumed["session_by_season"]
+    assert resumed["sporting_counts"]["session_finals_matches_played"] == 0
+    assert resumed["finals_reservations"] == result["finals_reservations"]
+    assert resumed["saved_state_digest"] == result["saved_state_digest"]
+    assert resumed["integrity"]["final_head_id"] == result["integrity"]["final_head_id"]
+    # Independent fresh DB, same frozen source and command sequence. No
+    # checkpoint conversion or manually substituted sporting results.
+    continuous = bench.run_benchmark(**{**config, "db_path": tmp_path / "continuous.sqlite"},
+                                    target_ordinal=67, verify_reopen_restore=False)
+    assert continuous["saved_state_digest"] == result["saved_state_digest"]
+    assert continuous["integrity"]["final_head_root"] == result["integrity"]["final_head_root"]

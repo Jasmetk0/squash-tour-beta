@@ -13,6 +13,7 @@ from pydantic import Field, model_serializer, model_validator
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.finals.race import WorldTourFinalsRaceSnapshot
+from beta_engine.domain.finals.participant_selection import WorldTourFinalsParticipantSelectionSnapshot
 from beta_engine.domain.players.calendar_sporting_week import (
     CalendarAnnualDevelopmentPolicy,
 )
@@ -186,6 +187,20 @@ class NativeDraftPromotionEvidence(FrozenInput):
     source_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
+class CalendarFinalsDrawEvidence(FrozenInput):
+    """Frozen selection source for a native group Draw, not invented applications."""
+
+    schema_version: Literal["calendar_finals_draw_evidence.v1"] = "calendar_finals_draw_evidence.v1"
+    admission_command_id: str = Field(min_length=1)
+    admission_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_saved_head: str = Field(min_length=1)
+    selection: WorldTourFinalsParticipantSelectionSnapshot
+
+    @property
+    def fingerprint(self):
+        return canonical_hash(self.model_dump(mode="json"))
+
+
 class CalendarEditionAuthority(FrozenInput):
     edition: CalendarTourEdition
     created_command_id: str
@@ -201,6 +216,7 @@ class CalendarEditionAuthority(FrozenInput):
     result_confirmed: bool = False
     canonical_binding: NativeCanonicalDrawBinding | None = Field(default=None, exclude_if=lambda v: v is None)
     draft_promotion: NativeDraftPromotionEvidence | None = Field(default=None, exclude_if=lambda v: v is None)
+    finals_draw_evidence: CalendarFinalsDrawEvidence | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @property
     def execution_fingerprint(self):
@@ -222,11 +238,34 @@ class CalendarEditionAuthority(FrozenInput):
                 "created_saved_head": self.created_saved_head,
                 **({"canonical_binding": self.canonical_binding.fingerprint} if self.canonical_binding is not None else {}),
                 **({"draft_promotion": self.draft_promotion.model_dump(mode="json")} if self.draft_promotion else {}),
+                **({"finals_draw_evidence": self.finals_draw_evidence.fingerprint} if self.finals_draw_evidence else {}),
             }
         )
 
     @model_validator(mode="after")
     def validate_sources(self):
+        if self.finals_draw_evidence is not None:
+            selection = self.finals_draw_evidence.selection
+            config = self.edition.group_configuration
+            if (
+                self.edition.schema_version != "calendar_tournament_edition.v3"
+                or config is None or config.format_kind != "groups_knockout"
+                or self.edition.group_slot_schedule is None
+                or not self.edition.ranked or self.canonical_binding is not None or self.draft_promotion is not None
+                or self.submissions or self.ranking_authority is not None
+                or (selection.run_id, selection.branch_id) != (config.rules.run_id, config.rules.branch_id)
+                or selection.finals_event_id != self.edition.edition_id
+                or selection.target_season_index != self.edition.week.season_index
+                or selection.participant_capacity != self.edition.main_entrant_count
+                or self.field != TournamentEntryFieldResolver.build_from_finals_participant_selection(selection=selection)
+                or self.draw_seed is None or self.draw_command_id is None
+                or not isinstance(self.draw, NativeGroupDraw)
+                or self.draw != build_draw(self, self.draw_command_id, self.draw_seed)
+                or (self.tournament_fingerprint and not self.played_saved_head)
+                or (self.result_confirmed and not self.tournament_fingerprint)
+            ):
+                raise ValueError("Finals Draw differs from its frozen selected field, group format or played authority")
+            return self
         if self.draft_promotion is not None:
             if not self.edition.ranked or (
                 self.canonical_binding is not None and self.canonical_binding.schema_version not in (BINDING_SCHEMA, PADDED_BINDING_SCHEMA)
@@ -298,6 +337,8 @@ class CalendarEditionAuthority(FrozenInput):
         ):
             raise ValueError("Edition contains foreign/future application authority")
         if self.field is not None:
+            if self.field.source_kind in {"finals_participant_selection", "finals_effective_participant_state"}:
+                raise ValueError("Finals field requires explicit authenticated selection evidence")
             if self.ranking_authority is None:
                 raise ValueError("Approved field lacks frozen ranking authority")
             if (
@@ -535,6 +576,9 @@ class CalendarTourState(FrozenInput):
             if a.ranking_authority
         ):
             raise ValueError("Edition ranking binding has a foreign Run/Branch")
+        if any((a.finals_draw_evidence.selection.run_id, a.finals_draw_evidence.selection.branch_id)
+               != (self.run_id, self.branch_id) for a in self.editions if a.finals_draw_evidence):
+            raise ValueError("Finals Draw has a foreign Run/Branch")
         if any(
             s.submission_week.ordinal > self.week.ordinal
             for a in self.editions
@@ -785,12 +829,13 @@ def edition_results(authority, event):
         "played": played_fingerprint,
     }
     if terminal:
-        inherited = event.schema_version in {"calendar_followup_knockout.v8", "calendar_group_tournament_result.v1", "calendar_group_tournament_result.v2"} and event.branch_id != authority.ranking_authority.branch_id
-        if event.run_id != authority.ranking_authority.run_id or event.source_saved_head != authority.played_saved_head or (event.branch_id != authority.ranking_authority.branch_id and not inherited):
+        owner = authority.finals_draw_evidence.selection if authority.finals_draw_evidence else authority.ranking_authority
+        inherited = event.schema_version in {"calendar_followup_knockout.v8", "calendar_group_tournament_result.v1", "calendar_group_tournament_result.v2"} and event.branch_id != owner.branch_id
+        if event.run_id != owner.run_id or event.source_saved_head != authority.played_saved_head or (event.branch_id != owner.branch_id and not inherited):
             raise ValueError("Terminal Edition has a foreign played owner/source")
         from beta_engine.domain.rankings.calendar_terminal_result import CalendarInheritedTerminalRankingResult
         result_type = CalendarInheritedTerminalRankingResult if inherited else CalendarTerminalRankingResult
-        inherited_source = {"source_edition_branch_id":authority.ranking_authority.branch_id} if inherited else {}
+        inherited_source = {"source_edition_branch_id":owner.branch_id} if inherited else {}
         return tuple(result_type(
             **inherited_source,
             run_id=event.run_id, branch_id=event.branch_id,

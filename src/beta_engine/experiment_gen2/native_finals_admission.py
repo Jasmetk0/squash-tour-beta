@@ -76,9 +76,10 @@ def _terminal_receipts(rt, required):
     return found
 
 
-def _cutoff(rt, spec):
+def _cutoff(rt, spec, *, historical=False):
     week = spec.cutoff_week
-    if rt.state != rt.signed or rt.pending or rt.signed.week != week or rt.state.slot_cursor:
+    if (rt.state != rt.signed or rt.pending or rt.signed.week.ordinal < week.ordinal
+            or (not historical and (rt.signed.week != week or rt.state.slot_cursor))):
         raise ValueError("Finals admission requires the clean Saved cutoff before play")
     life, _ = rt.history_at(week.ordinal)
     official = rt.ranking_at(week.ordinal)
@@ -132,7 +133,7 @@ def _awards(rt, source, terminal, contributions):
     return awards
 
 
-def build(rt, pilot, *, command_id, source_saved_head):
+def build(rt, pilot, *, command_id, source_saved_head, historical=False):
     """Derive exact selection from authenticated native Saved data, without writes."""
     spec = pilot.finals
     if spec is None or not rt.k27_enabled:
@@ -141,7 +142,7 @@ def build(rt, pilot, *, command_id, source_saved_head):
     # Within one season their ordering is identical to the native Run clock.
     if spec.cutoff_week.week > 61 or spec.cutoff_week.season_index >= 50 or spec.participant_capacity > 128:
         raise ValueError("Finals admission exceeds the shared v1 Race schema bounds")
-    players, official, transition = _cutoff(rt, spec)
+    players, official, transition = _cutoff(rt, spec, historical=historical)
     sources = eligible_sources(pilot)
     required = {e.edition_id for e in sources}
     if not required or not set(spec.direct_entry_event_ids) <= required:
@@ -220,8 +221,9 @@ def verify_saved(rt, pilot, chain, signed, command_id, expected_data):
         raise G2IntegrityError("Finals admission is not present in the authenticated Saved step")
     try:
         frozen = NativeFinalsAdmission.model_validate_json(json.dumps(info["admission"]))
-        expected = build(rt, pilot, command_id=command_id, source_saved_head=source)
+        expected = build(rt, pilot, command_id=command_id, source_saved_head=source, historical=True)
         if frozen != expected or info.get("admission_fingerprint") != expected.fingerprint:
             raise ValueError("Finals selection differs from authenticated Race")
+        return frozen
     except (ValueError, KeyError) as exc:
         raise G2IntegrityError("Finals admission differs from the exact cutoff sources") from exc

@@ -1070,8 +1070,9 @@ class L5Runtime(L2Runtime):
         if (isinstance(self.native_qmain, native_entry_portfolio.EntryPortfolio)
                 and self.native_qmain.finals is not None
                 and command.edition_id == self.native_qmain.finals.edition_id):
-            raise ValueError(native_entry_portfolio.finals_admission_blocker(self)
-                             or "Package-owned Finals reservation awaits authenticated Race admission")
+            blocker = native_entry_portfolio.finals_admission_blocker(self)
+            if blocker or command.action not in {"confirm-result", "resolve-group-tie"}:
+                raise ValueError(blocker or "Package-owned Finals requires its exact automatic admission and Draw")
         if command.action in {"transition", "season-transition"} and (blocker := native_entry_portfolio.finals_admission_blocker(self)):
             raise ValueError(blocker)
         if isinstance(self.native_qmain, native_entry_portfolio.EntryPortfolio) and (
@@ -1296,7 +1297,15 @@ class L5Runtime(L2Runtime):
         require_signed_draws(self)
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
-        return super()._preview_slot(command)
+        preview, slot = super()._preview_slot(command)
+        from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
+
+        pilot = self.native_qmain
+        if isinstance(pilot, EntryPortfolio) and pilot.finals is not None and any(
+            a.edition.edition_id == pilot.finals.edition_id for a in slot.authorities
+        ) and not pilot.owns_shared_slot(slot):
+            raise G2IntegrityError("Finals shared slot differs from its owned reservation and Draw")
+        return preview, slot
 
     def _increment(self, tour, captured, command):
         change = {}
@@ -2034,6 +2043,9 @@ def l5_validate_state(self, runtime):
     if any((a.ranking_authority.run_id, a.ranking_authority.branch_id) != (self.run_id, self.branch_id)
            for a in self.editions if a.ranking_authority):
         raise ValueError("Edition ranking binding has a foreign Run/Branch")
+    if any((a.finals_draw_evidence.selection.run_id, a.finals_draw_evidence.selection.branch_id) != (self.run_id, self.branch_id)
+           for a in self.editions if a.finals_draw_evidence):
+        raise ValueError("Finals Draw has a foreign Run/Branch")
     if any(s.submission_week.ordinal > self.week.ordinal for a in self.editions for s in a.submissions):
         raise ValueError("Tour authority contains a future application")
     commands = [r.command_id for r in self.receipts]

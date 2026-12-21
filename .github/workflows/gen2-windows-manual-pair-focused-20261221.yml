@@ -13,7 +13,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     env:
-      ACCEPTANCE_SHA: "b60ce309cd681ff5d8a7f30eb8e8a2858f45a999"
+      ACCEPTANCE_SHA: "8019e5b7f88ba9d450ca6650b261cb39b0bcb56b"
       PYTHONPATH: ${{ github.workspace }}/src
       PYTHONOPTIMIZE: "0"
     steps:

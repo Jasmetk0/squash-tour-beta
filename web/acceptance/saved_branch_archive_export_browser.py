@@ -6,6 +6,7 @@ archive v1. This is NOT the whole Run/50-season archive or release acceptance.
 from __future__ import annotations
 
 import argparse
+from contextlib import suppress
 import hashlib
 import json
 import os
@@ -13,6 +14,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -98,21 +100,34 @@ def main():
             stderr=subprocess.STDOUT,
             start_new_session=True,
         )
-        wait_http(api + "/health", process)
+        try:
+            wait_http(api + "/health", process)
+        except BaseException:
+            stop_process(process)
+            raise
         return process
 
-    server = start_backend()
-    frontend = subprocess.Popen(
-        [
-            "npm", "--prefix", "web", "run", "dev", "--",
-            "--host", "127.0.0.1", "--port", "5173", "--strictPort"
-        ],
-        env={**os.environ, "VITE_API_BASE_URL": api},
-        stdout=frontend_log,
-        stderr=subprocess.STDOUT,
-        start_new_session=True,
-    )
+    server = None
+    frontend = None
+    dist = TemporaryDirectory(prefix="saved-branch-export-browser-dist-")
     try:
+        server = start_backend()
+        # Exercise the production frontend rather than on-demand dev-server
+        # transforms. The isolated origin and original assertion deadlines stay
+        # fixed, just as in the compact export acceptance driver.
+        vite = ["node", "node_modules/vite/bin/vite.js"]
+        web_env = {**os.environ, "VITE_API_BASE_URL": api}
+        subprocess.run(
+            [*vite, "build", "--outDir", dist.name],
+            cwd="web", env=web_env, stdout=frontend_log, stderr=subprocess.STDOUT,
+            check=True, timeout=180,
+        )
+        frontend = subprocess.Popen(
+            [*vite, "preview", "--outDir", dist.name, "--host", "127.0.0.1",
+             "--port", str(WEB_PORT), "--strictPort"],
+            cwd="web", env=web_env, stdout=frontend_log, stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
         wait_http(web, frontend)
         with sync_playwright() as pw:
             # Hosted Ubuntu GitHub runners reject Chromium's user-namespace
@@ -171,8 +186,21 @@ def main():
                 f"{web}/admin/runs/{run_id}/manage?branch={branch_id}"
             )
             panel = page.get_by_role("region", name="Export Saved Branch")
-            expect(panel).to_be_visible()
-            expect(panel.get_by_text(original_head, exact=False)).to_be_visible()
+            try:
+                expect(panel).to_be_visible()
+                expect(panel.get_by_text(original_head, exact=False)).to_be_visible()
+            except AssertionError:
+                # The isolated fixture is synthetic. Preserve failed UI evidence
+                # without weakening the assertion or substituting API responses.
+                with suppress(Exception):
+                    (root / "initial-ui-failure.html").write_text(
+                        page.content(), encoding="utf-8")
+                    (root / "initial-ui-failure.json").write_text(json.dumps({
+                        "url": page.url, "page_errors": errors,
+                        "blocked_requests": blocked_external_requests,
+                    }, indent=2), encoding="utf-8")
+                    page.screenshot(path=str(root / "initial-ui-failure.png"))
+                raise
             expect(
                 panel.get_by_role(
                     "button", name="Download verified .sqbranch file"
@@ -429,6 +457,7 @@ def main():
             assert draft["base_saved_revision_id"] == original_head
             page.screenshot(path=str(root / "downloaded-cs.png"), full_page=True)
             stop_process(server)
+            server = None
             server = start_backend()
             code, reopened = _request(
                 "GET",
@@ -475,10 +504,13 @@ def main():
             )
             browser.close()
     finally:
-        stop_process(frontend)
-        stop_process(server)
+        if frontend is not None:
+            stop_process(frontend)
+        if server is not None:
+            stop_process(server)
         backend_log.close()
         frontend_log.close()
+        dist.cleanup()
 
 
 if __name__ == "__main__":

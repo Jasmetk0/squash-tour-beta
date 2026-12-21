@@ -123,7 +123,7 @@ class CheckpointHash:
     def start(cls, cp, text_of):
         return cls(Sha256State().update(checkpoint_prefix(cp)), 0, text_of)
 
-    def _extend(self, events):
+    def _extend(self, events, *, encode=None):
         chain = self.chain
         keep = 0
         while keep < len(chain) and keep < len(events) and chain[keep][0] is events[keep]:
@@ -132,12 +132,13 @@ class CheckpointHash:
         state = chain[-1][1] if chain else self.base
         for event in events[keep:]:
             separator = b"," if self.closed + len(chain) else b""
-            state = state.copy().update(separator + self.text_of(event).encode())
+            data = self.text_of(event).encode() if encode is None else encode(event)
+            state = state.copy().update(separator).update(data)
             chain.append((event, state))
         return state
 
-    def fingerprint(self, cp) -> str:
-        return self._extend(cp.events).copy().update(checkpoint_suffix(cp)).hexdigest()
+    def fingerprint(self, cp, *, encode=None) -> str:
+        return self._extend(cp.events, encode=encode).copy().update(checkpoint_suffix(cp)).hexdigest()
 
     def close(self, events, count):
         """The first ``count`` window events became closed history."""

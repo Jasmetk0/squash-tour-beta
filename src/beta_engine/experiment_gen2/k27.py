@@ -278,6 +278,7 @@ def audit_history(rt):
         CalendarNativeHealthTransitionState,
         advance_native_health_week,
     )
+    from beta_engine.domain.replay_scope import replay_value_scope
 
     facts = rt.summary["k27"]
     check_head(rt)
@@ -287,19 +288,22 @@ def audit_history(rt):
     previous = None
     stop = rt.cp.week.ordinal
     for i in range(stop + 1):
-        life, health = _read_pair(rt, rt.store, i, *ids)
-        if i == 0 and life.week.model_dump(mode="json") != facts["first_week"]:
-            raise G2IntegrityError("K-27 opening week differs from history")
-        if isinstance(health, CalendarNativeHealthTransitionState) and (
-            previous is None or health != advance_native_health_week(
-                previous_lifecycle=previous[0], previous_health=previous[1], next_lifecycle=life,
-            )
-        ):
-            raise G2IntegrityError(f"K-27 natural Health replay failed at week {i}")
-        if i < stop:
-            _extend(prefix, i, [health.model_dump(mode="json")])
-        births.update(_births((life,)))
-        previous = life, health
+        # _read_pair and natural carry ask for the same freshly parsed
+        # lifecycle fingerprint several times. Expire this memo every week.
+        with replay_value_scope(fresh=True):
+            life, health = _read_pair(rt, rt.store, i, *ids)
+            if i == 0 and life.week.model_dump(mode="json") != facts["first_week"]:
+                raise G2IntegrityError("K-27 opening week differs from history")
+            if isinstance(health, CalendarNativeHealthTransitionState) and (
+                previous is None or health != advance_native_health_week(
+                    previous_lifecycle=previous[0], previous_health=previous[1], next_lifecycle=life,
+                )
+            ):
+                raise G2IntegrityError(f"K-27 natural Health replay failed at week {i}")
+            if i < stop:
+                _extend(prefix, i, [health.model_dump(mode="json")])
+            births.update(_births((life,)))
+            previous = life, health
     if prefix.raw() != _health_prefix(facts["health"], stop).raw() or births != facts["births"]:
         raise G2IntegrityError("K-27 summary differs from closed history")
     _applications(_submissions(rt), life, facts)

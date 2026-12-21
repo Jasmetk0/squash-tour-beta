@@ -33,7 +33,7 @@ from beta_engine.domain.tournaments.native_canonical_knockout import (
     validate_ranked_publication_week,
 )
 from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
-from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 
 SCOPE = "native_qmain_edition"
 MIXED_SCOPE = "native_qmain_mixed_pair.v1"
@@ -610,12 +610,11 @@ def _authorities(runtime, pilot, *, promotion_source=None, linked=False):
     return (*active, *archived)
 
 
-def _portfolio_receipt_batches(runtime, authorities):
-    """Preserve authority order, with at most 16 requested receipt models live.
+def _portfolio_receipt_batches(runtime, authorities, pilot=None):
+    """One signed schedule plus batches of at most 16 Draw receipts."""
+    from beta_engine.experiment_gen2 import history_lookup, native_entry_portfolio
 
-    Only existing canonical Q/Main bindings need this evidence. The source
-    verifier still checks every receipt against its actual owner and binding.
-    """
+    schedule = None
     for start in range(0, len(authorities), 16):
         batch = authorities[start:start + 16]
         ids = tuple(dict.fromkeys(
@@ -624,8 +623,30 @@ def _portfolio_receipt_batches(runtime, authorities):
         ))
         receipts = {r.command_id: r for r in runtime.iter_history_receipts(ids)} if ids else {}
         for authority in batch:
-            yield authority, receipts.get(authority.created_command_id)
+            if (pilot is not None and authority.canonical_binding is None
+                    and pilot.finals_for(authority.edition.edition_id) is None):
+                # Exhaust the authenticated iterator before the first use.
+                # All planned Editions share the same Schedule command, but
+                # each still has to match its own frozen specification.
+                if schedule is None:
+                    db = runtime.store.db
+                    position = (db.total_changes, db.execute("PRAGMA data_version").fetchone())
+                    key = native_entry_portfolio.key(pilot.schedule_week, "schedule")
+                    if (any(r.command_id == key for r in runtime.signed.receipts)
+                            and runtime.closed["tour.receipts"].contains(runtime.sink, "cmd:" + key)):
+                        raise G2IntegrityError("Duplicate historical Schedule")
+                    rows = tuple(runtime.iter_history_receipts((key,)))
+                    if len(rows) != 1 or rows[0].command_id != key:
+                        raise G2IntegrityError("Portfolio lacks a unique signed Schedule")
+                    schedule = rows[0]
+                yield authority, schedule
+            else:
+                yield authority, receipts.get(authority.created_command_id)
         receipts.clear()
+    if schedule is not None:
+        history_lookup.check_history_head(runtime)
+        if position != (db.total_changes, db.execute("PRAGMA data_version").fetchone()):
+            raise G2ConflictError("Saved history changed during Schedule verification")
 
 
 def verify_live_sources(runtime, pilot, chain):
@@ -646,7 +667,7 @@ def verify_live_sources(runtime, pilot, chain):
         )
     authorities = _authorities(runtime, pilot, promotion_source=source, linked=current_draft is not None)
     portfolio = isinstance(pilot, native_entry_portfolio.EntryPortfolio)
-    rows = (_portfolio_receipt_batches(runtime, authorities) if portfolio
+    rows = (_portfolio_receipt_batches(runtime, authorities, pilot) if portfolio
             else ((authority, None) for authority in authorities))
     for authority, batch_receipt in rows:
         if (isinstance(pilot, native_entry_portfolio.EntryPortfolio)
@@ -661,7 +682,7 @@ def verify_live_sources(runtime, pilot, chain):
         if binding is None or binding.schema_version not in NATIVE_QMAIN_BINDINGS:
             if isinstance(pilot, native_entry_portfolio.EntryPortfolio):
                 native_entry_portfolio.verify_planned(
-                    runtime, pilot, authority, portfolio_fingerprint=portfolio_fingerprint,
+                    runtime, pilot, authority, batch_receipt, portfolio_fingerprint=portfolio_fingerprint,
                 )
             elif isinstance(pilot, QMAIN_COMPOSITIONS):
                 raise G2IntegrityError("Configured Q/Main pair contains a foreign Edition")

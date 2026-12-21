@@ -483,7 +483,10 @@ class L5Runtime(L2Runtime):
         # Authenticate and parse each window in bounded batches rather than
         # holding all inflated JSON alongside the reconstructed models.
         self.windows = {}
-        cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"])
+        # Use the same scoped encoder as closed history for strict event
+        # hash checks. All models and validators still run on both loads.
+        with active_writer(self._native_writer):
+            cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"])
         state = self._decode_tour(manifests[TOUR_KEY], {f: windows[f"tour.{f}"] for f in TOUR_SEQS})
         life, life_docs = self._decode_list(windows["lifecycle.states"], "lifecycle.states")
         health, health_docs = self._decode_list(windows["health.states"], "health.states")
@@ -530,7 +533,9 @@ class L5Runtime(L2Runtime):
         finally:
             if fax_frame_inspection:
                 self.summary = summary
-        self.cp_fp = self.cp_fingerprint(cp)
+        # Always hash complete validated models, never a remembered blob
+        # digest. The optional encoder is scoped to this cold verification.
+        self.cp_fp = self.cp_fingerprint(cp, opening=True)
         self.tour_fingerprint = self.tour_fingerprint_of(state)
         if (state.checkpoint_fingerprint != self.cp_fp or (state.run_id, state.branch_id) != (self.run_id, self.branch_id)
                 or state.schema_version != "calendar_tour_authority.v5"):
@@ -720,12 +725,19 @@ class L5Runtime(L2Runtime):
     def tour_fingerprint_of(self, state):
         return digest_text(u_text(self.tour_manifest(state)))
 
-    def cp_fingerprint(self, cp):
+    def cp_fingerprint(self, cp, *, opening=False):
         """The production checkpoint fingerprint, byte-exact (K-24, see l5hash)."""
         if cp.competition_root is not self.cp.competition_root or (cp.run_id, cp.branch_id) != (self.run_id,
                                                                                                 self.branch_id):
             return _ORIGINAL_CP_FINGERPRINT(cp)
+        if opening and self._native_writer is not None:
+            return self.cp_hash.fingerprint(cp, encode=self._decoded_event_bytes)
         return self.cp_hash.fingerprint(cp)
+
+    def _decoded_event_bytes(self, event):
+        data = event.model_dump(mode="json")
+        encoded = self._native_writer(data)
+        return encoded if encoded is not None else u_text(data).encode()
 
     def _event_text(self, event):
         known = self._digests.get(id(event))
@@ -1948,13 +1960,7 @@ class L5Runtime(L2Runtime):
                 raise G2ConflictError("Fork target is not an authenticated Saved ancestor")
             source_id, source_root, source = selected
             if (source_id, source_root) != (self.head_id, self.head_root):
-                probe = type(self)(store, self.run_id, self.branch_id, pointer=self.pointer_id)
-                try:
-                    probe._load_head(semantic=True, head=(source_id, source_root))
-                    if "k27" in probe.summary:
-                        k27.audit_history(probe)
-                finally:
-                    probe.close()
+                self._verify_ancestor((source_id, source_root), semantic=True)
 
         owner = source["branch_id"]
         change = {"forked_from_pointer": owner, "forked_from_revision_id": source_id,
@@ -1995,6 +2001,20 @@ class L5Runtime(L2Runtime):
         return [(rid, root) for rid, root, _ in self.store.authenticated_lineage(
             self.run_id, self.pointer_id, expected_head=(self.head_id, self.head_root))]
 
+    def _verify_ancestor(self, found, *, semantic):
+        """Fully verify on a disposable reader before taking the writer lock."""
+        probe = type(self)(self.store, self.run_id, self.branch_id, pointer=self.pointer_id)
+        try:
+            probe._load_head(semantic=semantic, head=found)  # decode BEFORE any write
+            if "k27" in probe.summary:
+                k27.audit_history(probe)
+        finally:
+            probe.close()
+            # Break the two back-references owned by this private probe:
+            # CheckpointHash.text_of (bound method) and _Receipts.rt. Drop
+            # its graph before the post-commit load, even if GC is disabled.
+            probe.cp_hash = probe.receipt_ids = None
+
     def restore(self, target_revision_id, revision_id, *, previous_viewer_branch_id=None,
                 restored_viewer_branch_id=None, semantic=True, expected_data_version=None):
         """Restore ANY Saved ancestor: its header carries its complete window and closed summary."""
@@ -2010,13 +2030,7 @@ class L5Runtime(L2Runtime):
         if found is None:
             raise ValueError("Restore target is not an authenticated ancestor of this Branch HEAD")
         target = self.store.read_header(self.run_id, *found)
-        probe = type(self)(self.store, self.run_id, self.branch_id, pointer=self.pointer_id)
-        try:
-            probe._load_head(semantic=semantic, head=found)  # decode BEFORE any write
-            if "k27" in probe.summary:
-                k27.audit_history(probe)
-        finally:
-            probe.close()
+        self._verify_ancestor(found, semantic=semantic)
         store = self.store
         header = {**target, "revision_id": revision_id, "branch_id": self.pointer_id,
                   "sequence": self.header["sequence"] + 1, "parent_revision_id": self.head_id,

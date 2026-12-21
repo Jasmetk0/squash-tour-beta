@@ -115,3 +115,55 @@ def test_same_head_sqlite_write_during_batch_rejected(archive):
     rt.store.db.execute("UPDATE l5_blobs SET body=body")
     with pytest.raises(G2ConflictError, match="changed during receipt batch"):
         next(stream)
+
+
+def planned_batch(rt, n=35):
+    pilot = SimpleNamespace(schedule_week=1, finals_for=lambda _: None)
+    authorities = tuple(SimpleNamespace(
+        created_command_id="native-portfolio:schedule:1:1",
+        edition=SimpleNamespace(edition_id=f"planned-{i}"), canonical_binding=None,
+    ) for i in range(n))
+    rt.iter_history_receipts = Mock(side_effect=lambda ids: history_lookup.iter_receipts(
+        rt, ids, CalendarTourReceipt,
+    ))
+    return native_qmain._portfolio_receipt_batches(rt, authorities, pilot)
+
+
+def test_one_complete_schedule_read_across_draw_batches_and_no_cross_call_reuse(archive):
+    rt, append = archive
+    schedule = row("native-portfolio:schedule:1:1")
+    digest, = append([schedule])
+    rows = list(planned_batch(rt))
+    assert len(rows) == 35
+    assert all(receipt == schedule and receipt is rows[0][1] for _, receipt in rows)
+    rt.iter_history_receipts.assert_called_once_with((schedule.command_id,))
+    rt.store.db.execute("UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,))
+    with pytest.raises(G2IntegrityError, match="inflate"):
+        list(planned_batch(rt))
+
+
+@pytest.mark.parametrize("foreign", [True, False])
+def test_schedule_reuse_rejects_same_head_write_during_verification(archive, foreign):
+    import sqlite3
+    from contextlib import closing, nullcontext
+
+    rt, append = archive
+    append([row("native-portfolio:schedule:1:1")])
+    stream = planned_batch(rt)
+    next(stream)
+    with closing(sqlite3.connect(rt.store.path, isolation_level=None)) if foreign else nullcontext(rt.store.db) as db:
+        db.execute("UPDATE l5_blobs SET body=zeroblob(3)")
+    with pytest.raises(G2ConflictError, match="during Schedule verification"):
+        list(stream)
+
+
+def test_schedule_rejects_missing_or_duplicate_active_archive_row(archive):
+    rt, append = archive
+    with pytest.raises(G2IntegrityError, match="unique signed Schedule"):
+        list(planned_batch(rt))
+    schedule = row("native-portfolio:schedule:1:1")
+    rt.signed.receipts = (schedule,)
+    assert next(planned_batch(rt, 1))[1] is schedule
+    append([schedule])
+    with pytest.raises(G2IntegrityError, match="Duplicate historical"):
+        list(planned_batch(rt))

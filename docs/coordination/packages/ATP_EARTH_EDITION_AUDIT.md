@@ -59,6 +59,8 @@ Modern edition first passes are complete. The current research focus is cross-se
 
 Early-era checks now distinguish qualifying for an event, seed eligibility, initial seeding, and late draw replacement. Preserve edition-specific effective dates rather than retroactively applying a later surface rule or counting a bye as a played win. Keep gross event awards separate from published weekly movement and verify separate Race and Entry outcomes independently.
 
+The next rules slice covers the historical ranking transition into 2009. Document carry-over conversion, publication timing, and new award tables as separate concerns. Treat event category, participation commitment, and counted-result eligibility as separate properties; use period-effective sources and track open clauses as exceptions, not defaults. Scenario proposals are not runtime changes.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

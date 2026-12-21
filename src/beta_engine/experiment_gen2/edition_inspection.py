@@ -72,7 +72,7 @@ def _closed_week(*, private_process=False):
     try:
         if defer:
             gc.disable()
-        with global_replay_projection_scope(), inspection_inputs():
+        with global_replay_projection_scope(), inspection_inputs(closed_groups=True):
             yield
     finally:
         if defer:

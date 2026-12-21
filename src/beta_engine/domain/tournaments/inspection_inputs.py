@@ -13,10 +13,12 @@ _inputs = ContextVar("closed_inspection_inputs", default=None)
 
 
 @contextmanager
-def inspection_inputs(*, match_guard_budget=None):
+def inspection_inputs(*, match_guard_budget=None, closed_groups=False):
     cache = {"active": True}
     if match_guard_budget is not None:
         cache["remaining"] = match_guard_budget
+    if closed_groups:
+        cache.update(group_bytes={}, group_remaining=32 * 1024 * 1024)
     token = _inputs.set(cache)
     try:
         yield
@@ -54,10 +56,53 @@ def verified_plan(binding, draw, build):
     return plan
 
 
+def group_match_digest(record):
+    """Remember canonical played rows only while projecting this closed week."""
+    cache = _current()
+    if cache is None or "group_bytes" not in cache:
+        return None
+    from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+
+    if type(record) is not CalendarContinuationMatch:
+        return None  # Walkovers and other schemas keep their own fingerprint.
+    raw = canonical_bytes(record.model_dump(mode="json"))
+    if len(raw) <= cache["group_remaining"]:
+        guard = _snapshot(record)
+        size = len(raw) + len(guard)
+        if size <= cache["group_remaining"]:
+            cache["group_remaining"] -= size
+            cache["group_bytes"][id(record)] = (record, guard, raw)
+    return hashlib.sha256(raw).hexdigest()
+
+
+def group_tournament_digest(event):
+    """Same ordered match array as the whole model dump, never a proof by ID."""
+    cache = _current()
+    if cache is None or "group_bytes" not in cache:
+        return None
+    from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+
+    if any(type(row) is not CalendarContinuationMatch for row in event.matches):
+        return None
+
+    def write(digest):
+        for index, row in enumerate(event.matches):
+            if index:
+                digest.update(b",")
+            saved = cache["group_bytes"].pop(id(row), None)
+            if saved is not None and saved[0] is row:
+                if _snapshot(row) != saved[1]:
+                    raise ValueError("Match changed during group verification")
+                digest.update(saved[2])
+            else:
+                digest.update(canonical_bytes(row.model_dump(mode="json")))
+
+    return _stream_event(event, write)
+
+
 def _hash_matches(digest, records, remaining):
     """Stream canonical array bytes. Keep exact mutation guards for the award builder."""
     verified = {}
-    digest.update(b"[")
     for index, row in enumerate(records):
         if index:
             digest.update(b",")
@@ -71,7 +116,6 @@ def _hash_matches(digest, records, remaining):
                     continue
                 remaining -= len(guard)
             verified[id(row)] = (row, guard, hashlib.sha256(raw).hexdigest())
-    digest.update(b"]")
     return verified, remaining
 
 
@@ -85,22 +129,34 @@ def tournament_digest(event):
     cache = _current()
     if cache is None:
         return None
-    data = event.model_dump(mode="json", exclude={"matches"})
-    verified = {}
     remaining = cache.get("remaining")
+    verified = {}
+
+    def write(digest):
+        nonlocal verified, remaining
+        verified, remaining = _hash_matches(digest, event.matches, remaining)
+
+    result = _stream_event(event, write)
+    cache.setdefault("matches", {}).update(verified)
+    if remaining is not None:
+        cache["remaining"] = remaining
+    return result
+
+
+def _stream_event(event, write_matches):
+    data = event.model_dump(mode="json", exclude={"matches"})
     digest = hashlib.sha256(b"{")
     for index, key in enumerate(sorted(data.keys() | {"matches"})):
         if index:
             digest.update(b",")
         digest.update(canonical_bytes(key) + b":")
         if key == "matches":
-            verified, remaining = _hash_matches(digest, event.matches, remaining)
+            digest.update(b"[")
+            write_matches(digest)
+            digest.update(b"]")
         else:
             digest.update(canonical_bytes(data[key]))
     digest.update(b"}")
-    cache.setdefault("matches", {}).update(verified)
-    if remaining is not None:
-        cache["remaining"] = remaining
     return digest.hexdigest()
 
 

@@ -12,7 +12,9 @@ def report(seconds):
         "mode": "time",
         "identity": {
             "input": "fixture",
-            "responses": {"first": [200, 21, "raw", "canonical"], "repeat": []},
+            "responses": {
+                phase: [200, 21, "a" * 64, "b" * 64] for phase in ("first", "repeat")
+            },
         },
         "disk_bytes": 1000,
         "samples": {
@@ -64,11 +66,23 @@ def test_mixed_preview_order_rejected_and_separate_bootstrap_preserved():
             "history",
         ):
             row["samples"][phase] = {"wall": 2, "cpu": 1}
-            row["identity"]["responses"][phase] = [200, 21, "raw", "canonical"]
+            code = {"execute": 201, "save": 201, "stale": 409}.get(phase, 200)
+            row["identity"]["responses"][phase] = [code, 21, "a" * 64, "b" * 64]
     result = compare(reports)
     assert result["bootstrap_wall"]["B2"] == 0.3
     assert result["seconds_mean_median_min_max"]["command"]["wall"]["B"][0] == 10
     assert "recovery" not in result["seconds_mean_median_min_max"]
     reports[-1]["direct_preview"] = False
     with pytest.raises(ValueError, match="different command sequence"):
+        compare(reports)
+
+
+@pytest.mark.parametrize(
+    "index, replacement", [(0, 500), (1, 0), (2, ""), (3, "c" * 64)]
+)
+def test_identical_legs_still_require_valid_stable_http_evidence(index, replacement):
+    reports = [report(1) for _ in range(4)]
+    for row in reports:
+        row["identity"]["responses"]["repeat"][index] = replacement
+    with pytest.raises(ValueError, match="HTTP"):
         compare(reports)

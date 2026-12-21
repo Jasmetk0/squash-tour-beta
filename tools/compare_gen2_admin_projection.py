@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 from statistics import mean, median
 
@@ -17,6 +18,30 @@ TOTALS = {
 
 def distribution(values):
     return [mean(values), median(values), min(values), max(values)]
+
+
+def _check_responses(leg, responses, phases):
+    if set(responses) != phases - {"imports", "open", "restart"}:
+        raise ValueError(f"{leg} is missing response evidence")
+    created = {"execute", "save", "restore"}
+    for phase, row in responses.items():
+        expected = 409 if phase == "stale" else 201 if phase in created else 200
+        if (
+            not isinstance(row, list)
+            or len(row) != 4
+            or row[0] != expected
+            or type(row[1]) is not int
+            or row[1] <= 0
+            or any(
+                not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest)
+                for digest in row[2:]
+            )
+        ):
+            raise ValueError(f"{leg} has invalid HTTP evidence for {phase}")
+    if responses["first"] != responses["repeat"] or responses.get(
+        "restored"
+    ) != responses.get("restored_repeat"):
+        raise ValueError(f"{leg} has unstable repeated HTTP responses")
 
 
 def compare(reports):
@@ -42,12 +67,7 @@ def compare(reports):
             raise ValueError(f"{leg} uses a different command sequence")
         if report["identity"] != reference["identity"]:
             raise ValueError(f"{leg} differs in input, response or Saved identity")
-        if set(report["identity"]["responses"]) != phases - {
-            "imports",
-            "open",
-            "restart",
-        }:
-            raise ValueError(f"{leg} is missing response evidence")
+        _check_responses(leg, report["identity"]["responses"], phases)
     groups = {name: (name,) for name in sorted(phases)}
     groups.update({key: value for key, value in TOTALS.items() if value[0] in phases})
 

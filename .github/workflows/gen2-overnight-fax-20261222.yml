@@ -1,0 +1,141 @@
+name: Gen II overnight FAX endurance and determinism
+# Deliberately isolated: generated inputs; no original career or private data upload.
+on:
+  push:
+    branches:
+      - work/gen2-integration-blocker-proof-20261221
+    paths:
+      - .github/workflows/gen2-overnight-fax-20261222.yml
+permissions:
+  contents: read
+jobs:
+  endurance:
+    name: 1040 players / ${{ matrix.lane }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [continuous, restarted]
+    env:
+      CANDIDATE_SHA: "8019e5b7f88ba9d450ca6650b261cb39b0bcb56b"
+      PYTHONPATH: ${{ github.workspace }}/candidate/src:${{ github.workspace }}/candidate
+      PYTHONHASHSEED: "0"
+      PYTHONOPTIMIZE: "0"
+      SQUASH_GEN2_CPP_CANONICAL: "on"
+      SQUASH_GEN2_SLOT_WORKERS: "1"
+      SQUASH_GEN2_MAX_READERS: "1"
+      SQUASH_GEN2_SERIAL_RESULT_BYTES: "1"
+      BETA_ENGINE_MATCH_WORKERS: "0"
+    steps:
+      - name: Checkout isolated orchestration
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: "5040dc4a396217971774283a82bc95d41ca7960c"
+          path: coordinator
+          persist-credentials: false
+      - name: Checkout frozen engineering candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: candidate/.github/requirements/fast-ci-linux.lock.txt
+      - name: Install exact runtime, compile writer, verify preflight
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          python tools/build_gen2_canonical.py
+          python tools/build_gen2_canonical.py --check
+          python -m py_compile ../coordinator/tools/run_gen2_overnight_20261222.py
+          python ../coordinator/tools/run_gen2_overnight_20261222.py run --help
+          python -m tools.bench_fax_endurance run --help
+          free -m
+          df -h "$RUNNER_TEMP"
+      - name: Self-test cumulative proof and malformed evidence rejection
+        run: |
+          python - <<'PY'
+          import importlib.util
+          import json
+          import tempfile
+          from pathlib import Path
+          path = Path("coordinator/tools/run_gen2_overnight_20261222.py")
+          spec = importlib.util.spec_from_file_location("night", path)
+          m = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(m)
+          with tempfile.TemporaryDirectory() as d:
+              p, q = Path(d)/"a.jsonl", Path(d)/"b.jsonl"
+              row = dict.fromkeys(m.WEEK_FIELDS, 0)
+              row.update(head_id="synthetic-revision", head_root="synthetic-root", serial_delta={"calls": 3})
+              p.write_text(json.dumps(row)+"\n")
+              q.write_text(json.dumps({**row, "wall_s": 9})+"\n")
+              a, b = m.aggregate_rows([p]), m.aggregate_rows([q])
+              assert a[0]["prefix_digest"] == b[0]["prefix_digest"]
+              assert "head_id" not in a[0] and "head_root" not in a[0]
+              q.write_text(json.dumps({**row, "head_root": "different"})+"\n")
+              assert m.aggregate_rows([q])[0]["prefix_digest"] != a[0]["prefix_digest"]
+              try:
+                  m.aggregate_rows([p, q])
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError("Duplicate ordinal not rejected")
+              q.write_text(json.dumps({**row, "ordinal": 1})+"\n")
+              assert len(m.aggregate_rows([p, q])) == 2
+          PY
+      - name: Actual endurance, cold verification and bounded independent replay
+        timeout-minutes: 330
+        env:
+          LANE: ${{ matrix.lane }}
+        run: |
+          python coordinator/tools/run_gen2_overnight_20261222.py run \
+            --candidate "$GITHUB_WORKSPACE/candidate" \
+            --private "$RUNNER_TEMP/fax-night-private" \
+            --output "$RUNNER_TEMP/fax-night-public/aggregate.json" \
+            --lane "$LANE"
+      - name: Publish only numeric aggregates and one-way cumulative proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-night-fax-${{ matrix.lane }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fax-night-public/aggregate.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  compare:
+    name: Compare exact Saved sequence and sporting counts
+    needs: endurance
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: "5040dc4a396217971774283a82bc95d41ca7960c"
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: gen2-night-fax-*-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/night-results
+      - name: Fail closed on missing coverage or any divergence
+        env:
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          python3 tools/run_gen2_overnight_20261222.py compare \
+            --continuous "$RUNNER_TEMP/night-results/gen2-night-fax-continuous-$ATTEMPT/aggregate.json" \
+            --restarted "$RUNNER_TEMP/night-results/gen2-night-fax-restarted-$ATTEMPT/aggregate.json" \
+            --output "$RUNNER_TEMP/night-comparison.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: gen2-night-comparison-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/night-comparison.json
+          if-no-files-found: warn
+          retention-days: 7

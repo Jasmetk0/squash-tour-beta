@@ -52,3 +52,11 @@ This is a documentation coordination lane from `buuk`. Keep historical-source, r
 - All 1,742 distinct inherited edition profiles for 2000–2026 now have a first independent deep pass. The ledger contains four additional preliminary records for keys later given a full pass; those are not four more editions.
 - Newly held companion editions outside that frozen inventory are tracked separately and do not change this denominator.
 - The 811 inherited profiles for 1990–1999 form a separate historical queue. Nominal closure, production playability, W52 conversion approval and data rights remain separate; no claim of completion is made for those gates.
+
+## Separate 1990–1999 first-pass queue
+
+| Measure | Count |
+| --- | ---: |
+| Inherited profiles in this older phase | 811 |
+| Distinct profiles with first deep pass | 1 |
+| Fully closed nominal audits in this phase | 0 |

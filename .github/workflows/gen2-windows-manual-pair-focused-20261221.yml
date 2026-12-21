@@ -13,7 +13,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     env:
-      ACCEPTANCE_SHA: "0e136dd6178e67b0e317d89b0da797a01edf25c4"
+      ACCEPTANCE_SHA: "b60ce309cd681ff5d8a7f30eb8e8a2858f45a999"
       PYTHONPATH: ${{ github.workspace }}/src
       PYTHONOPTIMIZE: "0"
     steps:
@@ -49,6 +49,12 @@ jobs:
           & $python -m tools.desktop.check_build_dependencies
           Add-Content -Path $env:GITHUB_PATH -Value $scripts -Encoding utf8
           npm --prefix web ci --ignore-scripts
+      - name: Test targeted diagnostic and validator guards
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:GITHUB_EVENT_NAME = "internal_release_acceptance"
+          python -m pytest -q tests/tools/test_release_browser_readiness.py tests/tools/test_release_browser_evidence.py tests/tools/test_manual_pair_processes.py tests/tools/test_manual_pair_diagnostic.py --maxfail=1
       - name: Install real Chromium
         shell: pwsh
         run: |
@@ -67,9 +73,13 @@ jobs:
           $report = Join-Path $env:RUNNER_TEMP "manual-pair-focused/result.json"
           if (Test-Path $report) {
             $r = Get-Content -Raw $report | ConvertFrom-Json
-            $r | Select-Object tested_sha,probe_status,acceptance_status,error,blocker,browser_errors,pageerrors,server_errors,observed_prerequisite_reads | ConvertTo-Json -Depth 20
+            $r | Select-Object tested_sha,probe_status,acceptance_status,error,blocker,browser_errors,pageerrors,server_errors,observed_prerequisite_reads,observed_stock_gen2_capability_reads | ConvertTo-Json -Depth 20
           } else {
             Write-Output "No browser report was produced."
+          }
+          $network = Join-Path $env:RUNNER_TEMP "manual-pair-focused/network.json"
+          if (Test-Path $network) {
+            Get-Content -Raw $network | ConvertFrom-Json | Where-Object { $_.path -eq "/admin/gen2/capabilities" } | ConvertTo-Json -Depth 10
           }
       - name: Retain synthetic error evidence only
         if: always()

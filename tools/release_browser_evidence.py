@@ -8,7 +8,7 @@ from urllib.parse import quote, urlsplit
 
 from tools.release_browser_readiness import (
     STOCK_CAPABILITY_PATH, STOCK_CAPABILITY_URL, known_prerequisite_error,
-    known_stock_capability_absence,
+    known_stock_capability_absence, known_stock_capability_navigation_abort,
 )
 from tools.release_evidence import artifact, json_digest, validate_sha
 
@@ -342,6 +342,8 @@ class BrowserTraffic:
                 "Reported prerequisites differ from raw browser network",
             )
         stock_reads = [record for record in network if known_stock_capability_absence(record)]
+        if any(known_stock_capability_navigation_abort(record) for record in network):
+            require(bool(stock_reads), "Aborted stock Gen II capability GET lacks completed absence response")
         if stock_reads or "observed_stock_gen2_capability_reads" in self.report:
             require(
                 self.report.get("observed_stock_gen2_capability_reads") == stock_reads,
@@ -373,7 +375,7 @@ class BrowserTraffic:
         )
         if record.get("url") == STOCK_CAPABILITY_URL or record.get("path") == STOCK_CAPABILITY_PATH:
             require(
-                known_stock_capability_absence(record),
+                known_stock_capability_absence(record) or known_stock_capability_navigation_abort(record),
                 "Unexpected stock Gen II capability response",
             )
             return

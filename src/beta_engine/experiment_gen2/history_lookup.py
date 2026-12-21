@@ -5,6 +5,7 @@ from itertools import islice
 
 from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
 
 def read(sink, digest):
@@ -407,10 +408,13 @@ def grouped_matches(rt, match_ids, select_model):
 
     for (_, elements), remaining in groups.items():
         for digest in elements:
-            for record in _accepted(rt, read(rt.sink, digest), select_model):
-                if record.match_id in remaining:
-                    found[record.match_id] = owned(rt, record)
-                    remaining.remove(record.match_id)
+            # One synchronous event at a time. Release the temporary graph
+            # before resuming automatic cyclic collection.
+            with paused_cyclic_gc():
+                for record in _accepted(rt, read(rt.sink, digest), select_model):
+                    if record.match_id in remaining:
+                        found[record.match_id] = owned(rt, record)
+                        remaining.remove(record.match_id)
             if not remaining:
                 break
         if remaining:

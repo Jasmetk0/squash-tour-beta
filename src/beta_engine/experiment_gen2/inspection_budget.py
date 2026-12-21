@@ -64,10 +64,10 @@ def _available():
     return min(memory, max(0, limit - used)) if limit and used is not None else memory
 
 
-def reader_limit():
+def reader_limit(*, worker_mib=1280, reserve_mib=512):
     """Only reduce the earlier four-worker ceiling. Unknown memory stays serial.
 
-    Leave 512 MiB for the parent and budget 1.25 GiB per spawned process.
+    By default leave 512 MiB for the parent and budget 1.25 GiB per spawned process.
     This is admission control, not a hard memory guarantee for arbitrary worlds.
     """
     if multiprocessing.current_process().daemon:
@@ -79,5 +79,5 @@ def reader_limit():
     memory = _available()
     if memory is None:
         return 1
-    by_memory = (memory // (1024 * 1024) - 512) // 1280
+    by_memory = (memory // (1024 * 1024) - reserve_mib) // worker_mib
     return max(1, min(4, requested, _cpu_budget(), by_memory))

@@ -163,3 +163,28 @@ def test_collection_policy_restored_after_exception_nested_custom_and_threaded_r
     finally:
         gc.set_threshold(*original)
         gc.enable() if enabled else gc.disable()
+
+
+@pytest.mark.parametrize("group", [True, False])
+def test_guard_is_bound_to_the_actual_dump_even_if_nested_values_change(schema, monkeypatch, group):
+    row = played()
+    event = tournament(row)
+    encode = inputs.canonical_bytes
+    assert inputs._dump_guard(row, row.model_dump(mode="json")) == inputs._snapshot(row)
+
+    def change_after_dump(data):
+        result = encode(data)
+        if isinstance(data, dict) and "points" in data:
+            row.points["Hráč"][0] = 0.0
+        return result
+
+    with history._closed_week(), monkeypatch.context() as patch:
+        patch.setattr(inputs, "canonical_bytes", change_after_dump)
+        if group:
+            inputs.group_match_digest(row)
+            with pytest.raises(ValueError, match="changed during group"):
+                inputs.group_tournament_digest(event)
+        else:
+            inputs.tournament_digest(event)
+            with pytest.raises(ValueError, match="changed during tournament"):
+                inputs.match_digest(row)

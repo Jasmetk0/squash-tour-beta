@@ -1,6 +1,7 @@
 """Bounded read-only processing of already authenticated L5 event lists.
 
-Workers receive only digests, owner and file identity. They open their own
+Workers receive digests, owner, file identity and, for cross-week checks,
+the frozen portfolio from the authenticated opening. They open their own
 read-only connection, verify the bytes and run the same domain projection
 as a sequential read. They never inherit a live SQLite connection or write.
 """
@@ -26,6 +27,7 @@ class _Source:
     branch_id: str
     identity: tuple
     ids: dict
+    portfolio: object | None = None
 
 
 @dataclass(frozen=True)
@@ -33,13 +35,14 @@ class _Read:
     run_id: str
     branch_id: str
     sink: _Sink
+    native_qmain: object | None = None
 
 
 def _worker(source, part):
     from beta_engine.experiment_gen2.edition_inspection import _Projection, _scan
 
     with closing(L5Store.inspection_reader(source.path, source.run_id, source.identity)) as store:
-        reader = _Read(source.run_id, source.branch_id, _Sink(store))
+        reader = _Read(source.run_id, source.branch_id, _Sink(store), source.portfolio)
         projection = _Projection(reader, source.ids)
         # A physical segment is a hint, never permission to split a week.
         if not _scan(projection, part[1], require_boundary=part[0] != 0, private_process=True):
@@ -91,6 +94,32 @@ def _payloads(chunks, pids):
         yield rows
 
 
+def _portfolio_parts(parts):
+    """Split once between close operations, balancing non-marker events.
+
+    A long preseason can have dozens of one-marker segments. Spawning
+    readers for those alone adds startup and portfolio copies without
+    dividing any match work. The estimates never authorize a boundary.
+    """
+    weights = [max(0, len(events) - 1) for _, events in parts]
+    total = sum(weights)
+    left = 0
+    best = None
+    for index, count in enumerate(weights[:-1], 1):
+        left += count
+        if left and left < total:
+            score = abs(total - 2 * left)
+            if best is None or score < best[0]:
+                best = score, index
+    if best is None:
+        return None
+    cut = best[1]
+    return [
+        (group[0][0], tuple(d for _, events in group for d in events))
+        for group in (parts[:cut], parts[cut:])
+    ]
+
+
 def parallel_rows(runtime, ids, events):
     """Use only the full clean prefix. Drafts and incremental tails stay in-process."""
     if len(events) < 24 or runtime.sink.pending or len(events) != runtime.closed["cp.events"].base:
@@ -101,8 +130,24 @@ def parallel_rows(runtime, ids, events):
     parts = _segments(runtime, events)
     if len(parts) < 3:
         return None
+    package = getattr(runtime, "native_qmain", None)
+    portfolio = None
+    if getattr(package, "cross_week", False):
+        from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
+
+        if type(package) is not EntryPortfolio:
+            return None
+        parts = _portfolio_parts(parts)
+        if not parts:
+            return None
+        # Both readers must fit. Each can hold a complete Qualification
+        # and Main chain, so charge more than an ordinary weekly reader.
+        if reader_limit(worker_mib=1536, reserve_mib=768) < 2:
+            return None
+        portfolio = package
+        workers = 2
     store = runtime.store
-    source = _Source(store.path, runtime.run_id, runtime.branch_id, store.file_identity, ids)
+    source = _Source(store.path, runtime.run_id, runtime.branch_id, store.file_identity, ids, portfolio)
     return run_segments(source, parts, workers)
 
 

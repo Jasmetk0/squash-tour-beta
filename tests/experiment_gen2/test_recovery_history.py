@@ -322,3 +322,92 @@ def test_archive_batches_stop_before_active_and_future_reservations(
     portfolio.verify_finals_reservation_presence(rt, pilot, ())
     assert seen == list(zip(range(10, 400, 52), [8, 8, 8, 8, 4, 4, 0, 0], strict=True))
     assert reads.count("tour.receipts") == reads.count("tour.transitions") == 2
+
+
+def test_nested_week_audit_uses_private_memo_even_on_failure():
+    from beta_engine.domain.replay_scope import active_memo, replay_value_scope
+
+    with replay_value_scope():
+        original = active_memo()
+        with pytest.raises(ValueError), replay_value_scope(fresh=True):
+            assert active_memo() is not original
+            raise ValueError
+        assert active_memo() is original
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_probe_graph_is_released_without_waiting_for_gc(fail):
+    import weakref
+
+    references = []
+
+    class Reader:
+        def __init__(self, store, run, branch, *, pointer):
+            self.store, self.run_id, self.branch_id, self.pointer_id = store, run, branch, pointer
+            self.summary = {}
+
+        def _load_head(self, **kwargs):
+            references.append(weakref.ref(self))
+            self.cp_hash = SimpleNamespace(text_of=self._load_head)
+            self.receipt_ids = SimpleNamespace(rt=self)
+            if fail:
+                raise ValueError("invalid")
+
+        def close(self):
+            self.store.append("closed")
+
+    log = []
+    owner = Reader(log, "r", "b", pointer="p")
+    enabled = gc.isenabled()
+    try:
+        gc.disable()
+        if fail:
+            with pytest.raises(ValueError, match="invalid"):
+                L5Runtime._verify_ancestor(owner, ("head", "root"), semantic=True)
+        else:
+            L5Runtime._verify_ancestor(owner, ("head", "root"), semantic=True)
+        assert log == ["closed"] and references[0]() is None
+        assert not gc.isenabled()
+    finally:
+        if enabled:
+            gc.enable()
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_saved_projection_preserves_sporting_owner_and_releases_probe(monkeypatch, fail):
+    import weakref
+
+    from beta_engine.api import gen2_managed_history as history
+
+    references = []
+
+    class Reader:
+        def __init__(self, store, run, branch, *, pointer):
+            self.store, self.run_id = store, run
+            self.branch_id, self.pointer_id = branch, pointer
+
+        def _load_head(self, *, semantic, head):
+            assert (self.branch_id, self.pointer_id) == ("sporting", "ancestor")
+            assert semantic and head == ("target", "root")
+            self.cp_hash = SimpleNamespace(text_of=self._load_head)
+            self.receipt_ids = SimpleNamespace(rt=self)
+
+        def close(self):
+            self.store.append("closed")
+
+    def read(probe):
+        references.append(weakref.ref(probe))
+        if fail:
+            raise ValueError("invalid projection")
+        return {"rows": []}
+
+    header = {"sporting_branch_id": "sporting", "branch_id": "ancestor"}
+    monkeypatch.setattr(history, "_consistent_history", lambda _, inspect: inspect([("target", "root", header)]))
+    owner = Reader([], "run", "sporting", pointer="child")
+    if fail:
+        with pytest.raises(ValueError, match="invalid projection"):
+            history._revision(owner, "target", read)
+    else:
+        response = history._revision(owner, "target", read)
+        assert response["branch_id"] == "child" and response["rows"] == []
+    assert owner.store == ["closed"] and references[0]() is None

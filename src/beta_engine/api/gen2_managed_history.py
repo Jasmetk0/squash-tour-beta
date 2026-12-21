@@ -72,21 +72,21 @@ def _page(size, offset, limit):
 
 
 def _revision(runtime, target_id, project):
+    from beta_engine.experiment_gen2.runtime_l5 import historical_reader
+
     def inspect(chain):
         selected = next((item for item in chain if item[0] == target_id), None)
         if selected is None:
             raise G2ConflictError("Target is outside this authenticated lineage")
         revision, root, header = selected
         sporting = header.get("sporting_branch_id", header["branch_id"])
-        probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=header["branch_id"])
-        try:
-            probe._load_head(semantic=True, head=(revision, root))
+        with historical_reader(
+            runtime, sporting, header["branch_id"], (revision, root), semantic=True,
+        ) as probe:
             return {
                 "run_id": runtime.run_id, "branch_id": runtime.pointer_id, "revision_id": revision, "root": root,
                 **project(probe),
             }
-        finally:
-            probe.close()
 
     return _consistent_history(runtime, inspect)
 

@@ -25,7 +25,6 @@ import argparse
 import gc
 import json
 import os
-import resource
 import shutil
 import sqlite3
 import sys
@@ -56,7 +55,11 @@ def _parse_utc(value: str) -> datetime:
 
 
 def _proc_status_kb() -> tuple[int, int]:
-    """Read (VmRSS_kB, VmHWM_kB) from /proc/self/status on Linux; (0, 0) elsewhere."""
+    """Read (VmRSS_kB, VmHWM_kB) from /proc/self/status on Linux or equivalent Windows counters."""
+    if sys.platform == "win32":
+        from tools.gen2_benchmark_memory import current_rss_kib
+
+        return current_rss_kib(), base.peak_rss_kib()
     rss_kb = 0
     hwm_kb = 0
     status_path = Path("/proc/self/status")
@@ -74,6 +77,13 @@ def _proc_status_kb() -> tuple[int, int]:
 
 
 def _mem_available_mb() -> float | None:
+    if sys.platform == "win32":
+        from beta_engine.experiment_gen2.inspection_budget import _windows_free
+
+        free = _windows_free()
+        if free is None:
+            raise OSError("Unable to measure available RAM")
+        return round(free / 2**20, 1)
     meminfo = Path("/proc/meminfo")
     if not meminfo.exists():
         return None
@@ -93,6 +103,11 @@ def _disk_free_gb(path: Path) -> float:
 
 
 def _cpu_times() -> tuple[float, float]:
+    if sys.platform == "win32":
+        times = os.times()
+        return times.user, times.system
+    import resource
+
     usage = resource.getrusage(resource.RUSAGE_SELF)
     return float(usage.ru_utime), float(usage.ru_stime)
 

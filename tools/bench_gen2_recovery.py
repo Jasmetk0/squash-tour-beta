@@ -1,4 +1,4 @@
-"""One fresh Linux worker per offline generated snapshot. No production saves."""
+"""One fresh worker per offline generated snapshot. No production saves."""
 
 import argparse
 import asyncio
@@ -8,7 +8,6 @@ import hashlib
 import json
 import pstats
 import re
-import resource
 import shutil
 import sqlite3
 import tempfile
@@ -20,6 +19,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tools import bench_fax_v03_full_season as bench
+from tools.gen2_benchmark_memory import current_rss_kib, peak_rss_kib
 
 
 def _digest(path):
@@ -28,7 +28,7 @@ def _digest(path):
 
 
 def _rss():
-    return int(Path("/proc/self/status").read_text().split("VmRSS:")[1].split()[0])
+    return current_rss_kib()
 
 
 def _stats(profile):
@@ -195,7 +195,7 @@ async def run(args, db):
             )
         sample.update(
             rss_kib=_rss(),
-            peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            peak_kib=peak_rss_kib(),
             counters=counters() - before,
         )
 

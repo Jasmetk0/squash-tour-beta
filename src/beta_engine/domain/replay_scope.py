@@ -21,8 +21,8 @@ _memo = ContextVar("native_replay_value_memo", default=None)
 
 
 @contextmanager
-def replay_value_scope():
-    token = _memo.set({"identity": {}}) if _memo.get() is None else None
+def replay_value_scope(*, fresh=False):
+    token = _memo.set({"identity": {}}) if fresh or _memo.get() is None else None
     try:
         yield
     finally:

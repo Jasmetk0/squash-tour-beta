@@ -1445,7 +1445,7 @@ def verify_planned_finals(rt, pilot, authority, *, portfolio_fingerprint=None):
         raise G2IntegrityError("Finals reservation fingerprint differs from its signed Schedule")
 
 
-def verify_planned(rt, pilot, authority, *, portfolio_fingerprint=None):
+def verify_planned(rt, pilot, authority, signed, *, portfolio_fingerprint=None):
     if pilot.finals_for(authority.edition.edition_id) is not None:
         # The complete reservation presence check also verifies this authority.
         verify_planned_finals(rt, pilot, authority, portfolio_fingerprint=portfolio_fingerprint)
@@ -1453,16 +1453,16 @@ def verify_planned(rt, pilot, authority, *, portfolio_fingerprint=None):
     spec = native_qmain.owned_edition(pilot, authority.edition.edition_id)
     schedule_week = pilot.schedule_week
     schedule_id = key(schedule_week, "schedule")
-    signed = receipt(rt, schedule_id)
     command = signed.request.get("command", {}) if signed else {}
     if (
-        spec is None or authority.canonical_binding is not None or authority.draft_promotion is not None
+        not signed or signed.command_id != schedule_id
+        or spec is None or authority.canonical_binding is not None or authority.draft_promotion is not None
         or authority.edition != _planned_edition(spec) or authority.created_command_id != schedule_id
         or authority.created_saved_head != command.get("expected_saved_head")
         or command.get("command_id") != schedule_id or command.get("action") != "resolve-live-entry"
         or command.get("edition_id") is not None
         or command.get("data") != PortfolioCommand(stage="schedule", ordinal=1).model_dump(mode="json")
         or not signed.request.get("explicit_confirmation")
-        or _entry(rt, pilot, schedule_id, portfolio_fingerprint=portfolio_fingerprint).get("week") != schedule_week
+        or _entry_from_receipt(signed, pilot, portfolio_fingerprint=portfolio_fingerprint).get("week") != schedule_week
     ):
         raise G2IntegrityError("Portfolio planning differs from its owned signed Schedule")

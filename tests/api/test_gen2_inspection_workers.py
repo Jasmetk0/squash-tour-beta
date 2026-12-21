@@ -168,3 +168,99 @@ def test_fast_slot_hint_never_proves_schema_or_owner(owner, monkeypatch):
     with pytest.raises(ValueError):
         history._decode_event(valid.replace("[1]", "[false,"))
     assert history._decode_event('{"accepted":[],"schema_version":"calendar_native_sporting_week.v1"}') is None
+
+
+@pytest.mark.pr_critical
+def test_portfolio_parts_keep_every_event_and_avoid_marker_only_workers():
+    markers = [(i, (str(i),)) for i in range(60)]
+    first = (60, ("week", "q", "main"))
+    assert workers._portfolio_parts([*markers, first]) is None
+    other = [(63, ("w",)), (64, ("w", "match")), (66, ("w", "final"))]
+    parts = workers._portfolio_parts([*markers, first, *other])
+    assert [start for start, _ in parts] == [0, 63]
+    assert parts[0][1] == tuple(str(i) for i in range(60)) + first[1]
+    assert parts[1][1] == ("w", "w", "match", "w", "final")
+
+
+@pytest.mark.pr_critical
+def test_incomplete_worker_chain_forces_full_recheck_and_serial_rejection(monkeypatch):
+    authority = SimpleNamespace(
+        edition=SimpleNamespace(edition_id="e"),
+        canonical_binding=SimpleNamespace(schedule=SimpleNamespace(qualification=(1,), main=(2,))),
+    )
+    package = SimpleNamespace(cross_week=True, edition_id="e")
+    projection = history._Projection(SimpleNamespace(native_qmain=package), {"e": "digest"})
+    slot = history.GlobalSlot.model_construct(authorities=(authority,))
+    monkeypatch.setattr(history, "is_cross_week", lambda value: value is authority)
+    monkeypatch.setattr(history, "completed_tournaments", lambda *args, **kwargs: ())
+    for private in (True, False):
+        weeks = iter(([slot], []))
+        monkeypatch.setattr(history, "_week", lambda *args, weeks=weeks: next(weeks))
+        if private:
+            assert history._scan_cross_week(projection, (), None, private_process=True) is False
+        else:
+            with pytest.raises(G2IntegrityError, match="complete Qualification"):
+                history._scan_cross_week(projection, (), None, private_process=False)
+
+
+@pytest.mark.pr_critical
+def test_validated_roster_uses_complete_ordered_value_in_one_week():
+    from beta_engine.domain.players.attribute_catalog import CANONICAL_PLAYER_ATTRIBUTES
+    from beta_engine.domain.players.sporting import PlayerSportingRecord
+
+    def player(pid, value=80, **kwargs):
+        return PlayerSportingRecord(
+            player_id=pid, attributes=tuple((a, value) for a in CANONICAL_PLAYER_ATTRIBUTES),
+            potential_ovr=110, potential_identity=pid, potential_provenance="generated",
+            development_timing="Standard", current_form=75, long_term_form_norm=70,
+            match_sharpness=60, long_term_fatigue=10, **kwargs,
+        )
+
+    roster = history.ClosedSlotRoster()
+    a, b = roster.share((player("a"), player("b")))
+    same, changed = roster.share((player("a"), player("b", 81)))
+    assert same is a and changed is not b and changed.attributes[0][1] == 81
+    first, second = roster.share((player("b", 81), player("a")))
+    assert first is not changed and second is not a
+    assert roster.share((player("b", 81), player("a", health_state="unsupported")))[1] is not second
+    assert history.ClosedSlotRoster().share((player("a"), player("b")))[0] is not a
+    with pytest.raises(ValueError):
+        player("a", 201)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("free, requested, eligible", [(3839, 2, False), (3840, 1, False), (3840, 4, True)])
+def test_cross_week_admission_requires_two_complete_reader_budgets(
+    tmp_path, monkeypatch, free, requested, eligible,
+):
+    from beta_engine.experiment_gen2 import inspection_budget as budget
+    from beta_engine.experiment_gen2 import native_entry_portfolio
+
+    class Portfolio:
+        cross_week = True
+
+    calls = []
+
+    def dispatch(source, parts, limit):
+        calls.append((source, parts, limit))
+        return {}
+
+    monkeypatch.setattr(native_entry_portfolio, "EntryPortfolio", Portfolio)
+    monkeypatch.setattr(budget, "_available", lambda: free * 2**20)
+    monkeypatch.setattr(budget, "_cpu_budget", lambda: 4)
+    monkeypatch.setenv("SQUASH_GEN2_MAX_READERS", str(requested))
+    monkeypatch.setattr(workers, "run_segments", dispatch)
+    with closing(L5Store(tmp_path / "synthetic.sqlite", create=True)) as store:
+        runtime, events = _markers(store)
+        runtime.native_qmain = SimpleNamespace(cross_week=True)
+        assert workers.parallel_rows(runtime, {}, events) is None
+        runtime.native_qmain = Portfolio()
+        result = workers.parallel_rows(runtime, {}, events)
+        if eligible:
+            assert result == {}
+            [(source, parts, limit)] = calls
+            assert source.portfolio is runtime.native_qmain
+            assert len(parts) == limit == 2
+            assert tuple(d for _, group in parts for d in group) == events
+        else:
+            assert result is None and not calls

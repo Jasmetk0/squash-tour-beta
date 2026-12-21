@@ -1,4 +1,4 @@
-"""One fresh process and one private generated SQLite copy per Admin measurement (Linux)."""
+"""One fresh process and one private generated SQLite copy per Admin measurement."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ import hashlib
 import json
 import pstats
 import random
-import resource
 import shutil
 import sqlite3
+import sys
 import tempfile
 import time
 from collections import Counter
@@ -49,6 +49,11 @@ def _collections(row):
 def _profile(profile):
     selected = {
         "_load_head",
+        "audit_history",
+        "advance_native_health_week",
+        "verify_live_sources",
+        "authenticated_lineage",
+        "restore",
         "_decode",
         "_decode_list",
         "_parse_lifecycle_json",
@@ -140,6 +145,30 @@ def _wire(port, path, payload):
         return response.status, response.read()
 
 
+@contextmanager
+def _workspace(retain):
+    if retain is None:
+        with tempfile.TemporaryDirectory() as tmp:
+            yield Path(tmp)
+    else:
+        # Keep a timed-out copy for offline inspection, never open an old one.
+        retain.mkdir(exist_ok=False)
+        yield retain.resolve()
+
+
+def _durable_position(db, branch):
+    with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as reader:
+        reader.execute("BEGIN")
+        pointer = reader.execute(
+            "SELECT head_revision_id, head_root FROM l5_branches WHERE branch_id=?",
+            (branch,),
+        ).fetchone()
+        drafts = reader.execute(
+            "SELECT COUNT(*) FROM l5_drafts WHERE branch_id=?", (branch,)
+        ).fetchone()[0]
+        return {"pointer": pointer, "drafts": drafts}
+
+
 async def run(args, db, cpu, wall):
     import uvicorn
 
@@ -160,10 +189,12 @@ async def run(args, db, cpu, wall):
     source = args.source.resolve(strict=True)
     if any(Path(str(source) + s).exists() for s in ("-wal", "-shm", "-journal")):
         raise ValueError("Close the generated snapshot first")
+    copy_started = time.perf_counter()
     digest = recovery._digest(source)
     shutil.copyfile(source, db)
     if recovery._digest(db) != digest:
         raise ValueError("Copy differs")
+    copy_wall = time.perf_counter() - copy_started
     with closing(sqlite3.connect(db)) as conn:
         [(branch, head, root)] = conn.execute(
             "SELECT branch_id,head_revision_id,head_root FROM l5_branches"
@@ -204,8 +235,10 @@ async def run(args, db, cpu, wall):
             row.update(wall=time.perf_counter() - wall, cpu=time.process_time() - cpu)
         row.update(
             rss_kib=recovery._rss(),
-            peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            peak_kib=recovery.peak_rss_kib(),
             counters=counters() - before,
+            db_bytes=db.stat().st_size,
+            wal_bytes=wal.stat().st_size if (wal := Path(str(db) + "-wal")).exists() else 0,
         )
 
     @asynccontextmanager
@@ -259,8 +292,29 @@ async def run(args, db, cpu, wall):
             )
 
         before = position()
-        with measure(name):
-            code, raw = await asyncio.to_thread(_wire, port, prefix + suffix, payload)
+        started = time.perf_counter()
+        try:
+            with measure(name):
+                code, raw = await asyncio.to_thread(_wire, port, prefix + suffix, payload)
+        except TimeoutError:
+            # Even a timed-out POST may have committed. Observe the actual
+            # pointer and journal on a separate reader. Never retry a write.
+            failure = report["timeout"] = {
+                "phase": name,
+                "elapsed": time.perf_counter() - started,
+                "before": before[3:5],
+                "runtime": (active.head_id, active.head_root),
+            }
+            try:
+                failure.update(_durable_position(db, branch))
+                if name == "restore":
+                    code, body = await asyncio.to_thread(_wire, port, prefix + "/saved-revisions", None)
+                    failure["history"] = [code, len(body), hashlib.sha256(body).hexdigest()]
+            except (OSError, sqlite3.Error) as error:
+                failure["observation_error"] = type(error).__name__
+            finally:
+                print(json.dumps(report, sort_keys=True), flush=True)
+            raise
         if code != status:
             raise RuntimeError(f"{name} returned HTTP {code}")
         if (
@@ -305,11 +359,73 @@ async def run(args, db, cpu, wall):
 
     report = {
         "mode": args.mode,
+        "copy_and_hash_wall": copy_wall,
         "identity": identities,
         "samples": samples,
         "direct_preview": args.direct_preview,
     }
     await asyncio.to_thread(lambda: None)
+
+    async def restore(original, target, bound, *, new_revisions):
+        path = "/saved-revisions/" + target
+        review = await request("review", path + "/restore-preflight")
+        if review["review"]["expected_target_root"] != bound:
+            raise ValueError("Unexpected Restore target")
+        await request(
+            "restore",
+            path + "/restore",
+            {**review["review"], "explicit_confirmation": True},
+            201,
+        )
+        restored = await request("restored")
+        if (
+            restored != await request("restored_repeat")
+            or active.ancestors()[new_revisions:] != original
+        ):
+            raise ValueError("Restore drift")
+        header = active.store.read_header(run_id, target, bound)
+        if any(
+            header[k] != active.header[k]
+            for k in (
+                "summary",
+                "components",
+                "tour_fingerprint",
+                "checkpoint_fingerprint",
+            )
+        ):
+            raise ValueError("Restored wrong components")
+        identities["restored"] = snapshot()
+
+    def finish():
+        if recovery._digest(source) != digest:
+            raise ValueError("Original changed")
+        report["disk_bytes"] = db.stat().st_size
+        if sys.platform == "win32":
+            return report
+        import resource
+
+        children = resource.getrusage(resource.RUSAGE_CHILDREN)
+        if children.ru_maxrss:
+            # Linux reports the largest child, not a simultaneous process-tree peak.
+            report["children"] = {
+                "cpu": children.ru_utime + children.ru_stime,
+                "largest_peak_kib": children.ru_maxrss,
+            }
+        return report
+
+    if args.restore_only:
+        # Measure an expensive target in isolation without another
+        # sporting command, Save or cold projection of the source.
+        async with serve("open"):
+            if (active.head_id, active.head_root) != (head, root):
+                raise ValueError("Wrong head")
+            original = active.ancestors()
+            target, bound = original[args.age]
+            report["restore_only"] = True
+            identities.update(source=snapshot(), target=[target, bound])
+            await restore(original, target, bound, new_revisions=1)
+        return finish()
+
     async with serve("open"):
         if (active.head_id, active.head_root) != (head, root):
             raise ValueError("Wrong head")
@@ -378,58 +494,27 @@ async def run(args, db, cpu, wall):
                 "draft_version": reopened["draft_version"],
             }:
                 raise ValueError("Physical restart changed the Saved projection")
-            path = "/saved-revisions/" + target
-            review = await request("review", path + "/restore-preflight")
-            if review["review"]["expected_target_root"] != bound:
-                raise ValueError("Unexpected Restore target")
-            await request(
-                "restore",
-                path + "/restore",
-                {**review["review"], "explicit_confirmation": True},
-                201,
-            )
-            restored = await request("restored")
-            if (
-                restored != await request("restored_repeat")
-                or active.ancestors()[2:] != original
-            ):
-                raise ValueError("Restore drift")
-            header = active.store.read_header(run_id, target, bound)
-            if any(
-                header[k] != active.header[k]
-                for k in (
-                    "summary",
-                    "components",
-                    "tour_fingerprint",
-                    "checkpoint_fingerprint",
-                )
-            ):
-                raise ValueError("Restored wrong components")
-            identities["restored"] = snapshot()
-    if recovery._digest(source) != digest:
-        raise ValueError("Original changed")
-    report["disk_bytes"] = db.stat().st_size
-    children = resource.getrusage(resource.RUSAGE_CHILDREN)
-    if children.ru_maxrss:
-        # Linux reports the largest child, not a simultaneous process-tree peak.
-        report["children"] = {
-            "cpu": children.ru_utime + children.ru_stime,
-            "largest_peak_kib": children.ru_maxrss,
-        }
-    return report
+            await restore(original, target, bound, new_revisions=2)
+    return finish()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
+    parser.add_argument("--retain", type=Path, help="New private directory for this one disposable copy")
     parser.add_argument("--age", type=int, default=9)
     parser.add_argument(
         "--launch-clock",
         type=float,
-        help="Parent time.perf_counter() just before starting this Linux process",
+        help="Parent time.perf_counter() just before starting this process",
     )
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--read-only", action="store_true")
+    scope.add_argument(
+        "--restore-only",
+        action="store_true",
+        help="Review and Restore directly from the clean opened copy, then read twice",
+    )
     scope.add_argument(
         "--through-save",
         action="store_true",
@@ -445,9 +530,9 @@ def main():
         "--mode", choices=("time", "profile", "alloc", "gc"), default="time"
     )
     args = parser.parse_args()
-    if args.direct_preview and args.read_only:
+    if args.direct_preview and (args.read_only or args.restore_only):
         parser.error("--direct-preview requires commands")
-    with tempfile.TemporaryDirectory() as tmp:
+    with _workspace(args.retain) as tmp:
         cpu, wall = time.process_time(), time.perf_counter()
         from tools import bench_gen2_recovery as recovery
 

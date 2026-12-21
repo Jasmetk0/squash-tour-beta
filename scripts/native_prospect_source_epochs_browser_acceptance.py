@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -41,11 +42,22 @@ def main():
         before = repo.get_branch_saved_revision(revision_id=saved["revision_id"])
         old = load_saved_run_prospect_source(before.payload, run_id="run")
         web = "http://127.0.0.1:5173"
-        with (root / "frontend.log").open("w") as log:
+        # The stock routes load App lazily. Under the dev server hundreds
+        # of modules can still be compiling after the document load event.
+        # Build for this API origin before navigation. Never reuse web/dist
+        # or put a generated client in the uploaded evidence directory.
+        vite = ["node", "node_modules/vite/bin/vite.js"]
+        env = {**os.environ, "VITE_API_BASE_URL": server.base_url}
+        with TemporaryDirectory() as dist, (root / "frontend.log").open("w") as log:
+            subprocess.run(
+                [*vite, "build", "--outDir", dist],
+                cwd="web", env=env, stdout=log, stderr=subprocess.STDOUT, check=True,
+            )
             frontend = subprocess.Popen(
-                ["npm", "--prefix", "web", "run", "dev", "--", "--host", "127.0.0.1", "--port", "5173", "--strictPort"],
-                env={**os.environ, "VITE_API_BASE_URL": server.base_url},
-                stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+                [*vite, "preview", "--outDir", dist, "--host", "127.0.0.1",
+                 "--port", "5173", "--strictPort"],
+                cwd="web", env=env, stdout=log, stderr=subprocess.STDOUT,
+                start_new_session=os.name != "nt",
             )
             try:
                 wait_http(web, frontend)
@@ -125,7 +137,14 @@ def main():
                     browser.close()
                     print("Real Chromium future cohort review, materialization, immutable epoch Save passed.", flush=True)
             finally:
-                stop_process(frontend)
+                if os.name == "nt":
+                    # Windows runs the Vite node process directly, without
+                    # npm or the POSIX process group used by stop_process.
+                    if frontend.poll() is None:
+                        frontend.terminate()
+                    frontend.wait(timeout=30)
+                else:
+                    stop_process(frontend)
 
 
 if __name__ == "__main__":

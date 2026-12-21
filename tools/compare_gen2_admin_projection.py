@@ -38,7 +38,7 @@ def _check_responses(leg, responses, phases):
             )
         ):
             raise ValueError(f"{leg} has invalid HTTP evidence for {phase}")
-    if responses["first"] != responses["repeat"] or responses.get(
+    if responses.get("first") != responses.get("repeat") or responses.get(
         "restored"
     ) != responses.get("restored_repeat"):
         raise ValueError(f"{leg} has unstable repeated HTTP responses")
@@ -47,20 +47,27 @@ def _check_responses(leg, responses, phases):
 def compare(reports):
     """Compare exact responses and state first. Keep profile samples out of latency results."""
     legs = dict(zip(ORDER, reports, strict=True))
+    if any("timeout" in leg for leg in legs.values()):
+        raise ValueError("Incomplete HTTP measurement")
     reference = legs["A1"]
     phases = set(reference["samples"])
-    required = {"imports", "open", "first", "repeat"}
-    if phases != required:
-        required.update(("history", "stale", *TOTALS["command"]))
+    if reference.get("restore_only", False):
+        required = {"imports", "open", "restored_repeat", *TOTALS["recovery"]}
+    else:
+        required = {"imports", "open", "first", "repeat"}
         if phases != required:
-            required.update(
-                ("restored_repeat", *TOTALS["cold_saved"], *TOTALS["recovery"])
-            )
+            required.update(("history", "stale", *TOTALS["command"]))
+            if phases != required:
+                required.update(
+                    ("restored_repeat", *TOTALS["cold_saved"], *TOTALS["recovery"])
+                )
     if phases != required:
         raise ValueError("Incomplete HTTP sequence")
     for leg, report in legs.items():
         if report["mode"] != "time" or set(report["samples"]) != phases:
             raise ValueError(f"{leg} does not cover the same unprofiled phases")
+        if report.get("restore_only", False) != reference.get("restore_only", False):
+            raise ValueError(f"{leg} uses a different Restore sequence")
         if report.get("direct_preview", False) != reference.get(
             "direct_preview", False
         ):
@@ -69,7 +76,7 @@ def compare(reports):
             raise ValueError(f"{leg} differs in input, response or Saved identity")
         _check_responses(leg, report["identity"]["responses"], phases)
     groups = {name: (name,) for name in sorted(phases)}
-    groups.update({key: value for key, value in TOTALS.items() if value[0] in phases})
+    groups.update({key: value for key, value in TOTALS.items() if set(value) <= phases})
 
     def times(names, field):
         return {
@@ -89,6 +96,7 @@ def compare(reports):
         }
     return {
         **bootstrap,
+        "restore_only": reference.get("restore_only", False),
         "direct_preview": reference.get("direct_preview", False),
         "identity": reference["identity"],
         "legs": {

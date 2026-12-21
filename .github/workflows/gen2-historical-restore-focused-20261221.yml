@@ -1,0 +1,45 @@
+name: Gen II historical Finals Restore focused integration
+on:
+  push:
+    branches:
+      - work/gen2-integration-blocker-proof-20261221
+    paths:
+      - .github/workflows/gen2-historical-restore-focused-20261221.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONHASHSEED: "0"
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+      SQUASH_GEN2_CPP_CANONICAL: verify
+      SQUASH_GEN2_SLOT_WORKERS: "1"
+      SQUASH_GEN2_MAX_READERS: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: "5e7ae42697d78aa352c8a325703187a87f67c91a"
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Install exact locked runtime
+        run: |
+          test "$(git rev-parse HEAD)" = "5e7ae42697d78aa352c8a325703187a87f67c91a"
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          python tools/build_gen2_canonical.py
+          python tools/build_gen2_canonical.py --check
+      - name: Actual two-Finals Restore and concurrent SQLite mutation guards
+        run: |
+          python -m pytest tests/tools/test_verify_fax_v03_historical_restore.py tests/experiment_gen2/test_native_finals_reservation.py --durations=10 --junitxml="$RUNNER_TEMP/historical-restore.xml"
+      - name: Preserve only test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: historical-restore-focused-results
+          path: ${{ runner.temp }}/historical-restore.xml
+          if-no-files-found: warn
+          retention-days: 7

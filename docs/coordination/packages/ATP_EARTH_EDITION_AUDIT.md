@@ -71,6 +71,13 @@ The focused rules ledger has reached 50 topic blocks for the 2000–2026 scope. 
 
 For team competitions, the proposed checks distinguish scheduled slots, physical starts and results recorded without play. Use edition-specific team formats, ranking snapshots and tiebreak order. Determine whether the team result was already decided separately from whether the individual match took place or earned points. Preserve source discrepancies and effective dates. Do not treat proposals as implemented tests or copy the private evidence into public files or build artifacts.
 
+
+### Follow-up checkpoint: 60 source-checked topic blocks
+
+The private 2000–2026 rules ledger has reached 60 focused research blocks. The inherited modern edition denominator and all closure, playability, transfer and rights gates are unchanged. Lower-circuit research is tracked separately from the top-level edition inventory.
+
+Additional proposed checks distinguish circuit participation, series identifiers, edition category and branded continuity; competition-day weights from ranking points; bracket capacity from accepted entrants; and a late replacement from a played start. For ranking migrations, retain both the historic snapshot and the subsequent publication, with independently recorded acceptance, seeding and effective-date rules. Flag conflicting result metadata rather than overwriting stronger contemporaneous evidence. These are verification proposals, not implemented tests or a production package.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

@@ -90,6 +90,12 @@ The 2000–2026 rules ledger has reached 80 focused research blocks. The inherit
 
 Recent test proposals separate published schedules from actual starts, match completion from interruption, and assessments from the duration of a permitted break. Keep circuit, discipline, season and approved event exceptions explicit; retain the state of a match and its equipment across a resumption. An approved policy is not proof of how a specific event applied it. Proposals remain research artifacts and must not be counted as implemented tests or a production package.
 
+## Follow-up checkpoint: 90 source-checked topic blocks
+
+The 2000–2026 rules ledger has reached 90 focused research blocks. This measures reviewed topics, not additional editions, full season coverage, nominal audit closure, playability, or cleared release rights.
+
+Recent verification proposals resolve the applicable match format by edition, discipline, and round. Keep a tie-break within a deciding set distinct from a match tie-break in place of that set. An edition-level or weather-related exception must not overwrite the default format of another round, or become a tour-wide rule. Preserve the observed match score alongside its applicable rules, and preserve the original local scheduling floor independently of any actual first-ball time. These are research and test proposals only; no runtime, transfer, or rights status changed.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

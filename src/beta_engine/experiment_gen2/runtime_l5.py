@@ -217,6 +217,22 @@ class Window:
         return self.base + len(self.objs)
 
 
+@contextlib.contextmanager
+def historical_reader(runtime, sporting, pointer, head, *, semantic):
+    """Own a single disposable reader over the caller's authenticated ancestor."""
+    probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
+    try:
+        probe._load_head(semantic=semantic, head=head)
+        yield probe
+    finally:
+        try:
+            probe.close()
+        finally:
+            # Drop CheckpointHash.text_of (bound method) and _Receipts.rt
+            # before the next request or post-commit load, even without GC.
+            probe.cp_hash = probe.receipt_ids = None
+
+
 class _Receipts:
     """``receipt_ids`` of L2 over window receipts + authenticated closed identities."""
 
@@ -2003,17 +2019,11 @@ class L5Runtime(L2Runtime):
 
     def _verify_ancestor(self, found, *, semantic):
         """Fully verify on a disposable reader before taking the writer lock."""
-        probe = type(self)(self.store, self.run_id, self.branch_id, pointer=self.pointer_id)
-        try:
-            probe._load_head(semantic=semantic, head=found)  # decode BEFORE any write
+        with historical_reader(
+            self, self.branch_id, self.pointer_id, found, semantic=semantic,
+        ) as probe:
             if "k27" in probe.summary:
                 k27.audit_history(probe)
-        finally:
-            probe.close()
-            # Break the two back-references owned by this private probe:
-            # CheckpointHash.text_of (bound method) and _Receipts.rt. Drop
-            # its graph before the post-commit load, even if GC is disabled.
-            probe.cp_hash = probe.receipt_ids = None
 
     def restore(self, target_revision_id, revision_id, *, previous_viewer_branch_id=None,
                 restored_viewer_branch_id=None, semantic=True, expected_data_version=None):

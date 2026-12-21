@@ -371,3 +371,43 @@ def test_probe_graph_is_released_without_waiting_for_gc(fail):
     finally:
         if enabled:
             gc.enable()
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_saved_projection_preserves_sporting_owner_and_releases_probe(monkeypatch, fail):
+    import weakref
+
+    from beta_engine.api import gen2_managed_history as history
+
+    references = []
+
+    class Reader:
+        def __init__(self, store, run, branch, *, pointer):
+            self.store, self.run_id = store, run
+            self.branch_id, self.pointer_id = branch, pointer
+
+        def _load_head(self, *, semantic, head):
+            assert (self.branch_id, self.pointer_id) == ("sporting", "ancestor")
+            assert semantic and head == ("target", "root")
+            self.cp_hash = SimpleNamespace(text_of=self._load_head)
+            self.receipt_ids = SimpleNamespace(rt=self)
+
+        def close(self):
+            self.store.append("closed")
+
+    def read(probe):
+        references.append(weakref.ref(probe))
+        if fail:
+            raise ValueError("invalid projection")
+        return {"rows": []}
+
+    header = {"sporting_branch_id": "sporting", "branch_id": "ancestor"}
+    monkeypatch.setattr(history, "_consistent_history", lambda _, inspect: inspect([("target", "root", header)]))
+    owner = Reader([], "run", "sporting", pointer="child")
+    if fail:
+        with pytest.raises(ValueError, match="invalid projection"):
+            history._revision(owner, "target", read)
+    else:
+        response = history._revision(owner, "target", read)
+        assert response["branch_id"] == "child" and response["rows"] == []
+    assert owner.store == ["closed"] and references[0]() is None

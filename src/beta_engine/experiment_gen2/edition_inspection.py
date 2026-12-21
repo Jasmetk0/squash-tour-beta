@@ -68,27 +68,36 @@ class _EventTag(BaseModel):
 
 @contextmanager
 def _week_allocations():
-    """Let coexisting slot models survive a larger nursery in the main loop.
+    """Avoid repeatedly tracing the still-live graph of a played week.
 
-    Each call is synchronous and releases the week's private projection scopes
-    before restoring the original limit. Leave nonstandard GC configurations,
-    background threads and worker processes alone. Collection stays enabled.
+    A W52 Finals week alone can keep hundreds of thousands of tracked objects
+    alive. Leave the collector running even on dense weeks. The threshold is
+    process-wide, so only the main thread may change it, synchronously (no
+    await), for stock CPython settings. The private worker policy is separate.
     """
     default = (700, 10, 10)
-    larger = (32768, 10, 10)
-    if (sys.implementation.name != "cpython" or sys.version_info[:2] not in ((3, 11), (3, 12))
-            or threading.current_thread() is not threading.main_thread()
-            or not gc.isenabled() or gc.get_threshold() != default):
+    larger = (524_288, 10, 10)
+    if (
+        sys.implementation.name != "cpython"
+        or sys.version_info[:2] not in ((3, 11), (3, 12))
+        or threading.current_thread() is not threading.main_thread()
+        or not gc.isenabled()
+        or gc.get_threshold() != default
+    ):
         yield
         return
     try:
         gc.set_threshold(*larger)
         yield
     finally:
-        if gc.get_threshold() == larger:
-            gc.set_threshold(*default)
-            if gc.isenabled() and gc.get_count()[0] >= default[0]:
+        # Pay any outstanding young collection here, after dropping the
+        # projection scopes. Respect an intervening change of GC policy.
+        try:
+            if gc.get_threshold() == larger and gc.isenabled() and gc.get_count()[0] >= default[0]:
                 gc.collect(0)
+        finally:
+            if gc.get_threshold() == larger:
+                gc.set_threshold(*default)
 
 
 @contextmanager

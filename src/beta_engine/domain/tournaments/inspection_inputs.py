@@ -1,13 +1,16 @@
 """Value reuse limited to one private inspection week or one L5 slot command."""
 
+import hashlib
 from contextlib import contextmanager
 from contextvars import ContextVar
-import hashlib
 
 from pydantic import BaseModel
 from pydantic_core import to_json
 
-from beta_engine.domain.canonical_records import canonical_bytes
+from beta_engine.domain.canonical_records import (
+    _no_custom_serialization,
+    canonical_bytes,
+)
 
 _inputs = ContextVar("closed_inspection_inputs", default=None)
 
@@ -61,10 +64,15 @@ def group_match_digest(record):
     cache = _current()
     if cache is None or "group_bytes" not in cache:
         return None
-    from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+    from beta_engine.domain.players.calendar_continuation_match import (
+        CalendarContinuationMatch,
+    )
 
     if type(record) is not CalendarContinuationMatch:
         return None  # Walkovers and other schemas keep their own fingerprint.
+    verified = match_digest(record)
+    if verified is not None:
+        return verified
     raw = canonical_bytes(record.model_dump(mode="json"))
     if len(raw) <= cache["group_remaining"]:
         guard = _snapshot(record)
@@ -80,9 +88,19 @@ def group_tournament_digest(event):
     cache = _current()
     if cache is None or "group_bytes" not in cache:
         return None
-    from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+    from beta_engine.domain.players.calendar_continuation_match import (
+        CalendarContinuationMatch,
+    )
 
-    if any(type(row) is not CalendarContinuationMatch for row in event.matches):
+    field = type(event).model_fields["matches"]
+    if (
+        field.annotation != tuple[CalendarContinuationMatch, ...]
+        or field.exclude is not None
+        or field.exclude_if is not None
+        or not _no_custom_serialization(type(event))
+        or not _no_custom_serialization(CalendarContinuationMatch)
+        or any(type(row) is not CalendarContinuationMatch for row in event.matches)
+    ):
         return None
 
     def write(digest):

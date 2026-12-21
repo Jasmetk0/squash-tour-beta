@@ -362,7 +362,7 @@ def completed_group_result(authority, slots, *, owner=None):
     decisions = group_decisions(slots, eid)
     try:
         plan, standings, bracket = _group_plan_details(authority, accepted, decisions)
-        if standings is None or any(mid not in accepted for mid, *_ in plan):
+        if not plan or standings is None or any(mid not in accepted for mid, *_ in plan):
             return None
     except TournamentGroupStandingsUnresolvedTie:
         return None

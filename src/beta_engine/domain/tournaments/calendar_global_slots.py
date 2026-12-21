@@ -16,7 +16,7 @@ import threading
 from types import SimpleNamespace
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, ValidationInfo, field_validator, model_validator
 from pydantic_core import to_json
 from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot, NativeSportingRoot
 
@@ -667,6 +667,28 @@ class FrozenCanonicalSlotMatch(FrozenSlotMatch):
     index: int = Field(ge=0, le=16383)
 
 
+class ClosedSlotRoster:
+    """Share equal, strictly decoded records only inside a private closed week."""
+
+    def __init__(self):
+        self._previous = ()
+
+    def share(self, players):
+        previous = self._previous
+        if previous and len(previous) == len(players):
+            players = tuple(
+                old if (
+                    type(old) is type(new) is PlayerSportingRecord
+                    and old.model_fields_set == new.model_fields_set
+                    and old.__dict__ == new.__dict__
+                ) else new
+                for old, new in zip(previous, players)
+            )
+        # Keep at most one roster. No search by ID, no changes to slot order.
+        self._previous = players
+        return players
+
+
 class GlobalSlot(FrozenInput):
     schema_version: Literal["calendar_global_slot.v1", "calendar_global_slot.v2", "calendar_global_slot.v3", "calendar_global_slot.v4"] = "calendar_global_slot.v1"
     run_id: str
@@ -688,6 +710,16 @@ class GlobalSlot(FrozenInput):
     inherited_match_ids: tuple[str, ...] = Field(
         default=(), exclude_if=lambda value: not value,
     )
+
+    @field_validator("players", mode="after")
+    @classmethod
+    def _closed_roster(cls, players, info: ValidationInfo):
+        # Only the closed reader opts in. JSON validation of every nested
+        # attribute has already completed. All fields are frozen scalar or
+        # tuple values. The enclosing snapshot and match checks still run.
+        if info.mode == "json" and type(info.context) is ClosedSlotRoster:
+            return info.context.share(players)
+        return players
 
     @property
     def snapshot_fingerprint(self):

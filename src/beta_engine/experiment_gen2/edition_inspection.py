@@ -26,6 +26,7 @@ from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
     CalendarNativeSportingWeek,
 )
 from beta_engine.domain.tournaments.calendar_global_slots import (
+    ClosedSlotRoster,
     GlobalSlot,
     completed_tournaments,
     global_replay_projection_scope,
@@ -115,13 +116,13 @@ def _closed_week(*, private_process=False):
             gc.collect(0)
 
 
-def _decode_event(text):
+def _decode_event(text, roster=None):
     # A canonical GlobalSlot starts with its large accepted array. This is
     # only a parsing hint. The slot validator must accept the entire object
     # and its literal version must be explicit, never supplied by a default.
     if text.startswith('{"accepted":'):
         try:
-            slot = GlobalSlot.model_validate_json(text)
+            slot = GlobalSlot.model_validate_json(text, context=roster)
         except ValidationError:
             pass  # The ordinary discriminator decides all other shapes.
         else:
@@ -135,8 +136,8 @@ def _decode_event(text):
     return model.model_validate_json(text)
 
 
-def _event(runtime, digest):
-    event = _decode_event(_read(runtime, digest))
+def _event(runtime, digest, roster=None):
+    event = _decode_event(_read(runtime, digest), roster)
     if event is None:
         return None
     if (event.run_id, event.branch_id) != (runtime.run_id, runtime.branch_id):
@@ -146,8 +147,9 @@ def _event(runtime, digest):
 
 def _week(runtime, digests):
     events = []
+    roster = ClosedSlotRoster()
     for digest in digests:
-        event = _event(runtime, digest)
+        event = _event(runtime, digest, roster)
         if event is None and events:
             break
         if event is not None:
@@ -220,8 +222,8 @@ def _scan(projection, events, *, require_boundary=False, private_process=False):
 
 def _scan_cross_week(projection, pending, writer, *, private_process):
     """Retain only owner-bound cross-week chains; never split a frozen slot."""
-    from beta_engine.experiment_gen2.native_qmain import QMAIN_MIXED_COMPOSITIONS
     from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
+    from beta_engine.experiment_gen2.native_qmain import QMAIN_MIXED_COMPOSITIONS
 
     runtime = projection.runtime
     package = runtime.native_qmain
@@ -231,43 +233,53 @@ def _scan_cross_week(projection, pending, writer, *, private_process):
     cross_ids = {source.edition_id for source in specs if source.cross_week}
     ordinary_ids = projection.ids.keys() - cross_ids
     cross_slots = {}
+
+    # Do not let loop variables (especially selected and complete) pin
+    # a finished cross-week chain while decoding subsequent weeks.
+    def project_week(week):
+        for slot in week:
+            sources = [a for a in slot.authorities if is_cross_week(a)] if isinstance(slot, GlobalSlot) else ()
+            if not sources:
+                continue
+            if portfolio:
+                owned = package.owns_shared_slot(slot)
+            else:
+                owned = len(sources) == 1 and (
+                    len(slot.authorities) == 1 or (mixed and package.owns_shared_slot(slot))
+                )
+            if not owned:
+                raise G2IntegrityError("Closed cross-week slot is outside its reviewed shared authority")
+            for authority in sources:
+                eid = authority.edition.edition_id
+                if eid not in cross_ids:
+                    raise G2IntegrityError("Closed cross-week slot belongs to a foreign Edition")
+                if eid in projection.ids:
+                    selected = cross_slots.setdefault(eid, [])
+                    selected.append(slot)
+                    schedule = authority.canonical_binding.schedule
+                    if len(selected) > len(schedule.qualification) + len(schedule.main):
+                        raise G2IntegrityError("Cross-week closed history exceeds its exact round count")
+        for eid, selected in tuple(cross_slots.items()):
+            complete = completed_tournaments(selected, edition_ids=(eid,))
+            if complete:
+                projection.add(complete, selected)
+                del cross_slots[eid]
+        direct = [e for e in week if not isinstance(e, GlobalSlot)]
+        projection.add((*direct, *completed_tournaments(week, edition_ids=ordinary_ids)), week)
+
     while True:
         with _closed_week(private_process=private_process), active_writer(writer):
             week = _week(runtime, pending)
             if not week:
                 if cross_slots:
+                    if private_process:
+                        # A physical close may cut through the feeder chain.
+                        # Discard ALL partial results and verify serially.
+                        return False
                     raise G2IntegrityError("Closed cross-week Edition lacks its complete Qualification/Main slot history")
                 return True
-            for slot in week:
-                sources = [a for a in slot.authorities if is_cross_week(a)] if isinstance(slot, GlobalSlot) else ()
-                if not sources:
-                    continue
-                if portfolio:
-                    owned = package.owns_shared_slot(slot)
-                else:
-                    owned = len(sources) == 1 and (
-                        len(slot.authorities) == 1 or (mixed and package.owns_shared_slot(slot))
-                    )
-                if not owned:
-                    raise G2IntegrityError("Closed cross-week slot is outside its reviewed shared authority")
-                for authority in sources:
-                    eid = authority.edition.edition_id
-                    if eid not in cross_ids:
-                        raise G2IntegrityError("Closed cross-week slot belongs to a foreign Edition")
-                    if eid in projection.ids:
-                        selected = cross_slots.setdefault(eid, [])
-                        selected.append(slot)
-                        schedule = authority.canonical_binding.schedule
-                        if len(selected) > len(schedule.qualification) + len(schedule.main):
-                            raise G2IntegrityError("Cross-week closed history exceeds its exact round count")
-            for eid, selected in tuple(cross_slots.items()):
-                complete = completed_tournaments(selected, edition_ids=(eid,))
-                if complete:
-                    projection.add(complete, selected)
-                    del cross_slots[eid]
-            direct = [e for e in week if not isinstance(e, GlobalSlot)]
-            projection.add((*direct, *completed_tournaments(week, edition_ids=ordinary_ids)), week)
-            del week, direct
+            project_week(week)
+            del week
 
 
 def _project_tail(runtime, authorities, events):
@@ -275,10 +287,7 @@ def _project_tail(runtime, authorities, events):
 
     ids = _identities(runtime, authorities)
     projection = _Projection(runtime, ids)
-    # Worker partitions are on week boundaries. The bounded cross-week
-    # package uses the serial reader so the W4 feeder reaches the W5 Main.
-    cross_week = getattr(getattr(runtime, "native_qmain", None), "cross_week", False)
-    rows = None if cross_week else parallel_rows(runtime, ids, events)
+    rows = parallel_rows(runtime, ids, events)
     if rows is None:
         _scan(projection, events)
     else:

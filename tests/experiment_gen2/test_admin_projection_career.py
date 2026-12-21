@@ -1,5 +1,6 @@
 """Generated W52 Finals through actual closed week, restart, Restore and continuation."""
 
+import json
 import os
 import shutil
 import sqlite3
@@ -82,6 +83,24 @@ def exercise(source, work):
             for d in reader.events
             if runtime.sink.get_blob(d).startswith('{"accepted":')
         )
+        from beta_engine.experiment_gen2 import edition_inspection as history
+
+        text = runtime.sink.get_blob(key)
+        roster = history.ClosedSlotRoster()
+        first = history._decode_event(text, roster)
+        second = history._decode_event(text, roster)
+        ordinary = history.GlobalSlot.model_validate_json(text)
+        assert first.players[0] is second.players[0]
+        assert first.model_dump_json() == second.model_dump_json() == ordinary.model_dump_json()
+        damaged = json.loads(text)
+        damaged["players"][0]["attributes"][0][1] = 201
+        with pytest.raises(ValueError):
+            history._decode_event(json.dumps(damaged, sort_keys=True, separators=(",", ":")), roster)
+        del damaged["players"][0]["attributes"]
+        with pytest.raises(ValueError):
+            history._decode_event(json.dumps(damaged, sort_keys=True, separators=(",", ":")), roster)
+        assert history._decode_event(text, roster) == ordinary
+
         (raw,) = store.db.execute(
             "SELECT body FROM l5_blobs WHERE digest=?", (key,)
         ).fetchone()

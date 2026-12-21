@@ -1,3 +1,19 @@
+# Gen II Windows recovery and history — 21 December 2026 (Draft / HOLD)
+
+The [#2352 Windows report](docs/testing/GEN2_WINDOWS_2352.md) compares
+isolated copies against #2351. On a 1,040-player S1 W08 FAX career with
+585 played matches, default opening plus the complete first Admin response
+fell from 69.39 to 38.72 s. HTTP Restore to the same W04 ancestor fell
+from 52.43 to 33.17 s. Two simultaneous history workers raised the
+sampled process-tree peak from 2,232 to 3,204 MiB. With one reader, the
+intermediate W08 build used 2,010 MiB against 2,239 MiB and delivered a
+smaller opening gain. Direct HTTP Restore from W08 into a busier W07
+ancestor fell from 87.43 to 61.50 s with one reader. Tree peak fell
+from 4,229 to 2,651 MiB. Browser time to usable controls on a smaller Managed
+career was essentially unchanged. One generated career reached W14 and
+stopped at the RAM guard. Late S1, S2, long-run and release acceptance
+remain open. The original databases and buuk are unchanged.
+
 # Gen II Admin opening — 21 December 2026 (Draft / HOLD)
 
 The [#2350 Admin projection measurements](docs/testing/GEN2_ADMIN_2350.md)

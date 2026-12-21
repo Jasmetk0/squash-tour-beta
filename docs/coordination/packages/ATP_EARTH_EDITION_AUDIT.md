@@ -102,6 +102,12 @@ The 2000–2026 rules ledger has reached 100 focused research blocks. The inheri
 
 Recent verification proposals keep entry routes, qualification stages, and admission or substitution decisions separate from ranking points, prize entitlements, and observed payments. Preserve the difference between qualification draw publication, actual qualifying start, and release of the main-draw order of play. A substitute priority list and allocation of draw positions are different operations; keep versioned circuit and discipline rules, with evidence of timing and actual match starts. No production code, generated views, transfers, or rights status changed.
 
+## Follow-up checkpoint: 110 source-checked topic blocks
+
+The private 2000–2026 rules ledger has reached 110 focused research blocks. The inherited modern edition count and scope are unchanged. The topic total does not imply full-season coverage, nominal closure, playability, or cleared release rights.
+
+Proposed team-competition checks separate group ordering, cross-group qualification, and bracket placement. Keep the actual score and start status separate from any standings adjustments, including a match tie-break weighting or a result without play. Version qualification, match obligations, ranking point schedules, and award components by competition and edition; distinguish a published award from independently verified payment. Preserve unresolved source wording without filling it from another edition. No runtime, generated output, transfer, or rights status changed.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

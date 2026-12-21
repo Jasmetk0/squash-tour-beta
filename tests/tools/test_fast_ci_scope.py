@@ -719,6 +719,7 @@ def test_exact_phase6_fax_reference_is_backend_input_not_docs_only(tmp_path):
     "docs/testing/results/gen2_overnight_endurance_20261221_summary.json",
     "docs/testing/results/gen2_entry_draw_2345.json",
     "docs/testing/results/gen2_recovery_2348.json",
+    "docs/testing/results/gen2_admin_2350.json",
 ])
 def test_exact_gen2_benchmark_results_require_backend_and_unknown_results_fail_closed(tmp_path, path):
     assert (ROOT / path).is_file()

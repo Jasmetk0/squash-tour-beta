@@ -1,3 +1,18 @@
+# Gen II Admin opening — 21 December 2026 (Draft / HOLD)
+
+The [#2350 Admin projection measurements](docs/testing/GEN2_ADMIN_2350.md)
+are stacked on #2349. In the main one-reader W52 comparison at 160 players
+and four completed Finals, the full first HTTP GET took 12.04 s instead of
+17.81 s. Startup plus that response took 16.02 s instead of 21.71 s.
+The changes share group result inputs within one closed week and reduce
+automatic GC scans while the week's verified models are live. Time to
+enabled browser controls and first command latency varied across trials.
+The first default parallel W52 comparison was slower. In the 1,040-player
+FAX pilot through S1 W05 the first GET took 43.63 s instead of 72.09 s and
+opening plus GET took 66.57 s instead of 89.96 s. The last baseline Restore
+hit the 120 s request limit twice. Long-career acceptance and integration
+into buuk remain open.
+
 # Gen II Saved recovery — 21 December 2026 (Draft / HOLD)
 
 The [#2348 recovery profile and paired measurements](docs/testing/GEN2_RECOVERY_2348.md)

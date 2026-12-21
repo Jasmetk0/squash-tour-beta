@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import gc
 import json
+import sys
 import threading
 from contextlib import contextmanager
 
@@ -66,13 +67,47 @@ class _EventTag(BaseModel):
 
 
 @contextmanager
+def _week_allocations():
+    """Avoid repeatedly tracing the still-live graph of a played week.
+
+    A W52 Finals week alone can keep hundreds of thousands of tracked objects
+    alive. Leave the collector running even on dense weeks. The threshold is
+    process-wide, so only the main thread may change it, synchronously (no
+    await), for stock CPython settings. The private worker policy is separate.
+    """
+    default = (700, 10, 10)
+    larger = (524_288, 10, 10)
+    if (
+        sys.implementation.name != "cpython"
+        or sys.version_info[:2] not in ((3, 11), (3, 12))
+        or threading.current_thread() is not threading.main_thread()
+        or not gc.isenabled()
+        or gc.get_threshold() != default
+    ):
+        yield
+        return
+    try:
+        gc.set_threshold(*larger)
+        yield
+    finally:
+        # Pay any outstanding young collection here, after dropping the
+        # projection scopes. Respect an intervening change of GC policy.
+        try:
+            if gc.get_threshold() == larger and gc.isenabled() and gc.get_count()[0] >= default[0]:
+                gc.collect(0)
+        finally:
+            if gc.get_threshold() == larger:
+                gc.set_threshold(*default)
+
+
+@contextmanager
 def _closed_week(*, private_process=False):
     """Never disable process-wide GC in the shared HTTP process."""
     defer = private_process and threading.active_count() == 1 and gc.isenabled()
     try:
         if defer:
             gc.disable()
-        with global_replay_projection_scope(), inspection_inputs():
+        with _week_allocations(), global_replay_projection_scope(), inspection_inputs(closed_groups=True):
             yield
     finally:
         if defer:

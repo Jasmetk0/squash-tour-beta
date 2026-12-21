@@ -189,12 +189,14 @@ def group_decisions(slots, edition_id):
 
 
 def group_standings(authority, matches, decisions=()):
+    from beta_engine.domain.tournaments.inspection_inputs import group_match_digest
+
     schedule = authority.draw.schedule
     if any(m.match_id not in matches for m in schedule.matches):
         return None
     receipts = tuple(TournamentGroupStandingsBuilder.receipt_from_result(
         scheduled_match=m, result=matches[m.match_id].result,
-        result_fingerprint=matches[m.match_id].fingerprint,
+        result_fingerprint=group_match_digest(matches[m.match_id]) or matches[m.match_id].fingerprint,
         retirement_policy=True,
     ) for m in schedule.matches)
     return TournamentGroupStandingsBuilder.build(
@@ -217,15 +219,20 @@ def group_bracket(authority, standings):
 
 def group_plan(authority, matches, decisions=()):
     """(id, global slot, participants, best of) from existing authorities."""
+    return _group_plan_details(authority, matches, decisions)[0]
+
+
+def _group_plan_details(authority, matches, decisions):
+    """Keep the exact standings and bracket used for this completion check."""
     if not authority.draw:
-        return ()
+        return (), None, None
     schedule = authority.draw.schedule
     config = authority.edition.group_configuration
     result = [(m.match_id, group_day_slot(authority.edition, m.match_day_ordinal),
                (m.top_player_id, m.bottom_player_id), m.effective_match_format.format.best_of)
               for m in schedule.matches]
     if any(mid not in matches for mid, *_ in result):
-        return tuple(result)
+        return tuple(result), None, None
     standings = group_standings(authority, matches, decisions)
     bracket = group_bracket(authority, standings)
     if bracket:
@@ -236,7 +243,7 @@ def group_plan(authority, matches, decisions=()):
                          for s in m.participant_sources)
             result.append((m.match_id, group_knockout_slot(authority.edition, schedule.match_day_count, m.round_number),
                            pids, config.knockout_best_of))
-    return tuple(result)
+    return tuple(result), standings, bracket
 
 
 def group_progress(authority, slots):
@@ -334,6 +341,12 @@ class NativeGroupTournamentResult(FrozenInput):
 
     @property
     def fingerprint(self):
+        from beta_engine.domain.tournaments.inspection_inputs import group_tournament_digest
+
+        if type(self) is NativeGroupTournamentResult:
+            digest = group_tournament_digest(self)
+            if digest is not None:
+                return digest
         return canonical_hash(self.model_dump(mode='json'))
 
     @property
@@ -348,15 +361,11 @@ def completed_group_result(authority, slots, *, owner=None):
     accepted = group_resolved_matches(slots)
     decisions = group_decisions(slots, eid)
     try:
-        plan = group_plan(authority, accepted, decisions)
-        if not plan or any(mid not in accepted for mid, *_ in plan):
+        plan, standings, bracket = _group_plan_details(authority, accepted, decisions)
+        if not plan or standings is None or any(mid not in accepted for mid, *_ in plan):
             return None
-        standings = group_standings(authority, accepted, decisions)
     except TournamentGroupStandingsUnresolvedTie:
         return None
-    if standings is None:
-        return None
-    bracket = group_bracket(authority, standings)
     stages = {}
     if bracket:
         for m in bracket.matches:

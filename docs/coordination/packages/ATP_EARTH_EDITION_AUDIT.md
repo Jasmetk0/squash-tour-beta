@@ -29,9 +29,9 @@ The large rendered register and legacy baseline snapshots are outputs or archive
 | Inherited research profiles | 1,742 |
 | Inherited nominally complete | 584 |
 | Inherited in progress | 1,158 |
-| Independent edition audits started | 1,694 |
+| Independent edition audits started | 1,695 |
 | Independent nominal audits completed with qualifications | 0 |
-| First deep passes complete, nominal audit still open | 1,690 |
+| First deep passes complete, nominal audit still open | 1,691 |
 | Companion passes outside the inherited edition index | 2 |
 
 The 2017 first-pass checkpoint matches all 68 edition keys in the pinned season inventory, with no gaps or duplicate entries.

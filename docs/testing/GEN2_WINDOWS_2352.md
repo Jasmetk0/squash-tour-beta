@@ -555,6 +555,68 @@ start interpretu serveru. Testy hry zahrnují také vytvoření portfolia,
 postup, otevření Saved historie a Viewer včetně omezení viditelnosti
 na příslušnou větev a čas.
 
+### FAX W07, 1 000 hráčů, nativní ActiveRead
+
+Samostatné ověření přes uživatelskou trasu s `gen2=active`
+na kompatibilní kopii soukromé zálohy. B F F B, skutečný Chrome,
+produkční web, jeden čtenář a režim serial. Druhý velký vstup
+W08 tento režim výslovně odmítá kvůli Qualification/Main přes
+hranici týdne. Kontrola této podmínky zůstala zachována. Běžný
+Admin GET s veškerou historií a ActiveRead s pozdějším ověřením
+mají odlišný kontrakt. Časy jejich první obrazovky nelze porovnávat.
+
+| Běh | Server připraven | Vykreslení | Aktivní tlačítko | Od startu serveru k tlačítku | Obnovení | Seznam | Detail | Body | Ověření historie |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| B1 | 9 043 | 1 020 | 1 051 | 10 832 | 400 | 349 | 6 400 | 27 | 33 074 |
+| F1 | 8 515 | 977 | 1 001 | 10 043 | 396 | 353 | 6 198 | 28 | 32 923 |
+| F2 | 8 506 | 933 | 960 | 9 967 | 388 | 356 | 6 219 | 41 | 31 706 |
+| B2 | 8 497 | 942 | 974 | 9 972 | 388 | 349 | 6 103 | 45 | 32 253 |
+
+Vše v ms. Sloupce vykreslení a dostupného tlačítka se počítají od
+navigace, serverová doba do použitelného tlačítka zahrnuje i start
+Chromu. Čekání od navigace 1 012,5 → 980,5 ms, od startu serveru
+10 402 → 10 005 ms. Celá historie 32 663,5 → 32 314,5 ms.
+Rozdíly jsou malé vzhledem k rozptylu. Čtyři běhy měly shodné
+otisky vykresleného pořadí (20 řádků), detailu edice (35 zápasů)
+a příspěvků hráče. Vždy osm uzavřených edic, šest odpovědí 200
+ve větvi, žádný zápis. Po ukončení souhlasí HEAD a kořen, bez draftu,
+SQLite integrity_check v pořádku. V datech viz `active_browser`.
+Zde špička stromu zahrnuje i Chrome, Node a pomocný Python.
+
+Pro opakování nad další kopií použít server a načtení z
+`tools/phase6_play.py` s `--web`, `SQUASH_GEN2_READ_V2=1`,
+`SQUASH_GEN2_MAX_READERS=1` a anglickým jazykem. V novém profilu
+Chromu postupovat jako v `web/scripts/phase6-browser.mjs` přes
+`active`, kontrolu HEAD a Saved, vyplnění důvodu, dostupnost
+`adopt-saved-draw` a vykreslení. Neodesílat příkaz. Použít jen
+`refresh`, `catalog`, `edition-0`, `contributions` a `verify`.
+Zkontrolovat ověřenou historii a totožný snapshot. Každý požadavek
+musí odpovídat čtení. Spouštět pouze nad izolovaným serverem.
+
+### Oprava akceptačního testu nativního Adminu
+
+V prvním ověření commitu `952cf84ff` dvakrát selhal v Actions scénář
+`native_prospect_source_epochs_browser_acceptance.py`. Po události
+load měl Playwright pět sekund na kontrolu konkrétního Saved HEAD
+v panelu budoucího ročníku. V dev režimu se po této události ještě
+načítá hlavní aplikace. Na Windows byla po stejném limitu stránka prázdná
+s enginem B i F. Při diagnostice B dobíhaly moduly Vieweru ještě
+v čase 6,26 s a odpovědi pro seznam větví přišly až po 7,37 s.
+Při pozdějším pozorování už byl panel přítomný. Tento pokus se
+nepočítá jako úspěšný.
+
+Test nově sestaví produkční web s adresou skutečného dočasného API
+do soukromé složky a spustí `vite preview` na loopbacku. Na Windows
+ukončí přímo vlastní proces Node. Výstup uživatelského webu se nepoužívá
+ani nepřepisuje. Nezměnily se lhůty, kontroly odpovědí, souhlasu,
+neměnnosti staré revize, nové revize, hashů ani historické účinnosti.
+Na Windows s Playwrightem 1.66.1 se stejnou sadou ověření a skutečným
+Chromem prošla na B i F tvorba budoucího ročníku i ruční Save.
+Příkaz z kořene s nainstalovanými závislostmi webu a novou složkou
+je `python scripts/native_prospect_source_epochs_browser_acceptance.py --root "$D/epochs"`.
+Doba sestavení se nepočítá jako uživatelská úspora. Tato dvě ověření
+jsou uvedena samostatně mimo 385 lokálních kontrol.
+
 ## Selhání a omezení
 
 * Souběh přípravy browserové kariéry s dlouhou simulací vedl ve W10

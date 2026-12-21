@@ -15309,6 +15309,17 @@
       }
     }
   ],
+  "epoch_browser": {
+    "development": {
+      "b": false,
+      "f": false,
+      "initial_ci_failures": 2
+    },
+    "production": {
+      "b": true,
+      "f": true
+    }
+  },
   "tools": {
     "before_direct_restore": "f0a0f1174c156a70b7ec0284923b9d95d2807222",
     "after_direct_restore": "2232368c6ecba68465cd4f3aff3f196e57365100"
@@ -15439,6 +15450,248 @@
     "ci_with_adapter": 139
   },
   "browser_head_sha256": "4a380b91cec5b293d3f55225246af001ec868060fc0616a0e7d1b08dfc51baba",
+  "active_browser": {
+    "chromeRef0": {
+      "screen_ms": 1020,
+      "mode": "serial",
+      "closed": 8,
+      "ready_ms": 1051,
+      "server_to_ready": 10832,
+      "players": 1000,
+      "ranking": 20,
+      "ranking_sha": "239a6168a7d1b181c3532a65529b2536e1567049752d4d26f17ee84cbf75eda4",
+      "refresh_ms": 400,
+      "catalog_ms": 349,
+      "detail_ms": 6400,
+      "matches": 35,
+      "edition_sha": "1820a919f87649d625ea5d36068658490d866c3e3068b9721ffb5657cde51a9b",
+      "points_ms": 27,
+      "points_sha": "37226374e034ee515a87ec8be541d4ffd4c072595988de391f66e1b6fe80860d",
+      "verify_ms": 33074,
+      "writes": 0,
+      "seen": [
+        {
+          "status": 200,
+          "ms": 520
+        },
+        {
+          "status": 200,
+          "ms": 350
+        },
+        {
+          "status": 200,
+          "ms": 325
+        },
+        {
+          "status": 200,
+          "ms": 6370
+        },
+        {
+          "status": 200,
+          "ms": 4
+        },
+        {
+          "status": 200,
+          "ms": 32961
+        }
+      ],
+      "ready_server": 9043,
+      "action_enabled": true,
+      "arm": "b",
+      "tree": {
+        "start": 5167,
+        "low": 3469,
+        "peak": 2116256,
+        "parent": 327248,
+        "child": 1791600,
+        "n": 20,
+        "private": 1733944,
+        "wall": 60.416029,
+        "child_cpu": 56.5625,
+        "exit": 0
+      }
+    },
+    "chromeRef1": {
+      "screen_ms": 977,
+      "mode": "serial",
+      "closed": 8,
+      "ready_ms": 1001,
+      "server_to_ready": 10043,
+      "players": 1000,
+      "ranking": 20,
+      "ranking_sha": "239a6168a7d1b181c3532a65529b2536e1567049752d4d26f17ee84cbf75eda4",
+      "refresh_ms": 396,
+      "catalog_ms": 353,
+      "detail_ms": 6198,
+      "matches": 35,
+      "edition_sha": "1820a919f87649d625ea5d36068658490d866c3e3068b9721ffb5657cde51a9b",
+      "points_ms": 28,
+      "points_sha": "37226374e034ee515a87ec8be541d4ffd4c072595988de391f66e1b6fe80860d",
+      "verify_ms": 32923,
+      "writes": 0,
+      "seen": [
+        {
+          "status": 200,
+          "ms": 539
+        },
+        {
+          "status": 200,
+          "ms": 350
+        },
+        {
+          "status": 200,
+          "ms": 330
+        },
+        {
+          "status": 200,
+          "ms": 6166
+        },
+        {
+          "status": 200,
+          "ms": 5
+        },
+        {
+          "status": 200,
+          "ms": 32809
+        }
+      ],
+      "ready_server": 8515,
+      "action_enabled": true,
+      "arm": "f",
+      "tree": {
+        "start": 5206,
+        "low": 3497,
+        "peak": 2119532,
+        "parent": 327176,
+        "child": 1794660,
+        "n": 19,
+        "private": 1744620,
+        "wall": 58.497743,
+        "child_cpu": 56.921875,
+        "exit": 0
+      }
+    },
+    "chromeRef2": {
+      "screen_ms": 933,
+      "mode": "serial",
+      "closed": 8,
+      "ready_ms": 960,
+      "server_to_ready": 9967,
+      "players": 1000,
+      "ranking": 20,
+      "ranking_sha": "239a6168a7d1b181c3532a65529b2536e1567049752d4d26f17ee84cbf75eda4",
+      "refresh_ms": 388,
+      "catalog_ms": 356,
+      "detail_ms": 6219,
+      "matches": 35,
+      "edition_sha": "1820a919f87649d625ea5d36068658490d866c3e3068b9721ffb5657cde51a9b",
+      "points_ms": 41,
+      "points_sha": "37226374e034ee515a87ec8be541d4ffd4c072595988de391f66e1b6fe80860d",
+      "verify_ms": 31706,
+      "writes": 0,
+      "seen": [
+        {
+          "status": 200,
+          "ms": 530
+        },
+        {
+          "status": 200,
+          "ms": 340
+        },
+        {
+          "status": 200,
+          "ms": 313
+        },
+        {
+          "status": 200,
+          "ms": 6184
+        },
+        {
+          "status": 200,
+          "ms": 4
+        },
+        {
+          "status": 200,
+          "ms": 31607
+        }
+      ],
+      "ready_server": 8506,
+      "action_enabled": true,
+      "arm": "f",
+      "tree": {
+        "start": 5166,
+        "low": 3440,
+        "peak": 2158272,
+        "parent": 327744,
+        "child": 1832976,
+        "n": 20,
+        "private": 1759108,
+        "wall": 57.178262,
+        "child_cpu": 55.015625,
+        "exit": 0
+      }
+    },
+    "chromeRef3": {
+      "screen_ms": 942,
+      "mode": "serial",
+      "closed": 8,
+      "ready_ms": 974,
+      "server_to_ready": 9972,
+      "players": 1000,
+      "ranking": 20,
+      "ranking_sha": "239a6168a7d1b181c3532a65529b2536e1567049752d4d26f17ee84cbf75eda4",
+      "refresh_ms": 388,
+      "catalog_ms": 349,
+      "detail_ms": 6103,
+      "matches": 35,
+      "edition_sha": "1820a919f87649d625ea5d36068658490d866c3e3068b9721ffb5657cde51a9b",
+      "points_ms": 45,
+      "points_sha": "37226374e034ee515a87ec8be541d4ffd4c072595988de391f66e1b6fe80860d",
+      "verify_ms": 32253,
+      "writes": 0,
+      "seen": [
+        {
+          "status": 200,
+          "ms": 516
+        },
+        {
+          "status": 200,
+          "ms": 342
+        },
+        {
+          "status": 200,
+          "ms": 312
+        },
+        {
+          "status": 200,
+          "ms": 6073
+        },
+        {
+          "status": 200,
+          "ms": 5
+        },
+        {
+          "status": 200,
+          "ms": 32146
+        }
+      ],
+      "ready_server": 8497,
+      "action_enabled": true,
+      "arm": "b",
+      "tree": {
+        "start": 5057,
+        "low": 3528,
+        "peak": 2156600,
+        "parent": 327228,
+        "child": 1831588,
+        "n": 19,
+        "private": 1761864,
+        "wall": 57.546849,
+        "child_cpu": 55.109375,
+        "exit": 0
+      }
+    }
+  },
   "inputs": {
     "reference": {
       "bytes": 58114048,

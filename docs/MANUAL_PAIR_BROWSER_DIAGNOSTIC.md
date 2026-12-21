@@ -58,8 +58,9 @@ HTTP 404 as unavailable. The exact browser GET of
 `http://127.0.0.1:5173/admin/gen2/capabilities`, HTTP 404 with an empty body,
 is retained separately as `observed_stock_gen2_capability_reads`. The associated
 console message is recognized only when this raw response was captured. Other
-origins, routes, methods, nonempty bodies, failed requests and unexpected status
-codes still fail validation. This is diagnostic evidence, not Gen II or manual-pair
+origins, routes, methods, nonempty bodies and unexpected status codes still fail
+validation. A navigation-cancelled exact GET (`net::ERR_ABORTED`) may be recorded,
+but cannot substitute for a separately captured completed exact 404 response. This is diagnostic evidence, not Gen II or manual-pair
 acceptance; the product blocker remains unchanged.
 
 This observation describes the inspected route on its exact SHA. It does not

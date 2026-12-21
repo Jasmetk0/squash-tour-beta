@@ -1,6 +1,6 @@
 # ATP Earth — edition audit tracker
 
-Status: in progress. This branch carries the public-safe coordination record for the independent edition-by-edition audit. It does not carry historical tennis evidence or a production package.
+Status: the first pass of the inherited modern inventory is complete; independent nominal closure and further research are in progress. This branch carries the public-safe coordination record for the independent edition-by-edition audit. It does not carry historical tennis evidence or a production package.
 
 ## Scope and completion
 
@@ -29,9 +29,9 @@ The large rendered register and legacy baseline snapshots are outputs or archive
 | Inherited research profiles | 1,742 |
 | Inherited nominally complete | 584 |
 | Inherited in progress | 1,158 |
-| Independent edition audits started | 1,745 |
+| Edition-audit ledger records (includes four preliminary records) | 1,746 |
 | Independent nominal audits completed with qualifications | 0 |
-| First deep passes complete, nominal audit still open | 1,741 |
+| First deep passes complete, nominal audit still open | 1,742 |
 | Companion passes outside the inherited edition index | 2 |
 
 The 2017 first-pass checkpoint matches all 68 edition keys in the pinned season inventory, with no gaps or duplicate entries.
@@ -46,3 +46,9 @@ The 2020 first-pass checkpoint matches all 32 held-edition keys in the pinned se
 
 This is a documentation coordination lane from `buuk`. Keep historical-source, runtime and integration proposals separate. Radim retains exact W52 edition and merge approval. No auto-merge or publication of uncleared inputs.
 
+
+## Modern first-pass milestone
+
+- All 1,742 distinct inherited edition profiles for 2000–2026 now have a first independent deep pass. The ledger contains four additional preliminary records for keys later given a full pass; those are not four more editions.
+- Newly held companion editions outside that frozen inventory are tracked separately and do not change this denominator.
+- The 811 inherited profiles for 1990–1999 form a separate historical queue. Nominal closure, production playability, W52 conversion approval and data rights remain separate; no claim of completion is made for those gates.

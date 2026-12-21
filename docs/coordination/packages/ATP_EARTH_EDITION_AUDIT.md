@@ -58,5 +58,5 @@ This is a documentation coordination lane from `buuk`. Keep historical-source, r
 | Measure | Count |
 | --- | ---: |
 | Inherited profiles in this older phase | 811 |
-| Distinct profiles with first deep pass | 1 |
+| Distinct profiles with first deep pass | 2 |
 | Fully closed nominal audits in this phase | 0 |

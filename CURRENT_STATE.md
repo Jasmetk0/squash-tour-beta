@@ -1,3 +1,14 @@
+# Gen II Saved recovery — 21 December 2026 (Draft / HOLD)
+
+The [#2348 recovery profile and paired measurements](docs/testing/GEN2_RECOVERY_2348.md)
+use the exact #2347 stack. With four completed Finals in controlled W52
+careers, the main ABBA series reduced physical startup by 39% at 72 players
+and 37% at 160. Including the first Admin view, the reductions were 18% and
+5%. Restore to the last cutoff took 23% and 11% less time. The checkpoint
+audit used 68% less peak traced memory in the 72-player fourth window.
+First-view processing of closed events remains expensive. Reference FAX
+endurance, long-career acceptance and integration into buuk remain open.
+
 # Gen II Entry and Draw profiling - 21 December 2026 (isolated candidate)
 
 The [#2345 command profiles and paired results](docs/testing/GEN2_ENTRY_DRAW_2345.md)

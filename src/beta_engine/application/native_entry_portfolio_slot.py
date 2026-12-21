@@ -108,6 +108,9 @@ class NativePortfolioSlot:
     ineligible_withdrawals: tuple[tuple[str, str], ...] = ()
 
 
+USE_FROZEN_FINGERPRINT = object()
+
+
 def resolve_native_portfolio_slot(life, frozen, preferences, *, context, policy_id,
                                   withdraw_ineligible_open=False):
     """Resolve the entire slot and validate only genuinely new applications.
@@ -146,9 +149,14 @@ def resolve_native_portfolio_slot(life, frozen, preferences, *, context, policy_
         key=lambda row: (row.event_id, row.player_id, row.target)))
     resolution, batch = validate_native_decisions(
         life, decisions, slot_ordinal=frozen.slot, batch_fp=result.preferences_fingerprint,
-        context=context, policy_id=policy_id,
+        # The default context is the fingerprint just computed by the
+        # resolver over the entire frozen list, including older applications.
+        context=result.frozen_fingerprint if context is USE_FROZEN_FINGERPRINT else context,
+        policy_id=policy_id,
     )
-    if len(resolution.to_validated_entry_slot().valid_applications) != len(decisions):
+    # validate_native_decisions already built the validated slot and emitted
+    # exactly one submission per valid application (None for the empty slot).
+    if (len(batch.submissions) if batch is not None else 0) != len(decisions):
         raise ValueError("Portfolio application lacks real sporting eligibility")
     return NativePortfolioSlot(result, resolution, batch, ineligible)
 

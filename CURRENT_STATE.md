@@ -1,3 +1,12 @@
+# Gen II Entry and Draw profiling - 21 December 2026 (isolated candidate)
+
+The [#2345 command profiles and paired results](docs/testing/GEN2_ENTRY_DRAW_2345.md)
+cover three generated history depths and one 1,040-player S1 W02 window on
+#2344. Four Draws took 10.65% less time in aggregate. The single Entry
+decision took 0.29% more. All four ABBA legs matched through Save and reopen.
+Full retained application lists still grow with history. Matched S2 windows,
+25/50-season scalability and integration into buuk remain open.
+
 # Gen II slot profiling — 20 December 2026 (isolated candidate)
 
 Stacked on #2333, outside the merged buuk baseline. [Local replay and recovery

@@ -1,0 +1,263 @@
+{
+  "tested_sha": "5140110b59e5da543959afc4d3356fb8d2308bfa",
+  "players": 1040,
+  "target_ordinal": 70,
+  "scope": "exclusive main-process native next-slot command; separate outside slot inspection; excludes other actions, cold reopen and Restore",
+  "timing_note": "Includes instrumentation overhead; use ABBA separately for runtime comparisons.",
+  "runtime_profile": {
+    "BETA_ENGINE_MATCH_WORKERS": "0",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_MAX_READERS": "1",
+    "SQUASH_GEN2_SERIAL_RESULT_BYTES": "1",
+    "SQUASH_GEN2_SLOT_WORKERS": "1"
+  },
+  "slot_profile": {
+    "commands": 42,
+    "exclusive": {
+      "MatchEngine.simulate": {
+        "calls": 866,
+        "cpu_s": 64.62776773099942,
+        "wall_s": 64.70462920900121
+      },
+      "Save manifests other": {
+        "calls": 42,
+        "cpu_s": 0.18994854199991096,
+        "wall_s": 0.1899118729996303
+      },
+      "Save other and transaction": {
+        "calls": 42,
+        "cpu_s": 0.23395715600014455,
+        "wall_s": 1.0599856209991572
+      },
+      "Tour fingerprint": {
+        "calls": 42,
+        "cpu_s": 0.00918201700012844,
+        "wall_s": 0.009177621000162617
+      },
+      "Tour window validation": {
+        "calls": 42,
+        "cpu_s": 0.3743094739999293,
+        "wall_s": 0.37426150200008124
+      },
+      "accept draft other": {
+        "calls": 42,
+        "cpu_s": 0.036716153999890366,
+        "wall_s": 0.03677162200034445
+      },
+      "accept slot other": {
+        "calls": 42,
+        "cpu_s": 0.05131323300066981,
+        "wall_s": 0.05230578099883587
+      },
+      "apply slot / projection other": {
+        "calls": 42,
+        "cpu_s": 24.40483539600001,
+        "wall_s": 24.40646716399982
+      },
+      "canonical encoding other": {
+        "calls": 230,
+        "cpu_s": 0.19902058100019815,
+        "wall_s": 0.19912927100034494
+      },
+      "canonical feeder/progress validation": {
+        "calls": 548,
+        "cpu_s": 6.6701522850001,
+        "wall_s": 6.671863095000958
+      },
+      "canonical field block encoding": {
+        "calls": 1812,
+        "cpu_s": 4.472329829999779,
+        "wall_s": 4.47532620100128
+      },
+      "capture canonical result evidence other": {
+        "calls": 865,
+        "cpu_s": 0.023816447998100898,
+        "wall_s": 0.02493445200423139
+      },
+      "checkpoint event encoding other": {
+        "calls": 42,
+        "cpu_s": 0.5673651420001136,
+        "wall_s": 0.5673371299994301
+      },
+      "checkpoint fingerprint other": {
+        "calls": 210,
+        "cpu_s": 0.5976391110001771,
+        "wall_s": 0.5976977260006038
+      },
+      "checkpoint/ledger encoding guard other": {
+        "calls": 42,
+        "cpu_s": 0.5567440439997142,
+        "wall_s": 0.5567300890003821
+      },
+      "completed tournament projection": {
+        "calls": 42,
+        "cpu_s": 0.5845577389997914,
+        "wall_s": 0.5847102320002477
+      },
+      "compress and write blob": {
+        "calls": 224,
+        "cpu_s": 8.27920210499984,
+        "wall_s": 8.279795577000584
+      },
+      "continuation effects": {
+        "calls": 866,
+        "cpu_s": 15.277383745999998,
+        "wall_s": 15.298499497000137
+      },
+      "cross-week schedule other": {
+        "calls": 430,
+        "cpu_s": 8.84538031599979,
+        "wall_s": 8.848254562998761
+      },
+      "draft journal": {
+        "calls": 42,
+        "cpu_s": 0.011135309000152915,
+        "wall_s": 0.1602278949999345
+      },
+      "exact mutable-value guard": {
+        "calls": 2595,
+        "cpu_s": 10.926358530001238,
+        "wall_s": 10.92605241199766
+      },
+      "execute other": {
+        "calls": 42,
+        "cpu_s": 5.675388703999943,
+        "wall_s": 5.678215636999198
+      },
+      "freeze slot construction": {
+        "calls": 84,
+        "cpu_s": 1.7324591709993626,
+        "wall_s": 1.732785530000399
+      },
+      "freeze slot wrapper": {
+        "calls": 84,
+        "cpu_s": 0.0014984460000277977,
+        "wall_s": 0.0015307059999258854
+      },
+      "frozen slot validation": {
+        "calls": 84,
+        "cpu_s": 2.0294128330000802,
+        "wall_s": 2.029707930000484
+      },
+      "group resolved history": {
+        "calls": 210,
+        "cpu_s": 0.018665907999817932,
+        "wall_s": 0.018682669000838814
+      },
+      "increment other": {
+        "calls": 42,
+        "cpu_s": 0.0010534600001790295,
+        "wall_s": 0.0011111940002024312
+      },
+      "index slots by Edition": {
+        "calls": 126,
+        "cpu_s": 0.003372430000254667,
+        "wall_s": 0.0033655240001735365
+      },
+      "match input construction": {
+        "calls": 866,
+        "cpu_s": 0.2559132159996267,
+        "wall_s": 0.255794078001486
+      },
+      "match model validation other": {
+        "calls": 866,
+        "cpu_s": 1.3894336750009728,
+        "wall_s": 1.3902870119970885
+      },
+      "match result wrapper / memo other": {
+        "calls": 866,
+        "cpu_s": 0.019514588000234312,
+        "wall_s": 0.022228778998567122
+      },
+      "native projection builder setup": {
+        "calls": 84,
+        "cpu_s": 0.05030193300024166,
+        "wall_s": 0.05027869599928181
+      },
+      "next schedule": {
+        "calls": 84,
+        "cpu_s": 0.05884158900003911,
+        "wall_s": 0.05896153199910259
+      },
+      "prepare slot other": {
+        "calls": 84,
+        "cpu_s": 0.10440742700039607,
+        "wall_s": 0.10446489499923928
+      },
+      "preview other": {
+        "calls": 42,
+        "cpu_s": 0.1415032340001403,
+        "wall_s": 0.14151925200025062
+      },
+      "private projection pruning": {
+        "calls": 210,
+        "cpu_s": 0.1236033949998756,
+        "wall_s": 0.12356404900100415
+      },
+      "result digest authentication": {
+        "calls": 2595,
+        "cpu_s": 1.1591965469996808,
+        "wall_s": 1.1592269399985184
+      },
+      "slot effect roster index": {
+        "calls": 41,
+        "cpu_s": 0.015237854999909928,
+        "wall_s": 0.015219797999918683
+      },
+      "slot encoding reuse other": {
+        "calls": 230,
+        "cpu_s": 0.7332921740000984,
+        "wall_s": 0.7348255440012963
+      },
+      "slot other (command, wrapper, uninstrumented)": {
+        "calls": 42,
+        "cpu_s": 0.004117220999944493,
+        "wall_s": 0.004236135000326158
+      },
+      "slot snapshot fingerprint": {
+        "calls": 1076,
+        "cpu_s": 3.6174245159999145,
+        "wall_s": 3.6172764019997885
+      },
+      "staged blob flush other": {
+        "calls": 42,
+        "cpu_s": 0.0022296740001195303,
+        "wall_s": 0.00236873599970977
+      },
+      "tour view (inside next-slot)": {
+        "calls": 42,
+        "cpu_s": 0.0007439889999432125,
+        "wall_s": 0.0007340159998534546
+      },
+      "window manifests other": {
+        "calls": 42,
+        "cpu_s": 0.012496568000017305,
+        "wall_s": 0.012533429999450618
+      }
+    },
+    "total_cpu_s": 164.08922344199993,
+    "total_wall_s": 165.1829870169999
+  },
+  "outside_slot_inspection": {
+    "commands": 112,
+    "exclusive": {
+      "slot inspection outside command": {
+        "calls": 112,
+        "cpu_s": 23.962759986000364,
+        "wall_s": 23.978625650000083
+      }
+    },
+    "total_cpu_s": 23.962759986000364,
+    "total_wall_s": 23.978625650000083
+  },
+  "native_evidence": {
+    "bytes": 5901955163,
+    "calls": 468848,
+    "composed_slots": 82,
+    "reused_results": 1730
+  },
+  "persisted_matches": 866,
+  "total_wall_s": 429.7574,
+  "total_cpu_s": 426.1536,
+  "peak_rss_mb": 2139.55
+}

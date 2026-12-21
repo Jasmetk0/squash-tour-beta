@@ -123,6 +123,9 @@ jobs:
               - '.github/actions/verify-browser-merge/action.yml'
               # Exact historical Gen II FAX reference evidence (not a docs-only exemption).
               - 'docs/diagnostics/gen2_phase6/reference.json'
+              # Exact reviewed Gen II benchmark evidence requires the backend matrix.
+              - 'docs/testing/results/gen2_overnight_endurance_20261221_summary.json'
+              - 'docs/testing/results/gen2_entry_draw_2345.json'
               # Exact historical #2257 evidence inputs. Never a docs-only exemption.
               - 'docs/diagnostics/test_suite22_overnight/frontend-proof/SHA256SUMS'
               - 'docs/diagnostics/test_suite22_overnight/frontend-proof/deletion-cli.json'

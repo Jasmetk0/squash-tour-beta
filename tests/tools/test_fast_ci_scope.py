@@ -715,6 +715,21 @@ def test_exact_phase6_fax_reference_is_backend_input_not_docs_only(tmp_path):
     assert unknown["backend_core"] == unknown["frontend"] == unknown["world_package_security"] == "true"
 
 
+@pytest.mark.parametrize("path", [
+    "docs/testing/results/gen2_overnight_endurance_20261221_summary.json",
+    "docs/testing/results/gen2_entry_draw_2345.json",
+])
+def test_exact_gen2_benchmark_results_require_backend_and_unknown_results_fail_closed(tmp_path, path):
+    assert (ROOT / path).is_file()
+    known = resolve(tmp_path, filters_for(path), "1")
+    assert known["paths_complete"] == known["paths_classified"] == known["backend_core"] == "true"
+    assert known["docs_only"] == "false"
+    unknown = resolve(tmp_path, filters_for(path, "docs/testing/results/unreviewed.json"), "2")
+    assert unknown["paths_complete"] == "true"
+    assert unknown["paths_classified"] == "false"
+    assert unknown["backend_core"] == unknown["frontend"] == unknown["world_package_security"] == "true"
+
+
 @pytest.mark.parametrize("damage", ["none", "missing", "duplicate", "wrong", "skipped", "failure", "error"])
 def test_managed_viewer_evidence_requires_both_exact_successful_junit_cases(tmp_path, damage):
     import sys

@@ -12,6 +12,7 @@ from tools.release_browser_evidence import (
     STAGES, validate_manual_pair_report,
 )
 from tools.release_evidence import artifact, gate_state, json_digest, write_json
+from tools.release_browser_readiness import STOCK_CAPABILITY_PATH, STOCK_CAPABILITY_URL
 
 pytestmark = pytest.mark.pr_critical
 SHA = "a" * 40
@@ -579,3 +580,39 @@ def test_script_text_cannot_substitute_for_observed_document_statement(browser_r
     path, report = browser_report
     replace_file(path, report, role, "<script>" + message + "</script><p>Unrelated UI</p>")
     reject(path, report, "DOM")
+
+
+def stock_capability_read():
+    return {
+        "method": "GET", "source": "browser", "path": STOCK_CAPABILITY_PATH,
+        "url": STOCK_CAPABILITY_URL, "status": 404, "request_body": None,
+        "response_text": "",
+    }
+
+
+def test_observed_stock_gen2_absence_remains_blocked_release_evidence(browser_report):
+    path, report = browser_report
+    network = json_role(path, report, "network")
+    observed = stock_capability_read()
+    network.append(observed)
+    report["observed_stock_gen2_capability_reads"] = [observed]
+    replace_file(path, report, "network", network)
+    write_json(path, report)
+    assert validate_manual_pair_report(path, SHA)["acceptance_status"] == "blocked"
+    report["observed_stock_gen2_capability_reads"] = []
+    reject(path, report, "capability reads differ")
+
+
+@pytest.mark.parametrize("patch", [
+    {"status": 200}, {"status": 500}, {"response_text": "unexpected"},
+    {"url": "http://127.0.0.1:8001/admin/gen2/capabilities"}, {"method": "POST"},
+    {"failure": "net::ERR_ABORTED", "status": None},
+])
+def test_invalid_stock_gen2_response_cannot_be_approved_by_summary(browser_report, patch):
+    path, report = browser_report
+    network = json_role(path, report, "network")
+    observed = {**stock_capability_read(), **patch}
+    network.append(observed)
+    report["observed_stock_gen2_capability_reads"] = [observed]
+    replace_file(path, report, "network", network)
+    reject(path, report, "Unexpected stock Gen II capability response")

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -69,3 +70,37 @@ def test_intentional_cleanup_records_shutdown_without_claiming_restart(tmp_path)
         assert evidence.report["release_approved"] is False
     finally:
         cleanup_live(processes, original_stop)
+
+
+def test_stock_gen2_absence_is_captured_not_silently_discarded(tmp_path):
+    evidence = browser.ProbeEvidence(tmp_path, SHA)
+    response = SimpleNamespace(
+        url=browser.STOCK_CAPABILITY_URL, status=404,
+        request=SimpleNamespace(method="GET", post_data=None),
+        text=lambda: "",
+    )
+    evidence.browser_response(response)
+    evidence.console.append({
+        "type": "error", "location": {"url": response.url},
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    })
+    evidence.verify_console()
+    assert len(evidence.network) == 1
+    assert evidence.report["observed_stock_gen2_capability_reads"] == evidence.network
+    assert evidence.console[0]["classification"] == "captured_stock_gen2_capability_absence"
+    assert not evidence.report["browser_errors"]
+    assert evidence.report["acceptance_status"] == "pending"
+
+
+@pytest.mark.parametrize("status,body", [(404, "unexpected"), (200, ""), (500, "")])
+def test_stock_gen2_probe_rejects_any_other_response(tmp_path, status, body):
+    evidence = browser.ProbeEvidence(tmp_path, SHA)
+    evidence.browser_response(SimpleNamespace(
+        url=browser.STOCK_CAPABILITY_URL, status=status,
+        request=SimpleNamespace(method="GET", post_data=None),
+        text=lambda: body,
+    ))
+    evidence.verify_console()
+    assert len(evidence.network) == 1
+    assert evidence.report["browser_errors"] == evidence.network
+    assert not evidence.report["observed_stock_gen2_capability_reads"]

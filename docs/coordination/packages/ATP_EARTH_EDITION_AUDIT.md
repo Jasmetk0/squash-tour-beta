@@ -108,6 +108,12 @@ The private 2000–2026 rules ledger has reached 110 focused research blocks. Th
 
 Proposed team-competition checks separate group ordering, cross-group qualification, and bracket placement. Keep the actual score and start status separate from any standings adjustments, including a match tie-break weighting or a result without play. Version qualification, match obligations, ranking point schedules, and award components by competition and edition; distinguish a published award from independently verified payment. Preserve unresolved source wording without filling it from another edition. No runtime, generated output, transfer, or rights status changed.
 
+## Follow-up checkpoint: 120 source-checked topic blocks
+
+The private 2000–2026 rules ledger has reached 120 focused research blocks. This measures reviewed topics, not additional editions, complete season-level evidence, nominal closure, a playable package, or cleared release rights.
+
+Proposed checks distinguish a qualification snapshot, seeding or draw band, post-draw roster, and actual participation. Keep local session dates, actual local start and end, and UTC values separate. A competition's tier, entry commitment, ranking treatment, and bonus eligibility may differ. Version award schedules and match formats by edition; record award events, expirations, official ranking publications, and projections separately. No production code, generated views, transfers, or rights status changed.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

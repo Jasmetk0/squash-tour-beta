@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import gc
 import json
+import sys
 import threading
 from contextlib import contextmanager
 
@@ -66,13 +67,38 @@ class _EventTag(BaseModel):
 
 
 @contextmanager
+def _week_allocations():
+    """Let coexisting slot models survive a larger nursery in the main loop.
+
+    Each call is synchronous and releases the week's private projection scopes
+    before restoring the original limit. Leave nonstandard GC configurations,
+    background threads and worker processes alone. Collection stays enabled.
+    """
+    default = (700, 10, 10)
+    larger = (32768, 10, 10)
+    if (sys.implementation.name != "cpython" or sys.version_info[:2] not in ((3, 11), (3, 12))
+            or threading.current_thread() is not threading.main_thread()
+            or not gc.isenabled() or gc.get_threshold() != default):
+        yield
+        return
+    try:
+        gc.set_threshold(*larger)
+        yield
+    finally:
+        if gc.get_threshold() == larger:
+            gc.set_threshold(*default)
+            if gc.isenabled() and gc.get_count()[0] >= default[0]:
+                gc.collect(0)
+
+
+@contextmanager
 def _closed_week(*, private_process=False):
     """Never disable process-wide GC in the shared HTTP process."""
     defer = private_process and threading.active_count() == 1 and gc.isenabled()
     try:
         if defer:
             gc.disable()
-        with global_replay_projection_scope(), inspection_inputs(closed_groups=True):
+        with _week_allocations(), global_replay_projection_scope(), inspection_inputs(closed_groups=True):
             yield
     finally:
         if defer:

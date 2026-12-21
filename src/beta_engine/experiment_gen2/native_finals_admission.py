@@ -6,8 +6,9 @@ The resulting receipt is not a Draw: the separately Saved Draw step unlocks slot
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
-from typing import Literal
+from typing import Literal, NamedTuple
 
 from beta_engine.domain.finals import (
     WorldTourFinalsRaceConfiguration, WorldTourFinalsRaceInput,
@@ -23,8 +24,8 @@ from beta_engine.domain.tournaments.calendar_tour import (
 )
 from beta_engine.domain.tournaments.point_award_authority import TournamentPlayerPointAwardAuthority
 from beta_engine.experiment_gen2.fax_finals_race import championship_reference, checked_champions
-from beta_engine.experiment_gen2.history_lookup import read
-from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from beta_engine.experiment_gen2.history_lookup import check_history_head, read
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 STAGE = "finals-admission"
 DRAW_BLOCKER = "native_finals_draw_adoption_required"
@@ -76,16 +77,57 @@ def _terminal_receipts(rt, required):
     return found
 
 
-def _cutoff(rt, spec, *, historical=False):
+class _Archive(NamedTuple):
+    transitions: tuple
+    rankings: dict
+    completions: dict
+
+
+@contextmanager
+def _archive_batch(rt, pilot, specs):
+    """One decode only. Never share across heads, probes, drafts or replay.
+
+    Each archived Finals already needs *all* transitions for publication
+    and a full receipt scan for duplicate completions. Preserve those scans
+    including unrelated rows. Keep only the selected rankings and completion
+    results, never a history of application lists or whole receipts.
+    """
+    if (len(specs) < 2 or rt._replay or rt.pending or rt.sink.pending
+            or rt.store.db.in_transaction):
+        yield None
+        return
+
+    def position():
+        check_history_head(rt)
+        db = rt.store.db
+        return (db, db.total_changes, db.execute("PRAGMA data_version").fetchone(),
+                db.in_transaction, rt.run_id, rt.pointer_id, rt.branch_id, rt.head_id, rt.head_root,
+                rt.draft_version, bool(rt.pending), bool(rt.sink.pending))
+
+    before = position()
+    required = {source.edition_id for spec in specs for source in eligible_sources(pilot, spec=spec)}
+    weeks = {week.ordinal for spec in specs for week in (spec.announcement_week, spec.cutoff_week)}
+    try:
+        completions = _terminal_receipts(rt, required)
+    except ValueError as exc:
+        raise G2IntegrityError("Finals admission differs from the exact cutoff sources") from exc
+    transitions = tuple(_records(rt, "tour.transitions", rt.signed.transitions, CalendarTourTransition))
+    yield _Archive(transitions, rt.rankings_at(weeks), completions)
+    if position() != before:
+        raise G2ConflictError("Saved history changed during archived Finals verification")
+
+
+def _cutoff(rt, spec, *, historical=False, archive=None):
     week = spec.cutoff_week
     if (rt.state != rt.signed or rt.pending or rt.signed.week.ordinal < week.ordinal
             or (not historical and (rt.signed.week != week or rt.state.slot_cursor))):
         raise ValueError("Finals admission requires the clean Saved cutoff before play")
     life, _ = rt.history_at(week.ordinal)
-    official = rt.ranking_at(week.ordinal)
-    transitions = tuple(t for t in _records(
+    official = rt.ranking_at(week.ordinal) if archive is None else archive.rankings.get(week.ordinal)
+    records = archive.transitions if archive is not None else _records(
         rt, "tour.transitions", rt.signed.transitions, CalendarTourTransition,
-    ) if t.target_week == week)
+    )
+    transitions = tuple(t for t in records if t.target_week == week)
     owner = (rt.run_id, rt.branch_id)
     if (len(transitions) != 1 or life.week != week or not life.policy.requires_turn_pro
             or official is None or (official.week.season_index, official.week.week) != (week.season_index, week.week)
@@ -135,6 +177,11 @@ def _awards(rt, source, terminal, contributions, authority):
 
 def build(rt, pilot, *, command_id, source_saved_head, historical=False, spec=None):
     """Derive exact selection from authenticated native Saved data, without writes."""
+    return _build(rt, pilot, command_id=command_id, source_saved_head=source_saved_head,
+                  historical=historical, spec=spec, archive=None)
+
+
+def _build(rt, pilot, *, command_id, source_saved_head, historical, spec, archive):
     spec = spec if spec is not None else pilot.finals
     if spec is None or pilot.finals_for(spec.edition_id) != spec or not rt.k27_enabled:
         raise ValueError("Finals admission requires an owned reservation and K-27 history")
@@ -142,12 +189,12 @@ def build(rt, pilot, *, command_id, source_saved_head, historical=False, spec=No
     # Within one season their ordering is identical to the native Run clock.
     if spec.cutoff_week.week > 61 or spec.cutoff_week.season_index >= 50 or spec.participant_capacity > 128:
         raise ValueError("Finals admission exceeds the shared v1 Race schema bounds")
-    players, official, transition = _cutoff(rt, spec, historical=historical)
+    players, official, transition = _cutoff(rt, spec, historical=historical, archive=archive)
     sources = eligible_sources(pilot, spec=spec)
     required = {e.edition_id for e in sources}
     if not required or not set(spec.direct_entry_event_ids) <= required:
         raise ValueError("Finals has no complete owned eligible source universe")
-    played = _terminal_receipts(rt, required)
+    played = _terminal_receipts(rt, required) if archive is None else archive.completions
     published = rt.published_results_for_editions(spec.cutoff_week, required)
     contributions = {(r.edition_id, r.player_id): r for r in published}
     if len(contributions) != len(published):
@@ -210,6 +257,10 @@ def build(rt, pilot, *, command_id, source_saved_head, historical=False, spec=No
 
 def verify_saved(rt, pilot, chain, signed, command_id, expected_data, *, spec=None):
     """Recompute the signed selection from the same cutoff evidence on reopen."""
+    return _verify_saved(rt, pilot, chain, signed, command_id, expected_data, spec=spec, archive=None)
+
+
+def _verify_saved(rt, pilot, chain, signed, command_id, expected_data, *, spec, archive):
     spec = spec if spec is not None else pilot.finals
     request = signed.request.get("command", {})
     source = request.get("expected_saved_head")
@@ -238,7 +289,8 @@ def verify_saved(rt, pilot, chain, signed, command_id, expected_data, *, spec=No
         raise G2IntegrityError("Finals admission parent is not its exact owned cutoff week")
     try:
         frozen = NativeFinalsAdmission.model_validate_json(json.dumps(info["admission"]))
-        expected = build(rt, pilot, command_id=command_id, source_saved_head=source, historical=True, spec=spec)
+        expected = _build(rt, pilot, command_id=command_id, source_saved_head=source,
+                          historical=True, spec=spec, archive=archive)
         if frozen != expected or info.get("admission_fingerprint") != expected.fingerprint:
             raise ValueError("Finals selection differs from authenticated Race")
         return frozen

@@ -229,6 +229,9 @@ class L5Store:
         return self.db.execute("SELECT 1 FROM l5_blobs WHERE digest=?", (digest,)).fetchone() is not None
 
     def _inflate(self, digest, body):
+        return self._inflate_bytes(digest, body).decode()
+
+    def _inflate_bytes(self, digest, body):
         try:
             if body[:6] == XZ_MAGIC:
                 inflater = lzma.LZMADecompressor(format=lzma.FORMAT_XZ)
@@ -246,7 +249,14 @@ class L5Store:
             raise G2IntegrityError(f"Blob {digest[:12]} does not match its digest")
         self.counters.blobs_read += 1
         self.counters.bytes_read += len(raw)
-        return raw.decode()
+        return raw
+
+    def get_utf8_bytes(self, digest: str) -> bytes:
+        """Same authenticated UTF-8 input as get_blob(digest).encode(), without a round trip."""
+        raw = self._inflate_bytes(digest, self._read_blob_body(digest))
+        if not raw.isascii():
+            raw.decode("utf-8")  # require strict UTF-8 also for the byte-oriented audit
+        return raw
 
     def compact_cold(self, digests, *, preset=6, batch=64):
         """Re-compress ``digests`` (closed history) as xz; lossless, root-neutral.

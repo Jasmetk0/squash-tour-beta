@@ -1318,11 +1318,25 @@ def finals_admission_blocker(rt):
 
 def verify_finals_reservation_presence(rt, pilot, chain, *, portfolio_fingerprint=None):
     """Authenticate Schedule, admission and Draw also after the Edition closes."""
-    for spec in pilot.all_finals:
+    from beta_engine.experiment_gen2.native_finals_admission import _archive_batch
+
+    # Reservations are chronological. Limit retained publications and award
+    # sets to four seasons, regardless of the Run horizon. Never prefetch an
+    # open/future cutoff: its signed admission may not exist yet.
+    specs = pilot.all_finals
+    archived = sum(rt.state.week.ordinal > spec.week.ordinal for spec in specs)
+    for start in range(0, archived, 4):
+        batch = specs[start:min(start + 4, archived)]
+        with _archive_batch(rt, pilot, batch) as archive:
+            for spec in batch:
+                _verify_finals_reservation(rt, pilot, chain, spec, archive=archive,
+                                           portfolio_fingerprint=portfolio_fingerprint)
+        del archive
+    for spec in specs[archived:]:
         _verify_finals_reservation(rt, pilot, chain, spec, portfolio_fingerprint=portfolio_fingerprint)
 
 
-def _verify_finals_reservation(rt, pilot, chain, spec, *, portfolio_fingerprint=None):
+def _verify_finals_reservation(rt, pilot, chain, spec, *, portfolio_fingerprint=None, archive=None):
     from beta_engine.experiment_gen2 import native_finals_admission, native_finals_draw
 
     schedule_id = key(pilot.schedule_week, "schedule")
@@ -1366,16 +1380,20 @@ def _verify_finals_reservation(rt, pilot, chain, spec, *, portfolio_fingerprint=
         from types import SimpleNamespace
         from beta_engine.domain.tournaments.calendar_tour import CalendarTourTransition
 
-        state = SimpleNamespace(week=rt.state.week, transitions=tuple(native_finals_admission._records(
+        transitions = archive.transitions if archive is not None else tuple(native_finals_admission._records(
             rt, "tour.transitions", rt.signed.transitions, CalendarTourTransition,
-        )), rankings=(rt.ranking_at(spec.announcement_week.ordinal),))
+        ))
+        ordinal = spec.announcement_week.ordinal
+        ranking = rt.ranking_at(ordinal) if archive is None else archive.rankings.get(ordinal)
+        state = SimpleNamespace(week=rt.state.week, transitions=transitions, rankings=(ranking,))
     verify_finals_publication(state, pilot, spec=spec)
     if admission is not None:
         if rt.state.week.ordinal < spec.cutoff_week.ordinal:
             raise G2IntegrityError("Finals admission outside the exact cutoff")
-        frozen = native_finals_admission.verify_saved(
+        frozen = native_finals_admission._verify_saved(
             rt, pilot, chain, admission, admission_id,
             PortfolioCommand(stage="finals-admission", ordinal=1).model_dump(mode="json"), spec=spec,
+            archive=archive,
         )
         if draw is not None:
             native_finals_draw.verify_saved(

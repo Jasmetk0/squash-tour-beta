@@ -55,16 +55,31 @@ def audit_checkpoint(store, run_id, revision_id, root):
     part = manifest["seqs"]["cp.events"]
     data = summary["closed"]["cp.events"]
     seq = ClosedSeq("cp.events", data["base"], data["pages"], data["tail"])
-    root_text = store.get_blob(manifest["root_cp"]).encode()
-    state = hashlib.sha256(b'{"branch_id":' + _canon(frame["branch_id"]) + b',"competition_root":'
-                           + root_text + b',"events":[')
+    if (part["base"] != seq.base or part["closed_root"] != seq.root
+            or part["count"] != seq.base + len(part["window"])):
+        raise G2IntegrityError(f"{revision_id}: checkpoint window differs from closed history")
+
+    state = hashlib.sha256(b'{"branch_id":' + _canon(frame["branch_id"]) + b',"competition_root":')
+    state.update(store.get_utf8_bytes(manifest["root_cp"]))
+    state.update(b',"events":[')
     count = 0
+
+    def extend(digests):
+        # A segment/window can hold many complete rally logs. Keep one
+        # inflated event at a time and hash every occurrence in Saved order.
+        nonlocal count
+        for digest in digests:
+            if count:
+                state.update(b",")
+            state.update(store.get_utf8_bytes(digest))
+            count += 1
+
     for segment_digest in seq.segments(store):
         segment = store.get_json(segment_digest)
-        texts = store.get_blobs(segment["elements"])
-        for digest in segment["elements"]:
-            state.update((b"," if count else b"") + texts[digest].encode())
-            count += 1
+        seq._check_segment(segment)
+        if segment["start"] != count:
+            raise G2IntegrityError(f"{revision_id}: closed events are not contiguous")
+        extend(segment["elements"])
     if count != seq.base:
         raise G2IntegrityError(f"{revision_id}: closed events do not add up to their base")
     suffix = checkpoint_suffix(type("F", (), frame))
@@ -73,10 +88,7 @@ def audit_checkpoint(store, run_id, revision_id, root):
     boundary.update(suffix)
     if saved.closed != count or saved.base.copy().update(suffix).hexdigest() != boundary.hexdigest():
         raise G2IntegrityError(f"{revision_id}: stored checkpoint hash state differs from the closed events")
-    texts = store.get_blobs(part["window"])
-    for digest in part["window"]:
-        state.update((b"," if count else b"") + texts[digest].encode())
-        count += 1
+    extend(part["window"])
     actual = state.copy()
     actual.update(suffix)
     if actual.hexdigest() != header["checkpoint_fingerprint"]:

@@ -87,6 +87,7 @@ from beta_engine.experiment_gen2.ledger import (
     sha,
     u_text,
 )
+from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc, with_paused_cyclic_gc
 from beta_engine.experiment_gen2.runtime_l2 import (
     TOUR_SEQS,
     TOUR_SUMMARY,
@@ -591,6 +592,7 @@ class L5Runtime(L2Runtime):
             return model.model_validate_json(text)
         return TypeAdapter(model).validate_json(text)
 
+    @with_paused_cyclic_gc
     def _decode_cp(self, manifest, part):
         from beta_engine.domain.tournaments.calendar_global_slots import (
             GlobalCompetitionCheckpoint,
@@ -600,7 +602,11 @@ class L5Runtime(L2Runtime):
         root = self._strict(self.store.get_blob(manifest["root_cp"]), cls.model_fields["competition_root"].annotation)
         events = []
         for digest, text in self.store.iter_blobs(part["window"]):
-            event = history_lookup.decode_checkpoint_event(text, _event_model)
+            # Most of this graph stays live until the next closing. Avoid
+            # repeatedly scanning it as the window grows. Re-enter the shared
+            # pause at each event so long loads service its collection budget.
+            with paused_cyclic_gc():
+                event = history_lookup.decode_checkpoint_event(text, _event_model)
             self._remember(event, digest)
             events.append(event)
         frame = manifest["frame"]

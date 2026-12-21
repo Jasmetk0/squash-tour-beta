@@ -120,6 +120,12 @@ The private 2000–2026 rules ledger has reached 130 focused research blocks. Th
 
 Proposed Olympic rule checks distinguish athlete quota from discipline entries; keep individual eligibility, national nomination, roster version, draw position and actual match participation separate. Preserve qualification and seeding ranking snapshots independently, and distinguish an individual partner change from a whole-pair replacement. Version medal-match formats by edition, discipline and round rather than assuming a common tournament default. Preserve unresolved awards and ranking offsets unless supported by evidence. No production code, generated views, transfers, or rights status changed.
 
+## Follow-up checkpoint: 140 source-checked topic blocks
+
+The private 2000–2026 ledger has reached 140 focused research blocks. The inherited modern edition inventory and first-pass scope are unchanged. This count does not establish full season coverage, nominal closure, playability, or cleared release rights.
+
+Coverage now rotates among lower-circuit entry and progression, historical rankings, team competitions, and Olympic events. Proposed checks distinguish lower-circuit eligibility from ATP ranking points and admission snapshots from later publications and recalculations. Team-tie composition and progression depend on the precise edition and stage. Olympic draw size, delegation quota, and cross-discipline start status are independent fields. No production code, generated views, transfers, or rights status changed.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

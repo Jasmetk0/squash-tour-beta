@@ -22,6 +22,30 @@ from unittest.mock import patch
 from uuid import UUID
 
 
+@contextmanager
+def _collections(row):
+    """Observe automatic pauses without cProfile, SQL callbacks or their allocations."""
+    starts = {}
+    row["gc_seconds"] = [0.0] * 3
+    row["collections"] = [0] * 3
+
+    def observe(phase, info):
+        generation = info["generation"]
+        if phase == "start":
+            starts[generation] = time.perf_counter()
+        elif generation in starts:
+            row["gc_seconds"][generation] += time.perf_counter() - starts.pop(
+                generation
+            )
+            row["collections"][generation] += 1
+
+    gc.callbacks.append(observe)
+    try:
+        yield
+    finally:
+        gc.callbacks.remove(observe)
+
+
 def _profile(profile):
     selected = {
         "_load_head",
@@ -170,7 +194,11 @@ async def run(args, db, cpu, wall):
     def measure(name):
         row = samples[name] = {"start_kib": recovery._rss()}
         before = counters()
-        with recovery._diagnostics(args.mode, row, counts):
+        with (
+            _collections(row)
+            if args.mode == "gc"
+            else recovery._diagnostics(args.mode, row, counts)
+        ):
             cpu, wall = time.process_time(), time.perf_counter()
             yield
             row.update(wall=time.perf_counter() - wall, cpu=time.process_time() - cpu)
@@ -413,7 +441,9 @@ def main():
         help="Preview immediately after the first GET",
     )
     parser.add_argument("--allow-python", action="store_true")
-    parser.add_argument("--mode", choices=("time", "profile", "alloc"), default="time")
+    parser.add_argument(
+        "--mode", choices=("time", "profile", "alloc", "gc"), default="time"
+    )
     args = parser.parse_args()
     if args.direct_preview and args.read_only:
         parser.error("--direct-preview requires commands")

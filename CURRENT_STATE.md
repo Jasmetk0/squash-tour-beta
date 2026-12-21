@@ -1,3 +1,28 @@
+# Gen II composed acceptance — 22 December 2026 (Draft / HOLD)
+
+The frozen composed [#2356](https://github.com/Jasmetk0/squash-tour-beta/pull/2356)
+head `8019e5b7f88ba9d450ca6650b261cb39b0bcb56b` is 322 commits ahead and
+zero behind unchanged `buuk@fa4cd02dc5227768f75b3d12d3501a40ded30a68`.
+All four exact-head PR workflow runs completed successfully:
+[Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50918081347)
+(13 backend shards, frontend, final gate);
+[actual Saved export](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50918081284);
+[two Windows manual-pair diagnostic attempts](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50918081282);
+and [two W30 Windows attempts](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50918081244).
+W30 evidence records 10 passed, 16 pending, 5 blocked, 0 failed rows;
+the real manual-pair legacy authoring bridge remains blocked. Green collection
+is not release approval. No private career data or original database changed.
+
+The exact #2344 versus #2353 FAX paired S1 measurement
+[50884960601](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50884960601)
+on one runner (single sequential sample per pin) confirmed 122 identical weekly
+Saved heads including S0 and recovery, S1 3433.3044 to 3248.6524 s (-5.38%),
+full lifecycle 4009.9219 to 3681.6153 s (-8.19%). #2356 adds evidence tools
+and test-driver changes, not a new speed measurement. Original #2353 and #2356
+remain pinned, no merge authorized. The next isolated profile on this foundation
+ports #2341 and distinguishes actual MatchEngine, schedule/feeder/history and
+outside-slot inspection costs; no runtime optimization is claimed before measured evidence.
+
 # Gen II Windows recovery and history — 21 December 2026 (Draft / HOLD)
 
 The [#2352 Windows report](docs/testing/GEN2_WINDOWS_2352.md) compares

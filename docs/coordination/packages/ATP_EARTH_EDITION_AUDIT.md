@@ -57,6 +57,8 @@ This is a documentation coordination lane from `buuk`. Keep historical-source, r
 
 Modern edition first passes are complete. The current research focus is cross-season verification of ranking and tournament rules from 2000 onward, starting with the distinction between the calendar-year Race and rolling entry rankings, countable-event eligibility, and year-end event treatment. Keep rules, transition dates, exceptional cases and reproducible verification scenarios separate from production implementation. The 1990–1999 queue is paused; its prior coverage is retained below.
 
+Early-era checks now distinguish qualifying for an event, seed eligibility, initial seeding, and late draw replacement. Preserve edition-specific effective dates rather than retroactively applying a later surface rule or counting a bye as a played win. Keep gross event awards separate from published weekly movement and verify separate Race and Entry outcomes independently.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

@@ -606,13 +606,52 @@ def test_observed_stock_gen2_absence_remains_blocked_release_evidence(browser_re
 @pytest.mark.parametrize("patch", [
     {"status": 200}, {"status": 500}, {"response_text": "unexpected"},
     {"url": "http://127.0.0.1:8001/admin/gen2/capabilities"}, {"method": "POST"},
-    {"failure": "net::ERR_ABORTED", "status": None},
+    {"failure": "net::ERR_ABORTED", "status": None},  # contradictory completed body
 ])
 def test_invalid_stock_gen2_response_cannot_be_approved_by_summary(browser_report, patch):
     path, report = browser_report
     network = json_role(path, report, "network")
     observed = {**stock_capability_read(), **patch}
     network.append(observed)
+    report["observed_stock_gen2_capability_reads"] = [observed]
+    replace_file(path, report, "network", network)
+    reject(path, report, "Unexpected stock Gen II capability response")
+
+
+
+def test_stock_gen2_aborted_navigation_get_requires_completed_absence(browser_report):
+    path, report = browser_report
+    network = json_role(path, report, "network")
+    observed = stock_capability_read()
+    aborted = {key: value for key, value in observed.items()
+               if key not in {"request_body", "response_text"}}
+    aborted.update(status=None, failure="net::ERR_ABORTED")
+    network.append(aborted)
+    report["observed_stock_gen2_capability_reads"] = []
+    replace_file(path, report, "network", network)
+    reject(path, report, "lacks completed absence response")
+
+    network.append(observed)
+    report["observed_stock_gen2_capability_reads"] = [observed]
+    replace_file(path, report, "network", network)
+    write_json(path, report)
+    assert validate_manual_pair_report(path, SHA)["acceptance_status"] == "blocked"
+
+
+@pytest.mark.parametrize("patch", [
+    {"method": "POST"}, {"failure": "net::ERR_FAILED"}, {"status": 404},
+    {"url": "http://127.0.0.1:8001/admin/gen2/capabilities"},
+    {"request_body": {}}, {"source": "observer_read_only_http"},
+])
+def test_stock_gen2_bad_abort_fails_even_with_completed_response(browser_report, patch):
+    path, report = browser_report
+    network = json_role(path, report, "network")
+    observed = stock_capability_read()
+    aborted = {key: value for key, value in observed.items()
+               if key not in {"request_body", "response_text"}}
+    aborted.update(status=None, failure="net::ERR_ABORTED")
+    aborted.update(patch)
+    network.extend([aborted, observed])
     report["observed_stock_gen2_capability_reads"] = [observed]
     replace_file(path, report, "network", network)
     reject(path, report, "Unexpected stock Gen II capability response")

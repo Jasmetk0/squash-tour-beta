@@ -126,6 +126,12 @@ The private 2000–2026 ledger has reached 140 focused research blocks. The inhe
 
 Coverage now rotates among lower-circuit entry and progression, historical rankings, team competitions, and Olympic events. Proposed checks distinguish lower-circuit eligibility from ATP ranking points and admission snapshots from later publications and recalculations. Team-tie composition and progression depend on the precise edition and stage. Olympic draw size, delegation quota, and cross-discipline start status are independent fields. No production code, generated views, transfers, or rights status changed.
 
+## Follow-up checkpoint: 150 source-checked topic blocks
+
+The private 2000–2026 ledger has reached 150 focused research blocks. The inherited modern edition inventory and first-pass scope are unchanged. This count does not establish full season coverage, nominal closure, playability, or cleared release rights.
+
+Proposed checks distinguish lower-circuit entry eligibility, the entry route actually used, and progression from qualifying. Keep gross ranking awards, expiry, reserve results and separately counted slots distinct. Version the team competition's match obligations and administrative standings score separately from actual play. Olympic quota provenance and reallocation are independent of athlete ranking and seeding. No production code, generated views, transfers, or rights status changed.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

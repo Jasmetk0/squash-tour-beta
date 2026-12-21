@@ -2,18 +2,44 @@
 from contextlib import closing
 import json
 import sqlite3
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
-from beta_engine.domain.calendar.run_calendar import RunCalendar
-from tests.experiment_gen2.test_native_finals_reservation import synthetic_document, two_finals_document
-from tools import bench_fax_v03_full_season as bench
 from tools import verify_fax_v03_historical_restore as historical_restore
 from tools.verify_fax_v03_historical_restore import verify_historical_finals_restore
 
 
 @pytest.mark.pr_critical
-def test_restore_historical_finals_does_not_expose_future_results(tmp_path, monkeypatch):
+def test_restore_historical_finals_does_not_expose_future_results(tmp_path):
+    # The L5 profile is process-scoped and runtime_l2 reads it on first import.
+    # A shared shard can already have initialized an incompatible runtime.
+    # Execute every sporting/Restore assertion in one fresh process, with no
+    # mutation of the parent pytest process's environment or imported modules.
+    result = subprocess.run(
+        [sys.executable, "-c", (
+            "from pathlib import Path\n"
+            "import sys\n"
+            "from pytest import MonkeyPatch\n"
+            "from tests.tools.test_verify_fax_v03_historical_restore import _run_historical_finals_case\n"
+            "with MonkeyPatch.context() as monkeypatch:\n"
+            "    _run_historical_finals_case(Path(sys.argv[1]), monkeypatch)\n"
+        ), str(tmp_path)],
+        cwd=Path(__file__).resolve().parents[2],
+        capture_output=True, text=True, timeout=300, check=False,
+    )
+    assert result.returncode == 0, result.stdout + "\n" + result.stderr
+
+
+def _run_historical_finals_case(tmp_path, monkeypatch):
+    from tools import bench_fax_v03_full_season as bench
+
+    bench.configure_benchmark_runtime()
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from tests.experiment_gen2.test_native_finals_reservation import synthetic_document, two_finals_document
+
     clock = RunCalendar(52, 1, 2030, 2)
     document = two_finals_document(clock)
     monkeypatch.setattr(bench.RunCalendar, "fax_default", lambda **kw: clock)

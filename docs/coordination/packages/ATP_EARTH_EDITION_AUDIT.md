@@ -84,6 +84,12 @@ The 2000–2026 rules ledger has reached 70 focused research blocks. This measur
 
 Version the applicable rules separately by circuit, edition, court, and phase of play. Preserve original draw evidence and competing interpretations without silently replacing the underlying record. Keep published award schedules separate from independently corroborated receipts. In proposed scenarios, distinguish a missing official decision from a wider operational stoppage, and preserve the score state independently of the restart schedule. These are research and test proposals only; no runtime, transfer, or rights status changed.
 
+### Follow-up checkpoint: 80 source-checked topic blocks
+
+The 2000–2026 rules ledger has reached 80 focused research blocks. The inherited edition inventory, full-season coverage, nominal closure, playability, transfer and rights gates are unchanged.
+
+Recent test proposals separate published schedules from actual starts, match completion from interruption, and assessments from the duration of a permitted break. Keep circuit, discipline, season and approved event exceptions explicit; retain the state of a match and its equipment across a resumption. An approved policy is not proof of how a specific event applied it. Proposals remain research artifacts and must not be counted as implemented tests or a production package.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

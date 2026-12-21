@@ -22,16 +22,16 @@ Status: in progress. This branch carries the public-safe coordination record for
 
 The large rendered register and legacy baseline snapshots are outputs or archives, not additional files to edit. The historical research workflow can publish a combined artifact: keep uncleared source changes off this public branch and off public Actions. For cross-lane handoff, reuse the existing [pinned crosswalk and consolidation review](https://github.com/Jasmetk0/squash-tour-beta/pull/2258) rather than creating a parallel registry. **Private now** means use the same identifiers and file roles in the audit record, not put the restricted payload into public source shards. Any later source transfer must preserve lineage and be checked against the exact allowed audience and use.
 
-## Snapshot — 2026-12-20
+## Snapshot — 2026-12-21
 
 | Measure | Count |
 | --- | ---: |
 | Inherited research profiles | 1,742 |
 | Inherited nominally complete | 584 |
 | Inherited in progress | 1,158 |
-| Independent edition audits started | 1,637 |
+| Independent edition audits started | 1,638 |
 | Independent nominal audits completed with qualifications | 0 |
-| First deep passes complete, nominal audit still open | 1,633 |
+| First deep passes complete, nominal audit still open | 1,634 |
 | Companion passes outside the inherited edition index | 2 |
 
 The 2017 first-pass checkpoint matches all 68 edition keys in the pinned season inventory, with no gaps or duplicate entries.

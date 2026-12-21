@@ -65,6 +65,12 @@ The 2019–2021 checks add effective-dated acceptance, seeding and results-publi
 
 The targeted rules pass has reached the 2026 season with 33 source-checked topic blocks. Coverage is by rule transition and example, not complete season validation. The follow-up will consolidate evidence into the existing rule timeline and distinguish reproducible scenarios from unresolved effective dates or source conflicts. Keep window, rank source, scoring, results/statistics, and event eligibility separate. Where a retrospective index conflicts with point-in-time event evidence, record the discrepancy and retain the independent event evidence rather than importing the summary unchanged. Edition counts and readiness gates are unchanged.
 
+### Follow-up checkpoint: 50 source-checked topic blocks
+
+The focused rules ledger has reached 50 topic blocks for the 2000–2026 scope. This is a research milestone, not complete coverage by season or an increase in the audited edition denominator. Recent verification distinguishes qualification cutoffs from seeding and points publication, and separates team scores from individually awarded or counted points. The existing independent nominal, playability, transfer and rights gates are unchanged.
+
+For team competitions, the proposed checks distinguish scheduled slots, physical starts and results recorded without play. Use edition-specific team formats, ranking snapshots and tiebreak order. Determine whether the team result was already decided separately from whether the individual match took place or earned points. Preserve source discrepancies and effective dates. Do not treat proposals as implemented tests or copy the private evidence into public files or build artifacts.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

@@ -96,6 +96,12 @@ The 2000–2026 rules ledger has reached 90 focused research blocks. This measur
 
 Recent verification proposals resolve the applicable match format by edition, discipline, and round. Keep a tie-break within a deciding set distinct from a match tie-break in place of that set. An edition-level or weather-related exception must not overwrite the default format of another round, or become a tour-wide rule. Preserve the observed match score alongside its applicable rules, and preserve the original local scheduling floor independently of any actual first-ball time. These are research and test proposals only; no runtime, transfer, or rights status changed.
 
+## Follow-up checkpoint: 100 source-checked topic blocks
+
+The 2000–2026 rules ledger has reached 100 focused research blocks. The inherited modern inventory still contains 1,742 editions with a first deep pass; the rule-topic total adds no editions and does not imply full evidence coverage, audit closure, playability, or cleared release rights.
+
+Recent verification proposals keep entry routes, qualification stages, and admission or substitution decisions separate from ranking points, prize entitlements, and observed payments. Preserve the difference between qualification draw publication, actual qualifying start, and release of the main-draw order of play. A substitute priority list and allocation of draw positions are different operations; keep versioned circuit and discipline rules, with evidence of timing and actual match starts. No production code, generated views, transfers, or rights status changed.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

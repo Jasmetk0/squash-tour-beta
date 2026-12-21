@@ -47,6 +47,8 @@ def _check_responses(leg, responses, phases):
 def compare(reports):
     """Compare exact responses and state first. Keep profile samples out of latency results."""
     legs = dict(zip(ORDER, reports, strict=True))
+    if any("timeout" in leg for leg in legs.values()):
+        raise ValueError("Incomplete HTTP measurement")
     reference = legs["A1"]
     phases = set(reference["samples"])
     required = {"imports", "open", "first", "repeat"}

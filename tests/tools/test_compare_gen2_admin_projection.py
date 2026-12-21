@@ -86,3 +86,46 @@ def test_identical_legs_still_require_valid_stable_http_evidence(index, replacem
         row["identity"]["responses"]["repeat"][index] = replacement
     with pytest.raises(ValueError, match="HTTP"):
         compare(reports)
+
+
+def test_timeout_must_never_count_as_a_completed_leg():
+    reports = [report(1) for _ in range(4)]
+    reports[-1]["timeout"] = {"phase": "restore"}
+    with pytest.raises(ValueError, match="Incomplete HTTP"):
+        compare(reports)
+
+
+def test_observation_reads_only_committed_pointer_and_journal_on_private_copy(tmp_path):
+    import sqlite3
+    from contextlib import closing
+
+    from tools.bench_gen2_admin_projection import _durable_position, _workspace
+
+    path = tmp_path / "retained #1"
+    with _workspace(path) as folder:
+        db = folder / "test.sqlite"
+        with closing(sqlite3.connect(db)) as writer:
+            writer.executescript("""
+                CREATE TABLE l5_branches (branch_id, head_revision_id, head_root);
+                CREATE TABLE l5_drafts (branch_id);
+                INSERT INTO l5_branches VALUES ('b', 'before', 'old');
+                INSERT INTO l5_drafts VALUES ('b'), ('other');
+            """)
+            writer.execute("UPDATE l5_branches SET head_revision_id='after', head_root='new'")
+            writer.execute("DELETE FROM l5_drafts WHERE branch_id='b'")
+            assert _durable_position(db, "b") == {"pointer": ("before", "old"), "drafts": 1}
+            writer.commit()
+            assert _durable_position(db, "b") == {"pointer": ("after", "new"), "drafts": 0}
+    assert db.is_file()
+    with pytest.raises(FileExistsError), _workspace(path):
+        pytest.fail("must not overwrite a retained copy")
+
+
+def test_process_working_set_telemetry():
+    import sys
+
+    from tools.gen2_benchmark_memory import current_rss_kib, peak_rss_kib
+
+    if sys.platform in ("win32", "linux"):
+        assert current_rss_kib() > 0
+        assert peak_rss_kib() > 0

@@ -8,10 +8,11 @@ from pydantic import Field, StrictInt, model_validator
 from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.native_entry_validation import NativeEntryResolution
 from beta_engine.application.native_entry_portfolio_slot import (
-    NativeEntrySchedule, freeze_calendar_entry_slot, resolve_native_portfolio_slot,
+    USE_FROZEN_FINGERPRINT, NativeEntrySchedule, freeze_calendar_entry_slot, resolve_native_portfolio_slot,
     resolve_origin_submissions, resolve_calendar_entry_field,
 )
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.entries.engine import EntryEngine
 from beta_engine.domain.entries.models import EntryTarget
 from beta_engine.domain.rankings.official import FrozenInput
@@ -46,7 +47,7 @@ from beta_engine.experiment_gen2.native_finals_reservation import (
     NativeFinalsReservation, BLOCKER as FINALS_BLOCKER, CHRONOLOGICAL_ORDER,
 )
 from beta_engine.experiment_gen2.edition_promotion import _announced, _planned_edition
-from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 from beta_engine.experiment_gen2.native_commitment_review import (
     ReviewedTransfer,
     reviewed_transfer,
@@ -558,10 +559,11 @@ def _previous_command(pilot, position):
     return None
 
 
-def _previous(rt, pilot, position):
+def _previous(rt, pilot, position, *, portfolio_fingerprint=None):
     """Read one exact earlier slot; it retains all then-current applications."""
     command = _previous_command(pilot, position)
-    return _entry(rt, pilot, command) if command is not None else None
+    return (_entry(rt, pilot, command, portfolio_fingerprint=portfolio_fingerprint)
+            if command is not None else None)
 
 
 @dataclass(frozen=True)
@@ -787,8 +789,14 @@ class PortfolioEntryService(CalendarTourService):
         if (not life.policy.requires_turn_pro or life.week != state.week
                 or (life.run_id, life.branch_id, life.fingerprint) != (state.run_id, state.branch_id, state.lifecycle_fingerprint)):
             raise G2IntegrityError("Portfolio lifecycle does not own this Saved week")
-        previous = _previous(rt, pilot, (life.week.ordinal, intent.ordinal if intent.stage == "decide" else 1))
-        previous_apps = EntryPortfolioResult.model_validate_json(u_text(previous["portfolio_result"])).applications if previous else ()
+        # Preview and Execute each bind their own exact package. Reuse only
+        # this application's fingerprint, never a proof from a prior command.
+        fingerprint = info["portfolio"]
+        previous = _previous(rt, pilot, (life.week.ordinal, intent.ordinal if intent.stage == "decide" else 1),
+                             portfolio_fingerprint=fingerprint)
+        previous_apps = (EntryPortfolioResult.model_validate_json(
+            canonical_bytes(previous["portfolio_result"])
+        ).applications if previous else ())
         if intent.stage == "decide":
             active = tuple((edition, window) for edition, window in _windows(pilot, life.week)
                            if intent.ordinal <= edition.decision_slots_per_week)
@@ -815,7 +823,7 @@ class PortfolioEntryService(CalendarTourService):
             policy_id = FORECAST_POLICY if intent.schema_version == FORECAST_SCHEMA else POLICY
             resolved = resolve_native_portfolio_slot(
                 life, frozen, choices,
-                context=(frozen.fingerprint if forecast is None else canonical_hash([frozen.fingerprint, forecast])),
+                context=(USE_FROZEN_FINGERPRINT if forecast is None else canonical_hash([frozen.fingerprint, forecast])),
                 policy_id=policy_id,
             )
             changed, resolution = resolved.portfolio, resolved.resolution
@@ -829,7 +837,8 @@ class PortfolioEntryService(CalendarTourService):
                                               **({"forecast": forecast} if forecast is not None else {}),
                                               **({"manual_lock_fingerprint": lock_proof} if lock_proof else {})}}
         spec = next(e for e in pilot.editions if e.edition_id == intent.edition_id)
-        snapshot, ranking, field = _build_field(rt, pilot, spec, state, life, previous_apps, command.command_id)
+        snapshot, ranking, field = _build_field(rt, pilot, spec, state, life, previous_apps, command.command_id,
+                                                portfolio_fingerprint=fingerprint)
         others = tuple(row for row in state.editions if row.edition.edition_id != spec.edition_id)
         info = {**info, "edition_id": spec.edition_id, "ranking": snapshot.fingerprint}
         if not _complete(spec, field):
@@ -845,7 +854,8 @@ class PortfolioEntryService(CalendarTourService):
                 if receipt(rt, key(other.draw_week.ordinal, "draw", edition_id=other.edition_id)):
                     continue
                 other_id = key(other.draw_week.ordinal, "draw", edition_id=other.edition_id)
-                _, _, other_field = _build_field(rt, pilot, other, state, life, previous_apps, other_id)
+                _, _, other_field = _build_field(rt, pilot, other, state, life, previous_apps, other_id,
+                                                  portfolio_fingerprint=fingerprint)
                 if _complete(other, other_field):
                     other_wc, other_q_wc = _resolve_reviewed_wc(rt, life, other, other_field, other_id)
                     warning = _check_pair(spec, participants, other, _participants(other_field, other_wc, other_q_wc))
@@ -870,14 +880,28 @@ class PortfolioEntryService(CalendarTourService):
             **result, **detail, "entry": {**info, "outcome": "drawn"}}
 
 
-def _build_field(rt, pilot, spec, state, life, previous_apps, command_id):
+def _receipt_position(rt):
+    """Invalidate a local read on intervening writes. Never authenticate via counters."""
+    rt.store.assert_same_file()
+    db = rt.store.db
+    return (db, db.total_changes, db.execute("PRAGMA data_version").fetchone(),
+            rt.run_id, rt.pointer_id, rt.branch_id, rt.head_id, rt.head_root, rt.draft_version)
+
+
+def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, portfolio_fingerprint):
     if not _announced(state, spec):
         raise ValueError("Portfolio Draw requires its actual Saved announcement")
     snapshot = _snapshot(rt, spec)
     main_close = spec.dates()["main_close"]
-    close_count = spec.decision_slots_per_week
-    if _entry(rt, pilot, key(main_close.ordinal, "decide", close_count))["rankings"].get(spec.edition_id) != snapshot.fingerprint:
+    position = (main_close.ordinal, spec.decision_slots_per_week)
+    before = _receipt_position(rt)
+    close = _entry(rt, pilot, key(position[0], "decide", position[1]),
+                   portfolio_fingerprint=portfolio_fingerprint)
+    if close["rankings"].get(spec.edition_id) != snapshot.fingerprint:
         raise G2IntegrityError("Portfolio Draw changed the frozen Main close ranking")
+    # Retain only the potential origin proof, not another full application list.
+    close_resolution = close.get("resolution")
+    del close
     eligible = {identity.player_id for identity, _ in legacy._eligible(rt, life, spec.source_event())}
     if spec.initial_main_wild_cards is not None:
         # Exact reviewed Draw-time facts only: an explicitly unavailable
@@ -898,7 +922,10 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id):
                 eligible.difference_update(native_qmain._draw_participants(row.canonical_binding))
     apps = tuple(app for app in previous_apps if app.edition_id == spec.edition_id
                  and app.status == "confirmed" and app.player_id in eligible)
-    rows = _application_evidence(rt, pilot, apps)
+    rows = _application_evidence(rt, pilot, apps, portfolio_fingerprint=portfolio_fingerprint,
+                                 main_close=(position, close_resolution))
+    if before != _receipt_position(rt):
+        raise G2ConflictError("Saved history changed during Draw field verification")
     ranking = _ranking_authority(spec, state, snapshot, command_id)
     field = resolve_calendar_entry_field(
         _entry_schedule(spec), ranking=ranking, submissions=rows,
@@ -916,12 +943,19 @@ def _ranking_authority(spec, state, snapshot, command_id):
     )
 
 
-def _application_evidence(rt, pilot, apps, *, current=None, cache=None):
+def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfolio_fingerprint=None, main_close=None):
     def resolution_at(position):
         if current is not None and current[0] == position:
             return current[1]
-        proof = _entry(rt, pilot, key(position[0], "decide", position[1]))
-        return NativeEntryResolution.model_validate_json(u_text(proof["resolution"]))
+        # Main close can itself be an origin. Match the exact requested
+        # position, never a week/slot claimed by receipt metadata.
+        if main_close is not None and main_close[0] == position:
+            resolution = main_close[1]
+        else:
+            proof = _entry(rt, pilot, key(position[0], "decide", position[1]),
+                           portfolio_fingerprint=portfolio_fingerprint)
+            resolution = proof["resolution"]
+        return NativeEntryResolution.model_validate_json(canonical_bytes(resolution))
 
     try:
         return resolve_origin_submissions(apps, resolution_at, cache=cache, scope=(rt.run_id, rt.branch_id))

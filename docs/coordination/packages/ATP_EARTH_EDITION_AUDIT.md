@@ -63,6 +63,8 @@ The 2009 ranking-transition checks separate carry-over conversion, publication t
 
 The 2019–2021 checks add effective-dated acceptance, seeding and results-publication snapshots, plus temporary ranking carry-over as a distinct eligibility policy rather than an award-table change. Proposed synthetic checks cover a new result beating a weighted carry-over and the opposite case, at most one counted result per series, immutable original awards, and a penalty-relief sunset independent from ranking-publication changes. Reuse the #2258 rule timeline for the eventual handoff. No runtime tests or implementation are claimed; historical case evidence stays in the private research record.
 
+The targeted rules pass has reached the 2026 season with 33 source-checked topic blocks. Coverage is by rule transition and example, not complete season validation. The follow-up will consolidate evidence into the existing rule timeline and distinguish reproducible scenarios from unresolved effective dates or source conflicts. Keep window, rank source, scoring, results/statistics, and event eligibility separate. Where a retrospective index conflicts with point-in-time event evidence, record the discrepancy and retain the independent event evidence rather than importing the summary unchanged. Edition counts and readiness gates are unchanged.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

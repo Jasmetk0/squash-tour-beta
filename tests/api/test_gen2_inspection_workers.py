@@ -226,3 +226,41 @@ def test_validated_roster_uses_complete_ordered_value_in_one_week():
     assert history.ClosedSlotRoster().share((player("a"), player("b")))[0] is not a
     with pytest.raises(ValueError):
         player("a", 201)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("free, requested, eligible", [(3839, 2, False), (3840, 1, False), (3840, 4, True)])
+def test_cross_week_admission_requires_two_complete_reader_budgets(
+    tmp_path, monkeypatch, free, requested, eligible,
+):
+    from beta_engine.experiment_gen2 import inspection_budget as budget
+    from beta_engine.experiment_gen2 import native_entry_portfolio
+
+    class Portfolio:
+        cross_week = True
+
+    calls = []
+
+    def dispatch(source, parts, limit):
+        calls.append((source, parts, limit))
+        return {}
+
+    monkeypatch.setattr(native_entry_portfolio, "EntryPortfolio", Portfolio)
+    monkeypatch.setattr(budget, "_available", lambda: free * 2**20)
+    monkeypatch.setattr(budget, "_cpu_budget", lambda: 4)
+    monkeypatch.setenv("SQUASH_GEN2_MAX_READERS", str(requested))
+    monkeypatch.setattr(workers, "run_segments", dispatch)
+    with closing(L5Store(tmp_path / "synthetic.sqlite", create=True)) as store:
+        runtime, events = _markers(store)
+        runtime.native_qmain = SimpleNamespace(cross_week=True)
+        assert workers.parallel_rows(runtime, {}, events) is None
+        runtime.native_qmain = Portfolio()
+        result = workers.parallel_rows(runtime, {}, events)
+        if eligible:
+            assert result == {}
+            [(source, parts, limit)] = calls
+            assert source.portfolio is runtime.native_qmain
+            assert len(parts) == limit == 2
+            assert tuple(d for _, group in parts for d in group) == events
+        else:
+            assert result is None and not calls

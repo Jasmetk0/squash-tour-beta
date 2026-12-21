@@ -142,7 +142,7 @@ def parallel_rows(runtime, ids, events):
             return None
         # Both readers must fit. Each can hold a complete Qualification
         # and Main chain, so charge more than an ordinary weekly reader.
-        if reader_limit(worker_mib=1536, reserve_mib=1024) < 2:
+        if reader_limit(worker_mib=1536, reserve_mib=768) < 2:
             return None
         portfolio = package
         workers = 2

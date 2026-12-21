@@ -59,6 +59,24 @@ def verified_plan(binding, draw, build):
     return plan
 
 
+def _dump_guard(record, data):
+    """Bind the guard to the very dump used for the canonical digest.
+
+    The closed reader owns these parsed records. Capturing their JSON-mode
+    tree avoids walking the rally, stamina and timeline models a second
+    time. Every reuse still snapshots the current nested model independently.
+    """
+    from beta_engine.domain.players.calendar_continuation_match import (
+        CalendarContinuationMatch,
+    )
+
+    if (type(record) is CalendarContinuationMatch
+            and not type(record).model_config.get("serialize_by_alias")
+            and _no_custom_serialization(type(record))):
+        return to_json(data, by_alias=False, inf_nan_mode="constants")
+    return _snapshot(record)
+
+
 def group_match_digest(record):
     """Remember canonical played rows only while projecting this closed week."""
     cache = _current()
@@ -73,9 +91,10 @@ def group_match_digest(record):
     verified = match_digest(record)
     if verified is not None:
         return verified
-    raw = canonical_bytes(record.model_dump(mode="json"))
+    data = record.model_dump(mode="json")
+    raw = canonical_bytes(data)
     if len(raw) <= cache["group_remaining"]:
-        guard = _snapshot(record)
+        guard = _dump_guard(record, data)
         size = len(raw) + len(guard)
         if size <= cache["group_remaining"]:
             cache["group_remaining"] -= size
@@ -124,11 +143,12 @@ def _hash_matches(digest, records, remaining):
     for index, row in enumerate(records):
         if index:
             digest.update(b",")
-        raw = canonical_bytes(row.model_dump(mode="json"))
+        data = row.model_dump(mode="json")
+        raw = canonical_bytes(data)
         digest.update(raw)
         # A miss leaves the award builder's ordinary full fingerprint path.
         if remaining is None or remaining > 0:
-            guard = _snapshot(row)
+            guard = _dump_guard(row, data)
             if remaining is not None:
                 if len(guard) > remaining:
                     continue

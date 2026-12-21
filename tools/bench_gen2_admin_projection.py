@@ -365,6 +365,67 @@ async def run(args, db, cpu, wall):
         "direct_preview": args.direct_preview,
     }
     await asyncio.to_thread(lambda: None)
+
+    async def restore(original, target, bound, *, new_revisions):
+        path = "/saved-revisions/" + target
+        review = await request("review", path + "/restore-preflight")
+        if review["review"]["expected_target_root"] != bound:
+            raise ValueError("Unexpected Restore target")
+        await request(
+            "restore",
+            path + "/restore",
+            {**review["review"], "explicit_confirmation": True},
+            201,
+        )
+        restored = await request("restored")
+        if (
+            restored != await request("restored_repeat")
+            or active.ancestors()[new_revisions:] != original
+        ):
+            raise ValueError("Restore drift")
+        header = active.store.read_header(run_id, target, bound)
+        if any(
+            header[k] != active.header[k]
+            for k in (
+                "summary",
+                "components",
+                "tour_fingerprint",
+                "checkpoint_fingerprint",
+            )
+        ):
+            raise ValueError("Restored wrong components")
+        identities["restored"] = snapshot()
+
+    def finish():
+        if recovery._digest(source) != digest:
+            raise ValueError("Original changed")
+        report["disk_bytes"] = db.stat().st_size
+        if sys.platform == "win32":
+            return report
+        import resource
+
+        children = resource.getrusage(resource.RUSAGE_CHILDREN)
+        if children.ru_maxrss:
+            # Linux reports the largest child, not a simultaneous process-tree peak.
+            report["children"] = {
+                "cpu": children.ru_utime + children.ru_stime,
+                "largest_peak_kib": children.ru_maxrss,
+            }
+        return report
+
+    if args.restore_only:
+        # Measure an expensive target in isolation without another
+        # sporting command, Save or cold projection of the source.
+        async with serve("open"):
+            if (active.head_id, active.head_root) != (head, root):
+                raise ValueError("Wrong head")
+            original = active.ancestors()
+            target, bound = original[args.age]
+            report["restore_only"] = True
+            identities.update(source=snapshot(), target=[target, bound])
+            await restore(original, target, bound, new_revisions=1)
+        return finish()
+
     async with serve("open"):
         if (active.head_id, active.head_root) != (head, root):
             raise ValueError("Wrong head")
@@ -433,49 +494,8 @@ async def run(args, db, cpu, wall):
                 "draft_version": reopened["draft_version"],
             }:
                 raise ValueError("Physical restart changed the Saved projection")
-            path = "/saved-revisions/" + target
-            review = await request("review", path + "/restore-preflight")
-            if review["review"]["expected_target_root"] != bound:
-                raise ValueError("Unexpected Restore target")
-            await request(
-                "restore",
-                path + "/restore",
-                {**review["review"], "explicit_confirmation": True},
-                201,
-            )
-            restored = await request("restored")
-            if (
-                restored != await request("restored_repeat")
-                or active.ancestors()[2:] != original
-            ):
-                raise ValueError("Restore drift")
-            header = active.store.read_header(run_id, target, bound)
-            if any(
-                header[k] != active.header[k]
-                for k in (
-                    "summary",
-                    "components",
-                    "tour_fingerprint",
-                    "checkpoint_fingerprint",
-                )
-            ):
-                raise ValueError("Restored wrong components")
-            identities["restored"] = snapshot()
-    if recovery._digest(source) != digest:
-        raise ValueError("Original changed")
-    report["disk_bytes"] = db.stat().st_size
-    if sys.platform == "win32":
-        return report
-    import resource
-
-    children = resource.getrusage(resource.RUSAGE_CHILDREN)
-    if children.ru_maxrss:
-        # Linux reports the largest child, not a simultaneous process-tree peak.
-        report["children"] = {
-            "cpu": children.ru_utime + children.ru_stime,
-            "largest_peak_kib": children.ru_maxrss,
-        }
-    return report
+            await restore(original, target, bound, new_revisions=2)
+    return finish()
 
 
 def main():
@@ -491,6 +511,11 @@ def main():
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--read-only", action="store_true")
     scope.add_argument(
+        "--restore-only",
+        action="store_true",
+        help="Review and Restore directly from the clean opened copy, then read twice",
+    )
+    scope.add_argument(
         "--through-save",
         action="store_true",
         help="Stop after Saved history, before restart",
@@ -505,7 +530,7 @@ def main():
         "--mode", choices=("time", "profile", "alloc", "gc"), default="time"
     )
     args = parser.parse_args()
-    if args.direct_preview and args.read_only:
+    if args.direct_preview and (args.read_only or args.restore_only):
         parser.error("--direct-preview requires commands")
     with _workspace(args.retain) as tmp:
         cpu, wall = time.process_time(), time.perf_counter()

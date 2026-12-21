@@ -129,3 +129,32 @@ def test_process_working_set_telemetry():
     if sys.platform in ("win32", "linux"):
         assert current_rss_kib() > 0
         assert peak_rss_kib() > 0
+
+
+def test_direct_restore_has_its_own_complete_http_sequence():
+    reports = [report(1) for _ in range(4)]
+    for row in reports:
+        row["restore_only"] = True
+        for phase in ("first", "repeat"):
+            del row["samples"][phase], row["identity"]["responses"][phase]
+        for phase in ("review", "restore", "restored", "restored_repeat"):
+            row["samples"][phase] = {"wall": 2, "cpu": 1}
+            status = 201 if phase == "restore" else 200
+            row["identity"]["responses"][phase] = [status, 21, "a" * 64, "b" * 64]
+    result = compare(reports)
+    stats = result["seconds_mean_median_min_max"]
+    assert result["restore_only"]
+    assert stats["recovery"]["wall"]["A"] == [6, 6, 6, 6]
+    assert "ready" not in stats and "command" not in stats
+    reports[-1]["restore_only"] = False
+    with pytest.raises(ValueError, match="different Restore sequence"):
+        compare(reports)
+    for row in reports:
+        row["restore_only"] = True
+        row["identity"]["responses"]["restored_repeat"][2] = "c" * 64
+    with pytest.raises(ValueError, match="unstable repeated"):
+        compare(reports)
+    for row in reports:
+        del row["samples"]["review"]
+    with pytest.raises(ValueError, match="Incomplete HTTP sequence"):
+        compare(reports)

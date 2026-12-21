@@ -38,7 +38,7 @@ The 2017 first-pass checkpoint matches all 68 edition keys in the pinned season 
 
 The 2015 first-pass checkpoint matches all 66 edition keys in the pinned season inventory, with no gaps or duplicate entries. Nominal validation, rights clearance, and production playability remain separate.
 
-Completed nominal audits and blocked first passes are subsets of the started count. A blocked first pass is not counted as nominally complete. A separately held, doubles-only companion is tracked outside the inherited singles-edition denominator and does not change it. These figures are audit progress, not the fraction of editions playable or legally cleared. No production pack or runtime change is part of this snapshot. Active audit queue: start at season 2000 and continue in calendar order through 2026, including ATP Tour and Grand Slams together. The modern pilot records remain available but are no longer the first queue. The 1990–1999 research is deferred to the final history phase, not a pre-alpha prerequisite.
+Completed nominal audits and blocked first passes are subsets of the started count. A blocked first pass is not counted as nominally complete. A separately held, doubles-only companion is tracked outside the inherited singles-edition denominator and does not change it. These figures are audit progress, not the fraction of editions playable or legally cleared. No production pack or runtime change is part of this snapshot. The modern first-pass queue covered ATP Tour and Grand Slams in calendar order from 2000 through 2026. The 1990–1999 research is currently paused and is not a pre-alpha prerequisite.
 
 The 2020 first-pass checkpoint matches all 32 held-edition keys in the pinned season inventory, with no gaps or duplicate entries. The chronological queue next enters 2021. Separate calendar-status checkpoint: 38 unheld inventory entries were reconciled without incrementing the inherited profile denominator. A moved edition remains one held-edition audit; distinguish cancelled, rescheduled and additional editions, and attach transitional ranking rules to their effective scope.
 
@@ -52,6 +52,10 @@ This is a documentation coordination lane from `buuk`. Keep historical-source, r
 - All 1,742 distinct inherited edition profiles for 2000–2026 now have a first independent deep pass. The ledger contains four additional preliminary records for keys later given a full pass; those are not four more editions.
 - Newly held companion editions outside that frozen inventory are tracked separately and do not change this denominator.
 - The 811 indexed editions for 1990–1999 form a separate historical queue. A calendar row is not evidence that an individual source profile already exists. Nominal closure, production playability, W52 conversion approval and data rights remain separate; no claim of completion is made for those gates.
+
+## Active follow-up: ATP historical rules, 2000–2026
+
+Modern edition first passes are complete. The current research focus is cross-season verification of ranking and tournament rules from 2000 onward, starting with the distinction between the calendar-year Race and rolling entry rankings, countable-event eligibility, and year-end event treatment. Keep rules, transition dates, exceptional cases and reproducible verification scenarios separate from production implementation. The 1990–1999 queue is paused; its prior coverage is retained below.
 
 ## Separate 1990–1999 first-pass queue
 

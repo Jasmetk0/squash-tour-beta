@@ -78,6 +78,12 @@ The private 2000–2026 rules ledger has reached 60 focused research blocks. The
 
 Additional proposed checks distinguish circuit participation, series identifiers, edition category and branded continuity; competition-day weights from ranking points; bracket capacity from accepted entrants; and a late replacement from a played start. For ranking migrations, retain both the historic snapshot and the subsequent publication, with independently recorded acceptance, seeding and effective-date rules. Flag conflicting result metadata rather than overwriting stronger contemporaneous evidence. These are verification proposals, not implemented tests or a production package.
 
+### Follow-up checkpoint: 70 source-checked topic blocks
+
+The 2000–2026 rules ledger has reached 70 focused research blocks. This measures source coverage by topic, not complete season verification, added editions, or production readiness.
+
+Version the applicable rules separately by circuit, edition, court, and phase of play. Preserve original draw evidence and competing interpretations without silently replacing the underlying record. Keep published award schedules separate from independently corroborated receipts. In proposed scenarios, distinguish a missing official decision from a wider operational stoppage, and preserve the score state independently of the restart schedule. These are research and test proposals only; no runtime, transfer, or rights status changed.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

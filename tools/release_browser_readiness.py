@@ -116,6 +116,19 @@ def known_stock_capability_absence(record: object) -> bool:
     )
 
 
+def known_stock_capability_navigation_abort(record: object) -> bool:
+    """A cancelled GET is not the absence response and cannot replace one."""
+    return isinstance(record, dict) and (
+        (record.get("source"), record.get("method")) == ("browser", "GET")
+        and record.get("url") == STOCK_CAPABILITY_URL
+        and record.get("path") == STOCK_CAPABILITY_PATH
+        and record.get("status") is None
+        and record.get("failure") == "net::ERR_ABORTED"
+        and record.get("request_body") is None
+        and not {"response_text", "response_body", "body_read_error"}.intersection(record)
+    )
+
+
 def known_stock_capability_console(message: dict, network: list) -> bool:
     """Only recognize this console error if the actual response was captured."""
     if not isinstance(message, dict) or not isinstance(message.get("location"), dict):

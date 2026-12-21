@@ -144,6 +144,12 @@ def _checkpoint(store, closed, window, *, damage=None):
         seq.append(
             store, [store.put_blob(u_text(event)) for event in closed], (), start=0
         )
+    if damage in ("start", "seq"):
+        # Rebuild all enclosing hashes around false segment metadata.
+        # The concatenated event stream itself would still hash correctly.
+        segment = store.get_json(seq.tail[-1])
+        segment[damage] = 1 if damage == "start" else "tour.receipts"
+        seq.tail[-1] = store.put_blob(u_text(segment))
     part = {
         "window": [store.put_blob(u_text(event)) for event in window],
         "base": len(closed),
@@ -152,6 +158,8 @@ def _checkpoint(store, closed, window, *, damage=None):
     }
     if damage == "manifest":
         part["closed_root"] = "0" * 64
+    if damage in ("count", "base"):
+        part[damage] += 1
     manifest = {
         "frame": frame,
         "root_cp": store.put_blob(u_text(root)),
@@ -187,7 +195,19 @@ def test_checkpoint_stream_equals_whole_document(tmp_path, cut):
 
 
 @pytest.mark.parametrize(
-    "damage", ["manifest", "prefix", "fingerprint", "missing", "hash", "trailing"]
+    "damage",
+    [
+        "manifest",
+        "start",
+        "seq",
+        "base",
+        "count",
+        "prefix",
+        "fingerprint",
+        "missing",
+        "hash",
+        "trailing",
+    ],
 )
 def test_checkpoint_stream_rejects_damage(tmp_path, damage):
     import zlib

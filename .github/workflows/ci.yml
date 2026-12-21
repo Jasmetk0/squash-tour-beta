@@ -127,6 +127,7 @@ jobs:
               - 'docs/testing/results/gen2_overnight_endurance_20261221_summary.json'
               - 'docs/testing/results/gen2_entry_draw_2345.json'
               - 'docs/testing/results/gen2_recovery_2348.json'
+              - 'docs/testing/results/gen2_admin_2350.json'
               # Exact historical #2257 evidence inputs. Never a docs-only exemption.
               - 'docs/diagnostics/test_suite22_overnight/frontend-proof/SHA256SUMS'
               - 'docs/diagnostics/test_suite22_overnight/frontend-proof/deletion-cli.json'

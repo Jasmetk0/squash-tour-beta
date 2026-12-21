@@ -8,6 +8,10 @@ from __future__ import annotations
 
 from urllib.parse import quote
 
+STOCK_CAPABILITY_PATH = "/admin/gen2/capabilities"
+# Exact stock diagnostic Vite origin, never an arbitrary API host.
+STOCK_CAPABILITY_URL = "http://127.0.0.1:5173" + STOCK_CAPABILITY_PATH
+
 MISSING_POPULATION = "Calendar match requires a fully Saved v2 initial population"
 MISSING_WEEK = "authoritative sporting week state is missing"
 
@@ -92,3 +96,48 @@ def known_prerequisite_error(record: dict, identities: dict) -> bool:
         return False
     status, detail = expected
     return record["status"] == status and record.get("response_body") == {"detail": detail}
+
+
+def known_stock_capability_absence(record: object) -> bool:
+    """The stock Vite origin has no opt-in managed Gen II API.
+
+    This is not a Run prerequisite or permission to ignore arbitrary 404s.
+    Capture the real same-origin GET and its exact empty Vite response.
+    """
+    if not _browser_get_response(record):
+        return False
+    return (
+        record.get("url") == STOCK_CAPABILITY_URL
+        and record.get("path") == STOCK_CAPABILITY_PATH
+        and record["status"] == 404
+        and "request_body" in record
+        and record.get("response_text") == ""
+        and "response_body" not in record
+    )
+
+
+def known_stock_capability_navigation_abort(record: object) -> bool:
+    """A cancelled GET is not the absence response and cannot replace one."""
+    return isinstance(record, dict) and (
+        (record.get("source"), record.get("method")) == ("browser", "GET")
+        and record.get("url") == STOCK_CAPABILITY_URL
+        and record.get("path") == STOCK_CAPABILITY_PATH
+        and record.get("status") is None
+        and record.get("failure") == "net::ERR_ABORTED"
+        and record.get("request_body") is None
+        and not {"response_text", "response_body", "body_read_error"}.intersection(record)
+    )
+
+
+def known_stock_capability_console(message: dict, network: list) -> bool:
+    """Only recognize this console error if the actual response was captured."""
+    if not isinstance(message, dict) or not isinstance(message.get("location"), dict):
+        return False
+    return (
+        message.get("type") == "error"
+        and message["location"].get("url") == STOCK_CAPABILITY_URL
+        and message.get("text") == (
+            "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        )
+        and any(known_stock_capability_absence(record) for record in network)
+    )

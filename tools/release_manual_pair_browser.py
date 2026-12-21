@@ -21,7 +21,10 @@ from tools.release_evidence import (
 )
 
 from tools.release_browser_processes import API_URL, BASE_URL, LocalProcesses
-from tools.release_browser_readiness import known_prerequisite_error
+from tools.release_browser_readiness import (
+    STOCK_CAPABILITY_URL, known_prerequisite_error,
+    known_stock_capability_absence, known_stock_capability_console,
+)
 
 BLOCKER_MESSAGE = "Calendar match requires a fully Saved v2 initial population"
 AUTHORING_MESSAGE = "Create and Import: not yet connected to canonical Working Draft"
@@ -116,6 +119,7 @@ class ProbeEvidence:
             "artifacts": {}, "mutations": [], "blocker": None,
             "browser_errors": [], "pageerrors": [], "server_errors": [],
             "observed_prerequisite_reads": [],
+            "observed_stock_gen2_capability_reads": [],
             "environment": environment(
                 "Real source API/SQLite and Chromium diagnostic, isolated global config; "
                 "no full manual-pair or reference-machine acceptance"
@@ -169,7 +173,10 @@ class ProbeEvidence:
         return [self.add(label + "_screenshot", image), self.add(label + "_dom", dom)]
 
     def browser_response(self, response) -> None:
-        if not response.url.startswith(API_URL + "/"):
+        # The managed capability probe deliberately uses the frontend origin,
+        # not the stock API. Capture only that exact extra URL, for every status.
+        stock_capability = response.url == STOCK_CAPABILITY_URL
+        if not stock_capability and not response.url.startswith(API_URL + "/"):
             return
         request = response.request
         item = {
@@ -178,7 +185,14 @@ class ProbeEvidence:
             "observed_at_utc": utc_now(), "source": "browser",
             "request_body": json.loads(request.post_data) if request.post_data else None,
         }
-        if response.status >= 400 or request.method not in {"GET", "HEAD", "OPTIONS"}:
+        if stock_capability:
+            try:
+                item["response_text"] = response.text()
+            except Exception as error:
+                item["body_read_error"] = str(error)
+            if not known_stock_capability_absence(item):
+                self.report["browser_errors"].append(item)
+        elif response.status >= 400 or request.method not in {"GET", "HEAD", "OPTIONS"}:
             try:
                 item["response_body"] = response.json()
             except Exception as error:
@@ -214,8 +228,14 @@ class ProbeEvidence:
             record for record in self.network
             if known_prerequisite_error(record, self.report["identities"])
         ]
+        self.report["observed_stock_gen2_capability_reads"] = [
+            record for record in self.network if known_stock_capability_absence(record)
+        ]
         for message in self.console:
             if message["type"] != "error":
+                continue
+            if known_stock_capability_console(message, self.network):
+                message["classification"] = "captured_stock_gen2_capability_absence"
                 continue
             known = self.known_readiness_console(message)
             message["classification"] = (

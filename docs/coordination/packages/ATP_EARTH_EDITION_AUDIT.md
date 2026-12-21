@@ -58,5 +58,5 @@ This is a documentation coordination lane from `buuk`. Keep historical-source, r
 | Measure | Count |
 | --- | ---: |
 | Indexed calendar editions in this older phase | 811 |
-| Distinct editions with first deep pass | 8 |
+| Distinct editions with first deep pass | 9 |
 | Fully closed nominal audits in this phase | 0 |

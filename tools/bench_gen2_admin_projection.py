@@ -25,6 +25,28 @@ from uuid import UUID
 def _profile(profile):
     selected = {
         "_load_head",
+        "_decode",
+        "_decode_list",
+        "_parse_lifecycle_json",
+        "_parse_health_json",
+        "_decode_tour",
+        "_ctx",
+        "get_lifecycle",
+        "load_saved_initial_world",
+        "completed_season_indices",
+        "public_inspection",
+        "append_contributions",
+        "canonical_award_result",
+        "slot_inspection",
+        "_saved_directory",
+        "_closed_indices",
+        "group_match_digest",
+        "group_tournament_digest",
+        "_week_allocations",
+        "read_header",
+        "validate_origin",
+        "check_head",
+        "validate_evidence",
         "_decode_cp",
         "_consistent_inspection",
         "_inspection_from_context",
@@ -226,6 +248,22 @@ async def run(args, db, cpu, wall):
         ]
         return value
 
+    async def preview_next(due):
+        cmd = {
+            "command_id": due["command_id"] if due else "admin-projection",
+            "action": "resolve-live-entry" if due else "transition",
+            "edition_id": None,
+            "expected_saved_head": head,
+            "expected_checkpoint_fingerprint": first["checkpoint_fingerprint"],
+            "expected_tour_fingerprint": first["tour_fingerprint"],
+            "seed": 231,
+            "operator_label": "Admin",
+            "audit_reason": "Review actual native Tour operation",
+            "data": due["data"] if due else {},
+        }
+        identities["action"] = cmd["action"]
+        return cmd, await request("preview", "/preview", cmd)
+
     def snapshot():
         return [
             active.head_id,
@@ -237,12 +275,21 @@ async def run(args, db, cpu, wall):
             canonical_hash(active.ancestors()),
         ]
 
-    report = {"mode": args.mode, "identity": identities, "samples": samples}
+    report = {
+        "mode": args.mode,
+        "identity": identities,
+        "samples": samples,
+        "direct_preview": args.direct_preview,
+    }
     await asyncio.to_thread(lambda: None)
     async with serve("open"):
         if (active.head_id, active.head_root) != (head, root):
             raise ValueError("Wrong head")
         first = await request("first")
+        # In the control series the very next request comes straight from
+        # the wire view, before any repeat GET, lineage or portfolio lookup.
+        if args.direct_preview:
+            cmd, preview = await preview_next(first.get("pending_auto_entry"))
         if first != await request("repeat") or not first["saved"]:
             raise ValueError("Unstable first response")
         identities.update(
@@ -257,21 +304,10 @@ async def run(args, db, cpu, wall):
             original = active.ancestors()
             target, bound = original[args.age]
             identities["target"] = [target, bound]
-            due = native_entry_portfolio.pending(active)
-            cmd = {
-                "command_id": due["command_id"] if due else "admin-projection",
-                "action": "resolve-live-entry" if due else "transition",
-                "edition_id": None,
-                "expected_saved_head": head,
-                "expected_checkpoint_fingerprint": first["checkpoint_fingerprint"],
-                "expected_tour_fingerprint": first["tour_fingerprint"],
-                "seed": 231,
-                "operator_label": "Admin",
-                "audit_reason": "Review actual native Tour operation",
-                "data": due["data"] if due else {},
-            }
-            identities["action"] = cmd["action"]
-            preview = await request("preview", "/preview", cmd)
+            if not args.direct_preview:
+                cmd, preview = await preview_next(
+                    native_entry_portfolio.pending(active)
+                )
             execution = await request(
                 "execute",
                 "/execute?include_inspection=true",
@@ -306,7 +342,7 @@ async def run(args, db, cpu, wall):
             await request("history", "/saved-revisions")
             del first, execution, draft, preview
     gc.collect()
-    if not args.read_only:
+    if not args.read_only and not args.through_save:
         async with serve("restart"):
             reopened = await request("reopened")
             if identities["saved"] != snapshot() or reopened != {
@@ -345,6 +381,13 @@ async def run(args, db, cpu, wall):
     if recovery._digest(source) != digest:
         raise ValueError("Original changed")
     report["disk_bytes"] = db.stat().st_size
+    children = resource.getrusage(resource.RUSAGE_CHILDREN)
+    if children.ru_maxrss:
+        # Linux reports the largest child, not a simultaneous process-tree peak.
+        report["children"] = {
+            "cpu": children.ru_utime + children.ru_stime,
+            "largest_peak_kib": children.ru_maxrss,
+        }
     return report
 
 
@@ -352,10 +395,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--age", type=int, default=9)
-    parser.add_argument("--read-only", action="store_true")
+    parser.add_argument(
+        "--launch-clock",
+        type=float,
+        help="Parent time.perf_counter() just before starting this Linux process",
+    )
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--read-only", action="store_true")
+    scope.add_argument(
+        "--through-save",
+        action="store_true",
+        help="Stop after Saved history, before restart",
+    )
+    parser.add_argument(
+        "--direct-preview",
+        action="store_true",
+        help="Preview immediately after the first GET",
+    )
     parser.add_argument("--allow-python", action="store_true")
     parser.add_argument("--mode", choices=("time", "profile", "alloc"), default="time")
     args = parser.parse_args()
+    if args.direct_preview and args.read_only:
+        parser.error("--direct-preview requires commands")
     with tempfile.TemporaryDirectory() as tmp:
         cpu, wall = time.process_time(), time.perf_counter()
         from tools import bench_gen2_recovery as recovery
@@ -369,12 +430,10 @@ def main():
             ),
             patch.object(recovery, "_stats", _profile),
         ):
-            print(
-                json.dumps(
-                    asyncio.run(run(args, Path(tmp) / "copy.sqlite", cpu, wall)),
-                    sort_keys=True,
-                )
-            )
+            report = asyncio.run(run(args, Path(tmp) / "copy.sqlite", cpu, wall))
+            if args.launch_clock is not None:
+                report["bootstrap_wall"] = wall - args.launch_clock
+            print(json.dumps(report, sort_keys=True))
 
 
 if __name__ == "__main__":

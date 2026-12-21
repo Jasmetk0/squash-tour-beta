@@ -1,0 +1,182 @@
+name: Gen II FAX one-season paired benchmark (isolated)
+on:
+  push:
+    branches:
+      - work/gen2-fax-season-ab-20261221
+    paths:
+      - .github/workflows/gen2-fax-season-ab-20261221.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gen2-fax-season-ab-20261221
+  cancel-in-progress: false
+jobs:
+  season:
+    # Benchmark only; never a general release or integration gate.
+    if: github.ref == 'refs/heads/work/gen2-fax-season-ab-20261221'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      PYTHONHASHSEED: "0"
+      SQUASH_GEN2_CPP_CANONICAL: "on"
+      SQUASH_GEN2_SLOT_WORKERS: "1"
+      SQUASH_GEN2_MAX_READERS: "1"
+      BASE_SHA: "baaec90d8ed95e818d0c330a7ddbf3d9ae55a086"
+      CANDIDATE_SHA: "0e136dd6178e67b0e317d89b0da797a01edf25c4"
+    steps:
+      - name: Checkout pinned baseline
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: "baaec90d8ed95e818d0c330a7ddbf3d9ae55a086"
+          path: base
+          persist-credentials: false
+      - name: Checkout pinned candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: "0e136dd6178e67b0e317d89b0da797a01edf25c4"
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Identical runtime dependencies and native writer
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C base rev-parse HEAD)" = "$BASE_SHA"
+          test "$(git -C candidate rev-parse HEAD)" = "$CANDIDATE_SHA"
+          cmp base/.github/requirements/fast-ci-linux.lock.txt candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
+          cmp base/src/beta_engine/experiment_gen2/canonical_writer.cpp candidate/src/beta_engine/experiment_gen2/canonical_writer.cpp
+          (cd base && python tools/build_gen2_canonical.py && python tools/build_gen2_canonical.py --check)
+          ext=$(python -c 'import sysconfig; print(sysconfig.get_config_var("EXT_SUFFIX"))')
+          cp "base/src/beta_engine/experiment_gen2/_g2_canonical$ext" "candidate/src/beta_engine/experiment_gen2/_g2_canonical$ext"
+          (cd candidate && python tools/build_gen2_canonical.py --check)
+          # Use the *same* measurement script for both Linux arms. Changes
+          # from the earlier script are Windows-specific counters/imports.
+          cp candidate/tools/bench_fax_endurance.py base/tools/bench_fax_endurance.py
+          mkdir -p "$RUNNER_TEMP/fax-season-ab" "$RUNNER_TEMP/fax-season-public"
+          python -V
+          nproc
+          grep -E '^(MemTotal|MemAvailable):' /proc/meminfo
+          df -h "$RUNNER_TEMP"
+      - name: Sequential isolated baseline and candidate seasons
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/fax-season-ab"
+          for arm in base candidate; do
+            mkdir "$root/$arm"
+            echo "Starting $arm: S0 and all 61 weeks of S1 (76 editions)"
+            # Full private logs, JSONL and SQLite remain on the VM. Never publish them.
+            if (cd "$arm" && python tools/bench_fax_endurance.py run \
+              --label "$arm" --leg "$arm" --run-name "FAX v0.3 Endurance Benchmark" \
+              --players 1040 --seed 2030001 --start-year 2030 --planned-seasons 4 \
+              --target-ordinal 122 --min-mem-mb 2048 --min-disk-gb 5 \
+              --db "$root/$arm/career.sqlite" --jsonl-out "$root/$arm/weeks.jsonl" \
+              --json-out "$root/$arm/report.json" --verify-reopen --verify-restore \
+              > "$root/$arm/private.log" 2>&1); then
+              python - "$root/$arm/report.json" "$root/$arm/weeks.jsonl" "$RUNNER_TEMP/fax-season-public/$arm.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          report = json.loads(Path(sys.argv[1]).read_text())
+          weeks = [json.loads(line) for line in Path(sys.argv[2]).read_text().splitlines() if line.strip()]
+          config = report["config"]
+          counts = report["sporting_counts"]
+          restore = report["integrity"]["restore_check"]
+          if not (report["status"] == "completed" and config["target_ordinal"] == 122
+                  and [w["ordinal"] for w in weeks] == list(range(122))
+                  and sum(w["season"] == 1 for w in weeks) == 61
+                  and counts["ordinary_editions_confirmed"] == 75
+                  and counts["finals_editions_confirmed"] == 1
+                  and counts["finals_matches_played"] == 15
+                  and report["native_cpp_writer"]["loaded"] is True
+                  and isinstance(restore, dict)):
+              print("Incomplete sporting or recovery coverage; no speedup claim.")
+              sys.exit(2)
+          phase = ("wall_s", "cpu_total_s", "preview_s", "execute_s", "save_s",
+                   "entry_s", "draw_s", "slot_s", "confirm_s", "transition_s")
+          memory = ("rss_kb", "peak_rss_kb", "db_bytes", "wal_bytes")
+          count_fields = ("matches", "rallies", "finals_matches", "draws", "confirmed", "slots")
+          safe_weeks = [{k: w[k] for k in ("season", "week", "ordinal", *phase, *memory, *count_fields)}
+                        for w in weeks]
+          summary = {
+              "weeks": len(weeks),
+              "season_1": {k: round(sum(w[k] for w in weeks if w["season"] == 1), 4)
+                           for k in (*phase, *count_fields)},
+              "memory": {"season_1_peak_rss_mib": max(w["peak_rss_kb"] for w in weeks if w["season"] == 1)/1024,
+                         "whole_arm_peak_rss_mib": report["totals"]["peak_rss_mb"]},
+              "lifecycle": {k: report["totals"][k] for k in ("total_wall_s", "total_cpu_s", "create_s", "open_s", "saved_summary_s", "cold_reopen_s", "audit_checkpoint_s", "wal_checkpoint_s")},
+              "restore_s": restore["restore_s"],
+              "restore_copy_s": restore["copy_s"],
+              "db_mib": report["sqlite"]["db_mb_after_checkpoint"],
+              "sporting_counts": {k: counts[k] for k in ("ordinary_editions_drawn", "ordinary_editions_confirmed", "ordinary_matches_played", "finals_editions_confirmed", "finals_matches_played", "persisted_matches_played")},
+              "weekly": safe_weeks,
+          }
+          Path(sys.argv[3]).write_text(json.dumps(summary, indent=2))
+          print("Completed arm:", summary["season_1"]["wall_s"], "s for S1;",
+                summary["lifecycle"]["total_wall_s"], "s total with recovery")
+          PY
+            else
+              echo "::error::Arm stopped or failed; no speedup or acceptance claim. Private logs are not exported."
+              exit 1
+            fi
+          done
+      - name: Verify identical sporting and Saved evidence before reporting
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/fax-season-ab"
+          if ! (cd candidate && python tools/bench_fax_endurance.py compare \
+              --report-a "$root/base/report.json" --report-b "$root/candidate/report.json" \
+              --jsonl-a "$root/base/weeks.jsonl" --jsonl-b "$root/candidate/weeks.jsonl" \
+              --out "$root/private-comparison.json" > "$root/private-comparison.log" 2>&1); then
+            echo "::error::Exact Saved parity failed; performance comparison is not accepted."
+            exit 1
+          fi
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          private = root / "fax-season-ab"
+          public = root / "fax-season-public"
+          a, b = [json.loads((public / f"{arm}.json").read_text()) for arm in ("base", "candidate")]
+          reports = [json.loads((private / arm / "report.json").read_text()) for arm in ("base", "candidate")]
+          comparison = json.loads((private / "private-comparison.json").read_text())
+          assert comparison["all_match"]
+          assert next(c for c in comparison["checks"] if c["field"] == "weekly_head_roots")["compared_weeks"] == 122
+          assert a["sporting_counts"] == b["sporting_counts"]
+          for x, y in zip(a["weekly"], b["weekly"], strict=True):
+              assert all(x[k] == y[k] for k in ("season", "week", "ordinal", "matches", "rallies", "finals_matches", "draws", "confirmed", "slots"))
+          ar, br = [r["integrity"]["restore_check"] for r in reports]
+          assert all(ar[k] == br[k] for k in ("target_revision_id", "target_root", "restored_head_id", "restored_head_root"))
+          vals = {}
+          for label, x, y in (
+              ("S1 simulation (61 weeks)", a["season_1"]["wall_s"], b["season_1"]["wall_s"]),
+              ("S0+S1 total incl. creation and recovery", a["lifecycle"]["total_wall_s"], b["lifecycle"]["total_wall_s"]),
+              ("Cold reopen", a["lifecycle"]["cold_reopen_s"], b["lifecycle"]["cold_reopen_s"]),
+              ("Restore", a["restore_s"], b["restore_s"]),
+              ("S1 peak RSS MiB", a["memory"]["season_1_peak_rss_mib"], b["memory"]["season_1_peak_rss_mib"]),
+          ):
+              vals[label] = {"baseline": x, "candidate": y, "change_pct": round((y/x-1)*100, 2)}
+          result = {"baseline_sha": os.environ["BASE_SHA"], "candidate_sha": os.environ["CANDIDATE_SHA"],
+                    "matched_weekly_saved_heads": 122, "parity": True,
+                    "paired_measurement": "one sequential sample per pin on one runner, no p95 claim",
+                    "metrics": vals}
+          (public / "comparison.json").write_text(json.dumps(result, indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              print("## FAX paired S1 — verified exact parity", file=out)
+              print("One baseline and one candidate on the same runner. 1,040 players; 76 editions; 122 matched weekly Saved heads including S0.", file=out)
+              print("| Metric | Baseline | Candidate | Change |\n|---|---:|---:|---:|", file=out)
+              for k, v in vals.items():
+                  print(f"| {k} | {v['baseline']:.2f} | {v['candidate']:.2f} | {v['change_pct']:+.2f}% |", file=out)
+          PY
+      - name: Publish only sanitized numeric aggregates
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-fax-season-ab-aggregates
+          path: ${{ runner.temp }}/fax-season-public/*.json
+          if-no-files-found: warn
+          retention-days: 7

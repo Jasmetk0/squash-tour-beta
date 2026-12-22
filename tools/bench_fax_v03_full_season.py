@@ -21,6 +21,7 @@ NOTE: Do not publish proprietary FAX career data or SQLite checkpoints to public
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import os
 import sqlite3
@@ -335,6 +336,54 @@ def _restore_on_copy(source_store, run_id, branch_id, final_head_id, final_head_
             }
 
 
+def _verify_saved_recovery(db, run_id, branch_id, final_head_id, final_head_root,
+                           target_revision_id, revision_id):
+    """Audit the original and Restore its isolated copy in sequential scopes.
+
+    Runtime.close() releases caches, but is not a destruction operation: the
+    decoded state and history window are still reachable through the runtime.
+    Do not hold the audited original while decoding the backup or its ancestor.
+    The original connection remains open to guard its file, HEAD and version.
+    """
+    from beta_engine.experiment_gen2.l5audit import audit_checkpoint
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    expected = (final_head_id, final_head_root)
+    t_reopen0 = time.perf_counter()
+    with closing(L5Store(db, run_id=run_id)) as store:
+        version = store.db.execute("PRAGMA data_version").fetchone()
+
+        def require_source_unchanged():
+            store.assert_same_file()
+            if (tuple(store.branch_head(run_id, branch_id)) != expected
+                    or store.db.execute("PRAGMA data_version").fetchone() != version):
+                raise G2ConflictError("Measured benchmark source changed during recovery verification")
+
+        with closing(L5Runtime.open(store, run_id, branch_id)) as rt:
+            cold_reopen_s = time.perf_counter() - t_reopen0
+            if (rt.head_id, rt.head_root) != expected:
+                raise G2ConflictError("Cold reopened benchmark differs from the measured Saved HEAD")
+            t_aud0 = time.perf_counter()
+            audit_checkpoint(store, run_id, rt.head_id, rt.head_root)
+            audit_s = time.perf_counter() - t_aud0
+            rt._check_head()
+        del rt
+        # The checkpoint hash callbacks and validation data can form cycles.
+        # Release unreachable runtime graphs before the next semantic decode.
+        gc.collect()
+        require_source_unchanged()
+        restore_check = None
+        if target_revision_id is not None and target_revision_id != final_head_id:
+            restore_check = _restore_on_copy(
+                store, run_id, branch_id, final_head_id, final_head_root,
+                target_revision_id, revision_id,
+            )
+            require_source_unchanged()
+    return cold_reopen_s, audit_s, restore_check
+
+
 def _exec_and_save(
     rt: L5Runtime,
     action: str,
@@ -446,7 +495,6 @@ def run_benchmark(
         # before importing the environment-sensitive L2/L5 runtime.
         configure_benchmark_runtime()
         from beta_engine.experiment_gen2 import native_creation
-        from beta_engine.experiment_gen2.l5audit import audit_checkpoint
         from beta_engine.experiment_gen2.l5store import L5Store
         from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
@@ -704,29 +752,23 @@ def run_benchmark(
             db_bytes_after = _file_size(db)
             wal_bytes_after = _file_size(wal_path)
 
+        # A with/closing block closes resources but leaves Python local names
+        # bound. Drop the simulation state and last loop references now, before
+        # decoding another copy of this potentially multi-gigabyte career.
+        del rt, store
+        res = ns = ed_auth = final_ranking = None
+
         # Cold reopen + audit_checkpoint + Restore verification
         cold_reopen_s = 0.0
         audit_s = 0.0
         if verify_reopen_restore:
-            t_reopen0 = time.perf_counter()
-            with (
-                closing(L5Store(db, run_id=run_id)) as store2,
-                closing(L5Runtime.open(store2, run_id, branch_id)) as rt2,
-            ):
-                    cold_reopen_s = time.perf_counter() - t_reopen0
-                    assert rt2.head_id == final_head_id
-                    assert rt2.head_root == final_head_root
-                    t_aud0 = time.perf_counter()
-                    audit_checkpoint(store2, run_id, rt2.head_id, rt2.head_root)
-                    audit_s = time.perf_counter() - t_aud0
-                    if pre_finals_rev_id is not None and pre_finals_rev_id != final_head_id:
-                        restore_check = _restore_on_copy(
-                            store2, run_id, branch_id, final_head_id, final_head_root,
-                            pre_finals_rev_id, f"rev-restore-{rev_seq + 1:06d}",
-                        )
-                        if multi:
-                            restore_check["finals_edition_id"] = latest_admitted["edition_id"]
-                        rt2._check_head()
+            gc.collect()
+            cold_reopen_s, audit_s, restore_check = _verify_saved_recovery(
+                db, run_id, branch_id, final_head_id, final_head_root,
+                pre_finals_rev_id, f"rev-restore-{rev_seq + 1:06d}",
+            )
+            if restore_check is not None and multi:
+                restore_check["finals_edition_id"] = latest_admitted["edition_id"]
 
         total_wall_s = time.perf_counter() - wall_start
         total_cpu_s = time.process_time() - cpu_start

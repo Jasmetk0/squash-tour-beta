@@ -1,6 +1,7 @@
 """Authenticated lookups in the current L5 prefix. No cross-command model state."""
 
 import json
+from contextlib import closing
 from itertools import islice
 
 from beta_engine.experiment_gen2.l5store import digest_text
@@ -22,8 +23,11 @@ def read_all(sink, digests):
         for digest in digests:
             yield read(sink, digest)
         return
-    for _, raw in sink.store.iter_utf8_bytes(digests):
-        yield raw.decode()
+    with closing(sink.store.iter_utf8_bytes(digests)) as stream:
+        for _, raw in stream:
+            text = raw.decode()
+            del raw  # these texts can exceed 100 MB, keep one form of it
+            yield text
 
 
 def _segments(sink, seq):
@@ -382,7 +386,8 @@ def _group_texts(rt, groups, select_model):
     absent = absent_events(rt, parts, select_model)
     if absent is None:
         for elements, remaining in parts:
-            yield remaining, read_all(rt.sink, elements)
+            with closing(read_all(rt.sink, elements)) as texts:
+                yield remaining, texts
         return
     with absent:
         for group, (elements, remaining) in enumerate(parts):
@@ -433,19 +438,20 @@ def grouped_matches(rt, match_ids, select_model):
         key = (segment["start"], tuple(segment["elements"]))
         groups.setdefault(key, set()).add(mid)
 
-    for remaining, texts in _group_texts(rt, groups, select_model):
-        for text in texts:
-            # One synchronous event at a time. Release the temporary graph
-            # before resuming automatic cyclic collection.
-            with paused_cyclic_gc():
-                for record in _accepted(rt, text, select_model):
-                    if record.match_id in remaining:
-                        found[record.match_id] = owned(rt, record)
-                        remaining.remove(record.match_id)
-            if not remaining:
-                break
-        if remaining:
-            raise KeyError(next(mid for mid in ids if mid in remaining))
+    with closing(_group_texts(rt, groups, select_model)) as readings:
+        for remaining, texts in readings:
+            for text in texts:
+                # One synchronous event at a time. Release the temporary graph
+                # before resuming automatic cyclic collection.
+                with paused_cyclic_gc():
+                    for record in _accepted(rt, text, select_model):
+                        if record.match_id in remaining:
+                            found[record.match_id] = owned(rt, record)
+                            remaining.remove(record.match_id)
+                if not remaining:
+                    break
+            if remaining:
+                raise KeyError(next(mid for mid in ids if mid in remaining))
     check_history_head(rt)
     if before != _position(rt):
         raise G2ConflictError("Saved history changed during grouped match lookup")

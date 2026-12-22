@@ -18,6 +18,29 @@ def _digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def _check_archive_children(rt):
+    """Real children confirm real archived slots, except the one holding the match."""
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+    from beta_engine.experiment_gen2 import archive_workers, history_lookup
+    from beta_engine.experiment_gen2.runtime_l5 import _event_model
+
+    digests, wanted = [], None
+    for digest in rt.closed["cp.events"].element_digests(rt.sink):
+        event = history_lookup.decode_event(history_lookup.read(rt.sink, digest), _event_model)
+        if type(event) is GlobalSlot and event.accepted:
+            digests.append(digest)
+            wanted = event.accepted[0].match_id
+        if len(digests) == 4:
+            break
+    assert len(digests) == 4
+    source = archive_workers._Archive(
+        rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity
+    )
+    with archive_workers._Verdicts(source, [(tuple(digests), {wanted})], 2) as absent:
+        assert [absent(0, index) for index in range(4)] == [True, True, True, False]
+        assert absent.pool is not None
+
+
 def exercise(source, work, *, replay=False):
     from tools import bench_fax_v03_full_season as bench
 
@@ -107,6 +130,7 @@ def exercise(source, work, *, replay=False):
             is None
         )
         rt.store.db.execute("DROP TRIGGER stop")
+        _check_archive_children(rt)
         corrupt = [rt.header["components"][CP_KEY], rt.header["summary"]]
         for name in ("tour.receipts", "tour.transitions", "cp.events"):
             corrupt.append(rt.closed[name].element_digests(rt.sink)[-1])

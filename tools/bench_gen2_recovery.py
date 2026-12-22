@@ -48,6 +48,7 @@ def _stats(profile):
         "decode_checkpoint_event",
         "grouped_matches",
         "_read_pair",
+        "_read_states",
         "_load_head",
         "model_validate_json",
         "_validate_tour",

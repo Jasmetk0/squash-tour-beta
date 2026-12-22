@@ -8,14 +8,13 @@ parent reads every other event itself, so it never accepts foreign model data,
 and every failure is raised by the ordinary serial path at the same position.
 """
 
+import logging
 import multiprocessing
 import os
 from collections import deque
 from concurrent.futures import ProcessPoolExecutor
-from concurrent.futures.process import BrokenProcessPool
 from contextlib import closing
 from dataclasses import dataclass
-from itertools import islice
 
 from beta_engine.experiment_gen2 import history_lookup
 from beta_engine.experiment_gen2.inspection_budget import reader_limit
@@ -23,11 +22,12 @@ from beta_engine.experiment_gen2.l5store import L5Store
 
 # A child pays for its imports first. Few events are faster in the parent.
 MIN_EVENTS = 24
-CHUNK = 2
 # One archived slot of a full field can hold over 100 MB of JSON, about 1.7 GiB
 # as models. Two children keep a long career below the 8 GiB product limit.
 MAX_CHILDREN = 2
 CHILD_MIB = 2048
+# Meanwhile the parent can hold such a slot as well, plus its texts.
+PARENT_MIB = 2560
 
 
 @dataclass(frozen=True)
@@ -38,31 +38,24 @@ class _Archive:
     identity: tuple
 
 
-def _absent(source, digests, wanted):
-    """For each digest: True only for a completely valid event without a wanted match."""
+def _absent(source, digest, wanted):
+    """True only for a completely valid event of this Branch without a wanted match."""
     from beta_engine.domain.tournaments.inspection_inputs import saved_load_inputs
-    from beta_engine.experiment_gen2.native_encoding import (
-        active_writer,
-        configured_writer,
-    )
+    from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
     from beta_engine.experiment_gen2.runtime_l5 import _event_model, _Sink
     from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
-    verdicts = []
     with closing(L5Store.inspection_reader(source.path, source.run_id, source.identity)) as store:
-        sink = _Sink(store)
-        with saved_load_inputs(), active_writer(configured_writer(store)):
-            for digest in digests:
-                try:
-                    with paused_cyclic_gc():
-                        accepted = history_lookup._accepted(
-                            source, history_lookup.read(sink, digest), _event_model)
-                        verdicts.append(all(m.match_id not in wanted for m in accepted))
-                        del accepted
-                except Exception:  # the parent repeats this event and reports its failure
-                    verdicts.append(False)
+        try:
+            with saved_load_inputs(), active_writer(configured_writer(store)), paused_cyclic_gc():
+                accepted = history_lookup._accepted(
+                    source, history_lookup.read(_Sink(store), digest), _event_model)
+                absent = all(match.match_id not in wanted for match in accepted)
+                del accepted
+        except Exception:  # the parent repeats this event and reports its failure
+            return False
         store.assert_same_file()
-    return tuple(verdicts)
+    return absent
 
 
 def _readers(rt, count, select_model):
@@ -71,7 +64,7 @@ def _readers(rt, count, select_model):
     if (os.environ.get("SQUASH_GEN2_ARCHIVE_READERS") != "1" or count < MIN_EVENTS
             or select_model is not _event_model or type(rt.store) is not L5Store):
         return 1
-    return min(MAX_CHILDREN, reader_limit(worker_mib=CHILD_MIB))
+    return min(MAX_CHILDREN, reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB))
 
 
 def absent_events(rt, groups, select_model):
@@ -100,17 +93,21 @@ class _Verdicts:
     def _parts(groups):
         for group, (digests, wanted) in enumerate(groups):
             everything = frozenset(wanted)
-            pending = iter(enumerate(digests))
-            while wanted and (part := tuple(islice(pending, CHUNK))):
-                yield group, wanted, part, everything
+            for index, digest in enumerate(digests):
+                if not wanted:
+                    break
+                yield group, wanted, index, digest, everything
 
     def __enter__(self):
         try:
             self.pool = ProcessPoolExecutor(
                 max_workers=self.readers, mp_context=multiprocessing.get_context("spawn"))
             self._fill()
-        except (BrokenProcessPool, OSError):  # resource limits can prevent child creation
+        except Exception as failure:  # resource limits can prevent a process or its thread
+            self._lost(failure)
+        except BaseException:
             self._stop()
+            raise
         return self
 
     def __exit__(self, *_):
@@ -119,15 +116,28 @@ class _Verdicts:
     def _stop(self):
         pool, self.pool = self.pool, None
         self.waiting.clear()
-        if pool is not None:
+        if pool is None:
+            return
+        children = tuple((getattr(pool, "_processes", None) or {}).values())
+        try:
             pool.shutdown(wait=True, cancel_futures=True)
+        except RuntimeError:
+            # Its manager thread never started, so nothing else ends the children.
+            for child in children:
+                child.terminate()
+                child.join()
+
+    def _lost(self, failure):
+        logging.getLogger(__name__).warning(
+            "Gen II archive readers stopped, continuing in this process: %s", type(failure).__name__)
+        self._stop()
 
     def _fill(self):
-        # One spare part per child keeps them busy and bounds speculative work.
-        while len(self.waiting) < 2 * self.readers and (item := next(self.parts, None)):
-            group, wanted, part, everything = item
-            future = self.pool.submit(_absent, self.source, tuple(d for _, d in part), everything)
-            self.waiting.append((group, wanted, part, future))
+        # A started event cannot be cancelled, so keep only one spare event waiting.
+        while len(self.waiting) <= self.readers and (item := next(self.parts, None)):
+            group, wanted, index, digest, everything = item
+            future = self.pool.submit(_absent, self.source, digest, everything)
+            self.waiting.append((group, wanted, index, future))
 
     def __call__(self, group, index):
         """True only after a child has validated exactly this event."""
@@ -136,12 +146,11 @@ class _Verdicts:
                 self._fill()
                 if not self.waiting:
                     break
-                owner, wanted, part, future = self.waiting.popleft()
+                owner, wanted, position, future = self.waiting.popleft()
                 if not wanted:
                     future.cancel()
                     continue
-                for (position, _), verdict in zip(part, future.result(), strict=True):
-                    self.known[owner, position] = verdict is True
-            except Exception:  # no verdict: the parent validates everything that is left
-                self._stop()
+                self.known[owner, position] = future.result() is True
+            except Exception as failure:  # the parent validates everything that is left
+                self._lost(failure)
         return self.known.pop((group, index), False)

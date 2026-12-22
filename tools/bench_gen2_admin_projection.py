@@ -104,6 +104,7 @@ def _profile(profile):
         "_inflate_bytes",
         "project",
         "_read_pair",
+        "_read_states",
         "ranking_at",
         "counted_sources",
         "_directory",

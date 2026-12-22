@@ -305,8 +305,10 @@ class L5Store:
                     self.counters.bytes_read += len(raw)
                     if not raw.isascii():
                         raw.decode("utf-8")
-                    yield digest, raw
+                    # The consumer may drop the bytes while it builds a large model.
+                    own = [raw]
                     del raw
+                    yield digest, own.pop()
             finally:
                 # The traceback of a raised error refers to this frame. Drop the
                 # way back, or the cycle keeps everything decoded so far alive.

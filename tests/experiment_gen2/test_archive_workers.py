@@ -1,6 +1,7 @@
 """Children may only prove that a valid archived event is irrelevant, never supply data."""
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
+from types import SimpleNamespace
 
 import pytest
 
@@ -79,7 +80,7 @@ def test_a_lost_child_leaves_the_whole_validation_to_the_parent(archive, readers
 def test_only_a_literal_true_verdict_skips_an_event(archive, readers, monkeypatch):  # noqa: F811
     rt, append = archive
     _fill(append)
-    monkeypatch.setattr(archive_workers, "_absent", lambda _, digests, __: ("yes",) * len(digests))
+    monkeypatch.setattr(archive_workers, "_absent", lambda *_: "yes")
     assert history_lookup.grouped_matches(rt, ("a20",), select_model)[0].match_id == "a20"
 
 
@@ -103,3 +104,62 @@ def test_a_real_child_process_never_confirms_an_invalid_event(archive, monkeypat
         assert absent.pool is not None
         assert not any(absent(0, index) for index in range(len(first)))
         assert absent.pool is not None  # it answered, it was not lost
+
+
+def test_an_invalid_or_foreign_event_before_the_wanted_match_fails_as_without_children(
+        archive, readers, monkeypatch):  # noqa: F811
+    rt, append = archive
+    _fill(append)
+
+    def judged(event_owner):
+        def model(doc):
+            def decode(raw):
+                event = select_model(doc).model_validate_json(raw)
+                if event.accepted[0].match_id == "a9":
+                    if event_owner is None:
+                        raise ValueError("invalid event")
+                    event.branch_id = event_owner
+                return event
+            return SimpleNamespace(model_validate_json=decode)
+        return model
+
+    for owner, error in ((None, "invalid event"), ("other", "another Run or Branch")):
+        model = judged(owner)
+        monkeypatch.setattr(runtime_l5, "_event_model", model)
+        for enabled in ("0", "1"):
+            monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", enabled)
+            with pytest.raises((ValueError, G2IntegrityError), match=error):
+                history_lookup.grouped_matches(rt, ("a20",), model)
+
+
+def test_children_end_when_the_pool_cannot_start_its_thread(archive, monkeypatch):  # noqa: F811
+    import multiprocessing
+    import threading
+
+    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", "1")
+    monkeypatch.setattr(archive_workers, "reader_limit", lambda **_: 2)
+    rt, append = archive
+    first, _ = _fill(append)
+
+    def start(self):
+        raise RuntimeError("can't start new thread")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(threading.Thread, "start", start)
+        with archive_workers.absent_events(rt, [(tuple(first), {"a99"})], runtime_l5._event_model) as absent:
+            assert absent.pool is None and not absent(0, 0)
+    assert not multiprocessing.active_children()
+
+
+@pytest.mark.parametrize("enabled", ["0", "1"])
+def test_reader_threads_end_with_a_failed_lookup(archive, readers, monkeypatch, enabled):  # noqa: F811
+    import threading
+
+    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", enabled)
+    rt, append = archive
+    first, _ = _fill(append)
+    rt.store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (b"bad", first[3]))
+    before = threading.active_count()
+    with pytest.raises(G2IntegrityError, match="inflate") as failure:
+        history_lookup.grouped_matches(rt, ("a20",), select_model)
+    assert failure.value.__traceback__ is not None and threading.active_count() == before

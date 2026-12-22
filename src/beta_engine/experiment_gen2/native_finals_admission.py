@@ -20,7 +20,7 @@ from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 from beta_engine.domain.rankings.calendar_official import CalendarRankingWeek
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.calendar_tour import (
-    CalendarTourReceipt, CalendarTourTransition, canonical_award_result, professional_ranking_players,
+    CalendarTourReceipt, CalendarTourTransition, canonical_award_results, professional_ranking_players,
 )
 from beta_engine.domain.tournaments.point_award_authority import TournamentPlayerPointAwardAuthority
 from beta_engine.experiment_gen2.fax_finals_race import championship_reference, checked_champions
@@ -168,8 +168,10 @@ def _awards(rt, source, terminal, contributions, authority):
     completed = CalendarRankingWeek(season_index=source.week.season_index, week=source.week.week)
     position = rt.clock.position_at_ordinal(source.week.ordinal + 1)
     published = CalendarRankingWeek(season_index=position.season_index, week=position.season_week)
-    for award in awards:
-        expected = canonical_award_result(authority, award, edition_id=eid, completed=completed, published=published)
+    expected_results = canonical_award_results(
+        authority, awards, edition_id=eid, completed=completed, published=published,
+    )
+    for award, expected in zip(awards, expected_results, strict=True):
         if contributions.pop((eid, award.player_id), None) != expected or expected.points != award.race_points_awarded:
             raise ValueError(f"Finals award differs from published contribution: {eid}/{award.player_id}")
     return awards

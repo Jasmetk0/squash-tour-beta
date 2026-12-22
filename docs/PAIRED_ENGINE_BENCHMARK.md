@@ -83,7 +83,7 @@ se porovnávají i umístění, body, počty zápasů a výměn, žebříčky a 
 Každý poměr má navíc sílu důkazu:
 
 - **Proven:** nejméně dva průchody každé verze, jejich rozsahy se nepřekrývají
-  a rozdíl je větší než kolísání počítače.
+  a rozdíl přesahuje 1 %. U časů musí být rozdíl navíc větší než dvojnásobek kolísání procesoru.
 - **Indicative:** cokoli slabšího.
 
 ### Proč nástroj určuje názvy uložených revizí

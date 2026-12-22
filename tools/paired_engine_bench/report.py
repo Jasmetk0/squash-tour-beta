@@ -15,6 +15,8 @@ CORE = ("preview", "execute", "save")
 OPERATIONS = (*CORE, "inspect")
 CPU_DRIFT_WARNING = 0.10
 OTHER_CORES_WARNING = 0.5
+SMALLEST_EFFECT = 0.01
+SIZES = ("peak_rss_mib", "db_growth_mib", "written_mib")  # a slower CPU cannot change these
 DISK_DRIFT_WARNING = 0.50
 MIB = 1024 * 1024
 
@@ -170,7 +172,7 @@ def compare_cost(base, other, *, cpu_drift):
     repeated = min(len(base["samples"]), len(other["samples"])) >= 2
     separated = low > 1 or high < 1
     # A drifting host must not be able to produce the whole effect on its own.
-    beyond_drift = max(ratio, 1 / ratio) - 1 > 2 * (cpu_drift or 0)
+    beyond_drift = max(ratio, 1 / ratio) - 1 > max(SMALLEST_EFFECT, 2 * (cpu_drift or 0))
     return {"ratio": ratio, "range": [low, high],
             "evidence": "proven" if repeated and separated and beyond_drift else "indicative"}
 
@@ -239,7 +241,7 @@ def assess(manifest, legs) -> dict:
         base = manifest["arms"][0]["label"]
         for arm in manifest["arms"][1:]:
             a, b = arms[base], arms[arm["label"]]
-            costs = {name: compare_cost(a[name], b[name], cpu_drift=cpu_drift) for name in
+            costs = {name: compare_cost(a[name], b[name], cpu_drift=0 if name in SIZES else cpu_drift) for name in
                      ("engine_s", "inspect_s", "operations_s", "engine_cpu_s", "peak_rss_mib",
                       "db_growth_mib", "written_mib", "cold_reopen_s")}
             costs |= {op + "_s": compare_cost(a["operations"][op]["wall_s"], b["operations"][op]["wall_s"],
@@ -332,7 +334,8 @@ def markdown(report) -> str:
                    for w in arms[labels[0]]["week_engine_s"]])
     if report["comparisons"]:
         out += ["How many times lower the cost is than in the first version. The range pairs the least",
-                "and the most favourable legs. *Proven* needs repeated, non-overlapping legs beyond host drift.", ""]
+                "and the most favourable legs. *Proven* needs repeated, non-overlapping legs and, for times,",
+                "an effect beyond host drift.", ""]
         names = (("Preview + Execute + Save", "engine_s"), ("Preview", "preview_s"), ("Execute", "execute_s"),
                  ("Save", "save_s"), ("Inspect", "inspect_s"), ("All operations", "operations_s"),
                  ("Engine CPU", "engine_cpu_s"), ("Peak RSS", "peak_rss_mib"), ("Database growth", "db_growth_mib"),

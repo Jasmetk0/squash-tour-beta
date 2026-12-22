@@ -213,6 +213,18 @@ def test_an_effect_within_host_drift_is_not_proven():
     result = report.assess(manifest(), legs)
     assert result["comparisons"][0]["times_lower"]["engine_s"]["evidence"] == "indicative"
     assert any("CPU probes drifted by 20%" in w for w in result["warnings"])
+    for item, peak in zip(legs, (500, 400, 400, 500)):
+        for week in item["weeks"]:
+            week["peak_rss_mib"] = peak
+    costs = report.assess(manifest(), legs)["comparisons"][0]["times_lower"]
+    assert costs["peak_rss_mib"]["evidence"] == "proven"  # memory does not follow the CPU clock
+
+
+def test_a_negligible_but_repeatable_difference_is_not_proven():
+    def summary(a, b):
+        return report.summarize([a, b])
+    assert report.compare_cost(summary(100.0, 100.1), summary(99.8, 99.9), cpu_drift=0)["evidence"] == "indicative"
+    assert report.compare_cost(summary(102.0, 102.1), summary(99.8, 99.9), cpu_drift=0)["evidence"] == "proven"
 
 
 def test_other_programs_during_a_leg_are_reported():

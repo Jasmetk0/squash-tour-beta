@@ -42,20 +42,20 @@ class CanonicalKnockoutFeederPlan(FrozenInput):
     def validate_frozen_draw(self) -> CanonicalKnockoutFeederPlan:
         # A caller may retain a mutable nested CalendarEvent: never trust that it
         # stayed frozen merely because the outer Pydantic object is frozen.
-        source = FaxReferencePlayerDraw.model_validate_json(
-            self.source.model_dump_json()
+        from beta_engine.domain.tournaments.inspection_inputs import verified_feeder_source
+
+        source_text = self.source.model_dump_json()
+        topology, season, week, finals, target = verified_feeder_source(
+            source_text,
+            self.source_fingerprint,
+            lambda: _feeder_source_facts(source_text, self.source_fingerprint),
         )
-        if source.fingerprint != self.source_fingerprint:
-            raise ValueError("Frozen feeder source fingerprint changed")
-        if self.topology != project_canonical_draw_nodes(draw=source.draw):
+        if self.topology != topology:
             raise ValueError("Frozen feeder topology differs from its canonical Draw")
-        year = int(str(source.source_event.season).split("/")[0])
+        year = int(season.split("/")[0])
         season_index = year - self.calendar.start_year
-        self.calendar.ordinal(season_index, source.source_event.season_week)
-        if (
-            source.schema_version == "fax_reference_player_draw.v2"
-            and source.draw_input.finals_target_season_index != season_index
-        ):
+        self.calendar.ordinal(season_index, week)
+        if finals and target != season_index:
             raise ValueError("Finals Draw Input targets another Run season")
         return self
 
@@ -80,6 +80,23 @@ class CanonicalKnockoutFeederPlan(FrozenInput):
             )[:15],
             16,
         )
+
+
+def _feeder_source_facts(source_text, expected_fingerprint):
+    # The returned topology is a new, private projection containing frozen
+    # value records, not the caller's mutable nested event or Draw model.
+    source = FaxReferencePlayerDraw.model_validate_json(source_text)
+    if source.fingerprint != expected_fingerprint:
+        raise ValueError("Frozen feeder source fingerprint changed")
+    topology = project_canonical_draw_nodes(draw=source.draw)
+    finals = source.schema_version == "fax_reference_player_draw.v2"
+    return (
+        topology,
+        str(source.source_event.season),
+        source.source_event.season_week,
+        finals,
+        source.draw_input.finals_target_season_index if finals else None,
+    )
 
 
 def freeze_knockout_feeder_plan(

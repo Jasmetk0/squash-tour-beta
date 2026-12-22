@@ -150,6 +150,12 @@ The private 2000–2026 ledger has reached 180 focused research blocks across lo
 
 Proposed checks distinguish planned draw capacity, published positions, actual match starts and each player's basis for entering the main draw. Keep published ranking tariffs separate from verified credits, and keep a team or medal match's phase and format separate from its competition name. Athlete eligibility and reallocation are distinct from seeding. No private evidence, production code, generated views, transfers, or rights status changed here.
 
+## Follow-up checkpoint: 190 source-checked topic blocks
+
+The private 2000–2026 ledger has reached 190 focused research blocks. The inherited modern edition inventory and first-pass scope remain unchanged; the topic count does not establish complete seasons, nominal closure, playability, or cleared release rights.
+
+Recent verification proposals separate age and ranking eligibility from the applicable reference date, the first point award from the first published ranking, and a competition-wide points rule from a temporary adjustment. Team formats keep planned lineup, actual participants, match results, and weighted team scores distinct. Olympic exceptions are not entry or selection records. No private evidence, production code, generated views, transfers, or rights status changed here.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

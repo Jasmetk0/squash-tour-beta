@@ -257,6 +257,9 @@ class Encoder {
         const Owned body(PyObject_CallOneArg(plans.dump.get(), value));
         if (!body) throw Unsupported{};
         write(body.get(), depth);
+        // The layouts from here down refer to keys of ``body``, which is
+        // released now. The next record must not be compared with them.
+        for (unsigned i = depth; i < max_used_depth; ++i) levels[i].clear();
     }
 
 public:
@@ -355,6 +358,8 @@ PyObject* encode_model(PyObject*, PyObject* const* args, Py_ssize_t count) {
         Encoder fallback;
         return fallback.encode_model(args[1], *plans);
     } catch (const Unsupported&) {
+        // Text without a UTF-8 form: the ordinary serializer decides.
+        if (PyErr_Occurred() && PyErr_ExceptionMatches(PyExc_UnicodeEncodeError)) PyErr_Clear();
         if (PyErr_Occurred()) return nullptr;
         Py_RETURN_NONE;
     } catch (...) {

@@ -580,7 +580,8 @@ class L5Runtime(L2Runtime):
             if fax_frame_inspection:
                 self.summary = summary
         # Always hash complete validated models, never a remembered blob
-        # digest. The optional encoder is scoped to this cold verification.
+        # digest. With the compiled writer ``_decode_cp`` already hashed each
+        # frozen event right after its validation. The optional encoder is scoped to this cold verification.
         self.cp_fp = self.cp_fingerprint(cp, opening=True)
         self.tour_fingerprint = self.tour_fingerprint_of(state)
         if (state.checkpoint_fingerprint != self.cp_fp or (state.run_id, state.branch_id) != (self.run_id, self.branch_id)

@@ -8,6 +8,8 @@ on:
       - 'tools/build_gen2_canonical.py'
       - 'src/beta_engine/experiment_gen2/canonical_writer.cpp'
       - 'src/beta_engine/experiment_gen2/canonical_fields.hpp'
+      - 'src/beta_engine/experiment_gen2/canonical_models.hpp'
+      - 'src/beta_engine/experiment_gen2/model_encoding.py'
       - 'src/beta_engine/experiment_gen2/native_encoding.py'
       - 'src/beta_engine/experiment_gen2/native_target.py'
       - 'src/beta_engine/experiment_gen2/l5hash.py'
@@ -18,6 +20,7 @@ on:
       - 'src/beta_engine/domain/tournaments/calendar_global_slots.py'
       - 'tests/experiment_gen2/test_gen2_hybrid_handoff.py'
       - 'tests/experiment_gen2/test_gen2_native_encoding.py'
+      - 'tests/experiment_gen2/test_gen2_model_encoding.py'
 permissions:
   contents: read
 concurrency:
@@ -78,7 +81,7 @@ jobs:
       - name: Compare native and Python objects
         run: |
           python -c "from beta_engine.experiment_gen2.native_encoding import _load; assert _load()(True) == b'true'"
-          python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_native_encoding.py
+          python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_native_encoding.py tests/experiment_gen2/test_gen2_model_encoding.py
       - name: Verify writer changes across draft, Save, audit and damaged data
         run: python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_hybrid_handoff.py
       - name: Exercise internal HTTP migration, competing admin journals, Save, restart and full audit

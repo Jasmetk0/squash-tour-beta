@@ -3,7 +3,9 @@
 from contextlib import closing
 import gc
 import hashlib
+import sqlite3
 import threading
+import weakref
 import zlib
 
 from pydantic import BaseModel
@@ -104,6 +106,62 @@ def test_read_ahead_fails_at_the_damaged_position(tmp_path, damage, position):
             next(stream)
         with pytest.raises(StopIteration):
             next(stream)
+
+
+@pytest.mark.parametrize("source_fails", [False, True])
+def test_read_ahead_keeps_other_errors_at_their_position(tmp_path, monkeypatch, source_fails):
+    with closing(L5Store(tmp_path / "store.sqlite", create=True)) as store:
+        ids = [store.put_blob(f"record-{i}") for i in range(6)]
+        original = store._read_blob_body
+
+        def read(digest):
+            if digest == ids[3] and not source_fails:
+                raise sqlite3.OperationalError("disk I/O error")
+            return original(digest)
+
+        def digests():
+            yield from ids[:3]
+            if source_fails:
+                raise sqlite3.OperationalError("disk I/O error")
+            yield from ids[3:]
+
+        monkeypatch.setattr(store, "_read_blob_body", read)
+        seen = []
+        with pytest.raises(sqlite3.OperationalError):
+            for digest, _ in store.iter_utf8_bytes(digests()):
+                seen.append(digest)
+        assert seen == ids[:3]
+
+
+@pytest.mark.parametrize("damage", ["missing", "corrupt"])
+def test_failed_read_ahead_releases_everything_decoded_before(tmp_path, damage):
+    """A failed Restore probe must not keep its graph: its heap may already be frozen."""
+    class Decoded:
+        pass
+
+    def load(store, ids, kept):
+        events = []
+        for _ in store.iter_utf8_bytes(ids):
+            events.append(Decoded())
+            kept.append(weakref.ref(events[-1]))
+
+    with closing(L5Store(tmp_path / "store.sqlite", create=True)) as store:
+        ids = [store.put_blob(f"record-{i}") for i in range(6)]
+        if damage == "missing":
+            store.db.execute("DELETE FROM l5_blobs WHERE digest=?", (ids[4],))
+        else:
+            store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (b"x\x9cbad", ids[4]))
+        kept = []
+        gc.disable()
+        try:
+            try:  # pytest.raises would itself keep the traceback
+                load(store, ids, kept)
+            except G2IntegrityError:
+                failed = True
+            assert failed and len(kept) == 4
+            assert not any(reference() for reference in kept)
+        finally:
+            gc.enable()
 
 
 def test_read_ahead_is_bounded_and_can_be_abandoned(tmp_path, monkeypatch):

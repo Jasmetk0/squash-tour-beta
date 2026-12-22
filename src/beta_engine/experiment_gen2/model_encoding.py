@@ -19,15 +19,20 @@ an integer above 64 bits or any type JSON mode would have to convert.
 * A frozen slotted dataclass (the Run calendar) is read attribute by attribute.
 * A model whose own schema has a custom or computed serializer, an alias, an
   always excluded or extra field, or is a root model is OPAQUE. Its bytes come from its
-  own ``model_dump(mode="json")``. The parent's serializer runs the same
+  ordinary ``model_dump(mode="json")``. The parent's serializer runs the same
   serializer for a member of exactly that type.
 * An enum is admitted only with exact string values.
+
+The plan does not record which arm of a union holds which class. Validated
+members always fit, but ``model_construct`` could put a subclass where only its
+base class belongs. A field that names that subclass elsewhere is refused.
 """
 
 from __future__ import annotations
 
 import dataclasses
 from enum import Enum
+import types
 import typing
 
 from pydantic import BaseModel, RootModel
@@ -37,7 +42,8 @@ _SCALARS = {str: 1, int: 2, float: 4, bool: 8, type(None): 16}
 
 
 def _dump(value):
-    return value.model_dump(mode="json")
+    # A parent's serializer never calls an override of ``model_dump``.
+    return BaseModel.model_dump(value, mode="json")
 
 
 def _own_nodes(node, cls, *, inside=False):
@@ -76,6 +82,17 @@ def _own_schema(cls):
     return target
 
 
+def _shared_nodes(cls):
+    """Nodes of shared definitions that are not models, e.g. a dataclass or a named type.
+
+    Which of them ``cls`` really uses is not resolved: a custom rule in any of
+    them makes the class opaque.
+    """
+    schema = cls.__pydantic_core_schema__
+    for definition in schema["definitions"] if schema.get("type") == "definitions" else ():
+        yield from _own_nodes(definition, cls)
+
+
 def _plain(cls):
     """Is ``cls`` serialized as exactly its declared fields, by the default rules?"""
     if issubclass(cls, RootModel) or _declares_serializer(cls):
@@ -86,7 +103,38 @@ def _plain(cls):
     if any(field.exclude is not None or field.alias is not None or field.serialization_alias is not None
            for field in cls.model_fields.values()):
         return False
-    return not any("serialization" in node for node in _own_nodes(_own_schema(cls), cls))
+    if any(_overlapping(field.annotation) for field in cls.model_fields.values()):
+        return False
+    return not any("serialization" in node or node.get("computed_fields")
+                   for nodes in (_own_nodes(_own_schema(cls), cls), _shared_nodes(cls)) for node in nodes)
+
+
+def _positions(annotation):
+    """The models each position of an annotation may hold: ``tuple[A | B] | C`` is {C}, {A, B}."""
+    here, inner, pending = set(), [], [annotation]
+    while pending:
+        item = pending.pop()
+        origin = typing.get_origin(item)
+        if isinstance(item, getattr(typing, "TypeAliasType", ())):
+            pending.append(item.__value__)
+        elif origin is typing.Annotated:
+            pending.append(typing.get_args(item)[0])
+        elif origin in (typing.Union, types.UnionType):
+            pending.extend(typing.get_args(item))
+        elif isinstance(item, type) and issubclass(item, BaseModel):
+            here.add(item)
+        elif origin is not typing.Literal:
+            for argument in typing.get_args(item):
+                inner += _positions(argument)
+    return [here, *inner]
+
+
+def _overlapping(annotation):
+    """May a class belong to one position while only its base class belongs to another?"""
+    positions = _positions(annotation)
+    known = set().union(*positions)
+    return any(sub is not base and issubclass(sub, base) and base in position and sub not in position
+               for position in positions for base in position for sub in known)
 
 
 def _slotted(cls):
@@ -94,7 +142,17 @@ def _slotted(cls):
     return (dataclasses.is_dataclass(cls) and "__slots__" in vars(cls)
             and cls.__bases__ == (object,) and cls.__dataclass_params__.frozen
             and not hasattr(cls, "__pydantic_config__")
+            and not any(type(member).__module__.startswith("pydantic") for member in vars(cls).values())
+            and not any(map(_annotated, typing.get_type_hints(cls, include_extras=True).values()))
             and all(field.init and not field.metadata for field in dataclasses.fields(cls)))
+
+
+def _annotated(annotation):
+    """Does an annotation carry metadata, which may change how it is written?"""
+    if isinstance(annotation, getattr(typing, "TypeAliasType", ())):
+        return _annotated(annotation.__value__)
+    return (typing.get_origin(annotation) is typing.Annotated
+            or any(map(_annotated, typing.get_args(annotation))))
 
 
 def _mentioned(annotation, found):

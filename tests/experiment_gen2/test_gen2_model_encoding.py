@@ -1,11 +1,13 @@
 """Exact JSON-mode bytes, declined values and isolation of the compiled model encoder."""
 import json
+import random
 from dataclasses import dataclass
 from enum import Enum
 from typing import Annotated, Any, Literal
 
 import pytest
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, RootModel, computed_field, model_serializer
+from typing_extensions import TypeAliasType, TypedDict
 
 from beta_engine.domain.canonical_records import scoped_writer
 from beta_engine.domain.matches.content_hash import canonical_sha256, model_sha256
@@ -270,3 +272,106 @@ def test_scope_verification_and_statistics(encode):
             model_sha256(value, ("hash",))
     with active_writer(LocalWriter(lambda _: None, False, {})):  # an older build
         assert model_sha256(value, ("hash",)) is None
+
+
+def test_released_serializer_bodies_never_decide_a_later_key_order(encode):
+    """A new body can reuse the memory of the previous one, with the same key count."""
+    class Fresh(Frozen):
+        keys: tuple[str, ...]
+
+        @model_serializer
+        def _shape(self):
+            return {"".join([key, "-" * 40]): {"".join([inner, "+" * 40]): 1 for inner in reversed(self.keys)}
+                    for key in self.keys}
+
+    class Holder(Frozen):
+        members: tuple[Fresh, ...]
+
+    rng = random.Random(7)
+    for _ in range(1500):
+        count = rng.randint(2, 4)
+        value = Holder(members=tuple(Fresh(keys=tuple(rng.sample("abcdefgh", count))) for _ in range(6)))
+        assert encode(value) == reference(value)
+
+
+def test_shared_definitions_with_their_own_rules_are_not_planned():
+    @dataclass(frozen=True, slots=True)
+    class Computing:
+        a: int
+
+        @computed_field
+        @property
+        def b(self) -> int:
+            return self.a + 1
+
+    @dataclass(frozen=True, slots=True)
+    class Serializing:
+        a: Annotated[int, PlainSerializer(str)]
+
+    Shouted = TypeAliasType("Shouted", Annotated[str, PlainSerializer(str.upper)])
+
+    class Row(TypedDict):
+        leaf: Annotated[Leaf, PlainSerializer(lambda value: "leaf")]
+
+    module = pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
+    for kind, member in ((Computing, Computing(1)), (Serializing, Serializing(1)), (Shouted, "x"),
+                         (Row, {"leaf": Leaf(z=1)})):
+        class Twice(Frozen):
+            one: kind
+            two: kind
+
+        value = Twice(one=member, two=member)
+        assert ModelEncoder(module)(value) in (None, reference(value)), kind
+
+
+def test_an_overridden_dump_is_ignored_like_in_the_parent_serializer(encode):
+    class Overriding(Custom):
+        def model_dump(self, **_):
+            return {"wrong": True}
+
+    class Holder(Frozen):
+        member: Overriding = Overriding()
+
+    assert encode(Holder()) == reference(Holder())
+
+
+def test_a_subclass_is_admitted_only_where_the_annotation_puts_it(encode):
+    class Same(Frozen):
+        rows: tuple[Leaf | WiderLeaf, ...]
+
+    class Split(Frozen):
+        rows: tuple[Leaf, ...] | dict[str, WiderLeaf]
+
+    value = Same(rows=(WiderLeaf(z=1), Leaf(z=2)))
+    assert encode(value) == reference(value)
+    assert specification(Split) is None
+
+
+def test_text_without_utf8_is_left_to_the_ordinary_serializer(encode):
+    class Mapping(Frozen):
+        rows: dict[str, int]
+
+    assert encode(Mapping.model_construct(rows={"\ud800": 1})) is None
+    assert encode(Leaf.model_construct(z=1.0, a="\ud800", colour=Colour.RED)) is None
+    assert encode(sample()) == reference(sample())
+
+
+def test_production_classes_keep_their_reviewed_encoding_route():
+    """A new custom serializer or dataclass below these roots needs a review here."""
+    from beta_engine.domain.matches.rallies import RallyEvent
+    from beta_engine.domain.matches.stamina import StaminaTransition
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+    opaque, slotted = set(), set()
+    for root in (GlobalSlot, CalendarNativeSportingWeek, RallyEvent, StaminaTransition):
+        _, models, _ = specification(root)
+        for size, fields in models:
+            for _, admitted, _, _ in fields:
+                for kind, how in admitted:
+                    if how is None:
+                        opaque.add(kind.__name__)
+                    elif type(how) is int and models[how][0] is None:
+                        slotted.add(kind.__name__)
+    assert opaque == {"CalendarEvent", "CalendarTourEdition", "OfficialRankingRow"}
+    assert slotted == {"RunCalendar"}

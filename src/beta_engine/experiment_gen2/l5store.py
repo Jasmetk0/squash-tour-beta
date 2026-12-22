@@ -273,20 +273,24 @@ class L5Store:
 
         zlib and SHA-256 release the GIL for these large texts, so the next few
         can be inflated and authenticated while the consumer handles the current
-        one. SQLite and the counters stay on the calling thread. An error is
-        raised at its own position in the sequence, and nothing after it is
-        yielded. At most ``READ_AHEAD`` finished texts wait for the consumer.
+        one. SQLite and the counters stay on the calling thread. An error, also
+        one of the ``digests`` source, is raised at its own position in the
+        sequence, and nothing after it is yielded. At most ``READ_AHEAD``
+        finished texts wait for the consumer.
         """
         source = iter(digests)
         waiting = deque()
         with ThreadPoolExecutor(max_workers=READ_AHEAD, thread_name_prefix="g2-l5-read") as pool:
             try:
                 while True:
-                    while len(waiting) < READ_AHEAD and (digest := next(source, _END)) is not _END:
+                    while len(waiting) < READ_AHEAD:
                         try:
+                            digest = next(source, _END)
+                            if digest is _END:
+                                break
                             body = self._read_blob_body(digest)
-                        except G2IntegrityError as error:
-                            waiting.append((digest, None, error))
+                        except Exception as failure:
+                            waiting.append((None, None, failure))
                             source = iter(())
                             break
                         waiting.append((digest, pool.submit(_authenticated_bytes, digest, body), None))
@@ -304,9 +308,14 @@ class L5Store:
                     yield digest, raw
                     del raw
             finally:
-                for _, future, _ in waiting:
+                # The traceback of a raised error refers to this frame. Drop the
+                # way back, or the cycle keeps everything decoded so far alive.
+                error = future = None
+                while waiting:
+                    future = waiting.popleft()[1]
                     if future is not None:
                         future.cancel()
+                future = None
 
     def get_utf8_bytes(self, digest: str) -> bytes:
         """Same authenticated UTF-8 input as get_blob(digest).encode(), without a round trip."""

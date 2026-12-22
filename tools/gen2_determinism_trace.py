@@ -45,6 +45,7 @@ CASE = {
     "seed": 2030001,
     "command_seed": 231,
     "weekly_rng": "logical-week.v2",
+    "observer_contract": "legacy slot or authenticated direct model",
     "start_year": 2030,
     "weeks": 61,
     "offset": 37,
@@ -587,6 +588,8 @@ def execute(bench, rt, step, previous):
     )
     previews, snapshots = [], []
     preview, capture_result = rt.preview_payload, SlotEncoding.capture
+    writer = rt._native_writer
+    model_before = rt.store.serial_encoding_stats.get("models", 0)
 
     def observe_preview(command):
         payload = preview(command)
@@ -657,6 +660,21 @@ def execute(bench, rt, step, previous):
     }
     if action == "next-slot":
         matches = rt.cp.events[-1].accepted
+        if getattr(writer, "model", None) is not None:
+            # The direct model writer deliberately disables the legacy
+            # SlotEncoding observer. Validate the real Save's model use before
+            # performing any extra diagnostic encoding.
+            require(not snapshots, "legacy observer unexpectedly called by direct writer")
+            require(rt.store.serial_encoding_stats.get("models", 0) > model_before,
+                    "no real direct model writer calls during slot")
+            for match in matches:
+                native = writer.model(match.result)
+                require(native is not None and native == encode(match.result.model_dump(mode="json")),
+                        "direct canonical MatchResult differs from Python")
+                raw = digest(native)
+                require(match.effects and all(effect.result_fingerprint == raw for effect in match.effects),
+                        "direct result differs from saved authenticated sporting effects")
+                snapshots.append((match.match_id, raw))
         require(
             [key for key, _ in snapshots] == [m.match_id for m in matches],
             f"unexpected observer order or count ({len(snapshots)})",
@@ -698,8 +716,7 @@ def collect(manifest, observations):
         IndexError,
         ArithmeticError,
     ) as error:
-        # Fixed synthetic scenario; publish locations and exception class only,
-        # never error text, arguments, or state.
+        # Fixed scenario; locations only, no exception text or state.
         import traceback
         print(json.dumps({"failure_type":type(error).__name__,
                           "locations":[[Path(f.filename).name,f.name,f.lineno]
@@ -845,8 +862,9 @@ def runtime_rows(bench, native_creation, inputs):
             require(
                 stats.get("calls")
                 and not stats.get("fallback")
-                and stats.get("reused_results") == 2 * CASE["matches"],
-                "expected active native writer and serial result reuse",
+                and (stats.get("models", 0) > 0 if getattr(rt._native_writer, "model", None) is not None
+                     else stats.get("reused_results") == 2 * CASE["matches"]),
+                "expected active native model writer or legacy serial result reuse",
             )
 
 

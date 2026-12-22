@@ -1,0 +1,122 @@
+name: Gen II overnight cross-platform direct-model diagnostic
+on:
+  push:
+    branches: ['verify/gen2-overnight-20261222']
+    paths: ['.github/workflows/gen2-overnight-trace-direct-20261222.yml']
+permissions:
+  contents: read
+jobs:
+  trace:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            lock: fast-ci-linux
+            path: 'src:.'
+          - os: windows-2022
+            lock: windows-preview-win-amd64
+            path: 'src;.'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Check out the published diagnostic SHA with LF sources
+        shell: bash
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Verify the native compiler and capture 21 boundaries
+        shell: bash
+        env:
+          PYTHONPATH: ${{ matrix.path }}
+          PYTHONHASHSEED: '0'
+          PYTHONUTF8: '1'
+          BETA_ENGINE_MATCH_WORKERS: '0'
+          SQUASH_GEN2_MAX_READERS: '1'
+          SQUASH_GEN2_SLOT_WORKERS: '1'
+          SQUASH_GEN2_CPP_CANONICAL: 'on'
+          SQUASH_GEN2_SERIAL_RESULT_BYTES: '1'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/${{ matrix.lock }}.lock.txt
+          python -m pip check
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+          build=$(python - <<'PY'
+          import sys, re, subprocess, tempfile
+          from pathlib import Path
+          if sys.platform == 'win32':
+              from tools.build_gen2_canonical import msvc_environment
+              import shutil
+              with tempfile.TemporaryDirectory() as d:
+                  env = msvc_environment(Path(d))
+                  exe = shutil.which('cl.exe', path=env['PATH'])
+                  msg = subprocess.run([exe], capture_output=True, env=env)
+                  version = re.search(rb'\d+\.\d+\.\d+(?:\.\d+)?', msg.stderr + msg.stdout)[0].decode()
+                  print('MSVC', version, '/O2 C++17')
+          else:
+              print('GCC', subprocess.check_output(['c++','-dumpfullversion'], text=True).strip(), '-O3 C++17')
+          PY
+          )
+          python -m tools.gen2_determinism_trace capture "$RUNNER_TEMP/${{ matrix.os }}.json" --writer-build "$build"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trace-${{ matrix.os }}
+          path: ${{ runner.temp }}/${{ matrix.os }}.json
+          retention-days: 3
+          if-no-files-found: error
+  compare:
+    needs: trace
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: trace-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/pair
+      - name: Validate both complete or partial traces and report first differing layers
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from tools import gen2_determinism_trace as t
+          path=Path(os.environ["RUNNER_TEMP"])/"pair"
+          left=json.loads((path/"ubuntu-24.04.json").read_text(encoding="utf-8"))
+          right=json.loads((path/"windows-2022.json").read_text(encoding="utf-8"))
+          for row in (left,right):
+              t.validate(row,partial=row["schema"]==t.PARTIAL)
+          a,b=left["manifest"],right["manifest"]
+          assert all(a[k]==b[k] for k in t.SOURCE|t.INPUTS)
+          delta={k:[v,b["build"][k]] for k,v in a["build"].items() if v!=b["build"][k]}
+          allowed=set().union(*(t.FACTORS[k] for k in ("os","writer","sqlite","zlib")))
+          assert not (delta.keys()-allowed), sorted(delta.keys()-allowed)
+          layers={}
+          for i,(x,y) in enumerate(zip(left["rows"],right["rows"])):
+              assert x["id"]==y["id"]
+              for k,v in x["hashes"].items():
+                  if v!=y["hashes"][k]:
+                      layers.setdefault(k,{"index":i,"boundary":x["id"]})
+          print(json.dumps({"compared_boundaries":min(len(left["rows"]),len(right["rows"])),
+                "left_failure":left.get("failure"),"right_failure":right.get("failure"),
+                "first_by_layer":layers,"build_difference_keys":sorted(delta)},sort_keys=True))
+          assert left["schema"]==right["schema"]==t.SCHEMA, "Incomplete trace; prefix is diagnostic only"
+          assert not layers, "Cross-platform difference"
+          PY

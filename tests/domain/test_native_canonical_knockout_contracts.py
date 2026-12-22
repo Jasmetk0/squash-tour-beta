@@ -558,3 +558,82 @@ def test_reviewed_finals_source_retains_exact_main_only_feeders(authority, effec
         FaxReferencePlayerDraw.model_validate_json(
             source.model_copy(update={"schema_version": "fax_reference_player_draw.v1"}).model_dump_json()
         )
+
+
+def test_feeder_source_reuse_is_exact_bounded_to_scope_and_rechecks_plan(authority, monkeypatch):
+    from beta_engine.domain.tournaments import canonical_knockout_feeders as feeders
+    from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
+
+    plan = authority.canonical_binding.plan(authority.draw)
+    expected = feeders.project_knockout_progress(plan=plan, matches=())
+    actual = feeders._feeder_source_facts
+    calls = []
+
+    def counted(*args):
+        calls.append(1)
+        return actual(*args)
+
+    monkeypatch.setattr(feeders, "_feeder_source_facts", counted)
+    with inspection_inputs():
+        assert feeders.project_knockout_progress(plan=plan, matches=()) == expected
+        # A distinct but byte-identical source is also safe. No identity-only cache.
+        clone = plan.model_copy(deep=True)
+        assert feeders.project_knockout_progress(plan=clone, matches=()) == expected
+        assert len(calls) == 1
+
+        bad_topology = plan.model_copy(update={
+            "topology": plan.topology.model_copy(update={"terminal_group_id": "foreign"})
+        })
+        with pytest.raises(ValueError, match="topology differs"):
+            bad_topology.validate_frozen_draw()
+        wrong_clock = plan.model_copy(update={"calendar": RunCalendar(61, 37, 2001, 3)})
+        with pytest.raises(ValueError):
+            wrong_clock.validate_frozen_draw()
+        assert len(calls) == 1  # cached source is not a proof of either enclosing value
+
+        wrong_digest = plan.model_copy(update={"source_fingerprint": "f" * 64})
+        for _ in range(2):
+            with pytest.raises(ValueError, match="source fingerprint changed"):
+                wrong_digest.validate_frozen_draw()
+        assert len(calls) == 3  # failures are not remembered
+
+        # The nested event overrides are mutable even on a frozen outer plan.
+        clone.source.source_event.event_level_overrides["native_announcement_week"]["week"] = 2
+        with pytest.raises(ValueError):
+            clone.validate_frozen_draw()
+        assert len(calls) == 4
+        assert feeders.project_knockout_progress(plan=plan, matches=()) == expected
+        assert len(calls) == 4
+
+    with inspection_inputs():
+        assert feeders.project_knockout_progress(plan=plan, matches=()) == expected
+    assert len(calls) == 5
+    assert feeders.project_knockout_progress(plan=plan, matches=()) == expected
+    assert len(calls) == 6
+
+
+def test_feeder_source_cache_bounds_do_not_skip_validation(monkeypatch):
+    from beta_engine.domain.tournaments.inspection_inputs import (
+        inspection_inputs, verified_feeder_source,
+    )
+
+    calls = []
+
+    def build():
+        calls.append(1)
+        return ("private facts",)
+
+    with inspection_inputs():
+        for i in range(9):
+            assert verified_feeder_source(str(i), "a" * 64, build) == ("private facts",)
+        assert len(calls) == 9
+        verified_feeder_source("0", "a" * 64, build)
+        assert len(calls) == 9
+        verified_feeder_source("8", "a" * 64, build)
+        assert len(calls) == 10
+    with inspection_inputs():
+        oversized = "x" * (1024 * 1024 + 1)
+        for _ in range(2):
+            verified_feeder_source(oversized, "a" * 64, build)
+        assert len(calls) == 12
+

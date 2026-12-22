@@ -1,0 +1,67 @@
+name: Gen2 typed cross-week positions ABBA
+on:
+  push:
+    branches:
+      - work/gen2-typed-cross-week-positions-20261222
+    paths:
+      - .github/workflows/gen2-typed-cross-week-positions-20261222.yml
+permissions:
+  contents: read
+jobs:
+  compare:
+    name: 1040 FAX early S1 exact parity on one runner ABBA
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONPATH: src:.
+      SQUASH_GEN2_CPP_CANONICAL: "on"
+      SQUASH_GEN2_MAX_READERS: "1"
+      SQUASH_GEN2_SLOT_WORKERS: "1"
+      BETA_ENGINE_MATCH_WORKERS: "0"
+      SQUASH_GEN2_SERIAL_RESULT_BYTES: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e7063b7888a055def4cd95d6a9fce2ad044d6241
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a3d7bce615f2b0e19da1e30baa57224218106fd1
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065b
+        with:
+          python-version: "3.12"
+      - name: Pinned dependencies and both native writers
+        run: |
+          python -m pip install -r candidate/.github/requirements/fast-ci-linux.lock.txt
+          for checkout in baseline candidate; do
+            (cd "$checkout" && python tools/build_gen2_canonical.py && python tools/build_gen2_canonical.py --check)
+          done
+      - name: Exact schedule wire and cross-week real native regression contracts
+        working-directory: candidate
+        run: |
+          python -m pytest -q -o addopts= tests/domain/test_knockout_run_schedule.py tests/domain/test_native_canonical_knockout_contracts.py tests/api/test_gen2_native_portfolio_explicit_schedule.py tests/api/test_gen2_native_portfolio_cross_week.py --junitxml="$RUNNER_TEMP/round-focused.xml"
+          python - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          cases=list(ET.parse(Path(os.environ["RUNNER_TEMP"]) / "round-focused.xml").getroot().iter("testcase"))
+          assert len(cases)>=20 and all(not any(c.find(t) is not None for t in ("skipped","failure","error")) for c in cases)
+          PY
+      - name: Early FAX ABBA exact all-command and Saved parity and round decode counts
+        run: |
+          python candidate/tools/measure_gen2_typed_round_positions_20261222.py \
+            --base baseline --candidate candidate \
+            --base-sha e7063b7888a055def4cd95d6a9fce2ad044d6241 \
+            --candidate-sha a3d7bce615f2b0e19da1e30baa57224218106fd1 --order ABBA --output "$RUNNER_TEMP/typed-rounds-abba.json"
+      - name: Upload numeric aggregate evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-typed-rounds-abba
+          path: ${{ runner.temp }}/typed-rounds-abba.json
+          if-no-files-found: warn
+          retention-days: 7

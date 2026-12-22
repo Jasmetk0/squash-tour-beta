@@ -132,6 +132,12 @@ The private 2000–2026 ledger has reached 150 focused research blocks. The inhe
 
 Proposed checks distinguish lower-circuit entry eligibility, the entry route actually used, and progression from qualifying. Keep gross ranking awards, expiry, reserve results and separately counted slots distinct. Version the team competition's match obligations and administrative standings score separately from actual play. Olympic quota provenance and reallocation are independent of athlete ranking and seeding. No production code, generated views, transfers, or rights status changed.
 
+## Follow-up checkpoint: 160 source-checked topic blocks
+
+The private 2000–2026 ledger has reached 160 focused research blocks. The inherited modern edition inventory and first-pass scope are unchanged. Reviewed topics do not establish full season coverage, nominal closure, playability, or cleared release rights.
+
+Proposed checks distinguish qualifying sign-in from admission and exemption, as well as an individual's ranking from a pair's season standings. Preserve original team draws, permitted substitutions, and observed match participation separately. Version deciding-set format and score units by edition and discipline, and keep a match tie-break separate from a tie-break reached after a set of games. No production code, generated views, transfers, or rights status changed.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

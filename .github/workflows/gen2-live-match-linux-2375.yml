@@ -1,0 +1,133 @@
+name: Gen2 live match Linux paired proof
+on:
+  push:
+    branches:
+      - verify/gen2-live-match-2375-linux
+    paths:
+      - .github/workflows/gen2-live-match-linux-2375.yml
+      - tools/live_match_2370.py
+      - tests/tools/test_live_match_2370.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired:
+    name: Linux startup recovery and same-runner early FAX A-B-B-A
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONPATH: src:.
+      PYTHONHASHSEED: "0"
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      SQUASH_GEN2_CPP_CANONICAL: "on"
+      SQUASH_GEN2_MAX_READERS: "1"
+      SQUASH_GEN2_SLOT_WORKERS: "1"
+      BETA_ENGINE_MATCH_WORKERS: "0"
+      SQUASH_GEN2_SERIAL_RESULT_BYTES: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065b
+        with:
+          python-version: "3.12"
+      - name: Pinned Linux runtime and native writer
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          # Tool-only process-tree accounting; not an application dependency.
+          python -m pip install --only-binary=:all: --no-deps psutil==7.2.2
+          python tools/build_gen2_canonical.py
+          python tools/build_gen2_canonical.py --check
+          mkdir -p "$RUNNER_TEMP/live-match-aggregate"
+          python - <<'PY'
+          import json, os, platform, sqlite3, zlib
+          from importlib.metadata import version
+          from pathlib import Path
+          versions = {name: version(name) for name in ("pydantic", "pydantic-core", "psutil", "pytest")}
+          versions.update(python=platform.python_version(), sqlite=sqlite3.sqlite_version,
+                          zlib=zlib.ZLIB_RUNTIME_VERSION, head=os.environ["GITHUB_SHA"])
+          path = Path(os.environ["RUNNER_TEMP"]) / "live-match-aggregate" / "environment.json"
+          path.write_text(json.dumps(versions, indent=2))
+          print(json.dumps(versions))
+          PY
+      - name: Prove all 19 protocol and startup regression cases execute
+        run: |
+          GITHUB_EVENT_NAME=workflow_dispatch python -m pytest -q -o addopts= tests/tools/test_live_match_2370.py --junitxml="$RUNNER_TEMP/live-match-focused.xml"
+          python - <<'PY'
+          import json, os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          cases = list(ET.parse(root / "live-match-focused.xml").getroot().iter("testcase"))
+          summary = dict(collected=len(cases), failures=sum(c.find("failure") is not None for c in cases),
+                         errors=sum(c.find("error") is not None for c in cases),
+                         skipped=sum(c.find("skipped") is not None for c in cases))
+          (root / "live-match-aggregate" / "focused.json").write_text(json.dumps(summary, indent=2))
+          assert len(cases) == 19 and not any(summary[k] for k in ("failures", "errors", "skipped")), summary
+          print(summary)
+          PY
+      - name: Same allocation, four independent early careers; gate after first pair
+        run: |
+          export TMPDIR="$RUNNER_TEMP"
+          python - <<'PY'
+          import json, os, re, statistics, subprocess, sys
+          from pathlib import Path
+          from tools.early_2370 import compare
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          aggregate = root / "live-match-aggregate"
+          rows = []
+          # Historical digests are context only. Dependencies/environment differ.
+          historical_linux = "e41f7c9582e66452d39fdf3119c758ddbca7ef6aa1c3f917572fa59283589e53"
+          historical_windows = "acbc5773b5394a72c738bcb8400759540eef17310de26386b1418cc20c014bba"
+          for label, mode in (("A1", 1), ("B1", 4), ("B2", 4), ("A2", 1)):
+              print(f"Starting {label} on the same runner (workers={mode})", flush=True)
+              log = root / f"private-{label}.log"
+              err = root / f"private-{label}.err"
+              with log.open("w") as out, err.open("w") as stderr:
+                  process = subprocess.run([sys.executable, "-m", "tools.early_2370", str(mode)],
+                                           stdout=out, stderr=stderr, timeout=1800)
+              if process.returncode:
+                  # Exception type only, never raw career/command evidence or private logs.
+                  types = re.findall(r"^([A-Za-z_][A-Za-z0-9_.]*(?:Error|Exception)):", err.read_text(errors="replace"), re.MULTILINE)
+                  raise SystemExit(f"{label} exited {process.returncode}; exception type: {types[-1] if types else 'unknown'}")
+              row = json.loads(log.read_text().splitlines()[-1])
+              if row["head"] != os.environ["GITHUB_SHA"] or row["metrics"]["mode"] != mode:
+                  raise RuntimeError("Unexpected measured revision or mode")
+              rows.append(row)
+              with (aggregate / "legs.jsonl").open("a") as out:
+                  out.write(json.dumps(row) + "\n")
+              metrics = row["metrics"]
+              print(json.dumps({"leg": label, "wall_s": metrics["wall"],
+                                "slot_s": metrics["slot_wall"], "active": metrics["active"],
+                                "sampled_tree_rss_mib": metrics["rss"] / 2**20,
+                                "reference_digest": row["reference"], "command_digest": row["digest"]}), flush=True)
+              if any(row[key] != rows[0][key] for key in ("head", "digest", "reference")):
+                  raise RuntimeError(f"Exact same-Linux identity diverged at {label}; remaining legs stopped")
+          calibration = compare(rows)
+          a, b = [rows[0], rows[3]], [rows[1], rows[2]]
+          metrics = {}
+          for key in ("wall", "season1_wall_s", "slot_wall", "slot_execute", "rss", "validated"):
+              av, bv = (statistics.mean(r["metrics"][key] for r in group) for group in (a, b))
+              metrics[key] = {"serial": av, "parallel": bv, "change_pct": (bv/av-1)*100 if av else None}
+          for label, group in (("serial", a), ("parallel", b)):
+              metrics.setdefault("cpu_parent_plus_child_s", {})[label] = statistics.mean(
+                  r["metrics"]["cpu"] + r["metrics"]["child_cpu"] for r in group)
+          summary = {"measured_sha": rows[0]["head"], "scope": "1040 players, S0 + S1 through ordinal 66; not full season",
+                     "exact_same_linux_identity": True, "reference_digest": rows[0]["reference"],
+                     "matches_historical_linux_digest": rows[0]["reference"] == historical_linux,
+                     "matches_historical_windows_digest": rows[0]["reference"] == historical_windows,
+                     "calibration": calibration, "comparison": metrics,
+                     "interpretation": "Cross-platform mismatch does not identify a cause. Drift flags limit timing claims."}
+          (aggregate / "summary.json").write_text(json.dumps(summary, indent=2))
+          print(json.dumps(summary, sort_keys=True))
+          PY
+      - name: Publish only safe aggregate evidence (including completed legs on failure)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-live-match-linux-2375
+          path: ${{ runner.temp }}/live-match-aggregate/
+          if-no-files-found: warn
+          retention-days: 7

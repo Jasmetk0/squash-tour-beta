@@ -994,13 +994,16 @@ class L5Runtime(L2Runtime):
         if captured.get("health"):
             change[HEALTH_KEY] = {"states": tuple(captured["health"])}
         if command.action not in {"next-slot", "next-match"}:
+            # _accept marks these values as seen. The journal can still refuse the
+            # step, and its repetition must find the same change again.
+            seen = captured["mirror"] = {}
             for name, value in self._mirror_memo.capture(self.mirror).items():
                 if self._mirror_seen.get(name) is value:
                     continue  # the same rows as at the last capture: nothing to encode or compare
                 text = u_text(value)
                 if self.comp_texts.get(name) != text:
                     change[name] = {"text": text}
-                self._mirror_seen[name] = value
+                seen[name] = value
         return change
 
     def _accept(self, tour, captured, change):
@@ -1016,6 +1019,7 @@ class L5Runtime(L2Runtime):
             if "text" in value:
                 self.comp_texts[name] = value["text"]
                 self.payload["content"][name] = json.loads(value["text"])
+        self._mirror_seen.update(captured.get("mirror", {}))
         with self._timed("validate"), self._step_scope():
             tour = self._validate_tour(tour)
             self._validated = _tour_elements(tour)

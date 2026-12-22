@@ -1361,6 +1361,11 @@ class L5Runtime(L2Runtime):
         if command.action in {"next-slot", "next-match"}:
             with inspection_inputs(match_guard_budget=0):
                 return super().preview(command)
+        if command.action == "confirm-result":
+            # Use the same exact, bounded terminal-match proof during an
+            # independent result confirmation; no cross-command reuse.
+            with inspection_inputs(match_guard_budget=64 * 1024 * 1024):
+                return super().preview(command)
         return super().preview(command)
 
     def execute(self, request_json, *, journal=True):
@@ -1401,7 +1406,8 @@ class L5Runtime(L2Runtime):
         if isinstance(request_json, CalendarTourCommit):
             action = request_json.command.action
         inputs = (inspection_inputs(match_guard_budget=64 * 1024 * 1024)
-                  if action in ("next-slot", "next-match") else contextlib.nullcontext())
+                  if action in ("next-slot", "next-match", "confirm-result")
+                  else contextlib.nullcontext())
         with _STEP_LOCK, inputs:
             previous, self._slot_encoding = self._slot_encoding, None
             try:

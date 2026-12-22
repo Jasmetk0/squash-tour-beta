@@ -15,6 +15,18 @@ export const browserRoutes = [
     lazy: async () => ({ Component: (await import('./pages/gen2/ManagedViewerEntries')).ManagedViewerEntryPage }),
   },
   {
+    id: 'managed-admin-catalog',
+    path: '/admin/gen2',
+    HydrateFallback: EmptyWhileLoading,
+    lazy: async () => ({ Component: (await import('./pages/gen2/ManagedGen2Pages')).NativeAdminCatalogRoute }),
+  },
+  {
+    id: 'managed-admin-career',
+    path: '/admin/gen2/:nativeRunId/:nativeBranchId',
+    HydrateFallback: EmptyWhileLoading,
+    lazy: async () => ({ Component: (await import('./pages/gen2/ManagedGen2Pages')).NativeAdminCareerRoute }),
+  },
+  {
     id: 'stock-app',
     path: '*',
     HydrateFallback: EmptyWhileLoading,

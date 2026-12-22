@@ -19,14 +19,13 @@ jobs:
       PYTHONPATH: 'src:.'
       NIGHT_SHARDS: '12'
       NIGHT_SHARD: ${{ matrix.shard }}
-      NIGHT_MANIFEST: ${{ runner.temp }}/partition.json
       PYTHONHASHSEED: '0'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
           fetch-depth: 1
-          ref: ae7f73098186bfb709db4db2ce9c1b5c27e51ef3
+          ref: a385b1a54e88f0118bbf202a765fdbd3f0fb5d13
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.11.16'
@@ -36,8 +35,8 @@ jobs:
           python -m pip check
       - name: Run every non-long-season contract through a disjoint file partition
         run: |
-          git fetch --depth=1 origin ${{ github.sha }}
-          git show ${{ github.sha }}:tools/diagnostics/overnight_test_partition_20261222.py > "$RUNNER_TEMP/night_partition.py"
+          cp tools/diagnostics/overnight_test_partition_20261222.py "$RUNNER_TEMP/night_partition.py"
+          export NIGHT_MANIFEST="$RUNNER_TEMP/partition.json"
           test -s "$RUNNER_TEMP/night_partition.py"
           unset GITHUB_EVENT_NAME
           PYTHONPATH="$RUNNER_TEMP:src:." python -m pytest -p night_partition -o addopts= -q --tb=short -ra --durations=20 tests --junitxml="$RUNNER_TEMP/regression.xml"
@@ -58,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ae7f73098186bfb709db4db2ce9c1b5c27e51ef3
+          ref: a385b1a54e88f0118bbf202a765fdbd3f0fb5d13
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -83,7 +82,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
-          ref: ae7f73098186bfb709db4db2ce9c1b5c27e51ef3
+          ref: a385b1a54e88f0118bbf202a765fdbd3f0fb5d13
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.11.16'
@@ -126,7 +125,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
-          ref: ae7f73098186bfb709db4db2ce9c1b5c27e51ef3
+          ref: a385b1a54e88f0118bbf202a765fdbd3f0fb5d13
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12.10'

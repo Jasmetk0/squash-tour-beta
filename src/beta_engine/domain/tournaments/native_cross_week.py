@@ -1,10 +1,8 @@
 """Consume cross-week Q/Main records from the existing frozen GlobalSlot ledger."""
 
-import json
-
 from beta_engine.domain.replay_scope import identity_values
 from beta_engine.domain.tournaments.configured_qmain import CROSS_BINDING_SCHEMA
-from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRoundPosition, plan_knockout_run_matches
+from beta_engine.domain.tournaments.knockout_run_schedule import knockout_run_match_positions
 
 
 def is_cross_week(authority):
@@ -14,10 +12,8 @@ def is_cross_week(authority):
 def expected_positions(binding, draw):
     """Reuse the reviewed canonical node IDs and explicit round positions."""
     return identity_values(
-        "native_cross_week_positions", (binding, draw), lambda: {
-            row["match_id"]: KnockoutRoundPosition.model_validate_json(json.dumps(row["position"]))
-            for row in plan_knockout_run_matches(draw=draw, schedule=binding.schedule)["matches"]
-        },
+        "native_cross_week_positions", (binding, draw),
+        lambda: knockout_run_match_positions(draw=draw, schedule=binding.schedule),
     )
 
 

@@ -769,10 +769,15 @@ class L5Runtime(L2Runtime):
             text = self._slot_encoding.compose(self, obj)
             if text is not None:
                 return text
-        if type(obj) is CalendarNativeSportingWeek and self._native_writer is None:
+        if type(obj) is CalendarNativeSportingWeek and (
+            self._native_writer is None
+            or os.environ.get("SQUASH_GEN2_CPP_WEEK_COMPOSITION") == "1"
+        ):
             # One live transition carries four copies/variants of the 57-attribute
             # roster. Reuse its exact canonical record encoding within the step,
             # as native replay already does; no saved bytes or validation change.
+            # The opt-in experiment also composes the week with the existing
+            # scoped compiled writer enabled. Its default full-dump path stays.
             return model_bytes(obj).decode("utf-8")
         return u_text(obj.model_dump(mode="json"))
 

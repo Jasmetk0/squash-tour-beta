@@ -1,6 +1,6 @@
 """Shared Next Slot / Next Match preparation and transactional write adapter."""
 
-from types import SimpleNamespace
+from typing import NamedTuple
 
 from beta_engine.domain.tournaments.calendar_global_slots import (
     GlobalCompetitionCheckpoint,
@@ -14,6 +14,15 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 from beta_engine.domain.tournaments.calendar_group_withdrawals import (
     NativeGroupWalkover, group_resolved_matches, group_withdrawals, pending_group_walkovers,
 )
+
+
+class _AbsentProspectSource(NamedTuple):
+    """The immutable in-memory absence; never a persisted source snapshot."""
+
+    records: tuple = ()
+
+
+_NO_PROSPECT_SOURCE = _AbsentProspectSource()
 
 
 def slot_inspection(state, checkpoint):
@@ -178,7 +187,7 @@ def prepare_global_slot(
     source = (
         source.for_week(cp.week.ordinal)
         if source is not None
-        else SimpleNamespace(records=())
+        else _NO_PROSPECT_SOURCE
     )
     slot = freeze_slot(
         state,

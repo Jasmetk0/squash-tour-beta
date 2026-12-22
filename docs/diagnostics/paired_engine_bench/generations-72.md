@@ -1,84 +1,81 @@
-# Paired engine benchmark: comparable_prefix
+# Paired engine benchmark: comparable
 
-72 players, 16 signed births, season 0 weeks 3–4, order ABCCBA.
+72 players, 16 signed births, season 0 weeks 3–5, order ABBA.
 
-Common work per leg: 2 weeks, 3 matches, 157 rallies, 10 commands, 8 Saves.
+Common work per leg: 3 weeks, 6 matches, 277 rallies, 18 commands, 14 Saves.
 
 Host: Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 logical CPUs, 16227 MiB RAM, Windows-10-10.0.19045-SP0, Python 3.12.10, SQLite 3.49.1.
 
 **Warnings:**
 
-- incomplete legs, compared only up to the last common week: leg 6 (A): host_memory_reserve
-- CPU probes drifted by 138%
+- CPU probes drifted by 10%
 
 | Version | Engine | Transport | Commit | Settings |
 | --- | ---: | ---: | ---: | ---: |
 | A | gen1 | direct | `c1d3b8964c51` | defaults |
-| B | gen1 | direct | `fa4cd02dc522` | defaults |
-| C | gen2 | direct | `fa4cd02dc522` | defaults |
+| B | gen2 | direct | `fa4cd02dc522` | defaults |
 
 Median of the legs, with their range in brackets.
 
-| Metric | A | B | C |
-| --- | ---: | ---: | ---: |
-| Preview + Execute + Save (s) | 37.53 (34.91–40.15) | 34.98 (33.62–36.34) | 1.32 (1.24–1.41) |
-| Inspect (s) | 13.64 (12.61–14.67) | 13.24 (12.56–13.93) | 0.56 (0.54–0.58) |
-| All operations (s) | 51.17 (47.52–54.82) | 48.22 (46.18–50.26) | 1.88 (1.77–1.99) |
-| Engine CPU (s) | 37.23 (34.70–39.75) | 34.95 (33.61–36.28) | 1.29 (1.19–1.39) |
-| Matches per minute | 3.5 (3.3–3.8) | 3.7 (3.6–3.9) | 95.9 (90.3–101.5) |
-| Weeks per minute | 2.36 (2.19–2.53) | 2.49 (2.39–2.60) | 63.93 (60.19–67.67) |
-| Saves per minute | 9.4 (8.8–10.1) | 10.0 (9.5–10.4) | 255.7 (240.8–270.7) |
-| Peak RSS (MiB) | 497 | 472 (472–472) | 228 (228–229) |
-| Database growth (MiB) | – | – | – |
-| Bytes written (MiB) | 35 | 35 | 1 |
-| First open + Inspect, not counted (s) | 10.05 (8.78–11.31) | 9.13 (8.64–9.63) | 4.90 (4.77–5.03) |
-| Cold reopen + Inspect, not counted (s) | – | – | – |
+| Metric | A | B |
+| --- | ---: | ---: |
+| Preview + Execute + Save (s) | 76.20 (76.02–76.37) | 1.97 (1.97–1.97) |
+| Inspect (s) | 28.66 (28.62–28.71) | 0.86 (0.85–0.87) |
+| All operations (s) | 104.86 (104.64–105.07) | 2.83 (2.82–2.84) |
+| Engine CPU (s) | 76.05 (75.84–76.27) | 1.91 (1.89–1.94) |
+| Matches per minute | 3.4 (3.4–3.4) | 127.1 (126.6–127.6) |
+| Weeks per minute | 1.72 (1.71–1.72) | 63.54 (63.31–63.78) |
+| Saves per minute | 8.0 (8.0–8.0) | 296.5 (295.4–297.6) |
+| Peak RSS (MiB) | 640 (639–640) | 229 (228–229) |
+| Database growth (MiB) | 18.5 | 1.0 |
+| Bytes written (MiB) | 83 | 2 (2–2) |
+| First open + Inspect, not counted (s) | 9.03 (8.98–9.08) | 4.34 (4.33–4.36) |
+| Cold reopen + Inspect, not counted (s) | 13.69 (13.60–13.78) | 4.86 (4.80–4.91) |
 
-| Operation total (s) | Count | A | B | C |
-| --- | ---: | ---: | ---: | ---: |
-| Preview | 10 | 6.43 (5.86–6.99) | 6.31 (6.00–6.63) | 0.19 (0.17–0.21) |
-| Execute | 10 | 16.85 (15.69–18.01) | 15.59 (15.02–16.15) | 1.00 (0.93–1.07) |
-| Save | 8 | 14.25 (13.36–15.15) | 13.08 (12.60–13.56) | 0.13 (0.13–0.13) |
-| Inspect | 18 | 13.64 (12.61–14.67) | 13.24 (12.56–13.93) | 0.56 (0.54–0.58) |
-
-| Engine time by command (s) | A | B | C |
+| Operation total (s) | Count | A | B |
 | --- | ---: | ---: | ---: |
-| create-edition | 6.23 (5.44–7.02) | 5.81 (5.50–6.12) | 0.06 (0.05–0.06) |
-| transition | 9.36 (8.67–10.04) | 8.19 (7.83–8.54) | 0.37 (0.35–0.39) |
-| submit | 1.51 (1.43–1.60) | 1.46 (1.44–1.48) | 0.02 (0.02–0.02) |
-| approve | 1.87 (1.62–2.12) | 1.69 (1.66–1.73) | 0.01 (0.01–0.01) |
-| draw | 3.22 (3.13–3.32) | 3.26 (2.99–3.52) | 0.02 (0.02–0.02) |
-| next-slot | 10.71 (10.38–11.04) | 10.20 (9.97–10.42) | 0.83 (0.77–0.89) |
-| confirm-result | 4.62 (4.23–5.01) | 4.38 (4.19–4.57) | 0.02 (0.02–0.02) |
+| Preview | 18 | 13.23 (13.08–13.38) | 0.25 (0.25–0.25) |
+| Execute | 18 | 34.33 (34.18–34.49) | 1.50 (1.50–1.51) |
+| Save | 14 | 28.63 (28.51–28.76) | 0.22 (0.22–0.22) |
+| Inspect | 32 | 28.66 (28.62–28.71) | 0.86 (0.85–0.87) |
 
-| Engine time by week (s) | A | B | C |
-| --- | ---: | ---: | ---: |
-| W3 | 6.80 (5.89–7.70) | 5.99 (5.77–6.21) | 0.23 (0.22–0.25) |
-| W4 | 30.73 (29.02–32.44) | 28.99 (27.85–30.13) | 1.09 (1.02–1.16) |
+| Engine time by command (s) | A | B |
+| --- | ---: | ---: |
+| create-edition | 10.02 (9.97–10.06) | 0.06 (0.06–0.06) |
+| transition | 16.28 (16.16–16.40) | 0.48 (0.48–0.48) |
+| submit | 3.62 (3.60–3.63) | 0.04 (0.04–0.04) |
+| approve | 4.29 (4.21–4.37) | 0.01 |
+| draw | 8.18 (8.18–8.18) | 0.03 (0.03–0.03) |
+| next-slot | 23.77 (23.76–23.77) | 1.31 (1.31–1.32) |
+| confirm-result | 10.05 (9.90–10.19) | 0.03 (0.03–0.03) |
+
+| Engine time by week (s) | A | B |
+| --- | ---: | ---: |
+| W3 | 5.87 (5.86–5.88) | 0.20 (0.20–0.20) |
+| W4 | 28.73 (28.51–28.95) | 0.96 (0.95–0.96) |
+| W5 | 41.60 (41.54–41.65) | 0.81 (0.81–0.81) |
 
 How many times lower the cost is than in the first version. The range pairs the least
 and the most favourable legs. *Proven* needs repeated, non-overlapping legs and, for times,
 an effect beyond host drift.
 
-| Cost | A / B | A / C |
-| --- | ---: | ---: |
-| Preview + Execute + Save | 1.07× (0.96–1.19), indicative | 28.35× (24.76–32.44), proven |
-| Preview | 1.02× (0.88–1.17), indicative | 33.84× (28.27–40.54), proven |
-| Execute | 1.08× (0.97–1.20), indicative | 16.85× (14.69–19.33), proven |
-| Save | 1.09× (0.99–1.20), indicative | 106.46× (99.55–113.39), proven |
-| Inspect | 1.03× (0.91–1.17), indicative | 24.37× (21.61–27.38), proven |
-| All operations | 1.06× (0.95–1.19), indicative | 27.17× (23.84–30.91), proven |
-| Engine CPU | 1.07× (0.96–1.18), indicative | 28.88× (24.96–33.47), proven |
-| Peak RSS | 1.05× (1.05–1.05), proven | 2.18× (2.17–2.18), proven |
-| Database growth | – | – |
-| Bytes written | 1.00× (1.00–1.00), indicative | 34.27× (34.27–34.27), proven |
-| Cold reopen | – | – |
+| Cost | A / B |
+| --- | ---: |
+| Preview + Execute + Save | 38.64× (38.50–38.79), proven |
+| Preview | 53.39× (52.77–54.02), proven |
+| Execute | 22.81× (22.67–22.96), proven |
+| Save | 130.79× (130.00–131.58), proven |
+| Inspect | 33.29× (32.95–33.63), proven |
+| All operations | 37.02× (36.80–37.23), proven |
+| Engine CPU | 39.73× (39.15–40.34), proven |
+| Peak RSS | 2.80× (2.79–2.80), proven |
+| Database growth | 17.81× (17.81–17.81), proven |
+| Bytes written | 45.89× (45.89–45.89), proven |
+| Cold reopen | 2.82× (2.77–2.87), proven |
 
 | Leg | Status | Engine (s) | Peak RSS (MiB) | CPU probe before / after (ms) | Other programs (cores) | Cold reopen | History check |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 A | complete | 34.91 | 497 | 169 / 176 | – | exact | authenticated Saved lineage read |
-| 2 B | complete | 33.62 | 472 | 141 / 168 | – | exact | authenticated Saved lineage read |
-| 3 C | complete | 1.41 | 228 | 140 / 150 | – | exact | full command replay from the migration root |
-| 4 C | complete | 1.24 | 229 | 142 / 151 | – | exact | – |
-| 5 B | complete | 36.34 | 472 | 156 / 333 | – | exact | – |
-| 6 A | host_memory_reserve | 40.15 | 497 | 146 / 190 | – | exact | – |
+| 1 A | complete | 76.02 | 639 | 141 / 149 | 0.3 | exact | authenticated Saved lineage read |
+| 2 B | complete | 1.97 | 229 | 138 / 135 | 0.3 | exact | full command replay from the migration root |
+| 3 B | complete | 1.97 | 228 | 140 / 141 | 0.2 | exact | – |
+| 4 A | complete | 76.37 | 640 | 138 / 138 | 0.3 | exact | – |

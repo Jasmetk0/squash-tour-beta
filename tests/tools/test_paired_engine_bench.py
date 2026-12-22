@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 import json
 import os
 from pathlib import Path
@@ -12,6 +11,8 @@ import sys
 import pytest
 
 from tools.paired_engine_bench import history, host, report, runner, workload as plan
+
+pytestmark = pytest.mark.pr_critical
 
 FROZEN_SCHEDULE = "a69be5d40b1a7f9abb7aa7c78d4ee89d730edd56d1a7262d3b0c4e3b1bac303a"
 HOST = {"os": "TestOS", "machine": "x", "cpu_model": "CPU", "logical_cpus": 4, "total_memory_mib": 8000,
@@ -437,6 +438,14 @@ def test_a_leg_stops_only_after_a_certified_save(worker, tmp_path):
     assert client.saved and season.saves == 1 and not season.unsaved
     assert client.calls[-2:] == ["save", "inspect"]
     assert not any(r["kind"] == "week" for r in report.read_rows(tmp_path / "rows.jsonl"))
+
+
+@pytest.mark.parametrize("name", ["gen1-month-32", "gen2-progress-72", "generations-72", "giant-1000", "transport-32"])
+def test_published_tables_match_their_measured_data(name):
+    folder = host.ROOT / "docs" / "diagnostics" / "paired_engine_bench"
+    data = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+    assert data["verdict"] == "comparable" and not data["problems"]
+    assert report.markdown(data) == (folder / f"{name}.md").read_text(encoding="utf-8")
 
 
 # ------------------------------------------------------------------ history

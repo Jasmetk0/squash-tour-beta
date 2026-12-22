@@ -3,6 +3,7 @@
 import json
 from itertools import islice
 
+from beta_engine.domain.replay_scope import replay_value_scope
 from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
@@ -409,8 +410,10 @@ def grouped_matches(rt, match_ids, select_model):
     for (_, elements), remaining in groups.items():
         for digest in elements:
             # One synchronous event at a time. Release the temporary graph
-            # before resuming automatic cyclic collection.
-            with paused_cyclic_gc():
+            # before resuming automatic cyclic collection. Inside a command the
+            # step memo would keep every value validated here, so this decode
+            # owns a private memo that ends with the event.
+            with paused_cyclic_gc(), replay_value_scope(fresh=True):
                 for record in _accepted(rt, read(rt.sink, digest), select_model):
                     if record.match_id in remaining:
                         found[record.match_id] = owned(rt, record)

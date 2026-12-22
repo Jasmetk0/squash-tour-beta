@@ -4,7 +4,7 @@ from collections.abc import Callable
 from typing import Literal
 import json
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 from beta_engine.api.deps import (
     ApiRuntime,
@@ -101,7 +101,12 @@ def confirm_entry_timing(run_id: str, branch_id: str, package_id: str, event_id:
         raise HTTPException(409, str(exc)) from exc
 
 
-class PreviewRequest(BaseModel):
+class CalendarDateChoices(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    calendar_weeks: dict[str, StrictInt] = Field(default_factory=dict)
+
+
+class PreviewRequest(CalendarDateChoices):
     model_config = ConfigDict(extra="forbid")
     document: CanonicalPackageDocument
 
@@ -125,6 +130,10 @@ class SourceWorldConfirmRequest(BaseModel):
     expected_preview_fingerprint: str
     conflict_resolutions: dict[str, Literal["keep_run", "use_source"]] = {}
     selected_entities: tuple[str, ...] | None = None
+
+
+class SourceCalendarConfirmRequest(SourceWorldConfirmRequest, CalendarDateChoices):
+    pass
 
 
 @router.get("")
@@ -152,7 +161,8 @@ def preview(
 ):
     try:
         result = service.preview(
-            run_id=run_id, branch_id=branch_id, document=request.document
+            run_id=run_id, branch_id=branch_id, document=request.document,
+            calendar_weeks=request.calendar_weeks,
         )
         return {
             **result.model_dump(mode="json"),
@@ -181,6 +191,7 @@ def confirm(
             expected_preview_fingerprint=request.expected_preview_fingerprint,
             conflict_resolutions=request.conflict_resolutions,
             selected_entities=request.selected_entities,
+            calendar_weeks=request.calendar_weeks,
         )
         return {
             "state": result.state.model_dump(mode="json") if result.state else None,
@@ -812,6 +823,7 @@ def preview_source_calendar(
     run_id: str,
     branch_id: str,
     season_key: str,
+    request: CalendarDateChoices | None = None,
     service: RunPackageService = Depends(get_run_package_service),
     adapter: CalendarPackageRunAdapter = Depends(get_calendar_package_run_adapter),
 ):
@@ -819,7 +831,8 @@ def preview_source_calendar(
         season = season_key.replace("-", "/", 1)
         document = adapter.build_document(season)
         result = service.preview(
-            run_id=run_id, branch_id=branch_id, document=document
+            run_id=run_id, branch_id=branch_id, document=document,
+            calendar_weeks=request.calendar_weeks if request else None,
         )
         return {
             **result.model_dump(mode="json"),
@@ -836,7 +849,7 @@ def confirm_source_calendar(
     run_id: str,
     branch_id: str,
     season_key: str,
-    request: SourceWorldConfirmRequest,
+    request: SourceCalendarConfirmRequest,
     service: RunPackageService = Depends(get_run_package_service),
     adapter: CalendarPackageRunAdapter = Depends(get_calendar_package_run_adapter),
 ):
@@ -854,6 +867,7 @@ def confirm_source_calendar(
             expected_preview_fingerprint=request.expected_preview_fingerprint,
             conflict_resolutions=request.conflict_resolutions,
             selected_entities=request.selected_entities,
+            calendar_weeks=request.calendar_weeks,
         )
         return {
             "state": result.state.model_dump(mode="json") if result.state else None,

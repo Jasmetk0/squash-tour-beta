@@ -10,10 +10,12 @@ import pytest
 from beta_engine.domain.calendar.calendar_import_compatibility import (
     CALENDAR_EVENT_ENTITY_KIND,
     calendar_event_incompatibilities,
+    saved_calendar_incompatibilities,
     validate_calendar_document_for_run_calendar,
     validate_calendar_entity_for_run_calendar,
 )
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.run_packages import (
     CanonicalPackageDocument,
     PackageEntity,
@@ -295,3 +297,25 @@ def test_validate_calendar_document_handles_calendar_and_setup_documents():
         "calendar-2000-2001/probe-w61": ("season_week_out_of_range",),
     }
     assert validate_calendar_document_for_run_calendar(setup_doc, w80) == {}
+
+
+def test_saved_state_reports_only_owned_events_outside_the_run_clock():
+    document = CanonicalPackageDocument(
+        package_type=PackageType.CALENDAR, package_id="calendar-2000-2001", source_version=1,
+        provenance={"adapter": "test"}, explicit_scope=("season_calendar",),
+        entities=tuple(
+            PackageEntity(
+                source_entity_id=f"probe-w{week}", entity_kind="calendar.event.v1",
+                entity_schema_version=1, scope="season_calendar", payload={"season_week": week},
+            )
+            for week in (10, 58)
+        ),
+    )
+    state = snapshot_new_run_packages((document,), "run", "branch")
+    before = state.fingerprint
+    assert saved_calendar_incompatibilities(None, RunCalendar(52, 1, 2000, 2)) == {}
+    assert saved_calendar_incompatibilities(state, RunCalendar(61, 37, 2000, 2)) == {}
+    assert saved_calendar_incompatibilities(state, RunCalendar(52, 1, 2000, 2)) == {
+        "calendar-2000-2001/probe-w58": ("season_week_out_of_range",),
+    }
+    assert state.fingerprint == before

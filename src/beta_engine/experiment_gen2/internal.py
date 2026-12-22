@@ -70,6 +70,7 @@ def migrate(source, target, *, run_id, branch_id, expected_head, saved_draw_even
     from beta_engine.api.deps import build_runtime
     from beta_engine.application.calendar_tour_service import CalendarTourService
     from beta_engine.experiment_gen2.l2 import L2Store, import_run_l2
+    from beta_engine.experiment_gen2.migration_plan import saved_calendar_blockers
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store, migrate_from_l2
 
     source = source.resolve(strict=True)
@@ -104,11 +105,18 @@ def migrate(source, target, *, run_id, branch_id, expected_head, saved_draw_even
         stock = build_runtime(database_url="sqlite:///" + snapshot.as_posix())
         try:
             view = CalendarTourService(stock.repository).inspect(run_id=run_id, branch_id=branch_id)
+            saved = stock.repository.get_branch_saved_revision(revision_id=expected_head)
+            incompatible = saved_calendar_blockers(saved.payload, run_id=run_id, branch_id=branch_id)
         finally:
             # Release pooled handles before importing or deleting the disposable Windows snapshot.
             stock.repository._engine.dispose()
         if not view["saved"] or view["saved_head_revision_id"] != expected_head:
             raise ValueError("Migration requires the exact clean Saved Tour and sporting state")
+        if incompatible:
+            # The source stays untouched. Never carry an unplayable date into a
+            # new store silently, and never clamp, drop or rescale it (Master 6.11).
+            raise ValueError("Migration found Saved Calendar events outside the Run calendar: "
+                             + ", ".join(sorted(incompatible)))
 
         l2, candidate = temp / "import.sqlite", temp / "gen2.sqlite"
         with closing(L2Store(l2, create=True, compress=True)) as store:

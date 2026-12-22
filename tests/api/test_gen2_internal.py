@@ -448,3 +448,63 @@ def test_internal_serial_profile_has_an_explicit_rollback():
         if setting is not None:
             env["SQUASH_GEN2_SERIAL_RESULT_BYTES"] = setting
         assert subprocess.check_output([sys.executable, "-c", script], env=env, text=True).strip() == expected
+
+
+def _import_probe_calendar(repo, tmp_path, case):
+    from uuid import uuid4
+
+    from beta_engine.application.run_package_service import RunPackageService
+    from beta_engine.application.run_working_draft_service import RunWorkingDraftService
+    from tools.release_calendar_import_diagnostic import confirm_request, expected_input_bytes, source_document
+
+    source = tmp_path / "calendar-input.json"
+    source.write_bytes(expected_input_bytes())
+    packages, document, scope = RunPackageService(repo), source_document(source), {"run_id": "run", "branch_id": "branch"}
+    preview = packages.preview(**scope, document=document)
+    review = {**preview.model_dump(mode="json"), "preview_fingerprint": preview.preview_fingerprint}
+    applied = packages.confirm(**scope, document=document, **confirm_request(review, case))
+    RunWorkingDraftService(repo, lambda *_: uuid4().hex).save(**scope, expected_draft_version=applied.draft_version)
+
+
+@pytest.mark.parametrize("case", ["full_unresolved", "exclude_week58"])
+def test_migration_refuses_saved_calendar_event_outside_run_clock(tmp_path, monkeypatch, prepared_slots_w52, case):
+    """A W58 event Saved into W52 before #2295 must not travel into Gen II unnoticed."""
+    from beta_engine.domain.calendar import calendar_import_compatibility
+    from tests.api.test_native_fork_public_continuation import fork
+
+    source, target = tmp_path / "source.sqlite", tmp_path / "gen2.sqlite"
+    copy_database(prepared_slots_w52[0], source)
+    with ApiServer(database_url=f"sqlite:///{source}") as stock:
+        with monkeypatch.context() as before_fix:
+            before_fix.setattr(calendar_import_compatibility, "validate_calendar_entity_for_run_calendar",
+                               lambda entity, calendar: ())
+            _import_probe_calendar(stock.app.state.runtime.repository, tmp_path, case)
+        view = inspect(stock)
+        head = view["saved_head_revision_id"]
+        assert view["saved"]
+        created = fork(stock, head, name="Calendar fork")
+        child = created["branch_id"]
+        nested = fork(stock, created["saved_head_revision_id"], name="Nested fork", branch=child)["branch_id"]
+    original = hashlib.sha256(source.read_bytes()).hexdigest()
+
+    plan = json.loads(subprocess.run(invoke("plan-migration", source, "--run", "run"), check=True,
+                                     text=True, capture_output=True, timeout=120).stdout)
+    branches = {row["branch_id"]: row for row in plan["branches"]}
+    migrated = subprocess.run(invoke("migrate", source, target, "--run", "run", "--branch", "branch",
+                                     "--saved-head", head), text=True, capture_output=True, timeout=120)
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == original
+    if case == "exclude_week58":
+        assert all("incompatible_calendar_events" not in row for row in branches.values())
+        assert branches["branch"]["selected_branch_migration_candidate"]
+        assert migrated.returncode == 0 and target.exists(), migrated.stderr
+        return
+    for owner in ("branch", child, nested):
+        assert branches[owner]["incompatible_calendar_events"] == {
+            "calendar-2000-2001/probe-w58": [
+                "duration_overflows_run_calendar", "end_season_week_out_of_range", "season_week_out_of_range",
+                "start_season_week_out_of_range", "year_week_out_of_range"],
+        }
+        assert "incompatible_saved_calendar_events" in branches[owner]["blockers"]
+        assert not branches[owner]["selected_branch_migration_candidate"]
+    assert migrated.returncode and "calendar-2000-2001/probe-w58" in migrated.stderr
+    assert not target.exists()

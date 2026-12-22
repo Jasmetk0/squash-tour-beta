@@ -46,8 +46,9 @@ def test_slot_guard_limit_is_shared_across_editions_and_never_changes_bytes(extr
 
 
 @pytest.mark.parametrize("typed", [True, False])
-@pytest.mark.parametrize("action", ["next-match", "next-slot", "transition"])
-def test_l5_command_scope_ends_even_on_failure(monkeypatch, typed, action):
+@pytest.mark.parametrize("action", ["next-match", "next-slot", "transition", "season-transition", "confirm-result"])
+@pytest.mark.parametrize("interrupted", [False, True])
+def test_l5_command_scope_ends_even_on_failure(monkeypatch, typed, action, interrupted):
     from beta_engine.application.calendar_tour_contracts import CalendarTourCommand, CalendarTourCommit
     from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
@@ -62,22 +63,36 @@ def test_l5_command_scope_ends_even_on_failure(monkeypatch, typed, action):
     row = FrozenRow(results={"scores": [11, 9]})
     event = FrozenEvent(matches=(row,))
     contexts = []
+    result = object()
 
     def probe(self, value, *, journal=False):
         contexts.append(copy_context())
         first = verified_plan(row, row, lambda _: object())
         second = verified_plan(row, row, lambda _: object())
-        assert (first is second) == (action != "transition")
-        tournament_digest(event)
-        assert bool(match_digest(row)) == (action != "transition" and value is not command)
-        raise RuntimeError("interrupted")
+        assert first is second
+        assert tournament_digest(event) == canonical_hash(event.model_dump(mode="json"))
+        expected = action in {"transition", "season-transition", "confirm-result"} or value is not command
+        assert bool(match_digest(row)) == expected
+        if expected:
+            assert match_digest(row) == canonical_hash(row.model_dump(mode="json"))
+            row.results["scores"].append(1)
+            with pytest.raises(ValueError, match="Match changed"):
+                match_digest(row)
+            row.results["scores"].pop()
+        if interrupted:
+            raise RuntimeError("interrupted")
+        return result
 
     monkeypatch.setattr(L2Runtime, "preview", probe)
     monkeypatch.setattr(L2Runtime, "execute", probe)
-    with pytest.raises(RuntimeError, match="interrupted"):
-        rt.preview(command)
-    with pytest.raises(RuntimeError, match="interrupted"):
-        rt.execute(request if typed else request.model_dump(mode="json"), journal=False)
+    if interrupted:
+        with pytest.raises(RuntimeError, match="interrupted"):
+            rt.preview(command)
+        with pytest.raises(RuntimeError, match="interrupted"):
+            rt.execute(request if typed else request.model_dump(mode="json"), journal=False)
+    else:
+        assert rt.preview(command) is result
+        assert rt.execute(request if typed else request.model_dump(mode="json"), journal=False) is result
     for context in contexts:
         assert context.run(tournament_digest, event) is None
     assert tournament_digest(event) is None

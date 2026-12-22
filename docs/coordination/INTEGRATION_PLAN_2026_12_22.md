@@ -81,7 +81,11 @@ hlavě červené Fast CI, takže se nehodí k samostatnému merge. Zelená řada
 
 ## Pořadí integrace
 
-Pořadí bylo zkoušeno postupným `git merge-tree` od `buuk`. Vlny 1 až 4 projdou bez konfliktu s výjimkou #2299.
+Přesné provedení, akceptační podmínky a návrat zpět popisuje #2383
+(`docs/coordination/INTEGRATION_RUNBOOK_2026_12_22.md`). Tento plán vysvětluje pořadí a zařazení.
+
+Pořadí bylo zkoušeno postupným `git merge-tree` od `buuk`. Vlny 1 až 4 projdou bez konfliktu s výjimkou #2299
+a aktuálně také #2379 po #2381.
 Čistý textový merge neznamená ověřené chování, každá vlna potřebuje vlastní CI.
 
 ### Vlna 0 · Rozhodnutí a příprava
@@ -89,12 +93,13 @@ Pořadí bylo zkoušeno postupným `git merge-tree` od `buuk`. Vlny 1 až 4 proj
 - Radim potvrdí #2360 jako kandidáta. Větev se zmrazí, nové optimalizace do ní nepatří.
 - V popisu #2295 nahradit „Fixes #2107“ za „Part of #2107“. PR míří přímo na výchozí větev, takže by jeho začlenění
   issue předčasně zavřelo.
-- Pravidla pro `buuk` vyžadují PR, ale žádnou povinnou kontrolu. Doporučuji přidat Fast CI Final jako povinnou.
+- Pravidla pro `buuk` vyžadují PR, ale žádnou povinnou kontrolu. Fast CI Final doporučuji přidat jako povinnou až po
+  vlně 1, protože dnešní `buuk` tuto úlohu nemá.
 
 ### Vlna 1 · Kandidát
 
 1. Jedno PR s hlavou přesně `fb734d9d` proti `buuk`.
-2. Přepnout na Ready. Doběhnou frontend a zbylé browserové scénáře; široká nativní akceptace už výsledky má.
+2. Přepnout na Ready. Doběhnou frontend, prohlížečové scénáře a další workflow vyjmenovaná v #2383.
 3. Po Radimově souhlasu merge commit.
 4. Samostatným PR odstranit čtyři jednorázová workflow, která přijdou s kandidátem: `gen2-absent-slot-source`,
    `gen2-four-full`, `gen2-managed-native-entry` a `gen2-native-early-three` (všechna s koncovkou `-20261222.yml`).

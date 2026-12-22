@@ -12,9 +12,13 @@ from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.experiment_gen2 import shared_field_sets as sharing
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
-native = pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
-if not hasattr(native, "share_field_sets"):
-    pytest.skip("The extension was built without share_field_sets", allow_module_level=True)
+try:
+    from beta_engine.experiment_gen2 import _g2_canonical as native
+except ImportError:
+    native = None
+
+# A module-level skip would precede the selection record of the CI telemetry.
+pytestmark = pytest.mark.skipif(not hasattr(native, "share_field_sets"), reason="Compiled extension is not built")
 
 
 class Leaf(BaseModel):

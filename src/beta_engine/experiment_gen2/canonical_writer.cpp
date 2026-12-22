@@ -3,13 +3,13 @@
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
 #include "canonical_fields.hpp"
-#include "shared_field_sets.hpp"
 #include <charconv>
 #include <cmath>
 #include <cstring>
 #include <memory>
 #include <string>
 #include <vector>
+#include "shared_field_sets.hpp"
 
 namespace {
 using gen2_json::Layout;

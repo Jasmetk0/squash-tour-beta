@@ -1,6 +1,7 @@
 """Authenticated lookups in the current L5 prefix. No cross-command model state."""
 
 import json
+from contextlib import contextmanager
 from itertools import islice
 
 from beta_engine.experiment_gen2.l5store import digest_text
@@ -226,8 +227,28 @@ def _position(rt):
             bool(rt.pending), bool(rt.sink.pending))
 
 
+@contextmanager
+def _own_memos():
+    """End the memos of a decode inside a command together with that decode.
+
+    The memos of the enclosing step would keep every value validated here, so
+    a command that reads many archived events held all of them until its end.
+    """
+    from beta_engine.domain.replay_scope import active_memo
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        global_replay_projection_scope,
+    )
+
+    if active_memo() is None:
+        yield
+        return
+    with global_replay_projection_scope(fresh=True):
+        yield
+
+
 def _accepted(rt, text, select_model):
-    event = decode_event(text, select_model)
+    with _own_memos():
+        event = decode_event(text, select_model)
     owned(rt, getattr(event, "advance", event))
     return getattr(event, "accepted", ()) or ()
 
@@ -391,9 +412,6 @@ def grouped_matches(rt, match_ids, select_model):
     checked against the authenticated directory and each read event is strictly
     decoded and owner-checked. No cached evidence survives this call.
     """
-    from beta_engine.domain.tournaments.calendar_global_slots import (
-        global_replay_projection_scope,
-    )
     from beta_engine.experiment_gen2.ledger import G2ConflictError
 
     ids = () if isinstance(match_ids, (str, bytes)) else tuple(islice(match_ids, 65))
@@ -432,10 +450,8 @@ def grouped_matches(rt, match_ids, select_model):
     for (_, elements), remaining in groups.items():
         for digest in elements:
             # One synchronous event at a time. Release the temporary graph
-            # before resuming automatic cyclic collection. Inside a command the
-            # step memos would keep every value validated here, so this decode
-            # owns private memos that end with the event.
-            with paused_cyclic_gc(), global_replay_projection_scope(fresh=True):
+            # before resuming automatic cyclic collection.
+            with paused_cyclic_gc():
                 for record in _accepted(rt, read(rt.sink, digest), select_model):
                     if record.match_id in remaining:
                         found[record.match_id] = owned(rt, record)

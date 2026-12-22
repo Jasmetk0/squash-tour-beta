@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -32,6 +33,9 @@ COMPOSED_SHA = "a4cae999511f01577e8744ba124cbdb0f4e65ce2"
 MAX_RSS_MB = 8192
 EXPECTED_COMMANDS = 634
 EXPECTED_MATCHES = 5258
+WEEK_COUNT_FIELDS = ("entries", "draws", "slots", "matches", "confirmed", "finals_admissions",
+                     "finals_draws", "finals_matches", "finals_confirmed")
+WEEK_TIME_FIELDS = ("wall_s", "entry_s", "draw_s", "slot_s", "confirm_s", "transition_s")
 
 
 def child(output):
@@ -98,6 +102,11 @@ def child(output):
         supplemental.update(season0_preseason_wall_s=report["totals"]["season0_preseason_wall_s"],
                             s0_transition_s=sum(w["transition_s"] for w in report["weeks"] if w["season"] == 0),
                             process_peak_rss_mb=peak_rss_kib()/1024)
+        # Only the allowlisted aggregate fields leave the generated career.
+        supplemental["weeks"] = [
+            {k: row[k] for k in ("ordinal", "season", "week", *WEEK_COUNT_FIELDS, *WEEK_TIME_FIELDS)}
+            for row in report["weeks"]
+        ]
         return report
 
     with patch.object(bench, "_exec_and_save", measured), \
@@ -120,6 +129,7 @@ def child(output):
         raise RuntimeError("Unexpected full-season Saved coverage")
     if supplemental["process_peak_rss_mb"] > MAX_RSS_MB:
         raise RuntimeError("Full-season process peak memory guard breached")
+    result["weeks"] = supplemental.pop("weeks")
     metrics.update(supplemental, transition_diagnostics=dict(by_phase),
                    candidate_enabled=enabled[0], peak_retained=peak_retained)
     output.write_text(json.dumps(result), encoding="utf-8")
@@ -199,6 +209,64 @@ def verify_and_compare(legs):
     return result
 
 
+def compare_weeks(legs):
+    """Report each of 122 verified weekly boundaries and direct window deltas.
+
+    No player, edition or Saved identities appear in the report. Weekly counts
+    and inclusive phase times come from the already executed workload, not
+    another simulation or estimated allocation of shared slot time.
+    """
+    if len(legs) != 3:
+        raise RuntimeError("Require three arms for weekly attribution")
+    series = []
+    for leg_data in legs:
+        weeks = leg_data["weeks"]
+        metrics = leg_data["metrics"]
+        if len(weeks) != 122:
+            raise RuntimeError("Incomplete weekly timing rows")
+        for ordinal, row in enumerate(weeks):
+            if (row["ordinal"], row["season"], row["week"]) != (ordinal, ordinal // 61, ordinal % 61 + 1):
+                raise RuntimeError("Misaligned week identity")
+            if any(type(row[k]) is not int or row[k] < 0 for k in WEEK_COUNT_FIELDS):
+                raise RuntimeError("Invalid weekly workload count")
+            if any(type(row[k]) not in (int, float) or not math.isfinite(row[k]) or row[k] < 0
+                   for k in WEEK_TIME_FIELDS):
+                raise RuntimeError("Invalid weekly duration")
+            if sum(row[k] for k in WEEK_TIME_FIELDS[1:]) > row["wall_s"] + 0.001:
+                raise RuntimeError("Weekly phases exceed elapsed wall time")
+        if sum(row["matches"] + row["finals_matches"] for row in weeks) != EXPECTED_MATCHES:
+            raise RuntimeError("Weekly match totals differ from reference")
+        if sum(row["confirmed"] for row in weeks) != 75 or sum(row["finals_confirmed"] for row in weeks) != 1:
+            raise RuntimeError("Weekly confirmation coverage differs from reference")
+        s0, s1 = weeks[:61], weeks[61:]
+        totals = [(s0, "wall_s", "season0_preseason_wall_s"), (s0, "transition_s", "s0_transition_s"),
+                  (s1, "wall_s", "season1_wall_s"),
+                  *((s1, k, "s1_" + k) for k in WEEK_TIME_FIELDS[1:])]
+        for part, field, key in totals:
+            if not math.isclose(sum(row[field] for row in part), metrics[key], abs_tol=0.001, rel_tol=0):
+                raise RuntimeError("Weekly and aggregate timings disagree")
+        series.append(weeks)
+    rows = []
+    for a, b, c in zip(*series):
+        counts = {k: a[k] for k in WEEK_COUNT_FIELDS}
+        if any({k: row[k] for k in WEEK_COUNT_FIELDS} != counts for row in (b, c)):
+            raise RuntimeError("Different weekly sporting workload")
+        rows.append(dict(ordinal=a["ordinal"], season=a["season"], week=a["week"], counts=counts,
+                         times={label: {k: row[k] for k in WEEK_TIME_FIELDS}
+                                for label, row in zip(("A", "B", "C"), (a, b, c))}))
+    windows = {}
+    for name, start, stop in (("S0", 0, 61), ("S1_W01_W14", 61, 75),
+                              ("S1_W15_W39", 75, 100), ("S1_W40_W61", 100, 122),
+                              ("S1", 61, 122)):
+        block = rows[start:stop]
+        totals = {label: {k: sum(row["times"][label][k] for row in block) for k in WEEK_TIME_FIELDS}
+                  for label in ("A", "B", "C")}
+        windows[name] = {pair: {k: metric_delta(totals[left][k], totals[right][k]) for k in WEEK_TIME_FIELDS}
+                         for pair, left, right in (("A_to_B", "A", "B"), ("B_to_C", "B", "C"),
+                                                   ("A_to_C", "A", "C"))}
+    return dict(windows=windows, weeks=rows)
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "child":
         child(Path(sys.argv[2]))
@@ -215,13 +283,18 @@ def main():
                                          (args.composed, COMPOSED_SHA, "C", True)):
             legs.append(leg(path, sha, label, enabled))
         comparison = verify_and_compare(legs)
+        weekly = compare_weeks(legs)
         metrics = [row["metrics"] for row in legs]
         report = dict(status="exact_three_arm_full_season", exact_all_command_saved_and_result_parity=True,
                       runner=assess_runner(metrics), legs=metrics, comparison=comparison,
+                      weekly=weekly,
                       interpretation="One sample per arm on a single allocation; order or probe drift can confound small differences. "
                                      "Do not add percentages. A→C is measured directly; B→C isolates the two new opt-in flags.")
         args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
-        print("FULL_COMPOSED_RESULT " + json.dumps(report, sort_keys=True), flush=True)
+        # Keep the console manageable; detailed 122-week rows are in the safe artifact.
+        summary = {k: v for k, v in report.items() if k != "weekly"}
+        summary["weekly_windows"] = weekly["windows"]
+        print("FULL_COMPOSED_RESULT " + json.dumps(summary, sort_keys=True), flush=True)
     except Exception as exc:
         args.output.write_text(json.dumps(dict(status="failed", error_type=type(exc).__name__,
                                                legs=[row["metrics"] for row in legs]), indent=2), encoding="utf-8")

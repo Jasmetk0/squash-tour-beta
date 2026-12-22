@@ -351,6 +351,7 @@ class L5Runtime(L2Runtime):
 
     native_fax_reference = None
     _terminal_digest_memo = None
+    _week_text = None
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
@@ -417,7 +418,7 @@ class L5Runtime(L2Runtime):
         an identical object would be reachable; reopening must recompute them.
         Other existing memo families keep their original lifetime rules.
         """
-        self._prepared_application = None
+        self._prepared_application = self._week_text = None
         memo = getattr(self, "_terminal_digest_memo", None)
         if memo is not None:
             memo.clear()
@@ -728,7 +729,9 @@ class L5Runtime(L2Runtime):
                 self.sink.put_blob(known[2], known[1])
                 self._digests[id(obj)] = (obj, known[1], None)
             return known[1]
-        text = self._canonical_text(obj)
+        text = self._take_week_text(obj)
+        if text is None:
+            text = self._canonical_text(obj)
         digest = digest_text(text)
         if put:
             self.sink.put_blob(text, digest)
@@ -795,7 +798,25 @@ class L5Runtime(L2Runtime):
         text = self._canonical_text(event)
         if self._slot_encoding is not None:
             self._slot_encoding.note_checkpoint(event, text)
+        elif (type(event) is CalendarNativeSportingWeek and self._persist is not None
+              and os.environ.get("SQUASH_GEN2_WEEK_TEXT_REUSE") == "1"):
+            self._week_text = (event, text)
         return text
+
+    def _take_week_text(self, obj):
+        """Stage the very text whose bytes already entered the checkpoint fingerprint.
+
+        A transition encoded its new sporting week inside the step and then
+        dumped it again, without the step's record memo, to stage the blob.
+        Only the last encoded week is held, for the same object, and it is
+        consumed once. ``_accept`` still encodes the accepted week afresh and
+        rejects the step when its fingerprint differs from these bytes.
+        """
+        held, self._week_text = self._week_text, None
+        if held is None or held[0] is obj:
+            return None if held is None else held[1]
+        self._week_text = held
+        return None
 
     def _canonical_text(self, obj):
         if self._slot_encoding is not None:

@@ -88,6 +88,7 @@ from beta_engine.experiment_gen2.ledger import (
     u_text,
 )
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc, with_paused_cyclic_gc
+from beta_engine.experiment_gen2.prepared_application import share_application
 from beta_engine.experiment_gen2.runtime_l2 import (
     TOUR_SEQS,
     TOUR_SUMMARY,
@@ -416,6 +417,7 @@ class L5Runtime(L2Runtime):
         an identical object would be reachable; reopening must recompute them.
         Other existing memo families keep their original lifetime rules.
         """
+        self._prepared_application = None
         memo = getattr(self, "_terminal_digest_memo", None)
         if memo is not None:
             memo.clear()
@@ -1259,7 +1261,7 @@ class L5Runtime(L2Runtime):
         if (is_adoption(command) or is_promotion(command) or native_auto_entry.is_auto(command)
                 or native_entry_portfolio.is_portfolio(command)):
             self._check_head()
-            return self._general_service(command)._prepare_from_context(
+            return share_application(self, self._general_service(command), command)._prepare_from_context(
                 None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
                 _validate_planned=self._validate_tour,
             )

@@ -61,6 +61,8 @@ from beta_engine.experiment_gen2.ledger import (
     sha,
     u_text,
 )
+from beta_engine.experiment_gen2.private_copy import private_json_copy
+from beta_engine.experiment_gen2.prepared_application import share_application
 
 SUBMISSIONS_KEY = "tournament_application_submissions"
 TRIGGERS_KEY = "player_tour_entry_triggers"
@@ -443,6 +445,8 @@ def _repoint_prefix_chains(projections, events):
 
 
 class L2Runtime:
+    _prepared_application = None  # see prepared_application.py
+
     def __init__(self, store: L2Store, run_id: str, branch_id: str, *, pointer=None):
         # ``branch_id`` is the SPORTING identity bound inside the authenticated
         # content; ``pointer_id`` is the ledger Branch pointer this runtime moves
@@ -896,7 +900,7 @@ class L2Runtime:
     def preview(self, command):
         # The internal tuple exposes preparation objects to trusted tooling.
         # Never retain these objects for a later Execute after exposing them.
-        self._preview_cache = None
+        self._preview_cache = self._prepared_application = None
         with self._step_scope():
             if command.action in {"next-slot", "next-match"}:
                 return self._preview_slot(command)
@@ -904,14 +908,12 @@ class L2Runtime:
 
     def preview_payload(self, command):
         """Review the public JSON without exposing retained preparation objects."""
-        from copy import deepcopy
-
         self._preview_cache = None
         if getattr(self, "_replay", False) or getattr(self, "_finals_execution", None) is not None:
-            return deepcopy(self.preview(command)[0])
+            return private_json_copy(self.preview(command)[0])
         key = self._preview_cache_key(command)
         prepared = self.preview(command)
-        payload = deepcopy(prepared[0])
+        payload = private_json_copy(prepared[0])
         if key == self._preview_cache_key(command):
             self._preview_cache = (key, prepared)
         return payload
@@ -923,7 +925,7 @@ class L2Runtime:
             raise G2Unsupported(f"Gen II-L2 does not implement {command.action}")
         captured = {}
         with self._patches(captured), (self._incremental() if INCR else contextlib.nullcontext()):
-            prepared = CalendarTourService(None)._prepare_from_context(
+            prepared = share_application(self, CalendarTourService(None), command)._prepare_from_context(
                 self.mirror.session, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed)
         if captured:
             raise G2Unsupported("Preview attempted a write")
@@ -1118,7 +1120,8 @@ class L2Runtime:
                 else:
                     try:
                         with self._patches(captured):
-                            planned, result = self._general_service(command)._apply(
+                            service = share_application(self, self._general_service(command), command)
+                            planned, result = service._apply(
                                 self.mirror.session, ctx, state, authority, command,
                                 transition_candidate=(preview["impact"], transition_successor))
                         self.mirror.session.flush()

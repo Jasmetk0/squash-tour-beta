@@ -1,6 +1,9 @@
 """Run the actual benchmark driver on a disposable synthetic native portfolio."""
 from contextlib import closing
 import json
+import sqlite3
+import sys
+import weakref
 
 import pytest
 
@@ -49,7 +52,38 @@ def test_runner_native_finals_saved_resume_and_nonmutating_restore(tmp_path, mon
         optimized = native_finals_admission.build(rt, pilot, **args)
         assert optimized == expected and optimized.fingerprint == expected.fingerprint
         assert rt.head_id == before["integrity"]["final_head_id"] and not rt.pending
-    after = bench.run_benchmark(**config, target_ordinal=10)
+    # Lifetime regression on the actual native runner. Closing a runtime is
+    # not enough: even a closed object still owns its decoded sporting state.
+    # Record only the two benchmark-owned opens, not nested runtime probes.
+    opened = {}
+    open_runtime = bench.L5Runtime.open
+    restore_on_copy = bench._restore_on_copy
+
+    def track_open(cls, *args, **kwargs):
+        caller = sys._getframe(1).f_code
+        if caller == bench._verify_saved_recovery.__code__:
+            assert opened["simulation"]() is None
+            name = "cold"
+        elif caller == bench.run_benchmark.__code__:
+            name = "simulation"
+        else:
+            name = None
+        runtime = open_runtime(*args, **kwargs)
+        if name is not None:
+            opened[name] = weakref.ref(runtime)
+        return runtime
+
+    def check_restore_lifetime(*args, **kwargs):
+        assert set(opened) == {"simulation", "cold"}
+        assert all(ref() is None for ref in opened.values())
+        return restore_on_copy(*args, **kwargs)
+
+    with monkeypatch.context() as lifetime:
+        lifetime.setattr(bench.L5Runtime, "open", classmethod(track_open))
+        lifetime.setattr(bench, "_restore_on_copy", check_restore_lifetime)
+        after = bench.run_benchmark(**config, target_ordinal=10)
+        assert set(opened) == {"simulation", "cold"}
+        assert all(ref() is None for ref in opened.values())
     assert after["finals"]["status"] == "confirmed"
     assert after["finals"]["participant_count"] == 8
     assert after["finals"]["group_match_count"] == 12
@@ -79,6 +113,26 @@ def test_runner_native_finals_saved_resume_and_nonmutating_restore(tmp_path, mon
     assert resumed["finals"] == after["finals"]
     assert resumed["saved_state_digest"] == after["saved_state_digest"]
     assert resumed["integrity"]["final_head_id"] == after["integrity"]["final_head_id"]
+
+    # A same-HEAD write by a different connection must not pass the recovery
+    # evidence gate. The source is disposable; no real careers are modified.
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    def concurrent_write_after_copy(*args, **kwargs):
+        evidence = restore_on_copy(*args, **kwargs)
+        with closing(sqlite3.connect(db)) as writer:
+            writer.execute("CREATE TABLE diagnostic_concurrent_write (value INTEGER)")
+            writer.commit()
+        return evidence
+
+    with monkeypatch.context() as concurrent:
+        concurrent.setattr(bench, "_restore_on_copy", concurrent_write_after_copy)
+        with pytest.raises(G2ConflictError, match="source changed"):
+            bench._verify_saved_recovery(
+                db, owner["run_id"], owner["branch_id"],
+                after["integrity"]["final_head_id"], after["integrity"]["final_head_root"],
+                before["integrity"]["final_head_id"], "diagnostic-restore-concurrent",
+            )
 
 
 @pytest.mark.smoke

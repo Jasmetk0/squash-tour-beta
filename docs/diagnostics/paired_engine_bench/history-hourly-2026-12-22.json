@@ -1,0 +1,225 @@
+{
+ "schema": "paired_engine_bench.hourly.v1",
+ "note": "Two different workloads on separately allocated machines. The two parts must not be divided by each other.",
+ "gen1_giant": {
+  "actions_run": 51130195582,
+  "engine": "c1d3b8964c51805f86569b0d953caab271f3f8a7",
+  "harness": "51dbde8990e0118af9827485ac12d3f27286c3e4",
+  "runs": {
+   "linux-arm64": {
+    "cpu": "aarch64",
+    "logical_cpus": 4,
+    "stopped_by": "hard_stage_deadline",
+    "last_saved_week": 10,
+    "last_saved_elapsed_s": 2643.7,
+    "editions": 8,
+    "matches": 32,
+    "saves": 62,
+    "tree_peak_mib": 4872.4,
+    "database_mib": 591.3,
+    "elapsed_by_week_s": {
+     "2": 50.6,
+     "3": 72.4,
+     "4": 168.7,
+     "5": 315.4,
+     "6": 565.7,
+     "7": 915.2,
+     "8": 1479.3,
+     "9": 1994.2,
+     "10": 2643.7
+    },
+    "operation_wall_s": {
+     "initial-world-and-tour": [
+      1,
+      25.2
+     ],
+     "four-signed-prospect-waves": [
+      1,
+      4.1
+     ],
+     "edition-plan-and-save": [
+      12,
+      401.5
+     ],
+     "week-transition-and-save": [
+      9,
+      480.4
+     ],
+     "week-real-match-play-and-save": [
+      7,
+      1736.1
+     ]
+    }
+   },
+   "linux-x64": {
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "logical_cpus": 4,
+    "stopped_by": "hard_stage_deadline",
+    "last_saved_week": 9,
+    "last_saved_elapsed_s": 2538.5,
+    "editions": 7,
+    "matches": 29,
+    "saves": 56,
+    "tree_peak_mib": 4401.3,
+    "database_mib": 523.8,
+    "elapsed_by_week_s": {
+     "2": 62.6,
+     "3": 89.3,
+     "4": 210.2,
+     "5": 395.2,
+     "6": 713.3,
+     "7": 1162.8,
+     "8": 1881.7,
+     "9": 2538.5
+    },
+    "operation_wall_s": {
+     "initial-world-and-tour": [
+      1,
+      31.0
+     ],
+     "four-signed-prospect-waves": [
+      1,
+      5.3
+     ],
+     "edition-plan-and-save": [
+      11,
+      416.1
+     ],
+     "week-transition-and-save": [
+      8,
+      462.4
+     ],
+     "week-real-match-play-and-save": [
+      6,
+      1714.2
+     ]
+    }
+   },
+   "windows-x64": {
+    "cpu": "AMD64 Family 25 Model 1 Stepping 1, AuthenticAMD",
+    "logical_cpus": 4,
+    "stopped_by": "hard_stage_deadline",
+    "last_saved_week": 8,
+    "last_saved_elapsed_s": 2528.3,
+    "editions": 6,
+    "matches": 26,
+    "saves": 49,
+    "tree_peak_mib": 3715.9,
+    "database_mib": 367.9,
+    "elapsed_by_week_s": {
+     "2": 94.6,
+     "3": 133.9,
+     "4": 308.1,
+     "5": 564.3,
+     "6": 988.6,
+     "7": 1571.3,
+     "8": 2528.3
+    },
+    "operation_wall_s": {
+     "initial-world-and-tour": [
+      1,
+      44.8
+     ],
+     "four-signed-prospect-waves": [
+      1,
+      7.4
+     ],
+     "edition-plan-and-save": [
+      9,
+      343.8
+     ],
+     "week-transition-and-save": [
+      7,
+      454.4
+     ],
+     "week-real-match-play-and-save": [
+      5,
+      1698.5
+     ]
+    }
+   }
+  }
+ },
+ "gen2_fax": {
+  "actions_run": 51129530869,
+  "engine": "baa65ef28639fb829895e66f6d8b35712cd21141",
+  "runs": {
+   "hourly-fax-runner-1": {
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "logical_cpus": 4,
+    "stopped_by": "soft_time_budget",
+    "completed_transitions": 156,
+    "last_saved_elapsed_s": 3122.4,
+    "matches": 8557,
+    "commands": 988,
+    "process_peak_mib": 8055.8,
+    "database_mib": 1438.0,
+    "phase_s": {
+     "preview_s": 925.4,
+     "execute_s": 1926.0,
+     "save_s": 161.9
+    },
+    "cold_reopen_s": 136.5,
+    "audit": "verified",
+    "elapsed_at_command_700_s": 2087.3
+   },
+   "hourly-fax-runner-2": {
+    "cpu": "Intel(R) Xeon(R) 6973P-C",
+    "logical_cpus": 4,
+    "stopped_by": "soft_time_budget",
+    "completed_transitions": 154,
+    "last_saved_elapsed_s": 3120.7,
+    "matches": 8324,
+    "commands": 962,
+    "process_peak_mib": 8079.4,
+    "database_mib": 1394.3,
+    "phase_s": {
+     "preview_s": 925.7,
+     "execute_s": 1924.0,
+     "save_s": 163.7
+    },
+    "cold_reopen_s": 128.5,
+    "audit": "verified",
+    "elapsed_at_command_700_s": 2144.3
+   },
+   "hourly-fax-runner-3": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logical_cpus": 4,
+    "stopped_by": "soft_time_budget",
+    "completed_transitions": 141,
+    "last_saved_elapsed_s": 3122.1,
+    "matches": 7373,
+    "commands": 854,
+    "process_peak_mib": 8070.3,
+    "database_mib": 1198.5,
+    "phase_s": {
+     "preview_s": 923.0,
+     "execute_s": 1936.5,
+     "save_s": 159.3
+    },
+    "cold_reopen_s": 128.7,
+    "audit": "verified",
+    "elapsed_at_command_700_s": 2478.2
+   },
+   "hourly-fax-runner-4": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "logical_cpus": 4,
+    "stopped_by": "soft_time_budget",
+    "completed_transitions": 129,
+    "last_saved_elapsed_s": 3124.5,
+    "matches": 5843,
+    "commands": 700,
+    "process_peak_mib": 8070.2,
+    "database_mib": 971.5,
+    "phase_s": {
+     "preview_s": 909.5,
+     "execute_s": 1958.8,
+     "save_s": 145.2
+    },
+    "cold_reopen_s": 114.9,
+    "audit": "verified",
+    "elapsed_at_command_700_s": 3124.5
+   }
+  }
+ }
+}

@@ -162,6 +162,12 @@ The private 2000–2026 ledger has reached 200 focused topics across lower circu
 
 Proposed checks distinguish a circuit's entry ranking from its rating and qualification points, and a published rank from match activity and official retirement. Team withdrawal, a match walkover, and a started match retirement are separate states. Olympic standings can include shared places; record diplomas and medals independently of match starts and any delivery of awards. No private evidence, production code, generated views, transfers, or rights status changed here.
 
+## Follow-up checkpoint: 210 source-checked topic blocks
+
+The private 2000–2026 ledger has reached 210 focused topics across lower circuits, rankings, team competitions, and Olympic events. The 1,742 inherited edition first passes are a separate unchanged measure. Neither count establishes full evidence coverage, audit closure, playability, or cleared release rights.
+
+Proposed checks distinguish an entry preference from a committed place and version scoring by edition, discipline, and draw phase. Keep ranking corrections separate from regular expiry and keep individual doubles credits separate from a partnership's season total. Document competing-team designation, actual venue, and any authorized lineup exception independently. Olympic registration, reserve status, an unstarted reschedule, and a played match are distinct. No private evidence, production code, generated views, transfers, or rights status changed here.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

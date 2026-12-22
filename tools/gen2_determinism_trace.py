@@ -698,6 +698,12 @@ def collect(manifest, observations):
         IndexError,
         ArithmeticError,
     ) as error:
+        # Fixed synthetic scenario; publish locations and exception class only,
+        # never error text, arguments, or state.
+        import traceback
+        print(json.dumps({"failure_type":type(error).__name__,
+                          "locations":[[Path(f.filename).name,f.name,f.lineno]
+                                       for f in traceback.extract_tb(error.__traceback__)]}),file=sys.stderr)
         if isinstance(error, (OSError, sqlite3.Error)):
             reason = "storage"
         else:

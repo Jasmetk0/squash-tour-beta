@@ -193,8 +193,10 @@ Větve skupin B, B2 a E nemazat: stojí na nich otevřená #2194, #2084, #2117 a
 - **B2, přepracováno:** #2335, #2310, #2265, #2260, #2259, #2254, #2247, #2189, #2169, #2124, #2122, #2120, #2111, #2109, #2108, #2101, #2098, #2095, #2091, #2089, #2086, #2085, #2083, #2080, #2075, #1804.
 - **E, archivovat:** nejnovější jsou #2366, #2341 a #2331, dále experimenty Gen II-L5 (#2031 až #2144), pokusy o rychlost
   (#1981 až #1992) a diagnostika Saved v2 (#1805 až #1958). Úplný seznam je v tabulce. #2184 jeho autor doporučuje
-  ponechat jako vypnutý experiment. #2164 obsahuje paralelní předávání výsledků, které kandidát nemá: zavřít až po
-  posouzení v rámci #2375. U #2368 (skupina P) nejdřív přenést měřicí nástroj, runtime změnu už řetězec má.
+  ponechat jako vypnutý experiment.
+
+**Zůstávají otevřené podle rozhodnutí Radima:** #2164 (paralelní předávání výsledků, které kandidát nemá) a #2368
+(měřicí nástroj, který v řetězci chybí; změnu runtime už řetězec má).
 
 U skupiny B2 byly ručně porovnány bezpečnostní kontroly u #1804 a #2091. U skupiny B totéž u #2198, #2204 a #2212.
 Všechny jsou v řetězci přítomné v novější podobě.

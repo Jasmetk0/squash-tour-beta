@@ -9,6 +9,7 @@ Novější #2377 až #2382 popisuje plán.
 - **Konflikty**: počet souborů v konfliktu při `git merge-tree` proti #2371.
 - **CI**: poslední běh na hlavě PR. „bez Fast CI“ znamená, že souhrnná úloha Fast CI Final na hlavě není.
 - Skupiny E, D a T vznikly z obsahu diffu, popisu a nepřítomnosti kódu v řetězci, ne z hloubkového review každého PR.
+- #2164 a #2368 podle rozhodnutí Radima z 22. 12. zůstávají otevřené bez ohledu na skupinu.
 
 ## A · součást kandidáta #2360 (67)
 

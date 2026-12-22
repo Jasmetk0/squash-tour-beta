@@ -1,0 +1,53 @@
+name: Read overnight FAX aggregate evidence
+on:
+  push:
+    branches:
+      - work/gen2-integration-blocker-proof-20261221
+    paths:
+      - .github/workflows/gen2-night-results-20261222.yml
+permissions:
+  contents: read
+  actions: read
+  checks: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download existing aggregate only
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50928557553
+          name: gen2-night-fax-restarted-1
+          path: ${{ runner.temp }}/night
+      - name: Summarize actual retained evidence
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          a=json.loads((Path(os.environ["RUNNER_TEMP"])/"night/aggregate.json").read_text())
+          assert a["tested_sha"]=="8019e5b7f88ba9d450ca6650b261cb39b0bcb56b"
+          assert a["lane"]=="restarted" and a["players"]==1040 and a["seed"]==2030001
+          assert a["status"]=="endurance_passed" and a["observed_weeks"]==244
+          weekly=a["weekly"]
+          assert [r["ordinal"] for r in weekly]==list(range(244))
+          assert a["native"]["calls"]>0 and not a["native"]["fallback"]
+          result={k:a[k] for k in ("tested_sha","status","players","seed","planned_seasons","observed_weeks","native","legs","lifecycle","anchor_free_replay","elapsed_s")}
+          result["seasons"]=[]
+          for season in sorted({r["season"] for r in weekly}):
+              rows=[r for r in weekly if r["season"]==season]
+              out={"season":season,"weeks":len(rows),"first_rss_mib":round(rows[0]["rss_kb"]/1024,2),"end_rss_mib":round(rows[-1]["rss_kb"]/1024,2),"peak_rss_mib":round(max(r["peak_rss_kb"] for r in rows)/1024,2),"end_db_mib":round(rows[-1]["db_bytes"]/2**20,2),"lowest_free_ram_mib":min(r["mem_available_mb"] for r in rows),"max_wal_mib":round(max(r["wal_bytes"] for r in rows)/2**20,2)}
+              for k in ("wall_s","cpu_total_s","preview_s","execute_s","save_s","entry_s","draw_s","slot_s","confirm_s","transition_s","entries","draws","slots","matches","rallies","confirmed","finals_matches","finals_confirmed"):
+                  out[k]=round(sum(r[k] for r in rows),4)
+              out["slowest_weeks"]=[{k:r[k] for k in ("week","ordinal","wall_s","rss_kb","entry_s","draw_s","slot_s","confirm_s","transition_s")} for r in sorted(rows,key=lambda r:r["wall_s"],reverse=True)[:3]]
+              result["seasons"].append(out)
+          print("NIGHT_AGGREGATE "+json.dumps(result,sort_keys=True))
+          PY
+      - name: Inspect failed continuous check-run annotations (read-only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/check-runs/157214787899" --jq '{conclusion,status,started_at,completed_at,output}' || true
+          gh api "repos/$GITHUB_REPOSITORY/check-runs/157214787899/annotations" --jq '.[] | {annotation_level,title,message}' || true
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/157214787899" --jq '{status,conclusion,started_at,completed_at,steps:[.steps[]|{name,status,conclusion,started_at,completed_at}]}' || true

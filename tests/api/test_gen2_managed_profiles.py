@@ -42,10 +42,13 @@ def test_preserves_previous_admission_hash_and_plays_second_managed_draw(tmp_pat
         initial = call(client, "POST", "/admin/gen2/runs/preview", 200,
                        data={"display_name": "Přesný předchozí profil", "profile_id": old["id"]}).json()
         # Reconstruct the approved v1 input independently of the managed default.
-        legacy = "da8e2d39be738c92257d033fee3c0036706829e89c324d79e6ee29b0bf420682"
-        assert initial["preview_fingerprint"] != legacy
-        call(client, "POST", "/admin/gen2/runs/confirm", 409,
-             data={**initial, "preview_fingerprint": legacy, "command_id": "obsolete-review"})
+        # Paired witness against f932444a, including the previous historical review.
+        legacy = "de33754c3bf6640e648b6ef5cb90aa301e7451f8ca33357c96cf53960a1e1452"
+        historical = "da8e2d39be738c92257d033fee3c0036706829e89c324d79e6ee29b0bf420682"
+        assert initial["preview_fingerprint"] == "9eb0765a2630aff2171c36783b9ba688681af50e743981bbb48d87b33f11acf2"
+        for previous in (legacy, historical):
+            call(client, "POST", "/admin/gen2/runs/confirm", 409,
+                 data={**initial, "preview_fingerprint": previous, "command_id": "obsolete-review"})
         assert call(client, "GET", "/admin/gen2/runs/pending", 200).json() == {"pending": []}
         subprocess.run(
             [sys.executable, "-m", "tests.api.test_gen2_managed_profiles",

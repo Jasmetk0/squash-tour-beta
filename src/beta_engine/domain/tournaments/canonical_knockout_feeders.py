@@ -7,6 +7,7 @@ Health and points prerequisites before playing/accepting any returned match.
 
 from __future__ import annotations
 
+from functools import partial
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -64,7 +65,17 @@ class CanonicalKnockoutFeederPlan(FrozenInput):
         return canonical_hash(self.model_dump(mode="json"))
 
     def match_seed(self, match_id: str) -> int:
-        if match_id not in {p.match_id for p in self.topology.plans}:
+        return self._checked_match_seed(
+            match_id, executable={p.match_id for p in self.topology.plans}
+        )
+
+    def _match_seed_lookup(self):
+        """One checked resolver for a synchronous operation on this frozen plan."""
+        executable = frozenset(p.match_id for p in self.topology.plans)
+        return partial(self._checked_match_seed, executable=executable)
+
+    def _checked_match_seed(self, match_id: str, *, executable) -> int:
+        if match_id not in executable:
             raise ValueError("Seed requires a real executable Draw node, never BYE")
         # Stable sporting identity, excluding command IDs, collection order,
         # active head, Branch display/ownership and the current progress prefix.
@@ -159,10 +170,12 @@ def project_knockout_progress(
     return _project_draw_progress(
         plan=plan, draw=plan.source.draw, source_season_index=year-plan.calendar.start_year,
         matches=matches, runtime_calendar=runtime_calendar,
+        _seed_lookup=plan._match_seed_lookup if type(plan) is CanonicalKnockoutFeederPlan else None,
     )
 
 
-def _project_draw_progress(*, plan, draw, source_season_index, matches, runtime_calendar=None):
+def _project_draw_progress(*, plan, draw, source_season_index, matches, runtime_calendar=None,
+                           _seed_lookup=None):
     """Shared source-neutral graph rules; public adapters validate source identity."""
     # The new native consumer may continue under a strict horizon extension.
     # Historical callers omit this argument and retain exact-calendar semantics.
@@ -202,6 +215,9 @@ def _project_draw_progress(*, plan, draw, source_season_index, matches, runtime_
         mid in records for mid in (n.node_id for n in draw.main.nodes)
     ):
         raise ValueError("Main cannot start before the complete Qualification")
+    # Adapted built-in plans already supply their own strictly checked lookup.
+    # Unknown plan implementations keep the original public seed contract.
+    seed_for = _seed_lookup() if _seed_lookup is not None else plan.match_seed
     ready = []
     metadata = [
         (b, node)
@@ -237,7 +253,7 @@ def _project_draw_progress(*, plan, draw, source_season_index, matches, runtime_
                         section_id=bracket.section_id,
                         round_number=node.round_number,
                         player_ids=ids,
-                        seed=plan.match_seed(match_id),
+                        seed=seed_for(match_id),
                     )
                 )
             continue
@@ -258,7 +274,7 @@ def _project_draw_progress(*, plan, draw, source_season_index, matches, runtime_
             )
         if record.week.season_index != source_season_index:
             raise ValueError("Canonical match belongs to another source season")
-        if record.seed != plan.match_seed(match_id):
+        if record.seed != seed_for(match_id):
             raise ValueError(
                 "Canonical match seed differs from frozen sporting identity"
             )

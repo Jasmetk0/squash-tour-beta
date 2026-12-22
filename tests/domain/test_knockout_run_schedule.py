@@ -1,7 +1,10 @@
+import json
+from types import SimpleNamespace
+
 import pytest
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
-from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRoundPosition, KnockoutRunSchedule, plan_knockout_run_matches
+from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRoundPosition, KnockoutRunSchedule, knockout_run_match_positions, plan_knockout_run_matches
 from tests.domain.test_native_canonical_knockout_contracts import fax_source, _authority
 
 pytestmark = pytest.mark.pr_critical
@@ -74,3 +77,66 @@ def test_legacy_clock_cannot_become_modern_by_extending_the_consumer():
     schedule.validate_runtime_calendar(legacy)
     with pytest.raises(ValueError,match='only extend'):
         schedule.validate_runtime_calendar(RunCalendar(61,37,2000,51))
+
+
+@pytest.mark.parametrize("w", [52, 61, 80])
+def test_native_positions_equal_the_public_wire_projection(fax_source, w):
+    from beta_engine.domain.tournaments.native_cross_week import expected_positions
+
+    draw = _authority(fax_source).draw
+    clock = RunCalendar(w, 37, 2025, 2)
+    schedule = KnockoutRunSchedule(calendar=clock,
+        qualification=tuple(position(clock, 5, n) for n in (1, 2, 3)),
+        main=tuple(position(clock, 6, n) for n in range(1, 6)))
+    public = plan_knockout_run_matches(draw=draw, schedule=schedule)
+    from beta_engine.domain.tournaments.canonical_knockout_topology import project_canonical_draw_nodes
+    from beta_engine.domain.run_packages import canonical_hash
+
+    # Independently reproduce the pre-refactor public wire payload.
+    topology = project_canonical_draw_nodes(draw=draw)
+    runnable = {p.group_id for p in topology.plans}
+    rows = []
+    for bracket in (*draw.qualification_brackets, draw.main):
+        rounds = schedule.qualification if bracket.draw_type == "qualification" else schedule.main
+        for node in bracket.nodes:
+            if node.node_id in runnable:
+                rows.append(dict(match_id=node.node_id, draw_type=bracket.draw_type,
+                                 round_number=node.round_number,
+                                 position=rounds[node.round_number-1].model_dump(mode="json")))
+    rows.sort(key=lambda r: (r["position"]["week"]["season_index"], r["position"]["week"]["week"],
+                            r["position"]["slot"], r["match_id"]))
+    payload = dict(schema_version="knockout_run_match_schedule.v1", draw_fingerprint=draw.fingerprint,
+                   schedule_fingerprint=schedule.fingerprint, matches=rows,
+                   bye_match_ids=list(topology.bye_match_ids), sporting_execution_ready=False)
+    assert public == {**payload, "fingerprint": canonical_hash(payload)}
+    old = {row["match_id"]: KnockoutRoundPosition.model_validate_json(json.dumps(row["position"]))
+           for row in public["matches"]}
+    new = expected_positions(SimpleNamespace(schedule=schedule), draw)
+    assert new == old and list(new) == list(old)
+    assert not set(new) & set(public["bye_match_ids"])
+    assert len({id(p) for p in new.values()}) == len({p.chronological_key for p in old.values()})
+    assert len({id(p) for p in new.values()}) < len(new)
+    for p in new.values():
+        assert all(p is not original for original in (*schedule.qualification, *schedule.main))
+    second = knockout_run_match_positions(draw=draw, schedule=schedule)
+    assert second == new and all(second[k] is not new[k] for k in new)
+    # A new caller may modify its own dictionary but not another projection.
+    new.clear()
+    assert second == old
+
+
+def test_native_positions_reject_bad_capacity_corrupt_nodes_and_invalid_round(fax_source):
+    draw = _authority(fax_source).draw
+    clock = RunCalendar.fax_default(start_year=2025, season_count=2)
+    schedule = KnockoutRunSchedule(calendar=clock,
+        qualification=tuple(position(clock, 5, n) for n in (1, 2, 3)),
+        main=tuple(position(clock, 6, n) for n in range(1, 6)))
+    with pytest.raises(ValueError, match="every physical Main round"):
+        knockout_run_match_positions(draw=draw, schedule=schedule.model_copy(update={"main": schedule.main[:-1]}))
+    bad_draw = draw.model_copy(update={"main": draw.main.model_copy(update={"nodes": draw.main.nodes[:-1]})})
+    with pytest.raises(ValueError, match="topology is corrupt"):
+        knockout_run_match_positions(draw=bad_draw, schedule=schedule)
+    bad_round = schedule.main[-1].model_copy(update={"slot": 0})
+    bad = schedule.model_copy(update={"main": (*schedule.main[:-1], bad_round)})
+    with pytest.raises(ValueError):
+        knockout_run_match_positions(draw=draw, schedule=bad)

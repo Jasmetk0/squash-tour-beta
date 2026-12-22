@@ -993,16 +993,25 @@ class L2Runtime:
             tour = planned.model_copy(update={"receipts": planned.receipts + (
                 CalendarTourReceipt(command_id=command.command_id, request=request.model_dump(mode="json"),
                                     result=result),)})
-            with self._timed("increment"):
+            with self._timed("increment"), self._mirror_undo():
                 change = self._increment(tour, captured, command)
         if journal:
-            with self._timed("journal"):
+            with self._timed("journal"), self._mirror_undo():
                 self._journal(request.model_dump(mode="json"), change)
         self.mirror.session.commit()
         self._accept(tour, captured, change)
         self.pending.append((request.model_dump(mode="json"), change))
         self.draft_version += 1
         return result
+
+    @contextlib.contextmanager
+    def _mirror_undo(self):
+        """Forget the mirror rows of a step that fails before the journal holds it."""
+        try:
+            yield
+        except BaseException:
+            self.mirror.session.rollback()
+            raise
 
     def _apply_slot(self, command, preview, slot, *, observe_match=None):
         from beta_engine.application.calendar_global_slot_service import apply_global_slot

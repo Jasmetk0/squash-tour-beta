@@ -397,7 +397,24 @@ class L5Runtime(L2Runtime):
                 self.recovery_saved_identity = (self.head_id, self.head_root)
         return self
 
+    def _discard_retained_terminal_projections(self):
+        """A reloaded Saved head owns a new private terminal projection epoch.
+
+        The live cache is only a pure optimization. Do not retain terminal
+        projections from a discarded draft or pre-Restore history even if
+        an identical object would be reachable; reopening must recompute them.
+        Other existing memo families keep their original lifetime rules.
+        """
+        if self._persist is None:
+            return
+        composite = self._persist[1].get("composite")
+        if composite:
+            for key in tuple(composite):
+                if key[0] == "canonical_slot_result":
+                    del composite[key]
+
     def _load_head(self, *, semantic, head=None):
+        self._discard_retained_terminal_projections()
         store = self.store
         rid, root = head if head is not None else store.branch_head(self.run_id, self.pointer_id)
         header = store.read_header(self.run_id, rid, root)

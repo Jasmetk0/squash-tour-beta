@@ -1,0 +1,67 @@
+name: Gen2 three early-season optimizations integration
+on:
+  push:
+    branches:
+      - work/gen2-native-early-three-20261222
+    paths:
+      - .github/workflows/gen2-native-early-three-20261222.yml
+permissions:
+  contents: read
+jobs:
+  compare:
+    name: Incremental confirmation A-B over slot and transition
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONPATH: src:.
+      SQUASH_GEN2_CPP_CANONICAL: "on"
+      SQUASH_GEN2_MAX_READERS: "1"
+      SQUASH_GEN2_SLOT_WORKERS: "1"
+      BETA_ENGINE_MATCH_WORKERS: "0"
+      SQUASH_GEN2_SERIAL_RESULT_BYTES: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 70999a4f4ed5ce7a6fdecd9cbe5ddfc74bd4928e
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: f3884e6d37b35d3b50f439f3c1b7bfd77ecf66e7
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065b
+        with:
+          python-version: "3.12"
+      - name: Pinned dependencies and both native writers
+        run: |
+          python -m pip install -r candidate/.github/requirements/fast-ci-linux.lock.txt
+          for checkout in baseline candidate; do
+            (cd "$checkout" && python tools/build_gen2_canonical.py && python tools/build_gen2_canonical.py --check)
+          done
+      - name: Exact scheduling, publication, confirmation and command lifetime contracts
+        working-directory: candidate
+        run: |
+          python -m pytest -q -o addopts= tests/experiment_gen2/test_early_slot_inspection_reuse.py tests/api/test_gen2_inspection_integrity.py tests/api/test_gen2_inspection_workers.py::test_tournament_and_award_hash_exact_original_bytes_and_owner tests/api/test_gen2_inspection_workers.py::test_streamed_event_rejects_mutation_and_does_not_publish_partial_match_hashes tests/api/test_gen2_managed_admin.py --junitxml="$RUNNER_TEMP/three-focused.xml"
+          python - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          cases = list(ET.parse(Path(os.environ["RUNNER_TEMP"]) / "three-focused.xml").getroot().iter("testcase"))
+          assert len(cases) >= 20 and all(not any(c.find(t) is not None for t in ("skipped", "failure", "error")) for c in cases)
+          PY
+      - name: Generated FAX early confirmation incremental A-B with exact Saved roots
+        run: |
+          python candidate/tools/measure_gen2_confirm_awards_20261222.py \
+            --base baseline --candidate candidate \
+            --base-sha 70999a4f4ed5ce7a6fdecd9cbe5ddfc74bd4928e \
+            --candidate-sha f3884e6d37b35d3b50f439f3c1b7bfd77ecf66e7 --output "$RUNNER_TEMP/three-early-ab.json"
+      - name: Upload numeric aggregate evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-three-early-incremental-ab
+          path: ${{ runner.temp }}/three-early-ab.json
+          if-no-files-found: warn
+          retention-days: 7

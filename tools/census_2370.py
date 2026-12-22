@@ -47,6 +47,10 @@ def census(folder):
                 with closing(sqlite3.connect(folder / "dense.sqlite")) as db:
                     rt.store.db.backup(db)
                 (folder / "command.json").write_text(json.dumps([command_id, save_id]))
+                # Bind the disposable SQLite backup to its actual native owner.
+                (folder / "probe.meta.json").write_text(json.dumps({
+                    "run_id": rt.run_id, "branch_id": rt.branch_id,
+                }), encoding="utf-8")
             before = calls
         result = accept(cp, slot, **kwargs)
         if current:

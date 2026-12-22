@@ -1,0 +1,488 @@
+{
+  "gate": {
+    "digest": "eaaae4b527e52e7464838e800b43484b49073dab88b23632c3162705c0b37490",
+    "runner": {
+      "hardware_metadata_consistent": true,
+      "probe_spread_pct": {
+        "python": {
+          "median_wall_s": 44.41863587726711,
+          "median_cpu_s": 53.846153846153854
+        },
+        "zlib": {
+          "median_wall_s": 16.37380622116691,
+          "median_cpu_s": 19.999999999999996
+        },
+        "sqlite": {
+          "median_wall_s": 48.66214864073126,
+          "median_cpu_s": 200.0
+        }
+      },
+      "flags": [
+        "python_probe_drift",
+        "zlib_probe_drift",
+        "sqlite_probe_drift"
+      ],
+      "cgroup_cpu_deltas": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "interpretation": "same-job calibration only; no automatic normalization; single A/B is not a variance estimate"
+    },
+    "legs": [
+      {
+        "metrics": {
+          "serial": 3.4923349999589846,
+          "effects": 0.7553830997785553,
+          "prepare": 0.05920930014690384,
+          "n": 32,
+          "gc_s": 0.7518302001990378,
+          "rss": 549994496,
+          "parent": 549994496,
+          "warm": 0.5327195000136271,
+          "wall": 6.2522096000029705,
+          "cpu": 6.234375,
+          "child_cpu": 0,
+          "write": 2929352,
+          "preview_s": 0.34750550001626834,
+          "execute_s": 5.508079299994279,
+          "save_s": 0.3964766000281088,
+          "action:next-slot_s": 6.252198199974373,
+          "action:next-slot_n": 1,
+          "mode": 1,
+          "reused": 64,
+          "sent": 0,
+          "received": 0,
+          "validated": 0,
+          "active": 0,
+          "reopen_audit": 9.599713099945802,
+          "disk": 101597184
+        },
+        "wall_medians_s": [
+          [
+            0.255064,
+            0.253121,
+            0.038574
+          ],
+          [
+            0.246649,
+            0.27453,
+            0.052799
+          ]
+        ]
+      },
+      {
+        "metrics": {
+          "serial": 0.0,
+          "effects": 1.460920500161592,
+          "prepare": 0.05810890009161085,
+          "n": 32,
+          "gc_s": 1.2824377999058925,
+          "rss": 711008256,
+          "parent": 589508608,
+          "warm": 1.5183183999615721,
+          "wall": 5.927270099986345,
+          "cpu": 5.71875,
+          "child_cpu": 4.625,
+          "write": 3018657,
+          "preview_s": 0.3706557999830693,
+          "execute_s": 5.076253600011114,
+          "save_s": 0.4801795000093989,
+          "action:next-slot_s": 5.927243699959945,
+          "action:next-slot_n": 1,
+          "mode": 2,
+          "reused": 64,
+          "sent": 89305,
+          "received": 23995268,
+          "validated": 2.067920199711807,
+          "active": 32,
+          "reopen_audit": 9.200206899957266,
+          "disk": 101597184
+        },
+        "wall_medians_s": [
+          [
+            0.226045,
+            0.277353,
+            0.045581
+          ],
+          [
+            0.308451,
+            0.256912,
+            0.035938
+          ]
+        ]
+      },
+      {
+        "metrics": {
+          "serial": 0.0,
+          "effects": 1.115388199861627,
+          "prepare": 0.05504910001764074,
+          "n": 32,
+          "gc_s": 0.9529164003324695,
+          "rss": 828641280,
+          "parent": 590110720,
+          "warm": 1.6500232000253163,
+          "wall": 4.886636900017038,
+          "cpu": 4.8125,
+          "child_cpu": 3.734375,
+          "write": 3018657,
+          "preview_s": 0.3346406000200659,
+          "execute_s": 4.106009200040717,
+          "save_s": 0.4458347999607213,
+          "action:next-slot_s": 4.886622599966358,
+          "action:next-slot_n": 1,
+          "mode": 4,
+          "reused": 64,
+          "sent": 89305,
+          "received": 23995268,
+          "validated": 1.601333899947349,
+          "active": 32,
+          "reopen_audit": 8.688844899996184,
+          "disk": 101597184
+        },
+        "wall_medians_s": [
+          [
+            0.239495,
+            0.256026,
+            0.049266
+          ],
+          [
+            0.226317,
+            0.268643,
+            0.042184
+          ]
+        ]
+      },
+      {
+        "metrics": {
+          "serial": 0.0,
+          "effects": 1.251398400112521,
+          "prepare": 0.05381900002248585,
+          "n": 32,
+          "gc_s": 1.004808199184481,
+          "rss": 829882368,
+          "parent": 589905920,
+          "warm": 1.6636289000161923,
+          "wall": 4.980037399975117,
+          "cpu": 4.84375,
+          "child_cpu": 4.03125,
+          "write": 3018657,
+          "preview_s": 0.3271639000158757,
+          "execute_s": 4.250323600019328,
+          "save_s": 0.40241139999125153,
+          "action:next-slot_s": 4.980026899953373,
+          "action:next-slot_n": 1,
+          "mode": 4,
+          "reused": 64,
+          "sent": 89305,
+          "received": 23995268,
+          "validated": 1.685451700061094,
+          "active": 32,
+          "reopen_audit": 8.681536599993706,
+          "disk": 101597184
+        },
+        "wall_medians_s": [
+          [
+            0.213581,
+            0.255544,
+            0.043009
+          ],
+          [
+            0.260904,
+            0.257304,
+            0.040819
+          ]
+        ]
+      },
+      {
+        "metrics": {
+          "serial": 0.0,
+          "effects": 1.4241051999852061,
+          "prepare": 0.055332700023427606,
+          "n": 32,
+          "gc_s": 1.1415329005103558,
+          "rss": 711626752,
+          "parent": 589783040,
+          "warm": 1.3332734000287019,
+          "wall": 5.895704300026409,
+          "cpu": 5.609375,
+          "child_cpu": 4.875,
+          "write": 3018657,
+          "preview_s": 0.3572128000087105,
+          "execute_s": 5.127365600026678,
+          "save_s": 0.4109832999529317,
+          "action:next-slot_s": 5.895693099999335,
+          "action:next-slot_n": 1,
+          "mode": 2,
+          "reused": 64,
+          "sent": 89305,
+          "received": 23995268,
+          "validated": 2.111886799975764,
+          "active": 32,
+          "reopen_audit": 8.854526499984786,
+          "disk": 101597184
+        },
+        "wall_medians_s": [
+          [
+            0.220656,
+            0.264924,
+            0.04359
+          ],
+          [
+            0.283859,
+            0.251995,
+            0.041518
+          ]
+        ]
+      },
+      {
+        "metrics": {
+          "serial": 3.9478140001301654,
+          "effects": 0.8708274000673555,
+          "prepare": 0.06960529997013509,
+          "n": 32,
+          "gc_s": 0.7732641999609768,
+          "rss": 553803776,
+          "parent": 553803776,
+          "warm": 0.49451239994959906,
+          "wall": 6.709777600015514,
+          "cpu": 6.6875,
+          "child_cpu": 0,
+          "write": 2929352,
+          "preview_s": 0.33813130005728453,
+          "execute_s": 5.986135900020599,
+          "save_s": 0.3853410999872722,
+          "action:next-slot_s": 6.709766699990723,
+          "action:next-slot_n": 1,
+          "mode": 1,
+          "reused": 64,
+          "sent": 0,
+          "received": 0,
+          "validated": 0,
+          "active": 0,
+          "reopen_audit": 9.551556600024924,
+          "disk": 101597184
+        },
+        "wall_medians_s": [
+          [
+            0.221392,
+            0.240086,
+            0.035516
+          ],
+          [
+            0.288387,
+            0.279397,
+            0.041113
+          ]
+        ]
+      }
+    ]
+  },
+  "abba": {
+    "digest": "4d420baf10c8eb7392a21fb0fd61de505f9ca0e8740e48865b7183a6d854e666",
+    "runner": {
+      "hardware_metadata_consistent": true,
+      "probe_spread_pct": {
+        "python": {
+          "median_wall_s": 23.815054855082018,
+          "median_cpu_s": 30.76923076923077
+        },
+        "zlib": {
+          "median_wall_s": 42.653892718773136,
+          "median_cpu_s": 37.5
+        },
+        "sqlite": {
+          "median_wall_s": 76.20543314977415,
+          "median_cpu_s": 200.0
+        }
+      },
+      "flags": [
+        "python_probe_drift",
+        "zlib_probe_drift",
+        "sqlite_probe_drift"
+      ],
+      "cgroup_cpu_deltas": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "interpretation": "same-job calibration only; no automatic normalization; single A/B is not a variance estimate"
+    },
+    "legs": [
+      {
+        "metrics": {
+          "serial": 54.57563189987559,
+          "effects": 14.163730899919756,
+          "prepare": 1.2663549001445062,
+          "n": 458,
+          "rss": 2249125888,
+          "parent": 2249125888,
+          "slot_wall": 118.79207419994054,
+          "slot_save": 6.997376100043766,
+          "slot_execute": 103.3406819999218,
+          "slot_preview": 8.452498500002548,
+          "disk": 151400448,
+          "reused": 916,
+          "child_cpu": 0,
+          "mode": 1,
+          "sent": 0,
+          "received": 0,
+          "validated": 0,
+          "active": 0,
+          "wall": 368.41402770002605,
+          "cpu": 367.625,
+          "write": 316690720,
+          "season1_wall_s": 221.1765,
+          "total_wall_s": 368.3644,
+          "audit_checkpoint_s": 6.0911,
+          "cold_reopen_s": 23.8017,
+          "slot_commands_s": 123.14489290007623
+        },
+        "wall_medians_s": [
+          [
+            0.265003,
+            0.270005,
+            0.055807
+          ],
+          [
+            0.241968,
+            0.28359,
+            0.041499
+          ]
+        ]
+      },
+      {
+        "metrics": {
+          "serial": 0.6170150000252761,
+          "effects": 14.342898099916056,
+          "prepare": 1.130679500522092,
+          "n": 458,
+          "rss": 2701742080,
+          "parent": 2455371776,
+          "slot_wall": 97.4754796999623,
+          "slot_save": 6.86950810009148,
+          "slot_execute": 83.01356610003859,
+          "slot_preview": 7.591032799973618,
+          "disk": 151400448,
+          "reused": 916,
+          "child_cpu": 64.9375,
+          "mode": 4,
+          "sent": 1266095,
+          "received": 359327135,
+          "validated": 30.084096699487418,
+          "active": 453,
+          "wall": 332.1177929000114,
+          "cpu": 328.125,
+          "write": 317956811,
+          "season1_wall_s": 194.8665,
+          "total_wall_s": 332.0101,
+          "audit_checkpoint_s": 5.7735,
+          "cold_reopen_s": 21.5664,
+          "slot_commands_s": 101.72989749989938
+        },
+        "wall_medians_s": [
+          [
+            0.232877,
+            0.275996,
+            0.043128
+          ],
+          [
+            0.214031,
+            0.263171,
+            0.033525
+          ]
+        ]
+      },
+      {
+        "metrics": {
+          "serial": 0.5836296999477781,
+          "effects": 13.126863300218247,
+          "prepare": 1.1134593001916073,
+          "n": 458,
+          "rss": 2699288576,
+          "parent": 2454220800,
+          "slot_wall": 87.94879140006378,
+          "slot_save": 6.267740299750585,
+          "slot_execute": 74.59796530002495,
+          "slot_preview": 7.081878600001801,
+          "disk": 151400448,
+          "reused": 916,
+          "child_cpu": 57.84375,
+          "mode": 4,
+          "sent": 1266095,
+          "received": 359327135,
+          "validated": 27.210280999715906,
+          "active": 453,
+          "wall": 331.65797400003066,
+          "cpu": 328.0,
+          "write": 317956807,
+          "season1_wall_s": 179.5999,
+          "total_wall_s": 331.559,
+          "audit_checkpoint_s": 5.7488,
+          "cold_reopen_s": 27.716,
+          "slot_commands_s": 91.59814020001795
+        },
+        "wall_medians_s": [
+          [
+            0.26452,
+            0.248476,
+            0.043878
+          ],
+          [
+            0.216659,
+            0.276187,
+            0.038097
+          ]
+        ]
+      },
+      {
+        "metrics": {
+          "serial": 60.73808859963901,
+          "effects": 15.895062299445271,
+          "prepare": 1.3129339005681686,
+          "n": 458,
+          "rss": 2250174464,
+          "parent": 2250174464,
+          "slot_wall": 129.43868659983855,
+          "slot_save": 7.523758499941323,
+          "slot_execute": 113.0373636999866,
+          "slot_preview": 8.8760326000629,
+          "disk": 151400448,
+          "reused": 916,
+          "child_cpu": 0,
+          "mode": 1,
+          "sent": 0,
+          "received": 0,
+          "validated": 0,
+          "active": 0,
+          "wall": 388.7074246999691,
+          "cpu": 387.703125,
+          "write": 316690715,
+          "season1_wall_s": 223.7873,
+          "total_wall_s": 388.6669,
+          "audit_checkpoint_s": 6.1328,
+          "cold_reopen_s": 20.5711,
+          "slot_commands_s": 134.1980509001878
+        },
+        "wall_medians_s": [
+          [
+            0.231382,
+            0.35419,
+            0.059073
+          ],
+          [
+            0.232794,
+            0.248287,
+            0.040587
+          ]
+        ]
+      }
+    ],
+    "reference": "acbc5773b5394a72c738bcb8400759540eef17310de26386b1418cc20c014bba",
+    "head": "aed45996cb80e06db1ce3aad5edae866a9dade2c"
+  }
+}

@@ -138,6 +138,12 @@ The private 2000–2026 ledger has reached 160 focused research blocks. The inhe
 
 Proposed checks distinguish qualifying sign-in from admission and exemption, as well as an individual's ranking from a pair's season standings. Preserve original team draws, permitted substitutions, and observed match participation separately. Version deciding-set format and score units by edition and discipline, and keep a match tie-break separate from a tie-break reached after a set of games. No production code, generated views, transfers, or rights status changed.
 
+## Follow-up checkpoint: 170 source-checked topic blocks
+
+The private 2000–2026 ledger has reached 170 focused research blocks. The inherited modern edition inventory and first-pass scope are unchanged. Reviewed topics do not establish full season coverage, nominal closure, playability, or cleared release rights.
+
+Proposed checks distinguish a player's weekly event commitment from an entry or alternate position, and the award itself from its ranking system, posting time, weight, or expiration. Preserve national ranking snapshots independently from draw seeding and host choice. Keep an Olympic award and final standing separate from match start, score, and any later disciplinary decision. The private evidence ledger has a continuation; no private evidence, production code, generated views, transfers, or rights status changed here.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

@@ -11,7 +11,7 @@ import {
 import {inspectManagedBranches, managedBranchesKey} from '../../api/gen2ManagedFork'
 import { newCommandId } from '../../admin/branchSimulation'
 import { PageIntro, SectionCard } from '../../components/RunScopedUi'
-import { useLanguage } from '../../i18n/LanguageContext'
+import { LanguageProvider, useLanguage } from '../../i18n/LanguageContext'
 import {
   ManagedCalendarPlan, calendarPlanKey, clearCalendarPlan, hasCalendarPlan, plannerId, readCalendarPlan, storeCalendarPlan,
 } from './ManagedCalendarPlan'
@@ -213,7 +213,8 @@ export function ManagedGen2CatalogPage(): JSX.Element {
     <PageIntro title={cs ? 'Kariéry Gen II' : 'Gen II careers'} subtitle={cs
       ? 'Experimentální místní režim. Existující Runy se nepřevádějí.'
       : 'Experimental local mode. Existing Runs are not migrated.'} />
-    <Link to="/admin/runs/new">{cs ? 'Běžné vytvoření Runu' : 'Standard Run creation'}</Link>
+    {capability.isSuccess && capability.data === null &&
+      <Link to="/admin/runs/new">{cs ? 'Běžné vytvoření Runu' : 'Standard Run creation'}</Link>}
     {capability.isPending && <p role="status">{cs ? 'Ověřuji dostupnost Gen II…' : 'Checking Gen II availability…'}</p>}
     {!capability.isPending && !capability.data && <p role="status">{cs
       ? 'Experimentální správa kariér Gen II není na tomto serveru zapnutá.'
@@ -241,6 +242,28 @@ export function ManagedGen2CatalogPage(): JSX.Element {
       </SectionCard>
     </>}
   </section>
+}
+
+// The dedicated browser routes do not mount the stock Layout (which loads
+// legacy inventories and navigation). Preserve the shared language preference.
+function NativeAdminFrame({ children }: { children: JSX.Element }): JSX.Element {
+  const {language, setLanguage} = useLanguage()
+  return <main className="panel">
+    <label>{language === 'cs' ? 'Jazyk' : 'Language'}{' '}
+      <select value={language} onChange={event => setLanguage(event.target.value === 'en' ? 'en' : 'cs')}>
+        <option value="cs">Čeština</option><option value="en">English</option>
+      </select>
+    </label>
+    {children}
+  </main>
+}
+
+export function NativeAdminCatalogRoute(): JSX.Element {
+  return <LanguageProvider><NativeAdminFrame><ManagedGen2CatalogPage /></NativeAdminFrame></LanguageProvider>
+}
+
+export function NativeAdminCareerRoute(): JSX.Element {
+  return <LanguageProvider><NativeAdminFrame><ManagedGen2CareerPage /></NativeAdminFrame></LanguageProvider>
 }
 
 function usePlanProfile(key: string, enabled: boolean) {

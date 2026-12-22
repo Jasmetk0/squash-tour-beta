@@ -46,7 +46,7 @@ def test_slot_guard_limit_is_shared_across_editions_and_never_changes_bytes(extr
 
 
 @pytest.mark.parametrize("typed", [True, False])
-@pytest.mark.parametrize("action", ["next-match", "next-slot", "transition"])
+@pytest.mark.parametrize("action", ["next-match", "next-slot", "transition", "confirm-result"])
 def test_l5_command_scope_ends_even_on_failure(monkeypatch, typed, action):
     from beta_engine.application.calendar_tour_contracts import CalendarTourCommand, CalendarTourCommit
     from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
@@ -68,8 +68,17 @@ def test_l5_command_scope_ends_even_on_failure(monkeypatch, typed, action):
         first = verified_plan(row, row, lambda _: object())
         second = verified_plan(row, row, lambda _: object())
         assert (first is second) == (action != "transition")
-        tournament_digest(event)
-        assert bool(match_digest(row)) == (action != "transition" and value is not command)
+        fingerprint = tournament_digest(event)
+        if action != "transition":
+            assert fingerprint == canonical_hash(event.model_dump(mode="json"))
+        expected = action == "confirm-result" or (action in {"next-match", "next-slot"} and value is not command)
+        assert bool(match_digest(row)) == expected
+        if expected:
+            assert match_digest(row) == canonical_hash(row.model_dump(mode="json"))
+            row.results["scores"].append(1)
+            with pytest.raises(ValueError, match="Match changed"):
+                match_digest(row)
+            row.results["scores"].pop()
         raise RuntimeError("interrupted")
 
     monkeypatch.setattr(L2Runtime, "preview", probe)

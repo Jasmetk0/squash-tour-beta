@@ -156,6 +156,12 @@ The private 2000–2026 ledger has reached 190 focused research blocks. The inhe
 
 Recent verification proposals separate age and ranking eligibility from the applicable reference date, the first point award from the first published ranking, and a competition-wide points rule from a temporary adjustment. Team formats keep planned lineup, actual participants, match results, and weighted team scores distinct. Olympic exceptions are not entry or selection records. No private evidence, production code, generated views, transfers, or rights status changed here.
 
+## Follow-up checkpoint: 200 source-checked topic blocks
+
+The private 2000–2026 ledger has reached 200 focused topics across lower circuits, rankings, team competitions, and Olympic events. The 1,742 inherited edition first passes are a separate unchanged measure. Neither count establishes full evidence coverage, audit closure, playability, or cleared release rights.
+
+Proposed checks distinguish a circuit's entry ranking from its rating and qualification points, and a published rank from match activity and official retirement. Team withdrawal, a match walkover, and a started match retirement are separate states. Olympic standings can include shared places; record diplomas and medals independently of match starts and any delivery of awards. No private evidence, production code, generated views, transfers, or rights status changed here.
+
 ## Separate 1990–1999 first-pass queue
 
 | Measure | Count |

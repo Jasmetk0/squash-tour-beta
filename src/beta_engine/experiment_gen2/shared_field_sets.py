@@ -1,0 +1,93 @@
+"""Opt-in: equal ``__pydantic_fields_set__`` sets of frozen models are one object.
+
+Every decoded or simulated model owns a Python set of the names of its fields.
+A set takes 216 to 728 bytes and more, and an open checkpoint of S1 W15 holds
+4.45 million of them (2.1 GB of 4.3 GB) with only 77 distinct contents.
+
+Only the set object is shared, never a model or a value:
+
+* Only classes configured as frozen take part. pydantic adds names to the set
+  on attribute assignment, which a frozen model rejects. ``model_copy``,
+  ``copy`` and ``deepcopy`` copy the set before they change it.
+* The new set is equal to the one it replaces, so ``exclude_unset`` dumps,
+  comparisons and validators see the same names.
+* The shared sets are private copies. Every call first proves that none of
+  them has changed since it was created and fails closed otherwise.
+
+``SQUASH_GEN2_SHARED_FIELD_SETS=1`` enables it where the compiled extension
+offers it; ``verify`` also compares every model's names before and after.
+"""
+
+import os
+
+from pydantic import BaseModel
+
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+FLAG = "SQUASH_GEN2_SHARED_FIELD_SETS"
+_SLOT = BaseModel.__dict__["__pydantic_fields_set__"]
+
+
+def _frozen(model):
+    return bool(model.model_config.get("frozen"))
+
+
+def _models(root):
+    pending, seen = [root], set()
+    while pending:
+        value = pending.pop()
+        if isinstance(value, BaseModel):
+            if id(value) not in seen:
+                seen.add(id(value))
+                yield value
+                pending.extend(value.__dict__.values())
+        elif type(value) in (tuple, list):
+            pending.extend(value)
+        elif type(value) is dict:
+            pending.extend(value.values())
+
+
+class FieldSets:
+    """Shared sets of one runtime, bounded by the number of model classes."""
+
+    def __init__(self, share, *, verify=False):
+        self.verify = verify
+        self.replaced = 0
+        self._share = share
+        self._table = {}  # class -> its shared sets, None for a class left alone
+        self._expected = {}  # class -> frozen copies of the same sets
+
+    def _require_unchanged(self):
+        for model, names in self._expected.items():
+            if self._table[model] != names:
+                raise G2IntegrityError("A shared set of model field names was changed")
+
+    def share(self, root):
+        """Share the sets of every frozen model below ``root``; returns ``root``."""
+        self._require_unchanged()
+        before = [(model, frozenset(model.model_fields_set)) for model in _models(root)] if self.verify else ()
+        self.replaced += self._share(root, self._table, BaseModel, _SLOT, _frozen)
+        for model, sets in self._table.items():
+            if sets is not None and len(self._expected.get(model, ())) != len(sets):
+                self._expected[model] = tuple(frozenset(names) for names in sets)
+        if any(model.model_fields_set != names for model, names in before):
+            raise G2IntegrityError("Sharing changed the field names of a model")
+        return root
+
+
+def configured_field_sets(current=None):
+    """The runtime's ``FieldSets`` under the current switch, or None."""
+    mode = os.environ.get(FLAG)
+    if mode not in {"1", "verify"}:
+        return None
+    if current is not None and current.verify == (mode == "verify"):
+        return current
+    try:
+        from beta_engine.experiment_gen2 import _g2_canonical
+
+        share = _g2_canonical.share_field_sets
+    except (ImportError, AttributeError) as error:
+        if mode == "verify":
+            raise RuntimeError("Requested verification requires the compiled extension") from error
+        return None
+    return FieldSets(share, verify=mode == "verify")

@@ -89,6 +89,7 @@ from beta_engine.experiment_gen2.ledger import (
 )
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc, with_paused_cyclic_gc
 from beta_engine.experiment_gen2.prepared_application import share_application
+from beta_engine.experiment_gen2.shared_field_sets import configured_field_sets
 from beta_engine.experiment_gen2.runtime_l2 import (
     TOUR_SEQS,
     TOUR_SUMMARY,
@@ -354,6 +355,7 @@ class L5Runtime(L2Runtime):
     _terminal_digest_memo = None
     _week_text = None
     _entry_evidence = None  # see entry_evidence.py
+    _field_sets = None  # see shared_field_sets.py
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
@@ -1567,6 +1569,10 @@ class L5Runtime(L2Runtime):
         week_before = self.cp.week.ordinal
         if CP_KEY in change:
             self.cp = change[CP_KEY]["model"]
+            self._field_sets = configured_field_sets(self._field_sets)
+            if self._field_sets is not None:
+                # Earlier events were shared when they were accepted.
+                self._field_sets.share(self.cp.events[-1])
         for name, value in change.items():
             if "text" in value:
                 self.comp_texts[name] = value["text"]

@@ -3,6 +3,7 @@
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
 #include "canonical_fields.hpp"
+#include "shared_field_sets.hpp"
 #include <charconv>
 #include <cmath>
 #include <cstring>
@@ -217,6 +218,7 @@ PyObject* encode(PyObject*, PyObject* value) {
 
 PyMethodDef methods[] = {
     {"encode", encode, METH_O, "Canonical bytes, or None for the ordinary serializer."},
+    {"share_field_sets", gen2_fields::share_field_sets, METH_VARARGS, "Share equal field name sets of frozen models."},
     {nullptr, nullptr, 0, nullptr}
 };
 PyModuleDef module = {PyModuleDef_HEAD_INIT, "_g2_canonical", nullptr, -1, methods};

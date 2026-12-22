@@ -1779,7 +1779,10 @@ class L5Runtime(L2Runtime):
             _fault("draft_before_commit")
             db.execute("COMMIT")
         except BaseException:
-            db.execute("ROLLBACK")
+            # SQLITE_FULL may already have rolled back the transaction.
+            # A second ROLLBACK would hide the original storage error.
+            if db.in_transaction:
+                db.execute("ROLLBACK")
             raise
         self.draft_link = link
 

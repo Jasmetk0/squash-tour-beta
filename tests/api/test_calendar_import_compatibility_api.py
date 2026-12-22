@@ -79,8 +79,9 @@ def _calendar_document(
             season_week=week,
             start_season_week=week,
             end_season_week=week,
-            calendar_year=2000,
-            year_week=week,
+            calendar_year=2000 + (season_start_year_week + week - 2) // total_season_weeks,
+            # A real source keeps both coordinates of one date consistent.
+            year_week=(season_start_year_week + week - 2) % total_season_weeks + 1,
             host_country="CZE",
             region="Europe",
             main_draw_size=2,

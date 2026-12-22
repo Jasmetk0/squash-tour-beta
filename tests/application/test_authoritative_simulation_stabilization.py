@@ -253,12 +253,19 @@ def test_terminal_walkover_closes_canonical_tournament_with_stage_points(
         expected_schedule_fingerprint=proposal["schedule_fingerprint"],
         expected_position_fingerprint=proposal["position_fingerprint"],
     )
-    semifinals, _ = _driver_command(driver, week, "walkover-semifinals")
-    driver.simulate_next_slot(semifinals)
+    # The current schedule can put same-day semifinals into separate slots.
+    for index in range(len(opening)):
+        command, current = _driver_command(driver, week, f"walkover-semifinals-{index}")
+        if current.eligible_match_ids == (final.match_id,):
+            break
+        assert current.eligible_match_ids
+        assert set(current.eligible_match_ids) <= {match.match_id for match in opening}
+        driver.simulate_next_slot(command)
 
     position = driver.position(run_id="run", branch_id="branch")
     assert len(position.eligible_match_ids) == 1
     final_match_id = position.eligible_match_ids[0]
+    assert final_match_id == final.match_id
 
     with factory() as session:
         semifinal_rows = session.scalars(

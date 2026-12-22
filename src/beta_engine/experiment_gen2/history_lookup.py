@@ -374,6 +374,22 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None):
     return result
 
 
+def _group_texts(rt, groups, select_model):
+    """The texts to decode per group, without events that a child process has validated."""
+    from beta_engine.experiment_gen2.archive_workers import absent_events
+
+    parts = [(elements, remaining) for (_, elements), remaining in groups.items()]
+    absent = absent_events(rt, parts, select_model)
+    if absent is None:
+        for elements, remaining in parts:
+            yield remaining, read_all(rt.sink, elements)
+        return
+    with absent:
+        for group, (elements, remaining) in enumerate(parts):
+            yield remaining, (read(rt.sink, digest) for index, digest in enumerate(elements)
+                              if not absent(group, index))
+
+
 def grouped_matches(rt, match_ids, select_model):
     """One clean, private Finals read: authenticate each selected segment once.
 
@@ -417,8 +433,8 @@ def grouped_matches(rt, match_ids, select_model):
         key = (segment["start"], tuple(segment["elements"]))
         groups.setdefault(key, set()).add(mid)
 
-    for (_, elements), remaining in groups.items():
-        for text in read_all(rt.sink, elements):
+    for remaining, texts in _group_texts(rt, groups, select_model):
+        for text in texts:
             # One synchronous event at a time. Release the temporary graph
             # before resuming automatic cyclic collection.
             with paused_cyclic_gc():

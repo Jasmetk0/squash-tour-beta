@@ -9,6 +9,7 @@ import subprocess
 import sys
 import threading
 import time
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from hashlib import sha256
@@ -23,6 +24,9 @@ from beta_engine.experiment_gen2.native_encoding import active_writer, configure
 
 MAX_INPUT = 64 * 1024
 MAX_REPLY = 8 * 1024 * 1024
+# Allow bounded zlib framing overhead without relaxing the decoded limit.
+MAX_WIRE_REPLY = MAX_REPLY + 64 * 1024
+REPLY_CODECS = ("raw", "zlib1")
 _LIMIT = threading.Lock()
 
 
@@ -97,7 +101,34 @@ def _write(stream, data, limit):
     stream.flush()
 
 
-def worker():
+def _encode_compressed_reply(reply):
+    if not 0 < len(reply) <= MAX_REPLY:
+        raise ValueError("Invalid uncompressed live reply")
+    encoded = zlib.compress(reply, level=1)
+    if not 0 < len(encoded) <= MAX_WIRE_REPLY:
+        raise ValueError("Compressed live reply exceeds wire budget")
+    return encoded
+
+
+def _decode_compressed_reply(encoded):
+    if not 0 < len(encoded) <= MAX_WIRE_REPLY:
+        raise ValueError("Invalid compressed live frame")
+    decoder = zlib.decompressobj()
+    try:
+        # Never materialize more than the decoded budget plus one sentinel
+        # byte. Reject truncation, appended data and concatenated streams.
+        reply = decoder.decompress(encoded, MAX_REPLY + 1)
+    except zlib.error as exc:
+        raise ValueError("Invalid compressed live reply") from exc
+    if (not 0 < len(reply) <= MAX_REPLY or not decoder.eof
+            or decoder.unused_data or decoder.unconsumed_tail):
+        raise ValueError("Incomplete, oversized or trailing compressed live reply")
+    return reply
+
+
+def worker(reply_codec="raw"):
+    if reply_codec not in REPLY_CODECS:
+        raise ValueError("Unsupported live reply codec")
     stats = {}
     writer = configured_writer(SimpleNamespace(serial_encoding_stats=stats))
     if writer is None:
@@ -112,7 +143,10 @@ def worker():
             reply = simulate(request)
             if stats.get("fallback") or stats.get("calls", 0) <= before:
                 raise RuntimeError("Inactive native writer")
-            _write(sys.stdout.buffer, reply, MAX_REPLY)
+            if reply_codec == "zlib1":
+                _write(sys.stdout.buffer, _encode_compressed_reply(reply), MAX_WIRE_REPLY)
+            else:
+                _write(sys.stdout.buffer, reply, MAX_REPLY)
 
 
 def _exchange(child, request):
@@ -120,15 +154,24 @@ def _exchange(child, request):
     return _read(child.stdout, MAX_REPLY)
 
 
+def _exchange_compressed(child, request):
+    _write(child.stdin, request, MAX_INPUT)
+    encoded = _read(child.stdout, MAX_WIRE_REPLY)
+    return _decode_compressed_reply(encoded), len(encoded)
+
+
 class Pool:
-    def __init__(self, workers):
+    def __init__(self, workers, *, reply_codec="raw"):
         if sys.platform not in ("win32", "linux") or type(workers) is not int or workers not in (2, 4):
             raise ValueError("Unsupported experiment")
+        if reply_codec not in REPLY_CODECS:
+            raise ValueError("Unsupported live reply codec")
         self.workers = workers
+        self.reply_codec = reply_codec
         self.children = []
         self.executor = None
         self.busy = threading.Lock()
-        self.sent = self.received = self.matches = 0
+        self.sent = self.received = self.decoded_received = self.matches = 0
         self.validation = 0.0
 
     def __enter__(self):
@@ -142,9 +185,12 @@ class Pool:
             if sys.platform == "win32" and sys.prefix != sys.base_prefix:
                 python = sys._base_executable
                 env["__PYVENV_LAUNCHER__"] = sys.executable
+            args = [python, "-m", "tools.live_match_2370"]
+            if self.reply_codec != "raw":
+                args.append(self.reply_codec)
             for _ in range(self.workers):
                 self.children.append(subprocess.Popen(
-                    [python, "-m", "tools.live_match_2370"], env=env, stdin=subprocess.PIPE,
+                    args, env=env, stdin=subprocess.PIPE,
                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, close_fds=True,
                     creationflags=getattr(subprocess, "DETACHED_PROCESS", 0)))
             return self
@@ -190,18 +236,24 @@ class Pool:
             if len(set(requests)) != len(requests):
                 raise ValueError("Duplicate live task")
             pending = {}
+            exchange = _exchange_compressed if self.reply_codec == "zlib1" else _exchange
 
             def submit(index):
                 data = requests[index]
                 child = self.children[index % self.workers]
-                pending[index] = self.executor.submit(_exchange, child, data)
+                pending[index] = self.executor.submit(exchange, child, data)
                 self.sent += 4 + len(data)
 
             for i in range(self.workers):
                 submit(i)
             for i, request in enumerate(requests):
-                reply = pending.pop(i).result(timeout=30)
-                self.received += 4 + len(reply)
+                response = pending.pop(i).result(timeout=30)
+                if self.reply_codec == "zlib1":
+                    reply, wire_size = response
+                else:
+                    reply, wire_size = response, len(response)
+                self.received += 4 + wire_size
+                self.decoded_received += 4 + len(reply)
                 if i + self.workers < len(requests):
                     submit(i + self.workers)
                 start = time.perf_counter()
@@ -217,4 +269,4 @@ class Pool:
 
 
 if __name__ == "__main__":
-    worker()
+    worker(*sys.argv[1:])

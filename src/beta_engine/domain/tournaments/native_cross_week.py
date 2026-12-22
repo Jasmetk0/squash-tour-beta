@@ -23,9 +23,15 @@ def expected_positions(binding, draw):
 
 def accepted_positions(authority, slots, *, current=None):
     """Read actual week/slot evidence; never infer Q from a current pointer or match order."""
+    expected = expected_positions(authority.canonical_binding, authority.draw)
+    return _accepted_positions(authority, slots, expected, current=current)
+
+
+def _accepted_positions(authority, slots, expected, *, current):
+    # The exact expected map was derived by the same caller in this operation.
+    # This never accepts a caller-supplied map at the public validation boundary.
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
-    expected = expected_positions(authority.canonical_binding, authority.draw)
     eid = authority.edition.edition_id
     positions, records = {}, []
     for slot in slots:
@@ -59,7 +65,7 @@ def due_rounds_cross_week(authority, slots, *, current):
     from beta_engine.domain.tournaments.native_canonical_knockout import native_progress
 
     expected = expected_positions(authority.canonical_binding, authority.draw)
-    accepted, records = accepted_positions(authority, slots, current=current)
+    accepted, records = _accepted_positions(authority, slots, expected, current=current)
     if any(pos.week.ordinal < current.ordinal and mid not in accepted for mid, pos in expected.items()):
         raise ValueError("Cross-week Main requires the completed earlier Qualification")
     plan = authority.canonical_binding.plan(authority.draw)
@@ -83,7 +89,7 @@ def due_qualification_complete(authority, slots, *, current):
     from beta_engine.domain.tournaments.native_canonical_knockout import native_progress
 
     expected = expected_positions(authority.canonical_binding, authority.draw)
-    accepted, records = accepted_positions(authority, slots, current=current)
+    accepted, records = _accepted_positions(authority, slots, expected, current=current)
     # This proves the stored result belongs to the reviewed seed and feeder
     # lineage; counting scheduled IDs alone is insufficient to leave Q week.
     native_progress(authority.canonical_binding.plan(authority.draw), records)

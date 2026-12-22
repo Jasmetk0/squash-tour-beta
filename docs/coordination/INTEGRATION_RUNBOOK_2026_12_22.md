@@ -8,11 +8,12 @@ a #2379.** #2164 a #2368 zůstávají otevřené.
 
 1. **Merge commit ochraně `buuk` vyhovuje.** Přesný commit #2360 lze začlenit bez výjimky z pravidel.
 2. **Ochrana nezastaví červené PR.** Nevyžaduje žádnou kontrolu ani schválení. Podmínky níže je nutné ověřit ručně.
-3. **#2381 a #2379 jsou teď v konfliktu** ve třech souborech. Před integrací potřebují složenou větev s vlastním ověřením.
+3. **#2381 a #2379 se už slévají bez konfliktu**, ale jejich spojení zatím nikdo netestoval ani nezměřil. Před integrací
+   potřebují složenou větev s vlastním ověřením.
 
 ## Ověřená fakta
 
-Stav 22. 12. 2026 kolem 22:10 (Praha).
+Stav 22. 12. 2026 kolem 22:20 (Praha).
 
 | Co | Výsledek |
 | --- | --- |
@@ -31,8 +32,8 @@ právě jedno zařazení a rozdíl neobsahuje přejmenování. Problém, na kter
 u kandidáta nehrozí. Totéž vyšlo pro #2378, #2377, #2371, #2381, #2379 a #2376 proti jejich předchůdci. Jde o výpočet,
 ne o skutečný běh na GitHubu.
 
-**Zkouška merge nanečisto** (lokálně, `--no-ff`): #2360, #2378, #2377, #2371 a #2381 prošly v tomto pořadí bez konfliktu.
-#2379 skončil konfliktem, #2376 po jeho vynechání prošel. `git revert -m 1` merge kandidáta vrátí přesně strom `buuk`.
+**Zkouška merge nanečisto** (lokálně, `--no-ff`): #2360, #2378, #2377, #2371, #2381, #2379 a #2376 prošly v tomto pořadí bez
+konfliktu. Dřívější konflikt #2379 (`e6ca2883`) s #2381 na nové hlavě `82bcd248` zmizel. Čisté slití neověřuje chování. `git revert -m 1` merge kandidáta vrátí přesně strom `buuk`.
 
 ## Akceptační podmínky
 
@@ -65,16 +66,16 @@ Podle cest v rozdílu se mají spustit i tyto workflow, které na `fb734d9d` sam
 
 ### B. Před merge #2378 a #2377
 
-- [ ] CI na přesné hlavě je zelené. #2378 `68083d4d` už prošel včetně Fast CI Final. U #2377 `1dd348fa` při psaní ještě běželo
-      13 kritických částí. Obě review jsou bez otevřeného nálezu.
+- [x] CI v Draftu na přesné hlavě je zelené včetně Fast CI Final: #2378 `68083d4d` (21 kontrol prošlo, 31 přeskočeno) a
+      #2377 `1dd348fa` (23 prošlo, 8 přeskočeno). Obě review jsou bez otevřeného nálezu.
 - [ ] Ready akceptace na nové hlavě po přesměrování na `buuk` prošly. V Draftu se přeskakují.
 - [ ] Proběhla browserová kontrola importu kalendáře. Zatím chybí.
 
 ### C. Před výkonovými PR
 
 - [ ] #2371 má zelené CI proti novému `buuk`.
-- [ ] #2381 a #2379 jsou v tomto pořadí složené v jedné nové větvi. Konflikty jsou v `canonical_writer.cpp`,
-      `history_lookup.py` a `test_grouped_finals_match_history.py`.
+- [ ] #2381 a #2379 jsou v tomto pořadí složené v jedné nové větvi. Obě mění `canonical_writer.cpp`,
+      `history_lookup.py` a `test_grouped_finals_match_history.py`, tam je potřeba výsledek slití přečíst.
 - [ ] Na složené větvi prošly testy obou vláken, sestavení kompilovaného modulu a platformní testy.
 - [ ] Párové měření W14 na složené větvi potvrdilo shodné identity a špičku pod 8 GiB.
 - [ ] Celosezónní běh s #2376 potvrdil identity, Restore a paměť. Teprve potom samostatně rozhodnout o zapnutí přepínačů.
@@ -156,5 +157,6 @@ označí jako **Merged**: #2261, #2270, #2295 až #2298 a #2300 až #2305. Jejic
 ## Omezení
 
 Na GitHubu jsem postup neprováděl. Nepřímé označení PR jako Merged a opakování Fast CI jsem nezkoušel, vycházím z pravidel
-v `ci.yml` a ze známého chování GitHubu. Zkouška merge platí pro #2381 `e798d75a`, #2379 `3fad8df5` a #2376 `6ca5d94f`.
-Konflikt #2379 trvá i na novější hlavě `e6ca2883`. Po každé další změně hlav je nutné zkoušku zopakovat.
+v `ci.yml` a ze známého chování GitHubu. Zkouška merge platí pro
+#2371 `84ddcd2d`, #2381 `e798d75a`, #2379 `82bcd248` a #2376 `6ca5d94f`. #2381 má ještě dostat další commit. Po každé změně
+hlav je nutné zkoušku zopakovat.

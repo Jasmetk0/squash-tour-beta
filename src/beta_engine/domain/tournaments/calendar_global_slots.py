@@ -623,6 +623,27 @@ def slot_match_id(authority, index):
     return f"{authority.edition.edition_id}:{bracket(authority)[index]}"
 
 
+def due_slot_match_ids(due):
+    """Resolve the current inspected slot's IDs with one feeder plan per Edition.
+
+    The caller supplies the concrete tuple returned by next_schedule. Reuse
+    only inside this synchronous, read-only projection, by exact authority
+    identity (not an Edition ID or a claimed fingerprint). There is no
+    cross-call cache and the ordinary plan verifier still runs for every
+    distinct authority. Preserve the order and duplicates of the due rows.
+    """
+    plans = {}
+    result = []
+    for authority, index, _ in due:
+        if not is_canonical_edition(authority):
+            result.append(slot_match_id(authority, index))
+            continue
+        key = id(authority)
+        if key not in plans:
+            plans[key] = (authority, _slot_feeders(authority).topology.plans)
+        result.append(plans[key][1][index].match_id)
+    return tuple(result)
+
 
 def match_seed(authority, match_id):
     if is_canonical_edition(authority):

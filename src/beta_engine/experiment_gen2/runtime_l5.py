@@ -1361,6 +1361,12 @@ class L5Runtime(L2Runtime):
         if command.action in {"next-slot", "next-match"}:
             with inspection_inputs(match_guard_budget=0):
                 return super().preview(command)
+        if command.action in {"transition", "season-transition"}:
+            # Publication verifies the complete canonical tournament and then
+            # derives ranking awards from its matches. Stream the same bytes,
+            # reusing only guarded match digests within this Preview.
+            with inspection_inputs(match_guard_budget=64 * 1024 * 1024):
+                return super().preview(command)
         return super().preview(command)
 
     def execute(self, request_json, *, journal=True):
@@ -1400,8 +1406,12 @@ class L5Runtime(L2Runtime):
         action = command.get("action") if isinstance(command, dict) else None
         if isinstance(request_json, CalendarTourCommit):
             action = request_json.command.action
+        # Week/Season publication also verifies and hashes terminal results
+        # while closing the history window. Each Execute owns a fresh scope;
+        # no match hash from Preview or another command is trusted here.
         inputs = (inspection_inputs(match_guard_budget=64 * 1024 * 1024)
-                  if action in ("next-slot", "next-match") else contextlib.nullcontext())
+                  if action in ("next-slot", "next-match", "transition", "season-transition")
+                  else contextlib.nullcontext())
         with _STEP_LOCK, inputs:
             previous, self._slot_encoding = self._slot_encoding, None
             try:

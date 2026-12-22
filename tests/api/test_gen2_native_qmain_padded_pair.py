@@ -130,3 +130,88 @@ def test_same_saved_padded_pair_first_slot_is_invariant_to_batch_or_reverse_matc
         unchanged = tour.view()
         assert unchanged["saved_head_revision_id"] == base["saved_head_revision_id"]
         same_sporting_state(unchanged, base)
+
+
+@pytest.mark.smoke
+def test_next_match_draft_only_persists_saved_slot_versions(tmp_path, monkeypatch):
+    """Replacing the live slot must keep the receipts and any explicitly Saved prefix."""
+    from contextlib import closing
+
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
+    from beta_engine.experiment_gen2 import runtime_l2
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+    from tests.api.test_calendar_tour_flow import command
+
+    case = PaddedPairCase("synthetic-slot-draft", population=64)
+    career = case.create(tmp_path)
+    with career.serve() as tour:
+        _advance_to(tour, 0, 2)
+        case.approve(tour)
+        opening = _advance_to(tour, 0, case.play_week)
+    assert len(opening["next_slot"]["matches"]) == 8
+
+    monkeypatch.setenv("G2_L5", "1")
+    monkeypatch.setenv("G2_K27", "1")
+    monkeypatch.setattr(runtime_l2, "INCR", True)
+    monkeypatch.setattr(runtime_l2, "SHARE", True)
+    requests, replies, versions = [], [], []
+
+    def check_staging(rt):
+        replaced = set(versions[:-1])
+        assert not replaced.intersection(rt.sink.pending)
+        assert replaced.isdisjoint(digest for _, digest, _ in rt._digests.values())
+
+    def play(rt, count):
+        for _ in range(count):
+            cmd = CalendarTourCommand.model_validate(command(
+                rt.tour_view(), "next-match", name=f"individual-{len(requests)}",
+            ))
+            requests.append({
+                "command": cmd.model_dump(mode="json"),
+                "expected_preview_fingerprint": rt.preview(cmd)[0]["preview_fingerprint"],
+                "explicit_confirmation": True,
+            })
+            if len(requests) == 2:
+                # Reject a successor without losing the prior verified partial slot.
+                prior = rt.cp_fp, rt.tour_fingerprint, rt.draft_link
+                with monkeypatch.context() as patch:
+                    patch.setenv("G2_FAULT", "draft_before_commit")
+                    with pytest.raises(RuntimeError, match="draft_before_commit"):
+                        rt.execute(requests[-1])
+                assert (rt.cp_fp, rt.tour_fingerprint, rt.draft_link) == prior
+                assert rt.windows["cp.events"].digests[-1] == versions[-1]
+                assert len(rt.pending) == 1
+            replies.append(rt.execute(requests[-1]))
+            versions.append(rt.windows["cp.events"].digests[-1])
+            check_staging(rt)
+
+    with closing(L5Store(career.database, run_id=career.run)) as store:
+        def opened():
+            return closing(L5Runtime.open(store, career.run, career.source))
+
+        with opened() as rt:
+            initial_receipts = rt.receipts_total()
+            play(rt, 4)
+            assert len(set(versions)) == 4
+            before = rt.cp_fp, rt.tour_fingerprint
+        with opened() as rt:
+            assert rt.recovery == {"status": "recovered", "entries": 4}
+            assert (rt.cp_fp, rt.tour_fingerprint) == before
+            check_staging(rt)
+            with monkeypatch.context() as patch:
+                patch.setenv("G2_FAULT", "save_before_commit")
+                with pytest.raises(RuntimeError, match="save_before_commit"):
+                    rt.save("partial")
+            assert not store.has_blob(versions[-1])
+            rt.save("partial")
+            assert store.has_blob(versions[-1])
+        with opened() as rt:
+            play(rt, 4)
+            assert not rt.cp.events[-1].remaining
+            rt.save("complete")
+        with opened() as rt:
+            assert [rt.execute(request) for request in requests] == replies
+            assert not rt.pending
+            assert [i for i, digest in enumerate(versions, 1) if store.has_blob(digest)] == [4, 8]
+            assert rt.receipts_total() == initial_receipts + 8
+    assert career.audit()["head"] == "complete"

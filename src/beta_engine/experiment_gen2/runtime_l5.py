@@ -1444,11 +1444,14 @@ class L5Runtime(L2Runtime):
                     self._release_slot_encoding(current)
 
     def _release_slot_encoding(self, encoding):
-        # A failed journal never installed the staged text into the window.
+        # Keep a verified partial slot only while it owns the live tail.
+        # A rejected Execute never installed its successor there.
         key = id(encoding.checkpoint_event)
         staged = self._digests.get(key)
         if staged is not None and staged[2] is not None:
-            self._digests.pop(key)
+            events = self.windows["cp.events"].objs
+            if not events or events[-1] is not encoding.checkpoint_event:
+                self._digests.pop(key)
         encoding.clear()
 
     def _verify_slot_encoding(self, event):
@@ -1456,7 +1459,7 @@ class L5Runtime(L2Runtime):
         if encoding is None or encoding.checkpoint_event is not event:
             raise G2IntegrityError("Slot identity changed after checkpoint calculation")
         # Stage the normal ledger encoding early, while the journal is untouched.
-        # _sync_lists consumes this exact digest and text through digest_of(put=True).
+        # The live window, closure and Save all use this exact digest and text.
         if self.digest_of(event) != encoding.checkpoint_digest:
             raise G2IntegrityError("Slot content changed after checkpoint calculation")
 
@@ -1556,7 +1559,16 @@ class L5Runtime(L2Runtime):
 
     def _set_window(self, seq_name, objs):
         window = self.windows[seq_name]
-        window.objs, window.digests = list(objs), [self.digest_of(o, put=True) for o in objs]
+        # Next Match replaces the incomplete tail of cp.events. Keep its bytes
+        # in the identity cache until _physical (Save/replay) or _close stages
+        # them. _prune_digests releases replaced tails without deleting any
+        # shared sink entry. Receipts and all other sequences stage normally.
+        defer = None
+        if seq_name == "cp.events" and self._slot_encoding is not None:
+            event = self._slot_encoding.checkpoint_event
+            if event is not None and event.remaining:
+                defer = event
+        window.objs, window.digests = list(objs), [self.digest_of(o, put=o is not defer) for o in objs]
 
     def _prune_scope(self):
         """L2 pruning plus the production memos that L2 leaves bounded but large.

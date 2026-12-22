@@ -1,7 +1,7 @@
 # Klasifikace otevřených PR k 22. 12. 2026
 
 Podklad k [plánu integrace](INTEGRATION_PLAN_2026_12_22.md). Stav 359 PR otevřených 22. 12. 2026 ve 20:00 (Praha).
-Novější #2377, #2378 a #2379 popisuje plán.
+Novější #2377 až #2382 popisuje plán.
 
 - **Obsaženo**: kolik přidaných řádků kódu a testů daného PR (proti jeho vlastní základně, řádky delší než 12 znaků)
   je v kandidátovi #2371. U skupin A a A0 rozhoduje Git ancestry, údaj se neuvádí. „bez kódu“ znamená, že PR
@@ -99,12 +99,11 @@ Novější #2377, #2378 a #2379 popisuje plán.
 | #1810 | `bb0cfdbfa` | `claude/ecstatic-davinci-qpie07` | ancestry | 0 | červené | Draft: one canonical runtime JSON encoding per native read (W52 A/B) |
 | #1809 | `ebbe995b3` | `claude/ecstatic-davinci-qpie07` | ancestry | 0 | bez Fast CI | Draft: reuse hash-verified Saved payload in native progress (W52 measured) |
 
-## B · obsah převzat, navrženo zavřít (49)
+## B · obsah převzat, navrženo zavřít (48)
 
 | PR | SHA | Základna | Obsaženo | Konflikty | CI | Název |
 | --- | --- | --- | --- | --- | --- | --- |
 | #2369 | `4eb3edd7f` | `work/gen2-runner-calibration-20261222` | 475/475 | 0 | zelené | EXPERIMENT — compose S0 encoding and narrowed terminal projection reuse; W14 ABBA — DO NOT MERGE |
-| #2368 | `2693f9f99` | `work/gen2-runner-calibration-20261222` | 33/206 | 0 | zelené | EXPERIMENT — compose native-week canonical records with compiled writer in S0 — DO NOT MERGE |
 | #2355 | `d4bb27b28` | `codex/2352-windows-history` | bez kódu | 0 | zelené | Gen II acceptance: run compact Saved export against fresh production frontend |
 | #2327 | `eeb231d80` | `work/gen2-fax-v03-multi-season-benchmark-20261220` | 131/131 | 1 | červené | Gen II: release stale replay slot graphs and cap encoded-match retention |
 | #2326 | `b46c14007` | `work/gen2-fax-v03-multi-season-benchmark-20261220` | 81/81 | 1 | červené | Gen II: bounded authenticated window decode on reopen |
@@ -153,7 +152,7 @@ Novější #2377, #2378 a #2379 popisuje plán.
 | #2196 | `8af2555fd` | `work/phase6-unified-20261214` | 85/93 | 66 | bez Fast CI | Gen II Phase 8 · Stream authenticated tournament bytes in cold Admin history |
 | #2195 | `174781d2b` | `buuk` | 65/65 | 0 | bez Fast CI | Saved inspection / Reduce defensive copy overhead of authenticated private projections |
 
-## B2 · převzato v přepracované podobě, zavřít po namátkové kontrole (27)
+## B2 · převzato v přepracované podobě, zavřít po namátkové kontrole (26)
 
 | PR | SHA | Základna | Obsaženo | Konflikty | CI | Název |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -166,7 +165,6 @@ Novější #2377, #2378 a #2379 popisuje plán.
 | #2247 | `461c2c38d` | `buuk` | 18190/18299 | 54 | jiné selhání | Phase 9: consolidate the exact tested Gen II Phase 8 integration |
 | #2189 | `60c378bf2` | `buuk` | 14089/14371 | 63 | jiné selhání | Phase 6 / Unified Gen II Admin, FAX Finals and private career restore (internal, do not merge) |
 | #2169 | `924b982ac` | `buuk` | 9910/10076 | 42 | jiné selhání | Integrate native FAX prestart and sporting root with Gen II Saved Draw and direct W7 replay |
-| #2164 | `dc57b09b2` | `work/gen2-integrated-d-20261213` | 128/199 | 8 | bez Fast CI | Gen II: reuse verified match-result bytes within one slot command |
 | #2124 | `ad8646d6a` | `work/native-opening-main-009-011-20261212` | 438/474 | 61 | bez Fast CI | Native Tour · one signed W1 slot for 008–012 with public notice and W2 ranking continuity |
 | #2122 | `0bba487ea` | `work/native-entry-w1-qualification-20261212` | 447/463 | 60 | bez Fast CI | Native Entry · preserve simultaneous YW36 Main for 009/010 and bind the W1 publication review |
 | #2120 | `9fe342b72` | `work/fax-main-008-live-week-one` | 553/621 | 56 | bez Fast CI | Native Tour · close live Qualification after pre-Run Main and persist the W1 field |
@@ -273,14 +271,15 @@ Novější #2377, #2378 a #2379 popisuje plán.
 | #2190 | `3bb106e5b` | `buuk` | 5/77 | 2 | bez Fast CI | Test Suite 2.1 / Reuse verified W2 input across two independent knockout suites |
 | #2157 | `b30aa9f9a` | `buuk` | 2/6 | 0 | bez Fast CI | Reuse the verified position read in the slow Earth fork acceptance |
 
-## P · měření nebo důkaz, neintegrovat (2)
+## P · měření nebo důkaz, neintegrovat (3)
 
 | PR | SHA | Základna | Obsaženo | Konflikty | CI | Název |
 | --- | --- | --- | --- | --- | --- | --- |
 | #2375 | `004e4e7ac` | `work/gen2-runner-calibration-20261222` | 0/672 | 0 | červené | [EXPERIMENT · HOLD · DO NOT MERGE] Gen II live MatchEngine workers and early FAX A/B/B/A (#2370) |
 | #2372 | `f1766dac9` | `work/gen2-terminal-cache-restore-20261222` | 0/360 | 0 | zelené | Gen II HOLD — gated same-runner full FAX S0/S1 A/B/C cumulative performance proof |
+| #2368 | `2693f9f99` | `work/gen2-runner-calibration-20261222` | 33/206 | 0 | zelené | EXPERIMENT — compose native-week canonical records with compiled writer in S0 — DO NOT MERGE |
 
-## E · nahrazený experiment nebo diagnostika, archivovat (84)
+## E · nahrazený experiment nebo diagnostika, archivovat (85)
 
 | PR | SHA | Základna | Obsaženo | Konflikty | CI | Název |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -291,6 +290,7 @@ Novější #2377, #2378 a #2379 popisuje plán.
 | #2176 | `3e626dc58` | `work/phase2-history-closed-editions-20261213` | 1/451 | 3 | bez Fast CI | [Experiment] Reopen a replay-verified Gen II Edition projection under a separate local key |
 | #2175 | `5e719817e` | `work/gen2-hybrid-abi-phase3-20261213` | 0/317 | 0 | bez Fast CI | [EXPERIMENT · DO NOT MERGE] Gen II · batch seven independent single draws per rally segment |
 | #2165 | `e991daf5e` | `work/gen2-command-result-bytes-20261213` | 11/50 | 8 | bez Fast CI | Gen II experiment · reuse verified match results in sequential slots without workers |
+| #2164 | `dc57b09b2` | `work/gen2-integrated-d-20261213` | 128/199 | 8 | bez Fast CI | Gen II: reuse verified match-result bytes within one slot command |
 | #2162 | `6eb0974e4` | `buuk` | 0/210 | 0 | bez Fast CI | [DIAGNOSTIC — DO NOT MERGE] Gen II · FAX W5/W7 compatibility and exact worker comparison |
 | #2159 | `ec7732f5d` | `buuk` | 72/415 | 7 | jiné selhání | Gen II-L5: isolate slot ranking validation and compact match workers |
 | #2144 | `ce452f9a6` | `experiment/gen2-fax-provisional-retractions-20261212` | 0/452 | 14 | bez Fast CI | [EXPERIMENT — DO NOT MERGE] Gen II-L5 · FAX · postup z kvalifikace při odhlášení před losem |

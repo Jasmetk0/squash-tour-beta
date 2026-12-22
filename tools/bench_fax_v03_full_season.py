@@ -663,7 +663,7 @@ def run_benchmark(
                 final_ranking = rt.ranking_at(rt.state.week.ordinal)
                 final_ranking_fp = final_ranking.fingerprint if final_ranking is not None else None
                 serial_stats = dict(store.serial_encoding_stats)
-                l5_runtime_timings = dict(getattr(rt, "timings", {}))
+                l5_runtime_timings = dict(rt.timers)
                 if multi:
                     finals_summary = tuple({
                         **_saved_finals_summary(rt, spec=spec), "season_index": spec.week.season_index,

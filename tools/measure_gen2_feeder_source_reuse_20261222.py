@@ -104,7 +104,10 @@ def child(output):
 
 
 def leg(root, sha, label):
-    from gen2_benchmark_runner import safe_probe
+    if __package__:
+        from .gen2_benchmark_runner import safe_probe
+    else:
+        from gen2_benchmark_runner import safe_probe
 
     actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     if actual != sha:
@@ -132,7 +135,10 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "child":
         child(Path(sys.argv[2]))
         return
-    from gen2_benchmark_runner import assess_runner
+    if __package__:
+        from .gen2_benchmark_runner import assess_runner
+    else:
+        from gen2_benchmark_runner import assess_runner
 
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("base", "candidate", "output"):

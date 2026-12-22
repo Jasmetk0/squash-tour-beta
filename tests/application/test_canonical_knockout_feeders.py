@@ -544,3 +544,27 @@ def test_legacy_topology_fingerprints_keep_exact_prechange_payloads(kind, expect
     )
     # Independently computed using the original projector at merged base 7620b89a.
     assert result.fingerprint == expected
+
+
+def test_scoped_seed_resolver_preserves_every_seed_and_rejects_foreign_nodes(games, monkeypatch):
+    plan, matches, _, _, _ = games[32]
+    expected = project_knockout_progress(plan=plan, matches=matches)
+    ready = project_knockout_progress(plan=plan, matches=())
+    lookup = plan._match_seed_lookup()
+    for node in plan.topology.plans:
+        assert lookup(node.match_id) == plan.match_seed(node.match_id)
+    for invalid_id in (*plan.topology.bye_match_ids, "foreign-match"):
+        with pytest.raises(ValueError, match="real executable"):
+            lookup(invalid_id)
+        with pytest.raises(ValueError, match="real executable"):
+            plan.match_seed(invalid_id)
+
+    def unexpected_public_call(*args, **kwargs):
+        pytest.fail("Canonical progress rebuilt the seed membership per match")
+
+    monkeypatch.setattr(CanonicalKnockoutFeederPlan, "match_seed", unexpected_public_call)
+    assert project_knockout_progress(plan=plan, matches=matches) == expected
+    assert project_knockout_progress(plan=plan, matches=()) == ready
+    stale = (matches[0].model_copy(update={"seed": matches[0].seed + 1}), *matches[1:])
+    with pytest.raises(ValueError, match="seed differs"):
+        project_knockout_progress(plan=plan, matches=stale)

@@ -79,7 +79,7 @@ def child(output):
          patch.object(slots, "_freeze_slot", counted_build):
         report = bench.run_benchmark(players=PLAYERS, seed=SEED, planned_seasons=2,
                                      target_ordinal=TARGET, verify_reopen_restore=True, verbose=False)
-    if [row[0] for row in commands if row[1] in {"transition", "season-transition"}] != list(range(TARGET - 1)):
+    if [row[0] for row in commands if row[1] in {"transition", "season-transition"}] != list(range(TARGET)):
         raise RuntimeError("Missing weekly Saved boundaries")
     if len({r[3] for r in commands}) != len(commands):
         raise RuntimeError("A command lacks its own Saved revision")

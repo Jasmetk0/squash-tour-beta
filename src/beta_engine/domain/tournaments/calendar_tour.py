@@ -727,6 +727,37 @@ def lifecycle_calendars(state):
 
 def canonical_award_result(authority, award, *, edition_id, completed, published):
     """Project one frozen award after checking the Edition's terminal fingerprint."""
+    return _canonical_award_result(
+        authority.edition.fingerprint, authority.tournament_fingerprint,
+        authority.edition.validity_weeks, award,
+        edition_id=edition_id, completed=completed, published=published,
+    )
+
+
+def canonical_award_results(authority, awards, *, edition_id, completed, published):
+    """Project a complete, already validated award tuple in source order.
+
+    This is synchronous local reuse of one Edition fingerprint, never a memo
+    across operations (the Edition contains nested mutable values). No caller
+    may supply or retrieve a cached fingerprint. All award hashes and result
+    model validation still happen individually.
+    """
+    if not awards:
+        return ()
+    edition_fingerprint = authority.edition.fingerprint
+    played_fingerprint = authority.tournament_fingerprint
+    validity_weeks = authority.edition.validity_weeks
+    return tuple(
+        _canonical_award_result(
+            edition_fingerprint, played_fingerprint, validity_weeks, award,
+            edition_id=edition_id, completed=completed, published=published,
+        )
+        for award in awards
+    )
+
+
+def _canonical_award_result(edition_fingerprint, played_fingerprint, validity_weeks,
+                            award, *, edition_id, completed, published):
     qualification = (
         award.ranking_points_awarded
         if award.reached_stage.startswith("qualification_")
@@ -736,15 +767,15 @@ def canonical_award_result(authority, award, *, edition_id, completed, published
         edition_id=edition_id,
         player_id=award.player_id,
         source_fingerprint=canonical_hash({
-            "edition": authority.edition.fingerprint,
-            "played": authority.tournament_fingerprint,
+            "edition": edition_fingerprint,
+            "played": played_fingerprint,
             "award": award.award_fingerprint,
         }),
         completed_week=completed,
         first_publication_week=published,
         qualification_points=qualification,
         main_points=award.ranking_points_awarded - qualification,
-        validity_weeks=authority.edition.validity_weeks,
+        validity_weeks=validity_weeks,
     )
 
 
@@ -770,12 +801,10 @@ def edition_results(authority, event):
         target = event.week.calendar.position_at_ordinal(event.week.ordinal + 1)
         published = CalendarRankingWeek(season_index=target.season_index, week=target.season_week)
         completed = ranking_week(event.week)
-        results = []
-        for award in event.ranking_awards:
-            results.append(canonical_award_result(
-                authority, award, edition_id=event.tournament_id, completed=completed, published=published,
-            ))
-        return tuple(results)
+        return canonical_award_results(
+            authority, event.ranking_awards, edition_id=event.tournament_id,
+            completed=completed, published=published,
+        )
     if authority.tournament_fingerprint != played_fingerprint:
         raise ValueError("Edition result is detached from played MatchEngine evidence")
     if (

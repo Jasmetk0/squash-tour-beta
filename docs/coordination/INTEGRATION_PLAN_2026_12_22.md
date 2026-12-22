@@ -3,6 +3,8 @@
 Podklad pro Radima a hlavního technického koordinátora. Dokument nic neschvaluje: každý merge a každé
 zavření PR rozhoduje Radim. Žádné PR ani issue nebylo zavřeno a do `buuk` se nic nemergovalo.
 
+Souhrn celého bloku s výsledky a doporučeními: [DEVELOPMENT_BLOCK_SUMMARY_2026_12_22.md](DEVELOPMENT_BLOCK_SUMMARY_2026_12_22.md).
+
 Kompletní tabulka všech PR: [INTEGRATION_PR_TABLE_2026_12_22.md](INTEGRATION_PR_TABLE_2026_12_22.md).
 
 ## Závěr
@@ -84,8 +86,8 @@ hlavě červené Fast CI, takže se nehodí k samostatnému merge. Zelená řada
 Přesné provedení, akceptační podmínky a návrat zpět popisuje #2383
 (`docs/coordination/INTEGRATION_RUNBOOK_2026_12_22.md`). Tento plán vysvětluje pořadí a zařazení.
 
-Pořadí bylo zkoušeno postupným `git merge-tree` od `buuk`. Vlny 1 až 4 projdou bez konfliktu s výjimkou #2299
-a aktuálně také #2379 po #2381.
+Pořadí bylo zkoušeno postupným `git merge-tree` od `buuk`. Vlny 1 až 4 projdou bez konfliktu s výjimkou #2299 a jednoho importu
+u #2379 po #2381, viz souhrn.
 Čistý textový merge neznamená ověřené chování, každá vlna potřebuje vlastní CI.
 
 ### Vlna 0 · Rozhodnutí a příprava

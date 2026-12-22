@@ -230,3 +230,34 @@ def test_a_dependent_item_cannot_be_accepted_while_its_date_target_is_invalid(ta
     status, _ = _confirm(packages, preview, document=doc, selected_entities=[METADATA, EARLY])
     assert status == 409
     assert _request("GET", packages)[1]["state"] is None
+
+
+@pytest.mark.parametrize("change", [{"season_week": 70, "start_season_week": 70, "end_season_week": 70},
+                                    {"host_country": "CZ"}, {"event_id": "renamed"}, {"week": 9}])
+def test_one_unreadable_event_blocks_only_itself(target, change):
+    packages = target[2]
+    doc = _preview(_source_path(packages))["document"]
+    next(e["payload"] for e in doc["entities"] if e["source_entity_id"] == "cup-58").update(change)
+    for weeks in ({}, {LATE: 51}):
+        body = {"document": doc, "calendar_weeks": weeks}
+        preview = _preview(packages, body)
+        assert preview["invalid"] == [LATE] and EARLY in preview["additions"]
+        assert preview["conflicts"] == [LATE + ":incompatible_run_calendar"]
+        assert preview["calendar_dates"][LATE]["blocker"]
+        assert _confirm(packages, preview, **body)[0] == 409
+    preview = _preview(packages, {"document": doc})
+    status, result = _confirm(packages, preview, document=doc, selected_entities=[METADATA, EARLY])
+    assert status == 200, result
+
+
+@pytest.mark.parametrize("change", [{}, {"season": "2050/2051", "calendar_year": 2050}])
+def test_event_in_another_package_type_gets_the_same_review(target, change):
+    packages = target[2]
+    leaf = _preview(_source_path(packages))["document"]
+    event = next(e for e in leaf["entities"] if e["source_entity_id"] == "cup-10")
+    event["payload"].update(change or {"year_week": 46})
+    doc = {"package_type": "Category", "package_id": "side-package", "source_version": 1,
+           "explicit_scope": leaf["explicit_scope"], "entities": [event]}
+    preview = _preview(packages, {"document": doc})
+    assert preview["invalid"] == ["side-package/cup-10"]
+    assert _confirm(packages, preview, document=doc)[0] == 409

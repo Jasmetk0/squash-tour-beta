@@ -259,14 +259,14 @@ class CalendarDateReview(BaseModel):
     """Run-side date proposal. The source Package remains byte-for-byte unchanged."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
-    original_week: int
-    original_end_week: int
+    original_week: int | None
+    original_end_week: int | None
     original_year: int | None
     original_year_week: int | None
     target_weeks_per_year: int
     target_offset: int
-    target_week: int
-    target_end_week: int
+    target_week: int | None
+    target_end_week: int | None
     target_year: int | None = None
     target_year_week: int | None = None
     explicit: bool

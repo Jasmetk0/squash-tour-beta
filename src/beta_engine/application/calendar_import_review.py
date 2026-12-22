@@ -10,23 +10,21 @@ from beta_engine.application.calendar_package_run_adapter import (
     CALENDAR_EVENT_ENTITY_KIND,
     CALENDAR_METADATA_ENTITY_KIND,
 )
-from beta_engine.application.run_calendar_read_authority import resolve_saved_run_calendar
-from beta_engine.domain.calendar.calendar_import_compatibility import (
-    calendar_event_incompatibilities,
-)
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.run_packages import (
     CalendarDateReview,
     CanonicalPackageDocument,
     PackageEntity,
-    PackageType,
 )
 from beta_engine.domain.tournaments.edition_entry_timing import (
     EditionEntryTiming,
     resolve_entry_timing,
 )
-from beta_engine.domain.tournaments.models import SeasonCalendarEvent, SeasonCalendarMetadata
+from beta_engine.domain.tournaments.models import (
+    SeasonCalendarEvent,
+    SeasonCalendarMetadata,
+)
 
 
 def _check_dependencies(event: SeasonCalendarEvent, play: RunWeekPosition, moved: bool) -> dict:
@@ -119,54 +117,63 @@ def _review_event(
     return CalendarDateReview(**dates)
 
 
-def _parse_event(payload, clock):
-    """Return no date review when only the target clock check can name the problem.
+def _week(value) -> int | None:
+    return value if type(value) is int else None
 
-    A week outside the shared event model is still one blocked event, not a
-    reason to refuse the preview of every independent item in the document.
-    """
+
+def _blocked_event(payload, clock: RunCalendar, week: int | None, error: ValueError) -> CalendarDateReview:
+    """Block one unreadable event and keep every independent item reviewable."""
+    if isinstance(error, ValidationError):
+        details = "; ".join(
+            f"{'.'.join(map(str, item['loc'])) or 'event'}: {item['msg']}" for item in error.errors()
+        )
+        reason = f"The shared Season Calendar model cannot read this event ({details})"
+    else:
+        reason = str(error)
+    start = _week(payload.get("season_week", payload.get("week")))
+    end = _week(payload.get("end_season_week"))
+    return CalendarDateReview(
+        original_week=start, original_end_week=start if end is None else end,
+        original_year=_week(payload.get("calendar_year")),
+        original_year_week=_week(payload.get("year_week")),
+        target_weeks_per_year=clock.weeks_per_year, target_offset=clock.season_start_year_week,
+        target_week=start if week is None else week, target_end_week=end if week is None else week,
+        explicit=week is not None, blocker=reason,
+    )
+
+
+def _review_item(item, leaf, clock, week) -> CalendarDateReview:
+    payload = item.payload
     try:
-        return SeasonCalendarEvent.model_validate(payload)
-    except ValidationError:
-        if calendar_event_incompatibilities(payload, clock):
-            return None
-        raise
-
-
-def _calendar_events(document, clock):
-    for leaf in document.leaf_documents():
-        if leaf.package_type != PackageType.CALENDAR:
-            continue
-        items = [item for item in leaf.entities
-                 if item.entity_kind == CALENDAR_EVENT_ENTITY_KIND and item.valid]
-        if not items:
-            continue
         source = _source_clock(leaf)
-        for item in items:
-            event = _parse_event(item.payload, clock)
-            if event is None:
-                continue
-            if event.event_id != item.source_entity_id or item.payload.get("week", event.week) != event.week:
-                raise ValueError("Source Calendar event identity or week differs")
-            yield f"{leaf.package_id}/{item.source_entity_id}", (event, source)
+        event = SeasonCalendarEvent.model_validate(payload)
+        if event.event_id != item.source_entity_id or payload.get("week", event.week) != event.week:
+            raise ValueError("Source Calendar event identity or week differs")
+    except ValueError as error:
+        return _blocked_event(payload, clock, week, error)
+    return _review_event(event, clock, week, source)
 
 
 def review_calendar_dates(
-    session, *, run_id: str, branch_id: str, document: CanonicalPackageDocument,
+    documents: tuple[CanonicalPackageDocument, ...], *, clock: RunCalendar | None,
     calendar_weeks: dict[str, int] | None,
 ) -> dict[str, CalendarDateReview]:
+    """Review every Calendar event by its own kind, whatever Package carries it."""
     choices = calendar_weeks or {}
-    clock = None
-    if any(item.entity_kind == CALENDAR_EVENT_ENTITY_KIND and item.valid
-           for leaf in document.leaf_documents() if leaf.package_type == PackageType.CALENDAR
-           for item in leaf.entities):
-        clock = resolve_saved_run_calendar(session, run_id=run_id, branch_id=branch_id)
-    events = dict(_calendar_events(document, clock))
-    if choices.keys() - events.keys() or any(type(w) is not int for w in choices.values()):
+    events = {
+        f"{leaf.package_id}/{item.source_entity_id}": (item, leaf)
+        for leaf in documents for item in leaf.entities
+        if item.entity_kind == CALENDAR_EVENT_ENTITY_KIND and item.valid
+    }
+    if choices.keys() - events.keys() or any(type(week) is not int for week in choices.values()):
         raise ValueError("Date correction must name an imported Calendar event and integer week")
+    if not events:
+        return {}
+    if clock is None:
+        raise ValueError("Calendar events require the target Run calendar")
     return {
-        label: _review_event(event, clock, choices.get(label), source)
-        for label, (event, source) in events.items()
+        label: _review_item(item, leaf, clock, choices.get(label))
+        for label, (item, leaf) in events.items()
     }
 
 

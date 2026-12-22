@@ -2,14 +2,14 @@
 export type RunSourcePackageKind = 'world' | 'calendar'
 
 export type CalendarDateReview = {
-  original_week: number
-  original_end_week: number
+  original_week: number | null
+  original_end_week: number | null
   original_year: number | null
   original_year_week: number | null
   target_weeks_per_year: number
   target_offset: number
-  target_week: number
-  target_end_week: number
+  target_week: number | null
+  target_end_week: number | null
   target_year: number | null
   target_year_week: number | null
   explicit: boolean

@@ -246,10 +246,6 @@ class RunPackageService:
         additions = []
         unchanged = []
         updates = []
-        dates = review_calendar_dates(
-            session, run_id=run_id, branch_id=branch_id, document=document,
-            calendar_weeks=calendar_weeks,
-        )
         invalid = []
         conflicts = []
         incoming = []
@@ -283,6 +279,9 @@ class RunPackageService:
                 ),
             )
             validate_calendar_entity = validate_calendar_entity_for_run_calendar
+        dates = review_calendar_dates(
+            reviewed_documents, clock=target_calendar, calendar_weeks=calendar_weeks,
+        )
         for leaf in reviewed_documents:
             leaf_source_fingerprint = leaf.source_fingerprint
             prior_same = versions.get((leaf.package_id, leaf.source_version))

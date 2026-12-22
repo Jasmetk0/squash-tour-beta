@@ -368,3 +368,26 @@ def test_w80_run_accepts_week_61_and_rejects_week_81(tmp_path):
             ),
         )
         assert status == 200, accepted
+
+
+def test_w80_run_blocks_week_70_without_losing_week_10(tmp_path):
+    """The shared event model ends at W61, so W70 is one blocked event, not a failed preview."""
+    document = _calendar_document((10, 61), total_season_weeks=80)
+    late = document.entities[-1]
+    moved = late.model_copy(update={"payload": {
+        **late.payload, "week": 70, "season_week": 70, "start_season_week": 70,
+        "end_season_week": 70, "year_week": 70,
+    }})
+    document = document.model_copy(update={"entities": (*document.entities[:-1], moved)})
+    with ApiServer(database_url=f"sqlite:///{tmp_path / 'w80-w70.db'}") as server:
+        run_id, branch_id = _make_run(server, _RunSpec(display_name="W80 Target", weeks_per_year=80))
+        status, preview = _request(
+            "POST", f"{_packages_url(server, run_id, branch_id)}/preview",
+            {"document": document.model_dump(mode="json")},
+        )
+    assert status == 200, preview
+    label = f"{PACKAGE_ID}/probe-w61"
+    assert preview["invalid"] == [label]
+    assert f"{PACKAGE_ID}/probe-w10" in preview["additions"]
+    review = preview["calendar_dates"][label]
+    assert review["original_week"] == 70 and "season_week" in review["blocker"]

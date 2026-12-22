@@ -27,8 +27,9 @@ export function selectionForCopy(preview: RunSourcePackagePreview, choices: Cale
   }
 }
 
-function weekRange(start: number, end: number, year: number | null, yearWeek: number | null) {
-  const range = start === end ? 'W' + start : 'W' + start + '–W' + end
+function weekRange(start: number | null, end: number | null, year: number | null, yearWeek: number | null) {
+  if (start === null) return 'Unreadable week'
+  const range = end === null || start === end ? 'W' + start : 'W' + start + '–W' + end
   return year === null || yearWeek === null ? range : range + ' · ' + year + ' YW' + yearWeek
 }
 

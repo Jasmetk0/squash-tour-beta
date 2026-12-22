@@ -306,7 +306,7 @@ def _freeze_heap(collect=False):
 
 
 @contextlib.contextmanager
-def _loading_heap():
+def _loading_heap(*, borrowed=False):
     """Decode a Saved head without rescanning its growing graph (Gen II-L5).
 
     Automatic collections during a load repeatedly walk every model decoded so
@@ -315,7 +315,8 @@ def _loading_heap():
     loader exempt finished strict decodes with ``_freeze_heap()``. They are
     acyclic frozen models, so only reference counting ever frees them.
     Validation after the decode still ends with the ordinary step collection.
-    A failed load returns the heap to the collector.
+    A failed load returns the heap to the collector, unless the reader borrows
+    the heap of a runtime that stays open (see ``L2Runtime.borrows_heap``).
     """
     from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
@@ -327,7 +328,8 @@ def _loading_heap():
         try:
             yield
         except BaseException:
-            _unfreeze_heap()
+            if not borrowed:
+                _unfreeze_heap()
             raise
 
 
@@ -469,6 +471,11 @@ def _repoint_prefix_chains(projections, events):
 
 
 class L2Runtime:
+    # A disposable reader inside an open runtime. Its close must not return the
+    # owner's frozen history to the collector: the next collection would walk
+    # all of it. The owner's own close still unfreezes everything.
+    borrows_heap = False
+
     def __init__(self, store: L2Store, run_id: str, branch_id: str, *, pointer=None):
         # ``branch_id`` is the SPORTING identity bound inside the authenticated
         # content; ``pointer_id`` is the ledger Branch pointer this runtime moves
@@ -535,7 +542,8 @@ class L2Runtime:
         if self.mirror is not None:
             self.mirror.close()
             self.mirror = None
-        _unfreeze_heap()
+        if not self.borrows_heap:
+            _unfreeze_heap()
 
     def _enter_scope(self):
         """Gen II-L2 uses one private replay scope PER STEP (see ``_step_scope``)."""

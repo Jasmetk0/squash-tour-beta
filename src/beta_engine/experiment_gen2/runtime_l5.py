@@ -223,6 +223,7 @@ class Window:
 def historical_reader(runtime, sporting, pointer, head, *, semantic):
     """Own a single disposable reader over the caller's authenticated ancestor."""
     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
+    probe.borrows_heap = True
     try:
         probe._load_head(semantic=semantic, head=head)
         yield probe
@@ -445,7 +446,7 @@ class L5Runtime(L2Runtime):
             self._absent_matches = ()
 
     def _decode(self, rid, root, header, *, expected_head, fax_frame_inspection=False):
-        with _loading_heap():
+        with _loading_heap(borrowed=self.borrows_heap):
             self._decode_head(rid, root, header, expected_head=expected_head,
                               fax_frame_inspection=fax_frame_inspection)
 

@@ -3,6 +3,7 @@
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
 #include "canonical_fields.hpp"
+#include "canonical_models.hpp"
 #include <charconv>
 #include <cmath>
 #include <cstring>
@@ -12,6 +13,10 @@
 
 namespace {
 using gen2_json::Layout;
+using gen2_json::ModelPlan;
+using gen2_json::ModelPlans;
+using gen2_json::Owned;
+using gen2_json::PlannedField;
 using gen2_json::Unsupported;
 using gen2_json::quoted;
 using gen2_json::utf8;
@@ -139,8 +144,105 @@ class Encoder {
         else scalar(value);
     }
 
+    // ---- exact frozen model graphs, admitted by a plan built from their classes
+    void planned_model(PyObject* object, const ModelPlan& plan, const ModelPlans& plans, unsigned depth) {
+        Owned state;
+        if (!plan.attributes) {
+            state.reset(PyObject_GenericGetDict(object, nullptr));
+            if (!state || !PyDict_CheckExact(state.get()) ||
+                static_cast<size_t>(PyDict_Size(state.get())) != plan.members) throw Unsupported{};
+        }
+        out += '{';
+        bool first = true;
+        for (const PlannedField& field : plan.fields) {
+            // Predicates and opaque descendants can run Python code, so hold every
+            // value on the current path instead of relying on its container.
+            const Owned child(plan.attributes
+                ? PyObject_GetAttr(object, field.name.get())
+                : Py_XNewRef(PyDict_GetItemWithError(state.get(), field.name.get())));
+            if (!child) throw Unsupported{};
+            if (field.exclude_if && excluded(field, child.get())) continue;
+            if (!first) out += ',';
+            first = false;
+            out += field.prefix;
+            planned_value(child.get(), field, plans, depth + 1);
+        }
+        out += '}';
+    }
+
+    static bool excluded(const PlannedField& field, PyObject* value) {
+        const Owned answer(PyObject_CallOneArg(field.exclude_if.get(), value));
+        const int truth = answer ? PyObject_IsTrue(answer.get()) : -1;
+        if (truth < 0) throw Unsupported{};
+        return truth == 1;
+    }
+
+    void planned_array(PyObject* value, const PlannedField& field, const ModelPlans& plans, unsigned depth) {
+        out += '[';
+        for (Py_ssize_t i = 0; i < PySequence_Fast_GET_SIZE(value); ++i) {
+            if (i) out += ',';
+            const Owned item(Py_NewRef(PySequence_Fast_GET_ITEM(value, i)));
+            planned_value(item.get(), field, plans, depth + 1);
+        }
+        out += ']';
+    }
+
+    void planned_dict(PyObject* value, const PlannedField& field, const ModelPlans& plans, unsigned depth) {
+        // Nested members reuse the per-depth layouts, and an opaque one may
+        // change this dict. Iterate over a private snapshot.
+        const Owned snapshot(PyDict_Copy(value));
+        if (!snapshot) throw Unsupported{};
+        Layout layout;
+        layout.collect(snapshot.get());
+        out += '{';
+        for (size_t k = 0; k < layout.order.size(); ++k) {
+            if (k) out += ',';
+            const auto& entry = layout.fields[layout.order[k]];
+            quoted(out, entry.key);
+            out += ':';
+            planned_value(entry.value, field, plans, depth + 1);
+        }
+        out += '}';
+    }
+
+    void planned_value(PyObject* value, const PlannedField& field, const ModelPlans& plans, unsigned depth) {
+        if (depth >= max_depth) throw Unsupported{};
+        PyTypeObject* type = Py_TYPE(value);
+        for (const auto& admitted : field.admitted) {
+            if (admitted.type != type) continue;
+            if (admitted.members) {
+                const auto known = admitted.members->find(value);
+                if (known == admitted.members->end()) throw Unsupported{};
+                out += known->second;
+            } else if (admitted.opaque) {
+                opaque_model(value, plans, depth);
+            } else {
+                planned_model(value, plans.models[admitted.plan], plans, depth);
+            }
+            return;
+        }
+        if (is_array(value)) planned_array(value, field, plans, depth);
+        else if (PyDict_CheckExact(value)) planned_dict(value, field, plans, depth);
+        else scalar(value);
+    }
+
+    void opaque_model(PyObject* value, const ModelPlans& plans, unsigned depth) {
+        // Custom serializers stay authoritative. The callback may reenter this
+        // module, which then uses its own Encoder (see ScratchGuard).
+        const Owned body(PyObject_CallOneArg(plans.dump.get(), value));
+        if (!body) throw Unsupported{};
+        write(body.get(), depth);
+    }
+
 public:
     Encoder() { out.reserve(kInitialBufferBytes); }
+
+    PyObject* encode_model(PyObject* value, const ModelPlans& plans) {
+        if (Py_TYPE(value) != plans.root) throw Unsupported{};
+        planned_model(value, plans.models.front(), plans, 0);
+        if (out.size() > PY_SSIZE_T_MAX) throw Unsupported{};
+        return PyBytes_FromStringAndSize(out.data(), static_cast<Py_ssize_t>(out.size()));
+    }
 
     void reset() {
         for (unsigned i = 0; i < max_used_depth; ++i) {
@@ -215,7 +317,30 @@ PyObject* encode(PyObject*, PyObject* value) {
     }
 }
 
+PyObject* encode_model(PyObject*, PyObject* const* args, Py_ssize_t count) {
+    if (count != 2) {
+        PyErr_SetString(PyExc_TypeError, "encode_model expects a plan and a model");
+        return nullptr;
+    }
+    const ModelPlans* plans = gen2_json::model_plans(args[0]);
+    if (!plans) return nullptr;
+    try {
+        ScratchGuard guard(scratch_encoder(), scratch_in_use());
+        if (guard.owns) return guard.encoder.encode_model(args[1], *plans);
+        Encoder fallback;
+        return fallback.encode_model(args[1], *plans);
+    } catch (const Unsupported&) {
+        if (PyErr_Occurred()) return nullptr;
+        Py_RETURN_NONE;
+    } catch (...) {
+        return PyErr_NoMemory();
+    }
+}
+
 PyMethodDef methods[] = {
+    {"model_plan", gen2_json::compile_model_plans, METH_VARARGS, "Compile a class plan for encode_model."},
+    {"encode_model", reinterpret_cast<PyCFunction>(reinterpret_cast<void (*)()>(encode_model)), METH_FASTCALL,
+     "Canonical bytes of an exact planned model, or None for the ordinary serializer."},
     {"encode", encode, METH_O, "Canonical bytes, or None for the ordinary serializer."},
     {nullptr, nullptr, 0, nullptr}
 };
@@ -226,6 +351,7 @@ PyMODINIT_FUNC PyInit__g2_canonical() {
     PyObject* result = PyModule_Create(&module);
     if (!result) return nullptr;
     if (PyModule_AddIntConstant(result, "WRITER_API", 1) < 0 ||
+        PyModule_AddIntConstant(result, "MODEL_API", 1) < 0 ||
         PyModule_AddIntConstant(result, "PY_MINOR", PY_MINOR_VERSION) < 0) {
         Py_DECREF(result);
         return nullptr;

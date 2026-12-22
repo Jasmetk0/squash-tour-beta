@@ -34,6 +34,18 @@ def canonical_sha256(payload: dict[str, object]) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def model_sha256(value, exclude: tuple[str, ...]) -> str | None:
+    """``canonical_sha256(value.model_dump(mode="json", exclude=set(exclude)))``, or None.
+
+    Available only inside a scope whose writer encodes complete models. The
+    bytes come from the value as it is now. None sends the caller through its
+    ordinary dump, which every schema version supports.
+    """
+    encode = getattr(scoped_writer.get(), "model", None)
+    data = encode(value, exclude) if encode is not None else None
+    return None if data is None else hashlib.sha256(data).hexdigest()
+
+
 def create_with_input_hash(cls, values: dict, hash_field: str, compute_hash):
     """Keep the public factory's pre-validation hash contract."""
     draft = cls.model_construct(**values, **{hash_field: _PLACEHOLDER_HASH})

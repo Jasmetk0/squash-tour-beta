@@ -778,6 +778,9 @@ class L5Runtime(L2Runtime):
         return self.cp_hash.fingerprint(cp)
 
     def _decoded_event_bytes(self, event):
+        encoded = self._native_writer.model(event)
+        if encoded is not None:
+            return encoded
         data = event.model_dump(mode="json")
         encoded = self._native_writer(data)
         return encoded if encoded is not None else u_text(data).encode()

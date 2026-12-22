@@ -12,6 +12,7 @@ from beta_engine.domain.matches.content_hash import (
     create_with_input_hash,
     create_with_validated_hash,
     hash_check_deferred,
+    model_sha256,
 )
 from beta_engine.domain.matches.rallies import RallyEvent
 from beta_engine.domain.matches.timeline import MatchTimelineLog
@@ -313,6 +314,9 @@ class PlayerStaminaWorkload(BaseModel):
     workload_units: float = Field(ge=0)
 
 
+_HASH_FIELDS = ("transition_hash", "transition_hash_algorithm")
+
+
 class StaminaTransition(BaseModel):
     schema_version: Literal["stamina_transition.v1", "stamina_transition.v2"] = (
         "stamina_transition.v1"
@@ -346,6 +350,11 @@ class StaminaTransition(BaseModel):
 
     @classmethod
     def _transition_hash(cls, transition: StaminaTransition) -> str:
+        if transition.schema_version == "stamina_transition.v2":
+            # Version 1 removes a member from the dumped transition.
+            known = model_sha256(transition, _HASH_FIELDS)
+            if known is not None:
+                return known
         return cls._content_hash(cls._hash_payload(transition))
 
     def _validate_participants(self) -> None:
@@ -376,7 +385,7 @@ class StaminaTransition(BaseModel):
             self._validate_player_step(before, delta, after)
         if hash_check_deferred(self):
             return self  # The engine factory hashes this validated value.
-        if self.transition_hash != self._content_hash(self._hash_payload(self)):
+        if self.transition_hash != self._transition_hash(self):
             raise ValueError("stamina transition hash mismatch")
         return self
 

@@ -13,6 +13,7 @@ from beta_engine.domain.matches.content_hash import (
     create_with_input_hash,
     create_with_validated_hash,
     hash_check_deferred,
+    model_sha256,
 )
 from beta_engine.domain.matches.timing import RestartDecisionFactor, RestartIntent
 
@@ -42,6 +43,9 @@ class MatchTimelineEventBase(BaseModel):
 
     @classmethod
     def _event_hash(cls, event: MatchTimelineEventBase) -> str:
+        known = model_sha256(event, ("event_hash", "event_hash_algorithm"))
+        if known is not None:
+            return known
         return cls._content_hash(
             event.model_dump(mode="json", exclude={"event_hash", "event_hash_algorithm"})
         )

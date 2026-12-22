@@ -10,8 +10,8 @@ Kompletní tabulka všech PR: [INTEGRATION_PR_TABLE_2026_12_22.md](INTEGRATION_P
 1. **Integrovat jako jeden celek přesný commit #2360** (`fb734d9d9186ad0b1545d212836a460d93d78c12`), ne 67 PR
    postupně. `buuk` (`fa4cd02d`, 15. 12.) je jeho přímý předek a výsledek merge je bajtově shodný se stromem #2360,
    takže důkazy naměřené na tomto SHA platí i po začlenění.
-2. **Široká akceptace na tomto SHA byla 22. 12. doplněna a dosud nemá žádné selhání.** Deset workflow prošlo, jedno
-   dobíhá (dvě celé sezony W80). Předtím naposledy prošla na #2353 a #2356.
+2. **Široká akceptace na tomto SHA byla 22. 12. doplněna bez jediného selhání.** Prošlo všech 11 spuštěných workflow,
+   včetně dvou celých sezon W52, W61 a W80. Předtím naposledy prošla na #2353 a #2356.
 3. **Použít merge commit, ne squash.** Squash by zrušil ancestry: 67 obsažených PR by se nedalo ověřit přes Git a
    navazující #2371, #2376, #2379 a #2381 by se musely přeskládat.
 4. **#2107 po merge nezavírat.** Oprava #2295 je v kandidátovi, ale řeší jen část. Zbytek je v #2378 a na něm postaveném #2377.
@@ -64,7 +64,7 @@ Kompletní tabulka všech PR: [INTEGRATION_PR_TABLE_2026_12_22.md](INTEGRATION_P
 | [Managed Viewer Browser](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51155831339) | prošlo |
 | [Windows preview](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51155826465) | prošlo |
 | [W30 internal acceptance](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51148658235) | prošlo |
-| [Native career season and follow](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51148653025) | 20 z 21 úloh prošlo včetně dvou celých sezon W52 a W61, běží W80 |
+| [Native career season and follow](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51148653025) | prošlo včetně dvou celých sezon W52, W61 a W80 |
 | [Calendar internal acceptance](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51155810968) | prošlo |
 
 **Chybí nebo je slabé**
@@ -181,6 +181,9 @@ v #2377. Zbývá:
 SonarCloud hlásí selhání na #2356 a #2371. Jeho nálezy nebyly posouzeny.
 
 ## Kandidáti k uzavření
+
+Radim 22. 12. rozhodl, že #2164 a #2368 zůstávají otevřené a že se zatím nic nemerguje ani nezavírá. O konečné
+integraci rozhodne po dokončení ostatních vláken, zejména #2381 a #2379.
 
 Jde o návrh. U skupiny B zavírat až po vlně 1, u #2369 po vlně 3.
 Větve skupin B, B2 a E nemazat: stojí na nich otevřená #2194, #2084, #2117 a #2165.

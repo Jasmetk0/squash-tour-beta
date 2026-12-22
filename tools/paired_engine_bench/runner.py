@@ -108,6 +108,12 @@ def remove_database(path: Path):
         path.with_name(path.name + suffix).unlink(missing_ok=True)
 
 
+def reusable(done, identity) -> bool:
+    """A leg whose verification was interrupted proves nothing, so it is measured again."""
+    leg = done["leg"]
+    return done["identity"] == identity and leg["status"] == "complete" and leg["verify"]["done"]
+
+
 class Suite:
     def __init__(self, args):
         self.args = args
@@ -239,7 +245,7 @@ class Suite:
         identity = plan.digest([arm, self.manifest["workload"], self.manifest["world"]["sha256"], self.manifest["limits"]])
         if self.args.resume and saved.exists():
             done = json.loads(saved.read_text(encoding="utf-8"))
-            if done["identity"] == identity and done["leg"]["status"] == "complete":
+            if reusable(done, identity):
                 self.say(f"{name}: reusing the finished leg")
                 self.manifest["warnings"].append(f"{name} was measured before this suite was resumed")
                 return done["leg"]
@@ -313,7 +319,7 @@ def parser():
     p.add_argument("--memory-reserve-mib", type=float, default=768, help="stop at a Save when the host has less free RAM")
     p.add_argument("--history", choices=("first", "all", "none"), default="first",
                    help="which legs of each version get the full history check")
-    p.add_argument("--resume", action="store_true", help="reuse complete legs of the same suite in --work")
+    p.add_argument("--resume", action="store_true", help="reuse complete, verified legs of the same suite in --work")
     p.add_argument("--keep-databases", action="store_true")
     return p
 

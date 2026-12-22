@@ -38,7 +38,7 @@ def rows_for(factor=1.0, *, weeks=(3, 4), checkpoint="c", tour="t", status="comp
         rows.append({"kind": "end", "status": status, "saves": len(weeks), "commands": len(weeks),
                      "final": sporting, "head": "h", "writer": None})
     if done:
-        rows += [{"kind": "closed"}, {"kind": "done", "stage": "play"}]
+        rows += [{"kind": "closed", "db_bytes": 1_048_576 * 4, "wal_bytes": 0}, {"kind": "done", "stage": "play"}]
     return rows
 
 
@@ -126,7 +126,9 @@ def test_the_opening_read_and_client_overhead_are_not_engine_time():
     assert metrics["client_overhead_s"] == pytest.approx(0.2)
     assert metrics["first_open_s"] == 1.5 and metrics["cold_reopen_s"] == 1.0
     assert metrics["matches_per_min"] == 45 and metrics["saves_per_min"] == 15 and metrics["weeks_per_min"] == 15
-    assert metrics["db_growth_mib"] == 2 and metrics["written_mib"] == 2
+    assert metrics["db_growth_mib"] == 3 and metrics["written_mib"] == 2
+    prefix = report.leg_metrics(leg("A", 1), 3)  # the closed file and the reopen hold more weeks than this
+    assert prefix["db_growth_mib"] is None and prefix["cold_reopen_s"] is None
 
 
 @pytest.mark.parametrize("field,value,match", [
@@ -324,6 +326,13 @@ def worker(monkeypatch):
     return module
 
 
+def test_resume_reuses_only_complete_and_verified_legs_of_the_same_suite():
+    done = {"identity": "i", "leg": leg("A", 1)}
+    assert runner.reusable(done, "i") and not runner.reusable(done, "other")
+    assert not runner.reusable({"identity": "i", "leg": leg("A", 1, verify=[])}, "i")
+    assert not runner.reusable({"identity": "i", "leg": leg("A", 1, exit_status="timeout")}, "i")
+
+
 class FakeClient:
     """A minimal engine with one draft flag; it records the client protocol."""
 
@@ -401,6 +410,12 @@ def test_historical_logs_become_aggregates_without_player_data():
     assert summary["save"] == {"count": 2, "median_s": 3.0, "last_s": 4.0}
     assert summary["elapsed_by_week_s"] == {"4": 100.0} and summary["peak_rss_mib"] == 2.0
     assert "secret-player" not in json.dumps(summary) and "private" not in json.dumps(summary)
+
+
+def test_same_engine_spread_uses_the_last_common_week():
+    runs = {"a": {"elapsed_by_week_s": {"8": 90.0, "9": 100.0, "10": 130.0}}, "b": {"elapsed_by_week_s": {"8": 95.0, "9": 150.0}}}
+    assert history.host_spread(runs, {"x64": ["a", "b"]}) == {
+        "x64": {"runs": ["a", "b"], "week": 9, "elapsed_s": [100.0, 150.0], "slowest_to_fastest": 1.5}}
 
 
 def test_result_agreement_compares_only_common_events():

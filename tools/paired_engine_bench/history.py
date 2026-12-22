@@ -72,16 +72,32 @@ def result_agreement(logs: dict) -> dict:
     return {"reference": reference, "runs": compared}
 
 
+def host_spread(runs: dict, groups: dict) -> dict:
+    """Spread of the same engine and workload over separately allocated machines."""
+    spread = {}
+    for title, names in groups.items():
+        clocks = [runs[name]["elapsed_by_week_s"] for name in names]
+        week = max(set.intersection(*map(set, clocks)), key=int)
+        seconds = [clock[week] for clock in clocks]
+        spread[title] = {"runs": names, "week": int(week), "elapsed_s": seconds,
+                         "slowest_to_fastest": round(max(seconds) / min(seconds), 3)}
+    return spread
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("logs", type=Path, help="folder with one NAME.log per historical job")
+    parser.add_argument("--same-engine", action="append", default=[], metavar="TITLE=NAME,NAME",
+                        help="runs of one engine on separate machines; repeat for each group")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     logs = {p.stem: p.read_text(encoding="utf-8", errors="replace").splitlines() for p in sorted(args.logs.glob("*.log"))}
     if not logs:
         parser.error("no .log files found")
+    groups = {title: names.split(",") for title, _, names in (g.partition("=") for g in args.same_engine)}
+    runs = {name: summarize_log(lines) for name, lines in logs.items()}
     report = {"schema": "paired_engine_bench.history.v1", "result_agreement": result_agreement(logs),
-              "runs": {name: summarize_log(lines) for name, lines in logs.items()}}
+              "same_engine_spread": host_spread(runs, groups), "runs": runs}
     args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 

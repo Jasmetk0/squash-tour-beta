@@ -112,7 +112,9 @@ def leg_metrics(leg, upto) -> dict:
     operations = core + by_op["inspect"]["wall_s"]
     matches = sum(w["matches"] for w in weeks)
     opened = leg["open"]
-    reopened = leg["verify"]["reopened"] or {}
+    whole = leg["status"] == "complete" and weeks[-1]["week"] == leg["weeks"][-1]["week"]
+    reopened = leg["verify"]["reopened"] if whole else None
+    closed = leg["closed"] if whole else None
     io = [x["io"] for x in weeks if x.get("io")]
     return {
         "engine_s": core, "inspect_s": by_op["inspect"]["wall_s"], "operations_s": operations,
@@ -127,16 +129,16 @@ def leg_metrics(leg, upto) -> dict:
                           for w in weeks},
         "peak_rss_mib": last["peak_rss_mib"], "open_rss_mib": opened["rss_mib"],
         "db_mib": last["db_bytes"] / MIB, "wal_mib": last["wal_bytes"] / MIB,
-        "db_growth_mib": (last["db_bytes"] - opened["db_bytes"]) / MIB,
+        # The write-ahead log is folded in when the leg closes, so only then is the size final.
+        "db_growth_mib": (closed["db_bytes"] - opened["db_bytes"]) / MIB if closed else None,
         "written_mib": io[-1]["write_bytes"] / MIB if io else None,
         "first_open_s": opened["open_s"] + opened["first_inspect_s"],
-        "cold_reopen_s": (reopened["open_s"] + reopened["first_inspect_s"]
-                          if reopened and leg["status"] == "complete" else None),
+        "cold_reopen_s": reopened["open_s"] + reopened["first_inspect_s"] if reopened else None,
     }
 
 
 SAMPLED = ("engine_s", "inspect_s", "operations_s", "engine_cpu_s", "operations_cpu_s", "peak_rss_mib",
-           "db_growth_mib", "written_mib", "cold_reopen_s", "matches_per_min", "weeks_per_min", "saves_per_min")
+           "db_growth_mib", "written_mib", "first_open_s", "cold_reopen_s", "matches_per_min", "weeks_per_min", "saves_per_min")
 
 
 def summarize(samples):
@@ -308,7 +310,8 @@ def markdown(report) -> str:
         ("Matches per minute", "matches_per_min", 1), ("Weeks per minute", "weeks_per_min", 2),
         ("Saves per minute", "saves_per_min", 1), ("Peak RSS (MiB)", "peak_rss_mib", 0),
         ("Database growth (MiB)", "db_growth_mib", 1), ("Bytes written (MiB)", "written_mib", 0),
-        ("Cold reopen + first Inspect (s)", "cold_reopen_s", 2))]
+        ("First open + Inspect, not counted (s)", "first_open_s", 2),
+        ("Cold reopen + Inspect, not counted (s)", "cold_reopen_s", 2))]
     out += _table(["Metric", *labels], [[t, *(_sample(arms[x][n], d) for x in labels)] for t, n, d in rows])
     out += _table(["Operation total (s)", "Count", *labels],
                   [[op.capitalize(), arms[labels[0]]["operations"][op]["count"],

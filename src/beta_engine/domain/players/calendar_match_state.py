@@ -11,7 +11,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from beta_engine.domain.canonical_records import canonical_bytes, dumped_bytes
+from beta_engine.domain.canonical_records import canonical_bytes, model_writer
 from beta_engine.domain.matches.models import MatchParticipantContext
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
@@ -95,8 +95,13 @@ def checkpoint_fingerprint(states):
 
 def _result_fingerprint(result, observe):
     if observe is None:
-        return hashlib.sha256(dumped_bytes(result)).hexdigest()
+        encode = model_writer()
+        data = encode(result) if encode is not None else None
+        if data is not None:
+            return hashlib.sha256(data).hexdigest()
     body = result.model_dump(mode="json")
+    if observe is None:
+        return canonical_hash(body)
     encoded = canonical_bytes(body)
     digest = hashlib.sha256(encoded).hexdigest()
     observe((body, encoded))

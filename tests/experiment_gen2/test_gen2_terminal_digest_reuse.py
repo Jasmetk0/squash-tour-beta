@@ -232,4 +232,7 @@ def test_runtime_flag_is_opt_in_and_head_reload_starts_a_new_epoch(monkeypatch):
     with pytest.raises(RuntimeError, match="failed head lookup"):
         rt._load_head(semantic=True)
     monkeypatch.setenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", "verify")
+    with pytest.raises(RuntimeError, match="requires the compiled model encoder"):
+        rt._terminal_digests()
+    rt._native_writer = SimpleNamespace(model=lambda value: None)
     assert rt._terminal_digests().verify and rt._terminal_digests() is not memo

@@ -408,6 +408,8 @@ class L5Runtime(L2Runtime):
         if mode not in {"1", "verify"}:
             return None
         memo = self._terminal_digest_memo
+        if mode == "verify" and getattr(self._native_writer, "model", None) is None:
+            raise RuntimeError("Requested verification requires the compiled model encoder")
         if memo is None or memo.verify != (mode == "verify"):
             memo = self._terminal_digest_memo = TerminalDigests(verify=mode == "verify")
         return memo
@@ -2147,7 +2149,7 @@ class L5Runtime(L2Runtime):
         return history_lookup.locate(self, seq_name, key)
 
     def history_receipt(self, command_id):
-        return self.history_receipt_row(command_id)[1]
+        return L5Runtime.history_receipt_row(self, command_id)[1]
 
     def history_receipt_row(self, command_id):
         from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt

@@ -67,8 +67,15 @@ def eligible(rt, command):
 
 
 def _position(rt):
-    """Counters only invalidate reuse. They never authenticate history."""
-    rt._check_head()
+    """Counters only invalidate reuse. They never authenticate history.
+
+    A moved HEAD is always a conflict here. ``_check_head`` of a directly opened
+    L2 runtime would reload it, and the caller would then apply a plan made for
+    the former HEAD on top of the new one.
+    """
+    rt.store.assert_same_file()
+    if tuple(rt.store.branch_head(rt.run_id, rt.pointer_id)) != (rt.head_id, rt.head_root):
+        raise G2ConflictError("Branch HEAD changed while an application was prepared")
     db = rt.store.db
     return (db, rt.run_id, rt.pointer_id, rt.branch_id, rt.head_id, rt.head_root, rt.draft_link,
             rt.draft_version, rt.cp_fp, rt.tour_fingerprint, db.total_changes,

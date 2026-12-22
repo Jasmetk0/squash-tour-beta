@@ -45,13 +45,20 @@ def rt(tmp_path, monkeypatch):
         db.execute("CREATE TABLE history (value TEXT)")
         db.commit()
         checks = []
-        yield SimpleNamespace(
-            store=SimpleNamespace(db=db), run_id="run", pointer_id="p", branch_id="b", head_id="h", head_root="r",
+
+        def branch_head(*_):
+            checks.append(1)
+            return rt.saved_head
+
+        rt = SimpleNamespace(
+            store=SimpleNamespace(db=db, assert_same_file=lambda: None, branch_head=branch_head),
+            saved_head=("h", "r"), run_id="run", pointer_id="p", branch_id="b", head_id="h", head_root="r",
             draft_link="d", draft_version=0, cp_fp="cp", tour_fingerprint="tour", pending=[], _replay=False,
             _finals_execution=None, _prepared_application=None, native_qmain=None,
             state=Tour(editions=(Edition(edition_id="E1", entrants=["x"]), Edition(edition_id="E2", entrants=[]))),
-            checks=checks, _check_head=lambda: checks.append(1), path=tmp_path / "career.db",
+            checks=checks, _check_head=lambda: pytest.fail("must not reload"), path=tmp_path / "career.db",
         )
+        yield rt
 
 
 def command(payload="confirm E2", action="confirm-result"):
@@ -66,6 +73,15 @@ def preview(rt, service, cmd):
 def execute(rt, service, cmd, impact, *, state=None, authority=None, successor=None):
     shared = sharing.share_application(rt, service, cmd)
     return shared._apply(None, None, state or rt.state, authority, cmd, transition_candidate=(impact, successor))
+
+
+def test_head_moved_by_another_writer_is_a_conflict_not_a_reload(rt):
+    service = Service()
+    _, impact = preview(rt, service, command())
+    rt.saved_head = ("h2", "r2")
+    with pytest.raises(G2ConflictError, match="HEAD changed"):
+        execute(rt, service, command(), impact)
+    assert service.calls == 1
 
 
 def test_confirmation_consumes_exactly_the_reviewed_objects_once(rt):
@@ -84,6 +100,7 @@ def test_confirmation_consumes_exactly_the_reviewed_objects_once(rt):
 def test_changed_source_recomputes(rt, attribute):
     _, impact = preview(rt, Service(), command())
     setattr(rt, attribute, "changed")
+    rt.saved_head = (rt.head_id, rt.head_root)  # this runtime itself moved on
     service = Service()
     execute(rt, service, command(), impact)
     assert service.calls == 1 and rt._prepared_application is None

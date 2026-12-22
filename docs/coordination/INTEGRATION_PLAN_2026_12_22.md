@@ -10,8 +10,8 @@ Kompletní tabulka všech PR: [INTEGRATION_PR_TABLE_2026_12_22.md](INTEGRATION_P
 1. **Integrovat jako jeden celek přesný commit #2360** (`fb734d9d9186ad0b1545d212836a460d93d78c12`), ne 67 PR
    postupně. `buuk` (`fa4cd02d`, 15. 12.) je jeho přímý předek a výsledek merge je bajtově shodný se stromem #2360,
    takže důkazy naměřené na tomto SHA platí i po začlenění.
-2. **Nejdřív doplnit širokou akceptaci na tomto SHA.** Fast CI a celosezónní FAX parita jsou zelené, ale široké
-   browserové a nativní workflow na #2360 neběžely. Naposledy prošly na #2353 a #2356.
+2. **Široká akceptace na tomto SHA byla 22. 12. doplněna a dosud nemá žádné selhání.** Devět workflow prošlo, dvě
+   dobíhají (dvě celé sezony W52, W61 a W80, a kalendář W80). Předtím naposledy prošla na #2353 a #2356.
 3. **Použít merge commit, ne squash.** Squash by zrušil ancestry: 67 obsažených PR by se nedalo ověřit přes Git a
    navazující #2371, #2376 a #2379 by se musely přeskládat.
 4. **#2107 po merge nezavírat.** Oprava #2295 je v kandidátovi, ale řeší jen část. Zbytek je v #2377 a #2378.
@@ -51,18 +51,32 @@ Kompletní tabulka všech PR: [INTEGRATION_PR_TABLE_2026_12_22.md](INTEGRATION_P
   přesná shoda identit. S1 2 496,4 → 2 171,6 s (−13,01 %), S0+S1 −11,52 %, CPU −11,66 %, databáze v obou větvích
   888 201 216 B. Jde o jeden pár, rozptyl tedy neznáme. Cold reopen 95,4 s, Restore 45,7 s.
 
+- Široká akceptace spuštěná ručně 22. 12. na nezměněné větvi #2360:
+
+| Workflow | Výsledek |
+| --- | --- |
+| [Native Global Slots](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51148637461) (W52, W61, W80) | prošlo |
+| [Native Groups Global Slots](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51148642548) | prošlo |
+| [Native Full Simulation](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51148649531) | prošlo |
+| [Native Tour API](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51155816776) | prošlo |
+| [Native Tour Browser](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51155821994) | prošlo |
+| [Saved Revision Branch Review](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51155805281) | prošlo |
+| [Managed Viewer Browser](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51155831339) | prošlo |
+| [Windows preview](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51155826465) | prošlo |
+| [W30 internal acceptance](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51148658235) | prošlo |
+| [Native career season and follow](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51148653025) | 18 z 21 úloh prošlo, běží dvě celé sezony W52, W61 a W80 |
+| [Calendar internal acceptance](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51155810968) | běží dvě úlohy W80, ostatní prošly |
+
 **Chybí nebo je slabé**
 
 | Mezera | Proč na ní záleží | Co stačí |
 | --- | --- | --- |
-| Široká akceptace neběžela na #2360 | Drafty ji přeskakují a přeskočení není úspěch | Jednou spustit na přesném SHA |
-| Frontend se na #2360 přeskočil | #2357 a #2358 měnily `browserRoutes` a `ManagedGen2Pages` | Úloha frontend na SHA kandidáta |
-| Windows W30 a browser naposledy na #2356 | Mezi tím je změna runtime | Jeden běh |
+| Frontend testy se na #2360 přeskočily | #2357 a #2358 měnily `browserRoutes` a `ManagedGen2Pages` | Úloha frontend v PR kandidáta. Na #2378, který #2360 obsahuje, prošla |
 | Paměť 8 002 MB při limitu 8 GiB | Rezerva zhruba 2 % při celé sezoně | Přeměřit s opravou životnosti z `57b9f9bc` |
-| Kalendářová akceptace byla červená na #2305, #2311 a #2338 | Později se neopakovala | Zahrnout do akceptace |
+| Jediný celosezónní pár | Neznáme rozptyl zrychlení | Stačí pro shodu, ne pro přesné procento |
+| Zbylé browserové scénáře Full Simulation a hybridních turnajů | Spouští se až na Ready | Doběhnou v PR kandidáta |
 
-Rozdíl runtime mezi široce ověřeným #2353 a #2360 je malý: 9 souborů, +111 / −15. Riziko mezery je proto omezené,
-ale není nulové. Většina PR od #2280 do #2338 a dvojice #2344 a #2346 mají na své
+Rozdíl runtime mezi široce ověřeným #2353 a #2360 je malý: 9 souborů, +111 / −15. Většina PR od #2280 do #2338 a dvojice #2344 a #2346 mají na své
 hlavě červené Fast CI, takže se nehodí k samostatnému merge. Zelená řada začíná na #2347.
 
 ## Pořadí integrace
@@ -80,8 +94,7 @@ Pořadí bylo zkoušeno postupným `git merge-tree` od `buuk`. Vlny 1 až 4 proj
 ### Vlna 1 · Kandidát
 
 1. Jedno PR s hlavou přesně `fb734d9d` proti `buuk`.
-2. Přepnout na Ready a nechat doběhnout Native Global Slots, Native Groups, Native Full Simulation, sezonní a
-   kariérní akceptaci, Saved větve, čtenáře, browser, frontend a tři platformy.
+2. Přepnout na Ready. Doběhnou frontend a zbylé browserové scénáře; široká nativní akceptace už výsledky má.
 3. Po Radimově souhlasu merge commit.
 4. Samostatným PR odstranit čtyři jednorázová workflow, která přijdou s kandidátem: `gen2-absent-slot-source`,
    `gen2-four-full`, `gen2-managed-native-entry` a `gen2-native-early-three` (všechna s koncovkou `-20261222.yml`).
@@ -99,10 +112,13 @@ Pořadí bylo zkoušeno postupným `git merge-tree` od `buuk`. Vlny 1 až 4 proj
    přepínače jsou vypnuté. W14 ABBA −5,21 % celého benchmarku.
 2. **Větev `verify/gen2-sequential-recovery-memory-20261222`** (`57b9f9bc`): oprava životnosti v benchmarku. Špička po
    Restore klesla z 12,6 na zhruba 5,12 GiB. Je základem vlákna A i #2379.
-3. **#2376** odložené ukládání neúplných slotů. Fast CI, migrace i platformy prošly 22. 12. Merge je bez konfliktu
-   s #2371 i #2379. Chybí celosezónní důkaz.
-4. **#2379** (vlákno B): otisky odehraných turnajů a převzetí výsledku Preview, obojí vypnuté. V době psaní CI běželo.
-5. Nová PR vlákna A (reopen a Restore) sem patří také. V době psaní žádné neexistovalo.
+3. **#2381** (vlákno A): rychlejší otevření kariéry a Restore, devět commitů k samostatnému posouzení. Vyžaduje nové
+   sestavení kompilovaného modulu. Párová měření a nezávislé review v době psaní chyběly.
+4. **#2376** odložené ukládání neúplných slotů. Fast CI, migrace i platformy prošly 22. 12. Chybí celosezónní důkaz.
+5. **#2379** (vlákno B): otisky odehraných turnajů a převzetí výsledku Preview, obojí vypnuté. V době psaní CI běželo.
+
+   #2381, #2376 a #2379 se dají spojit v tomto pořadí bez konfliktu. #2381 a #2379 ale oba mění `inspection_inputs.py`,
+   `runtime_l2.py` a `runtime_l5.py`, takže jejich spojení potřebuje společný běh testů, ne jen čistý merge.
 6. Teprve složený celek má dostat jeden celosezónní běh A/B/C (#2372). Zapnutí přepínačů je samostatné rozhodnutí.
 
 ### Vlna 4 · Malé nezávislé opravy
@@ -149,7 +165,7 @@ nad 61, takže Run s W80 nepřijme událost v týdnech 62 až 80.
 | Bloker | Vlastník |
 | --- | --- |
 | Potvrzení kandidáta a způsobu merge | Radim |
-| Široká akceptace na přesném SHA | hlavní koordinátor |
+| Frontend a zbylé browserové scénáře v PR kandidáta | hlavní koordinátor |
 | Paměťová rezerva celé sezony | vlákno A a #2372 |
 | Rozdíl identit mezi Windows a Linuxem | Dot, zde neřešeno |
 | Licence, práva k ATP a dalším datům (#2252, skupina R) | Radim |
@@ -177,4 +193,5 @@ Všechny jsou v řetězci přítomné v novější podobě.
 - Porovnání řádků přidaných každým PR se stromem #2371. Shoda řádků dokládá převzetí textu, ne shodu chování.
 - Výsledky CI podle check-runs na hlavě každého PR.
 - Skupiny D, E a T nebyly jednotlivě recenzovány.
+- Čistý textový merge nestačí: #2377 a #2378 se spojily bez konfliktu, ale test #2377 ve spojení selhal. Je opraven.
 - Závěry nejsou nezávislým review: plán, #2377 a #2378 psal stejný autor.

@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import statistics
 from pathlib import Path
 import subprocess
 import sys
@@ -103,9 +104,12 @@ def child(output):
 
 
 def leg(root, sha, label):
+    from gen2_benchmark_runner import safe_probe
+
     actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     if actual != sha:
         raise RuntimeError("Unexpected source revision")
+    before = safe_probe()
     print(f"Starting {label}: {PLAYERS} players, target {TARGET}", flush=True)
     with tempfile.TemporaryDirectory(prefix="feeder-source-", dir=os.environ["RUNNER_TEMP"]) as folder:
         result, log = Path(folder) / "private.json", Path(folder) / "private.log"
@@ -119,7 +123,7 @@ def leg(root, sha, label):
             lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
             raise RuntimeError(f"Leg {label} failed: {proc.returncode}; " + (lines[-1][:300] if lines else "no diagnostic"))
         data = json.loads(result.read_text(encoding="utf-8"))
-    data["metrics"].update(label=label, tested_sha=sha)
+    data["metrics"].update(label=label, tested_sha=sha, runner_before=before, runner_after=safe_probe())
     print("Completed " + label + ": " + json.dumps(data["metrics"], sort_keys=True), flush=True)
     return data
 
@@ -128,32 +132,42 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "child":
         child(Path(sys.argv[2]))
         return
+    from gen2_benchmark_runner import assess_runner
+
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("base", "candidate", "output"):
         p.add_argument("--" + name, type=Path, required=True)
     for name in ("base-sha", "candidate-sha"):
         p.add_argument("--" + name, required=True)
+    p.add_argument("--order", choices=("AB", "ABBA", "BAAB"), default="AB")
     args = p.parse_args()
     legs = []
     try:
-        for path, sha, label in ((args.base, args.base_sha, "A"), (args.candidate, args.candidate_sha, "B")):
+        sources = {"A": (args.base, args.base_sha), "B": (args.candidate, args.candidate_sha)}
+        for label in args.order:
+            path, sha = sources[label]
             legs.append(leg(path.resolve(), sha, label))
-        a, b = legs
-        if a["identity"] != b["identity"]:
-            raise RuntimeError("All-command Saved/receipt parity failed: " +
-                               ", ".join(k for k in a["identity"] if a["identity"][k] != b["identity"][k]))
-        ma, mb = (entry["metrics"] for entry in legs)
-        if ma["slot_commands"] != mb["slot_commands"] or mb["slot_topology_builds"] >= ma["slot_topology_builds"]:
+        identity = legs[0]["identity"]
+        if any(entry["identity"] != identity for entry in legs[1:]):
+            raise RuntimeError("All-command Saved/receipt parity failed across repeated legs")
+        all_metrics = [entry["metrics"] for entry in legs]
+        a = [m for m in all_metrics if m["label"] == "A"]
+        b = [m for m in all_metrics if m["label"] == "B"]
+        if (len({m["slot_commands"] for m in all_metrics}) != 1
+                or max(m["slot_topology_builds"] for m in b) >= min(m["slot_topology_builds"] for m in a)):
             raise RuntimeError("No verified reduction of repeated feeder topology builds")
         keys = ("topology_builds", "topology_build_s", "slot_topology_builds", "slot_topology_build_s",
                 "slot_commands_s", "season1_wall_s", "total_wall_s", "total_cpu_s",
                 "s1_entry_s", "s1_draw_s", "s1_slot_s", "s1_confirm_s", "s1_transition_s",
                 "cold_reopen_s", "audit_checkpoint_s", "peak_rss_mb")
+        ma = {k: statistics.median(m[k] for m in a) for k in keys}
+        mb = {k: statistics.median(m[k] for m in b) for k in keys}
         comparisons = {k: {"baseline":ma[k], "candidate":mb[k], "change_pct":(mb[k]/ma[k]-1)*100}
                        for k in keys if ma[k] > 0}
         report = {"status":"completed", "exact_all_command_saved_and_result_parity":True,
-                  "legs":[ma,mb], "comparison":comparisons,
-                  "scope":"single same-runner early A/B; topology build instrumentation; no full-season claim"}
+                  "legs":all_metrics, "comparison":comparisons, "order":args.order,
+                  "runner_assessment":assess_runner(all_metrics),
+                  "scope":"same-runner early comparison; per-arm medians; topology instrumentation; no full-season claim"}
         args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
         print("FEEDER_AB_RESULT " + json.dumps(report, sort_keys=True), flush=True)
     except Exception as exc:

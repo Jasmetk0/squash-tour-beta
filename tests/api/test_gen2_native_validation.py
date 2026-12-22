@@ -113,10 +113,22 @@ def test_generated_native_main_rolls_season_after_fork_and_save_crash(tmp_path):
     assert _rows(career.database) == journaled
     assert _head(career, career.source) == source_head
     with career.serve(branch=fork) as tour:
-        assert tour.view() == interrupted
+        # Recovery annotates this process's view. Every pre-crash field must
+        # still match exactly, and the marker must identify this fork's HEAD.
+        assert "draft_recovery" not in interrupted
+        assert tour.view() == {
+            **interrupted,
+            "draft_recovery": {
+                "schema_version": "gen2_admin_draft_recovery.v1",
+                "status": "verified_working_draft",
+                "entries": 1,
+                "saved_head_revision_id": fork_revision,
+            },
+        }
         assert tour.execute(reviewed) == result
         assert _rows(career.database) == journaled
         published = tour.save()
+        assert "draft_recovery" not in published
         publication = published["saved_head_revision_id"]
         assert published["saved_completed_seasons"] == [0]
         # The rank points post only at rollover. They come from actual rounds

@@ -39,7 +39,8 @@ def child(output, db):
     from beta_engine.domain.run_packages import canonical_hash
     from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalTournamentResult
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
-    from beta_engine.experiment_gen2.ledger import G2ConflictError
+    from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 
     original = bench._exec_and_save
     execute = L5Runtime.execute
@@ -123,8 +124,12 @@ def child(output, db):
         snapshot = (rt.head_id, rt.head_root, rt.draft_version)
         # Re-submit the actual commit from discarded W3+ (not a synthetic
         # mock). It must not be accepted against the restored earlier head.
+        if CalendarTourCommit.model_validate(last_request).command.expected_saved_head == rt.head_id:
+            raise RuntimeError("Discarded commit is not actually stale")
         try:
             execute(rt, last_request)
+        except G2IntegrityError:
+            raise
         except (ValueError, G2ConflictError):
             pass
         else:
@@ -176,8 +181,11 @@ def child(output, db):
         raise RuntimeError("Restored career did not continue into actual matches")
     if report["totals"]["cold_reopen_s"] <= 0 or report["totals"]["audit_checkpoint_s"] <= 0:
         raise RuntimeError("Restored continuation lacks cold reopen/audit coverage")
-    if report["integrity"]["final_week"]["season_index"] != 1:
-        raise RuntimeError("Restored continuation did not reach sporting season")
+    final_week = report["integrity"]["final_week"]
+    if (final_week["season_index"], final_week["week"]) != (1, 6):
+        raise RuntimeError("Restored continuation did not reach the exact post-W5 boundary")
+    if not report["serialization"].get("calls") or report["serialization"].get("fallback", 0):
+        raise RuntimeError("Restored continuation lacks compiled encoding evidence")
     mode_info = {k:evidence.pop(k) for k in ("warm_cache_before", "invalidation")}
     output.write_text(json.dumps(dict(
         identity=dict(initial=commands, restoration=evidence, continued=continuation,

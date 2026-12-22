@@ -1,6 +1,7 @@
 """Value reuse limited to one private inspection week or one L5 slot command."""
 
 import hashlib
+from collections import OrderedDict
 from contextlib import contextmanager
 from contextvars import ContextVar
 
@@ -15,9 +16,88 @@ from beta_engine.domain.canonical_records import (
 _inputs = ContextVar("closed_inspection_inputs", default=None)
 
 
+_HASHED_GUARD_BYTES = hashlib.sha256().digest_size
+
+
+class TerminalDigests:
+    """Canonical digests of terminal results, keyed by their complete CURRENT content.
+
+    One played Edition is fingerprinted by its last slot, by Preview and
+    Execute of its confirmation and by Preview and Execute of the next
+    publication. Unlike the guards of ``inspection_inputs`` this memo may
+    outlive a command, so it never holds, or trusts, an object or an identity:
+    every use snapshots the whole event again and compares the SHA-256 of
+    everything except the matches and of each match, in order. Any nested
+    mutation, reorder, addition or removal misses and takes the ordinary full
+    encoding. JSON-mode text is injective on the dumped values (see
+    ``canonical_records``), so equal content has equal canonical bytes.
+
+    It is not a validation proof: all terminal, feeder, authority and award
+    checks still run. Only fixed-size digests are retained, for a bounded
+    number of Editions. ``verify`` recomputes every hit in full.
+    """
+
+    def __init__(self, *, limit=128, verify=False):
+        self.limit = limit
+        self.verify = verify
+        self.hits = self.misses = 0
+        self._entries = OrderedDict()
+
+    def __len__(self):
+        return len(self._entries)
+
+    def clear(self):
+        self._entries.clear()
+
+    @staticmethod
+    def accepts(event):
+        """Only the exact production result with ordinary generated serializers."""
+        from beta_engine.domain.players.calendar_continuation_match import (
+            CalendarContinuationMatch,
+        )
+        from beta_engine.domain.tournaments.native_canonical_knockout import (
+            NativeCanonicalTournamentResult,
+        )
+
+        return (
+            type(event) is NativeCanonicalTournamentResult
+            and _no_custom_serialization(NativeCanonicalTournamentResult)
+            and not CalendarContinuationMatch.model_config.get("serialize_by_alias")
+            and _no_custom_serialization(CalendarContinuationMatch)
+            and type(event.matches) is tuple
+            and all(type(row) is CalendarContinuationMatch for row in event.matches)
+        )
+
+    @staticmethod
+    def key(data):
+        return hashlib.sha256(canonical_bytes(data)).digest()
+
+    def find(self, key, matches):
+        """``(event digest, per-match (guard, digest))`` for equal content, or None."""
+        known = self._entries.get(key)
+        if known is None or len(known[1]) != len(matches):
+            self.misses += 1
+            return None
+        for row, (guard, _) in zip(matches, known[1]):
+            if _hashed_snapshot(row) != guard:
+                self.misses += 1
+                return None
+        self._entries.move_to_end(key)
+        self.hits += 1
+        return known
+
+    def remember(self, key, digest, rows):
+        self._entries[key] = (digest, rows)
+        self._entries.move_to_end(key)
+        while len(self._entries) > self.limit:
+            self._entries.popitem(last=False)
+
+
 @contextmanager
-def inspection_inputs(*, match_guard_budget=None, closed_groups=False):
+def inspection_inputs(*, match_guard_budget=None, closed_groups=False, terminal_digests=None):
     cache = {"active": True}
+    if terminal_digests is not None:
+        cache["terminal_digests"] = terminal_digests
     if match_guard_budget is not None:
         cache["remaining"] = match_guard_budget
     if closed_groups:
@@ -35,6 +115,10 @@ def _snapshot(value):
     if isinstance(value, BaseModel):
         return to_json(value, by_alias=False, inf_nan_mode="constants")
     return canonical_bytes(value.model_dump(mode="json"))
+
+
+def _hashed_snapshot(value):
+    return hashlib.sha256(_snapshot(value)).digest()
 
 
 def _current():
@@ -164,8 +248,12 @@ def group_tournament_digest(event):
     return _stream_event(event, write)
 
 
-def _hash_matches(digest, records, remaining):
-    """Stream canonical array bytes. Keep exact mutation guards for the award builder."""
+def _hash_matches(digest, records, remaining, hashed=None):
+    """Stream canonical array bytes. Keep exact mutation guards for the award builder.
+
+    With ``hashed`` (a list) every guard is the SHA-256 of the same snapshot
+    bytes, collected for all rows, so large draws keep all their guards.
+    """
     verified = {}
     for index, row in enumerate(records):
         if index:
@@ -174,7 +262,10 @@ def _hash_matches(digest, records, remaining):
         raw = canonical_bytes(data)
         digest.update(raw)
         # A miss leaves the award builder's ordinary full fingerprint path.
-        if remaining is None or remaining > 0:
+        if hashed is not None:
+            guard = hashlib.sha256(_dump_guard(row, data)).digest()
+            hashed.append((guard, hashlib.sha256(raw).hexdigest()))
+        elif remaining is None or remaining > 0:
             guard = _dump_guard(row, data)
             if remaining is not None:
                 if len(guard) > remaining:
@@ -194,6 +285,9 @@ def tournament_digest(event):
     cache = _current()
     if cache is None:
         return None
+    memo = cache.get("terminal_digests")
+    if memo is not None and memo.accepts(event):
+        return _terminal_digest(event, cache, memo)
     remaining = cache.get("remaining")
     verified = {}
 
@@ -203,13 +297,45 @@ def tournament_digest(event):
 
     result = _stream_event(event, write)
     cache.setdefault("matches", {}).update(verified)
+    cache.get("hashed_guards", set()).difference_update(verified)
     if remaining is not None:
         cache["remaining"] = remaining
     return result
 
 
-def _stream_event(event, write_matches):
+def _terminal_digest(event, cache, memo):
+    """``tournament_digest`` with whole-content reuse across commands."""
     data = event.model_dump(mode="json", exclude={"matches"})
+    key = memo.key(data)
+    known = memo.find(key, event.matches)
+    if known is None or memo.verify:
+        rows = []
+        result = _stream_event(
+            event, lambda digest: _hash_matches(digest, event.matches, None, rows), data=data)
+        rows = tuple(rows)
+        if known is not None and known != (result, rows):
+            raise ValueError("Remembered terminal digest differs from its complete encoding")
+        memo.remember(key, result, rows)
+    else:
+        result, rows = known
+    remaining = cache.get("remaining")
+    verified = {}
+    for row, (guard, digest) in zip(event.matches, rows):
+        if remaining is not None:
+            if _HASHED_GUARD_BYTES > remaining:
+                break
+            remaining -= _HASHED_GUARD_BYTES
+        verified[id(row)] = (row, guard, digest)
+    cache.setdefault("matches", {}).update(verified)
+    cache.setdefault("hashed_guards", set()).update(verified)
+    if remaining is not None:
+        cache["remaining"] = remaining
+    return result
+
+
+def _stream_event(event, write_matches, *, data=None):
+    if data is None:
+        data = event.model_dump(mode="json", exclude={"matches"})
     digest = hashlib.sha256(b"{")
     for index, key in enumerate(sorted(data.keys() | {"matches"})):
         if index:
@@ -232,6 +358,7 @@ def match_digest(record):
     hit = cache.get("matches", {}).get(id(record))
     if hit is None or hit[0] is not record:
         return None
-    if _snapshot(record) != hit[1]:
+    snapshot = _hashed_snapshot if id(record) in cache.get("hashed_guards", ()) else _snapshot
+    if snapshot(record) != hit[1]:
         raise ValueError("Match changed during tournament verification")
     return hit[2]

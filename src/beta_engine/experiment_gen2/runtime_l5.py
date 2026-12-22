@@ -63,7 +63,7 @@ from unittest import mock
 
 from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
-from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
+from beta_engine.domain.tournaments.inspection_inputs import TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
@@ -349,6 +349,7 @@ class L5Runtime(L2Runtime):
     """Gen II-L5 runtime (see module docstring)."""
 
     native_fax_reference = None
+    _terminal_digest_memo = None
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
@@ -397,6 +398,16 @@ class L5Runtime(L2Runtime):
                 self.recovery_saved_identity = (self.head_id, self.head_root)
         return self
 
+    def _terminal_digests(self):
+        """Opt-in digests of terminal results, reused only for equal current content."""
+        mode = os.environ.get("SQUASH_GEN2_TERMINAL_DIGEST_REUSE")
+        if mode not in {"1", "verify"}:
+            return None
+        memo = self._terminal_digest_memo
+        if memo is None or memo.verify != (mode == "verify"):
+            memo = self._terminal_digest_memo = TerminalDigests(verify=mode == "verify")
+        return memo
+
     def _discard_retained_terminal_projections(self):
         """A reloaded Saved head owns a new private terminal projection epoch.
 
@@ -405,6 +416,9 @@ class L5Runtime(L2Runtime):
         an identical object would be reachable; reopening must recompute them.
         Other existing memo families keep their original lifetime rules.
         """
+        memo = getattr(self, "_terminal_digest_memo", None)
+        if memo is not None:
+            memo.clear()
         if self._persist is None:
             return
         composite = self._persist[1].get("composite")
@@ -1387,7 +1401,8 @@ class L5Runtime(L2Runtime):
             # Publication or explicit confirmation verifies the complete
             # canonical tournament and derives ranking awards from its matches.
             # Reuse only guarded match digests within this Preview.
-            with inspection_inputs(match_guard_budget=64 * 1024 * 1024):
+            with inspection_inputs(match_guard_budget=64 * 1024 * 1024,
+                                   terminal_digests=self._terminal_digests()):
                 return super().preview(command)
         return super().preview(command)
 
@@ -1430,8 +1445,10 @@ class L5Runtime(L2Runtime):
             action = request_json.command.action
         # Week/Season publication and explicit confirmation also verify and
         # hash terminal results. Each Execute owns a fresh scope;
-        # no match hash from Preview or another command is trusted here.
-        inputs = (inspection_inputs(match_guard_budget=64 * 1024 * 1024)
+        # no match hash from Preview or another command is trusted here. The
+        # opt-in terminal memo only answers for equal, freshly hashed content.
+        inputs = (inspection_inputs(match_guard_budget=64 * 1024 * 1024,
+                                    terminal_digests=self._terminal_digests())
                   if action in ("next-slot", "next-match", "transition", "season-transition", "confirm-result")
                   else contextlib.nullcontext())
         with _STEP_LOCK, inputs:

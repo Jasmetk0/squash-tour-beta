@@ -469,6 +469,7 @@ def _import_probe_calendar(repo, tmp_path, case):
 @pytest.mark.parametrize("case", ["full_unresolved", "exclude_week58"])
 def test_migration_refuses_saved_calendar_event_outside_run_clock(tmp_path, monkeypatch, prepared_slots_w52, case):
     """A W58 event Saved into W52 before #2295 must not travel into Gen II unnoticed."""
+    from beta_engine.application import run_package_service
     from beta_engine.domain.calendar import calendar_import_compatibility
     from tests.api.test_native_fork_public_continuation import fork
 
@@ -478,6 +479,8 @@ def test_migration_refuses_saved_calendar_event_outside_run_clock(tmp_path, monk
         with monkeypatch.context() as before_fix:
             before_fix.setattr(calendar_import_compatibility, "validate_calendar_entity_for_run_calendar",
                                lambda entity, calendar: ())
+            # The later date review (#2378) blocks the same import one step earlier.
+            before_fix.setattr(run_package_service, "review_calendar_dates", lambda *_, **__: {}, raising=False)
             _import_probe_calendar(stock.app.state.runtime.repository, tmp_path, case)
         view = inspect(stock)
         head = view["saved_head_revision_id"]

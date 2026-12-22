@@ -8,7 +8,7 @@ from contextvars import ContextVar
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -547,10 +547,18 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
     app.mount(BRANCH_PREFIX, career, name="managed-gen2-branch")
 
     if dist is not None:
+        # On the dedicated managed origin, ordinary Admin entry URLs must not
+        # mount stock Run creation or the stock catalogue. This is navigation
+        # only; legacy APIs and arbitrary Run IDs are deliberately not aliases.
+        @app.get("/", include_in_schema=False)
+        @app.get("/admin", include_in_schema=False)
+        @app.get("/admin/runs", include_in_schema=False)
+        @app.get("/admin/runs/new", include_in_schema=False)
+        async def native_entry():
+            return RedirectResponse(BASE, status_code=307)
+
         @app.get(BASE, include_in_schema=False)
         @app.get(BASE + "/{run_id}/{branch_id}", include_in_schema=False)
-        @app.get("/admin/runs/new", include_in_schema=False)
-        @app.get("/admin/runs", include_in_schema=False)
         async def page(run_id: str | None = None, branch_id: str | None = None):
             if run_id is not None and not (re.fullmatch(ID, run_id) and re.fullmatch(ID, branch_id or "")):
                 raise HTTPException(404)

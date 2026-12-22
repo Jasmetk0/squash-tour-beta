@@ -223,6 +223,15 @@ def test_terminal_walkover_closes_canonical_tournament_with_stage_points(
             )
         )
 
+    proposal = driver.propose_topological_schedule(run_id="run", branch_id="branch")
+    driver.adopt_topological_schedule_proposal(
+        run_id="run",
+        branch_id="branch",
+        request_id="canonical-walkover-schedule",
+        expected_week=week,
+        expected_schedule_fingerprint=proposal["schedule_fingerprint"],
+        expected_position_fingerprint=proposal["position_fingerprint"],
+    )
     semifinals, _ = _driver_command(driver, week, "walkover-semifinals")
     driver.simulate_next_slot(semifinals)
 

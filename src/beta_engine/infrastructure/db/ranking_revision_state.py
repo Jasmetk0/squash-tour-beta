@@ -158,10 +158,10 @@ def install_ranking_revision_state(
     branch = session.get(RunBranchModel, branch_id)
     if run is None or branch is None:
         raise ValueError("Ranking restore scope does not exist")
-    if run.read_only or branch.read_only:
-        raise ValueError("Ranking restore target is read-only")
-
+    read_only = run.read_only or branch.read_only
     if allow_empty_fork_target and branch.forked_from_branch_id is not None:
+        if read_only:
+            raise ValueError("Ranking restore target is read-only")
         transition = state.authoritative_transition_state
         unsupported_transition_audit = (
             transition is not None
@@ -218,8 +218,11 @@ def install_ranking_revision_state(
             run_id=run_id,
             branch_id=branch_id,
         )
+    # Only an exact retry can return from read-only storage without installation.
     if current.fingerprint == state.fingerprint:
         return current
+    if read_only:
+        raise ValueError("Ranking restore target is read-only")
     if (
         current.entries
         or current.sources

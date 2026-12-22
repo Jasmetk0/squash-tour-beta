@@ -1,11 +1,17 @@
 """Checked bounded reads for L5 open/replay reconstruction."""
 
 from contextlib import closing
+import gc
+import hashlib
+import threading
 import zlib
 
+from pydantic import BaseModel
 import pytest
 
-from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs, verified_plan
+from beta_engine.experiment_gen2 import runtime_l2
+from beta_engine.experiment_gen2.l5store import READ_AHEAD, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 pytestmark = pytest.mark.pr_critical
@@ -51,3 +57,128 @@ def test_iter_blobs_fails_closed_in_a_later_batch(tmp_path, damage):
         assert next(stream) == (second, "second")
         with pytest.raises(G2IntegrityError):
             next(stream)
+
+
+def test_read_ahead_equals_single_reads_and_their_counters(tmp_path):
+    with closing(L5Store(tmp_path / "store.sqlite", create=True)) as store:
+        texts = [f"zápas-{i}-🏸" * (i + 1) for i in range(19)]
+        ids = [store.put_blob(text) for text in texts]
+        requested = [ids[i] for i in (0, 5, 5, 3, 10, 4, 17, 18, 5, 1)]
+        before = store.counters.as_dict()
+        expected = [(digest, store.get_utf8_bytes(digest)) for digest in requested]
+        single = store.counters.as_dict()
+        assert list(store.iter_utf8_bytes(iter(requested))) == expected
+        ahead = store.counters.as_dict()
+        assert {key: single[key] - before[key] for key in before} == {
+            key: ahead[key] - single[key] for key in before}
+        assert list(store.iter_utf8_bytes([])) == []
+
+
+@pytest.mark.parametrize("damage", ["missing", "wrong_hash", "trailing_bytes", "not_utf8", "null_id"])
+@pytest.mark.parametrize("position", range(6))
+def test_read_ahead_fails_at_the_damaged_position(tmp_path, damage, position):
+    with closing(L5Store(tmp_path / "store.sqlite", create=True)) as store:
+        ids = [store.put_blob(f"record-{i}") for i in range(6)]
+        bad = ids[position]
+        if damage == "missing":
+            store.db.execute("DELETE FROM l5_blobs WHERE digest=?", (bad,))
+        elif damage == "null_id":
+            ids[position] = None
+        elif damage == "not_utf8":
+            raw = b"\xff\xfe"
+            ids[position] = hashlib.sha256(raw).hexdigest()
+            store.db.execute("UPDATE l5_blobs SET digest=?, body=? WHERE digest=?",
+                             (ids[position], zlib.compress(raw), bad))
+        else:
+            body = (zlib.compress(b"other") if damage == "wrong_hash"
+                    else zlib.compress(f"record-{position}".encode()) + b"trailing")
+            store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (body, bad))
+        stream = store.iter_utf8_bytes(ids)
+        for i in range(position):
+            assert next(stream) == (ids[i], f"record-{i}".encode())
+        with pytest.raises(UnicodeDecodeError if damage == "not_utf8" else G2IntegrityError):
+            next(stream)
+        with pytest.raises(StopIteration):
+            next(stream)
+
+
+def test_read_ahead_is_bounded_and_can_be_abandoned(tmp_path, monkeypatch):
+    with closing(L5Store(tmp_path / "store.sqlite", create=True)) as store:
+        ids = [store.put_blob(f"record-{i}") for i in range(20)]
+        read = []
+        original = store._read_blob_body
+        monkeypatch.setattr(store, "_read_blob_body", lambda digest: read.append(digest) or original(digest))
+        stream = store.iter_utf8_bytes(ids)
+        for i in range(4):
+            next(stream)
+            assert len(read) <= i + READ_AHEAD
+        stream.close()
+        assert len(read) <= 3 + READ_AHEAD
+        assert not [t for t in threading.enumerate() if t.name.startswith("g2-l5-read")]
+        assert store.get_blob(ids[0]) == "record-0"
+
+
+@pytest.fixture
+def clean_heap():
+    enabled = gc.isenabled()
+    gc.unfreeze()
+    yield
+    gc.unfreeze()
+    (gc.enable if enabled else gc.disable)()
+
+
+def test_loading_heap_restores_the_collector_and_keeps_frozen_decodes(clean_heap, monkeypatch):
+    monkeypatch.delenv("G2_GC_FREEZE", raising=False)
+    gc.enable()
+    with runtime_l2._loading_heap():
+        assert not gc.isenabled()
+        runtime_l2._freeze_heap()
+    assert gc.isenabled()
+    assert gc.get_freeze_count() > 0
+
+
+@pytest.mark.parametrize("borrowed", [False, True])
+def test_failed_load_unfreezes_only_its_own_heap(clean_heap, monkeypatch, borrowed):
+    monkeypatch.delenv("G2_GC_FREEZE", raising=False)
+    gc.enable()
+    runtime_l2._freeze_heap()
+    with pytest.raises(G2IntegrityError), runtime_l2._loading_heap(borrowed=borrowed):
+        raise G2IntegrityError("damaged")
+    assert gc.isenabled()
+    assert (gc.get_freeze_count() > 0) is borrowed
+
+
+def test_loading_heap_respects_the_disabled_freeze(clean_heap, monkeypatch):
+    monkeypatch.setenv("G2_GC_FREEZE", "0")
+    with runtime_l2._loading_heap():
+        runtime_l2._freeze_heap()
+    assert gc.get_freeze_count() == 0
+
+
+@pytest.mark.parametrize("draws, kept", [(None, 16), (20, 20)])
+def test_draw_plans_are_reused_up_to_the_scope_limit(draws, kept):
+    class Row(BaseModel):
+        value: int
+
+    built = []
+
+    def build(draw):
+        built.append(draw.value)
+        return Row(value=-draw.value)
+
+    binding = Row(value=0)
+    with inspection_inputs(draws=draws):
+        for _ in range(2):
+            for value in range(24):
+                assert verified_plan(binding, Row(value=value), build).value == -value
+    assert built == [*range(24), *range(kept, 24)]
+
+
+def test_changed_draw_plan_is_rebuilt_within_a_load():
+    class Row(BaseModel):
+        value: int
+
+    binding, draw = Row(value=0), Row(value=1)
+    with inspection_inputs(draws=64):
+        verified_plan(binding, draw, lambda _: Row(value=5)).value = 6
+        assert verified_plan(binding, draw, lambda _: Row(value=7)).value == 7

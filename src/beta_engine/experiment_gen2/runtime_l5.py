@@ -650,7 +650,9 @@ class L5Runtime(L2Runtime):
         cls = GlobalCompetitionCheckpoint
         root = self._strict(self.store.get_blob(manifest["root_cp"]), cls.model_fields["competition_root"].annotation)
         events = []
-        for digest, text in self.store.iter_blobs(part["window"]):
+        for digest, raw in self.store.iter_utf8_bytes(part["window"]):
+            text = raw.decode()
+            del raw
             # Most of this graph stays live until the next closing. Avoid
             # repeatedly scanning it as the window grows. Re-enter the shared
             # pause at each event so long loads service its collection budget.

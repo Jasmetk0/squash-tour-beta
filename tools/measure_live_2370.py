@@ -119,7 +119,7 @@ def instrument(rt, pool, metrics, identity):
     identity.update(matches=matches.hexdigest(), observed=observed.hexdigest())
 
 
-def measure(folder, workers):
+def measure(folder, workers, reply_codec="raw"):
     import psutil
     bench.configure_benchmark_runtime()
     from beta_engine.experiment_gen2.l5audit import audit_checkpoint
@@ -127,8 +127,8 @@ def measure(folder, workers):
     from tools.gen2_benchmark_runner import safe_probe
     from tools.measure_gen2_runner_reference import digest_identity
 
-    if workers not in (1, 2, 4):
-        raise ValueError("Invalid worker count")
+    if workers not in (1, 2, 4) or reply_codec not in ("raw", "zlib1") or (workers == 1 and reply_codec != "raw"):
+        raise ValueError("Invalid worker count or reply codec")
     ids = json.loads((folder / "probe.meta.json").read_text())
     command, save = json.loads((folder / "command.json").read_text())
     identity = {}
@@ -142,13 +142,13 @@ def measure(folder, workers):
             parent = psutil.Process()
             cases = build_cases(4)
             start = clock()
-            with (Pool(workers) if workers > 1 else nullcontext()) as pool:
+            with (Pool(workers, reply_codec=reply_codec) if workers > 1 else nullcontext()) as pool:
                 children = [psutil.Process(c.pid) for c in pool.children] if pool else []
                 with active_writer(rt._native_writer):
                     if pool:
                         list(pool.ordered(tuple(pack("warm", c.context, c.simulation_seed, c.snapshot_hash,
                                                      c.effective_match_health) for c in cases)))
-                        pool.matches = pool.sent = pool.received = 0
+                        pool.matches = pool.sent = pool.received = pool.decoded_received = 0
                         pool.validation = 0.
                     else:
                         for c in cases:
@@ -160,13 +160,19 @@ def measure(folder, workers):
                 gc.collect()
                 stop = threading.Event()
 
+                sampling_errors = []
+
                 def sample():
-                    while True:
-                        rss = parent.memory_info().rss
-                        metrics["parent"] = max(metrics["parent"], rss)
-                        metrics["rss"] = max(metrics["rss"], rss + sum(c.memory_info().rss for c in children))
-                        if stop.wait(.01):
-                            break
+                    try:
+                        while True:
+                            rss = parent.memory_info().rss
+                            metrics["parent"] = max(metrics["parent"], rss)
+                            metrics["rss"] = max(metrics["rss"], rss + sum(c.memory_info().rss for c in children))
+                            if stop.wait(.01):
+                                break
+                    except Exception as exc:
+                        sampling_errors.append(exc)
+                        stop.set()
 
                 def cpu(process):
                     info = process.cpu_times()
@@ -199,11 +205,16 @@ def measure(folder, workers):
                         gc.callbacks.remove(collect)
                         stop.set()
                         thread.join()
+                if sampling_errors:
+                    raise RuntimeError("Incomplete process-tree memory measurement") from sampling_errors[0]
+                if not metrics["rss"]:
+                    raise RuntimeError("Missing process-tree memory measurement")
                 identity.update(result=bench.canonical_hash(result), head=[rt.head_id, rt.head_root],
                                 receipt=bench.canonical_hash(rt.receipt_ids.get(command).model_dump(mode="json")))
                 stats = store.serial_encoding_stats
-                metrics.update(timers, mode=workers, reused=stats.get("reused_results"),
+                metrics.update(timers, mode=workers, reply_codec=reply_codec, reused=stats.get("reused_results"),
                                sent=pool.sent if pool else 0, received=pool.received if pool else 0,
+                               decoded_received=pool.decoded_received if pool else 0,
                                validated=pool.validation if pool else 0, active=pool.matches if pool else 0)
                 if (stats.get("fallback") or not stats.get("calls") or metrics["reused"] != 2 * metrics["n"]
                         or (pool and not metrics["child_cpu"]) or metrics["n"] != 32 or metrics["active"] != (32 if pool else 0)):
@@ -220,4 +231,4 @@ def measure(folder, workers):
 
 
 if __name__ == "__main__":
-    measure(Path(sys.argv[1]), int(sys.argv[2]))
+    measure(Path(sys.argv[1]), int(sys.argv[2]), *sys.argv[3:])

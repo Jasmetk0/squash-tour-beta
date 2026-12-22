@@ -12,7 +12,7 @@ samostatných PR. Všechno je v Draft PR a čeká na rozhodnutí o integraci.
 
 | PR | Obsah | Hlava | CI | Nezávislé review |
 | --- | --- | --- | --- | --- |
-| #2381 | rychlejší otevření kariéry a Restore | `ae9805ab` | dobíhá | dvě kola, nálezy opravené; poslední oprava už review neměla |
+| #2381 | rychlejší otevření kariéry a Restore | `38d20f90` | 23 z 23 prošlo | dvě kola, nálezy opravené; poslední oprava už review neměla |
 | #2379 | rychlejší příkazy v S0 až S2 | `82bcd248` | 25 z 25 prošlo | dvě kola, šest chyb opraveno |
 | #2378 | kontrola a oprava data při importu kalendáře (#2107) | `68083d4d` | 21 z 21 prošlo | nálezy opravené, bez dalších |
 | #2377 | odmítnutí migrace kariéry s událostí mimo kalendář Runu (#2107) | `1dd348fa` | 23 z 23 prošlo | nálezy opravené, bez dalších |
@@ -91,7 +91,7 @@ Přesný postup s akceptačními podmínkami, kontrolou SHA a návratem zpět je
 3. **#2371**, `57b9f9bc`, **#2381**, **#2379** a **#2376**, v tomto pořadí. Kroky 1 až 3 se
    s konečnými hlavami zkušebně slily bez konfliktu. Na lokálním složení #2381 a #2379 s nově sestaveným nativním
    modulem prošlo všech 304 testů ze souborů, které obě PR mění. Složení použilo `b6b0562f`; konečná hlava #2381 se
-   v kódu liší jen zápisem importu a komentářem.
+   v produkčním kódu liší jen zápisem importu a komentářem.
 4. Jeden celosezónní běh složeného celku. Zapnutí výkonových přepínačů je až další, samostatné rozhodnutí.
 5. Malé opravy #2299, #2094, #2097 a #2090, potom testy Suite 2.2.
 

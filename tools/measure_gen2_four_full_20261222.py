@@ -138,9 +138,12 @@ def child(output):
 
 
 def leg(root, sha, label):
+    from gen2_benchmark_runner import safe_probe
+
     actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     if actual != sha:
         raise RuntimeError("Unexpected source revision")
+    before = safe_probe()
     print(f"Starting {label}: {PLAYERS} players, target {TARGET}", flush=True)
     with tempfile.TemporaryDirectory(prefix="frozen-slot-", dir=os.environ["RUNNER_TEMP"]) as folder:
         result, log = Path(folder) / "private.json", Path(folder) / "private.log"
@@ -154,7 +157,7 @@ def leg(root, sha, label):
             lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
             raise RuntimeError(f"Leg {label} failed: {proc.returncode}; " + (lines[-1][:300] if lines else "no diagnostic"))
         data = json.loads(result.read_text(encoding="utf-8"))
-    data["metrics"].update(label=label, tested_sha=sha)
+    data["metrics"].update(label=label, tested_sha=sha, runner_before=before, runner_after=safe_probe())
     print("Completed " + label + ": " + json.dumps(data["metrics"], sort_keys=True), flush=True)
     return data
 
@@ -163,6 +166,8 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "child":
         child(Path(sys.argv[2]))
         return
+    from gen2_benchmark_runner import assess_runner
+
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("base", "candidate", "output"):
         p.add_argument("--" + name, type=Path, required=True)
@@ -191,7 +196,7 @@ def main():
         comparisons = {k: {"baseline":ma[k], "candidate":mb[k], "change_pct":(mb[k]/ma[k]-1)*100}
                        for k in keys if ma[k] > 0}
         report = {"status":"completed", "exact_all_command_saved_and_result_parity":True,
-                  "legs":[ma,mb], "comparison":comparisons,
+                  "legs":[ma,mb], "comparison":comparisons, "runner_assessment":assess_runner([ma,mb]),
                   "scope":"single same-runner full S0+S1 A/B; inclusive runtime timers and command receipt instrumentation"}
         args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
         print("FULL_FOUR_AB_RESULT " + json.dumps(report, sort_keys=True), flush=True)

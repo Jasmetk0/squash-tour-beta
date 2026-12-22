@@ -223,7 +223,8 @@ class Encoder {
         }
         if (is_array(value)) planned_array(value, field, plans, depth);
         else if (PyDict_CheckExact(value)) planned_dict(value, field, plans, depth);
-        else scalar(value);
+        else if (field.scalars & gen2_json::scalar_kind(value)) scalar(value);
+        else throw Unsupported{};
     }
 
     void opaque_model(PyObject* value, const ModelPlans& plans, unsigned depth) {

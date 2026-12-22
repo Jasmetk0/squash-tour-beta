@@ -21,10 +21,23 @@ struct Admitted {
     std::shared_ptr<const EnumMembers> members;  // an enum: member -> encoded value
 };
 
+// Exact scalar types a member may hold. JSON mode converts by the DECLARED type
+// (an int in a float member is written as 1.0), so the value alone cannot decide.
+enum Scalar : unsigned { kText = 1, kInteger = 2, kFloat = 4, kBool = 8, kNone = 16, kAllScalars = 31 };
+
+inline unsigned scalar_kind(PyObject* value) {
+    if (PyUnicode_CheckExact(value)) return kText;
+    if (PyLong_CheckExact(value)) return kInteger;
+    if (PyFloat_CheckExact(value)) return kFloat;
+    if (PyBool_Check(value)) return kBool;
+    return value == Py_None ? static_cast<unsigned>(kNone) : 0u;
+}
+
 struct PlannedField {
     Owned name;
     std::string prefix;  // the encoded key and its colon
     std::vector<Admitted> admitted;
+    unsigned scalars = 0;
     Owned exclude_if;  // the field's own predicate, or null
 };
 
@@ -80,7 +93,7 @@ inline Admitted compile_admitted(PyObject* row, size_t model_count) {
     return result;
 }
 
-// model: (state size or None, ((name, (admitted, ...), exclude_if), ...)), names in canonical order
+// model: (state size or None, ((name, (admitted, ...), exclude_if, scalars), ...)), names in canonical order
 inline ModelPlan compile_model(PyObject* row, size_t model_count) {
     require(PyTuple_CheckExact(row) && PyTuple_GET_SIZE(row) == 2, "Invalid model plan");
     ModelPlan plan;
@@ -92,7 +105,7 @@ inline ModelPlan compile_model(PyObject* row, size_t model_count) {
     plan.members = static_cast<size_t>(members);
     for (Py_ssize_t i = 0; i < PyTuple_GET_SIZE(fields); ++i) {
         PyObject* item = PyTuple_GET_ITEM(fields, i);
-        require(PyTuple_CheckExact(item) && PyTuple_GET_SIZE(item) == 3 &&
+        require(PyTuple_CheckExact(item) && PyTuple_GET_SIZE(item) == 4 &&
                 PyTuple_CheckExact(PyTuple_GET_ITEM(item, 1)), "Invalid model field");
         PlannedField field;
         const View name = utf8(PyTuple_GET_ITEM(item, 0));
@@ -106,6 +119,9 @@ inline ModelPlan compile_model(PyObject* row, size_t model_count) {
         PyObject* predicate = PyTuple_GET_ITEM(item, 2);
         require(predicate == Py_None || PyCallable_Check(predicate), "Invalid model field");
         if (predicate != Py_None) field.exclude_if.reset(Py_NewRef(predicate));
+        const long scalars = PyLong_AsLong(PyTuple_GET_ITEM(item, 3));
+        require(scalars >= 0 && scalars <= kAllScalars, "Invalid model field");
+        field.scalars = static_cast<unsigned>(scalars);
         plan.fields.push_back(std::move(field));
     }
     return plan;

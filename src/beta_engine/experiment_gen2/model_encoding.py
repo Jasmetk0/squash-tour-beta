@@ -11,6 +11,9 @@ the caller then dumps it) for any value outside the plan: a subclass, a foreign
 model, an enum of another class, a missing or extra member, a non-finite float,
 an integer above 64 bits or any type JSON mode would have to convert.
 
+* Scalars must have a type the annotation names. JSON mode writes the int ``1``
+  in a ``float`` field as ``1.0``, so an int is declined wherever ``float`` is
+  also named, and a bool wherever a number is.
 * A field's ``exclude_if`` predicate is called with the current value, exactly
   like the ordinary serializer does.
 * A frozen slotted dataclass (the Run calendar) is read attribute by attribute.
@@ -28,6 +31,9 @@ from enum import Enum
 import typing
 
 from pydantic import BaseModel, RootModel
+
+
+_SCALARS = {str: 1, int: 2, float: 4, bool: 8, type(None): 16}
 
 
 def _dump(value):
@@ -105,6 +111,34 @@ def _mentioned(annotation, found):
     return found
 
 
+def _named(annotation):
+    """Every scalar type, and ``Any``, written anywhere in an annotation."""
+    if annotation is None:
+        return {type(None)}
+    if annotation in (typing.Any, object):
+        return {typing.Any}
+    if isinstance(annotation, getattr(typing, "TypeAliasType", ())):
+        return _named(annotation.__value__)
+    arguments = typing.get_args(annotation)
+    if typing.get_origin(annotation) is typing.Literal:
+        return {type(argument) for argument in arguments}
+    if typing.get_origin(annotation) is typing.Annotated:
+        arguments = arguments[:1]  # the rest is metadata, not a type
+    found = {annotation} if isinstance(annotation, type) and annotation in _SCALARS else set()
+    return found.union(*map(_named, arguments))
+
+
+def _scalars(annotation):
+    """Bit set of the exact scalar types this field writes the way ``Any`` would."""
+    named = _named(annotation)
+    allowed = set(_SCALARS) if typing.Any in named else named & set(_SCALARS)
+    if float in named:
+        allowed.discard(int)
+    if named & {int, float}:
+        allowed.discard(bool)
+    return sum(_SCALARS[kind] for kind in allowed)
+
+
 class _Builder:
     def __init__(self):
         self.index, self.models = {}, []
@@ -124,7 +158,8 @@ class _Builder:
     def _fields(self, cls, exclude):
         for name in sorted(set(cls.model_fields) - set(exclude)):
             field = cls.model_fields[name]
-            yield name, self._admitted(field.annotation), getattr(field, "exclude_if", None)
+            yield (name, self._admitted(field.annotation), getattr(field, "exclude_if", None),
+                   _scalars(field.annotation))
 
     def _add_slotted(self, cls):
         key = (cls, None)
@@ -133,7 +168,7 @@ class _Builder:
             self.models.append(None)
             hints = typing.get_type_hints(cls)
             self.models[self.index[key]] = (None, tuple(
-                (name, self._admitted(hints[name]), None)
+                (name, self._admitted(hints[name]), None, _scalars(hints[name]))
                 for name in sorted(field.name for field in dataclasses.fields(cls))
             ))
         return self.index[key]

@@ -67,7 +67,7 @@ import sys
 spec = importlib.util.spec_from_file_location('_g2_canonical', sys.argv[1])
 writer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(writer)
-if writer.WRITER_API != 1 or writer.PY_MINOR != sys.version_info.minor:
+if writer.WRITER_API != 1 or getattr(writer, 'MODEL_API', None) != 1 or writer.PY_MINOR != sys.version_info.minor:
     raise RuntimeError('Unexpected canonical writer ABI')
 record = {'z': [None, False, 5e-324, 1e-7], chr(0x10ffff): -0.0, 'a': 2**63 - 1}
 expected = json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()

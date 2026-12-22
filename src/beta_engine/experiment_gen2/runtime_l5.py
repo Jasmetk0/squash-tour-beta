@@ -352,6 +352,7 @@ class L5Runtime(L2Runtime):
     native_fax_reference = None
     _terminal_digest_memo = None
     _week_text = None
+    _entry_evidence = None  # see entry_evidence.py
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
@@ -418,7 +419,7 @@ class L5Runtime(L2Runtime):
         an identical object would be reachable; reopening must recompute them.
         Other existing memo families keep their original lifetime rules.
         """
-        self._prepared_application = self._week_text = None
+        self._prepared_application = self._week_text = self._entry_evidence = None
         memo = getattr(self, "_terminal_digest_memo", None)
         if memo is not None:
             memo.clear()
@@ -2145,16 +2146,12 @@ class L5Runtime(L2Runtime):
         return history_lookup.locate(self, seq_name, key)
 
     def history_receipt(self, command_id):
+        return self.history_receipt_row(command_id)[1]
+
+    def history_receipt_row(self, command_id):
         from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
 
-        segment = self._segment_element("tour.receipts", "cmd:" + command_id)
-        if segment is None:
-            return None
-        for digest in segment["elements"]:
-            receipt = CalendarTourReceipt.model_validate_json(history_lookup.read(self.sink, digest))
-            if receipt.command_id == command_id:
-                return receipt
-        return None
+        return history_lookup.receipt_row(self, command_id, CalendarTourReceipt)
 
     def history_edition(self, edition_id):
         from beta_engine.domain.tournaments.calendar_tour import (

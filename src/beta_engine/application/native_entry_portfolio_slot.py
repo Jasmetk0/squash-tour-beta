@@ -161,6 +161,14 @@ def resolve_native_portfolio_slot(life, frozen, preferences, *, context, policy_
     return NativePortfolioSlot(result, resolution, batch, ineligible)
 
 
+def origin_submissions(position, resolution):
+    """Submissions of one original native decision slot by Edition, player and window."""
+    if resolution is None or resolution.slot.decision_position != position:
+        raise ValueError("Portfolio application has a missing or foreign original decision slot")
+    batch = resolution.to_validated_entry_slot().to_submission_batch()
+    return {(s.event_id, s.player_id, s.entry_window): s for s in batch.submissions} if batch else {}
+
+
 def resolve_origin_submissions(applications, resolution_for_position, *, cache=None, scope=None):
     """Recover each surviving application from its original native decision slot.
 
@@ -174,11 +182,7 @@ def resolve_origin_submissions(applications, resolution_for_position, *, cache=N
     for app in applications:
         position = app.origin_position
         if position not in origins:
-            resolution = resolution_for_position(position)
-            if resolution is None or resolution.slot.decision_position != position:
-                raise ValueError("Portfolio application has a missing or foreign original decision slot")
-            batch = resolution.to_validated_entry_slot().to_submission_batch()
-            origins[position] = {(s.event_id, s.player_id, s.entry_window): s for s in batch.submissions} if batch else {}
+            origins[position] = origin_submissions(position, resolution_for_position(position))
         row = origins[position].get((app.edition_id, app.player_id, app.origin))
         if row is None or row.decision_position != position:
             raise ValueError("Portfolio field applicant lacks original eligibility evidence")

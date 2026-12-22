@@ -61,6 +61,26 @@ def locate(rt, name, key):
     raise G2IntegrityError("Closed key has no matching segment")
 
 
+def receipt_row(rt, command_id, model):
+    """``(row digest, receipt)`` of one archived command, or ``(None, None)``."""
+    segment = rt._segment_element("tour.receipts", "cmd:" + command_id)
+    for digest in segment["elements"] if segment is not None else ():
+        receipt = model.model_validate_json(read(rt.sink, digest))
+        if receipt.command_id == command_id:
+            return digest, receipt
+    return None, None
+
+
+def reread_receipt(rt, command_id, row_digest):
+    """Authenticate the rows ``receipt_row`` would read again, without decoding them."""
+    segment = rt._segment_element("tour.receipts", "cmd:" + command_id)
+    for digest in segment["elements"] if segment is not None else ():
+        read(rt.sink, digest)
+        if digest == row_digest:
+            return True
+    return False
+
+
 def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, record_name):
     """One authenticated traversal, with strict key/element correspondence.
 

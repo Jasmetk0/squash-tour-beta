@@ -1,6 +1,7 @@
 """Opt-in native automatic Entry for multiple owned generated Editions."""
 
 from dataclasses import dataclass
+from functools import partial
 from typing import ClassVar, Literal
 
 from pydantic import Field, StrictInt, model_validator
@@ -9,7 +10,7 @@ from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.native_entry_validation import NativeEntryResolution
 from beta_engine.application.native_entry_portfolio_slot import (
     USE_FROZEN_FINGERPRINT, NativeEntrySchedule, freeze_calendar_entry_slot, resolve_native_portfolio_slot,
-    resolve_origin_submissions, resolve_calendar_entry_field,
+    origin_submissions, resolve_origin_submissions, resolve_calendar_entry_field,
 )
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.canonical_records import canonical_bytes
@@ -42,7 +43,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
-from beta_engine.experiment_gen2 import native_entry_lock, native_qmain
+from beta_engine.experiment_gen2 import entry_evidence, native_entry_lock, native_qmain
 from beta_engine.experiment_gen2.native_finals_reservation import (
     NativeFinalsReservation, BLOCKER as FINALS_BLOCKER, CHRONOLOGICAL_ORDER,
 )
@@ -566,6 +567,33 @@ def _previous(rt, pilot, position, *, portfolio_fingerprint=None):
             if command is not None else None)
 
 
+def _previous_applications(rt, pilot, position, *, portfolio_fingerprint):
+    """Applications retained by the exact earlier slot of ``_previous``."""
+    command = _previous_command(pilot, position)
+    if command is None:
+        return ()
+
+    def build(entry):
+        return EntryPortfolioResult.model_validate_json(canonical_bytes(entry["portfolio_result"])).applications
+
+    memo = entry_evidence.active(rt)
+    if memo is None:
+        return build(_entry(rt, pilot, command, portfolio_fingerprint=portfolio_fingerprint))
+    return memo.fact(rt, command, "applications", portfolio_fingerprint,
+                     partial(_entry_from_receipt, pilot=pilot, portfolio_fingerprint=portfolio_fingerprint), build)
+
+
+def _origin_evidence(memo, rt, pilot, position, portfolio_fingerprint):
+    """``(ranking pairs, original submissions)`` of one signed decision slot."""
+    def build(entry):
+        rows = origin_submissions(position, NativeEntryResolution.model_validate_json(
+            canonical_bytes(entry["resolution"])))
+        return tuple(sorted(entry["rankings"].items())), tuple(rows.values())
+
+    return memo.fact(rt, key(position[0], "decide", position[1]), "origin", portfolio_fingerprint,
+                     partial(_entry_from_receipt, pilot=pilot, portfolio_fingerprint=portfolio_fingerprint), build)
+
+
 @dataclass(frozen=True)
 class SavedEntryInspection:
     """One exact probe's private authenticated Entry inputs and public result."""
@@ -792,12 +820,11 @@ class PortfolioEntryService(CalendarTourService):
         # Preview and Execute each bind their own exact package. Reuse only
         # this application's fingerprint, never a proof from a prior command.
         fingerprint = info["portfolio"]
-        previous = _previous(rt, pilot, (life.week.ordinal, intent.ordinal if intent.stage == "decide" else 1),
-                             portfolio_fingerprint=fingerprint)
-        previous_apps = (EntryPortfolioResult.model_validate_json(
-            canonical_bytes(previous["portfolio_result"])
-        ).applications if previous else ())
         if intent.stage == "decide":
+            previous = _previous(rt, pilot, (life.week.ordinal, intent.ordinal), portfolio_fingerprint=fingerprint)
+            previous_apps = (EntryPortfolioResult.model_validate_json(
+                canonical_bytes(previous["portfolio_result"])
+            ).applications if previous else ())
             active = tuple((edition, window) for edition, window in _windows(pilot, life.week)
                            if intent.ordinal <= edition.decision_slots_per_week)
             if any(not _announced(state, spec) for spec, _ in active):
@@ -836,6 +863,7 @@ class PortfolioEntryService(CalendarTourService):
                                               "resolution": resolution.model_dump(mode="json"), "rankings": rankings,
                                               **({"forecast": forecast} if forecast is not None else {}),
                                               **({"manual_lock_fingerprint": lock_proof} if lock_proof else {})}}
+        previous_apps = _previous_applications(rt, pilot, (life.week.ordinal, 1), portfolio_fingerprint=fingerprint)
         spec = next(e for e in pilot.editions if e.edition_id == intent.edition_id)
         snapshot, ranking, field = _build_field(rt, pilot, spec, state, life, previous_apps, command.command_id,
                                                 portfolio_fingerprint=fingerprint)
@@ -895,13 +923,19 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, por
     main_close = spec.dates()["main_close"]
     position = (main_close.ordinal, spec.decision_slots_per_week)
     before = _receipt_position(rt)
-    close = _entry(rt, pilot, key(position[0], "decide", position[1]),
-                   portfolio_fingerprint=portfolio_fingerprint)
-    if close["rankings"].get(spec.edition_id) != snapshot.fingerprint:
+    memo = entry_evidence.active(rt)
+    if memo is None:
+        close = _entry(rt, pilot, key(position[0], "decide", position[1]),
+                       portfolio_fingerprint=portfolio_fingerprint)
+        rankings = close["rankings"]
+        # Retain only the potential origin proof, not another full application list.
+        main_close_proof = (position, close.get("resolution"))
+        del close
+    else:
+        rankings = dict(_origin_evidence(memo, rt, pilot, position, portfolio_fingerprint)[0])
+        main_close_proof = None
+    if rankings.get(spec.edition_id) != snapshot.fingerprint:
         raise G2IntegrityError("Portfolio Draw changed the frozen Main close ranking")
-    # Retain only the potential origin proof, not another full application list.
-    close_resolution = close.get("resolution")
-    del close
     eligible = {identity.player_id for identity, _ in legacy._eligible(rt, life, spec.source_event())}
     if spec.initial_main_wild_cards is not None:
         # Exact reviewed Draw-time facts only: an explicitly unavailable
@@ -923,7 +957,7 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, por
     apps = tuple(app for app in previous_apps if app.edition_id == spec.edition_id
                  and app.status == "confirmed" and app.player_id in eligible)
     rows = _application_evidence(rt, pilot, apps, portfolio_fingerprint=portfolio_fingerprint,
-                                 main_close=(position, close_resolution))
+                                 main_close=main_close_proof, memo=memo)
     if before != _receipt_position(rt):
         raise G2ConflictError("Saved history changed during Draw field verification")
     ranking = _ranking_authority(spec, state, snapshot, command_id)
@@ -943,7 +977,7 @@ def _ranking_authority(spec, state, snapshot, command_id):
     )
 
 
-def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfolio_fingerprint=None, main_close=None):
+def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfolio_fingerprint=None, main_close=None, memo=None):
     def resolution_at(position):
         if current is not None and current[0] == position:
             return current[1]
@@ -958,6 +992,9 @@ def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfoli
         return NativeEntryResolution.model_validate_json(canonical_bytes(resolution))
 
     try:
+        if memo is not None:
+            cache = {position: {(s.event_id, s.player_id, s.entry_window): s for s in _origin_evidence(
+                memo, rt, pilot, position, portfolio_fingerprint)[1]} for position in {a.origin_position for a in apps}}
         return resolve_origin_submissions(apps, resolution_at, cache=cache, scope=(rt.run_id, rt.branch_id))
     except ValueError as error:
         raise G2IntegrityError("Portfolio field applicant lacks original eligibility evidence") from error

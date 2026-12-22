@@ -1,0 +1,87 @@
+name: Historical Nov 30 giant reference one hour across three platforms
+on:
+  push:
+    branches:
+      - verify/legacy-giant-hourly-20261222
+    paths:
+      - .github/workflows/legacy-giant-hourly-20261222.yml
+      - scripts/measure_historical_giant_hourly.py
+permissions:
+  contents: read
+jobs:
+  historical:
+    name: 60-min historical Saved v2 / ${{ matrix.platform.name }}
+    runs-on: ${{ matrix.platform.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - name: linux-x64
+            runner: ubuntu-24.04
+            lock: linux
+          - name: linux-arm64
+            runner: ubuntu-24.04-arm
+            lock: arm
+          - name: windows-x64
+            runner: windows-latest
+            lock: windows
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONHASHSEED: "0"
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      BETA_ENGINE_MATCH_WORKERS: "0"
+    steps:
+      - name: Portable Git checkout settings
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: orchestration
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c1d3b8964c51805f86569b0d953caab271f3f8a7
+          path: engine
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 51dbde8990e0118af9827485ac12d3f27286c3e4
+          path: harness
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12.10"
+      - name: Historical platform-specific dependency lock
+        working-directory: engine
+        timeout-minutes: 8
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $lock = switch ('${{ matrix.platform.lock }}') {
+            linux { '.github/requirements/fast-ci-linux.lock.txt' }
+            windows { '.github/requirements/windows-preview-win-amd64.lock.txt' }
+            arm {
+              python ../orchestration/scripts/resolve_giant_arm_lock.py | Out-Host
+              Join-Path $env:RUNNER_TEMP 'arm-wheel.lock'
+            }
+          }
+          python -m pip install --only-binary=:all: --require-hashes -r $lock
+          python -m pip install --only-binary=:all: --no-deps psutil==7.2.2
+          python -m pip check
+      - name: Exact historical buuk benchmark (not a Gen II result)
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:PYTHONPATH = @('src','.','tests/api') -join [IO.Path]::PathSeparator
+          $output = Join-Path $env:RUNNER_TEMP 'historical-hourly-aggregate'
+          python orchestration/scripts/measure_historical_giant_hourly.py --engine engine --harness-root harness --output $output --platform '${{ matrix.platform.name }}'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: historical-giant-hourly-${{ matrix.platform.name }}
+          path: ${{ runner.temp }}/historical-hourly-aggregate/
+          if-no-files-found: warn
+          retention-days: 7

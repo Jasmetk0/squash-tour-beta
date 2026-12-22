@@ -94,6 +94,9 @@ class Season:
         cpu, wall = process_time(), perf_counter()
         value = self.client.call(operation, prepared)
         wall, cpu = perf_counter() - wall, process_time() - cpu
+        started = perf_counter()
+        value = self.client.decoded(operation, value)
+        self.proof_seconds += perf_counter() - started
         if self.out:
             self.out.write("op", week=self.week, op=operation, action=action,
                            wall_s=round(wall, 6), cpu_s=round(cpu, 6))
@@ -278,7 +281,8 @@ def stage_play(args, out):
             status = "complete" if done else str(exc)
         out.write("end", status=status, saves=season.saves, commands=season.commands,
                   final=sporting_view(season.view), head=season.view["saved_head_revision_id"],
-                  proof_s=round(season.proof_seconds, 3), writer=writer_evidence(client), **host.memory_mib())
+                  proof_s=round(season.proof_seconds, 3), writer=writer_evidence(client),
+                  encoded=sorted(client.encoded), **host.memory_mib())
     truncate_wal(args.database)
     out.write("closed", **host.database_bytes(args.database), process_cpu_s=round(process_time(), 3),
               process_wall_s=round(perf_counter() - PROCESS_STARTED, 3), io=host.io_counters())
@@ -308,7 +312,7 @@ def stage_verify(args, out):
     history = None
     with opened(args.generation, "direct", args.database, SavedNames()) as client:
         opened_at = perf_counter()
-        view = client.call("inspect")
+        view = client.decoded("inspect", client.call("inspect"))
         inspected = perf_counter()
         if (sporting_view(view), view["saved_head_revision_id"], view["saved"]) != (
                 expected["final"], expected["head"], True):

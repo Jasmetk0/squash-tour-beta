@@ -10,8 +10,8 @@ Naměřené výsledky a historický přehled jsou v
 ## Rychlé spuštění
 
 Potřebujete Python 3.12.10 a závislosti ze zámku pro daný systém, například
-`requirements/windows-preview-win-amd64.lock.txt`, plus `psutil`. Příkaz se
-spouští z kořene repozitáře:
+`.github/requirements/windows-preview-win-amd64.lock.txt`. Nic dalšího nástroj
+nepotřebuje. Příkaz se spouští z kořene repozitáře:
 
 ```powershell
 python -m tools.paired_engine_bench --version A=gen1@c1d3b8964c51805f86569b0d953caab271f3f8a7 --version B=gen2@fa4cd02dc5227768f75b3d12d3501a40ded30a68 --players 32 --born 16 --until-week 4 --order ABBA --work C:\bench\work --out C:\bench\out --name male

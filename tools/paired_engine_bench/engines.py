@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import inspect
 import json
 import socket
 import threading
@@ -75,6 +76,11 @@ def build_app(generation, database, names: SavedNames):
     raise ValueError(f"Unknown generation {generation}")
 
 
+def _bare_request(suffix):
+    from starlette.requests import Request
+    return Request({"type": "http", "method": "POST", "path": PREFIX + suffix, "query_string": b"", "headers": []})
+
+
 class DirectClient:
     """Call the route handlers without HTTP, inside the application lifespan."""
 
@@ -82,6 +88,7 @@ class DirectClient:
         self.app = build_app(generation, database, names)
         self.generation = generation
         self.loop = asyncio.new_event_loop()
+        self.encoded = set()  # operations whose handler already returns response bytes
 
     def open(self):
         self._lifespan = self.app.router.lifespan_context(self.app)
@@ -104,12 +111,14 @@ class DirectClient:
             found = {(method, route.path): route.endpoint for route in self.app.routes
                      for method in getattr(route, "methods", None) or ()}
             run = self.loop.run_until_complete
-            self._routes = {
-                "inspect": lambda: run(found["GET", PREFIX]()),
-                "preview": lambda body: run(found["POST", PREFIX + "/preview"](body)),
-                "execute": lambda body: run(found["POST", PREFIX + "/execute"](body, False)),
-                "save": lambda body: run(found["POST", PREFIX + "/save"](body)),
-            }
+
+            def post(suffix, *extra):
+                endpoint = found["POST", PREFIX + suffix]
+                # Later versions also read optional headers; this client sends none.
+                first = [_bare_request(suffix)] if "request" in inspect.signature(endpoint).parameters else []
+                return lambda body: run(endpoint(*first, body, *extra))
+            self._routes = {"inspect": lambda: run(found["GET", PREFIX]()), "preview": post("/preview"),
+                            "execute": post("/execute", False), "save": post("/save")}
 
     def prepare(self, operation, body):
         """Validate the request model before the timer; HTTP does it in the server."""
@@ -122,6 +131,13 @@ class DirectClient:
             return self._routes[operation](*(() if body is None else (body,)))
         except HTTPException as exc:
             raise Rejected(f"{operation}: {exc.status_code} {exc.detail}") from exc
+
+    def decoded(self, operation, value):
+        """Read a ready-made response after the timer stopped; its encoding stays engine time."""
+        if isinstance(getattr(value, "body", None), bytes):
+            self.encoded.add(operation)
+            return json.loads(value.body)
+        return value
 
     def close(self):
         self.loop.run_until_complete(self._lifespan.__aexit__(None, None, None))
@@ -136,6 +152,7 @@ class HttpClient:
 
     def __init__(self, generation, database, names):
         self.app = build_app(generation, database, names)
+        self.encoded = set()
 
     def open(self):
         import uvicorn
@@ -165,6 +182,9 @@ class HttpClient:
                 return json.loads(response.read())
         except error.HTTPError as exc:
             raise Rejected(f"{operation}: {exc.code} {exc.read().decode()[:2000]}") from exc
+
+    def decoded(self, _operation, value):
+        return value
 
     def close(self):
         self.server.should_exit = True

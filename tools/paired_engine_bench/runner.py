@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -60,15 +61,41 @@ def parse_arms(specs, settings, order):
     return arms
 
 
-def tree_digest(tree: Path) -> str:
-    """Content of everything the engine can read as source or configuration."""
-    total = hashlib.sha256()
+def tree_files(tree: Path):
+    """Everything the engine can read as source or configuration, without bytecode."""
     for folder in ("src", "config"):
-        for path in sorted((tree / folder).rglob("*")):
-            if path.is_file() and "__pycache__" not in path.parts:
-                total.update(path.relative_to(tree).as_posix().encode() + b"\0")
-                total.update(hashlib.sha256(path.read_bytes()).digest())
+        for parent, folders, names in os.walk(tree / folder):
+            folders[:] = sorted(f for f in folders if f != "__pycache__")
+            yield from (Path(parent, name) for name in sorted(names))
+
+
+def tree_digest(tree: Path) -> str:
+    total = hashlib.sha256()
+    for path in tree_files(tree):
+        total.update(path.relative_to(tree).as_posix().encode() + b"\0")
+        total.update(hashlib.sha256(path.read_bytes()).digest())
     return total.hexdigest()
+
+
+def tree_signature(tree: Path) -> str:
+    """Names, sizes and modification times: a fast sign that nothing was written."""
+    total = hashlib.sha256()
+    for path in tree_files(tree):
+        facts = path.stat()
+        total.update(f"{path.relative_to(tree).as_posix()}\0{facts.st_size}\0{facts.st_mtime_ns}\n".encode())
+    return total.hexdigest()
+
+
+def pinned_tree(commit: str, trees: Path) -> tuple[Path, str]:
+    """The exported version and its content digest, which is read once per export."""
+    tree = export_tree(commit, trees)
+    record = trees / f"{commit[:12]}.digest.json"
+    known = json.loads(record.read_text()) if record.exists() else {}
+    signature = tree_signature(tree)
+    if known.get("signature") != signature:
+        known = {"signature": signature, "sha256": tree_digest(tree)}
+        record.write_text(json.dumps(known))
+    return tree, known["sha256"]
 
 
 def export_tree(commit: str, trees: Path) -> Path:
@@ -183,8 +210,10 @@ class Suite:
         commits = list(dict.fromkeys([world_commit, *(a["commit"] for a in self.arms)]))
         # Preparation only: thousands of small files per version, nothing is timed yet.
         with ThreadPoolExecutor(max_workers=4) as pool:
-            self.trees = dict(zip(commits, pool.map(lambda c: export_tree(c, self.work / "trees"), commits)))
-            self.digests = dict(zip(commits, pool.map(tree_digest, self.trees.values())))
+            pinned = dict(zip(commits, pool.map(lambda c: pinned_tree(c, self.work / "trees"), commits)))
+        self.trees = {c: tree for c, (tree, _) in pinned.items()}
+        self.digests = {c: digest for c, (_, digest) in pinned.items()}
+        self.signatures = {c: tree_signature(tree) for c, tree in self.trees.items()}
         for commit in commits:
             different = lock_differences(self.trees[commit])
             if different:
@@ -255,11 +284,15 @@ class Suite:
         tree = self.trees[arm["commit"]]
         facts = host.describe(self.work)
         before = host.probe(self.work)
+        busy, wall = host.busy_cpu_s(), time.monotonic()
         status, rows, log = self.process(
             name, "play", tree=tree, database=database, env=arm["env"], limit=self.args.hard_seconds,
             generation=arm["generation"], transport=arm["transport"], world=self.world_json,
             until_week=self.load.until_week, stop_file=self.stop_file,
             soft_seconds=self.args.soft_seconds, memory_reserve_mib=self.args.memory_reserve_mib)
+        busy, wall = (host.busy_cpu_s() or 0) - (busy or 0), time.monotonic() - wall
+        own = next((r["process_cpu_s"] for r in rows if r["kind"] == "closed"), None)
+        other = max(0.0, (busy - own) / wall) if busy and own is not None else None
         after = host.probe(self.work)
         checks, end = [], next((r for r in rows if r["kind"] == "end"), None)
         if status == "exited" and end:
@@ -272,7 +305,7 @@ class Suite:
             if not any(r["kind"] == "done" for r in checks):
                 self.say(f"{name}: verification failed, see {check_log}")
         leg = report.build_leg(rows, label=arm["label"], index=index, exit_status=status, verify_rows=checks,
-                               probes={"before": before, "after": after}, host=facts)
+                               probes={"before": before, "after": after}, host=facts, other_cores=other)
         saved.write_text(json.dumps({"identity": identity, "leg": leg}), encoding="utf-8")
         if not self.args.keep_databases:
             remove_database(database)
@@ -288,7 +321,7 @@ class Suite:
             if self.stop_file.exists():
                 break
             legs.append(self.leg(index, by_label[label]))
-        changed = [c[:12] for c, tree in self.trees.items() if tree_digest(tree) != self.digests[c]]
+        changed = [c[:12] for c, tree in self.trees.items() if tree_signature(tree) != self.signatures[c]]
         if changed:
             self.manifest["warnings"].append(f"an engine changed its own source copy: {', '.join(changed)}")
         result = report.rounded(report.assess(self.manifest, legs))

@@ -14,6 +14,7 @@ SCHEMA = "paired_engine_bench.report.v1"
 CORE = ("preview", "execute", "save")
 OPERATIONS = (*CORE, "inspect")
 CPU_DRIFT_WARNING = 0.10
+OTHER_CORES_WARNING = 0.5
 DISK_DRIFT_WARNING = 0.50
 MIB = 1024 * 1024
 
@@ -31,7 +32,7 @@ def read_rows(path: Path) -> list[dict]:
     return rows
 
 
-def build_leg(rows, *, label, index, exit_status, verify_rows=(), probes=None, host=None) -> dict:
+def build_leg(rows, *, label, index, exit_status, verify_rows=(), probes=None, host=None, other_cores=None) -> dict:
     one = {r["kind"]: r for r in rows if r["kind"] in ("open", "end", "closed", "done")}
     checks = {r["kind"]: r for r in verify_rows}
     if exit_status != "exited":
@@ -44,7 +45,7 @@ def build_leg(rows, *, label, index, exit_status, verify_rows=(), probes=None, h
             "closed": one.get("closed"), "ops": [r for r in rows if r["kind"] == "op"],
             "saved": [r for r in rows if r["kind"] == "saved"], "weeks": [r for r in rows if r["kind"] == "week"],
             "verify": {"done": "done" in checks, "reopened": checks.get("reopened"), "history": checks.get("history")},
-            "probes": probes or {}, "host": host or {}}
+            "probes": probes or {}, "host": host or {}, "other_cores": other_cores}
 
 
 def common_week(legs) -> int | None:
@@ -210,6 +211,12 @@ def assess(manifest, legs) -> dict:
         warnings.append(f"CPU probes drifted by {cpu_drift:.0%}")
     if drift["sqlite"] is not None and drift["sqlite"] > DISK_DRIFT_WARNING:
         warnings.append(f"SQLite probe drifted by {drift['sqlite']:.0%}; disk timings are noisy")
+    noisy = [f"leg {leg['index']}: {leg['other_cores']:.1f}" for leg in legs if (leg.get("other_cores") or 0) > OTHER_CORES_WARNING]
+    if noisy:
+        warnings.append("other programs kept CPU cores busy during " + ", ".join(noisy))
+    encoded = {leg["label"]: (leg["end"] or {}).get("encoded") or [] for leg in legs}
+    if any(value != encoded[order[0]] for value in encoded.values()):
+        warnings.append("only some versions encode their Inspect response in the handler; compare Inspect over HTTP")
     warnings += manifest.get("warnings", [])
 
     verdict = "not_comparable" if problems else "comparable_prefix" if incomplete else "comparable"
@@ -237,12 +244,14 @@ def assess(manifest, legs) -> dict:
                       "db_growth_mib", "written_mib", "cold_reopen_s")}
             costs |= {op + "_s": compare_cost(a["operations"][op]["wall_s"], b["operations"][op]["wall_s"],
                                               cpu_drift=cpu_drift) for op in CORE}
+            if encoded[base] != encoded[arm["label"]]:
+                costs |= {"inspect_s": None, "operations_s": None}
             comparisons.append({"base": base, "other": arm["label"], "times_lower": costs})
     work = {k: metrics[0][k] for k in ("weeks", "matches", "rallies", "commands", "saved_commands")} if metrics else None
     return {"schema": SCHEMA, "verdict": verdict, "problems": problems, "warnings": warnings,
             "manifest": manifest, "last_common_week": upto, "work": work, "host_drift": drift,
             "arms": arms, "comparisons": comparisons,
-            "legs": [{**{k: leg[k] for k in ("index", "label", "status", "probes")},
+            "legs": [{**{k: leg[k] for k in ("index", "label", "status", "probes", "other_cores")},
                       "available_memory_mib": leg["host"].get("available_memory_mib"),
                       "verify": leg["verify"], "writer": (leg["end"] or {}).get("writer"),
                       "metrics": metrics[i] if metrics else None} for i, leg in enumerate(legs)]}
@@ -330,11 +339,13 @@ def markdown(report) -> str:
                  ("Bytes written", "written_mib"), ("Cold reopen", "cold_reopen_s"))
         out += _table(["Cost", *(f"{c['base']} / {c['other']}" for c in report["comparisons"])],
                       [[t, *(_times(c["times_lower"][n]) for c in report["comparisons"])] for t, n in names])
-    out += _table(["Leg", "Status", "Engine (s)", "Peak RSS (MiB)", "CPU probe before / after (ms)", "Cold reopen", "History check"],
+    out += _table(["Leg", "Status", "Engine (s)", "Peak RSS (MiB)", "CPU probe before / after (ms)", "Other programs (cores)",
+                   "Cold reopen", "History check"],
                   [[f"{leg['index']} {leg['label']}", leg["status"],
                     _number(leg["metrics"]["engine_s"], 2) if leg["metrics"] else "–",
                     _number(leg["metrics"]["peak_rss_mib"], 0) if leg["metrics"] else "–",
                     " / ".join(_number(1000 * leg["probes"].get(s, {}).get("arithmetic", 0), 0) for s in ("before", "after")),
+                    _number(leg["other_cores"], 1),
                     "exact" if leg["verify"]["reopened"] else "–",
                     (leg["verify"]["history"] or {}).get("method", "–")] for leg in report["legs"]])
     return "\n".join(out)

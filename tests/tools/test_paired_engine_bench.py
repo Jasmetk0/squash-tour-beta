@@ -46,10 +46,10 @@ CHECKS = [{"kind": "reopened", "open_s": 0.5, "first_inspect_s": 0.5},
           {"kind": "history", "method": "replay"}, {"kind": "done"}]
 
 
-def leg(label, index, factor=1.0, *, probe=0.1, verify=CHECKS, exit_status="exited", facts=HOST, **kw):
+def leg(label, index, factor=1.0, *, probe=0.1, verify=CHECKS, exit_status="exited", facts=HOST, other_cores=0.1, **kw):
     probes = {side: {"arithmetic": probe, "encoding": probe, "sqlite": probe} for side in ("before", "after")}
     return report.build_leg(rows_for(factor, **kw), label=label, index=index, exit_status=exit_status,
-                            verify_rows=verify, probes=probes, host=facts)
+                            verify_rows=verify, probes=probes, host=facts, other_cores=other_cores)
 
 
 def manifest(order="ABBA"):
@@ -215,6 +215,26 @@ def test_an_effect_within_host_drift_is_not_proven():
     assert any("CPU probes drifted by 20%" in w for w in result["warnings"])
 
 
+def test_other_programs_during_a_leg_are_reported():
+    result = report.assess(manifest(), abba(_2=leg("B", 2, 1.0, tour="u", other_cores=3.2)))
+    assert "other programs kept CPU cores busy during leg 2: 3.2" in result["warnings"]
+
+
+def test_inspect_is_not_compared_when_only_one_version_encodes_its_response():
+    legs = abba()
+    for item in legs[1:3]:
+        item["end"]["encoded"] = ["inspect"]
+    result = report.assess(manifest(), legs)
+    costs = result["comparisons"][0]["times_lower"]
+    assert costs["inspect_s"] is costs["operations_s"] is None and costs["engine_s"]["evidence"] == "proven"
+    assert any("compare Inspect over HTTP" in w for w in result["warnings"])
+
+
+def test_busy_cpu_time_only_grows():
+    first = host.busy_cpu_s()
+    assert first is None or 0 < first <= host.busy_cpu_s()
+
+
 def test_order_balance():
     assert report.balanced("ABBA") and report.balanced("ABCCBA") and report.balanced("BAAB")
     assert not report.balanced("ABAB") and not report.balanced("AABB")
@@ -267,8 +287,20 @@ def test_tree_digest_covers_source_and_configuration_but_not_bytecode(tmp_path):
     first = runner.tree_digest(tmp_path)
     (tmp_path / "src" / "__pycache__" / "a.pyc").write_bytes(b"cache")
     assert runner.tree_digest(tmp_path) == first
+    signature = runner.tree_signature(tmp_path)
     (tmp_path / "config" / "a.json").write_text("{}")
-    assert runner.tree_digest(tmp_path) != first
+    assert runner.tree_digest(tmp_path) != first and runner.tree_signature(tmp_path) != signature
+
+
+def test_a_changed_export_gets_a_new_content_digest(tmp_path, monkeypatch):
+    tree = tmp_path / ("c" * 12)
+    (tree / "src").mkdir(parents=True)
+    (tree / "src" / "a.py").write_text("x = 1\n")
+    monkeypatch.setattr(runner, "export_tree", lambda commit, trees: tree)
+    first = runner.pinned_tree("c" * 40, tmp_path)
+    assert runner.pinned_tree("c" * 40, tmp_path) == first == (tree, runner.tree_digest(tree))
+    (tree / "src" / "a.py").write_text("x = 22\n")
+    assert runner.pinned_tree("c" * 40, tmp_path)[1] == runner.tree_digest(tree) != first[1]
 
 
 @pytest.fixture
@@ -339,8 +371,13 @@ class FakeClient:
     def __init__(self):
         self.calls, self.saved, self.week = [], True, 3
 
+    encoded = set()
+
     def prepare(self, _operation, body):
         return body
+
+    def decoded(self, _operation, value):
+        return value
 
     def call(self, operation, body=None):
         self.calls.append(operation)

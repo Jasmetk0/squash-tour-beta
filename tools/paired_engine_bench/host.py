@@ -63,6 +63,20 @@ def available_memory_mib():
     return None
 
 
+def busy_cpu_s():
+    """CPU seconds every program of this host has used since boot, or None."""
+    if sys.platform == "win32":
+        idle, kernel, user = (ctypes.c_ulonglong() for _ in range(3))
+        if not ctypes.windll.kernel32.GetSystemTimes(ctypes.byref(idle), ctypes.byref(kernel), ctypes.byref(user)):
+            return None
+        return (kernel.value + user.value - idle.value) / 1e7  # kernel time includes idle time
+    try:
+        values = [int(v) for v in Path("/proc/stat").read_text().splitlines()[0].split()[1:9]]
+        return (sum(values) - values[3] - values[4]) / os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError):
+        return None
+
+
 def io_counters() -> dict | None:
     """Bytes this process asked the OS to read and write so far."""
     if sys.platform == "win32":

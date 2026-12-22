@@ -165,6 +165,12 @@ def child(output, path, level, scan):
 
 
 def leg(level, scan, folder):
+    if __package__:
+        from .gen2_benchmark_runner import safe_probe
+    else:
+        from gen2_benchmark_runner import safe_probe
+
+    before = safe_probe(folder)
     result = folder / f"private-{level}.json"
     db = folder / f"career-{level}.sqlite"
     log = folder / f"private-{level}.log"
@@ -178,6 +184,7 @@ def leg(level, scan, folder):
         # Do not log paths, source identities or sporting rows from the private child.
         raise RuntimeError(f"Generated level {level} failed: exit {proc.returncode}")
     result_data = json.loads(result.read_text(encoding="utf-8"))
+    result_data["metrics"].update(runner_before=before, runner_after=safe_probe(folder))
     print("Completed level " + str(level) + ": " + json.dumps(result_data["metrics"], sort_keys=True), flush=True)
     return result_data
 
@@ -186,6 +193,11 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "child":
         child(Path(sys.argv[2]), Path(sys.argv[3]), int(sys.argv[4]), bool(int(sys.argv[5])))
         return
+    if __package__:
+        from .gen2_benchmark_runner import assess_runner
+    else:
+        from gen2_benchmark_runner import assess_runner
+
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--expected-sha", required=True)
     p.add_argument("--output", type=Path, required=True)
@@ -201,7 +213,8 @@ def main():
         with tempfile.TemporaryDirectory(prefix="gen2-codec-", dir=os.environ.get("RUNNER_TEMP")) as tmp:
             folder = Path(tmp)
             base = leg(6, True, folder)
-            result.update(baseline=base["metrics"], corpus=base["corpus"])
+            result.update(baseline=base["metrics"], corpus=base["corpus"],
+                          runner_assessment=assess_runner([base["metrics"]]))
             level = select_level(base["corpus"])
             result["selected_level"] = level
             print("CODEC_CORPUS " + json.dumps(base["corpus"], sort_keys=True), flush=True)
@@ -210,6 +223,8 @@ def main():
             else:
                 candidate = leg(level, False, folder)
                 result["candidate"] = candidate["metrics"]
+                result["runner_assessment"] = assess_runner([base["metrics"], candidate["metrics"]])
+                result["runner_probe_scope"] = "baseline probe spans simulation plus corpus sweep; engine wall excludes sweep"
                 if base["identity"] != candidate["identity"]:
                     raise RuntimeError("Exact Saved/receipt parity failed")
                 a, b = base["metrics"], candidate["metrics"]
@@ -226,7 +241,8 @@ def main():
                 result["within_experimental_db_budget"] = db_ratio <= 1 + MAX_BODY_GROWTH
                 result["hold"] = (db_ratio > 1 + MAX_BODY_GROWTH
                                   or b["put_wall_s"] >= a["put_wall_s"]
-                                  or b["total_wall_s"] >= a["total_wall_s"])
+                                  or b["total_wall_s"] >= a["total_wall_s"]
+                                  or bool(result["runner_assessment"]["flags"]))
             args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")
             print("CODEC_RESULT " + json.dumps(result, sort_keys=True), flush=True)
     except Exception as exc:

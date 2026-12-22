@@ -1,0 +1,172 @@
+name: Gen II overnight regression and acceptance
+on:
+  push:
+    branches: ['verify/gen2-overnight-20261222']
+    paths: ['.github/workflows/gen2-overnight-regression-20261222.yml']
+permissions:
+  contents: read
+jobs:
+  backend:
+    name: Full backend shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11]
+    env:
+      PYTHONPATH: 'src:.'
+      NIGHT_SHARDS: '12'
+      NIGHT_SHARD: ${{ matrix.shard }}
+      NIGHT_MANIFEST: ${{ runner.temp }}/partition.json
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: ae7f73098186bfb709db4db2ce9c1b5c27e51ef3
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Locked backend dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Run every non-long-season contract through a disjoint file partition
+        run: |
+          git fetch --depth=1 origin ${{ github.sha }}
+          git show ${{ github.sha }}:tools/diagnostics/overnight_test_partition_20261222.py > "$RUNNER_TEMP/night_partition.py"
+          test -s "$RUNNER_TEMP/night_partition.py"
+          unset GITHUB_EVENT_NAME
+          PYTHONPATH="$RUNNER_TEMP:src:." python -m pytest -p night_partition -o addopts= -q --tb=short -ra --durations=20 tests --junitxml="$RUNNER_TEMP/regression.xml"
+      - name: Reject writes to tracked source inputs
+        if: always()
+        run: git diff --exit-code HEAD -- .
+      - name: Preserve collection counts only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: partition-${{ matrix.shard }}
+          path: ${{ runner.temp }}/partition.json
+          retention-days: 7
+          if-no-files-found: warn
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ae7f73098186bfb709db4db2ce9c1b5c27e51ef3
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '20'
+      - run: npm --prefix web ci --ignore-scripts
+      - run: npm --prefix web test
+      - if: always()
+        run: npm --prefix web run build
+  long-careers:
+    name: Two real seasons ${{ matrix.clock }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        clock: [w52,w61,w80]
+    env:
+      PYTHONPATH: 'src:.:tests/api'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: ae7f73098186bfb709db4db2ce9c1b5c27e51ef3
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Locked backend dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Play, save, extend and restart two seasons via HTTP and SQLite
+        run: |
+          unset GITHUB_EVENT_NAME
+          python -m pytest -o addopts= -vv --durations=20 --tb=short "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[${{ matrix.clock }}]"
+  native-modes:
+    name: Gen II ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: compiled verification
+            native: verify
+            options: '0'
+          - name: Python fallback
+            native: off
+            options: '0'
+          - name: experimental verification
+            native: verify
+            options: 'verify'
+    env:
+      PYTHONPATH: 'src:.'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      SQUASH_GEN2_CPP_CANONICAL: ${{ matrix.native }}
+      SQUASH_GEN2_ENTRY_EVIDENCE_REUSE: ${{ matrix.options }}
+      SQUASH_GEN2_PREPARED_APPLICATION_REUSE: ${{ matrix.options }}
+      SQUASH_GEN2_SHARED_FIELD_SETS: ${{ matrix.options }}
+      SQUASH_GEN2_TERMINAL_DIGEST_REUSE: ${{ matrix.options }}
+      SQUASH_GEN2_WEEK_TEXT_REUSE: ${{ matrix.options == 'verify' && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: ae7f73098186bfb709db4db2ce9c1b5c27e51ef3
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Locked backend dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - run: |
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+      - name: Native creation, journal, replay, history and package contracts
+        run: |
+          unset GITHUB_EVENT_NAME
+          python -m pytest -o addopts= -q --tb=short -ra --durations=20 \
+            tests/experiment_gen2 tests/api/test_gen2_refused_step_write.py \
+            tests/api/test_gen2_weekly_rng_lineage.py tests/api/test_gen2_weekly_rng_v2.py \
+            tests/api/test_gen2_native_creation.py tests/api/test_gen2_native_validation.py \
+            tests/api/test_gen2_managed_profiles.py tests/api/test_gen2_managed_recovery.py \
+            tests/api/test_gen2_admin_draft_recovery_status.py tests/api/test_gen2_native_fork_week.py \
+            tests/api/test_gen2_native_finals_reservation.py tests/api/test_gen2_saved_seasons.py
+  coverage:
+    needs: backend
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: partition-*
+          path: ${{ runner.temp }}/manifests
+      - name: Prove all collected test files were partitioned exactly once
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          rows = [json.loads(p.read_text()) for p in (Path(os.environ['RUNNER_TEMP'])/'manifests').rglob('partition.json')]
+          assert sorted(r['shard'] for r in rows) == list(range(12))
+          assert len({r['all_digest'] for r in rows}) == 1
+          assert all(r['expected_counts'] == rows[0]['expected_counts'] for r in rows)
+          assert all(r['selected'] == r['expected_counts'][r['shard']] for r in rows)
+          assert sum(r['selected'] for r in rows) == rows[0]['all']
+          print("Full non-long collection:", rows[0]['all'], "partition counts:", rows[0]['expected_counts'])
+          PY

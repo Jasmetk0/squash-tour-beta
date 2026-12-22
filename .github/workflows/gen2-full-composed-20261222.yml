@@ -1,0 +1,71 @@
+name: Gen2 full first-season cumulative three-arm proof
+on:
+  push:
+    branches:
+      - work/gen2-full-season-composed-proof-20261222
+    paths:
+      - docs/diagnostics/activate_gen2_full_composed_20261222.md
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      SQUASH_GEN2_CPP_CANONICAL: "on"
+      SQUASH_GEN2_MAX_READERS: "1"
+      SQUASH_GEN2_SLOT_WORKERS: "1"
+      BETA_ENGINE_MATCH_WORKERS: "0"
+      SQUASH_GEN2_SERIAL_RESULT_BYTES: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Require exact W14, warm Restore and preflight successes before spending runner hours
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          check() {
+            local run_id="$1" sha="$2" actual
+            actual="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" --jq '.conclusion + " " + .head_sha')"
+            test "$actual" = "success $sha"
+          }
+          check 51093403277 4eb3edd7f90ae7ed03577f285c30dbe36e1d28f5
+          check 51096601243 84ddcd2d766e9634f12069e62759d7a99fd499e5
+          check 51099058299 47d95160badfcf52e0f27a626b7c07467fa2dd19
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 8019e5b7f88ba9d450ca6650b261cb39b0bcb56b
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a4cae999511f01577e8744ba124cbdb0f4e65ce2
+          path: composed
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ffb6a37882c0b5c299f4b541ccc0edb03cf77990
+          path: harness
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065b
+        with:
+          python-version: "3.12"
+      - name: Pinned dependencies and both native writers
+        run: |
+          python -m pip install -r composed/.github/requirements/fast-ci-linux.lock.txt
+          for checkout in baseline composed; do
+            (cd "$checkout" && PYTHONPATH=src:. python tools/build_gen2_canonical.py && PYTHONPATH=src:. python tools/build_gen2_canonical.py --check)
+          done
+      - name: Same allocation full S0 and S1 exact three-arm comparison
+        run: |
+          python harness/tools/measure_gen2_full_composed.py \
+            --base baseline --composed composed \
+            --output "$RUNNER_TEMP/full-composed.json"
+      - name: Upload safe aggregate evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-full-composed-measurements
+          path: ${{ runner.temp }}/full-composed.json
+          if-no-files-found: warn
+          retention-days: 7

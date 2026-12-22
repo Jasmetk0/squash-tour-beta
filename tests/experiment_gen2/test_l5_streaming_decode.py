@@ -9,7 +9,11 @@ import zlib
 from pydantic import BaseModel
 import pytest
 
-from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs, verified_plan
+from beta_engine.domain.tournaments.inspection_inputs import (
+    inspection_inputs,
+    saved_load_inputs,
+    verified_plan,
+)
 from beta_engine.experiment_gen2 import runtime_l2
 from beta_engine.experiment_gen2.l5store import READ_AHEAD, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
@@ -155,8 +159,8 @@ def test_loading_heap_respects_the_disabled_freeze(clean_heap, monkeypatch):
     assert gc.get_freeze_count() == 0
 
 
-@pytest.mark.parametrize("draws, kept", [(None, 16), (20, 20)])
-def test_draw_plans_are_reused_up_to_the_scope_limit(draws, kept):
+@pytest.mark.parametrize("scope, kept", [(inspection_inputs, 15), (saved_load_inputs, 60)])
+def test_draw_plans_are_reused_up_to_the_scope_limit(scope, kept):
     class Row(BaseModel):
         value: int
 
@@ -167,11 +171,11 @@ def test_draw_plans_are_reused_up_to_the_scope_limit(draws, kept):
         return Row(value=-draw.value)
 
     binding = Row(value=0)
-    with inspection_inputs(draws=draws):
+    with scope():
         for _ in range(2):
-            for value in range(24):
+            for value in range(70):
                 assert verified_plan(binding, Row(value=value), build).value == -value
-    assert built == [*range(24), *range(kept, 24)]
+    assert built == [*range(70), *range(kept, 70)]
 
 
 def test_changed_draw_plan_is_rebuilt_within_a_load():
@@ -179,6 +183,6 @@ def test_changed_draw_plan_is_rebuilt_within_a_load():
         value: int
 
     binding, draw = Row(value=0), Row(value=1)
-    with inspection_inputs(draws=64):
+    with saved_load_inputs():
         verified_plan(binding, draw, lambda _: Row(value=5)).value = 6
         assert verified_plan(binding, draw, lambda _: Row(value=7)).value == 7

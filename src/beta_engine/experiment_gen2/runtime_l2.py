@@ -471,11 +471,6 @@ def _repoint_prefix_chains(projections, events):
 
 
 class L2Runtime:
-    # A disposable reader inside an open runtime. Its close must not return the
-    # owner's frozen history to the collector: the next collection would walk
-    # all of it. The owner's own close still unfreezes everything.
-    borrows_heap = False
-
     def __init__(self, store: L2Store, run_id: str, branch_id: str, *, pointer=None):
         # ``branch_id`` is the SPORTING identity bound inside the authenticated
         # content; ``pointer_id`` is the ledger Branch pointer this runtime moves
@@ -533,6 +528,11 @@ class L2Runtime:
         with self._step_scope():
             completed_tournaments(self.cp.events)
         return self.evict_detail()
+
+    # A disposable reader inside an open runtime. Its close must not return the
+    # owner's frozen history to the collector: the next collection would walk
+    # all of it. The owner's own close still unfreezes everything.
+    borrows_heap = False
 
     def close(self):
         if self._scope is not None:

@@ -81,9 +81,9 @@ def child(output):
         raise RuntimeError("Missing phase command measurements")
     if by_phase["S1/transition"]["commands"] != 5:
         raise RuntimeError("Expected five first-season transitions")
-    if not by_phase["S1/transition"]["publication_builds"]:
-        raise RuntimeError("No publication build measurements")
     active_flag = os.environ.get(FLAG) == "1"
+    if not active_flag and not by_phase["S1/transition"]["publication_builds"]:
+        raise RuntimeError("No baseline publication build measurements")
     if active_flag != bool(retained_peak["canonical_slot_result"]):
         raise RuntimeError("Opt-in did not exercise expected retained terminal values")
     if max(retained_peak.values()) > 64:

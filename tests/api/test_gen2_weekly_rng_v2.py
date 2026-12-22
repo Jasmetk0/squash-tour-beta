@@ -526,7 +526,7 @@ if __name__ == "__main__":
         )
 
 
-def test_weekly_rng_opt_in_is_review_bound_and_unknown_version_is_rejected(tmp_path):
+def test_weekly_rng_default_is_review_bound_and_unknown_version_is_rejected(tmp_path):
     destination = tmp_path / "career.sqlite"
     args = (
         "create",
@@ -541,10 +541,19 @@ def test_weekly_rng_opt_in_is_review_bound_and_unknown_version_is_rejected(tmp_p
         "802",
     )
     review = run_cli(*args)
-    assert "weekly_rng" not in review["command"]
+    assert review["command"]["weekly_rng"] == "logical-week.v2"
+    assert review == run_cli(*args, "--experimental-weekly-rng", "logical-week.v2")
+    legacy = run_cli(*args, "--weekly-rng", "checkpoint.v1")
+    assert "weekly_rng" not in legacy["command"]
+    assert legacy["preview_fingerprint"] != review["preview_fingerprint"]
     for mode, extra, message in (
         (
             "logical-week.v2",
+            ("--confirm", legacy["preview_fingerprint"]),
+            "Creation inputs changed",
+        ),
+        (
+            "checkpoint.v1",
             ("--confirm", review["preview_fingerprint"]),
             "Creation inputs changed",
         ),

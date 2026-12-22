@@ -589,7 +589,8 @@ def create(
     generation: RunCalendarInitialPoolPreviewRequest,
     confirmation: str | None = None,
     edition_package: CanonicalPackageDocument | None = None,
-    weekly_rng: LogicalWeeklyRng | None = None,
+    # Creation policy only. Missing fields on stored roots must continue to mean v1.
+    weekly_rng: LogicalWeeklyRng | None = "logical-week.v2",
 ):
     """Preview without I/O to the destination, or atomically publish exactly the reviewed opening."""
     from beta_engine.experiment_gen2.internal import configure_internal_runtime

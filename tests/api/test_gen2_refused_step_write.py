@@ -88,12 +88,11 @@ def _refuse(runtime, database, request):
     assert (runtime.tour_fingerprint, runtime.cp_fp, runtime.draft_version, len(runtime.pending)) == before
 
 
-def _play(career, name, entrants, *, refuse_all=False, refused_entrants=None):
-    """Play and save every step in a private copy; return the Saved root after each one."""
+def _play(database, entrants, *, refuse_all=False, refused_entrants=None):
+    """Play and save every step; return the Saved root after each one."""
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
-    database, roots = career.with_name(f"{name}.sqlite"), {}
-    shutil.copy(career, database)
+    roots = {}
     with closing(L5Store(database, run_id="run")) as store, closing(L5Runtime.open(store, "run", "branch")) as runtime:
         for number, (action, _) in enumerate(STEPS):
             if action == "submit" and refused_entrants:
@@ -112,11 +111,15 @@ def _main(career, *players):
 
     configure_internal_runtime()
     first, second = list(players[:4]), list(players[4:8])
+
+    def copy(name):
+        return Path(shutil.copy(career, career.with_name(f"{name}.sqlite")))
+
     print(json.dumps({
-        "undisturbed": _play(career, "undisturbed", first),
-        "repeated": _play(career, "repeated", first, refuse_all=True),
-        "others": _play(career, "others", second),
-        "others after refusal": _play(career, "others-after-refusal", second, refused_entrants=first),
+        "undisturbed": _play(copy("undisturbed"), first),
+        "repeated": _play(copy("repeated"), first, refuse_all=True),
+        "others": _play(copy("others"), second),
+        "others after refusal": _play(copy("others-after-refusal"), second, refused_entrants=first),
     }))
 
 

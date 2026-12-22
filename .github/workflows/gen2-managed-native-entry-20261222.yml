@@ -1,0 +1,51 @@
+name: Gen2 native Admin entry browser
+on:
+  push:
+    branches:
+      - work/gen2-managed-native-entry-20261222
+    paths:
+      - .github/workflows/gen2-managed-native-entry-20261222.yml
+permissions:
+  contents: read
+jobs:
+  native-browser:
+    name: Native L5 catalogue and real Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONPATH: src:.
+      BETA_ENGINE_MATCH_WORKERS: "0"
+      SQUASH_MANAGED_BROWSER: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 60c71b0d4ea2dbbdd6507d9ac53caf4bc1686628
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "20"
+      - name: Pinned runtime and frontend
+        run: |
+          test "$(git rev-parse HEAD)" = "60c71b0d4ea2dbbdd6507d9ac53caf4bc1686628"
+          python -m pip install -r .github/requirements/fast-ci-linux.lock.txt
+          npm --prefix web ci --ignore-scripts
+      - name: Scoped frontend regressions and production build
+        run: |
+          npm --prefix web test -- src/browserRoutes.test.tsx src/pages/gen2/ManagedGen2Pages.test.tsx src/pages/gen2/ManagedManualCareer.test.tsx
+          npm --prefix web run build
+      - name: Native catalogue and browser integration
+        run: |
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          test -n "$chrome" && test -x "$chrome"
+          "$chrome" --version
+          CHROME_BIN="$chrome" GITHUB_EVENT_NAME=gen2_managed_entry_acceptance python -m pytest -q -o addopts= --tb=short --junitxml="$RUNNER_TEMP/native-entry.xml" tests/api/test_gen2_managed_admin.py tests/api/test_gen2_managed_browser.py::test_managed_admin_browser_create_play_save_and_reopen
+          python - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          cases = list(ET.parse(Path(os.environ["RUNNER_TEMP"]) / "native-entry.xml").getroot().iter("testcase"))
+          assert len(cases) == 3 and all(not any(c.find(t) is not None for t in ("skipped", "failure", "error")) for c in cases)
+          PY

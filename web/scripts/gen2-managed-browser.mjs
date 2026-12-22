@@ -7,11 +7,14 @@ assert.match(origin ?? '', /^http:\/\/127\.0\.0\.1:[1-9][0-9]{3,4}$/)
 const name = phase.startsWith('tour-') ? 'Browser generated tour'
   : phase === 'manual-recover' ? 'Interrupted native creation' : 'Browser authored career'
 const observed = []
+const apiReads = []
 let withdrawn
 const browser = await launch((kind, data) => {
   if (kind === 'Network.requestWillBeSent' && data.request.method === 'POST') {
     observed.push(new URL(data.request.url).pathname)
   }
+  if (kind === 'Network.requestWillBeSent' && data.request.method === 'GET'
+      && ['Fetch','XHR'].includes(data.type)) apiReads.push(new URL(data.request.url).pathname)
 })
 try {
   const expr = (code, ...args) => browser.evaluate('(' + code.toString() + ')(' + args.map(x => JSON.stringify(x)).join(',') + ')')
@@ -42,19 +45,22 @@ try {
     field.dispatchEvent(new Event('change', {bubbles:true}))
     return true
   }, label, option), 20000)
-  async function visit(path) {
+  async function visit(path, expected = path) {
     await browser.navigate(origin + path)
     await browser.until('same-origin Admin', () => expr((url,path) =>
-      location.origin === url && location.pathname + location.search === path && document.readyState === 'complete', origin, path), 20000)
+      location.origin === url && location.pathname + location.search === path && document.readyState === 'complete', origin, expected), 20000)
   }
 
-  await visit('/admin/runs/new?managed_browser_setup=1')
-  await browser.until('experimental Admin entry', () => expr(() => [...document.querySelectorAll('a')].some(
-    el => el.getAttribute('href') === '/admin/gen2')), 20000)
+  // Both ordinary entry paths on this managed origin must land in native UI.
+  await visit('/admin/runs?managed_browser_setup=1', '/admin/gen2')
+  await browser.until('native catalogue', () => expr(() => !!document.getElementById('managed-gen2-run-name')), 20000)
   await browser.rendered()
   await expr(() => localStorage.setItem('squash-engine-language-v1', 'en'))
-  await visit('/admin/runs/new')
-  await click('a', 'Gen II careers (experimental)')
+  await visit('/admin/runs/new', '/admin/gen2')
+  await text('New Gen II career')
+  assert.equal(await expr(() => document.getElementById('new-run-name') !== null), false)
+  assert.equal(await expr(() => [...document.querySelectorAll('a')].some(
+    el => el.getAttribute('href') === '/admin/runs/new')), false)
 
   async function addPlayer(label) {
     await fill('Player name', label)
@@ -724,6 +730,8 @@ try {
     throw Error('Unsupported managed browser test phase')
   }
   assert(observed.every(path => path.startsWith('/admin/gen2/')), 'unexpected legacy write')
+  assert(apiReads.length > 0 && apiReads.every(path => path.startsWith('/admin/gen2/') || path.startsWith('/viewer/gen2/')),
+    'unexpected legacy API reads: ' + JSON.stringify(apiReads))
   if (['manual-create', 'manual-reopen', 'manual-roster-create', 'manual-roster-reopen'].includes(phase)) {
     const rallyLabel = await expr(() => [...document.querySelectorAll('summary')]
       .find(el => el.textContent.startsWith('Rally log'))?.textContent)

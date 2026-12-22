@@ -74,6 +74,7 @@ describe('opt-in managed native Admin UI', () => {
     page(<ManagedGen2CatalogPage />)
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Run name'), 'Native test')
+    expect(screen.queryByRole('link', {name:'Standard Run creation'})).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', {name:'Review career creation'}))
     expect(await screen.findByRole('button', {name:'Confirm career creation'})).toBeEnabled()
     expect(confirmBodies).toHaveLength(0)
@@ -183,6 +184,7 @@ describe('opt-in managed native Admin UI', () => {
     const network = mockNetwork(() => json({detail:'Not Found'},404))
     page(<ManagedGen2CatalogPage />)
     expect(await screen.findByText(/not enabled on this server/)).toBeInTheDocument()
+    expect(screen.getByRole('link', {name:'Standard Run creation'})).toHaveAttribute('href','/admin/runs/new')
     expect(network.mock.calls.map(([url]) => url)).toEqual(['/admin/gen2/capabilities'])
   })
 

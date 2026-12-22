@@ -134,7 +134,7 @@ def child(output, db):
     with closing(L5Store(db, run_id=run_id)) as store:
         restored = bench._restore_on_copy(store, run_id, branch_id,
                                           integrity["final_head_id"], integrity["final_head_root"],
-                                          transitions[29][3], "rev-restore-s0-probe")
+                                          transitions[29][3], "rev-restore-000068")
     if restored["target_revision_id"] != transitions[29][3] or restored["target_root"] != transitions[29][4]:
         raise RuntimeError("Restore did not verify the exact W30 Saved boundary")
     metrics = {k: report["totals"][k] for k in ("season0_preseason_wall_s", "total_wall_s",

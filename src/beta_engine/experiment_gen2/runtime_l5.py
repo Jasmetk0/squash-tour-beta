@@ -416,6 +416,13 @@ class L5Runtime(L2Runtime):
             memo = self._terminal_digest_memo = TerminalDigests(verify=mode == "verify")
         return memo
 
+    def _ready_field_sets(self):
+        """Resolve the switch and prove the shared sets before anything is journaled."""
+        self._field_sets = configured_field_sets(self._field_sets)
+        if self._field_sets is not None:
+            self._field_sets.require_unchanged()
+        return self._field_sets
+
     def _discard_retained_terminal_projections(self):
         """A reloaded Saved head owns a new private terminal projection epoch.
 
@@ -424,7 +431,7 @@ class L5Runtime(L2Runtime):
         an identical object would be reachable; reopening must recompute them.
         Other existing memo families keep their original lifetime rules.
         """
-        self._prepared_application = self._week_text = self._entry_evidence = None
+        self._prepared_application = self._week_text = self._entry_evidence = self._field_sets = None
         memo = getattr(self, "_terminal_digest_memo", None)
         if memo is not None:
             memo.clear()
@@ -661,6 +668,7 @@ class L5Runtime(L2Runtime):
 
         cls = GlobalCompetitionCheckpoint
         root = self._strict(self.store.get_blob(manifest["root_cp"]), cls.model_fields["competition_root"].annotation)
+        field_sets = self._ready_field_sets()
         events = []
         for digest, text in self.store.iter_blobs(part["window"]):
             # Most of this graph stays live until the next closing. Avoid
@@ -668,6 +676,8 @@ class L5Runtime(L2Runtime):
             # pause at each event so long loads service its collection budget.
             with paused_cyclic_gc():
                 event = history_lookup.decode_checkpoint_event(text, _event_model)
+                if field_sets is not None:
+                    field_sets.share(event)
             self._remember(event, digest)
             events.append(event)
         frame = manifest["frame"]
@@ -1448,6 +1458,7 @@ class L5Runtime(L2Runtime):
             self._require_reference_transition(CalendarTourCommit.model_validate(request_json).command)
         if journal:
             self._reject_unverified_draft_writes()
+        self._ready_field_sets()
         if isinstance(request_json, dict) and request_json.get("schema_version") == "native_edition_draft_commit.v1":
             from beta_engine.experiment_gen2.edition_drafts import DraftCommit, execute
 
@@ -1569,9 +1580,8 @@ class L5Runtime(L2Runtime):
         week_before = self.cp.week.ordinal
         if CP_KEY in change:
             self.cp = change[CP_KEY]["model"]
-            self._field_sets = configured_field_sets(self._field_sets)
             if self._field_sets is not None:
-                # Earlier events were shared when they were accepted.
+                # Earlier events were shared when they were decoded or accepted.
                 self._field_sets.share(self.cp.events[-1])
         for name, value in change.items():
             if "text" in value:

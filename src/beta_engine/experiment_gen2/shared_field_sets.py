@@ -64,14 +64,15 @@ class FieldSets:
         self._table = {}  # class -> its shared sets, None for a class left alone
         self._expected = {}  # class -> frozen copies of the same sets
 
-    def _require_unchanged(self):
+    def require_unchanged(self):
+        """Fail closed when any shared set differs from its creation."""
         for model, names in self._expected.items():
             if tuple(self._table[model]) != names:
                 raise G2IntegrityError("A shared set of model field names was changed")
 
     def share(self, root):
         """Share the sets of the models below ``root``; returns ``root``."""
-        self._require_unchanged()
+        self.require_unchanged()
         before = [(model, frozenset(model.model_fields_set)) for model in _models(root)] if self.verify else ()
         self.replaced += self._share(root, self._table, BaseModel, _SLOT, _entry)
         for model, sets in self._table.items():

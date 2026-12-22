@@ -178,3 +178,33 @@ def test_switch_is_opt_in_and_verification_needs_the_extension(monkeypatch):
         sharing.configured_field_sets()
     monkeypatch.setenv(sharing.FLAG, "1")
     assert sharing.configured_field_sets() is None
+
+
+def test_runtime_proves_the_shared_sets_before_it_executes_and_starts_anew_on_reload(monkeypatch):
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    rt = object.__new__(L5Runtime)
+    rt._reject_unverified_draft_writes = lambda: None
+    rt._persist = None
+    monkeypatch.setenv(sharing.FLAG, "1")
+    leaf = rt._ready_field_sets().share(Leaf(a=1))
+    names(leaf).add("b")
+    monkeypatch.setattr(L5Runtime.__mro__[1], "execute", lambda *_a, **_k: pytest.fail("must not reach the journal"))
+    with pytest.raises(G2IntegrityError, match="was changed"):
+        rt.execute({"command": {"action": "next-slot"}})
+
+    def absent(*_):
+        raise RuntimeError("failed head lookup")
+
+    rt.store = SimpleNamespace(branch_head=absent)
+    rt.run_id = rt.pointer_id = "x"
+    with pytest.raises(RuntimeError, match="failed head lookup"):
+        rt._load_head(semantic=True)
+    assert rt._field_sets is None and rt._ready_field_sets().share(Leaf(a=2)) == Leaf(a=2)
+
+    monkeypatch.setenv(sharing.FLAG, "verify")
+    monkeypatch.delattr(native, "share_field_sets")
+    with pytest.raises(RuntimeError, match="requires the compiled extension"):
+        rt.execute({"command": {"action": "next-slot"}})

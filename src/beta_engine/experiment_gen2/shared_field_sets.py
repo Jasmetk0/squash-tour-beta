@@ -1,4 +1,4 @@
-"""Opt-in: equal ``__pydantic_fields_set__`` sets of frozen models are one object.
+"""Opt-in: equal ``__pydantic_fields_set__`` sets of models are one object.
 
 Every decoded or simulated model owns a Python set of the names of its fields.
 A set takes 216 to 728 bytes and more, and an open checkpoint of S1 W15 holds
@@ -6,9 +6,11 @@ A set takes 216 to 728 bytes and more, and an open checkpoint of S1 W15 holds
 
 Only the set object is shared, never a model or a value:
 
-* Only classes configured as frozen take part. pydantic adds names to the set
-  on attribute assignment, which a frozen model rejects. ``model_copy``,
-  ``copy`` and ``deepcopy`` copy the set before they change it.
+* pydantic only ever adds the name of an assigned field to the set. A frozen
+  model rejects the assignment. A model that can change takes part only while
+  its set already names every declared field, so there is nothing to add;
+  classes that allow extra names are left alone. ``model_copy``, ``copy`` and
+  ``deepcopy`` copy the set before they change it.
 * The new set is equal to the one it replaces, so ``exclude_unset`` dumps,
   comparisons and validators see the same names.
 * The shared sets are private copies. Every call first proves that none of
@@ -28,8 +30,13 @@ FLAG = "SQUASH_GEN2_SHARED_FIELD_SETS"
 _SLOT = BaseModel.__dict__["__pydantic_fields_set__"]
 
 
-def _frozen(model):
-    return bool(model.model_config.get("frozen"))
+def _entry(model):
+    """What ``share_field_sets`` may do with one class, see its native source."""
+    if model.model_config.get("frozen"):
+        return ()
+    if model.model_config.get("extra") == "allow":
+        return None
+    return [set(model.model_fields)]
 
 
 def _models(root):
@@ -59,14 +66,14 @@ class FieldSets:
 
     def _require_unchanged(self):
         for model, names in self._expected.items():
-            if self._table[model] != names:
+            if tuple(self._table[model]) != names:
                 raise G2IntegrityError("A shared set of model field names was changed")
 
     def share(self, root):
-        """Share the sets of every frozen model below ``root``; returns ``root``."""
+        """Share the sets of the models below ``root``; returns ``root``."""
         self._require_unchanged()
         before = [(model, frozenset(model.model_fields_set)) for model in _models(root)] if self.verify else ()
-        self.replaced += self._share(root, self._table, BaseModel, _SLOT, _frozen)
+        self.replaced += self._share(root, self._table, BaseModel, _SLOT, _entry)
         for model, sets in self._table.items():
             if sets is not None and len(self._expected.get(model, ())) != len(sets):
                 self._expected[model] = tuple(frozenset(names) for names in sets)

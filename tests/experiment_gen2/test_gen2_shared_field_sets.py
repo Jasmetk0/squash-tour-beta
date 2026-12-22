@@ -1,4 +1,4 @@
-"""Only equal name sets of frozen models become one object. No model or value is shared."""
+"""Only equal name sets of models become one object. No model or value is shared."""
 
 import copy
 import gc
@@ -78,12 +78,32 @@ def test_sets_are_shared_across_calls_but_not_across_classes(sets):
     assert names(first) is names(second) and names(first) is not names(other)
 
 
-def test_models_that_can_change_keep_their_own_set(sets):
+def test_models_that_can_change_share_only_the_complete_set(sets):
     first, second = Open(a=1), Open(a=2)
-    sets.share([first, second])
-    assert names(first) is not names(second)
+    third, fourth = Open(a=3, leaf=None), Open(a=4, leaf=Leaf(a=5))
+    sets.share([first, second, third, fourth])
+    assert names(first) is not names(second) and names(third) is names(fourth)
     first.leaf = Leaf(a=3)
     assert names(first) == {"a", "leaf"} and names(second) == {"a"}
+    third.a, third.leaf = 9, Leaf(a=6)
+    assert names(third) is names(fourth) and names(third) == {"a", "leaf"}
+    changed = third.model_copy(update={"a": 7})
+    assert names(changed) is not names(third)
+    sets.share([first, second])
+    assert names(first) is names(third)
+
+
+def test_classes_with_extra_names_and_unknown_names_are_left_alone(sets):
+    class Extra(BaseModel):
+        model_config = ConfigDict(extra="allow")
+        a: int
+
+    first, second = Extra(a=1), Extra(a=2)
+    odd = Open.model_construct(_fields_set={"a", "other"}, a=1)
+    sets.share([first, second, odd])
+    first.more = 1
+    assert names(first) is not names(second) and "more" not in names(second)
+    assert names(odd) == {"a", "other"}
 
 
 @pytest.mark.parametrize("change", [
@@ -140,6 +160,9 @@ def test_native_function_rejects_a_foreign_slot():
 
     with pytest.raises(RuntimeError, match="no decision"):
         native.share_field_sets(Leaf(a=1), {}, BaseModel, sharing._SLOT, refuse)
+    for entry in (1, [], [1], ("a",)):
+        with pytest.raises(TypeError, match="Expected None"):
+            native.share_field_sets(Leaf(a=1), {}, BaseModel, sharing._SLOT, lambda _, entry=entry: entry)
 
 
 def test_switch_is_opt_in_and_verification_needs_the_extension(monkeypatch):

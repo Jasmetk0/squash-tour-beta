@@ -1,4 +1,4 @@
-// Replace equal __pydantic_fields_set__ objects of frozen models by one shared set.
+// Replace equal __pydantic_fields_set__ objects of models by one shared set.
 #pragma once
 
 #define PY_SSIZE_T_CLEAN
@@ -8,10 +8,10 @@
 
 namespace gen2_fields {
 
-// A borrowed set of `known` equal to `current`, null when there is none.
+// A borrowed set of the tuple or list `known` equal to `current`, null when there is none.
 inline PyObject* find_equal(PyObject* known, PyObject* current) {
-    for (Py_ssize_t index = 0; index < PyTuple_GET_SIZE(known); ++index) {
-        PyObject* candidate = PyTuple_GET_ITEM(known, index);
+    for (Py_ssize_t index = 0; index < PySequence_Fast_GET_SIZE(known); ++index) {
+        PyObject* candidate = PySequence_Fast_GET_ITEM(known, index);
         if (candidate == current) return candidate;
         if (PySet_GET_SIZE(candidate) != PySet_GET_SIZE(current)) continue;
         const int equal = PyObject_RichCompareBool(candidate, current, Py_EQ);
@@ -52,16 +52,19 @@ inline void push_values(std::vector<PyObject*>& pending, PyObject* dict) {
     while (PyDict_Next(dict, &position, &key, &value)) push(pending, value);
 }
 
-// share_field_sets(root, table, base, slot, eligible) -> number of replaced sets
+// share_field_sets(root, table, base, slot, entry) -> number of replaced sets
 //
 // Walks models, tuples, lists and dicts below `root`, which the caller owns.
-// `table` maps a class to its shared sets, or to None when `eligible(class)`
-// was false. A model that already holds a shared set was visited before, so
-// its values are not walked again.
+// `table` maps a class to its entry, first given by `entry(class)`:
+//   tuple  its shared sets; a new content is added,
+//   list   its only shared set; a model with another content keeps its own,
+//   None   the class is left alone.
+// A model that already holds a shared set was visited before, so its values
+// are not walked again.
 inline PyObject* share_field_sets(PyObject*, PyObject* args) {
-    PyObject *root, *table, *base, *slot, *eligible;
+    PyObject *root, *table, *base, *slot, *entry_of;
     if (!PyArg_ParseTuple(args, "OO!O!O!O", &root, &PyDict_Type, &table, &PyType_Type, &base,
-                          &PyMemberDescr_Type, &slot, &eligible)) {
+                          &PyMemberDescr_Type, &slot, &entry_of)) {
         return nullptr;
     }
     const PyMemberDef* member = reinterpret_cast<PyMemberDescrObject*>(slot)->d_member;
@@ -93,13 +96,15 @@ inline PyObject* share_field_sets(PyObject*, PyObject* args) {
             PyObject* known = PyDict_GetItemWithError(table, key);
             if (!known) {
                 if (PyErr_Occurred()) return nullptr;
-                PyObject* answer = PyObject_CallFunctionObjArgs(eligible, key, nullptr);
-                if (!answer) return nullptr;
-                const int allowed = PyObject_IsTrue(answer);
-                Py_DECREF(answer);
-                if (allowed < 0) return nullptr;
-                PyObject* entry = allowed ? PyTuple_New(0) : Py_NewRef(Py_None);
+                PyObject* entry = PyObject_CallFunctionObjArgs(entry_of, key, nullptr);
                 if (!entry) return nullptr;
+                const bool single = PyList_CheckExact(entry) && PyList_GET_SIZE(entry) == 1 &&
+                                    PySet_CheckExact(PyList_GET_ITEM(entry, 0));
+                if (entry != Py_None && !single && !(PyTuple_CheckExact(entry) && PyTuple_GET_SIZE(entry) == 0)) {
+                    Py_DECREF(entry);
+                    PyErr_SetString(PyExc_TypeError, "Expected None, an empty tuple or a list of one set");
+                    return nullptr;
+                }
                 const int failed = PyDict_SetItem(table, key, entry);
                 Py_DECREF(entry);
                 if (failed < 0) return nullptr;
@@ -109,15 +114,20 @@ inline PyObject* share_field_sets(PyObject*, PyObject* args) {
             PyObject** field = reinterpret_cast<PyObject**>(reinterpret_cast<char*>(value) + member->offset);
             PyObject* current = *field;
             if (known != Py_None && current && Py_TYPE(current) == &PySet_Type) {
+                const bool single = PyList_CheckExact(known);
                 PyObject* shared = find_equal(known, current);
                 if (!shared && PyErr_Occurred()) return nullptr;
                 if (shared == current) continue;
-                if (!shared) shared = remember(table, key, known, current);
-                if (!shared) return nullptr;
-                Py_INCREF(shared);
-                *field = shared;
-                Py_DECREF(current);
-                ++replaced;
+                if (!shared && !single) {
+                    shared = remember(table, key, known, current);
+                    if (!shared) return nullptr;
+                }
+                if (shared) {
+                    Py_INCREF(shared);
+                    *field = shared;
+                    Py_DECREF(current);
+                    ++replaced;
+                }
             }
             PyObject* fields = PyObject_GenericGetDict(value, nullptr);
             if (!fields) return nullptr;

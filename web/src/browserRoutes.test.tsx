@@ -44,7 +44,11 @@ it.each([
   ['/viewer/gen2/runs', 'stock-app'],
   ['/viewer/runs/stock/rankings/2', 'stock-app'],
   ['/viewer/predictions/match-predictor', 'stock-app'],
-  ['/admin/gen2/managed/branch', 'stock-app'],
+  ['/admin/gen2', 'managed-admin-catalog'],
+  ['/admin/gen2/managed/branch', 'managed-admin-career'],
+  ['/admin/gen2/managed/branch/unknown', 'stock-app'],
+  ['/admin/runs/new', 'stock-app'],
+  ['/admin/runs', 'stock-app'],
   ['/runs/old/tour', 'stock-app'],
   ['/', 'stock-app'],
 ])('preserves ownership of %s', (url, routeId) => {

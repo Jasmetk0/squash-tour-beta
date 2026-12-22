@@ -1,0 +1,129 @@
+name: Gen2 live reply codec dense slot
+on:
+  push:
+    branches:
+      - verify/gen2-live-reply-codec-20261222
+    paths:
+      - .github/workflows/gen2-live-reply-codec-20261222.yml
+      - tools/live_match_2370.py
+      - tools/measure_live_2370.py
+      - tools/census_2370.py
+      - tests/tools/test_live_match_2370.py
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONPATH: src:.
+      PYTHONHASHSEED: "0"
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      SQUASH_GEN2_CPP_CANONICAL: "on"
+      SQUASH_GEN2_MAX_READERS: "1"
+      SQUASH_GEN2_SLOT_WORKERS: "1"
+      BETA_ENGINE_MATCH_WORKERS: "0"
+      SQUASH_GEN2_SERIAL_RESULT_BYTES: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065b
+        with:
+          python-version: "3.12"
+      - name: Pinned Linux dependencies and native writer
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --no-deps psutil==7.2.2
+          python tools/build_gen2_canonical.py
+          python tools/build_gen2_canonical.py --check
+          mkdir -p "$RUNNER_TEMP/codec-aggregate"
+      - name: Prove all 23 protocol regressions execute, including four codec cases
+        run: |
+          GITHUB_EVENT_NAME=workflow_dispatch python -m pytest -q -o addopts= tests/tools/test_live_match_2370.py --junitxml="$RUNNER_TEMP/codec-focused.xml"
+          python - <<'PY'
+          import json, os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          cases = list(ET.parse(root / "codec-focused.xml").getroot().iter("testcase"))
+          summary = dict(collected=len(cases), failures=sum(c.find("failure") is not None for c in cases),
+                         errors=sum(c.find("error") is not None for c in cases),
+                         skipped=sum(c.find("skipped") is not None for c in cases))
+          (root / "codec-aggregate" / "focused.json").write_text(json.dumps(summary, indent=2))
+          assert len(cases) == 23 and not any(summary[k] for k in ("failures", "errors", "skipped")), summary
+          print(summary)
+          PY
+      - name: Generate the real isolated 1040-player dense pre-slot SQLite backup
+        run: |
+          export TMPDIR="$RUNNER_TEMP"
+          python -m tools.census_2370 "$RUNNER_TEMP/codec-private-fax" > "$RUNNER_TEMP/census-private.log" 2>&1 || { echo "Private FAX census failed"; exit 1; }
+          test -s "$RUNNER_TEMP/codec-private-fax/dense.sqlite"
+          test -s "$RUNNER_TEMP/codec-private-fax/probe.meta.json"
+          test -s "$RUNNER_TEMP/codec-private-fax/command.json"
+      - name: Exact raw and compressed real Preview-Execute-Save-reopen-audit, ABBA BAAB
+        run: |
+          export TMPDIR="$RUNNER_TEMP"
+          python - <<'PY'
+          import json, os, re, statistics, subprocess, sys
+          from pathlib import Path
+          from tools.gen2_benchmark_runner import assess_runner
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          aggregate = root / "codec-aggregate"
+          rows = []
+          expected_codecs = ("raw", "zlib1", "zlib1", "raw", "zlib1", "raw", "raw", "zlib1")
+          for index, codec in enumerate(expected_codecs):
+              label = f"{index+1}-{codec}"
+              print(f"Starting dense slot {label}", flush=True)
+              log, err = root / f"private-{label}.log", root / f"private-{label}.err"
+              with log.open("w") as out, err.open("w") as stderr:
+                  p = subprocess.run([sys.executable, "-m", "tools.measure_live_2370",
+                                      str(root / "codec-private-fax"), "4", codec],
+                                     stdout=out, stderr=stderr, timeout=300)
+              if p.returncode:
+                  types = re.findall(r"^([A-Za-z_][A-Za-z0-9_.]*(?:Error|Exception)):", err.read_text(errors="replace"), re.MULTILINE)
+                  raise SystemExit(f"{label} exited {p.returncode}; exception type: {types[-1] if types else 'unknown'}")
+              row = json.loads(log.read_text().splitlines()[-1])
+              m = row["metrics"]
+              if (m["mode"], m["reply_codec"], m["n"], m["active"], m["reused"]) != (4, codec, 32, 32, 64):
+                  raise RuntimeError("Missing or unequal dense live work")
+              if rows and (row["digest"] != rows[0]["digest"] or any(
+                  m[k] != rows[0]["metrics"][k] for k in ("sent", "decoded_received", "disk"))):
+                  raise RuntimeError("Saved/model/observer or workload identity differs")
+              if m["decoded_received"] <= 0 or m["received"] <= 0:
+                  raise RuntimeError("Missing wire accounting")
+              if codec == "raw" and m["decoded_received"] != m["received"]:
+                  raise RuntimeError("Incorrect raw wire accounting")
+              row["label"] = label
+              rows.append(row)
+              with (aggregate / "legs.jsonl").open("a") as out:
+                  out.write(json.dumps(row) + "\n")
+              print(json.dumps({"leg":label, "wall_s":m["wall"], "received":m["received"],
+                                "decoded_received":m["decoded_received"], "validation_s":m["validated"],
+                                "cpu_s":m["cpu"]+m["child_cpu"], "sampled_tree_rss_mib":m["rss"]/2**20,
+                                "digest":row["digest"]}), flush=True)
+          groups = [[r["metrics"] for r in rows if r["metrics"]["reply_codec"] == codec] for codec in ("raw","zlib1")]
+          comparison = {}
+          for key in ("wall", "execute_s", "preview_s", "save_s", "rss", "parent", "validated",
+                      "warm", "received", "decoded_received", "reopen_audit", "cpu", "child_cpu"):
+              a,b = (statistics.mean(m[key] for m in g) for g in groups)
+              comparison[key] = {"raw":a, "zlib1":b, "change_pct":(b/a-1)*100 if a else None}
+          a,b = (statistics.mean(m["cpu"]+m["child_cpu"] for m in g) for g in groups)
+          comparison["total_cpu_s"] = {"raw":a,"zlib1":b,"change_pct":(b/a-1)*100 if a else None}
+          summary = {"measured_sha":os.environ["GITHUB_SHA"], "exact_dense_identity":True,
+                     "digest":rows[0]["digest"], "scope":"32 real FAX matches in one saved slot; four workers in each arm",
+                     "comparison":comparison, "calibration":assess_runner(rows),
+                     "interpretation":"Only IPC codec differs. No full-season or cross-platform speed claim."}
+          (aggregate / "summary.json").write_text(json.dumps(summary,indent=2))
+          print(json.dumps(summary,sort_keys=True))
+          PY
+      - name: Upload safe aggregate evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-live-reply-codec
+          path: ${{ runner.temp }}/codec-aggregate/
+          if-no-files-found: warn
+          retention-days: 7

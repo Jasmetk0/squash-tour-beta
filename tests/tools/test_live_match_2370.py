@@ -3,6 +3,7 @@ import io
 import json
 import sys
 import threading
+import zlib
 from types import SimpleNamespace
 
 import pytest
@@ -198,6 +199,68 @@ def test_abandon_batch(native, tasks, failure, monkeypatch):
             with pytest.raises((EOFError, ValueError, OSError, RuntimeError)):
                 next(iterator)
         assert not pool.children and all(c.poll() is not None for c in children)
+
+
+
+def test_zlib_reply_roundtrip_keeps_existing_validation(tasks, reply):
+    encoded = live._encode_compressed_reply(reply)
+    assert live._decode_compressed_reply(encoded) == reply
+    assert live.validate(tasks[0], live._decode_compressed_reply(encoded)).model_dump_json().encode() == reply[32:]
+    with pytest.raises(ValueError):
+        live.validate(tasks[1], live._decode_compressed_reply(encoded))
+    corrupted = live._encode_compressed_reply(reply[:-1])
+    with pytest.raises(ValueError):
+        live.validate(tasks[0], live._decode_compressed_reply(corrupted))
+
+
+def test_zlib_frame_rejects_bad_streams_and_decoded_overflow():
+    valid = zlib.compress(b"x" * live.MAX_REPLY, level=1)
+    assert len(live._decode_compressed_reply(valid)) == live.MAX_REPLY
+    invalid = (
+        b"", b"not zlib", valid[:-1], valid + b"trailing",
+        valid + zlib.compress(b"second"),
+        zlib.compress(b"", level=1),
+        zlib.compress(b"x" * (live.MAX_REPLY + 1), level=1),
+        b"x" * (live.MAX_WIRE_REPLY + 1),
+    )
+    for encoded in invalid:
+        with pytest.raises(ValueError):
+            live._decode_compressed_reply(encoded)
+    for payload in (b"", b"x" * (live.MAX_REPLY + 1)):
+        with pytest.raises(ValueError):
+            live._encode_compressed_reply(payload)
+    with pytest.raises(ValueError):
+        live.Pool(2, reply_codec="unknown")
+
+
+def test_real_compressed_workers_are_byte_exact_and_count_wire_bytes(native, tasks):
+    with live.Pool(2, reply_codec="zlib1") as pool:
+        result = list(pool.ordered(tasks))
+        assert pool.matches == len(tasks)
+        expected = [live.simulate(t) for t in tasks]
+        assert [r.model_dump_json().encode() for r in result] == [r[32:] for r in expected]
+        assert pool.decoded_received == sum(len(r) + 4 for r in expected)
+        assert 0 < pool.received < pool.decoded_received
+        assert pool.sent == sum(len(t) + 4 for t in tasks)
+
+
+def test_compressed_exchange_failure_reaps_workers(native, tasks, monkeypatch):
+    original = live._exchange_compressed
+
+    def fail(child, request):
+        if request == tasks[1]:
+            return live._decode_compressed_reply(b"invalid"), 7
+        return original(child, request)
+
+    monkeypatch.setattr(live, "_exchange_compressed", fail)
+    with live.Pool(2, reply_codec="zlib1") as pool:
+        children = pool.children.copy()
+        results = pool.ordered(tasks)
+        next(results)
+        with pytest.raises(ValueError, match="compressed"):
+            next(results)
+        assert not pool.children
+        assert all(c.poll() is not None for c in children)
 
 
 def test_counterbalanced_identity():

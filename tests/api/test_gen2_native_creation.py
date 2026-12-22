@@ -160,6 +160,7 @@ def _check_repeatability(tmp_path, monkeypatch):
     )
     first, second = tmp_path / "left.sqlite", tmp_path / "right.sqlite"
     review = create(first, **options)
+    assert review["command"]["weekly_rng"] == "logical-week.v2"
     assert not first.exists() and not databases
     for suffix in ("-wal", "-shm", "-journal"):
         target = tmp_path / (suffix + ".sqlite")

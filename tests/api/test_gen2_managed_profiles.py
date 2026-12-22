@@ -1,5 +1,7 @@
 """Existing approved geometry adapted through a versioned local profile."""
 
+import subprocess
+import sys
 from pathlib import Path
 
 from tests.support.gen2_http import run_cli, save_request
@@ -39,7 +41,20 @@ def test_preserves_previous_admission_hash_and_plays_second_managed_draw(tmp_pat
         assert old["source_fingerprint"] == "bbc1c3386bcf423afc6d120c7aa20925fd861f448d77674b28a83f6c0a3a3f2c"
         initial = call(client, "POST", "/admin/gen2/runs/preview", 200,
                        data={"display_name": "Přesný předchozí profil", "profile_id": old["id"]}).json()
-        assert initial["preview_fingerprint"] == "da8e2d39be738c92257d033fee3c0036706829e89c324d79e6ee29b0bf420682"
+        # Reconstruct the approved v1 input independently of the managed default.
+        # Paired witness against f932444a, including the previous historical review.
+        legacy = "de33754c3bf6640e648b6ef5cb90aa301e7451f8ca33357c96cf53960a1e1452"
+        historical = "da8e2d39be738c92257d033fee3c0036706829e89c324d79e6ee29b0bf420682"
+        assert initial["preview_fingerprint"] == "9eb0765a2630aff2171c36783b9ba688681af50e743981bbb48d87b33f11acf2"
+        for previous in (legacy, historical):
+            call(client, "POST", "/admin/gen2/runs/confirm", 409,
+                 data={**initial, "preview_fingerprint": previous, "command_id": "obsolete-review"})
+        assert call(client, "GET", "/admin/gen2/runs/pending", 200).json() == {"pending": []}
+        subprocess.run(
+            [sys.executable, "-m", "tests.api.test_gen2_managed_profiles",
+             str(tmp_path / "review.sqlite"), legacy, initial["preview_fingerprint"]],
+            check=True, timeout=60,
+        )
         new = versions["synthetic-w52-two-round-q-v1"]
         assert new["profile_schema"] == "managed_tour_profile.v1" and new["source_fingerprint"] != old["source_fingerprint"]
         run = create(client, "Dvoukolová kvalifikace", new["id"], "versioned-profile")
@@ -141,3 +156,21 @@ def test_padded_profile_is_a_managed_playable_career_with_paginated_official_his
     (database,) = root.rglob("career.sqlite")
     receipt = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
     assert receipt["anchor"] == "not-used" and receipt["head"] == state["saved_head_revision_id"]
+
+
+if __name__ == "__main__":
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    configure_internal_runtime()
+    from beta_engine.experiment_gen2.managed_profiles import package, resolve_profile
+    from beta_engine.experiment_gen2.native_creation import create as preview
+
+    _, path, old_hash, reviewed_hash = sys.argv
+    profile = resolve_profile("synthetic-w52-w4-v1")
+    for mode, expected in ((None, old_hash), ("logical-week.v2", reviewed_hash)):
+        result = preview(
+            Path(path), name="Přesný předchozí profil", clock=profile.clock,
+            generation=profile.generation, edition_package=package(profile), weekly_rng=mode,
+        )
+        assert result["preview_fingerprint"] == expected
+        assert not Path(path).exists()

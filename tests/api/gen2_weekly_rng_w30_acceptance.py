@@ -46,8 +46,6 @@ def main(directory):
         "2",
         "--edition-package",
         source,
-        "--experimental-weekly-rng",
-        "logical-week.v2",
     )
     preview = run_cli(*args)
     assert preview["command"]["weekly_rng"] == "logical-week.v2"

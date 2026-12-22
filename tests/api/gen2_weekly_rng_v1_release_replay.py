@@ -1,14 +1,16 @@
-"""Cross-release witness from a real default-v1 Saved Tour, never writes from candidate."""
+"""Cross-release witness from a real default-v1 Saved Tour, checks sealed bytes before testing on a copy."""
 
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import time
 from pathlib import Path
 
+from tests.api.test_gen2_admin_restore import _path, _restore
 from tests.api.test_gen2_native_sporting import EVENT, _head, _package, _save, _step
-from tests.api.test_gen2_weekly_rng_lineage import _sha, _sports
+from tests.api.test_gen2_weekly_rng_lineage import _fork, _sha, _sports
 from tests.support.gen2_http import call, invoke, serve_process
 
 
@@ -39,7 +41,10 @@ def run(output, base, candidate):
     )
     old_env, new_env = _env(base), _env(candidate)
     old_preview = _cli(old_env, *create)
-    new_preview = _cli(new_env, *create)
+    default = _cli(new_env, *create)
+    assert default["command"]["weekly_rng"] == "logical-week.v2"
+    assert default["preview_fingerprint"] != old_preview["preview_fingerprint"]
+    new_preview = _cli(new_env, *create, "--weekly-rng", "checkpoint.v1")
     assert old_preview == new_preview and "weekly_rng" not in old_preview["command"]
     created = _cli(old_env, *create, "--confirm", old_preview["preview_fingerprint"])
     run_id, branch = created["run_id"], created["branch_id"]
@@ -63,6 +68,7 @@ def run(output, base, candidate):
         _save(url)
         _step(url, "confirm-result", "v1-confirm", edition_id=EVENT)
         _save(url)
+        before_publish = _head(path, branch)[0]
         _step(url, "transition", "v1-publish")
         published = _save(url)
     saved_head = _head(path, branch)
@@ -78,7 +84,27 @@ def run(output, base, candidate):
     assert _head(path, branch) == saved_head and _sha(path) == sealed
     matches = opened["edition_evidence"][EVENT]["matches"]
     assert len(matches) == 3 and all(match["rally_count"] > 0 for match in matches)
+    # Keep the original file sealed. Exercise writes only on a disposable copy.
+    copy = output / "v1-fork.sqlite"
+    shutil.copyfile(path, copy)
+    child = "v1-release-child"
+    _fork(copy, run_id, branch, saved_head[0], child)
+    child_owner = ("--run", run_id, "--branch", child)
+    with serve_process(copy, *child_owner, env=new_env) as (origin, _, __):
+        url = origin + f"/admin/runs/{run_id}/branches/{child}/calendar-tour"
+        assert _sports(call("GET", url, 200)) == _sports(published)
+        review = call("GET", _path(url, before_publish) + "/restore-preflight", 200)
+        assert review["can_restore"]
+        restored = _restore(url, before_publish, review)
+        assert call("GET", url, 200)["saved_head_revision_id"] == restored
+        _step(url, "transition", "v1-child-publish")
+        _save(url)
+    assert _head(copy, branch) == saved_head and _sha(path) == sealed
+    child_audit = _cli(new_env, "audit", copy, *child_owner)
+    assert child_audit["head"] == _head(copy, child)[0]
+    assert child_audit["anchor"] == "not-used"
     return {
+        "fork_replay": child_audit,
         "input_sha256": sealed, "bytes": path.stat().st_size,
         "saved_head": saved_head[0], "saved_root": saved_head[1],
         "replay": replay, "matches": len(matches),

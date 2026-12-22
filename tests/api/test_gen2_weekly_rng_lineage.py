@@ -1,7 +1,7 @@
 """Generated no-edition native career: repeated branching and weekly RNG parity.
 
-A small Run calendar makes two genuine season boundaries economical. No historic
-package, FAX results, prospect creation, or default-mode change is involved.
+A small Run calendar makes two genuine season boundaries economical. Creation uses
+the native default without an explicit weekly RNG argument.
 """
 
 import json
@@ -78,7 +78,7 @@ def _sha(path):
 
 
 @pytest.mark.smoke
-def test_opt_in_weekly_rng_retains_sport_across_two_rollovers_and_nested_forks(
+def test_default_weekly_rng_retains_sport_across_two_rollovers_and_nested_forks(
     tmp_path,
 ):
     path = tmp_path / "generated.sqlite"
@@ -102,8 +102,6 @@ def test_opt_in_weekly_rng_retains_sport_across_two_rollovers_and_nested_forks(
         "2030",
         "--seasons",
         "3",
-        "--experimental-weekly-rng",
-        "logical-week.v2",
     )
     preview = run_cli(*args)
     assert preview["command"]["weekly_rng"] == "logical-week.v2"

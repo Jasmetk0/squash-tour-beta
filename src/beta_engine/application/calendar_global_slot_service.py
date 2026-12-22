@@ -9,7 +9,6 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
     is_group_edition,
     next_schedule,
     due_slot_match_ids,
-    slot_match_id,
     playing_slot_conflicts,
 )
 from beta_engine.domain.tournaments.calendar_group_withdrawals import (

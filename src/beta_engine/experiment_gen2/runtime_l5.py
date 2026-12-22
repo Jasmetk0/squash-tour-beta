@@ -94,6 +94,8 @@ from beta_engine.experiment_gen2.runtime_l2 import (
     G2Unsupported,
     L2Runtime,
     _fault,
+    _freeze_heap,
+    _loading_heap,
     _Mirror,
     _tour_elements,
     _validation_plan,
@@ -443,6 +445,11 @@ class L5Runtime(L2Runtime):
             self._absent_matches = ()
 
     def _decode(self, rid, root, header, *, expected_head, fax_frame_inspection=False):
+        with _loading_heap():
+            self._decode_head(rid, root, header, expected_head=expected_head,
+                              fax_frame_inspection=fax_frame_inspection)
+
+    def _decode_head(self, rid, root, header, *, expected_head, fax_frame_inspection):
         if fax_frame_inspection and (
             header.get("payload_schema_version") != FAX_SETUP_SCHEMA
             or header.get("kind") != FAX_SETUP_OPENING_FRAME
@@ -523,6 +530,7 @@ class L5Runtime(L2Runtime):
         state = self._decode_tour(manifests[TOUR_KEY], {f: windows[f"tour.{f}"] for f in TOUR_SEQS})
         life, life_docs = self._decode_list(windows["lifecycle.states"], "lifecycle.states")
         health, health_docs = self._decode_list(windows["health.states"], "health.states")
+        _freeze_heap()
         # Preserve the old reader's physical integrity coverage even for
         # extra manifest sequences not consumed by the ordinary projections.
         for name, part in windows.items():
@@ -647,6 +655,8 @@ class L5Runtime(L2Runtime):
                 event = history_lookup.decode_checkpoint_event(text, _event_model)
             self._remember(event, digest)
             events.append(event)
+            # A later budgeted collection need not walk this event again.
+            _freeze_heap()
         frame = manifest["frame"]
         cp = cls.model_construct(**{k: frame[k] for k in ("schema_version", "run_id", "branch_id")},
                                  competition_root=root, events=tuple(events))

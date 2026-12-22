@@ -305,6 +305,32 @@ def _freeze_heap(collect=False):
         gc.freeze()
 
 
+@contextlib.contextmanager
+def _loading_heap():
+    """Decode a Saved head without rescanning its growing graph (Gen II-L5).
+
+    Automatic collections during a load repeatedly walk every model decoded so
+    far, and the release of a pause queues all of them in the youngest
+    generation. Collect the garbage that existed BEFORE the load, then let the
+    loader exempt finished strict decodes with ``_freeze_heap()``. They are
+    acyclic frozen models, so only reference counting ever frees them.
+    Validation after the decode still ends with the ordinary step collection.
+    A failed load returns the heap to the collector.
+    """
+    from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
+
+    with paused_cyclic_gc():
+        if os.environ.get("G2_GC_FREEZE", "1") != "0":
+            import gc
+
+            gc.collect()
+        try:
+            yield
+        except BaseException:
+            _unfreeze_heap()
+            raise
+
+
 def _unfreeze_heap():
     """Phase 6: a closed runtime's heap must become collectable again."""
     if os.environ.get("G2_GC_FREEZE", "1") != "0":

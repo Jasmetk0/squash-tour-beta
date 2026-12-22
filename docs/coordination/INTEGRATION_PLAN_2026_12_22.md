@@ -86,8 +86,7 @@ hlavě červené Fast CI, takže se nehodí k samostatnému merge. Zelená řada
 Přesné provedení, akceptační podmínky a návrat zpět popisuje #2383
 (`docs/coordination/INTEGRATION_RUNBOOK_2026_12_22.md`). Tento plán vysvětluje pořadí a zařazení.
 
-Pořadí bylo zkoušeno postupným `git merge-tree` od `buuk`. Vlny 1 až 4 projdou bez konfliktu s výjimkou #2299 a jednoho importu
-u #2379 po #2381, viz souhrn.
+Pořadí bylo zkoušeno postupným `git merge-tree` od `buuk`. Vlny 1 až 4 projdou bez konfliktu s výjimkou #2299.
 Čistý textový merge neznamená ověřené chování, každá vlna potřebuje vlastní CI.
 
 ### Vlna 0 · Rozhodnutí a příprava

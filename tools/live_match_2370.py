@@ -149,7 +149,12 @@ class Pool:
                     creationflags=getattr(subprocess, "DETACHED_PROCESS", 0)))
             return self
         except BaseException:
-            self.close()
+            # __exit__ is not called when __enter__ raises. Release the
+            # process-wide budget even if startup cleanup itself fails.
+            try:
+                self.close()
+            finally:
+                _LIMIT.release()
             raise
 
     def close(self):

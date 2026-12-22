@@ -3,6 +3,7 @@
 This plans rounds and canonical match identities, never players, outcomes,
 Entry eligibility or civil-day/rest calibration. Legacy same-week schemas stay.
 """
+import json
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -77,24 +78,59 @@ class KnockoutRunSchedule(FrozenInput):
         return canonical_hash(self.model_dump(mode='json'))
 
 
-def plan_knockout_run_matches(*, draw, schedule: KnockoutRunSchedule):
-    """Use canonical feeder identities; exclude BYEs from executable matches."""
+def _scheduled_nodes(*, draw, schedule: KnockoutRunSchedule):
+    """Common verified executable nodes and the original typed round positions."""
     schedule.validate_capacities(
         main_capacity=draw.main.bracket_size,
         qualification_capacities=tuple(b.bracket_size for b in draw.qualification_brackets),
     )
     topology = project_canonical_draw_nodes(draw=draw)
     executable = {p.group_id for p in topology.plans}
-    rows = []
+    nodes = []
     for bracket in (*draw.qualification_brackets, draw.main):
         rounds = schedule.qualification if bracket.draw_type == 'qualification' else schedule.main
         for node in bracket.nodes:
-            if node.node_id not in executable:
-                continue
-            position = rounds[node.round_number-1]
-            rows.append({'match_id': node.node_id, 'draw_type': bracket.draw_type,
-                         'round_number': node.round_number,
-                         'position': position.model_dump(mode='json')})
+            if node.node_id in executable:
+                nodes.append((node.node_id, bracket.draw_type, node.round_number,
+                              rounds[node.round_number-1]))
+    return topology, nodes
+
+
+def knockout_run_match_positions(*, draw, schedule: KnockoutRunSchedule):
+    """Private runtime view: exactly the positions of executable canonical nodes.
+
+    All capacity, canonical topology and BYE checks are shared with the public
+    schedule. Validate a fresh JSON-decoded copy of each used round, just as
+    the old consumer did per node. The round, its week and RunCalendar are
+    frozen scalar records; siblings in one round share only this detached
+    immutable value, never the source object. No proof survives this call.
+    """
+    _, nodes = _scheduled_nodes(draw=draw, schedule=schedule)
+    # The public wire view sorts by these same explicit calendar fields.
+    nodes.sort(key=lambda row: (row[3].week.season_index, row[3].week.week,
+                               row[3].slot, row[0]))
+    rounds = {}
+    positions = {}
+    for match_id, _, _, position in nodes:
+        key = id(position)
+        if key not in rounds:
+            # Preserve strict JSON round-trip validation, even for model_copy
+            # or model_construct inputs that bypassed the original validators.
+            rounds[key] = KnockoutRoundPosition.model_validate_json(
+                json.dumps(position.model_dump(mode='json'))
+            )
+        positions[match_id] = rounds[key]
+    return positions
+
+
+def plan_knockout_run_matches(*, draw, schedule: KnockoutRunSchedule):
+    """Use canonical feeder identities; exclude BYEs from executable matches."""
+    topology, nodes = _scheduled_nodes(draw=draw, schedule=schedule)
+    rows = [
+        {'match_id': mid, 'draw_type': phase, 'round_number': number,
+         'position': position.model_dump(mode='json')}
+        for mid, phase, number, position in nodes
+    ]
     rows.sort(key=lambda r: (r['position']['week']['season_index'], r['position']['week']['week'],
                              r['position']['slot'], r['match_id']))
     payload = {'schema_version': 'knockout_run_match_schedule.v1',

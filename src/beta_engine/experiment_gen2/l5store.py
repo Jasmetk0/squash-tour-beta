@@ -141,7 +141,13 @@ class Counters:
 
 
 class L5Store:
-    def __init__(self, path, *, create=False, run_id="run"):
+    def __init__(self, path, *, create=False, run_id="run", compression_level=6):
+        # Internal opt-in experiment. Keep level 6 as the default and always
+        # hash the uncompressed canonical bytes. The zlib envelope already
+        # carries everything the unchanged, strict reader needs.
+        if type(compression_level) is not int or not 1 <= compression_level <= 9:
+            raise ValueError("L5 compression level must be an integer from 1 to 9")
+        self._compression_level = compression_level
         if not create and not os.path.exists(path):
             raise FileNotFoundError(path)
         self.path, self.run_id = str(Path(path).resolve()), run_id
@@ -207,6 +213,7 @@ class L5Store:
         reader.file_identity = identity
         reader.counters = Counters()
         reader.serial_encoding_stats = {}
+        reader._compression_level = 6
         uri = Path(path).as_uri() + "?mode=ro" + ("&immutable=1" if immutable else "")
         reader.db = sqlite3.connect(uri, uri=True, isolation_level=None)
         return reader
@@ -218,7 +225,7 @@ class L5Store:
     def put_blob(self, text: str, digest: str | None = None) -> str:
         raw = text.encode()
         digest = digest or hashlib.sha256(raw).hexdigest()
-        body = zlib.compress(raw, 6)
+        body = zlib.compress(raw, self._compression_level)
         cur = self.db.execute("INSERT OR IGNORE INTO l5_blobs VALUES (?, ?)", (digest, body))
         if cur.rowcount:
             self.counters.blobs_written += 1

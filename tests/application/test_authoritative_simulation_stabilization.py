@@ -223,6 +223,27 @@ def test_terminal_walkover_closes_canonical_tournament_with_stage_points(
             )
         )
 
+    # The fixture injects a completed draw, without the upstream ranking or entry
+    # workflow. First prove that the real preparation guard rejects that shortcut.
+    with pytest.raises(ValueError, match="ranking_snapshot_required"):
+        driver.propose_topological_schedule(run_id="run", branch_id="branch")
+    inspection = driver_module.CanonicalTournamentPreparationService.inspect_in_session
+
+    def inspect_prepared_draw(session, *, run_id, branch_id, event_id):
+        state = inspection(session, run_id=run_id, branch_id=branch_id, event_id=event_id)
+        assert (run_id, branch_id, event_id) == ("run", "branch", draw.event_id)
+        stored = session.get(TournamentDrawAuthorityModel, (run_id, branch_id, event_id))
+        assert stored is not None and stored.authority_fingerprint == draw.fingerprint
+        return state.model_copy(update={
+            "phase": "draw_ready", "next_required_action": "none", "blockers": (),
+            "ranking_snapshot_ready": True, "entry_field_ready": True,
+            "draw_input_ready": True, "draw_input_fingerprint": draw.draw_input_fingerprint,
+            "draw_ready": True, "effective_draw_fingerprint": draw.fingerprint,
+            "initial_draw_fingerprint": draw.fingerprint, "ready_for_match_schedule": True,
+        })
+
+    monkeypatch.setattr(driver_module.CanonicalTournamentPreparationService,
+                        "inspect_in_session", staticmethod(inspect_prepared_draw))
     proposal = driver.propose_topological_schedule(run_id="run", branch_id="branch")
     driver.adopt_topological_schedule_proposal(
         run_id="run",

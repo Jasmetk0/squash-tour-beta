@@ -448,3 +448,115 @@ def test_internal_serial_profile_has_an_explicit_rollback():
         if setting is not None:
             env["SQUASH_GEN2_SERIAL_RESULT_BYTES"] = setting
         assert subprocess.check_output([sys.executable, "-c", script], env=env, text=True).strip() == expected
+
+
+PROBE_W58 = "calendar-2000-2001/probe-w58"
+
+
+def _probe_document(tmp_path):
+    """The shared W61 probe, moved to the first season of the prepared Run."""
+    from beta_engine.domain.run_packages import CanonicalPackageDocument
+    from tools.release_calendar_import_diagnostic import expected_input_bytes, source_document
+
+    source = tmp_path / "calendar-input.json"
+    source.write_bytes(expected_input_bytes())
+    body = source_document(source).model_dump_json()
+    return CanonicalPackageDocument.model_validate_json(
+        body.replace('"2000/2001"', '"2030/2031"').replace("_year\":2000", "_year\":2030"))
+
+
+def _apply_and_save(repo, document, *, command, selected=None, **choices):
+    from uuid import uuid4
+
+    from beta_engine.application.run_package_service import RunPackageService
+    from beta_engine.application.run_working_draft_service import RunWorkingDraftService
+
+    packages, scope = RunPackageService(repo), {"run_id": "run", "branch_id": "branch"}
+    preview = packages.preview(**scope, document=document, **choices)
+    applied = packages.confirm(
+        **scope, document=document, command_id=command, selected_entities=selected,
+        expected_head_revision_id=preview.saved_head_revision_id,
+        expected_draft_version=preview.draft_version,
+        expected_state_fingerprint=preview.current_state_fingerprint,
+        expected_preview_fingerprint=preview.preview_fingerprint, **choices,
+    )
+    RunWorkingDraftService(repo, lambda *_: uuid4().hex).save(**scope, expected_draft_version=applied.draft_version)
+
+
+def _plan_branches(source):
+    plan = subprocess.run(invoke("plan-migration", source, "--run", "run"), check=True,
+                          text=True, capture_output=True, timeout=120).stdout
+    return {row["branch_id"]: row for row in json.loads(plan)["branches"]}
+
+
+def _migrate(source, target, head):
+    return subprocess.run(invoke("migrate", source, target, "--run", "run", "--branch", "branch",
+                                 "--saved-head", head), text=True, capture_output=True, timeout=120)
+
+
+def test_migration_accepts_a_saved_calendar_inside_the_run_clock(tmp_path, prepared_slots_w52):
+    source, target = tmp_path / "source.sqlite", tmp_path / "gen2.sqlite"
+    copy_database(prepared_slots_w52[0], source)
+    with ApiServer(database_url=f"sqlite:///{source}") as stock:
+        _apply_and_save(stock.app.state.runtime.repository, _probe_document(tmp_path), command="without-w58",
+                        selected=("calendar-2000-2001/calendar.metadata", "calendar-2000-2001/probe-w10"))
+        head = inspect(stock)["saved_head_revision_id"]
+    row = _plan_branches(source)["branch"]
+    assert "incompatible_calendar_events" not in row and row["selected_branch_migration_candidate"]
+    migrated = _migrate(source, target, head)
+    assert migrated.returncode == 0 and target.exists(), migrated.stderr
+
+
+def test_migration_refuses_saved_calendar_event_until_its_date_is_reviewed(tmp_path, monkeypatch, prepared_slots_w52):
+    """A W58 event Saved into W52 before #2295 must not travel into Gen II unnoticed."""
+    from beta_engine.application import run_package_service
+    from beta_engine.domain.calendar import calendar_import_compatibility
+    from tests.api.test_native_fork_public_continuation import fork
+
+    source, target = tmp_path / "source.sqlite", tmp_path / "gen2.sqlite"
+    copy_database(prepared_slots_w52[0], source)
+    document = _probe_document(tmp_path)
+    with ApiServer(database_url=f"sqlite:///{source}") as stock:
+        with monkeypatch.context() as before_fix:
+            before_fix.setattr(calendar_import_compatibility, "validate_calendar_entity_for_run_calendar",
+                               lambda entity, calendar: ())
+            before_fix.setattr(run_package_service, "review_calendar_dates", lambda *_, **__: {})
+            _apply_and_save(stock.app.state.runtime.repository, document, command="before-the-fix")
+        view = inspect(stock)
+        head = view["saved_head_revision_id"]
+        assert view["saved"]
+        created = fork(stock, head, name="Calendar fork")
+        child = created["branch_id"]
+        nested = fork(stock, created["saved_head_revision_id"], name="Nested fork", branch=child)["branch_id"]
+    original = hashlib.sha256(source.read_bytes()).hexdigest()
+
+    branches = _plan_branches(source)
+    refused = _migrate(source, target, head)
+    staged = subprocess.run(invoke(
+        "stage-fork-inputs", source, target, "--run", "run", "--branch", child,
+        "--saved-head", branches[child]["saved_head_revision_id"],
+        "--source-content-hash", branches[child]["source_content_hash"],
+    ), text=True, capture_output=True, timeout=120)
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == original
+    for owner in ("branch", child, nested):
+        assert branches[owner]["incompatible_calendar_events"] == {PROBE_W58: [
+            "duration_overflows_run_calendar", "end_season_week_out_of_range", "season_week_out_of_range",
+            "start_season_week_out_of_range", "year_week_out_of_range"]}
+        assert "incompatible_saved_calendar_events" in branches[owner]["blockers"]
+        assert not branches[owner]["selected_branch_migration_candidate"]
+    for result in (refused, staged):
+        assert result.returncode and PROBE_W58 in result.stderr
+    assert not target.exists()
+
+    # The reviewed date repairs the ordinary Branch through a normal Save.
+    # A frozen fork keeps its own source and stays blocked.
+    with ApiServer(database_url=f"sqlite:///{source}") as stock:
+        _apply_and_save(stock.app.state.runtime.repository, document, command="review-w58",
+                        calendar_weeks={PROBE_W58: 51})
+        head = inspect(stock)["saved_head_revision_id"]
+    repaired = _plan_branches(source)
+    assert "incompatible_calendar_events" not in repaired["branch"]
+    assert repaired["branch"]["selected_branch_migration_candidate"]
+    assert "incompatible_calendar_events" in repaired[child]
+    migrated = _migrate(source, target, head)
+    assert migrated.returncode == 0 and target.exists(), migrated.stderr

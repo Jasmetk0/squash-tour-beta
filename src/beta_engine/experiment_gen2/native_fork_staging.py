@@ -399,6 +399,9 @@ def stage_stock_fork(source, target, *, run_id, branch_id, expected_head, expect
 
         def capture(report, records):
             entry = next((e for e in report["branches"] if e["branch_id"] == branch_id), None)
+            if entry is not None and entry.get("incompatible_calendar_events"):
+                raise ValueError("Fork staging found Saved Calendar events outside the Run calendar: "
+                                 + ", ".join(sorted(entry["incompatible_calendar_events"])))
             if (entry is None or entry["migration_format"] != "stock_native_fork_overlay"
                     or entry["blockers"] != ["stock_native_fork_adapter_required"]
                     or entry["draft_version"] != row[6]

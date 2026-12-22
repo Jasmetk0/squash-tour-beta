@@ -3,22 +3,19 @@
 from __future__ import annotations
 
 import hashlib
-import json
 from enum import Enum
 from typing import Any, Literal
 
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
+
+from beta_engine.domain.canonical_records import canonical_bytes
 
 TECHNICAL_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
 SHA256_HEX_PATTERN = r"^[0-9a-f]{64}$"
 
 
 def canonical_hash(value: Any) -> str:
-    return hashlib.sha256(
-        json.dumps(
-            value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
-        ).encode()
-    ).hexdigest()
+    return hashlib.sha256(canonical_bytes(value)).hexdigest()
 
 
 def entity_content_fingerprint(
@@ -255,6 +252,25 @@ class RunPackageState(BaseModel):
         return canonical_hash(self.model_dump(mode="json"))
 
 
+class CalendarDateReview(BaseModel):
+    """Run-side date proposal. The source Package remains byte-for-byte unchanged."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    original_week: int | None
+    original_end_week: int | None
+    original_year: int | None
+    original_year_week: int | None
+    target_weeks_per_year: int
+    target_offset: int
+    target_week: int | None
+    target_end_week: int | None
+    target_year: int | None = None
+    target_year_week: int | None = None
+    explicit: bool
+    dependencies: dict[str, Any] = Field(default_factory=dict)
+    blocker: str | None = None
+
+
 class PackagePreview(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     document: CanonicalPackageDocument
@@ -271,6 +287,9 @@ class PackagePreview(BaseModel):
     automatically_resolvable: tuple[str, ...]
     invalid: tuple[str, ...]
     conflicts: tuple[str, ...]
+    calendar_dates: dict[str, CalendarDateReview] = Field(
+        default_factory=dict, exclude_if=lambda dates: not dates,
+    )
 
     @property
     def preview_fingerprint(self) -> str:

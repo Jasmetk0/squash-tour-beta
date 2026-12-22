@@ -11,11 +11,28 @@ import sqlite3
 from beta_engine.domain.run_revisions import saved_viewer_branch_id
 from beta_engine.domain.run_packages import canonical_hash
 
+INCOMPATIBLE_CALENDAR = "incompatible_saved_calendar_events"
+
 
 def _state_schema(content, key):
     value = content.get(key)
     state = value.get("state") if isinstance(value, dict) else None
     return state.get("schema_version") if isinstance(state, dict) else None
+
+
+def saved_calendar_blockers(payload, *, run_id, branch_id):
+    """List owned Calendar events outside the Run clock; never repair or drop them."""
+    from beta_engine.domain.calendar.calendar_import_compatibility import saved_calendar_incompatibilities
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
+
+    state = load_saved_run_package_state(payload, run_id=run_id, branch_id=branch_id)
+    if state is None:
+        return {}
+    # A Saved root without explicit metadata keeps its original legacy W61 clock.
+    metadata = payload["run"].get("run_calendar")
+    clock = RunCalendar.from_metadata(metadata) if metadata is not None else RunCalendar.legacy_fax()
+    return {label: list(reasons) for label, reasons in saved_calendar_incompatibilities(state, clock).items()}
 
 
 def _fork_dependencies(revision, records, rows, manifests, visiting):
@@ -177,6 +194,7 @@ def inspect_snapshot(path, run_id, *, capture=None, capture_native_restore_branc
                 except ValueError:
                     blockers.append("missing_historical_viewer_binding")
                 content = revision.payload.get("content", {})
+                calendar_owner = revision
                 entry["checkpoint_schema_version"] = _state_schema(content, CP_KEY)
                 entry["tour_schema_version"] = _state_schema(content, TOUR_KEY)
                 if revision.payload_schema_version == SAVED_SCHEMA or KEY in content:
@@ -185,12 +203,24 @@ def inspect_snapshot(path, run_id, *, capture=None, capture_native_restore_branc
                     manifest, required = _fork_dependencies(revision, records, rows, manifests, set())
                     entry["stock_native_fork_dependencies"] = manifest
                     dependencies.update(required)
+                    # An overlay keeps its Packages in the bound stock source;
+                    # a nested fork reaches it through its parent overlays.
+                    while calendar_owner.revision_id in manifests:
+                        binding = manifests[calendar_owner.revision_id][0]["source_binding"]
+                        calendar_owner = records(binding["source"]["revision_id"])
                 elif (entry["checkpoint_schema_version"], entry["tour_schema_version"]) == (
                     "calendar_sporting_checkpoint.v13", "calendar_tour_authority.v5"
                 ):
                     entry["migration_format"] = "direct_native_v13"
                 else:
                     blockers.append("unsupported_saved_sporting_format")
+                incompatible = saved_calendar_blockers(
+                    calendar_owner.payload, run_id=run_id, branch_id=calendar_owner.branch_id)
+                if incompatible:
+                    # Present only for an affected Branch, so every clean plan
+                    # keeps its exact existing shape and fingerprint.
+                    entry["incompatible_calendar_events"] = incompatible
+                    blockers.append(INCOMPATIBLE_CALENDAR)
             entry["blockers"] = blockers
             # This is structural eligibility after authenticated repository reads,
             # not a successful Gen II semantic migration or a durable consent.

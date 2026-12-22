@@ -5,12 +5,14 @@ week is not a match collision. Neither personal priorities nor technical row ord
 can resolve a commitment or issue a sanction.
 """
 
+import hashlib
 from itertools import combinations
 from typing import Literal
 
 from pydantic import Field, FiniteFloat, model_validator
 
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.canonical_records import dumped_bytes
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 
@@ -111,7 +113,7 @@ class FrozenEntryPortfolio(FrozenInput):
 
     @property
     def fingerprint(self):
-        return canonical_hash(self.model_dump(mode="json"))
+        return hashlib.sha256(dumped_bytes(self)).hexdigest()
 
 
 class EntryPreference(FrozenInput):

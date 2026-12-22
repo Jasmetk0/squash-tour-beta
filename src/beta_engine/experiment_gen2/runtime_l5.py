@@ -63,7 +63,7 @@ from unittest import mock
 
 from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
-from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
+from beta_engine.domain.tournaments.inspection_inputs import TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
@@ -88,6 +88,8 @@ from beta_engine.experiment_gen2.ledger import (
     u_text,
 )
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc, with_paused_cyclic_gc
+from beta_engine.experiment_gen2.prepared_application import share_application
+from beta_engine.experiment_gen2.shared_field_sets import configured_field_sets
 from beta_engine.experiment_gen2.runtime_l2 import (
     TOUR_SEQS,
     TOUR_SUMMARY,
@@ -352,6 +354,11 @@ class L5Runtime(L2Runtime):
     """Gen II-L5 runtime (see module docstring)."""
 
     native_fax_reference = None
+    _native_writer = None
+    _terminal_digest_memo = None
+    _week_text = None
+    _entry_evidence = None  # see entry_evidence.py
+    _field_sets = None  # see shared_field_sets.py
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
@@ -400,6 +407,25 @@ class L5Runtime(L2Runtime):
                 self.recovery_saved_identity = (self.head_id, self.head_root)
         return self
 
+    def _terminal_digests(self):
+        """Opt-in digests of terminal results, reused only for equal current content."""
+        mode = os.environ.get("SQUASH_GEN2_TERMINAL_DIGEST_REUSE")
+        if mode not in {"1", "verify"}:
+            return None
+        memo = self._terminal_digest_memo
+        if mode == "verify" and getattr(self._native_writer, "model", None) is None:
+            raise RuntimeError("Requested verification requires the compiled model encoder")
+        if memo is None or memo.verify != (mode == "verify"):
+            memo = self._terminal_digest_memo = TerminalDigests(verify=mode == "verify")
+        return memo
+
+    def _ready_field_sets(self):
+        """Resolve the switch and prove the shared sets before anything is journaled."""
+        self._field_sets = configured_field_sets(self._field_sets)
+        if self._field_sets is not None:
+            self._field_sets.require_unchanged()
+        return self._field_sets
+
     def _discard_retained_terminal_projections(self):
         """A reloaded Saved head owns a new private terminal projection epoch.
 
@@ -408,6 +434,10 @@ class L5Runtime(L2Runtime):
         an identical object would be reachable; reopening must recompute them.
         Other existing memo families keep their original lifetime rules.
         """
+        self._prepared_application = self._week_text = self._entry_evidence = self._field_sets = None
+        memo = getattr(self, "_terminal_digest_memo", None)
+        if memo is not None:
+            memo.clear()
         if self._persist is None:
             return
         composite = self._persist[1].get("composite")
@@ -652,6 +682,7 @@ class L5Runtime(L2Runtime):
 
         cls = GlobalCompetitionCheckpoint
         root = self._strict(self.store.get_blob(manifest["root_cp"]), cls.model_fields["competition_root"].annotation)
+        field_sets = self._ready_field_sets()
         events = []
         for digest, raw in self.store.iter_utf8_bytes(part["window"]):
             text = raw.decode()
@@ -661,6 +692,8 @@ class L5Runtime(L2Runtime):
             # pause at each event so long loads service its collection budget.
             with paused_cyclic_gc():
                 event = history_lookup.decode_checkpoint_event(text, _event_model)
+                if field_sets is not None:
+                    field_sets.share(event)
             self._remember(event, digest)
             events.append(event)
             # A later budgeted collection need not walk this event again.
@@ -734,7 +767,9 @@ class L5Runtime(L2Runtime):
                 self.sink.put_blob(known[2], known[1])
                 self._digests[id(obj)] = (obj, known[1], None)
             return known[1]
-        text = self._canonical_text(obj)
+        text = self._take_week_text(obj)
+        if text is None:
+            text = self._canonical_text(obj)
         digest = digest_text(text)
         if put:
             self.sink.put_blob(text, digest)
@@ -804,9 +839,31 @@ class L5Runtime(L2Runtime):
         text = self._canonical_text(event)
         if self._slot_encoding is not None:
             self._slot_encoding.note_checkpoint(event, text)
+        elif (type(event) is CalendarNativeSportingWeek and self._persist is not None
+              and os.environ.get("SQUASH_GEN2_WEEK_TEXT_REUSE") == "1"):
+            self._week_text = (event, text)
         return text
 
+    def _take_week_text(self, obj):
+        """Stage the very text whose bytes already entered the checkpoint fingerprint.
+
+        A transition encoded its new sporting week inside the step and then
+        dumped it again, without the step's record memo, to stage the blob.
+        Only the last encoded week is held, for the same object, and it is
+        consumed once. ``_accept`` still encodes the accepted week afresh and
+        rejects the step when its fingerprint differs from these bytes.
+        """
+        held, self._week_text = self._week_text, None
+        if held is None or held[0] is obj:
+            return None if held is None else held[1]
+        self._week_text = held
+        return None
+
     def _canonical_text(self, obj):
+        encode = getattr(self._native_writer, "model", None)
+        encoded = encode(obj) if encode is not None else None
+        if encoded is not None:
+            return encoded.decode("utf-8")
         if self._slot_encoding is not None:
             text = self._slot_encoding.compose(self, obj)
             if text is not None:
@@ -1270,7 +1327,7 @@ class L5Runtime(L2Runtime):
         if (is_adoption(command) or is_promotion(command) or native_auto_entry.is_auto(command)
                 or native_entry_portfolio.is_portfolio(command)):
             self._check_head()
-            return self._general_service(command)._prepare_from_context(
+            return share_application(self, self._general_service(command), command)._prepare_from_context(
                 None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
                 _validate_planned=self._validate_tour,
             )
@@ -1412,7 +1469,8 @@ class L5Runtime(L2Runtime):
             # Publication or explicit confirmation verifies the complete
             # canonical tournament and derives ranking awards from its matches.
             # Reuse only guarded match digests within this Preview.
-            with inspection_inputs(match_guard_budget=64 * 1024 * 1024):
+            with inspection_inputs(match_guard_budget=64 * 1024 * 1024,
+                                   terminal_digests=self._terminal_digests()):
                 return super().preview(command)
         return super().preview(command)
 
@@ -1425,6 +1483,7 @@ class L5Runtime(L2Runtime):
             self._require_reference_transition(CalendarTourCommit.model_validate(request_json).command)
         if journal:
             self._reject_unverified_draft_writes()
+        self._ready_field_sets()
         if isinstance(request_json, dict) and request_json.get("schema_version") == "native_edition_draft_commit.v1":
             from beta_engine.experiment_gen2.edition_drafts import DraftCommit, execute
 
@@ -1455,8 +1514,10 @@ class L5Runtime(L2Runtime):
             action = request_json.command.action
         # Week/Season publication and explicit confirmation also verify and
         # hash terminal results. Each Execute owns a fresh scope;
-        # no match hash from Preview or another command is trusted here.
-        inputs = (inspection_inputs(match_guard_budget=64 * 1024 * 1024)
+        # no match hash from Preview or another command is trusted here. The
+        # opt-in terminal memo only answers for equal, freshly hashed content.
+        inputs = (inspection_inputs(match_guard_budget=64 * 1024 * 1024,
+                                    terminal_digests=self._terminal_digests())
                   if action in ("next-slot", "next-match", "transition", "season-transition", "confirm-result")
                   else contextlib.nullcontext())
         with _STEP_LOCK, inputs:
@@ -1469,11 +1530,14 @@ class L5Runtime(L2Runtime):
                     self._release_slot_encoding(current)
 
     def _release_slot_encoding(self, encoding):
-        # A failed journal never installed the staged text into the window.
+        # Keep a verified partial slot only while it owns the live tail.
+        # A rejected Execute never installed its successor there.
         key = id(encoding.checkpoint_event)
         staged = self._digests.get(key)
         if staged is not None and staged[2] is not None:
-            self._digests.pop(key)
+            events = self.windows["cp.events"].objs
+            if not events or events[-1] is not encoding.checkpoint_event:
+                self._digests.pop(key)
         encoding.clear()
 
     def _verify_slot_encoding(self, event):
@@ -1481,7 +1545,7 @@ class L5Runtime(L2Runtime):
         if encoding is None or encoding.checkpoint_event is not event:
             raise G2IntegrityError("Slot identity changed after checkpoint calculation")
         # Stage the normal ledger encoding early, while the journal is untouched.
-        # _sync_lists consumes this exact digest and text through digest_of(put=True).
+        # The live window, closure and Save all use this exact digest and text.
         if self.digest_of(event) != encoding.checkpoint_digest:
             raise G2IntegrityError("Slot content changed after checkpoint calculation")
 
@@ -1490,6 +1554,9 @@ class L5Runtime(L2Runtime):
 
         self._slot_encoding = SlotEncoding(self, self.store.serial_encoding_stats, source=slot)
         reuse = self.reuse_result_bytes and command.action == "next-slot" and not slot.accepted
+        # A complete direct encoding costs no more than one guard comparison.
+        if getattr(self._native_writer, "model", None) is not None:
+            reuse = False
         observer = self._slot_encoding.capture if reuse else None
         return super()._apply_slot(command, preview, slot, observe_match=observer)
 
@@ -1524,13 +1591,16 @@ class L5Runtime(L2Runtime):
         if captured.get("health"):
             change[HEALTH_KEY] = {"states": tuple(captured["health"])}
         if command.action not in {"next-slot", "next-match"}:
+            # _accept marks these values as seen. The journal can still refuse the
+            # step, and its repetition must find the same change again.
+            seen = captured["mirror"] = {}
             for name, value in self._mirror_memo.capture(self.mirror).items():
                 if self._mirror_seen.get(name) is value:
                     continue  # the same rows as at the last capture: nothing to encode or compare
                 text = u_text(value)
                 if self.comp_texts.get(name) != text:
                     change[name] = {"text": text}
-                self._mirror_seen[name] = value
+                seen[name] = value
         return change
 
     def _accept(self, tour, captured, change):
@@ -1541,10 +1611,14 @@ class L5Runtime(L2Runtime):
         week_before = self.cp.week.ordinal
         if CP_KEY in change:
             self.cp = change[CP_KEY]["model"]
+            if self._field_sets is not None:
+                # Earlier events were shared when they were decoded or accepted.
+                self._field_sets.share(self.cp.events[-1])
         for name, value in change.items():
             if "text" in value:
                 self.comp_texts[name] = value["text"]
                 self.payload["content"][name] = json.loads(value["text"])
+        self._mirror_seen.update(captured.get("mirror", {}))
         with self._timed("validate"), self._step_scope():
             tour = self._validate_tour(tour)
             self._validated = _tour_elements(tour)
@@ -1581,7 +1655,16 @@ class L5Runtime(L2Runtime):
 
     def _set_window(self, seq_name, objs):
         window = self.windows[seq_name]
-        window.objs, window.digests = list(objs), [self.digest_of(o, put=True) for o in objs]
+        # Next Match replaces the incomplete tail of cp.events. Keep its bytes
+        # in the identity cache until _physical (Save/replay) or _close stages
+        # them. _prune_digests releases replaced tails without deleting any
+        # shared sink entry. Receipts and all other sequences stage normally.
+        defer = None
+        if seq_name == "cp.events" and self._slot_encoding is not None:
+            event = self._slot_encoding.checkpoint_event
+            if event is not None and event.remaining:
+                defer = event
+        window.objs, window.digests = list(objs), [self.digest_of(o, put=o is not defer) for o in objs]
 
     def _prune_scope(self):
         """L2 pruning plus the production memos that L2 leaves bounded but large.
@@ -2123,16 +2206,12 @@ class L5Runtime(L2Runtime):
         return history_lookup.locate(self, seq_name, key)
 
     def history_receipt(self, command_id):
+        return L5Runtime.history_receipt_row(self, command_id)[1]
+
+    def history_receipt_row(self, command_id):
         from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
 
-        segment = self._segment_element("tour.receipts", "cmd:" + command_id)
-        if segment is None:
-            return None
-        for digest in segment["elements"]:
-            receipt = CalendarTourReceipt.model_validate_json(history_lookup.read(self.sink, digest))
-            if receipt.command_id == command_id:
-                return receipt
-        return None
+        return history_lookup.receipt_row(self, command_id, CalendarTourReceipt)
 
     def history_edition(self, edition_id):
         from beta_engine.domain.tournaments.calendar_tour import (

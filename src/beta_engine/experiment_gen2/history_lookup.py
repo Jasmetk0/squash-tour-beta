@@ -2,6 +2,7 @@
 
 import contextlib
 import json
+from contextlib import contextmanager
 from itertools import islice
 
 from beta_engine.experiment_gen2.l5store import digest_text
@@ -74,6 +75,26 @@ def locate(rt, name, key):
         if found is not None:
             return found
     raise G2IntegrityError("Closed key has no matching segment")
+
+
+def receipt_row(rt, command_id, model):
+    """``(row digest, receipt)`` of one archived command, or ``(None, None)``."""
+    segment = rt._segment_element("tour.receipts", "cmd:" + command_id)
+    for digest in segment["elements"] if segment is not None else ():
+        receipt = model.model_validate_json(read(rt.sink, digest))
+        if receipt.command_id == command_id:
+            return digest, receipt
+    return None, None
+
+
+def reread_receipt(rt, command_id, row_digest):
+    """Authenticate the rows ``receipt_row`` would read again, without decoding them."""
+    segment = rt._segment_element("tour.receipts", "cmd:" + command_id)
+    for digest in segment["elements"] if segment is not None else ():
+        read(rt.sink, digest)
+        if digest == row_digest:
+            return True
+    return False
 
 
 def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, record_name):
@@ -221,8 +242,28 @@ def _position(rt):
             bool(rt.pending), bool(rt.sink.pending))
 
 
+@contextmanager
+def _own_memos():
+    """End the memos of a decode inside a command together with that decode.
+
+    The memos of the enclosing step would keep every value validated here, so
+    a command that reads many archived events held all of them until its end.
+    """
+    from beta_engine.domain.replay_scope import active_memo
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        global_replay_projection_scope,
+    )
+
+    if active_memo() is None:
+        yield
+        return
+    with global_replay_projection_scope(fresh=True):
+        yield
+
+
 def _accepted(rt, text, select_model):
-    event = decode_event(text, select_model)
+    with _own_memos():
+        event = decode_event(text, select_model)
     owned(rt, getattr(event, "advance", event))
     return getattr(event, "accepted", ()) or ()
 

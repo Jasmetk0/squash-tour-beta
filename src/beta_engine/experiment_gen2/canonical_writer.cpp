@@ -10,6 +10,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include "shared_field_sets.hpp"
 
 namespace {
 using gen2_json::Layout;
@@ -372,6 +373,7 @@ PyMethodDef methods[] = {
     {"encode_model", reinterpret_cast<PyCFunction>(reinterpret_cast<void (*)()>(encode_model)), METH_FASTCALL,
      "Canonical bytes of an exact planned model, or None for the ordinary serializer."},
     {"encode", encode, METH_O, "Canonical bytes, or None for the ordinary serializer."},
+    {"share_field_sets", gen2_fields::share_field_sets, METH_VARARGS, "Share equal field name sets of models."},
     {nullptr, nullptr, 0, nullptr}
 };
 PyModuleDef module = {PyModuleDef_HEAD_INIT, "_g2_canonical", nullptr, -1, methods};

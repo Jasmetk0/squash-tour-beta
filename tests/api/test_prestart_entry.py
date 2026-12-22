@@ -345,6 +345,7 @@ def _opening_fixture():
         event_id = f"FAX-ACCEPT-WT-{index:03d}"
         payload = template["payload"] | {
             "event_id": event_id,
+            "week": week,
             "season_week": week,
             "start_season_week": week,
             "end_season_week": week,

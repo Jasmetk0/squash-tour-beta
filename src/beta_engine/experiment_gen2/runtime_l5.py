@@ -819,6 +819,10 @@ class L5Runtime(L2Runtime):
         return None
 
     def _canonical_text(self, obj):
+        encode = getattr(self._native_writer, "model", None)
+        encoded = encode(obj) if encode is not None else None
+        if encoded is not None:
+            return encoded.decode("utf-8")
         if self._slot_encoding is not None:
             text = self._slot_encoding.compose(self, obj)
             if text is not None:
@@ -1505,6 +1509,9 @@ class L5Runtime(L2Runtime):
 
         self._slot_encoding = SlotEncoding(self, self.store.serial_encoding_stats, source=slot)
         reuse = self.reuse_result_bytes and command.action == "next-slot" and not slot.accepted
+        # A complete direct encoding costs no more than one guard comparison.
+        if getattr(self._native_writer, "model", None) is not None:
+            reuse = False
         observer = self._slot_encoding.capture if reuse else None
         return super()._apply_slot(command, preview, slot, observe_match=observer)
 

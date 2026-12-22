@@ -4,6 +4,11 @@ from types import SimpleNamespace
 import pytest
 from pydantic import BaseModel
 
+from beta_engine.domain.canonical_records import (
+    canonical_bytes,
+    dumped_bytes,
+    scoped_writer,
+)
 from beta_engine.domain.players import calendar_continuation_match
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments import inspection_inputs as inputs
@@ -41,6 +46,22 @@ def schema(monkeypatch):
     monkeypatch.setattr(native_canonical_knockout, "NativeCanonicalTournamentResult", Event)
 
 
+def direct(model):
+    """The writer protocol of the compiled model encoder, computed the ordinary way."""
+    return canonical_bytes(model.model_dump(mode="json"))
+
+
+@pytest.fixture(autouse=True)
+def encoder():
+    def writer(_value):
+        return None
+
+    writer.model = direct
+    token = scoped_writer.set(writer)
+    yield writer
+    scoped_writer.reset(token)
+
+
 def digest(memo, model, *, budget=None):
     with inputs.inspection_inputs(match_guard_budget=budget, terminal_digests=memo):
         value = inputs.tournament_digest(model)
@@ -54,15 +75,15 @@ def test_equal_content_is_reused_across_scopes_without_retaining_models(verify, 
     expected = (full(first), [full(r) for r in first.matches])
     assert digest(memo, first) == expected
     encodings = []
-    original = inputs._hash_matches
-    monkeypatch.setattr(inputs, "_hash_matches",
+    original = inputs._digest_matches
+    monkeypatch.setattr(inputs, "_digest_matches",
                         lambda *a, **k: encodings.append(1) or original(*a, **k))
     # A separately decoded but equal value is the same content.
     assert digest(memo, first.model_copy(deep=True)) == expected
     assert (memo.hits, memo.misses, len(encodings)) == (1, 1, int(verify))
     for key, (value, rows) in memo._entries.items():
         assert type(key) is bytes and type(value) is str
-        assert all(type(guard) is bytes and type(d) is str for guard, d in rows)
+        assert all(type(guard) is bytes and len(guard) == 32 for guard in rows)
 
 
 @pytest.mark.parametrize("change", [
@@ -138,6 +159,46 @@ def test_retention_is_bounded_and_failed_encoding_is_not_remembered():
     with inputs.inspection_inputs(terminal_digests=memo), pytest.raises(AttributeError):
         inputs.tournament_digest(invalid)
     assert not len(memo)
+
+
+class Score(BaseModel, frozen=True):
+    points: list[float | None]
+
+
+def test_values_that_json_text_merges_still_miss(monkeypatch):
+    # to_json writes None, NaN and infinities inside a model as the same null.
+    monkeypatch.setattr(calendar_continuation_match, "CalendarContinuationMatch", Score)
+    memo = inputs.TerminalDigests()
+    values = [None, float("nan"), float("inf"), float("-inf")]
+    seen = {digest(memo, Event.model_construct(owner="x", seeds=[], matches=(Score.model_construct(points=[v]),)))[0]
+            for v in values}
+    assert len(seen) == 4 and memo.hits == 0
+
+
+@pytest.mark.parametrize("missing", ["writer", "model", "declined"])
+def test_without_the_direct_encoder_digests_are_the_same(missing, encoder):
+    value = event(row(11), row(9))
+    expected = (full(value), [full(r) for r in value.matches])
+    if missing == "declined":
+        encoder.model = lambda _: None
+    else:
+        scoped_writer.set(None if missing == "writer" else lambda _: None)
+    memo = inputs.TerminalDigests()
+    assert digest(memo, value) == expected
+    assert dumped_bytes(value) == direct(value)
+    # Remembering needs guards that are cheaper than the encoding itself.
+    assert len(memo) == int(missing == "declined")
+
+
+def test_guard_stays_comparable_when_the_encoder_leaves_the_scope():
+    value = event(row(11))
+    with inputs.inspection_inputs():
+        inputs.tournament_digest(value)
+        scoped_writer.set(None)
+        assert inputs.match_digest(value.matches[0]) == full(value.matches[0])
+        value.matches[0].points["Hráč"].append(1.0)
+        with pytest.raises(ValueError, match="Match changed"):
+            inputs.match_digest(value.matches[0])
 
 
 def test_other_schemas_keep_the_original_path():

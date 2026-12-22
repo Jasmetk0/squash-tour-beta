@@ -76,6 +76,22 @@ def canonical_bytes(value) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
 
+def model_writer():
+    """The active writer's exact encoder of complete models, or None.
+
+    ``encoder(model)`` returns ``canonical_bytes(model.model_dump(mode="json"))``
+    of the value as it is now, or None where the ordinary dump is needed.
+    """
+    return getattr(scoped_writer.get(), "model", None)
+
+
+def dumped_bytes(value) -> bytes:
+    """``canonical_bytes(value.model_dump(mode="json"))`` without the dump when possible."""
+    encode = model_writer()
+    data = encode(value) if encode is not None else None
+    return canonical_bytes(value.model_dump(mode="json")) if data is None else data
+
+
 _VALUE_TYPES: tuple = ()
 
 

@@ -11,12 +11,14 @@ from pydantic_core import to_json
 from beta_engine.domain.canonical_records import (
     _no_custom_serialization,
     canonical_bytes,
+    dumped_bytes,
+    model_writer,
 )
 
 _inputs = ContextVar("closed_inspection_inputs", default=None)
 
 
-_HASHED_GUARD_BYTES = hashlib.sha256().digest_size
+_GUARD_BYTES = hashlib.sha256().digest_size
 
 
 class TerminalDigests:
@@ -29,8 +31,7 @@ class TerminalDigests:
     every use snapshots the whole event again and compares the SHA-256 of
     everything except the matches and of each match, in order. Any nested
     mutation, reorder, addition or removal misses and takes the ordinary full
-    encoding. JSON-mode text is injective on the dumped values (see
-    ``canonical_records``), so equal content has equal canonical bytes.
+    encoding. Both are digests of the exact canonical bytes.
 
     It is not a validation proof: all terminal, feeder, authority and award
     checks still run. Only fixed-size digests are retained, for a bounded
@@ -50,36 +51,17 @@ class TerminalDigests:
         self._entries.clear()
 
     @staticmethod
-    def accepts(event):
-        """Only the exact production result with ordinary generated serializers."""
-        from beta_engine.domain.players.calendar_continuation_match import (
-            CalendarContinuationMatch,
-        )
-        from beta_engine.domain.tournaments.native_canonical_knockout import (
-            NativeCanonicalTournamentResult,
-        )
-
-        return (
-            type(event) is NativeCanonicalTournamentResult
-            and _no_custom_serialization(NativeCanonicalTournamentResult)
-            and not CalendarContinuationMatch.model_config.get("serialize_by_alias")
-            and _no_custom_serialization(CalendarContinuationMatch)
-            and type(event.matches) is tuple
-            and all(type(row) is CalendarContinuationMatch for row in event.matches)
-        )
-
-    @staticmethod
     def key(data):
         return hashlib.sha256(canonical_bytes(data)).digest()
 
     def find(self, key, matches):
-        """``(event digest, per-match (guard, digest))`` for equal content, or None."""
+        """``(event digest, digest of each match)`` for equal content, or None."""
         known = self._entries.get(key)
         if known is None or len(known[1]) != len(matches):
             self.misses += 1
             return None
-        for row, (guard, _) in zip(matches, known[1]):
-            if _hashed_snapshot(row) != guard:
+        for row, guard in zip(matches, known[1]):
+            if _canonical_guard(row) != guard:
                 self.misses += 1
                 return None
         self._entries.move_to_end(key)
@@ -117,8 +99,32 @@ def _snapshot(value):
     return canonical_bytes(value.model_dump(mode="json"))
 
 
-def _hashed_snapshot(value):
-    return hashlib.sha256(_snapshot(value)).digest()
+def _plain_result(event):
+    """Only the exact production result with ordinary generated serializers."""
+    from beta_engine.domain.players.calendar_continuation_match import (
+        CalendarContinuationMatch,
+    )
+    from beta_engine.domain.tournaments.native_canonical_knockout import (
+        NativeCanonicalTournamentResult,
+    )
+
+    return (
+        type(event) is NativeCanonicalTournamentResult
+        and _no_custom_serialization(NativeCanonicalTournamentResult)
+        and not CalendarContinuationMatch.model_config.get("serialize_by_alias")
+        and _no_custom_serialization(CalendarContinuationMatch)
+        and type(event.matches) is tuple
+        and all(type(row) is CalendarContinuationMatch for row in event.matches)
+    )
+
+
+def _canonical_guard(value):
+    """The digest of the complete current canonical value guards itself.
+
+    Unlike ``to_json`` text it also separates NaN, infinities and None inside
+    models. Without the compiled model encoder this is the ordinary full dump.
+    """
+    return hashlib.sha256(dumped_bytes(value)).digest()
 
 
 def _current():
@@ -248,12 +254,8 @@ def group_tournament_digest(event):
     return _stream_event(event, write)
 
 
-def _hash_matches(digest, records, remaining, hashed=None):
-    """Stream canonical array bytes. Keep exact mutation guards for the award builder.
-
-    With ``hashed`` (a list) every guard is the SHA-256 of the same snapshot
-    bytes, collected for all rows, so large draws keep all their guards.
-    """
+def _hash_matches(digest, records, remaining):
+    """Stream canonical array bytes. Keep exact mutation guards for the award builder."""
     verified = {}
     for index, row in enumerate(records):
         if index:
@@ -262,10 +264,7 @@ def _hash_matches(digest, records, remaining, hashed=None):
         raw = canonical_bytes(data)
         digest.update(raw)
         # A miss leaves the award builder's ordinary full fingerprint path.
-        if hashed is not None:
-            guard = hashlib.sha256(_dump_guard(row, data)).digest()
-            hashed.append((guard, hashlib.sha256(raw).hexdigest()))
-        elif remaining is None or remaining > 0:
+        if remaining is None or remaining > 0:
             guard = _dump_guard(row, data)
             if remaining is not None:
                 if len(guard) > remaining:
@@ -273,6 +272,18 @@ def _hash_matches(digest, records, remaining, hashed=None):
                 remaining -= len(guard)
             verified[id(row)] = (row, guard, hashlib.sha256(raw).hexdigest())
     return verified, remaining
+
+
+def _digest_matches(digest, records):
+    """Stream the same array bytes and return the digest of every row."""
+    rows = []
+    for index, row in enumerate(records):
+        if index:
+            digest.update(b",")
+        raw = dumped_bytes(row)
+        digest.update(raw)
+        rows.append(hashlib.sha256(raw).digest())
+    return tuple(rows)
 
 
 def tournament_digest(event):
@@ -285,9 +296,8 @@ def tournament_digest(event):
     cache = _current()
     if cache is None:
         return None
-    memo = cache.get("terminal_digests")
-    if memo is not None and memo.accepts(event):
-        return _terminal_digest(event, cache, memo)
+    if model_writer() is not None and _plain_result(event):
+        return _exact_tournament_digest(event, cache)
     remaining = cache.get("remaining")
     verified = {}
 
@@ -297,39 +307,41 @@ def tournament_digest(event):
 
     result = _stream_event(event, write)
     cache.setdefault("matches", {}).update(verified)
-    cache.get("hashed_guards", set()).difference_update(verified)
+    cache.get("exact_guards", set()).difference_update(verified)
     if remaining is not None:
         cache["remaining"] = remaining
     return result
 
 
-def _terminal_digest(event, cache, memo):
-    """``tournament_digest`` with whole-content reuse across commands."""
+def _exact_tournament_digest(event, cache):
+    """``tournament_digest`` with 32-byte guards and optional reuse across commands."""
+    memo = cache.get("terminal_digests")
     data = event.model_dump(mode="json", exclude={"matches"})
-    key = memo.key(data)
-    known = memo.find(key, event.matches)
+    known = None
+    if memo is not None:
+        key = memo.key(data)
+        known = memo.find(key, event.matches)
     if known is None or memo.verify:
-        rows = []
-        result = _stream_event(
-            event, lambda digest: _hash_matches(digest, event.matches, None, rows), data=data)
-        rows = tuple(rows)
+        rows = ()
+
+        def write(digest):
+            nonlocal rows
+            rows = _digest_matches(digest, event.matches)
+
+        result = _stream_event(event, write, data=data)
         if known is not None and known != (result, rows):
             raise ValueError("Remembered terminal digest differs from its complete encoding")
-        memo.remember(key, result, rows)
+        if memo is not None:
+            memo.remember(key, result, rows)
     else:
         result, rows = known
     remaining = cache.get("remaining")
-    verified = {}
-    for row, (guard, digest) in zip(event.matches, rows):
-        if remaining is not None:
-            if _HASHED_GUARD_BYTES > remaining:
-                break
-            remaining -= _HASHED_GUARD_BYTES
-        verified[id(row)] = (row, guard, digest)
-    cache.setdefault("matches", {}).update(verified)
-    cache.setdefault("hashed_guards", set()).update(verified)
     if remaining is not None:
-        cache["remaining"] = remaining
+        rows = rows[:remaining // _GUARD_BYTES]
+        cache["remaining"] = remaining - _GUARD_BYTES * len(rows)
+    verified = {id(row): (row, guard, guard.hex()) for row, guard in zip(event.matches, rows)}
+    cache.setdefault("matches", {}).update(verified)
+    cache.setdefault("exact_guards", set()).update(verified)
     return result
 
 
@@ -358,7 +370,7 @@ def match_digest(record):
     hit = cache.get("matches", {}).get(id(record))
     if hit is None or hit[0] is not record:
         return None
-    snapshot = _hashed_snapshot if id(record) in cache.get("hashed_guards", ()) else _snapshot
+    snapshot = _canonical_guard if id(record) in cache.get("exact_guards", ()) else _snapshot
     if snapshot(record) != hit[1]:
         raise ValueError("Match changed during tournament verification")
     return hit[2]

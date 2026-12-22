@@ -6,42 +6,30 @@ on:
 permissions:
   contents: read
 jobs:
-  quota:
+  audit-regressions:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       PYTHONPATH: 'src:.'
       BETA_ENGINE_MATCH_WORKERS: '0'
-      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 0
-          ref: 96019913279837f20fbac08a4e53a9d552b4ba9a
+          ref: 39e295bcafe086428c454c7d47fb645d4a054050
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          python-version: '3.12.10'
-      - name: Pin both code versions and dependencies
+          python-version: '3.11.16'
+      - name: Recheck the thirteen tests from audit appendix A and adjacent controls
         run: |
-          test "$(git rev-parse HEAD)" = 96019913279837f20fbac08a4e53a9d552b4ba9a
-          git worktree add --detach "$RUNNER_TEMP/base" f932444adb0aa80e31c272b871f0e6847b1c1861
-          git diff --check f932444adb0aa80e31c272b871f0e6847b1c1861 HEAD
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
-          python -m pip check
-      - name: Baseline must expose the masking failure under SQLite page pressure
-        run: |
-          cp tests/api/test_gen2_refused_step_write.py "$RUNNER_TEMP/base/tests/api/"
-          cd "$RUNNER_TEMP/base"
-          if python -m pytest -q -o addopts= --disable-warnings --tb=short tests/api/test_gen2_refused_step_write.py > "$RUNNER_TEMP/control.log" 2>&1; then
-            echo "Baseline did not reproduce"
-            exit 1
-          fi
-          tail -32 "$RUNNER_TEMP/control.log"
-          grep -F 'cannot rollback - no transaction is active' "$RUNNER_TEMP/control.log"
-      - name: Correct SQLite error, exact Saved roots for retry and changed entrants
-        if: ${{ !cancelled() }}
-        run: |
-          python -I tools/build_gen2_canonical.py
-          python -I tools/build_gen2_canonical.py --check
-          SQUASH_GEN2_CPP_CANONICAL=verify python -m pytest -q -o addopts= --disable-warnings --tb=short -rA tests/api/test_gen2_refused_step_write.py
+          python -m pytest -o addopts= --disable-warnings --tb=short -vrA tests/application/test_app_bootstrap.py \
+            tests/application/test_authoritative_simulation_stabilization.py::test_terminal_walkover_closes_canonical_tournament_with_stage_points \
+            tests/application/test_authoritative_slot_matches.py::test_multi_event_authority_is_canonical_across_registry_insertion_order \
+            tests/application/test_authoritative_slot_matches.py::test_multi_event_chronology_blocker_has_no_authoritative_mutation \
+            tests/application/test_authoritative_slot_matches.py::test_post_cutoff_walkover_commits_group_without_sporting_effects \
+            tests/application/test_authoritative_slot_matches.py::test_retry_conflict_exactly_once_branch_isolation_and_faults \
+            tests/application/test_authoritative_slot_matches.py::test_same_adopted_event_is_branch_safe_and_legacy_registry_is_read_only \
+            tests/application/test_authoritative_slot_matches.py::test_two_real_owned_branches_keep_independent_slot_histories \
+            tests/infrastructure/test_ranking_revision_install.py \
+            tests/api/test_gen2_native_validation.py

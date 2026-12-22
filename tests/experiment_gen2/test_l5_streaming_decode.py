@@ -217,7 +217,7 @@ def test_loading_heap_respects_the_disabled_freeze(clean_heap, monkeypatch):
     assert gc.get_freeze_count() == 0
 
 
-@pytest.mark.parametrize("scope, kept", [(inspection_inputs, 15), (saved_load_inputs, 60)])
+@pytest.mark.parametrize("scope, kept", [(inspection_inputs, 15), (saved_load_inputs, 124)])
 def test_draw_plans_are_reused_up_to_the_scope_limit(scope, kept):
     class Row(BaseModel):
         value: int
@@ -231,9 +231,9 @@ def test_draw_plans_are_reused_up_to_the_scope_limit(scope, kept):
     binding = Row(value=0)
     with scope():
         for _ in range(2):
-            for value in range(70):
+            for value in range(140):
                 assert verified_plan(binding, Row(value=value), build).value == -value
-    assert built == [*range(70), *range(kept, 70)]
+    assert built == [*range(140), *range(kept, 140)]
 
 
 def test_changed_draw_plan_is_rebuilt_within_a_load():

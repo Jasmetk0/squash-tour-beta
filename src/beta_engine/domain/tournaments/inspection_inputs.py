@@ -43,7 +43,7 @@ def _current():
 
 
 @contextmanager
-def saved_load_inputs(*, draws=64):
+def saved_load_inputs(*, draws=128):
     """The same reuse for one Saved load, which meets every Draw of its window.
 
     Keeps up to ``draws`` distinct Draw plans and feeder sources, no Match guards.

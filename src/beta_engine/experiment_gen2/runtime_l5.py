@@ -450,7 +450,10 @@ class L5Runtime(L2Runtime):
 
         # Every slot of an Edition embeds the same signed Draw. Rebuild its plan
         # once per distinct complete content, within this load only.
-        with _loading_heap(borrowed=self.borrows_heap), saved_load_inputs():
+        # Archived Finals sources are strict event reads too, so the encoder is
+        # scoped to the complete cold verification.
+        with (_loading_heap(borrowed=self.borrows_heap), saved_load_inputs(),
+              active_writer(self._native_writer)):
             self._decode_head(rid, root, header, expected_head=expected_head,
                               fax_frame_inspection=fax_frame_inspection)
 
@@ -528,10 +531,7 @@ class L5Runtime(L2Runtime):
         # Authenticate and parse each window in bounded batches rather than
         # holding all inflated JSON alongside the reconstructed models.
         self.windows = {}
-        # Use the same scoped encoder as closed history for strict event
-        # hash checks. All models and validators still run on both loads.
-        with active_writer(self._native_writer):
-            cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"])
+        cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"])
         state = self._decode_tour(manifests[TOUR_KEY], {f: windows[f"tour.{f}"] for f in TOUR_SEQS})
         life, life_docs = self._decode_list(windows["lifecycle.states"], "lifecycle.states")
         health, health_docs = self._decode_list(windows["health.states"], "health.states")

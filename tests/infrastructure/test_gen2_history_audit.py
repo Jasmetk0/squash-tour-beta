@@ -24,7 +24,6 @@ from beta_engine.experiment_gen2.runtime_l5 import _Sink, acc_fold
 from tests.domain.test_calendar_prospect_admission_bundle import health_for
 from tests.domain.test_calendar_prospect_birth_event import birth_row, lifecycle, source, week
 
-pytestmark = pytest.mark.pr_critical
 WEEKS = 5
 
 
@@ -57,7 +56,9 @@ def rechain(states, start):
             states[i]["predecessor_fingerprint"] = hashlib.sha256(text(states[i - 1]).encode()).hexdigest()
 
 
-@pytest.fixture(params=["python", "native"])
+# The required critical shards have no compiled writer and allow no skip. The
+# native variant runs in the Gen II platform workflow, which builds it.
+@pytest.fixture(params=[pytest.param("python", marks=pytest.mark.pr_critical), "native"])
 def audited(request, tmp_path, monkeypatch):
     writer = None
     if request.param == "native":

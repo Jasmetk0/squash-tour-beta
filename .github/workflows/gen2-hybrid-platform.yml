@@ -14,6 +14,7 @@ on:
       - 'src/beta_engine/experiment_gen2/native_target.py'
       - 'src/beta_engine/experiment_gen2/l5hash.py'
       - 'src/beta_engine/experiment_gen2/internal.py'
+      - 'src/beta_engine/experiment_gen2/k27.py'
       - 'src/beta_engine/experiment_gen2/runtime_l5.py'
       - 'src/beta_engine/domain/canonical_records.py'
       - 'src/beta_engine/domain/matches/content_hash.py'
@@ -21,6 +22,7 @@ on:
       - 'tests/experiment_gen2/test_gen2_hybrid_handoff.py'
       - 'tests/experiment_gen2/test_gen2_native_encoding.py'
       - 'tests/experiment_gen2/test_gen2_model_encoding.py'
+      - 'tests/infrastructure/test_gen2_history_audit.py'
 permissions:
   contents: read
 concurrency:
@@ -81,7 +83,7 @@ jobs:
       - name: Compare native and Python objects
         run: |
           python -c "from beta_engine.experiment_gen2.native_encoding import _load; assert _load()(True) == b'true'"
-          python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_native_encoding.py tests/experiment_gen2/test_gen2_model_encoding.py
+          python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_native_encoding.py tests/experiment_gen2/test_gen2_model_encoding.py tests/infrastructure/test_gen2_history_audit.py
       - name: Verify writer changes across draft, Save, audit and damaged data
         run: python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_hybrid_handoff.py
       - name: Exercise internal HTTP migration, competing admin journals, Save, restart and full audit

@@ -6,30 +6,84 @@ on:
 permissions:
   contents: read
 jobs:
-  audit-regressions:
+  managed-upgrade:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 9
     env:
       PYTHONPATH: 'src:.'
       BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 6eba715b3f9d6c9bf5a15c39201dce00decd0c1e
+          fetch-depth: 0
+          ref: b88dab09e14c7d2a2fd0362f27ed0e99699d26ae
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          python-version: '3.11.16'
-      - name: Recheck the thirteen tests from audit appendix A and adjacent controls
+          python-version: '3.12.10'
+      - name: Pin both code versions and dependencies
         run: |
+          test "$(git rev-parse HEAD)" = b88dab09e14c7d2a2fd0362f27ed0e99699d26ae
+          git worktree add --detach "$RUNNER_TEMP/base" f932444adb0aa80e31c272b871f0e6847b1c1861
+          git diff --check f932444adb0aa80e31c272b871f0e6847b1c1861 HEAD
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
-          python -m pytest -o addopts= --disable-warnings --tb=short -vrA tests/application/test_app_bootstrap.py \
-            tests/application/test_authoritative_simulation_stabilization.py::test_terminal_walkover_closes_canonical_tournament_with_stage_points \
-            tests/application/test_authoritative_slot_matches.py::test_multi_event_authority_is_canonical_across_registry_insertion_order \
-            tests/application/test_authoritative_slot_matches.py::test_multi_event_chronology_blocker_has_no_authoritative_mutation \
-            tests/application/test_authoritative_slot_matches.py::test_post_cutoff_walkover_commits_group_without_sporting_effects \
-            tests/application/test_authoritative_slot_matches.py::test_retry_conflict_exactly_once_branch_isolation_and_faults \
-            tests/application/test_authoritative_slot_matches.py::test_same_adopted_event_is_branch_safe_and_legacy_registry_is_read_only \
-            tests/application/test_authoritative_slot_matches.py::test_two_real_owned_branches_keep_independent_slot_histories \
-            tests/infrastructure/test_ranking_revision_install.py \
-            tests/api/test_gen2_native_validation.py
+          python -m pip check
+      - name: Real managed v1 career, pending reservation, v2 creation and restart
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import os, sqlite3, json
+          from contextlib import closing
+          from tests.support.gen2_managed import call, create, route, serve_managed
+          from tests.api.test_gen2_managed_profiles import _operate, _save
+          from beta_engine.experiment_gen2.managed_registry import ManagedRegistry
+          out = Path(os.environ["RUNNER_TEMP"])
+          home = out / "managed-upgrade"
+          key = "synthetic-w52-w4-v1"
+          base = "/admin/gen2/runs"
+          initial = {"display_name":"Old unfinished","profile_id":key}
+          os.environ["PYTHONPATH"] = str(out / "base/src")
+          with serve_managed(home) as (client, _, __):
+              old = create(client, "Old managed", key, "original-v1")
+              url = route(old,"calendar-tour")
+              _operate(client, url, "legacy-week", "transition")
+              _save(client, url)
+              before = call(client, "GET", url, 200).json()
+              review = call(client,"POST",base+"/preview",200,data=initial).json()
+          reg = ManagedRegistry(home, initialize=None, inspect=None)
+          reg._reserve("pending-v1", initial["display_name"], key, review["preview_fingerprint"])
+          os.environ["PYTHONPATH"] = str(Path("src").resolve())
+          with serve_managed(home) as (client, _, __):
+              assert call(client,"GET",url,200).json() == {**before,"draft_version":0}
+              pending = call(client,"GET",base+"/pending",200).json()
+              assert len(pending["pending"]) == 1
+              assert pending["pending"][0]["preview_fingerprint"] == review["preview_fingerprint"]
+              call(client,"POST",base+"/confirm",409,data={**review,"command_id":"pending-v1"})
+              assert call(client,"GET",base+"/pending",200).json() == pending
+              assert call(client,"GET",base,200).json()["runs"] == [old]
+              assert call(client,"POST",base+"/reservations/pending-v1/cancel",200,data={}).json()["status"] == "cancelled"
+              new = create(client,initial["display_name"],key,"fresh-v2")
+              _operate(client,url,"week-after-upgrade","transition")
+              _save(client,url)
+              after = call(client,"GET",url,200).json()
+          with serve_managed(home) as (client, _, __):
+              assert call(client,"GET",url,200).json() == {**after,"draft_version":0}
+              assert call(client,"GET",route(new,"calendar-tour"),200).json()["saved"]
+          modes = {}
+          for db in home.rglob("career.sqlite"):
+              with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as con:
+                  assert con.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+                  header = json.loads(con.execute("select header from l5_revisions where sequence=1").fetchone()[0])
+                  modes[header["run_id"]] = header["change_summary"]["native_creation"]["command"].get("weekly_rng")
+          assert modes == {old["run_id"]:None, new["run_id"]:"logical-week.v2"}
+          print("PASS old v1 continued, stale reservation blocked, explicit cancellation and fresh v2, restart")
+          PY
+      - name: Exercise quota controls on the original refused-write overlay without any runtime patch
+        if: ${{ !cancelled() }}
+        run: |
+          git show 96019913279837f20fbac08a4e53a9d552b4ba9a:tests/api/test_gen2_refused_step_write.py > "$RUNNER_TEMP/base/tests/api/test_gen2_refused_step_write.py"
+          cd "$RUNNER_TEMP/base"
+          test "$(git rev-parse HEAD)" = f932444adb0aa80e31c272b871f0e6847b1c1861
+          git diff --exit-code HEAD -- src
+          PYTHONPATH="$PWD/src:$PWD" python -m pytest -q -o addopts= --disable-warnings --tb=short -rA tests/api/test_gen2_refused_step_write.py

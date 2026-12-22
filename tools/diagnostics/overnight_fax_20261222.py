@@ -64,16 +64,26 @@ def child(output, db, target, rng, audited):
             print("FAX_PROGRESS", rng, target, "ordinal", ordinal, "commands", len(commands), flush=True)
         return result
 
-    # A W14 probe restores an earlier Saved week even before Finals admission.
+    # The upstream multi-season reporter attaches a Finals edition ID to its
+    # own Restore result, so do not feed a pre-Finals Restore into that code.
+    # Preserve the measured independent earlier-week Restore outside the reporter.
+    independent_restore = []
     def recover_early(db, run, branch, head, root, restore_target, restore_revision):
         if restore_target is None and target == 75:
             restore_target = next(c[3] for c in commands if c[0] == 67 and c[1] == "transition")
+            cold, audit, restored = recover(db, run, branch, head, root, restore_target, restore_revision)
+            assert restored is not None
+            independent_restore.append(restored)
+            return cold, audit, None
         return recover(db, run, branch, head, root, restore_target, restore_revision)
 
     with patch.object(native_creation, "create", pinned_create), patch.object(bench, "_exec_and_save", call), \
          patch.object(bench, "_verify_saved_recovery", recover_early):
-        report = bench.run_benchmark(players=PLAYERS, seed=SEED, planned_seasons=2,
+        report = bench.run_benchmark(players=PLAYERS, seed=SEED, planned_seasons=3 if target == 183 else 2,
                       target_ordinal=target, db_path=db, verbose=False, verify_reopen_restore=True)
+    if independent_restore:
+        assert len(independent_restore)==1 and report["integrity"]["restore_check"] is None
+        report["integrity"]["restore_check"]=independent_restore[0]
     assert [r[0] for r in commands if r[1] in {"transition","season-transition"}] == list(range(target))
     assert len({r[3] for r in commands}) == len(commands)
     assert report["serialization"].get("calls") and not report["serialization"].get("fallback", 0)
@@ -87,7 +97,7 @@ def child(output, db, target, rng, audited):
         "head": report["integrity"]["final_head_root"], "counts":report["sporting_counts"],
         "state": report["saved_state_digest"]})
     data = {"identity":identity, "target":target, "rng":rng, "commands":len(commands),
-            "sporting_counts":{k:(len(v) if isinstance(v,list) else v) for k,v in report["sporting_counts"].items()}, "totals":report["totals"],
+            "sporting_counts":report["sporting_counts"], "totals":report["totals"],
             "phase_timers":report["phase_timers"], "action_breakdown":phase,
             "command_cpu_by_season":cpu_by_season,"sqlite":report["sqlite"],
             "restore_s":report["integrity"]["restore_check"]["restore_s"],

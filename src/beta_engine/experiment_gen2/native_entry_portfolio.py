@@ -831,7 +831,8 @@ class PortfolioEntryService(CalendarTourService):
                         if life.week.ordinal >= spec.dates()["main_close"].ordinal}
             if pilot.editions[0].availability_policy == CONCRETE_AVAILABILITY:
                 info.update(_review_cutoffs(rt, pilot, state, life, frozen.position, changed.applications,
-                                            resolution, command.command_id))
+                                            resolution, command.command_id,
+                                            portfolio_fingerprint=fingerprint))
             return state, {**result, "entry": {**info, "portfolio_result": changed.model_dump(mode="json"),
                                               "resolution": resolution.model_dump(mode="json"), "rankings": rankings,
                                               **({"forecast": forecast} if forecast is not None else {}),
@@ -963,7 +964,8 @@ def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfoli
         raise G2IntegrityError("Portfolio field applicant lacks original eligibility evidence") from error
 
 
-def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, command_id):
+def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, command_id,
+                    *, portfolio_fingerprint=None):
     from beta_engine.experiment_gen2.native_commitment_review import review_cutoffs
 
     dates = {spec.edition_id: spec.dates() for spec in pilot.editions}
@@ -973,6 +975,10 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
                       if (dates[spec.edition_id]["final_commitment"].ordinal, spec.decision_slots_per_week) == position}
     if not closing_now and not committing_now:
         return {}
+    # The caller already bound this exact owned package for this command.
+    # Other internal callers derive it once here. Every historical receipt
+    # still has to match that fingerprint; never reuse an earlier command's.
+    fingerprint = pilot.fingerprint if portfolio_fingerprint is None else portfolio_fingerprint
     current_cuts, all_main, all_final, new_final = {}, {}, {}, {}
     cache = {}
     for spec in pilot.editions:
@@ -989,7 +995,8 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
             final = eid in committing_now
             accepted_apps = tuple(app for app in apps if app.edition_id == eid and app.player_id in eligible
                                   and (app.status == "confirmed" if final else app.origin == "main" and app.status != "withdrawn"))
-            rows = _application_evidence(rt, pilot, accepted_apps, current=(position, current_resolution), cache=cache)
+            rows = _application_evidence(rt, pilot, accepted_apps, current=(position, current_resolution),
+                                         cache=cache, portfolio_fingerprint=fingerprint)
             ranking = _ranking_authority(spec, state, snapshot, command_id)
             field = resolve_calendar_entry_field(
                 _entry_schedule(spec), ranking=ranking, submissions=rows,
@@ -1016,7 +1023,8 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
                 current_cuts[eid] = evidence
 
         def prior(at, group, eid=eid, ranking_fingerprint=snapshot.fingerprint):
-            proof = _entry(rt, pilot, key(at[0], "decide", at[1]))
+            proof = _entry(rt, pilot, key(at[0], "decide", at[1]),
+                           portfolio_fingerprint=fingerprint)
             historical = proof.get(group, {}).get(eid)
             if (not historical or historical.get("position") != list(at)
                     or historical.get("ranking") != ranking_fingerprint):

@@ -1,0 +1,58 @@
+name: Gen2 S0 compiled week composition ABBA
+on:
+  push:
+    branches:
+      - work/gen2-s0-native-week-encoding-20261222
+    paths:
+      - .github/workflows/gen2-s0-native-week-encoding-20261222.yml
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    env:
+      PYTHONPATH: src:.
+      SQUASH_GEN2_CPP_CANONICAL: "on"
+      SQUASH_GEN2_MAX_READERS: "1"
+      SQUASH_GEN2_SLOT_WORKERS: "1"
+      BETA_ENGINE_MATCH_WORKERS: "0"
+      SQUASH_GEN2_SERIAL_RESULT_BYTES: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 41334d3d238c33129d727478d0d1694e7acc2597
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065b
+        with:
+          python-version: "3.12"
+      - name: Pinned dependencies and compiled writer
+        run: |
+          python -m pip install -r .github/requirements/fast-ci-linux.lock.txt
+          python tools/build_gen2_canonical.py
+          python tools/build_gen2_canonical.py --check
+      - name: Existing native writer and new exact path routing tests
+        run: |
+          python -m pytest -q -o addopts= tests/experiment_gen2/test_gen2_cpp_week_composition.py tests/experiment_gen2/test_gen2_native_encoding.py --junitxml="$RUNNER_TEMP/s0-week-focused.xml"
+          python - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          cases=list(ET.parse(Path(os.environ["RUNNER_TEMP"]) / "s0-week-focused.xml").getroot().iter("testcase"))
+          assert len(cases)>=18 and all(not any(c.find(t) is not None for t in ("skipped","failure","error")) for c in cases)
+          PY
+      - name: Real generated week byte parity in compiled verify mode
+        run: python -m tools.measure_gen2_s0_cpp_week_composition verify
+      - name: Same allocation full preseason S0 ABBA and W30 Restore
+        run: |
+          python -m tools.measure_gen2_s0_cpp_week_composition \
+            --expected-sha 41334d3d238c33129d727478d0d1694e7acc2597 \
+            --output "$RUNNER_TEMP/s0-week-abba.json"
+      - name: Upload safe aggregate evidence only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-s0-week-abba
+          path: ${{ runner.temp }}/s0-week-abba.json
+          if-no-files-found: error
+          retention-days: 7

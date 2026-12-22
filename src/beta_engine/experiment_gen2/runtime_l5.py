@@ -657,6 +657,10 @@ class L5Runtime(L2Runtime):
             events.append(event)
             # A later budgeted collection need not walk this event again.
             _freeze_heap()
+            if self._native_writer is not None:
+                # Re-encode the validated event while it is still in the CPU
+                # caches. The opening fingerprint continues the same chain.
+                self.cp_hash.extend(events, encode=self._decoded_event_bytes)
         frame = manifest["frame"]
         cp = cls.model_construct(**{k: frame[k] for k in ("schema_version", "run_id", "branch_id")},
                                  competition_root=root, events=tuple(events))

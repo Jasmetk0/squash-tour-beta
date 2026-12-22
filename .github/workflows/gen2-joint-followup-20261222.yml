@@ -6,30 +6,34 @@ on:
 permissions:
   contents: read
 jobs:
-  audit-regressions:
+  knockout:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     env:
       PYTHONPATH: 'src:.'
       BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 9de5a0d55c3eda4601e3a439b1428e02d1b88138
+          fetch-depth: 0
+          ref: f932444adb0aa80e31c272b871f0e6847b1c1861
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          python-version: '3.11.16'
-      - name: Recheck the thirteen tests from audit appendix A and adjacent controls
+          python-version: '3.12.10'
+      - name: Pin both code versions and dependencies
         run: |
+          test "$(git rev-parse HEAD)" = f932444adb0aa80e31c272b871f0e6847b1c1861
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
-          python -m pytest -o addopts= --disable-warnings --tb=short -vrA tests/application/test_app_bootstrap.py \
-            tests/application/test_authoritative_simulation_stabilization.py::test_terminal_walkover_closes_canonical_tournament_with_stage_points \
-            tests/application/test_authoritative_slot_matches.py::test_multi_event_authority_is_canonical_across_registry_insertion_order \
-            tests/application/test_authoritative_slot_matches.py::test_multi_event_chronology_blocker_has_no_authoritative_mutation \
-            tests/application/test_authoritative_slot_matches.py::test_post_cutoff_walkover_commits_group_without_sporting_effects \
-            tests/application/test_authoritative_slot_matches.py::test_retry_conflict_exactly_once_branch_isolation_and_faults \
-            tests/application/test_authoritative_slot_matches.py::test_same_adopted_event_is_branch_safe_and_legacy_registry_is_read_only \
-            tests/application/test_authoritative_slot_matches.py::test_two_real_owned_branches_keep_independent_slot_histories \
-            tests/infrastructure/test_ranking_revision_install.py \
-            tests/api/test_gen2_native_validation.py
+          python -m pip check
+          git show 53814bb3d563da2810004f0cb7cf44eaca27f28e:docs/coordination/packages/universal_knockout_probe.py > "$RUNNER_TEMP/probe.py"
+          python "$RUNNER_TEMP/probe.py" > "$RUNNER_TEMP/results.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          result = json.loads((Path(os.environ["RUNNER_TEMP"]) / "results.json").read_text())
+          assert result["synthetic_only"] and not result["sporting_execution_ready"]
+          print("Synthetic domain examples", result["positive"], "rejections", result["negative"])
+          assert result["positive"] == result["negative"] == 11
+          PY

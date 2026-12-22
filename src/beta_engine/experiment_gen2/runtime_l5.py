@@ -350,6 +350,7 @@ class L5Runtime(L2Runtime):
     """Gen II-L5 runtime (see module docstring)."""
 
     native_fax_reference = None
+    _native_writer = None
     _terminal_digest_memo = None
     _week_text = None
     _entry_evidence = None  # see entry_evidence.py

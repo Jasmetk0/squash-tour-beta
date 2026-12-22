@@ -26,8 +26,7 @@ import hashlib
 import os
 from dataclasses import dataclass
 
-from pydantic_core import to_json
-
+from beta_engine.domain.canonical_records import dumped_bytes
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.ledger import G2ConflictError
 
@@ -90,7 +89,7 @@ def _planned_digest(state, planned):
     digest = hashlib.sha256()
     for row in planned.editions:
         raw = (b"same:" + str(id(row)).encode() if id(row) in known
-               else b"new:" + to_json(row, by_alias=False, inf_nan_mode="constants"))
+               else b"new:" + dumped_bytes(row))
         digest.update(len(raw).to_bytes(8, "big") + raw)
     return digest.hexdigest()
 

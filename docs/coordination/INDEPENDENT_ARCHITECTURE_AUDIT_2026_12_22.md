@@ -32,7 +32,7 @@ Tento dokument stačí k převzetí všech výsledků auditu. Nic z nich zatím 
 | Co | Kde | Stav |
 |---|---|---|
 | Oprava nálezu 1 | [#2385](https://github.com/Jasmetk0/squash-tour-beta/pull/2385), větev `claude/gen2-refused-step-write` | Draft. Čeká na kontroly, na nezávislou revizi a na rozhodnutí o začlenění. |
-| Audit a skripty k měřením | tento dokument a [složka se skripty](../diagnostics/independent_engine_audit_20261222), větev `claude/charming-euler-v3sy3z` | Draft, jen dokumentace |
+| Audit a skripty k měřením | [#2386](https://github.com/Jasmetk0/squash-tour-beta/pull/2386): tento dokument a [složka se skripty](../diagnostics/independent_engine_audit_20261222), větev `claude/charming-euler-v3sy3z` | Draft, jen dokumentace |
 | Nálezy 2 až 14 | [kapitola 5](#5-zjištění-podle-priority) | Audit na nich dál nepracuje, čekají na zadání |
 
 **Co udělat první:**
@@ -71,7 +71,7 @@ Tento dokument stačí k převzetí všech výsledků auditu. Nic z nich zatím 
 | [#2258](https://github.com/Jasmetk0/squash-tour-beta/pull/2258) | `53814bb3d563da2810004f0cb7cf44eaca27f28e` | Podklady k ATP |
 | [#2380](https://github.com/Jasmetk0/squash-tour-beta/pull/2380) | `53c22d594cda6c68259ff91fcd66c09be457b6c2` | Plán integrace |
 | Vytrvalostní měření z 21. prosince | `e72b5657ddf4b031ec279d2d1cba632cf2a3e71e` | Převzatá čísla, audit měření neopakoval |
-| Oprava nálezu 1, [#2385](https://github.com/Jasmetk0/squash-tour-beta/pull/2385) | `6346d3242a4f7af5b3d89a2c59fc70cc7eb8124a` | Vznikla v auditu, jeden commit nad `buuk` |
+| Oprava nálezu 1, [#2385](https://github.com/Jasmetk0/squash-tour-beta/pull/2385) | `6346d3242a4f7af5b3d89a2c59fc70cc7eb8124a` | Commit s opravou, přímo nad `buuk`. Další commit v PR mění jen test. |
 
 Nálezy 1 až 4 jsou ve všech uvedených kandidátech.
 
@@ -594,7 +594,7 @@ PYTHONPATH=src:. python docs/diagnostics/independent_engine_audit_20261222/faile
 
 ### Testy opravy nálezu 1
 
-Běžely na commitu `6346d3242a4f7af5b3d89a2c59fc70cc7eb8124a` v Pythonu 3.11, pokud není uvedeno jinak. Výsledky kontrol na GitHubu jsou v [#2385](https://github.com/Jasmetk0/squash-tour-beta/pull/2385).
+Běžely na commitu `6346d3242a4f7af5b3d89a2c59fc70cc7eb8124a` v Pythonu 3.11, pokud není uvedeno jinak. Další commit v PR jen zjednodušuje pomocnou funkci nového testu; ten na něm prošel znovu. Výsledky kontrol na GitHubu jsou v [#2385](https://github.com/Jasmetk0/squash-tour-beta/pull/2385).
 
 | Kontrola | Výsledek |
 |---|---|

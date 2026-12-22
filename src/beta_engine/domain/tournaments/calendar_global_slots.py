@@ -103,25 +103,27 @@ _MATCH_REPLAY_BYTES = 32 * 1024 * 1024
 
 
 @contextmanager
-def global_replay_projection_scope(*, _reuse_simulated_matches=False):
+def global_replay_projection_scope(*, _reuse_simulated_matches=False, fresh=False):
     """Memoize private frozen values only during one pure verification replay.
 
     The verifier owns freshly decoded inputs and creates new frozen models for
     every change. Nothing escapes this scope as a validation proof. Physical
     rows, source graphs and later calls still get their ordinary byte checks.
     Callers must neither expose nor mutate these private models during replay.
+    ``fresh`` hides the scope of an enclosing command, whose memos would keep
+    every value decoded here alive until that command ends.
     """
     from beta_engine.domain.replay_scope import replay_value_scope
 
     token = None
-    if _replay_projections.get() is None:
+    if fresh or _replay_projections.get() is None:
         scope = {"fingerprints": {}, "tournaments": {}}
         if _reuse_simulated_matches:
             scope["match_results"] = {}
             scope["match_result_bytes"] = 0
         token = _replay_projections.set(scope)
     try:
-        with replay_value_scope():
+        with replay_value_scope(fresh=fresh):
             yield
     finally:
         if token is not None:

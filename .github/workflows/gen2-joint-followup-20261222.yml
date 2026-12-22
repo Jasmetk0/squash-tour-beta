@@ -6,39 +6,30 @@ on:
 permissions:
   contents: read
 jobs:
-  rng:
+  audit-regressions:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     env:
       PYTHONPATH: 'src:.'
       BETA_ENGINE_MATCH_WORKERS: '0'
-      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 0
-          ref: b88dab09e14c7d2a2fd0362f27ed0e99699d26ae
+          ref: 6eba715b3f9d6c9bf5a15c39201dce00decd0c1e
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          python-version: '3.12.10'
-      - name: Pin both code versions and dependencies
+          python-version: '3.11.16'
+      - name: Recheck the thirteen tests from audit appendix A and adjacent controls
         run: |
-          test "$(git rev-parse HEAD)" = b88dab09e14c7d2a2fd0362f27ed0e99699d26ae
-          git worktree add --detach "$RUNNER_TEMP/base" f932444adb0aa80e31c272b871f0e6847b1c1861
-          git diff --check f932444adb0aa80e31c272b871f0e6847b1c1861 HEAD
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
-          python -m pip check
-          python -I tools/build_gen2_canonical.py
-          python -I tools/build_gen2_canonical.py --check
-      - name: Real old release opens and audits without changes, then forks a disposable copy
-        run: python -m tests.api.gen2_weekly_rng_v1_release_replay --base "$RUNNER_TEMP/base" --candidate "$PWD" --output "$RUNNER_TEMP/proof"
-      - name: Direct API, managed Admin, legacy review rejection and CLI
-        if: ${{ !cancelled() }}
-        run: |
-          python -m pytest -o addopts= --disable-warnings --tb=short -vrA tests/api/test_gen2_native_creation.py tests/api/test_gen2_managed_profiles.py tests/api/test_gen2_managed_admin.py tests/api/test_gen2_weekly_rng_v2.py tests/api/test_gen2_weekly_rng_lineage.py tests/domain/test_gen2_logical_week_population.py
-      - name: Rated event with W30 rollover, restore and independent branch
-        if: ${{ !cancelled() }}
-        env:
-          SQUASH_GEN2_CPP_CANONICAL: verify
-        run: python -m tests.api.gen2_weekly_rng_w30_acceptance "$RUNNER_TEMP/w30"
+          python -m pytest -o addopts= --disable-warnings --tb=short -vrA tests/application/test_app_bootstrap.py \
+            tests/application/test_authoritative_simulation_stabilization.py::test_terminal_walkover_closes_canonical_tournament_with_stage_points \
+            tests/application/test_authoritative_slot_matches.py::test_multi_event_authority_is_canonical_across_registry_insertion_order \
+            tests/application/test_authoritative_slot_matches.py::test_multi_event_chronology_blocker_has_no_authoritative_mutation \
+            tests/application/test_authoritative_slot_matches.py::test_post_cutoff_walkover_commits_group_without_sporting_effects \
+            tests/application/test_authoritative_slot_matches.py::test_retry_conflict_exactly_once_branch_isolation_and_faults \
+            tests/application/test_authoritative_slot_matches.py::test_same_adopted_event_is_branch_safe_and_legacy_registry_is_read_only \
+            tests/application/test_authoritative_slot_matches.py::test_two_real_owned_branches_keep_independent_slot_histories \
+            tests/infrastructure/test_ranking_revision_install.py \
+            tests/api/test_gen2_native_validation.py

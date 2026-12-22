@@ -87,6 +87,61 @@ def native(monkeypatch):
     monkeypatch.setenv("G2_CPP_CANONICAL", "on")
 
 
+
+@pytest.mark.parametrize("stage", ["executor", "first-child", "second-child"])
+def test_failed_pool_start_releases_budget_and_reaps_children(native, tasks, monkeypatch, stage):
+    original_popen = live.subprocess.Popen
+    started = []
+    pool = live.Pool(2)
+
+    def fail_executor(*args, **kwargs):
+        raise OSError("injected startup failure")
+
+    def fail_popen(*args, **kwargs):
+        if len(started) == (0 if stage == "first-child" else 1):
+            raise OSError("injected startup failure")
+        child = original_popen(*args, **kwargs)
+        started.append(child)
+        return child
+
+    with monkeypatch.context() as change:
+        if stage == "executor":
+            change.setattr(live, "ThreadPoolExecutor", fail_executor)
+        else:
+            change.setattr(live.subprocess, "Popen", fail_popen)
+        # The injected exception occurs in __enter__, so __exit__ cannot
+        # rescue the budget or any already-started worker.
+        with pytest.raises(OSError, match="injected startup failure"), pool:
+            pytest.fail("Pool unexpectedly entered")
+    assert len(started) == (1 if stage == "second-child" else 0)
+    assert not pool.children
+    assert all(c.poll() is not None and c.stdin.closed and c.stdout.closed for c in started)
+    # Exercise the actual next pool, not just the lock implementation.
+    with live.Pool(2) as retry:
+        assert [r.model_dump_json().encode() for r in retry.ordered(tasks[:2])] == [
+            live.simulate(t)[32:] for t in tasks[:2]
+        ]
+
+
+def test_failed_pool_start_releases_budget_even_if_cleanup_raises(monkeypatch):
+    # No real worker is created in this artificial cleanup-failure case.
+    def fail_executor(*args, **kwargs):
+        raise OSError("injected startup failure")
+
+    def fail_cleanup():
+        raise RuntimeError("injected cleanup failure")
+
+    pool = live.Pool(2)
+    with monkeypatch.context() as change:
+        change.setattr(live, "ThreadPoolExecutor", fail_executor)
+        change.setattr(pool, "close", fail_cleanup)
+        with pytest.raises(RuntimeError, match="injected cleanup failure") as error, pool:
+            pytest.fail("Pool unexpectedly entered")
+    assert isinstance(error.value.__context__, OSError)
+    assert live._LIMIT.acquire(blocking=False)
+    live._LIMIT.release()
+
+
 def test_reverse_finish_and_isolation(native, tasks, monkeypatch):
     original = live._exchange
     later = threading.Event()

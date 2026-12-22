@@ -1,0 +1,180 @@
+# Plán integrace otevřených PR · 22. 12. 2026
+
+Podklad pro Radima a hlavního technického koordinátora. Dokument nic neschvaluje: každý merge a každé
+zavření PR rozhoduje Radim. Žádné PR ani issue nebylo zavřeno a do `buuk` se nic nemergovalo.
+
+Kompletní tabulka všech PR: [INTEGRATION_PR_TABLE_2026_12_22.md](INTEGRATION_PR_TABLE_2026_12_22.md).
+
+## Závěr
+
+1. **Integrovat jako jeden celek přesný commit #2360** (`fb734d9d9186ad0b1545d212836a460d93d78c12`), ne 67 PR
+   postupně. `buuk` (`fa4cd02d`, 15. 12.) je jeho přímý předek a výsledek merge je bajtově shodný se stromem #2360,
+   takže důkazy naměřené na tomto SHA platí i po začlenění.
+2. **Nejdřív doplnit širokou akceptaci na tomto SHA.** Fast CI a celosezónní FAX parita jsou zelené, ale široké
+   browserové a nativní workflow na #2360 neběžely. Naposledy prošly na #2353 a #2356.
+3. **Použít merge commit, ne squash.** Squash by zrušil ancestry: 67 obsažených PR by se nedalo ověřit přes Git a
+   navazující #2371, #2376 a #2379 by se musely přeskládat.
+4. **#2107 po merge nezavírat.** Oprava #2295 je v kandidátovi, ale řeší jen část. Zbytek je v #2377 a #2378.
+5. Po začlenění lze zavřít 49 PR, jejichž obsah už kandidát nebo #2371 má, a po namátkové kontrole dalších 27.
+
+## Stav
+
+| | Hodnota |
+| --- | --- |
+| Otevřená PR při inventuře | 359, z toho 350 draftů |
+| Kandidát #2360 proti `buuk` | 347 commitů, 921 souborů, +193 729 / −6 603 |
+| Vrchol řetězce #2371 proti `buuk` | 382 commitů, 939 souborů, +196 189 / −6 611 |
+| Otevřená PR obsažená v #2360 | 67, v #2371 dalších 5 |
+
+| Skupina | Počet | Návrh |
+| --- | ---: | --- |
+| A · součást #2360 | 67 | uzavřou se začleněním kandidáta |
+| A+ · mezi #2360 a #2371 | 5 | vlna 3 |
+| A0 · už v `buuk` (#1809, #1810) | 2 | zavřít |
+| B · obsah převzat | 49 | zavřít po začlenění |
+| B2 · převzato v přepracované podobě | 27 | zavřít po namátkové kontrole |
+| C · integrovat po kandidátovi | 6 | vlny 2 až 4 |
+| H · správné, bez prokázaného zrychlení | 6 | odložit |
+| P · měření nebo důkaz (#2372, #2375) | 2 | neintegrovat, výsledky zachovat |
+| T · testy Suite 2.2 mimo kandidáta | 18 | vlna 5, podle předání v #2242 |
+| D · samostatné funkční a datové směry | 38 | rozhoduje Radim |
+| O · dokumentace a rozhodnutí vlastníka | 11 | rozhoduje Radim, #2056 nezavírat |
+| R · výzkum tenisových dat | 44 | mimo engine, čeká na práva a schválení dat |
+| E · nahrazené experimenty a diagnostika | 84 | archivovat |
+
+## Kandidát #2360
+
+**Ověřeno na přesném SHA**
+
+- Fast CI včetně všech 13 kritických částí je zelené.
+- [Celosezónní FAX](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51041860070): 1 040 hráčů, S0 a S1,
+  přesná shoda identit. S1 2 496,4 → 2 171,6 s (−13,01 %), S0+S1 −11,52 %, CPU −11,66 %, databáze v obou větvích
+  888 201 216 B. Jde o jeden pár, rozptyl tedy neznáme. Cold reopen 95,4 s, Restore 45,7 s.
+
+**Chybí nebo je slabé**
+
+| Mezera | Proč na ní záleží | Co stačí |
+| --- | --- | --- |
+| Široká akceptace neběžela na #2360 | Drafty ji přeskakují a přeskočení není úspěch | Jednou spustit na přesném SHA |
+| Frontend se na #2360 přeskočil | #2357 a #2358 měnily `browserRoutes` a `ManagedGen2Pages` | Úloha frontend na SHA kandidáta |
+| Windows W30 a browser naposledy na #2356 | Mezi tím je změna runtime | Jeden běh |
+| Paměť 8 002 MB při limitu 8 GiB | Rezerva zhruba 2 % při celé sezoně | Přeměřit s opravou životnosti z `57b9f9bc` |
+| Kalendářová akceptace byla červená na #2305, #2311 a #2338 | Později se neopakovala | Zahrnout do akceptace |
+
+Rozdíl runtime mezi široce ověřeným #2353 a #2360 je malý: 9 souborů, +111 / −15. Riziko mezery je proto omezené,
+ale není nulové. Většina PR od #2280 do #2338 a dvojice #2344 a #2346 mají na své
+hlavě červené Fast CI, takže se nehodí k samostatnému merge. Zelená řada začíná na #2347.
+
+## Pořadí integrace
+
+Pořadí bylo zkoušeno postupným `git merge-tree` od `buuk`. Vlny 1 až 4 projdou bez konfliktu s výjimkou #2299.
+Čistý textový merge neznamená ověřené chování, každá vlna potřebuje vlastní CI.
+
+### Vlna 0 · Rozhodnutí a příprava
+
+- Radim potvrdí #2360 jako kandidáta. Větev se zmrazí, nové optimalizace do ní nepatří.
+- V popisu #2295 nahradit „Fixes #2107“ za „Part of #2107“. PR míří přímo na výchozí větev, takže by jeho začlenění
+  issue předčasně zavřelo.
+- Pravidla pro `buuk` vyžadují PR, ale žádnou povinnou kontrolu. Doporučuji přidat Fast CI Final jako povinnou.
+
+### Vlna 1 · Kandidát
+
+1. Jedno PR s hlavou přesně `fb734d9d` proti `buuk`.
+2. Přepnout na Ready a nechat doběhnout Native Global Slots, Native Groups, Native Full Simulation, sezonní a
+   kariérní akceptaci, Saved větve, čtenáře, browser, frontend a tři platformy.
+3. Po Radimově souhlasu merge commit.
+4. Samostatným PR odstranit čtyři jednorázová workflow, která přijdou s kandidátem: `gen2-absent-slot-source`,
+   `gen2-four-full`, `gen2-managed-native-entry` a `gen2-native-early-three` (všechna s koncovkou `-20261222.yml`).
+   Spouští se jen pushem do vlastních větví. Mazání před merge by změnilo ověřené SHA.
+
+### Vlna 2 · Dokončení #2107
+
+1. **#2377** odmítne migraci kariéry s už uloženou událostí mimo kalendář Runu.
+2. **#2378** přenáší #2110 na kandidáta: kontrola původního a cílového data, výslovná oprava, znovuověření přihlášek
+   a kvalifikace. Potom lze zavřít #2110 a posoudit zavření #2107.
+
+### Vlna 3 · Výkon nad kandidátem
+
+1. **#2371** (obsahuje #2361, #2362, #2363, #2367 a obsah #2368 a #2369). Runtime 5 souborů, +133 / −14, nové
+   přepínače jsou vypnuté. W14 ABBA −5,21 % celého benchmarku.
+2. **Větev `verify/gen2-sequential-recovery-memory-20261222`** (`57b9f9bc`): oprava životnosti v benchmarku. Špička po
+   Restore klesla z 12,6 na zhruba 5,12 GiB. Je základem vlákna A i #2379.
+3. **#2376** odložené ukládání neúplných slotů. Fast CI, migrace i platformy prošly 22. 12. Merge je bez konfliktu
+   s #2371 i #2379. Chybí celosezónní důkaz.
+4. **#2379** (vlákno B): otisky odehraných turnajů a převzetí výsledku Preview, obojí vypnuté. V době psaní CI běželo.
+5. Nová PR vlákna A (reopen a Restore) sem patří také. V době psaní žádné neexistovalo.
+6. Teprve složený celek má dostat jeden celosezónní běh A/B/C (#2372). Zapnutí přepínačů je samostatné rozhodnutí.
+
+### Vlna 4 · Malé nezávislé opravy
+
+| PR | Obsah | Stav |
+| --- | --- | --- |
+| #2299 | bezpečné načítání konfigurace a chybové odpovědi API | konflikt v `admin_calendar_tour.py`, dvě červené kontroly, nutný port |
+| #2094 | profily ATP přes přelom roku | bez konfliktu, bez selhání, ale Fast CI Final na hlavě není |
+| #2097 | rychlejší studené čtení ve stock enginu | bez konfliktu, selhává jen CodeScene, přínos v Gen II neověřen |
+| #2090 | body z kvalifikace a hlavní soutěže v souhrnu sezony | bez konfliktu, selhává doplňková kontrola |
+
+### Vlna 5 · Testy Suite 2.2
+
+Sjednocení #2257 už v kandidátovi je. Zbývajících 18 PR přináší hlavně testy, které kandidát nemá. Postupovat podle
+předání v #2242 a brát po jednom; #2216, #2222, #2224, #2227, #2228 a #2190 mají konflikty.
+
+## Co zatím neintegrovat
+
+- **#2334, #2343, #2364, #2365, #2373, #2374**: výsledky jsou bajtově shodné, ale celkový čas se podle jejich vlastních
+  měření nezměnil měřitelně. Přidávají kód bez doloženého přínosu. #2334 má navíc červené Fast CI.
+- **#2375** (paralelní MatchEngine): vlastní směr hlavního koordinátora. Review našlo chybu uvolnění limitu workerů při
+  neúspěšném startu a neklasifikovaný JSON blokuje Fast CI.
+- **#2362**: závěr měření zní ponechat kompresi na úrovni 6. Výchozí chování se nemění.
+
+## Import kalendáře: #2295 a #2107
+
+| Situace | #2295 | Po #2377 a #2378 |
+| --- | --- | --- |
+| W58 do Runu s W52, nový import | odmítne | odmítne, nebo nabídne výslovnou opravu data |
+| W61/37 týden 10 do W52/1, stejné číslo a jiné datum | tiše přijme | odmítne bez výslovného potvrzení |
+| Sezona mimo horizont Runu | tiše přijme | odmítne |
+| Přihlášky a kvalifikace po posunu data | neřeší | znovu ověří |
+| Událost uložená před opravou, `plan-migration` | bez varování | blokuje a vypíše důvody, i u forků |
+| Událost uložená před opravou, `migrate` | zkopíruje do Gen II | odmítne, zdroj nezmění |
+
+Poslední dva řádky byly reprodukovány na Runu uloženém na `buuk` a migrovaném na #2371. Všech 80 událostí skutečného
+FAX kalendáře 2000/2001 kontrolou projde, stávající FAX kariéry tedy #2377 neblokuje.
+
+Zbývá: uložená chybná událost nemá ověřenou cestu opravy ve stock enginu a společný model kalendáře nepodporuje týdny
+nad 61, takže Run s W80 nepřijme událost v týdnech 62 až 80.
+
+## Blokery
+
+| Bloker | Vlastník |
+| --- | --- |
+| Potvrzení kandidáta a způsobu merge | Radim |
+| Široká akceptace na přesném SHA | hlavní koordinátor |
+| Paměťová rezerva celé sezony | vlákno A a #2372 |
+| Rozdíl identit mezi Windows a Linuxem | Dot, zde neřešeno |
+| Licence, práva k ATP a dalším datům (#2252, skupina R) | Radim |
+| Obsahové rozhodnutí o Masteru a roadmapě (#2188, #2191, #2256, #2258) | Radim |
+
+SonarCloud hlásí selhání na #2356 a #2371. Jeho nálezy nebyly posouzeny.
+
+## Kandidáti k uzavření
+
+Jde o návrh. U skupiny B zavírat až po vlně 1, u #2368 a #2369 po vlně 3.
+
+- **Hned (A0):** #1809, #1810.
+- **B, obsah převzat:** #2369, #2368, #2355, #2327, #2326, #2325, #2324, #2314, #2313, #2309, #2308, #2307, #2306, #2279, #2278, #2277, #2276, #2275, #2274, #2273, #2272, #2268, #2257, #2253, #2251, #2234, #2232, #2230, #2229, #2223, #2220, #2218, #2215, #2214, #2213, #2212, #2211, #2210, #2208, #2206, #2205, #2204, #2202, #2201, #2200, #2199, #2198, #2196, #2195.
+- **B2, přepracováno:** #2335, #2310, #2265, #2260, #2259, #2254, #2247, #2189, #2169, #2164, #2124, #2122, #2120, #2111, #2109, #2108, #2101, #2098, #2095, #2091, #2089, #2086, #2085, #2083, #2080, #2075, #1804.
+- **E, archivovat:** nejnovější jsou #2366, #2341 a #2331, dále experimenty Gen II-L5 (#2031 až #2144), pokusy o rychlost
+  (#1981 až #1992) a diagnostika Saved v2 (#1805 až #1958). Úplný seznam je v tabulce. #2184 jeho autor doporučuje
+  ponechat jako vypnutý experiment. Větve nemazat, dokud nejsou výsledky zachované.
+
+U skupiny B2 byly ručně porovnány bezpečnostní kontroly u #1804 a #2091. U skupiny B totéž u #2198, #2204 a #2212.
+Všechny jsou v řetězci přítomné v novější podobě.
+
+## Metoda a omezení
+
+- Ancestry všech hlav, `git patch-id --stable`, `git merge-tree` každého PR proti `buuk`, #2360 a #2371.
+- Porovnání řádků přidaných každým PR se stromem #2371. Shoda řádků dokládá převzetí textu, ne shodu chování.
+- Výsledky CI podle check-runs na hlavě každého PR.
+- Skupiny D, E a T nebyly jednotlivě recenzovány.
+- Závěry nejsou nezávislým review: plán, #2377 a #2378 psal stejný autor.

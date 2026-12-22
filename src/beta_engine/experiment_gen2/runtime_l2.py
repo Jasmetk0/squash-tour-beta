@@ -338,6 +338,46 @@ def _prune_slot_projections(projections, slots, *, state, checkpoint, head):
                 del validated[digest]
 
 
+# Experimental bounded retention of pure terminal projections. Keep the
+# default path unchanged until same-allocation performance and memory proof.
+MAX_RETAINED_TERMINAL_PROJECTIONS = 64
+
+
+def _retain_terminal_projection_values(composite, slots):
+    """Retain only completed canonical projections, never validation proofs.
+
+    Keys name the exact frozen authority and ordered source slots. An
+    incomplete result, removed/replaced/reordered slot, foreign owner or
+    evicted projection is not retained. The original identity_values lookup
+    still checks every argument. No history is reconstructed for pruning.
+
+    In #2367's initial exact ABBA the optional publication cache retained
+    zero entries, so publication and all other composite values are discarded.
+    """
+    if not composite:
+        return {}
+    slot_positions = {id(slot): index for index, slot in enumerate(slots)}
+    retained = {}
+    for key, entry in reversed(composite.items()):
+        name, _, extra = key
+        if name != "canonical_slot_result" or extra != (None,):
+            continue
+        objects, result = entry
+        if result is None or len(objects) < 2:
+            continue
+        authority, *relevant = objects
+        positions = [slot_positions.get(id(slot)) for slot in relevant]
+        if (any(position is None for position in positions)
+                or any(a >= b for a, b in zip(positions, positions[1:]))
+                or not any(a is authority for slot in relevant for a in slot.authorities)):
+            continue
+        retained[key] = entry
+        if len(retained) >= MAX_RETAINED_TERMINAL_PROJECTIONS:
+            break
+    # Retain original insertion order for deterministic oldest-entry eviction.
+    return {key: entry for key, entry in composite.items() if key in retained}
+
+
 def _prune_tournaments(tournaments, slots):
     for key in list(tournaments):
         held = tournaments[key][0]
@@ -540,6 +580,8 @@ class L2Runtime:
         from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
         projections, values = self._persist
+        terminal_values = (values.get("composite") if INCR and
+                           os.environ.get("SQUASH_GEN2_COMPLETED_RESULT_REUSE") == "1" else None)
         self._prune_identity(values)
         projections["fingerprints"].clear()
         projections.pop("checkpoint_value_hashes", None)
@@ -550,6 +592,10 @@ class L2Runtime:
             checkpoint=self.cp, head=getattr(self, "head_id", None),
         )
         _prune_tournaments(projections["tournaments"], slots)
+        if terminal_values and getattr(self, "state", None) is not None:
+            retained = _retain_terminal_projection_values(terminal_values, slots)
+            if retained:
+                values["composite"] = retained
         _prune_prefixes(projections.get("checkpoint_prefixes") or {}, self.cp, events)
         self._prune_tour_json(projections.get("tour_element_json"))
         knockouts = projections.get("completed_knockouts")

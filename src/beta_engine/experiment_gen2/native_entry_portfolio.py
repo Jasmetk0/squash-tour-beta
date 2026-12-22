@@ -821,10 +821,17 @@ class PortfolioEntryService(CalendarTourService):
         # this application's fingerprint, never a proof from a prior command.
         fingerprint = info["portfolio"]
         if intent.stage == "decide":
-            previous = _previous(rt, pilot, (life.week.ordinal, intent.ordinal), portfolio_fingerprint=fingerprint)
-            previous_apps = (EntryPortfolioResult.model_validate_json(
-                canonical_bytes(previous["portfolio_result"])
-            ).applications if previous else ())
+            position = (life.week.ordinal, intent.ordinal)
+            if intent.ordinal == 1:
+                # No manual lock can precede the first slot of a week, so only
+                # the retained applications of the earlier slot are needed.
+                previous = None
+                previous_apps = _previous_applications(rt, pilot, position, portfolio_fingerprint=fingerprint)
+            else:
+                previous = _previous(rt, pilot, position, portfolio_fingerprint=fingerprint)
+                previous_apps = (EntryPortfolioResult.model_validate_json(
+                    canonical_bytes(previous["portfolio_result"])
+                ).applications if previous else ())
             active = tuple((edition, window) for edition, window in _windows(pilot, life.week)
                            if intent.ordinal <= edition.decision_slots_per_week)
             if any(not _announced(state, spec) for spec, _ in active):
@@ -839,7 +846,6 @@ class PortfolioEntryService(CalendarTourService):
                 choices, forecast = forecast_choices(rt, life, active, intent.ordinal, choices, pilot.forecast_policy)
             schedules = tuple(_entry_schedule(spec) for spec, _ in active)
             eligible = tuple(c.key for c in choices)
-            position = (life.week.ordinal, intent.ordinal)
             prior, lock_proof = native_entry_lock.apply_to_slot(
                 rt, pilot, position, previous, previous_apps, command.command_id, eligible,
             )

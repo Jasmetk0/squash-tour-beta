@@ -29,7 +29,7 @@ Audit začal otázkou, jestli Generation II unese kariéru na desítky sezon, ti
 **Generation II dnes dlouhou kariéru spolehlivě neodehraje.** Úložiště by ji uneslo a přepis nedává smysl. Všechny nalezené problémy jdou opravit uvnitř současné architektury. Chybí hlavně toto:
 
 - **Obnova hráčů.** Do kariéry Gen II nepřicházejí noví hráči a mladí se téměř nezlepšují. Po 26 sezonách zbude z 1 000 hráčů 215 a nejmladšímu je 41 let.
-- **Přesnost po chybě zápisu.** Když databáze odmítne uložit krok, další Save může tiše zapsat špatné přihlášky hráčů. Chyba je i na `buuk`. Oprava je malá a na kopii kódu funguje.
+- **Přesnost po chybě zápisu.** Když databáze odmítne uložit krok, další Save může tiše zapsat špatné přihlášky hráčů. Chyba je i na `buuk`. Oprava je hotová ve větvi [`claude/gen2-refused-step-write`](https://github.com/Jasmetk0/squash-tour-beta/tree/claude/gen2-refused-step-write) a čeká na začlenění.
 - **Bezpečná aktualizace enginu.** Nová verze může tiše změnit neuložené výsledky, nebo zamknout celou kariéru.
 - **ATP.** Vyřazovací turnaj ATP nejde odehrát v žádné generaci a Gen II neumí změnit pravidla žebříčku během kariéry.
 - **Uživatelská cesta.** Celou sezonu FAX nejde spustit z Adminu.
@@ -97,7 +97,7 @@ Pravděpodobnost říká, jestli problém nastane při běžném používání. 
 
 | # | Zjištění | Pravděpodobnost | Závažnost | Složitost opravy | Jistota |
 |---|---|---|---|---|---|
-| 1 | [Po odmítnutém zápisu se uloží špatné přihlášky](#nález-1-po-odmítnutém-zápisu-se-uloží-špatné-přihlášky) | nízká | kritická | malá | vysoká, reprodukováno i s opravou |
+| 1 | [Po odmítnutém zápisu se uloží špatné přihlášky](#nález-1-po-odmítnutém-zápisu-se-uloží-špatné-přihlášky) | nízká | kritická | malá, hotovo ve větvi | vysoká, reprodukováno i s opravou |
 | 2 | [Kariéra nedostává nové hráče](#nález-2-kariéra-nedostává-nové-hráče) | jistá | kritická | střední | vysoká |
 | 3 | [Aktualizace enginu tiše mění neuložené výsledky](#nález-3-aktualizace-enginu-tiše-mění-neuložené-výsledky) | střední | kritická | malá | vysoká, reprodukováno |
 | 4 | [Odmítnutý draft zamkne kariéru](#nález-4-odmítnutý-draft-zamkne-kariéru) | střední | kritická | malá | vysoká, reprodukováno |
@@ -130,30 +130,18 @@ Chyba se týká jen kroků, které mění ruční přihlášky nebo vstupy na To
 
 **Dopad.** Uživatel nic nepozná. Uložená kariéra má vnitřní rozpor a přihlášky v ní chybí nebo přebývají.
 
-**Řešení.** Dvě malé úpravy, vyzkoušené na dočasné kopii. S nimi se ve všech třech případech uloží 4 přihlášky a audit projde. Z 57 existujících testů úložiště, obnovy a přihlášek jich 55 prošlo a 1 se přeskočil. Zbývající jeden selže stejně i bez opravy ([příloha A](#a-testy-které-padají-a-kontroly-pr-je-nespouštějí)). Celá sada s opravou neběžela.
+**Řešení.** Hotová oprava je v commitu [`6346d3242`](https://github.com/Jasmetk0/squash-tour-beta/commit/6346d3242a4f7af5b3d89a2c59fc70cc7eb8124a) ve větvi `claude/gen2-refused-step-write`, založené přímo na `buuk`. Runtime si změněné řádky zapamatuje až ve chvíli, kdy je krok v žurnálu, a při chybě vrátí paměťovou kopii databáze do předchozího stavu. Formát uložených dat ani sportovní výsledky se nemění.
 
-```diff
---- src/beta_engine/experiment_gen2/runtime_l5.py  (_increment)
-                 if self.comp_texts.get(name) != text:
-                     change[name] = {"text": text}
--                self._mirror_seen[name] = value
-+                else:
-+                    self._mirror_seen[name] = value
+Ověření:
 
---- src/beta_engine/experiment_gen2/runtime_l2.py  (execute)
-         if journal:
-             with self._timed("journal"):
--                self._journal(request.model_dump(mode="json"), change)
-+                try:
-+                    self._journal(request.model_dump(mode="json"), change)
-+                except BaseException:
-+                    self.mirror.session.rollback()
-+                    raise
-```
+- V turnaji se odmítlo všech 14 kroků a uložené revize vyšly stejně jako bez rušení. Bez opravy se rozejdou u přihlášek.
+- V automatické kariéře přes dvě sezony na kódu [#2371](https://github.com/Jasmetk0/squash-tour-beta/pull/2371) se odmítlo všech 116 kroků, včetně přihlášek, losů a dvou Finals. Poslední revize je opět stejná.
+- Všech 49 stávajících testů Gen II z `buuk` prošlo, včetně testů s C++ zapisovačem.
+- Do [#2360](https://github.com/Jasmetk0/squash-tour-beta/pull/2360), [#2371](https://github.com/Jasmetk0/squash-tour-beta/pull/2371), [#2376](https://github.com/Jasmetk0/squash-tour-beta/pull/2376), [#2377](https://github.com/Jasmetk0/squash-tour-beta/pull/2377), [#2378](https://github.com/Jasmetk0/squash-tour-beta/pull/2378) a [#2379](https://github.com/Jasmetk0/squash-tour-beta/pull/2379) jde oprava začlenit bez konfliktu. Na sloučeném kódu #2360 a #2379 prošel nový test, na #2371 dalších 55 testů úložiště a obnovy.
 
-Dokud oprava není hotová, pomůže po chybě zápisu aplikaci restartovat a krok zadat znovu.
+Oprava nespraví kariéru, která se poškodila už dřív. Dokud není začleněná, pomůže po chybě zápisu aplikaci restartovat a krok zadat znovu.
 
-**Test.** [`failed_step_write.py`](independent_engine_audit_20261222/failed_step_write.py) převést na regresní test. S přepínačem `--with-fix` spouští i navrženou opravu.
+**Test.** Regresní test `tests/api/test_gen2_refused_step_write.py` je součástí opravy a patří do povinného výběru kontrol PR. Skript [`failed_step_write.py`](independent_engine_audit_20261222/failed_step_write.py) ukazuje chybu přes HTTP Admin na neopraveném kódu; `--with-fix` v něm zkouší první návrh opravy.
 
 ### Nález 2: Kariéra nedostává nové hráče
 
@@ -335,7 +323,7 @@ Startovní svět tedy předpokládá asi 68 bodů růstu za 12 let, engine za tu
 | Pád během zápasu nebo týdne | bezpečné, testované | Krok se zapíše do žurnálu dřív, než se změní stav. Nedokončený slot se přehraje se stejným seedem. Testy proces skutečně zabíjejí ([`tests/api/test_gen2_managed_recovery.py`](https://github.com/Jasmetk0/squash-tour-beta/blob/84ddcd2d766e9634f12069e62759d7a99fd499e5/tests/api/test_gen2_managed_recovery.py), [`tests/experiment_gen2/test_gen2_l5_resilience.py`](https://github.com/Jasmetk0/squash-tour-beta/blob/84ddcd2d766e9634f12069e62759d7a99fd499e5/tests/experiment_gen2/test_gen2_l5_resilience.py)). | Master počítá s potvrzením po každé výměně ([`SQUASH_ENGINE_MASTER_VISION.md:3245`](https://github.com/Jasmetk0/squash-tour-beta/blob/84ddcd2d766e9634f12069e62759d7a99fd499e5/SQUASH_ENGINE_MASTER_VISION.md?plain=1#L3245)), Gen II potvrzuje celý slot. Při pádu se ztratí jen čas. |
 | Pád během Save, přerušený zápis do databáze | bezpečné, testované | Jedna transakce, WAL, `synchronous=FULL`, hlava větve se posune jen z očekávané revize | Test výpadku napájení na Windows. Synchronizace složky se tam vynechává ([`experiment_gen2/managed_registry.py:173-176`](https://github.com/Jasmetk0/squash-tour-beta/blob/84ddcd2d766e9634f12069e62759d7a99fd499e5/src/beta_engine/experiment_gen2/managed_registry.py#L173-L176)). |
 | Plný disk při Save | bezpečné, testované u ruční kariéry | [`tests/api/test_gen2_managed_recovery.py`](https://github.com/Jasmetk0/squash-tour-beta/blob/84ddcd2d766e9634f12069e62759d7a99fd499e5/tests/api/test_gen2_managed_recovery.py) | Stejný test pro turnajovou kariéru |
-| Odmítnutý zápis kroku | **chybné** | [Nález 1](#nález-1-po-odmítnutém-zápisu-se-uloží-špatné-přihlášky) | Oprava a regresní test |
+| Odmítnutý zápis kroku | **chybné** | [Nález 1](#nález-1-po-odmítnutém-zápisu-se-uloží-špatné-přihlášky) | Začlenit hotovou opravu s regresním testem |
 | Nedostatek RAM | pro soubor stejné jako pád, operaci ale nejde dokončit | Špička 8 063 a 8 645 MiB po 1. a 2. sezoně na starším commitu, referenční PC má 8 GB. [#2379](https://github.com/Jasmetk0/squash-tour-beta/pull/2379) uvádí po opravě 5,1 místo 12,6 GiB po Restore. | Test se skutečným nedostatkem paměti |
 | Opakované odeslání příkazu | bezpečné, testované | Stejné ID vrátí původní potvrzení, jiný obsah pod stejným ID se odmítne ([`experiment_gen2/runtime_l2.py:1090-1094`](https://github.com/Jasmetk0/squash-tour-beta/blob/84ddcd2d766e9634f12069e62759d7a99fd499e5/src/beta_engine/experiment_gen2/runtime_l2.py#L1090-L1094)) | – |
 | Souběžné požadavky z Adminu | bezpečné, testované | Jeden zámek a kontrola přesné pozice kariéry | Dlouhá operace zastaví celý server, protože běží přímo v jeho smyčce |
@@ -474,7 +462,7 @@ Co by audit při odpovědnosti na pět let udělal jinak:
 | 4 | **Společná cesta balíčků FAX a ATP do Gen II** | 6, 7 | v Adminu jde odehrát sezona FAX a ATP 2024–2025 s osmi Grand Slamy a otevřením třetí sezony |
 | 5 | **Data ATP: šablony, výjimky a práva** | kapitola 3 | profily 2024–2025 jsou schválené, pravidla všech 27 sezon doložená a práva písemně vyřešená |
 
-Úkoly 1, 2, 3 a 5 jdou zadat hned a souběžně. Úkol 4 navazuje na integraci [#2360](https://github.com/Jasmetk0/squash-tour-beta/pull/2360). Nález 1 jde opravit samostatně a jako první.
+Úkoly 1, 2, 3 a 5 jdou zadat hned a souběžně. Úkol 4 navazuje na integraci [#2360](https://github.com/Jasmetk0/squash-tour-beta/pull/2360). Oprava nálezu 1 je hotová a čeká na začlenění.
 
 ### Potom
 
@@ -510,7 +498,7 @@ PYTHONPATH=src:. python docs/diagnostics/independent_engine_audit_20261222/faile
 
 | Otázka | Výsledek | Omezení | Skript |
 |---|---|---|---|
-| Je kariéra přesná po odmítnutém zápisu? | Ne: 0 nebo 8 přihlášek místo 4. S navrženou opravou ano. | Zkoušela se zamčená databáze, ne plný disk | [`failed_step_write.py`](independent_engine_audit_20261222/failed_step_write.py) |
+| Je kariéra přesná po odmítnutém zápisu? | Ne: 0 nebo 8 přihlášek místo 4. S opravou ano. | Zkoušela se zamčená databáze, ne plný disk | [`failed_step_write.py`](independent_engine_audit_20261222/failed_step_write.py) |
 | Co udělá změna enginu s draftem? | Jeden slot projde s jiným otiskem, dva sloty zamknou kariéru, kontrola je v pořádku | Jedna změněná konstanta, malý turnaj | [`recovery_after_engine_change.py`](independent_engine_audit_20261222/recovery_after_engine_change.py) |
 | Kolik hráčů zbude bez nových? | 295 z 1 000 po 25 sezonách, 215 po 26 | Výpočet, bez zápasů | [`population_projection.py`](independent_engine_audit_20261222/population_projection.py) |
 | Jak rychle rostou mladí? | +1,0 bodu za 10 sezon, +1,04 za 15 | 120 hráčů, jeden zápas týdně | [`development_rate.py`](independent_engine_audit_20261222/development_rate.py) |

@@ -8,7 +8,7 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
     freeze_slot,
     is_group_edition,
     next_schedule,
-    slot_match_id,
+    due_slot_match_ids,
     playing_slot_conflicts,
 )
 from beta_engine.domain.tournaments.calendar_group_withdrawals import (
@@ -27,17 +27,18 @@ def slot_inspection(state, checkpoint):
         inherited = group_resolved_matches(history)
         accepted = (*accepted, *(inherited[mid] for mid in opened.inherited_match_ids))
     scheduled = opened.scheduled if opened else ()
+    match_ids = due_slot_match_ids(due)
     rows = [
         {
             "edition_id": a.edition.edition_id,
-            "match_id": slot_match_id(a, i),
+            "match_id": match_id,
             "player_a_id": ids[0] if ids else None,
             "player_b_id": ids[1] if ids else None,
             "completed": False,
             **({'completion': 'walkover'} if any(r.edition_id == a.edition.edition_id
                 and r.player_id in ids for r in withdrawals) else {}),
         }
-        for a, i, ids in due
+        for (a, _, ids), match_id in zip(due, match_ids, strict=True)
     ]
     rows += [
         {

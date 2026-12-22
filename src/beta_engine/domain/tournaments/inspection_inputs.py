@@ -59,6 +59,33 @@ def verified_plan(binding, draw, build):
     return plan
 
 
+def verified_feeder_source(source_text, expected_fingerprint, build):
+    """Reuse only private source facts derived from the exact serialized Draw.
+
+    Every enclosing feeder validation still compares its own topology and
+    calendar, and all actual-match checks still run. A mutated nested source
+    changes the complete JSON key; a changed claimed digest misses too.
+    Never retain the caller's mutable source model, or any result outside
+    this existing, disposable inspection/command scope.
+    """
+    cache = _current()
+    if cache is None:
+        return build()
+    entries = cache.setdefault("feeder_sources", {})
+    key = (source_text, expected_fingerprint)
+    if key in entries:
+        return entries[key]
+    facts = build()
+    # UTF-8 needs at most four bytes per character. Bound the exact input
+    # keys conservatively and the number of derived private topologies.
+    size = 4 * (len(source_text) + len(expected_fingerprint))
+    remaining = cache.get("feeder_source_key_budget", 4 * 1024 * 1024)
+    if len(entries) < 8 and size <= remaining:
+        entries[key] = facts
+        cache["feeder_source_key_budget"] = remaining - size
+    return facts
+
+
 def _dump_guard(record, data):
     """Bind the guard to the very dump used for the canonical digest.
 

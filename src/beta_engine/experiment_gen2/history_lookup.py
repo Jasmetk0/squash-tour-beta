@@ -15,6 +15,17 @@ def read(sink, digest):
     return text
 
 
+def read_all(sink, digests):
+    """``read`` of every digest in order, authenticating persisted texts slightly ahead."""
+    digests = tuple(digests)
+    if len(digests) < 2 or sink.pending:
+        for digest in digests:
+            yield read(sink, digest)
+        return
+    for _, raw in sink.store.iter_utf8_bytes(digests):
+        yield raw.decode()
+
+
 def _segments(sink, seq):
     for digest in seq.pages:
         page = json.loads(read(sink, digest))
@@ -103,8 +114,8 @@ def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, re
             if not wanted_keys.intersection(keys):
                 continue
             actual = set()
-            for element in elements:
-                record = model.model_validate_json(read(rt.sink, element))
+            for text in read_all(rt.sink, elements):
+                record = model.model_validate_json(text)
                 eid = identity(record)
                 key = prefix + eid
                 if key not in keys or key in actual:
@@ -407,11 +418,11 @@ def grouped_matches(rt, match_ids, select_model):
         groups.setdefault(key, set()).add(mid)
 
     for (_, elements), remaining in groups.items():
-        for digest in elements:
+        for text in read_all(rt.sink, elements):
             # One synchronous event at a time. Release the temporary graph
             # before resuming automatic cyclic collection.
             with paused_cyclic_gc():
-                for record in _accepted(rt, read(rt.sink, digest), select_model):
+                for record in _accepted(rt, text, select_model):
                     if record.match_id in remaining:
                         found[record.match_id] = owned(rt, record)
                         remaining.remove(record.match_id)

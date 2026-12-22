@@ -5,6 +5,7 @@ publication remain the caller's authority. This stateless consumer owns no
 second result ledger, invokes no implicit transitions and never auto-Saves.
 """
 import json
+from functools import partial
 from typing import Literal, Mapping
 
 from pydantic import Field, model_validator
@@ -70,10 +71,19 @@ class ScheduledKnockoutFeederPlan(FrozenInput):
     def match_seed(self, match_id):
         return scheduled_knockout_match_seed(self, match_id)
 
+    def _match_seed_lookup(self):
+        # This topology is freshly projected once, not once per match seed.
+        executable = frozenset(p.match_id for p in self.topology.plans)
+        return partial(_checked_scheduled_seed, self, executable=executable)
+
 
 def scheduled_knockout_match_seed(plan, match_id):
     """Shared stable seed for an executable match of a validated scheduled source."""
-    if match_id not in {p.match_id for p in plan.topology.plans}:
+    return _checked_scheduled_seed(plan, match_id, executable={p.match_id for p in plan.topology.plans})
+
+
+def _checked_scheduled_seed(plan, match_id, *, executable):
+    if match_id not in executable:
         raise ValueError('Scheduled seed requires an executable match, never a BYE')
     return int(canonical_hash({'schema_version':'scheduled_knockout_match_seed.v1',
         'root':plan.draw_input.draw_seed,'event':plan.draw.event_id,
@@ -116,7 +126,8 @@ def scheduled_knockout_progress(*, plan, matches,
         raise ValueError('An earlier knockout round is incomplete')
     progress = _project_draw_progress(plan=plan,draw=plan.draw,
         source_season_index=plan.schedule.main[0].week.season_index,matches=matches,
-        runtime_calendar=current.week.calendar)
+        runtime_calendar=current.week.calendar,
+        _seed_lookup=plan._match_seed_lookup if type(plan) is ScheduledKnockoutFeederPlan else None)
     due = tuple(m for m in progress.ready_matches
                 if expected[m.match_id].chronological_key == current.chronological_key)
     return progress, due

@@ -1,6 +1,6 @@
 # ATP Earth — edition audit tracker
 
-Status: the first pass of the inherited modern inventory is complete; independent nominal closure and further research are in progress. This branch carries the public-safe coordination record for the independent edition-by-edition audit. It does not carry historical tennis evidence or a production package.
+Status: the first pass of the inherited modern inventory is complete; research was paused at R348 on 2026-12-22 at the owner's request. Independent nominal closure and integration remain open. See the final engineering handoff below. This branch carries the public-safe coordination record for the independent edition-by-edition audit. It does not carry historical tennis evidence or a production package.
 
 ## Scope and completion
 
@@ -53,7 +53,7 @@ This is a documentation coordination lane from `buuk`. Keep historical-source, r
 - Newly held companion editions outside that frozen inventory are tracked separately and do not change this denominator.
 - The 811 indexed editions for 1990–1999 form a separate historical queue. A calendar row is not evidence that an individual source profile already exists. Nominal closure, production playability, W52 conversion approval and data rights remain separate; no claim of completion is made for those gates.
 
-## Active follow-up: ATP historical rules, 2000–2026
+## Historical follow-up log: ATP rules, 2000–2026
 
 Modern edition first passes are complete. The current research focus is cross-season verification of ranking and tournament rules from 2000 onward, starting with the distinction between the calendar-year Race and rolling entry rankings, countable-event eligibility, and year-end event treatment. Keep rules, transition dates, exceptional cases and reproducible verification scenarios separate from production implementation. The 1990–1999 queue is paused; its prior coverage is retained below.
 
@@ -167,6 +167,93 @@ Proposed checks distinguish a circuit's entry ranking from its rating and qualif
 The private 2000–2026 ledger has reached 210 focused topics across lower circuits, rankings, team competitions, and Olympic events. The 1,742 inherited edition first passes are a separate unchanged measure. Neither count establishes full evidence coverage, audit closure, playability, or cleared release rights.
 
 Proposed checks distinguish an entry preference from a committed place and version scoring by edition, discipline, and draw phase. Keep ranking corrections separate from regular expiry and keep individual doubles credits separate from a partnership's season total. Document competing-team designation, actual venue, and any authorized lineup exception independently. Olympic registration, reserve status, an unstarted reschedule, and a played match are distinct. No private evidence, production code, generated views, transfers, or rights status changed here.
+
+## Final pause and engineering handoff — 2026-12-22 (R348)
+
+Research was paused at the owner's request after the 348th thematic block. Do not autonomously resume the chronological audit or the thematic rotation. This is the handoff point for the technical lead and subsequent reviewers, not a release approval or a claim that the historical package is finished.
+
+| Progress measure | Status at handoff |
+| --- | --- |
+| Frozen modern inventory: distinct inherited editions | 1,742 / 1,742 first deep passes (100% first-pass coverage of that denominator) |
+| Inherited profiles originally marked HOT / open | 584 / 1,158; both groups included in the independent first-pass queue |
+| Additional preliminary ledger entries | 4, not four additional distinct editions |
+| Separately tracked companion passes | 2 in the modern snapshot above; not included in the 1,742 denominator |
+| Thematic research | R001–R348, 348 focused blocks, including ranking, lower circuits, team competitions and Olympic topics |
+| Independent nominal audit closure | Not established; qualifications and missing evidence remain |
+| Native playable package, W52 conversion, source/brand rights | Not certified or approved by this audit |
+| Lower-circuit, team and Olympic calendar completeness | Not measured against the ATP/Grand Slam denominator |
+| 1990–1999 | Separate paused historical queue; not part of modern acceptance |
+
+The prior public checkpoint R210 was an intermediate status record. The final private ledger progressed through R348; this handoff supersedes intermediate totals without implying that the underlying evidence has been transferred. This branch is public. Do not place the private evidence, private links, third-party tables or actual historical values here or in public CI; the owner can provide access to the private research ledger (two parts, with the original edition audit and thematic blocks) to an authorized reviewer through an appropriate private surface. The block IDs below are navigation handles, not replicated data.
+
+### Review entry points
+
+1. Read this tracker and the existing [W52 backlog](../../ATP_TOUR_W52_CHRONOLOGICAL_BACKLOG.md), [week mapping](../../ATP_EARTH_WEEK_MAPPING_V1.md), [sporting profiles](../../ATP_SQUASH_SPORTING_PROFILES_V1.md), [rights gate](../../TENNIS_DATA_RIGHTS_RELEASE_GATE.md), [product release gate](../../PRODUCT_RELEASE_COMPLIANCE_GATE.md), and coordination crosswalk [PR #2258](https://github.com/Jasmetk0/squash-tour-beta/pull/2258). Inspect the current integration branch and packages rather than assuming this older documentation branch is the latest engine.
+2. Use the private research ledger only when its access and intended use are authorized. Build a coverage/evidence matrix joining each historical edition by stable identifier to the existing profile and open-item schema. Search the thematic blocks by identifier; the second part starts at R170. Do not silently fill missing fields.
+3. Reconcile this matrix with the existing historical research lineage and pinned source work identified in the repository map above. Do not overwrite generated artifacts or parallelize writes to the same edition. Separate source consolidation, reusable sporting contracts, runtime implementation and W52 package conversion.
+4. Prioritize a correct, playable modern package for fictional careers: sport structure and deterministic scheduling/rankings first; no dependence on reproducing actual athletes, scores, payments, proprietary archives or branding. No runtime edits or actual acceptance runs were performed by this documentation audit.
+
+### Research routing map
+
+This map groups evidence/test proposals by engineering subsystem. Ranges and example IDs are thematic navigation, not a claim that every rule has been solved. Some topics intentionally cross subsystems.
+
+| Review lane | Research coverage to inspect | Reusable contract to design |
+| --- | --- | --- |
+| ATP / Grand Slam edition identity and calendar | All 1,742 first-pass records; early thematic blocks through R45; R62–R90; R230, R234, R238, R293, R302, R338 | Stable series and edition identifiers; category and venue revisions; scheduled versus local played dates; interruptions and cancellations; effective rule version, not present-day label |
+| Draws and entry eligibility | R38–R45, R93, R137, R149, R173, R177–R189, R201, R205, R209, R221, R225, R229, R233, R237, R241, R245, R249, R253, R257, R274, R289, R309, R313, R317, R325, R333 | Draw templates, allocations, protected rankings, junior/reserved admission, wildcard/alternate/LL/SE mechanisms, deadlines and selection/seeding snapshots; count actual vs nominal capacity |
+| Ranking and awards | R25–R28, R34–R36, R44–R45, R50, R61, R136, R146, R150, R174, R182, R186, R190, R193–R194, R202, R206, R210, R214, R218, R222, R226, R230, R234, R238, R242, R246, R250, R254, R262, R266, R270, R274, R278, R286, R290, R298, R302, R306, R310, R314, R318, R322, R326, R330, R334, R338, R342, R346 | Entry vs Race vs team ranking; award, effective date, expiry and publication; countability and reserve replacement; injury and sanctions; payout eligibility separate from payment |
+| Challenger / Futures / ITF pathways | R58–R67, R136–R137, R149, R173, R177, R181, R185, R189, R193, R201, R205, R209, R213, R217, R221, R225, R229, R233, R237, R241, R249, R253, R257, R261, R265, R269, R273, R277, R281, R285, R289, R293, R297, R301, R305, R309, R313, R317, R321, R325, R329, R333, R337, R341, R345 | Circuit governance, tier changes, series linkage and sanctioning, entry eligibility, pathways, development economics, rest/hospitality/facilities/officials; historical calendar reconstruction remains a separate deliverable |
+| Team competitions | R46–R50, R91–R120, R143, R147, R175, R179, R183, R187, R191, R195, R203, R207, R211, R215, R219, R223, R227, R231, R235, R239, R243, R247, R251, R255, R259, R263, R267, R271, R275, R279, R283, R287, R291, R295, R299, R303, R307, R311, R315, R319, R323, R327, R331, R335, R339, R343, R347 | Competition-stage formats, nation eligibility, roster revision, chosen lineup, tie orders, group ranking/tiebreak, promotion/relegation, live/dead rubbers, optional matches, team vs individual award and standings |
+| Olympic events | R51–R52, R121–R144, R148, R152, R156, R160, R164, R168, R172, R176, R180, R184, R188, R192, R196, R200, R204, R208, R212, R216, R220, R224, R228, R232, R236, R240, R244, R248, R252, R256, R260, R264, R268, R272, R276, R280, R284, R288, R292, R296, R300, R304, R308, R312, R316, R320, R324, R328, R332, R336, R340, R344, R348 | Edition-specific qualification and NOC limits, allocation and late withdrawals, discipline overlap, seeding/separation, format, points history, medals/diplomas, ceremonies, disqualification and award-review process |
+| Match rules / operations | R69–R90, R173–R180, R209, R265, R283, R287–R289, R304–R305, R311–R312, R315–R316, R320–R321, R328, R335, R339–R341, R343–R345, R347–R348 | Stage-specific scoring, equipment and weather policies, interruptions, scheduled vs actual officials/courts, injury handling, line calling, coaching, disciplinary events, rest and resumption |
+| Fictional career calibration (future) | Lower-circuit pathways, protected-entry studies, participation and award research are inputs; no full cohort calibration was completed | Separate ability/talent, skill acquisition, age, injury and recovery, participation preferences, resources, ranking and earnings. Do not infer distributions from isolated examples. |
+
+### Proposed integration priorities and acceptance contracts (not implemented)
+
+**P0 — foundations for a playable season.** Confirm calendar and package ownership, stable keys, shared templates and edition overrides. Define a data contract for each field with effective period, circuit, phase, confidence and explicit unknown state; require authorized source lineage for historical values. Resolve priority through period rule → category → edition/stage → approved exception without retroactive leakage. A template describes reusable sport behavior; a package binds versioned templates to the season calendar, event identities, approved overrides and entry/ranking policies. Compare against existing implementation before extending the interface.
+
+**P0 — registration, draw and scoring state.** Distinguish application, acceptance, reserve list, actual draw position, seeding, withdrawal and first ball. Replace an entrant without accidentally inheriting a seed; preserve legitimate byes. At match level distinguish scheduled, suspended, resumed, walkover, retirement, default, not played and completed with an actual score. An administrative outcome must not create fabricated points, rallies, duration or match starts. Preserve deterministic RNG and replay/restore behavior. Independent date/snapshot fields prevent lookahead.
+
+**P0 — ranking ledger.** Implement or verify a versioned award ledger (gross award, countable portion, reserved result, effective/posting dates and expiry). Test rolling and season rankings independently. Eligibility and exemptions are separate from sanctions. An unplayed event can occupy a mandatory slot, but need not constitute a start. A replacement should not count twice; reclassification and retrospective corrections preserve prior snapshots. Individual doubles and partnership rankings require independent ownership. Keep declared prize schedule, earned entitlement, actual payment and currency separate.
+
+**P1 — source closure.** For each modern edition/profile, map every gate to supported, qualified, unresolved or not applicable. Reconcile scheduled/actual dates, draw routes and replacements, non-starts, retirements, period points and published/observed payments. Record conflicting contemporaneous sources before correction; avoid recomputing aggregate progress from generated overviews. Missing exact first-ball times, detailed OOP, actual receipts and certain exceptional confirmations remain open. No invented values. A qualified first pass is not nominal closure.
+
+**P1 — lower circuits and team events.** Build a separate inventory/coverage denominator for lower tours and non-ATP competitions, then associate versioned format and eligibility contracts. Create synthetic progression tests before full historical fixture imports. Treat team progression, tiebreak and individual ranking awards as separate concerns. Version Olympic eligibility, NOC quotas and national nomination independently of rankings and competition schedules. Ensure cross-discipline participation is represented without duplicated athletes. Lower-circuit season counts and historical tier allocations are still incomplete.
+
+**P2 — calibration and rich operations.** Model court and equipment conditions, rest, training, officiating and weather as explicit optional inputs; prioritize actual effect on play over descriptive detail. Build a separate original/fictional cohort study for career progression, aging, financial constraints and development. Do not mistake research case checks for validated simulation distributions. Historical rules alone cannot establish realistic player generation.
+
+**Acceptance sequence:** validate schema and edition/profile joins → fixture-based rule tests → deterministic single-event simulation → full modern reference season → cross-season ranking/entry regression → replay/restore/export checks → explicit edition approval for W52 and separate release review. Reuse shared templates; avoid hundreds of bespoke engine implementations. Reconcile against current integration work, not the snapshot state of this branch.
+
+### Synthetic regression checklist
+
+These are proposed tests with invented values/identities, not historical fixtures or implemented tests.
+
+| ID | Scenario | Expected invariant |
+| --- | --- | --- |
+| CAL-01 | A tournament moves across a local date boundary or is postponed | One stable edition; original schedule, revision and actual time preserved separately; no extra edition or match |
+| DRAW-01 | A seed withdraws after draw release; an alternate enters the open line | Entry route and seed status remain separate; no implicit inherited seed |
+| DRAW-02 | Nominal draw includes empty slots and a last-round qualifying withdrawal | Count accepted entrants, physical starts and advancement independently |
+| MATCH-01 | Bye, walkover, mid-match retirement, default and weather suspension | Different lifecycle states; no fabricated rallies or duration; resume retains score and equipment state |
+| RANK-01 | Gross award 100, a previously countable 80 is replaced | Net change +20, not +100; retain the award and displaced result in ledger |
+| RANK-02 | Two independent expiration dates and delayed publication | Correct effective snapshot, no future information in entry/seed decisions |
+| RANK-03 | A player qualifies independently for two rankings (individual and partnership) | Separate owners, eligibility, credit, rank and expiration |
+| RANK-04 | Identical on-court outcome under two effective rule revisions | Different rule outputs only where applicable; historical awards not retroactively repriced |
+| TEAM-01 | Nation tie settled before final individual rubber, optional match then played | Actual individual result recorded; team winner unchanged; standings rule governs counting |
+| TEAM-02 | Team roster changes after publication; same athlete selected for singles and doubles | Preserve revisions; check selection eligibility per discipline and stage; no duplicated athlete |
+| TEAM-03 | Two or three nations tied on team wins, different set/game ratios | Apply versioned tiebreak ordering; no accidental tie resolution using the wrong score units |
+| OLY-01 | A national quota is full despite a qualifying ranking | Qualification route does not override quota; handle reallocation under event-specific policy |
+| OLY-02 | Medal contest decided by walkover or a later adjudication | Separate valid placement from physical start; review and award records are independently versioned |
+| LOWER-01 | Player first enters a lower tier via an alternate/reserved slot and earns points later | Entry, first qualifying result, first point and first published ranking are independent |
+| OPS-01 | Court/official assignment changes after rain postponement | One logical match; multiple assignments, with reliable actual-state evidence |
+| RIGHTS-01 | Unknown source permission in historical test input | Fail closed for public export/distribution; keep fictional base-game fixtures unaffected |
+
+### Explicit open issues and next reviewer decision
+
+- Do not infer complete ATP information from the first-pass count; detailed evidence gates and historical exception handling need consolidation. Resolve any inconsistencies in source rule revisions with period-native evidence, including conflicting sanction/mandatory-event policy wording and publication/expiry edge cases.
+- Thematic blocks contain individually researched mechanisms, not a canonical data registry. Some historical records have unresolved timing, actual payment, reserve assignment or authority-of-exception details. Preserve these as qualified/open fields.
+- Keep the 1990–1999 queue separate, and do not start it as part of this handoff.
+- For each proposed change, state the affected canonical source/contract, the exact approved audience and rights status, evidence/uncertainty, and the planned test. No production pack, generated-view update, W52 transfer or merge was performed by this handoff.
+- Next action for the technical reviewer: use this coordination document to prepare a gap-to-contract matrix and a prioritized, non-overlapping implementation plan against current integration HEAD. Request private evidence access from the owner for the exact topic/edition needed; route uncleared data to the existing IP-02 rights workflow rather than mirroring the evidence.
 
 ## Separate 1990–1999 first-pass queue
 

@@ -65,3 +65,22 @@ def test_invalid_level_does_not_create_store(tmp_path, level):
     with pytest.raises(ValueError, match="compression level"):
         L5Store(path, create=True, compression_level=level)
     assert not path.exists()
+
+
+def test_screen_rejects_fast_but_large_and_slow_to_read_candidates():
+    from tools.measure_gen2_blob_compression_20261222 import select_level
+
+    def row(size, cpu, read):
+        return dict(body_bytes=size, compress_cpu_s=cpu, inflate_verify_cpu_s=read)
+
+    corpus = {"levels": {
+        "6": row(1000, 10.0, 5.0),
+        "1": row(1040, 2.0, 5.0),  # too large
+        "3": row(1010, 3.0, 5.6),  # slower authenticated reads
+        "4": row(1020, 6.0, 5.0),
+        "5": row(1000, 9.5, 5.0),  # too little compression gain
+    }}
+    assert select_level(corpus) == 4
+    corpus["levels"]["4"]["body_bytes"] = 1021
+    assert select_level(corpus) is None
+

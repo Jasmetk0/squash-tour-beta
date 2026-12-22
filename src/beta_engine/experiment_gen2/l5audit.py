@@ -65,21 +65,27 @@ def audit_checkpoint(store, run_id, revision_id, root):
     count = 0
 
     def extend(digests):
-        # A segment/window can hold many complete rally logs. Keep one
-        # inflated event at a time and hash every occurrence in Saved order.
+        # A segment/window can hold many complete rally logs. Keep a few
+        # inflated events at a time and hash every occurrence in Saved order.
         nonlocal count
-        for digest in digests:
+        for _, raw in store.iter_utf8_bytes(digests):
             if count:
                 state.update(b",")
-            state.update(store.get_utf8_bytes(digest))
+            state.update(raw)
             count += 1
 
-    for segment_digest in seq.segments(store):
-        segment = store.get_json(segment_digest)
-        seq._check_segment(segment)
-        if segment["start"] != count:
-            raise G2IntegrityError(f"{revision_id}: closed events are not contiguous")
-        extend(segment["elements"])
+    def closed_events():
+        # Check every segment before any of its events is read.
+        start = 0
+        for segment_digest in seq.segments(store):
+            segment = store.get_json(segment_digest)
+            seq._check_segment(segment)
+            if segment["start"] != start:
+                raise G2IntegrityError(f"{revision_id}: closed events are not contiguous")
+            start += len(segment["elements"])
+            yield from segment["elements"]
+
+    extend(closed_events())
     if count != seq.base:
         raise G2IntegrityError(f"{revision_id}: closed events do not add up to their base")
     suffix = checkpoint_suffix(type("F", (), frame))

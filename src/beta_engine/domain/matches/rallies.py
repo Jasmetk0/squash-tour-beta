@@ -13,6 +13,7 @@ from beta_engine.domain.matches.content_hash import (
     create_with_input_hash,
     create_with_validated_hash,
     hash_check_deferred,
+    model_sha256,
 )
 from beta_engine.domain.matches.gameplans import RallyGameplanContext
 from beta_engine.domain.matches.rally_rules import (
@@ -377,6 +378,9 @@ class RallyStaminaOutcomeContext(BaseModel):
         return self
 
 
+_HASH_FIELDS = ("event_hash", "event_hash_algorithm")
+
+
 class RallyEvent(BaseModel):
     schema_version: Literal[
         "rally_event.v1",
@@ -429,6 +433,11 @@ class RallyEvent(BaseModel):
 
     @classmethod
     def _event_hash(cls, event: RallyEvent, *, fresh_json: bool = True) -> str:
+        if fresh_json and event.schema_version == "rally_event.v6":
+            # Only older versions remove members from the dumped event.
+            known = model_sha256(event, _HASH_FIELDS)
+            if known is not None:
+                return known
         return cls._content_hash(
             cls._hash_payload(
                 event.model_dump(
@@ -708,14 +717,7 @@ class RallyEvent(BaseModel):
             raise ValueError("legacy rally event cannot contain gameplan context")
         if hash_check_deferred(self):
             return self  # The engine factory hashes this validated value.
-        if self.event_hash != self._content_hash(
-            self._hash_payload(
-                self.model_dump(
-                    mode="json", exclude={"event_hash", "event_hash_algorithm"}
-                ),
-                _fresh_json_dump=True,
-            )
-        ):
+        if self.event_hash != self._event_hash(self):
             raise ValueError("rally event hash mismatch")
         return self
 

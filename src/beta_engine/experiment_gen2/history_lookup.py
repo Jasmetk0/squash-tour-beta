@@ -1,5 +1,6 @@
 """Authenticated lookups in the current L5 prefix. No cross-command model state."""
 
+import contextlib
 import json
 from itertools import islice
 
@@ -13,6 +14,20 @@ def read(sink, digest):
     if digest in sink.pending and digest_text(text) != digest:
         raise G2IntegrityError("Pending history differs from its digest")
     return text
+
+
+def read_all(sink, digests):
+    """``read`` of every digest in order, authenticating persisted texts slightly ahead."""
+    digests = tuple(digests)
+    if len(digests) < 2 or sink.pending:
+        for digest in digests:
+            yield read(sink, digest)
+        return
+    with contextlib.closing(sink.store.iter_utf8_bytes(digests)) as stream:
+        for _, raw in stream:
+            text = raw.decode()
+            del raw  # these texts can exceed 100 MB, keep one form of it
+            yield text
 
 
 def _segments(sink, seq):
@@ -103,8 +118,8 @@ def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, re
             if not wanted_keys.intersection(keys):
                 continue
             actual = set()
-            for element in elements:
-                record = model.model_validate_json(read(rt.sink, element))
+            for text in read_all(rt.sink, elements):
+                record = model.model_validate_json(text)
                 eid = identity(record)
                 key = prefix + eid
                 if key not in keys or key in actual:
@@ -363,6 +378,23 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None):
     return result
 
 
+def _group_texts(rt, groups, select_model):
+    """The texts to decode per group, without events that a child process has validated."""
+    from beta_engine.experiment_gen2.archive_workers import absent_events
+
+    parts = [(elements, remaining) for (_, elements), remaining in groups.items()]
+    absent = absent_events(rt, parts, select_model)
+    if absent is None:
+        for elements, remaining in parts:
+            with contextlib.closing(read_all(rt.sink, elements)) as texts:
+                yield remaining, texts
+        return
+    with absent:
+        for group, (elements, remaining) in enumerate(parts):
+            yield remaining, (read(rt.sink, digest) for index, digest in enumerate(elements)
+                              if not absent(group, index))
+
+
 def grouped_matches(rt, match_ids, select_model):
     """One clean, private Finals read: authenticate each selected segment once.
 
@@ -406,19 +438,20 @@ def grouped_matches(rt, match_ids, select_model):
         key = (segment["start"], tuple(segment["elements"]))
         groups.setdefault(key, set()).add(mid)
 
-    for (_, elements), remaining in groups.items():
-        for digest in elements:
-            # One synchronous event at a time. Release the temporary graph
-            # before resuming automatic cyclic collection.
-            with paused_cyclic_gc():
-                for record in _accepted(rt, read(rt.sink, digest), select_model):
-                    if record.match_id in remaining:
-                        found[record.match_id] = owned(rt, record)
-                        remaining.remove(record.match_id)
-            if not remaining:
-                break
-        if remaining:
-            raise KeyError(next(mid for mid in ids if mid in remaining))
+    with contextlib.closing(_group_texts(rt, groups, select_model)) as readings:
+        for remaining, texts in readings:
+            for text in texts:
+                # One synchronous event at a time. Release the temporary graph
+                # before resuming automatic cyclic collection.
+                with paused_cyclic_gc():
+                    for record in _accepted(rt, text, select_model):
+                        if record.match_id in remaining:
+                            found[record.match_id] = owned(rt, record)
+                            remaining.remove(record.match_id)
+                if not remaining:
+                    break
+            if remaining:
+                raise KeyError(next(mid for mid in ids if mid in remaining))
     check_history_head(rt)
     if before != _position(rt):
         raise G2ConflictError("Saved history changed during grouped match lookup")

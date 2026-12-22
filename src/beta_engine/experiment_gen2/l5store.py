@@ -22,6 +22,8 @@ to be walked from the genesis to authenticate HEAD:
 
 from __future__ import annotations
 
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 from itertools import islice
 import json
@@ -93,6 +95,8 @@ def is_native_fork_header(header):
             or header.get("kind") in {NATIVE_FORK_MIGRATION, NATIVE_FORK_SAVED, NATIVE_FORK_RESTORE})
 
 MAX_BODY_BYTES = 1 << 31
+READ_AHEAD = 3  # texts inflated and authenticated ahead of a sequential reader
+_END = object()
 PAGE = int(os.environ.get("G2_L5_PAGE", "64"))  # segments per frozen page
 XZ_MAGIC = b"\xfd7zXZ\x00"  # cold-tier body; a zlib body starts with 0x78
 
@@ -115,6 +119,26 @@ CREATE TABLE IF NOT EXISTS l5_index(
 
 def digest_text(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _authenticated_bytes(digest, body):
+    """Inflate one stored body completely and compare it with the digest it was asked for."""
+    try:
+        if body[:6] == XZ_MAGIC:
+            inflater = lzma.LZMADecompressor(format=lzma.FORMAT_XZ)
+            raw = inflater.decompress(body, MAX_BODY_BYTES)
+            if not inflater.eof or inflater.unused_data:
+                raise G2IntegrityError(f"Blob {digest[:12]} is truncated or has trailing bytes")
+        else:
+            inflater = zlib.decompressobj()
+            raw = inflater.decompress(body, MAX_BODY_BYTES)
+            if inflater.unconsumed_tail or not inflater.eof or inflater.unused_data:
+                raise G2IntegrityError(f"Blob {digest[:12]} is truncated or has trailing bytes")
+    except (zlib.error, lzma.LZMAError) as exc:
+        raise G2IntegrityError(f"Blob {digest[:12]} does not inflate") from exc
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise G2IntegrityError(f"Blob {digest[:12]} does not match its digest")
+    return raw
 
 
 class Counters:
@@ -239,24 +263,61 @@ class L5Store:
         return self._inflate_bytes(digest, body).decode()
 
     def _inflate_bytes(self, digest, body):
-        try:
-            if body[:6] == XZ_MAGIC:
-                inflater = lzma.LZMADecompressor(format=lzma.FORMAT_XZ)
-                raw = inflater.decompress(body, MAX_BODY_BYTES)
-                if not inflater.eof or inflater.unused_data:
-                    raise G2IntegrityError(f"Blob {digest[:12]} is truncated or has trailing bytes")
-            else:
-                inflater = zlib.decompressobj()
-                raw = inflater.decompress(body, MAX_BODY_BYTES)
-                if inflater.unconsumed_tail or not inflater.eof or inflater.unused_data:
-                    raise G2IntegrityError(f"Blob {digest[:12]} is truncated or has trailing bytes")
-        except (zlib.error, lzma.LZMAError) as exc:
-            raise G2IntegrityError(f"Blob {digest[:12]} does not inflate") from exc
-        if hashlib.sha256(raw).hexdigest() != digest:
-            raise G2IntegrityError(f"Blob {digest[:12]} does not match its digest")
+        raw = _authenticated_bytes(digest, body)
         self.counters.blobs_read += 1
         self.counters.bytes_read += len(raw)
         return raw
+
+    def iter_utf8_bytes(self, digests):
+        """``get_utf8_bytes`` of every digest in order, reading slightly ahead.
+
+        zlib and SHA-256 release the GIL for these large texts, so the next few
+        can be inflated and authenticated while the consumer handles the current
+        one. SQLite and the counters stay on the calling thread. An error, also
+        one of the ``digests`` source, is raised at its own position in the
+        sequence, and nothing after it is yielded. At most ``READ_AHEAD``
+        finished texts wait for the consumer.
+        """
+        source = iter(digests)
+        waiting = deque()
+        with ThreadPoolExecutor(max_workers=READ_AHEAD, thread_name_prefix="g2-l5-read") as pool:
+            try:
+                while True:
+                    while len(waiting) < READ_AHEAD:
+                        try:
+                            digest = next(source, _END)
+                            if digest is _END:
+                                break
+                            body = self._read_blob_body(digest)
+                        except Exception as failure:
+                            waiting.append((None, None, failure))
+                            source = iter(())
+                            break
+                        waiting.append((digest, pool.submit(_authenticated_bytes, digest, body), None))
+                    if not waiting:
+                        return
+                    digest, future, error = waiting.popleft()
+                    if error is not None:
+                        raise error
+                    raw = future.result()
+                    del future
+                    self.counters.blobs_read += 1
+                    self.counters.bytes_read += len(raw)
+                    if not raw.isascii():
+                        raw.decode("utf-8")
+                    # The consumer may drop the bytes while it builds a large model.
+                    own = [raw]
+                    del raw
+                    yield digest, own.pop()
+            finally:
+                # The traceback of a raised error refers to this frame. Drop the
+                # way back, or the cycle keeps everything decoded so far alive.
+                error = future = None
+                while waiting:
+                    future = waiting.popleft()[1]
+                    if future is not None:
+                        future.cancel()
+                future = None
 
     def get_utf8_bytes(self, digest: str) -> bytes:
         """Same authenticated UTF-8 input as get_blob(digest).encode(), without a round trip."""
@@ -302,7 +363,7 @@ class L5Store:
     def _read_blob_body(self, digest: str) -> bytes:
         row = self.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()
         if row is None:
-            raise G2IntegrityError(f"Blob {digest[:12]} is missing")
+            raise G2IntegrityError(f"Blob {str(digest)[:12]} is missing")
         return row[0]
 
     def get_blob(self, digest: str) -> str:

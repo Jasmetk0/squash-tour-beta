@@ -115,3 +115,26 @@ def test_duplicate_ids_rejected_and_anchor_guard(archive):
     rt.store.branch_head = Mock(return_value=("changed", "root"))
     with pytest.raises(G2ConflictError, match="ancestor verification"):
         history_lookup.grouped_matches(rt, ("closed",), select_model)
+
+
+def test_read_all_keeps_order_and_raises_a_corrupt_body_at_its_position(archive):
+    rt, append = archive
+    digests = append([(f"m{n}", "branch") for n in range(12)])
+    expected = [history_lookup.read(rt.sink, digest) for digest in digests]
+    assert list(history_lookup.read_all(rt.sink, iter(digests))) == expected
+    rt.store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (b"bad", digests[7]))
+    seen = []
+    with pytest.raises(G2IntegrityError, match="inflate"):
+        for text in history_lookup.read_all(rt.sink, digests):
+            seen.append(text)
+    assert seen == expected[:7]
+
+
+def test_read_all_of_a_draft_authenticates_its_pending_texts(archive):
+    rt, append = archive
+    digests = append([("closed", "branch")])
+    draft = rt.sink.put_blob('{"draft":1}')
+    assert list(history_lookup.read_all(rt.sink, (*digests, draft)))[1] == '{"draft":1}'
+    rt.sink.pending[draft] = '{"draft":2}'
+    with pytest.raises(G2IntegrityError):
+        list(history_lookup.read_all(rt.sink, (*digests, draft)))

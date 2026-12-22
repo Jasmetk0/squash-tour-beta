@@ -33,6 +33,26 @@ def test_checkpoint_decode_restores_collector_on_failure(enabled, tmp_path):
         gc.enable() if previous else gc.disable()
 
 
+@pytest.mark.parametrize("fail", [False, True])
+def test_encoder_covers_the_complete_load_and_ends_with_it(fail):
+    from beta_engine.domain.canonical_records import scoped_writer
+
+    seen = []
+
+    def decode_head(*_, **__):
+        seen.append(scoped_writer.get()({}))
+        if fail:
+            raise ValueError("invalid head")
+
+    rt = SimpleNamespace(borrows_heap=True, _native_writer=lambda value: b"native", _decode_head=decode_head)
+    if fail:
+        with pytest.raises(ValueError, match="invalid head"):
+            L5Runtime._decode(rt, "r", "root", {}, expected_head=None)
+    else:
+        L5Runtime._decode(rt, "r", "root", {}, expected_head=None)
+    assert seen == [b"native"] and scoped_writer.get() is None
+
+
 @pytest.fixture
 def archived(tmp_path, monkeypatch):
     # Real SQLite and version guards. Small controlled projections replace

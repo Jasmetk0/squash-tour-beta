@@ -24,7 +24,7 @@ from beta_engine.domain.tournaments.calendar_tour import (
 )
 from beta_engine.domain.tournaments.point_award_authority import TournamentPlayerPointAwardAuthority
 from beta_engine.experiment_gen2.fax_finals_race import championship_reference, checked_champions
-from beta_engine.experiment_gen2.history_lookup import check_history_head, read
+from beta_engine.experiment_gen2.history_lookup import check_history_head, read_all
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 STAGE = "finals-admission"
@@ -59,8 +59,8 @@ def eligible_sources(pilot, *, spec=None):
 
 
 def _records(rt, sequence, active, model):
-    for digest in rt.closed[sequence].element_digests(rt.sink):
-        yield model.model_validate_json(read(rt.sink, digest))
+    for text in read_all(rt.sink, rt.closed[sequence].element_digests(rt.sink)):
+        yield model.model_validate_json(text)
     yield from active
 
 

@@ -305,6 +305,34 @@ def _freeze_heap(collect=False):
         gc.freeze()
 
 
+@contextlib.contextmanager
+def _loading_heap(*, borrowed=False):
+    """Decode a Saved head without rescanning its growing graph (Gen II-L5).
+
+    Automatic collections during a load repeatedly walk every model decoded so
+    far, and the release of a pause queues all of them in the youngest
+    generation. Collect the garbage that existed BEFORE the load, then let the
+    loader exempt finished strict decodes with ``_freeze_heap()``. They are
+    acyclic frozen models, so only reference counting ever frees them.
+    Validation after the decode still ends with the ordinary step collection.
+    A failed load returns the heap to the collector, unless the reader borrows
+    the heap of a runtime that stays open (see ``L2Runtime.borrows_heap``).
+    """
+    from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
+
+    with paused_cyclic_gc():
+        if os.environ.get("G2_GC_FREEZE", "1") != "0":
+            import gc
+
+            gc.collect()
+        try:
+            yield
+        except BaseException:
+            if not borrowed:
+                _unfreeze_heap()
+            raise
+
+
 def _unfreeze_heap():
     """Phase 6: a closed runtime's heap must become collectable again."""
     if os.environ.get("G2_GC_FREEZE", "1") != "0":
@@ -501,6 +529,11 @@ class L2Runtime:
             completed_tournaments(self.cp.events)
         return self.evict_detail()
 
+    # A disposable reader inside an open runtime. Its close must not return the
+    # owner's frozen history to the collector: the next collection would walk
+    # all of it. The owner's own close still unfreezes everything.
+    borrows_heap = False
+
     def close(self):
         if self._scope is not None:
             self._scope.__exit__(None, None, None)
@@ -509,7 +542,8 @@ class L2Runtime:
         if self.mirror is not None:
             self.mirror.close()
             self.mirror = None
-        _unfreeze_heap()
+        if not self.borrows_heap:
+            _unfreeze_heap()
 
     def _enter_scope(self):
         """Gen II-L2 uses one private replay scope PER STEP (see ``_step_scope``)."""

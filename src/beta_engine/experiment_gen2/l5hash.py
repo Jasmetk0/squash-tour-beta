@@ -123,7 +123,8 @@ class CheckpointHash:
     def start(cls, cp, text_of):
         return cls(Sha256State().update(checkpoint_prefix(cp)), 0, text_of)
 
-    def _extend(self, events, *, encode=None):
+    def extend(self, events, *, encode=None):
+        """Continue the state over ``events``; unchanged leading objects are kept."""
         chain = self.chain
         keep = 0
         while keep < len(chain) and keep < len(events) and chain[keep][0] is events[keep]:
@@ -138,13 +139,13 @@ class CheckpointHash:
         return state
 
     def fingerprint(self, cp, *, encode=None) -> str:
-        return self._extend(cp.events, encode=encode).copy().update(checkpoint_suffix(cp)).hexdigest()
+        return self.extend(cp.events, encode=encode).copy().update(checkpoint_suffix(cp)).hexdigest()
 
     def close(self, events, count):
         """The first ``count`` window events became closed history."""
         if not count:
             return
-        state = self._extend(events[:count])
+        state = self.extend(events[:count])
         self.base, self.closed = state, self.closed + count
         self.chain = []
 

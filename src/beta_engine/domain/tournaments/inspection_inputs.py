@@ -42,6 +42,17 @@ def _current():
     return cache if cache and cache.get("active") else None
 
 
+@contextmanager
+def saved_load_inputs(*, draws=128):
+    """The same reuse for one Saved load, which meets every Draw of its window.
+
+    Keeps up to ``draws`` distinct Draw plans and feeder sources, no Match guards.
+    """
+    with inspection_inputs(match_guard_budget=0):
+        _inputs.get().update(plan_limit=draws, feeder_limit=draws)
+        yield
+
+
 def verified_plan(binding, draw, build):
     cache = _current()
     if cache is None:
@@ -54,7 +65,7 @@ def verified_plan(binding, draw, build):
         if expected is None or expected == _snapshot(plan):
             return plan
     plan = build(draw)
-    if len(cache) < 16:
+    if len(cache) < cache.get("plan_limit", 16):
         cache[key] = (plan, _snapshot(plan) if isinstance(plan, BaseModel) else None)
     return plan
 
@@ -80,7 +91,7 @@ def verified_feeder_source(source_text, expected_fingerprint, build):
     # keys conservatively and the number of derived private topologies.
     size = 4 * (len(source_text) + len(expected_fingerprint))
     remaining = cache.get("feeder_source_key_budget", 4 * 1024 * 1024)
-    if len(entries) < 8 and size <= remaining:
+    if len(entries) < cache.get("feeder_limit", 8) and size <= remaining:
         entries[key] = facts
         cache["feeder_source_key_budget"] = remaining - size
     return facts

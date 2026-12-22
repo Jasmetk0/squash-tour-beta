@@ -94,6 +94,8 @@ from beta_engine.experiment_gen2.runtime_l2 import (
     G2Unsupported,
     L2Runtime,
     _fault,
+    _freeze_heap,
+    _loading_heap,
     _Mirror,
     _tour_elements,
     _validation_plan,
@@ -221,6 +223,7 @@ class Window:
 def historical_reader(runtime, sporting, pointer, head, *, semantic):
     """Own a single disposable reader over the caller's authenticated ancestor."""
     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
+    probe.borrows_heap = True
     try:
         probe._load_head(semantic=semantic, head=head)
         yield probe
@@ -443,6 +446,18 @@ class L5Runtime(L2Runtime):
             self._absent_matches = ()
 
     def _decode(self, rid, root, header, *, expected_head, fax_frame_inspection=False):
+        from beta_engine.domain.tournaments.inspection_inputs import saved_load_inputs
+
+        # Every slot of an Edition embeds the same signed Draw. Rebuild its plan
+        # once per distinct complete content, within this load only.
+        # Archived Finals sources are strict event reads too, so the encoder is
+        # scoped to the complete cold verification.
+        with (_loading_heap(borrowed=self.borrows_heap), saved_load_inputs(),
+              active_writer(self._native_writer)):
+            self._decode_head(rid, root, header, expected_head=expected_head,
+                              fax_frame_inspection=fax_frame_inspection)
+
+    def _decode_head(self, rid, root, header, *, expected_head, fax_frame_inspection):
         if fax_frame_inspection and (
             header.get("payload_schema_version") != FAX_SETUP_SCHEMA
             or header.get("kind") != FAX_SETUP_OPENING_FRAME
@@ -516,13 +531,11 @@ class L5Runtime(L2Runtime):
         # Authenticate and parse each window in bounded batches rather than
         # holding all inflated JSON alongside the reconstructed models.
         self.windows = {}
-        # Use the same scoped encoder as closed history for strict event
-        # hash checks. All models and validators still run on both loads.
-        with active_writer(self._native_writer):
-            cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"])
+        cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"])
         state = self._decode_tour(manifests[TOUR_KEY], {f: windows[f"tour.{f}"] for f in TOUR_SEQS})
         life, life_docs = self._decode_list(windows["lifecycle.states"], "lifecycle.states")
         health, health_docs = self._decode_list(windows["health.states"], "health.states")
+        _freeze_heap()
         # Preserve the old reader's physical integrity coverage even for
         # extra manifest sequences not consumed by the ordinary projections.
         for name, part in windows.items():
@@ -567,7 +580,8 @@ class L5Runtime(L2Runtime):
             if fax_frame_inspection:
                 self.summary = summary
         # Always hash complete validated models, never a remembered blob
-        # digest. The optional encoder is scoped to this cold verification.
+        # digest. With the compiled writer ``_decode_cp`` already hashed each
+        # frozen event right after its validation. The optional encoder is scoped to this cold verification.
         self.cp_fp = self.cp_fingerprint(cp, opening=True)
         self.tour_fingerprint = self.tour_fingerprint_of(state)
         if (state.checkpoint_fingerprint != self.cp_fp or (state.run_id, state.branch_id) != (self.run_id, self.branch_id)
@@ -639,7 +653,9 @@ class L5Runtime(L2Runtime):
         cls = GlobalCompetitionCheckpoint
         root = self._strict(self.store.get_blob(manifest["root_cp"]), cls.model_fields["competition_root"].annotation)
         events = []
-        for digest, text in self.store.iter_blobs(part["window"]):
+        for digest, raw in self.store.iter_utf8_bytes(part["window"]):
+            text = raw.decode()
+            del raw
             # Most of this graph stays live until the next closing. Avoid
             # repeatedly scanning it as the window grows. Re-enter the shared
             # pause at each event so long loads service its collection budget.
@@ -647,6 +663,12 @@ class L5Runtime(L2Runtime):
                 event = history_lookup.decode_checkpoint_event(text, _event_model)
             self._remember(event, digest)
             events.append(event)
+            # A later budgeted collection need not walk this event again.
+            _freeze_heap()
+            if self._native_writer is not None:
+                # Re-encode the validated event while it is still in the CPU
+                # caches. The opening fingerprint continues the same chain.
+                self.cp_hash.extend(events, encode=self._decoded_event_bytes)
         frame = manifest["frame"]
         cp = cls.model_construct(**{k: frame[k] for k in ("schema_version", "run_id", "branch_id")},
                                  competition_root=root, events=tuple(events))
@@ -768,6 +790,9 @@ class L5Runtime(L2Runtime):
         return self.cp_hash.fingerprint(cp)
 
     def _decoded_event_bytes(self, event):
+        encoded = self._native_writer.model(event)
+        if encoded is not None:
+            return encoded
         data = event.model_dump(mode="json")
         encoded = self._native_writer(data)
         return encoded if encoded is not None else u_text(data).encode()

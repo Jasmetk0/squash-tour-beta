@@ -6,30 +6,48 @@ on:
 permissions:
   contents: read
 jobs:
-  audit-regressions:
+  rng:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       PYTHONPATH: 'src:.'
       BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 39e295bcafe086428c454c7d47fb645d4a054050
+          fetch-depth: 0
+          ref: 382b726a503748b49f18e8e9b21d28b7b45f9538
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          python-version: '3.11.16'
-      - name: Recheck the thirteen tests from audit appendix A and adjacent controls
+          python-version: '3.12.10'
+      - name: Pin both code versions and dependencies
         run: |
+          test "$(git rev-parse HEAD)" = 382b726a503748b49f18e8e9b21d28b7b45f9538
+          git worktree add --detach "$RUNNER_TEMP/base" f932444adb0aa80e31c272b871f0e6847b1c1861
+          git diff --check f932444adb0aa80e31c272b871f0e6847b1c1861 HEAD
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
-          python -m pytest -o addopts= --disable-warnings --tb=short -vrA tests/application/test_app_bootstrap.py \
-            tests/application/test_authoritative_simulation_stabilization.py::test_terminal_walkover_closes_canonical_tournament_with_stage_points \
-            tests/application/test_authoritative_slot_matches.py::test_multi_event_authority_is_canonical_across_registry_insertion_order \
-            tests/application/test_authoritative_slot_matches.py::test_multi_event_chronology_blocker_has_no_authoritative_mutation \
-            tests/application/test_authoritative_slot_matches.py::test_post_cutoff_walkover_commits_group_without_sporting_effects \
-            tests/application/test_authoritative_slot_matches.py::test_retry_conflict_exactly_once_branch_isolation_and_faults \
-            tests/application/test_authoritative_slot_matches.py::test_same_adopted_event_is_branch_safe_and_legacy_registry_is_read_only \
-            tests/application/test_authoritative_slot_matches.py::test_two_real_owned_branches_keep_independent_slot_histories \
-            tests/infrastructure/test_ranking_revision_install.py \
-            tests/api/test_gen2_native_validation.py
+          python -m pip check
+      - name: Compare old and new managed profiles under identical dependencies
+        run: |
+          for code in "$RUNNER_TEMP/base" "$PWD"; do
+            (
+              cd "$code"
+              python - <<'PY'
+          from pathlib import Path
+          from beta_engine.experiment_gen2.internal import configure_internal_runtime
+          configure_internal_runtime()
+          from beta_engine.experiment_gen2.managed_profiles import opening, package, resolve_profile
+          from beta_engine.experiment_gen2.native_creation import create
+          key = "synthetic-w52-w4-v1"
+          p = resolve_profile(key)
+          name = "Přesný předchozí profil"
+          path = Path("never-created.sqlite")
+          print("default", opening(path,name,key)["preview_fingerprint"])
+          for mode in (None, "logical-week.v2"):
+              result = create(path, name=name, clock=p.clock, generation=p.generation, edition_package=package(p), weekly_rng=mode)
+              print("explicit", mode, result["preview_fingerprint"])
+          PY
+            )
+          done

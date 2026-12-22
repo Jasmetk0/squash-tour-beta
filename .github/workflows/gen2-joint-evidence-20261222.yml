@@ -2,6 +2,9 @@ name: Gen II isolated integration evidence
 on:
   push:
     branches: ['verify/gen2-joint-acceptance-20261222']
+    paths-ignore:
+      - '.github/workflows/gen2-joint-evidence-20261222.yml'
+      - '.github/workflows/gen2-joint-followup-20261222.yml'
 permissions:
   contents: read
 jobs:
@@ -36,7 +39,7 @@ jobs:
           overlay fb734d9d9186ad0b1545d212836a460d93d78c12 1dd348fadf226776cd1826685041faa632421cc9
           overlay 57b9f9bcd4c2da2e3659fdfd99989cad0f2f6876 82bcd248f52b7dcde46c7b5bca2ae913e7a4d054
           overlay 84ddcd2d766e9634f12069e62759d7a99fd499e5 6ca5d94fb000d971505af52fa342b045504bdb22
-          git diff --exit-code "$(git write-tree)" HEAD -- . ':(exclude).github/workflows/gen2-joint-evidence-20261222.yml'
+          git diff --exit-code "$(git write-tree)" HEAD -- . ':(exclude).github/workflows/gen2-joint-evidence-20261222.yml' ':(exclude).github/workflows/gen2-joint-followup-20261222.yml'
       - name: Build native writer and install locked dependencies
         run: |
           python -I tools/build_gen2_canonical.py

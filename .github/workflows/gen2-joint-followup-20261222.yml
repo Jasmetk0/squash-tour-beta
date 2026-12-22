@@ -1,0 +1,50 @@
+name: Gen II isolated acceptance follow-up
+on:
+  push:
+    branches: ['verify/gen2-joint-acceptance-20261222']
+    paths: ['.github/workflows/gen2-joint-followup-20261222.yml']
+permissions:
+  contents: read
+jobs:
+  changed-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      PYTHONPATH: 'src:.'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 8cd6991bac71b05f7e9cf05089dfdebebaea5069
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pytest -o addopts= --tb=short -vrA tests/application/test_app_bootstrap.py tests/api/test_gen2_native_validation.py
+  desktop-error:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51184599313
+          name: internal-manual-pair-diagnostic-fb734d9d9186ad0b1545d212836a460d93d78c12
+          path: ${{ runner.temp }}/inspect
+      - name: Identify the failed portable build assertion without dumping career data
+        run: |
+          python - <<'PY'
+          import os, re
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "inspect"
+          log, = root.rglob("05-desktop-acceptance.log")
+          lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+          for line in lines:
+              if re.search(r'acceptance.py", line|AssertionError|TimeoutError|ConnectionError|^\S+Error:|^\s*assert ', line):
+                  print("desktop:", line[:250])
+          PY

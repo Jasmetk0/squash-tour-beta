@@ -22,8 +22,8 @@ from beta_engine.experiment_gen2.l5store import L5Store
 
 # A child pays for its imports first. Few events are faster in the parent.
 MIN_EVENTS = 24
-# One archived slot of a full field can hold over 100 MB of JSON, about 1.7 GiB
-# as models. Two children keep a long career below the 8 GiB product limit.
+# A child used up to 0.9 GiB in S2 W6. Admit two with a margin for larger slots,
+# so that a long career stays below the 8 GiB product limit.
 MAX_CHILDREN = 2
 CHILD_MIB = 2048
 # Meanwhile the parent can hold such a slot as well, plus its texts.

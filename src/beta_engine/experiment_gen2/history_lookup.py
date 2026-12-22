@@ -1,7 +1,7 @@
 """Authenticated lookups in the current L5 prefix. No cross-command model state."""
 
+import contextlib
 import json
-from contextlib import closing
 from itertools import islice
 
 from beta_engine.experiment_gen2.l5store import digest_text
@@ -23,7 +23,7 @@ def read_all(sink, digests):
         for digest in digests:
             yield read(sink, digest)
         return
-    with closing(sink.store.iter_utf8_bytes(digests)) as stream:
+    with contextlib.closing(sink.store.iter_utf8_bytes(digests)) as stream:
         for _, raw in stream:
             text = raw.decode()
             del raw  # these texts can exceed 100 MB, keep one form of it
@@ -386,7 +386,7 @@ def _group_texts(rt, groups, select_model):
     absent = absent_events(rt, parts, select_model)
     if absent is None:
         for elements, remaining in parts:
-            with closing(read_all(rt.sink, elements)) as texts:
+            with contextlib.closing(read_all(rt.sink, elements)) as texts:
                 yield remaining, texts
         return
     with absent:
@@ -438,7 +438,7 @@ def grouped_matches(rt, match_ids, select_model):
         key = (segment["start"], tuple(segment["elements"]))
         groups.setdefault(key, set()).add(mid)
 
-    with closing(_group_texts(rt, groups, select_model)) as readings:
+    with contextlib.closing(_group_texts(rt, groups, select_model)) as readings:
         for remaining, texts in readings:
             for text in texts:
                 # One synchronous event at a time. Release the temporary graph

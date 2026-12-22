@@ -1,4 +1,4 @@
-# Generation II – cold reopen a Restore ve W5 a W14 (#2381)
+# Generation II – cold reopen a Restore ve W5, W14 a S2 W6 (#2381)
 
 **Draft / HOLD, 22. prosince 2026.** O sloučení rozhoduje Radim.
 [Záznamy jednotlivých běhů](#jednotlivé-běhy) obsahují
@@ -7,7 +7,8 @@
 Na stejném stroji a stejné databázi trvá cold reopen kariéry s 1 040 hráči ve
 W14 40,2 s místo 115,2 s (−65 %) a Restore 12,6 s místo 31,8 s (−60 %).
 Saved identity, otisky i cíl obnovy jsou shodné. Špička paměti stoupla
-z 5 249 na 5 349 MiB, limit je 8 192 MiB.
+z 5 249 na 5 349 MiB, limit je 8 192 MiB. Ve druhé sezoně (S2 W6) trvá cold
+reopen 83,0 s místo 155,3 s (−47 %) a Restore 161,7 s místo 261,8 s (−38 %).
 
 ## Měření
 
@@ -35,8 +36,48 @@ zpět. Otisk identit zahrnuje HEAD, komponenty, souhrn, otisky checkpointu a Tou
 
 **Co z čísel neplyne.** Referenčních 68,07 s z GitHub Actions je z rychlejšího
 stroje. Procentní úsporu nelze na něj přenést bez tamního párového měření: zde
-připadalo u A na garbage collector 53 s ze 115 s. Delší kariéra než W14 nebyla
-k dispozici, růst za W14 proto změřený není.
+připadalo u A na garbage collector 53 s ze 115 s. Delší kariéru popisuje další část.
+
+## Druhá sezona: S2 W6
+
+Kariéra z vlákna B má 683 revizí a 970 MB. A je opět `57b9f9bc`, B je `bd3a2fbb`,
+B+ je `b6b0562f` se `SQUASH_GEN2_ARCHIVE_READERS=1`. Od každé varianty jeden běh
+v novém procesu nad vlastní kopií. Během prvních sedmi minut B běžely vedle krátké
+testy, výsledek B tím může být jen horší. Identity jsou ve všech třech bězích
+shodné (`b7ac7a693a40c2654a3a5b4d973187be0e3f89e970c1618145efd628ce06025b`).
+
+| Čas (s) | A | B | změna | B+ |
+|---|---:|---:|---:|---:|
+| Cold reopen | 155,30 | 82,96 | −47 % | 73,42 |
+| Audit checkpointu | 27,13 | 13,16 | −51 % | 13,81 |
+| Druhé otevření ve stejném procesu | 144,13 | 85,04 | −41 % | 71,60 |
+| Restore | 261,76 | 161,68 | −38 % | 118,52 |
+| Otevření po Restore | 127,02 | 78,67 | −38 % | 58,90 |
+| Špička hlavního procesu (MiB) | 2 243 | 2 535 | +13 % | 2 110 |
+
+Kontrola konečného kódu `b6b0562f` s vypnutým přepínačem: S2 W6 cold reopen 82,8 s,
+W14 38,7 s a Restore 9,2 s, W5 7,9 s a Restore 5,3 s, identity stejné.
+
+Při otevření s B+ měl větší z obou pomocných procesů špičku 882 MiB a celý strom
+procesů 3 009 MiB (vzorkováno po 0,2 s). Zpráva commitu `bd3a2fbb` uvádí 1,7 GiB na
+proces. To je chyba měření: `ru_maxrss` potomka zahrnoval paměť rodiče před spuštěním.
+
+**Proč roste čas.** Kontrola rezervace Finals hledá čtyři zápasy a kvůli nim znovu
+validuje 83 archivních slotů, dohromady 2,6 GB JSON. V profilu to bylo 77 ze 126 s.
+Restore načítá kariéru dvakrát, proto se u něj cena opakuje. Špička paměti je naopak
+menší než ve W14, protože záleží na velikosti otevřeného okna, ne na délce kariéry.
+
+Přidané změny:
+
+1. **Historie K-27** dokazuje každý týden jednou z jeho kanonických bajtů.
+2. **Kompilovaný zapisovač** a znovupoužití plánů losu platí i pro archivní sloty.
+3. **Dekomprese archivních textů** běží o tři napřed.
+4. **Dva pomocné procesy (vypnuto).** `SQUASH_GEN2_ARCHIVE_READERS=1`. Potomek
+   událost ověří a validuje stejným kódem. Smí jen potvrdit, že je platná a hledaný
+   zápas neobsahuje. Vše ostatní validuje hlavní proces, chyby tedy zůstávají stejné.
+
+Zkoušená a zahozená cesta: přeskočit validaci archivních slotů, jejichž text hledaný
+zápas neobsahuje. Vynechala by kontrolu, která dnes probíhá.
 
 ## Kam čas mizel
 
@@ -78,9 +119,17 @@ všechny chyby čtení se hlásí na svém místě a test zapisovače běží na
 i Pythonu 3.11. Zůstává vědomé omezení: `gc.freeze()` platí pro celý proces, takže
 zavření jedné kariéry vrátí collectoru i ostatní otevřené. Tak se to chovalo i dřív.
 
+Druhé review prošlo změny pro S2 W6 (`df9add40` až `bd3a2fbb`) čtením kódu, bez
+spuštění. Nenašlo nic blokujícího ani vynechanou kontrolu. Šest menších nálezů opravuje
+`b6b0562f`: selhání při startu pomocných procesů, započtení hlavního procesu do paměti,
+práce navíc po nalezení zápasu, dvojí držení textu, vlákna po chybě a mezery v testech.
+Samotná oprava už dalším nezávislým review neprošla. Test starých týdenních schémat v1
+v K-27 chybí.
+
 ## Co ověřené není
 
-Souběžný provoz serveru pod zátěží, prohlížeč, celá sezona a kariéry delší než W14.
+Souběžný provoz serveru pod zátěží, prohlížeč, celá odehraná sezona na tomto kódu
+a kariéry delší než S2 W6. Pomocné procesy nebyly spuštěny ve Windows.
 
 ## Jednotlivé běhy
 

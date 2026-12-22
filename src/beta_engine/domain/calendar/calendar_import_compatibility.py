@@ -12,7 +12,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
-from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity
+from beta_engine.domain.run_packages import (
+    CanonicalPackageDocument,
+    PackageEntity,
+    RunPackageState,
+)
 
 CALENDAR_EVENT_ENTITY_KIND = "calendar.event.v1"
 
@@ -178,4 +182,23 @@ def validate_calendar_document_for_run_calendar(
             reasons = validate_calendar_entity_for_run_calendar(entity, target_calendar)
             if reasons:
                 issues[f"{leaf.package_id}/{entity.source_entity_id}"] = reasons
+    return issues
+
+
+def saved_calendar_incompatibilities(
+    state: RunPackageState | None,
+    target_calendar: RunCalendar,
+) -> dict[str, tuple[str, ...]]:
+    """Return already Saved ``calendar.event.v1`` rows outside their own Run clock.
+
+    A Run saved before import validation existed may still own such rows. This is
+    read-only evidence: it never repairs, drops or reinterprets a Saved event.
+    """
+    issues: dict[str, tuple[str, ...]] = {}
+    for entity in state.entities if state is not None else ():
+        if entity.entity_kind != CALENDAR_EVENT_ENTITY_KIND:
+            continue
+        reasons = calendar_event_incompatibilities(entity.payload, target_calendar)
+        if reasons:
+            issues[f"{entity.source_package_id}/{entity.source_entity_id}"] = reasons
     return issues

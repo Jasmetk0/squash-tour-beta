@@ -72,3 +72,38 @@ def test_partial_field_cannot_silently_add_byes():
     changed=p.model_copy(update={'draw_input':altered})
     with pytest.raises(ValueError):
         scheduled_knockout_progress(plan=changed,matches=(),positions={},current=p.schedule.qualification[0])
+
+
+def test_scoped_scheduled_seed_resolver_rebuilds_topology_once(played, monkeypatch):
+    from beta_engine.domain.tournaments import scheduled_knockout_feeders as feeders
+
+    p, matches, positions, _ = played
+    current = p.schedule.main[-1]
+    expected_progress = scheduled_knockout_progress(plan=p, matches=matches,
+                                                    positions=positions, current=current)
+    playable = tuple(node.match_id for node in p.topology.plans)
+    seeds = {mid: p.match_seed(mid) for mid in playable}
+    original = feeders.project_canonical_draw_nodes
+    calls = []
+
+    def counted(*args, **kwargs):
+        calls.append(1)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(feeders, "project_canonical_draw_nodes", counted)
+    lookup = p._match_seed_lookup()
+    assert {mid: lookup(mid) for mid in playable} == seeds
+    assert len(calls) == 1
+    with pytest.raises(ValueError, match="executable"):
+        lookup("foreign-match")
+    assert len(calls) == 1
+
+    def unexpected_public_call(*args, **kwargs):
+        pytest.fail("Scheduled progress rebuilt a topology for an individual seed")
+
+    monkeypatch.setattr(ScheduledKnockoutFeederPlan, "match_seed", unexpected_public_call)
+    assert scheduled_knockout_progress(plan=p, matches=matches, positions=positions,
+                                      current=current) == expected_progress
+    bad = (matches[0].model_copy(update={"seed":matches[0].seed + 1}), *matches[1:])
+    with pytest.raises(ValueError, match="seed differs"):
+        scheduled_knockout_progress(plan=p, matches=bad, positions=positions, current=current)

@@ -586,6 +586,12 @@ def _slot_feeders(authority):
     )
 
 
+def _checked_slot_seeds(plan):
+    from beta_engine.domain.tournaments.canonical_knockout_feeders import CanonicalKnockoutFeederPlan
+
+    return plan._match_seed_lookup() if type(plan) is CanonicalKnockoutFeederPlan else plan.match_seed
+
+
 def _group_knockout_match_position(authority, index):
     """The same canonical round/offset used by the group's knockout match IDs."""
     offset = index - len(authority.draw.schedule.matches)
@@ -825,12 +831,13 @@ class GlobalSlot(FrozenInput):
                 raise ValueError("Canonical Edition requires its explicitly versioned frozen match type")
             if canonical:
                 if item.edition_id not in plans:
-                    plans[item.edition_id] = _slot_feeders(authority)
-                plan = plans[item.edition_id]
+                    plan = _slot_feeders(authority)
+                    plans[item.edition_id] = (plan, _checked_slot_seeds(plan))
+                plan, seed_for = plans[item.edition_id]
                 if (
                     item.index >= len(plan.topology.plans)
                     or plan.topology.plans[item.index].match_id != item.match_id
-                    or item.seed != plan.match_seed(item.match_id)
+                    or item.seed != seed_for(item.match_id)
                     or item.source_saved_head != authority.canonical_binding.saved_revision_id
                 ):
                     raise ValueError("Canonical frozen match differs from its exact source node/seed/Saved head")
@@ -1400,13 +1407,27 @@ def _freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
     project = native_projection_builder(baseline, world, lifecycle, source)
     profiles = {p.player_id: p for p in health.players}
     scheduled = []
+    # The current due rows are fixed synchronous inputs. Retain the exact
+    # authority, verified plan and checked seed resolver only during this slot.
+    seed_lookups = {}
     for a, i, pids in due:
-        mid = slot_match_id(a, i)
+        canonical = is_canonical_edition(a)
+        if canonical:
+            key = id(a)
+            if key not in seed_lookups:
+                plan = _slot_feeders(a)
+                seed_lookups[key] = (a, plan, _checked_slot_seeds(plan))
+            _, plan, seed_for = seed_lookups[key]
+            mid = plan.topology.plans[i].match_id
+            seed = seed_for(mid)
+        else:
+            mid = slot_match_id(a, i)
+            seed = match_seed(a, mid)
         medical = EffectiveMatchHealthSnapshot(
             player_profiles=tuple(project_player_health(profiles[pid]) for pid in pids)
         )
         scheduled.append(
-            (FrozenCanonicalSlotMatch if is_canonical_edition(a) else FrozenGroupSlotMatch if is_group_edition(a) else FrozenSlotMatch)(
+            (FrozenCanonicalSlotMatch if canonical else FrozenGroupSlotMatch if is_group_edition(a) else FrozenSlotMatch)(
                 **({"effective_match_format": (a.draw.schedule.matches[i].effective_match_format
                     if i < len(a.draw.schedule.matches) else EffectiveMatchFormatSnapshot.create(
                         format=MatchFormat(best_of=a.edition.group_configuration.knockout_best_of, games_to=11, win_by=2),
@@ -1415,7 +1436,7 @@ def _freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
                 edition_id=a.edition.edition_id,
                 index=i,
                 match_id=mid,
-                seed=match_seed(a, mid),
+                seed=seed,
                 projections=project(pids),
                 health=medical,
                 source_saved_head=a.played_saved_head or head,

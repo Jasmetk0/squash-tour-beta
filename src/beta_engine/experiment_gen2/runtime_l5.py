@@ -446,7 +446,9 @@ class L5Runtime(L2Runtime):
             self._absent_matches = ()
 
     def _decode(self, rid, root, header, *, expected_head, fax_frame_inspection=False):
-        with _loading_heap(borrowed=self.borrows_heap):
+        # Every slot of an Edition embeds the same signed Draw. Rebuild its plan
+        # once per distinct complete content, within this load only.
+        with _loading_heap(borrowed=self.borrows_heap), inspection_inputs(match_guard_budget=0, draws=64):
             self._decode_head(rid, root, header, expected_head=expected_head,
                               fax_frame_inspection=fax_frame_inspection)
 

@@ -1,4 +1,4 @@
-"""Value reuse limited to one private inspection week or one L5 slot command."""
+"""Value reuse limited to one private inspection week, L5 slot command or L5 load."""
 
 import hashlib
 from contextlib import contextmanager
@@ -16,8 +16,9 @@ _inputs = ContextVar("closed_inspection_inputs", default=None)
 
 
 @contextmanager
-def inspection_inputs(*, match_guard_budget=None, closed_groups=False):
-    cache = {"active": True}
+def inspection_inputs(*, match_guard_budget=None, closed_groups=False, draws=None):
+    """``draws`` replaces both count limits: how many distinct Draws may be kept."""
+    cache = {"active": True, "plan_limit": draws or 16, "feeder_limit": draws or 8}
     if match_guard_budget is not None:
         cache["remaining"] = match_guard_budget
     if closed_groups:
@@ -54,7 +55,8 @@ def verified_plan(binding, draw, build):
         if expected is None or expected == _snapshot(plan):
             return plan
     plan = build(draw)
-    if len(cache) < 16:
+    if cache["plan_limit"] > 0:
+        cache["plan_limit"] -= 1
         cache[key] = (plan, _snapshot(plan) if isinstance(plan, BaseModel) else None)
     return plan
 
@@ -80,7 +82,7 @@ def verified_feeder_source(source_text, expected_fingerprint, build):
     # keys conservatively and the number of derived private topologies.
     size = 4 * (len(source_text) + len(expected_fingerprint))
     remaining = cache.get("feeder_source_key_budget", 4 * 1024 * 1024)
-    if len(entries) < 8 and size <= remaining:
+    if len(entries) < cache["feeder_limit"] and size <= remaining:
         entries[key] = facts
         cache["feeder_source_key_budget"] = remaining - size
     return facts

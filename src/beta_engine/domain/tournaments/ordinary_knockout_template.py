@@ -12,6 +12,7 @@ from pydantic import Field, model_validator
 
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.draw_authority import project_qualification_seed_slots
 from beta_engine.domain.tournaments.draw_input_authority import (
     canonical_classic_seed_count,
     canonical_qualification_seed_count,
@@ -39,16 +40,16 @@ class OrdinaryKnockoutTemplate(FrozenInput):
     other_main_reserved: int = Field(ge=0, le=128)
     main_byes: int = Field(ge=0, le=126)
     qualification_sections: tuple[int, ...] = Field(max_length=128)
-    qualification_wild_cards: int = Field(ge=0, le=128)
+    qualification_wild_cards: int = Field(ge=0, le=128 * 128)
     main_seeds: int = Field(ge=0, le=128)
     qualification_seed_policy: Literal["master-classic.v1", "template-count.v1"]
-    qualification_seeds: int = Field(ge=0, le=128)
+    qualification_seeds: int = Field(ge=0, le=128 * 128)
 
     @model_validator(mode="after")
     def validate_nominal_geometry(self) -> OrdinaryKnockoutTemplate:
         sections = self.qualification_sections
         q_count = sum(sections)
-        if any(not 2 <= x <= 128 for x in sections) or q_count > 128:
+        if any(not 2 <= x <= 128 for x in sections):
             raise ValueError("Q_SECTION_CAPACITY")
         if (
             self.direct_main_entrants + self.main_wild_cards
@@ -215,4 +216,97 @@ def project_ordinary_knockout_template(
         blockers=tuple(blockers),
         initial_draw_input_schema=schema,
         initial_entry_capacity=capacity if schema is not None else None,
+    )
+
+
+class QualificationTemplateSeedPlacement(FrozenInput):
+    section_ordinal: int = Field(ge=1)
+    slot_index: int = Field(ge=1, le=128)
+    seed_number: int = Field(ge=1)
+    player_id: str = Field(min_length=1)
+
+
+class QualificationTemplateSeedPlan(FrozenInput):
+    """Read-only initial full-field preview, never a Saved Draw Input."""
+
+    schema_version: Literal["qualification_template_seed_plan.v1"] = (
+        "qualification_template_seed_plan.v1"
+    )
+    placement_rule: Literal["canonical-layered-idealized.v1"] = (
+        "canonical-layered-idealized.v1"
+    )
+    edition: KnockoutTemplateEditionRef
+    ranked_qualification_field_fingerprint: str
+    draw_seed: int
+    seed_count: int
+    placements: tuple[QualificationTemplateSeedPlacement, ...]
+    sporting_execution_ready: Literal[False] = False
+
+    @property
+    def fingerprint(self) -> str:
+        return canonical_hash(self.model_dump(mode="json"))
+
+
+def project_full_field_qualification_seed_plan(
+    *,
+    template: OrdinaryKnockoutTemplate,
+    edition: KnockoutTemplateEditionRef,
+    ranked_qualification_player_ids: tuple[str, ...],
+    draw_seed: int,
+) -> QualificationTemplateSeedPlan:
+    """Preview authored seed count through the shared deterministic placement.
+
+    Ranked input is an already ordered field supplied by the caller, not
+    verified admission or ranking evidence. For an explicit count, this
+    candidate supports only the full, equal, binary field and complete seed
+    layers using the existing canonical placement. Other rules remain
+    unimplemented; no short-field or repair policy is inferred.
+    """
+    projection = project_ordinary_knockout_template(template=template, edition=edition)
+    template = projection.template
+    sections = template.qualification_sections
+    q_count = sum(sections)
+    if type(draw_seed) is not int:
+        raise ValueError("Q_SEED_DRAW_SEED_TYPE")
+    if len(ranked_qualification_player_ids) != q_count:
+        raise ValueError("Q_SEED_FULL_FIELD_REQUIRED")
+    if (
+        any(type(pid) is not str or not pid.strip() for pid in ranked_qualification_player_ids)
+        or len(set(ranked_qualification_player_ids)) != q_count
+    ):
+        raise ValueError("Q_SEED_FIELD_IDENTITY")
+    if "UNEQUAL_Q_SECTIONS" in projection.blockers:
+        raise ValueError("Q_SEED_EQUAL_SECTIONS_REQUIRED")
+    if "Q_MASTER_COUNT_CONFLICT" in projection.blockers:
+        raise ValueError("Q_MASTER_COUNT_CONFLICT")
+    if template.qualification_seed_policy == "template-count.v1" and any(
+        projection.qualification_byes
+    ):
+        raise ValueError("Q_SEED_EXPLICIT_PADDED_POLICY_REQUIRED")
+    if sections and template.qualification_seeds % len(sections):
+        raise ValueError("Q_SEED_COMPLETE_LAYERS_REQUIRED")
+
+    positions = (
+        project_qualification_seed_slots(
+            global_seeds=tuple(ranked_qualification_player_ids[: template.qualification_seeds]),
+            section_count=len(sections),
+            section_size=projection.qualification_physical_capacities[0],
+            draw_seed=draw_seed,
+            event_id=projection.edition.edition_id,
+        ) if sections else ()
+    )
+    return QualificationTemplateSeedPlan(
+        edition=projection.edition,
+        ranked_qualification_field_fingerprint=canonical_hash(
+            tuple(ranked_qualification_player_ids)
+        ),
+        draw_seed=draw_seed,
+        seed_count=template.qualification_seeds,
+        placements=tuple(
+            QualificationTemplateSeedPlacement(
+                section_ordinal=section, slot_index=slot,
+                seed_number=seed_number, player_id=pid,
+            )
+            for section, slot, seed_number, pid in positions
+        ),
     )

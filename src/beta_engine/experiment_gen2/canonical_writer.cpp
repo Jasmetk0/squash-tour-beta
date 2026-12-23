@@ -10,6 +10,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include "match_rng.hpp"
 #include "shared_field_sets.hpp"
 
 namespace {
@@ -374,6 +375,7 @@ PyMethodDef methods[] = {
      "Canonical bytes of an exact planned model, or None for the ordinary serializer."},
     {"encode", encode, METH_O, "Canonical bytes, or None for the ordinary serializer."},
     {"share_field_sets", gen2_fields::share_field_sets, METH_VARARGS, "Share equal field name sets of models."},
+    {"match_rng", gen2_rng::match_rng, METH_O, "Compiled equivalent of DeterministicRng(seed), or None."},
     {nullptr, nullptr, 0, nullptr}
 };
 PyModuleDef module = {PyModuleDef_HEAD_INIT, "_g2_canonical", nullptr, -1, methods};
@@ -382,6 +384,10 @@ PyModuleDef module = {PyModuleDef_HEAD_INIT, "_g2_canonical", nullptr, -1, metho
 PyMODINIT_FUNC PyInit__g2_canonical() {
     PyObject* result = PyModule_Create(&module);
     if (!result) return nullptr;
+    if (!gen2_rng::prepare_type()) {
+        Py_DECREF(result);
+        return nullptr;
+    }
     if (PyModule_AddIntConstant(result, "WRITER_API", 1) < 0 ||
         PyModule_AddIntConstant(result, "MODEL_API", 1) < 0 ||
         PyModule_AddIntConstant(result, "PY_MINOR", PY_MINOR_VERSION) < 0) {

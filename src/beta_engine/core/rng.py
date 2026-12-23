@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import random
-from collections.abc import MutableSequence, Sequence
+from collections.abc import Callable, MutableSequence, Sequence
+from contextvars import ContextVar
 from typing import Any, TypeVar
 
 from beta_engine.core.types import Seed, SeedPath, SeedScope
@@ -127,6 +128,24 @@ class DeterministicRng:
         """Create a child RNG deterministically derived from this RNG's seed."""
 
         return DeterministicRng(self.derive(scope, *parts))
+
+
+# Optional source of an equivalent generator for the many small draws of one
+# match. It takes a Seed and may return None. ``DeterministicRng`` stays the
+# reference: a replacement has to give the same seeds and the same values.
+match_rng_source: ContextVar[Callable[[Seed], Any] | None] = ContextVar(
+    "match_rng_source", default=None
+)
+
+
+def match_rng(rng: DeterministicRng) -> DeterministicRng:
+    """``rng`` itself, or its equivalent from the active source before any draw."""
+
+    source = match_rng_source.get()
+    if source is None or type(rng) is not DeterministicRng or rng._generator is not None:
+        return rng
+    replacement = source(rng.seed)
+    return rng if replacement is None else replacement
 
 
 def derive_child_seed(parent_seed: Seed | int, scope: SeedScope, *parts: object) -> Seed:

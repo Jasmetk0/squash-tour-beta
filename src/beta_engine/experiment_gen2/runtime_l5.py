@@ -67,6 +67,7 @@ from beta_engine.domain.tournaments.inspection_inputs import TerminalDigests, in
 from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
+from beta_engine.experiment_gen2.match_rng import active_match_rng
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
     FAX_SETUP_OPENING_FRAME,
@@ -173,6 +174,19 @@ def acc_fold(acc, digests):
     for digest in digests:
         acc = acc_step(acc, digest)
     return acc
+
+
+def _step_collector():
+    """Opt-in: no automatic cyclic collection between the start and the end of a step.
+
+    A step builds millions of acyclic frozen models. The automatic collections
+    walk all of them again and again and find almost nothing. Reference counting
+    is unaffected, and the scope still ends with its own full collection before
+    the survivors are frozen. The pause itself is bounded, see ``cyclic_gc``.
+    """
+    if os.environ.get("SQUASH_GEN2_STEP_GC_PAUSE") == "1":
+        return paused_cyclic_gc()
+    return contextlib.nullcontext()
 
 
 class _Sink:
@@ -888,7 +902,8 @@ class L5Runtime(L2Runtime):
     # ================================================================ production patches (one step)
     @contextlib.contextmanager
     def _step_scope(self):
-        with _STEP_LOCK, active_writer(self._native_writer), super()._step_scope(), self._l5_patches():
+        with (_STEP_LOCK, _step_collector(), active_writer(self._native_writer), active_match_rng(),
+              super()._step_scope(), self._l5_patches()):
             yield
 
     @contextlib.contextmanager

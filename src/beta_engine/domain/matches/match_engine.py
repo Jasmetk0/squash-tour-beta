@@ -9,6 +9,7 @@ from math import exp, log
 from typing import ClassVar
 
 from beta_engine.core import DeterministicRng, SeedScope
+from beta_engine.core.rng import match_rng as equivalent_match_rng
 from beta_engine.domain.matches.control import RallyCalibrationProfile
 from beta_engine.domain.matches.gameplans import (
     EffectiveMatchGameplanSnapshot,
@@ -788,7 +789,7 @@ class MatchEngine:
     ) -> MatchResult:
         player_a = context.player_a.player
         player_b = context.player_b.player
-        match_rng = self.rng.branch(
+        match_rng = equivalent_match_rng(self.rng).branch(
             SeedScope.MATCH, context.match_id, player_a.player_id, player_b.player_id
         )
         timing = effective_match_timing or EffectiveMatchTimingSnapshot.create(

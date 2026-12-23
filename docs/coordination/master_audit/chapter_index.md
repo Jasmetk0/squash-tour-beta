@@ -15,14 +15,14 @@
 | [02 · Viewer a Admin mód](chapter_02.md) | 326–411 | 6 | 218 | 195 | 122/195 (62,6 %) | 126/195 (64,6 %) | 10/195 (5,1 %) | 9/195 (4,6 %) |
 | [03 · Run model](chapter_03.md) | 412–630 | 12 | 480 | 464 | 464/464 (100,0 %) | 464/464 (100,0 %) | 166/464 (35,8 %) | 129/464 (27,8 %) |
 | [04 · Packages a jejich skládání (částečně)](chapter_04.md) | 631–888 | 13 | 368* | ? | 343* | 343* | — | — |
-| [05 · Země, populace a generování talentu (částečně)](chapter_05.md) | 889–1024 | 6 | 150* | ? | 116* | 116* | — | — |
+| [05 · Země, populace a generování talentu (částečně)](chapter_05.md) | 889–1024 | 6 | 150* | ? | 135* | 135* | — | — |
 | [06 · Čas, sezony a aktuální bod historie (částečně)](chapter_06.md) | 1025–1257 | 13 | 266* | ? | 257* | 257* | 21* | 21* |
 | [07 · Branch a checkpoint model](chapter_07.md) | 1258–1430 | 11 | 349 | 317 | 317/317 (100,0 %) | 317/317 (100,0 %) | 17/317 (5,4 %) | 13/317 (4,1 %) |
 | [08 · Ukládání a ochrana neuložené práce](chapter_08.md) | 1431–1490 | 4 | 87 | 73 | 73/73 (100,0 %) | 73/73 (100,0 %) | 2/73 (2,7 %) | 2/73 (2,7 %) |
 | [09 · Generování hráčů](chapter_09.md) | 1491–1703 | 11 | 542 | 484 | 484/484 (100,0 %) | 484/484 (100,0 %) | 1/484 (0,2 %) | 1/484 (0,2 %) |
 | [10 · Hráčský profil a identita](chapter_10.md) | 1704–1840 | 5 | 273 | 240 | 240/240 (100,0 %) | 240/240 (100,0 %) | 6/240 (2,5 %) | 6/240 (2,5 %) |
 | [11 · Schopnosti, potenciál, vývoj a hráčská AI](chapter_11.md) | 1841–2135 | 7 | 919 | 784 | 784/784 (100,0 %) | 784/784 (100,0 %) | 64/784 (8,2 %) | 64/784 (8,2 %) |
-| [12 · Věk, stárnutí a retirement (částečně)](chapter_12.md) | 2136–2193 | 6 | 45* | ? | 34* | 34* | — | — |
+| [12 · Věk, stárnutí a retirement (částečně)](chapter_12.md) | 2136–2193 | 6 | 45* | ? | 41* | 41* | — | — |
 | [13 · Turnaje, identity a kalendář (částečně)](chapter_13.md) | 2194–2552 | 15 | 251* | ? | 240* | 240* | — | — |
 | [14 · Turnajové kategorie a sezonní pravidla (částečně)](chapter_14.md) | 2553–2656 | 8 | 77* | ? | 70* | 70* | — | — |
 | [15 · Přihlášky, kvalifikace a losy (částečně)](chapter_15.md) | 2657–3134 | 20 | 336* | ? | 318* | 318* | — | — |

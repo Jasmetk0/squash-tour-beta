@@ -1,7 +1,7 @@
 # §12 · Věk, stárnutí a retirement (dílčí audit)
 [Osnova](chapter_index.md) · [Metodika](README.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§18](chapter_18.md)
 
-23.12.2026 · B fa4cd02dc5227768f75b3d12d3501a40ded30a68, C ae7f73098186bfb709db4db2ce9c1b5c27e51ef3. M2136–2191. 45 ID, 41 účinných, 34 B / 34 C posouzených. Player career retirement odlišit od match RET (§16). Kalibrace AI retirement/comeback je otevřená, existence lifecycle stavů a eligibility jsou rozhodnuté. §9 Turn Pro a §10 birth identity neopakujeme.
+23.12.2026 · B fa4cd02dc5227768f75b3d12d3501a40ded30a68, C ae7f73098186bfb709db4db2ce9c1b5c27e51ef3. M2136–2191. 45 ID, 41 účinných, 41 B / 41 C posouzených (R12). Player career retirement odlišit od match RET (§16). Kalibrace AI retirement/comeback je otevřená, existence lifecycle stavů a eligibility jsou rozhodnuté. §9 Turn Pro a §10 birth identity neopakujeme.
 
 ## Evidence
 
@@ -80,21 +80,25 @@ One Run-owned persisted lifecycle event ledger with event reason/provenance/effe
 | MA-12-0025 | 2174 | Po dlouhé době bez zápasu nevzniká automaticky Inactive. | IMPLEMENTED | IMPLEMENTED | L | NOT YET AUDITED |
 | MA-12-0026 | 2174 | Inactive vzniká z rozhodnutí AI nebo výslovné ruční změny Adminu. | NOT IMPLEMENTED | NOT IMPLEMENTED | L,T1 | NOT YET AUDITED |
 | MA-12-0027 | 2176 | Doba od posledního zápasu historický údaj, nemění status. | PARTIAL | PARTIAL | H,L | NOT YET AUDITED |
-| MA-12-0028 | 2176 | Dlouhá neaktivita může být vizuálně zvýrazněná v Admin/Viewer (volitelné). | NOT YET AUDITED | NOT YET AUDITED | H | NOT YET AUDITED |
+| MA-12-0028 | 2176 | Dlouhá neaktivita může být vizuálně zvýrazněná v Admin/Viewer (volitelné). | NOT IMPLEMENTED | NOT IMPLEMENTED | R12L + H | NOT YET AUDITED |
 | MA-12-0029 | 2178 | Inactive se reaktivuje okamžitě první platnou MSA application. | NOT IMPLEMENTED | NOT IMPLEMENTED | L,E | NOT YET AUDITED |
 | MA-12-0030 | 2178 | Inactive se reaktivuje okamžitě definitivním valid WC field assignment. | NOT IMPLEMENTED | NOT IMPLEMENTED | L,E | NOT YET AUDITED |
 | MA-12-0031 | 2178 | WC návrat nevyžaduje samostatné přijetí WC. | NOT IMPLEMENTED | NOT IMPLEMENTED | L,E | NOT YET AUDITED |
 | MA-12-0032 | 2178 | Reaktivace při platné application i když se nevejde přes cut. | NOT IMPLEMENTED | NOT IMPLEMENTED | L,E | NOT YET AUDITED |
 | MA-12-0033 | 2180 | Dobrovolné retirement možné v libovolném weeku. | NOT IMPLEMENTED | NOT IMPLEMENTED | L,T1 | NOT YET AUDITED |
 | MA-12-0034 | 2180 | Častější po sezoně pouze očekávání, ne číselné pravidlo. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
-| MA-12-0035 | 2182 | Prozatímní směr: retirement AI víc než jedno věkové % nebo izolovaný hod. | NOT YET AUDITED | NOT YET AUDITED | A | NOT YET AUDITED |
-| MA-12-0036 | 2182 | AI kombinuje věk/zdraví/performance trend/ambice/osobnost a očekávání. | NOT YET AUDITED | NOT YET AUDITED | A | NOT YET AUDITED |
-| MA-12-0037 | 2182 | AI zohledňuje neaktivitu, injury, úspěchy, neúspěchy, cíle, comeback form. | NOT YET AUDITED | NOT YET AUDITED | A | NOT YET AUDITED |
-| MA-12-0038 | 2182 | Částečně stochastic, různé branche mohou rozhodnout jinak (prozatímní). | NOT YET AUDITED | NOT YET AUDITED | A | NOT YET AUDITED |
-| MA-12-0039 | 2182 | Hlavní review po sezoně, mimořádný event kterýkoli week (prozatímní). | NOT YET AUDITED | NOT YET AUDITED | A | NOT YET AUDITED |
+| MA-12-0035 | 2182 | Prozatímní směr: retirement AI víc než jedno věkové % nebo izolovaný hod. | NOT IMPLEMENTED | NOT IMPLEMENTED | R12L + A | NOT YET AUDITED |
+| MA-12-0036 | 2182 | AI kombinuje věk/zdraví/performance trend/ambice/osobnost a očekávání. | NOT IMPLEMENTED | NOT IMPLEMENTED | R12L + A | NOT YET AUDITED |
+| MA-12-0037 | 2182 | AI zohledňuje neaktivitu, injury, úspěchy, neúspěchy, cíle, comeback form. | NOT IMPLEMENTED | NOT IMPLEMENTED | R12L + A | NOT YET AUDITED |
+| MA-12-0038 | 2182 | Částečně stochastic, různé branche mohou rozhodnout jinak (prozatímní). | NOT IMPLEMENTED | NOT IMPLEMENTED | R12L + A | NOT YET AUDITED |
+| MA-12-0039 | 2182 | Hlavní review po sezoně, mimořádný event kterýkoli week (prozatímní). | NOT IMPLEMENTED | NOT IMPLEMENTED | R12L + A | NOT YET AUDITED |
 | MA-12-0040 | 2184 | Slabý směr: AI porovná active/inactive/retired, temporary vs long-term crisis. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
 | MA-12-0041 | 2186 | Konkrétní důvody, pravděpodobnosti a AI calibration odloženy. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
 | MA-12-0042 | 2190 | Bez hráčských licencí v lifecycle/Turn Pro/ranking/entry. | IMPLEMENTED | IMPLEMENTED | L,E,R | NOT YET AUDITED |
 | MA-12-0043 | 2190 | Tour/turnaj/ranking eligibility z lifecycle, Tour entry, age, sanctions a specifických pravidel. | PARTIAL | PARTIAL | L,R,E,§18,§20 | NOT YET AUDITED |
-| MA-12-0044 | 2190 | Comeback nevyžaduje získat či obnovit licenci (neimplementovaný comeback). | NOT YET AUDITED | NOT YET AUDITED | L | NOT YET AUDITED |
+| MA-12-0044 | 2190 | Comeback nevyžaduje získat či obnovit licenci (neimplementovaný comeback). | PARTIAL | PARTIAL | R12L + L | NOT YET AUDITED |
 | MA-12-0045 | 2190 | Turn Pro v87 samostatný lifecycle event, nikoli licence (viz §9). | IMPLEMENTED | IMPLEMENTED | L,E | NOT YET AUDITED |
+
+## R12 · Došetření všech 7 zbývajících zaznamenaných položek
+
+L/T12-1 již skutečně odmítl native `inactive` i early voluntary retired a potvrdil age 46; §6 calendar effective birthday. Career history H má poslední dostupné source výsledky a terminální retired marker, [C profile](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_tour_player_career.py#L195-L235) tvoří retirement event z prvního transition; stock Admin/Viewer profil bez explicitního zvýraznění dlouhé absence. N 0028 pro volitelný UI cíl, ne blocker. [B lifecycle](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/players/calendar_lifecycle.py#L224-L286) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/calendar_lifecycle.py#L224-L286) native age transition a profesionální entry, ne samostatné career willingness, trend/health/ambition, exceptional anytime nebo post-season review. §11 R11POT a §9 turn-pro hazard jsou jiné mechanismy; stochastic week RNG neznamená random voluntary retire. N 0035–39 jako nezavedený provisional směr, nikoli tvrzení, že produkt používá konkrétní zakázaný náhodný hod. 0044 P: absence licencí v existující authority (0042 I), ale comeback vůbec není realizován, nevydávat za ověřený licence-free comeback. T12-2 ranking kernel přesně expiroval staré body, nedokazuje skutečný comeback. Prioritně doplnit časově verzovaný stav active/inactive/voluntary-retired/mandatory-retired a pouze potom řídit entry/comeback a kalibrovat pravděpodobnosti; při dalších cílených testech zahrnout 46th birthday v rámci cross-week lock, nikoliv širokou sezonu, a ověřit, že expirace se neobnoví. Všech 41 evidovaných E posouzeno B/C, physical locators hotové, semantic partial jmenovatel nepřeklasifikován. Žádné nové testy ani V.

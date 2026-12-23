@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B389 C370 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B363 C344 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -32,8 +32,8 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | [§9](chapter_09.md) | atomized | 542 | 0 | 0 | 0 | MA-09-0543 |
 | [§10](chapter_10.md) | atomized | 273 | 0 | 0 | 3 | MA-10-0274 |
 | [§11](chapter_11.md) | atomized | 919 | 0 | 0 | 4 | MA-11-0920 |
-| [§12](chapter_12.md) | partial/alias | 45 | 7 | 7 | 0 | MA-12-0046 |
-| [§5](chapter_05.md) | partial/alias | 150 | 19 | 19 | 3 | MA-05-0151 |
+| [§12](chapter_12.md) | partial/alias | 45 | 0 | 0 | 0 | MA-12-0046 |
+| [§5](chapter_05.md) | partial/alias | 150 | 0 | 0 | 0* | MA-05-0151 |
 | [§21](chapter_21.md) | partial/alias | 73 | 21 | 21 | 5 | MA-21-0074 |
 | [§19](chapter_19.md) | partial/alias | 61 | 1 | 1 | 2 | MA-19-0062 |
 | [§20](chapter_20.md) | partial/alias | 20 | 2 | 2 | 2 | MA-20-0021 |
@@ -437,3 +437,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§11 R11CAT/BR/AI/POT/EXP:** 64B/C U assessed, now E687/784 both, U97/97, V64/64. MA6143 E5593 B5107/C5126 V306/264 U486/467; eight atomized aggregate B2397/C2411 of2645. Next §11 Form, physical/mental state, Health and AI.
 
 **§11 R11FORM/MENT/RES/H/EFF/PREP:** final 97B/C U assessed, now E784/784 both, U0/0, V64/64. Correction MA-11-0409 I→INC (separate +0.035 set-winner momentum bonus). MA6143 E5593 B5204/C5223 V306/264 U389/370; eight atomized aggregate B2494/C2508 of2645. Next §12 and §5.
+
+**§5 R05DATA/CSV/TRAVEL a §12 R12L:** final 19+7 B/C U assessed, now E135/135 a E41/41 both, U0/0. Three physical locators §5 aliases reconciled, §12 zero. MA6143 E5593 B5230/C5249 V306/264 U363/344; eight atomized aggregate B2494/C2508 of2645 unchanged. Next §21, §19/20.

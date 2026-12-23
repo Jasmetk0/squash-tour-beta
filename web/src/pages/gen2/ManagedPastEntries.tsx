@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 
 import type {TourView} from '../../api/calendarTour'
 import {
@@ -13,14 +13,15 @@ export function ManagedPastEntries({view,count,locked}:{view:TourView; count:num
   const cs = useLanguage().language === 'cs'
   const operation = useManagedOperation()
   const seasons = view.state ? view.state.week.season_index + 1 : 1
-  const [season,setSeason] = useState(seasons - 1)
+  const [expanded,setExpanded] = useState(false)
+  const [season,setSeason] = useState<number|null>(null)  // null: all seasons, newest first.
   // Cursors of the pages before the shown one; null is the newest page.
   const [trail,setTrail] = useState<(string|null)[]>([])
   const [page,setPage] = useState<EntryListPage>()
   const [list,setList] = useState<EntryApplicantPage>()
   const busy = locked || operation.busy
 
-  function load(next:number, cursors:(string|null)[]) {
+  function load(next:number|null, cursors:(string|null)[]) {
     setList(undefined)
     void operation.run(signal => inspectPastEntryLists(view,next,cursors[cursors.length - 1],signal),
       result => {setPage(result); setTrail(cursors)}, () => setPage(undefined))
@@ -29,15 +30,21 @@ export function ManagedPastEntries({view,count,locked}:{view:TourView; count:num
     void operation.run(signal => inspectEntryApplicants(view,row,offset,signal), setList, () => setList(undefined))
   }
 
+  // Also when it was opened during another operation, as soon as that one ends.
+  const due = expanded && !page && !busy && !operation.error
+  useEffect(() => {if (due) load(season,[null])}, [due])
+
   return <details onToggle={event => {
-    if (event.currentTarget.open && !page && !busy) load(season,[null])
+    setExpanded(event.currentTarget.open)
+    if (event.currentTarget.open) operation.clearError()  // Opening it again retries a failed read.
   }}>
     <summary>{cs ? 'Přihlášky na odehrané turnaje' : 'Entries of finished tournaments'} ({count})</summary>
     <label>{cs ? 'Sezóna' : 'Season'}{' '}
-      <select value={season} disabled={busy} onChange={event => {
-        const next = Number(event.target.value)
-        setSeason(next); setPage(undefined); load(next,[null])
+      <select value={season ?? ''} disabled={busy} onChange={event => {
+        setSeason(event.target.value === '' ? null : Number(event.target.value))
+        operation.clearError(); setPage(undefined); setList(undefined)
       }}>
+        <option value="">{cs ? 'Všechny' : 'All'}</option>
         {Array.from({length:seasons},(_,i) => <option key={i} value={i}>S{i + 1}</option>)}
       </select>
     </label>
@@ -47,7 +54,7 @@ export function ManagedPastEntries({view,count,locked}:{view:TourView; count:num
     {page && page.total > 0 && <>
       <p>{page.offset + 1}–{page.offset + page.editions.length} / {page.total}</p>
       <ul>{page.editions.map(row => <li key={row.edition_id}>
-        {row.name} · W{row.week} · {cs ? 'Hlavní los' : 'Main'}: {row.main}
+        {row.name} · S{row.season_index + 1} · W{row.week} · {cs ? 'Hlavní los' : 'Main'}: {row.main}
         {' · '}{cs ? 'Kvalifikace' : 'Qualification'}: {row.qualification}
         {row.draw_outcome === 'insufficient_applications' && (cs ? ' · Příliš málo přihlášek; bez losu.' : ' · Too few applications; no draw.')}
         {' '}<button type="button" disabled={busy} aria-label={(cs ? 'Zobrazit přihlášené' : 'Show applicants') + ': ' + row.name}

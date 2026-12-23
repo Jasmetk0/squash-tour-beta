@@ -35,32 +35,37 @@ Každé čtení stavu kariéry znovu sestavilo přihlášky **všech** turnajů 
 - Změna: stav kariéry už při každém čtení znovu nekontroluje losy a uzavřené seznamy dřívějších
   turnajů. Losy se dál ověřují při otevření kariéry a vše v auditu; seznam při svém zobrazení.
 - Losy se čtou jedním průchodem archivu místo jednoho hledání na turnaj. Kontroly záznamů jsou
-  stejné. Zrychlí se tím i veřejný přehled přihlášek ve Vieweru, který zůstává úplný.
+  stejné. Týká se to i veřejného přehledu přihlášek ve Vieweru, který zůstává úplný.
+- Starší uložená revize čte losy stejnou dávkou. Dávka hlídá, že se od načtení revize nezměnila
+  aktuální hlava větve ani databáze. Zápasy se z takové revize dál přes živé čtení číst nedají.
 - Automatický běh (`gen2_managed_auto_runner`) se zastaví kvůli turnaji s málo přihláškami i tehdy,
   když je z dřívějšího týdne. Výsledky dřívějších turnajů si na začátku přečte ze stránek.
 
 ## Měření
 
-Stejný stroj (4 vCPU), stejné databáze, stejné přepínače, vždy dva běhy vedle sebe, takže časy
-jsou zatížené souběhem. „Dnes“ je `45dfd409`.
+Stejný stroj (4 vCPU), stejné databáze, stejné přepínače. Na stroji souběžně běžely další úlohy,
+takže časy jsou orientační. „Dnes“ je `45dfd409`. První dvě kariéry mají stejný sport a liší se jen formátem.
 
-| | v1, dvě sezóny (183 týdnů) | v2, tři sezóny (243 týdnů) |
-|---|---:|---:|
-| Turnaje celkem / z dřívějších týdnů | 225 / 150 | 225 / 225 |
-| Přehled ve stavu kariéry, dnes | 54–55 s | 62 s |
-| Přehled ve stavu kariéry, nově | 1,9 s | 0,45 s |
-| Velikost přehledu, dnes | 7,3 MB | 10,4 MB |
-| Velikost přehledu, nově | 0,55 MB | 0,20 MB |
-| Stránka 20 turnajů | 1,9–3,5 s | 1,0–4,3 s |
-| Přihlášky jednoho turnaje, všechny stránky po 200 | 4,3–5,3 s | 0,8–1,9 s |
+| | v1, dvě sezóny | v2, dvě sezóny | v2, konec třetí sezóny |
+|---|---:|---:|---:|
+| Turnaje celkem / z dřívějších týdnů | 225 / 150 | 225 / 150 | 225 / 225 |
+| Přehled ve stavu kariéry, dnes | 54–55 s | neměřeno | 60–62 s |
+| Přehled ve stavu kariéry, nově | 1,9 s | 0,4–0,5 s | 0,45 s |
+| Velikost přehledu, dnes | 7,3 MB | neměřeno | 10,4 MB |
+| Velikost přehledu, nově | 0,55 MB | 0,55 MB | 0,20 MB |
+| Stránka 20 turnajů | 1,9–3,5 s | 1,2–2,8 s | 1,0–4,3 s |
+| Přihlášky jednoho turnaje, všechny stránky po 200 | 4,3–5,3 s | 1,3–1,8 s | 0,8–1,9 s |
 
-Úplné seznamy sestavené novým kódem mají stejný otisk jako dnes u obou kariér
-(`34a7c801fbc4d3c8`, `3196ac61fef6c653`). Stránky dohromady obsahují každý dřívější turnaj
-právě jednou, se stejnými počty a výsledkem losu; přihlášky se porovnaly u 7 a 10 turnajů.
+Úplné seznamy sestavené novým kódem mají stejný otisk jako dnes (`34a7c801fbc4d3c8` pro obě kariéry
+se dvěma sezónami, `3196ac61fef6c653` pro třetí). Stránky dohromady obsahují každý dřívější turnaj
+právě jednou, se stejnými počty a výsledkem losu; přihlášky se porovnaly jen u vzorku turnajů.
 
 ## Omezení
 
 - Ve formátu v1 obsahuje poslední rozhodnutí všechny přihlášky od začátku kariéry, takže čtení
   v něm s délkou kariéry dál roste. Formát v2 z #2392 tohle nemá.
+- Dávkové čtení losů prochází adresář celého archivu. Při dvou až třech sezónách to stojí
+  desetiny sekundy, úplně nezávislé na délce kariéry to ale není.
+- Po každém Save se rozbalená část v administraci zavře, protože patří k předchozí revizi.
 - V přehledu zůstává souhrn Finals za každou sezónu. Ve třech sezónách je to celých 0,20 MB.
 - Neměřeno: víc než tři sezóny a odezva v prohlížeči na velké kariéře.

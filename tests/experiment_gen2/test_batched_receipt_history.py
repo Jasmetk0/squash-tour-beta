@@ -117,6 +117,33 @@ def test_same_head_sqlite_write_during_batch_rejected(archive):
         next(stream)
 
 
+def test_loaded_ancestor_compares_the_position_it_was_loaded_at(archive):
+    """An older Saved revision is not the Branch HEAD, but any later change still stops its reads."""
+    rt, append = archive
+    append([row("draw")])
+    rt._check_head = Mock(side_effect=G2ConflictError("not the HEAD"))
+    with pytest.raises(G2ConflictError, match="not the HEAD"):
+        lookup(rt, ["draw"])
+    head = ["newer", "root"]
+    rt.run_id, rt.pointer_id = "run", "branch"
+    rt.store.branch_head = lambda run, branch: tuple(head)
+    version = rt.store.db.execute("PRAGMA data_version").fetchone()
+    rt._historical_decode_anchor, rt._ancestor_anchor = None, (("newer", "root"), version)
+    with pytest.raises(G2ConflictError, match="not the HEAD"):
+        lookup(rt, ["draw"])  # Only the explicit scope may read it.
+    with history_lookup.ancestor_receipts(rt):
+        assert set(lookup(rt, ["draw"])) == {"draw"}
+    assert rt._historical_decode_anchor is None
+    head[0] = "newest"
+    with pytest.raises(G2ConflictError, match="changed during ancestor"), history_lookup.ancestor_receipts(rt):
+        lookup(rt, ["draw"])
+    assert rt._historical_decode_anchor is None
+    head[0] = "newer"
+    rt._ancestor_anchor = (("newer", "root"), (version[0] + 1,))
+    with pytest.raises(G2ConflictError, match="changed during ancestor"), history_lookup.ancestor_receipts(rt):
+        lookup(rt, ["draw"])
+
+
 def planned_batch(rt, n=35):
     pilot = SimpleNamespace(schedule_week=1, finals_for=lambda _: None)
     authorities = tuple(SimpleNamespace(

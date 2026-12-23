@@ -47,7 +47,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
-from beta_engine.experiment_gen2 import entry_evidence, native_entry_lock, native_qmain
+from beta_engine.experiment_gen2 import entry_evidence, history_lookup, native_entry_lock, native_qmain
 from beta_engine.experiment_gen2.native_finals_reservation import (
     NativeFinalsReservation, BLOCKER as FINALS_BLOCKER, CHRONOLOGICAL_ORDER,
 )
@@ -644,7 +644,8 @@ def _draw_outcomes(rt, pilot, specs, fingerprint):
 
     # A Working Draft may already have archived a row of the Saved window. The Saved window goes first.
     add(row for row in rt.signed.receipts if row.command_id in commands)
-    add(rt.iter_history_receipts([command for command, edition in commands.items() if edition not in outcomes]))
+    with history_lookup.ancestor_receipts(rt):
+        add(rt.iter_history_receipts([command for command, edition in commands.items() if edition not in outcomes]))
     return outcomes
 
 
@@ -762,8 +763,8 @@ def _check_closed_lists(entry, dropped, lists):
 def public_inspection(rt):
     """Saved-only list, with no technical provenance, hidden score or private priorities.
 
-    Editions of earlier weeks are only counted, so this read does not grow with
-    the career. ``entry_lists`` serves their complete lists page by page.
+    Editions of earlier weeks are only counted, so their lists do not slow down
+    every read. ``entry_lists`` serves them complete, page by page.
     """
     pilot = rt.native_qmain
     if not isinstance(pilot, EntryPortfolio):

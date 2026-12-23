@@ -33,14 +33,15 @@ async function read(view:TourView, leaf:string, params:URLSearchParams, schema:s
   return {value,total:value.total_count,offset:value.offset}
 }
 
-export async function inspectPastEntryLists(view:TourView, season:number, before:string|null, signal:AbortSignal):Promise<EntryListPage> {
-  const params = new URLSearchParams({season_index:String(season),limit:String(ENTRY_EDITIONS_LIMIT)})
+export async function inspectPastEntryLists(view:TourView, season:number|null, before:string|null, signal:AbortSignal):Promise<EntryListPage> {
+  const params = new URLSearchParams({limit:String(ENTRY_EDITIONS_LIMIT)})
+  if (season !== null) params.set('season_index',String(season))
   if (before !== null) params.set('before_edition_id',before)
   const {value,total,offset} = await read(view,'',params,'gen2_entry_lists.v1',signal)
   if (value.season_index !== season || !Array.isArray(value.editions) || (before === null) !== (offset === 0)) throw invalid()
   const editions = value.editions.map(editionRow)
   const end = offset + editions.length
-  if (editions.length !== Math.min(ENTRY_EDITIONS_LIMIT,total - offset) || editions.some(row => row.season_index !== season || row.draw_outcome === null)
+  if (editions.length !== Math.min(ENTRY_EDITIONS_LIMIT,total - offset) || editions.some(row => (season !== null && row.season_index !== season) || row.draw_outcome === null)
     || new Set(editions.map(row => row.edition_id)).size !== editions.length
     || value.next_before_edition_id !== (end < total ? editions[editions.length - 1]?.edition_id : null)) throw invalid()
   return {editions,offset,total,next:end < total ? editions[editions.length - 1].edition_id : null}

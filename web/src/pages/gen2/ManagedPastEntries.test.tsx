@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 
@@ -20,7 +20,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function start(change:(value:Record<string,unknown>) => object = value => value) {
+function start(change:(value:Record<string,unknown>) => object = value => value, locked = false) {
   const network = vi.fn((path:string, init?:RequestInit) => {
     expect(init?.method ?? 'GET').toBe('GET')
     const url = new URL(path,'http://127.0.0.1')
@@ -28,8 +28,9 @@ function start(change:(value:Record<string,unknown>) => object = value => value)
     expect(url.searchParams.get('expected_revision_id')).toBe('head-7')
     let value:Record<string,unknown>
     if (url.pathname === base) {
-      const season = Number(url.searchParams.get('season_index'))
-      const rows = season === 1 ? finished : []
+      const selected = url.searchParams.get('season_index')
+      const season = selected === null ? null : Number(selected)
+      const rows = season === 0 ? [] : finished
       const before = url.searchParams.get('before_edition_id')
       const offset = before === null ? 0 : rows.findIndex(row => row.edition_id === before) + 1
       const editions = rows.slice(offset,offset + 20)
@@ -46,20 +47,20 @@ function start(change:(value:Record<string,unknown>) => object = value => value)
   })
   vi.stubGlobal('fetch',network)
   localStorage.setItem('squash-engine-language-v1','en')
-  const {container} = render(<LanguageProvider><ManagedPastEntries view={view} count={101} locked={false}/></LanguageProvider>)
-  const details = container.querySelector('details')!
-  return {network,open:() => {details.open = true; fireEvent(details,new Event('toggle'))}}
+  const panel = (busy:boolean) => <LanguageProvider><ManagedPastEntries view={view} count={101} locked={busy}/></LanguageProvider>
+  const {container,rerender} = render(panel(locked))
+  return {network,unlock:() => rerender(panel(false)),toggle:() => userEvent.click(container.querySelector('summary')!)}
 }
 
 it('asks for nothing until opened, then pages through tournaments and their applicants', async () => {
   const user = userEvent.setup()
-  const {network,open} = start()
+  const {network,toggle} = start()
   expect(screen.getByText('Entries of finished tournaments (101)')).toBeTruthy()
   expect(network).not.toHaveBeenCalled()
-  open()
+  await toggle()
   expect(await screen.findByText('1–20 / 25')).toBeTruthy()
   expect(network).toHaveBeenCalledTimes(1)
-  expect(screen.getByText(/Open 25 · W25 · Main: 120 · Qualification: 30/)).toBeTruthy()
+  expect(screen.getByText(/Open 25 · S2 · W25 · Main: 120 · Qualification: 30/)).toBeTruthy()
   expect(screen.getAllByText(/Too few applications; no draw\./)).toHaveLength(1)
   expect(screen.queryByRole('button',{name:'Newer tournaments'})).toBeNull()
 
@@ -82,14 +83,32 @@ it('asks for nothing until opened, then pages through tournaments and their appl
   expect(await screen.findByText('No finished tournament in this season yet.')).toBeTruthy()
 })
 
+it('loads after another operation ends and retries a failed read when opened again', async () => {
+  let broken = true
+  const {network,toggle,unlock} = start(value => broken ? {...value,run_id:'other'} : value,true)
+  await toggle()
+  expect(network).not.toHaveBeenCalled()
+  unlock()
+  expect(await screen.findByRole('alert')).toBeTruthy()
+  expect(network).toHaveBeenCalledTimes(1)
+  broken = false
+  await toggle()
+  await toggle()
+  expect(await screen.findByText('1–20 / 25')).toBeTruthy()
+  expect(screen.queryByRole('alert')).toBeNull()
+  await userEvent.setup().selectOptions(screen.getByRole('combobox'),'1')
+  expect(await screen.findByText('1–20 / 25')).toBeTruthy()
+  expect(network).toHaveBeenCalledTimes(3)
+})
+
 it.each([
   ['another revision',{saved_head_revision_id:'head-8'}],
   ['a missing row',{editions:finished.slice(0,19)}],
   ['a repeated row',{editions:[...finished.slice(0,19),finished[0]]}],
   ['another season',{season_index:0}],
 ])('rejects a page with %s', async (_,wrong) => {
-  const {open} = start(value => ({...value,...wrong}))
-  open()
+  const {toggle} = start(value => ({...value,...wrong}))
+  await toggle()
   expect((await screen.findByRole('alert')).textContent).toBe('Entry lists do not match the current Saved revision')
   expect(screen.queryByText(/Open 25/)).toBeNull()
 })

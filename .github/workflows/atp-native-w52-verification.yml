@@ -37,4 +37,4 @@ jobs:
       - name: Template package and actual W52 lifecycle
         run: |
           python -m pytest -o addopts= -v -s --tb=short --disable-warnings \
-            tests/api/test_gen2_ordinary_template_package.py
+            tests/api/test_gen2_ordinary_template_*.py

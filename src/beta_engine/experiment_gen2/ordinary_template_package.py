@@ -24,7 +24,13 @@ from beta_engine.domain.tournaments.ordinary_edition_template import (
     project_scheduled_ordinary_edition,
 )
 from beta_engine.experiment_gen2.native_entry_portfolio import (
-    GENERAL_KIND, SCOPE, EntryPortfolio, GeneralSchedulePortfolioEdition,
+    GENERAL_KIND, REVIEWED_Q_WC_KIND, REVIEWED_WC_KIND, SCOPE,
+    EntryPortfolio, GeneralSchedulePortfolioEdition, ReviewedMainWildCardPortfolioEdition,
+    ReviewedQualificationWildCardPortfolioEdition,
+)
+from beta_engine.experiment_gen2.native_initial_wild_cards import (
+    ReviewedInitialMainWildCards, ReviewedInitialQualificationWildCards,
+    ReviewedInitialWildCardFieldPositions,
 )
 
 
@@ -41,11 +47,19 @@ class NativeEditionProfile(FrozenInput):
     perception: SelfPerceptionPolicy
 
 
+class NativeNominationReview(FrozenInput):
+    """The native WC models own candidate order, availability and reserves."""
+
+    main: ReviewedInitialMainWildCards | ReviewedInitialWildCardFieldPositions | None = None
+    qualification: ReviewedInitialQualificationWildCards | ReviewedInitialWildCardFieldPositions | None = None
+
+
 class NativeTemplateInput(FrozenInput):
     binding: OrdinaryEditionTemplateBinding
     components: OrdinaryEditionTemplateComponents
     source: ScheduledEditionInput
     profile: NativeEditionProfile
+    nominations: NativeNominationReview | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class NativeTemplatePackage(FrozenInput):
@@ -54,6 +68,9 @@ class NativeTemplatePackage(FrozenInput):
     revision: int = Field(ge=1)
     calendar: RunCalendar
     editions: tuple[NativeTemplateInput, ...] = Field(min_length=1)
+    availability_policy: Literal["concrete-same-venue-slots.v1"] | None = Field(
+        default=None, exclude_if=lambda v: v is None,
+    )
 
 
 def _position(clock: RunCalendar, ordinal: int) -> RunWeekPosition:
@@ -63,14 +80,27 @@ def _position(clock: RunCalendar, ordinal: int) -> RunWeekPosition:
     )
 
 
-def _require_supported(projection: OrdinaryEditionTemplateProjection) -> None:
-    if projection.component_blockers:
-        raise ValueError("NATIVE_COMPONENT_BLOCKED " + ", ".join(projection.component_blockers))
+def _check_nominations(
+    projection: OrdinaryEditionTemplateProjection, review: NativeNominationReview | None,
+) -> None:
     fmt = projection.format_projection.template
     if not fmt.qualification_sections:
         raise ValueError("NATIVE_Q_REQUIRED")
-    if fmt.main_wild_cards:
+    main = review and review.main
+    qualification = review and review.qualification
+    if fmt.main_wild_cards != (len(main.nominees) if main else 0):
         raise ValueError("NATIVE_MAIN_WC_REVIEW_REQUIRED")
+    if fmt.qualification_wild_cards != (len(qualification.nominees) if qualification else 0):
+        raise ValueError("NATIVE_Q_WC_REVIEW_REQUIRED")
+    # Only the existing v7 authority can satisfy this single projection blocker.
+    # It independently validates binary sections. Preserve every other refusal.
+    covered = {"format:Q_WILD_CARD_AUTHORITY_REQUIRED"} if qualification else set()
+    remaining = [code for code in projection.component_blockers if code not in covered]
+    if remaining:
+        raise ValueError("NATIVE_COMPONENT_BLOCKED " + ", ".join(remaining))
+
+
+def _require_supported(projection: OrdinaryEditionTemplateProjection) -> None:
     if projection.award_projection.template.ranking_status != "ranked":
         raise ValueError("NATIVE_RANKED_REQUIRED")
     dates = projection.timing_projection.nominal_ordinals
@@ -90,7 +120,25 @@ def _geometry(projection: OrdinaryEditionTemplateProjection) -> GeneralConfigure
     )
 
 
-def _compile_edition(item: NativeTemplateInput, clock: RunCalendar) -> GeneralSchedulePortfolioEdition:
+def _native_spec(review: NativeNominationReview | None, **fields) -> GeneralSchedulePortfolioEdition:
+    if review is None:
+        return GeneralSchedulePortfolioEdition(schema_version=GENERAL_KIND, **fields)
+    if review.qualification is not None:
+        return ReviewedQualificationWildCardPortfolioEdition(
+            schema_version=REVIEWED_Q_WC_KIND, **fields,
+            reviewed_initial_main_wild_cards=review.main,
+            reviewed_initial_qualification_wild_cards=review.qualification,
+        )
+    if not isinstance(review.main, ReviewedInitialMainWildCards):
+        raise ValueError("NATIVE_MAIN_ONLY_NEEDS_IDENTITY_REVIEW")
+    return ReviewedMainWildCardPortfolioEdition(
+        schema_version=REVIEWED_WC_KIND, **fields,
+        reviewed_initial_main_wild_cards=review.main,
+    )
+
+
+def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) -> GeneralSchedulePortfolioEdition:
+    clock = request.calendar
     plan = item.source.schedule
     # Creating a new career needs exact calendar equality. Later horizon
     # extension is checked at read time by the existing schedule authority.
@@ -100,13 +148,15 @@ def _compile_edition(item: NativeTemplateInput, clock: RunCalendar) -> GeneralSc
         binding=item.binding, components=item.components,
         source=item.source, runtime_calendar=clock,
     )
+    _check_nominations(projection, item.nominations)
     _require_supported(projection)
     timing = projection.timing_projection
     points = projection.award_projection.canonical_point_distribution
     if not points or timing.initial_timing is None:
         raise ValueError("NATIVE_PROJECTION_INCOMPLETE")
-    return GeneralSchedulePortfolioEdition(
-        schema_version=GENERAL_KIND, edition_id=item.source.edition_id,
+    return _native_spec(
+        item.nominations, edition_id=item.source.edition_id,
+        availability_policy=request.availability_policy,
         **item.profile.model_dump(mode="python", round_trip=True, exclude={"tuning", "perception"}),
         tuning=item.profile.tuning, perception=item.profile.perception,
         geometry=_geometry(projection), round_schedule=plan,
@@ -121,9 +171,11 @@ def _compile_edition(item: NativeTemplateInput, clock: RunCalendar) -> GeneralSc
 
 
 def _entity(spec: GeneralSchedulePortfolioEdition) -> PackageEntity:
+    versions = {GENERAL_KIND: 5, REVIEWED_WC_KIND: 6, REVIEWED_Q_WC_KIND: 7}
     return PackageEntity(
-        source_entity_id=spec.edition_id, entity_kind=GENERAL_KIND,
-        entity_schema_version=5, scope=SCOPE, payload=spec.model_dump(mode="json"),
+        source_entity_id=spec.edition_id, entity_kind=spec.schema_version,
+        entity_schema_version=versions[spec.schema_version], scope=SCOPE,
+        payload=spec.model_dump(mode="json"),
     )
 
 
@@ -143,7 +195,7 @@ def compile_native_template_package(request: NativeTemplatePackage) -> Canonical
     """Return a fresh canonical input without resolving players or writing a Run."""
     checked = NativeTemplatePackage.model_validate_json(request.model_dump_json())
     _check_component_revisions(checked.editions)
-    specs = tuple(_compile_edition(row, checked.calendar) for row in checked.editions)
+    specs = tuple(_compile_edition(row, checked) for row in checked.editions)
     # The portfolio rejects duplicate/unordered IDs and incompatible policies.
     portfolio = EntryPortfolio(editions=specs)
     return CanonicalPackageDocument(

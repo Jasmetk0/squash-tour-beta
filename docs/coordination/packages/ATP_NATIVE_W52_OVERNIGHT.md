@@ -94,3 +94,26 @@ inspection process incorrectly opened the fork pointer as a new sporting
 owner, hitting the intended "Revision belongs to another sporting Branch"
 guard in runtime_l5.py. Use the original owner and explicit fork pointer
 and assert both identities. No change to the runtime or its checks.
+
+## First end-to-end pass · 24 December
+
+[1590f171](https://github.com/Jasmetk0/squash-tour-beta/commit/1590f1711ad0d402a3c20c2a481dc7bc44e72f6e)
+passed [51459575649](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51459575649/job/159021195681).
+158/158 domain tests in 1.16 s and 25/25 package and career tests in
+49.29 s. W52 ran from a selected template via native preview and
+confirmation to W11 publication. Source input removed after creation.
+12 distinct participants, 11 completed matches, 521 rallies. Both
+Main BYE holders lost their first match. Verified the official ranking
+against each player's Q + Main award, cold restart between draws, a
+fork and restores to the draw and published targets, anchor-free replay
+of both lineages, 22 cold match-detail checks (the same 11 matches on
+both lineages) with timeline and stamina logs, Saved provenance and
+SQLite integrity. The v5 adapter and these tests are synthetic only.
+
+Next batch adds nominal Main v6 and Q v7 reviews via the native WC
+authorities, explicit availability, and exact count guards. A W52
+Main 28, Q16 case uses four classic Q seeds and two Q WC. A separate
+test plays two editions spanning a W52 boundary, a padded second
+qualification, previous-season Entry and a revised award table.
+Neither test changes native seeding or permits historical data release.
+Read their actual outcomes separately.

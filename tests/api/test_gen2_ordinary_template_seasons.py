@@ -1,0 +1,113 @@
+"""Two synthetic ordinary editions on opposite sides of a real W52 rollover."""
+from collections import Counter
+
+import pytest
+
+from tests.api.test_gen2_native_entry_portfolio import finish_due
+from tests.api.test_gen2_ordinary_template_package import (
+    CLOCK, EVENT, PADDED, SMALL, _create, _play, _request, _second, _selection, _source,
+    format_template,
+)
+
+pytestmark = pytest.mark.pr_critical
+
+
+def _pair():
+    first = _selection(_source(CLOCK, SMALL))
+    previous = first.components.award_template
+    champion, *rest = previous.main_awards
+    revised = previous.model_copy(update={
+        "revision": 2, "main_awards": (champion.model_copy(update={"points": 111}), *rest),
+    })
+    second = _second(
+        PADDED, season=1, week=3, format_template=format_template(PADDED, revision=2),
+        award_template=revised,
+    )
+    return first, second
+
+
+def _advance_to_draw(tour, start, draw, edition_id, announcement):
+    applications = {}
+    for week in range(start, draw):
+        if tour.view().get("pending_auto_entry"):
+            applications[week] = finish_due(tour, week)
+        tour.step("transition", f"open-absolute-{week+1}")
+        saved = tour.save()
+        if week+1 == announcement:
+            event = saved["state"]["transitions"][-1]["public_event"]
+            assert event["announced_edition_ids"] == [edition_id]
+    assert [len(applications[w]) for w in range(draw-4, draw-1)] == [2, 2, 2]
+    snapshots = {r["rankings"][edition_id] for w in (draw-3, draw-2) for r in applications[w]}
+    assert len(snapshots) == 1
+    return snapshots.pop()
+
+
+def _draw(tour, edition_id, ranking, byes):
+    pending = tour.view()["pending_auto_entry"]
+    assert pending["stage"] == "draw" and pending["edition_id"] == edition_id
+    receipt = tour.step("resolve-live-entry", pending["command_id"], data=pending["data"])
+    assert receipt["entry"]["outcome"] == "drawn"
+    assert receipt["entry"]["ranking"] == ranking
+    draw = receipt["draw"]
+    assert len(draw["main"]["bye_slot_indexes"]) == 2
+    assert [len(q["bye_slot_indexes"]) for q in draw["qualification_sections"]] == [byes, byes]
+    tour.save()
+
+
+def _play_and_publish(tour, item):
+    eid = item.source.edition_id
+    schedule = item.source.schedule
+    for phase, rounds in (("q", schedule.qualification), ("main", schedule.main)):
+        tour.step("transition", f"open-{phase}-{eid}")
+        tour.save()
+        _play(tour, rounds)
+    tour.step("confirm-result", f"confirm-{eid}", edition_id=eid)
+    tour.save()
+    tour.step("transition", f"publish-{eid}")
+    return tour.save()
+
+
+def _check_results(view, previous, second_id):
+    evidence = view["edition_evidence"]
+    assert evidence[EVENT] == previous
+    matches, points = set(), Counter()
+    for eid, count, champion in ((EVENT, 11, 100), (second_id, 9, 111)):
+        rows = evidence[eid]
+        assert len(rows["matches"]) == count
+        assert all(m["rally_count"] > 0 for m in rows["matches"])
+        matches.update(m["match_id"] for m in rows["matches"])
+        assert len(rows["results"]) == count+1
+        assert max(r["main_points"] for r in rows["results"]) == champion
+        for row in rows["results"]:
+            points[row["player_id"]] += row["main_points"] + row["qualification_points"]
+    assert len(matches) == 20
+    latest = view["state"]["rankings"][-1]["rows"]
+    assert {r["player_id"]: r["points"] for r in latest if r["points"]} == dict(points)
+
+
+def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path):
+    first, second = _pair()
+    later = second.source.edition_id
+    career = _create(tmp_path, _request(first, second))
+    with career.serve() as tour:
+        initial = _advance_to_draw(tour, 1, 8, EVENT, 2)
+        _draw(tour, EVENT, initial, 0)
+        published = _play_and_publish(tour, first)
+        evidence = published["edition_evidence"][EVENT]
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == published["saved_head_revision_id"]
+        # The second draw is season index 1, W2. W50–51 Main and W52 Q
+        # belong to season index 0. No calendar jumps or injected rankings.
+        later_ranking = _advance_to_draw(tour, 11, 54, later, 48)
+        assert later_ranking != initial
+        at_draw = tour.view()
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == at_draw["saved_head_revision_id"]
+        _draw(tour, later, later_ranking, 1)
+        final = _play_and_publish(tour, second)
+        _check_results(final, evidence, later)
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
+        _check_results(tour.view(), evidence, later)
+    assert career.audit()["head"] == final["saved_head_revision_id"]
+    print("W52 rollover prior-season Entry editions=2 matches=20 publication=S2W5 replay=1")

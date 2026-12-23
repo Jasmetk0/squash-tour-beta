@@ -125,3 +125,80 @@ jobs:
         run: |
           unset GITHUB_EVENT_NAME
           python -m pytest -o addopts= -q --tb=short -ra --durations=20 tests/experiment_gen2 $(ls tests/api/test_gen2_*.py) tests/domain/test_entry_portfolio_result_v2.py
+  platform:
+    name: FAX W14 on ${{ matrix.runner }} (${{ matrix.switches }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2022, ubuntu-24.04, ubuntu-24.04-arm]
+        switches: ['off', 'on']
+        include:
+          - {runner: windows-2022, lock: windows-preview-win-amd64, paths: 'src;.'}
+          - {runner: ubuntu-24.04, lock: fast-ci-linux, paths: 'src:.'}
+          - {runner: ubuntu-24.04-arm, lock: gen2-linux-arm64, paths: 'src:.'}
+    env:
+      PYTHONPATH: ${{ matrix.paths }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.runner == 'ubuntu-24.04-arm' && '3.11.16' || '3.12.10' }}
+      - shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/${{ matrix.lock }}.lock.txt
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+          if [ "${{ matrix.switches }}" = on ]; then
+            for name in $(python -c "from tools.measure_gen2_integration import COMBINATION; print(*COMBINATION)" | tr -d '\r'); do echo "$name=1" >> "$GITHUB_ENV"; done
+          fi
+      - name: Play S0 and S1 W1-W14, then audit and Restore the career
+        shell: bash
+        run: |
+          set -euo pipefail
+          tool=tools/measure_gen2_integration.py
+          mkdir out
+          python $tool child play out/play.json career.sqlite 75 2 v2 "" 0
+          python $tool child reopen out/reopen.json career.sqlite 0
+          target=$(python -c "import json; print(json.load(open('out/play.json'))['restore_target'])" | tr -d '\r')
+          python $tool child restore out/restore.json career.sqlite 0 "$target"
+          python -c "import json; p=json.load(open('out/play.json')); r=json.load(open('out/restore.json')); print('IDENTITY', p['identity'], p['sport'], r['restored_root'], p['sporting_counts'])"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: platform-${{ matrix.runner }}-${{ matrix.switches }}
+          path: out/*.json
+          retention-days: 30
+  same-identity:
+    needs: platform
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: platform-*
+          path: all
+      - name: Same sport everywhere, same Saved career within one Python version
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          sport, saved = set(), {}
+          for folder in sorted(Path("all").iterdir()):
+              play, restore = (json.loads((folder / f"{n}.json").read_text()) for n in ("play", "restore"))
+              sport.add(play["sport"])
+              # The creation preview records the exact Python version, and the
+              # ARM lock exists for 3.11 only, so its hashes differ by design.
+              python = "3.11" if "arm" in folder.name else "3.12"
+              saved.setdefault(python, []).append((play["identity"], play["head"], restore["restored_root"]))
+              print(folder.name, play["sport"], saved[python][-1])
+          assert {python: len(rows) for python, rows in saved.items()} == {"3.11": 2, "3.12": 4}
+          assert len(sport) == 1 and all(len(set(rows)) == 1 for rows in saved.values())
+          PY

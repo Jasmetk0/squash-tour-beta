@@ -1,0 +1,53 @@
+# Audit implementace Squash Enginu
+
+[Rejstřík všech kapitol](chapter_index.md) · [První kapitola](chapter_01.md) · [Zdroje a novější rozhodnutí](source_registry.md) · [Zadání](AUDIT_CHARTER.md)
+
+**23. 12. 2026 · pracovní vydání · pouze dokumentace.** Radim rozhoduje o produktu a sloučení změn. Hlavní koordinátor řídí integraci. Audit sleduje důkazy a otevřené otázky v jediném [#2390](https://github.com/Jasmetk0/squash-tour-beta/pull/2390). Nepotvrzuje připravenost vydání.
+
+## Co už lze doložit
+
+- **B** je `buuk` [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/squash-tour-beta/commit/fa4cd02dc5227768f75b3d12d3501a40ded30a68). **C** je společný kandidát [ae7f73098186bfb709db4db2ce9c1b5c27e51ef3](https://github.com/Jasmetk0/squash-tour-beta/commit/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3). Jde o nezávislé sloupce i u stejného souboru. Kontrola noční regrese #2388 má jiný základ.
+- Osnova pokrývá celý Master v90. Po jednotlivých rozhodnutích je zatím rozebrána jen §1. 93 položek, 5 otevřených. Audit B 10/88 (11,4 %), C 20/88 (22,7 %). Ověřeno B 1/88 (1,1 %), C 1/88 (1,1 %).
+- U obou verzí se podařilo odehrát a uložit jednotlivý zápas. C dokončil dvě sportovní sezony v interním měření. Úplný Replay tohoto běhu překročil paměťovou mez a výchozí katalog Managed Admin nenabídl stejný referenční profil. Podrobnosti včetně mezí viz [důkazy a nálezy](chapter_01.md#důkazy).
+- Počet požadavků celého produktu je dosud neznámý. Pokrytí osnovy, provedený audit, shoda s požadavkem a ověřené chování jsou čtyři různé údaje.
+
+## Jak přidat kapitolu
+
+1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.
+2. Projít text od prvního do posledního řádku, včetně výčtů, souhrnů, výjimek a odkazů. Zachovat rozhodovací značku, rozsah platnosti i časový horizont. Odlišit invariant enginu, konfiguraci konkrétního světa, první vydání a rozšířený cíl. Přednost novějšího rozhodnutí doložit odkazem a konkrétním rozporem.
+3. Přidělit ID každé nezávisle posouditelné povinnosti, výjimce či otázce. Opakování spojit přes odkazy. U §28–31, §35 a preambule nejdřív hledat původní ID. Nové detaily a změny rozsahu se nesmějí ztratit. Zachovat aliasy PAQ, IMP a původní pozice. Souhrn ani jeden úspěšný dílčí test nepotvrzuje podřízené mechaniky.
+4. Pro B a C dohledat vstup uživatele, volanou službu, stav před a po, trvalé uložení a odpovídající důkazy. Podle povahy pravidla prověřit chybu, hraniční stav, restart, Replay, souběh, minulost a oprávnění Vieweru. Nejdříve využít již naměřené průchody. Nové cílené kontroly patří na izolované kopie. U převzatého důkazu zaznamenat přesný testovaný strom, způsob ověření, prostředí a omezení.
+5. Oddělit chování původní cesty, nativního Gen II, interního nástroje a běžného Adminu. Každý samostatný PR dostane číslo, přesnou revizi, datum, vlastní stav a odkaz. Shoda souboru nezaručuje stejný běh. Test chybějícího chování může projít. Červený test sám neurčuje příčinu.
+6. Zkontrolovat rozsah druhým průchodem. Uložit rozpory, dopad a další nutný důkaz. Přepočítat unikátní ID i oba sloupce. Vydat malou dokumentační změnu na stejné větvi. Nové měření po změně revize přidat s datem vedle dosavadního závěru.
+
+## Identita a schéma
+
+`MA-CC-NNNN` je neměnný klíč. CC označuje původní kapitolu 01–36, 00 úvod. NNNN je pořadí přidělení od 0001 v daném prostoru. Nové položky vždy dostanou další volné vyšší číslo. Nikdy nepřečíslovat, nerecyklovat ani po přesunu, sloučení či zrušení. Změnu lokátoru doplnit k historii. Při věcné náhradě ponechat starý řádek, uvést nástupce i zdroj a založit nové ID. Při opravě členění držet staré ID jako odkaz na nástupce mimo počty, bez tvrzení o změně produktu.
+
+| Pole | Obsah |
+|---|---|
+| ID, zdroj, závaznost | ID, verze a řádky Masteru nebo ID nového rozhodnutí, stav rozhodnutí, svět a vydání. Společný kontext může uvádět záhlaví oddílu. |
+| Pravidlo a vazby | Jedna kontrolovatelná podmínka, včetně výjimky a důsledku. Vazby na další ID, do přidělení přesný oddíl. |
+| B, C, PR | Samostatné závěry pro dva piny a případné další PR. Neposouzený PR má NOT YET AUDITED. |
+| Důkaz | Klíč do místního přehledu. Pin, cesta, symbol, vstup, test nebo job, pozorování, nedoložená část a další kontrola. Rozlišit vlastní běh, čtený log, zprávu, statický závěr a domněnku. |
+| Kvalita a následky | ARCH, UX Admin, UX Viewer a dlouhodobý provoz posuzovat zvlášť. Sdílené hodnocení přiřadit rozsahem ID. Neuvedenou vlastnost nelze pokládat za ověřenou. |
+| Nález a návrh | `FIND-CC-NNN` uvádí důkaz, dopad a prioritu. `PROPOSAL-CC-NNN` uvádí úsudek, přínos, nevýhodu a otázku k posouzení. Obojí mimo počty, obě řady bez recyklace. Nové schválení vyžaduje samostatný zdroj. |
+
+## Stavy
+
+| Stav | Kdy ho použít |
+|---|---|
+| IMPLEMENTED & VERIFIED | Odpovídající implementace a přímý důkaz celého přesně formulovaného chování včetně rozhodujících hranic na dané revizi. |
+| IMPLEMENTED | Souvislá cesta v kódu odpovídá celému pravidlu, ale chybí dostatečné provozní ověření. |
+| PARTIAL | Prokazatelně funguje vymezená část. Zapsat její hranici i zbytek. |
+| INCORRECT | Konkrétní projev či nevyhnutelný rozpor v kódu odporuje platnému pravidlu v jeho rozsahu. |
+| NOT IMPLEMENTED | Chybějící schopnost doložena průchodem relevantních vstupů a kontrolou alternativ, nikoli jen hledáním názvu. |
+| UNDECIDED | Otevřená produktová otázka bez závazné odpovědi. Samotné odložení již určeného pravidla nestačí. |
+| SUPERSEDED | Novější doložené rozhodnutí nahradilo předchozí pravidlo. Zachovat vazbu oběma směry. |
+| NOT YET AUDITED | Stav dosud nelze určit. Patří sem i samotný název funkce, maketa, nepřiřazený výsledek nebo neprůkazné hledání. |
+
+## Počty a kontrola
+
+N zahrnuje unikátní inventarizované položky včetně otevřených a nahrazených. E zahrnuje účinné povinnosti a posouditelné cíle bez UNDECIDED a SUPERSEDED. Pro každý pin dělit počet prvních pěti stavů hodnotou E. Ověřená shoda počítá pouze IMPLEMENTED & VERIFIED / E. U neúplné inventury uvést pouze počet zapsaných položek a případný poměr v označeném vzorku. Při neznámém nebo nulovém jmenovateli nezobrazovat procento. Souhrn celé specifikace vyžaduje kontrolu příloh, překryvů a novějších rozhodnutí. Nevychází z odhadů §32, počtu PAQ ani úspěšnosti CI.
+
+Pro kontrolu §1 stačí vybrat řádky začínající `| MA-01-`, rozdělit sedm buněk podle svislítek a ověřit jedinečnost první buňky. Čtvrtá a pátá buňka jsou B a C. Klíče důkazů a odkazy nemění počty. Datum a pin vždy přebírat z konkrétního vydání registru.

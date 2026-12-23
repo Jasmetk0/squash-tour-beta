@@ -1,0 +1,581 @@
+# Rejstřík Masteru v90
+
+[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1 a důkazy](chapter_01.md)
+
+[M · celý Master](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md) má 7 324 řádků. Zachyceno 411/411 nadpisů (100 %), z toho pět v úvodu, 36 názvů kapitol a 370 podřízených nadpisů. Rozpad podle Markdownu je 37 H1, 318 H2 a 56 H3. Formální číslování ponecháváme i tam, kde se liší od úrovně značky. Obsah mezi dvěma nadpisy patří předchozímu, včetně tabulek, poznámek a výjimek. Konec bloku je řádek před dalším nadpisem stejné nebo vyšší úrovně. U §31 byla zachycena označení PAQ-001 až PAQ-157, v §35 IMP-001 až IMP-021. Tyto odkazy nejsou samostatným počtem požadavků. Přehled zachovává i nečíslované oddíly.
+
+## Pokrytí
+
+Soupis požadavků je dokončen pro 1/36 kapitol (2,8 % kapitol). Celkový počet požadavků a procenta za celý produkt jsou **neznámé**. Úvod je samostatný zdroj mimo 36 kapitol. Sloupec H udává počet všech zachycených nadpisů oddílu včetně jeho názvu. N je počet inventarizovaných položek, E počet hodnotitelných. Audit a ověření mají jmenovatel E. Otazník znamená neznámý jmenovatel, pomlčka nevyčíslitelné procento. Nula v N znamená, že v této dávce nebyla přidělena žádná ID.
+
+| Kód a oddíl | M řádky | H | N | E | Audit B | Audit C | Ověřeno B | Ověřeno C |
+|---|---|---:|---:|---:|---|---|---|---|
+| 00 · Preambule | 1–260 | 5 | 0 | ? | — | — | — | — |
+| [01 · Hlavní vize a rozsah produktu](chapter_01.md) | 261–325 | 5 | 93 | 88 | 10/88 (11,4 %) | 20/88 (22,7 %) | 1/88 (1,1 %) | 1/88 (1,1 %) |
+| 02 · Viewer a Admin mód | 326–411 | 6 | 0 | ? | — | — | — | — |
+| 03 · Run model | 412–630 | 12 | 0 | ? | — | — | — | — |
+| 04 · Packages a jejich skládání | 631–888 | 13 | 0 | ? | — | — | — | — |
+| 05 · Země, populace a generování talentu | 889–1024 | 6 | 0 | ? | — | — | — | — |
+| 06 · Čas, sezony a aktuální bod historie | 1025–1257 | 13 | 0 | ? | — | — | — | — |
+| 07 · Branch a checkpoint model | 1258–1430 | 11 | 0 | ? | — | — | — | — |
+| 08 · Ukládání a ochrana neuložené práce | 1431–1490 | 4 | 0 | ? | — | — | — | — |
+| 09 · Generování hráčů | 1491–1703 | 11 | 0 | ? | — | — | — | — |
+| 10 · Hráčský profil a identita | 1704–1840 | 5 | 0 | ? | — | — | — | — |
+| 11 · Schopnosti, potenciál, vývoj a hráčská AI | 1841–2135 | 7 | 0 | ? | — | — | — | — |
+| 12 · Věk, stárnutí a retirement | 2136–2193 | 6 | 0 | ? | — | — | — | — |
+| 13 · Turnaje, identity a kalendář | 2194–2552 | 15 | 0 | ? | — | — | — | — |
+| 14 · Turnajové kategorie a sezonní pravidla | 2553–2656 | 8 | 0 | ? | — | — | — | — |
+| 15 · Přihlášky, kvalifikace a losy | 2657–3134 | 20 | 0 | ? | — | — | — | — |
+| 16 · Formát a výsledek zápasu | 3135–3279 | 10 | 0 | ? | — | — | — | — |
+| 17 · Simulační model a rozsahy simulace | 3280–3631 | 16 | 0 | ? | — | — | — | — |
+| 18 · Rankingy | 3632–3877 | 13 | 0 | ? | — | — | — | — |
+| 19 · Prize money a finance | 3878–3952 | 3 | 0 | ? | — | — | — | — |
+| 20 · Disciplína a doping | 3953–3982 | 3 | 0 | ? | — | — | — | — |
+| 21 · Statistiky, H2H, historie a ocenění | 3983–4073 | 8 | 0 | ? | — | — | — | — |
+| 22 · Predikce | 4074–4327 | 17 | 0 | ? | — | — | — | — |
+| 23 · Viewer navigace a stránky | 4328–4492 | 10 | 0 | ? | — | — | — | — |
+| 24 · Export, import a přenositelnost | 4493–4579 | 4 | 0 | ? | — | — | — | — |
+| 25 · Audit, bezpečné mutace a validace | 4580–4755 | 9 | 0 | ? | — | — | — | — |
+| 26 · Velké samostatné soutěže | 4756–4881 | 11 | 0 | ? | — | — | — | — |
+| 27 · Design a UX | 4882–5255 | 26 | 0 | ? | — | — | — | — |
+| 28 · Přehled nyní pevně rozhodnutých základů | 5256–5675 | 1 | 0 | ? | — | — | — | — |
+| 29 · Prozatímní pracovní pravidla | 5676–5770 | 1 | 0 | ? | — | — | — | — |
+| 30 · Hlavní otevřené a odložené otázky | 5771–5867 | 7 | 0 | ? | — | — | — | — |
+| 31 · Rozhodovací brána první pre-alpha verze | 5868–6434 | 62 | 0 | ? | — | — | — | — |
+| 32 · Procentuální audit stavu specifikace | 6435–6589 | 7 | 0 | ? | — | — | — | — |
+| 33 · Zásady pro další rozhodování | 6590–6610 | 1 | 0 | ? | — | — | — | — |
+| 34 · Definice produktu jednou větou | 6611–6616 | 1 | 0 | ? | — | — | — | — |
+| 35 · Ověřený stav implementace | 6617–7263 | 44 | 0 | ? | — | — | — | — |
+| 36 · AI-Assisted Development / Development Operating Model | 7264–7324 | 10 | 0 | ? | — | — | — | — |
+
+## První kapitola
+
+93 položek, 5 otevřených. Audit B 10/88 (11,4 %), C 20/88 (22,7 %). Ověřeno B 1/88 (1,1 %), C 1/88 (1,1 %). Čtyři ze čtyř podkapitol jsou rozloženy na jednotlivé položky.
+
+- §1.1 — 31 položek, 0 otevřených. Audit B 6/31 (19,4 %), C 16/31 (51,6 %). Ověřeno B 1/31 (3,2 %), C 1/31 (3,2 %).
+- §1.2 — 23 položek, 5 otevřených. Audit B 2/18 (11,1 %), C 2/18 (11,1 %). Ověřeno B 0/18 (0,0 %), C 0/18 (0,0 %).
+- §1.3 — 4 položek, 0 otevřených. Audit B 2/4 (50,0 %), C 2/4 (50,0 %). Ověřeno B 0/4 (0,0 %), C 0/4 (0,0 %).
+- §1.4 — 35 položek, 0 otevřených. Audit B 0/35 (0,0 %), C 0/35 (0,0 %). Ověřeno B 0/35 (0,0 %), C 0/35 (0,0 %).
+
+## Prioritní problémy
+
+Podrobné důkazy a omezení jsou v [§1](chapter_01.md). Pořadí vyjadřuje úsudek auditora.
+
+1. P0 · FIND-01-001 · Úplný Replay po S2 překročil paměťovou mez. Nejdříve oddělit paměť obnovy a přehrání při zachování historie.
+2. P1 · FIND-01-002 · V běžném katalogu Managed Admin chybí cesta k referenční sezoně. Ověřit volbu balíčku až po restart.
+3. P1 · FIND-01-003 · Větev ze samostatného uloženého zápasu končí 409. Vymezit podporovaný druh revize před posouzením obecného pravidla §7.
+4. P2 · FIND-01-004 · Referenční skript končí u 49 sportovních sezon. Vyřešit před rozšířeným měřením 50 sezon.
+
+## Úplná osnova M
+
+### [Squash Engine / FAX Squash / MSA World Tour](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1)
+
+- L3 · Kompletní průběžná specifikace a registr rozhodnutí
+- L166 · Jak číst stav jednotlivých bodů
+  - L197 · Dvě nezávislé osy: stav rozhodnutí a rozsah pravidla
+  - L231 · Pravidlo přednosti
+
+### [1. Hlavní vize a rozsah produktu](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L261)
+
+- L263 · 1.1 Co má Squash Engine být
+- L278 · 1.2 Současný sportovní rozsah
+- L296 · 1.3 Produkt pro jednoho uživatele
+- L302 · 1.4 Co nyní není součástí enginu
+
+### [2. Viewer a Admin mód](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L326)
+
+- L328 · 2.1 Dvě části jednoho produktu
+- L339 · 2.2 Viewer mód
+- L353 · 2.3 Admin mód
+- L378 · 2.4 Kontextové přepínání Viewer ↔ Admin
+- L394 · 2.5 Zobrazování skrytých informací
+
+### [3. Run model](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L412)
+
+- L414 · 3.1 Co je Run
+- L431 · 3.2 Vlastní kalendář a rozsah Runu — rozhodnutí v82
+- L447 · 3.3 Vytvoření a zahájení Runu
+- L467 · 3.4 Počet Runů a názvy
+- L477 · 3.5 Lokální a vestavěné Runy
+  - L493 · Vestavěný Match Test Lab
+- L505 · 3.6 Kopírování Runu
+- L525 · 3.7 Archivace a odstranění Runu
+- L535 · 3.8 Dokončený Run
+- L553 · 3.9 Výchozí Run a globální přepínání
+- L581 · 3.10 Konfigurace Runu a Official Run defaulty
+
+### [4. Packages a jejich skládání](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L631)
+
+- L635 · 4.1 Princip
+- L649 · 4.2 Potvrzené typy, vestavěné a lokální balíčky
+- L671 · 4.3 Obsah World Package
+- L686 · 4.4 Official FAX World
+- L701 · 4.5 Real World
+- L707 · 4.6 Category Package
+- L770 · 4.7 Series Package a Calendar Package
+- L789 · 4.8 Měkké závislosti a neúplné skladby
+- L816 · 4.9 Setup Package
+- L834 · 4.10 Vytvoření balíčku z Runu
+- L844 · 4.11 Identity, verze a bezpečné aktualizace Packages
+- L879 · 4.12 ATP Earth a Grand Slamy — rozhodnutí v90 (26. 11. 2026)
+
+### [5. Země, populace a generování talentu](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L889)
+
+- L893 · 5.1 Populační historie
+- L903 · 5.2 Změny populačních dat
+- L911 · 5.3 Country Model V1: sampling a conversion
+- L948 · 5.4 CSV/XLSX import zemí a populace
+- L983 · 5.5 Zjednodušená geografie, cestování a časová pásma
+
+### [6. Čas, sezony a aktuální bod historie](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1025)
+
+- L1029 · 6.1 Časová identita
+- L1044 · 6.2 Dokončený týden
+- L1056 · 6.3 Viewer time machine
+- L1073 · 6.4 Zobrazení současného časového bodu
+- L1100 · 6.5 Week Transition
+- L1132 · 6.6 Globální časová osa a Simulation Slots
+- L1174 · 6.7 Vnitřní procesní okna weeku
+- L1188 · 6.8 Season Transition
+- L1226 · 6.9 Věk, dlouhodobý vývoj a jednotky pravidel — v82
+- L1236 · 6.10 Prodloužení Runu, branche a cíle simulace — v82
+- L1244 · 6.11 Balíčky a konfliktní kalendáře — v82
+- L1250 · 6.12 Kompatibilita starých Runů a implementační hranice — v82
+
+### [7. Branch a checkpoint model](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1258)
+
+- L1260 · 7.1 Branch
+- L1278 · 7.2 Viewer Branch
+- L1290 · 7.3 Vytvoření branche
+- L1310 · 7.4 Změna minulosti
+- L1345 · 7.5 Archivace branche
+- L1353 · 7.6 Více alternativních simulací
+- L1371 · 7.7 Obnovitelné verze po uložení
+- L1389 · 7.8 Compare States
+- L1408 · 7.9 Mapa branchí a Historie Runu
+- L1423 · 7.10 Bez slučování rozdílných simulovaných historií
+
+### [8. Ukládání a ochrana neuložené práce](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1431)
+
+- L1433 · 8.1 Ruční ukládání
+- L1459 · 8.2 Varování při odchodu
+- L1479 · 8.3 Undo potvrzených neuložených změn
+
+### [9. Generování hráčů](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1491)
+
+- L1495 · 9.1 Počáteční hráčský pool
+- L1513 · 9.2 Pravidelný příchod nových hráčů
+  - L1523 · Přechod mezi profesionály — rozhodnutí v87
+- L1593 · 9.3 Ruční hráči, lock a regenerace
+- L1617 · 9.4 Jednotné generování a podmínky — schválený pre-alpha kontrakt v77
+- L1637 · 9.5 Budoucí profily — výslovná opt-in vrstva Adminu v77
+- L1646 · 9.6 Doplňky jednotného generátoru — rozhodnutí v78
+- L1661 · 9.7 Práce s celou dávkou a výběrem — rozhodnutí v79
+- L1672 · 9.8 Počáteční svět ze stejných generací jako Run — rozhodnutí v83
+- L1690 · 9.9 Přesné kvóty, odchylky a místní regenerace — rozhodnutí v84
+
+### [10. Hráčský profil a identita](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1704)
+
+- L1708 · 10.1 Identita
+- L1742 · 10.2 Základní fyzické údaje
+- L1772 · 10.3 Původ, Sporting Representation a zařazení do Tour
+- L1833 · 10.4 Fotografie a média
+
+### [11. Schopnosti, potenciál, vývoj a hráčská AI](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1841)
+
+- L1847 · 11.1 Interní schopnosti a skutečný stav
+- L1885 · 11.2 Potenciál
+- L1922 · 11.3 OVR
+- L1934 · 11.4 Vývoj během kariéry a historický stav
+- L1977 · 11.5 Forma, Match Sharpness, únava, zdraví a rozhodnutí nastoupit
+- L2094 · 11.6 Herní styl, gameplan, znalost soupeře a Match Preparation
+
+### [12. Věk, stárnutí a retirement](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L2136)
+
+- L2140 · 12.1 Stárnutí
+- L2146 · 12.2 Automatický retirement
+- L2154 · 12.3 Návrat z retirementu
+- L2168 · 12.4 Inactive stav a dobrovolný retirement
+- L2188 · 12.5 Bez hráčských licencí
+
+### [13. Turnaje, identity a kalendář](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L2194)
+
+- L2198 · 13.1 Trvalá identita turnaje
+- L2240 · 13.2 Přerušení, návrat a zrušení
+  - L2261 · Cancelled před zahájením
+  - L2267 · Postponed
+  - L2280 · Suspended
+  - L2290 · Abandoned po zahájení
+- L2306 · 13.3 Sezonní kalendář
+  - L2371 · 13.3.1 Hromadná práce s Tournament Series
+- L2385 · 13.4 Délka a fáze turnaje
+- L2454 · 13.5 Kurty a venues
+- L2458 · 13.6 Paralelní turnaje
+- L2472 · 13.7 Prestiž turnaje
+- L2488 · 13.8 Lifecycle Tournament Edition
+- L2518 · 13.9 Veřejná znalost turnaje a announcement
+
+### [14. Turnajové kategorie a sezonní pravidla](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L2553)
+
+- L2557 · 14.1 Kategorie řízené balíčkem
+- L2595 · 14.2 Současný oficiální testovací katalog tour a kategorií
+  - L2599 · World Tour
+  - L2610 · Elite Tour
+  - L2619 · Challenger Tour
+  - L2633 · Development Tour
+- L2645 · 14.3 Rozsah detailní simulace tour
+
+### [15. Přihlášky, kvalifikace a losy](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L2657)
+
+- L2661 · 15.1 Entry systém
+- L2760 · 15.2 Kapacita pavouku a počet nasazených
+- L2800 · 15.3 Idealizované sloty a rozmístění hráčů
+- L2831 · 15.4 BYE
+- L2855 · 15.5 Q sloty v hlavním pavouku
+- L2865 · 15.6 Pavoukové kvalifikace
+- L2891 · 15.7 Skupinové kvalifikace
+- L2911 · 15.8 Lucky loseři
+- L2937 · 15.9 Odhlášení a náhrady – již rozhodnuté části
+- L2961 · 15.10 Qualification/Main Draw Freeze a procesní okna
+- L2996 · 15.11 Ruční úpravy a regenerace losu
+- L3030 · 15.12 Simulate a Manual
+- L3038 · 15.13 Konfigurace a označení hráčů
+- L3064 · 15.14 Obecné skupiny a kombinace skupin s pavoukem
+  - L3072 · Pravidla, formát zápasu a nasazení
+  - L3082 · Pořadí a body do skupinové tabulky
+  - L3105 · Odstoupení ze skupiny a W/O
+  - L3113 · Postup do pavouku
+- L3125 · 15.15 Rozhodnutá pravidla, férovost a sezonní verze
+
+### [16. Formát a výsledek zápasu](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L3135)
+
+- L3139 · 16.1 Výchozí formát
+- L3147 · 16.2 Žádná remíza
+- L3161 · 16.3 Nenormální výsledky
+  - L3165 · RET – retirement po zahájení
+  - L3175 · W/O – walkover před zahájením
+  - L3191 · DQ – diskvalifikace
+  - L3199 · ABN / No Contest
+  - L3210 · Důvody a jejich zadávání
+- L3229 · 16.4 Ukládaný detail
+
+### [17. Simulační model a rozsahy simulace](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L3280)
+
+- L3284 · 17.1 Rozsahy
+- L3337 · 17.2 Simulace turnaje
+- L3343 · 17.3 Potvrzení a průběh
+- L3386 · 17.4 Determinismus
+- L3398 · 17.5 Task Center a práce na pozadí
+- L3430 · 17.6 Plánování Candidate Branches
+- L3445 · 17.6.1 Automatická simulace a režim se zásahy (v71)
+- L3457 · 17.6.2 Vysvětlení AI, realističnost a historie rozhodnutí (v71)
+- L3467 · 17.7 Podrobnost a výkon simulace
+- L3477 · 17.8 Základní kontrakt Match Enginu
+  - L3485 · 17.8.1 Granularita a průběh rally
+  - L3528 · 17.8.2 Podání a začátek rally
+  - L3534 · 17.8.3 Terminální příčina a oficiální vyřešení
+  - L3580 · 17.8.4 Zdravotní a časové události
+- L3584 · 17.9 Match Reconstruction ručně zadaného výsledku
+
+### [18. Rankingy](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L3632)
+
+- L3636 · 18.1 MSA Official Ranking
+- L3680 · 18.2 Platnost a počet výsledků
+- L3724 · 18.3 Zobrazení hráčů
+- L3740 · 18.4 Protected Ranking
+  - L3746 · 18.4.1 Nárok a započítávání absence
+  - L3760 · 18.4.2 Sezonní Protected Ranking Policy a PR Case
+  - L3778 · 18.4.3 Hodnota PR
+  - L3796 · 18.4.4 Použití PR
+- L3835 · 18.5 Historie rankingu
+  - L3843 · 18.5.1 Season Closing Ranking
+- L3849 · 18.6 Official a Live Ranking
+- L3864 · 18.7 Další rankingy
+
+### [19. Prize money a finance](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L3878)
+
+- L3882 · 19.1 Prize money
+- L3920 · 19.2 Financial Level
+
+### [20. Disciplína a doping](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L3953)
+
+- L3957 · 20.1 Disciplinární případy
+- L3975 · 20.2 Doping
+
+### [21. Statistiky, H2H, historie a ocenění](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L3983)
+
+- L3987 · 21.1 Automatické statistiky
+- L3999 · 21.2 H2H
+  - L4005 · 21.2.1 Rivality
+- L4023 · 21.3 Rekordy
+  - L4042 · 21.3.1 Výchozí rekordy a jejich pořadí — rozhodnutí v84
+- L4054 · 21.4 Awards
+- L4064 · 21.5 Osobní milníky a kariérní historie — rozhodnutí v85
+
+### [22. Predikce](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L4074)
+
+- L4078 · 22.1 Absolute a Viewer perspektiva
+- L4089 · 22.2 Univerzální index odchylky a překvapivosti
+- L4107 · 22.3 Nezávazný Forecast Engine
+- L4123 · 22.4 Počet pokusů, přesnost, výkon a report
+- L4147 · 22.5 Hypotetické scénáře a porovnání
+- L4153 · 22.6 Forecast Markets, kurzy a historie pravděpodobností
+- L4180 · 22.7 Future Locks a jejich použití
+- L4195 · 22.8 Granularita a typy podmínek
+- L4201 · 22.9 Proveditelnost, absolutní pravděpodobnost a síla vynucení
+- L4217 · 22.10 Více locků, varování a konflikty
+- L4232 · 22.11 Scenario Direction jako odlišný běžný směr
+- L4242 · 22.12 Forecast seed, identita vzorku a přesné opakování
+- L4257 · 22.13 Adaptivní Forecast Visualizer
+- L4274 · 22.14 Filtry, podmíněné pohledy a Rare Event Accelerator
+- L4294 · 22.15 Scenario Inspector, připnuté scénáře a převod na branch
+- L4311 · 22.16 Vysvětlení scénáře a counterfactual analýza
+
+### [23. Viewer navigace a stránky](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L4328)
+
+- L4330 · 23.1 Globální vyhledávání
+- L4351 · 23.2 Profily hráčů
+- L4361 · 23.3 Juniorský / prospect profil
+- L4406 · 23.4 MSA navbar
+- L4429 · 23.5 Viewer jako prostředí více veřejných webů
+- L4439 · 23.6 Historická MSA homepage
+- L4453 · 23.7 Run switcher a výchozí kontext
+- L4463 · 23.8 Osobní navigace
+- L4481 · 23.9 Scores a Match Replay
+
+### [24. Export, import a přenositelnost](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L4493)
+
+- L4495 · 24.1 Úplný export Runu
+- L4533 · 24.2 Import Runu
+- L4556 · 24.3 Obecný princip přenositelnosti
+
+### [25. Audit, bezpečné mutace a validace](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L4580)
+
+- L4582 · 25.1 Audit
+- L4610 · 25.2 Bezpečné změny
+- L4629 · 25.3 Úložiště
+- L4651 · 25.4 Automatická validita Runu
+- L4671 · 25.5 Osobní Admin poznámky
+- L4693 · 25.5.1 Hromadné editace, duplikace a šablony (v71)
+- L4701 · 25.6 World Event Log a Notification Center
+- L4747 · 25.6.1 Milníky ve sledování hráčů a zemí — rozhodnutí v85
+
+### [26. Velké samostatné soutěže](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L4756)
+
+- L4762 · 26.1 World Tour Finals
+- L4786 · 26.2 Individual World Championship
+- L4794 · 26.3 Team World Championship
+  - L4802 · Rankingový snapshot, soupiska a sestava
+  - L4818 · Mimořádné náhrady po roster locku
+  - L4828 · Neúplná sestava a technické W/O
+- L4848 · 26.4 Kontinentální mistrovství
+- L4860 · 26.5 Národní mistrovství
+- L4868 · 26.6 IFSL a ligový squash
+- L4874 · 26.7 Olympijské hry
+
+### [27. Design a UX](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L4882)
+
+- L4897 · 27.1 Jazyk
+- L4907 · 27.2 Jednotky a měny
+- L4913 · 27.3 Vzhled a přístupnost
+- L4923 · 27.4 Podporovaná zařízení
+- L4929 · 27.5 Hromadný výběr v Adminu
+- L4937 · 27.6 Globální horní lišta
+- L4953 · 27.7 Rychlý Branch switcher
+- L4959 · 27.8 Úplné přehledy Runů a branchí
+- L4969 · 27.9 Admin sidebar
+- L4997 · 27.10 Viewer navbar a veřejné weby
+- L5005 · 27.11 Kontextové přepínání Viewer/Admin
+- L5011 · 27.12 Globální kořen a hierarchie log
+- L5030 · 27.13 Globální a Runový Admin scope
+- L5039 · 27.14 Run Home
+- L5049 · 27.15 Přehledové stránky kategorií a World
+- L5066 · 27.16 Rankings & Analytics jako pracovní kategorie
+- L5079 · 27.17 Schválený frontendový základ první pre-alpha (10. 10. 2026, v75)
+- L5106 · 27.18 Runs a Packages — schválený frontendový tok (11. 10. 2026, v76)
+- L5124 · 27.19 Players, generátor a World — schválený frontendový kontrakt v77
+- L5143 · 27.20 Stránka generování — schválené rozložení v78
+- L5148 · 27.21 Navazující Admin stránky — schválený frontendový kontrakt v79
+- L5177 · 27.22 Rekordy zemí, historie branchí a rozhodovací pauzy — schválený kontrakt v80 (12. 10. 2026)
+- L5204 · 27.23 Ovládání simulace, sledování a diagnostické podklady — schválený kontrakt v81 (14. 10. 2026)
+- L5232 · 27.24 Rekordy, kombinovatelné filtry a Saved Views — rozhodnutí v84
+- L5241 · 27.25 Kariérní a sezonní souhrny — rozhodnutí v85
+
+### [28. Přehled nyní pevně rozhodnutých základů](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L5256)
+
+Bez samostatných podnadpisů.
+
+### [29. Prozatímní pracovní pravidla](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L5676)
+
+Bez samostatných podnadpisů.
+
+### [30. Hlavní otevřené a odložené otázky](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L5771)
+
+- L5779 · Runy, ukládání a branche
+- L5790 · Packages, země a populace
+- L5799 · Hráči
+- L5811 · Turnaje a zápasy
+- L5831 · Rankingy, historie a predikce
+- L5842 · Technika a UX
+
+### [31. Rozhodovací brána první pre-alpha verze](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L5868)
+
+- L5870 · 31.1 Účel a hranice
+- L5882 · 31.2 Pravidlo uzavření
+- L5892 · 31.3 Rozsah a definice hotové pre-alpha
+- L5901 · 31.4 Datový model, identity a historická pravda
+- L5911 · 31.5 Runy, ukládání, branche a návraty
+- L5922 · 31.6 Packages, import, export a Setup
+- L5933 · 31.7 Čas, Simulation Slots a přechody
+- L5944 · 31.8 Hráčský pool, generování a identita
+- L5954 · 31.9 Atributy, potenciál, forma, development a trénink
+- L5966 · 31.10 Fatigue, stamina, mentální stav, zdraví a travel
+- L5978 · 31.11 Rally-by-rally Match Engine
+- L5992 · 31.12 Tournament model, kalendář a lifecycle
+- L6004 · 31.13 Přihlášky, kvalifikace, los a náhrady
+- L6019 · 31.14 Ranking, body, prize money a disciplína
+- L6030 · 31.15 Match Reconstruction
+- L6041 · 31.16 Hráčská AI a rozhodování
+- L6052 · 31.17 Minimální Admin a Viewer UX
+- L6063 · 31.18 Technická integrita, determinismus, testy a výkon
+- L6074 · 31.19 Minimální FAX testovací šablona pro akceptační průchod
+- L6087 · 31.20 Doplňkové průřezové mechanismy pre-alpha
+- L6098 · 31.21 Pokrytí kapitol Masteru pre-alpha bránou
+- L6117 · 31.22 Co tuto bránu vědomě neblokuje
+- L6123 · 31.23 Dodatečně objevené pre-alpha otázky ve verzích 49–52
+- L6133 · 31.24 Souhrn rozhodovací brány
+- L6153 · 31.25 Konsolidace rozhodnutí z 29.–30. 9. 2026 (v69)
+  - L6157 · Turnaje, skupiny a los
+  - L6165 · Globální Test Lab a automatizované ověřování
+  - L6173 · Runy, zálohy, agenti a kompatibilita
+  - L6181 · Rozhraní, Replay a vydávání verzí
+- L6192 · 31.26 Konsolidace navazujících rozhodnutí do 2. 10. 2026 (v70)
+  - L6196 · FAX šablona, pool a sezonní rozsah
+  - L6204 · Lab, přenos scénářů a reálné Runy
+  - L6210 · Country data, očekávání a kalibrace
+  - L6218 · Další potvrzené hranice
+- L6224 · 31.27 Konsolidace produktového bloku po v70 (2. 10. 2026)
+- L6244 · 31.28 Úplná konsolidace rozhodnutí po v71 (2. 10. 2026, v72)
+  - L6248 · AI, náhrady a PR
+  - L6256 · Zdraví, start a kariéra
+  - L6264 · Globální Test Lab
+  - L6272 · Zadaný svět a vědomé odklady
+  - L6280 · Akceptace a statusová evidence
+- L6288 · 31.29 Konsolidace schváleného bloku po v72 (3. 10. 2026, v73)
+  - L6292 · Uzávěrka a odhlášení
+  - L6296 · Protected Ranking
+  - L6306 · RWC, import a živý zápas
+  - L6314 · Sjednocení a hranice evidence
+- L6320 · 31.30 Frontendová konsolidace v75 (10. 10. 2026)
+- L6326 · 31.31 Frontendová konsolidace v76 (11. 10. 2026)
+- L6331 · 31.32 Konsolidace schváleného bloku v77 (11. 10. 2026)
+- L6338 · 31.33 Konsolidace schváleného bloku v78 (11. 10. 2026)
+- L6345 · 31.34 Konsolidace schváleného bloku v79 (11. 10. 2026)
+- L6352 · 31.35 Konsolidace schváleného bloku v80 (12. 10. 2026)
+- L6359 · 31.36 Konsolidace schváleného bloku v81 (14. 10. 2026)
+- L6367 · 31.37 Konsolidace kalendáře a rozsahu v82 (15. 10. 2026)
+- L6375 · 31.38 Příprava a připravenost Runu — rozhodnutí v83 (16. 10. 2026)
+- L6389 · 31.39 Konsolidace rozhodnutí v84 (17. 10. 2026)
+- L6397 · 31.40 Konsolidace rozhodnutí v85 (17. 10. 2026)
+- L6407 · 31.41 Rozsah první hratelné pre-alphy — rozhodnutí v89 a upřesnění ATP ve v90
+  - L6411 · Hratelné průchody
+  - L6417 · Rozsah rozhraní a práce s daty
+  - L6430 · Výkon a velikost testů
+
+### [32. Procentuální audit stavu specifikace](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L6435)
+
+- L6437 · 32.1 Metodika
+- L6496 · 32.2 Odhad podle oblastí
+- L6513 · 32.3 Historický stav zmapovaného rozsahu (v65)
+- L6532 · 32.4 Poctivější odhad celého budoucího enginu
+- L6553 · 32.5 Co tvoří známou část dosud neprojednaných témat
+- L6570 · 32.6 Odhad počtu zbývajících rozhodovacích otázek
+
+### [33. Zásady pro další rozhodování](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L6590)
+
+Bez samostatných podnadpisů.
+
+### [34. Definice produktu jednou větou](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L6611)
+
+Bez samostatných podnadpisů.
+
+### [35. Ověřený stav implementace](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L6617)
+
+- L6619 · 35.1 Význam a autorita registru
+- L6632 · 35.2 IMP-001 – kanonický prázdný kořen Runu
+- L6651 · 35.3 IMP-002 – počáteční Saved Revision a čistý Working Draft
+- L6669 · 35.4 IMP-003 – běžná branch z libovolné Saved Revision
+- L6689 · 35.5 IMP-004 – první skutečný Working Draft → Save cyklus
+- L6708 · 35.6 IMP-005 – validovaná read-only Saved Revision History
+- L6725 · 35.7 IMP-006 – bezpečné obnovení Saved Revision a první Admin historie
+- L6745 · 35.8 IMP-007 – validovaná read-only Saved Revision recovery activity
+- L6761 · 35.9 IMP-008 – Effective Match Format Snapshot
+- L6772 · 35.10 IMP-009 – neměnný Match Input Snapshot
+- L6782 · 35.11 IMP-010 – autoritativní Rally Log a uložený Replay
+- L6794 · 35.12 IMP-011 – autoritativní časová osa zápasu
+- L6807 · 35.13 IMP-012 – dynamická fyzická stamina a její historie
+- L6818 · 35.14 IMP-013 – kauzální vliv stamina na výkon rally
+- L6830 · 35.15 IMP-014 – individuální úsilí a asymetrický workload
+- L6842 · 35.16 IMP-015 – jeden kauzální skrytý průběh rally
+- L6855 · 35.17 IMP-016 – Active Gameplan V1
+- L6870 · 35.18 IMP-017 – Rally Rules Resolver V1, Yes Let a objektivní přerušení
+- L6890 · 35.19 Současná schémata a historická kompatibilita
+- L6913 · 35.20 Mapa hotového základu a zbývajících pre-alpha mezer
+- L6934 · 35.21 Stav ověření a technický dluh po PR #686
+- L6948 · 35.22 Historická hranice v63 a pokračovací režim
+- L6962 · 35.23 IMP-018 – oprava bodových stages a turnajová integrace
+- L6973 · 35.24 IMP-019 – čistý výpočet Official Rankingu V1
+- L6991 · 35.25 IMP-020 – reprodukovatelný audit 3 000 zápasů
+- L7018 · 35.26 IMP-021 – diagnostika tempa a zakončení V2
+- L7035 · 35.27 Aktuální pre-alpha priorita a doporučené navázání
+- L7054 · 35.28 Auditní uzávěrka v64 a GitHub handoff
+- L7066 · 35.29 Synchronizovaný stav po #720
+- L7083 · 35.30 Audit driftu a ověření v65
+- L7092 · 35.31 Cesta k pre-alpha a první navazující řez
+- L7100 · 35.32 Checkpoint v70 — audit po PR #1093
+- L7110 · 35.33 Frontendový checkpoint v76 — audit po PR #1358 (11. 10. 2026)
+- L7125 · 35.34 Frontendový audit v77 — PR #1360–1365 (11. 10. 2026)
+- L7136 · 35.35 Frontendový checkpoint v78 — PR #1367–1374 (11. 10. 2026)
+- L7152 · 35.36 Frontendový checkpoint v79 — PR #1376–1383 (11. 10. 2026)
+- L7170 · 35.37 Integrační a frontendový audit v80 — po #1414 (12. 10. 2026)
+- L7193 · 35.38 Integrační audit v81 — po #1453 (14. 10. 2026)
+- L7207 · 35.39 Integrační audit v82 — po #1488 (15. 10. 2026)
+- L7219 · 35.40 Integrační audit v83 — po #1506 (16. 10. 2026)
+- L7230 · 35.41 Integrační audit v84 — po #1519 (17. 10. 2026)
+- L7241 · 35.42 Integrační audit a opravy v85 — po #1525 (17. 10. 2026)
+- L7253 · 35.43 Kontrola Claude kandidátů a předání v87 — 12. 11. 2026
+
+### [36. AI-Assisted Development / Development Operating Model](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L7264)
+
+- L7268 · 36.1 Role a autorita
+- L7276 · 36.2 Jednoduchá trvalá paměť
+- L7282 · 36.3 Výběr práce a autonomní rozhodování
+- L7288 · 36.4 Codex zadání, Definition of Done a review
+- L7296 · 36.5 Integrační checkpointy
+- L7300 · 36.6 Nástroje a předání
+- L7307 · 36.7 ChatGPT a volitelné předání Codexu (14. 10. 2026)
+- L7314 · 36.8 Úsporná práce a pokračování při vyčerpání kreditů (15. 10. 2026)
+- L7320 · 36.9 Sjednocené ChatGPT a konsolidace práce (15. 12. 2026)
+
+## Odlišné nadpisy v oddělených návrzích
+
+Doplňují frontu pro další čtení. Nezvyšují počet nadpisů M. Úprava textu existujícího oddílu nezakládá nový nadpis. Změny §31.41 jsou proto v registru zdrojů.
+
+### [#2256](https://github.com/Jasmetk0/squash-tour-beta/pull/2256) · [samostatná verze](https://github.com/Jasmetk0/squash-tour-beta/blob/a0f19c7eec16f34934017f5c7bae97e42838821e/SQUASH_ENGINE_MASTER_VISION.md)
+
+- L4758 · H2 · 25.6.2 Odložená konfigurace a připomínání — rozhodnutí vlastníka 16. 12. 2026
+- L7338 · H2 · 36.10 Hlavní koordinátor a rozdělení práce (16. 12. 2026)
+- L7346 · H2 · 36.10.1 Přímý Gen II a historická kompatibilita (16. 12. 2026)
+
+### [#2188](https://github.com/Jasmetk0/squash-tour-beta/pull/2188) · [samostatná verze](https://github.com/Jasmetk0/squash-tour-beta/blob/3760fee5a58dfe9b8bbc901b832a58e9e542a53d/SQUASH_ENGINE_MASTER_VISION.md)
+
+- L5869 · H2 · 30.1 Nové otevřené směry vlastníka — 14. 12. 2026 (v91)
+- L5873 · H3 · 30.1.1 Runový Squash Level — popularita a velikost squashového ekosystému
+- L5887 · H3 · 30.1.2 Extrémně atypické Runy — univerzálnost a odolnost enginu
+- L5897 · H4 · Doporučený rozsah pro pre-alpha — návrh ChatGPT k pozdějšímu projednání
+- L5909 · H3 · 30.1.3 Squash Engine Archive — pracovní metodika
+- L5913 · H3 · 30.1.4 Nastavitelné využití výkonu zařízení — výpočetní profily
+- L5924 · H4 · Doporučený minimální rozsah pro pre-alpha — návrh ChatGPT k pozdějšímu projednání
+- L5935 · H3 · 30.1.5 Multi-Season Planning & Simulation Readiness — plánování více sezon
+
+V #2188 chybí proti M §36.9. Opuštění platného rozhodnutí z toho nevyplývá.

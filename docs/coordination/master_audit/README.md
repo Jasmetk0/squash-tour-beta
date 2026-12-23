@@ -44,7 +44,7 @@
 
 - **§24 rozpracováno:** 68 ID (64 účinných), 59 B / 59 C posouzených. Převzaté V34–47 důkazy bez rerun. Stock full archive odmítá archived Branch i existenci Task history, custom zatím jen Branch selection; private Gen II CLI one-branch exact-engine checkpoint není product export/import ani cross-version compatibility. Same-Run restore/re-ID chybí. [§24](chapter_24.md).
 
-- **§25 první výřez:** 67 ID (63 účinných), 55 B / 57 C posouzených. C L5 read-only health a safe helper existují, ABORT fault původní compaction z reportu #2298 zůstává staticky v B/C, safe helper nevázaný. Advisory-only capacity není operation reserve; unified audit/readiness nedoložené. §25.5–6.1 zbývá. [§25](chapter_25.md).
+- **§25 první výřez:** 67 ID (63 účinných), 55 B / 57 C posouzených. C L5 read-only health a safe helper existují, ABORT fault původní compaction z reportu #2298 zůstává staticky v B/C, safe helper nevázaný. Advisory-only capacity není operation reserve; unified audit/readiness nedoložené. Druhý výřez §25.5–6.1 + D09: +81 ID, celkem 148 (139 účinných), 105/108 B/C posouzeno. Follows source-linked cards dobrý základ, závisí na career schema; C private Draft attention/repair podporuje bounded set-later, ne global Notification. [§25](chapter_25.md).
 
 ## Jak přidat kapitolu
 

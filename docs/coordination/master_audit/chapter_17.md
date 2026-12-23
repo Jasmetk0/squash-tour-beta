@@ -75,32 +75,32 @@ NF review flag `manual_save_required_after_each_sporting_child=True` a `season_t
 | MA-17-0028 | 3314 | Next Tournament: Edition, field/draw/schedule/body a match prerequisites | PARTIAL | PARTIAL | DR NF | Ø |
 | MA-17-0029 | 3315 | Next Week: všechny povinné události a valid transition | PARTIAL | PARTIAL | NF §6 | Ø |
 | MA-17-0030 | 3316 | Next Season/Full Simulation progresivní validace přicházejícího horizontu | PARTIAL | PARTIAL | NF | Ø |
-| MA-17-0031 | 3317 | Custom scope sjednocení prerequisites výběru a časového rozsahu | NOT YET AUDITED | NOT YET AUDITED | DR | Ø |
+| MA-17-0031 | 3317 | Custom scope sjednocení prerequisites výběru a časového rozsahu | PARTIAL | PARTIAL | R17SCOPE | Ø |
 | MA-17-0032 | 3319 | Budoucí ranked bez bodů blokuje jen příslušnou širší akci | PARTIAL | PARTIAL | §13 GS | Ø |
 | MA-17-0033 | 3323 | Next Rally právě jedna kompletní rally | PARTIAL | PARTIAL | LV | Ø |
 | MA-17-0034 | 3324 | Simulate Game dokončí právě rozehraný game/set | PARTIAL | PARTIAL | LV | Ø |
 | MA-17-0035 | 3325 | Rest of Match dokončí zbytek zápasu | PARTIAL | PARTIAL | LV | Ø |
 | MA-17-0036 | 3327 | Vše navazuje na přesný aktuální pracovní stav | PARTIAL | PARTIAL | LV | Ø |
 | MA-17-0037 | 3327 | Krokový režim běžný Run | PARTIAL | PARTIAL | LV NAT | Ø |
-| MA-17-0038 | 3327 | Krokový režim Match Test Lab | NOT YET AUDITED | NOT YET AUDITED | LAB | Ø |
+| MA-17-0038 | 3327 | Krokový režim Match Test Lab | NOT IMPLEMENTED | NOT IMPLEMENTED | R17STEP | Ø |
 | MA-17-0039 | 3329 | Automatický návratový bod před Game i Rest | PARTIAL | PARTIAL | LV | Ø |
 | MA-17-0040 | 3329 | Všechny dočasné body v lokální timeline | PARTIAL | PARTIAL | LV | Ø |
 | MA-17-0041 | 3329 | Návrat k bodu a alternativní průběh, předchozí alternativy dostupné | PARTIAL | PARTIAL | LV | Ø |
 | MA-17-0042 | 3329 | Retence po opuštění/potvrzení otevřená | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0043 | 3331 | Admin krokový detail kontroly/tlaku/úsilí | PARTIAL | PARTIAL | LV §16 RL | Ø |
 | MA-17-0044 | 3331 | Terminální incident, call, délka/údery a stamina detail v Admin | PARTIAL | PARTIAL | LV §16 RL | Ø |
-| MA-17-0045 | 3333 | Auto Play nemění sportovní logiku/pravděpodobnosti | NOT YET AUDITED | NOT YET AUDITED | LV UI | Ø |
-| MA-17-0046 | 3333 | Auto Play postup po rally a rychlé zobrazení | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-17-0045 | 3333 | Auto Play nemění sportovní logiku/pravděpodobnosti | PARTIAL | PARTIAL | R17STEP | Ø |
+| MA-17-0046 | 3333 | Auto Play postup po rally a rychlé zobrazení | PARTIAL | PARTIAL | R17STEP | Ø |
 | MA-17-0047 | 3333 | Auto Play přeskočení na konec game/zápasu | PARTIAL | PARTIAL | LV UI | Ø |
-| MA-17-0048 | 3333 | Auto Play kdykoliv pauza | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-17-0049 | 3333 | Auto Play zastaví na game konci | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-17-0050 | 3333 | Auto Play zastaví při health/exception | NOT YET AUDITED | NOT YET AUDITED | UI §16 | Ø |
-| MA-17-0051 | 3335 | Admin před rally přepíše úsilí či gameplan v běžném Runu | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
-| MA-17-0052 | 3335 | Totéž v Match Test Labu | NOT YET AUDITED | NOT YET AUDITED | IV LAB | Ø |
-| MA-17-0053 | 3335 | Jednorázový override další rally, poté AI smí změnit | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
-| MA-17-0054 | 3335 | Zámek platí do odemčení v zápase | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
-| MA-17-0055 | 3335 | Čas/původ audit manual zásahu | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
-| MA-17-0056 | 3335 | Override ovlivní jen další skutečný Match Engine a následky | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
+| MA-17-0048 | 3333 | Auto Play kdykoliv pauza | PARTIAL | PARTIAL | R17STEP | Ø |
+| MA-17-0049 | 3333 | Auto Play zastaví na game konci | PARTIAL | PARTIAL | R17STEP | Ø |
+| MA-17-0050 | 3333 | Auto Play zastaví při health/exception | NOT IMPLEMENTED | NOT IMPLEMENTED | R17STEP | Ø |
+| MA-17-0051 | 3335 | Admin před rally přepíše úsilí či gameplan v běžném Runu | NOT IMPLEMENTED | NOT IMPLEMENTED | R17EFFORT | Ø |
+| MA-17-0052 | 3335 | Totéž v Match Test Labu | NOT IMPLEMENTED | NOT IMPLEMENTED | R17EFFORT | Ø |
+| MA-17-0053 | 3335 | Jednorázový override další rally, poté AI smí změnit | NOT IMPLEMENTED | NOT IMPLEMENTED | R17EFFORT | Ø |
+| MA-17-0054 | 3335 | Zámek platí do odemčení v zápase | NOT IMPLEMENTED | NOT IMPLEMENTED | R17EFFORT | Ø |
+| MA-17-0055 | 3335 | Čas/původ audit manual zásahu | NOT IMPLEMENTED | NOT IMPLEMENTED | R17EFFORT | Ø |
+| MA-17-0056 | 3335 | Override ovlivní jen další skutečný Match Engine a následky | NOT IMPLEMENTED | NOT IMPLEMENTED | R17EFFORT | Ø |
 | MA-17-0057 | 3335 | Zpětný zásah přes alternativní cestu/branch, nikoli edit Replay | PARTIAL | PARTIAL | LV IV | Ø |
 | MA-17-0058 | 3339 | Pracovní směr: zápasy počítat až na řadě | PARTIAL | PARTIAL | GS NF | Ø |
 | MA-17-0059 | 3341 | Přesná hranice předgenerace otevřená | UNDECIDED | UNDECIDED | M | Ø |
@@ -117,8 +117,8 @@ NF review flag `manual_save_required_after_each_sporting_child=True` a `season_t
 | MA-17-0070 | 3361 | Celkový průběh | PARTIAL | PARTIAL | TK | Ø |
 | MA-17-0071 | 3362 | Rychlost simulace | PARTIAL | PARTIAL | TK | Ø |
 | MA-17-0072 | 3363 | ETA | PARTIAL | PARTIAL | TK | Ø |
-| MA-17-0073 | 3364 | Live feed důležitých momentů | NOT YET AUDITED | NOT YET AUDITED | TK | Ø |
-| MA-17-0074 | 3366 | Feed není náhrada World Event Log / Notification Center | NOT YET AUDITED | NOT YET AUDITED | §25 | Ø |
+| MA-17-0073 | 3364 | Live feed důležitých momentů | NOT IMPLEMENTED | NOT IMPLEMENTED | R17TASK | Ø |
+| MA-17-0074 | 3366 | Feed není náhrada World Event Log / Notification Center | PARTIAL | PARTIAL | R17TASK §25 | Ø |
 | MA-17-0075 | 3368 | Plánovaný stop po match/round/tournament/week/season či konzistentním bodě | PARTIAL | PARTIAL | DR NF | Ø |
 | MA-17-0076 | 3370 | Změnit či zrušit plánovaný stop před dosažením | PARTIAL | PARTIAL | DR NF | Ø |
 | MA-17-0077 | 3370 | Bez předčasného stopu doběhne původní cíl | PARTIAL | PARTIAL | DR NF | Ø |
@@ -129,9 +129,9 @@ NF review flag `manual_save_required_after_each_sporting_child=True` a `season_t
 | MA-17-0082 | 3374 | Chyba uvnitř batchu nesmí ponechat částečný zápis | PARTIAL | PARTIAL | GS NF | Ø |
 | MA-17-0083 | 3374 | Nezávislé skupiny slotu mohou samostatně commitnout | PARTIAL | PARTIAL | GS | Ø |
 | MA-17-0084 | 3376–3378 | Souhrn důležitých událostí po ukončení dle scope | PARTIAL | PARTIAL | NF TK | Ø |
-| MA-17-0085 | 3380 | Soukromý neblokující digest výsledků/rekordů/překvapení | NOT YET AUDITED | NOT YET AUDITED | TK | Ø |
-| MA-17-0086 | 3380 | Digest orange/red a Future Locks s odkazy | NOT YET AUDITED | NOT YET AUDITED | TK | Ø |
-| MA-17-0087 | 3380 | Dismiss/reopen/continue bez potvrzení, ne Viewer článek | NOT YET AUDITED | NOT YET AUDITED | TK | Ø |
+| MA-17-0085 | 3380 | Soukromý neblokující digest výsledků/rekordů/překvapení | PARTIAL | PARTIAL | R17TASK | Ø |
+| MA-17-0086 | 3380 | Digest orange/red a Future Locks s odkazy | NOT IMPLEMENTED | NOT IMPLEMENTED | R17TASK | Ø |
+| MA-17-0087 | 3380 | Dismiss/reopen/continue bez potvrzení, ne Viewer článek | PARTIAL | PARTIAL | R17TASK | Ø |
 | MA-17-0088 | 3382 | Detail feed, momenty a ETA metoda otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0089 | 3384 | Technický formát/latence immediate pause a nejjemnější stop granularity otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0090 | 3388 | Stejný Saved stav, policy, model, seed, příkaz → stejné zápasy/rally | PARTIAL | PARTIAL | DET | Ø |
@@ -139,7 +139,7 @@ NF review flag `manual_save_required_after_each_sporting_child=True` a `season_t
 | MA-17-0092 | 3388 | Retry/resume téže operace zachová seed | PARTIAL | PARTIAL | DET NF | Ø |
 | MA-17-0093 | 3390 | Změna vstupů/modelu nemá garantovanou stejnou simulaci | PARTIAL | PARTIAL | DET | Ø |
 | MA-17-0094 | 3390 | Cross-platform/hardware/verze není automaticky garantována | UNDECIDED | UNDECIDED | M | Ø |
-| MA-17-0095 | 3390 | Candidate scheduling nezmění výsledek téhož kandidáta | NOT YET AUDITED | NOT YET AUDITED | CB | Ø |
+| MA-17-0095 | 3390 | Candidate scheduling nezmění výsledek téhož kandidáta | NOT IMPLEMENTED | NOT IMPLEMENTED | R17CB | Ø |
 | MA-17-0096 | 3392 | Stejná neúspěšná operace, stejný candidate | PARTIAL | PARTIAL | DET NF | Ø |
 | MA-17-0097 | 3392 | Oprava lokální chyby nepřelosuje nezávislé výsledky | PARTIAL | PARTIAL | GS DET | Ø |
 | MA-17-0098 | 3394 | Automatický/redraw draw seed uložen | PARTIAL | PARTIAL | §15 DA | Ø |
@@ -148,45 +148,45 @@ NF review flag `manual_save_required_after_each_sporting_child=True` a `season_t
 | MA-17-0101 | 3400 | Zavření browser karty engine pokračuje | PARTIAL | PARTIAL | TK | Ø |
 | MA-17-0102 | 3400 | Reconnect bez automatického restartu po zániku procesu | PARTIAL | PARTIAL | TK | Ø |
 | MA-17-0103 | 3402 | Task Center stav/progress/result dlouhých simulací | PARTIAL | PARTIAL | TK | Ø |
-| MA-17-0104 | 3402 | Task Center import/export/validation úloh | NOT YET AUDITED | NOT YET AUDITED | TK | Ø |
+| MA-17-0104 | 3402 | Task Center import/export/validation úloh | NOT IMPLEMENTED | NOT IMPLEMENTED | R17TASK §24 | Ø |
 | MA-17-0105 | 3406 | Viewer dostupný během Full Simulation | PARTIAL | PARTIAL | TK §2 | Ø |
 | MA-17-0106 | 3407 | Simulovaná branch read-only v Adminu během úlohy | PARTIAL | PARTIAL | TK | Ø |
-| MA-17-0107 | 3408 | Úpravy jiných Runů během úlohy | NOT YET AUDITED | NOT YET AUDITED | TK | Ø |
+| MA-17-0107 | 3408 | Úpravy jiných Runů během úlohy | PARTIAL | PARTIAL | R17TASK | Ø |
 | MA-17-0108 | 3410 | Zamčená source branch a relevantní shared data | PARTIAL | PARTIAL | TK NF | Ø |
 | MA-17-0109 | 3410 | Viewer poslední Saved Viewer Branch, ne průběžný draft | PARTIAL | PARTIAL | TK §2 §8 | Ø |
 | MA-17-0110 | 3412 | Jemné shared/run-local zámky, nezávislá branch upravitelná | PARTIAL | PARTIAL | TK | Ø |
 | MA-17-0111 | 3412 | Přesná matice locků otevřená | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0112 | 3414 | Konfliktní editace nikdy nemění vstupy running úlohy | PARTIAL | PARTIAL | NF TK | Ø |
-| MA-17-0113 | 3414 | Admin nabídne fork z vhodného Saved pointu, safe stop, cancel | NOT YET AUDITED | NOT YET AUDITED | UI §7 | Ø |
-| MA-17-0114 | 3416 | Čekající návrh konfliktní editace, revalidate po skončení | NOT YET AUDITED | NOT YET AUDITED | TK | Ø |
+| MA-17-0113 | 3414 | Admin nabídne fork z vhodného Saved pointu, safe stop, cancel | PARTIAL | PARTIAL | R17TASK §7 | Ø |
+| MA-17-0114 | 3416 | Čekající návrh konfliktní editace, revalidate po skončení | NOT IMPLEMENTED | NOT IMPLEMENTED | R17TASK | Ø |
 | MA-17-0115 | 3416 | Fronta a concurrency detail otevřený | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0116 | 3418 | Po dokončení uvolnění locků, draft k revizi a ruční Save | PARTIAL | PARTIAL | TK NF | Ø |
-| MA-17-0117 | 3420–3424 | Nativní hlavní okno: pokračovat na pozadí, safe stop+Recovery Draft, nezavírat | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-17-0118 | 3426 | Windows tray stav/progress/otevřít Task Center a systémový alert | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-17-0119 | 3426 | Ukončit engine jako samostatná akce s bezpečnými možnostmi | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-17-0117 | 3420–3424 | Nativní hlavní okno: pokračovat na pozadí, safe stop+Recovery Draft, nezavírat | PARTIAL | PARTIAL | R17DESKTOP | Ø |
+| MA-17-0118 | 3426 | Windows tray stav/progress/otevřít Task Center a systémový alert | NOT IMPLEMENTED | NOT IMPLEMENTED | R17DESKTOP | Ø |
+| MA-17-0119 | 3426 | Ukončit engine jako samostatná akce s bezpečnými možnostmi | NOT IMPLEMENTED | NOT IMPLEMENTED | R17DESKTOP | Ø |
 | MA-17-0120 | 3428 | Znovuotevření aplikace reconnect k úloze nebo stopped result | PARTIAL | PARTIAL | TK | Ø |
 | MA-17-0121 | 3428 | Pád/PC shutdown použije poslední bezpečný stav a Recovery Draft | PARTIAL | PARTIAL | TK §8 | Ø |
 | MA-17-0122 | 3428 | Typy automatického resume po restartu odloženy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0123 | 3432 | Nejvýše jedna běžná autoritativní Run simulace současně v PA | PARTIAL | PARTIAL | TK | Ø |
-| MA-17-0124 | 3432 | Lab batching samostatný (není výjimka pro běžný Run) | NOT YET AUDITED | NOT YET AUDITED | LAB | Ø |
-| MA-17-0125 | 3436 | Candidate Auto schedule z hardware, mimo povinnou PA concurrency | NOT YET AUDITED | NOT YET AUDITED | CB | Ø |
-| MA-17-0126 | 3437 | Candidate Sequential | NOT YET AUDITED | NOT YET AUDITED | CB | Ø |
-| MA-17-0127 | 3438 | Candidate Lockstep by Week | NOT YET AUDITED | NOT YET AUDITED | CB | Ø |
-| MA-17-0128 | 3439 | Candidate Lockstep by Season | NOT YET AUDITED | NOT YET AUDITED | CB | Ø |
-| MA-17-0129 | 3441 | Candidate concurrency 1/2/4/Auto a queue | NOT YET AUDITED | NOT YET AUDITED | CB | Ø |
-| MA-17-0130 | 3443 | Candidate scheduling mění jen pořadí/čas/zdroje, sportovní výsledky stejné | NOT YET AUDITED | NOT YET AUDITED | CB | Ø |
+| MA-17-0124 | 3432 | Lab batching samostatný (není výjimka pro běžný Run) | IMPLEMENTED | IMPLEMENTED | R17CB | Ø |
+| MA-17-0125 | 3436 | Candidate Auto schedule z hardware, mimo povinnou PA concurrency | NOT IMPLEMENTED | NOT IMPLEMENTED | R17CB | Ø |
+| MA-17-0126 | 3437 | Candidate Sequential | NOT IMPLEMENTED | NOT IMPLEMENTED | R17CB | Ø |
+| MA-17-0127 | 3438 | Candidate Lockstep by Week | NOT IMPLEMENTED | NOT IMPLEMENTED | R17CB | Ø |
+| MA-17-0128 | 3439 | Candidate Lockstep by Season | NOT IMPLEMENTED | NOT IMPLEMENTED | R17CB | Ø |
+| MA-17-0129 | 3441 | Candidate concurrency 1/2/4/Auto a queue | NOT IMPLEMENTED | NOT IMPLEMENTED | R17CB | Ø |
+| MA-17-0130 | 3443 | Candidate scheduling mění jen pořadí/čas/zdroje, sportovní výsledky stejné | NOT IMPLEMENTED | NOT IMPLEMENTED | R17CB | Ø |
 | MA-17-0131 | 3447 | Auto a Intervene stejný engine a scope, Auto provádí podporované AI volby | PARTIAL | PARTIAL | NF IV | Ø |
 | MA-17-0132 | 3447 | Intervene pozastaví na vybraném decision pointu, volba či AI | PARTIAL | PARTIAL | IV | Ø |
-| MA-17-0133 | 3449 | Filtr hráči/turnaje/typy/stop podmínky | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
-| MA-17-0134 | 3449 | Ostatní volby automaticky, při pause lze filtr změnit/vypnout | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
-| MA-17-0135 | 3449 | Branch uchová intervenční nastavení po zavření | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
+| MA-17-0133 | 3449 | Filtr hráči/turnaje/typy/stop podmínky | NOT IMPLEMENTED | NOT IMPLEMENTED | R17IV | Ø |
+| MA-17-0134 | 3449 | Ostatní volby automaticky, při pause lze filtr změnit/vypnout | NOT IMPLEMENTED | NOT IMPLEMENTED | R17IV | Ø |
+| MA-17-0135 | 3449 | Branch uchová intervenční nastavení po zavření | NOT IMPLEMENTED | NOT IMPLEMENTED | R17IV | Ø |
 | MA-17-0136 | 3449 | Přesný katalog, četnost a UI otevřeny | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0137 | 3451 | Pending volba, skutečné podklady a AI kontext uchovány po restartu | PARTIAL | PARTIAL | IV | Ø |
 | MA-17-0138 | 3451 | Engine bez uživatele pending volbu neudělá | PARTIAL | PARTIAL | IV | Ø |
 | MA-17-0139 | 3451 | Read/restart nemění nabídku a nespotřebuje sportovní RNG | PARTIAL | PARTIAL | IV DET | Ø |
 | MA-17-0140 | 3451 | Změna relevantních vstupů zneplatní nabídku | PARTIAL | PARTIAL | IV | Ø |
-| MA-17-0141 | 3451 | Filter/navigace samy nemění podklady | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
-| MA-17-0142 | 3453 | Intervene ponechávající AI volbu stejný sportovní výsledek jako Auto | NOT YET AUDITED | NOT YET AUDITED | IV DET | Ø |
+| MA-17-0141 | 3451 | Filter/navigace samy nemění podklady | PARTIAL | PARTIAL | R17IV | Ø |
+| MA-17-0142 | 3453 | Intervene ponechávající AI volbu stejný sportovní výsledek jako Auto | NOT IMPLEMENTED | NOT IMPLEMENTED | R17IV DET | Ø |
 | MA-17-0143 | 3453 | Pause/read/explain nerandomizuje současné události | PARTIAL | PARTIAL | IV | Ø |
 | MA-17-0144 | 3453 | Současné volby čtou stejný pre-slot snapshot | PARTIAL | PARTIAL | §15 PRT | Ø |
 | MA-17-0145 | 3455 | Override konkrétní rozhodnutí, ne automaticky preference/osobnost | PARTIAL | PARTIAL | IV | Ø |
@@ -195,18 +195,18 @@ NF review flag `manual_save_required_after_each_sporting_child=True` a `season_t
 | MA-17-0148 | 3459 | Skutečně zvažované možnosti, důvody, informace v době volby | PARTIAL | PARTIAL | IV §15 | Ø |
 | MA-17-0149 | 3459 | Volba/původ AI či Admin dohledatelný | PARTIAL | PARTIAL | IV | Ø |
 | MA-17-0150 | 3459 | Explain ze skutečného výpočtu, ne generativní příběh | PARTIAL | PARTIAL | IV | Ø |
-| MA-17-0151 | 3459 | Historie filtry hráč/turnaj/typ/čas/zachovaný kontext | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-17-0152 | 3459 | Novější AI nepřepočítá historické vysvětlení | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
-| MA-17-0153 | 3461 | Nabídka seřazená podle pravděpodobné volby tehdejší AI | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
-| MA-17-0154 | 3461 | Pro/proti a context realism | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
-| MA-17-0155 | 3461 | Pokud model probability není, pouze relative score/order (ne falešné procento) | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
-| MA-17-0156 | 3461 | Pravděpodobnost AI volby není pravděpodobnost výhry | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
-| MA-17-0157 | 3463 | Yellow/orange/red realism warning s kalibrací | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
-| MA-17-0158 | 3463 | Nerealistická ale proveditelná červená volba potvrditelná s auditem | NOT YET AUDITED | NOT YET AUDITED | IV | Ø |
+| MA-17-0151 | 3459 | Historie filtry hráč/turnaj/typ/čas/zachovaný kontext | PARTIAL | PARTIAL | R17AI | Ø |
+| MA-17-0152 | 3459 | Novější AI nepřepočítá historické vysvětlení | PARTIAL | PARTIAL | R17AI | Ø |
+| MA-17-0153 | 3461 | Nabídka seřazená podle pravděpodobné volby tehdejší AI | PARTIAL | PARTIAL | R17AI | Ø |
+| MA-17-0154 | 3461 | Pro/proti a context realism | NOT IMPLEMENTED | NOT IMPLEMENTED | R17AI | Ø |
+| MA-17-0155 | 3461 | Pokud model probability není, pouze relative score/order (ne falešné procento) | PARTIAL | PARTIAL | R17AI | Ø |
+| MA-17-0156 | 3461 | Pravděpodobnost AI volby není pravděpodobnost výhry | PARTIAL | PARTIAL | R17AI | Ø |
+| MA-17-0157 | 3463 | Yellow/orange/red realism warning s kalibrací | NOT IMPLEMENTED | NOT IMPLEMENTED | R17AI | Ø |
+| MA-17-0158 | 3463 | Nerealistická ale proveditelná červená volba potvrditelná s auditem | NOT IMPLEMENTED | NOT IMPLEMENTED | R17AI | Ø |
 | MA-17-0159 | 3463 | Fyzicky/technicky nemožná akce blokuje právě dotčenou operaci | PARTIAL | PARTIAL | GS IV | Ø |
-| MA-17-0160 | 3463 | UI odlišuje překonatelné varování od tvrdé chyby | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-17-0160 | 3463 | UI odlišuje překonatelné varování od tvrdé chyby | PARTIAL | PARTIAL | R17AI | Ø |
 | MA-17-0161 | 3465 | Player vs omniscient Admin přepínač mimo PA | UNDECIDED | UNDECIDED | M | Ø |
-| MA-17-0162 | 3465 | Podporovaná AI situace kopie do odpovídajícího Labu vyžadována v81 | NOT YET AUDITED | NOT YET AUDITED | LAB IV | Ø |
+| MA-17-0162 | 3465 | Podporovaná AI situace kopie do odpovídajícího Labu vyžadována v81 | PARTIAL | PARTIAL | R17AI LAB | Ø |
 | MA-17-0163 | 3465 | AI pořadí a rozhodnutí jen oprávněné tehdejší informace | PARTIAL | PARTIAL | §15 IV | Ø |
 
 ## Druhá dílčí dávka §17.7–17.9 · sportovní model a rekonstrukce
@@ -415,4 +415,18 @@ T17-3 ukazuje validní typed model s nesmyslnými kombinacemi; RCN navazující 
 | MA-17-0314 | 3626 | Kompaktní karta přesný obsah otevřený | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0315 | 3628 | Další katalog, forcing, nearest-distance, probabilities, budgets, preview retention a UI detaily otevřené | UNDECIDED | UNDECIDED | M | Ø |
 
-Dílčí vzorek celkem 315 ID, 282 účinných, 219 B / 219 C posouzených. M3487, M3536/3538, M3552/3556–58, M3520 základní joint load/time a M3570 navazují §16 (M3247–3274 a T/CT/RR), neopakujeme přesně identické položky. Další volné ID MA-17-0316. Pokryty výřezy §17.1–17.9, ne úplná atomární inventura; zbývá rozdělit složené podmínky, doložit U a reálné product paths. Navazuje §18 ranking.
+Dílčí vzorek celkem 315 ID, 282 účinných, 267 B / 267 C posouzených. M3487, M3536/3538, M3552/3556–58, M3520 základní joint load/time a M3570 navazují §16 (M3247–3274 a T/CT/RR), neopakujeme přesně identické položky. Další volné ID MA-17-0316. Pokryty výřezy §17.1–17.9, ne úplná atomární inventura; zbývá rozdělit složené podmínky, doložit U a reálné product paths. Navazuje §18 ranking.
+
+## Residual R17SCOPE/STEP/EFFORT/TASK/DESKTOP/CB/IV/AI · §17.1–6.2 · 23.12. 18:34 CET
+
+**R17SCOPE:** B/C [Admin authoritative simulation API](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_authoritative_simulation.py) exposes separately next match/slot/day/round/tournament/week/season previews and full target. GS selection within frozen slot positive; arbitrary union of selected objects and time range prerequisite graph is not a general Custom scope in either pin (grep custom.scope/custom_simulation and actual command catalog); P 0031. No need force prerequisite for unrelated future event, see §13 T13-5 and T17-1 product scheduler.
+
+**R17STEP/EFFORT:** [Match Lab API](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_match_test_lab.py#L26-L120) read-only complete run/session/compare operations; [service](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/match_test_lab_service.py#L512-L567) runs full MatchEngine for each seed (max 100 unique seeds). No Lab live persistent rally step command (N 0038). Stock [AuthoritativeNextRallyCommand + LiveRange](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/authoritative_run_simulation_driver.py#L310-L347) CAS exact group/revision/input, actual Next Rally/Simulate Game/Rest; UI explicit buttons, not automatic live per-rally playback scheduler. [SavedTourMatchDetailPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedTourMatchDetailPage.tsx#L118-L132) uses 1000/speed timer to next archived rally, pauses on game end, read failure or scope change; read-only archive and single actual step distinct, P 0045/46/48/49. No health/exception auto stop (N 0050, §16 R16HEALTH). Replay changes presentation but not sport; do not treat as live Auto Play parity. No pre-rally manual effort or gameplan field in actual command API (grep override/lock names and runtime kernel), no one-shot/locked Admin provenance or resulting future transition in Lab or native stock Run, N 0051–56. Gameplan and effort calculation exists (§11/17), not a manual override. Recommend immutable contextual proposed action with one-rally scope or explicit lock; compare no-op intervention vs auto exact outcomes once implemented, no change to rules.
+
+**R17TASK:** [GlobalSimulationTaskCenterPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/GlobalSimulationTaskCenterPage.tsx#L129-L261) persisted progress receipts, exact scope and recovery diagnostics, not actual important-sport-moment stream; [AdminSimulationMonitor](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/AdminSimulationMonitor.tsx#L78-L97) observes terminal states with summary link and dismiss notices. No live result/record feed (073 N), monitor separate from World Event Log/Notification Center not full integrated feed (074 P). [FullSimulationSummary](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/FullSimulationSummary.tsx#L7-L62) legacy frozen tournament IDs/champion/finalist plus reason/target, explicitly missing ranking changes/watched/notifications. [NativeTaskSummary](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/FullSimulationTasksNative.tsx#L132-L176) counts and IDs, explicitly lacks tournament names/winners/ranking changes/watched events. [TaskCard](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/FullSimulationServerTasks.tsx#L222-L224) terminal details close/reopen without confirmation, separate from Save; P 085/87. No digest of red/orange instances and Future Locks links (086 N; digest provisional direction M3380, not PA blocker). TaskCenter covers simulation, no unified import/export/validation task registry (104 N, §24 archive source separately). Branch-local pending guard [full_simulation_command_scope](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/infrastructure/db/full_simulation_command_scope.py#L22-L36) rejects restoring exact pending task branch; global all_runs lease guards execution only, not blanket proof of editing unrelated Runs while task holds writer lease. P 107, not confirmed concurrent edit end-to-end. Existing independent fork from Saved (§7), safe stop and cancel controls, but no combined conflict-aware fork/stop/cancel selection and revalidation of queued conflicting edit; 113 P/114 N, latter strong provisional direction. Do not equate SQLite single writer lock with conflict policy.
+
+**R17DESKTOP/CB:** SPA [RunNavigationSafeguard](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunNavigationSafeguard.tsx#L138-L172) native browser unsaved beforeunload only; background task persistent backend and explicit safe stop exist, but no exact three-choice native Windows close dialog incl after-current-match Recovery Draft; P 117. No tray icon/status/system alert or dedicated safe terminate-engine action (N 118/119; §27.23 shell). Ordinary PA one all_runs execution lease [actual guard](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/infrastructure/db/full_simulation_execution_guard.py#L41-L72); Lab batching independent read-only full MatchEngine, I 124. No Candidate Branch scheduling Auto, sequential, lockstep by week/season, queue concurrency 1/2/4/Auto nor parity across these schedules (095,125–130 N; future scope per v81, not ordinary PA blocker). Individual deterministic process/slot evidence does not prove candidate scheduler parity; no reason to rerun big seasons.
+
+**R17IV/AI:** C [native portfolio preferences](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_entry_portfolio.py#L700-L737): actual player/Edition score, interested and hashed evidence over original decision+observation; [resolve_entry_portfolio](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/entry_portfolio.py#L145-L218) shared complete frozen choices, score order, locks/confirmed preserved. §15 R15A narrow per-slot lock; B older explicit entry review with operator+reason. No general player/event/decision stop filter or persistent branch setting and disable/resume (133–135 N). Saved/context guards and read-only navigation support part of 141, but no actual Filter setting; no generic auto vs intervene same-AI-choice equivalence (142 N, no claim of actual differing result). Actual score ranking and legacy entry_probability are distinct from win probability; no product-wide user option comparator. C [Saved Entry History](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/gen2_managed_entry_history.py#L65-L140) public edition/time revision list only, no full Admin filters or explanatory historical scores/inputs. Frozen receipts support historical no-recalc, but hash of observation doesn't make explanation readable; P 151/52/53/55/56, not false percentages verified. No actual contextual alternatives pro/con and realism severity yellow/orange/red, explicit override of severe-but-possible choices (154/57/58 N); existing advisory vs blockers in driver separate (160 P, not that specific realism exception). [Match Lab saved player import](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_match_test_lab.py#L105-L119), Tournament Lab copy Saved Revision endpoint, Player Lab import provide partial copy path, not pending actual AI decision context with all eligible choices+seed, P 162. Dated v81 mandate remains. Recommendation: minimally freeze actual option evidence from feasible decision and expose at existing review point, not generic modal on every rally; add parity check when ordinary native Full Simulation works; do not change weights or invent explanations.
+
+**Lokátory:** M3286 scope intro→0001–13; M3308/09 table header→0021–31; M3321 ranges intro→0035–38; M3357 progress intro→0068–73; M3404 allowed use intro→0105–07; M3434 scheduler intro→0125–30. Seven aliases; no new MA. 48 B/C U resolved, 267/282 assessed, U15/15. Remaining M §17.7–9, causal/probability and reconstruction next. No runtime tests, source evidence only.

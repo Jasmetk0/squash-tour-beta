@@ -27,7 +27,7 @@
 | [14 · Turnajové kategorie a sezonní pravidla (částečně)](chapter_14.md) | 2553–2656 | 8 | 77* | ? | 47* | 47* | — | — |
 | [15 · Přihlášky, kvalifikace a losy (částečně)](chapter_15.md) | 2657–3134 | 20 | 336* | ? | 318* | 318* | — | — |
 | [16 · Formát a výsledek zápasu (částečně)](chapter_16.md) | 3135–3279 | 10 | 130* | ? | 126* | 126* | — | — |
-| [17 · Simulační model a rozsahy simulace (částečně)](chapter_17.md) | 3280–3631 | 16 | 315* | ? | 219* | 219* | — | — | — |
+| [17 · Simulační model a rozsahy simulace (částečně)](chapter_17.md) | 3280–3631 | 16 | 315* | ? | 267* | 267* | — | — | — |
 | [18 · Rankingy (částečně)](chapter_18.md) | 3632–3877 | 13 | 148* | ? | 118* | 118* | — | — |
 | [19 · Prize money a finance (částečně)](chapter_19.md) | 3878–3952 | 3 | 61* | ? | 54* | 54* | — | — |
 | [20 · Disciplína a doping (částečně)](chapter_20.md) | 3953–3982 | 3 | 20* | ? | 13* | 13* | — | — |
@@ -58,7 +58,7 @@
 
 \* §16: 130 ID, 126 účinných, 126 B / 126 C posouzených. Další volné ID MA-16-0131.
 
-\* §17.1–17.9: 315 ID, 282 účinných, 219 B / 219 C posouzených. Další volné ID MA-17-0316.
+\* §17.1–17.9: 315 ID, 282 účinných, 267 B / 267 C posouzených. Další volné ID MA-17-0316.
 
 \* §18: 148 ID, 134 účinných, 118 B / 118 C posouzených. Další volné ID MA-18-0149.
 

@@ -2,18 +2,18 @@
 
 [Metodika](README.md) · [Index](chapter_index.md) · [Registr](source_registry.md) · [M 1258-L1427](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1258-L1427) · 23. 12. 2026
 
-**Inventarizováno N = 349, účinné E = 317.** Audit B 207/317, C 212/317. Ověřená shoda B 17/317, C 13/317. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
+**Inventarizováno N = 349, účinné E = 317.** Audit B 279/317, C 282/317. Ověřená shoda B 17/317, C 13/317. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
 
 | Stav | B | C |
 |---|---:|---:|
 | IMPLEMENTED & VERIFIED | 17 | 13 |
-| IMPLEMENTED | 13 | 16 |
-| PARTIAL | 94 | 100 |
+| IMPLEMENTED | 18 | 21 |
+| PARTIAL | 118 | 122 |
 | INCORRECT | 3 | 3 |
-| NOT IMPLEMENTED | 80 | 80 |
+| NOT IMPLEMENTED | 123 | 123 |
 | UNDECIDED | 32 | 32 |
 | SUPERSEDED | 0 | 0 |
-| NOT YET AUDITED | 110 | 105 |
+| NOT YET AUDITED | 38 | 35 |
 
 B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/squash-tour-beta/commit/fa4cd02dc5227768f75b3d12d3501a40ded30a68). C = kandidát [ae7f73098186bfb709db4db2ce9c1b5c27e51ef3](https://github.com/Jasmetk0/squash-tour-beta/commit/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3). M = řádky shodného Masteru. Každá položka platí pro produkt obecně, pokud v oddílu nebo řádku není užší vymezení. Příklady jsou kontrolní případy příslušného pravidla. Otevřené technické volby a provizorní směry jsou UNDECIDED. Přesun schválené funkce na později ji ponechává v E. Ø značí chybějící přímý důkaz nebo nepřiřazený PR. Nehodnocené PR jsou NOT YET AUDITED. Klíče T označují společné testy spuštěné zvlášť na B i C, G pouze C. Pokud je důkaz společný, každý pin stojí na vlastním běhu nebo vlastním čtení zdroje. Jednotlivá selhání nebo rozpory platí pro pojmenovanou cestu.
 
@@ -230,24 +230,24 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-07-0178 | 1339 | Před potvrzením ukázat nejproblematičtější zápasy | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
 | MA-07-0179 | 1339 | Určit přesné vzorce pro cesty | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0180 | 1339 | Kalibrovat hodnocení cest | UNDECIDED | UNDECIDED | M | Ø |
-| MA-07-0181 | 1341 | Zakázat účelové kličkování atributů bez sportovní příčiny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0182 | 1341 | Připustit přirozený růst | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0183 | 1341 | Připustit přirozený pokles | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0184 | 1341 | Připustit plateau | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0185 | 1341 | Jako faktor vývoje zohlednit věk | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0186 | 1341 | Jako faktor vývoje zohlednit trénink | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0187 | 1341 | Jako faktor vývoje zohlednit vytížení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0188 | 1341 | Jako faktor vývoje zohlednit zdraví | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0189 | 1341 | Jako faktor vývoje zohlednit náhodnost | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0190 | 1341 | Použít vývojovou ochranu při běžné simulaci | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0191 | 1341 | Použít tutéž ochranu při rekonstrukci | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0192 | 1341 | Oranžově označit extrémní ještě možný vývoj | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0193 | 1341 | Červeně označit překročení absolutního limitu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0194 | 1341 | Změnu nad limitem zablokovat | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0195 | 1341 | Nepřipustit ani ruční vynucení nad limitem | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0181 | 1341 | Zakázat účelové kličkování atributů bez sportovní příčiny | PARTIAL | PARTIAL | R07DEV | Ø |
+| MA-07-0182 | 1341 | Připustit přirozený růst | IMPLEMENTED | IMPLEMENTED | R07DEV | Ø |
+| MA-07-0183 | 1341 | Připustit přirozený pokles | IMPLEMENTED | IMPLEMENTED | R07DEV | Ø |
+| MA-07-0184 | 1341 | Připustit plateau | IMPLEMENTED | IMPLEMENTED | R07DEV | Ø |
+| MA-07-0185 | 1341 | Jako faktor vývoje zohlednit věk | IMPLEMENTED | IMPLEMENTED | R07DEV | Ø |
+| MA-07-0186 | 1341 | Jako faktor vývoje zohlednit trénink | NOT IMPLEMENTED | NOT IMPLEMENTED | R07DEV | Ø |
+| MA-07-0187 | 1341 | Jako faktor vývoje zohlednit vytížení | PARTIAL | PARTIAL | R07DEV | Ø |
+| MA-07-0188 | 1341 | Jako faktor vývoje zohlednit zdraví | PARTIAL | PARTIAL | R07DEV | Ø |
+| MA-07-0189 | 1341 | Jako faktor vývoje zohlednit náhodnost | IMPLEMENTED | IMPLEMENTED | R07DEV | Ø |
+| MA-07-0190 | 1341 | Použít vývojovou ochranu při běžné simulaci | PARTIAL | PARTIAL | R07DEV | Ø |
+| MA-07-0191 | 1341 | Použít tutéž ochranu při rekonstrukci | NOT IMPLEMENTED | NOT IMPLEMENTED | R07DEV | Ø |
+| MA-07-0192 | 1341 | Oranžově označit extrémní ještě možný vývoj | NOT IMPLEMENTED | NOT IMPLEMENTED | R07DEV | Ø |
+| MA-07-0193 | 1341 | Červeně označit překročení absolutního limitu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07DEV | Ø |
+| MA-07-0194 | 1341 | Změnu nad limitem zablokovat | NOT IMPLEMENTED | NOT IMPLEMENTED | R07DEV | Ø |
+| MA-07-0195 | 1341 | Nepřipustit ani ruční vynucení nad limitem | NOT IMPLEMENTED | NOT IMPLEMENTED | R07DEV | Ø |
 | MA-07-0196 | 1341 | Kalibrovat číselné meze vývoje | UNDECIDED | UNDECIDED | M | Ø |
-| MA-07-0197 | 1343 | Později samostatně nastavit rozsah regenerace | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0198 | 1343 | Později samostatně nastavit míru zachování | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0197 | 1343 | Později samostatně nastavit rozsah regenerace | NOT IMPLEMENTED | NOT IMPLEMENTED | R07DEV | Ø |
+| MA-07-0198 | 1343 | Později samostatně nastavit míru zachování | NOT IMPLEMENTED | NOT IMPLEMENTED | R07DEV | Ø |
 | MA-07-0199 | 1343 | Stanovit úplný katalog kombinací | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0200 | 1343 | Určit výchozí kombinace | UNDECIDED | UNDECIDED | M | Ø |
 
@@ -257,13 +257,13 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
-| MA-07-0201 | 1347 | Archivovat větev | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0202 | 1347 | V archivu zachovat její historii | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0203 | 1347 | V archivu zachovat checkpointy | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0204 | 1349 | Každý archivovaný objekt lze znovu aktivovat | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0205 | 1351 | Aktivní důležitý objekt nejprve archivovat | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0206 | 1351 | Trvalé mazání povolit pouze z archivu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0207 | 1351 | Před trvalým smazáním získat výslovné potvrzení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0201 | 1347 | Archivovat větev | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ARCH | Ø |
+| MA-07-0202 | 1347 | V archivu zachovat její historii | PARTIAL | PARTIAL | R07ARCH | Ø |
+| MA-07-0203 | 1347 | V archivu zachovat checkpointy | PARTIAL | PARTIAL | R07ARCH | Ø |
+| MA-07-0204 | 1349 | Každý archivovaný objekt lze znovu aktivovat | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ARCH | Ø |
+| MA-07-0205 | 1351 | Aktivní důležitý objekt nejprve archivovat | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ARCH | Ø |
+| MA-07-0206 | 1351 | Trvalé mazání povolit pouze z archivu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ARCH | Ø |
+| MA-07-0207 | 1351 | Před trvalým smazáním získat výslovné potvrzení | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ARCH | Ø |
 
 ## 7.6 · Více alternativních simulací
 
@@ -272,30 +272,30 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
 | MA-07-0208 | 1355 | Z téhož uloženého platného bodu ručně spouštět další scénáře se stejným počátkem | PARTIAL | PARTIAL | T25 G1 | Ø |
-| MA-07-0209 | 1355 | Podle potřeby automaticky připravit technický checkpoint pro kandidáty | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0210 | 1355 | Nevyžadovat předem pojmenovaný checkpoint pro kandidáty | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0211 | 1355 | Každé simulaci jiný náhodný seed | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0212 | 1355 | Pro každý výsledek samostatná Candidate Branch | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0213 | 1355 | Kandidáty ponechat v témže Runu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0214 | 1355 | Nezměnit zdrojovou větev | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0215 | 1357 | Uživatel nastaví počet kandidátů | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0216 | 1357 | Před startem odhadnout čas | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0217 | 1357 | Před startem odhadnout úložiště | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0218 | 1359 | Po dokončení nikoho automaticky nevybrat | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0219 | 1359 | Po dokončení nikoho automaticky nesmazat | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0220 | 1361 | Každého kandidáta lze zachovat jako běžnou větev | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0221 | 1362 | Každého kandidáta lze nastavit jako Viewer Branch | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0222 | 1363 | Každého kandidáta lze dále simulovat | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0223 | 1364 | Každého kandidáta lze archivovat | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0224 | 1365 | Každého kandidáta lze odstranit | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0225 | 1367 | Dokončený kandidát se nejprve uchová dočasně a obnovitelně | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0226 | 1367 | Přežije běžný pád | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0227 | 1367 | Přežije zavření aplikace | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0228 | 1367 | Bez automatické publikace do Vieweru | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0229 | 1367 | Bez automatické kanonické změny Runu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0230 | 1367 | Pro běžnou větev vyžadovat výslovné zachování | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0231 | 1367 | Pro běžnou větev vyžadovat i Save | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0232 | 1369 | Výjimku z ručního ukládání omezit na ochranu náročného výpočtu, bez náhrady Save | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0209 | 1355 | Podle potřeby automaticky připravit technický checkpoint pro kandidáty | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0210 | 1355 | Nevyžadovat předem pojmenovaný checkpoint pro kandidáty | PARTIAL | PARTIAL | R07CAND | Ø |
+| MA-07-0211 | 1355 | Každé simulaci jiný náhodný seed | PARTIAL | PARTIAL | R07CAND | Ø |
+| MA-07-0212 | 1355 | Pro každý výsledek samostatná Candidate Branch | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0213 | 1355 | Kandidáty ponechat v témže Runu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0214 | 1355 | Nezměnit zdrojovou větev | PARTIAL | PARTIAL | R07CAND | Ø |
+| MA-07-0215 | 1357 | Uživatel nastaví počet kandidátů | PARTIAL | PARTIAL | R07CAND | Ø |
+| MA-07-0216 | 1357 | Před startem odhadnout čas | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0217 | 1357 | Před startem odhadnout úložiště | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0218 | 1359 | Po dokončení nikoho automaticky nevybrat | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0219 | 1359 | Po dokončení nikoho automaticky nesmazat | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0220 | 1361 | Každého kandidáta lze zachovat jako běžnou větev | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0221 | 1362 | Každého kandidáta lze nastavit jako Viewer Branch | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0222 | 1363 | Každého kandidáta lze dále simulovat | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0223 | 1364 | Každého kandidáta lze archivovat | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0224 | 1365 | Každého kandidáta lze odstranit | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0225 | 1367 | Dokončený kandidát se nejprve uchová dočasně a obnovitelně | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0226 | 1367 | Přežije běžný pád | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0227 | 1367 | Přežije zavření aplikace | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0228 | 1367 | Bez automatické publikace do Vieweru | PARTIAL | PARTIAL | R07CAND | Ø |
+| MA-07-0229 | 1367 | Bez automatické kanonické změny Runu | PARTIAL | PARTIAL | R07CAND | Ø |
+| MA-07-0230 | 1367 | Pro běžnou větev vyžadovat výslovné zachování | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0231 | 1367 | Pro běžnou větev vyžadovat i Save | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
+| MA-07-0232 | 1369 | Výjimku z ručního ukládání omezit na ochranu náročného výpočtu, bez náhrady Save | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CAND | Ø |
 
 ## 7.7 · Obnovitelné verze po uložení
 
@@ -307,8 +307,8 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-07-0234 | 1302,1373 | Současně obnovitelný stav dotčené větve | PARTIAL | PARTIAL | T07 T11 T16–18 T25 G4 | Ø |
 | MA-07-0235 | 1302,1373 | Obnovitelnost i při malé změně | PARTIAL | PARTIAL | T07 T11 T16–18 T25 G4 | Ø |
 | MA-07-0236 | 1375 | Automaticky sestavit stručný souhrn změn | PARTIAL | PARTIAL | Z T07 | Ø |
-| MA-07-0237 | 1375 | Povolit vlastní název verze | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0238 | 1375 | Povolit vlastní poznámku | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0237 | 1375 | Povolit vlastní název verze | NOT IMPLEMENTED | NOT IMPLEMENTED | R07VERS | Ø |
+| MA-07-0238 | 1375 | Povolit vlastní poznámku | NOT IMPLEMENTED | NOT IMPLEMENTED | R07VERS | Ø |
 | MA-07-0239 | 1375 | Bez názvu Save neblokovat | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | T07 T16 T25 G1 G3 | Ø |
 | MA-07-0240 | 1375 | Bez poznámky Save neblokovat | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | T07 T16 T25 G1 G3 | Ø |
 | MA-07-0241 | 1377,1379 | Otevřít starší verzi nejdříve v read-only náhledu | PARTIAL | PARTIAL | J T15 G4 | Ø |
@@ -319,9 +319,9 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-07-0246 | 1385 | Zachovat možnost návratu do stavu bezprostředně před obnovou | PARTIAL | PARTIAL | Z T11 T17 T25 G4 | Ø |
 | MA-07-0247 | 1387 | Nevytvářet úplnou fyzickou kopii Runu na každou verzi | PARTIAL | PARTIAL | R T03 T15 T25 G4 F | R76 |
 | MA-07-0248 | 1387 | Sdílet minulost mezi verzemi | PARTIAL | PARTIAL | R T03 T15 T25 G4 F | R76 |
-| MA-07-0249 | 1387 | Ukládat rozdílově | NOT YET AUDITED | PARTIAL | F G1 G4 | R76 |
-| MA-07-0250 | 1387 | Deduplikovat | NOT YET AUDITED | PARTIAL | F G1 G4 | R76 |
-| MA-07-0251 | 1387 | Komprimovat bezztrátově | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0249 | 1387 | Ukládat rozdílově | PARTIAL | PARTIAL | R07VERS F G1 G4 | R76 |
+| MA-07-0250 | 1387 | Deduplikovat | PARTIAL | PARTIAL | R07VERS F G1 G4 | R76 |
+| MA-07-0251 | 1387 | Komprimovat bezztrátově | PARTIAL | PARTIAL | R07VERS | Ø |
 | MA-07-0252 | 1387 | Vybrat algoritmus až podle skutečné velikosti a rychlosti enginu | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0253 | 1387 | Kalibrovat jej na měření fungujícího enginu | UNDECIDED | UNDECIDED | M | Ø |
 
@@ -333,7 +333,7 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 |---|---|---|---|---|---|---|
 | MA-07-0254 | 1391,1393 | Porovnat dvě podporované větve | PARTIAL | PARTIAL | Q T13–15 T23 | Ø |
 | MA-07-0255 | 1391,1393 | Porovnat dvě podporované uložené verze | PARTIAL | PARTIAL | Q T13–15 T23 | Ø |
-| MA-07-0256 | 1391 | Porovnat dva checkpointy | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0256 | 1391 | Porovnat dva checkpointy | PARTIAL | PARTIAL | R07CMP | Ø |
 | MA-07-0257 | 1391,1404 | Umět omezit zobrazení na rozdíly | IMPLEMENTED | IMPLEMENTED | Q T15 | Ø |
 | MA-07-0258 | 1391,1404 | Rozdíly zobrazit jako výchozí | IMPLEMENTED | IMPLEMENTED | Q T15 | Ø |
 | MA-07-0259 | 1393 | Zahrnout další změněné objekty nad doménové minimum | PARTIAL | PARTIAL | Q T13 T15 T23 | Ø |
@@ -346,34 +346,34 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-07-0266 | 1402 | Stanovit agregace | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0267 | 1402 | Stanovit pravidla rozlišení časového vývoje od divergence | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0268 | 1402 | Navrhnout detail obrazovky | UNDECIDED | UNDECIDED | M | Ø |
-| MA-07-0269 | 1393,1404 | Ukázat rozdíly hráče pro atributy | NOT YET AUDITED | NOT YET AUDITED | Q T23 ≠ hodnoty | Ø |
-| MA-07-0270 | 1393,1404 | Ukázat rozdíly hráče pro potenciál | NOT YET AUDITED | NOT YET AUDITED | Q T23 ≠ hodnoty | Ø |
-| MA-07-0271 | 1393,1404 | Ukázat rozdíly hráče pro formu | NOT YET AUDITED | NOT YET AUDITED | Q T23 ≠ hodnoty | Ø |
-| MA-07-0272 | 1393,1404 | Ukázat rozdíly hráče pro únavu | NOT YET AUDITED | NOT YET AUDITED | Q T23 ≠ hodnoty | Ø |
-| MA-07-0273 | 1393,1404 | Ukázat rozdíly hráče pro zdraví | NOT YET AUDITED | NOT YET AUDITED | Q T23 ≠ hodnoty | Ø |
-| MA-07-0274 | 1393,1404 | Ukázat rozdíly hráče pro kariérní stav | NOT YET AUDITED | NOT YET AUDITED | Q T23 ≠ hodnoty | Ø |
+| MA-07-0269 | 1393,1404 | Ukázat rozdíly hráče pro atributy | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CMP Q T23 ≠ hodnoty | Ø |
+| MA-07-0270 | 1393,1404 | Ukázat rozdíly hráče pro potenciál | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CMP Q T23 ≠ hodnoty | Ø |
+| MA-07-0271 | 1393,1404 | Ukázat rozdíly hráče pro formu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CMP Q T23 ≠ hodnoty | Ø |
+| MA-07-0272 | 1393,1404 | Ukázat rozdíly hráče pro únavu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CMP Q T23 ≠ hodnoty | Ø |
+| MA-07-0273 | 1393,1404 | Ukázat rozdíly hráče pro zdraví | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CMP Q T23 ≠ hodnoty | Ø |
+| MA-07-0274 | 1393,1404 | Ukázat rozdíly hráče pro kariérní stav | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CMP Q T23 ≠ hodnoty | Ø |
 | MA-07-0275 | 1393,1404 | Ukázat rozdíly turnajů | IMPLEMENTED | IMPLEMENTED | Q | Ø |
-| MA-07-0276 | 1404 | Ukázat rozdíly účastníků | NOT YET AUDITED | NOT YET AUDITED | Q ≠ úplná účast | Ø |
+| MA-07-0276 | 1404 | Ukázat rozdíly účastníků | PARTIAL | PARTIAL | R07CMP Q ≠ úplná účast | Ø |
 | MA-07-0277 | 1393,1404 | Ukázat rozdíly publikovaných výsledků | IMPLEMENTED | IMPLEMENTED | Q | Ø |
 | MA-07-0278 | 1393,1404 | Ukázat rozdíly vítězů | IMPLEMENTED | IMPLEMENTED | Q | Ø |
-| MA-07-0279 | 1393,1404 | Ukázat rozdíly rankingových bodů | NOT YET AUDITED | NOT YET AUDITED | Q T23 ≠ hodnoty | Ø |
-| MA-07-0280 | 1393,1404 | Ukázat rozdíly pořadí | NOT YET AUDITED | NOT YET AUDITED | Q T23 ≠ hodnoty | Ø |
-| MA-07-0281 | 1393,1404 | Ukázat rozdíly účinných pravidel | NOT YET AUDITED | NOT YET AUDITED | Q T23 ≠ hodnoty | Ø |
-| MA-07-0282 | 1393,1404 | Ukázat rozdíly nastavení | NOT YET AUDITED | NOT YET AUDITED | Q T23 ≠ hodnoty | Ø |
+| MA-07-0279 | 1393,1404 | Ukázat rozdíly rankingových bodů | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CMP Q T23 ≠ hodnoty | Ø |
+| MA-07-0280 | 1393,1404 | Ukázat rozdíly pořadí | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CMP Q T23 ≠ hodnoty | Ø |
+| MA-07-0281 | 1393,1404 | Ukázat rozdíly účinných pravidel | PARTIAL | PARTIAL | R07CMP Q T23 ≠ hodnoty | Ø |
+| MA-07-0282 | 1393,1404 | Ukázat rozdíly nastavení | PARTIAL | PARTIAL | R07CMP Q T23 ≠ hodnoty | Ø |
 | MA-07-0283 | 1404 | Otevřít podklad rozdílu | IMPLEMENTED | IMPLEMENTED | Q T15 | Ø |
-| MA-07-0284 | 1404 | Umožnit různé weeky | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0285 | 1404 | Jasně označit čas obou stavů | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0284 | 1404 | Umožnit různé weeky | PARTIAL | PARTIAL | R07CMP | Ø |
+| MA-07-0285 | 1404 | Jasně označit čas obou stavů | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CMP | Ø |
 | MA-07-0286 | 1404 | Nevyžadovat automatické kauzální vysvětlení | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | Q T13 T15 | Ø |
 | MA-07-0287 | 1404 | Doladit úrovně po funkčním porovnání, tři úrovně nejsou schválené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0288 | 1404 | Doladit seznam položek | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0289 | 1404 | Doladit ovládání | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0290 | 1406 | Porovnat podporované uložené stavy různých Runů | PARTIAL | PARTIAL | Q T13–14 | Ø |
 | MA-07-0291 | 1406 | Zachovat viditelný Runový původ | PARTIAL | PARTIAL | Q T13–14 | Ø |
-| MA-07-0292 | 1406 | Nespojovat identity podle podobného jména | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0293 | 1406 | Zachovat viditelný čas mezi Runy | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0294 | 1406 | Zviditelnit rozdíly konfigurací | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0295 | 1406 | Nezmapovatelné objekty označit jako nesrovnatelné nebo jednostranné | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0296 | 1406 | Nikdy tiše nespárovat nezmapovatelné objekty | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0292 | 1406 | Nespojovat identity podle podobného jména | PARTIAL | PARTIAL | R07CMP | Ø |
+| MA-07-0293 | 1406 | Zachovat viditelný čas mezi Runy | NOT IMPLEMENTED | NOT IMPLEMENTED | R07CMP | Ø |
+| MA-07-0294 | 1406 | Zviditelnit rozdíly konfigurací | PARTIAL | PARTIAL | R07CMP | Ø |
+| MA-07-0295 | 1406 | Nezmapovatelné objekty označit jako nesrovnatelné nebo jednostranné | PARTIAL | PARTIAL | R07CMP | Ø |
+| MA-07-0296 | 1406 | Nikdy tiše nespárovat nezmapovatelné objekty | PARTIAL | PARTIAL | R07CMP | Ø |
 | MA-07-0297 | 1406 | Při porovnání neměnit uložená ID | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | Q T13–14 | Ø |
 | MA-07-0298 | 1406 | Zvolit technické mapování identit mezi Runy | UNDECIDED | UNDECIDED | M | Ø |
 
@@ -549,3 +549,18 @@ First §7.1–3 recorded U reconciled; next §7.4. No duplicate test or new requ
 **Názor auditora (nezávazné):** resolve native ordinary simulation and correct historical Saved reads/identity before a full retroactive solver. The three historical attribute modes are an additional explicit Master requirement (M1329–39), not a newly invented PA gate; if scope must be staged, ask owner for a scope decision rather than mark missing feature complete. A safe architecture could start with an immutable correction plan bound to a source Saved revision, causal affected-fact set (including H2H, awards, health and ranking), separate optional alternate branch, invalidation of the active projection only and transparent provenance of preserved prior history. Never use raw match reassignment or SQL delete to emulate supported correction. Distinguish exact official facts from soft states without altering approved sports rules. Demonstrate one small end-to-end correction/fork with both parent and child visible before a historical optimization solver; no implementation or new test in this tranche.
 
 80 B/80 C previously U assessed; 8 P, 72 N each, V unchanged. Continue 0181–0198 development protection then §7.5–10.
+
+
+## §7.4–8 · development, archivace, kandidáti a porovnání
+
+**R07DEV (0181–0198):** reuse §11 D and its exact previous synthetic growth probe (no rerun). [B develop_and_recover](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/players/calendar_sporting_week.py#L135-L241) and [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/calendar_sporting_week.py#L172-L293): actual direction based on age, development timing, OVR below potential, per-attribute group, deterministic rate/roll; decline and plateau explicit, clamp 0–200. I 0182–85,0189 for permitted directions, age and stochastic factor, not calibrated rates or verified all pathways. Match count influences recovery/sharpness, form enters rate; health and workload influence adjacent match/weekly state channels (§11 F/H) but not explicit growth-rate terms here (P 0187/88). Training producer absent (N 0186). P 0181/90: deterministic monotonic directions per week and bounded values exist, not an absolute change-speed constraint or anti-oscillation invariant spanning historical solver (absent). Model clamping absolute attribute range is not development velocity cap. No orange/red history warning, shared reconstruction validator or means to prevent manual above-limit historical edit (N 0191–95); no independent regen scope/preservation axes 0197–98, explicitly future. Do not equate RNG reassignment or changing an annual growth threshold with approved manual calibration.
+
+**R07ARCH (0201–0207):** B/C search for branch archive/unarchive/delete/reactivate domain/API operations returned export/import and read-only season archive, not lifecycle transitions; existing archive status guards T09 are not an Admin Archive command. [Run branch archive transport](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/infrastructure/db/run_branch_archive.py) with [§24](chapter_24.md) V34–37/45–47 and legacy historical checkpoint API witness preserves scoped history/checkpoints through standalone export/import (P 0202/03), but rejects archived Branch and any Task-history row in v1; cannot reactivate current archived object or trunk state. N lifecycle archive, reactivate, enforce archive-first, permanent deletion with confirmation. Nonexistence of delete API is not implementation of archive-first + explicit-confirm delete. No actions taken on actual branch data.
+
+**R07CAND (0209–0232):** M1355–69 batch alternate Branches is distinct from single-match Lab and reconstructions. [C staged single-match reconstruction](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/authoritative_run_simulation_driver.py#L2980-L3101) and B equivalent as read in §17 R17RCN: derived candidate seeds, full match rolled back, exact source receipt, count, private result. UI [L1334–1364](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/AuthoritativeSimulationPanel.tsx#L1334-L1364) selects first candidate on preview success (not automatic commit); candidate count 1–20 and no named checkpoint. P 0210/11/14/15/28/29 for these narrower semantics, not an alternate career branch. N for technical batch checkpoint, durable independent same-Run Candidate Branches, time/storage estimate specific to this batch, retention, recovery after closing/crash, no auto-select/delete across candidate branches, adopt/Viewer/simulate/archive/delete/Save conversions. §17 edit/regenerate discards original match preview, distinct from required durable results. User explicitly deferred batch alternates from first PA M6421, so do not mark as a blocker of ordinary simulation. Architecture suggestion: ephemeral candidate results in a separate namespace tied to immutable start revision and deterministic per-candidate seed; retention and cost estimates before work; explicit adoption into ordinary branch and Save, not automatic publication.
+
+**R07VERS (0237–0251):** B/C [SaveWorkingDraftRequest and SavedRevisionHistory schema](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/schemas.py#L266-L313) carries draft CAS, ID, kind, generated change_summary, timestamps; no user-assigned version title/note input. Restore reason or new Branch display name not same as named SavedRevision. N 0237/38. [B L5Store](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/experiment_gen2/l5store.py#L157-L228) and [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/l5store.py#L249-L266) content-addressed SHA256 PK plus INSERT OR IGNORE, compressed canonical bytes, verified inflation. B [window](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/experiment_gen2/runtime_l5.py#L1053) updates component manifest and C L1656–67 refinement, parent roots and segment pages reuse. P 0249/50 B (C P unchanged) and 0251 both: deltas/physical dedup/lossless compression actual native L5, not every stock version storage path and no new proof memory target or every record; cold compaction original failure pattern §25, independent #2392 entry compression not in pins. D07 history quantity unaffected by byte compression. No rerun.
+
+**R07CMP (0256–0296):** B/C existing T13–15/T23 exact tests, not repeated. [Same-Branch comparison](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedStatesComparePage.tsx#L100-L154) selects arbitrary reachable revisions, not checkpoint IDs; checkpoint list opens corresponding revision (§7 J), P 0256/0284. Explicit notice saved timestamp is not simulation position; no clear exact sport-time label per selected state A/B (N 0285). [L226–248](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedStatesComparePage.tsx#L226-L248) explains hash rows are not semantic fields; N 0269–74/0279–80 (attribute/potential/form/fatigue/health/career/points/rank actual values). [Edition diff fields](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/savedEditionCompare.ts#L19-L75) ID map exact, counts and champion/finalist, [match comparison](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedMatchComparePanel.tsx#L45-L88). P 0276/81/82 limited participants/Edition-level fields/config metadata, not full roster/eff rules. No false reconstructed values. [Cross-Run UI](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedCrossRunComparePage.tsx#L75-L95) explicitly names not joined by similar name, [service](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_cross_saved_comparison.py#L64-L88) independently authenticates both revisions, joins top-level component keys only, marks added/removed and JSON metadata diff preserving missing/null. P 0292/94–96 because no name pairing and honest partial comparison, not full semantic object mapping or explicit each incomparable entity. [Cross source](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedCrossRunSource.tsx#L67-L68) timestamp explicitly not sport-time, N 0293. Both pins same read contracts in inspected files. Recommendation: bind both actual RunCalendar and branch/revision clocks, then optional explicit identity mapping with unmatched side list; do not infer identity or divergence from displayed names or hash alone. Cross-Run advanced comparison postponed per M6421, does not justify delaying PA basic history.
+
+72 B / 70 C U assessed, V unchanged; next §7.9–10 remaining U38/35. 

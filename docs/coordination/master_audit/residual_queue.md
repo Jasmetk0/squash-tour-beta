@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1064 C1026 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B992 C956 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -25,7 +25,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | [§14](chapter_14.md) | partial/alias | 77 | 0 | 0 | 0* | MA-14-0078 |
 | [§26](chapter_26.md) | partial/alias | 132 | 0 | 0 | 0* | MA-26-0133 |
 | [§3](chapter_03.md) | atomized | 480 | 0 | 0 | 0 | MA-03-0481 |
-| [§7](chapter_07.md) | atomized | 349 | 110 | 105 | 0 | MA-07-0350 |
+| [§7](chapter_07.md) | atomized | 349 | 38 | 35 | 0 | MA-07-0350 |
 | [§8](chapter_08.md) | atomized | 87 | 39 | 29 | 0 | MA-08-0088 |
 | [§24](chapter_24.md) | partial/alias | 68 | 5 | 5 | 5 | MA-24-0069 |
 | [§25](chapter_25.md) | partial/alias | 148 | 34 | 31 | 18 | MA-25-0149 |
@@ -415,3 +415,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§7 R07ISO/VIEW/BOUND/CHECK/RISK/DRFT:** B127 C132 of317 E assessed, U190/185; 37B/37C newly assessed. MA6143 / E5593 / assessed B4449 C4487 / verified B306 C264 / U1144/1106. Eight atomized chapters B1778/C1808 assessed E2645, V unchanged. Next §7.4. No new tests or MA.
 
 **§7.4 R07PAST/HARD/ATTR:** 80B/80C U assessed, now B207/C212 of317 E, U110/105. MA6143 E5593 assessed B4529 C4567 V306/264 U1064/1026, eight atomized chapters B1858/C1888 of2645, V unchanged. Restore/Fork separate, no generic hard override or 3 historical attribute modes. Next MA-07-0181–0198, §7.5–10.
+
+**§7.4–8 R07DEV/ARCH/CAND/VERS/CMP:** 72B/70C U assessed, now B279/C282 of317 E, U38/35. MA6143 E5593 assessed B4601 C4637 V306/264 U992/956; eight atomized chapters B1930/C1958 of2645, V unchanged. Next §7.9–10.

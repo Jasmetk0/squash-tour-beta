@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1502 C1459 (aktualizace §4 a §6 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1469 C1427 (aktualizace §4, §6, §13, §15 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -18,7 +18,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | [§4](chapter_04.md) | partial/alias | 368 | 1 | 1 | 13 (vysvětleno) | MA-04-0369 |
 | [§6](chapter_06.md) | partial/alias | 266 | 0 | 0 | 0* | MA-06-0267 |
 | [§13](chapter_13.md) | partial/alias | 251 | 0 | 0 | 0* | MA-13-0252 |
-| [§15](chapter_15.md) | partial/alias | 336 | 33 | 32 | 5* | MA-15-0337 |
+| [§15](chapter_15.md) | partial/alias | 336 | 0 | 0 | 0* | MA-15-0337 |
 | [§16](chapter_16.md) | partial/alias | 130 | 11 | 11 | 2 | MA-16-0131 |
 | [§17](chapter_17.md) | partial/alias | 315 | 63 | 63 | 13 | MA-17-0316 |
 | [§18](chapter_18.md) | partial/alias | 148 | 16 | 16 | 11 | MA-18-0149 |
@@ -393,3 +393,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§15 R15A:** 269/270 assessed, U 49/48; §15.1 recorded U resolved, 3 locators aliasy. No new tests or MA. Next BYE/Q/LL/draw.
 
 **§15 R15BY/LL/WD:** 285/286 assessed, U 33/32; §15.2–10 recorded U resolved, 9 M locators aliases. Next §15.11–15. No new tests or MA.
+
+**§15 R15EDIT/MODE/BADGE/GROUP/POL:** 318/318 E assessed B/C, U0/0; 5 remaining physical M locators aliases. No new MA/tests. MA6143 / E5593 / assessed B4124 C4166 / verified B306 C264 / U1469/1427. Not full spec denominator. Next §16 residual 11/11.

@@ -314,39 +314,39 @@ M3111 rozhodnutý od 30.9.2026. T15-1 potvrdil, že společný builder umí spr�
 | MA-15-0237 | 2992 | Po Q startu LL workflow pro MD vacancy | PARTIAL | PARTIAL | RS LL | Ø |
 | MA-15-0238 | 2994 | Default katalog časných oken, UI verzí a edge overrides otevřeny | UNDECIDED | UNDECIDED | M | Ø |
 | MA-15-0239 | 2998 | Admin regenerace celého losu | PARTIAL | PARTIAL | DR UI | Ø |
-| MA-15-0240 | 3000 | Regenerace jen nenasazených | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0241 | 3001 | Regenerace jen půlky | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0242 | 3002 | Regenerace čtvrtiny | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0243 | 3003 | Regenerace seed group | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0244 | 3004 | Regenerace vlastních prvků | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0245 | 3006 | Mimo zvolený rozsah automatický lock | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0246 | 3006 | Uvnitř scope další ruční locky | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0247 | 3008–3015 | Samostatný preview a explicitní confirm/cancel | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0248 | 3011 | Preview možný reroll | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0249 | 3012 | Preview možné povolené swap | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0250 | 3013 | Preview mění locks | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0251 | 3017 | Nevalidní jen v preview, červená chyba, block confirm/Save | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0252 | 3021 | Tvrdé seed sektory při ručních změnách | NOT YET AUDITED | NOT YET AUDITED | UI DA | Ø |
+| MA-15-0240 | 3000 | Regenerace jen nenasazených | NOT IMPLEMENTED | NOT IMPLEMENTED | R15EDIT | Ø |
+| MA-15-0241 | 3001 | Regenerace jen půlky | NOT IMPLEMENTED | NOT IMPLEMENTED | R15EDIT | Ø |
+| MA-15-0242 | 3002 | Regenerace čtvrtiny | NOT IMPLEMENTED | NOT IMPLEMENTED | R15EDIT | Ø |
+| MA-15-0243 | 3003 | Regenerace seed group | NOT IMPLEMENTED | NOT IMPLEMENTED | R15EDIT | Ø |
+| MA-15-0244 | 3004 | Regenerace vlastních prvků | NOT IMPLEMENTED | NOT IMPLEMENTED | R15EDIT | Ø |
+| MA-15-0245 | 3006 | Mimo zvolený rozsah automatický lock | NOT IMPLEMENTED | NOT IMPLEMENTED | R15EDIT | Ø |
+| MA-15-0246 | 3006 | Uvnitř scope další ruční locky | NOT IMPLEMENTED | NOT IMPLEMENTED | R15EDIT | Ø |
+| MA-15-0247 | 3008–3015 | Samostatný preview a explicitní confirm/cancel | PARTIAL | PARTIAL | R15EDIT | Ø |
+| MA-15-0248 | 3011 | Preview možný reroll | NOT IMPLEMENTED | NOT IMPLEMENTED | R15EDIT | Ø |
+| MA-15-0249 | 3012 | Preview možné povolené swap | NOT IMPLEMENTED | NOT IMPLEMENTED | R15EDIT | Ø |
+| MA-15-0250 | 3013 | Preview mění locks | NOT IMPLEMENTED | NOT IMPLEMENTED | R15EDIT | Ø |
+| MA-15-0251 | 3017 | Nevalidní jen v preview, červená chyba, block confirm/Save | PARTIAL | PARTIAL | R15EDIT | Ø |
+| MA-15-0252 | 3021 | Tvrdé seed sektory při ručních změnách | PARTIAL | PARTIAL | R15EDIT | Ø |
 | MA-15-0253 | 3022 | Tvrdé zachování Q vazby | PARTIAL | PARTIAL | DA DR | Ø |
 | MA-15-0254 | 3023 | Žádná duplicitní hráčská účast v nezávislých draw slotech | PARTIAL | PARTIAL | DA DR | Ø |
 | MA-15-0255 | 3024 | Konzistence kol a již odehraných výsledků | PARTIAL | PARTIAL | DR RC | Ø |
-| MA-15-0256 | 3026 | Před prvním zápasem ruční swap i po startu akce | NOT YET AUDITED | NOT YET AUDITED | UI RC | Ø |
-| MA-15-0257 | 3026 | Oranžový warning, preview dopadu, confirm | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-15-0256 | 3026 | Před prvním zápasem ruční swap i po startu akce | NOT IMPLEMENTED | NOT IMPLEMENTED | R15EDIT | Ø |
+| MA-15-0257 | 3026 | Oranžový warning, preview dopadu, confirm | NOT IMPLEMENTED | NOT IMPLEMENTED | R15EDIT | Ø |
 | MA-15-0258 | 3028 | Po prvním zápase MD žádný automatický plný redraw | PARTIAL | PARTIAL | DR RC | Ø |
-| MA-15-0259 | 3028 | Ruční override pouze kritický stav, confirm, historie | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-15-0259 | 3028 | Ruční override pouze kritický stav, confirm, historie | NOT IMPLEMENTED | NOT IMPLEMENTED | R15EDIT | Ø |
 | MA-15-0260 | 3032–3036 | Simulate a Manual kombinovatelné na potvrzeném validním stavu | PARTIAL | PARTIAL | §17 | Ø |
 | MA-15-0261 | 3034 | Simulate automatické kroky podle scope | PARTIAL | PARTIAL | §17 QX | Ø |
 | MA-15-0262 | 3035 | Manual po krocích, vytváření a edit losu, výsledky | PARTIAL | PARTIAL | §17 | Ø |
-| MA-15-0263 | 3036 | Přechod Manual↔Simulate zachová potvrzený stav | NOT YET AUDITED | NOT YET AUDITED | §17 | Ø |
+| MA-15-0263 | 3036 | Přechod Manual↔Simulate zachová potvrzený stav | PARTIAL | PARTIAL | R15MODE §17 | Ø |
 | MA-15-0264 | 3040–3046 | Kategorie/season default MD/Q kapacita, formát, seed vrstvy a Q sloty | PARTIAL | PARTIAL | §4 §14 | Ø |
 | MA-15-0265 | 3048 | Edition override těchto hodnot v povoleném rozsahu | PARTIAL | PARTIAL | §4 §14 | Ø |
 | MA-15-0266 | 3048 | Přesná override dědičnost otevřená | UNDECIDED | UNDECIDED | M | Ø |
-| MA-15-0267 | 3050 | Relevantní entry badge ve Viewer i Admin | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0268 | 3050 | Přímý nenasazený bez badge | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0269 | 3054 | Individuální styl výchozí (seed/Qn/LLn/WC) | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0270 | 3055 | Skupinový styl tier a Q/LL/WC | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0271 | 3057 | Nelze skrývat typy badge jednotlivě | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0272 | 3057 | Seed přednost před speciálním badge | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-15-0267 | 3050 | Relevantní entry badge ve Viewer i Admin | PARTIAL | PARTIAL | R15BADGE | Ø |
+| MA-15-0268 | 3050 | Přímý nenasazený bez badge | INCORRECT | INCORRECT | R15BADGE | Ø |
+| MA-15-0269 | 3054 | Individuální styl výchozí (seed/Qn/LLn/WC) | PARTIAL | PARTIAL | R15BADGE | Ø |
+| MA-15-0270 | 3055 | Skupinový styl tier a Q/LL/WC | NOT IMPLEMENTED | NOT IMPLEMENTED | R15BADGE | Ø |
+| MA-15-0271 | 3057 | Nelze skrývat typy badge jednotlivě | PARTIAL | PARTIAL | R15BADGE | Ø |
+| MA-15-0272 | 3057 | Seed přednost před speciálním badge | INCORRECT | INCORRECT | R15BADGE | Ø |
 | MA-15-0273 | 3059 | Grafický polish odložen | UNDECIDED | UNDECIDED | M | Ø |
 | MA-15-0274 | 3066 | Sdílená group autorita pro všechny soutěže včetně Q/Finals | PARTIAL | PARTIAL | GS GQ | Ø |
 | MA-15-0275 | 3066 | Uživatelské formáty Pavouk/Skupiny/Skupiny+pavouk | IMPLEMENTED | IMPLEMENTED | GF | Ø |
@@ -384,7 +384,7 @@ M3111 rozhodnutý od 30.9.2026. T15-1 potvrdil, že společný builder umí spr�
 | MA-15-0307 | 3109 | W/O není kariérní zápas ani H2H/rally/trvání | PARTIAL | PARTIAL | §16 GS | Ø |
 | MA-15-0308 | 3111 | RET winner group win, max 4/6, loser 0 | PARTIAL | PARTIAL | T15-1 GS | Ø |
 | MA-15-0309 | 3111 | RET pro oba úplně mimo games a points ratios | PARTIAL | PARTIAL | T15-1 GS | Ø |
-| MA-15-0310 | 3111 | RET skutečné score/rally/důsledky v obecných statistikách | NOT YET AUDITED | NOT YET AUDITED | §16 §21 | Ø |
+| MA-15-0310 | 3111 | RET skutečné score/rally/důsledky v obecných statistikách | PARTIAL | PARTIAL | R15GROUP §16 §21 | Ø |
 | MA-15-0311 | 3111 | RET není W/O, obecný sportovní win/loss | PARTIAL | PARTIAL | GS §16 | Ø |
 | MA-15-0312 | 3111 | DQ/Default/ABN skupinový dopad otevřený | UNDECIDED | UNDECIDED | M | Ø |
 | MA-15-0313 | 3115 | Hybrid postup dle frozen group positions a počtu | IMPLEMENTED | IMPLEMENTED | GF HY | Ø |
@@ -393,26 +393,26 @@ M3111 rozhodnutý od 30.9.2026. T15-1 potvrdil, že společný builder umí spr�
 | MA-15-0316 | 3119 | Jednotné BO3 nebo BO5 ve skupinové fázi | IMPLEMENTED | IMPLEMENTED | GS GF | Ø |
 | MA-15-0317 | 3119 | Navazující KO smí mít jiný formát | PARTIAL | PARTIAL | GF HY | Ø |
 | MA-15-0318 | 3119 | Více čistých skupin nemá jednoho celkového vítěze | PARTIAL | PARTIAL | GF | Ø |
-| MA-15-0319 | 3121 | Cross-group stejná místa porovnat jen stejné velikosti a formát | NOT YET AUDITED | NOT YET AUDITED | GS | Ø |
-| MA-15-0320 | 3121 | Wins→group points→games ratio→point ratio meziskupinově | NOT YET AUDITED | NOT YET AUDITED | GS | Ø |
-| MA-15-0321 | 3121 | Úplná shoda/nedostatek dat Admin, žádný skrytý fallback | NOT YET AUDITED | NOT YET AUDITED | GS | Ø |
-| MA-15-0322 | 3121 | Meziskupinové pořadí nenahrazuje LL | NOT YET AUDITED | NOT YET AUDITED | GQ LL | Ø |
-| MA-15-0323 | 3123 | Preset 2×2 a 4×2 | NOT YET AUDITED | PARTIAL | HY UI | Ø |
-| MA-15-0324 | 3123 | Ostatní konfigurace návrh celého symbolického KO | NOT YET AUDITED | NOT YET AUDITED | HY UI | Ø |
+| MA-15-0319 | 3121 | Cross-group stejná místa porovnat jen stejné velikosti a formát | NOT IMPLEMENTED | NOT IMPLEMENTED | R15GROUP | Ø |
+| MA-15-0320 | 3121 | Wins→group points→games ratio→point ratio meziskupinově | NOT IMPLEMENTED | NOT IMPLEMENTED | R15GROUP | Ø |
+| MA-15-0321 | 3121 | Úplná shoda/nedostatek dat Admin, žádný skrytý fallback | NOT IMPLEMENTED | NOT IMPLEMENTED | R15GROUP | Ø |
+| MA-15-0322 | 3121 | Meziskupinové pořadí nenahrazuje LL | PARTIAL | PARTIAL | R15GROUP LL | Ø |
+| MA-15-0323 | 3123 | Preset 2×2 a 4×2 | PARTIAL | PARTIAL | R15GROUP | Ø |
+| MA-15-0324 | 3123 | Ostatní konfigurace návrh celého symbolického KO | PARTIAL | PARTIAL | R15GROUP | Ø |
 | MA-15-0325 | 3123 | Zkontrolovat úplnost, jedinečnost a realizovatelnost | IMPLEMENTED | IMPLEMENTED | GF HY | Ø |
-| MA-15-0326 | 3123 | Upozornit na brzký rematch stejné skupiny | NOT YET AUDITED | NOT YET AUDITED | HY UI | Ø |
+| MA-15-0326 | 3123 | Upozornit na brzký rematch stejné skupiny | NOT IMPLEMENTED | NOT IMPLEMENTED | R15GROUP | Ø |
 | MA-15-0327 | 3123 | Admin explicitně potvrdí/upraví, ne skrytá volba mappingu | PARTIAL | PARTIAL | GF HY | Ø |
 | MA-15-0328 | 3123 | Univerzální optimalizace a mimořádné konfigurace otevřené | UNDECIDED | UNDECIDED | M | Ø |
-| MA-15-0329 | 3127 | Fairness výzkum nemění status platných rozhodnutí | NOT YET AUDITED | NOT YET AUDITED | §31 | Ø |
+| MA-15-0329 | 3127 | Fairness výzkum nemění status platných rozhodnutí | PARTIAL | PARTIAL | R15POL §31 | Ø |
 | MA-15-0330 | 3129 | Pouze povolená konfigurace, Run a sezonní verze | PARTIAL | PARTIAL | GF §4 | Ø |
 | MA-15-0331 | 3129 | Historie uchová účinnou verzi, výsledek, provenance | PARTIAL | PARTIAL | GF §7 §25 | Ø |
 | MA-15-0332 | 3129 | Experimenty izolované od aktivní historie | PARTIAL | PARTIAL | §3 §7 | Ø |
-| MA-15-0333 | 3129 | Změny pravidel schválí Admin nikoli optimalizátor | NOT YET AUDITED | NOT YET AUDITED | §25 | Ø |
+| MA-15-0333 | 3129 | Změny pravidel schválí Admin nikoli optimalizátor | PARTIAL | PARTIAL | R15POL §25 | Ø |
 | MA-15-0334 | 3131 | Klasický KO pravidla nejsou libovolnými overrides | IMPLEMENTED | IMPLEMENTED | DA | Ø |
 | MA-15-0335 | 3131 | Determinismus, isolation, history integrita nejsou sportovní volby | PARTIAL | PARTIAL | §3 §7 | Ø |
 | MA-15-0336 | 3133 | Fairness kampaň a alternativy nejsou podmínkou PA | UNDECIDED | UNDECIDED | M | Ø |
 
-Dílčí vzorek celkem 336 ID, 318 účinných, B 285 / C 286 posouzených; U 33/32. Další volné ID MA-15-0337. Pokryty první výřezy §15.1–15.15, nikoli uzavřená atomární inventura; zbývá rozdělit složené body, zkontrolovat překryvy a ověřit U a end-to-end PARTIAL. M2928 odkazuje na MA-15-0032 až 0034, MA-15-0115 zůstává jediným ID Q seed počtu. Pokračovat §16 (zápas), §17 (simulace), §18 (ranking), pak doplnit zbylé kapitoly.
+Dílčí vzorek celkem 336 ID, 318 účinných, B 318 / C 318 posouzených; U 0/0. Další volné ID MA-15-0337. Pokryty první výřezy §15.1–15.15, nikoli uzavřená atomární inventura; zbývá rozdělit složené body, zkontrolovat překryvy a ověřit U a end-to-end PARTIAL. M2928 odkazuje na MA-15-0032 až 0034, MA-15-0115 zůstává jediným ID Q seed počtu. Pokračovat §16 (zápas), §17 (simulace), §18 (ranking), pak doplnit zbylé kapitoly.
 
 23.12. doplnění z §18: existující ID MA-15-0138, MA-15-0139, MA-15-0140, MA-15-0141 aktualizována na PARTIAL, [T18-2](chapter_18.md) prokáže explicitní BYE downgrade a W/O exception na komponentě; late placement bez BYE receipt nikoli. Nativní/legacy full award path zůstává k ověření.
 
@@ -443,3 +443,17 @@ Dílčí vzorek celkem 336 ID, 318 účinných, B 285 / C 286 posouzených; U 33
 **R15WD – atomicita a deadline.** [CanonicalPreDrawWithdrawal](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/authoritative_pre_draw_withdrawal.py#L158-L171) transaction + frozen field fingerprint. [EntryField.repair_pre_draw](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/entry_field.py#L510-L595) requested sorted unique withdrawal set před rankovaným candidate pool, deterministic promotion/backfill, retry no-op. Pozitivní část nezávislosti na pořadí pre-draw hromadného field repair; [ReplacementSourceAuthority](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/replacement_source_authority.py#L364-L427) vybírá jednotlivý konkrétní slot z predecessor a prior LL assignments, field+WC+LL+seed cascade pro celé stejné procesní okno není prokázaný atomický společný command. P MA-15-0212, ne tvrzení actual order-dependent bug. §20/R13AV skutečné health evidence není sanction exemption policy, MA-15-0213 N; C actual same-site cutoff warning/transfer certificate a slot collision guards, ne úplné travel/availability, tedy 0214 P. Zrušení/organizátor release není modelovaná samostatná sanction authority (0215 N, v72 Cancelled/Postponed mimo PA). Draw week initial publish: C portfolio pending = reviewed draw_week and exact Saved prior decisions, C UI after Save draw detail a explicit receipt/provenance, B generic read-only Canonical Draw as available from Saved; §13 T13-1/2 generic source bez true public version, publikace automaticky na začátku draw weeku pro všechny skutečné Edition není doložena => 0220 P. V date/closure guards nepřidáváme nový timing rozhodnutí.
 
 **Lokátory:** M2778 intro diagnostiky → MA-15-0107–13; M2788 reference table, M2790/91 hlavička již 0114; M2819 intro seed group (0119–22); M2873 Q layers intro → 0155–58; M2921 LL criteria intro → 0185–87; M2928 external fallback intro → 0189–90; M2943 Q redraw phases intro → 0201–05. Devět aliasů. R15BY/LL/WD statická kontrola/reuse, žádný nový test ani MA. §15.2–10 recorded U uzavřené. Dále §15.11–15.
+
+## Residual R15EDIT/MODE/BADGE/GROUP/POL · §15.11–15 · 23.12. 18:23 CET
+
+**R15EDIT — automatická repair není interaktivní editace.** B/C [DrawRevisionBuilder](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/draw_revision_authority.py#L703-L785) přijme affected_draw_types pouze Main/Qualification, withdrawal set a seed; při redraw mimo dotčenou komponentu uchová předchůdce a uvnitř drží Q identity. Seed cascade/frozen/LL/WC jsou samostatné cílené operace. [Admin Draw API](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_tournament_draw_authority.py#L192-L250) skutečný preview a samostatný commit pouze pro frozen Main replacement, s validation 422/conflict 409; generate/commit-input jako oddělené commandy. Stock Admin draw panel zobrazuje immutable canonical draw a připravuje initial seed. N pro selective unseeded/half/quarter/seed group/custom locks, reroll uvnitř preview a manual swap; P pro preview/confirm, valid-only activation a tvrdé invarianty, neboť supported replacement je validovaný, nikoliv široký interaktivní editor s dočasně neplatným stavem. Žádná explicitní kritická ruční full redraw výjimka po odehraném Main ani swap dvou dosud nehrajících s dopadovým preview nebyla nalezena; absence těchto funkcí neznamená automaticky nesprávný frozen repair. Doporučení (nikoli změna pravidla): draft patch scope s immutable base fingerprint + validator + Save receipt; až po potvrzení nová revision, žádný přepis výsledků. Základní automatic operation má přednost před vizuálním editorem pro první hratelný běh, ale povinné Master položky zůstávají N/P.
+
+**R15MODE:** §17 T17-1 a native manual Save gates: legacy simulation/task driver a jednotlivé explicitní sportovní commandy navazují na Saved state, nikoli výlučný globální přepínač; obecný přechod z libovolného přípustného Manual edit/forced výsledku na ordinary native Simulate-to-target však chybí nebo je nedoložen. P MA-15-0263, nenásobit stejný product blocker.
+
+**R15BADGE:** v B/C [Viewer drawSlotLabel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/ViewerRunTournamentsPage.tsx#L32-L45) skutečně renderuje identity, seed i entry_status současně; [SavedTourEditionPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedTourEditionPage.tsx#L311-L325) zvlášť seed i direct fallback. Přímý nenasazený tak explicitně nese entry label v Admin detailu a seeded entry samostatný seed a status, v rozporu s display precedence M3050/57 (INCORRECT, nikoli sportovní zařazení). P relevantní identity/status a individuální přesnost, ale chybí výchozí jednotný bracket badge styl a skupinový tier [9/16] + Q/LL/WC, žádný společný detail toggle. Absence samostatných hide přepínačů sama nedokazuje kompletní kontrakt. Nízká relativní priorita proti actual play.
+
+**R15GROUP:** §16 a §21 selected Saved Match History považuje validní RET scoreline za played, ne W/O; T15-1 skupinový RET policy path je dílčí a T16-1 RET0/frozen native receipt gap, úplné skutečné history/physical consequences napříč group sportem P. Obecné standings builder rankuje uvnitř jednotlivé skupiny, [hybrid entrants](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/hybrid_knockout_entrants_authority.py#L89-L130) mapuje explicitně group_index/finishing_position, ne nejlepší druhé napříč skupinami. Grep cross_group/cross-group/rematch + přesná format/standings/LL source read na obou pinech: nenalezena meziskupinová autorita ověřující planned size + format s kompletní posloupností kritérií a explicit Admin tie/no-data case. N 0319–21; P 0322, protože samostatné LL pořadí existuje, group Q chybí. B legacy Finals 2x2 křížení v [engine](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/finals/engine.py#L116-L145); C reviewed FAX/ATP explicit config 2x2, ne univerzální nabídka 2x2 a 4x2 presetů. [Stock GroupFormatSetupPanel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/GroupFormatSetupPanel.tsx#L160-L205) obě větve vyžadují ruční volbu každé první dvojice ze symbolických pozic, potvrzení exact scope, žádné automatické crossing. [FormatAuthority](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/format_authority.py#L177-L220) power-of-two, přesný count, unique all sources, ale ne brzký rematch advisory; [BracketBuilder](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/hybrid_knockout_bracket_authority.py#L135-L202) až po actual entrants sestaví kompletní KO s winner feeder references. P 0323/24 (částečná schopnost, ne návrh předem), N 0326; nemanipulovat s příkladem 4x2 jako jediným povinným mappingem. Doporučení: deterministic explicitní návrh + validate rematch distance jako advisory, Admin confirms; oddělit cross-group comparator od LL. Žádný nový algoritmus ani fallback nepřidán.
+
+**R15POL:** Master 15.15 governs audit, žádný dokončený fairness research nemění platná pravidla. Existují immutable effective group rules a manual explicit adoption (GroupFormatSetupPanel rulesScope/confirmation), Lab experimenty odděleně, není nalezen běžný optimizer měnící platnou policy; obecná versioned Admin activation pro všechny povolené rule domains není doložena (§4/25/31). P 0329/33, nikoli důkaz skutečné automatické změny. 
+
+**Zbývající lokátory:** M2659 chapter scope → MA-15-0001 a §6/13/17; M3019 invariant intro → 0252–55; M3052 styles intro → 0269–72; M3086/87 tabulková hlavička → 0289–98 (actual group point table). 5 aliasů, celkem 17 lokátorů reconciled. Všech 318 evidovaných E posouzených B/C (U0/0); stále ne úplná atomizace a žádný nový runtime test nebo MA. Přesná scope a semantic overlap zůstávají otevřené; následuje §16.

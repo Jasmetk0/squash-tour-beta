@@ -132,7 +132,7 @@ Závěr: správnost na tomto vzorku sedí, měřitelný přínos se neprokázal.
 - Každé otevření a Restore znovu ověřuje minulá Finals, čas roste s délkou kariéry.
 - Přihlášky v1 ukládají při každém rozhodnutí všechny dřívější přihlášky, databáze roste kvadraticky. Řeší to v2.
 - Klasická nativní cesta (mimo L5) má po několika týdnech požadavky kolem 100 s.
-- Krok `desktop-acceptance` na Windows občas do 30 s neotevře stránku nově vytvořeného Runu. Stejný krok selhal i na #2360.
+- Občasné selhání desktopové aplikace na Windows (krok `desktop-acceptance` a Windows preview, stejně i na #2360): prohlížeči selhalo spojení s místním serverem s chybou `ERR_NO_BUFFER_SPACE`. Je to známá chyba Chromia ([crbug 572515601](https://crbug.com/572515601)), engine ji nezpůsobuje. Opravu obsahuje Playwright od verze 1.65.0, proto je zámek závislostí pro Windows zvýšen z 1.64.1 na 1.65.0. Přímý záznam chyby je z jednoho běhu; u starších selhání podrobnosti chybí, jejich průběh tomu ale odpovídá.
   Příčina není známá. Při dalším selhání se vypíše obsah stránky a síťové požadavky.
 - Bodový výpočet Gen I vyžaduje body za semifinále kvalifikace i tam, kde se nehraje.
 - Přepínače mimo kombinaci C nejsou v kombinaci změřené na celé sezóně.

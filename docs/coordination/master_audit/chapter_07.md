@@ -2,18 +2,18 @@
 
 [Metodika](README.md) · [Index](chapter_index.md) · [Registr](source_registry.md) · [M 1258-L1427](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1258-L1427) · 23. 12. 2026
 
-**Inventarizováno N = 349, účinné E = 317.** Audit B 279/317, C 282/317. Ověřená shoda B 17/317, C 13/317. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
+**Inventarizováno N = 349, účinné E = 317.** Audit B 317/317, C 317/317. Ověřená shoda B 17/317, C 13/317. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
 
 | Stav | B | C |
 |---|---:|---:|
 | IMPLEMENTED & VERIFIED | 17 | 13 |
-| IMPLEMENTED | 18 | 21 |
-| PARTIAL | 118 | 122 |
+| IMPLEMENTED | 26 | 30 |
+| PARTIAL | 138 | 138 |
 | INCORRECT | 3 | 3 |
-| NOT IMPLEMENTED | 123 | 123 |
+| NOT IMPLEMENTED | 133 | 133 |
 | UNDECIDED | 32 | 32 |
 | SUPERSEDED | 0 | 0 |
-| NOT YET AUDITED | 38 | 35 |
+| NOT YET AUDITED | 0 | 0 |
 
 B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/squash-tour-beta/commit/fa4cd02dc5227768f75b3d12d3501a40ded30a68). C = kandidát [ae7f73098186bfb709db4db2ce9c1b5c27e51ef3](https://github.com/Jasmetk0/squash-tour-beta/commit/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3). M = řádky shodného Masteru. Každá položka platí pro produkt obecně, pokud v oddílu nebo řádku není užší vymezení. Příklady jsou kontrolní případy příslušného pravidla. Otevřené technické volby a provizorní směry jsou UNDECIDED. Přesun schválené funkce na později ji ponechává v E. Ø značí chybějící přímý důkaz nebo nepřiřazený PR. Nehodnocené PR jsou NOT YET AUDITED. Klíče T označují společné testy spuštěné zvlášť na B i C, G pouze C. Pokud je důkaz společný, každý pin stojí na vlastním běhu nebo vlastním čtení zdroje. Jednotlivá selhání nebo rozpory platí pro pojmenovanou cestu.
 
@@ -383,36 +383,36 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
-| MA-07-0299 | 1410 | Centrální interaktivní Historie Runu v Adminu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0300 | 1412 | Propojit mapu všech větví s historií | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0301 | 1413 | Navázat detailní časovou osu na vybranou větev v mapě | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0302 | 1415 | Na mapě zobrazit jméno | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0303 | 1415 | Na mapě zobrazit vztah k ostatním větvím | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0304 | 1412,1415 | Na mapě zobrazit bod odvětvení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0305 | 1415 | Na mapě zobrazit dosažený week | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0306 | 1415 | Na mapě zobrazit relevantní stav | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0307 | 1412,1415 | Jasným odznakem označit vybranou Viewer Branch | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0308 | 1415 | Na mapě nezvýhodnit Viewer Branch hodnotově ani sportovně | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0309 | 1415 | Topologii odvodit od reálného původu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0310 | 1415 | Topologii odvodit od reálných bodů divergence | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0311 | 1417 | V detailu procházet sezony | NOT YET AUDITED | IMPLEMENTED | J | Ø |
-| MA-07-0312 | 1417 | V detailu procházet weeky | NOT YET AUDITED | IMPLEMENTED | J | Ø |
-| MA-07-0313 | 1417 | V detailu procházet turnaje | NOT YET AUDITED | IMPLEMENTED | J | Ø |
-| MA-07-0314 | 1417 | V detailu procházet kola | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0315 | 1417 | V detailu procházet zápasy | NOT YET AUDITED | IMPLEMENTED | J | Ø |
-| MA-07-0316 | 1417 | V detailu procházet simulace | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0317 | 1417 | V detailu procházet importy | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0318 | 1417 | V detailu procházet ruční změny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0299 | 1410 | Centrální interaktivní Historie Runu v Adminu | PARTIAL | PARTIAL | R07MAP | Ø |
+| MA-07-0300 | 1412 | Propojit mapu všech větví s historií | PARTIAL | PARTIAL | R07MAP | Ø |
+| MA-07-0301 | 1413 | Navázat detailní časovou osu na vybranou větev v mapě | PARTIAL | PARTIAL | R07MAP | Ø |
+| MA-07-0302 | 1415 | Na mapě zobrazit jméno | IMPLEMENTED | IMPLEMENTED | R07MAP | Ø |
+| MA-07-0303 | 1415 | Na mapě zobrazit vztah k ostatním větvím | IMPLEMENTED | IMPLEMENTED | R07MAP | Ø |
+| MA-07-0304 | 1412,1415 | Na mapě zobrazit bod odvětvení | IMPLEMENTED | IMPLEMENTED | R07MAP | Ø |
+| MA-07-0305 | 1415 | Na mapě zobrazit dosažený week | NOT IMPLEMENTED | NOT IMPLEMENTED | R07MAP | Ø |
+| MA-07-0306 | 1415 | Na mapě zobrazit relevantní stav | IMPLEMENTED | IMPLEMENTED | R07MAP | Ø |
+| MA-07-0307 | 1412,1415 | Jasným odznakem označit vybranou Viewer Branch | NOT IMPLEMENTED | NOT IMPLEMENTED | R07MAP | Ø |
+| MA-07-0308 | 1415 | Na mapě nezvýhodnit Viewer Branch hodnotově ani sportovně | IMPLEMENTED | IMPLEMENTED | R07MAP | Ø |
+| MA-07-0309 | 1415 | Topologii odvodit od reálného původu | IMPLEMENTED | IMPLEMENTED | R07MAP | Ø |
+| MA-07-0310 | 1415 | Topologii odvodit od reálných bodů divergence | PARTIAL | PARTIAL | R07MAP | Ø |
+| MA-07-0311 | 1417 | V detailu procházet sezony | PARTIAL | IMPLEMENTED | R07HIST J | Ø |
+| MA-07-0312 | 1417 | V detailu procházet weeky | PARTIAL | IMPLEMENTED | R07HIST J | Ø |
+| MA-07-0313 | 1417 | V detailu procházet turnaje | PARTIAL | IMPLEMENTED | R07HIST J | Ø |
+| MA-07-0314 | 1417 | V detailu procházet kola | PARTIAL | PARTIAL | R07HIST | Ø |
+| MA-07-0315 | 1417 | V detailu procházet zápasy | PARTIAL | IMPLEMENTED | R07HIST J | Ø |
+| MA-07-0316 | 1417 | V detailu procházet simulace | PARTIAL | PARTIAL | R07HIST | Ø |
+| MA-07-0317 | 1417 | V detailu procházet importy | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HIST | Ø |
+| MA-07-0318 | 1417 | V detailu procházet ruční změny | PARTIAL | PARTIAL | R07HIST | Ø |
 | MA-07-0319 | 1417 | V detailu procházet checkpointy | PARTIAL | PARTIAL | J T11 | Ø |
 | MA-07-0320 | 1417 | Kliknutím na bod otevřít read-only náhled | IMPLEMENTED | IMPLEMENTED | J T11 T15 G1 G4 | Ø |
 | MA-07-0321 | 1417 | Podle kontextu nabídnout vytvoření větve | IMPLEMENTED | IMPLEMENTED | J T11 T15 G1 G4 | Ø |
 | MA-07-0322 | 1417 | Podle kontextu nabídnout bezpečnou obnovu současné větve | IMPLEMENTED | IMPLEMENTED | J T11 T15 G1 G4 | Ø |
-| MA-07-0323 | 1417 | Podle kontextu nabídnout porovnání | IMPLEMENTED | NOT YET AUDITED | J Q | Ø |
-| MA-07-0324 | 1419 | Nezobrazit všechny zápasy najednou | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0325 | 1419 | Použít úrovně přiblížení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0326 | 1419 | Umožnit sbalení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0327 | 1419 | Odlehčit mapu přesunem detailu do vybrané větve | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0328 | 1419 | Zachovat čitelnost u dlouhé historie s mnoha větvemi | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0323 | 1417 | Podle kontextu nabídnout porovnání | IMPLEMENTED | IMPLEMENTED | R07HIST J Q | Ø |
+| MA-07-0324 | 1419 | Nezobrazit všechny zápasy najednou | IMPLEMENTED | IMPLEMENTED | R07HIST | Ø |
+| MA-07-0325 | 1419 | Použít úrovně přiblížení | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HIST | Ø |
+| MA-07-0326 | 1419 | Umožnit sbalení | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HIST | Ø |
+| MA-07-0327 | 1419 | Odlehčit mapu přesunem detailu do vybrané větve | IMPLEMENTED | IMPLEMENTED | R07HIST | Ø |
+| MA-07-0328 | 1419 | Zachovat čitelnost u dlouhé historie s mnoha větvemi | PARTIAL | PARTIAL | R07HIST | Ø |
 | MA-07-0329 | 1421 | Určit přesné rozložení grafu | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0330 | 1421 | Určit orientaci | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0331 | 1421 | Určit jemné chování zoomu | UNDECIDED | UNDECIDED | M | Ø |
@@ -428,19 +428,19 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
 | MA-07-0336 | 1425 | Zakázat automatické sloučení kauzálně odlišných historií | PARTIAL | PARTIAL | T25 G1 | Ø |
-| MA-07-0337 | 1425,1427 | Nesmíchat výsledky zápasů ani při přenosu změny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0338 | 1425,1427 | Nesmíchat rankingy ani při přenosu změny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0339 | 1425,1427 | Nesmíchat stav hráčů ani při přenosu změny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0340 | 1425,1427 | Nesmíchat únavu ani při přenosu změny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0341 | 1425,1427 | Nesmíchat zdraví ani při přenosu změny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0342 | 1425,1427 | Nesmíchat navazující události ani při přenosu změny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0343 | 1425,1427 | Nesmíchat statistiky ani při přenosu změny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0344 | 1425,1427 | Nesmíchat simulovanou budoucnost ani při přenosu změny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0345 | 1427 | V principu přenést kompatibilní nastavení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0346 | 1427 | V principu přenést jednotlivou ruční změnu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0347 | 1427 | Přenos vést jako novou výslovnou operaci | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0348 | 1427 | Před přenosem vyžadovat preview | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0349 | 1427 | Přenos validovat | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0337 | 1425,1427 | Nesmíchat výsledky zápasů ani při přenosu změny | PARTIAL | PARTIAL | R07SEP | Ø |
+| MA-07-0338 | 1425,1427 | Nesmíchat rankingy ani při přenosu změny | PARTIAL | PARTIAL | R07SEP | Ø |
+| MA-07-0339 | 1425,1427 | Nesmíchat stav hráčů ani při přenosu změny | PARTIAL | PARTIAL | R07SEP | Ø |
+| MA-07-0340 | 1425,1427 | Nesmíchat únavu ani při přenosu změny | PARTIAL | PARTIAL | R07SEP | Ø |
+| MA-07-0341 | 1425,1427 | Nesmíchat zdraví ani při přenosu změny | PARTIAL | PARTIAL | R07SEP | Ø |
+| MA-07-0342 | 1425,1427 | Nesmíchat navazující události ani při přenosu změny | PARTIAL | PARTIAL | R07SEP | Ø |
+| MA-07-0343 | 1425,1427 | Nesmíchat statistiky ani při přenosu změny | PARTIAL | PARTIAL | R07SEP | Ø |
+| MA-07-0344 | 1425,1427 | Nesmíchat simulovanou budoucnost ani při přenosu změny | PARTIAL | PARTIAL | R07SEP | Ø |
+| MA-07-0345 | 1427 | V principu přenést kompatibilní nastavení | NOT IMPLEMENTED | NOT IMPLEMENTED | R07SEP | Ø |
+| MA-07-0346 | 1427 | V principu přenést jednotlivou ruční změnu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07SEP | Ø |
+| MA-07-0347 | 1427 | Přenos vést jako novou výslovnou operaci | NOT IMPLEMENTED | NOT IMPLEMENTED | R07SEP | Ø |
+| MA-07-0348 | 1427 | Před přenosem vyžadovat preview | NOT IMPLEMENTED | NOT IMPLEMENTED | R07SEP | Ø |
+| MA-07-0349 | 1427 | Přenos validovat | NOT IMPLEMENTED | NOT IMPLEMENTED | R07SEP | Ø |
 
 ## Důkazy
 
@@ -564,3 +564,14 @@ First §7.1–3 recorded U reconciled; next §7.4. No duplicate test or new requ
 **R07CMP (0256–0296):** B/C existing T13–15/T23 exact tests, not repeated. [Same-Branch comparison](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedStatesComparePage.tsx#L100-L154) selects arbitrary reachable revisions, not checkpoint IDs; checkpoint list opens corresponding revision (§7 J), P 0256/0284. Explicit notice saved timestamp is not simulation position; no clear exact sport-time label per selected state A/B (N 0285). [L226–248](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedStatesComparePage.tsx#L226-L248) explains hash rows are not semantic fields; N 0269–74/0279–80 (attribute/potential/form/fatigue/health/career/points/rank actual values). [Edition diff fields](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/savedEditionCompare.ts#L19-L75) ID map exact, counts and champion/finalist, [match comparison](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedMatchComparePanel.tsx#L45-L88). P 0276/81/82 limited participants/Edition-level fields/config metadata, not full roster/eff rules. No false reconstructed values. [Cross-Run UI](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedCrossRunComparePage.tsx#L75-L95) explicitly names not joined by similar name, [service](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_cross_saved_comparison.py#L64-L88) independently authenticates both revisions, joins top-level component keys only, marks added/removed and JSON metadata diff preserving missing/null. P 0292/94–96 because no name pairing and honest partial comparison, not full semantic object mapping or explicit each incomparable entity. [Cross source](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedCrossRunSource.tsx#L67-L68) timestamp explicitly not sport-time, N 0293. Both pins same read contracts in inspected files. Recommendation: bind both actual RunCalendar and branch/revision clocks, then optional explicit identity mapping with unmatched side list; do not infer identity or divergence from displayed names or hash alone. Cross-Run advanced comparison postponed per M6421, does not justify delaying PA basic history.
 
 72 B / 70 C U assessed, V unchanged; next §7.9–10 remaining U38/35. 
+
+
+## §7.9–10 · mapa, historie a nepřenositelné sportovní kauzální stavy
+
+**R07MAP (0299–0310):** [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/components/SavedBranchMap.tsx#L12-L147) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/SavedBranchMap.tsx#L12-L147) actual read-only selectable metadata lineage: rejects duplicate/foreign IDs and cycles/self-links, depth traversal, name+ID sorting, distinguishes Saved fork revision vs legacy checkpoint, warns unresolved. Each lane shows name, ID, selected/readonly/status, recorded divergence ID and Saved HEAD; no sporting week label from HEAD (N 0305). **FIND-07-004** (P2 UX, static both pins): parent [SavedRevisionHistoryPanel L473–478](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/SavedRevisionHistoryPanel.tsx#L473-L478) passes viewerBranchId & officialBranchId, but SavedBranchMap destructures neither (L98–100), rendering only local selecting badge. Thus no designated Viewer badge *on map* (N 0307), not evidence of wrong public branch. Name sorting means no sport/value privilege in map (I 0308), real recorded topology (I 0309), no time-based divergence geometry (P 0310). I 0302–04/06 for exact depicted metadata, not visual/temporal timeline. P 0299–301: HistoryPanel uses selectBranch and exact paginated history of chosen Branch but not central integrated sport/technical timeline across all native/stock tasks. §3 R03NAV prior cross-reference preserved. This advanced map is later scope M6421; selected Branch vs public pointer still essential.
+
+**R07HIST (0311–0328):** [B/C HistoryPanel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/SavedRevisionHistoryPanel.tsx#L509-L619) loads reachable revision pages, filters kind/origin/search over loaded subset explicitly, shows generated change summary and JSON read-only, separate close-detail. [B SavedTourCalendarPage](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/pages/SavedTourCalendarPage.tsx#L28-L60) actual season index and week filter and event links, [SavedTourEditionPage](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/pages/SavedTourEditionPage.tsx#L129-L146) match table actual round and link, but separate routes not full integrated History detail. P B 0311/12/13/15 and both 0314 (round labels/edition results, not full timeline traversal); C existing I 0311/12/13/15 J retained because [ManagedSavedHistory](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/gen2/ManagedSavedHistory.tsx#L48-L69) actually loads selected Saved revision with S/W and links exact scoped ManagedSavedSport seasons/publications/editions/matches, paginated match/rally detail. No implication of full native round grouping. P 0316/18 revision kind/change summary and separate Task history; no consolidated typed all simulation and manual-event timeline. N 0317 no import-specific navigable event layer in this view; standalone archive receipt is separate (§24). I C 0323 via same stock contextual Compare with recorded parent/selected Saved revisions L622–655, not a native Managed History semantic Comparison. I 0324/27 map shows branch metadata only and selected Branch detail separate, no all matches at once. N 0325–26 zoom levels and collapsible branch graph (closing a revision detail is not tree collapse). P 0328 iterative traversal and depth clamp18, paging histories, unmeasured readability of many branches and long timeline. No added test. Recommendation: preserve precise scope and add public badge/actual clock first, later query-backed viewport and type-based timeline.
+
+**R07SEP (0337–0349):** T25/G1/G1+ remain narrow actual isolated continuation and identity evidence, not universal transfer invariant. Cross-state Comparison is read-only and the archive importer restores original exact IDs into standalone Run only, rejects collisions (§24). Search both pins for branch merge/transfer/cherry-pick operations found transport/archive strings and no explicit cross-branch setting/single manual-change transfer command. Thus P 0337–44 (isolated ordinary history for results/ranking/player state/fatigue/health/events/stats/future, not proof of safe explicit transfer) and N 0345–49 compatible settings/manual operation, explicit command, preview and validation specifically for this action. Existing scoped package apply/override preview (§3/4) is not cross-branch transfer even when source value coincides. No evidence that a transfer mixes facts; unsupported operation. Non-binding recommendation: transfer *new command*, not historical state: compare target policy/component base fingerprint, re-evaluate compatibility, show target impacts, explicit new revision retaining independent outcomes, reject changes whose target dependencies are invalid. Never merge divergent results, points, player or health histories, consistent with M1425–27.
+
+**§7 closure of recorded inventory:** 349 unique IDs, E317, 317/317 assessed B/C, V17/13 unchanged. 38 B /35 C final U resolved. All recorded items considered; this is audit completeness of §7, not conformity. Future map/candidate branches and explicit first-version historical attribute requirements remain separately marked; no new sports decision. Next §8. 

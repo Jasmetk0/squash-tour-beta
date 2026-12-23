@@ -264,3 +264,107 @@ def test_cross_week_admission_requires_two_complete_reader_budgets(
             assert tuple(d for _, group in parts for d in group) == events
         else:
             assert result is None and not calls
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("readers", [2, 3, 4])
+def test_fine_parts_keep_whole_closes_in_order_and_start_with_the_largest(readers):
+    sizes = [1] * 40 + [16, 17, 88, 32, 1, 1, 25, 96, 17, 24, 1, 32, 6, 1]
+    closes, start = [], 0
+    for size in sizes:
+        closes.append((start, tuple(range(start, start + size))))
+        start += size
+    parts = workers._fine_parts(closes, readers)
+    loads = [sum(size - 1 for (first, _), size in zip(closes, sizes, strict=True) if first in set(events))
+             for _, events in parts]
+    assert loads == sorted(loads, reverse=True) and min(loads) > 0 and len(parts) >= readers
+    ordered = sorted(parts)
+    assert [event for _, events in ordered for event in events] == list(range(start))
+    assert all(first == events[0] for first, events in ordered)
+    assert {first for first, _ in ordered} <= {first for first, _ in closes}
+    # A group of week markers alone would only start a reader for nothing.
+    assert all(len(events) > 1 for _, events in parts)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("enabled, parent, free, expected", [
+    ("1", 1500, 20000, 3), ("1", 200, 20000, 4), ("1", 5200, 20000, 2), ("1", None, 20000, 2),
+    ("1", 400, 6600, 3), ("1", 900, 3900, 2), ("0", 900, 20000, 2), (None, 900, 20000, 2),
+])
+def test_fine_readers_are_opt_in_and_keep_the_tree_below_its_limit(monkeypatch, enabled, parent, free, expected):
+    from beta_engine.experiment_gen2 import inspection_budget as budget
+
+    monkeypatch.setattr(budget, "_available", lambda: free * 2**20)
+    monkeypatch.setattr(budget, "_cpu_budget", lambda: 4)
+    monkeypatch.setattr(workers, "resident_mib", lambda: parent)
+    monkeypatch.delenv("SQUASH_GEN2_MAX_READERS", raising=False)
+    monkeypatch.delenv(workers.FINE_FLAG, raising=False)
+    if enabled is not None:
+        monkeypatch.setenv(workers.FINE_FLAG, enabled)
+    assert workers._fine_readers() == expected
+    if expected > 2:
+        assert parent + expected * workers.CHAIN_MIB < workers.TREE_MIB
+        monkeypatch.setattr(workers.multiprocessing, "active_children", lambda: ["slot worker"])
+        assert workers._fine_readers() == 2
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("early", [None, {"q": 1}, G2IntegrityError("early")])
+def test_the_earliest_part_decides_whichever_reader_ends_first(monkeypatch, early):
+    from concurrent.futures import ThreadPoolExecutor
+
+    later = ValueError("Main cannot start before the complete Qualification")
+    monkeypatch.setattr(workers, "ProcessPoolExecutor", lambda max_workers, mp_context: ThreadPoolExecutor(1))
+
+    def read(source, part):
+        outcome = early if part[0] == 0 else later
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome and (1, outcome)
+
+    monkeypatch.setattr(workers, "_worker", read)
+    parts = [(5, ("main",) * 9), (0, ("q",))]  # the larger, later part starts first
+    if early is None:
+        assert workers.run_segments(None, parts, 3) is None
+    else:
+        with pytest.raises(type(early) if isinstance(early, Exception) else ValueError,
+                           match="early" if isinstance(early, Exception) else "Main cannot"):
+            workers.run_segments(None, parts, 3)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("readers", [2, 3])
+def test_more_readers_receive_fine_parts_of_the_same_history(tmp_path, monkeypatch, readers):
+    from beta_engine.experiment_gen2 import native_entry_portfolio
+
+    class Portfolio:
+        cross_week = True
+
+    calls = []
+    monkeypatch.setattr(native_entry_portfolio, "EntryPortfolio", Portfolio)
+    monkeypatch.setattr(workers, "reader_limit", lambda **_: 4)
+    monkeypatch.setattr(workers, "_fine_readers", lambda: readers)
+    monkeypatch.setattr(workers, "run_segments", lambda *args: calls.append(args) or {})
+    with closing(L5Store(tmp_path / "synthetic.sqlite", create=True)) as store:
+        runtime, events = _markers(store)
+        runtime.native_qmain = Portfolio()
+        assert workers.parallel_rows(runtime, {}, events) == {}
+        [(_, parts, limit)] = calls
+        assert limit == readers and len(parts) == (3 if readers == 3 else 2)
+        assert tuple(d for _, group in sorted(parts) for d in group) == events
+
+
+@pytest.mark.pr_critical
+def test_the_fine_budget_reads_the_memory_this_process_holds():
+    import sys
+
+    from beta_engine.experiment_gen2.inspection_budget import resident_mib
+
+    before = resident_mib()
+    if sys.platform not in ("win32", "linux"):
+        assert before is None
+        return
+    ballast = bytearray(256 * 2**20)
+    ballast[::4096] = b"x" * len(ballast[::4096])
+    assert 10 < before and before + 200 <= resident_mib() <= before + 600
+    del ballast

@@ -14,10 +14,16 @@ import multiprocessing
 import os
 import logging
 
-from beta_engine.experiment_gen2.inspection_budget import reader_limit
+from beta_engine.experiment_gen2.inspection_budget import reader_limit, resident_mib
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import _Sink
+
+# Opt-in: divide a cross-week career among more than two readers.
+FINE_FLAG = "SQUASH_GEN2_INSPECTION_FINE_PARTS"
+TREE_MIB = 8192
+PARENT_GROWTH_MIB = 256
+CHAIN_MIB = 1920  # measured at the end of a second FAX season: about 1,880 MiB per reader
 
 
 @dataclass(frozen=True)
@@ -120,6 +126,37 @@ def _portfolio_parts(parts):
     ]
 
 
+def _fine_parts(parts, readers):
+    """Whole close operations again, in several groups per reader and with the largest first.
+
+    One long feeder chain keeps a reader busy much longer than a week. Small
+    groups let the others take over the rest meanwhile.
+    """
+    weights = [max(0, len(events) - 1) for _, events in parts]
+    goal = sum(weights) / (3 * readers)
+    groups, group, load = [], [], 0  # (load, closes)
+    for part, weight in zip(parts, weights, strict=True):
+        if weight and load and load + weight > goal:
+            groups.append((load, group))
+            group, load = [], 0
+        group.append(part)
+        load += weight
+    groups.append((load, group))
+    groups.sort(key=lambda item: item[0], reverse=True)
+    return [(group[0][0], tuple(d for _, events in group for d in events)) for _, group in groups]
+
+
+def _fine_readers():
+    """More than two readers only while parent and readers together fit into 8 GiB."""
+    if os.environ.get(FINE_FLAG) != "1" or multiprocessing.active_children():
+        return 2  # other children, such as slot workers, already use the budget
+    parent = resident_mib()
+    if parent is None:
+        return 2
+    free = TREE_MIB - PARENT_GROWTH_MIB - parent
+    return max(2, min(reader_limit(worker_mib=CHAIN_MIB, reserve_mib=768), free // CHAIN_MIB))
+
+
 def parallel_rows(runtime, ids, events):
     """Use only the full clean prefix. Drafts and incremental tails stay in-process."""
     if len(events) < 24 or runtime.sink.pending or len(events) != runtime.closed["cp.events"].base:
@@ -137,28 +174,39 @@ def parallel_rows(runtime, ids, events):
 
         if type(package) is not EntryPortfolio:
             return None
-        parts = _portfolio_parts(parts)
-        if not parts:
+        readers = _fine_readers()
+        halves = _portfolio_parts(parts)
+        if not halves:
             return None
+        parts = _fine_parts(parts, readers) if readers > 2 else halves
         # Both readers must fit. Each can hold a complete Qualification
         # and Main chain, so charge more than an ordinary weekly reader.
         if reader_limit(worker_mib=1536, reserve_mib=768) < 2:
             return None
         portfolio = package
-        workers = 2
+        workers = readers
     store = runtime.store
     source = _Source(store.path, runtime.run_id, runtime.branch_id, store.file_identity, ids, portfolio)
     return run_segments(source, parts, workers)
 
 
 def run_segments(source, parts, workers):
-    """No connection or live runtime crosses this boundary."""
+    """No connection or live runtime crosses this boundary.
+
+    Parts start in the given order. Their results count in ledger order, so the
+    earliest incomplete or failing part decides, whichever reader ends first.
+    """
     try:
         with ProcessPoolExecutor(max_workers=min(workers, len(parts)),
                                  mp_context=multiprocessing.get_context("spawn")) as pool:
             pids = set()
-            chunks = pool.map(_worker, [source] * len(parts), parts)
-            result = _collect(_payloads(chunks, pids))
+            reads = [(part[0], pool.submit(_worker, source, part)) for part in parts]
+            reads.sort(key=lambda read: read[0])
+            try:
+                result = _collect(_payloads((future.result() for _, future in reads), pids))
+            finally:
+                for _, future in reads:
+                    future.cancel()
             logging.getLogger(__name__).info(
                 "Gen II closed prefix: requested=%d actual=%d segments=%d complete=%s",
                 workers, len(pids), len(parts), result is not None,

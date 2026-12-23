@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B876 C856 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B802 C782 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -29,7 +29,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | [§8](chapter_08.md) | atomized | 87 | 0 | 0 | 0 | MA-08-0088 |
 | [§24](chapter_24.md) | partial/alias | 68 | 0 | 0 | 0* | MA-24-0069 |
 | [§25](chapter_25.md) | partial/alias | 148 | 0 | 0 | 0* | MA-25-0149 |
-| [§9](chapter_09.md) | atomized | 542 | 260 | 259 | 0 | MA-09-0543 |
+| [§9](chapter_09.md) | atomized | 542 | 186 | 185 | 0 | MA-09-0543 |
 | [§10](chapter_10.md) | atomized | 273 | 66 | 66 | 3 | MA-10-0274 |
 | [§11](chapter_11.md) | atomized | 919 | 161 | 161 | 4 | MA-11-0920 |
 | [§12](chapter_12.md) | partial/alias | 45 | 7 | 7 | 0 | MA-12-0046 |
@@ -423,3 +423,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§8 R08SAVE/SEL/NAV/REC/UNDO:** 39 B/29 C U assessed, now B/C73/73 E, U0/0. MA6143 E5593 assessed B4678 C4701 V306/264 U915/892; eight atomized chapters B2007/C2022 of2645, V unchanged. General draft discard, global Save, direct save-and-leave, shared Undo/Redo absent. Next §24/25.
 
 **§24/25 R24SET/PORT and R25DRAW/SIZE/NOTE/BULK/NEWS:** 39 B/36 C U assessed, now §24 64/64 both, §25 139/139 both. 5+18 physical source locators reconciled without new IDs. MA6143 E5593 assessed B4717 C4737 V306/264 U876/856; eight atomized aggregate B2007/C2022 of2645 unchanged. Next §9.
+
+**§9.1–2 R09OPEN/HEALTH/MEM/PRO/RANK/EXC:** 74 B/C U assessed, now B298/C299 of484 E U186/185, V1/1. MA6143 E5593 assessed B4791 C4811 V306/264 U802/782; eight atomized aggregate B2081/C2096 of2645. Next MA-09-0163 onward.

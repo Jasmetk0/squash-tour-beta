@@ -4,18 +4,18 @@
 
 **23. 12. 2026 · první průchod.** Admin na obou revizích přijal čtyři hráče, oddělil potvrzení od Save a po restartu vrátil stejný stav. Při kombinaci zámku pole a regenerace jsem u stejného ID naměřil změnu uzamčené hodnoty z 99 na 60. V odděleném starším registru se navíc ztrácí omezení země u prázdné sezony. Startovní generátor používá pevný počet a přímý odhad schopnosti. V prozkoumané nativní cestě C se další ročníky samy nedoplňují.
 
-**N = 542 · E = 484.** Audit B 224/484 (46,3 %), C 225/484 (46,5 %). Ověřeno B 1/484 (0,2 %), C 1/484 (0,2 %). Ověřená výjimka 0010 říká jen to, že Run může mít méně než tisíc hráčů. Jde o první průchod, nikoli odhad připravenosti.
+**N = 542 · E = 484.** Audit B 298/484 (61,6 %), C 299/484 (61,8 %). Ověřeno B 1/484 (0,2 %), C 1/484 (0,2 %). Ověřená výjimka 0010 říká jen to, že Run může mít méně než tisíc hráčů. Jde o první průchod, nikoli odhad připravenosti.
 
 | Stav | B | C |
 |---|---:|---:|
 | IMPLEMENTED & VERIFIED | 1 | 1 |
-| IMPLEMENTED | 21 | 21 |
-| PARTIAL | 176 | 176 |
+| IMPLEMENTED | 34 | 36 |
+| PARTIAL | 223 | 226 |
 | INCORRECT | 23 | 24 |
-| NOT IMPLEMENTED | 3 | 3 |
+| NOT IMPLEMENTED | 17 | 12 |
 | UNDECIDED | 56 | 56 |
 | SUPERSEDED | 2 | 2 |
-| NOT YET AUDITED | 260 | 259 |
+| NOT YET AUDITED | 186 | 185 |
 
 ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, sedm buněk, prefix `| MA-09-`, B/C ve čtvrté a páté buňce. E vynechává otevřené a nahrazené. Audit zahrnuje prvních pět stavů.
 
@@ -40,7 +40,7 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0004 | 1497,1499,1678 | Před S1 vytvořit pool dosud neukončených kariér | PARTIAL | PARTIAL | A | Ø |
 | MA-09-0005 | 1497,1499,1678 | Věk ve výchozím poolu nejméně 15 let | IMPLEMENTED | IMPLEMENTED | A | Ø |
 | MA-09-0006 | 1497,1499,1678 | Věk ve výchozím poolu nejvýše 45 let | IMPLEMENTED | IMPLEMENTED | A | Ø |
-| MA-09-0007 | 1499,1678,1680 | FAX vyžaduje ≥1 000 ne-retired s 15. narozeninami před W1 · PAQ-006/038 | NOT YET AUDITED | NOT YET AUDITED | Ø / N≠ | P6/P5 |
+| MA-09-0007 | 1499,1678,1680 | FAX vyžaduje ≥1 000 ne-retired s 15. narozeninami před W1 · PAQ-006/038 | PARTIAL | PARTIAL | R09OPEN Ø / N≠ | P6/P5 |
 | MA-09-0008 | 1499,1678,1680 | Připustit v minimu vedle profesionálů i prospekty bez klasifikace | PARTIAL | PARTIAL | T | P6/P5 |
 | MA-09-0009 | 1499,1678,1680 | Hráče s 15. narozeninami při otevření W1 přičíst zvlášť, nikdy do minima | PARTIAL | PARTIAL | A | Ø |
 | MA-09-0010 | 1499,1678,1680 | Nevynucovat minimum FAX v každém Runu | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | A | Ø |
@@ -52,35 +52,35 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0016 | 1501,1686 | Kalibrace rozložení potenciálu | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0017 | 1501,1686 | Kalibrace vstupů na Tour | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0018 | 1501,1686 | Kalibrace dosavadního vývoje | UNDECIDED | UNDECIDED | M | Ø |
-| MA-09-0019 | 1503,1511 | Před W1 porovnat tři varianty Official Rankingu nad stejným rosterem · PAQ-136 | NOT YET AUDITED | NOT YET AUDITED | R≠ | P6/P5 |
+| MA-09-0019 | 1503,1511 | Před W1 porovnat tři varianty Official Rankingu nad stejným rosterem · PAQ-136 | NOT IMPLEMENTED | NOT IMPLEMENTED | R09OPEN R≠ | P6/P5 |
 | MA-09-0020 | 1503,1511 | Volba FAX canonu | UNDECIDED | UNDECIDED | M | Ø |
-| MA-09-0021 | 1505 | Přenést výslovný základ bodů a pořadí | NOT YET AUDITED | NOT YET AUDITED | R≠ | P6/P5 |
-| MA-09-0022 | 1505 | Uchovat původ tohoto základu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0023 | 1505 | Vázat jej na pravidla platnosti | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0024 | 1505 | Nepřidat fiktivní výsledky | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0025 | 1506 | Jednorázově vytvořit či simulovat předsezonní turnaje | NOT YET AUDITED | NOT YET AUDITED | R≠ | P6/P5 |
-| MA-09-0026 | 1506 | Odvodit umístění a body | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0027 | 1506 | Připustit vstupy podle tehdejší síly bez rekurze | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0028 | 1506 | Viditelně označit předhistorii | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0029 | 1506 | Nezapočíst přípravu jako další sportovní sezonu | NOT YET AUDITED | NOT YET AUDITED | R≠ | P6/P5 |
-| MA-09-0030 | 1507 | Přestávka se společnou výjimečnou policy zmrazení pořadí a bodů | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0031 | 1507 | Přejít z ní na běžný režim | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0032 | 1507 | Nepřidělovat všem individuální zdravotní PR | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0033 | 1509 | Volit variantu jen před W1 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0034 | 1509 | Regenerovat variantu jen před W1 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0035 | 1509 | Po startu porovnávat z předstartovního bodu přes branch · §7 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0036 | 1509 | Začít Finals Race od nuly bez předsezonního přenosu | NOT YET AUDITED | NOT YET AUDITED | R≠ | P6/P5 |
+| MA-09-0021 | 1505 | Přenést výslovný základ bodů a pořadí | PARTIAL | PARTIAL | R09OPEN R≠ | P6/P5 |
+| MA-09-0022 | 1505 | Uchovat původ tohoto základu | PARTIAL | PARTIAL | R09OPEN | Ø |
+| MA-09-0023 | 1505 | Vázat jej na pravidla platnosti | PARTIAL | PARTIAL | R09OPEN | Ø |
+| MA-09-0024 | 1505 | Nepřidat fiktivní výsledky | PARTIAL | PARTIAL | R09OPEN | Ø |
+| MA-09-0025 | 1506 | Jednorázově vytvořit či simulovat předsezonní turnaje | NOT IMPLEMENTED | NOT IMPLEMENTED | R09OPEN R≠ | P6/P5 |
+| MA-09-0026 | 1506 | Odvodit umístění a body | NOT IMPLEMENTED | NOT IMPLEMENTED | R09OPEN | Ø |
+| MA-09-0027 | 1506 | Připustit vstupy podle tehdejší síly bez rekurze | NOT IMPLEMENTED | NOT IMPLEMENTED | R09OPEN | Ø |
+| MA-09-0028 | 1506 | Viditelně označit předhistorii | NOT IMPLEMENTED | IMPLEMENTED | R09OPEN | Ø |
+| MA-09-0029 | 1506 | Nezapočíst přípravu jako další sportovní sezonu | NOT IMPLEMENTED | PARTIAL | R09OPEN R≠ | P6/P5 |
+| MA-09-0030 | 1507 | Přestávka se společnou výjimečnou policy zmrazení pořadí a bodů | NOT IMPLEMENTED | PARTIAL | R09OPEN | Ø |
+| MA-09-0031 | 1507 | Přejít z ní na běžný režim | NOT IMPLEMENTED | PARTIAL | R09OPEN | Ø |
+| MA-09-0032 | 1507 | Nepřidělovat všem individuální zdravotní PR | NOT IMPLEMENTED | PARTIAL | R09OPEN | Ø |
+| MA-09-0033 | 1509 | Volit variantu jen před W1 | NOT IMPLEMENTED | NOT IMPLEMENTED | R09OPEN | Ø |
+| MA-09-0034 | 1509 | Regenerovat variantu jen před W1 | NOT IMPLEMENTED | NOT IMPLEMENTED | R09OPEN | Ø |
+| MA-09-0035 | 1509 | Po startu porovnávat z předstartovního bodu přes branch · §7 | PARTIAL | PARTIAL | R09OPEN | Ø |
+| MA-09-0036 | 1509 | Začít Finals Race od nuly bez předsezonního přenosu | PARTIAL | IMPLEMENTED | R09OPEN R≠ | P6/P5 |
 | MA-09-0037 | 1509 | Přesné body variant | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0038 | 1509 | Expirace variant | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0039 | 1509 | Matematika přechodu variant | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0040 | 1511,1633,1674 | Připravit svět i bez kompletní simulace minulosti | PARTIAL | PARTIAL | S / S+G | Ø |
-| MA-09-0041 | 1511 | Zadat dřívější zranění | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0042 | 1511 | Zadat zhojení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0043 | 1511 | Zadat trvalé omezení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0044 | 1511 | Zadat vyšší riziko recidivy | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0045 | 1511 | Označit předstartovní zdravotní vstup se zdrojem | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0046 | 1511 | Nevydávat jej za odehraný zápas ani simulaci | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0047 | 1511 | Rozlišit ve statistikách historii Runu a předstartovní podklad · §21 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0041 | 1511 | Zadat dřívější zranění | PARTIAL | PARTIAL | R09HEALTH | Ø |
+| MA-09-0042 | 1511 | Zadat zhojení | PARTIAL | PARTIAL | R09HEALTH | Ø |
+| MA-09-0043 | 1511 | Zadat trvalé omezení | PARTIAL | PARTIAL | R09HEALTH | Ø |
+| MA-09-0044 | 1511 | Zadat vyšší riziko recidivy | PARTIAL | PARTIAL | R09HEALTH | Ø |
+| MA-09-0045 | 1511 | Označit předstartovní zdravotní vstup se zdrojem | IMPLEMENTED | IMPLEMENTED | R09HEALTH | Ø |
+| MA-09-0046 | 1511 | Nevydávat jej za odehraný zápas ani simulaci | IMPLEMENTED | IMPLEMENTED | R09HEALTH | Ø |
+| MA-09-0047 | 1511 | Rozlišit ve statistikách historii Runu a předstartovní podklad · §21 | PARTIAL | PARTIAL | R09HEALTH | Ø |
 
 ### 9.2 · Zpřístupnění, vstup na Tour a historie
 
@@ -90,45 +90,45 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0049 | 1517 | Vstup do světa jako junior/prospect | PARTIAL | PARTIAL | H | P9 |
 | MA-09-0050 | 1519,1527 | Historický výchozí trigger v57 při první platné přihlášce bez nutnosti přijetí → 0056 | SUPERSEDED | SUPERSEDED | 0056 | Ø |
 | MA-09-0051 | 1521,1527 | Historický výchozí trigger při definitivní platné WC do fieldu → 0056 | SUPERSEDED | SUPERSEDED | 0056 | Ø |
-| MA-09-0052 | 1521,1527 | Definitivní WC implicitně přijata bez samostatného souhlasu až do odstoupení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0053 | 1521,1527 | Předběžná nabídka nevytváří členství | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0054 | 1521,1527 | Rezerva WC nevytváří členství | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0055 | 1521,1527 | Účast na juniorském MS sama nevytváří členství | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0052 | 1521,1527 | Definitivní WC implicitně přijata bez samostatného souhlasu až do odstoupení | PARTIAL | PARTIAL | R09MEM | Ø |
+| MA-09-0053 | 1521,1527 | Předběžná nabídka nevytváří členství | PARTIAL | PARTIAL | R09MEM | Ø |
+| MA-09-0054 | 1521,1527 | Rezerva WC nevytváří členství | PARTIAL | PARTIAL | R09MEM | Ø |
+| MA-09-0055 | 1521,1527 | Účast na juniorském MS sama nevytváří členství | PARTIAL | PARTIAL | R09MEM | Ø |
 | MA-09-0056 | 1525,1527,1541,1573 | Samostatná událost turn_pro zakládá Tour Player a členství v asociaci Runu · nahrazuje 0050–0051 | PARTIAL | PARTIAL | T | Ø |
 | MA-09-0057 | 1525,1527,1541,1573 | Week přechodu volí hráčská AI | PARTIAL | PARTIAL | T | Ø |
 | MA-09-0058 | 1525,1527,1541,1573 | Přihláška do kteréhokoli turnaje asociace jen od přechodu včetně, nikdy jako trigger | PARTIAL | PARTIAL | T | Ø |
 | MA-09-0059 | 1525,1527,1541,1573 | Definitivní WC jen od přechodu včetně, nikdy jako trigger | PARTIAL | PARTIAL | T | Ø |
-| MA-09-0060 | 1527,1563 | Zachovat status při neúspěchu pod cutem | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0061 | 1527,1573 | Bez licenčního poplatku · §12.5 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0062 | 1527,1573 | Bez schválení licence | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0063 | 1527,1573 | Bez obnovování licence | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0060 | 1527,1563 | Zachovat status při neúspěchu pod cutem | IMPLEMENTED | IMPLEMENTED | R09MEM | Ø |
+| MA-09-0061 | 1527,1573 | Bez licenčního poplatku · §12.5 | IMPLEMENTED | IMPLEMENTED | R09MEM | Ø |
+| MA-09-0062 | 1527,1573 | Bez schválení licence | IMPLEMENTED | IMPLEMENTED | R09MEM | Ø |
+| MA-09-0063 | 1527,1573 | Bez obnovování licence | IMPLEMENTED | IMPLEMENTED | R09MEM | Ø |
 | MA-09-0064 | 1529 | Verzovat změnu Player Lifecycle Policy | PARTIAL | PARTIAL | T | Ø |
 | MA-09-0065 | 1529 | Zachovat starší přihlášku jako zaznamenaný trigger | PARTIAL | PARTIAL | T | Ø |
-| MA-09-0066 | 1529 | Zachovat starší WC jako zaznamenaný trigger | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0067 | 1529 | Zachovat původní week i decision slot | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0068 | 1529 | Nepřepsat dřívější snapshot | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0069 | 1529 | Nezměnit Replay staré historie | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0070 | 1529 | Nepřepsat uložené revize | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0066 | 1529 | Zachovat starší WC jako zaznamenaný trigger | NOT IMPLEMENTED | NOT IMPLEMENTED | R09MEM | Ø |
+| MA-09-0067 | 1529 | Zachovat původní week i decision slot | PARTIAL | PARTIAL | R09MEM | Ø |
+| MA-09-0068 | 1529 | Nepřepsat dřívější snapshot | PARTIAL | PARTIAL | R09MEM | Ø |
+| MA-09-0069 | 1529 | Nezměnit Replay staré historie | PARTIAL | PARTIAL | R09MEM | Ø |
+| MA-09-0070 | 1529 | Nepřepsat uložené revize | PARTIAL | PARTIAL | R09MEM | Ø |
 | MA-09-0071 | 1531 | ~ Rozhodnout při Week Transition do daného weeku | PARTIAL | PARTIAL | T | Ø |
 | MA-09-0072 | 1531 | ~ Použít jen informace ke konci předchozího weeku | PARTIAL | PARTIAL | T | Ø |
 | MA-09-0073 | 1531 | ~ Účinnost od otevření tohoto weeku | PARTIAL | PARTIAL | T | Ø |
 | MA-09-0074 | 1531 | ~ Determinismus vůči stavu a injektovanému RNG | PARTIAL | PARTIAL | T | Ø |
-| MA-09-0075 | 1533,1559 | ~ Vstoupit s nulou bodů | NOT YET AUDITED | NOT YET AUDITED | T≠ | Ø |
+| MA-09-0075 | 1533,1559 | ~ Vstoupit s nulou bodů | PARTIAL | PARTIAL | R09PRO T≠ | Ø |
 | MA-09-0076 | 1533,1559 | ~ Nezařadit zpětně do vydaného Official snapshotu | PARTIAL | PARTIAL | T | Ø |
-| MA-09-0077 | 1533,1559 | ~ Do dalšího snapshotu zobrazit NR | NOT YET AUDITED | NOT YET AUDITED | T≠ | Ø |
+| MA-09-0077 | 1533,1559 | ~ Do dalšího snapshotu zobrazit NR | PARTIAL | PARTIAL | R09PRO T≠ | Ø |
 | MA-09-0078 | 1533,1559 | ~ Zařadit do dalšího i bez hry a s nulou bodů | PARTIAL | PARTIAL | T | Ø |
 | MA-09-0079 | 1535 | ~ Zveřejnit World Event v účinném weeku | PARTIAL | PARTIAL | T | Ø |
-| MA-09-0080 | 1535 | ~ Viewer předem nezná plánovaný week · §23.3 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0081 | 1535 | ~ Ostatní AI předem neznají přechod | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0082 | 1537,1545,1567 | Automaticky generovaný prospect má přejít prakticky vždy, bez záruky | NOT YET AUDITED | NOT YET AUDITED | T≠ | Ø |
-| MA-09-0083 | 1537 | Po vstupu volí turnaje běžná AI | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0084 | 1537 | Nevynucovat první přihlášku | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0085 | 1539 | Ručního hráče dále řídí vlastní AI | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0086 | 1539 | U ručního neprofesionála určí přechod AI | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0087 | 1539 | Zachovat vstupní stav a historii | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0088 | 1539 | Admin přebírá jen výslovně přes zásahy · §17.6.1 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0089 | 1541 | Bez samostatného přechodu na plný úvazek | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0090 | 1541 | Intenzitu vyjadřuje frekvence přihlášek AI | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0080 | 1535 | ~ Viewer předem nezná plánovaný week · §23.3 | PARTIAL | PARTIAL | R09PRO | Ø |
+| MA-09-0081 | 1535 | ~ Ostatní AI předem neznají přechod | PARTIAL | PARTIAL | R09PRO | Ø |
+| MA-09-0082 | 1537,1545,1567 | Automaticky generovaný prospect má přejít prakticky vždy, bez záruky | PARTIAL | PARTIAL | R09PRO T≠ | Ø |
+| MA-09-0083 | 1537 | Po vstupu volí turnaje běžná AI | PARTIAL | PARTIAL | R09PRO | Ø |
+| MA-09-0084 | 1537 | Nevynucovat první přihlášku | IMPLEMENTED | IMPLEMENTED | R09PRO | Ø |
+| MA-09-0085 | 1539 | Ručního hráče dále řídí vlastní AI | PARTIAL | PARTIAL | R09PRO | Ø |
+| MA-09-0086 | 1539 | U ručního neprofesionála určí přechod AI | PARTIAL | PARTIAL | R09PRO | Ø |
+| MA-09-0087 | 1539 | Zachovat vstupní stav a historii | PARTIAL | PARTIAL | R09PRO | Ø |
+| MA-09-0088 | 1539 | Admin přebírá jen výslovně přes zásahy · §17.6.1 | PARTIAL | PARTIAL | R09PRO | Ø |
+| MA-09-0089 | 1541 | Bez samostatného přechodu na plný úvazek | IMPLEMENTED | IMPLEMENTED | R09PRO | Ø |
+| MA-09-0090 | 1541 | Intenzitu vyjadřuje frekvence přihlášek AI | PARTIAL | PARTIAL | R09PRO | Ø |
 | MA-09-0091 | 1543 | Aplikovat v87 také na referenční FAX | PARTIAL | PARTIAL | T | P6/P5 |
 | MA-09-0092 | 1543 | Uložená přihláška nedělá profesionála | IMPLEMENTED | IMPLEMENTED | T | Ø |
 | MA-09-0093 | 1543 | Uložená WC nedělá profesionála | IMPLEMENTED | IMPLEMENTED | T | Ø |
@@ -138,13 +138,13 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0097 | 1543 | Odmítnout totéž u Unranked | IMPLEMENTED | IMPLEMENTED | T | Ø |
 | MA-09-0098 | 1543 | Nový Admin Run má výchozí v87 | PARTIAL | PARTIAL | T / T+G | P6/P5 |
 | MA-09-0099 | 1543 | Dřívější pravidlo je výslovně volitelné | PARTIAL | PARTIAL | T | P6/P5 |
-| MA-09-0100 | 1543 | Neměnit existující Runy | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0100 | 1543 | Neměnit existující Runy | PARTIAL | PARTIAL | R09PRO | Ø |
 | MA-09-0101 | 1545,1547,1567 | Nevynucovat přechod věkem | IMPLEMENTED | IMPLEMENTED | T | Ø |
 | MA-09-0102 | 1545,1547,1567 | Nevynucovat přechod délkou odkladu | IMPLEMENTED | IMPLEMENTED | T | Ø |
 | MA-09-0103 | 1545,1547,1567 | Připustit výjimečný konec bez profesionalizace | PARTIAL | PARTIAL | T | Ø |
 | MA-09-0104 | 1545,1547,1567 | Evidovat výjimku v historii | PARTIAL | PARTIAL | T | Ø |
-| MA-09-0105 | 1545,1547,1567 | Evidovat ji v auditu | NOT YET AUDITED | NOT YET AUDITED | T≠ | Ø |
-| MA-09-0106 | 1545,1547,1567 | Zobrazit ji jako výjimku bez chyby a bez zamlčení | NOT YET AUDITED | NOT YET AUDITED | T≠ | Ø |
+| MA-09-0105 | 1545,1547,1567 | Evidovat ji v auditu | PARTIAL | PARTIAL | R09PRO T≠ | Ø |
+| MA-09-0106 | 1545,1547,1567 | Zobrazit ji jako výjimku bez chyby a bez zamlčení | PARTIAL | PARTIAL | R09PRO T≠ | Ø |
 | MA-09-0107 | 1547,1565,1569 | Umožnit přechod v libovolném weeku od 15. narozenin bez dalšího minima | INCORRECT | INCORRECT | T | Ø |
 | MA-09-0108 | 1547,1565,1569 | Žádné pevné maximum prvního vstupu, ani 25 let | IMPLEMENTED | IMPLEMENTED | T | Ø |
 | MA-09-0109 | 1547,1549,1571 | Rozhodovat týdenní šancí s kumulativním tlakem | PARTIAL | PARTIAL | T | Ø |
@@ -160,20 +160,20 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0119 | 1551 | Doložit tehdejší model bez dnešních defaultů | PARTIAL | PARTIAL | T | Ø |
 | MA-09-0120 | 1553 | ~ Odhad vlastních skupin atributů | IMPLEMENTED | IMPLEMENTED | T | Ø |
 | MA-09-0121 | 1553 | ~ Odhad jednotlivých atributů | IMPLEMENTED | IMPLEMENTED | T | Ø |
-| MA-09-0122 | 1553 | ~ Relativní srovnání přesnější než celková úroveň | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0122 | 1553 | ~ Relativní srovnání přesnější než celková úroveň | NOT IMPLEMENTED | NOT IMPLEMENTED | R09PRO | Ø |
 | MA-09-0123 | 1553 | ~ Vliv sebereflexe | IMPLEMENTED | IMPLEMENTED | T | Ø |
 | MA-09-0124 | 1553 | ~ Vliv sebevědomí | IMPLEMENTED | IMPLEMENTED | T | Ø |
 | MA-09-0125 | 1553 | ~ Vliv nejsilnější stránky | IMPLEMENTED | IMPLEMENTED | T | Ø |
 | MA-09-0126 | 1553 | ~ Vliv druhu atributu | IMPLEMENTED | IMPLEMENTED | T | Ø |
-| MA-09-0127 | 1553 | ~ Vliv dostupného zázemí | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0127 | 1553 | ~ Vliv dostupného zázemí | NOT IMPLEMENTED | NOT IMPLEMENTED | R09PRO | Ø |
 | MA-09-0128 | 1553 | ~ Porovnání s pevnou hranicí v zaznamenané policy | IMPLEMENTED | IMPLEMENTED | T | Ø |
 | MA-09-0129 | 1553 | ~ Zohlednění povahy | PARTIAL | PARTIAL | T | Ø |
 | MA-09-0130 | 1553 | ~ Neznámý Financial Level bez účinku · §19.2 | IMPLEMENTED | IMPLEMENTED | T | Ø |
 | MA-09-0131 | 1553 | Číselná hranice | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0132 | 1553 | Rozptyl chyb | UNDECIDED | UNDECIDED | M | Ø |
-| MA-09-0133 | 1555 | ~ Výchozí kalibrační cíl mediánu asi 17,5–19 let | NOT YET AUDITED | NOT YET AUDITED | M≠ | P9 |
-| MA-09-0134 | 1555 | ~ Většina do 19. narozenin | NOT YET AUDITED | NOT YET AUDITED | M≠ | P9 |
-| MA-09-0135 | 1555 | ~ Téměř všichni do 22. narozenin | NOT YET AUDITED | NOT YET AUDITED | M≠ | P9 |
+| MA-09-0133 | 1555 | ~ Výchozí kalibrační cíl mediánu asi 17,5–19 let | PARTIAL | PARTIAL | R09PRO M≠ | P9 |
+| MA-09-0134 | 1555 | ~ Většina do 19. narozenin | PARTIAL | PARTIAL | R09PRO M≠ | P9 |
+| MA-09-0135 | 1555 | ~ Téměř všichni do 22. narozenin | PARTIAL | PARTIAL | R09PRO M≠ | P9 |
 | MA-09-0136 | 1555 | Konkrétní roční základy a převod | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0137 | 1557,1573 | Přesné váhy faktorů | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0138 | 1557,1573 | Další proměnné modelu | UNDECIDED | UNDECIDED | M | Ø |
@@ -182,24 +182,24 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0141 | 1557,1573 | Okamžik případného přechodu | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0142 | 1557,1573 | Pre-alpha zásah do turn_pro generovaného hráče | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0143 | 1557,1573 | Totéž pro ručně vytvořeného hráče | UNDECIDED | UNDECIDED | M | Ø |
-| MA-09-0144 | 1561 | Dokončený Ranked výsledek jako autoritativní vstup dalšího výpočtu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0145 | 1561 | Body a pozici materializovat až v dalším Official snapshotu bez mezikroku | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0146 | 1563 | Starší Tournament Ranking Snapshot znamená pro nováčka NR | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0147 | 1563 | NR pod každým klasifikovaným | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0148 | 1563 | Více NR podle dřívějšího entry decision slotu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0149 | 1563 | Stejný slot rozhodne uložený reprodukovatelný turnajový token | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0150 | 1563 | Vyloučit vliv technického pořadí | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0151 | 1565 | Připustit současný juniorský věk a status Tour Player | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0144 | 1561 | Dokončený Ranked výsledek jako autoritativní vstup dalšího výpočtu | IMPLEMENTED | IMPLEMENTED | R09RANK | Ø |
+| MA-09-0145 | 1561 | Body a pozici materializovat až v dalším Official snapshotu bez mezikroku | PARTIAL | PARTIAL | R09RANK | Ø |
+| MA-09-0146 | 1563 | Starší Tournament Ranking Snapshot znamená pro nováčka NR | PARTIAL | PARTIAL | R09RANK | Ø |
+| MA-09-0147 | 1563 | NR pod každým klasifikovaným | IMPLEMENTED | IMPLEMENTED | R09RANK | Ø |
+| MA-09-0148 | 1563 | Více NR podle dřívějšího entry decision slotu | IMPLEMENTED | IMPLEMENTED | R09RANK | Ø |
+| MA-09-0149 | 1563 | Stejný slot rozhodne uložený reprodukovatelný turnajový token | PARTIAL | PARTIAL | R09RANK | Ø |
+| MA-09-0150 | 1563 | Vyloučit vliv technického pořadí | IMPLEMENTED | IMPLEMENTED | R09RANK | Ø |
+| MA-09-0151 | 1565 | Připustit současný juniorský věk a status Tour Player | IMPLEMENTED | IMPLEMENTED | R09RANK | Ø |
 | MA-09-0152 | 1567 | Závažné zdravotní následky mohou ukončit kariéru automatického prospecta před vstupem | INCORRECT | INCORRECT | T | Ø |
-| MA-09-0153 | 1567 | Nevytvořit proto falešnou přihlášku | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0154 | 1567 | Nevytvořit falešnou WC | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0155 | 1567 | Nevytvořit falešný vstup | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0156 | 1567 | Uchovat profil a identitu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0157 | 1567 | Uchovat zdravotní historii | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0158 | 1567 | Uchovat kariérní historii | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0153 | 1567 | Nevytvořit proto falešnou přihlášku | PARTIAL | PARTIAL | R09EXC | Ø |
+| MA-09-0154 | 1567 | Nevytvořit falešnou WC | PARTIAL | PARTIAL | R09EXC | Ø |
+| MA-09-0155 | 1567 | Nevytvořit falešný vstup | PARTIAL | PARTIAL | R09EXC | Ø |
+| MA-09-0156 | 1567 | Uchovat profil a identitu | PARTIAL | PARTIAL | R09EXC | Ø |
+| MA-09-0157 | 1567 | Uchovat zdravotní historii | PARTIAL | PARTIAL | R09EXC | Ø |
+| MA-09-0158 | 1567 | Uchovat kariérní historii | PARTIAL | PARTIAL | R09EXC | Ø |
 | MA-09-0159 | 1567 | Četnost zdravotní výjimky | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0160 | 1567 | Zdravotní prahy | UNDECIDED | UNDECIDED | M | Ø |
-| MA-09-0161 | 1567 | Ruční hráč smí mít jiný stav nebo historii | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0161 | 1567 | Ruční hráč smí mít jiný stav nebo historii | PARTIAL | PARTIAL | R09EXC | Ø |
 | MA-09-0162 | 1571 | ~ Vliv ambicí | PARTIAL | PARTIAL | T | Ø |
 | MA-09-0163 | 1571 | ~ Vliv očekávané šance na přidělení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
 | MA-09-0164 | 1573 | Přesný vzorec AI | UNDECIDED | UNDECIDED | M | Ø |
@@ -752,3 +752,20 @@ Vlastní návrhy mimo rozhodnutí i počty. Nemění váhy, velikosti ročníků
 | PROPOSAL-09-005 | V budoucím schváleném měření D06 sledovat po sezonách počty a původ kohort, velikost uložené historie, pracovní paměť a náklady obnovy. Pomůže oddělit úbytek hráčů od nákladů ukládání. | Diagnostika může sama změnit čas a paměť. Nutné srovnání na stejném prostředí dle D08. | Které součty lze získat z existujících důkazů bez dalšího průchodu celou historií? |
 
 **Další průchod.** Nejdříve ověřit G a V na společné uložené hranici, poté K2 přes Admin, varianty R a historické rozhodnutí AI. Ostatní neuzavřené testy vymezují řádky NOT YET AUDITED a omezení u důkazů. Podrobné měření na desítkách sezon ani změny produkce nebyly součástí tohoto průchodu.
+
+
+## §9.1–2 residual · opening ranking, prestart health, Turn Pro a NR
+
+**R09OPEN (0007–0036):** prior N references exact internal C 1040 population/two seasons, not proof ≥1000 **non-retired 15th birthday before** W1; P 0007, generic count configurable, not enforced FAX eligibility gate. §31 D06 25-year gate remains measured only partially. [Stock InitialWorld](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/initial_world.py#L168-L196) B/C initial ranking uses exact world-backed player IDs/tokens and single policy; rejects calendar initialization in this legacy function. [InitialOfficialRankingPublication](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/initial_official_ranking_publication.py#L39-L95) exactly one W1 candidate, fingerprint and scope, stored publication. P 0021–24 zero baseline/separate ranking source, not approved explicit imported non-zero history variant, no false tournament results in zero baseline. C distinct [FAX opening history](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/fax_opening_history.py#L347-L407) prestart dated publications, provenance explicitly zero baseline, no played result, rank tie-break prior position. [C native opening root](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/fax_native_opening_root.py#L35-L88) carry YW31 ranks and zero points with Saved stable tokens, empty Race results and season_index0 W1; I C 0028/36 for explicit prehistory and empty initial Race, P C 0029–32 for a separate preparation with no extra played season and zero carry, not a fully configurable shared non-zero points freeze/unfreeze mechanism. B no equivalent reviewed native opening source in this path, N 0028–32, P 0036 general race target-season separation §26. Both N 0019/25–27/33–34 three comparable selectable variants, actual pre-season played tournaments with strength-based entry and derived points, switch/regenerate three modes before W1. C prestart proposal is separate reviewed entry/notice history not a played preseason tournament. P 0035 exact historical Saved Fork/Restore can support manual alternative (§7), not explicit variant comparison workflow. No alternative canon chosen. Recommendation: pair the same population/tokens across three small test variants once source implementations exist; distinguish rankings imported carry vs simulated match facts, preserve provenance and expiry. D06 final reference constraints remain separate.
+
+**R09HEALTH (0041–47):** [B/C PlayerHealthRecord](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/health.py#L29-L95) explicit started_before_run with no onset date, Recovered typed, permanent consequence and recurrence source ID, provenance. [AdminHealthEditRequest](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/admin_health_edit.py#L68-L105) records/consequences/audit; [validation L284–292](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/admin_health_edit.py#L284-L292) pre_start_input requires opening W1 and marked pre-Run fact, preview/commit separate (§11 H previous read). P 0041–44 preinjury/healing/consequence supported narrow input, recurrence chain ≠ calibrated explicit higher recurrence risk, no evidence of complete native Managed editable history. I 0045–46 separate before_run provenance and non-match fact (not fictitious match), P 0047 separation in source but no comprehensive career/stat view of prehistory vs Run. No rerun.
+
+**R09MEM (0052–70):** §15 canonical freeze/withdrawal and R15EDIT, §12 association source. [B/C advance_calendar_lifecycle](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/calendar_lifecycle.py#L190-L260) explicit v87 rejects pre-Tour submission and once entry stored carries it forward until retirement; legacy first uses application decision position and token, no new fee/license gate. I 0060–63 for unsuccessful cut not undoing professional status and absence of required fee/license/renewal in lifecycle path. P 0052–55: narrow definitive WC treated as field membership without accept workflow; no offer/reserve gives automatic v87 Tour status, junior WC participation path not implemented, independent sport rule unchanged. [Career source](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_tour_player_career.py#L53-L82) preserves old first valid application but no exact historic WC trigger in the old path (N 0066, no relabel as v87 trigger). P 0067–70 application slot/read provenance and immutable saved branch/replay versions exist, no cross-version historical WC preservation witness. No old W/O result reinterpretation.
+
+**R09PRO (0075–0135):** [professional_ranking_players](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/calendar_tour.py#L1026-L1075) roster from earlier Tour entry even without application and only confirmed prior results, no extra points source. P 0075/77 zero and NR prior to next publication via roster scope, not full UI historical display. [Career _turn_pro](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_tour_player_career.py#L53-L82) gates decision by as_of, [turn_pro_candidates_for](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/turn_pro_model.py#L550-L648) reads prospect's own attributes/traits and previous public home opportunity, not precomputed future entry; P 0080/81 for no scheduled knowledge in model/public query but not all Viewer/AI routes. [default model](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/turn_pro_model.py#L101-L185) annual rates .05–.95, self-perception/ambition/professionalism/home multipliers and real W. [decision](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/turn_pro_model.py#L212-L273) keyed random draw compares finite probability, never forces entry/application. I 0084/89 no forced first entry or second full-time status. P 0082/83 and 0085–88/90: default AI rules and common lifecycle sufficient for prospective professional status, actual manual non-pro profile end-to-end/overrides and intensity from AI entries incomplete §17. P 0100 frozen older policy and old provenance, no full historical policy change Replay witness. [player_turn_pro_history/public fields](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/calendar_tour.py#L942-L999) explicit rare retired_without_turn_pro and explanation, P 0105/06 event payload/read but no all Audit/UI witness. [Perception](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/turn_pro_perception.py#L140-L216) estimate own 57 attributes/level, groups and confidence; v2 intentionally no relative opponent-strength estimate, not proof comparative perception more accurate (N 0122). Financial Level non-None rejected, home opportunity separate from actual funding/support (N 0127). P 0133–35 model provisional age hazard exists, no measured median 17.5–19/most by19/nearly all22. No new calibration or approved parameter.
+
+**R09RANK (0144–0151):** B/C native calculate_tour_ranking reads confirmed prior-week results and computes snapshot only, I 0144, P 0145–46 correct source/eligibility statically, no full result+publication+UI witness. [B entry_field](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/tournaments/entry_field.py#L634-L663) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/entry_field.py#L636-L660) ranks present class ahead of NR, ordered decision slot then unique stored token, no technical order for this kernel (I 0147/48/50). [B manual admission](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/calendar_tour_service.py#L1870-L1884) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_tour_service.py#L1908-L1931) token hash uses Run/Branch/player **not Edition**. C [auto plan](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/automatic_entry_plan.py#L250-L270) persists player.tie_break_token in each validation and submission; P 0149 stable token stored for each Edition, same player tie order across editions with same decision slot. M1563 specifies stored reproducible token for turnament, not unambiguously independent randomization per Edition; no fabricated rule or corruption finding. Suggest explicitly decide whether independent tie-breaking per tournament is desired when calibrating, if yes domain-separate by Edition; until then preserve exact recorded tokens. I 0151 lifecycle decision accepts age≥15 and independent professional entry, no mutually exclusive junior age state.
+
+**R09EXC (0153–0161):** §12 T12-1 native lifecycle retirement threshold-only rejects voluntary retirement below age, separate no-turn-pro exception. Positive no fake tour event on automatic never-pro retirement and same player/birth/source fields across transition, preserved health/career sources partial (§11 H, §21 projection finding), P 0153–58 and 0161; lack severe-health-driven early end remains actual missing path not evidence of false career creation. User-specific manual seeded different initial stage/override exists in stock prep, full canonical history/health input independent at any stage not proved. Prior G C lack automatic prepared future-player source is *specific native opening profile/root*, §5 T05-1/2 typed cohort planner actual generation not ordinary native scheduler production. Do not equate available planner with its materialization in that root. 
+
+74 B/C formerly U assessed, verified unchanged; §9 next 0163 onwards, prioritize actual intake/generator and current Admin.

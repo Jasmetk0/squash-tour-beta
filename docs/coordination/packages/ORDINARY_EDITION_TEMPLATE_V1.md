@@ -4,6 +4,33 @@
 approval, runtime activation, source ingestion, merge or Saved schema changes.
 This is one integration experiment, not a fourth independent sporting engine.
 
+## Consolidated follow-up on 799fcc936f
+
+One proposed integration unit against the pinned buuk below. #2398 is already
+an ancestor. The award review and timing files were copied from independent
+siblings into 799fcc936f and verified byte-for-byte before this follow-up.
+Do not also replay #2398, #2400, the award review or the timing branch. If a
+source lands independently, first compare the resulting tree and port only
+the missing delta. #2397 remains separate review tooling. Agree the next
+native base with the coordinator before adapting a runtime consumer.
+
+Use `project_scheduled_ordinary_edition` to check a real round plan supplied
+by the schedule owner. Revalidate chronology, derive the first week from Q
+(or Main without Q), bind every slot via KnockoutRunSchedule.fingerprint,
+verify the supplied event ID and use the schedule's own capacity and horizon
+checks. Calendar extension leaves source positions and fingerprints frozen.
+A schedule cannot span two sporting seasons in this contract. Entries can
+open in the preceding season. The lower-level projection still accepts a
+witness for proposal work only. Neither call authenticates a package, source
+lookup, publication, approval or Saved history. Recompute from trusted inputs
+at use time, never trust a deserialized projection as an authority.
+
+The seed preview now requires the declared ordered tuple before computing
+its field identity and placements. Entry timing uses the Run clock's inverse
+position function. The 137 original cases are retained with 3 new rank-order
+and 18 round-plan cases (158 expected). See the consolidated Draft for
+exact-head CI evidence. The following sections describe the original snapshot.
+
 ## Exact source inputs
 
 All three source trees share `buuk@fa4cd02dc5227768f75b3d12d3501a40ded30a68`.

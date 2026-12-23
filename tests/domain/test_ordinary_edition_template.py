@@ -12,10 +12,13 @@ from beta_engine.domain.tournaments.entry_timing_template import (
 from beta_engine.domain.tournaments.knockout_award_template import (
     KnockoutAwardEditionRef, KnockoutAwardTemplate, StageAward,
 )
+from beta_engine.domain.tournaments.knockout_run_schedule import (
+    KnockoutRoundPosition, KnockoutRunSchedule,
+)
 from beta_engine.domain.tournaments.ordinary_edition_template import (
     EditionScheduleWitness, OrdinaryEditionTemplateBinding,
     OrdinaryEditionTemplateComponents, OrdinaryEditionTemplateProjection,
-    project_ordinary_edition_template,
+    ScheduledEditionInput, project_ordinary_edition_template, project_scheduled_ordinary_edition,
 )
 from beta_engine.domain.tournaments.ordinary_knockout_template import (
     KnockoutTemplateEditionRef, OrdinaryKnockoutTemplate,
@@ -142,15 +145,19 @@ def test_joint_projection_resolves_exact_geometry_points_and_schedule(shape, clo
     p = project(parts, schedule)
     fmt, award, timing = p.format_projection, p.award_projection, p.timing_projection
     assert p.component_blockers == ()
+    assert_geometry_awards(fmt, award, shape)
+    assert timing.initial_timing is not None
+    assert timing.initial_timing.main_open.season_index == 0
+    assert timing.nominal_ordinals.draw == schedule.first_play.ordinal-1
+    assert p.sporting_execution_ready is False
+
+
+def assert_geometry_awards(fmt, award, shape):
     assert fmt.main_physical_capacity == shape[-2]
     assert fmt.qualification_physical_capacities == (shape[-1],)*shape[3]
     assert award.qualification_physical_capacities == fmt.qualification_physical_capacities
     assert award.edition.format_fingerprint == fmt.template.fingerprint
     assert award.canonical_point_distribution is not None
-    assert timing.initial_timing is not None
-    assert timing.initial_timing.main_open.season_index == 0
-    assert timing.nominal_ordinals.draw == schedule.first_play.ordinal-1
-    assert p.sporting_execution_ready is False
 
 
 def test_identical_binding_replays_the_same_pure_projection():
@@ -262,3 +269,97 @@ def test_different_physical_q_sections_fail_closed():
     fmt = format_template(qualification_sections=(3,5,4,4))
     with pytest.raises(ValueError, match="AWARD_FORMAT_MISMATCH"):
         project(components(format_template=fmt))
+
+
+def round_source(clock=None, *, q=2, main=5, last_slot=5):
+    clock = clock or RunCalendar.earth_default(start_year=2090, season_count=2)
+
+    def at(week, slot):
+        position = RunWeekPosition(calendar=clock, season_index=1, week=week)
+        return KnockoutRoundPosition(week=position, slot=slot)
+
+    return ScheduledEditionInput(
+        edition_id="synthetic:round-plan",
+        schedule=KnockoutRunSchedule(
+            calendar=clock,
+            qualification=tuple(at(2, n) for n in range(1, q + 1)),
+            main=tuple(at(3, n) for n in range(1, main)) + (at(3, last_slot),),
+        ),
+    )
+
+
+def scheduled(source, *, parts=None, selected=None, runtime=None):
+    parts = parts or components()
+    return project_scheduled_ordinary_edition(
+        source=source, components=parts,
+        binding=selected or binding(parts, source.witness),
+        runtime_calendar=runtime or source.schedule.calendar,
+    )
+
+
+@pytest.mark.parametrize("clock", [
+    RunCalendar.earth_default(start_year=2090, season_count=2),
+    RunCalendar.fax_default(start_year=2090, season_count=2),
+], ids=["W52", "W61"])
+@pytest.mark.parametrize(("shape", "q", "main"), [
+    (SHAPES[0], 2, 5), (SHAPES[1], 3, 5), (SHAPES[2], 3, 7), (SHAPES[3], 0, 5),
+], ids=["28", "32-padded", "128-q192", "32-no-q"])
+def test_schedule_owner_anchors_first_round_and_retains_frozen_clock(clock, shape, q, main):
+    source = round_source(clock, q=q, main=main, last_slot=main)
+    parts = components(shape)
+    before = source.model_dump_json()
+    initial = scheduled(source, parts=parts)
+    restored = ScheduledEditionInput.model_validate_json(before)
+    extended = scheduled(restored, parts=parts, selected=initial.binding, runtime=clock.extend_to(27))
+    assert initial.binding.schedule.schedule_fingerprint == source.schedule.fingerprint
+    assert initial.binding.schedule.first_play.week == (2 if q else 3)
+    assert initial.timing_projection.initial_timing.main_open.season_index == 0
+    assert initial.fingerprint == extended.fingerprint
+    assert source.model_dump_json() == before
+    assert extended.sporting_execution_ready is False
+
+
+@pytest.mark.parametrize(("source", "error"), [
+    (round_source(main=4), "every physical Main round"),
+    (round_source(q=1), "every physical Qualification round"),
+    (round_source(q=0), "every physical Qualification round"),
+])
+def test_self_consistent_schedule_digest_cannot_hide_missing_rounds(source, error):
+    with pytest.raises(ValueError, match=error):
+        scheduled(source)
+
+
+def test_no_q_template_rejects_an_extra_qualifying_round():
+    with pytest.raises(ValueError, match="Qualification rounds require"):
+        scheduled(round_source(q=1), parts=components(SHAPES[3]))
+
+
+def test_late_slot_and_foreign_event_are_bound_even_with_identical_first_play():
+    source = round_source()
+    selected = binding(components(), source.witness)
+    other = source.model_copy(update={"edition_id": "synthetic:other"})
+    later = round_source(last_slot=6)
+    assert later.witness.first_play == source.witness.first_play
+    assert later.schedule.fingerprint != source.schedule.fingerprint
+    for changed in (other, later):
+        with pytest.raises(ValueError, match="EDITION_SCHEDULE_WITNESS_MISMATCH"):
+            scheduled(changed, selected=selected)
+
+
+def test_schedule_rechecks_chronology_after_unvalidated_copy():
+    source = round_source()
+    plan = source.schedule
+    bad = plan.model_copy(update={"main": plan.main[::-1]})
+    with pytest.raises(ValueError, match="strictly chronological"):
+        scheduled(source.model_copy(update={"schedule": bad}), selected=binding(components(), source.witness))
+
+
+@pytest.mark.parametrize("runtime", [
+    RunCalendar.earth_default(start_year=2091, season_count=3),
+    RunCalendar.fax_default(start_year=2090, season_count=3),
+    RunCalendar.earth_default(start_year=2090, season_count=1),
+    RunCalendar(52, 2, 2090, 3),
+])
+def test_shifted_or_shrunk_runtime_cannot_reinterpret_bound_rounds(runtime):
+    with pytest.raises(ValueError, match="only extend"):
+        scheduled(round_source(), runtime=runtime)

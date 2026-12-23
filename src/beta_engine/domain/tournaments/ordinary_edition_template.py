@@ -9,6 +9,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
@@ -20,6 +21,7 @@ from beta_engine.domain.tournaments.knockout_award_template import (
     KnockoutAwardEditionRef, KnockoutAwardFormatShape, KnockoutAwardProjection,
     KnockoutAwardTemplate, project_knockout_award_template,
 )
+from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
 from beta_engine.domain.tournaments.ordinary_knockout_template import (
     KnockoutTemplateEditionRef, KnockoutTemplateProjection, OrdinaryKnockoutTemplate,
     project_ordinary_knockout_template,
@@ -32,6 +34,22 @@ class EditionScheduleWitness(FrozenInput):
     edition_id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$")
     schedule_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     first_play: RunWeekPosition
+
+
+class ScheduledEditionInput(FrozenInput):
+    """External event-to-plan lookup supplied by the existing schedule owner."""
+
+    edition_id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$")
+    schedule: KnockoutRunSchedule
+
+    @property
+    def witness(self) -> EditionScheduleWitness:
+        first = (self.schedule.qualification or self.schedule.main)[0]
+        return EditionScheduleWitness(
+            edition_id=self.edition_id,
+            schedule_fingerprint=self.schedule.fingerprint,
+            first_play=first.week,
+        )
 
 
 class OrdinaryEditionTemplateBinding(FrozenInput):
@@ -144,3 +162,27 @@ def project_ordinary_edition_template(
         binding=binding, format_projection=geometry,
         award_projection=awards, timing_projection=timing,
     )
+
+
+def project_scheduled_ordinary_edition(
+    *, binding: OrdinaryEditionTemplateBinding,
+    components: OrdinaryEditionTemplateComponents,
+    source: ScheduledEditionInput,
+    runtime_calendar: RunCalendar,
+) -> OrdinaryEditionTemplateProjection:
+    """Check a selected edition against its Run round plan, without adoption.
+
+    The caller owns the edition-to-plan lookup. The schedule has no edition ID.
+    Only the runtime horizon may grow. Keep the original clock in all hashes.
+    """
+    checked = ScheduledEditionInput.model_validate_json(source.model_dump_json())
+    checked.schedule.validate_runtime_calendar(runtime_calendar)
+    projection = project_ordinary_edition_template(
+        binding=binding, components=components, schedule=checked.witness,
+    )
+    geometry = projection.format_projection
+    checked.schedule.validate_capacities(
+        main_capacity=geometry.main_physical_capacity,
+        qualification_capacities=geometry.qualification_physical_capacities,
+    )
+    return projection

@@ -458,3 +458,10 @@ def test_seed_plan_binds_edition_and_exact_rank_order():
     assert {p.player_id for p in a.placements}.isdisjoint({p.player_id for p in c.placements})
     with pytest.raises(ValueError, match="TEMPLATE_REVISION_MISMATCH"):
         make_seed_plan(template, edition=edition_ref(make_template(revision=2)))
+
+
+@pytest.mark.parametrize("container", [list, set, dict.fromkeys], ids=["list", "set", "dict"])
+def test_seed_plan_requires_a_frozen_rank_order(container):
+    players = container(f"P{i}" for i in range(16))
+    with pytest.raises(ValueError, match="Q_SEED_ORDERED_TUPLE_REQUIRED"):
+        make_seed_plan(make_template(), players=players)

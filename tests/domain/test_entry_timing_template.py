@@ -65,6 +65,28 @@ def project(t=None, first_play=None, *, edition=None, **changes):
     return project_entry_timing_template(**values)
 
 
+def assert_window_ordinals(p, resolved, anchor):
+    assert p.nominal_ordinals.announcement == anchor-8
+    assert p.nominal_ordinals.main_open == anchor-7
+    assert p.nominal_ordinals.main_close == anchor-6
+    assert p.nominal_ordinals.qualification_open == anchor-5
+    assert p.nominal_ordinals.qualification_close == anchor-5
+    assert p.nominal_ordinals.final_commitment == anchor-3
+    assert p.nominal_ordinals.draw == anchor-1
+    assert resolved["default_ranking_completed_week"].ordinal == anchor-7
+    assert resolved["ranking_publication_week"].ordinal == anchor-6
+
+
+def assert_entry_windows(clock, resolved, anchor):
+    def at(ordinal):
+        return position(clock,ordinal//clock.weeks_per_year,ordinal%clock.weeks_per_year+1)
+    assert entry_window_at(resolved,at(anchor-8)) == "not_open"
+    assert entry_window_at(resolved,at(anchor-7)) == "main"
+    assert entry_window_at(resolved,at(anchor-6)) == "main"
+    assert entry_window_at(resolved,at(anchor-5)) == "qualification"
+    assert entry_window_at(resolved,at(anchor-4)) == "all_entries_closed"
+
+
 @pytest.mark.parametrize("clock", [
     RunCalendar.earth_default(start_year=2090, season_count=2),
     RunCalendar.fax_default(start_year=2090, season_count=2),
@@ -77,22 +99,8 @@ def test_relative_timing_through_actual_week_resolver(clock, season, week):
     assert p.ranking_publication_week is not None
     anchor = p.first_play.ordinal
     resolved = resolve_entry_timing(p.initial_timing,p.first_play)
-    assert p.nominal_ordinals.announcement == anchor-8
-    assert p.nominal_ordinals.main_open == anchor-7
-    assert p.nominal_ordinals.main_close == anchor-6
-    assert p.nominal_ordinals.qualification_open == anchor-5
-    assert p.nominal_ordinals.qualification_close == anchor-5
-    assert p.nominal_ordinals.final_commitment == anchor-3
-    assert p.nominal_ordinals.draw == anchor-1
-    assert resolved["default_ranking_completed_week"].ordinal == anchor-7
-    assert resolved["ranking_publication_week"].ordinal == anchor-6
-    def at(ordinal):
-        return position(clock,ordinal//clock.weeks_per_year,ordinal%clock.weeks_per_year+1)
-    assert entry_window_at(resolved,at(anchor-8)) == "not_open"
-    assert entry_window_at(resolved,at(anchor-7)) == "main"
-    assert entry_window_at(resolved,at(anchor-6)) == "main"
-    assert entry_window_at(resolved,at(anchor-5)) == "qualification"
-    assert entry_window_at(resolved,at(anchor-4)) == "all_entries_closed"
+    assert_window_ordinals(p, resolved, anchor)
+    assert_entry_windows(clock, resolved, anchor)
     if season == 1:
         assert resolved["main_open"].season_index == 0
     assert p.sporting_execution_ready is False
@@ -217,6 +225,27 @@ def check(p,a,**scope):
     )
 
 
+def assert_repaired_field(repaired, initial):
+    assert repaired.direct_main_player_ids==("A","B","C")
+    assert repaired.qualification_player_ids==("E","F")
+    assert repaired.below_qualification_cut_player_ids==("G",)
+    assert repaired.base_field_fingerprint==initial.fingerprint
+
+
+def field_applications(p, resolved):
+    def app(pid,key):
+        current=resolved[key]
+        return TournamentEntryApplication(
+            application_id=f"synthetic-app-{pid}",run_id="run",branch_id="branch",
+            event_id=p.edition.edition_id,player_id=pid,
+            entry_window=entry_window_at(resolved,current), decision_slot_ordinal=current.ordinal+1,
+            nr_tie_break_token=f"synthetic-entry-{pid}",eligible=True,
+        )
+    return tuple(app(pid,"main_open") for pid in ("A","C","D"))+tuple(
+        app(pid,"qualification_open") for pid in ("B","E","F","G")
+    )
+
+
 @pytest.mark.parametrize("clock", [
     RunCalendar.earth_default(start_year=2090,season_count=2),
     RunCalendar.fax_default(start_year=2090,season_count=2),
@@ -229,17 +258,7 @@ def test_projected_timing_and_single_snapshot_enter_real_field_and_repair(clock)
     before=auth.model_dump_json()
     verified=check(p,auth)
     assert verified.fingerprint==auth.fingerprint
-    def app(pid,key):
-        current=resolved[key]
-        return TournamentEntryApplication(
-            application_id=f"synthetic-app-{pid}",run_id="run",branch_id="branch",
-            event_id=p.edition.edition_id,player_id=pid,
-            entry_window=entry_window_at(resolved,current), decision_slot_ordinal=current.ordinal+1,
-            nr_tie_break_token=f"synthetic-entry-{pid}",eligible=True,
-        )
-    applications=tuple(app(pid,"main_open") for pid in ("A","C","D"))+tuple(
-        app(pid,"qualification_open") for pid in ("B","E","F","G")
-    )
+    applications = field_applications(p, resolved)
     capacity=TournamentEntryFieldCapacity(main_draw_size=4,qualification_draw_size=2,qualifier_spots=1)
     initial=TournamentEntryFieldResolver.build_initial(authority=verified,applications=applications,capacity=capacity)
     assert initial.direct_main_player_ids==("A","C","D")
@@ -248,10 +267,7 @@ def test_projected_timing_and_single_snapshot_enter_real_field_and_repair(clock)
     repaired=TournamentEntryFieldResolver.repair_pre_draw(
         authority=verified,applications=applications,previous=initial,withdrawn_player_ids=("D",),
     )
-    assert repaired.direct_main_player_ids==("A","B","C")
-    assert repaired.qualification_player_ids==("E","F")
-    assert repaired.below_qualification_cut_player_ids==("G",)
-    assert repaired.base_field_fingerprint==initial.fingerprint
+    assert_repaired_field(repaired, initial)
     assert auth.model_dump_json()==before
 
 
@@ -284,6 +300,13 @@ def test_forged_or_blocked_projection_rejects_ranking_candidate():
         check(blocked,a)
 
 
+def assert_matrix_ordinals(p, ordinal):
+    assert p.nominal_ordinals.announcement==ordinal-8
+    assert p.nominal_ordinals.main_close==ordinal-6
+    assert p.nominal_ordinals.qualification_close==ordinal-5
+    assert p.nominal_ordinals.draw==ordinal-1
+
+
 @pytest.mark.parametrize("clock", [
     RunCalendar.earth_default(start_year=2000,season_count=27),
     RunCalendar.fax_default(start_year=2000,season_count=27),
@@ -295,10 +318,7 @@ def test_every_first_play_week_across_27_synthetic_seasons(clock):
         play=position(clock,ordinal//clock.weeks_per_year,ordinal%clock.weeks_per_year+1)
         p=project(template,first_play=play,edition=bind(template,edition_id=f"synthetic:week-{ordinal}",
             fmt=canonical_hash({"synthetic_first_play":play.model_dump(mode="json")})))
-        assert p.nominal_ordinals.announcement==ordinal-8
-        assert p.nominal_ordinals.main_close==ordinal-6
-        assert p.nominal_ordinals.qualification_close==ordinal-5
-        assert p.nominal_ordinals.draw==ordinal-1
+        assert_matrix_ordinals(p, ordinal)
         if ordinal<8:
             assert p.blockers==("PRESTART_BINDING_REQUIRED",)
             assert p.initial_timing is None

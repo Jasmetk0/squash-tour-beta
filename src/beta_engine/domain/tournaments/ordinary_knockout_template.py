@@ -188,9 +188,8 @@ def _qualification_compatibility(
     if sections and len(set(sections)) != 1:
         return None, False, ("UNEQUAL_Q_SECTIONS",)
     padded = requires_padded_qualification_sections(capacity)
-    if sections:
-        if qualification_section_capacity(capacity, pad_sections=padded) != q_physical[0]:
-            raise ValueError("Q_SHARED_GEOMETRY_MISMATCH")
+    if sections and qualification_section_capacity(capacity, pad_sections=padded) != q_physical[0]:
+        raise ValueError("Q_SHARED_GEOMETRY_MISMATCH")
     master = canonical_qualification_seed_count(
         capacity=capacity, actual_player_count=sum(sections), pad_sections=padded,
     )
@@ -266,26 +265,36 @@ class QualificationTemplateSeedPlan(FrozenInput):
         return canonical_hash(self.model_dump(mode="json"))
 
 
+def _valid_player_id(player_id: str) -> bool:
+    return type(player_id) is str and bool(player_id.strip())
+
+
 def _validate_ranked_qualification_field(
     ranked_ids: tuple[str, ...], q_count: int, draw_seed: int,
 ) -> None:
     if type(draw_seed) is not int:
         raise ValueError("Q_SEED_DRAW_SEED_TYPE")
+    # A mutable or unordered input cannot attest to an exact ranking order.
+    if type(ranked_ids) is not tuple:
+        raise ValueError("Q_SEED_ORDERED_TUPLE_REQUIRED")
     if len(ranked_ids) != q_count:
         raise ValueError("Q_SEED_FULL_FIELD_REQUIRED")
-    if any(type(pid) is not str or not pid.strip() for pid in ranked_ids):
+    if not all(map(_valid_player_id, ranked_ids)):
         raise ValueError("Q_SEED_FIELD_IDENTITY")
     if len(set(ranked_ids)) != q_count:
         raise ValueError("Q_SEED_FIELD_IDENTITY")
 
 
 def _validate_seed_plan_compatibility(projection: KnockoutTemplateProjection) -> None:
-    template = projection.template
     if "UNEQUAL_Q_SECTIONS" in projection.blockers:
         raise ValueError("Q_SEED_EQUAL_SECTIONS_REQUIRED")
     if "Q_MASTER_COUNT_CONFLICT" in projection.blockers:
         raise ValueError("Q_MASTER_COUNT_CONFLICT")
-    if template.qualification_seed_policy == "template-count.v1" and any(projection.qualification_byes):
+    _validate_seed_layers(projection.template, projection.qualification_byes)
+
+
+def _validate_seed_layers(template: OrdinaryKnockoutTemplate, byes: tuple[int, ...]) -> None:
+    if template.qualification_seed_policy == "template-count.v1" and any(byes):
         raise ValueError("Q_SEED_EXPLICIT_PADDED_POLICY_REQUIRED")
     sections = template.qualification_sections
     if sections and template.qualification_seeds % len(sections):

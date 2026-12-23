@@ -67,18 +67,21 @@ class EntryTimingTemplate(FrozenInput):
             self.qualification_close_offset, self.final_commitment_before_play_weeks,
         ):
             raise ValueError("DRAW_BEFORE_ENTRY_OR_COMMITMENT")
-        pair = (
-            self.main_ranking_publication_before_play_weeks,
-            self.qualification_ranking_publication_before_play_weeks,
-        )
-        mode = self.ranking_reference_rule
-        if (
-            (mode == "single-main-close.v1" and pair != (None, None))
-            or (mode == "single-explicit-publication.v1" and (pair[0] is None or pair[1] is not None))
-            or (mode == "separate-reference-proposal.v1" and None in pair)
-        ):
-            raise ValueError("RANKING_REFERENCE_EXPLICIT_SHAPE")
+        self._validate_reference_shape()
         return self
+
+    def _validate_reference_shape(self) -> None:
+        supplied = (
+            self.main_ranking_publication_before_play_weeks is not None,
+            self.qualification_ranking_publication_before_play_weeks is not None,
+        )
+        expected = {
+            "single-main-close.v1": (False, False),
+            "single-explicit-publication.v1": (True, False),
+            "separate-reference-proposal.v1": (True, True),
+        }
+        if supplied != expected[self.ranking_reference_rule]:
+            raise ValueError("RANKING_REFERENCE_EXPLICIT_SHAPE")
 
     @property
     def fingerprint(self) -> str:
@@ -132,21 +135,9 @@ class EntryTimingTemplateProjection(FrozenInput):
         return canonical_hash(self.model_dump(mode="json"))
 
 
-def project_entry_timing_template(
-    *, template: EntryTimingTemplate, edition: EntryTimingEditionRef,
-    schedule_fingerprint: str, first_play: RunWeekPosition,
-) -> EntryTimingTemplateProjection:
-    """Resolve ordinary in-Run windows without bypassing the prestart owner."""
-    template = EntryTimingTemplate.model_validate(template.model_dump(round_trip=True))
-    edition = EntryTimingEditionRef.model_validate(edition.model_dump(round_trip=True))
-    first_play = RunWeekPosition.model_validate_json(first_play.model_dump_json())
-    if (
-        edition.schedule_fingerprint != schedule_fingerprint
-        or edition.template_id != template.template_id
-        or edition.template_revision != template.revision
-        or edition.template_fingerprint != template.fingerprint
-    ):
-        raise ValueError("ENTRY_TIMING_BINDING_MISMATCH")
+def _nominal_ordinals(
+    template: EntryTimingTemplate, first_play: RunWeekPosition,
+) -> EntryTemplateOrdinals:
     anchor = first_play.ordinal
     main_close = anchor - template.main_close_offset
     q_close = anchor - template.qualification_close_offset
@@ -154,7 +145,7 @@ def project_entry_timing_template(
     q_reference = template.qualification_ranking_publication_before_play_weeks
     main_publication = main_close if main_reference is None else anchor - main_reference
     q_publication = main_publication if q_reference is None else anchor - q_reference
-    nominal = EntryTemplateOrdinals(
+    return EntryTemplateOrdinals(
         announcement=anchor-template.announcement_before_play_weeks,
         first_operation=anchor-template.first_operation_before_play_weeks,
         main_open=anchor-template.main_open_before_play_weeks,
@@ -167,45 +158,78 @@ def project_entry_timing_template(
         main_ranking_publication=main_publication,
         qualification_ranking_publication=q_publication,
     )
+
+
+def _timing_blockers(
+    template: EntryTimingTemplate, nominal: EntryTemplateOrdinals,
+) -> tuple[EntryTimingBlocker, ...]:
     blockers: list[EntryTimingBlocker] = []
     if min(nominal.model_dump().values()) < 0:
         blockers.append("PRESTART_BINDING_REQUIRED")
     if template.ranking_reference_rule == "separate-reference-proposal.v1":
         blockers.append("SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY")
-    if main_publication > main_close or q_publication > q_close:
+    late_main = nominal.main_ranking_publication > nominal.main_close
+    late_q = nominal.qualification_ranking_publication > nominal.qualification_close
+    if late_main or late_q:
         blockers.append("RANKING_NOT_AVAILABLE_AT_INITIAL_CUT")
+    return tuple(blockers)
 
-    timing = None
-    publication = None
-    clock = first_play.calendar
+
+def _resolve_in_run(
+    template: EntryTimingTemplate, nominal: EntryTemplateOrdinals, first_play: RunWeekPosition,
+) -> tuple[EditionEntryTiming, RunWeekPosition]:
     def at(ordinal: int) -> RunWeekPosition:
+        position = first_play.calendar.position_at_ordinal(ordinal)
         return RunWeekPosition(
-            calendar=clock, season_index=ordinal // clock.weeks_per_year,
-            week=ordinal % clock.weeks_per_year + 1,
+            calendar=first_play.calendar, season_index=position.season_index,
+            week=position.season_week,
         )
 
+    override = None
+    if template.main_ranking_publication_before_play_weeks is not None:
+        override = at(nominal.main_ranking_publication)
+    timing = EditionEntryTiming(
+        main_open=at(nominal.main_open),
+        main_duration_weeks=template.main_duration_weeks,
+        qualification_duration_weeks=template.qualification_duration_weeks,
+        final_commitment=at(nominal.final_commitment),
+        ranking_publication_override=override,
+    )
+    resolved = resolve_entry_timing(timing, first_play)
+    checks = (
+        "main_open", "main_close", "qualification_open", "qualification_close",
+        "final_commitment", "default_ranking_completed_week",
+    )
+    if any(resolved[name].ordinal != getattr(nominal, name) for name in checks):
+        raise ValueError("ENTRY_SHARED_TIMING_MISMATCH")
+    publication = resolved["ranking_publication_week"]
+    if publication is None or publication.ordinal != nominal.main_ranking_publication:
+        raise ValueError("ENTRY_SHARED_RANKING_WEEK_MISMATCH")
+    return timing, publication
+
+
+def project_entry_timing_template(
+    *, template: EntryTimingTemplate, edition: EntryTimingEditionRef,
+    schedule_fingerprint: str, first_play: RunWeekPosition,
+) -> EntryTimingTemplateProjection:
+    """Resolve ordinary in-Run windows without bypassing the prestart owner."""
+    template = EntryTimingTemplate.model_validate(template.model_dump(round_trip=True))
+    edition = EntryTimingEditionRef.model_validate(edition.model_dump(round_trip=True))
+    first_play = RunWeekPosition.model_validate_json(first_play.model_dump_json())
+    supplied = (
+        edition.schedule_fingerprint, edition.template_id,
+        edition.template_revision, edition.template_fingerprint,
+    )
+    if supplied != (schedule_fingerprint, template.template_id, template.revision, template.fingerprint):
+        raise ValueError("ENTRY_TIMING_BINDING_MISMATCH")
+    nominal = _nominal_ordinals(template, first_play)
+    blockers = _timing_blockers(template, nominal)
+    timing = publication = None
     if not blockers:
-        timing = EditionEntryTiming(
-            main_open=at(nominal.main_open),
-            main_duration_weeks=template.main_duration_weeks,
-            qualification_duration_weeks=template.qualification_duration_weeks,
-            final_commitment=at(nominal.final_commitment),
-            ranking_publication_override=at(main_publication) if main_reference is not None else None,
-        )
-        resolved = resolve_entry_timing(timing, first_play)
-        checks = (
-            "main_open", "main_close", "qualification_open", "qualification_close",
-            "final_commitment", "default_ranking_completed_week",
-        )
-        if any(resolved[name].ordinal != getattr(nominal,name) for name in checks):
-            raise ValueError("ENTRY_SHARED_TIMING_MISMATCH")
-        publication = resolved["ranking_publication_week"]
-        if publication is None or publication.ordinal != main_publication:
-            raise ValueError("ENTRY_SHARED_RANKING_WEEK_MISMATCH")
-
+        timing, publication = _resolve_in_run(template, nominal, first_play)
     return EntryTimingTemplateProjection(
         template=template, edition=edition, first_play=first_play,
-        nominal_ordinals=nominal, blockers=tuple(blockers),
+        nominal_ordinals=nominal, blockers=blockers,
         initial_timing=timing, ranking_publication_week=publication,
     )
 

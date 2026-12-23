@@ -4,7 +4,15 @@
 Základ je `ae7f73098186bfb709db4db2ce9c1b5c27e51ef3`. Bez databází, jmen hráčů
 a lokálních cest. Všechny nové cesty jsou vypnuté, dokud je nezapne přepínač.
 
-*Úplný Replay dvou sezón a třetí sezóna se právě měří, výsledky doplním.*
+**Úplný Replay dvou referenčních FAX sezón doběhl pod limitem.** Všech 1 201 revizí
+(152 turnajů, 10 516 zápasů) je bajtově shodných, bez audit anchoru. Celý strom
+procesů měl špičku 3 872 MiB a běh trval 4 231 s. Původní kód má na stejné kariéře
+a stroji špičku 6 677 MiB a 4 705 s, ve vlastním stromu by se tedy do 8 GiB
+vešel také.
+
+**Desítky sezón zatím možné nejsou.** Každé rozhodnutí o přihláškách ukládá znovu
+všechny přihlášky od začátku kariéry a každé otevření znovu ověřuje Finals všech
+minulých sezón. Obojí potřebuje rozhodnutí Radima, viz [Desítky sezón](#desítky-sezón).
 
 ## Proč noční běh narazil na 8 GiB
 
@@ -38,8 +46,18 @@ sezóny (ordinály 61–66 a 122–127, původní kód, Replay):
 | `next-slot` (zápasy) | 4,11 s | 3,46 s | −26,0 s |
 | `confirm-result` | 0,75 s | 0,79 s | +0,3 s |
 
-Cena přihlášek roste plynule celou S1 (2,3 s ve W1, 3,5 s ve W15, 5 s ve W40),
-jak přibývá přihlášek a dřívějších rozhodnutí, která se znovu čtou a validují.
+Uložený výsledek rozhodnutí (`portfolio_result.applications`) nese **všechny přihlášky
+od začátku kariéry**, i pro dávno odehrané turnaje. Za sezónu jich přibude asi 67 000,
+takže každé další rozhodnutí je delší: 2,3 s ve W1, 3,5 s ve W15, asi 5 s ve W40 a 7 s
+v S2. Seznam se přitom znovu čte, validuje, rozhoduje, zapisuje a komprimuje.
+
+| Rozhodnutí v týdnu (ordinál) | Přihlášek | JSON výsledku | Komprimovaně |
+|---|---:|---:|---:|
+| S1 W11 (71) | 26 772 | 7,0 MB | 1,5 MB |
+| S1 W57 (117) | 68 363 | 17,7 MB | 3,8 MB |
+| S2 W57 (178) | 135 775 | 35,2 MB | 7,2 MB |
+| S3 W41 (223) | 196 077 | 50,9 MB | 9,9 MB |
+
 V profilu S2 W3–W5 připadá 20 z 56 s na opakované dekódování starých příkazů.
 Noční běh měl všechny úsporné přepínače vypnuté, opakované čtení tedy platil celé.
 
@@ -86,10 +104,71 @@ A je `ae7f7309`, B je `961edfa8` s oběma novými přepínači. V S1 stojí komp
 4 % CPU navíc, v S2 ji úspora na přihláškách převáží. Druhý běh A v S2 byl pomalejší
 bez známé příčiny, úsporu v S2 proto berte jako 3 až 13 %.
 
+### Úplný Replay dvou sezón
+
+Kariéra vznikla znovu podle nočního nastavení (1 040 hráčů, seed 2030001, RNG v2,
+tři plánované sezóny). Počty se shodují s nocí: 1 201 příkazů, 152 turnajů, 10 516
+zápasů. Shodu otisku s nočním během ověřit nelze, ten otisk není dostupný. Obě varianty
+běžely současně, každá nad vlastní kopií, a vedle nich třetí sezóna.
+
+| | Původní kód | Nový kód |
+|---|---:|---:|
+| Výsledek | 1 201 z 1 201 revizí shodných | 1 201 z 1 201 revizí shodných |
+| Špička celého stromu procesů | 6 677 MiB | 3 872 MiB |
+| Špička v S1 | 5 925 MiB | 3 007 MiB |
+| CPU S1 | 1 943 s | 1 809 s |
+| CPU S2 | 2 683 s | 2 348 s |
+| Celkový čas | 4 705 s | 4 231 s |
+
+Většina kariéry vznikla novým kódem s `961edfa8` nebo starším. Že ji původní kód
+přehrál bajtově shodně, zároveň dokládá, že nové cesty nemění uložený výsledek.
+
+### Živá simulace
+
+Se všemi úspornými přepínači a kompakcí měla S3 (75 turnajů, Finals, 5 258 zápasů)
+špičku 4 177 MiB, včetně závěrečného otevření a Restore. Noční běh měl za dvě sezóny
+6 724 MiB. Před opravou seznamů přihlášek rostl stejný proces v S2 na 6 538 MiB.
+
 ### Replay do S2 W6
 
 Jiná kariéra (starší RNG), 682 revizí, obě varianty současně, bajtově shodné.
 Špička procesu 5 817 MiB původně a 2 741 MiB s kompakcí.
+
+## Desítky sezón
+
+Změřeno na jedné až třech dokončených sezónách. Hodnoty pro 10 a 25 sezón jsou
+**odhad přímkou nebo součtem**, ne měření.
+
+| | 1 sezóna | 2 | 3 | odhad 10 | odhad 25 |
+|---|---:|---:|---:|---:|---:|
+| Databáze | asi 0,9 GB | 1,89 GB | 3,01 GB | 14 GB | 63 GB |
+| z toho příkazy (přihlášky) | 0,17 GB | 0,41 GB | 0,78 GB | 7,5 GB | 46 GB |
+| Cold open | 101 s | 177 a 215 s | 309 s | 18 min | 44 min |
+| Restore | | 260 s | 532 s | | |
+| Špička Replay | 3,0 GB | 3,9 GB | | nad 8 GiB | nad 8 GiB |
+
+Cold open za 1 sezónu je z kariéry v S2 W6, časy ovlivnila souběžná zátěž. Za sezónu přibude kolem 0,85 GB špičky
+Replay, limit 8 GiB by tak padl zhruba v sedmé sezóně.
+
+**Co s délkou kariéry neroste:** otevřené okno zápasů, historie zápasů v paměti,
+souhrn revize (2 MB) ani uložené zápasy na sezónu (0,62 GB).
+
+**Co roste a co s tím:**
+
+1. **Úplný seznam přihlášek v každém rozhodnutí.** Roste disk (kvadraticky), čas i paměť.
+   Náprava je nová verze uloženého výsledku, která nese jen přihlášky k turnajům,
+   jež ještě neskončily. Musí platit jen pro nové kariéry. Pozor: potvrzené staré
+   přihlášky dnes obsazují čísla priorit, takže by se nové priority lišily. Proto
+   je to rozhodnutí o pravidle a formátu, ne pouhá optimalizace. Neimplementováno.
+2. **Ověření Finals všech minulých sezón při každém otevření a Restore**, asi 105 s za
+   sezónu. Kvůli čtyřem zápasům se validuje kolem 83 archivních slotů. Náprava je
+   uložený výsledek ověření neměnného archivu, což mění model důvěry. Neimplementováno.
+3. **Úplný Replay** trvá asi 40 minut CPU na sezónu a běží v jednom vlákně. Úseky
+   z uložených stavů prošly `replay_check` samostatně, Replay by tedy šlo rozdělit
+   do více procesů a po přerušení navázat. Je to návrh, důkaz úplnosti zatím chybí.
+
+Doporučené pořadí je 1, 2, 3. První bod je jediný, který brání desítkám sezón
+ve všech třech rozměrech: disk, čas i paměť.
 
 ## Nezávislá revize
 

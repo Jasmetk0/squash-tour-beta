@@ -60,3 +60,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 14:26–14:31 CET (přibl., elapsed): §5.4–5 66 ID, T05-4 real isolated World Package storage CSV a T05-5 ring B/C, checkout obnoven po restartu; první pokus bez sqlalchemy nepotvrdil chování, závislost doplněna, úspěšný probe na obou pinech. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
 
 - 14:37–14:41 CET (přibl., elapsed): §12 45 ID, T12-1 explicit rejected/accepted lifecycle states, T12-2 ranking return/expiry synthetic continuous weeks B/C. Checkout obnoven po restartu; první T12-2 probe správně odmítl future award, opraven vstup, nepočítán jako pass. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
+
+- 14:45–14:50 CET (přibl., elapsed): §24 68 ID; znovu využity původní V34–47 B/C a čtení přesných archive, CLI, migration source/test contracts, žádné opakované testy. Checkout obnoven po restartu. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.

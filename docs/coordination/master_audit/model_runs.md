@@ -1,0 +1,16 @@
+# Evidence modelů a časů auditu
+
+Samostatné cloudové úlohy produktu Dot, požadované a při založení přijaté nastavení GPT-6.3 Astra High. U navazujícího tahu bylo stejné nastavení zachováno. Dokončené záznamy obsahují stav a čas, nikoli nezávislou telemetrii inferenčního modelu nebo effortu. Doby zahrnují práci a použití nástrojů, nikoli čistý GPU čas. Záznam nevysvětluje, jaká část společného limitu byla spotřebována touto úlohou. Žádné placené API, klasický Codex Cloud nebo CLI, žádný náhradní model nebyl požadován.
+
+| Datum (CET) | Dávka | Model / effort | Pozorovaný začátek | Konec | Doba tahu | Stav |
+|---|---|---|---|---|---:|---|
+| 23. 12. 2026 | Foundation, §1 | gpt-6.3-astra/high | 09:46:29 | 10:03:13 | 1003.991 s | completed |
+| 23. 12. 2026 | §7–8 | gpt-6.3-astra/high (navázání) | 10:05:14 | 10:25:50 | 1236.349 s | completed |
+
+## Zobrazený stav účtu
+
+- 09:45 CET: Pro 100, týdenní zůstatek 63 %, dodatečné kredity 0.
+- 10:03 CET: 62 %, 0 kreditů.
+- 10:26 CET: 61 %, 0 kreditů.
+
+Odečty celého účtu jsou zaokrouhlené. Samostatný limit Dota ani přesná spotřeba konkrétní relace nejsou dostupné, souběžnou práci uživatele a ostatních úloh nelze oddělit.

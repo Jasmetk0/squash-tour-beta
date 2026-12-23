@@ -34,7 +34,7 @@ jobs:
         run: |
           python -m pytest -o addopts= -v --tb=short --disable-warnings \
             tests/domain/test_{entry_timing,knockout_award,ordinary_edition,ordinary_knockout}_template.py
-      - name: Existing Saved career and v13 qualification regression
+      - name: Template package and actual W52 lifecycle
         run: |
-          python -m pytest -o addopts= -v --tb=short --disable-warnings \
-            tests/api/test_gen2_native_sporting.py tests/api/test_gen2_native_portfolio_reviewed_q_wc.py
+          python -m pytest -o addopts= -v -s --tb=short --disable-warnings \
+            tests/api/test_gen2_ordinary_template_package.py

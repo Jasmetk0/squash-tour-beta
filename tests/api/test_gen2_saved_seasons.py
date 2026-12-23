@@ -145,6 +145,7 @@ def test_admin_without_closed_editions_still_projects_saved_seasons(store):
     rt.closed["tour.editions"] = ClosedSeq("tour.editions")
     store.move_branch("run", "branch", rt.head_id, rt.head_root)
     rt._replay = False
+    rt._require_adopted = lambda: None
     rt._check_head = lambda: L5Runtime._check_head(rt)
     view = {"saved_completed_seasons": completed_season_indices(rt.signed)}
     assert view["saved_completed_seasons"] == ()

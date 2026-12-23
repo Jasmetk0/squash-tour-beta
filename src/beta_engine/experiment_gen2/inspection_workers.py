@@ -22,6 +22,7 @@ from beta_engine.experiment_gen2.runtime_l5 import _Sink
 # Opt-in: divide a cross-week career among more than two readers.
 FINE_FLAG = "SQUASH_GEN2_INSPECTION_FINE_PARTS"
 TREE_MIB = 8192
+PARENT_GROWTH_MIB = 256
 CHAIN_MIB = 1920  # measured at the end of a second FAX season: about 1,880 MiB per reader
 
 
@@ -126,23 +127,23 @@ def _portfolio_parts(parts):
 
 
 def _fine_parts(parts, readers):
-    """Whole close operations again, but about three groups per reader.
+    """Whole close operations again, in several groups per reader and with the largest first.
 
     One long feeder chain keeps a reader busy much longer than a week. Small
-    groups let the others take over the rest, the largest ones first.
+    groups let the others take over the rest meanwhile.
     """
     weights = [max(0, len(events) - 1) for _, events in parts]
     goal = sum(weights) / (3 * readers)
-    groups, group, load = [], [], 0
+    groups, group, load = [], [], 0  # (load, closes)
     for part, weight in zip(parts, weights, strict=True):
         if weight and load and load + weight > goal:
-            groups.append(group)
+            groups.append((load, group))
             group, load = [], 0
         group.append(part)
         load += weight
-    groups.append(group)
-    joined = [(group[0][0], tuple(d for _, events in group for d in events)) for group in groups]
-    return sorted(joined, key=lambda part: len(part[1]), reverse=True)
+    groups.append((load, group))
+    groups.sort(key=lambda item: item[0], reverse=True)
+    return [(group[0][0], tuple(d for _, events in group for d in events)) for _, group in groups]
 
 
 def _resident_mib():
@@ -156,10 +157,13 @@ def _resident_mib():
 
 def _fine_readers():
     """More than two readers only while parent and readers together fit into 8 GiB."""
+    if os.environ.get(FINE_FLAG) != "1" or multiprocessing.active_children():
+        return 2  # other children, such as slot workers, already use the budget
     parent = _resident_mib()
-    if os.environ.get(FINE_FLAG) != "1" or parent is None:
+    if parent is None:
         return 2
-    return max(2, min(reader_limit(worker_mib=CHAIN_MIB, reserve_mib=768), (TREE_MIB - parent) // CHAIN_MIB))
+    free = TREE_MIB - PARENT_GROWTH_MIB - parent
+    return max(2, min(reader_limit(worker_mib=CHAIN_MIB, reserve_mib=768), free // CHAIN_MIB))
 
 
 def parallel_rows(runtime, ids, events):
@@ -196,13 +200,22 @@ def parallel_rows(runtime, ids, events):
 
 
 def run_segments(source, parts, workers):
-    """No connection or live runtime crosses this boundary."""
+    """No connection or live runtime crosses this boundary.
+
+    Parts start in the given order. Their results count in ledger order, so the
+    earliest incomplete or failing part decides, whichever reader ends first.
+    """
     try:
         with ProcessPoolExecutor(max_workers=min(workers, len(parts)),
                                  mp_context=multiprocessing.get_context("spawn")) as pool:
             pids = set()
-            chunks = pool.map(_worker, [source] * len(parts), parts)
-            result = _collect(_payloads(chunks, pids))
+            reads = [(part[0], pool.submit(_worker, source, part)) for part in parts]
+            reads.sort(key=lambda read: read[0])
+            try:
+                result = _collect(_payloads((future.result() for _, future in reads), pids))
+            finally:
+                for _, future in reads:
+                    future.cancel()
             logging.getLogger(__name__).info(
                 "Gen II closed prefix: requested=%d actual=%d segments=%d complete=%s",
                 workers, len(pids), len(parts), result is not None,

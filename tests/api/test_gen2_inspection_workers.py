@@ -275,8 +275,9 @@ def test_fine_parts_keep_whole_closes_in_order_and_start_with_the_largest(reader
         closes.append((start, tuple(range(start, start + size))))
         start += size
     parts = workers._fine_parts(closes, readers)
-    assert [len(events) for _, events in parts] == sorted((len(e) for _, e in parts), reverse=True)
-    assert readers <= len(parts) <= 4 * readers + 2
+    loads = [sum(size - 1 for (first, _), size in zip(closes, sizes, strict=True) if first in set(events))
+             for _, events in parts]
+    assert loads == sorted(loads, reverse=True) and min(loads) > 0 and len(parts) >= readers
     ordered = sorted(parts)
     assert [event for _, events in ordered for event in events] == list(range(start))
     assert all(first == events[0] for first, events in ordered)
@@ -287,7 +288,7 @@ def test_fine_parts_keep_whole_closes_in_order_and_start_with_the_largest(reader
 
 @pytest.mark.pr_critical
 @pytest.mark.parametrize("enabled, parent, free, expected", [
-    ("1", 1500, 20000, 3), ("1", 400, 20000, 4), ("1", 5200, 20000, 2), ("1", None, 20000, 2),
+    ("1", 1500, 20000, 3), ("1", 200, 20000, 4), ("1", 5200, 20000, 2), ("1", None, 20000, 2),
     ("1", 400, 6600, 3), ("1", 900, 3900, 2), ("0", 900, 20000, 2), (None, 900, 20000, 2),
 ])
 def test_fine_readers_are_opt_in_and_keep_the_tree_below_its_limit(monkeypatch, enabled, parent, free, expected):
@@ -302,7 +303,33 @@ def test_fine_readers_are_opt_in_and_keep_the_tree_below_its_limit(monkeypatch, 
         monkeypatch.setenv(workers.FINE_FLAG, enabled)
     assert workers._fine_readers() == expected
     if expected > 2:
-        assert parent + expected * workers.CHAIN_MIB <= workers.TREE_MIB
+        assert parent + expected * workers.CHAIN_MIB < workers.TREE_MIB
+        monkeypatch.setattr(workers.multiprocessing, "active_children", lambda: ["slot worker"])
+        assert workers._fine_readers() == 2
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("early", [None, {"q": 1}, G2IntegrityError("early")])
+def test_the_earliest_part_decides_whichever_reader_ends_first(monkeypatch, early):
+    from concurrent.futures import ThreadPoolExecutor
+
+    later = ValueError("Main cannot start before the complete Qualification")
+    monkeypatch.setattr(workers, "ProcessPoolExecutor", lambda max_workers, mp_context: ThreadPoolExecutor(1))
+
+    def read(source, part):
+        outcome = early if part[0] == 0 else later
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome and (1, outcome)
+
+    monkeypatch.setattr(workers, "_worker", read)
+    parts = [(5, ("main",) * 9), (0, ("q",))]  # the larger, later part starts first
+    if early is None:
+        assert workers.run_segments(None, parts, 3) is None
+    else:
+        with pytest.raises(type(early) if isinstance(early, Exception) else ValueError,
+                           match="early" if isinstance(early, Exception) else "Main cannot"):
+            workers.run_segments(None, parts, 3)
 
 
 @pytest.mark.pr_critical

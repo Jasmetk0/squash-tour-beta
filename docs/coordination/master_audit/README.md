@@ -15,7 +15,7 @@
 - §10: 8 cílených testů B a 11 C prošlo. Rozlišení jmenovců v popiscích není dostatečné, některé neúplné profily prošly validací a historická Sporting Representation není doložena. C v samostatné exhibici přijalo neexistující Country kód. Viz [§10](chapter_10.md), bez závěru o chování při přestupu.
 - §3: 54 cílených případů B a 61 C prošlo. Odchylky jsou označování explicitní konfigurace, rychlý přepínač Runů a chybějící samostatná produktová kopie/archivace. Viz [§3](chapter_03.md). Následná dávka začala §4.
 - §11: obě revize uchovávají 57 nezávislých atributů, ale kontrolovaný převod dvou rozdílných dovedností do zápasu dal shodný vstup. Kalendářní růst na potenciálu stojí, fyzické rezervy se nepřenášejí plně; odděleno od budoucí sportovní kalibrace. Viz [§11](chapter_11.md). Nedoložené pytest pokusy se nezapočítaly.
-- Počet požadavků celého produktu je dosud neznámý. Zůstává 28 kapitol bez atomární inventury, preambule, a v osmi zpracovaných kapitolách 1 029 účinných položek bez auditu B a 999 bez auditu C. Práce navázala přesně z indexu; §4, §6, §13–21 a §26 jsou rozpracovány a v součtech uzavřených kapitol zatím nejsou zahrnuty. Pokrytí osnovy, provedený audit, shoda s požadavkem a ověřené chování jsou čtyři různé údaje.
+- Počet požadavků celého produktu je dosud neznámý. Zůstává 28 kapitol bez atomární inventury, preambule, a v osmi zpracovaných kapitolách 1 029 účinných položek bez auditu B a 999 bez auditu C. Práce navázala přesně z indexu; §4–6, §13–21 a §26 jsou rozpracovány a v součtech uzavřených kapitol zatím nejsou zahrnuty. Pokrytí osnovy, provedený audit, shoda s požadavkem a ověřené chování jsou čtyři různé údaje.
 
 - **§4 rozpracováno:** 368 ID (344 účinných), 216/216 posouzených na B/C. Není kompletní jmenovatel §4. Nová cílená sonda na obou pinech prokázala mezeru preview při částečném výběru závislosti; Save/reopen reference zachoval. Dále statická mezera Player Package, source verzování World a nativní kompozice. Viz [§4](chapter_04.md) a [stručný přehled pre-alphy](prealpha_playability.md).
 
@@ -37,6 +37,8 @@
 - **§21 rozpracováno:** 73 ID (65 účinných), 44 B / 44 C posouzených. T21-1: nativní career/season reader nedokáže zpracovat canonical award schema, Q losers count a unranked evidence; H2H selected report počítá W/O jako published outcome, ne skutečné H2H. [§21](chapter_21.md).
 
 - **§26 rozpracováno:** 132 ID (118 účinných), 68 B / 72 C posouzených. Shared Race/selection má silný statický základ; replacement candidate neověřuje availability v příslušné autoritě, legacy Finals má vlastní pevný formát a standings. D06 C skutečná reference oddělena od obecného Finals/ordinary Admin a týmového scope po PA. [§26](chapter_26.md).
+
+- **§5 první výřez:** 84 ID (75 účinných), 68 B / 68 C posouzených. T05-1: kladná country share, ale deterministic weekly rounding dává nulovou šanci u zvolené malé země. T05-2: 11 shodných native birth profiles při změně 4 development/conversion ratings, ne důkaz pozdějšího nulového efektu. T05-3 interpolace numericky správně, native receipt ji označuje non-estimated bez anchor evidence. Zbývá §5.4–5.5. [§5](chapter_05.md).
 
 ## Jak přidat kapitolu
 

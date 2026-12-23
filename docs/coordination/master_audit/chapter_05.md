@@ -135,3 +135,112 @@ Zachovat globální rarity a skutečně nenulovou příležitost malé země bez
 | MA-05-0082 | 946 | Použijí se historicky účinné ratingy včetně explicit Admin změn. | PARTIAL | PARTIAL | R,N,T3 | NOT YET AUDITED |
 | MA-05-0083 | 946 | Intake a country strength se mění s daty, vývojem, deterministic randomness. | PARTIAL | PARTIAL | N,D,T1 | NOT YET AUDITED |
 | MA-05-0084 | 946 | Automatický vývoj ratingů později, sampling development kalibrace otevřená. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
+
+## Druhý výřez §5.4–5 · import a cestování
+
+23.12.2026 · M948–1021. 66 nových ID (od MA-05-0085), 60 účinných, 48 B / 48 C posouzených. Celý zatím dílčí §5 150 ID, 135 účinných, 116/116 posouzených B/C. 
+
+- CSV · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/countries_service.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/countries_service.py), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/infrastructure/world_config.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/infrastructure/world_config.py), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/infrastructure/world_package_storage.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/infrastructure/world_package_storage.py), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/api/routers/countries.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/countries.py), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/api/schemas.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/schemas.py). Flat legacy CSV parse integer1–5, export floats, no scale/history/population timeline/timezone columns. Reject if any rating_history present (poctivý guard skutečné historické Země; ne důkaz nového generic importu). Default API service targets official FAX package; configured aggregate path is fixture compatibility; package write manifest editable guard. No ordinary package selection in this route, world_package_countries_service single country & geography editors not bulk CSV/XLSX authority. Request dry_run default false, no preview token/binding/fingerprint required. Dry-run in-memory parsed rows and summary (total/new/updated/unchanged), no deletion count, row error field/message only; any errors reject all; no valid-only command. Confirmed replacement whole dataset via staged directory swap and recovery, **normally safe atomic filesystem boundary but not semantic preview/undo**. Storage notes publication precedes fsync (not proof every fault recovers); no batch-level audit/Undo demonstrated in this route. Explicit approval in calling UI could cover commit, but service accepts direct write without mandatory preview, contrary M954/960. T4 verifies real temporary editable package storage, not merely aggregate fixture.
+- Z · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/timezone_areas.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/timezone_areas.py), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/world_package_countries_service.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/world_package_countries_service.py), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/world_package_validation_service.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/world_package_validation_service.py), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/tournaments/models.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/models.py), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/tournaments/calendar_tour.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/calendar_tour.py). Country supports two independent fields, World Package authorable timezone ring with unique codes/contiguous positions and country references, edits reject orphan timezone area. No evidence of both assignments for sub-country host venues. CalendarEvent host_country/host_city/region; native CalendarTourEdition host_country_code, no both travel/timezone venue layer. Ring code shortest forward/backward/tie, tested T5. Independent authoring does not entail operational travel topology. M985 alias two fields already MA-05-0050 (see exact ledger description).
+- E · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/entries/engine.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/entries/engine.py), C [native_commitment_review](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_commitment_review.py), [native_entry_portfolio](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_entry_portfolio.py). Legacy entry affinity score host same1, matching region0.72, otherwise0.45, hidden travel_tolerance single. This is preference/admission score, not a match home boost. C conservative exact schedule/site ReviewedTransfer certificate, manually attested feasibility between directed windows; unresolved travel attention with same-week non-overlap and different venues, not distance, travel load or jet lag. Explicit doc string says no country/distance/load inference. Separate §15 collision/eligibility and §20 discipline.
+- J · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/models.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/models.py), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/stamina.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/stamina.py), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/match_engine.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/match_engine.py), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/players/calendar_match_state.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/calendar_match_state.py), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/players/calendar_native_health_transition.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/calendar_native_health_transition.py). MatchParticipantContext travel_modifier default 0, [-0.35,+0.35], readiness term0.10 and strength term0.1, three stamina bars, no fourth. Search for travel_modifier across both pinned src returns declaration and only those two consumers, **no producer from previous event, timezone, travel topology or slot**; participant_with_state constructs form/sharpness/fatigue, omits travel (default0). Neither ring displacement helper nor authored timezone area flows to native match/Health input. Health carry no travel fatigue/recovery authority. Existing generic manual modifier can alter initial readiness without persistent attributes, not automatic physical+biological separate load. No new ad hoc numeric simulation to infer unimplemented travel policy. Legacy single travel_tolerance isn't two distinct traits. M1019 skipped location system is not blocker. No match home bonus discovered; host-country opportunity logic is entry/tour context, not proof automatic nationality advantage in rally engine. 
+- T4 below scope actual WorldPackageCountryStore, isolated editable synthetic data, zero actual repo edits. T5 component math only.
+
+### T05-4 · CSV preview zatajuje ztrátu země, historické populace, Timezone Area a mění škálu
+
+Nový izolovaný test Python 3.12 na B/C, real WorldPackageCountryStore v TemporaryDirectory. Service blob 7d02826ba390a1b2a32f2d9a982c1929b6ccb838 B=C, storage 06da6f8d0d40c74a49b91a29d744bf88f3518ab8 B=C. Syntetický manifest editable=true, země AAA,BBB se scale v2 1..10 **bez rating_history**, 6 ratingů=4, timeline 1980:500/2020:1000, timezone A. Tři kroky:
+
+| Case B=C | Výsledek |
+|---|---|
+| vlastní CSV export → preview nezměněného souboru | reject: squash_popularity/access atd. must be integer (export 4.0, parser požaduje int) |
+| v exportu ponechán jen AAA, šest rating textů změněno na 4, dry_run=true | ok, summary total1 new0 updated1 unchanged0; uložený dataset přesně nezměněn; **žádný údaj o odstranění BBB nebo změně scale/timeline/timezone** |
+| stejný soubor dry_run=false | ok, existuje už jen AAA, scale country_ratings_1_5.v1, timeline                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     2020, timezone None |
+
+Tento výsledek je skutečná změna **izolovaného editovatelného balíčku** přes reálný storage, ne produktová exploatace read-only Official World ani změna skutečného uloženého Runu. Pokud má package rating_history, service správně flat CSV odmítá, což omezuje dopad; nenahrazuje schválený import jiných validních v2 zemí. Přechod z 4/10 na 4/5 změní normalizaci, nejen kosmetiku; navíc ztráta dat může změnit budoucí sampling. API bez mandatory preview binding zvyšuje riziko i po případné UI kontrole. Známý legacy parser integer-only staticky doložen. 
+   
+### T05-5 · Timezone ring helper funguje, ale není napojen na native sportovní kontext
+
+Python B/C stejný timezone_areas blob 9ad6b5e5b756f15de4fc491f84cc2544669d1cc2. Registry A,B,C,D pozice0–3. D→A=1 forward, A→D=1 backward, A→C=2 tie, B→B=0 none. Source validation rejects unknown/ambiguous topology. Žádné rozhodnutí směr remízy nevnucujeme. J dokládá absence producer travel_modifier a ring usage; pozitivní T05-5 není end-to-end jet lag. 
+
+## FIND-05-004 · P1 · Legacy CSV import může tiše zahodit údaje a změnit význam ratingů
+
+T05-4 reprodukuje ztrátu country/timeline/timezone a změnu scale bez odpovídajícího dry-run summary. Závažný pro data integrity při importu editable source; žádná změna actual World/Run. Nezavádět nový sportovní model. Šablona musí být roundtrip-safe nebo odmítnutá před zápisem, explicitně ukázat smazání i změněný význam. Ověřit actual Admin s local source; chránit snapshoty. (M922, M954–979.)
+
+## FIND-05-005 · P1 · Geografie je authorovaná, ale travel/jet lag se ještě automaticky nesimulují
+
+Částečný základ ring a travel readiness existuje. M996–1008 vyžaduje skutečnou historii transferu, dependent slot/čas, dvě odlišné vrstvy, fatigue/recovery/stamina, ne pouze konstantní default0 a attendance feasibility certificate. Nezaměnit schedule travel warning s fyziologickým účinkem. Přesná calibration je otevřená; absence spojení je implementation gap, ne chyba konkrétního koeficientu.
+
+## PROPOSAL-05-002 · Doporučení (není rozhodnutí)
+
+Před obecným importem preferuji versioned typed staging: source snapshot/fingerprint + explicit changed/deleted fields, typed cell error a validated target; confirm pouze exact reviewed candidate, single audit/Undo. Flat legacy export jasně označit restricted nebo zakázat při nereprezentovatelném source. U travel nejprve uložit dvě geografické hodnoty venue/transfer receipt a match-ready derived context z posledního skutečného commitment/match, bez nového baru či bydliště; teprve poté kalibrovat. C ReviewedTransfer feasibility zůstává samostatný verdict, ne biologický model. Při opravách zachovat Replay historických match receipts.
+
+### Ledger §5.4–5 (IDs pokračují bez změny předchozích)
+
+| ID | M | Pravidlo | B | C | Důkaz | PR |
+|---|---|---|---|---|---|---|
+| MA-05-0085 | 950 | Hromadný import zemí CSV do editovatelné lokální autority. | PARTIAL | PARTIAL | CSV,T4 | NOT YET AUDITED |
+| MA-05-0086 | 950 | Hromadný import populační timeline z CSV. | NOT IMPLEMENTED | NOT IMPLEMENTED | CSV,T4 | NOT YET AUDITED |
+| MA-05-0087 | 950 | Import XLSX zemí/populace. | NOT YET AUDITED | NOT YET AUDITED | CSV | NOT YET AUDITED |
+| MA-05-0088 | 950 | Import výhradně editovatelných lokálních Runů/balíčků. | PARTIAL | PARTIAL | CSV | NOT YET AUDITED |
+| MA-05-0089 | 952 | Import nepřepisuje built-in/read-only World Package. | IMPLEMENTED | IMPLEMENTED | CSV | NOT YET AUDITED |
+| MA-05-0090 | 952 | Import nepřepisuje built-in GitHub Run. | NOT YET AUDITED | NOT YET AUDITED | CSV | NOT YET AUDITED |
+| MA-05-0091 | 954 | Povinný první preview každého importu. | INCORRECT | INCORRECT | CSV | NOT YET AUDITED |
+| MA-05-0092 | 956 | Preview zobrazí plánované změny včetně odstranění. | INCORRECT | INCORRECT | CSV,T4 | NOT YET AUDITED |
+| MA-05-0093 | 957 | Preview ukáže nalezené chyby. | IMPLEMENTED | IMPLEMENTED | CSV | NOT YET AUDITED |
+| MA-05-0094 | 958 | Preview varování a problematické řádky. | PARTIAL | PARTIAL | CSV | NOT YET AUDITED |
+| MA-05-0095 | 960 | Zápis až po výslovném potvrzení svázaném s plánem. | INCORRECT | INCORRECT | CSV | NOT YET AUDITED |
+| MA-05-0096 | 962 | Oddělený staging před potvrzením. | PARTIAL | PARTIAL | CSV | NOT YET AUDITED |
+| MA-05-0097 | 962 | Dry run nezmění balíček (přímý CSV service). | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | T4 | NOT YET AUDITED |
+| MA-05-0098 | 962 | Preview platných, platných s warning a chybných řádků. | PARTIAL | PARTIAL | CSV | NOT YET AUDITED |
+| MA-05-0099 | 966 | Chyba přesný řádek a sloupec. | PARTIAL | PARTIAL | CSV | NOT YET AUDITED |
+| MA-05-0100 | 967 | Chyba zadaná problematická hodnota. | PARTIAL | PARTIAL | CSV | NOT YET AUDITED |
+| MA-05-0101 | 968 | Chyba důvod neplatnosti. | IMPLEMENTED | IMPLEMENTED | CSV | NOT YET AUDITED |
+| MA-05-0102 | 969 | Chyba očekávaný formát/rozsah/vazbu. | PARTIAL | PARTIAL | CSV | NOT YET AUDITED |
+| MA-05-0103 | 970 | Chyba příklad správného zápisu. | NOT YET AUDITED | NOT YET AUDITED | CSV | NOT YET AUDITED |
+| MA-05-0104 | 971 | Chyba doporučený způsob opravy. | NOT YET AUDITED | NOT YET AUDITED | CSV | NOT YET AUDITED |
+| MA-05-0105 | 973 | Oprava buňky v preview a opakovaná validace bez nového upload. | NOT YET AUDITED | NOT YET AUDITED | CSV | NOT YET AUDITED |
+| MA-05-0106 | 975 | Jednoznačné technické opravy jednotlivě/hromadně nabízené Adminem. | NOT YET AUDITED | NOT YET AUDITED | CSV | NOT YET AUDITED |
+| MA-05-0107 | 975 | Žádná tichá změna významu a explicit confirm. | INCORRECT | INCORRECT | T4 | NOT YET AUDITED |
+| MA-05-0108 | 977 | Hard errors blokují standardní import. | IMPLEMENTED | IMPLEMENTED | CSV | NOT YET AUDITED |
+| MA-05-0109 | 977 | Explicit import jen platných při splněných referencích. | NOT IMPLEMENTED | NOT IMPLEMENTED | CSV | NOT YET AUDITED |
+| MA-05-0110 | 977 | Neplatný partial import vysvětlí konkrétní vazby. | NOT IMPLEMENTED | NOT IMPLEMENTED | CSV | NOT YET AUDITED |
+| MA-05-0111 | 979 | Atomický potvrzený zápis schváleného výsledku. | PARTIAL | PARTIAL | CSV | NOT YET AUDITED |
+| MA-05-0112 | 979 | Jedna potvrzená importní dávka jeden auditní záznam. | NOT YET AUDITED | NOT YET AUDITED | CSV | NOT YET AUDITED |
+| MA-05-0113 | 979 | Jedna dávka jeden Undo krok. | NOT YET AUDITED | NOT YET AUDITED | CSV | NOT YET AUDITED |
+| MA-05-0114 | 979 | Chybné či přeskočené řádky zachované v error přehledu. | PARTIAL | PARTIAL | CSV | NOT YET AUDITED |
+| MA-05-0115 | 981 | Libovolné mapování sloupců, úplné doménové validace a design editoru otevřené. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
+| MA-05-0116 | 985 | Podporované vnitřní oblasti země mohou být přiřazeny do obou vrstev. | NOT YET AUDITED | NOT YET AUDITED | Z | NOT YET AUDITED |
+| MA-05-0117 | 987 | Travel Region pro fyzickou cestovní vzdálenost/náročnost. | PARTIAL | PARTIAL | Z,E | NOT YET AUDITED |
+| MA-05-0118 | 988 | Timezone Area pro biologický posun a jet lag. | PARTIAL | PARTIAL | Z,J | NOT YET AUDITED |
+| MA-05-0119 | 990 | Fyzicky dlouhý přesun může být malý timezone posun a naopak. | PARTIAL | PARTIAL | Z | NOT YET AUDITED |
+| MA-05-0120 | 990 | Turnaj přebírá obě hodnoty z hostitelské oblasti/venue. | NOT IMPLEMENTED | NOT IMPLEMENTED | Z,J | NOT YET AUDITED |
+| MA-05-0121 | 992 | Vzdálenost ne v km, hrubý počet Travel Region přechodů. | NOT IMPLEMENTED | NOT IMPLEMENTED | E,J | NOT YET AUDITED |
+| MA-05-0122 | 992 | Počet oblastí World Package, ne globální konstanta. | IMPLEMENTED | IMPLEMENTED | Z | NOT YET AUDITED |
+| MA-05-0123 | 994 | První a poslední timezone oblast sousedí. | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | T5 | NOT YET AUDITED |
+| MA-05-0124 | 994 | Nejkratší posun po ring. | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | T5 | NOT YET AUDITED |
+| MA-05-0125 | 994 | Směr cesty se uchová v displacement. | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | T5 | NOT YET AUDITED |
+| MA-05-0126 | 994 | Biologicky odlišný východ/západ, možnost vyšší east load. | NOT IMPLEMENTED | NOT IMPLEMENTED | J | NOT YET AUDITED |
+| MA-05-0127 | 996 | Jet lag podle posledního známého turnaje/zápasu a odstupu. | NOT IMPLEMENTED | NOT IMPLEMENTED | J | NOT YET AUDITED |
+| MA-05-0128 | 996 | S delším odstupem slábne až do nuly. | NOT IMPLEMENTED | NOT IMPLEMENTED | J | NOT YET AUDITED |
+| MA-05-0129 | 996 | Neznámá minulá poloha = aklimatizovaný. | PARTIAL | PARTIAL | J | NOT YET AUDITED |
+| MA-05-0130 | 996 | Přesný časový práh slábnutí otevřený. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
+| MA-05-0131 | 998 | Každý proveditelný inter-edition transfer automaticky Low/Medium/High Travel Load. | NOT IMPLEMENTED | NOT IMPLEMENTED | E,J | NOT YET AUDITED |
+| MA-05-0132 | 998 | Travel Load z hrubé vzdálenosti a času mezi posledním/prvním slotem. | NOT IMPLEMENTED | NOT IMPLEMENTED | E,J | NOT YET AUDITED |
+| MA-05-0133 | 998 | Travel Load není permanentní player attribute ani 4. stamina bar. | PARTIAL | PARTIAL | J | NOT YET AUDITED |
+| MA-05-0134 | 998 | Jednotlivé lety se v první verzi nesimulují. | NOT YET AUDITED | NOT YET AUDITED | J | NOT YET AUDITED |
+| MA-05-0135 | 1002 | Krátkodobý Travel Load přidá Fatigue. | NOT IMPLEMENTED | NOT IMPLEMENTED | J | NOT YET AUDITED |
+| MA-05-0136 | 1003 | Travel Load omezí recovery. | NOT IMPLEMENTED | NOT IMPLEMENTED | J | NOT YET AUDITED |
+| MA-05-0137 | 1004 | Travel Load sníží start všech tří stamina bars. | PARTIAL | PARTIAL | J | NOT YET AUDITED |
+| MA-05-0138 | 1005 | Travel Load přechodný, odeznívá restem. | NOT IMPLEMENTED | NOT IMPLEMENTED | J | NOT YET AUDITED |
+| MA-05-0139 | 1006 | Travel Load sám nepřepisuje trvalé attributes. | PARTIAL | PARTIAL | J | NOT YET AUDITED |
+| MA-05-0140 | 1008 | Fyzický Travel Load a biologický jet lag oddělené vrstvy. | NOT IMPLEMENTED | NOT IMPLEMENTED | J | NOT YET AUDITED |
+| MA-05-0141 | 1008 | Hodnoty, hranice, decay a dopad kalibrace později. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
+| MA-05-0142 | 1010 | Prozatímní dvě oddělené individuální predispozice. | NOT IMPLEMENTED | NOT IMPLEMENTED | J | NOT YET AUDITED |
+| MA-05-0143 | 1012 | Jet Lag Resistance. | NOT IMPLEMENTED | NOT IMPLEMENTED | J | NOT YET AUDITED |
+| MA-05-0144 | 1013 | Travel Resilience. | NOT IMPLEMENTED | NOT IMPLEMENTED | J | NOT YET AUDITED |
+| MA-05-0145 | 1015 | Vysoká predispozice neznamená bezchybnou reakci. | NOT YET AUDITED | NOT YET AUDITED | J | NOT YET AUDITED |
+| MA-05-0146 | 1015 | Publicity, stochastic relation to form/fatigue/recovery později. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
+| MA-05-0147 | 1017 | Přesné prahy/vzorce, směry, travel topology, síla, detail flights/visa otevřené. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
+| MA-05-0148 | 1019 | Origin Area/Home Base/current location, return home, multi-base a AI pobytu odložené. | NOT YET AUDITED | NOT YET AUDITED | J | NOT YET AUDITED |
+| MA-05-0149 | 1021 | Bez automatického sportovního domácího bonusu pouze podle národnosti a host country. | IMPLEMENTED | IMPLEMENTED | E,J | NOT YET AUDITED |
+| MA-05-0150 | 1021 | Budoucí individuálně pozitivní/negativní home effect nerozhodnutý. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |

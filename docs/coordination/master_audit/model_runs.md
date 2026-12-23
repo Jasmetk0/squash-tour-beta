@@ -56,3 +56,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 14:15–14:18 CET (přibl., elapsed): §26 132 ID, statická evidence shared Race, participant/replacement service, legacy engine, přesná C FAX reference a report; bez nového duplikovaného běhu. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
 
 - 14:19–14:23 CET (přibl., elapsed): §5.1–3 84 ID, T05-1/2/3 úzké Python typed cohort sondy B/C, žádná simulace celé sezony. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
+
+- 14:26–14:31 CET (přibl., elapsed): §5.4–5 66 ID, T05-4 real isolated World Package storage CSV a T05-5 ring B/C, checkout obnoven po restartu; první pokus bez sqlalchemy nepotvrdil chování, závislost doplněna, úspěšný probe na obou pinech. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.

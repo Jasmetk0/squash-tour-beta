@@ -38,7 +38,7 @@
 
 - **§26 rozpracováno:** 132 ID (118 účinných), 68 B / 72 C posouzených. Shared Race/selection má silný statický základ; replacement candidate neověřuje availability v příslušné autoritě, legacy Finals má vlastní pevný formát a standings. D06 C skutečná reference oddělena od obecného Finals/ordinary Admin a týmového scope po PA. [§26](chapter_26.md).
 
-- **§5 první výřez:** 84 ID (75 účinných), 68 B / 68 C posouzených. T05-1: kladná country share, ale deterministic weekly rounding dává nulovou šanci u zvolené malé země. T05-2: 11 shodných native birth profiles při změně 4 development/conversion ratings, ne důkaz pozdějšího nulového efektu. T05-3 interpolace numericky správně, native receipt ji označuje non-estimated bez anchor evidence. Zbývá §5.4–5.5. [§5](chapter_05.md).
+- **§5 první výřez:** 84 ID (75 účinných), 68 B / 68 C posouzených. T05-1: kladná country share, ale deterministic weekly rounding dává nulovou šanci u zvolené malé země. T05-2: 11 shodných native birth profiles při změně 4 development/conversion ratings, ne důkaz pozdějšího nulového efektu. T05-3 interpolace numericky správně, native receipt ji označuje non-estimated bez anchor evidence. Druhý výřez §5.4–5: +66 ID, celkem 150 (135 účinných), 116/116 B/C posouzeno. T05-4 flat CSV import skutečně zahodí country/timeline/timezone a mění 1–10 na 1–5 v editable package; T05-5 ring správný, chybí automatic producer pro match travel/jet lag. [§5](chapter_05.md).
 
 ## Jak přidat kapitolu
 

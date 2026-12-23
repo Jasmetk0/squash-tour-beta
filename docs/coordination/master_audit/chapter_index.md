@@ -67,7 +67,7 @@
 \* §20: 20 ID, 15 účinných, 13 B / 13 C posouzených. Další volné ID MA-20-0021.
 
 \* §21: 73 ID, 65 účinných, 44 B / 44 C posouzených. Další volné ID MA-21-0074.
-\* §5: 84 ID, 75 účinných, 68 B / 68 C posouzených; další volné MA-05-0085; §5.4–5.5 zbývá.
+\* §5: 150 ID, 135 účinných, 116 B / 116 C posouzených; další volné MA-05-0151; §5.1–5.5 pokryty výřezy, zbývající U a atomizace otevřené.
 \* §26: 132 ID, 118 účinných, 68 B / 72 C posouzených; další volné MA-26-0133. Team WC a olympiáda mimo PA, viz [§26](chapter_26.md).
 
 ## První kapitola

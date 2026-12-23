@@ -1,9 +1,9 @@
-"""Larger full binary fields, with strictly synthetic schedules and awards."""
-from collections import Counter
+"""Full binary Q sections with synthetic Main capacities, schedules and awards."""
+from itertools import groupby
 
 import pytest
 
-from tests.api.test_gen2_ordinary_template_package import EVENT, _create, _entry, _inspect, _play
+from tests.api.test_gen2_ordinary_template_package import EVENT, _create, _entry, _inspect, _play, binding
 from tests.api.test_gen2_ordinary_template_wild_cards import OPEN32, _positions, _reviewed
 
 pytestmark = pytest.mark.smoke
@@ -21,12 +21,25 @@ def _with_reserve(first, count, *, qualification=False):
 
 def _selected(shape, q_wc):
     _, direct, main_wc, sections, width, *_ = shape
-    return _reviewed(
+    request = _reviewed(
         shape,
         main=_with_reserve(direct + 1, main_wc),
         qualification=_with_reserve(sections * width - q_wc + 1, q_wc, qualification=True),
         count=q_wc,
     )
+    if sections * width != 192:
+        return request
+    # Extra size probe, outside the nine modern pilot shapes. Spread seven
+    # Main rounds across two weeks and rebind before native preview.
+    item, = request.editions
+    plan = item.source.schedule
+    tail = tuple(pos.model_copy(update={
+        "week": pos.week.model_copy(update={"week": 11}), "slot": i,
+    }) for i, pos in enumerate(plan.main[4:], 1))
+    updated = plan.model_copy(update={"main": plan.main[:4] + tail})
+    source = item.source.model_copy(update={"schedule": updated})
+    bound = item.model_copy(update={"source": source, "binding": binding(item.components, source.witness)})
+    return request.model_copy(update={"editions": (bound,)})
 
 
 def _allocation(authority, n):
@@ -46,7 +59,8 @@ def _draw(tour, shape, q_wc):
     qual = _allocation(receipt["initial_qualification_wild_card_authority"], q_wc)
     assert not main & qual
     draw = receipt["draw"]
-    assert len(draw["main"]["slots"]) == size and not draw["main"]["bye_slot_indexes"]
+    assert len(draw["main"]["slots"]) == shape[-2]
+    assert len(draw["main"]["bye_slot_indexes"]) == shape[-2] - size
     assert len(draw["qualification_sections"]) == sections
     assert sum(s.get("seed_number") is not None for s in draw["main"]["slots"]) == ms
     for part in draw["qualification_sections"]:
@@ -62,26 +76,40 @@ def _draw(tour, shape, q_wc):
     return binding
 
 
-def _published(view, shape, played):
+def _check_awards(binding, q, main, matches, results):
+    # All stages below use only the synthetic table. An unplayed BYE alone
+    # never earns a higher award. Check every player, including qualifiers.
+    winners = {m["match_id"]: m["winner_player_id"] for m in matches}
+    inputs = binding["draw_input"]
+    qualified = {winners[mid] for mid in q[-1]}
+    accepted = set(inputs["direct_main_player_ids"]) | set(inputs["wild_card_player_ids"])
+    assert qualified.isdisjoint(accepted)
+    main_points = dict.fromkeys(accepted | qualified, 100 - 10*len(main))
+    for stage, group in enumerate(main, 1):
+        for mid in group:
+            assert winners[mid] in main_points
+            main_points[winners[mid]] = 100 - 10*(len(main) - stage)
+    q_points = dict.fromkeys(inputs["qualification_player_ids"], 3)
+    q_points.update(dict.fromkeys(qualified, 20))
+    assert {r["player_id"] for r in results} == main_points.keys() | q_points.keys()
+    for row in results:
+        pid = row["player_id"]
+        assert row["main_points"] == main_points.get(pid, 0)
+        assert row["qualification_points"] == q_points.get(pid, 0)
+
+
+def _published(view, shape, q, main, binding):
     size, _, _, sections, width, *_ = shape
     population = size + sections * (width - 1)
     evidence = view["edition_evidence"][EVENT]
     matches, results = evidence["matches"], evidence["results"]
-    ids = {mid for group in played for mid in group}
+    ids = {mid for group in q + main for mid in group}
     assert ids == {m["match_id"] for m in matches}
     assert len(ids) == len(matches) == population - 1
     assert all(m["rally_count"] > 0 for m in matches)
     awards = {r["player_id"]: r["main_points"] + r["qualification_points"] for r in results}
     assert len(awards) == len(results) == population
-    # Full binary fields have no BYE adjustments. Count actual finishing
-    # places at each stage using only this fixture's synthetic award ladder.
-    main = Counter({100: 1, 0: population - size})
-    for n in range(1, size.bit_length()):
-        main[100 - 10*n] = 2 ** (n - 1)
-    assert Counter(r["main_points"] for r in results) == main
-    assert Counter(r["qualification_points"] for r in results) == {
-        20: sections, 3: sections * (width - 1), 0: size - sections,
-    }
+    _check_awards(binding, q, main, matches, results)
     ranking = view["state"]["rankings"][-1]["rows"]
     assert {r["player_id"]: r["points"] for r in ranking if r["points"]} == awards
     return sum(m["rally_count"] for m in matches)
@@ -90,6 +118,13 @@ def _published(view, shape, played):
 @pytest.mark.parametrize(("shape", "q_wc", "players"), [
     pytest.param(OPEN32, 2, 96, id="M32-Q16"),
     pytest.param(FULL128, 8, 480, id="M128-Q128"),
+    pytest.param((32, 24, 2, 6, 4, 8, 6, 32, 4), 2, 112, id="M32-Q24"),
+    pytest.param((48, 40, 4, 4, 4, 16, 4, 64, 4), 2, 128, id="M48-Q16"),
+    pytest.param((48, 38, 4, 6, 4, 16, 6, 64, 4), 2, 144, id="M48-Q24"),
+    pytest.param((56, 44, 5, 7, 4, 16, 7, 64, 4), 3, 160, id="M56-Q28"),
+    pytest.param((96, 72, 8, 16, 2, 32, 16, 128, 2), 4, 240, id="M96-Q32"),
+    pytest.param((96, 76, 8, 12, 4, 32, 12, 128, 4), 4, 288, id="M96-Q48"),
+    pytest.param((128, 96, 8, 24, 8, 32, 48, 128, 8), 8, 592, id="M128-Q192"),
 ])
 def test_reviewed_full_field_real_matches_and_publication(tmp_path, shape, q_wc, players):
     request = _selected(shape, q_wc)
@@ -106,13 +141,20 @@ def test_reviewed_full_field_real_matches_and_publication(tmp_path, shape, q_wc,
         middle = tour.save()
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == middle["saved_head_revision_id"]
-        main = _play(tour, schedule.main)
-        assert [len(r) for r in main] == [shape[0] >> n for n in range(1, len(main)+1)]
+        main = []
+        for week, rounds in groupby(schedule.main, key=lambda p: p.week.week):
+            if main:
+                tour.step("transition", f"open-w{week}")
+                tour.save()
+            main.extend(_play(tour, rounds))
+        counts = [shape[-2] >> n for n in range(1, len(main)+1)]
+        counts[0] -= shape[-2] - shape[0]
+        assert [len(r) for r in main] == counts
         tour.step("confirm-result", "confirm-open", edition_id=EVENT)
         tour.save()
         tour.step("transition", "publish-open")
         published = tour.save()
-    rallies = _published(published, shape, q + main)
+    rallies = _published(published, shape, q, main, binding)
     assert career.audit()["head"] == published["saved_head_revision_id"]
     _inspect(career, career.source, request, published, binding)
     matches = sum(map(len, q + main))

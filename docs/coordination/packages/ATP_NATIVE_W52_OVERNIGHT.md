@@ -226,3 +226,22 @@ ranking artifact is an explicit input to the metadata, not an instruction
 to apply that policy to a Run. The temporary branch job checks only the
 bridge and its direct interoperation with that exact planner. No external
 collection, historical profiles or career artifacts are included.
+
+## Planner interoperation · 00:49 CET
+
+[7390d183](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51467040328/job/159046484853)
+passed 8/8 bridge tests in 2.75 s and the separate Node plan/compare
+probe against the staged planner at 147432ed. Compiled 54 **synthetic**
+bindings over 27 W52 years, in two review groups of 28 and 26 with one
+separate exception. A one-edition schedule change invalidated the affected
+group and exception references. The other group remained current. This
+is a metadata compatibility check. It grants no permissions and provides
+no evidence of 27 years of simulated play. See
+`tests/support/ordinary_template_review_probe.py` for direct reproduction.
+
+Next targeted matrix uses the same native test harness for the eight
+remaining full-Q knockout geometries beside M28/Q16 from the modern pilot.
+The M128/Q192 capacity probe adds a two-week Main on top of a Q week.
+M32/Q16 and M128/Q128 are included again because the assertions now
+check points for **each** player by played round, including BYE unlocks
+and both WC paths. The isolated workflow targets this file only.

@@ -222,10 +222,10 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0177 | 2470 | Přesné travel prahy, sankce a důkaz podezření otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-13-0178 | 2470 | Migrace nepřepíše starší pravidla a výsledky | PARTIAL | PARTIAL | §7 §6 | Ø |
 | MA-13-0179 | 2474–2486 | Prestige Score, Category default, vývoj, modifier, Appeal a přesná škála prozatímní | UNDECIDED | UNDECIDED | M | Ø |
-| MA-13-0180 | 2490 | Lifecycle vychází ze skutečné historie událostí | PARTIAL | PARTIAL | LC | Ø |
-| MA-13-0181 | 2492 | Hlavní lifecycle Draft→Scheduled→In Progress→Completed | PARTIAL | PARTIAL | LC | Ø |
-| MA-13-0182 | 2492 | Nepoužitý soukromý Draft odstranit; nepoužitý Scheduled může zpět | NOT YET AUDITED | NOT YET AUDITED | LC | Ø |
-| MA-13-0183 | 2492 | Veřejná nebo použitá Edition se nesmí vrátit do Draftu | NOT YET AUDITED | NOT YET AUDITED | LC | Ø |
+| MA-13-0180 | 2490 | Lifecycle vychází ze skutečné historie událostí | PARTIAL | PARTIAL | LC R13LC | Ø |
+| MA-13-0181 | 2492 | Hlavní lifecycle Draft→Scheduled→In Progress→Completed | PARTIAL | PARTIAL | LC R13LC | Ø |
+| MA-13-0182 | 2492 | Nepoužitý soukromý Draft odstranit; nepoužitý Scheduled může zpět | PARTIAL | PARTIAL | R13LC draft lifecycle | Ø |
+| MA-13-0183 | 2492 | Veřejná nebo použitá Edition se nesmí vrátit do Draftu | PARTIAL | PARTIAL | R13LC draft lifecycle | Ø |
 | MA-13-0184 | 2492 | Terminální verleden jen branch/history | PARTIAL | PARTIAL | LC §7 | Ø |
 | MA-13-0185 | 2493 | Entries komponentní stavy Not Open až Finalized | PARTIAL | PARTIAL | LC §15 | Ø |
 | MA-13-0186 | 2493 | Entry List Not Published→Published | PARTIAL | PARTIAL | LC | Ø |
@@ -233,35 +233,35 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0188 | 2493 | Q Not Applicable/Not Started→In Progress→Completed | PARTIAL | PARTIAL | QX LC | Ø |
 | MA-13-0189 | 2493 | MD Not Started→In Progress→Completed | PARTIAL | PARTIAL | QX LC | Ø |
 | MA-13-0190 | 2493 | Fáze/kolo/zápas mají vlastní stav | PARTIAL | PARTIAL | QX LC | Ø |
-| MA-13-0191 | 2494 | Public Hidden→Announced | INCORRECT | PARTIAL | T13-1 PUB | Ø |
+| MA-13-0191 | 2494 | Public Hidden→Announced | INCORRECT | PARTIAL | T13-1 PUB R13LC | Ø |
 | MA-13-0192 | 2494 | Public Entries Open→Closed→List Published→Draw Published→Q→MD→Completed | PARTIAL | PARTIAL | PUB | Ø |
-| MA-13-0193 | 2496 | Viewer srozumitelně Qualification entries only v Q entry okně | NOT YET AUDITED | NOT YET AUDITED | PUB §15 | Ø |
-| MA-13-0194 | 2496 | Viewer jen veřejně známý stav v prohlíženém weeku | INCORRECT | PARTIAL | T13-1 PUB | Ø |
-| MA-13-0195 | 2496 | Admin přesné entry stavy, deadline/freezes/dependency warnings | PARTIAL | PARTIAL | LC | Ø |
+| MA-13-0193 | 2496 | Viewer srozumitelně Qualification entries only v Q entry okně | NOT IMPLEMENTED | NOT IMPLEMENTED | R13LC no Q-only stage | Ø |
+| MA-13-0194 | 2496 | Viewer jen veřejně známý stav v prohlíženém weeku | INCORRECT | PARTIAL | T13-1 PUB R13LC | Ø |
+| MA-13-0195 | 2496 | Admin přesné entry stavy, deadline/freezes/dependency warnings | PARTIAL | PARTIAL | LC R13LC | Ø |
 | MA-13-0196 | 2496 | Stav pouze explicitní doménovou akcí, ne raw dropdown | PARTIAL | PARTIAL | LC | Ø |
 | MA-13-0197 | 2496 | Přesné délky entry windows otevřené | UNDECIDED | UNDECIDED | PAQ-083 | Ø |
-| MA-13-0198 | 2498 | Uložit neúplný Draft s označením chybějících dat | PARTIAL | PARTIAL | §4 LC | Ø |
+| MA-13-0198 | 2498 | Uložit neúplný Draft s označením chybějících dat | PARTIAL | PARTIAL | §4 LC R13LC | Ø |
 | MA-13-0199 | 2498 | Nesouvisející operace neblokovat | PARTIAL | PARTIAL | §4 LC | Ø |
-| MA-13-0200 | 2498 | Schedule/entry/los/sim až po relevantních prerequisites | PARTIAL | PARTIAL | LC QX | Ø |
-| MA-13-0201 | 2498 | Červená operation-scoped chyba, příčina a oprava | PARTIAL | PARTIAL | LC | Ø |
-| MA-13-0202 | 2500 | Nepoužitý interní Plan/Draft odstranit, změnu auditovat | NOT YET AUDITED | NOT YET AUDITED | LC | Ø |
-| MA-13-0203 | 2500 | Veřejná/již použitá Edition nemizí bez stopy | PARTIAL | PARTIAL | LC | Ø |
+| MA-13-0200 | 2498 | Schedule/entry/los/sim až po relevantních prerequisites | PARTIAL | PARTIAL | LC QX R13LC | Ø |
+| MA-13-0201 | 2498 | Červená operation-scoped chyba, příčina a oprava | PARTIAL | PARTIAL | LC R13LC | Ø |
+| MA-13-0202 | 2500 | Nepoužitý interní Plan/Draft odstranit, změnu auditovat | PARTIAL | PARTIAL | R13LC draft lifecycle | Ø |
+| MA-13-0203 | 2500 | Veřejná/již použitá Edition nemizí bez stopy | PARTIAL | PARTIAL | LC R13LC | Ø |
 | MA-13-0204 | 2502 | Každá Edition Ranked či Unranked | IMPLEMENTED | IMPLEMENTED | I | Ø |
-| MA-13-0205 | 2502 | Běžný Ranked default, Unranked výslovně | IMPLEMENTED | IMPLEMENTED | I | Ø |
+| MA-13-0205 | 2502 | Běžný Ranked default, Unranked výslovně | IMPLEMENTED | IMPLEMENTED | I R13LC | Ø |
 | MA-13-0206 | 2502 | Kategorie sama neurčuje Ranked status | PARTIAL | PARTIAL | I | Ø |
-| MA-13-0207 | 2502 | Unranked Only typ bez možnosti Ranked změny | NOT YET AUDITED | NOT YET AUDITED | LC | Ø |
-| MA-13-0208 | 2504 | Ranked před announcement/entries/sim má kompletní Q a MD points | PARTIAL | PARTIAL | I QX | Ø |
-| MA-13-0209 | 2504 | Neúplný Ranked pouze interní Draft, Viewer ho nesmí použít | INCORRECT | PARTIAL | T13-2 PUB | Ø |
-| MA-13-0210 | 2504 | Neúplný Ranked nesmí použít hráčská AI | NOT YET AUDITED | NOT YET AUDITED | PUB | Ø |
-| MA-13-0211 | 2504 | Prize money není povinné PA prerequisite | PARTIAL | PARTIAL | I | Ø |
-| MA-13-0212 | 2506 | Před announcementem Draft ranked status lze změnit oběma směry | PARTIAL | PARTIAL | LC | Ø |
-| MA-13-0213 | 2506 | Oznámený Unranked nesmí přejít na Ranked | NOT YET AUDITED | NOT YET AUDITED | LC | Ø |
-| MA-13-0214 | 2506 | Oznámený Ranked před startem jen výslovně s preview na Unranked | NOT YET AUDITED | NOT YET AUDITED | LC | Ø |
-| MA-13-0215 | 2508 | Od první skutečné Q/MD rally normální status lock | NOT YET AUDITED | NOT YET AUDITED | LC | Ø |
-| MA-13-0216 | 2508 | Mimořádná Ranked→Unranked jen důvod, public update, audit a přepočet | NOT YET AUDITED | NOT YET AUDITED | LC §18 | Ø |
-| MA-13-0217 | 2508 | Po zahájení Unranked→Ranked zakázán | NOT YET AUDITED | NOT YET AUDITED | LC | Ø |
-| MA-13-0218 | 2510 | Pozdější odebrání Ranked zachová historické snapshoty, draw a rozhodnutí | NOT YET AUDITED | NOT YET AUDITED | §18 | Ø |
-| MA-13-0219 | 2510 | Body odstranit z nového rankingu od účinného bodu rozhodnutí | NOT YET AUDITED | NOT YET AUDITED | §18 | Ø |
+| MA-13-0207 | 2502 | Unranked Only typ bez možnosti Ranked změny | NOT IMPLEMENTED | NOT IMPLEMENTED | R13LC Unranked Only absent | Ø |
+| MA-13-0208 | 2504 | Ranked před announcement/entries/sim má kompletní Q a MD points | PARTIAL | PARTIAL | I QX R13LC | Ø |
+| MA-13-0209 | 2504 | Neúplný Ranked pouze interní Draft, Viewer ho nesmí použít | INCORRECT | PARTIAL | T13-2 PUB R13LC | Ø |
+| MA-13-0210 | 2504 | Neúplný Ranked nesmí použít hráčská AI | PARTIAL | PARTIAL | R13LC T13-5 points/notice | Ø |
+| MA-13-0211 | 2504 | Prize money není povinné PA prerequisite | PARTIAL | PARTIAL | I R13LC | Ø |
+| MA-13-0212 | 2506 | Před announcementem Draft ranked status lze změnit oběma směry | PARTIAL | PARTIAL | LC R13LC | Ø |
+| MA-13-0213 | 2506 | Oznámený Unranked nesmí přejít na Ranked | PARTIAL | PARTIAL | R13LC status guards | Ø |
+| MA-13-0214 | 2506 | Oznámený Ranked před startem jen výslovně s preview na Unranked | NOT IMPLEMENTED | NOT IMPLEMENTED | R13LC no public status change | Ø |
+| MA-13-0215 | 2508 | Od první skutečné Q/MD rally normální status lock | PARTIAL | PARTIAL | R13LC status guards | Ø |
+| MA-13-0216 | 2508 | Mimořádná Ranked→Unranked jen důvod, public update, audit a přepočet | NOT IMPLEMENTED | NOT IMPLEMENTED | R13LC no public status change | Ø |
+| MA-13-0217 | 2508 | Po zahájení Unranked→Ranked zakázán | PARTIAL | PARTIAL | R13LC status guards | Ø |
+| MA-13-0218 | 2510 | Pozdější odebrání Ranked zachová historické snapshoty, draw a rozhodnutí | PARTIAL | PARTIAL | R13LC result correction boundary | Ø |
+| MA-13-0219 | 2510 | Body odstranit z nového rankingu od účinného bodu rozhodnutí | PARTIAL | PARTIAL | R13LC result correction boundary | Ø |
 | MA-13-0220 | 2512 | Unranked nepotřebuje bodovou tabulku | IMPLEMENTED | IMPLEMENTED | I | Ø |
 | MA-13-0221 | 2512 | Unranked výsledek nevstupuje do rankingu/Best N | PARTIAL | PARTIAL | LC | Ø |
 | MA-13-0222 | 2512 | Unranked plnohodnotné fatigue/stamina/health/form/development | PARTIAL | PARTIAL | §11 LC | Ø |
@@ -269,33 +269,33 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0224 | 2514 | Admin explicitní doménová lifecycle akce, validace, audit a dopad | PARTIAL | PARTIAL | LC | Ø |
 | MA-13-0225 | 2516 | Rozběhnutý turnaj nelze beze stopy přeskočit | PARTIAL | PARTIAL | SE QX | Ø |
 | MA-13-0226 | 2520 | Uložený přesný announcement_week | PARTIAL | PARTIAL | PUB | Ø |
-| MA-13-0227 | 2520 | Před announcementem Viewer nevidí interní Draft | INCORRECT | PARTIAL | T13-1 PUB | Ø |
-| MA-13-0228 | 2520 | Před announcementem AI nesmí použít interní Draft | NOT YET AUDITED | PARTIAL | PUB | Ø |
-| MA-13-0229 | 2522 | Viewer i hráči stejné veřejné datum | NOT YET AUDITED | NOT YET AUDITED | PUB | Ø |
-| MA-13-0230 | 2524 | Announcement přes Week Transition cílového W | PARTIAL | PARTIAL | PUB | Ø |
-| MA-13-0231 | 2524 | Autoritativní veřejný World Event | PARTIAL | PARTIAL | PUB | Ø |
+| MA-13-0227 | 2520 | Před announcementem Viewer nevidí interní Draft | INCORRECT | PARTIAL | T13-1 PUB R13PUB | Ø |
+| MA-13-0228 | 2520 | Před announcementem AI nesmí použít interní Draft | PARTIAL | PARTIAL | R13LC T13-5 points/notice | Ø |
+| MA-13-0229 | 2522 | Viewer i hráči stejné veřejné datum | INCORRECT | PARTIAL | R13PUB T13-1/2 native notice | Ø |
+| MA-13-0230 | 2524 | Announcement přes Week Transition cílového W | PARTIAL | PARTIAL | PUB R13PUB | Ø |
+| MA-13-0231 | 2524 | Autoritativní veřejný World Event | PARTIAL | PARTIAL | PUB R13PUB | Ø |
 | MA-13-0232 | 2524 | Viewer a AI vědí až od události | INCORRECT | PARTIAL | T13-1 PUB | Ø |
 | MA-13-0233 | 2527 | Explicitní Edition override první priorita notice | PARTIAL | PARTIAL | PUB | Ø |
-| MA-13-0234 | 2528 | Series default/lead time druhá priorita | NOT YET AUDITED | NOT YET AUDITED | PUB F2 | Ø |
-| MA-13-0235 | 2529 | Category fallback třetí priorita | NOT YET AUDITED | NOT YET AUDITED | PUB F2 | Ø |
-| MA-13-0236 | 2532 | Announcement nejméně plný week před nejčasnější provozní událostí | PARTIAL | PARTIAL | PUB | Ø |
-| MA-13-0237 | 2532 | Interní Draft edit není provozní událost | PARTIAL | PARTIAL | PUB | Ø |
-| MA-13-0238 | 2532 | Nevalidní kombinace operation-scoped blocker a nejbližší povolený week | PARTIAL | PARTIAL | PUB | Ø |
-| MA-13-0239 | 2534–2539 | Before Announcement zůstává pouze první veřejná verze | NOT YET AUDITED | NOT YET AUDITED | PUB | Ø |
-| MA-13-0240 | 2534–2539 | Publication week pro pozdější změny a Tournament Update | NOT YET AUDITED | NOT YET AUDITED | PUB | Ø |
-| MA-13-0241 | 2534–2539 | Pending změny pouze Admin, společný update možný, individuální audit | NOT YET AUDITED | NOT YET AUDITED | PUB | Ø |
-| MA-13-0242 | 2541 | Po actual announcementu Before Announcement zakázáno bez historie | NOT YET AUDITED | NOT YET AUDITED | PUB | Ø |
-| MA-13-0243 | 2541 | Emergency Update během týdne účinný na bezpečné hranici s důvodem | NOT YET AUDITED | NOT YET AUDITED | PUB | Ø |
+| MA-13-0234 | 2528 | Series default/lead time druhá priorita | NOT IMPLEMENTED | NOT IMPLEMENTED | R13PUB lead priority absent | Ø |
+| MA-13-0235 | 2529,2530 | Category fallback třetí priorita | NOT IMPLEMENTED | NOT IMPLEMENTED | R13PUB lead priority absent | Ø |
+| MA-13-0236 | 2532 | Announcement nejméně plný week před nejčasnější provozní událostí | PARTIAL | PARTIAL | PUB R13PUB | Ø |
+| MA-13-0237 | 2532 | Interní Draft edit není provozní událost | PARTIAL | PARTIAL | PUB R13PUB | Ø |
+| MA-13-0238 | 2532 | Nevalidní kombinace operation-scoped blocker a nejbližší povolený week | PARTIAL | PARTIAL | PUB R13PUB | Ø |
+| MA-13-0239 | 2534–2539 | Before Announcement zůstává pouze první veřejná verze | PARTIAL | PARTIAL | R13PUB initial notice only | Ø |
+| MA-13-0240 | 2534–2539 | Publication week pro pozdější změny a Tournament Update | NOT IMPLEMENTED | NOT IMPLEMENTED | R13PUB no update clock | Ø |
+| MA-13-0241 | 2534–2539 | Pending změny pouze Admin, společný update možný, individuální audit | NOT IMPLEMENTED | NOT IMPLEMENTED | R13PUB no update clock | Ø |
+| MA-13-0242 | 2541 | Po actual announcementu Before Announcement zakázáno bez historie | PARTIAL | PARTIAL | R13PUB initial notice only | Ø |
+| MA-13-0243 | 2541 | Emergency Update během týdne účinný na bezpečné hranici s důvodem | NOT IMPLEMENTED | NOT IMPLEMENTED | R13PUB no update clock | Ø |
 | MA-13-0244 | 2541 | Změna nepřepočítá dřívější rozhodnutí a historii | PARTIAL | PARTIAL | PUB | Ø |
-| MA-13-0245 | 2543 | Historický Viewer právě tehdy známá public verze | INCORRECT | PARTIAL | T13-1 PUB | Ø |
-| MA-13-0246 | 2543 | Admin obnoví interní pending verze, public timing, event, audit | NOT YET AUDITED | NOT YET AUDITED | PUB | Ø |
+| MA-13-0245 | 2543 | Historický Viewer právě tehdy známá public verze | INCORRECT | PARTIAL | T13-1 PUB R13PUB | Ø |
+| MA-13-0246 | 2543 | Admin obnoví interní pending verze, public timing, event, audit | PARTIAL | PARTIAL | R13PUB initial notice only | Ø |
 | MA-13-0247 | 2545 | Alternativa bez oznámeného turnaje pouze branch/history a regenerace následků | PARTIAL | PARTIAL | §7 LC | Ø |
 | MA-13-0248 | 2545 | Původní branch zachovaná nebo obnovitelná | PARTIAL | PARTIAL | §7 | Ø |
-| MA-13-0249 | 2547 | AI plánuje jen tehdy skutečně veřejně potvrzené turnaje | NOT YET AUDITED | PARTIAL | PUB | Ø |
-| MA-13-0250 | 2547 | AI nečte skryté plány či budoucí announcement | NOT YET AUDITED | PARTIAL | PUB | Ø |
+| MA-13-0249 | 2547 | AI plánuje jen tehdy skutečně veřejně potvrzené turnaje | PARTIAL | PARTIAL | R13LC T13-5 points/notice | Ø |
+| MA-13-0250 | 2547 | AI nečte skryté plány či budoucí announcement | PARTIAL | PARTIAL | R13LC T13-5 points/notice | Ø |
 | MA-13-0251 | 2549 | Predikce budoucího opakování turnaje z veřejné historie pozdější směr | UNDECIDED | UNDECIDED | M scope | Ø |
 
-Dílčí vzorek 251 ID, 240 účinných (včetně stále rozhodnutých budoucích kontraktů mimo PA); audit B 215, C 218; zbývá U 25/22. Žádná celková shoda §13 netvrzena; další volné ID MA-13-0252. Kombinované řádky, budoucí odložené podrobnosti a překryvy §4/§6/§15 doplnit/dedup. Prioritně §14–18.
+Dílčí vzorek 251 ID, 240 účinných (včetně stále rozhodnutých budoucích kontraktů mimo PA); audit B 240, C 240; zbývá U 0/0 v evidovaném vzorku. Žádná celková shoda §13 netvrzena; další volné ID MA-13-0252. Kombinované řádky, budoucí odložené podrobnosti a překryvy §4/§6/§15 doplnit/dedup. Prioritně §14–18.
 
 **Residual reuse §4/R4S-3:** MA-13-0011/12/0072/73/74 přehodnoceny P na obou pinech. Dry-run candidate ID/key deterministic/read-only, obsahuje ale name/category/week a ne obecný stabilní Series+season+occurrence; C má fixture-specific S2 materialization. Ne nový runtime důkaz.
 
@@ -368,3 +368,25 @@ C [EntryObligation/EntryTravelCheck](https://github.com/Jasmetk0/squash-tour-bet
 MA-13-0166 P pro dílčí detection a explicit disciplinární zero; 0167/68/70 N pro automatické investigation rychlého vyřazení, skutečné závažnější no-show a omluvené conditioned WD; neimplikovat úmysl z rychlé prohry. 0169/71/72 B N (specializovaný contract), C P konkrétní portfolio/site certificate, 0175/76 P immutable schedule a explicit auditovaný initial adopt, ne sportovní recovery/reflow exception. Všechna numerická pravidla kalibrace zůstávají otevřená, nic nově neschvalujeme. Doporučení (nikoli rozhodnutí): producer actual obligation facts z Saved match positions a výsledků/withdrawal, directional travel evidence od skutečného last played slotu k next commitment (včetně season/week hranic), action attention→review→historically versioned policy, ne tvrdá vina nebo stejný-week blanket lock. Později Travel Load zavést jako explicitní state effect, ne podruhé do výkonu. Bez nového runtime testu nyní.
 
 **Lokátory §13.4:** M2389 intro → 0120–21; M2400,2402,2403 příklad legální překrývající chronologie již 0125–27; M2422 hard-rule intro → 0140–45; M2432 lexicographic intro → 0146–52. Šest lokátorů reconciled aliasy. §13.6 všechny recorded U posouzeny; další §13.8/9.
+
+## Residual R13LC/PUB · lifecycle, ranked status a skutečná veřejná verze · 23.12. 17:57 CET
+
+**R13LC – soukromé Drafty a stav.** C [EditionDraft](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/edition_draft.py) D09 private incomplete input, operation findings po polích, [book/execute](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/edition_drafts.py#L203-L266) auditable upsert a fingerprint, runtime.pending + explicitní Save; data nejsou předávána Tour, AI nebo Viewer. DraftBook consistency vyžaduje, aby všechny receipt edition IDs stále existovaly; neobsahuje samostatnou delete action/archival tombstone. _require_unused_id chrání active/reviewed/historical Edition ID, [promotion](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/edition_promotion.py#L172-L235) ověřuje exact Saved private Draft match reviewed ranked synthetic source, future notice, explicit source digest; odlišná Scheduled authority a archive private editor, ne obecný návrat přechodu Scheduled → Draft při ztrátě prerequisites. B generic file-backed planning list umí odstranění před použitím (R13I/P), ne úplný audit Plan delete. Generic [RunPackageService.edit_entity](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_package_service.py#L749-L815) nahrazuje payload pod exact state/draft CAS, ne typed Edition/public timing transition; native fork root v2 tuto cestu fail-closed zakazuje (#L112–115). Není důkaz ztracené skutečné sportovní historie. MA-13-0182/83/0202 P. Viewer generický Q-only public stage chybí (nativní detail label application origin není globální stav Qualification entries only); no explicit Unranked Only category/type policy v B/C modelu, jen ranked flag a point table, C draft opraví ranked/unranked. MA-13-0193/0207 N.
+
+[B/C HTTP ranking PATCH](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_seasons.py#L495-L505) kontroluje derived lifecycle.current_stage == planned, [file service](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/season_calendar_service.py#L154-L174) event.status == planned, nikoli actual public notice / first-rally lock. Blokuje re-ranking po vzniku entry/draw artefaktů i před prvním zápasem, ale explicit public Ranked→Unranked předstartovní impact flow chybí. Native frozen CalendarTourEdition/owned binding point_table jsou invarianty; není nový normal edit/re-rank command po notice. Generic edit payload není proper binding. MA-13-0213/15/17 P pro ochranné guards, ne celé timing contract. 0214/16 N pro veřejný impact update a výjimečné odebrání Ranked. [CalendarRankingResultVersion](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/rankings/calendar_source_history.py#L30-L88) a resolver #L135–152 odděluje efektivní korekce od historických snapshotů, zachovává origin timing; §18 korekční pathway nejsou důkaz orchestrace remove Ranked status všech účinků. P pro as-of/versioned correction, nikoli revocation mechanismus nebo kompletní PA compensation.
+
+### FIND-13-008 · P1 · Generic Entry guard má odlišné chování explicitní a legacy Ranked konfigurace (T13-5)
+
+B/C [SeasonEntryBatchService](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/season_entry_batch_service.py#L90-L153) kontroluje same season/pairwise overlap a event.points_table_complete. [Single Entry](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/season_entry_list_service.py#L158-L186) stejný points check. Není tu notice guard; authoritative Entry batch path _generate_authoritative_entry_batch bere requested event IDs ze Saved Run Calendar a vrací snapshot-backed proposal (ne native automatic path). C [CalendarTourEdition](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/calendar_tour.py#L120-L162) zase striktně kontroluje point table před announcement a canonical binding; native phase konkrétní Q/Main. T13-4 ukázala, jak reálná legacy create-only conversion vytvoří implicitně Ranked/legacy flag s empty table a points_table_complete=True. T13-2 prokázala pouze generic Viewer disclosure, nikoliv AI. T13-5 záměrně izoluje další operation gate: B/C, Python3.12.16; skutečný SeasonEntryBatchService s event_snapshots typed CalendarEvent SW10, notice budoucí SW7, status planned, MD8, FAX W61/O37, dry_run=True; jediný explicitní test double EmptyRoster vrátí players=[] a spočítá volání get_active_players; žádný reálný roster, DB ani simulated decision. Výsledky identické:
+
+| Vstup | points_table_complete | Roster read | Výsledek |
+|---|---|---:|---|
+| explicit Ranked + {} | False | 0 | Ranked incomplete points guard, named required stages |
+| default legacy Ranked + {} | True | 1 | No active season players |
+| explicit Unranked před notice | True | 1 | No active season players |
+
+Pozitivní kontrola explicit incomplete guard funguje. Legacy implicitní incomplete projde kontrolou do získání autoritativního hráčského vstupu a future notice se zde neověří ani u Unranked. To je přesný rozdíl validation boundary, **ne prokázaná dokončená AI volba, uložený entry list, skutečný neplatný sportovní start či únik native D09 draftu**. Proto P pro celkový AI safety contract a praktické P1 doporučení: native product entry čte pouze authenticated public-version receipt s complete exact Ranked points, ne kompatibilní legacy boolean. Staré nerelevantní legacy cesty po přechodu na Gen II spíše oddělit/archivovat; žádná změna runtime v tomto PR.
+
+**R13PUB – announcement versus veřejná editace.** B má také CalendarTourService transition announced_edition_ids a actual notice guard pro sporting command (B L1700/L1792; C [L1735–1770/L1834–1851](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_tour_service.py#L1735-L1851)), C [CalendarAnnouncementBatch](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_announcement_batch.py) ověřuje skutečnou one-time publication v přesném transition/rankingu, ne plán, as_of nemůže být budoucí. C [native Viewer projection](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_tour_viewer_projection.py#L36-L83) filtruje ordinal a actual announced IDs nebo prestart notice; C native portfolio _announced guard/freeze actual public_ids (§6/R6H), timing.main_open notice +1 v [automatic_entry_plan](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/automatic_entry_plan.py#L165-L190). Oddělit skutečnou public autoritu od samotného explicitního future notice v source. B/C T13-1/2 generic Saved Viewer nezná tento filtr, B/C T13-5 generic Entry route neověřuje notice, C nativní dílčí guard je pozitivní, nikoli celý PA historický public contract. MA-13-0229 B X, C P, explicit scope. Series default lead a Category fallback chybí: C [ATP source](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/atp_sourced_edition.py#L109-L115) exact occurrence profile.native_announcement_lead_weeks, nikoli obecné rozhodnuté 3-level inheritance (MA-13-0234/35 N). D09 future private Draft může opravovat před první public událostí; po promotion identity chráněna, ale obecné Before Announcement/Publication Week/Emergency Update chain v src/web nezjištěny (grep before.announcement/emergency.update/tournament.update), generic raw edit version Saved != public change boundary. Native initial announcement a saved point projections nepokrývají oddělené pending public versions/aggregate World Event s individuálními edit audits. MA-13-0239/42/46 P pro private/published/history a guard, 0240/41/43 N pro explicitní public version/update clock. §7 branch/history existuje, nikoli automatická inverse causal regeneration skrytého turnaje.
+
+**Lokátory:** M2526 intro k hierarchii 0233–35; M2530 Category fallback již 0235 (mechanical locator 2529 omylem ukazuje Series řádek; zachováno ID, přesný M2530 přidán); M2196 scope celé kapitoly, není nový požadavek. Tím všech 16 původních mechanicky neadresovaných řádků crosslinked. 251 MA, 240 účinných, B240/C240 posouzených v recorded sample, U0/0; žádné nové MA ani nové V. Neznamená úplný sémantický denominator, ani první PA fully implemented. Mimořádný v72 lifecycle odložený a není další PA gate; běžná public version, ranked config, same-Series identity, entry guards, fair-rest zůstávají. Další §15.

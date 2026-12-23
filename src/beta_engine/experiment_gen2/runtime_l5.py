@@ -401,6 +401,7 @@ class L5Runtime(L2Runtime):
         self.closed = {}
         self.summary = {}
         self._ranking_results = {}
+        self.public_admissions = {}  # command -> (portfolio, row digest, public part)
         self.closings = []
         self.counters = store.counters
 
@@ -542,6 +543,7 @@ class L5Runtime(L2Runtime):
         self._absent_matches = ()
         self._closed_results = None
         self._ranking_results = {}
+        self.public_admissions = {}  # command -> (portfolio, row digest, public part)
         self._digests = {}
         comps = header["components"]
         summary = store.get_json(header["summary"])
@@ -2253,6 +2255,10 @@ class L5Runtime(L2Runtime):
 
         return history_lookup.receipt_row(self, command_id, CalendarTourReceipt)
 
+    def has_history_receipt(self, command_id):
+        """Membership among the authenticated closed keys, without decoding the receipt."""
+        return self.closed["tour.receipts"].contains(self.sink, "cmd:" + command_id)
+
     def history_edition(self, edition_id):
         from beta_engine.domain.tournaments.calendar_tour import (
             CalendarEditionAuthority,
@@ -2356,6 +2362,7 @@ class L5Runtime(L2Runtime):
         super().close()
         self._digests = {}
         self._ranking_results = {}
+        self.public_admissions = {}  # command -> (portfolio, row digest, public part)
 
 
 # ==================================================================== K-23 validators

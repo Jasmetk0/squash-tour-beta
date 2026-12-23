@@ -485,6 +485,11 @@ def receipt(rt, command_id):
     return next((row for row in rt.signed.receipts if row.command_id == command_id), None) or rt.history_receipt(command_id)
 
 
+def has_receipt(rt, command_id):
+    """Whether the Tour holds this command."""
+    return any(row.command_id == command_id for row in rt.signed.receipts) or rt.has_history_receipt(command_id)
+
+
 def _entry_schedule(spec):
     return NativeEntrySchedule(
         edition_id=spec.edition_id, source_fingerprint=spec.fingerprint,
@@ -763,6 +768,38 @@ def _check_closed_lists(entry, dropped, lists):
         raise G2IntegrityError("Closed Entry lists differ from the decision that closed them")
 
 
+def _public_admission(rt, pilot, spec, fingerprint):
+    """The public part of one Saved admission.
+
+    Every Finals of the career stays in the view. Its archived row is
+    authenticated for each view, but decoded only once per open career.
+    """
+    command = key(spec.cutoff_week.ordinal, "finals-admission")
+    signed = next((row for row in rt.signed.receipts if row.command_id == command), None)
+    known = rt.public_admissions.get(command)
+    if (signed is None and known is not None and known[0] == fingerprint
+            and history_lookup.reread_receipt(rt, command, known[1])):
+        return known[2]
+    digest = None
+    if signed is None:
+        digest, signed = rt.history_receipt_row(command)
+        if signed is None:
+            return None
+    frozen = _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint)["admission"]
+    # Race standings are sporting public data; never expose private tie
+    # tokens, full provenance, or unsaved candidates in the Admin view.
+    public = {
+        "edition_id": spec.edition_id,
+        "cutoff_week": spec.cutoff_week.model_dump(mode="json"),
+        "race": [{"rank": row["rank"], "player_id": row["player_id"], "race_points": row["race_points"]}
+                 for row in frozen["race"]["rows"]],
+        "participants": frozen["selection"]["participants"],
+    }
+    if digest is not None:
+        rt.public_admissions[command] = fingerprint, digest, public
+    return public
+
+
 def public_inspection(rt):
     """Saved-only list, with no technical provenance, hidden score or private priorities.
 
@@ -780,20 +817,11 @@ def public_inspection(rt):
     for spec in pilot.all_finals:
         if rt.signed.week.ordinal < spec.cutoff_week.ordinal:
             continue
-        signed = receipt(rt, key(spec.cutoff_week.ordinal, "finals-admission"))
-        if signed is None:
+        admission = _public_admission(rt, pilot, spec, result.portfolio_fingerprint)
+        if admission is None:
             continue
-        frozen = _entry_from_receipt(signed, pilot, portfolio_fingerprint=result.portfolio_fingerprint)["admission"]
-        # Race standings are sporting public data; never expose private tie
-        # tokens, full provenance, or unsaved candidates in the Admin view.
-        rows.append({
-            "edition_id": spec.edition_id,
-            "cutoff_week": spec.cutoff_week.model_dump(mode="json"),
-            "race": [{"rank": row["rank"], "player_id": row["player_id"], "race_points": row["race_points"]}
-                     for row in frozen["race"]["rows"]],
-            "participants": frozen["selection"]["participants"],
-            "draw_status": "draw_saved" if receipt(rt, key(spec.cutoff_week.ordinal, "finals-draw")) else "admission_saved",
-        })
+        drawn = has_receipt(rt, key(spec.cutoff_week.ordinal, "finals-draw"))
+        rows.append({**admission, "draw_status": "draw_saved" if drawn else "admission_saved"})
     if pilot.finals_reservations:
         return {**public, "finals_reservations": rows}
     return {**public, "finals": rows[0]} if rows else public
@@ -1483,9 +1511,9 @@ def finals_admission_blocker(rt):
         for spec in pilot.all_finals:
             if rt.state.week.ordinal < spec.cutoff_week.ordinal:
                 continue
-            if receipt(rt, key(spec.cutoff_week.ordinal, "finals-admission")) is None:
+            if not has_receipt(rt, key(spec.cutoff_week.ordinal, "finals-admission")):
                 return FINALS_BLOCKER
-            if receipt(rt, key(spec.cutoff_week.ordinal, "finals-draw")) is None:
+            if not has_receipt(rt, key(spec.cutoff_week.ordinal, "finals-draw")):
                 return DRAW_BLOCKER
     return None
 

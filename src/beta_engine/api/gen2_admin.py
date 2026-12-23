@@ -6,7 +6,7 @@ import os
 import re
 from uuid import uuid4
 
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
@@ -168,10 +168,14 @@ def _restore_review(runtime, target_id, *, active_version=None):
 
 def _consistent_inspection(runtime, reader, inspect):
     """Cover both the live projection and closed evidence, including an empty prefix."""
+    return _consistent_read(runtime, lambda current: reader.attach(current, inspect(current)))
+
+
+def _consistent_read(runtime, read):
     from beta_engine.experiment_gen2.ledger import G2ConflictError
 
     version = _inspection_version(runtime)
-    result = reader.attach(runtime, inspect(runtime))
+    result = read(runtime)
     if _inspection_version(runtime) != version:
         raise G2ConflictError("Saved source changed during inspection")
     return result
@@ -194,12 +198,17 @@ def _inspection_response(view):
 
 
 def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
+    from beta_engine.experiment_gen2 import closed_seasons
     from beta_engine.experiment_gen2.edition_inspection import EditionInspection
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
     if not all(re.fullmatch(r"[A-Za-z0-9._-]{1,128}", value or "") for value in (run_id, branch_id)):
         raise ValueError("Gen II Admin needs an explicit Run and Branch identity")
     experimental = os.environ.get('SQUASH_GEN2_READ_V2') == '1'
+    on_demand = closed_seasons.enabled()
+    if on_demand and experimental:
+        raise ValueError(f"{closed_seasons.FLAG} belongs to normal Admin reads; disable SQUASH_GEN2_READ_V2")
+    edition_history = closed_seasons.ClosedSeasons if on_demand else EditionInspection
     path = Path(database).resolve(strict=True)
     selected_header = check_store(path, run_id, branch_id)
     from beta_engine.experiment_gen2.l5store import (
@@ -246,7 +255,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
                 if (runtime.head_id, runtime.head_root) != head:
                     raise ValueError("Saved Branch HEAD changed during Admin startup")
                 app.state.gen2 = runtime
-                app.state.edition_history = EditionInspection()
+                app.state.edition_history = edition_history()
                 if experimental:
                     if getattr(getattr(runtime, "native_qmain", None), "cross_week", False):
                         raise ValueError("Cross-week Q/Main requires normal Admin reads; disable SQUASH_GEN2_READ_V2")
@@ -388,6 +397,23 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
         return _inspection_response(view)
+
+    if on_demand:
+        @app.get(prefix + "/closed-history")
+        async def closed_history(
+            edition_id: str | None = Query(None, min_length=1, max_length=256),
+            season_index: int | None = Query(None, ge=0),
+        ):
+            if (edition_id is None) == (season_index is None):
+                raise HTTPException(422, "Select one closed Edition or one season")
+            try:
+                view = _consistent_read(app.state.gen2, lambda runtime: app.state.edition_history.detail(
+                    runtime, edition_id=edition_id, season_index=season_index))
+            except (KeyError, ValueError, TypeError) as exc:
+                raise conflict(exc) from exc
+            if view is None:
+                raise HTTPException(404, "Outside closed history")
+            return _inspection_response(view)
 
     @app.post(prefix + "/preview")
     async def preview(request: Request, payload: CalendarTourCommand):
@@ -559,7 +585,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
                 # derived caches before the mutation, even if a concurrent
                 # writer subsequently wins. Keep the existing reader lock and
                 # external data_version guard; never acknowledge external writes.
-                app.state.edition_history = EditionInspection()
+                app.state.edition_history = edition_history()
                 if experimental:
                     session = app.state.active_read
                     session.token = None

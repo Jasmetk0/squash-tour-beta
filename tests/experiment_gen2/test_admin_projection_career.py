@@ -29,6 +29,26 @@ def _fine_reader(runtime, reader):
     return lambda: workers.run_segments(source, parts, 3)
 
 
+def _single_editions(runtime, reader, expected):
+    """Open cross-week Editions and Finals one by one, each without any other history."""
+    from beta_engine.experiment_gen2.closed_seasons import ClosedSeasons
+
+    cross = [spec.edition_id for spec in runtime.native_qmain.editions if spec.cross_week]
+    finals = [spec.edition_id for spec in runtime.native_qmain.all_finals]
+    chosen = [eid for eid in reader.rows if eid in {*cross[:2], *finals}]
+    assert chosen and any(eid in finals for eid in chosen)
+
+    def read():
+        for eid in chosen:
+            lazy = ClosedSeasons()
+            detail = lazy.detail(runtime, edition_id=eid)
+            assert detail["edition_evidence"] == {eid: expected["edition_evidence"][eid]}
+            assert lazy.rows[eid] == reader.rows[eid] and len(lazy.rows) == 1
+
+    read()
+    return read
+
+
 def exercise(source, work):
     from tools import bench_fax_v03_full_season as bench
 
@@ -86,6 +106,7 @@ def exercise(source, work):
             assert len(verified) == len(confirmed)
         fine = _fine_reader(runtime, reader)
         assert fine() == reader.rows
+        single = _single_editions(runtime, reader, expected)
         latest = verified[-1]
         matches = expected["edition_evidence"][latest]["matches"]
         assert {m["match_id"] for m in matches} == set(last["played_match_ids"])
@@ -133,6 +154,7 @@ def exercise(source, work):
                 assert store.branch_head(run, branch) == owner
                 writer.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (raw, key))
                 assert reader.attach(runtime, view) == expected
+        single()
 
     @contextmanager
     def server():

@@ -16,7 +16,7 @@
 | [03 · Run model](chapter_03.md) | 412–630 | 12 | 480 | 464 | 339/464 (73,1 %) | 339/464 (73,1 %) | 166/464 (35,8 %) | 129/464 (27,8 %) |
 | [04 · Packages a jejich skládání (částečně)](chapter_04.md) | 631–888 | 13 | 368* | ? | 343* | 343* | — | — |
 | [05 · Země, populace a generování talentu (částečně)](chapter_05.md) | 889–1024 | 6 | 150* | ? | 116* | 116* | — | — |
-| [06 · Čas, sezony a aktuální bod historie (částečně)](chapter_06.md) | 1025–1257 | 13 | 266* | ? | 239* | 239* | 21* | 21* |
+| [06 · Čas, sezony a aktuální bod historie (částečně)](chapter_06.md) | 1025–1257 | 13 | 266* | ? | 257* | 257* | 21* | 21* |
 | [07 · Branch a checkpoint model](chapter_07.md) | 1258–1430 | 11 | 349 | 317 | 90/317 (28,4 %) | 95/317 (30,0 %) | 17/317 (5,4 %) | 13/317 (4,1 %) |
 | [08 · Ukládání a ochrana neuložené práce](chapter_08.md) | 1431–1490 | 4 | 87 | 73 | 34/73 (46,6 %) | 44/73 (60,3 %) | 2/73 (2,7 %) | 2/73 (2,7 %) |
 | [09 · Generování hráčů](chapter_09.md) | 1491–1703 | 11 | 542 | 484 | 224/484 (46,3 %) | 225/484 (46,5 %) | 1/484 (0,2 %) | 1/484 (0,2 %) |
@@ -50,7 +50,7 @@
 
 \* §4: 368 ID, 344 účinných, 216/216 B/C posouzených v rozpracovaném vzorku. Součty osmi kompletně inventarizovaných kapitol neměníme. Další volné ID MA-04-0369.
 
-\* §6: 266 ID, 257 účinných, 239 B / 239 C posouzených v rozpracovaném vzorku, 21/21 ověřených včetně převzatých výpočtů §3. Nepřičítat duplicitní pravidla do celku. Další volné ID MA-06-0267.
+\* §6: 266 ID, 257 účinných, 257 B / 257 C posouzených v rozpracovaném vzorku, 21/21 ověřených včetně převzatých výpočtů §3. Nepřičítat duplicitní pravidla do celku. Další volné ID MA-06-0267.
 
 \* §13: 251 ID, 240 účinných (včetně stále rozhodnutých budoucích kontraktů mimo PA), 125 B / 144 C posouzených v rozpracovaném vzorku. Další volné ID MA-13-0252.
 

@@ -19,7 +19,7 @@
 
 - **§4 rozpracováno:** 368 ID (344 účinných), 216/216 posouzených na B/C. Není kompletní jmenovatel §4. Nová cílená sonda na obou pinech prokázala mezeru preview při částečném výběru závislosti; Save/reopen reference zachoval. Dále statická mezera Player Package, source verzování World a nativní kompozice. Viz [§4](chapter_04.md) a [stručný přehled pre-alphy](prealpha_playability.md).
 
-- **§6 rozpracováno:** 266 položek (257 účinných), 239 B / 239 C posouzených, 21/21 ověřených (včetně dřívějších přesných aritmetických důkazů §3). Reprodukován nesoulad Earth jednoletého labelu s Entry Timing a nesoulad source/effective clocku v projekci (C správně explicitně opraví event datum). Viz [§6](chapter_06.md). Přechody i Simulation Slots zatím zejména statická evidence; přímé sportovní návaznosti dále v §13–18.
+- **§6 rozpracováno:** 266 položek (257 účinných), 257 B / 257 C posouzených, 21/21 ověřených (včetně dřívějších přesných aritmetických důkazů §3). Reprodukován nesoulad Earth jednoletého labelu s Entry Timing a nesoulad source/effective clocku v projekci (C správně explicitně opraví event datum). Viz [§6](chapter_06.md). Přechody i Simulation Slots zatím zejména statická evidence; přímé sportovní návaznosti dále v §13–18.
 
 - **§13 rozpracováno:** 251 položek (240 účinných), 125 B / 144 C posouzených. T13-1/2 reprodukují neoznámený plán v obecné Viewer calendar projekci, včetně neúplné Ranked edice (pouze uložený Admin stav; nativní C má notice kontrolu). C přidává fixture Series/Plan identity (ne obecnou history/materialization). Q/Main stejného i různých weeků má důkaz #2292, oddělený od skutečného FAX/ATP. Lifecycle mimořádných turnajů odložený M2302 není blocker PA. Viz [§13](chapter_13.md).
 
@@ -126,3 +126,5 @@ N zahrnuje unikátní inventarizované položky včetně otevřených a nahrazen
 Pro kontrolu §1 stačí vybrat řádky začínající `| MA-01-`, rozdělit sedm buněk podle svislítek a ověřit jedinečnost první buňky. Čtvrtá a pátá buňka jsou B a C. Klíče důkazů a odkazy nemění počty. Datum a pin vždy přebírat z konkrétního vydání registru.
 
 **§6 residual R6A–E:** 239/239 z 257 účinných, U 18/18, šest lokátorů aliasy. Roční development má W-aware adapter, Financial Level chybí, extension při paused/running úloze záměrně blokována; původní terminal clock chráněn. Bez nových testů.
+
+**§6 residual R6F–H:** 257/257 evidovaných účinných posouzeno na obou pinech, U0/0, V21/21. Statický další rozdíl: stock Viewer hardcoded rollover SW17 namísto FAX SW25 a bez připojeného Run clocku; explicitní Player identity transfer chybí. Neplést s plnou atomizací Masteru nebo hratelností. Další §13.

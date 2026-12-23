@@ -69,3 +69,5 @@ Názor auditora: při již plánované akceptaci na 4 CPU/8 GB Windows referenci
 5. Oddělit prokazatelnou hratelnost od kosmetiky, rozšířeného Vieweru, predikcí a dalších dlouhodobých cílů. Nevynechávat povinná sportovní pravidla.
 
 Pořadí je doporučení, ne nové produktové rozhodnutí. Budoucí kapitoly doplní přesné štítky a ID; nynější přehled je nenahrazuje.
+
+**§6 residual:** 257/257 evidovaných E posouzeno, ne celý Master. W-aware roční development adapter odděluje annual exposure a weekly recovery; Financial Level chybí. Extension neterminální úlohy bezpečně odmítne (žádný tichý posun targetu), původní Saved task clock chráněn. Stock ViewerContext navíc staticky chybný rollover SW17 místo FAX SW25, oddělen od korektní RunCalendar a C native shellu; full Viewer není PA gate, ale datum zobrazované v běžném Admin/Viewer musí pocházet z autoritativního clocku (FIND-06-004).

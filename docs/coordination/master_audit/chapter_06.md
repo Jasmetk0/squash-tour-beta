@@ -52,12 +52,12 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
 | MA-06-0001 | 1031 | Čas vyjádřen rokem a týdnem bez civilních dnů | IMPLEMENTED | IMPLEMENTED | K | Ø |
-| MA-06-0002 | 1031 | Year Week platný dle Run W | PARTIAL | PARTIAL | K F3 | Ø |
-| MA-06-0003 | 1031 | Season Week platný dle Run W | PARTIAL | PARTIAL | K F3 | Ø |
+| MA-06-0002 | 1031 | Year Week platný dle Run W | PARTIAL | PARTIAL | K F3 R6G | Ø |
+| MA-06-0003 | 1031 | Season Week platný dle Run W | PARTIAL | PARTIAL | K F3 R6G | Ø |
 | MA-06-0004 | 1033 | Dopředná transformace Y+floor(k/W), 1+k mod W | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | K §3/V13 | Ø |
 | MA-06-0005 | 1033 | Inverzní převod podle téhož W/O | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | K §3/V13 | Ø |
 | MA-06-0006 | 1033 | Absolutní týdenní vzdálenost ze stejného clocku | PARTIAL | PARTIAL | K WK | Ø |
-| MA-06-0007 | 1033 | Bez globálních konstant v časových spotřebitelích | PARTIAL | PARTIAL | F1 F2 F3 WK | Ø |
+| MA-06-0007 | 1033 | Bez globálních konstant v časových spotřebitelích | PARTIAL | PARTIAL | F1 F2 F3 WK R6G | Ø |
 | MA-06-0008 | 1035 | FAX výchozí W61 | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | K §3/V07 V12 V13 | Ø |
 | MA-06-0009 | 1035 | FAX výchozí O37 | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | K §3/V07 V13 | Ø |
 | MA-06-0010 | 1037 | FAX SW1 -> Y2000/W37 | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | K §3/V13 | Ø |
@@ -69,13 +69,13 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0016 | 1042 | Platnost narození dle Run clocku | PARTIAL | PARTIAL | §10 AG | Ø |
 | MA-06-0017 | 1042 | Sezonu a SW narození dopočítat z identity | PARTIAL | PARTIAL | AG | Ø |
 | MA-06-0018 | 1042 | Nepoužívat přesné datum narození | PARTIAL | PARTIAL | AG | Ø |
-| MA-06-0019 | 1042 | Import identity bez skryté změny pořadí/datu narození | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-06-0020 | 1042 | Import identity bez skryté změny věku | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-06-0021 | 1042 | Transformace identity viditelná a potvrzená nebo nekompatibilní | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-06-0019 | 1042 | Import identity bez skryté změny pořadí/datu narození | NOT IMPLEMENTED | NOT IMPLEMENTED | R6F §4/F2 R4P | Ø |
+| MA-06-0020 | 1042 | Import identity bez skryté změny věku | NOT IMPLEMENTED | NOT IMPLEMENTED | R6F §4/F2 R4P | Ø |
+| MA-06-0021 | 1042 | Transformace identity viditelná a potvrzená nebo nekompatibilní | NOT IMPLEMENTED | NOT IMPLEMENTED | R6F §4/F2 R4P | Ø |
 | MA-06-0022 | 1046 | Viewer libovolný dokončený vygenerovaný week | PARTIAL | PARTIAL | VW | Ø |
 | MA-06-0023 | 1048 | Viewer právě probíhající aktuální week | PARTIAL | PARTIAL | VW | Ø |
 | MA-06-0024 | 1048 | Aktuální week ukáže dokončené uložené zápasy/kola/turnaje | PARTIAL | PARTIAL | VW | Ø |
-| MA-06-0025 | 1048 | Nedokončené části označit ongoing/pending | NOT YET AUDITED | NOT YET AUDITED | VW | Ø |
+| MA-06-0025 | 1048 | Nedokončené části označit ongoing/pending | PARTIAL | PARTIAL | R6G current week | Ø |
 | MA-06-0026 | 1050 | Budoucí nezahájený week nelze otevřít jako Viewer stav | PARTIAL | PARTIAL | VW | Ø |
 | MA-06-0027 | 1052 | Dokončený week reprezentuje stav před dalším weekem | PARTIAL | PARTIAL | VW WK | Ø |
 | MA-06-0028 | 1052 | Výsledky/ranking/statistiky/záznamy do konce týdne | PARTIAL | PARTIAL | VW WK | Ø |
@@ -96,21 +96,21 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0043 | 1071 | Neukázat interní plán/neoznámené změny/později odvozená data | INCORRECT | PARTIAL | R6C §13/T13-1 PUB | Ø |
 | MA-06-0044 | 1071 | Přesný layout veřejných budoucích detailů odložený | UNDECIDED | UNDECIDED | M | Ø |
 | MA-06-0045 | 1075 | Společný season/week ovladač na každé Run stránce | PARTIAL | PARTIAL | VW | Ø |
-| MA-06-0046 | 1075 | Globální stránky bez Runu žádný ovladač | NOT YET AUDITED | NOT YET AUDITED | VW | Ø |
-| MA-06-0047 | 1075 | Kompaktní popisek respektuje formát | NOT YET AUDITED | NOT YET AUDITED | VW | Ø |
+| MA-06-0046 | 1075 | Globální stránky bez Runu žádný ovladač | INCORRECT | INCORRECT | R6G ViewerTopbar | Ø |
+| MA-06-0047 | 1075 | Kompaktní popisek respektuje formát | PARTIAL | PARTIAL | R6G display fixed | Ø |
 | MA-06-0048 | 1077 | Ovladač pouze prohlížení, bez mutace/přepočtu | PARTIAL | PARTIAL | VW | Ø |
 | MA-06-0049 | 1079 | Výběr sezon a 1..W podle Run clocku | PARTIAL | PARTIAL | K VW | Ø |
-| MA-06-0050 | 1079 | Označit skutečný aktuální bod | PARTIAL | PARTIAL | VW | Ø |
-| MA-06-0051 | 1079 | Významové stavy dostupných weeků | PARTIAL | PARTIAL | VW | Ø |
-| MA-06-0052 | 1079 | Viewer povolí jen veřejně dostupné body | PARTIAL | PARTIAL | VW | Ø |
+| MA-06-0050 | 1079 | Označit skutečný aktuální bod | PARTIAL | PARTIAL | VW R6G | Ø |
+| MA-06-0051 | 1079 | Významové stavy dostupných weeků | PARTIAL | PARTIAL | VW R6G | Ø |
+| MA-06-0052 | 1079 | Viewer povolí jen veřejně dostupné body | PARTIAL | PARTIAL | VW R6G | Ø |
 | MA-06-0053 | 1079 | Admin může do podporovaného budoucího plánování bez simulace | PARTIAL | PARTIAL | VW | Ø |
-| MA-06-0054 | 1083 | Viewer nejnovější PRESENT, starší PAST | PARTIAL | PARTIAL | VW | Ø |
+| MA-06-0054 | 1083 | Viewer nejnovější PRESENT, starší PAST | PARTIAL | PARTIAL | VW R6G | Ø |
 | MA-06-0055 | 1084 | Admin PRESENT aktuální, PAST starší, FUTURE plán | PARTIAL | PARTIAL | VW | Ø |
-| MA-06-0056 | 1086 | Kliknutím PAST/FUTURE návrat prohlížení do PRESENT | NOT YET AUDITED | NOT YET AUDITED | VW | Ø |
-| MA-06-0057 | 1088–1094 | Viewer volba Roční/Sezonní/Obojí | NOT YET AUDITED | NOT YET AUDITED | VW | Ø |
-| MA-06-0058 | 1094 | Formát nemění historický bod ani data | NOT YET AUDITED | NOT YET AUDITED | VW | Ø |
-| MA-06-0059 | 1096 | Výchozí Viewer Roční | NOT YET AUDITED | NOT YET AUDITED | VW | Ø |
-| MA-06-0060 | 1096 | Uložit globální preferenci Viewer formátu | NOT YET AUDITED | NOT YET AUDITED | VW | Ø |
+| MA-06-0056 | 1086 | Kliknutím PAST/FUTURE návrat prohlížení do PRESENT | PARTIAL | PARTIAL | R6G selectPresent | Ø |
+| MA-06-0057 | 1088–1094 | Viewer volba Roční/Sezonní/Obojí | NOT IMPLEMENTED | NOT IMPLEMENTED | R6G no format preference | Ø |
+| MA-06-0058 | 1094 | Formát nemění historický bod ani data | NOT IMPLEMENTED | NOT IMPLEMENTED | R6G no format preference | Ø |
+| MA-06-0059 | 1096 | Výchozí Viewer Roční | NOT IMPLEMENTED | NOT IMPLEMENTED | R6G no format preference | Ø |
+| MA-06-0060 | 1096 | Uložit globální preferenci Viewer formátu | NOT IMPLEMENTED | NOT IMPLEMENTED | R6G no format preference | Ø |
 | MA-06-0061 | 1098 | PA Admin primárně sezona+SW | PARTIAL | PARTIAL | VW | Ø |
 | MA-06-0062 | 1098 | PA Admin sekundárně rok+YW, není třeba duplikovat | PARTIAL | PARTIAL | VW | Ø |
 | MA-06-0063 | 1098 | Kalendář/plánování sezonní i roční pohled | PARTIAL | PARTIAL | K RI F1 F2 | Ø |
@@ -168,26 +168,26 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0115 | 1140 | Přesný scheduler/katalog typů zaležitostí otevřen | UNDECIDED | UNDECIDED | M | Ø |
 | MA-06-0116 | 1142 | Další slot až po všech povinných událostech | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0117 | 1142 | Konečný stav může být W/O | PARTIAL | PARTIAL | SL | Ø |
-| MA-06-0118 | 1142 | Konečný stav může být zrušení/přesunutí | NOT YET AUDITED | NOT YET AUDITED | SL | Ø |
+| MA-06-0118 | 1142 | Konečný stav může být zrušení/přesunutí | PARTIAL | PARTIAL | R6H status/terminal | Ø |
 | MA-06-0119 | 1144 | Atomická jednotka událost nebo kauzální/konfliktní skupina | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0120 | 1144 | Uložená nezávislá skupina přežije chybu jiné skupiny | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0121 | 1144 | Nevyřešené skupiny stále slot-start snapshot | PARTIAL | PARTIAL | SL | Ø |
-| MA-06-0122 | 1150 | Pouze už účinné změny při Slot-Start Activation | NOT YET AUDITED | NOT YET AUDITED | SL | Ø |
+| MA-06-0122 | 1150 | Pouze už účinné změny při Slot-Start Activation | PARTIAL | PARTIAL | R6H due freeze | Ø |
 | MA-06-0123 | 1151 | Freeze ověří prerequisites a splatné události | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0124 | 1152 | Výpočet staging bez přímého autoritativního zápisu | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0125 | 1153 | Konfliktní skupina společně vyřešena | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0126 | 1154 | Validovaný batch atomicky commit a nezávislé již potvrzené zachovány | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0127 | 1155 | Publish jen od již úspěšného commitu | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0128 | 1156 | Close Slot pouze po terminálních povinných událostech | PARTIAL | PARTIAL | SL | Ø |
-| MA-06-0129 | 1158 | Entry rozhodnutí stejný snapshot, atomický field batch | NOT YET AUDITED | NOT YET AUDITED | SL §15 | Ø |
-| MA-06-0130 | 1158 | Los z field až v následujícím slotu | NOT YET AUDITED | NOT YET AUDITED | SL §15 | Ø |
+| MA-06-0129 | 1158 | Entry rozhodnutí stejný snapshot, atomický field batch | PARTIAL | PARTIAL | R6H frozen entry | Ø |
+| MA-06-0130 | 1158 | Los z field až v následujícím slotu | PARTIAL | PARTIAL | R6H frozen entry | Ø |
 | MA-06-0131 | 1160 | Sdílený zdroj/konflikt jeden atomický batch | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0132 | 1162 | Po skupině aktualizovat jen její vlastní výsledky/H2H | PARTIAL | PARTIAL | SL | Ø |
-| MA-06-0133 | 1162 | Agregát čeká na celý relevantní batch | NOT YET AUDITED | NOT YET AUDITED | SL | Ø |
+| MA-06-0133 | 1162 | Agregát čeká na celý relevantní batch | PARTIAL | PARTIAL | R6H result closure | Ø |
 | MA-06-0134 | 1162 | Známý feeder okamžitě doplnit, neznámý placeholder | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0135 | 1162 | Navazující zápas vyžaduje prerequisites a uzavření slotu | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0136 | 1164 | Retry stejných vstupů/modelu zachová seed i kandidátní výsledek | PARTIAL | PARTIAL | SL | Ø |
-| MA-06-0137 | 1164 | Nový seed jen relevantní změna či Resimulate | NOT YET AUDITED | NOT YET AUDITED | SL | Ø |
+| MA-06-0137 | 1164 | Nový seed jen relevantní změna či Resimulate | PARTIAL | PARTIAL | R6H seed | Ø |
 | MA-06-0138 | 1164 | Hotové nezávislé skupiny při retry znovu neházet | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0139 | 1166 | Žádné přesné hodiny, jedna autoritativní osa | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0140 | 1168 | Procesní okno účinné na konkrétní slot hranici | PARTIAL | PARTIAL | R6C §15/DP DR | Ø |
@@ -247,7 +247,7 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0194 | 1218 | Na poslední hranici neotevírat W1 ani další sezonu | PARTIAL | PARTIAL | SE | Ø |
 | MA-06-0195 | 1218 | Neprovést development/recovery pro neexistující další W | IMPLEMENTED | IMPLEMENTED | R6B final closure | Ø |
 | MA-06-0196 | 1218 | Nevytvářet Official Ranking další sezony | PARTIAL | PARTIAL | SE | Ø |
-| MA-06-0197 | 1220 | Budoucí vzdálená neúplnost neblokuje přechod | NOT YET AUDITED | NOT YET AUDITED | SE | Ø |
+| MA-06-0197 | 1220 | Budoucí vzdálená neúplnost neblokuje přechod | PARTIAL | PARTIAL | R6H transition scope | Ø |
 | MA-06-0198 | 1220 | Materializovat plány nové sezony podle prerequisites | PARTIAL | PARTIAL | R6B §13/PL R4S | Ø |
 | MA-06-0199 | 1222 | Schéma markeru a detailní season scope/UX odloženy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-06-0200 | 1228 | Jeden týden pro age/development = 1/W roku | PARTIAL | PARTIAL | AG | Ø |
@@ -304,21 +304,21 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0251 | 1252 | Replay zachová původní význam | PARTIAL | PARTIAL | K SE | Ø |
 | MA-06-0252 | 1252 | Chybějící metadata explicitní kompatibilní legacy cesta | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | K §3/V07 V14–16 | Ø |
 | MA-06-0253 | 1252 | Vadné přítomné metadata nevydávat za chybějící | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | K §3/V14–16 | Ø |
-| MA-06-0254 | 1254 | Časové operace používají Run clock v domain/persistence/bootstrap | PARTIAL | PARTIAL | K F1 F2 F3 | Ø |
+| MA-06-0254 | 1254 | Časové operace používají Run clock v domain/persistence/bootstrap | PARTIAL | PARTIAL | K F1 F2 F3 R6G | Ø |
 | MA-06-0255 | 1254 | Birth/age/generation/development prověřit podle W/O | PARTIAL | PARTIAL | AG | Ø |
 | MA-06-0256 | 1254 | Roční World data z mapovaného Year ne index+2000 | PARTIAL | PARTIAL | AG | Ø |
 | MA-06-0257 | 1254 | Interpolation/fallback populace a ratingu nezměněny | PARTIAL | PARTIAL | R6C §5/R T05-3 | Ø |
 | MA-06-0258 | 1254 | Termíny a entries používají Run clock bez rozporných labelů | INCORRECT | PARTIAL | T06-1 T06-2 | Ø |
 | MA-06-0259 | 1254 | Ranking expiry/transitions používají Run clock | PARTIAL | PARTIAL | WK SE | Ø |
 | MA-06-0260 | 1254 | Full Simulation cíle používají Run clock | PARTIAL | PARTIAL | EX | Ø |
-| MA-06-0261 | 1254 | Historie/importy/UI časově konzistentní | INCORRECT | PARTIAL | T06-2 F2 | Ø |
+| MA-06-0261 | 1254 | Historie/importy/UI časově konzistentní | INCORRECT | PARTIAL | T06-2 F2 R6G | Ø |
 | MA-06-0262 | 1254 | Nepoužívat pouhou globální náhradu 61 | PARTIAL | PARTIAL | K F3 | Ø |
 | MA-06-0263 | 1254 | Neoznačit planning-only W52 za hratelný | PARTIAL | PARTIAL | F1 | Ø |
 | MA-06-0264 | 1256 | Přesná migrace/jednotky/koeficienty otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-06-0265 | 1256 | Univerzální produktové min/max W neurčeny | UNDECIDED | UNDECIDED | M | Ø |
 | MA-06-0266 | 1256 | Backend bezpečně validuje podporovaný rozsah | PARTIAL | PARTIAL | K F3 | Ø |
 
-Dílčí vzorek 266 ID, 257 účinných; audit B 239, C 239; verified B 21, C 21 včetně přesných převzatých důkazů §3. Zbývá U B 18/C 18; další volné ID MA-06-0267. Nepřičítat souhrn uzavřených kapitol bez deduplikace a jemnější atomizace. §6.5–8 především statická mapa; pro PA nejprve §13–18 a konkrétní sportovní dependency důkazy.
+Dílčí vzorek 266 ID, 257 účinných; audit B 257, C 257; verified B 21, C 21 včetně přesných převzatých důkazů §3. Zbývá U B 0/C 0 v evidovaném vzorku; další volné ID MA-06-0267. Nepřičítat souhrn uzavřených kapitol bez deduplikace a jemnější atomizace. §6.5–8 především statická mapa; pro PA nejprve §13–18 a konkrétní sportovní dependency důkazy.
 
 ## Residual R6A–E · 23.12., 17:26 CET · znovupoužití důkazů a hranice přechodů
 
@@ -332,3 +332,27 @@ Dílčí vzorek 266 ID, 257 účinných; audit B 239, C 239; verified B 21, C 21
 
 **Lokátory:** M1027 scope a v82 již K/MA-06-0001 ff a §3; M1081 nadpis stavu → 0054–56; M1106 pořadí → 0068–87; M1146 šest vrstev → 0123–27 a 0119–21; M1148 sedm vrstev → 0122–28; M1206 devět vrstev → 0184–92. Všech šest dosud nezapsaných substantive řádků jsou úvodní/souhrnné aliasy, ne šest nových mechanik. M1146 explicitní validace skupiny již 0126; nepřidáváme duplicitní MA. R6 je statická kontrola/reuse, žádný nový runtime test nebo změna kódu.
 
+
+## Residual R6F–H · 23.12., 17:29 CET · zbývající zaznamenané body
+
+**R6F – import identity.** §4/F2, R4P a MA-04-0030/0045/0050/0051: Player Package typ chybí, canonical manual player create/import UI §27 není připojen. Neexistuje tedy produktový cross-calendar identity import s náhledem a explicitní transformací birth_year / birth_year_week a věku; N pro schopnost, nikoli zpráva o již nastalém chybném přenosu. Calendar-native initial pool má validované birth datum na vlastním Run clocku, ne migraci identity. Fail-closed odmítnutí neexistujícího Player Package není kompletní bezpečný import.
+
+**R6G – statická konkrétní odchylka Viewer clocku (FIND-06-004, P2, rozšířený Viewer nikoli plný PA gate).** [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/viewer/ViewerContext.tsx#L71-L105) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/viewer/ViewerContext.tsx#L71-L105) shodný kód; výchozí lokální selected season 2004/05 W10, hard clamp na 61, bez Run ID/Saved identity nebo date-format state. Převod počítá rok z druhé části labelu +2000; po SW17 přepne rok a odečte 17, ale FAX W61/O37 potřebuje rollover až po SW25 (§3/V13, MA-06-0010–13). Přímým dosazením (statický výpočet, ne nový test):
+
+| Season 2000/01, W61 O37 | Správně | Stock ViewerContext |
+|---|---|---|
+| SW17 | 2000/W53 | 2000/W53 |
+| SW18 | 2000/W54 | 2001/W1 |
+| SW25 | 2000/W61 | 2001/W8 |
+| SW26 | 2001/W1 | 2001/W9 |
+| SW61 | 2001/W36 | 2001/W44 |
+
+One-year 2000 label navíc fallback druhé části '05', YYYY/YYYY se přičte k 2000, a W52 není limit. To je UI výpočet, nikoli změna skutečného uloženého sportovního týdne; přesný RunCalendar B/C je správný a oddělené Saved calendar pages mají vlastní clock. [ViewerContextControls](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/ViewerContextControls.tsx) a [display](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/viewer/viewerContextDisplay.ts) zobrazují odvozenou chybnou YearWeek ve summary, kompaktní label jen Week Wn; localStorage ukládá season/week, nikoli volbu Roční/Sezonní/Obojí. [Existující test](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/ViewerContextControls.test.tsx#L22-L61) ověřuje W10→46 (shodné na obou vzorcích), W24 pouze selected SW/label, ne rollover správnost; test neopakován. Nelze vydávat za nový runtime bug v C native shellu, který stock Layout nemountuje (§27/N).
+
+[Layout](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/Layout.tsx#L19-L39) mountuje ViewerTopbar pro Viewer bez kontroly Run; [ViewerTopbar](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/ViewerTopbar.tsx#L110-L113) vždy ViewerSeasonWeekSelector, včetně no-active-Run. Admin time selector jen scoped Run, skutečný present/checkpoint, selectPresent pouze stav UI (AdminTimeContext#L99). RunPage a některé historické calendar pages mají Return to Present button, ne globální Viewer PAST reset ani Admin FUTURE. Stock Viewer Current Week [source](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/viewer/tour/ViewerTourCurrentWeekPage.tsx#L63-L125) filtruje poslední Saved calendar, renderuje jméno/category ne ongoing/pending per match; samostatný tournament calendar umí planned/scheduled/active/completed/cancelled status. Proto P pro nedokončené části, nikoli plný live-scoring Viewer. Doporučení (není rozhodnutí): sdílet verified Saved Run clock s výběrem historie, oddělit UI formát od identity, nepřidávat druhý výpočet času. Přímý test rollover W52/O1 a W61/O37 + no active run až při řešení, nikoli plošný re-run.
+
+**R6H – globální čas, entry a closure.** [C freeze_slot](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/calendar_global_slots.py#L1352-L1436) freeze nejbližší unresolved slot včetně exact Saved draw/head, health, projections, match seed; accept_slot#L1657–1712 kontroluje conflict/health a accepted vs W/O receipts; match_seed#L650–663 používá edition root/week/match (canonical vlastní feeder plan). Není obecná activation všech časově účinných konfigurací, policy, ani cancellation/postponement terminal receipts; generic SeasonCalendarEventStatus zná cancelled (models.py#L19), ne autoritativní globální slot zrušení/přesun. §13.2 v72 extraordinary lifecycle odloženy mimo první PA; P je existence obecného stavu, ne chybějící PA gate. Seed stabilní pro stejný frozen match, ne prokázaný univerzální Resimulate/change contract (§17 DET, §15 DR). [completed_tournaments](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/calendar_global_slots.py#L1160-L1200) odloží event dokud není úplný relevantní ledger, následné confirm-result vyžaduje played Edition a independent confirmation (CalendarTourService#L2120–2136); to není úplná vazba všech agregátů na batch. B entry slot preview/commit volá batch generation podle exact expected week/HEAD/position/seed a ověřuje fingerprint (authoritative_run_simulation_driver.py commit_entry_decision_slot); C navíc [freeze_calendar_entry_slot](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/native_entry_portfolio_slot.py#L62-L149) bere společné life/week/slot, všechna due a veřejná openings, prior applications/obligations/travel. [C portfolio pending](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_entry_portfolio.py#L498-L525) pořadí schedule → decide slots → draws → Finals, signed receipt před postupem; nejde o obecný scheduler mapující každé entry decision a draw na jedinou globální Simulation Slot osu. §15 DP/DR a §17 native planner omezení. Proto P pro atomický field batch a skutečný následující globální slot: jednotlivé authority pieces jsou implementované, úplná obecná integrace není prokázána.
+
+[C transition guards](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_tour_service.py#L1210-L1259) povinné current/past editions jen do dokončovaného týdne, cross-week Q explicitní due prerequisite; B bez nového cross-week rozšíření. C [finals_admission_blocker](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_entry_portfolio.py#L1347-L1360) přeskočí budoucí cutoff; opening missing_editions bere due týden. Dále source epoch, health a pending ranking guards; obecná invalid budoucí skeleton nesmí zablokovat nesouvisející transition, ale tento úplný D09/inherited plan/ATP contract není prokázán. Proto P, nikoli tvrzení, že distant defect již nastal.
+
+**Stav evidovaného vzorku:** 266 stabilních MA, E257, B257/C257 posouzených, V21/21, U0/0 (v tomto vzorku). První mechanická kontrola všech substantive M řádků v §6 má crosslinks v R6A–E; stále partial denominator, sémantická atomizace/aliasy napříč §3/7/13/15/17/18/27 nejsou uzavřené. Žádné nové MA ani nové tests. Priorita další §13 (sportovní Edition životní cyklus a lazy plans). 

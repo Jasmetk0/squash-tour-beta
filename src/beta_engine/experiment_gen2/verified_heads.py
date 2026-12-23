@@ -144,6 +144,8 @@ def _known(rt, scope, root, *, stored):
 
 def check(rt, chain, verify):
     """Run ``verify(chain)`` unless the loaded head has a proof. Raises exactly what it raises."""
+    if rt._replay and getattr(rt, "_replay_continues", False):
+        return  # a segment of a Replay, see l5audit.replay_range
     selected = mode()
     if selected is None or rt._replay or not rt.closed["tour.editions"].base:
         rt._head_proven = False

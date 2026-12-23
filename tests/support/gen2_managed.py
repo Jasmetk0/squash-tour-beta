@@ -95,6 +95,14 @@ def call(client, method, path, status, *, data=None, snapshot=None):
     return result
 
 
+def played_evidence(client, url, view, edition):
+    """A finished tournament from the overview, or opened on demand when the server only lists it."""
+    if edition in view["edition_evidence"]:
+        return view["edition_evidence"][edition]
+    assert "deferred_history" in view
+    return call(client, "GET", f"{url}/closed-history?edition_id={edition}", 200).json()["edition_evidence"][edition]
+
+
 def create(client, name, profile, command):
     initial = {"display_name": name, "profile_id": profile}
     reviewed = call(client, "POST", "/admin/gen2/runs/preview", 200, data=initial).json()

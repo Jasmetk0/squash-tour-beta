@@ -6,7 +6,7 @@ import pytest
 
 from tests.api.test_gen2_managed_campaign_browser import browser
 from tests.support.gen2_http import run_cli
-from tests.support.gen2_managed import call, route, serve_managed
+from tests.support.gen2_managed import call, played_evidence, route, serve_managed
 
 pytestmark = [
     pytest.mark.smoke,
@@ -23,7 +23,7 @@ def test_managed_withdrawal_stays_in_draft_until_manual_save_and_survives_restar
         assert saved["saved"] and saved["state"]["week"]["week"] == 8
         assert saved["saved_head_revision_id"] == result["saved"]
         assert "pre_draw_withdrawal_options" not in saved
-        evidence = saved["edition_evidence"]["synthetic-automatic-entry"]
+        evidence = played_evidence(client, route(run, "calendar-tour"), saved, "synthetic-automatic-entry")
         assert len(evidence["matches"]) == 6 and all(item["rally_count"] for item in evidence["matches"])
         assert len(evidence["results"]) == 7
         assert result["withdrawn"] not in {row["player_id"] for row in evidence["results"]}

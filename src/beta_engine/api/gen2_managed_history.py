@@ -5,7 +5,11 @@ import re
 from types import SimpleNamespace
 
 from beta_engine.api.gen2_admin import _consistent_history
-from beta_engine.api.gen2_saved_entries import published_entries
+from beta_engine.api.gen2_saved_entries import (
+    ShownEditions,
+    published_entries,
+    shown_entries,
+)
 from beta_engine.application.calendar_tour_evidence import project_edition
 from beta_engine.application.calendar_tour_season_summary import (
     completed_season_indices,
@@ -202,10 +206,10 @@ def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=
     def project(probe):
         metadata = {}
         if kind == "entry-editions":
-            source, _ = saved_reader.shown(probe, "entry-editions", lambda: published_entries(probe))
+            source = ShownEditions(probe) if saved_reader.enabled() else published_entries(probe)[0]
             project_row = lambda it: it
         elif kind == "entry-applications":
-            published, publication = published_entries(probe, edition_id)
+            published, publication = (shown_entries if saved_reader.enabled() else published_entries)(probe, edition_id)
             metadata["entry_publication"] = publication
             names = _names(probe) if published else {}
             # Never model or expose private priorities through ordering.

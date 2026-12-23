@@ -6,6 +6,7 @@ import subprocess
 
 import pytest
 
+from beta_engine.experiment_gen2 import saved_reader
 from tests.api.test_gen2_managed_auto_runner import invoke
 from tests.api.test_gen2_managed_browser import PROJECT
 from tests.support.gen2_managed import call, create, route, serve_managed
@@ -97,7 +98,9 @@ def build_case(root, *, web=False):
 
 
 @pytest.mark.smoke
-def test_saved_entry_lists_ignore_future_and_working_state(tmp_path):
+@pytest.mark.parametrize("kept_reader", [False, True], ids=["reopened", "kept-reader"])
+def test_saved_entry_lists_ignore_future_and_working_state(tmp_path, monkeypatch, kept_reader):
+    monkeypatch.setenv(saved_reader.FLAG, str(int(kept_reader)))
     root = tmp_path / "owned"
     _, tour, first, _, expected, apps = build_case(root)
     with serve_managed(root) as (client, _, _):

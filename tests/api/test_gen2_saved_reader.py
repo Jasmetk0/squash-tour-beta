@@ -69,7 +69,7 @@ def test_kept_reader_serves_equal_pages_and_never_outlives_a_write(tmp_path, mon
         monkeypatch.setenv(saved_reader.FLAG, "1")
         proofs.clear()
         assert _pages(runtime, head, second_group[0]) == expected[head]
-        assert set(runtime.shown_facts) == {"entry-editions", ("played", second_group[0])}
+        assert set(runtime.shown_facts) == {("played", second_group[0])}
         assert runtime.kept_reader is None  # the open career itself answered
         assert _pages(runtime, old, first_group[1]) == expected[old]
         reader = runtime.kept_reader[1]

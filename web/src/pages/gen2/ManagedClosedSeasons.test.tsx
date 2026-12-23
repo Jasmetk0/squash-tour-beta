@@ -67,6 +67,31 @@ describe('finished tournaments on demand', () => {
     expect(screen.queryByText('Alex : gone')).not.toBeInTheDocument()
   })
 
+  it('keeps the selected tournament on the page after it finishes in the current season', async () => {
+    const evidence = {'this-cup':detail.edition_evidence['old-cup']}
+    const network = vi.fn((route:string) => Promise.resolve(
+      route === root ? json(view) : json({...detail, editions:deferred.seasons[1].editions, edition_evidence:evidence})))
+    vi.stubGlobal('fetch', network)
+    render(<MemoryRouter><LanguageProvider><ManagedTourCareer run={run} branch={branch}
+      profile={{...profile, edition_id:'this-cup'}}/></LanguageProvider></MemoryRouter>)
+    expect(await screen.findByText('Played matches: 1')).toBeInTheDocument()
+    expect(screen.getByRole('heading', {name:'Tournament points'})).toBeInTheDocument()
+    expect(screen.queryByText(/selected tournament is finished/)).not.toBeInTheDocument()
+    expect(network.mock.calls.map(call => call[0])).toEqual([root, root + '/closed-history?edition_id=this-cup'])
+  })
+
+  it('points to the list when the selected finished tournament cannot be read', async () => {
+    const network = vi.fn((route:string) => Promise.resolve(
+      route === root ? json(view) : json({detail:{message:'Blob does not inflate'}}, position, 409)))
+    vi.stubGlobal('fetch', network)
+    render(<MemoryRouter><LanguageProvider><ManagedTourCareer run={run} branch={branch}
+      profile={{...profile, edition_id:'this-cup'}}/></LanguageProvider></MemoryRouter>)
+    expect(await screen.findByText(/selected tournament is finished/)).toBeInTheDocument()
+    expect(screen.queryByText(/Played matches/)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', {name:'W2 · This Cup'}))
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+
   it('accepts a server without the option and refuses an inconsistent list', () => {
     const tour = (value:unknown) => ({...view, deferred_history:value}) as unknown as TourView
     expect(readDeferredSeasons(tour(undefined))).toEqual([])

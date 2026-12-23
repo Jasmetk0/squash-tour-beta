@@ -697,6 +697,11 @@ def inspect_saved_entries(rt, *, include_applications, editions=None):
     )
 
 
+def is_public(rt, spec):
+    """Whether the Saved head announced or drew this Edition."""
+    return has_receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)) or _announced(rt.signed, spec)
+
+
 def _applications_by_edition(rt, pilot, last_command, last, parsed, fingerprint, shown):
     """The list of each shown Edition; one closed in the v2 result comes from its own decision."""
     wanted = {spec.edition_id for spec in shown}

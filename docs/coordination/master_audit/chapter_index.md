@@ -1,12 +1,12 @@
 # Rejstřík Masteru v90
 
-[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§7](chapter_07.md) · [§8](chapter_08.md)
+[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md)
 
 [M · celý Master](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md) má 7 324 řádků. Zachyceno 411/411 nadpisů (100 %), z toho pět v úvodu, 36 názvů kapitol a 370 podřízených nadpisů. Rozpad podle Markdownu je 37 H1, 318 H2 a 56 H3. Formální číslování ponecháváme i tam, kde se liší od úrovně značky. Obsah mezi dvěma nadpisy patří předchozímu, včetně tabulek, poznámek a výjimek. Konec bloku je řádek před dalším nadpisem stejné nebo vyšší úrovně. U §31 byla zachycena označení PAQ-001 až PAQ-157, v §35 IMP-001 až IMP-021. Tyto odkazy nejsou samostatným počtem požadavků. Přehled zachovává i nečíslované oddíly.
 
 ## Pokrytí
 
-Soupis požadavků je dokončen pro 3/36 kapitol (8,3 % kapitol). V dosud inventarizovaných kapitolách: N 529, E 478; audit B 134/478 (28,0 %), C 159/478 (33,3 %); ověřená shoda B 20/478 (4,2 %), C 16/478 (3,3 %). Jde o výřez, nikoli celý Master. Celkový počet požadavků a procenta za celý produkt jsou **neznámé**. Úvod je samostatný zdroj mimo 36 kapitol. Sloupec H udává počet všech zachycených nadpisů oddílu včetně jeho názvu. N je počet inventarizovaných položek, E počet hodnotitelných. Audit a ověření mají jmenovatel E. Otazník znamená neznámý jmenovatel, pomlčka nevyčíslitelné procento. Nula v N znamená, že v této dávce nebyla přidělena žádná ID.
+Soupis požadavků je dokončen pro 4/36 kapitol (11,1 % kapitol). V dosud inventarizovaných kapitolách: N 1 071, E 962; audit B 358/962 (37,2 %), C 384/962 (39,9 %); ověřená shoda B 21/962 (2,2 %), C 17/962 (1,8 %). Jde o výřez, nikoli celý Master. Celkový počet požadavků a procenta za celý produkt jsou **neznámé**. Úvod je samostatný zdroj mimo 36 kapitol. Sloupec H udává počet všech zachycených nadpisů oddílu včetně jeho názvu. N je počet inventarizovaných položek, E počet hodnotitelných. Audit a ověření mají jmenovatel E. Otazník znamená neznámý jmenovatel, pomlčka nevyčíslitelné procento. Nula v N znamená, že v této dávce nebyla přidělena žádná ID.
 
 | Kód a oddíl | M řádky | H | N | E | Audit B | Audit C | Ověřeno B | Ověřeno C |
 |---|---|---:|---:|---:|---|---|---|---|
@@ -19,7 +19,7 @@ Soupis požadavků je dokončen pro 3/36 kapitol (8,3 % kapitol). V dosud invent
 | 06 · Čas, sezony a aktuální bod historie | 1025–1257 | 13 | 0 | ? | — | — | — | — |
 | [07 · Branch a checkpoint model](chapter_07.md) | 1258–1430 | 11 | 349 | 317 | 90/317 (28,4 %) | 95/317 (30,0 %) | 17/317 (5,4 %) | 13/317 (4,1 %) |
 | [08 · Ukládání a ochrana neuložené práce](chapter_08.md) | 1431–1490 | 4 | 87 | 73 | 34/73 (46,6 %) | 44/73 (60,3 %) | 2/73 (2,7 %) | 2/73 (2,7 %) |
-| 09 · Generování hráčů | 1491–1703 | 11 | 0 | ? | — | — | — | — |
+| [09 · Generování hráčů](chapter_09.md) | 1491–1703 | 11 | 542 | 484 | 224/484 (46,3 %) | 225/484 (46,5 %) | 1/484 (0,2 %) | 1/484 (0,2 %) |
 | 10 · Hráčský profil a identita | 1704–1840 | 5 | 0 | ? | — | — | — | — |
 | 11 · Schopnosti, potenciál, vývoj a hráčská AI | 1841–2135 | 7 | 0 | ? | — | — | — | — |
 | 12 · Věk, stárnutí a retirement | 2136–2193 | 6 | 0 | ? | — | — | — | — |
@@ -59,7 +59,7 @@ Soupis požadavků je dokončen pro 3/36 kapitol (8,3 % kapitol). V dosud invent
 
 ## Prioritní problémy
 
-Podrobné důkazy a omezení jsou v [§1](chapter_01.md), [§7](chapter_07.md) a [§8](chapter_08.md). Pořadí vyjadřuje úsudek auditora.
+Podrobné důkazy a omezení jsou v [§1](chapter_01.md), [§7](chapter_07.md), [§8](chapter_08.md) a [§9](chapter_09.md). Pořadí vyjadřuje úsudek auditora.
 
 1. P0 · FIND-01-001 · Úplný Replay po S2 překročil paměťovou mez. Nejdříve oddělit paměť obnovy a přehrání při zachování historie.
 2. P1 · FIND-01-002 · V běžném katalogu Managed Admin chybí cesta k referenční sezoně. Ověřit volbu balíčku až po restart.
@@ -68,8 +68,16 @@ Podrobné důkazy a omezení jsou v [§1](chapter_01.md), [§7](chapter_07.md) a
 5. P1 · FIND-07-002 · L5 Restore nevede samostatný požadovaný checkpoint; ověřit retenci důkazu a export.
 6. P1 · FIND-08-001 · Managed Tour Save bez potvrzovacího diffu.
 7. P1 · FIND-08-002 · Obnova draftu před volbou obnovit/náhled/zahodit; neprokázáno přepsání Saved.
-8. P2 · FIND-01-004 · Referenční skript končí u 49 sportovních sezon. Vyřešit před rozšířeným měřením 50 sezon.
-9. P2 · FIND-07-003 · Admin/Viewer potřebuje jasný ukazatel skutečně publikované revize.
+8. P1 · FIND-09-001 · Regenerace mění uzamčené pole stejného hráče, 99 → 60 na B i C.
+9. P1 · FIND-09-002 · Omezení země u prázdného registru ztraceno, cíl se tiše přepíše; netýká se potvrzení pevné kvóty jako celku.
+10. P1 · FIND-09-003 · Startovní a příchozí generace nemají shodnou cestu od věku 15.
+11. P1 · FIND-09-004 · Nativní C cesta bez budoucího zdroje doplňování ročníků postrádá (statický nález; ověřit cíleně).
+12. P1 · FIND-09-005 · Nový hráč mimo vstupní množinu turn-pro ve stejném týdnu; ověřit hranice a zdravotní lifecycle.
+13. P2 · FIND-01-004 · Referenční skript končí u 49 sportovních sezon. Vyřešit před rozšířeným měřením 50 sezon.
+14. P2 · FIND-07-003 · Admin/Viewer potřebuje jasný ukazatel skutečně publikované revize.
+15. P2 · FIND-09-006 · Rozlišit vlastní změnu cíle a automatický zbytek pevného součtu.
+16. P2 · FIND-09-007 · Test viditelnosti selhal před kontrolou soukromí; ani únik ani jeho vyloučení neprokázány.
+17. P2 · FIND-09-008 · Odlišné konvence jmen pro úvodní a pozdější dávky.
 
 ## Úplná osnova M
 

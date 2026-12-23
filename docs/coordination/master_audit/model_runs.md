@@ -6,6 +6,7 @@ Samostatné cloudové úlohy produktu Dot, požadované a při založení přija
 |---|---|---|---|---|---:|---|
 | 23. 12. 2026 | Foundation, §1 | gpt-6.3-astra/high | 09:46:29 | 10:03:13 | 1003.991 s | completed |
 | 23. 12. 2026 | §7–8 | gpt-6.3-astra/high (navázání) | 10:05:14 | 10:25:50 | 1236.349 s | completed |
+| 23. 12. 2026 | §9 | gpt-6.3-astra/high | 10:05:31 | 10:26:48 | 1276.237 s | completed |
 
 ## Zobrazený stav účtu
 

@@ -1,15 +1,16 @@
 # Audit implementace Squash Enginu
 
-[Rejstřík všech kapitol](chapter_index.md) · [§1](chapter_01.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [Evidence modelů](model_runs.md) · [Zdroje a novější rozhodnutí](source_registry.md) · [Zadání](AUDIT_CHARTER.md)
+[Rejstřík všech kapitol](chapter_index.md) · [§1](chapter_01.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [Evidence modelů](model_runs.md) · [Zdroje a novější rozhodnutí](source_registry.md) · [Zadání](AUDIT_CHARTER.md)
 
 **23. 12. 2026 · pracovní vydání · pouze dokumentace.** Radim rozhoduje o produktu a sloučení změn. Hlavní koordinátor řídí integraci. Audit sleduje důkazy a otevřené otázky v jediném [#2390](https://github.com/Jasmetk0/squash-tour-beta/pull/2390). Nepotvrzuje připravenost vydání.
 
 ## Co už lze doložit
 
 - **B** je `buuk` [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/squash-tour-beta/commit/fa4cd02dc5227768f75b3d12d3501a40ded30a68). **C** je společný kandidát [ae7f73098186bfb709db4db2ce9c1b5c27e51ef3](https://github.com/Jasmetk0/squash-tour-beta/commit/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3). Jde o nezávislé sloupce i u stejného souboru. Kontrola noční regrese #2388 má jiný základ.
-- Osnova pokrývá celý Master v90. Po jednotlivých rozhodnutích jsou inventarizovány §1, §7 a §8 (3/36 kapitol). 529 položek, 478 účinných. Audit B 134/478 (28,0 %), C 159/478 (33,3 %). Ověřená shoda B 20/478 (4,2 %), C 16/478 (3,3 %). Jde pouze o dosud inventarizované kapitoly, nikoli o procento celého produktu.
+- Osnova pokrývá celý Master v90. Po jednotlivých rozhodnutích jsou inventarizovány §1, §7, §8 a §9 (4/36 kapitol). 1 071 položek, 962 účinných. Audit B 358/962 (37,2 %), C 384/962 (39,9 %). Ověřená shoda B 21/962 (2,2 %), C 17/962 (1,8 %). Jde pouze o dosud inventarizované kapitoly, nikoli o procento celého produktu.
 - U obou verzí se podařilo odehrát a uložit jednotlivý zápas. C dokončil dvě sportovní sezony v interním měření. Úplný Replay tohoto běhu překročil paměťovou mez a výchozí katalog Managed Admin nenabídl stejný referenční profil. Podrobnosti včetně mezí viz [důkazy a nálezy](chapter_01.md#důkazy).
 - §7 a §8: 32 cílených testů na B a 37 na C prošlo, ale byly doloženy odchylky identity Fork, samostatného Restore checkpointu, Save diffu a volby obnovy draftu. Viz [§7](chapter_07.md), [§8](chapter_08.md). Neprokázána ztráta uložených dat.
+- §9: 13/14 cílených testů prošlo na každém pinu. Reprodukce doložila změnu uzamčené hodnoty při regeneraci a tiché přepsání cíle v omezeném registru; odlišná startovní a pozdější generace. Nativní C větev bez zdroje dalších ročníků je statický nález, nikoli výsledek dlouhého běhu. Viz [§9](chapter_09.md).
 - Počet požadavků celého produktu je dosud neznámý. Pokrytí osnovy, provedený audit, shoda s požadavkem a ověřené chování jsou čtyři různé údaje.
 
 ## Jak přidat kapitolu

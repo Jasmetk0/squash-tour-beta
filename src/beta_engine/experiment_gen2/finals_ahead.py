@@ -38,6 +38,7 @@ from beta_engine.experiment_gen2.inspection_budget import (
     held_mib,
     other_helpers,
     reader_limit,
+    register_helper,
 )
 
 FLAG = "SQUASH_GEN2_FINALS_AHEAD"
@@ -120,6 +121,7 @@ class FinalsAhead:
         child = context.Process(target=_validate, args=(source, digests, writer), daemon=True)
         try:
             child.start()
+            register_helper(child, CHILD_MIB)
         except BaseException:
             reader.close()
             raise

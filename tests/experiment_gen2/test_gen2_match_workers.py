@@ -195,7 +195,7 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
 @pytest.mark.parametrize("held, readers, expected", [
     (None, 4, 0), (500, 4, 4), (500, 3, 3), (500, 1, 0), (6400, 4, 0), (6200, 4, 2)])
 def test_the_number_of_children_respects_memory_and_cores(monkeypatch, held, readers, expected):
-    monkeypatch.setattr(match_workers, "resident_mib", lambda: held)
+    monkeypatch.setattr(match_workers, "held_mib", lambda: held)
     monkeypatch.setattr(match_workers, "reader_limit", lambda **_: readers)
     assert match_workers._count() == expected
 

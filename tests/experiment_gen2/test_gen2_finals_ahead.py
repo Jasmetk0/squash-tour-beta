@@ -431,9 +431,9 @@ def test_room_is_counted_only_without_other_helpers(monkeypatch):
     assert finals_ahead._room()
     children.append(Helper())
     assert not finals_ahead._room()
-    inspection_budget.register_small_helper(children[0], 100)  # a match worker counts with its size
+    inspection_budget.register_helper(children[0], 100)  # a match worker counts with its size
     assert inspection_budget.held_mib() == 5100 and finals_ahead._room()
-    inspection_budget.register_small_helper(children[0], 200)
+    inspection_budget.register_helper(children[0], 200)
     assert not finals_ahead._room()
 
 

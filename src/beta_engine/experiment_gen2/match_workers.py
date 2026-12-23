@@ -40,10 +40,10 @@ from beta_engine.experiment_gen2.compact_history import CompactHistory
 from beta_engine.experiment_gen2.graph_codec import GraphCodec, graph_codec
 from beta_engine.experiment_gen2.inspection_budget import (
     end_process,
+    held_mib,
     other_helpers,
     reader_limit,
-    register_small_helper,
-    resident_mib,
+    register_helper,
 )
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.match_rng import FLAG as RNG_FLAG, active_match_rng
@@ -103,7 +103,7 @@ class _Child:
         try:
             self.process = context.Process(target=_serve, args=(theirs,), daemon=True)
             self.process.start()
-            register_small_helper(self.process, CHILD_MIB)
+            register_helper(self.process, CHILD_MIB)
         except BaseException:
             self.connection.close()
             raise
@@ -252,7 +252,7 @@ def _settings():
 
 
 def _count():
-    held = resident_mib()
+    held = held_mib()
     if held is None:
         return 0
     room = (TREE_MIB - PARENT_MIB - held) // CHILD_MIB

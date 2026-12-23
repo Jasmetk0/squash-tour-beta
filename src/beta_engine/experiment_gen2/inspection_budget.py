@@ -96,23 +96,23 @@ def _available():
     return min(memory, max(0, limit - used)) if limit and used is not None else memory
 
 
-_SMALL = weakref.WeakKeyDictionary()  # process -> MiB
+_KNOWN = weakref.WeakKeyDictionary()  # process -> MiB
 
 
-def register_small_helper(process, mib):
-    """A child with a small known size that lives as long as its store, such as a match worker."""
-    _SMALL[process] = mib
+def register_helper(process, mib):
+    """A child that never holds more than ``mib``, so others may run beside it."""
+    _KNOWN[process] = mib
 
 
 def other_helpers():
     """Running children whose memory nobody has counted."""
-    return [child for child in multiprocessing.active_children() if child not in _SMALL]
+    return [child for child in multiprocessing.active_children() if child not in _KNOWN]
 
 
 def held_mib():
-    """Resident memory of this process and its small helpers, None if unknown."""
+    """Resident memory of this process and the known helpers, None if unknown."""
     held = resident_mib()
-    return None if held is None else held + sum(_SMALL.get(child, 0) for child in multiprocessing.active_children())
+    return None if held is None else held + sum(_KNOWN.get(child, 0) for child in multiprocessing.active_children())
 
 
 def end_process(child, *, patience=5):

@@ -42,6 +42,16 @@ def _ordinary(cls):
             and not any(vars(base).get("__slots__") for base in cls.__mro__ if base is not BaseModel))
 
 
+def class_table(native, root, *, shape=lambda cls: None, named=lambda cls, names: (names, False)):
+    """The native table of the classes below ``root``, and its rows."""
+    rows = tuple(
+        (cls, tuple(cls)) if issubclass(cls, Enum)
+        else (cls, tuple(cls.model_fields), bool(cls.model_config.get("frozen")), shape(cls))
+        for cls in _classes(root) if issubclass(cls, Enum) or _ordinary(cls)
+    )
+    return native.graph_table(rows, named, BaseModel, *_SLOTS), rows
+
+
 class GraphCodec:
     """One direction of one connection, or None from ``graph_codec`` if it is not available."""
 
@@ -49,12 +59,7 @@ class GraphCodec:
         self._native = native
         self._history = history
         shape = history.shape if isinstance(history, CompactHistory) else lambda cls: None
-        rows = tuple(
-            (cls, tuple(cls)) if issubclass(cls, Enum)
-            else (cls, tuple(cls.model_fields), bool(cls.model_config.get("frozen")), shape(cls))
-            for cls in _classes(root) if issubclass(cls, Enum) or _ordinary(cls)
-        )
-        self._table = native.graph_table(rows, self._named, BaseModel, *_SLOTS)
+        self._table, rows = class_table(native, root, shape=shape, named=self._named)
         # Both sides must number the same classes, names and members.
         self.signature = hashlib.sha256(repr([
             (cls.__module__, cls.__qualname__, [str(item) for item in items], frozen[:1])

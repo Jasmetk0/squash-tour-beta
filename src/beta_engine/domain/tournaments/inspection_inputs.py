@@ -31,7 +31,8 @@ class TerminalDigests:
     every use snapshots the whole event again and compares the SHA-256 of
     everything except the matches and of each match, in order. Any nested
     mutation, reorder, addition or removal misses and takes the ordinary full
-    encoding. Both are digests of the exact canonical bytes.
+    encoding. Both are digests of the exact canonical bytes, or for a match of
+    the complete binary content that the ``guard`` of the caller writes.
 
     It is not a validation proof: all terminal, feeder, authority and award
     checks still run. Only fixed-size digests are retained, for a bounded
@@ -54,30 +55,34 @@ class TerminalDigests:
     def key(data):
         return hashlib.sha256(canonical_bytes(data)).digest()
 
-    def find(self, key, matches):
-        """``(event digest, digest of each match)`` for equal content, or None."""
+    def find(self, key, matches, guard):
+        """``(event digest, digest of each match, their guards)`` for equal content, or None."""
         known = self._entries.get(key)
         if known is None or len(known[1]) != len(matches):
             self.misses += 1
             return None
-        for row, guard in zip(matches, known[1]):
-            if _canonical_guard(row) != guard:
+        for row, expected in zip(matches, known[2]):
+            if guard(row) != expected:
                 self.misses += 1
                 return None
         self._entries.move_to_end(key)
         self.hits += 1
         return known
 
-    def remember(self, key, digest, rows):
-        self._entries[key] = (digest, rows)
+    def remember(self, key, digest, rows, guards):
+        self._entries[key] = (digest, rows, guards)
         self._entries.move_to_end(key)
         while len(self._entries) > self.limit:
             self._entries.popitem(last=False)
 
 
 @contextmanager
-def inspection_inputs(*, match_guard_budget=None, closed_groups=False, terminal_digests=None):
+def inspection_inputs(*, match_guard_budget=None, closed_groups=False, terminal_digests=None,
+                      match_guard=None):
+    """``match_guard(match)`` may give a digest of its complete current content, or None."""
     cache = {"active": True}
+    if match_guard is not None:
+        cache["match_guard"] = match_guard
     if terminal_digests is not None:
         cache["terminal_digests"] = terminal_digests
     if match_guard_budget is not None:
@@ -125,6 +130,12 @@ def _canonical_guard(value):
     models. Without the compiled model encoder this is the ordinary full dump.
     """
     return hashlib.sha256(dumped_bytes(value)).digest()
+
+
+def _match_guard(record):
+    """The digest of the complete current match, always calculated from the match itself."""
+    guard = (_current() or {}).get("match_guard")
+    return (guard(record) if guard is not None else None) or _canonical_guard(record)
 
 
 def _current():
@@ -331,7 +342,7 @@ def _exact_tournament_digest(event, cache):
     known = None
     if memo is not None:
         key = memo.key(data)
-        known = memo.find(key, event.matches)
+        known = memo.find(key, event.matches, _match_guard)
     if known is None or memo.verify:
         rows = ()
 
@@ -340,17 +351,19 @@ def _exact_tournament_digest(event, cache):
             rows = _digest_matches(digest, event.matches)
 
         result = _stream_event(event, write, data=data)
-        if known is not None and known != (result, rows):
+        if known is not None and known[:2] != (result, rows):
             raise ValueError("Remembered terminal digest differs from its complete encoding")
+        guards = tuple(map(_match_guard, event.matches)) if "match_guard" in cache else rows
         if memo is not None:
-            memo.remember(key, result, rows)
+            memo.remember(key, result, rows, guards)
     else:
-        result, rows = known
+        result, rows, guards = known
     remaining = cache.get("remaining")
     if remaining is not None:
         rows = rows[:remaining // _GUARD_BYTES]
         cache["remaining"] = remaining - _GUARD_BYTES * len(rows)
-    verified = {id(row): (row, guard, guard.hex()) for row, guard in zip(event.matches, rows)}
+    verified = {id(row): (row, guard, digest.hex())
+                for row, guard, digest in zip(event.matches, guards, rows)}
     cache.setdefault("matches", {}).update(verified)
     cache.setdefault("exact_guards", set()).update(verified)
     return result
@@ -381,7 +394,7 @@ def match_digest(record):
     hit = cache.get("matches", {}).get(id(record))
     if hit is None or hit[0] is not record:
         return None
-    snapshot = _canonical_guard if id(record) in cache.get("exact_guards", ()) else _snapshot
+    snapshot = _match_guard if id(record) in cache.get("exact_guards", ()) else _snapshot
     if snapshot(record) != hit[1]:
         raise ValueError("Match changed during tournament verification")
     return hit[2]

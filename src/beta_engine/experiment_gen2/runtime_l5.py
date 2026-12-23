@@ -67,6 +67,7 @@ from beta_engine.domain.players.calendar_native_sporting_checkpoint import Calen
 from beta_engine.domain.tournaments.inspection_inputs import TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import closed_ranking, finals_ahead, history_lookup, k27, match_workers
 from beta_engine.experiment_gen2.compact_history import configured_history
+from beta_engine.experiment_gen2.content_guard import configured_guard
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.match_rng import active_match_rng
@@ -373,6 +374,7 @@ class L5Runtime(L2Runtime):
     native_fax_reference = None
     _native_writer = None
     _terminal_digest_memo = None
+    _content_guard = None
     _week_text = None
     _entry_evidence = None  # see entry_evidence.py
     _field_sets = None  # see compact_history.py and shared_field_sets.py
@@ -435,6 +437,11 @@ class L5Runtime(L2Runtime):
         if memo is None or memo.verify != (mode == "verify"):
             memo = self._terminal_digest_memo = TerminalDigests(verify=mode == "verify")
         return memo
+
+    def _match_guard(self):
+        """Opt-in binary guards of terminal matches, see content_guard.py."""
+        self._content_guard = configured_guard(self._content_guard)
+        return self._content_guard
 
     def _ready_field_sets(self):
         """Resolve the switch and prove the shared sets before anything is journaled."""
@@ -1499,7 +1506,8 @@ class L5Runtime(L2Runtime):
             # canonical tournament and derives ranking awards from its matches.
             # Reuse only guarded match digests within this Preview.
             with inspection_inputs(match_guard_budget=64 * 1024 * 1024,
-                                   terminal_digests=self._terminal_digests()):
+                                   terminal_digests=self._terminal_digests(),
+                                   match_guard=self._match_guard()):
                 return super().preview(command)
         return super().preview(command)
 
@@ -1546,7 +1554,8 @@ class L5Runtime(L2Runtime):
         # no match hash from Preview or another command is trusted here. The
         # opt-in terminal memo only answers for equal, freshly hashed content.
         inputs = (inspection_inputs(match_guard_budget=64 * 1024 * 1024,
-                                    terminal_digests=self._terminal_digests())
+                                    terminal_digests=self._terminal_digests(),
+                                    match_guard=self._match_guard())
                   if action in ("next-slot", "next-match", "transition", "season-transition", "confirm-result")
                   else contextlib.nullcontext())
         with _STEP_LOCK, inputs:

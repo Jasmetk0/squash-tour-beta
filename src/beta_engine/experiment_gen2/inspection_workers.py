@@ -19,6 +19,11 @@ from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import _Sink
 
+# Opt-in: divide a cross-week career among more than two readers.
+FINE_FLAG = "SQUASH_GEN2_INSPECTION_FINE_PARTS"
+TREE_MIB = 8192
+CHAIN_MIB = 1920  # measured at the end of a second FAX season: about 1,880 MiB per reader
+
 
 @dataclass(frozen=True)
 class _Source:
@@ -120,6 +125,43 @@ def _portfolio_parts(parts):
     ]
 
 
+def _fine_parts(parts, readers):
+    """Whole close operations again, but about three groups per reader.
+
+    One long feeder chain keeps a reader busy much longer than a week. Small
+    groups let the others take over the rest, the largest ones first.
+    """
+    weights = [max(0, len(events) - 1) for _, events in parts]
+    goal = sum(weights) / (3 * readers)
+    groups, group, load = [], [], 0
+    for part, weight in zip(parts, weights, strict=True):
+        if weight and load and load + weight > goal:
+            groups.append(group)
+            group, load = [], 0
+        group.append(part)
+        load += weight
+    groups.append(group)
+    joined = [(group[0][0], tuple(d for _, events in group for d in events)) for group in groups]
+    return sorted(joined, key=lambda part: len(part[1]), reverse=True)
+
+
+def _resident_mib():
+    """Memory of this process now, or None where it is not cheaply known."""
+    try:
+        with open("/proc/self/statm", encoding="ascii") as stream:
+            return int(stream.read().split()[1]) * os.sysconf("SC_PAGE_SIZE") // 1024**2
+    except (OSError, ValueError, IndexError, AttributeError):
+        return None
+
+
+def _fine_readers():
+    """More than two readers only while parent and readers together fit into 8 GiB."""
+    parent = _resident_mib()
+    if os.environ.get(FINE_FLAG) != "1" or parent is None:
+        return 2
+    return max(2, min(reader_limit(worker_mib=CHAIN_MIB, reserve_mib=768), (TREE_MIB - parent) // CHAIN_MIB))
+
+
 def parallel_rows(runtime, ids, events):
     """Use only the full clean prefix. Drafts and incremental tails stay in-process."""
     if len(events) < 24 or runtime.sink.pending or len(events) != runtime.closed["cp.events"].base:
@@ -137,15 +179,17 @@ def parallel_rows(runtime, ids, events):
 
         if type(package) is not EntryPortfolio:
             return None
-        parts = _portfolio_parts(parts)
-        if not parts:
+        readers = _fine_readers()
+        halves = _portfolio_parts(parts)
+        if not halves:
             return None
+        parts = _fine_parts(parts, readers) if readers > 2 else halves
         # Both readers must fit. Each can hold a complete Qualification
         # and Main chain, so charge more than an ordinary weekly reader.
         if reader_limit(worker_mib=1536, reserve_mib=768) < 2:
             return None
         portfolio = package
-        workers = 2
+        workers = readers
     store = runtime.store
     source = _Source(store.path, runtime.run_id, runtime.branch_id, store.file_identity, ids, portfolio)
     return run_segments(source, parts, workers)

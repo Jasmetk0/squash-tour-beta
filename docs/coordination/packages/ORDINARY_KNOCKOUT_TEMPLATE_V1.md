@@ -138,3 +138,20 @@ existing 23 profile records and 127 modern references are evidence, not
 approved template bindings. The 27-season commitment requires additional
 format families, historical rules and source review. No historical source
 acquisition or clearance. No merge.
+
+## Code-health review follow-up
+
+CodeScene flagged oversized/complex projection and seed preview methods on
+`02b55272f410c5356a7877ec51065bdb65f2d108`. Separate immutable binding,
+nominal geometry, Main/Q compatibility, schema hint, ranked-field and seed
+placement validation. Existing draw allocator, RNG, schemas, template fields,
+blocker ordering and test nodes unchanged. No suppression or threshold change.
+The 48 prepared test cases retain all previous assertions, split into smaller
+fixture/check helpers. The preceding head's [205 existing draw/infrastructure
+regressions and 80-edition historical geometry workflow](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51415237759)
+passed, but did not select the new template test file; the old 80-edition
+fixture is not the new 76-edition full-season reference. Prior 33/33 and
+5,224/5,229 Fast CI evidence belongs to the earlier head. Current Python and
+CodeScene outcomes pending exact-head execution. Connector-side independent
+reference comparison of 832,050 nominal seed count/rule combinations agrees;
+not execution of the Python functions. No production integration or merge.

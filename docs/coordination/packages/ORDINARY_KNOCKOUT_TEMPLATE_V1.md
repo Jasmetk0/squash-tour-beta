@@ -38,10 +38,10 @@ schedule, source/evidence and approval must pass their own boundaries.
 
 `PYTHONPATH=src python -m pytest tests/domain/test_ordinary_knockout_template.py`
 
-33 focused pytest cases (13 geometry vectors, cross-edition reuse/fingerprint
-checks, seven compatibility blockers, seven invalid inputs, corruption guard
-and four actual ranking/Entry/Draw/W52 schedule-plan checks). Test inputs
-cover Main28/32/48/56/96/128, no Q, single-round Q, padded Q, and equal vs
+48 focused pytest cases (14 geometry vectors, cross-edition reuse/fingerprint
+checks, seven compatibility blockers, seven invalid inputs, corruption guard,
+five actual ranking/Entry/Draw/W52 schedule-plan checks, plus 13 seed-plan checks). Test inputs
+cover Main28/32/48/56/96/128, Q up to 192 across 24 sections, no Q, single-round Q, padded Q, and equal vs
 unequal sections. No match engine, Save, Replay, publication or native Gen II
 career execution in these domain tests. Prior #2258 probe not claimed executed.
 The local executor failed; first actual Python execution is expected from
@@ -81,6 +81,53 @@ sections, 59 and 55 played planned nodes respectively, and an additional
 three-round Q through the existing draw and schedule functions. The
 synthetic Master-compatible cases do not assert equivalent historic ATP
 entry or seed policies and create no historical edition binding.
+
+## Full-field seed-policy preparation (23 Dec; staged follow-up)
+
+The #2258 catalogue reports 114/123 modern ordinary KO nominal Q seed counts
+differing from Master (all double the nominal canonical count). Radim's
+newer decision permits a versioned ATP template rule with separately reviewed
+exceptions, not automatic doubling of every Q draw or changing FAX. The
+candidate `#2360@fb734d9d9186ad0b1545d212836a460d93d78c12` still checks the
+Master count in both Draw Input and Draw. Its existing global layer-assignment
+loop is text-identical to the current buuk loop. Reuse that loop, retaining
+named subseeds, shuffle order and the actual idealized seed slot function.
+The existing Draw now invokes the extracted allocator without changing its
+count validation, algorithm/version, schema, RNG keys or output representation.
+
+`project_full_field_qualification_seed_plan` accepts an exact edition binding,
+a fully supplied already-ranked Q field and draw seed. It previews both
+Master and explicit template counts using the existing canonical layer and
+physical slot rules (named `canonical-layered-idealized.v1` in the plan).
+An explicit count is supported by this preview ONLY with equal binary Q
+sections, full field and complete layers; no alternate short-field, BYE,
+repair, ranking or placement behavior is assumed. The preview is not a
+Saved Draw Input or approval to apply this placement to historical ATP.
+Retain `Q_SEED_POLICY_RUNTIME_REQUIRED` until a new historically versioned
+native input/Draw/replacement/replay path is reviewed and verified. Neither
+this component nor the 114 count comparisons establish source placement
+equivalence.
+
+The prior total-Q<=128 validation was too restrictive: Master limits each
+individual Q bracket to 128, and #2292 already evidenced a 128/192/24
+Main/Q/qualifiers geometry on the integrated candidate. Remove the artificial
+total cap but retain per-section bounds, Main seat conservation and seed/WC
+conservation. Add a synthetic 192-Q witness and real domain draw-plan parity
+case (295 planned played nodes, 24 qualifiers). This is not a full native
+career test. #2294 and integrated #2360 already carry initial Q WC authority,
+Draw Input v13 and reviewed native portfolio gating; **do not reimplement
+that functionality**. The first template projector still exposes its Q WC
+blocker until wired to the reviewed candidate adapter, not because the
+candidate lacks Q WC entirely.
+
+The seed-plan tests compare placements against existing canonical Draw on
+full ordinary, padded, large, three-round and no-Q shapes; inspect synthetic
+explicit-count plans and guard unresolved/malformed inputs. No historical
+data collection or approval. Staged on a temporary follow-up branch to avoid
+cancelling the exact-head Fast CI of #2398; no second PR is necessary. Python
+tests for this follow-up are pending. Once the first candidate has a result,
+review failures and fast-forward only the owned Draft branch if safe; never
+merge or modify buuk.
 
 ## Next work
 

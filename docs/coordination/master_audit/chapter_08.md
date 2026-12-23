@@ -2,18 +2,18 @@
 
 [Metodika](README.md) · [Index](chapter_index.md) · [Registr](source_registry.md) · [M 1431-L1487](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1431-L1487) · 23. 12. 2026
 
-**Inventarizováno N = 87, účinné E = 73.** Audit B 34/73, C 44/73. Ověřená shoda B 2/73, C 2/73. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
+**Inventarizováno N = 87, účinné E = 73.** Audit B 73/73, C 73/73. Ověřená shoda B 2/73, C 2/73. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
 
 | Stav | B | C |
 |---|---:|---:|
 | IMPLEMENTED & VERIFIED | 2 | 2 |
-| IMPLEMENTED | 11 | 10 |
-| PARTIAL | 21 | 27 |
+| IMPLEMENTED | 13 | 12 |
+| PARTIAL | 40 | 38 |
 | INCORRECT | 0 | 5 |
-| NOT IMPLEMENTED | 0 | 0 |
+| NOT IMPLEMENTED | 18 | 16 |
 | UNDECIDED | 14 | 14 |
 | SUPERSEDED | 0 | 0 |
-| NOT YET AUDITED | 39 | 29 |
+| NOT YET AUDITED | 0 | 0 |
 
 B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/squash-tour-beta/commit/fa4cd02dc5227768f75b3d12d3501a40ded30a68). C = kandidát [ae7f73098186bfb709db4db2ce9c1b5c27e51ef3](https://github.com/Jasmetk0/squash-tour-beta/commit/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3). M = řádky shodného Masteru. Každá položka platí pro produkt obecně, pokud v oddílu nebo řádku není užší vymezení. Příklady jsou kontrolní případy příslušného pravidla. Otevřené technické volby a provizorní směry jsou UNDECIDED. Přesun schválené funkce na později ji ponechává v E. Ø značí chybějící přímý důkaz nebo nepřiřazený PR. Nehodnocené PR jsou NOT YET AUDITED. Klíče T označují společné testy spuštěné zvlášť na B i C, G pouze C. Pokud je důkaz společný, každý pin stojí na vlastním běhu nebo vlastním čtení zdroje. Jednotlivá selhání nebo rozpory platí pro pojmenovanou cestu.
 
@@ -32,7 +32,7 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-08-0001 | 1435 | Poskytnout ruční tlačítko Uložit | IMPLEMENTED | IMPLEMENTED | S T07 T16 G1 | Ø |
 | MA-08-0002 | 1437 | Při vzniku Runu atomicky založit první Saved Revision | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | R T01–02 §1/G3 | Ø |
 | MA-08-0003 | 1437 | V téže operaci vytvořit čistý Working Draft | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | R T01–02 §1/G3 | Ø |
-| MA-08-0004 | 1437 | Omezit bootstrap výjimku jen na vznik Runu | NOT YET AUDITED | NOT YET AUDITED | R ≠ všechny vstupy | Ø |
+| MA-08-0004 | 1437 | Omezit bootstrap výjimku jen na vznik Runu | PARTIAL | PARTIAL | R08SAVE R ≠ všechny vstupy | Ø |
 | MA-08-0005 | 1437 | Pozdější změny stavu ponechat do výslovného Save v draftu | PARTIAL | PARTIAL | T07 T16 T25 T29 G1 | Ø |
 | MA-08-0006 | 1437 | Pozdější ruční editace do výslovného Save v draftu | PARTIAL | PARTIAL | T07 T16 T25 T29 G1 | Ø |
 | MA-08-0007 | 1437,1439 | Neuložit automaticky ani dokončenou simulaci | PARTIAL | PARTIAL | §1/T1 T25 G2 G5 | Ø |
@@ -42,39 +42,39 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-08-0011 | 1441 | Nezobrazit neuložené výsledky simulace | PARTIAL | PARTIAL | V T07–08 T25–28 G5 §1/G2 | Ø |
 | MA-08-0012 | 1443 | Spustit validní simulaci i z neuloženého draftu aktivní větve | PARTIAL | PARTIAL | D T25 T30 | Ø |
 | MA-08-0013 | 1443 | Výsledky takové simulace ponechat v témže draftu | PARTIAL | PARTIAL | D T25 T30 | Ø |
-| MA-08-0014 | 1443 | Při zahození draftu zahodit všechny simulované následky jeho neuložených vstupů | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-08-0014 | 1443 | Při zahození draftu zahodit všechny simulované následky jeho neuložených vstupů | NOT IMPLEMENTED | NOT IMPLEMENTED | R08SAVE | Ø |
 | MA-08-0015 | 1445 | Save vybrané větve zpřístupní uložený stav Vieweru automaticky | PARTIAL | PARTIAL | V T08 T25 T28 G5 | Ø |
 | MA-08-0016 | 1445 | Nevyžadovat zvláštní Publikovat | PARTIAL | PARTIAL | V T08 T25 T28 G5 | Ø |
-| MA-08-0017 | 1447 | Trvale dostupné SAVE v Adminu | NOT YET AUDITED | NOT YET AUDITED | S ≠ globální dostupnost | Ø |
+| MA-08-0017 | 1447 | Trvale dostupné SAVE v Adminu | NOT IMPLEMENTED | NOT IMPLEMENTED | R08SAVE S ≠ globální dostupnost | Ø |
 | MA-08-0018 | 1447 | Bez změn tlačítko deaktivovat | IMPLEMENTED | IMPLEMENTED | S T07 T16 T29 G1 | Ø |
 | MA-08-0019 | 1447 | Při změnách v povoleném stavu aktivovat | IMPLEMENTED | IMPLEMENTED | S T07 T16 T29 G1 | Ø |
-| MA-08-0020 | 1447 | Při změnách tlačítko zvýraznit | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-08-0021 | 1447 | Po kliknutí nejprve ukázat krátký srozumitelný diff | NOT YET AUDITED | INCORRECT | S | Ø |
+| MA-08-0020 | 1447 | Při změnách tlačítko zvýraznit | PARTIAL | PARTIAL | R08SAVE | Ø |
+| MA-08-0021 | 1447 | Po kliknutí nejprve ukázat krátký srozumitelný diff | PARTIAL | INCORRECT | R08SAVE S | Ø |
 | MA-08-0022 | 1447 | Vytvořit Saved Revision až po potvrzení uživatele | PARTIAL | INCORRECT | S T07 T16 T29 G1 | Ø |
 | MA-08-0023 | 1447 | Po potvrzení vytvořit auditní událost | PARTIAL | PARTIAL | A T07 T10 T11 | Ø |
 | MA-08-0024 | 1447 | Určit vizuální styl | UNDECIDED | UNDECIDED | M | Ø |
 | MA-08-0025 | 1447 | Určit polohu tlačítka | UNDECIDED | UNDECIDED | M | Ø |
 | MA-08-0026 | 1447 | Určit animaci | UNDECIDED | UNDECIDED | M | Ø |
 | MA-08-0027 | 1449 | Výchozí Save zahrne všechny společně bezpečně zapisovatelné změny aktuální relace | PARTIAL | PARTIAL | A T07 T25 G1 | R76 |
-| MA-08-0028 | 1451 | Umožnit výběr celých srozumitelných logických balíčků | NOT YET AUDITED | NOT YET AUDITED | A T16 ≠ výběr | Ø |
-| MA-08-0029 | 1451 | Nedovolit vybírat jednotlivé interní řádky DB | NOT YET AUDITED | NOT YET AUDITED | A T16 ≠ výběr | Ø |
-| MA-08-0030 | 1451 | Předem ukázat obsah balíčku | NOT YET AUDITED | NOT YET AUDITED | A T16 ≠ výběr | Ø |
-| MA-08-0031 | 1451 | Předem ukázat dopad balíčku | NOT YET AUDITED | NOT YET AUDITED | A T16 ≠ výběr | Ø |
-| MA-08-0032 | 1453 | Nutnou neuloženou závislost automaticky přidat, nebo přesně vysvětlit neoddělitelnost | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-08-0033 | 1453 | Zakázat nevalidní částečný Save | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-08-0034 | 1453 | Nevybrané změny zachovat v neuloženém draftu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-08-0028 | 1451 | Umožnit výběr celých srozumitelných logických balíčků | NOT IMPLEMENTED | NOT IMPLEMENTED | R08SEL A T16 ≠ výběr | Ø |
+| MA-08-0029 | 1451 | Nedovolit vybírat jednotlivé interní řádky DB | PARTIAL | PARTIAL | R08SEL A T16 ≠ výběr | Ø |
+| MA-08-0030 | 1451 | Předem ukázat obsah balíčku | NOT IMPLEMENTED | NOT IMPLEMENTED | R08SEL A T16 ≠ výběr | Ø |
+| MA-08-0031 | 1451 | Předem ukázat dopad balíčku | NOT IMPLEMENTED | NOT IMPLEMENTED | R08SEL A T16 ≠ výběr | Ø |
+| MA-08-0032 | 1453 | Nutnou neuloženou závislost automaticky přidat, nebo přesně vysvětlit neoddělitelnost | PARTIAL | PARTIAL | R08SEL | Ø |
+| MA-08-0033 | 1453 | Zakázat nevalidní částečný Save | PARTIAL | PARTIAL | R08SEL | Ø |
+| MA-08-0034 | 1453 | Nevybrané změny zachovat v neuloženém draftu | NOT IMPLEMENTED | NOT IMPLEMENTED | R08SEL | Ø |
 | MA-08-0035 | 1455 | Červená chyba v zamýšleném celku blokuje běžný Save | PARTIAL | PARTIAL | A T09 T29 | Ø |
-| MA-08-0036 | 1455 | Výběrově povolit nezávislý validní balíček i při červené chybě jinde | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-08-0037 | 1455 | Vadný balíček ponechat neuložený | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-08-0038 | 1455 | Vše závislé na vadném balíčku ponechat neuložené | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-08-0039 | 1455 | Zabránit obejití červené chyby rozdělením práce | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-08-0040 | 1455 | Neblokovat bez důvodu prokazatelně nezávislou platnou práci | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-08-0036 | 1455 | Výběrově povolit nezávislý validní balíček i při červené chybě jinde | NOT IMPLEMENTED | NOT IMPLEMENTED | R08SEL | Ø |
+| MA-08-0037 | 1455 | Vadný balíček ponechat neuložený | PARTIAL | PARTIAL | R08SEL | Ø |
+| MA-08-0038 | 1455 | Vše závislé na vadném balíčku ponechat neuložené | PARTIAL | PARTIAL | R08SEL | Ø |
+| MA-08-0039 | 1455 | Zabránit obejití červené chyby rozdělením práce | PARTIAL | PARTIAL | R08SEL | Ø |
+| MA-08-0040 | 1455 | Neblokovat bez důvodu prokazatelně nezávislou platnou práci | NOT IMPLEMENTED | NOT IMPLEMENTED | R08SEL | Ø |
 | MA-08-0041 | 1457 | Potvrzený úplný Save je atomický | PARTIAL | PARTIAL | A T07 T10–11 T25 T29 G2 G4 | R76 |
 | MA-08-0042 | 1457 | Vytvoří jedinou obnovitelnou verzi uloženého rozsahu | PARTIAL | PARTIAL | A T07 T10–11 T25 T29 G2 G4 | R76 |
 | MA-08-0043 | 1457 | Zaznamená odpovídající auditní událost přesně pro uložený rozsah | PARTIAL | PARTIAL | A T07 T10–11 T25 T29 G2 G4 | R76 |
-| MA-08-0044 | 1457 | Potvrzený výběrový Save je atomický | NOT YET AUDITED | NOT YET AUDITED | T16 ≠ výběr | Ø |
-| MA-08-0045 | 1457 | Výběrový Save vytvoří jedinou obnovitelnou verzi uložené části | NOT YET AUDITED | NOT YET AUDITED | T16 ≠ výběr | Ø |
-| MA-08-0046 | 1457 | Výběrový Save zaznamená auditní událost jen pro skutečně uloženou část | NOT YET AUDITED | NOT YET AUDITED | T16 ≠ výběr | Ø |
+| MA-08-0044 | 1457 | Potvrzený výběrový Save je atomický | NOT IMPLEMENTED | NOT IMPLEMENTED | R08SEL T16 ≠ výběr | Ø |
+| MA-08-0045 | 1457 | Výběrový Save vytvoří jedinou obnovitelnou verzi uložené části | NOT IMPLEMENTED | NOT IMPLEMENTED | R08SEL T16 ≠ výběr | Ø |
+| MA-08-0046 | 1457 | Výběrový Save zaznamená auditní událost jen pro skutečně uloženou část | NOT IMPLEMENTED | NOT IMPLEMENTED | R08SEL T16 ≠ výběr | Ø |
 
 ## 8.2 · Varování při odchodu
 
@@ -86,18 +86,18 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-08-0048 | 1461 | Varovat při přepnutí Runu | IMPLEMENTED | IMPLEMENTED | N | Ø |
 | MA-08-0049 | 1461 | Varovat při změně kontextu | IMPLEMENTED | IMPLEMENTED | N | Ø |
 | MA-08-0050 | 1461 | Varovat při zavření stránky | IMPLEMENTED | IMPLEMENTED | N | Ø |
-| MA-08-0051 | 1463 | Příklad volby · uložit a pokračovat přímo z výzvy | NOT YET AUDITED | NOT YET AUDITED | N ≠ přímý Save | Ø |
+| MA-08-0051 | 1463 | Příklad volby · uložit a pokračovat přímo z výzvy | NOT IMPLEMENTED | NOT IMPLEMENTED | R08NAV N ≠ přímý Save | Ø |
 | MA-08-0052 | 1464 | Příklad volby · odejít bez uložení | IMPLEMENTED | IMPLEMENTED | N | Ø |
 | MA-08-0053 | 1465 | Příklad volby · zůstat na stránce | IMPLEMENTED | IMPLEMENTED | N | Ø |
-| MA-08-0054 | 1467 | Po pádu automaticky zachovat neuloženou práci | NOT YET AUDITED | PARTIAL | K G2 G3 | R86 |
-| MA-08-0055 | 1467 | Po nechtěném zavření automaticky zachovat neuloženou práci | NOT YET AUDITED | PARTIAL | K G2 G3 | R86 |
-| MA-08-0056 | 1467 | Recovery Draft oddělit jako dočasný stav | NOT YET AUDITED | PARTIAL | K V G2 G3 G5 | R86 |
-| MA-08-0057 | 1467 | Nevydávat jej za uložení Runu | NOT YET AUDITED | PARTIAL | K V G2 G3 G5 | R86 |
-| MA-08-0058 | 1467 | Nepřepsat poslední uložený stav | NOT YET AUDITED | PARTIAL | K V G2 G3 G5 | R86 |
-| MA-08-0059 | 1467 | Nezveřejnit automaticky do Vieweru | NOT YET AUDITED | PARTIAL | K V G2 G3 G5 | R86 |
-| MA-08-0060 | 1469,1471 | Při dalším spuštění nabídnout volbu obnovy práce jako neuložené | NOT YET AUDITED | INCORRECT | K G3 | R86 |
-| MA-08-0061 | 1469,1472 | Před obnovou nabídnout samostatný read-only náhled | NOT YET AUDITED | INCORRECT | K G3 | R86 |
-| MA-08-0062 | 1469,1473 | Nabídnout vědomé zahození Recovery Draftu | NOT YET AUDITED | INCORRECT | K G3 | R86 |
+| MA-08-0054 | 1467 | Po pádu automaticky zachovat neuloženou práci | PARTIAL | PARTIAL | R08REC K G2 G3 | R86 |
+| MA-08-0055 | 1467 | Po nechtěném zavření automaticky zachovat neuloženou práci | PARTIAL | PARTIAL | R08REC K G2 G3 | R86 |
+| MA-08-0056 | 1467 | Recovery Draft oddělit jako dočasný stav | PARTIAL | PARTIAL | R08REC K V G2 G3 G5 | R86 |
+| MA-08-0057 | 1467 | Nevydávat jej za uložení Runu | PARTIAL | PARTIAL | R08REC K V G2 G3 G5 | R86 |
+| MA-08-0058 | 1467 | Nepřepsat poslední uložený stav | PARTIAL | PARTIAL | R08REC K V G2 G3 G5 | R86 |
+| MA-08-0059 | 1467 | Nezveřejnit automaticky do Vieweru | PARTIAL | PARTIAL | R08REC K V G2 G3 G5 | R86 |
+| MA-08-0060 | 1469,1471 | Při dalším spuštění nabídnout volbu obnovy práce jako neuložené | PARTIAL | INCORRECT | R08REC K G3 | R86 |
+| MA-08-0061 | 1469,1472 | Před obnovou nabídnout samostatný read-only náhled | NOT IMPLEMENTED | INCORRECT | R08REC K G3 | R86 |
+| MA-08-0062 | 1469,1473 | Nabídnout vědomé zahození Recovery Draftu | NOT IMPLEMENTED | INCORRECT | R08REC K G3 | R86 |
 | MA-08-0063 | 1475 | Pouhá přítomnost recovery dat nezmění kanonický stav Runu | IMPLEMENTED | PARTIAL | K G2 G3 | R86 R89 |
 | MA-08-0064 | 1475 | Viewer za přítomnosti recovery dat dál čte poslední skutečně uložený stav | IMPLEMENTED | IMPLEMENTED | K V G5 | R89 |
 | MA-08-0065 | 1477 | Určit dobu uchování Recovery Draftů | UNDECIDED | UNDECIDED | M | Ø |
@@ -112,15 +112,15 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
-| MA-08-0070 | 1481 | Potvrzenou hromadnou operaci držet až do Save jako jediný krok Undo | NOT YET AUDITED | NOT YET AUDITED | U ≠ uložitelný krok | Ø |
-| MA-08-0071 | 1481 | Příklad · více Tournament Editions vrátit najednou bez jednotlivých oprav | NOT YET AUDITED | NOT YET AUDITED | U ≠ uložitelný krok | Ø |
-| MA-08-0072 | 1483 | Vícekrokové Undo v aktuální pracovní relaci | NOT YET AUDITED | NOT YET AUDITED | U | Ø |
-| MA-08-0073 | 1483 | Vícekrokové Redo v aktuální pracovní relaci | NOT YET AUDITED | NOT YET AUDITED | U | Ø |
-| MA-08-0074 | 1483 | Vrátit jednotlivé rozpracované editace | NOT YET AUDITED | NOT YET AUDITED | U | Ø |
-| MA-08-0075 | 1483 | Vrátit rozpracované operace | NOT YET AUDITED | NOT YET AUDITED | U | Ø |
-| MA-08-0076 | 1483 | Oddělit relaci Undo od trvalé historie Runu | NOT YET AUDITED | NOT YET AUDITED | U | Ø |
-| MA-08-0077 | 1485 | Po ukončení relace není zaručeno neomezené Ctrl+Z | NOT YET AUDITED | NOT YET AUDITED | U | Ø |
-| MA-08-0078 | 1485 | Po návratu na starší stav není zaručeno neomezené Ctrl+Z | NOT YET AUDITED | NOT YET AUDITED | U | Ø |
+| MA-08-0070 | 1481 | Potvrzenou hromadnou operaci držet až do Save jako jediný krok Undo | NOT IMPLEMENTED | NOT IMPLEMENTED | R08UNDO U ≠ uložitelný krok | Ø |
+| MA-08-0071 | 1481 | Příklad · více Tournament Editions vrátit najednou bez jednotlivých oprav | NOT IMPLEMENTED | NOT IMPLEMENTED | R08UNDO U ≠ uložitelný krok | Ø |
+| MA-08-0072 | 1483 | Vícekrokové Undo v aktuální pracovní relaci | NOT IMPLEMENTED | NOT IMPLEMENTED | R08UNDO U | Ø |
+| MA-08-0073 | 1483 | Vícekrokové Redo v aktuální pracovní relaci | NOT IMPLEMENTED | NOT IMPLEMENTED | R08UNDO U | Ø |
+| MA-08-0074 | 1483 | Vrátit jednotlivé rozpracované editace | PARTIAL | PARTIAL | R08UNDO U | Ø |
+| MA-08-0075 | 1483 | Vrátit rozpracované operace | PARTIAL | PARTIAL | R08UNDO U | Ø |
+| MA-08-0076 | 1483 | Oddělit relaci Undo od trvalé historie Runu | PARTIAL | PARTIAL | R08UNDO U | Ø |
+| MA-08-0077 | 1485 | Po ukončení relace není zaručeno neomezené Ctrl+Z | IMPLEMENTED | IMPLEMENTED | R08UNDO U | Ø |
+| MA-08-0078 | 1485 | Po návratu na starší stav není zaručeno neomezené Ctrl+Z | IMPLEMENTED | IMPLEMENTED | R08UNDO U | Ø |
 | MA-08-0079 | 1485 | Dlouhodobý návrat přes verze a checkpointy | PARTIAL | PARTIAL | J Z T11 T15 T17 T25 G4 | Ø |
 | MA-08-0080 | 1485 | Prohlížení starší historie přes uložené body | PARTIAL | PARTIAL | J Z T11 T15 T17 T25 G4 | Ø |
 | MA-08-0081 | 1485 | Dlouhodobá obnova přes verze a checkpointy | PARTIAL | PARTIAL | J Z T11 T15 T17 T25 G4 | Ø |
@@ -179,3 +179,20 @@ Stejná prostředí a příkaz jako u [společných testů](chapter_07.md#testy)
 
 - **PROPOSAL-08-001** · V kontrolním dialogu 0021 zobrazit zdrojový HEAD, počet příkazů, dotčené edice a dopad na Viewer. Po změně draftu v druhém okně náhled zneplatnit. Je to další krok i při malé změně. Jak podrobný má být nejkratší souhrn?
 - **PROPOSAL-08-002** · U 0060–62 ověřovat po obnově stejnou pracovní revizi současně z Adminu a z Vieweru před rozhodnutím, po zahození i po Save. Pomůže rozlišit obnovený draft od publikace, za cenu delšího scénáře. Má mít přednost test přerušeného zápisu, nebo přechod na novou verzi?
+
+
+## §8 residual · společná Save autorita, Recovery, Undo
+
+**R08SAVE (0004,0014,0017,0020,0021 B):** reuse §7 F/G1+ and §8 A/D/T30: ordinary work remains draft until Save on the supported paths. P 0004 because special explicit Fork/Restore create separate approved immutable revs, not ordinary autosave, no global proof of all bootstrap surfaces. **FIND-08-003 · P1 · 0014**: [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/api/routers/run_containers.py#L667-L737) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/run_containers.py#L668-L738) Working Draft GET, Viewer selection and Save only. Search both pins for discard/reset/undo working draft found guard messages "Save or discard" but no general supported discard returning complete canonical sport draft to Saved. L5 DELETE journal statements occur in transactional Save (C continuation and initial/chain paths; [native_fork_chain L635–658](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_fork_chain.py#L635-L658)), not user discard. Leaving page clears local editor tracking, not server draft. N for complete discard with dependent simulated consequences, rather than a reproduced loss/corruption. Cannot assume message implies action. No raw SQLite edits or rerun.
+
+[AppShellHeader](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/AppShellHeader.tsx#L18-L44) both pins includes Run/Branch/Time selectors and task link, no persistent Admin Save (N 0017). [RunWeekMatchCheckpointPanel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunWeekMatchCheckpointPanel.tsx#L272-L287) both pins displays unsaved status and enabled review/commit button, no universal dirty styling (P 0020); exact HEAD/version/fingerprint, affirmative checkbox, not comprehensible whole-session diff. [RankingSavePanel L21–31](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/pages/RankingSavePanel.tsx#L21-L31) review availability only, population L96–107 actual count+scope; P 0021 B, C previous INCORRECT in *Managed* direct Save unchanged. C native explicit Save button has no intervening review L430–432. No new UI click.
+
+**R08SEL (0028–0046):** [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/run_working_draft_service.py#L74-L190) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_working_draft_service.py#L74-L190) explicit multi-component guard counts Package, Lab draft, Health when Viewer unchanged, rejects >1 rather than computes dependency graph; separate Ranking and initial-world save with expected fingerprints. SaveWorkingDraftRequest version only, no logical selection or row IDs. P 0029 for no raw row selection, 0032/33 for narrow count/fingerprint rejection (not actual dependency closure); P 0037–39 for rejection of invalid scope and no partial commit in tested T09/T29, not per-packet retention/cascade or all bypass paths. N 0028/30/31/34/36/40/44–46 no advanced general selection/contents/impact/independently valid remainder, atomic exact selected bundle receipt. A separate narrow preparation Save is not a user-selected group of one mixed draft. M6422 explicitly defers advanced selected changes until later; avoid declaring these N as blocker of ordinary PA Save. Existing §25 validation and #2391 recovery changes independent.
+
+**R08NAV (0051):** both pins [RunNavigationSafeguard L113–141](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunNavigationSafeguard.tsx#L113-L141) and AdminTransitionBlocker native browser confirm: stay or proceed, no direct Save-and-continue third action. N for example M1463; no false claim that leaving equals discard. C Managed shell separate guard (§17), avoid asserting same modal. P1 usability priority only after reliable Save, scope exact.
+
+**R08REC (0054–0062 B):** [B L5Runtime._journal/_recover_draft](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/experiment_gen2/runtime_l5.py#L1231-L1278) exact branch/HEAD, authenticated sequence, replay scoped request, failure reloads HEAD; [B open L355–358](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/experiment_gen2/runtime_l5.py#L355-L358) recovery path when requested. P 0054–60: already journaled commands held independently of Saved pointer, recoverable in internal runtime, not unsent form edits or separate product choice on B. N 0061/62 B no read-only recovery choice/discard workflow identified; C prior G3/FIND-08-002 INCORRECT remains for automatic recovery before choice. B no equivalent HTTP experiment, no new V. R86 version mismatch concern remains conditional, do not claim corruption. Recovery metadata not implicit publishing (G5 separate C).
+
+**R08UNDO (0070–0078):** [B/C initial-world editor L1126–42](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunInitialWorldSetupPanel.tsx#L1126-L1142) one-step verified preview revert with same HEAD/draft/source required and consumes undo entry; explicitly no Run write. [LabScenarioAuthoring L664–681](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/labAuthoring/LabScenarioAuthoring.tsx#L664-L681) one editor-only guided undo, clears on external source change, not Run rollback. Both pins search Undo/Redo across src/web found these limited UI actions, no general persisted draft undo command/stack or multi-step Redo. N 0070–73 (confirmed backend bulk Edition operation is not preview). P 0074–76 because these local actions are separated from Saved and reversible, not common session-level operations. I 0077/78 negative guarantee: existing one-step local history and explicit source/revision boundaries do not promise unlimited undo after session/restore; long-term history uses distinct Saved/Restore. Does not meet positive general Undo/Redo. Recommendation: command bundles with validation and inverse or base/after receipts while dirty, no destructive history operations; first support safe discard and re-review, then multi-step undo. No new scope/retention decision.
+
+**§8 closure:** 87 IDs, E73, all 73/73 assessed B/C, V2/2 unchanged. 39 B /29 C last U resolved statically with earlier scoped tests; no new tests. Focus PA ordinary shared Save, explicit diff/confirm, recovery decision and discard, truthful Viewer boundary; selective Save explicitly future. 

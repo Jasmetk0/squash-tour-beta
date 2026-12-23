@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B954 C921 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B915 C892 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -26,7 +26,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | [§26](chapter_26.md) | partial/alias | 132 | 0 | 0 | 0* | MA-26-0133 |
 | [§3](chapter_03.md) | atomized | 480 | 0 | 0 | 0 | MA-03-0481 |
 | [§7](chapter_07.md) | atomized | 349 | 0 | 0 | 0 | MA-07-0350 |
-| [§8](chapter_08.md) | atomized | 87 | 39 | 29 | 0 | MA-08-0088 |
+| [§8](chapter_08.md) | atomized | 87 | 0 | 0 | 0 | MA-08-0088 |
 | [§24](chapter_24.md) | partial/alias | 68 | 5 | 5 | 5 | MA-24-0069 |
 | [§25](chapter_25.md) | partial/alias | 148 | 34 | 31 | 18 | MA-25-0149 |
 | [§9](chapter_09.md) | atomized | 542 | 260 | 259 | 0 | MA-09-0543 |
@@ -419,3 +419,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§7.4–8 R07DEV/ARCH/CAND/VERS/CMP:** 72B/70C U assessed, now B279/C282 of317 E, U38/35. MA6143 E5593 assessed B4601 C4637 V306/264 U992/956; eight atomized chapters B1930/C1958 of2645, V unchanged. Next §7.9–10.
 
 **§7 R07MAP/HIST/SEP:** 38 B/35 C U assessed, now B/C317/317 E, U0/0. MA6143 E5593 assessed B4639 C4672 V306/264 U954/921; eight atomized chapters B1968/C1993 of2645, V unchanged. Viewer badge ignored in map props, no full time-axis or compatible change transfer. Next §8.
+
+**§8 R08SAVE/SEL/NAV/REC/UNDO:** 39 B/29 C U assessed, now B/C73/73 E, U0/0. MA6143 E5593 assessed B4678 C4701 V306/264 U915/892; eight atomized chapters B2007/C2022 of2645, V unchanged. General draft discard, global Save, direct save-and-leave, shared Undo/Redo absent. Next §24/25.

@@ -106,6 +106,38 @@ složit beze zbytku.
 Rozhodnutí v nové sezóně stojí stejně jako v první: 76 s CPU za S1 a 81 s za S2.
 Ve v1 rostlo s každou sezónou.
 
+**Tři celé sezóny** (změřeno na běžně založené kariéře v2 bez připnuté identity: 228 turnajů
+včetně Finals, 15 774 zápasů). Od 14:33 běžel na stejném stroji i úplný Replay a během celé
+simulace testy, časy jsou proto orientační.
+
+| | S1 | S2 | S3 |
+|---|---:|---:|---:|
+| CPU všech příkazů | 1 436 s | 1 634 s | 1 482 s |
+| z toho rozhodnutí o přihláškách | 75 s | 91 s | 72 s |
+| z toho losy | 38 s | 50 s | 44 s |
+| z toho zápasové sloty | 1 029 s | 1 143 s | 1 036 s |
+| Databáze na konci | 763 MiB | 1 468 MiB | 2 178 MiB |
+
+Čas sezóny s délkou kariéry neroste a databáze přibývá asi o 710 MiB za sezónu. Špička
+paměti simulace byla 4 523 MiB.
+
+**Po třech sezónách** (stejná kariéra, přepínače #2391 zapnuté, vedle běžel Replay): otevření
+196 s, Restore 388 a 443 s, Fork hned. Restore tam a zpět i otevřený Fork mají stejné otisky.
+Čas otevření a Restore roste dál kvůli Finals minulých sezón, které řeší jiná práce.
+
+**Úplný Replay bez opory** té samé kariéry, vlastní strom procesů, limit 8 192 MiB:
+
+| | Dvě sezóny, bez úsporných přepínačů | Tři sezóny, s přepínači #2391 |
+|---|---:|---:|
+| Shodné revize | 1 202 | 1 762 |
+| Špička stromu procesů | 6 298 MiB | 3 501 MiB |
+| Čas | 3 728 s | 5 498 s |
+
+První sloupec je nezávislá reference: nic se nepoužívá znovu a každá revize se porovná s
+uloženými bajty. Běžela na kopii pořízené po konci S2 s kódem `094a2e04`, třísezónní běh s
+kódem `21005438`. Novější commity mění jen chování po selhání zápisu. Oba běhy sdílely stroj
+s dalšími úlohami.
+
 **Obsazená čísla na 50 sezón** (syntetická zátěž, `tools/measure_entry_priority_scaling.py`:
 40 hráčů, 76 turnajů a 61 týdnů za sezónu, jen rozhodnutí o přihláškách). První verze
 prototypu si rozsahy při každém rozhodnutí rozepsala na jednotlivá čísla. Teď se počítá
@@ -120,8 +152,9 @@ V padesáté sezóně je obsazeno 128 628 čísel ve 201 rozsazích (3,8 kB) a p
 zůstala na 45 MiB. Populace je tu ale stálá. V kariéře zůstávají i rozsahy hráčů, kteří
 už skončili, takže tato část poroste s počtem hráčů v historii. Paměť tedy není konstantní.
 
-**Odhad pro dlouhé kariéry** (dopočet, neměřeno). Databáze v2 roste asi o 0,7 GB za
-sezónu, tedy lineárně: kolem 7 GB po 10 a 18 GB po 25 sezónách, proti 14 a 63 GB ve v1.
+**Odhad pro dlouhé kariéry** (dopočet ze tří sezón, neměřeno). Databáze v2 roste asi o 0,74 GB
+za sezónu, tedy lineárně: kolem 7,5 GB po 10, 19 GB po 25 a 37 GB po 50 sezónách. Ve v1 je
+odhad 14 GB po 10 a 63 GB po 25 sezónách.
 Zbývající růst nesou zápasy.
 
 ## Ověření
@@ -133,23 +166,33 @@ Zbývající růst nesou zápasy.
   s kolizemi turnajů, porovnané příkaz po příkazu; úplný Replay bez opory, studené
   otevření, Restore, Fork a návrat přes hranici, kde turnaj odešel; úplné veřejné
   seznamy.
+- Oba soubory testů prošly na Windows, Linuxu x64 a Linuxu ARM, včetně nového spuštění
+  procesu, Restore, Fork a úplného Replay malé kariéry. Matice bere přeskočený test jako chybu.
+- Starší kariéra v původním formátu (FAX, 1 040 hráčů, konec přípravné sezóny, 67 revizí)
+  s novým kódem: úplný Replay bez opory skončil na stejné revizi, Fork má stejný stav a
+  Restore tam a zpět vrátil stejné otisky.
+- Druhá starší kariéra v původním formátu uprostřed druhé sezóny (S2 W6) s novým kódem:
+  Fork i Restore tam a zpět mají stejné otisky. Její úplný Replay jsem znovu nespouštěl.
 - Ruční zámek a veřejná předpověď přihlášek mají stávající testy i ve variantě v2.
 
 Nezávislá revize našla jednu chybu: u balíčků s kontrolou kolizí zmizela upozornění
 na turnaj po losu, ale před odehráním. Je opravená a test na původním pravidle selže.
 Balíčků FAX v0.3 se netýkala.
+Druhá revize po koordinačních připomínkách porovnala kontrolu uzavřených seznamů na 1 500
+náhodných kalendářích a počítání s rozsahy na 2 500 náhodných případech. Chybu nenašla.
 
 ## Omezení
 
-- **Jiná kariéra.** Formát je součástí identity a některé sportovní náhody používají
-  ID kariéry. Dvě kariéry se stejným seedem a různým formátem se proto odehrají jinak,
-  stejně jako dvě kariéry s jiným názvem. Párová měření mají identitu připnutou jen v testu.
+- **Stejný seed neznamená stejnou simulaci.** Formát je součástí identity a některé sportovní
+  náhody používají ID kariéry. Dvě běžně založené kariéry se stejným seedem a různým formátem
+  se proto odehrají jinak, stejně jako dvě kariéry s jiným názvem. Shoda popsaná výše platí
+  pro dvojice, kterým měření identitu připnulo.
 - **Přehled v administraci** při každém zobrazení skládá seznamy všech turnajů od začátku
   kariéry. Roste s délkou kariéry v obou formátech, viz návrh níže.
 - Druhá brzda dlouhých kariér, opakované ověřování minulých Finals při otevření, tím
   není vyřešená.
-- Neověřeno: úplný Replay FAX kariéry v novém formátu (prošel u malých kariér přes dvě
-  sezóny), více než dvě celé sezóny, převod existující kariéry (záměrně chybí).
+- Neověřeno: více než tři celé sezóny, celá FAX kariéra na Windows, nezávislé zopakování měření,
+  převod existující kariéry (záměrně chybí).
 
 ## Návrh: stránkovaný přehled přihlášek v administraci
 

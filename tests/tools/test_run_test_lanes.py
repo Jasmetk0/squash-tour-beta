@@ -13,8 +13,10 @@ from tools.run_test_lanes import (
     assign,
     by_file,
     estimate,
-    lanes_of_runner,
+    lanes_of_runners,
     measured_files,
+    measured_peaks,
+    tree_mib,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,9 +35,25 @@ def test_every_file_has_exactly_one_lane_whatever_the_measurements_say():
     assert ["tests/test_3.py"] in plan
 
 
-def test_runners_share_all_lanes_without_overlap():
-    owned = [lane for runner in range(4) for lane in lanes_of_runner(runner, 4, 3)]
-    assert sorted(owned) == list(range(12))
+def test_runners_share_all_lanes_and_large_files_do_not_meet():
+    plan = [[f"tests/test_{lane}.py"] for lane in range(12)]
+    # Without measured memory the longest lanes start on different runners.
+    assert lanes_of_runners(plan, {}, 4) == [[0, 4, 8], [1, 5, 9], [2, 6, 10], [3, 7, 11]]
+    peaks = {"tests/test_1.py": 7000, "tests/test_5.py": 5000, "tests/test_9.py": 4000, "tests/test_2.py": 3000}
+    owned = lanes_of_runners(plan, peaks, 4)
+    assert sorted(lane for lanes in owned for lane in lanes) == list(range(12))
+    assert all(len(lanes) == 3 and len({1, 5, 9, 2} & set(lanes)) == 1 for lanes in owned)
+
+
+def test_memory_of_a_lane_includes_its_descendants():
+    child = "import subprocess, sys; print(flush=True); sys.stdin.read()"
+    code = f"import subprocess, sys; block = bytearray(64 << 20); subprocess.run([sys.executable, '-c', {child!r}])"
+    with subprocess.Popen([sys.executable, "-c", code], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
+        process.stdout.readline()
+        whole = tree_mib([process.pid])[process.pid]
+        process.stdin.close()
+    assert whole >= 64 + 5
+    assert tree_mib([process.pid]) == {process.pid: 0}
 
 
 def run(folder, runner, *extra):
@@ -61,6 +79,13 @@ def test_real_lanes_together_execute_the_complete_collection_once(tmp_path):
     assert problems(manifests)
     seconds = measured_files(sorted(tmp_path.rglob("regression.xml")))
     assert set(seconds) == set(SMALL)
+    assert len(list(tmp_path.rglob("peak_mib.json"))) == 2
+
+
+def test_only_large_files_are_kept_as_memory_estimates(tmp_path):
+    for lane, peaks in enumerate([{"a.py": 4000, "b.py": 90}, {"a.py": 4100, "c.py": 1600}]):
+        (tmp_path / f"{lane}.json").write_text(json.dumps(peaks))
+    assert measured_peaks(sorted(tmp_path.iterdir())) == {"a.py": 4100, "c.py": 1600}
 
 
 def test_a_lane_that_loses_a_test_fails(tmp_path):

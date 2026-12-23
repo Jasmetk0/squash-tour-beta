@@ -52,6 +52,8 @@ def note_checkout_changes(following):
         changed = sorted(set(state.splitlines()) ^ set(_CHECKOUT["state"].splitlines()))
         _CHECKOUT["changes"].append(f"{_CHECKOUT['file']}: {changed}")
     _CHECKOUT.update(state=state, file=following)
+    # tools/run_test_lanes.py attributes the memory it samples to this file.
+    Path(os.environ["TEST_LANES_MANIFEST"]).with_name("current").write_text(following or "", encoding="utf-8")
 
 
 def pytest_runtest_logstart(nodeid, location):

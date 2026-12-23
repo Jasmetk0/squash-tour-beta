@@ -1,4 +1,7 @@
 {
+ "peak_mib": {
+  "tests/api/test_fax_native_opening.py": 9300
+ },
  "seconds": {
   "tests/acceptance/test_pre_alpha_fax_calendar_80_edition_audit.py": 0.0,
   "tests/api/test_admin_branch_fork_api.py": 5.8,

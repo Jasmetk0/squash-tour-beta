@@ -33,6 +33,7 @@ PLUGIN = "tools.test_lanes_plugin"
 # A new file has no measurement. Two seconds per test is above the usual cost,
 # so an unknown file is placed early instead of being added to a full lane.
 UNKNOWN_TEST_SECONDS = 2.0
+LARGE_FILE_MIB = 1536
 
 
 def digest(node_ids):
@@ -63,9 +64,21 @@ def assign(costs, lanes):
     return [sorted(files) for files in plan], load
 
 
-def lanes_of_runner(runner, runners, lanes):
-    """Lanes that start with the longest files do not share one runner."""
-    return [runner + runners * lane for lane in range(lanes)]
+def lanes_of_runners(plan, peaks, runners):
+    """Spread the lanes with the largest files, so that one runner's memory lasts.
+
+    Lanes of a runner reach their peaks at unknown times, hence the sum counts.
+    Without measured peaks the longest lanes go to different runners.
+    """
+    need = [max((peaks.get(name, 0) for name in files), default=0) for files in plan]
+    owned, total = [[] for _ in range(runners)], [0] * runners
+    room = -(-len(plan) // runners)
+    for lane in sorted(range(len(plan)), key=lambda index: (-need[index], index)):
+        target = min((index for index in range(runners) if len(owned[index]) < room),
+                     key=lambda index: (total[index], len(owned[index]), index))
+        owned[target].append(lane)
+        total[target] += need[lane]
+    return [sorted(lanes) for lanes in owned]
 
 
 def pytest_command(marker, *extra):
@@ -79,7 +92,51 @@ def collect(marker, paths, output):
     return json.loads(output.read_text(encoding="utf-8"))
 
 
-def run_lane(index, total, files, collected, marker, output, extra):
+def tree_mib(roots, proc=Path("/proc")):
+    """Resident memory of every root process with all its descendants, in MiB."""
+    parents, resident = {}, {}
+    page = os.sysconf("SC_PAGE_SIZE")
+    for entry in proc.iterdir():
+        if entry.name.isdigit():
+            try:
+                fields = (entry / "stat").read_text().rsplit(")", 1)[1].split()
+            except (OSError, IndexError):
+                continue  # the process has just ended
+            parents[int(entry.name)], resident[int(entry.name)] = int(fields[1]), int(fields[21]) * page
+    total = dict.fromkeys(roots, 0)
+    for pid, size in resident.items():
+        while pid in parents:
+            if pid in total:
+                total[pid] += size
+                break
+            pid = parents[pid]
+    return {pid: size // 2**20 for pid, size in total.items()}
+
+
+class MemoryWatch(threading.Thread):
+    """Sample every lane's process tree and remember the peak of each test file."""
+
+    def __init__(self, seconds=1.0):
+        super().__init__(daemon=True)
+        self.lanes, self.peaks, self.total = {}, {}, 0
+        self.seconds, self.ended = seconds, threading.Event()
+
+    def run(self):
+        while not self.ended.wait(self.seconds):
+            lanes = dict(self.lanes)
+            sizes = tree_mib(lanes)
+            self.total = max(self.total, sum(sizes.values()))
+            for pid, folder in lanes.items():
+                try:
+                    name = (folder / "current").read_text(encoding="utf-8")
+                except OSError:
+                    continue  # still collecting
+                if name:
+                    peaks = self.peaks.setdefault(folder, {})
+                    peaks[name] = max(peaks.get(name, 0), sizes[pid])
+
+
+def run_lane(index, total, files, collected, marker, output, extra, watch):
     """Run one lane to its end and return its exit code and resources."""
     folder = output / f"lane-{index}"
     folder.mkdir(parents=True)
@@ -98,13 +155,16 @@ def run_lane(index, total, files, collected, marker, output, extra):
                                  f"--junitxml={folder / 'regression.xml'}", *extra, *files)
         started = time.monotonic()
         process = subprocess.Popen(command, cwd=ROOT, env=environment, stdout=log, stderr=subprocess.STDOUT)
+        watch.lanes[process.pid] = folder
         if hasattr(os, "wait4"):
             _, status, usage = os.wait4(process.pid, 0)
             process.returncode = code = os.waitstatus_to_exitcode(status)
             cpu, peak = usage.ru_utime + usage.ru_stime, usage.ru_maxrss // 1024
         else:
             code, cpu, peak = process.wait(), None, None
+        del watch.lanes[process.pid]
     selection.unlink()
+    (folder / "peak_mib.json").write_text(json.dumps(watch.peaks.get(folder, {}), indent=1), encoding="utf-8")
     return {"lane": index, "exit_code": code, "files": len(files), "tests": len(expected),
             "wall_seconds": round(time.monotonic() - started, 1),
             "cpu_seconds": cpu and round(cpu, 1), "peak_rss_mib": peak}
@@ -112,9 +172,12 @@ def run_lane(index, total, files, collected, marker, output, extra):
 
 def run_lanes(plan, indices, collected, marker, output, extra):
     results = {}
+    watch = MemoryWatch()
+    if Path("/proc/self/stat").is_file():
+        watch.start()
 
     def work(index):
-        result = run_lane(index, len(plan), plan[index], collected, marker, output, extra)
+        result = run_lane(index, len(plan), plan[index], collected, marker, output, extra, watch)
         results[index] = result
         print("TEST_LANE", json.dumps(result), flush=True)
 
@@ -124,6 +187,8 @@ def run_lanes(plan, indices, collected, marker, output, extra):
         thread.start()
     for thread in threads:
         thread.join()
+    watch.ended.set()
+    print("Peak resident memory of all lanes together", watch.total, "MiB", flush=True)
     if len(results) != len(threads):
         raise RuntimeError("A lane ended without a result")
     return [results[index] for index in sorted(results)]
@@ -143,6 +208,16 @@ def measured_files(reports):
             else:
                 raise ValueError(f"Unknown test file of {case.get('classname')}")
     return {name: round(value, 2) for name, value in sorted(seconds.items())}
+
+
+def measured_peaks(reports):
+    """Large files only: memory decides which lanes may share a runner."""
+    peaks = {}
+    for report in reports:
+        for name, size in json.loads(report.read_text(encoding="utf-8")).items():
+            if size >= LARGE_FILE_MIB:
+                peaks[name] = max(peaks.get(name, 0), size)
+    return dict(sorted(peaks.items()))
 
 
 def parse_args():
@@ -170,21 +245,23 @@ def main():
     args = parse_args()
     if args.measure is not None:
         seconds = measured_files(sorted(args.measure.rglob("regression.xml")))
-        print(json.dumps({"seconds": seconds}, indent=1))
+        peaks = measured_peaks(sorted(args.measure.rglob("peak_mib.json")))
+        print(json.dumps({"peak_mib": peaks, "seconds": seconds}, indent=1))
         return 0
     output = args.output.resolve()
     output.mkdir(parents=True)
     collected = collect(args.marker, args.paths, output / "collection.json")
     files = by_file(collected)
-    weights = json.loads(args.weights.read_text(encoding="utf-8"))["seconds"]
-    plan, load = assign(estimate(files, weights), args.runners * args.lanes)
+    weights = json.loads(args.weights.read_text(encoding="utf-8"))
+    plan, load = assign(estimate(files, weights["seconds"]), args.runners * args.lanes)
+    owned = lanes_of_runners(plan, weights.get("peak_mib", {}), args.runners)
     print(f"{len(collected)} tests in {len(files)} files, {len(plan)} lanes, estimated seconds",
           [round(value) for value in load], flush=True)
     if not all(plan):
         raise SystemExit(f"Only {len(files)} files for {len(plan)} lanes. Use fewer runners or lanes.")
     if args.plan_only:
         return 0
-    results = run_lanes(plan, lanes_of_runner(args.runner, args.runners, args.lanes),
+    results = run_lanes(plan, owned[args.runner],
                         collected, args.marker, output, args.pytest_arg)
     for result in results:
         log = (output / f"lane-{result['lane']}" / "output.log").read_text(encoding="utf-8", errors="replace")

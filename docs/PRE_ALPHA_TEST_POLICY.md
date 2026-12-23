@@ -210,6 +210,9 @@ Both workflows therefore start several ordinary pytest processes side by side:
   complete collection, and `tools/diagnostics/check_test_partition.py` proves by
   test identity that every collected test ran once and has an outcome.
 
+The lanes of one runner share its 16 GB. The runner samples the memory of every
+test file, and files with a large measured peak go to different runners.
+
 Refresh the measurements from the artifacts of a complete run with
 `python tools/run_test_lanes.py --measure <artifacts>`.
 

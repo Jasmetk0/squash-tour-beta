@@ -40,3 +40,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 13:17–13:24 CET (přibl., elapsed): §14 a první §15.1–2, 77 + 115 ID, T14-1 v dočasných file registries na B/C. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI. 13:16 CET Pro 100 weekly 58 %, 0 kreditů, hrubý účetní odečet, ne cena Dota.
 
 - 13:26–13:30 CET (přibl., elapsed): druhá dávka §15.3–15.15, 221 nových ID (celkem 336), 5 aktualizovaných dřívějších ID, T15-1 porovnání RET flagů na B/C. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošné CI.
+
+- 13:33–13:37 CET (přibl., elapsed): §16, 130 nových ID, T16-1a/b a T16-2 úzké Python sondy na B/C. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošné CI.

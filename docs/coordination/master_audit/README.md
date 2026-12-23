@@ -15,7 +15,7 @@
 - §10: 8 cílených testů B a 11 C prošlo. Rozlišení jmenovců v popiscích není dostatečné, některé neúplné profily prošly validací a historická Sporting Representation není doložena. C v samostatné exhibici přijalo neexistující Country kód. Viz [§10](chapter_10.md), bez závěru o chování při přestupu.
 - §3: 54 cílených případů B a 61 C prošlo. Odchylky jsou označování explicitní konfigurace, rychlý přepínač Runů a chybějící samostatná produktová kopie/archivace. Viz [§3](chapter_03.md). Následná dávka začala §4.
 - §11: obě revize uchovávají 57 nezávislých atributů, ale kontrolovaný převod dvou rozdílných dovedností do zápasu dal shodný vstup. Kalendářní růst na potenciálu stojí, fyzické rezervy se nepřenášejí plně; odděleno od budoucí sportovní kalibrace. Viz [§11](chapter_11.md). Nedoložené pytest pokusy se nezapočítaly.
-- Počet požadavků celého produktu je dosud neznámý. Zůstává 28 kapitol bez atomární inventury, preambule, a v osmi zpracovaných kapitolách 1 029 účinných položek bez auditu B a 999 bez auditu C. Práce navázala přesně z indexu; §4, §6, §13, §14 a §15 jsou rozpracovány a v součtech uzavřených kapitol zatím nejsou zahrnuty. Pokrytí osnovy, provedený audit, shoda s požadavkem a ověřené chování jsou čtyři různé údaje.
+- Počet požadavků celého produktu je dosud neznámý. Zůstává 28 kapitol bez atomární inventury, preambule, a v osmi zpracovaných kapitolách 1 029 účinných položek bez auditu B a 999 bez auditu C. Práce navázala přesně z indexu; §4, §6, §13, §14, §15 a §16 jsou rozpracovány a v součtech uzavřených kapitol zatím nejsou zahrnuty. Pokrytí osnovy, provedený audit, shoda s požadavkem a ověřené chování jsou čtyři různé údaje.
 
 - **§4 rozpracováno:** 368 ID (344 účinných), 216/216 posouzených na B/C. Není kompletní jmenovatel §4. Nová cílená sonda na obou pinech prokázala mezeru preview při částečném výběru závislosti; Save/reopen reference zachoval. Dále statická mezera Player Package, source verzování World a nativní kompozice. Viz [§4](chapter_04.md) a [stručný přehled pre-alphy](prealpha_playability.md).
 
@@ -25,6 +25,8 @@
 
 - **§14 rozpracováno:** 77 ID (70 účinných), 29/29 B/C posouzených. T14-1 reprodukoval změnu seed bodové tabulky při pouhém přeuspořádání konfliktních Category templates; prefill S2 naopak drží původní hodnoty. File authoring není Run-local sportovní autorita. [§14](chapter_14.md).
 - **§15 dva výřezy:** 336 ID (318 účinných), 234 B / 254 C posouzených. Klasické losy a hlavní group kontrakt mají významnou statickou implementaci; chybí Q skupiny, RET LL eligibility a sjednocení RET skupinových cest (T15-1). §16–18 dále, pak doplnit zbývající důkazy. [§15](chapter_15.md).
+
+- **§16 rozpracováno:** 130 ID (126 účinných), 113 B / 113 C posouzených. T16-1: RET před první rally, in-memory format alias; T16-2: generic atomický resolver funguje, native KO odmítá BO3 a jiné cíle/win_by. DQ/ABN/Suspended a full live history jsou samostatné mezery. [§16](chapter_16.md).
 
 ## Jak přidat kapitolu
 

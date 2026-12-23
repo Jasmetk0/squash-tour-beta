@@ -1,0 +1,373 @@
+# Residual audit queue · další práce
+
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1863 C1781. Žádné procento celé specifikace.
+
+## Postup (doporučení auditora)
+
+1. Priorita: §4→6→13→15→16→17→18→14→26, propojení ordinary native Admin FAX/ATP, field/lock/points/history, generické vs nativní authority. Při nejbližším průchodu §4 porovnat každý dosud neadresovaný substantive lokátor s existujícím ID, nepřidávat duplicitu. Poté zbývající U podle konkrétního důkazu. Zapsat i již prověřený lokátor, který je opakováním, metodikou či příkladem a nemá vlastní MA. Tím lze postupně uzavírat denominátory po kapitolách.
+2. P0/P1 nezávislé Save/Restore/Fork, determinism, memory/capacity, native Admin play-through. Aktuální experimenty #2391–2394 jsou vlastní piny; statická shoda, přítomnost testu, zelená CI, původní autorova zpráva a nový reprodukovaný důkaz nejsou totéž. 
+3. Následně hráči/populace/lifecycle, společné sportovní stavy, records/minimální Admin replay, financial level/entry discipline. Otevřená empirická kalibrace dle D08 a rozšířený Viewer/Forecast/team/Prize FX mimo gate se evidují, ale nesmí překrýt funkční blokery.
+4. Výsledek každé dávky: přepočítat ID, doložit nový nebo přehodnocený status, lokátor, důkazy a nezávislý assessment B/C. Nezvyšovat verified bez přesného důkazu. Ukončit chapter denominator až po kontrole všech vět, cross-reference a novějšího scope.
+
+## Mechanický přehled pro řízení práce
+
+Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet již zapsaných NOT YET AUDITED v dané kapitole. Neadresované řádky jsou pouze **orientační fronta pro kontrolu lokátorů**: neprázdné řádky M mimo nadpisy a separátory neuvedené v numerických buňkách MA dané kapitoly (včetně cross-references/prose/examples). Mohou být pokryty MA jiné kapitoly, aliasem nebo být bez nezávislého pravidla. U kompletních kapitol neznamená neadresovaný řádek automaticky chybějící inventuru. Hodnoty se mění s prací; source text a evidence ledger mají přednost.
+
+| Kapitola | Atomizace | MA | U B | U C | Neadresované řádky | Další volné ID |
+|---|---|---:|---:|---:|---:|---|
+| [§4](chapter_04.md) | partial/alias | 368 | 128 | 128 | 13 | MA-04-0369 |
+| [§6](chapter_06.md) | partial/alias | 266 | 57 | 56 | 6 | MA-06-0267 |
+| [§13](chapter_13.md) | partial/alias | 251 | 115 | 96 | 16 | MA-13-0252 |
+| [§15](chapter_15.md) | partial/alias | 336 | 77 | 57 | 17 | MA-15-0337 |
+| [§16](chapter_16.md) | partial/alias | 130 | 11 | 11 | 2 | MA-16-0131 |
+| [§17](chapter_17.md) | partial/alias | 315 | 63 | 63 | 13 | MA-17-0316 |
+| [§18](chapter_18.md) | partial/alias | 148 | 16 | 16 | 11 | MA-18-0149 |
+| [§14](chapter_14.md) | partial/alias | 77 | 41 | 41 | 3 | MA-14-0078 |
+| [§26](chapter_26.md) | partial/alias | 132 | 50 | 46 | 2 | MA-26-0133 |
+| [§3](chapter_03.md) | atomized | 480 | 125 | 125 | 0 | MA-03-0481 |
+| [§7](chapter_07.md) | atomized | 349 | 227 | 222 | 0 | MA-07-0350 |
+| [§8](chapter_08.md) | atomized | 87 | 39 | 29 | 0 | MA-08-0088 |
+| [§24](chapter_24.md) | partial/alias | 68 | 5 | 5 | 5 | MA-24-0069 |
+| [§25](chapter_25.md) | partial/alias | 148 | 34 | 31 | 18 | MA-25-0149 |
+| [§9](chapter_09.md) | atomized | 542 | 260 | 259 | 0 | MA-09-0543 |
+| [§10](chapter_10.md) | atomized | 273 | 66 | 66 | 3 | MA-10-0274 |
+| [§11](chapter_11.md) | atomized | 919 | 161 | 161 | 4 | MA-11-0920 |
+| [§12](chapter_12.md) | partial/alias | 45 | 7 | 7 | 0 | MA-12-0046 |
+| [§5](chapter_05.md) | partial/alias | 150 | 19 | 19 | 3 | MA-05-0151 |
+| [§21](chapter_21.md) | partial/alias | 73 | 21 | 21 | 5 | MA-21-0074 |
+| [§19](chapter_19.md) | partial/alias | 61 | 1 | 1 | 2 | MA-19-0062 |
+| [§20](chapter_20.md) | partial/alias | 20 | 2 | 2 | 2 | MA-20-0021 |
+| [§27](chapter_27.md) | partial/alias | 288 | 39 | 39 | 34 | MA-27-0289 |
+| [§1](chapter_01.md) | atomized | 93 | 78 | 68 | 1 | MA-01-0094 |
+| [§2](chapter_02.md) | atomized | 218 | 73 | 69 | 0 | MA-02-0219 |
+| [§23](chapter_23.md) | partial/alias | 106 | 39 | 37 | 8 | MA-23-0107 |
+| [§22](chapter_22.md) | partial/alias | 169 | 103 | 103 | 15 | MA-22-0170 |
+| [§31](chapter_31.md) | partial/alias | 19 | 5 | 2 | 301 | MA-31-0020 |
+| [§30](chapter_30.md) | partial/alias | 12 | 1 | 1 | 72 | MA-30-0013 |
+
+## Pododdíly pro kontrolu
+
+### §4
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 4.1 Princip | 635–648 | 1/1 | 0 |
+| 4.2 Potvrzené typy, vestavěné a lokální balíčky | 649–670 | 5/5 | 0 |
+| 4.3 Obsah World Package | 671–685 | 1/1 | 1 |
+| 4.4 Official FAX World | 686–700 | 0/0 | 3 |
+| 4.6 Category Package | 707–769 | 56/56 | 4 |
+| 4.7 Series Package a Calendar Package | 770–788 | 5/5 | 1 |
+| 4.8 Měkké závislosti a neúplné skladby | 789–815 | 5/5 | 2 |
+| 4.9 Setup Package | 816–833 | 7/7 | 0 |
+| 4.10 Vytvoření balíčku z Runu | 834–843 | 14/14 | 0 |
+| 4.11 Identity, verze a bezpečné aktualizace Packages | 844–878 | 11/11 | 1 |
+| 4.12 ATP Earth a Grand Slamy — rozhodnutí v90 (26. 11. 2026) | 879–888 | 20/20 | 0 |
+
+### §6
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 6.1 Časová identita | 1029–1043 | 3/3 | 0 |
+| 6.2 Dokončený týden | 1044–1055 | 1/1 | 0 |
+| 6.3 Viewer time machine | 1056–1072 | 4/4 | 0 |
+| 6.4 Zobrazení současného časového bodu | 1073–1099 | 7/7 | 1 |
+| 6.5 Week Transition | 1100–1131 | 6/6 | 1 |
+| 6.6 Globální časová osa a Simulation Slots | 1132–1173 | 7/7 | 2 |
+| 6.7 Vnitřní procesní okna weeku | 1174–1187 | 8/8 | 0 |
+| 6.8 Season Transition | 1188–1225 | 6/6 | 1 |
+| 6.9 Věk, dlouhodobý vývoj a jednotky pravidel — v82 | 1226–1235 | 6/6 | 0 |
+| 6.10 Prodloužení Runu, branche a cíle simulace — v82 | 1236–1243 | 7/7 | 0 |
+| 6.11 Balíčky a konfliktní kalendáře — v82 | 1244–1249 | 1/0 | 0 |
+| 6.12 Kompatibilita starých Runů a implementační hranice — v82 | 1250–1257 | 1/1 | 0 |
+
+### §13
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 13.1 Trvalá identita turnaje | 2198–2239 | 30/25 | 2 |
+| 13.2 Přerušení, návrat a zrušení | 2240–2305 | 11/10 | 0 |
+| 13.3 Sezonní kalendář | 2306–2370 | 24/17 | 5 |
+| 13.3.1 Hromadná práce s Tournament Series | 2371–2384 | 6/6 | 0 |
+| 13.4 Délka a fáze turnaje | 2385–2453 | 10/10 | 6 |
+| 13.6 Paralelní turnaje | 2458–2471 | 9/6 | 0 |
+| 13.8 Lifecycle Tournament Edition | 2488–2517 | 13/13 | 0 |
+| 13.9 Veřejná znalost turnaje a announcement | 2518–2552 | 12/9 | 2 |
+
+### §15
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 15.1 Entry systém | 2661–2759 | 28/9 | 3 |
+| 15.2 Kapacita pavouku a počet nasazených | 2760–2799 | 0/0 | 4 |
+| 15.3 Idealizované sloty a rozmístění hráčů | 2800–2830 | 0/0 | 1 |
+| 15.4 BYE | 2831–2854 | 4/4 | 0 |
+| 15.5 Q sloty v hlavním pavouku | 2855–2864 | 1/1 | 0 |
+| 15.6 Pavoukové kvalifikace | 2865–2890 | 0/0 | 1 |
+| 15.8 Lucky loseři | 2911–2936 | 6/6 | 2 |
+| 15.9 Odhlášení a náhrady – již rozhodnuté části | 2937–2960 | 4/4 | 1 |
+| 15.10 Qualification/Main Draw Freeze a procesní okna | 2961–2995 | 1/1 | 0 |
+| 15.11 Ruční úpravy a regenerace losu | 2996–3029 | 16/16 | 1 |
+| 15.12 Simulate a Manual | 3030–3037 | 1/1 | 0 |
+| 15.13 Konfigurace a označení hráčů | 3038–3063 | 6/6 | 1 |
+| 15.14 Obecné skupiny a kombinace skupin s pavoukem | 3064–3124 | 8/7 | 2 |
+| 15.15 Rozhodnutá pravidla, férovost a sezonní verze | 3125–3134 | 2/2 | 0 |
+
+### §16
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 16.1 Výchozí formát | 3139–3146 | 1/1 | 0 |
+| 16.3 Nenormální výsledky | 3161–3228 | 7/7 | 2 |
+| 16.4 Ukládaný detail | 3229–3279 | 3/3 | 0 |
+
+### §17
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 17.1 Rozsahy | 3284–3336 | 13/13 | 4 |
+| 17.3 Potvrzení a průběh | 3343–3385 | 5/5 | 1 |
+| 17.4 Determinismus | 3386–3397 | 1/1 | 0 |
+| 17.5 Task Center a práce na pozadí | 3398–3429 | 7/7 | 1 |
+| 17.6 Plánování Candidate Branches | 3430–3444 | 7/7 | 1 |
+| 17.6.1 Automatická simulace a režim se zásahy (v71) | 3445–3456 | 5/5 | 0 |
+| 17.6.2 Vysvětlení AI, realističnost a historie rozhodnutí (v71) | 3457–3466 | 10/10 | 0 |
+| 17.7 Podrobnost a výkon simulace | 3467–3476 | 2/2 | 0 |
+| 17.8.1 Granularita a průběh rally | 3485–3527 | 3/3 | 2 |
+| 17.8.3 Terminální příčina a oficiální vyřešení | 3534–3579 | 2/2 | 3 |
+| 17.9 Match Reconstruction ručně zadaného výsledku | 3584–3631 | 8/8 | 1 |
+
+### §18
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 18.1 MSA Official Ranking | 3636–3679 | 3/3 | 1 |
+| 18.2 Platnost a počet výsledků | 3680–3723 | 3/3 | 2 |
+| 18.3 Zobrazení hráčů | 3724–3739 | 4/4 | 0 |
+| 18.4.1 Nárok a započítávání absence | 3746–3759 | 0/0 | 2 |
+| 18.4.4 Použití PR | 3796–3834 | 0/0 | 2 |
+| 18.5 Historie rankingu | 3835–3842 | 0/0 | 2 |
+| 18.6 Official a Live Ranking | 3849–3863 | 4/4 | 1 |
+| 18.7 Další rankingy | 3864–3877 | 2/2 | 0 |
+
+### §14
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 14.1 Kategorie řízené balíčkem | 2557–2594 | 22/22 | 1 |
+| 14.2 Současný oficiální testovací katalog tour a kategorií | 2595–2644 | 2/2 | 1 |
+| 14.3 Rozsah detailní simulace tour | 2645–2656 | 17/17 | 0 |
+
+### §26
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 26.1 World Tour Finals | 4762–4785 | 5/3 | 0 |
+| 26.2 Individual World Championship | 4786–4793 | 2/0 | 0 |
+| 26.3 Team World Championship | 4794–4847 | 34/34 | 1 |
+| 26.4 Kontinentální mistrovství | 4848–4859 | 3/3 | 0 |
+| 26.5 Národní mistrovství | 4860–4867 | 2/2 | 0 |
+| 26.6 IFSL a ligový squash | 4868–4873 | 1/1 | 0 |
+| 26.7 Olympijské hry | 4874–4881 | 3/3 | 0 |
+
+### §3
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 3.2 Vlastní kalendář a rozsah Runu — rozhodnutí v82 | 431–446 | 6/6 | 0 |
+| 3.3 Vytvoření a zahájení Runu | 447–466 | 1/1 | 0 |
+| 3.4 Počet Runů a názvy | 467–476 | 2/2 | 0 |
+| 3.5 Lokální a vestavěné Runy | 477–504 | 11/11 | 0 |
+| 3.6 Kopírování Runu | 505–524 | 24/24 | 0 |
+| 3.7 Archivace a odstranění Runu | 525–534 | 4/4 | 0 |
+| 3.8 Dokončený Run | 535–552 | 3/3 | 0 |
+| 3.9 Výchozí Run a globální přepínání | 553–580 | 15/15 | 0 |
+| 3.10 Konfigurace Runu a Official Run defaulty | 581–630 | 59/59 | 0 |
+
+### §7
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 7.1 Branch | 1260–1277 | 10/10 | 0 |
+| 7.2 Viewer Branch | 1278–1289 | 3/3 | 0 |
+| 7.3 Vytvoření branche | 1290–1309 | 24/24 | 0 |
+| 7.4 Změna minulosti | 1310–1344 | 97/97 | 0 |
+| 7.5 Archivace branche | 1345–1352 | 7/7 | 0 |
+| 7.6 Více alternativních simulací | 1353–1370 | 24/24 | 0 |
+| 7.7 Obnovitelné verze po uložení | 1371–1388 | 5/3 | 0 |
+| 7.8 Compare States | 1389–1407 | 19/19 | 0 |
+| 7.9 Mapa branchí a Historie Runu | 1408–1422 | 25/22 | 0 |
+| 7.10 Bez slučování rozdílných simulovaných historií | 1423–1430 | 13/13 | 0 |
+
+### §8
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 8.1 Ruční ukládání | 1433–1458 | 20/19 | 0 |
+| 8.2 Varování při odchodu | 1459–1478 | 10/1 | 0 |
+| 8.3 Undo potvrzených neuložených změn | 1479–1490 | 9/9 | 0 |
+
+### §24
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 24.1 Úplný export Runu | 4495–4532 | 2/2 | 3 |
+| 24.2 Import Runu | 4533–4555 | 1/1 | 1 |
+| 24.3 Obecný princip přenositelnosti | 4556–4579 | 2/2 | 1 |
+
+### §25
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 25.1 Audit | 4582–4609 | 2/2 | 1 |
+| 25.2 Bezpečné změny | 4610–4628 | 0/0 | 7 |
+| 25.3 Úložiště | 4629–4650 | 6/4 | 0 |
+| 25.4 Automatická validita Runu | 4651–4670 | 0/0 | 1 |
+| 25.5 Osobní Admin poznámky | 4671–4692 | 14/14 | 2 |
+| 25.5.1 Hromadné editace, duplikace a šablony (v71) | 4693–4700 | 5/5 | 0 |
+| 25.6 World Event Log a Notification Center | 4701–4746 | 6/5 | 7 |
+| 25.6.1 Milníky ve sledování hráčů a zemí — rozhodnutí v85 | 4747–4755 | 1/1 | 0 |
+
+### §9
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 9.1 Počáteční hráčský pool | 1495–1512 | 25/25 | 0 |
+| 9.2 Pravidelný příchod nových hráčů | 1513–1592 | 70/70 | 0 |
+| 9.3 Ruční hráči, lock a regenerace | 1593–1616 | 12/12 | 0 |
+| 9.4 Jednotné generování a podmínky — schválený pre-alpha kontrakt v77 | 1617–1636 | 49/48 | 0 |
+| 9.5 Budoucí profily — výslovná opt-in vrstva Adminu v77 | 1637–1645 | 23/23 | 0 |
+| 9.6 Doplňky jednotného generátoru — rozhodnutí v78 | 1646–1660 | 17/17 | 0 |
+| 9.7 Práce s celou dávkou a výběrem — rozhodnutí v79 | 1661–1671 | 23/23 | 0 |
+| 9.8 Počáteční svět ze stejných generací jako Run — rozhodnutí v83 | 1672–1689 | 22/22 | 0 |
+| 9.9 Přesné kvóty, odchylky a místní regenerace — rozhodnutí v84 | 1690–1703 | 19/19 | 0 |
+
+### §10
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 10.1 Identita | 1708–1741 | 4/4 | 1 |
+| 10.2 Základní fyzické údaje | 1742–1771 | 3/3 | 0 |
+| 10.3 Původ, Sporting Representation a zařazení do Tour | 1772–1832 | 59/59 | 2 |
+
+### §11
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 11.1 Interní schopnosti a skutečný stav | 1847–1884 | 18/18 | 0 |
+| 11.2 Potenciál | 1885–1921 | 8/8 | 2 |
+| 11.3 OVR | 1922–1933 | 3/3 | 0 |
+| 11.4 Vývoj během kariéry a historický stav | 1934–1976 | 37/37 | 2 |
+| 11.5 Forma, Match Sharpness, únava, zdraví a rozhodnutí nastoupit | 1977–2093 | 75/75 | 0 |
+| 11.6 Herní styl, gameplan, znalost soupeře a Match Preparation | 2094–2135 | 18/18 | 0 |
+
+### §12
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 12.4 Inactive stav a dobrovolný retirement | 2168–2187 | 6/6 | 0 |
+| 12.5 Bez hráčských licencí | 2188–2193 | 1/1 | 0 |
+
+### §5
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 5.1 Populační historie | 893–902 | 2/2 | 0 |
+| 5.2 Změny populačních dat | 903–910 | 1/1 | 0 |
+| 5.3 Country Model V1: sampling a conversion | 911–947 | 4/4 | 1 |
+| 5.4 CSV/XLSX import zemí a populace | 948–982 | 8/8 | 1 |
+| 5.5 Zjednodušená geografie, cestování a časová pásma | 983–1024 | 4/4 | 1 |
+
+### §21
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 21.2.1 Rivality | 4005–4022 | 8/8 | 0 |
+| 21.3 Rekordy | 4023–4041 | 4/4 | 4 |
+| 21.3.1 Výchozí rekordy a jejich pořadí — rozhodnutí v84 | 4042–4053 | 6/6 | 0 |
+| 21.4 Awards | 4054–4063 | 2/2 | 0 |
+| 21.5 Osobní milníky a kariérní historie — rozhodnutí v85 | 4064–4073 | 1/1 | 0 |
+
+### §19
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 19.1 Prize money | 3882–3919 | 1/1 | 2 |
+
+### §20
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 20.1 Disciplinární případy | 3957–3974 | 1/1 | 2 |
+| 20.2 Doping | 3975–3982 | 1/1 | 0 |
+
+### §27
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 27.6 Globální horní lišta | 4937–4952 | 0/0 | 5 |
+| 27.8 Úplné přehledy Runů a branchí | 4959–4968 | 0/0 | 2 |
+| 27.10 Viewer navbar a veřejné weby | 4997–5004 | 0/0 | 2 |
+| 27.11 Kontextové přepínání Viewer/Admin | 5005–5010 | 0/0 | 2 |
+| 27.12 Globální kořen a hierarchie log | 5011–5029 | 0/0 | 6 |
+| 27.13 Globální a Runový Admin scope | 5030–5038 | 0/0 | 3 |
+| 27.14 Run Home | 5039–5048 | 0/0 | 4 |
+| 27.15 Přehledové stránky kategorií a World | 5049–5065 | 0/0 | 1 |
+| 27.16 Rankings & Analytics jako pracovní kategorie | 5066–5078 | 2/2 | 1 |
+| 27.17 Schválený frontendový základ první pre-alpha (10. 10. 2026, v75) | 5079–5105 | 1/1 | 3 |
+| 27.18 Runs a Packages — schválený frontendový tok (11. 10. 2026, v76) | 5106–5123 | 1/1 | 0 |
+| 27.19 Players, generátor a World — schválený frontendový kontrakt v77 | 5124–5142 | 10/10 | 2 |
+| 27.21 Navazující Admin stránky — schválený frontendový kontrakt v79 | 5148–5176 | 0/0 | 2 |
+| 27.22 Rekordy zemí, historie branchí a rozhodovací pauzy — schválený kontrakt v80 (12. 10. 2026) | 5177–5203 | 16/16 | 0 |
+| 27.23 Ovládání simulace, sledování a diagnostické podklady — schválený kontrakt v81 (14. 10. 2026) | 5204–5231 | 7/7 | 0 |
+| 27.24 Rekordy, kombinovatelné filtry a Saved Views — rozhodnutí v84 | 5232–5240 | 1/1 | 0 |
+
+### §1
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 1.1 Co má Squash Engine být | 263–277 | 25/15 | 0 |
+| 1.2 Současný sportovní rozsah | 278–295 | 16/16 | 0 |
+| 1.3 Produkt pro jednoho uživatele | 296–301 | 2/2 | 0 |
+| 1.4 Co nyní není součástí enginu | 302–325 | 35/35 | 1 |
+
+### §2
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 2.1 Dvě části jednoho produktu | 328–338 | 8/8 | 0 |
+| 2.3 Admin mód | 353–377 | 48/44 | 0 |
+| 2.4 Kontextové přepínání Viewer ↔ Admin | 378–393 | 13/13 | 0 |
+| 2.5 Zobrazování skrytých informací | 394–411 | 4/4 | 0 |
+
+### §23
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 23.1 Globální vyhledávání | 4330–4350 | 3/3 | 1 |
+| 23.2 Profily hráčů | 4351–4360 | 2/2 | 0 |
+| 23.3 Juniorský / prospect profil | 4361–4405 | 21/19 | 3 |
+| 23.5 Viewer jako prostředí více veřejných webů | 4429–4438 | 1/1 | 0 |
+| 23.6 Historická MSA homepage | 4439–4452 | 3/3 | 0 |
+| 23.7 Run switcher a výchozí kontext | 4453–4462 | 0/0 | 4 |
+| 23.8 Osobní navigace | 4463–4480 | 8/8 | 0 |
+| 23.9 Scores a Match Replay | 4481–4492 | 1/1 | 0 |
+
+### §22
+
+| Pododdíl | M | U B/C (první vlastní lokátor) | Neadresované neprázdné řádky |
+|---|---|---:|---:|
+| 22.1 Absolute a Viewer perspektiva | 4078–4088 | 3/3 | 1 |
+| 22.2 Univerzální index odchylky a překvapivosti | 4089–4106 | 4/4 | 1 |
+| 22.3 Nezávazný Forecast Engine | 4107–4122 | 4/4 | 1 |
+| 22.4 Počet pokusů, přesnost, výkon a report | 4123–4146 | 18/18 | 0 |
+| 22.6 Forecast Markets, kurzy a historie pravděpodobností | 4153–4179 | 11/11 | 4 |
+| 22.7 Future Locks a jejich použití | 4180–4194 | 8/8 | 1 |
+| 22.8 Granularita a typy podmínek | 4195–4200 | 2/2 | 0 |
+| 22.9 Proveditelnost, absolutní pravděpodobnost a síla vynucení | 4201–4216 | 6/6 | 1 |
+| 22.10 Více locků, varování a konflikty | 4217–4231 | 8/8 | 0 |
+| 22.11 Scenario Direction jako odlišný běžný směr | 4232–4241 | 3/3 | 0 |
+| 22.12 Forecast seed, identita vzorku a přesné opakování | 4242–4256 | 4/4 | 1 |
+| 22.13 Adaptivní Forecast Visualizer | 4257–4273 | 8/8 | 1 |
+| 22.14 Filtry, podmíněné pohledy a Rare Event Accelerator | 4274–4293 | 10/10 | 1 |
+| 22.15 Scenario Inspector, připnuté scénáře a převod na branch | 4294–4310 | 11/11 | 1 |
+| 22.16 Vysvětlení scénáře a counterfactual analýza | 4311–4327 | 3/3 | 1 |

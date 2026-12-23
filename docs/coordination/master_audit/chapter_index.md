@@ -10,7 +10,7 @@
 
 | Kód a oddíl | M řádky | H | N | E | Audit B | Audit C | Ověřeno B | Ověřeno C |
 |---|---|---:|---:|---:|---|---|---|---|
-| 00 · Preambule | 1–260 | 5 | 0 | ? | — | — | — | — |
+| [00 · Preambule (reconciliation)](chapter_00.md) | 1–260 | 5 | 0 | ? | — | — | — | — |
 | [01 · Hlavní vize a rozsah produktu](chapter_01.md) | 261–325 | 5 | 93 | 88 | 10/88 (11,4 %) | 20/88 (22,7 %) | 1/88 (1,1 %) | 1/88 (1,1 %) |
 | [02 · Viewer a Admin mód](chapter_02.md) | 326–411 | 6 | 218 | 195 | 122/195 (62,6 %) | 126/195 (64,6 %) | 10/195 (5,1 %) | 9/195 (4,6 %) |
 | [03 · Run model](chapter_03.md) | 412–630 | 12 | 480 | 464 | 339/464 (73,1 %) | 339/464 (73,1 %) | 166/464 (35,8 %) | 129/464 (27,8 %) |
@@ -46,7 +46,7 @@
 | [33 · Zásady pro další rozhodování (reconciliation)](chapter_33.md) | 6590–6610 | 1 | 0 | ? | — | — | — | — |
 | [34 · Definice produktu jednou větou (reconciliation)](chapter_34.md) | 6611–6616 | 1 | 0 | ? | — | — | — | — |
 | [35 · Ověřený stav implementace (21 IMP aliasů, všech 43 podsekcí)](chapter_35.md) | 6617–7263 | 44 | 0 | ? | — | — | — | — |
-| 36 · AI-Assisted Development / Development Operating Model | 7264–7324 | 10 | 0 | ? | — | — | — | — |
+| [36 · AI-Assisted Development / Development Operating Model (reconciliation)](chapter_36.md) | 7264–7324 | 10 | 0 | ? | — | — | — | — |
 
 \* §4: 368 ID, 344 účinných, 216/216 B/C posouzených v rozpracovaném vzorku. Součty osmi kompletně inventarizovaných kapitol neměníme. Další volné ID MA-04-0369.
 

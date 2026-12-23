@@ -76,6 +76,8 @@
 
 **§35 díl 2:** všech 43 podsekcí evidence tematicky propojeno, historické #1407/1408/1413/1414 exact head browser jobs success, nikoli current V. A80-01 cross-package event identity staticky opraveno na B/C, #1376 a #1521 ancestry, #1783/#1784 později skutečně merged. [§35](chapter_35.md).
 
+**První tematický průchod Masterem:** [preambule](chapter_00.md) a [§36](chapter_36.md) zrekonsiliovány včetně novějšího #2256 §36.10/10.1 a D05. Všech 36 kapitol i úvod nyní mají tematickou evidenci; stále pouze osm detailních kapitol úplně atomizovaných. [Residual queue](residual_queue.md) obsahuje přesné U po kapitolách/pododdílech a orientační neadresované lokátory, další stabilní ID a doporučené pořadí. Další průchod začíná §4. Nové #2391/2393/2394 head/CI a měření odděleně v [pre-alpha přehledu](prealpha_playability.md).
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

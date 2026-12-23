@@ -10,6 +10,7 @@ import sys
 import tempfile
 from contextlib import closing, contextmanager
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -42,16 +43,25 @@ def _check_archive_children(rt):
         assert absent.pool is not None
 
 
-def exercise_with_facts(source, work):
-    """The same Restores, Forks, failures and restarts with remembered archive facts."""
+SWITCHES = {
+    "off": {},
+    "facts": {"SQUASH_GEN2_ARCHIVE_FACTS": "1"},
+    "direct": {"SQUASH_GEN2_FINALS_DIRECT_EVENTS": "1"},
+    "both": {"SQUASH_GEN2_ARCHIVE_FACTS": "1", "SQUASH_GEN2_FINALS_DIRECT_EVENTS": "1"},
+    "verify": {"SQUASH_GEN2_ARCHIVE_FACTS": "verify", "SQUASH_GEN2_FINALS_DIRECT_EVENTS": "verify"},
+}
+
+
+def exercise_switches(source, work, names, *, replay=False):
+    """The same Restores, Forks, failures and restarts give the same result with each switch."""
     results = {}
-    for mode in ("0", "1"):
-        os.environ["SQUASH_GEN2_ARCHIVE_FACTS"] = mode
-        folder = work / f"facts-{mode}"
+    for name in names:
+        folder = work / name
         folder.mkdir()
-        results[mode] = exercise(source, folder)
-    assert results["0"] == results["1"]
-    return results["1"]
+        with patch.dict(os.environ, SWITCHES[name]):
+            results[name] = exercise(source, folder, replay=replay)
+        assert results[name] == results[names[0]]
+    return results[names[0]]
 
 
 def exercise(source, work, *, replay=False):
@@ -255,7 +265,7 @@ def exercise(source, work, *, replay=False):
 @pytest.mark.smoke
 def test_native_recovery_career():
     subprocess.run(
-        [sys.executable, "-m", "tests.experiment_gen2.test_recovery_career", "--facts"],
+        [sys.executable, "-m", "tests.experiment_gen2.test_recovery_career", "--switches=off,both"],
         check=True,
     )
 
@@ -271,8 +281,8 @@ if __name__ == "__main__":
 
             generate(work / "career", last=62)
             source = work / "career/62.sqlite"
-        if "--facts" in sys.argv:
-            result = exercise_with_facts(source, work)
-        else:
-            result = exercise(source, work, replay="--replay" in sys.argv)
+        names = [arg.partition("=")[2] for arg in sys.argv if arg.startswith("--switches=")]
+        result = exercise_switches(
+            source, work, names[0].split(",") if names else ["off"], replay="--replay" in sys.argv
+        )
         print(json.dumps(result, sort_keys=True))

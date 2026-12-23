@@ -5,6 +5,7 @@ Only the opt-in memo of archive_facts.py outlives a call, and it holds no model.
 
 import contextlib
 import json
+import os
 from contextlib import contextmanager
 from itertools import islice
 
@@ -12,6 +13,12 @@ from beta_engine.experiment_gen2.archive_facts import archive_facts
 from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
+
+
+# Opt-in ``1|verify``: opening a career decodes only the archived events whose
+# text names a wanted Finals match. See grouped_matches and
+# docs/testing/GEN2_PAST_FINALS_20261223.md for the check this gives up.
+DIRECT_FLAG = "SQUASH_GEN2_FINALS_DIRECT_EVENTS"
 
 
 def read(sink, digest):
@@ -430,6 +437,18 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None):
     return result
 
 
+def _names(text, match_ids):
+    """Whether a text holds one of the IDs as a complete JSON string."""
+    return any(json.dumps(mid, ensure_ascii=False) in text for mid in match_ids)
+
+
+def _named_texts(rt, groups):
+    """Every text is read and proves its digest. Only those naming a wanted match are decoded."""
+    for (_, elements), remaining in groups.items():
+        with contextlib.closing(read_all(rt.sink, elements)) as texts:
+            yield remaining, ((digest, text) for digest, text in zip(elements, texts) if _names(text, remaining))
+
+
 def _group_texts(rt, groups, select_model, facts):
     """The texts to decode per group, without events that were already strictly validated.
 
@@ -480,6 +499,13 @@ def grouped_matches(rt, match_ids, select_model):
     checked against the authenticated directory and each read event is strictly
     decoded and owner-checked. No cached evidence survives this call, except the
     opt-in facts about events without a wanted match (see archive_facts.py).
+
+    With SQUASH_GEN2_FINALS_DIRECT_EVENTS=1 an event that does not name a wanted
+    match is authenticated but not decoded, so an invalid content below a correct
+    digest stays unnoticed here. A Replay and every read of that event itself
+    still validate it. A wanted match that is not found this way is looked up by
+    the complete strict pass, which also decides about its failure. ``verify``
+    makes the complete pass and checks that each match is named by its event.
     """
     from beta_engine.experiment_gen2.ledger import G2ConflictError
 
@@ -517,22 +543,34 @@ def grouped_matches(rt, match_ids, select_model):
         groups.setdefault(key, set()).add(mid)
 
     facts = archive_facts(rt)
+    direct = os.environ.get(DIRECT_FLAG) if not rt._replay else None
+
+    def collect(remaining, texts):
+        for digest, text in texts:
+            # One synchronous event at a time. Release the temporary graph
+            # before resuming automatic cyclic collection.
+            with paused_cyclic_gc():
+                accepted = _accepted(rt, text, select_model)
+                if facts is not None:
+                    facts.learn_event(rt, select_model, digest, (record.match_id for record in accepted))
+                for record in accepted:
+                    if record.match_id in remaining:
+                        if direct == "verify" and not _names(text, (record.match_id,)):
+                            raise G2IntegrityError("Closed event does not name its own match")
+                        found[record.match_id] = owned(rt, record)
+                        remaining.remove(record.match_id)
+                del accepted
+            if not remaining:
+                break
+
+    if direct == "1":
+        with contextlib.closing(_named_texts(rt, groups)) as readings:
+            for remaining, texts in readings:
+                collect(remaining, texts)
+        groups = {key: remaining for key, remaining in groups.items() if remaining}
     with contextlib.closing(_group_texts(rt, groups, select_model, facts)) as readings:
         for remaining, texts in readings:
-            for digest, text in texts:
-                # One synchronous event at a time. Release the temporary graph
-                # before resuming automatic cyclic collection.
-                with paused_cyclic_gc():
-                    accepted = _accepted(rt, text, select_model)
-                    if facts is not None:
-                        facts.learn_event(rt, select_model, digest, (record.match_id for record in accepted))
-                    for record in accepted:
-                        if record.match_id in remaining:
-                            found[record.match_id] = owned(rt, record)
-                            remaining.remove(record.match_id)
-                    del accepted
-                if not remaining:
-                    break
+            collect(remaining, texts)
             if remaining:
                 raise KeyError(next(mid for mid in ids if mid in remaining))
     check_history_head(rt)

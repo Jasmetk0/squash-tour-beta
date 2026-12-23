@@ -470,6 +470,7 @@ class L5Runtime(L2Runtime):
 
     def _load_saved_head(self, *, semantic, head):
         store = self.store
+        self._ancestor_anchor = None
         rid, root = head if head is not None else store.branch_head(self.run_id, self.pointer_id)
         header = store.read_header(self.run_id, rid, root)
         if header.get("payload_schema_version") == FAX_SETUP_SCHEMA:
@@ -492,6 +493,8 @@ class L5Runtime(L2Runtime):
         try:
             self._decode(rid, root, header, expected_head=anchor)
             history_lookup.check_history_head(self)
+            # Only for the explicit later scope of history_lookup.ancestor_receipts.
+            self._ancestor_anchor = self._historical_decode_anchor
         finally:
             self._historical_decode_anchor = None
             self._absent_matches = ()

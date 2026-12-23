@@ -21,6 +21,7 @@ check.assert_called_once()
 assert 'beta_engine.api.routes' not in sys.modules
 # The non-experimental pilot has an exact scoped route/method allowlist.
 # History and Restore were added to this pilot, not to the stock router graph.
+# The two entry-lists reads carry what the career view leaves out for past Editions.
 routes = {path: set(operations) for path, operations in app.openapi()['paths'].items()}
 root = '/admin/runs/run/branches/branch'
 tour = root + '/calendar-tour'
@@ -33,6 +34,8 @@ expected = {
     tour + '/preview': {'post'},
     tour + '/execute': {'post'},
     tour + '/save': {'post'},
+    tour + '/entry-lists': {'get'},
+    tour + '/entry-lists/{edition_id}': {'get'},
     history: {'get'},
     target: {'get'},
     target + '/restore-preflight': {'get'},

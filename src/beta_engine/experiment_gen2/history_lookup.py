@@ -310,6 +310,26 @@ def _events(rt, match_id, select_model, known_absent, *, accepted=None):
     raise KeyError(match_id)
 
 
+@contextmanager
+def ancestor_receipts(rt):
+    """Let one explicit receipt batch also read a runtime loaded at an older Saved head.
+
+    A single ``history_receipt`` may always read such a runtime. Its batch
+    compares the Branch HEAD with the one it was loaded under, so any later
+    change still stops it. An ordinary runtime keeps its ordinary check, and
+    match readers stay closed to a detached ancestor.
+    """
+    anchor = getattr(rt, "_ancestor_anchor", None)
+    if anchor is None or rt._historical_decode_anchor is not None:
+        yield
+        return
+    rt._historical_decode_anchor = anchor
+    try:
+        yield
+    finally:
+        rt._historical_decode_anchor = None
+
+
 def check_history_head(rt):
     """Guard reads during a private ancestor decode, never authorize writes."""
     from beta_engine.experiment_gen2.ledger import G2ConflictError

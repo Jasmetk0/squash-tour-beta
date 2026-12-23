@@ -17,6 +17,7 @@ import {validateWithdrawalReview, withdrawalStage, type WithdrawalReason, type W
 import {SectionCard} from '../../components/RunScopedUi'
 import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
+import {ManagedPastEntries} from './ManagedPastEntries'
 import {ManagedSavedHistory} from './ManagedSavedHistory'
 import {ManagedEditionDrafts} from './ManagedEditionDrafts'
 import {ManagedPreDrawWithdrawal, ManagedPreDrawWithdrawalReview} from './ManagedPreDrawWithdrawal'
@@ -392,6 +393,8 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
               : 'Too few applications; no draw.'))}
           </p>)}
         </fieldset>}
+        {portfolioMember && portfolioRead?.past !== undefined && <ManagedPastEntries key={view.saved_head_revision_id}
+          view={view} count={portfolioRead.past} locked={operationLocked}/>}
         {mayAdopt && <p>{cs ? 'Hráči z uloženého žebříčku' : 'Players from the Saved ranking'}: {entrants.map(id => names.get(id) ?? id).join(', ')}</p>}
         {view.transition_blockers.length > 0 && <details>
           <summary>{cs ? 'Co brání posunu týdne' : 'Week advance blockers'}</summary>

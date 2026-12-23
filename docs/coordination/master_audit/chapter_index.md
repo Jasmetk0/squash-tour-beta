@@ -34,8 +34,8 @@
 | [21 · Statistiky, H2H, historie a ocenění (částečně)](chapter_21.md) | 3983–4073 | 8 | 73* | ? | 44* | 44* | — | — |
 | [22 · Predikce (částečně)](chapter_22.md) | 4074–4327 | 17 | 169* | ? | 44* | 44* | — | — |
 | [23 · Viewer navigace a stránky (částečně)](chapter_23.md) | 4328–4492 | 10 | 106* | ? | 60* | 62* | — | — |
-| [24 · Export, import a přenositelnost (částečně)](chapter_24.md) | 4493–4579 | 4 | 68* | ? | 59* | 59* | — | — |
-| [25 · Audit, bezpečné mutace a validace (částečně)](chapter_25.md) | 4580–4755 | 9 | 148* | ? | 105* | 108* | — | — |
+| [24 · Export, import a přenositelnost (částečně)](chapter_24.md) | 4493–4579 | 4 | 68* | ? | 64* | 64* | — | — |
+| [25 · Audit, bezpečné mutace a validace (částečně)](chapter_25.md) | 4580–4755 | 9 | 148* | ? | 139* | 139* | — | — |
 | [26 · Velké samostatné soutěže (částečně)](chapter_26.md) | 4756–4881 | 11 | 132* | ? | 118* | 118* | — | — |
 | [27 · Design a UX (částečně)](chapter_27.md) | 4882–5255 | 26 | 288* | ? | 233* | 233* | — | — |
 | [28 · Přehled nyní pevně rozhodnutých základů (411 souhrnných aliasů)](chapter_28.md) | 5256–5675 | 1 | 0 | ? | — | — | — | — |

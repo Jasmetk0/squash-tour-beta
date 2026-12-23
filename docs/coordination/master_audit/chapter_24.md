@@ -1,7 +1,7 @@
 # §24 · Export, import a přenositelnost (dílčí audit)
 [Osnova](chapter_index.md) · [Metodika](README.md) · [§3](chapter_03.md) · [§4](chapter_04.md) · [§5](chapter_05.md) · [§7](chapter_07.md) · [§8](chapter_08.md)
 
-23.12.2026 · B fa4cd02dc5227768f75b3d12d3501a40ded30a68, C ae7f73098186bfb709db4db2ce9c1b5c27e51ef3. M4493–4576. 68 ID, 64 účinných, 59 B / 59 C posouzených. Již provedené §3 reprodukce používáme bez opakování. Legacy stock API Saved v2 archivy a interní L5 checkpoint transport mají výrazně jiný scope; D05 nevyžaduje trvalou uživatelskou kompatibilitu Gen I, ale zachovává požadavek přenositelnosti podporovaných Gen II pre-alpha vydání. D03 release clearance platí i pro přenositelná data, neprovádíme release/distribution. 
+23.12.2026 · B fa4cd02dc5227768f75b3d12d3501a40ded30a68, C ae7f73098186bfb709db4db2ce9c1b5c27e51ef3. M4493–4576. 68 ID, 64 účinných, 64 B / 64 C posouzených. Již provedené §3 reprodukce používáme bez opakování. Legacy stock API Saved v2 archivy a interní L5 checkpoint transport mají výrazně jiný scope; D05 nevyžaduje trvalou uživatelskou kompatibilitu Gen I, ale zachovává požadavek přenositelnosti podporovaných Gen II pre-alpha vydání. D03 release clearance platí i pro přenositelná data, neprovádíme release/distribution. 
 
 ## Evidence
 
@@ -41,7 +41,7 @@ Keep immutable reference CLI + external digest receipt as diagnostic gold standa
 | MA-24-0010 | 4503 | Compact bez staré technické historie. | IMPLEMENTED | IMPLEMENTED | C | NOT YET AUDITED |
 | MA-24-0011 | 4507 | Full skutečný World/Category/Series/Calendar obsah. | PARTIAL | PARTIAL | A,V47 | NOT YET AUDITED |
 | MA-24-0012 | 4507 | Full zachová Package provenance a unresolved reference. | PARTIAL | PARTIAL | A,V47 | NOT YET AUDITED |
-| MA-24-0013 | 4508 | Full informace o použití Setup Package. | NOT YET AUDITED | NOT YET AUDITED | A,§4 | NOT YET AUDITED |
+| MA-24-0013 | 4508 | Full informace o použití Setup Package. | PARTIAL | PARTIAL | R24SET A,§4 | NOT YET AUDITED |
 | MA-24-0014 | 4508 | Run export nezávislý na původním externím zdroji. | PARTIAL | PARTIAL | A,G,V34 | NOT YET AUDITED |
 | MA-24-0015 | 4509 | Full všechny sezony nastaveného rozsahu. | PARTIAL | PARTIAL | A,V34 | NOT YET AUDITED |
 | MA-24-0016 | 4511 | Full checkpointy všech zahrnutých branchí. | PARTIAL | PARTIAL | A | NOT YET AUDITED |
@@ -53,7 +53,7 @@ Keep immutable reference CLI + external digest receipt as diagnostic gold standa
 | MA-24-0022 | 4520 | Přenos mezi počítači, nezávislá obnova. | PARTIAL | PARTIAL | A,G | NOT YET AUDITED |
 | MA-24-0023 | 4521 | Možnost autorizovaného sdílení s release compliance (D03). | PARTIAL | PARTIAL | A,G,D03 | NOT YET AUDITED |
 | MA-24-0024 | 4522 | Export jako základ další samostatné práce/úpravy. | PARTIAL | PARTIAL | A,G | NOT YET AUDITED |
-| MA-24-0025 | 4523 | Vložení lokálního Runu jako built-in read-only GitHub Run. | NOT YET AUDITED | NOT YET AUDITED | A,D03 | NOT YET AUDITED |
+| MA-24-0025 | 4523 | Vložení lokálního Runu jako built-in read-only GitHub Run. | NOT IMPLEMENTED | NOT IMPLEMENTED | R24PORT A,D03 | NOT YET AUDITED |
 | MA-24-0026 | 4525 | Custom automaticky společná minulost a povinné dependencies. | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | A,V36,V46 | NOT YET AUDITED |
 | MA-24-0027 | 4525 | Nevalidní/neúplnou combination export odmítne. | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | A,V37 | NOT YET AUDITED |
 | MA-24-0028 | 4525 | Přesný preview zahrnutého/omitted scope a velikost. | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | A,V36 | NOT YET AUDITED |
@@ -71,7 +71,7 @@ Keep immutable reference CLI + external digest receipt as diagnostic gold standa
 | MA-24-0040 | 4543 | Při potřebné schema změně bezpečná záloha a validovaná kopie. | PARTIAL | PARTIAL | MIG | NOT YET AUDITED |
 | MA-24-0041 | 4543 | Při failure původní Run zůstane použitelný. | PARTIAL | PARTIAL | MIG | NOT YET AUDITED |
 | MA-24-0042 | 4543 | Migrace nepoškodí odehrané výsledky, historii a tehdy účinné rules. | PARTIAL | PARTIAL | MIG,D04 | NOT YET AUDITED |
-| MA-24-0043 | 4543 | Migrace se nespouští zbytečně při každém startu. | NOT YET AUDITED | NOT YET AUDITED | MIG | NOT YET AUDITED |
+| MA-24-0043 | 4543 | Migrace se nespouští zbytečně při každém startu. | PARTIAL | PARTIAL | R24PORT MIG | NOT YET AUDITED |
 | MA-24-0044 | 4545 | Neznámý novější formát odmítnut bez partial/downgrade. | IMPLEMENTED | IMPLEMENTED | A | NOT YET AUDITED |
 | MA-24-0045 | 4545 | Chyba přesně uvede minimální potřebnou engine verzi. | PARTIAL | PARTIAL | A,G | NOT YET AUDITED |
 | MA-24-0046 | 4545 | Neznámá data se tiše nezahodí. | PARTIAL | PARTIAL | A,G | NOT YET AUDITED |
@@ -94,6 +94,15 @@ Keep immutable reference CLI + external digest receipt as diagnostic gold standa
 | MA-24-0063 | 4572 | Package update jen vybraná validní část, revalidace dependencies. | PARTIAL | PARTIAL | P,§4 | NOT YET AUDITED |
 | MA-24-0064 | 4572 | Preview všechny chybějící možnosti, bez skrytého přidávání navazujícího obsahu. | PARTIAL | PARTIAL | P,§4 | NOT YET AUDITED |
 | MA-24-0065 | 4574 | Package export jeden soubor s přesně vybraným scope. | PARTIAL | PARTIAL | P | NOT YET AUDITED |
-| MA-24-0066 | 4574 | Zachová reference omitted dependencies bez automatického přibalení. | NOT YET AUDITED | NOT YET AUDITED | P | NOT YET AUDITED |
-| MA-24-0067 | 4574 | Při explicitní volbě více payloadů/Setup mohou být v jednom file. | NOT YET AUDITED | NOT YET AUDITED | P | NOT YET AUDITED |
+| MA-24-0066 | 4574 | Zachová reference omitted dependencies bez automatického přibalení. | PARTIAL | PARTIAL | R24SET P | NOT YET AUDITED |
+| MA-24-0067 | 4574 | Při explicitní volbě více payloadů/Setup mohou být v jednom file. | PARTIAL | PARTIAL | R24SET P | NOT YET AUDITED |
 | MA-24-0068 | 4576 | Přípona/formát/komprese/dílčí migration/generality a ID detail mimo rozhodnuté kontrakty otevřené. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
+
+
+## Residual §24 · Setup payload, built-in, migrace
+
+**R24SET:** [B/C CanonicalPackageDocument](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/run_packages.py#L79-L118) typed immutable Setup can contain full non-Setup child documents, IDs and explicit scope. [Application](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_package_service.py#L522-L565) records Setup itself and selected leaf versions, scoped applied IDs; [AppliedPackageVersion](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/run_packages.py#L177-L204) includes frozen_child_versions, source provenance and selection. Archive component capture/load/put includes RunPackageState ([B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/infrastructure/db/run_branch_archive_components.py#L108-L190) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/infrastructure/db/run_branch_archive_components.py#L108-L190)). P 0013 on both pins: actual Setup provenance in supported Saved archive, not every native Full archive. SourceReference and Run-local package state distinguish unresolved refs, selected scope not full hidden source load; prior V47 and T04-1 show persisted unresolved and preview omission respectively. P 0066/67 canonical serializable Setup and refs for selective package application exist, no standalone product file exporter combining arbitrary explicitly selected independent package payloads, legacy World aggregate e.g. export_package_text not same typed format (§4 R4X). No new proof cross-PC package archive or changed rights.
+
+**R24PORT:** [B/C internal migrate](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/internal.py#L67-L137) explicit source/target, existing target rejected, read-only snapshot, exact clean head, calendar blockers, semantic replay and integrity before publish. Separate process/explicit CLI; not rerun whenever career opens. P 0043 because this migration is explicitly invoked and native open works at exact existing version; no general cross-version Gen II product migration policy/receipt so can't assume all supported future versions skip completed migration. N 0025: no built-in read-only GitHub Run ingestion/catalog product workflow as already §3 R03BUILT, Lab built-in scenarios and standalone export do not supply it. D03 clearance separate; not publishing new built-ins.
+
+**Physical M locator reconciliation, not semantic denominator closure**: 4505 list intro→0003/4/11–20; 4510 active+archived explicitly MA-24-0003 INCORRECT; 4517 use intro→0021–25; 4539 import name collision→MA-03-0177/79/81 V45 (proposal/adjust absent, block verified), 4564 table staging policy→MA-05-0091–0114 incl T05-4 and MA-24-0058/63–64. No new IDs for same requirements; no full-Master unique semantic denominator claim. All 64 recorded effective IDs on B/C assessed, V unchanged.

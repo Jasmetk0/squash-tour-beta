@@ -36,9 +36,9 @@ Shared product audit event envelope across confirmed commands (origin/source IDs
 | MA-25-0005 | 4586 | Bez tichého odstranění auditní historie. | PARTIAL | PARTIAL | A,S | NOT YET AUDITED |
 | MA-25-0006 | 4586 | Přesný retention model otevřený. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
 | MA-25-0007 | 4590 | Každý potvrzený ruční draw change interně zaznamenán. | PARTIAL | PARTIAL | D,§15 | NOT YET AUDITED |
-| MA-25-0008 | 4591 | Důvod/poznámka draw change volitelné. | NOT YET AUDITED | NOT YET AUDITED | D | NOT YET AUDITED |
+| MA-25-0008 | 4591 | Důvod/poznámka draw change volitelné. | PARTIAL | PARTIAL | R25DRAW D | NOT YET AUDITED |
 | MA-25-0009 | 4592 | Jednotlivý nepotvrzený preview pohyb nemusí do permanent audit. | PARTIAL | PARTIAL | D | NOT YET AUDITED |
-| MA-25-0010 | 4593 | Výchozí draw zobrazení současný los. | NOT YET AUDITED | NOT YET AUDITED | D | NOT YET AUDITED |
+| MA-25-0010 | 4593 | Výchozí draw zobrazení současný los. | PARTIAL | PARTIAL | R25DRAW D | NOT YET AUDITED |
 | MA-25-0011 | 4594 | Samostatná historie draw a porovnání previous draw. | PARTIAL | PARTIAL | D,§15 | NOT YET AUDITED |
 | MA-25-0012 | 4596 | Uchovat kompletní draw history; žádný silent thinning. | PARTIAL | PARTIAL | D,S | NOT YET AUDITED |
 | MA-25-0013 | 4598 | Relevantní data/change records nesou provenance. | PARTIAL | PARTIAL | A,P | NOT YET AUDITED |
@@ -66,13 +66,13 @@ Shared product audit event envelope across confirmed commands (origin/source IDs
 | MA-25-0035 | 4633 | Bezztrátová komprese historie. | IMPLEMENTED | IMPLEMENTED | S,F | NOT YET AUDITED |
 | MA-25-0036 | 4633 | Snapshoty jen z důvodu výkonu, ne bezdůvodná full duplication každý Save. | PARTIAL | PARTIAL | S | NOT YET AUDITED |
 | MA-25-0037 | 4635 | Admin fyzicky zabrané místo minimum celý engine. | PARTIAL | PARTIAL | S | NOT YET AUDITED |
-| MA-25-0038 | 4635 | Admin fyzické místo každý Run. | NOT YET AUDITED | PARTIAL | S | NOT YET AUDITED |
-| MA-25-0039 | 4635 | Admin fyzické místo každá branch. | NOT YET AUDITED | PARTIAL | S | NOT YET AUDITED |
+| MA-25-0038 | 4635 | Admin fyzické místo každý Run. | NOT IMPLEMENTED | PARTIAL | R25SIZE S | NOT YET AUDITED |
+| MA-25-0039 | 4635 | Admin fyzické místo každá branch. | NOT IMPLEMENTED | PARTIAL | R25SIZE S | NOT YET AUDITED |
 | MA-25-0040 | 4635 | Admin fyzické místo významné data areas. | PARTIAL | PARTIAL | S | NOT YET AUDITED |
-| MA-25-0041 | 4637 | Branch own unique footprint. | NOT YET AUDITED | NOT YET AUDITED | S | NOT YET AUDITED |
-| MA-25-0042 | 4638 | Branch shared common/other branch footprint. | NOT YET AUDITED | NOT YET AUDITED | S | NOT YET AUDITED |
-| MA-25-0043 | 4639 | Skutečně reclaimable size při branch delete odhad. | NOT YET AUDITED | NOT YET AUDITED | S | NOT YET AUDITED |
-| MA-25-0044 | 4641 | Součty fyzických velikostí nekombinují společná data vícekrát. | NOT YET AUDITED | NOT YET AUDITED | S | NOT YET AUDITED |
+| MA-25-0041 | 4637 | Branch own unique footprint. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25SIZE S | NOT YET AUDITED |
+| MA-25-0042 | 4638 | Branch shared common/other branch footprint. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25SIZE S | NOT YET AUDITED |
+| MA-25-0043 | 4639 | Skutečně reclaimable size při branch delete odhad. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25SIZE S | NOT YET AUDITED |
+| MA-25-0044 | 4641 | Součty fyzických velikostí nekombinují společná data vícekrát. | PARTIAL | PARTIAL | R25SIZE S | NOT YET AUDITED |
 | MA-25-0045 | 4643 | Startup oranžové neblokující storage warning. | PARTIAL | PARTIAL | S | NOT YET AUDITED |
 | MA-25-0046 | 4643 | Central storage overview low space/high consumption warning. | PARTIAL | PARTIAL | S | NOT YET AUDITED |
 | MA-25-0047 | 4643 | Bezpečné komprese/export/archive/delete/cleanup návrhy a freed estimate. | PARTIAL | PARTIAL | S | NOT YET AUDITED |
@@ -99,7 +99,7 @@ Shared product audit event envelope across confirmed commands (origin/source IDs
 
 ## Druhý výřez §25.5–6.1 a D09 · Admin notes, bulk edit, události a attention
 
-23.12.2026 · M4671–4755 a samostatný D09 (§25.6.2 na #2256, nikoli neexistující řádek původního Masteru). 81 nových ID (od MA-25-0068), 76 účinných, 50 B / 51 C posouzených. Celý zatím dílčí §25 148 ID, 139 účinných, 105/108 posouzených B/C. Nižší priorita UX než funkční sportovní lifecycle; neodvozovat konečný katalog watchlist triggerů z otevřených návrhů. 
+23.12.2026 · M4671–4755 a samostatný D09 (§25.6.2 na #2256, nikoli neexistující řádek původního Masteru). 81 nových ID (od MA-25-0068), 76 účinných, 50 B / 51 C posouzených. Celý zatím dílčí §25 148 ID, 139 účinných, 139/139 posouzených B/C. Nižší priorita UX než funkční sportovní lifecycle; neodvozovat konečný katalog watchlist triggerů z otevřených návrhů. 
 
 - NOTE · M4674, §27.23, D01 release scope table M6425. Personal notes (pokročilé až další verze), explicitní diagnostic inclusion pro development AI a oddělené herní AI; dotčené Follows preference nejsou poznámky. Hledání Admin note/schema/scope/active/resolved v B/C src+web bez jednoznačného uživatelského modelu; stávající Country.notes a audit_reason fields nejsou samostatná osobní poznámka. U = neprokázaná produktová cesta, nikoli důkaz chybějícího každého typu poznámky. §27.23/§31 budou reconciliation, ne priority PA sport blocker.
 - BULK · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/components/generatedBulkPreview.ts) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/generatedBulkPreview.ts), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/components/RunInitialWorldSetupPanel.tsx) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunInitialWorldSetupPanel.tsx), [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/tournament_templates_service.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/tournament_templates_service.py), §4/9/13. Initial-world bulk preview podporuje devět skutečných legacy numeric source fields v rozsahu 1–99, selected 1–1000 distinct IDs, 2000 lock budget, checks missing/duplicate, incompatible ability/ceiling combinations, same numeric without prior identical lock still real edit, Automatic removes verified locks and marks output unknown until server preview. Non-authoritative UI plan, confirm via verified production generation preview; not arbitrary already-active 57-attribute 0–200 player edits nor general tournament bulk controller. Existing test generatedBulkPreview covers edge cases, no rerun. No proof automatic independent valid subset commit with blocked reason per object. Duplication with new identity and no old career history not shown by grep; template CRUD and Package copy workflow separate, not product object duplication. Source type not new sixth Package. Existing §9 locked regeneration conflict and §4 template/version scope, don't re-test.
@@ -123,32 +123,32 @@ First make career facts canonical and as-of safe; derive Notification and eventu
 
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
-| MA-25-0068 | 4674 | Osobní poznámky nepoužívá herní AI; explicitní AI diagnostic inclusion §27.23. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
-| MA-25-0069 | 4675 | Osobní poznámky podporované objekty Run. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
-| MA-25-0070 | 4678 | Poznámka k branch/checkpointu. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
-| MA-25-0071 | 4679 | Poznámka k season/week. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
-| MA-25-0072 | 4680 | Poznámka k player. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
-| MA-25-0073 | 4681 | Poznámka k Series/Edition. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
-| MA-25-0074 | 4682 | Poznámka k zápasu. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
-| MA-25-0075 | 4683 | Poznámka k dalším podporovaným objektům. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
-| MA-25-0076 | 4685 | Text, barva, symbol osobní poznámky. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
-| MA-25-0077 | 4685 | Poznámka Admin-only, nemění validity ani simulation. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
-| MA-25-0078 | 4685 | Osobní značka nerozehrává automatické warning/critical značení. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
-| MA-25-0079 | 4687 | Run notes společné všem branches. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
-| MA-25-0080 | 4687 | Branch notes snapshot při Fork, později nezávislé. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
-| MA-25-0081 | 4689 | Active/Resolved; resolved hidden default, filter a edit history. | NOT YET AUDITED | NOT YET AUDITED | NOTE | NOT YET AUDITED |
+| MA-25-0068 | 4674 | Osobní poznámky nepoužívá herní AI; explicitní AI diagnostic inclusion §27.23. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
+| MA-25-0069 | 4675 | Osobní poznámky podporované objekty Run. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
+| MA-25-0070 | 4678 | Poznámka k branch/checkpointu. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
+| MA-25-0071 | 4679 | Poznámka k season/week. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
+| MA-25-0072 | 4680 | Poznámka k player. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
+| MA-25-0073 | 4681 | Poznámka k Series/Edition. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
+| MA-25-0074 | 4682 | Poznámka k zápasu. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
+| MA-25-0075 | 4683 | Poznámka k dalším podporovaným objektům. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
+| MA-25-0076 | 4685 | Text, barva, symbol osobní poznámky. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
+| MA-25-0077 | 4685 | Poznámka Admin-only, nemění validity ani simulation. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
+| MA-25-0078 | 4685 | Osobní značka nerozehrává automatické warning/critical značení. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
+| MA-25-0079 | 4687 | Run notes společné všem branches. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
+| MA-25-0080 | 4687 | Branch notes snapshot při Fork, později nezávislé. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
+| MA-25-0081 | 4689 | Active/Resolved; resolved hidden default, filter a edit history. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NOTE NOTE | NOT YET AUDITED |
 | MA-25-0082 | 4691 | Reminders k week a automatická pause odloženy. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
 | MA-25-0083 | 4695 | Bulk edit společných podporovaných polí hráčů s preview. | PARTIAL | PARTIAL | BULK | NOT YET AUDITED |
-| MA-25-0084 | 4695 | Bulk edit společných podporovaných tournament polí s preview. | NOT YET AUDITED | NOT YET AUDITED | BULK | NOT YET AUDITED |
+| MA-25-0084 | 4695 | Bulk edit společných podporovaných tournament polí s preview. | PARTIAL | PARTIAL | R25BULK BULK | NOT YET AUDITED |
 | MA-25-0085 | 4695 | Validace jednotlivých objektů a návazností, blok má konkrétní důvod. | PARTIAL | PARTIAL | BULK | NOT YET AUDITED |
 | MA-25-0086 | 4695 | Opravit zadání nebo zrušit; explicitní nezávislá validní podmnožina. | PARTIAL | PARTIAL | BULK | NOT YET AUDITED |
 | MA-25-0087 | 4695 | Žádné tiché přeskočení; související změny jeden atomický celek. | PARTIAL | PARTIAL | BULK | NOT YET AUDITED |
 | MA-25-0088 | 4695 | Běžná bulk edit nepřepisuje minulou historii. | PARTIAL | PARTIAL | BULK | NOT YET AUDITED |
 | MA-25-0089 | 4695 | Přesný katalog bulk polí a UI otevřené. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
-| MA-25-0090 | 4697 | Duplikace hráče jako nová identita z voleného profilu. | NOT YET AUDITED | NOT YET AUDITED | BULK | NOT YET AUDITED |
-| MA-25-0091 | 4697 | Duplikace turnaje jako nová identita z voleného nastavení. | NOT YET AUDITED | NOT YET AUDITED | BULK | NOT YET AUDITED |
-| MA-25-0092 | 4697 | Preview přenášených a chybějících vstupů. | NOT YET AUDITED | NOT YET AUDITED | BULK | NOT YET AUDITED |
-| MA-25-0093 | 4697 | Duplikace nepřenáší zápasy/výsledky/kariérní historii. | NOT YET AUDITED | NOT YET AUDITED | BULK | NOT YET AUDITED |
+| MA-25-0090 | 4697 | Duplikace hráče jako nová identita z voleného profilu. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25BULK BULK | NOT YET AUDITED |
+| MA-25-0091 | 4697 | Duplikace turnaje jako nová identita z voleného nastavení. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25BULK BULK | NOT YET AUDITED |
+| MA-25-0092 | 4697 | Preview přenášených a chybějících vstupů. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25BULK BULK | NOT YET AUDITED |
+| MA-25-0093 | 4697 | Duplikace nepřenáší zápasy/výsledky/kariérní historii. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25BULK BULK | NOT YET AUDITED |
 | MA-25-0094 | 4697 | Series vs Edition model při duplikaci zachován, může být další ročník téže Series. | PARTIAL | PARTIAL | BULK,§13 | NOT YET AUDITED |
 | MA-25-0095 | 4699 | Vlastní znovupoužitelná šablona formát/nasazení/okna. | PARTIAL | PARTIAL | BULK,§4 | NOT YET AUDITED |
 | MA-25-0096 | 4699 | Nová Edition vlastní editovatelná immutable source copy, template update ji nepřepíše. | PARTIAL | PARTIAL | BULK,§4 | NOT YET AUDITED |
@@ -165,27 +165,27 @@ First make career facts canonical and as-of safe; derive Notification and eventu
 | MA-25-0107 | 4718 | Automatické systémové upozornění conflict/invalid/Future Locks/failed sim/storage. | PARTIAL | PARTIAL | WL,D09 | NOT YET AUDITED |
 | MA-25-0108 | 4719 | Watchlist player/country/tournament/branch a volba triggers. | PARTIAL | PARTIAL | FOL | NOT YET AUDITED |
 | MA-25-0109 | 4721 | Opakující související notices rozbalitelná karta s count. | PARTIAL | PARTIAL | FOL | NOT YET AUDITED |
-| MA-25-0110 | 4721 | Critical jednotlivě a neschované ve summary. | NOT YET AUDITED | PARTIAL | WL,D09 | NOT YET AUDITED |
+| MA-25-0110 | 4721 | Critical jednotlivě a neschované ve summary. | PARTIAL | PARTIAL | R25NEWS WL,D09 | NOT YET AUDITED |
 | MA-25-0111 | 4723 | Jednotná severity v celém Adminu napříč subsystémy. | PARTIAL | PARTIAL | WL,D09 | NOT YET AUDITED |
 | MA-25-0112 | 4727 | Information modrá i + text a neblokující. | PARTIAL | PARTIAL | WL | NOT YET AUDITED |
 | MA-25-0113 | 4728 | Warning oranžový vykřičník + text, pokračovat. | PARTIAL | PARTIAL | WL | NOT YET AUDITED |
 | MA-25-0114 | 4729 | Critical červený vykřičník + text, scoped blocker nebo safe-pause. | PARTIAL | PARTIAL | WL,D09 | NOT YET AUDITED |
 | MA-25-0115 | 4731 | Admin ukáže cause, impact a valid repair možnosti. | PARTIAL | PARTIAL | WL,D09 | NOT YET AUDITED |
 | MA-25-0116 | 4734 | Barva není jediný nositel, icon + text + vysvětlení. | PARTIAL | PARTIAL | WL | NOT YET AUDITED |
-| MA-25-0117 | 4735 | Notification Center bell na každé Admin stránce. | NOT YET AUDITED | NOT YET AUDITED | FOL | NOT YET AUDITED |
+| MA-25-0117 | 4735 | Notification Center bell na každé Admin stránce. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NEWS FOL | NOT YET AUDITED |
 | MA-25-0118 | 4735 | Scope aktuální branch/Run/all Runs/packages, disabled absence context. | PARTIAL | PARTIAL | FOL | NOT YET AUDITED |
 | MA-25-0119 | 4737 | Viewer neobsahuje technické Admin warnings/audit/internal validation. | PARTIAL | PARTIAL | FOL,§2 | NOT YET AUDITED |
 | MA-25-0120 | 4737 | Veřejné události podle as-of veřejného World log bez future leak. | PARTIAL | PARTIAL | WL,§2,§13 | NOT YET AUDITED |
-| MA-25-0121 | 4739 | Viewer zpráva presentation source-linked, edit nezmění world fact/match/rank/state. | NOT YET AUDITED | NOT YET AUDITED | WL | NOT YET AUDITED |
-| MA-25-0122 | 4739 | Private Admin digest může technické tasks/locks/validity. | NOT YET AUDITED | NOT YET AUDITED | WL | NOT YET AUDITED |
-| MA-25-0123 | 4739 | Soukromá technická data nesmí přes news do public MSA bez public source. | NOT YET AUDITED | NOT YET AUDITED | WL | NOT YET AUDITED |
-| MA-25-0124 | 4741 | Prozatímní oddělené Viewer/Admin News Importance Score + editor priority/pin/hide. | NOT YET AUDITED | NOT YET AUDITED | WL | NOT YET AUDITED |
+| MA-25-0121 | 4739 | Viewer zpráva presentation source-linked, edit nezmění world fact/match/rank/state. | PARTIAL | PARTIAL | R25NEWS WL | NOT YET AUDITED |
+| MA-25-0122 | 4739 | Private Admin digest může technické tasks/locks/validity. | PARTIAL | PARTIAL | R25NEWS WL | NOT YET AUDITED |
+| MA-25-0123 | 4739 | Soukromá technická data nesmí přes news do public MSA bez public source. | PARTIAL | PARTIAL | R25NEWS WL | NOT YET AUDITED |
+| MA-25-0124 | 4741 | Prozatímní oddělené Viewer/Admin News Importance Score + editor priority/pin/hide. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NEWS WL | NOT YET AUDITED |
 | MA-25-0125 | 4743 | Taxonomie, publicity, trigger catalog, grouping, thresholds, badges, text templates & storage otvorené. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
 | MA-25-0126 | 4749 | Followed player ordinary milestones alerts; career facts všem. | PARTIAL | PARTIAL | FOL,§21 | NOT YET AUDITED |
 | MA-25-0127 | 4749 | Mute/unfollow/reading nemaže historická fakta. | IMPLEMENTED | IMPLEMENTED | FOL | NOT YET AUDITED |
 | MA-25-0128 | 4749 | Milestones existující watchlist, ne druhý souběžný watchlist. | PARTIAL | PARTIAL | FOL | NOT YET AUDITED |
 | MA-25-0129 | 4749 | Following/notifications nemění sporting decisions ani nezastaví simulaci. | IMPLEMENTED | IMPLEMENTED | FOL | NOT YET AUDITED |
-| MA-25-0130 | 4751 | Country follow společné úspěchy země. | NOT YET AUDITED | NOT YET AUDITED | FOL | NOT YET AUDITED |
+| MA-25-0130 | 4751 | Country follow společné úspěchy země. | NOT IMPLEMENTED | NOT IMPLEMENTED | R25NEWS FOL | NOT YET AUDITED |
 | MA-25-0131 | 4751 | Country follow významné úspěchy domácí špičky a exceptional others. | PARTIAL | PARTIAL | FOL | NOT YET AUDITED |
 | MA-25-0132 | 4751 | Ne každý osobní milestone každého reprezentanta. | IMPLEMENTED | IMPLEMENTED | FOL | NOT YET AUDITED |
 | MA-25-0133 | 4751 | Domácí špičku vybírá dynamicky z vývoje, ne pevný ruční seznam. | IMPLEMENTED | IMPLEMENTED | FOL | NOT YET AUDITED |
@@ -204,3 +204,18 @@ First make career facts canonical and as-of safe; derive Notification and eventu
 | MA-25-0146 | D09 | Skrytí attention source issue neřeší; dependency operation stop, konkrétní oprava. | PARTIAL | IMPLEMENTED | D09 | NOT YET AUDITED |
 | MA-25-0147 | D09 | Doporučený společný incomplete marker, direct repair, dedup/auto resolve. | PARTIAL | PARTIAL | D09 | NOT YET AUDITED |
 | MA-25-0148 | D09 | Přesné reminder interval/snooze/escalation threshold otevřené. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
+
+
+## Residual §25 · osobní Admin utility, fyzické úložiště, notice scope
+
+**R25DRAW:** [B/C frozen replacement preview and commit](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_tournament_draw_authority.py#L192-L245) allows only typed target/source CAS with no required free text; separate withdrawal reasons are sporting decisions. P 0008 optional-note contract for general confirmed draw edit not implemented; narrow repair does not require note, no general editable note field. [SavedTourEditionPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedTourEditionPage.tsx#L39-L95) reads chosen Saved edition result/draw, default Main phase; [revision-history read](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_tournament_draw_authority.py#L173-L189) separately available. P 0010 current effective draw in selected Saved snapshot, no generic Admin arbitrary edits or comprehensive selectable history; never substitute later live draw for historical view (§15 R15EDIT).
+
+**R25SIZE:** [B storage_health](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/infrastructure/db/storage_health.py#L67-L137) actual file/page/free-list statistics from read-only connection, one shared SQLite file, no per-Run or branch attributable physical total in B Admin (N 0038/39; C prior P stays due native per-career storage and diagnostic). [C graph walker](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/l5_storage_health_graph.py#L213-L235) authenticates branch lineage, counts physical reachable revisions through shared cache; [L5Store](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/l5store.py#L249-L257) digest PK/INSERT OR IGNORE. N 0041–43 for per-branch unique/shared allocated bytes and reclaimable branch deletion estimate; no safe archive/deletion lifecycle §7, count != footprint, compressed body sum != SQLite file space. P 0044 physical global count and shared dedup actual, no complete per-branch aggregate preventing double count. Proposal: reachability ownership sets, disjoint exclusively reachable/shared/orphan body bytes; report DB/WAL/freelist/backup reserve separately and estimate reclaimable after explicit safe prune/vacuum. Never count branch totals as physical space or promise free bytes based only on logical blob size. No new compaction probe (#2298 prior evidence) or data removal.
+
+**R25NOTE:** fresh scoped search B/C src/web for personal/admin note model, object scope and resolved/edit history returned no dedicated user-level storage or CRUD; ordinary Country configuration notes, audit operator/reason and UI warning strings not such objects. N 0068–81 all: no personal note system (including Run-global, fork snapshot, typed season/week/player/tournament/match anchors, explicit diagnostic AI opt-in, private visibility/state/filter/history). Do not count as proved isolation simply because no note exists. M4673 explicitly pre-alpha v81 *simple notes and explicit AI diagnostic inclusion*, §27.23; advanced notes separately deferred M6425. Reconcile §27 and ask PO if simple low-priority feature staged, no new rule or sports AI input. Following state/preferences (§25.6) not notes. 
+
+**R25BULK:** existing [§13 R13P/B](chapter_13.md) actual create-only batch of multiple planned events with review and stale protection (T13-4 validation caveat) and template copy_missing_only, not common validated multi-Edition field edit; P 0084. Actual [Initial-world bulk preview](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/components/generatedBulkPreview.ts) existing B/C field lock preview not clone a player identity. Stock Package template CRUD, manual creation prep, new event/Series from template, not select actual player/Edition and duplicate all allowed config with independent new identity, preview omitted/required data and preserve no historical match facts. Search duplicate.player/tournament in sources mainly rejects duplicate IDs, no explicit cloning workflow; N 0090–93. Absence of cloning operation not evidence it copies history. See §9/10/13.
+
+**R25NEWS:** [B storage health reasons](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/infrastructure/db/storage_health.py#L32-L64) critical per reason and separate readiness, no integrated individual-critical notification guarantee → P 0110 (C P earlier D09). Both stock [AppShellHeader](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/AppShellHeader.tsx#L25-L43) has tasks monitor/link, no global bell (N 0117); FollowAlertsPage separate scoped route. P 0121/22/23 selected source-linked immutable read-model facts separate from task/validation state, no actual editable news layer, private combined digest and public source redaction contract not complete. Do not claim disclosure in absent feature. N 0124 no separate News Importance Score/editor control implementation (provisional direction). Both pins [calendar_tour_notifications L65–110](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_tour_notifications.py#L65-L110) iterate player milestones for follows, country expands player IDs then domestic leader/exception logic; not common aggregate country wins or Team event. N 0130, not absence of country follow itself. §21 T21-1 upstream facts caveat retained. Team event future outside PA.
+
+**Physical M locator reconciliation**: 4588 header→0007–12; 4614 risk example header and 4616–21 → 0022–28, §7.4 history/regen, §9 generation, §24 import, §13 Calendar, §7.2 Viewer pointer (no new ID for examples); 4663 empty valid Working vs no runnable simulation→0057/58, MA-03 §3.3/§3.1 minimal Run and readiness, §1 T1; 4673 v81 scope→0068 and §27.23/§31 (simple notes distinct); 4677 Run note anchor→0069/79; 4705/06/08 table structure and audit layer→0001/2, 4716 source categories intro→0107–08; 4725/26 table intro→0111–14; 4733 non-color state/explanation→0115–16 (M4734 adjacent). No new duplicate IDs. All 139 recorded effective IDs assessed both, physical locators reconciled, semantic denominator not closed. V unchanged. 

@@ -1,6 +1,6 @@
 # Rejstřík Masteru v90
 
-[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [§6 (rozpracováno)](chapter_06.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
+[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [§6 (rozpracováno)](chapter_06.md) · [§13 (rozpracováno)](chapter_13.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
 
 [M · celý Master](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md) má 7 324 řádků. Zachyceno 411/411 nadpisů (100 %), z toho pět v úvodu, 36 názvů kapitol a 370 podřízených nadpisů. Rozpad podle Markdownu je 37 H1, 318 H2 a 56 H3. Formální číslování ponecháváme i tam, kde se liší od úrovně značky. Obsah mezi dvěma nadpisy patří předchozímu, včetně tabulek, poznámek a výjimek. Konec bloku je řádek před dalším nadpisem stejné nebo vyšší úrovně. U §31 byla zachycena označení PAQ-001 až PAQ-157, v §35 IMP-001 až IMP-021. Tyto odkazy nejsou samostatným počtem požadavků. Přehled zachovává i nečíslované oddíly.
 
@@ -23,7 +23,7 @@
 | [10 · Hráčský profil a identita](chapter_10.md) | 1704–1840 | 5 | 273 | 240 | 174/240 (72,5 %) | 174/240 (72,5 %) | 6/240 (2,5 %) | 6/240 (2,5 %) |
 | [11 · Schopnosti, potenciál, vývoj a hráčská AI](chapter_11.md) | 1841–2135 | 7 | 919 | 784 | 623/784 (79,5 %) | 623/784 (79,5 %) | 64/784 (8,2 %) | 64/784 (8,2 %) |
 | 12 · Věk, stárnutí a retirement | 2136–2193 | 6 | 0 | ? | — | — | — | — |
-| 13 · Turnaje, identity a kalendář | 2194–2552 | 15 | 0 | ? | — | — | — | — |
+| [13 · Turnaje, identity a kalendář (částečně)](chapter_13.md) | 2194–2552 | 15 | 251* | ? | 125* | 144* | — | — |
 | 14 · Turnajové kategorie a sezonní pravidla | 2553–2656 | 8 | 0 | ? | — | — | — | — |
 | 15 · Přihlášky, kvalifikace a losy | 2657–3134 | 20 | 0 | ? | — | — | — | — |
 | 16 · Formát a výsledek zápasu | 3135–3279 | 10 | 0 | ? | — | — | — | — |
@@ -51,6 +51,8 @@
 \* §4: 368 ID, 344 účinných, 216/216 B/C posouzených v rozpracovaném vzorku. Součty osmi kompletně inventarizovaných kapitol neměníme. Další volné ID MA-04-0369.
 
 \* §6: 266 ID, 257 účinných, 200 B / 201 C posouzených v rozpracovaném vzorku, 20/20 ověřených včetně převzatých výpočtů §3. Nepřičítat duplicitní pravidla do celku. Další volné ID MA-06-0267.
+
+\* §13: 251 ID, 240 účinných (včetně stále rozhodnutých budoucích kontraktů mimo PA), 125 B / 144 C posouzených v rozpracovaném vzorku. Další volné ID MA-13-0252.
 
 ## První kapitola
 
@@ -118,6 +120,11 @@ Podrobné důkazy a omezení jsou v [§1](chapter_01.md), [§2](chapter_02.md), 
 - P1 · FIND-06-001 · Earth label 2000 import projde, Entry Timing jej odmítne (B/C reprodukováno).
 - P1 · FIND-06-002 · B importuje neodpovídající datum; C explicitně opraví event, calendar projekce však stále nese source W/O (B/C reprodukováno).
 - P1 · FIND-06-003 · W62+ má explicitní modelové hranice navzdory širšímu plánovacímu clocku (statické omezení, ne prohra sportovní simulace).
+
+### Nové nálezy §13
+
+- P1 · FIND-13-001 · Obecný Viewer kalendář ukáže Saved interní plán před announcementem, i Ranked bez bodové tabulky (B/C reprodukováno). Nativní C projekce má samostatnou notice kontrolu.
+- P1 · FIND-13-002 · C FAX S2 fixture má částečnou Series/Plan identity; není obecná materializace ani číslování actual-first-rally.
 
 ## Úplná osnova M
 

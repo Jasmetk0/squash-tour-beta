@@ -9,6 +9,7 @@ on:
       - 'src/beta_engine/experiment_gen2/canonical_writer.cpp'
       - 'src/beta_engine/experiment_gen2/canonical_fields.hpp'
       - 'src/beta_engine/experiment_gen2/canonical_models.hpp'
+      - 'src/beta_engine/experiment_gen2/compact_values.hpp'
       - 'src/beta_engine/experiment_gen2/model_encoding.py'
       - 'src/beta_engine/experiment_gen2/native_encoding.py'
       - 'src/beta_engine/experiment_gen2/native_target.py'

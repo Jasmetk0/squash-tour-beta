@@ -11,7 +11,8 @@ Two changes, both below the level of any value:
 * Equal deep-immutable values of ONE event become one object: floats by their
   bit pattern, exact strings, tuples, and frozen models of the same class with
   the same field name set, no private and no extra content. Dicts, lists and
-  models that can change are never merged and their items never replaced.
+  models that can change are never merged. Only an equal immutable value
+  below them can be replaced by the one object that stands for it.
 * A model keeps the same names, order and values in a dictionary over the key
   table CPython shares between instances of one class, where that is smaller.
 
@@ -37,9 +38,10 @@ from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 FLAG = "SQUASH_GEN2_COMPACT_HISTORY"
 _SLOTS = tuple(BaseModel.__dict__[name] for name in (
     "__pydantic_fields_set__", "__pydantic_extra__", "__pydantic_private__"))
-
-
 _WARM_INSTANCES = 40
+# One description per model class for the whole process. A runtime freezes its
+# objects out of cyclic collection, so new shapes per reload would never go away.
+_CLASSES = {}
 
 
 def _describe(model):
@@ -55,7 +57,9 @@ def _describe(model):
         settled = shape()
         for name in model.model_fields:
             object.__setattr__(settled, name, None)
-    return bool(model.model_config.get("frozen")), shape
+    # Neither the merge nor ``verify`` compares values in additional slots.
+    slots = any(vars(base).get("__slots__") for base in model.__mro__ if base is not BaseModel)
+    return bool(model.model_config.get("frozen")) and not slots, shape
 
 
 def _content(root):
@@ -95,7 +99,6 @@ class CompactHistory:
         self.merged = self.compacted = 0
         self._compact = compact
         self._field_sets = field_sets
-        self._classes = {}  # class -> its description
 
     def require_unchanged(self):
         self._field_sets.require_unchanged()
@@ -105,7 +108,7 @@ class CompactHistory:
         before = _content(root) if self.verify else None
         self._field_sets.share(root)
         with paused_cyclic_gc():
-            merged, compacted = self._compact(root, self._classes, _describe, BaseModel, *_SLOTS)
+            merged, compacted = self._compact(root, _CLASSES, _describe, BaseModel, *_SLOTS)
         self.merged += merged
         self.compacted += compacted
         if before is not None and _content(root) != before:
@@ -120,7 +123,9 @@ def configured_history(current=None):
         return shared_field_sets.configured_field_sets(
             current if isinstance(current, shared_field_sets.FieldSets) else None)
     verify = mode == "verify"
-    if isinstance(current, CompactHistory) and current.verify == verify:
+    verify_names = verify or os.environ.get(shared_field_sets.FLAG) == "verify"
+    if (isinstance(current, CompactHistory)
+            and (current.verify, current._field_sets.verify) == (verify, verify_names)):
         return current
     try:
         from beta_engine.experiment_gen2 import _g2_canonical
@@ -130,4 +135,4 @@ def configured_history(current=None):
         if verify:
             raise RuntimeError("Requested verification requires the compiled extension") from error
         return shared_field_sets.configured_field_sets()
-    return CompactHistory(compact, shared_field_sets.FieldSets(share, verify=verify), verify=verify)
+    return CompactHistory(compact, shared_field_sets.FieldSets(share, verify=verify_names), verify=verify)

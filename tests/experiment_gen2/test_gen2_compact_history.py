@@ -283,3 +283,34 @@ def test_changed_shared_name_set_still_fails_closed(history):
     leaf.__pydantic_fields_set__.add("y")
     with pytest.raises(G2IntegrityError, match="was changed"):
         history.share(Point(x=2.5))
+
+
+def test_verified_name_sets_stay_verified_under_compaction(monkeypatch):
+    monkeypatch.setenv(compacting.FLAG, "1")
+    monkeypatch.setenv(shared_field_sets.FLAG, "1")
+    plain = compacting.configured_history()
+    assert not plain._field_sets.verify
+    monkeypatch.setenv(shared_field_sets.FLAG, "verify")
+    current = compacting.configured_history(plain)
+    assert current is not plain and current._field_sets.verify and not current.verify
+    assert compacting.configured_history(current) is current
+
+
+def test_values_in_additional_slots_prevent_a_merge(history):
+    class Tagged(BaseModel):
+        model_config = ConfigDict(frozen=True)
+        __slots__ = ("tag",)
+        x: float
+
+    rows = Tagged(x=1.0), Tagged(x=1.0)
+    for row, tag in zip(rows, "ab", strict=True):
+        object.__setattr__(row, "tag", tag)
+    assert [row.tag for row in history.share([*rows])] == ["a", "b"]
+
+
+def test_reloaded_runtimes_reuse_the_class_descriptions(monkeypatch):
+    monkeypatch.setenv(compacting.FLAG, "1")
+    compacting.configured_history().share(Point(x=1.5))
+    known = compacting._CLASSES[Point]
+    compacting.configured_history().share(Point(x=2.5))
+    assert compacting._CLASSES[Point] is known

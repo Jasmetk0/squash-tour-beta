@@ -203,21 +203,10 @@ def fixture_clock():
     return RunCalendar.earth_default(start_year=2090, season_count=1)
 
 
-def build_test_input(event_id, projection):
-    """Exercise existing ranking/field/WC/commit builders, with fixture players."""
-    cap = projection.initial_entry_capacity
-    assert cap is not None
-    # Include two eligible waiting-list players; WC nominations excluded from
-    # ordinary applications so the Q cut stays exact without inventing backfill.
-    ordinary = tuple(
-        f"synthetic-P{i:04d}"
-        for i in range(cap.direct_main_slots + cap.qualification_draw_size + 2)
-    )
-    wc = tuple(f"synthetic-W{i:04d}" for i in range(cap.wild_card_slots))
+def build_fixture_ranking(event_id, ids):
     # Synthetic prior award inputs, not simulated or published results.
     # Use the calendar-scoped v2 ranking authority rather than legacy RankingWeek.
     clock = fixture_clock()
-    ids = ordinary + wc
     completed = CalendarRankingWeek(season_index=0, week=1)
     published = CalendarRankingWeek(season_index=0, week=2)
     target = CalendarRankingWeek(season_index=0, week=3)
@@ -246,6 +235,21 @@ def build_test_input(event_id, projection):
         ranking_week=RunWeekPosition(calendar=clock, season_index=0, week=3),
         ranking_snapshot=snapshot, adopted_by_command_id="synthetic-ranking",
     )
+    return authority
+
+
+def build_test_input(event_id, projection):
+    """Exercise existing ranking/field/WC/commit builders, with fixture players."""
+    cap = projection.initial_entry_capacity
+    assert cap is not None
+    # Include two eligible waiting-list players; WC nominations excluded from
+    # ordinary applications so the Q cut stays exact without inventing backfill.
+    ordinary = tuple(
+        f"synthetic-P{i:04d}"
+        for i in range(cap.direct_main_slots + cap.qualification_draw_size + 2)
+    )
+    wc = tuple(f"synthetic-W{i:04d}" for i in range(cap.wild_card_slots))
+    authority = build_fixture_ranking(event_id, ordinary + wc)
     applications = tuple(
         TournamentEntryApplication(
             application_id=f"synthetic-app-{player}", run_id="run", branch_id="branch",
@@ -283,33 +287,16 @@ def build_test_input(event_id, projection):
 
 
 
-@pytest.mark.parametrize(
-    "row", (VECTORS[0], VECTORS[3], VECTORS[-4], VECTORS[-3], VECTORS[-1]),
-    ids=["ordinary", "padded", "large-multi-section", "early-three-round", "no-q"],
-)
-def test_projected_capacity_enters_real_draw_and_w52_plan(row):
-    template = make_template(row)
-    projection = project(template)
-    event = projection.edition.edition_id
-    _, _, _, q, spots, _, _, _, main, q_physical, expected_plans, expected_byes = row
-    committed = build_test_input(event, projection)
-    before = committed.model_dump_json()
-    draw = TournamentDrawAuthorityBuilder.build(
-        draw_input=committed, command_id="synthetic-draw",
-    )
-    assert draw == TournamentDrawAuthorityBuilder.build(
-        draw_input=committed, command_id="synthetic-draw",
-    )
-    assert committed.model_dump_json() == before
-    assert draw.main.bracket_size == main
-    assert len(draw.qualification_brackets) == spots
-    assert all(b.bracket_size == q_physical for b in draw.qualification_brackets)
+def assert_q_field(draw, committed, q):
     q_players = [
         slot.player_id for b in draw.qualification_brackets for slot in b.slots
         if slot.entrant_kind == "player"
     ]
     assert len(q_players) == len(set(q_players)) == q
     assert set(q_players) == set(committed.qualification_player_ids)
+
+
+def assert_seed_slot_parity(draw, committed, template, projection):
     seed_plan = project_full_field_qualification_seed_plan(
         template=template, edition=projection.edition,
         ranked_qualification_player_ids=committed.qualification_player_ids,
@@ -325,6 +312,10 @@ def test_projected_capacity_enters_real_draw_and_w52_plan(row):
         for p in seed_plan.placements
     }
     assert seed_plan.sporting_execution_ready is False
+
+
+def assert_schedule_plan(draw, row):
+    _, _, _, _, spots, _, _, _, main, q_physical, expected_plans, expected_byes = row
     topology = project_canonical_draw_nodes(draw=draw)
     assert len(topology.plans) == expected_plans
     assert len(topology.bye_match_ids) == expected_byes
@@ -353,6 +344,32 @@ def test_projected_capacity_enters_real_draw_and_w52_plan(row):
     assert set(planned["bye_match_ids"]) == set(topology.bye_match_ids)
 
 
+@pytest.mark.parametrize(
+    "row", (VECTORS[0], VECTORS[3], VECTORS[-4], VECTORS[-3], VECTORS[-1]),
+    ids=["ordinary", "padded", "large-multi-section", "early-three-round", "no-q"],
+)
+def test_projected_capacity_enters_real_draw_and_w52_plan(row):
+    template = make_template(row)
+    projection = project(template)
+    event = projection.edition.edition_id
+    _, _, _, q, spots, _, _, _, main, q_physical, _, _ = row
+    committed = build_test_input(event, projection)
+    before = committed.model_dump_json()
+    draw = TournamentDrawAuthorityBuilder.build(
+        draw_input=committed, command_id="synthetic-draw",
+    )
+    assert draw == TournamentDrawAuthorityBuilder.build(
+        draw_input=committed, command_id="synthetic-draw",
+    )
+    assert committed.model_dump_json() == before
+    assert draw.main.bracket_size == main
+    assert len(draw.qualification_brackets) == spots
+    assert all(b.bracket_size == q_physical for b in draw.qualification_brackets)
+    assert_q_field(draw, committed, q)
+    assert_seed_slot_parity(draw, committed, template, projection)
+    assert_schedule_plan(draw, row)
+
+
 
 def make_seed_plan(template, *, players=None, seed=1729, edition=None):
     if players is None:
@@ -361,6 +378,18 @@ def make_seed_plan(template, *, players=None, seed=1729, edition=None):
         template=template, edition=edition or edition_ref(template),
         ranked_qualification_player_ids=players, draw_seed=seed,
     )
+
+
+def assert_complete_seed_layers(plan, template, count):
+    spots = len(template.qualification_sections)
+    for i in range(1, spots + 1):
+        section = [p for p in plan.placements if p.section_ordinal == i]
+        assert len(section) == count // spots
+        assert section[0].seed_number == i
+        assert section[0].slot_index == 1
+        assert section[1].slot_index == template.qualification_sections[0]
+        for j, p in enumerate(section):
+            assert j * spots < p.seed_number <= (j + 1) * spots
 
 
 @pytest.mark.parametrize(
@@ -380,15 +409,7 @@ def test_explicit_seed_count_preview_uses_shared_layer_and_slot_rules(row, count
         f"synthetic-Q{i:04d}" for i in range(count)
     }
     assert len({(p.section_ordinal, p.slot_index) for p in plan.placements}) == count
-    spots = len(template.qualification_sections)
-    for i in range(1, spots + 1):
-        section = [p for p in plan.placements if p.section_ordinal == i]
-        assert len(section) == count // spots
-        assert section[0].seed_number == i
-        assert section[0].slot_index == 1
-        assert section[1].slot_index == template.qualification_sections[0]
-        for j, p in enumerate(section):
-            assert j * spots < p.seed_number <= (j + 1) * spots
+    assert_complete_seed_layers(plan, template, count)
     assert len({make_seed_plan(template, seed=s).fingerprint for s in range(5)}) == 5
     assert plan.sporting_execution_ready is False
     # A read-only count/placement plan must never bypass the Draw Input gate.

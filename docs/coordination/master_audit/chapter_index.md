@@ -1,6 +1,6 @@
 # Rejstřík Masteru v90
 
-[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [§6 (rozpracováno)](chapter_06.md) · [§13 (rozpracováno)](chapter_13.md) · [§14 (rozpracováno)](chapter_14.md) · [§15 (rozpracováno)](chapter_15.md) · [§16 (rozpracováno)](chapter_16.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
+[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [§6 (rozpracováno)](chapter_06.md) · [§13 (rozpracováno)](chapter_13.md) · [§14 (rozpracováno)](chapter_14.md) · [§15 (rozpracováno)](chapter_15.md) · [§16 (rozpracováno)](chapter_16.md) · [§17 (rozpracováno)](chapter_17.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
 
 [M · celý Master](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md) má 7 324 řádků. Zachyceno 411/411 nadpisů (100 %), z toho pět v úvodu, 36 názvů kapitol a 370 podřízených nadpisů. Rozpad podle Markdownu je 37 H1, 318 H2 a 56 H3. Formální číslování ponecháváme i tam, kde se liší od úrovně značky. Obsah mezi dvěma nadpisy patří předchozímu, včetně tabulek, poznámek a výjimek. Konec bloku je řádek před dalším nadpisem stejné nebo vyšší úrovně. U §31 byla zachycena označení PAQ-001 až PAQ-157, v §35 IMP-001 až IMP-021. Tyto odkazy nejsou samostatným počtem požadavků. Přehled zachovává i nečíslované oddíly.
 
@@ -27,7 +27,7 @@
 | [14 · Turnajové kategorie a sezonní pravidla (částečně)](chapter_14.md) | 2553–2656 | 8 | 77* | ? | 29* | 29* | — | — |
 | [15 · Přihlášky, kvalifikace a losy (částečně)](chapter_15.md) | 2657–3134 | 20 | 336* | ? | 234* | 254* | — | — |
 | [16 · Formát a výsledek zápasu (částečně)](chapter_16.md) | 3135–3279 | 10 | 130* | ? | 113* | 113* | — | — |
-| 17 · Simulační model a rozsahy simulace | 3280–3631 | 16 | 0 | ? | — | — | — | — |
+| [17 · Simulační model a rozsahy simulace (částečně)](chapter_17.md) | 3280–3631 | 16 | 163* | ? | 103* | 103* | — | — | — |
 | 18 · Rankingy | 3632–3877 | 13 | 0 | ? | — | — | — | — |
 | 19 · Prize money a finance | 3878–3952 | 3 | 0 | ? | — | — | — | — |
 | 20 · Disciplína a doping | 3953–3982 | 3 | 0 | ? | — | — | — | — |
@@ -57,6 +57,8 @@
 \* §14: 77 ID, 70 účinných, 29/29 B/C posouzených. Další volné ID MA-14-0078. §15.1–15.15: 336 ID, 318 účinných, 234 B / 254 C posouzených. Další volné ID MA-15-0337. Výřezy, nikoli celý denominator.
 
 \* §16: 130 ID, 126 účinných, 113 B / 113 C posouzených. Další volné ID MA-16-0131.
+
+\* §17.1–17.6.2: 163 ID, 151 účinných, 103 B / 103 C posouzených. Další volné ID MA-17-0164.
 
 ## První kapitola
 

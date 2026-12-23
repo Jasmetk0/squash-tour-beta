@@ -85,7 +85,7 @@ Jeden diskriminovaný immutable match lifecycle (not-started / started / suspend
 | MA-16-0008 | 3143 | Nedědit podčásti odděleně | IMPLEMENTED | IMPLEMENTED | FM T16-2 | Ø |
 | MA-16-0009 | 3143 | Admin efektivní formát a přesný zdroj | PARTIAL | PARTIAL | FM UI | Ø |
 | MA-16-0010 | 3145 | Materializace přesného formátu a provenance do konkrétního zápasu | PARTIAL | PARTIAL | IN NAT | Ø |
-| MA-16-0011 | 3145 | Explicitní oprava před první rally, důvod a Audit Log | NOT YET AUDITED | NOT YET AUDITED | LV UI | Ø |
+| MA-16-0011 | 3145 | Explicitní oprava před první rally, důvod a Audit Log | NOT IMPLEMENTED | NOT IMPLEMENTED | R16FMT | Ø |
 | MA-16-0012 | 3145 | Od první rally format locked | PARTIAL | PARTIAL | LV IN | Ø |
 | MA-16-0013 | 3145 | Pozdější edit rodiče nepřepisuje rozehraný ani historický zápas | PARTIAL | PARTIAL | FM IN NAT T16-1 | Ø |
 | MA-16-0014 | 3145 | Historická varianta vyžaduje branch/regeneraci | PARTIAL | PARTIAL | §7 LV | Ø |
@@ -108,7 +108,7 @@ Jeden diskriminovaný immutable match lifecycle (not-started / started / suspend
 | MA-16-0031 | 3187 | Prize podle finishing stage i přes W/O | PARTIAL | PARTIAL | §19 PA | Ø |
 | MA-16-0032 | 3193 | Zahájené DQ = oficiální výhra/prohra, H2H a bilance | NOT IMPLEMENTED | NOT IMPLEMENTED | NC | Ø |
 | MA-16-0033 | 3195 | DQ stage/standard body/prize před disciplinárním forfeitem | NOT IMPLEMENTED | NOT IMPLEMENTED | NC §20 | Ø |
-| MA-16-0034 | 3195 | Může odebrat body/prize oddělenou policy | NOT YET AUDITED | NOT YET AUDITED | §20 | Ø |
+| MA-16-0034 | 3195 | Může odebrat body/prize oddělenou policy | NOT IMPLEMENTED | NOT IMPLEMENTED | R16DQ §20 | Ø |
 | MA-16-0035 | 3195 | Detail sazeb forfeitu otevřený | UNDECIDED | UNDECIDED | M | Ø |
 | MA-16-0036 | 3197 | DQ před startem = W/O postup, bez výhry/prohry/H2H | NOT IMPLEMENTED | NOT IMPLEMENTED | NC | Ø |
 | MA-16-0037 | 3197 | DQ před startem nula ranking z celé edice | NOT IMPLEMENTED | NOT IMPLEMENTED | NC §18 | Ø |
@@ -119,19 +119,19 @@ Jeden diskriminovaný immutable match lifecycle (not-started / started / suspend
 | MA-16-0042 | 3204 | ABN uchová skutečný elapsed time/rally log | NOT IMPLEMENTED | NOT IMPLEMENTED | NC | Ø |
 | MA-16-0043 | 3204 | ABN uchová fyzické následky | NOT IMPLEMENTED | NOT IMPLEMENTED | NC | Ø |
 | MA-16-0044 | 3205 | Dočasný Suspended, ABN až formální rozhodnutí nekračovat | NOT IMPLEMENTED | NOT IMPLEMENTED | NC | Ø |
-| MA-16-0045 | 3206 | Budoucí nezahájený zápas zrušené části není ABN nebo H2H | NOT YET AUDITED | NOT YET AUDITED | §13 NC | Ø |
+| MA-16-0045 | 3206 | Budoucí nezahájený zápas zrušené části není ABN nebo H2H | PARTIAL | PARTIAL | R16NC §13 §21 | Ø |
 | MA-16-0046 | 3208 | Při obnově suspended health neschopnost = RET | NOT IMPLEMENTED | NOT IMPLEMENTED | NC | Ø |
 | MA-16-0047 | 3208 | Neodůvodněné odmítnutí/no-show při obnově = Default, ne ABN | NOT IMPLEMENTED | NOT IMPLEMENTED | NC | Ø |
 | MA-16-0048 | 3212 | Povinná reason category pro RET | NOT IMPLEMENTED | NOT IMPLEMENTED | MR | Ø |
 | MA-16-0049 | 3212 | Povinná reason category pro W/O | PARTIAL | PARTIAL | WO | Ø |
 | MA-16-0050 | 3212 | Povinná reason category pro DQ a ABN | NOT IMPLEMENTED | NOT IMPLEMENTED | NC | Ø |
-| MA-16-0051 | 3212 | Volitelná detailní poznámka nenormálního výsledku | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-16-0052 | 3214–3216 | RET Admin kontextové kódy injury/illness/unfit/other | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-16-0053 | 3217 | W/O Admin kódy injury/illness/personal/travel-visa/no-show/unfit/other | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-16-0051 | 3212 | Volitelná detailní poznámka nenormálního výsledku | PARTIAL | PARTIAL | R16REASON | Ø |
+| MA-16-0052 | 3214–3216 | RET Admin kontextové kódy injury/illness/unfit/other | NOT IMPLEMENTED | NOT IMPLEMENTED | R16REASON | Ø |
+| MA-16-0053 | 3217 | W/O Admin kódy injury/illness/personal/travel-visa/no-show/unfit/other | PARTIAL | PARTIAL | R16REASON | Ø |
 | MA-16-0054 | 3218 | DQ Admin kódy conduct/rules/manipulation/other | NOT IMPLEMENTED | NOT IMPLEMENTED | NC | Ø |
 | MA-16-0055 | 3219 | ABN Admin kódy technical/court-venue/safety/force majeure/other | NOT IMPLEMENTED | NOT IMPLEMENTED | NC | Ø |
-| MA-16-0056 | 3221 | Pevné kódy, jiné s vlastním textem | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-16-0057 | 3223 | Viewer default zobrazí důvod a Admin interní poznámku | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-16-0056 | 3221 | Pevné kódy, jiné s vlastním textem | PARTIAL | PARTIAL | R16REASON | Ø |
+| MA-16-0057 | 3223 | Viewer default zobrazí důvod a Admin interní poznámku | PARTIAL | PARTIAL | R16REASON | Ø |
 | MA-16-0058 | 3225 | Automatický RET/W/O | PARTIAL | PARTIAL | MR WO | Ø |
 | MA-16-0059 | 3225 | Ruční RET/W/O | PARTIAL | PARTIAL | WO LV | Ø |
 | MA-16-0060 | 3225 | Automatické DQ/ABN vzácně, pravděpodobnosti nastavitelné | NOT IMPLEMENTED | NOT IMPLEMENTED | NC | Ø |
@@ -139,11 +139,11 @@ Jeden diskriminovaný immutable match lifecycle (not-started / started / suspend
 | MA-16-0062 | 3227 | Přesné probabilities, vazby na health/conduct, sazby a Default/DQ otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-16-0063 | 3231 | Přesné skóre jednotlivých setů | IMPLEMENTED | IMPLEMENTED | MR T1 | Ø |
 | MA-16-0064 | 3233 | Každý skutečně zahájený zápas celkovou dobu trvání v sekundách | PARTIAL | PARTIAL | TL T1 | Ø |
-| MA-16-0065 | 3233 | Viewer a Admin čitelně minuty/hodiny | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-16-0065 | 3233 | Viewer a Admin čitelně minuty/hodiny | PARTIAL | PARTIAL | R16TIME | Ø |
 | MA-16-0066 | 3235 | W/O duration null, nevzniká odehraný zápas | PARTIAL | PARTIAL | WO TL | Ø |
 | MA-16-0067 | 3235 | RET skutečně odehraný čas do ukončení | PARTIAL | PARTIAL | MR TL T16-1 | Ø |
 | MA-16-0068 | 3235 | DQ nebo ABN po zahájení pouze skutečný čas | NOT IMPLEMENTED | NOT IMPLEMENTED | NC | Ø |
-| MA-16-0069 | 3235 | Technický týmový W/O stejně bez individuální doby | NOT YET AUDITED | NOT YET AUDITED | §26 | Ø |
+| MA-16-0069 | 3235 | Technický týmový W/O stejně bez individuální doby | NOT IMPLEMENTED | NOT IMPLEMENTED | R16TEAM §26 | Ø |
 | MA-16-0070 | 3237 | Před rally immutable input snapshot | PARTIAL | PARTIAL | IN NAT | Ø |
 | MA-16-0071 | 3237 | Oba hráči a autoritativní vstupní stavy | PARTIAL | PARTIAL | IN NAT §11 | Ø |
 | MA-16-0072 | 3237 | Effective format snapshot včetně původu | PARTIAL | PARTIAL | IN FM NAT | Ø |
@@ -183,7 +183,7 @@ Jeden diskriminovaný immutable match lifecycle (not-started / started / suspend
 | MA-16-0106 | 3260 | GOOD_RETURN_UNANSWERED může clean winner | IMPLEMENTED | IMPLEMENTED | RR | Ø |
 | MA-16-0107 | 3260 | No Let/Yes Let/Stroke jsou resolution | IMPLEMENTED | IMPLEMENTED | RR | Ø |
 | MA-16-0108 | 3262 | Jeden trigger a více side incidents | PARTIAL | PARTIAL | RL | Ø |
-| MA-16-0109 | 3262 | Pozdní zranění neruší vzniklý sportovní výsledek | NOT YET AUDITED | NOT YET AUDITED | RR §17 | Ø |
+| MA-16-0109 | 3262 | Pozdní zranění neruší vzniklý sportovní výsledek | NOT IMPLEMENTED | NOT IMPLEMENTED | R16HEALTH §11 §17 | Ø |
 | MA-16-0110 | 3262 | Následný conduct může přidat změnu skóre | PARTIAL | PARTIAL | RL RR | Ø |
 | MA-16-0111 | 3262 | Score mutations seřazené, běžná jedna, replay žádná | IMPLEMENTED | IMPLEMENTED | RL | Ø |
 | MA-16-0112 | 3264 | Rally délka, odhad úderů | IMPLEMENTED | IMPLEMENTED | RL CT | Ø |
@@ -206,8 +206,22 @@ Jeden diskriminovaný immutable match lifecycle (not-started / started / suspend
 | MA-16-0129 | 3276 | Readiness model, individualita a taktické zrychlení/zpomalení | PARTIAL | PARTIAL | TL | Ø |
 | MA-16-0130 | 3276 | Zákaz double count oddělený od otevřené kalibrace | IMPLEMENTED | IMPLEMENTED | TL | Ø |
 
-Dílčí vzorek 130 ID, 126 účinných, 115 B / 115 C posouzených. Body M3185 a M3189 již evidovány v §15 (M2951/M3099–3111), bez nového ID. Další volné ID MA-16-0131. Rozdělit kombinované řádky, ověřit běžný Admin/Viewer/nativní live recovery a výjimky, navázat §17/18/19.
+Dílčí vzorek 130 ID, 126 účinných, 126 B / 126 C posouzených. Body M3185 a M3189 již evidovány v §15 (M2951/M3099–3111), bez nového ID. Další volné ID MA-16-0131. Rozdělit kombinované řádky, ověřit běžný Admin/Viewer/nativní live recovery a výjimky, navázat §17/18/19.
 
 23.12. doplnění z §18: existující ID MA-16-0030 aktualizována na PARTIAL, [T18-2](chapter_18.md) prokáže explicitní BYE downgrade a W/O exception na komponentě; late placement bez BYE receipt nikoli. Nativní/legacy full award path zůstává k ověření.
 
 23.12. doplnění z §19: existující ID MA-16-0031 jsou PARTIAL na základě generic physical stage payout autority a statických pre-match replacement / W/O testů. §19 T19-2 a M3918: native prize payout není release gate PA.
+
+## Residual R16FMT/DQ/NC/REASON/TIME/TEAM/HEALTH · 23.12. 18:29 CET
+
+**Effective format repair.** [B/C AuthoritativeLiveMatch.ensure_started](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/authoritative_live_match.py#L61-L146) freezes slots, event/match/players, effective format, policies and execution fingerprint; existing working row has exact input guard and rejects changed format irrespective of whether first rally has been played. No explicit correction command with reason+Audit Log found in legacy live service/store/API; T16-1 in-memory alias is separate. N 0011; rejecting mutation protects history but misses authorized pre-first-rally correction. Nativní v4 also rejects permitted non-default formats (T16-2), same P0 class, no new test.
+
+**DQ/ABN and discipline.** [CalendarDisciplinaryZero](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/rankings/calendar_official.py#L60-L70) accepts explicit source fingerprint/effective week/duration; it is a separate Best N slot restriction, not a DQ linked forfeiture of already awarded points or prize. §18 T18-3 closing gap, §19 prize outside PA and §20 sanction catalogue. DQ result path/specific forfeiture operation not found (N 0034, exact rates not decided). Future unplayed pair not published by existing selected Saved history (§21), but Cancelled/ABN/Suspended lifecycle absent (§13); no actual proven treatment of unstarted canceled portion, P 0045. Distinguish omission of future match from genuine no-contest result after first rally.
+
+**Reasons and privacy.** [B/C NativeGroupWithdrawal](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/calendar_group_withdrawals.py#L14-L51) has mandatory Literal injury/illness/personal/travel/no_show/ineligible/other and optional note≤1000; resulting NativeGroupWalkover links withdrawal_fingerprint to typed nonplayed result. [Calendar native groups](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_native_groups.py#L41-L74) validates explicit category then saves source/reason, [CalendarTourPanel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/CalendarTourPanel.tsx#L417-L425) has Admin picker and full note. Correct narrow positive for category+note (P 0051/53/56/57), but travel vs visa/ineligible vs unfit semantic contract and all ordinary W/O not ensured; C pre-draw withdrawal category is not played result reason. [MatchResult](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/models.py#L109) uses termination_reason COMPLETED/RETIREMENT, not contextual retirement reason; no Admin RET picker found (N 0052). [C public results](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/gen2_managed_viewer_results.py#L56-L62) projects retired boolean, not injury/illness category. No evidence public private-note leak, only absent required public field. Recommendation: versioned reason types distinct from withdrawal/source and result status, project public category only, authorize private note scope separately; no new sports sanction policies.
+
+**Time and team.** [SavedTourMatchDetailPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedTourMatchDetailPage.tsx#L296) explicit duration not available; [AuthoritativeSimulationPanel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/AuthoritativeSimulationPanel.tsx#L4274-L4277) displays total elapsed seconds in technical replay. P 0065, storage already exists; no unified public/Admin human-readable match duration. No team-specific technical W/O individual result authority in production paths (N 0069, §26 team events outside PA; not P0). Generic walkover separate from played duration, not proof team result.
+
+**Late incident.** [RallyEvent](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/rallies.py#L418) has side_incidents container but [EffectiveRallyRulesSnapshot](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/rally_rules.py#L162-L169) expressly lists health_stops unsupported; [actual engine](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/match_engine.py#L703-L755) updates rally/event, set and final result, but doesn't produce late-injury incident in that transition. Health snapshot pre-match and external later medical state (§11) are not the required post-normal-rally incident/no-score-reversal operation. N 0109, no evidence of an actual injury incorrectly deleting a rally. Add focused incident test only when actual transition implemented.
+
+**Lokátory:** M3185 → §15 draw frozen replacement & no LL after first match; M3189 → §15 W/O and RET group scoring. Already cross-referenced, zero new IDs. All 126 recorded eligible B/C assessed, U0/0, 130 IDs; semantic full inventory not closed. No new runtime tests. Next §17.

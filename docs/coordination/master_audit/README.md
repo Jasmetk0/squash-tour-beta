@@ -26,7 +26,7 @@
 - **§14 rozpracováno:** 77 ID (70 účinných), 29/29 B/C posouzených. T14-1 reprodukoval změnu seed bodové tabulky při pouhém přeuspořádání konfliktních Category templates; prefill S2 naopak drží původní hodnoty. File authoring není Run-local sportovní autorita. [§14](chapter_14.md).
 - **§15 dva výřezy:** 336 ID (318 účinných), 318 B / 318 C posouzených. Klasické losy a hlavní group kontrakt mají významnou statickou implementaci; chybí Q skupiny, RET LL eligibility a sjednocení RET skupinových cest (T15-1). §16–18 dále, pak doplnit zbývající důkazy. [§15](chapter_15.md).
 
-- **§16 rozpracováno:** 130 ID (126 účinných), 115 B / 115 C posouzených. T16-1: RET před první rally, in-memory format alias; T16-2: generic atomický resolver funguje, native KO odmítá BO3 a jiné cíle/win_by. DQ/ABN/Suspended a full live history jsou samostatné mezery. [§16](chapter_16.md).
+- **§16 rozpracováno:** 130 ID (126 účinných), 126 B / 126 C posouzených. T16-1: RET před první rally, in-memory format alias; T16-2: generic atomický resolver funguje, native KO odmítá BO3 a jiné cíle/win_by. DQ/ABN/Suspended a full live history jsou samostatné mezery. [§16](chapter_16.md).
 
 - **§17 dva výřezy:** 315 ID (282 účinných), 219 B / 219 C posouzených. T17-1: v4 canonical Edition v parent Full Simulation dostává chybně Play místo Next Slot (izolovaný dispatch); product full sim vyžaduje ruční Save/confirmation. T17-2: readiness ignoruje vybrané přímé health/fatigue/attribute vstupy; T17-3: společná constraint prevalidation a duration/form constraints chybí. Kontrolní rally mechanismus doložen, plné context skill role/serve intents nikoli. [§17](chapter_17.md).
 
@@ -142,3 +142,5 @@ Pro kontrolu §1 stačí vybrat řádky začínající `| MA-01-`, rozdělit sed
 **§15 R15BY/LL/WD:** 285/286 z 318 účinných evidovaných, U33/32; technický BYE read dílčí, compact mode a manual Q move chybí. LL result reason/sportovní eligibility policy/willingness neúplné; pre-draw withdraw set atomické, nikoli celý WC/LL cascade bundle. Další draw edit/badges/skupiny.
 
 **§15 R15EDIT/MODE/BADGE/GROUP/POL:** všech 318/318 evidovaných E posouzeno na obou pinech, U0/0. Cílené frozen replacement preview ≠ selectable partial redraw/lock/swap editor. Group crossing ručně konfigurovatelný s hard validation, ale preset a complete automatic proposal i meziskupinový comparator neúplné. Entry badges v existujícím stock read porušují některé display precedence. P0 stále skutečné sportovní workflow, ne polish; dále §16.
+
+**§16 residual:** všech 126/126 evidovaných E posouzeno na obou pinech, U0/0. Legacy live exact frozen format protects history but rejects even pre-first-rally change; native permitted nondefault formats gap T16-2. Group withdrawal category/note exists, not general RET/W/O/DQ/ABN reason contract. Actual late-rally health incident not implemented; duration stored but not fully displayed. Team W/O outside PA scope. Dále §17.

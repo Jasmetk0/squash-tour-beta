@@ -162,10 +162,10 @@ def test_flag_replay_and_head_reload(monkeypatch):
     assert entry_evidence.active(rt) is not memo
     monkeypatch.setenv(entry_evidence.FLAG, "verify")
     assert entry_evidence.active(rt).verify
-    monkeypatch.delenv(entry_evidence.REPLAY_FLAG, raising=False)
+    monkeypatch.delenv(history_lookup.REPLAY_FLAG, raising=False)
     rt._replay = True
     assert entry_evidence.active(rt) is None
-    monkeypatch.setenv(entry_evidence.REPLAY_FLAG, "verify")
+    monkeypatch.setenv(history_lookup.REPLAY_FLAG, "verify")
     assert entry_evidence.active(rt).verify
     # The replay switch alone never changes live commands.
     monkeypatch.delenv(entry_evidence.FLAG)

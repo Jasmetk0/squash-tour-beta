@@ -61,7 +61,7 @@ def _absent(source, digest, wanted):
 def _readers(rt, count, select_model):
     from beta_engine.experiment_gen2.runtime_l5 import _event_model
 
-    if (os.environ.get("SQUASH_GEN2_ARCHIVE_READERS") != "1" or count < MIN_EVENTS
+    if (rt._replay or os.environ.get("SQUASH_GEN2_ARCHIVE_READERS") != "1" or count < MIN_EVENTS
             or select_model is not _event_model or type(rt.store) is not L5Store):
         return 1
     return min(MAX_CHILDREN, reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB))

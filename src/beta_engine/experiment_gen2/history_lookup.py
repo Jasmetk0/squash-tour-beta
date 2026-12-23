@@ -2,12 +2,17 @@
 
 import contextlib
 import json
+import os
 from contextlib import contextmanager
 from itertools import islice
 
 from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
+
+# Opt-in ``1|verify``: a Replay audit uses the grouped Finals read and the Entry
+# evidence of live commands. Both still read and authenticate every row again.
+REPLAY_FLAG = "SQUASH_GEN2_REPLAY_READ_REUSE"
 
 
 def read(sink, digest):
@@ -450,7 +455,9 @@ def grouped_matches(rt, match_ids, select_model):
     if (not 1 <= len(ids) <= 64 or any(type(mid) is not str or not mid for mid in ids)
             or len(set(ids)) != len(ids)):
         raise ValueError("Grouped match read requires 1–64 distinct match IDs")
-    if rt._replay or rt.pending or rt.sink.pending or rt.store.db.in_transaction:
+    mode = os.environ.get(REPLAY_FLAG) if rt._replay else None
+    if (rt._replay and mode not in {"1", "verify"} or rt.pending or rt.sink.pending
+            or rt.store.db.in_transaction):
         # Keep the existing individual semantics in replay and Working Drafts.
         return tuple(rt.match_detail(mid) for mid in ids)
 
@@ -496,4 +503,7 @@ def grouped_matches(rt, match_ids, select_model):
     check_history_head(rt)
     if before != _position(rt):
         raise G2ConflictError("Saved history changed during grouped match lookup")
-    return tuple(found[mid] for mid in ids)
+    result = tuple(found[mid] for mid in ids)
+    if mode == "verify" and any(rt.match_detail(mid) != match for mid, match in zip(ids, result, strict=True)):
+        raise G2IntegrityError("Grouped match read differs from the individual reads")
+    return result

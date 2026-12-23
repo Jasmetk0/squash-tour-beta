@@ -19,7 +19,7 @@ This memo belongs to one open runtime and never replaces a source check:
 every reused fact in full and rejects a difference.
 
 A replay audit keeps its own full decodes unless
-``SQUASH_GEN2_REPLAY_ENTRY_EVIDENCE`` (same values) is set. Its memo
+``SQUASH_GEN2_REPLAY_READ_REUSE`` (same values) is set. Its memo
 starts empty, so every fact comes from a receipt that this same replay has
 decoded in full, and every rebuilt revision is still compared byte for byte.
 """
@@ -36,7 +36,6 @@ from beta_engine.experiment_gen2 import history_lookup
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 FLAG = "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE"
-REPLAY_FLAG = "SQUASH_GEN2_REPLAY_ENTRY_EVIDENCE"
 
 
 class _Fact(NamedTuple):
@@ -121,7 +120,7 @@ def active(rt):
     replay = getattr(rt, "_replay", None)
     if replay is None:
         return None
-    mode = os.environ.get(REPLAY_FLAG if replay else FLAG)
+    mode = os.environ.get(history_lookup.REPLAY_FLAG if replay else FLAG)
     if mode not in {"1", "verify"}:
         return None
     memo = getattr(rt, "_entry_evidence", None)

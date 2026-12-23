@@ -69,10 +69,10 @@ def _completing_receipts(rt, required, facts):
     """Every receipt, except archived ones already validated to complete no required Edition."""
     digests = rt.closed["tour.receipts"].element_digests(rt.sink)
     for digest, text in zip(digests, read_all(rt.sink, digests), strict=True):
-        if facts.receipt_without(digest, required):
+        if facts.receipt_without(CalendarTourReceipt, digest, required):
             continue
         record = CalendarTourReceipt.model_validate_json(text)
-        facts.learn_receipt(digest, record)
+        facts.learn_receipt(CalendarTourReceipt, digest, record)
         yield record
     yield from rt.signed.receipts
 

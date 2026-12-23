@@ -2289,7 +2289,7 @@ class L5Runtime(L2Runtime):
         return history_lookup.match_batch(self, match_ids, _event_model, saved_revision=saved_revision)
 
     def grouped_match_details(self, match_ids):
-        """Private, one-position Finals read; no cross-command memo."""
+        """Private, one-position Finals read; only the opt-in archive facts outlive it."""
         return history_lookup.grouped_matches(self, match_ids, _event_model)
 
     # ================================================================ misc

@@ -67,37 +67,36 @@ def _readers(rt, count, select_model):
     return min(MAX_CHILDREN, reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB))
 
 
-def absent_events(rt, groups, select_model, skip=lambda digest, wanted: False):
+def absent_events(rt, groups, select_model):
     """Return a function giving the match IDs of an event a child has proven irrelevant, or None.
 
     ``groups`` are ``(digests, wanted)`` pairs in reading order. ``wanted`` is
     the caller's live set: once it is empty, the rest of the group is not read.
-    Events that the caller can ``skip`` anyway are not given to a child.
+    A digest replaced by None is an event for which the caller asks no answer.
     """
-    count = sum(not skip(digest, wanted) for digests, wanted in groups for digest in digests)
+    count = sum(digest is not None for digests, _ in groups for digest in digests)
     readers = _readers(rt, count, select_model)
     if readers < 2:
         return None
     source = _Archive(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity)
-    return _Verdicts(source, groups, readers, skip)
+    return _Verdicts(source, groups, readers)
 
 
 class _Verdicts:
-    def __init__(self, source, groups, readers, skip=lambda digest, wanted: False):
+    def __init__(self, source, groups, readers):
         self.source, self.readers = source, readers
-        self.parts = self._parts(groups, skip)
+        self.parts = self._parts(groups)
         self.waiting = deque()
         self.known = {}
         self.pool = None
 
     @staticmethod
-    def _parts(groups, skip):
+    def _parts(groups):
         for group, (digests, wanted) in enumerate(groups):
-            everything = frozenset(wanted)
             for index, digest in enumerate(digests):
                 if not wanted:
                     break
-                if not skip(digest, everything):
+                if digest is not None:
                     yield group, wanted, index, digest
 
     def __enter__(self):

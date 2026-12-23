@@ -6,15 +6,19 @@ memo keeps the small answer of a completed strict validation: which matches an
 event holds and which Editions a receipt completes. It never keeps a model, a
 result or an award.
 
-* The key is the SHA-256 digest of the text. Every use still reads the row and
-  proves its digest again, so a fact only ever describes exactly these bytes.
-  Decoding and validating equal bytes with the same code gives equal answers.
+* The key is the model that decoded the text and the SHA-256 digest of the text.
+  Every use still reads the row and proves its digest again, so a fact only ever
+  describes exactly these bytes.
 * A fact is learned only after the ordinary strict decoder accepted the text.
   A failure is never remembered, so a damaged text fails every time.
 * A fact can only show that a text does not hold what is wanted. Whatever is
   wanted is always decoded, validated and compared again.
 * Facts live as long as the open store object, never on disk. A new process
   validates everything itself. A Replay neither uses nor creates them.
+
+What it gives up: a Reopen or Restore on the same open store no longer decodes
+an unwanted text a second time. That second decoding could only differ after a
+fault of the running process itself, because the bytes are proven to be equal.
 
 ``SQUASH_GEN2_ARCHIVE_FACTS=1`` enables it. ``verify`` decodes everything as
 without the memo and fails if an answer differs from the remembered one.
@@ -43,34 +47,47 @@ class ArchiveFacts:
         self.verify = False
         self._facts = {}
 
-    def _learn(self, digest, fact):
-        if self._facts.setdefault(digest, fact) != fact:
+    def _learn(self, model, digest, fact):
+        if self._facts.setdefault((model, digest), fact) != fact:
             raise G2IntegrityError("Closed history gives another answer than its earlier validation")
 
-    def learn_event(self, rt, digest, match_ids):
+    def _known(self, model, digest):
+        return None if self.verify else self._facts.get((model, digest))
+
+    def learn_event(self, rt, model, digest, match_ids):
         """Record an event that was decoded and checked to belong to this Run and Branch."""
-        self._learn(digest, _Event((rt.run_id, rt.branch_id), frozenset(match_ids)))
+        self._learn(model, digest, _Event((rt.run_id, rt.branch_id), frozenset(match_ids)))
 
-    def event_without(self, rt, digest, wanted):
+    def _match_ids(self, rt, model, digest):
+        fact = self._known(model, digest)
+        return fact.match_ids if fact is not None and fact.owner == (rt.run_id, rt.branch_id) else None
+
+    def event_without(self, rt, model, digest, wanted):
         """True when this exact text is a valid event of this owner without a wanted match."""
-        fact = None if self.verify else self._facts.get(digest)
-        return (type(fact) is _Event and fact.owner == (rt.run_id, rt.branch_id)
-                and fact.match_ids.isdisjoint(wanted))
+        match_ids = self._match_ids(rt, model, digest)
+        return match_ids is not None and match_ids.isdisjoint(wanted)
 
-    def learn_receipt(self, digest, receipt):
+    def unproven_events(self, rt, model, digests, wanted):
+        """The events still worth validating ahead: none once known events hold everything wanted."""
+        known = {digest: self._match_ids(rt, model, digest) for digest in digests}
+        if wanted <= frozenset().union(*(ids for ids in known.values() if ids is not None)):
+            return frozenset()
+        return frozenset(digest for digest, ids in known.items() if ids is None)
+
+    def learn_receipt(self, model, digest, receipt):
         completed = receipt.result.get("completed_editions", {})
         if type(completed) is dict:
-            self._learn(digest, _Receipt(receipt.command_id, frozenset(completed)))
+            self._learn(model, digest, _Receipt(receipt.command_id, frozenset(completed)))
 
-    def command_id(self, digest):
+    def command_id(self, model, digest):
         """The command of a receipt with exactly this text, or None while it is unknown."""
-        fact = None if self.verify else self._facts.get(digest)
-        return fact.command_id if type(fact) is _Receipt else None
+        fact = self._known(model, digest)
+        return None if fact is None else fact.command_id
 
-    def receipt_without(self, digest, editions):
+    def receipt_without(self, model, digest, editions):
         """True when this exact text is a valid receipt that completes none of the Editions."""
-        fact = None if self.verify else self._facts.get(digest)
-        return type(fact) is _Receipt and fact.completed.isdisjoint(editions)
+        fact = self._known(model, digest)
+        return fact is not None and fact.completed.isdisjoint(editions)
 
 
 def archive_facts(rt):

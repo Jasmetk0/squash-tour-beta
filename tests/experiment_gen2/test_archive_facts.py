@@ -1,5 +1,6 @@
 """A remembered validation may only spare the decoding of texts that hold nothing wanted."""
 import json
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import pytest
@@ -9,7 +10,11 @@ from beta_engine.experiment_gen2 import archive_facts, archive_workers, history_
 from beta_engine.experiment_gen2 import native_finals_admission as admission
 from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from tests.experiment_gen2.test_archive_workers import _fill, readers  # noqa: F401
 from tests.experiment_gen2.test_grouped_finals_match_history import archive, select_model  # noqa: F401
+
+DAMAGE = pytest.mark.parametrize("damage", ["UPDATE l5_blobs SET body=x'00' WHERE digest=?",
+                                            "DELETE FROM l5_blobs WHERE digest=?"])
 
 
 @pytest.fixture
@@ -46,8 +51,7 @@ def test_second_lookup_decodes_only_the_wanted_events_again(archive, decoded):  
     assert _ids(rt, "m7") == ["m7"] and decoded == ["m6", "m7"]
 
 
-@pytest.mark.parametrize("damage", ["UPDATE l5_blobs SET body=x'00' WHERE digest=?",
-                                    "DELETE FROM l5_blobs WHERE digest=?"])
+@DAMAGE
 def test_known_event_whose_row_is_damaged_still_fails(archive, decoded, damage):  # noqa: F811
     rt, append = archive
     digests = append([(f"m{n}", "branch") for n in range(4)])
@@ -77,10 +81,17 @@ def test_facts_belong_to_one_owner_and_one_open_store(archive, decoded):  # noqa
     append([(f"m{n}", "branch") for n in range(3)])
     assert _ids(rt, "m2") == ["m2"]
     decoded.clear()
-    rt.branch_id = "another"
-    with pytest.raises(G2IntegrityError, match="another Run or Branch"):
-        _ids(rt, "m2")
-    rt.branch_id = "branch"
+    facts, wanted = rt.store.archive_facts, {"m2"}
+    first = next(digest for _, digest in facts._facts)
+    assert facts.event_without(rt, select_model, first, wanted)
+    assert not facts.event_without(rt, lambda _: None, first, wanted)
+    for name in ("branch_id", "run_id"):
+        original = getattr(rt, name)
+        setattr(rt, name, "another")
+        assert not facts.event_without(rt, select_model, first, wanted)
+        with pytest.raises(G2IntegrityError, match="another Run or Branch"):
+            _ids(rt, "m2")
+        setattr(rt, name, original)
     other = L5Store.inspection_reader(rt.store.path, rt.store.run_id, rt.store.file_identity)
     try:
         assert other.archive_facts is None and L5Store.archive_facts is None
@@ -110,34 +121,66 @@ def test_verify_decodes_everything_and_rejects_another_answer(archive, decoded, 
         decoded.clear()
         assert _ids(rt, "m2") == ["m2"] and decoded == ["m0", "m1", "m2"]
     facts = rt.store.archive_facts._facts
-    facts[digests[0]] = facts[digests[0]]._replace(match_ids=frozenset())
+    key = (select_model, digests[0])
+    facts[key] = facts[key]._replace(match_ids=frozenset())
     with pytest.raises(G2IntegrityError, match="another answer"):
         _ids(rt, "m2")
 
 
-def test_answers_of_children_are_remembered(archive, decoded, monkeypatch):  # noqa: F811
+@pytest.fixture
+def children(readers, monkeypatch):  # noqa: F811
+    """Digests given to a child, and how many pools were started."""
+    asked, pools, original = [], [], archive_workers._match_ids
+
+    def match_ids(source, digest):
+        asked.append(digest)
+        return original(source, digest)
+
+    def pool(max_workers, mp_context):
+        pools.append(max_workers)
+        return ThreadPoolExecutor(max_workers)
+
+    monkeypatch.setattr(archive_workers, "_match_ids", match_ids)
+    monkeypatch.setattr(archive_workers, "ProcessPoolExecutor", pool)
+    return asked, pools
+
+
+def test_answers_of_children_are_remembered(archive, decoded, children):  # noqa: F811
     rt, append = archive
-    append([(f"m{n}", "branch") for n in range(5)])
-    asked = []
-
-    class Children:
-        def __init__(self, groups, skip):
-            self.groups, self.skip = groups, skip
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *_):
-            pass
-
-        def __call__(self, group, index):
-            asked.append(index)
-            return None if index == 4 else (f"m{index}",)
-
-    monkeypatch.setattr(archive_workers, "absent_events", lambda rt, groups, model, skip: Children(groups, skip))
-    assert _ids(rt, "m4") == ["m4"] and asked == [0, 1, 2, 3, 4] and decoded == ["m4"]
+    first, second = _fill(append)
+    asked, pools = children
+    assert _ids(rt, "a20", "b4") == ["a20", "b4"]
+    assert set(first[:21]) <= set(asked) and len(pools) == 1
     asked.clear()
-    assert _ids(rt, "m4") == ["m4"] and asked == [4]
+    decoded.clear()
+    # Known events that hold the wanted matches do not start a child again.
+    assert _ids(rt, "a20", "b4") == ["a20", "b4"]
+    assert not asked and len(pools) == 1 and decoded == ["a20", "b4"]
+    # A partly known group asks only for the unknown rest.
+    assert _ids(rt, "b21") == ["b21"]
+    assert len(pools) == 2 and asked and not set(asked) & set(second[:5])
+
+
+@DAMAGE
+def test_known_event_whose_row_is_damaged_still_fails_with_children(archive, decoded, children, damage):  # noqa: F811
+    rt, append = archive
+    _, second = _fill(append)
+    assert _ids(rt, "a20", "b4") == ["a20", "b4"]
+    rt.store.db.execute(damage, (second[1],))
+    with pytest.raises(G2IntegrityError):
+        _ids(rt, "b21")  # starts children for the rest of a known group
+    assert len(children[1]) == 2
+
+
+def test_verify_compares_the_answers_of_children(archive, decoded, children, monkeypatch):  # noqa: F811
+    rt, append = archive
+    first, _ = _fill(append)
+    monkeypatch.setenv(archive_facts.FLAG, "verify")
+    assert _ids(rt, "a20") == _ids(rt, "a20") == ["a20"] and len(children[1]) == 2
+    facts, key = rt.store.archive_facts._facts, (select_model, first[3])
+    facts[key] = facts[key]._replace(match_ids=frozenset({"x"}))
+    with pytest.raises(G2IntegrityError, match="another answer"):
+        _ids(rt, "a20")
 
 
 @pytest.fixture
@@ -192,3 +235,28 @@ def test_known_receipts_still_prove_their_directory_and_uniqueness(receipts):
     seq.append(rt.store, segment["elements"], ["cmd:a", "cmd:b", "cmd:x"], start=0)
     with pytest.raises(G2IntegrityError, match="key differs"):
         list(history_lookup.iter_receipts(rt, ("a",), model))
+
+
+@DAMAGE
+def test_known_receipt_whose_row_is_damaged_still_fails(receipts, damage):
+    rt, append, _, model = receipts
+    digests = append(("a", {}), ("b", {"completed_editions": {"E1": {"n": 1}}}), ("c", {}))
+    assert admission._terminal_receipts(rt, {"E1"}) == {"E1": {"n": 1}}
+    rt.store.db.execute(damage, (digests[0],))
+    with pytest.raises(G2IntegrityError):
+        admission._terminal_receipts(rt, {"E1"})
+    with pytest.raises(G2IntegrityError):
+        list(history_lookup.iter_receipts(rt, ("c",), model))
+
+
+def test_verify_decodes_and_compares_receipts(receipts, monkeypatch):
+    rt, append, seen, model = receipts
+    monkeypatch.setenv(archive_facts.FLAG, "verify")
+    (digest,) = append(("a", {}))
+    for _ in range(2):
+        assert admission._terminal_receipts(rt, set()) == {}
+    assert seen == ["a", "a"]
+    facts = rt.store.archive_facts._facts
+    facts[model, digest] = facts[model, digest]._replace(command_id="other")
+    with pytest.raises(G2IntegrityError, match="another answer"):
+        admission._terminal_receipts(rt, set())

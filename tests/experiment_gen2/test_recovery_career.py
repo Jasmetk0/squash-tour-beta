@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import shutil
 import sqlite3
 import subprocess
@@ -39,6 +40,18 @@ def _check_archive_children(rt):
     with archive_workers._Verdicts(source, [(tuple(digests), {wanted})], 2) as absent:
         assert [absent(0, index) is not None for index in range(4)] == [True, True, True, False]
         assert absent.pool is not None
+
+
+def exercise_with_facts(source, work):
+    """The same Restores, Forks, failures and restarts with remembered archive facts."""
+    results = {}
+    for mode in ("0", "1"):
+        os.environ["SQUASH_GEN2_ARCHIVE_FACTS"] = mode
+        folder = work / f"facts-{mode}"
+        folder.mkdir()
+        results[mode] = exercise(source, folder)
+    assert results["0"] == results["1"]
+    return results["1"]
 
 
 def exercise(source, work, *, replay=False):
@@ -242,22 +255,24 @@ def exercise(source, work, *, replay=False):
 @pytest.mark.smoke
 def test_native_recovery_career():
     subprocess.run(
-        [sys.executable, "-m", "tests.experiment_gen2.test_recovery_career"], check=True
+        [sys.executable, "-m", "tests.experiment_gen2.test_recovery_career", "--facts"],
+        check=True,
     )
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        if len(sys.argv) > 1:
-            source = Path(sys.argv[1])
+        paths = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
+        if paths:
+            source = Path(paths[0])
         else:
             from tools.make_gen2_recovery_depth import generate
 
             generate(work / "career", last=62)
             source = work / "career/62.sqlite"
-        print(
-            json.dumps(
-                exercise(source, work, replay="--replay" in sys.argv), sort_keys=True
-            )
-        )
+        if "--facts" in sys.argv:
+            result = exercise_with_facts(source, work)
+        else:
+            result = exercise(source, work, replay="--replay" in sys.argv)
+        print(json.dumps(result, sort_keys=True))

@@ -1,4 +1,7 @@
-"""Authenticated lookups in the current L5 prefix. No cross-command model state."""
+"""Authenticated lookups in the current L5 prefix. No cross-command model state.
+
+Only the opt-in memo of archive_facts.py outlives a call, and it holds no model.
+"""
 
 import contextlib
 import json
@@ -102,7 +105,8 @@ def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, re
     """One authenticated traversal, with strict key/element correspondence.
 
     Exhaust before accepting results; the final guard checks the Saved position.
-    Only intersecting segments need model decoding. Never retain a cross-call cache.
+    Only intersecting segments need model decoding. Never retain a cross-call cache
+    here; ``facts`` can only spare decoding a known text that was not asked for.
     """
     if isinstance(ids, (str, bytes)):
         raise ValueError(f"{label} batch requires distinct {label} IDs")
@@ -142,12 +146,12 @@ def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, re
             actual = set()
             for element, text in zip(elements, read_all(rt.sink, elements), strict=True):
                 record = None
-                eid = facts.command_id(element) if facts is not None else None
+                eid = facts.command_id(model, element) if facts is not None else None
                 if eid is None or eid in wanted:
                     record = model.model_validate_json(text)
                     eid = identity(record)
                     if facts is not None:
-                        facts.learn_receipt(element, record)
+                        facts.learn_receipt(model, element, record)
                 key = prefix + eid
                 if key not in keys or key in actual:
                     raise G2IntegrityError(f"Closed {label} key differs from its {record_name}")
@@ -434,31 +438,38 @@ def _group_texts(rt, groups, select_model, facts):
     from beta_engine.experiment_gen2.archive_workers import absent_events
 
     parts = [(elements, remaining) for (_, elements), remaining in groups.items()]
-    def skip(digest, remaining):
-        return facts is not None and facts.event_without(rt, digest, remaining)
+    asked = parts
+    if facts is not None:
+        asked = []
+        for elements, remaining in parts:
+            unproven = facts.unproven_events(rt, select_model, elements, remaining)
+            asked.append((tuple(d if d in unproven else None for d in elements), remaining))
 
-    absent = absent_events(rt, parts, select_model, skip)
+    def skip(digest, remaining):
+        return facts is not None and facts.event_without(rt, select_model, digest, remaining)
+
+    absent = absent_events(rt, asked, select_model)
     if absent is None:
         for elements, remaining in parts:
             with contextlib.closing(read_all(rt.sink, elements)) as texts:
                 yield remaining, ((digest, text) for digest, text in zip(elements, texts)
                                   if not skip(digest, remaining))
         return
+
+    def unproven_texts(group, elements, remaining):
+        for index, digest in enumerate(elements):
+            if skip(digest, remaining):
+                read(rt.sink, digest)  # the row must still be there with exactly these bytes
+                continue
+            match_ids = None if asked[group][0][index] is None else absent(group, index)
+            if match_ids is None:
+                yield digest, read(rt.sink, digest)
+            elif facts is not None:
+                facts.learn_event(rt, select_model, digest, match_ids)
+
     with absent:
         for group, (elements, remaining) in enumerate(parts):
-            yield remaining, _unproven(rt, group, elements, remaining, absent, skip, facts)
-
-
-def _unproven(rt, group, elements, remaining, absent, skip, facts):
-    for index, digest in enumerate(elements):
-        if skip(digest, remaining):
-            read(rt.sink, digest)  # the row must still be there with exactly these bytes
-            continue
-        match_ids = absent(group, index)
-        if match_ids is None:
-            yield digest, read(rt.sink, digest)
-        elif facts is not None:
-            facts.learn_event(rt, digest, match_ids)
+            yield remaining, unproven_texts(group, elements, remaining)
 
 
 def grouped_matches(rt, match_ids, select_model):
@@ -467,7 +478,8 @@ def grouped_matches(rt, match_ids, select_model):
     Unlike the public match batch's per-lookup byte checks, this is a single
     guarded operation over a fixed Saved position. Every locator is still
     checked against the authenticated directory and each read event is strictly
-    decoded and owner-checked. No cached evidence survives this call.
+    decoded and owner-checked. No cached evidence survives this call, except the
+    opt-in facts about events without a wanted match (see archive_facts.py).
     """
     from beta_engine.experiment_gen2.ledger import G2ConflictError
 
@@ -513,7 +525,7 @@ def grouped_matches(rt, match_ids, select_model):
                 with paused_cyclic_gc():
                     accepted = _accepted(rt, text, select_model)
                     if facts is not None:
-                        facts.learn_event(rt, digest, (record.match_id for record in accepted))
+                        facts.learn_event(rt, select_model, digest, (record.match_id for record in accepted))
                     for record in accepted:
                         if record.match_id in remaining:
                             found[record.match_id] = owned(rt, record)

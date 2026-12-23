@@ -1,4 +1,7 @@
-"""Authenticated lookups in the current L5 prefix. No cross-command model state."""
+"""Authenticated lookups in the current L5 prefix. No cross-command model state.
+
+Only the opt-in memo of archive_facts.py outlives a call, and it holds no model.
+"""
 
 import contextlib
 import json
@@ -6,6 +9,7 @@ import os
 from contextlib import contextmanager
 from itertools import islice
 
+from beta_engine.experiment_gen2.archive_facts import archive_facts
 from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
@@ -13,6 +17,12 @@ from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 # Opt-in ``1|verify``: a Replay audit uses the grouped Finals read and the Entry
 # evidence of live commands. Both still read and authenticate every row again.
 REPLAY_FLAG = "SQUASH_GEN2_REPLAY_READ_REUSE"
+
+
+# Opt-in ``1|verify``: repeating the Saved Finals decisions while a career is
+# loaded decodes only the archived events whose text names a wanted match. See
+# docs/testing/GEN2_PAST_FINALS_20261223.md for the checks this gives up.
+DIRECT_FLAG = "SQUASH_GEN2_FINALS_DIRECT_EVENTS"
 
 
 def read(sink, digest):
@@ -102,11 +112,12 @@ def reread_receipt(rt, command_id, row_digest):
     return False
 
 
-def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, record_name):
+def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, record_name, facts=None):
     """One authenticated traversal, with strict key/element correspondence.
 
     Exhaust before accepting results; the final guard checks the Saved position.
-    Only intersecting segments need model decoding. Never retain a cross-call cache.
+    Only intersecting segments need model decoding. Never retain a cross-call cache
+    here; ``facts`` can only spare decoding a known text that was not asked for.
     """
     if isinstance(ids, (str, bytes)):
         raise ValueError(f"{label} batch requires distinct {label} IDs")
@@ -144,9 +155,14 @@ def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, re
             if not wanted_keys.intersection(keys):
                 continue
             actual = set()
-            for text in read_all(rt.sink, elements):
-                record = model.model_validate_json(text)
-                eid = identity(record)
+            for element, text in zip(elements, read_all(rt.sink, elements), strict=True):
+                record = None
+                eid = facts.command_id(model, element) if facts is not None else None
+                if eid is None or eid in wanted:
+                    record = model.model_validate_json(text)
+                    eid = identity(record)
+                    if facts is not None:
+                        facts.learn_receipt(model, element, record)
                 key = prefix + eid
                 if key not in keys or key in actual:
                     raise G2IntegrityError(f"Closed {label} key differs from its {record_name}")
@@ -181,6 +197,7 @@ def iter_receipts(rt, command_ids, model):
     yield from _iter_keyed(
         rt, command_ids, model, seq_name="tour.receipts", active=rt.signed.receipts,
         identity=lambda row: row.command_id, prefix="cmd:", label="receipt", record_name="row",
+        facts=archive_facts(rt),
     )
     rt.store.assert_same_file()
     if before != (db.total_changes, db.execute("PRAGMA data_version").fetchone()):
@@ -424,30 +441,78 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None):
     return result
 
 
-def _group_texts(rt, groups, select_model):
-    """The texts to decode per group, without events that a child process has validated."""
+def _names(text, match_ids):
+    """Whether a canonical text has a field with one of the match IDs.
+
+    The bare ID is not selective: every slot of a tournament lists its whole draw.
+    """
+    return any(f'"match_id":{json.dumps(mid, ensure_ascii=False)}' in text for mid in match_ids)
+
+
+def _named_texts(rt, groups):
+    """The same rows as in the complete pass prove their digest, only named ones are decoded."""
+    for (_, elements), remaining in groups.items():
+        with contextlib.closing(read_all(rt.sink, elements)) as texts:
+            yield remaining, ((digest, text) for digest, text in zip(elements, texts) if _names(text, remaining))
+
+
+def _group_texts(rt, groups, select_model, facts):
+    """The texts to decode per group, without events that were already strictly validated.
+
+    That is by a child process now, or by this process before (see archive_facts.py).
+    """
     from beta_engine.experiment_gen2.archive_workers import absent_events
 
     parts = [(elements, remaining) for (_, elements), remaining in groups.items()]
-    absent = absent_events(rt, parts, select_model)
+    asked = parts
+    if facts is not None:
+        asked = []
+        for elements, remaining in parts:
+            unproven = facts.unproven_events(rt, select_model, elements, remaining)
+            asked.append((tuple(d if d in unproven else None for d in elements), remaining))
+
+    def skip(digest, remaining):
+        return facts is not None and facts.event_without(rt, select_model, digest, remaining)
+
+    absent = absent_events(rt, asked, select_model)
     if absent is None:
         for elements, remaining in parts:
             with contextlib.closing(read_all(rt.sink, elements)) as texts:
-                yield remaining, texts
+                yield remaining, ((digest, text) for digest, text in zip(elements, texts)
+                                  if not skip(digest, remaining))
         return
+
+    def unproven_texts(group, elements, remaining):
+        for index, digest in enumerate(elements):
+            if skip(digest, remaining):
+                read(rt.sink, digest)  # the row must still be there with exactly these bytes
+                continue
+            match_ids = None if asked[group][0][index] is None else absent(group, index)
+            if match_ids is None:
+                yield digest, read(rt.sink, digest)
+            elif facts is not None:
+                facts.learn_event(rt, select_model, digest, match_ids)
+
     with absent:
         for group, (elements, remaining) in enumerate(parts):
-            yield remaining, (read(rt.sink, digest) for index, digest in enumerate(elements)
-                              if not absent(group, index))
+            yield remaining, unproven_texts(group, elements, remaining)
 
 
-def grouped_matches(rt, match_ids, select_model):
+def grouped_matches(rt, match_ids, select_model, *, named_only=False):
     """One clean, private Finals read: authenticate each selected segment once.
 
     Unlike the public match batch's per-lookup byte checks, this is a single
     guarded operation over a fixed Saved position. Every locator is still
     checked against the authenticated directory and each read event is strictly
-    decoded and owner-checked. No cached evidence survives this call.
+    decoded and owner-checked. No cached evidence survives this call, except the
+    opt-in facts about events without a wanted match (see archive_facts.py).
+
+    ``named_only`` callers repeat an already Saved decision. For them, and never
+    in a Replay, SQUASH_GEN2_FINALS_DIRECT_EVENTS=1 authenticates but does not
+    decode an event that names no wanted match. Its invalid content or foreign
+    owner below a correct digest then stays unnoticed here. A wanted match that
+    is not found this way is looked up again by the ordinary pass. ``verify``
+    makes only the ordinary pass and checks that its event names each match.
     """
     from beta_engine.experiment_gen2.ledger import G2ConflictError
 
@@ -486,18 +551,35 @@ def grouped_matches(rt, match_ids, select_model):
         key = (segment["start"], tuple(segment["elements"]))
         groups.setdefault(key, set()).add(mid)
 
-    with contextlib.closing(_group_texts(rt, groups, select_model)) as readings:
+    facts = archive_facts(rt)
+    direct = os.environ.get(DIRECT_FLAG) if named_only and not rt._replay else None
+
+    def collect(remaining, texts):
+        for digest, text in texts:
+            # One synchronous event at a time. Release the temporary graph
+            # before resuming automatic cyclic collection.
+            with paused_cyclic_gc():
+                accepted = _accepted(rt, text, select_model)
+                if facts is not None:
+                    facts.learn_event(rt, select_model, digest, (record.match_id for record in accepted))
+                for record in accepted:
+                    if record.match_id in remaining:
+                        if direct == "verify" and not _names(text, (record.match_id,)):
+                            raise G2IntegrityError("Closed event does not name its own match")
+                        found[record.match_id] = owned(rt, record)
+                        remaining.remove(record.match_id)
+                del accepted
+            if not remaining:
+                break
+
+    if direct == "1":
+        with contextlib.closing(_named_texts(rt, groups)) as readings:
+            for remaining, texts in readings:
+                collect(remaining, texts)
+        groups = {key: remaining for key, remaining in groups.items() if remaining}
+    with contextlib.closing(_group_texts(rt, groups, select_model, facts)) as readings:
         for remaining, texts in readings:
-            for text in texts:
-                # One synchronous event at a time. Release the temporary graph
-                # before resuming automatic cyclic collection.
-                with paused_cyclic_gc():
-                    for record in _accepted(rt, text, select_model):
-                        if record.match_id in remaining:
-                            found[record.match_id] = owned(rt, record)
-                            remaining.remove(record.match_id)
-                if not remaining:
-                    break
+            collect(remaining, texts)
             if remaining:
                 raise KeyError(next(mid for mid in ids if mid in remaining))
     check_history_head(rt)

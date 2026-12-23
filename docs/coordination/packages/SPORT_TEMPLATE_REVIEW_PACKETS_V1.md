@@ -1,0 +1,63 @@
+# Shared sport template review packets — V1
+**Draft for review; metadata-only tooling, no runtime, no sporting approval, no release authorization.** 23 December 2026. Base `buuk@fa4cd02dc5227768f75b3d12d3501a40ded30a68`. Independent of the Gen II integration and Master audit.
+
+## Why this increment
+
+Radim's newer decision (22 Dec) is to approve a **specific template version and explicit list of editions**, with individual exceptions and later changes reviewed separately. The first pre-alpha still requires all 27 ATP-inspired squash seasons (2000–2026); the two-season milestone does not reduce that scope. Qualifying seeding follows a versioned ATP template, with exceptions reviewed separately. This newer approval workflow supersedes the older one-edition-at-a-time wording in the backlog, not the underlying requirements for each exact converted edition, provenance, reviewed nominal programme, operation scope or rights. No changes to Master or existing packages in this PR. See [coordination checkpoint](https://github.com/Jasmetk0/squash-tour-beta/blob/bb75d533845bf3863c2318c6d0d444701c3a9203/docs/coordination/GEN2_COORDINATION_CHECKPOINT_2026_12_22.md), [#2258](https://github.com/Jasmetk0/squash-tour-beta/pull/2258) and [#2396](https://github.com/Jasmetk0/squash-tour-beta/pull/2396). The previous synthetic binding, temporal, geometry, award and entry prototypes remain relevant and are not reimplemented.
+
+This standalone review tool groups fully prepared *metadata rows*, not raw geometry matches. It does not choose/default sporting rules or copy historical results. It prevents ambiguities in a declared review scope: missing/extra/duplicate edition, changed version/content/dependency, wrong exception or stale list. The runtime still uses existing shared sport authority and detached immutable Run snapshots, not this CLI. No new Package type.
+
+## Usage
+
+Node standard library only. See [sport_template_review.mjs](sport_template_review.mjs).
+
+```sh
+node docs/coordination/packages/sport_template_review.mjs --self-test
+node docs/coordination/packages/sport_template_review.mjs plan INPUT.json
+node docs/coordination/packages/sport_template_review.mjs compare INPUT.json REFERENCES.json
+node docs/coordination/packages/sport_template_review.mjs audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json
+```
+
+All commands read local files or synthetic fixtures, write JSON to stdout only, and never fetch anything or change a package. `compare` exits 1 on missing or stale references, 2 on malformed inputs. `--self-test` exits 1 for a failed assertion. Treat all output as review-only. Internal source data and per-edition output must remain in a rights-reviewed destination; do not attach generated historical manifests to public artifacts.
+
+### Explicit input contract
+
+- `scope`: `id, first_year, last_year`. Supply a reviewed, independently established exact declared roster as `expected_editions` rows `{id, year}`. Every year must be represented. This tool cannot detect that an omitted historical edition is also missing from the caller's roster; that separate source reconciliation remains mandatory. Diagnostic roster mode is deliberately not release authority.
+- `templates`: rows `{id, version, template_sha256, components}`. `components` has exactly `award, calendar, compiler, entry, format, ranking, seeding`, each an exact versioned artifact SHA-256. Template byte digest and per-component digests are independent. Same template ID/version twice is rejected even if the second row happens to be identical. Classifications based on geometry alone are **not** complete template equivalence.
+- `bindings`: exactly one row for every expected edition. For `review_candidate`, require `edition_id, state, evidence_sha256, template_id, template_version, binding_sha256, exceptions`. The binding digest must cover the entire materialized and reviewed proposal (including precise W52 plan, policy versions, source/derived values and explicitly declared overrides). Each exception is `{id, change_sha256, evidence_sha256}` and is specific to its edition, even if another edition has similarly named exception. Empty array is an explicit declaration; it is not proof that no exception was omitted.
+- `blocked` or `not_held`: exact fields `edition_id, state, evidence_sha256, reason_codes`. Reasons must be explicit, nonempty and unique. Do not use not_held to hide missing or future-status evidence. Diagnostic not-held statuses follow pinned source observations only; eventual sporting acceptance requires review. No template packet is generated for either state.
+- All artifact fingerprints must be computed upstream over exact bytes / versioned canonical material, and validated against the actual artifacts by the eventual trusted review integrator. This CLI validates digest **syntax**, not truth of input claims. IDs are restricted to stable ASCII identifiers; no arbitrary names, raw historical values or external URLs are required. Strict known keys and duplicate JSON-property detection are intentional; do not add unbound fields to v1.
+- `REFERENCES.json` is an array of `{kind: "template" | "exception", digest: "<64 lowercase hex characters>"}`. These only compare packet references; even an exact match is not authentication or an owner decision. Obtain actual explicit approval outside this tool through the existing authenticated owner process; separately verify source rights, exact approval, import prerequisites and release permission.
+
+### Output
+
+Packet SHA-256 is Node crypto over canonical UTF-8 JSON with sorted ASCII keys and deterministic edition order (year then stable ID); set-like lists are sorted, not inferred. Every packet includes schema and kind. Shared packet pins template version + full component versions + exact edition IDs + binding/evidence digests + declared exception digests. Each exception packet pins the base packet hash and exact edition/binding/change/evidence. Changes to a template component, edition binding, declared list or exception invalidate affected packet references. A change to the declared scope/roster conservatively invalidates all its packets; this may increase review work after genuine scope changes, but prevents approval reuse with a different roster. Do not mistake external source status changes unrelated to a given packet for approval of that packet. The output has aggregate per-year coverage and an explicit unresolved partition. No status is named approved or playable.
+
+A substantial reduction in repeated approval requests is now technically expressible. For example, 100 exact reviewed bindings sharing one immutable template produce one template review packet rather than 100; separate exception packets are still required. This is a workflow property, not a measured number of ATP editions sharing a complete resolved policy.
+
+## Actual read-only roster diagnostic (not a new data package)
+
+Inputs, both already present on GitHub:
+- ATP [calendar](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/config/reference_packages/atp_tour_1990_2026/calendar.json), blob `50f7b850ecf65ab2747eccb187f0533d570f6ebf`.
+- GS [calendar evidence](https://github.com/Jasmetk0/squash-tour-beta/blob/4174cc9993f155c5f30178fb9b1e6f4de219004c/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json), blob `7fa9ff680b3f8bf5ebcddd0d3a6d476fceeaaef2`.
+
+The diagnostic checks exact identity, annual ATP coverage count, disjoint dated/not-held entries, four GS inventory slots per year and total partition, then runs the review planner with *no* supplied approved/resolved candidate binding. It outputs only aggregate counts, text digests and roster digest; no edition ID list, match data or historical parameter values. It cannot certify old inventories as currently correct. Source text SHA-256 values refer to fetched UTF-8 content, not original third-party documents.
+
+| Measure | Count |
+|---|---:|
+| Years | 27 |
+| Dated ATP rows | 1636 |
+| ATP known-not-held | 24 |
+| GS nominal slots | 108 |
+| GS not-held | 1 |
+| Total declared roster slots | 1768 |
+| Candidates intentionally blocked in this diagnostic (no resolved binding supplied) | 1743 |
+| Source-labelled not-held | 25 |
+| Template / exception packets generated | 0 / 0 |
+
+Diagnostic scope digest: `6b00f37c9669516341504d1897de40dc33cc89bd89e182d89bf277abd2f024b1`. This reconciles the older #2258 crosswalk counts, not latest historical truth. Four GS in 2026 are unreviewed in the older inventory; 31 additional known-not-held records reported in #2258's 2020–22 source-branch reconciliation have not been added to this pinned roster; the missing Next Gen 2026 file/status and provisional records still require reconciliation. No novel source facts or per-edition data are published. Zero candidate packets here means intentionally no verified compiler artifacts supplied; not a claim none of the prior reference profiles work.
+
+## Tests and next engineering increment
+
+- **68/68** named connector-side V8 assertions passed with an independent injected SHA-256 reference implementation (including known hash vectors, negative input/JSON tests, dependency and exact scope invalidation, exception separation, 27-year / 1,728-edition synthetic scale and ATP roster-adapter checks). The shipped CLI uses Node's standard crypto, not the reference implementation. The actual existing-calendar diagnostic also executed in V8. Local executor provisioning failed; Node CLI itself, Python tests, real match play, import, persistence and Gen II acceptance **not executed**. No assertion is a sporting test.
+- Next: use the already scoped modern pilot queue #2258. Start with one common knockout template shape (Stuttgart 2024 technical reference), use real existing engine-format, ranking and entry contracts, independently materialize the resolved profiles and prove exact compiler digests with rights-safe synthetic fixtures. Only then feed a reviewed batch into this planner. Expand to category transitions, 2007 round-robin/hybrid, 2020–22 ranking/calendar revisions, Grand Slams and 2026. No unsupported default or "one shape = one complete policy". Separate rights and actual native W52 play remain blockers; no merge or activation.

@@ -1,6 +1,6 @@
 # Rejstřík Masteru v90
 
-[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [§5 (rozpracováno)](chapter_05.md) · [§6 (rozpracováno)](chapter_06.md) · [§12 (rozpracováno)](chapter_12.md) · [§13 (rozpracováno)](chapter_13.md) · [§14 (rozpracováno)](chapter_14.md) · [§15 (rozpracováno)](chapter_15.md) · [§16 (rozpracováno)](chapter_16.md) · [§17 (rozpracováno)](chapter_17.md) · [§18 (rozpracováno)](chapter_18.md) · [§19](chapter_19.md) · [§20](chapter_20.md) · [§21 (rozpracováno)](chapter_21.md) · [§22 (rozpracováno)](chapter_22.md) · [§24 (rozpracováno)](chapter_24.md) · [§25 (rozpracováno)](chapter_25.md) · [§26 (rozpracováno)](chapter_26.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
+[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [§5 (rozpracováno)](chapter_05.md) · [§6 (rozpracováno)](chapter_06.md) · [§12 (rozpracováno)](chapter_12.md) · [§13 (rozpracováno)](chapter_13.md) · [§14 (rozpracováno)](chapter_14.md) · [§15 (rozpracováno)](chapter_15.md) · [§16 (rozpracováno)](chapter_16.md) · [§17 (rozpracováno)](chapter_17.md) · [§18 (rozpracováno)](chapter_18.md) · [§19](chapter_19.md) · [§20](chapter_20.md) · [§21 (rozpracováno)](chapter_21.md) · [§22 (rozpracováno)](chapter_22.md) · [§23 (rozpracováno)](chapter_23.md) · [§24 (rozpracováno)](chapter_24.md) · [§25 (rozpracováno)](chapter_25.md) · [§26 (rozpracováno)](chapter_26.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
 
 [M · celý Master](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md) má 7 324 řádků. Zachyceno 411/411 nadpisů (100 %), z toho pět v úvodu, 36 názvů kapitol a 370 podřízených nadpisů. Rozpad podle Markdownu je 37 H1, 318 H2 a 56 H3. Formální číslování ponecháváme i tam, kde se liší od úrovně značky. Obsah mezi dvěma nadpisy patří předchozímu, včetně tabulek, poznámek a výjimek. Konec bloku je řádek před dalším nadpisem stejné nebo vyšší úrovně. U §31 byla zachycena označení PAQ-001 až PAQ-157, v §35 IMP-001 až IMP-021. Tyto odkazy nejsou samostatným počtem požadavků. Přehled zachovává i nečíslované oddíly.
 
@@ -15,14 +15,14 @@
 | [02 · Viewer a Admin mód](chapter_02.md) | 326–411 | 6 | 218 | 195 | 122/195 (62,6 %) | 126/195 (64,6 %) | 10/195 (5,1 %) | 9/195 (4,6 %) |
 | [03 · Run model](chapter_03.md) | 412–630 | 12 | 480 | 464 | 339/464 (73,1 %) | 339/464 (73,1 %) | 166/464 (35,8 %) | 129/464 (27,8 %) |
 | [04 · Packages a jejich skládání (částečně)](chapter_04.md) | 631–888 | 13 | 368* | ? | 216* | 216* | — | — |
-| 05 · Země, populace a generování talentu | 889–1024 | 6 | 0 | ? | — | — | — | — |
+| [05 · Země, populace a generování talentu (částečně)](chapter_05.md) | 889–1024 | 6 | 150* | ? | 116* | 116* | — | — |
 | [06 · Čas, sezony a aktuální bod historie (částečně)](chapter_06.md) | 1025–1257 | 13 | 266* | ? | 200* | 201* | 20* | 20* |
 | [07 · Branch a checkpoint model](chapter_07.md) | 1258–1430 | 11 | 349 | 317 | 90/317 (28,4 %) | 95/317 (30,0 %) | 17/317 (5,4 %) | 13/317 (4,1 %) |
 | [08 · Ukládání a ochrana neuložené práce](chapter_08.md) | 1431–1490 | 4 | 87 | 73 | 34/73 (46,6 %) | 44/73 (60,3 %) | 2/73 (2,7 %) | 2/73 (2,7 %) |
 | [09 · Generování hráčů](chapter_09.md) | 1491–1703 | 11 | 542 | 484 | 224/484 (46,3 %) | 225/484 (46,5 %) | 1/484 (0,2 %) | 1/484 (0,2 %) |
 | [10 · Hráčský profil a identita](chapter_10.md) | 1704–1840 | 5 | 273 | 240 | 174/240 (72,5 %) | 174/240 (72,5 %) | 6/240 (2,5 %) | 6/240 (2,5 %) |
 | [11 · Schopnosti, potenciál, vývoj a hráčská AI](chapter_11.md) | 1841–2135 | 7 | 919 | 784 | 623/784 (79,5 %) | 623/784 (79,5 %) | 64/784 (8,2 %) | 64/784 (8,2 %) |
-| 12 · Věk, stárnutí a retirement | 2136–2193 | 6 | 0 | ? | — | — | — | — |
+| [12 · Věk, stárnutí a retirement (částečně)](chapter_12.md) | 2136–2193 | 6 | 45* | ? | 34* | 34* | — | — |
 | [13 · Turnaje, identity a kalendář (částečně)](chapter_13.md) | 2194–2552 | 15 | 251* | ? | 125* | 144* | — | — |
 | [14 · Turnajové kategorie a sezonní pravidla (částečně)](chapter_14.md) | 2553–2656 | 8 | 77* | ? | 29* | 29* | — | — |
 | [15 · Přihlášky, kvalifikace a losy (částečně)](chapter_15.md) | 2657–3134 | 20 | 336* | ? | 241* | 261* | — | — |
@@ -32,11 +32,11 @@
 | [19 · Prize money a finance (částečně)](chapter_19.md) | 3878–3952 | 3 | 61* | ? | 54* | 54* | — | — |
 | [20 · Disciplína a doping (částečně)](chapter_20.md) | 3953–3982 | 3 | 20* | ? | 13* | 13* | — | — |
 | [21 · Statistiky, H2H, historie a ocenění (částečně)](chapter_21.md) | 3983–4073 | 8 | 73* | ? | 44* | 44* | — | — |
-| 22 · Predikce | 4074–4327 | 17 | 0 | ? | — | — | — | — |
-| 23 · Viewer navigace a stránky | 4328–4492 | 10 | 0 | ? | — | — | — | — |
-| 24 · Export, import a přenositelnost | 4493–4579 | 4 | 0 | ? | — | — | — | — |
-| 25 · Audit, bezpečné mutace a validace | 4580–4755 | 9 | 0 | ? | — | — | — | — |
-| 26 · Velké samostatné soutěže | 4756–4881 | 11 | 0 | ? | — | — | — | — |
+| [22 · Predikce (částečně)](chapter_22.md) | 4074–4327 | 17 | 169* | ? | 44* | 44* | — | — |
+| [23 · Viewer navigace a stránky (částečně)](chapter_23.md) | 4328–4492 | 10 | 106* | ? | 60* | 62* | — | — |
+| [24 · Export, import a přenositelnost (částečně)](chapter_24.md) | 4493–4579 | 4 | 68* | ? | 59* | 59* | — | — |
+| [25 · Audit, bezpečné mutace a validace (částečně)](chapter_25.md) | 4580–4755 | 9 | 148* | ? | 105* | 108* | — | — |
+| [26 · Velké samostatné soutěže (částečně)](chapter_26.md) | 4756–4881 | 11 | 132* | ? | 68* | 72* | — | — |
 | 27 · Design a UX | 4882–5255 | 26 | 0 | ? | — | — | — | — |
 | 28 · Přehled nyní pevně rozhodnutých základů | 5256–5675 | 1 | 0 | ? | — | — | — | — |
 | 29 · Prozatímní pracovní pravidla | 5676–5770 | 1 | 0 | ? | — | — | — | — |
@@ -70,6 +70,7 @@
 \* §12: 45 ID, 41 účinných, 34 B / 34 C posouzených; další volné MA-12-0046; native voluntary retirement, inactive, comeback gap.
 \* §5: 150 ID, 135 účinných, 116 B / 116 C posouzených; další volné MA-05-0151; §5.1–5.5 pokryty výřezy, zbývající U a atomizace otevřené.
 \* §22: 169 ID, 147 účinných (budoucí směry mimo PA), 44 B / 44 C posouzených; další volné MA-22-0170; §22.1–16 výřezy, zbývající U/atomizace otevřené.
+\* §23: 106 ID, 99 účinných (převážně Viewer po PA), 60 B / 62 C posouzených; další volné MA-23-0107. Zvlášť povinný Admin PA Replay.
 \* §24: 68 ID, 64 účinných, 59 B / 59 C posouzených; další volné MA-24-0069; §3 V34–47 důkazy neopakovány, stock archivy vs private L5 CLI.
 \* §25: 148 ID, 139 účinných, 105 B / 108 C posouzených; další volné MA-25-0149; §25.1–6.1 + D09 pokryty výřezy, zbývající U a atomizace otevřené.
 \* §26: 132 ID, 118 účinných, 68 B / 72 C posouzených; další volné MA-26-0133. Team WC a olympiáda mimo PA, viz [§26](chapter_26.md).

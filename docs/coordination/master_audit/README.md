@@ -48,6 +48,8 @@
 
 - **§22 první výřez:** 108 ID (92 posouditelných budoucích směrů, NENÍ PA brána), 25/25 B/C posouzených. Match Lab batch a paired comparison využívají skutečný kernel, nejsou obecný Forecast. Legacy Talent Intake ukládá pre-generation forecast (doplněný §5 důkaz), native payload jiný. Forecast/Future Locks mimo blokující PA M6119. Druhý výřez +61 ID, celkem 169 (147 posouditelných budoucích směrů), 44/44 B/C posouzeno. Existing paired Lab a historical Saved source + filter foundation; žádný důkaz Forecast seed/session/replay/pins/weighted Rare Event nebo plného counterfactual. [§22](chapter_22.md).
 
+**§23 rozpracováno:** 106 ID (99 posouditelných, převážně Viewer po PA), 60 B / 62 C posouzeno. Search/Home ignorují vybraný week, navzdory správnému Run/Branch scope; nativní exact Saved readers užší. PA Admin Replay má krokování, ale výslovně neexponuje health/exceptional events. [§23](chapter_23.md).
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

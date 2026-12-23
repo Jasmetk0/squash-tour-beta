@@ -1,10 +1,10 @@
-"""Closed seasons of a long career on demand, for the dedicated L5 Admin.
+"""Closed Editions of a long career on demand, for the dedicated L5 Admin.
 
 The ordinary inspection projects every closed Edition before the Admin can
-show anything, so its first answer grows with each season. This opt-in
-reader answers with the current season and a catalogue of the older ones.
-Their matches are read when an operator opens an Edition or a season, by
-the same strict projection. Preview, simulation, Save and replay use none
+show anything, so its first answer grows with each played tournament. This
+opt-in reader answers with the open Editions and a catalogue of the closed
+ones, those of the current season included. Their matches are read when an
+operator opens an Edition or a season, by the same strict projection. Preview, simulation, Save and replay use none
 of it, and nothing here is persisted.
 """
 
@@ -123,7 +123,7 @@ def _project(runtime, ids, events):
 
 
 class ClosedSeasons(EditionInspection):
-    """The Admin cache of one runtime, holding only the seasons asked for so far."""
+    """The Admin cache of one runtime, holding only the Editions asked for so far."""
 
     def __init__(self):
         super().__init__()
@@ -161,7 +161,6 @@ class ClosedSeasons(EditionInspection):
 
     def _refresh(self, runtime, version):
         self._synchronize(runtime, version)
-        self._load(runtime, self._season(runtime.state.week.season_index))
 
     def _compact(self, runtime, wanted):
         counted = counted_sources(runtime.state)
@@ -175,23 +174,16 @@ class ClosedSeasons(EditionInspection):
     def _combine(self, runtime, view):
         if self.catalog.keys() & view["edition_evidence"].keys():
             raise G2IntegrityError("Edition is present in both closed and live history")
-        current = runtime.state.week.season_index
-        evidence, contributions = self._compact(runtime, self._season(current))
-        for pid, live in view["contributions"].items():
-            contributions.setdefault(pid, []).extend(live)
-        older = {}
+        seasons = {}
         for _, row in self.catalog.values():
-            if row["week"]["season_index"] != current:
-                older.setdefault(row["week"]["season_index"], []).append(row)
+            seasons.setdefault(row["week"]["season_index"], []).append(row)
         return {
             **view,
-            "edition_evidence": {**evidence, **view["edition_evidence"]},
-            "contributions": contributions,
             "deferred_history": {
-                "schema_version": "gen2_deferred_history.v1",
-                "seasons": [{"season_index": index, "editions": rows} for index, rows in sorted(older.items())],
-                # Evidence and point contributions above leave these seasons out.
-                "complete": not older,
+                "schema_version": "gen2_deferred_history.v2",
+                "seasons": [{"season_index": index, "editions": rows} for index, rows in sorted(seasons.items())],
+                # Evidence and point contributions of this view leave all these Editions out.
+                "complete": not seasons,
             },
         }
 

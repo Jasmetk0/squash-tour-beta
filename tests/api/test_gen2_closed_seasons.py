@@ -1,4 +1,4 @@
-"""Older seasons on demand: the same evidence as a full inspection, read only when opened."""
+"""Closed Editions on demand: the same evidence as a full inspection, read only when opened."""
 
 import json
 import sqlite3
@@ -42,7 +42,7 @@ def _merged(*parts):
     return {player: sorted(items, key=lambda r: r["source_fingerprint"]) for player, items in rows.items()}
 
 
-def _same_history(tour, view, full):
+def _same_history(tour, view, full, *, position=()):
     """The overview and the opened seasons together are exactly the full inspection."""
     deferred = view["deferred_history"]
     parts = [_history(tour, season_index=row["season_index"]) for row in deferred["seasons"]]
@@ -53,7 +53,7 @@ def _same_history(tour, view, full):
         full["contributions"])
     kept = view.keys() - {"edition_evidence", "contributions", "deferred_history"}
     assert kept == full.keys() - {"edition_evidence", "contributions"}
-    assert [key for key in kept if view[key] != full[key]] == []
+    assert {key for key in kept if view[key] != full[key]} == set(position)
     for part, row in zip(parts, deferred["seasons"], strict=True):
         assert part["editions"] == row["editions"]
         assert part["saved_head_revision_id"] == view["saved_head_revision_id"]
@@ -76,7 +76,7 @@ def _damage(database, run, branch, chosen):
 
 
 @pytest.mark.smoke
-def test_older_season_is_read_when_opened_and_equals_the_full_history(tmp_path, monkeypatch):
+def test_closed_editions_are_read_when_opened_and_equal_the_full_history(tmp_path, monkeypatch):
     career = _campaign_root(tmp_path)
     old, recent = GROUPS
     with career.serve() as tour:
@@ -99,10 +99,10 @@ def test_older_season_is_read_when_opened_and_equals_the_full_history(tmp_path, 
         detail = _history(tour, edition_id=old[1])
         assert detail["edition_evidence"] == {old[1]: full["edition_evidence"][old[1]]}
         view = tour.view()
-        assert view["edition_evidence"].keys() == set(recent)
+        assert view["edition_evidence"] == {} and view["contributions"] == {}
         deferred = view["deferred_history"]
-        assert not deferred["complete"] and [r["season_index"] for r in deferred["seasons"]] == [0]
-        assert {e["edition_id"] for e in deferred["seasons"][0]["editions"]} == set(old)
+        assert not deferred["complete"] and [r["season_index"] for r in deferred["seasons"]] == [0, 1]
+        assert [{e["edition_id"] for e in r["editions"]} for r in deferred["seasons"]] == [set(old), set(recent)]
         _same_history(tour, view, full)
         for query, status in (("", 422), ("season_index=0&edition_id=" + old[0], 422), ("season_index=-1", 422),
                               ("season_index=7", 404), ("edition_id=unknown", 404)):
@@ -114,25 +114,23 @@ def test_older_season_is_read_when_opened_and_equals_the_full_history(tmp_path, 
         assert not draft["saved"] and draft["deferred_history"] == deferred
         assert _history(tour, edition_id=old[0])["draft_version"] == draft["draft_version"]
         later = tour.save()
-        assert later["saved"] and later["edition_evidence"] == view["edition_evidence"]
+        assert later["saved"] and later["deferred_history"] == deferred
 
-        # Back in the first season its Editions are current again; the later ones do not exist.
+        # Back in the first season the later Editions do not exist.
         tour.restore(first["saved_head_revision_id"])
         restored = tour.view()
         assert _position(restored) == (0, 5)
-        assert restored["deferred_history"] == {
-            "schema_version": "gen2_deferred_history.v1", "seasons": [], "complete": True}
-        assert restored["edition_evidence"] == first["edition_evidence"]
-        assert _merged(restored["contributions"]) == _merged(first["contributions"])
+        _same_history(tour, restored, first, position=("saved_head_revision_id", "draft_version"))
         _history(tour, 404, edition_id=recent[0])
         tour.restore(later["saved_head_revision_id"])
 
-    # Damage in an older season stops its own detail. The untouched seasons stay readable, and
-    # the full inspection refuses as before.
+    # Damage in one season stops its own detail. The untouched season stays readable, and the
+    # full inspection refuses as before.
     assert _damage(career.database, career.run, career.source, lambda text: f'"{old[0]}"' in text)
     with career.serve() as tour:
-        view = tour.view()
-        assert view["edition_evidence"] == later["edition_evidence"]
+        assert tour.view()["deferred_history"] == deferred
+        assert _history(tour, season_index=1)["edition_evidence"] == {
+            eid: full["edition_evidence"][eid] for eid in recent}
         for _ in range(2):
             assert "does not inflate" in str(_history(tour, 409, edition_id=old[0]))
             _history(tour, 409, season_index=0)
@@ -174,15 +172,17 @@ def test_matches_held_in_the_active_window_do_not_read_the_whole_career(tmp_path
         draft = tour.view()
         assert not draft["saved"] and draft["state"]["week"]["week"] == 10
         assert ordinary not in {row["edition"]["edition_id"] for row in draft["state"]["editions"]}
-        evidence = draft["edition_evidence"][ordinary]
+        assert ordinary not in draft["edition_evidence"]
+        evidence = _history(tour, edition_id=ordinary)["edition_evidence"][ordinary]
         assert len(evidence["matches"]) == 6 and len(evidence["results"]) == 7
         saved = tour.save()
-        assert saved["edition_evidence"] == draft["edition_evidence"]
+        assert saved["deferred_history"] == draft["deferred_history"]
+        assert _history(tour, edition_id=ordinary)["edition_evidence"] == {ordinary: evidence}
     with career.serve() as tour:
         assert _history(tour, edition_id=ordinary)["edition_evidence"] == {ordinary: evidence}
         reopened = tour.view()
         assert reopened["edition_evidence"] == saved["edition_evidence"]
-        assert reopened["contributions"] == saved["contributions"]
+        assert reopened["deferred_history"] == saved["deferred_history"]
     monkeypatch.delenv(closed_seasons.FLAG)
     with career.serve() as tour:
         assert "does not inflate" in str(call("GET", tour.url, 409))
@@ -349,19 +349,20 @@ def test_catalogue_follows_only_the_authenticated_directory(monkeypatch):
         runtime.closed.update({"tour.editions": sequence(editions), "cp.events": sequence(events)})
         runtime.windows.update({"tour.editions": window(editions), "cp.events": window(events)})
 
-    runtime = SimpleNamespace(closed={}, windows={}, sink=object(),
-                              state=SimpleNamespace(week=SimpleNamespace(season_index=1)))
+    runtime = SimpleNamespace(closed={}, windows={}, sink=object())
     close(["d1"], ["s"])
     reader = closed_seasons.ClosedSeasons()
     reader._refresh(runtime, 7)
-    assert projected == [()] and not reader.rows
+    assert not projected and list(reader.catalog) == ["one"]  # an overview reads no match at all
+    reader._load(runtime, ["one"])
     close(["d1", "d2"], ["s", "t"])
     reader._refresh(runtime, 7)
-    reader._refresh(runtime, 7)
-    assert [ids for ids in projected if ids] == [("two",)]
+    assert list(reader.catalog) == ["one", "two"]
+    reader._load(runtime, ["one", "two"])
+    assert projected == [("one",), ("two",)]
     # Another writer discards what was read before; a second closing of one Edition is refused.
     reader._refresh(runtime, 8)
-    assert [ids for ids in projected if ids] == [("two",), ("two",)]
+    assert not reader.rows
     close(["d1", "d2", "d3"], ["s", "t", "u"])
     with pytest.raises(G2IntegrityError, match="Duplicate closed Edition"):
         reader._refresh(runtime, 8)

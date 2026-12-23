@@ -6,7 +6,7 @@
 
 ## Pokrytí
 
-**Audit obnoven na žádost vlastníka 23. 12. 2026 v 11:32 CET.** Soupis požadavků je dokončen pro 8/36 kapitol (22,2 % kapitol). V dosud inventarizovaných kapitolách: N 2 961, E 2 645; audit B 2081/2645 (78,7 %), C 2096/2645 (79,2 %); ověřená shoda B 267/2645 (10,1 %), C 225/2645 (8,5 %). Zbývá 28 kapitol bez atomární inventury (plus úvod), v již inventarizovaných účinných položkách B 564 a C 549 NOT YET AUDITED. Jde o výřez, nikoli celý Master. Celkový počet požadavků a procenta za celý produkt jsou **neznámé**. Úvod je samostatný zdroj mimo 36 kapitol. Sloupec H udává počet všech zachycených nadpisů oddílu včetně jeho názvu. N je počet inventarizovaných položek, E počet hodnotitelných. Audit a ověření mají jmenovatel E. Otazník znamená neznámý jmenovatel, pomlčka nevyčíslitelné procento. Nula v N znamená, že v této dávce nebyla přidělena žádná ID.
+**Audit obnoven na žádost vlastníka 23. 12. 2026 v 11:32 CET.** Soupis požadavků je dokončen pro 8/36 kapitol (22,2 % kapitol). V dosud inventarizovaných kapitolách: N 2 961, E 2 645; audit B 2149/2645 (81,2 %), C 2163/2645 (81,8 %); ověřená shoda B 267/2645 (10,1 %), C 225/2645 (8,5 %). Zbývá 28 kapitol bez atomární inventury (plus úvod), v již inventarizovaných účinných položkách B 496 a C 482 NOT YET AUDITED. Jde o výřez, nikoli celý Master. Celkový počet požadavků a procenta za celý produkt jsou **neznámé**. Úvod je samostatný zdroj mimo 36 kapitol. Sloupec H udává počet všech zachycených nadpisů oddílu včetně jeho názvu. N je počet inventarizovaných položek, E počet hodnotitelných. Audit a ověření mají jmenovatel E. Otazník znamená neznámý jmenovatel, pomlčka nevyčíslitelné procento. Nula v N znamená, že v této dávce nebyla přidělena žádná ID.
 
 | Kód a oddíl | M řádky | H | N | E | Audit B | Audit C | Ověřeno B | Ověřeno C |
 |---|---|---:|---:|---:|---|---|---|---|
@@ -19,7 +19,7 @@
 | [06 · Čas, sezony a aktuální bod historie (částečně)](chapter_06.md) | 1025–1257 | 13 | 266* | ? | 257* | 257* | 21* | 21* |
 | [07 · Branch a checkpoint model](chapter_07.md) | 1258–1430 | 11 | 349 | 317 | 317/317 (100,0 %) | 317/317 (100,0 %) | 17/317 (5,4 %) | 13/317 (4,1 %) |
 | [08 · Ukládání a ochrana neuložené práce](chapter_08.md) | 1431–1490 | 4 | 87 | 73 | 73/73 (100,0 %) | 73/73 (100,0 %) | 2/73 (2,7 %) | 2/73 (2,7 %) |
-| [09 · Generování hráčů](chapter_09.md) | 1491–1703 | 11 | 542 | 484 | 298/484 (61,6 %) | 299/484 (61,8 %) | 1/484 (0,2 %) | 1/484 (0,2 %) |
+| [09 · Generování hráčů](chapter_09.md) | 1491–1703 | 11 | 542 | 484 | 366/484 (75,6 %) | 366/484 (75,6 %) | 1/484 (0,2 %) | 1/484 (0,2 %) |
 | [10 · Hráčský profil a identita](chapter_10.md) | 1704–1840 | 5 | 273 | 240 | 174/240 (72,5 %) | 174/240 (72,5 %) | 6/240 (2,5 %) | 6/240 (2,5 %) |
 | [11 · Schopnosti, potenciál, vývoj a hráčská AI](chapter_11.md) | 1841–2135 | 7 | 919 | 784 | 623/784 (79,5 %) | 623/784 (79,5 %) | 64/784 (8,2 %) | 64/784 (8,2 %) |
 | [12 · Věk, stárnutí a retirement (částečně)](chapter_12.md) | 2136–2193 | 6 | 45* | ? | 34* | 34* | — | — |

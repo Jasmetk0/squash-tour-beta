@@ -4,18 +4,18 @@
 
 **23. 12. 2026 · první průchod.** Admin na obou revizích přijal čtyři hráče, oddělil potvrzení od Save a po restartu vrátil stejný stav. Při kombinaci zámku pole a regenerace jsem u stejného ID naměřil změnu uzamčené hodnoty z 99 na 60. V odděleném starším registru se navíc ztrácí omezení země u prázdné sezony. Startovní generátor používá pevný počet a přímý odhad schopnosti. V prozkoumané nativní cestě C se další ročníky samy nedoplňují.
 
-**N = 542 · E = 484.** Audit B 298/484 (61,6 %), C 299/484 (61,8 %). Ověřeno B 1/484 (0,2 %), C 1/484 (0,2 %). Ověřená výjimka 0010 říká jen to, že Run může mít méně než tisíc hráčů. Jde o první průchod, nikoli odhad připravenosti.
+**N = 542 · E = 484.** Audit B 366/484 (75,6 %), C 366/484 (75,6 %). Ověřeno B 1/484 (0,2 %), C 1/484 (0,2 %). Ověřená výjimka 0010 říká jen to, že Run může mít méně než tisíc hráčů. Jde o první průchod, nikoli odhad připravenosti.
 
 | Stav | B | C |
 |---|---:|---:|
 | IMPLEMENTED & VERIFIED | 1 | 1 |
-| IMPLEMENTED | 34 | 36 |
-| PARTIAL | 223 | 226 |
+| IMPLEMENTED | 40 | 42 |
+| PARTIAL | 260 | 262 |
 | INCORRECT | 23 | 24 |
-| NOT IMPLEMENTED | 17 | 12 |
+| NOT IMPLEMENTED | 42 | 37 |
 | UNDECIDED | 56 | 56 |
 | SUPERSEDED | 2 | 2 |
-| NOT YET AUDITED | 186 | 185 |
+| NOT YET AUDITED | 118 | 118 |
 
 ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, sedm buněk, prefix `| MA-09-`, B/C ve čtvrté a páté buňce. E vynechává otevřené a nahrazené. Audit zahrnuje prvních pět stavů.
 
@@ -201,7 +201,7 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0160 | 1567 | Zdravotní prahy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0161 | 1567 | Ruční hráč smí mít jiný stav nebo historii | PARTIAL | PARTIAL | R09EXC | Ø |
 | MA-09-0162 | 1571 | ~ Vliv ambicí | PARTIAL | PARTIAL | T | Ø |
-| MA-09-0163 | 1571 | ~ Vliv očekávané šance na přidělení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0163 | 1571 | ~ Vliv očekávané šance na přidělení | PARTIAL | PARTIAL | R09VIS | Ø |
 | MA-09-0164 | 1573 | Přesný vzorec AI | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0165 | 1573 | Typické a pozorované minimální věky bez další pevné brány | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0166 | 1573 | Postup kalibrace | UNDECIDED | UNDECIDED | M | Ø |
@@ -209,40 +209,40 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0168 | 1575 | ~ Přípustná technická příprava celé generace na začátku sezony | PARTIAL | PARTIAL | H | Ø |
 | MA-09-0169 | 1575 | Definitivní technika předgenerování | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0170 | 1577,1641 | Zpřístupnění při otevření weeku v samostatném Week Transition před prvním Simulation Slotem | PARTIAL | PARTIAL | H | P9 |
-| MA-09-0171 | 1579,1591,1639 | Admin výchozí seznam a přehled až od zpřístupnění | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
-| MA-09-0172 | 1581 | Viewer před Tour v oddělené juniorské sekci | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
-| MA-09-0173 | 1581 | Vlastní omezený profil | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
-| MA-09-0174 | 1581 | Globálně dohledatelný prospect | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
-| MA-09-0175 | 1583 | Profesionální seznam až po vstupu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0176 | 1583 | Po vstupu pokračuje stejný profil | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0177 | 1585,1589 | Bez běžné juniorské zápasové historie a okruhu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0178 | 1587,1589 | + Juniorské MS jako výjimka mimo první pre-alphu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0179 | 1587,1589 | ~ Pravděpodobně jediný juniorský turnaj | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0180 | 1591 | Oddělit pravděpodobnostní Talent Preview a skutečné hráče | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0181 | 1591 | Finální Expected vs Generated pro uzavřený ročník | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0182 | 1591 | Označit průběžný stav jako neúplný · §27.19 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0171 | 1579,1591,1639 | Admin výchozí seznam a přehled až od zpřístupnění | PARTIAL | PARTIAL | R09VIS V≠ | Ø |
+| MA-09-0172 | 1581 | Viewer před Tour v oddělené juniorské sekci | IMPLEMENTED | IMPLEMENTED | R09VIS V≠ | Ø |
+| MA-09-0173 | 1581 | Vlastní omezený profil | PARTIAL | PARTIAL | R09VIS V≠ | Ø |
+| MA-09-0174 | 1581 | Globálně dohledatelný prospect | NOT IMPLEMENTED | NOT IMPLEMENTED | R09VIS V≠ | Ø |
+| MA-09-0175 | 1583 | Profesionální seznam až po vstupu | PARTIAL | PARTIAL | R09VIS | Ø |
+| MA-09-0176 | 1583 | Po vstupu pokračuje stejný profil | PARTIAL | PARTIAL | R09VIS | Ø |
+| MA-09-0177 | 1585,1589 | Bez běžné juniorské zápasové historie a okruhu | IMPLEMENTED | IMPLEMENTED | R09VIS | Ø |
+| MA-09-0178 | 1587,1589 | + Juniorské MS jako výjimka mimo první pre-alphu | NOT IMPLEMENTED | NOT IMPLEMENTED | R09VIS | Ø |
+| MA-09-0179 | 1587,1589 | ~ Pravděpodobně jediný juniorský turnaj | NOT IMPLEMENTED | NOT IMPLEMENTED | R09VIS | Ø |
+| MA-09-0180 | 1591 | Oddělit pravděpodobnostní Talent Preview a skutečné hráče | PARTIAL | PARTIAL | R09VIS | Ø |
+| MA-09-0181 | 1591 | Finální Expected vs Generated pro uzavřený ročník | PARTIAL | PARTIAL | R09VIS | Ø |
+| MA-09-0182 | 1591 | Označit průběžný stav jako neúplný · §27.19 | PARTIAL | PARTIAL | R09VIS | Ø |
 
 ### 9.3 · Ruční vytvoření, import, lock a regenerace
 
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
-| MA-09-0183 | 1595 | Import hráčů vedle generování a ruční tvorby · PAQ-149 | NOT YET AUDITED | NOT YET AUDITED | Ø | P8 |
-| MA-09-0184 | 1595 | CSV staging | NOT YET AUDITED | NOT YET AUDITED | Ø | P8 |
-| MA-09-0185 | 1595 | XLSX staging | NOT YET AUDITED | NOT YET AUDITED | Ø | P8 |
-| MA-09-0186 | 1595 | Náhled před importem | NOT YET AUDITED | NOT YET AUDITED | Ø | P8 |
-| MA-09-0187 | 1595 | Validace importu | NOT YET AUDITED | NOT YET AUDITED | Ø | P8 |
-| MA-09-0188 | 1595 | Zachování identity | NOT YET AUDITED | NOT YET AUDITED | Ø | P8 |
-| MA-09-0189 | 1595 | Původ importu | NOT YET AUDITED | NOT YET AUDITED | Ø | P8 |
-| MA-09-0190 | 1595 | Bezpečné řešení kolizí | NOT YET AUDITED | NOT YET AUDITED | Ø | P8 |
-| MA-09-0191 | 1595 | Import nepřepíše uloženou historii | NOT YET AUDITED | NOT YET AUDITED | Ø | P8 |
+| MA-09-0183 | 1595 | Import hráčů vedle generování a ruční tvorby · PAQ-149 | PARTIAL | PARTIAL | R09IMPORT | P8 |
+| MA-09-0184 | 1595 | CSV staging | PARTIAL | PARTIAL | R09IMPORT | P8 |
+| MA-09-0185 | 1595 | XLSX staging | NOT IMPLEMENTED | NOT IMPLEMENTED | R09IMPORT | P8 |
+| MA-09-0186 | 1595 | Náhled před importem | PARTIAL | PARTIAL | R09IMPORT | P8 |
+| MA-09-0187 | 1595 | Validace importu | PARTIAL | PARTIAL | R09IMPORT | P8 |
+| MA-09-0188 | 1595 | Zachování identity | PARTIAL | PARTIAL | R09IMPORT | P8 |
+| MA-09-0189 | 1595 | Původ importu | PARTIAL | PARTIAL | R09IMPORT | P8 |
+| MA-09-0190 | 1595 | Bezpečné řešení kolizí | PARTIAL | PARTIAL | R09IMPORT | P8 |
+| MA-09-0191 | 1595 | Import nepřepíše uloženou historii | PARTIAL | PARTIAL | R09IMPORT | P8 |
 | MA-09-0192 | 1597 | Trvalý Locked Player chráněný proti regeneraci | PARTIAL | PARTIAL | L | Ø |
 | MA-09-0193 | 1599 | Ručně vytvořený hráč automaticky locked | PARTIAL | PARTIAL | L | Ø |
 | MA-09-0194 | 1601 | Ruční odemknutí hráče | PARTIAL | PARTIAL | L | Ø |
-| MA-09-0195 | 1603,1605 | Regenerace jednotlivého hráče | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0196 | 1603,1606 | Regenerace ročníku narození | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0195 | 1603,1605 | Regenerace jednotlivého hráče | PARTIAL | PARTIAL | R09Q | Ø |
+| MA-09-0196 | 1603,1606 | Regenerace ročníku narození | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q | Ø |
 | MA-09-0197 | 1603,1607 | Regenerace země | PARTIAL | PARTIAL | L | Ø |
 | MA-09-0198 | 1603,1608 | Regenerace regionu | PARTIAL | PARTIAL | L | Ø |
-| MA-09-0199 | 1603,1609 | Regenerace sezony či generace | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0199 | 1603,1609 | Regenerace sezony či generace | PARTIAL | PARTIAL | R09Q | Ø |
 | MA-09-0200 | 1603,1610 | Regenerace celého odemčeného poolu | PARTIAL | PARTIAL | L | Ø |
 | MA-09-0201 | 1612 | + Bezpečný náhled před regenerací | PARTIAL | PARTIAL | K | Ø |
 | MA-09-0202 | 1612 | + Editace před regenerací | PARTIAL | PARTIAL | K | Ø |
@@ -263,46 +263,46 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0212 | 1619 | Bez zásahů postup podle světa | PARTIAL | PARTIAL | U | Ø |
 | MA-09-0213 | 1619 | Podmínkami postupně omezit výsledek | PARTIAL | PARTIAL | U | Ø |
 | MA-09-0214 | 1619 | Každé nastavení vrátit na Automaticky podle světa | PARTIAL | PARTIAL | U | Ø |
-| MA-09-0215 | 1619,1684 | Přirozený roční intake pokračuje v simulaci bez ručního schválení každého ročníku | NOT YET AUDITED | INCORRECT | H≠ / G | P9 |
-| MA-09-0216 | 1621 | Proveditelné neobvyklé zadání vysvětlit varováním | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0215 | 1619,1684 | Přirozený roční intake pokračuje v simulaci bez ručního schválení každého ročníku | PARTIAL | INCORRECT | R09Q H≠ / G | P9 |
+| MA-09-0216 | 1621 | Proveditelné neobvyklé zadání vysvětlit varováním | PARTIAL | PARTIAL | R09Q | Ø |
 | MA-09-0217 | 1621 | Nemožné nebo rozporné zadání vrátí konkrétní konflikt | INCORRECT | INCORRECT | L | Ø |
 | MA-09-0218 | 1621 | Neignorovat podmínky | INCORRECT | INCORRECT | L | Ø |
 | MA-09-0219 | 1621 | Nenahrazovat zadané hodnoty | INCORRECT | INCORRECT | L | Ø |
 | MA-09-0220 | 1621 | Zachovat individuální variabilitu volných vlastností | PARTIAL | PARTIAL | A | Ø |
-| MA-09-0221 | 1621 | Zachovat konzistenci vztahů | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0221 | 1621 | Zachovat konzistenci vztahů | PARTIAL | PARTIAL | R09Q | Ø |
 | MA-09-0222 | 1623 | Společné podmínky pro celou dávku | PARTIAL | PARTIAL | A | Ø |
-| MA-09-0223 | 1623 | Přidat volitelnou skupinu s děděním | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0224 | 1623 | Ukázat střet společné a skupinové podmínky | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0225 | 1623 | Výslovná skupinová výjimka | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0223 | 1623 | Přidat volitelnou skupinu s děděním | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q | Ø |
+| MA-09-0224 | 1623 | Ukázat střet společné a skupinové podmínky | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q | Ø |
+| MA-09-0225 | 1623 | Výslovná skupinová výjimka | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q | Ø |
 | MA-09-0226 | 1623 | Základní podmínka počtu | PARTIAL | PARTIAL | A | Ø |
 | MA-09-0227 | 1623 | Podmínka země | PARTIAL | PARTIAL | A | Ø |
 | MA-09-0228 | 1623 | Podmínka regionu | PARTIAL | PARTIAL | A | Ø |
 | MA-09-0229 | 1623 | Podmínka věku | PARTIAL | PARTIAL | A | Ø |
-| MA-09-0230 | 1623 | Podmínka ročníku narození | NOT YET AUDITED | NOT YET AUDITED | U≠ | Ø |
-| MA-09-0231 | 1623 | Podmínka potenciálu | NOT YET AUDITED | NOT YET AUDITED | U≠ | Ø |
-| MA-09-0232 | 1623 | Podmínka vývojového typu | NOT YET AUDITED | NOT YET AUDITED | U≠ | Ø |
-| MA-09-0233 | 1623 | Vyhledat další podporovanou vlastnost | NOT YET AUDITED | NOT YET AUDITED | U≠ | Ø |
+| MA-09-0230 | 1623 | Podmínka ročníku narození | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q U≠ | Ø |
+| MA-09-0231 | 1623 | Podmínka potenciálu | PARTIAL | PARTIAL | R09Q U≠ | Ø |
+| MA-09-0232 | 1623 | Podmínka vývojového typu | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q U≠ | Ø |
+| MA-09-0233 | 1623 | Vyhledat další podporovanou vlastnost | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q U≠ | Ø |
 | MA-09-0234 | 1623 | Pevná hodnota | PARTIAL | PARTIAL | A | Ø |
 | MA-09-0235 | 1623 | Rozsah | PARTIAL | PARTIAL | A | Ø |
-| MA-09-0236 | 1623 | Podmínka konkrétního atributu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0237 | 1623 | Podmínka výšky | NOT YET AUDITED | NOT YET AUDITED | U≠ | Ø |
-| MA-09-0238 | 1623 | Podmínka hmotnosti | NOT YET AUDITED | NOT YET AUDITED | U≠ | Ø |
-| MA-09-0239 | 1623 | Podmínka rukovosti | NOT YET AUDITED | NOT YET AUDITED | U≠ | Ø |
-| MA-09-0240 | 1623 | OVR dosáhnout konzistentními atributy bez nezávislého přepisu | NOT YET AUDITED | NOT YET AUDITED | U≠ | Ø |
+| MA-09-0236 | 1623 | Podmínka konkrétního atributu | PARTIAL | PARTIAL | R09Q | Ø |
+| MA-09-0237 | 1623 | Podmínka výšky | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q U≠ | Ø |
+| MA-09-0238 | 1623 | Podmínka hmotnosti | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q U≠ | Ø |
+| MA-09-0239 | 1623 | Podmínka rukovosti | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q U≠ | Ø |
+| MA-09-0240 | 1623 | OVR dosáhnout konzistentními atributy bez nezávislého přepisu | PARTIAL | PARTIAL | R09Q U≠ | Ø |
 | MA-09-0241 | 1625 | Výchozí interval podle přirozeného podmíněného modelu | PARTIAL | PARTIAL | A | Ø |
-| MA-09-0242 | 1625 | Výslovná rovnoměrná distribuce | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0243 | 1625 | Vlastní poměr jako pravděpodobnost s náhodným výsledkem | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0244 | 1625 | Vlastní přesné zastoupení, např. 20 ze 100 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0245 | 1625 | Kombinovat režimy po podmínkách | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0246 | 1625 | Při neceločíselném poměru nabídnout proveditelné počty | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0247 | 1625 | Vyžádat výslovný souhlas místo tichého zaokrouhlení, např. 3 při 50:50 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0242 | 1625 | Výslovná rovnoměrná distribuce | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q | Ø |
+| MA-09-0243 | 1625 | Vlastní poměr jako pravděpodobnost s náhodným výsledkem | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q | Ø |
+| MA-09-0244 | 1625 | Vlastní přesné zastoupení, např. 20 ze 100 | PARTIAL | PARTIAL | R09Q | Ø |
+| MA-09-0245 | 1625 | Kombinovat režimy po podmínkách | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q | Ø |
+| MA-09-0246 | 1625 | Při neceločíselném poměru nabídnout proveditelné počty | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q | Ø |
+| MA-09-0247 | 1625 | Vyžádat výslovný souhlas místo tichého zaokrouhlení, např. 3 při 50:50 | NOT IMPLEMENTED | NOT IMPLEMENTED | R09Q | Ø |
 | MA-09-0248 | 1625 | Společné podmíněné vzorkování | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0249 | 1625 | Kalibrace vztahů a distribucí | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0250 | 1627,1667,1684 | Náhled před přidáním nemění Run | PARTIAL | PARTIAL | S | Ø |
 | MA-09-0251 | 1627,1667,1684 | Změna Working Draftu pouze explicitním přidáním | PARTIAL | PARTIAL | S | Ø |
 | MA-09-0252 | 1627,1667,1684 | Samostatný následný ruční Save | PARTIAL | PARTIAL | S | Ø |
 | MA-09-0253 | 1627 | Ponechat celý profil v náhledu | PARTIAL | PARTIAL | K | Ø |
-| MA-09-0254 | 1627 | Regenerovat vybrané | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0254 | 1627 | Regenerovat vybrané | PARTIAL | PARTIAL | R09UI | Ø |
 | MA-09-0255 | 1627 | Regenerovat zbytek | PARTIAL | PARTIAL | K | Ø |
 | MA-09-0256 | 1627 | Upravit jednotlivce | PARTIAL | PARTIAL | K | Ø |
 | MA-09-0257 | 1627 | Po úpravách zachovat podmínky | PARTIAL | PARTIAL | Q | Ø |
@@ -314,12 +314,12 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0263 | 1629,1684 | Souhrn věku | PARTIAL | PARTIAL | U | Ø |
 | MA-09-0264 | 1629,1684 | Souhrn síly či OVR | PARTIAL | PARTIAL | U | Ø |
 | MA-09-0265 | 1629,1684 | Souhrn potenciálu | PARTIAL | PARTIAL | U | Ø |
-| MA-09-0266 | 1629 | Souhrn vývojových typů | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0267 | 1629 | Přehled plnění podmínek | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0268 | 1629 | Konkrétní vysvětlená varování | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0269 | 1629 | Přepínání dávky a skupiny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0270 | 1629 | Klik na souhrn filtruje tabulku | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0271 | 1629 | Oddělit nezávislé očekávání, pokud existuje | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0266 | 1629 | Souhrn vývojových typů | NOT IMPLEMENTED | NOT IMPLEMENTED | R09UI | Ø |
+| MA-09-0267 | 1629 | Přehled plnění podmínek | PARTIAL | PARTIAL | R09UI | Ø |
+| MA-09-0268 | 1629 | Konkrétní vysvětlená varování | PARTIAL | PARTIAL | R09UI | Ø |
+| MA-09-0269 | 1629 | Přepínání dávky a skupiny | NOT IMPLEMENTED | NOT IMPLEMENTED | R09UI | Ø |
+| MA-09-0270 | 1629 | Klik na souhrn filtruje tabulku | NOT IMPLEMENTED | NOT IMPLEMENTED | R09UI | Ø |
+| MA-09-0271 | 1629 | Oddělit nezávislé očekávání, pokud existuje | PARTIAL | PARTIAL | R09UI | Ø |
 | MA-09-0272 | 1629 | Vazba náhledu a commitu na Run | PARTIAL | PARTIAL | S | Ø |
 | MA-09-0273 | 1629 | Vazba na branch | PARTIAL | PARTIAL | S | Ø |
 | MA-09-0274 | 1629 | Vazba na čas | PARTIAL | PARTIAL | S | Ø |
@@ -328,25 +328,25 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0277 | 1629 | Vazba na seed | PARTIAL | PARTIAL | S | Ø |
 | MA-09-0278 | 1629 | Doložit původ náhledu i commitu | PARTIAL | PARTIAL | S | Ø |
 | MA-09-0279 | 1629 | Ochrana proti zastarání | PARTIAL | PARTIAL | S | Ø |
-| MA-09-0280 | 1621,1629,1696 | Vynucené hodnoty označit, nevydávat za přirozenou frekvenci | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0281 | 1631 | Pojmenovaná předvolba společných podmínek | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0282 | 1631 | Uchovat skupinové podmínky | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0283 | 1631 | Uchovat explicitní hodnoty | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0284 | 1631 | Uchovat volby Automatic | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0285 | 1631 | Automatic vyhodnotit v cílovém světě a čase včetně srovnání FAX/FIFA/ATP | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0286 | 1631 | Přesné zopakování jen s konkrétními vstupy, seedem a verzí modelu, předvolba není snapshot | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0280 | 1621,1629,1696 | Vynucené hodnoty označit, nevydávat za přirozenou frekvenci | PARTIAL | PARTIAL | R09UI | Ø |
+| MA-09-0281 | 1631 | Pojmenovaná předvolba společných podmínek | PARTIAL | PARTIAL | R09UI | Ø |
+| MA-09-0282 | 1631 | Uchovat skupinové podmínky | NOT IMPLEMENTED | NOT IMPLEMENTED | R09UI | Ø |
+| MA-09-0283 | 1631 | Uchovat explicitní hodnoty | PARTIAL | PARTIAL | R09UI | Ø |
+| MA-09-0284 | 1631 | Uchovat volby Automatic | PARTIAL | PARTIAL | R09UI | Ø |
+| MA-09-0285 | 1631 | Automatic vyhodnotit v cílovém světě a čase včetně srovnání FAX/FIFA/ATP | NOT IMPLEMENTED | NOT IMPLEMENTED | R09UI | Ø |
+| MA-09-0286 | 1631 | Přesné zopakování jen s konkrétními vstupy, seedem a verzí modelu, předvolba není snapshot | PARTIAL | PARTIAL | R09UI | Ø |
 | MA-09-0287 | 1633 | Nejprve talentové předpoklady | PARTIAL | PARTIAL | M | Ø |
 | MA-09-0288 | 1633 | Nejprve vývojový typ | PARTIAL | PARTIAL | M | Ø |
 | MA-09-0289 | 1633 | Nejprve individuální vlastnosti | INCORRECT | INCORRECT | M | Ø |
 | MA-09-0290 | 1633 | Zjednodušeně dopočítat staršího hráče stejným vývojovým modelem jako v simulaci | INCORRECT | INCORRECT | M | P9 |
-| MA-09-0291 | 1633 | Zachovat ruční podmínky | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0292 | 1633 | Označit nepravděpodobné kombinace | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0293 | 1633 | Označit generační předhistorii | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0294 | 1633 | Nevydávat ji za zápasy | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0295 | 1633 | Nevydávat ji za tituly | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0296 | 1633 | Nevydávat ji za ranking | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0297 | 1633 | Nevydávat ji za celé odehrané sezony | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0298 | 1633 | Výsledkový podklad jen při odpovídající výslovné variantě §9.1 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0291 | 1633 | Zachovat ruční podmínky | PARTIAL | PARTIAL | R09PREH | Ø |
+| MA-09-0292 | 1633 | Označit nepravděpodobné kombinace | NOT IMPLEMENTED | NOT IMPLEMENTED | R09PREH | Ø |
+| MA-09-0293 | 1633 | Označit generační předhistorii | PARTIAL | PARTIAL | R09PREH | Ø |
+| MA-09-0294 | 1633 | Nevydávat ji za zápasy | IMPLEMENTED | IMPLEMENTED | R09PREH | Ø |
+| MA-09-0295 | 1633 | Nevydávat ji za tituly | IMPLEMENTED | IMPLEMENTED | R09PREH | Ø |
+| MA-09-0296 | 1633 | Nevydávat ji za ranking | IMPLEMENTED | IMPLEMENTED | R09PREH | Ø |
+| MA-09-0297 | 1633 | Nevydávat ji za celé odehrané sezony | IMPLEMENTED | IMPLEMENTED | R09PREH | Ø |
+| MA-09-0298 | 1633 | Výsledkový podklad jen při odpovídající výslovné variantě §9.1 | PARTIAL | PARTIAL | R09PREH | Ø |
 | MA-09-0299 | 1633 | Přesné křivky | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0300 | 1633 | Startovní stavy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0301 | 1635,1648 | Libovolně hluboké vnoření skupin | UNDECIDED | UNDECIDED | M | Ø |
@@ -769,3 +769,20 @@ Vlastní návrhy mimo rozhodnutí i počty. Nemění váhy, velikosti ročníků
 **R09EXC (0153–0161):** §12 T12-1 native lifecycle retirement threshold-only rejects voluntary retirement below age, separate no-turn-pro exception. Positive no fake tour event on automatic never-pro retirement and same player/birth/source fields across transition, preserved health/career sources partial (§11 H, §21 projection finding), P 0153–58 and 0161; lack severe-health-driven early end remains actual missing path not evidence of false career creation. User-specific manual seeded different initial stage/override exists in stock prep, full canonical history/health input independent at any stage not proved. Prior G C lack automatic prepared future-player source is *specific native opening profile/root*, §5 T05-1/2 typed cohort planner actual generation not ordinary native scheduler production. Do not equate available planner with its materialization in that root. 
 
 74 B/C formerly U assessed, verified unchanged; §9 next 0163 onwards, prioritize actual intake/generator and current Admin.
+
+
+## §9.2–4 residual · viditelnost, import, podmínky, náhled
+
+**R09VIS (0163–0182):** §9 T and [turn_pro_home_opportunities](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/calendar_tour.py#L1002-L1023) known upcoming announced home edition increases hazard, but does not calculate probability of acceptance (P 0163). Existing §9 V exact B/C historical Viewer NextGen tests with no future pregeneration; [Admin historical visible prospect panel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/AuthoritativeSimulationPanel.tsx#L2684-L2710) scoped to selected week/Branch, not all default roster paths. [ViewerNextGenPlayersPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/viewer/people/ViewerNextGenPlayersPage.tsx#L164-L234) distinct NextGen list, canonical page and lifecycle filter, name/ID/country/age/visible-since summary, no separate linked detailed profile (I 0172 separate junior section; P 0171/73). [Global search](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/viewer/explore/ViewerSearchPage.tsx#L38-L47) explicitly excludes young talents, N 0174; local current-page search not global. P 0175/76 pro status switches same ID by lifecycle; stock historical restrictions and native Managed public paths distinct, full nextgen→pro display not proven. I 0177 no ordinary junior circuit/history modeled; N 0178/79 junior WC not implemented, explicitly outside first PA, M1589 provisional only. Do not invent junior championship rule. [TalentPreviewPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/TalentPreviewPage.tsx#L60-L68) explicitly expected forecast and seeded mathematical preview does not create players; [legacy materialization service](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_prospect_materialization_service.py#L48-L66) expected/generated forecast comparison persists separate (§5 residual); not the native planner and no complete annual live cohort progress/read, P 0180–82. §5 T05-1/2 and T27 earlier unchanged. Both pins read same stock behavior.
+
+**R09IMPORT (0183–0191):** [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/api/routers/world_manual_player_overrides.py#L44-L81) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/world_manual_player_overrides.py#L44-L81) CSV dry_run for legacy *manual override source registry*, country validation, new/updated/unchanged and row_number/field/message. [Import service](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/manual_player_overrides_service.py#L85-L269) duplicate override ID guard and no write on dry run; no reviewed canonical Player import staged into active Run with source identity/provenance collision UI. Existing narrow Lab import of saved player, package source conflict and V37 archive are separate, not product roster import. P 0183/84/86–91 because real legacy typed source/validation/identity and preliminary validation exists, not full canonical player import or proof against Saved overwrite across product; N 0185 XLSX staging no route. No new claim of data loss; T05-4 different country CSV import. P8 independent evidence not merged into B/C.
+
+**R09Q (0195–0247):** [B/C existing legacy registry](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/initial_player_pool_service.py#L102-L152) regenerates unlocked scope by season/country/region, not birth-year cohort; P 0199, P single by keeping complement in authenticated session, N dedicated birth cohort regenerate 0196. 0215 B P: H prepares source with explicit materialize and Save and transition admits already-prepared records; [C future cohort panel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/NativeProspectSourceEpochPanel.tsx#L39-L84) similarly requires explicit review/materialize/Save, no automatic annual catalog generation in C G root; C previous INCORRECT remains. Do not conflate automatic admission from existing receipts vs automatic birth cohort source materialization. D06 ordinary long career must replenish before calibration.
+
+[RunWorldInitialPoolPreviewRequest](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_world_initial_pool_preview_service.py#L185-L247) flat country/region/age, target 128 default1–2000 and exact country quotas; field locks are on generated identities with authenticated preview. [UI L171–193 / L755–865](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunInitialWorldSetupPanel.tsx#L755-L865) exact country quotas, age min/max, source and seed, no independent general condition groups, inheritance, conflict override, birth cohort, named development type query, property search or stature/weight/handedness condition (N 0223–25/30/32/33/37–39). P 0216/221 limited source validation, inconsistent locked values known A/K2/L; not full warning of unusual feasible designs. P 0231/36 legacy potential and seven 1–99 fields post-preview locked, no pre-generation arbitrary constraints in all 57 canonical attributes. P 0240 canonical OVR derived (§11 K); no solver to reach desired canonical OVR by constraints in this initial generator. N 0242/43/45–47 separate selectable uniform/probability/exact proportions per property and explicit noninteger feasible alternatives; P 0244 exact country count (not general feature), don't confuse internal deterministic apportionment with explicit user approval for ratio rounding. Preserve prior lock regression T and legacy silent country conflict L. 
+
+**R09UI (0254–0286):** [Keep regenerate](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunInitialWorldSetupPanel.tsx#L273-L348) changes seed and retains chosen subset, complement can represent selected regeneration (P 0254) but prior K2 lost locks on non-kept source, no new verification. [GeneratedPlayerReviewInspector summary](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/GeneratedPlayerReviewInspector.tsx#L43-L59) whole batch actual country/age/stage/potential tiers, not developmental type; N 0266. [Summary + filters L252–329](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/GeneratedPlayerReviewInspector.tsx#L252-L329) bars are div no click handler, stats always entire batch, table independently filters country/tier, no group tabs/click on summary (N 0269/70). P 0267/68 declared filtered restrictions and separate validation; not all condition actual vs requested/warning explanation. P 0271 external expected Talent Preview separate but not in same run/review. P 0280 per-field Lock and manual tags, summary not partitioned into constrained vs natural output. §9 D prior verified saved proposal reopen exact; named saved proposal preserves request+seed+explicit values/omissions/Automatic fields and source fingerprint, not reusable named cross-world conditional preset. P 0281/83/84/86, N 0282/85 group constraints and reevaluate preset Automatic in arbitrary new world/time. Recommend separate source-aware template vs frozen exact proposal.
+
+**R09PREH (0291–0298):** initial gen metadata source seed/fingerprint/stage and direct ability estimation from age not actual historical development trace, earlier §9 M/N/LOCK and §11 D. P 0291 manual constraints retained where supported but prior lock repro, N 0292 no clear unusual-yet-possible whole profile warning separate from invalid inputs; P 0293 provenance of generated opening, no model of historical development per week. I 0294–97 actual initial pool source not fabricated match/title/ranking/played season, direct numeric ability is not sport history; distinct C opening zero-ranking publication and prestart notice history §9 R09OPEN. P 0298 no faked result on zero opening baseline, other variants not implemented. Don't promote absence of simulated past into confirmation of correct historical calibration. 
+
+68 B/67 C U resolved; V unchanged. Continue §9.5 MA-09-0303 onward: opt-in future visibility source status and isolation, then table/bulk/append/prepared cohorts.

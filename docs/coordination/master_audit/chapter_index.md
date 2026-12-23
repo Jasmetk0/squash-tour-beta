@@ -28,7 +28,7 @@
 | [15 · Přihlášky, kvalifikace a losy (částečně)](chapter_15.md) | 2657–3134 | 20 | 336* | ? | 318* | 318* | — | — |
 | [16 · Formát a výsledek zápasu (částečně)](chapter_16.md) | 3135–3279 | 10 | 130* | ? | 126* | 126* | — | — |
 | [17 · Simulační model a rozsahy simulace (částečně)](chapter_17.md) | 3280–3631 | 16 | 315* | ? | 282* | 282* | — | — | — |
-| [18 · Rankingy (částečně)](chapter_18.md) | 3632–3877 | 13 | 148* | ? | 118* | 118* | — | — |
+| [18 · Rankingy (částečně)](chapter_18.md) | 3632–3877 | 13 | 148* | ? | 134* | 134* | — | — |
 | [19 · Prize money a finance (částečně)](chapter_19.md) | 3878–3952 | 3 | 61* | ? | 54* | 54* | — | — |
 | [20 · Disciplína a doping (částečně)](chapter_20.md) | 3953–3982 | 3 | 20* | ? | 13* | 13* | — | — |
 | [21 · Statistiky, H2H, historie a ocenění (částečně)](chapter_21.md) | 3983–4073 | 8 | 73* | ? | 44* | 44* | — | — |
@@ -60,7 +60,7 @@
 
 \* §17.1–17.9: 315 ID, 282 účinných, 282 B / 282 C posouzených. Další volné ID MA-17-0316.
 
-\* §18: 148 ID, 134 účinných, 118 B / 118 C posouzených. Další volné ID MA-18-0149.
+\* §18: 148 ID, 134 účinných, 134 B / 134 C posouzených. Další volné ID MA-18-0149.
 
 \* §19: 61 ID, 55 účinných, 54 B / 54 C posouzených. Další volné ID MA-19-0062.
 

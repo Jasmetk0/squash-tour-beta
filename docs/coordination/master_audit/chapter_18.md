@@ -79,7 +79,7 @@ PR only zero-valued legacy protected_ranking_points field; raw TRS correct for s
 | MA-18-0001 | 3638 | Official Ranking se aktualizuje týdně | PARTIAL | PARTIAL | OR CO | Ø |
 | MA-18-0002 | 3640 | Nový snapshot při transition vždy i při shodě pořadí/bodů | PARTIAL | PARTIAL | OR CO | Ø |
 | MA-18-0003 | 3642 | Autoritativní ranking source až po úplném turnaji nebo formálním abandoned | PARTIAL | PARTIAL | RA NC | Ø |
-| MA-18-0004 | 3642 | Suspended neaktivuje body | NOT YET AUDITED | NOT YET AUDITED | NC §16 | Ø |
+| MA-18-0004 | 3642 | Suspended neaktivuje body | PARTIAL | PARTIAL | R18TERM §13 §16 | Ø |
 | MA-18-0005 | 3644 | První Official snapshot až následující week po konci | PARTIAL | PARTIAL | OR CO | Ø |
 | MA-18-0006 | 3644 | Žádný mezistav Official s připsanými body uprostřed weeku | PARTIAL | PARTIAL | CO | Ø |
 | MA-18-0007 | 3646 | Samostatný Week Transition vytvoří snapshot před interními sloty | PARTIAL | PARTIAL | CO §6 | Ø |
@@ -94,9 +94,9 @@ PR only zero-valued legacy protected_ranking_points field; raw TRS correct for s
 | MA-18-0016 | 3656 | Ranked default, Unranked výslovný, nezávislé na category | PARTIAL | PARTIAL | §13 PT | Ø |
 | MA-18-0017 | 3657 | Package Unranked Only nelze Edition override | PARTIAL | PARTIAL | §13 | Ø |
 | MA-18-0018 | 3659 | Unranked stamina/fatigue/health/injury/form/development | PARTIAL | PARTIAL | §11 §13 | Ø |
-| MA-18-0019 | 3659 | Unranked titles/history/stats/records/H2H | NOT YET AUDITED | NOT YET AUDITED | §21 | Ø |
+| MA-18-0019 | 3659 | Unranked titles/history/stats/records/H2H | PARTIAL | PARTIAL | R18UNR T21-1 | Ø |
 | MA-18-0020 | 3659 | Unranked AI počítá bodový přínos nula | PARTIAL | PARTIAL | §15 | Ø |
-| MA-18-0021 | 3659 | Unranked AI prestiž/prize/title/representation motivace | NOT YET AUDITED | NOT YET AUDITED | §15 | Ø |
+| MA-18-0021 | 3659 | Unranked AI prestiž/prize/title/representation motivace | PARTIAL | PARTIAL | R18UNR §15 | Ø |
 | MA-18-0022 | 3661 | Odebrání Ranked statusu po konci ne přepis historie/tehdejší AI | PARTIAL | PARTIAL | RH | Ø |
 | MA-18-0023 | 3661 | Od effective bodu nové snapshoty body vyloučí transparentně | PARTIAL | PARTIAL | RH OR | Ø |
 | MA-18-0024 | 3663 | Abandoned jen skutečně odemčený stage při ukončení | NOT IMPLEMENTED | NOT IMPLEMENTED | NC RA | Ø |
@@ -128,10 +128,10 @@ PR only zero-valued legacy protected_ranking_points field; raw TRS correct for s
 | MA-18-0050 | 3694 | Exact timing, délka dle policy a odečet bodů otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-18-0051 | 3696 | Každá sezona vlastní editovatelná pravidla vč. BestN | PARTIAL | PARTIAL | POL | Ø |
 | MA-18-0052 | 3696 | Mid-season edit s warning a impact | PARTIAL | PARTIAL | POL UI | Ø |
-| MA-18-0053 | 3698 | Pracovní směr propagace do budoucích inheriting sezon, override chráněn | NOT YET AUDITED | NOT YET AUDITED | POL | Ø |
+| MA-18-0053 | 3698 | Pracovní směr propagace do budoucích inheriting sezon, override chráněn | PARTIAL | PARTIAL | R18POL | Ø |
 | MA-18-0054 | 3698 | Materializace/preview a prepared plan detail otevřený | UNDECIDED | UNDECIDED | M | Ø |
 | MA-18-0055 | 3702 | Od zvoleného weeku dál, starší official zachovány | PARTIAL | PARTIAL | OR POL | Ø |
-| MA-18-0056 | 3703 | Zpětně určit první affected state a ukázat dopady rank/entry/seed/draw/results/stats | NOT YET AUDITED | NOT YET AUDITED | POL §7 | Ø |
+| MA-18-0056 | 3703 | Zpětně určit první affected state a ukázat dopady rank/entry/seed/draw/results/stats | PARTIAL | PARTIAL | R18POL §7 | Ø |
 | MA-18-0057 | 3705 | Zpětná změna přes branch/regeneraci od bodu, new branch doporučena | PARTIAL | PARTIAL | §7 | Ø |
 | MA-18-0058 | 3707 | Jedinečné pozice bez shared places | IMPLEMENTED | IMPLEMENTED | OR | Ø |
 | MA-18-0059 | 3711 | Tie first ordered result points profile | IMPLEMENTED | IMPLEMENTED | OR | Ø |
@@ -144,17 +144,17 @@ PR only zero-valued legacy protected_ranking_points field; raw TRS correct for s
 | MA-18-0066 | 3718 | Snapshot uchová skutečné pořadí i policy, bez zpětného přepisu | PARTIAL | PARTIAL | OR RH | Ø |
 | MA-18-0067 | 3720 | Viewer/Admin vysvětlí rozhodující tie-break vrstvu | PARTIAL | PARTIAL | OR UI | Ø |
 | MA-18-0068 | 3722 | BestN whole integer min1 | IMPLEMENTED | IMPLEMENTED | OR | Ø |
-| MA-18-0069 | 3722 | 10–18 bez warning, mimo pásmo advisory yellow/orange/red roste | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-18-0069 | 3722 | 10–18 bez warning, mimo pásmo advisory yellow/orange/red roste | NOT IMPLEMENTED | NOT IMPLEMENTED | R18UI | Ø |
 | MA-18-0070 | 3722 | Red advisory není hard block pro valid N | PARTIAL | PARTIAL | OR UI | Ø |
 | MA-18-0071 | 3722 | Přesné warning barvy/práhy otevřeny | UNDECIDED | UNDECIDED | M | Ø |
 | MA-18-0072 | 3726 | Oficiální klasifikace všech Tour-entered ne-retired včetně nulových/inactive | IMPLEMENTED | IMPLEMENTED | OR | Ø |
 | MA-18-0073 | 3728 | Samostatný junior ranking není nyní povinný | UNDECIDED | UNDECIDED | M | Ø |
-| MA-18-0074 | 3730 | Juniorský filtr Tour players podle stejných MSA bodů | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-18-0074 | 3730 | Juniorský filtr Tour players podle stejných MSA bodů | NOT IMPLEMENTED | NOT IMPLEMENTED | R18UI | Ø |
 | MA-18-0075 | 3730 | Pre-Tour prospecti mimo ranking, samostatná sekce | PARTIAL | PARTIAL | OR §9 | Ø |
 | MA-18-0076 | 3732 | Retired v aktuálním rankingu není, historický profil/snapshots zůstávají | PARTIAL | PARTIAL | OR RH | Ø |
-| MA-18-0077 | 3734 | Starší poslední turnaj ≥30 týdnu vizuálně odlišit | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-18-0078 | 3736 | Toto není automatický Inactive lifecycle status | NOT YET AUDITED | NOT YET AUDITED | §12 | Ø |
-| MA-18-0079 | 3738 | PR vedle skutečného rank, actual rank jediný Official | NOT YET AUDITED | NOT YET AUDITED | PR | Ø |
+| MA-18-0077 | 3734 | Starší poslední turnaj ≥30 týdnu vizuálně odlišit | NOT IMPLEMENTED | NOT IMPLEMENTED | R18UI | Ø |
+| MA-18-0078 | 3736 | Toto není automatický Inactive lifecycle status | PARTIAL | PARTIAL | R18UI §12 | Ø |
+| MA-18-0079 | 3738 | PR vedle skutečného rank, actual rank jediný Official | NOT IMPLEMENTED | NOT IMPLEMENTED | R18PR | Ø |
 | MA-18-0080 | 3742 | PR je temporary entry value bez ranking points/falešného Official ranku | NOT IMPLEMENTED | NOT IMPLEMENTED | PR | Ø |
 | MA-18-0081 | 3744 | Health nárok injury/illness podle účinné PR policy | NOT IMPLEMENTED | NOT IMPLEMENTED | PR | Ø |
 | MA-18-0082 | 3744 | Ostatní závažné nedobrovolné překážky explicitně Admin | NOT IMPLEMENTED | NOT IMPLEMENTED | PR | Ø |
@@ -213,20 +213,34 @@ PR only zero-valued legacy protected_ranking_points field; raw TRS correct for s
 | MA-18-0135 | 3847 | Closing není entry/seeding/AI input | PARTIAL | PARTIAL | CL | Ø |
 | MA-18-0136 | 3847 | Closing pouze season summary, ne default seznam Leaderboards | PARTIAL | PARTIAL | CL UI | Ø |
 | MA-18-0137 | 3853 | Official default pohled Ranking page | PARTIAL | PARTIAL | UI | Ø |
-| MA-18-0138 | 3854 | Live podle dokončených uložených výsledků aktuálního weeku (pozdější scope) | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-18-0139 | 3856 | Live přepne Viewer na nejnovější Saved Viewer Branch stav (pozdější) | NOT YET AUDITED | NOT YET AUDITED | UI §8 | Ø |
-| MA-18-0140 | 3858 | Live historii neukládat, odvodit z posledního Official a Saved výsledků/current expiry | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-18-0141 | 3858 | Live cache případná, ne authority | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-18-0138 | 3854 | Live podle dokončených uložených výsledků aktuálního weeku (pozdější scope) | NOT IMPLEMENTED | NOT IMPLEMENTED | R18LIVE | Ø |
+| MA-18-0139 | 3856 | Live přepne Viewer na nejnovější Saved Viewer Branch stav (pozdější) | NOT IMPLEMENTED | NOT IMPLEMENTED | R18LIVE §8 | Ø |
+| MA-18-0140 | 3858 | Live historii neukládat, odvodit z posledního Official a Saved výsledků/current expiry | NOT IMPLEMENTED | NOT IMPLEMENTED | R18LIVE | Ø |
+| MA-18-0141 | 3858 | Live cache případná, ne authority | NOT IMPLEMENTED | NOT IMPLEMENTED | R18LIVE | Ø |
 | MA-18-0142 | 3860 | Přesný Live výpočet a intra-week expiring/ongoing otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-18-0143 | 3862 | Live není povinný v PA, UI nesmí falešný live výpočet nabízet | PARTIAL | PARTIAL | UI | Ø |
-| MA-18-0144 | 3866 | Country Ranking budoucí cílová funkce | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-18-0144 | 3866 | Country Ranking budoucí cílová funkce | NOT IMPLEMENTED | NOT IMPLEMENTED | R18FUT | Ø |
 | MA-18-0145 | 3868 | Výpočet Country Ranking otevřený | UNDECIDED | UNDECIDED | M | Ø |
 | MA-18-0146 | 3870 | Starší návrh ostatních ranků potvrdit zvlášť, Race viz §26 | UNDECIDED | UNDECIDED | M | Ø |
-| MA-18-0147 | 3872 | Budoucí FAX Game veřejný rating odvozený z veřejných výkonů, ne interní OVR | NOT YET AUDITED | NOT YET AUDITED | §2 | Ø |
+| MA-18-0147 | 3872 | Budoucí FAX Game veřejný rating odvozený z veřejných výkonů, ne interní OVR | NOT IMPLEMENTED | NOT IMPLEMENTED | R18FUT §2 | Ø |
 | MA-18-0148 | 3874 | Název/perioda/atributy/vzorec/UI budoucího webu otevřené | UNDECIDED | UNDECIDED | M | Ø |
 
-Dílčí vzorek 148 ID, 134 účinných, 118 B / 118 C posouzených. M3674 navazuje na existující MA-15-0138–0141 a MA-16-0030; M3837/3841 viz M3640/3650, PR M3748/3750/3798/3833 navazují na earlier PR case/eligibility položky. Další volné ID MA-18-0149. Zbývají kombinované detaily/end-to-end U; pokračovat §19/20/21 a další neprověřené kapitoly.
+Dílčí vzorek 148 ID, 134 účinných, 134 B / 134 C posouzených. M3674 navazuje na existující MA-15-0138–0141 a MA-16-0030; M3837/3841 viz M3640/3650, PR M3748/3750/3798/3833 navazují na earlier PR case/eligibility položky. Další volné ID MA-18-0149. Zbývají kombinované detaily/end-to-end U; pokračovat §19/20/21 a další neprověřené kapitoly.
 
 ### Doplnění pozitivní kontroly T18-3 (23.12.)
 
 Přesný B/C identický blob `672fd9145a61fb7c7afbecfbeb013b6b7030b53d` [tests/infrastructure/test_season_closing_fork_proof.py, L37–143](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/tests/infrastructure/test_season_closing_fork_proof.py#L37-L143) obsahuje Week60/61 výsledky, active zero effective W61 duration2, next-season boundary a fork source/zero identity. Jde o statickou kontrolu generického fixed W61 closing resolver, **ne nový běh ani native runtime pass**. Vhodný vstup po opravě pro úzký native active/expired-zero Save/reopen/Replay. Dřívější negativní T18-3 100 vs 0 zůstává. Native musí používat W reálného Run kalendáře, nikoli pevně 61.
+
+## Residual R18TERM/UNR/POL/UI/PR/LIVE/FUT · 23.12. 18:40 CET
+
+**R18TERM:** [CalendarRankingResult](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/rankings/calendar_official.py#L39-L57) literal terminal_status completed/abandoned, not suspended; [CalendarTerminalRankingResult](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/rankings/calendar_terminal_result.py#L19-L48) actual horizon-ending authority only completed, strict boundary. Positive typed guard against Suspended as ranking source, but actual edition suspension/resumption workflow absent (§13/16), P 0004; not evidence suspended edition actually activated. T18-3 zero closing mismatch remains distinct.
+
+**R18UNR:** §21 T21-1 synthetic post-auth canonical result: legacy projection cannot read prepared_awards new schema (main_points mismatch, Q losers count); Unranked empty awards valid sport path, but native player career title/appearance becomes zero and season overview rejects where real winner supplied. This is projection defect, not underlying sport result invalidity. P 0019 because generic complete sport record and selected history exist but title/statistics not reliably independent of ranked awards. §15 R15A generic legacy scoring may evaluate explicitly Unranked event, but native ranked-only AutoQMain portfolio source_event and C signed configuration; category/tour prestige determinants exist, actual award/title/representation/prize preference not fully modeled. P 0021; avoid inventing weights and distinguish unranked points zero from zero motivation. Recommendation: canonical sporting history/title/appearance from actual event receipts independent of ranked award, then separate ranking publication; one representative real Saved Q/Main Ranked+Unranked acceptance after implementation (not repeat prior component probe).
+
+**R18POL:** [OfficialRankingPolicy.propose_next_season_policy](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/rankings/official.py#L80-L106) inherits predecessor effective Best N unless explicit override; docstring specifically says no propagation into already authored future plans. P 0053, provisional strong direction not fixed materialization. [RankingPreparationPanel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/RankingPreparationPanel.tsx#L52-L89) edits reviewed target policy and creates unpublished candidate, explicit new season review; §7 Saved branch/fork and §25 preview separate. No general first-affected-position and full dependencies impact preview across ranking, entries, seed/draw, sport results/stats for retroactive change (P 0056, not an actual history corruption). Keep old snapshots, supply impact planning before historical regeneration; exact future inherited-plan timing still open. Same actual edit control min1/step1 and backend ge1, lacks increasing advisory beyond 10–18; native ManagedTourCareer displays Best N only, no such advisory. N 0069, not numeric validation defect. Scope of advisory distinct from invalid values and user can choose valid outside band.
+
+**R18UI/PR:** [ViewerRankingSnapshotDetailPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/viewer/rankings/ViewerRankingSnapshotDetailPage.tsx#L138-L165) player id search, pagination, rank/player/points only. [Viewer read model](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/viewer_official_ranking_read_model.py#L75-L109) row rank/player id/points, selected Saved exact; [C ManagedTourCareer](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/gen2/ManagedTourCareer.tsx#L108-L116) same fields. No junior Tour age filter using actual MSA, no >=30 week last tournament emphasis, no PR beside official position (N 0074/77/79). Separate prospect list not age filter over ranking. P 0078 actual ranking eligibility based entry/retired, not last tournament age; no automatic inactive via missing UI badge, but generic inactive lifecycle itself missing (§12); no claim complete lifecycle. PR Case/entry rights remain N with actual TRS used for seed and LL; legacy protected_ranking_points=0 not entry rank. Product priority PR policy+case+actual accepted-use receipts rather than badge. Do not equate 30-week UI inactivity warning to PR eligibility or create automatic Inactive.
+
+**R18LIVE/FUT:** [ViewerRankingsPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/viewer/rankings/ViewerRankingsPage.tsx#L16-L44) explicitly Current Official Saved only; native ranking Working Draft in Admin is not public Live, and backend internal current TRS is not Live MSA. No separate current-week Saved Live calculation, toggle-to-latest, computed history or cache contract in real route (0138–41 N; v69 expressly removes standalone Live from first PA, honest UI positive). [CountryRanking route](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/viewer/deferred/ViewerCountryRankingPage.tsx) explicit placeholder; [deferred config](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/viewer/deferred/viewerDeferredConfigs.ts#L82-L84) no table until real model. N 0144 future principle; country stats not ranking. No FAX Game public performance-based rating model/site identified (N 0147 future); §2 prior B leaked internal OVR and C tested routes hide it. That is not future game rating; maintain separation regardless. No premature Country Ranking/OVR formula.
+
+**Lokátory:** M3634 summary→0001–3/0038–45/PR/0137–42; M3674 crossrefs MA-15-0138–0141 and MA-16-0030; M3700 variants intro→0055–57; M3709 tie intro→0058–64; M3748/3750→0081–90 case eligibility; M3798→0084 and PR use constraints 0104+; M3800 tier table intro→0104/5; M3837/3841→0002/3650 earlier snapshot immutable (MA-18-0010 etc); M3851 intro→0137–41. Eleven aliases, no new MA. 134/134 recorded E B/C assessed (148 IDs), U0/0, semantic denominator still open. Next §14.

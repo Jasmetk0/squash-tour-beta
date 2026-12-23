@@ -118,3 +118,7 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 17:49–17:53 CET (přibl., elapsed): §13 R13SC/AV 19B/16C dříve U, 6 lokátorů aliasy; exact legacy Match Day planner, C explicit round positions, real portfolio callers and signed commitment review, §5/6/15/20 reuse. Žádné nové MA ani nové tests. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
 
 - 17:54–17:58 CET (přibl., elapsed): §13 R13LC/PUB 25B/22C dříve U, 3 lokátorové aliasy; focused T13-5 actual SeasonEntryBatchService gate (empty roster test double, 3 cases per pin), exact private D09 promotion, legacy ranked PATCH, native notice/public projection and generic edit/source corrections. Žádné nové MA nebo V, žádná simulace ani rerun. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
+
+- 17:59–18:04 + 18:12–18:14 CET (přibl., elapsed; mezera mezi wakes): §15 R15A 28B/9C dříve U, 3 lokátorové aliasy, B/C actual batch/scorer, C portfolio, managed Saved entry history, manual lock and WC reserve input, crosslink §6/13/20. Žádné nové MA ani nové tests. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
+
+- 18:13 CET: #2395 exact cfa8d99f report a #2392 c93b1223 metadata; validace scope skutečné S1 měření vs current stack, 23 focused platform pass logs dle read-only evidence. Žádné nové testy ani požadavky.

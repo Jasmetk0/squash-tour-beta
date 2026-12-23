@@ -51,7 +51,7 @@ Viz T06-1 a T14-1: validní W52 O1 season label 2000 odmítají Entry Timing i f
 | MA-15-0020 | 2687 | TRS pro seed MD/Q | PARTIAL | PARTIAL | CAP EF | Ø |
 | MA-15-0021 | 2688 | TRS pro rankingová kritéria LL | IMPLEMENTED | IMPLEMENTED | LL | Ø |
 | MA-15-0022 | 2690 | Novější ranking automaticky TRS nenahradí | PARTIAL | PARTIAL | EF | Ø |
-| MA-15-0023 | 2690 | Reopen Entry Process explicitně nový TRS, starý historie | NOT YET AUDITED | NOT YET AUDITED | mimo PA M2302 | Ø |
+| MA-15-0023 | 2690 | Reopen Entry Process explicitně nový TRS, starý historie | NOT IMPLEMENTED | NOT IMPLEMENTED | R15A v72 future reopen | Ø |
 | MA-15-0024 | 2692 | Default completed-data Main Closing−1 | IMPLEMENTED | IMPLEMENTED | TM | Ø |
 | MA-15-0025 | 2692 | Ranking publication v Main Closing bez posunu data | IMPLEMENTED | IMPLEMENTED | TM | Ø |
 | MA-15-0026 | 2692 | Admin jiný existující ranking snapshot explicitně | PARTIAL | PARTIAL | TM EF | Ø |
@@ -81,47 +81,47 @@ Viz T06-1 a T14-1: validní W52 O1 season label 2000 odmítají Entry Timing i f
 | MA-15-0050 | 2720 | Přesný konečný katalog názvů otevřený | UNDECIDED | UNDECIDED | M | Ø |
 | MA-15-0051 | 2722 | Viewer jen tehdy veřejné stavy application/list | PARTIAL | PARTIAL | PUB | Ø |
 | MA-15-0052 | 2722 | Admin interní stav, status history a Audit Log | PARTIAL | PARTIAL | EF PRT | Ø |
-| MA-15-0053 | 2724 | Po každém úspěšném entry slotu publikovat předběžný list | NOT YET AUDITED | PARTIAL | PRT | Ø |
+| MA-15-0053 | 2724 | Po každém úspěšném entry slotu publikovat předběžný list | PARTIAL | PARTIAL | R15A publication/Saved | Ø |
 | MA-15-0054 | 2724 | Skryté kandidátní rozhodnutí předehra | PARTIAL | PARTIAL | PRT | Ø |
 | MA-15-0055 | 2724 | Publikace není automaticky final commitment | PARTIAL | PARTIAL | PRT | Ø |
 | MA-15-0056 | 2724 | Viewer pravdivě označí provisional | PARTIAL | PARTIAL | PUB | Ø |
-| MA-15-0057 | 2726 | Všechny AI ve slotu čtou stejný frozen snapshot | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0058 | 2726 | Pozdější technický hráč nečte dřívějšího z téhož slotu | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0059 | 2726 | Kandidáti aplikováni společně až na konci slotu | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0060 | 2728 | AI společně porovnává známé možnosti | NOT YET AUDITED | PARTIAL | PRT PUB | Ø |
-| MA-15-0061 | 2728 | AI může ponechat/přidat/odebrat provisional | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0062 | 2728 | AI může měnit priority | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0063 | 2728 | Nezávislé turnaje nehodnotit izolovaně technickým pořadím | NOT YET AUDITED | PARTIAL | PRT | Ø |
+| MA-15-0057 | 2726 | Všechny AI ve slotu čtou stejný frozen snapshot | PARTIAL | PARTIAL | R15A frozen batch | Ø |
+| MA-15-0058 | 2726 | Pozdější technický hráč nečte dřívějšího z téhož slotu | PARTIAL | PARTIAL | R15A frozen batch | Ø |
+| MA-15-0059 | 2726 | Kandidáti aplikováni společně až na konci slotu | PARTIAL | PARTIAL | R15A frozen batch | Ø |
+| MA-15-0060 | 2728 | AI společně porovnává známé možnosti | PARTIAL | PARTIAL | R15A score and portfolio | Ø |
+| MA-15-0061 | 2728 | AI může ponechat/přidat/odebrat provisional | PARTIAL | PARTIAL | R15A score and portfolio | Ø |
+| MA-15-0062 | 2728 | AI může měnit priority | PARTIAL | PARTIAL | R15A score and portfolio | Ø |
+| MA-15-0063 | 2728 | Nezávislé turnaje nehodnotit izolovaně technickým pořadím | PARTIAL | PARTIAL | R15A score and portfolio | Ø |
 | MA-15-0064 | 2728 | Přesné AI váhy a kalibrace otevřené | UNDECIDED | UNDECIDED | M | Ø |
-| MA-15-0065 | 2730 | AI neopomíjí Unranked | NOT YET AUDITED | NOT YET AUDITED | PRT | Ø |
+| MA-15-0065 | 2730 | AI neopomíjí Unranked | PARTIAL | PARTIAL | R15A unranked scorer | Ø |
 | MA-15-0066 | 2730 | Unranked bodový přínos nula | PARTIAL | PARTIAL | §13 LC | Ø |
-| MA-15-0067 | 2730 | Unranked prestiž/prize/title/reprezentace motivace | NOT YET AUDITED | NOT YET AUDITED | PRT | Ø |
+| MA-15-0067 | 2730 | Unranked prestiž/prize/title/reprezentace motivace | PARTIAL | PARTIAL | R15A unranked scorer | Ø |
 | MA-15-0068 | 2730 | Přesné motivační váhy otevřené | UNDECIDED | UNDECIDED | M | Ø |
-| MA-15-0069 | 2732 | Bez pevného počtu provisional či podmíněných přihlášek | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0070 | 2732 | Skutečné závazky dle dostupnosti/travel/discipline | NOT YET AUDITED | PARTIAL | PRT §20 | Ø |
-| MA-15-0071 | 2734 | Kolidující přihlášky dočasně povoleny | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0072 | 2736 | Dvě MD po Main close = pozdní konflikt | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0073 | 2737 | Ani jedna MD lze řešit v Q window | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0074 | 2738 | MD v jedné akci, v Q window opustit druhou | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0075 | 2739 | Závažnost po deadline roste podle prodlení/škody | NOT YET AUDITED | NOT YET AUDITED | §20 | Ø |
-| MA-15-0076 | 2741 | Upozornit a vyzvat k řešení závazku | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0077 | 2741 | Rozhoduje skutečný čas/travel, ne week lock | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0078 | 2741 | Rychlé withdrawal méně závažné než no-show | NOT YET AUDITED | NOT YET AUDITED | §20 | Ø |
-| MA-15-0079 | 2741 | Více samostatných provinění možné | NOT YET AUDITED | NOT YET AUDITED | §20 | Ø |
-| MA-15-0080 | 2741 | Engine automaticky nezachraňuje předem prioritní turnaj | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0081 | 2741 | Sankce historicky verzované, detail otevřený | NOT YET AUDITED | NOT YET AUDITED | §20 | Ø |
+| MA-15-0069 | 2732 | Bez pevného počtu provisional či podmíněných přihlášek | PARTIAL | PARTIAL | R15A commitments §13/20 | Ø |
+| MA-15-0070 | 2732 | Skutečné závazky dle dostupnosti/travel/discipline | PARTIAL | PARTIAL | R15A commitments §13/20 | Ø |
+| MA-15-0071 | 2734 | Kolidující přihlášky dočasně povoleny | PARTIAL | PARTIAL | R15A commitments §13/20 | Ø |
+| MA-15-0072 | 2736 | Dvě MD po Main close = pozdní konflikt | PARTIAL | PARTIAL | R15A commitments §13/20 | Ø |
+| MA-15-0073 | 2737 | Ani jedna MD lze řešit v Q window | PARTIAL | PARTIAL | R15A commitments §13/20 | Ø |
+| MA-15-0074 | 2738 | MD v jedné akci, v Q window opustit druhou | PARTIAL | PARTIAL | R15A commitments §13/20 | Ø |
+| MA-15-0075 | 2739 | Závažnost po deadline roste podle prodlení/škody | NOT IMPLEMENTED | NOT IMPLEMENTED | R15A discipline absent | Ø |
+| MA-15-0076 | 2741 | Upozornit a vyzvat k řešení závazku | PARTIAL | PARTIAL | R15A commitments §13/20 | Ø |
+| MA-15-0077 | 2741 | Rozhoduje skutečný čas/travel, ne week lock | PARTIAL | PARTIAL | R15A commitments §13/20 | Ø |
+| MA-15-0078 | 2741 | Rychlé withdrawal méně závažné než no-show | NOT IMPLEMENTED | NOT IMPLEMENTED | R15A discipline absent | Ø |
+| MA-15-0079 | 2741 | Více samostatných provinění možné | PARTIAL | PARTIAL | R15A discipline versions | Ø |
+| MA-15-0080 | 2741 | Engine automaticky nezachraňuje předem prioritní turnaj | PARTIAL | PARTIAL | R15A commitments §13/20 | Ø |
+| MA-15-0081 | 2741 | Sankce historicky verzované, detail otevřený | PARTIAL | PARTIAL | R15A discipline versions | Ø |
 | MA-15-0082 | 2743 | Final Commitment odlišuje provisional/confirmed bez week lock | PARTIAL | PARTIAL | TM PRT | Ø |
 | MA-15-0083 | 2745 | Default commitment konec Q window | IMPLEMENTED | IMPLEMENTED | TM | Ø |
 | MA-15-0084 | 2745 | Admin může Edition deadline změnit | PARTIAL | PARTIAL | TM | Ø |
-| MA-15-0085 | 2745 | Odhlášení zůstává možné po commitment | NOT YET AUDITED | NOT YET AUDITED | PRT §20 | Ø |
-| MA-15-0086 | 2745 | Dřívější konflikt dvou MD zůstane již po Main close | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-15-0087 | 2747–2752 | Jednorázová Manual změna a lock do termínu, provenance a audit | NOT YET AUDITED | PARTIAL | PRT | Ø |
+| MA-15-0085 | 2745 | Odhlášení zůstává možné po commitment | PARTIAL | PARTIAL | R15A postcommit withdrawal | Ø |
+| MA-15-0086 | 2745 | Dřívější konflikt dvou MD zůstane již po Main close | PARTIAL | PARTIAL | R15A commitments §13/20 | Ø |
+| MA-15-0087 | 2747–2752 | Jednorázová Manual změna a lock do termínu, provenance a audit | PARTIAL | PARTIAL | R15A manual lock | Ø |
 | MA-15-0088 | 2754 | Eligibility/sankční prahy/detaily AI a cutoffs otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-15-0089 | 2756 | Admin může výslovně WC libovolného hráče s vysvětlením | PARTIAL | PARTIAL | WC | Ø |
 | MA-15-0090 | 2756 | Admin WC neobchází integritu/kapacitu/match input | PARTIAL | PARTIAL | WC | Ø |
 | MA-15-0091 | 2756 | WC AI dle konfigurace, váhy kalibrace | PARTIAL | PARTIAL | WC | Ø |
 | MA-15-0092 | 2756 | Aktivní žádost hráče o WC pozdější možnost | UNDECIDED | UNDECIDED | M | Ø |
-| MA-15-0093 | 2758 | AI navrhne RWC pořadí a důvody | NOT YET AUDITED | NOT YET AUDITED | WC | Ø |
+| MA-15-0093 | 2758 | AI navrhne RWC pořadí a důvody | NOT IMPLEMENTED | NOT IMPLEMENTED | R15A RWC proposal absent | Ø |
 | MA-15-0094 | 2758 | Admin může RWC pořadí změnit | PARTIAL | PARTIAL | WC | Ø |
 | MA-15-0095 | 2758 | RWC podle uloženého pořadí a dostupnosti | PARTIAL | PARTIAL | WC | Ø |
 | MA-15-0096 | 2758 | Změny RWC historicky auditované | PARTIAL | PARTIAL | WC | Ø |
@@ -412,8 +412,22 @@ M3111 rozhodnutý od 30.9.2026. T15-1 potvrdil, že společný builder umí spr�
 | MA-15-0335 | 3131 | Determinismus, isolation, history integrita nejsou sportovní volby | PARTIAL | PARTIAL | §3 §7 | Ø |
 | MA-15-0336 | 3133 | Fairness kampaň a alternativy nejsou podmínkou PA | UNDECIDED | UNDECIDED | M | Ø |
 
-Dílčí vzorek celkem 336 ID, 318 účinných, B 241 / C 261 posouzených. Další volné ID MA-15-0337. Pokryty první výřezy §15.1–15.15, nikoli uzavřená atomární inventura; zbývá rozdělit složené body, zkontrolovat překryvy a ověřit U a end-to-end PARTIAL. M2928 odkazuje na MA-15-0032 až 0034, MA-15-0115 zůstává jediným ID Q seed počtu. Pokračovat §16 (zápas), §17 (simulace), §18 (ranking), pak doplnit zbylé kapitoly.
+Dílčí vzorek celkem 336 ID, 318 účinných, B 269 / C 270 posouzených; U 49/48. Další volné ID MA-15-0337. Pokryty první výřezy §15.1–15.15, nikoli uzavřená atomární inventura; zbývá rozdělit složené body, zkontrolovat překryvy a ověřit U a end-to-end PARTIAL. M2928 odkazuje na MA-15-0032 až 0034, MA-15-0115 zůstává jediným ID Q seed počtu. Pokračovat §16 (zápas), §17 (simulace), §18 (ranking), pak doplnit zbylé kapitoly.
 
 23.12. doplnění z §18: existující ID MA-15-0138, MA-15-0139, MA-15-0140, MA-15-0141 aktualizována na PARTIAL, [T18-2](chapter_18.md) prokáže explicitní BYE downgrade a W/O exception na komponentě; late placement bez BYE receipt nikoli. Nativní/legacy full award path zůstává k ověření.
 
 23.12. doplnění z §19: existující ID MA-15-0142, MA-15-0143, MA-15-0209 jsou PARTIAL na základě generic physical stage payout autority a statických pre-match replacement / W/O testů. §19 T19-2 a M3918: native prize payout není release gate PA.
+
+## Residual R15A · §15.1 Entry decision a commitment · 23.12. 18:13 CET
+
+**Frozen batch vs skutečná společná hráčská volba.** B/C [SeasonEntryBatchService](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/season_entry_batch_service.py#L145-L254) seřadí requested event IDs, vezme společný snapshot active roster/countries/tuning, pro každý event vyhodnotí jednotlivé hráče nezávisle se scoped RNG, až poté vytvoří application_decisions, field candidates a batch hash. P pro společný snapshot a no partial state; jednoho hráče neovlivní předchozí hráč, ale neporovnává program jako portfolio, jen samostatné skóre eventu. Batch vyžaduje pairwise-overlapping event cluster v jedné sezoně (#L120–134), což není obecný výběr všech veřejných možností v příslušných weecích. [Authoritative explicit slot](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/authoritative_run_simulation_driver.py#L1615-L1675) reviewed decisions under writer lock, exact Saved HEAD, aktivní identita, před Week Schedule adoption; ne obecná hráčská AI s prior state replacement a per-field version history. B/C older entry list generation přepočte seznam, C [native portfolio preferences](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_entry_portfolio.py#L700-L737) shromáždí pro všechny due public options individual score+evidence nad stejným life/perception; [resolve_entry_portfolio](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/entry_portfolio.py#L145-L221) complete canonical eligible key set, priority sort across events, retained/changed/withdrawn/re-entry new application id, locks/confirmed preserved. §6/R6H schedule/slots authority a §13/R13PUB notice. Důkaz score collection a společného priority assignment, ne komplexní optimalizátor celého kalendáře; P pro všechny širší kontrakty. Pokročilá kalibrace je otevřená, ne P0 důvod sám o sobě.
+
+**Public list evidence (§15/0053):** [C Managed Entry History](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/gen2_managed_entry_history.py#L65-L140) authenticates Saved exact publication receipt, shodná prázdná odpověď pro neexistující/neoznámené Edition, per revision recent bounded scan; výslovně pokud atomic Save obsahuje více použitelných commands, pouze poslední list byl skutečně veřejný. To je správné vůči Saved-only integrity, ale není automaticky důkaz per-slot publication pro všechny operace M2724 (pokud dvě slot mutations skončí v jedné Save). Stávající native manual-save-per-step runner může mít jednoznačné sloty, neprokázán úplný ordinary workflow. Legacy explicit entry list read model pouze jednotlivé Saved artefakty; neplést s current native history, proto P. T13-5 points/notice gate, nativní actual notice před entries; žádná nová AI leakage sonda.
+
+**R15A-1 · P1 · Unranked možnosti v AI nejsou plně součástí nativního portfolia.** [B/C EntryEngine](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/entries/engine.py#L156-L228) decide_entry počítá score z quality, tournament strength, tuning tour/category prestige, home-country affinity, traits a age + seeded RNG, ne z explicitní Ranked bodové tabulky. [Prestige/travel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/entries/engine.py#L300-L318) čte kategorické tuning prestige, country affinity (ne skutečný předchozí→příští host), nikoli event.prize_money, title/reprezentace a ani event.prestige scalar přímo. To není požadavek na konkrétní váhy (M2730 otevřené), ale pozitivní důkaz že generic scorer explicitně neodfiltruje Unranked kvůli nulovým bodům, zároveň neprokazuje plnou motivační policy. C současný AutoQMainSpec/EntryPortfolio zdroj dědí [NativeQMainSpec.source_event](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_qmain.py#L121-L141) který explicitně vytvoří ranking_status="ranked", nonlegacy table. Nativní automatic Q/Main Portfolio proto nemá univerzální nabídku Unranked Editions, byť existují nativní jednotlivé group/unranked a generic score. P pro MA-15-0065/67; bez prokázaného úmyslného ignorování konkrétní hratelné nabídky. Doporučení (není rozhodnutí): Entry jako srovnatelný typed public option (ranked points zero for Unranked, explicit prestige/title/prize/etc podle schválených vah), nejdřív stejný eligibility a common frozen list, pak teprve kalibrovat. Žádné nově stanovované váhy.
+
+**Commitment a discipline.** B/C batch #L296–335,494–531 zjišťuje overlaps včetně existujících accepted lists; unresolved conflict player count, resolved_count=0; nezvolí skrytě favorita. Není skutečně time-specific Main-close vs Q-close sankce. §13/R13AV C actual signed review _review_cutoffs (main_close and final_commitment), potential schedule overlap nebo travel_unresolved, jen intersecting weeks; bez vloženého obligations/travel v reálném frozen caller, confirmed status po final; MA-15-0069–86 P pro dílčí provisional/hold warning, ne plná v70 discipline authority. Explicitně nezaměňovat upozornění s proviněním či skutečným odečtem bodů. §20/MA-20-0003/04,0010–16 a §18 source version zeros: neexistuje automatická severity escalation podle prodlení/škody, rozlišené rychlé WD/no-show, proto N u 0075/78. Generic explicit zeros a history versions umí více effects, není napojení na plně verzované season disciplinary offense policy, P u 0079/81. Final Commitment post-withdrawal: [generic authoritative pre-draw withdrawal](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/authoritative_pre_draw_withdrawal.py), C [native single AutoQMain options](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_auto_entry.py#L317-L362) exact draw-week field candidates, no draw/prior withdrawal receipt; to podporuje dílčí pozdní odstoupení, ne automatic multi-Edition portfolio. resolve_entry_portfolio #L160–212 výslovně nezmění confirmed preference ani field-frozen app, withdrawal only provisional after. Není povolená broad postcommit withdrawal s reason, eligibility exemption a policy; P u 0085. v72 Reopen Entry Process budoucí extraordinary lifecycle (MA-15-0023 N, mimo PA).
+
+**Manual entry & WC/RWC.** B explicit review slot je jednorázová autorizace bez full AI lock cycle. C [native_entry_lock](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_entry_lock.py#L99-L157) exact prior slot, clean Saved, provisional owned player, notice, audit proof; operation lock/unlock only, ordinal2..8, pouze next decision slot v témže týdnu, sets locked_through=position, nejvýše jeden lock v tomto slotu. To není obecný Manual change + indefinite/until specified date lock, §15/0087 P. [WildCardAuthority](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/wild_card_authority.py#L142-L218) explicit reserve_wild_card_player_ids ordered input, existence/unique/availability cap, reserve cursor, release original if direct. C [native_initial_wild_cards](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_initial_wild_cards.py) explicit reviewed synthetic/general reserve order and audit_reason, not AI proposal; older legacy ranking/nomination helpers do not supply AI suggested reserve order with player-specific reasons. N u MA-15-0093, nikoli absence RWC náhrad (další §15.8–13). C FAX reviewed fixture WC source explicit, no new weights and no claim actual all ATP WC.
+
+**Lokátory:** M2665 intro k 0002/3 (Main/Qualification phases); M2694 heading default timing → 0026–32; M2701 example intro → 0033–36. Všechny tři aliasy, ne nové atomy. §15.1 všechny zaznamenané U posouzené. Další BYE/Q placeholders, LL a draw revision. Statické source reuse, žádný nový runtime test nebo MA. 

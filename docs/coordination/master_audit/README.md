@@ -24,7 +24,7 @@
 - **§13 rozpracováno:** 251 položek (240 účinných), 240 B / 240 C posouzených. T13-1/2 reprodukují neoznámený plán v obecné Viewer calendar projekci, včetně neúplné Ranked edice (pouze uložený Admin stav; nativní C má notice kontrolu). C přidává fixture Series/Plan identity (ne obecnou history/materialization). Q/Main stejného i různých weeků má důkaz #2292, oddělený od skutečného FAX/ATP. Lifecycle mimořádných turnajů odložený M2302 není blocker PA. Viz [§13](chapter_13.md).
 
 - **§14 rozpracováno:** 77 ID (70 účinných), 29/29 B/C posouzených. T14-1 reprodukoval změnu seed bodové tabulky při pouhém přeuspořádání konfliktních Category templates; prefill S2 naopak drží původní hodnoty. File authoring není Run-local sportovní autorita. [§14](chapter_14.md).
-- **§15 dva výřezy:** 336 ID (318 účinných), 241 B / 261 C posouzených. Klasické losy a hlavní group kontrakt mají významnou statickou implementaci; chybí Q skupiny, RET LL eligibility a sjednocení RET skupinových cest (T15-1). §16–18 dále, pak doplnit zbývající důkazy. [§15](chapter_15.md).
+- **§15 dva výřezy:** 336 ID (318 účinných), 269 B / 270 C posouzených. Klasické losy a hlavní group kontrakt mají významnou statickou implementaci; chybí Q skupiny, RET LL eligibility a sjednocení RET skupinových cest (T15-1). §16–18 dále, pak doplnit zbývající důkazy. [§15](chapter_15.md).
 
 - **§16 rozpracováno:** 130 ID (126 účinných), 115 B / 115 C posouzených. T16-1: RET před první rally, in-memory format alias; T16-2: generic atomický resolver funguje, native KO odmítá BO3 a jiné cíle/win_by. DQ/ABN/Suspended a full live history jsou samostatné mezery. [§16](chapter_16.md).
 
@@ -136,3 +136,5 @@ Pro kontrolu §1 stačí vybrat řádky začínající `| MA-01-`, rozdělit sed
 **§13 residual R13SC/AV:** 215/218 z 240 účinných evidovaných, U25/22; legacy fair-rest pouze heuristika priority 3, dalších 6 neplněno jako celek. C skutečné entry slot callers neposílají obligations/travel, konkrétní signed cutoff review má vlastní omezený same-week certificate. Další lifecycle/announcement.
 
 **§13 residual R13LC/PUB:** všech 240/240 evidovaných E posouzeno na obou pinech, U0/0; T13-5 explicit Ranked incomplete odmítnut, legacy implicitní empty points a future unranked projdou generic batch guard až k načtení hráčů, bez dokončené AI volby. Nativní notice guard existuje, public-version lifecycle a ranked revocation ne. Ne plná atomizace. Další §15.
+
+**§15 R15A:** 269/270 z 318 účinných evidovaných, U49/48; B legacy joint snapshot ale isolated scores, C native portfolio rank-only Q/Main path, Manual lock pouze next slot stejného týdne. Actual warnings ≠ sanction; RWC AI proposal s důvody chybí. Další BYE/LL/draw lifecycle.

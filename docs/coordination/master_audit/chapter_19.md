@@ -54,7 +54,7 @@ Neodkládat pre-alpha kvůli měnám/kariérním součtům. Prioritou lehký exp
 | MA-19-0007 | 3886 | Hráč výplaty, totals per season a career | PARTIAL | PARTIAL | FX | Ø |
 | MA-19-0008 | 3888 | Missing = Unknown/not configured, nikdy automatická payout nula | IMPLEMENTED | IMPLEMENTED | PA | Ø |
 | MA-19-0009 | 3888 | Partial table známé payouts, neznámé zůstanou null a pool incomplete/unknown | PARTIAL | PARTIAL | PA T19-2 | Ø |
-| MA-19-0010 | 3888 | AI ignoruje unknown amount, neinterpretuje jako nula | NOT YET AUDITED | NOT YET AUDITED | AI | Ø |
+| MA-19-0010 | 3888 | AI ignoruje unknown amount, neinterpretuje jako nula | PARTIAL | PARTIAL | R19AI + AI | Ø |
 | MA-19-0011 | 3890 | Stage známá částka na hráče, ne stage aggregate | IMPLEMENTED | IMPLEMENTED | PA | Ø |
 | MA-19-0012 | 3890 | Strictly increasing známé hodnoty Q→Main i mezi unknown stages | IMPLEMENTED | IMPLEMENTED | CFG PA | Ø |
 | MA-19-0013 | 3890 | Pokud obě známé nejnižší Main payout > nejvyšší Q payout | IMPLEMENTED | IMPLEMENTED | CFG PA | Ø |
@@ -109,4 +109,17 @@ Neodkládat pre-alpha kvůli měnám/kariérním součtům. Prioritou lehký exp
 
 M3896, 3898 odkazují na existující MA-15-0142/0143/0209 a MA-16-0031/0038 a ostatní DQ IDs. První čtyři aktualizovány, ne nová ID.
 
-Dílčí vzorek 61 ID, 55 účinných, 54 B / 54 C posouzených. Další volné ID MA-19-0062. Zbývá rozdělit složené položky a U; scope podle release gate.
+Dílčí vzorek 65 ID, 59 účinných, 59 B / 59 C posouzených (R19, čtyři nezávislé prize-specific doplnění). Další volné ID MA-19-0066. Scope podle release gate.
+
+## R19 · Poslední evidované U a prize-specific locators
+
+B/C průchod rozhodovacími entry moduly neukazuje žádný prize_money/prize_amount vstup (legacy entries engine a C entry_portfolio/native_entry_portfolio_slot §15). To znamená, že nyní není implicitně dosazena 0, ale zároveň se nerozlišuje známá odměna od Unknown v rozhodnutí: obě se ignorují. P pro 0010, ne plná motive authority. PA builder zachovává null/known explicitně, což není sportovní AI. Finanční Level T19-1 explicitní unknown a pre-alpha requirement oddělené od v71 deferred prize; žádný nový test ani výpočet.
+
+M3896/98 byly v evidence PA popsány bez vlastních atomických ID. Jsou speciální payout pravidla nezávislá na rankingovém unlocku, proto 4 nové stabilní ID; DQ již MA-16-0034/37/38 (bez duplikace). [B builder](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/tournaments/prize_money_award_authority.py#L199-L265) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/prize_money_award_authority.py#L199-L265) skutečně bere result.players a jejich reached_stage, ne ranking unlock. Převzaté přesně vymezené testy PA 307–380,605–726, T19-2: generic replacement před prvním zápasem nezahrne D do result a prize, W/O jako stage progression bez played match effect, ale delegated Native closure nemá payout authority a T19-2 incomplete physical32 actual24. P pro produktový kontrakt, ne právě provedené varianty RET po BYE/late placement. Není pre-alpha release gate M3918. U všech 59 recorded E B/C posouzeno.
+
+| ID | M | Pravidlo | B | C | Důkaz | PR |
+|---|---|---|---|---|---|---|
+| MA-19-0062 | 3896 | Payout podle skutečného finishing stage nezávisle na ranking unlock | PARTIAL | PARTIAL | R19PA PA NAT | Ø |
+| MA-19-0063 | 3896 | Po BYE/late placement, první played loss/RET payout skutečného kola | PARTIAL | PARTIAL | R19PA PA T19-2 §16 §18 | Ø |
+| MA-19-0064 | 3896 | W/O progression odemyká payout dosaženého kola bez played/H2H win | PARTIAL | PARTIAL | R19PA PA §16 §21 | Ø |
+| MA-19-0065 | 3898 | Nahrazený před prvním skutečným zápasem bez payout | PARTIAL | PARTIAL | R19PA PA (existing replacement test, not rerun) | Ø |

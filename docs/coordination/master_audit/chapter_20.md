@@ -34,12 +34,16 @@ C frozen Entry Portfolio poskytuje attention a timing, generic ranking přijím�
 | MA-20-0013 | 3971 | Nejednoznačný/nepokrytý případ může žádat Admin decision | PARTIAL | PARTIAL | AT | Ø |
 | MA-20-0014 | 3971 | Preferovaný samostatný běh bez každé ruční potvrzovací drobnosti | PARTIAL | PARTIAL | AT §17 | Ø |
 | MA-20-0015 | 3971 | Rychlé resolution, suspicious rapid loss/transfers a serious no-show odlišné | PARTIAL | PARTIAL | AT | Ø |
-| MA-20-0016 | 3971 | Run/season jiné historicky uložené sanction policies | NOT YET AUDITED | NOT YET AUDITED | DZ AT | Ø |
+| MA-20-0016 | 3971 | Run/season jiné historicky uložené sanction policies | PARTIAL | PARTIAL | R20POL + DZ AT | Ø |
 | MA-20-0017 | 3971 | Engine AI deterministický model, ne externí LLM svévolně měnící výsledky | IMPLEMENTED | IMPLEMENTED | AT §17 | Ø |
 | MA-20-0018 | 3973 | Doping není release gate PA, běžná disciplína zůstává | UNDECIDED | UNDECIDED | M | Ø |
-| MA-20-0019 | 3977 | Budoucí dopingové případy a následné tresty | NOT YET AUDITED | NOT YET AUDITED | M | Ø |
+| MA-20-0019 | 3977 | Budoucí dopingové případy a následné tresty | NOT IMPLEMENTED | NOT IMPLEMENTED | R20POL + M | Ø |
 | MA-20-0020 | 3979 | Generace, typ, evidence, annulment, prize reclaim/rank/public detail otevřené | UNDECIDED | UNDECIDED | M | Ø |
 
 M3963/3967 odkazují na existující M2957 §15 a M3193–3197 §16, bez duplicitních ID. Zdravotní a sportovní důsledky podrobně §11/16.
 
-Dílčí vzorek 20 ID, 15 účinných, 13 B / 13 C posouzených. Další volné ID MA-20-0021. Zbývá rozdělit složené položky a U; scope podle release gate.
+Dílčí vzorek 20 ID, 15 účinných, 15 B / 15 C posouzených (R20). Další volné ID MA-20-0021. Zbývá rozdělit složené položky a U; scope podle release gate.
+
+## R20POL · Poslední 2 evidované U a aliasy
+
+[Zero history B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/rankings/zero_history.py#L11-L45) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/rankings/zero_history.py#L11-L45) actual immutable version of concrete zero decision per effective week, requires same run/branch/zero/player/effective identity. To je historická verze jednotlivého rozhodnutí, ani explicitní reason/case v C entry attention nenahrazuje obecnou per-run/per-season sanction tariff policy. P 0016, zejména §18 Closing ignoruje active zero T18-3. Doping explicitně odložen (M3973), N pro budoucí ability 0019, nikoli PA blocker. Žádné skutečné doping cases nezavádíme. M3963 již MA-15-0213 (N) + §13 eligibility, M3967 již MA-16-0033/34/37/38 (sportovní výsledek po startu, oddělená policy, prestart zero), §18 i §19 payout; ne nové ID. Všech 15 evidovaných E posouzeno. Prioritou automatický ordinary conflict/late WD/no-show case s health exemption a immutable effect do native rankingu/lifecycle, ne další punishment tabulka ani doping. Žádný nový test/V.

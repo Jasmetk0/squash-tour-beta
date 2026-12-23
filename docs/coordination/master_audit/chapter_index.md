@@ -29,9 +29,9 @@
 | [16 · Formát a výsledek zápasu (částečně)](chapter_16.md) | 3135–3279 | 10 | 130* | ? | 126* | 126* | — | — |
 | [17 · Simulační model a rozsahy simulace (částečně)](chapter_17.md) | 3280–3631 | 16 | 315* | ? | 282* | 282* | — | — | — |
 | [18 · Rankingy (částečně)](chapter_18.md) | 3632–3877 | 13 | 148* | ? | 134* | 134* | — | — |
-| [19 · Prize money a finance (částečně)](chapter_19.md) | 3878–3952 | 3 | 61* | ? | 54* | 54* | — | — |
-| [20 · Disciplína a doping (částečně)](chapter_20.md) | 3953–3982 | 3 | 20* | ? | 13* | 13* | — | — |
-| [21 · Statistiky, H2H, historie a ocenění (částečně)](chapter_21.md) | 3983–4073 | 8 | 73* | ? | 44* | 44* | — | — |
+| [19 · Prize money a finance (částečně)](chapter_19.md) | 3878–3952 | 3 | 65* | ? | 59* | 59* | — | — |
+| [20 · Disciplína a doping (částečně)](chapter_20.md) | 3953–3982 | 3 | 20* | ? | 15* | 15* | — | — |
+| [21 · Statistiky, H2H, historie a ocenění (částečně)](chapter_21.md) | 3983–4073 | 8 | 73* | ? | 65* | 65* | — | — |
 | [22 · Predikce (částečně)](chapter_22.md) | 4074–4327 | 17 | 169* | ? | 44* | 44* | — | — |
 | [23 · Viewer navigace a stránky (částečně)](chapter_23.md) | 4328–4492 | 10 | 106* | ? | 60* | 62* | — | — |
 | [24 · Export, import a přenositelnost (částečně)](chapter_24.md) | 4493–4579 | 4 | 68* | ? | 64* | 64* | — | — |

@@ -56,27 +56,27 @@ Read projections over authenticated native result facts plus separate optional r
 | MA-21-0007 | 4001 | Viewer propracované H2H | PARTIAL | PARTIAL | HC | Ø |
 | MA-21-0008 | 4001 | Player comparison | PARTIAL | PARTIAL | HC | Ø |
 | MA-21-0009 | 4003 | Přesné filtry/surface/rounds/period/importance a comparison scope otevřené | UNDECIDED | UNDECIDED | M | Ø |
-| MA-21-0010 | 4007 | Budoucí rivality jako analytická schopnost | NOT YET AUDITED | NOT YET AUDITED | RV | Ø |
-| MA-21-0011 | 4009 | Pracovní směr auto-detekt rivality z historie | NOT YET AUDITED | NOT YET AUDITED | RV | Ø |
-| MA-21-0012 | 4009 | Rivalita 2+ či skupina, překrývající se více bez pevného limitu | NOT YET AUDITED | NOT YET AUDITED | RV | Ø |
-| MA-21-0013 | 4011 | Group context i individuální H2H, různá intenzita vztahů | NOT YET AUDITED | NOT YET AUDITED | RV | Ø |
-| MA-21-0014 | 4011 | Síla/lifecycle, historical existence nemizí | NOT YET AUDITED | NOT YET AUDITED | RV | Ø |
+| MA-21-0010 | 4007 | Budoucí rivality jako analytická schopnost | PARTIAL | PARTIAL | R21RV + RV | Ø |
+| MA-21-0011 | 4009 | Pracovní směr auto-detekt rivality z historie | NOT IMPLEMENTED | NOT IMPLEMENTED | R21RV + RV | Ø |
+| MA-21-0012 | 4009 | Rivalita 2+ či skupina, překrývající se více bez pevného limitu | NOT IMPLEMENTED | NOT IMPLEMENTED | R21RV + RV | Ø |
+| MA-21-0013 | 4011 | Group context i individuální H2H, různá intenzita vztahů | NOT IMPLEMENTED | NOT IMPLEMENTED | R21RV + RV | Ø |
+| MA-21-0014 | 4011 | Síla/lifecycle, historical existence nemizí | NOT IMPLEMENTED | NOT IMPLEMENTED | R21RV + RV | Ø |
 | MA-21-0015 | 4013 | Rivalry Score konkrétní vzorec, škála/vstupy/práh otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-21-0016 | 4015 | Rivalita sama bez přímého výkonového bonusu/samoposilování | PARTIAL | PARTIAL | RV | Ø |
 | MA-21-0017 | 4015 | Analytický kontext oddělený od skutečného tlaku/motivace/znalosti/stylu | PARTIAL | PARTIAL | RV §17 | Ø |
-| MA-21-0018 | 4017 | Manual Rivalry při chybějících datech, původ/období/context | NOT YET AUDITED | NOT YET AUDITED | RV | Ø |
+| MA-21-0018 | 4017 | Manual Rivalry při chybějících datech, původ/období/context | NOT IMPLEMENTED | NOT IMPLEMENTED | R21RV + RV | Ø |
 | MA-21-0019 | 4017 | Manual Rivalry nevymýšlí juniorské výsledky/H2H | PARTIAL | PARTIAL | RV | Ø |
-| MA-21-0020 | 4019 | Explicitní Scenario Direction ovlivňuje možnosti, ne záruku, respektuje entry/draw | NOT YET AUDITED | NOT YET AUDITED | §22 | Ø |
-| MA-21-0021 | 4019 | Zaručené setkání pouze Future Lock | NOT YET AUDITED | NOT YET AUDITED | §22 | Ø |
+| MA-21-0020 | 4019 | Explicitní Scenario Direction ovlivňuje možnosti, ne záruku, respektuje entry/draw | NOT IMPLEMENTED | NOT IMPLEMENTED | R21RV + §22 | Ø |
+| MA-21-0021 | 4019 | Zaručené setkání pouze Future Lock | NOT IMPLEMENTED | NOT IMPLEMENTED | R21RV + §22 | Ø |
 | MA-21-0022 | 4019 | Automatic rivalry sama nemanipuluje draw | PARTIAL | PARTIAL | RV §15 | Ø |
 | MA-21-0023 | 4021 | Pracovní H2H/Rivalries tree, konečné umístění otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-21-0024 | 4025 | Rekordy v kontextu svět/turnaj/hráč/season/country | PARTIAL | PARTIAL | CR NR | Ø |
 | MA-21-0025 | 4029 | Tituly podle kategorie | PARTIAL | PARTIAL | CR CA | Ø |
 | MA-21-0026 | 4030 | WC/Finals titles | PARTIAL | PARTIAL | CR §26 | Ø |
-| MA-21-0027 | 4033 | Největší upsety | NOT YET AUDITED | NOT YET AUDITED | §22 | Ø |
-| MA-21-0028 | 4034 | Nejlepší sezony | NOT YET AUDITED | NOT YET AUDITED | CR | Ø |
-| MA-21-0029 | 4035 | Win streaks | NOT YET AUDITED | NOT YET AUDITED | CR | Ø |
-| MA-21-0030 | 4036 | Most played/final rivalries | NOT YET AUDITED | NOT YET AUDITED | RV | Ø |
+| MA-21-0027 | 4033 | Největší upsety | NOT IMPLEMENTED | NOT IMPLEMENTED | R21REC + §22 | Ø |
+| MA-21-0028 | 4034 | Nejlepší sezony | PARTIAL | PARTIAL | R21REC + CR | Ø |
+| MA-21-0029 | 4035 | Win streaks | NOT IMPLEMENTED | NOT IMPLEMENTED | R21REC + CR | Ø |
+| MA-21-0030 | 4036 | Most played/final rivalries | NOT IMPLEMENTED | NOT IMPLEMENTED | R21RV + RV | Ø |
 | MA-21-0031 | 4038 | Historické milníky | PARTIAL | PARTIAL | CA | Ø |
 | MA-21-0032 | 4040 | PA povinná historie established/tied/broken a holders/co-holders | PARTIAL | PARTIAL | CR | Ø |
 | MA-21-0033 | 4040 | Autoritativní výsledky, žádná budoucí data | PARTIAL | PARTIAL | CR ST | Ø |
@@ -85,10 +85,10 @@ Read projections over authenticated native result facts plus separate optional r
 | MA-21-0036 | 4044 | Nejvíc titulů | PARTIAL | PARTIAL | CR NR | Ø |
 | MA-21-0037 | 4044 | Nejvíc finálí | PARTIAL | PARTIAL | CR NR | Ø |
 | MA-21-0038 | 4044 | Nejvíc vyhraných zápasů | PARTIAL | PARTIAL | NR | Ø |
-| MA-21-0039 | 4044 | Nejdelší vítězná série | NOT YET AUDITED | NOT YET AUDITED | CR | Ø |
-| MA-21-0040 | 4044 | Nejmladší/nejstarší champion | NOT YET AUDITED | NOT YET AUDITED | CR | Ø |
-| MA-21-0041 | 4044 | Týdny #1 celkem i nepřetržitě | NOT YET AUDITED | NOT YET AUDITED | CR | Ø |
-| MA-21-0042 | 4044 | Nejvyšší někdy dosažené ranking points (ne sum awarded) | NOT YET AUDITED | NOT YET AUDITED | CR OR | Ø |
+| MA-21-0039 | 4044 | Nejdelší vítězná série | NOT IMPLEMENTED | NOT IMPLEMENTED | R21REC + CR | Ø |
+| MA-21-0040 | 4044 | Nejmladší/nejstarší champion | NOT IMPLEMENTED | NOT IMPLEMENTED | R21REC + CR | Ø |
+| MA-21-0041 | 4044 | Týdny #1 celkem i nepřetržitě | NOT IMPLEMENTED | NOT IMPLEMENTED | R21REC + CR | Ø |
+| MA-21-0042 | 4044 | Nejvyšší někdy dosažené ranking points (ne sum awarded) | PARTIAL | PARTIAL | R21REC + CR OR | Ø |
 | MA-21-0043 | 4044 | Rozšiřitelný, ne uzavřený katalog rekordů | PARTIAL | PARTIAL | CR NR | Ø |
 | MA-21-0044 | 4046 | Pouze skutečně evidovaná historie, ne smyšlené prestart výsledky | PARTIAL | PARTIAL | CA CR | Ø |
 | MA-21-0045 | 4046 | Record scope coverage period, missing history není zero/absolute | PARTIAL | PARTIAL | CA CR | Ø |
@@ -98,12 +98,12 @@ Read projections over authenticated native result facts plus separate optional r
 | MA-21-0049 | 4048 | Historie establishment/tie/break a podklady | PARTIAL | PARTIAL | CR | Ø |
 | MA-21-0050 | 4048 | Jednotlivé refresh nevytvářejí novou history událost | IMPLEMENTED | IMPLEMENTED | CR CA | Ø |
 | MA-21-0051 | 4050 | Společný výběr all-recorded/season/custom period + kombinovatelné filters | PARTIAL | PARTIAL | CR NR | Ø |
-| MA-21-0052 | 4050 | Win streak úplná vs část vybraného období | NOT YET AUDITED | NOT YET AUDITED | CR | Ø |
-| MA-21-0053 | 4050 | Bodové records odlišují odlišné rules, ne false sporting comparison | NOT YET AUDITED | NOT YET AUDITED | CR | Ø |
+| MA-21-0052 | 4050 | Win streak úplná vs část vybraného období | NOT IMPLEMENTED | NOT IMPLEMENTED | R21REC + CR | Ø |
+| MA-21-0053 | 4050 | Bodové records odlišují odlišné rules, ne false sporting comparison | PARTIAL | PARTIAL | R21REC + CR | Ø |
 | MA-21-0054 | 4050 | Univerzální normalizovaný rating není schválen | UNDECIDED | UNDECIDED | M | Ø |
 | MA-21-0055 | 4052 | Exact definice metrik/edge-status eligibility a compare policies k testování | UNDECIDED | UNDECIDED | M | Ø |
-| MA-21-0056 | 4056 | Season player awards existují jako budoucí konfigurace | NOT YET AUDITED | NOT YET AUDITED | AW | Ø |
-| MA-21-0057 | 4058 | Samostatný Player of the Year za civilní rok | NOT YET AUDITED | NOT YET AUDITED | AW | Ø |
+| MA-21-0056 | 4056 | Season player awards existují jako budoucí konfigurace | NOT IMPLEMENTED | NOT IMPLEMENTED | R21AW + AW | Ø |
+| MA-21-0057 | 4058 | Samostatný Player of the Year za civilní rok | NOT IMPLEMENTED | NOT IMPLEMENTED | R21AW + AW | Ø |
 | MA-21-0058 | 4060 | Názvy/nominace/votes/calculation a přesná history otevřeny | UNDECIDED | UNDECIDED | M | Ø |
 | MA-21-0059 | 4066 | Osobní milestones první titul/TOP100/career high | PARTIAL | PARTIAL | CA | Ø |
 | MA-21-0060 | 4066 | Rozšiřitelný katalog, source true events a as_of scope | PARTIAL | PARTIAL | CA | Ø |
@@ -113,7 +113,7 @@ Read projections over authenticated native result facts plus separate optional r
 | MA-21-0064 | 4068 | Zranění a návrat v timeline | NOT IMPLEMENTED | NOT IMPLEMENTED | CA | Ø |
 | MA-21-0065 | 4068 | Filter detail a klik na podpůrný event/rank/health | PARTIAL | PARTIAL | CA UI | Ø |
 | MA-21-0066 | 4068 | Timeline odvozená, ne samostatné události vzniklé prohlížením | IMPLEMENTED | IMPLEMENTED | CA | Ø |
-| MA-21-0067 | 4068 | Admin poznámky odlišené od skutečných událostí, nemění AI | NOT YET AUDITED | NOT YET AUDITED | CA §23 | Ø |
+| MA-21-0067 | 4068 | Admin poznámky odlišené od skutečných událostí, nemění AI | NOT IMPLEMENTED | NOT IMPLEMENTED | R21AW + CA §23 | Ø |
 | MA-21-0068 | 4070 | Automatický retirement souhrn, trvale profil a rozkliknutí | PARTIAL | PARTIAL | CA | Ø |
 | MA-21-0069 | 4070 | Obsah titles, finals, best rank, #1, nejlepší sezona/milníky | PARTIAL | PARTIAL | CA | Ø |
 | MA-21-0070 | 4070 | Pouze skutečná data a coverage period | PARTIAL | PARTIAL | CA | Ø |
@@ -121,4 +121,14 @@ Read projections over authenticated native result facts plus separate optional r
 | MA-21-0072 | 4070 | Retirement upozornění jen dle follows/importance, ne všem hráčům | PARTIAL | PARTIAL | CA §25 | Ø |
 | MA-21-0073 | 4072 | Detail katalogu, significance, nejlepší sezona, layout/performance otevřené | UNDECIDED | UNDECIDED | M | Ø |
 
-Dílčí vzorek 73 ID, 65 účinných, 44 B / 44 C posouzených. M4031/32/37 je upřesněno M4044; existující M3182 a M3659 odkazovány bez druhého ID. Další volné ID MA-21-0074. Pokračovat §26 big competitions a §5/12, poté zbývající.
+Dílčí vzorek 73 ID, 65 účinných, 65 B / 65 C posouzených (R21). M4031/32/37 je upřesněno M4044; existující M3182 a M3659 odkazovány bez druhého ID. Další volné ID MA-21-0074. Pokračovat §26 big competitions a §5/12, poté zbývající.
+
+## R21 · Všech 21 zbývajících zaznamenaných položek
+
+**R21RV.** [B route](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/pages/viewer/deferred/ViewerH2HSubroutePage.tsx#L15-L60) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/viewer/deferred/ViewerH2HSubroutePage.tsx#L15-L60) projects selected published H2H for Rivalries; most-played/finals show explicit unavailable/required-source notice. P for broad analytical foundation, not automatic detection. Search B/C src/web for rivalry yields route/tests/config, not authoritative auto-detect/group/context/overlap/dated Manual Rivalry resource. N for specific future capabilities, not PA gate. HC selected W/O count (explicit outcome scope) not played H2H; use ST source distinctions, not rename current list as rivalry. §22 MA-22-0105 / 0072 (Direction / Future Lock) canonical future scenario authority missing, same requirement reviewed N here, no new IDs. Actual draw follows authority §15 (doesn't silently use rivalry), no hidden guarantee; generic replay/fork/reconstruction are different.
+
+**R21REC.** [B/C signed records METRICS](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_tour_signed_records.py#L18-L26) actual list player/country × titles/finals/awarded_points, [aggregation L100–156](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_tour_signed_records.py#L100-L156) from closed seasons only, sums awarded_points, doesn't reference max published ranking totals nor policy normalization across time. Native career [C L154–192](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_tour_player_career.py#L154-L192) already iterates actual ranking snapshots and rank milestones incl points per event, not highest points independent of rank. P for this substrate, P for best season (summaries, no chosen best-season metric) and policy comparability (historical ranking fingerprints preserved but cumulative awarded_points not comparable as sport result). N for largest upset, true win streak and full vs clipped, youngest/oldest champion and #1 week streak/total; raw birth dates and rank history can support them, but no current record read model, not an actual bad ranking week. PA M4044/48 require them, unlike full external Viewer or rivalry future. T21-1 remains important native reader schema mismatch/prize-free titles; no new tests.
+
+**R21AW.** SeasonPointAwardsService is ranking-point award not annual accolade. No independent season player award or civil-year Player of the Year authority found on B/C, N future (details open). §25 R25NOTE no personal note resource, audit reason/note distinct; N admin personal notes and distinct AI semantics as unimplemented contract, not claim notes now modify AI. Career timeline scope excludes medical events, §11 has health facts but no causal output; priority source exact factual milestone stack.
+
+**Physical locators:** M3985 chapter scope→definition of recorded facts vs Run award config 0001–08/0056–58; M4027 list introduction→0025–31/0035–42; M4031/32→0041/0040; M4037→0035/36/38 plus CR/NR established country scopes. Existing ID aliases, no duplicate. 65 recorded E B/C assessed, no new V; semantic denominator partial as cross-chapter duplicate reconciliation remains.

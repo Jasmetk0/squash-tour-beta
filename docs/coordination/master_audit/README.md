@@ -186,3 +186,5 @@ Pro kontrolu §1 stačí vybrat řádky začínající `| MA-01-`, rozdělit sed
 **§11 všech 784/784 evidovaných E posouzeno B/C**, V64/64. R11FORM opravil 0409 na INCORRECT: samostatný +0.035 momentum bonus pro vítěze předchozího setu v live i batch, Master jej zakazuje. Health descriptive only, tři rezervy se neukládají mezi zápasy, mentální bary chybí. Viz R11.
 
 **§5 a §12:** E135/135 a 41/41 posouzeno na obou pinech. Checked-in Official FAX World v1 B/C má u všech čtyř Country pouze 2020 a null flag_asset. Neplést s interním FAX v0.3 fixture. Voluntary retirement/Inactive/comeback stále native absence; neprokázaná je zdravotní a career AI.
+
+**§19–21:** E59/15/65 assessed B/C. Four independent payout-stage IDs doplněny za M3896/98, prize mimo PA gate. Native ordinary disciplinary policy a record katalog včetně streak, age, #1 history stále nedokončené; prior T21-1 schema mismatch a W/O vs played detail zásadní. Viz R19–21.

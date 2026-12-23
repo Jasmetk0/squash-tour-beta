@@ -1,20 +1,20 @@
 """Full anchor-free Replay of one Gen II career in its own process tree, with a hard memory limit.
 
-    python tools/measure_gen2_replay_memory.py CAREER.sqlite --out replay.jsonl [--limit-mib 8192]
+    python tools/measure_gen2_replay_memory.py CAREER.sqlite [--limit-mib 8192] > replay.jsonl
 
 The parent opens nothing. It starts the Replay as a child, samples the resident
 memory of the complete tree (itself included) and kills the tree at the limit.
 The child calls the ordinary ``l5audit.replay_audit`` on the career, never from
-an audit anchor, and writes one aggregate line per verified revision. Work on a
+an audit anchor, and prints one aggregate line per verified revision. Work on a
 copy of the career: opening one can create SQLite side files. Feature switches
 come from the environment and are recorded in the result. Linux only.
 """
 
 import argparse
 import json
+import multiprocessing
 import os
 import sqlite3
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -50,7 +50,7 @@ def tree_rss_kib(root):
     return total
 
 
-def replay(career, out):
+def replay(career):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
@@ -63,51 +63,48 @@ def replay(career, out):
     if len(branches) != 1:
         raise SystemExit("Expected a career with exactly one Branch")
     started, cpu = time.perf_counter(), time.process_time()
-    with out.open("w") as trace:
-        def progress(count, revision_id):
-            print(json.dumps({
-                "revision": count, "wall_s": round(time.perf_counter() - started, 2),
-                "cpu_s": round(time.process_time() - cpu, 2),
-                "rss_mib": _status("self", "VmRSS") >> 10, "hwm_mib": _status("self", "VmHWM") >> 10,
-            }), file=trace, flush=True)
 
-        store = L5Store(career, run_id=run_id)
-        try:
-            result = l5audit.replay_audit(store, run_id, branches[0], progress=progress)
-        finally:
-            store.close()
-        result.update(
-            complete=True, wall_s=round(time.perf_counter() - started, 2),
-            cpu_s=round(time.process_time() - cpu, 2), hwm_mib=_status("self", "VmHWM") >> 10,
-            flags={k: v for k, v in sorted(os.environ.items()) if k.startswith("SQUASH_GEN2_")},
-        )
-        print(json.dumps(result), file=trace, flush=True)
+    def progress(count, revision_id):
+        print(json.dumps({
+            "revision": count, "wall_s": round(time.perf_counter() - started, 2),
+            "cpu_s": round(time.process_time() - cpu, 2),
+            "rss_mib": _status("self", "VmRSS") >> 10, "hwm_mib": _status("self", "VmHWM") >> 10,
+        }), flush=True)
+
+    store = L5Store(career, run_id=run_id)
+    try:
+        result = l5audit.replay_audit(store, run_id, branches[0], progress=progress)
+    finally:
+        store.close()
+    result.update(
+        complete=True, wall_s=round(time.perf_counter() - started, 2),
+        cpu_s=round(time.process_time() - cpu, 2), hwm_mib=_status("self", "VmHWM") >> 10,
+        flags={k: v for k, v in sorted(os.environ.items()) if k.startswith("SQUASH_GEN2_")},
+    )
+    print(json.dumps(result), flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("career", type=Path)
-    parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--limit-mib", type=int, default=8192)
-    parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if args.child:
-        return replay(args.career, args.out)
-    child = subprocess.Popen(
-        [sys.executable, __file__, str(args.career), "--out", str(args.out), "--child"])
+    # A spawned process starts empty, so nothing of this one counts as Replay memory.
+    child = multiprocessing.get_context("spawn").Process(target=replay, args=(args.career,))
+    child.start()
     peak = 0
     try:
-        while child.poll() is None:
+        while child.is_alive():
             peak = max(peak, tree_rss_kib(os.getpid()))
             if peak >= args.limit_mib << 10:
                 raise SystemExit(f"Replay reached the limit: {peak >> 10} MiB in the process tree")
             time.sleep(0.25)
     finally:
-        if child.poll() is None:
+        if child.is_alive():
             child.kill()
-            child.wait()
-    if child.returncode:
-        raise SystemExit(f"Replay failed with exit code {child.returncode}")
+        child.join()
+    if child.exitcode:
+        raise SystemExit(f"Replay failed with exit code {child.exitcode}")
     print(json.dumps({"complete": True, "peak_tree_mib": peak >> 10, "limit_mib": args.limit_mib}))
 
 

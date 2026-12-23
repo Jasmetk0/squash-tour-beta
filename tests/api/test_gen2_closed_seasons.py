@@ -51,8 +51,12 @@ def _same_history(tour, view, full, *, position=()):
         full["edition_evidence"])
     assert _merged(*(part["contributions"] for part in parts), view["contributions"]) == _merged(
         full["contributions"])
-    kept = view.keys() - {"edition_evidence", "contributions", "deferred_history"}
-    assert kept == full.keys() - {"edition_evidence", "contributions"}
+    kept = view.keys() - {"edition_evidence", "contributions", "deferred_history", "state"}
+    assert kept == full.keys() - {"edition_evidence", "contributions", "state"}
+    state = dict(full["state"])
+    assert deferred["receipts"] == len(state.pop("receipts"))
+    assert deferred["earlier_rankings"] == len(state["rankings"]) - 1
+    assert view["state"] == {**state, "rankings": state["rankings"][-1:]}
     assert {key for key in kept if view[key] != full[key]} == set(position)
     for part, row in zip(parts, deferred["seasons"], strict=True):
         assert part["editions"] == row["editions"]
@@ -111,10 +115,10 @@ def test_closed_editions_are_read_when_opened_and_equal_the_full_history(tmp_pat
         # A Working Draft and its Save extend the same history.
         tour.step("transition", "on-demand-next-week")
         draft = tour.view()
-        assert not draft["saved"] and draft["deferred_history"] == deferred
+        assert not draft["saved"] and draft["deferred_history"]["seasons"] == deferred["seasons"]
         assert _history(tour, edition_id=old[0])["draft_version"] == draft["draft_version"]
         later = tour.save()
-        assert later["saved"] and later["deferred_history"] == deferred
+        assert later["saved"] and later["deferred_history"] == draft["deferred_history"]
 
         # Back in the first season the later Editions do not exist.
         tour.restore(first["saved_head_revision_id"])
@@ -186,6 +190,23 @@ def test_matches_held_in_the_active_window_do_not_read_the_whole_career(tmp_path
     monkeypatch.delenv(closed_seasons.FLAG)
     with career.serve() as tour:
         assert "does not inflate" in str(call("GET", tour.url, 409))
+
+
+@pytest.mark.pr_critical
+def test_only_the_private_application_list_is_left_out_of_a_command_response(monkeypatch):
+    entry = {"portfolio": "p", "stage": "decide", "resolution": {"slot": 1},
+             "portfolio_result": {"applications": [1, 2, 3], "changed": [2]}}
+    preview = {"preview_fingerprint": "f", "impact": {"entry": entry, "target_week": 5}}
+    result = {"action": "resolve-live-entry", "entry": entry}
+    monkeypatch.delenv(closed_seasons.FLAG, raising=False)
+    assert closed_seasons.brief_command(preview) is preview
+    monkeypatch.setenv(closed_seasons.FLAG, "1")
+    brief = {"portfolio": "p", "stage": "decide", "deferred": {"applications": 3, "changed": 1}}
+    assert closed_seasons.brief_command(preview) == {**preview, "impact": {"entry": brief, "target_week": 5}}
+    assert closed_seasons.brief_command(result) == {**result, "entry": brief}
+    assert "portfolio_result" in entry  # the runtime keeps its complete result
+    for other in ({"entry": None}, {"impact": {"slot": 1}}, {"entry": {"stage": "draw"}}, "text"):
+        assert closed_seasons.brief_command(other) is other or closed_seasons.brief_command(other) == other
 
 
 @pytest.mark.pr_critical

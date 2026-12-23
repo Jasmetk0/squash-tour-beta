@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 
 import pytest
 
+from beta_engine.experiment_gen2 import saved_reader
 from tests.api.test_gen2_managed_auto_runner import invoke
 from tests.api.test_gen2_managed_saved_entries import build_case
 from tests.support import gen2_managed as managed_support
@@ -117,7 +118,11 @@ def test_native_player_projection_never_promotes_future_prospect_or_missing_iden
 
 
 @pytest.mark.smoke
-def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp_path, managed_scan_probe):
+@pytest.mark.parametrize("kept_reader", [False, True], ids=["proven-each-time", "proven-once"])
+def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(
+    tmp_path, managed_scan_probe, monkeypatch, kept_reader,
+):
+    monkeypatch.setenv(saved_reader.FLAG, str(int(kept_reader)))
     root = tmp_path / "owned"
     with serve_managed(root) as (client, base, _):
         run = create(client, "Native Viewer proof", "synthetic-w52-entry-portfolio-v1", "create-viewer-proof")

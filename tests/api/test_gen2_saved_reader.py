@@ -204,6 +204,39 @@ def test_values_shown_by_several_pages_end_with_their_position(tmp_path, monkeyp
 
 
 @pytest.mark.pr_critical
+def test_a_viewer_page_proves_each_exact_revision_once(monkeypatch):
+    monkeypatch.setattr(saved_reader, "_proven", {})
+    loads, broken = [], []
+
+    def load(root, *, branch="branch"):
+        def _load_head(*, semantic, head):
+            assert semantic
+            loads.append(runtime.display_only)
+            if broken:
+                raise G2IntegrityError("damaged")
+
+        runtime = SimpleNamespace(run_id="run", pointer_id=branch, branch_id=branch, display_only=False,
+                                  _load_head=_load_head)
+        saved_reader.load_shown(runtime, ("revision", root))
+        return loads.pop()
+
+    monkeypatch.delenv(saved_reader.FLAG, raising=False)
+    assert not load("a") and not load("a") and not saved_reader._proven
+    monkeypatch.setenv(saved_reader.FLAG, "1")
+    broken.append(True)
+    with pytest.raises(G2IntegrityError):
+        load("a")
+    broken.clear()
+    loads.clear()
+    assert [load("a"), load("a"), load("b"), load("a", branch="fork")] == [False, True, False, False]
+    for number in range(saved_reader.MAX_PROVEN):
+        load(str(number))
+    assert len(saved_reader._proven) == saved_reader.MAX_PROVEN and not load("a")
+    monkeypatch.delenv(saved_reader.FLAG)
+    assert not load("a")  # the switch alone decides
+
+
+@pytest.mark.pr_critical
 def test_switch_is_off_by_default(monkeypatch):
     for value, expected in ((None, False), ("0", False), ("verify", False), ("1", True)):
         monkeypatch.delenv(saved_reader.FLAG, raising=False)

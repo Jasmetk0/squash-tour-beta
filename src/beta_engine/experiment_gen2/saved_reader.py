@@ -29,6 +29,8 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError
 
 FLAG = "SQUASH_GEN2_SAVED_READER"
 MAX_SHOWN = 8
+MAX_PROVEN = 64
+_proven = {}  # exact Saved revisions whose complete load succeeded in this process
 
 
 def enabled():
@@ -73,6 +75,22 @@ def drop(runtime):
 def _close(probe):
     probe.close()
     probe.cp_hash = probe.receipt_ids = None  # free the history now, without a cyclic collection
+
+
+def load_shown(runtime, head):
+    """Load one Saved revision for a public page of a store that no Admin has open.
+
+    Whether its Draws and Finals follow from their receipts depends only on the
+    content of this exact root, so one process proves each revision once. Every
+    later load still authenticates and strictly decodes the revision.
+    """
+    key = (runtime.run_id, runtime.pointer_id, runtime.branch_id, *head)
+    runtime.display_only = enabled() and key in _proven
+    runtime._load_head(semantic=True, head=head)
+    if enabled():
+        _proven[key] = None
+        while len(_proven) > MAX_PROVEN:
+            _proven.pop(next(iter(_proven)))
 
 
 def _open(runtime, sporting, pointer, saved):

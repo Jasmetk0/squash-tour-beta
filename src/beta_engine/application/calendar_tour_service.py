@@ -573,7 +573,8 @@ class CalendarTourService:
             ),
         }
 
-    def _inspection_from_context(self, session, run_id, branch_id, ctx, state, signed, fingerprints):
+    def _inspection_from_context(self, session, run_id, branch_id, ctx, state, signed, fingerprints, *,
+                                 state_exclude=None):
         _clock, rev, world, _health, cp, saved, _ = ctx
         checkpoint_fingerprint = (fingerprints[id(cp)][1] if id(cp) in fingerprints
             else cp.fingerprint if cp else None)
@@ -699,7 +700,7 @@ class CalendarTourService:
                 }
                 for pid in population
             ],
-            "state": state.model_dump(mode="json") if state else None,
+            "state": state.model_dump(mode="json", exclude=state_exclude) if state else None,
             "edition_evidence": evidence,
             "next_slot": slot_inspection(state, cp) if state and cp and any(a.edition.schema_version in {"calendar_tournament_edition.v2", "calendar_tournament_edition.v3", "calendar_tournament_edition.v4"} for a in state.editions) else None,
             "contributions": contributions,

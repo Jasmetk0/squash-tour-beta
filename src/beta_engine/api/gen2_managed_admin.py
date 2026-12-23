@@ -517,7 +517,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                                 )
                                 prior = child.state.gen2.receipt_ids.get(committed.command.command_id)
                                 if prior is not None and prior.request == committed.model_dump(mode="json"):
-                                    return await JSONResponse(prior.result, status_code=201, headers={SNAPSHOT: position})(
+                                    result = closed_seasons.brief_command(prior.result)
+                                    return await JSONResponse(result, status_code=201, headers={SNAPSHOT: position})(
                                         scope, receive, send)
                             except (ValueError, KeyError, TypeError):
                                 pass

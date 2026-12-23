@@ -275,6 +275,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
             view = CalendarTourService(None)._inspection_from_context(
                 runtime.mirror.session, run_id, runtime.branch_id, runtime._ctx(), runtime.state,
                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},
+                state_exclude=closed_seasons.deferred_state(runtime.state) if on_demand else None,
             )
 
         if runtime.pointer_id != runtime.branch_id:
@@ -429,7 +430,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
                 # owner. Label only the response with the selected pointer;
                 # retain the exact internal fingerprint for Execute/replay.
                 reviewed = {**reviewed, "branch_id": branch_id, "sporting_branch_id": reviewed["branch_id"]}
-            return reviewed
+            return closed_seasons.brief_command(reviewed)
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
 
@@ -443,12 +444,12 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
                     return runtime.execute(payload.model_dump(mode="json"))
 
             if not include_inspection:
-                return commit()
+                return closed_seasons.brief_command(commit())
             async with inspection_lock():
                 result = commit()
                 return {
                     "schema_version": "calendar_tour_execution_inspection.v1",
-                    "result": result,
+                    "result": closed_seasons.brief_command(result),
                     "inspection": _consistent_inspection(runtime, app.state.edition_history, inspection),
                 }
         except (KeyError, ValueError, TypeError) as exc:

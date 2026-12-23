@@ -18,6 +18,7 @@ from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import FP_DOMAIN, L5Runtime
+from beta_engine.experiment_gen2.saved_reader import load_shown
 
 _ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 _MAX_ROWS = 30
@@ -213,14 +214,14 @@ def _saved_view(opened, revision_id, project, *, with_lineage=False):
             target = visible[target_index]
             args = (visible, target_index) if with_lineage else ()
             with closing(L5Runtime(store, run, branch)) as current:
-                current._load_head(semantic=True, head=head)
+                load_shown(current, head)
                 if current.payload["run"]["viewer_branch_id"] != branch:
                     raise ViewerUnavailable("The designated Viewer Branch is not registered")
                 if target[:2] == head:
                     result = project(current, *args)
                 else:
                     with closing(L5Runtime(store, run, branch)) as historical:
-                        historical._load_head(semantic=True, head=target[:2])
+                        load_shown(historical, target[:2])
                         result = project(historical, *args)
         finally:
             store.db.execute("ROLLBACK")  # End the read snapshot, not an Admin Draft.

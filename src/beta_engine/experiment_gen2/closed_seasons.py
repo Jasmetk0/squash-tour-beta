@@ -122,6 +122,37 @@ def _project(runtime, ids, events):
     return {eid: rows[eid] for eid in ids}
 
 
+def deferred_state(state):
+    """Parts of the Tour window that the overview only counts, as a Pydantic ``exclude``.
+
+    A mid-season window holds every ranking since the oldest open Entry and the
+    complete results of its commands, both of which no overview shows.
+    """
+    if state is None:
+        return None
+    return {"receipts": True, "rankings": set(range(len(state.rankings) - 1))}
+
+
+def brief_command(value):
+    """A Preview or result of an Entry decision without its complete private application list.
+
+    The list holds every application of the career so far. The operator sees the
+    published lists after the Save; the Preview fingerprint still covers all of it.
+    """
+    if not enabled() or not isinstance(value, dict):
+        return value
+    if isinstance(value.get("impact"), dict):
+        return {**value, "impact": brief_command(value["impact"])}
+    entry = value.get("entry")
+    if not isinstance(entry, dict) or not isinstance(entry.get("portfolio_result"), dict):
+        return value
+    kept = {key: item for key, item in entry.items() if key not in ("portfolio_result", "resolution")}
+    return {**value, "entry": {**kept, "deferred": {
+        "applications": len(entry["portfolio_result"].get("applications", ())),
+        "changed": len(entry["portfolio_result"].get("changed", ())),
+    }}}
+
+
 def closed_edition(runtime, edition_id):
     """Strict evidence of one closed Edition of any opened Saved revision."""
     segment = runtime._segment_element("tour.editions", "ed:" + edition_id)
@@ -193,6 +224,9 @@ class ClosedSeasons(EditionInspection):
                 "seasons": [{"season_index": index, "editions": rows} for index, rows in sorted(seasons.items())],
                 # Evidence and point contributions of this view leave all these Editions out.
                 "complete": not seasons,
+                # The state of this view leaves these out; see deferred_state.
+                "receipts": len(runtime.state.receipts),
+                "earlier_rankings": max(0, len(runtime.state.rankings) - 1),
             },
         }
 

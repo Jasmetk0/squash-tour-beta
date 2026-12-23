@@ -93,10 +93,19 @@ def locate(rt, name, key):
 
 
 def receipt_row(rt, command_id, model):
-    """``(row digest, receipt)`` of one archived command, or ``(None, None)``."""
+    """``(row digest, receipt)`` of one archived command, or ``(None, None)``.
+
+    Every row up to the wanted one is authenticated. A canonical receipt begins
+    with its command, so a row that names another command is not decoded.
+    """
     segment = rt._segment_element("tour.receipts", "cmd:" + command_id)
+    member = '{"command_id":'
+    wanted = f"{member}{json.dumps(command_id, ensure_ascii=False)},"
     for digest in segment["elements"] if segment is not None else ():
-        receipt = model.model_validate_json(read(rt.sink, digest))
+        text = read(rt.sink, digest)
+        if text.startswith(member) and not text.startswith(wanted):
+            continue
+        receipt = model.model_validate_json(text)
         if receipt.command_id == command_id:
             return digest, receipt
     return None, None

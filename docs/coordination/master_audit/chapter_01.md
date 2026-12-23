@@ -4,7 +4,7 @@
 
 **Co funguje.** Na obou pinech proběhl zápas dvou ručně vytvořených hráčů, uložení a obnova. Na C navíc přes samostatný nativní proces. **Co zůstává otevřené.** Plná referenční sezona z běžného Adminu, opakovatelnost dlouhé kariéry a obecná použitelnost uložených bodů pro větvení.
 
-93 položek, 5 otevřených. Audit B 10/88 (11,4 %), C 20/88 (22,7 %). Ověřeno B 1/88 (1,1 %), C 1/88 (1,1 %). Částečně doloženo B 9, C 19. Zbývá posoudit B 78, C 68. Jediná plně ověřená položka je úzce vymezená MA-01-0011. Nezahrnuje úplnou správnost sportovních pravidel, realistickou kalibraci ani ovládání myší.
+93 položek, 5 otevřených. Audit B 88/88 (100,0 %), C 88/88 (100,0 %). Ověřeno B 1/88 (1,1 %), C 1/88 (1,1 %). Částečně doloženo B 41, C 41. Zbývá posoudit B 0, C 0 (R01; audit ≠ shoda). Jediná plně ověřená položka je úzce vymezená MA-01-0011. Nezahrnuje úplnou správnost sportovních pravidel, realistickou kalibraci ani ovládání myší.
 
 ## Čtení tabulek
 
@@ -18,34 +18,34 @@ M je číslo řádku Masteru v90 na B i C, čárka spojuje více výskytů. Zna�
 |---|---|---|---|---|---|---|
 | MA-01-0001 | 265 | Dlouhodobě simulovat profesionální svět FAX · §17, §31.41 | PARTIAL | PARTIAL | T1 / F | R6 |
 | MA-01-0002 | 265 | Spravovat tento svět v průběhu historie · §2–3, §25 | PARTIAL | PARTIAL | T1+T3 / G1+F | R6 |
-| MA-01-0003 | 267 | Generovat země · §4.3, §5.1 | NOT YET AUDITED | NOT YET AUDITED | T1≠ | Ø |
-| MA-01-0004 | 267 | Generovat populaci zemí · §5.1–2 | NOT YET AUDITED | NOT YET AUDITED | T1≠ | Ø |
-| MA-01-0005 | 267 | Generovat po sobě jdoucí hráčské ročníky · §9.2, §9.8 | NOT YET AUDITED | NOT YET AUDITED | T1≠ / N1 | R2 |
-| MA-01-0006 | 268 | Rozvíjet celé hráčské kariéry · §11–12, §21.5 | NOT YET AUDITED | NOT YET AUDITED | Ø / N1 | R2 |
-| MA-01-0007 | 269 | Propojit turnajový kalendář se simulací · §6, §13.3 | NOT YET AUDITED | PARTIAL | Ø / F | R6 |
-| MA-01-0008 | 269 | Zpracovat přihlášky do turnajů · §9.2, §15.1 | NOT YET AUDITED | PARTIAL | Ø / F+N1 | Ø |
-| MA-01-0009 | 269 | Losovat startovní pole · §15.2–5 | NOT YET AUDITED | PARTIAL | Ø / F | Ø |
-| MA-01-0010 | 269 | Odehrát kvalifikaci s návazností na hlavní soutěž · §15.5–8 | NOT YET AUDITED | NOT YET AUDITED | Ø / N1 | Ø |
+| MA-01-0003 | 267 | Generovat země · §4.3, §5.1 | PARTIAL | PARTIAL | R01CORE + T1≠ | Ø |
+| MA-01-0004 | 267 | Generovat populaci zemí · §5.1–2 | PARTIAL | PARTIAL | R01CORE + T1≠ | Ø |
+| MA-01-0005 | 267 | Generovat po sobě jdoucí hráčské ročníky · §9.2, §9.8 | PARTIAL | PARTIAL | R01CORE + T1≠ / N1 | R2 |
+| MA-01-0006 | 268 | Rozvíjet celé hráčské kariéry · §11–12, §21.5 | PARTIAL | PARTIAL | R01CORE + Ø / N1 | R2 |
+| MA-01-0007 | 269 | Propojit turnajový kalendář se simulací · §6, §13.3 | PARTIAL | PARTIAL | R01CORE + Ø / F | R6 |
+| MA-01-0008 | 269 | Zpracovat přihlášky do turnajů · §9.2, §15.1 | PARTIAL | PARTIAL | R01CORE + Ø / F+N1 | Ø |
+| MA-01-0009 | 269 | Losovat startovní pole · §15.2–5 | PARTIAL | PARTIAL | R01CORE + Ø / F | Ø |
+| MA-01-0010 | 269 | Odehrát kvalifikaci s návazností na hlavní soutěž · §15.5–8 | PARTIAL | PARTIAL | R01CORE + Ø / N1 | Ø |
 | MA-01-0011 | 270 | Odehrát individuální zápas v Runu · §16–17, §31.41 | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | T1+T2 / T1+T2+G3 | Ø |
-| MA-01-0012 | 270 | Simulovat celé kolo jako zvolený rozsah · §17.1 | NOT YET AUDITED | NOT YET AUDITED | Ø / F≠ | Ø |
-| MA-01-0013 | 270 | Simulovat turnaj do uzavření · §17.2, §26.1 | NOT YET AUDITED | PARTIAL | Ø / F | R6 |
-| MA-01-0014 | 270 | Simulovat týden do přechodu · §6.5–6, §17 | NOT YET AUDITED | PARTIAL | Ø / G1+F | Ø |
-| MA-01-0015 | 270 | Odehrát sezonu včetně jejího uzavření · §6.8, §31.41 | NOT YET AUDITED | PARTIAL | Ø / F | R6 |
-| MA-01-0016 | 270 | Simulovat celou padesátiletou historii · §31.37, §31.41 | NOT YET AUDITED | PARTIAL | Ø / F+N2 | W |
-| MA-01-0017 | 271 | Vést žebříčky · §18 | NOT YET AUDITED | NOT YET AUDITED | Ø / N1 | Ø |
-| MA-01-0018 | 271 | Vést statistiky · §21.1 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0019 | 271 | Vést rekordy · §21.3, §31.41 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0020 | 271 | Vést vzájemnou bilanci H2H · §21.2, §26.3 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0021 | 271 | Vést ocenění · §21.4 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0022 | 272 | Oddělit alternativní průběhy pomocí Runů · §3 | NOT YET AUDITED | PARTIAL | T3≠ / G1 | Ø |
+| MA-01-0012 | 270 | Simulovat celé kolo jako zvolený rozsah · §17.1 | PARTIAL | PARTIAL | R01CORE + Ø / F≠ | Ø |
+| MA-01-0013 | 270 | Simulovat turnaj do uzavření · §17.2, §26.1 | PARTIAL | PARTIAL | R01CORE + Ø / F | R6 |
+| MA-01-0014 | 270 | Simulovat týden do přechodu · §6.5–6, §17 | PARTIAL | PARTIAL | R01CORE + Ø / G1+F | Ø |
+| MA-01-0015 | 270 | Odehrát sezonu včetně jejího uzavření · §6.8, §31.41 | PARTIAL | PARTIAL | R01CORE + Ø / F | R6 |
+| MA-01-0016 | 270 | Simulovat celou padesátiletou historii · §31.37, §31.41 | PARTIAL | PARTIAL | R01CORE + Ø / F+N2 | W |
+| MA-01-0017 | 271 | Vést žebříčky · §18 | PARTIAL | PARTIAL | R01CORE + Ø / N1 | Ø |
+| MA-01-0018 | 271 | Vést statistiky · §21.1 | PARTIAL | PARTIAL | R01CORE + Ø | Ø |
+| MA-01-0019 | 271 | Vést rekordy · §21.3, §31.41 | PARTIAL | PARTIAL | R01CORE + Ø | Ø |
+| MA-01-0020 | 271 | Vést vzájemnou bilanci H2H · §21.2, §26.3 | PARTIAL | PARTIAL | R01CORE + Ø | Ø |
+| MA-01-0021 | 271 | Vést ocenění · §21.4 | NOT IMPLEMENTED | NOT IMPLEMENTED | R01CORE + Ø | Ø |
+| MA-01-0022 | 272 | Oddělit alternativní průběhy pomocí Runů · §3 | PARTIAL | PARTIAL | R01CORE + T3≠ / G1 | Ø |
 | MA-01-0023 | 272 | Oddělit alternativní průběhy větvemi · §7.1–4 | PARTIAL | PARTIAL | T1+T3 / T1+T3 | Ø |
-| MA-01-0024 | 272 | Umožnit alternativní průběh z checkpointu · §7.3, §7.7 | NOT YET AUDITED | NOT YET AUDITED | T3≠ / N1 | Ø |
+| MA-01-0024 | 272 | Umožnit alternativní průběh z checkpointu · §7.3, §7.7 | PARTIAL | PARTIAL | R01CORE + T3≠ / N1 | Ø |
 | MA-01-0025 | 273 | Poskytnout pracovní prostředí Adminu · §2.3, §27 | PARTIAL | PARTIAL | T1+T3 / G1+F | R6 |
-| MA-01-0026 | 274 | Zachovat ve Vieweru historickou pravdu · §6.3, §13.9 | NOT YET AUDITED | PARTIAL | Ø / G2+N1 | Ø |
-| MA-01-0027 | 274 | Ve Vieweru povolit pouze čtení · §2.2, §7.2 | NOT YET AUDITED | PARTIAL | Ø / G2 | Ø |
-| MA-01-0028 | 274 | Nabídnout více fiktivních veřejných webů · §23.5, §27.10 | NOT YET AUDITED | NOT YET AUDITED | Ø / G2≠ | Ø |
-| MA-01-0029 | 274 | Sdílet mezi těmito weby data stejného Runu a času · §23.5, M5437 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0030 | 274 | Vést MSA jako hlavní oficiální web · §23.4–6 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-01-0026 | 274 | Zachovat ve Vieweru historickou pravdu · §6.3, §13.9 | PARTIAL | PARTIAL | R01CORE + Ø / G2+N1 | Ø |
+| MA-01-0027 | 274 | Ve Vieweru povolit pouze čtení · §2.2, §7.2 | PARTIAL | PARTIAL | R01CORE + Ø / G2 | Ø |
+| MA-01-0028 | 274 | Nabídnout více fiktivních veřejných webů · §23.5, §27.10 | PARTIAL | PARTIAL | R01CORE + Ø / G2≠ | Ø |
+| MA-01-0029 | 274 | Sdílet mezi těmito weby data stejného Runu a času · §23.5, M5437 | PARTIAL | PARTIAL | R01CORE + Ø | Ø |
+| MA-01-0030 | 274 | Vést MSA jako hlavní oficiální web · §23.4–6 | PARTIAL | PARTIAL | R01CORE + Ø | Ø |
 | MA-01-0031 | 276 | Zapojit výsledek zápasu do světa a historie · §16.4, §21 | PARTIAL | PARTIAL | T1 / T1+F | Ø |
 
 ## 1.2 · Rozhodnutý sportovní rozsah a otevřená pravidla
@@ -54,24 +54,24 @@ M je číslo řádku Masteru v90 na B i C, čárka spojuje více výskytů. Zna�
 
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
-| MA-01-0032 | 280,282 | Omezit simulovaný sport na mužský squash i u převzatých světů · M5262, L7 | NOT YET AUDITED | NOT YET AUDITED | T1≠ / G3≠ | Ø |
-| MA-01-0033 | 284,306 | Vyloučit ženský squash · M5262 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0034 | 284,306 | Vyloučit WSA i při rozporu se staršími dokumenty · §14 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-01-0032 | 280,282 | Omezit simulovaný sport na mužský squash i u převzatých světů · M5262, L7 | PARTIAL | PARTIAL | R01SPORT + T1≠ / G3≠ | Ø |
+| MA-01-0033 | 284,306 | Vyloučit ženský squash · M5262 | IMPLEMENTED | IMPLEMENTED | R01SPORT + Ø | Ø |
+| MA-01-0034 | 284,306 | Vyloučit WSA i při rozporu se staršími dokumenty · §14 | IMPLEMENTED | IMPLEMENTED | R01SPORT + Ø | Ø |
 | MA-01-0035 | 280,286 | Hrát jednotlivé zápasy jako dvouhru · M5262, §16 | PARTIAL | PARTIAL | T1+T2 / T1+T2+G3 | Ø |
-| MA-01-0036 | 286,307 | Nepodporovat čtyřhru · M5262 | NOT YET AUDITED | NOT YET AUDITED | T2≠ / G3≠ | Ø |
+| MA-01-0036 | 286,307 | Nepodporovat čtyřhru · M5262 | IMPLEMENTED | IMPLEMENTED | R01SPORT + T2≠ / G3≠ | Ø |
 | MA-01-0037 | 280 | Nenutit konkrétní soutěže Official Runu ostatním Runům · M226, M5260 | PARTIAL | PARTIAL | T2 / G1+G3 | Ø |
-| MA-01-0038 | 280 | Nevnucovat ostatním Runům týmové a kontinentální formáty · M226, M5260 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0039 | 288 | V Official Runu pořádat mužský Team World Championship · M4796–98, M5878 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0040 | 288 | V Official Runu pořádat mužské týmové mistrovství každého kontinentu · M4852, M5878 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0041 | 288 | Sestavit týmové duely ze samostatných dvouher · §26.3–4 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0042 | 290 | TWC má přesně šest pozic dvouher v mezistátním duelu · M4800, M4830–34 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0043 | 290 | Každou dvouhru TWC hrát BO5 · M4800 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0044 | 290 | Hrát každý game TWC do 11 · M4800 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0045 | 290 | Game TWC vyžaduje náskok dvou bodů · M4800 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0046 | 292 | Při 3:3 nejdříve použít rozdíl setů ze všech šesti · M4834, M4838–40 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0047 | 292 | Teprve při rovnosti setů použít rozdíl míčů ze všech šesti · M4834, M4841 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0048 | 292 | Při úplné shodě rozhodne vítěz dvouhry jedniček · M4816, M4842 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0049 | 292,294 | Neodvozovat pořadí odehrání automaticky od #6 k #1 · M4846 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-01-0038 | 280 | Nevnucovat ostatním Runům týmové a kontinentální formáty · M226, M5260 | IMPLEMENTED | IMPLEMENTED | R01SPORT + Ø | Ø |
+| MA-01-0039 | 288 | V Official Runu pořádat mužský Team World Championship · M4796–98, M5878 | NOT IMPLEMENTED | NOT IMPLEMENTED | R01SPORT + Ø | Ø |
+| MA-01-0040 | 288 | V Official Runu pořádat mužské týmové mistrovství každého kontinentu · M4852, M5878 | NOT IMPLEMENTED | NOT IMPLEMENTED | R01SPORT + Ø | Ø |
+| MA-01-0041 | 288 | Sestavit týmové duely ze samostatných dvouher · §26.3–4 | NOT IMPLEMENTED | NOT IMPLEMENTED | R01SPORT + Ø | Ø |
+| MA-01-0042 | 290 | TWC má přesně šest pozic dvouher v mezistátním duelu · M4800, M4830–34 | NOT IMPLEMENTED | NOT IMPLEMENTED | R01SPORT + Ø | Ø |
+| MA-01-0043 | 290 | Každou dvouhru TWC hrát BO5 · M4800 | PARTIAL | PARTIAL | R01SPORT + Ø | Ø |
+| MA-01-0044 | 290 | Hrát každý game TWC do 11 · M4800 | PARTIAL | PARTIAL | R01SPORT + Ø | Ø |
+| MA-01-0045 | 290 | Game TWC vyžaduje náskok dvou bodů · M4800 | PARTIAL | PARTIAL | R01SPORT + Ø | Ø |
+| MA-01-0046 | 292 | Při 3:3 nejdříve použít rozdíl setů ze všech šesti · M4834, M4838–40 | NOT IMPLEMENTED | NOT IMPLEMENTED | R01SPORT + Ø | Ø |
+| MA-01-0047 | 292 | Teprve při rovnosti setů použít rozdíl míčů ze všech šesti · M4834, M4841 | NOT IMPLEMENTED | NOT IMPLEMENTED | R01SPORT + Ø | Ø |
+| MA-01-0048 | 292 | Při úplné shodě rozhodne vítěz dvouhry jedniček · M4816, M4842 | NOT IMPLEMENTED | NOT IMPLEMENTED | R01SPORT + Ø | Ø |
+| MA-01-0049 | 292,294 | Neodvozovat pořadí odehrání automaticky od #6 k #1 · M4846 | NOT IMPLEMENTED | NOT IMPLEMENTED | R01SPORT + Ø | Ø |
 | MA-01-0050 | 294 | Formát celého týmového turnaje · M4844–46, skupiny a play-off | UNDECIDED | UNDECIDED | O | Ø |
 | MA-01-0051 | 294 | Počet účastnických zemí · M4844–46, 32/48 je starší návrh | UNDECIDED | UNDECIDED | O | Ø |
 | MA-01-0052 | 294 | Kvalifikace týmů · M4844–46, nevzít individuální výchozí pravidlo | UNDECIDED | UNDECIDED | O | Ø |
@@ -87,8 +87,8 @@ M je číslo řádku Masteru v90 na B i C, čárka spojuje více výskytů. Zna�
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
 | MA-01-0055 | 298 | Cílit na jednoho uživatele · M5264 | PARTIAL | PARTIAL | T3 / G1 | Ø |
-| MA-01-0056 | 300 | Nevytvářet uživatelské účty · M5264 | NOT YET AUDITED | NOT YET AUDITED | T3≠ / G1≠ | Ø |
-| MA-01-0057 | 300 | Nezavádět uživatelské role · M5264, §2 | NOT YET AUDITED | NOT YET AUDITED | T3≠ / G1≠ | Ø |
+| MA-01-0056 | 300 | Nevytvářet uživatelské účty · M5264 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + T3≠ / G1≠ | Ø |
+| MA-01-0057 | 300 | Nezavádět uživatelské role · M5264, §2 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + T3≠ / G1≠ | Ø |
 | MA-01-0058 | 300 | Nevyžadovat přihlášení uživatele · M5264 | PARTIAL | PARTIAL | T3 / G1+G2 | Ø |
 
 ## 1.4 · Výluky a hranice současné verze
@@ -97,41 +97,41 @@ M je číslo řádku Masteru v90 na B i C, čárka spojuje více výskytů. Zna�
 
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
-| MA-01-0059 | 308,318 | Trenér – vyloučit jako samostatnou entitu · §11, M318 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0060 | 308,318 | Trenér – vyloučit jako samostatný bonus · §11, M318 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0061 | 308,318 | Trenér – vyloučit jako simulovaný vztah · §11, M318 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0062 | 308,318 | Podpůrný tým – vyloučit jako samostatnou entitu · §11, M318 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0063 | 308,318 | Podpůrný tým – vyloučit jako samostatný bonus · §11, M318 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0064 | 308,318 | Podpůrný tým – vyloučit jako simulovaný vztah · §11, M318 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0065 | 308,318 | Agent hráče – vyloučit jako samostatnou entitu · §11, M318 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0066 | 308,318 | Agent hráče – vyloučit jako samostatný bonus · §11, M318 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0067 | 308,318 | Agent hráče – vyloučit jako simulovaný vztah · §11, M318 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0068 | 308,318 | Tréninkové centrum – vyloučit jako samostatnou entitu · §11, M318 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0069 | 308,318 | Tréninkové centrum – vyloučit jako samostatný bonus · §11, M318 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0070 | 308,318 | Tréninkové centrum – vyloučit jako simulovaný vztah · §11, M318 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0071 | 318 | Výluka připouští abstraktní vývoj bez samostatné infrastruktury · §11 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0072 | 318 | Výluka připouští abstraktní tréninkový vliv bez samostatné infrastruktury · §11 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0073 | 318 | Výluka připouští abstraktní přípravu hráče bez samostatné infrastruktury · §11 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0074 | 309 | Vyloučit osobní sponzory · §19.2 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0075 | 309 | Vyloučit smlouvy se značkami · M3922 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0076 | 310 | Nezavádět platy hráčů · M3922 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0077 | 311 | Neodečítat cestovní náklady · §5.5, M3922 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0078 | 311 | Neodečítat ubytování · §19.2 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0079 | 311 | Neodečítat náklady turnajů · §19.2 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0080 | 312,320 | Nevést přesný osobní peněžní účet · M3922 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0081 | 312 | Nevést měny na účtu hráče · §19.1, M4911 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0082 | 312 | Nevést rozpočet hráče · §19.2 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0083 | 312 | Nevést pravidelné příjmy · M3922, M3934 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0084 | 312 | Nevést položkové výdaje · M3922 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0085 | 313 | Nezobrazovat hráčské fotografie · M1835–37 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0086 | 313 | Nepřidávat AI avatary hráčů · M1835–37 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0087 | 314 | Nesimulovat návštěvnost turnajů · §13.5 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0088 | 315 | Nezavádět samostatný juniorský ranking · §18, M5383 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0089 | 316 | Nepovažovat detailní dny každého týdne za schválenou součást modelu · §6.6–7 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0090 | 320 | Připustit Financial Level 0–10 jako hrubý odhad zázemí · M3922–26, M6130 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0091 | 320 | Neinterpretovat Financial Level jako peněžní částku · M3922 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0092 | 320 | Neodvozovat z Financial Levelu simulovaný cash-flow · M3922–26 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-01-0093 | 322 | Nevázat současný základ na možné vzdálené funkce · M318, M1837, M5383 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-01-0059 | 308,318 | Trenér – vyloučit jako samostatnou entitu · §11, M318 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0060 | 308,318 | Trenér – vyloučit jako samostatný bonus · §11, M318 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0061 | 308,318 | Trenér – vyloučit jako simulovaný vztah · §11, M318 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0062 | 308,318 | Podpůrný tým – vyloučit jako samostatnou entitu · §11, M318 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0063 | 308,318 | Podpůrný tým – vyloučit jako samostatný bonus · §11, M318 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0064 | 308,318 | Podpůrný tým – vyloučit jako simulovaný vztah · §11, M318 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0065 | 308,318 | Agent hráče – vyloučit jako samostatnou entitu · §11, M318 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0066 | 308,318 | Agent hráče – vyloučit jako samostatný bonus · §11, M318 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0067 | 308,318 | Agent hráče – vyloučit jako simulovaný vztah · §11, M318 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0068 | 308,318 | Tréninkové centrum – vyloučit jako samostatnou entitu · §11, M318 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0069 | 308,318 | Tréninkové centrum – vyloučit jako samostatný bonus · §11, M318 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0070 | 308,318 | Tréninkové centrum – vyloučit jako simulovaný vztah · §11, M318 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0071 | 318 | Výluka připouští abstraktní vývoj bez samostatné infrastruktury · §11 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0072 | 318 | Výluka připouští abstraktní tréninkový vliv bez samostatné infrastruktury · §11 | PARTIAL | PARTIAL | R01SCOPE + Ø | Ø |
+| MA-01-0073 | 318 | Výluka připouští abstraktní přípravu hráče bez samostatné infrastruktury · §11 | PARTIAL | PARTIAL | R01SCOPE + Ø | Ø |
+| MA-01-0074 | 309 | Vyloučit osobní sponzory · §19.2 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0075 | 309 | Vyloučit smlouvy se značkami · M3922 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0076 | 310 | Nezavádět platy hráčů · M3922 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0077 | 311 | Neodečítat cestovní náklady · §5.5, M3922 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0078 | 311 | Neodečítat ubytování · §19.2 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0079 | 311 | Neodečítat náklady turnajů · §19.2 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0080 | 312,320 | Nevést přesný osobní peněžní účet · M3922 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0081 | 312 | Nevést měny na účtu hráče · §19.1, M4911 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0082 | 312 | Nevést rozpočet hráče · §19.2 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0083 | 312 | Nevést pravidelné příjmy · M3922, M3934 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0084 | 312 | Nevést položkové výdaje · M3922 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0085 | 313 | Nezobrazovat hráčské fotografie · M1835–37 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0086 | 313 | Nepřidávat AI avatary hráčů · M1835–37 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0087 | 314 | Nesimulovat návštěvnost turnajů · §13.5 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0088 | 315 | Nezavádět samostatný juniorský ranking · §18, M5383 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0089 | 316 | Nepovažovat detailní dny každého týdne za schválenou součást modelu · §6.6–7 | PARTIAL | PARTIAL | R01SCOPE + Ø | Ø |
+| MA-01-0090 | 320 | Připustit Financial Level 0–10 jako hrubý odhad zázemí · M3922–26, M6130 | NOT IMPLEMENTED | NOT IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0091 | 320 | Neinterpretovat Financial Level jako peněžní částku · M3922 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0092 | 320 | Neodvozovat z Financial Levelu simulovaný cash-flow · M3922–26 | IMPLEMENTED | IMPLEMENTED | R01SCOPE + Ø | Ø |
+| MA-01-0093 | 322 | Nevázat současný základ na možné vzdálené funkce · M318, M1837, M5383 | PARTIAL | PARTIAL | R01SCOPE + Ø | Ø |
 
 Filtr juniorů v MSA po vstupu na Tour a oddělený přehled prospectů mohou existovat i při 0088. U 0089 odlišit pomocnou časovou značku v rozpisu od schválení každodenní simulace. U 0085–0086 je budoucí konzistence podoby hráče námětem pro vzdálenou verzi. Výluky samy neprokazují, že kód danou schopnost nemá.
 
@@ -178,7 +178,7 @@ Samostatné kopie B a C z Git archivů, dočasná SQLite, Linux x64, Python 3.12
 
 ## Kritické hodnocení
 
-Jde o úsudek auditora nad popsanými důkazy. U ostatních ID ani u nevyzkoušených rozhraní zatím kvalitu neposuzujeme.
+Jde o úsudek auditora nad popsanými důkazy. První dílčí úsudek nad původními důkazy; doplněné závěry R01 níže, nevyzkoušená rozhraní nepovažovat za ověřená.
 
 | ID | ARCH | UX Admin | UX Viewer | Dlouhodobý provoz |
 |---|---|---|---|---|
@@ -191,3 +191,13 @@ Jde o úsudek auditora nad popsanými důkazy. U ostatních ID ani u nevyzkouše
 
 - **PROPOSAL-01-001** · Zobrazit u šablony počet přípravných a sportovních sezon odděleně a před potvrzením ukázat dosažitelný poslední ročník. Snižuje riziko záměny S0 s odehranou sezonou. Vyžaduje udržet náhled ve shodě s validací balíčku.
 - **PROPOSAL-01-002** · V historii vedle volby větvení zobrazit konkrétní důvod nedostupnosti a nabídnout poslední použitelnou revizi bez automatického přepnutí. Ulehčí práci při 409 v T1. Cena je validace při procházení dlouhé historie. Zachovat výslovný výběr uživatele.
+
+## R01 · Došetření celé inventury hlavní vize
+
+**R01CORE · cross-chapter evidence, not release clearance.** Cílové požadavky 0003–30 se vyhodnocují jako celá uživatelská schopnost, nikoliv existence dílku. §4/5 skutečné country package create/edit a import včetně narušení source semantics T05-4, fallback of authored birth-year populace, actual built-in 4 countries only 2020; v72 výslovně nevyžaduje demografickou simulaci. P 0003/04 (generovat/author source a používat jej), ne reálné celé world data. §9 native cohort materialization vs opening a C automatický G root nedokončen, §11 immutable 57 vs actual match aggregation, mandatory retirement §12, career projection T21-1: P 0005/06. B/C §6 T06-1/2, §13 T13-4/5, §15 entry/draw/Q shared source, §16 RET/DQ a §17 task/round/full scope; P pro B 0007–09/12–16 a oba 0010/12. C předchozí P zachovány. F C dvě odehrané sezony v interním měření, full no-anchor Replay přerušen memory guard; B a C W80/30 historické CI předchůdců §31 nejsou celý běžný native FAX ani ATP D01. 50 season horizon část existuje (N2 konkrétní S0 + 50 omezení), 25 sezon gate D06 a 50 rozšířený cíl rozdílné. P ne test výsledku. §18 actual ranking kernel a expiry, §21 actual country/closed-season records a selected H2H, P17–20; Awards seasonal/civil year N 0021 future. §3/7 konkrétní Run identity a branch/restore support, 0022/24 P; T1 historický 409 pro specifický zápasový Fork, §7 přesná identity/safety gap, ne univerzální zabraňování všem Fork. §2/23 exact Saved boundary + historický read scope/projekce, stock selected H2H outcome vs played a historické clock issue T27-1. P 0026/27 a multi-web target (MSA a wrappers, Scores future, Viewer Branch source exact subsets ale context-switch nepřenese celý objekt/čas). §2 v75 deferred full Viewer, ne aktuální blocker v každém route. P pro MSA hlavní web jako existující navigační strukturu, ne kompletní veřejný produkt.
+
+**R01SPORT.** Cílené hledání B/C v production domains/API/navigation po women/female/WSA/doubles a explicit roles/accounts neposkytlo model ženské Tour/WSA/čtyřhry. [MatchContext B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/models.py#L49-L75) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/models.py#L49-L75) přesně dvě distinct single player identities; G3/ T1 already real individual match. I pro absence samostatné ženské/WSA/doubles varianty, ale P 0032 pro globální mužský scope i z převzatých Package: chybí explicitní provenance a kontrola sport category/sex při libovolném vstupu, ne prokázaný female import. Referenční World Tour WC/Finals nejsou Team World Championship. §26 všechny recorded E118 assessed: týmová authority chybí, N 0039–42/46–49 jako dlouhodobý Official target, deferred M5878/PAQ scope, ne first-PA gate. P 0043–45 pro generic BO5/11/win-by-2 dílčí match primitive, žádný šestizápasový TWC receipt. Žádné fake W/O H2H. 0038 I pro absenci vynuceného konkrétního týmového formátu na jiných Run, nikoli hotovou týmovou konfiguraci.
+
+**R01SCOPE.** Výluky M300/308–316 jsou skutečné produktové hranice, takže I znamená nepřítomnost v zkoušené implementaci, ne plná absence z uživatelského počítače či libovolných dat. Cílený search B/C po user account/role/password hash, coach/support-team/agent/training-center as class/IDs, sponsors/salary/player wallet/budget/contract/attendance/photo/avatar/junior ranking v produkčních domain/application/API/web source, žádná samostatná sportovní autorita těchto entit nalezena; konkrétní průchody T1/T3/G1/G2 bez login, operator_label je auditní provenience, ne role. §11 R11PREP nezávislé entities absent, actual PlayerSportingRecord a D weekly development bez nich. Abstract development skutečně existuje (071 I); abstraktní training/Match Preparation částečný model herního plánu bez vlastních institucí, samotný training/prep state absent (§11 T; P 072/73, ne hotová příprava). §19 T19-1/FIN no personal account/cash flow, known payout per original currency a historical sums není peněženka, žádné odečty travel/ubytování/turnaj či pravidelné mzdy; I pro scope, nikoliv finance gate. M320 Financial Level 0–10 schopnost N (T19-1 accepts only None, rejects 0/10), skutečně není reprezentován jako peníze či cashflow (I 091/92, ne PASS capability). §10 MA-10-0268/69 no photos/avatars, U actual profile; §18 M3728 no separate junior ranking as current scope, no requirement to invent one, actual junior filter absent separately (I 088). §6 actual coarse slot/Week Transition a §13 day/round within tournament time, není globální závazný day calendar; P 089 vzhledem k již modelovanému Match Day, nebýt v rozporu s rozhodnutím o explicitním detailu turnaje. 093 P: actual exclusions drží, ale #1/G1 a §27 ordinary admin missing a existují neúplné route placeholders; není důkaz že současný základ je komplikován konkrétní vzdálenou funkcí. Hodnotíme scope, ne subjektivní kvalitu.
+
+M304 je úvod výluk (0059–0093 a 0033–36), alias bez nového ID. Všech 88 dosud účinných atomizovaných pravidel §1 posouzeno na obou pinech, V1/1 beze změny. Agregovaná vize není gate checklist ani zástupka za podrobnější §31.41, D01/06–08. Doporučení auditora: zachovat konkrétní male-single-player scope a nejdřív běžný Admin native FAX/ATP průchod, poté data/records/health/dev a dlouhodobé sezony. Bez dalších plošných testů.

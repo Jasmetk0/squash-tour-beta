@@ -1,0 +1,132 @@
+"""Produce metadata for the existing sport-template-review.v1 planner.
+
+Internal synthetic proposals only. The caller supplies a separate roster,
+the exact compiler artifact, the proposed ranking policy and evidence bytes.
+This module neither decides approvals nor applies ranking policy to a Run.
+Packet planning, reference comparison and exception grouping remain in #2397.
+"""
+from hashlib import sha256
+
+from pydantic import Field
+
+from beta_engine.domain.rankings.official import FrozenInput, OfficialRankingPolicy
+from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
+from beta_engine.experiment_gen2.ordinary_template_package import (
+    NativeTemplateInput, NativeTemplatePackage, verify_native_template_package,
+)
+
+
+class ReviewEdition(FrozenInput):
+    id: str
+    year: int
+
+
+class ReviewScope(FrozenInput):
+    id: str
+    first_year: int
+    last_year: int
+    expected_editions: tuple[ReviewEdition, ...] = Field(min_length=1)
+
+
+class ReviewException(FrozenInput):
+    id: str
+    change: bytes = Field(min_length=1)
+    evidence: bytes = Field(min_length=1)
+
+    def metadata(self):
+        return {
+            "id": self.id, "change_sha256": sha256(self.change).hexdigest(),
+            "evidence_sha256": sha256(self.evidence).hexdigest(),
+        }
+
+
+class EditionReview(FrozenInput):
+    edition_id: str
+    template_id: str
+    template_version: str
+    ranking: OfficialRankingPolicy
+    evidence: bytes = Field(min_length=1)
+    exceptions: tuple[ReviewException, ...]
+
+
+def _template(item: NativeTemplateInput, review: EditionReview, compiler_digest: str):
+    parts = item.components
+    fmt = parts.format_template
+    return {
+        "id": review.template_id,
+        "version": review.template_version,
+        "template_sha256": canonical_hash(parts.model_dump(mode="json")),
+        "components": {
+            "format": fmt.fingerprint,
+            "award": parts.award_template.fingerprint,
+            "entry": parts.timing_template.fingerprint,
+            "calendar": canonical_hash(item.source.schedule.calendar.to_metadata()),
+            "compiler": compiler_digest,
+            "ranking": canonical_hash(review.ranking.model_dump(mode="json")),
+            "seeding": canonical_hash({
+                "schema": fmt.schema_version, "main_seeds": fmt.main_seeds,
+                "qualification_seed_policy": fmt.qualification_seed_policy,
+                "qualification_seeds": fmt.qualification_seeds,
+            }),
+        },
+    }
+
+
+def _binding(item, reviewed, entity, source):
+    return {
+        "edition_id": reviewed.edition_id,
+        "state": "review_candidate",
+        "template_id": reviewed.template_id,
+        "template_version": reviewed.template_version,
+        "evidence_sha256": sha256(reviewed.evidence).hexdigest(),
+        "binding_sha256": canonical_hash({
+            "schema": source.schema_version,
+            "package_id": source.package_id, "revision": source.revision,
+            "selection": item.model_dump(mode="json"),
+            "resolved": entity.model_dump(mode="json"),
+        }),
+        "exceptions": [e.metadata() for e in reviewed.exceptions],
+    }
+
+
+def _exact_reviews(scope, reviews, document):
+    expected = [e.id for e in scope.expected_editions]
+    index = {r.edition_id: r for r in reviews}
+    actual = {e.source_entity_id for e in document.entities}
+    if (len(index) != len(reviews) or len(expected) != len(actual)
+            or set(index) != actual or set(expected) != actual):
+        raise ValueError("TEMPLATE_REVIEW_ROSTER_MISMATCH")
+    return index
+
+
+def native_template_review_input(
+    request: NativeTemplatePackage, document: CanonicalPackageDocument, *,
+    scope: ReviewScope, reviews: tuple[EditionReview, ...], compiler: bytes,
+) -> dict:
+    """Bind the entire resolved selection before passing metadata to the planner.
+
+    Do not infer the independent reference roster or its years from the package.
+    This entry point requires a complete synthetic scope. Incomplete historical
+    slots stay in the planner's existing blocked and not-held inventory.
+    """
+    if type(compiler) is not bytes or not compiler:
+        raise ValueError("TEMPLATE_REVIEW_COMPILER_REQUIRED")
+    source = NativeTemplatePackage.model_validate_json(request.model_dump_json())
+    trusted = verify_native_template_package(source, document)
+    scope = ReviewScope.model_validate(scope.model_dump())
+    reviews = tuple(EditionReview.model_validate(r.model_dump()) for r in reviews)
+    by_id = _exact_reviews(scope, reviews, trusted)
+    templates, bindings = {}, []
+    compiler_digest = sha256(compiler).hexdigest()
+    for item, entity in zip(source.editions, trusted.entities, strict=True):
+        review = by_id[item.source.edition_id]
+        key = review.template_id, review.template_version
+        template = _template(item, review, compiler_digest)
+        if templates.setdefault(key, template) != template:
+            raise ValueError("TEMPLATE_REVIEW_VERSION_CONFLICT")
+        bindings.append(_binding(item, review, entity, source))
+    return {
+        "scope": scope.model_dump(exclude={"expected_editions"}),
+        "expected_editions": [row.model_dump() for row in scope.expected_editions],
+        "templates": list(templates.values()), "bindings": bindings,
+    }

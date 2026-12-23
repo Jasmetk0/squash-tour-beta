@@ -199,3 +199,30 @@ classic native seed policy, never a substitution for historical approval.
 Use the existing L5 authenticated batch reader (64 IDs maximum).
 The focused branch workflow targets rollover and full fields. Restore
 the full branch-only workflow from 38bf3982 for final joint verification.
+
+## Full fields and both ranking references · 00:48 CET
+
+[79049be2](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51465311920/job/159040648759)
+passed 4/4 targeted careers in 529.35 s. On real native W52 with both
+Main and Q WC, reserve releases and restarts, M32/Q16 produced 43 matches
+and 2,516 rallies. M128/Q128 produced 239 matches and 12,129 rallies.
+The latter used a generated population of 480, 240 unique participants,
+16 qualification sections, 32 Q seeds, 32 Main seeds and eight WC per field.
+All slot sizes, unique match IDs, point distributions, individual official
+ranking totals, cold timeline, stamina and rally logs, and replay checked.
+M32 uses the synthetic classic quota (four Q seeds). Never apply it to
+an eight-seed source proposal.
+
+Both two-edition cases completed 20 matches apiece to S2W5 and replayed.
+S1W51 default confirmed exactly one retired earner with 70 retained points.
+S1W10 explicit confirmed zero retired earners. Six cold Draw checks read
+the real publication, authenticated Entry decisions and original feeder plan,
+and rejected substitution with the next actual ranking. For S1W10, S1W11
+also changed the points. No archive shortcuts or injected match results.
+
+A separate metadata bridge now targets the existing #2397 planner staged
+at 147432ed, one commit beyond that PR's untouched be2fce5a. The proposed
+ranking artifact is an explicit input to the metadata, not an instruction
+to apply that policy to a Run. The temporary branch job checks only the
+bridge and its direct interoperation with that exact planner. No external
+collection, historical profiles or career artifacts are included.

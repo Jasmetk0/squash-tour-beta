@@ -82,3 +82,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 15:35–15:38 CET (přibl., elapsed): §31.41 11 gate-specific ID, mapování existujících požadavků bez duplicit; exact #2391/#2392 current PR metadata, CI a report. Žádné nové dlouhé testy. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
 
 - 15:46–15:48 CET (přibl., elapsed): PAQ-001–045 reconciliation, source exact Master and existing ID evidence, clone obnoven po restartu; bez nového běhu. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
+
+- 15:54–15:56 CET (přibl., elapsed): PAQ-046–090 reconciliation s existujícími IDs a přesným Master, clone obnoven po restartu; bez nového běhu. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.

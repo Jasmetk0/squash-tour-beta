@@ -60,6 +60,8 @@
 
 **§31 PAQ-001–045:** historický status a nynější scope svázány s již existujícími MA a evidence, 45 aliasů mimo denominator. [§31](chapter_31.md).
 
+**§31 PAQ-046–090:** dalších 45 historických aliasů, celkem 90/157. Zachován rozdíl mezi otevřenou kalibrací, schválenými sportovními pravidly a aktuálním stavem kódu. [§31](chapter_31.md).
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

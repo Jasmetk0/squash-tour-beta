@@ -56,6 +56,8 @@
 
 **§27 třetí výřez §27.1–16:** +64 ID, celkem 288 (272 účinných), 233/233 B/C posouzeno. Bilingual PA kontrolní mezery, branch quick panel a sidebar; všech 25 pododdílů první průchod, residual audit stále otevřen. [§27](chapter_27.md).
 
+**§31.41:** 11 nových gate-specific ID (10 účinných), 5 B / 8 C posouzených, 0 nových celých gate ověřených. Alias mapa a D01/D06 scope, #2391 latest Fast CI success, #2392 nyní složený s aktuálním #2391, synthetic 50-season priority only. [§31](chapter_31.md).
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

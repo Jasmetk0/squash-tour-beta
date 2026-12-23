@@ -123,13 +123,13 @@ Tabulka níže je dílčí. I = IMPLEMENTED, P = PARTIAL, X = INCORRECT, U = NOT
 | MA-04-0042 | 663 | Series Package samostatně import/export | PARTIAL | PARTIAL | A CAT | Ø |
 | MA-04-0043 | 663 | Calendar Package samostatně import/export | PARTIAL | PARTIAL | A CAT | Ø |
 | MA-04-0044 | 663 | Setup Package samostatně import/export | PARTIAL | PARTIAL | A CAT | Ø |
-| MA-04-0045 | 663 | Player Package samostatně import/export | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
+| MA-04-0045 | 663 | Player Package samostatně import/export | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT R4P | Ø |
 | MA-04-0046 | 663 | Přesný souborový formát neuzavřen | UNDECIDED | UNDECIDED | M | Ø |
 | MA-04-0047 | 665 | Globální správa Packages mimo Run | PARTIAL | PARTIAL | CAT W | Ø |
 | MA-04-0048 | 665 | Editor rozliší zdroj a Run kopii | PARTIAL | PARTIAL | CAT V1 | Ø |
-| MA-04-0049 | 667 | Player Package nesmí importovat falešnou kariéru | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-04-0050 | 667 | Player Package zachová kopii, preview, provenance | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-04-0051 | 667 | Player Package validace a read-only vestavěné zdroje | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0049 | 667 | Player Package nesmí importovat falešnou kariéru | PARTIAL | PARTIAL | Ø R4P | Ø |
+| MA-04-0050 | 667 | Player Package zachová kopii, preview, provenance | NOT IMPLEMENTED | NOT IMPLEMENTED | Ø R4P | Ø |
+| MA-04-0051 | 667 | Player Package validace a read-only vestavěné zdroje | NOT IMPLEMENTED | NOT IMPLEMENTED | Ø R4P | Ø |
 | MA-04-0052 | 667 | Player identita/závislosti/Setup otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-04-0053 | 667 | Katalog dalších budoucích typů otevřen | UNDECIDED | UNDECIDED | M | Ø |
 | MA-04-0054 | 669 | Přenos vybraných zemí do Runové kopie | IMPLEMENTED | IMPLEMENTED | V1 W | Ø |
@@ -409,23 +409,23 @@ Dílčí vzorek: 165 ID, 151 účinných; audit B 117, C 117. Žádné procento 
 | MA-04-0321 | 842 | Export zachová externí či unresolved reference | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
 | MA-04-0322 | 842 | Další objekt či payload se nepřidá potichu | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
 | MA-04-0323 | 881 D01 | ATP Tour mužská dvouhra v PA 2000–2026 | PARTIAL | PARTIAL | ATP | Ø |
-| MA-04-0324 | 881 D01 | Australian Open v PA 2000–2026 | NOT YET AUDITED | NOT YET AUDITED | ATP F7 | Ø |
-| MA-04-0325 | 881 D01 | Roland Garros v PA 2000–2026 | NOT YET AUDITED | NOT YET AUDITED | ATP F7 | Ø |
-| MA-04-0326 | 881 D01 | Wimbledon v PA 2000–2026 | NOT YET AUDITED | NOT YET AUDITED | ATP F7 | Ø |
-| MA-04-0327 | 881 D01 | US Open v PA 2000–2026 | NOT YET AUDITED | NOT YET AUDITED | ATP F7 | Ø |
-| MA-04-0328 | 881 | 1990–99 GS dlouhodobý rozsah (mimo PA, stále cíl) | NOT YET AUDITED | NOT YET AUDITED | ATP F7 | Ø |
+| MA-04-0324 | 881 D01 | Australian Open v PA 2000–2026 | NOT IMPLEMENTED | NOT IMPLEMENTED | ATP F7 R4A N1 | Ø |
+| MA-04-0325 | 881 D01 | Roland Garros v PA 2000–2026 | NOT IMPLEMENTED | NOT IMPLEMENTED | ATP F7 R4A N1 | Ø |
+| MA-04-0326 | 881 D01 | Wimbledon v PA 2000–2026 | NOT IMPLEMENTED | NOT IMPLEMENTED | ATP F7 R4A N1 | Ø |
+| MA-04-0327 | 881 D01 | US Open v PA 2000–2026 | NOT IMPLEMENTED | NOT IMPLEMENTED | ATP F7 R4A N1 | Ø |
+| MA-04-0328 | 881 | 1990–99 GS dlouhodobý rozsah (mimo PA, stále cíl) | NOT IMPLEMENTED | NOT IMPLEMENTED | ATP F7 R4A N1 | Ø |
 | MA-04-0329 | 881 | Zrušený ročník evidován jako nekonaný | PARTIAL | PARTIAL | ATP | Ø |
 | MA-04-0330 | 881 | Neúplný ročník označen podle zdrojů | PARTIAL | PARTIAL | ATP | Ø |
 | MA-04-0331 | 881 | Budoucí ročník označen podle zdrojů | PARTIAL | PARTIAL | ATP | Ø |
 | MA-04-0332 | 881 | Challenger/ITF/olympiády/tým/čtyřhra/Grand Slam Cup mimo aktuální skladbu | UNDECIDED | UNDECIDED | M mimo rozsah | Ø |
 | MA-04-0333 | 883 | Oddělený verzovaný Grand Slam zdroj a společné schéma je technický návrh | UNDECIDED | UNDECIDED | M | Ø |
-| MA-04-0334 | 883 | Plný ATP Earth preset zahrnuje Tour a Slams v založení Runu | NOT YET AUDITED | NOT YET AUDITED | N1 ATP | Ø |
-| MA-04-0335 | 883 | Složený Setup připíná listové dokumenty obou zdrojů | NOT YET AUDITED | NOT YET AUDITED | ATP | Ø |
+| MA-04-0334 | 883 | Plný ATP Earth preset zahrnuje Tour a Slams v založení Runu | NOT IMPLEMENTED | NOT IMPLEMENTED | N1 ATP R4A N1 | Ø |
+| MA-04-0335 | 883 | Složený Setup připíná listové dokumenty obou zdrojů | PARTIAL | PARTIAL | ATP R4A N1 | Ø |
 | MA-04-0336 | 883 | Nový GS zdroj nemění uložené kopie ATP | NOT YET AUDITED | NOT YET AUDITED | ATP | Ø |
 | MA-04-0337 | 885 | Podklady každé edice zachovávají původní termíny kvalifikace | PARTIAL | PARTIAL | ATP | Ø |
 | MA-04-0338 | 885 | Podklady každé edice zachovávají původní termíny MD | PARTIAL | PARTIAL | ATP | Ø |
-| MA-04-0339 | 885 | Podklady zachovávají průběh kvalifikace | NOT YET AUDITED | NOT YET AUDITED | ATP | Ø |
-| MA-04-0340 | 885 | Podklady zachovávají průběh MD | NOT YET AUDITED | NOT YET AUDITED | ATP | Ø |
+| MA-04-0339 | 885 | Podklady zachovávají průběh kvalifikace | PARTIAL | PARTIAL | ATP R4A N1 | Ø |
+| MA-04-0340 | 885 | Podklady zachovávají průběh MD | PARTIAL | PARTIAL | ATP R4A N1 | Ø |
 | MA-04-0341 | 885 | Podklady zachovávají dobový formát | PARTIAL | PARTIAL | ATP | Ø |
 | MA-04-0342 | 885 | Podklady zachovávají velikost losů | PARTIAL | PARTIAL | ATP | Ø |
 | MA-04-0343 | 885 | Podklady zachovávají nasazení | PARTIAL | PARTIAL | ATP | Ø |
@@ -439,19 +439,19 @@ Dílčí vzorek: 165 ID, 151 účinných; audit B 117, C 117. Žádné procento 
 | MA-04-0351 | 885 | Posun zobrazen a výslovně řešen či blokován | PARTIAL | PARTIAL | R | Ø |
 | MA-04-0352 | 885 | Hranice sezony výslovně vidět v náhledu | PARTIAL | PARTIAL | R | Ø |
 | MA-04-0353 | 885 | Nekompatibilní formát výslovně vidět a vyžaduje adaptaci | PARTIAL | PARTIAL | ATP R | Ø |
-| MA-04-0354 | 887 | Grand Slamy používají společné squash přihlášky | NOT YET AUDITED | NOT YET AUDITED | F7 | Ø |
-| MA-04-0355 | 887 | Grand Slamy používají společný squash los | NOT YET AUDITED | NOT YET AUDITED | F7 | Ø |
-| MA-04-0356 | 887 | Grand Slamy používají společný Match Engine | NOT YET AUDITED | NOT YET AUDITED | F7 | Ø |
-| MA-04-0357 | 887 | Grand Slamy používají společné Simulation Slots | NOT YET AUDITED | NOT YET AUDITED | F7 | Ø |
-| MA-04-0358 | 887 | Grand Slamy používají společný Official Ranking | NOT YET AUDITED | NOT YET AUDITED | F7 | Ø |
-| MA-04-0359 | 887 | Grand Slamy používají společnou historii a Save | NOT YET AUDITED | NOT YET AUDITED | F7 | Ø |
-| MA-04-0360 | 887 | Hráče vytváří engine | NOT YET AUDITED | NOT YET AUDITED | F7 | Ø |
-| MA-04-0361 | 887 | Výsledky vytváří engine | NOT YET AUDITED | NOT YET AUDITED | F7 | Ø |
-| MA-04-0362 | 887 | Kariéry vytváří engine | NOT YET AUDITED | NOT YET AUDITED | F7 | Ø |
+| MA-04-0354 | 887 | Grand Slamy používají společné squash přihlášky | PARTIAL | PARTIAL | F7 R4A N1 | Ø |
+| MA-04-0355 | 887 | Grand Slamy používají společný squash los | PARTIAL | PARTIAL | F7 R4A N1 | Ø |
+| MA-04-0356 | 887 | Grand Slamy používají společný Match Engine | PARTIAL | PARTIAL | F7 R4A N1 | Ø |
+| MA-04-0357 | 887 | Grand Slamy používají společné Simulation Slots | PARTIAL | PARTIAL | F7 R4A N1 | Ø |
+| MA-04-0358 | 887 | Grand Slamy používají společný Official Ranking | PARTIAL | PARTIAL | F7 R4A N1 | Ø |
+| MA-04-0359 | 887 | Grand Slamy používají společnou historii a Save | PARTIAL | PARTIAL | F7 R4A N1 | Ø |
+| MA-04-0360 | 887 | Hráče vytváří engine | PARTIAL | PARTIAL | F7 R4A N1 | Ø |
+| MA-04-0361 | 887 | Výsledky vytváří engine | PARTIAL | PARTIAL | F7 R4A N1 | Ø |
+| MA-04-0362 | 887 | Kariéry vytváří engine | PARTIAL | PARTIAL | F7 R4A N1 | Ø |
 | MA-04-0363 | 887 | Dobová pravidla tenisu se vedou se zdrojem | PARTIAL | PARTIAL | ATP | Ø |
 | MA-04-0364 | 887 D02 | Nepodporované sportovní pravidlo vyžaduje doloženou odsouhlasenou adaptaci | PARTIAL | PARTIAL | ATP | Ø |
-| MA-04-0365 | D02 | Schválení přesné verze šablony s výslovným seznamem edic | NOT YET AUDITED | NOT YET AUDITED | ATP | Ø |
-| MA-04-0366 | D02 | Každá nová výjimka či změna obsahu/rozsahu vyžaduje nové schválení | NOT YET AUDITED | NOT YET AUDITED | ATP | Ø |
+| MA-04-0365 | D02 | Schválení přesné verze šablony s výslovným seznamem edic | PARTIAL | PARTIAL | ATP R4A/D02 | Ø |
+| MA-04-0366 | D02 | Každá nová výjimka či změna obsahu/rozsahu vyžaduje nové schválení | PARTIAL | PARTIAL | ATP R4A/D02 | Ø |
 | MA-04-0367 | D02 | ATP seed kvalifikace je řízen verzí šablony | PARTIAL | PARTIAL | ATP | Ø |
 | MA-04-0368 | D03 | Nejasný systematický sběr pozastaven; omezený interní scope | NOT YET AUDITED | NOT YET AUDITED | ATP | Ø |
 
@@ -477,3 +477,36 @@ Reference category provenance v B/C vylučuje GS; ATPReferencePackageAdapter har
 Druhá dávka prošla dosud vynechané hlavní oddíly; další atomizaci kombinovaných položek (včetně vyloučených rozsahů, zvlášť významů jednotlivých polí, aliasů a PAQ) a posouzení všech U položek ponechává viditelně otevřené. Není prohlášena za úplnou inventuru §4. Po doplnění zásadních důkazů přejít §6, §13–18 namísto opakování málo hodnotných testů.
 
 Souhrn obou dílčích dávek: 368 ID, 344 účinných, B 216 a C 216 posouzených. Jde o výřez, nikoli audit celé kapitoly. Další volné ID MA-04-0369.
+
+
+## Residual pass 23.12. · explicit lokátorová kontrola a ATP/Player Package
+
+Původních 368 MA a 344 účinných zůstávají. Proti M631–888 bylo identifikováno 13 neprázdných lokátorů neadresovaných přímo v MA buňce. Všechny jsou zavádějící věty/hlavičky již atomizovaného detailu; žádné nové MA jen z tohoto důvodu:
+
+| M | Význam / existující vazby |
+|---|---|
+| 633 | Rozsah mechanismu vs Official default, MA-04-0001–0024, 0184–0186, 0198–0201 a M212–229. |
+| 673 | Úvod seznamu World, MA-04-0166–0183. |
+| 692,694,695 | Historické nekanonizované návrhy a dvě tabulkové hlavičky, MA-04-0188 (696–699). |
+| 721 | Úvod hierarchie, MA-04-0207–0214. |
+| 733,734 | Hlavičky entity minima, MA-04-0220–0273. |
+| 746 | Srovnatelné/special tiers, MA-04-0279–0284. |
+| 774 | Hranice Series/Calendar obsahu, MA-04-0061–0066. |
+| 795 | Úvod tří stavů validace, MA-04-0081–0084 a 0094–0103. |
+| 807 | Úvod přípustných pre-alpha preview cest, MA-04-0090–0103. |
+| 854 | Úvod dvojice zdrojových ID, MA-04-0142–0146. |
+
+Dílčí kontrola obsahu pododdílů po mapě: §4.1 Princip 0001–24, §4.2 0025–55, §4.3–5 0166–0193, §4.6 0194–0308 (včetně entity minima; vazby §13/14), §4.7 0056–0076, §4.8 0077–0104, §4.9 0105–0128, §4.10 0309–0322, §4.11 0129–0165, §4.12 0323–0368 (vč. D01–03). Hranice níže: žádný nový nezávislý požadavek při kontrole mezí; explicitní lokátorová rekonsiliace dokončena, ale celá **sémantická atomizace a kontrola překryvů detailů v odkazovaných kapitolách ještě neuzavřena**. Nevyhlašovat kompletní denominator jen na základě pokrytí všech řádků. 
+
+### R4A · ATP / Grand Slam scope konkrétně ověřen v B/C, samostatné drafty
+
+B i C [Category source](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/config/reference_packages/atp_tour_1990_2026/category.json) a [Series source](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/config/reference_packages/atp_tour_1990_2026/series.json) skutečně nesou 11 Category, 164 Series, span 1990–2026, výslovný governing_scope **bez Grand Slamů**. Existující [sporting source B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/config/reference_packages/atp_tour_1990_2026/squash_sporting_profiles_v1.json) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/config/reference_packages/atp_tour_1990_2026/squash_sporting_profiles_v1.json): version6, 23 profilů (19 KO v2 + 4 groups v1), Category IDs atp_250/atp_500/atp_finals/next_gen_finals. Čtena jen existující metadata/počty; žádný nový sběr historických dat. Git ls-tree celého reference_packages a hledání Grand Slam v src/web/src ukazují jen ATP source, [GS handoff](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/docs/GRAND_SLAM_W52_PACKAGE_HANDOFF.md) je zadání, nikoli nový balíček. [Reference adapter](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/atp_reference_package_adapter.py#L1-L49) pouze pevný source adapter, [sporting adapter C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/atp_sporting_package_adapter.py) má další omezené profily; [C Managed profiles](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/managed_profiles.py#L239-L263) přijímá reviewed/synthetic keys, ne libovolný authorovaný ATP/GS Setup. Proto konkrétní GS 2000–26, dlouhodobý 1990–99 a plný preset na kontrolovaných pinech N; samotné shared sporting component mechanisms a generické source evidencing/Setup jsou P pro GS flow, ne N celého shared enginu. Žádné skutečně odehrané konané Slamy nebo 27 sezon z tohoto důkazu.
+
+**Approval boundary D02:** [novější explicitní owner decision](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/docs/coordination/GEN2_COORDINATION_CHECKPOINT_2026_12_22.md#L7-L10) schvaluje verzi šablony s přesným seznamem edic a znovu pouze změny/výjimky; starší #2258 checklist per-edition nezavádí opačné aktuální pravidlo. [ATPKnockoutProfile C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/atp_knockout_profile.py#L47-L98) má strict frozen source/geometry/fingerprint, ale žádný příslušný explicitní verzi šablony/list edic/owner approval receipt. Source hash není schválení, import preview není owner souhlas. Owner approval workflow existuje v dokumentu, přesné runtime enforcement není doloženo a guard pro změnu výčtu výslovně neexistuje v tomto modelu; §4.0365/66 P, ne nový schválený receipt schema. D03 evidence právní/distribuční boundary zůstává samostatně U pro celkovou compliance kontrolu, dokud není ověřen celý přesný artefakt/permission; nic nového nesbírat ani nepublikovat.
+
+**Oddělené kandidáty, 23.12. 17:03 CET:** [Draft #2258 53814bb3](https://github.com/Jasmetk0/squash-tour-beta/blob/53814bb3d563da2810004f0cb7cf44eaca27f28e/docs/coordination/packages/ATP_MODERN_PILOT_REVIEW_QUEUE.md) dokumentační queue 127 historických moderních IDs (66/61, 8 GS, 19 ordinary installed KO, 4 fixed-selection, 82 source-only, 4 prior-year Q, 8 phase exceptions a 2 source gaps; mutually exclusive). Nominal 125 HOTOVO z 127, všichni qualified, 0 nově approved, IP-02 BLOCKED. 8/8 shape/point screen a 4/4 pair reuse, ale Q seed/WC policy a rank-date adaptace samostatně nutné; doporučení začít běžnými reprezentativními tvary, nic automaticky neschvalovat. Dříve 1636 dated ATP refs + 24 known-not-held vs širší historická research evidence 1742 files; **ne počet validních sportovních profilů**. Doklad syntetických V8 assertions, ne sportovní runtime. [#2259](https://github.com/Jasmetk0/squash-tour-beta/pull/2259) head 41a33dd113710d104c57c41f854c25b5fa1dbc5b, Draft; direct custom L5 W1 CLI root, ne plná GS composice, a [#2261](https://github.com/Jasmetk0/squash-tour-beta/pull/2261) head c2b20fa89d4e735b6bcf7beb8355287e9fc010e8 HOLD reference FAX. [#2292](https://github.com/Jasmetk0/squash-tour-beta/pull/2292) 3e9b8683 verified earlier §13: neutral generic shapes (35/39 games), not actual ATP edition. [#1919](https://github.com/Jasmetk0/squash-tour-beta/pull/1919) c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8 open Draft research evidence only. Žádný nový pytest/long simulation, bez nového acquisition.
+
+### R4P · Player Package boundary
+Původní F2 už prokázal odmítnutí typu generic Package; type set B/C beze změny. [B router](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/api/routers/admin_run_packages.py) a [C router](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_run_packages.py) get/preview/confirm, sanctioned source World/ATP/Calendar routes, nikoli Player Package. §27 canonical manual player create/import chybí, §9 samostatný generator/roster není přenos hráčského Package s historickou provenance. MA-04-0045/0050/0051 N v produktovém scope, 0049 P jen omezený fail-closed zákaz neexistujícího Player Package vstupu, nikoli záruka historie budoucí implementace. Přesné Player schema zůstává otevřené; nepřidávat umělé závěry o formě či přenosu potenciálu.
+
+Tím přehodnoceno 24 dříve U řádků B i C (žádný VERIFIED). Další dávka: §4.6 Category hierarchy a §4.10/11 export/version/archival, selected subset preview a conflict safety; konkrétní zbývající U prefixy viz residual queue. Neměnit MA-04-0368 či jiná ID.

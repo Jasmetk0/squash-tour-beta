@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1863 C1781. Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1839 C1757 (aktualizace §4 po prvním residual passu; pododdíly dole mají dosavadní snapshot, přesné aktuální U v chapter_04.md). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -15,7 +15,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 
 | Kapitola | Atomizace | MA | U B | U C | Neadresované řádky | Další volné ID |
 |---|---|---:|---:|---:|---:|---|
-| [§4](chapter_04.md) | partial/alias | 368 | 128 | 128 | 13 | MA-04-0369 |
+| [§4](chapter_04.md) | partial/alias | 368 | 104 | 104 | 13 (vysvětleno) | MA-04-0369 |
 | [§6](chapter_06.md) | partial/alias | 266 | 57 | 56 | 6 | MA-06-0267 |
 | [§13](chapter_13.md) | partial/alias | 251 | 115 | 96 | 16 | MA-13-0252 |
 | [§15](chapter_15.md) | partial/alias | 336 | 77 | 57 | 17 | MA-15-0337 |
@@ -371,3 +371,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | 22.14 Filtry, podmíněné pohledy a Rare Event Accelerator | 4274–4293 | 10/10 | 1 |
 | 22.15 Scenario Inspector, připnuté scénáře a převod na branch | 4294–4310 | 11/11 | 1 |
 | 22.16 Vysvětlení scénáře a counterfactual analýza | 4311–4327 | 3/3 | 1 |
+
+**§4 first residual pass:** 13 gaps mapped, 24 U each assessed, 104 U each remain; prioritize Category hierarchy + package version/restore/export next, original MA IDs unchanged.

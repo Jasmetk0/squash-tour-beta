@@ -14,7 +14,7 @@
 | [01 · Hlavní vize a rozsah produktu](chapter_01.md) | 261–325 | 5 | 93 | 88 | 10/88 (11,4 %) | 20/88 (22,7 %) | 1/88 (1,1 %) | 1/88 (1,1 %) |
 | [02 · Viewer a Admin mód](chapter_02.md) | 326–411 | 6 | 218 | 195 | 122/195 (62,6 %) | 126/195 (64,6 %) | 10/195 (5,1 %) | 9/195 (4,6 %) |
 | [03 · Run model](chapter_03.md) | 412–630 | 12 | 480 | 464 | 339/464 (73,1 %) | 339/464 (73,1 %) | 166/464 (35,8 %) | 129/464 (27,8 %) |
-| [04 · Packages a jejich skládání (částečně)](chapter_04.md) | 631–888 | 13 | 368* | ? | 216* | 216* | — | — |
+| [04 · Packages a jejich skládání (částečně)](chapter_04.md) | 631–888 | 13 | 368* | ? | 240* | 240* | — | — |
 | [05 · Země, populace a generování talentu (částečně)](chapter_05.md) | 889–1024 | 6 | 150* | ? | 116* | 116* | — | — |
 | [06 · Čas, sezony a aktuální bod historie (částečně)](chapter_06.md) | 1025–1257 | 13 | 266* | ? | 200* | 201* | 20* | 20* |
 | [07 · Branch a checkpoint model](chapter_07.md) | 1258–1430 | 11 | 349 | 317 | 90/317 (28,4 %) | 95/317 (30,0 %) | 17/317 (5,4 %) | 13/317 (4,1 %) |
@@ -685,3 +685,5 @@ Doplňují frontu pro další čtení. Nezvyšují počet nadpisů M. Úprava te
 - L5935 · H3 · 30.1.5 Multi-Season Planning & Simulation Readiness — plánování více sezon
 
 V #2188 chybí proti M §36.9. Opuštění platného rozhodnutí z toho nevyplývá.
+
+§4 residual 17:05 CET: 13 neadresovaných lokátorů jsou vysvětlené alias/hlavičky; 24 U přehodnoceno na obou pinech, nyní 240/240 assessed z 344 effective; atomizace a překryvy stále otevřené.

@@ -78,6 +78,8 @@
 
 **První tematický průchod Masterem:** [preambule](chapter_00.md) a [§36](chapter_36.md) zrekonsiliovány včetně novějšího #2256 §36.10/10.1 a D05. Všech 36 kapitol i úvod nyní mají tematickou evidenci; stále pouze osm detailních kapitol úplně atomizovaných. [Residual queue](residual_queue.md) obsahuje přesné U po kapitolách/pododdílech a orientační neadresované lokátory, další stabilní ID a doporučené pořadí. Další průchod začíná §4. Nové #2391/2393/2394 head/CI a měření odděleně v [pre-alpha přehledu](prealpha_playability.md).
 
+**§4 residual:** 13 předtím neadresovaných řádků v M vysvětleno bez duplikace ID. 24 dřívější U v ATP/Player Package staticky posouzeno na obou pinech. §4 368 ID/344 E/240 B a C assessed, 104 U each; [§4](chapter_04.md). Novější D02 template + konkrétní seznam edic nahrazuje starší per-edition checklist; skutečný GS source/preset v B/C chybí, #2258 source-only evidence odděleně.
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

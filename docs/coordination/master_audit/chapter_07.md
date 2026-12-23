@@ -2,18 +2,18 @@
 
 [Metodika](README.md) · [Index](chapter_index.md) · [Registr](source_registry.md) · [M 1258-L1427](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1258-L1427) · 23. 12. 2026
 
-**Inventarizováno N = 349, účinné E = 317.** Audit B 127/317, C 132/317. Ověřená shoda B 17/317, C 13/317. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
+**Inventarizováno N = 349, účinné E = 317.** Audit B 207/317, C 212/317. Ověřená shoda B 17/317, C 13/317. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
 
 | Stav | B | C |
 |---|---:|---:|
 | IMPLEMENTED & VERIFIED | 17 | 13 |
 | IMPLEMENTED | 13 | 16 |
-| PARTIAL | 86 | 92 |
+| PARTIAL | 94 | 100 |
 | INCORRECT | 3 | 3 |
-| NOT IMPLEMENTED | 8 | 8 |
+| NOT IMPLEMENTED | 80 | 80 |
 | UNDECIDED | 32 | 32 |
 | SUPERSEDED | 0 | 0 |
-| NOT YET AUDITED | 190 | 185 |
+| NOT YET AUDITED | 110 | 105 |
 
 B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/squash-tour-beta/commit/fa4cd02dc5227768f75b3d12d3501a40ded30a68). C = kandidát [ae7f73098186bfb709db4db2ce9c1b5c27e51ef3](https://github.com/Jasmetk0/squash-tour-beta/commit/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3). M = řádky shodného Masteru. Každá položka platí pro produkt obecně, pokud v oddílu nebo řádku není užší vymezení. Příklady jsou kontrolní případy příslušného pravidla. Otevřené technické volby a provizorní směry jsou UNDECIDED. Přesun schválené funkce na později ji ponechává v E. Ø značí chybějící přímý důkaz nebo nepřiřazený PR. Nehodnocené PR jsou NOT YET AUDITED. Klíče T označují společné testy spuštěné zvlášť na B i C, G pouze C. Pokud je důkaz společný, každý pin stojí na vlastním běhu nebo vlastním čtení zdroje. Jednotlivá selhání nebo rozpory platí pro pojmenovanou cestu.
 
@@ -148,86 +148,86 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
-| MA-07-0099 | 1312 | Před zásahem do odehrané minulosti vyžádat potvrzení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0100 | 1314 | Nabídnout novou větev právě z dotčeného bodu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0101 | 1314 | Při této volbě zachovat původní budoucnost | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0102 | 1315 | Nabídnout smazání navazující budoucnosti současné větve od bodu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0103 | 1315 | Po smazání ji přegenerovat | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0104 | 1316 | Nabídnout zrušení zásahu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0105 | 1318 | Nenechat neplatnou budoucnost potichu působit jako platnou | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0106 | 1320,1322 | Při změně hráče v odehraném zápase nabídnout vynulování dotčených zápasů | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0107 | 1320,1322 | U vynulování umožnit odstranění budoucnosti | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0108 | 1320,1322 | U vynulování umožnit regeneraci budoucnosti | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0109 | 1320,1323 | Alternativně vědomě zachovat a převést na náhradníka skóre | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0110 | 1320,1323 | Alternativně vědomě zachovat a převést na náhradníka výhry | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0111 | 1320,1323 | Alternativně vědomě zachovat a převést na náhradníka prohry | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0112 | 1320,1323 | Alternativně vědomě zachovat a převést na náhradníka postup | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0113 | 1325 | Při převodu automaticky nahradit hráče ve všech jeho dalších zápasech téhož turnaje | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0114 | 1325 | Při převodu přepočítat H2H | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0115 | 1325 | Při převodu přepočítat statistiky | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0116 | 1325 | Při převodu přepočítat rankingové dopady | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0117 | 1325 | Při převodu přepočítat prize money | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0118 | 1325 | Při převodu přepočítat ostatní odvozená data | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0119 | 1327 | Do volby strategie ukazovat červený kritický stav | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0120 | 1327 | Vypsat všechny dopady | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0121 | 1327 | Silně doporučit regeneraci od změny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0122 | 1327 | Vždy nabídnout novou větev | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0123 | 1327 | Nevynucovat novou větev | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0124 | 1327 | Vyžádat výslovné potvrzení podporované strategie | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0125 | 1327 | Dokončit jen po úspěšné validaci výsledku | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0126 | 1329 | U velké změny atributu nabídnout okamžitou změnu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0127 | 1329 | U okamžité změny oranžově varovat | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0128 | 1329 | Nabídnout dopočet historického vývoje | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0129 | 1329 | Pro dopočet umožnit novou větev | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0130 | 1329 | Pro dopočet umožnit regeneraci současné větve od vybraného dřívějšího bodu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0131 | 1329 | Rozložit změnu po uvěřitelné vývojové cestě | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0132 | 1329 | V cílovém weeku přesně dosáhnout požadované hodnoty | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0133 | 1331,1333 | Přirozená regenerace dovoluje změnu kauzálně navazujících výsledků | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0134 | 1331,1333 | Přirozená regenerace dovoluje změnu navazující historie | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0135 | 1334 | Přesný režim uzamkne celý potřebný soutěžní skelet | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0136 | 1334 | Uzamkne všechna oficiální výsledková fakta včetně dalších nad minimum M1337 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0137 | 1335 | Podobná historie chrání vybraná základní fakta | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0138 | 1335 | Minimalizuje odchylky v povolených měkkých cílech | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0139 | 1337 | Přesný režim pevně zachová přihlášky | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0140 | 1337 | Přesný režim pevně zachová účast | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0141 | 1337 | Přesný režim pevně zachová odhlášení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0142 | 1337 | Přesný režim pevně zachová los | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0143 | 1337 | Přesný režim pevně zachová soupeře | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0144 | 1337 | Přesný režim pevně zachová vítěze | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0145 | 1337 | Přesný režim pevně zachová RET | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0146 | 1337 | Přesný režim pevně zachová W/O | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0147 | 1337 | Přesný režim pevně zachová ABN | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0148 | 1337 | Přesný režim pevně zachová celkové skóre | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0149 | 1337 | Přesný režim pevně zachová přesná skóre jednotlivých gamů | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0150 | 1337 | Přesný režim pevně zachová postup | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0151 | 1337 | Přesný režim pevně zachová body | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0152 | 1337 | Přesný režim pevně zachová rankingy odvozené z bodů | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0153 | 1337 | Cíl podobnosti přesného režimu · délka zápasu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0154 | 1337 | Cíl podobnosti přesného režimu · odhad rally | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0155 | 1337 | Cíl podobnosti přesného režimu · odhad úderů | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0156 | 1337 | Cíl podobnosti přesného režimu · Form | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0157 | 1337 | Cíl podobnosti přesného režimu · první stamina bar | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0158 | 1337 | Cíl podobnosti přesného režimu · druhý stamina bar | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0159 | 1337 | Cíl podobnosti přesného režimu · třetí stamina bar | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0160 | 1337 | Cíl podobnosti přesného režimu · Fatigue | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0161 | 1337 | Cíl podobnosti přesného režimu · Health | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0162 | 1337 | Cíl podobnosti přesného režimu · další navazující stavy | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0163 | 1337 | Oficiální fakta mají absolutní přednost | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0164 | 1337 | Minimalizovat souhrnnou odchylku měkkých cílů | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0165 | 1337 | Vypsat každou skutečnou odchylku | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0166 | 1339 | Nabídnout více kandidátních cest | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0167 | 1339 | Měnit počáteční week mezi kandidáty | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0168 | 1339 | Měnit průběh mezi kandidáty | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0169 | 1339 | Řadit podle realističnosti | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0170 | 1339 | Zohlednit v pořadí zachování historie | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0171 | 1339 | Povolit pevný počáteční week | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0172 | 1339 | Povolit rozsah počátečních weeků | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0173 | 1339 | Před potvrzením ukázat proveditelnost | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0174 | 1339 | Před potvrzením ukázat odhad realističnosti | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0175 | 1339 | Před potvrzením ukázat dostupné p | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0176 | 1339 | Před potvrzením ukázat dostupné α | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0177 | 1339 | Před potvrzením ukázat počet vzorků nebo nejistotu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0178 | 1339 | Před potvrzením ukázat nejproblematičtější zápasy | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0099 | 1312 | Před zásahem do odehrané minulosti vyžádat potvrzení | PARTIAL | PARTIAL | R07PAST | Ø |
+| MA-07-0100 | 1314 | Nabídnout novou větev právě z dotčeného bodu | PARTIAL | PARTIAL | R07PAST | Ø |
+| MA-07-0101 | 1314 | Při této volbě zachovat původní budoucnost | PARTIAL | PARTIAL | R07PAST | Ø |
+| MA-07-0102 | 1315 | Nabídnout smazání navazující budoucnosti současné větve od bodu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07PAST | Ø |
+| MA-07-0103 | 1315 | Po smazání ji přegenerovat | PARTIAL | PARTIAL | R07PAST | Ø |
+| MA-07-0104 | 1316 | Nabídnout zrušení zásahu | PARTIAL | PARTIAL | R07PAST | Ø |
+| MA-07-0105 | 1318 | Nenechat neplatnou budoucnost potichu působit jako platnou | PARTIAL | PARTIAL | R07PAST | Ø |
+| MA-07-0106 | 1320,1322 | Při změně hráče v odehraném zápase nabídnout vynulování dotčených zápasů | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0107 | 1320,1322 | U vynulování umožnit odstranění budoucnosti | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0108 | 1320,1322 | U vynulování umožnit regeneraci budoucnosti | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0109 | 1320,1323 | Alternativně vědomě zachovat a převést na náhradníka skóre | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0110 | 1320,1323 | Alternativně vědomě zachovat a převést na náhradníka výhry | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0111 | 1320,1323 | Alternativně vědomě zachovat a převést na náhradníka prohry | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0112 | 1320,1323 | Alternativně vědomě zachovat a převést na náhradníka postup | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0113 | 1325 | Při převodu automaticky nahradit hráče ve všech jeho dalších zápasech téhož turnaje | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0114 | 1325 | Při převodu přepočítat H2H | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0115 | 1325 | Při převodu přepočítat statistiky | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0116 | 1325 | Při převodu přepočítat rankingové dopady | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0117 | 1325 | Při převodu přepočítat prize money | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0118 | 1325 | Při převodu přepočítat ostatní odvozená data | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0119 | 1327 | Do volby strategie ukazovat červený kritický stav | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0120 | 1327 | Vypsat všechny dopady | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0121 | 1327 | Silně doporučit regeneraci od změny | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0122 | 1327 | Vždy nabídnout novou větev | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0123 | 1327 | Nevynucovat novou větev | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0124 | 1327 | Vyžádat výslovné potvrzení podporované strategie | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0125 | 1327 | Dokončit jen po úspěšné validaci výsledku | NOT IMPLEMENTED | NOT IMPLEMENTED | R07HARD | Ø |
+| MA-07-0126 | 1329 | U velké změny atributu nabídnout okamžitou změnu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0127 | 1329 | U okamžité změny oranžově varovat | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0128 | 1329 | Nabídnout dopočet historického vývoje | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0129 | 1329 | Pro dopočet umožnit novou větev | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0130 | 1329 | Pro dopočet umožnit regeneraci současné větve od vybraného dřívějšího bodu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0131 | 1329 | Rozložit změnu po uvěřitelné vývojové cestě | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0132 | 1329 | V cílovém weeku přesně dosáhnout požadované hodnoty | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0133 | 1331,1333 | Přirozená regenerace dovoluje změnu kauzálně navazujících výsledků | PARTIAL | PARTIAL | R07ATTR | Ø |
+| MA-07-0134 | 1331,1333 | Přirozená regenerace dovoluje změnu navazující historie | PARTIAL | PARTIAL | R07ATTR | Ø |
+| MA-07-0135 | 1334 | Přesný režim uzamkne celý potřebný soutěžní skelet | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0136 | 1334 | Uzamkne všechna oficiální výsledková fakta včetně dalších nad minimum M1337 | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0137 | 1335 | Podobná historie chrání vybraná základní fakta | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0138 | 1335 | Minimalizuje odchylky v povolených měkkých cílech | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0139 | 1337 | Přesný režim pevně zachová přihlášky | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0140 | 1337 | Přesný režim pevně zachová účast | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0141 | 1337 | Přesný režim pevně zachová odhlášení | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0142 | 1337 | Přesný režim pevně zachová los | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0143 | 1337 | Přesný režim pevně zachová soupeře | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0144 | 1337 | Přesný režim pevně zachová vítěze | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0145 | 1337 | Přesný režim pevně zachová RET | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0146 | 1337 | Přesný režim pevně zachová W/O | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0147 | 1337 | Přesný režim pevně zachová ABN | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0148 | 1337 | Přesný režim pevně zachová celkové skóre | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0149 | 1337 | Přesný režim pevně zachová přesná skóre jednotlivých gamů | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0150 | 1337 | Přesný režim pevně zachová postup | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0151 | 1337 | Přesný režim pevně zachová body | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0152 | 1337 | Přesný režim pevně zachová rankingy odvozené z bodů | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0153 | 1337 | Cíl podobnosti přesného režimu · délka zápasu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0154 | 1337 | Cíl podobnosti přesného režimu · odhad rally | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0155 | 1337 | Cíl podobnosti přesného režimu · odhad úderů | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0156 | 1337 | Cíl podobnosti přesného režimu · Form | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0157 | 1337 | Cíl podobnosti přesného režimu · první stamina bar | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0158 | 1337 | Cíl podobnosti přesného režimu · druhý stamina bar | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0159 | 1337 | Cíl podobnosti přesného režimu · třetí stamina bar | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0160 | 1337 | Cíl podobnosti přesného režimu · Fatigue | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0161 | 1337 | Cíl podobnosti přesného režimu · Health | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0162 | 1337 | Cíl podobnosti přesného režimu · další navazující stavy | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0163 | 1337 | Oficiální fakta mají absolutní přednost | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0164 | 1337 | Minimalizovat souhrnnou odchylku měkkých cílů | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0165 | 1337 | Vypsat každou skutečnou odchylku | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0166 | 1339 | Nabídnout více kandidátních cest | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0167 | 1339 | Měnit počáteční week mezi kandidáty | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0168 | 1339 | Měnit průběh mezi kandidáty | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0169 | 1339 | Řadit podle realističnosti | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0170 | 1339 | Zohlednit v pořadí zachování historie | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0171 | 1339 | Povolit pevný počáteční week | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0172 | 1339 | Povolit rozsah počátečních weeků | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0173 | 1339 | Před potvrzením ukázat proveditelnost | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0174 | 1339 | Před potvrzením ukázat odhad realističnosti | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0175 | 1339 | Před potvrzením ukázat dostupné p | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0176 | 1339 | Před potvrzením ukázat dostupné α | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0177 | 1339 | Před potvrzením ukázat počet vzorků nebo nejistotu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
+| MA-07-0178 | 1339 | Před potvrzením ukázat nejproblematičtější zápasy | NOT IMPLEMENTED | NOT IMPLEMENTED | R07ATTR | Ø |
 | MA-07-0179 | 1339 | Určit přesné vzorce pro cesty | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0180 | 1339 | Kalibrovat hodnocení cest | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0181 | 1341 | Zakázat účelové kličkování atributů bez sportovní příčiny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
@@ -536,3 +536,16 @@ Každý odkaz označuje vlastní důkaz k 23. 12. 2026. Otevřené Draft PR se n
 **R07DRFT:** [RunBranchCreationService](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_branch_creation_service.py#L76-L112) creates new branch and clean draft rooted on selected saved history; conditional materialized fork revision. C native actual review explicitly raises Save the Working Draft before reviewing a Fork, exact G1 dirty refusal; no separate fork-from-draft action. N 0092/95, P 0093/94/96 existing clean Saved fork leaves parent separate and future Save explicit, but no required transfer of the uncommitted changes or guarantee of exact initial Saved identity on special paths (§7 G1+). A draft transfer must validate source and new identity, preserve original Saved and require explicit Save only in target. Recommend lightweight new branch with cloned draft receipt rooted in immutable Saved predecessor, no hidden source Save. No implementation here.
 
 First §7.1–3 recorded U reconciled; next §7.4. No duplicate test or new requirement IDs.
+
+
+## §7.4 · zásah do odehrané minulosti, první residual
+
+**R07PAST (0099–0105):** [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/components/SavedRevisionHistoryPanel.tsx#L916-L975) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/SavedRevisionHistoryPanel.tsx#L916-L975) exact Restore dialog has expected source HEAD/draft/Viewer ID, typed phrase, separate confirmation and Cancel. It explicitly states later history is not deleted. Both pins have separate Fork review (L840–899), and C [ManagedManualHistory](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/gen2/ManagedManualHistory.tsx#L60-L80) explicitly preserves former history on Restore; earlier T/G1 and §3 V22/V38 establish selectable Saved alternatives and separate completed play, not a combined mutation+alternative witness. P for separate confirmation/cancel and manual continuation/fork from historical Saved, which can retain prior future rather than publish it as active HEAD. N 0102 for explicit *deletion* of downstream history; existing operation deliberately creates new revision and retains recoverability according to §7/8 evidence. This is not a request to physically erase immutable records; the product-level invalidate-and-regenerate choice M1312–18 is not a general Admin workflow and cannot be inferred from Restore. Existing safety checkpoint discrepancy FIND-07-002 remains.
+
+**R07HARD (0106–0125):** reuse [§15 R15EDIT](chapter_15.md#důkazy) (both pins: canonical frozen Main replacement preview/commit, no arbitrary post-play rewrite). Actual [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/tournaments/draw_revision_authority.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/draw_revision_authority.py) builder methods cover frozen vacancies/WC/LL/ordinary fallback with exact phase and lineage validation. No strategy to transfer played match score/wins/losses/progress to new identity or to zero all causally affected matches; therefore N for associated cascade, critical state, full impact review and recomputation (even though ordinary projections exist). [§21 T21-1](chapter_21.md) already shows native career read not equivalent to canonical sporting facts when awards differ; [§18 T18-3](chapter_18.md) concerns distinct Disciplinary Zero, not hard replacement. No evidence that a hard override actually corrupts result history: missing supported operation, not a reproduced corruption. N for complete validated hard override, not for valid pre-play repair. Prize money remains outside near-term release scope M3918 but still part of the future approved hard override.
+
+**R07ATTR (0126–0178):** [§11 MA-11-0323–0325 and evidence B](chapter_11.md#důkazy-a-reprodukce): initial pool edit in both pins is preparatory, canonical 57-attribute effective-week mutation / lock and historical solver absent. [ManualPlayerAttributeOverrides](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/talent_models.py#L98-L135) seven 20–99 generation override values, not weekly 0–200 canonical attribute change. [SavedPlayerIdentityPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedPlayerIdentityPage.tsx#L145-L160) explicitly marks historical attribute development unavailable. Same symbols on B/C. Cross-search for historical attribute, rewrite/regenerate history, and attribute backfill found only historical inspection/read, cohort/health initialization, qualifier backfill and a future diagnostic feed; none is a historical development command. P 0133–34 only because manual Restore/Fork and alternative simulation can create distinct future, no backwards solver. N 0126–32 and 0135–78: no orange warning + choose immediate/backfill for large canonical attribute change, exact/preserved-similar modes with locked entry/draw/score/RET/W/O/ABN/ranking and soft-state objective, or multiple candidate attribute paths parameterized by starting week. [§17 R17RCN](chapter_17.md) search generates single-match candidate outcomes from frozen input and stops when enough found, not historical attribute paths, cross-week joint constraints or calibrated p/alpha. Technical Replay with unchanged inputs is not solve-under-changed-input exact-sport-facts mode. Explicit M1329–39 says first version/pre-alpha; do not silently reclassify as future merely because hard to implement. M1343 defers only two independently configurable axes.
+
+**Názor auditora (nezávazné):** resolve native ordinary simulation and correct historical Saved reads/identity before a full retroactive solver. The three historical attribute modes are an additional explicit Master requirement (M1329–39), not a newly invented PA gate; if scope must be staged, ask owner for a scope decision rather than mark missing feature complete. A safe architecture could start with an immutable correction plan bound to a source Saved revision, causal affected-fact set (including H2H, awards, health and ranking), separate optional alternate branch, invalidation of the active projection only and transparent provenance of preserved prior history. Never use raw match reassignment or SQL delete to emulate supported correction. Distinguish exact official facts from soft states without altering approved sports rules. Demonstrate one small end-to-end correction/fork with both parent and child visible before a historical optimization solver; no implementation or new test in this tranche.
+
+80 B/80 C previously U assessed; 8 P, 72 N each, V unchanged. Continue 0181–0198 development protection then §7.5–10.

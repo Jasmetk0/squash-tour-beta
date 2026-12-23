@@ -12,7 +12,12 @@ import pytest
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import CanonicalPackageDocument
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
-from beta_engine.experiment_gen2 import finals_ahead, runtime_l2
+from beta_engine.experiment_gen2 import (
+    edition_inspection,
+    finals_ahead,
+    inspection_workers,
+    runtime_l2,
+)
 from tests.api.test_gen2_closed_seasons import _history, _same_history
 from tests.experiment_gen2.test_native_finals_reservation import two_finals_document
 from tests.support.gen2_http import call, run_cli
@@ -105,27 +110,62 @@ def _reads_agree(tour, full):
     return view, seen
 
 
+def _history_rows(rt):
+    """One Admin history read with helpers and one without. Both are the same history."""
+    events = edition_inspection._directory(rt, "cp.events")
+    ids = edition_inspection._identities(rt, edition_inspection._directory(rt, "tour.editions"))
+    helped = inspection_workers.parallel_rows(rt, ids, events)
+    projection = edition_inspection._Projection(rt, ids)
+    assert edition_inspection._scan(projection, events)
+    rows = projection.finish()
+    assert rows and (helped or {}).items() <= rows.items()
+
+
+def _observe_finals_ahead(monkeypatch):
+    """Every start meets a history read first, and admission comes only after the child has ended.
+
+    This small career would otherwise reach its Finals before the child is ready.
+    """
+    started, learned = [], []
+    ahead = finals_ahead.FinalsAhead
+
+    def start(self, rt, owner, original=ahead._start):
+        original(self, rt, owner)
+        first = self._child
+        assert first.is_alive()
+        _history_rows(rt)
+        assert self._child is None and not first.is_alive() and self._waiting
+        original(self, rt, owner)
+        started.extend((first, self._child))
+
+    def learn(self, rt, facts, select_model, digests, original=ahead.learn):
+        if self._child is not None:
+            self._child.join(120)
+            self._receive()
+            learned.extend(self._answers[digest][1] for digest in digests if digest in self._answers)
+        original(self, rt, facts, select_model, digests)
+
+    monkeypatch.setattr(ahead, "_start", start)
+    monkeypatch.setattr(ahead, "learn", learn)
+    monkeypatch.setattr(finals_ahead, "_room", lambda: True)  # small career, any machine
+    return started, learned
+
+
 def test_the_combination_keeps_the_career_and_shows_the_same_history(tmp_path, monkeypatch, switches):
     clock = RunCalendar(52, 1, 2030, 2)
     document = _with_later_finals(clock)
     monkeypatch.setattr(bench.RunCalendar, "fax_default", lambda **kw: clock)
     monkeypatch.setattr(bench, "load_fax_v03_design", lambda: {})
     monkeypatch.setattr(bench, "build_fax_v03_multi_season_portfolio_document", lambda *a, **kw: document)
-    started = []
-
-    def start(self, rt, owner, original=finals_ahead.FinalsAhead._start):
-        original(self, rt, owner)
-        started.append(self._child)
-
-    monkeypatch.setattr(finals_ahead.FinalsAhead, "_start", start)
-    monkeypatch.setattr(finals_ahead, "_room", lambda: True)  # small career, any machine
+    started, learned = _observe_finals_ahead(monkeypatch)
 
     switches(False)
     plain_counts, plain = _play(tmp_path, "plain")
     assert not started
     switches(True)
     counts, career = _play(tmp_path, "combined")
-    assert started and not any(child.is_alive() for child in started)
+    assert len(started) == 2 and not any(child.is_alive() for child in started)
+    assert any(learned) and None not in learned  # some events hold no match
     assert counts == plain_counts
 
     switches(False)

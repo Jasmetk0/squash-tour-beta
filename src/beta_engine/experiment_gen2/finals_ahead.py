@@ -47,7 +47,9 @@ TREE_MIB = 8192
 
 def _room():
     held = resident_mib()
-    return (held is not None and held + PARENT_MIB + CHILD_MIB <= TREE_MIB
+    # Other helpers of this process, such as match workers, hold memory that is not counted here.
+    return (held is not None and not multiprocessing.active_children()
+            and held + PARENT_MIB + CHILD_MIB <= TREE_MIB
             and reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB) >= 2)
 
 
@@ -104,6 +106,8 @@ class FinalsAhead:
                     self._waiting.update(dict.fromkeys(rt.store.get_json(segment)["elements"], owner))
                     self._known.add((owner, segment))
             self._position = position
+        if not editions:
+            self._waiting = {}  # too late: these Finals are decided or about to be
         if self._waiting and self._child is None and _room():
             self._start(rt, owner)
 
@@ -162,7 +166,7 @@ class FinalsAhead:
         self._receive()
         owner = rt.run_id, rt.branch_id
         if any(digest in self._asked for digest in digests):
-            self._stop()  # the caller does this work now
+            self.pause()  # the caller does this work now, the rest may go on later
         for digest in digests:
             self._waiting.pop(digest, None)
             asked, match_ids = self._answers.pop(digest, (None, None))
@@ -192,7 +196,11 @@ def give_way(store):
     """Call before other helper processes start for the same store."""
     ahead = getattr(store, "finals_ahead", None)
     if ahead is not None:
-        ahead.pause()
+        try:
+            ahead.pause()
+        except Exception as failure:  # the caller's own work must not depend on it
+            logging.getLogger(__name__).warning(
+                "Gen II Finals advance work not paused: %s", type(failure).__name__)
 
 
 def learn_answers(rt, facts, select_model, digests):

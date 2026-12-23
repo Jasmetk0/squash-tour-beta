@@ -152,6 +152,33 @@ def test_later_segments_wait_until_the_only_child_has_ended(career, monkeypatch)
     assert not (ahead._answers or ahead._asked or ahead._waiting)
 
 
+def test_work_for_other_finals_goes_on_after_a_lookup_took_its_own(career, monkeypatch):
+    rt, append, decoded = career
+    monkeypatch.setattr(Child, "limit", 1)
+    _segment(rt, append, "D1")
+    others = _segment(rt, append, "D2")
+    finals_ahead.after_save(rt)
+    ahead = rt.store.finals_ahead
+    assert _ids(rt, "D1:m4") == ["D1:m4"] and len(decoded) == 4
+    assert not Child.made[0].running and list(ahead._waiting) == others
+    monkeypatch.setattr(Child, "limit", None)
+    finals_ahead.after_save(rt)
+    assert Child.made[1].work[1][1] == others
+    assert _ids(rt, "D2:m4") == ["D2:m4"] and decoded[4:] == ["D2:m4"]
+
+
+def test_no_work_is_left_over_once_the_finals_are_due(career, monkeypatch):
+    rt, append, _ = career
+    monkeypatch.setattr(Child, "limit", 1)
+    _segment(rt, append, "D1")
+    finals_ahead.after_save(rt)
+    finals_ahead.give_way(rt.store)
+    assert rt.store.finals_ahead._waiting
+    rt.signed.week.ordinal = 116
+    finals_ahead.after_save(rt)
+    assert len(Child.made) == 1 and not rt.store.finals_ahead._waiting
+
+
 def test_another_history_of_the_same_length_is_noticed(career):
     rt, append, _ = career
     seq = rt.closed["cp.events"]
@@ -392,6 +419,48 @@ def test_every_reader_pool_asks_the_child_to_give_way_before_it_counts_memory(ca
     assert counted == [False]
 
 
+def test_room_is_counted_only_without_other_helpers(monkeypatch):
+    monkeypatch.setattr(finals_ahead, "resident_mib", lambda: 1000)
+    monkeypatch.setattr(finals_ahead, "reader_limit", lambda **_: 2)
+    monkeypatch.setattr(finals_ahead.multiprocessing, "active_children", lambda: [])
+    assert finals_ahead._room()
+    monkeypatch.setattr(finals_ahead.multiprocessing, "active_children", lambda: ["match worker"])
+    assert not finals_ahead._room()
+
+
+@pytest.mark.parametrize("read", ["lookup", "prefix", "page"])
+def test_the_active_reads_also_ask_the_child_to_give_way(career, monkeypatch, read):
+    import asyncio
+
+    from beta_engine.experiment_gen2 import active_read
+
+    rt, append, _ = career
+    monkeypatch.setattr(Child, "limit", 1)
+    _segment(rt, append, "D1")
+    finals_ahead.after_save(rt)
+
+    class Counted(Exception):
+        pass
+
+    def count():
+        assert not Child.made[0].running
+        raise Counted
+
+    rt.pending = rt.sink.pending = {}
+    monkeypatch.setattr(active_read.workers, "_workers", count)
+    monkeypatch.setattr(active_read, "_locate", lambda *_: (0, ()))
+    monkeypatch.setattr(active_read, "_require_same", lambda *_: None)
+    monkeypatch.setattr(active_read, "_version", lambda _: 1)
+    if read == "lookup":
+        work = active_read._lookup(rt, "D1", "digest", 1, "token")
+    elif read == "prefix":
+        work = active_read._parallel_prefix(rt, {}, ("digest",) * 30)
+    else:
+        work = active_read.ActiveRead(rt).page(rt, None, "token", (0, 1))
+    with pytest.raises(Counted):
+        asyncio.run(work)
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX signals; Windows ends a process directly")
 def test_a_stuck_child_never_blocks_its_end(career, monkeypatch):
     """A stopped process ignores the polite end, so waiting for it would never return."""
@@ -410,3 +479,20 @@ def test_a_child_that_cannot_be_ended_is_reported_and_left_behind(caplog):
                             kill=lambda: calls.append("kill"), join=lambda seconds: calls.append(seconds))
     assert not finals_ahead.end_process(child, patience=1)
     assert calls == ["terminate", 1, "kill", 1] and "7 did not end" in caplog.text
+
+
+def test_a_refused_end_never_reaches_the_reader(career, monkeypatch, caplog):
+    """Windows refuses to end a process that is ending already."""
+    def refuse():
+        raise PermissionError
+
+    states = iter((True, False))
+    child = SimpleNamespace(pid=7, is_alive=lambda: next(states), terminate=lambda: None, kill=refuse,
+                            join=lambda seconds: None)
+    assert finals_ahead.end_process(child, patience=1)
+    rt, append, _ = career
+    _segment(rt, append, "D1")
+    finals_ahead.after_save(rt)
+    monkeypatch.setattr(rt.store.finals_ahead, "pause", lambda: 1 / 0)
+    finals_ahead.give_way(rt.store)
+    assert "not paused: ZeroDivisionError" in caplog.text

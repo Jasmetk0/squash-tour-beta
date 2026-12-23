@@ -3,6 +3,7 @@
 import logging
 import multiprocessing
 import os
+from contextlib import suppress
 from pathlib import Path
 import sys
 
@@ -97,7 +98,8 @@ def _available():
 def end_process(child, *, patience=5):
     """End one read-only helper. A stuck one must never block the simulation or its shutdown."""
     for end in (child.terminate, child.kill):
-        end()
+        with suppress(OSError):  # Windows refuses to end a process that is already ending
+            end()
         child.join(patience)
         if not child.is_alive():
             return True

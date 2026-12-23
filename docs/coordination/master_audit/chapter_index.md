@@ -83,6 +83,8 @@
 
 \* §31.41: 11 ID, 10 účinných, 5 B / 8 C posouzených; aliasy mimo denominator, další MA-31-0012.
 
+\* §31 PAQ-001–045: mapováno 45/157 historických aliasů, bez přidávání duplicitních MA ID.
+
 ## První kapitola
 
 93 položek, 5 otevřených. Audit B 10/88 (11,4 %), C 20/88 (22,7 %). Ověřeno B 1/88 (1,1 %), C 1/88 (1,1 %). Čtyři ze čtyř podkapitol jsou rozloženy na jednotlivé položky.

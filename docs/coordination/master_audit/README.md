@@ -58,6 +58,8 @@
 
 **§31.41:** 11 nových gate-specific ID (10 účinných), 5 B / 8 C posouzených, 0 nových celých gate ověřených. Alias mapa a D01/D06 scope, #2391 latest Fast CI success, #2392 nyní složený s aktuálním #2391, synthetic 50-season priority only. [§31](chapter_31.md).
 
+**§31 PAQ-001–045:** historický status a nynější scope svázány s již existujícími MA a evidence, 45 aliasů mimo denominator. [§31](chapter_31.md).
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

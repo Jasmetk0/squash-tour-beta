@@ -549,8 +549,12 @@ def main():
         from beta_engine.experiment_gen2.l5audit import replay_audit
         from beta_engine.experiment_gen2.l5store import L5Store
 
+        # A writable handle can checkpoint an existing WAL on last close,
+        # even when replay itself only reads. Keep the committed WAL visible.
+        stat = database.stat()
         check_store(database, args.run, args.branch)
-        with closing(L5Store(database, run_id=args.run)) as store:
+        reader = L5Store.inspection_reader(str(database), args.run, (stat.st_dev, stat.st_ino))
+        with closing(reader) as store:
             print(json.dumps(replay_audit(store, args.run, args.branch, from_anchor=False), indent=2))
         return
 

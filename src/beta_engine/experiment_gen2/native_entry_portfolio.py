@@ -32,6 +32,7 @@ from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSche
 from beta_engine.domain.tournaments.entry_portfolio import (
     EntryPortfolioResult,
     EntryPreference,
+    close_entry_lists,
 )
 from beta_engine.domain.tournaments.entry_template import (
     entry_template_from_event_snapshot,
@@ -567,14 +568,27 @@ def _previous(rt, pilot, position, *, portfolio_fingerprint=None):
             if command is not None else None)
 
 
-def _previous_applications(rt, pilot, position, *, portfolio_fingerprint):
-    """Applications retained by the exact earlier slot of ``_previous``."""
+def _carried(rt, entry):
+    """``(applications, occupied priorities)`` that one decision hands to the next."""
+    result = entry_evidence.read_result(rt, entry)
+    return result.applications, getattr(result, "occupied_priorities", ())
+
+
+def _drawn_before(pilot, week):
+    """Editions whose only Draw position has passed; their Entry list is final.
+
+    A Draw of this same week still reads the list from the preceding decision.
+    """
+    return frozenset(spec.edition_id for spec in pilot.editions if spec.draw_week.ordinal < week.ordinal)
+
+
+def _previous_carry(rt, pilot, position, *, portfolio_fingerprint):
+    """What the exact earlier slot of ``_previous`` carries; see ``_carried``."""
     command = _previous_command(pilot, position)
     if command is None:
-        return ()
+        return (), ()
 
-    def build(entry):
-        return EntryPortfolioResult.model_validate_json(canonical_bytes(entry["portfolio_result"])).applications
+    build = partial(_carried, rt)
 
     memo = entry_evidence.active(rt)
     if memo is None:
@@ -621,8 +635,8 @@ def inspect_saved_entries(rt, *, include_applications):
     fingerprint = pilot.fingerprint
     command = _previous_command(pilot, (week.ordinal, pending))
     last = _entry(rt, pilot, command, portfolio_fingerprint=fingerprint) if command is not None else None
-    parsed = EntryPortfolioResult.model_validate_json(u_text(last["portfolio_result"])) if last else None
-    apps = parsed.applications if parsed is not None and include_applications else ()
+    parsed = entry_evidence.read_result(rt, last) if last else None
+    lists = _applications_by_edition(rt, pilot, last, parsed, fingerprint) if include_applications and parsed else {}
     editions = []
     for spec in pilot.editions:
         signed = receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id))
@@ -632,13 +646,33 @@ def inspect_saved_entries(rt, *, include_applications):
         editions.append({
             "edition_id": spec.edition_id,
             "applications": [{"player_id": app.player_id, "origin": app.origin, "status": app.status}
-                             for app in apps if app.edition_id == spec.edition_id and app.status != "withdrawn"],
+                             for app in lists.get(spec.edition_id, ()) if app.status != "withdrawn"],
             "draw_outcome": row.get("outcome") if row else None,
         })
     return SavedEntryInspection(
         public={"edition_lists": editions, "saved_slot": [last["week"], last["ordinal"]] if last else None},
         portfolio_fingerprint=fingerprint, command=command, result=last, parsed=parsed,
     )
+
+
+def _applications_by_edition(rt, pilot, last, parsed, fingerprint):
+    """Every Edition's list; a list closed in the v2 result comes from its own decision."""
+    lists = {}
+    for app in parsed.applications:
+        lists.setdefault(app.edition_id, []).append(app)
+    if entry_evidence.result_format(rt) is None:
+        return lists
+    sources = {}
+    for spec in pilot.editions:
+        if spec.draw_week.ordinal < last["week"]:
+            # The same decision that this Edition's Draw consumed.
+            sources.setdefault(_previous_command(pilot, (spec.draw_week.ordinal, 1)), set()).add(spec.edition_id)
+    for command, closed in sources.items():
+        entry = _entry(rt, pilot, command, portfolio_fingerprint=fingerprint)
+        for app in _carried(rt, entry)[0]:
+            if app.edition_id in closed:
+                lists.setdefault(app.edition_id, []).append(app)
+    return lists
 
 
 def public_inspection(rt):
@@ -826,12 +860,14 @@ class PortfolioEntryService(CalendarTourService):
                 # No manual lock can precede the first slot of a week, so only
                 # the retained applications of the earlier slot are needed.
                 previous = None
-                previous_apps = _previous_applications(rt, pilot, position, portfolio_fingerprint=fingerprint)
+                previous_apps, occupied = _previous_carry(rt, pilot, position, portfolio_fingerprint=fingerprint)
             else:
                 previous = _previous(rt, pilot, position, portfolio_fingerprint=fingerprint)
-                previous_apps = (EntryPortfolioResult.model_validate_json(
-                    canonical_bytes(previous["portfolio_result"])
-                ).applications if previous else ())
+                previous_apps, occupied = _carried(rt, previous) if previous else ((), ())
+            closed_history = None
+            if entry_evidence.result_format(rt) is not None:
+                previous_apps, *closed_history = close_entry_lists(
+                    previous_apps, occupied, _drawn_before(pilot, life.week))
             active = tuple((edition, window) for edition, window in _windows(pilot, life.week)
                            if intent.ordinal <= edition.decision_slots_per_week)
             if any(not _announced(state, spec) for spec, _ in active):
@@ -851,7 +887,7 @@ class PortfolioEntryService(CalendarTourService):
             )
             frozen = freeze_calendar_entry_slot(
                 life, schedules, slot=intent.ordinal, public_ids=(spec.edition_id for spec, _ in active),
-                prior=prior,
+                prior=prior, closed_history=closed_history,
             )
             policy_id = FORECAST_POLICY if intent.schema_version == FORECAST_SCHEMA else POLICY
             resolved = resolve_native_portfolio_slot(
@@ -869,7 +905,7 @@ class PortfolioEntryService(CalendarTourService):
                                               "resolution": resolution.model_dump(mode="json"), "rankings": rankings,
                                               **({"forecast": forecast} if forecast is not None else {}),
                                               **({"manual_lock_fingerprint": lock_proof} if lock_proof else {})}}
-        previous_apps = _previous_applications(rt, pilot, (life.week.ordinal, 1), portfolio_fingerprint=fingerprint)
+        previous_apps, _ = _previous_carry(rt, pilot, (life.week.ordinal, 1), portfolio_fingerprint=fingerprint)
         spec = next(e for e in pilot.editions if e.edition_id == intent.edition_id)
         snapshot, ranking, field = _build_field(rt, pilot, spec, state, life, previous_apps, command.command_id,
                                                 portfolio_fingerprint=fingerprint)

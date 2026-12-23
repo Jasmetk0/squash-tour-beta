@@ -23,6 +23,7 @@ from beta_engine.application.world_package_run_adapter import WorldPackageRunAda
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.players.calendar_sporting_week import LogicalWeeklyRng
+from beta_engine.domain.tournaments.entry_portfolio import EntryResultFormat
 from beta_engine.domain.players.calendar_initial_health import (
     CalendarInitialHealthState,
     build_fresh_calendar_health,
@@ -79,6 +80,7 @@ class NativeSetup(FrozenInput):
 
     generation: RunCalendarInitialPoolPreviewRequest
     weekly_rng: LogicalWeeklyRng | None = Field(default=None, exclude_if=lambda v: v is None)
+    entry_result_format: EntryResultFormat | None = Field(default=None, exclude_if=lambda v: v is None)
     lifecycle_policy: PlayerLifecyclePolicy = PlayerLifecyclePolicy(
         policy_id="gen2-native.v1",
         automatic_retirement_age=46,
@@ -358,11 +360,11 @@ def _identities(name, clock, setup, source, edition_source):
     return tuple(f"{kind}-{key[:32]}" for kind in ("run", "branch", "saved-revision"))
 
 
-def _prepare(name, clock, generation, edition_package, *, weekly_rng=None):
+def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry_result_format=None):
     name = normalize_run_display_name(name)
     adapter = WorldPackageRunAdapter(WorldPackageRegistryService())
     document = adapter.build_document(generation.world_package_id)
-    setup = NativeSetup(generation=generation, weekly_rng=weekly_rng)
+    setup = NativeSetup(generation=generation, weekly_rng=weekly_rng, entry_result_format=entry_result_format)
     documents = [document]
     edition_source = None
     if edition_package is not None:
@@ -389,6 +391,8 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None):
             for source in pilots:
                 source.source_event()
         edition_source = _edition_evidence(edition_package, edition)
+    _check_entry_result_format(setup, edition if edition_package is not None else None)
+    if edition_package is not None:
         documents.append(edition_package)
     run, branch, head = _identities(name, clock, setup, document.source_fingerprint, edition_source)
     packages = _snapshot(documents, run, branch)
@@ -443,6 +447,11 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None):
     if edition_source is not None:
         origin["edition_package"] = edition_source
     return Opening(head, clock, payload, world, {0: life}, health, cp, state), origin
+
+
+def _check_entry_result_format(setup, edition):
+    if setup.entry_result_format is not None and not isinstance(edition, native_entry_portfolio.EntryPortfolio):
+        raise ValueError("The v2 Entry result requires an owned native Entry Portfolio")
 
 
 def validate_origin(rt, *, expected_head):
@@ -509,6 +518,7 @@ def validate_origin(rt, *, expected_head):
             edition = _read_edition_document(entities, rt.clock, version.document_explicit_scope)
             edition_source = _edition_evidence(version, edition)
     setup = NativeSetup.model_validate(origin["command"])
+    _check_entry_result_format(setup, edition)
     ids = _identities(origin["display_name"], rt.clock, setup, world_version.source_fingerprint, edition_source)
     if (
         not isinstance(root, NativeSportingRoot)
@@ -538,6 +548,7 @@ def validate_origin(rt, *, expected_head):
         or setup.generation.seed != rt.world.bootstrap_seed
         or setup.lifecycle_policy != rt.world.lifecycle_policy
         or setup.weekly_rng != rt.world.weekly_rng
+        or setup.entry_result_format != rt.world.entry_result_format
         or setup.fingerprint(rt.run_id, rt.branch_id) != rt.world.adoption_request_fingerprint
         or setup.generation.target_pool_size != len(rt.world.players)
         or setup.generation.world_package_id != rt.world.world_package_id
@@ -591,6 +602,9 @@ def create(
     edition_package: CanonicalPackageDocument | None = None,
     # Creation policy only. Missing fields on stored roots must continue to mean v1.
     weekly_rng: LogicalWeeklyRng | None = "logical-week.v2",
+    # Experimental and off: "entry_portfolio_result.v2" stops repeating the
+    # Entry lists of drawn Editions. It cannot be changed after creation.
+    entry_result_format: EntryResultFormat | None = None,
 ):
     """Preview without I/O to the destination, or atomically publish exactly the reviewed opening."""
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
@@ -601,7 +615,8 @@ def create(
 
     target = target.absolute()
     _require_unused_destination(target)
-    opening, origin = _prepare(name, clock, generation, edition_package, weekly_rng=weekly_rng)
+    opening, origin = _prepare(name, clock, generation, edition_package, weekly_rng=weekly_rng,
+                               entry_result_format=entry_result_format)
     review = canonical_hash(origin)
     if confirmation is None:
         return {**origin, "preview_fingerprint": review, "preview_only": True}

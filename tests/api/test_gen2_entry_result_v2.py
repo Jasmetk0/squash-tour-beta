@@ -1,0 +1,177 @@
+"""An opt-in v2 Entry result career against its v1 twin: HTTP, SQLite, Fork, Restore, Replay."""
+
+from contextlib import closing
+import json
+import re
+import subprocess
+
+import pytest
+
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
+from beta_engine.experiment_gen2 import native_creation
+from beta_engine.experiment_gen2.native_entry_portfolio import reviewed_package
+from tests.api.test_gen2_native_entry_portfolio import finish_due
+from tests.experiment_gen2.test_native_finals_reservation import two_finals_document
+from tests.support.gen2_http import run_cli
+from tests.support.gen2_native import NativeCareer, NativeScenario
+from tools import bench_fax_v03_full_season as bench
+
+V2 = "entry_portfolio_result.v2"
+pytestmark = pytest.mark.smoke
+A, B = "synthetic-portfolio-a", "synthetic-portfolio-b"
+
+
+def _create(folder, name, *options, seasons=2):
+    """Edition B still takes Entries after Edition A was drawn (W7) and played (W9)."""
+    scenario = NativeScenario(population=72)
+    document = reviewed_package(RunCalendar.from_metadata(scenario.calendar)).model_dump(mode="json")
+    second = document["entities"][1]["payload"]
+    for field, week in (("week", 13), ("draw_week", 12)):
+        second[field]["week"] = week
+    second["entry_timing"]["main_open"]["week"] = 8
+    source = folder / f"{name}.json"
+    source.write_text(CanonicalPackageDocument.model_validate(document).model_dump_json())
+    path = folder / f"{name}.sqlite"
+    args = ("create", path, "--edition-package", source, "--name", scenario.name,
+            "--world", "official_fax_world", "--players", 72, "--seed", 802,
+            "--year", 2030, "--weeks", 52, "--offset", 1, "--seasons", seasons, *options)
+    review = run_cli(*args)
+    return review, NativeCareer(path, run_cli(*args, "--confirm", review["preview_fingerprint"]))
+
+
+def _week(tour, week, slots):
+    entries = finish_due(tour, week)
+    if week in slots:
+        while (slot := tour.view().get("next_slot")) is not None:
+            tour.step("next-slot", f"w{week}-slot-{slot['number']}")
+            tour.save()
+        tour.step("confirm-result", f"confirm-{slots[week]}", edition_id=slots[week])
+        tour.save()
+    tour.step("transition", f"open-w{week + 1}")
+    tour.save()
+    return entries
+
+
+def _decisions(entries):
+    return [row for row in entries if row["stage"] == "decide"]
+
+
+def _masked(value):
+    """Hashes name the complete decision, so they differ with its format. All else must not."""
+    return json.loads(re.sub("[0-9a-f]{64}", "#", json.dumps(value)))
+
+
+def _receipts(rt):
+    keys = rt.closed["tour.receipts"].element_digests(rt.store)
+    rows = [rt.store.get_json(digest) for digest in keys]
+    return [*rows, *(row.model_dump(mode="json") for row in rt.signed.receipts)]
+
+
+def test_v2_twin_of_two_seasons_differs_from_v1_only_in_repeated_rows(tmp_path, monkeypatch):
+    """The same career identity and seeds, so every sporting value is comparable."""
+    clock = RunCalendar(52, 1, 2030, 2)
+    document = two_finals_document(clock)
+    monkeypatch.setattr(bench.RunCalendar, "fax_default", lambda **kw: clock)
+    monkeypatch.setattr(bench, "load_fax_v03_design", lambda: {})
+    monkeypatch.setattr(bench, "build_fax_v03_multi_season_portfolio_document", lambda *a, **kw: document)
+    # Only this test pins the identity: some sporting seeds include the Run ID.
+    identities = native_creation._identities
+    monkeypatch.setattr(native_creation, "_identities", lambda name, clock, setup, *rest: identities(
+        name, clock, setup.model_copy(update={"entry_result_format": None}), *rest))
+    stored, matches = [], []
+    for result_format in (None, V2):
+        db = tmp_path / f"{result_format}.sqlite"
+        config = dict(players=72, seed=802, planned_seasons=2, db_path=db, verbose=False, target_ordinal=67,
+                      entry_result_format=result_format)
+        report = bench.run_benchmark(**config)  # includes a cold reopen and a Restore on a copy
+        # The runner configures the runtime first; its modules read the environment on import.
+        from beta_engine.experiment_gen2.l5audit import replay_audit
+        from beta_engine.experiment_gen2.l5store import L5Store
+        from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+        matches.append(report["sporting_counts"])
+        owner = json.loads(db.with_suffix(".meta.json").read_text())
+        with (closing(L5Store(db, run_id=owner["run_id"])) as store,
+              closing(L5Runtime.open(store, owner["run_id"], owner["branch_id"])) as rt):
+            assert rt.world.entry_result_format == result_format
+            stored.append(_receipts(rt))
+            if result_format == V2:  # Complete anchor-free Replay across both seasons.
+                assert replay_audit(store, owner["run_id"], owner["branch_id"])["head"] == rt.head_id
+    # Without the pin the format is part of the career's identity, so a foreign one is rejected.
+    with pytest.raises(subprocess.CalledProcessError):
+        run_cli("audit", db, "--run", owner["run_id"], "--branch", owner["branch_id"])
+    with pytest.raises(ValueError, match="frozen Saved career"):
+        bench.run_benchmark(**{**config, "entry_result_format": None})
+
+    assert matches[0] == matches[1]
+    old, new = stored
+    assert [row["command_id"] for row in old] == [row["command_id"] for row in new]
+    closed, carried = {}, []
+    for before, after in zip(old, new, strict=True):
+        left, right = before["result"].get("entry") or {}, after["result"].get("entry") or {}
+        if "portfolio_result" in left:
+            full, live = left.pop("portfolio_result"), right.pop("portfolio_result")
+            assert (full["schema_version"], live["schema_version"]) == ("entry_portfolio_result.v1", V2)
+            for row in live["closed"]:
+                closed[row["edition_id"]] = [a for a in carried if a["edition_id"] == row["edition_id"]]
+                assert (row["applications"], row["fingerprint"]) == (
+                    len(closed[row["edition_id"]]), canonical_hash(closed[row["edition_id"]]))
+            # Identical rows, including application IDs and priority numbers.
+            assert live["applications"] == [a for a in full["applications"] if a["edition_id"] not in closed]
+            assert live["changed"] == full["changed"]
+            carried, complete = live["applications"], full["applications"]
+        assert _masked(before["result"]) == _masked(after["result"])
+    assert closed and carried
+    rebuilt = [*carried, *(a for rows in closed.values() for a in rows)]
+    assert sorted(rebuilt, key=lambda a: (a["player_id"], a["edition_id"])) == complete
+
+
+def test_v2_public_lists_stay_complete_after_an_edition_was_drawn(tmp_path):
+    review, career = _create(tmp_path, "public", "--experimental-entry-result", V2)
+    assert review["command"]["entry_result_format"] == V2
+    entries = []
+    with career.serve() as tour:
+        for week in range(1, 10):
+            entries += _decisions(_week(tour, week, {9: A}))
+        view = tour.view()
+    carried, final = [], {}
+    for row in entries:
+        for closed in row["portfolio_result"]["closed"]:
+            final[closed["edition_id"]] = [a for a in carried if a["edition_id"] == closed["edition_id"]]
+        carried = row["portfolio_result"]["applications"]
+    assert set(final) == {A} and {a["edition_id"] for a in carried} == {B}
+    final[B] = carried
+    assert {row["edition_id"]: row["applications"] for row in view["entry_portfolio"]["edition_lists"]} == {
+        edition: [{name: a[name] for name in ("player_id", "origin", "status")}
+                  for a in rows if a["status"] != "withdrawn"] for edition, rows in final.items()}
+
+
+def test_v2_restore_fork_and_replay_across_a_closed_list(tmp_path):
+    _, career = _create(tmp_path, "career", "--experimental-entry-result", V2)
+    with career.serve() as tour:
+        for week in range(1, 8):
+            _week(tour, week, {})
+        before = tour.view()  # W8: the next decision closes Edition A.
+        closing = finish_due(tour, 8)
+        assert [[row["edition_id"] for row in r["portfolio_result"]["closed"]] for r in _decisions(closing)] == [[A], []]
+        parent = tour.view()
+    career.fork(branch="v2-child", revision="v2-child-r1")
+    with career.serve(branch="v2-child") as child:
+        assert child.view()["entry_portfolio"] == parent["entry_portfolio"]
+        child.restore(before["saved_head_revision_id"])
+        assert child.view()["entry_portfolio"] == before["entry_portfolio"]
+        again = finish_due(child, 8)
+        assert [r["portfolio_result"] for r in again] == [r["portfolio_result"] for r in closing]
+        child_head = child.view()["saved_head_revision_id"]
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == parent["saved_head_revision_id"]
+    assert career.audit(branch="v2-child")["head"] == child_head
+    assert career.audit()["head"] == parent["saved_head_revision_id"]
+
+
+def test_v2_requires_an_owned_portfolio(tmp_path):
+    with pytest.raises(subprocess.CalledProcessError):
+        run_cli("create", tmp_path / "none.sqlite", "--name", "No portfolio", "--world", "official_fax_world",
+                "--players", 8, "--seed", 802, "--experimental-entry-result", V2)
+    assert not (tmp_path / "none.sqlite").exists()

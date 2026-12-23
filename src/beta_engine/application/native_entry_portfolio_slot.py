@@ -14,7 +14,7 @@ from beta_engine.domain.tournaments.edition_entry_timing import (
     EditionEntryTiming, entry_window_at, resolve_entry_timing,
 )
 from beta_engine.domain.tournaments.entry_portfolio import (
-    EntryOpening, EntryPortfolioResult, FrozenEntryPortfolio, resolve_entry_portfolio,
+    EntryOpening, EntryPortfolioResult, FrozenEntryPortfolio, FrozenEntryPortfolioV2, resolve_entry_portfolio,
 )
 from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecisionEvidence
 
@@ -60,12 +60,14 @@ def eligible_native_identities(life, *, calendar_year, year_week):
 
 
 def freeze_calendar_entry_slot(life, schedules, *, slot, public_ids, prior=(),
-                               obligations=(), travel=()):
+                               obligations=(), travel=(), closed_history=None):
     """Derive all currently due windows on any Run clock from reviewed timing.
 
     Publication IDs must be obtained from the Saved announcement authority by
     the caller. A future/non-due Edition is never included merely because it
     is in the package. A due but unpublished Edition fails closed.
+    ``closed_history`` is ``(occupied priorities, closed lists)`` of a career
+    with the v2 result; ``prior`` then contains only its live Editions.
     """
     schedules = tuple(sorted(schedules, key=lambda row: row.edition_id))
     ids = tuple(row.edition_id for row in schedules)
@@ -93,10 +95,14 @@ def freeze_calendar_entry_slot(life, schedules, *, slot, public_ids, prior=(),
         ))
     if not openings:
         raise ValueError("No reviewed Entry window is due at this decision slot")
-    return FrozenEntryPortfolio(
+    model, history = FrozenEntryPortfolio, {}
+    if closed_history is not None:
+        model = FrozenEntryPortfolioV2
+        history = dict(zip(("occupied_priorities", "closed"), closed_history, strict=True))
+    return model(
         run_id=life.run_id, branch_id=life.branch_id, week=life.week, slot=slot,
         eligible=tuple(sorted(eligible)), openings=tuple(openings), applications=prior,
-        obligations=obligations, travel=travel,
+        obligations=obligations, travel=travel, **history,
     )
 
 

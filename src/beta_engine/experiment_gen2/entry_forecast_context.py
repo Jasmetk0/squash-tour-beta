@@ -6,7 +6,6 @@ from beta_engine.domain.tournaments.entry_field import (
     TournamentEntryApplication,
     TournamentEntryFieldCapacity,
 )
-from beta_engine.domain.tournaments.entry_portfolio import EntryPortfolioResult
 from beta_engine.domain.tournaments.public_entry_forecast import (
     compare_entry_options,
     estimate_entry,
@@ -14,6 +13,7 @@ from beta_engine.domain.tournaments.public_entry_forecast import (
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
+from beta_engine.experiment_gen2 import entry_evidence
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 
 
@@ -35,7 +35,7 @@ def forecast_choices(rt, life, openings, ordinal, choices, policy):
         context = past.get("forecast")
         if not context:
             raise G2IntegrityError("Forecast decision is missing its owned prior forecast publication")
-        old = EntryPortfolioResult.model_validate_json(u_text(past["portfolio_result"]))
+        old = entry_evidence.read_result(rt, past)
         for event_id in sorted(history.keys() & set(context["opening_ids"])):
             applications = tuple(app for app in old.applications
                                  if app.edition_id == event_id and app.status != "withdrawn")

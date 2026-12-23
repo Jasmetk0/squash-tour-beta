@@ -166,6 +166,10 @@ def main():
         choices=("logical-week.v2", "checkpoint.v1"), default="logical-week.v2",
         help="Weekly development for new Tours. checkpoint.v1 is for legacy reference runs.",
     )
+    new.add_argument(
+        "--experimental-entry-result", choices=("entry_portfolio_result.v2",), default=None,
+        help="Experimental: do not repeat the Entry lists of drawn Editions in later decisions. New Tours only.",
+    )
     new.add_argument("--confirm", metavar="PREVIEW_FINGERPRINT")
 
     empty = subcommands.add_parser("create-empty", help="Review or confirm a name-only native L5 Run.")
@@ -354,6 +358,7 @@ def main():
             result = create(
                 args.database, name=args.name, confirmation=args.confirm, edition_package=edition_package,
                 weekly_rng=None if args.weekly_rng == "checkpoint.v1" else args.weekly_rng,
+                entry_result_format=args.experimental_entry_result,
                 clock=RunCalendar(args.weeks, args.offset, args.year, args.seasons),
                 generation=RunCalendarInitialPoolPreviewRequest(
                     world_package_id=args.world, seed=args.seed, target_pool_size=args.players),

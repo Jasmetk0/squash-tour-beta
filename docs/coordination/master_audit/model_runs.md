@@ -36,3 +36,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 12:55–13:05 CET (přibl., elapsed dle zaznamenaných začátků): §6, dvě nové úzké SQLite sondy B/C, inventura 266 ID. Požadovaný GPT-6.3 Astra High, serving model/effort relace neověřen; bez přepínání, subagentů či širokého CI. 12:48 CET Pro 100 weekly 58 %, 0 kreditů, hrubý účetní odečet, ne cena Dota.
 
 - 13:10–13:17 CET (přibl., elapsed): §13, dve nové úzké SQLite sondy B/C, inventura 251 ID, aktuální oddělená #2391 Replay evidence. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošné CI.
+
+- 13:17–13:24 CET (přibl., elapsed): §14 a první §15.1–2, 77 + 115 ID, T14-1 v dočasných file registries na B/C. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI. 13:16 CET Pro 100 weekly 58 %, 0 kreditů, hrubý účetní odečet, ne cena Dota.

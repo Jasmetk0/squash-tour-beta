@@ -19,7 +19,7 @@ from beta_engine.domain.rankings.calendar_official import (
 from beta_engine.domain.rankings.official import OfficialRankingPolicy
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.knockout_award_template import (
-    KnockoutAwardTemplate, KnockoutAwardEditionRef, StageAward,
+    KnockoutAwardTemplate, KnockoutAwardEditionRef, KnockoutAwardFormatShape, StageAward,
     project_knockout_award_template,
 )
 from beta_engine.domain.tournaments.result_authority import (
@@ -66,12 +66,14 @@ def project(t, *, edition=None, **changes):
     edition = edition or bind(t)
     q = t.qualification_section_physical_capacity
     values = dict(
-        template=t, edition=edition, format_fingerprint=edition.format_fingerprint,
+        format_fingerprint=edition.format_fingerprint,
         main_physical_capacity=t.main_physical_capacity,
         qualification_physical_capacities=(q,) * 4 if q else (),
     )
     values.update(changes)
-    return project_knockout_award_template(**values)
+    return project_knockout_award_template(
+        template=t, edition=edition, format_shape=KnockoutAwardFormatShape(**values),
+    )
 
 
 def as_table(rows):
@@ -229,6 +231,38 @@ def fixture_result(clock):
     )
 
 
+def award_ranking_fixture(clock, result, awards):
+    def week(s,w):
+        return CalendarRankingWeek(season_index=s,week=w)
+    # Caller-resolved policy validity belongs to ranking, not the award template.
+    rows=tuple(CalendarRankingResult(
+        edition_id=result.event_id,player_id=pid,source_fingerprint=a.award_fingerprint,
+        completed_week=week(0,6),first_publication_week=week(0,7),
+        qualification_points=a.qualification_points_awarded or 0,
+        main_points=a.ranking_points_awarded-(a.qualification_points_awarded or 0),
+        validity_weeks=clock.weeks_per_year,
+    ) for pid,a in awards.items())
+    players=tuple(CalendarRankingPlayer(player_id=pid,tie_break_token=pid,tour_entry_week=week(0,1))
+                  for pid in awards)
+    return rows, players, week
+
+
+def assert_award_ranking_timeline(clock, result, awards):
+    rows, players, week = award_ranking_fixture(clock, result, awards)
+    def ranking(s,w):
+        return calculate_calendar_official_ranking(
+            run_id=result.run_id,branch_id=result.branch_id,run_calendar=clock,
+            week=week(s,w),policy=OfficialRankingPolicy(policy_id="synthetic",best_n=1),
+            players=players,results=rows,
+        )
+
+    assert sum(r.points for r in ranking(0,7).rows) == 382
+    assert sum(r.points for r in ranking(1,6).rows) == 382
+    assert sum(r.points for r in ranking(1,7).rows) == 0
+    with pytest.raises(ValueError,match="future leakage"):
+        ranking(0,6)
+
+
 @pytest.mark.parametrize("clock", [
     RunCalendar.earth_default(start_year=2090,season_count=2),
     RunCalendar.fax_default(start_year=2090,season_count=2),
@@ -248,28 +282,11 @@ def test_award_projection_enters_existing_result_composer_and_calendar_ranking(c
     assert awards["QW"].qualification_points_awarded == 19
     assert awards["LL"].qualification_points_awarded == 7
 
-    def week(s,w):
-        return CalendarRankingWeek(season_index=s,week=w)
-    # Caller-resolved policy validity belongs to ranking, not the award template.
-    rows=tuple(CalendarRankingResult(
-        edition_id=result.event_id,player_id=pid,source_fingerprint=a.award_fingerprint,
-        completed_week=week(0,6),first_publication_week=week(0,7),
-        qualification_points=a.qualification_points_awarded or 0,
-        main_points=a.ranking_points_awarded-(a.qualification_points_awarded or 0),
-        validity_weeks=clock.weeks_per_year,
-    ) for pid,a in awards.items())
-    players=tuple(CalendarRankingPlayer(player_id=pid,tie_break_token=pid,tour_entry_week=week(0,1))
-                  for pid in awards)
-    def ranking(s,w):
-        return calculate_calendar_official_ranking(
-            run_id=result.run_id,branch_id=result.branch_id,run_calendar=clock,
-            week=week(s,w),policy=OfficialRankingPolicy(policy_id="synthetic",best_n=1),
-            players=players,results=rows,
-        )
-
-    assert sum(r.points for r in ranking(0,7).rows) == 382
-    assert sum(r.points for r in ranking(1,6).rows) == 382
-    assert sum(r.points for r in ranking(1,7).rows) == 0
-    with pytest.raises(ValueError,match="future leakage"):
-        ranking(0,6)
+    assert_award_ranking_timeline(clock, result, awards)
     assert p.sporting_execution_ready is False
+
+
+def test_invalid_format_shape_object_rejected():
+    t = make_template()
+    with pytest.raises(ValueError,match="AWARD_FORMAT_MISMATCH"):
+        project_knockout_award_template(template=t, edition=bind(t), format_shape=object())

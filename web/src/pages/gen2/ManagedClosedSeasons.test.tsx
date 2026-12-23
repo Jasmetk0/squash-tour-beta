@@ -48,6 +48,7 @@ describe('older seasons on demand', () => {
     const network = await openSeason(() => json(detail))
     expect(await screen.findByText('Alex : gone')).toBeInTheDocument()
     expect(screen.getByText('gone: 12')).toBeInTheDocument()
+    expect(screen.getByText(/selected tournament belongs to an older season/)).toBeInTheDocument()
     expect(network.mock.calls.map(call => call[0])).toEqual([root, root + '/closed-history?edition_id=old-cup'])
     expect(screen.getByRole('button', {name:/Adopt ranked field/})).toBeDisabled()
   })

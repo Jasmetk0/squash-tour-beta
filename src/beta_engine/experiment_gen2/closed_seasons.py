@@ -16,13 +16,16 @@ from beta_engine.application.calendar_tour_evidence import (
     append_contributions,
     counted_sources,
 )
+from beta_engine.domain.tournaments.calendar_global_slots import (
+    global_replay_projection_scope,
+)
 from beta_engine.experiment_gen2 import inspection_workers as workers
 from beta_engine.experiment_gen2.edition_inspection import (
     EditionInspection,
     _directory,
     _event,
-    _Projection,
     _project_tail,
+    _Projection,
     _read,
     _scan,
 )
@@ -91,14 +94,30 @@ def _selected_rows(runtime, ids, events):
     return projection.rows
 
 
+def _absent(ids, rows):
+    return {eid: digest for eid, digest in ids.items() if eid not in rows}
+
+
+def _window_rows(runtime, ids):
+    projection = _Projection(runtime, ids)
+    with global_replay_projection_scope():
+        projection.add(runtime.cp.tournaments, runtime.cp.events)
+    return projection.rows
+
+
 def _project(runtime, ids, events):
     """Strict evidence of exactly these closed Editions, in their given order."""
     if not ids:
         return {}
     rows = _selected_rows(runtime, ids, events)
-    missing = {eid: digest for eid, digest in ids.items() if eid not in rows}
+    missing = _absent(ids, rows)
     if missing:
-        # The complete closed prefix and the active window decide, as before.
+        # A closed Edition can keep its matches in the active window, as long
+        # as an overlapping cross-week Edition is still open.
+        rows = {**rows, **_window_rows(runtime, missing)}
+        missing = _absent(ids, rows)
+    if missing:
+        # The complete closed prefix decides, as in a full inspection.
         rows = {**rows, **_project_tail(runtime, tuple(missing.values()), events)}
     return {eid: rows[eid] for eid in ids}
 

@@ -1,12 +1,22 @@
 """Older seasons on demand: the same evidence as a full inspection, read only when opened."""
 
+import json
+import sqlite3
 from contextlib import closing
 from types import SimpleNamespace
 
 import pytest
 
+from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.experiment_gen2 import closed_seasons, inspection_workers
-from beta_engine.experiment_gen2.ledger import GENESIS, G2IntegrityError
+from beta_engine.experiment_gen2.ledger import (
+    GENESIS,
+    G2ConflictError,
+    G2IntegrityError,
+)
+from beta_engine.experiment_gen2.runtime_l5 import acc_fold
+from tests.api.test_gen2_native_entry_portfolio import finish_due
+from tests.api.test_gen2_native_portfolio_cross_week import cross_document
 from tests.api.test_gen2_native_qmain_season_campaign import (
     GROUPS,
     _advance_to,
@@ -15,7 +25,8 @@ from tests.api.test_gen2_native_qmain_season_campaign import (
     _play_and_confirm_pair,
     _position,
 )
-from tests.support.gen2_http import call
+from tests.support.gen2_http import call, run_cli
+from tests.support.gen2_native import NativeCareer, NativeScenario
 
 
 def _history(tour, expected=200, **selection):
@@ -49,15 +60,15 @@ def _same_history(tour, view, full):
         assert part["draft_version"] == view["draft_version"]
 
 
-def _damage(database, run, branch, edition):
-    """Break the archived slots of one older Edition in place."""
+def _damage(database, run, branch, chosen):
+    """Break the chosen archived events in place."""
     from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store
 
     with closing(L5Store(database, run_id=run)) as store:
         head = store.branch_head(run, branch)
         part = store.get_json(store.read_header(run, *head)["summary"])["closed"]["cp.events"]
         events = ClosedSeq("cp.events", part["base"], part["pages"], part["tail"]).element_digests(store)
-        damaged = [d for d in events if f'"{edition}"' in store.get_blob(d)]
+        damaged = [d for d in events if chosen(store.get_blob(d))]
         with store.db:
             for digest in damaged:
                 store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (b"damaged", digest))
@@ -118,7 +129,7 @@ def test_older_season_is_read_when_opened_and_equals_the_full_history(tmp_path, 
 
     # Damage in an older season stops its own detail. The untouched seasons stay readable, and
     # the full inspection refuses as before.
-    assert _damage(career.database, career.run, career.source, old[0])
+    assert _damage(career.database, career.run, career.source, lambda text: f'"{old[0]}"' in text)
     with career.serve() as tour:
         view = tour.view()
         assert view["edition_evidence"] == later["edition_evidence"]
@@ -128,6 +139,119 @@ def test_older_season_is_read_when_opened_and_equals_the_full_history(tmp_path, 
     monkeypatch.delenv(closed_seasons.FLAG)
     with career.serve() as tour:
         call("GET", tour.url, 409)
+
+
+@pytest.mark.smoke
+def test_matches_held_in_the_active_window_do_not_read_the_whole_career(tmp_path, monkeypatch):
+    """An Edition closes while an overlapping cross-week Edition keeps its events open."""
+    scenario = NativeScenario(population=48)
+    document = cross_document(RunCalendar.from_metadata(scenario.calendar))
+    source, database = tmp_path / "source.json", tmp_path / "cross.sqlite"
+    source.write_text(document.model_dump_json(), encoding="utf-8")
+    args = ("create", database, "--edition-package", source, "--name", scenario.name,
+            "--world", "official_fax_world", "--players", "48", "--seed", "802",
+            "--year", "2030", "--weeks", "52", "--offset", "1", "--seasons", "2")
+    preview = run_cli(*args)
+    career = NativeCareer(database, run_cli(*args, "--confirm", preview["preview_fingerprint"]))
+    ordinary = document.entities[0].source_entity_id
+    with career.serve() as tour:
+        for week in range(1, 9):
+            finish_due(tour, week)
+            tour.step("transition", f"open-w{week + 1}")
+            tour.save()
+        for slot in range(1, 7):
+            tour.step("next-slot", f"slot-{slot}")
+            tour.save()
+            if slot == 4:
+                tour.step("confirm-result", "confirm-ordinary", edition_id=ordinary)
+                tour.save()
+
+    monkeypatch.setenv(closed_seasons.FLAG, "1")
+    # A full scan would read these week records of the closed prefix. The Edition does not need them.
+    assert _damage(career.database, career.run, career.source, lambda text: not text.startswith('{"accepted":'))
+    with career.serve() as tour:
+        tour.step("transition", "close-ordinary-and-hold-its-events")
+        draft = tour.view()
+        assert not draft["saved"] and draft["state"]["week"]["week"] == 10
+        assert ordinary not in {row["edition"]["edition_id"] for row in draft["state"]["editions"]}
+        evidence = draft["edition_evidence"][ordinary]
+        assert len(evidence["matches"]) == 6 and len(evidence["results"]) == 7
+        saved = tour.save()
+        assert saved["edition_evidence"] == draft["edition_evidence"]
+    with career.serve() as tour:
+        assert _history(tour, edition_id=ordinary)["edition_evidence"] == {ordinary: evidence}
+        reopened = tour.view()
+        assert reopened["edition_evidence"] == saved["edition_evidence"]
+        assert reopened["contributions"] == saved["contributions"]
+    monkeypatch.delenv(closed_seasons.FLAG)
+    with career.serve() as tour:
+        assert "does not inflate" in str(call("GET", tour.url, 409))
+
+
+@pytest.mark.pr_critical
+def test_managed_admin_serves_closed_history_only_with_the_switch(monkeypatch):
+    from beta_engine.api import gen2_managed_admin as managed
+
+    assert managed.READ_TOUR.fullmatch(managed.CLOSED_HISTORY)
+    assert not managed.WRITE_TOUR.fullmatch(managed.CLOSED_HISTORY)
+    assert not managed._REVIEWED_FAX_ROUTES.fullmatch(managed.CLOSED_HISTORY)
+    for value, expected in ((None, False), ("0", False), ("1", True)):
+        monkeypatch.delenv(closed_seasons.FLAG, raising=False)
+        if value is not None:
+            monkeypatch.setenv(closed_seasons.FLAG, value)
+        assert closed_seasons.enabled() is expected
+
+
+@pytest.mark.pr_critical
+def test_another_writer_and_a_failed_read_never_leave_old_rows(tmp_path, monkeypatch):
+    reader = closed_seasons.ClosedSeasons()
+    path = tmp_path / "probe.db"
+    with closing(sqlite3.connect(path)) as db, closing(sqlite3.connect(path)) as other:
+        db.execute("CREATE TABLE probe (id INTEGER)")
+        db.commit()
+        part = SimpleNamespace(base=1, element_digests=lambda _: ["d"])
+        window = SimpleNamespace(base=1, acc=acc_fold(GENESIS, ["d"]))
+        runtime = SimpleNamespace(
+            store=SimpleNamespace(db=db), sink=object(), _check_head=lambda: None,
+            closed={"tour.editions": part, "cp.events": part},
+            windows={"tour.editions": window, "cp.events": window},
+            run_id="run", pointer_id="branch", head_id="head", draft_version=0, cp_fp="c", tour_fingerprint="t",
+            state=SimpleNamespace(week=SimpleNamespace(season_index=3), rankings=[SimpleNamespace(rows=())]),
+        )
+        row = {"edition": {"edition_id": "cup", "name": "Cup", "week": {"season_index": 0, "week": 1}}}
+        monkeypatch.setattr(closed_seasons, "_read", lambda *_: json.dumps(row))
+        reads, during = [], []
+
+        def project(_, ids, events):
+            for action in during:
+                action()
+            reads.append(tuple(ids))
+            return {eid: ('{"matches":[],"results":[]}', ()) for eid in ids}
+
+        def write():
+            with other:
+                other.execute("INSERT INTO probe VALUES (1)")
+
+        def fail():
+            raise G2IntegrityError("damaged")
+
+        monkeypatch.setattr(closed_seasons, "_project", project)
+        assert reader.detail(runtime, edition_id="cup")["edition_evidence"].keys() == {"cup"}
+        reader.detail(runtime, season_index=0)
+        assert [ids for ids in reads if ids] == [("cup",)]
+        write()  # A foreign commit between two reads discards the verified row.
+        during.append(write)  # Another one during the read refuses its answer.
+        with pytest.raises(G2ConflictError, match="changed"):
+            reader.detail(runtime, edition_id="cup")
+        during[:] = [fail]
+        with pytest.raises(G2IntegrityError):
+            reader.detail(runtime, edition_id="cup")
+        assert not reader.rows
+        during.clear()
+        assert reader.detail(runtime, edition_id="cup")
+        db.execute("INSERT INTO probe VALUES (2)")
+        with pytest.raises(G2ConflictError, match="uncommitted"):
+            reader.detail(runtime, edition_id="cup")
 
 
 @pytest.mark.pr_critical
@@ -175,12 +299,19 @@ def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
         return {"lost": ("found by the full scan", ())}
 
     monkeypatch.setattr(closed_seasons, "_project_tail", tail)
+    held = {}
+    monkeypatch.setattr(closed_seasons, "_window_rows",
+                        lambda _, ids: {eid: row for eid, row in held.items() if eid in ids})
     # Only the slot that names the Edition is decoded; a similar name does not match.
     assert closed_seasons._project(runtime, {"cup": "x"}, events) == {"cup": ("cup", ())}
     assert scanned.pop() == ("w1", "a") and not full
     # A whole segment needs no selection inside it.
     assert list(closed_seasons._project(runtime, {"cup-b": "y", "cup": "x"}, events)) == ["cup-b", "cup"]
     assert scanned.pop() == ("w1", "a", "b") and not full
+    # Evidence held in the active window needs no archived event at all.
+    held["lost"] = ("window", ())
+    assert closed_seasons._project(runtime, {"lost": "z"}, events) == held and not scanned and not full
+    held.clear()
     # Without a key, or without a week boundary, the complete closed prefix decides.
     assert closed_seasons._project(runtime, {"lost": "z"}, events)["lost"][0].startswith("found")
     assert full.pop() == (("z",), events) and not scanned
@@ -195,7 +326,8 @@ def test_catalogue_follows_only_the_authenticated_directory(monkeypatch):
     from beta_engine.experiment_gen2 import edition_inspection as history
 
     def row(eid, season):
-        return '{"edition":{"edition_id":"%s","name":"%s","week":{"season_index":%d,"week":3}}}' % (eid, eid, season)
+        week = {"season_index": season, "week": 3}
+        return json.dumps({"edition": {"edition_id": eid, "name": eid, "week": week}})
 
     texts = {"d1": row("one", 0), "d2": row("two", 1), "d3": row("one", 1)}
     monkeypatch.setattr(closed_seasons, "_read", lambda _, digest: texts[digest])

@@ -89,6 +89,9 @@ function TourInspection({view, profile, cs, names}: {
         {match.player_a_id ? who(match.player_a_id) : '—'} : {match.player_b_id ? who(match.player_b_id) : '—'}
       </li>)}</ul>
     </SectionCard>}
+    {readDeferredSeasons(view).some(season => season.editions.some(row => row.edition_id === profile.edition_id))
+      && <p role="note">{cs ? 'Vybraný turnaj patří do starší sezóny. Jeho zápasy otevřete níže v části Starší sezóny.'
+        : 'The selected tournament belongs to an older season. Open its matches below under Older seasons.'}</p>}
     {evidence?.matches.length > 0 && <SectionCard title={cs ? 'Odehrané zápasy' : 'Played matches'}>
       <p>{cs ? 'Odehrané zápasy' : 'Played matches'}: {evidence.matches.length}</p>
       <table>

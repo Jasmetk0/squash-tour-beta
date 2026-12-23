@@ -44,3 +44,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 13:33–13:37 CET (přibl., elapsed): §16, 130 nových ID, T16-1a/b a T16-2 úzké Python sondy na B/C. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošné CI.
 
 - 13:40–13:43 CET (přibl., elapsed): §17.1–17.6.2, 163 ID, T17-1 izolovaný planner B/C. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošné CI. Odezva účtu přibl. 13:43 CET Pro 100 týdenní 58 %, 0 kreditů; od 13:16 zaokrouhlený ukazatel beze změny, nelze z toho zjistit individuální spotřebu Dota.
+
+- 13:45–13:48 CET (přibl., elapsed): druhý výřez §17.7–17.9, 152 nových ID (celkem 315); T17-2 readiness counterfactual a T17-3 constraint model B/C. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošné CI.

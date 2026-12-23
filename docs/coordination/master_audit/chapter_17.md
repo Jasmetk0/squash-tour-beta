@@ -1,4 +1,4 @@
-# §17 · Simulační model a rozsahy (první dílčí dávka)
+# §17 · Simulační model a rozsahy (dvě dílčí dávky)
 
 [Osnova](chapter_index.md) · [Metodika](README.md) · [§16](chapter_16.md) · [§15](chapter_15.md) · [Pre-alpha](prealpha_playability.md)
 
@@ -209,4 +209,210 @@ NF review flag `manual_save_required_after_each_sporting_child=True` a `season_t
 | MA-17-0162 | 3465 | Podporovaná AI situace kopie do odpovídajícího Labu vyžadována v81 | NOT YET AUDITED | NOT YET AUDITED | LAB IV | Ø |
 | MA-17-0163 | 3465 | AI pořadí a rozhodnutí jen oprávněné tehdejší informace | PARTIAL | PARTIAL | §15 IV | Ø |
 
-Dílčí vzorek 163 ID, 151 účinných, 103 B / 103 C posouzených. M3333 Step Back/Forward, M3327 absence per-shot a M3388 Viewer playback již §16 M3247/3264. Další volné ID MA-17-0164. Pokračovat §17.7–17.8 a zbytek (M3467–3631), poté ranking §18.
+## Druhá dílčí dávka §17.7–17.9 · sportovní model a rekonstrukce
+
+- ME · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/match_engine.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/match_engine.py); `_base_strength` sedm obecných agregátů, form/sharpness/fatigue/health/travel modifiers. `_game_probability` logistic strength delta, stamina penalties, close-endgame clutch/mental, consistency. `_opening_control_state`, `_next_control_state`, `_segment_closure_probability`, `_terminal_control_probability`, `_simulate_hidden_control_rally`, `_control_terminal_detail`. Pět control states, vrstvené opening/segments/closure, skutečný shot/time/load a společný průběh. Toto je víc než OVR hod, ale ne ještě kontextová Primary/Supporting/Constraint směs 57 atributů. §11 dříve prokázal ztrátu rozlišení dovedností v projekci a slabé provázání carried stamina. Obecný `travel_modifier` má váhu 0.1 v _base_strength; zda byl na konkrétní path již materializován ve fatigue/health a přičten znovu nedoloženo. Neoznačovat za jistý double count bez konkrétního vstupu.
+- GP · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/gameplans.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/gameplans.py), ME `_prepare_rally_gameplans/_review_player_gameplan/_select_rally_effort`, oddělené plans/effects, kontext situace, změny herních strategií. Omezený modelovaný opposing estimate a skutečné execution, výstup nikoli automatická výhra. Nevydávat existence typed gameplan za plnou mentální individualitu nebo všechny M3512 atributové role.
+- CP · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/control.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/control.py). `RallyCalibrationProfile.v1`, jediný Literal `elite_men/pre_alpha_control_v1`, frozen per-model numeric fields, 24 hard cap, opening probability, closure profile, CDF 1–5 shots per segment a pace-derived duration ranges. Generic authoritative services konstruují `RallyCalibrationProfile()` do MatchInputSnapshot; nativní whole-match runner implicitní current defaults, viz §16 NAT. Verzovaný typ je pozitivní, nikoli plná Run-level policy registry pro simulation detail nebo historické cohort policy. Nikde audit nepovoluje odstraňovat D07 logs.
+- CT/ST/TL/RR · §16 stejné klíče, navazujeme bez opakovaného přiřazení ID přesným shodným povinnostem. `RallyControlTrace` workload, segment tempo a closure evidence. Timeline objective delay uses max; actual stamina recovery přes transitions. [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/rally_rules.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/rally_rules.py) typed facts a deterministický `RallyRulesResolver`, same initial/final call. `_resolve_rally_situation` vytváří interference/BallHit/external facts z control pressure, pohybu, seed a situačních údajů. Běžný terminal mechanismus může být přidělen na základě provisional winner; není samostatně modelovaná sportovní trajektorie/úloha. Resolve z facts je deterministický, ale nejde o úplný model všech typů fyzické příčiny. Interference flags existují, ne všechny mají doloženou automatickou generaci (např. excessive swing), ball-hit deliberate interception model ví, generátor zatím některé bere default. Health/Conduct/Procedural stops unsupported podle snapshotu (viz §16). Nepřebíráme nové verze reálných sportovních pravidel bez schválení.
+- SV · ME `_opening_control_state` serve_execution z technique consistency mental, return_execution z technique movement consistency; jejich rozdíl, base edge, gameplan a RNG→opening control. Serve effects v opening, žádný persistent serve modifier v `_next_control_state`. Zvláštní `safe/normal/aggressive` serve choice v typed inputs/rally setup, gameplans ani opening engine není, nedoloženy sportovní fault/attackable tradeoffs těchto tří voleb. Serve fault je zde stochastický terminální trigger (při opening loser server a cause RNG<0.22), ne explicitní taktické menu s vlastními effects. Frozen set/game context a service box §16.
+- RE · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/timing.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/timing.py), ME `_sample_between_rally_interval/_sample_restart_intent/_player_ready_seconds`. Profile per player má separate serve/return tendency, default oba NATURAL, optional manuální override; žádná automatická derivace z roster individuality v audited constructors. Restart intent weights z tendency, aggregate previous rally load (elapsed>=16s nebo shots>=24) a close endgame; ne skutečný stav obou hráčů, individuální workload/Health/mental state, pattern/expectation/penalty. Readiness je range podle role + aggregate load capped 3s + intent adjustment, max 22s. Official/court readiness jsou vždy uniform sampled 5.5–9.5 a 4–8.5 i bez konkrétní překážky. Max není součet; ObjectiveDelay uses max skutečné interruption, readiness. TL conduct literal NONE a explicit unsupported medical breaks, conduct escalation, restart rhythm effects aj. T17-2 nový counterfactual. Výsledný time fit neprokazuje plnou kauzalitu.
+- BENCH · [B test_rally_control](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/tests/domain/test_rally_control.py#L220-L245) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/tests/domain/test_rally_control.py#L220-L245): syntetický test 1200 control rallies obsahuje median 11–13, P75 19–23, local_share≥0.93, reversal≤0.005. Pouze statická evidence testu, ne nový běh ani profesionální reprezentativní vzorek. Kalibrační provenance podle Master M3524/26/3574 ponechána beze změny. Už schválené Master benchmarky se v tomto auditu nekalibrují znovu. Data o moderním elite vs historické hranici nejsou povinnou distribucí.
+- RCN · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/authoritative_run_simulation_driver.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/authoritative_run_simulation_driver.py), `MatchReconstructionConstraints`, `_build_match_reconstruction_preview`, `preview_match_reconstruction/commit_match_reconstruction`. Generic typed catalog winner/score/per-game only; adjustable count 1–20, default10 (konkrétní praktický range, přezkoumat později), deterministic seed attempts max min(400,max(40,count*20)); každý attempt staged nested transaction rollback, preview rollback celé session. Filters odmítají retired a nevyhovující score; hash včetně frozen slot, seed, attempt and result. Commit re-derives entire preview, ověří selected candidate fingerprint/stale guard, vykoná právě zvolený seed, ověří exact result, zapisuje audit evidence a posun. Actual native Run path nedoložena; API generické authoritative routes a [Admin UI C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/AuthoritativeSimulationPanel.tsx#L3132-L3290), vstupy winner/match score/game scores, společný kandidátní přehled a výběr. Detailní sort/retention/progress smooth UI/timing no-effects acceptance neověřeny; not found není nemožnost. T17-3 prevalidation neřeší tvrdé kontradikce a catalog chybí length/form.
+- UI · Funkční důkaz UI stále oddělený od typed API.
+
+### T17-2 · readiness counterfactual (nová úzká sonda)
+
+Python 3.12 izolované kopie, B/C `timing.py` shodný blob `95b9a0acae375228bd61b2d1087f70acf4c49377`; MatchEngine bloby jako v §16. Vytvořen skutečný krátký zápas BO1 do 2 o 1, match_id=audit-readiness, dva hráči A/B base85, seed1617. První rally měla 23.712s/25 odhadovaných shots. Default timing snapshot pro A/B poskytne NATURAL v obou rolích obou hráčů. Fixována přesná první rally, role/profile, rng seed20000 a formát pro izolování přímých kauzálních vstupů. `_sample_between_rally_interval` jednou s původním contextem, podruhé A base35/retrieving/fatigue a health modifier −0.35, B base90. Nejde o celé opakované zápasy ani tvrzení, že se při změně hráče nemůže změnit předchozí rally či celkový čas.
+
+| B/C, shodné výsledky | elapsed | server_ready | receiver_ready | official | court | intents |
+|---|---:|---:|---:|---:|---:|---|
+| původní zdravý kontext |14.813|14.813|14.655|8.560|7.463|DELAY / NATURAL|
+| výrazně odlišné attributes, styl, fatigue a health |14.813|14.813|14.655|8.560|7.463|DELAY / NATURAL|
+
+Max a deterministic structure jsou správně; konkrétní ready výpočet ignoruje uvedené přímé kontextové změny. Official/court bez externího incidentu nejsou nulové; jsou vždy losované role-independent složky. To je implementované chování, nikoli nový požadavek na kalibrační čísla.
+
+### T17-3 · constraints prevalidation (nová úzká sonda)
+
+Stejné oba piny, volán `MatchReconstructionConstraints.model_validate` s Python tuple tam, kde schema striktně vyžaduje tuple. Žádné generování kandidátů ani DB write – staticky kontrolován navazující builder, který validuje winner membership a dosažitelný **match score** (needed sets), ale nekontroluje vzájemnou shodu winner a game scores ani legálnost každého game před attempt loop.
+
+| Vstup | B | C |
+|---|---|---|
+| exact_game_scores=(0:0,) | přijato | přijato |
+| winner=A, player_a_sets_won=0, player_b_sets_won=3 | přijato | přijato |
+| winner=A, duration_seconds_min=1000 | extra_forbidden | extra_forbidden |
+
+0:0 game není normální dokončený game, A nemůže vyhrát match s 0:3. Kandidátní matcher bezpečně nepřijme nesplněná fakta, proto nejde o důkaz neplatného sportovního commitu. Pro platný BO5 A/B s konfliktními constraints builder bez dalších guardů vstoupí do omezeného hledání 40–400 attemptů a vrátí nedostatek, typická chyba bude zbytečně drahá a vysvětlená jako search failure, nikoli společná prevalidation. Duration constraint jako minimální příklad M3592 chybí v katalogu. Závazné oddělení formy tak také chybí.
+
+## FIND-17-003 · P1 · Chybí autoritativně odvozená readiness a tempo model
+
+T17-2 prokazuje stejný interval při fixování předchozí rally a výrazné změně přímých stavů, RE potvrzuje absenci individuální workload/health/mental/fatigue v readiness, default restart profiles neutral, chybí rhythm disruption a time-wasting resolver. Oba piny přesto mají skutečné max readiness, skutečné recovery v timeline a různé intents. Dopad: unavený či zraněný hráč nemusí dostat odpovídající změnu doby přípravy z vlastního stavu; preference se ve standardním runneru nativně nemusí rozlišit. Nejde o důkaz špatného celkového match time nebo že fatigue nemá žádný jiný sportovní vliv. Doplňovat až s verzovaným causal profile a prokázaným příspěvkem jednotlivých vstupů, kalibrační hodnoty neměnit v auditní větvi.
+
+## FIND-17-004 · P1 · Kontextově různá rally práce není plná mapa 57 skills ani Serve Intent
+
+ME a §11 dřívější prokázaná kolize projekce, SV chybějící safe/normal/aggressive. Existuje skutečný dynamický control model, midpoint transitions, timing a workload, ale sportovní task většinou vychází ze sedmi agregátů + omezené kontextové korekce. Není prokázáno kontextové rozlišení Primary/Supporting/Constraint pro všech 57; schválená variabilita podání není jen kalibrační fault rate. Nativní default calibration je pouze elite_men profile, není dokazováno přenesení cohort profile do různých soutěží. Nepřidávat umělé OVR nebo ranking bonusy; lepší je ověřit konkrétní rozdíly v uvedených kontextech. Nevyžadovat extrémní detail mimo PA.
+
+## FIND-17-005 · P1 · Rekonstrukce umí výběr a exact commit, ale chybí společná constraint prevalidation a povinné vrstvy formy
+
+T17-3 ukazuje validní typed model s nesmyslnými kombinacemi; RCN navazující kod není plný společný validator před náročným search. Navíc explicitní duration/range a pre-match form vs performance constraints nejsou v minimálním katalogu. Samotný warning při nenalezení je správný a nevytváří nevalidní forced výsledek; nepočítat ho za fail-closed před search. M3606 forcing odložený, proto jej nenavrhovat jako opravu. Kritérium: syntaktická i společná sportovní kontrola score vs winner vs format a min/max, no trials při nemožné kombinaci, read-only valid preview, pouze explicitní výběr a stejné consequences/replay na nativním Runu.
+
+**PROPOSAL-17-003 · vlastní doporučení:** nejdřív zafixovat sportovní invarianty a přidat lehké kontrafaktuální testy po jedné vstupní dimenzi (serve/return, primary skill, readiness, Health), teprve potom měřit větší reprezentativní cohort kalibraci. Zachovat aktuální sportovní výsledky jako referenční historii. Pro rekonstrukci oddělit hard prevalidation, bounded candidate search a pozdější probability model; neprovádět plnou lineární 400pokusovou search pro nemožný tvar zadání, ani nevydávat null search za p=0. Architektonický názor, ne nové rozhodnutí.
+
+## Inventura (druhá dílčí dávka §17.7–17.9)
+
+| ID | M | Pravidlo | B | C | Důkaz | PR |
+|---|---|---|---|---|---|---|
+| MA-17-0164 | 3469 | První funkční verze smí být jednodušší; další detail dlouhodobý cíl | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0165 | 3471 | Každý Run verzovaný simulation detail profil | NOT YET AUDITED | NOT YET AUDITED | CP | Ø |
+| MA-17-0166 | 3471 | Úroveň určuje skutečně používané modely/výpočty | NOT YET AUDITED | NOT YET AUDITED | CP | Ø |
+| MA-17-0167 | 3471 | Použitý profil a verze zachovány pro historii | PARTIAL | PARTIAL | CP §16 IN | Ø |
+| MA-17-0168 | 3473 | Směr zjednodušení bulk a odložení nepotřebné analytiky | PARTIAL | PARTIAL | §17 NF §13 | Ø |
+| MA-17-0169 | 3475 | Přesné profily, hierarchie, cache a scope override otevřeny | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0170 | 3479 | Výsledek z reálných vstupů obou hráčů, ne OVR/ranking comparison | IMPLEMENTED | IMPLEMENTED | ME | Ø |
+| MA-17-0171 | 3481 | Jednotlivé atributy skutečně použity dle kontextu, ne pouze OVR | PARTIAL | PARTIAL | ME §11 | Ø |
+| MA-17-0172 | 3481 | Forma, únava, zdraví, styl, gameplan, matchup, adaptace a náhoda | PARTIAL | PARTIAL | ME GP | Ø |
+| MA-17-0173 | 3483 | AI volba omezeným odhadem, fyzické provedení samostatná vrstva | PARTIAL | PARTIAL | GP ME | Ø |
+| MA-17-0174 | 3483 | Správná taktická volba negarantuje realizaci, chybný odhad mění taktiku | PARTIAL | PARTIAL | GP | Ø |
+| MA-17-0175 | 3489–3491 | Rally Setup server/box, volba podání/return a počáteční stav | PARTIAL | PARTIAL | ME SV | Ø |
+| MA-17-0176 | 3492 | Control/Pressure Development skryté kontroly, tlak/effort/workload | IMPLEMENTED | IMPLEMENTED | ME | Ø |
+| MA-17-0177 | 3493 | Terminal Incident jako fyzický event ukončení/přerušení | PARTIAL | PARTIAL | ME RR | Ø |
+| MA-17-0178 | 3494 | Official Resolution a consequences samostatně | PARTIAL | PARTIAL | RR §16 | Ø |
+| MA-17-0179 | 3496 | Pět stavů strong/slight A, neutral, slight/strong B | IMPLEMENTED | IMPLEMENTED | ME CP | Ø |
+| MA-17-0180 | 3496 | Více transitions dle skills/style/gameplan/stav/effort/RNG | PARTIAL | PARTIAL | ME | Ø |
+| MA-17-0181 | 3498 | Lokální setrvačnost, obvykle stay nebo posun o 1 | IMPLEMENTED | IMPLEMENTED | ME CP | Ø |
+| MA-17-0182 | 3498 | Dva a více kroků významný zlom, přímá reversal vzácně | PARTIAL | PARTIAL | ME CP | Ø |
+| MA-17-0183 | 3498 | Relevantní attributes/style/gameplan/fatigue/physical/mental mění získání a udržení | PARTIAL | PARTIAL | ME | Ø |
+| MA-17-0184 | 3498 | Není vynuceno střídání hráčů, malá náhoda | IMPLEMENTED | IMPLEMENTED | ME | Ø |
+| MA-17-0185 | 3498 | Přesná transition matrix kalibrace otevřená | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0186 | 3500 | Opening ukončení 0 segmentů, 1–2 odhadované shots | IMPLEMENTED | IMPLEMENTED | ME CT | Ø |
+| MA-17-0187 | 3500 | Převážně 1–10 control segments (pracovní acceptance) | PARTIAL | PARTIAL | CP | Ø |
+| MA-17-0188 | 3500 | Closure pressure roste po 10 a 24 tvrdý strop | IMPLEMENTED | IMPLEMENTED | ME CP | Ø |
+| MA-17-0189 | 3500 | Na stropu kontextový terminal, ne mechanický 50:50 | IMPLEMENTED | IMPLEMENTED | ME | Ø |
+| MA-17-0190 | 3500 | Segment sportovní fáze, nikoli jeden shot | IMPLEMENTED | IMPLEMENTED | ME CT | Ø |
+| MA-17-0191 | 3504 | Setup skóre, server, box, efektivní pravidla | IMPLEMENTED | IMPLEMENTED | ME §16 | Ø |
+| MA-17-0192 | 3505 | Setup čas/recovery předchozí rally | PARTIAL | PARTIAL | RE §16 | Ø |
+| MA-17-0193 | 3506 | Setup relevantní jednotlivé attributes, Form a Match Sharpness | PARTIAL | PARTIAL | ME §11 | Ø |
+| MA-17-0194 | 3507 | Setup Fatigue, aktivní Health omezení | PARTIAL | PARTIAL | ME §11 | Ø |
+| MA-17-0195 | 3507 | Setup tři physical a dva mental bary | PARTIAL | PARTIAL | ME §11 | Ø |
+| MA-17-0196 | 3508 | Setup style/matchup/gameplan/effort/serve-return volba | PARTIAL | PARTIAL | GP SV | Ø |
+| MA-17-0197 | 3509 | Tlak aktuálního gamu/zápasu | PARTIAL | PARTIAL | ME | Ø |
+| MA-17-0198 | 3510 | Model identity/verze RNG potřebná pro přesný replay | PARTIAL | PARTIAL | §16 IN NAT | Ø |
+| MA-17-0199 | 3512 | Každý abstraktní kontext vlastní vážené individuální Primary attributes | PARTIAL | PARTIAL | ME §11 | Ø |
+| MA-17-0200 | 3512 | Supporting attributes stabilita/kvalita | PARTIAL | PARTIAL | ME §11 | Ø |
+| MA-17-0201 | 3512 | Constraint attributes omezí provedení při zjevné slabině | NOT YET AUDITED | NOT YET AUDITED | ME §11 | Ø |
+| MA-17-0202 | 3512 | Různé sportovní úlohy aktivují různé kombinace skills | PARTIAL | PARTIAL | ME §11 | Ø |
+| MA-17-0203 | 3512 | Fyzický/mentální stav až na provedení relevantní aktivity | PARTIAL | PARTIAL | ME | Ø |
+| MA-17-0204 | 3512 | Kauzální vstup/následek nikdy dvakrát v témž výpočtu | NOT YET AUDITED | NOT YET AUDITED | ME §11 | Ø |
+| MA-17-0205 | 3514 | OVR/rank bez opakovaného přímého bonusu | IMPLEMENTED | IMPLEMENTED | ME | Ø |
+| MA-17-0206 | 3514 | Travel Load/Financial Level bez opakovaného přímého bonusu | PARTIAL | PARTIAL | ME §11 §19 | Ø |
+| MA-17-0207 | 3514 | Financial delší přestávka pouze recovery dle §19.2 | NOT YET AUDITED | NOT YET AUDITED | §19 | Ø |
+| MA-17-0208 | 3516 | Control/pressure interní, není OVR/Surprise Score nebo default public stat | PARTIAL | PARTIAL | ME §2 | Ø |
+| MA-17-0209 | 3518 | V každém segmentu jednotlivý vývoj a load pro oba hráče | IMPLEMENTED | IMPLEMENTED | ME CT | Ø |
+| MA-17-0210 | 3520 | Stejný shot count může různý čas/workload dle kontextu | IMPLEMENTED | IMPLEMENTED | ME CT | Ø |
+| MA-17-0211 | 3520 | 2–5 shots per segment pouze aproximace, ne invariant | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0212 | 3522 | Verzovaný RallyCalibrationProfile pro soutěž/cohort a model | PARTIAL | PARTIAL | CP | Ø |
+| MA-17-0213 | 3522 | Profil opening-end, shot/pace dist, closure a tail | IMPLEMENTED | IMPLEMENTED | CP | Ø |
+| MA-17-0214 | 3522 | Profil medián/percentile/korelace, ne nezávislé post-hoc hodnoty | PARTIAL | PARTIAL | CP CT | Ø |
+| MA-17-0215 | 3522 | Kontext skills/style/retrieval/gameplan/matchup/score/fatigue posouvá model | PARTIAL | PARTIAL | ME CP | Ø |
+| MA-17-0216 | 3524 | Pracovní mužský elite median 11–13 a P75 19–23 | PARTIAL | PARTIAL | CP BENCH | Ø |
+| MA-17-0217 | 3524 | Ne univerzální cíl každého hráče nebo zápasu | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0218 | 3526 | 2016 benchmark jen historická kontrola, moderní P95 neuzamčeno | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0219 | 3526 | Extrémy nad 100 shots velmi vzácně možné | PARTIAL | PARTIAL | CP | Ø |
+| MA-17-0220 | 3526 | Nový kalibrační profil/version nemění starou rally | PARTIAL | PARTIAL | CP §16 IN | Ø |
+| MA-17-0221 | 3530 | Setup server a service box uložen | IMPLEMENTED | IMPLEMENTED | SV | Ø |
+| MA-17-0222 | 3530 | AI volí safe/normal/aggressive podání | NOT IMPLEMENTED | NOT IMPLEMENTED | SV | Ø |
+| MA-17-0223 | 3530 | Safe sníží fault a tlak, aggressive zvyšuje obojí, normal mezi | NOT IMPLEMENTED | NOT IMPLEMENTED | SV | Ø |
+| MA-17-0224 | 3530 | Přesné probabilities podání otevřené | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0225 | 3532 | Bez obecného server bonusu, serve×return opening state | IMPLEMENTED | IMPLEMENTED | SV | Ø |
+| MA-17-0226 | 3532 | Běžný opening nejvýše slight, strong/direct konec vzácné | PARTIAL | PARTIAL | SV CP | Ø |
+| MA-17-0227 | 3532 | Serve modifier jen opening, získaná kontrola smí přetrvat | IMPLEMENTED | IMPLEMENTED | SV | Ø |
+| MA-17-0228 | 3532 | Silnější efekt podání proti slabému returnu | PARTIAL | PARTIAL | SV | Ø |
+| MA-17-0229 | 3538 | Terminal actor/subtype, situační fakta a dostupné terminal shot metadata | PARTIAL | PARTIAL | RR | Ø |
+| MA-17-0230 | 3538 | Rules 2025 V1.2.2 a verzovaný resolver / historická provenance | PARTIAL | PARTIAL | RR §16 | Ø |
+| MA-17-0231 | 3540 | Interference podle tlaku, pohybu, clearing; rozhodčí správný | PARTIAL | PARTIAL | RR | Ø |
+| MA-17-0232 | 3542 | No Let pro no interference/unplayable/self-created path | IMPLEMENTED | IMPLEMENTED | RR | Ø |
+| MA-17-0233 | 3543 | Yes Let pro skutečnou interference, good return, přiměřený clearing | IMPLEMENTED | IMPLEMENTED | RR | Ø |
+| MA-17-0234 | 3544 | Stroke pro nedostatečný clearing, blocked swing, winning return prevented | IMPLEMENTED | IMPLEMENTED | RR | Ø |
+| MA-17-0235 | 3546 | Facts view/direct access/reasonable swing/front wall | IMPLEMENTED | IMPLEMENTED | RR | Ø |
+| MA-17-0236 | 3546 | Facts good/winning return, clearing/striker effort/path | IMPLEMENTED | IMPLEMENTED | RR | Ø |
+| MA-17-0237 | 3546 | Facts minimal, played-through, excessive swing, turning, further attempt | PARTIAL | PARTIAL | RR | Ø |
+| MA-17-0238 | 3548 | Pravdivá nezávislá situační fakta nejprve, deterministický call | PARTIAL | PARTIAL | RR | Ø |
+| MA-17-0239 | 3548 | Initial a final call stejný, oddělené fieldy, bez náhodné chyby | IMPLEMENTED | IMPLEMENTED | RR | Ø |
+| MA-17-0240 | 3548 | Budoucí review nemění ground truth | NOT YET AUDITED | NOT YET AUDITED | RR | Ø |
+| MA-17-0241 | 3550 | BallHit: striker/non-striker, inbound/outbound, good/winning, direct/via wall | IMPLEMENTED | IMPLEMENTED | RR | Ø |
+| MA-17-0242 | 3550 | BallHit: first/further attempt, turning, deliberate interception | PARTIAL | PARTIAL | RR | Ø |
+| MA-17-0243 | 3552 | Po dokončené rally external incident neruší bod | NOT YET AUDITED | NOT YET AUDITED | RR | Ø |
+| MA-17-0244 | 3552 | Player-caused incident podle jeho vlastních pravidel, ne external | PARTIAL | PARTIAL | RR | Ø |
+| MA-17-0245 | 3554 | Časová hranice short interruption→Suspended otevřená | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0246 | 3560 | Server/receiver readiness z individuální workload, health, physical/mental state, role | PARTIAL | PARTIAL | RE T17-2 | Ø |
+| MA-17-0247 | 3560 | Official/court readiness pouze skutečné objektivní/procedural překážky | INCORRECT | INCORRECT | RE T17-2 | Ø |
+| MA-17-0248 | 3560 | Stejný max elapsed interval pro oba individuálně účinné recovery jednou | PARTIAL | PARTIAL | RE ST | Ø |
+| MA-17-0249 | 3562 | Odvozený stabilní individuální Between-Rally Restart Profile | PARTIAL | PARTIAL | RE T17-2 | Ø |
+| MA-17-0250 | 3562 | Zvlášť serve a return tendency | IMPLEMENTED | IMPLEMENTED | RE | Ø |
+| MA-17-0251 | 3562 | Odvození individuality/mental/tactical/style/variation seed, není 58. atribut | PARTIAL | PARTIAL | RE | Ø |
+| MA-17-0252 | 3562 | Restart preference jiná osa než vnitřní Tempo | PARTIAL | PARTIAL | RE | Ø |
+| MA-17-0253 | 3564 | AI před další rally role-specific accelerate/natural/delay | IMPLEMENTED | IMPLEMENTED | RE | Ø |
+| MA-17-0254 | 3564 | Taktika zrychlit recovery limit/momentum, zpomalit own reset/momentum disruption | PARTIAL | PARTIAL | RE | Ø |
+| MA-17-0255 | 3564 | Rozhodnutí z nedokonalého odhadu únavy obou, preferencí, minulosti a skóre | PARTIAL | PARTIAL | RE T17-2 | Ø |
+| MA-17-0256 | 3564 | Gameplan, mental state, vzorec, prompts/penalties zohledněny | PARTIAL | PARTIAL | RE | Ø |
+| MA-17-0257 | 3564 | Intent může selhat a oba hráči těží ze stejného času individuálně | PARTIAL | PARTIAL | RE | Ø |
+| MA-17-0258 | 3566 | Žádný magický přímý bonus za restart intent | IMPLEMENTED | IMPLEMENTED | RE | Ø |
+| MA-17-0259 | 3566 | Účinek přes recovery/readiness a krátkodobý rhythm disruption | PARTIAL | PARTIAL | RE | Ø |
+| MA-17-0260 | 3566 | Rhythm závisí na expectation/adaptability/Focus/Composure/Self Control a slábne | NOT IMPLEMENTED | NOT IMPLEMENTED | RE | Ø |
+| MA-17-0261 | 3568 | Rozlišit přirozeně delší reset versus time-wasting | NOT IMPLEMENTED | NOT IMPLEMENTED | RE | Ø |
+| MA-17-0262 | 3568 | Verzovaný conduct resolver objektivní evidence a zásahy, ne čtení myšlenek | NOT IMPLEMENTED | NOT IMPLEMENTED | RE | Ø |
+| MA-17-0263 | 3568 | Tempo eskalace none→prompt→Warning→Stroke a mutations | NOT IMPLEMENTED | NOT IMPLEMENTED | RE | Ø |
+| MA-17-0264 | 3570 | Review/court-clean/ball/medical/procedure samostatné časové události | PARTIAL | PARTIAL | TL RE | Ø |
+| MA-17-0265 | 3570 | Po objective delay nepřipočíst novou plnou interval/recovery podruhé | PARTIAL | PARTIAL | TL RE | Ø |
+| MA-17-0266 | 3572 | Pracovní běžná mezera 8–18s, mean kolem13 | PARTIAL | PARTIAL | RE BENCH | Ø |
+| MA-17-0267 | 3572 | Krátká 5–9s, fyzický reset 15–25s, >30s objective/call nikoli hard cap | PARTIAL | PARTIAL | RE | Ø |
+| MA-17-0268 | 3574 | Kalibrační provenance 392 gap sample omezený a directive bez univerzálního cap | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0269 | 3576 | Referee errors/profiles/VAR/higher conduct/geometry odloženy | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0270 | 3578 | Přesné transition matrix, sampling, pravděpodobnosti a conduct prahy otevřeny | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0271 | 3582 | Game break i podporované zdravotní přestávky mezi rally | PARTIAL | PARTIAL | §16 TL ST | Ø |
+| MA-17-0272 | 3582 | Stamina recovery elapsed-based bez resetu | PARTIAL | PARTIAL | ST §11 | Ø |
+| MA-17-0273 | 3586 | Ruční výsledek Match Reconstruction, zdánlivá fakta hard constraints | PARTIAL | PARTIAL | RCN | Ø |
+| MA-17-0274 | 3586 | Více skutečných validních full-match průběhů namísto hrubého dopočtu | PARTIAL | PARTIAL | RCN | Ø |
+| MA-17-0275 | 3588 | Admin nastaví počet kandidátů pro každou rekonstrukci | PARTIAL | PARTIAL | RCN | Ø |
+| MA-17-0276 | 3588 | Všechny splní hard facts, mohou se lišit time/rallies/performance/stamina | PARTIAL | PARTIAL | RCN | Ø |
+| MA-17-0277 | 3590 | Nevybrané kandidáty preview nikdy nemění formu/stamina/health/stats/history | PARTIAL | PARTIAL | RCN | Ø |
+| MA-17-0278 | 3590 | Explicitní výběr jednoho kandidáta commit s právě vlastními následky | PARTIAL | PARTIAL | RCN | Ø |
+| MA-17-0279 | 3592 | Builder přesné hodnoty/ranges/min/max rozsáhlého podporovaného katalogu | PARTIAL | PARTIAL | RCN T17-3 | Ø |
+| MA-17-0280 | 3592 | Vedle score/winner může constraint duration/forma/výkon | NOT IMPLEMENTED | NOT IMPLEMENTED | RCN T17-3 | Ø |
+| MA-17-0281 | 3592 | Úplný katalog proměnných otevřený | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0282 | 3594 | Pre-match Form samostatně zadaná | NOT IMPLEMENTED | NOT IMPLEMENTED | RCN | Ø |
+| MA-17-0283 | 3594 | Match Performance samostatný constraint | NOT IMPLEMENTED | NOT IMPLEMENTED | RCN | Ø |
+| MA-17-0284 | 3594 | Post-match Form odvozená až z vybraného průběhu | PARTIAL | PARTIAL | RCN §11 | Ø |
+| MA-17-0285 | 3596 | Společná prevalidace všech podmínek před hledáním | INCORRECT | INCORRECT | RCN T17-3 | Ø |
+| MA-17-0286 | 3596 | Orange/red vysvětlení cause/impact/fix, hard error blokuje jen operační scope | PARTIAL | PARTIAL | RCN UI | Ø |
+| MA-17-0287 | 3596 | Přesné náročnostní/pravděpodobnostní warning thresholds otevřeny | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0288 | 3598 | Společný kompaktní přehled X kandidátů | PARTIAL | PARTIAL | RCN UI | Ø |
+| MA-17-0289 | 3598 | Read-only detail s rally/timeline/stamina/form/health/decisions | PARTIAL | PARTIAL | RCN UI | Ø |
+| MA-17-0290 | 3598 | Otevření detailu necommitne | PARTIAL | PARTIAL | RCN | Ø |
+| MA-17-0291 | 3600 | Řaditelný seznam, default v pořadí nalezení | PARTIAL | PARTIAL | RCN UI | Ø |
+| MA-17-0292 | 3600 | Další řazení p/alpha/time/performance a katalog otevřené | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0293 | 3602 | Významová editace nepřepisuje existing path, nová explicitní generate constraint | PARTIAL | PARTIAL | RCN UI | Ø |
+| MA-17-0294 | 3602 | Původní preview historie k porovnání do potvrzení | NOT YET AUDITED | NOT YET AUDITED | RCN UI | Ø |
+| MA-17-0295 | 3604 | Po potvrzení jen selected v autoritativní historii | PARTIAL | PARTIAL | RCN | Ø |
+| MA-17-0296 | 3604 | Ostatní preview zahodit, samostatné uložení pouze explicitní | PARTIAL | PARTIAL | RCN | Ø |
+| MA-17-0297 | 3606 | Průběžný progres a warning během hledání | PARTIAL | PARTIAL | RCN | Ø |
+| MA-17-0298 | 3606 | Neforce, hard facts nezměnit; commit validního kandidáta | IMPLEMENTED | IMPLEMENTED | RCN | Ø |
+| MA-17-0299 | 3606 | Nenalezení v omezeném search není důkaz nemožnosti | IMPLEMENTED | IMPLEMENTED | RCN | Ø |
+| MA-17-0300 | 3606 | Forcing/fail-search policy otevřená (v71/v73) | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0301 | 3610 | p přirozená probability/frequency odlišná od delta/alpha | NOT YET AUDITED | NOT YET AUDITED | RCN §22 | Ø |
+| MA-17-0302 | 3611 | delta −1..+1 směr a vzdálenost od typické distribuce | NOT YET AUDITED | NOT YET AUDITED | §22 | Ø |
+| MA-17-0303 | 3612 | alpha 0..1 magnitude, odlišná od p | NOT YET AUDITED | NOT YET AUDITED | §22 | Ø |
+| MA-17-0304 | 3614 | Reference simulation distribution nenutit do Gaussu | NOT YET AUDITED | NOT YET AUDITED | §22 | Ø |
+| MA-17-0305 | 3614 | Normalizace delta/alpha/multidimension/multimodal otevřená | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0306 | 3616 | Pracovní default 10, není pevný produktový count | IMPLEMENTED | IMPLEMENTED | RCN | Ø |
+| MA-17-0307 | 3618 | Pamatuje naposled zvolený candidate count jako user default | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-17-0308 | 3620 | Směr Validate/Calculate Probability/Generate Matching Scenarios oddělené | NOT YET AUDITED | NOT YET AUDITED | RCN §22 | Ø |
+| MA-17-0309 | 3620 | k/N, interval uncertainty, nulový nález ne důkaz nulové probability | PARTIAL | PARTIAL | RCN §22 | Ø |
+| MA-17-0310 | 3620 | Počet simulací/rare event/stat architecture otevřená | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0311 | 3622 | Směr early stop nevratně failnuté constraints a stále v denominatoru | NOT YET AUDITED | NOT YET AUDITED | RCN | Ø |
+| MA-17-0312 | 3622 | Probability/candidate/landscape passes otevřené | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0313 | 3624 | Trvalá session přes zavření není povinná v PA | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0314 | 3626 | Kompaktní karta přesný obsah otevřený | UNDECIDED | UNDECIDED | M | Ø |
+| MA-17-0315 | 3628 | Další katalog, forcing, nearest-distance, probabilities, budgets, preview retention a UI detaily otevřené | UNDECIDED | UNDECIDED | M | Ø |
+
+Dílčí vzorek celkem 315 ID, 282 účinných, 219 B / 219 C posouzených. M3487, M3536/3538, M3552/3556–58, M3520 základní joint load/time a M3570 navazují §16 (M3247–3274 a T/CT/RR), neopakujeme přesně identické položky. Další volné ID MA-17-0316. Pokryty výřezy §17.1–17.9, ne úplná atomární inventura; zbývá rozdělit složené podmínky, doložit U a reálné product paths. Navazuje §18 ranking.

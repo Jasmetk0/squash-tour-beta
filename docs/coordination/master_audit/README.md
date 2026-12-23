@@ -28,7 +28,7 @@
 
 - **§16 rozpracováno:** 130 ID (126 účinných), 113 B / 113 C posouzených. T16-1: RET před první rally, in-memory format alias; T16-2: generic atomický resolver funguje, native KO odmítá BO3 a jiné cíle/win_by. DQ/ABN/Suspended a full live history jsou samostatné mezery. [§16](chapter_16.md).
 
-- **§17 první výřez:** 163 ID (151 účinných), 103 B / 103 C posouzených. T17-1: v4 canonical Edition v parent Full Simulation dostává chybně Play místo Next Slot; pouze izolovaný dispatch, downstream static. Product full sim vyžaduje ruční Save/confirmation po sporting children. [§17](chapter_17.md).
+- **§17 dva výřezy:** 315 ID (282 účinných), 219 B / 219 C posouzených. T17-1: v4 canonical Edition v parent Full Simulation dostává chybně Play místo Next Slot (izolovaný dispatch); product full sim vyžaduje ruční Save/confirmation. T17-2: readiness ignoruje vybrané přímé health/fatigue/attribute vstupy; T17-3: společná constraint prevalidation a duration/form constraints chybí. Kontrolní rally mechanismus doložen, plné context skill role/serve intents nikoli. [§17](chapter_17.md).
 
 ## Jak přidat kapitolu
 

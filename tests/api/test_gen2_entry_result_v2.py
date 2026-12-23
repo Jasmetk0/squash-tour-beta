@@ -1,6 +1,6 @@
 """An opt-in v2 Entry result career against its v1 twin: HTTP, SQLite, Fork, Restore, Replay."""
 
-from contextlib import closing
+from contextlib import closing as closing_
 import json
 import re
 import subprocess
@@ -10,6 +10,7 @@ import pytest
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
 from beta_engine.experiment_gen2 import native_creation
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.native_entry_portfolio import CONCRETE_AVAILABILITY, reviewed_package
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.experiment_gen2.test_native_finals_reservation import two_finals_document
@@ -88,8 +89,8 @@ def _twins(tmp_path, monkeypatch, clock, **settings):
 
         matches.append(report["sporting_counts"])
         owner = json.loads(db.with_suffix(".meta.json").read_text())
-        with (closing(L5Store(db, run_id=owner["run_id"])) as store,
-              closing(L5Runtime.open(store, owner["run_id"], owner["branch_id"])) as rt):
+        with (closing_(L5Store(db, run_id=owner["run_id"])) as store,
+              closing_(L5Runtime.open(store, owner["run_id"], owner["branch_id"])) as rt):
             assert rt.world.entry_result_format == result_format
             stored.append(_receipts(rt))
             if result_format == V2:  # Complete anchor-free Replay.
@@ -175,6 +176,59 @@ def test_v2_public_lists_stay_complete_after_an_edition_was_drawn(tmp_path):
     assert {row["edition_id"]: row["applications"] for row in view["entry_portfolio"]["edition_lists"]} == {
         edition: [{name: a[name] for name in ("player_id", "origin", "status")}
                   for a in rows if a["status"] != "withdrawn"] for edition, rows in final.items()}
+
+
+def test_v2_public_lists_reject_missing_foreign_or_changed_closed_evidence(tmp_path, monkeypatch):
+    _, career = _create(tmp_path, "evidence", "--experimental-entry-result", V2)
+    with career.serve() as tour:
+        for week in range(1, 9):
+            _week(tour, week, {})
+    bench.configure_benchmark_runtime()  # The runtime modules read the environment on import.
+    from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    genuine = portfolio.receipt
+    # Week ordinals start at 0: A's Draw in W7 reads the last decision, of W5; the first W8 one closes the list.
+    consumed, closing = portfolio.key(4, "decide", 2), portfolio.key(7, "decide", 1)
+    with (closing_(L5Store(career.database, run_id=career.run)) as store,
+          closing_(L5Runtime.open(store, career.run, career.source)) as rt):
+        expected = portfolio.public_inspection(rt)
+        assert {row["edition_id"] for row in expected["edition_lists"] if row["applications"]} == {A, B}
+
+        def reject(command, change, message="Closed Entry lists differ"):
+            def tampered(owner, command_id):
+                row = genuine(owner, command_id)
+                if command_id != command:
+                    return row
+                if change is None:
+                    return None
+                row = row.model_copy(deep=True)
+                change(row.result["entry"]["portfolio_result"])
+                return row
+            monkeypatch.setattr(portfolio, "receipt", tampered)
+            with pytest.raises(G2IntegrityError, match=message):
+                portfolio.public_inspection(rt)
+            monkeypatch.setattr(portfolio, "receipt", genuine)
+
+        def record(**changes):
+            return lambda result: result["closed"][0].update(changes)
+
+        reject(closing, None, "lacks exact Saved history")
+        reject(consumed, None, "lacks exact Saved history")
+        reject(closing, lambda result: result["closed"].clear())
+        reject(closing, record(edition_id="synthetic-portfolio-foreign"))
+        reject(closing, lambda result: result["closed"].append(
+            {**result["closed"][0], "edition_id": "synthetic-portfolio-foreign"}))
+        reject(closing, record(applications=1))
+        reject(closing, record(fingerprint="0" * 64))
+        reject(consumed, lambda result: result["applications"].pop(
+            next(i for i, a in enumerate(result["applications"]) if a["edition_id"] == A)))
+        reject(consumed, lambda result: next(
+            a for a in result["applications"] if a["edition_id"] == A).update(priority=99))
+        reject(consumed, lambda result: result.update(applications=[
+            a for a in result["applications"] if a["edition_id"] != A]))
+        assert portfolio.public_inspection(rt) == expected
 
 
 def test_v2_restore_fork_and_replay_across_a_closed_list(tmp_path):

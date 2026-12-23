@@ -100,9 +100,6 @@ class OccupiedPriorities(FrozenInput):
             previous = last
         return self
 
-    def numbers(self):
-        return {number for first, last in self.ranges for number in range(first, last + 1)}
-
 
 class ClosedEntryList(FrozenInput):
     """One Edition whose complete final list stays in the preceding decision."""
@@ -225,14 +222,34 @@ def read_entry_portfolio_result(text, result_format: EntryResultFormat | None) -
     return model.model_validate_json(text)
 
 
-def _ranges(numbers):
-    ranges = []
-    for number in sorted(numbers):
-        if ranges and number == ranges[-1][1] + 1:
-            ranges[-1][1] = number
+def _merged(ranges):
+    """Canonical disjoint ranges of the union, without listing single numbers."""
+    merged = []
+    for first, last in sorted(ranges):
+        if merged and first <= merged[-1][1] + 1:
+            merged[-1][1] = max(merged[-1][1], last)
         else:
-            ranges.append([number, number])
-    return tuple(tuple(row) for row in ranges)
+            merged.append([first, last])
+    return tuple(tuple(row) for row in merged)
+
+
+class _FreePriorities:
+    """Rising priority numbers that are neither in ``taken`` nor in ``ranges``."""
+
+    def __init__(self, taken, ranges):
+        self.number, self.taken, self.ranges, self.at = 0, taken, ranges, 0
+
+    def next(self):
+        self.number += 1
+        while True:
+            while self.at < len(self.ranges) and self.ranges[self.at][1] < self.number:
+                self.at += 1
+            if self.at < len(self.ranges) and self.ranges[self.at][0] <= self.number:
+                self.number = self.ranges[self.at][1] + 1
+            elif self.number in self.taken:
+                self.number += 1
+            else:
+                return self.number
 
 
 def entry_list_fingerprint(rows):
@@ -254,12 +271,12 @@ def close_entry_lists(applications, occupied, closed_editions):
             continue
         lists.setdefault(row.edition_id, []).append(row)
         if row.status != "withdrawn":
-            numbers.setdefault(row.player_id, set()).add(row.priority)
+            numbers.setdefault(row.player_id, []).append((row.priority, row.priority))
     kept = {row.player_id: row for row in occupied}
     for player, added in numbers.items():
         if player in kept:
-            added |= kept[player].numbers()
-        kept[player] = OccupiedPriorities(player_id=player, ranges=_ranges(added))
+            added.extend(kept[player].ranges)
+        kept[player] = OccupiedPriorities(player_id=player, ranges=_merged(added))
     return tuple(live), tuple(kept[player] for player in sorted(kept)), tuple(
         ClosedEntryList(edition_id=edition, applications=len(rows), fingerprint=entry_list_fingerprint(rows))
         for edition, rows in sorted(lists.items())
@@ -277,7 +294,7 @@ def resolve_entry_portfolio(frozen: FrozenEntryPortfolio, preferences) -> EntryP
     requested = set(scores)
     eligible = set(frozen.eligible)
     v2 = isinstance(frozen, FrozenEntryPortfolioV2)
-    closed_numbers = {row.player_id: row.numbers() for row in frozen.occupied_priorities} if v2 else {}
+    closed_ranges = {row.player_id: row.ranges for row in frozen.occupied_priorities} if v2 else {}
     by_player = {}
     for key in requested | set(existing):
         player, edition = key
@@ -298,16 +315,14 @@ def resolve_entry_portfolio(frozen: FrozenEntryPortfolio, preferences) -> EntryP
         occupied = {row.priority for key, row in rows if row and (
             key[1] not in openings or openings[key[1]].field_frozen or row.status == "confirmed"
             or (row.locked_through is not None and frozen.position <= row.locked_through)
-        )} | closed_numbers.get(player, set())
-        priority = 0
+        )}
+        free = _FreePriorities(occupied, closed_ranges.get(player, ()))
         for key, prior in sorted(rows, key=order):
             opening = openings.get(key[1])
             locked = prior and prior.locked_through is not None and frozen.position <= prior.locked_through
             if locked or not opening or opening.field_frozen or (prior and prior.status == "confirmed"):
                 continue
-            priority += 1
-            while priority in occupied:
-                priority += 1
+            priority = free.next()
             if prior is None:
                 application_id = canonical_hash([frozen.run_id, frozen.branch_id, *key, frozen.position])
                 prior = PortfolioApplication(edition_id=key[1], player_id=player, origin=opening.window,

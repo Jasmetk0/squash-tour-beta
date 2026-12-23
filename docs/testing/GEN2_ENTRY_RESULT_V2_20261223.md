@@ -53,6 +53,11 @@ na kolize s ním ještě upozorňují.
 kterého los vznikl. Později se už nemění. Čtení je přísné oběma směry: kariéra v1
 odmítne výsledek v2 a naopak.
 
+**Kontrola při skládání.** Přehled všech seznamů čte úplný seznam z rozhodnutí před
+losem a porovná ho s počtem a otiskem, které zapsalo pozdější rozhodnutí, jež turnaj
+uzavřelo. Obě místa určuje schválený kalendář, ne údaje v záznamech. Chybějící, cizí,
+přidaný nebo změněný důkaz čtení zastaví. Test to zkouší deseti úpravami.
+
 **Zvažovaná alternativa.** Ukládat jen změněné přihlášky by ušetřilo i opakování
 uvnitř živého okna (4 000 až 13 000 přihlášek). Každé čtení by ale skládalo řetěz
 několika rozhodnutí. Živé okno neroste s délkou kariéry, tak jsem dal přednost
@@ -96,10 +101,24 @@ složit beze zbytku.
 |---|---:|---:|
 | Studené otevření | 156,9 s | 117,8 s |
 | Restore | 231,3 s | 158,7 s |
-| Přehled přihlášek v administraci | 45 s | 26 s |
+| Přehled přihlášek v administraci (před přidáním kontroly otisků) | 45 s | 26 s |
 
 Rozhodnutí v nové sezóně stojí stejně jako v první: 76 s CPU za S1 a 81 s za S2.
 Ve v1 rostlo s každou sezónou.
+
+**Obsazená čísla na 50 sezón** (syntetická zátěž, `tools/measure_entry_priority_scaling.py`:
+40 hráčů, 76 turnajů a 61 týdnů za sezónu, jen rozhodnutí o přihláškách). První verze
+prototypu si rozsahy při každém rozhodnutí rozepsala na jednotlivá čísla. Teď se počítá
+přímo s rozsahy. Výsledek posledního rozhodnutí každé z 50 sezón má v obou verzích stejný otisk.
+
+| CPU za sezónu | S1 | S10 | S25 | S50 |
+|---|---:|---:|---:|---:|
+| Rozepsaná čísla | 1,2 s | 2,5 s | 3,9 s | 5,4 s |
+| Rozsahy | 1,4 s | 1,5 s | 1,5 s | 1,7 s |
+
+V padesáté sezóně je obsazeno 128 628 čísel ve 201 rozsazích (3,8 kB) a paměť procesu
+zůstala na 45 MiB. Populace je tu ale stálá. V kariéře zůstávají i rozsahy hráčů, kteří
+už skončili, takže tato část poroste s počtem hráčů v historii. Paměť tedy není konstantní.
 
 **Odhad pro dlouhé kariéry** (dopočet, neměřeno). Databáze v2 roste asi o 0,7 GB za
 sezónu, tedy lineárně: kolem 7 GB po 10 a 18 GB po 25 sezónách, proti 14 a 63 GB ve v1.
@@ -125,11 +144,46 @@ Balíčků FAX v0.3 se netýkala.
 - **Jiná kariéra.** Formát je součástí identity a některé sportovní náhody používají
   ID kariéry. Dvě kariéry se stejným seedem a různým formátem se proto odehrají jinak,
   stejně jako dvě kariéry s jiným názvem. Párová měření mají identitu připnutou jen v testu.
-- **Přehled v administraci** ukazuje i seznamy odehraných turnajů. V novém formátu je
-  čte z jejich vlastních rozhodnutí, tedy z více menších záznamů.
-  Po dvou sezónách je i tak rychlejší než v1, delší kariéra měřená není. Půl minuty na
-  jedno zobrazení je ale moc v obou formátech.
+- **Přehled v administraci** při každém zobrazení skládá seznamy všech turnajů od začátku
+  kariéry. Roste s délkou kariéry v obou formátech, viz návrh níže.
 - Druhá brzda dlouhých kariér, opakované ověřování minulých Finals při otevření, tím
   není vyřešená.
 - Neověřeno: úplný Replay FAX kariéry v novém formátu (prošel u malých kariér přes dvě
-  sezóny), Windows, více než dvě celé sezóny, převod existující kariéry (záměrně chybí).
+  sezóny), více než dvě celé sezóny, převod existující kariéry (záměrně chybí).
+
+## Návrh: stránkovaný přehled přihlášek v administraci
+
+Zatím jen návrh, API ani obrazovka se nemění.
+
+**Problém.** `public_inspection` je součást každého čtení stavu turnaje. Pokaždé znovu
+přečte rozhodnutí všech uzavřených turnajů, i když správce žádný z nich neprohlíží.
+
+**Co stojí čas** (dvě sezóny ve v2, 90 915 vypsaných přihlášek, stroj zatížený dalším během):
+
+| Čtení | Čas |
+|---|---:|
+| Celý přehled včetně ověření 177 uzavřených seznamů | 32–34 s |
+| Totéž bez přihlášek, jen názvy a výsledky losů | 17,7 s |
+| Jeden uzavřený turnaj, obě rozhodnutí i ověření otisku | 0,3–0,5 s |
+
+Víc než polovinu tedy stojí samotné čtení záznamů všech losů. Stránkovat jen přihlášky by nestačilo.
+
+**Rozdělení čtení.**
+
+| Čtení | Obsah | Co načte |
+|---|---|---|
+| Stav kariéry (dnešní) | Jen turnaje s otevřenými přihláškami nebo čekající na los | Poslední rozhodnutí |
+| `GET …/entry-lists?season=&after=&limit=` | Názvy, týden, počet přihlášek, výsledek losu | Losy a uzavírací rozhodnutí jen té stránky |
+| `GET …/entry-lists/{edition}?after=&limit=` | Přihlášky jednoho turnaje | Dvě rozhodnutí: před losem a uzavírací |
+
+- Stránka turnajů má nejvýš 50 řádků, stránka přihlášek 200. Kurzor je identita turnaje
+  nebo hráče spolu s uloženou revizí. Po novém Save starý kurzor vrátí konflikt, takže
+  se nesmíchají dvě revize.
+- Celý seznam turnaje se vždy ověří proti počtu a otisku, až potom se z něj vyřízne stránka.
+- Místo obou rozhodnutí určí kalendář (`_closed_list_commands`), takže čas nezávisí na délce kariéry.
+- V původním formátu v1 čte detail jedno rozhodnutí před losem. To zůstává velké a otisk nemá,
+  chrání ho podpis uložené revize jako dnes.
+- Kontrola losů všech turnajů, kterou dnes přehled dělá navíc, zůstane při otevření a v auditu.
+
+**Dopad na uživatele.** Seznamy odehraných turnajů by se načetly až po rozkliknutí. To je
+změna API i obrazovky, takže patří do samostatného PR.

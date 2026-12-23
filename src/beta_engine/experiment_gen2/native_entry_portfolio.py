@@ -1,5 +1,6 @@
 """Opt-in native automatic Entry for multiple owned generated Editions."""
 
+from bisect import bisect_left
 from dataclasses import dataclass
 from functools import partial
 from typing import ClassVar, Literal
@@ -30,9 +31,11 @@ from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at,
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
 from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
 from beta_engine.domain.tournaments.entry_portfolio import (
+    ClosedEntryList,
     EntryPortfolioResult,
     EntryPreference,
     close_entry_lists,
+    entry_list_fingerprint,
 )
 from beta_engine.domain.tournaments.entry_template import (
     entry_template_from_event_snapshot,
@@ -641,7 +644,7 @@ def inspect_saved_entries(rt, *, include_applications):
     command = _previous_command(pilot, (week.ordinal, pending))
     last = _entry(rt, pilot, command, portfolio_fingerprint=fingerprint) if command is not None else None
     parsed = entry_evidence.read_result(rt, last) if last else None
-    lists = _applications_by_edition(rt, pilot, last, parsed, fingerprint) if include_applications and parsed else {}
+    lists = _applications_by_edition(rt, pilot, command, last, parsed, fingerprint) if include_applications and parsed else {}
     editions = []
     for spec in pilot.editions:
         signed = receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id))
@@ -660,24 +663,64 @@ def inspect_saved_entries(rt, *, include_applications):
     )
 
 
-def _applications_by_edition(rt, pilot, last, parsed, fingerprint):
+def _applications_by_edition(rt, pilot, last_command, last, parsed, fingerprint):
     """Every Edition's list; a list closed in the v2 result comes from its own decision."""
     lists = {}
     for app in parsed.applications:
         lists.setdefault(app.edition_id, []).append(app)
     if entry_evidence.result_format(rt) is None:
         return lists
-    sources, gone = {}, _closed_editions(pilot, last["week"])
-    for spec in pilot.editions:
-        if spec.edition_id in gone:
-            # The same decision that this Edition's Draw consumed.
-            sources.setdefault(_previous_command(pilot, (spec.draw_week.ordinal, 1)), set()).add(spec.edition_id)
-    for command, closed in sources.items():
-        entry = _entry(rt, pilot, command, portfolio_fingerprint=fingerprint)
-        for app in _carried(rt, entry)[0]:
-            if app.edition_id in closed:
-                lists.setdefault(app.edition_id, []).append(app)
+    consumed, dropped = _closed_list_commands(pilot, last["week"])
+    for week, command in sorted({*consumed, *dropped}):
+        entry = last if command == last_command else _entry(
+            rt, pilot, command, portfolio_fingerprint=fingerprint)
+        # Lists dropped here were read from an earlier decision, so check them first.
+        _check_closed_lists(entry, {name: lists.get(name, ()) for name in dropped.get((week, command), ())})
+        if editions := consumed.get((week, command)):
+            for app in _carried(rt, entry)[0]:
+                if app.edition_id in editions:
+                    lists.setdefault(app.edition_id, []).append(app)
     return lists
+
+
+def _closed_list_commands(pilot, week_ordinal):
+    """``(consumed, dropped)``: ``(week, decision command)`` -> Editions closed by this week.
+
+    ``consumed`` names the decision that the Edition's Draw read. ``dropped``
+    names the first later decision without that list, which records its count
+    and fingerprint. Both follow from the reviewed schedule, never from receipts.
+    """
+    slots = {}
+    for spec in pilot.editions:
+        dates = spec.dates()
+        for week in range(dates["main_open"].ordinal, dates["qualification_close"].ordinal + 1):
+            slots[week] = max(slots.get(week, 0), spec.decision_slots_per_week)
+    weeks = sorted(slots)
+    consumed, dropped = {}, {}
+    gone = _closed_editions(pilot, week_ordinal)
+    for spec in pilot.editions:
+        if spec.edition_id not in gone:
+            continue
+        before = bisect_left(weeks, spec.draw_week.ordinal) - 1
+        if before < 0:
+            raise G2IntegrityError("A drawn Edition has no earlier Entry decision")
+        week = weeks[before]
+        consumed.setdefault((week, key(week, "decide", slots[week])), set()).add(spec.edition_id)
+        first = spec.draw_week.ordinal + 1
+        if spec.availability_policy == CONCRETE_AVAILABILITY:
+            first = max(first, spec.week.ordinal)
+        week = weeks[bisect_left(weeks, first)]
+        dropped.setdefault((week, key(week, "decide", 1)), set()).add(spec.edition_id)
+    return consumed, dropped
+
+
+def _check_closed_lists(entry, expected):
+    """The closing decision must name exactly the lists that its predecessors hold."""
+    recorded = [ClosedEntryList.model_validate(row) for row in entry["portfolio_result"]["closed"]]
+    rebuilt = [ClosedEntryList(edition_id=name, applications=len(rows), fingerprint=entry_list_fingerprint(rows))
+               for name, rows in sorted(expected.items()) if rows]
+    if recorded != rebuilt:
+        raise G2IntegrityError("Closed Entry lists differ from the decision that closed them")
 
 
 def public_inspection(rt):

@@ -10,7 +10,7 @@ from beta_engine.domain.canonical_records import dumped_bytes
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.tournaments.entry_portfolio import (
     EntryOpening, EntryPreference, FrozenEntryPortfolio, FrozenEntryPortfolioV2, OccupiedPriorities,
-    close_entry_lists, entry_list_fingerprint, read_entry_portfolio_result, resolve_entry_portfolio,
+    _FreePriorities, _merged, close_entry_lists, entry_list_fingerprint, read_entry_portfolio_result, resolve_entry_portfolio,
 )
 
 pytestmark = pytest.mark.pr_critical
@@ -100,6 +100,35 @@ def test_dropping_the_occupied_numbers_would_change_only_the_technical_label():
     assert {a.edition_id: a.priority for a in dropped.applications} == {"c": 1, "b": 2}
     without = [a.model_dump(exclude={"priority"}) for a in carried.applications]
     assert without == [a.model_dump(exclude={"priority"}) for a in dropped.applications]
+
+
+def test_range_arithmetic_equals_the_listed_numbers():
+    rng = random.Random(7)
+    for _ in range(300):
+        numbers = {rng.randint(1, 60) for _ in range(rng.randint(0, 45))}
+        taken = {rng.randint(1, 60) for _ in range(rng.randint(0, 10))}
+        single = [(number, number) for number in numbers]
+        rng.shuffle(single)
+        cut = rng.randint(0, len(single))
+        ranges = _merged([*_merged(single[:cut]), *single[cut:]])
+        if ranges:
+            OccupiedPriorities(player_id="p", ranges=ranges)
+        assert {n for first, last in ranges for n in range(first, last + 1)} == numbers
+        free = _FreePriorities(taken, ranges)
+        assert [free.next() for _ in range(30)] == [n for n in range(1, 200) if n not in numbers | taken][:30]
+
+
+def test_a_huge_occupied_range_is_never_listed():
+    """Listing these numbers would need about 10^12 steps, so finishing at all is the proof."""
+    top = 10**12
+    occupied = tuple(OccupiedPriorities(player_id=p, ranges=((1, top), (top + 2, 2 * top))) for p in PLAYERS)
+    openings = tuple(EntryOpening(edition_id=e, window="main", source_fingerprint="0" * 64) for e in "bc")
+    preferences = tuple(EntryPreference(player_id=p, edition_id=e, interested=True, score=s, evidence="1" * 64)
+                        for p in PLAYERS for e, s in (("b", 0.2), ("c", 0.8)))
+    result = resolve_entry_portfolio(_frozen(5, 1, openings, (), (occupied, ())), preferences)
+    assert {a.edition_id: a.priority for a in result.applications} == {"c": top + 1, "b": 2 * top + 1}
+    _, merged, _ = close_entry_lists(result.applications, occupied, {"b", "c"})
+    assert {row.ranges for row in merged} == {((1, 2 * top + 1),)}
 
 
 def test_closed_evidence_is_strict_and_formats_never_mix():

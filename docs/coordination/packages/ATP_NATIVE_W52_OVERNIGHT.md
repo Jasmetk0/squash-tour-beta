@@ -82,3 +82,15 @@ sporting approval, structural screening and actual acceptance distinct.
   across editions, a prior-season compilation case, a comparison against
   the frozen Saved Category and cold inspection of detailed match logs
   on both lineages. Await the exact rerun for those claims.
+
+## W52 recovery and fork probe
+
+[51457730349](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51457730349)
+on 819c4d42 passed 158 domain and 24/25 package checks. The W52 test
+confirmed two first-match losses after BYE, Main/Q awards, the points
+in the published ranking, two restores after a fork, both anchor-free
+audits and all original-lineage match detail checks. The additional
+inspection process incorrectly opened the fork pointer as a new sporting
+owner, hitting the intended "Revision belongs to another sporting Branch"
+guard in runtime_l5.py. Use the original owner and explicit fork pointer
+and assert both identities. No change to the runtime or its checks.

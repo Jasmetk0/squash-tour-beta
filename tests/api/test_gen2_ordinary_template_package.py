@@ -217,7 +217,7 @@ def _inspect(career, pointer, request, view):
     }
     subprocess.run(
         [sys.executable, "-m", "tests.support.ordinary_template_audit",
-         str(career.database), career.run, pointer],
+         str(career.database), career.run, career.source, pointer],
         input=json.dumps(data), text=True, check=True, timeout=120,
     )
 

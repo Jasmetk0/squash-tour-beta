@@ -4,7 +4,7 @@ import json
 import sys
 
 
-def inspect(path, run, pointer, request):
+def inspect(path, run, owner, pointer, request):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
@@ -16,8 +16,10 @@ def inspect(path, run, pointer, request):
 
     with (
         closing(L5Store(path, run_id=run)) as store,
-        closing(L5Runtime.open(store, run, pointer)) as runtime,
+        closing(L5Runtime.open(store, run, owner, pointer=pointer)) as runtime,
     ):
+        # A Fork advances a separate pointer over the same sporting owner.
+        assert (runtime.branch_id, runtime.pointer_id) == (owner, pointer)
         assert runtime.head_id == request["revision"]
         packages = load_saved_run_package_state(runtime.payload, run_id=run, branch_id=runtime.branch_id)
         selection = NativeTemplatePackage.model_validate_json(request["selection"])

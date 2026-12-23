@@ -45,7 +45,7 @@
 | [32 · Procentuální audit stavu specifikace (reconciliation)](chapter_32.md) | 6435–6589 | 7 | 0 | ? | — | — | — | — |
 | [33 · Zásady pro další rozhodování (reconciliation)](chapter_33.md) | 6590–6610 | 1 | 0 | ? | — | — | — | — |
 | [34 · Definice produktu jednou větou (reconciliation)](chapter_34.md) | 6611–6616 | 1 | 0 | ? | — | — | — | — |
-| [35 · Ověřený stav implementace (21 IMP aliasů, díl 1)](chapter_35.md) | 6617–7263 | 44 | 0 | ? | — | — | — | — |
+| [35 · Ověřený stav implementace (21 IMP aliasů, všech 43 podsekcí)](chapter_35.md) | 6617–7263 | 44 | 0 | ? | — | — | — | — |
 | 36 · AI-Assisted Development / Development Operating Model | 7264–7324 | 10 | 0 | ? | — | — | — | — |
 
 \* §4: 368 ID, 344 účinných, 216/216 B/C posouzených v rozpracovaném vzorku. Součty osmi kompletně inventarizovaných kapitol neměníme. Další volné ID MA-04-0369.

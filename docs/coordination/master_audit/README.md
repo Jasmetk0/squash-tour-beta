@@ -74,6 +74,8 @@
 
 **§32–35 díl 1:** [§32](chapter_32.md) přesný odečet 6 143 unikátních MA (5 593 účinných), B 3 730/C 3 812 posouzených v celém **dosud zapsaném** vzorku, V 305/263. Nejde o kompletní Master denominator nebo PA readiness; historická 82 % specifikace není implementace. [§33](chapter_33.md)–[§34](chapter_34.md) governance/vize. [§35](chapter_35.md) 21 historických IMP aliasů a exact Git ancestry ověřena, report #689/690 source commity nedostupné na remote; staré měření není current PASS.
 
+**§35 díl 2:** všech 43 podsekcí evidence tematicky propojeno, historické #1407/1408/1413/1414 exact head browser jobs success, nikoli current V. A80-01 cross-package event identity staticky opraveno na B/C, #1376 a #1521 ancestry, #1783/#1784 později skutečně merged. [§35](chapter_35.md).
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

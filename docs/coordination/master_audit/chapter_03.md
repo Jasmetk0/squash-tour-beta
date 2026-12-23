@@ -2,18 +2,18 @@
 
 [Metodika](README.md) · [Index](chapter_index.md) · [Registr](source_registry.md) · [M 412-L627](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L412-L627) · 23. 12. 2026
 
-**Inventarizováno N = 480, účinné E = 464.** Audit B 390/464, C 390/464. Ověřená shoda B 166/464, C 129/464. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
+**Inventarizováno N = 480, účinné E = 464.** Audit B 464/464, C 464/464. Ověřená shoda B 166/464, C 129/464. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
 
 | Stav | B | C |
 |---|---:|---:|
 | IMPLEMENTED & VERIFIED | 166 | 129 |
-| IMPLEMENTED | 20 | 20 |
-| PARTIAL | 137 | 175 |
+| IMPLEMENTED | 23 | 23 |
+| PARTIAL | 174 | 217 |
 | INCORRECT | 23 | 23 |
-| NOT IMPLEMENTED | 44 | 43 |
+| NOT IMPLEMENTED | 78 | 72 |
 | UNDECIDED | 16 | 16 |
 | SUPERSEDED | 0 | 0 |
-| NOT YET AUDITED | 74 | 74 |
+| NOT YET AUDITED | 0 | 0 |
 
 B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/squash-tour-beta/commit/fa4cd02dc5227768f75b3d12d3501a40ded30a68). C = kandidát [ae7f73098186bfb709db4db2ce9c1b5c27e51ef3](https://github.com/Jasmetk0/squash-tour-beta/commit/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3). M = řádky shodného Masteru. Každá položka platí pro produkt obecně, pokud v oddílu nebo řádku není užší vymezení. Příklady jsou kontrolní případy příslušného pravidla. Otevřené technické volby a provizorní směry jsou UNDECIDED. Přesun schválené funkce na později ji ponechává v E. Ø značí chybějící přímý důkaz nebo nepřiřazený PR. Nehodnocené PR jsou NOT YET AUDITED. Klíče V označují společné testy spuštěné zvlášť na B i C, G pouze C. Pokud je důkaz společný, každý pin stojí na vlastním běhu nebo vlastním čtení zdroje. Jednotlivá selhání nebo rozpory platí pro pojmenovanou cestu.
 
@@ -433,10 +433,10 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-03-0348 | 565 | Bez mezilehlého rozcestníku | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | U S | Ø |
 | MA-03-0349 | 565 | Předvolit současnou Viewer Branch | PARTIAL | PARTIAL | U S | Ø |
 | MA-03-0350 | 566 | Otevřít úplnou správu branchí daného Runu | IMPLEMENTED | IMPLEMENTED | U S | Ø |
-| MA-03-0351 | 566 | Zobrazit mapu větví | NOT YET AUDITED | NOT YET AUDITED | §7 | Ø |
+| MA-03-0351 | 566 | Zobrazit mapu větví | IMPLEMENTED | IMPLEMENTED | R03NAV §7 | Ø |
 | MA-03-0352 | 567 | Vstup do Vieweru z řádku Runu | NOT IMPLEMENTED | NOT IMPLEMENTED | S §2/W2 | Ø |
-| MA-03-0353 | 567 | Otevřít tam vybraný Run | NOT YET AUDITED | NOT YET AUDITED | S | Ø |
-| MA-03-0354 | 567 | Na jeho Viewer Branch | NOT YET AUDITED | NOT YET AUDITED | S | Ø |
+| MA-03-0353 | 567 | Otevřít tam vybraný Run | PARTIAL | PARTIAL | R03NAV | Ø |
+| MA-03-0354 | 567 | Na jeho Viewer Branch | PARTIAL | PARTIAL | R03NAV | Ø |
 | MA-03-0355 | 569 | Přesná grafická podoba nabídky | UNDECIDED | UNDECIDED | M | Ø |
 | MA-03-0356 | 569 | Nevybírat potichu jednu z akcí | PARTIAL | PARTIAL | U S | Ø |
 | MA-03-0357 | 571 | Viewer vždy na Viewer Branch daného Runu | PARTIAL | PARTIAL | U §7/0048–0052 §8/0009–0016 | Ø |
@@ -453,22 +453,22 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-03-0368 | 573 | Mapovat zápas | INCORRECT | INCORRECT | S §2/K,W2,W4 | Ø |
 | MA-03-0369 | 573 | Mapovat zemi | INCORRECT | INCORRECT | S §2/K,W2,W4 | Ø |
 | MA-03-0370 | 573 | Mapovat rankingový pohled | INCORRECT | INCORRECT | S §2/K,W2,W4 | Ø |
-| MA-03-0371 | 575 | Admin → Viewer nesmí automaticky změnit Viewer Branch | NOT YET AUDITED | NOT YET AUDITED | S §2/0187–0192 | Ø |
-| MA-03-0372 | 575 | Z jiné branche použít stávající Viewer Branch | NOT YET AUDITED | NOT YET AUDITED | S §2/0187–0192 | Ø |
-| MA-03-0373 | 575 | Hledat tam stejný objekt | NOT YET AUDITED | NOT YET AUDITED | S §2/0187–0192 | Ø |
-| MA-03-0374 | 575 | Hledat odpovídající čas | NOT YET AUDITED | NOT YET AUDITED | S §2/0187–0192 | Ø |
-| MA-03-0375 | 577 | Chybějící protějšek nahradit nejbližším přehledem | NOT YET AUDITED | NOT YET AUDITED | S §2/K | Ø |
-| MA-03-0376 | 577 | Stejně postupovat pro neveřejný cíl v daném týdnu | NOT YET AUDITED | NOT YET AUDITED | S §2/K | Ø |
-| MA-03-0377 | 577 | Vysvětlit nepřenesený kontext | NOT YET AUDITED | NOT YET AUDITED | S §2/K | Ø |
-| MA-03-0378 | 577 | Hlavní stránku MSA použít až poslední | NOT YET AUDITED | NOT YET AUDITED | S §2/K | Ø |
-| MA-03-0379 | 577 | Hlavní stránku Adminu použít až poslední | NOT YET AUDITED | NOT YET AUDITED | S §2/K | Ø |
-| MA-03-0380 | 577 | Neukázat tiše cizí data | NOT YET AUDITED | NOT YET AUDITED | S §2/K | Ø |
+| MA-03-0371 | 575 | Admin → Viewer nesmí automaticky změnit Viewer Branch | PARTIAL | PARTIAL | R03NAV §2 | Ø |
+| MA-03-0372 | 575 | Z jiné branche použít stávající Viewer Branch | PARTIAL | PARTIAL | R03NAV §2 | Ø |
+| MA-03-0373 | 575 | Hledat tam stejný objekt | NOT IMPLEMENTED | NOT IMPLEMENTED | R03NAV §2 | Ø |
+| MA-03-0374 | 575 | Hledat odpovídající čas | NOT IMPLEMENTED | NOT IMPLEMENTED | R03NAV §2 | Ø |
+| MA-03-0375 | 577 | Chybějící protějšek nahradit nejbližším přehledem | PARTIAL | PARTIAL | R03NAV §2 | Ø |
+| MA-03-0376 | 577 | Stejně postupovat pro neveřejný cíl v daném týdnu | PARTIAL | PARTIAL | R03NAV §2 §13 | Ø |
+| MA-03-0377 | 577 | Vysvětlit nepřenesený kontext | NOT IMPLEMENTED | NOT IMPLEMENTED | R03NAV | Ø |
+| MA-03-0378 | 577 | Hlavní stránku MSA použít až poslední | PARTIAL | PARTIAL | R03NAV | Ø |
+| MA-03-0379 | 577 | Hlavní stránku Adminu použít až poslední | PARTIAL | PARTIAL | R03NAV | Ø |
+| MA-03-0380 | 577 | Neukázat tiše cizí data | PARTIAL | PARTIAL | R03NAV §2 | Ø |
 | MA-03-0381 | 579 | Při změně Runu zachovat dostupný typ stránky | PARTIAL | PARTIAL | S U | Ø |
 | MA-03-0382 | 579 | Pokusit se zachovat dostupnou sezonu | INCORRECT | INCORRECT | S | Ø |
 | MA-03-0383 | 579 | Pokusit se zachovat dostupný týden | INCORRECT | INCORRECT | S | Ø |
-| MA-03-0384 | 579 | Respektovat oprávnění cílového režimu | NOT YET AUDITED | NOT YET AUDITED | S | Ø |
+| MA-03-0384 | 579 | Respektovat oprávnění cílového režimu | PARTIAL | PARTIAL | R03NAV | Ø |
 | MA-03-0385 | 579 | Při chybějícím objektu otevřít nejbližší přehled | PARTIAL | PARTIAL | S U | Ø |
-| MA-03-0386 | 579 | Při chybějícím čase použít nejbližší dostupný bod | NOT YET AUDITED | NOT YET AUDITED | S | Ø |
+| MA-03-0386 | 579 | Při chybějícím čase použít nejbližší dostupný bod | NOT IMPLEMENTED | NOT IMPLEMENTED | R03NAV §6 | Ø |
 | MA-03-0387 | 579 | Viditelně vysvětlit náhradní kontext | INCORRECT | INCORRECT | U S | Ø |
 | MA-03-0388 | 579 | Nezobrazit tiše neodpovídající data | PARTIAL | PARTIAL | U S | Ø |
 
@@ -482,11 +482,11 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-03-0390 | 583 | Vlastní konfigurovatelné hodnoty | PARTIAL | PARTIAL | Q J V09 V39 §9/0064 | R1 |
 | MA-03-0391 | 583 | Různý retirement věk | PARTIAL | PARTIAL | §9/T F | Ø |
 | MA-03-0392 | 583 | Různé Best N | PARTIAL | PARTIAL | V39 Q | Ø |
-| MA-03-0393 | 583 | Různá platnost bodů | NOT YET AUDITED | NOT YET AUDITED | F | Ø |
+| MA-03-0393 | 583 | Různá platnost bodů | PARTIAL | PARTIAL | R03POL §18 | Ø |
 | MA-03-0394 | 583 | Různé kategorie | PARTIAL | PARTIAL | §2/V36 V47 | Ø |
 | MA-03-0395 | 583 | Různý kalendář | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | U V09 V12 | Ø |
 | MA-03-0396 | 583 | Různý formát zápasu | PARTIAL | PARTIAL | F V41–42 | Ø |
-| MA-03-0397 | 583 | Různá Protected Ranking Policy | NOT YET AUDITED | NOT YET AUDITED | F | Ø |
+| MA-03-0397 | 583 | Různá Protected Ranking Policy | NOT IMPLEMENTED | NOT IMPLEMENTED | R03POL §18 | Ø |
 | MA-03-0398 | 585 | Předvyplnit oficiální hodnoty Runu | PARTIAL | PARTIAL | K V12 | Ø |
 | MA-03-0399 | 585 | Předvyplnit hodnoty sezony | PARTIAL | PARTIAL | V42 V48–50 F | Ø |
 | MA-03-0400 | 585 | Předvyplnit hodnoty kategorie | PARTIAL | PARTIAL | V42 V48–50 F | Ø |
@@ -498,76 +498,76 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-03-0406 | 587 | Zachovat historické verze | PARTIAL | PARTIAL | V07 V09 V22 V38–39 Q J | R1 R4 |
 | MA-03-0407 | 587 | Nepřepočítat skrytě dle posledního defaultu | PARTIAL | PARTIAL | V07 V09 V22 V38–39 Q J | R1 R4 |
 | MA-03-0408 | 589 | Po Forku vázat časově platnou konfiguraci k branchi | PARTIAL | PARTIAL | V09 V22 §7/G1 Q | Ø |
-| MA-03-0409 | 589 | Nepřepsat změnou pravidla jinou branch od vybraného týdne | NOT YET AUDITED | NOT YET AUDITED | Q §7/0002–0007 | Ø |
-| MA-03-0410 | 589 | Totéž pro sportovní kalendář | NOT YET AUDITED | NOT YET AUDITED | Q §7/0002–0007 | Ø |
-| MA-03-0411 | 589 | Totéž pro jinou hodnotu | NOT YET AUDITED | NOT YET AUDITED | Q §7/0002–0007 | Ø |
-| MA-03-0412 | 589 | Změna více branchí výslovně | NOT YET AUDITED | NOT YET AUDITED | K Q | Ø |
-| MA-03-0413 | 589 | Provést ji jako samostatnou operaci | NOT YET AUDITED | NOT YET AUDITED | K Q | Ø |
-| MA-03-0414 | 589 | Provést validaci jednotlivých cílů | NOT YET AUDITED | NOT YET AUDITED | K Q | Ø |
+| MA-03-0409 | 589 | Nepřepsat změnou pravidla jinou branch od vybraného týdne | PARTIAL | PARTIAL | R03ISO §7 | Ø |
+| MA-03-0410 | 589 | Totéž pro sportovní kalendář | PARTIAL | PARTIAL | R03ISO §7 | Ø |
+| MA-03-0411 | 589 | Totéž pro jinou hodnotu | PARTIAL | PARTIAL | R03ISO §7 | Ø |
+| MA-03-0412 | 589 | Změna více branchí výslovně | PARTIAL | PARTIAL | R03ISO §7 | Ø |
+| MA-03-0413 | 589 | Provést ji jako samostatnou operaci | PARTIAL | PARTIAL | R03ISO §7 | Ø |
+| MA-03-0414 | 589 | Provést validaci jednotlivých cílů | PARTIAL | PARTIAL | R03ISO §7 | Ø |
 | MA-03-0415 | 591 | Každá hodnota má dva rozlišitelné režimy | INCORRECT | INCORRECT | Q | Ø |
 | MA-03-0416 | 593 | Inherited čerpá efektivní hodnotu z rodiče | PARTIAL | PARTIAL | Q V50 F | Ø |
 | MA-03-0417 | 594 | Override nastaví hodnotu objektu ručně | PARTIAL | PARTIAL | V39 V41 V48 Q | Ø |
 | MA-03-0418 | 596,627 | Admin ukáže efektivní hodnotu | PARTIAL | PARTIAL | Q V48 | Ø |
 | MA-03-0419 | 596,627 | Admin ukáže správný režim | INCORRECT | INCORRECT | Q | Ø |
 | MA-03-0420 | 596,627 | Admin ukáže přesný zdroj dědění | PARTIAL | PARTIAL | Q V50 F | Ø |
-| MA-03-0421 | 598 | Změnou rodiče automaticky aktualizovat závislé Inherited hodnoty | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0422 | 598 | Nezměnit explicitní overrides | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
+| MA-03-0421 | 598 | Změnou rodiče automaticky aktualizovat závislé Inherited hodnoty | PARTIAL | PARTIAL | R03INH Q | Ø |
+| MA-03-0422 | 598 | Nezměnit explicitní overrides | PARTIAL | PARTIAL | R03INH Q | Ø |
 | MA-03-0423 | 600,627 | Shodná explicitní hodnota stále Override | INCORRECT | INCORRECT | Q | Ø |
-| MA-03-0424 | 600 | Zpět na Inherited jen výslovnou akcí Obnovit dědění | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0425 | 602,627 | Před obnovením rychlý náhled | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0426 | 604 | Ukázat současnou hodnotu | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0427 | 604 | Ukázat nově zděděnou hodnotu | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0428 | 605 | Ukázat zdroj nové hodnoty | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0429 | 606,627 | Ukázat navazující dopady obnovení | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0430 | 608 | Před uložením změny rodiče ukázat dopad na všechny závislé objekty | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0431 | 608 | Označit nedotčené overrides | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0432 | 610 | Centrální přehled aktivních overrides pro Run | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0433 | 610 | Filtr sezony | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0434 | 610 | Filtr kategorie | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0435 | 610 | Filtr Tournament Series | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0436 | 610 | Filtr Tournament Edition | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0437 | 610 | Odkaz na přesné nastavení | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0438 | 612 | Viditelně označit každý override | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0439 | 612 | Nepovažovat platný override sám o sobě za varování | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0440 | 612 | Oranžová jen pro odpovídající riziko či neobvyklost dle §25.6 | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0441 | 612 | Červená jen pro odpovídající neplatnost dle §25.6 | NOT YET AUDITED | NOT YET AUDITED | Q | Ø |
-| MA-03-0442 | 614 | Jednotné pořadí dědičnosti PA | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0443 | 616 | Pořadí 01 · Official engine default → relevantní Package | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0444 | 616 | Pořadí 02 · relevantní Package → Run | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0445 | 616 | Pořadí 03 · Run → sezona | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0446 | 616 | Pořadí 04 · sezona → Competition System | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0447 | 616 | Pořadí 05 · Competition System → volitelný Tour | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0448 | 616 | Pořadí 06 · volitelný Tour → Category | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0449 | 616 | Pořadí 07 · Category → Tournament Series | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0450 | 616 | Pořadí 08 · Tournament Series → Edition Plan | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0451 | 616 | Pořadí 09 · Edition Plan → Tournament Edition | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0452 | 616 | Pořadí 10 · Tournament Edition → fáze | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0453 | 616 | Pořadí 11 · fáze → kolo | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0454 | 616 | Pořadí 12 · kolo → zápas | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0455 | 616 | Tour lze v řetězci vynechat | NOT YET AUDITED | NOT YET AUDITED | F | Ø |
+| MA-03-0424 | 600 | Zpět na Inherited jen výslovnou akcí Obnovit dědění | NOT IMPLEMENTED | NOT IMPLEMENTED | R03INH Q | Ø |
+| MA-03-0425 | 602,627 | Před obnovením rychlý náhled | NOT IMPLEMENTED | NOT IMPLEMENTED | R03INH Q | Ø |
+| MA-03-0426 | 604 | Ukázat současnou hodnotu | NOT IMPLEMENTED | NOT IMPLEMENTED | R03INH Q | Ø |
+| MA-03-0427 | 604 | Ukázat nově zděděnou hodnotu | NOT IMPLEMENTED | NOT IMPLEMENTED | R03INH Q | Ø |
+| MA-03-0428 | 605 | Ukázat zdroj nové hodnoty | NOT IMPLEMENTED | NOT IMPLEMENTED | R03INH Q | Ø |
+| MA-03-0429 | 606,627 | Ukázat navazující dopady obnovení | NOT IMPLEMENTED | NOT IMPLEMENTED | R03INH Q | Ø |
+| MA-03-0430 | 608 | Před uložením změny rodiče ukázat dopad na všechny závislé objekty | PARTIAL | PARTIAL | R03INH Q | Ø |
+| MA-03-0431 | 608 | Označit nedotčené overrides | NOT IMPLEMENTED | NOT IMPLEMENTED | R03INH Q | Ø |
+| MA-03-0432 | 610 | Centrální přehled aktivních overrides pro Run | NOT IMPLEMENTED | NOT IMPLEMENTED | R03INH | Ø |
+| MA-03-0433 | 610 | Filtr sezony | NOT IMPLEMENTED | NOT IMPLEMENTED | R03INH | Ø |
+| MA-03-0434 | 610 | Filtr kategorie | NOT IMPLEMENTED | NOT IMPLEMENTED | R03INH | Ø |
+| MA-03-0435 | 610 | Filtr Tournament Series | NOT IMPLEMENTED | NOT IMPLEMENTED | R03INH | Ø |
+| MA-03-0436 | 610 | Filtr Tournament Edition | NOT IMPLEMENTED | NOT IMPLEMENTED | R03INH | Ø |
+| MA-03-0437 | 610 | Odkaz na přesné nastavení | NOT IMPLEMENTED | NOT IMPLEMENTED | R03INH | Ø |
+| MA-03-0438 | 612 | Viditelně označit každý override | PARTIAL | PARTIAL | R03INH §25 | Ø |
+| MA-03-0439 | 612 | Nepovažovat platný override sám o sobě za varování | PARTIAL | PARTIAL | R03INH §25 | Ø |
+| MA-03-0440 | 612 | Oranžová jen pro odpovídající riziko či neobvyklost dle §25.6 | PARTIAL | PARTIAL | R03INH §25 | Ø |
+| MA-03-0441 | 612 | Červená jen pro odpovídající neplatnost dle §25.6 | PARTIAL | PARTIAL | R03INH §25 | Ø |
+| MA-03-0442 | 614 | Jednotné pořadí dědičnosti PA | NOT IMPLEMENTED | NOT IMPLEMENTED | R03HIER | Ø |
+| MA-03-0443 | 616 | Pořadí 01 · Official engine default → relevantní Package | PARTIAL | PARTIAL | R03HIER | Ø |
+| MA-03-0444 | 616 | Pořadí 02 · relevantní Package → Run | PARTIAL | PARTIAL | R03HIER | Ø |
+| MA-03-0445 | 616 | Pořadí 03 · Run → sezona | PARTIAL | PARTIAL | R03HIER | Ø |
+| MA-03-0446 | 616 | Pořadí 04 · sezona → Competition System | NOT IMPLEMENTED | NOT IMPLEMENTED | R03HIER §4 | Ø |
+| MA-03-0447 | 616 | Pořadí 05 · Competition System → volitelný Tour | NOT IMPLEMENTED | NOT IMPLEMENTED | R03HIER §4 | Ø |
+| MA-03-0448 | 616 | Pořadí 06 · volitelný Tour → Category | NOT IMPLEMENTED | NOT IMPLEMENTED | R03HIER §4 | Ø |
+| MA-03-0449 | 616 | Pořadí 07 · Category → Tournament Series | NOT IMPLEMENTED | NOT IMPLEMENTED | R03HIER §4 | Ø |
+| MA-03-0450 | 616 | Pořadí 08 · Tournament Series → Edition Plan | NOT IMPLEMENTED | PARTIAL | R03HIER §13 | Ø |
+| MA-03-0451 | 616 | Pořadí 09 · Edition Plan → Tournament Edition | PARTIAL | PARTIAL | R03HIER §13 | Ø |
+| MA-03-0452 | 616 | Pořadí 10 · Tournament Edition → fáze | PARTIAL | PARTIAL | R03HIER §16 | Ø |
+| MA-03-0453 | 616 | Pořadí 11 · fáze → kolo | PARTIAL | PARTIAL | R03HIER §16 | Ø |
+| MA-03-0454 | 616 | Pořadí 12 · kolo → zápas | NOT IMPLEMENTED | NOT IMPLEMENTED | R03HIER | Ø |
+| MA-03-0455 | 616 | Tour lze v řetězci vynechat | PARTIAL | PARTIAL | R03HIER | Ø |
 | MA-03-0456 | 618 | Na každém poli vítězí nejbližší povolený explicitní override | PARTIAL | PARTIAL | F V40–44 | Ø |
 | MA-03-0457 | 618 | Ne všechna pole podporují všechny úrovně | PARTIAL | PARTIAL | F V44 | Ø |
-| MA-03-0458 | 618 | Registr po polích určí povolené zadání | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0459 | 618 | Určí dědění | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0460 | 618 | Určí lock | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0461 | 618 | Určí pouze čtení | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0462 | 618 | Při doplňování katalogu zachovat pořadí | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0463 | 618 | Nevytvořit skrytou úroveň | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
+| MA-03-0458 | 618 | Registr po polích určí povolené zadání | NOT IMPLEMENTED | NOT IMPLEMENTED | R03HIER | Ø |
+| MA-03-0459 | 618 | Určí dědění | NOT IMPLEMENTED | NOT IMPLEMENTED | R03HIER | Ø |
+| MA-03-0460 | 618 | Určí lock | NOT IMPLEMENTED | NOT IMPLEMENTED | R03HIER | Ø |
+| MA-03-0461 | 618 | Určí pouze čtení | NOT IMPLEMENTED | NOT IMPLEMENTED | R03HIER | Ø |
+| MA-03-0462 | 618 | Při doplňování katalogu zachovat pořadí | NOT IMPLEMENTED | NOT IMPLEMENTED | R03HIER | Ø |
+| MA-03-0463 | 618 | Nevytvořit skrytou úroveň | PARTIAL | PARTIAL | R03HIER §16 | Ø |
 | MA-03-0464 | 620 | Respektovat užší rozsah jednotlivých polí | PARTIAL | PARTIAL | F V44 | Ø |
 | MA-03-0465 | 622 | Bodová tabulka vychází z Category × sezona | PARTIAL | PARTIAL | V48–50 F | Ø |
-| MA-03-0466 | 622 | Výjimka na Tournament Edition | NOT YET AUDITED | NOT YET AUDITED | F | Ø |
-| MA-03-0467 | 622 | Zakázat výjimku na jednotlivém zápase | NOT YET AUDITED | NOT YET AUDITED | F | Ø |
-| MA-03-0468 | 623 | Výchozí název ze Series | NOT YET AUDITED | NOT YET AUDITED | F | Ø |
-| MA-03-0469 | 623 | Výchozí místo ze Series | NOT YET AUDITED | NOT YET AUDITED | F | Ø |
-| MA-03-0470 | 623 | Upravit název v Edition Planu | NOT YET AUDITED | NOT YET AUDITED | F | Ø |
-| MA-03-0471 | 623 | Upravit místo v Edition Planu | NOT YET AUDITED | NOT YET AUDITED | F | Ø |
-| MA-03-0472 | 623 | Upravit název v Tournament Edition | NOT YET AUDITED | NOT YET AUDITED | F | Ø |
-| MA-03-0473 | 623 | Upravit místo v Tournament Edition | NOT YET AUDITED | NOT YET AUDITED | F | Ø |
+| MA-03-0466 | 622 | Výjimka na Tournament Edition | PARTIAL | PARTIAL | R03FIELD §14 | Ø |
+| MA-03-0467 | 622 | Zakázat výjimku na jednotlivém zápase | IMPLEMENTED | IMPLEMENTED | R03FIELD §18 | Ø |
+| MA-03-0468 | 623 | Výchozí název ze Series | NOT IMPLEMENTED | PARTIAL | R03FIELD §13 | Ø |
+| MA-03-0469 | 623 | Výchozí místo ze Series | NOT IMPLEMENTED | PARTIAL | R03FIELD §13 | Ø |
+| MA-03-0470 | 623 | Upravit název v Edition Planu | NOT IMPLEMENTED | PARTIAL | R03FIELD §13 | Ø |
+| MA-03-0471 | 623 | Upravit místo v Edition Planu | NOT IMPLEMENTED | PARTIAL | R03FIELD §13 | Ø |
+| MA-03-0472 | 623 | Upravit název v Tournament Edition | PARTIAL | PARTIAL | R03FIELD §13 | Ø |
+| MA-03-0473 | 623 | Upravit místo v Tournament Edition | PARTIAL | PARTIAL | R03FIELD §13 | Ø |
 | MA-03-0474 | 624 | Formát používá vlastní užší hierarchii §16.1 | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | F V40–44 | Ø |
 | MA-03-0475 | 624 | Neprotahovat formát celou hierarchií PA | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | F V40–44 | Ø |
-| MA-03-0476 | 625 | Uživatelská rychlost zobrazení neleží ve sportovní hierarchii | NOT YET AUDITED | NOT YET AUDITED | F | Ø |
-| MA-03-0477 | 627 | Sledovat časově platný zdroj do locku | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
-| MA-03-0478 | 627 | Po locku již zdroj nesledovat | NOT YET AUDITED | NOT YET AUDITED | F Q | Ø |
+| MA-03-0476 | 625 | Uživatelská rychlost zobrazení neleží ve sportovní hierarchii | IMPLEMENTED | IMPLEMENTED | R03FIELD §17 | Ø |
+| MA-03-0477 | 627 | Sledovat časově platný zdroj do locku | PARTIAL | PARTIAL | R03FIELD §13 | Ø |
+| MA-03-0478 | 627 | Po locku již zdroj nesledovat | PARTIAL | PARTIAL | R03FIELD §16 | Ø |
 | MA-03-0479 | 627 | Změnou rodiče nepřepsat uzamčenou historii | PARTIAL | PARTIAL | V22 V38 V43 F Q | Ø |
 | MA-03-0480 | 627 | Nepřepsat odehranou historii | PARTIAL | PARTIAL | V22 V38 V43 F Q | Ø |
 
@@ -740,3 +740,14 @@ Vlastní návrhy jsou mimo požadavky a počty. Priority vyjadřují riziko v po
 **R03COPY/ARCH:** previous direct evidence L and V34/35/36/37/45/46, later §24 exact archive scope. [Actual archive API](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_run_archives.py#L74-L164) export/preview, export, import/preview and confirm preserve original IDs, reject collisions/dirty/stale; no new run_id copy action. N 231/32 (no independent Run copy propagation contract), P 233 explicit rejecting dirty state of export not 4-choice copy dialog. Full/export supports Saved source (235 P), not save-then-copy/current draft new Run/no source Save/cancel dialogue 236–239 N; full-copy default absent (241 N), V34 exact cold roundtrip active branches/history/checkpoints/settings subset P 242–246; archive excludes archived Branch and Task history, §24. Custom selects branches with required dependencies, content/omissions/size preview and rejects invalid combination (247,252–256 P via V36/37/46), not a new independent Run copy. No arbitrary history depth, checkpoints subset, settings/data group granular selection (248–251 N). Do not increase V from transport to copy. No engine archive/unarchive/delete workflow in router, only model lifecycle flag and name reservation, N 263–65. Stock B shared SQLite not single Run removal; C [ManagedRegistry](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/managed_registry.py#L333-L395) career private path+identity registry exists, but manually deleting file could leave catalog entry; P on C 266 physical per-Run storage not verified supported remove-one, N B. No deletion performed. Recommendation: dedicated clone with re-ID across owned graph, separate reviewed Saved vs draft source and complete dependencies, no overwrite original; leave archive/transport as is until actual product copy.
 
 **R03DONE:** [repository branch fork](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/infrastructure/db/repositories.py#L3535-L3578) checks read-only, scoped lineage and revision, no obvious completed status rejection; V22 restores/forks across extension proving immutable historical revision, V38 actual completion and extension tested, not completed-Run historical fork and alternate sporting continuation in same run. P 284/285/292 (exact completed status scenario not proven; don't rerun full season; targeted short completed fork only if it becomes implementation issue).
+
+## Residual R03NAV/POL/ISO/INH/HIER/FIELD · 23.12. 19:11 CET
+
+**R03NAV:** [SavedBranchMap](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/SavedBranchMap.tsx) B/C read-only lineage lanes with exact parent, Saved revision/checkpoint differentiation, unresolved/cycle/foreign-scope guard, local selection, Saved HEAD, depth indentation. [SavedRevisionHistoryPanel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/SavedRevisionHistoryPanel.tsx#L473-L484) mounts in Branches page. I 0351 as map visible, not interactive timeline/zoom/time axis (latter future §7). Stock [RunsPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/RunsPage.tsx#L173-L203) direct Admin Home + branches + expand, no third viewer action; branch page [Open official Viewer](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/AdminRunBranchesPage.tsx#L148) link rankings of same Run, no mutation. ViewerRankingsPage resolves selected public branch via context and validates before rendering. P 0353/54,371/72: actual scoped path, not universal direct action/transition contract. [ModeSwitcherRoutes](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/viewer/modeSwitcherRoutes.ts#L25-L68) maps entire viewer Run to Admin branches; legacy admin route only exact active identity or Viewer Runs, drops object/query/time (N 0373/74). [AdminRunSwitchTarget](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/navigation/adminRunSwitchTarget.ts#L1-L29) safe suffix, otherwise Home; no nearest-time computation or explicit explanation for discarded context, N 0377/86. P 0375/76/78/79/80/84 because partial safe mapping/guard and separate context exists, not complete nearest allowed parent route or publicly visible at given historical time (see §13 audience leaks on generic route, C native notice guard; §2 W2/4). Do not claim all mode switching is implemented merely because pointer nonmutating. Crosslink MA-02-0187–91 remaining U, retain their own scope for §2 later.
+
+**R03POL/ISO:** B/C [CalendarRankingResult](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/rankings/calendar_official.py#L39-L57) supports explicit validity; default validity uses Run weeks. [Native calendar authority](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/calendar_tour.py#L305-L309) still binds selected legacy projection validity to calendar W, §18 actual generic per-Edition path and no broad policy editor, P 0393. PR policy absent (N 0397, §18). Scope guards and actual Saved branch identities/provenance exist via §7 V09/22 and selected package apply §4; post-fork sport config separate, C immutable root/receipt guard. P 0409–11, not proven general effective-week changes for every field. Multi-Branch explicit reviewed extension V17–23 atomic with per-branch heads, but calendar horizon global exception, not ordinary policy mutation across chosen branches; P 0412–14, no general multi-target policy operation. Do not equate safe all-branch calendar extension with bulk overwriting history.
+
+**R03INH:** Q actual isolated HTTP 200 on explicit identical ranking/development policy produces identical fingerprint and inherited=true on both pins; [SeasonTransitionConfiguration](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/season_transition_configuration.py#L96-L111) computes inherited by fingerprint equality; Q not actual corruption of Saved history. §14 T14-1 predecessor materialized table, source edit leaves initialized successor unchanged. §18 next season Best N proposal copies prior effective, no future-plan propagation. P 0421/22/430: selected frozen/season materialization and preview exists, not generic live update of only inherited or protected identical-value overrides. N 0424–29 specific Restore Inheritance action/preview current→new/source/impacts and 0431 unchanged-override disclosure; no central Run override list filter linking season/category/series/edition (0432–37 N). ManualPlayerOverridesRegistry is source player generation dataset, not config registry. P 0438–41 because particular effective Match Format source markers and review blockers/advisories exist, explicit identical override still wrong (§3 Q) and general semantic orange/red exception incomplete (§18 10–18, §17 realism). Recommendation: field identity + explicit mode and source policy hash separate from equality, resolve once at lock, retain inherited parent edges for impact preview and only update unlocked dependent inherited. No changes to approved scope or weights.
+
+**R03HIER/FIELD:** §4 R4H no stable Competition System → Tour → Category graph, §13 R13I/P no general stable series/plan materializer; source packages and Run copies real, Category×season registry exists globally and native finite source fixture; §14 actual source T14-1 and §18 policy inheritance. Thus generic hierarchy and field-specific registry absent (0442,0446–49,0454,0458–62 N), selected source/default/package/Run/season relationships and typed optional Tour exist partially (0443–45,0451/55 P). C [FAX second season fixture](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/fax_second_season.py#L46-L98) explicit Series and edition_plan_id, not universal plan authoring; B no that fixture (0450 N/P). [MatchFormat resolver](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/formats.py#L116-L164) correctly nearest round/phase/Edition fallback with provenance, explicitly special narrower §16 contract, hence P 0452/53/63 for smaller path not general hierarchy proof. CalendarEvent explicit point table and ranking disposition, legacy category season resolution; P 0466, I 0467 ranking authority uses tournament awards and explicit phase/stage, not a match-level point table (note T18-1 value validation gap, not new level). C fixture keeps prior event host/name and assigns explicit Series/Plan IDs, prior not generic derived Series sharing, B no such actual fixture; N/P 0468–71. Generic edition config source payload can carry name/host, C reviewed dates, but no universal effective source/inheritance lock, P 0472/73. SavedTourMatchDetailPage presentation playback speed local to read-only timer §17 R17STEP (I 0476; exact UI only). Actual source fingerprints, frozen match/tournament authorities and notice/lock boundaries partly protect locked state; no full field-by-field dependency live tracking before lock or detachable parent edge after (P 0477/78, not evidence that Saved history mutates).
+All 464 recorded effective §3 B/C assessed, U0/0. N480 (8 previously fully inventoried chapters' denominator 2645 unchanged). No new MA/tests/V. Next §7.

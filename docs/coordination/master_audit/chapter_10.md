@@ -7,17 +7,17 @@
 | Metrika | B · buuk | C · společný kandidát |
 |---|---:|---:|
 | N / E | 273 / 240 | 273 / 240 |
-| Audit | 174 / 240 (72,5 %) | 174 / 240 (72,5 %) |
+| Audit | 240 / 240 (100,0 %) | 240 / 240 (100,0 %) |
 | IMPLEMENTED & VERIFIED | 6 / 240 (2,5 %) | 6 / 240 (2,5 %) |
 | IMPLEMENTED | 13 | 13 |
-| PARTIAL | 44 | 43 |
+| PARTIAL | 68 | 67 |
 | INCORRECT | 18 | 19 |
-| NOT IMPLEMENTED | 93 | 93 |
+| NOT IMPLEMENTED | 135 | 135 |
 | UNDECIDED | 33 | 33 |
 | SUPERSEDED | 0 | 0 |
-| NOT YET AUDITED | 66 | 66 |
+| NOT YET AUDITED | 0 | 0 |
 
-B `fa4cd02dc5227768f75b3d12d3501a40ded30a68`. C `ae7f73098186bfb709db4db2ce9c1b5c27e51ef3`. M označuje čísla řádků [Masteru v90 §10 B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1704-L1840) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/SQUASH_ENGINE_MASTER_VISION.md#L1704-L1840), shodný blob `d06f5a96c7dde3f322270f3f9d94c0ddfaeed15c`. Druhý průchod specifikací zahrnuje nadpisy a tabulku M1776–80, výjimky i opakování. Stabilní rozsah MA-10-0001 až MA-10-0273, další volné 0274. Níže užívám i poslední čtyři číslice. Audit zahrnuje také zjištěné rozpory a absence. Šest ověřených bodů je omezeno na konkrétní jevy v A a U. Zbývajících 66 účinných položek čeká na audit na každém pinu.
+B `fa4cd02dc5227768f75b3d12d3501a40ded30a68`. C `ae7f73098186bfb709db4db2ce9c1b5c27e51ef3`. M označuje čísla řádků [Masteru v90 §10 B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1704-L1840) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/SQUASH_ENGINE_MASTER_VISION.md#L1704-L1840), shodný blob `d06f5a96c7dde3f322270f3f9d94c0ddfaeed15c`. Druhý průchod specifikací zahrnuje nadpisy a tabulku M1776–80, výjimky i opakování. Stabilní rozsah MA-10-0001 až MA-10-0273, další volné 0274. Níže užívám i poslední čtyři číslice. Audit zahrnuje také zjištěné rozpory a absence. Šest ověřených bodů je omezeno na konkrétní jevy v A a U. Všech 240 evidovaných účinných položek posouzeno na obou pinech; 6/6 V beze změny. Viz R10.
 
 ## Rozsah a přednost rozhodnutí
 
@@ -57,7 +57,7 @@ Každý řádek nese stav pro celý uvedený výrok v jeho rozsahu. Důkazy jsou
 | MA-10-0020 | 1723 | Uložit týden účinnosti statusu | PARTIAL | PARTIAL | L | Ø |
 | MA-10-0021 | 1724 | Původ vytvoření Generated | PARTIAL | PARTIAL | F+A | Ø |
 | MA-10-0022 | 1724 | Původ vytvoření Manual | PARTIAL | PARTIAL | F+A | Ø |
-| MA-10-0023 | 1724 | Původ vytvoření Imported | NOT YET AUDITED | NOT YET AUDITED | F≠ | P8 |
+| MA-10-0023 | 1724 | Původ vytvoření Imported | PARTIAL | PARTIAL | R10CORE + F≠ | P8 |
 | MA-10-0024 | 1725 | Stabilní rankingový tie-break token | PARTIAL | PARTIAL | L | Ø |
 | MA-10-0025 | 1726 | Vyžadovat všech 57 aktivních atributů v simulačním jádře | INCORRECT | INCORRECT | S | P8/P58/P60/P9 |
 | MA-10-0026 | 1726 | Potential OVR | PARTIAL | PARTIAL | S | P8/P58/P60/P9 |
@@ -67,9 +67,9 @@ Každý řádek nese stav pro celý uvedený výrok v jeho rozsahu. Důkazy jsou
 | MA-10-0030 | 1728 | Fotografie není povinná · viz 10.4 | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | A+S | Ø |
 | MA-10-0031 | 1728 | Ostatní doplňkové údaje včetně médií jsou volitelné | PARTIAL | PARTIAL | F | P8 |
 | MA-10-0032 | 1728,1760 | Neukládat hometown v současné verzi | IMPLEMENTED | IMPLEMENTED | F | Ø |
-| MA-10-0033 | 1728 | Dovolit neúplný profil jako Draft | NOT YET AUDITED | NOT YET AUDITED | D≠ | P8 |
+| MA-10-0033 | 1728 | Dovolit neúplný profil jako Draft | NOT IMPLEMENTED | NOT IMPLEMENTED | R10CORE + D≠ | P8 |
 | MA-10-0034 | 1728 | Blokovat pouze operaci závislou na chybějícím údaji · PAQ-034 | PARTIAL | PARTIAL | D | Ø |
-| MA-10-0035 | 1728 | Takové blokování označit červeně | NOT YET AUDITED | NOT YET AUDITED | D≠ | P6 |
+| MA-10-0035 | 1728 | Takové blokování označit červeně | NOT IMPLEMENTED | NOT IMPLEMENTED | R10CORE + D≠ | P6 |
 
 ### 10.1 · Jmenovci, vyhledávání a odkazy
 
@@ -89,7 +89,7 @@ Každý řádek nese stav pro celý uvedený výrok v jeho rozsahu. Důkazy jsou
 | MA-10-0047 | 1736 | Odkazy na profil cílit podle player_id | IMPLEMENTED | IMPLEMENTED | A+U | Ø |
 | MA-10-0048 | 1736 | Trvalá URL používá player_id | IMPLEMENTED | IMPLEMENTED | U | Ø |
 | MA-10-0049 | 1736 | Přejmenování nevytváří nového hráče | PARTIAL | PARTIAL | F / F+G | Ø |
-| MA-10-0050 | 1736,1800 | Změna reprezentace zachová stejné ID | NOT YET AUDITED | NOT YET AUDITED | Z≠ / G≠ | Ø |
+| MA-10-0050 | 1736,1800 | Změna reprezentace zachová stejné ID | PARTIAL | PARTIAL | R10CORE + Z≠ / G≠ | Ø |
 | MA-10-0051 | 1738 | Přidělit přezdívku | NOT IMPLEMENTED | NOT IMPLEMENTED | F | P8 |
 | MA-10-0052 | 1740 | Odložený způsob generování přezdívek | UNDECIDED | UNDECIDED | M | Ø |
 | MA-10-0053 | 1740 | Odložené zobrazování přezdívek | UNDECIDED | UNDECIDED | M | Ø |
@@ -121,15 +121,15 @@ Každý řádek nese stav pro celý uvedený výrok v jeho rozsahu. Důkazy jsou
 | MA-10-0074 | 1756 | ~Hmotnost ovlivňuje herní styl | NOT IMPLEMENTED | NOT IMPLEMENTED | S | Ø |
 | MA-10-0075 | 1756 | ~Výška ovlivňuje gameplan | NOT IMPLEMENTED | NOT IMPLEMENTED | S | Ø |
 | MA-10-0076 | 1756 | ~Hmotnost ovlivňuje gameplan | NOT IMPLEMENTED | NOT IMPLEMENTED | S | Ø |
-| MA-10-0077 | 1756 | ~Vyšší hráč není automaticky lepší | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
-| MA-10-0078 | 1756 | ~Těžší hráč není automaticky lepší | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
+| MA-10-0077 | 1756 | ~Vyšší hráč není automaticky lepší | NOT IMPLEMENTED | NOT IMPLEMENTED | R10CORE + S≠ | Ø |
+| MA-10-0078 | 1756 | ~Těžší hráč není automaticky lepší | NOT IMPLEMENTED | NOT IMPLEMENTED | R10CORE + S≠ | Ø |
 | MA-10-0079 | 1756 | Přesné výhody a nevýhody výšky | UNDECIDED | UNDECIDED | M | Ø |
 | MA-10-0080 | 1756 | Přesné výhody a nevýhody hmotnosti | UNDECIDED | UNDECIDED | M | Ø |
 | MA-10-0081 | 1756 | Matematické vazby na hru · M5806 | UNDECIDED | UNDECIDED | M | Ø |
 | MA-10-0082 | 1758 | Viewer ukazuje tehdejší výšku | NOT IMPLEMENTED | NOT IMPLEMENTED | U | Ø |
 | MA-10-0083 | 1758 | Viewer ukazuje tehdejší hmotnost | NOT IMPLEMENTED | NOT IMPLEMENTED | U | Ø |
 | MA-10-0084 | 1758 | Viewer ukazuje platnou dominantní ruku · M4371 | NOT IMPLEMENTED | NOT IMPLEMENTED | U | Ø |
-| MA-10-0085 | 1758 | Nevydávat dnešní či budoucí fyzické hodnoty za minulé | NOT YET AUDITED | NOT YET AUDITED | U≠ | Ø |
+| MA-10-0085 | 1758 | Nevydávat dnešní či budoucí fyzické hodnoty za minulé | PARTIAL | PARTIAL | R10CORE + U≠ | Ø |
 
 ### 10.2 · Věk ve Vieweru
 
@@ -163,13 +163,13 @@ Každý řádek nese stav pro celý uvedený výrok v jeho rozsahu. Důkazy jsou
 | MA-10-0106 | 1780,1788 | FAX Neutral jako dočasný regulátorem uložený či schválený status | NOT IMPLEMENTED | NOT IMPLEMENTED | W | P8 |
 | MA-10-0107 | 1780 | Zobrazit kód NTL pro FAX Neutral | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
 | MA-10-0108 | 1780 | Zobrazit neutrální znak FAX | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
-| MA-10-0109 | 1782 | World nesmí být Country | NOT YET AUDITED | NOT YET AUDITED | W≠ / G≠ | P8 |
-| MA-10-0110 | 1782 | World bez populace | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0111 | 1782 | World bez území | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0112 | 1782 | World bez Country Modelu | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0113 | 1782 | World bez národní federace | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0114 | 1782 | World nesmí mít country_id | NOT YET AUDITED | NOT YET AUDITED | W≠ | P8 |
-| MA-10-0115 | 1782 | FAX Neutral nesmí být Country | NOT YET AUDITED | NOT YET AUDITED | W≠ / G≠ | P8 |
+| MA-10-0109 | 1782 | World nesmí být Country | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + W≠ / G≠ | P8 |
+| MA-10-0110 | 1782 | World bez populace | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + W≠ | Ø |
+| MA-10-0111 | 1782 | World bez území | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + W≠ | Ø |
+| MA-10-0112 | 1782 | World bez Country Modelu | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + W≠ | Ø |
+| MA-10-0113 | 1782 | World bez národní federace | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + W≠ | Ø |
+| MA-10-0114 | 1782 | World nesmí mít country_id | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + W≠ | P8 |
+| MA-10-0115 | 1782 | FAX Neutral nesmí být Country | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + W≠ / G≠ | P8 |
 | MA-10-0116 | 1782 | Chybějící hodnota se nesmí převést na World | PARTIAL | PARTIAL | W | Ø |
 | MA-10-0117 | 1782 | Chybějící hodnota se nesmí převést na FAX Neutral | PARTIAL | PARTIAL | W | Ø |
 | MA-10-0118 | 1782 | Unknown se nesmí převést na World | PARTIAL | PARTIAL | W | Ø |
@@ -195,14 +195,14 @@ Každý řádek nese stav pro celý uvedený výrok v jeho rozsahu. Důkazy jsou
 | MA-10-0133 | 1786 | Se startem vyčkat před World zbývající část 122 týdnů od posledního závazného startu | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
 | MA-10-0134 | 1786 | Country → World spotřebuje jednu dobrovolnou změnu | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
 | MA-10-0135 | 1786 | World → Country spotřebuje jednu dobrovolnou změnu | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
-| MA-10-0136 | 1786 | Zákaz obcházení limitu přes World | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
+| MA-10-0136 | 1786 | Zákaz obcházení limitu přes World | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + W≠ | Ø |
 | MA-10-0137 | 1788 | FAX Neutral při suspendaci federace | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
 | MA-10-0138 | 1788 | FAX Neutral ze sankčních důvodů | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
 | MA-10-0139 | 1788 | FAX Neutral z důvodu integrity | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
 | MA-10-0140 | 1788 | Jiný výslovně odůvodněný regulační důvod | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
-| MA-10-0141 | 1784,1788 | Neutral není volba hráče | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
+| MA-10-0141 | 1784,1788 | Neutral není volba hráče | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + W≠ | Ø |
 | MA-10-0142 | 1784,1788 | Odlišit dobrovolný World od nucené neutrality | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
-| MA-10-0143 | 1788 | Neutral nespotřebuje dobrovolnou změnu | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
+| MA-10-0143 | 1788 | Neutral nespotřebuje dobrovolnou změnu | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + W≠ | Ø |
 | MA-10-0144 | 1788 | Po skončení obnovit stále platnou Country | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
 | MA-10-0145 | 1788 | Případně obnovit stále platnou World | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
 | MA-10-0146 | 1788 | Současně schválená jiná účinná změna má přednost | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
@@ -213,41 +213,41 @@ Každý řádek nese stav pro celý uvedený výrok v jeho rozsahu. Důkazy jsou
 |---|---|---|---|---|---|---|
 | MA-10-0147 | 1790 | Individuální MSA Tour dostupná pod World | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
 | MA-10-0148 | 1790 | Individuální MSA Tour dostupná pod Neutral | NOT IMPLEMENTED | NOT IMPLEMENTED | W | Ø |
-| MA-10-0149 | 1790 | Rovné postavení World v rankingu | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0150 | 1790 | Rovné postavení Neutral v rankingu | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0151 | 1790 | Stejné body World | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0152 | 1790 | Stejné body Neutral | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0153 | 1790 | Stejné prize money World | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0154 | 1790 | Stejné prize money Neutral | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0155 | 1790 | Stejné tituly World | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0156 | 1790 | Stejné tituly Neutral | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0157 | 1790 | Stejné osobní rekordy World | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0158 | 1790 | Stejné osobní rekordy Neutral | NOT YET AUDITED | NOT YET AUDITED | W≠ | Ø |
-| MA-10-0159 | 1790,4808 | World nelze nominovat za národní tým k roster locku | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-10-0160 | 1790,4808 | Neutral nelze nominovat za národní tým k roster locku | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-10-0161 | 1790,4808 | Z těchto hráčů nevzniká automatický světový tým | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-10-0162 | 1790,4808 | Pokud vznikne World Select, pouze samostatná exhibice | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-10-0163 | 1790,4808 | World Select netvoří zemi | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-10-0164 | 1790,4808 | World Select se nesmí účastnit Team World Championship | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-10-0165 | 1790,4808 | World Select bez vlivu na stav ani statistiky šampionátu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-10-0149 | 1790 | Rovné postavení World v rankingu | PARTIAL | PARTIAL | R10REP + W≠ | Ø |
+| MA-10-0150 | 1790 | Rovné postavení Neutral v rankingu | PARTIAL | PARTIAL | R10REP + W≠ | Ø |
+| MA-10-0151 | 1790 | Stejné body World | PARTIAL | PARTIAL | R10REP + W≠ | Ø |
+| MA-10-0152 | 1790 | Stejné body Neutral | PARTIAL | PARTIAL | R10REP + W≠ | Ø |
+| MA-10-0153 | 1790 | Stejné prize money World | PARTIAL | PARTIAL | R10REP + W≠ | Ø |
+| MA-10-0154 | 1790 | Stejné prize money Neutral | PARTIAL | PARTIAL | R10REP + W≠ | Ø |
+| MA-10-0155 | 1790 | Stejné tituly World | PARTIAL | PARTIAL | R10REP + W≠ | Ø |
+| MA-10-0156 | 1790 | Stejné tituly Neutral | PARTIAL | PARTIAL | R10REP + W≠ | Ø |
+| MA-10-0157 | 1790 | Stejné osobní rekordy World | PARTIAL | PARTIAL | R10REP + W≠ | Ø |
+| MA-10-0158 | 1790 | Stejné osobní rekordy Neutral | PARTIAL | PARTIAL | R10REP + W≠ | Ø |
+| MA-10-0159 | 1790,4808 | World nelze nominovat za národní tým k roster locku | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Ø | Ø |
+| MA-10-0160 | 1790,4808 | Neutral nelze nominovat za národní tým k roster locku | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Ø | Ø |
+| MA-10-0161 | 1790,4808 | Z těchto hráčů nevzniká automatický světový tým | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Ø | Ø |
+| MA-10-0162 | 1790,4808 | Pokud vznikne World Select, pouze samostatná exhibice | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Ø | Ø |
+| MA-10-0163 | 1790,4808 | World Select netvoří zemi | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Ø | Ø |
+| MA-10-0164 | 1790,4808 | World Select se nesmí účastnit Team World Championship | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Ø | Ø |
+| MA-10-0165 | 1790,4808 | World Select bez vlivu na stav ani statistiky šampionátu | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Ø | Ø |
 | MA-10-0166 | 1792,1801 | Každý start nese vlastní snapshot tehdejší reprezentace | INCORRECT | INCORRECT | H | Ø |
 | MA-10-0167 | 1792,1801 | Každý výsledek nese vlastní snapshot tehdejší reprezentace | INCORRECT | INCORRECT | H | Ø |
-| MA-10-0168 | 1792,1801 | Změna nezmění minulé vlajky | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-10-0169 | 1792,1801 | Změna nezmění minulé symboly | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-10-0168 | 1792,1801 | Změna nezmění minulé vlajky | PARTIAL | PARTIAL | R10REP + H≠ | Ø |
+| MA-10-0169 | 1792,1801 | Změna nezmění minulé symboly | PARTIAL | PARTIAL | R10REP + H≠ | Ø |
 | MA-10-0170 | 1792,1801 | Změna nepřepíše minulé výsledky | PARTIAL | PARTIAL | H / H+G | Ø |
 | MA-10-0171 | 1792 | Změna nepřepíše statistiky | PARTIAL | PARTIAL | H | Ø |
-| MA-10-0172 | 1792,1806 | Výsledky World nepatří žádné zemi | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-10-0172 | 1792,1806 | Výsledky World nepatří žádné zemi | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + H≠ | Ø |
 | MA-10-0173 | 1792,1806 | Umožnit oddělený součet za World | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-10-0174 | 1792 | Umožnit současnou analytiku World podle původu | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-10-0175 | 1794 | Změnit zemi v průběhu kariéry · cíl po první pre-alpha | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0176 | 1794 | Uložit změnu země historicky | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
-| MA-10-0177 | 1796 | Změny země velmi výjimečné | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
+| MA-10-0177 | 1796 | Změny země velmi výjimečné | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Z≠ | Ø |
 
 ### 10.3 · Country ↔ Country jako cílový model
 
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
-| MA-10-0178 | 1798,1801 | ~Nepřepisovat staré losy | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-10-0178 | 1798,1801 | ~Nepřepisovat staré losy | PARTIAL | PARTIAL | R10REP + H≠ | Ø |
 | MA-10-0179 | 1798,1802 | ~Viewer ukazuje historickou reprezentaci v zadaném týdnu | NOT IMPLEMENTED | NOT IMPLEMENTED | U | Ø |
 | MA-10-0180 | 1798,1802 | ~Na aktuálním profilu současnou reprezentaci | PARTIAL | PARTIAL | U | Ø |
 | MA-10-0181 | 1798,1802 | ~Profil zpřístupní historii reprezentací | NOT IMPLEMENTED | NOT IMPLEMENTED | U | Ø |
@@ -257,23 +257,23 @@ Každý řádek nese stav pro celý uvedený výrok v jeho rozsahu. Důkazy jsou
 | MA-10-0185 | 1803 | ~Zachovat ostatní individuální statistiky | PARTIAL | PARTIAL | H | Ø |
 | MA-10-0186 | 1803 | ~Možnost celkového zobrazení kariéry | PARTIAL | PARTIAL | H | Ø |
 | MA-10-0187 | 1803 | ~Možnost rozdělení podle tehdejší reprezentace | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
-| MA-10-0188 | 1804 | ~Platné rankingové body se nevynulují | NOT YET AUDITED | NOT YET AUDITED | L≠ | Ø |
-| MA-10-0189 | 1804 | ~Body pokračují se stejným hráčem | NOT YET AUDITED | NOT YET AUDITED | L≠ | Ø |
+| MA-10-0188 | 1804 | ~Platné rankingové body se nevynulují | PARTIAL | PARTIAL | R10REP + L≠ | Ø |
+| MA-10-0189 | 1804 | ~Body pokračují se stejným hráčem | PARTIAL | PARTIAL | R10REP + L≠ | Ø |
 | MA-10-0190 | 1804 | ~Neměnit historické rankingové snapshoty | PARTIAL | PARTIAL | H | Ø |
-| MA-10-0191 | 1805 | ~Týmové starty zůstávají tehdejší zemi | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-10-0192 | 1805 | ~Týmové tituly zůstávají tehdejší zemi | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-10-0193 | 1805 | ~Týmové medaile zůstávají tehdejší zemi | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-10-0191 | 1805 | ~Týmové starty zůstávají tehdejší zemi | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Ø | Ø |
+| MA-10-0192 | 1805 | ~Týmové tituly zůstávají tehdejší zemi | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Ø | Ø |
+| MA-10-0193 | 1805 | ~Týmové medaile zůstávají tehdejší zemi | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Ø | Ø |
 | MA-10-0194 | 1806 | ~V individuální statistice země jen tehdy platný typ Country | PARTIAL | PARTIAL | H | Ø |
-| MA-10-0195 | 1806 | ~Neutral nepatří dnešní zemi | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-10-0196 | 1806 | ~Neutral nepatří původové zemi | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-10-0195 | 1806 | ~Neutral nepatří dnešní zemi | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + H≠ | Ø |
+| MA-10-0196 | 1806 | ~Neutral nepatří původové zemi | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + H≠ | Ø |
 | MA-10-0197 | 1808 | ~Běžná změna vyžaduje občanství nové země | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0198 | 1808 | ~Současně alespoň jedna skutečná vazba | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0199 | 1808 | ~Uznat narození hráče v nové zemi | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0200 | 1808 | ~Uznat narození alespoň jednoho rodiče v nové zemi | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0201 | 1808 | ~Uznat skutečný pobyt alespoň pět let | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
-| MA-10-0202 | 1808 | ~Samotná vyšší šance na nominaci nestačí | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
+| MA-10-0202 | 1808 | ~Samotná vyšší šance na nominaci nestačí | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Z≠ | Ø |
 | MA-10-0203 | 1808 | ~Mimořádná nesportovní situace umožňuje zvláštní eligibility posouzenou FAX | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
-| MA-10-0204 | 1808 | ~Výjimka z eligibility automaticky nepromíjí čekání | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
+| MA-10-0204 | 1808 | ~Výjimka z eligibility automaticky nepromíjí čekání | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Z≠ | Ø |
 | MA-10-0205 | 1810 | ~Povolit jednu běžnou dobrovolnou změnu za kariéru | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0206 | 1810 | ~Druhá změna jen výjimečně rozhodnutím FAX | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0207 | 1810 | ~Alternativou je vědomý ruční override Admina | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
@@ -294,28 +294,28 @@ Každý řádek nese stav pro celý uvedený výrok v jeho rozsahu. Důkazy jsou
 | MA-10-0217 | 1814 | ~Standardní čekání přesně 122 týdnů | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0218 | 1814,1825 | ~Počítat od posledního skutečného závazného oficiálního startu za starou zemi | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0219 | 1814 | ~Zahrnout závazné mezistátní utkání | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
-| MA-10-0220 | 1814 | ~Vlajka na individuální MSA Tour není takovým startem | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
-| MA-10-0221 | 1816,1818 | ~Hráč nemusí přijmout nominaci staré země | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
-| MA-10-0222 | 1816,1818 | ~Nemusí za ni nastoupit | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
-| MA-10-0223 | 1816,1819 | ~Možnost dále hrát všechny individuální turnaje MSA Tour | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
-| MA-10-0224 | 1816,1819,1823 | ~Do účinnosti stará země | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
-| MA-10-0225 | 1816,1819 | ~Do účinnosti stará vlajka | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
-| MA-10-0226 | 1816,1820 | ~Ještě nesmí nastoupit v závazné soutěži za novou zemi | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
+| MA-10-0220 | 1814 | ~Vlajka na individuální MSA Tour není takovým startem | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Z≠ | Ø |
+| MA-10-0221 | 1816,1818 | ~Hráč nemusí přijmout nominaci staré země | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Z≠ | Ø |
+| MA-10-0222 | 1816,1818 | ~Nemusí za ni nastoupit | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Z≠ | Ø |
+| MA-10-0223 | 1816,1819 | ~Možnost dále hrát všechny individuální turnaje MSA Tour | PARTIAL | PARTIAL | R10REP + Z≠ | Ø |
+| MA-10-0224 | 1816,1819,1823 | ~Do účinnosti stará země | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Z≠ | Ø |
+| MA-10-0225 | 1816,1819 | ~Do účinnosti stará vlajka | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Z≠ | Ø |
+| MA-10-0226 | 1816,1820 | ~Ještě nesmí nastoupit v závazné soutěži za novou zemi | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Z≠ | Ø |
 | MA-10-0227 | 1816,1821 | ~Nový závazný start za starou zemi posune rozhodný týden | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0228 | 1816,1821 | ~Spustí znovu plnou 122týdenní lhůtu | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0229 | 1823 | ~Ke změně je třeba individuální výslovný souhlas FAX | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
-| MA-10-0230 | 1823 | ~Samotné vypršení čekání nemá účinek | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
+| MA-10-0230 | 1823 | ~Samotné vypršení čekání nemá účinek | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Z≠ | Ø |
 | MA-10-0231 | 1823 | ~Účinnost až od určeného týdne | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0232 | 1825 | ~Žádost kdykoli po získání eligibility včetně čekání | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0233 | 1825 | ~Podmíněné předběžné schválení FAX | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0234 | 1825 | ~Stanovit budoucí týden účinnosti | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
-| MA-10-0235 | 1825 | ~Neodvozovat lhůtu od žádosti | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
+| MA-10-0235 | 1825 | ~Neodvozovat lhůtu od žádosti | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Z≠ | Ø |
 | MA-10-0236 | 1825 | ~Po uplynutí lze s výslovným souhlasem okamžitě | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0237 | 1827 | ~Simulovat více kroků při extrémní vzácnosti | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0238 | 1827 | ~Velmi nízká šance, že oprávněný hráč začne uvažovat o změně | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0239 | 1827 | ~Velmi nízká šance podání žádosti | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
 | MA-10-0240 | 1827 | ~Rozhodnutí FAX podle pravidel a konkrétních důvodů | NOT IMPLEMENTED | NOT IMPLEMENTED | Z | Ø |
-| MA-10-0241 | 1827 | ~Bez nevysvětleného náhodného verdiktu | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
+| MA-10-0241 | 1827 | ~Bez nevysvětleného náhodného verdiktu | NOT IMPLEMENTED | NOT IMPLEMENTED | R10REP + Z≠ | Ø |
 | MA-10-0242 | 1829 | Doklady k eligibility | UNDECIDED | UNDECIDED | M | Ø |
 | MA-10-0243 | 1829 | Ověření eligibility | UNDECIDED | UNDECIDED | M | Ø |
 | MA-10-0244 | 1829 | Číselné pravděpodobnosti a jejich kalibrace mimo žádost o World | UNDECIDED | UNDECIDED | M | Ø |
@@ -334,17 +334,17 @@ Každý řádek nese stav pro celý uvedený výrok v jeho rozsahu. Důkazy jsou
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
 | MA-10-0254 | 1794,6089 | Počáteční reprezentovaná země přípustná · PAQ-143 | PARTIAL | PARTIAL | R | P8 |
-| MA-10-0255 | 1794,6089 | Pozdější přestup Country → Country v první verzi odmítnout | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
-| MA-10-0256 | 1794,6089 | Odmítnout srozumitelně | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
-| MA-10-0257 | 1794,6089 | Odmítnout atomicky | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
-| MA-10-0258 | 1794,6089 | Identita při odmítnutí beze změny | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
-| MA-10-0259 | 1794,6089 | Historie beze změny | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
-| MA-10-0260 | 1794,6089 | Eligibility beze změny | NOT YET AUDITED | NOT YET AUDITED | Z≠ | Ø |
+| MA-10-0255 | 1794,6089 | Pozdější přestup Country → Country v první verzi odmítnout | PARTIAL | PARTIAL | R10GUARD + Z≠ | Ø |
+| MA-10-0256 | 1794,6089 | Odmítnout srozumitelně | NOT IMPLEMENTED | NOT IMPLEMENTED | R10GUARD + Z≠ | Ø |
+| MA-10-0257 | 1794,6089 | Odmítnout atomicky | PARTIAL | PARTIAL | R10GUARD + Z≠ | Ø |
+| MA-10-0258 | 1794,6089 | Identita při odmítnutí beze změny | PARTIAL | PARTIAL | R10GUARD + Z≠ | Ø |
+| MA-10-0259 | 1794,6089 | Historie beze změny | PARTIAL | PARTIAL | R10GUARD + Z≠ | Ø |
+| MA-10-0260 | 1794,6089 | Eligibility beze změny | PARTIAL | PARTIAL | R10GUARD + Z≠ | Ø |
 | MA-10-0261 | 1831 | MSA Tour je společný profesionální okruh | PARTIAL | PARTIAL | T | P5 |
 | MA-10-0262 | 1831 | World Tour je jeho součástí | PARTIAL | PARTIAL | T | P5 |
 | MA-10-0263 | 1831 | Elite Tour je jeho součástí | PARTIAL | PARTIAL | T | P5 |
-| MA-10-0264 | 1831 | Challenger Tour je jeho součástí | NOT YET AUDITED | NOT YET AUDITED | T≠ | P5 |
-| MA-10-0265 | 1831 | Development Tour je jeho součástí | NOT YET AUDITED | NOT YET AUDITED | T≠ | P5 |
+| MA-10-0264 | 1831 | Challenger Tour je jeho součástí | NOT IMPLEMENTED | NOT IMPLEMENTED | R10TOUR + T≠ | P5 |
+| MA-10-0265 | 1831 | Development Tour je jeho součástí | NOT IMPLEMENTED | NOT IMPLEMENTED | R10TOUR + T≠ | P5 |
 | MA-10-0266 | 1831 | Hráč není trvale přiřazen jedné úrovni | IMPLEMENTED | IMPLEMENTED | T | P5 |
 | MA-10-0267 | 1831 | Může nastupovat napříč úrovněmi podle pravidel turnajů | PARTIAL | PARTIAL | T | P5 |
 
@@ -498,3 +498,15 @@ Můj úsudek k uvedeným ID, oddělený od rozhodnutí a počtů. Dopady nepozor
 - **PROPOSAL-10-003.** V Adminu oddělit opravu zdrojového profilu od kariérní žádosti a před operací zobrazit chybějící pole s odkazem na opravu. Zásah bude dohledatelný, přibude další uživatelský krok. Jak má správce poznat, které již uložené verze se opravou nesmějí změnit?
 - **PROPOSAL-10-004.** Veřejný profil sestavovat z výslovně povolených polí stejné revize a týdne, centrálně formátovat věk a u odmítnutí vysvětlit nedostupnost bez úniku existence budoucího hráče. Cena je další údržba veřejné projekce a souběžné kontroly všech čteček. Má nepřístupná identita a neexistující ID dostat navenek stejnou odpověď?
 - **PROPOSAL-10-005.** Nad uchovanými výsledky měřit čas otevření profilu, paměť a počet dotazů s odvoditelným indexem podle větve, revize, hráče a týdne. Porovnávat se čtením bez indexu, včetně úplného Replay. Přínosem je rychlejší historie bez ztráty důkazů, cenou obnova indexu. Které interaktivní čtení má mít přednost při měření 25 a 50 sezon?
+
+## R10 · Došetření všech zbývajících evidovaných pravidel (23.12.)
+
+**R10CORE.** Oba piny deklarují `GenerationSource` / `SourceGeneration` s hodnotou imported ([B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/players/initial_pool.py#L27-L37) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/initial_pool.py#L27-L37)), bootstrap přenáší provenienci; žádný skutečný import kanonického hráče s tímto zdrojem nalezen (viz §9 R09 import, neplést s manual overrides CSV). Proto P. Custom create má striktní povinné hodnoty, zvlášť nationality, ale ne úplná pole M1714–28. Nedokončený lokální formulář ani návrh generace není uložený neúplný Player Draft s lokální červenou blokací příslušné operace (§25 D09 je Edition, ne Player). A2, U, S již skutečné omezené důkazy; žádné výškové/hmotnostní vstupy v kanonickém zápasu, proto ani mechanismus nezávislých výhod/nevýhod neexistuje. Historické fyzické údaje nejsou vydávány z dnešní hodnoty v U, ale nejsou modelovány/showable; P, nikoli PASS. G konkrétní změna nationality v oddělené exhibici zachovala ID a starý zápas, ne Official změna reprezentace.
+
+**R10REP.** Nová cílená statická kontrola obou stromů src/web: nesledují typed Sporting Representation, World Select či kariérní country-transfer authority. Country code + nationality jsou řetězce, nikoli invariant verzované identity. [Lifecyle B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/players/calendar_lifecycle.py#L19-L55) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/calendar_lifecycle.py#L19-L55) nese ID, narození, věk a source fingerprint; žádná časová reprezentace. A a G již konkrétně odlišily odmítnutý neznámý kód v legacy poolu a přijetí WRL/NTL/UNK jako obyčejných třípísmenných kódů v C exhibit. N pro potřebný typ a jeho zákaz country/federace/území/populace, ne tvrzení, že reálná World země již vznikla; ani nepřítomnost týmové soutěže není důkaz pravidla World Select (§26, budoucí týmová vrstva). Individuální body, tituly a kariérní high se obecně počítají podle ID (L/H, §18/19/21), nikoliv nationality. Proto P pro rovnost a pokračování bodů, generic prize money může rovněž pracovat podle ID, ale chybí skutečné typed World/Neutral, případ změny a úplný native payout. G omezeně zachová starý match context; Saved draw/Ranking immutable (§7/15/18), nikoliv starou skutečnou vlajku/symbol s verzovanou reprezentací. Country records H agregují kódy a nemají separátní World/Neutral ani origin routing; N pro tato pravidla. Absence řízeného přestupu není kalibrovaná vzácnost ani pravděpodobnost nula schválená Masterem. Zákazy a podmínky čekání, eligibility/nomination/approval nemají svůj stav ani authority; P pouze běžné pokračování individuální hry podle ID, nikoliv přechod ve stavu čekání. Nevydávat je za současné incidenty.
+
+**R10GUARD.** §31 PAQ-143 požaduje explicitní atomické odmítnutí pozdější Country→Country v prvním vydání. C native manual roster update jen samostatná exhibice ([native_empty](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_empty.py#L296-L320)), generic legacy pool edit má oddělený `InitialPoolPlayerUpdate` povolující nationality, ne country_code a kariérní eligibility ([B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/players/initial_pool.py#L181-L203) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/initial_pool.py#L181-L203)). Signed population/owned Saved gates (§7/9) jsou dílčí ochrana identity/history, ne prokázaný zákaz s přesným důvodem a unchanged eligibility; P 0255/57–60, N 0256. FIND-10-005 zůstává acceptance evidence gap, nelze tvrdit skutečné porušení či V. Po zavedení typed modelu cílený odmítnutý příkaz v běžné native kariéře, porovnat ID, historii, eligibility, Saved a draft po restartu; ne opakovat G nebo A2.
+
+**R10TOUR.** 0264/65 N kodifikace společných Challenger/Development úrovní v produkčním TourLevel (World/Elite only), ne tvrzení, že katalog nemá nižší názvy; viz §14 R14F2 a §26. D06 76 World Tour není nižší ecosystem a summary-only autorita stále chybí.
+
+**Priorita auditora (nikoli scope decision):** Dříve než zvlášť simulovat migraci či týmové nominace, zavést minimální immutable origin + typed Country/World/Neutral + effective-week version a neměnné odkazy ve skutečné účasti a výsledku; odmítnout neúplný simulační profil ve společné authority a odlišit opravu před startem od pozdějšího přestupu. Tím zabráníme historické misattribution hned u první dlouhé kariéry. Přesná fyzická matematika otevřená; nedovozovat z absence vliv na sportovní výsledek. Žádné nové testy ani V: využity A/U/G/S/H a navazující §5/7/9/14/18/21/26.

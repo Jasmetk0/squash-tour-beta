@@ -21,7 +21,7 @@
 
 - **§6 rozpracováno:** 266 položek (257 účinných), 257 B / 257 C posouzených, 21/21 ověřených (včetně dřívějších přesných aritmetických důkazů §3). Reprodukován nesoulad Earth jednoletého labelu s Entry Timing a nesoulad source/effective clocku v projekci (C správně explicitně opraví event datum). Viz [§6](chapter_06.md). Přechody i Simulation Slots zatím zejména statická evidence; přímé sportovní návaznosti dále v §13–18.
 
-- **§13 rozpracováno:** 251 položek (240 účinných), 196 B / 202 C posouzených. T13-1/2 reprodukují neoznámený plán v obecné Viewer calendar projekci, včetně neúplné Ranked edice (pouze uložený Admin stav; nativní C má notice kontrolu). C přidává fixture Series/Plan identity (ne obecnou history/materialization). Q/Main stejného i různých weeků má důkaz #2292, oddělený od skutečného FAX/ATP. Lifecycle mimořádných turnajů odložený M2302 není blocker PA. Viz [§13](chapter_13.md).
+- **§13 rozpracováno:** 251 položek (240 účinných), 215 B / 218 C posouzených. T13-1/2 reprodukují neoznámený plán v obecné Viewer calendar projekci, včetně neúplné Ranked edice (pouze uložený Admin stav; nativní C má notice kontrolu). C přidává fixture Series/Plan identity (ne obecnou history/materialization). Q/Main stejného i různých weeků má důkaz #2292, oddělený od skutečného FAX/ATP. Lifecycle mimořádných turnajů odložený M2302 není blocker PA. Viz [§13](chapter_13.md).
 
 - **§14 rozpracováno:** 77 ID (70 účinných), 29/29 B/C posouzených. T14-1 reprodukoval změnu seed bodové tabulky při pouhém přeuspořádání konfliktních Category templates; prefill S2 naopak drží původní hodnoty. File authoring není Run-local sportovní autorita. [§14](chapter_14.md).
 - **§15 dva výřezy:** 336 ID (318 účinných), 241 B / 261 C posouzených. Klasické losy a hlavní group kontrakt mají významnou statickou implementaci; chybí Q skupiny, RET LL eligibility a sjednocení RET skupinových cest (T15-1). §16–18 dále, pak doplnit zbývající důkazy. [§15](chapter_15.md).
@@ -132,3 +132,5 @@ Pro kontrolu §1 stačí vybrat řádky začínající `| MA-01-`, rozdělit sed
 **§13 residual R13I/L:** 169/182 z 240 účinných evidovaných, U71/58, T13-3 generic overlap a duplicate plan přímo reprodukovány B/C; first-rally edition numbering chybí, mimořádné lifecycle výslovně mimo PA. Dále lazy/Inherited Plans a bulk.
 
 **§13 residual R13P/B:** 196/202 z 240 účinných evidovaných, U44/38; legacy Season Builder má skutečný create-only apply, ale T13-4 prokázal uložený SW25 bez správného year clock a explicitní points při clean validation. Template copy-missing není lazy Series/Edition materializer. Dále Match Day/slot scheduling.
+
+**§13 residual R13SC/AV:** 215/218 z 240 účinných evidovaných, U25/22; legacy fair-rest pouze heuristika priority 3, dalších 6 neplněno jako celek. C skutečné entry slot callers neposílají obligations/travel, konkrétní signed cutoff review má vlastní omezený same-week certificate. Další lifecycle/announcement.

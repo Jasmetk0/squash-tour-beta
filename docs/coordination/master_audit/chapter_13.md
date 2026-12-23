@@ -164,8 +164,8 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0119 | 2387 | Turnaj může přes více weeků | PARTIAL | PARTIAL | QX | Ø |
 | MA-13-0120 | 2391 | Samostatné Qualification Weeks | PARTIAL | PARTIAL | QX | Ø |
 | MA-13-0121 | 2392 | Samostatné Main Draw Weeks | PARTIAL | PARTIAL | QX | Ø |
-| MA-13-0122 | 2394 | Main může výjimečně více než dva weeky | NOT YET AUDITED | NOT YET AUDITED | SC | Ø |
-| MA-13-0123 | 2396 | MD >2 týdny pouze neblokující varování, Q se nepočítá | NOT YET AUDITED | NOT YET AUDITED | SC | Ø |
+| MA-13-0122 | 2394 | Main může výjimečně více než dva weeky | PARTIAL | PARTIAL | R13SC schedule span | Ø |
+| MA-13-0123 | 2396 | MD >2 týdny pouze neblokující varování, Q se nepočítá | INCORRECT | INCORRECT | R13SC duration warning | Ø |
 | MA-13-0124 | 2398 | Kvalifikace dokončena před MD | PARTIAL | PARTIAL | QX SL | Ø |
 | MA-13-0125 | 2398 | Q a MD mohou sdílet stejný week | PARTIAL | PARTIAL | QX | Ø |
 | MA-13-0126 | 2398 | Q+MD mohou probíhat v oddělených weecích | PARTIAL | PARTIAL | QX | Ø |
@@ -173,7 +173,7 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0128 | 2407 | Match Day Slot bez skutečného času, ne fixně 7 | PARTIAL | PARTIAL | SC | Ø |
 | MA-13-0129 | 2409 | Každá Edition Round Schedule i Match Schedule | PARTIAL | PARTIAL | SC | Ø |
 | MA-13-0130 | 2411 | Každé kolo jeden nebo souvislý rozsah slotů | PARTIAL | PARTIAL | SC | Ø |
-| MA-13-0131 | 2412 | Jedno kolo může trvat více dní | NOT YET AUDITED | NOT YET AUDITED | SC | Ø |
+| MA-13-0131 | 2412 | Jedno kolo může trvat více dní | PARTIAL | PARTIAL | R13SC schedule span | Ø |
 | MA-13-0132 | 2413 | Zápasy mají den a pevné zveřejněné pořadí | PARTIAL | PARTIAL | SC | Ø |
 | MA-13-0133 | 2414 | Feedery a Q→MD pořadí | PARTIAL | PARTIAL | SC QX | Ø |
 | MA-13-0134 | 2414 | Minimální potřebný odpočinek | PARTIAL | PARTIAL | SC | Ø |
@@ -181,44 +181,44 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0136 | 2416 | Ruční úprava, nevalidní schedule nelze potvrdit | PARTIAL | PARTIAL | SC | Ø |
 | MA-13-0137 | 2418 | Postupnost zápasů dne podle uloženého pořadí | PARTIAL | PARTIAL | SC SL | Ø |
 | MA-13-0138 | 2418 | Pozdější zápas čte fatigue/stamina/health z dřívějšího | PARTIAL | PARTIAL | SL §11 | Ø |
-| MA-13-0139 | 2420 | Automaticky hledat platné a férové rozložení | PARTIAL | PARTIAL | SC | Ø |
+| MA-13-0139 | 2420 | Automaticky hledat platné a férové rozložení | PARTIAL | PARTIAL | SC R13SC | Ø |
 | MA-13-0140 | 2424 | Placeholder lze plánovat, zápas jen po vyřešení feederů a obou hráčů | PARTIAL | PARTIAL | SC QX | Ø |
 | MA-13-0141 | 2425 | Nejvýše jeden zápas hráče za Match Day Slot | PARTIAL | PARTIAL | SC | Ø |
 | MA-13-0142 | 2426 | Další zápas nejdříve příští denní slot | PARTIAL | PARTIAL | SC | Ø |
 | MA-13-0143 | 2427 | Q hotová než začne Main | PARTIAL | PARTIAL | QX | Ø |
 | MA-13-0144 | 2428 | Všechna kola ve weeks a Round Schedule | PARTIAL | PARTIAL | SC QX | Ø |
 | MA-13-0145 | 2430 | Neproveditelnost vrátí konkrétní chybu a návrh opravy | PARTIAL | PARTIAL | SC | Ø |
-| MA-13-0146 | 2434 | Fair-rest priorita 1 maximalizovat minimum recovery | NOT YET AUDITED | NOT YET AUDITED | SC | Ø |
-| MA-13-0147 | 2435 | Fair-rest priorita 2 minimalizovat rozdíl recovery | NOT YET AUDITED | NOT YET AUDITED | SC | Ø |
-| MA-13-0148 | 2436 | Fair-rest priorita 3 pozdější předchozí zápas | PARTIAL | PARTIAL | SC | Ø |
-| MA-13-0149 | 2437 | Fair-rest priorita 4 Q/LL přiměřený odpočinek | NOT YET AUDITED | NOT YET AUDITED | SC | Ø |
-| MA-13-0150 | 2438 | Fair-rest priorita 5 hráč po finále předchozího weeku co nejpozději | NOT YET AUDITED | NOT YET AUDITED | SC | Ø |
-| MA-13-0151 | 2439 | Fair-rest priorita 6 zachovat zveřejněný schedule | NOT YET AUDITED | NOT YET AUDITED | SC | Ø |
-| MA-13-0152 | 2440 | Fair-rest priorita 7 deterministická náhodnost pouze při rovnosti | PARTIAL | PARTIAL | SC | Ø |
+| MA-13-0146 | 2434 | Fair-rest priorita 1 maximalizovat minimum recovery | NOT IMPLEMENTED | NOT IMPLEMENTED | R13SC no optimizer | Ø |
+| MA-13-0147 | 2435 | Fair-rest priorita 2 minimalizovat rozdíl recovery | NOT IMPLEMENTED | NOT IMPLEMENTED | R13SC no optimizer | Ø |
+| MA-13-0148 | 2436 | Fair-rest priorita 3 pozdější předchozí zápas | PARTIAL | PARTIAL | SC R13SC | Ø |
+| MA-13-0149 | 2437 | Fair-rest priorita 4 Q/LL přiměřený odpočinek | PARTIAL | PARTIAL | R13SC min-day and fixed schedule | Ø |
+| MA-13-0150 | 2438 | Fair-rest priorita 5 hráč po finále předchozího weeku co nejpozději | NOT IMPLEMENTED | NOT IMPLEMENTED | R13SC no optimizer | Ø |
+| MA-13-0151 | 2439 | Fair-rest priorita 6 zachovat zveřejněný schedule | PARTIAL | PARTIAL | R13SC min-day and fixed schedule | Ø |
+| MA-13-0152 | 2440 | Fair-rest priorita 7 deterministická náhodnost pouze při rovnosti | PARTIAL | PARTIAL | SC R13SC | Ø |
 | MA-13-0153 | 2442 | Ranking/seed/národnost/popularita nevytvářejí rest výhodu | PARTIAL | PARTIAL | SC | Ø |
-| MA-13-0154 | 2444 | Potvrzené pořadí se znovu nehází | PARTIAL | PARTIAL | SC | Ø |
+| MA-13-0154 | 2444 | Potvrzené pořadí se znovu nehází | PARTIAL | PARTIAL | SC R13SC | Ø |
 | MA-13-0155 | 2444 | Viewer pořadí bez slibu přesných hodin | PARTIAL | PARTIAL | SC | Ø |
 | MA-13-0156 | 2446 | Schedule zveřejnit po potvrzení | PARTIAL | PARTIAL | SC PUB | Ø |
-| MA-13-0157 | 2446 | Změny viditelně označit a jen nutný dotčený rozsah | NOT YET AUDITED | NOT YET AUDITED | SC PUB | Ø |
+| MA-13-0157 | 2446 | Změny viditelně označit a jen nutný dotčený rozsah | NOT IMPLEMENTED | NOT IMPLEMENTED | R13SC no minimal reflow | Ø |
 | MA-13-0158 | 2448 | Budoucí zápasy s feeder placeholders | PARTIAL | PARTIAL | SC QX | Ø |
-| MA-13-0159 | 2448 | Po určení hráčů potvrdit či minimálně přesunout | NOT YET AUDITED | NOT YET AUDITED | SC | Ø |
+| MA-13-0159 | 2448 | Po určení hráčů potvrdit či minimálně přesunout | PARTIAL | PARTIAL | R13SC min-day and fixed schedule | Ø |
 | MA-13-0160 | 2450 | Match Day Slot není globální Simulation Slot ani Entry okno | PARTIAL | PARTIAL | SL §6 | Ø |
 | MA-13-0161 | 2452 | Přesné hodiny/kapacita/venue a mimořádné změny odloženy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-13-0162 | 2456 | Podmínky kurtů a jejich stylový matchup mimo první verzi | UNDECIDED | UNDECIDED | M scope | Ø |
 | MA-13-0163 | 2460 | Wi s více současnými turnaji bez pevného maxima | PARTIAL | PARTIAL | SL QX | Ø |
-| MA-13-0164 | 2462 | Neplošný zákaz dvou turnajů ve weeku | PARTIAL | PARTIAL | PRT | Ø |
-| MA-13-0165 | 2462 | Rozhoduje reálná kolize dostupnosti a travel | PARTIAL | PARTIAL | PRT | Ø |
-| MA-13-0166 | 2462 | Nedořešené vícenásobné závazky disciplinary | NOT YET AUDITED | NOT YET AUDITED | §20 | Ø |
-| MA-13-0167 | 2464 | Rychlé vyřazení a druhý turnaj automaticky prověřit, ne automatická vina | NOT YET AUDITED | NOT YET AUDITED | §20 | Ø |
-| MA-13-0168 | 2464 | Nenastoupení kvůli kolizi závažnější | NOT YET AUDITED | NOT YET AUDITED | §20 | Ø |
-| MA-13-0169 | 2466 | Still Competing podmíněný stav Entry | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-13-0170 | 2466 | Včasné označené podmíněné odstoupení omluvené | NOT YET AUDITED | NOT YET AUDITED | PRT | Ø |
-| MA-13-0171 | 2468 | Přesun dle místa a Match Day/Simulation Slot | NOT YET AUDITED | PARTIAL | PRT | Ø |
-| MA-13-0172 | 2468 | Stejná země neznamená automaticky travel feasible | NOT YET AUDITED | PARTIAL | PRT | Ø |
+| MA-13-0164 | 2462 | Neplošný zákaz dvou turnajů ve weeku | PARTIAL | PARTIAL | PRT R13AV | Ø |
+| MA-13-0165 | 2462 | Rozhoduje reálná kolize dostupnosti a travel | PARTIAL | PARTIAL | PRT R13AV | Ø |
+| MA-13-0166 | 2462 | Nedořešené vícenásobné závazky disciplinary | PARTIAL | PARTIAL | R13AV §20 discipline | Ø |
+| MA-13-0167 | 2464 | Rychlé vyřazení a druhý turnaj automaticky prověřit, ne automatická vina | NOT IMPLEMENTED | NOT IMPLEMENTED | R13AV §20 no investigation | Ø |
+| MA-13-0168 | 2464 | Nenastoupení kvůli kolizi závažnější | NOT IMPLEMENTED | NOT IMPLEMENTED | R13AV §20 no investigation | Ø |
+| MA-13-0169 | 2466 | Still Competing podmíněný stav Entry | NOT IMPLEMENTED | PARTIAL | R13AV concrete availability | Ø |
+| MA-13-0170 | 2466 | Včasné označené podmíněné odstoupení omluvené | NOT IMPLEMENTED | NOT IMPLEMENTED | R13AV §20 no investigation | Ø |
+| MA-13-0171 | 2468 | Přesun dle místa a Match Day/Simulation Slot | NOT IMPLEMENTED | PARTIAL | R13AV concrete availability | Ø |
+| MA-13-0172 | 2468 | Stejná země neznamená automaticky travel feasible | NOT IMPLEMENTED | PARTIAL | R13AV concrete availability | Ø |
 | MA-13-0173 | 2468 | Detailní lety/trasy/víza mimo simulaci | UNDECIDED | UNDECIDED | M scope | Ø |
-| MA-13-0174 | 2468 | Proveditelný přesun vytváří Travel Load | PARTIAL | PARTIAL | §5 AG | Ø |
-| MA-13-0175 | 2468 | Turnaj nepřesouvá kola kvůli individuálnímu programu automaticky | NOT YET AUDITED | NOT YET AUDITED | SC | Ø |
-| MA-13-0176 | 2468 | Admin výjimka konzistentní a auditovaná | NOT YET AUDITED | NOT YET AUDITED | SC | Ø |
+| MA-13-0174 | 2468 | Proveditelný přesun vytváří Travel Load | PARTIAL | PARTIAL | §5 AG R13AV | Ø |
+| MA-13-0175 | 2468 | Turnaj nepřesouvá kola kvůli individuálnímu programu automaticky | PARTIAL | PARTIAL | R13AV schedule immutability | Ø |
+| MA-13-0176 | 2468 | Admin výjimka konzistentní a auditovaná | PARTIAL | PARTIAL | R13AV schedule immutability | Ø |
 | MA-13-0177 | 2470 | Přesné travel prahy, sankce a důkaz podezření otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-13-0178 | 2470 | Migrace nepřepíše starší pravidla a výsledky | PARTIAL | PARTIAL | §7 §6 | Ø |
 | MA-13-0179 | 2474–2486 | Prestige Score, Category default, vývoj, modifier, Appeal a přesná škála prozatímní | UNDECIDED | UNDECIDED | M | Ø |
@@ -295,7 +295,7 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0250 | 2547 | AI nečte skryté plány či budoucí announcement | NOT YET AUDITED | PARTIAL | PUB | Ø |
 | MA-13-0251 | 2549 | Predikce budoucího opakování turnaje z veřejné historie pozdější směr | UNDECIDED | UNDECIDED | M scope | Ø |
 
-Dílčí vzorek 251 ID, 240 účinných (včetně stále rozhodnutých budoucích kontraktů mimo PA); audit B 196, C 202; zbývá U 44/38. Žádná celková shoda §13 netvrzena; další volné ID MA-13-0252. Kombinované řádky, budoucí odložené podrobnosti a překryvy §4/§6/§15 doplnit/dedup. Prioritně §14–18.
+Dílčí vzorek 251 ID, 240 účinných (včetně stále rozhodnutých budoucích kontraktů mimo PA); audit B 215, C 218; zbývá U 25/22. Žádná celková shoda §13 netvrzena; další volné ID MA-13-0252. Kombinované řádky, budoucí odložené podrobnosti a překryvy §4/§6/§15 doplnit/dedup. Prioritně §14–18.
 
 **Residual reuse §4/R4S-3:** MA-13-0011/12/0072/73/74 přehodnoceny P na obou pinech. Dry-run candidate ID/key deterministic/read-only, obsahuje ale name/category/week a ne obecný stabilní Series+season+occurrence; C má fixture-specific S2 materialization. Ne nový runtime důkaz.
 
@@ -351,3 +351,20 @@ Není důkaz, že běžný nativní C builder použil toto staré schema nebo ž
 **R13B – hromadná práce s Series.** Planning template import umí explicitní source event IDs, copy missing po preflight, backup, provenance a explicitní confirmation, ale ne výběr existujících ročníků vybrané Series napříč sezonami ani per-property target edit/copy set. B/C search a TournamentMasterService §13/R13I opakovaný current derived name, special ATP reference viewer a C S2 snapshot nikoli Admin Series editor. Proto MA-13-0113–17 N, i když planning template preview existuje, nejde o zaměnitelný mechanismus. MA-13-0118 P pro snapshot kopií v planning template (jednorázový přečtený source object, pozdější registry změna jej nepřepíše), ale cross-Edition property-copy workflow neexistuje. 
 
 **Lokátory §13.3:** M2308 intro k 0068–70; M2318 spouštěče 0075–79; M2338 souhrn vlastností 0096–0100; M2350 intro k volbám 0103; M2360 scopes 0105–08. Všech pět aliasy, žádný nový MA. 
+
+## Residual R13SC/AV · Match Day, fair-rest a souběhy · 23.12. 17:52 CET
+
+**R13SC – časový rozsah.** [B/C SeasonCalendarService persisted validation](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/season_calendar_service.py#L326-L340) dovolí víceweekové duration uvnitř sezony, ale warning duration_unusually_long vyvolá až celková duration **>3**, další warning event_spans_many_weeks při end-start>=3. Rozhodnutí M2396 je **Main Draw >2 týdny** nezávisle na Q. Tři týdny čistého MD tedy nevygenerují požadovaný duration warning, zatímco čtyři týdny celkem včetně Q mohou upozornit i pro dvoutýdenní MD. Statický přímý rozpor, MA-13-0123 X B/C, ne tvrzení o nové sportovní chybě C. [KnockoutRunSchedule](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/knockout_run_schedule.py) domain umožňuje rozložit různé rounds do více weeků jedné sezony, exact chronological keys, explicit round counts per physical bracket, každý round má jedinou pozici; C [configured_qmain](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/configured_qmain.py#L215-L270) explicit schedule source lineage, datum první Q a poslední MD, old pilot restricted consecutive W52 Q/MD and 4/4/1 shape; C nové versioned geometry podporuje libovolné validní W52/W61 rounds within season, nikoli libovolný ATP profile ani Team WC. ATP [schedule preview](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/atp_knockout_schedule_preview.py#L35-L84) validuje výslovný návrh proti exact source Q/Main weeks, read-only sporting_execution_ready=False. B generic scheduler manual day positions může rozdělit jednotlivé zápasy kola, auto plan mapuje round→jeden day; C canonical scheduler vždy jedna pozice round, bez obecného rozsahu více dnů. P pro víceweekové Main a rozdělení round, žádný důkaz celého Admin tříweekového Main play-through. §6/§15 QX důkazy 35/39 games neutral (§13/QX), nikoli další nový test.
+
+### FIND-13-006 · P1 · Fair-rest scheduler neoptimalizuje rozhodnutou lexikografickou sadu
+
+[B implementation](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/authoritative_run_simulation_driver.py#L11506-L11574) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/authoritative_run_simulation_driver.py#L11575-L11640): přiřadí day=round, pro MD posun o Q rounds, zkontroluje feeder earlier day a známého hráče jen jednou/den. Sort klíč max(feeder day,within-day order), deterministic hash, group id. First-round/direct-only matches mají (0,0) bez ohledu na carryover minulého týdne. C native používá explicit round positions, místo optimalizace těchto sedmi priorit. Samotný provenance text driveru uvádí carryover/minimal-reflow/travel optimization remains follow-up. Není sedmikriteriální lexicographic optimizer. Priority 1/2 N; 3 P (heuristika later feeder); 4 P (po Q přísně později, ne maximalizace rozumného rest); 5 N carryover; 6 P immutable layout, ne minimal reflow; 7 P deterministický tie-break pouze mezi rovnostmi této heuristiky, ne všech 6 priorit. [C adopt_schedule](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/authoritative_run_simulation_driver.py#L11764-L11835) přes request/revision fingerprint writer lock, exact retry, jinak **week schedule is already adopted and immutable**, stejný guard na preview. [Saved Match Schedule read model](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_saved_tour_match_schedule.py#L81-L138) promítne přesný původní schedule/group a teprve existující match_id, ne auto minimální přesun po vyřešení hráčů, nezobrazí v1 jako v2. Chybí obecná živá oprava publikovaného pořadí při replacement, venkovní změny mimo PA M2302 ale běžné změny a fair-rest contract M2446 v PA zůstávají. MA-13-0157 N pro change/reflow workflow, ne odsouzení bezpečné immutability.
+
+**Doporučení (nikoli rozhodnutí):** ponechat explicitní time authority, nejdřív validní deterministic scheduler s měřitelnými hard constraints a zveřejnit fairness diagnostics (min rest gap, imbalance, earlier feeder pos, Q/LL, carryover, moved slots). Pak lexicographic score pro porovnání platných schedule variant; zachovat původní verified schedule a auditované minimální změny, ne přeházet aktivní slot po tichém no-show. Pro PA testovat neutrální bracket s konkrétním feeder gap a následným turnajem (bez dlouhé simulace) při implementaci, nikoli znovu všechny stávající regression.
+
+### FIND-13-007 · P1 · Entry portfolio upozornění není obecná skutečná travel availability/discipline
+
+C [EntryObligation/EntryTravelCheck](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/entry_portfolio.py#L48-L88) umí explicitní match_positions, still_competing_from a feasible/infeasible/unknown; _attention#L219–242 čte tyto vstupy. Důležité zpřesnění: skutečné volání [native_entry_portfolio.py#L852-L862](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_entry_portfolio.py#L852-L862) předává life, schedules, slot, public_ids, prior, **ne obligations/travel** (default prázdné). Stejný [FAX v0.3 first entry caller](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_fax_v03_first_entry.py#L117-L128); second reuse _freeze_main. Proto typed _attention existuje, ale nelze jej vydat za produkci všech takových signálů ve skutečném automatickém Entry slotu. Alternativní **skutečně zapojená** concrete availability _review_cutoffs [C native_entry_portfolio#L1060-L1077](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_entry_portfolio.py#L1060-L1077) a [native_commitment_review](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_commitment_review.py): warning based on actual signed cuts plus package round schedule; ReviewedTransfer je explicitní directional site certificate pro whole-Edition gap, ne producer vzdálenosti, ani airline; _check_pair#L1106–1143 dovolí overlap potential same-site fields a nechá actual slot conflict na global authority, separate site vyžaduje reviewed certificate jinak ValueError. Obě cesty review_cutoffs a _check_pair nejprve testují průnik **week sets**, nikoli obecnou adjacent-week transfer availability. Příklad: final W20 slot poslední a druhý venue W21 slot1 bez společného weeku zde review přeskočí (statická inference, ne konkrétní odehraný incident). V rámci týdne může conservative whole-Edition gap odmítnout skutečně dosažitelný transfer po časné prohře. §5/R4 travel_modifier consumer existuje, zdroj travel load chybí, §20 už doložil, že warning != disciplinary case. B nenašel obdobnou still_competing ani ReviewedTransfer authority, starší legacy Week Lock/commitment nepokrývá v70 travel. 
+MA-13-0166 P pro dílčí detection a explicit disciplinární zero; 0167/68/70 N pro automatické investigation rychlého vyřazení, skutečné závažnější no-show a omluvené conditioned WD; neimplikovat úmysl z rychlé prohry. 0169/71/72 B N (specializovaný contract), C P konkrétní portfolio/site certificate, 0175/76 P immutable schedule a explicit auditovaný initial adopt, ne sportovní recovery/reflow exception. Všechna numerická pravidla kalibrace zůstávají otevřená, nic nově neschvalujeme. Doporučení (nikoli rozhodnutí): producer actual obligation facts z Saved match positions a výsledků/withdrawal, directional travel evidence od skutečného last played slotu k next commitment (včetně season/week hranic), action attention→review→historically versioned policy, ne tvrdá vina nebo stejný-week blanket lock. Později Travel Load zavést jako explicitní state effect, ne podruhé do výkonu. Bez nového runtime testu nyní.
+
+**Lokátory §13.4:** M2389 intro → 0120–21; M2400,2402,2403 příklad legální překrývající chronologie již 0125–27; M2422 hard-rule intro → 0140–45; M2432 lexicographic intro → 0146–52. Šest lokátorů reconciled aliasy. §13.6 všechny recorded U posouzeny; další §13.8/9.

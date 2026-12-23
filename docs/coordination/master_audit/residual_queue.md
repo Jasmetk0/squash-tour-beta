@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1590 C1522 (aktualizace §4 a §6 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1571 C1506 (aktualizace §4 a §6 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -17,7 +17,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 |---|---|---:|---:|---:|---:|---|
 | [§4](chapter_04.md) | partial/alias | 368 | 1 | 1 | 13 (vysvětleno) | MA-04-0369 |
 | [§6](chapter_06.md) | partial/alias | 266 | 0 | 0 | 0* | MA-06-0267 |
-| [§13](chapter_13.md) | partial/alias | 251 | 44 | 38 | 9* | MA-13-0252 |
+| [§13](chapter_13.md) | partial/alias | 251 | 25 | 22 | 3* | MA-13-0252 |
 | [§15](chapter_15.md) | partial/alias | 336 | 77 | 57 | 17 | MA-15-0337 |
 | [§16](chapter_16.md) | partial/alias | 130 | 11 | 11 | 2 | MA-16-0131 |
 | [§17](chapter_17.md) | partial/alias | 315 | 63 | 63 | 13 | MA-17-0316 |
@@ -385,3 +385,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§13 R13I/L:** 169/182 assessed, U 71/58; §13.1 2 unaddressed M lines reconciled as aliases, scope M2196. T13-3 focus generic same-Series overlap and duplicate plan, no new IDs. Next §13.3.
 
 **§13 R13P/B:** 196/202 assessed, U 44/38; §13.3/3.1 recorded U now resolved; 5 locators aliases. T13-4 downstream actual create-only date/points mismatch, no new MA. Next §13.4.
+
+**§13 R13SC/AV:** 215/218 assessed, U 25/22; §13.4/6 recorded U resolved, 6 locators aliasy, remaining §13.8/9. No new tests or MA.

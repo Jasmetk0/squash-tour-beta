@@ -36,7 +36,7 @@
 | [23 · Viewer navigace a stránky (částečně)](chapter_23.md) | 4328–4492 | 10 | 106* | ? | 60* | 62* | — | — |
 | [24 · Export, import a přenositelnost (částečně)](chapter_24.md) | 4493–4579 | 4 | 68* | ? | 59* | 59* | — | — |
 | [25 · Audit, bezpečné mutace a validace (částečně)](chapter_25.md) | 4580–4755 | 9 | 148* | ? | 105* | 108* | — | — |
-| [26 · Velké samostatné soutěže (částečně)](chapter_26.md) | 4756–4881 | 11 | 132* | ? | 68* | 72* | — | — |
+| [26 · Velké samostatné soutěže (částečně)](chapter_26.md) | 4756–4881 | 11 | 132* | ? | 118* | 118* | — | — |
 | [27 · Design a UX (částečně)](chapter_27.md) | 4882–5255 | 26 | 288* | ? | 233* | 233* | — | — |
 | [28 · Přehled nyní pevně rozhodnutých základů (411 souhrnných aliasů)](chapter_28.md) | 5256–5675 | 1 | 0 | ? | — | — | — | — |
 | [29 · Prozatímní pracovní pravidla (88 aliasů)](chapter_29.md) | 5676–5770 | 1 | 0 | ? | — | — | — | — |
@@ -73,7 +73,7 @@
 \* §23: 106 ID, 99 účinných (převážně Viewer po PA), 60 B / 62 C posouzených; další volné MA-23-0107. Zvlášť povinný Admin PA Replay.
 \* §24: 68 ID, 64 účinných, 59 B / 59 C posouzených; další volné MA-24-0069; §3 V34–47 důkazy neopakovány, stock archivy vs private L5 CLI.
 \* §25: 148 ID, 139 účinných, 105 B / 108 C posouzených; další volné MA-25-0149; §25.1–6.1 + D09 pokryty výřezy, zbývající U a atomizace otevřené.
-\* §26: 132 ID, 118 účinných, 68 B / 72 C posouzených; další volné MA-26-0133. Team WC a olympiáda mimo PA, viz [§26](chapter_26.md).
+\* §26: 132 ID, 118 účinných, 118 B / 118 C posouzených; další volné MA-26-0133. Team WC a olympiáda mimo PA, viz [§26](chapter_26.md).
 
 \* §27.17–20: 90 ID, 87 účinných, 75 B / 75 C posouzených; další volné MA-27-0091.
 

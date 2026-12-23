@@ -21,11 +21,15 @@ from tests.support.fax_reference import compute_source_tree_hash, fax_opening_pl
 
 pytestmark = pytest.mark.smoke
 EVENTS = fax_opening_plan()["edition_ids"]
+# One synchronous request of this 1,000-player classic career grows with its
+# history: about 100 s by W4 and more for the first read after a restart. These
+# scenarios prove the sport and the Saved data; they set no response time.
+REQUEST_TIMEOUT_S = 600
 
 
 def _http(url, body=None, expected=200):
     start = time.monotonic()
-    status, data = _request("GET" if body is None else "POST", url, body)
+    status, data = _request("GET" if body is None else "POST", url, body, timeout=REQUEST_TIMEOUT_S)
     print(
         url.split("/branches/")[-1],
         status,

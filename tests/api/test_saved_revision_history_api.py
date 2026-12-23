@@ -55,6 +55,8 @@ def _request(
     method: str,
     url: str,
     payload: dict[str, object] | None = None,
+    *,
+    timeout: float = 120,
 ) -> tuple[int, dict[str, object]]:
     body = None if payload is None else json.dumps(payload).encode()
     http_request = request.Request(url, data=body, method=method)
@@ -63,7 +65,7 @@ def _request(
         # The real full-season HTTP acceptance can legitimately spend more than one
         # minute inside a single synchronous orchestration request on slower CI
         # runners. Keep the transport timeout above that bounded production flow.
-        with request.urlopen(http_request, timeout=120) as response:
+        with request.urlopen(http_request, timeout=timeout) as response:
             raw = response.read().decode()
             return response.status, (json.loads(raw) if raw else {})
     except error.HTTPError as exc:

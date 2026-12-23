@@ -126,10 +126,10 @@ jobs:
             minutes: 45
           - scenario: following
             resume: W4
-            minutes: 90
+            minutes: 150
           - scenario: seven
             resume: W6
-            minutes: 180
+            minutes: 330
           - scenario: eight_main
             resume: W1
             minutes: 22

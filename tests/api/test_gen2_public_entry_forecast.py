@@ -1,17 +1,20 @@
 """Authenticated opt-in public Entry forecast through real Admin, SQLite and replay."""
 
+import pytest
+
 from beta_engine.domain.tournaments.public_entry_forecast import (
     PublicEntryForecastPolicy,
 )
 from tests.api.test_gen2_native_entry_portfolio import entry_career, finish_due
 
 
-def test_forecast_does_not_read_current_candidates_and_plays_both_editions(tmp_path):
+@pytest.mark.parametrize("entry_result", (None, "entry_portfolio_result.v2"))
+def test_forecast_does_not_read_current_candidates_and_plays_both_editions(tmp_path, entry_result):
     policy = PublicEntryForecastPolicy(
         schema_version="public_entry_forecast_policy.v1", observation_count=2, minimum_observations=1,
         admission_weight=0.25, sporting_gain_weight=0.5, minimum_admission_rate=0,
     )
-    career = entry_career(tmp_path, forecast_policy=policy)
+    career = entry_career(tmp_path, forecast_policy=policy, entry_result=entry_result)
     receipts = {}
     editions = ("synthetic-portfolio-a", "synthetic-portfolio-b")
     with career.serve() as tour:

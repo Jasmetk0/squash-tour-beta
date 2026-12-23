@@ -10,7 +10,7 @@ from tests.support.gen2_native import NativeCareer, NativeScenario
 
 
 def entry_career(tmp_path, population=72, *, overlap=False, concrete=False, overlap_final=False,
-                 transfer=None, forecast_policy=None, initial_wc=None):
+                 transfer=None, forecast_policy=None, initial_wc=None, entry_result=None):
     scenario = NativeScenario(population=population)
     source = tmp_path / "source.json"
     document = reviewed_package(
@@ -45,6 +45,8 @@ def entry_career(tmp_path, population=72, *, overlap=False, concrete=False, over
     args = ("create", path, "--edition-package", source, "--name", scenario.name,
             "--world", "official_fax_world", "--players", population, "--seed", 802,
             "--year", 2030, "--weeks", 52, "--offset", 1, "--seasons", 2)
+    if entry_result is not None:
+        args += ("--experimental-entry-result", entry_result)
     review = run_cli(*args)
     return NativeCareer(path, run_cli(*args, "--confirm", review["preview_fingerprint"]))
 

@@ -61,3 +61,19 @@ Diagnostic scope digest: `6b00f37c9669516341504d1897de40dc33cc89bd89e182d89bf277
 
 - **68/68** named connector-side V8 assertions passed with an independent injected SHA-256 reference implementation (including known hash vectors, negative input/JSON tests, dependency and exact scope invalidation, exception separation, 27-year / 1,728-edition synthetic scale and ATP roster-adapter checks). The shipped CLI uses Node's standard crypto, not the reference implementation. The actual existing-calendar diagnostic also executed in V8. Local executor provisioning failed; Node CLI itself, Python tests, real match play, import, persistence and Gen II acceptance **not executed**. No assertion is a sporting test.
 - Next: use the already scoped modern pilot queue #2258. Start with one common knockout template shape (Stuttgart 2024 technical reference), use real existing engine-format, ranking and entry contracts, independently materialize the resolved profiles and prove exact compiler digests with rights-safe synthetic fixtures. Only then feed a reviewed batch into this planner. Expand to category transitions, 2007 round-robin/hybrid, 2020–22 ranking/calendar revisions, Grand Slams and 2026. No unsupported default or "one shape = one complete policy". Separate rights and actual native W52 play remain blockers; no merge or activation.
+
+## Review correction and annual evidence
+
+See the [annual evidence ledger](ATP_ANNUAL_EVIDENCE.md) for all 27 years.
+The staged follow-up separates the validators, packet builder, JSON member
+visitor and ATP / GS inventories flagged by CodeScene. The GS status must
+be a string. Previously a one-element array containing "cancelled" passed
+property lookup but failed strict equality and could inflate the candidate
+count. Synthetic regression cases cover both wrapped statuses, duplicate
+escaped keys in nested arrays and a dated/cancelled collision.
+
+Portable V8 checks with injected SHA-256, including known vectors: 72/72.
+Exact serialized outputs matched the baseline on 54 synthetic plan
+comparisons and both pinned inventories together, including all 27 coverage
+rows and the original roster digest. No Node CLI, CodeScene reanalysis or
+runtime acceptance inferred. The Node crypto and CLI path are unchanged.

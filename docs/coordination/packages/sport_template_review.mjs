@@ -10,9 +10,10 @@ const COMPONENTS = ["award", "calendar", "compiler", "entry", "format", "ranking
 const MAX_YEAR = 9999;
 function fail(message) { throw new Error(message); }
 function object(value, keys, label) {
-  if (!value || typeof value !== "object" || Array.isArray(value) ||
-      Object.keys(value).length !== keys.length ||
-      !keys.every(key=>Object.prototype.hasOwnProperty.call(value,key))) fail(label + ": fields");
+  if (value === null || typeof value !== "object") fail(label + ": fields");
+  if (Array.isArray(value)) fail(label + ": fields");
+  if (Object.keys(value).length !== keys.length) fail(label + ": fields");
+  if (!keys.every(key=>Object.hasOwn(value,key))) fail(label + ": fields");
   return value;
 }
 function array(value, label) {
@@ -30,7 +31,8 @@ function digest(value, label) {
   return value;
 }
 function year(value, label) {
-  if (!Number.isInteger(value) || value < 1 || value > MAX_YEAR) fail(label + ": invalid year");
+  if (!Number.isInteger(value)) fail(label + ": invalid year");
+  if (value < 1 || value > MAX_YEAR) fail(label + ": invalid year");
   return value;
 }
 function unique(map, key, value, label) {
@@ -54,8 +56,7 @@ function packet(kind, body, sha256) {
   const payload = {schema: SCHEMA, kind, ...body};
   return {digest: fingerprint(payload, sha256), payload};
 }
-function buildReviewPlan(input, sha256) {
-  object(input, ["scope", "expected_editions", "templates", "bindings"], "input");
+function readScope(input) {
   object(input.scope, ["id", "first_year", "last_year"], "scope");
   const scope = {
     id: identifier(input.scope.id, "scope"),
@@ -63,6 +64,9 @@ function buildReviewPlan(input, sha256) {
     last_year: year(input.scope.last_year, "scope.last_year"),
   };
   if (scope.last_year < scope.first_year) fail("scope: reversed interval");
+  return scope;
+}
+function readRoster(input, scope, sha256) {
   const roster = new Map(), years = new Map();
   for (const raw of array(input.expected_editions, "expected_editions")) {
     object(raw, ["id", "year"], "roster row");
@@ -76,7 +80,9 @@ function buildReviewPlan(input, sha256) {
     if (!years.has(y)) fail("roster: missing year " + y);
   const rosterRows = [...roster.values()].sort((a,b)=>a.year-b.year || byId(a.id,b.id));
   const rosterDigest = fingerprint({schema:SCHEMA,scope,editions:rosterRows}, sha256);
-
+  return {roster, years, rosterDigest};
+}
+function readTemplates(input) {
   const templates = new Map();
   for (const raw of array(input.templates, "templates")) {
     object(raw, ["id","version","template_sha256","components"], "template");
@@ -85,7 +91,37 @@ function buildReviewPlan(input, sha256) {
     const components = Object.fromEntries(COMPONENTS.map(k=>[k,digest(raw.components[k],"component "+k)]));
     unique(templates, refKey(id,version), {id,version,template_sha256:digest(raw.template_sha256,"template"),components}, "template");
   }
-
+  return templates;
+}
+function readExceptions(raw) {
+  const exceptions = new Map();
+  for (const ex of array(raw.exceptions,"exceptions")) {
+    object(ex,["id","change_sha256","evidence_sha256"],"exception");
+    const exId = identifier(ex.id,"exception id");
+    unique(exceptions,exId,{id:exId,change_sha256:digest(ex.change_sha256,"exception change"),evidence_sha256:digest(ex.evidence_sha256,"exception evidence")},"exception");
+  }
+  return [...exceptions.values()].sort((a,b)=>byId(a.id,b.id));
+}
+function addCandidate(raw, edition, evidence, index) {
+  const {templates, groups} = index;
+  const {id} = edition;
+  object(raw, ["edition_id","state","evidence_sha256","template_id","template_version","binding_sha256","exceptions"], "candidate binding");
+  const key = refKey(identifier(raw.template_id,"binding template"),identifier(raw.template_version,"binding version"));
+  if (!templates.has(key)) fail("binding: unknown template/version " + id);
+  const exceptions = readExceptions(raw);
+  const row = {...edition, evidence_sha256:evidence,
+    binding_sha256:digest(raw.binding_sha256,"edition binding"), exceptions};
+  if (!groups.has(key)) groups.set(key,[]);
+  groups.get(key).push(row);
+}
+function unresolvedBinding(raw, edition, evidence) {
+  const {id} = edition;
+  object(raw,["edition_id","state","evidence_sha256","reason_codes"],"non-candidate binding");
+  const reasons = new Set(array(raw.reason_codes,"reason_codes").map(x=>identifier(x,"reason code")));
+  if (reasons.size === 0 || reasons.size !== raw.reason_codes.length) fail("binding: empty or duplicate reason " + id);
+  return {...edition,state:raw.state,evidence_sha256:evidence,reason_codes:[...reasons].sort(byId)};
+}
+function indexBindings(input, roster, templates) {
   const bindings = new Map(), groups = new Map(), unresolved = [];
   for (const raw of array(input.bindings, "bindings")) {
     if (!raw || typeof raw !== "object") fail("binding row");
@@ -95,45 +131,50 @@ function buildReviewPlan(input, sha256) {
     unique(bindings, id, raw.state, "binding");
     const edition = roster.get(id);
     if (raw.state === "review_candidate") {
-      object(raw, ["edition_id","state","evidence_sha256","template_id","template_version","binding_sha256","exceptions"], "candidate binding");
-      const key = refKey(identifier(raw.template_id,"binding template"),identifier(raw.template_version,"binding version"));
-      if (!templates.has(key)) fail("binding: unknown template/version " + id);
-      const exceptions = new Map();
-      for (const ex of array(raw.exceptions,"exceptions")) {
-        object(ex,["id","change_sha256","evidence_sha256"],"exception");
-        const exId = identifier(ex.id,"exception id");
-        unique(exceptions,exId,{id:exId,change_sha256:digest(ex.change_sha256,"exception change"),evidence_sha256:digest(ex.evidence_sha256,"exception evidence")},"exception");
-      }
-      const row = {...edition, evidence_sha256:evidence, binding_sha256:digest(raw.binding_sha256,"edition binding"),
-        exceptions:[...exceptions.values()].sort((a,b)=>byId(a.id,b.id))};
-      if (!groups.has(key)) groups.set(key,[]);
-      groups.get(key).push(row);
+      addCandidate(raw, edition, evidence, {templates, groups});
     } else if (raw.state === "blocked" || raw.state === "not_held") {
-      object(raw,["edition_id","state","evidence_sha256","reason_codes"],"non-candidate binding");
-      const reasons = new Set(array(raw.reason_codes,"reason_codes").map(x=>identifier(x,"reason code")));
-      if (reasons.size === 0 || reasons.size !== raw.reason_codes.length) fail("binding: empty or duplicate reason " + id);
-      unresolved.push({...edition,state:raw.state,evidence_sha256:evidence,reason_codes:[...reasons].sort(byId)});
+      unresolved.push(unresolvedBinding(raw, edition, evidence));
     } else fail("binding: unknown state " + id);
   }
   for (const id of roster.keys()) if (!bindings.has(id)) fail("binding: missing edition " + id);
+  unresolved.sort(editionOrder);
+  return {bindings, groups, unresolved};
+}
+function editionOrder(a,b) { return a.year-b.year || byId(a.id,b.id); }
+function exceptionsFor(base, rows, sha256) {
+  const {scope, roster_sha256} = base.payload;
+  return rows.flatMap(row => row.exceptions.map(exception =>
+    packet("exception", {scope, roster_sha256, template_packet_sha256:base.digest,
+      edition_id:row.id, edition_year:row.year, binding_sha256:row.binding_sha256, exception}, sha256)));
+}
+function reviewPackets(header, groups, templates, sha256) {
   const templatePackets = [], exceptionPackets = [];
   for (const key of [...groups.keys()].sort(byId)) {
-    const rows = groups.get(key).sort((a,b)=>a.year-b.year || byId(a.id,b.id));
-    const base = packet("template",{scope,roster_sha256:rosterDigest,template:templates.get(key),editions:rows},sha256);
+    const rows = groups.get(key).sort(editionOrder);
+    const base = packet("template",{...header,template:templates.get(key),editions:rows},sha256);
     templatePackets.push(base);
-    for (const row of rows)
-      for (const ex of row.exceptions)
-        exceptionPackets.push(packet("exception",{scope,roster_sha256:rosterDigest,template_packet_sha256:base.digest,
-          edition_id:row.id,edition_year:row.year,binding_sha256:row.binding_sha256,exception:ex},sha256));
+    for (const item of exceptionsFor(base, rows, sha256)) exceptionPackets.push(item);
   }
-  unresolved.sort((a,b)=>a.year-b.year || byId(a.id,b.id));
-  const coverage = [...years.entries()].sort((a,b)=>a[0]-b[0]).map(([y,ids])=>{
+  return {templatePackets, exceptionPackets};
+}
+function annualCoverage(years, bindings) {
+  return [...years.entries()].sort((a,b)=>a[0]-b[0]).map(([y,ids])=>{
     const states=ids.map(id=>bindings.get(id));
     return {year:y,expected:ids.length,review_candidate:states.filter(x=>x==="review_candidate").length,
       blocked:states.filter(x=>x==="blocked").length,not_held:states.filter(x=>x==="not_held").length};
   });
-  return {schema:SCHEMA, status:"REVIEW_METADATA_ONLY",scope,roster_sha256:rosterDigest,coverage,
-    template_packets:templatePackets,exception_packets:exceptionPackets,unresolved};
+}
+function buildReviewPlan(input, sha256) {
+  object(input, ["scope", "expected_editions", "templates", "bindings"], "input");
+  const scope = readScope(input);
+  const {roster, years, rosterDigest} = readRoster(input, scope, sha256);
+  const templates = readTemplates(input);
+  const {bindings, groups, unresolved} = indexBindings(input, roster, templates);
+  const header = {scope, roster_sha256:rosterDigest};
+  const {templatePackets, exceptionPackets} = reviewPackets(header, groups, templates, sha256);
+  return {schema:SCHEMA, status:"REVIEW_METADATA_ONLY", ...header,
+    coverage:annualCoverage(years, bindings), template_packets:templatePackets,
+    exception_packets:exceptionPackets, unresolved};
 }
 
 // Only compares content references. It does NOT authenticate a decision, authorize a
@@ -170,23 +211,38 @@ function parseReviewJson(text) {
     }
     fail("invalid string");
   }
-  function visit(depth) {
-    if(depth>32) fail("JSON: excessive depth");
+  function members(depth) {
+    const keys = new Set();
+    i++;
     ws();
-    if(text[i]==="{") {
-      i++;ws();const keys=new Set();
-      if(text[i]==="}"){i++;return;}
-      while(true) {
-        ws();const key=string();
-        if(keys.has(key)) fail("JSON: duplicate key "+key);
-        keys.add(key);ws();i++;visit(depth+1);ws();
-        if(text[i++]==="}")return;
-      }
-    } else if(text[i]==="[") {
-      i++;ws();if(text[i]==="]"){i++;return;}
-      while(true){visit(depth+1);ws();if(text[i++]==="]")return;}
-    } else if(text[i]==='"') string();
-    else {while(i<text.length&&!/[\s,}\]]/.test(text[i]))i++;}
+    if (text[i] === "}") { i++; return; }
+    do {
+      ws();
+      const key = string();
+      if (keys.has(key)) fail("JSON: duplicate key " + key);
+      keys.add(key);
+      ws();
+      i++; // colon already checked by JSON.parse
+      visit(depth + 1);
+      ws();
+    } while (text[i++] !== "}");
+  }
+  function elements(depth) {
+    i++;
+    ws();
+    if (text[i] === "]") { i++; return; }
+    do {
+      visit(depth + 1);
+      ws();
+    } while (text[i++] !== "]");
+  }
+  function visit(depth) {
+    if (depth > 32) fail("JSON: excessive depth");
+    ws();
+    if (text[i] === "{") return members(depth);
+    if (text[i] === "[") return elements(depth);
+    if (text[i] === '"') return string();
+    while (i < text.length && !/[\s,}\]]/.test(text[i])) i++;
   }
   visit(0);
   return decoded;
@@ -194,64 +250,91 @@ function parseReviewJson(text) {
 
 // Read-only adapter for the existing reference inventories. This deliberately
 // produces no historical edition payloads or candidate approvals, only aggregate counts.
+function addSeries(index, y, id, label) {
+  if (!index.has(y)) index.set(y, new Set());
+  const set = index.get(y);
+  if (set.has(id)) fail(label);
+  set.add(id);
+}
+function addDatedAtp(e, y, datedByYear, record) {
+  const id = identifier(e.source_entity_id, "ATP occurrence id");
+  const series = identifier(e.payload.series_id, "ATP series id");
+  if (id !== "atp_"+y+"_"+series) fail("ATP: occurrence identity mismatch");
+  addSeries(datedByYear, y, series, "ATP: duplicate dated series");
+  record(id, y, false);
+}
+function addAtpCoverage(coverage, dated, y, record) {
+  if (!coverage || !dated) fail("ATP: missing coverage or dated rows");
+  const cancelled = array(coverage.known_not_held_series_ids, "ATP known-not-held");
+  const undated = array(coverage.undated_series_ids, "ATP undated");
+  if (undated.length) fail("ATP: unresolved undated coverage, update adapter before acceptance");
+  if (dated.size !== coverage.dated_series_count || dated.size + cancelled.length !== coverage.roster_series_count)
+    fail("ATP: coverage count mismatch");
+  for (const id of cancelled) {
+    identifier(id, "ATP not-held series id");
+    if (dated.has(id)) fail("ATP: dated and not-held overlap");
+    record("atp_"+y+"_"+id, y, true);
+  }
+}
+function inScope(y, scope) { return y >= scope.first_year && y <= scope.last_year; }
+function collectAtp(atp, scope, record) {
+  const datedByYear = new Map(), coverageByYear = new Map();
+  for (const e of array(atp.entities, "ATP entities")) {
+    if (!e?.payload) fail("ATP: missing payload");
+    const y = year(e.payload.atp_season_year, "ATP source year");
+    if (!inScope(y, scope)) continue;
+    if (e.entity_kind === "tennis.calendar.occurrence.reference.v1") {
+      addDatedAtp(e, y, datedByYear, record);
+    } else if (e.entity_kind === "tennis.calendar.coverage.reference.v1") {
+      unique(coverageByYear, y, e.payload, "ATP coverage");
+    } else fail("ATP: unexpected entity kind");
+  }
+  for (let y=scope.first_year; y<=scope.last_year; y++)
+    addAtpCoverage(coverageByYear.get(y), datedByYear.get(y), y, record);
+}
+function slamSeries(slam) {
+  const series = new Set(array(slam.series, "GS series").map(s=>identifier(s.series_id, "GS series id")));
+  if (series.size !== 4 || slam.series.length !== 4) fail("GS: four distinct series required");
+  if (slam.schema_version !== "grand_slam_source_evidence.v1") fail("GS: unexpected schema");
+  return series;
+}
+function collectSlams(slam, scope, record) {
+  const series = slamSeries(slam);
+  const states = {played:0, cancelled:0, unreviewed:0};
+  const byYear = new Map();
+  for (const e of array(slam.inventory, "GS inventory")) {
+    const y = year(e.year, "GS year");
+    if (!inScope(y, scope)) continue;
+    if (!series.has(e.series_id) || e.occurrence_id !== "atp_"+y+"_"+e.series_id)
+      fail("GS: occurrence identity mismatch");
+    if (typeof e.status !== "string" || !Object.hasOwn(states, e.status)) fail("GS: unknown status");
+    addSeries(byYear, y, e.series_id, "GS: duplicate series");
+    states[e.status]++;
+    record(e.occurrence_id, y, e.status === "cancelled");
+  }
+  for (let y=scope.first_year; y<=scope.last_year; y++)
+    if (byYear.get(y)?.size !== 4) fail("GS: incomplete year");
+  return states;
+}
+function diagnosticRow(input, evidence) {
+  return (id, year, notHeld) => {
+    input.expected_editions.push({id, year});
+    input.bindings.push({
+      edition_id:id, state:notHeld ? "not_held" : "blocked", evidence_sha256:evidence,
+      reason_codes:[notHeld ? "pinned-source-not-held" : "no-reviewed-resolved-binding"],
+    });
+  };
+}
 function auditAtpRoster(atpText, slamText, sha256) {
   const atp=parseReviewJson(atpText), slam=parseReviewJson(slamText);
   const scope={id:"diagnostic:atp-2000-2026-pinned-roster",first_year:2000,last_year:2026};
   const hashes=[digest(sha256(atpText),"ATP source text"),digest(sha256(slamText),"GS source text")];
   const input={scope,expected_editions:[],templates:[],bindings:[]};
-  const datedByYear=new Map(), coverageByYear=new Map(), slamByYear=new Map();
-  const series=new Set(array(slam.series,"GS series").map(s=>identifier(s.series_id,"GS series id")));
-  if(series.size!==4 || slam.series.length!==4) fail("GS: four distinct series required");
-  if(slam.schema_version!=="grand_slam_source_evidence.v1")fail("GS: unexpected schema");
-  const count={atpDated:0,atpNotHeld:0,gsPlayedOrUnknown:0,gsCancelled:0}, states={played:0,cancelled:0,unreviewed:0};
-  const inRange=y=>y>=scope.first_year&&y<=scope.last_year;
-  function push(id,y,notHeld,h) {
-    input.expected_editions.push({id,year:y});
-    input.bindings.push({edition_id:id,state:notHeld?"not_held":"blocked",evidence_sha256:h,
-      reason_codes:[notHeld?"pinned-source-not-held":"no-reviewed-resolved-binding"]});
-  }
-  for(const e of array(atp.entities,"ATP entities")) {
-    if(!e || !e.payload)fail("ATP: missing payload");
-    const p=e.payload,y=year(p.atp_season_year,"ATP source year");
-    if(!inRange(y))continue;
-    if(e.entity_kind==="tennis.calendar.occurrence.reference.v1") {
-      const id=identifier(e.source_entity_id,"ATP occurrence id"), s=identifier(p.series_id,"ATP series id");
-      if(id!=="atp_"+y+"_"+s)fail("ATP: occurrence identity mismatch");
-      if(!datedByYear.has(y))datedByYear.set(y,new Set());
-      const set=datedByYear.get(y);
-      if(set.has(s))fail("ATP: duplicate dated series");
-      set.add(s);push(id,y,false,hashes[0]);count.atpDated++;
-    } else if(e.entity_kind==="tennis.calendar.coverage.reference.v1") {
-      unique(coverageByYear,y,p,"ATP coverage");
-    } else fail("ATP: unexpected entity kind");
-  }
-  for(let y=scope.first_year;y<=scope.last_year;y++) {
-    const p=coverageByYear.get(y), dated=datedByYear.get(y);
-    if(!p||!dated)fail("ATP: missing coverage or dated rows");
-    const cancelled=array(p.known_not_held_series_ids,"ATP known-not-held");
-    const undated=array(p.undated_series_ids,"ATP undated");
-    if(undated.length)fail("ATP: unresolved undated coverage, update adapter before acceptance");
-    if(dated.size!==p.dated_series_count || dated.size+cancelled.length!==p.roster_series_count)
-      fail("ATP: coverage count mismatch");
-    for(const s of cancelled) {
-      identifier(s,"ATP not-held series id");
-      if(dated.has(s))fail("ATP: dated and not-held overlap");
-      push("atp_"+y+"_"+s,y,true,hashes[0]);count.atpNotHeld++;
-    }
-  }
-  for(const e of array(slam.inventory,"GS inventory")) {
-    const y=year(e.year,"GS year");
-    if(!inRange(y))continue;
-    if(!series.has(e.series_id)||e.occurrence_id!=="atp_"+y+"_"+e.series_id)fail("GS: occurrence identity mismatch");
-    if(!Object.prototype.hasOwnProperty.call(states,e.status))fail("GS: unknown status");
-    if(!slamByYear.has(y))slamByYear.set(y,new Set());
-    const set=slamByYear.get(y);if(set.has(e.series_id))fail("GS: duplicate series");
-    set.add(e.series_id);states[e.status]++;
-    const cancelled=e.status==="cancelled";push(e.occurrence_id,y,cancelled,hashes[1]);
-    if(cancelled)count.gsCancelled++;else count.gsPlayedOrUnknown++;
-  }
-  for(let y=scope.first_year;y<=scope.last_year;y++)
-    if(slamByYear.get(y)?.size!==4)fail("GS: incomplete year");
+  collectAtp(atp, scope, diagnosticRow(input, hashes[0]));
+  const atpNotHeld = input.bindings.filter(row => row.state === "not_held").length;
+  const atpDated = input.bindings.length - atpNotHeld;
+  const states = collectSlams(slam, scope, diagnosticRow(input, hashes[1]));
+  const count = {atpDated, atpNotHeld, gsPlayedOrUnknown:states.played+states.unreviewed, gsCancelled:states.cancelled};
   const plan=buildReviewPlan(input,sha256);
   const totals=plan.coverage.reduce((acc,row)=>{
     for(const key of ["expected","review_candidate","blocked","not_held"])acc[key]+=row[key];
@@ -351,6 +434,14 @@ function runSelfTests(sha256) {
   reject("roster ATP coverage conflict",()=>audit(a=>a.entities[1].payload.roster_series_count=3),"coverage count mismatch");
   reject("roster ATP wrong stable identity",()=>audit(a=>a.entities[0].source_entity_id="wrong"),"occurrence identity mismatch");
   reject("roster unknown Slam status",()=>audit((a,g)=>g.inventory[0].status="future"),"unknown status");
+  reject("GS status must be a scalar string",()=>audit((a,g)=>g.inventory[0].status=["cancelled"]),"unknown status");
+  reject("GS played status cannot be wrapped",()=>audit((a,g)=>g.inventory[0].status=["played"]),"unknown status");
+  reject("duplicate escaped name in nested array",()=>parseReviewJson('[{"x":[],"\\u0078":{}}]'),"duplicate key");
+  reject("ATP cancelled overlap",()=>audit(a=>{
+    const row=a.entities[1].payload;
+    row.known_not_held_series_ids=["synthetic"];
+    row.roster_series_count=2;
+  }),"dated and not-held overlap");
   // Scale test verifies grouping/partition only, not a real ATP census.
   check("27-year 1728 synthetic editions",()=>{
     const f=fixture();f.scope={id:"synthetic:27-season",first_year:2090,last_year:2116};f.expected_editions=[];f.bindings=[];

@@ -2,18 +2,18 @@
 
 [Metodika](README.md) · [Index](chapter_index.md) · [Registr](source_registry.md) · [M 1258-L1427](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1258-L1427) · 23. 12. 2026
 
-**Inventarizováno N = 349, účinné E = 317.** Audit B 90/317, C 95/317. Ověřená shoda B 17/317, C 13/317. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
+**Inventarizováno N = 349, účinné E = 317.** Audit B 127/317, C 132/317. Ověřená shoda B 17/317, C 13/317. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
 
 | Stav | B | C |
 |---|---:|---:|
 | IMPLEMENTED & VERIFIED | 17 | 13 |
 | IMPLEMENTED | 13 | 16 |
-| PARTIAL | 57 | 63 |
+| PARTIAL | 86 | 92 |
 | INCORRECT | 3 | 3 |
-| NOT IMPLEMENTED | 0 | 0 |
+| NOT IMPLEMENTED | 8 | 8 |
 | UNDECIDED | 32 | 32 |
 | SUPERSEDED | 0 | 0 |
-| NOT YET AUDITED | 227 | 222 |
+| NOT YET AUDITED | 190 | 185 |
 
 B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/squash-tour-beta/commit/fa4cd02dc5227768f75b3d12d3501a40ded30a68). C = kandidát [ae7f73098186bfb709db4db2ce9c1b5c27e51ef3](https://github.com/Jasmetk0/squash-tour-beta/commit/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3). M = řádky shodného Masteru. Každá položka platí pro produkt obecně, pokud v oddílu nebo řádku není užší vymezení. Příklady jsou kontrolní případy příslušného pravidla. Otevřené technické volby a provizorní směry jsou UNDECIDED. Přesun schválené funkce na později ji ponechává v E. Ø značí chybějící přímý důkaz nebo nepřiřazený PR. Nehodnocené PR jsou NOT YET AUDITED. Klíče T označují společné testy spuštěné zvlášť na B i C, G pouze C. Pokud je důkaz společný, každý pin stojí na vlastním běhu nebo vlastním čtení zdroje. Jednotlivá selhání nebo rozpory platí pro pojmenovanou cestu.
 
@@ -36,14 +36,14 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-07-0005 | 1264 | Vlastní losy | PARTIAL | PARTIAL | T25 | Ø |
 | MA-07-0006 | 1264 | Vlastní výsledky | PARTIAL | PARTIAL | T25 | Ø |
 | MA-07-0007 | 1264 | Vlastní rankingy | PARTIAL | PARTIAL | T25 | Ø |
-| MA-07-0008 | 1264 | Vlastní statistiky | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0008 | 1264 | Vlastní statistiky | PARTIAL | PARTIAL | R07ISO §21 | Ø |
 | MA-07-0009 | 1264 | Vlastní stav populace hráčů | PARTIAL | PARTIAL | T24 T25 | Ø |
-| MA-07-0010 | 1264 | Jiné atributy hráče bez nového Runu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0011 | 1264 | Vlastní forma | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0012 | 1264 | Vlastní únava | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0013 | 1264 | Vlastní zdraví | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0014 | 1264 | Pozdější pravidla jen v dané větvi | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0015 | 1264 | Pozdější konfigurace jen v dané větvi | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0010 | 1264 | Jiné atributy hráče bez nového Runu | PARTIAL | PARTIAL | R07ISO §3 §11 | Ø |
+| MA-07-0011 | 1264 | Vlastní forma | PARTIAL | PARTIAL | R07ISO §3 §11 | Ø |
+| MA-07-0012 | 1264 | Vlastní únava | PARTIAL | PARTIAL | R07ISO §3 §11 | Ø |
+| MA-07-0013 | 1264 | Vlastní zdraví | PARTIAL | PARTIAL | R07ISO §3 §11 | Ø |
+| MA-07-0014 | 1264 | Pozdější pravidla jen v dané větvi | PARTIAL | PARTIAL | R07ISO §3 §11 | Ø |
+| MA-07-0015 | 1264 | Pozdější konfigurace jen v dané větvi | PARTIAL | PARTIAL | R07ISO §3 §11 | Ø |
 | MA-07-0016 | 1264 | Jiný vývoj světa bez nového Runu | PARTIAL | PARTIAL | T25 G1 | Ø |
 | MA-07-0017 | 1266 | Shodné run_id | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | R T03 T05–06 T15 G1 | Ø |
 | MA-07-0018 | 1266 | Jedinečné branch_id | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | R T03 T05–06 T15 G1 | Ø |
@@ -54,9 +54,9 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-07-0023 | 1266 | Verzovat stav hráče podle weeku | PARTIAL | PARTIAL | T24 T25 | Ø |
 | MA-07-0024 | 1268 | Rovnocenná historie běžných větví | PARTIAL | PARTIAL | T15 T25 G1 | Ø |
 | MA-07-0025 | 1268 | Rovnocenná možnost další simulace | PARTIAL | PARTIAL | T15 T25 G1 | Ø |
-| MA-07-0026 | 1268,1284 | Viewer neurčuje vítěze ani vyšší sportovní význam | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0027 | 1268,1284 | Viewer nepřidává simulační prioritu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0028 | 1268,1284 | Viewer nepřidává technickou prioritu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0026 | 1268,1284 | Viewer neurčuje vítěze ani vyšší sportovní význam | PARTIAL | PARTIAL | R07VIEW | Ø |
+| MA-07-0027 | 1268,1284 | Viewer nepřidává simulační prioritu | PARTIAL | PARTIAL | R07VIEW | Ø |
+| MA-07-0028 | 1268,1284 | Viewer nepřidává technickou prioritu | PARTIAL | PARTIAL | R07VIEW | Ø |
 | MA-07-0029 | 1270 | Prozatímní neomezený počet větví | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0030 | 1272 | V témže Runu vyloučit duplicitní jména | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | R T03–06 G1 | Ø |
 | MA-07-0031 | 1274 | Automaticky pojmenovat první větev Timeline 1 | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | R T01 G1 | Ø |
@@ -79,9 +79,9 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-07-0041 | 1284 | Označení vybírá jen uloženou linii daného Runu pro čtení | PARTIAL | PARTIAL | T07–08 T25 V | Ø |
 | MA-07-0042 | 1284 | Porovnávat nezávisle na označení | PARTIAL | PARTIAL | T13–15 T25 G1 | Ø |
 | MA-07-0043 | 1284 | Pokračovat i mimo Viewer Branch | PARTIAL | PARTIAL | T13–15 T25 G1 | Ø |
-| MA-07-0044 | 1284 | Zpřístupnit archivní historii nezávisle na označení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0045 | 1284 | Zpřístupnit další Admin operace bez zvláštního privilegia Viewer Branch | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0046 | 1286 | Archivaci zvolené větve podmínit předchozí volbou jiné aktivní větve | NOT YET AUDITED | NOT YET AUDITED | T09 ≠ archivace | Ø |
+| MA-07-0044 | 1284 | Zpřístupnit archivní historii nezávisle na označení | PARTIAL | PARTIAL | R07VIEW | Ø |
+| MA-07-0045 | 1284 | Zpřístupnit další Admin operace bez zvláštního privilegia Viewer Branch | PARTIAL | PARTIAL | R07VIEW | Ø |
+| MA-07-0046 | 1286 | Archivaci zvolené větve podmínit předchozí volbou jiné aktivní větve | NOT IMPLEMENTED | NOT IMPLEMENTED | R07VIEW T09 | Ø |
 | MA-07-0047 | 1286 | Technický ukazatel pojmenovat viewer_branch_id místo official_branch_id | PARTIAL | PARTIAL | V T07 M6645 M6697 | Ø |
 | MA-07-0048 | 1288,1445 | Změnu označení vést jako neuloženou Admin změnu | IMPLEMENTED & VERIFIED | PARTIAL | T07–10 T25 V | Ø |
 | MA-07-0049 | 1288,1445 | Přepnout až po potvrzeném Save | IMPLEMENTED & VERIFIED | PARTIAL | T07–10 T25 V | Ø |
@@ -103,42 +103,42 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-07-0058 | 1294,1266 | Při založení nekopírovat společnou historii | PARTIAL | PARTIAL | R T03 T25 F | Ø |
 | MA-07-0059 | 1294 | Nevytvářet při tom nový checkpoint | PARTIAL | PARTIAL | R T03 F G1 | Ø |
 | MA-07-0060 | 1294 | Neměnit přitom výběr Viewer Branch | PARTIAL | PARTIAL | T03 T07 T25 V G1 | Ø |
-| MA-07-0061 | 1296 | Založit větev uprostřed turnaje | NOT YET AUDITED | NOT YET AUDITED | §1/T1 T22 ≠ fork | Ø |
-| MA-07-0062 | 1296 | Založit ji po konkrétním zápase | NOT YET AUDITED | NOT YET AUDITED | §1/T1 T22 ≠ fork | Ø |
-| MA-07-0063 | 1298,1302 | Kdykoli pojmenovat ruční záložku podporovaného bodu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0061 | 1296 | Založit větev uprostřed turnaje | PARTIAL | PARTIAL | R07BOUND | Ø |
+| MA-07-0062 | 1296 | Založit ji po konkrétním zápase | PARTIAL | PARTIAL | R07BOUND | Ø |
+| MA-07-0063 | 1298,1302 | Kdykoli pojmenovat ruční záložku podporovaného bodu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07BOUND | Ø |
 | MA-07-0064 | 1298 | Připravit automatický technický bod obnovy | PARTIAL | PARTIAL | T11 T17 T25 G4 Z | Ø |
 | MA-07-0065 | 1298 | Otevřít platný uložený bod bez předchozího checkpointu | PARTIAL | PARTIAL | T03 T11 T15 G1 G4 | Ø |
 | MA-07-0066 | 1298 | Obnovit jej bez předchozího checkpointu | PARTIAL | PARTIAL | T03 T11 T15 G1 G4 | Ø |
 | MA-07-0067 | 1298 | Vytvořit z něj větev bez předchozího checkpointu | PARTIAL | PARTIAL | T03 T11 T15 G1 G4 | Ø |
-| MA-07-0068 | 1300 | Uložený bod před zápasem | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0069 | 1300 | Uložený bod po zápase | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0070 | 1300 | Uložený bod před kolem | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0071 | 1300 | Uložený bod po kole | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0072 | 1300 | Uložený bod před turnajem | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0073 | 1300 | Uložený bod po turnaji | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0068 | 1300 | Uložený bod před zápasem | PARTIAL | PARTIAL | R07BOUND | Ø |
+| MA-07-0069 | 1300 | Uložený bod po zápase | PARTIAL | PARTIAL | R07BOUND | Ø |
+| MA-07-0070 | 1300 | Uložený bod před kolem | PARTIAL | PARTIAL | R07BOUND | Ø |
+| MA-07-0071 | 1300 | Uložený bod po kole | PARTIAL | PARTIAL | R07BOUND | Ø |
+| MA-07-0072 | 1300 | Uložený bod před turnajem | PARTIAL | PARTIAL | R07BOUND | Ø |
+| MA-07-0073 | 1300 | Uložený bod po turnaji | PARTIAL | PARTIAL | R07BOUND | Ø |
 | MA-07-0074 | 1300 | Uložený bod před weekem | PARTIAL | PARTIAL | T25 G1 G4 | Ø |
 | MA-07-0075 | 1300 | Uložený bod po weeku | PARTIAL | PARTIAL | T25 G1 G4 | Ø |
-| MA-07-0076 | 1300 | Uložený bod před sezonou | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0076 | 1300 | Uložený bod před sezonou | PARTIAL | PARTIAL | R07BOUND | Ø |
 | MA-07-0077 | 1300 | Uložený bod po sezoně | PARTIAL | PARTIAL | T25 | Ø |
-| MA-07-0078 | 1300 | Uložený bod před importem | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0079 | 1300 | Uložený bod po importu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-07-0078 | 1300 | Uložený bod před importem | NOT IMPLEMENTED | NOT IMPLEMENTED | R07BOUND §24 | Ø |
+| MA-07-0079 | 1300 | Uložený bod po importu | PARTIAL | PARTIAL | R07BOUND §24 | Ø |
 | MA-07-0080 | 1300 | Uložený bod před ruční změnou | PARTIAL | PARTIAL | T07 T11 T15 | Ø |
 | MA-07-0081 | 1300 | Uložený bod po ruční změně | PARTIAL | PARTIAL | T07 T11 T15 | Ø |
 | MA-07-0082 | 1300 | Na vyžádání připravit checkpoint nebo rekonstruovat stav z autoritativní historie | PARTIAL | PARTIAL | T11 T15 T17 G4 | Ø |
-| MA-07-0083 | 1300 | Uvnitř počítané neuložené události připustit návrat jen při skutečně uloženém mezistavu dané úrovně detailu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0084 | 1302,1308 | Bez automatického checkpointu jen kvůli každému zápasu | NOT YET AUDITED | NOT YET AUDITED | T19–22 ≠ periodicita | Ø |
-| MA-07-0085 | 1302,1308 | Bez automatického checkpointu jen kvůli každému weeku | NOT YET AUDITED | NOT YET AUDITED | T19–22 ≠ periodicita | Ø |
-| MA-07-0086 | 1302,1308 | Bez automatického checkpointu jen kvůli každé sezoně | NOT YET AUDITED | NOT YET AUDITED | T19–22 ≠ periodicita | Ø |
+| MA-07-0083 | 1300 | Uvnitř počítané neuložené události připustit návrat jen při skutečně uloženém mezistavu dané úrovně detailu | PARTIAL | PARTIAL | R07BOUND §16 | Ø |
+| MA-07-0084 | 1302,1308 | Bez automatického checkpointu jen kvůli každému zápasu | PARTIAL | PARTIAL | R07CHECK | Ø |
+| MA-07-0085 | 1302,1308 | Bez automatického checkpointu jen kvůli každému weeku | PARTIAL | PARTIAL | R07CHECK | Ø |
+| MA-07-0086 | 1302,1308 | Bez automatického checkpointu jen kvůli každé sezoně | PARTIAL | PARTIAL | R07CHECK | Ø |
 | MA-07-0087 | 1304,1308 | Automatické bezpečnostní checkpointy pouze před rizikem ztráty či náhrady stavu nebo budoucnosti | PARTIAL | PARTIAL | Z T11 T17 T25 | Ø |
 | MA-07-0088 | 1304,1385 | Před obnovou starší verze automaticky založit samostatný obnovitelný checkpoint dosavadního stavu | INCORRECT | INCORRECT | Z T11–12 T17 T25 G4 | Ø |
-| MA-07-0089 | 1304 | Ochrana před regenerací minulosti | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0090 | 1304 | Ochrana před tvrdým přelosováním | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0091 | 1304 | Ochrana před obnovou importované verze existujícího Runu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-07-0092 | 1306 | Převést neuložené změny do nové větve z draftu | NOT YET AUDITED | NOT YET AUDITED | F G1 ≠ přenos | Ø |
-| MA-07-0093 | 1306 | Původní větev ponechat na poslední Saved Revision | NOT YET AUDITED | NOT YET AUDITED | F G1 ≠ přenos | Ø |
-| MA-07-0094 | 1306 | Začít na stejném uloženém základu | NOT YET AUDITED | NOT YET AUDITED | F G1 ≠ přenos | Ø |
-| MA-07-0095 | 1306 | Převzít práci do odděleného draftu | NOT YET AUDITED | NOT YET AUDITED | F G1 ≠ přenos | Ø |
-| MA-07-0096 | 1306 | Do historie převést až potvrzeným Save | NOT YET AUDITED | NOT YET AUDITED | F G1 ≠ přenos | Ø |
+| MA-07-0089 | 1304 | Ochrana před regenerací minulosti | NOT IMPLEMENTED | NOT IMPLEMENTED | R07RISK | Ø |
+| MA-07-0090 | 1304 | Ochrana před tvrdým přelosováním | NOT IMPLEMENTED | NOT IMPLEMENTED | R07RISK §15 | Ø |
+| MA-07-0091 | 1304 | Ochrana před obnovou importované verze existujícího Runu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07RISK §24 | Ø |
+| MA-07-0092 | 1306 | Převést neuložené změny do nové větve z draftu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07DRFT | Ø |
+| MA-07-0093 | 1306 | Původní větev ponechat na poslední Saved Revision | PARTIAL | PARTIAL | R07DRFT | Ø |
+| MA-07-0094 | 1306 | Začít na stejném uloženém základu | PARTIAL | PARTIAL | R07DRFT | Ø |
+| MA-07-0095 | 1306 | Převzít práci do odděleného draftu | NOT IMPLEMENTED | NOT IMPLEMENTED | R07DRFT | Ø |
+| MA-07-0096 | 1306 | Do historie převést až potvrzeným Save | PARTIAL | PARTIAL | R07DRFT | Ø |
 | MA-07-0097 | 1308 | Uzavřít katalog rizikových operací | UNDECIDED | UNDECIDED | M | Ø |
 | MA-07-0098 | 1308 | Zvolit technický formát bodu bezpečného pro odvětvení | UNDECIDED | UNDECIDED | M | Ø |
 
@@ -522,3 +522,17 @@ Každý odkaz označuje vlastní důkaz k 23. 12. 2026. Otevřené Draft PR se n
 
 - **PROPOSAL-07-001** · U 0055–57 při přejímce zobrazit zdrojové ID, HEAD a základ draftu vedle sebe. Odhalí záměnu původu za novou revizi. Přidává technické údaje. Stačí je zobrazovat jen v detailu kontroly?
 - **PROPOSAL-07-002** · U 0088 prověřit jednoznačně pojmenovanou samostatnou záložku nad existujícím rodičem. Nevyžaduje kopii sportovních dat, vyžaduje konzistentní export a retenci vazby. Má být dostupná i po několika navazujících obnovách?
+
+## Residual R07ISO/VIEW/BOUND/CHECK/RISK/DRFT · §7.1–3 · 23.12. 19:18 CET
+
+**R07ISO:** reuse T24/T25 and G1 exact evidence of independent saved branch state/players and subsequent progression; C [native fork staging](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_fork_staging.py#L152-L160) retained nonplayed/group withdrawal receipts and separately scoped events; B/C [native fork runtime reducer](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/native_fork_runtime_reducer.py#L132-L173) restores Health root, player health source/edits, routes exact sporting context. Current player projections retain form, fatigue, skill, health authority state (§9/11), not evidence of full manual alternative attribute and Health evolution, or correct all career stats (T21-1). Policy/configuration branch source hashes and scoped operations partial (§3/R03ISO and explicit all-branch calendar extension exception). P 0008 and 0010–15. No new test or claim latest #2391–95 inheritance.
+
+**R07VIEW:** existing V/T07–10/T25 explicit stage+Save for B/C stock Viewer and archive/cross-compare branch scope; C managed Viewer has separately authenticated lineage/pointer but parity incomplete. [FullSimulation global lease](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/infrastructure/db/full_simulation_execution_guard.py#L41-L72) scopes actual lease to Run/Branch/command and not Viewer designation; [task queue](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/full_simulation_tasks.py) explicit start/recover ownership, no Viewer-priority sort identified. Legacy official-branch labels/eligibility and public-vs-admin source not full equality of all operations. P 0026–28/44–45: narrow actual simulation/compare/history not determined by public selector, but broad invariant not exhaustively tested. No product Branch archive command in real router/UI; T09 rejects already archived target, does not verify active public branch must be replaced before archive. N 0046 scoped to absent archive operation; no actual forbidden archive proved. No archive/delete action performed.
+
+**R07BOUND:** [Managed fork review](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/gen2_managed_fork.py#L101-L128) requires clean saved source and exact authenticated lineage, accepts selected Saved revision ID regardless of week label; actual fork materializes new root (prior G1+ mismatch unchanged). [RunWeekMatchCheckpointPanel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunWeekMatchCheckpointPanel.tsx#L263-L283) real Save review can be done after schedule adoption or individual matches as necessary, saves all outstanding changes in Branch. §1 T1 native match save/reopen, T22 legacy Next Match checkpoint, §3 V38 actual completion/closure/save. P 0061/62 and 0068–73/76: existing saved before/after state around match, round/tournament range and season boundary, full supported open/restore/fork at every boundary not proven, including mid actual native match/turnament. [Legacy checkpoint routes](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/branch_checkpoints.py) explicit capture current/initial/event/week/rollover/admin-action, only simulation_run_id and command ID (no user-defined name). No manual named bookmark at any supported Saved position on stock or native path (N 0063), not same as named branch. §24 import creates standalone original IDs from archive, rejects existing Run collisions, no before-import snapshot of affected existing Run (N 0078), after import verified restored Saved revision(s) via V34/36, P 0079; no in-place replacement. §16 live return points and persisted CAS checkpoint only in legacy live service; whole native slot saves matches not arbitrary mid-computation state. P 0083 recovery tied to saved state for supported live path, not unpersisted half-rally.
+
+**R07CHECK/RISK:** [checkpoint boundary declarations](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/infrastructure/db/checkpoint_boundaries.py) explicit capture-only event/week/season etc, match/round capture declared future; legacy command completion checkpoint after Next Match/Round/Week/Full Season separate from automatic period just for chronology. T19–22 do not prove global non-periodicity; modern Saved revision per Save, no explicit periodic named checkpoint path located. P 0084–86 (not confuse actual technical recovery anchors with user bookmarks D07). T11/G4 Restore guard and prior same-head checkpoint defect 0088 still incorrect. No generic historical regeneration/forced past draw override, no separate safety bookmark for those risk operations nor import-existing scenario (N 0089–91, §15 R15EDIT and §24). No fabricated safety checkpoint from generic immutable parent.
+
+**R07DRFT:** [RunBranchCreationService](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_branch_creation_service.py#L76-L112) creates new branch and clean draft rooted on selected saved history; conditional materialized fork revision. C native actual review explicitly raises Save the Working Draft before reviewing a Fork, exact G1 dirty refusal; no separate fork-from-draft action. N 0092/95, P 0093/94/96 existing clean Saved fork leaves parent separate and future Save explicit, but no required transfer of the uncommitted changes or guarantee of exact initial Saved identity on special paths (§7 G1+). A draft transfer must validate source and new identity, preserve original Saved and require explicit Save only in target. Recommend lightweight new branch with cloned draft receipt rooted in immutable Saved predecessor, no hidden source Save. No implementation here.
+
+First §7.1–3 recorded U reconciled; next §7.4. No duplicate test or new requirement IDs.

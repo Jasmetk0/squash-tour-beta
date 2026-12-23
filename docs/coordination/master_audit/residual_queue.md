@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1181 C1143 (aktualizace §3, §4, §6, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1144 C1106 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -25,7 +25,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | [§14](chapter_14.md) | partial/alias | 77 | 0 | 0 | 0* | MA-14-0078 |
 | [§26](chapter_26.md) | partial/alias | 132 | 0 | 0 | 0* | MA-26-0133 |
 | [§3](chapter_03.md) | atomized | 480 | 0 | 0 | 0 | MA-03-0481 |
-| [§7](chapter_07.md) | atomized | 349 | 227 | 222 | 0 | MA-07-0350 |
+| [§7](chapter_07.md) | atomized | 349 | 190 | 185 | 0 | MA-07-0350 |
 | [§8](chapter_08.md) | atomized | 87 | 39 | 29 | 0 | MA-08-0088 |
 | [§24](chapter_24.md) | partial/alias | 68 | 5 | 5 | 5 | MA-24-0069 |
 | [§25](chapter_25.md) | partial/alias | 148 | 34 | 31 | 18 | MA-25-0149 |
@@ -411,3 +411,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§3 R03CAL/SCOPE/L/BUILT/LAB/COPY/ARCH/DONE:** 390/464 E assessed B/C, U74/74. MA6143 / E5593 / assessed B4338 C4376 / verified B306 C264 / U1255/1217. Reuse earlier V tests only as limited evidence, no new V/MA/tests. Next §3/0351 onward.
 
 **§3 R03NAV/POL/ISO/INH/HIER/FIELD:** 464/464 E assessed B/C, U0/0. MA6143 / E5593 / assessed B4412 C4450 / verified B306 C264 / U1181/1143. Eight atomized chapters B1741/C1771 assessed of2645, V unchanged. No new MA/tests. Next §7.
+
+**§7 R07ISO/VIEW/BOUND/CHECK/RISK/DRFT:** B127 C132 of317 E assessed, U190/185; 37B/37C newly assessed. MA6143 / E5593 / assessed B4449 C4487 / verified B306 C264 / U1144/1106. Eight atomized chapters B1778/C1808 assessed E2645, V unchanged. Next §7.4. No new tests or MA.

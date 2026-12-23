@@ -5,6 +5,7 @@ ranking policy and competition format remain separately versioned inputs.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -23,7 +24,9 @@ class StageAward(FrozenInput):
 
 
 def _physical_capacity(value: int) -> bool:
-    return type(value) is int and 2 <= value <= 128 and value & (value - 1) == 0
+    if type(value) is not int:
+        return False
+    return 2 <= value <= 128 and value & (value - 1) == 0
 
 
 def _main_stages(capacity: int) -> tuple[str, ...]:
@@ -67,18 +70,29 @@ class KnockoutAwardTemplate(FrozenInput):
 
     @model_validator(mode="after")
     def validate_authored_table(self) -> KnockoutAwardTemplate:
+        self._validate_capacities()
+        if self.ranking_status == "unranked":
+            self._validate_unranked()
+        else:
+            self._validate_ranked()
+        return self
+
+    def _validate_capacities(self) -> None:
         if not _physical_capacity(self.main_physical_capacity):
             raise ValueError("MAIN_PHYSICAL_CAPACITY")
         q = self.qualification_section_physical_capacity
-        if type(q) is not int or (q != 0 and not _physical_capacity(q)):
+        if type(q) is not int:
             raise ValueError("Q_PHYSICAL_CAPACITY")
-        if self.ranking_status == "unranked":
-            if self.main_awards or self.qualification_awards:
-                raise ValueError("UNRANKED_AWARDS_FORBIDDEN")
-        else:
-            _validate_table(self.main_awards, _main_stages(self.main_physical_capacity), "MAIN")
-            _validate_table(self.qualification_awards, _qualification_stages(q), "Q")
-        return self
+        if q != 0 and not _physical_capacity(q):
+            raise ValueError("Q_PHYSICAL_CAPACITY")
+
+    def _validate_unranked(self) -> None:
+        if self.main_awards or self.qualification_awards:
+            raise ValueError("UNRANKED_AWARDS_FORBIDDEN")
+
+    def _validate_ranked(self) -> None:
+        _validate_table(self.main_awards, _main_stages(self.main_physical_capacity), "MAIN")
+        _validate_table(self.qualification_awards, _qualification_stages(self.qualification_section_physical_capacity), "Q")
 
     @property
     def fingerprint(self) -> str:
@@ -110,65 +124,108 @@ class KnockoutAwardProjection(FrozenInput):
         return canonical_hash(self.model_dump(mode="json"))
 
 
+@dataclass(frozen=True, slots=True)
+class KnockoutAwardFormatShape:
+    """Caller-supplied format reference; validated in the projection boundary.
+
+    Keeping the shape together prevents unrelated capacity parameters being
+    passed independently. It is not a persisted or authenticated authority.
+    """
+
+    format_fingerprint: str
+    main_physical_capacity: int
+    qualification_physical_capacities: tuple[int, ...]
+
+
+def _validated_award_binding(
+    template: KnockoutAwardTemplate, edition: KnockoutAwardEditionRef,
+    format_shape: KnockoutAwardFormatShape,
+) -> tuple[KnockoutAwardTemplate, KnockoutAwardEditionRef]:
+    template = KnockoutAwardTemplate.model_validate(template.model_dump(round_trip=True))
+    edition = KnockoutAwardEditionRef.model_validate(edition.model_dump(round_trip=True))
+    supplied = (
+        edition.award_template_id, edition.award_template_revision,
+        edition.award_template_fingerprint, edition.format_fingerprint,
+    )
+    expected = (
+        template.template_id, template.revision, template.fingerprint,
+        format_shape.format_fingerprint,
+    )
+    if supplied != expected:
+        raise ValueError("AWARD_BINDING_MISMATCH")
+    return template, edition
+
+
+def _matches_qualification_shape(capacities: tuple[int, ...], q: int) -> bool:
+    if type(capacities) is not tuple:
+        return False
+    if bool(q) != bool(capacities):
+        return False
+    return all(_physical_capacity(capacity) and capacity == q for capacity in capacities)
+
+
+def _validate_format_shape(template: KnockoutAwardTemplate, shape: KnockoutAwardFormatShape) -> None:
+    main = shape.main_physical_capacity
+    if not _physical_capacity(main):
+        raise ValueError("AWARD_FORMAT_MISMATCH")
+    if main != template.main_physical_capacity:
+        raise ValueError("AWARD_FORMAT_MISMATCH")
+    if not _matches_qualification_shape(
+        shape.qualification_physical_capacities, template.qualification_section_physical_capacity,
+    ):
+        raise ValueError("AWARD_FORMAT_MISMATCH")
+
+
+def _project_qualification_points(template: KnockoutAwardTemplate) -> dict[str, int] | None:
+    q = template.qualification_section_physical_capacity
+    if not q:
+        return {}
+    rounds = q.bit_length() - 1
+    authored = {row.stage: row.points for row in template.qualification_awards}
+    table = {"qualification_winner": authored["qualifier"]}
+    for n in range(1, rounds + 1):
+        stage = knockout_loss_point_stage(
+            draw_type="qualification", round_number=n, final_round=rounds,
+        )
+        points = authored[f"round_{n}_loss"]
+        if table.get(stage, points) != points:
+            return None
+        table[stage] = points
+    return table
+
+
+def _project_point_distribution(template: KnockoutAwardTemplate) -> tuple[StageAward, ...] | None:
+    if template.ranking_status == "unranked":
+        return ()
+    qualification = _project_qualification_points(template)
+    if qualification is None:
+        return None
+    table = {row.stage: row.points for row in template.main_awards}
+    table.update(qualification)
+    return tuple(
+        StageAward(stage=stage, points=points)
+        for stage, points in sorted(normalize_ranking_points_table(table).items())
+    )
+
+
 def project_knockout_award_template(
-    *,
-    template: KnockoutAwardTemplate,
-    edition: KnockoutAwardEditionRef,
-    format_fingerprint: str,
-    main_physical_capacity: int,
-    qualification_physical_capacities: tuple[int, ...],
+    *, template: KnockoutAwardTemplate, edition: KnockoutAwardEditionRef,
+    format_shape: KnockoutAwardFormatShape,
 ) -> KnockoutAwardProjection:
     """Check a caller-resolved format and map physical Q rounds to current stages.
 
     Caller must authenticate format identity/shape, source, effective policy and
     approval at adoption. This function is not a result or ranking owner.
     """
-    template = KnockoutAwardTemplate.model_validate(template.model_dump(round_trip=True))
-    edition = KnockoutAwardEditionRef.model_validate(edition.model_dump(round_trip=True))
-    if (
-        edition.award_template_id != template.template_id
-        or edition.award_template_revision != template.revision
-        or edition.award_template_fingerprint != template.fingerprint
-        or edition.format_fingerprint != format_fingerprint
-    ):
-        raise ValueError("AWARD_BINDING_MISMATCH")
-    q = template.qualification_section_physical_capacity
-    if (
-        not _physical_capacity(main_physical_capacity)
-        or main_physical_capacity != template.main_physical_capacity
-        or type(qualification_physical_capacities) is not tuple
-        or (bool(q) != bool(qualification_physical_capacities))
-        or any(
-            not _physical_capacity(capacity) or capacity != q
-            for capacity in qualification_physical_capacities
-        )
-    ):
+    if not isinstance(format_shape, KnockoutAwardFormatShape):
         raise ValueError("AWARD_FORMAT_MISMATCH")
-
-    table: dict[str, int] = {}
-    collision = False
-    if template.ranking_status == "ranked":
-        table = {row.stage: row.points for row in template.main_awards}
-        if q:
-            rounds = q.bit_length() - 1
-            q_table = {row.stage: row.points for row in template.qualification_awards}
-            table["qualification_winner"] = q_table["qualifier"]
-            for n in range(1, rounds + 1):
-                stage = knockout_loss_point_stage(
-                    draw_type="qualification", round_number=n, final_round=rounds,
-                )
-                points = q_table[f"round_{n}_loss"]
-                if stage in table and table[stage] != points:
-                    collision = True
-                else:
-                    table[stage] = points
-    distribution = None if collision else tuple(
-        StageAward(stage=stage, points=points)
-        for stage, points in sorted(normalize_ranking_points_table(table).items())
-    )
+    template, edition = _validated_award_binding(template, edition, format_shape)
+    _validate_format_shape(template, format_shape)
+    distribution = _project_point_distribution(template)
     return KnockoutAwardProjection(
-        template=template, edition=edition,
-        qualification_physical_capacities=qualification_physical_capacities,
-        blockers=("Q_STAGE_COLLISION",) if collision else (),
+        template=template,
+        edition=edition,
+        qualification_physical_capacities=format_shape.qualification_physical_capacities,
+        blockers=("Q_STAGE_COLLISION",) if distribution is None else (),
         canonical_point_distribution=distribution,
     )

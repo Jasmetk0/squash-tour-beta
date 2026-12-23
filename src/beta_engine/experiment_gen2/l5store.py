@@ -245,6 +245,9 @@ class L5Store:
         return reader
 
     def close(self):
+        from beta_engine.experiment_gen2 import match_workers
+
+        match_workers.release(self)
         self.db.close()
 
     # ------------------------------------------------------------ blobs

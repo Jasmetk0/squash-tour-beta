@@ -65,11 +65,12 @@ from unittest import mock
 from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import TerminalDigests, inspection_inputs
-from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27
+from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27, match_workers
 from beta_engine.experiment_gen2.compact_history import configured_history
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.match_rng import active_match_rng
+from beta_engine.experiment_gen2.match_workers import active_match_workers
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
     FAX_SETUP_OPENING_FRAME,
@@ -1583,7 +1584,8 @@ class L5Runtime(L2Runtime):
         if getattr(self._native_writer, "model", None) is not None:
             reuse = False
         observer = self._slot_encoding.capture if reuse else None
-        return super()._apply_slot(command, preview, slot, observe_match=observer)
+        with active_match_workers(self):
+            return super()._apply_slot(command, preview, slot, observe_match=observer)
 
     def _preview_slot(self, command):
         self._require_executable_reference()
@@ -1594,6 +1596,7 @@ class L5Runtime(L2Runtime):
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
         preview, slot = super()._preview_slot(command)
+        match_workers.prepare(self)
         from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
 
         pilot = self.native_qmain

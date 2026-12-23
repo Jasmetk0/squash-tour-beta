@@ -2,20 +2,20 @@
 
 [Metodika](README.md) · [Rejstřík](chapter_index.md) · [Registr](source_registry.md) · [Generování](chapter_09.md) · [Profil](chapter_10.md)
 
-**23. 12. 2026 · uzavřená dávka.** Na obou pinech má sportovní záznam všech 57 oddělených atributů. Když jsem mezi Forehand a Drop Shot prohodil 0 a 200, po převodu dostal zápas v obou případech stejného hráče. Dalším samostatným problémem je zastavení růstu kalendářní cestou při dosažení potenciálu. Tyto nálezy lze vyhodnotit bez volby optimální rychlosti růstu.
+**23. 12. 2026 · pokračující podrobný průchod.** Na obou pinech má sportovní záznam všech 57 oddělených atributů. Když jsem mezi Forehand a Drop Shot prohodil 0 a 200, po převodu dostal zápas v obou případech stejného hráče. Dalším samostatným problémem je zastavení růstu kalendářní cestou při dosažení potenciálu. Tyto nálezy lze vyhodnotit bez volby optimální rychlosti růstu.
 
 | Ukazatel | B | C |
 |---|---:|---:|
 | N / E | 919 / 784 | 919 / 784 |
-| Audit | 623 / 784 (79,5 %) | 623 / 784 (79,5 %) |
+| Audit | 687 / 784 (87,6 %) | 687 / 784 (87,6 %) |
 | IMPLEMENTED & VERIFIED | 64 / 784 (8,2 %) | 64 / 784 (8,2 %) |
 | IMPLEMENTED | 158 | 158 |
-| PARTIAL | 140 | 140 |
-| INCORRECT | 13 | 13 |
-| NOT IMPLEMENTED | 248 | 248 |
+| PARTIAL | 182 | 182 |
+| INCORRECT | 16 | 16 |
+| NOT IMPLEMENTED | 267 | 267 |
 | UNDECIDED | 132 | 132 |
 | SUPERSEDED | 3 | 3 |
-| NOT YET AUDITED | 161 | 161 |
+| NOT YET AUDITED | 97 | 97 |
 
 B `fa4cd02dc5227768f75b3d12d3501a40ded30a68`, C `ae7f73098186bfb709db4db2ce9c1b5c27e51ef3`. M je řádek [Masteru v90 B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1841-L2135) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/SQUASH_ENGINE_MASTER_VISION.md#L1841-L2135), shodný blob `d06f5a96c7dde3f322270f3f9d94c0ddfaeed15c`. Inventura zahrnuje celý přímý text §11, včetně tabulek, výjimek a pozdějších cílů. Jmenovatel patří k této inventuře. Přílohy a odkazované kapitoly mají vlastní rozsah. ID MA-11-0001 až MA-11-0919, dále 0920. Čísla uvnitř kapitoly zkracuji na čtyři číslice. Ve Verified je 57 samostatných hodnot a sedm úzce vymezených kontrol katalogu a výpočtu. Provozní shodu celé simulace z toho nelze odvodit.
 
@@ -48,9 +48,9 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0012 | 1843 | Verzovat rychlost vývoje | PARTIAL | PARTIAL | K+D+G | Ø |
 | MA-11-0013 | 1843 | Verzovat pravděpodobnosti | PARTIAL | PARTIAL | K+D+G | Ø |
 | MA-11-0014 | 1843 | Verzovat chování AI | PARTIAL | PARTIAL | K+D+G | Ø |
-| MA-11-0015 | 1843 | Verzovat budoucí taxonomii | NOT YET AUDITED | NOT YET AUDITED | K≠ | Ø |
+| MA-11-0015 | 1843 | Verzovat budoucí taxonomii | PARTIAL | PARTIAL | R11CAT + K≠ | Ø |
 | MA-11-0016 | 1843,1845 | První verze připouští jednoduché individuální rozdíly | PARTIAL | PARTIAL | G | Ø |
-| MA-11-0017 | 1843 | Dlouhodobě podrobný model | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-11-0017 | 1843 | Dlouhodobě podrobný model | PARTIAL | PARTIAL | R11CAT + Ø | Ø |
 | MA-11-0018 | 1845 | Rozhodnutí v téže situaci podle vlastností | PARTIAL | PARTIAL | G+A | Ø |
 | MA-11-0019 | 1845 | Podle stavu | PARTIAL | PARTIAL | G+A | Ø |
 | MA-11-0020 | 1845 | Podle informací | PARTIAL | PARTIAL | G+A | Ø |
@@ -75,21 +75,21 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0034 | 1851 | Vrstvy si vzájemně nepřepisují význam | PARTIAL | PARTIAL | J | Ø |
 | MA-11-0035 | 1851 | Případné další krátkodobé stavy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0036 | 1851 | Další dlouhodobé stavy | UNDECIDED | UNDECIDED | M | Ø |
-| MA-11-0037 | 1853 | Od divergence různá hodnota atributu na různých větvích | NOT YET AUDITED | NOT YET AUDITED | B≠ | P63 |
+| MA-11-0037 | 1853 | Od divergence různá hodnota atributu na různých větvích | PARTIAL | PARTIAL | R11BR + B≠ | P63 |
 | MA-11-0038 | 1853 | Od divergence různé ostatní stavy | PARTIAL | PARTIAL | B+H | Ø |
 | MA-11-0039 | 1853 | Zachovat player_id mezi větvemi | PARTIAL | PARTIAL | B+H | Ø |
 | MA-11-0040 | 1853 | Ruční zásah nepřenést na jinou větev téhož týdne | PARTIAL | PARTIAL | B+H | Ø |
 | MA-11-0041 | 1855,1857 | Nastavit podporovaný atribut od daného týdne | NOT IMPLEMENTED | NOT IMPLEMENTED | B | P63 |
-| MA-11-0042 | 1857 | Dále pokračuje běžný vývoj z upravené hodnoty | NOT YET AUDITED | NOT YET AUDITED | B≠ | P63 |
-| MA-11-0043 | 1857 | Další simulační vlivy pokračují | NOT YET AUDITED | NOT YET AUDITED | B≠ | P63 |
+| MA-11-0042 | 1857 | Dále pokračuje běžný vývoj z upravené hodnoty | NOT IMPLEMENTED | NOT IMPLEMENTED | R11BR + B≠ | P63 |
+| MA-11-0043 | 1857 | Další simulační vlivy pokračují | NOT IMPLEMENTED | NOT IMPLEMENTED | R11BR + B≠ | P63 |
 | MA-11-0044 | 1855,1858 | Uzamknout konkrétní hodnotu atributu | NOT IMPLEMENTED | NOT IMPLEMENTED | B | Ø |
 | MA-11-0045 | 1855,1858 | Odemknout pole | NOT IMPLEMENTED | NOT IMPLEMENTED | B | Ø |
-| MA-11-0046 | 1858 | Do odemčení držet hodnotu | NOT YET AUDITED | NOT YET AUDITED | B≠ | Ø |
+| MA-11-0046 | 1858 | Do odemčení držet hodnotu | NOT IMPLEMENTED | NOT IMPLEMENTED | R11BR + B≠ | Ø |
 | MA-11-0047 | 1860 | Po zásahu přepočítat odvozené hodnoty | NOT IMPLEMENTED | NOT IMPLEMENTED | B | P63 |
 | MA-11-0048 | 1860 | Přepočítat OVR platným modelem | NOT IMPLEMENTED | NOT IMPLEMENTED | B | P63 |
 | MA-11-0049 | 1860 | Zaznamenat původ Manual | NOT IMPLEMENTED | NOT IMPLEMENTED | B | P63 |
 | MA-11-0050 | 1860 | Změna simulované minulosti přes branch a regeneraci | PARTIAL | PARTIAL | B | P63 |
-| MA-11-0051 | 1860 | Zámek atributu odlišný od Locked Player §9.3 | NOT YET AUDITED | NOT YET AUDITED | B≠ | Ø |
+| MA-11-0051 | 1860 | Zámek atributu odlišný od Locked Player §9.3 | NOT IMPLEMENTED | NOT IMPLEMENTED | R11BR + B≠ | Ø |
 
 ### 11.1 · Katalog, uložení a použití
 
@@ -158,8 +158,8 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0112 | 1871,1873 | Creativity · Touch samostatně v PlayerSportingRecord | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | K | P8 |
 | MA-11-0113 | 1873,1877 | Používat jen situačně relevantní atributy | INCORRECT | INCORRECT | J | Ø |
 | MA-11-0114 | 1873,1877 | Drop Shot bez konstantního vlivu mimo odpovídající situaci | INCORRECT | INCORRECT | J | Ø |
-| MA-11-0115 | 1875 | Později zkoušet katalog se styly | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-11-0116 | 1875 | Zkoušet katalog s gameplany | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-11-0115 | 1875 | Později zkoušet katalog se styly | PARTIAL | PARTIAL | R11CAT + Ø | Ø |
+| MA-11-0116 | 1875 | Zkoušet katalog s gameplany | PARTIAL | PARTIAL | R11CAT + Ø | Ø |
 | MA-11-0117 | 1875,1881 | Konečný katalog po pre-alpha včetně rozšíření či slučování | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0118 | 1875,1881 | Budoucí rozsah stupnice | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0119 | 1875,1881 | Definitivní názvy | UNDECIDED | UNDECIDED | M | Ø |
@@ -168,7 +168,7 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0122 | 1875,1881 | Kontextové váhy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0123 | 1875,1881 | Frekvence aktualizací | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0124 | 1875,1881 | Migrace verzí | UNDECIDED | UNDECIDED | M | Ø |
-| MA-11-0125 | 1877 | Kategorie organizují obrazovku | NOT YET AUDITED | NOT YET AUDITED | K≠ | Ø |
+| MA-11-0125 | 1877 | Kategorie organizují obrazovku | PARTIAL | PARTIAL | R11CAT + K≠ | Ø |
 | MA-11-0126 | 1877 | Organizují práci s daty | IMPLEMENTED | IMPLEMENTED | K | Ø |
 | MA-11-0127 | 1877 | Nevytvářet ze skupiny dodatečnou souhrnnou schopnost | INCORRECT | INCORRECT | J | Ø |
 | MA-11-0128 | 1877 | Nepoužívat skupinu jako jednotný vstup simulace | INCORRECT | INCORRECT | J | Ø |
@@ -179,7 +179,7 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0133 | 1879 | Jeho verzi | PARTIAL | PARTIAL | J+D | Ø |
 | MA-11-0134 | 1879 | Neměnit zpětně průběh při úpravě katalogu | PARTIAL | PARTIAL | J+D | Ø |
 | MA-11-0135 | 1879 | Neměnit průběh změnou vah | PARTIAL | PARTIAL | J+D | Ø |
-| MA-11-0136 | 1879 | Nepřepsat význam starých hodnot | NOT YET AUDITED | NOT YET AUDITED | J≠ | Ø |
+| MA-11-0136 | 1879 | Nepřepsat význam starých hodnot | PARTIAL | PARTIAL | R11CAT + J≠ | Ø |
 
 ### 11.1 · Informační hranice v72
 
@@ -191,14 +191,14 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0140 | 1883,2100 | Vlastní schopnosti jen odhadovat | PARTIAL | PARTIAL | A+G | Ø |
 | MA-11-0141 | 1883,2100 | Soupeřovy schopnosti jen odhadovat | PARTIAL | PARTIAL | A+G | Ø |
 | MA-11-0142 | 1883,2100 | Odhadovat příležitosti | PARTIAL | PARTIAL | A+G | Ø |
-| MA-11-0143 | 1883 | Vlastní potenciál neznat jako fakt | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
-| MA-11-0144 | 1883 | Potenciál soupeře neznat jako fakt | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
-| MA-11-0145 | 1883 | Neznat budoucnost | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
-| MA-11-0146 | 1883 | Žádný obecný přístup k engine truth | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
+| MA-11-0143 | 1883 | Vlastní potenciál neznat jako fakt | PARTIAL | PARTIAL | R11AI + A≠ | Ø |
+| MA-11-0144 | 1883 | Potenciál soupeře neznat jako fakt | PARTIAL | PARTIAL | R11AI + A≠ | Ø |
+| MA-11-0145 | 1883 | Neznat budoucnost | PARTIAL | PARTIAL | R11AI + A≠ | Ø |
+| MA-11-0146 | 1883 | Žádný obecný přístup k engine truth | PARTIAL | PARTIAL | R11AI + A≠ | Ø |
 | MA-11-0147 | 1883 | Odhad smí být nepřesný | PARTIAL | PARTIAL | A+G | Ø |
 | MA-11-0148 | 1883 | Odhad smí být chybný | PARTIAL | PARTIAL | A+G | Ø |
 | MA-11-0149 | 1883 | Rozhodování z omezeného vnímání | PARTIAL | PARTIAL | A+G | Ø |
-| MA-11-0150 | 1883 | Odhad smí být opožděný | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
+| MA-11-0150 | 1883 | Odhad smí být opožděný | PARTIAL | PARTIAL | R11AI + A≠ | Ø |
 | MA-11-0151 | 1883,2100 | Match Engine pracuje se skutečným stavem obou stran | PARTIAL | PARTIAL | J+H | Ø |
 | MA-11-0152 | 1883 | Velikost chyb | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0153 | 1883 | Jistota odhadu | UNDECIDED | UNDECIDED | M | Ø |
@@ -223,15 +223,15 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0167 | 1895,1897 | Naplnění závisí na průběhu kariéry | PARTIAL | PARTIAL | D | Ø |
 | MA-11-0168 | 1895,1897 | Na příležitostech | PARTIAL | PARTIAL | D | Ø |
 | MA-11-0169 | 1895,1897 | Naplnění závisí na tréninku | NOT IMPLEMENTED | NOT IMPLEMENTED | D+T+H | Ø |
-| MA-11-0170 | 1895 | Vliv osobnosti | NOT YET AUDITED | NOT YET AUDITED | D≠ | Ø |
-| MA-11-0171 | 1895 | Další budoucí vlivy | NOT YET AUDITED | NOT YET AUDITED | D≠ | Ø |
+| MA-11-0170 | 1895 | Vliv osobnosti | NOT IMPLEMENTED | NOT IMPLEMENTED | R11POT + D≠ | Ø |
+| MA-11-0171 | 1895 | Další budoucí vlivy | NOT IMPLEMENTED | NOT IMPLEMENTED | R11POT + D≠ | Ø |
 | MA-11-0172 | 1897 | Přidělit skutečný potenciál při vytvoření každého hráče | PARTIAL | PARTIAL | P | Ø |
 | MA-11-0173 | 1897 | Běžný vývoj nemění původní talent | IMPLEMENTED | IMPLEMENTED | P+D | Ø |
-| MA-11-0174 | 1897 | Ruční změna potenciálu v minulosti přes branch a regeneraci | NOT YET AUDITED | NOT YET AUDITED | B≠ | Ø |
+| MA-11-0174 | 1897 | Ruční změna potenciálu v minulosti přes branch a regeneraci | NOT IMPLEMENTED | NOT IMPLEMENTED | R11BR + B≠ | Ø |
 | MA-11-0175 | 1899 | Jeden celkový skrytý Potential OVR na hráče | PARTIAL | PARTIAL | P | Ø |
 | MA-11-0176 | 1899 | Bez pevných potenciálových stropů dílčích atributů | IMPLEMENTED | IMPLEMENTED | D | Ø |
 | MA-11-0177 | 1899,1914 | Měkký orientační strop rozvoje | INCORRECT | INCORRECT | D | Ø |
-| MA-11-0178 | 1899 | Neinterpretovat jako očekávaný vrchol | NOT YET AUDITED | NOT YET AUDITED | P≠ | Ø |
+| MA-11-0178 | 1899 | Neinterpretovat jako očekávaný vrchol | PARTIAL | PARTIAL | R11POT + P≠ | Ø |
 
 ### 11.2 · Prozatímní číselník Official
 
@@ -262,13 +262,13 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0201 | 1901,1912,1914 | ~F → Potential OVR 172 | NOT IMPLEMENTED | NOT IMPLEMENTED | P | Ø |
 | MA-11-0202 | 1901,1912,1914 | ~F− → Potential OVR 171 | NOT IMPLEMENTED | NOT IMPLEMENTED | P | Ø |
 | MA-11-0203 | 1916 | Překročení Potential OVR je možné | PARTIAL | PARTIAL | D | Ø |
-| MA-11-0204 | 1916 | Pouze výjimečné překročení | NOT YET AUDITED | NOT YET AUDITED | D≠ | Ø |
+| MA-11-0204 | 1916 | Pouze výjimečné překročení | INCORRECT | INCORRECT | R11POT + D≠ | Ø |
 | MA-11-0205 | 1916 | Nad potenciálem strmě klesá šance dalšího růstu | INCORRECT | INCORRECT | D | Ø |
 | MA-11-0206 | 1916 | Bez dodatečné pevné hranice nad rámec škály | INCORRECT | INCORRECT | D | Ø |
 | MA-11-0207 | 1916 | Nejvyšší možné aktuální OVR je 200 | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | K | Ø |
-| MA-11-0208 | 1918 | Cílový Reveal OVR podle úrovně | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
-| MA-11-0209 | 1918 | Reveal atributů podle úrovně | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
-| MA-11-0210 | 1918 | Reveal skutečného potenciálu podle úrovně | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
+| MA-11-0208 | 1918 | Cílový Reveal OVR podle úrovně | NOT IMPLEMENTED | NOT IMPLEMENTED | R11POT + V≠ | Ø |
+| MA-11-0209 | 1918 | Reveal atributů podle úrovně | NOT IMPLEMENTED | NOT IMPLEMENTED | R11POT + V≠ | Ø |
+| MA-11-0210 | 1918 | Reveal skutečného potenciálu podle úrovně | NOT IMPLEMENTED | NOT IMPLEMENTED | R11POT + V≠ | Ø |
 | MA-11-0211 | 1920 | Křivka přiblížení k potenciálu | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0212 | 1920 | Křivka nad potenciálem | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0213 | 1920 | Četnost překročení | UNDECIDED | UNDECIDED | M | Ø |
@@ -291,9 +291,9 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0225 | 1928 | Podle role schopností | NOT IMPLEMENTED | NOT IMPLEMENTED | K | Ø |
 | MA-11-0226 | 1928 | Různé OVR při stejných hodnotách dle vlastních předností | NOT IMPLEMENTED | NOT IMPLEMENTED | K | Ø |
 | MA-11-0227 | 1930 | U historického OVR dohledat zdrojový stav | PARTIAL | PARTIAL | K+B | P58/P60 |
-| MA-11-0228 | 1930 | Dohledat verzi hodnoticího modelu | NOT YET AUDITED | NOT YET AUDITED | K≠ | P60 |
-| MA-11-0229 | 1930 | Změnou algoritmu nepřepsat historickou hodnotu | NOT YET AUDITED | NOT YET AUDITED | K≠ | P60 |
-| MA-11-0230 | 1930 | Zpětný přepočet jen vědomým workflow změny minulosti | NOT YET AUDITED | NOT YET AUDITED | K≠ | P60 |
+| MA-11-0228 | 1930 | Dohledat verzi hodnoticího modelu | PARTIAL | PARTIAL | R11CAT + K≠ | P60 |
+| MA-11-0229 | 1930 | Změnou algoritmu nepřepsat historickou hodnotu | PARTIAL | PARTIAL | R11CAT + K≠ | P60 |
+| MA-11-0230 | 1930 | Zpětný přepočet jen vědomým workflow změny minulosti | NOT IMPLEMENTED | NOT IMPLEMENTED | R11CAT + K≠ | P60 |
 | MA-11-0231 | 1932 | Konkrétní první váhy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0232 | 1932 | Přesný normalizační vzorec | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0233 | 1932 | Rozsah individualizace | UNDECIDED | UNDECIDED | M | Ø |
@@ -319,8 +319,8 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0248 | 1940 | Bez povinného pevného peak_week | IMPLEMENTED | IMPLEMENTED | D | Ø |
 | MA-11-0249 | 1940 | Dynamický průběh dovoluje plateau | IMPLEMENTED | IMPLEMENTED | D | Ø |
 | MA-11-0250 | 1940 | Dovoluje nevyužitý potenciál | IMPLEMENTED | IMPLEMENTED | D | Ø |
-| MA-11-0251 | 1940 | Více lokálních vrcholů | NOT YET AUDITED | NOT YET AUDITED | D≠ | Ø |
-| MA-11-0252 | 1940 | Návrat po poklesu | NOT YET AUDITED | NOT YET AUDITED | D≠ | Ø |
+| MA-11-0251 | 1940 | Více lokálních vrcholů | INCORRECT | INCORRECT | R11POT + D≠ | Ø |
+| MA-11-0252 | 1940 | Návrat po poklesu | INCORRECT | INCORRECT | R11POT + D≠ | Ø |
 | MA-11-0253 | 1942 | Jeden typ načasování při vzniku sportovního záznamu | IMPLEMENTED | IMPLEMENTED | P+D | Ø |
 | MA-11-0254 | 1942 | Možnost Early Bloomer | IMPLEMENTED | IMPLEMENTED | P+D | Ø |
 | MA-11-0255 | 1942 | Možnost Standard | IMPLEMENTED | IMPLEMENTED | P+D | Ø |
@@ -335,18 +335,18 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0264 | 1944 | Posun Late asi +3 roky | IMPLEMENTED | IMPLEMENTED | D | Ø |
 | MA-11-0265 | 1944 | Bez pevného maxima schopností | IMPLEMENTED | IMPLEMENTED | D | Ø |
 | MA-11-0266 | 1944 | Bez předepsaného maxima rankingu | IMPLEMENTED | IMPLEMENTED | D | Ø |
-| MA-11-0267 | 1946,1950,1954 | ~Early Bloomer · podíl 16 % | NOT YET AUDITED | NOT YET AUDITED | P≠ | P9 |
-| MA-11-0268 | 1946,1950,1954 | ~Early Bloomer · střed 26 let | NOT YET AUDITED | NOT YET AUDITED | P≠ | P9 |
-| MA-11-0269 | 1946,1950,1954 | ~Early Bloomer · prime 24–28 let | NOT YET AUDITED | NOT YET AUDITED | P≠ | P9 |
-| MA-11-0270 | 1946,1951,1954 | ~Standard · podíl 68 % | NOT YET AUDITED | NOT YET AUDITED | P≠ | P9 |
-| MA-11-0271 | 1946,1951,1954 | ~Standard · střed 29 let | NOT YET AUDITED | NOT YET AUDITED | P≠ | P9 |
-| MA-11-0272 | 1946,1951,1954 | ~Standard · prime 27–31 let | NOT YET AUDITED | NOT YET AUDITED | P≠ | P9 |
-| MA-11-0273 | 1946,1952,1954 | ~Late Bloomer · podíl 16 % | NOT YET AUDITED | NOT YET AUDITED | P≠ | P9 |
-| MA-11-0274 | 1946,1952,1954 | ~Late Bloomer · střed 32 let | NOT YET AUDITED | NOT YET AUDITED | P≠ | P9 |
-| MA-11-0275 | 1946,1952,1954 | ~Late Bloomer · prime 30–34 let | NOT YET AUDITED | NOT YET AUDITED | P≠ | P9 |
+| MA-11-0267 | 1946,1950,1954 | ~Early Bloomer · podíl 16 % | PARTIAL | PARTIAL | R11POT + P≠ | P9 |
+| MA-11-0268 | 1946,1950,1954 | ~Early Bloomer · střed 26 let | PARTIAL | PARTIAL | R11POT + P≠ | P9 |
+| MA-11-0269 | 1946,1950,1954 | ~Early Bloomer · prime 24–28 let | PARTIAL | PARTIAL | R11POT + P≠ | P9 |
+| MA-11-0270 | 1946,1951,1954 | ~Standard · podíl 68 % | PARTIAL | PARTIAL | R11POT + P≠ | P9 |
+| MA-11-0271 | 1946,1951,1954 | ~Standard · střed 29 let | PARTIAL | PARTIAL | R11POT + P≠ | P9 |
+| MA-11-0272 | 1946,1951,1954 | ~Standard · prime 27–31 let | PARTIAL | PARTIAL | R11POT + P≠ | P9 |
+| MA-11-0273 | 1946,1952,1954 | ~Late Bloomer · podíl 16 % | PARTIAL | PARTIAL | R11POT + P≠ | P9 |
+| MA-11-0274 | 1946,1952,1954 | ~Late Bloomer · střed 32 let | PARTIAL | PARTIAL | R11POT + P≠ | P9 |
+| MA-11-0275 | 1946,1952,1954 | ~Late Bloomer · prime 30–34 let | PARTIAL | PARTIAL | R11POT + P≠ | P9 |
 | MA-11-0276 | 1954 | Konkurence sama neposouvá biologickou křivku | IMPLEMENTED | IMPLEMENTED | D | Ø |
-| MA-11-0277 | 1954 | Konkurence může měnit příležitosti | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-11-0278 | 1954 | Může měnit ranking | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-11-0277 | 1954 | Konkurence může měnit příležitosti | PARTIAL | PARTIAL | R11POT + Ø | Ø |
+| MA-11-0278 | 1954 | Může měnit ranking | PARTIAL | PARTIAL | R11POT + Ø | Ø |
 | MA-11-0279 | 1956 | Různý věkový účinek napříč schopnostmi | IMPLEMENTED | IMPLEMENTED | D | Ø |
 | MA-11-0280 | 1956 | Fyzický pokles může nastat dřív | IMPLEMENTED | IMPLEMENTED | D | Ø |
 | MA-11-0281 | 1956 | Technika se může udržet déle | IMPLEMENTED | IMPLEMENTED | D | Ø |
@@ -359,9 +359,9 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
 | MA-11-0285 | 1958 | Z historie odvozený dvousložkový profil Experience | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
-| MA-11-0286 | 1958 | Experience není atribut | NOT YET AUDITED | NOT YET AUDITED | T≠ | Ø |
-| MA-11-0287 | 1958 | Není OVR | NOT YET AUDITED | NOT YET AUDITED | T≠ | Ø |
-| MA-11-0288 | 1958 | Není omezený bar | NOT YET AUDITED | NOT YET AUDITED | T≠ | Ø |
+| MA-11-0286 | 1958 | Experience není atribut | NOT IMPLEMENTED | NOT IMPLEMENTED | R11EXP + T≠ | Ø |
+| MA-11-0287 | 1958 | Není OVR | NOT IMPLEMENTED | NOT IMPLEMENTED | R11EXP + T≠ | Ø |
+| MA-11-0288 | 1958 | Není omezený bar | NOT IMPLEMENTED | NOT IMPLEMENTED | R11EXP + T≠ | Ø |
 | MA-11-0289 | 1960 | General Experience ze všech odehraných soutěžních zápasů | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0290 | 1961 | High-Pressure Experience z významných kol | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0291 | 1961 | Z finále | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
@@ -376,30 +376,30 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0300 | 1963 | High-Pressure neklesá | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0301 | 1963 | High-Pressure má klesající mezní přínos | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0302 | 1965 | Historické ukládání měnících se hodnot | PARTIAL | PARTIAL | B+H | P60 |
-| MA-11-0303 | 1965 | Admin v minulém týdnu ukáže tehdejší schopnosti | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0304 | 1965 | Admin v minulém týdnu ukáže tehdejší formu | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0305 | 1965 | Admin v minulém týdnu ukáže tehdejší únavu | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0306 | 1965 | Admin v minulém týdnu ukáže tehdejší zdraví | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0307 | 1965 | Admin v minulém týdnu ukáže tehdejší výšku | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0308 | 1965 | Admin v minulém týdnu ukáže tehdejší hmotnost | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0309 | 1965 | Admin v minulém týdnu ukáže tehdejší styl | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0310 | 1965 | Admin v minulém týdnu ukáže tehdejší další vrstvy | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0311 | 1965 | Admin bez dnešní náhrady | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0312 | 1965 | Admin bez tichého přepočtu novým modelem | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0313 | 1965 | Viewer v minulém týdnu ukáže tehdejší schopnosti | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0314 | 1965 | Viewer v minulém týdnu ukáže tehdejší formu | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0315 | 1965 | Viewer v minulém týdnu ukáže tehdejší únavu | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0316 | 1965 | Viewer v minulém týdnu ukáže tehdejší zdraví | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0317 | 1965 | Viewer v minulém týdnu ukáže tehdejší výšku | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0318 | 1965 | Viewer v minulém týdnu ukáže tehdejší hmotnost | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0319 | 1965 | Viewer v minulém týdnu ukáže tehdejší styl | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0320 | 1965 | Viewer v minulém týdnu ukáže tehdejší další vrstvy | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0321 | 1965 | Viewer bez dnešní náhrady | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
-| MA-11-0322 | 1965 | Viewer bez tichého přepočtu novým modelem | NOT YET AUDITED | NOT YET AUDITED | B≠ | P60 |
+| MA-11-0303 | 1965 | Admin v minulém týdnu ukáže tehdejší schopnosti | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0304 | 1965 | Admin v minulém týdnu ukáže tehdejší formu | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0305 | 1965 | Admin v minulém týdnu ukáže tehdejší únavu | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0306 | 1965 | Admin v minulém týdnu ukáže tehdejší zdraví | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0307 | 1965 | Admin v minulém týdnu ukáže tehdejší výšku | NOT IMPLEMENTED | NOT IMPLEMENTED | R11BR + B≠ | P60 |
+| MA-11-0308 | 1965 | Admin v minulém týdnu ukáže tehdejší hmotnost | NOT IMPLEMENTED | NOT IMPLEMENTED | R11BR + B≠ | P60 |
+| MA-11-0309 | 1965 | Admin v minulém týdnu ukáže tehdejší styl | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0310 | 1965 | Admin v minulém týdnu ukáže tehdejší další vrstvy | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0311 | 1965 | Admin bez dnešní náhrady | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0312 | 1965 | Admin bez tichého přepočtu novým modelem | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0313 | 1965 | Viewer v minulém týdnu ukáže tehdejší schopnosti | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0314 | 1965 | Viewer v minulém týdnu ukáže tehdejší formu | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0315 | 1965 | Viewer v minulém týdnu ukáže tehdejší únavu | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0316 | 1965 | Viewer v minulém týdnu ukáže tehdejší zdraví | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0317 | 1965 | Viewer v minulém týdnu ukáže tehdejší výšku | NOT IMPLEMENTED | NOT IMPLEMENTED | R11BR + B≠ | P60 |
+| MA-11-0318 | 1965 | Viewer v minulém týdnu ukáže tehdejší hmotnost | NOT IMPLEMENTED | NOT IMPLEMENTED | R11BR + B≠ | P60 |
+| MA-11-0319 | 1965 | Viewer v minulém týdnu ukáže tehdejší styl | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0320 | 1965 | Viewer v minulém týdnu ukáže tehdejší další vrstvy | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0321 | 1965 | Viewer bez dnešní náhrady | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
+| MA-11-0322 | 1965 | Viewer bez tichého přepočtu novým modelem | PARTIAL | PARTIAL | R11BR + B≠ | P60 |
 | MA-11-0323 | 1967 | Alternativní dopočet historické cesty velké změny | NOT IMPLEMENTED | NOT IMPLEMENTED | B | Ø |
 | MA-11-0324 | 1967 | Společná oranžová hranice extrému | NOT IMPLEMENTED | NOT IMPLEMENTED | B | Ø |
 | MA-11-0325 | 1967 | Společný červený absolutní limit | NOT IMPLEMENTED | NOT IMPLEMENTED | B | Ø |
-| MA-11-0326 | 1967 | Bez účelových oscilací pro zachování výsledků | NOT YET AUDITED | NOT YET AUDITED | B≠ | Ø |
+| MA-11-0326 | 1967 | Bez účelových oscilací pro zachování výsledků | NOT IMPLEMENTED | NOT IMPLEMENTED | R11BR + B≠ | Ø |
 | MA-11-0327 | 112,1969,6445 | Explosive Stamina jako samostatně trénovatelná schopnost v40 | SUPERSEDED | SUPERSEDED | M | Ø |
 | MA-11-0328 | 112,1969,6445 | Rally Stamina jako samostatně trénovatelná schopnost v40 | SUPERSEDED | SUPERSEDED | M | Ø |
 | MA-11-0329 | 112,1969,6445 | Match Stamina jako samostatně trénovatelná schopnost v40 | SUPERSEDED | SUPERSEDED | M | Ø |
@@ -1139,3 +1139,15 @@ Vlastní úsudek. UX vychází z doložených cest a omezení, samostatný nový
 - **PROPOSAL-11-005.** Sledovat týdenní kapacitu a oba zdroje přípravy odděleně od trvalé zkušenosti. Omezí dvojí započtení, vyžaduje pravidla při změně soupeře. Jaký díl cílené přípravy má přežít výměnu soupeře?
 
 Návrhy nezavádějí změny produktu. Zbývajících 161 položek na každém pinu má stav NOT YET AUDITED.
+
+## R11 · Reziduální audit I: katalog, historické stavy, potenciál a vývoj
+
+**R11CAT.** K ověřil všech 57 nezávislých uložených hodnot ve skutečném modelu, nikoli jejich skutečné nezávislé situační využití; J stejný Match Engine Player z opačných Forehand/Drop Shot a konstantní bonus. D verzovaný weekly policy_id a J verzovaný převod a fingerprint jsou užitečné, ale ne obecná katalogová migrace. [PlayerSportingRecord B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/players/sporting.py#L136-L190) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/sporting.py#L285-L340) má přesně canonical tuple a ovr property, vyhodnotí právě funkci aktuálního kódu. Model_version hodnoticího algoritmu odděleně chybí, uložený raw stav je cenný základ, není důkaz že změna katalogu/zpětného zobrazení nemůže změnit dřívější význam či OVR. §7 historický solver absent, N pro jeho workflow. Katalogové groups organizují data, 57 samostatných vstupů do ordinary Admin editoru nemáme doložených (§9/10 sedm stock); Lab a gameplans existují (G/T), ale nejsou experimentem s plnou nezávislou 57 sadou, P pro dlouhodobý směr nikoli dokončení. Vlastní návrh: nezrychlovat/nekalibrovat detailní weight map před malým společným context→relevant attributes kontraktem; vědomě verzovat Match Input a OVR zvlášť.
+
+**R11BR.** §7 úplné posouzení E317: konkrétní Save/Fork historická data fungují dílčím způsobem, explicitní ruční set-from-week/field lock canonical attribute a 3 režimy historického dopočtu nejsou implementovány. D model nese branch scope i immutable value a běžný vývoj, ale žádný příkaz hodnoty k týdnu, takže nevydávat za podporu dalšího developmentu po takovém zásahu. §10 G úprava samostatné exhibice/legacy sedm hodnot, §9 locked player není field lock po startu. 0303–22: Saved historie obsahuje raw sport records (K/D), zdravotní fakta (H), ordinary Admin/Viewer profil čte head (B/V a §10 U), přesná historie vybraného starého weeku v běžném UI není totéž co obnovení Saved checkpointu. §27 skutečný read model přiznává absence, C native exact Saved public subset, ne úplné historical profiles. P pro uložené vrstvy/ochranu absence, N pro nezadanou výšku/hmotnost (§10 R10CORE). Neprohlašuji, že aktuální hodnota skutečně unikla jako stará. Viewer full historical detail navíc není první PA scope; nesplněný dlouhodobý cíl neznamená blocker téže priority. 0326 N: bez solveru nelze potvrdit jeho zákaz účelových oscilací.
+
+**R11AI.** B/C [perceive_self](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/turn_pro_perception.py#L140-L184) konkrétně bere 57 true attributes a vytváří bias, per-group/weekly chybu; potenciál ani budoucnost nejsou argument. G opponent observation s chybou a dřívějším signálem, §9 turn-pro hazard. C entry portfolio používá zveřejněné ranking/cutoffs a vlastní score, chybí univerzální accessible-information authority pro každou AI, včetně formy/potenciálu a opožděného zjištění; P ne potvrzený engine truth leak. Finanční Level je explicitně unknown. §22 samostatná budoucí simulace nemá plný Forecast, tedy nelze absenci Forecastu vydávat za jeho izolaci.
+
+**R11POT · důležitý sportovní rozdíl.** [Native prospect B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/players/prospect_sporting_profile.py#L164-L190) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/prospect_sporting_profile.py#L164-L190) oba skutečně vybírají tři timing indexy rovnoměrným roll 0..2, tedy nominálně 1/3 každého, ne prozatímních Official 16/68/16. Opening bootstrap [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/players/sporting_bootstrap.py#L44-L74) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/sporting_bootstrap.py#L44-L74) odvozuje timing z různého legacy growth_curve. P v orientační tabulce, ne naměřená populace ani nový návrh závazné distribuce. Posuny ±3 skutečné, growth_end27, physical decline30, other34; to není samostatně modelovaný peak 26/29/32 ani přesné prime pásmo. Ranking a entry reagují na konkurenci (MA §15/18), ne biologická křivka, obecná soutěžní příležitost jen dílčí. **FIND-11-007 (statický, navazuje na D):** B/C calendar_sporting_week oba mají grows = age <= old.growth_end_age and player.ovr < player.potential_ovr, následně direction 1, 0 nebo −1 dle pevného věku ([C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/calendar_sporting_week.py#L209-L260), B totéž). Při výchozím monotónním věku a žádném externím zásahu skutečný pokles nezačne dříve než po ukončení kladné fáze; růst po poklesu a vícenásobné lokální vrcholy nejsou dosažitelné běžným weekly development. Form mění nezápornou rychlost, ne směr. D již doložil ostrou bránu na rovnosti/po překročení Potential OVR; eventuální overshoot posledního kroku není strmě klesající pravděpodobnost dalšího růstu. INCORRECT pro 0204/0251–52, nikoli tvrzení, že konkrétní kariéry nemají rankingový comeback. Potenciál není v modelu explicitní předpověď vrcholu, ale striktní gate se chová jinak než požadovaný měkký strop. Osobnost/trénink v weekly development přímo nevstupují, Reveal plný profile podle stupně chybí (B §10 U interní OVR public je jiný problém). Doporučení: dříve než ladit distribuci talentu a prime age, odsouhlasit skutečný společný nativní růstový model počáteční populace i intake (§9), umožnit jeden realistický případ decline→recovery bez umělého přepisu, testovat na malé syntetické sadě místo opakování sezony. D08 kalibrace je otevřená; žádná změna pravidel.
+
+**R11EXP.** T a [K](#k--katalog-a-ovr) ukazují, že Experience není explicitní atribut ani bar, ale chybí požadovaný dvousložkový profil úplně. N pro potřebnou separaci jako funkční kontrakt, nikoli tvrzení o zavedeném nesprávném atributu.

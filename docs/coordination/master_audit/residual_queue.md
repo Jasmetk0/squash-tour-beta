@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B550 C531 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B486 C467 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -31,7 +31,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | [§25](chapter_25.md) | partial/alias | 148 | 0 | 0 | 0* | MA-25-0149 |
 | [§9](chapter_09.md) | atomized | 542 | 0 | 0 | 0 | MA-09-0543 |
 | [§10](chapter_10.md) | atomized | 273 | 0 | 0 | 3 | MA-10-0274 |
-| [§11](chapter_11.md) | atomized | 919 | 161 | 161 | 4 | MA-11-0920 |
+| [§11](chapter_11.md) | atomized | 919 | 97 | 97 | 4 | MA-11-0920 |
 | [§12](chapter_12.md) | partial/alias | 45 | 7 | 7 | 0 | MA-12-0046 |
 | [§5](chapter_05.md) | partial/alias | 150 | 19 | 19 | 3 | MA-05-0151 |
 | [§21](chapter_21.md) | partial/alias | 73 | 21 | 21 | 5 | MA-21-0074 |
@@ -433,3 +433,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§9.8–9.9 R09HIST/REGEN/NAT/STOP/TAIL:** 44B/C U assessed, now B/C484/484 E U0/0, V1/1. MA6143 E5593 assessed B4977 C4996 V306/264 U616/597; eight atomized aggregate B2267/C2281 of2645. Next §10.
 
 **§10 R10CORE/REP/GUARD/TOUR:** final 66B/C U assessed, now E240/240 both, U0/0, V6/6. MA6143 E5593 B5043/C5062 V306/264 U550/531; eight atomized aggregate B2333/C2347 of2645. Next §11.
+
+**§11 R11CAT/BR/AI/POT/EXP:** 64B/C U assessed, now E687/784 both, U97/97, V64/64. MA6143 E5593 B5107/C5126 V306/264 U486/467; eight atomized aggregate B2397/C2411 of2645. Next §11 Form, physical/mental state, Health and AI.

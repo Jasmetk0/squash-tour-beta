@@ -44,7 +44,7 @@ rank owners in the integrated candidate, preserving replay and old awards.
 
 `PYTHONPATH=src python -m pytest tests/domain/test_knockout_award_template.py`
 
-33 prepared cases: seven shape/mapper comparisons (no Q, one to seven Q
+34 prepared cases (33 original plus invalid shape object): seven shape/mapper comparisons (no Q, one to seven Q
 rounds, Main2–128), deep collision, explicit zero vs unranked, exact
 cross-edition/version binding, eleven invalid template cases, four invalid
 point values, five format conflicts, malformed-copy/binding guard,
@@ -65,3 +65,17 @@ separate group/hybrid and historically bonus-bearing policy after Master
 and exact authorized historical rules are reviewed. Keep #2397 approval
 packet roster + independent source-use gate. No production table is
 materialized from a template without the complete binding and owner approval.
+
+## Code-health review follow-up
+
+CodeScene on initial head `03c7a953fe88f0888796dc58e2d094e8f2827e15`
+flagged nested/complex validation and projection. Separate exact binding,
+format shape, qualification-stage mapping and result projection. The
+unmerged internal projection API now accepts a frozen
+`KnockoutAwardFormatShape` object rather than three independent shape arguments;
+all published template and projection fields/digests unchanged. No runtime
+consumer or historical Saved schema changed. Preserve all prior 33 cases
+and assertions and add one invalid shape-object regression (34 total).
+Reference-only V8 comparisons for 3,584 synthetic Q round-stage mappings
+agree with the original collision behavior; no Python or CodeScene pass
+claimed yet. No suppressed checks, threshold change, or merge.

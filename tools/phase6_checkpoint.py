@@ -236,6 +236,8 @@ def main():
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     os.environ["SQUASH_GEN2_CPP_CANONICAL"] = "off"
+    # Its proof mode needs the compiled writer that this reference tool switches off.
+    os.environ.pop("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", None)
     configure_internal_runtime()
     if args.action == "create":
         scope = Scope(args.run, args.branch, args.saved_head, args.root, args.native)

@@ -76,6 +76,9 @@ _REVIEWED_FAX_ROUTES = re.compile(
 )
 
 
+_REVIEWED_FAX_DRAFT_PENDING = "Save the current reviewed FAX draft before switching careers"
+
+
 class _ReviewedFaxDraftPending(Exception):
     """Keep the live writer available until the operator explicitly Saves."""
 
@@ -382,7 +385,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
             current_key, current_child, _ = active
             if (current_key[:2] == (reviewed_fax.review.run_id, reviewed_fax.review.branch_id)
                     and current_child.state.gen2.pending):
-                raise _ReviewedFaxDraftPending("Save the current reviewed FAX draft before switching careers")
+                raise _ReviewedFaxDraftPending
         if active is None or active[0] != key:
             app.state.active = None
             await app.state.lifespan.aclose()
@@ -520,8 +523,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                             scope, receive, send)
             except ManagedNotFoundError:
                 return await Response(status_code=404)(scope, receive, send)
-            except _ReviewedFaxDraftPending as exc:
-                return await JSONResponse({"detail": str(exc)}, status_code=409)(scope, receive, send)
+            except _ReviewedFaxDraftPending:
+                return await JSONResponse({"detail": _REVIEWED_FAX_DRAFT_PENDING}, status_code=409)(
+                    scope, receive, send)
             except G2ConflictError:
                 # The existing runtime CAS detects a changed external position.
                 # Retire the cached connection, never replay a write here.

@@ -23,6 +23,8 @@ def _copy(source, target, mutation=None):
 
 def _child(database, mode, action):
     env = {**os.environ, "SQUASH_GEN2_CPP_CANONICAL": mode, "SQUASH_GEN2_SERIAL_RESULT_BYTES": "1"}
+    if mode == "off":
+        env.pop("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", None)  # its proof mode needs the compiled writer
     result = subprocess.run(
         [sys.executable, str(Path(__file__).resolve()), str(database), action],
         capture_output=True, text=True, timeout=120, env=env,

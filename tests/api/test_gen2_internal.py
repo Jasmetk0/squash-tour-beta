@@ -207,6 +207,7 @@ def _compare_independent_stores(source, tmp_path):
             patch.setenv(name, "1")
         # The native writer reports into the same counters; an earlier test may have left it on.
         patch.delenv("G2_CPP_CANONICAL", raising=False)
+        patch.delenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", raising=False)  # its proof needs that writer
         patch.setattr(runtime_l2, "INCR", True)
         patch.setattr(runtime_l2, "SHARE", True)
         actions = ("next-match", "next-slot")

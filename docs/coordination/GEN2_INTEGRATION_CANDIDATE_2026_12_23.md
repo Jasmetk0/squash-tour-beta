@@ -27,7 +27,7 @@ Chybějící řádky jsou jen ty, které pozdější PR ze stejné řady nahradi
 `archive_workers.py`, `canonical_writer.cpp`, `gen2-hybrid-platform.yml`), jejich spojení jsem přečetl. Nezávislý Replay
 nepoužívá zapamatovaná fakta archivu, přímé čtení zápasů Finals ani pomocné čtecí procesy.
 
-`src/` je beze změny proti `c1d57f6eb`, tedy proti čistému spojení uvedených PR.
+`src/` je proti `c1d57f6eb`, tedy proti čistému spojení uvedených PR, beze změny s jedinou výjimkou: `gen2_managed_admin.py` vrací pevný text místo textu výjimky (nález CodeQL, odpověď je stejná).
 
 ## 2. Přepínače
 
@@ -68,7 +68,9 @@ výslovně a Lucky Losera pozná podle `main_entry_status` a seznamu vítězů k
 Aktuální výsledky a čísla jsou v popisu PR #2399, aby jejich doplnění neměnilo ověřený commit. Kód v `src/` je ve všech
 uvedených bězích stejný.
 
-- **Regrese:** celá backendová sada ve 12 částech a testy Gen II ve čtyřech režimech přepínačů, běh 51411892705.
+- **Regrese:** celá backendová sada ve 12 částech a testy Gen II ve čtyřech režimech přepínačů. První běh 51411892705 našel 7
+  selhání (popsaná níže) a režimy zastavil časový limit. Opakování na konečném commitu dělá workflow
+  `gen2-integration-regression.yml`, které podle názvu testu ověří, že každý proběhl právě jednou. Výsledek je v popisu PR.
 - **Platformy:** kariéra 1 040 hráčů do W14 (1 493 zápasů) na Windows, Linuxu x64 a ARM, bez přepínačů i s kombinací C.
   Sportovní otisk je všude stejný. Uložená identita je stejná v rámci jedné verze Pythonu, protože ji obsahuje.
 - **Pád programu:** `tools/check_gen2_kill_resume.py` kariéru osmkrát násilně ukončil (SIGKILL), z toho čtyřikrát kolem
@@ -136,6 +138,6 @@ Závěr: správnost na tomto vzorku sedí, měřitelný přínos se neprokázal.
   Příčina není známá. Při dalším selhání se vypíše obsah stránky a síťové požadavky.
 - Bodový výpočet Gen I vyžaduje body za semifinále kvalifikace i tam, kde se nehraje.
 - Přepínače mimo kombinaci C nejsou v kombinaci změřené na celé sezóně.
-- CodeQL hlásí `gen2_managed_admin.py` (text výjimky v odpovědi). Je to pevná věta, upozornění zůstává otevřené pro
-  Radima. SonarCloud a CodeScene hodnotí celý souhrnný rozdíl proti `buuk` a jsou červené stejně jako u #2387.
+- Nález CodeQL v `gen2_managed_admin.py` (text výjimky v odpovědi) je opravený. Potvrdí to až nová analýza.
+- SonarCloud a CodeScene hodnotí celý souhrnný rozdíl proti `buuk` a jsou červené stejně jako u #2387.
 - Historie ověřovací větve se při merge commitu přenese do `buuk`. Volba merge commit nebo squash je na Radimovi.

@@ -189,6 +189,10 @@ def test_runtime_proves_the_shared_sets_before_it_executes_and_starts_anew_on_re
 
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
+    # This bare runtime has no compiled writer, which the digest proof mode rightly demands.
+    # Compact history would take over the switch under test.
+    monkeypatch.delenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", raising=False)
+    monkeypatch.delenv("SQUASH_GEN2_COMPACT_HISTORY", raising=False)
     rt = object.__new__(L5Runtime)
     rt._reject_unverified_draft_writes = lambda: None
     rt._persist = None

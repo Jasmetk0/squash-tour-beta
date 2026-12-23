@@ -1,12 +1,12 @@
 # Rejstřík Masteru v90
 
-[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
+[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
 
 [M · celý Master](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md) má 7 324 řádků. Zachyceno 411/411 nadpisů (100 %), z toho pět v úvodu, 36 názvů kapitol a 370 podřízených nadpisů. Rozpad podle Markdownu je 37 H1, 318 H2 a 56 H3. Formální číslování ponecháváme i tam, kde se liší od úrovně značky. Obsah mezi dvěma nadpisy patří předchozímu, včetně tabulek, poznámek a výjimek. Konec bloku je řádek před dalším nadpisem stejné nebo vyšší úrovně. U §31 byla zachycena označení PAQ-001 až PAQ-157, v §35 IMP-001 až IMP-021. Tyto odkazy nejsou samostatným počtem požadavků. Přehled zachovává i nečíslované oddíly.
 
 ## Pokrytí
 
-**Audit pozastaven na žádost vlastníka po dokončení §3 a §11 dne 23. 12. 2026.** Soupis požadavků je dokončen pro 8/36 kapitol (22,2 % kapitol). V dosud inventarizovaných kapitolách: N 2 961, E 2 645; audit B 1616/2645 (61,1 %), C 1646/2645 (62,2 %); ověřená shoda B 267/2645 (10,1 %), C 225/2645 (8,5 %). Zbývá 28 kapitol bez atomární inventury (plus úvod), v již inventarizovaných účinných položkách B 1 029 a C 999 NOT YET AUDITED. Jde o výřez, nikoli celý Master. Celkový počet požadavků a procenta za celý produkt jsou **neznámé**. Úvod je samostatný zdroj mimo 36 kapitol. Sloupec H udává počet všech zachycených nadpisů oddílu včetně jeho názvu. N je počet inventarizovaných položek, E počet hodnotitelných. Audit a ověření mají jmenovatel E. Otazník znamená neznámý jmenovatel, pomlčka nevyčíslitelné procento. Nula v N znamená, že v této dávce nebyla přidělena žádná ID.
+**Audit obnoven na žádost vlastníka 23. 12. 2026 v 11:32 CET.** Soupis požadavků je dokončen pro 8/36 kapitol (22,2 % kapitol). V dosud inventarizovaných kapitolách: N 2 961, E 2 645; audit B 1616/2645 (61,1 %), C 1646/2645 (62,2 %); ověřená shoda B 267/2645 (10,1 %), C 225/2645 (8,5 %). Zbývá 28 kapitol bez atomární inventury (plus úvod), v již inventarizovaných účinných položkách B 1 029 a C 999 NOT YET AUDITED. Jde o výřez, nikoli celý Master. Celkový počet požadavků a procenta za celý produkt jsou **neznámé**. Úvod je samostatný zdroj mimo 36 kapitol. Sloupec H udává počet všech zachycených nadpisů oddílu včetně jeho názvu. N je počet inventarizovaných položek, E počet hodnotitelných. Audit a ověření mají jmenovatel E. Otazník znamená neznámý jmenovatel, pomlčka nevyčíslitelné procento. Nula v N znamená, že v této dávce nebyla přidělena žádná ID.
 
 | Kód a oddíl | M řádky | H | N | E | Audit B | Audit C | Ověřeno B | Ověřeno C |
 |---|---|---:|---:|---:|---|---|---|---|
@@ -14,7 +14,7 @@
 | [01 · Hlavní vize a rozsah produktu](chapter_01.md) | 261–325 | 5 | 93 | 88 | 10/88 (11,4 %) | 20/88 (22,7 %) | 1/88 (1,1 %) | 1/88 (1,1 %) |
 | [02 · Viewer a Admin mód](chapter_02.md) | 326–411 | 6 | 218 | 195 | 122/195 (62,6 %) | 126/195 (64,6 %) | 10/195 (5,1 %) | 9/195 (4,6 %) |
 | [03 · Run model](chapter_03.md) | 412–630 | 12 | 480 | 464 | 339/464 (73,1 %) | 339/464 (73,1 %) | 166/464 (35,8 %) | 129/464 (27,8 %) |
-| 04 · Packages a jejich skládání | 631–888 | 13 | 0 | ? | — | — | — | — |
+| [04 · Packages a jejich skládání (částečně)](chapter_04.md) | 631–888 | 13 | 165* | ? | 117* | 117* | — | — |
 | 05 · Země, populace a generování talentu | 889–1024 | 6 | 0 | ? | — | — | — | — |
 | 06 · Čas, sezony a aktuální bod historie | 1025–1257 | 13 | 0 | ? | — | — | — | — |
 | [07 · Branch a checkpoint model](chapter_07.md) | 1258–1430 | 11 | 349 | 317 | 90/317 (28,4 %) | 95/317 (30,0 %) | 17/317 (5,4 %) | 13/317 (4,1 %) |
@@ -47,6 +47,8 @@
 | 34 · Definice produktu jednou větou | 6611–6616 | 1 | 0 | ? | — | — | — | — |
 | 35 · Ověřený stav implementace | 6617–7263 | 44 | 0 | ? | — | — | — | — |
 | 36 · AI-Assisted Development / Development Operating Model | 7264–7324 | 10 | 0 | ? | — | — | — | — |
+
+\* §4: 165 ID, 151 účinných, 117 B/C posouzených v rozpracovaném vzorku. Součty osmi kompletně inventarizovaných kapitol neměníme. Další volné ID MA-04-0166.
 
 ## První kapitola
 
@@ -97,6 +99,13 @@ Podrobné důkazy a omezení jsou v [§1](chapter_01.md), [§2](chapter_02.md), 
 34. P2 · FIND-03-002 · Vnitřní mezní týdny v náhledu chybí.
 35. P2 · FIND-03-004 · Rychlý přepínač nabízí sedm Runů přes limit pěti.
 36. P2 · FIND-03-005 · Dlouhodobá škálovatelnost katalogu a otevření revize neprokázána.
+
+### Nové nálezy §4
+
+- P1 · FIND-04-001 · Náhled celého Setupu neodpovídá částečnému výběru (B/C reprodukováno).
+- P1 · FIND-04-002 · Správa Player Package chybí (B/C staticky).
+- P1 · FIND-04-003 · World authoring nevytváří novou verzi (B/C staticky).
+- P1 · FIND-04-004 · Native C creation přijímá omezené kompletní dokumenty (staticky).
 
 ## Úplná osnova M
 

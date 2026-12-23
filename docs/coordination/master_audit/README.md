@@ -1,8 +1,8 @@
 # Audit implementace Squash Enginu
 
-[Rejstřík všech kapitol](chapter_index.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md) · [Evidence modelů](model_runs.md) · [Zdroje a novější rozhodnutí](source_registry.md) · [Zadání](AUDIT_CHARTER.md)
+[Rejstřík všech kapitol](chapter_index.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md) · [Evidence modelů](model_runs.md) · [Zdroje a novější rozhodnutí](source_registry.md) · [Zadání](AUDIT_CHARTER.md)
 
-**23. 12. 2026 · audit pozastaven na žádost vlastníka po dokončení již rozpracovaných kapitol · pouze dokumentace.** Radim rozhoduje o produktu a sloučení změn. Hlavní koordinátor řídí integraci. Audit sleduje důkazy a otevřené otázky v jediném [#2390](https://github.com/Jasmetk0/squash-tour-beta/pull/2390). Nepotvrzuje připravenost vydání.
+**23. 12. 2026 · audit znovu aktivní na pokyn vlastníka v 11:32 CET · pouze dokumentace.** Radim rozhoduje o produktu a sloučení změn. Hlavní koordinátor řídí integraci. Audit sleduje důkazy a otevřené otázky v jediném [#2390](https://github.com/Jasmetk0/squash-tour-beta/pull/2390). Nepotvrzuje připravenost vydání.
 
 ## Co už lze doložit
 
@@ -13,9 +13,11 @@
 - §9: 13/14 cílených testů prošlo na každém pinu. Reprodukce doložila změnu uzamčené hodnoty při regeneraci a tiché přepsání cíle v omezeném registru; odlišná startovní a pozdější generace. Nativní C větev bez zdroje dalších ročníků je statický nález, nikoli výsledek dlouhého běhu. Viz [§9](chapter_09.md).
 - §2: 40 cílených případů na B, 54 na C. Legacy B odhaluje interní schopnosti a OVR; na testovaných cestách C se hodnoty skrývají, úplné pokrytí všech Viewer cest zatím není. Oba klienti přijaly synteticky podvržené OVR 199. Viz [§2](chapter_02.md).
 - §10: 8 cílených testů B a 11 C prošlo. Rozlišení jmenovců v popiscích není dostatečné, některé neúplné profily prošly validací a historická Sporting Representation není doložena. C v samostatné exhibici přijalo neexistující Country kód. Viz [§10](chapter_10.md), bez závěru o chování při přestupu.
-- §3: 54 cílených případů B a 61 C prošlo. Odchylky jsou označování explicitní konfigurace, rychlý přepínač Runů a chybějící samostatná produktová kopie/archivace. Viz [§3](chapter_03.md). Další kapitoly nebyly spuštěny.
+- §3: 54 cílených případů B a 61 C prošlo. Odchylky jsou označování explicitní konfigurace, rychlý přepínač Runů a chybějící samostatná produktová kopie/archivace. Viz [§3](chapter_03.md). Následná dávka začala §4.
 - §11: obě revize uchovávají 57 nezávislých atributů, ale kontrolovaný převod dvou rozdílných dovedností do zápasu dal shodný vstup. Kalendářní růst na potenciálu stojí, fyzické rezervy se nepřenášejí plně; odděleno od budoucí sportovní kalibrace. Viz [§11](chapter_11.md). Nedoložené pytest pokusy se nezapočítaly.
-- Počet požadavků celého produktu je dosud neznámý. Zůstává 28 kapitol bez atomární inventury, preambule, a v osmi zpracovaných kapitolách 1 029 účinných položek bez auditu B a 999 bez auditu C. Práce je pozastavena, nikoli hotová; při dalším výslovném zadání lze navázat přesně z indexu. Pokrytí osnovy, provedený audit, shoda s požadavkem a ověřené chování jsou čtyři různé údaje.
+- Počet požadavků celého produktu je dosud neznámý. Zůstává 28 kapitol bez atomární inventury, preambule, a v osmi zpracovaných kapitolách 1 029 účinných položek bez auditu B a 999 bez auditu C. Práce navázala přesně z indexu; §4 je rozpracována a v součtech uzavřených kapitol zatím není zahrnuta. Pokrytí osnovy, provedený audit, shoda s požadavkem a ověřené chování jsou čtyři různé údaje.
+
+- **§4 rozpracováno:** 165 ID (151 účinných), 117 posouzených na B i C. Není kompletní jmenovatel §4. Nová cílená sonda na obou pinech prokázala mezeru preview při částečném výběru závislosti; Save/reopen reference zachoval. Dále statická mezera Player Package, source verzování World a nativní kompozice. Viz [§4](chapter_04.md) a [stručný přehled pre-alphy](prealpha_playability.md).
 
 ## Jak přidat kapitolu
 

@@ -21,3 +21,11 @@ Samostatné cloudové úlohy produktu Dot, požadované a při založení přija
 - 11:10:20 CET: 58 %, 0 kreditů. Poslední odečet po skončení obou relací. Pokles ukazatele za celé auditní období: 5 procentních bodů, nikoli individuální cena.
 
 Odečty celého účtu jsou zaokrouhlené. Samostatný limit Dota ani přesná spotřeba konkrétní relace nejsou dostupné, souběžnou práci uživatele a ostatních úloh nelze oddělit.
+
+## Navázání po obnovení 23. 12. 2026
+
+| Datum (CET) | Dávka | Model / effort | Pozorovaný začátek | První checkpoint | Doba práce | Stav |
+|---|---|---|---|---|---:|---|
+| 23. 12. 2026 | §4 rozpracovaný výřez, T04-1, přehled pre-alphy | požadovaný GPT-6.3 Astra High; serving model/effort relace nezávisle nezobrazen | 11:32:22 | 11:38:39 | ~6 min | připraveno; zápis vyžádal potvrzení |
+
+Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadání po první pokus o publikaci, nikoli GPU čas. Stav účtu nebyl odečten; individuální spotřeba nedoložena. Po čekání na potvrzení byl lokální checkpoint znovu uložen.

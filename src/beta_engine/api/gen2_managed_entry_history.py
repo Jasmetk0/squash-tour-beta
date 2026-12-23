@@ -4,9 +4,8 @@ import re
 
 from beta_engine.api.gen2_managed_viewer import _ID, ViewerUnavailable, _saved_view
 from beta_engine.api.gen2_saved_entries import published_entries
-from beta_engine.domain.tournaments.entry_portfolio import EntryPortfolioResult
-from beta_engine.experiment_gen2 import native_entry_portfolio, native_qmain
-from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
+from beta_engine.experiment_gen2 import entry_evidence, native_entry_portfolio, native_qmain
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 _EDITION = re.compile(r"[A-Za-z0-9_.-]{3,80}")
 _DECIDE = re.compile(r"native-portfolio:decide:([0-9]{1,9}):([1-8])")
@@ -58,7 +57,7 @@ def _entry_step(probe, edition, request):
             or (entry.get("portfolio"), entry.get("stage"), entry.get("week"), entry.get("ordinal"))
             != (pilot.fingerprint, "decide", week, slot)):
         raise G2IntegrityError("Missing or unrelated Saved Viewer Entry receipt")
-    EntryPortfolioResult.model_validate_json(u_text(entry["portfolio_result"]))
+    entry_evidence.read_result(probe, entry)
     return week, slot
 
 

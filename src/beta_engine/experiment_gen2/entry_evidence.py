@@ -34,11 +34,22 @@ from typing import NamedTuple
 from pydantic import BaseModel
 
 from beta_engine.domain.canonical_records import canonical_bytes, dumped_bytes
+from beta_engine.domain.tournaments.entry_portfolio import read_entry_portfolio_result
 from beta_engine.experiment_gen2 import history_lookup
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 FLAG = "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE"
 NEWEST = {"applications": 2}  # fact name -> how many of them to keep
+
+
+def result_format(rt):
+    """The Entry result format frozen in this career; None is the v1 result."""
+    return getattr(getattr(rt, "world", None), "entry_result_format", None)
+
+
+def read_result(rt, entry):
+    """One decision's portfolio result, in exactly the format its career owns."""
+    return read_entry_portfolio_result(canonical_bytes(entry["portfolio_result"]), result_format(rt))
 
 
 class _Fact(NamedTuple):

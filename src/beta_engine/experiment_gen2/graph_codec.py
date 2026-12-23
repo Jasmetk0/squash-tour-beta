@@ -1,0 +1,81 @@
+"""The compiled transfer of one model graph between two processes (see ``graph_codec.hpp``).
+
+Pickle rebuilds every value on its own. Then the runtime merges equal values
+(``compact_history``), and the collector walks all of the new objects once.
+This codec sends each distinct value once and builds it once, already in the
+form that ``CompactHistory`` gives an event, and outside of the collector.
+
+Both sides derive the same class table from the annotations of the root class.
+Only ordinary models take part: declared fields in their order, no private
+state, no extra content and no own slots. A graph with anything else is
+declined by the sender, and the caller sends it another way.
+"""
+
+import hashlib
+from enum import Enum
+
+from pydantic import BaseModel
+
+from beta_engine.experiment_gen2.compact_history import CompactHistory
+from beta_engine.experiment_gen2.model_encoding import _mentioned
+
+_SLOTS = tuple(BaseModel.__dict__[name] for name in (
+    "__pydantic_fields_set__", "__pydantic_extra__", "__pydantic_private__"))
+
+
+def _classes(root):
+    """Every model and enum below ``root``, in one order for every process of this build."""
+    found, pending = {}, [root]
+    while pending:
+        cls = pending.pop()
+        if cls in found:
+            continue
+        found[cls] = None
+        if issubclass(cls, BaseModel):
+            for field in cls.model_fields.values():
+                pending.extend(_mentioned(field.annotation, {}))
+    return tuple(found)
+
+
+def _ordinary(cls):
+    return (issubclass(cls, BaseModel) and cls.model_config.get("extra") != "allow" and not cls.__private_attributes__
+            and not any(vars(base).get("__slots__") for base in cls.__mro__ if base is not BaseModel))
+
+
+class GraphCodec:
+    """One direction of one connection, or None from ``graph_codec`` if it is not available."""
+
+    def __init__(self, native, root, history=None):
+        self._native = native
+        self._history = history
+        shape = history.shape if isinstance(history, CompactHistory) else lambda cls: None
+        rows = tuple(
+            (cls, tuple(cls)) if issubclass(cls, Enum)
+            else (cls, tuple(cls.model_fields), bool(cls.model_config.get("frozen")), shape(cls))
+            for cls in _classes(root) if issubclass(cls, Enum) or _ordinary(cls)
+        )
+        self._table = native.graph_table(rows, self._named, BaseModel, *_SLOTS)
+        # Both sides must number the same classes, names and members.
+        self.signature = hashlib.sha256(repr([
+            (cls.__module__, cls.__qualname__, [str(item) for item in items], frozen[:1])
+            for cls, items, *frozen in rows]).encode()).digest()
+
+    def _named(self, cls, names):
+        shared = self._history.named(cls, names) if self._history is not None else None
+        return (names, False) if shared is None else (shared, True)
+
+    def encode(self, root):
+        return self._native.encode_graph(self._table, root)
+
+    def decode(self, data):
+        return self._native.decode_graph(self._table, data)
+
+
+def graph_codec(root, history=None):
+    try:
+        from beta_engine.experiment_gen2 import _g2_canonical
+
+        _g2_canonical.graph_table, _g2_canonical.encode_graph, _g2_canonical.decode_graph
+    except (ImportError, AttributeError):
+        return None
+    return GraphCodec(_g2_canonical, root, history)

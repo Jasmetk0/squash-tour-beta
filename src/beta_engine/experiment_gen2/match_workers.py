@@ -8,8 +8,8 @@ effects, order, validation, the journal and Save.
 * The children start in the background at the first slot preview. Nothing ever
   waits for their start. Until one is ready this process plays the matches.
 * With ready children this process only hands out matches and takes the results.
-* A result travels as the exact object graph over a private pipe of a child
-  this process started itself, with a checksum. If a child fails, hangs or
+* A result travels as the exact object graph (``graph_codec``, otherwise pickle)
+  over a private pipe of a child this process started itself, with a checksum. If a child fails, hangs or
   sends anything else, it is ended and this process plays the match itself.
 * A Replay never uses a child. It keeps recalculating history on its own.
 
@@ -36,6 +36,8 @@ from types import SimpleNamespace
 from beta_engine.core import DeterministicRng
 from beta_engine.domain.matches.match_engine import MatchEngine
 from beta_engine.domain.matches.models import MatchResult
+from beta_engine.experiment_gen2.compact_history import CompactHistory
+from beta_engine.experiment_gen2.graph_codec import GraphCodec, graph_codec
 from beta_engine.experiment_gen2.inspection_budget import reader_limit, resident_mib
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.match_rng import FLAG as RNG_FLAG, active_match_rng
@@ -48,11 +50,23 @@ PARENT_MIB = 1536  # what the simulating process may still grow
 TREE_MIB = 8192
 MATCH_SECONDS = 60.0  # a match takes about a tenth of a second
 _READY = b"ready"
+_GRAPH, _PICKLE = b"g", b"p"  # the first byte of an answer
 
 
 def _play(context, seed, anchor, health):
     return MatchEngine(DeterministicRng(seed)).simulate(
         context, log_anchor_hash=anchor, effective_match_health=health)
+
+
+def _packed(codec: GraphCodec | None, result):
+    data = codec.encode(result) if codec is not None else None
+    if data is not None:
+        return _GRAPH + data
+    return _PICKLE + pickle.dumps(result, pickle.HIGHEST_PROTOCOL)
+
+
+def _signature(codec):
+    return codec.signature if codec is not None else b""
 
 
 def _serve(connection):
@@ -62,12 +76,13 @@ def _serve(connection):
     except (ValueError, OSError):
         pass
     writer = configured_writer(SimpleNamespace(serial_encoding_stats={}))
+    codec = graph_codec(MatchResult)
     with active_writer(writer), active_match_rng():
         try:
-            connection.send_bytes(_READY)
+            connection.send_bytes(_READY + _signature(codec))
             while True:
                 task = pickle.loads(connection.recv_bytes())
-                reply = pickle.dumps(_play(*task), pickle.HIGHEST_PROTOCOL)
+                reply = _packed(codec, _play(*task))
                 connection.send_bytes(hashlib.sha256(reply).digest())
                 connection.send_bytes(reply)
                 del task, reply
@@ -98,7 +113,7 @@ class _Child:
     def reply(self):
         """The bytes of the requested match, or None for the greeting of a new child."""
         if not self.ready:
-            if self.connection.recv_bytes() != _READY:
+            if self.connection.recv_bytes() != _READY + _signature(graph_codec(MatchResult)):
                 raise OSError("Unexpected greeting")
             self.ready = True
             return None
@@ -133,10 +148,12 @@ class MatchWorkers:
             self.close()
             raise
 
-    def results(self, tasks, *, verify=False):
+    def results(self, tasks, *, verify=False, history=None):
         """The results of ``tasks`` in their order, or None without a child."""
         if not self.children:
             return None
+        # Equal numbers and texts become one object within this slot only.
+        codec, finished = graph_codec(MatchResult, history), []
         results, waiting = [None] * len(tasks), deque(range(len(tasks)))
         try:
             while waiting or self._busy():
@@ -144,13 +161,15 @@ class MatchWorkers:
                 for child in self._answering(wait=self._busy()):
                     index, reply = self._take(child, tasks, waiting)
                     if reply is not None:
-                        results[index] = self._result(tasks[index], reply, verify)
+                        results[index] = self._result(tasks[index], reply, verify, codec, finished)
                 if waiting and not self._busy():  # no child is ready yet, or none is left
                     index = waiting.popleft()
                     results[index] = _play(*tasks[index])
         except BaseException:
             self.close()  # a child may still be busy with this slot
             raise
+        if isinstance(history, CompactHistory):
+            history.finished(finished)
         return results
 
     def _busy(self):
@@ -190,8 +209,12 @@ class MatchWorkers:
         self._request(tasks, waiting)
         return index, reply
 
-    def _result(self, task, reply, verify):
-        result = pickle.loads(reply)
+    def _result(self, task, reply, verify, codec, finished):
+        if reply[:1] == _GRAPH:
+            result = codec.decode(reply[1:])
+            finished.append(result)
+        else:
+            result = pickle.loads(reply[1:])
         if type(result) is not MatchResult:
             raise G2IntegrityError("A match worker returned something else than a match")
         if verify and _play(*task) != result:
@@ -281,7 +304,8 @@ def active_match_workers(rt):
     if mode is None or rt._replay or workers is None or workers.settings != _settings():
         yield
         return
-    token = slot_match_source.set(lambda tasks: workers.results(tasks, verify=mode == "verify"))
+    token = slot_match_source.set(lambda tasks: workers.results(
+        tasks, verify=mode == "verify", history=rt._field_sets))
     try:
         yield
     finally:

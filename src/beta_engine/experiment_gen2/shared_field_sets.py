@@ -70,6 +70,20 @@ class FieldSets:
             if tuple(self._table[model]) != names:
                 raise G2IntegrityError("A shared set of model field names was changed")
 
+    def named(self, model, names):
+        """The shared set with these names, or None if instances of ``model`` keep their own."""
+        if model not in self._table:
+            self._table[model] = _entry(model)
+        sets = self._table[model]
+        if sets is None:
+            return None
+        shared = next((known for known in sets if known == names), None)
+        if shared is None and type(sets) is tuple:
+            shared = set(names)
+            sets = self._table[model] = (*sets, shared)
+        self._expected[model] = tuple(frozenset(known) for known in sets)
+        return shared
+
     def share(self, root):
         """Share the sets of the models below ``root``; returns ``root``."""
         self.require_unchanged()

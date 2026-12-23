@@ -16,6 +16,7 @@ import pytest
 from beta_engine.domain.matches.models import MatchResult
 from beta_engine.domain.tournaments.calendar_global_slots import slot_match_source
 from beta_engine.experiment_gen2 import match_workers
+from beta_engine.experiment_gen2.graph_codec import graph_codec
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 
@@ -106,10 +107,13 @@ def _damaged(broken, reply):
     return answer
 
 
-def test_a_wrong_result_is_never_accepted(workers, monkeypatch):
+@pytest.mark.parametrize("answer", (
+    lambda result: match_workers._packed(graph_codec(MatchResult), result),
+    lambda result: match_workers._packed(None, result)), ids=("graph", "pickle"))
+def test_a_wrong_result_is_never_accepted(workers, monkeypatch, answer):
     tasks = _tasks(3)
     _wait(workers)
-    other = pickle.dumps(match_workers._play(*tasks[2]))
+    other = answer(match_workers._play(*tasks[2]))
     monkeypatch.setattr(match_workers._Child, "reply", _replaced(other))
     with pytest.raises(G2IntegrityError, match="another match"):
         workers.results(tasks[:2], verify=True)
@@ -118,7 +122,7 @@ def test_a_wrong_result_is_never_accepted(workers, monkeypatch):
 
 def test_an_unknown_object_is_never_accepted(workers, monkeypatch):
     _wait(workers)
-    monkeypatch.setattr(match_workers._Child, "reply", _replaced(pickle.dumps({"winner": "A"})))
+    monkeypatch.setattr(match_workers._Child, "reply", _replaced(b"p" + pickle.dumps({"winner": "A"})))
     with pytest.raises(G2IntegrityError, match="something else"):
         workers.results(_tasks(2))
 
@@ -130,14 +134,14 @@ def _replaced(payload, reply=match_workers._Child.reply):
 def test_an_interruption_leaves_no_child_with_an_open_match(workers, monkeypatch):
     _wait(workers)
     processes = [child.process for child in workers.children]
-    monkeypatch.setattr(match_workers.pickle, "loads", _interrupted)
+    monkeypatch.setattr(match_workers.GraphCodec, "decode", _interrupted)
     with pytest.raises(KeyboardInterrupt):
         workers.results(_tasks(4))
     monkeypatch.undo()
     assert not workers.children and not any(process.is_alive() for process in processes)
 
 
-def _interrupted(_):
+def _interrupted(*_):
     raise KeyboardInterrupt
 
 
@@ -155,13 +159,13 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
         def close(self):
             self.closed = True
 
-        def results(self, tasks, *, verify):
+        def results(self, tasks, *, verify, history):
             return tasks, verify
 
     monkeypatch.setattr(match_workers, "MatchWorkers", Workers)
     monkeypatch.setattr(match_workers, "_WORKERS", None)
     monkeypatch.setattr(match_workers, "_OWNER", None)
-    first, second = (SimpleNamespace(store=Store(), _replay=False) for _ in range(2))
+    first, second = (SimpleNamespace(store=Store(), _replay=False, _field_sets=None) for _ in range(2))
     replay = SimpleNamespace(store=Store(), _replay=True)
     monkeypatch.delenv(match_workers.FLAG, raising=False)
     match_workers.prepare(first)

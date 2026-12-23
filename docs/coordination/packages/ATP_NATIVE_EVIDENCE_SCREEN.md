@@ -1,0 +1,130 @@
+# ATP Earth · 27-season evidence and seed compatibility screen
+
+23 December 2026. Internal triage for #2401, from existing repository evidence only.
+No new historical data package, external collection, release or edition approval.
+The [annual ledger](https://github.com/Jasmetk0/squash-tour-beta/blob/147432edace486f3b5174d152f8a00e5afbcde13/docs/coordination/packages/ATP_ANNUAL_EVIDENCE.md) tracks rights samples, annual rules, exceptions and cancellations.
+
+## What to build first
+
+* In a deliberately narrow sample of **214** comparable profile tables,
+  **202** have twice the native default Q seeds. All 214 agree on the
+  Main seed count. **203** specify positive numeric Q WC and **192** have
+  both the seed difference and positive Q WC. The other WC cells are
+  unclassified. Never replace a missing or qualified fact with a default.
+* Two families account for 170 of those 202 differences. Both have four
+  Q sections, 16 entrants, eight Q seeds against a default of four.
+  Main has 28 entrants in 103 rows or 32 in 67 rows. Test both. A Q WC
+  bridge alone cannot solve the seeding difference.
+* Separate evidence gaps from runtime work. 1,028 files flag a missing
+  nominal program and 734 flag missing admission evidence. The 594 with
+  six present sporting columns still include 592 with explicit qualifications.
+  One profile has plain ticks in all nine columns. Even this does not
+  establish historical accuracy, clearance or an approved template.
+* No full versioned assignment, exception clearance, distribution permission
+  or played ATP season is evidenced for **any row**. Counts needing only a
+  parameter, requiring a unique exception or fully playable remain unknown.
+  A seed difference is a reusable policy candidate, not an individual exception.
+
+## Annual results
+
+C counts calendar candidates incl. nominal Slams. F counts matched files.
+9 counts profiles without a missing gate. 6 counts profiles without a
+missing T/H/E/D/R/B marker. Plain counts the subset of 6 with no asterisk
+on those six markers. T through B count **missing** date, program, entry,
+draw, rules and points markers independently, so columns overlap.
+Scan counts strict numeric matches. ΔQ counts a different Q seed count.
+WC counts positive numeric Q wild cards within Scan. Zero scanned indicates
+insufficient matching table syntax and says nothing about the format.
+Source links pin the exact trees.
+
+| Year | Source | C | F | 9 | 6 | Plain | T | H | E | D | R | B | Scan | ΔQ | WC |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2000 | [#1998](https://github.com/Jasmetk0/squash-tour-beta/tree/f56c1dad800d3c44c1d0e5926d5cc6423f5db3a3/docs/data/tennis_research/seasons/2000/profiles) | 69 | 69 | 0 | 0 | 0 | 65 | 68 | 69 | 8 | 69 | 68 | 0 | 0 | 0 |
+| 2001 | [#1997](https://github.com/Jasmetk0/squash-tour-beta/tree/a3451f35f7435c7a8166ef2416a33bd9d57bf327/docs/data/tennis_research/seasons/2001/profiles) | 69 | 69 | 0 | 0 | 0 | 63 | 68 | 69 | 3 | 69 | 69 | 0 | 0 | 0 |
+| 2002 | [#2007](https://github.com/Jasmetk0/squash-tour-beta/tree/58cb9e727d39bcebe507b58a8441b4ba09dfebac/docs/data/tennis_research/seasons/2002/profiles) | 66 | 66 | 0 | 0 | 0 | 55 | 65 | 66 | 5 | 66 | 65 | 0 | 0 | 0 |
+| 2003 | [#1995](https://github.com/Jasmetk0/squash-tour-beta/tree/e2d327f00e73dde6f6d72b8d0999e09be047ed66/docs/data/tennis_research/seasons/2003/profiles) | 67 | 67 | 0 | 0 | 0 | 59 | 66 | 67 | 3 | 67 | 66 | 0 | 0 | 0 |
+| 2004 | [#1993](https://github.com/Jasmetk0/squash-tour-beta/tree/bd526b5a70c17be4acc2517d35c5bb90f34f872c/docs/data/tennis_research/seasons/2004/profiles) | 67 | 67 | 0 | 0 | 0 | 57 | 66 | 67 | 7 | 67 | 66 | 0 | 0 | 0 |
+| 2005 | [#1994](https://github.com/Jasmetk0/squash-tour-beta/tree/5900bb7f5f3a07750235d0a691303fa8e6b414f7/docs/data/tennis_research/seasons/2005/profiles) | 67 | 67 | 0 | 0 | 0 | 47 | 65 | 67 | 3 | 67 | 66 | 0 | 0 | 0 |
+| 2006 | [#1996](https://github.com/Jasmetk0/squash-tour-beta/tree/14cd6071dce28129b9bf583047e362408374d49e/docs/data/tennis_research/seasons/2006/profiles) | 67 | 67 | 17 | 19 | 0 | 32 | 47 | 8 | 0 | 4 | 3 | 0 | 0 | 0 |
+| 2007 | [#1978](https://github.com/Jasmetk0/squash-tour-beta/tree/ef0248c805d98ce4dc6cc658e0acbaf1335a5a17/docs/data/tennis_research/seasons/2007/profiles) | 66 | 66 | 1 | 3 | 0 | 26 | 59 | 6 | 0 | 4 | 17 | 0 | 0 | 0 |
+| 2008 | [#1977](https://github.com/Jasmetk0/squash-tour-beta/tree/45be11d0d0e2689bcdc4316cf57ad3266af6fab9/docs/data/tennis_research/seasons/2008/profiles) | 65 | 65 | 2 | 2 | 0 | 22 | 63 | 9 | 5 | 4 | 8 | 0 | 0 | 0 |
+| 2009 | [#1976](https://github.com/Jasmetk0/squash-tour-beta/tree/69a7e2802dc6c63504893aa11a274c3e3365f967/docs/data/tennis_research/seasons/2009/profiles) | 65 | 65 | 0 | 0 | 0 | 5 | 59 | 65 | 2 | 65 | 6 | 0 | 0 | 0 |
+| 2010 | [#1974](https://github.com/Jasmetk0/squash-tour-beta/tree/a80c53ea669ff279649fcd86ef28bcfd572ea987/docs/data/tennis_research/seasons/2010/profiles) | 65 | 65 | 0 | 0 | 0 | 7 | 50 | 65 | 9 | 65 | 2 | 0 | 0 | 0 |
+| 2011 | [#1975](https://github.com/Jasmetk0/squash-tour-beta/tree/9fe02d830fada9e097b6709946bf03541af8810e/docs/data/tennis_research/seasons/2011/profiles) | 65 | 65 | 0 | 1 | 0 | 5 | 56 | 39 | 0 | 53 | 16 | 0 | 0 | 0 |
+| 2012 | [#1972](https://github.com/Jasmetk0/squash-tour-beta/tree/3a1393bb040b46fe08f4cbfd088f1c03104a7aea/docs/data/tennis_research/seasons/2012/profiles) | 65 | 65 | 7 | 8 | 0 | 22 | 56 | 6 | 0 | 6 | 2 | 0 | 0 | 0 |
+| 2013 | [#1973](https://github.com/Jasmetk0/squash-tour-beta/tree/5e09761218946d2b1577aa867a8bc1aa8b18325a/docs/data/tennis_research/seasons/2013/profiles) | 65 | 65 | 17 | 17 | 1 | 21 | 48 | 3 | 0 | 4 | 0 | 0 | 0 | 0 |
+| 2014 | [#1971](https://github.com/Jasmetk0/squash-tour-beta/tree/93027ce7ef9b8dc2b5ee0cd6a57c2a2cbbf4d0d0/docs/data/tennis_research/seasons/2014/profiles) | 64 | 64 | 0 | 0 | 0 | 29 | 53 | 59 | 0 | 60 | 16 | 0 | 0 | 0 |
+| 2015 | [#1968](https://github.com/Jasmetk0/squash-tour-beta/tree/2fc98f29dd61873d06f02d07b595fe5b326333b6/docs/data/tennis_research/seasons/2015/profiles) | 66 | 66 | 15 | 15 | 0 | 3 | 51 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| 2016 | [#1969](https://github.com/Jasmetk0/squash-tour-beta/tree/8dee98ddddfde226ea81526375872ab2bb790b46/docs/data/tennis_research/seasons/2016/profiles) | 66 | 66 | 54 | 55 | 0 | 1 | 11 | 0 | 0 | 0 | 0 | 16 | 12 | 16 |
+| 2017 | [#1965](https://github.com/Jasmetk0/squash-tour-beta/tree/dc39fe675cebc00da53dfa5485393eb96bbddadb/docs/data/tennis_research/seasons/2017/profiles) | 68 | 68 | 27 | 27 | 0 | 1 | 40 | 4 | 0 | 5 | 0 | 0 | 0 | 0 |
+| 2018 | [#1964](https://github.com/Jasmetk0/squash-tour-beta/tree/dbf9c045cedec8145c0201ba6ff0d8661f9aa74d/docs/data/tennis_research/seasons/2018/profiles) | 68 | 68 | 42 | 42 | 0 | 0 | 26 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 2019 | [#1966](https://github.com/Jasmetk0/squash-tour-beta/tree/2cd28e4cd8293dab8ee522cec69d793dfd423ae2/docs/data/tennis_research/seasons/2019/profiles) | 67 | 67 | 60 | 60 | 0 | 0 | 3 | 0 | 0 | 4 | 0 | 0 | 0 | 0 |
+| 2020 | [#1963](https://github.com/Jasmetk0/squash-tour-beta/tree/bab814eecb8d4c58b2ab57f85cc6dc0d8eef38e2/docs/data/tennis_research/seasons/2020/profiles) | 32 | 32 | 31 | 31 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 11 | 9 | 8 |
+| 2021 | [#1962](https://github.com/Jasmetk0/squash-tour-beta/tree/8b6f55cfb3d9924e05946efef2552f497322301c/docs/data/tennis_research/seasons/2021/profiles) | 62 | 62 | 7 | 7 | 0 | 2 | 5 | 55 | 0 | 12 | 2 | 0 | 0 | 0 |
+| 2022 | [#1961](https://github.com/Jasmetk0/squash-tour-beta/tree/9597949e303f6de6448af0fc6164411bc193e5b5/docs/data/tennis_research/seasons/2022/profiles) | 69 | 69 | 68 | 68 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 46 | 44 | 41 |
+| 2023 | [#1919](https://github.com/Jasmetk0/squash-tour-beta/tree/c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8/docs/data/tennis_research/seasons/2023/profiles) | 66 | 66 | 62 | 63 | 0 | 0 | 1 | 2 | 0 | 1 | 0 | 35 | 33 | 35 |
+| 2024 | [#1919](https://github.com/Jasmetk0/squash-tour-beta/tree/c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8/docs/data/tennis_research/seasons/2024/profiles) | 66 | 66 | 65 | 66 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 4 | 4 |
+| 2025 | [#1919](https://github.com/Jasmetk0/squash-tour-beta/tree/c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8/docs/data/tennis_research/seasons/2025/profiles) | 61 | 61 | 60 | 60 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 50 | 50 | 49 |
+| 2026 | [#1919](https://github.com/Jasmetk0/squash-tour-beta/tree/c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8/docs/data/tennis_research/seasons/2026/profiles) | 60 | 59 | 49 | 50 | 0 | 0 | 0 | 7 | 0 | 6 | 2 | 52 | 50 | 50 |
+| All | | 1743 | 1742 | 584 | 594 | 2 | 522 | 1028 | 734 | 45 | 698 | 475 | 214 | 202 | 203 |
+
+## Reproduce the aggregate
+
+1. Use [the ATP calendar](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/config/reference_packages/atp_tour_1990_2026/calendar.json)
+   with occurrence payload year and series ID from 2000 to 2026. Union with
+   the four grand_slam_ keys australian_open, roland_garros, wimbledon,
+   us_open except Wimbledon 2020. Keep the 2026 conditional candidate.
+   Join on year and file stem. All 1,636 dated ATP keys plus 107 nominal
+   Slam keys reconcile except next_gen_atp_finals in 2026. No extras.
+   2022 uses #1961 over #1919 with ten additions and two replacements
+   (adelaide and lyon). Never sum both file lists.
+2. Read the tennis-profile JSON header coverage vector I/T/H/E/D/R/B/P/Z
+   from the Markdown table after year and label. Count ✓, ✓* and ? separately.
+   Missing counts in order are 2, 522, 1028, 734, 45, 698, 475, 692, 0.
+   Qualified counts are 6, 236, 611, 971, 40, 799, 209, 188, 1142.
+   HOTOVO and no ? agree on every file. The 584 are a nominal source
+   workflow status. Do not equate that with runtime acceptance.
+3. For prioritization only, take D present (qualified allowed) and a single
+   three-column "Parametr | Main | Q" table in structure, geometry or
+   draw sections (fallback to non-source sections). Require numeric
+   participants and capacity separately or as a labelled pair, numeric
+   BYEs, both seed counts and explicit Q advancement count. Reject notes,
+   ambiguous numbers, inconsistent advancement counts and non-binary or
+   padded Q in this screen. Require actual Main > half the binary bracket,
+   capacity = actual + BYE, Q entrants = Q positions, and binary section
+   size = Q entrants / advancement count between 2 and 128. Compare with
+   [the pinned seed formula](https://github.com/Jasmetk0/squash-tour-beta/blob/9abf0938d191407b29f6f61490daf74b55157316/src/beta_engine/domain/tournaments/draw_input_authority.py)
+   of one quarter of physical capacity (at least one per bracket or
+   section). Only exact numeric Q entries under WC, standardní WC or
+   běžné WC count here. This screen was calculated on repository text,
+   independently of Python execution. It does not resolve evidence conflicts.
+4. Cross-check the 214 hits by Main / Q / advancement. The counts are
+   28/16/4 × 103, 32/16/4 × 67, 32/24/6 × 3, 48/16/4 × 1,
+   48/24/6 × 2, 56/28/7 × 8, 96/48/12 × 18 and 128/128/16 × 12.
+   Only the last 12 agree on both seed counts. The remaining 1,528 files
+   were not classified by this narrow scan. The broader
+   [2024–25 pilot](https://github.com/Jasmetk0/squash-tour-beta/blob/53814bb3d563da2810004f0cb7cf44eaca27f28e/docs/coordination/packages/UNIVERSAL_SPORT_TEMPLATE_CATALOG.md)
+   separately maps 123 knockout and four group shapes. Do not add its
+   overlapping population to this sample.
+
+## Coordination request for a new native seed policy
+
+Reproduce with a synthetic Main 28/32 with eight seeds, four binary Q
+sections of four, eight seeded Q entrants and template-count.v1. The #2401
+placement preview can distribute two layers. The current native validation
+and generation each expect four Q seeds. Preserve the refusal to publish a
+wrong draw. Do not loosen a historical schema or guess a new version number.
+
+Proposed boundary for the engine coordinator to review before a shared change:
+
+* Opt-in native portfolio and Draw Input versions pin exact policy, count,
+  template revision and fingerprint. Use existing tournament ranking, draw
+  RNG and seed layer allocator. Do not select by ATP name or date in core.
+* Carry that policy through initial draw, replacement, walkover and recovery.
+  Independently validate the ranked prefix, equal layers, unique placements,
+  Main seeds and approved WC identity. Reject missing or changed bindings,
+  padded unsupported sections and partial layers before Save.
+* Exercise both 28 and 32 Main with and without Q WC, two seeded
+  players per section, and the unchanged legacy four-seed control.
+  Require a Saved restart and anchor-free replay on both lineages.
+  Existing v1–v13 payloads, roots and RNG streams must remain stable.

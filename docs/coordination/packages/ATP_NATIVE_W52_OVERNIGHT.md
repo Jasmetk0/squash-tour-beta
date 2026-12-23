@@ -165,3 +165,18 @@ change the Entry ranking. Then exercise the largest reusable geometry
 groups with explicit, synthetic seed rules. Hold changes to common Draw
 Input schema pending coordination in #2401. Check for newer directions.
 No general Fast CI or CodeScene approval inferred from branch actions.
+
+## Joint baseline · 00:32 CET
+
+[38bf3982](https://github.com/Jasmetk0/squash-tour-beta/commit/38bf39822a65b7ac2ae3cca8ebb54048a128523b)
+passed [51463553158](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51463553158/job/159034727058).
+158/158 domain tests in 1.07 s and 38/38 package and career tests in
+203.58 s. All three native scenarios above passed together. This covers
+the default publication rule for the second edition (S1W51).
+
+Next probe uses an explicit synthetic override of 45 weeks before S2W3.
+The selected S1W10 publication has no awarded points yet. The S1W11
+publication already includes the first event. Check archived Entry
+decisions, authenticated Draw, feeder plan, both ranking fingerprints
+and an attempted substitution after restart. The 45-week offset tests
+archive access only and makes no ATP policy claim.

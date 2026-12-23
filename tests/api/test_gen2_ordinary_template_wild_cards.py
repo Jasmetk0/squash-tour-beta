@@ -10,7 +10,7 @@ from beta_engine.experiment_gen2.ordinary_template_package import (
     NativeNominationReview, compile_native_template_package, verify_native_template_package,
 )
 from tests.api.test_gen2_ordinary_template_package import (
-    CLOCK, EVENT, PADDED, SHAPES, SMALL, _create, _entry, _play, _request, _selection,
+    CLOCK, EVENT, PADDED, SHAPES, SMALL, _create, _entry, _inspect, _play, _request, _selection,
     _source, format_template,
 )
 
@@ -113,7 +113,7 @@ def _draw_with_reserves(tour):
     assert frozen["schema_version"] == "tournament_draw_input_authority.v13"
     assert frozen["qualification_seed_count"] == 4
     assert set(frozen["qualification_wild_card_player_ids"]) == actual_q
-    return actual_main, actual_q
+    return actual_main, actual_q, row["canonical_binding"]
 
 
 def test_synthetic_w52_main28_q16_native_wc_reserves_and_restart(tmp_path):
@@ -125,7 +125,7 @@ def test_synthetic_w52_main28_q16_native_wc_reserves_and_restart(tmp_path):
     career = _create(tmp_path, request, players=96)
     with career.serve() as tour:
         _entry(tour)
-        main, qualification = _draw_with_reserves(tour)
+        main, qualification, binding = _draw_with_reserves(tour)
         tour.step("transition", "open-q")
         tour.save()
         _play(tour, schedule.qualification)
@@ -146,4 +146,5 @@ def test_synthetic_w52_main28_q16_native_wc_reserves_and_restart(tmp_path):
     assert all(results[pid]["qualification_points"] > 0 for pid in qualification)
     assert all(results[pid]["main_points"] > 0 and not results[pid]["qualification_points"] for pid in main)
     assert career.audit()["head"] == published["saved_head_revision_id"]
+    _inspect(career, career.source, request, published, binding)
     print("W52 M28 Q16 matches=39 MainWC=3 QWC=2 Qseeds=4 reserve=2 replay=1")

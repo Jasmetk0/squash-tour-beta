@@ -4,6 +4,31 @@ import json
 import sys
 
 
+def _publication(runtime, selection, raw):
+    from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
+    from beta_engine.experiment_gen2.ordinary_template_publication import verify_saved_template_publication
+
+    binding = NativeCanonicalDrawBinding.model_validate_json(json.dumps(raw))
+    result = verify_saved_template_publication(runtime, selection, binding)
+    assert result.ranking_snapshot_fingerprint == binding.draw_input.ranking_snapshot_fingerprint
+    # Deliberately compare with a real later publication, never an invented ranking.
+    later = runtime.ranking_at(result.ranking_week.ordinal + 1)
+    assert later.fingerprint != result.ranking_snapshot_fingerprint
+    if result.ranking_week.ordinal == 9:
+        assert not any(row.points for row in result.ranking_snapshot.rows)
+        assert any(row.points for row in later.rows)
+    changed = binding.draw_input.model_copy(update={"ranking_snapshot_fingerprint": later.fingerprint})
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+    try:
+        verify_saved_template_publication(runtime, selection, binding.model_copy(update={"draw_input": changed}))
+    except G2IntegrityError as error:
+        assert "Portfolio Draw differs from its signed owned plan" in str(error)
+    else:
+        raise AssertionError("A later ranking replaced the original publication")
+    print(f"Saved ranking ordinal={result.ranking_week.ordinal} Entry + Draw verified, later rejected")
+
+
 def inspect(path, run, owner, pointer, request):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
@@ -24,6 +49,8 @@ def inspect(path, run, owner, pointer, request):
         packages = load_saved_run_package_state(runtime.payload, run_id=run, branch_id=runtime.branch_id)
         selection = NativeTemplatePackage.model_validate_json(request["selection"])
         verify_saved_template_selection(selection, packages)
+        for recorded in request["bindings"]:
+            _publication(runtime, selection, recorded)
         for match_id, count in request["matches"].items():
             match = runtime.match_detail(match_id)
             context = match.input_context

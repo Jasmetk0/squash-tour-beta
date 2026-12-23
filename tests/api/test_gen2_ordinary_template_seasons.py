@@ -1,11 +1,14 @@
 """Two synthetic ordinary editions on opposite sides of a real W52 rollover."""
 from collections import Counter
+import json
 
 import pytest
 
+from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
+
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.api.test_gen2_ordinary_template_package import (
-    CLOCK, EVENT, PADDED, SMALL, _create, _play, _request, _second, _selection, _source,
+    CLOCK, EVENT, PADDED, SMALL, _create, _inspect, _play, _request, _second, _selection, _source,
     format_template,
 )
 
@@ -19,9 +22,15 @@ def _pair():
     revised = previous.model_copy(update={
         "revision": 2, "main_awards": (champion.model_copy(update={"points": 111}), *rest),
     })
+    # Synthetic publication stress case. S2W3 minus 45 weeks is S1W10,
+    # just before the first result changes the official ranking.
+    timing = first.components.timing_template.model_copy(update={
+        "revision": 2, "ranking_reference_rule": "single-explicit-publication.v1",
+        "main_ranking_publication_before_play_weeks": 45,
+    })
     second = _second(
         PADDED, season=1, week=3, format_template=format_template(PADDED, revision=2),
-        award_template=revised,
+        award_template=revised, timing_template=timing,
     )
     return first, second
 
@@ -59,7 +68,9 @@ def _draw(tour, edition_id, ranking, byes):
     draw = receipt["draw"]
     assert len(draw["main"]["bye_slot_indexes"]) == 2
     assert [len(q["bye_slot_indexes"]) for q in draw["qualification_sections"]] == [byes, byes]
-    tour.save()
+    saved = tour.save()
+    return next(row["canonical_binding"] for row in saved["state"]["editions"]
+                if row["edition"]["edition_id"] == edition_id)
 
 
 def _play_and_publish(tour, item):
@@ -67,12 +78,12 @@ def _play_and_publish(tour, item):
     schedule = item.source.schedule
     for phase, rounds in (("q", schedule.qualification), ("main", schedule.main)):
         tour.step("transition", f"open-{phase}-{eid}")
-        tour.save()
+        opened = tour.save()
         _play(tour, rounds)
     tour.step("confirm-result", f"confirm-{eid}", edition_id=eid)
     tour.save()
     tour.step("transition", f"publish-{eid}")
-    return tour.save()
+    return tour.save(), opened["state"]["rankings"][-1]
 
 
 def _check_results(view, previous, second_id):
@@ -106,11 +117,15 @@ def _check_results(view, previous, second_id):
 def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path):
     first, second = _pair()
     later = second.source.edition_id
-    career = _create(tmp_path, _request(first, second))
+    request = _request(first, second)
+    career = _create(tmp_path, request)
     with career.serve() as tour:
         initial = _advance_to_draw(tour, 1, 8, EVENT, 2)
-        _draw(tour, EVENT, initial, 0)
-        published = _play_and_publish(tour, first)
+        early_draw = _draw(tour, EVENT, initial, 0)
+        published, before = _play_and_publish(tour, first)
+        target = CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(before))
+        assert (target.week.season_index, target.week.week) == (0, 10)
+        assert not any(row.points for row in target.rows)
         evidence = published["edition_evidence"][EVENT]
         scores = {r["player_id"]: r["main_points"] + r["qualification_points"] for r in evidence["results"]}
         ranking = published["state"]["rankings"][-1]["rows"]
@@ -120,15 +135,16 @@ def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path):
         # The second draw is season index 1, W2. W50–51 Main and W52 Q
         # belong to season index 0. No calendar jumps or injected rankings.
         later_ranking = _advance_to_draw(tour, 11, 54, later, 48)
-        assert later_ranking != initial
+        assert later_ranking == target.fingerprint != initial
         at_draw = tour.view()
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == at_draw["saved_head_revision_id"]
-        _draw(tour, later, later_ranking, 1)
-        final = _play_and_publish(tour, second)
+        late_draw = _draw(tour, later, later_ranking, 1)
+        final, _ = _play_and_publish(tour, second)
         _check_results(final, evidence, later)
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
         _check_results(tour.view(), evidence, later)
     assert career.audit()["head"] == final["saved_head_revision_id"]
+    _inspect(career, career.source, request, final, early_draw, late_draw)
     print("W52 rollover prior-season Entry editions=2 matches=20 publication=S2W5 retired=1 historical_points=70 replay=1")

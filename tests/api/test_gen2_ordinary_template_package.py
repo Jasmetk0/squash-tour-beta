@@ -208,10 +208,14 @@ def test_saved_package_is_checked_against_an_independent_selection(tamper):
         verify_saved_template_selection(request, saved)
 
 
-def _inspect(career, pointer, request, view):
-    matches = view["edition_evidence"][EVENT]["matches"]
+def _inspect(career, pointer, request, view, *bindings):
+    matches = [m for item in request.editions
+               for m in view["edition_evidence"][item.source.edition_id]["matches"]]
+    assert len({m["match_id"] for m in matches}) == len(matches)
+    assert len(bindings) == len(request.editions)
     data = {
         "selection": request.model_dump_json(),
+        "bindings": bindings,
         "revision": view["saved_head_revision_id"],
         "matches": {m["match_id"]: m["rally_count"] for m in matches},
     }
@@ -332,8 +336,9 @@ def _check_lineages(career, draw, published, request):
         assert restored["tour_fingerprint"] == published["tour_fingerprint"]
     assert career.audit(branch=branch)["head"] == restored["saved_head_revision_id"]
     assert career.audit()["head"] == original
-    _inspect(career, career.source, request, published)
-    _inspect(career, branch, request, restored)
+    row, = draw["state"]["editions"]
+    _inspect(career, career.source, request, published, row["canonical_binding"])
+    _inspect(career, branch, request, restored, row["canonical_binding"])
     with closing(career.sqlite()) as db:
         assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
 

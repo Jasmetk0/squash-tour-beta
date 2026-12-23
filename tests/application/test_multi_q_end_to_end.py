@@ -75,6 +75,10 @@ def test_four_q_sections_execute_into_main_and_close_with_additive_points(tmp_pa
             "qualifier_spots": 4,
             "wild_cards": 0,
             "byes": 0,
+            # This Edition's Q size also requires an authored Q-semifinal value.
+            "ranking_points_table": {
+                **calendar.events[0].ranking_points_table, "qualification_semifinal": 0,
+            },
         }
     )
     calendar.events[0] = event

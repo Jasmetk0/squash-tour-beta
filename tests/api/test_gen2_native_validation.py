@@ -8,6 +8,7 @@ import pytest
 
 from tests.api.test_gen2_admin_restore import _rows
 from tests.support.gen2_native import NativeScenario, RankedMain
+from tests.support.gen2_native_qmain import published_professionals
 
 
 def _head(career, branch):
@@ -50,7 +51,7 @@ def test_generated_package_is_the_reviewed_cup_shape_and_never_overwrites(tmp_pa
 def test_generated_native_main_rolls_season_after_fork_and_save_crash(tmp_path):
     """Eight-player Main, cross-year clock, atomic Save rollback, cold Restore and replay."""
     main = RankedMain(edition_id="synthetic-main", size=8)
-    scenario = NativeScenario(population=12, width=3, offset=2, main=main)
+    scenario = NativeScenario(population=16, width=3, offset=2, main=main)
     career = scenario.create(tmp_path / "career.sqlite")
     eid = main.edition_id
     edition = main.document(scenario.calendar)["entities"][0]["payload"]
@@ -67,12 +68,14 @@ def test_generated_native_main_rolls_season_after_fork_and_save_crash(tmp_path):
             assert current["state"]["week"]["week"] == week
         active = [p["player_id"] for p in current["players"] if p["status"] == "active"]
         retired = [p["player_id"] for p in current["players"] if p["status"] == "retired"]
-        assert len(active) == 11 and len(retired) == 1
+        assert len(active) == 15 and len(retired) == 1
         assert "Retired" in str(tour.review(
             "submit", "reject-retired", edition_id=eid, data={"player_ids": retired}, expected=409,
         ))
-        entrants = active[:main.size]
-        assert len(set(entrants)) == main.size
+        # Only a player who has already turned pro can enter.
+        professionals = published_professionals(current)
+        entrants = sorted(professionals)[:main.size]
+        assert len(entrants) == main.size
         tour.step("submit", "submit-main", edition_id=eid, data={"player_ids": entrants})
         tour.step("approve", "approve-main", edition_id=eid)
         tour.step("draw", "draw-main", edition_id=eid)
@@ -138,8 +141,9 @@ def test_generated_native_main_rolls_season_after_fork_and_save_crash(tmp_path):
         assert len(matches) == len({m["match_id"] for m in matches}) == 7
         assert {m["match_id"] for m in matches} == {mid for r in played for mid in r["match_ids"]}
         assert all(m["rally_count"] > 0 for m in matches)
-        assert [r["points"] for r in ranking] == [100, 60, 30, 30, 15, 15, 15, 15, 0, 0, 0]
-        assert {r["player_id"] for r in ranking} == set(active)
+        points = [100, 60, 30, 30, 15, 15, 15, 15]
+        assert [r["points"] for r in ranking] == points + [0] * (len(ranking) - len(points))
+        assert set(professionals) <= {r["player_id"] for r in ranking} <= set(active)
         assert set(entrants) == {r["player_id"] for r in ranking if r["points"]}
         by_id = {match["match_id"]: match for match in matches}
         field = set(entrants)

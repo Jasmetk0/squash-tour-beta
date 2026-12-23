@@ -81,13 +81,17 @@ def test_partial_ranking_rows_are_blocking_only_in_restored_scope(tmp_path, kind
 
 @pytest.mark.smoke
 def test_restore_reserves_writer_before_first_state_read(tmp_path):
+    """Only routing to the owning handler, which reads one schema name, may come before the reservation."""
     path = tmp_path / "restore-lock.db"
     repository = _repository(f"sqlite:///{path}")
     _run_with_saved_viewer_change(repository)
-    checked = []
+    checked, routing = [], []
 
     def try_competing_write(conn, cursor, statement, parameters, context, executemany):
         if checked or not statement.lstrip().upper().startswith("SELECT"):
+            return
+        if not routing:
+            routing.append(" ".join(statement.split()).split(" FROM ")[0])
             return
         checked.append(True)
         with sqlite3.connect(path, timeout=0) as competing:
@@ -100,3 +104,4 @@ def test_restore_reserves_writer_before_first_state_read(tmp_path):
     finally:
         event.remove(repository._engine, "before_cursor_execute", try_competing_write)
     assert checked == [True]
+    assert routing == ["SELECT branch_saved_revisions.payload_schema_version"]

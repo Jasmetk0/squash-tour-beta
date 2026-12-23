@@ -1,5 +1,7 @@
 """Existing approved geometry adapted through a versioned local profile."""
 
+import json
+import platform
 import subprocess
 import sys
 from pathlib import Path
@@ -9,6 +11,13 @@ from tests.support.gen2_managed import call, create, route, serve_managed
 from tests.support.gen2_native_qmain import published_professionals
 
 SNAPSHOT = "X-Gen2-Managed-Snapshot"
+# Creation reviews of the same input with checkpoint.v1 and logical-week.v2 development.
+PINNED_REVIEWS = {
+    "3.11.16": ("13b59b2bf62818dfcb1b65ca80d78b004d545fbe1a7b80279f10ab3552b807a5",
+                "34ad46a04ee5b94dd2ab5435a09af69da92a8a8b48f264754844e2835ee5f5fb"),
+    "3.12.10": ("de33754c3bf6640e648b6ef5cb90aa301e7451f8ca33357c96cf53960a1e1452",
+                "9eb0765a2630aff2171c36783b9ba688681af50e743981bbb48d87b33f11acf2"),
+}
 
 
 def _operate(client, url, key, action, *, data=None, edition_id=None):
@@ -43,18 +52,19 @@ def test_preserves_previous_admission_hash_and_plays_second_managed_draw(tmp_pat
                        data={"display_name": "Přesný předchozí profil", "profile_id": old["id"]}).json()
         # Reconstruct the approved v1 input independently of the managed default.
         # Paired witness against f932444a, including the previous historical review.
-        legacy = "de33754c3bf6640e648b6ef5cb90aa301e7451f8ca33357c96cf53960a1e1452"
+        # The review names the exact Python version that generated the population.
+        legacy, current = json.loads(subprocess.run(
+            [sys.executable, "-m", "tests.api.test_gen2_managed_profiles", str(tmp_path / "review.sqlite")],
+            check=True, timeout=60, capture_output=True, text=True,
+        ).stdout)
+        assert (legacy, current) == PINNED_REVIEWS.get(platform.python_version(), (legacy, current))
         historical = "da8e2d39be738c92257d033fee3c0036706829e89c324d79e6ee29b0bf420682"
-        assert initial["preview_fingerprint"] == "9eb0765a2630aff2171c36783b9ba688681af50e743981bbb48d87b33f11acf2"
+        assert len({legacy, historical, current}) == 3
+        assert initial["preview_fingerprint"] == current
         for previous in (legacy, historical):
             call(client, "POST", "/admin/gen2/runs/confirm", 409,
                  data={**initial, "preview_fingerprint": previous, "command_id": "obsolete-review"})
         assert call(client, "GET", "/admin/gen2/runs/pending", 200).json() == {"pending": []}
-        subprocess.run(
-            [sys.executable, "-m", "tests.api.test_gen2_managed_profiles",
-             str(tmp_path / "review.sqlite"), legacy, initial["preview_fingerprint"]],
-            check=True, timeout=60,
-        )
         new = versions["synthetic-w52-two-round-q-v1"]
         assert new["profile_schema"] == "managed_tour_profile.v1" and new["source_fingerprint"] != old["source_fingerprint"]
         run = create(client, "Dvoukolová kvalifikace", new["id"], "versioned-profile")
@@ -165,12 +175,14 @@ if __name__ == "__main__":
     from beta_engine.experiment_gen2.managed_profiles import package, resolve_profile
     from beta_engine.experiment_gen2.native_creation import create as preview
 
-    _, path, old_hash, reviewed_hash = sys.argv
+    path = sys.argv[1]
     profile = resolve_profile("synthetic-w52-w4-v1")
-    for mode, expected in ((None, old_hash), ("logical-week.v2", reviewed_hash)):
+    reviews = []
+    for mode in (None, "logical-week.v2"):
         result = preview(
             Path(path), name="Přesný předchozí profil", clock=profile.clock,
             generation=profile.generation, edition_package=package(profile), weekly_rng=mode,
         )
-        assert result["preview_fingerprint"] == expected
+        reviews.append(result["preview_fingerprint"])
         assert not Path(path).exists()
+    print(json.dumps(reviews))

@@ -5,7 +5,7 @@ import pytest
 from tests.api.test_gen2_native_entry_portfolio import entry_career
 
 EDITION = "synthetic-portfolio-a"
-ORDINARY_WC = "P-2030-GER-0010"
+ORDINARY_WC = "P-2030-GER-0005"  # neither directly accepted nor in qualification
 RELEASED_NOMINEE = "P-2030-GER-0036"
 FIRST_RESERVE = "P-2030-POL-0003"
 SECOND_RESERVE = "P-2030-BOG-0009"

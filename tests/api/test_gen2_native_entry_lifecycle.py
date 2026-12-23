@@ -72,7 +72,7 @@ def test_ai_turn_pro_and_retirement_survive_native_season_boundary(tmp_path):
                 decisions[pid] = decision["effective_week"]
             snapshots[index + 1] = saved
     # Published rankings may intentionally lag the lifecycle by a week.
-    first_pro = {pid for pid, week in decisions.items() if week["week"] <= 4}
+    first_pro = {pid for pid, week in decisions.items() if week["season_index"] == 0 and week["week"] <= 4}
     assert first_pro
     assert first_pro <= set(published_professionals(snapshots[5]))
     retired = {row["player_id"] for row in snapshots[8]["players"] if row["status"] == "retired"}

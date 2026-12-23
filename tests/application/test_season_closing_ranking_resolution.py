@@ -293,6 +293,7 @@ def test_resolver_requires_published_world_head(database):
         completed, _ = _install_week61_authority(session)
         OwnedTournamentRankingSourceStore(session).append(_owned_week61_source())
         session.delete(session.get(AuthoritativeWorldStateModel, ("run", "branch")))
+        session.flush()  # Session.get() still returns a deletion that was not flushed.
         with pytest.raises(ValueError, match="published authoritative Week 61 head"):
             resolve_canonical_season_closing_ranking(
                 session,

@@ -15,6 +15,7 @@ from tests.api.test_gen2_admin_restore import _rows
 from tests.api.test_gen2_internal import call, serve
 from tests.api.test_gen2_native_sporting import EVENT, _save, _step
 from tests.support.gen2_native import NativeScenario, RankedMain, run_cli
+from tests.support.gen2_native_qmain import published_professionals
 
 
 def _draw_native_cup(database, source):
@@ -30,16 +31,19 @@ def _draw_native_cup(database, source):
         for week in (2, 3):
             _step(url, "transition", f"open-w{week}")
             _save(url)
-        players = call("GET", url, 200)["players"]
-        assert len(players) == 8
-        entrants = [p["player_id"] for p in players[:4]]
+        current = call("GET", url, 200)
+        assert len(current["players"]) == 8
+        # Only a player who has already turned pro can enter.
+        professionals = published_professionals(current)
+        entrants = sorted(professionals)[:4]
+        assert len(entrants) == 4
         _step(url, "submit", "submit", edition_id=EVENT, data={"player_ids": entrants})
         _step(url, "approve", "approve", edition_id=EVENT)
         _step(url, "draw", "draw", edition_id=EVENT)
         draw = _save(url)
     assert draw["state"]["week"]["week"] == 3
     assert not draw["edition_evidence"].get(EVENT, {}).get("matches")
-    return career.root, owner, route, draw, entrants
+    return career.root, owner, route, draw, entrants, professionals
 
 
 def _request_to_play(url, view, action, name, match_id=None):
@@ -145,7 +149,7 @@ def _native_match_hashes(database, owner, head, match_ids):
 @pytest.mark.smoke
 def test_native_slot_batch_and_reverse_match_order_have_same_sporting_outcome(tmp_path):
     original, batch, reverse = (tmp_path / f"{name}.sqlite" for name in ("seed", "batch", "reverse"))
-    root, owner, route, draw, entrants = _draw_native_cup(original, tmp_path / "edition.json")
+    root, owner, route, draw, entrants, professionals = _draw_native_cup(original, tmp_path / "edition.json")
     original_rows = _rows(original)
     histories, projections = [], []
     for database, split, steps in ((batch, False, 10), (reverse, True, 11)):
@@ -159,7 +163,8 @@ def test_native_slot_batch_and_reverse_match_order_have_same_sporting_outcome(tm
         }
         assert lineage["native_root_revision_id"] == root
         ranking = published["state"]["rankings"][-1]
-        assert [row["points"] for row in ranking["rows"]] == [100, 60, 30, 30, 0, 0, 0, 0]
+        assert [row["points"] for row in ranking["rows"]] == [100, 60, 30, 30] + [0] * (len(ranking["rows"]) - 4)
+        assert set(professionals) <= {row["player_id"] for row in ranking["rows"]}
         assert {row["player_id"] for row in ranking["rows"] if row["points"]} == set(entrants)
         histories.append(_native_match_hashes(database, owner, head, match_ids))
         projections.append((

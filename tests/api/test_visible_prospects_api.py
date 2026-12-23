@@ -52,6 +52,17 @@ def _canonical_run(server: ApiServer, run_id: str = "run") -> tuple[str, str]:
     return branch_id, checkpoint["checkpoint_id"]
 
 
+def _saved_run(server: ApiServer) -> tuple[str, str]:
+    """A Run whose Viewer Branch has the Saved Revision boundary public reads need."""
+    status, created = _request(
+        "POST",
+        f"{server.base_url}/run-containers",
+        {"display_name": "Visible prospects"},
+    )
+    assert status == 201, created
+    return created["run_id"], created["viewer_branch_id"]
+
+
 @contextmanager
 def _database_session(path):
     engine = create_sqlite_engine(DatabaseSettings(url=f"sqlite:///{path}"))
@@ -130,7 +141,7 @@ def test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneratio
 ) -> None:
     path = tmp_path / "visible-prospects.db"
     with ApiServer(database_url=f"sqlite:///{path}") as server:
-        branch_id, _ = _canonical_run(server)
+        run_id, branch_id = _saved_run(server)
         week_one = RankingWeek(season_index=0, week=1)
         week_two = RankingWeek(season_index=0, week=2)
 
@@ -138,7 +149,7 @@ def test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneratio
             opening = put_lifecycle(
                 session,
                 PlayerLifecycleWeekState(
-                    run_id="run",
+                    run_id=run_id,
                     branch_id=branch_id,
                     week=week_one,
                     players=(),
@@ -148,7 +159,7 @@ def test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneratio
             put_lifecycle(
                 session,
                 PlayerLifecycleWeekState(
-                    run_id="run",
+                    run_id=run_id,
                     branch_id=branch_id,
                     week=week_two,
                     players=(
@@ -170,7 +181,7 @@ def test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneratio
             )
             session.add(
                 AuthoritativeWorldStateModel(
-                    run_id="run",
+                    run_id=run_id,
                     branch_id=branch_id,
                     current_ordinal=week_two.ordinal,
                     ranking_fingerprint="a" * 64,
@@ -178,7 +189,7 @@ def test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneratio
             )
             session.add(
                 _prospect_row(
-                    run_id="run",
+                    run_id=run_id,
                     prospect_id="prospect-visible",
                     season_week=2,
                     year_week=38,
@@ -187,7 +198,7 @@ def test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneratio
             )
             session.add(
                 _prospect_row(
-                    run_id="run",
+                    run_id=run_id,
                     prospect_id="prospect-future",
                     season_week=3,
                     year_week=39,
@@ -198,11 +209,11 @@ def test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneratio
         before = dump(path)
         status, viewer = _request(
             "GET",
-            f"{server.base_url}/viewer/runs/run/prospects/next-gen",
+            f"{server.base_url}/viewer/runs/{run_id}/prospects/next-gen",
         )
         assert status == 200, viewer
         assert viewer["schema_version"] == "visible_pre_tour_prospects.v1"
-        assert viewer["run_id"] == "run"
+        assert viewer["run_id"] == run_id
         assert viewer["branch_id"] == branch_id
         assert viewer["week"] == {"season_index": 0, "week": 2}
         assert viewer["total"] == 1
@@ -227,7 +238,7 @@ def test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneratio
         # week the player is not visible even though the pregenerated row exists.
         status, before_birth = _request(
             "GET",
-            f"{server.base_url}/admin/runs/run/branches/{quote(branch_id, safe='')}"
+            f"{server.base_url}/admin/runs/{run_id}/branches/{quote(branch_id, safe='')}"
             "/prospects/visible?season_index=0&week=1",
         )
         assert status == 200, before_birth
@@ -235,7 +246,7 @@ def test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneratio
 
         status, at_birth = _request(
             "GET",
-            f"{server.base_url}/admin/runs/run/branches/{quote(branch_id, safe='')}"
+            f"{server.base_url}/admin/runs/{run_id}/branches/{quote(branch_id, safe='')}"
             "/prospects/visible?season_index=0&week=2",
         )
         assert status == 200, at_birth
@@ -247,7 +258,7 @@ def test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneratio
         # a second, future prospect, but it must not affect public totals/pages.
         status, second_page = _request(
             "GET",
-            f"{server.base_url}/viewer/runs/run/prospects/next-gen?limit=1&offset=1",
+            f"{server.base_url}/viewer/runs/{run_id}/prospects/next-gen?limit=1&offset=1",
         )
         assert status == 200, second_page
         assert second_page["total"] == 1
@@ -346,13 +357,13 @@ def test_legacy_live_prospect_state_is_not_a_viewer_fallback_but_admin_history_s
 def test_viewer_next_gen_fails_closed_without_canonical_world_or_metadata(tmp_path) -> None:
     path = tmp_path / "visible-prospects-fail-closed.db"
     with ApiServer(database_url=f"sqlite:///{path}") as server:
-        branch_id, _ = _canonical_run(server)
+        run_id, branch_id = _saved_run(server)
         week = RankingWeek(season_index=0, week=1)
         with _database_session(path) as session:
             put_lifecycle(
                 session,
                 PlayerLifecycleWeekState(
-                    run_id="run",
+                    run_id=run_id,
                     branch_id=branch_id,
                     week=week,
                     players=(),
@@ -362,13 +373,13 @@ def test_viewer_next_gen_fails_closed_without_canonical_world_or_metadata(tmp_pa
 
         assert _request(
             "GET",
-            f"{server.base_url}/viewer/runs/run/prospects/next-gen",
+            f"{server.base_url}/viewer/runs/{run_id}/prospects/next-gen",
         )[0] == 409
 
         with _database_session(path) as session:
             session.add(
                 AuthoritativeWorldStateModel(
-                    run_id="run",
+                    run_id=run_id,
                     branch_id=branch_id,
                     current_ordinal=week.ordinal,
                     ranking_fingerprint="b" * 64,
@@ -378,13 +389,14 @@ def test_viewer_next_gen_fails_closed_without_canonical_world_or_metadata(tmp_pa
             # but its metadata row is missing.
             existing = session.get(
                 PlayerLifecycleWeekStateModel,
-                ("run", branch_id, week.ordinal),
+                (run_id, branch_id, week.ordinal),
             )
             session.delete(existing)
+            session.flush()  # Session.get() still returns a deletion that was not flushed.
             put_lifecycle(
                 session,
                 PlayerLifecycleWeekState(
-                    run_id="run",
+                    run_id=run_id,
                     branch_id=branch_id,
                     week=week,
                     players=(
@@ -406,7 +418,7 @@ def test_viewer_next_gen_fails_closed_without_canonical_world_or_metadata(tmp_pa
 
         status, body = _request(
             "GET",
-            f"{server.base_url}/viewer/runs/run/prospects/next-gen",
+            f"{server.base_url}/viewer/runs/{run_id}/prospects/next-gen",
         )
         assert status == 409
         assert "missing its Run prospect metadata" in str(body)

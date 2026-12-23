@@ -75,6 +75,10 @@ def test_multi_q_byes_promote_into_main_with_per_draw_point_unlocks(tmp_path):
             "qualifier_spots": 4,
             "wild_cards": 0,
             "byes": 0,
+            # This Edition's Q size also requires an authored Q-semifinal value.
+            "ranking_points_table": {
+                **calendar.events[0].ranking_points_table, "qualification_semifinal": 0,
+            },
         }
     )
     calendar.events[0] = event

@@ -7,11 +7,13 @@ Samostatné cloudové úlohy produktu Dot, požadované a při založení přija
 | 23. 12. 2026 | Foundation, §1 | gpt-6.3-astra/high | 09:46:29 | 10:03:13 | 1003.991 s | completed |
 | 23. 12. 2026 | §7–8 | gpt-6.3-astra/high (navázání) | 10:05:14 | 10:25:50 | 1236.349 s | completed |
 | 23. 12. 2026 | §9 | gpt-6.3-astra/high | 10:05:31 | 10:26:48 | 1276.237 s | completed |
+| 23. 12. 2026 | §2 | gpt-6.3-astra/high (navázání) | 10:27:48 | 10:50:44 | 1375.564 s | completed |
 
 ## Zobrazený stav účtu
 
 - 09:45 CET: Pro 100, týdenní zůstatek 63 %, dodatečné kredity 0.
 - 10:03 CET: 62 %, 0 kreditů.
 - 10:26 CET: 61 %, 0 kreditů.
+- 10:51 CET: 59 %, 0 kreditů.
 
 Odečty celého účtu jsou zaokrouhlené. Samostatný limit Dota ani přesná spotřeba konkrétní relace nejsou dostupné, souběžnou práci uživatele a ostatních úloh nelze oddělit.

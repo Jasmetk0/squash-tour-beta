@@ -33,7 +33,7 @@ def archive(plain_archive):
 
 
 @pytest.fixture
-def decoded(archive, monkeypatch):  # noqa: F811
+def decoded(archive, monkeypatch):
     monkeypatch.setenv(history_lookup.DIRECT_FLAG, "1")
     seen, original = [], history_lookup._accepted
 
@@ -51,7 +51,7 @@ def _ids(rt, *ids, model=select_model, named_only=True):
 
 
 @pytest.mark.parametrize("facts", ["0", "1", "verify"])
-def test_only_named_events_are_decoded_but_every_row_is_read(archive, decoded, monkeypatch, facts):  # noqa: F811
+def test_only_named_events_are_decoded_but_every_row_is_read(archive, decoded, monkeypatch, facts):
     monkeypatch.setenv(archive_facts.FLAG, facts)
     rt, append = archive
     append([(f"m{n}", "branch") for n in range(12)])
@@ -64,7 +64,7 @@ def test_only_named_events_are_decoded_but_every_row_is_read(archive, decoded, m
 
 @pytest.mark.parametrize("damage", ["UPDATE l5_blobs SET body=x'00' WHERE digest=?",
                                     "DELETE FROM l5_blobs WHERE digest=?"])
-def test_a_damaged_unneeded_row_still_stops_the_opening(archive, decoded, damage):  # noqa: F811
+def test_a_damaged_unneeded_row_still_stops_the_opening(archive, decoded, damage):
     rt, append = archive
     digests = append([(f"m{n}", "branch") for n in range(5)])
     assert _ids(rt, "m4") == ["m4"]
@@ -85,7 +85,7 @@ def _refusing(doc):
 
 
 @pytest.mark.parametrize("mode, noticed", [("0", True), ("verify", True), ("1", False)])
-def test_what_the_switch_gives_up_and_who_still_notices_it(archive, decoded, monkeypatch, mode, noticed):  # noqa: F811
+def test_what_the_switch_gives_up_and_who_still_notices_it(archive, decoded, monkeypatch, mode, noticed):
     monkeypatch.setenv(history_lookup.DIRECT_FLAG, mode)
     rt, append = archive
     append([(f"m{n}", "branch") for n in range(4)])
@@ -105,7 +105,7 @@ def test_what_the_switch_gives_up_and_who_still_notices_it(archive, decoded, mon
         _ids(rt, "m3", model=_refusing)
 
 
-def test_a_live_decision_still_decodes_every_event(archive, decoded):  # noqa: F811
+def test_a_live_decision_still_decodes_every_event(archive, decoded):
     rt, append = archive
     append([(f"m{n}", "branch") for n in range(4)])
     assert _ids(rt, "m3", named_only=False) == ["m3"] and decoded == ["m0", "m1", "m2", "m3"]
@@ -124,7 +124,7 @@ def test_only_a_repeated_saved_admission_may_ask_for_named_events(monkeypatch, h
     assert result == (("m", "match"),) and asked == [(("m",), historical)]
 
 
-def test_a_mere_reference_and_a_second_copy_do_not_change_the_answer(archive, decoded, monkeypatch):  # noqa: F811
+def test_a_mere_reference_and_a_second_copy_do_not_change_the_answer(archive, decoded, monkeypatch):
     rt, _ = archive
     reference = _text("a")[:-1] + ',"source":{"match_id":"w"}}'
     texts = [reference, _text("b", draw=["w"]), _text("w"), _text("w", "z")]
@@ -134,7 +134,7 @@ def test_a_mere_reference_and_a_second_copy_do_not_change_the_answer(archive, de
     assert _ids(rt, "w") == ["w"] and decoded == ["a", "w"]
 
 
-def test_one_group_falls_back_and_the_others_do_not(archive, decoded):  # noqa: F811
+def test_one_group_falls_back_and_the_others_do_not(archive, decoded):
     rt, append = archive
     append([(f"m{n}", "branch") for n in range(3)])
     seq = rt.closed["cp.events"]
@@ -143,14 +143,14 @@ def test_one_group_falls_back_and_the_others_do_not(archive, decoded):  # noqa: 
     assert _ids(rt, "\u00e9", "m2") == ["\u00e9", "m2"] and decoded == ["m2", "\u00e9"]
 
 
-def test_a_needed_event_of_another_owner_is_rejected(archive, decoded):  # noqa: F811
+def test_a_needed_event_of_another_owner_is_rejected(archive, decoded):
     rt, append = archive
     append([("m0", "branch"), ("m1", "foreign")])
     with pytest.raises(G2IntegrityError, match="another Run or Branch"):
         _ids(rt, "m1")
 
 
-def test_a_match_missing_from_its_events_fails_as_in_the_complete_pass(archive, decoded, monkeypatch):  # noqa: F811
+def test_a_match_missing_from_its_events_fails_as_in_the_complete_pass(archive, decoded, monkeypatch):
     rt, append = archive
     append([("m0", "branch"), ("m1", "branch")], keys=["match:m0", "match:absent"])
     for mode in ("0", "1"):
@@ -161,7 +161,7 @@ def test_a_match_missing_from_its_events_fails_as_in_the_complete_pass(archive, 
         assert failure.value.args == ("absent",) and decoded[-2:] == ["m0", "m1"]
 
 
-def test_an_unusual_spelling_falls_back_to_the_complete_pass(archive, decoded, monkeypatch):  # noqa: F811
+def test_an_unusual_spelling_falls_back_to_the_complete_pass(archive, decoded, monkeypatch):
     rt, _ = archive
     mid = "m\u00e9"
     text = _text(mid, ensure_ascii=True)

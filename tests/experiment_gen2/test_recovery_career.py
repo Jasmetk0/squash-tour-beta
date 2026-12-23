@@ -43,9 +43,10 @@ def _check_archive_children(rt):
         assert absent.pool is not None
 
 
-SWITCHES = {  # archive facts, direct events
-    "off": ("0", "0"), "facts": ("1", "0"), "direct": ("0", "1"), "both": ("1", "1"),
-    "verify": ("verify", "verify"),
+SWITCHES = {  # archive facts, direct events, verified heads
+    "off": ("0", "0", "0"), "facts": ("1", "0", "0"), "direct": ("0", "1", "0"), "both": ("1", "1", "0"),
+    "verify": ("verify", "verify", "verify"),
+    "process": ("1", "0", "process"), "stored": ("1", "1", "stored"),
 }
 
 
@@ -55,11 +56,19 @@ def exercise_switches(source, work, names, *, replay=False):
     for name in names:
         folder = work / name
         folder.mkdir()
-        facts, direct = SWITCHES[name]
-        with patch.dict(os.environ, SQUASH_GEN2_ARCHIVE_FACTS=facts, SQUASH_GEN2_FINALS_DIRECT_EVENTS=direct):
+        facts, direct, heads = SWITCHES[name]
+        with patch.dict(os.environ, SQUASH_GEN2_ARCHIVE_FACTS=facts, SQUASH_GEN2_FINALS_DIRECT_EVENTS=direct,
+                        SQUASH_GEN2_VERIFIED_HEADS=heads):
             results[name] = exercise(source, folder, replay=replay)
         assert results[name] == results[names[0]]
     return results[names[0]]
+
+
+def _copy(source, target):
+    """A career with the stored proofs of its verified heads, if there are any."""
+    shutil.copyfile(source, target)
+    if Path(str(source) + ".verified").exists():
+        shutil.copyfile(str(source) + ".verified", str(target) + ".verified")
 
 
 def exercise(source, work, *, replay=False):
@@ -167,7 +176,7 @@ def exercise(source, work, *, replay=False):
     # Commit the damage on disposable copies so the optimized clean path executes.
     for index, digest in enumerate(corrupt):
         damaged = work / f"bad-{index}.sqlite"
-        shutil.copyfile(db, damaged)
+        _copy(db, damaged)
         with closing(L5Store(damaged, run_id=run)) as store:
             store.db.execute(
                 "UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,)
@@ -232,7 +241,7 @@ def exercise(source, work, *, replay=False):
         # Same commands on two independent copies. Restart only one before admission.
         for restart in (False, True):
             path = work / f"{selected}-{restart}.sqlite"
-            shutil.copyfile(db, path)
+            _copy(db, path)
             with opened(path) as rt:
                 sibling = rt.store.branch_head(run, "sibling")
                 rt.restore(target, "restored")
@@ -271,7 +280,7 @@ def exercise(source, work, *, replay=False):
 @pytest.mark.smoke
 def test_native_recovery_career():
     subprocess.run(
-        [sys.executable, "-m", "tests.experiment_gen2.test_recovery_career", "--switches=off,both"],
+        [sys.executable, "-m", "tests.experiment_gen2.test_recovery_career", "--switches=off,both,process,stored"],
         check=True,
     )
 

@@ -65,7 +65,7 @@ from unittest import mock
 from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import TerminalDigests, inspection_inputs
-from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27
+from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27, verified_heads
 from beta_engine.experiment_gen2.compact_history import configured_history
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
@@ -2059,8 +2059,10 @@ class L5Runtime(L2Runtime):
                 self.summary["_index"] = index_rows
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
+        previous_root = self.head_root
         with self._adopting(durable=True):
             self._after_save(revision_id, root, header, components)
+        verified_heads.saved(self, previous_root)
         if WRITE_GATE:
             # Written by THIS process on an audited (or own) base: trusted for later opens in
             # this process only. Process memory, not the store file, so a file writer cannot

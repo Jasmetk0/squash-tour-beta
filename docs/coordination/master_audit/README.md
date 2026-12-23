@@ -68,6 +68,8 @@
 
 **§31.25–40:** +8 nezdvojených ID, §31 celkem 19 (17 účinných), 12 B / 15 C posouzených; historické W30 (#2093), W80/extension (#2099) a scoped export (#2113) exact evidence přiřazena bez přenosu PASS na piny. 157 PAQ aliasů. [§31](chapter_31.md).
 
+**§28:** všech 411 očíslovaných souhrnných bodů tematicky propojeno s původními kapitolami a změnami rozsahu. Alias reconciliation mimo denominator; chybějící atomické detaily zůstávají součástí residual auditu, nikoli automaticky posouzené. [§28](chapter_28.md).
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

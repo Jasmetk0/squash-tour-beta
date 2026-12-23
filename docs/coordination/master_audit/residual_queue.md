@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6147 / E5597, U B7 C4 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6147 / E5597, U B1 C1 (závěrečný checkpoint, pododdíly dole jsou historické snapshoty, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -42,8 +42,8 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | [§2](chapter_02.md) | atomized | 218 | 0 | 0 | 0 | MA-02-0219 |
 | [§23](chapter_23.md) | partial/alias | 106 | 0 | 0 | 0* | MA-23-0107 |
 | [§22](chapter_22.md) | partial/alias | 169 | 0 | 0 | 0* | MA-22-0170 |
-| [§31](chapter_31.md) | partial/alias | 19 | 5 | 2 | 301 | MA-31-0020 |
-| [§30](chapter_30.md) | partial/alias | 12 | 1 | 1 | 72 | MA-30-0013 |
+| [§31](chapter_31.md) | partial/alias | 19 | 0 | 0 | 301 (tematické aliasy) | MA-31-0020 |
+| [§30](chapter_30.md) | partial/alias | 12 | 0 | 0 | 72 (OQ/Q2188 aliasy) | MA-30-0013 |
 
 ## Pododdíly pro kontrolu
 
@@ -451,3 +451,22 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§23 R23SEARCH/YOUTH/NEWS/PREF:** final B39/C37 U assessed, now E99/99 both, physical locators aliases. MA6147 E5597 B5487/C5490 V306/264 U110/107; eight atomized aggregate both2645/2645 unchanged. Next §22.
 
 **§22 R22PUB/MET/FORE/LOCK/SEED/VIS/RARE/SC:** final 103B/C U assessed, now E147/147 both, physical locators aliases, no new V. MA6147 E5597 B5590/C5593 V306/264 U7/4; eight atomized aggregate both2645/2645 unchanged. Next §30 (1/1), §31 (5/2), §4 D03 (1/1), then full semantic reconciliation and action priority plan.
+
+## Závěrečný mechanický odečet
+
+Deterministicky projity skutečné řádky začínající MA-CC-NNNN v chapter_*.md: 6 147/6 147 unikátních, přesně 7 buněk v každém řádku, shodná sada 550 neúčinných (541 UNDECIDED, 9 SUPERSEDED), 5 597 E. Nezapočten PR sloupec, ostatní tabulky/aliasy ani historické statusy.
+
+| Stav | B | C |
+|---|---:|---:|
+| IMPLEMENTED & VERIFIED | 306 | 264 |
+| IMPLEMENTED | 765 | 724 |
+| PARTIAL | 2957 | 3083 |
+| INCORRECT | 157 | 144 |
+| NOT IMPLEMENTED | 1411 | 1381 |
+| NOT YET AUDITED | 1 | 1 |
+| UNDECIDED | 541 | 541 |
+| SUPERSEDED | 9 | 9 |
+
+**Jedna zbývající neprověřená zapsaná položka**: MA-04-0368 D03, stejná na obou pinech, chybí nový finální distribuční artefakt/rights clearance; viz §4 R4RIGHTS. Nejde o chybu sportu ani důvod opakovaně kontrolovat nezměněný source. §30 R30CAL a §31 R31ATP/R31FAX/R31HW/R31STOP došetřily dalších 6 B/3 C U. V unchanged, žádný nový runtime test. Osmi atomizovanými kapitolami 2645/2645 E B/C (V267/225).
+
+**Co není uzavřeno:** nezávislá atomizace všech větných a cross-chapter detailů ve zbylých kapitolách není certifikována. Fyzické lokátory v tematických kapitolách byly reconciled, §28–36 z velké části alias/provenance; staré mechanické počty §30/31 neznamenají 373 nezávislých neprověřených požadavků. Není dovoleno odvozovat úplný produktový denominator nebo procento připravenosti. Za implementace doplňovat skutečně nezávislé nalezené detaily a zachovat ID; praktické pořadí práce v [plánu](prealpha_execution_plan.md). Tento pracovní audit je předán, nejde o release clearance.

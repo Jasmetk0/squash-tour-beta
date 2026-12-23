@@ -8,6 +8,8 @@
 
 **Audit obnoven na žádost vlastníka 23. 12. 2026 v 11:32 CET.** Soupis požadavků je dokončen pro 8/36 kapitol (22,2 % kapitol). V dosud inventarizovaných kapitolách: N 2 961, E 2 645; audit B 2645/2645 (100,0 %), C 2645/2645 (100,0 %); ověřená shoda B 267/2645 (10,1 %), C 225/2645 (8,5 %). Zbývá 28 kapitol bez atomární inventury (plus úvod), v již inventarizovaných účinných položkách B 0 a C 0 NOT YET AUDITED. Jde o výřez, nikoli celý Master. Celkový počet požadavků a procenta za celý produkt jsou **neznámé**. Úvod je samostatný zdroj mimo 36 kapitol. Sloupec H udává počet všech zachycených nadpisů oddílu včetně jeho názvu. N je počet inventarizovaných položek, E počet hodnotitelných. Audit a ověření mají jmenovatel E. Otazník znamená neznámý jmenovatel, pomlčka nevyčíslitelné procento. Nula v N znamená, že v této dávce nebyla přidělena žádná ID.
 
+**Závěrečný stav zapsaného vzorku:** 6 147 unikátních MA, E5 597; B/C 5 596 posouzených, V306/264, U1/1 (MA-04-0368 D03). Osm kompletních kapitol beze změny. Všechny tematické oblasti pokryty, ne celý atomární denominator. Jednotlivé níže uvedené starší poznámky jsou historie checkpointů. [Praktický plán](prealpha_execution_plan.md).
+
 | Kód a oddíl | M řádky | H | N | E | Audit B | Audit C | Ověřeno B | Ověřeno C |
 |---|---|---:|---:|---:|---|---|---|---|
 | [00 · Preambule (reconciliation)](chapter_00.md) | 1–260 | 5 | 0 | ? | — | — | — | — |
@@ -40,8 +42,8 @@
 | [27 · Design a UX (částečně)](chapter_27.md) | 4882–5255 | 26 | 288* | ? | 272* | 272* | — | — |
 | [28 · Přehled nyní pevně rozhodnutých základů (411 souhrnných aliasů)](chapter_28.md) | 5256–5675 | 1 | 0 | ? | — | — | — | — |
 | [29 · Prozatímní pracovní pravidla (88 aliasů)](chapter_29.md) | 5676–5770 | 1 | 0 | ? | — | — | — | — |
-| [30 · Hlavní otevřené a odložené otázky (69 OQ, #2188)](chapter_30.md) | 5771–5867 | 7 | 12* | ? | 9* | 9* | — | — |
-| [31 · Rozhodovací brána první pre-alpha verze (částečně)](chapter_31.md) | 5868–6434 | 62 | 19* | ? | 12* | 15* | — | — |
+| [30 · Hlavní otevřené a odložené otázky (69 OQ, #2188)](chapter_30.md) | 5771–5867 | 7 | 12* | ? | 10* | 10* | — | — |
+| [31 · Rozhodovací brána první pre-alpha verze (částečně)](chapter_31.md) | 5868–6434 | 62 | 19* | ? | 17* | 17* | — | — |
 | [32 · Procentuální audit stavu specifikace (reconciliation)](chapter_32.md) | 6435–6589 | 7 | 0 | ? | — | — | — | — |
 | [33 · Zásady pro další rozhodování (reconciliation)](chapter_33.md) | 6590–6610 | 1 | 0 | ? | — | — | — | — |
 | [34 · Definice produktu jednou větou (reconciliation)](chapter_34.md) | 6611–6616 | 1 | 0 | ? | — | — | — | — |
@@ -691,3 +693,5 @@ V #2188 chybí proti M §36.9. Opuštění platného rozhodnutí z toho nevyplý
 §4 další residual: R4H/X/V 81 U assessed B/C, nyní 321/344 (v neúplném vzorku). §14 sdílený evidence reuse 18 U, 47/70 assessed.
 
 §4 residual R4S: 22 U assessed (343/344 each, D03 explicit remaining U). §13 5 U reuse (130 B/149 C). Cross-chapter semantic overlap still open; not full denominator.
+
+**§30/31 final:** §30 10/10 E; §31 17/17 E posouzeno na obou pinech, V0 nových. D03 jako jediný skutečně chybějící evidence U/U. Detailní statusy a hranice viz [residual queue](residual_queue.md).

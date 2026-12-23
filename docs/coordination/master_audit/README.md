@@ -4,6 +4,15 @@
 
 **23. 12. 2026 · audit znovu aktivní na pokyn vlastníka v 11:32 CET · pouze dokumentace.** Radim rozhoduje o produktu a sloučení změn. Hlavní koordinátor řídí integraci. Audit sleduje důkazy a otevřené otázky v jediném [#2390](https://github.com/Jasmetk0/squash-tour-beta/pull/2390). Nepotvrzuje připravenost vydání.
 
+## Závěrečný pracovní checkpoint · 23. 12. 2026
+
+**[Praktický plán dalšího programování k pre-alpha](prealpha_execution_plan.md)** je vstupní dokument pro koordinátora. Podrobný [audit mechanik](prealpha_playability.md) a jednotlivé chapter evidence zůstávají podkladem.
+
+- Všech 36 kapitol a preambule mají první tematický průchod; všechny zapsané účinné MA kromě D03 byly posouzeny na obou pinech. 6 147 unikátních MA (2 961 původních + 3 186 nových), E5 597, B/C 5 596/5 597 posouzených, V306/264. Jen MA-04-0368 U/U: konkrétní artefakt a práva; viz §4.
+- Osm původních detailně atomizovaných kapitol: 2 645/2 645 E na B/C, V267/225. Ve zbývajících kapitolách kombinace detailních požadavků, lokátorových a rozhodovacích aliasů. Není prokázána úplná sémantická atomizace celého Masteru. **Není to procento implementace ani release sign-off.**
+- Nejnovější oddělený #2399 97c25462 dokončil 3 FAX sportovní sezony/15 774 zápasů a 1 768 kroků no-anchor Entry v2 Replay pod paměťovou mezí. Není důkaz nynějšího složeného headu, Windows, ordinary Admin nebo 25 sezon.
+- Dále doporučuji realizovat a ověřovat prioritní balíky v plánu, nikoli opakovat všechny již vykonané sondy. Rozšíření atomizace provádět cíleně z konkrétních implementačních úloh, otevřený denominator přesně eviduje [residual queue](residual_queue.md). Starší níže uvedené checkpointy jsou historické, nikoli aktuální počty.
+
 ## Co už lze doložit
 
 - **B** je `buuk` [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/squash-tour-beta/commit/fa4cd02dc5227768f75b3d12d3501a40ded30a68). **C** je společný kandidát [ae7f73098186bfb709db4db2ce9c1b5c27e51ef3](https://github.com/Jasmetk0/squash-tour-beta/commit/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3). Jde o nezávislé sloupce i u stejného souboru. Kontrola noční regrese #2388 má jiný základ.

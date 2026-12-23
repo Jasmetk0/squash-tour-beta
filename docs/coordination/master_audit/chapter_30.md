@@ -67,12 +67,16 @@ B/C [CreateRunContainerRequest B](https://github.com/Jasmetk0/squash-tour-beta/b
 | MA-30-0007 | Q2188 5879 | Pozdější Package update nepřepíše tuto hodnotu potichu | NOT IMPLEMENTED | NOT IMPLEMENTED | SL | Ø |
 | MA-30-0008 | Q2188 5879 | Po startu prvního simulačního weeku neměnné pro Run i všechny alternativní branche | NOT IMPLEMENTED | NOT IMPLEMENTED | SL | Ø |
 | MA-30-0009 | Q2188 5879 | Předstartovní změna při připraveném obsahu má preview, dependency review a explicit Save bez tiché regenerace | NOT IMPLEMENTED | NOT IMPLEMENTED | SL §9 | Ø |
-| MA-30-0010 | Q2188 5882 | Kalibrační doporučení postupně ověřovat podle simulací, nikoli vymyšlených koeficientů | NOT YET AUDITED | NOT YET AUDITED | D08; SL | Ø |
+| MA-30-0010 | Q2188 5882 | Kalibrační doporučení postupně ověřovat podle simulací, nikoli vymyšlených koeficientů | NOT IMPLEMENTED | NOT IMPLEMENTED | SL/D08; R30CAL – explicitní Level-based doporučení chybí, kalibrace je samostatná budoucí etapa | Ø |
 | MA-30-0011 | Q2188 5885 | Přesné propojení s Country Model/počet hráčů, intake a calendar recommendations, schema konflikty a legacy compatibility otevřené | UNDECIDED | UNDECIDED | Q2188 | Ø |
 | MA-30-0012 | Q2188 5877 | Dřívější rozsah 1–5/půlbodové kroky nahrazen 1–10 whole (MA-30-0002) | SUPERSEDED | SUPERSEDED | Q2188 | Ø |
 
-12 nových ID, 10 účinných, B/C 9 posouzených (staticky chybí), žádný nový runtime test nebo V. #2188 je oddělený dokumentační návrh; potvrzené rozhodnutí v něm nezakládá implicitní povinnost dalšího release gate.
+12 nových ID, 10 účinných, B/C 10 posouzených (staticky chybí), žádný nový runtime test nebo V. #2188 je oddělený dokumentační návrh; potvrzené rozhodnutí v něm nezakládá implicitní povinnost dalšího release gate.
 
 ### PROPOSAL-30-001 · Úsudek auditora, nikoli rozhodnutí
 
 Squash Level je vhodné později implementovat v jediném Run root contract s explicitním zdrojovým presetem, předstartovním review a crash-safe lockem první autoritativní simulační události (s definicí přesné hranice prvního weeku). Nemíchat s Country Popularity ani udělat násobek talentu; nejprve doladit funkční generování, entry a skutečný long-season sportovní průchod. Zvlášť statisticky sledovat počet hráčů na dostupné sloty, ne pouze celkový počet hráčů. Nevymýšlet hodnoty pro jednotlivé levely a neodsunout kvůli tomu aktuální PA brány.
+
+### R30CAL · závěrečné došetření MA-30-0010
+
+Explicitní Squash Level nemá na žádném pinu ani authorovaný vstup (SL); proto nemá ani funkční Level-specific doporučení, které by bylo možné empiricky kalibrovat. Stav N se týká právě této schopnosti, nikoli tvrzení, že ve stávajícím enginu vůbec neexistují empirické testy (§5 T05, §11 a §22). D08 a Q2188 L5882 nejsou pokyn vymyslet koeficienty nebo spustit nyní rozsáhlou kalibraci. Otevřený model MA-30-0011 zůstává UNDECIDED. 10/10 zapsaných E posouzeno na obou pinech, V0. Bez nového testu.

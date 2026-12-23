@@ -375,6 +375,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
         # A legacy reader and v2/verified share the same bounded worker budget.
         return app.state.active_read.lock if experimental else nullcontext()
 
+    from beta_engine.api.gen2_entry_lists import mount as mount_entry_lists
+
+    mount_entry_lists(app, prefix, run_id, branch_id, _inspection_version, inspection_lock)
+
     @app.get(prefix)
     async def inspect():
         try:

@@ -87,13 +87,13 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0034 | 1058–1067 | Historický Viewer nezobrazuje pozdější výsledky/vygenerované informace | PARTIAL | PARTIAL | VW | Ø |
 | MA-06-0035 | 1060–1065 | Historický ranking k vybranému týdnu | PARTIAL | PARTIAL | VW | Ø |
 | MA-06-0036 | 1060–1065 | Historické statistiky k vybranému týdnu | PARTIAL | PARTIAL | VW | Ø |
-| MA-06-0037 | 1060–1065 | Historické H2H k vybranému týdnu | NOT YET AUDITED | NOT YET AUDITED | VW | Ø |
+| MA-06-0037 | 1060–1065 | Historické H2H k vybranému týdnu | PARTIAL | PARTIAL | R6C §21/HC | Ø |
 | MA-06-0038 | 1060–1065 | Historický profil k vybranému týdnu | PARTIAL | PARTIAL | VW | Ø |
 | MA-06-0039 | 1069 | Výchozí nejnovější uložený bod Viewer Branch | PARTIAL | PARTIAL | VW | Ø |
 | MA-06-0040 | 1069 | Historický week volený ručně | PARTIAL | PARTIAL | VW | Ø |
-| MA-06-0041 | 1071 | Budoucí Edition viditelná pouze pokud tehdy oznámena | NOT YET AUDITED | NOT YET AUDITED | §13 | Ø |
-| MA-06-0042 | 1071 | Ukázat jen tehdy známé veřejné údaje | NOT YET AUDITED | NOT YET AUDITED | §13 | Ø |
-| MA-06-0043 | 1071 | Neukázat interní plán/neoznámené změny/později odvozená data | NOT YET AUDITED | NOT YET AUDITED | §13 | Ø |
+| MA-06-0041 | 1071 | Budoucí Edition viditelná pouze pokud tehdy oznámena | INCORRECT | PARTIAL | R6C §13/T13-1 PUB | Ø |
+| MA-06-0042 | 1071 | Ukázat jen tehdy známé veřejné údaje | INCORRECT | PARTIAL | R6C §13/T13-1 PUB | Ø |
+| MA-06-0043 | 1071 | Neukázat interní plán/neoznámené změny/později odvozená data | INCORRECT | PARTIAL | R6C §13/T13-1 PUB | Ø |
 | MA-06-0044 | 1071 | Přesný layout veřejných budoucích detailů odložený | UNDECIDED | UNDECIDED | M | Ø |
 | MA-06-0045 | 1075 | Společný season/week ovladač na každé Run stránce | PARTIAL | PARTIAL | VW | Ø |
 | MA-06-0046 | 1075 | Globální stránky bez Runu žádný ovladač | NOT YET AUDITED | NOT YET AUDITED | VW | Ø |
@@ -121,13 +121,13 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0068 | 1108 | Preflight ověří uzavření dokončovaného týdne/prerequisites | PARTIAL | PARTIAL | WK | Ø |
 | MA-06-0069 | 1108 | Izolovaný kandidátní stav | PARTIAL | PARTIAL | WK | Ø |
 | MA-06-0070 | 1109 | Development podle policy dokončeného týdne | PARTIAL | PARTIAL | WK AG | Ø |
-| MA-06-0071 | 1109 | Použije konečnou Form před návratem k normálu | NOT YET AUDITED | NOT YET AUDITED | AG | Ø |
+| MA-06-0071 | 1109 | Použije konečnou Form před návratem k normálu | IMPLEMENTED | IMPLEMENTED | R6A §11/D | Ø |
 | MA-06-0072 | 1110 | Form se vrací dle mezi-týdenní policy | PARTIAL | PARTIAL | AG | Ø |
-| MA-06-0073 | 1110 | Případný decay Match Sharpness dle odchozí policy | NOT YET AUDITED | NOT YET AUDITED | AG | Ø |
+| MA-06-0073 | 1110 | Případný decay Match Sharpness dle odchozí policy | IMPLEMENTED | IMPLEMENTED | R6A §11/D | Ø |
 | MA-06-0074 | 1110 | Recovery Fatigue dle odchozí policy | PARTIAL | PARTIAL | AG | Ø |
 | MA-06-0075 | 1110 | Průběžné hojení zdraví | PARTIAL | PARTIAL | AG | Ø |
 | MA-06-0076 | 1110 | Žádný reset krátkodobých stavů | PARTIAL | PARTIAL | AG | Ø |
-| MA-06-0077 | 1111 | Nové konfigurace/policy aktivovat až po odchozím update | NOT YET AUDITED | NOT YET AUDITED | WK | Ø |
+| MA-06-0077 | 1111 | Nové konfigurace/policy aktivovat až po odchozím update | PARTIAL | PARTIAL | R6A §11/D §17 | Ø |
 | MA-06-0078 | 1112 | Narozeniny při otevření cílového W | PARTIAL | PARTIAL | AG | Ø |
 | MA-06-0079 | 1112 | Noví 15letí prospecti při otevření cílového W | PARTIAL | PARTIAL | §9 | Ø |
 | MA-06-0080 | 1112 | Další lifecycle změny při otevření W | PARTIAL | PARTIAL | WK | Ø |
@@ -138,14 +138,14 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0085 | 1115 | Vznik veřejných událostí a počátečního stavu | PARTIAL | PARTIAL | WK | Ø |
 | MA-06-0086 | 1116 | Závěrečná validace a commit, jinak nic | PARTIAL | PARTIAL | WK | Ø |
 | MA-06-0087 | 1118 | Zveřejnit až po úspěšném commitu, žádné candidate do Vieweru/Logu | PARTIAL | PARTIAL | WK | Ø |
-| MA-06-0088 | 1120 | Jediné týdenní vyhodnocení Financial Levelu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-06-0088 | 1120 | Jediné týdenní vyhodnocení Financial Levelu | NOT IMPLEMENTED | NOT IMPLEMENTED | R6A §19/T19-1 | Ø |
 | MA-06-0089 | 1120 | Přesné umístění Financial Level v rámci vrstev otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-06-0090 | 1122 | Development update všech evidovaných hráčů | PARTIAL | PARTIAL | WK AG | Ø |
 | MA-06-0091 | 1122 | Měnitelné sportovní hodnoty se mohou změnit či zůstat | PARTIAL | PARTIAL | AG | Ø |
-| MA-06-0092 | 1124 | Nevzít budoucí události do development | NOT YET AUDITED | NOT YET AUDITED | WK AG | Ø |
+| MA-06-0092 | 1124 | Nevzít budoucí události do development | PARTIAL | PARTIAL | R6A §11/D §17 | Ø |
 | MA-06-0093 | 1124 | Nové hodnoty účinné otevřením dalšího W | PARTIAL | PARTIAL | WK | Ø |
 | MA-06-0094 | 1124 | První současné události čtou společný nový stav | PARTIAL | PARTIAL | WK SL | Ø |
-| MA-06-0095 | 1126 | Policy W21 neovlivní development W20, projeví se W22 | NOT YET AUDITED | NOT YET AUDITED | WK | Ø |
+| MA-06-0095 | 1126 | Policy W21 neovlivní development W20, projeví se W22 | PARTIAL | PARTIAL | R6A §11/D §17 | Ø |
 | MA-06-0096 | 1126 | Ranking policy W21 již v Official W21 | PARTIAL | PARTIAL | WK | Ø |
 | MA-06-0097 | 1126 | Dřívější bodová hodnota zachována podle pravidel vzniku | PARTIAL | PARTIAL | WK §18 | Ø |
 | MA-06-0098 | 1128 | Recompute z autoritativních výsledků/platnosti/policy/korekcí | PARTIAL | PARTIAL | WK | Ø |
@@ -190,22 +190,22 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0137 | 1164 | Nový seed jen relevantní změna či Resimulate | NOT YET AUDITED | NOT YET AUDITED | SL | Ø |
 | MA-06-0138 | 1164 | Hotové nezávislé skupiny při retry znovu neházet | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0139 | 1166 | Žádné přesné hodiny, jedna autoritativní osa | PARTIAL | PARTIAL | SL | Ø |
-| MA-06-0140 | 1168 | Procesní okno účinné na konkrétní slot hranici | NOT YET AUDITED | NOT YET AUDITED | §15 | Ø |
+| MA-06-0140 | 1168 | Procesní okno účinné na konkrétní slot hranici | PARTIAL | PARTIAL | R6C §15/DP DR | Ø |
 | MA-06-0141 | 1170 | Match Day Slot na jeden či více po sobě jdoucích globálních slotů | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0142 | 1170 | Pořadí zápasů dne určuje závislost | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0143 | 1170 | Pozdější zápas hráče v pozdějším slotu, čte fatigue/health | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0144 | 1170 | Další Match Day až po vyřešení potřebných předchozích zápasů | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0145 | 1172 | Globální scheduler topologicky respektuje dependencies | PARTIAL | PARTIAL | SL | Ø |
 | MA-06-0146 | 1172 | Nezávislé turnaje mohou sdílet slot, závislý až později | PARTIAL | PARTIAL | SL | Ø |
-| MA-06-0147 | 1176 | Procesní okna mohou být sloty či jejich skupiny | NOT YET AUDITED | NOT YET AUDITED | §15 | Ø |
-| MA-06-0148 | 1176 | Změny dostupnosti, přihlášení/odhlášení v oknech | NOT YET AUDITED | NOT YET AUDITED | §15 | Ø |
-| MA-06-0149 | 1178 | Dřívější Q/MD okna před Redraw Cutoff dovolují celý redraw | NOT YET AUDITED | NOT YET AUDITED | §15 | Ø |
-| MA-06-0150 | 1179 | Předposlední Q/MD okno Redraw Cutoff, seed cascade | NOT YET AUDITED | NOT YET AUDITED | §15 | Ø |
-| MA-06-0151 | 1180 | Poslední Q/MD okno Draw Freeze, jen přímá náhrada slotu | NOT YET AUDITED | NOT YET AUDITED | §15 | Ø |
+| MA-06-0147 | 1176 | Procesní okna mohou být sloty či jejich skupiny | PARTIAL | PARTIAL | R6C §15/DP DR | Ø |
+| MA-06-0148 | 1176 | Změny dostupnosti, přihlášení/odhlášení v oknech | PARTIAL | PARTIAL | R6C §15/DP DR | Ø |
+| MA-06-0149 | 1178 | Dřívější Q/MD okna před Redraw Cutoff dovolují celý redraw | PARTIAL | PARTIAL | R6C §15/DP DR | Ø |
+| MA-06-0150 | 1179 | Předposlední Q/MD okno Redraw Cutoff, seed cascade | PARTIAL | PARTIAL | R6C §15/DP DR | Ø |
+| MA-06-0151 | 1180 | Poslední Q/MD okno Draw Freeze, jen přímá náhrada slotu | PARTIAL | PARTIAL | R6C §15/DP DR | Ø |
 | MA-06-0152 | 1182 | Main Entry Window a Qualification Entry Window měřené ve weecích | PARTIAL | PARTIAL | RI F1 | Ø |
-| MA-06-0153 | 1182 | Přihlašovací fáze nejsou jedno interní okno | NOT YET AUDITED | NOT YET AUDITED | §15 | Ø |
-| MA-06-0154 | 1184 | AI smí měnit přihlášky v každém skutečném entry decision slotu | NOT YET AUDITED | NOT YET AUDITED | §15 | Ø |
-| MA-06-0155 | 1184 | Každé okno mapovat k hranici globálního slotu | NOT YET AUDITED | NOT YET AUDITED | §15 | Ø |
+| MA-06-0153 | 1182 | Přihlašovací fáze nejsou jedno interní okno | PARTIAL | PARTIAL | R6C §15/DP DR | Ø |
+| MA-06-0154 | 1184 | AI smí měnit přihlášky v každém skutečném entry decision slotu | PARTIAL | PARTIAL | R6C §15/DP DR | Ø |
+| MA-06-0155 | 1184 | Každé okno mapovat k hranici globálního slotu | PARTIAL | PARTIAL | R6C §15/DP DR | Ø |
 | MA-06-0156 | 1186 | Počet/názvy/délky časných oken, pravděpodobnosti otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-06-0157 | 1190 | Season Transition z W na W1, nikoli další nezávislé hodiny | PARTIAL | PARTIAL | SE | Ø |
 | MA-06-0158 | 1190 | Season Transition zahrnuje běžné týdenní operace i closure | PARTIAL | PARTIAL | SE | Ø |
@@ -216,7 +216,7 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0163 | 1194 | Edition nesmí překročit Season W→W1 | PARTIAL | PARTIAL | RI F3 | Ø |
 | MA-06-0164 | 1194 | Nepovolit potvrzení ani uložení přeshraničního plánu | PARTIAL | PARTIAL | RI | Ø |
 | MA-06-0165 | 1196 | Atomicky aktivovat časově verzované policy nové sezony | PARTIAL | PARTIAL | SE | Ø |
-| MA-06-0166 | 1196 | Atomicky aktivovat Category a formát nové sezony | NOT YET AUDITED | NOT YET AUDITED | §14 | Ø |
+| MA-06-0166 | 1196 | Atomicky aktivovat Category a formát nové sezony | PARTIAL | PARTIAL | R6B §14/R4H | Ø |
 | MA-06-0167 | 1196 | Dokončenou sezonu nepřepočítat pozdější policy | PARTIAL | PARTIAL | SE | Ø |
 | MA-06-0168 | 1196 | Zpětná změna skrze history/branch workflow | PARTIAL | PARTIAL | §7 | Ø |
 | MA-06-0169 | 1198 | Předvyplnit body pokračujících Category z minulé sezony | PARTIAL | PARTIAL | §4 C2 | Ø |
@@ -225,10 +225,10 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0172 | 1200 | Reset pouze season-scoped Race či čítačů | PARTIAL | PARTIAL | SE | Ø |
 | MA-06-0173 | 1200 | Zachovat výsledky a platnost rankingu | PARTIAL | PARTIAL | SE | Ø |
 | MA-06-0174 | 1200 | Zachovat atributy/formu/únavu/zdraví/lifecycle | PARTIAL | PARTIAL | SE AG | Ø |
-| MA-06-0175 | 1200 | Zachovat rivality a kontinuální stavy | NOT YET AUDITED | NOT YET AUDITED | SE | Ø |
+| MA-06-0175 | 1200 | Zachovat rivality a kontinuální stavy | PARTIAL | PARTIAL | R6B §21/RV | Ø |
 | MA-06-0176 | 1202 | Season statistiky zmrazit před resetem | PARTIAL | PARTIAL | SE | Ø |
 | MA-06-0177 | 1202 | Kariérní statistiky bez resetu | PARTIAL | PARTIAL | SE | Ø |
-| MA-06-0178 | 1202 | Disciplinární postih pokračuje přes hranici | NOT YET AUDITED | NOT YET AUDITED | SE | Ø |
+| MA-06-0178 | 1202 | Disciplinární postih pokračuje přes hranici | PARTIAL | PARTIAL | R6B §18/zero | Ø |
 | MA-06-0179 | 1204 | Lehký Season Closure Marker, ne další úplný svět | PARTIAL | PARTIAL | SE | Ø |
 | MA-06-0180 | 1204 | Marker označí sezonu, branch a konečný uložený bod | PARTIAL | PARTIAL | SE | Ø |
 | MA-06-0181 | 1204 | Marker odkazuje na Season Closing Ranking | PARTIAL | PARTIAL | SE | Ø |
@@ -245,43 +245,43 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0192 | 1216 | Zvalidovat a atomicky commit, jinak nic | PARTIAL | PARTIAL | SE | Ø |
 | MA-06-0193 | 1218 | Poslední sezona Completed po closure a validaci | PARTIAL | PARTIAL | SE | Ø |
 | MA-06-0194 | 1218 | Na poslední hranici neotevírat W1 ani další sezonu | PARTIAL | PARTIAL | SE | Ø |
-| MA-06-0195 | 1218 | Neprovést development/recovery pro neexistující další W | NOT YET AUDITED | NOT YET AUDITED | SE | Ø |
+| MA-06-0195 | 1218 | Neprovést development/recovery pro neexistující další W | IMPLEMENTED | IMPLEMENTED | R6B final closure | Ø |
 | MA-06-0196 | 1218 | Nevytvářet Official Ranking další sezony | PARTIAL | PARTIAL | SE | Ø |
 | MA-06-0197 | 1220 | Budoucí vzdálená neúplnost neblokuje přechod | NOT YET AUDITED | NOT YET AUDITED | SE | Ø |
-| MA-06-0198 | 1220 | Materializovat plány nové sezony podle prerequisites | NOT YET AUDITED | NOT YET AUDITED | §13 | Ø |
+| MA-06-0198 | 1220 | Materializovat plány nové sezony podle prerequisites | PARTIAL | PARTIAL | R6B §13/PL R4S | Ø |
 | MA-06-0199 | 1222 | Schéma markeru a detailní season scope/UX odloženy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-06-0200 | 1228 | Jeden týden pro age/development = 1/W roku | PARTIAL | PARTIAL | AG | Ø |
 | MA-06-0201 | 1228 | Earth 52 a FAX 61 každý jeden rok věku | PARTIAL | PARTIAL | AG K | Ø |
-| MA-06-0202 | 1228 | Více týdnů neznamená nechtěně více ročního development | NOT YET AUDITED | NOT YET AUDITED | AG | Ø |
+| MA-06-0202 | 1228 | Více týdnů neznamená nechtěně více ročního development | PARTIAL | PARTIAL | R6A annual model | Ø |
 | MA-06-0203 | 1230 | Společná age křivka, individuální odlišnosti | PARTIAL | PARTIAL | AG | Ø |
-| MA-06-0204 | 1230 | Roční trénink nenásobit W | NOT YET AUDITED | NOT YET AUDITED | AG | Ø |
+| MA-06-0204 | 1230 | Roční trénink nenásobit W | PARTIAL | PARTIAL | R6A annual model | Ø |
 | MA-06-0205 | 1230 | Historicky verzovaný model a korektní jednotky | PARTIAL | PARTIAL | AG | Ø |
-| MA-06-0206 | 1230 | Akutní zátěž/explicitní týdenní pravidla nedělit plošně W | NOT YET AUDITED | NOT YET AUDITED | AG | Ø |
+| MA-06-0206 | 1230 | Akutní zátěž/explicitní týdenní pravidla nedělit plošně W | PARTIAL | PARTIAL | R6A annual model | Ø |
 | MA-06-0207 | 1232 | Default platnost bodů W týdnů s výslovným override | PARTIAL | PARTIAL | WK §18 | Ø |
 | MA-06-0208 | 1232 | Default entry lhůty týdny stejné napříč W | PARTIAL | PARTIAL | RI F1 | Ø |
-| MA-06-0209 | 1232 | Default disciplinární trest v týdnech stejné napříč W | NOT YET AUDITED | NOT YET AUDITED | §20 | Ø |
+| MA-06-0209 | 1232 | Default disciplinární trest v týdnech stejné napříč W | PARTIAL | PARTIAL | R6B §18/zero | Ø |
 | MA-06-0210 | 1232 | Neměnit bodové přidělení/okamžik první publikace | PARTIAL | PARTIAL | WK | Ø |
-| MA-06-0211 | 1232 | Zvláštní PR politika rozhoduje o vlastní jednotce | NOT YET AUDITED | NOT YET AUDITED | §18 | Ø |
+| MA-06-0211 | 1232 | Zvláštní PR politika rozhoduje o vlastní jednotce | NOT IMPLEMENTED | NOT IMPLEMENTED | R6B §18/PR | Ø |
 | MA-06-0212 | 1234 | Vývojové koeficienty/kalibrace/deload otevřené | UNDECIDED | UNDECIDED | M | Ø |
-| MA-06-0213 | 1234 | Kalendář nemůže přidat národní DNA ani obcházet potenciál | NOT YET AUDITED | NOT YET AUDITED | AG | Ø |
+| MA-06-0213 | 1234 | Kalendář nemůže přidat národní DNA ani obcházet potenciál | PARTIAL | PARTIAL | R6A annual model | Ø |
 | MA-06-0214 | 1238 | Prodloužení rozšíří horizont všech branchí téhož Runu | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | EX §3/V17 | Ø |
 | MA-06-0215 | 1238 | Nemění aktuální bod ani minulost | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | EX §3/V17–22 | Ø |
 | MA-06-0216 | 1238 | Nemění pevný W/O | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | EX §3/V17–22 | Ø |
 | MA-06-0217 | 1238 | Samo nevytvoří sportovní hráče/výsledky/edice | PARTIAL | PARTIAL | EX | Ø |
-| MA-06-0218 | 1238 | Plánování lazy inherited plans | NOT YET AUDITED | NOT YET AUDITED | §13 | Ø |
-| MA-06-0219 | 1240 | Běžící/pozastavená úloha zachová původní cíl po prodloužení | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-06-0220 | 1240 | Změna cíle pouze explicitní akcí | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
+| MA-06-0218 | 1238 | Plánování lazy inherited plans | PARTIAL | PARTIAL | R6B §13/PL R4S | Ø |
+| MA-06-0219 | 1240 | Běžící/pozastavená úloha zachová původní cíl po prodloužení | NOT IMPLEMENTED | NOT IMPLEMENTED | R6E frozen target | Ø |
+| MA-06-0220 | 1240 | Změna cíle pouze explicitní akcí | PARTIAL | PARTIAL | R6E retarget & terminal | Ø |
 | MA-06-0221 | 1240 | Terminální úloha se neotevře a nespustí | PARTIAL | PARTIAL | EX | Ø |
 | MA-06-0222 | 1240 | Další simulace novým příkazem | PARTIAL | PARTIAL | EX | Ø |
-| MA-06-0223 | 1240 | Neterminální pozastavená úloha jen explicitní resume | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
+| MA-06-0223 | 1240 | Neterminální pozastavená úloha jen explicitní resume | PARTIAL | PARTIAL | R6E retarget & terminal | Ø |
 | MA-06-0224 | 1242 | Prodloužení auditované validované metadata | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | EX §3/V17–24 | Ø |
 | MA-06-0225 | 1242 | Prodloužení chrání read-only zdroje | PARTIAL | PARTIAL | EX | Ø |
 | MA-06-0226 | 1242 | Prodloužení používá očekávanou přesnou verzi | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | EX §3/V18–20 | Ø |
 | MA-06-0227 | 1242 | Prodloužení nesmí závodit se simulací | PARTIAL | PARTIAL | EX | Ø |
 | MA-06-0228 | 1242 | Staré revize, fingerprinty a tehdejší rozsah neměnné | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | EX §3/V22 | Ø |
-| MA-06-0229 | 1242 | Staré Closure Markers/rankingy/příkazy neměnné | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-06-0230 | 1242 | Completed explicitně otevře novou sezonu | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-06-0231 | 1242 | Prodloužení Completed nezopakuje closure/body/development/recovery | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
+| MA-06-0229 | 1242 | Staré Closure Markers/rankingy/příkazy neměnné | PARTIAL | PARTIAL | R6E retarget & terminal | Ø |
+| MA-06-0230 | 1242 | Completed explicitně otevře novou sezonu | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | R6E §3/V38 | Ø |
+| MA-06-0231 | 1242 | Prodloužení Completed nezopakuje closure/body/development/recovery | PARTIAL | PARTIAL | R6E retarget & terminal | Ø |
 | MA-06-0232 | 1242 | Metadata extension neznamená implicitní sportovní Save/resume | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | EX §3/V21 | Ø |
 | MA-06-0233 | 1246 | Balíček poskytne kalendář/předvolbu nového Runu | PARTIAL | PARTIAL | §4 | Ø |
 | MA-06-0234 | 1246 | Zkopírování vytvoří nezávislý snapshot s provenance | PARTIAL | PARTIAL | §4 | Ø |
@@ -290,7 +290,7 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0237 | 1248 | Week 58 nelze přímo importovat do W52 bez review | INCORRECT | IMPLEMENTED | RI §4 | Ø |
 | MA-06-0238 | 1248 | Admin může vybrat platný nový termín | NOT IMPLEMENTED | PARTIAL | RI | Ø |
 | MA-06-0239 | 1248 | Admin může vynechat postiženou položku | PARTIAL | PARTIAL | RI §4 | Ø |
-| MA-06-0240 | 1248 | Znovu validovat závislosti entry a Q | NOT YET AUDITED | PARTIAL | RI | Ø |
+| MA-06-0240 | 1248 | Znovu validovat závislosti entry a Q | PARTIAL | PARTIAL | R6C RI §4 | Ø |
 | MA-06-0241 | 1248 | Nezávislý validní výběr může pokračovat | PARTIAL | PARTIAL | RI §4 F1 | Ø |
 | MA-06-0242 | 1248 | Žádný skrytý modulo převod/ořez/poměrové roztažení | PARTIAL | IMPLEMENTED | RI | Ø |
 | MA-06-0243 | 1248 | Nevyřešený konflikt blokuje jen relevantní operaci/skupinu | PARTIAL | PARTIAL | RI | Ø |
@@ -307,7 +307,7 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0254 | 1254 | Časové operace používají Run clock v domain/persistence/bootstrap | PARTIAL | PARTIAL | K F1 F2 F3 | Ø |
 | MA-06-0255 | 1254 | Birth/age/generation/development prověřit podle W/O | PARTIAL | PARTIAL | AG | Ø |
 | MA-06-0256 | 1254 | Roční World data z mapovaného Year ne index+2000 | PARTIAL | PARTIAL | AG | Ø |
-| MA-06-0257 | 1254 | Interpolation/fallback populace a ratingu nezměněny | NOT YET AUDITED | NOT YET AUDITED | AG | Ø |
+| MA-06-0257 | 1254 | Interpolation/fallback populace a ratingu nezměněny | PARTIAL | PARTIAL | R6C §5/R T05-3 | Ø |
 | MA-06-0258 | 1254 | Termíny a entries používají Run clock bez rozporných labelů | INCORRECT | PARTIAL | T06-1 T06-2 | Ø |
 | MA-06-0259 | 1254 | Ranking expiry/transitions používají Run clock | PARTIAL | PARTIAL | WK SE | Ø |
 | MA-06-0260 | 1254 | Full Simulation cíle používají Run clock | PARTIAL | PARTIAL | EX | Ø |
@@ -318,4 +318,17 @@ PROPOSAL-06-001: normalizovat identity časových bodů z RunCalendar (season_in
 | MA-06-0265 | 1256 | Univerzální produktové min/max W neurčeny | UNDECIDED | UNDECIDED | M | Ø |
 | MA-06-0266 | 1256 | Backend bezpečně validuje podporovaný rozsah | PARTIAL | PARTIAL | K F3 | Ø |
 
-Dílčí vzorek 266 ID, 257 účinných; audit B 200, C 201; verified B 20, C 20 včetně přesných převzatých výpočtů §3. Další volné ID MA-06-0267. Nepřičítat souhrn uzavřených kapitol bez deduplikace a jemnější atomizace. §6.5–8 především statická mapa; pro PA nejprve §13–18 a konkrétní sportovní dependency důkazy.
+Dílčí vzorek 266 ID, 257 účinných; audit B 239, C 239; verified B 21, C 21 včetně přesných převzatých důkazů §3. Zbývá U B 18/C 18; další volné ID MA-06-0267. Nepřičítat souhrn uzavřených kapitol bez deduplikace a jemnější atomizace. §6.5–8 především statická mapa; pro PA nejprve §13–18 a konkrétní sportovní dependency důkazy.
+
+## Residual R6A–E · 23.12., 17:26 CET · znovupoužití důkazů a hranice přechodů
+
+**R6A – vývoj a policy.** [Legacy stage B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/infrastructure/db/player_sporting_state.py#L302-L360) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/infrastructure/db/player_sporting_state.py#L302-L360) stejný: terminal_players a completed context, predecessor policy pro development/recovery, target policy až v následném target state. §11/MA-11-0243–46 již staticky posoudily Form a Sharpness. Nativní [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/players/calendar_sporting_week.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/calendar_sporting_week.py#L172-L295) develop_and_recover odmítá skipped/future week mismatch, použije konečnou Form, roční threshold dělí 10000×W (18 bp ×61 → 1098 ročně, Form influence 244); až poté týdenní regrese Form, decay Sharpness při 0 zápasech a recovery Fatigue bez dělení W. C umí logical-week.v2 RNG, B starší source fingerprint. Základ přesně odpovídá jednotkám ročního očekávání, nikoli celý kalibrovaný model. OVR/potential gate nastává před výpočtem jednotlivých attributes, nikoli samostatná hard per-attribute cap; není prokázána stejná vývojová distribuce W52/61 ani celý lifecycle nových policy. Legacy [sporting.py](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/sporting.py#L565-L606) používá provisional weekly rate a RankingWeek. Aktivace všech policy není totéž co tento development adapter; proto P u širších invariantů. Financial Level zůstává explicitně unknown, §19/T19-1, žádný producent týdenního stavu; není zaměněn s prize money (mimo PA).
+
+**R6B – hranice sezony.** [Ordinary staging](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/ordinary_season_transition.py#L440-L489) a [final closure](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/final_season_transition.py#L271-L332) B=C: final pouze closure a capture existing lifecycle/health, bez nového development/recovery. Nezobecňovat na každou native flavour; V38 exact short-original W4 potvrzuje bez následujícího W1/rankingu. [Season transition ranking](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/season_transition_ranking.py#L159-L211) načítá zeros k target week a [native CalendarDisciplinaryZero](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/rankings/calendar_official.py#L248-L265) měří duration v ordinals, ne resetem sezony; §18/T18-3 však prokázala chybějící zero v native Closing Ranking, ne chybějící týdenní expiry. Další disciplinární lifecycle a konkrétní default policy neprokázány. PR policy/absence/entry cases chybí (MA-18-0086–0115), proto N u zvláštní PR časové autority. Category a formát season activation má dílčí season tables/profiles, nikoli atomickou historickou hierarchii §14/R4H. Rivality mechanika nedoložená, kontinuita sportingu existuje §21/RV a SE. Lazy candidate plánování a explicitní C S2 fixture viz §4/R4S + MA-13-0072–79, ne obecný lazy materializer.
+
+**R6C – již známé public/detail a procesní hranice.** T13-1 skutečně zveřejní neveřejnou budoucí Edition na obou pinech v generic Vieweru; C native už má notice předpoklady, tedy širší C P (ne V). MA-13-0191/0194/0227/0232/0245, žádné opakování sondy. §21/HC selected H2H omezený max8 Saved publikací ve W61 a zahrnuje W/O jako published outcome; ne historická bilance ke každému týdnu. §15 DP/DR MA-15-0222–35: Q/MD fáze, poslední dvě okna v domain, full redraw/cascade/frozen repair, ale nikoli důkaz plného mapování všech procesních oken na globální osu, ani opakovaných AI rozhodnutí v každém skutečném slotu; MA-06-0140/0147–55 P. B Package preview (§4/F1) validuje generic references, nikoli source→target termín či celý Q schedule; C explicitní correction vyžaduje valid timing a Q dependency, není plná coverage. §5/R,T05-3: interpolace existuje, native receipt provenance neúplná, legacy annual scalar path odlišné, proto P pro celkovou kompatibilitu.
+
+**R6E – extension vs úloha, P1 omezení, nikoli poškození uložené historie.** [B extension guard](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/run_calendar_extension_commit.py#L283-L327) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_calendar_extension_commit.py#L283-L327) B=C, blokuje **každou neterminální FullSimulationTask i pending command**, tedy bezpečně neumožní požadovaný případ extension při paused/running, nikoli že by tiše změnil cíl. V23 již ověřil pending command guard. MA-06-0219 N pro souběžnou schopnost; Master M1240 ji předpokládá. [Task projection B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/full_simulation_tasks.py#L398-L432) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/full_simulation_tasks.py#L398-L432) používá pro historické úlohy **původní verified_revision_calendar**, ne aktuální rozsah; terminální summary fixní a continuation vyžaduje explicitní resume pod writer lock (§17, full_simulation_tasks.py#L604-L695). Legacy explicit retarget zachová původní command hash; nativní v4 target zatím frozen. Extension vytvoří nové parent-linked Saved revize, staré zůstanou (V17–22), V38 prokázala dokončení a zachování původní closure po extension i pokračování přes samostatný transition; není důkaz všech starých commands, rankingů a právě-jednou development/recovery při dlouhé nativní kariéře (P). Doporučení (není rozhodnutí): nejprve oddělit bezpečný pause-at-Saved boundary od změny horizontu, původní command clock nesmí být přepsán, auditovat exact old target i nové explicitní retarget. Do hratelné PA je bezpečný blocker lepší než automatické prodloužení živé úlohy.
+
+**Lokátory:** M1027 scope a v82 již K/MA-06-0001 ff a §3; M1081 nadpis stavu → 0054–56; M1106 pořadí → 0068–87; M1146 šest vrstev → 0123–27 a 0119–21; M1148 sedm vrstev → 0122–28; M1206 devět vrstev → 0184–92. Všech šest dosud nezapsaných substantive řádků jsou úvodní/souhrnné aliasy, ne šest nových mechanik. M1146 explicitní validace skupiny již 0126; nepřidáváme duplicitní MA. R6 je statická kontrola/reuse, žádný nový runtime test nebo změna kódu.
+

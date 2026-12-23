@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1713 C1631 (aktualizace §4 po prvním residual passu; pododdíly dole mají dosavadní snapshot, přesné aktuální U v chapter_04.md). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1674 C1593 (aktualizace §4 a §6 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -16,7 +16,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | Kapitola | Atomizace | MA | U B | U C | Neadresované řádky | Další volné ID |
 |---|---|---:|---:|---:|---:|---|
 | [§4](chapter_04.md) | partial/alias | 368 | 1 | 1 | 13 (vysvětleno) | MA-04-0369 |
-| [§6](chapter_06.md) | partial/alias | 266 | 57 | 56 | 6 | MA-06-0267 |
+| [§6](chapter_06.md) | partial/alias | 266 | 18 | 18 | 0* | MA-06-0267 |
 | [§13](chapter_13.md) | partial/alias | 251 | 110 | 91 | 16 | MA-13-0252 |
 | [§15](chapter_15.md) | partial/alias | 336 | 77 | 57 | 17 | MA-15-0337 |
 | [§16](chapter_16.md) | partial/alias | 130 | 11 | 11 | 2 | MA-16-0131 |
@@ -377,3 +377,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§4 second residual:** R4H/X/V 81 U each assessed, 23 remain. §14 shared R4H 18 assessed; chapter subsection snapshots above not new counts. Next §4 remaining evidence on operation scope, mapping/partial conflict, attention & actual authority.
 
 **§4 residual 3:** 343/344 assessed each, D03 only unresolved compliance evidence. No new IDs; §13 virtual plan reuse +5 P both. Move to §6 remaining 57/56 U and six unaddressed lines, then §13.
+
+**§6 residual R6A–E:** 239/239 assessed, U 18/18; 6 M rows crosslinked as aliases (0* means no mechanically unaddressed line after alias mapping). No new IDs, no new tests. Remaining §6 U in exact table, then §13.

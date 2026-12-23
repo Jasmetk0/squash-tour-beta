@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import shutil
 import sqlite3
 import subprocess
@@ -9,6 +10,7 @@ import sys
 import tempfile
 from contextlib import closing, contextmanager
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -37,8 +39,27 @@ def _check_archive_children(rt):
         rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity
     )
     with archive_workers._Verdicts(source, [(tuple(digests), {wanted})], 2) as absent:
-        assert [absent(0, index) for index in range(4)] == [True, True, True, False]
+        assert [absent(0, index) is not None for index in range(4)] == [True, True, True, False]
         assert absent.pool is not None
+
+
+SWITCHES = {  # archive facts, direct events
+    "off": ("0", "0"), "facts": ("1", "0"), "direct": ("0", "1"), "both": ("1", "1"),
+    "verify": ("verify", "verify"),
+}
+
+
+def exercise_switches(source, work, names, *, replay=False):
+    """The same Restores, Forks, failures and restarts give the same result with each switch."""
+    results = {}
+    for name in names:
+        folder = work / name
+        folder.mkdir()
+        facts, direct = SWITCHES[name]
+        with patch.dict(os.environ, SQUASH_GEN2_ARCHIVE_FACTS=facts, SQUASH_GEN2_FINALS_DIRECT_EVENTS=direct):
+            results[name] = exercise(source, folder, replay=replay)
+        assert results[name] == results[names[0]]
+    return results[names[0]]
 
 
 def exercise(source, work, *, replay=False):
@@ -46,7 +67,7 @@ def exercise(source, work, *, replay=False):
 
     bench.configure_benchmark_runtime()
     from beta_engine.api.gen2_admin import _restore_review
-    from beta_engine.experiment_gen2 import l5audit, native_entry_portfolio
+    from beta_engine.experiment_gen2 import history_lookup, l5audit, native_entry_portfolio
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
     from beta_engine.experiment_gen2.runtime_l5 import CP_KEY, L5Runtime
@@ -83,14 +104,22 @@ def exercise(source, work, *, replay=False):
     def continued(rt):
         due = native_entry_portfolio.pending(rt)
         assert due["stage"] == "finals-admission"
-        bench._exec_and_save(
-            rt,
-            "resolve-live-entry",
-            due["command_id"],
-            data=due["data"],
-            save_id="continued",
-            timers={},
-        )
+        reads, original = [], history_lookup.grouped_matches
+
+        def observed(*args, named_only=False):
+            reads.append(named_only)
+            return original(*args, named_only=named_only)
+
+        with patch.object(history_lookup, "grouped_matches", observed):
+            bench._exec_and_save(
+                rt,
+                "resolve-live-entry",
+                due["command_id"],
+                data=due["data"],
+                save_id="continued",
+                timers={},
+            )
+        assert reads and not any(reads)  # a new decision reads its sources completely
         return position(rt)
 
     with pytest.raises(G2IntegrityError, match="another Run"):
@@ -242,22 +271,24 @@ def exercise(source, work, *, replay=False):
 @pytest.mark.smoke
 def test_native_recovery_career():
     subprocess.run(
-        [sys.executable, "-m", "tests.experiment_gen2.test_recovery_career"], check=True
+        [sys.executable, "-m", "tests.experiment_gen2.test_recovery_career", "--switches=off,both"],
+        check=True,
     )
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        if len(sys.argv) > 1:
-            source = Path(sys.argv[1])
+        paths = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
+        if paths:
+            source = Path(paths[0])
         else:
             from tools.make_gen2_recovery_depth import generate
 
             generate(work / "career", last=62)
             source = work / "career/62.sqlite"
-        print(
-            json.dumps(
-                exercise(source, work, replay="--replay" in sys.argv), sort_keys=True
-            )
+        names = [arg.partition("=")[2] for arg in sys.argv if arg.startswith("--switches=")]
+        result = exercise_switches(
+            source, work, names[0].split(",") if names else ["off"], replay="--replay" in sys.argv
         )
+        print(json.dumps(result, sort_keys=True))

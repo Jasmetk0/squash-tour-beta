@@ -165,6 +165,8 @@ class Counters:
 
 
 class L5Store:
+    archive_facts = None  # see archive_facts.py
+
     def __init__(self, path, *, create=False, run_id="run", compression_level=6):
         # Internal opt-in experiment. Keep level 6 as the default and always
         # hash the uncompressed canonical bytes. The zlib envelope already

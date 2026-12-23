@@ -155,13 +155,16 @@ def _verify_final(rt, eid, terminal, *, authority=None):
     return checked_champion(rt, reference, rt.match_detail(reference.match_id))
 
 
-def checked_champions(rt, references):
-    """Read direct winners in bounded groups, keeping the exact source order."""
+def checked_champions(rt, references, *, named_only=False):
+    """Read direct winners in bounded groups, keeping the exact source order.
+
+    ``named_only`` is for repeating a Saved decision, see history_lookup.grouped_matches.
+    """
     references = tuple(references)
     result = []
     for start in range(0, len(references), 64):
         batch = references[start:start + 64]
-        matches = rt.grouped_match_details(ref.match_id for ref in batch)
+        matches = rt.grouped_match_details((ref.match_id for ref in batch), named_only=named_only)
         result.extend(checked_champion(rt, ref, match) for ref, match in zip(batch, matches, strict=True))
     return tuple(result)
 

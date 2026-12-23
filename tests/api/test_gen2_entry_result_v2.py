@@ -10,7 +10,7 @@ import pytest
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
 from beta_engine.experiment_gen2 import native_creation
-from beta_engine.experiment_gen2.native_entry_portfolio import reviewed_package
+from beta_engine.experiment_gen2.native_entry_portfolio import CONCRETE_AVAILABILITY, reviewed_package
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.experiment_gen2.test_native_finals_reservation import two_finals_document
 from tests.support.gen2_http import run_cli
@@ -68,13 +68,10 @@ def _receipts(rt):
     return [*rows, *(row.model_dump(mode="json") for row in rt.signed.receipts)]
 
 
-def test_v2_twin_of_two_seasons_differs_from_v1_only_in_repeated_rows(tmp_path, monkeypatch):
-    """The same career identity and seeds, so every sporting value is comparable."""
-    clock = RunCalendar(52, 1, 2030, 2)
-    document = two_finals_document(clock)
+def _twins(tmp_path, monkeypatch, clock, **settings):
+    """Play one career in both formats with the same identity and seeds; return all receipts."""
     monkeypatch.setattr(bench.RunCalendar, "fax_default", lambda **kw: clock)
     monkeypatch.setattr(bench, "load_fax_v03_design", lambda: {})
-    monkeypatch.setattr(bench, "build_fax_v03_multi_season_portfolio_document", lambda *a, **kw: document)
     # Only this test pins the identity: some sporting seeds include the Run ID.
     identities = native_creation._identities
     monkeypatch.setattr(native_creation, "_identities", lambda name, clock, setup, *rest: identities(
@@ -82,9 +79,8 @@ def test_v2_twin_of_two_seasons_differs_from_v1_only_in_repeated_rows(tmp_path, 
     stored, matches = [], []
     for result_format in (None, V2):
         db = tmp_path / f"{result_format}.sqlite"
-        config = dict(players=72, seed=802, planned_seasons=2, db_path=db, verbose=False, target_ordinal=67,
-                      entry_result_format=result_format)
-        report = bench.run_benchmark(**config)  # includes a cold reopen and a Restore on a copy
+        config = dict(players=72, seed=802, db_path=db, verbose=False, entry_result_format=result_format, **settings)
+        report = bench.run_benchmark(**config)
         # The runner configures the runtime first; its modules read the environment on import.
         from beta_engine.experiment_gen2.l5audit import replay_audit
         from beta_engine.experiment_gen2.l5store import L5Store
@@ -96,16 +92,18 @@ def test_v2_twin_of_two_seasons_differs_from_v1_only_in_repeated_rows(tmp_path, 
               closing(L5Runtime.open(store, owner["run_id"], owner["branch_id"])) as rt):
             assert rt.world.entry_result_format == result_format
             stored.append(_receipts(rt))
-            if result_format == V2:  # Complete anchor-free Replay across both seasons.
+            if result_format == V2:  # Complete anchor-free Replay.
                 assert replay_audit(store, owner["run_id"], owner["branch_id"])["head"] == rt.head_id
     # Without the pin the format is part of the career's identity, so a foreign one is rejected.
     with pytest.raises(subprocess.CalledProcessError):
         run_cli("audit", db, "--run", owner["run_id"], "--branch", owner["branch_id"])
     with pytest.raises(ValueError, match="frozen Saved career"):
         bench.run_benchmark(**{**config, "entry_result_format": None})
-
     assert matches[0] == matches[1]
-    old, new = stored
+    return stored
+
+
+def _only_repeated_rows_differ(old, new):
     assert [row["command_id"] for row in old] == [row["command_id"] for row in new]
     closed, carried = {}, []
     for before, after in zip(old, new, strict=True):
@@ -125,6 +123,38 @@ def test_v2_twin_of_two_seasons_differs_from_v1_only_in_repeated_rows(tmp_path, 
     assert closed and carried
     rebuilt = [*carried, *(a for rows in closed.values() for a in rows)]
     assert sorted(rebuilt, key=lambda a: (a["player_id"], a["edition_id"])) == complete
+    return closed
+
+
+def test_v2_twin_of_two_seasons_differs_from_v1_only_in_repeated_rows(tmp_path, monkeypatch):
+    clock = RunCalendar(52, 1, 2030, 2)
+    document = two_finals_document(clock)
+    monkeypatch.setattr(bench, "build_fax_v03_multi_season_portfolio_document", lambda *a, **kw: document)
+    # Includes a cold reopen and a Restore on a copy.
+    _only_repeated_rows_differ(*_twins(tmp_path, monkeypatch, clock, planned_seasons=2, target_ordinal=67))
+
+
+def test_v2_twin_keeps_collision_warnings_with_drawn_but_unplayed_editions(tmp_path, monkeypatch):
+    """A is drawn in W7 and B in W12, both for the same slots of W13; C is over in W9."""
+    clock = RunCalendar(52, 1, 2030, 2)
+    document = reviewed_package(clock).model_dump(mode="json")
+    first, second = document["entities"]
+    third = json.loads(json.dumps(second))
+    third["source_entity_id"] = third["payload"]["edition_id"] = "synthetic-portfolio-c"
+    document["entities"].append(third)
+    for entity, main_open, draw, week in ((first, 3, 7, 13), (second, 8, 12, 13), (third, 3, 7, 9)):
+        payload = entity["payload"]
+        payload["availability_policy"] = CONCRETE_AVAILABILITY
+        payload["entry_timing"]["main_open"]["week"] = main_open
+        payload["draw_week"]["week"], payload["week"]["week"] = draw, week
+        payload.update(qualification_slots=[1, 2], main_slots=[3, 4])
+    package = CanonicalPackageDocument.model_validate(document)
+    monkeypatch.setattr(bench, "build_fax_v03_ordinary_portfolio_document", lambda *a, **kw: package)
+    old, new = _twins(tmp_path, monkeypatch, clock, run_finals=False, target_ordinal=12)
+    warned = [(w["timing"], *w["editions"]) for row in new
+              for w in (row["result"].get("entry") or {}).get("cutoff_attention", ())]
+    assert {"main_close", "final_commitment"} <= {timing for timing, *pair in warned if pair == [A, B]}
+    assert set(_only_repeated_rows_differ(old, new)) == {"synthetic-portfolio-c"}
 
 
 def test_v2_public_lists_stay_complete_after_an_edition_was_drawn(tmp_path):

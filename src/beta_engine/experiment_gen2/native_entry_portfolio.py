@@ -574,12 +574,17 @@ def _carried(rt, entry):
     return result.applications, getattr(result, "occupied_priorities", ())
 
 
-def _drawn_before(pilot, week):
-    """Editions whose only Draw position has passed; their Entry list is final.
+def _closed_editions(pilot, week_ordinal):
+    """Editions whose final Entry list no decision of this week or later reads.
 
     A Draw of this same week still reads the list from the preceding decision.
+    Concrete availability also warns about collisions with drawn Editions that
+    are not played yet, so those stay live until their own week.
     """
-    return frozenset(spec.edition_id for spec in pilot.editions if spec.draw_week.ordinal < week.ordinal)
+    return frozenset(
+        spec.edition_id for spec in pilot.editions
+        if spec.draw_week.ordinal < week_ordinal
+        and (spec.availability_policy != CONCRETE_AVAILABILITY or spec.week.ordinal <= week_ordinal))
 
 
 def _previous_carry(rt, pilot, position, *, portfolio_fingerprint):
@@ -662,9 +667,9 @@ def _applications_by_edition(rt, pilot, last, parsed, fingerprint):
         lists.setdefault(app.edition_id, []).append(app)
     if entry_evidence.result_format(rt) is None:
         return lists
-    sources = {}
+    sources, gone = {}, _closed_editions(pilot, last["week"])
     for spec in pilot.editions:
-        if spec.draw_week.ordinal < last["week"]:
+        if spec.edition_id in gone:
             # The same decision that this Edition's Draw consumed.
             sources.setdefault(_previous_command(pilot, (spec.draw_week.ordinal, 1)), set()).add(spec.edition_id)
     for command, closed in sources.items():
@@ -867,7 +872,7 @@ class PortfolioEntryService(CalendarTourService):
             closed_history = None
             if entry_evidence.result_format(rt) is not None:
                 previous_apps, *closed_history = close_entry_lists(
-                    previous_apps, occupied, _drawn_before(pilot, life.week))
+                    previous_apps, occupied, _closed_editions(pilot, life.week.ordinal))
             active = tuple((edition, window) for edition, window in _windows(pilot, life.week)
                            if intent.ordinal <= edition.decision_slots_per_week)
             if any(not _announced(state, spec) for spec, _ in active):

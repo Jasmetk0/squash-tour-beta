@@ -89,6 +89,8 @@
 
 \* §31 PAQ-091–135: dalších 45 aliasů, celkem 135/157, bez nových MA.
 
+\* §31 PAQ-136–157: všech 157/157 historických aliasů, bez nových MA, §31.25–40 konsolidace zbývá.
+
 ## První kapitola
 
 93 položek, 5 otevřených. Audit B 10/88 (11,4 %), C 20/88 (22,7 %). Ověřeno B 1/88 (1,1 %), C 1/88 (1,1 %). Čtyři ze čtyř podkapitol jsou rozloženy na jednotlivé položky.

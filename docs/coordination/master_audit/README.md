@@ -64,6 +64,8 @@
 
 **§31 PAQ-091–135:** dalších 45 historických aliasů, celkem 135/157. Zdůrazněn pozdější odklad Prize/FX, Live Ranking, plný Viewer a interaktivní Branch map; ne povinné PA minima. [§31](chapter_31.md).
 
+**§31 PAQ-136–157:** dokončena mapa všech 157 historických PAQ do existujících MA, bez duplicitních ID. Oddělené #2393 nové měření Restore 297→88 s, fresh cold open beze změny; exact-head #2391/#2392 aktuální CI a složení zdokumentováno. [§31](chapter_31.md).
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

@@ -63,9 +63,30 @@ odstraněný ani přeskočený a žádná produkční kontrola není oslabená.
 U Lucky Losera příznak `qualifier` znamená vstup přes kvalifikaci a bodový výpočet ho vyžaduje. Test to teď říká
 výslovně a Lucky Losera pozná podle `main_entry_status` a seznamu vítězů kvalifikace.
 
-## 4. a 5. Akceptace a měření
+## 4. Akceptace
 
-Běží, výsledky doplním po dokončení (běhy 51411892705 a 51404162546).
+Aktuální výsledky a čísla jsou v popisu PR #2399, aby jejich doplnění neměnilo ověřený commit. Kód v `src/` je ve všech
+uvedených bězích stejný.
+
+- **Regrese:** celá backendová sada ve 12 částech a testy Gen II ve čtyřech režimech přepínačů, běh 51411892705.
+- **Platformy:** kariéra 1 040 hráčů do W14 (1 493 zápasů) na Windows, Linuxu x64 a ARM, bez přepínačů i s kombinací C.
+  Sportovní otisk je všude stejný. Uložená identita je stejná v rámci jedné verze Pythonu, protože ji obsahuje.
+- **Pád programu:** `tools/check_gen2_kill_resume.py` kariéru osmkrát násilně ukončil (SIGKILL), z toho čtyřikrát kolem
+  Save. Čtyřikrát se obnovil rozpracovaný stav, `integrity_check` byl vždy v pořádku a dohraná kariéra je totožná
+  s nepřerušenou.
+- **FAX `following` a `seven`:** noční chyby způsobil limit 120 s v HTTP klientu testu, ne špatný výsledek. Limit je teď
+  600 s, ověřuje ho běh 51417242424.
+
+## 5. Měření
+
+`tools/measure_gen2_integration.py`, běh 51404162546, vždy celé porovnání na jednom stroji a jedna kariéra najednou.
+
+| Část | Obsah |
+|---|---|
+| A, B, C a C, B, A | S0 a celá S1; A = #2388, B = kandidát bez přepínačů, C = kombinace z oddílu 2; týdenní RNG v1, protože #2388 v2 nemá |
+| E1, E2 | dvě sezóny, přihlášky v1 a v2 se stejnou identitou kariéry |
+| L1, L2 | dvě sezóny a tři sezóny ve formátu v2 |
+| Replay | samostatný proces, bez audit anchoru, referenční implementace v Pythonu |
 
 ## 6. Souhra s #2375 (paralelní MatchEngine)
 
@@ -81,3 +102,25 @@ Zkouška proběhla v odděleném pracovním stromu, #2375 ani jeho oprava `ffa4b
   43 s procesorového času a 370 MiB paměti.
 
 Závěr: správnost na tomto vzorku sedí, měřitelný přínos se neprokázal. #2375 nezačleňuji.
+
+## 7. Podmínky pro merge
+
+1. Fast CI Final je zelené na přesném konečném commitu.
+2. Regrese nemá nevysvětlenou chybu.
+3. A, B a C mají stejný sportovní výsledek a stejnou uloženou identitu.
+4. Úplný Replay prošel a strom procesů zůstal pod 8 GiB.
+5. Přepínače zůstávají vypnuté a v2 zůstává volbou nové kariéry.
+6. Radim merge výslovně schválil. Do `buuk` se nic nemerguje automaticky.
+
+## 8. Zbývající rizika
+
+- Uložená identita obsahuje přesnou verzi Pythonu. Otisky z 3.11 a 3.12 se proto liší i při stejném sportu.
+- Kandidát je ověřený jen na délku změřených sezón. Kariéra na desítky sezón ověřená není.
+- Každé otevření a Restore znovu ověřuje minulá Finals, čas roste s délkou kariéry.
+- Přihlášky v1 ukládají při každém rozhodnutí všechny dřívější přihlášky, databáze roste kvadraticky. Řeší to v2.
+- Klasická nativní cesta (mimo L5) má po několika týdnech požadavky kolem 100 s.
+- Bodový výpočet Gen I vyžaduje body za semifinále kvalifikace i tam, kde se nehraje.
+- Přepínače mimo kombinaci C nejsou v kombinaci změřené na celé sezóně.
+- CodeQL hlásí `gen2_managed_admin.py` (text výjimky v odpovědi). Je to pevná věta, upozornění zůstává otevřené pro
+  Radima. SonarCloud a CodeScene hodnotí celý souhrnný rozdíl proti `buuk` a jsou červené stejně jako u #2387.
+- Historie ověřovací větve se při merge commitu přenese do `buuk`. Volba merge commit nebo squash je na Radimovi.

@@ -69,6 +69,7 @@ def test_kept_reader_serves_equal_pages_and_never_outlives_a_write(tmp_path, mon
         monkeypatch.setenv(saved_reader.FLAG, "1")
         proofs.clear()
         assert _pages(runtime, head, second_group[0]) == expected[head]
+        assert set(runtime.shown_facts) == {"entry-editions", ("played", second_group[0])}
         assert runtime.kept_reader is None  # the open career itself answered
         assert _pages(runtime, old, first_group[1]) == expected[old]
         reader = runtime.kept_reader[1]
@@ -108,12 +109,12 @@ def _fake(monkeypatch, path):
         store=SimpleNamespace(db=db, assert_same_file=lambda: None, branch_head=lambda *_: tuple(head)),
         run_id="run", branch_id="sport", pointer_id="branch", head_id="head", head_root="root",
         pending=[], sink=SimpleNamespace(pending={}), state=state, signed=state, cp=checkpoint, saved=checkpoint,
-        kept_reader=None, _check_head=lambda: None)
+        kept_reader=None, shown_facts=None, shown_at=None, _check_head=lambda: None)
     opened, closed = [], []
 
     def open_reader(*key):
         opened.append(key[1:])
-        return SimpleNamespace(close=lambda: closed.append(key[1:]))
+        return SimpleNamespace(shown_facts={}, close=lambda: closed.append(key[1:]))
 
     monkeypatch.setattr(saved_reader, "_open", open_reader)
     return runtime, db, head, opened, closed
@@ -170,14 +171,36 @@ def test_any_write_error_or_drop_ends_the_kept_reader(tmp_path, monkeypatch):
         assert runtime.kept_reader is None
         # A commit during the read refuses the page.
         with (pytest.raises(G2ConflictError, match="changed"),
-              saved_reader.saved_reader(runtime, "sport", "branch", ("older", "root"))):
-            with other:
-                other.execute("INSERT INTO probe VALUES (3)")
+              saved_reader.saved_reader(runtime, "sport", "branch", ("older", "root")), other):
+            other.execute("INSERT INTO probe VALUES (3)")
+            other.commit()
         assert runtime.kept_reader is None and len(opened) == len(closed) == 6
         db.execute("INSERT INTO probe VALUES (4)")
         with (pytest.raises(G2ConflictError, match="transaction"),
               saved_reader.saved_reader(runtime, "sport", "branch", ("older", "root"))):
             pass
+
+
+@pytest.mark.pr_critical
+def test_values_shown_by_several_pages_end_with_their_position(tmp_path, monkeypatch):
+    runtime, db, *_ = _fake(monkeypatch, tmp_path / "probe.db")
+    built = []
+
+    def value(key, saved=("head", "root")):
+        with saved_reader.saved_reader(runtime, "sport", "branch", saved) as probe:
+            return saved_reader.shown(probe, key, lambda: built.append(key) or len(built))
+
+    with closing(db):
+        assert saved_reader.shown(runtime, "a", lambda: "built") == "built"  # nothing is kept outside a reader
+        assert value("a") == value("a") == 1
+        with db:
+            db.execute("INSERT INTO probe VALUES (1)")
+        assert value("a") == 2
+        for key in range(saved_reader.MAX_SHOWN):
+            value(key)
+        assert len(runtime.shown_facts) == saved_reader.MAX_SHOWN and "a" not in runtime.shown_facts
+        saved_reader.drop(runtime)
+        assert runtime.shown_facts is None and value("a") == len(built)
 
 
 @pytest.mark.pr_critical

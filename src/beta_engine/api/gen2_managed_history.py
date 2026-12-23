@@ -176,6 +176,10 @@ def _summary(edition):
 
 
 def _played(probe, edition_id):
+    return saved_reader.shown(probe, ("played", edition_id), lambda: _read_played(probe, edition_id))
+
+
+def _read_played(probe, edition_id):
     authority = probe.history_edition(edition_id)
     if authority is None or not authority.result_confirmed:
         raise ValueError("Edition is absent or not confirmed at this Saved position")
@@ -198,7 +202,7 @@ def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=
     def project(probe):
         metadata = {}
         if kind == "entry-editions":
-            source, _ = published_entries(probe)
+            source, _ = saved_reader.shown(probe, "entry-editions", lambda: published_entries(probe))
             project_row = lambda it: it
         elif kind == "entry-applications":
             published, publication = published_entries(probe, edition_id)
@@ -321,7 +325,8 @@ def saved_match_details(runtime, target_id, *, match_ids, rally_offset):
     """Project only a bounded view after verifying full match membership/evidence."""
     def project(probe):
         try:
-            records = probe.match_details(match_ids, saved_revision=(probe.head_id, probe.head_root))
+            records = probe.match_details(
+                match_ids, saved_revision=(probe.head_id, probe.head_root), named_only=saved_reader.enabled())
         except KeyError:
             raise ValueError("A requested match is absent at this Saved position") from None
         return {

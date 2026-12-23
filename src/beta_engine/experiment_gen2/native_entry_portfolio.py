@@ -632,21 +632,24 @@ def past_editions(pilot, week_ordinal):
     return tuple(spec for spec in pilot.editions if spec.week.ordinal < week_ordinal)
 
 
-def _draw_outcomes(rt, pilot, specs, fingerprint):
-    """Edition ID -> outcome of its Saved Draw; like ``receipt``, but in one archive traversal."""
-    commands = {key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id): spec.edition_id for spec in specs}
-    outcomes = {}
-
-    def add(rows):
-        for signed in rows:
-            outcomes[commands[signed.command_id]] = _entry_from_receipt(
-                signed, pilot, portfolio_fingerprint=fingerprint).get("outcome")
-
+def _saved_entries(rt, pilot, commands, fingerprint):
+    """``(command, entry)`` of each Saved command; like ``_entry``, but in one archive traversal."""
+    missing = dict.fromkeys(commands)
     # A Working Draft may already have archived a row of the Saved window. The Saved window goes first.
-    add(row for row in rt.signed.receipts if row.command_id in commands)
+    for signed in rt.signed.receipts:
+        if signed.command_id in missing:
+            del missing[signed.command_id]
+            yield signed.command_id, _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint)
     with history_lookup.ancestor_receipts(rt):
-        add(rt.iter_history_receipts([command for command, edition in commands.items() if edition not in outcomes]))
-    return outcomes
+        for signed in rt.iter_history_receipts(list(missing)):
+            yield signed.command_id, _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint)
+
+
+def _draw_outcomes(rt, pilot, specs, fingerprint):
+    """Edition ID -> outcome of its Saved Draw."""
+    commands = {key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id): spec.edition_id for spec in specs}
+    return {commands[command]: entry.get("outcome")
+            for command, entry in _saved_entries(rt, pilot, commands, fingerprint)}
 
 
 def inspect_saved_entries(rt, *, include_applications, editions=None):

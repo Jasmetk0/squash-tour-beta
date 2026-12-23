@@ -17,6 +17,9 @@ this module, so nothing can be restored, forked or simulated from it.
 A kept reader is bound to the file, the Branch HEAD and both SQLite change
 counters. Any write, also one by this process, discards it. At most one is
 kept, and the Admin drops it before a command.
+
+Two pages of one Edition need the same evidence, for example its results and its
+matches. ``shown`` keeps a few such values under the same binding.
 """
 
 import os
@@ -25,6 +28,7 @@ from contextlib import contextmanager
 from beta_engine.experiment_gen2.ledger import G2ConflictError
 
 FLAG = "SQUASH_GEN2_SAVED_READER"
+MAX_SHOWN = 8
 
 
 def enabled():
@@ -38,6 +42,19 @@ def _position(runtime):
             tuple(store.branch_head(runtime.run_id, runtime.pointer_id)))
 
 
+def shown(probe, key, build):
+    """One value that several pages of this reader show. Callers never change it."""
+    if probe.shown_facts is None:
+        return build()
+    facts = probe.shown_facts
+    if key not in facts:
+        value = build()
+        while len(facts) >= MAX_SHOWN:
+            facts.pop(next(iter(facts)))
+        facts[key] = value
+    return facts[key]
+
+
 def _is_live(runtime, owner, saved):
     """The open career still is exactly this Saved revision, with nothing unsaved."""
     return (saved == (runtime.head_id, runtime.head_root) and owner == (runtime.branch_id, runtime.pointer_id)
@@ -47,6 +64,7 @@ def _is_live(runtime, owner, saved):
 
 def drop(runtime):
     """Free the kept reader. It is only a cache, so this is always safe."""
+    runtime.shown_facts = runtime.shown_at = None
     kept, runtime.kept_reader = runtime.kept_reader, None
     if kept is not None:
         _close(kept[1])
@@ -60,6 +78,7 @@ def _close(probe):
 def _open(runtime, sporting, pointer, saved):
     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
     probe.borrows_heap = probe.display_only = True
+    probe.shown_facts = {}
     try:
         probe._load_head(semantic=True, head=saved)
     except BaseException:
@@ -75,6 +94,9 @@ def saved_reader(runtime, sporting, pointer, saved):
         raise G2ConflictError("Saved history cannot be read inside a transaction")
     if _is_live(runtime, (sporting, pointer), saved):
         runtime._check_head()
+        position = _position(runtime)
+        if runtime.shown_at != position:
+            runtime.shown_facts, runtime.shown_at = {}, position
         yield runtime
         return
     key = (_position(runtime), sporting, pointer, saved)

@@ -377,6 +377,7 @@ class L5Runtime(L2Runtime):
     _field_sets = None  # see compact_history.py and shared_field_sets.py
     display_only = False  # a reader of saved_reader.py, never a source of any command
     kept_reader = None  # (key, reader) of saved_reader.py
+    shown_facts = shown_at = None  # values of its pages and the position they belong to
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
@@ -2323,9 +2324,10 @@ class L5Runtime(L2Runtime):
         match = history_lookup.window_match(self, match_id)
         return match if match is not None else history_lookup.closed_match(self, match_id, _event_model)
 
-    def match_details(self, match_ids, *, saved_revision=None):
+    def match_details(self, match_ids, *, saved_revision=None, named_only=False):
         """Read an ordered batch; historical callers must authorize the lineage first."""
-        return history_lookup.match_batch(self, match_ids, _event_model, saved_revision=saved_revision)
+        return history_lookup.match_batch(
+            self, match_ids, _event_model, saved_revision=saved_revision, named_only=named_only)
 
     def grouped_match_details(self, match_ids, *, named_only=False):
         """Private, one-position Finals read; only the opt-in archive facts outlive it."""
@@ -2347,7 +2349,7 @@ class L5Runtime(L2Runtime):
         return 0
 
     def close(self):
-        if self.kept_reader is not None:
+        if self.kept_reader is not None or self.shown_facts is not None:
             from beta_engine.experiment_gen2 import saved_reader
 
             saved_reader.drop(self)

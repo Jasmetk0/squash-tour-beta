@@ -380,8 +380,11 @@ def window_match(rt, match_id):
     return None
 
 
-def match_batch(rt, match_ids, select_model, *, saved_revision=None):
+def match_batch(rt, match_ids, select_model, *, saved_revision=None, named_only=False):
     """Strict ordered batch for a single Saved position, not a persistent cache.
+
+    ``named_only`` is for a page that only shows the matches (saved_reader.py):
+    the other events of their segment are authenticated, but not decoded.
 
     Directory membership, event bytes/digests and the selected match owner
     are still authenticated per lookup. Only strict decoding of identical
@@ -436,7 +439,8 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None):
         if digest not in memo:
             # Preserve the old bounded decoded cache after full inflation and
             # digest verification, including when packed budget is exhausted.
-            matches = tuple(m for m in _accepted(rt, text, select_model) if m.match_id in requested)
+            matches = () if named_only and not _names(text, requested) else tuple(
+                m for m in _accepted(rt, text, select_model) if m.match_id in requested)
             if len(memo) >= 256:
                 drop = next(iter(memo))
                 memo.pop(drop)
@@ -452,7 +456,15 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None):
 
     def one(mid):
         match = window_match(rt, mid)
-        return match if match is not None else _events(rt, mid, select_model, (), accepted=accepted)[0]
+        if match is not None:
+            return match
+        try:
+            return _events(rt, mid, select_model, (), accepted=accepted)[0]
+        except KeyError:
+            if not named_only:
+                raise
+        # The directory lists this match but no text names it: the complete decoding decides.
+        return _events(rt, mid, select_model, ())[0]
 
     result = tuple(one(mid) for mid in ids)
     check_position()

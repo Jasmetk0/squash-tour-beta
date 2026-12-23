@@ -40,31 +40,31 @@ M2649–2651 požaduje souhrnný výsledek nižších soutěží, reálné umís
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
 | MA-14-0001 | 2559 | Competition System, Tour a Category lze dodat Category Package | PARTIAL | PARTIAL | §4 CAT | Ø |
-| MA-14-0002 | 2559 | Admin může Competition System vytvořit ručně | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0003 | 2559 | Admin může Tour vytvořit ručně | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0004 | 2559 | Admin může Category vytvořit ručně | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
+| MA-14-0002 | 2559 | Admin může Competition System vytvořit ručně | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0003 | 2559 | Admin může Tour vytvořit ručně | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0004 | 2559 | Admin může Category vytvořit ručně | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
 | MA-14-0005 | 2559 | Hierarchie a číselné identity dle §4.6 | PARTIAL | PARTIAL | CAT | Ø |
 | MA-14-0006 | 2561 | Kategorie může historicky vznikat | PARTIAL | PARTIAL | CAT | Ø |
 | MA-14-0007 | 2561 | Kategorie může historicky měnit konfiguraci | PARTIAL | PARTIAL | CP CAT | Ø |
-| MA-14-0008 | 2561 | Kategorie může být deaktivována | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0009 | 2561 | Kategorie může být nahrazena | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0010 | 2561 | Celý systém se může změnit od nové sezony | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
+| MA-14-0008 | 2561 | Kategorie může být deaktivována | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0009 | 2561 | Kategorie může být nahrazena | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0010 | 2561 | Celý systém se může změnit od nové sezony | PARTIAL | PARTIAL | CAT §4/R4H | Ø |
 | MA-14-0011 | 2561 | Použitou Category nelze tvrdě smazat z historie | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
 | MA-14-0012 | 2563 | Stable category_id | PARTIAL | PARTIAL | §4 FIND-04-006 | Ø |
-| MA-14-0013 | 2563 | Reaktivovat tutéž historickou Category pod stejným ID | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0014 | 2563 | Nová Category stejného názvu nové ID | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0015 | 2565 | Sezonní Category právě jeden Competition System | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0016 | 2565 | Nejvýše jedna Tour | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0017 | 2565 | display_order sezonní | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0018 | 2565 | tier_rank sezonní a volitelný | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0019 | 2565 | Obě hodnoty děděné a měnitelné bez přepisu historie | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0020 | 2565 | Tier srovnatelný pouze mezi sourozenci | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0021 | 2565 | Speciální nesrovnatelná Category tier=null | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
+| MA-14-0013 | 2563 | Reaktivovat tutéž historickou Category pod stejným ID | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0014 | 2563 | Nová Category stejného názvu nové ID | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0015 | 2565 | Sezonní Category právě jeden Competition System | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0016 | 2565 | Nejvýše jedna Tour | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0017 | 2565 | display_order sezonní | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0018 | 2565 | tier_rank sezonní a volitelný | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0019 | 2565 | Obě hodnoty děděné a měnitelné bez přepisu historie | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0020 | 2565 | Tier srovnatelný pouze mezi sourozenci | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0021 | 2565 | Speciální nesrovnatelná Category tier=null | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
 | MA-14-0022 | 2567 | Běžná změna systému účinná od nové sezony | PARTIAL | PARTIAL | CP §6 | Ø |
 | MA-14-0023 | 2567 | Simulace systémovou změnu pouze mezi sezonami | NOT YET AUDITED | NOT YET AUDITED | §6 | Ø |
-| MA-14-0024 | 2569 | Výjimečná změna od konkrétního weeku | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0025 | 2569 | Výjimka má strong warning a impact preview | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-14-0026 | 2569 | Výjimka zachová historii a regeneruje dotčenou budoucnost | NOT YET AUDITED | NOT YET AUDITED | §7 | Ø |
+| MA-14-0024 | 2569 | Výjimečná změna od konkrétního weeku | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0025 | 2569 | Výjimka má strong warning a impact preview | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
+| MA-14-0026 | 2569 | Výjimka zachová historii a regeneruje dotčenou budoucnost | PARTIAL | PARTIAL | §7 §4/R4H | Ø |
 | MA-14-0027 | 2571 | Pravidla Category lze měnit mezi sezonami | PARTIAL | PARTIAL | CP | Ø |
 | MA-14-0028 | 2575 | Sezonní body měnitelné | PARTIAL | PARTIAL | CP | Ø |
 | MA-14-0029 | 2576 | Sezonní prize money měnitelné | PARTIAL | PARTIAL | CP | Ø |
@@ -118,3 +118,5 @@ M2649–2651 požaduje souhrnný výsledek nižších soutěží, reálné umís
 | MA-14-0077 | 2653 | Olympiáda/týmy/junioři neblokují první akceptaci | UNDECIDED | UNDECIDED | M scope | Ø |
 
 Dílčí vzorek 77 ID, 70 účinných, B 29 / C 29 posouzených. Neuzavřeno: úplný katalog atomárně, překryvy §4, skutečné sportovní souhrny a originální Season Category identity. Další volné ID MA-14-0078.
+
+**Residual reuse §4/R4H:** 18 dříve U v §14.1 (0002–0004, 0008–0010, 0013–0021, 0024–0026) posouzeno pouze na stejných pinech přes konkrétní category service/router/template/native edition model, nikoli další runtime. Historický Category graph a authoring/parent/tier/lifecycle/explicit mid-season change nesou deficit; dílčí season points/snapshot a history regeneration nemají vlastní category operation. [Podrobný R4H](chapter_04.md). Ponechán rozdíl mezi generic sportovními parametry a chybějícím authoringem.

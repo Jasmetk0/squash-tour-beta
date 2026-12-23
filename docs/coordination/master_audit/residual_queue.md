@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1839 C1757 (aktualizace §4 po prvním residual passu; pododdíly dole mají dosavadní snapshot, přesné aktuální U v chapter_04.md). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1740 C1658 (aktualizace §4 po prvním residual passu; pododdíly dole mají dosavadní snapshot, přesné aktuální U v chapter_04.md). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -15,14 +15,14 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 
 | Kapitola | Atomizace | MA | U B | U C | Neadresované řádky | Další volné ID |
 |---|---|---:|---:|---:|---:|---|
-| [§4](chapter_04.md) | partial/alias | 368 | 104 | 104 | 13 (vysvětleno) | MA-04-0369 |
+| [§4](chapter_04.md) | partial/alias | 368 | 23 | 23 | 13 (vysvětleno) | MA-04-0369 |
 | [§6](chapter_06.md) | partial/alias | 266 | 57 | 56 | 6 | MA-06-0267 |
 | [§13](chapter_13.md) | partial/alias | 251 | 115 | 96 | 16 | MA-13-0252 |
 | [§15](chapter_15.md) | partial/alias | 336 | 77 | 57 | 17 | MA-15-0337 |
 | [§16](chapter_16.md) | partial/alias | 130 | 11 | 11 | 2 | MA-16-0131 |
 | [§17](chapter_17.md) | partial/alias | 315 | 63 | 63 | 13 | MA-17-0316 |
 | [§18](chapter_18.md) | partial/alias | 148 | 16 | 16 | 11 | MA-18-0149 |
-| [§14](chapter_14.md) | partial/alias | 77 | 41 | 41 | 3 | MA-14-0078 |
+| [§14](chapter_14.md) | partial/alias | 77 | 23 | 23 | 3 | MA-14-0078 |
 | [§26](chapter_26.md) | partial/alias | 132 | 50 | 46 | 2 | MA-26-0133 |
 | [§3](chapter_03.md) | atomized | 480 | 125 | 125 | 0 | MA-03-0481 |
 | [§7](chapter_07.md) | atomized | 349 | 227 | 222 | 0 | MA-07-0350 |
@@ -373,3 +373,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | 22.16 Vysvětlení scénáře a counterfactual analýza | 4311–4327 | 3/3 | 1 |
 
 **§4 first residual pass:** 13 gaps mapped, 24 U each assessed, 104 U each remain; prioritize Category hierarchy + package version/restore/export next, original MA IDs unchanged.
+
+**§4 second residual:** R4H/X/V 81 U each assessed, 23 remain. §14 shared R4H 18 assessed; chapter subsection snapshots above not new counts. Next §4 remaining evidence on operation scope, mapping/partial conflict, attention & actual authority.

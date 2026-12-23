@@ -118,7 +118,7 @@ Tabulka níže je dílčí. I = IMPLEMENTED, P = PARTIAL, X = INCORRECT, U = NOT
 | MA-04-0037 | 661 | Snapshot upravitelný jen pro tento Run | PARTIAL | PARTIAL | A D N1 | Ø |
 | MA-04-0038 | 661 | Read-only Run chrání vložený obsah | IMPLEMENTED | PARTIAL | A N1 | Ø |
 | MA-04-0039 | 663 | World Package samostatně importovat | IMPLEMENTED | IMPLEMENTED | V1 W | Ø |
-| MA-04-0040 | 663 | World Package samostatně exportovat | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0040 | 663 | World Package samostatně exportovat | PARTIAL | PARTIAL | Ø R4X | Ø |
 | MA-04-0041 | 663 | Category Package samostatně import/export | PARTIAL | PARTIAL | A CAT | Ø |
 | MA-04-0042 | 663 | Series Package samostatně import/export | PARTIAL | PARTIAL | A CAT | Ø |
 | MA-04-0043 | 663 | Calendar Package samostatně import/export | PARTIAL | PARTIAL | A CAT | Ø |
@@ -139,7 +139,7 @@ Tabulka níže je dílčí. I = IMPLEMENTED, P = PARTIAL, X = INCORRECT, U = NOT
 | MA-04-0058 | 669 | Název země nedokazuje identitu | IMPLEMENTED | IMPLEMENTED | A | Ø |
 | MA-04-0059 | 669 | Tlačítka kolizí neodsouhlasená | UNDECIDED | UNDECIDED | M | Ø |
 | MA-04-0060 | 772 | Import Series/Calendar bez chybějícího cíle | PARTIAL | PARTIAL | A V3 N1 | Ø |
-| MA-04-0061 | 776–779 | Series nese dlouhodobou identitu/defaulty, ne week | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0061 | 776–779 | Series nese dlouhodobou identitu/defaulty, ne week | PARTIAL | PARTIAL | Ø R4H | Ø |
 | MA-04-0062 | 777–779 | Calendar nese sezonní plány a overrides | PARTIAL | PARTIAL | A V2 R | Ø |
 | MA-04-0063 | 779 | Jemné pole a souborové schéma otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-04-0064 | 781 | Pět typů podporuje výslovný dílčí scope | PARTIAL | PARTIAL | A V1 N1 | Ø |
@@ -189,12 +189,12 @@ Tabulka níže je dílčí. I = IMPLEMENTED, P = PARTIAL, X = INCORRECT, U = NOT
 | MA-04-0108 | 822 | Setup může postrádat celé Packages | PARTIAL | PARTIAL | A N1 | Ø |
 | MA-04-0109 | 822 | Setup může postrádat části Package | PARTIAL | PARTIAL | A N1 | Ø |
 | MA-04-0110 | 822 | Setup může obsahovat unresolved | PARTIAL | PARTIAL | A N1 | Ø |
-| MA-04-0111 | 824 | Export nese skutečné payloady, ne lokální odkazy | NOT YET AUDITED | NOT YET AUDITED | A export neověřen | Ø |
+| MA-04-0111 | 824 | Export nese skutečné payloady, ne lokální odkazy | PARTIAL | PARTIAL | A export neověřen R4X | Ø |
 | MA-04-0112 | 826 | Verze Setupu připíná konkrétní verze dětí | IMPLEMENTED | IMPLEMENTED | A D | Ø |
 | MA-04-0113 | 826 | Změna součásti sama nemění existující Setup | PARTIAL | PARTIAL | A D | Ø |
-| MA-04-0114 | 826 | Změněná kompozice vytvoří novou verzi téhož Setupu | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-04-0115 | 826 | Předchozí verze Setupu dostupná | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-04-0116 | 828 | Novější dostupná verze je modré info | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0114 | 826 | Změněná kompozice vytvoří novou verzi téhož Setupu | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT R4V | Ø |
+| MA-04-0115 | 826 | Předchozí verze Setupu dostupná | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT R4V | Ø |
+| MA-04-0116 | 828 | Novější dostupná verze je modré info | NOT IMPLEMENTED | NOT IMPLEMENTED | Ø R4V | Ø |
 | MA-04-0117 | 828 | Oranžové varování při problému kompatibility/závislosti | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
 | MA-04-0118 | 828 | Červená pouze při blokaci konkrétní operace | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
 | MA-04-0119 | 830 | Run může vzniknout prázdný bez Setupu | IMPLEMENTED | IMPLEMENTED | §3/V09 | Ø |
@@ -210,16 +210,16 @@ Tabulka níže je dílčí. I = IMPLEMENTED, P = PARTIAL, X = INCORRECT, U = NOT
 | MA-04-0129 | 846 | Stable package_id | IMPLEMENTED | IMPLEMENTED | A D | Ø |
 | MA-04-0130 | 846 | Běžné uložení zdroje vytvoří novou verzi téhož ID | INCORRECT | INCORRECT | F3 | Ø |
 | MA-04-0131 | 846 | Duplikace nové ID a vlastní verze 1 | PARTIAL | PARTIAL | W F3 | Ø |
-| MA-04-0132 | 848 | Staré verze read-only k prohlížení/porovnání | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-04-0133 | 848 | Staré verze dostupné k importu | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-04-0134 | 848 | Nejnovější verze výchozím zdrojem | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-04-0135 | 848 | Obnovení minulé verze vytvoří novou bez ztráty historie | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
-| MA-04-0136 | 850 | Archivace před smazáním | NOT YET AUDITED | NOT YET AUDITED | W | Ø |
-| MA-04-0137 | 850 | Obnova z archivu | NOT YET AUDITED | NOT YET AUDITED | W | Ø |
-| MA-04-0138 | 850 | Smazání až z archivu s potvrzením | NOT YET AUDITED | NOT YET AUDITED | W | Ø |
+| MA-04-0132 | 848 | Staré verze read-only k prohlížení/porovnání | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT R4V | Ø |
+| MA-04-0133 | 848 | Staré verze dostupné k importu | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT R4V | Ø |
+| MA-04-0134 | 848 | Nejnovější verze výchozím zdrojem | PARTIAL | PARTIAL | CAT R4V | Ø |
+| MA-04-0135 | 848 | Obnovení minulé verze vytvoří novou bez ztráty historie | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT R4V | Ø |
+| MA-04-0136 | 850 | Archivace před smazáním | NOT IMPLEMENTED | NOT IMPLEMENTED | W R4V | Ø |
+| MA-04-0137 | 850 | Obnova z archivu | NOT IMPLEMENTED | NOT IMPLEMENTED | W R4V | Ø |
+| MA-04-0138 | 850 | Smazání až z archivu s potvrzením | NOT IMPLEMENTED | NOT IMPLEMENTED | W R4V | Ø |
 | MA-04-0139 | 850 | Smazání zdroje neovlivní existující Run snapshot | PARTIAL | PARTIAL | D N1 | Ø |
-| MA-04-0140 | 852 | Přenos mezi PC zachová package_id i verzi | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-04-0141 | 852 | Přenos nevytváří novou identitu bez duplikace | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0140 | 852 | Přenos mezi PC zachová package_id i verzi | PARTIAL | PARTIAL | Ø R4X | Ø |
+| MA-04-0141 | 852 | Přenos nevytváří novou identitu bez duplikace | PARTIAL | PARTIAL | Ø R4X | Ø |
 | MA-04-0142 | 856 | Zdrojová dvojice zachovává identitu napříč verzemi | IMPLEMENTED | IMPLEMENTED | A D | Ø |
 | MA-04-0143 | 857 | Shodné source_entity_id různých Packages jsou různé entity | IMPLEMENTED | IMPLEMENTED | A D | Ø |
 | MA-04-0144 | 858 | Výslovné ruční mapování totožných entit | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
@@ -230,7 +230,7 @@ Tabulka níže je dílčí. I = IMPLEMENTED, P = PARTIAL, X = INCORRECT, U = NOT
 | MA-04-0149 | 864 | Stejné package_id odlišný otisk stejné verze = konflikt | IMPLEMENTED | IMPLEMENTED | A | Ø |
 | MA-04-0150 | 864 | Divergentní novější ancestry = konflikt | IMPLEMENTED | IMPLEMENTED | A | Ø |
 | MA-04-0151 | 864 | Divergentní aktualizace téhož Package odmítnuta | IMPLEMENTED | IMPLEMENTED | A | Ø |
-| MA-04-0152 | 864 | Samostatná nová identita s názvem/provenance/bodem divergence | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
+| MA-04-0152 | 864 | Samostatná nová identita s názvem/provenance/bodem divergence | PARTIAL | PARTIAL | CAT R4V | Ø |
 | MA-04-0153 | 864 | Při odmítnutí stávající zdroj a Run kopie beze změny | PARTIAL | PARTIAL | A D | Ø |
 | MA-04-0154 | 866 | Pokročilé slučování divergentních historií odloženo, kontrakt otevřen | UNDECIDED | UNDECIDED | M | Ø |
 | MA-04-0155 | 868 | Žádná kolize skrytým přepisem | PARTIAL | PARTIAL | A F1 | Ø |
@@ -280,28 +280,28 @@ Dílčí vzorek: 165 ID, 151 účinných; audit B 117, C 117. Žádné procento 
 | MA-04-0192 | 703 | Populace 1955–2050 (starší směr) | PARTIAL | PARTIAL | W2 | Ø |
 | MA-04-0193 | 705 | Přesný rozsah Real World není nově potvrzen | UNDECIDED | UNDECIDED | M | Ø |
 | MA-04-0194 | 709 | Samostatný Category Package jako zdroj | PARTIAL | PARTIAL | A CAT C2 | Ø |
-| MA-04-0195 | 711 | Lokální zdrojový Category Package editovatelný | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
+| MA-04-0195 | 711 | Lokální zdrojový Category Package editovatelný | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT R4H | Ø |
 | MA-04-0196 | 711 | Vestavěný Category Package zdroj read-only | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0197 | 711 | Run snapshot Category editovatelný jen pro daný Run | PARTIAL | PARTIAL | A N1 | Ø |
-| MA-04-0198 | 713 | Official FAX Category Package nabízený default | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
+| MA-04-0198 | 713 | Official FAX Category Package nabízený default | PARTIAL | PARTIAL | C2 R4H | Ø |
 | MA-04-0199 | 713 | Run nemusí Official Category použít | PARTIAL | PARTIAL | §3/V09 N1 | Ø |
-| MA-04-0200 | 715 | Duplikovat vestavěný Category do nezávislé editovatelné kopie | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
+| MA-04-0200 | 715 | Duplikovat vestavěný Category do nezávislé editovatelné kopie | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT R4H | Ø |
 | MA-04-0201 | 717 | Category Package samostatně importovat | PARTIAL | PARTIAL | A V2 | Ø |
-| MA-04-0202 | 717 | Category Package samostatně exportovat | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
+| MA-04-0202 | 717 | Category Package samostatně exportovat | PARTIAL | PARTIAL | EX R4X | Ø |
 | MA-04-0203 | 719 | Kategorie nezávislé na World Package | PARTIAL | PARTIAL | A C2 | Ø |
 | MA-04-0204 | 719 | Kategorie nevyžadují konkrétní zemi | PARTIAL | PARTIAL | A C2 | Ø |
 | MA-04-0205 | 719 | Kategorie nevyžadují konkrétní region | PARTIAL | PARTIAL | A C2 | Ø |
 | MA-04-0206 | 719 | Series/Calendar reference na World řešit jako měkké závislosti | PARTIAL | PARTIAL | A F1 N1 | Ø |
-| MA-04-0207 | 723 | Hierarchie Category Package → Competition System | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0208 | 723 | Competition System → volitelný Tour | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0209 | 725 | Category přímo v Competition Systemu bez Tour | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0210 | 727 | Každá Category v sezoně má právě jeden Competition System | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0211 | 727 | Každá Category v sezoně má nejvýše jednu Tour | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0212 | 727 | Přesun Category mezi Tour při zachování ID | NOT YET AUDITED | NOT YET AUDITED | F6 | Ø |
-| MA-04-0213 | 727 | Přesun Category mezi soutěžními systémy při zachování ID | NOT YET AUDITED | NOT YET AUDITED | F6 | Ø |
-| MA-04-0214 | 727 | Zachovat předchozí historii Category při reorganizaci | NOT YET AUDITED | NOT YET AUDITED | F6 | Ø |
-| MA-04-0215 | 729 | Competition System stabilní číselné Package ID | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0216 | 729 | Tour stabilní číselné Package ID | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
+| MA-04-0207 | 723 | Hierarchie Category Package → Competition System | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0208 | 723 | Competition System → volitelný Tour | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0209 | 725 | Category přímo v Competition Systemu bez Tour | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0210 | 727 | Každá Category v sezoně má právě jeden Competition System | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0211 | 727 | Každá Category v sezoně má nejvýše jednu Tour | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0212 | 727 | Přesun Category mezi Tour při zachování ID | NOT IMPLEMENTED | NOT IMPLEMENTED | F6 R4H | Ø |
+| MA-04-0213 | 727 | Přesun Category mezi soutěžními systémy při zachování ID | NOT IMPLEMENTED | NOT IMPLEMENTED | F6 R4H | Ø |
+| MA-04-0214 | 727 | Zachovat předchozí historii Category při reorganizaci | PARTIAL | PARTIAL | F6 R4H | Ø |
+| MA-04-0215 | 729 | Competition System stabilní číselné Package ID | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0216 | 729 | Tour stabilní číselné Package ID | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
 | MA-04-0217 | 729 | Category stabilní číselné Package ID | PARTIAL | PARTIAL | D F6 | Ø |
 | MA-04-0218 | 729 | ID se nikdy znovu nepoužijí | PARTIAL | PARTIAL | D F6 | Ø |
 | MA-04-0219 | 729 | ID se neodvozují od sportovní pozice/UI | PARTIAL | PARTIAL | D F6 | Ø |
@@ -309,27 +309,27 @@ Dílčí vzorek: 165 ID, 151 účinných; audit B 117, C 117. Žádné procento 
 | MA-04-0221 | 731 | Run-local ID se nikdy znovu nepoužije | PARTIAL | PARTIAL | A D C2 | Ø |
 | MA-04-0222 | 731 | Společný schema envelope | PARTIAL | PARTIAL | D C2 | Ø |
 | MA-04-0223 | 731 | Společná provenance envelope | PARTIAL | PARTIAL | D C2 | Ø |
-| MA-04-0224 | 735 | Competition System má ID | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0225 | 735 | Competition System má časově platný název | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0226 | 735 | Competition System má období platnosti/aktivitu | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0227 | 735 | Competition System má display_order | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0228 | 736 | Tour má ID | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0229 | 736 | Tour má rodičovský Competition System | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0230 | 736 | Tour má časově platný název | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0231 | 736 | Tour má období platnosti/aktivitu | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0232 | 736 | Tour má display_order | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
+| MA-04-0224 | 735 | Competition System má ID | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0225 | 735 | Competition System má časově platný název | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0226 | 735 | Competition System má období platnosti/aktivitu | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0227 | 735 | Competition System má display_order | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0228 | 736 | Tour má ID | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0229 | 736 | Tour má rodičovský Competition System | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0230 | 736 | Tour má časově platný název | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0231 | 736 | Tour má období platnosti/aktivitu | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0232 | 736 | Tour má display_order | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
 | MA-04-0233 | 737 | Category má ID | PARTIAL | PARTIAL | C2 F6 | Ø |
-| MA-04-0234 | 737 | Category má Competition System | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0235 | 737 | Category má skutečně volitelné tour_id | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
+| MA-04-0234 | 737 | Category má Competition System | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0235 | 737 | Category má skutečně volitelné tour_id | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
 | MA-04-0236 | 737 | Category má časově platný název | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0237 | 737 | Category má sezonní platnost | PARTIAL | PARTIAL | C2 | Ø |
-| MA-04-0238 | 737 | Category má display_order | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0239 | 737 | Category má volitelné tier_rank | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
+| MA-04-0238 | 737 | Category má display_order | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0239 | 737 | Category má volitelné tier_rank | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
 | MA-04-0240 | 738 | Series má stabilní series_id | PARTIAL | PARTIAL | C2 F6 | Ø |
 | MA-04-0241 | 738 | Series má současný název | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0242 | 738 | Series má historické názvy | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0243 | 738 | Series má dlouhodobé defaulty | PARTIAL | PARTIAL | C2 | Ø |
-| MA-04-0244 | 738 | Series má aktivitu | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
+| MA-04-0244 | 738 | Series má aktivitu | PARTIAL | PARTIAL | C2 R4H | Ø |
 | MA-04-0245 | 738 | Series neobsahuje konkrétní sezonu | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0246 | 738 | Series neobsahuje konkrétní week | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0247 | 738 | Series neobsahuje výsledek | PARTIAL | PARTIAL | C2 | Ø |
@@ -359,55 +359,55 @@ Dílčí vzorek: 165 ID, 151 účinných; audit B 117, C 117. Žádné procento 
 | MA-04-0271 | 742 | Field required až dle operation-scoped prerequisite | PARTIAL | PARTIAL | A N1 | Ø |
 | MA-04-0272 | 742 | Finance/marketing/budovy/kurty/detail venue mimo minimální kontrakt | UNDECIDED | UNDECIDED | M mimo požadované minimum | Ø |
 | MA-04-0273 | 742 | Volitelná prize-money konfigurace zachována | PARTIAL | PARTIAL | C2 | Ø |
-| MA-04-0274 | 744 | Oddělit display_order a tier_rank | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0275 | 744 | display_order sezonní platnost | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0276 | 744 | tier_rank sezonní platnost | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0277 | 744 | Obě hodnoty dědit do další sezony | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0278 | 744 | Změnit hodnoty bez přepisu starší historie | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0279 | 748 | Srovnatelná Tour/Category může mít tier_rank | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0280 | 749 | Speciální struktura může mít tier_rank null | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
+| MA-04-0274 | 744 | Oddělit display_order a tier_rank | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0275 | 744 | display_order sezonní platnost | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0276 | 744 | tier_rank sezonní platnost | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0277 | 744 | Obě hodnoty dědit do další sezony | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0278 | 744 | Změnit hodnoty bez přepisu starší historie | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0279 | 748 | Srovnatelná Tour/Category může mít tier_rank | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0280 | 749 | Speciální struktura může mít tier_rank null | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
 | MA-04-0281 | 750 | Význam speciální soutěže oddělen bodováním/prestiží | PARTIAL | PARTIAL | C2 | Ø |
-| MA-04-0282 | 750 | Typ titulu, periodicita a kvalifikační pravidla oddělené od tier | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
+| MA-04-0282 | 750 | Typ titulu, periodicita a kvalifikační pravidla oddělené od tier | PARTIAL | PARTIAL | C2 R4H | Ø |
 | MA-04-0283 | 752 | Zařazení soutěží je obsah Runu | PARTIAL | PARTIAL | C2 | Ø |
-| MA-04-0284 | 752 | tier_rank porovnat jen mezi sourozenci | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0285 | 754 | Název unikátní jen mezi sourozenci v jedné sezoně | NOT YET AUDITED | NOT YET AUDITED | F6 | Ø |
-| MA-04-0286 | 754 | Stejný název pod jiným rodičem povolený | NOT YET AUDITED | NOT YET AUDITED | F6 | Ø |
+| MA-04-0284 | 752 | tier_rank porovnat jen mezi sourozenci | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0285 | 754 | Název unikátní jen mezi sourozenci v jedné sezoně | NOT IMPLEMENTED | NOT IMPLEMENTED | F6 R4H | Ø |
+| MA-04-0286 | 754 | Stejný název pod jiným rodičem povolený | NOT IMPLEMENTED | NOT IMPLEMENTED | F6 R4H | Ø |
 | MA-04-0287 | 754 | Přejmenování zachová ID i historii | PARTIAL | PARTIAL | F6 T04-2 (odvozený pohled v rozporu) | Ø |
-| MA-04-0288 | 756 | Tour může měnit název pod týmž ID | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0289 | 756 | Tour může měnit další časově platné údaje pod stejným ID | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0290 | 756 | Tour může být deaktivována | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0291 | 756 | Tour může být reaktivována | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0292 | 756 | Skutečně nová Tour dostane nové ID | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0293 | 756 | Hráč se k Tour nepřiřazuje jako člen | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0288 | 756 | Tour může měnit název pod týmž ID | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0289 | 756 | Tour může měnit další časově platné údaje pod stejným ID | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0290 | 756 | Tour může být deaktivována | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0291 | 756 | Tour může být reaktivována | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0292 | 756 | Skutečně nová Tour dostane nové ID | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0293 | 756 | Hráč se k Tour nepřiřazuje jako člen | PARTIAL | PARTIAL | Ø R4H | Ø |
 | MA-04-0294 | 756 | Tour organizuje soutěže a kategorie | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0295 | 758 | Category snapshot podporuje sezonní bodové tabulky | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0296 | 758 | Category snapshot podporuje další časově platné parametry | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0297 | 758 | Ranked Edition používá kategorii a sezonu odbavení bodů | PARTIAL | PARTIAL | C2 §14 budoucí | Ø |
 | MA-04-0298 | 760 | Přesná hierarchie authoringu bodových tabulek prozatímní | UNDECIDED | UNDECIDED | M | Ø |
-| MA-04-0299 | 762 | Category Package historicky popíše vznik | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0300 | 762 | Category Package historicky popíše změnu | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0301 | 762 | Category Package historicky popíše deaktivaci | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0302 | 762 | Category Package historicky popíše nahrazení | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0303 | 762 | Celý kategoriální systém má historické změny | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
-| MA-04-0304 | 762 | Běžné změny platí od začátku nové sezony | NOT YET AUDITED | NOT YET AUDITED | C2 | Ø |
+| MA-04-0299 | 762 | Category Package historicky popíše vznik | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0300 | 762 | Category Package historicky popíše změnu | PARTIAL | PARTIAL | C2 R4H | Ø |
+| MA-04-0301 | 762 | Category Package historicky popíše deaktivaci | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0302 | 762 | Category Package historicky popíše nahrazení | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0303 | 762 | Celý kategoriální systém má historické změny | NOT IMPLEMENTED | NOT IMPLEMENTED | C2 R4H | Ø |
+| MA-04-0304 | 762 | Běžné změny platí od začátku nové sezony | PARTIAL | PARTIAL | C2 R4H | Ø |
 | MA-04-0305 | 764 | Přesný datový formát sezonních pravidel otevřený | UNDECIDED | UNDECIDED | M | Ø |
 | MA-04-0306 | 764 | Merge novějšího zdroje, úplné UX overrides otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-04-0307 | 766 | Přesné UX kompatibility a migrace schématu odloženo, neurčeno | UNDECIDED | UNDECIDED | M | Ø |
 | MA-04-0308 | 768 | Sdílený tier_rank sourozenců odložený a neuzavřený | UNDECIDED | UNDECIDED | M | Ø |
-| MA-04-0309 | 836 | Ručně vytvořený World z Runu exportovat jako nový Package | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-04-0310 | 836 | Ručně vytvořený Category systém z Runu exportovat jako nový Package | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-04-0311 | 836 | Ručně vytvořené Series z Runu exportovat jako nový Package | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-04-0312 | 836 | Ručně vytvořený Calendar z Runu exportovat jako nový Package | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-04-0313 | 838 | Nový Package uchová provenance vzniku | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-04-0314 | 838 | Po exportu nový Package není živě propojen s Runem | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-04-0315 | 838 | Změna nového Package nemění zdrojový Run | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-04-0316 | 838 | Změna zdrojového Runu nemění Package | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-04-0317 | 840 | Exportovaná entita má nové vlastní stabilní Package ID | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-04-0318 | 840 | Původní Run ID jen v provenance | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-04-0319 | 842 | Export obsahuje jen explicitně vybraný scope | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-04-0320 | 842 | Export preview označí vynechanou závislost | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-04-0321 | 842 | Export zachová externí či unresolved reference | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
-| MA-04-0322 | 842 | Další objekt či payload se nepřidá potichu | NOT YET AUDITED | NOT YET AUDITED | EX | Ø |
+| MA-04-0309 | 836 | Ručně vytvořený World z Runu exportovat jako nový Package | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
+| MA-04-0310 | 836 | Ručně vytvořený Category systém z Runu exportovat jako nový Package | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
+| MA-04-0311 | 836 | Ručně vytvořené Series z Runu exportovat jako nový Package | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
+| MA-04-0312 | 836 | Ručně vytvořený Calendar z Runu exportovat jako nový Package | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
+| MA-04-0313 | 838 | Nový Package uchová provenance vzniku | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
+| MA-04-0314 | 838 | Po exportu nový Package není živě propojen s Runem | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
+| MA-04-0315 | 838 | Změna nového Package nemění zdrojový Run | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
+| MA-04-0316 | 838 | Změna zdrojového Runu nemění Package | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
+| MA-04-0317 | 840 | Exportovaná entita má nové vlastní stabilní Package ID | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
+| MA-04-0318 | 840 | Původní Run ID jen v provenance | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
+| MA-04-0319 | 842 | Export obsahuje jen explicitně vybraný scope | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
+| MA-04-0320 | 842 | Export preview označí vynechanou závislost | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
+| MA-04-0321 | 842 | Export zachová externí či unresolved reference | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
+| MA-04-0322 | 842 | Další objekt či payload se nepřidá potichu | NOT IMPLEMENTED | NOT IMPLEMENTED | EX R4X | Ø |
 | MA-04-0323 | 881 D01 | ATP Tour mužská dvouhra v PA 2000–2026 | PARTIAL | PARTIAL | ATP | Ø |
 | MA-04-0324 | 881 D01 | Australian Open v PA 2000–2026 | NOT IMPLEMENTED | NOT IMPLEMENTED | ATP F7 R4A N1 | Ø |
 | MA-04-0325 | 881 D01 | Roland Garros v PA 2000–2026 | NOT IMPLEMENTED | NOT IMPLEMENTED | ATP F7 R4A N1 | Ø |
@@ -510,3 +510,23 @@ B i C [Category source](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd0
 Původní F2 už prokázal odmítnutí typu generic Package; type set B/C beze změny. [B router](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/api/routers/admin_run_packages.py) a [C router](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_run_packages.py) get/preview/confirm, sanctioned source World/ATP/Calendar routes, nikoli Player Package. §27 canonical manual player create/import chybí, §9 samostatný generator/roster není přenos hráčského Package s historickou provenance. MA-04-0045/0050/0051 N v produktovém scope, 0049 P jen omezený fail-closed zákaz neexistujícího Player Package vstupu, nikoli záruka historie budoucí implementace. Přesné Player schema zůstává otevřené; nepřidávat umělé závěry o formě či přenosu potenciálu.
 
 Tím přehodnoceno 24 dříve U řádků B i C (žádný VERIFIED). Další dávka: §4.6 Category hierarchy a §4.10/11 export/version/archival, selected subset preview a conflict safety; konkrétní zbývající U prefixy viz residual queue. Neměnit MA-04-0368 či jiná ID.
+
+
+## Residual pass 17:10–17:14 CET · Category hierarchy, source export and version lifecycle
+
+### R4H · Absence samostatné historické sportovní hierarchie
+
+Oba piny shodné bloby: CategoryService 2eb8a0a58fb773a8b1026db7866de1efc874e304, TournamentMasterService d5d13e94b49f040518b4c748ded79df4de6aa9c8, SeasonCategoryPointsService 4de8e78d145356d952364690d39c2792e89971e6, router admin_categories d79c5cc7f28d98aeec0d2ac3e58b25abe3644af3. [CategoryService B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/category_service.py#L16-L89) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/category_service.py#L16-L89) group key template.category (name), slug string ID, optional tour_level (mixed → null) a valid_from/to, prestige_rank jsou summary defaults, nikoli historicky authorované entity. [Router](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/api/routers/admin_categories.py#L8-L13) pouze GET. [TournamentTemplate](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/tournaments/models.py#L12-L13) TourLevel pouze WORLD_TOUR/ELITE_TOUR; [template](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/tournaments/models.py#L103-L130) vyžaduje level, category string, individuální tournament params. [TournamentMasterService](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/tournament_master_service.py#L43-L84) se odvozuje ze jména, nemá historickou Series aktivitu jako doménovou entitu. [SeasonCategoryPointsService](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/season_category_points_service.py#L64-L106) ukládá sezonní tabulky z aktivních templates s ruční editací, nikoli plnou historii entity/parent. [Native C CalendarTourEdition](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/calendar_tour.py#L73-L99) má string edition_id, week, explicitní point_table a fixed match format, bez competition/tour/category hierarchie. Git grep B/C src + web/src mimo JSON na competition_system_id, tier_rank, display_order bez shod, zkontrolovány domain a API cesty; obecný opaque Package payload s type Category a numerickým run_local_id umí data uchovat, neumí je jako historický sportovní graph spravovat ani validovat. ATP reference historické periods nejsou jeho náhradou.
+
+Proto N pro explicitní graph, volitelný Tour, entity ID/parent, season metadata, tier, sibling uniqueness, reactivation a vlastní create/duplicate workflow. P u existence dílčích source/season/history struktur (včetně generic saved snapshot a explicitního reference source) a jednotlivých sportovních vlastností. Nepřisuzovat starému derived view změnu sportovní Saved identity; T04-2 stále jen read projection. R4H potvrzuje významný implementační deficit systematického authoringu sezonně proměnlivých balíčků, zejména ATP 27 sezon: nelze se vypořádat jen s editovatelným points registry nebo vložit ruční výjimky pro každou edici. Žádné nové testy; původní F6/T04-2 a §14 T14-1 neopakovány. Pro hráčské cross-Tour členství model nemá vlastní Tour membership, ale plná napříč-Tour sportovní cesta (Challenger/Development summary) neověřena: P, nikoli V.
+
+### R4X · Export payloadu není vytvoření nového kanonického Package
+
+B/C shodná [WorldPackageService](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/world_package_service.py#L49-L69), blob 1c48ab9d8b8715360b0a9d8f54fa3d3328f18fd4; [GET /world/package/export](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/api/routers/world_package.py#L15-L33) je globální legacy countries + manual overrides, package_version jako schema, exported_at; bez package_id, source_version, vztahu na Run/Branch a provenance. [Dependency](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/api/deps.py#L410-L414) je globální. [Templates exporter](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/api/routers/tournament_templates.py#L50-L64) vrátí templates list, ne Source Category Package. [CanonicalPackageDocument](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/run_packages.py#L82-L122) explicitní payload a Setup children je serializovatelný, generický preview/confirm jej importuje, ale [Run archive API](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/api/routers/admin_run_archives.py#L21-L46) vybere Run/Branch, nikoli vybrané entity a nové source ID. Kontrola všech export routerů obou pinů našla archive, templates, legacy World/countries/manual overrides a Test Lab, žádný samostatný export libovolných Run-local entit jako nový CanonicalPackageDocument. Nativní export checkpointu §24 také není nová Package identity. Proto World/Category/Setup samostatný export nebo přenos verze P pro dílčí legacy/model mechanismus, ale MA-04-0309–0322 specifické Run → nový Package se scope, novou identitou a původním Run ID jen v provenance N. Není zjištěný silent destructive export incident; schopnost zatím chybí, stávající Run archive důkazy nezpochybňujeme.
+
+### R4V · Source version lifecycle oddělený od Run snapshots
+
+[Registry](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/world_package_registry_service.py#L34-L76) list/get pouze současný adresář jednoho world_id, ne immutable version history. [World API](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/api/routers/world_packages.py) nabízí clone, aktualizaci zemí a geografii, validaci; delete country není archived Package delete; metadata archivable/deletable nejsou operace. Oba piny bez product source version registry/restore/archive/compare routes, CAT globální seznam World a dílčí derived sources. F3 ukázal edit in-place, nikoli uložení nové historie. R4V: N pro vytvoření nové Setup verze, historické version browse/import, obnovu do nového version, archival lifecycle a modrý update info. P pro výchozí aktuální zdroj (jeden visible current, nikoli version choice), explicitní import divergent JSON pod novým package_id je možná dílčí schopnost generic modelu, chybí dedicated bezpečný návrh nového názvu/bodu divergence UX. Žádný nový test; neprovádět archivaci či delete.
+
+### Doporučení (není nové rozhodnutí)
+Upgrade sportovní šablony potřebuje skutečný stabilní Category/Tour/Competition System graph s explicitní sezonní identitou, ne přepsání existujících event IDs na odvozené názvy. Priorita: co nejmenší end-to-end vertikální slice pro opakovanou šablonu a přesnou approval binding D02 na společném engine. Reuse skutečných Round/Entry/Ranking policy adapters. Export / source versions navrhnout společně, ne zvyšovat scope prvního běhu o nepotřebný kosmetický editor. Ponechat scope-safe partial import, starší immutable snapshot a fail-closed refs.

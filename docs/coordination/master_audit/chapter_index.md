@@ -14,7 +14,7 @@
 | [01 · Hlavní vize a rozsah produktu](chapter_01.md) | 261–325 | 5 | 93 | 88 | 10/88 (11,4 %) | 20/88 (22,7 %) | 1/88 (1,1 %) | 1/88 (1,1 %) |
 | [02 · Viewer a Admin mód](chapter_02.md) | 326–411 | 6 | 218 | 195 | 122/195 (62,6 %) | 126/195 (64,6 %) | 10/195 (5,1 %) | 9/195 (4,6 %) |
 | [03 · Run model](chapter_03.md) | 412–630 | 12 | 480 | 464 | 339/464 (73,1 %) | 339/464 (73,1 %) | 166/464 (35,8 %) | 129/464 (27,8 %) |
-| [04 · Packages a jejich skládání (částečně)](chapter_04.md) | 631–888 | 13 | 368* | ? | 240* | 240* | — | — |
+| [04 · Packages a jejich skládání (částečně)](chapter_04.md) | 631–888 | 13 | 368* | ? | 321* | 321* | — | — |
 | [05 · Země, populace a generování talentu (částečně)](chapter_05.md) | 889–1024 | 6 | 150* | ? | 116* | 116* | — | — |
 | [06 · Čas, sezony a aktuální bod historie (částečně)](chapter_06.md) | 1025–1257 | 13 | 266* | ? | 200* | 201* | 20* | 20* |
 | [07 · Branch a checkpoint model](chapter_07.md) | 1258–1430 | 11 | 349 | 317 | 90/317 (28,4 %) | 95/317 (30,0 %) | 17/317 (5,4 %) | 13/317 (4,1 %) |
@@ -24,7 +24,7 @@
 | [11 · Schopnosti, potenciál, vývoj a hráčská AI](chapter_11.md) | 1841–2135 | 7 | 919 | 784 | 623/784 (79,5 %) | 623/784 (79,5 %) | 64/784 (8,2 %) | 64/784 (8,2 %) |
 | [12 · Věk, stárnutí a retirement (částečně)](chapter_12.md) | 2136–2193 | 6 | 45* | ? | 34* | 34* | — | — |
 | [13 · Turnaje, identity a kalendář (částečně)](chapter_13.md) | 2194–2552 | 15 | 251* | ? | 125* | 144* | — | — |
-| [14 · Turnajové kategorie a sezonní pravidla (částečně)](chapter_14.md) | 2553–2656 | 8 | 77* | ? | 29* | 29* | — | — |
+| [14 · Turnajové kategorie a sezonní pravidla (částečně)](chapter_14.md) | 2553–2656 | 8 | 77* | ? | 47* | 47* | — | — |
 | [15 · Přihlášky, kvalifikace a losy (částečně)](chapter_15.md) | 2657–3134 | 20 | 336* | ? | 241* | 261* | — | — |
 | [16 · Formát a výsledek zápasu (částečně)](chapter_16.md) | 3135–3279 | 10 | 130* | ? | 115* | 115* | — | — |
 | [17 · Simulační model a rozsahy simulace (částečně)](chapter_17.md) | 3280–3631 | 16 | 315* | ? | 219* | 219* | — | — | — |
@@ -687,3 +687,5 @@ Doplňují frontu pro další čtení. Nezvyšují počet nadpisů M. Úprava te
 V #2188 chybí proti M §36.9. Opuštění platného rozhodnutí z toho nevyplývá.
 
 §4 residual 17:05 CET: 13 neadresovaných lokátorů jsou vysvětlené alias/hlavičky; 24 U přehodnoceno na obou pinech, nyní 240/240 assessed z 344 effective; atomizace a překryvy stále otevřené.
+
+§4 další residual: R4H/X/V 81 U assessed B/C, nyní 321/344 (v neúplném vzorku). §14 sdílený evidence reuse 18 U, 47/70 assessed.

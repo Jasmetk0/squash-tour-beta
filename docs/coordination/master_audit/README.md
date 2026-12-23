@@ -80,6 +80,8 @@
 
 **§4 residual:** 13 předtím neadresovaných řádků v M vysvětleno bez duplikace ID. 24 dřívější U v ATP/Player Package staticky posouzeno na obou pinech. §4 368 ID/344 E/240 B a C assessed, 104 U each; [§4](chapter_04.md). Novější D02 template + konkrétní seznam edic nahrazuje starší per-edition checklist; skutečný GS source/preset v B/C chybí, #2258 source-only evidence odděleně.
 
+**§4 další residual:** 81 dříve U posouzeno na obou pinech, nyní 321/344 assessed, 23 U each. §14 sdílením stejného důkazu 18 dříve U (nyní 47/70 assessed). Category/Tour graph je jen derived name/category/level view, standalone Run→canonical Package export a source version lifecycle chybí; viz R4H/X/V.
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

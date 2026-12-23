@@ -56,6 +56,7 @@ import hashlib
 import heapq
 import json
 import os
+import sqlite3
 import time
 from threading import RLock
 from typing import NamedTuple
@@ -65,6 +66,7 @@ from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27
+from beta_engine.experiment_gen2.compact_history import configured_history
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
@@ -89,7 +91,6 @@ from beta_engine.experiment_gen2.ledger import (
 )
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc, with_paused_cyclic_gc
 from beta_engine.experiment_gen2.prepared_application import share_application
-from beta_engine.experiment_gen2.shared_field_sets import configured_field_sets
 from beta_engine.experiment_gen2.runtime_l2 import (
     TOUR_SEQS,
     TOUR_SUMMARY,
@@ -358,7 +359,7 @@ class L5Runtime(L2Runtime):
     _terminal_digest_memo = None
     _week_text = None
     _entry_evidence = None  # see entry_evidence.py
-    _field_sets = None  # see shared_field_sets.py
+    _field_sets = None  # see compact_history.py and shared_field_sets.py
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
@@ -421,7 +422,7 @@ class L5Runtime(L2Runtime):
 
     def _ready_field_sets(self):
         """Resolve the switch and prove the shared sets before anything is journaled."""
-        self._field_sets = configured_field_sets(self._field_sets)
+        self._field_sets = configured_history(self._field_sets)
         if self._field_sets is not None:
             self._field_sets.require_unchanged()
         return self._field_sets
@@ -448,6 +449,11 @@ class L5Runtime(L2Runtime):
 
     def _load_head(self, *, semantic, head=None):
         self._discard_retained_terminal_projections()
+        self._half_adopted = False  # Everything below is decoded again from the store.
+        with self._adopting(durable=True):
+            self._load_saved_head(semantic=semantic, head=head)
+
+    def _load_saved_head(self, *, semantic, head):
         store = self.store
         rid, root = head if head is not None else store.branch_head(self.run_id, self.pointer_id)
         header = store.read_header(self.run_id, rid, root)
@@ -1212,6 +1218,7 @@ class L5Runtime(L2Runtime):
 
     # ================================================================ commands
     def _check_head(self):
+        self._require_adopted()
         if self._replay:
             return
         self.store.assert_same_file()
@@ -1450,6 +1457,7 @@ class L5Runtime(L2Runtime):
             raise G2ConflictError(BLOCKER)
 
     def _reject_unverified_draft_writes(self):
+        self._require_adopted()
         if self.native_fax_reference is not None and not self.native_fax_reference.publication_enabled:
             self._require_executable_reference()
         if getattr(self, "recovery", None):
@@ -1462,6 +1470,7 @@ class L5Runtime(L2Runtime):
                 raise G2ConflictError(REQUIRES_REVIEW)
 
     def preview(self, command):
+        self._require_adopted()
         if command.action in {"next-slot", "next-match"}:
             with inspection_inputs(match_guard_budget=0):
                 return super().preview(command)
@@ -1903,9 +1912,17 @@ class L5Runtime(L2Runtime):
                     raise G2ConflictError("Another Working Draft is open on this Branch; Save or recover it first") from exc
                 raise
             _fault("draft_before_commit")
+            self._durable = True
             db.execute("COMMIT")
         except BaseException:
-            db.execute("ROLLBACK")
+            if db.in_transaction:
+                db.execute("ROLLBACK")
+                self._durable = False
+            else:
+                # SQLite undid a failed COMMIT itself, or the COMMIT did succeed. The row tells.
+                with contextlib.suppress(sqlite3.Error):
+                    self._durable = db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? AND link=?",
+                                               (self.pointer_id, link)).fetchone() is not None
             raise
         self.draft_link = link
 
@@ -2026,7 +2043,8 @@ class L5Runtime(L2Runtime):
                 self.summary["_index"] = index_rows
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
-        self._after_save(revision_id, root, header, components)
+        with self._adopting(durable=True):
+            self._after_save(revision_id, root, header, components)
         if WRITE_GATE:
             # Written by THIS process on an audited (or own) base: trusted for later opens in
             # this process only. Process memory, not the store file, so a file writer cannot

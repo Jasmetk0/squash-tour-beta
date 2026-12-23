@@ -172,7 +172,9 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_an
     from beta_engine.experiment_gen2 import k27
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
+    # A long career has tens of thousands of revisions: keep their identities only.
     chain = [(rid, root) for rid, root, _ in reversed(bound)]
+    del bound
     start, reason = read_anchor(store, run_id, branch_id, chain) if from_anchor else (None, "not-used")
     chain = chain[start or 0:]
     base = store.read_header(run_id, *chain[0])
@@ -187,13 +189,14 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_an
     rt._replay = True
     rt._load_head(semantic=False, head=chain[0])
     steps = 0
-    seen = {rid: store.read_header(run_id, rid, root) for rid, root in chain[:1]}
+    seen = dict(chain[:1])
     for count, (rid, root) in enumerate(chain[1:until], start=1):
         header = store.read_header(run_id, rid, root)
-        seen[rid] = header
+        seen[rid] = root
         if header.get("kind") == "branch_restore_saved_revision":
             # Restore copies an audited ancestor's window and summary: compare, then load it.
-            target = seen.get(header["change_summary"]["target_saved_revision_id"])
+            target_id = header["change_summary"]["target_saved_revision_id"]
+            target = store.read_header(run_id, target_id, seen[target_id]) if target_id in seen else None
             same = ("components", "summary", "tour_fingerprint", "checkpoint_fingerprint")
             if target is None or any(header[k] != target[k] for k in same) or header["steps"]:
                 raise G2IntegrityError(f"Restore {rid} does not reproduce an audited ancestor")

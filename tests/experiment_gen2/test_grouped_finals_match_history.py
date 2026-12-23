@@ -77,6 +77,26 @@ def test_window_archive_and_dirty_draft(archive):
     assert rt.match_detail.call_count == 2
 
 
+def test_replay_groups_only_with_its_switch(archive, monkeypatch):
+    rt, append = archive
+    append([(f"m{n}", "branch") for n in range(4)])
+    ids = ("m3", "m2")
+    rt._replay, individual = True, Mock(side_effect=rt.match_detail)
+    rt.match_detail = individual
+    monkeypatch.delenv(history_lookup.REPLAY_FLAG, raising=False)
+    former = history_lookup.grouped_matches(rt, ids, select_model)
+    assert individual.call_count == 2
+    monkeypatch.setenv(history_lookup.REPLAY_FLAG, "1")
+    assert history_lookup.grouped_matches(rt, ids, select_model) == former
+    assert individual.call_count == 2
+    monkeypatch.setenv(history_lookup.REPLAY_FLAG, "verify")
+    assert history_lookup.grouped_matches(rt, ids, select_model) == former
+    assert individual.call_count == 4
+    individual.side_effect = lambda mid: record("other")
+    with pytest.raises(G2IntegrityError, match="differs from the individual"):
+        history_lookup.grouped_matches(rt, ids, select_model)
+
+
 def test_corrupt_requested_body_and_missing_or_foreign_match(archive):
     rt, append = archive
     digest, = append([("good", "branch")])

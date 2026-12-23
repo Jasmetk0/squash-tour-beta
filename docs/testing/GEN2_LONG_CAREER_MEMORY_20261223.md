@@ -176,8 +176,12 @@ Revize jiným agentem (kód do `98dd1a4f`) nenašla změnu hodnoty ani oslabenou
 Prošlo 3 000 náhodných grafů na Pythonu 3.12, po 1 000 na 3.11 a pod ASan/UBSan a 500 míst
 s vynucenou chybou alokace. Opraveno v `8f2baeaa`: ztracený režim `verify` sdílených
 názvů polí, třídy přibývající s každým načtením a modely s vlastními `__slots__`.
-Společné čtení v Replay (`ebb0d921`) a omezení seznamů (`961edfa8`) vznikly až po ní
-a mají jen vlastní testy a měření.
+
+Druhá revize prošla zbytek změn (`98dd1a4f` až `d0feaf38`) a měla jen tři drobné nálezy.
+Opravené jsou dva: souběžný první popis stejné třídy ve dvou vláknech a měřicí nástroj,
+jehož potomek přežil ukončení rodiče. Třetí je vlastnost, se kterou je třeba počítat:
+se zapnutým `SQUASH_GEN2_REPLAY_READ_REUSE` skončí Replay chybou, když do stejného
+souboru mezitím zapíše někdo jiný. Dlouhý audit proto pouštějte nad kopií.
 
 Známé omezení: selže-li kompakce až po zápisu do žurnálu (například nedostatkem
 paměti), zůstane runtime napůl přijatý a je nutné kariéru znovu otevřít. Stejně se

@@ -14,6 +14,7 @@ import argparse
 import json
 import multiprocessing
 import os
+import signal
 import sqlite3
 import sys
 import time
@@ -92,6 +93,8 @@ def main():
     # A spawned process starts empty, so nothing of this one counts as Replay memory.
     child = multiprocessing.get_context("spawn").Process(target=replay, args=(args.career,))
     child.start()
+    # Without this, ending only the parent leaves a Replay without a limit.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit("Terminated"))
     peak = 0
     try:
         while child.is_alive():

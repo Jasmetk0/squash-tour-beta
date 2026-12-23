@@ -28,6 +28,7 @@ also compares the complete typed content of every event before and after.
 
 import hashlib
 import os
+import threading
 
 from pydantic import BaseModel
 
@@ -41,7 +42,9 @@ _SLOTS = tuple(BaseModel.__dict__[name] for name in (
 _WARM_INSTANCES = 40
 # One description per model class for the whole process. A runtime freezes its
 # objects out of cyclic collection, so new shapes per reload would never go away.
-_CLASSES = {}
+_CLASSES = {}  # filled by the extension, which borrows the shapes while it works
+_SHAPES = {}  # keeps the first description alive when two threads ask at once
+_SHAPES_LOCK = threading.Lock()
 
 
 def _describe(model):
@@ -52,6 +55,13 @@ def _describe(model):
     instance by the space left in that table and gives a little of it up with
     every instance, so the first ones only settle its size.
     """
+    with _SHAPES_LOCK:
+        if model not in _SHAPES:
+            _SHAPES[model] = _new_description(model)
+        return _SHAPES[model]
+
+
+def _new_description(model):
     shape = type("Shape", (), {})
     for _ in range(_WARM_INSTANCES):
         settled = shape()

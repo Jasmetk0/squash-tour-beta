@@ -72,6 +72,8 @@
 
 **§29–30:** 88 provisional a 69 OQ broad aliases propojeno, mimo denominator. Oddělené #2188 v91: 12 nových MA (10 účinných, 9 B/C posouzených), potvrzený základ Squash Level 1–10/default 5/předstartovní override/lock dosud nepřítomný v kontrolovaných produktových kontraktech. Nejedná se o nový release gate. [§29](chapter_29.md) · [§30](chapter_30.md).
 
+**§32–35 díl 1:** [§32](chapter_32.md) přesný odečet 6 143 unikátních MA (5 593 účinných), B 3 730/C 3 812 posouzených v celém **dosud zapsaném** vzorku, V 305/263. Nejde o kompletní Master denominator nebo PA readiness; historická 82 % specifikace není implementace. [§33](chapter_33.md)–[§34](chapter_34.md) governance/vize. [§35](chapter_35.md) 21 historických IMP aliasů a exact Git ancestry ověřena, report #689/690 source commity nedostupné na remote; staré měření není current PASS.
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

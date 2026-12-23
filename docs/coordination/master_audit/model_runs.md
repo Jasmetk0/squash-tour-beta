@@ -94,3 +94,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 16:20–16:25 CET (přibl., elapsed): §28 všech 411 očíslovaných bodů tematicky zrekonsiliováno s původními kapitolami, novějšími scope a hraničními ID; žádné nové MA ani nové testy. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
 
 - 16:31–16:36 CET (přibl., elapsed): §29 88 a §30 69 aliasů; #2188 exact separate draft, nové schválené Squash Level body 12 MA/10 effective, B/C source static SL, žádné runtime testy. Account Pro100 16:33 CET: Work/Codex weekly 57 %, credits 0; Dot-specific limit/cost nedostupné. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
+
+- 16:38–16:42 CET (přibl., elapsed): §32–34 reconciliation, přepočet všech 6 143 unikátních řádků, historické váhy 82.25/10.77/5.02/1.96; §35.1–27 21 IMP aliasů, Git ancestry/tree a source report JSON, původní source SHA #689/690 inaccessible. Bez runtime rerunu. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.

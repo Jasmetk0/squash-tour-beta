@@ -42,10 +42,10 @@
 | [29 · Prozatímní pracovní pravidla (88 aliasů)](chapter_29.md) | 5676–5770 | 1 | 0 | ? | — | — | — | — |
 | [30 · Hlavní otevřené a odložené otázky (69 OQ, #2188)](chapter_30.md) | 5771–5867 | 7 | 12* | ? | 9* | 9* | — | — |
 | [31 · Rozhodovací brána první pre-alpha verze (částečně)](chapter_31.md) | 5868–6434 | 62 | 19* | ? | 12* | 15* | — | — |
-| 32 · Procentuální audit stavu specifikace | 6435–6589 | 7 | 0 | ? | — | — | — | — |
-| 33 · Zásady pro další rozhodování | 6590–6610 | 1 | 0 | ? | — | — | — | — |
-| 34 · Definice produktu jednou větou | 6611–6616 | 1 | 0 | ? | — | — | — | — |
-| 35 · Ověřený stav implementace | 6617–7263 | 44 | 0 | ? | — | — | — | — |
+| [32 · Procentuální audit stavu specifikace (reconciliation)](chapter_32.md) | 6435–6589 | 7 | 0 | ? | — | — | — | — |
+| [33 · Zásady pro další rozhodování (reconciliation)](chapter_33.md) | 6590–6610 | 1 | 0 | ? | — | — | — | — |
+| [34 · Definice produktu jednou větou (reconciliation)](chapter_34.md) | 6611–6616 | 1 | 0 | ? | — | — | — | — |
+| [35 · Ověřený stav implementace (21 IMP aliasů, díl 1)](chapter_35.md) | 6617–7263 | 44 | 0 | ? | — | — | — | — |
 | 36 · AI-Assisted Development / Development Operating Model | 7264–7324 | 10 | 0 | ? | — | — | — | — |
 
 \* §4: 368 ID, 344 účinných, 216/216 B/C posouzených v rozpracovaném vzorku. Součty osmi kompletně inventarizovaných kapitol neměníme. Další volné ID MA-04-0369.

@@ -54,6 +54,8 @@
 
 **§27 druhý výřez §27.21–25:** +134 ID, celkem 224 (216 účinných), 180/180 B/C posouzeno. T27-1 skutečný TS helper validuje W53 pro neparametrizovaný period, fixed W61/2000/50; Native summary neobsahuje vítěze/ranking/followed, Match detail nepodává pre-match/termination reason. [§27](chapter_27.md).
 
+**§27 třetí výřez §27.1–16:** +64 ID, celkem 288 (272 účinných), 233/233 B/C posouzeno. Bilingual PA kontrolní mezery, branch quick panel a sidebar; všech 25 pododdílů první průchod, residual audit stále otevřen. [§27](chapter_27.md).
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

@@ -304,3 +304,100 @@ Node v24.24.0, B and C both identical blobs for `runCountryRecordPeriods.ts` (SH
 | MA-27-0224 | 5253 | Significance thresholds, criteria, filters/layout | UNDECIDED | UNDECIDED | M | Ø |
 
 **Součet druhého výřezu:** +134 ID, 129 účinných, 105 B / 105 C posouzených. Celkem §27: 224 ID (216 účinných), 180 B / 180 C posouzených, 0 nových IMPLEMENTED & VERIFIED (T27-1 odchylka). Další MA-27-0225.
+
+
+## Třetí výřez §27.1–16 (M4882–5078, včetně úvodu)
+
+Reconciliation: no new ID for M4895/5013/5041 (MA-03-0302–0307, MA-02-0150–0154), M4945 (MA-23-0001/0002,0017/0018), M4947 (Notification Center §25), M4949–51 (MA-03-0324–0332,0357–58, §2), M4961–67 (MA-03-0311–0315/0334–0357 a §27.18), M4999–5009 (MA-23-0059–0068, §2/0160–0197), M5023–28 (MA-23-0066–0068), M5032–37 (§2, §8 navigation protection), M5043 (MA-27-0016), M5045–47 (MA-27-0019–0023 a §17.3), M5064 (§5 a MA-27-0066–0071), M5075 (MA-27-0008/0009). Starší Viewer/Mode-choice návrhy jsou odloženy či nahrazeny; UI wishlist není první PA acceptance.
+
+### Důkazy
+
+- **LANG** · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/i18n/LanguageContext.tsx) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/i18n/LanguageContext.tsx). Language cs/en, fallback cs, localStorage squash-engine language preference; t(key) falls back to original key, no universal translation enforcement. Typ používá dvě hodnoty.
+- **HEAD** · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/components/AppShellHeader.tsx) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/AppShellHeader.tsx). Admin header Run→Branch→Time only Run; logo /admin, Pre-alpha text, task center and opt-in monitor, Language selector Admin only. Viewer header uses compact Run and ModeSwitcher; no language picker rendered there. No global Notification Center bell. C native separate Frame §27/N.
+- **LOC** · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/components/AdminBranchSelector.tsx) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/AdminBranchSelector.tsx). Shodný B/C: native select context.branches.map, no max-five/recent/favorites; current and Viewer Branch indicated. Static all branches selector not approved quick panel. Hardcoded Loading/Unavailable and Branch status, no useLanguage.
+- **TIME** · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/components/AdminTimeControl.tsx) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/AdminTimeControl.tsx). Saved checkpoint locator and explicit time select, hardcoded English states. §2 prior history check; does not itself mutate.
+- **ERR** · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/utils/apiErrors.ts) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/utils/apiErrors.ts). Shodný B/C: formatApiError returns server detail string/message/code or raw error.message with no language parameter. This is a safe original diagnostic but not proof fully localized user-facing validation.
+- **SIM2** · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/pages/RunSimulationPage.tsx) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/RunSimulationPage.tsx). Literal English title/subtitle/current context/loading/error and action strings, no useLanguage; newer AuthoritativeSimulationPanel inside can be localized separately.
+- **LAB** · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/pages/admin/TestLabHomePage.tsx) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/admin/TestLabHomePage.tsx). Bilingual hub and no open Run required. MatchTestLabPage/PlayerTestLabPage/TournamentTestLabPage each use language choices and translated major actions; their full validation catalogs not verified.
+- **NAV** · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/components/AdminNavigation.tsx) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/AdminNavigation.tsx). Contextual nav and bottom, collapse/pin stored, click toggle. L44 initial openCategory null expands active OR Tour OR History & Branches, so not at most one. No hover category handler, only click.
+- **NAV2** · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/navigation/adminNavigation.ts) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/navigation/adminNavigation.ts). Stock exact seven Run items and Run Management bottom, global four Home/Runs/Packages/Lab. World Overview, Generation, country strength; Rankings snapshots/Race; separate future Analytics models not implemented merely by category.
+- **CSS** · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/styles.css) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/styles.css). Admin dark shell; L2135–51 overlay hover collapsed unpinned with negative margin + z-index; L2255 grid track fixed 65px and main anchored. Collapsed icons use letter markers. No browser assertion of visual quality/keyboard coverage.
+- **SET** · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/pages/admin/AdminSettingsPage.tsx) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/admin/AdminSettingsPage.tsx). Clearly says no settings editor implemented Phase 1; search for reporting_currency in web/src no implementation. Finance reporting separate §19.
+- **CLOCK** · [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/pages/RunHomeProgress.tsx) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/RunHomeProgress.tsx). runHomeClock validates saved clock, malformed explicit fails closed, absent metadata legacy default; correct label for start offset 1 and arbitrary W, one segment per season/week up to 200 then progress (a bounded fallback). Useful positive contrast to T27-1.
+- **OLD**: §2 W1–W4 and §3 U/S/J (stock browser/API verified), §8 Save/Draft, §19 finance, §23 navbar/visibility and §25; no new tests or rerun. M = Master.
+
+
+### Findings and proposals
+
+- **FIND-27-007 · P1 (PA bilingual validation)**: LanguageProvider persists cs/en and Test Labs have real localization support, but common Admin Branch/Time selector and Simulation wrapper show literal English loading/error/context strings in Czech; generic formatApiError returns untranslated service message. C dedicated native page has language select but is not evidence that every workflow is bilingual. M4903 and M6183 require actual Czech and English Admin/Lab/validation. Static evidence, not proof every server message is English. **PROPOSAL-27-007:** preserve original diagnostic token/detail but localize stable error_code/action guidance; target a compact Czech/English test for blocked entry/draw/Save/Restore/restart first. Don't translate user-owned names. Avoid mass snapshot cosmetics.
+- **FIND-27-008 · P2**: Branch selector not five-item quick panel; multiple default-expanded categories violate M4977, pin and hover overlay partly present. User can still change branch through actual selector. This is navigational quality, not sport blocker. **PROPOSAL-27-008:** retain explicit guarded selector and rank quick choices per Run only; separate favorites/recency preferences from sport facts. Prioritize after FAX/ATP and verified data.
+- **Positive evidence CLOCK**: unlike Country period T27-1, common HomeProgress already reads actual persisted clock and correctly labels one-year season, refuses malformed explicit clock. Reuse shared validated calendar type/labels rather than proliferating 61/50/2000 assumptions. For >200 segments it uses explicit bounded progress fallback, not one segment per unit; no need to change design until product requirement confirmed.
+
+| ID | M | Pravidlo | B | C | Důkaz | PR |
+|---|---|---|---|---|---|---|
+| MA-27-0225 | 4884–4893 | Prozatímní vizuální preference, čitelnost, hierarchie, desktop, žádné zbytečné efekty | NOT YET AUDITED | NOT YET AUDITED | CSS; subjective browser polish outside priority | Ø |
+| MA-27-0226 | 4899 | Pouze UI locale cs/en | IMPLEMENTED | IMPLEMENTED | LANG | Ø |
+| MA-27-0227 | 4899 | Jeden globální selector společný Viewer/Admin | PARTIAL | PARTIAL | LANG HEAD N | Ø |
+| MA-27-0228 | 4901 | Systémové a uživatelské UI prvky přeloženy | PARTIAL | PARTIAL | LANG LOC TIME SIM2 | Ø |
+| MA-27-0229 | 4901 | Vlastní jména hráčů, turnajů, branchí, poznámek bez automatického překladu | PARTIAL | PARTIAL | LOC; §23/25 | Ø |
+| MA-27-0230 | 4903 | Zapamatovat globální volbu jazyka | IMPLEMENTED | IMPLEMENTED | LANG | Ø |
+| MA-27-0231 | 4903 | Čeština i angličtina základního Adminu | PARTIAL | PARTIAL | SIM2 LOC TIME N | Ø |
+| MA-27-0232 | 4903 | Čeština i angličtina globálního Test Labu | PARTIAL | PARTIAL | LAB, Lab pages | Ø |
+| MA-27-0233 | 4903 | Čeština i angličtina potvrzovacích dialogů, validací a chyb | PARTIAL | PARTIAL | ERR SIM2 | Ø |
+| MA-27-0234 | 4905 | Country lokalizovaný název pod stejným stable code a fallback | PARTIAL | PARTIAL | §5 W | Ø |
+| MA-27-0235 | 4909 | Metrické výška cm/hmotnost kg bez imperial switch | PARTIAL | PARTIAL | §9/11 | Ø |
+| MA-27-0236 | 4911 | Globální user reporting currency display setting | NOT IMPLEMENTED | NOT IMPLEMENTED | SET; §19 scope | Ø |
+| MA-27-0237 | 4915 | Admin jeden tmavý motiv bez Light/Dark/System přepínače | IMPLEMENTED | PARTIAL | CSS SET N | Ø |
+| MA-27-0238 | 4915 | Přesná paleta a budoucí Viewer web identity | UNDECIDED | UNDECIDED | M | Ø |
+| MA-27-0239 | 4917 | Aktivní mode jasně viditelný text a akcent | PARTIAL | PARTIAL | HEAD CSS N | Ø |
+| MA-27-0240 | 4919 | Warning/Error/Note/Sim status nejen barvou | PARTIAL | PARTIAL | SIM2 MON HOME; §25 | Ø |
+| MA-27-0241 | 4921 | Automatické stavy stejná sémantika i/warning/blocking napříč Admin | PARTIAL | PARTIAL | §25; HOME | Ø |
+| MA-27-0242 | 4925 | Desktop, nikoli povinný mobil/responsive | PARTIAL | PARTIAL | CSS | Ø |
+| MA-27-0243 | 4927 | PA lokální Windows desktop supported | PARTIAL | PARTIAL | §1; report cross-platform §17/24 | Ø |
+| MA-27-0244 | 4927 | Přesný accessibility/keyboard kontrakt PAQ-126 | UNDECIDED | UNDECIDED | M | Ø |
+| MA-27-0245 | 4931 | Checkbox multi-select ve vhodných Admin seznamech | PARTIAL | PARTIAL | G1 W AP | Ø |
+| MA-27-0246 | 4933 | Bulk akce pouze validní pro všechny aktuální selection | PARTIAL | PARTIAL | G1; §9/25 | Ø |
+| MA-27-0247 | 4933 | Bulk preview/validace/confirm před zápisem | PARTIAL | PARTIAL | AP G1; §9/25 | Ø |
+| MA-27-0248 | 4935 | Celá bulk akce jeden společný Undo až do Save | PARTIAL | PARTIAL | G1; §8/9 | Ø |
+| MA-27-0249 | 4941 | Viewer pořadí Run→time→mode | PARTIAL | PARTIAL | HEAD N; §23 | Ø |
+| MA-27-0250 | 4942 | PA Admin header Run→Branch→time bez mode volby | IMPLEMENTED | PARTIAL | HEAD N | Ø |
+| MA-27-0251 | 4943 | Pozdější Admin mode switch za Run→Branch→time | PARTIAL | PARTIAL | HEAD; §2 | Ø |
+| MA-27-0252 | 4955 | Branch quick panel max pět včetně active | INCORRECT | INCORRECT | LOC | Ø |
+| MA-27-0253 | 4955 | Aktuální branch jednoznačně označena | IMPLEMENTED | PARTIAL | LOC N | Ø |
+| MA-27-0254 | 4955 | Přednost favorite branches, doplnění recent | NOT IMPLEMENTED | NOT IMPLEMENTED | LOC | Ø |
+| MA-27-0255 | 4957 | Quick panel rozlišuje Viewer Branch | IMPLEMENTED | PARTIAL | LOC N | Ø |
+| MA-27-0256 | 4957 | Quick panel All branches link na úplnou správu | NOT IMPLEMENTED | NOT IMPLEMENTED | LOC (samostatný sidebar není panel) | Ø |
+| MA-27-0257 | 4957 | Stavy sim/draft/validity v panelu volitelně | UNDECIDED | UNDECIDED | M | Ø |
+| MA-27-0258 | 4957 | Přesný vzhled a priorita více než 5 favorites | UNDECIDED | UNDECIDED | M | Ø |
+| MA-27-0259 | 4965–4967 | Pracovní údaje řádku, lifecycle/size/ordering/filter layout | UNDECIDED | UNDECIDED | M | Ø |
+| MA-27-0260 | 4971 | Skrývací levý sidebar s názvy/ikonami při rozbalení a úzký pruh při sbalení | IMPLEMENTED | PARTIAL | NAV CSS N | Ø |
+| MA-27-0261 | 4971 | V malém okně temporary overlay | PARTIAL | PARTIAL | CSS | Ø |
+| MA-27-0262 | 4973 | Kontextový rozdílný global/Run sidebar, logo return | IMPLEMENTED | PARTIAL | HEAD NAV NAV2 N | Ø |
+| MA-27-0263 | 4975 | Hover úzkého pruhu do overlay, neposune obsah | IMPLEMENTED | PARTIAL | CSS NAV N | Ø |
+| MA-27-0264 | 4975 | Po opuštění celé oblasti se znovu sbalí s ochranným zpožděním | PARTIAL | PARTIAL | CSS | Ø |
+| MA-27-0265 | 4977 | Hover kategorie otevře vertikální submenu a posune další | PARTIAL | PARTIAL | NAV CSS | Ø |
+| MA-27-0266 | 4977 | Přechod kurzoru do submenu ho nezavře | PARTIAL | PARTIAL | NAV CSS | Ø |
+| MA-27-0267 | 4977 | Nanejvýš jedna rozbalená kategorie | INCORRECT | INCORRECT | NAV L44 | Ø |
+| MA-27-0268 | 4977 | Active category a page jednoznačné zvýraznění při reopen | PARTIAL | PARTIAL | NAV | Ø |
+| MA-27-0269 | 4979 | Sidebar pin persistent per device | IMPLEMENTED | PARTIAL | NAV N | Ø |
+| MA-27-0270 | 4979 | Dočasné rozbalení otevře current category | PARTIAL | PARTIAL | NAV | Ø |
+| MA-27-0271 | 4981–4991 | Sedm Run kategorií v určeném pořadí, Run Management odděleně dole | IMPLEMENTED | PARTIAL | NAV2 N | Ø |
+| MA-27-0272 | 4993 | Tour rules versus Rankings results, žádná obecná kategorie Results | IMPLEMENTED | PARTIAL | NAV2 N | Ø |
+| MA-27-0273 | 4995 | Přesné submenu/icons/forms/layout PAQ-119 | UNDECIDED | UNDECIDED | M | Ø |
+| MA-27-0274 | 5003 | Přesná globální lišta vs navbar rows a MSA tree | UNDECIDED | UNDECIDED | M | Ø |
+| MA-27-0275 | 5017 | Engine logo vždy vede na globální Home | IMPLEMENTED | PARTIAL | HEAD N | Ø |
+| MA-27-0276 | 5018 | Run ikona + name u loga, klik konkrétní Home | PARTIAL | PARTIAL | HEAD | Ø |
+| MA-27-0277 | 5019 | Global scope žádná Run ikona/name | IMPLEMENTED | PARTIAL | HEAD N | Ø |
+| MA-27-0278 | 5021 | Jednotná ikona, žádný nutný unique Run logo | IMPLEMENTED | IMPLEMENTED | HEAD | Ø |
+| MA-27-0279 | 5037 | Přechod global Packages neztratí draft | PARTIAL | PARTIAL | §8; HEAD | Ø |
+| MA-27-0280 | 5051 | Silný směr větší category overview skutečný souhrn a podstránkové bloky | PARTIAL | PARTIAL | NAV2 W | Ø |
+| MA-27-0281 | 5053–5059 | Pracovní World tree Population/Demography/Talent Preview | PARTIAL | PARTIAL | NAV2 W INT | Ø |
+| MA-27-0282 | 5060 | World Overview může fungovat bez mapy | IMPLEMENTED | PARTIAL | W N | Ø |
+| MA-27-0283 | 5062 | Budoucí Regions/Events/Names pages jen po vzniku funkcí | UNDECIDED | UNDECIDED | M | Ø |
+| MA-27-0284 | 5068 | Samostatná Run Admin Rankings & Analytics category | IMPLEMENTED | PARTIAL | NAV2 N | Ø |
+| MA-27-0285 | 5070 | Budoucí Rankings explanation a diagnostics submenu | PARTIAL | PARTIAL | NAV2; §18 | Ø |
+| MA-27-0286 | 5071 | Pracovní Ratings/Elo/alternative model version/scope | NOT YET AUDITED | NOT YET AUDITED | §18 | Ø |
+| MA-27-0287 | 5072 | Pracovní Odds a bookmaker-specific models | NOT YET AUDITED | NOT YET AUDITED | §22, mimo PA | Ø |
+| MA-27-0288 | 5073 | Pracovní Statistics/Reports filters/compare | PARTIAL | PARTIAL | §21 | Ø |
+
+**Součet třetího výřezu:** +64 ID, 56 účinných, 53 B / 53 C posouzených. Celkem §27: 288 ID (272 účinných), 233 B / 233 C posouzených. Pokryty všechny 1–25 pododdíly prvním sémantickým průchodem, stále ne úplná atomizace a U. Další MA-27-0289.

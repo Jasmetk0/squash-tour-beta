@@ -226,3 +226,7 @@ PR only zero-valued legacy protected_ranking_points field; raw TRS correct for s
 | MA-18-0148 | 3874 | Název/perioda/atributy/vzorec/UI budoucího webu otevřené | UNDECIDED | UNDECIDED | M | Ø |
 
 Dílčí vzorek 148 ID, 134 účinných, 118 B / 118 C posouzených. M3674 navazuje na existující MA-15-0138–0141 a MA-16-0030; M3837/3841 viz M3640/3650, PR M3748/3750/3798/3833 navazují na earlier PR case/eligibility položky. Další volné ID MA-18-0149. Zbývají kombinované detaily/end-to-end U; pokračovat §19/20/21 a další neprověřené kapitoly.
+
+### Doplnění pozitivní kontroly T18-3 (23.12.)
+
+Přesný B/C identický blob `672fd9145a61fb7c7afbecfbeb013b6b7030b53d` [tests/infrastructure/test_season_closing_fork_proof.py, L37–143](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/tests/infrastructure/test_season_closing_fork_proof.py#L37-L143) obsahuje Week60/61 výsledky, active zero effective W61 duration2, next-season boundary a fork source/zero identity. Jde o statickou kontrolu generického fixed W61 closing resolver, **ne nový běh ani native runtime pass**. Vhodný vstup po opravě pro úzký native active/expired-zero Save/reopen/Replay. Dřívější negativní T18-3 100 vs 0 zůstává. Native musí používat W reálného Run kalendáře, nikoli pevně 61.

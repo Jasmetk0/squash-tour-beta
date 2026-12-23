@@ -1,6 +1,6 @@
 # Rejstřík Masteru v90
 
-[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [§6 (rozpracováno)](chapter_06.md) · [§13 (rozpracováno)](chapter_13.md) · [§14 (rozpracováno)](chapter_14.md) · [§15 (rozpracováno)](chapter_15.md) · [§16 (rozpracováno)](chapter_16.md) · [§17 (rozpracováno)](chapter_17.md) · [§18 (rozpracováno)](chapter_18.md) · [§19](chapter_19.md) · [§20](chapter_20.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
+[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [§6 (rozpracováno)](chapter_06.md) · [§13 (rozpracováno)](chapter_13.md) · [§14 (rozpracováno)](chapter_14.md) · [§15 (rozpracováno)](chapter_15.md) · [§16 (rozpracováno)](chapter_16.md) · [§17 (rozpracováno)](chapter_17.md) · [§18 (rozpracováno)](chapter_18.md) · [§19](chapter_19.md) · [§20](chapter_20.md) · [§21 (rozpracováno)](chapter_21.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
 
 [M · celý Master](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md) má 7 324 řádků. Zachyceno 411/411 nadpisů (100 %), z toho pět v úvodu, 36 názvů kapitol a 370 podřízených nadpisů. Rozpad podle Markdownu je 37 H1, 318 H2 a 56 H3. Formální číslování ponecháváme i tam, kde se liší od úrovně značky. Obsah mezi dvěma nadpisy patří předchozímu, včetně tabulek, poznámek a výjimek. Konec bloku je řádek před dalším nadpisem stejné nebo vyšší úrovně. U §31 byla zachycena označení PAQ-001 až PAQ-157, v §35 IMP-001 až IMP-021. Tyto odkazy nejsou samostatným počtem požadavků. Přehled zachovává i nečíslované oddíly.
 
@@ -31,7 +31,7 @@
 | [18 · Rankingy (částečně)](chapter_18.md) | 3632–3877 | 13 | 148* | ? | 118* | 118* | — | — |
 | [19 · Prize money a finance (částečně)](chapter_19.md) | 3878–3952 | 3 | 61* | ? | 54* | 54* | — | — |
 | [20 · Disciplína a doping (částečně)](chapter_20.md) | 3953–3982 | 3 | 20* | ? | 13* | 13* | — | — |
-| 21 · Statistiky, H2H, historie a ocenění | 3983–4073 | 8 | 0 | ? | — | — | — | — |
+| [21 · Statistiky, H2H, historie a ocenění (částečně)](chapter_21.md) | 3983–4073 | 8 | 73* | ? | 44* | 44* | — | — |
 | 22 · Predikce | 4074–4327 | 17 | 0 | ? | — | — | — | — |
 | 23 · Viewer navigace a stránky | 4328–4492 | 10 | 0 | ? | — | — | — | — |
 | 24 · Export, import a přenositelnost | 4493–4579 | 4 | 0 | ? | — | — | — | — |
@@ -65,6 +65,8 @@
 \* §19: 61 ID, 55 účinných, 54 B / 54 C posouzených. Další volné ID MA-19-0062.
 
 \* §20: 20 ID, 15 účinných, 13 B / 13 C posouzených. Další volné ID MA-20-0021.
+
+\* §21: 73 ID, 65 účinných, 44 B / 44 C posouzených. Další volné ID MA-21-0074.
 
 ## První kapitola
 

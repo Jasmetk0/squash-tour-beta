@@ -15,7 +15,7 @@
 - §10: 8 cílených testů B a 11 C prošlo. Rozlišení jmenovců v popiscích není dostatečné, některé neúplné profily prošly validací a historická Sporting Representation není doložena. C v samostatné exhibici přijalo neexistující Country kód. Viz [§10](chapter_10.md), bez závěru o chování při přestupu.
 - §3: 54 cílených případů B a 61 C prošlo. Odchylky jsou označování explicitní konfigurace, rychlý přepínač Runů a chybějící samostatná produktová kopie/archivace. Viz [§3](chapter_03.md). Následná dávka začala §4.
 - §11: obě revize uchovávají 57 nezávislých atributů, ale kontrolovaný převod dvou rozdílných dovedností do zápasu dal shodný vstup. Kalendářní růst na potenciálu stojí, fyzické rezervy se nepřenášejí plně; odděleno od budoucí sportovní kalibrace. Viz [§11](chapter_11.md). Nedoložené pytest pokusy se nezapočítaly.
-- Počet požadavků celého produktu je dosud neznámý. Zůstává 28 kapitol bez atomární inventury, preambule, a v osmi zpracovaných kapitolách 1 029 účinných položek bez auditu B a 999 bez auditu C. Práce navázala přesně z indexu; §4, §6 a §13–20 jsou rozpracovány a v součtech uzavřených kapitol zatím nejsou zahrnuty. Pokrytí osnovy, provedený audit, shoda s požadavkem a ověřené chování jsou čtyři různé údaje.
+- Počet požadavků celého produktu je dosud neznámý. Zůstává 28 kapitol bez atomární inventury, preambule, a v osmi zpracovaných kapitolách 1 029 účinných položek bez auditu B a 999 bez auditu C. Práce navázala přesně z indexu; §4, §6 a §13–21 jsou rozpracovány a v součtech uzavřených kapitol zatím nejsou zahrnuty. Pokrytí osnovy, provedený audit, shoda s požadavkem a ověřené chování jsou čtyři různé údaje.
 
 - **§4 rozpracováno:** 368 ID (344 účinných), 216/216 posouzených na B/C. Není kompletní jmenovatel §4. Nová cílená sonda na obou pinech prokázala mezeru preview při částečném výběru závislosti; Save/reopen reference zachoval. Dále statická mezera Player Package, source verzování World a nativní kompozice. Viz [§4](chapter_04.md) a [stručný přehled pre-alphy](prealpha_playability.md).
 
@@ -33,6 +33,8 @@
 - **§18 rozpracováno:** 148 ID (134 účinných), 118 B / 118 C posouzených. T18-1 Q geometry a obrácené Qualified points, T18-2 late placement conditional unlock, T18-3 native season closing ignoruje aktivní Disciplinary Zero. PR Case/entry authority chybí. [§18](chapter_18.md).
 
 - **§19 rozpracováno:** 61 ID (55 účinných), 54 B / 54 C posouzených. T19-1 Financial Level je explicitně neimplementovaný placeholder (potvrzeno); T19-2 generic payout incomplete physical BYE geometry, prize/FX mimo PA gate. **§20:** 20 ID (15 účinných), 13 B / 13 C posouzených. Detection/zero autorita dílčí, nativní automatická discipline policy a health exemptions neprokázány, doping mimo PA. [§19](chapter_19.md), [§20](chapter_20.md).
+
+- **§21 rozpracováno:** 73 ID (65 účinných), 44 B / 44 C posouzených. T21-1: nativní career/season reader nedokáže zpracovat canonical award schema, Q losers count a unranked evidence; H2H selected report počítá W/O jako published outcome, ne skutečné H2H. [§21](chapter_21.md).
 
 ## Jak přidat kapitolu
 

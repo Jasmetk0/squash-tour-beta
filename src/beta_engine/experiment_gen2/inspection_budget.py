@@ -47,6 +47,35 @@ def _windows_free():
     return None
 
 
+def _windows_resident():
+    import ctypes
+
+    # PROCESS_MEMORY_COUNTERS on 64-bit Windows: two DWORDs, then eight SIZE_T.
+    # The third 64-bit word is the current WorkingSetSize.
+    if ctypes.sizeof(ctypes.c_void_p) != 8:
+        return None
+    buf = (ctypes.c_uint64 * 9)()
+    buf[0] = ctypes.sizeof(buf)
+    query = ctypes.WinDLL("kernel32").K32GetProcessMemoryInfo
+    query.argtypes = (ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32)
+    query.restype = ctypes.c_int
+    current_process = ctypes.c_void_p(-1)
+    return buf[2] if query(current_process, ctypes.byref(buf), ctypes.sizeof(buf)) else None
+
+
+def resident_mib():
+    """Memory this process holds now, or None where it is not cheaply known."""
+    try:
+        if sys.platform == "win32":
+            memory = _windows_resident()
+        else:
+            pages = int(Path("/proc/self/statm").read_text(encoding="ascii").split()[1])
+            memory = pages * os.sysconf("SC_PAGE_SIZE")
+    except (OSError, ValueError, IndexError, AttributeError):
+        return None
+    return memory // 1024**2 if memory else None
+
+
 def _available():
     if sys.platform == "win32":
         return _windows_free()

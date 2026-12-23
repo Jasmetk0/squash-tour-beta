@@ -14,6 +14,21 @@ from unittest.mock import patch
 import pytest
 
 
+def _fine_reader(runtime, reader):
+    """Read the projected closed history again in fine parts with real child processes."""
+    from beta_engine.experiment_gen2 import edition_inspection as history
+    from beta_engine.experiment_gen2 import inspection_workers as workers
+
+    store = runtime.store
+    parts = workers._fine_parts(workers._segments(runtime, reader.events), 3)
+    assert len(parts) >= 2
+    source = workers._Source(
+        store.path, runtime.run_id, runtime.branch_id, store.file_identity,
+        history._identities(runtime, reader.editions), runtime.native_qmain,
+    )
+    return lambda: workers.run_segments(source, parts, 3)
+
+
 def exercise(source, work):
     from tools import bench_fax_v03_full_season as bench
 
@@ -69,6 +84,8 @@ def exercise(source, work):
             assert len(verified) == len(set(verified)) == len(confirmed)
             assert reader.attach(runtime, view) == expected
             assert len(verified) == len(confirmed)
+        fine = _fine_reader(runtime, reader)
+        assert fine() == reader.rows
         latest = verified[-1]
         matches = expected["edition_evidence"][latest]["matches"]
         assert {m["match_id"] for m in matches} == set(last["played_match_ids"])
@@ -111,6 +128,8 @@ def exercise(source, work):
                 )
                 with pytest.raises(G2IntegrityError):
                     reader.attach(runtime, view)
+                with pytest.raises(G2IntegrityError):
+                    fine()
                 assert store.branch_head(run, branch) == owner
                 writer.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (raw, key))
                 assert reader.attach(runtime, view) == expected

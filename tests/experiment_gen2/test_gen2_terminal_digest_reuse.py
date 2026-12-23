@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import pytest
 from pydantic import BaseModel
 
+from beta_engine.domain import canonical_records
 from beta_engine.domain.canonical_records import (
     canonical_bytes,
     dumped_bytes,
@@ -176,7 +177,8 @@ def test_values_that_json_text_merges_still_miss(monkeypatch):
 
 
 @pytest.mark.parametrize("missing", ["writer", "model", "declined"])
-def test_without_the_direct_encoder_digests_are_the_same(missing, encoder):
+def test_without_the_direct_encoder_digests_are_the_same(missing, encoder, monkeypatch):
+    monkeypatch.setattr(canonical_records, "_process_writer", None)
     value = event(row(11), row(9))
     expected = (full(value), [full(r) for r in value.matches])
     if missing == "declined":

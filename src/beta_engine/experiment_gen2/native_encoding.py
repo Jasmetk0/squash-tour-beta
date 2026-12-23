@@ -89,6 +89,19 @@ def configured_writer(store):
     return LocalWriter(encoder, mode == "verify", store.serial_encoding_stats, _load_models())
 
 
+def process_writer(mode):
+    """The writer of ``canonical_records.current_writer`` outside an internal step."""
+    if mode not in {"on", "verify"}:
+        raise ValueError(f"Unknown compiled canonical mode: {mode}")
+    try:
+        encoder = _load()
+    except (ImportError, AttributeError, OSError) as error:
+        if mode == "verify":
+            raise RuntimeError("Requested verification requires the compiled canonical writer") from error
+        return None
+    return LocalWriter(encoder, mode == "verify", {}, _load_models())
+
+
 @contextmanager
 def _activate(writer):
     # Context copies retain the bound function. Invalidate the captured

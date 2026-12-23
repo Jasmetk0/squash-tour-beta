@@ -27,13 +27,14 @@ The same 136 tests in 8 files, one GitHub runner per row, one run each:
 
 | Processes | Job | Longest process | CPU seconds of all processes | Run |
 |---|---|---|---|---|
-| 1 | LANE1 | | | 51461224765 |
+| 1 | 19:25 | 1,129 s | 1,032 | 51461224765 |
 | 2 | 10:06 | 567 s | 1,020 | 51461229041 |
 | 3 | 8:46 | 495 s | 1,199 | 51461233348 |
 | 4 | 6:53 | 378 s | 1,234 | 51461237829 |
 
-The CPU time per test grows by roughly a fifth with three or four processes, so
-the gain is smaller than the number of processes. Peak memory was at most
+Three processes take 2.2 times less than one, four 2.8 times less. The CPU time
+of the same tests grows by roughly a fifth with three or four processes, so the
+gain is smaller than the number of processes. Peak memory was at most
 1,039 MiB per process in this sample. The default is three processes, because
 the largest files of the complete suite need more memory than this sample.
 

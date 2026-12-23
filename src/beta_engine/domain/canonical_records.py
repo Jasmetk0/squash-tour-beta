@@ -44,6 +44,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import os
 import typing
 import weakref
 from contextvars import ContextVar
@@ -65,10 +66,35 @@ _KEY_BYTES_CACHE_LIMIT = 4096
 # Set only inside an explicitly configured internal L5 step.
 scoped_writer = ContextVar("scoped_canonical_writer", default=None)
 
+# Opt-in for every other canonical encoding of this process, whichever thread
+# asks for it: ``SQUASH_COMPILED_CANONICAL=on|verify``. The compiled writer
+# returns the same bytes or declines the value, and ``verify`` compares each
+# result with the ordinary encoding. Read once, at the first encoding.
+PROCESS_WRITER_SETTING = "SQUASH_COMPILED_CANONICAL"
+_UNREAD = object()
+_process_writer = _UNREAD
+
+
+def current_writer():
+    """The writer of this internal step, else the opted-in one of the process."""
+    global _process_writer
+    writer = scoped_writer.get()
+    if writer is not None:
+        return writer
+    if _process_writer is _UNREAD:
+        mode = os.environ.get(PROCESS_WRITER_SETTING, "off")
+        if mode == "off":
+            _process_writer = None
+        else:
+            from beta_engine.experiment_gen2.native_encoding import process_writer
+
+            _process_writer = process_writer(mode)
+    return _process_writer
+
 
 def canonical_bytes(value) -> bytes:
     """The project-wide canonical encoding (``canonical_hash`` input)."""
-    writer = scoped_writer.get()
+    writer = current_writer()
     if writer is not None:
         data = writer(value)
         if data is not None:
@@ -82,7 +108,7 @@ def model_writer():
     ``encoder(model)`` returns ``canonical_bytes(model.model_dump(mode="json"))``
     of the value as it is now, or None where the ordinary dump is needed.
     """
-    return getattr(scoped_writer.get(), "model", None)
+    return getattr(current_writer(), "model", None)
 
 
 def dumped_bytes(value) -> bytes:
@@ -119,7 +145,7 @@ def _record_memo():
 
 
 def _plain_record_bytes(record) -> bytes:
-    return canonical_bytes(record.model_dump(mode="json"))
+    return dumped_bytes(record)
 
 
 def _entry(record, records):

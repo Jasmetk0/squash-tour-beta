@@ -15,6 +15,11 @@ on:
       paths:
         description: Test paths, separated by spaces
         default: tests
+      compiled_canonical:
+        description: Compiled canonical JSON outside internal steps
+        type: choice
+        options: ['off', 'verify', 'on']
+        default: 'off'
 
 # The suite only checks out and reads repository content; no write token needed.
 permissions:
@@ -58,6 +63,7 @@ jobs:
       RUNNERS: ${{ inputs.runners }}
       LANES: ${{ inputs.lanes }}
       TEST_PATHS: ${{ inputs.paths }}
+      SQUASH_COMPILED_CANONICAL: ${{ inputs.compiled_canonical }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

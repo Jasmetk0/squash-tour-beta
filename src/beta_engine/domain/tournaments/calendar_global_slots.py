@@ -95,7 +95,7 @@ from beta_engine.domain.tournaments.native_cross_week import (
 )
 
 from beta_engine.domain.canonical_records import (
-    canonical_bytes, join_object, model_bytes, model_bytes_and_core, records_array_bytes,
+    canonical_bytes, dumped_bytes, join_object, model_bytes, model_bytes_and_core, records_array_bytes,
 )
 
 _replay_projections = ContextVar("global_slot_private_replay_projections", default=None)
@@ -143,10 +143,12 @@ def _replay_fingerprint(value, *, sporting=False):
     if fingerprint is None and scope is not None:
         fingerprint = _incremental_result_fingerprint(value, scope, sporting)
     if fingerprint is None:
-        body = value.model_dump(mode="json")
         if sporting:
+            body = value.model_dump(mode="json")
             body.pop("prepared_awards", None)
-        fingerprint = canonical_hash(body)
+            fingerprint = canonical_hash(body)
+        else:
+            fingerprint = hashlib.sha256(dumped_bytes(value)).hexdigest()
     if scope is not None:
         memo[key] = (value, fingerprint)
         while len(memo) > 256:

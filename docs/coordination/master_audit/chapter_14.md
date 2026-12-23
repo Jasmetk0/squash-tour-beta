@@ -49,7 +49,7 @@ M2649–2651 požaduje souhrnný výsledek nižších soutěží, reálné umís
 | MA-14-0008 | 2561 | Kategorie může být deaktivována | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
 | MA-14-0009 | 2561 | Kategorie může být nahrazena | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
 | MA-14-0010 | 2561 | Celý systém se může změnit od nové sezony | PARTIAL | PARTIAL | CAT §4/R4H | Ø |
-| MA-14-0011 | 2561 | Použitou Category nelze tvrdě smazat z historie | NOT YET AUDITED | NOT YET AUDITED | CAT | Ø |
+| MA-14-0011 | 2561 | Použitou Category nelze tvrdě smazat z historie | PARTIAL | PARTIAL | R14CAT | Ø |
 | MA-14-0012 | 2563 | Stable category_id | PARTIAL | PARTIAL | §4 FIND-04-006 | Ø |
 | MA-14-0013 | 2563 | Reaktivovat tutéž historickou Category pod stejným ID | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
 | MA-14-0014 | 2563 | Nová Category stejného názvu nové ID | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
@@ -61,7 +61,7 @@ M2649–2651 požaduje souhrnný výsledek nižších soutěží, reálné umís
 | MA-14-0020 | 2565 | Tier srovnatelný pouze mezi sourozenci | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
 | MA-14-0021 | 2565 | Speciální nesrovnatelná Category tier=null | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
 | MA-14-0022 | 2567 | Běžná změna systému účinná od nové sezony | PARTIAL | PARTIAL | CP §6 | Ø |
-| MA-14-0023 | 2567 | Simulace systémovou změnu pouze mezi sezonami | NOT YET AUDITED | NOT YET AUDITED | §6 | Ø |
+| MA-14-0023 | 2567 | Simulace systémovou změnu pouze mezi sezonami | NOT IMPLEMENTED | NOT IMPLEMENTED | R14CAT §6 | Ø |
 | MA-14-0024 | 2569 | Výjimečná změna od konkrétního weeku | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
 | MA-14-0025 | 2569 | Výjimka má strong warning a impact preview | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT §4/R4H | Ø |
 | MA-14-0026 | 2569 | Výjimka zachová historii a regeneruje dotčenou budoucnost | PARTIAL | PARTIAL | §7 §4/R4H | Ø |
@@ -76,8 +76,8 @@ M2649–2651 požaduje souhrnný výsledek nižších soutěží, reálné umís
 | MA-14-0035 | 2583 | Nová sezona přebere bezprostředně předchozí tabulku | PARTIAL | PARTIAL | T14-1 CP | Ø |
 | MA-14-0036 | 2583 | Nová sezona samostatně upravitelná | PARTIAL | PARTIAL | CP | Ø |
 | MA-14-0037 | 2583 | Nová sezonní editace nemění starou tabulku | PARTIAL | PARTIAL | CP | Ø |
-| MA-14-0038 | 2583 | Nová sezonní editace nemění staré výsledky | NOT YET AUDITED | NOT YET AUDITED | §18 | Ø |
-| MA-14-0039 | 2583 | Nová sezonní editace nemění staré ranking snapshoty | NOT YET AUDITED | NOT YET AUDITED | §18 | Ø |
+| MA-14-0038 | 2583 | Nová sezonní editace nemění staré výsledky | PARTIAL | PARTIAL | R14CAT §18 | Ø |
+| MA-14-0039 | 2583 | Nová sezonní editace nemění staré ranking snapshoty | PARTIAL | PARTIAL | R14CAT §18 | Ø |
 | MA-14-0040 | 2585 | Prize-money tabulky časově měnitelné u Runů s penězi | PARTIAL | PARTIAL | CP §19 | Ø |
 | MA-14-0041 | 2587 | Výjimečné změny MD/Q velikostí mezi sezonami | PARTIAL | PARTIAL | PL | Ø |
 | MA-14-0042 | 2589 | Category barvy/badges/stickery prozatímní | UNDECIDED | UNDECIDED | M | Ø |
@@ -85,38 +85,49 @@ M2649–2651 požaduje souhrnný výsledek nižších soutěží, reálné umís
 | MA-14-0044 | 2593 | Přesná reprezentace deaktivace, UX a hranice identity otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-14-0045 | 2599–2608 | World Tour katalog WC, Finals, Diamond, Emerald, Platinum, Gold, Silver, Bronze | PARTIAL | PARTIAL | FIX FAX | Ø |
 | MA-14-0046 | 2610–2617 | Elite test katalog Copper/Cobalt/Iron/Nickel/Tin/Zinc | PARTIAL | PARTIAL | FIX | Ø |
-| MA-14-0047 | 2619–2631 | Challenger test katalog 100–40 uvedené kategorie | NOT YET AUDITED | NOT YET AUDITED | FIX | Ø |
-| MA-14-0048 | 2633–2639 | Development test katalog ISD Future 25–5 | NOT YET AUDITED | NOT YET AUDITED | FIX | Ø |
+| MA-14-0047 | 2619–2631 | Challenger test katalog 100–40 uvedené kategorie | PARTIAL | PARTIAL | R14FIX | Ø |
+| MA-14-0048 | 2633–2639 | Development test katalog ISD Future 25–5 | PARTIAL | PARTIAL | R14FIX | Ø |
 | MA-14-0049 | 2641 | Katalog oficiálního testu nelze zobecnit jako invariant | PARTIAL | PARTIAL | CAT | Ø |
 | MA-14-0050 | 2643 | Přesné hierarchie, points/money/formáty/draw kalibrace otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-14-0051 | 2647 | World Tour celá včetně zápasů | PARTIAL | PARTIAL | FAX | Ø |
 | MA-14-0052 | 2647 D06 | Platný novější FAX reference 75 běžných + Finals = 76 | PARTIAL | PARTIAL | FAX | Ø |
 | MA-14-0053 | 2647 | 80 World Tour edic původní oddělený historický scénář | PARTIAL | PARTIAL | FAX | Ø |
 | MA-14-0054 | 2647 | Nižší Tour v PA nemusí plně zápas po zápase | UNDECIDED | UNDECIDED | M scope | Ø |
-| MA-14-0055 | 2649 | Nižší turnaj automaticky souhrnný výsledek | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0056 | 2649 | Souhrn uchová účastníky | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0057 | 2649 | Souhrn uchová konečná umístění/stage | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0058 | 2649 | Souhrn uchová body | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0059 | 2649 | Souhrn uchová titul | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0060 | 2649 | Souhrn uchová případné prize money | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0061 | 2649 | Výsledek vstupuje do společného rankingu | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0062 | 2649 | Výsledek vstupuje do hráčské historie | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0063 | 2649 | Přiměřené zatížení a travel/časové důsledky | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0064 | 2649 | Obsazenost podle dosažených kol/dnů | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0065 | 2649 | Admin smí souhrn auditovaně upravit | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
+| MA-14-0055 | 2649 | Nižší turnaj automaticky souhrnný výsledek | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0056 | 2649 | Souhrn uchová účastníky | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0057 | 2649 | Souhrn uchová konečná umístění/stage | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0058 | 2649 | Souhrn uchová body | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0059 | 2649 | Souhrn uchová titul | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0060 | 2649 | Souhrn uchová případné prize money | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0061 | 2649 | Výsledek vstupuje do společného rankingu | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0062 | 2649 | Výsledek vstupuje do hráčské historie | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0063 | 2649 | Přiměřené zatížení a travel/časové důsledky | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0064 | 2649 | Obsazenost podle dosažených kol/dnů | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0065 | 2649 | Admin smí souhrn auditovaně upravit | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
 | MA-14-0066 | 2649 | Přesná matematika/schema souhrnu otevřené | UNDECIDED | UNDECIDED | M | Ø |
-| MA-14-0067 | 2651 | Označit původ souhrnného výsledku | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0068 | 2651 | Souhrn nevytváří smyšlené zápasy | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0069 | 2651 | Nevytváří smyšlené rally/skóre | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0070 | 2651 | Nevytváří smyšlené H2H | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0071 | 2651 | Sportovní/bodové/finanční následky bez dvojího započtení | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-14-0072 | 2651 | Plná/souhrnná simulace konfigurovaná dle Runu | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
+| MA-14-0067 | 2651 | Označit původ souhrnného výsledku | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0068 | 2651 | Souhrn nevytváří smyšlené zápasy | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0069 | 2651 | Nevytváří smyšlené rally/skóre | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0070 | 2651 | Nevytváří smyšlené H2H | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0071 | 2651 | Sportovní/bodové/finanční následky bez dvojího započtení | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
+| MA-14-0072 | 2651 | Plná/souhrnná simulace konfigurovaná dle Runu | NOT IMPLEMENTED | NOT IMPLEMENTED | R14F2 | Ø |
 | MA-14-0073 | 2653 | Tournament Lab může plně testovat Elite | PARTIAL | PARTIAL | LAB | Ø |
 | MA-14-0074 | 2653 | Tournament Lab může plně testovat nižší/vymyšlený turnaj | PARTIAL | PARTIAL | LAB | Ø |
 | MA-14-0075 | 2653 | Tournament Lab může testovat nestandardní formát | PARTIAL | PARTIAL | LAB | Ø |
 | MA-14-0076 | 2653 | Individuální MS a Finals v pre-alpha | PARTIAL | PARTIAL | FAX | Ø |
 | MA-14-0077 | 2653 | Olympiáda/týmy/junioři neblokují první akceptaci | UNDECIDED | UNDECIDED | M scope | Ø |
 
-Dílčí vzorek 77 ID, 70 účinných, B 29 / C 29 posouzených. Neuzavřeno: úplný katalog atomárně, překryvy §4, skutečné sportovní souhrny a originální Season Category identity. Další volné ID MA-14-0078.
+Dílčí vzorek 77 ID, 70 účinných, B 70 / C 70 posouzených. Neuzavřeno: úplný katalog atomárně, překryvy §4, skutečné sportovní souhrny a originální Season Category identity. Další volné ID MA-14-0078.
 
 **Residual reuse §4/R4H:** 18 dříve U v §14.1 (0002–0004, 0008–0010, 0013–0021, 0024–0026) posouzeno pouze na stejných pinech přes konkrétní category service/router/template/native edition model, nikoli další runtime. Historický Category graph a authoring/parent/tier/lifecycle/explicit mid-season change nesou deficit; dílčí season points/snapshot a history regeneration nemají vlastní category operation. [Podrobný R4H](chapter_04.md). Ponechán rozdíl mezi generic sportovními parametry a chybějícím authoringem.
+
+## Residual R14CAT/FIX/F2 · §14.1–3 · 23.12. 18:44 CET
+
+**R14CAT:** [B/C CategoryService](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/category_service.py#L51-L90) only derives read-only summaries from current template set by name slug; no Category hard-delete API, but when templates disappear a category can disappear from this view, which is not an immutable historical category registry. Saved sport payloads separate; absence of write endpoint is not complete history retention proof. P 0011, no observed deletion of a Saved historical result. No system-change authority to apply ordinary boundary-only reorganization (N 0023; §4 R4H no graph, §6 transition native clock guarded). [SeasonCategoryPointsService](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/season_category_points_service.py#L64-L106) direct source replacement for season, T14-1 independent initialized S2 unchanged after S1 source edit. Actual native Saved Edition stores explicit point table, recorded ranking source and immutable publication separate (§13/18). P 0038/39 for historical invariant: supported frozen sources exist, no generic Category×Run×Season version activation with all future dependencies and full proof; source edit not proof of actual rewritten sport. Recommend source vs Run policy separate, no generic deletion used identity, verify one actual continued Season Category policy change after writer available rather than repeat T14-1.
+
+**R14FIX:** exact [stock UI category catalogue B/C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/tour/tournamentCategoryCatalog.ts#L201-L289) defines Challenger 100/80/60/40 (4/11 nominal MSA values, missing 90/85/70/65/55/50/45) and Future 25/15/10/5 (4/5 nominal ISD values, missing 20), labels also lack prefix. It is actual stock TS catalog plus statically authored UI tests for four Tour groups, not full Official Category Package. B/C [mvp_templates](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/config/tournament_templates/mvp_templates.json) only four World/Elite templates; [TourLevel backend](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/models.py#L18) only WORLD/ELITE. P 0047/48 due partial UI representation, not proven selectable lower-tier typed sport. Exact ATP source catalogue separate, D06 actual reference World Tour 76 vs old 80, not a requirement to add the old nominal lower list to every Run. No new names or values.
+
+**R14F2 — actual played rollups ≠ summary sport.** Neither pin has separate lower-tour summarized simulation authority found by production source searches summary-only/aggregate-result/lower-tier simulation and actual writer reads. [C native FAX v0.3 season](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_fax_v03_season.py#L99-L106) World Tour mapping only and checks actual World Tour edition source; old full match/tournament sim and Tournament Lab separately exist. [RankingTournamentIngestion](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/ranking_tournament_ingestion.py#L25-L69) requires trusted Run/Branch, actual completed result and award fingerprints; [FullSimulationSummary](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/full_simulation_summary.py#L65-L90) projects champion/finalist/week from actual existing owned source, not generating a sport result without matches. A rollup of played tournament retains valid results, but cannot satisfy new summarized-only participant/stage/title/points/payout authority, no fake match IDs/rallies/H2H, or consequences/occupancy/travel and manual revision. N for MA-14-0055–65 and 0067–72 scoped to nonexistent Summary mode, not 17 separate confirmed incidents and not failure of normal full match history. §18/19/21 existing award, payout and history depend on correct source; §17 model-composition profile missing. Exact 14.3 M2649 is decided in principle for PA, lower-tour event counts/maths/schema open; do not silently downgrade that requirement, but D06 formal FAX reference gate counts only World Tour 76. Full Elite season specifically not required; missing aggregate ability is a broader ecosystem gap, not evidence 76-edition test has failed. D07 full logs for actually played matches retained: never substitute summary for already simulated/logged history. 
+**Recommendation, not decision:** separate typed summary-sport source with participants and final stages, labeled provenance not match result, one source per Edition, immutable event-level sport/points/finance receipt ledger, optional occupancy/health/travel effects with explicit confidence scope. Keep ranking award source type and actual-match history explicitly disjoint; no invented score/length/H2H or payout tables, allow only future owner-approved configured modes. First deliver reliable World Tour career and explicit acceptance decision on lower-tour coverage; do not lock optimization to arbitrary synthetic results.
+
+**Lokátory:** M2555 chapter scope→§4/R4H and MA-14-0001–23; M2573 mutable parameter intro→0026–34; M2597 catalogue intro→0045–50. Three aliases. All 70 recorded eligible B/C assessed, U0/0 (77 stable IDs); no new runtime tests or MA, full semantic denominator remains open. Next §26.

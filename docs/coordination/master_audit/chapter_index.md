@@ -24,7 +24,7 @@
 | [11 · Schopnosti, potenciál, vývoj a hráčská AI](chapter_11.md) | 1841–2135 | 7 | 919 | 784 | 623/784 (79,5 %) | 623/784 (79,5 %) | 64/784 (8,2 %) | 64/784 (8,2 %) |
 | [12 · Věk, stárnutí a retirement (částečně)](chapter_12.md) | 2136–2193 | 6 | 45* | ? | 34* | 34* | — | — |
 | [13 · Turnaje, identity a kalendář (částečně)](chapter_13.md) | 2194–2552 | 15 | 251* | ? | 240* | 240* | — | — |
-| [14 · Turnajové kategorie a sezonní pravidla (částečně)](chapter_14.md) | 2553–2656 | 8 | 77* | ? | 47* | 47* | — | — |
+| [14 · Turnajové kategorie a sezonní pravidla (částečně)](chapter_14.md) | 2553–2656 | 8 | 77* | ? | 70* | 70* | — | — |
 | [15 · Přihlášky, kvalifikace a losy (částečně)](chapter_15.md) | 2657–3134 | 20 | 336* | ? | 318* | 318* | — | — |
 | [16 · Formát a výsledek zápasu (částečně)](chapter_16.md) | 3135–3279 | 10 | 130* | ? | 126* | 126* | — | — |
 | [17 · Simulační model a rozsahy simulace (částečně)](chapter_17.md) | 3280–3631 | 16 | 315* | ? | 282* | 282* | — | — | — |
@@ -54,7 +54,7 @@
 
 \* §13: 251 ID, 240 účinných (včetně stále rozhodnutých budoucích kontraktů mimo PA), 240 B / 240 C posouzených v rozpracovaném vzorku. Další volné ID MA-13-0252.
 
-\* §14: 77 ID, 70 účinných, 29/29 B/C posouzených. Další volné ID MA-14-0078. §15.1–15.15: 336 ID, 318 účinných, 318 B / 318 C posouzených. Další volné ID MA-15-0337. Výřezy, nikoli celý denominator.
+\* §14: 77 ID, 70 účinných, 70/70 B/C posouzených. Další volné ID MA-14-0078. §15.1–15.15: 336 ID, 318 účinných, 318 B / 318 C posouzených. Další volné ID MA-15-0337. Výřezy, nikoli celý denominator.
 
 \* §16: 130 ID, 126 účinných, 126 B / 126 C posouzených. Další volné ID MA-16-0131.
 

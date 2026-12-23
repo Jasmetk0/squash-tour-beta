@@ -142,3 +142,26 @@ Master requires the current ranking to exclude retired players while
 retaining historical results. The follow-up checks first publication,
 unchanged evidence, the exact lifecycle status and points, and the full
 eligible ranking. Do not waive missing active players.
+
+## Verified rollover · 00:27 CET
+
+[51462486440](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51462486440/job/159031052799)
+on 5f620fa3 passed the isolated W52 rollover in 149.14 s. The first
+ranking matched every participant. The second tournament was announced
+in W48, accepted Main entries in W50–51 and Q in W52 before the real
+season transition. Cold restart at S2W2, padded Q with one BYE per
+section, new champion value 111, 20 distinct played matches across
+the two editions. One earner actually retired. The prior 70 points
+remained in the unchanged edition record and were correctly absent
+from the current ranking. Verified S2W5 publication after another restart
+and anchor-free replay. Two synthetic tournaments are not two completed
+ATP seasons. Do not sum match counts across repeated CI attempts.
+
+The next push restores the complete isolated suite (158 + 38) after the
+two diagnostic runs. Read its GitHub Actions conclusion before claiming
+a joint result. For continuation, prioritize an explicit ranking reference
+in the preceding season and proof that a later publication cannot silently
+change the Entry ranking. Then exercise the largest reusable geometry
+groups with explicit, synthetic seed rules. Hold changes to common Draw
+Input schema pending coordination in #2401. Check for newer directions.
+No general Fast CI or CodeScene approval inferred from branch actions.

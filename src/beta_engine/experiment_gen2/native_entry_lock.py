@@ -6,6 +6,7 @@ from pydantic import Field, StrictInt
 
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.experiment_gen2 import entry_evidence
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 
 SCHEMA = "native_entry_portfolio_manual_lock.v1"
@@ -111,7 +112,6 @@ def apply_admin(rt, pilot, state, authority, command, due, previous_slot, window
         or request.previous_slot_fingerprint != canonical_hash(previous["portfolio_result"])
     ):
         raise ValueError("Manual Entry lock requires the exact previous Saved slot in the same week")
-    from beta_engine.domain.tournaments.entry_portfolio import EntryPortfolioResult
     from beta_engine.experiment_gen2.edition_promotion import _announced
     from beta_engine.experiment_gen2.native_auto_entry import _eligible
 
@@ -129,7 +129,7 @@ def apply_admin(rt, pilot, state, authority, command, due, previous_slot, window
         or request.player_id not in {row.player_id for row, _ in _eligible(rt, life, spec.source_event())}
     ):
         raise ValueError("Manual Entry lock requires the same eligible professional")
-    apps = EntryPortfolioResult.model_validate_json(u_text(previous["portfolio_result"])).applications
+    apps = entry_evidence.read_result(rt, previous).applications
     app = _entry(apps, request)
     original, proof, released = _records(rt, pilot, position, previous, apps, due["command_id"])
     if (

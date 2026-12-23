@@ -273,10 +273,11 @@ def _sporting_counts(rt: L5Runtime, *, session_drawn: int, session_confirmed: in
     }
 
 
-def _check_frozen_configuration(rt, *, pilot, clock, players, seed):
+def _check_frozen_configuration(rt, *, pilot, clock, players, seed, entry_result_format=None):
     if (not isinstance(rt.native_qmain, native_entry_portfolio.EntryPortfolio)
             or rt.native_qmain.fingerprint != pilot.fingerprint or rt.clock != clock
             or rt.world.world_package_id != "official_fax_world"
+            or rt.world.entry_result_format != entry_result_format
             or rt.world.bootstrap_seed != seed or len(rt.world.players) != players):
         raise ValueError("Benchmark resume configuration differs from the frozen Saved career")
     if rt.pending:
@@ -466,6 +467,7 @@ def run_benchmark(
     run_finals: bool = True,
     verify_reopen_restore: bool = True,
     verbose: bool = True,
+    entry_result_format: str | None = None,
 ) -> dict[str, Any]:
     wall_start = time.perf_counter()
     cpu_start = time.process_time()
@@ -524,10 +526,11 @@ def run_benchmark(
             )
             preview = native_creation.create(
                 db, name="FAX v0.3 Full Season Benchmark", clock=clock, generation=gen, edition_package=doc,
+                entry_result_format=entry_result_format,
             )
             created = native_creation.create(
                 db, name="FAX v0.3 Full Season Benchmark", clock=clock, generation=gen, edition_package=doc,
-                confirmation=preview["preview_fingerprint"],
+                confirmation=preview["preview_fingerprint"], entry_result_format=entry_result_format,
             )
             # A competing or unrelated sidecar must not be overwritten either.
             with meta_path.open("x", encoding="utf-8") as destination:
@@ -553,7 +556,8 @@ def run_benchmark(
 
         with closing(L5Store(db, run_id=run_id)) as store:
             with closing(L5Runtime.open(store, run_id, branch_id)) as rt:
-                _check_frozen_configuration(rt, pilot=pilot, clock=clock, players=players, seed=seed)
+                _check_frozen_configuration(rt, pilot=pilot, clock=clock, players=players, seed=seed,
+                                            entry_result_format=entry_result_format)
                 if rt.state.week.ordinal > target_ordinal:
                     raise ValueError("Benchmark target precedes the Saved career")
                 rev_seq = int(rt.head_id.split("-")[-1]) if rt.head_id.startswith("rev-") else 0
@@ -866,6 +870,8 @@ def main() -> None:
                         help="Sporting seasons after the real preceding preseason, 1..49.")
     parser.add_argument("--chronological-closure", action="store_true",
                         help="Opt into chronological prefix closure for a new single-season native Finals career.")
+    parser.add_argument("--experimental-entry-result", choices=("entry_portfolio_result.v2",), default=None,
+                        help="Create the career with the experimental Entry result; resume needs the same value.")
     parser.add_argument("--db", type=Path, default=None)
     parser.add_argument("--no-finals", action="store_true",
                         help="Use the original ordinary-only package; cannot resume a native Finals career.")
@@ -888,6 +894,7 @@ def main() -> None:
         run_finals=not args.no_finals,
         verify_reopen_restore=not args.no_reopen_check,
         verbose=not args.quiet,
+        entry_result_format=args.experimental_entry_result,
     )
     if args.json_out is not None:
         with args.json_out.open("x", encoding="utf-8") as destination:

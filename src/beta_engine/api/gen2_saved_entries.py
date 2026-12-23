@@ -1,8 +1,7 @@
 """Allow-listed public Entry facts from one already authenticated Saved Tour probe."""
 
-from beta_engine.domain.tournaments.entry_portfolio import EntryPortfolioResult
-from beta_engine.experiment_gen2 import native_entry_portfolio, native_qmain
-from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
+from beta_engine.experiment_gen2 import entry_evidence, native_entry_portfolio, native_qmain
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 
 def _edition_position(edition, completed):
@@ -34,8 +33,8 @@ def _publication_receipt(probe, position, inspection):
     return result, inspection.parsed if known else None
 
 
-def _applicants(result, edition, *, parsed):
-    portfolio = parsed if parsed is not None else EntryPortfolioResult.model_validate_json(u_text(result["portfolio_result"]))
+def _applicants(probe, result, edition, *, parsed):
+    portfolio = parsed if parsed is not None else entry_evidence.read_result(probe, result)
     return [{"player_id": app.player_id, "origin": app.origin, "status": app.status}
             for app in portfolio.applications if app.edition_id == edition.edition_id and app.status != "withdrawn"]
 
@@ -68,5 +67,5 @@ def published_entries(probe, edition_id=None):
             visible.append({"edition_id": owned.edition_id, "name": owned.name, **publication})
         elif owned.edition_id == edition_id:
             result, parsed = _publication_receipt(probe, position, inspection)
-            return _applicants(result, owned, parsed=parsed), publication
+            return _applicants(probe, result, owned, parsed=parsed), publication
     return visible, None

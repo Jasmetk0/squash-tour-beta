@@ -71,15 +71,17 @@ def next_witness(tour, *, first_week=3):
     raise AssertionError("Reviewed inputs did not produce an actual conflicting AI withdrawal")
 
 
-@pytest.mark.parametrize("release", (False, True), ids=("v1-lock-persists", "v2-explicit-release"))
-def test_manual_portfolio_lock_is_scoped_and_replays(tmp_path, release):
+@pytest.mark.parametrize("release, entry_result", (
+    (False, None), (True, None), (True, "entry_portfolio_result.v2"),
+), ids=("v1-lock-persists", "v2-explicit-release", "v2-explicit-release-entry-result-v2"))
+def test_manual_portfolio_lock_is_scoped_and_replays(tmp_path, release, entry_result):
     # Both signed decision versions are exercised; the positive proof requires
     # their genuine, unchanged AI to have independently decided to withdraw.
     policy = PublicEntryForecastPolicy(
         schema_version="public_entry_forecast_policy.v1", observation_count=2, minimum_observations=1,
         admission_weight=0.25, sporting_gain_weight=0.5, minimum_admission_rate=0,
     ) if release else None
-    career = entry_career(tmp_path, forecast_policy=policy)
+    career = entry_career(tmp_path, forecast_policy=policy, entry_result=entry_result)
     with career.serve() as tour:
         for week in (1, 2):
             finish_due(tour, week)

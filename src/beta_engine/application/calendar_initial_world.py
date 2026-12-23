@@ -30,6 +30,7 @@ from beta_engine.domain.players.turn_pro_model import (
 )
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.players.calendar_sporting_week import LogicalWeeklyRng
+from beta_engine.domain.tournaments.entry_portfolio import EntryResultFormat
 from beta_engine.domain.run_packages import canonical_hash
 
 
@@ -86,6 +87,7 @@ class CalendarInitialWorldState(FrozenInput):
     adoption_request_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     lifecycle_policy: PlayerLifecyclePolicy
     weekly_rng: LogicalWeeklyRng | None = Field(default=None, exclude_if=lambda v: v is None)
+    entry_result_format: EntryResultFormat | None = Field(default=None, exclude_if=lambda v: v is None)
     # Master v87 only; omitted otherwise so every earlier world keeps its bytes.
     initial_turn_pro: InitialTurnProEvidence | None = Field(
         default=None, exclude_if=lambda v: v is None
@@ -317,6 +319,7 @@ def build_calendar_initial_population(run_id, branch_id, request, pool, *, histo
         adoption_request_fingerprint=request.fingerprint(run_id, branch_id),
         lifecycle_policy=request.lifecycle_policy,
         weekly_rng=getattr(request, "weekly_rng", None),
+        entry_result_format=getattr(request, "entry_result_format", None),
         initial_turn_pro=(
             initial_turn_pro_evidence(
                 run_id=run_id,

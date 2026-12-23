@@ -196,3 +196,5 @@ Pro kontrolu §1 stačí vybrat řádky začínající `| MA-01-`, rozdělit sed
 **§2 195/195 E assessed B/C**, V10/9. Všech osm úplně atomizovaných kapitol má 2645/2645 E posouzeno na obou pinech; není to shoda ani full denominator. Explicitní sportovní výjimka, candidate AI search a volba libovolné historické authority chybí v úplném rozsahu; mode-switch neváže object/time, full Viewer deferred.
 
 **§23 recorded 99/99 E assessed both**. Actual current public profiles, local Edition bookmarks and Runs list filters exist; no comprehensive pre-Tour historical profile, global Admin search, or public news/record context authority. No new proof leakage or pass from previous invalid prospect witness; PA actual archive Replay distinct.
+
+**§22 147/147 evidovaných E posouzeno na obou pinech**. Bounded actual Match/Tournament Lab, paired seeds and historical inputs are useful; full future Forecast/Market/Lock/Scenario/conditional rare-event sampling and materialization absent, explicitly outside first PA M6119. PA decision estimate/actual basic record truth distinct. No new tests.

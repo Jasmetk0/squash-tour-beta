@@ -32,7 +32,7 @@
 | [19 · Prize money a finance (částečně)](chapter_19.md) | 3878–3952 | 3 | 65* | ? | 59* | 59* | — | — |
 | [20 · Disciplína a doping (částečně)](chapter_20.md) | 3953–3982 | 3 | 20* | ? | 15* | 15* | — | — |
 | [21 · Statistiky, H2H, historie a ocenění (částečně)](chapter_21.md) | 3983–4073 | 8 | 73* | ? | 65* | 65* | — | — |
-| [22 · Predikce (částečně)](chapter_22.md) | 4074–4327 | 17 | 169* | ? | 44* | 44* | — | — |
+| [22 · Predikce (částečně)](chapter_22.md) | 4074–4327 | 17 | 169* | ? | 147* | 147* | — | — |
 | [23 · Viewer navigace a stránky (částečně)](chapter_23.md) | 4328–4492 | 10 | 106* | ? | 99* | 99* | — | — |
 | [24 · Export, import a přenositelnost (částečně)](chapter_24.md) | 4493–4579 | 4 | 68* | ? | 64* | 64* | — | — |
 | [25 · Audit, bezpečné mutace a validace (částečně)](chapter_25.md) | 4580–4755 | 9 | 148* | ? | 139* | 139* | — | — |

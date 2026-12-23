@@ -35,6 +35,7 @@ from beta_engine.domain.tournaments.ordinary_knockout_template import (
     KnockoutTemplateEditionRef,
     OrdinaryKnockoutTemplate,
     project_ordinary_knockout_template,
+    project_full_field_qualification_seed_plan,
 )
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
@@ -60,6 +61,7 @@ VECTORS = (
     ("96-q32",        96, 72,  32, 16, 8, 32, 16, 128, 2, 111, 32),
     ("96-q48",        96, 76,  48, 12, 8, 32, 12, 128, 4, 131, 32),
     ("128-q128",     128,104, 128, 16, 8, 32, 32, 128, 8, 239,  0),
+    ("128-q192",     128, 96, 192, 24, 8, 32, 48, 128, 8, 295, 0),
     ("32-q32-early",  32, 25,  32,  4, 3,  8,  8,  32, 8,  59,  0),
     ("28-q32-early",  28, 21,  32,  4, 3,  8,  8,  32, 8,  55,  4),
     ("32-no-q",       32, 32,   0,  0, 0,  8,  0,  32, 0,  31,  0),
@@ -282,8 +284,8 @@ def build_test_input(event_id, projection):
 
 
 @pytest.mark.parametrize(
-    "row", (VECTORS[0], VECTORS[3], VECTORS[-3], VECTORS[-1]),
-    ids=["ordinary", "padded", "early-three-round", "no-q"],
+    "row", (VECTORS[0], VECTORS[3], VECTORS[-4], VECTORS[-3], VECTORS[-1]),
+    ids=["ordinary", "padded", "large-multi-section", "early-three-round", "no-q"],
 )
 def test_projected_capacity_enters_real_draw_and_w52_plan(row):
     template = make_template(row)
@@ -308,6 +310,21 @@ def test_projected_capacity_enters_real_draw_and_w52_plan(row):
     ]
     assert len(q_players) == len(set(q_players)) == q
     assert set(q_players) == set(committed.qualification_player_ids)
+    seed_plan = project_full_field_qualification_seed_plan(
+        template=template, edition=projection.edition,
+        ranked_qualification_player_ids=committed.qualification_player_ids,
+        draw_seed=committed.draw_seed,
+    )
+    actual_seed_slots = {
+        (i, slot.slot_index, slot.seed_number, slot.player_id)
+        for i, bracket in enumerate(draw.qualification_brackets, start=1)
+        for slot in bracket.slots if slot.seed_number is not None
+    }
+    assert actual_seed_slots == {
+        (p.section_ordinal, p.slot_index, p.seed_number, p.player_id)
+        for p in seed_plan.placements
+    }
+    assert seed_plan.sporting_execution_ready is False
     topology = project_canonical_draw_nodes(draw=draw)
     assert len(topology.plans) == expected_plans
     assert len(topology.bye_match_ids) == expected_byes
@@ -334,3 +351,89 @@ def test_projected_capacity_enters_real_draw_and_w52_plan(row):
     assert len(planned["matches"]) == expected_plans
     assert {m["match_id"] for m in planned["matches"]} == {p.match_id for p in topology.plans}
     assert set(planned["bye_match_ids"]) == set(topology.bye_match_ids)
+
+
+
+def make_seed_plan(template, *, players=None, seed=1729, edition=None):
+    if players is None:
+        players = tuple(f"synthetic-Q{i:04d}" for i in range(sum(template.qualification_sections)))
+    return project_full_field_qualification_seed_plan(
+        template=template, edition=edition or edition_ref(template),
+        ranked_qualification_player_ids=players, draw_seed=seed,
+    )
+
+
+@pytest.mark.parametrize(
+    ("row", "count"), [(VECTORS[0], 8), (VECTORS[2], 12), (VECTORS[-3], 16), (VECTORS[-4], 96)],
+    ids=["Q16-four", "Q24-six", "Q32-four", "Q192-twenty-four"],
+)
+def test_explicit_seed_count_preview_uses_shared_layer_and_slot_rules(row, count):
+    template = make_template(
+        row, qualification_seed_policy="template-count.v1", qualification_seeds=count,
+    )
+    plan = make_seed_plan(template)
+    assert plan == make_seed_plan(template)
+    assert plan.fingerprint == make_seed_plan(template).fingerprint
+    assert plan.seed_count == len(plan.placements) == count
+    assert {p.seed_number for p in plan.placements} == set(range(1, count + 1))
+    assert {p.player_id for p in plan.placements} == {
+        f"synthetic-Q{i:04d}" for i in range(count)
+    }
+    assert len({(p.section_ordinal, p.slot_index) for p in plan.placements}) == count
+    spots = len(template.qualification_sections)
+    for i in range(1, spots + 1):
+        section = [p for p in plan.placements if p.section_ordinal == i]
+        assert len(section) == count // spots
+        assert section[0].seed_number == i
+        assert section[0].slot_index == 1
+        assert section[1].slot_index == template.qualification_sections[0]
+        for j, p in enumerate(section):
+            assert j * spots < p.seed_number <= (j + 1) * spots
+    assert len({make_seed_plan(template, seed=s).fingerprint for s in range(5)}) == 5
+    assert plan.sporting_execution_ready is False
+    # A read-only count/placement plan must never bypass the Draw Input gate.
+    projection = project(template)
+    assert "Q_SEED_POLICY_RUNTIME_REQUIRED" in projection.blockers
+    assert projection.initial_draw_input_schema is None
+
+
+@pytest.mark.parametrize(
+    ("row", "updates", "expected"), [
+        (VECTORS[0], {"qualification_sections": (3, 5, 4, 4)}, "Q_SEED_EQUAL_SECTIONS_REQUIRED"),
+        (VECTORS[0], {"qualification_seeds": 8}, "Q_MASTER_COUNT_CONFLICT"),
+        (VECTORS[3], {"qualification_seed_policy": "template-count.v1"}, "Q_SEED_EXPLICIT_PADDED_POLICY_REQUIRED"),
+        (VECTORS[0], {"qualification_seed_policy": "template-count.v1", "qualification_seeds": 7}, "Q_SEED_COMPLETE_LAYERS_REQUIRED"),
+    ],
+)
+def test_template_q_seed_plan_rejects_unimplemented_rules(row, updates, expected):
+    with pytest.raises(ValueError, match=expected):
+        make_seed_plan(make_template(row, **updates))
+
+
+@pytest.mark.parametrize(
+    ("players", "seed", "expected"), [
+        (tuple(f"P{i}" for i in range(15)), 1, "Q_SEED_FULL_FIELD_REQUIRED"),
+        (("P",) * 16, 1, "Q_SEED_FIELD_IDENTITY"),
+        (tuple(f"P{i}" for i in range(15)) + (" ",), 1, "Q_SEED_FIELD_IDENTITY"),
+        (tuple(f"P{i}" for i in range(16)), True, "Q_SEED_DRAW_SEED_TYPE"),
+    ],
+)
+def test_explicit_seed_plan_rejects_short_or_corrupt_field(players, seed, expected):
+    template = make_template(
+        qualification_seed_policy="template-count.v1", qualification_seeds=8,
+    )
+    with pytest.raises(ValueError, match=expected):
+        make_seed_plan(template, players=players, seed=seed)
+
+
+def test_seed_plan_binds_edition_and_exact_rank_order():
+    template = make_template()
+    a = make_seed_plan(template)
+    b = make_seed_plan(template, edition=edition_ref(template, "synthetic:edition-2091"))
+    c = make_seed_plan(template, players=tuple(f"synthetic-Q{i:04d}" for i in reversed(range(16))))
+    assert a.fingerprint != b.fingerprint
+    assert a.ranked_qualification_field_fingerprint == b.ranked_qualification_field_fingerprint
+    assert a.ranked_qualification_field_fingerprint != c.ranked_qualification_field_fingerprint
+    assert {p.player_id for p in a.placements}.isdisjoint({p.player_id for p in c.placements})
+    with pytest.raises(ValueError, match="TEMPLATE_REVISION_MISMATCH"):
+        make_seed_plan(template, edition=edition_ref(make_template(revision=2)))

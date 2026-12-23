@@ -6,9 +6,16 @@ import pytest
 
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
 from beta_engine.experiment_gen2 import history_lookup, native_qmain
+from beta_engine.experiment_gen2.archive_facts import FLAG
 from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, _Sink
+
+
+@pytest.fixture(autouse=True)
+def complete_reads(monkeypatch):
+    """The runtime doubles here model the complete pass; test_archive_facts.py covers the memo."""
+    monkeypatch.delenv(FLAG, raising=False)
 
 
 def row(command_id):

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -89,6 +90,25 @@ def stop(proc):
             assert probe.connect_ex(("127.0.0.1", port)) != 0, f"Port {port} still listening"
 
 
+@contextlib.contextmanager
+def explain_page(page, evidence, label):
+    """On a browser failure print what the page showed and which requests it had made."""
+    events = []
+    page.on("request", lambda r: events.append(f"> {r.method} {r.url}"))
+    page.on("response", lambda r: events.append(f"< {r.status} {r.url}"))
+    page.on("requestfailed", lambda r: events.append(f"! {r.failure} {r.url}"))
+    page.on("console", lambda m: events.append(f"console {m.type}: {m.text}"))
+    page.on("pageerror", lambda e: events.append(f"pageerror: {e}"))
+    try:
+        yield
+    except Exception:
+        print("Browser diagnostic: " + label + " " + page.url)
+        print("\n".join(events[-120:]))
+        print(page.inner_text("body")[:6000])
+        page.screenshot(path=str(evidence / (label + "-failure.png")), full_page=True)
+        raise
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     parser = argparse.ArgumentParser()
@@ -126,15 +146,16 @@ def main():
             browser = playwright.chromium.launch()
             page = browser.new_page()
             try:
-                page.goto("http://127.0.0.1:5173/admin/runs/new")
-                page.get_by_role("combobox", name="Language / Jazyk").select_option("en")
-                page.get_by_label("Unique Run name").fill("Portable Windows restart acceptance")
-                page.get_by_role("button", name="Create isolated Run", exact=True).click()
-                page.get_by_role("heading", name="World and Calendar copies", exact=True).wait_for(timeout=30000)
-                run_url = page.url
-                page.reload()
-                page.get_by_role("heading", name="World and Calendar copies", exact=True).wait_for()
-                page.screenshot(path=str(evidence / "created-run.png"), full_page=True)
+                with explain_page(page, evidence, "create-run"):
+                    page.goto("http://127.0.0.1:5173/admin/runs/new")
+                    page.get_by_role("combobox", name="Language / Jazyk").select_option("en")
+                    page.get_by_label("Unique Run name").fill("Portable Windows restart acceptance")
+                    page.get_by_role("button", name="Create isolated Run", exact=True).click()
+                    page.get_by_role("heading", name="World and Calendar copies", exact=True).wait_for(timeout=30000)
+                    run_url = page.url
+                    page.reload()
+                    page.get_by_role("heading", name="World and Calendar copies", exact=True).wait_for()
+                    page.screenshot(path=str(evidence / "created-run.png"), full_page=True)
             finally:
                 browser.close()
         runs = get_json("run-containers")
@@ -202,10 +223,11 @@ def main():
             browser = playwright.chromium.launch()
             page = browser.new_page()
             try:
-                page.goto(run_url)
-                page.get_by_role("combobox", name="Language / Jazyk").select_option("en")
-                page.get_by_role("heading", name="World and Calendar copies", exact=True).wait_for()
-                page.screenshot(path=str(evidence / "restored-run.png"), full_page=True)
+                with explain_page(page, evidence, "restored-run"):
+                    page.goto(run_url)
+                    page.get_by_role("combobox", name="Language / Jazyk").select_option("en")
+                    page.get_by_role("heading", name="World and Calendar copies", exact=True).wait_for()
+                    page.screenshot(path=str(evidence / "restored-run.png"), full_page=True)
             finally:
                 browser.close()
         stop(second)

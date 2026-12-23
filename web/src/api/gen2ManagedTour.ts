@@ -13,6 +13,7 @@ export type PendingPortfolioEntry = {command_id:string; data:{
 export type PortfolioRead = {
   editions: {edition_id:string; main:number; qualification:number; outcome:null|'drawn'|'insufficient_applications'}[]
   slot: null | [number,number]
+  past?: number  // Editions of earlier weeks; their lists load on demand from gen2EntryLists.
 }
 export type EntryCommitmentNotice = {player_id:string; editions:[string,string];
   reason:'potential_schedule_overlap'|'travel_unresolved'; timing:'main_close'|'final_commitment'}
@@ -62,10 +63,13 @@ export function readPendingPortfolioEntry(value: unknown, runOrdinal: number): P
   return {command_id:value.command_id, data:{schema_version:data.schema_version,stage:data.stage,
     ordinal:data.ordinal,edition_id:data.edition_id}}
 }
+const MAX_CURRENT_EDITIONS = 100  // One full FAX season has 76 Editions.
 export function readPortfolio(value: unknown): PortfolioRead | undefined {
   if (value === undefined || value === null) return
   const invalid = () => Error('Invalid authenticated Entry portfolio view')
-  if (!record(value) || !Array.isArray(value.edition_lists) || value.edition_lists.length > 24) throw invalid()
+  if (!record(value) || !Array.isArray(value.edition_lists) || value.edition_lists.length > MAX_CURRENT_EDITIONS) throw invalid()
+  const past = value.past_editions
+  if (past !== undefined && (typeof past !== 'number' || !Number.isSafeInteger(past) || past < 1)) throw invalid()
   let slot: PortfolioRead['slot'] = null
   const raw = value.saved_slot
   if (raw !== null) {
@@ -93,7 +97,7 @@ export function readPortfolio(value: unknown): PortfolioRead | undefined {
     }
     return {edition_id:row.edition_id,main,qualification,outcome:row.draw_outcome}
   })
-  return {editions,slot}
+  return {editions,slot,...(past === undefined ? {} : {past})}
 }
 
 export function readCommitmentAttention(value:unknown, portfolio?:PortfolioRead):EntryCommitmentNotice[]|undefined {

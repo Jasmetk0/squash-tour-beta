@@ -1,0 +1,105 @@
+# Generation II – paměť a čas dlouhých kariér, úplný Replay
+
+**Draft / HOLD, 23. prosince 2026.** O sloučení rozhoduje Radim.
+Základ je `ae7f73098186bfb709db4db2ce9c1b5c27e51ef3`. Bez databází, jmen hráčů
+a lokálních cest. Všechny nové cesty jsou vypnuté, dokud je nezapne přepínač.
+
+*Úplný Replay dvou sezón a třetí sezóna se právě měří, výsledky doplním.*
+
+## Proč noční běh narazil na 8 GiB
+
+[Noční běh](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51194203175)
+pustil Replay jako potomka procesu, který předtím obě sezóny odsimuloval a svou
+paměť dál držel (jeho špička byla 6 724 MiB). Limit 8 192 MiB překročil součet obou.
+Tři příčiny, každá změřená zvlášť:
+
+1. **Dlouhé otevřené okno.** Uzavírací pravidlo drží všechny sloty zpět do týdne,
+   kde začal nejstarší turnaj propojený s ještě otevřeným. Turnaje FAX se přes
+   týdny překrývají, takže se okno řetězí. V S1 W18 má 88 slotů, asi 1 400 zápasů
+   a 1,26 GB kanonického JSON, v S1 W42 je podobné. Python ho drží 4,7× větší.
+   Velikost okna určuje kalendář sezóny, neroste s délkou kariéry.
+2. **Nevrácená paměť.** Po uzavření okna zůstává živých asi 150 MB, proces ale
+   drží 3,7 GB. Není to únik. V každé aréně alokátoru CPythonu zbude pár
+   dlouhodobých objektů, a ta se pak nemůže vrátit systému.
+3. **Seznamy přihlášek.** `SQUASH_GEN2_ENTRY_EVIDENCE_REUSE` z #2379 pamatuje až 64
+   výsledků. Úplný seznam přihlášek jednoho rozhodnutí má v S2 82 600 položek
+   (97 MiB) a znovu se čte jen ten předchozí. V S2 W17 tak drželo 1,2 GB zbytečně.
+   Noční běh měl tento přepínač vypnutý, týkalo se to tedy až jeho zapnutí.
+
+## Proč je S2 pomalejší než S1
+
+Zpomalení nese hlavně rozhodování o přihláškách. Při stejných prvních šesti týdnech
+sezóny (ordinály 61–66 a 122–127, původní kód, Replay):
+
+| Příkaz | S1 CPU na příkaz | S2 CPU na příkaz | rozdíl za 6 týdnů |
+|---|---:|---:|---:|
+| `resolve-live-entry` | 2,44 s | 7,07 s | +62,3 s |
+| `transition` | 2,04 s | 3,19 s | +5,8 s |
+| `next-slot` (zápasy) | 4,11 s | 3,46 s | −26,0 s |
+| `confirm-result` | 0,75 s | 0,79 s | +0,3 s |
+
+Cena přihlášek roste plynule celou S1 (2,3 s ve W1, 3,5 s ve W15, 5 s ve W40),
+jak přibývá přihlášek a dřívějších rozhodnutí, která se znovu čtou a validují.
+V profilu S2 W3–W5 připadá 20 z 56 s na opakované dekódování starých příkazů.
+Noční běh měl všechny úsporné přepínače vypnuté, opakované čtení tedy platil celé.
+
+Druhý skok je jednorázový: výběr hráčů pro Finals stál v Replay **320 s CPU jediným
+příkazem**. Replay četl zápasy vítězů po jednom a pokaždé znovu validoval stejné
+archivní sloty. Živý běh je už čte společně.
+
+## Změny
+
+| Změna | Přepínač | Co dělá |
+|---|---|---|
+| Kompakce historie | `SQUASH_GEN2_COMPACT_HISTORY=1\|verify` | Stejné neměnné hodnoty jedné události jsou jeden objekt a modely sdílejí tabulku klíčů. Nic se nevynechává ani znovu nedekóduje. |
+| Čtení v Replay | `SQUASH_GEN2_REPLAY_READ_REUSE=1\|verify` | Replay čte zápasy pro Finals společně a použije Entry evidence jako živý běh. |
+| Hlavičky revizí | bez přepínače | Replay drží jen dvojice (revize, otisk). Cíl Restore se čte a ověřuje znovu. |
+| Seznamy přihlášek | v rámci Entry evidence | Zůstávají jen dva nejnovější. |
+| Měření | `tools/measure_gen2_replay_memory.py` | Úplný Replay ve vlastním stromu procesů s tvrdým limitem. |
+
+### Zachované kontroly
+
+- `replay_check` dál po každé revizi porovnává každou komponentu, souhrn, kroky
+  i oba otisky s uloženými bajty.
+- Každý archivní řádek se dál čte, rozbalí a porovná se svým SHA-256. Každý slot
+  se aspoň jednou za příkaz celý validuje.
+- `verify` u kompakce porovná úplný typovaný obsah události před a po, u čtení
+  v Replay porovná společné čtení s jednotlivým a znovu sestaví každý fakt.
+- `SQUASH_GEN2_REPLAY_READ_REUSE` vynechává opakovaná dekódování uvnitř jednoho
+  Replay. Pro zcela nezávislý audit ho nechte vypnutý.
+
+## Měření
+
+Jeden stroj: 4 vCPU Intel Xeon 2,10 GHz, 16 GB RAM (limit příkazů 14,3 GB), CPython
+3.12.3, kompilovaný zapisovač. Všechny ostatní přepínače výkonu vypnuté.
+
+### ABBA na stejných úsecích, bez zátěže přes počet jader
+
+Úsek se přehraje z uloženého stavu, každá revize projde `replay_check`.
+
+| Úsek | A CPU (2 běhy) | B CPU (2 běhy) | A špička | B špička |
+|---|---:|---:|---:|---:|
+| S1 W5–W9, 54 revizí | 120,8 / 119,8 s | 124,9 / 125,8 s | 1 465 MiB | 870 MiB |
+| S2 W3–W5, 30 revizí | 87,1 / 99,3 s | 83,5 / 86,0 s | 1 902 MiB | 1 561 MiB |
+
+A je `ae7f7309`, B je `961edfa8` s oběma novými přepínači. V S1 stojí kompakce asi
+4 % CPU navíc, v S2 ji úspora na přihláškách převáží. Druhý běh A v S2 byl pomalejší
+bez známé příčiny, úsporu v S2 proto berte jako 3 až 13 %.
+
+### Replay do S2 W6
+
+Jiná kariéra (starší RNG), 682 revizí, obě varianty současně, bajtově shodné.
+Špička procesu 5 817 MiB původně a 2 741 MiB s kompakcí.
+
+## Nezávislá revize
+
+Revize jiným agentem (kód do `98dd1a4f`) nenašla změnu hodnoty ani oslabenou kontrolu.
+Prošlo 3 000 náhodných grafů na Pythonu 3.12, po 1 000 na 3.11 a pod ASan/UBSan a 500 míst
+s vynucenou chybou alokace. Opraveno v `8f2baeaa`: ztracený režim `verify` sdílených
+názvů polí, třídy přibývající s každým načtením a modely s vlastními `__slots__`.
+Společné čtení v Replay (`ebb0d921`) a omezení seznamů (`961edfa8`) vznikly až po ní
+a mají jen vlastní testy a měření.
+
+Známé omezení: selže-li kompakce až po zápisu do žurnálu (například nedostatkem
+paměti), zůstane runtime napůl přijatý a je nutné kariéru znovu otevřít. Stejně se
+už dnes chová sdílení názvů polí. Uložená data to neovlivní.

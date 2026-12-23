@@ -184,4 +184,4 @@ def test_long_season_clocks_are_separate_from_the_fast_w6_case():
     assert 'unset GITHUB_EVENT_NAME' in long_run
     assert 'test_two_closed_seasons_archive_compare_extend_and_restart[${CLOCK}]' in long_run
     full = yaml.load((workflows / 'full-test-suite.yml').read_text(), Loader=yaml.BaseLoader)
-    assert any('-m "not long_season"' in step.get('run', '') for step in full['jobs']['backend-full']['steps'])
+    assert any('--marker "not long_season"' in step.get('run', '') for step in full['jobs']['backend-full']['steps'])

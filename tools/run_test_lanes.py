@@ -15,17 +15,17 @@ together name every collected test exactly once.
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
 import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 import threading
 import time
-import xml.etree.ElementTree as ElementTree
+from collections import defaultdict
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 WEIGHTS = Path(__file__).with_name("test_file_seconds.json")

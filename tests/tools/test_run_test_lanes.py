@@ -2,14 +2,20 @@
 
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 from tools.diagnostics.check_test_partition import problems
-from tools.run_test_lanes import assign, by_file, estimate, lanes_of_runner, measured_files
+from tools.run_test_lanes import (
+    assign,
+    by_file,
+    estimate,
+    lanes_of_runner,
+    measured_files,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 SMALL = ("tests/test_smoke.py", "tests/domain/test_match_result_outcome_integrity.py")

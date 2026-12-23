@@ -110,6 +110,7 @@ jobs:
 
   frontend-full:
     name: Frontend full tests + build
+    if: inputs.paths == 'tests'
     runs-on: ubuntu-latest
     defaults:
       run:

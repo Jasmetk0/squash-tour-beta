@@ -1528,8 +1528,14 @@ class L2Runtime:
             self._durable = True
             db.execute("COMMIT")
         except BaseException:
-            db.execute("ROLLBACK")
-            self._durable = False
+            if db.in_transaction:
+                db.execute("ROLLBACK")
+                self._durable = False
+            else:
+                # SQLite undid a failed COMMIT itself, or the COMMIT did succeed. The row tells.
+                with contextlib.suppress(sqlite3.Error):
+                    self._durable = db.execute("SELECT 1 FROM g2_drafts WHERE branch_id=? AND link=?",
+                                               (self.pointer_id, link)).fetchone() is not None
             raise
         self.draft_link = link
         self._journal_digests = digests

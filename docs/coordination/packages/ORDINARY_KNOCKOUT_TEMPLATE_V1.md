@@ -4,7 +4,8 @@
 shared Python domain component following #2258 and review packets #2397, against
 `buuk@fa4cd02dc5227768f75b3d12d3501a40ded30a68`. No changes to existing draw schemas, historical Saved data,
 source packages, current default policy, API or integration candidate. No copied
-historical values: all test vectors are synthetic from the #2258 prior probe.
+historical player, match or entry records: all test vectors are synthetic,
+based on the #2258 prior probe and geometry-only longitudinal witnesses.
 
 ## Contract
 
@@ -37,15 +38,49 @@ schedule, source/evidence and approval must pass their own boundaries.
 
 `PYTHONPATH=src python -m pytest tests/domain/test_ordinary_knockout_template.py`
 
-30 focused pytest cases (11 geometry vectors, cross-edition reuse/fingerprint
+33 focused pytest cases (13 geometry vectors, cross-edition reuse/fingerprint
 checks, seven compatibility blockers, seven invalid inputs, corruption guard
-and three actual ranking/Entry/Draw/W52 schedule-plan checks). Test inputs
+and four actual ranking/Entry/Draw/W52 schedule-plan checks). Test inputs
 cover Main28/32/48/56/96/128, no Q, single-round Q, padded Q, and equal vs
 unequal sections. No match engine, Save, Replay, publication or native Gen II
 career execution in these domain tests. Prior #2258 probe not claimed executed.
 The local executor failed; first actual Python execution is expected from
 existing Fast CI on this Draft PR. Record exact-head job outcome before review.
 Do not treat pending or skipped jobs as passes.
+
+## Longitudinal geometry witnesses (2000–2026)
+
+Read one repository profile per season (27/27) from the pinned season PR
+crosswalk in #2258 (head `53814bb3d563da2810004f0cb7cf44eaca27f28e`).
+Selection: first dated regular ATP calendar occurrence in each season,
+ties by stable edition ID. This is a deliberately narrow chronological
+sample, heavily concentrated in one series; not an estimate of the
+distribution of all ATP formats. Existing profile evidence, not new
+external source verification, not edition approval or rights clearance.
+
+25 profile D gates are checked and two are open; of the 25, one is a
+hybrid, leaving 24 ordinary knockout geometry witnesses in five shapes:
+
+| Main real | Q real | Q sections | Sample witnesses |
+| ---: | ---: | ---: | ---: |
+| 32 | 32 | 4 | 10 |
+| 28 | 32 | 4 | 3 |
+| 28 | 16 | 4 | 6 |
+| 32 | 16 | 4 | 1 |
+| 32 | 24 | 6 | 4 |
+
+These are geometry groups only, not whole ruleset versions. 13/27 entry
+(E) gates are open; the remaining 14 are marked checked with qualifications.
+Do not infer nominal entry or seeding policy from a final draw. In 2004
+Q structure remains unverified; in 2008 nominal Q seeding remains
+unresolved despite a candidate geometry. The 2007 checked D profile is
+a hybrid with a Main draw elimination phase before groups and final KO,
+requiring a separate phase-graph template, rather than ordinary KO.
+The 32-Q32 and 28-Q32 shapes add two synthetic tests with equal eight-slot
+sections, 59 and 55 played planned nodes respectively, and an additional
+three-round Q through the existing draw and schedule functions. The
+synthetic Master-compatible cases do not assert equivalent historic ATP
+entry or seed policies and create no historical edition binding.
 
 ## Next work
 

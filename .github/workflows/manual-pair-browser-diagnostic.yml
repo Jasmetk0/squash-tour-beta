@@ -113,6 +113,13 @@ jobs:
               Write-Output ("Failure detail: " + $_.FullName)
               Get-Content -Path $_.FullName -Tail 100
             }
+      - name: Show the desktop log of a failed acceptance
+        if: failure()
+        shell: pwsh
+        run: |
+          $acceptanceRoot = Join-Path $env:RUNNER_TEMP "internal-manual-pair-evidence"
+          Get-ChildItem -Path $acceptanceRoot -Filter "05-desktop-acceptance.log" -Recurse -ErrorAction SilentlyContinue |
+            ForEach-Object { Write-Output $_.FullName; Get-Content -Path $_.FullName -Tail 200 }
       - name: Preserve reports, exact inputs, HTTP evidence and SQLite
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

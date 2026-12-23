@@ -9,7 +9,7 @@ import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
-from beta_engine.experiment_gen2 import native_creation
+from beta_engine.experiment_gen2 import native_creation, runtime_l2
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.native_entry_portfolio import CONCRETE_AVAILABILITY, reviewed_package
 from tests.api.test_gen2_native_entry_portfolio import finish_due
@@ -21,6 +21,13 @@ from tools import bench_fax_v03_full_season as bench
 V2 = "entry_portfolio_result.v2"
 pytestmark = pytest.mark.smoke
 A, B = "synthetic-portfolio-a", "synthetic-portfolio-b"
+
+
+@pytest.fixture(autouse=True)
+def l5_profile(monkeypatch):
+    """The ledger reads its profile on import; another test may have imported it before."""
+    monkeypatch.setattr(runtime_l2, "INCR", True)
+    monkeypatch.setattr(runtime_l2, "SHARE", True)
 
 
 def _create(folder, name, *options, seasons=2):

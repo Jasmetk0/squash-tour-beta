@@ -151,6 +151,7 @@ def test_a_needed_event_of_another_owner_is_rejected(archive, decoded):
 
 
 def test_a_match_missing_from_its_events_fails_as_in_the_complete_pass(archive, decoded, monkeypatch):
+    monkeypatch.delenv(archive_facts.FLAG, raising=False)  # The memo would skip the second decode.
     rt, append = archive
     append([("m0", "branch"), ("m1", "branch")], keys=["match:m0", "match:absent"])
     for mode in ("0", "1"):

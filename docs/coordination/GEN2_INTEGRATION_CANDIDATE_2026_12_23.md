@@ -74,10 +74,23 @@ uvedených bězích stejný.
 - **Pád programu:** `tools/check_gen2_kill_resume.py` kariéru osmkrát násilně ukončil (SIGKILL), z toho čtyřikrát kolem
   Save. Čtyřikrát se obnovil rozpracovaný stav, `integrity_check` byl vždy v pořádku a dohraná kariéra je totožná
   s nepřerušenou.
+- **Režimy přepínačů:** první běh měl limit 120 minut. Se zapnutými přepínači prošlo 1 525 testů a 26 selhalo, ostatní tři
+  režimy limit přerušil asi na 91 %. Všechna selhání mají příčinu v testech nebo v nastavení zkoušky, ne v enginu:
+  - 21 testů používá zjednodušenou náhradu runtime, která nemá údaje potřebné pro `ARCHIVE_FACTS`, a 1 test počítá
+    dekódování, které přepínač vynechá. Tyto testy teď výslovně zkoušejí úplné čtení, přepínač má vlastní testy.
+  - Test přihlášek v2 (3×) a nástroj pro měření (2× v regresi) závisely na pořadí testů: ledger čte svůj profil už při
+    importu. Testy si profil nově nastaví samy.
+  - `test_internal_gen2_migration_play_replay_and_gen1_fallback` četl počítadla, do kterých psal i kompilovaný zápis
+    zapnutý jiným testem. Test ho teď pro referenční větev vypne.
+  - V režimu `verify` navíc 24 testů skončilo hláškou `Requested verification requires the compiled model encoder`.
+    `TERMINAL_DIGEST_REUSE=verify` kompilovaný zápis vyžaduje a tyto testy běží záměrně bez něj. Odmítnutí je správné,
+    tato kombinace se zkoušet nemá.
 - **FAX `following` a `seven`:** noční chyby způsobil limit 120 s v HTTP klientu testu, ne špatný výsledek. Limit je teď
   600 s, ověřuje ho běh 51417242424.
 
 ## 5. Měření
+
+Úplná čísla: `docs/testing/GEN2_INTEGRATION_MEASUREMENTS_20261223.md`.
 
 `tools/measure_gen2_integration.py`, běh 51404162546, vždy celé porovnání na jednom stroji a jedna kariéra najednou.
 
@@ -119,6 +132,8 @@ Závěr: správnost na tomto vzorku sedí, měřitelný přínos se neprokázal.
 - Každé otevření a Restore znovu ověřuje minulá Finals, čas roste s délkou kariéry.
 - Přihlášky v1 ukládají při každém rozhodnutí všechny dřívější přihlášky, databáze roste kvadraticky. Řeší to v2.
 - Klasická nativní cesta (mimo L5) má po několika týdnech požadavky kolem 100 s.
+- Občasné selhání desktopové aplikace na Windows (krok `desktop-acceptance` a Windows preview, stejně i na #2360): prohlížeči selhalo spojení s místním serverem s chybou `ERR_NO_BUFFER_SPACE`. Je to známá chyba Chromia ([crbug 572515601](https://crbug.com/572515601)), engine ji nezpůsobuje. Opravu obsahuje Playwright od verze 1.65.0, proto je zámek závislostí pro Windows zvýšen z 1.64.1 na 1.65.0. Přímý záznam chyby je z jednoho běhu; u starších selhání podrobnosti chybí, jejich průběh tomu ale odpovídá.
+  Příčina není známá. Při dalším selhání se vypíše obsah stránky a síťové požadavky.
 - Bodový výpočet Gen I vyžaduje body za semifinále kvalifikace i tam, kde se nehraje.
 - Přepínače mimo kombinaci C nejsou v kombinaci změřené na celé sezóně.
 - CodeQL hlásí `gen2_managed_admin.py` (text výjimky v odpovědi). Je to pevná věta, upozornění zůstává otevřené pro

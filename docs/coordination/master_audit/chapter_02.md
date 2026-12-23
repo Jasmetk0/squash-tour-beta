@@ -2,18 +2,18 @@
 
 [Metodika](README.md) · [Index](chapter_index.md) · [Registr](source_registry.md) · [M 326-L408](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L326-L408) · 23. 12. 2026
 
-**Inventarizováno N = 218, účinné E = 195.** Audit B 122/195, C 126/195. Ověřená shoda B 10/195, C 9/195. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
+**Inventarizováno N = 218, účinné E = 195.** Audit B 195/195, C 195/195 (R02, audit ≠ shoda). Ověřená shoda B 10/195, C 9/195. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
 
 | Stav | B | C |
 |---|---:|---:|
 | IMPLEMENTED & VERIFIED | 10 | 9 |
 | IMPLEMENTED | 6 | 6 |
-| PARTIAL | 88 | 97 |
-| INCORRECT | 18 | 14 |
-| NOT IMPLEMENTED | 0 | 0 |
+| PARTIAL | 145 | 150 |
+| INCORRECT | 23 | 19 |
+| NOT IMPLEMENTED | 11 | 11 |
 | UNDECIDED | 23 | 23 |
 | SUPERSEDED | 0 | 0 |
-| NOT YET AUDITED | 73 | 69 |
+| NOT YET AUDITED | 0 | 0 |
 
 B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/squash-tour-beta/commit/fa4cd02dc5227768f75b3d12d3501a40ded30a68). C = kandidát [ae7f73098186bfb709db4db2ce9c1b5c27e51ef3](https://github.com/Jasmetk0/squash-tour-beta/commit/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3). M = řádky shodného Masteru. Každá položka platí pro produkt obecně, pokud v oddílu nebo řádku není užší vymezení. Příklady jsou kontrolní případy příslušného pravidla. Otevřené technické volby a provizorní směry jsou UNDECIDED. Přesun schválené funkce na později ji ponechává v E. Ø značí chybějící přímý důkaz nebo nepřiřazený PR. Nehodnocené PR jsou NOT YET AUDITED. Klíče V označují společné testy spuštěné zvlášť na B i C, G pouze C. Pokud je důkaz společný, každý pin stojí na vlastním běhu nebo vlastním čtení zdroje. Jednotlivá selhání nebo rozpory platí pro pojmenovanou cestu.
 
@@ -31,7 +31,7 @@ Rozhodnuto [M 328-L337](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd0
 | MA-02-0002 | 330 | Oba režimy opřít o tatáž data Runu, s příslušným časem a publikací | PARTIAL | PARTIAL | W2 V01–08 §8 D | Ø |
 | MA-02-0003 | 332 | Dát Vieweru podobu veřejného webu | PARTIAL | PARTIAL | K W1–2 | Ø |
 | MA-02-0004 | 332 | Viewer jen pro čtení → podrobně 2.2 | PARTIAL | PARTIAL | W1–3 V01–08 | Ø |
-| MA-02-0005 | 332 | Nabídnout několik samostatných fiktivních webů · MA-01-0028 | NOT YET AUDITED | NOT YET AUDITED | K | Ø |
+| MA-02-0005 | 332 | Nabídnout několik samostatných fiktivních webů · MA-01-0028 | PARTIAL | PARTIAL | R02PA + K | Ø |
 | MA-02-0006 | 332 | Jako hlavní současný web použít MSA Squash | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | K W2 | Ø |
 | MA-02-0007 | 333 | Admin generuje obsah | PARTIAL | PARTIAL | A V10–22 V29–32 §1/T1 | Ø |
 | MA-02-0008 | 333 | Admin simuluje | PARTIAL | PARTIAL | A V10–22 V29–32 §1/T1 | Ø |
@@ -39,12 +39,12 @@ Rozhodnuto [M 328-L337](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd0
 | MA-02-0010 | 333 | Admin spravuje svět v celém rozsahu | PARTIAL | PARTIAL | A V10–22 V29–32 §1/T1 | Ø |
 | MA-02-0011 | 335 | Přípustné samostatné cesty pro oba režimy, bez povinného konkrétního prefixu | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | K W2 | Ø |
 | MA-02-0012 | 335 | Oddělit i obsah stránek nad rámec skrytí editace | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | K W1–2 | Ø |
-| MA-02-0013 | 337 | PA · provést FAX v Adminu | NOT YET AUDITED | NOT YET AUDITED | A §1/G1,F V09 | Ø |
-| MA-02-0014 | 337 | PA · zkontrolovat tam celý FAX | NOT YET AUDITED | NOT YET AUDITED | A §1/G1,F V09 | Ø |
-| MA-02-0015 | 337 | PA · provést prázdný Run se dvěma hráči v Adminu | NOT YET AUDITED | NOT YET AUDITED | A §1/T1 | Ø |
-| MA-02-0016 | 337 | PA · zkontrolovat tam jeho zápas a uložení | NOT YET AUDITED | NOT YET AUDITED | A §1/T1 | Ø |
+| MA-02-0013 | 337 | PA · provést FAX v Adminu | PARTIAL | PARTIAL | R02PA + A §1/G1,F V09 | Ø |
+| MA-02-0014 | 337 | PA · zkontrolovat tam celý FAX | PARTIAL | PARTIAL | R02PA + A §1/G1,F V09 | Ø |
+| MA-02-0015 | 337 | PA · provést prázdný Run se dvěma hráči v Adminu | PARTIAL | PARTIAL | R02PA + A §1/T1 | Ø |
+| MA-02-0016 | 337 | PA · zkontrolovat tam jeho zápas a uložení | PARTIAL | PARTIAL | R02PA + A §1/T1 | Ø |
 | MA-02-0017 | 337 | PA · provést později doplněný ATP průchod v Adminu | PARTIAL | PARTIAL | M6413 A V36–37 | Ø |
-| MA-02-0018 | 337 | PA · zkontrolovat sportovní průchod ATP v Adminu | NOT YET AUDITED | NOT YET AUDITED | M6413 A V36–37 | Ø |
+| MA-02-0018 | 337 | PA · zkontrolovat sportovní průchod ATP v Adminu | PARTIAL | PARTIAL | R02PA + M6413 A V36–37 | Ø |
 | MA-02-0019 | 337 | PA · nepodmínit průchod samostatně funkčním Viewerem | PARTIAL | PARTIAL | K W2 A §1/T1 | Ø |
 | MA-02-0020 | 337 | PA · nevyžadovat konkrétní stránky Vieweru | PARTIAL | PARTIAL | K W2 A §1/T1 | Ø |
 | MA-02-0021 | 337 | PA · nevyžadovat mapování protějšků | PARTIAL | PARTIAL | K W2 A §1/T1 | Ø |
@@ -54,8 +54,8 @@ Rozhodnuto [M 328-L337](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd0
 | MA-02-0025 | 337 | PA · ponechat oddělení režimů jako cíl | IMPLEMENTED | IMPLEMENTED | K M6322 | Ø |
 | MA-02-0026 | 337 | PA · i existující veřejné údaje musí odpovídat skutečnosti | PARTIAL | PARTIAL | V03–08 W2 D | Ø |
 | MA-02-0027 | 337 | PA · i existující Viewer dodržuje hranici zveřejnění | INCORRECT | PARTIAL | R W1–3 G01–05 | Ø |
-| MA-02-0028 | 337 | PA · hráčská AI nedostane budoucí informace | NOT YET AUDITED | NOT YET AUDITED | D | Ø |
-| MA-02-0029 | 337 | První verzi Vieweru vztahovat k vydání vrstvy, bez automatického termínu PA | NOT YET AUDITED | NOT YET AUDITED | M6055 K | Ø |
+| MA-02-0028 | 337 | PA · hráčská AI nedostane budoucí informace | PARTIAL | PARTIAL | R02PA + D | Ø |
+| MA-02-0029 | 337 | První verzi Vieweru vztahovat k vydání vrstvy, bez automatického termínu PA | PARTIAL | PARTIAL | R02PA + M6055 K | Ø |
 
 ## 2.2 · Viewer
 
@@ -115,58 +115,58 @@ Cíle [M 353-L364](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc52
 | MA-02-0072 | 366 | Ručně zasáhnout do každého modelovaného pravidla | PARTIAL | PARTIAL | V27–28 A | Ø |
 | MA-02-0073 | 366 | Ručně zasáhnout do každého modelovaného stavu | PARTIAL | PARTIAL | V10–12 V17 A | Ø |
 | MA-02-0074 | 366 | Ručně přepsat každý autoritativní údaj | PARTIAL | PARTIAL | V10–12 V17 A | Ø |
-| MA-02-0075 | 366 | Ručně změnit každé rozhodnutí hráčské AI | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
+| MA-02-0075 | 366 | Ručně změnit každé rozhodnutí hráčské AI | NOT IMPLEMENTED | NOT IMPLEMENTED | R02OVR + A | Ø |
 | MA-02-0076 | 366 | Zásah omezit na vybraný Run | PARTIAL | PARTIAL | V10–12 V21 V28 | Ø |
 | MA-02-0077 | 366 | Dodržet vybranou branch | PARTIAL | PARTIAL | V10–12 V21 V28 | Ø |
 | MA-02-0078 | 366 | Dodržet časový bod | PARTIAL | PARTIAL | V10–12 V21 V28 | Ø |
 | MA-02-0079 | 366 | Uchovat původ Manual nebo Manual Override | PARTIAL | PARTIAL | V17 A | Ø |
 | MA-02-0080 | 366 | Dohledat zásah v Audit Logu | PARTIAL | PARTIAL | V10 V17 V31 A | Ø |
-| MA-02-0081 | 366 | Neotevírat znovu oprávnění přepsat podporovanou hodnotu u každého dalšího systému | NOT YET AUDITED | NOT YET AUDITED | M366 | Ø |
+| MA-02-0081 | 366 | Neotevírat znovu oprávnění přepsat podporovanou hodnotu u každého dalšího systému | PARTIAL | PARTIAL | R02OVR + M366 | Ø |
 | MA-02-0082 | 366 | Konkrétní workflow zásahů jednotlivých systémů | UNDECIDED | UNDECIDED | M | Ø |
 | MA-02-0083 | 366 | Konkrétní UI zásahů | UNDECIDED | UNDECIDED | M | Ø |
-| MA-02-0084 | 368 | Povolit vědomou odchylku od sportovního pravidla | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0085 | 368 | Povolit odchylku od sezonního pravidla | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0086 | 368 | Výjimku zřetelně označit | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0087 | 368 | Výjimku před provedením potvrdit | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
+| MA-02-0084 | 368 | Povolit vědomou odchylku od sportovního pravidla | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0085 | 368 | Povolit odchylku od sezonního pravidla | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0086 | 368 | Výjimku zřetelně označit | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0087 | 368 | Výjimku před provedením potvrdit | PARTIAL | PARTIAL | R02OVR + A | Ø |
 | MA-02-0088 | 368 | Neuložit technicky nemožný stav | PARTIAL | PARTIAL | V11–12 V15 V21 V28 V32 | Ø |
 | MA-02-0089 | 368 | Neuložit poškozený stav | PARTIAL | PARTIAL | V11–12 V15 V21 V28 V32 | Ø |
-| MA-02-0090 | 368 | Nepřipustit dva autoritativní vítěze téhož zápasu | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0091 | 368 | Nepřipustit odkaz na chybějícího hráče | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
+| MA-02-0090 | 368 | Nepřipustit dva autoritativní vítěze téhož zápasu | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0091 | 368 | Nepřipustit odkaz na chybějícího hráče | PARTIAL | PARTIAL | R02OVR + A | Ø |
 | MA-02-0092 | 368 | Ukázat celý rozsah nutných souvisejících změn | PARTIAL | PARTIAL | V10 V19 A G07 | Ø |
 | MA-02-0093 | 368 | Zapsat celý Manual Override atomicky | PARTIAL | PARTIAL | V10–12 V15 A | Ø |
-| MA-02-0094 | 370 | Výslovně změnit rozhodnutí AI | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0095 | 370 | Vědomě udělit sportovní výjimku | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0096 | 370 | Vědomě udělit policy výjimku | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0097 | 370 | Umožnit např. pozdní přihlášku | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0098 | 370 | Zobrazit varování o mimořádnosti | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0099 | 370 | Vysvětlit příčinu | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0100 | 370 | Vysvětlit dopady | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0101 | 370 | Nabídnout možné řešení | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0102 | 370 | Vyžádat explicitní souhlas | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0103 | 370 | Zaznamenat důvod výjimky | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0104 | 370 | Zachovat její auditní původ | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0105 | 370 | Bezpečnou výjimku signalizovat oranžově | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0106 | 370 | Neproveditelnou navazující operaci blokovat červeně | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0107 | 370 | Stejně blokovat operaci ohrožující integritu | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0108 | 370 | Omezit blokaci právě na dotčenou operaci | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0109 | 370 | Prověřit návaznost přihlášek | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0110 | 370 | Prověřit návaznost fieldu | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0111 | 370 | Prověřit návaznost losu | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0112 | 370 | Prověřit návaznost zápasů | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0113 | 370 | Prověřit návaznost rankingu | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0114 | 370 | Nevytvořit napůl platný zápis výjimky | NOT YET AUDITED | NOT YET AUDITED | A | Ø |
-| MA-02-0115 | 372 | Při mimořádně nepravděpodobném zásahu nabídnout také návrat ke vhodnému staršímu uloženému bodu | NOT YET AUDITED | NOT YET AUDITED | A §7 | Ø |
-| MA-02-0116 | 372 | Umožnit zkoušet přirozenou cestu AI k žádanému rozhodnutí | NOT YET AUDITED | NOT YET AUDITED | A §7 | Ø |
-| MA-02-0117 | 372 | Uvést původní bod | NOT YET AUDITED | NOT YET AUDITED | A §7 | Ø |
-| MA-02-0118 | 372 | Popsat případné změny | NOT YET AUDITED | NOT YET AUDITED | A §7 | Ø |
-| MA-02-0119 | 372 | Popsat nejistotu | NOT YET AUDITED | NOT YET AUDITED | A §7 | Ø |
-| MA-02-0120 | 372 | Popsat přirozenost | NOT YET AUDITED | NOT YET AUDITED | A §7 | Ø |
-| MA-02-0121 | 372 | Uvést možné dopady | NOT YET AUDITED | NOT YET AUDITED | A §7 | Ø |
-| MA-02-0122 | 372 | Hledat v oddělené kandidátní větvi | NOT YET AUDITED | NOT YET AUDITED | A §7 | Ø |
-| MA-02-0123 | 372 | Při hledání neměnit originál | NOT YET AUDITED | NOT YET AUDITED | A §7 | Ø |
-| MA-02-0124 | 372 | Přijmout kandidáta jako autoritativní jen explicitní volbou | NOT YET AUDITED | NOT YET AUDITED | A §7 | Ø |
-| MA-02-0125 | 372 | Nezaručit existenci přirozené cesty | NOT YET AUDITED | NOT YET AUDITED | A §7 | Ø |
-| MA-02-0126 | 372 | Nezaměnit Match Reconstruction za rekonstrukci všech rozhodnutí AI | NOT YET AUDITED | NOT YET AUDITED | A §7 | Ø |
+| MA-02-0094 | 370 | Výslovně změnit rozhodnutí AI | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0095 | 370 | Vědomě udělit sportovní výjimku | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0096 | 370 | Vědomě udělit policy výjimku | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0097 | 370 | Umožnit např. pozdní přihlášku | NOT IMPLEMENTED | NOT IMPLEMENTED | R02OVR + A | Ø |
+| MA-02-0098 | 370 | Zobrazit varování o mimořádnosti | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0099 | 370 | Vysvětlit příčinu | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0100 | 370 | Vysvětlit dopady | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0101 | 370 | Nabídnout možné řešení | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0102 | 370 | Vyžádat explicitní souhlas | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0103 | 370 | Zaznamenat důvod výjimky | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0104 | 370 | Zachovat její auditní původ | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0105 | 370 | Bezpečnou výjimku signalizovat oranžově | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0106 | 370 | Neproveditelnou navazující operaci blokovat červeně | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0107 | 370 | Stejně blokovat operaci ohrožující integritu | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0108 | 370 | Omezit blokaci právě na dotčenou operaci | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0109 | 370 | Prověřit návaznost přihlášek | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0110 | 370 | Prověřit návaznost fieldu | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0111 | 370 | Prověřit návaznost losu | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0112 | 370 | Prověřit návaznost zápasů | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0113 | 370 | Prověřit návaznost rankingu | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0114 | 370 | Nevytvořit napůl platný zápis výjimky | PARTIAL | PARTIAL | R02OVR + A | Ø |
+| MA-02-0115 | 372 | Při mimořádně nepravděpodobném zásahu nabídnout také návrat ke vhodnému staršímu uloženému bodu | NOT IMPLEMENTED | NOT IMPLEMENTED | R02CAND + A §7 | Ø |
+| MA-02-0116 | 372 | Umožnit zkoušet přirozenou cestu AI k žádanému rozhodnutí | NOT IMPLEMENTED | NOT IMPLEMENTED | R02CAND + A §7 | Ø |
+| MA-02-0117 | 372 | Uvést původní bod | PARTIAL | PARTIAL | R02CAND + A §7 | Ø |
+| MA-02-0118 | 372 | Popsat případné změny | PARTIAL | PARTIAL | R02CAND + A §7 | Ø |
+| MA-02-0119 | 372 | Popsat nejistotu | NOT IMPLEMENTED | NOT IMPLEMENTED | R02CAND + A §7 | Ø |
+| MA-02-0120 | 372 | Popsat přirozenost | NOT IMPLEMENTED | NOT IMPLEMENTED | R02CAND + A §7 | Ø |
+| MA-02-0121 | 372 | Uvést možné dopady | PARTIAL | PARTIAL | R02CAND + A §7 | Ø |
+| MA-02-0122 | 372 | Hledat v oddělené kandidátní větvi | NOT IMPLEMENTED | NOT IMPLEMENTED | R02CAND + A §7 | Ø |
+| MA-02-0123 | 372 | Při hledání neměnit originál | PARTIAL | PARTIAL | R02CAND + A §7 | Ø |
+| MA-02-0124 | 372 | Přijmout kandidáta jako autoritativní jen explicitní volbou | PARTIAL | PARTIAL | R02CAND + A §7 | Ø |
+| MA-02-0125 | 372 | Nezaručit existenci přirozené cesty | PARTIAL | PARTIAL | R02CAND + A §7 | Ø |
+| MA-02-0126 | 372 | Nezaměnit Match Reconstruction za rekonstrukci všech rozhodnutí AI | PARTIAL | PARTIAL | R02CAND + A §7 | Ø |
 | MA-02-0127 | 372 | Práh mimořádné nepravděpodobnosti | UNDECIDED | UNDECIDED | M | Ø |
 | MA-02-0128 | 372 | Metoda měření | UNDECIDED | UNDECIDED | M | Ø |
 | MA-02-0129 | 372 | Algoritmus hledání | UNDECIDED | UNDECIDED | M | Ø |
@@ -175,14 +175,14 @@ Cíle [M 353-L364](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc52
 | MA-02-0132 | 374 | PA · volbu vázat na vybranou branch | PARTIAL | PARTIAL | H V23–26 G06 | Ø |
 | MA-02-0133 | 374 | PA · zahrnout minulé týdny | PARTIAL | PARTIAL | H V23–26 G06 | Ø |
 | MA-02-0134 | 374 | PA · prohlížet dobový stav světa | PARTIAL | PARTIAL | H V23–26 | Ø |
-| MA-02-0135 | 374 | PA · prohlížet tehdejší hráče | NOT YET AUDITED | PARTIAL | H G06 | Ø |
-| MA-02-0136 | 374 | PA · prohlížet tehdejší soutěže | NOT YET AUDITED | PARTIAL | H G06 | Ø |
-| MA-02-0137 | 374 | PA · prohlížet tehdejší výsledky | NOT YET AUDITED | PARTIAL | H G06 | Ø |
-| MA-02-0138 | 374 | PA · prohlížet tehdejší losy | NOT YET AUDITED | NOT YET AUDITED | H V27 | Ø |
-| MA-02-0139 | 374 | PA · prohlížet tehdejší rankingy | NOT YET AUDITED | PARTIAL | H G06 | Ø |
+| MA-02-0135 | 374 | PA · prohlížet tehdejší hráče | PARTIAL | PARTIAL | R02HIST + H G06 | Ø |
+| MA-02-0136 | 374 | PA · prohlížet tehdejší soutěže | PARTIAL | PARTIAL | R02HIST + H G06 | Ø |
+| MA-02-0137 | 374 | PA · prohlížet tehdejší výsledky | PARTIAL | PARTIAL | R02HIST + H G06 | Ø |
+| MA-02-0138 | 374 | PA · prohlížet tehdejší losy | PARTIAL | PARTIAL | R02HIST + H V27 | Ø |
+| MA-02-0139 | 374 | PA · prohlížet tehdejší rankingy | PARTIAL | PARTIAL | R02HIST + H G06 | Ø |
 | MA-02-0140 | 374 | PA · prohlížet tehdejší historii | PARTIAL | PARTIAL | H V23 §1/T3 G06 | Ø |
-| MA-02-0141 | 374 | PA · zpřístupnit Replay z daného týdne | NOT YET AUDITED | NOT YET AUDITED | H V33 §1/T1 G06 | Ø |
-| MA-02-0142 | 374 | PA · prohlížet příslušný interní audit | NOT YET AUDITED | NOT YET AUDITED | H V33 §1/T1 G06 | Ø |
+| MA-02-0141 | 374 | PA · zpřístupnit Replay z daného týdne | PARTIAL | PARTIAL | R02HIST + H V33 §1/T1 G06 | Ø |
+| MA-02-0142 | 374 | PA · prohlížet příslušný interní audit | PARTIAL | PARTIAL | R02HIST + H V33 §1/T1 G06 | Ø |
 | MA-02-0143 | 374 | PA · samotná volba týdne nemění přítomnost | PARTIAL | PARTIAL | H V23–26 G06 | Ø |
 | MA-02-0144 | 374 | PA · samotná volba týdne nemění historii | PARTIAL | PARTIAL | H V23–26 G06 | Ø |
 | MA-02-0145 | 374 | PA · číst z časově příslušného stavu či snapshotu | PARTIAL | PARTIAL | H V23–26 V33 G06 | Ø |
@@ -216,7 +216,7 @@ Rozhodnutí a pozdější možnost [M 378-L392](https://github.com/Jasmetk0/squa
 | MA-02-0166 | 384 | Zachovat na ní viditelnou volbu Viewer | INCORRECT | INCORRECT | K W2 | Ø |
 | MA-02-0167 | 384 | Zobrazit ji v neaktivním stavu | INCORRECT | INCORRECT | K W2 | Ø |
 | MA-02-0168 | 384 | Vysvětlit „Nejdříve otevři Run“ | INCORRECT | INCORRECT | K W2 | Ø |
-| MA-02-0169 | 384 | Při přechodu bez Runu nepoužít potichu naposledy otevřený Run | NOT YET AUDITED | NOT YET AUDITED | K W2 | Ø |
+| MA-02-0169 | 384 | Při přechodu bez Runu nepoužít potichu naposledy otevřený Run | PARTIAL | PARTIAL | R02MODE + K W2 | Ø |
 | MA-02-0170 | 384 | Vést z globálního scope přes Runs a konkrétní volbu Runu | PARTIAL | PARTIAL | K W2 | Ø |
 | MA-02-0171 | 384 | Nabídnout u něj Otevřít ve Vieweru | INCORRECT | INCORRECT | K W2 | Ø |
 | MA-02-0172 | 386 | Viewer → Admin zachová konkrétní Run v cestě /viewer/runs/... | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | K W2 | Ø |
@@ -226,19 +226,19 @@ Rozhodnutí a pozdější možnost [M 378-L392](https://github.com/Jasmetk0/squa
 | MA-02-0176 | 386 | Viewer → Admin převezme kolo | INCORRECT | INCORRECT | K | Ø |
 | MA-02-0177 | 386 | Viewer → Admin převezme zápas | INCORRECT | INCORRECT | K | Ø |
 | MA-02-0178 | 386 | Viewer → Admin otevře stránku téhož konkrétního objektu | INCORRECT | INCORRECT | K W2 | Ø |
-| MA-02-0179 | 386 | Admin → Viewer zachová Run | NOT YET AUDITED | NOT YET AUDITED | K W2 | Ø |
-| MA-02-0180 | 386 | Admin → Viewer použije příslušnou Viewer Branch dle M390 | NOT YET AUDITED | NOT YET AUDITED | K W2 | Ø |
-| MA-02-0181 | 386 | Admin → Viewer zachová sezonu | NOT YET AUDITED | NOT YET AUDITED | K W2 | Ø |
-| MA-02-0182 | 386 | Admin → Viewer zachová turnaj | NOT YET AUDITED | NOT YET AUDITED | K W2 | Ø |
-| MA-02-0183 | 386 | Admin → Viewer zachová kolo | NOT YET AUDITED | NOT YET AUDITED | K W2 | Ø |
-| MA-02-0184 | 386 | Admin → Viewer zachová zápas | NOT YET AUDITED | NOT YET AUDITED | K W2 | Ø |
-| MA-02-0185 | 386 | Admin → Viewer otevře týž konkrétní objekt | NOT YET AUDITED | NOT YET AUDITED | K W2 | Ø |
+| MA-02-0179 | 386 | Admin → Viewer zachová Run | PARTIAL | PARTIAL | R02MODE + K W2 | Ø |
+| MA-02-0180 | 386 | Admin → Viewer použije příslušnou Viewer Branch dle M390 | PARTIAL | PARTIAL | R02MODE + K W2 | Ø |
+| MA-02-0181 | 386 | Admin → Viewer zachová sezonu | INCORRECT | INCORRECT | R02MODE + K W2 | Ø |
+| MA-02-0182 | 386 | Admin → Viewer zachová turnaj | INCORRECT | INCORRECT | R02MODE + K W2 | Ø |
+| MA-02-0183 | 386 | Admin → Viewer zachová kolo | INCORRECT | INCORRECT | R02MODE + K W2 | Ø |
+| MA-02-0184 | 386 | Admin → Viewer zachová zápas | INCORRECT | INCORRECT | R02MODE + K W2 | Ø |
+| MA-02-0185 | 386 | Admin → Viewer otevře týž konkrétní objekt | INCORRECT | INCORRECT | R02MODE + K W2 | Ø |
 | MA-02-0186 | 388 | Existuje-li přesný protějšek, neskončit na obecném hubu | INCORRECT | INCORRECT | K W2 W4 | Ø |
-| MA-02-0187 | 390 | Běžné přepnutí z Adminu nikdy samo nemění Viewer Branch | NOT YET AUDITED | NOT YET AUDITED | K §7 | Ø |
-| MA-02-0188 | 390 | Z jiné Admin branche hledat objekt na stávající Viewer Branch | NOT YET AUDITED | NOT YET AUDITED | K §7 | Ø |
-| MA-02-0189 | 390 | Na stávající Viewer Branch hledat také odpovídající week | NOT YET AUDITED | NOT YET AUDITED | K §7 | Ø |
-| MA-02-0190 | 390 | Při chybějícím protějšku zvolit nejbližší smysluplný cíl | NOT YET AUDITED | NOT YET AUDITED | K §7 | Ø |
-| MA-02-0191 | 390 | Náhradní cíl vysvětlit | NOT YET AUDITED | NOT YET AUDITED | K §7 | Ø |
+| MA-02-0187 | 390 | Běžné přepnutí z Adminu nikdy samo nemění Viewer Branch | PARTIAL | PARTIAL | R02MODE + K §7 | Ø |
+| MA-02-0188 | 390 | Z jiné Admin branche hledat objekt na stávající Viewer Branch | NOT IMPLEMENTED | NOT IMPLEMENTED | R02MODE + K §7 | Ø |
+| MA-02-0189 | 390 | Na stávající Viewer Branch hledat také odpovídající week | NOT IMPLEMENTED | NOT IMPLEMENTED | R02MODE + K §7 | Ø |
+| MA-02-0190 | 390 | Při chybějícím protějšku zvolit nejbližší smysluplný cíl | PARTIAL | PARTIAL | R02MODE + K §7 | Ø |
+| MA-02-0191 | 390 | Náhradní cíl vysvětlit | NOT IMPLEMENTED | NOT IMPLEMENTED | R02MODE + K §7 | Ø |
 | MA-02-0192 | 390 | Určovat zobrazovanou branch oddělenou výslovnou akcí Adminu | IMPLEMENTED & VERIFIED | PARTIAL | §7/0048–52 §8/0009–16 | Ø |
 | MA-02-0193 | 392 | Pozdější možnost druhého okna Vieweru | UNDECIDED | UNDECIDED | M | Ø |
 | MA-02-0194 | 392 | Souběžné sledování posledního Save při simulaci jako příklad užití | UNDECIDED | UNDECIDED | M | Ø |
@@ -256,7 +256,7 @@ Rozhodnutí, cíl a otevřené příklady [M 394-L408](https://github.com/Jasmet
 | MA-02-0199 | 396 | Skrýt skutečný potenciál | PARTIAL | PARTIAL | R W1 G02–03 | Ø |
 | MA-02-0200 | 396 | Skrýt skutečné OVR | INCORRECT | PARTIAL | R W1–2 G01–03 | Ø |
 | MA-02-0201 | 396 | Skrýt detailní schopnosti | INCORRECT | PARTIAL | R W3 G02 | Ø |
-| MA-02-0202 | 398 | Globálním ovladačem v navbaru či jinde měnit rozsah odhalení | NOT YET AUDITED | NOT YET AUDITED | K R | Ø |
+| MA-02-0202 | 398 | Globálním ovladačem v navbaru či jinde měnit rozsah odhalení | NOT IMPLEMENTED | NOT IMPLEMENTED | R02PUB + K R | Ø |
 | MA-02-0203 | 400 | Vždy začínat se skrytými interními údaji nezávisle na názvu režimu | INCORRECT | PARTIAL | R W1–3 | Ø |
 | MA-02-0204 | 400 | Pracovní stupeň Public | UNDECIDED | UNDECIDED | M | Ø |
 | MA-02-0205 | 401 | Pracovní stupeň Ratings | UNDECIDED | UNDECIDED | M | Ø |
@@ -268,10 +268,10 @@ Rozhodnutí, cíl a otevřené příklady [M 394-L408](https://github.com/Jasmet
 | MA-02-0211 | 404 | Přesné názvy úrovní | UNDECIDED | UNDECIDED | M | Ø |
 | MA-02-0212 | 404 | Přesný obsah každé úrovně | UNDECIDED | UNDECIDED | M | Ø |
 | MA-02-0213 | 406 | Výslovně přeskočeno 5. 8. 2026, příklady nepovažovat za schválené režimy | UNDECIDED | UNDECIDED | M | Ø |
-| MA-02-0214 | 408 | Ani při reveal nevydávat interní zdravotní pravdu bez oddělení za veřejnou | NOT YET AUDITED | NOT YET AUDITED | R | Ø |
-| MA-02-0215 | 408 | Viewer pracuje jen s veřejným či odhadovaným zdravím | NOT YET AUDITED | NOT YET AUDITED | R W1 | Ø |
+| MA-02-0214 | 408 | Ani při reveal nevydávat interní zdravotní pravdu bez oddělení za veřejnou | PARTIAL | PARTIAL | R02PUB + R | Ø |
+| MA-02-0215 | 408 | Viewer pracuje jen s veřejným či odhadovaným zdravím | PARTIAL | PARTIAL | R02PUB + R W1 | Ø |
 | MA-02-0216 | 408 | Autoritativní zdravotní stav zpřístupnit Adminu | PARTIAL | PARTIAL | A V10–12 | Ø |
-| MA-02-0217 | 408 | Zachovat významový rozdíl skutečného a veřejného zdraví | NOT YET AUDITED | NOT YET AUDITED | R A | Ø |
+| MA-02-0217 | 408 | Zachovat významový rozdíl skutečného a veřejného zdraví | PARTIAL | PARTIAL | R02PUB + R A | Ø |
 | MA-02-0218 | 408 | Konkrétní zdravotní debug/reveal UX | UNDECIDED | UNDECIDED | M | Ø |
 
 ## Důkazy
@@ -395,3 +395,19 @@ Každý PROPOSAL je námět k rozhodnutí, bez schválení nebo změny sportovn�
 | Dlouhodobý provoz · 0130–0159 | G06 má malý vzorek. [§1/F](chapter_01.md#důkazy) a [N 66](https://github.com/Jasmetk0/squash-tour-beta/blob/bb75d533845bf3863c2318c6d0d444701c3a9203/docs/coordination/GEN2_OVERNIGHT_RESULTS_2026_12_23.md#L66) oddělují 10 516 zápasů na C od nedokončeného následného Full Replay bez kotvy (8 199,96 MiB překročilo limit 8 GiB). Není to měření času Vieweru ani všech kariér. | **PROPOSAL-02-004** Sledovat první stránku, přechod do dávné revize, změnu větve i souběh se Save na trvalé historii bez mazání. Odhalí drahá čtení, vyžádá si uložené kontrolní vzorky. Které časy načtení a paměť jsou přijatelné? |
 
 **Zbývající důkaz.** Prioritou jsou skutečný průchod výjimkou po uzávěrce s ověřením rollbacku všech pěti vazeb, chování AI bez budoucích informací, přirozená alternativa mimo originál a oddělený veřejný zdravotní stav. Zopakovat W3 na standardním desktopovém Chromium se sledováním změny vstupu a přepnutí Runu. U obecné a nativní cesty vždy evidovat zvlášť zvolenou větev, uloženou revizi, historický týden a výsledky po restartu.
+
+## R02 · Došetření všech zbývajících pravidel Viewer/Admin
+
+**R02PA.** Scope v66/v75, ordinary Admin musí umožnit FAX a empty two-player plus doplněný D01 ATP; first Viewer edition není first pre-alpha. K/W1–4 a §23 mají konkrétní MSA + rozdělené cesty, další samostatné veřejné weby jen dílčí (0005 P); zachování kódu Viewer a nezávislost plné simulace na jeho pokrytí je správný směr, ne doklad kompletních release gates. §1 T1/T2 a C G3 skutečné dva hráče/zápas/Save, ale HTTP/narrow routes a separate Managed shell nelze vydávat za obyčejný Admin UI průchod, P oba 0015/16. §1 G1/F a §31.41 plný FAX 25/50 a ATP 27 seasons distinct, aktuální C 2 internal sport seasons a failed long Replay memory guard. Native profile catalog G1 nenabízí D06 fixture, ATP package bindings/rights/approval a W52 actual play nedokončeny (§4, current #2398 geometry a #2399 integration separate). P 0013/14/18 za skutečné dílčí schopnosti, ne completed or validated career. §11 R11AI/G actual turn-pro perception, explicit unknown Financial Level, opaque engine truth boundary/forecast necertifikována; 0028 P, nepřipisovat futuro leak z pouhého použití historického score. 0029 P pro zachovaný oddělený release scope a actual route boundaries; ne otevřený nový termín Vieweru.
+
+**R02OVR.** A actual V10–12 transactional Admin health edit, V13–17 manual pool/CSV, V27–28 exact scoped source, §15 R15EDIT frozen replacement preview + commit with 409/422, R15A Manual next-slot entry portfolio (C) a §13 D09 typed draft repair. To dokládá meaningful narrow scope/approval/reason/impact/atomicity, nikoliv právo kdykoliv přepsat každé AI rozhodnutí v každém sportovním systému: 0075 N pro obecné rozhraní, 0094 P pro jednotlivou explicitní authored entry volbu a jiné narrower commands (not whole AI intervention). M366 nevyžaduje znovu schvalovat právo Admina, ale skutečné supported values/action per subsystem jsou dnes fragmentované; P 0081. M368/370 sport/policy výjimka na obecnou příčinu, audit a související entity není všeobecná authority, jednotlivé overrides s explicitním review jsou P. §16 T16-2 generic format override vs native default guard a §15 timing checks; běžná pozdní přihláška po cutoff zcela chybí jako explicitní reviewed late exception, N 0097, ne zaměňovat posunutí policy před notice. D09 scope a §25 readiness typed missing/invalid/unresolved optional, V10–12 actual guard bez write, stale/fingerprint errors v AP/G1, §4 T04-1 unresolved dependency nebyla vidět v preview, T13-4 legacy bad date+empty Ranked points validation clean. P pro výstrahy, reason/impact/options/consent/provenance, red/orange scope a komplexní návaznost, ne tvrzení že jsou skutečně pokryty všechny affected entry/field/draw/match/rank relationships. 
+[MatchResult B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/models.py#L205-L239) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/models.py#L205-L239) konkrétně validuje set winner/loser odlišné v actual pair, counted_sets odpovídají sets_won, match winner/loser rozdílní patří pair, completed winner vyhrál potřebný počet sets. §16 native input receipt plus T16-1/2 rozlišení typed result a native acceptance; §17 T17-3 reconstruction constraints mohou obsahovat rozpor ale nepřijímají jej jako match. V10–12 a §3/4 foreign identity/ref guards, jeden známý dependency preview gap. P 0090/91 pro konkrétní integrity checks a chybějící full exception graph, žádný nový pokus o duplicitního vítěze nebo claim actual Saved corruption. 0114 P pro atomicity narrow actual commands, ne celé hypotetické sportovní výjimky.
+
+**R02CAND.** §7 R07PAST/HARD/CAND a §17 R17RCN: Restore/Fork explicitní vybraný zdroj, immutable origin, Save boundaries a candidate review v isolated match reconstruction, případně nepovede. P pro origin/změny/impact/explicit volbu a safety, ale ne obecný naturalness workflow: N automatická nabídka staršího vhodného bodu na nepravděpodobný zásah, isolated candidate Branch search všech AI rozhodnutí (not same as single-match replay), nejistota/naturalness estimate. Same origin not mutated v konkrétním isolated match test, ne universální search integrity. 0124 explicitní Fork/Save samy o sobě nejsou candidate promotion authority. 0125 P omezený candidate search s honest no-match, 0126 P jednotlivá Match Reconstruction je explicitně omezený match model bez širší AI reconstruction, ne hotová ochranná mechanika choice panelu. M372 precise threshold/model otevřený; nevymýšlet nový statistický limit. 
+**R02HIST.** H/V23–26 a C G06 skutečně W1/W5 native exact Saved rankings/event/nine matches/rally detail, restart a silent readonly, ne celý libovolný week; V33 corrupted seed Replay odmítnut 400, ne průkaz historical player/tournament Replay UI. B historical navigation limited Home/Simulation/calendar/week/edition; §27 R27WORLD historical roster explicit unavailable, §21 canonical Q/MD and Unranked mismatch, §10/11 history typed profile incomplete. P pro 0135–39/141/142 na chybějících pinech: available source subset/guard, ne kompletní historical view. C dříve P zachovány. D07 neztratit skutečné rally logy, společný exact Saved source; pravdivě unavailable při mezeře.
+
+**R02MODE.** W2 actual Viewer→Admin lands branches and loses player/time, Admin header in both [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/components/AppShellHeader.tsx#L26-L45) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/AppShellHeader.tsx#L26-L45) deliberately has no ModeSwitcher in Admin (v75 deferred). Target helper [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/viewer/modeSwitcherRoutes.ts#L22-L82) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/viewer/modeSwitcherRoutes.ts#L22-L82) /admin/runs/:id/branches → viewerRankingsPath(productRunId), generic legacy path only exact active legacy ID and active product mapping else /viewer/runs, global /admin → viewerHomePath. ModeSwitcher NavLink no mutation. P Run/Viewer Branch lookup (source guard in §7 and D), no explicit preservation of current branch because read authority should use configured Viewer Branch, P 187 ordinary navigation observed no writes. 0169 P fallback /viewer/runs on generic unmatched path, PA no Admin mode switch but global fallback viewer home may use active context; not all cases proven. 0181–85 INC as helper doesn't include season/round/match/object and loses context, even though reverse UI not rendered PA. No explicit search for same object/week on configured Viewer Branch, N 188/189, fallback rankings/list P for safety not nearest exact contextual object; N 191 missing explanation. Cross-link §3 R03NAV. These are future full Viewer target, don't suggest enabling disabled v75 mode control to meet PA.
+
+**R02PUB.** R/W1–4 documented specific internal OVR exposure B (real), C suppression on tested roster and comparison, W4 synthetic intercepted response accepted 199 on both, no proof C server leak. §10/11 actual health records and typed provenance, public roster fields deliberately exclude them in tested routes; no actual public health announcement/estimated projection with source time or universal separate truth/reveal modes (R11H). N 0202 global Reveal not implemented (future, v66). P 0214/15/17 for meaningful separation known health truth via Admin H/A and no explicit public truth in checked routes, not comprehensive historical confidentiality nor tested Reveal. §9 prospect test failed 409 before asserting privacy and did not verify leak or safe-pass. Do not equate revealing generic internal number with authorized health public fact.
+
+**All original atomized chapters now assessed:** §2 195/195 E both, V10/9 unchanged. No new tests, no new IDs. Together original 8/36 = 2 961 IDs, 2 645 E assessed each, 267/225 Verified, not whole Master denominator and not readiness.

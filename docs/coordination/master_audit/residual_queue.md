@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6147 / E5597, U B222 C213 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6147 / E5597, U B149 C144 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -39,7 +39,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | [§20](chapter_20.md) | partial/alias | 20 | 0 | 0 | 0* | MA-20-0021 |
 | [§27](chapter_27.md) | partial/alias | 288 | 0 | 0 | 0* | MA-27-0289 |
 | [§1](chapter_01.md) | atomized | 93 | 0 | 0 | 0* | MA-01-0094 |
-| [§2](chapter_02.md) | atomized | 218 | 73 | 69 | 0 | MA-02-0219 |
+| [§2](chapter_02.md) | atomized | 218 | 0 | 0 | 0 | MA-02-0219 |
 | [§23](chapter_23.md) | partial/alias | 106 | 39 | 37 | 8 | MA-23-0107 |
 | [§22](chapter_22.md) | partial/alias | 169 | 103 | 103 | 15 | MA-22-0170 |
 | [§31](chapter_31.md) | partial/alias | 19 | 5 | 2 | 301 | MA-31-0020 |
@@ -445,3 +445,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§27 R27UX/WORLD/STOP/MATCH/FUT:** final 39B/C U assessed, now E272/272 B/C, no new V. 34 physical locators aliases reconciled. MA6147 E5597 B5297/C5316 V306/264 U300/281; eight atomized aggregate B2494/C2508 of2645 unchanged. Next §1/2.
 
 **§1 R01CORE/SPORT/SCOPE:** final B78/C68 U assessed, now E88/88 both, V1/1 unchanged. MA6147 E5597 B5375/C5384 V306/264 U222/213; eight atomized aggregate B2572/C2576 of2645. Next §2, then §23/22.
+
+**§2 R02PA/OVR/CAND/HIST/MODE/PUB:** final B73/C69 U assessed, now E195/195 both, V10/9 unchanged. MA6147 E5597 B5448/C5453 V306/264 U149/144; original eight atomized aggregate both 2645/2645, V267/225. Next §23/22, §31/30 and genuine D03 compliance remaining.

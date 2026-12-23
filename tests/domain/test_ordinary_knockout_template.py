@@ -45,7 +45,8 @@ from beta_engine.domain.tournaments.wild_card_authority import (
 
 pytestmark = pytest.mark.pr_critical
 
-# Synthetic vectors migrated from the #2258 documented domain probe.
+# Synthetic vectors migrated from the #2258 documented domain probe, plus two
+# geometry-only witnesses identified in the 27-season profile sample.
 # id, main, direct, q, spots, wc, main seeds, q seeds, main physical,
 # q physical per section, nominal played nodes, total BYE nodes.
 VECTORS = (
@@ -59,6 +60,8 @@ VECTORS = (
     ("96-q32",        96, 72,  32, 16, 8, 32, 16, 128, 2, 111, 32),
     ("96-q48",        96, 76,  48, 12, 8, 32, 12, 128, 4, 131, 32),
     ("128-q128",     128,104, 128, 16, 8, 32, 32, 128, 8, 239,  0),
+    ("32-q32-early",  32, 25,  32,  4, 3,  8,  8,  32, 8,  59,  0),
+    ("28-q32-early",  28, 21,  32,  4, 3,  8,  8,  32, 8,  55,  4),
     ("32-no-q",       32, 32,   0,  0, 0,  8,  0,  32, 0,  31,  0),
 )
 
@@ -278,7 +281,10 @@ def build_test_input(event_id, projection):
 
 
 
-@pytest.mark.parametrize("row", (VECTORS[0], VECTORS[3], VECTORS[-1]), ids=["ordinary", "padded", "no-q"])
+@pytest.mark.parametrize(
+    "row", (VECTORS[0], VECTORS[3], VECTORS[-3], VECTORS[-1]),
+    ids=["ordinary", "padded", "early-three-round", "no-q"],
+)
 def test_projected_capacity_enters_real_draw_and_w52_plan(row):
     template = make_template(row)
     projection = project(template)

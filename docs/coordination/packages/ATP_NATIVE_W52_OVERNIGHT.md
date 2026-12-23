@@ -131,3 +131,14 @@ the test requested a normal transition at the season boundary. Respect
 the existing season-transition command. The isolated workflow temporarily
 targets just that test for the correction. Restore its full isolated
 selection from 727800c9 for any subsequent adapter changes.
+
+## S2W1 reached
+
+[51461857366](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51461857366)
+on e9b0bd41 confirmed the native season transition, two completed
+editions and 20 unique matches. The assertion aggregating every past
+award into the current ranking failed for one player with 70 points.
+Master requires the current ranking to exclude retired players while
+retaining historical results. The follow-up checks first publication,
+unchanged evidence, the exact lifecycle status and points, and the full
+eligible ranking. Do not waive missing active players.

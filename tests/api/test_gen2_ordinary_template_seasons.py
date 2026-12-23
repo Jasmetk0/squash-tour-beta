@@ -90,7 +90,17 @@ def _check_results(view, previous, second_id):
             points[row["player_id"]] += row["main_points"] + row["qualification_points"]
     assert len(matches) == 20
     latest = view["state"]["rankings"][-1]["rows"]
-    assert {r["player_id"]: r["points"] for r in latest if r["points"]} == dict(points)
+    # A retirement removes the player from the current official ranking,
+    # never from the signed evidence above. Derive eligibility from the
+    # actual lifecycle, independently of the ranking under test.
+    status = {r["player_id"]: r["status"] for r in view["players"]}
+    retired = {pid for pid in points if status[pid] == "retired"}
+    assert len(retired) == 1
+    departed, = retired
+    assert points[departed] == 70
+    assert departed not in {r["player_id"] for r in latest}
+    eligible = {pid: score for pid, score in points.items() if pid not in retired}
+    assert {r["player_id"]: r["points"] for r in latest if r["points"]} == eligible
 
 
 def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path):
@@ -102,6 +112,9 @@ def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path):
         _draw(tour, EVENT, initial, 0)
         published = _play_and_publish(tour, first)
         evidence = published["edition_evidence"][EVENT]
+        scores = {r["player_id"]: r["main_points"] + r["qualification_points"] for r in evidence["results"]}
+        ranking = published["state"]["rankings"][-1]["rows"]
+        assert {r["player_id"]: r["points"] for r in ranking if r["points"]} == scores
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == published["saved_head_revision_id"]
         # The second draw is season index 1, W2. W50–51 Main and W52 Q
@@ -118,4 +131,4 @@ def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path):
         assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
         _check_results(tour.view(), evidence, later)
     assert career.audit()["head"] == final["saved_head_revision_id"]
-    print("W52 rollover prior-season Entry editions=2 matches=20 publication=S2W5 replay=1")
+    print("W52 rollover prior-season Entry editions=2 matches=20 publication=S2W5 retired=1 historical_points=70 replay=1")

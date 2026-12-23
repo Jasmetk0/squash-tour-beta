@@ -43,12 +43,9 @@ def _check_archive_children(rt):
         assert absent.pool is not None
 
 
-SWITCHES = {
-    "off": {},
-    "facts": {"SQUASH_GEN2_ARCHIVE_FACTS": "1"},
-    "direct": {"SQUASH_GEN2_FINALS_DIRECT_EVENTS": "1"},
-    "both": {"SQUASH_GEN2_ARCHIVE_FACTS": "1", "SQUASH_GEN2_FINALS_DIRECT_EVENTS": "1"},
-    "verify": {"SQUASH_GEN2_ARCHIVE_FACTS": "verify", "SQUASH_GEN2_FINALS_DIRECT_EVENTS": "verify"},
+SWITCHES = {  # archive facts, direct events
+    "off": ("0", "0"), "facts": ("1", "0"), "direct": ("0", "1"), "both": ("1", "1"),
+    "verify": ("verify", "verify"),
 }
 
 
@@ -58,7 +55,8 @@ def exercise_switches(source, work, names, *, replay=False):
     for name in names:
         folder = work / name
         folder.mkdir()
-        with patch.dict(os.environ, SWITCHES[name]):
+        facts, direct = SWITCHES[name]
+        with patch.dict(os.environ, SQUASH_GEN2_ARCHIVE_FACTS=facts, SQUASH_GEN2_FINALS_DIRECT_EVENTS=direct):
             results[name] = exercise(source, folder, replay=replay)
         assert results[name] == results[names[0]]
     return results[names[0]]
@@ -69,7 +67,7 @@ def exercise(source, work, *, replay=False):
 
     bench.configure_benchmark_runtime()
     from beta_engine.api.gen2_admin import _restore_review
-    from beta_engine.experiment_gen2 import l5audit, native_entry_portfolio
+    from beta_engine.experiment_gen2 import history_lookup, l5audit, native_entry_portfolio
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
     from beta_engine.experiment_gen2.runtime_l5 import CP_KEY, L5Runtime
@@ -106,14 +104,22 @@ def exercise(source, work, *, replay=False):
     def continued(rt):
         due = native_entry_portfolio.pending(rt)
         assert due["stage"] == "finals-admission"
-        bench._exec_and_save(
-            rt,
-            "resolve-live-entry",
-            due["command_id"],
-            data=due["data"],
-            save_id="continued",
-            timers={},
-        )
+        reads, original = [], history_lookup.grouped_matches
+
+        def observed(*args, named_only=False):
+            reads.append(named_only)
+            return original(*args, named_only=named_only)
+
+        with patch.object(history_lookup, "grouped_matches", observed):
+            bench._exec_and_save(
+                rt,
+                "resolve-live-entry",
+                due["command_id"],
+                data=due["data"],
+                save_id="continued",
+                timers={},
+            )
+        assert reads and not any(reads)  # a new decision reads its sources completely
         return position(rt)
 
     with pytest.raises(G2IntegrityError, match="another Run"):

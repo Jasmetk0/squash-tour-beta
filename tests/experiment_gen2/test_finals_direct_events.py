@@ -23,8 +23,9 @@ def decoded(archive, monkeypatch):  # noqa: F811
     return seen
 
 
-def _ids(rt, *ids, model=select_model):
-    return [match.match_id for match in history_lookup.grouped_matches(rt, ids, model)]
+def _ids(rt, *ids, model=select_model, named_only=True):
+    matches = history_lookup.grouped_matches(rt, ids, model, named_only=named_only)
+    return [match.match_id for match in matches]
 
 
 @pytest.mark.parametrize("facts", ["0", "1", "verify"])
@@ -80,6 +81,45 @@ def test_what_the_switch_gives_up_and_who_still_notices_it(archive, decoded, mon
     rt.match_detail = lambda mid: history_lookup.closed_match(rt, mid, _refusing)
     with pytest.raises(ValueError, match="invalid event"):
         _ids(rt, "m3", model=_refusing)
+
+
+def test_a_live_decision_still_decodes_every_event(archive, decoded):  # noqa: F811
+    rt, append = archive
+    append([(f"m{n}", "branch") for n in range(4)])
+    assert _ids(rt, "m3", named_only=False) == ["m3"] and decoded == ["m0", "m1", "m2", "m3"]
+
+
+@pytest.mark.parametrize("historical", [False, True])
+def test_only_a_repeated_saved_admission_may_ask_for_named_events(monkeypatch, historical):
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2 import fax_finals_race
+
+    asked = []
+    rt = SimpleNamespace(grouped_match_details=lambda ids, named_only: asked.append((tuple(ids), named_only)) or ("match",))
+    monkeypatch.setattr(fax_finals_race, "checked_champion", lambda rt, ref, match: (ref.match_id, match))
+    result = fax_finals_race.checked_champions(rt, [SimpleNamespace(match_id="m")], named_only=historical)
+    assert result == (("m", "match"),) and asked == [(("m",), historical)]
+
+
+def test_a_mere_reference_and_a_second_copy_do_not_change_the_answer(archive, decoded, monkeypatch):  # noqa: F811
+    rt, _ = archive
+    texts = [json.dumps({"schema_version": "fixture", "records": rows, "sources": sources})
+             for rows, sources in (([["a", "branch"]], ["w"]), ([["b", "branch"]], []),
+                                   ([["w", "branch"]], []), ([["w", "branch"], ["z", "branch"]], []))]
+    seq = rt.closed["cp.events"] = ClosedSeq("cp.events")
+    seq.append(rt.store, [rt.store.put_blob(text) for text in texts],
+               ["match:a", "match:b", "match:w", "match:z"], start=0)
+    assert _ids(rt, "w") == ["w"] and decoded == ["a", "w"]
+
+
+def test_one_group_falls_back_and_the_others_do_not(archive, decoded):  # noqa: F811
+    rt, append = archive
+    append([(f"m{n}", "branch") for n in range(3)])
+    seq = rt.closed["cp.events"]
+    text = json.dumps({"schema_version": "fixture", "records": [["\u00e9", "branch"]]})
+    seq.append(rt.store, [rt.store.put_blob(text)], ["match:\u00e9"], start=seq.base)
+    assert _ids(rt, "\u00e9", "m2") == ["\u00e9", "m2"] and decoded == ["m2", "\u00e9"]
 
 
 def test_a_needed_event_of_another_owner_is_rejected(archive, decoded):  # noqa: F811

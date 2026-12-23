@@ -237,7 +237,7 @@ def _build(rt, pilot, *, command_id, source_saved_head, historical, spec, archiv
         raise ValueError("Unexpected published Finals contributions")
     results = tuple(row for source in sources for row in results_by_edition[source.edition_id])
     winners = checked_champions(rt, (winner_references[source.edition_id] for source in sources
-                                     if source.edition_id in winner_references))
+                                     if source.edition_id in winner_references), named_only=historical)
     common = dict(
         run_id=rt.run_id, branch_id=rt.branch_id, target_season_index=spec.cutoff_week.season_index,
         finals_event_id=spec.edition_id, calendar_content_fingerprint=pilot.fingerprint,

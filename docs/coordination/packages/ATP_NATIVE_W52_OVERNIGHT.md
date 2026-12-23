@@ -62,3 +62,23 @@ component refusal until the exact native authority covers it.
 See the [annual evidence and seed screen](ATP_NATIVE_EVIDENCE_SCREEN.md).
 Prioritize versioned Q seeding with the coordinator. Keep release rights,
 sporting approval, structural screening and actual acceptance distinct.
+
+## Foundation verified and first W52 result
+
+* Run 51453136374 on bc41f094 passed 158/158 domain tests in 1.17 s
+  and 5/5 native regressions in 151.37 s. The latter include real native
+  sporting recovery and the two existing Q WC play cases with and without
+  Main WC. This verifies the transferred foundation, not the new compiler.
+* Run 51453508837 on f7811826 passed 158/158 in 0.84 s, then 14/15
+  compiler and career checks in 17.25 s. It reached W11 publication after
+  11 distinct matches with positive rally counts and a Q/Main restart.
+  Main awards were 70 × 4, 90, 100 instead of the test's assumed
+  70 × 2, 80 × 2, 90, 100. Recovery checks were not reached.
+* Master §15.4 and application/canonical_tournament_points.py require an
+  actual advancement beyond a BYE to unlock a higher award. The corrected
+  test checks every player's points against actual Main match winners at
+  each slot rather than awarding both semifinal losers a fixed amount.
+  No score, seed or ranking engine changes. Added per-revision consistency
+  across editions, a prior-season compilation case, a comparison against
+  the frozen Saved Category and cold inspection of detailed match logs
+  on both lineages. Await the exact rerun for those claims.

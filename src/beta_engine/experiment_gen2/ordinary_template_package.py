@@ -11,9 +11,10 @@ from pydantic import Field
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.entries import EntryTuningConfig
+from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.players.turn_pro_perception import SelfPerceptionPolicy
 from beta_engine.domain.rankings.official import FrozenInput
-from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity
+from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity, RunPackageState, canonical_hash
 from beta_engine.domain.tournaments.configured_qmain import GeneralConfiguredQMainGeometry
 from beta_engine.domain.tournaments.ordinary_edition_template import (
     OrdinaryEditionTemplateBinding,
@@ -126,9 +127,22 @@ def _entity(spec: GeneralSchedulePortfolioEdition) -> PackageEntity:
     )
 
 
+def _check_component_revisions(editions: tuple[NativeTemplateInput, ...]) -> None:
+    """One definition per component type, ID and revision across the whole selection."""
+    pinned = {}
+    for edition in editions:
+        parts = edition.components
+        for component in (parts.format_template, parts.award_template, parts.timing_template):
+            key = (component.schema_version, component.template_id, component.revision)
+            fingerprint = component.fingerprint
+            if pinned.setdefault(key, fingerprint) != fingerprint:
+                raise ValueError(f"NATIVE_COMPONENT_REVISION_CONFLICT {key}")
+
+
 def compile_native_template_package(request: NativeTemplatePackage) -> CanonicalPackageDocument:
     """Return a fresh canonical input without resolving players or writing a Run."""
     checked = NativeTemplatePackage.model_validate_json(request.model_dump_json())
+    _check_component_revisions(checked.editions)
     specs = tuple(_compile_edition(row, checked.calendar) for row in checked.editions)
     # The portfolio rejects duplicate/unordered IDs and incompatible policies.
     portfolio = EntryPortfolio(editions=specs)
@@ -152,3 +166,26 @@ def verify_native_template_package(
     if document.source_fingerprint != trusted.source_fingerprint:
         raise ValueError("NATIVE_TEMPLATE_PACKAGE_MISMATCH")
     return trusted
+
+
+def verify_saved_template_selection(request: NativeTemplatePackage, saved: RunPackageState) -> None:
+    """Check the selected Category in a loaded, authenticated native snapshot.
+
+    Local entity numbers are allocated after the World by the Run. Compare
+    the immutable package version and its content independently of that offset.
+    Native loading remains responsible for branch ownership and history.
+    """
+    trusted = compile_native_template_package(request)
+    expected = snapshot_new_run_packages((trusted,), saved.run_id, saved.branch_id)
+    versions = tuple(v for v in saved.package_versions if v.package_id == trusted.package_id)
+    if len(versions) != 1 or canonical_hash(versions[0].model_dump(mode="json")) != canonical_hash(
+        expected.package_versions[0].model_dump(mode="json")
+    ):
+        raise ValueError("SAVED_TEMPLATE_VERSION_MISMATCH")
+    actual = [row for row in saved.entities if row.source_package_id == trusted.package_id]
+    if len(actual) != len(expected.entities):
+        raise ValueError("SAVED_TEMPLATE_ROSTER_MISMATCH")
+    for row, original in zip(actual, expected.entities, strict=True):
+        local = original.model_copy(update={"run_local_id": row.run_local_id})
+        if row != local or row.content_fingerprint != original.content_fingerprint:
+            raise ValueError("SAVED_TEMPLATE_ENTITY_MISMATCH")

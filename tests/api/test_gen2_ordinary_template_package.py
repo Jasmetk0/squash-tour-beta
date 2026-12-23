@@ -1,11 +1,15 @@
 """Real synthetic L5 acceptance, from a pinned template through both lineages."""
 from contextlib import closing
+import json
+import subprocess
+import sys
 
 import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.entries import EntryTuningConfig
+from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.players.turn_pro_perception import default_self_perception_policy
 from beta_engine.domain.run_packages import CanonicalPackageDocument
 from beta_engine.domain.tournaments.knockout_run_schedule import (
@@ -15,7 +19,7 @@ from beta_engine.domain.tournaments.ordinary_edition_template import ScheduledEd
 from beta_engine.experiment_gen2.native_creation import _read_edition_document
 from beta_engine.experiment_gen2.ordinary_template_package import (
     NativeEditionProfile, NativeTemplateInput, NativeTemplatePackage,
-    compile_native_template_package, verify_native_template_package,
+    compile_native_template_package, verify_native_template_package, verify_saved_template_selection,
 )
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.domain.test_ordinary_edition_template import (
@@ -134,7 +138,91 @@ def test_unimplemented_seed_policy_blocks_native_document():
         compile_native_template_package(_request(row))
 
 
-def _create(tmp_path, request):
+def _second(shape=SMALL, *, season=0, week=17, **changes):
+    source = _source(CLOCK, shape, event="synthetic-template-second", season=season, week=week)
+    return _selection(source, shape, **changes)
+
+
+@pytest.mark.parametrize("kind", ["format", "award", "timing"])
+def test_one_revision_cannot_mean_two_things_in_the_same_career(kind):
+    first = _selection(_source(CLOCK, SMALL))
+    parts = first.components
+    if kind == "format":
+        second = _second(PADDED)
+    elif kind == "award":
+        table = parts.award_template
+        champion, *rest = table.main_awards
+        change = champion.model_copy(update={"points": 101})
+        second = _second(award_template=table.model_copy(update={"main_awards": (change, *rest)}))
+    else:
+        timing = parts.timing_template.model_copy(update={"announcement_before_play_weeks": 8})
+        second = _second(timing_template=timing)
+    # Both are individually coherent, including the edition-specific references.
+    for single in (first, second):
+        assert len(compile_native_template_package(_request(single)).entities) == 1
+    with pytest.raises(ValueError, match="NATIVE_COMPONENT_REVISION_CONFLICT"):
+        compile_native_template_package(_request(first, second))
+
+
+def test_exact_reuse_and_explicit_revisions_survive_a_season_boundary():
+    first = _selection(_source(CLOCK, SMALL))
+    for second in (_second(season=1, week=3),
+                   _second(PADDED, season=1, week=3, format_template=format_template(PADDED, revision=2))):
+        request = _request(first, second)
+        doc = compile_native_template_package(request)
+        early, late = _read_edition_document(doc.entities, CLOCK, doc.explicit_scope).editions
+        assert early.schedule() == first.source.schedule
+        assert late.schedule() == second.source.schedule
+        dates = late.dates()
+        assert (late.announcement_week.season_index, late.announcement_week.week) == (0, 48)
+        assert [dates[k].ordinal for k in ("main_open", "main_close", "qualification_close")] == [49, 50, 51]
+        assert dates["ranking_publication_week"] == dates["main_close"]
+        assert (late.draw_week.season_index, late.draw_week.week) == (1, 2)
+        assert (late.first_play.season_index, late.first_play.week) == (1, 3)
+        with pytest.raises(ValueError, match="NATIVE_TEMPLATE_PACKAGE_MISMATCH"):
+            verify_native_template_package(_request(first), doc)
+
+
+@pytest.mark.parametrize("duplicate", [True, False])
+def test_native_portfolio_keeps_unique_ordered_edition_ownership(duplicate):
+    first = _selection(_source(CLOCK, SMALL))
+    with pytest.raises(ValueError, match="distinct owned Editions"):
+        compile_native_template_package(_request(first if duplicate else _second(), first))
+
+
+@pytest.mark.parametrize("tamper", ["provenance", "points", "missing", "new-version"])
+def test_saved_package_is_checked_against_an_independent_selection(tamper):
+    request = _request(_selection(_source(CLOCK, SMALL)))
+    doc = compile_native_template_package(request)
+    saved = snapshot_new_run_packages((doc,), "synthetic-run", "original")
+    verify_saved_template_selection(request, saved)
+    if tamper == "provenance":
+        saved.package_versions[0].provenance.clear()
+    elif tamper == "points":
+        saved.entities[0].payload["point_table"]["champion"] += 1
+    elif tamper == "missing":
+        saved = saved.model_copy(update={"entities": ()})
+    else:
+        request = request.model_copy(update={"revision": 2})
+    with pytest.raises(ValueError, match="SAVED_TEMPLATE_"):
+        verify_saved_template_selection(request, saved)
+
+
+def _inspect(career, pointer, request, view):
+    matches = view["edition_evidence"][EVENT]["matches"]
+    data = {
+        "selection": request.model_dump_json(),
+        "revision": view["saved_head_revision_id"],
+        "matches": {m["match_id"]: m["rally_count"] for m in matches},
+    }
+    subprocess.run(
+        [sys.executable, "-m", "tests.support.ordinary_template_audit",
+         str(career.database), career.run, pointer],
+        input=json.dumps(data), text=True, check=True, timeout=120,
+    )
+
+
+def _create(tmp_path, request, *, players=48):
     doc = compile_native_template_package(request)
     source = tmp_path / "synthetic.json"
     db = (tmp_path / "career.sqlite").absolute()
@@ -143,7 +231,7 @@ def _create(tmp_path, request):
         request, CanonicalPackageDocument.model_validate_json(source.read_bytes()),
     )
     args = ("create", db, "--edition-package", source, "--name", "Synthetic native W52",
-            "--world", "official_fax_world", "--players", "48", "--seed", "802",
+            "--world", "official_fax_world", "--players", str(players), "--seed", "802",
             "--year", "2030", "--weeks", "52", "--offset", "1", "--seasons", "2")
     preview = run_cli(*args)
     assert preview["edition_package"]["source_fingerprint"] == checked.source_fingerprint
@@ -186,19 +274,41 @@ def _draw(tour):
 
 
 def _play(tour, rounds):
+    played = []
     for pos in rounds:
         assert tour.view()["next_slot"]["number"] == pos.slot
-        tour.step("next-slot", f"w{pos.week.week}-slot-{pos.slot}")
+        receipt = tour.step("next-slot", f"w{pos.week.week}-slot-{pos.slot}")
+        played.append(receipt["match_ids"])
         tour.save()
+    return played
 
 
-def _published_results(view):
+def _main_points_from_played_matches(matches, rounds, results):
+    # Master §15.4. In this completed fixture, only a real Main win unlocks
+    # a higher award. Neither Q wins nor a Main BYE count as a Main win.
+    assert [len(r) for r in rounds] == [2, 2, 1]
+    winners = {m["match_id"]: m["winner_player_id"] for m in matches}
+    quarter, semi, final = ({winners[mid] for mid in group} for group in rounds)
+    assert len(quarter) == len(semi) == 2 and len(final) == 1
+    assert final < semi
+    main = {r["player_id"]: r["main_points"] for r in results if r["main_points"]}
+    assert len(main) == 6
+    assert quarter | semi <= main.keys()
+    expected = dict.fromkeys(main, 70)
+    for players, points in ((quarter, 80), (semi, 90), (final, 100)):
+        expected.update(dict.fromkeys(players, points))
+    assert main == expected
+    return len(semi - quarter)  # BYE holders who won their first real match
+
+
+def _published_results(view, rounds):
     evidence = view["edition_evidence"][EVENT]
     matches, results = evidence["matches"], evidence["results"]
     assert len(matches) == len({row["match_id"] for row in matches}) == 11
     assert all(m["rally_count"] > 0 for m in matches)
     assert len(results) == 12
-    assert sorted(row["main_points"] for row in results) == [0]*6 + [70, 70, 80, 80, 90, 100]
+    bye_wins = _main_points_from_played_matches(matches, rounds, results)
+    print(f"W52 Main BYE first-match losses={2-bye_wins}")
     assert sorted(row["qualification_points"] for row in results) == [0]*4 + [3]*6 + [20]*2
     ranking = view["state"]["rankings"][-1]["rows"]
     awarded = {r["player_id"]: r["main_points"] + r["qualification_points"] for r in results}
@@ -206,7 +316,7 @@ def _published_results(view):
     return sum(row["rally_count"] for row in matches)
 
 
-def _check_lineages(career, draw, published):
+def _check_lineages(career, draw, published, request):
     original = published["saved_head_revision_id"]
     target = draw["saved_head_revision_id"]
     branch = "template-fork"
@@ -222,13 +332,16 @@ def _check_lineages(career, draw, published):
         assert restored["tour_fingerprint"] == published["tour_fingerprint"]
     assert career.audit(branch=branch)["head"] == restored["saved_head_revision_id"]
     assert career.audit()["head"] == original
+    _inspect(career, career.source, request, published)
+    _inspect(career, branch, request, restored)
     with closing(career.sqlite()) as db:
         assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
 
 
 def test_template_w52_real_entry_draw_play_publish_and_recovery(tmp_path):
     source = _source(CLOCK, SMALL)
-    career = _create(tmp_path, _request(_selection(source)))
+    request = _request(_selection(source))
+    career = _create(tmp_path, request)
     with career.serve() as tour:
         _entry(tour)
         draw = _draw(tour)
@@ -239,11 +352,11 @@ def test_template_w52_real_entry_draw_play_publish_and_recovery(tmp_path):
         middle = tour.save()
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == middle["saved_head_revision_id"]
-        _play(tour, source.schedule.main)
+        main_rounds = _play(tour, source.schedule.main)
         tour.step("confirm-result", "confirm-open", edition_id=EVENT)
         tour.save()
         tour.step("transition", "publish-open")
         published = tour.save()
-    rallies = _published_results(published)
-    _check_lineages(career, draw, published)
-    print(f"W52 matches=11 players=12 rallies={rallies} replay=2 restore=2 fork=1")
+    rallies = _published_results(published, main_rounds)
+    _check_lineages(career, draw, published, request)
+    print(f"W52 matches=11 players=12 rallies={rallies} replay=2 restore=2 fork=1 saved_log_checks=22")

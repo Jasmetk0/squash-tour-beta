@@ -110,57 +110,57 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0065 | 2302 | RET/W/O/DQ jednotlivce a krátké přestávky zůstávají v PA | PARTIAL | PARTIAL | §16 | Ø |
 | MA-13-0066 | 2304 | Kalendář podle zadaných plánů, Series opakování a explicitních změn | PARTIAL | PARTIAL | PL | Ø |
 | MA-13-0067 | 2304 | Automatický vznik/zánik a minimum přihlášených není povinný nový mechanismus | UNDECIDED | UNDECIDED | M scope | Ø |
-| MA-13-0068 | 2310 | Kalendář vytvořit ručně | PARTIAL | PARTIAL | PL | Ø |
-| MA-13-0069 | 2311 | Kalendář vytvořit ze šablony | PARTIAL | PARTIAL | PL | Ø |
-| MA-13-0070 | 2312 | Kalendář vytvořit kopírováním sezony | PARTIAL | PARTIAL | PL | Ø |
-| MA-13-0071 | 2314 | Plánovat všechny sezony Run horizontu bez plné předmaterializace | PARTIAL | PARTIAL | PL §6 | Ø |
+| MA-13-0068 | 2310 | Kalendář vytvořit ručně | PARTIAL | PARTIAL | PL R13P/R13B | Ø |
+| MA-13-0069 | 2311 | Kalendář vytvořit ze šablony | PARTIAL | PARTIAL | PL R13P/R13B | Ø |
+| MA-13-0070 | 2312 | Kalendář vytvořit kopírováním sezony | PARTIAL | PARTIAL | PL R13P/R13B | Ø |
+| MA-13-0071 | 2314 | Plánovat všechny sezony Run horizontu bez plné předmaterializace | PARTIAL | PARTIAL | PL §6 R13P/R13B | Ø |
 | MA-13-0072 | 2316 | Opakující Series do budoucna jako virtuální Inherited Plans | PARTIAL | PARTIAL | PL §4/R4S-3 | Ø |
 | MA-13-0073 | 2316 | Zobrazit návrh odlišeně od fyzických Editions | PARTIAL | PARTIAL | PL §4/R4S-3 | Ø |
 | MA-13-0074 | 2316 | Inherited Plan nemá edition_plan_id ani staré výsledky/přihlášky/los | PARTIAL | PARTIAL | PL §4/R4S-3 | Ø |
-| MA-13-0075 | 2320 | Materializovat při individuální editaci/override | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0076 | 2321 | Materializovat při výslovném potvrzení | NOT YET AUDITED | PARTIAL | PL | Ø |
+| MA-13-0075 | 2320 | Materializovat při individuální editaci/override | PARTIAL | PARTIAL | R13P generic create/preview | Ø |
+| MA-13-0076 | 2321 | Materializovat při výslovném potvrzení | PARTIAL | PARTIAL | R13P generic create/preview | Ø |
 | MA-13-0077 | 2322 | Materializovat při importu | PARTIAL | PARTIAL | §4 PL | Ø |
-| MA-13-0078 | 2323 | Materializovat při announcement/publication | NOT YET AUDITED | NOT YET AUDITED | PUB | Ø |
-| MA-13-0079 | 2324 | Materializovat při entries/AI/reference/simulaci/Season Transition | NOT YET AUDITED | PARTIAL | PL | Ø |
-| MA-13-0080 | 2326 | Pouhé zobrazení/filtr/vyhledání/preview nevytváří objekty ani ID | PARTIAL | PARTIAL | PL §4 | Ø |
-| MA-13-0081 | 2326 | Před materializací znovu vyřešit dědičnost a validaci | NOT YET AUDITED | PARTIAL | PL | Ø |
-| MA-13-0082 | 2326 | Materializace atomická; žádné ID/číslo spotřebováno při chybě | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
+| MA-13-0078 | 2323 | Materializovat při announcement/publication | PARTIAL | PARTIAL | R13P generic create/preview | Ø |
+| MA-13-0079 | 2324 | Materializovat při entries/AI/reference/simulaci/Season Transition | PARTIAL | PARTIAL | R13P generic create/preview | Ø |
+| MA-13-0080 | 2326 | Pouhé zobrazení/filtr/vyhledání/preview nevytváří objekty ani ID | PARTIAL | PARTIAL | PL §4 R13P/R13B | Ø |
+| MA-13-0081 | 2326 | Před materializací znovu vyřešit dědičnost a validaci | PARTIAL | PARTIAL | R13P generic create/preview | Ø |
+| MA-13-0082 | 2326 | Materializace atomická; žádné ID/číslo spotřebováno při chybě | INCORRECT | INCORRECT | R13P T13-4 invalid materialization | Ø |
 | MA-13-0083 | 2326 | Chyba přesně vysvětlí opravu | PARTIAL | PARTIAL | PL | Ø |
-| MA-13-0084 | 2326 | Následná Edition odlišné ID dle lifecycle prerequisites | NOT YET AUDITED | PARTIAL | F2 | Ø |
-| MA-13-0085 | 2328 | Hromadný preflight rozliší platné návrhy a konflikty | PARTIAL | PARTIAL | PL §4 | Ø |
-| MA-13-0086 | 2328 | Nezávislé platné návrhy se materializují každý atomicky | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0087 | 2328 | Konfliktní plány zůstanou virtuální a viditelné | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0088 | 2328 | Stale inheritance přepočet/diff/nové potvrzení | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0089 | 2330 | Materializace nezamkne všechna zděděná sportovní pole | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
+| MA-13-0084 | 2326 | Následná Edition odlišné ID dle lifecycle prerequisites | PARTIAL | PARTIAL | R13P generic create/preview | Ø |
+| MA-13-0085 | 2328 | Hromadný preflight rozliší platné návrhy a konflikty | PARTIAL | PARTIAL | PL §4 R13P/R13B | Ø |
+| MA-13-0086 | 2328 | Nezávislé platné návrhy se materializují každý atomicky | PARTIAL | PARTIAL | R13P generic create/preview | Ø |
+| MA-13-0087 | 2328 | Konfliktní plány zůstanou virtuální a viditelné | PARTIAL | PARTIAL | R13P generic create/preview | Ø |
+| MA-13-0088 | 2328 | Stale inheritance přepočet/diff/nové potvrzení | PARTIAL | PARTIAL | R13P generic create/preview | Ø |
+| MA-13-0089 | 2330 | Materializace nezamkne všechna zděděná sportovní pole | PARTIAL | PARTIAL | R13P generic create/preview | Ø |
 | MA-13-0090 | 2330 | Každé pole má svůj lock a historický snapshot | PARTIAL | PARTIAL | I LC | Ø |
-| MA-13-0091 | 2332 | Plán uloží cílovou sezonu, weeks a jen explicitní overrides | PARTIAL | PARTIAL | §4 PL | Ø |
-| MA-13-0092 | 2332 | Nezměněné hodnoty děděné, ne duplikace celého eventu | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0093 | 2334 | Další sezona z poslední existující efektivní edice stejné Series | NOT YET AUDITED | PARTIAL | PL | Ø |
-| MA-13-0094 | 2334 | Návrat po mezeře dědí skutečně poslední existující edici | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0095 | 2336 | Category×target season, ne slepé kopírování bodů | PARTIAL | PARTIAL | PL | Ø |
-| MA-13-0096 | 2340 | Edition čte konfigurační parametry dřívějšího ročníku nebo šablony | PARTIAL | PARTIAL | PL | Ø |
-| MA-13-0097 | 2341 | Ranked body podle konfigurace cílové sezony | PARTIAL | PARTIAL | PL | Ø |
-| MA-13-0098 | 2342 | Edition season a rok z cílové sezony | PARTIAL | PARTIAL | PL §6 | Ø |
-| MA-13-0099 | 2343 | Stejné series_id, nové edition_id | NOT YET AUDITED | PARTIAL | F2 PL | Ø |
+| MA-13-0091 | 2332 | Plán uloží cílovou sezonu, weeks a jen explicitní overrides | PARTIAL | PARTIAL | §4 PL R13P/R13B | Ø |
+| MA-13-0092 | 2332 | Nezměněné hodnoty děděné, ne duplikace celého eventu | NOT IMPLEMENTED | NOT IMPLEMENTED | R13P no lazy sparse override | Ø |
+| MA-13-0093 | 2334 | Další sezona z poslední existující efektivní edice stejné Series | PARTIAL | PARTIAL | R13P generic create/preview | Ø |
+| MA-13-0094 | 2334 | Návrat po mezeře dědí skutečně poslední existující edici | NOT IMPLEMENTED | NOT IMPLEMENTED | R13P no lazy sparse override | Ø |
+| MA-13-0095 | 2336 | Category×target season, ne slepé kopírování bodů | PARTIAL | PARTIAL | PL R13P/R13B | Ø |
+| MA-13-0096 | 2340 | Edition čte konfigurační parametry dřívějšího ročníku nebo šablony | PARTIAL | PARTIAL | PL R13P/R13B | Ø |
+| MA-13-0097 | 2341 | Ranked body podle konfigurace cílové sezony | PARTIAL | PARTIAL | PL R13P/R13B | Ø |
+| MA-13-0098 | 2342 | Edition season a rok z cílové sezony | PARTIAL | PARTIAL | PL §6 R13P/R13B | Ø |
+| MA-13-0099 | 2343 | Stejné series_id, nové edition_id | PARTIAL | PARTIAL | R13P generic create/preview | Ø |
 | MA-13-0100 | 2344 | Nová Edition nezačíná starými entries/losy/výsledky | PARTIAL | PARTIAL | PL SE | Ø |
-| MA-13-0101 | 2346 | Více samostatných Edition Plans a Editions v jedné sezoně | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0102 | 2348 | Season Transition materializuje jen aktivní opakující Series dle inherited plan | NOT YET AUDITED | PARTIAL | PL SE | Ø |
-| MA-13-0103 | 2352–2356 | Admin vytvoří/edituje/přesune/vynechá/rozhodne později | PARTIAL | PARTIAL | PL | Ø |
-| MA-13-0104 | 2358 | Bulk potvrzení nezměněných návrhů s preview/konflikty | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
+| MA-13-0101 | 2346 | Více samostatných Edition Plans a Editions v jedné sezoně | PARTIAL | PARTIAL | R13P T13-3 occurrence | Ø |
+| MA-13-0102 | 2348 | Season Transition materializuje jen aktivní opakující Series dle inherited plan | NOT IMPLEMENTED | PARTIAL | R13P transition fixture | Ø |
+| MA-13-0103 | 2352–2356 | Admin vytvoří/edituje/přesune/vynechá/rozhodne později | PARTIAL | PARTIAL | PL R13P/R13B | Ø |
+| MA-13-0104 | 2358 | Bulk potvrzení nezměněných návrhů s preview/konflikty | PARTIAL | PARTIAL | R13P generic create/preview | Ø |
 | MA-13-0105 | 2362 | Only this Edition scope | PARTIAL | PARTIAL | PL | Ø |
-| MA-13-0106 | 2363 | From this season onward scope | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0107 | 2365 | Změnit jen dosud děděné hodnoty a zachovat explicitní override | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0108 | 2365 | Impact preview změněných sezon, override a konfliktů | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
+| MA-13-0106 | 2363 | From this season onward scope | NOT IMPLEMENTED | NOT IMPLEMENTED | R13P no lazy sparse override | Ø |
+| MA-13-0107 | 2365 | Změnit jen dosud děděné hodnoty a zachovat explicitní override | NOT IMPLEMENTED | NOT IMPLEMENTED | R13P no lazy sparse override | Ø |
+| MA-13-0108 | 2365 | Impact preview změněných sezon, override a konfliktů | NOT IMPLEMENTED | NOT IMPLEMENTED | R13P no lazy sparse override | Ø |
 | MA-13-0109 | 2367 | Budoucí část aktivní sezony editovatelná | PARTIAL | PARTIAL | PL | Ø |
 | MA-13-0110 | 2367 | Minulost pouze branch/history | PARTIAL | PARTIAL | §7 | Ø |
 | MA-13-0111 | 2369 | Přesné workflow/UI/versioning builderu odloženy | UNDECIDED | UNDECIDED | M | Ø |
-| MA-13-0112 | 2373 | Výchozí úprava jen konkrétní edice | PARTIAL | PARTIAL | PL | Ø |
-| MA-13-0113 | 2375 | Admin Series přehled všech Editions | NOT YET AUDITED | NOT YET AUDITED | I | Ø |
-| MA-13-0114 | 2377 | Bulk výběr a úprava ročníků | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0115 | 2378 | Kopírovat vybrané vlastnosti do jiných Editions | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0116 | 2379 | Přesný výběr cílů a vlastností | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0117 | 2381 | Editovatelný preview, vyřadit/změnit cíle a přepočítat validaci | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0118 | 2383 | Kopie hodnot jednorázová, ne živé propojení | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
+| MA-13-0112 | 2373 | Výchozí úprava jen konkrétní edice | PARTIAL | PARTIAL | PL R13P/R13B | Ø |
+| MA-13-0113 | 2375 | Admin Series přehled všech Editions | NOT IMPLEMENTED | NOT IMPLEMENTED | R13B series bulk absent | Ø |
+| MA-13-0114 | 2377 | Bulk výběr a úprava ročníků | NOT IMPLEMENTED | NOT IMPLEMENTED | R13B series bulk absent | Ø |
+| MA-13-0115 | 2378 | Kopírovat vybrané vlastnosti do jiných Editions | NOT IMPLEMENTED | NOT IMPLEMENTED | R13B series bulk absent | Ø |
+| MA-13-0116 | 2379 | Přesný výběr cílů a vlastností | NOT IMPLEMENTED | NOT IMPLEMENTED | R13B series bulk absent | Ø |
+| MA-13-0117 | 2381 | Editovatelný preview, vyřadit/změnit cíle a přepočítat validaci | NOT IMPLEMENTED | NOT IMPLEMENTED | R13B series bulk absent | Ø |
+| MA-13-0118 | 2383 | Kopie hodnot jednorázová, ne živé propojení | PARTIAL | PARTIAL | R13B template snapshot | Ø |
 | MA-13-0119 | 2387 | Turnaj může přes více weeků | PARTIAL | PARTIAL | QX | Ø |
 | MA-13-0120 | 2391 | Samostatné Qualification Weeks | PARTIAL | PARTIAL | QX | Ø |
 | MA-13-0121 | 2392 | Samostatné Main Draw Weeks | PARTIAL | PARTIAL | QX | Ø |
@@ -295,7 +295,7 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0250 | 2547 | AI nečte skryté plány či budoucí announcement | NOT YET AUDITED | PARTIAL | PUB | Ø |
 | MA-13-0251 | 2549 | Predikce budoucího opakování turnaje z veřejné historie pozdější směr | UNDECIDED | UNDECIDED | M scope | Ø |
 
-Dílčí vzorek 251 ID, 240 účinných (včetně stále rozhodnutých budoucích kontraktů mimo PA); audit B 169, C 182; zbývá U 71/58. Žádná celková shoda §13 netvrzena; další volné ID MA-13-0252. Kombinované řádky, budoucí odložené podrobnosti a překryvy §4/§6/§15 doplnit/dedup. Prioritně §14–18.
+Dílčí vzorek 251 ID, 240 účinných (včetně stále rozhodnutých budoucích kontraktů mimo PA); audit B 196, C 202; zbývá U 44/38. Žádná celková shoda §13 netvrzena; další volné ID MA-13-0252. Kombinované řádky, budoucí odložené podrobnosti a překryvy §4/§6/§15 doplnit/dedup. Prioritně §14–18.
 
 **Residual reuse §4/R4S-3:** MA-13-0011/12/0072/73/74 přehodnoceny P na obou pinech. Dry-run candidate ID/key deterministic/read-only, obsahuje ale name/category/week a ne obecný stabilní Series+season+occurrence; C má fixture-specific S2 materialization. Ne nový runtime důkaz.
 
@@ -324,3 +324,30 @@ Všechny hlásí pouze běžné nesouvisející warnings (no_*_tour_events, no_e
 **Doporučení (nikoli rozhodnutí):** zavést jednu explicitní authority Series → plan (season_id + occurrence_key) → Edition. Při materializaci ověřit unique plan receipt a interval konflikt jen uvnitř Series; parallel různých Series ponechat. Historické číslo odvodit z audit event prvního skutečného rally v chronologickém slotu, nikoli count ukončených turnajů nebo termínu; zachovat původní Saved ID a Replay. Pro PA nejprve stabilní identity běžných opakování a neduplicitní plány FAX+ATP, číslování a common-history reads; budoucí emergency workflow zvlášť. Nevyžaduje nyní implementaci, refactor nebo schema migration v tomto PR.
 
 **Lokátory §13.1:** M2216 souhrnný úvod k Edition (MA-13-0021–31), M2219 source plan provenance již MA-13-0017. M2196 scope celé kapitoly, nikoli samostatný požadavek; žádné nové MA. Dále §13.3 inheritance/bulk. 
+
+## Residual R13P/B · plánování a hromadná správa · 23.12. 17:48 CET
+
+**R13P – rozlišit tři různé mechanismy.** §4/R4S-3 read-only Season Builder candidate key není celý Season Builder. B/C stejný [real create-only endpoint](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_seasons.py#L1440-L1660) přijímá **pouze season_template a neexistující cílový kalendář**, explicitní confirm/audit reason/mutation_scope=create_only, recomputed preflight/dry-run/identity references; stale candidate fingerprint selže. UI [SeasonBuilderPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SeasonBuilderPage.tsx#L433-L443) má skutečnou explicitní create mutation, nikoli jen disabled preview. Pro celý target season vytváří plné event řádky s novými ID podle season/week/index (ne canonical Series+occurrence), ne nezávislé lazy materializace každého platného návrhu. [Testy create-only](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/tests/api/test_admin_season_builder_apply_create_only_command_api.py#L252-L289) již pokrývají success a persisted events, identity guard, duplicate target a audit fail closed před zápisem; nebudeme opakovat. Níže specifická odlišná kontrola skutečného data a bodové autority, kterou tento existující success test nekontroluje.
+
+Druhý, [PlanningCalendarApplyTemplatePlanService](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/planning_calendar_apply_template_service.py#L119-L188) porovná zvolená template event IDs a target fingerprint, recomputes reviewed diff, planned/skipped/rejected rows. [Identity matching](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/planning_calendar_apply_template_service.py#L249-L305) preference source template+event provenance, název/kategorie je detection-only, lock zachován; odmítá více vybraných zdrojových eventů se stejným normalized name/category i když mají různé termíny a source IDs. Toto je template planner omezení, ne prokázaný zákaz v každé sportovní authority. Real [apply](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/planning_calendar_apply_template_service.py#L530-L620) pouze copy_missing_only, vyžaduje clean celý plán, žádné update; backup + recheck target fingerprint po audit reservation a [materializuje list](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/planning_calendar_apply_template_service.py#L653-L706) kopíruje konkrétní hodnoty a provenance do nové celé planning season, nikoli sparse inherited overrides. Template source changes automaticky neupraví již uložený kopírovaný event. Není sportovní Saved Run/Branch authoring. Třetí je C [reviewed S2](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/fax_second_season.py#L130-L218), má Series+plan reference, prior fixture a S2 category points, ale hardcoded prior S1, nikoli univerzální nearest-existing Edition/skip-gap mechanismus. Native notice/due entry používá Saved materialized bindings (§6, §13/PUB), current transition blokuje chybějící due prerequisite; nepřečte libovolný vzdálený lazy plan. Proto P pro dílčí preview, confirm, edit/import, recompute identity, výběr/konflikty; úplná atomika **jednotlivých** propojených/nezávislých virtual plans a živá dědičnost do konkrétních locků neprokázána. Změna From this season onward a zachování explicitně override s per-field impact diff nemají nový obecný authority contract (N).
+
+### FIND-13-005 · P1 · Create-only Season Builder může označit kalendář za čistý, přesto nenese platný clock ani explicitní Ranked points (T13-4)
+
+**Přímo ověřeno B/C na izolované aplikační hranici, ne HTTP ani Gen II kariéra.** [Exact route construction](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_seasons.py#L1779-L1804) B=C dává calendar_year=None, year_week=season_week, default legacy ranking config bez explicitní Category×target season table. [Persisted validator](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/season_calendar_service.py#L300-L380) neověřuje year mapping ani explicitní points; na rozdíl od validate_calendar_events#L402–455. Endpoint až po create_calendar_if_absent a audit reservation volá validate_persisted_calendar, response applied=True nezávisle na reported status. Není transaction pro úplný valid sportovní objekt. Final audit failure po Save vrací HTTP500 s applied=True (explicitně, ne tajný rollback).
+
+Reprodukce Python 3.12.16: izolovaný src z B/C, AST vyňatý **skutečný** blok post_season_builder_apply_create_only_command od assignment persisted_events po created, bez změny kódu či mocku konstrukce. Synthetic candidate cup-slot, 2000/2001 FAX SW25–26, WORLD_TOUR Gold MD8, CZE/Europe, duration2. Exact route construction + SeasonCalendarService.create_calendar_if_absent na temp JSON, čteno novou service instancí, oba validátory. Záměrně se neprovádí preflight HTTP, důkaz pouze downstream konstrukce/persistence pro typed candidate.
+
+| Výstup B/C | Skutečná hodnota |
+|---|---|
+| Saved event_id | EVT-2000-2001-W25-001 |
+| calendar_year / year_week | None / 25 (FAX SW25 má 2000/W61) |
+| ranking_configuration_legacy / points_table_complete / ranking_points_table | True / True / {} |
+| validate_persisted_calendar | clean, 0 errors |
+| validate_calendar_events na témže objektu | calendar_year_missing |
+| pozitivní control: explicitní date 2000/W61 v kopii | 0 low-level errors |
+
+Není důkaz, že běžný nativní C builder použil toto staré schema nebo že konkrétní ranked zápasy z tohoto kalendáře již chybně přidělily body. Je to prokázaná nekonzistence stock legacy authoring po materializaci, independent of downstream point authority. MA-13-0082 INCORRECT v této hranici (ne pouze neexistující lazy commit), MA-13-0095/97/98 zůstávají širší P (SeasonCalendarService._build_events a C reviewed S2 umí vyřešit target season table a clock), zpřesněný evidence. §4/§6/§18 již doložily jiné cesty date-review a explicit points guard. Doporučení (není rozhodnutí): nikdy neoznačit preview za validní jen proto, že je syntakticky čisté. Ordinary Admin materialization před uložením vyžaduje jednu RunCalendar-aware validation authority, explicit ranked config a target points receipt, ne legacy default; safe atomic rejection bez consuming identity. Oddělit planning-only draft od sport-ready Edition. Není potřeba nové globální CI nebo velký run k důkazu této chyby.
+
+**R13B – hromadná práce s Series.** Planning template import umí explicitní source event IDs, copy missing po preflight, backup, provenance a explicitní confirmation, ale ne výběr existujících ročníků vybrané Series napříč sezonami ani per-property target edit/copy set. B/C search a TournamentMasterService §13/R13I opakovaný current derived name, special ATP reference viewer a C S2 snapshot nikoli Admin Series editor. Proto MA-13-0113–17 N, i když planning template preview existuje, nejde o zaměnitelný mechanismus. MA-13-0118 P pro snapshot kopií v planning template (jednorázový přečtený source object, pozdější registry změna jej nepřepíše), ale cross-Edition property-copy workflow neexistuje. 
+
+**Lokátory §13.3:** M2308 intro k 0068–70; M2318 spouštěče 0075–79; M2338 souhrn vlastností 0096–0100; M2350 intro k volbám 0103; M2360 scopes 0105–08. Všech pět aliasy, žádný nový MA. 

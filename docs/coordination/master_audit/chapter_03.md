@@ -2,18 +2,18 @@
 
 [Metodika](README.md) · [Index](chapter_index.md) · [Registr](source_registry.md) · [M 412-L627](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L412-L627) · 23. 12. 2026
 
-**Inventarizováno N = 480, účinné E = 464.** Audit B 339/464, C 339/464. Ověřená shoda B 166/464, C 129/464. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
+**Inventarizováno N = 480, účinné E = 464.** Audit B 390/464, C 390/464. Ověřená shoda B 166/464, C 129/464. Celý text této kapitoly v90 včetně výjimek a otázek. Počet požadavků celého produktu zůstává neznámý.
 
 | Stav | B | C |
 |---|---:|---:|
 | IMPLEMENTED & VERIFIED | 166 | 129 |
 | IMPLEMENTED | 20 | 20 |
-| PARTIAL | 110 | 147 |
+| PARTIAL | 137 | 175 |
 | INCORRECT | 23 | 23 |
-| NOT IMPLEMENTED | 20 | 20 |
+| NOT IMPLEMENTED | 44 | 43 |
 | UNDECIDED | 16 | 16 |
 | SUPERSEDED | 0 | 0 |
-| NOT YET AUDITED | 125 | 125 |
+| NOT YET AUDITED | 74 | 74 |
 
 B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/squash-tour-beta/commit/fa4cd02dc5227768f75b3d12d3501a40ded30a68). C = kandidát [ae7f73098186bfb709db4db2ce9c1b5c27e51ef3](https://github.com/Jasmetk0/squash-tour-beta/commit/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3). M = řádky shodného Masteru. Každá položka platí pro produkt obecně, pokud v oddílu nebo řádku není užší vymezení. Příklady jsou kontrolní případy příslušného pravidla. Otevřené technické volby a provizorní směry jsou UNDECIDED. Přesun schválené funkce na později ji ponechává v E. Ø značí chybějící přímý důkaz nebo nepřiřazený PR. Nehodnocené PR jsou NOT YET AUDITED. Klíče V označují společné testy spuštěné zvlášť na B i C, G pouze C. Pokud je důkaz společný, každý pin stojí na vlastním běhu nebo vlastním čtení zdroje. Jednotlivá selhání nebo rozpory platí pro pojmenovanou cestu.
 
@@ -76,7 +76,7 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-03-0040 | 433 | Bez přestupného delšího roku | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V13–16 K | Ø |
 | MA-03-0041 | 433 | Bez proměnné délky sezony | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V13–16 K | Ø |
 | MA-03-0042 | 435 | Earth nabízí výchozí W52 | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | U K V13 | Ø |
-| MA-03-0043 | 435 | Výchozí W52 i pro FIFA Earth | NOT YET AUDITED | NOT YET AUDITED | K | Ø |
+| MA-03-0043 | 435 | Výchozí W52 i pro FIFA Earth | PARTIAL | PARTIAL | R03CAL | Ø |
 | MA-03-0044 | 435 | Výchozí W52 i pro ATP Earth | PARTIAL | PARTIAL | K §2/V37 | R1 |
 | MA-03-0045 | 435 | FAX nabízí W61 | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | U V12–15 | Ø |
 | MA-03-0046 | 435 | FAX začíná ročním týdnem 37 | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | U V12–15 | Ø |
@@ -113,9 +113,9 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-03-0077 | 439 | Může předvyplnit 50 sezon | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V12 V13 V22 U | Ø |
 | MA-03-0078 | 439 | Padesát sezon není univerzální limit | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V12 V13 V22 U | Ø |
 | MA-03-0079 | 441 | Před prvním týdnem upravit kalendář již založeného Runu | NOT IMPLEMENTED | NOT IMPLEMENTED | K L | Ø |
-| MA-03-0080 | 441 | Při úpravě prověřit závislosti | NOT YET AUDITED | NOT YET AUDITED | K L | Ø |
-| MA-03-0081 | 441 | Zobrazit konflikty | NOT YET AUDITED | NOT YET AUDITED | K L | Ø |
-| MA-03-0082 | 441 | Zobrazit nutné návazné změny | NOT YET AUDITED | NOT YET AUDITED | K L | Ø |
+| MA-03-0080 | 441 | Při úpravě prověřit závislosti | NOT IMPLEMENTED | NOT IMPLEMENTED | R03CAL | Ø |
+| MA-03-0081 | 441 | Zobrazit konflikty | NOT IMPLEMENTED | NOT IMPLEMENTED | R03CAL | Ø |
+| MA-03-0082 | 441 | Zobrazit nutné návazné změny | NOT IMPLEMENTED | NOT IMPLEMENTED | R03CAL | Ø |
 | MA-03-0083 | 441 | Nevynucovat další globální bránu Setup či Start | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V08 §1/T2,G3 U | Ø |
 | MA-03-0084 | 441 | Po startu uzamknout W | PARTIAL | PARTIAL | K V16–22 V38 | Ø |
 | MA-03-0085 | 441 | Po startu uzamknout O | PARTIAL | PARTIAL | K V16–22 V38 | Ø |
@@ -133,8 +133,8 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-03-0097 | 443 | Nepřepsat zmrazené cíle | PARTIAL | PARTIAL | V23 V38 K | Ø |
 | MA-03-0098 | 443 | Neobnovit skončenou úlohu | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V38 K | Ø |
 | MA-03-0099 | 445 | Povolit prázdný týden | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V38 §1/G1 | Ø |
-| MA-03-0100 | 445 | Povolit vícetýdenní turnaj | NOT YET AUDITED | NOT YET AUDITED | V38 G02 | Ø |
-| MA-03-0101 | 445 | Turnaj nesmí překročit sezonní hranici | NOT YET AUDITED | NOT YET AUDITED | V38 | Ø |
+| MA-03-0100 | 445 | Povolit vícetýdenní turnaj | PARTIAL | PARTIAL | R03CAL §13 | Ø |
+| MA-03-0101 | 445 | Turnaj nesmí překročit sezonní hranici | PARTIAL | PARTIAL | R03CAL §13 | Ø |
 
 ## 3.3 · Vytvoření a zahájení
 
@@ -204,7 +204,7 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-03-0161 | 461 | Pro sezonu | PARTIAL | PARTIAL | §2/V20–22,V27–32 V38–39 §1/F | Ø |
 | MA-03-0162 | 461 | Pro Full Simulation | PARTIAL | PARTIAL | §2/V20–22,V27–32 V38–39 §1/F | Ø |
 | MA-03-0163 | 463 | Chybějící data mimo rozsah neblokují nezávislou operaci | PARTIAL | PARTIAL | §1/T2,G3 V47 | R1 |
-| MA-03-0164 | 463 | Nevalidní data mimo rozsah neblokují nezávislou operaci | NOT YET AUDITED | NOT YET AUDITED | V47 | Ø |
+| MA-03-0164 | 463 | Nevalidní data mimo rozsah neblokují nezávislou operaci | PARTIAL | PARTIAL | R03SCOPE §17 V47 | Ø |
 | MA-03-0165 | 463 | Admin předem přesně pojmenuje chybějící povinné vstupy dané operace | PARTIAL | PARTIAL | §2/V09,V28–30 U | R1 |
 | MA-03-0166 | 465 | Úplná matice předpokladů | UNDECIDED | UNDECIDED | M | Ø |
 | MA-03-0167 | 465 | Detaily UX postupného zakládání nad M6377 | UNDECIDED | UNDECIDED | M | Ø |
@@ -220,14 +220,14 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-03-0170 | 471 | Jedinečný název mezi aktivními Runy | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V08–09 B0 G06 | Ø |
 | MA-03-0171 | 471 | Jedinečnost zahrnuje archivované Runy | IMPLEMENTED & VERIFIED | PARTIAL | V03 B0 G06 L | Ø |
 | MA-03-0172 | 471 | Archiv rezervuje jméno i během odložení | IMPLEMENTED & VERIFIED | PARTIAL | V03 B0 G06 L | Ø |
-| MA-03-0173 | 471 | Obnova bez nového konfliktu jména | NOT YET AUDITED | NOT YET AUDITED | L V03 | Ø |
+| MA-03-0173 | 471 | Obnova bez nového konfliktu jména | PARTIAL | PARTIAL | R03L V03 | Ø |
 | MA-03-0174 | 471 | Stabilní run_id určuje technickou identitu | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V01 V09 V34 G05 | Ø |
 | MA-03-0175 | 473 | Popis nevyžadovat · možnost zápisu M422 | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | U V08 G05 | Ø |
 | MA-03-0176 | 475 | Kopie při kolizi navrhne nové jedinečné pracovní jméno | NOT IMPLEMENTED | NOT IMPLEMENTED | L V45 | Ø |
 | MA-03-0177 | 475 | Import při kolizi navrhne nové jedinečné pracovní jméno | NOT IMPLEMENTED | NOT IMPLEMENTED | L V45 | Ø |
 | MA-03-0178 | 475 | Návrh u kopie lze před dokončením upravit | NOT IMPLEMENTED | NOT IMPLEMENTED | L V45 | Ø |
 | MA-03-0179 | 475 | Návrh u importu lze před dokončením upravit | NOT IMPLEMENTED | NOT IMPLEMENTED | L V45 | Ø |
-| MA-03-0180 | 475 | Neuložit kolidující název kopie | NOT YET AUDITED | NOT YET AUDITED | L | Ø |
+| MA-03-0180 | 475 | Neuložit kolidující název kopie | PARTIAL | PARTIAL | R03L V45 | Ø |
 | MA-03-0181 | 475 | Neuložit kolidující název importu | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V45 L | Ø |
 
 ## 3.5 · Lokální a vestavěné Runy
@@ -237,17 +237,17 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
 | MA-03-0182 | 479 | Běžný Run se ukládá lokálně u uživatele | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | B0 V01 V09 G05 J | Ø |
-| MA-03-0183 | 481,483 | Podporovat Run jako vestavěný zdroj projektu či GitHubu | NOT YET AUDITED | NOT YET AUDITED | L T | Ø |
-| MA-03-0184 | 485 | Viditelný ve Vieweru | NOT YET AUDITED | NOT YET AUDITED | L T | Ø |
-| MA-03-0185 | 486 | Viditelný v Adminu | NOT YET AUDITED | NOT YET AUDITED | L T | Ø |
-| MA-03-0186 | 487 | Zakázat přímou editaci originálu v enginu | NOT YET AUDITED | NOT YET AUDITED | L T | Ø |
-| MA-03-0187 | 488 | Úpravy verzovat zdrojovým kódem či daty v GitHubu | NOT YET AUDITED | NOT YET AUDITED | L T | Ø |
-| MA-03-0188 | 489 | Vysvětlit dostupný postup v Adminu | NOT YET AUDITED | NOT YET AUDITED | L T | Ø |
-| MA-03-0189 | 489 | Např. vést ke kopii či exportu a úpravě mimo originál | NOT YET AUDITED | NOT YET AUDITED | L T | Ø |
+| MA-03-0183 | 481,483 | Podporovat Run jako vestavěný zdroj projektu či GitHubu | NOT IMPLEMENTED | NOT IMPLEMENTED | R03BUILT | Ø |
+| MA-03-0184 | 485 | Viditelný ve Vieweru | NOT IMPLEMENTED | NOT IMPLEMENTED | R03BUILT | Ø |
+| MA-03-0185 | 486 | Viditelný v Adminu | NOT IMPLEMENTED | NOT IMPLEMENTED | R03BUILT | Ø |
+| MA-03-0186 | 487 | Zakázat přímou editaci originálu v enginu | PARTIAL | PARTIAL | R03BUILT | Ø |
+| MA-03-0187 | 488 | Úpravy verzovat zdrojovým kódem či daty v GitHubu | NOT IMPLEMENTED | NOT IMPLEMENTED | R03BUILT | Ø |
+| MA-03-0188 | 489 | Vysvětlit dostupný postup v Adminu | NOT IMPLEMENTED | NOT IMPLEMENTED | R03BUILT | Ø |
+| MA-03-0189 | 489 | Např. vést ke kopii či exportu a úpravě mimo originál | NOT IMPLEMENTED | NOT IMPLEMENTED | R03BUILT | Ø |
 | MA-03-0190 | 491 | Detailní UX práce s vestavěným Runem | UNDECIDED | UNDECIDED | M | Ø |
-| MA-03-0191 | 495 | Vestavěný GitHub Run pro rychlý jednotlivý zápas | NOT YET AUDITED | NOT YET AUDITED | T | Ø |
-| MA-03-0192 | 495 | Na něm rychle zkoušet Match Engine | NOT YET AUDITED | NOT YET AUDITED | T | Ø |
-| MA-03-0193 | 495 | Jeho zdrojová baseline jen pro čtení | NOT YET AUDITED | NOT YET AUDITED | T | Ø |
+| MA-03-0191 | 495 | Vestavěný GitHub Run pro rychlý jednotlivý zápas | PARTIAL | PARTIAL | R03LAB | Ø |
+| MA-03-0192 | 495 | Na něm rychle zkoušet Match Engine | PARTIAL | PARTIAL | R03LAB | Ø |
+| MA-03-0193 | 495 | Jeho zdrojová baseline jen pro čtení | PARTIAL | PARTIAL | R03LAB | Ø |
 | MA-03-0194 | 497 | PA · nevyžadovat vestavěný Run jako jediný zdroj | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | T U V25–31 | Ø |
 | MA-03-0195 | 497 | Globální Match Lab bez zvoleného Runu | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | T U V25–31 | Ø |
 | MA-03-0196 | 497 | Globální Tournament Lab bez zvoleného Runu | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | T U V25–31 | Ø |
@@ -255,7 +255,7 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-03-0198 | 497 | Izolovaná session nevyžaduje kopii vestavěného Runu | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | T U V25–31 | Ø |
 | MA-03-0199 | 499 | New Test Session vytvoří oddělenou kopii | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V26–27 T | Ø |
 | MA-03-0200 | 499 | Kopie je editovatelná | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V26–27 T | Ø |
-| MA-03-0201 | 499 | Umožnit návrat session k baseline | NOT YET AUDITED | NOT YET AUDITED | T | Ø |
+| MA-03-0201 | 499 | Umožnit návrat session k baseline | PARTIAL | PARTIAL | R03LAB | Ø |
 | MA-03-0202 | 499 | Editace nezmění vestavěný zdroj | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V26 T | Ø |
 | MA-03-0203 | 499 | Výsledky nezmění vestavěný zdroj | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V26 T | Ø |
 | MA-03-0204 | 501 | Převzít hráče z jiného Runu | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V28 V32–33 T | Ø |
@@ -292,32 +292,32 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 |---|---|---|---|---|---|---|
 | MA-03-0229 | 507 | Vytvořit jednorázový nezávislý snapshot zvoleného stavu jako Run | NOT IMPLEMENTED | NOT IMPLEMENTED | L V34–37 | Ø |
 | MA-03-0230 | 507 | Při kopii přidělit nové run_id | NOT IMPLEMENTED | NOT IMPLEMENTED | L V34–37 | Ø |
-| MA-03-0231 | 507 | Nepřenášet pozdější změny do kopie | NOT YET AUDITED | NOT YET AUDITED | L | Ø |
-| MA-03-0232 | 507 | Nepřenášet je z kopie do originálu | NOT YET AUDITED | NOT YET AUDITED | L | Ø |
-| MA-03-0233 | 509 | Při neuložené práci nikdy tiše nevybrat zdroj | NOT YET AUDITED | NOT YET AUDITED | L V35 V37 | Ø |
+| MA-03-0231 | 507 | Nepřenášet pozdější změny do kopie | NOT IMPLEMENTED | NOT IMPLEMENTED | R03COPY | Ø |
+| MA-03-0232 | 507 | Nepřenášet je z kopie do originálu | NOT IMPLEMENTED | NOT IMPLEMENTED | R03COPY | Ø |
+| MA-03-0233 | 509 | Při neuložené práci nikdy tiše nevybrat zdroj | PARTIAL | PARTIAL | R03COPY V35 V37 | Ø |
 | MA-03-0234 | 509 | Nabídnout dialog pro volbu zdroje při neuložené práci | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
-| MA-03-0235 | 511 | Kopírovat poslední Save | NOT YET AUDITED | NOT YET AUDITED | L | Ø |
-| MA-03-0236 | 512 | Uložit a poté zkopírovat | NOT YET AUDITED | NOT YET AUDITED | L | Ø |
-| MA-03-0237 | 513 | Založit kopii přímo z draftu | NOT YET AUDITED | NOT YET AUDITED | L | Ø |
-| MA-03-0238 | 513 | Přitom neuložit draft do originálu | NOT YET AUDITED | NOT YET AUDITED | L | Ø |
-| MA-03-0239 | 514 | Zrušit kopírování | NOT YET AUDITED | NOT YET AUDITED | L | Ø |
+| MA-03-0235 | 511 | Kopírovat poslední Save | PARTIAL | PARTIAL | R03COPY V34 | Ø |
+| MA-03-0236 | 512 | Uložit a poté zkopírovat | NOT IMPLEMENTED | NOT IMPLEMENTED | R03COPY | Ø |
+| MA-03-0237 | 513 | Založit kopii přímo z draftu | NOT IMPLEMENTED | NOT IMPLEMENTED | R03COPY | Ø |
+| MA-03-0238 | 513 | Přitom neuložit draft do originálu | NOT IMPLEMENTED | NOT IMPLEMENTED | R03COPY | Ø |
+| MA-03-0239 | 514 | Zrušit kopírování | NOT IMPLEMENTED | NOT IMPLEMENTED | R03COPY | Ø |
 | MA-03-0240 | 516 | Nabídnout dva režimy skutečné kopie | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
-| MA-03-0241 | 518 | Úplná kopie je výchozí jednoduchá volba | NOT YET AUDITED | NOT YET AUDITED | L V34 | Ø |
-| MA-03-0242 | 518 | Zahrne všechna data | NOT YET AUDITED | NOT YET AUDITED | L V34 | Ø |
-| MA-03-0243 | 518 | Zahrne nastavení | NOT YET AUDITED | NOT YET AUDITED | L V34 | Ø |
-| MA-03-0244 | 518 | Zahrne všechny branche | NOT YET AUDITED | NOT YET AUDITED | L V34 | Ø |
-| MA-03-0245 | 518 | Zahrne historii | NOT YET AUDITED | NOT YET AUDITED | L V34 | Ø |
-| MA-03-0246 | 518 | Zahrne checkpointy | NOT YET AUDITED | NOT YET AUDITED | L V34 | Ø |
-| MA-03-0247 | 519 | Pokročile vybrat podporované branche | NOT YET AUDITED | NOT YET AUDITED | L V36 | Ø |
-| MA-03-0248 | 519 | Vybrat hloubku historie | NOT YET AUDITED | NOT YET AUDITED | L V36 | Ø |
-| MA-03-0249 | 519 | Vybrat checkpointy | NOT YET AUDITED | NOT YET AUDITED | L V36 | Ø |
-| MA-03-0250 | 519 | Vybrat nastavení | NOT YET AUDITED | NOT YET AUDITED | L V36 | Ø |
-| MA-03-0251 | 519 | Vybrat další oddělitelné oblasti | NOT YET AUDITED | NOT YET AUDITED | L V36 | Ø |
-| MA-03-0252 | 521 | Doplnit všechny nutné závislosti | NOT YET AUDITED | NOT YET AUDITED | L V36–37 V46 | Ø |
-| MA-03-0253 | 521 | Zakázat nevalidní kombinaci | NOT YET AUDITED | NOT YET AUDITED | L V36–37 V46 | Ø |
-| MA-03-0254 | 521 | Před potvrzením vypsat přesný obsah | NOT YET AUDITED | NOT YET AUDITED | L V36–37 V46 | Ø |
-| MA-03-0255 | 521 | Vypsat vynechané části | NOT YET AUDITED | NOT YET AUDITED | L V36–37 V46 | Ø |
-| MA-03-0256 | 521 | Ukázat odhad velikosti | NOT YET AUDITED | NOT YET AUDITED | L V36–37 V46 | Ø |
+| MA-03-0241 | 518 | Úplná kopie je výchozí jednoduchá volba | NOT IMPLEMENTED | NOT IMPLEMENTED | R03COPY | Ø |
+| MA-03-0242 | 518 | Zahrne všechna data | PARTIAL | PARTIAL | R03COPY V34 | Ø |
+| MA-03-0243 | 518 | Zahrne nastavení | PARTIAL | PARTIAL | R03COPY V34 | Ø |
+| MA-03-0244 | 518 | Zahrne všechny branche | PARTIAL | PARTIAL | R03COPY V34 | Ø |
+| MA-03-0245 | 518 | Zahrne historii | PARTIAL | PARTIAL | R03COPY V34 | Ø |
+| MA-03-0246 | 518 | Zahrne checkpointy | PARTIAL | PARTIAL | R03COPY V34 | Ø |
+| MA-03-0247 | 519 | Pokročile vybrat podporované branche | PARTIAL | PARTIAL | R03COPY V36 | Ø |
+| MA-03-0248 | 519 | Vybrat hloubku historie | NOT IMPLEMENTED | NOT IMPLEMENTED | R03COPY | Ø |
+| MA-03-0249 | 519 | Vybrat checkpointy | NOT IMPLEMENTED | NOT IMPLEMENTED | R03COPY | Ø |
+| MA-03-0250 | 519 | Vybrat nastavení | NOT IMPLEMENTED | NOT IMPLEMENTED | R03COPY | Ø |
+| MA-03-0251 | 519 | Vybrat další oddělitelné oblasti | NOT IMPLEMENTED | NOT IMPLEMENTED | R03COPY | Ø |
+| MA-03-0252 | 521 | Doplnit všechny nutné závislosti | PARTIAL | PARTIAL | R03COPY V36 V37 V46 | Ø |
+| MA-03-0253 | 521 | Zakázat nevalidní kombinaci | PARTIAL | PARTIAL | R03COPY V36 V37 V46 | Ø |
+| MA-03-0254 | 521 | Před potvrzením vypsat přesný obsah | PARTIAL | PARTIAL | R03COPY V36 V37 V46 | Ø |
+| MA-03-0255 | 521 | Vypsat vynechané části | PARTIAL | PARTIAL | R03COPY V36 V37 V46 | Ø |
+| MA-03-0256 | 521 | Ukázat odhad velikosti | PARTIAL | PARTIAL | R03COPY V36 V37 V46 | Ø |
 | MA-03-0257 | 523 | Konečný seznam volitelných skupin | UNDECIDED | UNDECIDED | M | Ø |
 | MA-03-0258 | 523 | Nejjemnější granularita | UNDECIDED | UNDECIDED | M | Ø |
 
@@ -331,10 +331,10 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-03-0260 | 527 | Kdykoliv jej obnovit mezi aktivní | NOT IMPLEMENTED | NOT IMPLEMENTED | L V03 | Ø |
 | MA-03-0261 | 529 | Skrýt archivovaný Run ve Vieweru až do obnovy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-03-0262 | 531 | Umožnit trvale odstranit archivovaný lokální Run | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
-| MA-03-0263 | 531 | Odstranění v enginu pouze z archivu | NOT YET AUDITED | NOT YET AUDITED | L | Ø |
-| MA-03-0264 | 531 | Pouze pro lokální Run | NOT YET AUDITED | NOT YET AUDITED | L | Ø |
-| MA-03-0265 | 531 | Pouze po výslovném potvrzení | NOT YET AUDITED | NOT YET AUDITED | L | Ø |
-| MA-03-0266 | 531 | Připustit ruční odstranění lokálního souboru mimo engine | NOT YET AUDITED | NOT YET AUDITED | B0 J | Ø |
+| MA-03-0263 | 531 | Odstranění v enginu pouze z archivu | NOT IMPLEMENTED | NOT IMPLEMENTED | R03ARCH | Ø |
+| MA-03-0264 | 531 | Pouze pro lokální Run | NOT IMPLEMENTED | NOT IMPLEMENTED | R03ARCH | Ø |
+| MA-03-0265 | 531 | Pouze po výslovném potvrzení | NOT IMPLEMENTED | NOT IMPLEMENTED | R03ARCH | Ø |
+| MA-03-0266 | 531 | Připustit ruční odstranění lokálního souboru mimo engine | NOT IMPLEMENTED | PARTIAL | R03ARCH | Ø |
 | MA-03-0267 | 533 | Zatím neskrývat vestavěné Runy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-03-0268 | 533 | Neodkládat vestavěné Runy do archivu | UNDECIDED | UNDECIDED | M | Ø |
 | MA-03-0269 | 533 | Neskrývat vestavěné balíčky | UNDECIDED | UNDECIDED | M | Ø |
@@ -359,15 +359,15 @@ B = buuk [fa4cd02dc5227768f75b3d12d3501a40ded30a68](https://github.com/Jasmetk0/
 | MA-03-0281 | 539 | Nevytvořit k němu Official Ranking | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | E V38 | Ø |
 | MA-03-0282 | 539 | Původní uzávěrku zachovat i po prodloužení | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | E V38 | Ø |
 | MA-03-0283 | 539 | Nepřepsat ji | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | E V38 | Ø |
-| MA-03-0284 | 541 | Z dřívějšího uloženého bodu dokončeného Runu založit branch | NOT YET AUDITED | NOT YET AUDITED | E V22 §7 | Ø |
-| MA-03-0285 | 541 | Odehrát z ní alternativní vývoj | NOT YET AUDITED | NOT YET AUDITED | E V22 §7 | Ø |
+| MA-03-0284 | 541 | Z dřívějšího uloženého bodu dokončeného Runu založit branch | PARTIAL | PARTIAL | R03DONE V22 | Ø |
+| MA-03-0285 | 541 | Odehrát z ní alternativní vývoj | PARTIAL | PARTIAL | R03DONE V22 V38 | Ø |
 | MA-03-0286 | 543 | Používat tři neblokující lifecycle stavy | PARTIAL | PARTIAL | B0 L E | Ø |
 | MA-03-0287 | 545 | Working od založení | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V01 V08 §1/T2,G3 | Ø |
 | MA-03-0288 | 545 | Dovoluje neúplnou tvorbu | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V01 V08 §1/T2,G3 | Ø |
 | MA-03-0289 | 545 | Dovoluje simulaci při postupném budování | IMPLEMENTED & VERIFIED | IMPLEMENTED & VERIFIED | V01 V08 §1/T2,G3 | Ø |
 | MA-03-0290 | 546 | Completed na konci právě nastavené poslední sezony | IMPLEMENTED | IMPLEMENTED | E V38 | Ø |
 | MA-03-0291 | 546 | Dokončený zůstává přístupný | PARTIAL | PARTIAL | E V38 | Ø |
-| MA-03-0292 | 546 | Zůstává větvitelný z historie | NOT YET AUDITED | NOT YET AUDITED | E V22 | Ø |
+| MA-03-0292 | 546 | Zůstává větvitelný z historie | PARTIAL | PARTIAL | R03DONE V22 | Ø |
 | MA-03-0293 | 547 | Archived vyžaduje výslovné odložení | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
 | MA-03-0294 | 547 | Odložit mimo aktivní nabídky | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
 | MA-03-0295 | 547 | Umožnit obnovu | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
@@ -728,3 +728,15 @@ Vlastní návrhy jsou mimo požadavky a počty. Priority vyjadřují riziko v po
 | Dlouhodobý provoz · 0001–0032, 0271–0301 | **FIND-03-005 · P2.** Neomezený počet Runů s úplným seznamem v hlavičce není měřením škálování. Náklad úplného Replay z nočního běhu nelze přenést na obyčejné otevření. | **PROPOSAL-03-005** Odděleně sledovat přístup do katalogu, otevření revize, načtení historie a úplný Replay při zachování kompletní historie. Vyžaduje dlouhodobé vzorky. Jaký rozpočet pro jednotlivé operace schválit? |
 
 **Meze tohoto vydání.** Otevřené zůstávají zejména vestavěné celé Runy, pokročilá kopie z draftu, změna kalendáře před startem, alternativní historie po dokončení, kompletní registr polí a časové locky. Stav NOT YET AUDITED není důkazem absence. Pokrytí celého produktu se z této kapitoly neodvozuje.
+
+## Residual R03CAL/SCOPE/L/BUILT/LAB/COPY/ARCH/DONE · 23.12. 19:03 CET
+
+**R03CAL/SCOPE:** stock [RunCalendarCreationForm](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunCalendarCreationForm.tsx#L77-L84) generic Earth·52 O1, no FIFA Earth bound explicit preset; source FIFA world.json does not specify W. P 0043, general W52 previously V13. Creation preview pure without Run [route](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/run_containers.py#L476-L478), after creation extension/readiness only (V17–24, §6). No edit of W/O/start in already populated prestart Run; hence no actual dependency/preflight/required changes preview for that edit (0080–82 N, mirrors 0079; not error in extension). Multieweek generic calendar range and source-bound same-season [CalendarImportReview](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_import_review.py#L61-L76) and C native Q/Main same-season validation #L181/193 in native_qmain, #2292 separate actual probes §13; B generic fixed 61 end guard not universal W52/W arbitrary. P 0100/101, do not overclaim tested on all formats and clock combinations. V47 preserves unresolved package reference, not actually running independently of irrelevant invalid data; §17 GS selected group may execute from same frozen slot independently but whole prerequisite matrix U/P, thus P 0164.
+
+**R03L/BUILT:** V03 name reserved after direct DB archived flag, but not actual restore API; V45 conflicting import name rejected and existing list unchanged; P 0173/180. No built-in full product Run registry from GitHub, no dedicated Viewer/Admin navigation or explanatory copy/export flow for read-only built-in original (0183–85/187–89 N); actual read_only flag in generic repository [fork guard](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/infrastructure/db/repositories.py#L3537-L3550), P 0186 without proving complete built-in mutation matrix. C ManagedRegistry create/list/open/recover/cancel is career store, not embedded repository Run. Versioned reference fixtures/World packages not full Run.
+
+**R03LAB:** reuse V25–26 and §17 R17STEP; [MatchTestLabService.create_session](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/match_test_lab_service.py#L404-L455) copies builtin scenario with own session id, source ref/fingerprint, updates CAS controlled session isolated. Built-in read-only scenarios and actual MatchEngine quick tests without selected Run, not dedicated GitHub full Run (191–193 P; v69 source optional, global Lab actual separate). Can open new session from unchanged baseline; no exact reset existing session to source baseline command, P 0201. No need create new Run to validate current Match Engine.
+
+**R03COPY/ARCH:** previous direct evidence L and V34/35/36/37/45/46, later §24 exact archive scope. [Actual archive API](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_run_archives.py#L74-L164) export/preview, export, import/preview and confirm preserve original IDs, reject collisions/dirty/stale; no new run_id copy action. N 231/32 (no independent Run copy propagation contract), P 233 explicit rejecting dirty state of export not 4-choice copy dialog. Full/export supports Saved source (235 P), not save-then-copy/current draft new Run/no source Save/cancel dialogue 236–239 N; full-copy default absent (241 N), V34 exact cold roundtrip active branches/history/checkpoints/settings subset P 242–246; archive excludes archived Branch and Task history, §24. Custom selects branches with required dependencies, content/omissions/size preview and rejects invalid combination (247,252–256 P via V36/37/46), not a new independent Run copy. No arbitrary history depth, checkpoints subset, settings/data group granular selection (248–251 N). Do not increase V from transport to copy. No engine archive/unarchive/delete workflow in router, only model lifecycle flag and name reservation, N 263–65. Stock B shared SQLite not single Run removal; C [ManagedRegistry](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/managed_registry.py#L333-L395) career private path+identity registry exists, but manually deleting file could leave catalog entry; P on C 266 physical per-Run storage not verified supported remove-one, N B. No deletion performed. Recommendation: dedicated clone with re-ID across owned graph, separate reviewed Saved vs draft source and complete dependencies, no overwrite original; leave archive/transport as is until actual product copy.
+
+**R03DONE:** [repository branch fork](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/infrastructure/db/repositories.py#L3535-L3578) checks read-only, scoped lineage and revision, no obvious completed status rejection; V22 restores/forks across extension proving immutable historical revision, V38 actual completion and extension tested, not completed-Run historical fork and alternate sporting continuation in same run. P 284/285/292 (exact completed status scenario not proven; don't rerun full season; targeted short completed fork only if it becomes implementation issue).

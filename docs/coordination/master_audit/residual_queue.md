@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1306 C1268 (aktualizace §4, §6, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1255 C1217 (aktualizace §3, §4, §6, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -24,7 +24,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | [§18](chapter_18.md) | partial/alias | 148 | 0 | 0 | 0* | MA-18-0149 |
 | [§14](chapter_14.md) | partial/alias | 77 | 0 | 0 | 0* | MA-14-0078 |
 | [§26](chapter_26.md) | partial/alias | 132 | 0 | 0 | 0* | MA-26-0133 |
-| [§3](chapter_03.md) | atomized | 480 | 125 | 125 | 0 | MA-03-0481 |
+| [§3](chapter_03.md) | atomized | 480 | 74 | 74 | 0 | MA-03-0481 |
 | [§7](chapter_07.md) | atomized | 349 | 227 | 222 | 0 | MA-07-0350 |
 | [§8](chapter_08.md) | atomized | 87 | 39 | 29 | 0 | MA-08-0088 |
 | [§24](chapter_24.md) | partial/alias | 68 | 5 | 5 | 5 | MA-24-0069 |
@@ -407,3 +407,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§14 residual:** 70/70 E assessed B/C, U0/0; 3 physical M aliases. MA6143 / E5593 / assessed B4237 C4279 / verified B306 C264 / U1356/1314. No new tests or MA. Next §26.
 
 **§26 residual:** 118/118 E assessed B/C, U0/0; 2 M aliases. MA6143 / E5593 / assessed B4287 C4325 / verified B306 C264 / U1306/1268. No new tests or MA. Next §3/7/8 and §24/25.
+
+**§3 R03CAL/SCOPE/L/BUILT/LAB/COPY/ARCH/DONE:** 390/464 E assessed B/C, U74/74. MA6143 / E5593 / assessed B4338 C4376 / verified B306 C264 / U1255/1217. Reuse earlier V tests only as limited evidence, no new V/MA/tests. Next §3/0351 onward.

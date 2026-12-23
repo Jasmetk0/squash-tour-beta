@@ -62,3 +62,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 14:37–14:41 CET (přibl., elapsed): §12 45 ID, T12-1 explicit rejected/accepted lifecycle states, T12-2 ranking return/expiry synthetic continuous weeks B/C. Checkout obnoven po restartu; první T12-2 probe správně odmítl future award, opraven vstup, nepočítán jako pass. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
 
 - 14:45–14:50 CET (přibl., elapsed): §24 68 ID; znovu využity původní V34–47 B/C a čtení přesných archive, CLI, migration source/test contracts, žádné opakované testy. Checkout obnoven po restartu. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
+
+- 14:50–14:55 CET (přibl., elapsed): §25.1–4 67 ID. Převzaté scope evidence §3/4/5/7/8/24 a doložený #2298 ABORT/FULL guard report, aktuální B/C source static comparison, bez nového duplikovaného fault testu. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.

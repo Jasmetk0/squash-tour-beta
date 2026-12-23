@@ -117,3 +117,17 @@ test plays two editions spanning a W52 boundary, a padded second
 qualification, previous-season Entry and a revised award table.
 Neither test changes native seeding or permits historical data release.
 Read their actual outcomes separately.
+
+## Reviewed WC pass and boundary refusal
+
+[51460695496](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51460695496/job/159025004107)
+on 727800c9 passed 158 domain tests and 37/38 adapter and career tests.
+The original W52 scenario repeated with the same 521 rallies. The new
+Main 28 / Q16 synthetic case completed 39 matches for 40 players with
+three Main WC, two Q WC, two reserve releases, Q seed count four,
+restart, points and anchor-free replay. No ATP-specific seeding inferred.
+The two-edition case reached a 409 season_transition_required because
+the test requested a normal transition at the season boundary. Respect
+the existing season-transition command. The isolated workflow temporarily
+targets just that test for the correction. Restore its full isolated
+selection from 727800c9 for any subsequent adapter changes.

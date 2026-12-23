@@ -31,8 +31,16 @@ def _advance_to_draw(tour, start, draw, edition_id, announcement):
     for week in range(start, draw):
         if tour.view().get("pending_auto_entry"):
             applications[week] = finish_due(tour, week)
-        tour.step("transition", f"open-absolute-{week+1}")
+        # The public Tour API deliberately rejects weekly transitions at W52.
+        current = CLOCK.position_at_ordinal(week - 1)
+        last_week = current.season_week == CLOCK.weeks_per_year
+        action = "season-transition" if last_week else "transition"
+        tour.step(action, f"open-absolute-{week+1}")
         saved = tour.save()
+        if last_week:
+            opened = saved["state"]["week"]
+            assert (opened["season_index"], opened["week"]) == (current.season_index + 1, 1)
+            print(f"W52 official season transition to S{current.season_index+2}W1")
         if week+1 == announcement:
             event = saved["state"]["transitions"][-1]["public_event"]
             assert event["announced_edition_ids"] == [edition_id]

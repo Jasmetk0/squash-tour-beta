@@ -673,6 +673,7 @@ class L2Runtime:
         _drop_dead(memo, live, key=lambda k: k, value=lambda v: v[0])
 
     def _load_head(self, *, semantic, head=None):
+        self._half_adopted = False
         self.lineage = self.store.verify_lineage(self.run_id, self.pointer_id, head=head)
         rid, root, header = self.lineage.headers[0]
         if self.pointer_id != self.branch_id:
@@ -867,6 +868,7 @@ class L2Runtime:
         nothing about bytes). A moved pointer forces a complete reload. The
         store path must still name the very file this runtime opened.
         """
+        self._require_adopted()
         self.store.assert_same_file()
         if tuple(self.store.branch_head(self.run_id, self.pointer_id)) != (self.head_id, self.head_root):
             self.store.counters.full_reverifications += 1
@@ -1170,11 +1172,23 @@ class L2Runtime:
         if journal:
             with self._timed("journal"), self._mirror_undo():
                 self._journal(request.model_dump(mode="json"), change)
-        self.mirror.session.commit()
-        self._accept(tour, captured, change)
-        self.pending.append((request.model_dump(mode="json"), change))
+        try:
+            self.mirror.session.commit()
+            self._accept(tour, captured, change)
+            self.pending.append((request.model_dump(mode="json"), change))
+        except BaseException:
+            # The journal may already hold this step. Only a reload may adopt it.
+            self._half_adopted = True
+            raise
         self.draft_version += 1
         return result
+
+    _half_adopted = False
+
+    def _require_adopted(self):
+        """No read, command, Save or Restore on a state between two steps."""
+        if self._half_adopted:
+            raise G2ConflictError("A step failed after it was journaled; reopen the career to recover it")
 
     @contextlib.contextmanager
     def _mirror_undo(self):

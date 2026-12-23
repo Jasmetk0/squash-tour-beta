@@ -10,6 +10,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include "compact_values.hpp"
 #include "shared_field_sets.hpp"
 
 namespace {
@@ -374,6 +375,7 @@ PyMethodDef methods[] = {
      "Canonical bytes of an exact planned model, or None for the ordinary serializer."},
     {"encode", encode, METH_O, "Canonical bytes, or None for the ordinary serializer."},
     {"share_field_sets", gen2_fields::share_field_sets, METH_VARARGS, "Share equal field name sets of models."},
+    {"compact_values", gen2_compact::compact_values, METH_VARARGS, "Share equal immutable values of one graph."},
     {nullptr, nullptr, 0, nullptr}
 };
 PyModuleDef module = {PyModuleDef_HEAD_INIT, "_g2_canonical", nullptr, -1, methods};

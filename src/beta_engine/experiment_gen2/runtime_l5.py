@@ -65,6 +65,7 @@ from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27
+from beta_engine.experiment_gen2.compact_history import configured_history
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
@@ -89,7 +90,6 @@ from beta_engine.experiment_gen2.ledger import (
 )
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc, with_paused_cyclic_gc
 from beta_engine.experiment_gen2.prepared_application import share_application
-from beta_engine.experiment_gen2.shared_field_sets import configured_field_sets
 from beta_engine.experiment_gen2.runtime_l2 import (
     TOUR_SEQS,
     TOUR_SUMMARY,
@@ -358,7 +358,7 @@ class L5Runtime(L2Runtime):
     _terminal_digest_memo = None
     _week_text = None
     _entry_evidence = None  # see entry_evidence.py
-    _field_sets = None  # see shared_field_sets.py
+    _field_sets = None  # see compact_history.py and shared_field_sets.py
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
@@ -421,7 +421,7 @@ class L5Runtime(L2Runtime):
 
     def _ready_field_sets(self):
         """Resolve the switch and prove the shared sets before anything is journaled."""
-        self._field_sets = configured_field_sets(self._field_sets)
+        self._field_sets = configured_history(self._field_sets)
         if self._field_sets is not None:
             self._field_sets.require_unchanged()
         return self._field_sets

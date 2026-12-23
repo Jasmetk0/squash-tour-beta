@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1410 C1368 (aktualizace §4, §6, §13, §15, §16, §17 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1395 C1353 (aktualizace §4, §6, §13, §15, §16, §17 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -20,7 +20,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | [§13](chapter_13.md) | partial/alias | 251 | 0 | 0 | 0* | MA-13-0252 |
 | [§15](chapter_15.md) | partial/alias | 336 | 0 | 0 | 0* | MA-15-0337 |
 | [§16](chapter_16.md) | partial/alias | 130 | 0 | 0 | 0* | MA-16-0131 |
-| [§17](chapter_17.md) | partial/alias | 315 | 15 | 15 | 6* | MA-17-0316 |
+| [§17](chapter_17.md) | partial/alias | 315 | 0 | 0 | 0* | MA-17-0316 |
 | [§18](chapter_18.md) | partial/alias | 148 | 16 | 16 | 11 | MA-18-0149 |
 | [§14](chapter_14.md) | partial/alias | 77 | 23 | 23 | 3 | MA-14-0078 |
 | [§26](chapter_26.md) | partial/alias | 132 | 50 | 46 | 2 | MA-26-0133 |
@@ -399,3 +399,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§16 R16FMT/DQ/NC/REASON/TIME/TEAM/HEALTH:** 126/126 E assessed B/C, U0/0; 2 physical M locators already aliases. MA6143 / E5593 / assessed B4135 C4177 / verified B306 C264 / U1458/1416. No new tests or MA. Next §17.
 
 **§17 R17SCOPE/STEP/EFFORT/TASK/DESKTOP/CB/IV/AI:** 267/282 E assessed B/C, U15/15; 7 physical M locators aliases. MA6143 / E5593 / assessed B4183 C4225 / verified B306 C264 / U1410/1368. Next §17.7–9. No new tests or MA.
+
+**§17 R17PROFILE/CAUSE/RULES/RCN/PROB:** 282/282 E assessed B/C, U0/0; 6 remaining physical M aliases. MA6143 / E5593 / assessed B4198 C4240 / verified B306 C264 / U1395/1353. No new MA/tests. Next §18.

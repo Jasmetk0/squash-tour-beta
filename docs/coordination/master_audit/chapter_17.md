@@ -263,8 +263,8 @@ T17-3 ukazuje validní typed model s nesmyslnými kombinacemi; RCN navazující 
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
 | MA-17-0164 | 3469 | První funkční verze smí být jednodušší; další detail dlouhodobý cíl | UNDECIDED | UNDECIDED | M | Ø |
-| MA-17-0165 | 3471 | Každý Run verzovaný simulation detail profil | NOT YET AUDITED | NOT YET AUDITED | CP | Ø |
-| MA-17-0166 | 3471 | Úroveň určuje skutečně používané modely/výpočty | NOT YET AUDITED | NOT YET AUDITED | CP | Ø |
+| MA-17-0165 | 3471 | Každý Run verzovaný simulation detail profil | NOT IMPLEMENTED | NOT IMPLEMENTED | R17PROFILE | Ø |
+| MA-17-0166 | 3471 | Úroveň určuje skutečně používané modely/výpočty | NOT IMPLEMENTED | NOT IMPLEMENTED | R17PROFILE | Ø |
 | MA-17-0167 | 3471 | Použitý profil a verze zachovány pro historii | PARTIAL | PARTIAL | CP §16 IN | Ø |
 | MA-17-0168 | 3473 | Směr zjednodušení bulk a odložení nepotřebné analytiky | PARTIAL | PARTIAL | §17 NF §13 | Ø |
 | MA-17-0169 | 3475 | Přesné profily, hierarchie, cache a scope override otevřeny | UNDECIDED | UNDECIDED | M | Ø |
@@ -299,13 +299,13 @@ T17-3 ukazuje validní typed model s nesmyslnými kombinacemi; RCN navazující 
 | MA-17-0198 | 3510 | Model identity/verze RNG potřebná pro přesný replay | PARTIAL | PARTIAL | §16 IN NAT | Ø |
 | MA-17-0199 | 3512 | Každý abstraktní kontext vlastní vážené individuální Primary attributes | PARTIAL | PARTIAL | ME §11 | Ø |
 | MA-17-0200 | 3512 | Supporting attributes stabilita/kvalita | PARTIAL | PARTIAL | ME §11 | Ø |
-| MA-17-0201 | 3512 | Constraint attributes omezí provedení při zjevné slabině | NOT YET AUDITED | NOT YET AUDITED | ME §11 | Ø |
+| MA-17-0201 | 3512 | Constraint attributes omezí provedení při zjevné slabině | NOT IMPLEMENTED | NOT IMPLEMENTED | R17CAUSE | Ø |
 | MA-17-0202 | 3512 | Různé sportovní úlohy aktivují různé kombinace skills | PARTIAL | PARTIAL | ME §11 | Ø |
 | MA-17-0203 | 3512 | Fyzický/mentální stav až na provedení relevantní aktivity | PARTIAL | PARTIAL | ME | Ø |
-| MA-17-0204 | 3512 | Kauzální vstup/následek nikdy dvakrát v témž výpočtu | NOT YET AUDITED | NOT YET AUDITED | ME §11 | Ø |
+| MA-17-0204 | 3512 | Kauzální vstup/následek nikdy dvakrát v témž výpočtu | PARTIAL | PARTIAL | R17CAUSE | Ø |
 | MA-17-0205 | 3514 | OVR/rank bez opakovaného přímého bonusu | IMPLEMENTED | IMPLEMENTED | ME | Ø |
 | MA-17-0206 | 3514 | Travel Load/Financial Level bez opakovaného přímého bonusu | PARTIAL | PARTIAL | ME §11 §19 | Ø |
-| MA-17-0207 | 3514 | Financial delší přestávka pouze recovery dle §19.2 | NOT YET AUDITED | NOT YET AUDITED | §19 | Ø |
+| MA-17-0207 | 3514 | Financial delší přestávka pouze recovery dle §19.2 | NOT IMPLEMENTED | NOT IMPLEMENTED | R17CAUSE §19 | Ø |
 | MA-17-0208 | 3516 | Control/pressure interní, není OVR/Surprise Score nebo default public stat | PARTIAL | PARTIAL | ME §2 | Ø |
 | MA-17-0209 | 3518 | V každém segmentu jednotlivý vývoj a load pro oba hráče | IMPLEMENTED | IMPLEMENTED | ME CT | Ø |
 | MA-17-0210 | 3520 | Stejný shot count může různý čas/workload dle kontextu | IMPLEMENTED | IMPLEMENTED | ME CT | Ø |
@@ -338,10 +338,10 @@ T17-3 ukazuje validní typed model s nesmyslnými kombinacemi; RCN navazující 
 | MA-17-0237 | 3546 | Facts minimal, played-through, excessive swing, turning, further attempt | PARTIAL | PARTIAL | RR | Ø |
 | MA-17-0238 | 3548 | Pravdivá nezávislá situační fakta nejprve, deterministický call | PARTIAL | PARTIAL | RR | Ø |
 | MA-17-0239 | 3548 | Initial a final call stejný, oddělené fieldy, bez náhodné chyby | IMPLEMENTED | IMPLEMENTED | RR | Ø |
-| MA-17-0240 | 3548 | Budoucí review nemění ground truth | NOT YET AUDITED | NOT YET AUDITED | RR | Ø |
+| MA-17-0240 | 3548 | Budoucí review nemění ground truth | PARTIAL | PARTIAL | R17RULES | Ø |
 | MA-17-0241 | 3550 | BallHit: striker/non-striker, inbound/outbound, good/winning, direct/via wall | IMPLEMENTED | IMPLEMENTED | RR | Ø |
 | MA-17-0242 | 3550 | BallHit: first/further attempt, turning, deliberate interception | PARTIAL | PARTIAL | RR | Ø |
-| MA-17-0243 | 3552 | Po dokončené rally external incident neruší bod | NOT YET AUDITED | NOT YET AUDITED | RR | Ø |
+| MA-17-0243 | 3552 | Po dokončené rally external incident neruší bod | NOT IMPLEMENTED | NOT IMPLEMENTED | R17RULES | Ø |
 | MA-17-0244 | 3552 | Player-caused incident podle jeho vlastních pravidel, ne external | PARTIAL | PARTIAL | RR | Ø |
 | MA-17-0245 | 3554 | Časová hranice short interruption→Suspended otevřená | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0246 | 3560 | Server/receiver readiness z individuální workload, health, physical/mental state, role | PARTIAL | PARTIAL | RE T17-2 | Ø |
@@ -392,30 +392,30 @@ T17-3 ukazuje validní typed model s nesmyslnými kombinacemi; RCN navazující 
 | MA-17-0291 | 3600 | Řaditelný seznam, default v pořadí nalezení | PARTIAL | PARTIAL | RCN UI | Ø |
 | MA-17-0292 | 3600 | Další řazení p/alpha/time/performance a katalog otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0293 | 3602 | Významová editace nepřepisuje existing path, nová explicitní generate constraint | PARTIAL | PARTIAL | RCN UI | Ø |
-| MA-17-0294 | 3602 | Původní preview historie k porovnání do potvrzení | NOT YET AUDITED | NOT YET AUDITED | RCN UI | Ø |
+| MA-17-0294 | 3602 | Původní preview historie k porovnání do potvrzení | INCORRECT | INCORRECT | R17RCN | Ø |
 | MA-17-0295 | 3604 | Po potvrzení jen selected v autoritativní historii | PARTIAL | PARTIAL | RCN | Ø |
 | MA-17-0296 | 3604 | Ostatní preview zahodit, samostatné uložení pouze explicitní | PARTIAL | PARTIAL | RCN | Ø |
 | MA-17-0297 | 3606 | Průběžný progres a warning během hledání | PARTIAL | PARTIAL | RCN | Ø |
 | MA-17-0298 | 3606 | Neforce, hard facts nezměnit; commit validního kandidáta | IMPLEMENTED | IMPLEMENTED | RCN | Ø |
 | MA-17-0299 | 3606 | Nenalezení v omezeném search není důkaz nemožnosti | IMPLEMENTED | IMPLEMENTED | RCN | Ø |
 | MA-17-0300 | 3606 | Forcing/fail-search policy otevřená (v71/v73) | UNDECIDED | UNDECIDED | M | Ø |
-| MA-17-0301 | 3610 | p přirozená probability/frequency odlišná od delta/alpha | NOT YET AUDITED | NOT YET AUDITED | RCN §22 | Ø |
-| MA-17-0302 | 3611 | delta −1..+1 směr a vzdálenost od typické distribuce | NOT YET AUDITED | NOT YET AUDITED | §22 | Ø |
-| MA-17-0303 | 3612 | alpha 0..1 magnitude, odlišná od p | NOT YET AUDITED | NOT YET AUDITED | §22 | Ø |
-| MA-17-0304 | 3614 | Reference simulation distribution nenutit do Gaussu | NOT YET AUDITED | NOT YET AUDITED | §22 | Ø |
+| MA-17-0301 | 3610 | p přirozená probability/frequency odlišná od delta/alpha | PARTIAL | PARTIAL | R17PROB | Ø |
+| MA-17-0302 | 3611 | delta −1..+1 směr a vzdálenost od typické distribuce | NOT IMPLEMENTED | NOT IMPLEMENTED | R17PROB | Ø |
+| MA-17-0303 | 3612 | alpha 0..1 magnitude, odlišná od p | NOT IMPLEMENTED | NOT IMPLEMENTED | R17PROB | Ø |
+| MA-17-0304 | 3614 | Reference simulation distribution nenutit do Gaussu | PARTIAL | PARTIAL | R17PROB | Ø |
 | MA-17-0305 | 3614 | Normalizace delta/alpha/multidimension/multimodal otevřená | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0306 | 3616 | Pracovní default 10, není pevný produktový count | IMPLEMENTED | IMPLEMENTED | RCN | Ø |
-| MA-17-0307 | 3618 | Pamatuje naposled zvolený candidate count jako user default | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-17-0308 | 3620 | Směr Validate/Calculate Probability/Generate Matching Scenarios oddělené | NOT YET AUDITED | NOT YET AUDITED | RCN §22 | Ø |
+| MA-17-0307 | 3618 | Pamatuje naposled zvolený candidate count jako user default | NOT IMPLEMENTED | NOT IMPLEMENTED | R17RCN | Ø |
+| MA-17-0308 | 3620 | Směr Validate/Calculate Probability/Generate Matching Scenarios oddělené | PARTIAL | PARTIAL | R17RCN R17PROB | Ø |
 | MA-17-0309 | 3620 | k/N, interval uncertainty, nulový nález ne důkaz nulové probability | PARTIAL | PARTIAL | RCN §22 | Ø |
 | MA-17-0310 | 3620 | Počet simulací/rare event/stat architecture otevřená | UNDECIDED | UNDECIDED | M | Ø |
-| MA-17-0311 | 3622 | Směr early stop nevratně failnuté constraints a stále v denominatoru | NOT YET AUDITED | NOT YET AUDITED | RCN | Ø |
+| MA-17-0311 | 3622 | Směr early stop nevratně failnuté constraints a stále v denominatoru | NOT IMPLEMENTED | NOT IMPLEMENTED | R17RCN | Ø |
 | MA-17-0312 | 3622 | Probability/candidate/landscape passes otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0313 | 3624 | Trvalá session přes zavření není povinná v PA | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0314 | 3626 | Kompaktní karta přesný obsah otevřený | UNDECIDED | UNDECIDED | M | Ø |
 | MA-17-0315 | 3628 | Další katalog, forcing, nearest-distance, probabilities, budgets, preview retention a UI detaily otevřené | UNDECIDED | UNDECIDED | M | Ø |
 
-Dílčí vzorek celkem 315 ID, 282 účinných, 267 B / 267 C posouzených. M3487, M3536/3538, M3552/3556–58, M3520 základní joint load/time a M3570 navazují §16 (M3247–3274 a T/CT/RR), neopakujeme přesně identické položky. Další volné ID MA-17-0316. Pokryty výřezy §17.1–17.9, ne úplná atomární inventura; zbývá rozdělit složené podmínky, doložit U a reálné product paths. Navazuje §18 ranking.
+Dílčí vzorek celkem 315 ID, 282 účinných, 282 B / 282 C posouzených. M3487, M3536/3538, M3552/3556–58, M3520 základní joint load/time a M3570 navazují §16 (M3247–3274 a T/CT/RR), neopakujeme přesně identické položky. Další volné ID MA-17-0316. Pokryty výřezy §17.1–17.9, ne úplná atomární inventura; zbývá rozdělit složené podmínky, doložit U a reálné product paths. Navazuje §18 ranking.
 
 ## Residual R17SCOPE/STEP/EFFORT/TASK/DESKTOP/CB/IV/AI · §17.1–6.2 · 23.12. 18:34 CET
 
@@ -430,3 +430,17 @@ Dílčí vzorek celkem 315 ID, 282 účinných, 267 B / 267 C posouzených. M348
 **R17IV/AI:** C [native portfolio preferences](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_entry_portfolio.py#L700-L737): actual player/Edition score, interested and hashed evidence over original decision+observation; [resolve_entry_portfolio](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/entry_portfolio.py#L145-L218) shared complete frozen choices, score order, locks/confirmed preserved. §15 R15A narrow per-slot lock; B older explicit entry review with operator+reason. No general player/event/decision stop filter or persistent branch setting and disable/resume (133–135 N). Saved/context guards and read-only navigation support part of 141, but no actual Filter setting; no generic auto vs intervene same-AI-choice equivalence (142 N, no claim of actual differing result). Actual score ranking and legacy entry_probability are distinct from win probability; no product-wide user option comparator. C [Saved Entry History](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/gen2_managed_entry_history.py#L65-L140) public edition/time revision list only, no full Admin filters or explanatory historical scores/inputs. Frozen receipts support historical no-recalc, but hash of observation doesn't make explanation readable; P 151/52/53/55/56, not false percentages verified. No actual contextual alternatives pro/con and realism severity yellow/orange/red, explicit override of severe-but-possible choices (154/57/58 N); existing advisory vs blockers in driver separate (160 P, not that specific realism exception). [Match Lab saved player import](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_match_test_lab.py#L105-L119), Tournament Lab copy Saved Revision endpoint, Player Lab import provide partial copy path, not pending actual AI decision context with all eligible choices+seed, P 162. Dated v81 mandate remains. Recommendation: minimally freeze actual option evidence from feasible decision and expose at existing review point, not generic modal on every rally; add parity check when ordinary native Full Simulation works; do not change weights or invent explanations.
 
 **Lokátory:** M3286 scope intro→0001–13; M3308/09 table header→0021–31; M3321 ranges intro→0035–38; M3357 progress intro→0068–73; M3404 allowed use intro→0105–07; M3434 scheduler intro→0125–30. Seven aliases; no new MA. 48 B/C U resolved, 267/282 assessed, U15/15. Remaining M §17.7–9, causal/probability and reconstruction next. No runtime tests, source evidence only.
+
+## Residual R17PROFILE/CAUSE/RULES/RCN/PROB · §17.7–9 · 23.12. 18:38 CET
+
+**R17PROFILE:** B/C production grep simulation_detail/detail_profile/simulation_level/fidelity plus actual Run policy and match setup: no named versioned Run detail-level configuration selecting supported model composition. [RallyCalibrationProfile](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/control.py#L10-L60), [EffectiveMatchStaminaSnapshot](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/stamina.py#L86-L110) and match model/RNG provenance exist for exact component, not a configurable detail profile of full Run (N 0165/66; 0167 P). No imposition of undecided named presets or reduced history; D07 complete match logs applies. Recommendation: versioned immutable model-composition manifest (initially one supported profile) before adding selectable speeds/fidelity; optimization preserving output distinct from reducing detail. Independent #2393–95 performance proposals do not establish changed approved sport model.
+
+**R17CAUSE:** [MatchEngine base_strength](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/match_engine.py#L1882-L1901) weighted seven aggregate skills plus form/sharpness/fatigue/health/travel. [Opening control](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/match_engine.py#L2838-L2869) distinct serve and return role weights but adds role_edge alongside probability logit derived from broader strength. Thus several skill families causally enter both the base signal and role signal; not proof of prohibited actual double reward (intentional role-specific residual effects may be justified), but no explicit causal ledger or calibrated single-contribution decomposition. P 0204, recommend attribution trace and perturbation test before calibration of new weights. N 0201 explicit third role Constraint limiting achievable execution on weakness: weighted sum permits compensation, clamps on aggregate/effort are not per-context constraint-attribute caps, no such role found. §11 attribute projection collapse earlier finding, §17 T17-2 direct health/fatigue context doesn't propagate to readiness in probe, no new test. Generic canonical context [participant_with_state](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/calendar_match_state.py#L53-L62) maps form/sharpness/fatigue; health/travel bonus fields available but not automatically complete source (see §5/11). Financial Level explicitly unknown in [turn_pro_perception](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/turn_pro_perception.py#L150-L161), §19 T19-1; no longer-break recovery modifier (N 0207, not a claim that match engine incorrectly adds one). No invented weights.
+
+**R17RULES:** [RallyRulesResolution](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/rally_rules.py#L281-L326) frozen context, validates initial/final calls equal resolver derived ground truth; current no referee-error or review supported, so P 0240 current protection only, future review not required for PA. [ExternalInterruptionRuleContext](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/rally_rules.py#L129-L136) only during_live_rally=True and neither_player_at_fault=True; actual external live interruption and Yes Let modeled, after-normal-rally external incident separate path absent, N 0243. Not observed score rollback; §16 R16HEALTH same structural absence for late side incident, do not duplicate ID.
+
+**R17RCN:** [AuthoritativeSimulationPanel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/AuthoritativeSimulationPanel.tsx#L3250-L3275) actual "Edit constraints and regenerate" clears reconstructionReview and selected candidate; new preview success replaces current review (#L1334–1364). No locally available old candidate set for comparison until match confirmation, explicitly contradicts mandatory M3602 (INCORRECT 0294, UI working preview, not corruption of Saved match). Server regenerates deterministic prior candidate set on same exact scoped inputs but no user history UX; session durability after window close offscope. [State reset](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/AuthoritativeSimulationPanel.tsx#L728-L736) sets candidate count to 10 on context reset; no saved last used user default (N 0307, provisional strong direction). [Actual builder](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/authoritative_run_simulation_driver.py#L2980-L3101) 40–400 max scoped deterministic seeds, per try full staged match and rollback, then test constraints, stop on enough candidates; response attempted/found, explicit warning probability estimates unsupported. No separate Validate Constraints and Calculate Probability (T17-3 prevalidation gap), P 0308 because Generate Matching exists. N 0311 early stop on irreversible constraint failure within a match and proper probability denominator; future direction, not requirement to implement to first PA now. Never use count found/attempted from adaptive stopped candidate search as calibrated p without method. Preview remains isolated, confirm recomputes exact selected candidate. Recommendation: in-memory review stack bound to frozen match input; preserve old verified preview until explicit confirm, separate independent fixed-design probability analysis later. No need force impossible result.
+
+**R17PROB:** B/C [MatchLabService.run](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/match_test_lab_service.py#L518-L567) actual independent specified seeds (max100), records all results including duplicates of outcome, wins count, retirement count, mean rally/time, distinct result fingerprints. Empirical sample not forced normal; but no reference distribution contract/uncertainty or full δ/α metrics in relevant production code or reconstruction result. P 0301/04 (actual counts/raw samples narrower than reference authority), N 0302/03. §22 full Forecast/Rare Event accelerator outside PA, M3614 calibration exact method explicitly open; no invented delta/alpha formula. Distinguish natural frequency from deviation and avoid treating sample zero as proof impossibility.
+
+**Lokátory:** M3487 summary of rally model → 0175–82 and §16 log; M3502 Rally Setup list intro → 0191–98; M3536 mechanism/attribution → §16/0102–07 and §17/0229–30; M3556/58 → §16/0115–19/0130 and §17 readiness (T17-2); M3608 probability list intro → 0301–04. Six aliases, 13 physical locators reconciled across §17. No new MA/tests. All 282 recorded E B/C assessed, U0/0 (315 IDs), semantic complete inventory still open. Next §18.

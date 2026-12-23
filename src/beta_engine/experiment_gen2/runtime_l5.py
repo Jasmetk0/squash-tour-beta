@@ -449,6 +449,10 @@ class L5Runtime(L2Runtime):
     def _load_head(self, *, semantic, head=None):
         self._discard_retained_terminal_projections()
         self._half_adopted = False  # Everything below is decoded again from the store.
+        with self._adopting(durable=True):
+            self._load_saved_head(semantic=semantic, head=head)
+
+    def _load_saved_head(self, *, semantic, head):
         store = self.store
         rid, root = head if head is not None else store.branch_head(self.run_id, self.pointer_id)
         header = store.read_header(self.run_id, rid, root)
@@ -1907,9 +1911,11 @@ class L5Runtime(L2Runtime):
                     raise G2ConflictError("Another Working Draft is open on this Branch; Save or recover it first") from exc
                 raise
             _fault("draft_before_commit")
+            self._durable = True
             db.execute("COMMIT")
         except BaseException:
             db.execute("ROLLBACK")
+            self._durable = False
             raise
         self.draft_link = link
 
@@ -2030,7 +2036,8 @@ class L5Runtime(L2Runtime):
                 self.summary["_index"] = index_rows
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
-        self._after_save(revision_id, root, header, components)
+        with self._adopting(durable=True):
+            self._after_save(revision_id, root, header, components)
         if WRITE_GATE:
             # Written by THIS process on an audited (or own) base: trusted for later opens in
             # this process only. Process memory, not the store file, so a file writer cannot

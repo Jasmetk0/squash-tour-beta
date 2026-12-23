@@ -205,10 +205,10 @@ M3111 rozhodnutý od 30.9.2026. T15-1 potvrdil, že společný builder umí spr�
 | MA-15-0128 | 2835–2840 | 28 v 32: BYE 29–32, volno pro seed 1–4 | IMPLEMENTED | IMPLEMENTED | DA | Ø |
 | MA-15-0129 | 2842 | Dodatečné BYE zůstane ve fyzickém slotu | PARTIAL | PARTIAL | DR | Ø |
 | MA-15-0130 | 2842 | Bez přeskupení existujícího losu kvůli dodatečnému BYE | PARTIAL | PARTIAL | DR | Ø |
-| MA-15-0131 | 2844–2847 | Viewer technický pohled včetně BYE | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0132 | 2844–2847 | Admin technický pohled včetně BYE | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0133 | 2844–2847 | Viewer kompaktní skrytí prázdných zápasů | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
-| MA-15-0134 | 2844–2847 | Admin kompaktní skrytí prázdných zápasů | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-15-0131 | 2844–2847 | Viewer technický pohled včetně BYE | PARTIAL | PARTIAL | R15BY technical slot reads | Ø |
+| MA-15-0132 | 2844–2847 | Admin technický pohled včetně BYE | PARTIAL | PARTIAL | R15BY technical slot reads | Ø |
+| MA-15-0133 | 2844–2847 | Viewer kompaktní skrytí prázdných zápasů | NOT IMPLEMENTED | NOT IMPLEMENTED | R15BY compact mode absent | Ø |
+| MA-15-0134 | 2844–2847 | Admin kompaktní skrytí prázdných zápasů | NOT IMPLEMENTED | NOT IMPLEMENTED | R15BY compact mode absent | Ø |
 | MA-15-0135 | 2849 | Přesný vzhled a ovládání odloženy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-15-0136 | 2851 | BYE není skutečná zápasová výhra | IMPLEMENTED | IMPLEMENTED | RA | Ø |
 | MA-15-0137 | 2851 | Pozdní placement není skutečná výhra | PARTIAL | PARTIAL | RA DR | Ø |
@@ -221,7 +221,7 @@ M3111 rozhodnutý od 30.9.2026. T15-1 potvrdil, že společný builder umí spr�
 | MA-15-0144 | 2857 | Před dokončením Q lze vylosovat MD s Q objekty | IMPLEMENTED | IMPLEMENTED | DA | Ø |
 | MA-15-0145 | 2859 | Stálé propojení Q objektu s větví | IMPLEMENTED | IMPLEMENTED | DA | Ø |
 | MA-15-0146 | 2859 | Stálé propojení Q objektu se skupinou | NOT IMPLEMENTED | NOT IMPLEMENTED | GQ | Ø |
-| MA-15-0147 | 2859 | Ruční přesun Q objektu i vazby | NOT YET AUDITED | NOT YET AUDITED | UI | Ø |
+| MA-15-0147 | 2859 | Ruční přesun Q objektu i vazby | NOT IMPLEMENTED | NOT IMPLEMENTED | R15BY Q binding manual move absent | Ø |
 | MA-15-0148 | 2861 | Q objekty pouze do unseeded slotů | IMPLEMENTED | IMPLEMENTED | DA | Ø |
 | MA-15-0149 | 2861 | Q proti Q v R1 povoleno | IMPLEMENTED | IMPLEMENTED | DA | Ø |
 | MA-15-0150 | 2863 | Jeden Q objekt pro jednu větev a jejího vítěze | IMPLEMENTED | IMPLEMENTED | DA QX | Ø |
@@ -252,12 +252,12 @@ M3111 rozhodnutý od 30.9.2026. T15-1 potvrdil, že společný builder umí spr�
 | MA-15-0175 | 2917 | Vacancy po dokončení Q nový LL ordinal, okamžité fill možné | PARTIAL | PARTIAL | LL DR | Ø |
 | MA-15-0176 | 2919 | LL pool pouze porážka v dokončeném Q zápase | PARTIAL | PARTIAL | LL | Ø |
 | MA-15-0177 | 2919 | RET loser sám není LL eligible | INCORRECT | INCORRECT | LL | Ø |
-| MA-15-0178 | 2919 | Nenastoupení/W/O/vyřazení DQ není samo LL eligible | NOT YET AUDITED | NOT YET AUDITED | LL §16 | Ø |
-| MA-15-0179 | 2919 | Explicitní historicky účinná policy LL | NOT YET AUDITED | NOT YET AUDITED | LL | Ø |
-| MA-15-0180 | 2919 | AI willingness+skutečná dostupnost jako rezerva | NOT YET AUDITED | NOT YET AUDITED | LL | Ø |
+| MA-15-0178 | 2919 | Nenastoupení/W/O/vyřazení DQ není samo LL eligible | PARTIAL | PARTIAL | R15LL receipt boundary §16 | Ø |
+| MA-15-0179 | 2919 | Explicitní historicky účinná policy LL | NOT IMPLEMENTED | NOT IMPLEMENTED | R15LL eligibility policy absent | Ø |
+| MA-15-0180 | 2919 | AI willingness+skutečná dostupnost jako rezerva | PARTIAL | PARTIAL | R15LL skip unavailable only | Ø |
 | MA-15-0181 | 2919 | Nedostupný přeskočen ve frozen pool | PARTIAL | PARTIAL | LL | Ø |
-| MA-15-0182 | 2919 | Odmítnutí nezůstávat není no-show | NOT YET AUDITED | NOT YET AUDITED | §20 | Ø |
-| MA-15-0183 | 2919 | Po potvrzení běžná discipline při no-show | NOT YET AUDITED | NOT YET AUDITED | §20 | Ø |
+| MA-15-0182 | 2919 | Odmítnutí nezůstávat není no-show | NOT IMPLEMENTED | NOT IMPLEMENTED | R15LL no offer/discipline state | Ø |
+| MA-15-0183 | 2919 | Po potvrzení běžná discipline při no-show | NOT IMPLEMENTED | NOT IMPLEMENTED | R15LL no offer/discipline state | Ø |
 | MA-15-0184 | 2919 | LL nabídka nevytváří zápas | IMPLEMENTED | IMPLEMENTED | LL | Ø |
 | MA-15-0185 | 2923 | KO LL pořadí sestupně dosažené kolo | IMPLEMENTED | IMPLEMENTED | LL | Ø |
 | MA-15-0186 | 2924 | Stejné kolo skutečný TRS rank nikoli protected | IMPLEMENTED | IMPLEMENTED | LL | Ø |
@@ -271,7 +271,7 @@ M3111 rozhodnutý od 30.9.2026. T15-1 potvrdil, že společný builder umí spr�
 | MA-15-0194 | 2935 | LL badge z vlastního LL čísla | PARTIAL | PARTIAL | DR UI | Ø |
 | MA-15-0195 | 2935 | Historie původního seed slotu | IMPLEMENTED | IMPLEMENTED | DR | Ø |
 | MA-15-0196 | 2935 | Vlastní Q původ LL zachován | PARTIAL | PARTIAL | DR RA | Ø |
-| MA-15-0197 | 2935 | Ranking i prize dle vlastního výsledku | NOT YET AUDITED | NOT YET AUDITED | §18 §19 | Ø |
+| MA-15-0197 | 2935 | Ranking i prize dle vlastního výsledku | PARTIAL | PARTIAL | R15LL §18/19 actual result | Ø |
 | MA-15-0198 | 2939 | Před losy withdrawal zaktualizuje listy bez redraw | PARTIAL | PARTIAL | EF | Ø |
 | MA-15-0199 | 2939 | Před losy promote nejlepšího Q do MD a reserve do Q | PARTIAL | PARTIAL | EF | Ø |
 | MA-15-0200 | 2941 | Před Q startem nejvýše oprávněný Q do MD | PARTIAL | PARTIAL | RS | Ø |
@@ -286,15 +286,15 @@ M3111 rozhodnutý od 30.9.2026. T15-1 potvrdil, že společný builder umí spr�
 | MA-15-0209 | 2953 | Nahrazený před prvním skutečným zápasem žádné body/prize | PARTIAL | PARTIAL | §19 PA | Ø |
 | MA-15-0210 | 2953 | Historie departure/replacement uchována | PARTIAL | PARTIAL | DR | Ø |
 | MA-15-0211 | 2955 | Všechny změny stejného okna atomicky ze společného stavu | PARTIAL | PARTIAL | DR | Ø |
-| MA-15-0212 | 2955 | Nezávislost na technickém pořadí | NOT YET AUDITED | NOT YET AUDITED | DR | Ø |
-| MA-15-0213 | 2957 | Prokázané zranění/nemoc může omluvit sankci | NOT YET AUDITED | NOT YET AUDITED | §20 | Ø |
-| MA-15-0214 | 2957 | Dostupnost dle schedule/travel ne automatický week lock | NOT YET AUDITED | NOT YET AUDITED | §13 §20 | Ø |
-| MA-15-0215 | 2957 | Zrušení/organizátor/Admin release zvlášť | NOT YET AUDITED | NOT YET AUDITED | §13 §15.1 | Ø |
+| MA-15-0212 | 2955 | Nezávislost na technickém pořadí | PARTIAL | PARTIAL | R15WD sorted pre-draw vs full batch | Ø |
+| MA-15-0213 | 2957 | Prokázané zranění/nemoc může omluvit sankci | NOT IMPLEMENTED | NOT IMPLEMENTED | R15WD §20 no exemption authority | Ø |
+| MA-15-0214 | 2957 | Dostupnost dle schedule/travel ne automatický week lock | PARTIAL | PARTIAL | R15WD §13/R13AV | Ø |
+| MA-15-0215 | 2957 | Zrušení/organizátor/Admin release zvlášť | NOT IMPLEMENTED | NOT IMPLEMENTED | R15WD v72 future release | Ø |
 | MA-15-0216 | 2959 | Mimořádné případy a detail atomic preview odloženy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-15-0217 | 2963–2967 | MD+všechny Q KO+vazby vytvořeny naráz | IMPLEMENTED | IMPLEMENTED | DA | Ø |
 | MA-15-0218 | 2963–2967 | MD+Q skupiny+vazby vytvořeny naráz | NOT IMPLEMENTED | NOT IMPLEMENTED | GQ | Ø |
 | MA-15-0219 | 2969 | Výchozí Draw week týden před Q (bez Q před MD) | PARTIAL | PARTIAL | TM | Ø |
-| MA-15-0220 | 2971 | Los na začátku Draw week dostupný hráčům a Vieweru | NOT YET AUDITED | NOT YET AUDITED | §13 | Ø |
+| MA-15-0220 | 2971 | Los na začátku Draw week dostupný hráčům a Vieweru | PARTIAL | PARTIAL | R15WD public draw timing | Ø |
 | MA-15-0221 | 2971 | Admin mění Draw week | PARTIAL | PARTIAL | TM | Ø |
 | MA-15-0222 | 2973 | Samostatné Q a MD phase policies | IMPLEMENTED | IMPLEMENTED | DP | Ø |
 | MA-15-0223 | 2975 | Redraw cutoff začíná předposledním oknem | IMPLEMENTED | IMPLEMENTED | DP | Ø |
@@ -412,7 +412,7 @@ M3111 rozhodnutý od 30.9.2026. T15-1 potvrdil, že společný builder umí spr�
 | MA-15-0335 | 3131 | Determinismus, isolation, history integrita nejsou sportovní volby | PARTIAL | PARTIAL | §3 §7 | Ø |
 | MA-15-0336 | 3133 | Fairness kampaň a alternativy nejsou podmínkou PA | UNDECIDED | UNDECIDED | M | Ø |
 
-Dílčí vzorek celkem 336 ID, 318 účinných, B 269 / C 270 posouzených; U 49/48. Další volné ID MA-15-0337. Pokryty první výřezy §15.1–15.15, nikoli uzavřená atomární inventura; zbývá rozdělit složené body, zkontrolovat překryvy a ověřit U a end-to-end PARTIAL. M2928 odkazuje na MA-15-0032 až 0034, MA-15-0115 zůstává jediným ID Q seed počtu. Pokračovat §16 (zápas), §17 (simulace), §18 (ranking), pak doplnit zbylé kapitoly.
+Dílčí vzorek celkem 336 ID, 318 účinných, B 285 / C 286 posouzených; U 33/32. Další volné ID MA-15-0337. Pokryty první výřezy §15.1–15.15, nikoli uzavřená atomární inventura; zbývá rozdělit složené body, zkontrolovat překryvy a ověřit U a end-to-end PARTIAL. M2928 odkazuje na MA-15-0032 až 0034, MA-15-0115 zůstává jediným ID Q seed počtu. Pokračovat §16 (zápas), §17 (simulace), §18 (ranking), pak doplnit zbylé kapitoly.
 
 23.12. doplnění z §18: existující ID MA-15-0138, MA-15-0139, MA-15-0140, MA-15-0141 aktualizována na PARTIAL, [T18-2](chapter_18.md) prokáže explicitní BYE downgrade a W/O exception na komponentě; late placement bez BYE receipt nikoli. Nativní/legacy full award path zůstává k ověření.
 
@@ -431,3 +431,15 @@ Dílčí vzorek celkem 336 ID, 318 účinných, B 269 / C 270 posouzených; U 49
 **Manual entry & WC/RWC.** B explicit review slot je jednorázová autorizace bez full AI lock cycle. C [native_entry_lock](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_entry_lock.py#L99-L157) exact prior slot, clean Saved, provisional owned player, notice, audit proof; operation lock/unlock only, ordinal2..8, pouze next decision slot v témže týdnu, sets locked_through=position, nejvýše jeden lock v tomto slotu. To není obecný Manual change + indefinite/until specified date lock, §15/0087 P. [WildCardAuthority](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/wild_card_authority.py#L142-L218) explicit reserve_wild_card_player_ids ordered input, existence/unique/availability cap, reserve cursor, release original if direct. C [native_initial_wild_cards](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_initial_wild_cards.py) explicit reviewed synthetic/general reserve order and audit_reason, not AI proposal; older legacy ranking/nomination helpers do not supply AI suggested reserve order with player-specific reasons. N u MA-15-0093, nikoli absence RWC náhrad (další §15.8–13). C FAX reviewed fixture WC source explicit, no new weights and no claim actual all ATP WC.
 
 **Lokátory:** M2665 intro k 0002/3 (Main/Qualification phases); M2694 heading default timing → 0026–32; M2701 example intro → 0033–36. Všechny tři aliasy, ne nové atomy. §15.1 všechny zaznamenané U posouzené. Další BYE/Q placeholders, LL a draw revision. Statické source reuse, žádný nový runtime test nebo MA. 
+
+## Residual R15BY/LL/WD · §15.2–10 · 23.12. 18:20 CET
+
+**R15BY – BYE a Q objekty.** [B/C ViewerRunTournamentsPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/ViewerRunTournamentsPage.tsx#L365-L395) exact Canonical Draw owner checks, Main + Q sections list full slots; drawSlotLabel#L40 explicitly BYE. [B/C Admin RunFirstDrawPanel](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunFirstDrawPanel.tsx#L309-L330) Main a Q slot table, seed/placeholder/BYE; [SavedTourEditionPage](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedTourEditionPage.tsx#L304-L335) Admin historical first-round pairing, later feeders nejsou v read response, odmítá domýšlet hrany. P pro explicitní technický pohled; není úplný vizuální přepínač pro celý draw, native C shell samostatný. Kompaktní přepínač, který skryje prázdný zápas a hráče vizuálně přesune do následujícího kola, nezjištěn grep compact/technical/hide/show BYE v actual UI; oddělené published results columns nejsou totéž. MA-15-0133/34 N, rozložení/ovládání může později, ne stejná priorita jako základ sportu. [DrawRevisionBuilder.full_redraw](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/draw_revision_authority.py#L762-L785) zachová Q1..Qn linkage set/order při component redraw, canonical draw Q placeholder je stable whole slot identity, ale samostatný Admin manual move Q3 s vazbou není doložen v builderu nebo UI (MA-15-0147 N, ne výtka k random placement). §15.2/3/6/7 bez recorded U; D02 ATP version exception a GQ chybějící skupinová kvalifikace zůstávají. 
+
+**R15LL – LL skutečná způsobilost a ochota.** Již FIND-15-004: [B/C store](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/infrastructure/db/tournament_lucky_loser_authority.py#L258-L314) převádí všechny canonical Q match receipts na winner, loser, round, result fingerprint, bez termination reason; [LL evidence/order](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/lucky_loser_authority.py#L271-L282) a builder#L492–540 zahrne každou loss sorted by reached round, actual TRS. Auto-BYE terminal je oddělená authority, zákaz competitive receipt u auto-BYE. [MatchTerminationReason B/C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/models.py#L16-L18) pouze COMPLETED/RETIREMENT; W/O je oddělený nonplayed source, DQ typed outcome chybí (§16). Nelze z toho vydat LL DQ/W/O exclusion za verified (P), ani tvrdit že takový receipt byl skutečně přijat v Q. Explicitní versioned LL eligibility policy pro Run/season není ve frozen order schema v1/v2 (nese source/target fingerprints a BYE evidence, ne policy) — N pro MA-15-0179; v72 schválený default RET exclusion se ztrácí, dřívější INCORRECT MA-15-0177 zůstává.
+
+[FillAuthorityBuilder B/C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/lucky_loser_authority.py#L648-L715) bere caller-supplied unavailable IDs, canonical sorted set prior-assigned, next exact placeholder, přeskočí unavailable a exhausted přepne na explicit external reserve fallback; není to samostatný hráčský AI choice, skutečné willingness a travel. [DrawRevisionBuilder LL fill](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/draw_revision_authority.py#L1792-L1865) nahradí exact frozen LL physical slot, nesmí vytvořit withdrawal evidence, bez nového seeding. Chybí explicitní offer/refuse/confirm ledger a link na discipline no-show (MA-15-0182/83 N, 0180 P pouze explicit availability skip). Nedostupný nebo odmítající hráč se může objevit v unavailable, není to důkaz schváleného chování refusal bez sankce. §20 no-show, severity a health exemption nepropojeny. §18/T18-2 direct later replacement first actual loss ranking unlock může být nesprávný v syntetické component probe, §19/T19-2 payout completeness poznámka: points=unlocked stage, payout=actual physical stage. Obě generic autority existují, ale ne plně ověřený LL variant v nativním writeru => MA-15-0197 P. Doporučení (není rozhodnutí): přidat přesný original completion reason a source-specific eligibility v okamžiku elimination, následný evidence-based willingness offer/decline/confirmation s explicitní dostupností; zachovat actual TRS + reached round bez redefinice sportovních priorit. Test actual persisted RET Q plus eligible rival až v implementačním PR (neopakuji starý test). 
+
+**R15WD – atomicita a deadline.** [CanonicalPreDrawWithdrawal](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/authoritative_pre_draw_withdrawal.py#L158-L171) transaction + frozen field fingerprint. [EntryField.repair_pre_draw](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/entry_field.py#L510-L595) requested sorted unique withdrawal set před rankovaným candidate pool, deterministic promotion/backfill, retry no-op. Pozitivní část nezávislosti na pořadí pre-draw hromadného field repair; [ReplacementSourceAuthority](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/replacement_source_authority.py#L364-L427) vybírá jednotlivý konkrétní slot z predecessor a prior LL assignments, field+WC+LL+seed cascade pro celé stejné procesní okno není prokázaný atomický společný command. P MA-15-0212, ne tvrzení actual order-dependent bug. §20/R13AV skutečné health evidence není sanction exemption policy, MA-15-0213 N; C actual same-site cutoff warning/transfer certificate a slot collision guards, ne úplné travel/availability, tedy 0214 P. Zrušení/organizátor release není modelovaná samostatná sanction authority (0215 N, v72 Cancelled/Postponed mimo PA). Draw week initial publish: C portfolio pending = reviewed draw_week and exact Saved prior decisions, C UI after Save draw detail a explicit receipt/provenance, B generic read-only Canonical Draw as available from Saved; §13 T13-1/2 generic source bez true public version, publikace automaticky na začátku draw weeku pro všechny skutečné Edition není doložena => 0220 P. V date/closure guards nepřidáváme nový timing rozhodnutí.
+
+**Lokátory:** M2778 intro diagnostiky → MA-15-0107–13; M2788 reference table, M2790/91 hlavička již 0114; M2819 intro seed group (0119–22); M2873 Q layers intro → 0155–58; M2921 LL criteria intro → 0185–87; M2928 external fallback intro → 0189–90; M2943 Q redraw phases intro → 0201–05. Devět aliasů. R15BY/LL/WD statická kontrola/reuse, žádný nový test ani MA. §15.2–10 recorded U uzavřené. Dále §15.11–15.

@@ -122,3 +122,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 17:59–18:04 + 18:12–18:14 CET (přibl., elapsed; mezera mezi wakes): §15 R15A 28B/9C dříve U, 3 lokátorové aliasy, B/C actual batch/scorer, C portfolio, managed Saved entry history, manual lock and WC reserve input, crosslink §6/13/20. Žádné nové MA ani nové tests. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
 
 - 18:13 CET: #2395 exact cfa8d99f report a #2392 c93b1223 metadata; validace scope skutečné S1 měření vs current stack, 23 focused platform pass logs dle read-only evidence. Žádné nové testy ani požadavky.
+
+- 18:16–18:20 CET (přibl., elapsed): §15 R15BY/LL/WD 16B/16C dříve U, 9 lokátorů aliasy; exact draw UI and immutable slot authorities, LL order/fill policy, generic atomic pre-draw removal and crosslinks §13/16/18/19/20. Žádné nové MA ani nové tests. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.

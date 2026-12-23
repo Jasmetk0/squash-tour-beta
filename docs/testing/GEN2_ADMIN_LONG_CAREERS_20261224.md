@@ -42,13 +42,71 @@ S `SQUASH_GEN2_SAVED_READER=1`:
   plynou z archivních potvrzení**. Ten dál proběhne při otevření kariéry, Restore, Forku a auditu.
   Z takto načtené revize nejde nic obnovit, větvit ani simulovat.
 - Načtená starší revize zůstane v paměti pro další stránky, vždy nejvýš jedna. Zahodí ji každý zápis
-  do databáze (i z jiného procesu), každá chyba a každý příkaz Adminu.
+  do databáze (i z jiného procesu), každá chyba integrity a každý příkaz Adminu včetně Forku.
 - Detail zápasu plně ověří jen hledané zápasy, ostatní sloty úseku jen otiskem.
 - Seznam turnajů s přihláškami ověří losy a rozhodnutí jen u zobrazené stránky.
-- Viewer provede úplný důkaz každé revize jednou za běh serveru, ne při každém požadavku.
+- Viewer provede úplný důkaz každé revize jednou za běh serveru, ne při každém požadavku. Pozdější
+  poškození archivního potvrzení, které stránka sama nečte, proto Viewer ohlásí až po restartu serveru.
 
 S `SQUASH_GEN2_HISTORY_ON_DEMAND=1` platí záruky z #2404, nově i pro aktuální sezonu: poškození
 dokončeného turnaje se ukáže při jeho otevření, ne v přehledu.
 
 Replay a audit zůstávají úplné a nezávislé.
 
+## Měření
+
+Cloud, 4 vCPU, 16 GB RAM. Kariéra: konec 3. sezony referenční FAX (228 turnajů, 15 774 zápasů, přihlášky v2).
+Před = větev #2406, po = tato větev s oběma přepínači. Stejná databáze, stejný stroj, jeden běh na hodnotu,
+**bez opakování v opačném pořadí**; při části měření zároveň běžely testy. U stránek uložené historie
+souhlasil otisk odpovědi před a po.
+
+| Čtení na konci 3. sezony | Před | Po |
+|---|---:|---:|
+| První přehled po otevření | ~116 s | 0,6–1,1 s |
+| Opakovaný přehled | 0,99 s / 11,8 MB | 0,26 s / 6,1 MB |
+| Uložený žebříček, stránka | 42 s | 0,08 s |
+| Zveřejněné žebříčky | 43 s | 0,14 s |
+| Uložené turnaje | 48 s | 0,45 s |
+| Výsledky jednoho turnaje, první / další čtení | neměřeno | 4,9 s / 0,06 s |
+| Detail zápasu | 15,5 s (mezistav s přepínačem) | 3,2 s |
+| Turnaje s přihláškami | 9,5 s (mezistav s přepínačem) | 2,1 s |
+| Starší revize, první / další stránka | neměřeno přes HTTP | 6,3 s / 0,06–0,5 s |
+| Otevření jednoho dokončeného turnaje | nebylo samostatně | 0,8–5,1 s |
+
+Krok obsluhy uprostřed 2. sezony (týden 6, přihlášky v1, 85 tisíc přihlášek):
+
+| Část kroku | Před | Po |
+|---|---:|---:|
+| Náhled | 3,3 s / 22,4 MB | 2,2 s / 1 KB |
+| Provedení | 1,8 s / 22,4 MB | 0,8 s |
+| Přehled po provedení | 2,6 s / 48,5 MB | 1,6 s / 2,9 MB |
+| Uložení | 0,33 s | 0,32 s |
+| Přehled po uložení | 2,2 s / 48,6 MB | 1,0 s / 3,0 MB |
+| Celý krok | 10,2 s | 5,8 s |
+
+Jsou to časy jednotlivých čtení a kroků, ne zrychlení simulace sezony.
+
+## Testy
+
+Prošly lokálně na Linuxu: čtečka uložené historie, historie sportu s přepínačem i bez něj, přihlášky, Viewer,
+seznamy přihlášek, starší sezony, společné čtení Adminu, Finals a vyhledávání v archivu; web (34 testů, `tsc`,
+sestavení). Skutečný Chromium se zapnutými přepínači: vytvoření a hraní kariéry, žebříček, odhlášení, portfolio
+a Working Draft. S vypnutými přepínači v prohlížeči žebříček a odhlášení.
+
+Neověřeno: aplikace pro Windows, `test_gen2_managed_campaign_browser.py`, úplná regrese a GitHub workflow této větve.
+
+## Nezávislá kontrola
+
+Jedna kontrola jiným agentem nad `dfe1e1fc`, bez blokujícího nálezu. Opraveno: paměť čtečky se uvolní i před Forkem;
+doplněny testy změn bez přepínače (poškozený sousední řádek, chybějící rozhodnutí, náhradní úplné dekódování).
+Odmítnutá stránka (neznámý turnaj, stránka za koncem) už čtečku nezahazuje.
+
+## Co nepomohlo a co zbývá
+
+- Čtení všech rozhodnutí o přihláškách jednou dávkou seznam turnajů nezrychlilo (stále ~10 s). Pomohlo až čtení po stránkách.
+- Jeden zápas má kolem 730 KB JSON a je součástí celého slotu. Proto otevření jednoho dokončeného turnaje trvá
+  1–6 s, i když server čte jen potřebné sloty. Zásadní zlepšení chce samostatně uložené zápasy, tedy nový formát.
+- Čtení celé starší sezony jedním dotazem (`season_index=`) stále blokuje server asi 130 s. Web je nepoužívá.
+- Otevření kariéry (minuty) blokuje server, to řeší jiná část projektu.
+- Web přijme portfolio nejvýš s 24 turnaji, takže referenční FAX kariéru zatím celou nezobrazí. Měření proto
+  volala přímo rozhraní serveru.

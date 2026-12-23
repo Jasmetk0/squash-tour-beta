@@ -78,7 +78,7 @@ def test_kept_reader_serves_equal_pages_and_never_outlives_a_write(tmp_path, mon
         assert runtime.kept_reader[1] is reader
         with pytest.raises(ValueError):  # a later Edition does not exist there
             history.saved_sport_history(runtime, old, kind="results", edition_id=second_group[0])
-        assert runtime.kept_reader is None
+        assert runtime.kept_reader[1] is reader  # a refused request says nothing about the reader
 
         # A write of another connection, also one that keeps the HEAD, ends the reader.
         history.saved_ranking(runtime, old)
@@ -169,12 +169,20 @@ def test_any_write_error_or_drop_ends_the_kept_reader(tmp_path, monkeypatch):
         with pytest.raises(KeyError), saved_reader.saved_reader(runtime, "sport", "branch", ("older", "root")):
             raise KeyError("page")
         assert runtime.kept_reader is None
+        with pytest.raises(ValueError), saved_reader.saved_reader(runtime, "sport", "branch", ("older", "root")):
+            raise ValueError("outside this revision")
+        assert runtime.kept_reader is not None
+        for error in (G2IntegrityError, G2ConflictError):
+            read()
+            with pytest.raises(error), saved_reader.saved_reader(runtime, "sport", "branch", ("older", "root")):
+                raise error("damaged")
+            assert runtime.kept_reader is None
         # A commit during the read refuses the page.
         with (pytest.raises(G2ConflictError, match="changed"),
               saved_reader.saved_reader(runtime, "sport", "branch", ("older", "root")), other):
             other.execute("INSERT INTO probe VALUES (3)")
             other.commit()
-        assert runtime.kept_reader is None and len(opened) == len(closed) == 6
+        assert runtime.kept_reader is None and len(opened) == len(closed) == 8
         db.execute("INSERT INTO probe VALUES (4)")
         with (pytest.raises(G2ConflictError, match="transaction"),
               saved_reader.saved_reader(runtime, "sport", "branch", ("older", "root"))):

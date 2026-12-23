@@ -126,6 +126,8 @@ def saved_reader(runtime, sporting, pointer, saved):
         yield kept[1]
         if _position(runtime) != key[0]:
             raise G2ConflictError("Saved history changed while reading an older revision")
-    except BaseException:
-        drop(runtime)
+    except BaseException as exc:
+        # A plain ValueError refuses the request (an unknown player, a page past the end).
+        if type(exc) is not ValueError:
+            drop(runtime)
         raise

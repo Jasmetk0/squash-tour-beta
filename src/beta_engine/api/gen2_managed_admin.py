@@ -483,6 +483,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                                    "match-details": saved_match_details}[kind]
                         value = project(child.state.gen2, historical[1], **options)
                         return await JSONResponse(value, headers={SNAPSHOT: position})(scope, receive, send)
+                    if method == "POST":
+                        saved_reader.drop(child.state.gen2)  # its memory belongs to the command now
                     if suffix in MANAGED_FORK_ROUTES:
                         fresh = Request(scope).headers.getlist(SNAPSHOT) == [position]
                         try:
@@ -524,8 +526,6 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                                 pass
                         return await JSONResponse({"detail": "Refresh the current Saved/Draft position"}, status_code=409)(
                             scope, receive, send)
-                    if method == "POST":
-                        saved_reader.drop(child.state.gen2)  # its memory belongs to the command now
             except ManagedNotFoundError:
                 return await Response(status_code=404)(scope, receive, send)
             except _ReviewedFaxDraftPending:

@@ -4,7 +4,9 @@ from contextlib import closing
 from types import SimpleNamespace
 
 import pytest
+from pydantic import ValidationError
 
+from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
 from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, _Sink
@@ -60,6 +62,66 @@ def test_warm_lookup_authenticates_the_segment(saved, damage):
         rt.store.db.execute("UPDATE l5_blobs SET body=zeroblob(1) WHERE digest=?", (digest,))
     with pytest.raises(G2IntegrityError):
         rt.history_receipt("after")
+
+
+def test_a_receipt_of_another_command_is_authenticated_but_not_decoded(saved):
+    rt, seq, _ = saved
+    raw = [
+        '{"command_id":"first","request":{},"result":"not a valid receipt"}',
+        '{"request":{},"result":{"number":7},"command_id":"spaced"}',  # not canonical, so it is decoded
+        u_text({"command_id": "last", "request": {}, "result": {"number": 8}}),
+    ]
+    digests = [rt.sink.put_blob(text) for text in raw]
+    seq.append(rt.sink, digests, ["cmd:first", "cmd:last", "cmd:spaced"], start=seq.base)
+    rt.sink.flush()
+    assert rt.history_receipt_row("last")[0] == digests[2]
+    assert rt.history_receipt("last").result["number"] == 8
+    assert rt.history_receipt("spaced").result["number"] == 7
+    with pytest.raises(ValidationError):
+        rt.history_receipt("first")
+    assert rt.has_history_receipt("last") and not rt.has_history_receipt("absent")
+    rt.store.db.execute("UPDATE l5_blobs SET body=zeroblob(1) WHERE digest=?", (digests[0],))
+    with pytest.raises(G2IntegrityError):
+        rt.history_receipt("last")
+
+
+@pytest.fixture
+def admission(saved, monkeypatch):
+    """One archived Finals admission behind the public view, with a count of decoded rows."""
+    rt, seq, _ = saved
+    week = SimpleNamespace(ordinal=5, model_dump=lambda mode: {"week": 6})
+    spec = SimpleNamespace(edition_id="finals", cutoff_week=week)
+    rt.signed, rt.public_admissions = SimpleNamespace(receipts=()), {}
+    command = portfolio.key(5, "finals-admission")
+    raw = u_text({"command_id": command, "request": {}, "result": {"entry": {"portfolio": "own", "admission": {
+        "race": {"rows": [{"rank": 1, "player_id": "p1", "race_points": 10, "tie_token": "private"}]},
+        "selection": {"participants": ["p1"]},
+    }}}})
+    digest = rt.sink.put_blob(raw)
+    seq.append(rt.sink, [digest], ["cmd:" + command], start=seq.base)
+    rt.sink.flush()
+    decoded, original = [], portfolio._entry_from_receipt
+    monkeypatch.setattr(portfolio, "_entry_from_receipt",
+                        lambda *args, **kwargs: decoded.append(1) or original(*args, **kwargs))
+    return rt, digest, decoded, lambda fingerprint="own": portfolio._public_admission(rt, None, spec, fingerprint)
+
+
+def test_an_archived_admission_is_decoded_once_and_authenticated_for_each_view(admission):
+    rt, digest, decoded, view = admission
+    first = view()
+    assert first["race"] == [{"rank": 1, "player_id": "p1", "race_points": 10}]
+    assert view() == first and len(decoded) == 1
+    rt.store.db.execute("UPDATE l5_blobs SET body=zeroblob(1) WHERE digest=?", (digest,))
+    with pytest.raises(G2IntegrityError):
+        view()
+
+
+def test_a_known_admission_does_not_answer_for_another_portfolio(admission):
+    _, _, decoded, view = admission
+    view()
+    with pytest.raises(G2IntegrityError, match="lacks exact Saved history"):
+        view("other")
+    assert len(decoded) == 2
 
 
 def test_current_window_requires_owned_match(saved):

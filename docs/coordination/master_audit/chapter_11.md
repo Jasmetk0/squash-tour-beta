@@ -2,20 +2,20 @@
 
 [Metodika](README.md) · [Rejstřík](chapter_index.md) · [Registr](source_registry.md) · [Generování](chapter_09.md) · [Profil](chapter_10.md)
 
-**23. 12. 2026 · pokračující podrobný průchod.** Na obou pinech má sportovní záznam všech 57 oddělených atributů. Když jsem mezi Forehand a Drop Shot prohodil 0 a 200, po převodu dostal zápas v obou případech stejného hráče. Dalším samostatným problémem je zastavení růstu kalendářní cestou při dosažení potenciálu. Tyto nálezy lze vyhodnotit bez volby optimální rychlosti růstu.
+**23. 12. 2026 · všech 784 evidovaných účinných řádků posouzeno na obou pinech.** Na obou pinech má sportovní záznam všech 57 oddělených atributů. Když jsem mezi Forehand a Drop Shot prohodil 0 a 200, po převodu dostal zápas v obou případech stejného hráče. Dalším samostatným problémem je zastavení růstu kalendářní cestou při dosažení potenciálu. Tyto nálezy lze vyhodnotit bez volby optimální rychlosti růstu.
 
 | Ukazatel | B | C |
 |---|---:|---:|
 | N / E | 919 / 784 | 919 / 784 |
-| Audit | 687 / 784 (87,6 %) | 687 / 784 (87,6 %) |
+| Audit | 784 / 784 (100,0 %) | 784 / 784 (100,0 %) |
 | IMPLEMENTED & VERIFIED | 64 / 784 (8,2 %) | 64 / 784 (8,2 %) |
-| IMPLEMENTED | 158 | 158 |
-| PARTIAL | 182 | 182 |
-| INCORRECT | 16 | 16 |
-| NOT IMPLEMENTED | 267 | 267 |
+| IMPLEMENTED | 161 | 161 |
+| PARTIAL | 236 | 236 |
+| INCORRECT | 17 | 17 |
+| NOT IMPLEMENTED | 306 | 306 |
 | UNDECIDED | 132 | 132 |
 | SUPERSEDED | 3 | 3 |
-| NOT YET AUDITED | 97 | 97 |
+| NOT YET AUDITED | 0 | 0 |
 
 B `fa4cd02dc5227768f75b3d12d3501a40ded30a68`, C `ae7f73098186bfb709db4db2ce9c1b5c27e51ef3`. M je řádek [Masteru v90 B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md#L1841-L2135) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/SQUASH_ENGINE_MASTER_VISION.md#L1841-L2135), shodný blob `d06f5a96c7dde3f322270f3f9d94c0ddfaeed15c`. Inventura zahrnuje celý přímý text §11, včetně tabulek, výjimek a pozdějších cílů. Jmenovatel patří k této inventuře. Přílohy a odkazované kapitoly mají vlastní rozsah. ID MA-11-0001 až MA-11-0919, dále 0920. Čísla uvnitř kapitoly zkracuji na čtyři číslice. Ve Verified je 57 samostatných hodnot a sedm úzce vymezených kontrol katalogu a výpočtu. Provozní shodu celé simulace z toho nelze odvodit.
 
@@ -492,27 +492,27 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0406 | 1987 | Forma sama nepřepisuje atributy | IMPLEMENTED | IMPLEMENTED | F+S | Ø |
 | MA-11-0407 | 1987 | Nemění fyzickou kapacitu | IMPLEMENTED | IMPLEMENTED | F+S | Ø |
 | MA-11-0408 | 1987 | Bez samostatného atributu Match Momentum | IMPLEMENTED | IMPLEMENTED | F+S | Ø |
-| MA-11-0409 | 1987 | Bez samostatného bonusu Momentum | IMPLEMENTED | IMPLEMENTED | F+S | Ø |
-| MA-11-0410 | 1987 | Zdánlivé momentum z kontextu hry | NOT YET AUDITED | NOT YET AUDITED | G≠ | Ø |
+| MA-11-0409 | 1987 | Bez samostatného bonusu Momentum | INCORRECT | INCORRECT | R11FORM (correction) | Ø |
+| MA-11-0410 | 1987 | Zdánlivé momentum z kontextu hry | PARTIAL | PARTIAL | R11FORM + G≠ | Ø |
 | MA-11-0411 | 1989 | Match Engine zná aktuální formu | IMPLEMENTED | IMPLEMENTED | F | Ø |
-| MA-11-0412 | 1989 | Vlastní forma pouze z odhadu posledních výkonů | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
-| MA-11-0413 | 1989 | Soupeřova ještě méně přesná | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
-| MA-11-0414 | 1989 | Odhad z výsledků | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
-| MA-11-0415 | 1989 | Z pozorování | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
-| MA-11-0416 | 1989 | Další dostupné zdroje | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
-| MA-11-0417 | 1989 | Bez skrytého přesného čísla | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
-| MA-11-0418 | 1991,1993 | W/O před startem nemění formu | NOT YET AUDITED | NOT YET AUDITED | F≠ | Ø |
-| MA-11-0419 | 1991,1993 | DQ před startem nemění formu | NOT YET AUDITED | NOT YET AUDITED | F≠ | Ø |
+| MA-11-0412 | 1989 | Vlastní forma pouze z odhadu posledních výkonů | NOT IMPLEMENTED | NOT IMPLEMENTED | R11FORM + A≠ | Ø |
+| MA-11-0413 | 1989 | Soupeřova ještě méně přesná | NOT IMPLEMENTED | NOT IMPLEMENTED | R11FORM + A≠ | Ø |
+| MA-11-0414 | 1989 | Odhad z výsledků | PARTIAL | PARTIAL | R11FORM + A≠ | Ø |
+| MA-11-0415 | 1989 | Z pozorování | PARTIAL | PARTIAL | R11FORM + A≠ | Ø |
+| MA-11-0416 | 1989 | Další dostupné zdroje | PARTIAL | PARTIAL | R11FORM + A≠ | Ø |
+| MA-11-0417 | 1989 | Bez skrytého přesného čísla | PARTIAL | PARTIAL | R11FORM + A≠ | Ø |
+| MA-11-0418 | 1991,1993 | W/O před startem nemění formu | PARTIAL | PARTIAL | R11FORM + F≠ | Ø |
+| MA-11-0419 | 1991,1993 | DQ před startem nemění formu | NOT IMPLEMENTED | NOT IMPLEMENTED | R11FORM + F≠ | Ø |
 | MA-11-0420 | 1991,1994 | RET jen za odehraný výkon | PARTIAL | PARTIAL | F | Ø |
 | MA-11-0421 | 1991,1994 | Bez automatického postihu za RET | PARTIAL | PARTIAL | F | Ø |
-| MA-11-0422 | 1991,1994 | DQ po startu jen za odehraný výkon | NOT YET AUDITED | NOT YET AUDITED | F≠ | Ø |
-| MA-11-0423 | 1991,1994 | Bez automatického postihu za DQ | NOT YET AUDITED | NOT YET AUDITED | F≠ | Ø |
+| MA-11-0422 | 1991,1994 | DQ po startu jen za odehraný výkon | NOT IMPLEMENTED | NOT IMPLEMENTED | R11FORM + F≠ | Ø |
+| MA-11-0423 | 1991,1994 | Bez automatického postihu za DQ | NOT IMPLEMENTED | NOT IMPLEMENTED | R11FORM + F≠ | Ø |
 | MA-11-0424 | 1995 | Váha neúplného výkonu podle množství dat | PARTIAL | PARTIAL | F | Ø |
-| MA-11-0425 | 1996 | U Suspended odložit přepočet | NOT YET AUDITED | NOT YET AUDITED | F≠ | Ø |
-| MA-11-0426 | 1996 | Po obnovení a dohrání započítat právě jednou | NOT YET AUDITED | NOT YET AUDITED | F≠ | Ø |
-| MA-11-0427 | 1996 | Po ABN právě jednou | NOT YET AUDITED | NOT YET AUDITED | F≠ | Ø |
-| MA-11-0428 | 1996 | Po No Contest právě jednou | NOT YET AUDITED | NOT YET AUDITED | F≠ | Ø |
-| MA-11-0429 | 1996 | Vážit skutečnými daty | NOT YET AUDITED | NOT YET AUDITED | F≠ | Ø |
+| MA-11-0425 | 1996 | U Suspended odložit přepočet | NOT IMPLEMENTED | NOT IMPLEMENTED | R11FORM + F≠ | Ø |
+| MA-11-0426 | 1996 | Po obnovení a dohrání započítat právě jednou | NOT IMPLEMENTED | NOT IMPLEMENTED | R11FORM + F≠ | Ø |
+| MA-11-0427 | 1996 | Po ABN právě jednou | NOT IMPLEMENTED | NOT IMPLEMENTED | R11FORM + F≠ | Ø |
+| MA-11-0428 | 1996 | Po No Contest právě jednou | NOT IMPLEMENTED | NOT IMPLEMENTED | R11FORM + F≠ | Ø |
+| MA-11-0429 | 1996 | Vážit skutečnými daty | PARTIAL | PARTIAL | R11FORM + F≠ | Ø |
 
 ### 11.5 · Match Sharpness a psychika
 
@@ -543,18 +543,18 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0452 | 2006 | Current Focus rychleji podle rally | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
 | MA-11-0453 | 2008 | Current Focus znovu odvodit na začátku zápasu ze stavu | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
 | MA-11-0454 | 2008 | Current Focus z podkladových atributů | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
-| MA-11-0455 | 2008 | Current Focus bez přímého přenosu z minulého zápasu | NOT YET AUDITED | NOT YET AUDITED | L≠ | Ø |
-| MA-11-0456 | 2008 | Current Focus jen nepřímý historický vliv | NOT YET AUDITED | NOT YET AUDITED | L≠ | Ø |
-| MA-11-0457 | 2008 | Current Focus odlišit od dlouhodobého atributu | NOT YET AUDITED | NOT YET AUDITED | L≠ | Ø |
+| MA-11-0455 | 2008 | Current Focus bez přímého přenosu z minulého zápasu | NOT IMPLEMENTED | NOT IMPLEMENTED | R11MENT + L≠ | Ø |
+| MA-11-0456 | 2008 | Current Focus jen nepřímý historický vliv | NOT IMPLEMENTED | NOT IMPLEMENTED | R11MENT + L≠ | Ø |
+| MA-11-0457 | 2008 | Current Focus odlišit od dlouhodobého atributu | NOT IMPLEMENTED | NOT IMPLEMENTED | R11MENT + L≠ | Ø |
 | MA-11-0458 | 2006 | Samostatný Current Confidence | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
 | MA-11-0459 | 2006 | Current Confidence aktualizovat po každé rally | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
 | MA-11-0460 | 2006 | Current Confidence pomaleji podle gamu a zápasu | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
 | MA-11-0461 | 2008 | Current Confidence znovu odvodit na začátku zápasu ze stavu | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
 | MA-11-0462 | 2008 | Current Confidence z podkladových atributů | NOT IMPLEMENTED | NOT IMPLEMENTED | L | Ø |
-| MA-11-0463 | 2008 | Current Confidence bez přímého přenosu z minulého zápasu | NOT YET AUDITED | NOT YET AUDITED | L≠ | Ø |
-| MA-11-0464 | 2008 | Current Confidence jen nepřímý historický vliv | NOT YET AUDITED | NOT YET AUDITED | L≠ | Ø |
-| MA-11-0465 | 2008 | Current Confidence odlišit od dlouhodobého atributu | NOT YET AUDITED | NOT YET AUDITED | L≠ | Ø |
-| MA-11-0466 | 2010 | ~Slabý směr skrytá Match-Day Baseline před zápasem | NOT YET AUDITED | NOT YET AUDITED | L≠ | Ø |
+| MA-11-0463 | 2008 | Current Confidence bez přímého přenosu z minulého zápasu | NOT IMPLEMENTED | NOT IMPLEMENTED | R11MENT + L≠ | Ø |
+| MA-11-0464 | 2008 | Current Confidence jen nepřímý historický vliv | NOT IMPLEMENTED | NOT IMPLEMENTED | R11MENT + L≠ | Ø |
+| MA-11-0465 | 2008 | Current Confidence odlišit od dlouhodobého atributu | NOT IMPLEMENTED | NOT IMPLEMENTED | R11MENT + L≠ | Ø |
+| MA-11-0466 | 2010 | ~Slabý směr skrytá Match-Day Baseline před zápasem | NOT IMPLEMENTED | NOT IMPLEMENTED | R11MENT + L≠ | Ø |
 | MA-11-0467 | 2010 | ~Výkon se tvoří v rally ze soupeře, schopností, formy, stavu a rozhodování | PARTIAL | PARTIAL | G+S | Ø |
 
 ### 11.5 · Tři fyzické systémy
@@ -562,12 +562,12 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
 | MA-11-0468 | 2012 | Tři oddělené dynamické bary | IMPLEMENTED | IMPLEMENTED | S | Ø |
-| MA-11-0469 | 2014 | Explosive pro krátké pohyby | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
-| MA-11-0470 | 2014 | Pro první krok | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
-| MA-11-0471 | 2014 | Pro dosažení míče | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
-| MA-11-0472 | 2014 | Pro opakované výpady | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
-| MA-11-0473 | 2015 | Rally pro udržení intenzity | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
-| MA-11-0474 | 2015 | Pro kvalitu během náročné rally | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
+| MA-11-0469 | 2014 | Explosive pro krátké pohyby | PARTIAL | PARTIAL | R11RES + S≠ | Ø |
+| MA-11-0470 | 2014 | Pro první krok | PARTIAL | PARTIAL | R11RES + S≠ | Ø |
+| MA-11-0471 | 2014 | Pro dosažení míče | PARTIAL | PARTIAL | R11RES + S≠ | Ø |
+| MA-11-0472 | 2014 | Pro opakované výpady | PARTIAL | PARTIAL | R11RES + S≠ | Ø |
+| MA-11-0473 | 2015 | Rally pro udržení intenzity | PARTIAL | PARTIAL | R11RES + S≠ | Ø |
+| MA-11-0474 | 2015 | Pro kvalitu během náročné rally | PARTIAL | PARTIAL | R11RES + S≠ | Ø |
 | MA-11-0475 | 2016 | Match pro aerobní základ | PARTIAL | PARTIAL | S | Ø |
 | MA-11-0476 | 2016 | Pro dlouhou výdrž | PARTIAL | PARTIAL | S | Ø |
 | MA-11-0477 | 2016 | Pro recovery mezi rally | PARTIAL | PARTIAL | S | Ø |
@@ -625,19 +625,19 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0529 | 2024 | Délka běžné mezery | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0530 | 2026 | Asymetrická zátěž hráčů | IMPLEMENTED | IMPLEMENTED | S | Ø |
 | MA-11-0531 | 2026 | Individuální zátěž po úsecích rally | IMPLEMENTED | IMPLEMENTED | S | Ø |
-| MA-11-0532 | 2026 | Krátká exploze může být náročnější než dlouhá klidná hra | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
-| MA-11-0533 | 2026 | Vyšší náklady pod tlakem vůči kontrole T | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
+| MA-11-0532 | 2026 | Krátká exploze může být náročnější než dlouhá klidná hra | PARTIAL | PARTIAL | R11RES + S≠ | Ø |
+| MA-11-0533 | 2026 | Vyšší náklady pod tlakem vůči kontrole T | IMPLEMENTED | IMPLEMENTED | R11RES + S≠ | Ø |
 | MA-11-0534 | 2028 | Spojitý účinek | IMPLEMENTED | IMPLEMENTED | S | Ø |
 | MA-11-0535 | 2028 | Nelineární účinek | IMPLEMENTED | IMPLEMENTED | S | Ø |
 | MA-11-0536 | 2028 | Nízký postih při vysoké rezervě | IMPLEMENTED | IMPLEMENTED | S | Ø |
 | MA-11-0537 | 2028 | Pozvolný ve středu | IMPLEMENTED | IMPLEMENTED | S | Ø |
 | MA-11-0538 | 2028 | Strmější při vyčerpání | IMPLEMENTED | IMPLEMENTED | S | Ø |
 | MA-11-0539 | 2028 | Nula sama neznamená prohru | IMPLEMENTED | IMPLEMENTED | S | Ø |
-| MA-11-0540 | 2028 | Nízká Explosive zhorší start | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
-| MA-11-0541 | 2028 | Dosah | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
-| MA-11-0542 | 2028 | Návrat na T | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
-| MA-11-0543 | 2028 | Nízká Rally zhorší intenzitu | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
-| MA-11-0544 | 2028 | Přesnost | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
+| MA-11-0540 | 2028 | Nízká Explosive zhorší start | PARTIAL | PARTIAL | R11RES + S≠ | Ø |
+| MA-11-0541 | 2028 | Dosah | PARTIAL | PARTIAL | R11RES + S≠ | Ø |
+| MA-11-0542 | 2028 | Návrat na T | PARTIAL | PARTIAL | R11RES + S≠ | Ø |
+| MA-11-0543 | 2028 | Nízká Rally zhorší intenzitu | PARTIAL | PARTIAL | R11RES + S≠ | Ø |
+| MA-11-0544 | 2028 | Přesnost | PARTIAL | PARTIAL | R11RES + S≠ | Ø |
 | MA-11-0545 | 2028 | Nízká Match zhorší recovery | IMPLEMENTED | IMPLEMENTED | S | Ø |
 | MA-11-0546 | 2028 | Nízká Match prohloubí kumulativní pokles | PARTIAL | PARTIAL | S | Ø |
 
@@ -662,10 +662,10 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0561 | 2039 | Kombinace účinků podle domén | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0562 | 2039 | Klesající mezní dopad | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0563 | 2039 | Bezpečná horní mez | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
-| MA-11-0564 | 2039 | Nepoužívat prostý součet procent | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-11-0564 | 2039 | Nepoužívat prostý součet procent | NOT IMPLEMENTED | NOT IMPLEMENTED | R11H + H≠ | Ø |
 | MA-11-0565 | 2039 | Přesný skládací vzorec | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0566 | 2041,2043 | Samostatný At Risk | IMPLEMENTED | IMPLEMENTED | H | Ø |
-| MA-11-0567 | 2043 | Latentní příznak ještě nepovažovat za aktivní problém | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-11-0567 | 2043 | Latentní příznak ještě nepovažovat za aktivní problém | PARTIAL | PARTIAL | R11H + H≠ | Ø |
 | MA-11-0568 | 2041,2044 | Active označuje trvající problém | IMPLEMENTED | IMPLEMENTED | H | Ø |
 | MA-11-0569 | 2044 | Možnost zhoršení aktivního stavu | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0570 | 2041,2045 | Odlišit Recovering | IMPLEMENTED | IMPLEMENTED | H | Ø |
@@ -679,7 +679,7 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0578 | 2041 | Active → Recovering | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0579 | 2041 | Recovering → Recovered | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0580 | 2048 | Přímé odeznění At Risk po prevenci | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
-| MA-11-0581 | 2048 | Nevymýšlet přechodnou aktivní diagnózu | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-11-0581 | 2048 | Nevymýšlet přechodnou aktivní diagnózu | PARTIAL | PARTIAL | R11H + H≠ | Ø |
 | MA-11-0582 | 2048 | Historicky zaznamenat opakování | PARTIAL | PARTIAL | H | Ø |
 | MA-11-0583 | 2048 | Původní stopu nemazat | PARTIAL | PARTIAL | H | Ø |
 | MA-11-0584 | 2050 | Nejisté rozmezí zotavení | PARTIAL | PARTIAL | H | Ø |
@@ -692,8 +692,8 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0591 | 2050 | Dřívější zotavení | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0592 | 2050 | Pozdější zotavení | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0593 | 2050 | Možné zhoršení | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
-| MA-11-0594 | 2050 | AI bez jistého termínu | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
-| MA-11-0595 | 2050 | Viewer bez jistého termínu | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
+| MA-11-0594 | 2050 | AI bez jistého termínu | PARTIAL | PARTIAL | R11H + V≠ | Ø |
+| MA-11-0595 | 2050 | Viewer bez jistého termínu | PARTIAL | PARTIAL | R11H + V≠ | Ø |
 | MA-11-0596 | 2052 | Individuální náchylnost k Injury | PARTIAL | PARTIAL | H | Ø |
 | MA-11-0597 | 2052 | Náchylnost k Illness | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0598 | 2052 | Rozlišení obou predispozic | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
@@ -701,7 +701,7 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0600 | 2052 | Podle oblasti | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0601 | 2052 | Individuální zotavení Injury | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0602 | 2052 | Individuální zotavení Illness | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
-| MA-11-0603 | 2052 | Oddělit predispozice od modifikátoru financí §19.2 | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-11-0603 | 2052 | Oddělit predispozice od modifikátoru financí §19.2 | PARTIAL | PARTIAL | R11H + H≠ | Ø |
 
 ### 11.5 · Health Check a start
 
@@ -722,7 +722,7 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0616 | 2060 | Mezi sloty | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0617 | 2060 | Vznik Illness mezi sloty | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0618 | 2060 | Zhoršení Illness mezi sloty | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
-| MA-11-0619 | 2060,2066 | Neúčtovat tři plná rizika | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-11-0619 | 2060,2066 | Neúčtovat tři plná rizika | NOT IMPLEMENTED | NOT IMPLEMENTED | R11H + H≠ | Ø |
 | MA-11-0620 | 2062 | Nastoupit se zvládnutelným zraněním | PARTIAL | PARTIAL | H | Ø |
 | MA-11-0621 | 2062 | Nastoupit s nemocí | PARTIAL | PARTIAL | H | Ø |
 | MA-11-0622 | 2062 | Stav ovlivní výkon | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
@@ -733,7 +733,7 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0627 | 2062 | Vliv důležitosti utkání na start | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0628 | 2062 | Osobnosti | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0629 | 2062 | Dalších okolností | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
-| MA-11-0630 | 2064 | Objektivní nezpůsobilost před zápasem vyvolá W/O | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-11-0630 | 2064 | Objektivní nezpůsobilost před zápasem vyvolá W/O | NOT IMPLEMENTED | NOT IMPLEMENTED | R11H + H≠ | Ø |
 | MA-11-0631 | 2064 | Zákaz startu od FAX | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0632 | 2064 | Od turnajového lékaře | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0633 | 2064 | Od jiné oprávněné autority | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
@@ -755,8 +755,8 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0649 | 2072 | Obnova ošetřovaného po skutečnou dobu | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0650 | 2072 | Obnova soupeře po skutečnou dobu | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0651 | 2072 | Ošetření ovlivní Injury State | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
-| MA-11-0652 | 2072 | Bez bonusu k obnově stamina | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0653 | 2072 | Bez automatického vyléčení dlouhé Injury | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-11-0652 | 2072 | Bez bonusu k obnově stamina | NOT IMPLEMENTED | NOT IMPLEMENTED | R11H + H≠ | Ø |
+| MA-11-0653 | 2072 | Bez automatického vyléčení dlouhé Injury | NOT IMPLEMENTED | NOT IMPLEMENTED | R11H + H≠ | Ø |
 | MA-11-0654 | 2072 | Přesný zdravotní účinek ošetření | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0655 | 2074 | Nominální výchozí dvě minuty | IMPLEMENTED | IMPLEMENTED | S | Ø |
 | MA-11-0656 | 2074 | Nastavení mezihry pravidlem zápasu | PARTIAL | PARTIAL | S | Ø |
@@ -764,35 +764,35 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0658 | 2074 | Rally se obnovuje bez resetu | IMPLEMENTED | IMPLEMENTED | S | Ø |
 | MA-11-0659 | 2074 | Match se obnovuje bez resetu | IMPLEMENTED | IMPLEMENTED | S | Ø |
 | MA-11-0660 | 2074 | Podle skutečného času a hráče | IMPLEMENTED | IMPLEMENTED | S | Ø |
-| MA-11-0661 | 2074 | Zranění bez resetu | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
-| MA-11-0662 | 2074 | Fatigue bez resetu | NOT YET AUDITED | NOT YET AUDITED | S≠ | Ø |
+| MA-11-0661 | 2074 | Zranění bez resetu | PARTIAL | PARTIAL | R11H + S≠ | Ø |
+| MA-11-0662 | 2074 | Fatigue bez resetu | PARTIAL | PARTIAL | R11H + S≠ | Ø |
 | MA-11-0663 | 2076 | ~Odlišná délka podle připravenosti | NOT IMPLEMENTED | NOT IMPLEMENTED | S | Ø |
 | MA-11-0664 | 2076 | ~Odchylka podle objektivních událostí | NOT IMPLEMENTED | NOT IMPLEMENTED | S | Ø |
 | MA-11-0665 | 2076 | Taktické tempo mezi rally již v pre-alpha §17.8.3 | PARTIAL | PARTIAL | S | Ø |
 | MA-11-0666 | 2076 | Chování po vypršení přestávky | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0667 | 2076 | Vynucení proti zdržování mezi gamy | UNDECIDED | UNDECIDED | M | Ø |
-| MA-11-0668 | 2078 | Bez automatické sankce za start se zraněním | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0669 | 2078 | Za start s nemocí | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0670 | 2078 | Také při pozdějším zveřejnění | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-11-0668 | 2078 | Bez automatické sankce za start se zraněním | PARTIAL | PARTIAL | R11H + H≠ | Ø |
+| MA-11-0669 | 2078 | Za start s nemocí | PARTIAL | PARTIAL | R11H + H≠ | Ø |
+| MA-11-0670 | 2078 | Také při pozdějším zveřejnění | PARTIAL | PARTIAL | R11H + H≠ | Ø |
 | MA-11-0671 | 2078 | Simulace sportovních následků startu | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0672 | 2078 | Zdravotních následků startu | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
-| MA-11-0673 | 2078 | Mimo základní model podvod | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0674 | 2078 | Úmyslná absence úsilí | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0675 | 2078 | Porušení bezpečnosti | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0676 | 2078 | Manipulace sázek | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-11-0673 | 2078 | Mimo základní model podvod | PARTIAL | PARTIAL | R11H + H≠ | Ø |
+| MA-11-0674 | 2078 | Úmyslná absence úsilí | PARTIAL | PARTIAL | R11H + H≠ | Ø |
+| MA-11-0675 | 2078 | Porušení bezpečnosti | PARTIAL | PARTIAL | R11H + H≠ | Ø |
+| MA-11-0676 | 2078 | Manipulace sázek | PARTIAL | PARTIAL | R11H + H≠ | Ø |
 
 ### 11.5 · Znalost, prevence a návrat
 
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
 | MA-11-0677 | 2080 | Interní zdravotní pravda v Adminu | PARTIAL | PARTIAL | H | Ø |
-| MA-11-0678 | 2080 | Viewer jen tehdy veřejně známé informace | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
-| MA-11-0679 | 2080 | Přípustná oficiální oznámení | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
-| MA-11-0680 | 2080 | Přípustný odhad z veřejných signálů | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
-| MA-11-0681 | 2080 | Možnost zatajení lehkého zranění | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
-| MA-11-0682 | 2080 | Možnost zatajení nemoci | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
-| MA-11-0683 | 2080 | Odhad nevydávat za jistotu | NOT YET AUDITED | NOT YET AUDITED | V≠ | Ø |
-| MA-11-0684 | 2082 | AI nemá přímý přístup ke zdravotní pravdě | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
+| MA-11-0678 | 2080 | Viewer jen tehdy veřejně známé informace | PARTIAL | PARTIAL | R11H + V≠ | Ø |
+| MA-11-0679 | 2080 | Přípustná oficiální oznámení | NOT IMPLEMENTED | NOT IMPLEMENTED | R11H + V≠ | Ø |
+| MA-11-0680 | 2080 | Přípustný odhad z veřejných signálů | NOT IMPLEMENTED | NOT IMPLEMENTED | R11H + V≠ | Ø |
+| MA-11-0681 | 2080 | Možnost zatajení lehkého zranění | PARTIAL | PARTIAL | R11H + V≠ | Ø |
+| MA-11-0682 | 2080 | Možnost zatajení nemoci | PARTIAL | PARTIAL | R11H + V≠ | Ø |
+| MA-11-0683 | 2080 | Odhad nevydávat za jistotu | PARTIAL | PARTIAL | R11H + V≠ | Ø |
+| MA-11-0684 | 2082 | AI nemá přímý přístup ke zdravotní pravdě | PARTIAL | PARTIAL | R11H + A≠ | Ø |
 | MA-11-0685 | 2082 | Nedokonalé vnímání typu | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0686 | 2082 | Severity | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0687 | 2082 | Rizika | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
@@ -801,9 +801,9 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0690 | 2082 | Možnost odhalit At Risk zázemím | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0691 | 2082 | Mírný vliv Financial Level na odhalení | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0692 | 2082 | Mírný vliv na přesnost | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
-| MA-11-0693 | 2082 | Nezaručit odhalení | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0694 | 2084 | Detekce nevynutí odpočinek | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0695 | 2084 | Pouze abstraktní zázemí | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-11-0693 | 2082 | Nezaručit odhalení | PARTIAL | PARTIAL | R11H + H≠ | Ø |
+| MA-11-0694 | 2084 | Detekce nevynutí odpočinek | PARTIAL | PARTIAL | R11H + H≠ | Ø |
+| MA-11-0695 | 2084 | Pouze abstraktní zázemí | PARTIAL | PARTIAL | R11H + H≠ | Ø |
 | MA-11-0696 | 2084 | AI po odhalení zvažuje vnímanou závažnost | NOT IMPLEMENTED | NOT IMPLEMENTED | H+T | Ø |
 | MA-11-0697 | 2084 | Osobnost | NOT IMPLEMENTED | NOT IMPLEMENTED | H+T | Ø |
 | MA-11-0698 | 2084 | Důležitost soutěže | NOT IMPLEMENTED | NOT IMPLEMENTED | H+T | Ø |
@@ -861,10 +861,10 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0750 | 2090 | Severity na recidivu | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0751 | 2090 | Historie na recidivu | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0752 | 2090 | Zdraví mění aktuální schopnosti | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
-| MA-11-0753 | 2090 | Oba následky současně | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0754 | 2090 | Jen omezení | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0755 | 2090 | Jen náchylnost | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0756 | 2090 | Žádný následek | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-11-0753 | 2090 | Oba následky současně | NOT IMPLEMENTED | NOT IMPLEMENTED | R11H + H≠ | Ø |
+| MA-11-0754 | 2090 | Jen omezení | PARTIAL | PARTIAL | R11H + H≠ | Ø |
+| MA-11-0755 | 2090 | Jen náchylnost | NOT IMPLEMENTED | NOT IMPLEMENTED | R11H + H≠ | Ø |
+| MA-11-0756 | 2090 | Žádný následek | PARTIAL | PARTIAL | R11H + H≠ | Ø |
 | MA-11-0757 | 2090 | Zdraví nemění vrozený potenciál běžnou simulací | IMPLEMENTED | IMPLEMENTED | D | Ø |
 | MA-11-0758 | 2090 | Křivky následků | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0759 | 2090 | Síla | UNDECIDED | UNDECIDED | M | Ø |
@@ -880,14 +880,14 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0769 | 2092 | Volit zátěž | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0770 | 2092 | Odpočinek | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
 | MA-11-0771 | 2092 | Načasování návratu | NOT IMPLEMENTED | NOT IMPLEMENTED | H | Ø |
-| MA-11-0772 | 2092 | Zkušenost nemusí vždy vést k bezpečnější volbě | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0773 | 2092 | Dobrovolné odhlášení pro únavu | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0774 | 2092 | Pro recovery | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0775 | 2092 | Pro změnu programu | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
-| MA-11-0776 | 2092 | Pozdní odhlášení podle tehdejší policy | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-11-0772 | 2092 | Zkušenost nemusí vždy vést k bezpečnější volbě | PARTIAL | PARTIAL | R11H + H≠ | Ø |
+| MA-11-0773 | 2092 | Dobrovolné odhlášení pro únavu | PARTIAL | PARTIAL | R11H + H≠ | Ø |
+| MA-11-0774 | 2092 | Pro recovery | PARTIAL | PARTIAL | R11H + H≠ | Ø |
+| MA-11-0775 | 2092 | Pro změnu programu | PARTIAL | PARTIAL | R11H + H≠ | Ø |
+| MA-11-0776 | 2092 | Pozdní odhlášení podle tehdejší policy | PARTIAL | PARTIAL | R11H + H≠ | Ø |
 | MA-11-0777 | 2092 | Nabídka léčebných postupů | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0778 | 2092 | Ruční změna stavu v Adminu | IMPLEMENTED | IMPLEMENTED | H | Ø |
-| MA-11-0779 | 2092 | Bez požadavku na podrobný lékařský management | NOT YET AUDITED | NOT YET AUDITED | H≠ | Ø |
+| MA-11-0779 | 2092 | Bez požadavku na podrobný lékařský management | IMPLEMENTED | IMPLEMENTED | R11H + H≠ | Ø |
 
 ### 11.6 · Styl, AI a úsilí
 
@@ -914,13 +914,13 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0798 | 2102 | Plán vychází z odhadu | IMPLEMENTED | IMPLEMENTED | G | Ø |
 | MA-11-0799 | 2104 | Odhad vlastní únavy s omezenou chybou | PARTIAL | PARTIAL | G | Ø |
 | MA-11-0800 | 2104 | Bez přesného čísla | PARTIAL | PARTIAL | G | Ø |
-| MA-11-0801 | 2104 | Odhad únavy soupeře z pohybu | NOT YET AUDITED | NOT YET AUDITED | G≠ | Ø |
-| MA-11-0802 | 2104 | Z chyb | NOT YET AUDITED | NOT YET AUDITED | G≠ | Ø |
-| MA-11-0803 | 2104 | Z průběhu rally | NOT YET AUDITED | NOT YET AUDITED | G≠ | Ø |
-| MA-11-0804 | 2104 | Z predispozic | NOT YET AUDITED | NOT YET AUDITED | G≠ | Ø |
-| MA-11-0805 | 2104 | Z ostatních signálů | NOT YET AUDITED | NOT YET AUDITED | G≠ | Ø |
-| MA-11-0806 | 2104 | Opoždění | NOT YET AUDITED | NOT YET AUDITED | G≠ | Ø |
-| MA-11-0807 | 2104 | Chybný odhad únavy | NOT YET AUDITED | NOT YET AUDITED | G≠ | Ø |
+| MA-11-0801 | 2104 | Odhad únavy soupeře z pohybu | NOT IMPLEMENTED | NOT IMPLEMENTED | R11EFF + G≠ | Ø |
+| MA-11-0802 | 2104 | Z chyb | NOT IMPLEMENTED | NOT IMPLEMENTED | R11EFF + G≠ | Ø |
+| MA-11-0803 | 2104 | Z průběhu rally | NOT IMPLEMENTED | NOT IMPLEMENTED | R11EFF + G≠ | Ø |
+| MA-11-0804 | 2104 | Z predispozic | NOT IMPLEMENTED | NOT IMPLEMENTED | R11EFF + G≠ | Ø |
+| MA-11-0805 | 2104 | Z ostatních signálů | NOT IMPLEMENTED | NOT IMPLEMENTED | R11EFF + G≠ | Ø |
+| MA-11-0806 | 2104 | Opoždění | NOT IMPLEMENTED | NOT IMPLEMENTED | R11EFF + G≠ | Ø |
+| MA-11-0807 | 2104 | Chybný odhad únavy | NOT IMPLEMENTED | NOT IMPLEMENTED | R11EFF + G≠ | Ø |
 | MA-11-0808 | 2106 | Volba před rally | IMPLEMENTED | IMPLEMENTED | G | Ø |
 | MA-11-0809 | 2106 | Pracovní conserve | IMPLEMENTED | IMPLEMENTED | G | Ø |
 | MA-11-0810 | 2106 | Normal | IMPLEMENTED | IMPLEMENTED | G | Ø |
@@ -931,11 +931,11 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0815 | 2106 | Šetřit síly | IMPLEMENTED | IMPLEMENTED | G | Ø |
 | MA-11-0816 | 2106 | Zvýšit úsilí pro převahu | IMPLEMENTED | IMPLEMENTED | G | Ø |
 | MA-11-0817 | 2106 | Provedení může selhat | IMPLEMENTED | IMPLEMENTED | G | Ø |
-| MA-11-0818 | 2106 | Stabilizace | NOT YET AUDITED | NOT YET AUDITED | G≠ | Ø |
-| MA-11-0819 | 2106 | Riskovat rychlý konec | NOT YET AUDITED | NOT YET AUDITED | G≠ | Ø |
-| MA-11-0820 | 2106 | Vzdát skoro nedosažitelný míč | NOT YET AUDITED | NOT YET AUDITED | G≠ | Ø |
-| MA-11-0821 | 2106 | Reakce na vnímanou únavu soupeře | NOT YET AUDITED | NOT YET AUDITED | G≠ | Ø |
-| MA-11-0822 | 2106 | Chybná volba úsilí | NOT YET AUDITED | NOT YET AUDITED | G≠ | Ø |
+| MA-11-0818 | 2106 | Stabilizace | PARTIAL | PARTIAL | R11EFF + G≠ | Ø |
+| MA-11-0819 | 2106 | Riskovat rychlý konec | PARTIAL | PARTIAL | R11EFF + G≠ | Ø |
+| MA-11-0820 | 2106 | Vzdát skoro nedosažitelný míč | NOT IMPLEMENTED | NOT IMPLEMENTED | R11EFF + G≠ | Ø |
+| MA-11-0821 | 2106 | Reakce na vnímanou únavu soupeře | NOT IMPLEMENTED | NOT IMPLEMENTED | R11EFF + G≠ | Ø |
+| MA-11-0822 | 2106 | Chybná volba úsilí | PARTIAL | PARTIAL | R11EFF + G≠ | Ø |
 | MA-11-0823 | 2108 | Osa Risk | IMPLEMENTED | IMPLEMENTED | G | Ø |
 | MA-11-0824 | 2108 | Tempo | IMPLEMENTED | IMPLEMENTED | G | Ø |
 | MA-11-0825 | 2108 | Court Positioning | IMPLEMENTED | IMPLEMENTED | G | Ø |
@@ -990,26 +990,26 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0869 | 2115 | Malé riziko zranění | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0870 | 2117 | Odlišný účinek stejného času podle schopností | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0871 | 2117 | Vliv proveditelnosti plánu | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
-| MA-11-0872 | 2117 | Studium samo nezajistí chybějící úder | NOT YET AUDITED | NOT YET AUDITED | T≠ | Ø |
+| MA-11-0872 | 2117 | Studium samo nezajistí chybějící úder | NOT IMPLEMENTED | NOT IMPLEMENTED | R11PREP + T≠ | Ø |
 | MA-11-0873 | 2119 | Obecná příprava bez známého soupeře | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0874 | 2119 | Cílit na jednoho pravděpodobného | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0875 | 2119 | Nést riziko jiného postupujícího | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
-| MA-11-0876 | 2119 | Bez požadavku na paralelní optimalizaci více soupeřů | NOT YET AUDITED | NOT YET AUDITED | T≠ | Ø |
+| MA-11-0876 | 2119 | Bez požadavku na paralelní optimalizaci více soupeřů | NOT IMPLEMENTED | NOT IMPLEMENTED | R11PREP + T≠ | Ø |
 | MA-11-0877 | 2121 | Uzavření po cílovém zápase | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0878 | 2121 | Historie studií | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0879 | 2121 | Historie zkušenosti | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0880 | 2121 | Usnadnění další přípravy na téhož soupeře | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0881 | 2121 | Zachovat vzájemné zápasy v historii | PARTIAL | PARTIAL | T+F | Ø |
-| MA-11-0882 | 2121 | Žádný trvalý bonus původního baru | NOT YET AUDITED | NOT YET AUDITED | T≠ | Ø |
+| MA-11-0882 | 2121 | Žádný trvalý bonus původního baru | NOT IMPLEMENTED | NOT IMPLEMENTED | R11PREP + T≠ | Ø |
 | MA-11-0883 | 2123,2125 | Okamžitý účinek na využití schopností | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0884 | 2123,2125 | Okamžitý účinek na gameplan | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0885 | 2123,2126 | Malý dlouhodobý příspěvek příslušným atributům | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
 | MA-11-0886 | 2123,2126 | Přes Weekly Player Development Update | NOT IMPLEMENTED | NOT IMPLEMENTED | T | Ø |
-| MA-11-0887 | 2128 | Bez skoku podkladové schopnosti před zápasem | NOT YET AUDITED | NOT YET AUDITED | T≠ | Ø |
-| MA-11-0888 | 2130,1883 | Bez přístupu AI k Absolute Forecastu | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
-| MA-11-0889 | 2130,1883 | Bez přístupu k virtuálním budoucnostem | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
-| MA-11-0890 | 2130,1883 | Bez přístupu ke skutečným pravděpodobnostem | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
-| MA-11-0891 | 2130,1883 | ~Pozdější nezávislé hodnocení AI Adminem | NOT YET AUDITED | NOT YET AUDITED | A≠ | Ø |
+| MA-11-0887 | 2128 | Bez skoku podkladové schopnosti před zápasem | NOT IMPLEMENTED | NOT IMPLEMENTED | R11PREP + T≠ | Ø |
+| MA-11-0888 | 2130,1883 | Bez přístupu AI k Absolute Forecastu | PARTIAL | PARTIAL | R11PREP + A≠ | Ø |
+| MA-11-0889 | 2130,1883 | Bez přístupu k virtuálním budoucnostem | PARTIAL | PARTIAL | R11PREP + A≠ | Ø |
+| MA-11-0890 | 2130,1883 | Bez přístupu ke skutečným pravděpodobnostem | PARTIAL | PARTIAL | R11PREP + A≠ | Ø |
+| MA-11-0891 | 2130,1883 | ~Pozdější nezávislé hodnocení AI Adminem | NOT IMPLEMENTED | NOT IMPLEMENTED | R11PREP + A≠ | Ø |
 | MA-11-0892 | 2130 | ~Omezené vstupy rozhodování | PARTIAL | PARTIAL | A+G | Ø |
 | MA-11-0893 | 2130 | ~Vliv osobnosti | PARTIAL | PARTIAL | A+G | Ø |
 | MA-11-0894 | 2130 | ~Inteligence | PARTIAL | PARTIAL | A+G | Ø |
@@ -1036,8 +1036,8 @@ Klíče vedou k důkazům níže. M označuje stav samotného rozhodnutí, Ø ne
 | MA-11-0915 | 2132 | Jemnější taktika | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0916 | 2132 | Podrobné vzory úderů | UNDECIDED | UNDECIDED | M | Ø |
 | MA-11-0917 | 2132 | Kalibrace vzorů | UNDECIDED | UNDECIDED | M | Ø |
-| MA-11-0918 | 2132 | Vyloučené entity trenérů §1.4 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-11-0919 | 2132 | Vyloučené samostatné podpůrné týmy §1.4 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-11-0918 | 2132 | Vyloučené entity trenérů §1.4 | IMPLEMENTED | IMPLEMENTED | R11PREP + Ø | Ø |
+| MA-11-0919 | 2132 | Vyloučené samostatné podpůrné týmy §1.4 | IMPLEMENTED | IMPLEMENTED | R11PREP + Ø | Ø |
 
 ## Důkazy a reprodukce
 
@@ -1151,3 +1151,18 @@ Návrhy nezavádějí změny produktu. Zbývajících 161 položek na každém p
 **R11POT · důležitý sportovní rozdíl.** [Native prospect B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/players/prospect_sporting_profile.py#L164-L190) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/prospect_sporting_profile.py#L164-L190) oba skutečně vybírají tři timing indexy rovnoměrným roll 0..2, tedy nominálně 1/3 každého, ne prozatímních Official 16/68/16. Opening bootstrap [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/players/sporting_bootstrap.py#L44-L74) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/sporting_bootstrap.py#L44-L74) odvozuje timing z různého legacy growth_curve. P v orientační tabulce, ne naměřená populace ani nový návrh závazné distribuce. Posuny ±3 skutečné, growth_end27, physical decline30, other34; to není samostatně modelovaný peak 26/29/32 ani přesné prime pásmo. Ranking a entry reagují na konkurenci (MA §15/18), ne biologická křivka, obecná soutěžní příležitost jen dílčí. **FIND-11-007 (statický, navazuje na D):** B/C calendar_sporting_week oba mají grows = age <= old.growth_end_age and player.ovr < player.potential_ovr, následně direction 1, 0 nebo −1 dle pevného věku ([C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/calendar_sporting_week.py#L209-L260), B totéž). Při výchozím monotónním věku a žádném externím zásahu skutečný pokles nezačne dříve než po ukončení kladné fáze; růst po poklesu a vícenásobné lokální vrcholy nejsou dosažitelné běžným weekly development. Form mění nezápornou rychlost, ne směr. D již doložil ostrou bránu na rovnosti/po překročení Potential OVR; eventuální overshoot posledního kroku není strmě klesající pravděpodobnost dalšího růstu. INCORRECT pro 0204/0251–52, nikoli tvrzení, že konkrétní kariéry nemají rankingový comeback. Potenciál není v modelu explicitní předpověď vrcholu, ale striktní gate se chová jinak než požadovaný měkký strop. Osobnost/trénink v weekly development přímo nevstupují, Reveal plný profile podle stupně chybí (B §10 U interní OVR public je jiný problém). Doporučení: dříve než ladit distribuci talentu a prime age, odsouhlasit skutečný společný nativní růstový model počáteční populace i intake (§9), umožnit jeden realistický případ decline→recovery bez umělého přepisu, testovat na malé syntetické sadě místo opakování sezony. D08 kalibrace je otevřená; žádná změna pravidel.
 
 **R11EXP.** T a [K](#k--katalog-a-ovr) ukazují, že Experience není explicitní atribut ani bar, ale chybí požadovaný dvousložkový profil úplně. N pro potřebnou separaci jako funkční kontrakt, nikoli tvrzení o zavedeném nesprávném atributu.
+
+## R11 · Reziduální audit II: Form, rezervy, zdraví, rozhodování a příprava
+
+**R11FORM · FIND-11-008 (oprava dřívějšího kladného verdiktu).** Při cíleném trasování se ukázal skutečný samostatný Momentum bonus v obou pinech: MatchEngine `momentum_owner` dostane winner posledního setu ([B L748/929](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/match_engine.py#L748) · [C L763/944](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/match_engine.py#L763)), přidává přesně +0.035 k síle výherce v další setové větvi, v live i batch cestě ([B L362–370](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/match_engine.py#L362-L370) · [C L377–385](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/match_engine.py#L377-L385); [B batch L1093](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/match_engine.py#L1093-L1098) · [C L1108](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/match_engine.py#L1108-L1114)). M1987 ho výslovně zakazuje. MA-11-0409 IMPLEMENTED→INCORRECT (předešlé F+S ho přehlédlo), 0410 P pro kontextové score/pressure/stamina/gameplan skutečně působící vedle bonusu. Není samostatný dlouhodobý atribut (0408 unchanged); neodvozovat konkrétní procentuální zvýšení šance na vítězství z +0.035 strength units. Nejde o nový běh ani změnu kódu.
+
+A/G skutečné odhady soupeře a performance signal, vlastní přesná Form se používá ve výpočtu síly, ale oddělený vlastní a soupeřův perceived-form model není; výsledky/pozorování dílčím způsobem vstupují do plánu, nikoli do univerzální Form znalosti. W/O [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/tournaments/walkover_authority.py#L1-L31) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/walkover_authority.py#L1-L31) skutečný non-played result a C [native fork slot](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/native_fork_chain.py#L97-L132) porovnává terminal_players pouze z nových played continuations; P pro W/O before-start (separate #2385 regression, nikoli plná obyčejná cesta B/C). §16 T16-1 RET0 rozpor; DQ, Suspended, ABN/No Contest nemají úplnou native authority, N pro odložení/once-only/disciplinary exclusion, P pro skutečná data ve F. Historický §13 odkládá zvláštní lifecycle mimo first PA; zde auditujeme specifikaci, ne další gate. F actual výkon/expectation/množství rally je základ, nesimulovat DQ jako played result.
+
+**R11MENT/RES.** L neobsahuje skutečné dynamic Current Focus/Confidence, nejde o confidence plánu ani katalogový Focus. N i pro pravidla jejich přenosu a provisional Match-Day Baseline (není PA podmínka). S actual Explosive/Rally/Match odlišné kapacity a recovery, ale [B stamina delta](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/stamina.py#L605-L659) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/stamina.py#L642-L694) násobí tutéž workload_units specifickým bar cost, všechny ztrácejí současně. [C _stamina_impact](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/match_engine.py#L3328-L3351) nelineárního váženého deficitu 0,45/0,35/0,20 → jediný strength penalty, totéž B. P pro různé zamýšlené efekty start/dosah/návrat/precision/intensity: rozdílné váhy a kapacity nejsou context-specific účinky. Neoznačovat za záměnu samotných tří storage barů. [C segment workload](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/match_engine.py#L2635-L2657) tempo, délka, shots, úsilí, pohybová efektivita, styl, gameplan a pressure factor; tlak zvyšuje náklad a kontrola snižuje ([B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/match_engine.py#L3136-L3150) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/match_engine.py#L3142-L3156)), 0533 I pro mechanismus ne V. Kratší náročnější rally je možná v parametrickém modelu, P bez konkrétního párového svědka, ne že je větší náklad vždy. H/F/D actual carried long-term fatigue, immutable health snapshot a game interval recovery bez resetu v rámci zápasu, ale koncové tři rezervy se mezi zápasy zahazují (0505–08 incorrect unchanged); P 0661/62, nikoli plně kontinuální fyziologie. Opravit autoritativní inter-match state/recovery time před rozsáhlou kalibrací. Neopakovat již provedené K/J/D sondy.
+
+**R11H.** [Health projection B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/matches/health.py#L113-L139) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/health.py#L113-L139) přímo přiznává unsupported numeric_limitation_effects, health_check, start_wo_ret_decision a medical_timeout_effect. N pro skládání a jednotné riziko, objektivní health W/O a medical timeout bez zvláštního recovery bonusu či léčby (ne existující chybné vyléčení). Actual generické W/O či povolení vstupu podle active status není zdravotní start-test. At Risk rozlišený status, avšak active_records zahrnuje At Risk čímž se projekce neaktivuje jako diagnóza; bez numerical effect nelze dokázat latent→recovered bez mezistavu v simulaci. [Record B/C] v H dovoluje min/max range, skutečný recovered_week pouze uzavřený, ale AI ani veřejná vrstva nemají doložené samostatné časově přípustné recovery estimates, P ne absolutní privacy. Explicitní origin injury_proneness a Financial Level unknown (§19), ne dvě samostatné predispozice/healing. Žádné tři plné rizikové hodnosti nepozorovány, ale jednotný context risk vůbec chybí (N ne PASS). §16/20 W/O reason/discipline authority oddělené; chybí auto postih za samotný start, současně nejsou sportovní následky ani následná disclosure, P pro explicitní požadovaný zákaz a oddělení fraud/effort/safety/betting od zdravotního modelu (ne tvrzení, že současný disciplinary module umí všechny). Viewer §10 current public roster health details neukazuje, P pro ochranu skrytého stavu, N pro actual public announcements/estimates a absence jejich certainty schema, nikoli prokázaný leak. HealthCheck/AI perception model absent, P pro nepřítomnost explicitního full truth API ve zkoušené decision routine, bez univerzální auth proof. At Risk nezpůsobí v modelu nucený odpočinek, ale ani žádné detection/AI zvažování/due preventive load, P.
+[PermanentHealthConsequence](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/health.py#L28-L65) nese jen limitation_severity a affected_domains; recurrence_of_record_id zachovává skutečný historický vztah, nikoliv predispozici nebo pravděpodobnost recidivy. P pro ručně uložitelný pouze limitation/žádný následek, N pro jen zvýšenou náchylnost a obojí s funkčním účinkem. §15 native withdrawals důvod a auditovaný cutoff/locks, ne AI dobrovolný rest/recovery/plán; P rozhodovací schopnost/pozdní policy, nikoli skutečný adaptive choice. Health return experience a její nejednoznačnost P pouze z obecné stochastic personality/observation, specifické zdravotní rozhodnutí chybí. Detail doctor management se nevyžaduje, skutečně absent, I (scope, ne sportovní efekt). Dlouhodobý Health model není rozhodnutá matematika: konkrétní křivky jsou odloženy, ale mechanismus jako takový je výslovně v PA.
+
+**R11EFF/PREP.** [C effort](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/match_engine.py#L2213-L2309) vlastní reserve + noise, score/risk/tempo/pressure, odlišuje intent od execution; [within-rally](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/matches/match_engine.py#L2880-L2947) vlastní perceived_reserve, control/pressure, random tactical variation. B obdobné G. Nečte odhad opponent stamina z konkrétních pohybů/chyb/rally/predispozic a jejich odloženou hodnotu; N pro takový explicitní model a reakci na něj. Stabilizace/rychlé zakončení P přes control advantage/intensity, ne specifická intention; N pro vzdání obtížného míče. Feasibility a noisy volba lze odlišit ale objective optimality nemá oracle (P). Match Preparation T není reálný targeted state, nelze z absence vyvodit shodu s no-free-skill/no-permanent-bonus/no-instant-jump požadavky, N jako chybějící contract (ne již pozorovaný skok). §22 no full Absolute Forecast, absence explicitního přístupu hráčské AI v zkoušené decision routine P, nikoli bezpečnostní boundary, N pro budoucí Admin nezávislé hodnocení. Entity coach/support team v produkci B/C nejsou samostatné modely (kontrola tříd/ID, §1.4 scope): I ne nový požadavek; abstraktní zdravotní zázemí nedokončeno.
+
+**Doporučení auditora:** priorita P1 společné skutečné stavové vrstvy Form, health, fatigue a tři rezervy před hledáním „realistického” vítěze. Fixovat konkrétní schválenou odchylku samostatného Momentum bonusu přes koordinátora, nikoli měnit Master; posoudit s malým párovým fixture stejné situace před/po setu a actual replay identity a verzovat sportovní model pro budoucí kariéru. Neprovádět opakovaný dlouhý FAX bez konkrétního důvodu. Všechny 784 evidovaných E posouzeny, V64/64 unchanged; no new tests/MA IDs.

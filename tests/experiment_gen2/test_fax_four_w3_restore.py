@@ -123,3 +123,32 @@ def test_restore_decode_preserves_the_original_audited_w1_validation_facts():
     ]
     assert runtime._w3_restore_sequence == 35
     assert runtime._w3_abandoned_commands == frozenset({"previous-command"})
+
+
+def test_a_failed_reload_after_the_restore_commit_blocks_the_runtime(monkeypatch):
+    from contextlib import nullcontext
+
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    row = ("source", "a" * 64, {})
+    runtime = object.__new__(L5Runtime)
+    runtime.run_id, runtime.branch_id, runtime.pointer_id = "run", "branch", "branch"
+    runtime.head_id, runtime.head_root = row[:2]
+    runtime._fax_review_heads = {row[:2]}
+    runtime.store = Record(
+        db=Record(execute=lambda *_: Record(fetchone=lambda: (1,))),
+        authenticated_lineage=lambda *_, **__: [row], put_revision=lambda header: "b" * 64,
+        move_branch=lambda *_, **__: None, read_header=lambda *_: None,
+        assert_same_file=lambda: None, branch_head=lambda *_: row[:2])
+    monkeypatch.setattr(runtime, "_clean_branch_write", lambda **_: nullcontext())
+    for name, value in (("restore_target", row[:2]), ("restore_header", {"sequence": 2}), ("abandoned_w3_commands", [])):
+        monkeypatch.setattr(restore, name, lambda *_, value=value: value)
+
+    def failing(*_):
+        raise MemoryError("injected after COMMIT")
+
+    monkeypatch.setattr(restore, "apply_verified_restore", failing)
+    with pytest.raises(MemoryError, match="injected"):
+        restore.restore(runtime, "source", "restored")
+    with pytest.raises(G2ConflictError, match="reopen the career"):
+        runtime._check_head()

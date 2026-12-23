@@ -9,16 +9,22 @@ on:
       - 'src/beta_engine/experiment_gen2/canonical_writer.cpp'
       - 'src/beta_engine/experiment_gen2/canonical_fields.hpp'
       - 'src/beta_engine/experiment_gen2/canonical_models.hpp'
+      - 'src/beta_engine/experiment_gen2/compact_history.py'
+      - 'src/beta_engine/experiment_gen2/compact_values.hpp'
+      - 'src/beta_engine/experiment_gen2/shared_field_sets.py'
       - 'src/beta_engine/experiment_gen2/model_encoding.py'
       - 'src/beta_engine/experiment_gen2/native_encoding.py'
       - 'src/beta_engine/experiment_gen2/native_target.py'
       - 'src/beta_engine/experiment_gen2/l5hash.py'
       - 'src/beta_engine/experiment_gen2/internal.py'
       - 'src/beta_engine/experiment_gen2/k27.py'
+      - 'src/beta_engine/experiment_gen2/runtime_l2.py'
       - 'src/beta_engine/experiment_gen2/runtime_l5.py'
       - 'src/beta_engine/domain/canonical_records.py'
       - 'src/beta_engine/domain/matches/content_hash.py'
       - 'src/beta_engine/domain/tournaments/calendar_global_slots.py'
+      - 'tests/experiment_gen2/test_gen2_compact_history.py'
+      - 'tests/experiment_gen2/test_gen2_compact_history_runtime.py'
       - 'tests/experiment_gen2/test_gen2_hybrid_handoff.py'
       - 'tests/experiment_gen2/test_gen2_native_encoding.py'
       - 'tests/experiment_gen2/test_gen2_model_encoding.py'
@@ -47,7 +53,7 @@ jobs:
             lock: fast-ci-linux
             paths: 'src:.'
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 18
+    timeout-minutes: 25
     env:
       PYTHONPATH: ${{ matrix.paths }}
       PYTHONUTF8: '1'
@@ -86,6 +92,13 @@ jobs:
           python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_native_encoding.py tests/experiment_gen2/test_gen2_model_encoding.py tests/infrastructure/test_gen2_history_audit.py
       - name: Verify writer changes across draft, Save, audit and damaged data
         run: python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_hybrid_handoff.py
+      - name: Compact history with the built extension, never skipped
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -c "from beta_engine.experiment_gen2 import _g2_canonical as g; assert g.compact_values and g.share_field_sets"
+          python -m pytest -v -rs -o addopts= tests/experiment_gen2/test_gen2_compact_history.py tests/experiment_gen2/test_gen2_compact_history_runtime.py | tee "$RUNNER_TEMP/compact.txt"
+          if grep -qE "[0-9]+ skipped" "$RUNNER_TEMP/compact.txt"; then echo "A compaction test was skipped"; exit 1; fi
       - name: Exercise internal HTTP migration, competing admin journals, Save, restart and full audit
         env:
           SQUASH_GEN2_CPP_CANONICAL: verify

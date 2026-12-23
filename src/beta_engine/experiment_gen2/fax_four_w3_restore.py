@@ -104,5 +104,6 @@ def restore(runtime, target_id, revision_id, *, expected_data_version=None):
             runtime.run_id, runtime.branch_id, revision_id, root, expected=chain[0][:2],
         )
         store.read_header(runtime.run_id, revision_id, root)
-    apply_verified_restore(runtime, revision_id, root, header, selected, abandoned)
+    with runtime._adopting(durable=True):
+        apply_verified_restore(runtime, revision_id, root, header, selected, abandoned)
     return {"revision_id": revision_id, "root": root, "sequence": header["sequence"]}

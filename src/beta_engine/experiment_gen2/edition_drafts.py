@@ -256,12 +256,13 @@ def execute(runtime, request, *, journal):
     )
     text = u_text(book.model_dump(mode="json"))
     change = {KEY: {"text": text}}
-    if journal:
-        runtime._journal(raw, change)
-    runtime.comp_texts[KEY] = text
-    # Data is not handed to the stock mirror, Tour, Viewer or AI.
-    runtime.pending.append((raw, change))
-    runtime.draft_version += 1
+    with runtime._adopting(durable=not journal):
+        if journal:
+            runtime._journal(raw, change)
+        runtime.comp_texts[KEY] = text
+        # Data is not handed to the stock mirror, Tour, Viewer or AI.
+        runtime.pending.append((raw, change))
+        runtime.draft_version += 1
     return receipt.model_dump(mode="json")
 
 

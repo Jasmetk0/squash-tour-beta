@@ -673,6 +673,11 @@ class L2Runtime:
         _drop_dead(memo, live, key=lambda k: k, value=lambda v: v[0])
 
     def _load_head(self, *, semantic, head=None):
+        self._half_adopted = False
+        with self._adopting(durable=True):
+            self._load_saved_head(semantic=semantic, head=head)
+
+    def _load_saved_head(self, *, semantic, head):
         self.lineage = self.store.verify_lineage(self.run_id, self.pointer_id, head=head)
         rid, root, header = self.lineage.headers[0]
         if self.pointer_id != self.branch_id:
@@ -867,6 +872,7 @@ class L2Runtime:
         nothing about bytes). A moved pointer forces a complete reload. The
         store path must still name the very file this runtime opened.
         """
+        self._require_adopted()
         self.store.assert_same_file()
         if tuple(self.store.branch_head(self.run_id, self.pointer_id)) != (self.head_id, self.head_root):
             self.store.counters.full_reverifications += 1
@@ -1167,14 +1173,37 @@ class L2Runtime:
                                     result=result),)})
             with self._timed("increment"), self._mirror_undo():
                 change = self._increment(tour, captured, command)
-        if journal:
-            with self._timed("journal"), self._mirror_undo():
-                self._journal(request.model_dump(mode="json"), change)
-        self.mirror.session.commit()
-        self._accept(tour, captured, change)
-        self.pending.append((request.model_dump(mode="json"), change))
-        self.draft_version += 1
+        with self._adopting(durable=not journal):
+            if journal:
+                with self._timed("journal"), self._mirror_undo():
+                    self._journal(request.model_dump(mode="json"), change)
+            self.mirror.session.commit()
+            self._accept(tour, captured, change)
+            self.pending.append((request.model_dump(mode="json"), change))
+            self.draft_version += 1
         return result
+
+    _half_adopted = False
+    _durable = False
+
+    @contextlib.contextmanager
+    def _adopting(self, *, durable):
+        """Adopt a stored change completely, or never use this runtime's state again.
+
+        ``durable`` says that the store already holds the change. ``_journal``
+        raises it at its COMMIT, so a failure before that leaves the runtime usable.
+        """
+        self._durable = durable
+        try:
+            yield
+        except BaseException:
+            self._half_adopted = self._half_adopted or self._durable
+            raise
+
+    def _require_adopted(self):
+        """No read, command, Save or Restore on a partly adopted state."""
+        if self._half_adopted:
+            raise G2ConflictError("A stored change was not fully adopted; reopen the career to recover it")
 
     @contextlib.contextmanager
     def _mirror_undo(self):
@@ -1496,9 +1525,17 @@ class L2Runtime:
                 # The journal admits ONE Working Draft per Branch.
                 raise G2ConflictError("Another Working Draft is open on this Branch; Save or recover it first") from exc
             _fault("draft_before_commit")
+            self._durable = True
             db.execute("COMMIT")
         except BaseException:
-            db.execute("ROLLBACK")
+            if db.in_transaction:
+                db.execute("ROLLBACK")
+                self._durable = False
+            else:
+                # SQLite undid a failed COMMIT itself, or the COMMIT did succeed. The row tells.
+                with contextlib.suppress(sqlite3.Error):
+                    self._durable = db.execute("SELECT 1 FROM g2_drafts WHERE branch_id=? AND link=?",
+                                               (self.pointer_id, link)).fetchone() is not None
             raise
         self.draft_link = link
         self._journal_digests = digests
@@ -1631,7 +1668,8 @@ class L2Runtime:
             db.execute("ROLLBACK")
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
-        self._after_save(revision_id, root, header)
+        with self._adopting(durable=True):
+            self._after_save(revision_id, root, header)
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"],
                 "change_summary": change_summary}
 

@@ -182,7 +182,8 @@ def _step_collector():
     A step builds millions of acyclic frozen models. The automatic collections
     walk all of them again and again and find almost nothing. Reference counting
     is unaffected, and the scope still ends with its own full collection before
-    the survivors are frozen. The pause itself is bounded, see ``cyclic_gc``.
+    the survivors are frozen (``G2_GC_FREEZE=0`` disables that one, then the
+    collector resumes after the step). The pause is bounded, see ``cyclic_gc``.
     """
     if os.environ.get("SQUASH_GEN2_STEP_GC_PAUSE") == "1":
         return paused_cyclic_gc()
@@ -902,8 +903,8 @@ class L5Runtime(L2Runtime):
     # ================================================================ production patches (one step)
     @contextlib.contextmanager
     def _step_scope(self):
-        with (_STEP_LOCK, _step_collector(), active_writer(self._native_writer), active_match_rng(),
-              super()._step_scope(), self._l5_patches()):
+        with (_STEP_LOCK, _step_collector(), active_writer(self._native_writer),
+              active_match_rng(replay=self._replay), super()._step_scope(), self._l5_patches()):
             yield
 
     @contextlib.contextmanager

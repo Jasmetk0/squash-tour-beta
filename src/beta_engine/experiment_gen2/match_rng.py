@@ -9,6 +9,10 @@ they are. ``DeterministicRng`` remains the reference and the default.
 ``SQUASH_GEN2_NATIVE_MATCH_RNG=1`` enables it where the compiled extension
 offers it, otherwise the ordinary class runs. ``verify`` requires the extension
 and compares every seed and every value of a match with ``DeterministicRng``.
+
+A Replay audit has to stay independent of the compiled code that produced the
+results, so it computes its matches with ``DeterministicRng`` unless ``verify``
+runs both.
 """
 
 import os
@@ -31,7 +35,8 @@ class CheckedRng:
 
     @staticmethod
     def _same(native, reference):
-        if type(native) is not type(reference) or native != reference:
+        # repr also separates -0.0 from 0.0, whose saved texts differ.
+        if type(native) is not type(reference) or repr(native) != repr(reference):
             raise G2IntegrityError("Compiled match generator differs from DeterministicRng")
         return reference
 
@@ -58,10 +63,10 @@ class CheckedRng:
         return self._same(self._native.choice(sequence), self._reference.choice(sequence))
 
 
-def configured_match_rng():
+def configured_match_rng(*, replay=False):
     """The generator source of the current switch, or None for the ordinary class."""
     mode = os.environ.get(FLAG)
-    if mode not in {"1", "verify"}:
+    if mode not in {"1", "verify"} or (replay and mode != "verify"):
         return None
     try:
         from beta_engine.experiment_gen2 import _g2_canonical
@@ -82,9 +87,9 @@ def configured_match_rng():
 
 
 @contextmanager
-def active_match_rng():
+def active_match_rng(*, replay=False):
     """Use the configured source for the matches of one step of this thread."""
-    token = match_rng_source.set(configured_match_rng())
+    token = match_rng_source.set(configured_match_rng(replay=replay))
     try:
         yield
     finally:

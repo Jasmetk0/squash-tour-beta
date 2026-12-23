@@ -399,18 +399,18 @@ inline PyObject* randint(PyObject* object, PyObject* const* args, Py_ssize_t cou
         PyErr_SetString(PyExc_TypeError, "randint() takes two integers");
         return nullptr;
     }
-    const long low = PyLong_AsLong(args[0]);
-    if (low == -1 && PyErr_Occurred()) return nullptr;
-    const long high = PyLong_AsLong(args[1]);
-    if (high == -1 && PyErr_Occurred()) return nullptr;
-    constexpr long kBound = 1L << 30;
-    if (low < -kBound || high >= kBound || low > high) {
+    int low_overflow = 0, high_overflow = 0;
+    const long long low = PyLong_AsLongLongAndOverflow(args[0], &low_overflow);
+    const long long high = PyLong_AsLongLongAndOverflow(args[1], &high_overflow);
+    if (PyErr_Occurred()) return nullptr;
+    constexpr long long kBound = 1LL << 30;
+    if (low_overflow || high_overflow || low < -kBound || high >= kBound || low > high) {
         PyErr_SetString(PyExc_ValueError, "empty or too wide range for randint()");
         return nullptr;
     }
     uint32_t offset;
     if (!below(reinterpret_cast<MatchRng*>(object), static_cast<uint32_t>(high - low + 1), &offset)) return nullptr;
-    return PyLong_FromLongLong(static_cast<long long>(low) + offset);
+    return PyLong_FromLongLong(low + offset);
 }
 
 inline PyObject* get_seed(PyObject* object, void*) {

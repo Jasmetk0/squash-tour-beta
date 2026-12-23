@@ -114,10 +114,16 @@ def test_complete_matches_are_byte_identical(monkeypatch, mode):
     monkeypatch.setenv(switch.FLAG, mode)
     created = []
     source = switch.configured_match_rng()
-    monkeypatch.setattr(switch, "configured_match_rng", lambda: lambda seed: created.append(seed) or source(seed))
+
+    def recorded(seed):
+        created.append(source(seed))
+        return created[-1]
+
+    monkeypatch.setattr(switch, "configured_match_rng", lambda **_: recorded)
     with switch.active_match_rng():
         assert outputs() == expected
-    assert created
+    expected_type = type(native.match_rng(Seed(0))) if mode == "1" else switch.CheckedRng
+    assert created and {type(generator) for generator in created} == {expected_type}
     assert match_rng_source.get() is None
 
 
@@ -130,7 +136,18 @@ def test_verification_fails_on_the_first_difference(monkeypatch):
     with pytest.raises(G2IntegrityError):
         checked.random()
     with pytest.raises(G2IntegrityError):
+        switch.CheckedRng._same(0.0, -0.0)
+    with pytest.raises(G2IntegrityError):
         switch.CheckedRng(native.match_rng(Seed(1)), DeterministicRng(2))
+
+
+@compiled
+def test_replay_computes_matches_without_the_compiled_generator(monkeypatch):
+    monkeypatch.setenv(switch.FLAG, "1")
+    assert switch.configured_match_rng() is native.match_rng
+    assert switch.configured_match_rng(replay=True) is None
+    monkeypatch.setenv(switch.FLAG, "verify")
+    assert isinstance(switch.configured_match_rng(replay=True)(Seed(1)), switch.CheckedRng)
 
 
 def test_ordinary_class_stays_without_a_source_or_after_a_draw():
@@ -178,7 +195,7 @@ def test_a_runtime_step_uses_both_switches_and_restores_the_process(monkeypatch,
             seen.append(gc.isenabled())
 
     marker = object()
-    monkeypatch.setattr(switch, "configured_match_rng", lambda: marker)
+    monkeypatch.setattr(switch, "configured_match_rng", lambda **_: marker)
     monkeypatch.setattr(L2Runtime, "_step_scope", lambda self: Base())
     monkeypatch.setattr(L5Runtime, "_l5_patches", lambda self: nullcontext())
     if paused:

@@ -7,7 +7,29 @@ from beta_engine.experiment_gen2 import archive_facts, history_lookup
 from beta_engine.experiment_gen2.l5store import ClosedSeq
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from tests.experiment_gen2.test_archive_workers import _fill, readers  # noqa: F401
-from tests.experiment_gen2.test_grouped_finals_match_history import archive, select_model  # noqa: F401
+from tests.experiment_gen2.test_grouped_finals_match_history import archive as plain_archive  # noqa: F401
+from tests.experiment_gen2.test_grouped_finals_match_history import select_model
+
+
+def _text(*ids, branch="branch", draw=(), **dumps):
+    """A canonical event: its own matches with their field, and a draw that only lists IDs."""
+    return json.dumps({"draw": list(draw), "matches": [{"match_id": mid} for mid in ids],
+                       "records": [[mid, branch] for mid in ids], "schema_version": "fixture"},
+                      separators=(",", ":"), **{"ensure_ascii": False, **dumps})
+
+
+@pytest.fixture
+def archive(plain_archive):
+    rt, _ = plain_archive
+
+    def append(records, keys=None):
+        every = [mid for mid, _ in records]
+        digests = [rt.store.put_blob(_text(mid, branch=branch, draw=every)) for mid, branch in records]
+        seq = rt.closed["cp.events"]
+        seq.append(rt.store, digests, keys or ["match:" + mid for mid in every], start=seq.base)
+        return digests
+
+    return rt, append
 
 
 @pytest.fixture
@@ -56,7 +78,7 @@ def _refusing(doc):
     class Model:
         @staticmethod
         def model_validate_json(text):
-            if '"m1"' in text:
+            if '"match_id":"m1"' in text:
                 raise ValueError("invalid event")
             return select_model(doc).model_validate_json(text)
     return Model
@@ -104,9 +126,8 @@ def test_only_a_repeated_saved_admission_may_ask_for_named_events(monkeypatch, h
 
 def test_a_mere_reference_and_a_second_copy_do_not_change_the_answer(archive, decoded, monkeypatch):  # noqa: F811
     rt, _ = archive
-    texts = [json.dumps({"schema_version": "fixture", "records": rows, "sources": sources})
-             for rows, sources in (([["a", "branch"]], ["w"]), ([["b", "branch"]], []),
-                                   ([["w", "branch"]], []), ([["w", "branch"], ["z", "branch"]], []))]
+    reference = _text("a")[:-1] + ',"source":{"match_id":"w"}}'
+    texts = [reference, _text("b", draw=["w"]), _text("w"), _text("w", "z")]
     seq = rt.closed["cp.events"] = ClosedSeq("cp.events")
     seq.append(rt.store, [rt.store.put_blob(text) for text in texts],
                ["match:a", "match:b", "match:w", "match:z"], start=0)
@@ -117,7 +138,7 @@ def test_one_group_falls_back_and_the_others_do_not(archive, decoded):  # noqa: 
     rt, append = archive
     append([(f"m{n}", "branch") for n in range(3)])
     seq = rt.closed["cp.events"]
-    text = json.dumps({"schema_version": "fixture", "records": [["\u00e9", "branch"]]})
+    text = _text("\u00e9", ensure_ascii=True)
     seq.append(rt.store, [rt.store.put_blob(text)], ["match:\u00e9"], start=seq.base)
     assert _ids(rt, "\u00e9", "m2") == ["\u00e9", "m2"] and decoded == ["m2", "\u00e9"]
 
@@ -143,7 +164,7 @@ def test_a_match_missing_from_its_events_fails_as_in_the_complete_pass(archive, 
 def test_an_unusual_spelling_falls_back_to_the_complete_pass(archive, decoded, monkeypatch):  # noqa: F811
     rt, _ = archive
     mid = "m\u00e9"
-    text = json.dumps({"schema_version": "fixture", "records": [[mid, "branch"]]})
+    text = _text(mid, ensure_ascii=True)
     assert mid not in text
     seq = rt.closed["cp.events"] = ClosedSeq("cp.events")
     seq.append(rt.store, [rt.store.put_blob(text)], ["match:" + mid], start=0)

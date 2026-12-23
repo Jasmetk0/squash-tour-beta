@@ -438,8 +438,11 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None):
 
 
 def _names(text, match_ids):
-    """Whether a text holds one of the IDs as a complete JSON string."""
-    return any(json.dumps(mid, ensure_ascii=False) in text for mid in match_ids)
+    """Whether a canonical text has a field with one of the match IDs.
+
+    The bare ID is not selective: every slot of a tournament lists its whole draw.
+    """
+    return any(f'"match_id":{json.dumps(mid, ensure_ascii=False)}' in text for mid in match_ids)
 
 
 def _named_texts(rt, groups):

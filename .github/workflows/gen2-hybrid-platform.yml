@@ -104,7 +104,11 @@ jobs:
           python -m pytest -v -rs -o addopts= tests/experiment_gen2/test_gen2_compact_history.py tests/experiment_gen2/test_gen2_compact_history_runtime.py | tee "$RUNNER_TEMP/compact.txt"
           if grep -qE "[0-9]+ skipped" "$RUNNER_TEMP/compact.txt"; then echo "A compaction test was skipped"; exit 1; fi
       - name: V2 Entry result with restart, Restore, Fork and Replay
-        run: python -m pytest -v -rs -o addopts= tests/domain/test_entry_portfolio_result_v2.py tests/api/test_gen2_entry_result_v2.py
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pytest -v -rs -o addopts= tests/domain/test_entry_portfolio_result_v2.py tests/api/test_gen2_entry_result_v2.py | tee "$RUNNER_TEMP/entry.txt"
+          if grep -qE "[0-9]+ skipped" "$RUNNER_TEMP/entry.txt"; then echo "A v2 Entry test was skipped"; exit 1; fi
       - name: Exercise internal HTTP migration, competing admin journals, Save, restart and full audit
         env:
           SQUASH_GEN2_CPP_CANONICAL: verify

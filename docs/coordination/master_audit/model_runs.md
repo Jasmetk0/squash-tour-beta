@@ -66,3 +66,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 14:50–14:55 CET (přibl., elapsed): §25.1–4 67 ID. Převzaté scope evidence §3/4/5/7/8/24 a doložený #2298 ABORT/FULL guard report, aktuální B/C source static comparison, bez nového duplikovaného fault testu. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
 
 - 14:55–14:59 CET (přibl., elapsed): §25.5–6.1 + D09 81 ID, static follow/career/attention and generation bulk/editor scope, bez nových duplikovaných běhů; D09 novel C source exact. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
+
+- 15:05–15:10 CET (přibl., elapsed): §22.1–11 108 ID, statická evidence a reuse §3; doplněna §5 legacy cohort forecast, nezávislé reporty/CI #2391/#2392. Checkout obnoven, žádné nové forecast simulace. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.

@@ -244,3 +244,7 @@ Před obecným importem preferuji versioned typed staging: source snapshot/finge
 | MA-05-0148 | 1019 | Origin Area/Home Base/current location, return home, multi-base a AI pobytu odložené. | NOT YET AUDITED | NOT YET AUDITED | J | NOT YET AUDITED |
 | MA-05-0149 | 1021 | Bez automatického sportovního domácího bonusu pouze podle národnosti a host country. | IMPLEMENTED | IMPLEMENTED | E,J | NOT YET AUDITED |
 | MA-05-0150 | 1021 | Budoucí individuálně pozitivní/negativní home effect nerozhodnutý. | UNDECIDED | UNDECIDED | M | NOT YET AUDITED |
+
+### Doplněná evidence 23.12. 15:08 CET · legacy cohort comparison
+
+[§22 TAL](chapter_22.md) a [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/run_prospect_materialization_service.py) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_prospect_materialization_service.py) (blob 034c769eaf83f9a6a7b060b16d0f7c59f6dc2d33 B=C). MA-05-0072/73/76/77: legacy materializer skutečně uloží cohort_forecast před generováním s review/source/policy fingerprints, expected band counts a report porovná s materialized actual. Native calendar cohort payload ho neobsahuje; legacy fallback jasně conditional on materialized count. Stavy PARTIAL zůstávají, zpřesněna dřívější evidence, T05-1 a oddělený annual planner scalar gap zůstávají. Žádné nové měření.

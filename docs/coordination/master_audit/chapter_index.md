@@ -37,7 +37,7 @@
 | [24 · Export, import a přenositelnost (částečně)](chapter_24.md) | 4493–4579 | 4 | 68* | ? | 64* | 64* | — | — |
 | [25 · Audit, bezpečné mutace a validace (částečně)](chapter_25.md) | 4580–4755 | 9 | 148* | ? | 139* | 139* | — | — |
 | [26 · Velké samostatné soutěže (částečně)](chapter_26.md) | 4756–4881 | 11 | 132* | ? | 118* | 118* | — | — |
-| [27 · Design a UX (částečně)](chapter_27.md) | 4882–5255 | 26 | 288* | ? | 233* | 233* | — | — |
+| [27 · Design a UX (částečně)](chapter_27.md) | 4882–5255 | 26 | 288* | ? | 272* | 272* | — | — |
 | [28 · Přehled nyní pevně rozhodnutých základů (411 souhrnných aliasů)](chapter_28.md) | 5256–5675 | 1 | 0 | ? | — | — | — | — |
 | [29 · Prozatímní pracovní pravidla (88 aliasů)](chapter_29.md) | 5676–5770 | 1 | 0 | ? | — | — | — | — |
 | [30 · Hlavní otevřené a odložené otázky (69 OQ, #2188)](chapter_30.md) | 5771–5867 | 7 | 12* | ? | 9* | 9* | — | — |

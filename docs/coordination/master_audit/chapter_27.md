@@ -47,7 +47,7 @@
 | MA-27-0011 | 5090 | Simulation ovládá rozsahy, transition, AI intervention/stop policy | PARTIAL | PARTIAL | OLD §17 N | Ø |
 | MA-27-0012 | 5090 | Zápas lze krokovat z detailu | PARTIAL | PARTIAL | OLD §16/23 N | Ø |
 | MA-27-0013 | 5091 | History & Branches historie, mapa, uložené verze/Compare/Restore | PARTIAL | PARTIAL | OLD §7/24 | Ø |
-| MA-27-0014 | 5091 | World Event, AI decision history, Audit Log samostatné podstránky | NOT YET AUDITED | NOT YET AUDITED | OLD §25 | Ø |
+| MA-27-0014 | 5091 | World Event, AI decision history, Audit Log samostatné podstránky | PARTIAL | PARTIAL | R27UX + OLD §25 | Ø |
 | MA-27-0015 | 5094 | Home nahoře identita a draft stav | IMPLEMENTED | PARTIAL | HOME N | Ø |
 | MA-27-0016 | 5095 | Dva segmentované season/week progress ukazatele | PARTIAL | PARTIAL | HOME N | Ø |
 | MA-27-0017 | 5096 | Další postup nejbližší události, running/paused task a link | PARTIAL | PARTIAL | HOME N | Ø |
@@ -64,7 +64,7 @@
 | MA-27-0028 | 5110 | All packages společný hledatelný/filtrovatelný seznam | PARTIAL | PARTIAL | PK CAT | Ø |
 | MA-27-0029 | 5110 | Nabídka od skutečně podporovaných dat a typů | PARTIAL | PARTIAL | PK CAT | Ø |
 | MA-27-0030 | 5112 | Hybrid skutečný obsah se ukáže ve všech odpovídajících kategoriích a Hybrid | NOT IMPLEMENTED | NOT IMPLEMENTED | PK CAT | Ø |
-| MA-27-0031 | 5112 | Obsahové štítky hybridu | NOT YET AUDITED | NOT YET AUDITED | PK CAT | Ø |
+| MA-27-0031 | 5112 | Obsahové štítky hybridu | PARTIAL | PARTIAL | R27UX + PK CAT | Ø |
 | MA-27-0032 | 5112 | All packages jedna identita bez duplicit | PARTIAL | PARTIAL | CAT | Ø |
 | MA-27-0033 | 5112 | Dependency sama neznamená contained data | IMPLEMENTED | IMPLEMENTED | CAT PK | Ø |
 | MA-27-0034 | 5114 | Package detail default Overview | PARTIAL | PARTIAL | PK (World) | Ø |
@@ -87,12 +87,12 @@
 | MA-27-0051 | 5126 | Create/Generate/Import v toolbaru | PARTIAL | PARTIAL | PL N | Ø |
 | MA-27-0052 | 5126 | Seznam a profil respektují vybraný historický čas | PARTIAL | PARTIAL | PL N; FIND-27-001 | Ø |
 | MA-27-0053 | 5126 | Nedostupnou historii nenahradí současným rostery | IMPLEMENTED | PARTIAL | PL N | Ø |
-| MA-27-0054 | 5128 | Samostatný profil s Overview/Attributes/Career tabs | NOT YET AUDITED | NOT YET AUDITED | PL; §21 | Ø |
+| MA-27-0054 | 5128 | Samostatný profil s Overview/Attributes/Career tabs | PARTIAL | PARTIAL | R27UX + PL; §21 | Ø |
 | MA-27-0055 | 5128 | Overview základ/ranking/OVR/potential/status/participation | PARTIAL | PARTIAL | OLD §2/21 | Ø |
 | MA-27-0056 | 5128 | Attributes skupiny a dostupný vývoj | PARTIAL | PARTIAL | OLD §11 | Ø |
 | MA-27-0057 | 5128 | Career matches/tournaments/placements/ranking se season filtrem | PARTIAL | PARTIAL | OLD §21 | Ø |
-| MA-27-0058 | 5128 | Hlavička jméno/země/věk/status a čtecí default | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-27-0059 | 5128 | Edit explicitní a podporované otevření Player Test Lab | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
+| MA-27-0058 | 5128 | Hlavička jméno/země/věk/status a čtecí default | PARTIAL | PARTIAL | R27UX + PL | Ø |
+| MA-27-0059 | 5128 | Edit explicitní a podporované otevření Player Test Lab | PARTIAL | PARTIAL | R27UX + PL | Ø |
 | MA-27-0060 | 5130 | Jediná route generátoru, bez World/Custom volby | IMPLEMENTED | PARTIAL | GEN N | Ø |
 | MA-27-0061 | 5130 | Frontend společné podmínky, groups, další vyhledatelné conditions | PARTIAL | PARTIAL | GEN G1 G2 | Ø |
 | MA-27-0062 | 5130 | Viditelné výjimky a shrnutí | PARTIAL | PARTIAL | G1 G2 | Ø |
@@ -105,18 +105,18 @@
 | MA-27-0069 | 5132 | Budoucí vrstva oddělená a nepředstírá realitu | PARTIAL | PARTIAL | INT | Ø |
 | MA-27-0070 | 5134 | Run World Countries table a samostatný profil | IMPLEMENTED | PARTIAL | W N | Ø |
 | MA-27-0071 | 5134 | Vlajka/název/region/populace vybraného roku | PARTIAL | PARTIAL | W | Ø |
-| MA-27-0072 | 5134 | Počty released hráčů původ vs reprezentace separátně | NOT YET AUDITED | NOT YET AUDITED | W | Ø |
+| MA-27-0072 | 5134 | Počty released hráčů původ vs reprezentace separátně | NOT IMPLEMENTED | NOT IMPLEMENTED | R27WORLD + W | Ø |
 | MA-27-0073 | 5134 | Šest ratingů jako volitelné sloupce | PARTIAL | PARTIAL | W | Ø |
 | MA-27-0074 | 5134 | Search/filters, Přidat zemi a Import | PARTIAL | PARTIAL | W AP | Ø |
 | MA-27-0075 | 5134 | Country profil Overview, Population, Sport, Talents/Players | IMPLEMENTED | PARTIAL | W N | Ø |
-| MA-27-0076 | 5135 | Population graph s tabulkou roků a intervalem | NOT YET AUDITED | NOT YET AUDITED | W | Ø |
+| MA-27-0076 | 5135 | Population graph s tabulkou roků a intervalem | PARTIAL | PARTIAL | R27WORLD + W | Ø |
 | MA-27-0077 | 5135 | Population editor individual edit, vložení/import rows | PARTIAL | PARTIAL | W; §5 | Ø |
-| MA-27-0078 | 5135 | Dávkový before/after diff s generation impact | NOT YET AUDITED | NOT YET AUDITED | W; §5 | Ø |
+| MA-27-0078 | 5135 | Dávkový before/after diff s generation impact | PARTIAL | PARTIAL | R27WORLD + W; §5 | Ø |
 | MA-27-0079 | 5135 | Chybějící rok/nearest source viditelně a fallback není explicit data | IMPLEMENTED | PARTIAL | W N | Ø |
-| MA-27-0080 | 5135 | Dotčené předpřipravené profily označit v editoru | NOT YET AUDITED | NOT YET AUDITED | W; §5 | Ø |
-| MA-27-0081 | 5138 | Rating editor matice země × 6 ratingů, year/period | NOT YET AUDITED | NOT YET AUDITED | W | Ø |
-| MA-27-0082 | 5138 | Jednotlivá buňka nebo explicitní bulk selection | NOT YET AUDITED | NOT YET AUDITED | W | Ø |
-| MA-27-0083 | 5138 | Before/after diff včetně time/gen dopadu | NOT YET AUDITED | NOT YET AUDITED | W | Ø |
+| MA-27-0080 | 5135 | Dotčené předpřipravené profily označit v editoru | NOT IMPLEMENTED | NOT IMPLEMENTED | R27WORLD + W; §5 | Ø |
+| MA-27-0081 | 5138 | Rating editor matice země × 6 ratingů, year/period | PARTIAL | PARTIAL | R27WORLD + W | Ø |
+| MA-27-0082 | 5138 | Jednotlivá buňka nebo explicitní bulk selection | PARTIAL | PARTIAL | R27WORLD + W | Ø |
+| MA-27-0083 | 5138 | Before/after diff včetně time/gen dopadu | PARTIAL | PARTIAL | R27WORLD + W | Ø |
 | MA-27-0084 | 5138 | Interpolovaná explicitní editace vytvoří kotvu, import scale/history | PARTIAL | PARTIAL | W; §5 T05-3/4 | Ø |
 | MA-27-0085 | 5145 | Samostatná stránka generátoru, nikoli modal wizard | IMPLEMENTED | PARTIAL | GEN N | Ø |
 | MA-27-0086 | 5145 | Sbalitelný levý panel conditions/groups/presets rozšiřuje tabulku | PARTIAL | PARTIAL | G1 G2 | Ø |
@@ -227,24 +227,24 @@ Node v24.24.0, B and C both identical blobs for `runCountryRecordPeriods.ts` (SH
 | MA-27-0147 | 5185 | Samostatná Compare se dvěma explicitními A/B | IMPLEMENTED | PARTIAL | COMPARE N | Ø |
 | MA-27-0148 | 5185 | Summary rozdílů a dostupné entity details | PARTIAL | PARTIAL | COMPARE | Ø |
 | MA-27-0149 | 5185 | Differences only/All a detail rozdílu, read-only | IMPLEMENTED | PARTIAL | COMPARE N | Ø |
-| MA-27-0150 | 5187 | Stop settings side panel master interventions toggle | NOT YET AUDITED | NOT YET AUDITED | SIM | Ø |
-| MA-27-0151 | 5187 | Nezávislá pravidla add/edit/toggle s výběry a souhrnem | NOT YET AUDITED | NOT YET AUDITED | SIM | Ø |
-| MA-27-0152 | 5187 | OR pravidel, souběh vytvoří jedinou pauzu se všemi důvody | NOT YET AUDITED | NOT YET AUDITED | §17 | Ø |
-| MA-27-0153 | 5189 | Decision panel Nechat AI, continue nebo remain paused | NOT YET AUDITED | NOT YET AUDITED | SIM | Ø |
+| MA-27-0150 | 5187 | Stop settings side panel master interventions toggle | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + SIM | Ø |
+| MA-27-0151 | 5187 | Nezávislá pravidla add/edit/toggle s výběry a souhrnem | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + SIM | Ø |
+| MA-27-0152 | 5187 | OR pravidel, souběh vytvoří jedinou pauzu se všemi důvody | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + §17 | Ø |
+| MA-27-0153 | 5189 | Decision panel Nechat AI, continue nebo remain paused | PARTIAL | PARTIAL | R27STOP + SIM | Ø |
 | MA-27-0154 | 5189 | Continue k původnímu cíli/next pause, no Save | PARTIAL | PARTIAL | SIM NT | Ø |
-| MA-27-0155 | 5191 | Procenta AI action z izolovaných historických vstupů | NOT YET AUDITED | NOT YET AUDITED | §17; §22 | Ø |
-| MA-27-0156 | 5191 | Deterministic choice 100 %, unsupported score/rank + honest unavailable | NOT YET AUDITED | NOT YET AUDITED | §17 | Ø |
-| MA-27-0157 | 5193 | Asynchronní odhad neblokuje volbu | NOT YET AUDITED | NOT YET AUDITED | §17 | Ø |
-| MA-27-0158 | 5193 | Per-option %, count/time/uncertainty a exact version/snapshot | NOT YET AUDITED | NOT YET AUDITED | §17 | Ø |
-| MA-27-0159 | 5193 | Stale estimate hidden; no Run write/time/RNG consumption | NOT YET AUDITED | NOT YET AUDITED | §17 | Ø |
-| MA-27-0160 | 5195 | Textový confidence signal red/orange/green podle actual uncertainty | NOT YET AUDITED | NOT YET AUDITED | §17 | Ø |
-| MA-27-0161 | 5195 | Unrounded stability + nezávislá série, stop criteria | NOT YET AUDITED | NOT YET AUDITED | §17 | Ø |
-| MA-27-0162 | 5195 | Time/count/manual/action stop, refinement same context | NOT YET AUDITED | NOT YET AUDITED | §17 | Ø |
-| MA-27-0163 | 5195 | Zelená není realism ani validation | NOT YET AUDITED | NOT YET AUDITED | §17 | Ø |
+| MA-27-0155 | 5191 | Procenta AI action z izolovaných historických vstupů | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + §17; §22 | Ø |
+| MA-27-0156 | 5191 | Deterministic choice 100 %, unsupported score/rank + honest unavailable | PARTIAL | PARTIAL | R27STOP + §17 | Ø |
+| MA-27-0157 | 5193 | Asynchronní odhad neblokuje volbu | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + §17 | Ø |
+| MA-27-0158 | 5193 | Per-option %, count/time/uncertainty a exact version/snapshot | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + §17 | Ø |
+| MA-27-0159 | 5193 | Stale estimate hidden; no Run write/time/RNG consumption | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + §17 | Ø |
+| MA-27-0160 | 5195 | Textový confidence signal red/orange/green podle actual uncertainty | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + §17 | Ø |
+| MA-27-0161 | 5195 | Unrounded stability + nezávislá série, stop criteria | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + §17 | Ø |
+| MA-27-0162 | 5195 | Time/count/manual/action stop, refinement same context | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + §17 | Ø |
+| MA-27-0163 | 5195 | Zelená není realism ani validation | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + §17 | Ø |
 | MA-27-0164 | 5197 | Numerical estimation tolerance/counts/thresholds | UNDECIDED | UNDECIDED | M | Ø |
-| MA-27-0165 | 5199 | Decision archive původní estimate/state/uncertainty and selected AI/Admin | NOT YET AUDITED | NOT YET AUDITED | §17 | Ø |
-| MA-27-0166 | 5199 | Neodhadnuté zůstává nevypočtené, bez zpětného current model | NOT YET AUDITED | NOT YET AUDITED | §17 | Ø |
-| MA-27-0167 | 5199 | Volitelná rozbalitelná poznámka Admin oddělená od AI důvodu | NOT YET AUDITED | NOT YET AUDITED | §25 | Ø |
+| MA-27-0165 | 5199 | Decision archive původní estimate/state/uncertainty and selected AI/Admin | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + §17 | Ø |
+| MA-27-0166 | 5199 | Neodhadnuté zůstává nevypočtené, bez zpětného current model | PARTIAL | PARTIAL | R27STOP + §17 | Ø |
+| MA-27-0167 | 5199 | Volitelná rozbalitelná poznámka Admin oddělená od AI důvodu | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + §25 | Ø |
 | MA-27-0168 | 5201 | Více pending decisions seznam | UNDECIDED | UNDECIDED | M | Ø |
 | MA-27-0169 | 5206 | Simulation console current/target/activity/last/signals | PARTIAL | PARTIAL | SIM PROG NT | Ø |
 | MA-27-0170 | 5206 | Podrobný průběh rozbalitelný | PARTIAL | PARTIAL | PROG (control events) | Ø |
@@ -269,31 +269,31 @@ Node v24.24.0, B and C both identical blobs for `runCountryRecordPeriods.ts` (SH
 | MA-27-0189 | 5212 | Na jiné stránce jen completed notice + summary link | PARTIAL | PARTIAL | MON opt-in | Ø |
 | MA-27-0190 | 5214 | Follow star v profilu i listu hráče/turnaje/země | PARTIAL | PARTIAL | FOLLOW; §25 | Ø |
 | MA-27-0191 | 5214 | Series follow across editions a country representing players | PARTIAL | PARTIAL | FOLLOW; §25 | Ø |
-| MA-27-0192 | 5214 | Group event rules: all finals / Tour finals / national matches | NOT YET AUDITED | NOT YET AUDITED | FOLLOW | Ø |
+| MA-27-0192 | 5214 | Group event rules: all finals / Tour finals / national matches | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + FOLLOW | Ø |
 | MA-27-0193 | 5214 | Following manager edit/disable/filter/summary priority | PARTIAL | PARTIAL | FOLLOW | Ø |
 | MA-27-0194 | 5214 | Dedupe multi-rule matches | PARTIAL | PARTIAL | FOLLOW; §25 | Ø |
 | MA-27-0195 | 5214 | Star sama nemění sport ani nepozastavuje | PARTIAL | PARTIAL | FOLLOW; §25 | Ø |
-| MA-27-0196 | 5214 | Stop-before linked same authority, watched players selection | NOT YET AUDITED | NOT YET AUDITED | FOLLOW SIM | Ø |
+| MA-27-0196 | 5214 | Stop-before linked same authority, watched players selection | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + FOLLOW SIM | Ø |
 | MA-27-0197 | 5216 | Run-wide following versus branch independent stop copied on fork | PARTIAL | PARTIAL | FOLLOW TASK | Ø |
 | MA-27-0198 | 5216 | Unknown object not applied; follows no future/other branch results | PARTIAL | PARTIAL | FOLLOW | Ø |
-| MA-27-0199 | 5218 | Named Run simulation preset target/stop configuration | NOT YET AUDITED | NOT YET AUDITED | NT SIM | Ø |
-| MA-27-0200 | 5218 | Edit before start, select not launch, relative anchored actual start | NOT YET AUDITED | NOT YET AUDITED | NT SIM | Ø |
+| MA-27-0199 | 5218 | Named Run simulation preset target/stop configuration | NOT IMPLEMENTED | NOT IMPLEMENTED | R27STOP + NT SIM | Ø |
+| MA-27-0200 | 5218 | Edit before start, select not launch, relative anchored actual start | PARTIAL | PARTIAL | R27STOP + NT SIM | Ø |
 | MA-27-0201 | 5220 | Jedna globální Run task a bezpečné pozastavení před jinou | PARTIAL | PARTIAL | TASK MON | Ø |
 | MA-27-0202 | 5220 | Zavření browser tab neruší live server task, reopen reconnect | PARTIAL | PARTIAL | SIM TASK | Ø |
 | MA-27-0203 | 5220 | Restart neautostartuje, explicit recovery a truth saved vs recovery | PARTIAL | PARTIAL | SIM TASK | Ø |
 | MA-27-0204 | 5222 | Rychlý side detail z match list, full-page link | PARTIAL | PARTIAL | MATCH | Ø |
 | MA-27-0205 | 5222 | Zavření zachová filtry a pozici | PARTIAL | PARTIAL | MATCH | Ø |
 | MA-27-0206 | 5224 | Compare players ze zápasu použije actual pre-match state | NOT IMPLEMENTED | PARTIAL | MATCH; §22 | Ø |
-| MA-27-0207 | 5224 | Current state až explicit, missing nefill, exact Run/Branch/source | NOT YET AUDITED | NOT YET AUDITED | MATCH | Ø |
-| MA-27-0208 | 5226 | Poznámky hráč/turnaj/zápas edit/delete s object/branch/time | NOT YET AUDITED | NOT YET AUDITED | §25 | Ø |
-| MA-27-0209 | 5226 | Poznámky nejsou hráčská AI znalost; opt-in diagnostics pouze explicit | NOT YET AUDITED | NOT YET AUDITED | §25 | Ø |
+| MA-27-0207 | 5224 | Current state až explicit, missing nefill, exact Run/Branch/source | PARTIAL | PARTIAL | R27MATCH + MATCH | Ø |
+| MA-27-0208 | 5226 | Poznámky hráč/turnaj/zápas edit/delete s object/branch/time | NOT IMPLEMENTED | NOT IMPLEMENTED | R27MATCH + §25 | Ø |
+| MA-27-0209 | 5226 | Poznámky nejsou hráčská AI znalost; opt-in diagnostics pouze explicit | PARTIAL | PARTIAL | R27MATCH + §25 | Ø |
 | MA-27-0210 | 5228 | Prepare for review match/decision historical inputs/result/settings/RNG/version/source | PARTIAL | PARTIAL | §22; MATCH | Ø |
 | MA-27-0211 | 5228 | Otevřít Lab nebo explicit vývojová AI, bez source mutation | PARTIAL | PARTIAL | §22 | Ø |
 | MA-27-0212 | 5228 | Missing inputs/version označeny, tehdejší decision knowledge | PARTIAL | PARTIAL | §22; §17 | Ø |
 | MA-27-0213 | 5230 | Nepotvrzený dual-panel Lab layout a granularita | UNDECIDED | UNDECIDED | M | Ø |
 | MA-27-0214 | 5234 | Record kombinovatelné meaningful filters, přehled/detail stejná | PARTIAL | PARTIAL | CR | Ø |
 | MA-27-0215 | 5234 | Visible scope a srovnatelnost historically correct rules | PARTIAL | PARTIAL | CR T27-1 | Ø |
-| MA-27-0216 | 5236 | Named Saved View fixed/rolling period k selected context | NOT YET AUDITED | NOT YET AUDITED | §23 | Ø |
+| MA-27-0216 | 5236 | Named Saved View fixed/rolling period k selected context | PARTIAL | PARTIAL | R27MATCH + §23 | Ø |
 | MA-27-0217 | 5238 | Přesný layout, filter katalog a persistence | UNDECIDED | UNDECIDED | M | Ø |
 | MA-27-0218 | 5243 | Player career timeline a summary, drilldown historical sources | PARTIAL | PARTIAL | CAR; §21 | Ø |
 | MA-27-0219 | 5245 | Každá dokončená season frozen world/followed player/country summary | PARTIAL | PARTIAL | §21 NT | Ø |
@@ -335,7 +335,7 @@ Reconciliation: no new ID for M4895/5013/5041 (MA-03-0302–0307, MA-02-0150–0
 
 | ID | M | Pravidlo | B | C | Důkaz | PR |
 |---|---|---|---|---|---|---|
-| MA-27-0225 | 4884–4893 | Prozatímní vizuální preference, čitelnost, hierarchie, desktop, žádné zbytečné efekty | NOT YET AUDITED | NOT YET AUDITED | CSS; subjective browser polish outside priority | Ø |
+| MA-27-0225 | 4884–4893 | Prozatímní vizuální preference, čitelnost, hierarchie, desktop, žádné zbytečné efekty | PARTIAL | PARTIAL | R27UX + CSS; subjective browser polish outside priority | Ø |
 | MA-27-0226 | 4899 | Pouze UI locale cs/en | IMPLEMENTED | IMPLEMENTED | LANG | Ø |
 | MA-27-0227 | 4899 | Jeden globální selector společný Viewer/Admin | PARTIAL | PARTIAL | LANG HEAD N | Ø |
 | MA-27-0228 | 4901 | Systémové a uživatelské UI prvky přeloženy | PARTIAL | PARTIAL | LANG LOC TIME SIM2 | Ø |
@@ -396,8 +396,29 @@ Reconciliation: no new ID for M4895/5013/5041 (MA-03-0302–0307, MA-02-0150–0
 | MA-27-0283 | 5062 | Budoucí Regions/Events/Names pages jen po vzniku funkcí | UNDECIDED | UNDECIDED | M | Ø |
 | MA-27-0284 | 5068 | Samostatná Run Admin Rankings & Analytics category | IMPLEMENTED | PARTIAL | NAV2 N | Ø |
 | MA-27-0285 | 5070 | Budoucí Rankings explanation a diagnostics submenu | PARTIAL | PARTIAL | NAV2; §18 | Ø |
-| MA-27-0286 | 5071 | Pracovní Ratings/Elo/alternative model version/scope | NOT YET AUDITED | NOT YET AUDITED | §18 | Ø |
-| MA-27-0287 | 5072 | Pracovní Odds a bookmaker-specific models | NOT YET AUDITED | NOT YET AUDITED | §22, mimo PA | Ø |
+| MA-27-0286 | 5071 | Pracovní Ratings/Elo/alternative model version/scope | NOT IMPLEMENTED | NOT IMPLEMENTED | R27FUT + §18 | Ø |
+| MA-27-0287 | 5072 | Pracovní Odds a bookmaker-specific models | NOT IMPLEMENTED | NOT IMPLEMENTED | R27FUT + §22, mimo PA | Ø |
 | MA-27-0288 | 5073 | Pracovní Statistics/Reports filters/compare | PARTIAL | PARTIAL | §21 | Ø |
 
-**Součet třetího výřezu:** +64 ID, 56 účinných, 53 B / 53 C posouzených. Celkem §27: 288 ID (272 účinných), 233 B / 233 C posouzených. Pokryty všechny 1–25 pododdíly prvním sémantickým průchodem, stále ne úplná atomizace a U. Další MA-27-0289.
+**Součet třetího výřezu:** +64 ID, 56 účinných, 53 B / 53 C posouzených. Celkem §27: 288 ID (272 účinných), 272 B / 272 C posouzených (R27). Pokryty všechny 1–25 pododdíly prvním sémantickým průchodem, stále ne úplná atomizace a U. Další MA-27-0289.
+
+## R27 · Posledních 39 evidovaných U
+
+**R27UX.** Stock [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/navigation/adminNavigation.ts) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/navigation/adminNavigation.ts) actual History & Branches podpoložky Branches & revisions, Bootstrap/Lineage, Season Chain, Activity, Events. P for separate events/activity, chybí plné AI Decision History a oddělený global Audit Log (§25 R25NOTE/notification, §17). Catalog [B/C CAT] má category labels z world.country_count, World/Countries, kind výlučně world; P pro skutečnou identity/content badges, N pro celý Player/Hybrid schema §4, nepředstírat hotové typy. PL a [PlayerCareerPage B/C] poskytují jednotlivé stránky, čtecí header/name/country a timeline, nikoliv kompletně Overview/Attributes/Career s age/status/explicit Edit a Player Test Lab přenosem; §10 konkrétní jmenovci; §11/21 mezery. P pro rozdělení existujících částí, ne ordinary native player editing. CSS tmavý desktop, hierarchie, oddělené preview akce v G1/AP, actual shell nav rozdílná; 0225 P pro concrete structural signals, vizualitu nelze spolehlivě prohlásit bez UX testu. Nízká priorita subjective polish.
+
+**R27WORLD.** [RunWorldCountryHistoryPanel B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/pages/RunWorldCountryHistoryPanel.tsx#L47-L87) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/RunWorldCountryHistoryPanel.tsx#L47-L87) reálný graf pouze explicitních bodů, tabulka a klik pro rok; L87 read-only. Ne kompletní interval/editor. Global [WorldLibraryPage B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/pages/WorldLibraryPage.tsx#L1355-L1410) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/WorldLibraryPage.tsx#L1355-L1410) podpůrný editable single-package Country form actual populationChanges baseline→new payload, jednotlivé roky/add/remove a explicitní confirmation, conflict fingerprint, žádný generation impact report v tomto editoru. Country attributes se editují v detailu, nikoli plná Country×six ratings matrix a cross-country bulk by period. P 0076/78/81–83, N 0080 dotčené prepared profiles v editoru, nikoli ztráta dat. §5 R05DATA skutečná nekompletní official package, §9 source/frozen cohort guards. Historical Run World [L105–119](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/RunWorldPage.tsx#L105-L119) explicit unavailable roster pro historical revision, current roster nesubstituuje, §10 R10 missing distinct immutable origin/Sporting Representation; N pro separated counts 0072, bez privacy incidentu.
+
+**R27STOP.** SIM/NT/TASK actual review native entry/result/season, initial target and explicit consent, pause/stop, global single lease, not umum independent decisions stop-rules editor or OR of rules, no master intervention toggle; 0150–52 N. Native approval with why/stale review and explicit manual pause is partial UI for decisions 0153, not Nechat AI + apply-and-remain-vs-continue on any actual decision. §17 R17SCOPE/AI/RCN, §22: reconstructed match/isolated Lab does not implement historical decision-counterfactual per-option estimator, deterministic 100% or subjective scores must not be relabeled probability. N for full real async estimate/uncertainty/stop/refinement/stale hide/no RNG write contract, P for explicit unavailable/no fabricated probability (0156). Existing task/entry decision evidence contains real outcome, origin/version, not original estimate and convergence/uncertainty history; 0165 N, 0166 P because stored source and no recomputation path but missing historical field. No claim measured interference; actual estimator absent. §25 no personal Admin notes, N 0167. [FollowAlertsPanel B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/components/FollowAlertsPanel.tsx#L32-L110) · [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/FollowAlertsPanel.tsx#L32-L110) explicitly player or country with toggle+scoped alerts, no group-event/stop-rule linkage; N 0192/196. FullSimulationTasksNative current target review and explicit confirmation (L46–51) real, no named Run persistent reusable preset target+stop, N 0199, P for separate review-before-start relevant 0200. M5187–99 and 5214/18 genuinely PA (not forecast/large-market permission); choose concrete supported decisions first, clarify smallest coherent target before any costly probabilistic estimate. No new action selection/calibration decision.
+
+**R27MATCH.** [SavedTourMatchDetailPage B/C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/SavedTourMatchDetailPage.tsx#L176-L180) source exact, profile current link allowed only when same Saved HEAD; L252–254 explicit no pre-match states/termination reason. Good honest unavailable/no substitution, P 0207, not actual compare-with-explicit-context selector. §25 R25NOTE as before, N for personal notes/CRUD (0208), P for no actual AI input plus absent explicit opt-in diagnostic/export boundary (0209). [RunsPage B/C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/RunsPage.tsx#L20-L51) actual browser-local named view of list filters, safe stale conflict/invalid storage handling; savedEditionShortcuts explicitly browser-local NOT canonical Saved Views/Run data. CR actual data period parser T27-1 hard-coded W61 and not named saved fixed/rolling context. P 0216, do not claim no views; no actual general scope. §23 full Viewer remains deferred.
+**R27FUT.** NAV2 actual ranking and race snapshot routes, no versioned Elo/alternative Rating Analytics authority in production B/C nor Odds/bookmaker models; §18 and §22 cover same target. N 0286/87 future not PA; no external odds research, no simulated betting requirement. 
+
+### Reconciliation of 34 physical locators
+
+No new IDs: these are headings/intros, scope limits or already covered exact cross-chapter rules. The following mapping prevents recounting them; retain existing statuses and review those still U in their own chapter.
+
+- M4895/5013 → MA-03-0302/0307/0324–26, MA-27-0001/0002; M4939→MA-27-0249–51/MA-03-0316–26; M4945→MA-23-0001/2/0017/18; M4947→§25 Notification Center R25NOTE+FOLLOW; M4949→MA-03-0324–30, MA-27-0250/0251; M4951→§2/3/7 above Viewer Branch, MA-27-0252–56. 
+- M4961/4963 → §3.9 Run/Branch list vs selector, MA-03-0338 onward, MA-02-0171, MA-27-0252–59. M4999→MA-23-0059–62; M5001→MA-23-0064–69; M5007/5009→MA-02-0160/0172–91, §3 R03NAV; M5015→MA-27-0275–78; M5023/25/26/28→MA-23-0067–69, §2/3 context (intro+bullets same two logos), not new scope. M5032/34/35→MA-27-0262/0277, MA-03-0324–30, §2 context. M5041→MA-27-0001/0015; M5043→MA-27-0016 CLOCK; M5045→MA-27-0017–20/0191, §25 and §22; M5047→open layout/metric direction, 0021/0257. M5064→MA-05-0072–77, MA-27-0007/0281 (layout open, forecast not actual cohort); M5075→MA-27-0271/72/0284–88. 
+- M5085/5093 introductions→MA-27-0007–14/0015–20. M5102 explicit release scope, D01–09/§31 and §27 prior scope. M5136 v75 updated duplicated population editor M5135→0076–80, §5. M5140 updated World summary/constraints→§27.21 + §9/5; no extra requirements. M5150→§9.7 (Keep/bulk/selection/Undo) and G1/2; M5174 release scope/capability limitations → MA-27-0023, 0084 onward and §31 acceptance; not extra sport rule. 
+
+All 272 recorded E assessed B/C, physical rows reconciled, still semantic denominator not claimed closed (scope & cross-chapter overlaps). Important PA priorities: native ordinary Admin has one clear exact contextual authority for population/roster/match/records and common partial-state display; prioritize that over full Viewer polish or millions of prediction trials. No new tests/V.

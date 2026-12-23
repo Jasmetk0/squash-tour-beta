@@ -1,0 +1,91 @@
+"""Keep the reader of a Saved revision between two Admin pages.
+
+Every page of a Saved ranking, player, tournament or match opened the whole
+revision again, together with a new proof of all past Entry decisions and
+Finals. The time of one click therefore grew with the career. This opt-in
+module serves such a page
+
+* from the open career itself when the page belongs to its clean Saved HEAD,
+* otherwise from one kept reader of the older revision.
+
+An older revision is authenticated and strictly decoded as before, except for
+``verify_live_sources``: whether past Draws and Finals still follow from their
+archived receipts is proven when the career is opened, by Restore, Fork and the
+audit, not again for a page that only shows them. Such a reader never leaves
+this module, so nothing can be restored, forked or simulated from it.
+
+A kept reader is bound to the file, the Branch HEAD and both SQLite change
+counters. Any write, also one by this process, discards it. At most one is
+kept, and the Admin drops it before a command.
+"""
+
+import os
+from contextlib import contextmanager
+
+from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+FLAG = "SQUASH_GEN2_SAVED_READER"
+
+
+def enabled():
+    return os.environ.get(FLAG) == "1"
+
+
+def _position(runtime):
+    store = runtime.store
+    store.assert_same_file()
+    return (store.db.total_changes, store.db.execute("PRAGMA data_version").fetchone()[0],
+            tuple(store.branch_head(runtime.run_id, runtime.pointer_id)))
+
+
+def _is_live(runtime, owner, saved):
+    """The open career still is exactly this Saved revision, with nothing unsaved."""
+    return (saved == (runtime.head_id, runtime.head_root) and owner == (runtime.branch_id, runtime.pointer_id)
+            and not runtime.pending and not runtime.sink.pending and runtime.signed is runtime.state
+            and runtime.saved is runtime.cp)
+
+
+def drop(runtime):
+    """Free the kept reader. It is only a cache, so this is always safe."""
+    kept, runtime.kept_reader = runtime.kept_reader, None
+    if kept is not None:
+        _close(kept[1])
+
+
+def _close(probe):
+    probe.close()
+    probe.cp_hash = probe.receipt_ids = None  # free the history now, without a cyclic collection
+
+
+def _open(runtime, sporting, pointer, saved):
+    probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
+    probe.borrows_heap = probe.display_only = True
+    try:
+        probe._load_head(semantic=True, head=saved)
+    except BaseException:
+        _close(probe)
+        raise
+    return probe
+
+
+@contextmanager
+def saved_reader(runtime, sporting, pointer, saved):
+    """A read-only view of one ancestor that the caller found in the authenticated lineage."""
+    if runtime.store.db.in_transaction:
+        raise G2ConflictError("Saved history cannot be read inside a transaction")
+    if _is_live(runtime, (sporting, pointer), saved):
+        runtime._check_head()
+        yield runtime
+        return
+    key = (_position(runtime), sporting, pointer, saved)
+    kept = runtime.kept_reader
+    if kept is None or kept[0] != key:
+        drop(runtime)
+        kept = runtime.kept_reader = key, _open(runtime, sporting, pointer, saved)
+    try:
+        yield kept[1]
+        if _position(runtime) != key[0]:
+            raise G2ConflictError("Saved history changed while reading an older revision")
+    except BaseException:
+        drop(runtime)
+        raise

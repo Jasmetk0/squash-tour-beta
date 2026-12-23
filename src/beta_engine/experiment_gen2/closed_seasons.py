@@ -122,6 +122,15 @@ def _project(runtime, ids, events):
     return {eid: rows[eid] for eid in ids}
 
 
+def closed_edition(runtime, edition_id):
+    """Strict evidence of one closed Edition of any opened Saved revision."""
+    segment = runtime._segment_element("tour.editions", "ed:" + edition_id)
+    for digest in segment["elements"] if segment is not None else ():
+        if json.loads(_read(runtime, digest))["edition"]["edition_id"] == edition_id:
+            return json.loads(_project(runtime, {edition_id: digest}, _directory(runtime, "cp.events"))[edition_id][0])
+    raise G2IntegrityError("Confirmed Edition has no authenticated result")
+
+
 class ClosedSeasons(EditionInspection):
     """The Admin cache of one runtime, holding only the Editions asked for so far."""
 

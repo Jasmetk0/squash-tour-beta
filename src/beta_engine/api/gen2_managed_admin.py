@@ -46,7 +46,7 @@ from beta_engine.api.gen2_manual_admin import manual_branch_verified, manual_dir
 from beta_engine.application.calendar_tour_service import CalendarTourCommit
 from beta_engine.domain.run_containers import RUN_DISPLAY_NAME_MAX_LENGTH
 from beta_engine.domain.run_packages import canonical_hash
-from beta_engine.experiment_gen2 import closed_seasons
+from beta_engine.experiment_gen2 import closed_seasons, saved_reader
 from beta_engine.experiment_gen2 import managed_profiles as profiles
 from beta_engine.experiment_gen2.ledger import G2ConflictError
 from beta_engine.experiment_gen2.managed_registry import (
@@ -523,6 +523,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                                 pass
                         return await JSONResponse({"detail": "Refresh the current Saved/Draft position"}, status_code=409)(
                             scope, receive, send)
+                    if method == "POST":
+                        saved_reader.drop(child.state.gen2)  # its memory belongs to the command now
             except ManagedNotFoundError:
                 return await Response(status_code=404)(scope, receive, send)
             except _ReviewedFaxDraftPending:

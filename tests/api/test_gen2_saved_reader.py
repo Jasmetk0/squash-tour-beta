@@ -1,0 +1,189 @@
+"""The kept reader of Saved history: same pages, no second proof, never an old answer."""
+
+import sqlite3
+from contextlib import closing
+from types import SimpleNamespace
+
+import pytest
+
+from beta_engine.api import gen2_managed_history as history
+from beta_engine.experiment_gen2 import native_qmain, saved_reader
+from beta_engine.experiment_gen2.internal import configure_internal_runtime
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+from tests.api.test_gen2_native_qmain_season_campaign import (
+    GROUPS,
+    _advance_to,
+    _approve_pair,
+    _campaign_root,
+    _play_and_confirm_pair,
+)
+
+
+def _pages(runtime, revision, edition):
+    sport = lambda kind, **options: history.saved_sport_history(runtime, revision, kind=kind, **options)
+    matches = sport("matches", edition_id=edition)
+    ids = [row["match_id"] for row in matches["rows"]]
+    player = sport("players")["rows"][0]["player_id"]
+    return [
+        history.saved_ranking(runtime, revision), history.saved_ranking(runtime, revision, ordinal=1),
+        *(sport(kind) for kind in ("editions", "entry-editions", "seasons", "players", "publications")),
+        sport("player-rankings", player_id=player), sport("results", edition_id=edition), matches,
+        history.saved_match_details(runtime, revision, match_ids=ids[:3], rally_offset=0),
+        history.saved_match_details(runtime, revision, match_ids=ids[-1:], rally_offset=5),
+    ]
+
+
+@pytest.mark.smoke
+def test_kept_reader_serves_equal_pages_and_never_outlives_a_write(tmp_path, monkeypatch):
+    career = _campaign_root(tmp_path)
+    first_group, second_group = GROUPS
+    with career.serve() as tour:
+        fields = _approve_pair(tour, 0, _advance_to(tour, 0, 2))
+        _advance_to(tour, 0, 4)
+        _play_and_confirm_pair(tour, fields)
+        old = _advance_to(tour, 0, 5)["saved_head_revision_id"]
+        fields = _approve_pair(tour, 1, _advance_to(tour, 1, 3))
+        _advance_to(tour, 1, 5)
+        _play_and_confirm_pair(tour, fields)
+        _advance_to(tour, 1, 6)
+
+    configure_internal_runtime()
+    from beta_engine.experiment_gen2 import runtime_l2
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    monkeypatch.setattr(runtime_l2, "INCR", True)  # read on import, which another test may have done
+    monkeypatch.setattr(runtime_l2, "SHARE", True)
+
+    proofs, verify = [], native_qmain.verify_live_sources
+    monkeypatch.setattr(native_qmain, "verify_live_sources",
+                        lambda runtime, *rest: proofs.append(runtime.head_id) or verify(runtime, *rest))
+    with (closing(L5Store(career.database, run_id=career.run)) as store,
+          closing(L5Runtime(store, career.run, career.source)) as runtime):
+        runtime._load_head(semantic=True)
+        head = runtime.head_id
+        assert proofs == [head]
+        monkeypatch.delenv(saved_reader.FLAG, raising=False)
+        expected = {head: _pages(runtime, head, second_group[0]), old: _pages(runtime, old, first_group[1])}
+        assert len(proofs) > 20 and runtime.kept_reader is None
+
+        monkeypatch.setenv(saved_reader.FLAG, "1")
+        proofs.clear()
+        assert _pages(runtime, head, second_group[0]) == expected[head]
+        assert runtime.kept_reader is None  # the open career itself answered
+        assert _pages(runtime, old, first_group[1]) == expected[old]
+        reader = runtime.kept_reader[1]
+        assert reader.display_only and reader.head_id == old and not proofs
+        history.saved_ranking(runtime, old)
+        assert runtime.kept_reader[1] is reader
+        with pytest.raises(ValueError):  # a later Edition does not exist there
+            history.saved_sport_history(runtime, old, kind="results", edition_id=second_group[0])
+        assert runtime.kept_reader is None
+
+        # A write of another connection, also one that keeps the HEAD, ends the reader.
+        history.saved_ranking(runtime, old)
+        reader = runtime.kept_reader[1]
+        with closing(sqlite3.connect(career.database)) as other, other:
+            other.execute("CREATE TABLE unrelated (id INTEGER)")
+        assert history.saved_ranking(runtime, old) == expected[old][0]
+        assert runtime.kept_reader[1] is not reader
+        # Damage is found on the next opening as before.
+        saved_reader.drop(runtime)
+        root = next(row[1] for row in store.authenticated_lineage(career.run, career.source,
+                    expected_head=(runtime.head_id, runtime.head_root)) if row[0] == old)
+        summary = store.read_header(career.run, old, root)["summary"]
+        with store.db:
+            store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (b"damaged", summary))
+        with pytest.raises(G2IntegrityError):
+            history.saved_ranking(runtime, old)
+        assert runtime.kept_reader is None
+
+
+def _fake(monkeypatch, path):
+    db = sqlite3.connect(path)
+    db.execute("CREATE TABLE IF NOT EXISTS probe (id INTEGER)")
+    db.commit()
+    state, checkpoint = object(), object()
+    head = ["head", "root"]
+    runtime = SimpleNamespace(
+        store=SimpleNamespace(db=db, assert_same_file=lambda: None, branch_head=lambda *_: tuple(head)),
+        run_id="run", branch_id="sport", pointer_id="branch", head_id="head", head_root="root",
+        pending=[], sink=SimpleNamespace(pending={}), state=state, signed=state, cp=checkpoint, saved=checkpoint,
+        kept_reader=None, _check_head=lambda: None)
+    opened, closed = [], []
+
+    def open_reader(*key):
+        opened.append(key[1:])
+        return SimpleNamespace(close=lambda: closed.append(key[1:]))
+
+    monkeypatch.setattr(saved_reader, "_open", open_reader)
+    return runtime, db, head, opened, closed
+
+
+@pytest.mark.pr_critical
+def test_only_a_clean_saved_head_of_the_same_branch_answers_directly(tmp_path, monkeypatch):
+    runtime, db, _, opened, closed = _fake(monkeypatch, tmp_path / "probe.db")
+    with closing(db):
+        live = ("sport", "branch", ("head", "root"))
+        with saved_reader.saved_reader(runtime, *live) as reader:
+            assert reader is runtime and not opened
+        dirty = {"pending": [1], "state": object(), "cp": object(), "sink": SimpleNamespace(pending={"d": "t"})}
+        for name, value in dirty.items():
+            clean = getattr(runtime, name)
+            setattr(runtime, name, value)
+            with saved_reader.saved_reader(runtime, *live) as reader:
+                assert reader is not runtime
+            saved_reader.drop(runtime)
+            setattr(runtime, name, clean)
+        for other in (("parent", "branch", ("head", "root")), ("sport", "fork", ("head", "root")),
+                      ("sport", "branch", ("older", "root")), ("sport", "branch", ("head", "other"))):
+            with saved_reader.saved_reader(runtime, *other) as reader:
+                assert reader is not runtime
+        assert len(opened) == 8 and len(closed) == 7  # only the last one is still kept
+
+
+@pytest.mark.pr_critical
+def test_any_write_error_or_drop_ends_the_kept_reader(tmp_path, monkeypatch):
+    path = tmp_path / "probe.db"
+    runtime, db, head, opened, closed = _fake(monkeypatch, path)
+
+    def read():
+        with saved_reader.saved_reader(runtime, "sport", "branch", ("older", "root")) as reader:
+            return reader
+
+    with closing(db), closing(sqlite3.connect(path)) as other:
+        first = read()
+        assert read() is first and len(opened) == 1
+        with other:
+            other.execute("INSERT INTO probe VALUES (1)")
+        second = read()
+        with db:
+            db.execute("INSERT INTO probe VALUES (2)")
+        third = read()
+        head[0] = "later"
+        assert len({id(r) for r in (first, second, third, read())}) == 4 and len(closed) == 3
+        saved_reader.drop(runtime)
+        saved_reader.drop(runtime)
+        assert runtime.kept_reader is None and len(closed) == 4
+
+        with pytest.raises(KeyError), saved_reader.saved_reader(runtime, "sport", "branch", ("older", "root")):
+            raise KeyError("page")
+        assert runtime.kept_reader is None
+        # A commit during the read refuses the page.
+        with (pytest.raises(G2ConflictError, match="changed"),
+              saved_reader.saved_reader(runtime, "sport", "branch", ("older", "root"))):
+            with other:
+                other.execute("INSERT INTO probe VALUES (3)")
+        assert runtime.kept_reader is None and len(opened) == len(closed) == 6
+        db.execute("INSERT INTO probe VALUES (4)")
+        with (pytest.raises(G2ConflictError, match="transaction"),
+              saved_reader.saved_reader(runtime, "sport", "branch", ("older", "root"))):
+            pass
+
+
+@pytest.mark.pr_critical
+def test_switch_is_off_by_default(monkeypatch):
+    for value, expected in ((None, False), ("0", False), ("verify", False), ("1", True)):
+        monkeypatch.delenv(saved_reader.FLAG, raising=False)
+        if value is not None:
+            monkeypatch.setenv(saved_reader.FLAG, value)
+        assert saved_reader.enabled() is expected

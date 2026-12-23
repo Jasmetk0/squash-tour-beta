@@ -20,7 +20,7 @@ from beta_engine.domain.tournaments.calendar_tour import (
     CalendarEditionAuthority,
     CalendarTourTransition,
 )
-from beta_engine.experiment_gen2 import history_lookup
+from beta_engine.experiment_gen2 import closed_seasons, history_lookup, saved_reader
 from beta_engine.experiment_gen2.edition_inspection import _directory, _project_tail
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
@@ -80,9 +80,10 @@ def _revision(runtime, target_id, project):
             raise G2ConflictError("Target is outside this authenticated lineage")
         revision, root, header = selected
         sporting = header.get("sporting_branch_id", header["branch_id"])
-        with historical_reader(
-            runtime, sporting, header["branch_id"], (revision, root), semantic=True,
-        ) as probe:
+        reader = (saved_reader.saved_reader(runtime, sporting, header["branch_id"], (revision, root))
+                  if saved_reader.enabled() else historical_reader(
+                      runtime, sporting, header["branch_id"], (revision, root), semantic=True))
+        with reader as probe:
             return {
                 "run_id": runtime.run_id, "branch_id": runtime.pointer_id, "revision_id": revision, "root": root,
                 **project(probe),
@@ -181,6 +182,8 @@ def _played(probe, edition_id):
     for event in (*probe.cp.tournaments, *completed_tournaments(probe.cp.events, edition_ids=(edition_id,))):
         if event.tournament_id == edition_id:
             return project_edition(authority, event, probe.cp.events)[0]
+    if saved_reader.enabled():
+        return closed_seasons.closed_edition(probe, edition_id)
     # The existing closed evidence reader accepts an exact subset of
     # authorities. It still validates all selected event/slot input.
     for digest in _directory(probe, "tour.editions"):

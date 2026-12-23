@@ -375,6 +375,8 @@ class L5Runtime(L2Runtime):
     _week_text = None
     _entry_evidence = None  # see entry_evidence.py
     _field_sets = None  # see compact_history.py and shared_field_sets.py
+    display_only = False  # a reader of saved_reader.py, never a source of any command
+    kept_reader = None  # (key, reader) of saved_reader.py
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
@@ -2345,6 +2347,10 @@ class L5Runtime(L2Runtime):
         return 0
 
     def close(self):
+        if self.kept_reader is not None:
+            from beta_engine.experiment_gen2 import saved_reader
+
+            saved_reader.drop(self)
         super().close()
         self._digests = {}
         self._ranking_results = {}

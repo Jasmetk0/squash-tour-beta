@@ -556,9 +556,10 @@ def validate_origin(rt, *, expected_head):
         raise G2IntegrityError("Native creation source mismatch")
     if rt.header["kind"] == NATIVE_CREATION:
         _check_opening(rt, root, origin)
-    native_qmain.verify_live_sources(
-        rt, edition if isinstance(edition, native_qmain.QMAIN_PACKAGES) else None, chain,
-    )
+    if not rt.display_only:
+        native_qmain.verify_live_sources(
+            rt, edition if isinstance(edition, native_qmain.QMAIN_PACKAGES) else None, chain,
+        )
     return edition
 
 

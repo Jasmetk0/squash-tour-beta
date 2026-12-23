@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1656 C1575 (aktualizace §4 a §6 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B1617 C1542 (aktualizace §4 a §6 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -17,7 +17,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 |---|---|---:|---:|---:|---:|---|
 | [§4](chapter_04.md) | partial/alias | 368 | 1 | 1 | 13 (vysvětleno) | MA-04-0369 |
 | [§6](chapter_06.md) | partial/alias | 266 | 0 | 0 | 0* | MA-06-0267 |
-| [§13](chapter_13.md) | partial/alias | 251 | 110 | 91 | 16 | MA-13-0252 |
+| [§13](chapter_13.md) | partial/alias | 251 | 71 | 58 | 14* | MA-13-0252 |
 | [§15](chapter_15.md) | partial/alias | 336 | 77 | 57 | 17 | MA-15-0337 |
 | [§16](chapter_16.md) | partial/alias | 130 | 11 | 11 | 2 | MA-16-0131 |
 | [§17](chapter_17.md) | partial/alias | 315 | 63 | 63 | 13 | MA-17-0316 |
@@ -381,3 +381,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§6 residual R6A–E:** 239/239 assessed, U 18/18; 6 M rows crosslinked as aliases (0* means no mechanically unaddressed line after alias mapping). No new IDs, no new tests. Remaining §6 U in exact table, then §13.
 
 **§6 R6F–H:** 257/257 E posouzených B/C, U0/0, V21/21; priorita nyní §13 U110/91. Neuzavřený sémantický denominator nad rámec recorded MA a cross-chapter aliases.
+
+**§13 R13I/L:** 169/182 assessed, U 71/58; §13.1 2 unaddressed M lines reconciled as aliases, scope M2196. T13-3 focus generic same-Series overlap and duplicate plan, no new IDs. Next §13.3.

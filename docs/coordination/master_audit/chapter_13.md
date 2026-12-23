@@ -46,63 +46,63 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0001 | 2200 | Trvalá Series identita společné historie mezi sezonami | PARTIAL | PARTIAL | I PL | Ø |
 | MA-13-0002 | 2202 | Změna názvu nemění stejný historický turnaj | PARTIAL | PARTIAL | I T04-2 | Ø |
 | MA-13-0003 | 2204 | Změna kategorie nemění Series | PARTIAL | PARTIAL | I PL | Ø |
-| MA-13-0004 | 2206 | Změny města či země nemění Series | NOT YET AUDITED | NOT YET AUDITED | I | Ø |
+| MA-13-0004 | 2206 | Změny města či země nemění Series | PARTIAL | PARTIAL | R13I reference vs authority | Ø |
 | MA-13-0005 | 2206 | Změna weeku/formátu nemění Series | PARTIAL | PARTIAL | I | Ø |
 | MA-13-0006 | 2206 | Stejná historie podle series_id a ne shody jména | PARTIAL | PARTIAL | I T04-2 | Ø |
-| MA-13-0007 | 2208 | Series bez vlastní přímé Tour vazby | NOT YET AUDITED | NOT YET AUDITED | I | Ø |
+| MA-13-0007 | 2208 | Series bez vlastní přímé Tour vazby | PARTIAL | PARTIAL | R13I reference vs authority | Ø |
 | MA-13-0008 | 2208 | Edition používá sezonní kategorii a její hierarchii | PARTIAL | PARTIAL | I PL | Ø |
-| MA-13-0009 | 2208 | Staré edice zachovají tehdy platnou hierarchii | NOT YET AUDITED | NOT YET AUDITED | I | Ø |
-| MA-13-0010 | 2210 | Plánovaný výskyt má stabilní edition_plan_id | NOT YET AUDITED | PARTIAL | F2 PL | Ø |
+| MA-13-0009 | 2208 | Staré edice zachovají tehdy platnou hierarchii | PARTIAL | PARTIAL | R13I reference vs authority | Ø |
+| MA-13-0010 | 2210 | Plánovaný výskyt má stabilní edition_plan_id | NOT IMPLEMENTED | PARTIAL | R13I plan identity absent | Ø |
 | MA-13-0011 | 2210 | Inherited Plan virtuální bez uloženého ID | PARTIAL | PARTIAL | PL §4/R4S-3 | Ø |
 | MA-13-0012 | 2210 | Inherited Plan složený klíč series+season+occurrence | PARTIAL | PARTIAL | PL §4/R4S-3 | Ø |
 | MA-13-0013 | 2210 | Plán lze před materializací editovat | PARTIAL | PARTIAL | PL | Ø |
 | MA-13-0014 | 2210 | Plán lze před materializací přesunout | PARTIAL | PARTIAL | PL | Ø |
-| MA-13-0015 | 2210 | Plán lze před materializací zrušit | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0016 | 2212 | Edition vlastní odlišné ID od plan ID | NOT YET AUDITED | PARTIAL | F2 PL | Ø |
-| MA-13-0017 | 2212 | Edition zachová odkaz na plan jako provenance | NOT YET AUDITED | PARTIAL | F2 PL | Ø |
-| MA-13-0018 | 2214 | Z jednoho plánu nejvýše jedna Edition | NOT YET AUDITED | NOT YET AUDITED | I | Ø |
-| MA-13-0019 | 2214 | Více edic téže Series mají své vlastní identity | NOT YET AUDITED | PARTIAL | I PL | Ø |
-| MA-13-0020 | 2214 | Postponement nezaloží další uskutečnění | NOT YET AUDITED | NOT YET AUDITED | mimo PA 2302 | Ø |
+| MA-13-0015 | 2210 | Plán lze před materializací zrušit | PARTIAL | PARTIAL | R13I editable planning | Ø |
+| MA-13-0016 | 2212 | Edition vlastní odlišné ID od plan ID | NOT IMPLEMENTED | PARTIAL | R13I plan identity absent | Ø |
+| MA-13-0017 | 2212 | Edition zachová odkaz na plan jako provenance | NOT IMPLEMENTED | PARTIAL | R13I plan identity absent | Ø |
+| MA-13-0018 | 2214 | Z jednoho plánu nejvýše jedna Edition | NOT IMPLEMENTED | INCORRECT | R13I T13-3 plan uniqueness | Ø |
+| MA-13-0019 | 2214 | Více edic téže Series mají své vlastní identity | PARTIAL | PARTIAL | R13I reference vs authority | Ø |
+| MA-13-0020 | 2214 | Postponement nezaloží další uskutečnění | NOT IMPLEMENTED | NOT IMPLEMENTED | R13L v72 later lifecycle | Ø |
 | MA-13-0021 | 2218 | Jedinečné edition_id | PARTIAL | PARTIAL | I | Ø |
-| MA-13-0022 | 2220 | Odkaz na series_id | NOT YET AUDITED | PARTIAL | F2 PL | Ø |
+| MA-13-0022 | 2220 | Odkaz na series_id | PARTIAL | PARTIAL | R13I reference vs authority | Ø |
 | MA-13-0023 | 2221 | Přiřazená sezona season_id | PARTIAL | PARTIAL | I | Ø |
 | MA-13-0024 | 2222 | Qualification Weeks a Main Draw Weeks | PARTIAL | PARTIAL | QX | Ø |
-| MA-13-0025 | 2223 | Provisional číslo před startem | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-13-0026 | 2223 | Oficiální číslo uzamčené první rally | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
+| MA-13-0025 | 2223 | Provisional číslo před startem | NOT IMPLEMENTED | NOT IMPLEMENTED | R13I numbering missing | Ø |
+| MA-13-0026 | 2223 | Oficiální číslo uzamčené první rally | NOT IMPLEMENTED | NOT IMPLEMENTED | R13I numbering missing | Ø |
 | MA-13-0027 | 2224 | Ranked/Unranked explicitně | IMPLEMENTED | IMPLEMENTED | I | Ø |
 | MA-13-0028 | 2224 | Původ defaultu/override ranked status | PARTIAL | PARTIAL | LC | Ø |
 | MA-13-0029 | 2224 | Provenance efektivní bodové tabulky Kategorie×sezona | PARTIAL | PARTIAL | PL QX | Ø |
 | MA-13-0030 | 2225 | Prize-money konfigurace úplná, částečná nebo chybějící | PARTIAL | PARTIAL | I | Ø |
 | MA-13-0031 | 2226 | Sezonní parametry Edition neovlivní jiné ročníky | PARTIAL | PARTIAL | PL | Ø |
 | MA-13-0032 | 2228 | Sezonu a rok získat z umístění v kalendáři | PARTIAL | PARTIAL | §6 | Ø |
-| MA-13-0033 | 2230 | Automaticky generovat pořadí skutečně uskutečněných edic | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-13-0034 | 2230 | Před startem ukázat jen provisional number | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-13-0035 | 2230 | Nezamykat číslo plánem ani announcement | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-13-0036 | 2232 | Aktivní termíny stejné Series ve stejné sezoně bez překryvu | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0037 | 2232 | Zrušení/W/O/DQ bez startu číslo nespotřebují | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-13-0038 | 2232 | První rally číslo uzamkne i při RET/DQ po startu | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-13-0039 | 2232 | První rally číslo uzamkne i při Suspended/Abandoned | NOT YET AUDITED | NOT YET AUDITED | mimo PA 2302 | Ø |
-| MA-13-0040 | 2234 | Předstartovní odklad změní jen provisional pořadí | NOT YET AUDITED | NOT YET AUDITED | mimo PA 2302 | Ø |
-| MA-13-0041 | 2234 | Po startu Suspended nezmění uzamčené číslo | NOT YET AUDITED | NOT YET AUDITED | mimo PA 2302 | Ø |
-| MA-13-0042 | 2234 | Oprava čísla jen explicitní auditovaná | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-13-0043 | 2234 | Opravené číslo kladné a unikátní | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-13-0044 | 2234 | Pozdní import historie vyvolá konflikt, ne renumber | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
+| MA-13-0033 | 2230 | Automaticky generovat pořadí skutečně uskutečněných edic | NOT IMPLEMENTED | NOT IMPLEMENTED | R13I numbering missing | Ø |
+| MA-13-0034 | 2230 | Před startem ukázat jen provisional number | NOT IMPLEMENTED | NOT IMPLEMENTED | R13I numbering missing | Ø |
+| MA-13-0035 | 2230 | Nezamykat číslo plánem ani announcement | NOT IMPLEMENTED | NOT IMPLEMENTED | R13I numbering missing | Ø |
+| MA-13-0036 | 2232 | Aktivní termíny stejné Series ve stejné sezoně bez překryvu | INCORRECT | INCORRECT | R13I T13-3 overlap | Ø |
+| MA-13-0037 | 2232 | Zrušení/W/O/DQ bez startu číslo nespotřebují | NOT IMPLEMENTED | NOT IMPLEMENTED | R13I numbering missing | Ø |
+| MA-13-0038 | 2232 | První rally číslo uzamkne i při RET/DQ po startu | NOT IMPLEMENTED | NOT IMPLEMENTED | R13I numbering missing | Ø |
+| MA-13-0039 | 2232 | První rally číslo uzamkne i při Suspended/Abandoned | NOT IMPLEMENTED | NOT IMPLEMENTED | R13L v72 later lifecycle | Ø |
+| MA-13-0040 | 2234 | Předstartovní odklad změní jen provisional pořadí | NOT IMPLEMENTED | NOT IMPLEMENTED | R13L v72 later lifecycle | Ø |
+| MA-13-0041 | 2234 | Po startu Suspended nezmění uzamčené číslo | NOT IMPLEMENTED | NOT IMPLEMENTED | R13L v72 later lifecycle | Ø |
+| MA-13-0042 | 2234 | Oprava čísla jen explicitní auditovaná | NOT IMPLEMENTED | NOT IMPLEMENTED | R13I numbering missing | Ø |
+| MA-13-0043 | 2234 | Opravené číslo kladné a unikátní | NOT IMPLEMENTED | NOT IMPLEMENTED | R13I numbering missing | Ø |
+| MA-13-0044 | 2234 | Pozdní import historie vyvolá konflikt, ne renumber | NOT IMPLEMENTED | NOT IMPLEMENTED | R13I numbering missing | Ø |
 | MA-13-0045 | 2236 | Edition uchovává a ukáže dobový název | PARTIAL | PARTIAL | I PL | Ø |
-| MA-13-0046 | 2236 | Series může užívat současné jméno, ne přejmenovat historii | NOT YET AUDITED | NOT YET AUDITED | I T04-2 | Ø |
-| MA-13-0047 | 2238 | Globální vyhledávání podle současných a historických názvů | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-13-0048 | 2238 | Vyhledávání otevře tutéž Series historii | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-13-0049 | 2242 | Series může vynechat sezonu a vrátit se | NOT YET AUDITED | PARTIAL | PL | Ø |
-| MA-13-0050 | 2244 | Předstartovní mimořádné zrušení | NOT YET AUDITED | NOT YET AUDITED | mimo PA 2302 | Ø |
-| MA-13-0051 | 2246 | Zrušení historicky s důvodem | NOT YET AUDITED | NOT YET AUDITED | mimo PA 2302 | Ø |
-| MA-13-0052 | 2248 | Vynechaná sezona či zrušená edice bez zápasu nezvýší číslo | NOT YET AUDITED | NOT YET AUDITED | F2 | Ø |
-| MA-13-0053 | 2250 | Zahájená edice započtená i při nedokončení | NOT YET AUDITED | NOT YET AUDITED | F2 mimo PA 2302 | Ø |
-| MA-13-0054 | 2252–2261 | Matice před startem Postponed/Cancelled, po startu Suspended/Abandoned | NOT YET AUDITED | NOT YET AUDITED | mimo PA 2302 | Ø |
+| MA-13-0046 | 2236 | Series může užívat současné jméno, ne přejmenovat historii | PARTIAL | PARTIAL | R13I reference vs authority | Ø |
+| MA-13-0047 | 2238 | Globální vyhledávání podle současných a historických názvů | NOT IMPLEMENTED | NOT IMPLEMENTED | R13I search missing | Ø |
+| MA-13-0048 | 2238 | Vyhledávání otevře tutéž Series historii | NOT IMPLEMENTED | NOT IMPLEMENTED | R13I search missing | Ø |
+| MA-13-0049 | 2242 | Series může vynechat sezonu a vrátit se | PARTIAL | PARTIAL | R13I reference vs authority | Ø |
+| MA-13-0050 | 2244 | Předstartovní mimořádné zrušení | PARTIAL | PARTIAL | R13L planned status only | Ø |
+| MA-13-0051 | 2246 | Zrušení historicky s důvodem | NOT IMPLEMENTED | NOT IMPLEMENTED | R13L v72 later lifecycle | Ø |
+| MA-13-0052 | 2248 | Vynechaná sezona či zrušená edice bez zápasu nezvýší číslo | NOT IMPLEMENTED | NOT IMPLEMENTED | R13I numbering missing | Ø |
+| MA-13-0053 | 2250 | Zahájená edice započtená i při nedokončení | NOT IMPLEMENTED | NOT IMPLEMENTED | R13L v72 later lifecycle | Ø |
+| MA-13-0054 | 2252–2261 | Matice před startem Postponed/Cancelled, po startu Suspended/Abandoned | NOT IMPLEMENTED | NOT IMPLEMENTED | R13L v72 later lifecycle | Ø |
 | MA-13-0055 | 2261 | Terminální Completed/Cancelled/Abandoned znovu neotevírat | PARTIAL | PARTIAL | LC | Ø |
-| MA-13-0056 | 2263–2265 | Cancelled bez bodů, prize money a titulu | NOT YET AUDITED | NOT YET AUDITED | mimo PA 2302 | Ø |
-| MA-13-0057 | 2265 | Cancelled uvolní závazky bez sankce, další turnaj jen normální workflow | NOT YET AUDITED | NOT YET AUDITED | mimo PA 2302 | Ø |
-| MA-13-0058 | 2269–2278 | Postponed stejné identity a audit, Preserve Field & Draw nebo Reopen Entry Process | NOT YET AUDITED | NOT YET AUDITED | mimo PA 2302 | Ø |
-| MA-13-0059 | 2282–2288 | Suspended zachová zápas, recovery, dostupnost a RET/Default při obnovení | NOT YET AUDITED | NOT YET AUDITED | mimo PA 2302 | Ø |
-| MA-13-0060 | 2292–2296 | Abandoned uchová ukončené zápasy, odemčené body, loser payout, ABN log bez vítěze | NOT YET AUDITED | NOT YET AUDITED | mimo PA 2302 | Ø |
+| MA-13-0056 | 2263–2265 | Cancelled bez bodů, prize money a titulu | NOT IMPLEMENTED | NOT IMPLEMENTED | R13L v72 later lifecycle | Ø |
+| MA-13-0057 | 2265 | Cancelled uvolní závazky bez sankce, další turnaj jen normální workflow | NOT IMPLEMENTED | NOT IMPLEMENTED | R13L v72 later lifecycle | Ø |
+| MA-13-0058 | 2269–2278 | Postponed stejné identity a audit, Preserve Field & Draw nebo Reopen Entry Process | NOT IMPLEMENTED | NOT IMPLEMENTED | R13L v72 later lifecycle | Ø |
+| MA-13-0059 | 2282–2288 | Suspended zachová zápas, recovery, dostupnost a RET/Default při obnovení | NOT IMPLEMENTED | NOT IMPLEMENTED | R13L v72 later lifecycle | Ø |
+| MA-13-0060 | 2292–2296 | Abandoned uchová ukončené zápasy, odemčené body, loser payout, ABN log bez vítěze | NOT IMPLEMENTED | NOT IMPLEMENTED | R13L v72 later lifecycle | Ø |
 | MA-13-0061 | 2298 | Krátké vnější přerušení stejný Match Day Slot, Yes Let, pozdější slot Suspended | PARTIAL | PARTIAL | §16; Suspended mimo PA | Ø |
 | MA-13-0062 | 2300 | Detailní mimořádné kompenzace přes sezonu otevřené | UNDECIDED | UNDECIDED | M | Ø |
 | MA-13-0063 | 2302 | v72 odložené mimořádné lifecycle nejsou povinnou první PA funkcí | UNDECIDED | UNDECIDED | M scope, ne chyba | Ø |
@@ -295,6 +295,32 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0250 | 2547 | AI nečte skryté plány či budoucí announcement | NOT YET AUDITED | PARTIAL | PUB | Ø |
 | MA-13-0251 | 2549 | Predikce budoucího opakování turnaje z veřejné historie pozdější směr | UNDECIDED | UNDECIDED | M scope | Ø |
 
-Dílčí vzorek 251 ID, 240 účinných (včetně stále rozhodnutých budoucích kontraktů mimo PA); audit B 125, C 144. Žádná celková shoda §13 netvrzena; další volné ID MA-13-0252. Kombinované řádky, budoucí odložené podrobnosti a překryvy §4/§6/§15 doplnit/dedup. Prioritně §14–18.
+Dílčí vzorek 251 ID, 240 účinných (včetně stále rozhodnutých budoucích kontraktů mimo PA); audit B 169, C 182; zbývá U 71/58. Žádná celková shoda §13 netvrzena; další volné ID MA-13-0252. Kombinované řádky, budoucí odložené podrobnosti a překryvy §4/§6/§15 doplnit/dedup. Prioritně §14–18.
 
 **Residual reuse §4/R4S-3:** MA-13-0011/12/0072/73/74 přehodnoceny P na obou pinech. Dry-run candidate ID/key deterministic/read-only, obsahuje ale name/category/week a ne obecný stabilní Series+season+occurrence; C má fixture-specific S2 materialization. Ne nový runtime důkaz.
+
+## Residual R13I/L · trvalé identity a budoucí mimořádný lifecycle · 23.12. 17:38 CET
+
+**R13I – Series a skutečná historie (P1).** B/C [TournamentMasterService](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/tournament_master_service.py) shodný slug/name grouping, tour_levels/countries jen odvozené množiny, ne explicitní immutable Series; T04-2 již doložil rename mění derived ID, ne Saved sportovní záznam. [B/C SeasonCalendarService](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/season_calendar_service.py#L505-L533) konstruuje EVT-year-W-template, takže v běžné file-backed cestě přesun týden/template při rebuild vyrobí jiný ID; netvrdíme, že změní dříve uložené sportovní Edition. [ATP source adapter](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/atp_reference_package_adapter.py#L61-L105) vyžaduje dated category history a přesné Category references, pouze opaque source ne sporting; known-not-held a datované návraty existují v historických podkladech. C [S2 fixture](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/fax_second_season.py#L46-L98) vytvoří separátní Series {series_id,name}, explicitní odkaz, event ID odlišné od plan ID v overrides, category/termín podle S2 delta, host/název podle předchozího. S1 vazba jen evidence map, ne obecný typed Series record. Dva sezony fixture nejsou 76×25 acceptance, všeobecná architektura R4H/R4S stále P. B [generic CalendarEvent](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/domain/tournaments/models.py#L190-L247) plan ID nemá, C [CalendarTourEdition](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/calendar_tour.py#L73-L112) typed edition_id, name, clock, points but not series_id/plan/edition_number as independent sporting fields. Generic Run Calendar projekce ověřuje event_id proti source_entity_id, ne plan uniqueness. B/C [PlanningSeasonCalendar](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/planning_season_calendar_service.py#L166-L180) kontroluje unikátní event ID, před materializací je whole planning list editovatelný (save_calendar#L253-L274), nikoli obecný audited cancellation Plan. P pro bez-startu editable removal; mimořádný post-announcement cancellation níže.
+
+### FIND-13-003 · P1 · Generic kalendář nechrání Series overlap ani jedinečnou materializaci plánu (T13-3)
+
+Na B i C **přímo ověřeno** v SeasonCalendarService.validate_calendar_events (#L402–455 [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/season_calendar_service.py#L402-L455) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/season_calendar_service.py#L402-L455)). Python 3.12.16; izolovaný archive src z obou pinů, žádná databáze nebo Save. Použity skutečné SeasonCalendarEvent, season 2000/2001, unranked, CZE/Europe, template cup-template, MD8, duration2, explicit event_level_overrides {series_id,edition_plan_id} podle tvaru C S2, ne skutečný imported fixture. Všechny případy C/B identické:
+
+| Vstup | Výsledek errors |
+|---|---|
+| Cup-1 SW10–11, Cup-2 SW11–12, stejná Series A, různý plan | [] |
+| Cup-1 SW10–11, Cup-2 SW12–13, stejná Series A, různý plan | [] (pozitivní kontrola) |
+| Cup-1 SW10–11, Cup-2 SW11–12, odlišná Series A/B | [] (pozitivní kontrola) |
+| Stejné event_id, různé SW | duplicate_event_id |
+| Odlišné event_id, SW10–11 a SW12–13, stejný edition_plan_id plan-1 | [] |
+
+Všechny hlásí pouze běžné nesouvisející warnings (no_*_tour_events, no_events_first_4_weeks/final_4_weeks, ranking_race_not_integrated), bez Series overlap/conflict. MA-13-0036 výslovný PA invariant, generic validátor jej nedodržuje ani s explicitním Series override. MA-13-0018 na B absence typed Plan, na C validátor nepoužije plan ID, jehož tvar fixture skutečně zapisuje; chyba hranice validation, ne prokázaný skutečně Saved duplicate/match ani chyba pevně reviewovaného S2 fixture. [ATP source mapper](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/atp_earth_week_mapping.py#L175-L202) naopak duplicate source_identity year+series odmítá, [source loader](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/atp_historical_calendar_source.py#L186-L199) zakáže druhou dated Series v témže roce. To je ochrana přesného současného source datasetu, nikoli universal occurrence contract: chybí occurrence_key a podpora dvou uskutečnění stejné Series v roce. Neodstraňovat source-only guard bez explicitního zdrojového schématu. 
+
+**FIND-13-004 · P1 – chronologické číslo Edition neexistuje jako sportovní autorita.** Prohledány exact oba src+web (edition_number, edition_no, edition_index, edition_ordinal, edition_sequence, provisional edition, series ordinal/counter/number). Kandidáti jen counts celých season/summary, nikoli permanentní pořadí Series. [CalendarTourEdition](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/calendar_tour.py#L73-L112) nemá typed number, ani [season summary](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_tour_season_summary.py#L96-L155) nepočítá pořadí podle skutečného startu, ale jen result_confirmed entries a count. Tím není implementován first-rally lock, provisional display, audited explicit correction/positive uniqueness nebo late-history conflict workflow. [B/C Search](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/viewer/explore/ViewerSearchPage.tsx#L90-L107) otevírá event_id, filtrování event fields #L269-L275, copy na L46 výslovně říká earlier Series names nepokryty. Current-name grouping a Saved Edition name snapshots ještě nejsou jednotná Series historie, tedy MA-13-0046 P, 0047–48 N. Není zapotřebí znovu provádět existující rename test ani dlouhou simulaci.
+
+**R13L – v72 odložený mimořádný lifecycle, ne PA blocker.** [Lifecycle service B/C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/season_event_lifecycle_service.py#L18-L48) odvozuje stage z uložených artifact layers; pouze generic CalendarEventStatus zná cancelled, ne důvod/historickou nonplayed authority. Nativní state result_confirmed vyžaduje tournament fingerprint, běžný confirm result po platném dokončení; žádný published cancellation/reopen, Suspended, Abandoned, partial ABN log nebo exceptional title/payout contract v examined authority. §6/R6H a §16 odlišují RET/W/O/DQ jednotlivce. Starší explicitní budoucí rozhodnutí M2252–2298 zůstávají N (50 P jen status); M2302/PAQ-080 je novější výslovný scope override, **tyto N nepřidávat do PA block listu**. Naproti tomu numbering actual-start, stabilita Series a same-season overlap jsou nezávislé již potvrzené požadavky, nejsou automaticky odloženy společně s mimořádnými stavy.
+
+**Doporučení (nikoli rozhodnutí):** zavést jednu explicitní authority Series → plan (season_id + occurrence_key) → Edition. Při materializaci ověřit unique plan receipt a interval konflikt jen uvnitř Series; parallel různých Series ponechat. Historické číslo odvodit z audit event prvního skutečného rally v chronologickém slotu, nikoli count ukončených turnajů nebo termínu; zachovat původní Saved ID a Replay. Pro PA nejprve stabilní identity běžných opakování a neduplicitní plány FAX+ATP, číslování a common-history reads; budoucí emergency workflow zvlášť. Nevyžaduje nyní implementaci, refactor nebo schema migration v tomto PR.
+
+**Lokátory §13.1:** M2216 souhrnný úvod k Edition (MA-13-0021–31), M2219 source plan provenance již MA-13-0017. M2196 scope celé kapitoly, nikoli samostatný požadavek; žádné nové MA. Dále §13.3 inheritance/bulk. 

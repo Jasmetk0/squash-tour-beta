@@ -104,7 +104,7 @@ Jeden diskriminovaný immutable match lifecycle (not-started / started / suspend
 | MA-16-0027 | 3181 | W/O nezapisuje zápasovou výhru/prohru | PARTIAL | PARTIAL | WO HI RA | Ø |
 | MA-16-0028 | 3182 | W/O nezapisuje H2H | PARTIAL | PARTIAL | HI WO | Ø |
 | MA-16-0029 | 3183 | Finishing stage, ranking a prize odděleně od bilance | PARTIAL | PARTIAL | RA §18 §19 | Ø |
-| MA-16-0030 | 3187 | W/O dosažení dalšího kola, rankingová výjimka proti BYE | NOT YET AUDITED | NOT YET AUDITED | §18 | Ø |
+| MA-16-0030 | 3187 | W/O dosažení dalšího kola, rankingová výjimka proti BYE | PARTIAL | PARTIAL | §18 PA T18-2 | Ø |
 | MA-16-0031 | 3187 | Prize podle finishing stage i přes W/O | NOT YET AUDITED | NOT YET AUDITED | §19 | Ø |
 | MA-16-0032 | 3193 | Zahájené DQ = oficiální výhra/prohra, H2H a bilance | NOT IMPLEMENTED | NOT IMPLEMENTED | NC | Ø |
 | MA-16-0033 | 3195 | DQ stage/standard body/prize před disciplinárním forfeitem | NOT IMPLEMENTED | NOT IMPLEMENTED | NC §20 | Ø |
@@ -206,4 +206,6 @@ Jeden diskriminovaný immutable match lifecycle (not-started / started / suspend
 | MA-16-0129 | 3276 | Readiness model, individualita a taktické zrychlení/zpomalení | PARTIAL | PARTIAL | TL | Ø |
 | MA-16-0130 | 3276 | Zákaz double count oddělený od otevřené kalibrace | IMPLEMENTED | IMPLEMENTED | TL | Ø |
 
-Dílčí vzorek 130 ID, 126 účinných, 113 B / 113 C posouzených. Body M3185 a M3189 již evidovány v §15 (M2951/M3099–3111), bez nového ID. Další volné ID MA-16-0131. Rozdělit kombinované řádky, ověřit běžný Admin/Viewer/nativní live recovery a výjimky, navázat §17/18/19.
+Dílčí vzorek 130 ID, 126 účinných, 114 B / 114 C posouzených. Body M3185 a M3189 již evidovány v §15 (M2951/M3099–3111), bez nového ID. Další volné ID MA-16-0131. Rozdělit kombinované řádky, ověřit běžný Admin/Viewer/nativní live recovery a výjimky, navázat §17/18/19.
+
+23.12. doplnění z §18: existující ID MA-16-0030 aktualizována na PARTIAL, [T18-2](chapter_18.md) prokáže explicitní BYE downgrade a W/O exception na komponentě; late placement bez BYE receipt nikoli. Nativní/legacy full award path zůstává k ověření.

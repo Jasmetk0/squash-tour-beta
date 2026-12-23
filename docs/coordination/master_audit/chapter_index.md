@@ -1,6 +1,6 @@
 # Rejstřík Masteru v90
 
-[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [§6 (rozpracováno)](chapter_06.md) · [§13 (rozpracováno)](chapter_13.md) · [§14 (rozpracováno)](chapter_14.md) · [§15 (rozpracováno)](chapter_15.md) · [§16 (rozpracováno)](chapter_16.md) · [§17 (rozpracováno)](chapter_17.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
+[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [§6 (rozpracováno)](chapter_06.md) · [§13 (rozpracováno)](chapter_13.md) · [§14 (rozpracováno)](chapter_14.md) · [§15 (rozpracováno)](chapter_15.md) · [§16 (rozpracováno)](chapter_16.md) · [§17 (rozpracováno)](chapter_17.md) · [§18 (rozpracováno)](chapter_18.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
 
 [M · celý Master](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md) má 7 324 řádků. Zachyceno 411/411 nadpisů (100 %), z toho pět v úvodu, 36 názvů kapitol a 370 podřízených nadpisů. Rozpad podle Markdownu je 37 H1, 318 H2 a 56 H3. Formální číslování ponecháváme i tam, kde se liší od úrovně značky. Obsah mezi dvěma nadpisy patří předchozímu, včetně tabulek, poznámek a výjimek. Konec bloku je řádek před dalším nadpisem stejné nebo vyšší úrovně. U §31 byla zachycena označení PAQ-001 až PAQ-157, v §35 IMP-001 až IMP-021. Tyto odkazy nejsou samostatným počtem požadavků. Přehled zachovává i nečíslované oddíly.
 
@@ -25,10 +25,10 @@
 | 12 · Věk, stárnutí a retirement | 2136–2193 | 6 | 0 | ? | — | — | — | — |
 | [13 · Turnaje, identity a kalendář (částečně)](chapter_13.md) | 2194–2552 | 15 | 251* | ? | 125* | 144* | — | — |
 | [14 · Turnajové kategorie a sezonní pravidla (částečně)](chapter_14.md) | 2553–2656 | 8 | 77* | ? | 29* | 29* | — | — |
-| [15 · Přihlášky, kvalifikace a losy (částečně)](chapter_15.md) | 2657–3134 | 20 | 336* | ? | 234* | 254* | — | — |
-| [16 · Formát a výsledek zápasu (částečně)](chapter_16.md) | 3135–3279 | 10 | 130* | ? | 113* | 113* | — | — |
+| [15 · Přihlášky, kvalifikace a losy (částečně)](chapter_15.md) | 2657–3134 | 20 | 336* | ? | 238* | 258* | — | — |
+| [16 · Formát a výsledek zápasu (částečně)](chapter_16.md) | 3135–3279 | 10 | 130* | ? | 114* | 114* | — | — |
 | [17 · Simulační model a rozsahy simulace (částečně)](chapter_17.md) | 3280–3631 | 16 | 315* | ? | 219* | 219* | — | — | — |
-| 18 · Rankingy | 3632–3877 | 13 | 0 | ? | — | — | — | — |
+| [18 · Rankingy (částečně)](chapter_18.md) | 3632–3877 | 13 | 148* | ? | 118* | 118* | — | — |
 | 19 · Prize money a finance | 3878–3952 | 3 | 0 | ? | — | — | — | — |
 | 20 · Disciplína a doping | 3953–3982 | 3 | 0 | ? | — | — | — | — |
 | 21 · Statistiky, H2H, historie a ocenění | 3983–4073 | 8 | 0 | ? | — | — | — | — |
@@ -54,11 +54,13 @@
 
 \* §13: 251 ID, 240 účinných (včetně stále rozhodnutých budoucích kontraktů mimo PA), 125 B / 144 C posouzených v rozpracovaném vzorku. Další volné ID MA-13-0252.
 
-\* §14: 77 ID, 70 účinných, 29/29 B/C posouzených. Další volné ID MA-14-0078. §15.1–15.15: 336 ID, 318 účinných, 234 B / 254 C posouzených. Další volné ID MA-15-0337. Výřezy, nikoli celý denominator.
+\* §14: 77 ID, 70 účinných, 29/29 B/C posouzených. Další volné ID MA-14-0078. §15.1–15.15: 336 ID, 318 účinných, 238 B / 258 C posouzených. Další volné ID MA-15-0337. Výřezy, nikoli celý denominator.
 
-\* §16: 130 ID, 126 účinných, 113 B / 113 C posouzených. Další volné ID MA-16-0131.
+\* §16: 130 ID, 126 účinných, 114 B / 114 C posouzených. Další volné ID MA-16-0131.
 
 \* §17.1–17.9: 315 ID, 282 účinných, 219 B / 219 C posouzených. Další volné ID MA-17-0316.
+
+\* §18: 148 ID, 134 účinných, 118 B / 118 C posouzených. Další volné ID MA-18-0149.
 
 ## První kapitola
 

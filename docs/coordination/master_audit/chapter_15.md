@@ -212,10 +212,10 @@ M3111 rozhodnutý od 30.9.2026. T15-1 potvrdil, že společný builder umí spr�
 | MA-15-0135 | 2849 | Přesný vzhled a ovládání odloženy | UNDECIDED | UNDECIDED | M | Ø |
 | MA-15-0136 | 2851 | BYE není skutečná zápasová výhra | IMPLEMENTED | IMPLEMENTED | RA | Ø |
 | MA-15-0137 | 2851 | Pozdní placement není skutečná výhra | PARTIAL | PARTIAL | RA DR | Ø |
-| MA-15-0138 | 2851 | První skutečná prohra po BYE/placement jen první kolo bodů | NOT YET AUDITED | NOT YET AUDITED | §18 RA | Ø |
-| MA-15-0139 | 2851 | Po první skutečné výhře skutečný konečný stage pro body | NOT YET AUDITED | NOT YET AUDITED | §18 RA | Ø |
-| MA-15-0140 | 2851 | Totéž pro všechny statusy v MD i Q, RET prohra | NOT YET AUDITED | NOT YET AUDITED | §18 RA | Ø |
-| MA-15-0141 | 2851 | W/O zvlášť podle §16.3 | NOT YET AUDITED | NOT YET AUDITED | §16 | Ø |
+| MA-15-0138 | 2851 | První skutečná prohra po BYE/placement jen první kolo bodů | PARTIAL | PARTIAL | §18 PA T18-2 | Ø |
+| MA-15-0139 | 2851 | Po první skutečné výhře skutečný konečný stage pro body | PARTIAL | PARTIAL | §18 PA T18-2 | Ø |
+| MA-15-0140 | 2851 | Totéž pro všechny statusy v MD i Q, RET prohra | PARTIAL | PARTIAL | §18 PA T18-2 | Ø |
+| MA-15-0141 | 2851 | W/O zvlášť podle §16.3 | PARTIAL | PARTIAL | §18 PA T18-2 | Ø |
 | MA-15-0142 | 2853 | Prize money dosažený stage i po BYE/placement | NOT YET AUDITED | NOT YET AUDITED | §19 | Ø |
 | MA-15-0143 | 2853 | RET v prvním skutečném zápase po BYE: skutečné prize money | NOT YET AUDITED | NOT YET AUDITED | §19 | Ø |
 | MA-15-0144 | 2857 | Před dokončením Q lze vylosovat MD s Q objekty | IMPLEMENTED | IMPLEMENTED | DA | Ø |
@@ -412,4 +412,6 @@ M3111 rozhodnutý od 30.9.2026. T15-1 potvrdil, že společný builder umí spr�
 | MA-15-0335 | 3131 | Determinismus, isolation, history integrita nejsou sportovní volby | PARTIAL | PARTIAL | §3 §7 | Ø |
 | MA-15-0336 | 3133 | Fairness kampaň a alternativy nejsou podmínkou PA | UNDECIDED | UNDECIDED | M | Ø |
 
-Dílčí vzorek celkem 336 ID, 318 účinných, B 234 / C 254 posouzených. Další volné ID MA-15-0337. Pokryty první výřezy §15.1–15.15, nikoli uzavřená atomární inventura; zbývá rozdělit složené body, zkontrolovat překryvy a ověřit U a end-to-end PARTIAL. M2928 odkazuje na MA-15-0032 až 0034, MA-15-0115 zůstává jediným ID Q seed počtu. Pokračovat §16 (zápas), §17 (simulace), §18 (ranking), pak doplnit zbylé kapitoly.
+Dílčí vzorek celkem 336 ID, 318 účinných, B 238 / C 258 posouzených. Další volné ID MA-15-0337. Pokryty první výřezy §15.1–15.15, nikoli uzavřená atomární inventura; zbývá rozdělit složené body, zkontrolovat překryvy a ověřit U a end-to-end PARTIAL. M2928 odkazuje na MA-15-0032 až 0034, MA-15-0115 zůstává jediným ID Q seed počtu. Pokračovat §16 (zápas), §17 (simulace), §18 (ranking), pak doplnit zbylé kapitoly.
+
+23.12. doplnění z §18: existující ID MA-15-0138, MA-15-0139, MA-15-0140, MA-15-0141 aktualizována na PARTIAL, [T18-2](chapter_18.md) prokáže explicitní BYE downgrade a W/O exception na komponentě; late placement bez BYE receipt nikoli. Nativní/legacy full award path zůstává k ověření.

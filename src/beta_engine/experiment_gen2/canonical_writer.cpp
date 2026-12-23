@@ -4,6 +4,7 @@
 #include <Python.h>
 #include "canonical_fields.hpp"
 #include "canonical_models.hpp"
+#include "canonical_text.hpp"
 #include "match_rng.hpp"
 #include <charconv>
 #include <cmath>
@@ -20,7 +21,9 @@ using gen2_json::ModelPlan;
 using gen2_json::ModelPlans;
 using gen2_json::Owned;
 using gen2_json::PlannedField;
+using gen2_json::Text;
 using gen2_json::Unsupported;
+using gen2_json::append_plain_float;
 using gen2_json::quoted;
 using gen2_json::utf8;
 
@@ -35,29 +38,6 @@ inline PyObject* encode_integer_direct(PyObject* object) {
     auto res = std::to_chars(buf, buf + sizeof(buf), val);
     if (res.ec != std::errc{}) throw Unsupported{};
     return PyBytes_FromStringAndSize(buf, static_cast<Py_ssize_t>(res.ptr - buf));
-}
-
-// Python's repr is the shortest decimal that reads back as the same double,
-// nearest to it when several are that short. std::to_chars defines the same
-// digits. Below 1e15 in magnitude (and from 1e-4) repr is positional and the
-// integer part is exact, so only the ".0" of a whole number has to be added.
-// Everything else keeps CPython's own formatter. Returns false if not handled.
-inline bool append_plain_float(std::string& out, double val) {
-#if defined(__cpp_lib_to_chars) && __cpp_lib_to_chars >= 201611L
-    const double size = std::fabs(val);
-    if (size != 0.0 && !(size >= 1e-4 && size < 1e15)) return false;
-    char buf[40];
-    const auto res = std::to_chars(buf, buf + sizeof(buf), val, std::chars_format::fixed);
-    if (res.ec != std::errc{}) return false;
-    const size_t length = static_cast<size_t>(res.ptr - buf);
-    out.append(buf, length);
-    if (!std::memchr(buf, '.', length)) out += ".0";
-    return true;
-#else
-    (void)out;
-    (void)val;
-    return false;
-#endif
 }
 
 inline PyObject* encode_float_direct(double val) {
@@ -93,16 +73,16 @@ class Encoder {
     static constexpr unsigned max_depth = 64;
     std::vector<Layout> levels;
     unsigned max_used_depth = 0;
-    std::string out;
+    Text out;
 
     void integer(PyObject* object) {
         int overflow = 0;
         long long val = PyLong_AsLongLongAndOverflow(object, &overflow);
         if (overflow || PyErr_Occurred()) throw Unsupported{};
-        char buf[32];
-        auto res = std::to_chars(buf, buf + sizeof(buf), val);
+        char* const target = out.room(32);
+        const auto res = std::to_chars(target, target + 32, val);
         if (res.ec != std::errc{}) throw Unsupported{};
-        out.append(buf, res.ptr - buf);
+        out.advance(static_cast<size_t>(res.ptr - target));
     }
 
     void floating(double val) {
@@ -173,26 +153,19 @@ class Encoder {
 
     // ---- exact frozen model graphs, admitted by a plan built from their classes
     void planned_model(PyObject* object, const ModelPlan& plan, const ModelPlans& plans, unsigned depth) {
-        Owned state;
-        if (!plan.attributes) {
-            state.reset(PyObject_GenericGetDict(object, nullptr));
-            if (!state || !PyDict_CheckExact(state.get()) ||
-                static_cast<size_t>(PyDict_Size(state.get())) != plan.members) throw Unsupported{};
-        }
+        // Predicates and opaque descendants can run Python code, so hold every
+        // value on the current path instead of relying on its container.
+        const gen2_json::Members members(object, plan);
         out += '{';
         bool first = true;
-        for (const PlannedField& field : plan.fields) {
-            // Predicates and opaque descendants can run Python code, so hold every
-            // value on the current path instead of relying on its container.
-            const Owned child(plan.attributes
-                ? PyObject_GetAttr(object, field.name.get())
-                : Py_XNewRef(PyDict_GetItemWithError(state.get(), field.name.get())));
-            if (!child) throw Unsupported{};
-            if (field.exclude_if && excluded(field, child.get())) continue;
+        for (size_t i = 0; i < plan.fields.size(); ++i) {
+            const PlannedField& field = plan.fields[i];
+            PyObject* const child = members[i];
+            if (field.exclude_if && excluded(field, child)) continue;
             if (!first) out += ',';
             first = false;
             out += field.prefix;
-            planned_value(child.get(), field, plans, depth + 1);
+            planned_value(child, field, plans, depth + 1);
         }
         out += '}';
     }
@@ -281,9 +254,8 @@ public:
         }
         max_used_depth = 0;
         if (out.capacity() > kMaxRetainedBufferBytes) {
-            std::string fresh;
-            fresh.reserve(kInitialBufferBytes);
-            out.swap(fresh);
+            out.release();
+            out.reserve(kInitialBufferBytes);
         } else {
             out.clear();
         }

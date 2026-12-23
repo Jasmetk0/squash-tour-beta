@@ -33,6 +33,7 @@ import sqlite3
 from pathlib import Path
 import zlib
 
+from beta_engine.experiment_gen2 import threaded_deflate
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 
 FORMAT_L5 = "g2.ledger.l5.v1"
@@ -254,7 +255,7 @@ class L5Store:
     def put_blob(self, text: str, digest: str | None = None) -> str:
         raw = text.encode()
         digest = digest or hashlib.sha256(raw).hexdigest()
-        body = zlib.compress(raw, self._compression_level)
+        body = threaded_deflate.compress(raw, self._compression_level)
         cur = self.db.execute("INSERT OR IGNORE INTO l5_blobs VALUES (?, ?)", (digest, body))
         if cur.rowcount:
             self.counters.blobs_written += 1

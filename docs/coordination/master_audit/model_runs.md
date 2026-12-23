@@ -92,3 +92,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 16:13–16:18 CET (přibl., elapsed): §31.25–40 consolidation 8 nové MA, W30 historical witness nově P; ověřeny metadata/actual workflow status #2093/#2099/#2113 a shoda source tooling, žádný nový runtime test nebo download revalidation. Clone obnoven. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
 
 - 16:20–16:25 CET (přibl., elapsed): §28 všech 411 očíslovaných bodů tematicky zrekonsiliováno s původními kapitolami, novějšími scope a hraničními ID; žádné nové MA ani nové testy. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
+
+- 16:31–16:36 CET (přibl., elapsed): §29 88 a §30 69 aliasů; #2188 exact separate draft, nové schválené Squash Level body 12 MA/10 effective, B/C source static SL, žádné runtime testy. Account Pro100 16:33 CET: Work/Codex weekly 57 %, credits 0; Dot-specific limit/cost nedostupné. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.

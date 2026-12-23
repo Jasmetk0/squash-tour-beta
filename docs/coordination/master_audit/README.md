@@ -70,6 +70,8 @@
 
 **§28:** všech 411 očíslovaných souhrnných bodů tematicky propojeno s původními kapitolami a změnami rozsahu. Alias reconciliation mimo denominator; chybějící atomické detaily zůstávají součástí residual auditu, nikoli automaticky posouzené. [§28](chapter_28.md).
 
+**§29–30:** 88 provisional a 69 OQ broad aliases propojeno, mimo denominator. Oddělené #2188 v91: 12 nových MA (10 účinných, 9 B/C posouzených), potvrzený základ Squash Level 1–10/default 5/předstartovní override/lock dosud nepřítomný v kontrolovaných produktových kontraktech. Nejedná se o nový release gate. [§29](chapter_29.md) · [§30](chapter_30.md).
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

@@ -39,8 +39,8 @@
 | [26 · Velké samostatné soutěže (částečně)](chapter_26.md) | 4756–4881 | 11 | 132* | ? | 68* | 72* | — | — |
 | [27 · Design a UX (částečně)](chapter_27.md) | 4882–5255 | 26 | 288* | ? | 233* | 233* | — | — |
 | [28 · Přehled nyní pevně rozhodnutých základů (411 souhrnných aliasů)](chapter_28.md) | 5256–5675 | 1 | 0 | ? | — | — | — | — |
-| 29 · Prozatímní pracovní pravidla | 5676–5770 | 1 | 0 | ? | — | — | — | — |
-| 30 · Hlavní otevřené a odložené otázky | 5771–5867 | 7 | 0 | ? | — | — | — | — |
+| [29 · Prozatímní pracovní pravidla (88 aliasů)](chapter_29.md) | 5676–5770 | 1 | 0 | ? | — | — | — | — |
+| [30 · Hlavní otevřené a odložené otázky (69 OQ, #2188)](chapter_30.md) | 5771–5867 | 7 | 12* | ? | 9* | 9* | — | — |
 | [31 · Rozhodovací brána první pre-alpha verze (částečně)](chapter_31.md) | 5868–6434 | 62 | 19* | ? | 12* | 15* | — | — |
 | 32 · Procentuální audit stavu specifikace | 6435–6589 | 7 | 0 | ? | — | — | — | — |
 | 33 · Zásady pro další rozhodování | 6590–6610 | 1 | 0 | ? | — | — | — | — |

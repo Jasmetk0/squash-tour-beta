@@ -1,0 +1,44 @@
+name: Gen II overnight aggregate evidence readback
+on:
+  push:
+    branches: ['verify/gen2-overnight-20261222']
+    paths: ['.github/workflows/gen2-overnight-evidence-readback-20261223.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51194203175
+          pattern: overnight-fax-*
+          path: ${{ runner.temp }}/evidence
+      - name: Read numeric aggregate evidence only (no career records)
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])/"evidence"
+          expected = {"off-W14","on-W14","flag-pair","B-W14","v2-W14","v2-S2"}
+          found = set()
+          for f in sorted(root.rglob("*.json")):
+              assert f.stem in expected
+              found.add(f.stem)
+              row = json.loads(f.read_text())
+              def numeric(value):
+                  return {k:v for k,v in value.items() if isinstance(v,(int,float,bool))}
+              if f.stem == "flag-pair":
+                  out = {k:row.get(k) for k in ("exact_saved_result_parity","runner_assessment","deltas_pct","restore_change_pct")}
+              else:
+                  out = {k:row.get(k) for k in ("target","rng","commands","process_tree_peak_sampled_mib","restore_s","full_replay","flags_enabled")}
+                  for k in ("totals","sporting_counts","sqlite","phase_timers","command_cpu_by_season"):
+                      out[k]=numeric(row.get(k,{}))
+                  out["season_sessions"]=[numeric(v) for v in row.get("season_sessions",[])]
+                  out["identity"]=row["identity"]
+              print("EVIDENCE", f.stem,json.dumps(out,sort_keys=True),flush=True)
+          assert found==expected, sorted(found)
+          PY

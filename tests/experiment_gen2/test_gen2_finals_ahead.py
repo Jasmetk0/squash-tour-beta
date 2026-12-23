@@ -1,5 +1,8 @@
 """Advance validation may only spare admission the events a child already proved irrelevant."""
 import multiprocessing
+import os
+import signal
+import sys
 import time
 from collections import deque
 from types import SimpleNamespace
@@ -41,8 +44,13 @@ class Child:
     def terminate(self):
         self.running = False
 
-    def join(self):
-        assert not self.running
+    kill = terminate
+
+    def join(self, timeout):
+        assert timeout and not self.running
+
+    def is_alive(self):
+        return self.running
 
 
 class Pipe:
@@ -335,3 +343,70 @@ def test_a_child_ends_when_nobody_reads_its_answers(career, monkeypatch):
     ahead._reader.close()  # as when the parent was killed
     assert _wait(lambda: not child.is_alive())
     ahead._child = None
+
+
+def test_the_child_gives_way_to_readers_and_goes_on_after_a_later_save(career, monkeypatch):
+    rt, append, decoded = career
+    monkeypatch.setattr(Child, "limit", 2)
+    digests = _segment(rt, append, "D1")
+    finals_ahead.after_save(rt)
+    ahead = rt.store.finals_ahead
+    finals_ahead.give_way(rt.store)
+    assert not Child.made[0].running and ahead._child is None
+    assert list(ahead._answers) == digests[:2] and list(ahead._waiting) == digests[2:] and not ahead._asked
+    finals_ahead.give_way(rt.store)  # nothing runs any more
+    finals_ahead.give_way(SimpleNamespace())  # a store without advance work
+    monkeypatch.setattr(Child, "limit", None)
+    finals_ahead.after_save(rt)
+    assert Child.made[1].work[1][1] == digests[2:]
+    assert _ids(rt, "D1:m4") == ["D1:m4"] and decoded == ["D1:m4"]
+
+
+@pytest.mark.parametrize("reader", ["prefix", "segments", "archive"])
+def test_every_reader_pool_asks_the_child_to_give_way_before_it_counts_memory(career, monkeypatch, reader):
+    from beta_engine.experiment_gen2 import inspection_workers
+
+    rt, append, _ = career
+    monkeypatch.setattr(Child, "limit", 1)
+    _segment(rt, append, "D1")
+    finals_ahead.after_save(rt)
+    counted = []
+
+    def limit(**_):
+        counted.append(Child.made[0].running)
+        return 1
+
+    monkeypatch.setattr(inspection_workers, "reader_limit", limit)
+    monkeypatch.setattr(archive_workers, "reader_limit", limit)
+    parts = [(n, ("digest",) * 10) for n in range(3)]
+    runtime = SimpleNamespace(store=rt.store, sink=SimpleNamespace(pending={}),
+                              closed={"cp.events": SimpleNamespace(base=30)})
+    if reader == "prefix":
+        assert inspection_workers.parallel_rows(runtime, {}, ("digest",) * 30) is None
+    elif reader == "segments":
+        assert inspection_workers.segment_rows(runtime, {}, parts) is None
+    else:
+        monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", "1")
+        monkeypatch.setattr(archive_workers, "L5Store", type(rt.store))
+        assert archive_workers._readers(rt, 30, runtime_l5._event_model) == 1
+    assert counted == [False]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX signals; Windows ends a process directly")
+def test_a_stuck_child_never_blocks_its_end(career, monkeypatch):
+    """A stopped process ignores the polite end, so waiting for it would never return."""
+    rt, append, _ = career
+    _, _, child = _validate_with(_hang)(rt, append, monkeypatch)
+    os.kill(child.pid, signal.SIGSTOP)
+    monkeypatch.setattr(finals_ahead.end_process, "__kwdefaults__", {"patience": 0.5})
+    started = time.monotonic()
+    rt.store.close()
+    assert time.monotonic() - started < 20 and not child.is_alive()
+
+
+def test_a_child_that_cannot_be_ended_is_reported_and_left_behind(caplog):
+    calls = []
+    child = SimpleNamespace(pid=7, is_alive=lambda: True, terminate=lambda: calls.append("terminate"),
+                            kill=lambda: calls.append("kill"), join=lambda seconds: calls.append(seconds))
+    assert not finals_ahead.end_process(child, patience=1)
+    assert calls == ["terminate", 1, "kill", 1] and "7 did not end" in caplog.text

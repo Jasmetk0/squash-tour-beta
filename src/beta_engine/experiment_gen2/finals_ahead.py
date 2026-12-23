@@ -14,6 +14,8 @@ once a transition closed them, so one child process can do the same work earlier
 * A failed or invalid event gives no answer, so admission meets it itself and
   fails at the same place. Admission never waits for the child. A Replay never
   uses any of this.
+* Readers that someone waits for come first. The child ends before they start,
+  so their memory never adds up. The rest of its work goes on after a later Save.
 
 This is only advance work. A problem here never fails a Save, which is already
 committed, and is never reported as a sporting result.
@@ -31,7 +33,11 @@ from contextlib import closing
 
 from beta_engine.experiment_gen2 import archive_workers
 from beta_engine.experiment_gen2.archive_facts import archive_facts
-from beta_engine.experiment_gen2.inspection_budget import reader_limit, resident_mib
+from beta_engine.experiment_gen2.inspection_budget import (
+    end_process,
+    reader_limit,
+    resident_mib,
+)
 
 FLAG = "SQUASH_GEN2_FINALS_AHEAD"
 CHILD_MIB = 1536  # such a child used up to 0.9 GiB
@@ -138,8 +144,14 @@ class FinalsAhead:
         self._asked = {}
         if child is not None:
             reader.close()
-            child.terminate()  # it only reads
-            child.join()
+            end_process(child)  # it only reads
+
+    def pause(self):
+        """Free the memory of the child now. Its finished answers and open work are kept."""
+        self._receive()
+        if self._child is not None:
+            self._waiting = {**self._asked, **self._waiting}
+            self._stop()
 
     def learn(self, rt, facts, select_model, digests):
         """Take over the answers about these events. The caller validates all others itself."""
@@ -174,6 +186,13 @@ def after_save(rt):
     except Exception as failure:  # admission reads and checks the same history itself
         logging.getLogger(__name__).warning(
             "Gen II Finals advance work not started: %s", type(failure).__name__)
+
+
+def give_way(store):
+    """Call before other helper processes start for the same store."""
+    ahead = getattr(store, "finals_ahead", None)
+    if ahead is not None:
+        ahead.pause()
 
 
 def learn_answers(rt, facts, select_model, digests):

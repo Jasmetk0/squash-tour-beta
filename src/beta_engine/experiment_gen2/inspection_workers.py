@@ -14,6 +14,7 @@ import multiprocessing
 import os
 import logging
 
+from beta_engine.experiment_gen2.finals_ahead import give_way
 from beta_engine.experiment_gen2.inspection_budget import reader_limit, resident_mib
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
@@ -166,6 +167,7 @@ def parallel_rows(runtime, ids, events):
     """Use only the full clean prefix. Drafts and incremental tails stay in-process."""
     if len(events) < 24 or runtime.sink.pending or len(events) != runtime.closed["cp.events"].base:
         return None
+    give_way(runtime.store)
     if _workers() < 2:
         return None
     return segment_rows(runtime, ids, _segments(runtime, events))
@@ -175,6 +177,7 @@ def segment_rows(runtime, ids, parts):
     """The same bounded readers over whole Saved segments, each starting at a week boundary."""
     if len(parts) < 3 or runtime.sink.pending or sum(len(values) for _, values in parts) < 24:
         return None
+    give_way(runtime.store)
     workers = _workers()
     if workers < 2:
         return None

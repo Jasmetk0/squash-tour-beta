@@ -17,7 +17,7 @@ from contextlib import closing
 from dataclasses import dataclass
 
 from beta_engine.experiment_gen2 import history_lookup
-from beta_engine.experiment_gen2.inspection_budget import reader_limit
+from beta_engine.experiment_gen2.inspection_budget import end_process, reader_limit
 from beta_engine.experiment_gen2.l5store import L5Store
 
 # A child pays for its imports first. Few events are faster in the parent.
@@ -64,6 +64,9 @@ def _readers(rt, count, select_model):
     if (rt._replay or os.environ.get("SQUASH_GEN2_ARCHIVE_READERS") != "1" or count < MIN_EVENTS
             or select_model is not _event_model or type(rt.store) is not L5Store):
         return 1
+    from beta_engine.experiment_gen2.finals_ahead import give_way
+
+    give_way(rt.store)
     return min(MAX_CHILDREN, reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB))
 
 
@@ -125,8 +128,7 @@ class _Verdicts:
         except RuntimeError:
             # Its manager thread never started, so nothing else ends the children.
             for child in children:
-                child.terminate()
-                child.join()
+                end_process(child)
 
     def _lost(self, failure):
         logging.getLogger(__name__).warning(

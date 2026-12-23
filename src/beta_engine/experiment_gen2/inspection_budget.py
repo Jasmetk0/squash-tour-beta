@@ -1,9 +1,12 @@
 """Conservative upper bounds for disposable cold-history readers."""
 
+import logging
 import multiprocessing
 import os
+from contextlib import suppress
 from pathlib import Path
 import sys
+import weakref
 
 
 def _integer(path):
@@ -91,6 +94,37 @@ def _available():
         limit = _integer("/sys/fs/cgroup/memory/memory.limit_in_bytes")
         used = _integer("/sys/fs/cgroup/memory/memory.usage_in_bytes")
     return min(memory, max(0, limit - used)) if limit and used is not None else memory
+
+
+_SMALL = weakref.WeakKeyDictionary()  # process -> MiB
+
+
+def register_small_helper(process, mib):
+    """A child with a small known size that lives as long as its store, such as a match worker."""
+    _SMALL[process] = mib
+
+
+def other_helpers():
+    """Running children whose memory nobody has counted."""
+    return [child for child in multiprocessing.active_children() if child not in _SMALL]
+
+
+def held_mib():
+    """Resident memory of this process and its small helpers, None if unknown."""
+    held = resident_mib()
+    return None if held is None else held + sum(_SMALL.get(child, 0) for child in multiprocessing.active_children())
+
+
+def end_process(child, *, patience=5):
+    """End one read-only helper. A stuck one must never block the simulation or its shutdown."""
+    for end in (child.terminate, child.kill):
+        with suppress(OSError):  # Windows refuses to end a process that is already ending
+            end()
+        child.join(patience)
+        if not child.is_alive():
+            return True
+    logging.getLogger(__name__).warning("Gen II helper process %s did not end", child.pid)
+    return False
 
 
 def reader_limit(*, worker_mib=1280, reserve_mib=512):

@@ -14,7 +14,8 @@ import multiprocessing
 import os
 import logging
 
-from beta_engine.experiment_gen2.inspection_budget import reader_limit, resident_mib
+from beta_engine.experiment_gen2.finals_ahead import give_way
+from beta_engine.experiment_gen2.inspection_budget import held_mib, other_helpers, reader_limit
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import _Sink
@@ -61,7 +62,8 @@ def _workers():
     return reader_limit()
 
 
-def _segments(runtime, events):
+def _keyed_segments(runtime, events):
+    """Every authenticated segment as ``(start, digests, keys)``, checked against the prefix."""
     seq = runtime.closed["cp.events"]
     parts = []
     offset = 0
@@ -72,11 +74,15 @@ def _segments(runtime, events):
         if row["start"] != offset or values != events[offset:offset + len(values)]:
             raise G2IntegrityError("Inspection segments differ from authenticated events")
         if values:
-            parts.append((offset, values))
+            parts.append((offset, values, row.get("keys", ())))
         offset += len(values)
     if offset != len(events):
         raise G2IntegrityError("Inspection segments do not cover the closed prefix")
     return parts
+
+
+def _segments(runtime, events):
+    return [(start, values) for start, values, _ in _keyed_segments(runtime, events)]
 
 
 def _collect(chunks):
@@ -148,9 +154,9 @@ def _fine_parts(parts, readers):
 
 def _fine_readers():
     """More than two readers only while parent and readers together fit into 8 GiB."""
-    if os.environ.get(FINE_FLAG) != "1" or multiprocessing.active_children():
+    if os.environ.get(FINE_FLAG) != "1" or other_helpers():
         return 2  # other children, such as slot workers, already use the budget
-    parent = resident_mib()
+    parent = held_mib()
     if parent is None:
         return 2
     free = TREE_MIB - PARENT_GROWTH_MIB - parent
@@ -161,11 +167,19 @@ def parallel_rows(runtime, ids, events):
     """Use only the full clean prefix. Drafts and incremental tails stay in-process."""
     if len(events) < 24 or runtime.sink.pending or len(events) != runtime.closed["cp.events"].base:
         return None
+    give_way(runtime.store)
+    if _workers() < 2:
+        return None
+    return segment_rows(runtime, ids, _segments(runtime, events))
+
+
+def segment_rows(runtime, ids, parts):
+    """The same bounded readers over whole Saved segments, each starting at a week boundary."""
+    if len(parts) < 3 or runtime.sink.pending or sum(len(values) for _, values in parts) < 24:
+        return None
+    give_way(runtime.store)
     workers = _workers()
     if workers < 2:
-        return None
-    parts = _segments(runtime, events)
-    if len(parts) < 3:
         return None
     package = getattr(runtime, "native_qmain", None)
     portfolio = None

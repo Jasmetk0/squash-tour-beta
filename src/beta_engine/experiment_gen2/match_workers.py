@@ -38,7 +38,13 @@ from beta_engine.domain.matches.match_engine import MatchEngine
 from beta_engine.domain.matches.models import MatchResult
 from beta_engine.experiment_gen2.compact_history import CompactHistory
 from beta_engine.experiment_gen2.graph_codec import GraphCodec, graph_codec
-from beta_engine.experiment_gen2.inspection_budget import reader_limit, resident_mib
+from beta_engine.experiment_gen2.inspection_budget import (
+    end_process,
+    other_helpers,
+    reader_limit,
+    register_small_helper,
+    resident_mib,
+)
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.match_rng import FLAG as RNG_FLAG, active_match_rng
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
@@ -97,6 +103,7 @@ class _Child:
         try:
             self.process = context.Process(target=_serve, args=(theirs,), daemon=True)
             self.process.start()
+            register_small_helper(self.process, CHILD_MIB)
         except BaseException:
             self.connection.close()
             raise
@@ -126,11 +133,7 @@ class _Child:
         return self.playing is not None and time.monotonic() - self.playing[1] > MATCH_SECONDS
 
     def stop(self):
-        self.process.terminate()  # it holds nothing but its own memory
-        self.process.join(5)
-        if self.process.is_alive():
-            self.process.kill()
-            self.process.join(5)
+        end_process(self.process)  # it holds nothing but its own memory
         self.connection.close()
 
 
@@ -266,6 +269,8 @@ def prepare(rt):
         _OWNER = weakref.ref(rt.store)
         if _WORKERS is not None and _WORKERS.settings == _settings():
             return  # also when they have failed: do not start them again and again
+        if other_helpers():
+            return  # their memory is not known, a later slot asks again
         try:
             if _WORKERS is not None:
                 _WORKERS.close()

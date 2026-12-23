@@ -131,4 +131,5 @@ Balíčků FAX v0.3 se netýkala.
   jedno zobrazení je ale moc v obou formátech.
 - Druhá brzda dlouhých kariér, opakované ověřování minulých Finals při otevření, tím
   není vyřešená.
-- Neověřeno: Windows, více než dvě celé sezóny, převod existující kariéry (záměrně chybí).
+- Neověřeno: úplný Replay FAX kariéry v novém formátu (prošel u malých kariér přes dvě
+  sezóny), Windows, více než dvě celé sezóny, převod existující kariéry (záměrně chybí).

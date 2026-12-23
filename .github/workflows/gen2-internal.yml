@@ -12,6 +12,7 @@ on:
       - 'src/beta_engine/application/calendar_tour_service.py'
       - 'tests/api/test_gen2_internal.py'
       - 'tests/api/test_gen2_closed_editions.py'
+      - 'tests/api/test_gen2_closed_seasons.py'
       - 'tests/api/test_gen2_inspection_workers.py'
       - 'tests/api/test_gen2_inspection_integrity.py'
       - 'src/beta_engine/domain/tournaments/inspection_inputs.py'
@@ -45,4 +46,4 @@ jobs:
       - name: Verify the native Admin and both storage paths
         run: |
           python -m pytest -sv --maxfail=1 tests/api/test_gen2_internal.py \
-            tests/api/test_gen2_closed_editions.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_inspection_integrity.py
+            tests/api/test_gen2_closed_editions.py tests/api/test_gen2_closed_seasons.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_inspection_integrity.py

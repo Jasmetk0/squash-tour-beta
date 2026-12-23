@@ -205,6 +205,8 @@ def _compare_independent_stores(source, tmp_path):
     with pytest.MonkeyPatch.context() as patch:
         for name in ("G2_L5", "G2_K27", "G2_SHARE", "G2_INCR"):
             patch.setenv(name, "1")
+        # The native writer reports into the same counters; an earlier test may have left it on.
+        patch.delenv("G2_CPP_CANONICAL", raising=False)
         patch.setattr(runtime_l2, "INCR", True)
         patch.setattr(runtime_l2, "SHARE", True)
         actions = ("next-match", "next-slot")

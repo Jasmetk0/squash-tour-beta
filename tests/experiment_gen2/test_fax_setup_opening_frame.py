@@ -28,7 +28,7 @@ from tests.experiment_gen2.test_fax_setup_draw import _draw_source, _entry
 def test_reviewed_opening_is_an_atomic_inert_child_and_replays_read_only(tmp_path):
     # The internal L5 profile has to be chosen before importing ledger runtime.
     subprocess.run(
-        [sys.executable, "-m", __name__, str(tmp_path)], check=True, timeout=420
+        [sys.executable, "-m", "tests.experiment_gen2.test_fax_setup_opening_frame", str(tmp_path)], check=True, timeout=420
     )
 
 

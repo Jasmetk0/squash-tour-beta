@@ -52,3 +52,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 14:02–14:05 CET (přibl., elapsed): §19 61 a §20 20 ID, čtyři dřívější ID doplněny. T19-1 Financial Level explicit reject a T19-2 actual entrant count/payout completeness B/C; existující tests nepřeměřeny. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošné CI.
 
 - 14:08–14:12 CET (přibl., elapsed): §21 73 ID, T21-1 isolated native read-side schema/awards projection B/C; §18 positive control doplněna staticky (no retest). Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošné CI.
+
+- 14:15–14:18 CET (přibl., elapsed): §26 132 ID, statická evidence shared Race, participant/replacement service, legacy engine, přesná C FAX reference a report; bez nového duplikovaného běhu. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.

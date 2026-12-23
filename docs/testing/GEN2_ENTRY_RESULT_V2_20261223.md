@@ -29,7 +29,7 @@ Kdyby je nový formát prostě zapomněl, čísla by začínala znovu od 1.
 
 Proto se ukládají obsazená čísla každého hráče jako rozsahy, například `1–64`.
 Čísla tak vycházejí přesně jako dnes a není co schvalovat. Rozsahy zabírají
-53 kB a mezi S1 a S2 nerostly, protože se čísla zaplňují souvisle. Přesný původ
+53 kB po S1 i S2 a 61 kB ve třetí sezóně, protože se čísla zaplňují souvisle. Přesný původ
 rozhodnutí se liší jen v otiscích (hash), které pojmenovávají celý vstup.
 
 ## Formát
@@ -67,7 +67,43 @@ python tools/bench_fax_v03_full_season.py … --experimental-entry-result entry_
 
 ## Měření
 
-<!-- MEASUREMENTS -->
+Stejný stroj (cloud, 4 vCPU, 16 GB), 1 040 hráčů, seed 2030001. Obě kariéry mají pro
+měření připnutou stejnou identitu a stejné přepínače z #2391. Čísla ve sloupcích S3 a
+v tabulce otevření jsou z běhů spuštěných současně vedle sebe.
+
+**Shoda.** Dvě celé FAX sezóny a 15 týdnů třetí: 1 369 příkazů, 179 losů, 692 slotů,
+177 odešlých turnajů. Po zakrytí otisků je výsledek každého příkazu shodný. Za obě celé
+sezóny jsou shodné i žebříčky (176), výsledky turnajů (152), stavy hráčů a zdraví (183)
+a zápasové detaily ve vzorku každé čtvrté události (198 ze 790). Původní seznam 167 629 přihlášek jde z nového formátu
+složit beze zbytku.
+
+| Uložená rozhodnutí o přihláškách (komprimovaně) | v1 | v2 |
+|---|---:|---:|
+| Sezóna 1 | 117 MB | 32 MB |
+| Sezóna 2 | 276 MB | 33 MB |
+| Sezóna 3, prvních 15 týdnů | 119 MB | 13 MB |
+| Celá databáze po 2 sezónách | 1 806 MB | 1 478 MB |
+
+| Čas CPU, S3 W1–W15 | v1 | v2 |
+|---|---:|---:|
+| 15 rozhodnutí o přihláškách | 128,7 s | 26,6 s |
+| 29 losů | 57,1 s | 16,5 s |
+| 84 zápasových slotů | 311,2 s | 313,7 s |
+| Všechny příkazy | 559 s | 417 s |
+| Špička paměti procesu | 4 002 MiB | 3 396 MiB |
+
+| Po dvou sezónách | v1 | v2 |
+|---|---:|---:|
+| Studené otevření | 156,9 s | 117,8 s |
+| Restore | 231,3 s | 158,7 s |
+| Přehled přihlášek v administraci | 45 s | 26 s |
+
+Rozhodnutí v nové sezóně stojí stejně jako v první: 76 s CPU za S1 a 81 s za S2.
+Ve v1 rostlo s každou sezónou.
+
+**Odhad pro dlouhé kariéry** (dopočet, neměřeno). Databáze v2 roste asi o 0,7 GB za
+sezónu, tedy lineárně: kolem 7 GB po 10 a 18 GB po 25 sezónách, proti 14 a 63 GB ve v1.
+Zbývající růst nesou zápasy.
 
 ## Ověření
 
@@ -90,7 +126,9 @@ Balíčků FAX v0.3 se netýkala.
   ID kariéry. Dvě kariéry se stejným seedem a různým formátem se proto odehrají jinak,
   stejně jako dvě kariéry s jiným názvem. Párová měření mají identitu připnutou jen v testu.
 - **Přehled v administraci** ukazuje i seznamy odehraných turnajů. V novém formátu je
-  čte z jejich vlastních rozhodnutí, tedy z více záznamů než dnes.
+  čte z jejich vlastních rozhodnutí, tedy z více menších záznamů.
+  Po dvou sezónách je i tak rychlejší než v1, delší kariéra měřená není. Půl minuty na
+  jedno zobrazení je ale moc v obou formátech.
 - Druhá brzda dlouhých kariér, opakované ověřování minulých Finals při otevření, tím
   není vyřešená.
 - Neověřeno: Windows, více než dvě celé sezóny, převod existující kariéry (záměrně chybí).

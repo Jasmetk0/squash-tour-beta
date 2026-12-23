@@ -52,6 +52,8 @@
 
 **§27 první výřez §27.17–20:** 90 ID (87 účinných), 75/75 B/C posouzeno. Stock Players explicitně nemá historickou projekci a canonical Create/Import; bohatý generátor pouze v pevné původní W61 konfiguraci, jiné kalendáře mají užší editor. [§27](chapter_27.md).
 
+**§27 druhý výřez §27.21–25:** +134 ID, celkem 224 (216 účinných), 180/180 B/C posouzeno. T27-1 skutečný TS helper validuje W53 pro neparametrizovaný period, fixed W61/2000/50; Native summary neobsahuje vítěze/ranking/followed, Match detail nepodává pre-match/termination reason. [§27](chapter_27.md).
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

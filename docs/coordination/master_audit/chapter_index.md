@@ -37,7 +37,7 @@
 | [24 · Export, import a přenositelnost (částečně)](chapter_24.md) | 4493–4579 | 4 | 68* | ? | 59* | 59* | — | — |
 | [25 · Audit, bezpečné mutace a validace (částečně)](chapter_25.md) | 4580–4755 | 9 | 148* | ? | 105* | 108* | — | — |
 | [26 · Velké samostatné soutěže (částečně)](chapter_26.md) | 4756–4881 | 11 | 132* | ? | 68* | 72* | — | — |
-| [27 · Design a UX (částečně)](chapter_27.md) | 4882–5255 | 26 | 90* | ? | 75* | 75* | — | — |
+| [27 · Design a UX (částečně)](chapter_27.md) | 4882–5255 | 26 | 224* | ? | 180* | 180* | — | — |
 | 28 · Přehled nyní pevně rozhodnutých základů | 5256–5675 | 1 | 0 | ? | — | — | — | — |
 | 29 · Prozatímní pracovní pravidla | 5676–5770 | 1 | 0 | ? | — | — | — | — |
 | 30 · Hlavní otevřené a odložené otázky | 5771–5867 | 7 | 0 | ? | — | — | — | — |
@@ -76,6 +76,8 @@
 \* §26: 132 ID, 118 účinných, 68 B / 72 C posouzených; další volné MA-26-0133. Team WC a olympiáda mimo PA, viz [§26](chapter_26.md).
 
 \* §27.17–20: 90 ID, 87 účinných, 75 B / 75 C posouzených; další volné MA-27-0091.
+
+\* §27.21–25: +134 ID, celkem 224, 216 účinných, 180 B / 180 C posouzených. Další volné MA-27-0225.
 
 ## První kapitola
 

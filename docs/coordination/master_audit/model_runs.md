@@ -74,3 +74,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 15:18–15:22 CET (přibl., elapsed): §23 106 ID, statická kontrola Viewer Search/Home/Topbar, C public native players/scores a existující Admin archive Replay; bez rerun. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
 
 - 15:23–15:26 CET (přibl., elapsed): §27.17–20 90 ID; reuse §2/3/4/5/8/9/25, source comparison shodných stock UI souborů a native C shell. Bez rerun. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
+
+- 15:27–15:31 CET (přibl., elapsed): §27.21–25 +134 ID, T27-1 source-only typed TS functions Node v24.24.0, shodné bloby B/C, extension import shim; zbytek static evidence reuse §17/21/23/25, žádná simulace nebo test suite rerun. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.

@@ -1,0 +1,191 @@
+name: Gen II Windows SQLite audit integrity (targeted)
+on:
+  push:
+    branches: [verify/dot-gen2-windows-sqlite-integrity-20261223]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wal:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: rng
+            ref: b88dab09e14c7d2a2fd0362f27ed0e99699d26ae
+          - label: shared
+            ref: ae7f73098186bfb709db4db2ce9c1b5c27e51ef3
+          - label: repaired
+            ref: refs/heads/work/dot-gen2-windows-sqlite-integrity-20261223
+    name: Read-only audit (${{ matrix.label }})
+    env:
+      PYTHONPATH: 'src;.'
+      PYTHONUTF8: '1'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      SQUASH_GEN2_CPP_CANONICAL: verify
+      CASE: ${{ matrix.label }}
+      TARGET: ${{ matrix.ref }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact sources before execution
+        run: |
+          set -euo pipefail
+          git log -1 --format='%H %T %P'
+          if [[ "$CASE" == repaired ]]; then
+            test "$(git log -1 --format=%P)" = "ae7f73098186bfb709db4db2ce9c1b5c27e51ef3"
+            test "$(git rev-parse 'HEAD^{tree}')" = "d866631d54826bd8154a3050947768e7202809de"
+          else
+            test "$(git rev-parse HEAD)" = "$TARGET"
+          fi
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Install locked wheels and check local writer
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/windows-preview-win-amd64.lock.txt
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+      - name: Trace the actual collected lineage test and compare a SELECT-only copy
+        run: |
+          set -euo pipefail
+          result=0
+          python - > "$RUNNER_TEMP/wal-result.log" 2>&1 <<'PY' || result=$?
+          """Diagnostic for a fresh pytest-generated weekly lineage only. Never accepts a DB path."""
+          import hashlib
+          import json
+          import os
+          import shutil
+          import sqlite3
+          import sys
+          import tempfile
+          from contextlib import closing, contextmanager
+          from pathlib import Path
+          from unittest.mock import patch
+          import pytest
+          from tests.api import test_gen2_weekly_rng_lineage as imported
+          from tests.support.gen2_http import serve_process
+
+          NODE = "tests/api/test_gen2_weekly_rng_lineage.py::test_default_weekly_rng_retains_sport_across_two_rollovers_and_nested_forks"
+          TABLES = ("l5_meta", "l5_branches", "l5_revisions", "l5_drafts", "l5_index", "l5_blobs")
+          events = []
+          force = "--abrupt" in sys.argv
+
+          def files(path):
+              result = {}
+              for suffix in ("", "-wal", "-shm"):
+                  p = Path(str(path) + suffix)
+                  result[suffix or "db"] = [p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest()] if p.exists() else None
+              return result
+
+          def log(event, **data):
+              events.append({"event": event, **data})
+              print("LINEAGE_V2", json.dumps(events[-1], sort_keys=True), flush=True)
+
+          def snapshot(path, stage):
+              # All children have exited. Query a copy, never opening an extra source handle.
+              src = files(path)
+              with tempfile.TemporaryDirectory() as d:
+                  clone = Path(d) / "copy.sqlite"
+                  for suffix in ("", "-wal"):
+                      if Path(str(path) + suffix).exists():
+                          shutil.copyfile(str(path) + suffix, str(clone) + suffix)
+                  with closing(sqlite3.connect(clone.as_uri()+"?mode=ro",uri=True)) as db:
+                      assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+                      assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+                      names = {r[0] for r in db.execute("SELECT name FROM sqlite_schema WHERE type='table'")}
+                      assert names == set(TABLES), names
+                      counts, logical = {}, hashlib.sha256()
+                      for table in TABLES:
+                          logical.update(table.encode())
+                          counts[table] = 0
+                          for row in db.execute(f"SELECT rowid,* FROM {table} ORDER BY rowid"):
+                              logical.update(json.dumps(row,default=lambda b: {"bytes":b.hex()},separators=(",",":")).encode()+b"\n")
+                              counts[table] += 1
+                  ro = files(clone)["db"]
+                  with closing(sqlite3.connect(clone, isolation_level=None)) as db:
+                      db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone()
+                      opened = files(clone)["db"]
+                  closed = files(clone)["db"]
+                  assert files(path) == src
+                  log(stage, files=src, rows=counts, sql=logical.hexdigest(), copy_ro=ro, copy_open=opened, copy_closed=closed)
+
+          class Hooks:
+              def pytest_runtest_call(self, item):
+                  assert item.nodeid == NODE
+                  actual = item.module
+                  assert item.obj.__globals__ is vars(actual)
+                  log("collected", module=actual.__name__, same_module=actual is imported, sqlite=sqlite3.sqlite_version,
+                      python=sys.version.split()[0], abrupt=force)
+                  original, cli = actual._sha, actual.run_cli
+                  self.calls = self.servers = self.audits = 0
+
+                  @contextmanager
+                  def serve(path,*options):
+                      self.servers += 1
+                      with serve_process(path,*options) as (base,health,child):
+                          yield base, health
+                          if self.servers == 4 and force:
+                              child.kill()
+                              child.wait(timeout=10)
+                      if self.servers == 4:
+                          log("server_exit", code=child.returncode, files=files(path))
+
+                  def observe(path):
+                      self.calls += 1
+                      snapshot(path, "before" if self.calls == 1 else "after")
+                      return original(path)
+
+                  def run_cli(action,path,*args):
+                      if action=="audit":
+                          self.audits += 1
+                          if self.audits == 1:
+                              snapshot(path, "after_compare")
+                      result = cli(action,path,*args)
+                      if action=="audit":
+                          log("audit"+str(self.audits),steps=result["steps"],files=files(path))
+                      return result
+
+                  for name, fn in (("serve",serve),("_sha",observe),("run_cli",run_cli)):
+                      p=patch.object(actual,name,fn)
+                      p.start()
+                      item.addfinalizer(p.stop)
+
+          hook=Hooks()
+          code=pytest.main(["-p","no:cacheprovider","-o","addopts=","-s","-q","--tb=short",NODE], plugins=[hook])
+          assert (hook.servers,hook.calls,hook.audits)==(4,2,3)
+          before, after_compare, after = [e for e in events if "sql" in e]
+          assert before["sql"] == after_compare["sql"] == after["sql"]
+          assert before["files"]["db"] == after_compare["files"]["db"] == before["copy_ro"] == before["copy_open"]
+          assert before["files"]["-wal"] and before["files"]["-wal"][0] > 32
+          assert before["copy_closed"] != before["files"]["db"]
+          if before["files"]["db"] != after["files"]["db"]:
+              assert code == 1 and before["files"]["-wal"]
+              assert before["copy_closed"] == after["files"]["db"] == next(e["files"]["db"] for e in events if e["event"]=="audit1")
+              log("checkpoint_reproduced",pytest_exit=int(code))
+          else:
+              assert code == 0
+              assert before["files"]["-wal"] == after["files"]["-wal"]
+              log("byte_stable",pytest_exit=int(code))
+          sys.exit(code)
+          PY
+          grep '^LINEAGE_V2 ' "$RUNNER_TEMP/wal-result.log" || exit 1
+          if [[ "$CASE" == repaired ]]; then
+            test "$result" = 0
+            grep -q '"event": "byte_stable"' "$RUNNER_TEMP/wal-result.log"
+            python -m pytest -p no:cacheprovider -o addopts= -q --tb=short tests/api/test_gen2_audit_pending_wal.py
+          else
+            test "$result" = 1
+            grep -q '"event": "checkpoint_reproduced"' "$RUNNER_TEMP/wal-result.log"
+            grep -Fq 'assert _sha(path) == before' "$RUNNER_TEMP/wal-result.log"
+          fi

@@ -73,7 +73,7 @@ archivní sloty. Živý běh je už čte společně.
 | Čtení v Replay | `SQUASH_GEN2_REPLAY_READ_REUSE=1\|verify` | Replay čte zápasy pro Finals společně a použije Entry evidence jako živý běh. |
 | Hlavičky revizí | bez přepínače | Replay drží jen dvojice (revize, otisk). Cíl Restore se čte a ověřuje znovu. |
 | Seznamy přihlášek | v rámci Entry evidence | Zůstávají jen dva nejnovější. |
-| Měření | `tools/measure_gen2_replay_memory.py` | Úplný Replay ve vlastním stromu procesů s tvrdým limitem. |
+| Měření | `tools/measure_gen2_replay_memory.py` | Úplný Replay ve vlastním stromu procesů. Paměť stromu vzorkuje po 250 ms a při překročení limitu běh ukončí. Není to tvrdý limit operačního systému, kratší špička může uniknout. |
 
 ### Zachované kontroly
 
@@ -183,6 +183,16 @@ jehož potomek přežil ukončení rodiče. Třetí je vlastnost, se kterou je t
 se zapnutým `SQUASH_GEN2_REPLAY_READ_REUSE` skončí Replay chybou, když do stejného
 souboru mezitím zapíše někdo jiný. Dlouhý audit proto pouštějte nad kopií.
 
-Známé omezení: selže-li kompakce až po zápisu do žurnálu (například nedostatkem
-paměti), zůstane runtime napůl přijatý a je nutné kariéru znovu otevřít. Stejně se
-už dnes chová sdílení názvů polí. Uložená data to neovlivní.
+Selhání kompakce (po koordinační revizi):
+
+- **Před zápisem do žurnálu** se nic nezmění a stejný runtime pokračuje.
+- **Po zápisu** je krok trvalý, ale runtime ho nepřijal celý. Takový runtime teď
+  výslovně odmítne čtení, náhled, opakování, další krok, Save i Restore a žádá nové
+  otevření. To krok obnoví ze žurnálu a kariéra pokračuje se stejnými otisky jako
+  nepřerušená. Ochrana platí pro každé selhání v tomto místě, i bez kompakce.
+- **Při otevření** se kariéra neotevře a databáze zůstane beze změny.
+
+Ověřuje `tests/experiment_gen2/test_gen2_compact_history_runtime.py` vloženou chybou
+v samostatných procesech, spolu se čtyřmi souběžnými čtenáři během Save. Matice
+Windows, Linux x64 a Linux ARM ho spouští s čerstvě sestaveným modulem a přeskočený
+test bere jako chybu.

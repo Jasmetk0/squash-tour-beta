@@ -31,6 +31,7 @@ def execution(tmp_path, monkeypatch):
             store=store, state=object(), run_id="run", branch_id="branch", pointer_id="branch",
             head_id="head", head_root=root, draft_version=0, cp_fp="cp", tour_fingerprint="tour",
             _finals_execution=None, pending=[], draft_link=GENESIS, _replay=False,
+            _require_adopted=lambda: None,
         )
         rt._check_head = lambda: L5Runtime._check_head(rt)
         yield rt, calls

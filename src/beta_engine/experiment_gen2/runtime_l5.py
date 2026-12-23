@@ -448,6 +448,7 @@ class L5Runtime(L2Runtime):
 
     def _load_head(self, *, semantic, head=None):
         self._discard_retained_terminal_projections()
+        self._half_adopted = False  # Everything below is decoded again from the store.
         store = self.store
         rid, root = head if head is not None else store.branch_head(self.run_id, self.pointer_id)
         header = store.read_header(self.run_id, rid, root)
@@ -1212,6 +1213,7 @@ class L5Runtime(L2Runtime):
 
     # ================================================================ commands
     def _check_head(self):
+        self._require_adopted()
         if self._replay:
             return
         self.store.assert_same_file()
@@ -1450,6 +1452,7 @@ class L5Runtime(L2Runtime):
             raise G2ConflictError(BLOCKER)
 
     def _reject_unverified_draft_writes(self):
+        self._require_adopted()
         if self.native_fax_reference is not None and not self.native_fax_reference.publication_enabled:
             self._require_executable_reference()
         if getattr(self, "recovery", None):
@@ -1462,6 +1465,7 @@ class L5Runtime(L2Runtime):
                 raise G2ConflictError(REQUIRES_REVIEW)
 
     def preview(self, command):
+        self._require_adopted()
         if command.action in {"next-slot", "next-match"}:
             with inspection_inputs(match_guard_budget=0):
                 return super().preview(command)

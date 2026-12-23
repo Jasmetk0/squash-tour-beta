@@ -29,6 +29,16 @@ def _publication(runtime, selection, raw):
     print(f"Saved ranking ordinal={result.ranking_week.ordinal} Entry + Draw verified, later rejected")
 
 
+def _match_details(runtime, matches):
+    ids = tuple(matches)
+    for start in range(0, len(ids), 64):
+        group = ids[start:start + 64]
+        batch = runtime.match_details(group)
+        assert tuple(match.match_id for match in batch) == group
+        for match in batch:
+            yield match, matches[match.match_id]
+
+
 def inspect(path, run, owner, pointer, request):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
@@ -51,8 +61,7 @@ def inspect(path, run, owner, pointer, request):
         verify_saved_template_selection(selection, packages)
         for recorded in request["bindings"]:
             _publication(runtime, selection, recorded)
-        for match_id, count in request["matches"].items():
-            match = runtime.match_detail(match_id)
+        for match, count in _match_details(runtime, request["matches"]):
             context = match.input_context
             assert (context.best_of, context.games_to, context.win_by) == (5, 11, 2)
             result = match.result

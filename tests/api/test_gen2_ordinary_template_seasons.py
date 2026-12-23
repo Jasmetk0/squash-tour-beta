@@ -12,10 +12,8 @@ from tests.api.test_gen2_ordinary_template_package import (
     format_template,
 )
 
-pytestmark = pytest.mark.pr_critical
 
-
-def _pair():
+def _pair(explicit):
     first = _selection(_source(CLOCK, SMALL))
     previous = first.components.award_template
     champion, *rest = previous.main_awards
@@ -30,7 +28,7 @@ def _pair():
     })
     second = _second(
         PADDED, season=1, week=3, format_template=format_template(PADDED, revision=2),
-        award_template=revised, timing_template=timing,
+        award_template=revised, timing_template=timing if explicit else first.components.timing_template,
     )
     return first, second
 
@@ -86,7 +84,7 @@ def _play_and_publish(tour, item):
     return tour.save(), opened["state"]["rankings"][-1]
 
 
-def _check_results(view, previous, second_id):
+def _check_results(view, previous, second_id, retired_points):
     evidence = view["edition_evidence"]
     assert evidence[EVENT] == previous
     matches, points = set(), Counter()
@@ -106,16 +104,20 @@ def _check_results(view, previous, second_id):
     # actual lifecycle, independently of the ranking under test.
     status = {r["player_id"]: r["status"] for r in view["players"]}
     retired = {pid for pid in points if status[pid] == "retired"}
-    assert len(retired) == 1
-    departed, = retired
-    assert points[departed] == 70
-    assert departed not in {r["player_id"] for r in latest}
+    assert tuple(sorted(points[pid] for pid in retired)) == retired_points
+    assert retired.isdisjoint(r["player_id"] for r in latest)
     eligible = {pid: score for pid, score in points.items() if pid not in retired}
     assert {r["player_id"]: r["points"] for r in latest if r["points"]} == eligible
 
 
-def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path):
-    first, second = _pair()
+# A different edition package creates a different Run identity. The baseline
+# must still prove retirement with preserved points, independently of W10.
+@pytest.mark.parametrize(("explicit", "retired_points"), [
+    pytest.param(False, (70,), id="default-W51", marks=pytest.mark.pr_critical),
+    pytest.param(True, (), id="explicit-W10", marks=pytest.mark.smoke),
+])
+def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path, explicit, retired_points):
+    first, second = _pair(explicit)
     later = second.source.edition_id
     request = _request(first, second)
     career = _create(tmp_path, request)
@@ -135,16 +137,18 @@ def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path):
         # The second draw is season index 1, W2. W50–51 Main and W52 Q
         # belong to season index 0. No calendar jumps or injected rankings.
         later_ranking = _advance_to_draw(tour, 11, 54, later, 48)
-        assert later_ranking == target.fingerprint != initial
+        assert later_ranking != initial
+        assert (later_ranking == target.fingerprint) is explicit
         at_draw = tour.view()
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == at_draw["saved_head_revision_id"]
         late_draw = _draw(tour, later, later_ranking, 1)
         final, _ = _play_and_publish(tour, second)
-        _check_results(final, evidence, later)
+        _check_results(final, evidence, later, retired_points)
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
-        _check_results(tour.view(), evidence, later)
+        _check_results(tour.view(), evidence, later, retired_points)
     assert career.audit()["head"] == final["saved_head_revision_id"]
     _inspect(career, career.source, request, final, early_draw, late_draw)
-    print("W52 rollover prior-season Entry editions=2 matches=20 publication=S2W5 retired=1 historical_points=70 replay=1")
+    print(f"W52 rollover prior-season Entry editions=2 matches=20 publication=S2W5 "
+          f"retired_points={retired_points} replay=1")

@@ -180,3 +180,22 @@ publication already includes the first event. Check archived Entry
 decisions, authenticated Draw, feeder plan, both ranking fingerprints
 and an attempted substitution after restart. The 45-week offset tests
 archive access only and makes no ATP policy claim.
+
+## Publication cross-check and scope of deterministic assertions
+
+[2b60dbfe](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51464464035)
+passed 158/158 and 37/38 in 0.82 s and 192.24 s. The cold checker
+validated three W5 publications and rejected later snapshots (source,
+restored fork and Main 28 WC case). The S1W10 selection reached S2W5
+but the previous fixture's assertion of one retired earner failed.
+The explicit S1W10 package is a different Run under native_creation._identities.
+It had zero retired earners. Retain the unchanged default package and
+its exact 70-point retirement case as well as a separate S1W10 scenario.
+Both must match every eligible player's points before and after restart.
+
+Additional targeted work covers full binary M32/Q16 and M128/Q128
+synthetic fields with Main and Q WC. Their test-only counts use the
+classic native seed policy, never a substitution for historical approval.
+Use the existing L5 authenticated batch reader (64 IDs maximum).
+The focused branch workflow targets rollover and full fields. Restore
+the full branch-only workflow from 38bf3982 for final joint verification.

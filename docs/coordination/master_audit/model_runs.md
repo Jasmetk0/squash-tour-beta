@@ -68,3 +68,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 14:55–14:59 CET (přibl., elapsed): §25.5–6.1 + D09 81 ID, static follow/career/attention and generation bulk/editor scope, bez nových duplikovaných běhů; D09 novel C source exact. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
 
 - 15:05–15:10 CET (přibl., elapsed): §22.1–11 108 ID, statická evidence a reuse §3; doplněna §5 legacy cohort forecast, nezávislé reporty/CI #2391/#2392. Checkout obnoven, žádné nové forecast simulace. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.
+
+- 15:13–15:16 CET (přibl., elapsed): §22.12–16 61 ID; RNG contract, existing Match Lab pair/visual filter and historical source static evidence, no reruns. #2391 hybrid exact-head success confirmed, Fast CI pending. 15:14 CET account Pro 100 weekly 57 %, 0 credits; previous rounded 58 % 13:43 CET, not individual Dot cost. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošného CI.

@@ -46,7 +46,7 @@
 
 - **§25 první výřez:** 67 ID (63 účinných), 55 B / 57 C posouzených. C L5 read-only health a safe helper existují, ABORT fault původní compaction z reportu #2298 zůstává staticky v B/C, safe helper nevázaný. Advisory-only capacity není operation reserve; unified audit/readiness nedoložené. Druhý výřez §25.5–6.1 + D09: +81 ID, celkem 148 (139 účinných), 105/108 B/C posouzeno. Follows source-linked cards dobrý základ, závisí na career schema; C private Draft attention/repair podporuje bounded set-later, ne global Notification. [§25](chapter_25.md).
 
-- **§22 první výřez:** 108 ID (92 posouditelných budoucích směrů, NENÍ PA brána), 25/25 B/C posouzených. Match Lab batch a paired comparison využívají skutečný kernel, nejsou obecný Forecast. Legacy Talent Intake ukládá pre-generation forecast (doplněný §5 důkaz), native payload jiný. Forecast/Future Locks mimo blokující PA M6119. §22.12–16 zbývá. [§22](chapter_22.md).
+- **§22 první výřez:** 108 ID (92 posouditelných budoucích směrů, NENÍ PA brána), 25/25 B/C posouzených. Match Lab batch a paired comparison využívají skutečný kernel, nejsou obecný Forecast. Legacy Talent Intake ukládá pre-generation forecast (doplněný §5 důkaz), native payload jiný. Forecast/Future Locks mimo blokující PA M6119. Druhý výřez +61 ID, celkem 169 (147 posouditelných budoucích směrů), 44/44 B/C posouzeno. Existing paired Lab a historical Saved source + filter foundation; žádný důkaz Forecast seed/session/replay/pins/weighted Rare Event nebo plného counterfactual. [§22](chapter_22.md).
 
 ## Jak přidat kapitolu
 

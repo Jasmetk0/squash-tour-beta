@@ -69,7 +69,7 @@
 \* §21: 73 ID, 65 účinných, 44 B / 44 C posouzených. Další volné ID MA-21-0074.
 \* §12: 45 ID, 41 účinných, 34 B / 34 C posouzených; další volné MA-12-0046; native voluntary retirement, inactive, comeback gap.
 \* §5: 150 ID, 135 účinných, 116 B / 116 C posouzených; další volné MA-05-0151; §5.1–5.5 pokryty výřezy, zbývající U a atomizace otevřené.
-\* §22: 108 ID, 92 účinných (budoucí směry mimo PA), 25 B / 25 C posouzených; další volné MA-22-0109; §22.12–16 zbývá.
+\* §22: 169 ID, 147 účinných (budoucí směry mimo PA), 44 B / 44 C posouzených; další volné MA-22-0170; §22.1–16 výřezy, zbývající U/atomizace otevřené.
 \* §24: 68 ID, 64 účinných, 59 B / 59 C posouzených; další volné MA-24-0069; §3 V34–47 důkazy neopakovány, stock archivy vs private L5 CLI.
 \* §25: 148 ID, 139 účinných, 105 B / 108 C posouzených; další volné MA-25-0149; §25.1–6.1 + D09 pokryty výřezy, zbývající U a atomizace otevřené.
 \* §26: 132 ID, 118 účinných, 68 B / 72 C posouzených; další volné MA-26-0133. Team WC a olympiáda mimo PA, viz [§26](chapter_26.md).

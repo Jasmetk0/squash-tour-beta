@@ -48,3 +48,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 - 13:45–13:48 CET (přibl., elapsed): druhý výřez §17.7–17.9, 152 nových ID (celkem 315); T17-2 readiness counterfactual a T17-3 constraint model B/C. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošné CI.
 
 - 13:54–13:59 CET (přibl., elapsed): §18 148 ID, update pěti stávajících §15/16 ID, T18-1/2/3 úzké typed component sondy B/C, obnoven checkout po restartu prostředí. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošné CI.
+
+- 14:02–14:05 CET (přibl., elapsed): §19 61 a §20 20 ID, čtyři dřívější ID doplněny. T19-1 Financial Level explicit reject a T19-2 actual entrant count/payout completeness B/C; existující tests nepřeměřeny. Požadovaný GPT-6.3 Astra High; serving model/effort relace neověřen; bez přepínání, subagentů či plošné CI.

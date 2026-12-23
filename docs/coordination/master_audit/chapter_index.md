@@ -1,6 +1,6 @@
 # Rejstřík Masteru v90
 
-[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
+[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [§6 (rozpracováno)](chapter_06.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
 
 [M · celý Master](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md) má 7 324 řádků. Zachyceno 411/411 nadpisů (100 %), z toho pět v úvodu, 36 názvů kapitol a 370 podřízených nadpisů. Rozpad podle Markdownu je 37 H1, 318 H2 a 56 H3. Formální číslování ponecháváme i tam, kde se liší od úrovně značky. Obsah mezi dvěma nadpisy patří předchozímu, včetně tabulek, poznámek a výjimek. Konec bloku je řádek před dalším nadpisem stejné nebo vyšší úrovně. U §31 byla zachycena označení PAQ-001 až PAQ-157, v §35 IMP-001 až IMP-021. Tyto odkazy nejsou samostatným počtem požadavků. Přehled zachovává i nečíslované oddíly.
 
@@ -16,7 +16,7 @@
 | [03 · Run model](chapter_03.md) | 412–630 | 12 | 480 | 464 | 339/464 (73,1 %) | 339/464 (73,1 %) | 166/464 (35,8 %) | 129/464 (27,8 %) |
 | [04 · Packages a jejich skládání (částečně)](chapter_04.md) | 631–888 | 13 | 368* | ? | 216* | 216* | — | — |
 | 05 · Země, populace a generování talentu | 889–1024 | 6 | 0 | ? | — | — | — | — |
-| 06 · Čas, sezony a aktuální bod historie | 1025–1257 | 13 | 0 | ? | — | — | — | — |
+| [06 · Čas, sezony a aktuální bod historie (částečně)](chapter_06.md) | 1025–1257 | 13 | 266* | ? | 200* | 201* | 20* | 20* |
 | [07 · Branch a checkpoint model](chapter_07.md) | 1258–1430 | 11 | 349 | 317 | 90/317 (28,4 %) | 95/317 (30,0 %) | 17/317 (5,4 %) | 13/317 (4,1 %) |
 | [08 · Ukládání a ochrana neuložené práce](chapter_08.md) | 1431–1490 | 4 | 87 | 73 | 34/73 (46,6 %) | 44/73 (60,3 %) | 2/73 (2,7 %) | 2/73 (2,7 %) |
 | [09 · Generování hráčů](chapter_09.md) | 1491–1703 | 11 | 542 | 484 | 224/484 (46,3 %) | 225/484 (46,5 %) | 1/484 (0,2 %) | 1/484 (0,2 %) |
@@ -49,6 +49,8 @@
 | 36 · AI-Assisted Development / Development Operating Model | 7264–7324 | 10 | 0 | ? | — | — | — | — |
 
 \* §4: 368 ID, 344 účinných, 216/216 B/C posouzených v rozpracovaném vzorku. Součty osmi kompletně inventarizovaných kapitol neměníme. Další volné ID MA-04-0369.
+
+\* §6: 266 ID, 257 účinných, 200 B / 201 C posouzených v rozpracovaném vzorku, 20/20 ověřených včetně převzatých výpočtů §3. Nepřičítat duplicitní pravidla do celku. Další volné ID MA-06-0267.
 
 ## První kapitola
 
@@ -110,6 +112,12 @@ Podrobné důkazy a omezení jsou v [§1](chapter_01.md), [§2](chapter_02.md), 
 - P2 · FIND-04-005 · Základní FAX World má jen čtyři země (obsah, nikoli engine chyba).
 - P1 · FIND-04-006 · Rename mění odvozené Category/Tournament ID (B/C reprodukováno).
 - P1 · FIND-04-007 · ATP reference explicitně vylučuje Slamy; společný hratelný průchod nedoložen.
+
+### Nové nálezy §6
+
+- P1 · FIND-06-001 · Earth label 2000 import projde, Entry Timing jej odmítne (B/C reprodukováno).
+- P1 · FIND-06-002 · B importuje neodpovídající datum; C explicitně opraví event, calendar projekce však stále nese source W/O (B/C reprodukováno).
+- P1 · FIND-06-003 · W62+ má explicitní modelové hranice navzdory širšímu plánovacímu clocku (statické omezení, ne prohra sportovní simulace).
 
 ## Úplná osnova M
 

@@ -32,3 +32,5 @@ Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadán
 
 - 12:44 CET: první checkpoint potvrzen v Draft PR #2390 na 96e992424b0f50dd735ea37c5f7c23779d7971c1; mezidoba čekání na schválení není výpočetní práce.
 - 12:44–12:47 CET (~3 min): §4.3–6, §4.10, §4.12, cílená sonda T04-2. Požadovaný GPT-6.3 Astra High, skutečný serving model/effort relace nezávisle nezobrazen. Žádné přepínání, subagenti ani široká CI.
+
+- 12:55–13:05 CET (přibl., elapsed dle zaznamenaných začátků): §6, dvě nové úzké SQLite sondy B/C, inventura 266 ID. Požadovaný GPT-6.3 Astra High, serving model/effort relace neověřen; bez přepínání, subagentů či širokého CI. 12:48 CET Pro 100 weekly 58 %, 0 kreditů, hrubý účetní odečet, ne cena Dota.

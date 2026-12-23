@@ -1,0 +1,212 @@
+"""Closed seasons of a long career on demand, for the dedicated L5 Admin.
+
+The ordinary inspection projects every closed Edition before the Admin can
+show anything, so its first answer grows with each season. This opt-in
+reader answers with the current season and a catalogue of the older ones.
+Their matches are read when an operator opens an Edition or a season, by
+the same strict projection. Preview, simulation, Save and replay use none
+of it, and nothing here is persisted.
+"""
+
+import json
+import os
+from contextlib import contextmanager
+
+from beta_engine.application.calendar_tour_evidence import (
+    append_contributions,
+    counted_sources,
+)
+from beta_engine.experiment_gen2 import inspection_workers as workers
+from beta_engine.experiment_gen2.edition_inspection import (
+    EditionInspection,
+    _directory,
+    _event,
+    _Projection,
+    _project_tail,
+    _read,
+    _scan,
+)
+from beta_engine.experiment_gen2.l5store import u_text
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+
+FLAG = "SQUASH_GEN2_HISTORY_ON_DEMAND"
+_MATCH = "match:"
+
+
+def enabled():
+    return os.environ.get(FLAG) == "1"
+
+
+def _owners(keys, ids):
+    """Requested Editions with a match in a segment. Match IDs begin with their Edition."""
+    owners = set()
+    for key in keys:
+        if key.startswith(_MATCH):
+            match_id = key[len(_MATCH):]
+            cut = match_id.rfind(":")
+            while cut > 0:
+                if match_id[:cut] in ids:
+                    owners.add(match_id[:cut])
+                    break
+                cut = match_id.rfind(":", 0, cut)
+    return owners
+
+
+def _editions(keys):
+    return {key[len(_MATCH):].partition(":")[0] for key in keys if key.startswith(_MATCH)}
+
+
+def _mentioning(runtime, digests, ids):
+    """Leave out played slots that never name a requested Edition.
+
+    Every byte is still read against its digest. Week boundaries and all
+    other event shapes stay, and so does each slot that names an Edition.
+    """
+    names = tuple(u_text(eid) for eid in ids)
+    for digest in digests:
+        text = _read(runtime, digest)
+        if not text.startswith('{"accepted":') or any(name in text for name in names):
+            yield digest
+
+
+def _selected_rows(runtime, ids, events):
+    """Rows found through segment keys. A key is a hint: a missing row proves nothing."""
+    parts, whole = [], True
+    for start, values, keys in workers._keyed_segments(runtime, events):
+        owners = _owners(keys, ids)
+        if not owners:
+            continue
+        if start and _event(runtime, values[0]) is not None:
+            return {}  # Not a week boundary, so the segment cannot be read alone.
+        parts.append((start, values))
+        whole = whole and len(_editions(keys)) == len(owners)
+    if not parts:
+        return {}
+    rows = workers.segment_rows(runtime, ids, parts) if whole else None
+    if rows is not None:
+        return rows
+    projection = _Projection(runtime, ids)
+    digests = (digest for _, values in parts for digest in values)
+    _scan(projection, digests if whole else _mentioning(runtime, digests, ids))
+    return projection.rows
+
+
+def _project(runtime, ids, events):
+    """Strict evidence of exactly these closed Editions, in their given order."""
+    if not ids:
+        return {}
+    rows = _selected_rows(runtime, ids, events)
+    missing = {eid: digest for eid, digest in ids.items() if eid not in rows}
+    if missing:
+        # The complete closed prefix and the active window decide, as before.
+        rows = {**rows, **_project_tail(runtime, tuple(missing.values()), events)}
+    return {eid: rows[eid] for eid in ids}
+
+
+class ClosedSeasons(EditionInspection):
+    """The Admin cache of one runtime, holding only the seasons asked for so far."""
+
+    def __init__(self):
+        super().__init__()
+        self.catalog = {}  # edition ID: (authority digest, public row), in closing order
+
+    def _read_catalog(self, runtime, editions, known):
+        catalog = dict(known)
+        for digest in editions[len(known):]:
+            edition = json.loads(_read(runtime, digest))["edition"]
+            eid = edition["edition_id"]
+            if eid in catalog:
+                raise G2IntegrityError("Duplicate closed Edition")
+            catalog[eid] = digest, {"edition_id": eid, "name": edition["name"], "week": edition["week"]}
+        return catalog
+
+    def _synchronize(self, runtime, version):
+        """Follow the closed directories. Rows survive only an append by this Admin."""
+        same = self._same_source(runtime, version)
+        if (same and runtime.closed["tour.editions"].base == len(self.editions)
+                and runtime.closed["cp.events"].base == len(self.events)):
+            return
+        editions = _directory(runtime, "tour.editions")
+        events = _directory(runtime, "cp.events")
+        extends = same and self._extends(editions, events)
+        catalog = self._read_catalog(runtime, editions, self.catalog if extends else {})
+        self.install(runtime, version, editions, events, self.rows if extends else {})
+        self.catalog = catalog
+
+    def _season(self, season_index):
+        return [eid for eid, (_, row) in self.catalog.items() if row["week"]["season_index"] == season_index]
+
+    def _load(self, runtime, wanted):
+        missing = {eid: self.catalog[eid][0] for eid in wanted if eid not in self.rows}
+        self.rows = {**self.rows, **_project(runtime, missing, self.events)}
+
+    def _refresh(self, runtime, version):
+        self._synchronize(runtime, version)
+        self._load(runtime, self._season(runtime.state.week.season_index))
+
+    def _compact(self, runtime, wanted):
+        counted = counted_sources(runtime.state)
+        evidence, contributions = {}, {}
+        for eid in wanted:
+            text, results = self.rows[eid]
+            evidence[eid] = json.loads(text)
+            append_contributions(contributions, results, runtime.state.week, counted)
+        return evidence, contributions
+
+    def _combine(self, runtime, view):
+        if self.catalog.keys() & view["edition_evidence"].keys():
+            raise G2IntegrityError("Edition is present in both closed and live history")
+        current = runtime.state.week.season_index
+        evidence, contributions = self._compact(runtime, self._season(current))
+        for pid, live in view["contributions"].items():
+            contributions.setdefault(pid, []).extend(live)
+        older = {}
+        for _, row in self.catalog.values():
+            if row["week"]["season_index"] != current:
+                older.setdefault(row["week"]["season_index"], []).append(row)
+        return {
+            **view,
+            "edition_evidence": {**evidence, **view["edition_evidence"]},
+            "contributions": contributions,
+            "deferred_history": {
+                "schema_version": "gen2_deferred_history.v1",
+                "seasons": [{"season_index": index, "editions": rows} for index, rows in sorted(older.items())],
+                # Evidence and point contributions above leave these seasons out.
+                "complete": not older,
+            },
+        }
+
+    @contextmanager
+    def _unchanged(self, runtime):
+        db = runtime.store.db
+        if db.in_transaction:
+            raise G2ConflictError("Cannot publish uncommitted Edition evidence")
+        version = db.execute("PRAGMA data_version").fetchone()[0]
+        yield version
+        if db.execute("PRAGMA data_version").fetchone()[0] != version:
+            self.source = None
+            raise G2ConflictError("Saved history changed while reading Edition evidence")
+        runtime._check_head()
+
+    def detail(self, runtime, *, edition_id=None, season_index=None):
+        """Verified evidence of one closed Edition or season, or ``None`` outside the history."""
+        with self._unchanged(runtime) as version:
+            self._synchronize(runtime, version)
+            wanted = ([edition_id] if edition_id in self.catalog else []) if season_index is None else (
+                self._season(season_index))
+            if not wanted:
+                return None
+            self._load(runtime, wanted)
+            evidence, contributions = self._compact(runtime, wanted)
+        return {
+            "schema_version": "gen2_closed_history.v1",
+            "run_id": runtime.run_id,
+            "branch_id": runtime.pointer_id,
+            "saved_head_revision_id": runtime.head_id,
+            "draft_version": runtime.draft_version,
+            "checkpoint_fingerprint": runtime.cp_fp,
+            "tour_fingerprint": runtime.tour_fingerprint,
+            "editions": [self.catalog[eid][1] for eid in wanted],
+            "edition_evidence": evidence,
+            "contributions": contributions,
+        }

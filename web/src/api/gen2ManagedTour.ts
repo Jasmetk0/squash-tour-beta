@@ -1,5 +1,6 @@
 import {validateTourPreview, validateTourView, type TourCommand, type TourPreview, type TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
+import {readDeferredSeasons} from './gen2ClosedSeasons'
 import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
 import {readWithdrawalOptions, type WithdrawalOptions} from './gen2ManagedWithdrawal'
 
@@ -148,6 +149,7 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
     || !Number.isSafeInteger(view.draft_version) || view.draft_version < 0 || typeof view.saved !== 'boolean'
     || !record(view.edition_evidence)) throw new Error('Gen II Tour state is incomplete')
   inspectManagedDraftPromotionStatus(value)
+  readDeferredSeasons(view)
   const {week} = view.state
   const pendingPortfolioEntry = readPendingPortfolioEntry(value.pending_auto_entry,
     week.season_index * week.calendar.weeks_per_year + week.week - 1)

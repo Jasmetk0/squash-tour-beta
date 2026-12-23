@@ -13,11 +13,13 @@ import {
   executeManagedTour, inspectManagedTour, inspectManagedTourOpening, previewManagedRestore, previewManagedTour, restoreManagedTour, saveManagedTour,
   type AutoEntryStage, type ManagedRestoreReview, type ManagedSavedRow, type ManagedSavedSelection, type ManagedTour, type ManagedTourOpening, type PortfolioStage,
 } from '../../api/gen2ManagedTour'
+import {readDeferredSeasons} from '../../api/gen2ClosedSeasons'
 import {validateWithdrawalReview, withdrawalStage, type WithdrawalReason, type WithdrawalReview} from '../../api/gen2ManagedWithdrawal'
 import {SectionCard} from '../../components/RunScopedUi'
 import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
 import {ManagedSavedHistory} from './ManagedSavedHistory'
+import {ManagedClosedSeasons} from './ManagedClosedSeasons'
 import {ManagedEditionDrafts} from './ManagedEditionDrafts'
 import {ManagedPreDrawWithdrawal, ManagedPreDrawWithdrawalReview} from './ManagedPreDrawWithdrawal'
 
@@ -180,7 +182,8 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
   const candidates = (state && state.rankings[state.rankings.length - 1])?.rows
     .filter(row => active.has(row.player_id) && !reserved.has(row.player_id)).map(row => row.player_id) ?? []
   const entrants = member ? pickedPlayers.filter(id => candidates.includes(id)) : candidates.slice(0, target.entry_count)
-  const editionSeen = Boolean(edition || view?.edition_evidence[target.edition_id])
+  const editionSeen = Boolean(edition || view?.edition_evidence[target.edition_id]
+    || (view && readDeferredSeasons(view).some(season => season.editions.some(row => row.edition_id === target.edition_id))))
   const promotion = inspectManagedDraftPromotionStatus(view)
   const atPairReview = state?.week.week === window?.review_week && state?.week.season_index === window?.season_index
   const admissionAllowed = member ? atPairReview && !editionSeen
@@ -453,6 +456,7 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
         </li>)}</ul>
       </SectionCard>}
       <TourInspection view={view} profile={target} cs={cs} names={names} />
+      <ManagedClosedSeasons key={current.snapshot} current={current} names={names} cs={cs} />
       {restoreReview && <SectionCard title={cs ? 'Kontrola obnovy' : 'Restore review'}>
         <p>{cs ? 'Větev' : 'Branch'} <code>{branch}</code></p>
         <p>{cs ? 'Současná uložená revize' : 'Current Saved revision'} <code>{restoreReview.proof.expected_head_revision_id}</code>

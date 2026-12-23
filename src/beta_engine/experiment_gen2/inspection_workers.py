@@ -61,7 +61,8 @@ def _workers():
     return reader_limit()
 
 
-def _segments(runtime, events):
+def _keyed_segments(runtime, events):
+    """Every authenticated segment as ``(start, digests, keys)``, checked against the prefix."""
     seq = runtime.closed["cp.events"]
     parts = []
     offset = 0
@@ -72,11 +73,15 @@ def _segments(runtime, events):
         if row["start"] != offset or values != events[offset:offset + len(values)]:
             raise G2IntegrityError("Inspection segments differ from authenticated events")
         if values:
-            parts.append((offset, values))
+            parts.append((offset, values, row.get("keys", ())))
         offset += len(values)
     if offset != len(events):
         raise G2IntegrityError("Inspection segments do not cover the closed prefix")
     return parts
+
+
+def _segments(runtime, events):
+    return [(start, values) for start, values, _ in _keyed_segments(runtime, events)]
 
 
 def _collect(chunks):
@@ -161,11 +166,17 @@ def parallel_rows(runtime, ids, events):
     """Use only the full clean prefix. Drafts and incremental tails stay in-process."""
     if len(events) < 24 or runtime.sink.pending or len(events) != runtime.closed["cp.events"].base:
         return None
+    if _workers() < 2:
+        return None
+    return segment_rows(runtime, ids, _segments(runtime, events))
+
+
+def segment_rows(runtime, ids, parts):
+    """The same bounded readers over whole Saved segments, each starting at a week boundary."""
+    if len(parts) < 3 or runtime.sink.pending or sum(len(values) for _, values in parts) < 24:
+        return None
     workers = _workers()
     if workers < 2:
-        return None
-    parts = _segments(runtime, events)
-    if len(parts) < 3:
         return None
     package = getattr(runtime, "native_qmain", None)
     portfolio = None

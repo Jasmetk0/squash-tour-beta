@@ -66,6 +66,8 @@
 
 **§31 PAQ-136–157:** dokončena mapa všech 157 historických PAQ do existujících MA, bez duplicitních ID. Oddělené #2393 nové měření Restore 297→88 s, fresh cold open beze změny; exact-head #2391/#2392 aktuální CI a složení zdokumentováno. [§31](chapter_31.md).
 
+**§31.25–40:** +8 nezdvojených ID, §31 celkem 19 (17 účinných), 12 B / 15 C posouzených; historické W30 (#2093), W80/extension (#2099) a scoped export (#2113) exact evidence přiřazena bez přenosu PASS na piny. 157 PAQ aliasů. [§31](chapter_31.md).
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

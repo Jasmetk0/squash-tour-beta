@@ -41,7 +41,7 @@
 | 28 · Přehled nyní pevně rozhodnutých základů | 5256–5675 | 1 | 0 | ? | — | — | — | — |
 | 29 · Prozatímní pracovní pravidla | 5676–5770 | 1 | 0 | ? | — | — | — | — |
 | 30 · Hlavní otevřené a odložené otázky | 5771–5867 | 7 | 0 | ? | — | — | — | — |
-| [31 · Rozhodovací brána první pre-alpha verze (částečně)](chapter_31.md) | 5868–6434 | 62 | 11* | ? | 5* | 8* | — | — |
+| [31 · Rozhodovací brána první pre-alpha verze (částečně)](chapter_31.md) | 5868–6434 | 62 | 19* | ? | 12* | 15* | — | — |
 | 32 · Procentuální audit stavu specifikace | 6435–6589 | 7 | 0 | ? | — | — | — | — |
 | 33 · Zásady pro další rozhodování | 6590–6610 | 1 | 0 | ? | — | — | — | — |
 | 34 · Definice produktu jednou větou | 6611–6616 | 1 | 0 | ? | — | — | — | — |
@@ -90,6 +90,8 @@
 \* §31 PAQ-091–135: dalších 45 aliasů, celkem 135/157, bez nových MA.
 
 \* §31 PAQ-136–157: všech 157/157 historických aliasů, bez nových MA, §31.25–40 konsolidace zbývá.
+
+\* §31.25–40: +8 ID, §31 celkem 19, 17 účinných, 12 B / 15 C posouzených včetně W30 P, další MA-31-0020; 157 PAQ aliases.
 
 ## První kapitola
 

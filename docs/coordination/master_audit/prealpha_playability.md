@@ -44,6 +44,10 @@
 
 [#2393](https://github.com/Jasmetk0/squash-tour-beta/pull/2393) samostatný optional in-process archive validation facts cache, měřený starší kód 28e8396b, jedna dvojice reference S2: Restore 297.3→88.1 s, warm open 203.4→48.8 s, fresh-process open 177.7→180.0 s. První history projection dalších 310 s mimo HTTP, ne browser latency. Cache default off; návrh 66.5s fresh open mění kontrolu obsahu, není v PR. Nový exact #2391 ea730b8e a #2392 21005438 složené, oba green hybrid/FastCI/migration, #2392 dedicated career/global/groups acceptance skipped. #2393 trial composition older, no 25/27 seasons or large FAX v2 Replay. Viz [§31](chapter_31.md). Při příštím planned FAX průchodu měřit zvlášť fresh open, Restore/warm a first Admin History view; ne další redundantní long run.
 
+## Starší acceptance evidence znovu přiřazena 16:15 CET
+
+[#2093 4178ef1f](https://github.com/Jasmetk0/squash-tour-beta/pull/2093) dvě skutečné W30 HTTP/SQLite compositions, 6 matches, 30 boundaries, S2W1 a dva cold restarts; [#2099 9223fd18](https://github.com/Jasmetk0/squash-tour-beta/pull/2099) W80/extension worker a Chromium, 13 API cases; [#2113 e36f72c0](https://github.com/Jasmetk0/squash-tour-beta/pull/2113) 35 jobs scope export/full/custom/compact a cold independent recovery; same-head gate 14 passed/9 pending/7 blocked/1 failed (W58 in W52), manual player-pair browser 409. Vše merged tooling, staré exact runtime evidence, není B/C PASS a ne nativní Gen II playthrough. #2093 W30 evidence driver shodný B/C; exact scope a links [§31](chapter_31.md). Neběhat redundantně nyní celý test; při aktuální release evidence matrix nový composed candidate, 27 ATP + 25 FAX.
+
 ## Co bych jako auditor dělal nejdřív
 
 1. Integrační kandidát: opravovat či přesně vysvětlit odlišné červené testy a Replay/Restore/determinismus, se zachováním všech dat.

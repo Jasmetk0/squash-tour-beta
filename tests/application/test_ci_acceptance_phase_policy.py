@@ -80,7 +80,7 @@ def test_browser_structure_guard_runs_before_all_critical_partitions():
     assert guard["if"] == partitions["if"]
     assert "tests/application/test_admin_group_browser_ui_contract.py" in guard["run"]
     assert "GITHUB_EVENT_NAME=browser_authority_structure_acceptance" in guard["run"]
-    assert any("tools/run_pr_critical_shard.py" in step.get("run", "") for step in partitions["steps"])
+    assert any("tools/run_pr_critical_lanes.py" in step.get("run", "") for step in partitions["steps"])
     gate = jobs["backend-tests"]
     assert gate["name"] == "Backend PR critical"
     assert {"backend-preflight", "backend-critical-shards"} <= set(gate["needs"])

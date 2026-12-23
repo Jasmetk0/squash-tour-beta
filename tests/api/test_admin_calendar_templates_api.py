@@ -41,6 +41,7 @@ class CalendarTemplateServer:
             calendar_config_dir=str(tmp_path / 'legacy'),
             season_active_players_config_path=str(active_path),
             season_calendar_registry_path=str(tmp_path / 'calendars.json'),
+            season_category_points_registry_path=str(tmp_path / "season_category_points.json"),
             calendar_templates_registry_path=str(self.calendar_templates_path),
         )
         self.server = uvicorn.Server(uvicorn.Config(app=app, host='127.0.0.1', port=self.port, log_level='error'))

@@ -75,6 +75,7 @@ class PlanningCompareServer:
             calendar_templates_registry_path=str(self.calendar_templates_path),
             planning_season_calendar_registry_path=str(self.planning_path),
             season_calendar_registry_path=str(self.season_calendar_path),
+            season_category_points_registry_path=str(tmp_path / "season_category_points.json"),
         )
         self.server = uvicorn.Server(uvicorn.Config(app=app, host='127.0.0.1', port=self.port, log_level='error'))
         self.thread = threading.Thread(target=self.server.run, daemon=True)

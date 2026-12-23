@@ -76,3 +76,26 @@ def test_an_impossible_lane_is_refused(arguments, tmp_path):
                             cwd=ROOT, capture_output=True, text=True, timeout=60, check=False)
     assert result.returncode == 2
     assert not (tmp_path / "x").exists()
+
+
+@pytest.mark.parametrize("writes", [False, True])
+def test_a_test_that_writes_into_the_checkout_is_named(tmp_path, writes):
+    repository = tmp_path / "repository"
+    repository.mkdir()
+    (repository / "test_a.py").write_text(
+        f"def test_a():\n    if {writes}:\n        open('shared.json', 'w').close()\n")
+    (repository / "test_b.py").write_text("def test_b():\n    pass\n")
+    subprocess.run(["git", "init", "-q"], cwd=repository, check=True)
+    selected = ["test_a.py::test_a", "test_b.py::test_b"]
+    expected = tmp_path / "expected.json"
+    expected.write_text(json.dumps(
+        {"all": 2, "all_digest": "", "shard": 0, "shards": 1, "expected": selected}))
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "tools.test_lanes_plugin", "-p", "no:cacheprovider"],
+        cwd=repository, capture_output=True, text=True, timeout=60, check=False,
+        env={**os.environ, "PYTHONPATH": str(ROOT), "PYTHONDONTWRITEBYTECODE": "1",
+             "TEST_LANES_EXPECTED": str(expected), "TEST_LANES_MANIFEST": str(tmp_path / "partition.json")})
+    assert result.returncode == int(writes), result.stdout + result.stderr
+    changes = [line for line in result.stdout.splitlines() if "CHECKOUT CHANGED" in line]
+    assert changes == (["CHECKOUT CHANGED while this lane ran test_a.py: ['?? shared.json']"] if writes else [])
+    assert json.loads((tmp_path / "partition.json").read_text())["results"].keys() == set(selected)

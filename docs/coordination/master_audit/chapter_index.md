@@ -33,7 +33,7 @@
 | [20 · Disciplína a doping (částečně)](chapter_20.md) | 3953–3982 | 3 | 20* | ? | 15* | 15* | — | — |
 | [21 · Statistiky, H2H, historie a ocenění (částečně)](chapter_21.md) | 3983–4073 | 8 | 73* | ? | 65* | 65* | — | — |
 | [22 · Predikce (částečně)](chapter_22.md) | 4074–4327 | 17 | 169* | ? | 44* | 44* | — | — |
-| [23 · Viewer navigace a stránky (částečně)](chapter_23.md) | 4328–4492 | 10 | 106* | ? | 60* | 62* | — | — |
+| [23 · Viewer navigace a stránky (částečně)](chapter_23.md) | 4328–4492 | 10 | 106* | ? | 99* | 99* | — | — |
 | [24 · Export, import a přenositelnost (částečně)](chapter_24.md) | 4493–4579 | 4 | 68* | ? | 64* | 64* | — | — |
 | [25 · Audit, bezpečné mutace a validace (částečně)](chapter_25.md) | 4580–4755 | 9 | 148* | ? | 139* | 139* | — | — |
 | [26 · Velké samostatné soutěže (částečně)](chapter_26.md) | 4756–4881 | 11 | 132* | ? | 118* | 118* | — | — |

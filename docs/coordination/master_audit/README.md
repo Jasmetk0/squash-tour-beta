@@ -194,3 +194,5 @@ Pro kontrolu §1 stačí vybrat řádky začínající `| MA-01-`, rozdělit sed
 **§1 88/88 atomizovaných E posouzeno B/C**, V1/1. Výluky samostatných účtů/roles/coach/team entities/finance/photos a doubles ověřeny statickou kontrolou scope, skutečný Financial Level 0–10 chybí; týmový sport jako pozdější Official cíl. Nezaměnit jednotlivé P s release certifikací.
 
 **§2 195/195 E assessed B/C**, V10/9. Všech osm úplně atomizovaných kapitol má 2645/2645 E posouzeno na obou pinech; není to shoda ani full denominator. Explicitní sportovní výjimka, candidate AI search a volba libovolné historické authority chybí v úplném rozsahu; mode-switch neváže object/time, full Viewer deferred.
+
+**§23 recorded 99/99 E assessed both**. Actual current public profiles, local Edition bookmarks and Runs list filters exist; no comprehensive pre-Tour historical profile, global Admin search, or public news/record context authority. No new proof leakage or pass from previous invalid prospect witness; PA actual archive Replay distinct.

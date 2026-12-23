@@ -1,9 +1,10 @@
-"""Full anchor-free Replay of one Gen II career in its own process tree, with a hard memory limit.
+"""Full anchor-free Replay of one Gen II career in its own process tree, stopped at a sampled memory limit.
 
     python tools/measure_gen2_replay_memory.py CAREER.sqlite [--limit-mib 8192] > replay.jsonl
 
 The parent opens nothing. It starts the Replay as a child, samples the resident
-memory of the complete tree (itself included) and kills the tree at the limit.
+memory of the complete tree (itself included) four times a second and kills the
+tree at the limit. This is not an OS limit: a shorter peak can be missed.
 The child calls the ordinary ``l5audit.replay_audit`` on the career, never from
 an audit anchor, and prints one aggregate line per verified revision. Work on a
 copy of the career: opening one can create SQLite side files. Feature switches

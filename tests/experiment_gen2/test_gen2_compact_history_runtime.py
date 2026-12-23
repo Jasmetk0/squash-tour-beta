@@ -63,6 +63,18 @@ def test_fault_after_the_journal_blocks_the_runtime_and_reopening_recovers(caree
     assert _child(broken, "audit", "0") == _child(clean, "audit", "0")
 
 
+@pytest.mark.parametrize("fault", ("save", "restore"))
+def test_fault_after_a_save_or_restore_commit_blocks_the_runtime(career, tmp_path, fault):
+    """Before this guard such a runtime wrote a further Save that no Replay could rebuild."""
+    broken, clean = tmp_path / "broken.sqlite", tmp_path / "clean.sqlite"
+    _copy(career, broken)
+    _copy(career, clean)
+    assert _child(broken, f"stop-{fault}") == _child(clean, f"pass-{fault}")
+    assert _child(broken, f"last-{fault}") == _child(clean, f"last-{fault}")
+    replayed = _child(broken, "replay", "0")
+    assert replayed == _child(clean, "replay", "0") and replayed["revisions"] == (2 if fault == "save" else 3)
+
+
 def test_fault_before_the_journal_changes_nothing_and_the_same_runtime_continues(career, tmp_path):
     broken, clean = tmp_path / "broken.sqlite", tmp_path / "clean.sqlite"
     _copy(career, broken)
@@ -81,7 +93,7 @@ def test_parallel_readers_see_the_same_career_while_a_writer_saves(career, tmp_p
 
 def _fault(rt, store, kind, earlier):
     from beta_engine.experiment_gen2.compact_history import CompactHistory
-    from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
     head = store.branch_head("run", "branch")
     for index in range(earlier):
@@ -110,10 +122,17 @@ def _fault(rt, store, kind, earlier):
     finally:
         rt.execute, CompactHistory.share = execute, share
     journaled = store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone()[0]
+    _refuses_everything(rt, store, lambda: rt.execute(requests[0]))
+    return {"journaled": journaled, "head_unchanged": store.branch_head("run", "branch") == head}
+
+
+def _refuses_everything(rt, store, *more):
+    """No repetition, other step, Save, Restore or Admin read may build on a half-adopted runtime."""
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
     before = list(store.db.iterdump())
-    # No repetition, other step, Save, Restore or Admin read may build on the half-adopted runtime.
-    for attempt in (lambda: rt.execute(requests[0]), lambda: _execute(rt, "another"), lambda: rt.save("wrong"),
-                    lambda: rt.restore("run-root", "wrong"), rt._check_head):
+    for attempt in (lambda: _execute(rt, "another"), lambda: rt.save("wrong"),
+                    lambda: rt.restore("run-root", "wrong"), rt._check_head, *more):
         try:
             attempt()
         except G2ConflictError as error:
@@ -121,7 +140,53 @@ def _fault(rt, store, kind, earlier):
         else:
             raise AssertionError("A half-adopted runtime accepted more work")
     assert list(store.db.iterdump()) == before
-    return {"journaled": journaled, "head_unchanged": store.branch_head("run", "branch") == head}
+
+
+def _after_commit(rt, store, kind, *, fail):
+    """Save one step and maybe Restore the opening; ``fail`` breaks the adoption after that COMMIT."""
+    from unittest.mock import patch
+
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    opening = rt.head_id
+    _execute(rt, "step-0")
+    if kind == "restore":
+        rt.save("first")
+    # Both faults hit after the runtime took the new head and before it took the rest of the state.
+    real = L5Runtime._validate_tour
+
+    def failing(self, *args):
+        if self is rt:
+            raise MemoryError("injected after COMMIT")
+        return real(self, *args)
+
+    class Unreadable(list):
+        def __iter__(self):
+            raise MemoryError("injected after COMMIT")
+
+    try:
+        if kind == "save":
+            if fail:
+                rt._draft_health = Unreadable()
+            rt.save("first")
+        else:
+            with patch.object(L5Runtime, "_validate_tour", failing if fail else real):
+                rt.restore(opening, "back")
+    except MemoryError:
+        assert fail
+        rt._draft_health = []
+        _refuses_everything(rt, store)
+    else:
+        assert not fail
+    return {"head": store.branch_head("run", "branch")}
+
+
+def _last(rt, kind):
+    assert rt.recovery is None and not rt.pending
+    for index in range(1 if kind == "save" else 0, 2):
+        _execute(rt, f"step-{index}")
+    rt.save("last")
+    return {"root": rt.head_root, "cp": rt.cp_fp, "tour": rt.tour_fingerprint}
 
 
 def _fault_early(path):
@@ -212,7 +277,12 @@ def _main():
         proof = _fault_early(path)
     else:
         with closing(L5Store(path, run_id="run")) as store:
-            if action == "audit":
+            if action == "replay":
+                from beta_engine.experiment_gen2.l5audit import replay_audit
+
+                report = replay_audit(store, "run", "branch", from_anchor=False)
+                proof = {name: report[name] for name in ("head", "revisions", "steps")}
+            elif action == "audit":
                 proof = _audit(store, action)
             elif action in {"draft", "save"}:
                 proof = _play(store, action)
@@ -220,6 +290,10 @@ def _main():
                 with closing(L5Runtime.open(store, "run", "branch")) as rt:
                     if action.startswith("finish-"):
                         proof = _finish(rt, int(action[-1]))
+                    elif action.startswith("last-"):
+                        proof = _last(rt, action[5:])
+                    elif action.startswith(("stop-", "pass-")):
+                        proof = _after_commit(rt, store, action[5:], fail=action.startswith("stop-"))
                     else:
                         proof = _fault(rt, store, action[len("fault-"):-2], int(action[-1]))
     print(json.dumps({**proof, "compacting": isinstance(configured_history(), CompactHistory)}))

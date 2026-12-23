@@ -189,7 +189,10 @@ Selhání kompakce (po koordinační revizi):
 - **Po zápisu** je krok trvalý, ale runtime ho nepřijal celý. Takový runtime teď
   výslovně odmítne čtení, náhled, opakování, další krok, Save i Restore a žádá nové
   otevření. To krok obnoví ze žurnálu a kariéra pokračuje se stejnými otisky jako
-  nepřerušená. Ochrana platí pro každé selhání v tomto místě, i bez kompakce.
+  nepřerušená. Ochrana platí i bez kompakce.
+- **Po zápisu Save nebo Restore** platí totéž. Nezávislá revize tu našla starší chybu:
+  selhala-li paměť hned po zápisu, runtime pracoval dál a mohl uložit Save, který už
+  úplný Replay nedokázal zopakovat. Uložená data před tím Save zůstala v pořádku.
 - **Při otevření** se kariéra neotevře a databáze zůstane beze změny.
 
 Ověřuje `tests/experiment_gen2/test_gen2_compact_history_runtime.py` vloženou chybou

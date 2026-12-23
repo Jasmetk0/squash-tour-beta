@@ -1,0 +1,260 @@
+"""Matches of one slot played in child processes: equal results, order, failures and Saves."""
+
+import json
+import logging
+import os
+import pickle
+import subprocess
+import sys
+import time
+from contextlib import closing
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from beta_engine.domain.matches.models import MatchResult
+from beta_engine.domain.tournaments.calendar_global_slots import slot_match_source
+from beta_engine.experiment_gen2 import match_workers
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+
+def _tasks(count):
+    from tools.bench_match_engine import build_cases
+
+    return [(case.context, case.simulation_seed, case.snapshot_hash, case.effective_match_health)
+            for case in build_cases(count)]
+
+
+def _wait(workers):
+    deadline = time.monotonic() + 60
+    while not all(child.ready or child.connection.poll() for child in workers.children):
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+
+
+@pytest.fixture
+def workers():
+    pool = match_workers.MatchWorkers(2, match_workers._settings())
+    try:
+        yield pool
+    finally:
+        processes = [child.process for child in pool.children]
+        pool.close()
+        assert not any(process.is_alive() for process in processes)
+
+
+def _text(results):
+    return [result.model_dump_json() for result in results]
+
+
+def test_results_are_equal_and_ordered(workers):
+    tasks = _tasks(7)
+    expected = [match_workers._play(*task) for task in tasks]
+    early = workers.results(tasks)  # whether or not a child is ready yet
+    _wait(workers)
+    before = workers.played
+    for verify in (False, True):
+        results = workers.results(tasks, verify=verify)
+        assert results == expected and _text(results) == _text(expected) == _text(early)
+        assert [type(result) for result in results] == [MatchResult] * 7
+    assert workers.played == before + 14  # none of them in this process
+    assert workers.results([]) == []
+
+
+def test_a_lost_child_is_replaced_by_this_process(workers, caplog):
+    tasks = _tasks(5)
+    _wait(workers)
+    workers.results(tasks[:2])
+    workers.children[0].process.terminate()
+    workers.children[0].process.join()
+    with caplog.at_level(logging.WARNING):
+        assert workers.results(tasks) == [match_workers._play(*task) for task in tasks]
+    assert len(workers.children) == 1 and "match worker stopped" in caplog.text
+    workers.children[0].process.terminate()
+    workers.children[0].process.join()
+    assert workers.results(tasks) == [match_workers._play(*task) for task in tasks]
+    assert not workers.children and workers.results(tasks) is None
+
+
+@pytest.mark.parametrize("fault", ("damaged", "late"))
+def test_a_damaged_or_missing_answer_is_calculated_here(workers, monkeypatch, fault):
+    tasks = _tasks(4)
+    _wait(workers)
+    workers.results(tasks[:2])
+    child = workers.children[0]
+    if fault == "damaged":
+        monkeypatch.setattr(match_workers._Child, "reply", _damaged(child, match_workers._Child.reply))
+    else:
+        monkeypatch.setattr(child, "late", lambda: child.playing is not None)
+    assert workers.results(tasks) == [match_workers._play(*task) for task in tasks]
+    assert child not in workers.children
+
+
+def _damaged(broken, reply):
+    def answer(self):
+        if self is not broken:
+            return reply(self)
+        real = self.connection
+        payloads = [real.recv_bytes(), real.recv_bytes()[:-1] + b"?"]
+        self.connection = SimpleNamespace(recv_bytes=lambda: payloads.pop(0))
+        try:
+            return reply(self)
+        finally:
+            self.connection = real
+
+    return answer
+
+
+def test_a_wrong_result_is_never_accepted(workers, monkeypatch):
+    tasks = _tasks(3)
+    _wait(workers)
+    other = pickle.dumps(match_workers._play(*tasks[2]))
+    monkeypatch.setattr(match_workers._Child, "reply", _replaced(other))
+    with pytest.raises(G2IntegrityError, match="another match"):
+        workers.results(tasks[:2], verify=True)
+    assert not workers.children
+
+
+def test_an_unknown_object_is_never_accepted(workers, monkeypatch):
+    _wait(workers)
+    monkeypatch.setattr(match_workers._Child, "reply", _replaced(pickle.dumps({"winner": "A"})))
+    with pytest.raises(G2IntegrityError, match="something else"):
+        workers.results(_tasks(2))
+
+
+def _replaced(payload, reply=match_workers._Child.reply):
+    return lambda self: None if reply(self) is None else payload
+
+
+def test_an_interruption_leaves_no_child_with_an_open_match(workers, monkeypatch):
+    _wait(workers)
+    processes = [child.process for child in workers.children]
+    monkeypatch.setattr(match_workers.pickle, "loads", _interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        workers.results(_tasks(4))
+    monkeypatch.undo()
+    assert not workers.children and not any(process.is_alive() for process in processes)
+
+
+def _interrupted(_):
+    raise KeyboardInterrupt
+
+
+def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch):
+    class Store:
+        pass
+
+    started = []
+
+    class Workers:
+        def __init__(self, count, settings):
+            self.settings, self.closed = settings, False
+            started.append(self)
+
+        def close(self):
+            self.closed = True
+
+        def results(self, tasks, *, verify):
+            return tasks, verify
+
+    monkeypatch.setattr(match_workers, "MatchWorkers", Workers)
+    monkeypatch.setattr(match_workers, "_WORKERS", None)
+    monkeypatch.setattr(match_workers, "_OWNER", None)
+    first, second = (SimpleNamespace(store=Store(), _replay=False) for _ in range(2))
+    replay = SimpleNamespace(store=Store(), _replay=True)
+    monkeypatch.delenv(match_workers.FLAG, raising=False)
+    match_workers.prepare(first)
+    monkeypatch.setenv(match_workers.FLAG, "1")
+    match_workers.prepare(replay)
+    assert not started
+    match_workers.prepare(first)
+    match_workers.prepare(first)
+    match_workers.prepare(second)
+    assert len(started) == 1
+    with match_workers.active_match_workers(replay):
+        assert slot_match_source.get() is None
+    with match_workers.active_match_workers(second):
+        assert slot_match_source.get()("tasks") == ("tasks", False)
+    assert slot_match_source.get() is None
+    match_workers.release(first.store)
+    assert not started[0].closed
+    monkeypatch.setenv(match_workers.RNG_FLAG, "changed")
+    with match_workers.active_match_workers(second):  # its children have another switch
+        assert slot_match_source.get() is None
+    match_workers.prepare(second)
+    assert started[0].closed and len(started) == 2
+    match_workers.release(second.store)
+    assert started[1].closed and match_workers._WORKERS is None
+
+
+@pytest.mark.parametrize("held, readers, expected", [
+    (None, 4, 0), (500, 4, 4), (500, 3, 3), (500, 1, 0), (6400, 4, 0), (6200, 4, 2)])
+def test_the_number_of_children_respects_memory_and_cores(monkeypatch, held, readers, expected):
+    monkeypatch.setattr(match_workers, "resident_mib", lambda: held)
+    monkeypatch.setattr(match_workers, "reader_limit", lambda **_: readers)
+    assert match_workers._count() == expected
+
+
+@pytest.fixture(scope="module")
+def career(tmp_path_factory):
+    """One migrated career with two playable slots of several matches."""
+    from tests.experiment_gen2.test_gen2_hybrid_handoff import _migrate
+
+    return _migrate(tmp_path_factory.mktemp("matches"))
+
+
+def _child(database, mode):
+    env = {**os.environ, "SQUASH_GEN2_MATCH_WORKERS": mode, "SQUASH_GEN2_MAX_READERS": "4"}
+    result = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(database)],
+                            capture_output=True, text=True, timeout=180, env=env)
+    assert result.returncode == 0, (result.stderr, result.stdout)
+    return json.loads(result.stdout.splitlines()[-1])
+
+
+def test_saves_are_equal_and_an_ordinary_replay_accepts_them(career, tmp_path):
+    from tests.experiment_gen2.test_gen2_hybrid_handoff import _copy
+
+    proofs = []
+    for mode in ("0", "1", "verify"):
+        target = tmp_path / f"{mode}.sqlite"
+        _copy(career, target)
+        proof = _child(target, mode)
+        assert proof.pop("played") == (proof["matches"] if mode != "0" else 0)
+        proofs.append(proof)
+    assert proofs[0] == proofs[1] == proofs[2] and proofs[0]["matches"] >= 4
+
+
+def _main():
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    configure_internal_runtime()
+    from beta_engine.experiment_gen2.l5audit import replay_audit
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+    from tests.experiment_gen2.test_gen2_hybrid_handoff import _execute
+
+    match_workers._count = lambda: 2  # also on a machine with little free memory
+    played = matches = 0
+    with closing(L5Store(Path(sys.argv[1]), run_id="run")) as store:
+        with closing(L5Runtime.open(store, "run", "branch")) as rt:
+            match_workers.prepare(rt)
+            workers = match_workers._WORKERS
+            assert (workers is None) == (os.environ[match_workers.FLAG] == "0")
+            for index in range(2):
+                if workers is not None:
+                    _wait(workers)
+                _execute(rt, f"step-{index}")
+                matches += len(rt.cp.events[-1].accepted)
+            rt.save("both")
+            proof = {"root": rt.head_root, "cp": rt.cp_fp, "tour": rt.tour_fingerprint, "matches": matches}
+            played = workers.played if workers is not None else 0
+            processes = [child.process for child in workers.children] if workers is not None else []
+        report = replay_audit(store, "run", "branch", from_anchor=False)
+        assert workers is None or workers.played == played
+    assert not any(process.is_alive() for process in processes)
+    print(json.dumps({**proof, "played": played, "replayed": [report["head"], report["revisions"]]}))
+
+
+if __name__ == "__main__":
+    _main()

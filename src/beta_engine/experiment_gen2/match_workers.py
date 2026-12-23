@@ -139,20 +139,22 @@ class MatchWorkers:
             return None
         results, waiting = [None] * len(tasks), deque(range(len(tasks)))
         try:
-            while waiting or any(child.playing for child in self.children):
+            while waiting or self._busy():
                 self._request(tasks, waiting)
-                busy = any(child.playing for child in self.children)
-                for child in self._answering(wait=busy):
+                for child in self._answering(wait=self._busy()):
                     index, reply = self._take(child, tasks, waiting)
                     if reply is not None:
                         results[index] = self._result(tasks[index], reply, verify)
-                if not busy and waiting:  # no child is ready yet, or none is left
+                if waiting and not self._busy():  # no child is ready yet, or none is left
                     index = waiting.popleft()
                     results[index] = _play(*tasks[index])
         except BaseException:
             self.close()  # a child may still be busy with this slot
             raise
         return results
+
+    def _busy(self):
+        return any(child.playing for child in self.children)
 
     def _request(self, tasks, waiting):
         """Give every idle child a match."""

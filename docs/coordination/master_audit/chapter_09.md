@@ -4,18 +4,18 @@
 
 **23. 12. 2026 · první průchod.** Admin na obou revizích přijal čtyři hráče, oddělil potvrzení od Save a po restartu vrátil stejný stav. Při kombinaci zámku pole a regenerace jsem u stejného ID naměřil změnu uzamčené hodnoty z 99 na 60. V odděleném starším registru se navíc ztrácí omezení země u prázdné sezony. Startovní generátor používá pevný počet a přímý odhad schopnosti. V prozkoumané nativní cestě C se další ročníky samy nedoplňují.
 
-**N = 542 · E = 484.** Audit B 440/484 (90,9 %), C 440/484 (90,9 %). Ověřeno B 1/484 (0,2 %), C 1/484 (0,2 %). Ověřená výjimka 0010 říká jen to, že Run může mít méně než tisíc hráčů. Jde o první průchod, nikoli odhad připravenosti.
+**N = 542 · E = 484.** Audit B 484/484 (100,0 %), C 484/484 (100,0 %). Ověřeno B 1/484 (0,2 %), C 1/484 (0,2 %). Ověřená výjimka 0010 říká jen to, že Run může mít méně než tisíc hráčů. Všech 484 evidovaných účinných položek posouzeno na obou pinech; nejde o odhad připravenosti.
 
 | Stav | B | C |
 |---|---:|---:|
 | IMPLEMENTED & VERIFIED | 1 | 1 |
-| IMPLEMENTED | 59 | 61 |
-| PARTIAL | 300 | 302 |
+| IMPLEMENTED | 63 | 65 |
+| PARTIAL | 328 | 330 |
 | INCORRECT | 24 | 25 |
-| NOT IMPLEMENTED | 56 | 51 |
+| NOT IMPLEMENTED | 68 | 63 |
 | UNDECIDED | 56 | 56 |
 | SUPERSEDED | 2 | 2 |
-| NOT YET AUDITED | 44 | 44 |
+| NOT YET AUDITED | 0 | 0 |
 
 ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, sedm buněk, prefix `| MA-09-`, B/C ve čtvrté a páté buňce. E vynechává otevřené a nahrazené. Audit zahrnuje prvních pět stavů.
 
@@ -511,8 +511,8 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0440 | 1674 | Věk respektuje skutečné W | PARTIAL | PARTIAL | A | Ø |
 | MA-09-0441 | 1674 | Vývoj respektuje skutečné W | INCORRECT | INCORRECT | M | P9 |
 | MA-09-0442 | 1676 | Vývoj podle podmínek příslušných let | INCORRECT | INCORRECT | M | Ø |
-| MA-09-0443 | 1676 | Šest Country ratingů ovlivňuje příležitosti | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0444 | 1676 | Ovlivňují objevení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0443 | 1676 | Šest Country ratingů ovlivňuje příležitosti | PARTIAL | PARTIAL | R09HIST | Ø |
+| MA-09-0444 | 1676 | Ovlivňují objevení | PARTIAL | PARTIAL | R09HIST | Ø |
 | MA-09-0445 | 1676 | Ovlivňují vývoj | PARTIAL | PARTIAL | M | Ø |
 | MA-09-0446 | 1676 | Žádný národní vrozený potenciál | PARTIAL | PARTIAL | M | Ø |
 | MA-09-0447 | 1676 | Žádná národní technická DNA | PARTIAL | PARTIAL | M | Ø |
@@ -525,28 +525,28 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0454 | 1678 | Zachovat identitu | PARTIAL | PARTIAL | S | Ø |
 | MA-09-0455 | 1678 | Zachovat reprodukovatelné vstupy | PARTIAL | PARTIAL | S | Ø |
 | MA-09-0456 | 1678 | Zachovat seed | PARTIAL | PARTIAL | S | Ø |
-| MA-09-0457 | 1678 | Zachovat verzi modelu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0458 | 1678 | Kdo skončí během Runu, zůstane v historii · §21 | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0459 | 1680 | Doporučit očekávaný počet současných hráčů z historických populací a Country podmínek | NOT YET AUDITED | NOT YET AUDITED | M≠ | Ø |
+| MA-09-0457 | 1678 | Zachovat verzi modelu | PARTIAL | PARTIAL | R09HIST | Ø |
+| MA-09-0458 | 1678 | Kdo skončí během Runu, zůstane v historii · §21 | PARTIAL | PARTIAL | R09HIST | Ø |
+| MA-09-0459 | 1680 | Doporučit očekávaný počet současných hráčů z historických populací a Country podmínek | NOT IMPLEMENTED | NOT IMPLEMENTED | R09HIST M≠ | Ø |
 | MA-09-0460 | 1680 | Přirozený počet plyne z generací, variability a kariér | INCORRECT | INCORRECT | M / M+G | P9 |
 | MA-09-0461 | 1680 | Připustit přesný ruční počet | PARTIAL | PARTIAL | A | Ø |
-| MA-09-0462 | 1680 | Nevydávat ruční počet za přirozený výsledek | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0463 | 1680 | Nedostatek k cíli přiznat a řešit konfigurací nebo kalibrací | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0464 | 1680 | Nedoplňovat umělé hráče potichu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0462 | 1680 | Nevydávat ruční počet za přirozený výsledek | PARTIAL | PARTIAL | R09HIST | Ø |
+| MA-09-0463 | 1680 | Nedostatek k cíli přiznat a řešit konfigurací nebo kalibrací | PARTIAL | PARTIAL | R09HIST | Ø |
+| MA-09-0464 | 1680 | Nedoplňovat umělé hráče potichu | PARTIAL | PARTIAL | R09HIST | Ø |
 | MA-09-0465 | 1682 | Před W1 opakovaně měnit generační podmínky | PARTIAL | PARTIAL | S | Ø |
-| MA-09-0466 | 1682 | Opakovaně regenerovat celý výchozí svět | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0466 | 1682 | Opakovaně regenerovat celý výchozí svět | PARTIAL | PARTIAL | R09REGEN | Ø |
 | MA-09-0467 | 1682 | Vybrané země | PARTIAL | PARTIAL | L | Ø |
-| MA-09-0468 | 1682 | Vybrané generace | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0469 | 1682 | Vybrané hráče | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0468 | 1682 | Vybrané generace | NOT IMPLEMENTED | NOT IMPLEMENTED | R09REGEN | Ø |
+| MA-09-0469 | 1682 | Vybrané hráče | PARTIAL | PARTIAL | R09REGEN | Ø |
 | MA-09-0470 | 1682 | Zachovat zámky profilů | PARTIAL | PARTIAL | L | Ø |
 | MA-09-0471 | 1682 | Zachovat zámky polí | INCORRECT | INCORRECT | K2 | Ø |
-| MA-09-0472 | 1682 | Zachovat skupiny | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0472 | 1682 | Zachovat skupiny | NOT IMPLEMENTED | NOT IMPLEMENTED | R09REGEN | Ø |
 | MA-09-0473 | 1682 | Zachovat session mechanismy | PARTIAL | PARTIAL | K | Ø |
-| MA-09-0474 | 1682 | Ukázat neproveditelné vazby | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0475 | 1682 | Pozdější změny pouze auditovaným zásahem | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0476 | 1682,1694 | Náhled, diff a potvrzení dopadů na ranking | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0477 | 1682,1694 | Totéž na přihlášky | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0478 | 1682,1694 | Totéž na další závislosti | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0474 | 1682 | Ukázat neproveditelné vazby | PARTIAL | PARTIAL | R09REGEN | Ø |
+| MA-09-0475 | 1682 | Pozdější změny pouze auditovaným zásahem | PARTIAL | PARTIAL | R09REGEN | Ø |
+| MA-09-0476 | 1682,1694 | Náhled, diff a potvrzení dopadů na ranking | NOT IMPLEMENTED | NOT IMPLEMENTED | R09REGEN | Ø |
+| MA-09-0477 | 1682,1694 | Totéž na přihlášky | NOT IMPLEMENTED | NOT IMPLEMENTED | R09REGEN | Ø |
+| MA-09-0478 | 1682,1694 | Totéž na další závislosti | NOT IMPLEMENTED | NOT IMPLEMENTED | R09REGEN | Ø |
 | MA-09-0479 | 1684 | Přijetí přesně prohlédnutého výsledku bez přelosování | PARTIAL | PARTIAL | S | Ø |
 | MA-09-0480 | 1684 | Odmítnutý výsledek není autoritativní | PARTIAL | PARTIAL | S | Ø |
 | MA-09-0481 | 1684 | Nová varianta výslovně ruší starý souhlas | PARTIAL | PARTIAL | S | Ø |
@@ -564,7 +564,7 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0493 | 1686 | Kalibrace retirementu | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0494 | 1688,1702 | Odložené použití ručních startovních pravidel na budoucí intake bez implicitní volby | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0495 | 1688 | Nepotvrzená alternativní výchozí volba konkrétních hráčů či receptu · viz M6385 | UNDECIDED | UNDECIDED | M | Ø |
-| MA-09-0496 | 1688 | Zachovat verzovanou konfiguraci a původ Package | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0496 | 1688 | Zachovat verzovanou konfiguraci a původ Package | PARTIAL | PARTIAL | R09REGEN | Ø |
 
 ### 9.9 · Přesné kvóty, odchylky a místní regenerace
 
@@ -581,28 +581,28 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 | MA-09-0505 | 1682,1694 | Zachovat přesně jejich atributy | PARTIAL | PARTIAL | L | Ø |
 | MA-09-0506 | 1682,1694 | Regenerovat jen dotčenou část a nutné návaznosti | PARTIAL | PARTIAL | L | Ø |
 | MA-09-0507 | 1682,1694 | Při blokující společné podmínce nejprve zobrazit konflikt | INCORRECT | INCORRECT | L | Ø |
-| MA-09-0508 | 1682,1694 | Nabídnout výslovné řešení bez skrytého přelosování | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0509 | 1682,1694 | Bez automatického zásahu do sportovní historie | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0510 | 1696 | Porovnat skutečný návrh s přirozeným očekáváním téhož světa a modelu | NOT YET AUDITED | NOT YET AUDITED | Q≠ | Ø |
-| MA-09-0511 | 1696 | Zvýraznit velké odchylky | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0512 | 1696 | Nevydávat základ za jistotu ani povinný ideál | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0513 | 1696 | Odlišit Vynuceno zadáním od dalších neobvyklostí | NOT YET AUDITED | NOT YET AUDITED | Q≠ | Ø |
-| MA-09-0514 | 1696 | Neobvyklost sama není porušení, oddělit varování a tvrdou validaci | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0508 | 1682,1694 | Nabídnout výslovné řešení bez skrytého přelosování | PARTIAL | PARTIAL | R09REGEN | Ø |
+| MA-09-0509 | 1682,1694 | Bez automatického zásahu do sportovní historie | PARTIAL | PARTIAL | R09REGEN | Ø |
+| MA-09-0510 | 1696 | Porovnat skutečný návrh s přirozeným očekáváním téhož světa a modelu | NOT IMPLEMENTED | NOT IMPLEMENTED | R09NAT Q≠ | Ø |
+| MA-09-0511 | 1696 | Zvýraznit velké odchylky | PARTIAL | PARTIAL | R09NAT | Ø |
+| MA-09-0512 | 1696 | Nevydávat základ za jistotu ani povinný ideál | PARTIAL | PARTIAL | R09NAT | Ø |
+| MA-09-0513 | 1696 | Odlišit Vynuceno zadáním od dalších neobvyklostí | PARTIAL | PARTIAL | R09NAT Q≠ | Ø |
+| MA-09-0514 | 1696 | Neobvyklost sama není porušení, oddělit varování a tvrdou validaci | PARTIAL | PARTIAL | R09NAT | Ø |
 | MA-09-0515 | 1698 | Kvóta nezmění retirement podle národnosti | PARTIAL | PARTIAL | M | Ø |
-| MA-09-0516 | 1698 | Hledat přípustnou zjednodušenou minulost v platném modelu | NOT YET AUDITED | NOT YET AUDITED | M≠ | P9 |
-| MA-09-0517 | 1698 | Vysvětlit doložené atypické znaky | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0518 | 1698 | Netvrdit větší minulé ročníky či méně retirementů bez výpočtu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0519 | 1698 | Změna generačních nebo kariérních pravidel je zvláštní vstup bez národního potenciálu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0520 | 1700 | Zastavit dlouhý výpočet | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0521 | 1700 | Prohlédnout průběžné nejlepší návrhy | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0522 | 1700 | 73 z 80 označit jako nesplněno | NOT YET AUDITED | NOT YET AUDITED | Q≠ | Ø |
-| MA-09-0523 | 1700 | Nelze přijmout jako 80 | NOT YET AUDITED | NOT YET AUDITED | Q≠ | Ø |
-| MA-09-0524 | 1700 | Pokračovat s menším počtem jen po explicitní změně | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0525 | 1700 | Znovu validovat | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0526 | 1700 | Znovu přijmout | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0527 | 1700 | Částečný návrh není autoritativní | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0528 | 1700 | Zastavení samo nic nepřidá | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0529 | 1700 | Zastavení samo nic neuloží | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0516 | 1698 | Hledat přípustnou zjednodušenou minulost v platném modelu | NOT IMPLEMENTED | NOT IMPLEMENTED | R09NAT M≠ | P9 |
+| MA-09-0517 | 1698 | Vysvětlit doložené atypické znaky | NOT IMPLEMENTED | NOT IMPLEMENTED | R09NAT | Ø |
+| MA-09-0518 | 1698 | Netvrdit větší minulé ročníky či méně retirementů bez výpočtu | PARTIAL | PARTIAL | R09NAT | Ø |
+| MA-09-0519 | 1698 | Změna generačních nebo kariérních pravidel je zvláštní vstup bez národního potenciálu | PARTIAL | PARTIAL | R09NAT | Ø |
+| MA-09-0520 | 1700 | Zastavit dlouhý výpočet | NOT IMPLEMENTED | NOT IMPLEMENTED | R09STOP | Ø |
+| MA-09-0521 | 1700 | Prohlédnout průběžné nejlepší návrhy | NOT IMPLEMENTED | NOT IMPLEMENTED | R09STOP | Ø |
+| MA-09-0522 | 1700 | 73 z 80 označit jako nesplněno | PARTIAL | PARTIAL | R09STOP Q≠ | Ø |
+| MA-09-0523 | 1700 | Nelze přijmout jako 80 | IMPLEMENTED | IMPLEMENTED | R09STOP Q≠ | Ø |
+| MA-09-0524 | 1700 | Pokračovat s menším počtem jen po explicitní změně | PARTIAL | PARTIAL | R09STOP | Ø |
+| MA-09-0525 | 1700 | Znovu validovat | PARTIAL | PARTIAL | R09STOP | Ø |
+| MA-09-0526 | 1700 | Znovu přijmout | PARTIAL | PARTIAL | R09STOP | Ø |
+| MA-09-0527 | 1700 | Částečný návrh není autoritativní | IMPLEMENTED | IMPLEMENTED | R09STOP | Ø |
+| MA-09-0528 | 1700 | Zastavení samo nic nepřidá | PARTIAL | PARTIAL | R09STOP | Ø |
+| MA-09-0529 | 1700 | Zastavení samo nic neuloží | PARTIAL | PARTIAL | R09STOP | Ø |
 | MA-09-0530 | 1702 | Efektivní solver bez předepsaného rejection samplingu | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0531 | 1702 | Měření neobvyklosti | UNDECIDED | UNDECIDED | M | Ø |
 | MA-09-0532 | 1702 | Limity výpočtu bez předepsaného počtu pokusů | UNDECIDED | UNDECIDED | M | Ø |
@@ -616,11 +616,11 @@ ID 0001–0542 jsou souvislá, další volné 0543. Kontrola jako v metodice, se
 |---|---|---|---|---|---|---|
 | MA-09-0536 | 1497,1678 | Start bez nutnosti vytvářet již retired historické hráče | PARTIAL | PARTIAL | S | Ø |
 | MA-09-0537 | 1511 | Spuštění bez ručně dopsaných souhrnů titulů či nejlepšího rankingu bez výsledků | PARTIAL | PARTIAL | S | Ø |
-| MA-09-0538 | 1519,1527 | Historická policy ponechá status i při pozdějším odmítnutí pro kapacitu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0539 | 1539 | Aktivní řízení hráče nepřechází trvale na Admina ani po zásahu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0540 | 1639 | Není povinné předgenerovat všechny sezony | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0541 | 1678 | + Volitelně zobrazit agregáty vyřazených | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-09-0542 | 1678 | Není nutno uchovat detail a profily předstartovních vyřazených | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-09-0538 | 1519,1527 | Historická policy ponechá status i při pozdějším odmítnutí pro kapacitu | PARTIAL | PARTIAL | R09TAIL | Ø |
+| MA-09-0539 | 1539 | Aktivní řízení hráče nepřechází trvale na Admina ani po zásahu | PARTIAL | PARTIAL | R09TAIL | Ø |
+| MA-09-0540 | 1639 | Není povinné předgenerovat všechny sezony | IMPLEMENTED | IMPLEMENTED | R09TAIL | Ø |
+| MA-09-0541 | 1678 | + Volitelně zobrazit agregáty vyřazených | NOT IMPLEMENTED | NOT IMPLEMENTED | R09TAIL | Ø |
+| MA-09-0542 | 1678 | Není nutno uchovat detail a profily předstartovních vyřazených | IMPLEMENTED | IMPLEMENTED | R09TAIL | Ø |
 
 ## Důkazy
 
@@ -801,3 +801,18 @@ Vlastní návrhy mimo rozhodnutí i počty. Nemění váhy, velikosti ročníků
 **R09ADD (0427–0435):** [Selected Append UI](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunInitialWorldSelectedAppendPanel.tsx#L85-L145) validates exact selected IDs/fingerprints, unchanged old player models, explicit consent; onSuccess L134–136 **clears source, candidate and selected list** rather than retaining unselected remainder of this preview. **FIND-09-009 · P1 · MA-09-0427 both pins INCORRECT (static)**; existing J exact accepted append not disputed. No silent loss of Saved player history; UI proposal-only unselected generated profiles no longer accessible from this in-session source, independent named proposal may exist. [Backend compose](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_world_initial_world_service.py#L194-L264) accepts full reviewed generation plus sorted selected IDs, foreign World/duplicates rejected, stores append provenance preserving incumbent bytes. Actual scope validates selected count/identity and exact source, not a separate amended subset quota/condition rule; P 0428–29. UI only creates new source seed/count, no arbitrary quota combination. Do not equate exact selected subset with proving revised constraints. I 0433 guard Week1 saved untouched no ranking activity, separate manual Save; does not declare overall readiness. P 0434 typed state/version/provenance, separate request not generic versioned expansion after start, I 0435 [F79-07 acceptance report](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/docs/PRE_ALPHA_SELECTED_APPEND_BROWSER_ACCEPTANCE_V79.md) exact documented opening-only browser sequence; prior J test evidence scoped, not new execution. Recommendation (nonbinding): retain immutable source proposal and mark committed IDs unavailable; explicit revised subset scope and review counts/constraints incl shared memberships before confirmation; never overwrite existing player IDs. Keep this behind ordinary native generation reliability, but M1667 explicit PA requirement.
 
 74 B/C U assessed, verified unchanged; §9 next final 44 B/C U §9.8–9.9.
+
+
+## §9.8–9.9 residual · historické podmínky, místní změny, odchylky
+
+**R09HIST (0443–0464):** [§5 G/I/N/T05-1/2](chapter_05.md) already checks actual B/C weights and difference of country-development rating input at materialization (11 identical canonical birth profiles under four ratings1→10; not lifelong model proof). [B/C weekly intake planner](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/weekly_intake.py#L97-L149) birth-year population+popularity/access, largest remainder; [initial_pool _current_ability](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/initial_pool.py#L1047-L1077) country pipeline affects realised level, not potential; legacy four-weight environment, native birth profile not country-specific. P 0443/44 for some opportunity and discovery inputs, not six independently effective discovery/conversion/development channels through sport career; no new weight approval. [Native cohort source policy](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/native_calendar_cohort_service.py#L167-L219) freezes clock/profile/quality policy, source fingerprints and deterministic seeds; opening [InitialWorldState](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/initial_world.py#L39-L95) versioned source kind, generation/source fingerprint, bootstrap seed, adoption and append lineage. P 0457 versioned model provenance not independent historical development of each cohort. P 0458 lifecycle retirement and career `retired_player_ids` history actual, not proven full canonical records (§21 T21-1). N 0459 expected current *surviving* population across historical cohorts absent: actual initial pool fixed target (metadata records target, generated/preserved counts) and cohort annual target=base×growth×variation, not estimate of active 15–45 at Run start. P 0462–64 explicit/manual request count label, mismatch conflicts, no separate recommended natural baseline and deficiency-calibration or general controlled rejection against FAX ≥1000. K2/L known counterexamples, no new unreported artificial-player incident. D08 calibration open; prioritize correct ordinary cohort lifecycle before increasing target.
+
+**R09REGEN (0466–0496,0508/09):** existing §9 S/A/K/Q/J/L evidence and [RunInitialWorldSetupPanel L143–209](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunInitialWorldSetupPanel.tsx#L143-L209) actual repeated new preview resets approval/Keep before Adopt, requires clean saved source/no existing InitialWorld. P 0466/69 full unadopted regen and selectable complement via Keep (K2 known lock bug); N 0468 birth-generation subset and 0472 general inherited groups, not covered by season/country scoped legacy regeneration. P 0474 supported quota/age conflict and actual locked conflict bug L, no broad dependency planner. P 0475 after-start explicit reviewed health/other scoped edit and immutable Saved history (§7/8/11); not general player regenerate. N 0476–78 integrated future impact preview/diff/confirmation on entry/ranking/other causal dependencies after a player reroll, existing ordinary operation-specific gates not equivalent. P 0496 versioned package/seed evidence, automatic future use remains deferred M1688. P 0508/09 explicit review/accept and conflict messages with immutable old Saved, no general constraint-repair choice, no evidence of auto rewrite of sporting history; earlier L is unsupported scope/lock defect not historical sporting mutation. Recommendation: after start do not regenerate existing population as baseline; explicit typed effective-week amendment with dependency impact and optional branch, not silent seed change/rewriting result data.
+
+**R09NAT (0510–0519):** [GeneratedPlayerReviewInspector](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/GeneratedPlayerReviewInspector.tsx#L43-L59) sums real preview counts; [TalentPreview](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/pages/TalentPreviewPage.tsx#L60-L68) mathematical cohort expectation separate, legacy actual/intake confirmation in §5. N 0510 no paired unconditioned surviving opening population and actual proposal using same world/model; P 0511–14 earlier separate annual expected/generated and staged field indicators, not same baseline or complete classification unusual vs hard-invalid. No certainty claim in expected layer. N 0516/17 derive plausible prior cohort sizes/career/retirement path and explain atypical signs, absent actual historical solver R09OPEN/PREH and §11 D. P 0518/19 direct generator reports observed source count not fictional historical inference, separate config/source and no country-dependent innate potential observed in §5 T05-2, but no valid historical alternatives. No extra statistical target approved. Prefer compare initial and later cohort **same authoritative model** over ad hoc target-size smoothing; keep source/pop/year ambiguity explicit.
+
+**R09STOP (0520–0529):** no search/cancel/best-so-far career generation controller found in B/C API/web; generation is synchronous preview service, separate simulation Task Center and single-match reconstruction not same solver. N 0520/21. [InitialPoolResult](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/players/initial_pool.py#L591-L614) actual generated/preserved count plus target and fingerprint; [proposal historical read](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/api/routers/admin_players.py#L771-L784) exact count vs target validation, UI [L191–202](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunInitialWorldSetupPanel.tsx#L191-L202) rejects inconsistent preview. P 0522 mismatch rejects but not display partial 73 of80 as failed candidate; I 0523 valid reviewed Run-owned exact preview gate, separate legacy L incorrect silent target override still recorded (do not claim all generation routes protected). P 0524–26 user can explicitly change target and regenerate then accept, not interrupted partial solver handoff. I 0527 read-only preview not authoritative; P 0528/29 preview no writes, no actual cancellation action to demonstrate. User-approved solver method and numeric thresholds remain open M1702. No new paid compute.
+
+**R09TAIL (0538–0542):** P 0538 older first valid submission lifecycle preserves recorded entry even if later cut excludes, specific historical WC trigger absent (R09MEM). P 0539 normal AI not permanent Admin ownership, explicit manual intervention generic §17.6 incomplete. I 0540 no requirement to pre-generate all seasons: existing native epoch materialization per supported future cohort, C G inability to automatically create new source remains distinct gap. N 0541 no historical pre-start discarded population aggregates, no actual prior cohorts solver. I 0542 opening payload contains only active identities and no requirement to materialize already retired pre-Run biographies, [InitialWorld validator L70–83](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/initial_world.py#L70-L83); do not conflate pre-start excluded vs played careers later, D07 no deletion of actual history.
+
+**§9 closure:** 542 stable IDs, E484, B/C 484/484 recorded effective assessed, V1/1 unchanged; 44 B/C last U resolved. Existing P1 generation locks (99→60) and actual silent target/constraint override, distinct opening vs intake models, missing automatic cohort materialization in C G, selected append clears unselected ephemeral remainder, and incomplete v87 birth/sport retirement/visibility evidence remain. No production changes, no new sports rule. For calibration and tests, first fix ordinary lifecycle and explicit validation/ownership, then compare actual small paired cohorts under same W52/W61 policy and long reference season, using existing witnesses. Next §10.

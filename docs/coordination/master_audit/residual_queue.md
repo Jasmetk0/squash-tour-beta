@@ -1,6 +1,6 @@
 # Residual audit queue · další práce
 
-23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B660 C641 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
+23.12. 2026, audit head 6545add6cd46582f9cf5b89d52aea856b221eacf. První **tematický průchod všemi 36 kapitolami i preambulí** je nyní pokryt; NE kompletní atomizace nebo audit všech requirementů. V původních osmi kapitolách je atomizace úplná, 19 detailních kapitol §4–6 a §12–27 má výřezy. §28–36 z velké části alias/provenance/governance. MA 6143 / E5593, U B616 C597 (aktualizace §3, §4, §6, §7, §13–18, §26 residual pass; pododdíly dole mají dosavadní snapshot, přesné aktuální U v příslušných chapter souborech). Žádné procento celé specifikace.
 
 ## Postup (doporučení auditora)
 
@@ -29,7 +29,7 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 | [§8](chapter_08.md) | atomized | 87 | 0 | 0 | 0 | MA-08-0088 |
 | [§24](chapter_24.md) | partial/alias | 68 | 0 | 0 | 0* | MA-24-0069 |
 | [§25](chapter_25.md) | partial/alias | 148 | 0 | 0 | 0* | MA-25-0149 |
-| [§9](chapter_09.md) | atomized | 542 | 44 | 44 | 0 | MA-09-0543 |
+| [§9](chapter_09.md) | atomized | 542 | 0 | 0 | 0 | MA-09-0543 |
 | [§10](chapter_10.md) | atomized | 273 | 66 | 66 | 3 | MA-10-0274 |
 | [§11](chapter_11.md) | atomized | 919 | 161 | 161 | 4 | MA-11-0920 |
 | [§12](chapter_12.md) | partial/alias | 45 | 7 | 7 | 0 | MA-12-0046 |
@@ -429,3 +429,5 @@ Pořadí tabulky je priorita, nikoli hodnota completeness. U sloupce jsou počet
 **§9.2–4 R09VIS/IMPORT/Q/UI/PREH:** 68B/67C U assessed, now B/C366 of484 E U118/118, V1/1. MA6143 E5593 assessed B4859 C4878 V306/264 U734/715; eight atomized aggregate B2149/C2163 of2645. Next MA-09-0303 onward.
 
 **§9.5–7 R09FUT/NAM/DRAFT/TABLE/BULK/ADD:** 74 B/C U assessed, now B/C440 of484 E U44/44, V1/1. MA6143 E5593 assessed B4933 C4952 V306/264 U660/641; eight atomized aggregate B2223/C2237 of2645. Next MA-09-0443 onward. FIND-09-009 selected append clears remainder; V privacy test stopped before assertions (correct prior wording).
+
+**§9.8–9.9 R09HIST/REGEN/NAT/STOP/TAIL:** 44B/C U assessed, now B/C484/484 E U0/0, V1/1. MA6143 E5593 assessed B4977 C4996 V306/264 U616/597; eight atomized aggregate B2267/C2281 of2645. Next §10.

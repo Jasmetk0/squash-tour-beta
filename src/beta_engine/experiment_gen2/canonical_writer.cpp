@@ -4,13 +4,13 @@
 #include <Python.h>
 #include "canonical_fields.hpp"
 #include "canonical_models.hpp"
+#include "match_rng.hpp"
 #include <charconv>
 #include <cmath>
 #include <cstring>
 #include <memory>
 #include <string>
 #include <vector>
-#include "match_rng.hpp"
 #include "shared_field_sets.hpp"
 
 namespace {
@@ -370,12 +370,12 @@ PyObject* encode_model(PyObject*, PyObject* const* args, Py_ssize_t count) {
 }
 
 PyMethodDef methods[] = {
+    {"match_rng", gen2_rng::match_rng, METH_O, "Compiled equivalent of DeterministicRng(seed), or None."},
     {"model_plan", gen2_json::compile_model_plans, METH_VARARGS, "Compile a class plan for encode_model."},
     {"encode_model", reinterpret_cast<PyCFunction>(reinterpret_cast<void (*)()>(encode_model)), METH_FASTCALL,
      "Canonical bytes of an exact planned model, or None for the ordinary serializer."},
     {"encode", encode, METH_O, "Canonical bytes, or None for the ordinary serializer."},
     {"share_field_sets", gen2_fields::share_field_sets, METH_VARARGS, "Share equal field name sets of models."},
-    {"match_rng", gen2_rng::match_rng, METH_O, "Compiled equivalent of DeterministicRng(seed), or None."},
     {nullptr, nullptr, 0, nullptr}
 };
 PyModuleDef module = {PyModuleDef_HEAD_INIT, "_g2_canonical", nullptr, -1, methods};

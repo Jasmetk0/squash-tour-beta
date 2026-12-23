@@ -48,21 +48,24 @@ class OrdinaryKnockoutTemplate(FrozenInput):
     @model_validator(mode="after")
     def validate_nominal_geometry(self) -> OrdinaryKnockoutTemplate:
         sections = self.qualification_sections
-        q_count = sum(sections)
         if any(not 2 <= x <= 128 for x in sections):
             raise ValueError("Q_SECTION_CAPACITY")
-        if (
-            self.direct_main_entrants + self.main_wild_cards
-            + self.other_main_reserved + len(sections) != self.main_entrants
-        ):
+        self._validate_main_geometry(len(sections))
+        self._validate_qualification_counts(sum(sections))
+        return self
+
+    def _validate_main_geometry(self, section_count: int) -> None:
+        assigned = self.direct_main_entrants + self.main_wild_cards + self.other_main_reserved
+        if assigned + section_count != self.main_entrants:
             raise ValueError("MAIN_SEAT_CONSERVATION")
         if self.main_byes != bracket_capacity(self.main_entrants) - self.main_entrants:
             raise ValueError("MAIN_BYE_GEOMETRY")
+
+    def _validate_qualification_counts(self, q_count: int) -> None:
         if self.qualification_wild_cards > q_count:
             raise ValueError("Q_WILD_CARD_CAPACITY")
         if self.qualification_seeds > q_count or self.main_seeds > self.main_entrants:
             raise ValueError("SEED_CAPACITY")
-        return self
 
     @property
     def fingerprint(self) -> str:
@@ -122,98 +125,114 @@ class KnockoutTemplateProjection(FrozenInput):
         return canonical_hash(self.model_dump(mode="json"))
 
 
-def project_ordinary_knockout_template(
-    *, template: OrdinaryKnockoutTemplate, edition: KnockoutTemplateEditionRef
-) -> KnockoutTemplateProjection:
-    """Project exact versioned geometry through shared domain capacity rules."""
-
-    # Revalidate from serialized inputs: Pydantic model_copy(update=...) can
-    # bypass validators and must not be used to cross a proposal boundary.
-    template = OrdinaryKnockoutTemplate.model_validate(
-        template.model_dump(round_trip=True)
-    )
-    edition = KnockoutTemplateEditionRef.model_validate(
-        edition.model_dump(round_trip=True)
-    )
-    if (
-        edition.template_id != template.template_id
-        or edition.template_revision != template.revision
-        or edition.template_fingerprint != template.fingerprint
-    ):
+def _validated_binding(
+    template: OrdinaryKnockoutTemplate, edition: KnockoutTemplateEditionRef,
+) -> tuple[OrdinaryKnockoutTemplate, KnockoutTemplateEditionRef]:
+    # model_copy(update=...) can bypass validation; revalidate boundary inputs.
+    template = OrdinaryKnockoutTemplate.model_validate(template.model_dump(round_trip=True))
+    edition = KnockoutTemplateEditionRef.model_validate(edition.model_dump(round_trip=True))
+    supplied = (edition.template_id, edition.template_revision, edition.template_fingerprint)
+    expected = (template.template_id, template.revision, template.fingerprint)
+    if supplied != expected:
         raise ValueError("TEMPLATE_REVISION_MISMATCH")
+    return template, edition
 
-    sections = template.qualification_sections
-    q_count = sum(sections)
-    # This capacity only represents the physical Main geometry until the
-    # separate reserved-seat and admission-policy blockers are resolved.
+
+def _nominal_capacity(template: OrdinaryKnockoutTemplate) -> TournamentEntryFieldCapacity:
+    # Main geometry only until reserved-seat and admission blockers are resolved.
     capacity = TournamentEntryFieldCapacity.for_main_entrant_count(
         main_entrant_count=template.main_entrants,
-        qualification_draw_size=q_count,
-        qualifier_spots=len(sections),
+        qualification_draw_size=sum(template.qualification_sections),
+        qualifier_spots=len(template.qualification_sections),
         wild_card_slots=template.main_wild_cards,
     )
     if capacity.bye_slots != template.main_byes:
         raise ValueError("MAIN_BYE_GEOMETRY")
-    q_physical = tuple(bracket_capacity(n) for n in sections)
-    q_byes = tuple(p - n for p, n in zip(q_physical, sections, strict=True))
-    blockers: list[TemplateBlocker] = []
+    return capacity
 
+
+def _main_compatibility(
+    template: OrdinaryKnockoutTemplate, capacity: TournamentEntryFieldCapacity,
+) -> tuple[int, tuple[TemplateBlocker, ...]]:
+    blockers: list[TemplateBlocker] = []
     if template.other_main_reserved:
         blockers.append("OTHER_MAIN_RESERVATION_AUTHORITY_REQUIRED")
     if template.qualification_wild_cards:
         blockers.append("Q_WILD_CARD_AUTHORITY_REQUIRED")
-
-    main_master = canonical_classic_seed_count(
+    master = canonical_classic_seed_count(
         bracket_capacity=capacity.main_draw_size,
         actual_player_count=template.direct_main_entrants + template.main_wild_cards,
     )
-    if template.main_seeds != main_master:
+    if template.main_seeds != master:
         blockers.append("MAIN_SEED_POLICY_RUNTIME_REQUIRED")
+    return master, tuple(blockers)
 
-    q_master = None
-    padded = False
+
+def _qualification_count_blockers(
+    template: OrdinaryKnockoutTemplate, master: int,
+) -> tuple[TemplateBlocker, ...]:
+    if template.qualification_seed_policy == "master-classic.v1":
+        return ("Q_MASTER_COUNT_CONFLICT",) if template.qualification_seeds != master else ()
+    # Even equal nominal counts do not implement a pinned explicit policy for
+    # short fields or later lifecycle/replay operations. No-Q is the exception.
+    if template.qualification_seeds != master or template.qualification_sections:
+        return ("Q_SEED_POLICY_RUNTIME_REQUIRED",)
+    return ()
+
+
+def _qualification_compatibility(
+    template: OrdinaryKnockoutTemplate, capacity: TournamentEntryFieldCapacity,
+    q_physical: tuple[int, ...],
+) -> tuple[int | None, bool, tuple[TemplateBlocker, ...]]:
+    sections = template.qualification_sections
     if sections and len(set(sections)) != 1:
-        blockers.append("UNEQUAL_Q_SECTIONS")
-    else:
-        padded = requires_padded_qualification_sections(capacity)
-        if sections and qualification_section_capacity(
-            capacity, pad_sections=padded
-        ) != q_physical[0]:
+        return None, False, ("UNEQUAL_Q_SECTIONS",)
+    padded = requires_padded_qualification_sections(capacity)
+    if sections:
+        if qualification_section_capacity(capacity, pad_sections=padded) != q_physical[0]:
             raise ValueError("Q_SHARED_GEOMETRY_MISMATCH")
-        q_master = canonical_qualification_seed_count(
-            capacity=capacity, actual_player_count=q_count, pad_sections=padded
-        )
-        if template.qualification_seeds != q_master:
-            blockers.append(
-                "Q_MASTER_COUNT_CONFLICT"
-                if template.qualification_seed_policy == "master-classic.v1"
-                else "Q_SEED_POLICY_RUNTIME_REQUIRED"
-            )
-        elif template.qualification_seed_policy == "template-count.v1" and sections:
-            # Even equal nominal counts do not implement a pinned explicit
-            # policy for short fields or later lifecycle/replay operations.
-            blockers.append("Q_SEED_POLICY_RUNTIME_REQUIRED")
+    master = canonical_qualification_seed_count(
+        capacity=capacity, actual_player_count=sum(sections), pad_sections=padded,
+    )
+    return master, padded, _qualification_count_blockers(template, master)
 
-    schema: InitialDrawInputSchema | None = None
-    if not blockers:
-        if capacity.direct_main_slots != template.direct_main_entrants:
-            raise ValueError("DIRECT_COUNT_MISMATCH")
-        schema = (
-            "tournament_draw_input_authority.v12" if padded else
-            "tournament_draw_input_authority.v3" if template.main_wild_cards else
-            "tournament_draw_input_authority.v2"
-        )
 
+def _initial_schema(
+    template: OrdinaryKnockoutTemplate, capacity: TournamentEntryFieldCapacity,
+    padded: bool, blockers: tuple[TemplateBlocker, ...],
+) -> InitialDrawInputSchema | None:
+    if blockers:
+        return None
+    if capacity.direct_main_slots != template.direct_main_entrants:
+        raise ValueError("DIRECT_COUNT_MISMATCH")
+    if padded:
+        return "tournament_draw_input_authority.v12"
+    return "tournament_draw_input_authority.v3" if template.main_wild_cards else "tournament_draw_input_authority.v2"
+
+
+def project_ordinary_knockout_template(
+    *, template: OrdinaryKnockoutTemplate, edition: KnockoutTemplateEditionRef
+) -> KnockoutTemplateProjection:
+    """Project exact versioned geometry through shared domain capacity rules."""
+    template, edition = _validated_binding(template, edition)
+    sections = template.qualification_sections
+    capacity = _nominal_capacity(template)
+    q_physical = tuple(bracket_capacity(n) for n in sections)
+    q_byes = tuple(p - n for p, n in zip(q_physical, sections, strict=True))
+    main_master, main_blockers = _main_compatibility(template, capacity)
+    q_master, padded, q_blockers = _qualification_compatibility(template, capacity, q_physical)
+    blockers = main_blockers + q_blockers
+    schema = _initial_schema(template, capacity, padded, blockers)
     return KnockoutTemplateProjection(
         template=template,
         edition=edition,
         main_physical_capacity=capacity.main_draw_size,
         qualification_physical_capacities=q_physical,
         qualification_byes=q_byes,
-        nominal_played_match_count=template.main_entrants - 1 + q_count - len(sections),
+        nominal_played_match_count=template.main_entrants - 1 + sum(sections) - len(sections),
         main_master_seed_count=main_master,
         qualification_master_seed_count=q_master,
-        blockers=tuple(blockers),
+        blockers=blockers,
         initial_draw_input_schema=schema,
         initial_entry_capacity=capacity if schema is not None else None,
     )
@@ -247,6 +266,52 @@ class QualificationTemplateSeedPlan(FrozenInput):
         return canonical_hash(self.model_dump(mode="json"))
 
 
+def _validate_ranked_qualification_field(
+    ranked_ids: tuple[str, ...], q_count: int, draw_seed: int,
+) -> None:
+    if type(draw_seed) is not int:
+        raise ValueError("Q_SEED_DRAW_SEED_TYPE")
+    if len(ranked_ids) != q_count:
+        raise ValueError("Q_SEED_FULL_FIELD_REQUIRED")
+    if any(type(pid) is not str or not pid.strip() for pid in ranked_ids):
+        raise ValueError("Q_SEED_FIELD_IDENTITY")
+    if len(set(ranked_ids)) != q_count:
+        raise ValueError("Q_SEED_FIELD_IDENTITY")
+
+
+def _validate_seed_plan_compatibility(projection: KnockoutTemplateProjection) -> None:
+    template = projection.template
+    if "UNEQUAL_Q_SECTIONS" in projection.blockers:
+        raise ValueError("Q_SEED_EQUAL_SECTIONS_REQUIRED")
+    if "Q_MASTER_COUNT_CONFLICT" in projection.blockers:
+        raise ValueError("Q_MASTER_COUNT_CONFLICT")
+    if template.qualification_seed_policy == "template-count.v1" and any(projection.qualification_byes):
+        raise ValueError("Q_SEED_EXPLICIT_PADDED_POLICY_REQUIRED")
+    sections = template.qualification_sections
+    if sections and template.qualification_seeds % len(sections):
+        raise ValueError("Q_SEED_COMPLETE_LAYERS_REQUIRED")
+
+
+def _seed_placements(
+    projection: KnockoutTemplateProjection, ranked_ids: tuple[str, ...], draw_seed: int,
+) -> tuple[QualificationTemplateSeedPlacement, ...]:
+    template = projection.template
+    if not template.qualification_sections:
+        return ()
+    positions = project_qualification_seed_slots(
+        global_seeds=tuple(ranked_ids[:template.qualification_seeds]),
+        section_count=len(template.qualification_sections),
+        section_size=projection.qualification_physical_capacities[0],
+        draw_seed=draw_seed,
+        event_id=projection.edition.edition_id,
+    )
+    return tuple(
+        QualificationTemplateSeedPlacement(
+            section_ordinal=section, slot_index=slot, seed_number=seed_number, player_id=pid,
+        ) for section, slot, seed_number, pid in positions
+    )
+
+
 def project_full_field_qualification_seed_plan(
     *,
     template: OrdinaryKnockoutTemplate,
@@ -264,49 +329,14 @@ def project_full_field_qualification_seed_plan(
     """
     projection = project_ordinary_knockout_template(template=template, edition=edition)
     template = projection.template
-    sections = template.qualification_sections
-    q_count = sum(sections)
-    if type(draw_seed) is not int:
-        raise ValueError("Q_SEED_DRAW_SEED_TYPE")
-    if len(ranked_qualification_player_ids) != q_count:
-        raise ValueError("Q_SEED_FULL_FIELD_REQUIRED")
-    if (
-        any(type(pid) is not str or not pid.strip() for pid in ranked_qualification_player_ids)
-        or len(set(ranked_qualification_player_ids)) != q_count
-    ):
-        raise ValueError("Q_SEED_FIELD_IDENTITY")
-    if "UNEQUAL_Q_SECTIONS" in projection.blockers:
-        raise ValueError("Q_SEED_EQUAL_SECTIONS_REQUIRED")
-    if "Q_MASTER_COUNT_CONFLICT" in projection.blockers:
-        raise ValueError("Q_MASTER_COUNT_CONFLICT")
-    if template.qualification_seed_policy == "template-count.v1" and any(
-        projection.qualification_byes
-    ):
-        raise ValueError("Q_SEED_EXPLICIT_PADDED_POLICY_REQUIRED")
-    if sections and template.qualification_seeds % len(sections):
-        raise ValueError("Q_SEED_COMPLETE_LAYERS_REQUIRED")
-
-    positions = (
-        project_qualification_seed_slots(
-            global_seeds=tuple(ranked_qualification_player_ids[: template.qualification_seeds]),
-            section_count=len(sections),
-            section_size=projection.qualification_physical_capacities[0],
-            draw_seed=draw_seed,
-            event_id=projection.edition.edition_id,
-        ) if sections else ()
+    _validate_ranked_qualification_field(
+        ranked_qualification_player_ids, sum(template.qualification_sections), draw_seed,
     )
+    _validate_seed_plan_compatibility(projection)
     return QualificationTemplateSeedPlan(
         edition=projection.edition,
-        ranked_qualification_field_fingerprint=canonical_hash(
-            tuple(ranked_qualification_player_ids)
-        ),
+        ranked_qualification_field_fingerprint=canonical_hash(tuple(ranked_qualification_player_ids)),
         draw_seed=draw_seed,
         seed_count=template.qualification_seeds,
-        placements=tuple(
-            QualificationTemplateSeedPlacement(
-                section_ordinal=section, slot_index=slot,
-                seed_number=seed_number, player_id=pid,
-            )
-            for section, slot, seed_number, pid in positions
-        ),
+        placements=_seed_placements(projection, ranked_qualification_player_ids, draw_seed),
     )

@@ -296,7 +296,7 @@ def test_fine_readers_are_opt_in_and_keep_the_tree_below_its_limit(monkeypatch, 
 
     monkeypatch.setattr(budget, "_available", lambda: free * 2**20)
     monkeypatch.setattr(budget, "_cpu_budget", lambda: 4)
-    monkeypatch.setattr(workers, "_resident_mib", lambda: parent)
+    monkeypatch.setattr(workers, "resident_mib", lambda: parent)
     monkeypatch.delenv("SQUASH_GEN2_MAX_READERS", raising=False)
     monkeypatch.delenv(workers.FINE_FLAG, raising=False)
     if enabled is not None:
@@ -352,3 +352,19 @@ def test_more_readers_receive_fine_parts_of_the_same_history(tmp_path, monkeypat
         [(_, parts, limit)] = calls
         assert limit == readers and len(parts) == (3 if readers == 3 else 2)
         assert tuple(d for _, group in sorted(parts) for d in group) == events
+
+
+@pytest.mark.pr_critical
+def test_the_fine_budget_reads_the_memory_this_process_holds():
+    import sys
+
+    from beta_engine.experiment_gen2.inspection_budget import resident_mib
+
+    before = resident_mib()
+    if sys.platform not in ("win32", "linux"):
+        assert before is None
+        return
+    ballast = bytearray(256 * 2**20)
+    ballast[::4096] = b"x" * len(ballast[::4096])
+    assert 10 < before and before + 200 <= resident_mib() <= before + 600
+    del ballast

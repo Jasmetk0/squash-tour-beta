@@ -56,7 +56,8 @@ jsou opravené. Samotné opravy už druhé review neměly.
 
 ## Limity a další krok
 
-- Na Windows zůstávají dva procesy, protože tam program svou obsazenou paměť zatím nezjišťuje.
+- Na Windows je ověřené jen zjišťování paměti a dělení práce, ne čtení velké kariéry.
+  Bez údaje o paměti, například na macOS, zůstává dosavadní chování.
 - Čas dál roste lineárně s počtem odehraných zápasů. Více procesů růst neodstraní.
 - Po Restore se historie zahodí a načte celá znovu.
 - Neměřeno: skutečná HTTP odpověď velké kariéry a kariéra delší než dvě sezony.

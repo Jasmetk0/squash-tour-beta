@@ -53,8 +53,8 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0008 | 2208 | Edition používá sezonní kategorii a její hierarchii | PARTIAL | PARTIAL | I PL | Ø |
 | MA-13-0009 | 2208 | Staré edice zachovají tehdy platnou hierarchii | NOT YET AUDITED | NOT YET AUDITED | I | Ø |
 | MA-13-0010 | 2210 | Plánovaný výskyt má stabilní edition_plan_id | NOT YET AUDITED | PARTIAL | F2 PL | Ø |
-| MA-13-0011 | 2210 | Inherited Plan virtuální bez uloženého ID | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0012 | 2210 | Inherited Plan složený klíč series+season+occurrence | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
+| MA-13-0011 | 2210 | Inherited Plan virtuální bez uloženého ID | PARTIAL | PARTIAL | PL §4/R4S-3 | Ø |
+| MA-13-0012 | 2210 | Inherited Plan složený klíč series+season+occurrence | PARTIAL | PARTIAL | PL §4/R4S-3 | Ø |
 | MA-13-0013 | 2210 | Plán lze před materializací editovat | PARTIAL | PARTIAL | PL | Ø |
 | MA-13-0014 | 2210 | Plán lze před materializací přesunout | PARTIAL | PARTIAL | PL | Ø |
 | MA-13-0015 | 2210 | Plán lze před materializací zrušit | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
@@ -114,9 +114,9 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0069 | 2311 | Kalendář vytvořit ze šablony | PARTIAL | PARTIAL | PL | Ø |
 | MA-13-0070 | 2312 | Kalendář vytvořit kopírováním sezony | PARTIAL | PARTIAL | PL | Ø |
 | MA-13-0071 | 2314 | Plánovat všechny sezony Run horizontu bez plné předmaterializace | PARTIAL | PARTIAL | PL §6 | Ø |
-| MA-13-0072 | 2316 | Opakující Series do budoucna jako virtuální Inherited Plans | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0073 | 2316 | Zobrazit návrh odlišeně od fyzických Editions | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
-| MA-13-0074 | 2316 | Inherited Plan nemá edition_plan_id ani staré výsledky/přihlášky/los | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
+| MA-13-0072 | 2316 | Opakující Series do budoucna jako virtuální Inherited Plans | PARTIAL | PARTIAL | PL §4/R4S-3 | Ø |
+| MA-13-0073 | 2316 | Zobrazit návrh odlišeně od fyzických Editions | PARTIAL | PARTIAL | PL §4/R4S-3 | Ø |
+| MA-13-0074 | 2316 | Inherited Plan nemá edition_plan_id ani staré výsledky/přihlášky/los | PARTIAL | PARTIAL | PL §4/R4S-3 | Ø |
 | MA-13-0075 | 2320 | Materializovat při individuální editaci/override | NOT YET AUDITED | NOT YET AUDITED | PL | Ø |
 | MA-13-0076 | 2321 | Materializovat při výslovném potvrzení | NOT YET AUDITED | PARTIAL | PL | Ø |
 | MA-13-0077 | 2322 | Materializovat při importu | PARTIAL | PARTIAL | §4 PL | Ø |
@@ -296,3 +296,5 @@ Staticky B generic CalendarEvent používá string event_id, template_id a categ
 | MA-13-0251 | 2549 | Predikce budoucího opakování turnaje z veřejné historie pozdější směr | UNDECIDED | UNDECIDED | M scope | Ø |
 
 Dílčí vzorek 251 ID, 240 účinných (včetně stále rozhodnutých budoucích kontraktů mimo PA); audit B 125, C 144. Žádná celková shoda §13 netvrzena; další volné ID MA-13-0252. Kombinované řádky, budoucí odložené podrobnosti a překryvy §4/§6/§15 doplnit/dedup. Prioritně §14–18.
+
+**Residual reuse §4/R4S-3:** MA-13-0011/12/0072/73/74 přehodnoceny P na obou pinech. Dry-run candidate ID/key deterministic/read-only, obsahuje ale name/category/week a ne obecný stabilní Series+season+occurrence; C má fixture-specific S2 materialization. Ne nový runtime důkaz.

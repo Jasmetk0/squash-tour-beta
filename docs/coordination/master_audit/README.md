@@ -82,6 +82,8 @@
 
 **§4 další residual:** 81 dříve U posouzeno na obou pinech, nyní 321/344 assessed, 23 U each. §14 sdílením stejného důkazu 18 dříve U (nyní 47/70 assessed). Category/Tour graph je jen derived name/category/level view, standalone Run→canonical Package export a source version lifecycle chybí; viz R4H/X/V.
 
+**§4 residual dokončen pro všechny dostupné konkrétní Package mechanismy:** 343/344 assessed B/C, poslední U D03 vyžaduje skutečné rights-scope evidence (ne sportovní chyba). §13 sdílený virtual plan evidence +5 P (130 B/149 C). Detail [§4 R4S](chapter_04.md), [§13](chapter_13.md). Další je §6; celý denominator a cross-chapter overlap stále otevřené.
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

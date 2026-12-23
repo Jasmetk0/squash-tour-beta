@@ -97,7 +97,7 @@ Tabulka níže je dílčí. I = IMPLEMENTED, P = PARTIAL, X = INCORRECT, U = NOT
 | MA-04-0016 | 643 | Změna importovaného obsahu náleží dané branchi | IMPLEMENTED | PARTIAL | D N1 | Ø |
 | MA-04-0017 | 643 | Ruční časově platný obsah dané branche | PARTIAL | PARTIAL | §3 D N1 | Ø |
 | MA-04-0018 | 643 | Ostatní branche automaticky neměnit | IMPLEMENTED | PARTIAL | D N1 | Ø |
-| MA-04-0019 | 643 | Víc branchí měnit jen kontrolovanou operací | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0019 | 643 | Víc branchí měnit jen kontrolovanou operací | PARTIAL | PARTIAL | Ø R4S | Ø |
 | MA-04-0020 | 645 | Absence Package není globální chyba | PARTIAL | PARTIAL | §3/V09 N1 | Ø |
 | MA-04-0021 | 645 | Chybějící obsah blokuje jen dotčenou operaci | PARTIAL | PARTIAL | §3/MA-03-0163 N1 | Ø |
 | MA-04-0022 | 647 | Priorita více Packages stejného typu otevřená | UNDECIDED | UNDECIDED | M | Ø |
@@ -145,16 +145,16 @@ Tabulka níže je dílčí. I = IMPLEMENTED, P = PARTIAL, X = INCORRECT, U = NOT
 | MA-04-0064 | 781 | Pět typů podporuje výslovný dílčí scope | PARTIAL | PARTIAL | A V1 N1 | Ø |
 | MA-04-0065 | 781 | Partial import mění jen vybrané entity | IMPLEMENTED | IMPLEMENTED | A T04-1 | Ø |
 | MA-04-0066 | 781 | Neuvedená entita se nemaže | IMPLEMENTED | IMPLEMENTED | A | Ø |
-| MA-04-0067 | 781 | Nahrazení/smazání jen samostatně s vymezeným scope | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-04-0068 | 781 | Nahrazení/smazání má preview a potvrzení | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0067 | 781 | Nahrazení/smazání jen samostatně s vymezeným scope | PARTIAL | PARTIAL | Ø R4S | Ø |
+| MA-04-0068 | 781 | Nahrazení/smazání má preview a potvrzení | PARTIAL | PARTIAL | Ø R4S | Ø |
 | MA-04-0069 | 783 | Calendar může pokrýt jednu sezonu | PARTIAL | PARTIAL | V2 R | Ø |
 | MA-04-0070 | 783 | Calendar může pokrýt více vybraných sezon | PARTIAL | PARTIAL | V2 R | Ø |
-| MA-04-0071 | 783 | Calendar může pokrýt celý horizont Runu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0071 | 783 | Calendar může pokrýt celý horizont Runu | PARTIAL | PARTIAL | Ø R4S | Ø |
 | MA-04-0072 | 783 | Calendar může pokrýt část sezony nebo Series/Tour | PARTIAL | PARTIAL | A R | Ø |
 | MA-04-0073 | 785 | Neuvedená sezona mimo scope, ne prázdný kalendář | PARTIAL | PARTIAL | A R | Ø |
 | MA-04-0074 | 785 | Neuvedený věcný scope není příkaz ke smazání | IMPLEMENTED | IMPLEMENTED | A | Ø |
 | MA-04-0075 | 787 | Výchozí Calendar import slučuje přes preview | IMPLEMENTED | IMPLEMENTED | A V2 | Ø |
-| MA-04-0076 | 787 | Úplná náhrada jen explicitně a bez smazání mimo scope | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0076 | 787 | Úplná náhrada jen explicitně a bez smazání mimo scope | PARTIAL | PARTIAL | Ø R4S | Ø |
 | MA-04-0077 | 791 | Reference nebrání bezpečnému importu | PARTIAL | PARTIAL | A V3 N1 | Ø |
 | MA-04-0078 | 793 | Původní zdrojová dvojice při chybějícím cíli přetrvá | IMPLEMENTED | IMPLEMENTED | D T04-1 | Ø |
 | MA-04-0079 | 793 | Chybějící cíl neproměnit v null | IMPLEMENTED | IMPLEMENTED | D T04-1 | Ø |
@@ -162,10 +162,10 @@ Tabulka níže je dílčí. I = IMPLEMENTED, P = PARTIAL, X = INCORRECT, U = NOT
 | MA-04-0081 | 797 | Not included odlišit od Unresolved | PARTIAL | PARTIAL | A F1 | Ø |
 | MA-04-0082 | 798 | Unresolved odlišit od Invalid | PARTIAL | PARTIAL | A F1 | Ø |
 | MA-04-0083 | 799 | Invalid identifikuje pravidlo/schéma | PARTIAL | PARTIAL | A R | Ø |
-| MA-04-0084 | 801 | Neúplnost vyvolá info nebo oranžové upozornění | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0084 | 801 | Neúplnost vyvolá info nebo oranžové upozornění | PARTIAL | PARTIAL | Ø R4S | Ø |
 | MA-04-0085 | 801 | Červená chyba pouze na potřebné operaci | PARTIAL | PARTIAL | §3/MA-03-0163 N1 | Ø |
 | MA-04-0086 | 803 | Pozdější import správného zdroje vyřeší vazbu | IMPLEMENTED | IMPLEMENTED | A D | Ø |
-| MA-04-0087 | 803 | Ruční pozdější mapping zachová provenance | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0087 | 803 | Ruční pozdější mapping zachová provenance | NOT IMPLEMENTED | NOT IMPLEMENTED | Ø R4S | Ø |
 | MA-04-0088 | 805 | Náhled oznámí přesnou dostupnou source dvojici před confirm | PARTIAL | PARTIAL | A F1 | Ø |
 | MA-04-0089 | 805 | Po potvrzení dvojice dojde k rozpoznání cíle | IMPLEMENTED | IMPLEMENTED | A D | Ø |
 | MA-04-0090 | 805 | Žádné automatické propojení pouze podle jména | IMPLEMENTED | IMPLEMENTED | A D | Ø |
@@ -173,15 +173,15 @@ Tabulka níže je dílčí. I = IMPLEMENTED, P = PARTIAL, X = INCORRECT, U = NOT
 | MA-04-0092 | 809 | Ověřit typovou kompatibilitu | IMPLEMENTED | IMPLEMENTED | A D | Ø |
 | MA-04-0093 | 809 | Ověřit schématickou kompatibilitu | IMPLEMENTED | IMPLEMENTED | A D | Ø |
 | MA-04-0094 | 810 | Bezpečný unresolved uložit se zachováním reference | IMPLEMENTED | IMPLEMENTED | A D T04-1 | Ø |
-| MA-04-0095 | 810 | Oranžové upozornění na konkrétním objektu | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0095 | 810 | Oranžové upozornění na konkrétním objektu | PARTIAL | PARTIAL | Ø R4S | Ø |
 | MA-04-0096 | 810 | Nesouvisející operace smí pokračovat | PARTIAL | PARTIAL | §3/MA-03-0163 N1 | Ø |
 | MA-04-0097 | 811 | Nekompatibilní vybraná logická jednotka odmítnuta | IMPLEMENTED | IMPLEMENTED | A D | Ø |
 | MA-04-0098 | 811 | Nevalidní vybraná logická jednotka odmítnuta | IMPLEMENTED | IMPLEMENTED | A R | Ø |
 | MA-04-0099 | 811 | Nezávislé validní jednotky mohou pokračovat | PARTIAL | PARTIAL | A F1 | Ø |
 | MA-04-0100 | 812 | Blokace obsahuje konkrétní příčinu | PARTIAL | PARTIAL | A R | Ø |
-| MA-04-0101 | 812 | Blokace obsahuje dopad a přímou cestu k nápravě | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0101 | 812 | Blokace obsahuje dopad a přímou cestu k nápravě | PARTIAL | PARTIAL | Ø R4S | Ø |
 | MA-04-0102 | 814 | Neomezený ruční mapping není PA preview | IMPLEMENTED | IMPLEMENTED | A | Ø |
-| MA-04-0103 | 814 | Pozdější mapping nesmí obcházet kompatibilitu a provenance | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0103 | 814 | Pozdější mapping nesmí obcházet kompatibilitu a provenance | PARTIAL | PARTIAL | Ø R4S | Ø |
 | MA-04-0104 | 818 | Setup je volitelný kompoziční typ | IMPLEMENTED | IMPLEMENTED | A V2 | Ø |
 | MA-04-0105 | 818 | Setup zahrnuje skutečné payloady World/Category/Series/Calendar | PARTIAL | PARTIAL | A V2 N1 | Ø |
 | MA-04-0106 | 818 | Setup přenáší mapování, validaci a provenance | PARTIAL | PARTIAL | A D F1 | Ø |
@@ -195,8 +195,8 @@ Tabulka níže je dílčí. I = IMPLEMENTED, P = PARTIAL, X = INCORRECT, U = NOT
 | MA-04-0114 | 826 | Změněná kompozice vytvoří novou verzi téhož Setupu | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT R4V | Ø |
 | MA-04-0115 | 826 | Předchozí verze Setupu dostupná | NOT IMPLEMENTED | NOT IMPLEMENTED | CAT R4V | Ø |
 | MA-04-0116 | 828 | Novější dostupná verze je modré info | NOT IMPLEMENTED | NOT IMPLEMENTED | Ø R4V | Ø |
-| MA-04-0117 | 828 | Oranžové varování při problému kompatibility/závislosti | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-04-0118 | 828 | Červená pouze při blokaci konkrétní operace | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0117 | 828 | Oranžové varování při problému kompatibility/závislosti | PARTIAL | PARTIAL | Ø R4S | Ø |
+| MA-04-0118 | 828 | Červená pouze při blokaci konkrétní operace | PARTIAL | PARTIAL | Ø R4S | Ø |
 | MA-04-0119 | 830 | Run může vzniknout prázdný bez Setupu | IMPLEMENTED | IMPLEMENTED | §3/V09 | Ø |
 | MA-04-0120 | 832 | Neúplný Setup v Runu použije výhradně nesený obsah | PARTIAL | PARTIAL | A V2 N1 | Ø |
 | MA-04-0121 | 832 | Preview rozliší additions/updates | IMPLEMENTED | IMPLEMENTED | A V2 | Ø |
@@ -206,7 +206,7 @@ Tabulka níže je dílčí. I = IMPLEMENTED, P = PARTIAL, X = INCORRECT, U = NOT
 | MA-04-0125 | 832 | Nevytvářet chybějící Packages ani placeholdery | IMPLEMENTED | IMPLEMENTED | A | Ø |
 | MA-04-0126 | 832 | Nic mimo scope se nemaže | IMPLEMENTED | IMPLEMENTED | A | Ø |
 | MA-04-0127 | 832 | World+Category bez Series/Calendar použitelné mimo dotčené operace | PARTIAL | PARTIAL | A N1 | Ø |
-| MA-04-0128 | 832 | Simulace turnaje blokována až do doplnění potřebných závislostí | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0128 | 832 | Simulace turnaje blokována až do doplnění potřebných závislostí | PARTIAL | PARTIAL | Ø R4S | Ø |
 | MA-04-0129 | 846 | Stable package_id | IMPLEMENTED | IMPLEMENTED | A D | Ø |
 | MA-04-0130 | 846 | Běžné uložení zdroje vytvoří novou verzi téhož ID | INCORRECT | INCORRECT | F3 | Ø |
 | MA-04-0131 | 846 | Duplikace nové ID a vlastní verze 1 | PARTIAL | PARTIAL | W F3 | Ø |
@@ -222,7 +222,7 @@ Tabulka níže je dílčí. I = IMPLEMENTED, P = PARTIAL, X = INCORRECT, U = NOT
 | MA-04-0141 | 852 | Přenos nevytváří novou identitu bez duplikace | PARTIAL | PARTIAL | Ø R4X | Ø |
 | MA-04-0142 | 856 | Zdrojová dvojice zachovává identitu napříč verzemi | IMPLEMENTED | IMPLEMENTED | A D | Ø |
 | MA-04-0143 | 857 | Shodné source_entity_id různých Packages jsou různé entity | IMPLEMENTED | IMPLEMENTED | A D | Ø |
-| MA-04-0144 | 858 | Výslovné ruční mapování totožných entit | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0144 | 858 | Výslovné ruční mapování totožných entit | NOT IMPLEMENTED | NOT IMPLEMENTED | Ø R4S | Ø |
 | MA-04-0145 | 858 | Stejný název sám nestačí | IMPLEMENTED | IMPLEMENTED | A D | Ø |
 | MA-04-0146 | 860 | Import přidělí stabilní číselné Run-local ID | IMPLEMENTED | IMPLEMENTED | A D | Ø |
 | MA-04-0147 | 860 | Zdrojová dvojice zůstane provenance | IMPLEMENTED | IMPLEMENTED | A D | Ø |
@@ -267,7 +267,7 @@ Dílčí vzorek: 165 ID, 151 účinných; audit B 117, C 117. Žádné procento 
 | MA-04-0179 | 681 | Šest authorovaných squashových ratingů V1 | IMPLEMENTED | IMPLEMENTED | W2 | Ø |
 | MA-04-0180 | 682 | Parametry produkční pipeline hráčů | PARTIAL | PARTIAL | W2 N1 | Ø |
 | MA-04-0181 | 682 | Verzovaná logika produkční pipeline hráčů | PARTIAL | PARTIAL | W2 §9 | Ø |
-| MA-04-0182 | 683 | World-specific pravidla | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0182 | 683 | World-specific pravidla | PARTIAL | PARTIAL | Ø R4S | Ø |
 | MA-04-0183 | 684 | Stabilní zdrojová identita | IMPLEMENTED | IMPLEMENTED | W2 D | Ø |
 | MA-04-0184 | 688 | Official FAX World nabízený default | PARTIAL | PARTIAL | W2 N1 | Ø |
 | MA-04-0185 | 688 | Official FAX World vestavěný read-only zdroj | IMPLEMENTED | IMPLEMENTED | W W2 | Ø |
@@ -338,8 +338,8 @@ Dílčí vzorek: 165 ID, 151 účinných; audit B 117, C 117. Žádné procento 
 | MA-04-0250 | 739 | Edition Plan nese occurrence/order key | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0251 | 739 | Edition Plan nese plánovaný week či rozsah | PARTIAL | PARTIAL | R C2 | Ø |
 | MA-04-0252 | 739 | Edition Plan nese explicitní overrides | PARTIAL | PARTIAL | C2 | Ø |
-| MA-04-0253 | 739 | Virtuální Plan má deterministický složený klíč Series+season+occurrence | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-04-0254 | 739 | Virtuální Plan ještě nemá vlastní uložené ID | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0253 | 739 | Virtuální Plan má deterministický složený klíč Series+season+occurrence | PARTIAL | PARTIAL | Ø R4S | Ø |
+| MA-04-0254 | 739 | Virtuální Plan ještě nemá vlastní uložené ID | PARTIAL | PARTIAL | Ø R4S | Ø |
 | MA-04-0255 | 740 | Edition má stabilní edition_id | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0256 | 740 | Edition má series_id | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0257 | 740 | Edition má plan provenance | PARTIAL | PARTIAL | C2 | Ø |
@@ -349,9 +349,9 @@ Dílčí vzorek: 165 ID, 151 účinných; audit B 117, C 117. Žádné procento 
 | MA-04-0261 | 740 | Edition má efektivní místo | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0262 | 740 | Edition má lifecycle/public state | PARTIAL | PARTIAL | C2 | Ø |
 | MA-04-0263 | 740 | Edition má efektivní sportovní konfiguraci | PARTIAL | PARTIAL | C2 | Ø |
-| MA-04-0264 | 740 | Entries povinné až od potřebné fáze | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-04-0265 | 740 | Draw povinný až od potřebné fáze | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
-| MA-04-0266 | 740 | Výsledky povinné až od potřebné fáze | NOT YET AUDITED | NOT YET AUDITED | Ø | Ø |
+| MA-04-0264 | 740 | Entries povinné až od potřebné fáze | PARTIAL | PARTIAL | Ø R4S | Ø |
+| MA-04-0265 | 740 | Draw povinný až od potřebné fáze | PARTIAL | PARTIAL | Ø R4S | Ø |
+| MA-04-0266 | 740 | Výsledky povinné až od potřebné fáze | PARTIAL | PARTIAL | Ø R4S | Ø |
 | MA-04-0267 | 742 | Povinná reference může být platná či Unresolved | PARTIAL | PARTIAL | A F1 | Ø |
 | MA-04-0268 | 742 | Povinná reference nejednoznačně nezmizí do null | PARTIAL | PARTIAL | A F1 | Ø |
 | MA-04-0269 | 742 | Skutečně volitelná reference smí být null | PARTIAL | PARTIAL | C2 | Ø |
@@ -421,7 +421,7 @@ Dílčí vzorek: 165 ID, 151 účinných; audit B 117, C 117. Žádné procento 
 | MA-04-0333 | 883 | Oddělený verzovaný Grand Slam zdroj a společné schéma je technický návrh | UNDECIDED | UNDECIDED | M | Ø |
 | MA-04-0334 | 883 | Plný ATP Earth preset zahrnuje Tour a Slams v založení Runu | NOT IMPLEMENTED | NOT IMPLEMENTED | N1 ATP R4A N1 | Ø |
 | MA-04-0335 | 883 | Složený Setup připíná listové dokumenty obou zdrojů | PARTIAL | PARTIAL | ATP R4A N1 | Ø |
-| MA-04-0336 | 883 | Nový GS zdroj nemění uložené kopie ATP | NOT YET AUDITED | NOT YET AUDITED | ATP | Ø |
+| MA-04-0336 | 883 | Nový GS zdroj nemění uložené kopie ATP | PARTIAL | PARTIAL | ATP R4S | Ø |
 | MA-04-0337 | 885 | Podklady každé edice zachovávají původní termíny kvalifikace | PARTIAL | PARTIAL | ATP | Ø |
 | MA-04-0338 | 885 | Podklady každé edice zachovávají původní termíny MD | PARTIAL | PARTIAL | ATP | Ø |
 | MA-04-0339 | 885 | Podklady zachovávají průběh kvalifikace | PARTIAL | PARTIAL | ATP R4A N1 | Ø |
@@ -435,7 +435,7 @@ Dílčí vzorek: 165 ID, 151 účinných; audit B 117, C 117. Žádné procento 
 | MA-04-0347 | 885 | Původní fáze uložena vedle W52 projekce | PARTIAL | PARTIAL | ATP R | Ø |
 | MA-04-0348 | 885 | Původní termín uložen vedle W52 projekce | PARTIAL | PARTIAL | ATP R | Ø |
 | MA-04-0349 | 885 | Skutečný Run offset respektován | PARTIAL | PARTIAL | ATP R | Ø |
-| MA-04-0350 | 885 | Překryv zobrazen a výslovně řešen či blokován | NOT YET AUDITED | NOT YET AUDITED | R | Ø |
+| MA-04-0350 | 885 | Překryv zobrazen a výslovně řešen či blokován | PARTIAL | PARTIAL | R R4S | Ø |
 | MA-04-0351 | 885 | Posun zobrazen a výslovně řešen či blokován | PARTIAL | PARTIAL | R | Ø |
 | MA-04-0352 | 885 | Hranice sezony výslovně vidět v náhledu | PARTIAL | PARTIAL | R | Ø |
 | MA-04-0353 | 885 | Nekompatibilní formát výslovně vidět a vyžaduje adaptaci | PARTIAL | PARTIAL | ATP R | Ø |
@@ -530,3 +530,20 @@ B/C shodná [WorldPackageService](https://github.com/Jasmetk0/squash-tour-beta/b
 
 ### Doporučení (není nové rozhodnutí)
 Upgrade sportovní šablony potřebuje skutečný stabilní Category/Tour/Competition System graph s explicitní sezonní identitou, ne přepsání existujících event IDs na odvozené názvy. Priorita: co nejmenší end-to-end vertikální slice pro opakovanou šablonu a přesnou approval binding D02 na společném engine. Reuse skutečných Round/Entry/Ranking policy adapters. Export / source versions navrhnout společně, ne zvyšovat scope prvního běhu o nepotřebný kosmetický editor. Ponechat scope-safe partial import, starší immutable snapshot a fail-closed refs.
+
+
+## Residual pass 17:16–17:17 CET · remaining Package safety scope
+
+**R4S-1 · branch scope and destructive replace.** [RunPackageService confirm B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/run_package_service.py#L344-L458) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_package_service.py#L387-L516) explicit run_id/branch_id, expected HEAD/draft/state/preview, selected labels, keep_run/use_source, atomic transaction and reviewed entity subset. Supports targeted replacement of known payloads; non-selected and outside entities kept. No general delete or scoped replace-entire-domain operation in the ordinary package router/service, nor combined multi-branch operation; separately controlled one-branch operations only. P for multi-branch control and destructive replacement contract, not claim that generic import deletes unknown data. Prior T04-1 shows actual subset preview bug already, do not rerun it. [Both B/C entity edit](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_package_service.py#L768-L824) updates only payload with manual provenance, preserves source IDs and references. No later explicit mapping of arbitrary identical entities/reference targets; exact-compatible source resolver [_reference_targets](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/run_package_service.py#L137-L167) and B equivalent handle exact source IDs with type/schema guard. Mark 0087/0144 N manual mapping, 0103 P exact automatic compatibility, not evidence that arbitrary later user mapping works.
+
+**R4S-2 · Package scope and warnings.** [CalendarPackageRunAdapter B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/calendar_package_run_adapter.py#L70-L140) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_package_run_adapter.py#L114-L150) one persisted season/source package, ATP multi-year reference source aggregates all 1990–2026 (not playable Calendar). Setup can contain multiple separate Calendars, not generic native entire-horizon editor. World adapter carries typed generation config plus geography/country facts [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/world_package_run_adapter.py#L87-L118); not universal authoring of arbitrary world-specific sporting policies. [RunPackageSetupPanel B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/web/src/components/RunPackageSetupPanel.tsx#L237-L245) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/web/src/components/RunPackageSetupPanel.tsx#L250-L268) shows unresolved count and generic dependent content review text; blocking invalid/conflict info and stale review. Not contextual per-object orange or direct repair for all missing refs. C partial invalid date exclusion and review workflow, B blocks global import for invalid result. [C edition draft](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/experiment_gen2/edition_drafts.py#L148-L170) has precise reason/repair and operation-scoped findings for bounded native review source mismatches; [edition_draft.py](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/domain/tournaments/edition_draft.py#L22-L84) critical/information, not full orange/blue/critical across Packages and World Events. Generic driver [B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/authoritative_run_simulation_driver.py#L1198-L1206) / [C](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/authoritative_run_simulation_driver.py#L1195-L1212) missing owned Calendar does not fall back to global mutable source. Not yet universal operation prerequisites for each link in partial Setup. P for 0084/0095/0101/0117/0118/0128 with these concrete bounds.
+
+**R4S-3 · plan identity and lifecycle.** [B dry-run helper](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/season_builder_candidate_identity.py#L27-L59) deterministic candidate ID and key, includes source template, slot, week, target season **and event name/category**. This is diagnostic preview, not Series+season+occurrence stable key independently of changes in name/week. [C same helper](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/season_builder_candidate_identity.py#L27-L59) plus [C reviewed FAX S2 builder](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/fax_second_season.py#L197-L218) explicit Series link and generated Calendar, fixture-specific materialization; no general inherited plan model. P for key and virtual not stored ID (read-only candidates, not general virtual plans). [SeasonEventLifecycleService B](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/src/beta_engine/application/season_event_lifecycle_service.py#L35-L91) separate entry/draw/results artifacts and stage progression; C native command/fixture §13/15/17. P for component readiness, not proof of entire lifecycle matrix or correct status on every generic/natively supplied source.
+
+**R4S-4 · ATP historical scope and independent copies.** Generic detached source ID/version and selected payload independent (§4 A/D, V1–3, R4A), but actual GS source not installed, so 0336 P for safety mechanism only; no actual new GS source change observed. [C Calendar date review](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/src/beta_engine/application/calendar_import_review.py#L50-L116) verifies source metadata, date/duration and explicit target shifts/dependencies per event; no inference that all real Q/Main overlaps and previous-year GS source semantics supported. B existing bounds and ATP projection, C explicit correction; 0350 P, not blanket prohibition on simultaneous tournaments. #2258 phase exception queue is not runtime proof.
+
+**Remaining U MA-04-0368 D03:** valid standing owner scope, unclear source rights collection suspended; evidence of policy in C checkpoint, current #2258 says IP-02 BLOCKED and metadata-only. Cannot establish compliance of every historically collected source/actual distributable artefact from these docs. No new historical source acquisition or data publication in this audit. Preserve U for end-to-end rights/scope evidence and exact owner-cleared artefact; this is not a sport-engine defect, and does not block auditing other mechanics.
+
+### Chapter §4 checkpoint
+
+22 further B/C U resolved: **368 MA, E344, B/C 343 assessed each; one U each remains (D03).** No new MA, no V. Updated overlap aliases for §13 virtual plan (MA-13-0011/12/0072/73/74) using same exact evidence; not additional newly invented requirements. All original 13 unanchored lines reconciled. The 12 detail subheadings and old/new scope of §4 reviewed, including all recorded U except D03 bound. Remaining full-Master de-duplication, especially repeated category/Series/Edition and scope/preview rules across §§6/13/14/24/25 and within the original inventory, is not asserted complete; keep original denominator and §4 partial marker until cross-chapter atomic reconciliation. **No need to re-open already assessed items merely to increase count**; revisit exact affected head or when a concrete evidence/validation gap matters for a PA gate. Continue §6 and other chapter residuals before returning to D03 or redundant source arguments.

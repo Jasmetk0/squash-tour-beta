@@ -14,7 +14,7 @@
 | [01 · Hlavní vize a rozsah produktu](chapter_01.md) | 261–325 | 5 | 93 | 88 | 10/88 (11,4 %) | 20/88 (22,7 %) | 1/88 (1,1 %) | 1/88 (1,1 %) |
 | [02 · Viewer a Admin mód](chapter_02.md) | 326–411 | 6 | 218 | 195 | 122/195 (62,6 %) | 126/195 (64,6 %) | 10/195 (5,1 %) | 9/195 (4,6 %) |
 | [03 · Run model](chapter_03.md) | 412–630 | 12 | 480 | 464 | 339/464 (73,1 %) | 339/464 (73,1 %) | 166/464 (35,8 %) | 129/464 (27,8 %) |
-| [04 · Packages a jejich skládání (částečně)](chapter_04.md) | 631–888 | 13 | 165* | ? | 117* | 117* | — | — |
+| [04 · Packages a jejich skládání (částečně)](chapter_04.md) | 631–888 | 13 | 368* | ? | 216* | 216* | — | — |
 | 05 · Země, populace a generování talentu | 889–1024 | 6 | 0 | ? | — | — | — | — |
 | 06 · Čas, sezony a aktuální bod historie | 1025–1257 | 13 | 0 | ? | — | — | — | — |
 | [07 · Branch a checkpoint model](chapter_07.md) | 1258–1430 | 11 | 349 | 317 | 90/317 (28,4 %) | 95/317 (30,0 %) | 17/317 (5,4 %) | 13/317 (4,1 %) |
@@ -48,7 +48,7 @@
 | 35 · Ověřený stav implementace | 6617–7263 | 44 | 0 | ? | — | — | — | — |
 | 36 · AI-Assisted Development / Development Operating Model | 7264–7324 | 10 | 0 | ? | — | — | — | — |
 
-\* §4: 165 ID, 151 účinných, 117 B/C posouzených v rozpracovaném vzorku. Součty osmi kompletně inventarizovaných kapitol neměníme. Další volné ID MA-04-0166.
+\* §4: 368 ID, 344 účinných, 216/216 B/C posouzených v rozpracovaném vzorku. Součty osmi kompletně inventarizovaných kapitol neměníme. Další volné ID MA-04-0369.
 
 ## První kapitola
 
@@ -106,6 +106,10 @@ Podrobné důkazy a omezení jsou v [§1](chapter_01.md), [§2](chapter_02.md), 
 - P1 · FIND-04-002 · Správa Player Package chybí (B/C staticky).
 - P1 · FIND-04-003 · World authoring nevytváří novou verzi (B/C staticky).
 - P1 · FIND-04-004 · Native C creation přijímá omezené kompletní dokumenty (staticky).
+
+- P2 · FIND-04-005 · Základní FAX World má jen čtyři země (obsah, nikoli engine chyba).
+- P1 · FIND-04-006 · Rename mění odvozené Category/Tournament ID (B/C reprodukováno).
+- P1 · FIND-04-007 · ATP reference explicitně vylučuje Slamy; společný hratelný průchod nedoložen.
 
 ## Úplná osnova M
 

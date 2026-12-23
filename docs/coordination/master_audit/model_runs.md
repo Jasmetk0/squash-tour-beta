@@ -29,3 +29,6 @@ Odečty celého účtu jsou zaokrouhlené. Samostatný limit Dota ani přesná s
 | 23. 12. 2026 | §4 rozpracovaný výřez, T04-1, přehled pre-alphy | požadovaný GPT-6.3 Astra High; serving model/effort relace nezávisle nezobrazen | 11:32:22 | 11:38:39 | ~6 min | připraveno; zápis vyžádal potvrzení |
 
 Bez přepínání modelu, subagentů či placeného API. Odhad elapsed od zadání po první pokus o publikaci, nikoli GPU čas. Stav účtu nebyl odečten; individuální spotřeba nedoložena. Po čekání na potvrzení byl lokální checkpoint znovu uložen.
+
+- 12:44 CET: první checkpoint potvrzen v Draft PR #2390 na 96e992424b0f50dd735ea37c5f7c23779d7971c1; mezidoba čekání na schválení není výpočetní práce.
+- 12:44–12:47 CET (~3 min): §4.3–6, §4.10, §4.12, cílená sonda T04-2. Požadovaný GPT-6.3 Astra High, skutečný serving model/effort relace nezávisle nezobrazen. Žádné přepínání, subagenti ani široká CI.

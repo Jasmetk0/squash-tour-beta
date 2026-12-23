@@ -50,6 +50,8 @@
 
 **§23 rozpracováno:** 106 ID (99 posouditelných, převážně Viewer po PA), 60 B / 62 C posouzeno. Search/Home ignorují vybraný week, navzdory správnému Run/Branch scope; nativní exact Saved readers užší. PA Admin Replay má krokování, ale výslovně neexponuje health/exceptional events. [§23](chapter_23.md).
 
+**§27 první výřez §27.17–20:** 90 ID (87 účinných), 75/75 B/C posouzeno. Stock Players explicitně nemá historickou projekci a canonical Create/Import; bohatý generátor pouze v pevné původní W61 konfiguraci, jiné kalendáře mají užší editor. [§27](chapter_27.md).
+
 ## Jak přidat kapitolu
 
 1. Převzít jeden dosud volný rozsah z [rejstříku](chapter_index.md). Pro kapitolu CC zapisovat jen `chapter_CC.md`. Rejstřík a součty aktualizuje jeden koordinátor po kontrole duplicit.

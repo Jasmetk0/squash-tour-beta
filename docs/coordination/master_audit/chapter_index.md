@@ -1,6 +1,6 @@
 # Rejstřík Masteru v90
 
-[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [§5 (rozpracováno)](chapter_05.md) · [§6 (rozpracováno)](chapter_06.md) · [§12 (rozpracováno)](chapter_12.md) · [§13 (rozpracováno)](chapter_13.md) · [§14 (rozpracováno)](chapter_14.md) · [§15 (rozpracováno)](chapter_15.md) · [§16 (rozpracováno)](chapter_16.md) · [§17 (rozpracováno)](chapter_17.md) · [§18 (rozpracováno)](chapter_18.md) · [§19](chapter_19.md) · [§20](chapter_20.md) · [§21 (rozpracováno)](chapter_21.md) · [§22 (rozpracováno)](chapter_22.md) · [§23 (rozpracováno)](chapter_23.md) · [§24 (rozpracováno)](chapter_24.md) · [§25 (rozpracováno)](chapter_25.md) · [§26 (rozpracováno)](chapter_26.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
+[Metodika](README.md) · [Zdroje a rozhodnutí](source_registry.md) · [§1](chapter_01.md) · [§2](chapter_02.md) · [§3](chapter_03.md) · [§4 (rozpracováno)](chapter_04.md) · [§5 (rozpracováno)](chapter_05.md) · [§6 (rozpracováno)](chapter_06.md) · [§12 (rozpracováno)](chapter_12.md) · [§13 (rozpracováno)](chapter_13.md) · [§14 (rozpracováno)](chapter_14.md) · [§15 (rozpracováno)](chapter_15.md) · [§16 (rozpracováno)](chapter_16.md) · [§17 (rozpracováno)](chapter_17.md) · [§18 (rozpracováno)](chapter_18.md) · [§19](chapter_19.md) · [§20](chapter_20.md) · [§21 (rozpracováno)](chapter_21.md) · [§22 (rozpracováno)](chapter_22.md) · [§23 (rozpracováno)](chapter_23.md) · [§24 (rozpracováno)](chapter_24.md) · [§25 (rozpracováno)](chapter_25.md) · [§26 (rozpracováno)](chapter_26.md) · [§27 (rozpracováno)](chapter_27.md) · [Pre-alpha](prealpha_playability.md) · [§7](chapter_07.md) · [§8](chapter_08.md) · [§9](chapter_09.md) · [§10](chapter_10.md) · [§11](chapter_11.md)
 
 [M · celý Master](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/SQUASH_ENGINE_MASTER_VISION.md) má 7 324 řádků. Zachyceno 411/411 nadpisů (100 %), z toho pět v úvodu, 36 názvů kapitol a 370 podřízených nadpisů. Rozpad podle Markdownu je 37 H1, 318 H2 a 56 H3. Formální číslování ponecháváme i tam, kde se liší od úrovně značky. Obsah mezi dvěma nadpisy patří předchozímu, včetně tabulek, poznámek a výjimek. Konec bloku je řádek před dalším nadpisem stejné nebo vyšší úrovně. U §31 byla zachycena označení PAQ-001 až PAQ-157, v §35 IMP-001 až IMP-021. Tyto odkazy nejsou samostatným počtem požadavků. Přehled zachovává i nečíslované oddíly.
 
@@ -37,7 +37,7 @@
 | [24 · Export, import a přenositelnost (částečně)](chapter_24.md) | 4493–4579 | 4 | 68* | ? | 59* | 59* | — | — |
 | [25 · Audit, bezpečné mutace a validace (částečně)](chapter_25.md) | 4580–4755 | 9 | 148* | ? | 105* | 108* | — | — |
 | [26 · Velké samostatné soutěže (částečně)](chapter_26.md) | 4756–4881 | 11 | 132* | ? | 68* | 72* | — | — |
-| 27 · Design a UX | 4882–5255 | 26 | 0 | ? | — | — | — | — |
+| [27 · Design a UX (částečně)](chapter_27.md) | 4882–5255 | 26 | 90* | ? | 75* | 75* | — | — |
 | 28 · Přehled nyní pevně rozhodnutých základů | 5256–5675 | 1 | 0 | ? | — | — | — | — |
 | 29 · Prozatímní pracovní pravidla | 5676–5770 | 1 | 0 | ? | — | — | — | — |
 | 30 · Hlavní otevřené a odložené otázky | 5771–5867 | 7 | 0 | ? | — | — | — | — |
@@ -74,6 +74,8 @@
 \* §24: 68 ID, 64 účinných, 59 B / 59 C posouzených; další volné MA-24-0069; §3 V34–47 důkazy neopakovány, stock archivy vs private L5 CLI.
 \* §25: 148 ID, 139 účinných, 105 B / 108 C posouzených; další volné MA-25-0149; §25.1–6.1 + D09 pokryty výřezy, zbývající U a atomizace otevřené.
 \* §26: 132 ID, 118 účinných, 68 B / 72 C posouzených; další volné MA-26-0133. Team WC a olympiáda mimo PA, viz [§26](chapter_26.md).
+
+\* §27.17–20: 90 ID, 87 účinných, 75 B / 75 C posouzených; další volné MA-27-0091.
 
 ## První kapitola
 

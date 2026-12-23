@@ -13,7 +13,9 @@ This memo belongs to one open runtime and never replaces a source check:
 * Only facts built from exactly that content, for the same Portfolio, are
   returned. Any difference decodes and validates the receipt as usual.
 * The retained rows are guarded by a digest of their current values.
-* A reloaded Saved head starts empty. The number of receipts is bounded.
+* A reloaded Saved head starts empty. The number of receipts is bounded, and
+  only the newest complete application lists are kept: one holds about 82,600
+  applications (97 MiB) in S2 W6, and only the previous slot's is read again.
 
 ``SQUASH_GEN2_ENTRY_EVIDENCE_REUSE=1`` enables it; ``verify`` also rebuilds
 every reused fact in full and rejects a difference.
@@ -36,6 +38,7 @@ from beta_engine.experiment_gen2 import history_lookup
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 FLAG = "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE"
+NEWEST = {"applications": 2}  # fact name -> how many of them to keep
 
 
 class _Fact(NamedTuple):
@@ -108,11 +111,17 @@ class EntryEvidence:
         value = build(entry)
         self._facts[command_id, name] = _Fact(source, portfolio, value, _guard(value))
         self._facts.move_to_end((command_id, name))
+        same = [key for key in self._facts if key[1] == name]
+        for key in same[:-NEWEST.get(name, self.limit)]:
+            self._drop(key)
         while len(self._facts) > self.limit:
-            (dropped, _), _ = self._facts.popitem(last=False)
-            if not any(command == dropped for command, _ in self._facts):
-                self._rows.pop(dropped, None)
+            self._drop(next(iter(self._facts)))
         return value
+
+    def _drop(self, key):
+        del self._facts[key]
+        if not any(command == key[0] for command, _ in self._facts):
+            self._rows.pop(key[0], None)
 
 
 def active(rt):

@@ -150,6 +150,18 @@ def test_retention_is_bounded(archive):
     assert [command for command, _ in memo._facts] == ["c2", "c3"] and set(memo._rows) == {"c2", "c3"}
 
 
+def test_only_the_newest_application_lists_are_kept(archive):
+    archive.append(*(receipt(f"c{n}", str(n)) for n in range(4)))
+    memo = entry_evidence.EntryEvidence()
+    archive.fact(memo, "c0", name="origin")
+    for n in range(4):
+        archive.fact(memo, f"c{n}", name="applications")
+    assert list(memo._facts) == [("c0", "origin"), ("c2", "applications"), ("c3", "applications")]
+    # The row of c0 still belongs to its other fact, the one of c1 to none.
+    assert set(memo._rows) == {"c0", "c2", "c3"}
+    assert names(archive.fact(memo, "c1", name="applications")) == ["1"]
+
+
 def test_flag_replay_and_head_reload(monkeypatch):
     rt = object.__new__(L5Runtime)
     rt._replay, rt._persist = False, None

@@ -7,11 +7,18 @@ from types import SimpleNamespace
 import pytest
 
 from beta_engine.experiment_gen2 import native_finals_admission as admission
+from beta_engine.experiment_gen2.archive_facts import FLAG
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2ConflictError
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, _Sink
 
 pytestmark = pytest.mark.pr_critical
+
+
+@pytest.fixture(autouse=True)
+def complete_reads(monkeypatch):
+    """The runtime doubles here model the complete pass; test_archive_facts.py covers the memo."""
+    monkeypatch.delenv(FLAG, raising=False)
 
 
 @pytest.mark.parametrize("enabled", [True, False])

@@ -9,8 +9,15 @@ import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from tests.experiment_gen2.test_native_finals_reservation import synthetic_document
-from beta_engine.experiment_gen2 import native_entry_portfolio
+from beta_engine.experiment_gen2 import native_entry_portfolio, runtime_l2
 from tools import bench_fax_v03_full_season as bench
+
+
+@pytest.fixture(autouse=True)
+def l5_profile(monkeypatch):
+    """The ledger reads its profile on import; another test may have imported it before."""
+    monkeypatch.setattr(runtime_l2, "INCR", True)
+    monkeypatch.setattr(runtime_l2, "SHARE", True)
 
 
 @pytest.mark.smoke

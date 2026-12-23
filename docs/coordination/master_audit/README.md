@@ -24,7 +24,7 @@
 - **§13 rozpracováno:** 251 položek (240 účinných), 125 B / 144 C posouzených. T13-1/2 reprodukují neoznámený plán v obecné Viewer calendar projekci, včetně neúplné Ranked edice (pouze uložený Admin stav; nativní C má notice kontrolu). C přidává fixture Series/Plan identity (ne obecnou history/materialization). Q/Main stejného i různých weeků má důkaz #2292, oddělený od skutečného FAX/ATP. Lifecycle mimořádných turnajů odložený M2302 není blocker PA. Viz [§13](chapter_13.md).
 
 - **§14 rozpracováno:** 77 ID (70 účinných), 29/29 B/C posouzených. T14-1 reprodukoval změnu seed bodové tabulky při pouhém přeuspořádání konfliktních Category templates; prefill S2 naopak drží původní hodnoty. File authoring není Run-local sportovní autorita. [§14](chapter_14.md).
-- **§15 první výřez:** 115 ID (109 účinných), 76 B / 95 C posouzených, přihlášky, TRS, kapacita a seed/diagnostika; navazují §15.3–14. [§15](chapter_15.md).
+- **§15 dva výřezy:** 336 ID (318 účinných), 234 B / 254 C posouzených. Klasické losy a hlavní group kontrakt mají významnou statickou implementaci; chybí Q skupiny, RET LL eligibility a sjednocení RET skupinových cest (T15-1). §16–18 dále, pak doplnit zbývající důkazy. [§15](chapter_15.md).
 
 ## Jak přidat kapitolu
 

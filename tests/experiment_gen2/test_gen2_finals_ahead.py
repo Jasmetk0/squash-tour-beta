@@ -1,7 +1,7 @@
 """Advance validation may only spare admission the events a child already proved irrelevant."""
 import multiprocessing
 import time
-from concurrent.futures import Future
+from collections import deque
 from types import SimpleNamespace
 
 import pytest
@@ -19,30 +19,55 @@ from tests.experiment_gen2.test_grouped_finals_match_history import (  # noqa: F
     select_model,
 )
 
+SPAWN = multiprocessing.get_context
 
-class Pool:
-    """Runs each event at once in this thread, or leaves it waiting."""
 
-    waits, made = False, []
+class Child:
+    """The child in this process: it works as soon as it starts, or up to ``Child.limit`` events."""
 
-    def __init__(self, **options):
-        assert options["max_workers"] == 1
-        self.stopped = False
-        Pool.made.append(self)
+    made, limit = [], None
 
-    def submit(self, work, *args):
-        future = Future()
-        if not Pool.waits:
-            future.set_running_or_notify_cancel()
-            try:
-                future.set_result(work(*args))
-            except Exception as failure:
-                future.set_exception(failure)
-        return future
+    def __init__(self, *, target, args, daemon):
+        assert daemon and target is finals_ahead._validate
+        self.work, self.running = (target, args), False
+        Child.made.append(self)
 
-    def shutdown(self, wait):
-        assert not wait
-        self.stopped = True
+    def start(self):
+        target, (source, digests, pipe) = self.work
+        target(source, digests[:self.limit], pipe)
+        self.running = self.limit is not None
+        pipe.ended = not self.running
+
+    def terminate(self):
+        self.running = False
+
+    def join(self):
+        assert not self.running
+
+
+class Pipe:
+    def __init__(self):
+        self.sent, self.ended = deque(), False
+
+    def send(self, answer):
+        self.sent.append(answer)
+
+    def poll(self):
+        return bool(self.sent) or self.ended
+
+    def recv(self):
+        if not self.sent:
+            raise EOFError
+        return self.sent.popleft()
+
+    def close(self):
+        pass
+
+
+def _context(name):
+    assert name == "spawn"
+    pipe = Pipe()
+    return SimpleNamespace(Process=Child, Pipe=lambda duplex: (pipe, pipe))
 
 
 @pytest.fixture
@@ -53,9 +78,9 @@ def career(archive, monkeypatch):  # noqa: F811
     monkeypatch.setenv(archive_facts.FLAG, "1")
     monkeypatch.setattr(runtime_l5, "_event_model", select_model)
     monkeypatch.setattr(finals_ahead, "_room", lambda: True)
-    monkeypatch.setattr(finals_ahead, "ProcessPoolExecutor", Pool)
-    monkeypatch.setattr(Pool, "waits", False)
-    monkeypatch.setattr(Pool, "made", [])
+    monkeypatch.setattr(finals_ahead.multiprocessing, "get_context", _context)
+    monkeypatch.setattr(Child, "limit", None)
+    monkeypatch.setattr(Child, "made", [])
     rt.signed = SimpleNamespace(week=SimpleNamespace(season_index=1, ordinal=70))
     spec = SimpleNamespace(cutoff_week=SimpleNamespace(season_index=1, ordinal=116),
                            direct_entry_event_ids=("D1", "D2"))
@@ -74,8 +99,11 @@ def career(archive, monkeypatch):  # noqa: F811
     return rt, append, decoded
 
 
-def _segment(append, edition, count=5):
-    return append([(f"{edition}:m{n}", "branch") for n in range(count)])
+def _segment(rt, append, edition, count=5):
+    ids = [f"{edition}:m{n}" for n in range(count)]
+    digests = append([(mid, "branch") for mid in ids])
+    rt.store.index_put([("match", mid, rt.closed["cp.events"].tail[-1], n) for n, mid in enumerate(ids)])
+    return digests
 
 
 def _ids(rt, *ids):
@@ -85,27 +113,50 @@ def _ids(rt, *ids):
 def test_admission_decodes_only_the_finals_and_still_reads_every_row(career):
     rt, append, decoded = career
     for edition in ("D1", "D10", "X", "NEXT", "D2"):
-        _segment(append, edition)
+        _segment(rt, append, edition)
     finals_ahead.after_save(rt)
-    ahead = rt.store.finals_ahead
-    assert len(ahead._answers) == 10 and Pool.made[0].stopped  # D1 and D2, not D10
     finals_ahead.after_save(rt)
-    assert len(Pool.made) == 1
+    ahead, = Child.made
+    assert len(ahead.work[1][1]) == 10  # D1 and D2, not D10
     reads = rt.counters.blobs_read
     assert _ids(rt, "D2:m4", "D1:m4") == ["D2:m4", "D1:m4"]
     assert sorted(decoded) == ["D1:m4", "D2:m4"]
     assert rt.counters.blobs_read - reads >= 10
-    assert not ahead._answers
+    assert not rt.store.finals_ahead._answers and rt.store.finals_ahead._child is None
 
 
-def test_segments_closed_later_are_added_once(career):
+def test_later_segments_wait_until_the_only_child_has_ended(career, monkeypatch):
     rt, append, decoded = career
-    _segment(append, "D1")
+    monkeypatch.setattr(Child, "limit", 2)
+    _segment(rt, append, "D1")
     finals_ahead.after_save(rt)
-    _segment(append, "D2")
+    _segment(rt, append, "D2")
     finals_ahead.after_save(rt)
-    assert [len(Pool.made), len(rt.store.finals_ahead._answers)] == [2, 10]
-    assert _ids(rt, "D1:m4", "D2:m4") == ["D1:m4", "D2:m4"] and len(decoded) == 2
+    ahead = rt.store.finals_ahead
+    assert len(Child.made) == 1 and [len(ahead._answers), len(ahead._asked), len(ahead._waiting)] == [2, 3, 5]
+    # An unrelated history lookup neither stops the child nor takes its answers.
+    _segment(rt, append, "X")
+    assert _ids(rt, "X:m0") == ["X:m0"]
+    assert Child.made[0].running and len(ahead._answers) == 2
+    decoded.clear()
+    assert _ids(rt, "D1:m4", "D2:m4") == ["D1:m4", "D2:m4"]
+    assert len(decoded) == 8 and not Child.made[0].running
+    assert not (ahead._answers or ahead._asked or ahead._waiting)
+
+
+def test_another_history_of_the_same_length_is_noticed(career):
+    rt, append, _ = career
+    seq = rt.closed["cp.events"]
+    old = seq.copy()
+    _segment(rt, append, "D1")
+    finals_ahead.after_save(rt)
+    rt.closed["cp.events"] = seq = old  # Restore, then other matches
+    digests = [rt.store.put_blob(f'{{"schema_version": "fixture", "records": [["D1:m{n}", "branch"]] }}')
+               for n in range(5)]
+    segment = seq.append(rt.store, digests, [f"match:D1:m{n}" for n in range(5)], start=seq.base)
+    rt.store.index_put([("match", f"D1:m{n}", segment, n) for n in range(5)])
+    finals_ahead.after_save(rt)
+    assert [len(child.work[1][1]) for child in Child.made] == [5, 5] and Child.made[1].work[1][1] == digests
 
 
 @pytest.mark.parametrize("damage", ["UPDATE l5_blobs SET body=x'00' WHERE digest=?",
@@ -113,7 +164,7 @@ def test_segments_closed_later_are_added_once(career):
 @pytest.mark.parametrize("before", [True, False])
 def test_a_damaged_row_fails_admission_whenever_it_was_damaged(career, damage, before):
     rt, append, _ = career
-    digests = _segment(append, "D1")
+    digests = _segment(rt, append, "D1")
     if before:
         rt.store.db.execute(damage, (digests[2],))
     finals_ahead.after_save(rt)
@@ -126,6 +177,7 @@ def test_a_damaged_row_fails_admission_whenever_it_was_damaged(career, damage, b
 def test_an_invalid_or_foreign_event_gives_no_answer_and_fails_admission(career, monkeypatch):
     rt, append, _ = career
     append([("D1:m0", "branch"), ("D1:m1", "foreign"), ("D1:m2", "branch")])
+    rt.store.index_put([("match", "D1:m0", rt.closed["cp.events"].tail[-1], 0)])
     judged = []
 
     def match_ids(source, digest, original=archive_workers._match_ids):
@@ -148,95 +200,138 @@ def test_an_invalid_or_foreign_event_gives_no_answer_and_fails_admission(career,
         _ids(rt, "D1:m2")
 
 
-def test_work_that_is_not_ready_or_was_lost_is_done_by_admission(career, monkeypatch, caplog):
+def test_a_lost_child_leaves_the_rest_to_admission(career, monkeypatch, caplog):
     rt, append, decoded = career
-    monkeypatch.setattr(Pool, "waits", True)
-    _segment(append, "D1")
+    monkeypatch.setattr(Child, "limit", 2)
+    _segment(rt, append, "D1")
     finals_ahead.after_save(rt)
-    assert _ids(rt, "D1:m4") == ["D1:m4"] and len(decoded) == 5
-    monkeypatch.setattr(Pool, "waits", False)
-    monkeypatch.setattr(archive_workers, "_match_ids", lambda *_: 1 / 0)
-    decoded.clear()
-    _segment(append, "D2")
-    finals_ahead.after_save(rt)
-    assert _ids(rt, "D2:m4") == ["D2:m4"] and len(decoded) == 5
-    assert "ZeroDivisionError" in caplog.text
+    rt.store.finals_ahead._reader.ended = True
+    assert _ids(rt, "D1:m4") == ["D1:m4"] and decoded == ["D1:m2", "D1:m3", "D1:m4"]
+    assert "ended early" in caplog.text
 
 
 def test_verify_validates_everything_and_rejects_another_answer(career, monkeypatch):
     rt, append, decoded = career
     monkeypatch.setenv(archive_facts.FLAG, "verify")
-    _segment(append, "D1")
+    _segment(rt, append, "D1")
     finals_ahead.after_save(rt)
     assert _ids(rt, "D1:m4") == ["D1:m4"] and len(decoded) == 5
     monkeypatch.setattr(archive_workers, "_match_ids", lambda *_: ("wrong",))
-    _segment(append, "D2")
+    _segment(rt, append, "D2")
     finals_ahead.after_save(rt)
     with pytest.raises(G2IntegrityError, match="another answer"):
         _ids(rt, "D2:m4")
 
 
-@pytest.mark.parametrize("change", ["flag", "facts", "replay", "late", "other"])
+@pytest.mark.parametrize("change", ["flag", "facts", "replay", "cutoff", "other"])
 def test_nothing_starts_without_its_conditions(career, monkeypatch, change):
     rt, append, _ = career
-    _segment(append, "D1")
+    _segment(rt, append, "D1")
     if change in ("flag", "facts"):
         monkeypatch.delenv(finals_ahead.FLAG if change == "flag" else archive_facts.FLAG)
     elif change == "replay":
         rt._replay = True
-    elif change == "late":
-        rt.signed.week.ordinal = 117
+    elif change == "cutoff":
+        rt.signed.week.ordinal = 116
     else:
         rt.native_qmain = SimpleNamespace()  # an Edition without a portfolio
     finals_ahead.after_save(rt)
-    assert not Pool.made
+    assert not Child.made
 
 
 def test_short_memory_postpones_the_work_and_a_problem_never_fails_a_save(career, monkeypatch, caplog):
     rt, append, _ = career
-    _segment(append, "D1")
+    _segment(rt, append, "D1")
     monkeypatch.setattr(finals_ahead, "_room", lambda: False)
     finals_ahead.after_save(rt)
-    assert not Pool.made
+    assert not Child.made
     monkeypatch.setattr(finals_ahead, "_room", lambda: True)
     finals_ahead.after_save(rt)
+    finals_ahead.after_save(rt)
     assert len(rt.store.finals_ahead._answers) == 5
-    _segment(append, "D2")
-    monkeypatch.setattr(finals_ahead, "ProcessPoolExecutor", lambda **_: 1 / 0)
-    finals_ahead.after_save(rt)
+    _segment(rt, append, "D2")
+    with monkeypatch.context() as patch:
+        patch.setattr(Child, "start", lambda _: 1 / 0)
+        finals_ahead.after_save(rt)
     assert "not started: ZeroDivisionError" in caplog.text
-
-
-def test_real_children_give_no_answer_for_invalid_events_and_end(archive, career, monkeypatch):  # noqa: F811
-    from concurrent.futures import ProcessPoolExecutor
-
-    rt, append, decoded = career
-    monkeypatch.setattr(finals_ahead, "ProcessPoolExecutor", ProcessPoolExecutor)
-    _segment(append, "D1")
+    finals_ahead.after_save(rt)  # the work was not lost
     finals_ahead.after_save(rt)
-    ahead = rt.store.finals_ahead
+    assert len(rt.store.finals_ahead._answers) == 10
+
+
+def _named(source, digest):
+    """A picklable stand-in for the strict validation of a real child."""
+    return (digest,)
+
+
+def _slow(source, digest):
+    time.sleep(600)
+
+
+def _wait(condition):
+    for _ in range(600):
+        if condition():
+            return True
+        time.sleep(0.1)
+    return False
+
+
+def _start_real(rt, append, monkeypatch):
+    monkeypatch.setattr(finals_ahead.multiprocessing, "get_context", SPAWN)
+    digests = _segment(rt, append, "D1")
+    finals_ahead.after_save(rt)
+    return digests, rt.store.finals_ahead, rt.store.finals_ahead._child
+
+
+def test_a_real_child_gives_no_answer_for_invalid_events_and_ends(career, monkeypatch):
+    rt, append, decoded = career
+    digests, ahead, child = _start_real(rt, append, monkeypatch)
+    child.join(60)
+    assert child.exitcode == 0
+    ahead._receive()
     # The child uses the real strict model, for which these stand-ins are invalid.
-    assert [future.result(60) for future in ahead._answers.values()] == [None] * 5
-    child, = ahead._children
-    child.join(30)
-    assert not child.is_alive()
+    assert ahead._answers == {digest: (("run", "branch"), None) for digest in digests}
     assert _ids(rt, "D1:m4") == ["D1:m4"] and len(decoded) == 5
 
 
-def test_closing_the_store_ends_a_working_child(career, monkeypatch):
-    from concurrent.futures import ProcessPoolExecutor
+def _validate_with(work):
+    def start(rt, append, monkeypatch, original=finals_ahead._validate):
+        monkeypatch.setattr(finals_ahead, "_validate", work)
+        return _start_real(rt, append, monkeypatch)
+    return start
 
+
+def _answer(source, digests, answers):
+    archive_workers._match_ids = _named
+    finals_ahead._validate(source, digests, answers)
+
+
+def _hang(source, digests, answers):
+    archive_workers._match_ids = _slow
+    finals_ahead._validate(source, digests, answers)
+
+
+def test_answers_of_a_real_child_arrive(career, monkeypatch):
     rt, append, _ = career
-    monkeypatch.setattr(finals_ahead, "ProcessPoolExecutor", ProcessPoolExecutor)
-    monkeypatch.setattr(archive_workers, "_match_ids", time.sleep)
-    monkeypatch.setattr(archive_workers, "_Archive", lambda *_: 600)
-    monkeypatch.setattr(ProcessPoolExecutor, "submit",
-                        lambda self, work, source, _, original=ProcessPoolExecutor.submit: original(self, work, source))
-    _segment(append, "D1")
-    finals_ahead.after_save(rt)
-    child, = rt.store.finals_ahead._children
+    digests, ahead, child = _validate_with(_answer)(rt, append, monkeypatch)
+    child.join(60)
+    ahead._receive()
+    assert ahead._answers == {digest: (("run", "branch"), (digest,)) for digest in digests}
+    assert ahead._child is None
+
+
+def test_closing_the_store_ends_a_working_child_and_twice_is_harmless(career, monkeypatch):
+    rt, append, _ = career
+    _, _, child = _validate_with(_hang)(rt, append, monkeypatch)
     assert child.is_alive()
-    started = time.monotonic()
     rt.store.close()
-    assert not child.is_alive() and time.monotonic() - started < 30
-    assert child not in multiprocessing.active_children()
+    assert not child.is_alive() and child not in multiprocessing.active_children()
+    rt.store.close()
+
+
+def test_a_child_ends_when_nobody_reads_its_answers(career, monkeypatch):
+    rt, append, _ = career
+    _, ahead, child = _validate_with(_answer)(rt, append, monkeypatch)
+    ahead._reader.close()  # as when the parent was killed
+    assert _wait(lambda: not child.is_alive())
+    ahead._child = None

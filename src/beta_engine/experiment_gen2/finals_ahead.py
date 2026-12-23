@@ -6,29 +6,30 @@ Editions, more than a gigabyte of text in one command. The segments never change
 once a transition closed them, so one child process can do the same work earlier:
 
 * After a Save, the events of newly closed segments with a direct-entry Edition
-  go to a read-only child (see archive_workers.py). It authenticates the text,
+  go to one read-only child (see archive_workers.py). It authenticates the text,
   builds the same strict model and checks its owner. It returns only match IDs.
 * Admission learns these answers as archive facts (see archive_facts.py). It
   still reads every row, proves every digest again and decodes each event with
   a wanted match itself. Whatever has no answer is validated as before.
 * A failed or invalid event gives no answer, so admission meets it itself and
-  fails at the same place. A Replay never uses any of this.
+  fails at the same place. Admission never waits for the child. A Replay never
+  uses any of this.
 
 This is only advance work. A problem here never fails a Save, which is already
 committed, and is never reported as a sporting result.
 
 ``SQUASH_GEN2_FINALS_AHEAD=1`` enables it, together with
 ``SQUASH_GEN2_ARCHIVE_FACTS=1|verify``. ``verify`` lets admission validate every
-event itself and fails if a child gave another answer.
+event itself and fails if a child gave another answer. Without a cheap way to
+know the free memory, as on macOS, nothing is validated ahead.
 """
 
 import logging
 import multiprocessing
 import os
-import threading
-from concurrent.futures import ProcessPoolExecutor
+from contextlib import closing
 
-from beta_engine.experiment_gen2 import archive_workers, history_lookup
+from beta_engine.experiment_gen2 import archive_workers
 from beta_engine.experiment_gen2.archive_facts import archive_facts
 from beta_engine.experiment_gen2.inspection_budget import reader_limit, resident_mib
 
@@ -38,29 +39,41 @@ PARENT_MIB = 1536  # what the simulating process may still grow meanwhile
 TREE_MIB = 8192
 
 
-def _end_with_parent():
-    """A child of a killed parent would otherwise wait for work forever."""
-    parent = multiprocessing.parent_process()
-
-    def watch():
-        parent.join()
-        os._exit(1)
-
-    threading.Thread(target=watch, daemon=True).start()
-
-
 def _room():
     held = resident_mib()
     return (held is not None and held + PARENT_MIB + CHILD_MIB <= TREE_MIB
             and reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB) >= 2)
 
 
+def _validate(source, digests, answers):
+    """The child. It ends after its last event, or when nobody reads its answers any more."""
+    with closing(answers):
+        for digest in digests:
+            match_ids = archive_workers._match_ids(source, digest)
+            try:
+                answers.send((digest, match_ids))
+            except OSError:
+                return
+
+
 def _editions(rt):
-    """The direct-entry Editions of the Finals this season still has to admit."""
-    specs = getattr(rt.native_qmain, "all_finals", ())
+    """The direct-entry Editions of the Finals that this season is still playing for."""
     week = rt.signed.week
-    return {eid for spec in specs if spec.cutoff_week.season_index == week.season_index
-            and week.ordinal <= spec.cutoff_week.ordinal for eid in spec.direct_entry_event_ids}
+    return sorted({eid for spec in getattr(rt.native_qmain, "all_finals", ())
+                   if spec.cutoff_week.season_index == week.season_index and week.ordinal < spec.cutoff_week.ordinal
+                   for eid in spec.direct_entry_event_ids})
+
+
+def _segments(rt, seq, editions):
+    """Closed segments with a match of these Editions, in history order.
+
+    The index is only a hint about what is worth validating ahead.
+    """
+    hinted = set()
+    for eid in editions:
+        hinted.update(segment for segment, in rt.store.db.execute(
+            "SELECT DISTINCT segment FROM l5_index WHERE kind='match' AND key>? AND key<?", (eid + ":", eid + ";")))
+    return [segment for segment in seq.segments(rt.store) if segment in hinted] if hinted else []
 
 
 class FinalsAhead:
@@ -68,41 +81,65 @@ class FinalsAhead:
 
     def __init__(self):
         self._position = None
-        self._segments = set()
-        self._answers = {}  # (run, branch, digest) -> Future
-        self._waiting = []  # keys without a child, for example while memory is short
-        self._children = []
+        self._known = set()  # segments that were handed over
+        self._waiting = {}  # digest -> owner, without a child yet
+        self._asked = {}  # digest -> owner, of the running child
+        self._answers = {}  # digest -> (owner, match IDs)
+        self._child = self._reader = None
 
     def saved(self, rt):
         """Hand over the events of segments that became part of the Saved history."""
-        seq, editions = rt.closed["cp.events"], _editions(rt)
-        position = rt.run_id, rt.branch_id, seq.base, frozenset(editions)
+        self._receive()
+        owner, seq, editions = (rt.run_id, rt.branch_id), rt.closed["cp.events"], _editions(rt)
+        position = owner, seq.root, tuple(editions)
         if position != self._position:
-            prefixes = tuple(f"match:{eid}:" for eid in editions)
-            for segment in history_lookup._segments(rt.sink, seq) if prefixes else ():
-                if (*position[:2], segment) in self._segments:
-                    continue
-                body = rt.store.get_json(segment)
-                if any(key.startswith(prefixes) for key in body["keys"]):
-                    self._segments.add((*position[:2], segment))
-                    self._waiting += [(*position[:2], digest) for digest in body["elements"]]
+            for segment in _segments(rt, seq, editions):
+                if (owner, segment) not in self._known:
+                    self._waiting.update(dict.fromkeys(rt.store.get_json(segment)["elements"], owner))
+                    self._known.add((owner, segment))
             self._position = position
-        if self._waiting and _room():
-            self._submit(rt)
+        if self._waiting and self._child is None and _room():
+            self._start(rt, owner)
 
-    def _submit(self, rt):
-        source = archive_workers._Archive(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity)
-        waiting, self._waiting = self._waiting, []
-        pool = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn"),
-                                   initializer=_end_with_parent)
+    def _start(self, rt, owner):
+        digests = [digest for digest, asked in self._waiting.items() if asked == owner]
+        if not digests:
+            return
+        source = archive_workers._Archive(rt.store.path, *owner, rt.store.file_identity)
+        context = multiprocessing.get_context("spawn")
+        reader, writer = context.Pipe(duplex=False)
+        child = context.Process(target=_validate, args=(source, digests, writer), daemon=True)
         try:
-            for key in waiting:
-                if key[:2] == (rt.run_id, rt.branch_id) and key not in self._answers:
-                    self._answers[key] = pool.submit(archive_workers._match_ids, source, key[2])
+            child.start()
+        except BaseException:
+            reader.close()
+            raise
         finally:
-            self._children = [child for child in self._children if child.is_alive()]
-            self._children += (getattr(pool, "_processes", None) or {}).values()
-            pool.shutdown(wait=False)  # the child ends after its last event
+            writer.close()  # only the child may hold it, so that its end is noticed
+        self._child, self._reader = child, reader
+        for digest in digests:
+            self._asked[digest] = self._waiting.pop(digest)
+
+    def _receive(self):
+        """Take what the child has finished, without waiting for more."""
+        if self._child is None:
+            return
+        try:
+            while self._reader.poll():
+                digest, match_ids = self._reader.recv()
+                self._answers[digest] = self._asked.pop(digest), match_ids
+        except (EOFError, OSError):
+            if self._asked:
+                logging.getLogger(__name__).warning("Gen II Finals advance work ended early")
+            self._stop()
+
+    def _stop(self):
+        child, reader, self._child, self._reader = self._child, self._reader, None, None
+        self._asked = {}
+        if child is not None:
+            reader.close()
+            child.terminate()  # it only reads
+            child.join()
 
     def learn(self, rt, facts, select_model, digests):
         """Take over the answers about these events. The caller validates all others itself."""
@@ -110,29 +147,20 @@ class FinalsAhead:
 
         if select_model is not _event_model:
             return
+        self._receive()
+        owner = rt.run_id, rt.branch_id
+        if any(digest in self._asked for digest in digests):
+            self._stop()  # the caller does this work now
         for digest in digests:
-            future = self._answers.pop((rt.run_id, rt.branch_id, digest), None)
-            if future is None or future.cancel():
-                continue
-            try:
-                match_ids = future.result()  # at most the event being validated right now
-            except Exception as failure:
-                logging.getLogger(__name__).warning(
-                    "Gen II Finals advance work stopped, continuing in this process: %s", type(failure).__name__)
-                continue
-            if type(match_ids) is tuple:
+            self._waiting.pop(digest, None)
+            asked, match_ids = self._answers.pop(digest, (None, None))
+            if asked == owner and type(match_ids) is tuple:
                 facts.learn_event(rt, select_model, digest, match_ids)
 
     def close(self):
         """Leave no child behind that still reads the file."""
-        for future in self._answers.values():
-            future.cancel()
-        children, self._children = self._children, []
-        self._answers, self._waiting = {}, []
-        for child in children:
-            child.terminate()  # it only reads
-        for child in children:
-            child.join()
+        self._waiting, self._answers = {}, {}
+        self._stop()
 
 
 def after_save(rt):

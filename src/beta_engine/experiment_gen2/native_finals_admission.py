@@ -23,6 +23,7 @@ from beta_engine.domain.tournaments.calendar_tour import (
     CalendarTourReceipt, CalendarTourTransition, canonical_award_result, professional_ranking_players,
 )
 from beta_engine.domain.tournaments.point_award_authority import TournamentPlayerPointAwardAuthority
+from beta_engine.experiment_gen2.archive_facts import archive_facts
 from beta_engine.experiment_gen2.fax_finals_race import championship_reference, checked_champions
 from beta_engine.experiment_gen2.history_lookup import check_history_head, read_all
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
@@ -64,9 +65,22 @@ def _records(rt, sequence, active, model):
     yield from active
 
 
+def _completing_receipts(rt, required, facts):
+    """Every receipt, except archived ones already validated to complete no required Edition."""
+    digests = rt.closed["tour.receipts"].element_digests(rt.sink)
+    for digest, text in zip(digests, read_all(rt.sink, digests), strict=True):
+        if facts.receipt_without(digest, required):
+            continue
+        record = CalendarTourReceipt.model_validate_json(text)
+        facts.learn_receipt(digest, record)
+        yield record
+    yield from rt.signed.receipts
+
+
 def _terminal_receipts(rt, required):
-    found = {}
-    for rec in _records(rt, "tour.receipts", rt.signed.receipts, CalendarTourReceipt):
+    found, facts = {}, archive_facts(rt)
+    for rec in (_records(rt, "tour.receipts", rt.signed.receipts, CalendarTourReceipt)
+                if facts is None else _completing_receipts(rt, required, facts)):
         for eid, result in rec.result.get("completed_editions", {}).items():
             if eid in required:
                 if eid in found:

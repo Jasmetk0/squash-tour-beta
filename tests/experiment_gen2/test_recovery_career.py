@@ -37,7 +37,7 @@ def _check_archive_children(rt):
         rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity
     )
     with archive_workers._Verdicts(source, [(tuple(digests), {wanted})], 2) as absent:
-        assert [absent(0, index) for index in range(4)] == [True, True, True, False]
+        assert [absent(0, index) is not None for index in range(4)] == [True, True, True, False]
         assert absent.pool is not None
 
 

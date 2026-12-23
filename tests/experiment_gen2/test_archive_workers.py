@@ -72,15 +72,15 @@ def test_a_lost_child_leaves_the_whole_validation_to_the_parent(archive, readers
     def lost(*_):
         raise failure
 
-    monkeypatch.setattr(archive_workers, "_absent", lost)
+    monkeypatch.setattr(archive_workers, "_match_ids", lost)
     assert history_lookup.grouped_matches(rt, ("a20",), select_model)[0].match_id == "a20"
     assert len(parent_reads) == 21
 
 
-def test_only_a_literal_true_verdict_skips_an_event(archive, readers, monkeypatch):  # noqa: F811
+def test_only_a_tuple_of_match_ids_skips_an_event(archive, readers, monkeypatch):  # noqa: F811
     rt, append = archive
     _fill(append)
-    monkeypatch.setattr(archive_workers, "_absent", lambda *_: "yes")
+    monkeypatch.setattr(archive_workers, "_match_ids", lambda *_: "yes")
     assert history_lookup.grouped_matches(rt, ("a20",), select_model)[0].match_id == "a20"
 
 
@@ -102,7 +102,7 @@ def test_a_real_child_process_never_confirms_an_invalid_event(archive, monkeypat
     first, _ = _fill(append)
     with archive_workers.absent_events(rt, [(tuple(first), {"a99"})], runtime_l5._event_model) as absent:
         assert absent.pool is not None
-        assert not any(absent(0, index) for index in range(len(first)))
+        assert all(absent(0, index) is None for index in range(len(first)))
         assert absent.pool is not None  # it answered, it was not lost
 
 
@@ -147,7 +147,7 @@ def test_children_end_when_the_pool_cannot_start_its_thread(archive, monkeypatch
     with monkeypatch.context() as patch:
         patch.setattr(threading.Thread, "start", start)
         with archive_workers.absent_events(rt, [(tuple(first), {"a99"})], runtime_l5._event_model) as absent:
-            assert absent.pool is None and not absent(0, 0)
+            assert absent.pool is None and absent(0, 0) is None
     assert not multiprocessing.active_children()
 
 

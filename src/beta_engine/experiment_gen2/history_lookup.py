@@ -5,6 +5,7 @@ import json
 from contextlib import contextmanager
 from itertools import islice
 
+from beta_engine.experiment_gen2.archive_facts import archive_facts
 from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
@@ -97,7 +98,7 @@ def reread_receipt(rt, command_id, row_digest):
     return False
 
 
-def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, record_name):
+def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, record_name, facts=None):
     """One authenticated traversal, with strict key/element correspondence.
 
     Exhaust before accepting results; the final guard checks the Saved position.
@@ -139,9 +140,14 @@ def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, re
             if not wanted_keys.intersection(keys):
                 continue
             actual = set()
-            for text in read_all(rt.sink, elements):
-                record = model.model_validate_json(text)
-                eid = identity(record)
+            for element, text in zip(elements, read_all(rt.sink, elements), strict=True):
+                record = None
+                eid = facts.command_id(element) if facts is not None else None
+                if eid is None or eid in wanted:
+                    record = model.model_validate_json(text)
+                    eid = identity(record)
+                    if facts is not None:
+                        facts.learn_receipt(element, record)
                 key = prefix + eid
                 if key not in keys or key in actual:
                     raise G2IntegrityError(f"Closed {label} key differs from its {record_name}")
@@ -176,6 +182,7 @@ def iter_receipts(rt, command_ids, model):
     yield from _iter_keyed(
         rt, command_ids, model, seq_name="tour.receipts", active=rt.signed.receipts,
         identity=lambda row: row.command_id, prefix="cmd:", label="receipt", record_name="row",
+        facts=archive_facts(rt),
     )
     rt.store.assert_same_file()
     if before != (db.total_changes, db.execute("PRAGMA data_version").fetchone()):
@@ -419,21 +426,39 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None):
     return result
 
 
-def _group_texts(rt, groups, select_model):
-    """The texts to decode per group, without events that a child process has validated."""
+def _group_texts(rt, groups, select_model, facts):
+    """The texts to decode per group, without events that were already strictly validated.
+
+    That is by a child process now, or by this process before (see archive_facts.py).
+    """
     from beta_engine.experiment_gen2.archive_workers import absent_events
 
     parts = [(elements, remaining) for (_, elements), remaining in groups.items()]
-    absent = absent_events(rt, parts, select_model)
+    def skip(digest, remaining):
+        return facts is not None and facts.event_without(rt, digest, remaining)
+
+    absent = absent_events(rt, parts, select_model, skip)
     if absent is None:
         for elements, remaining in parts:
             with contextlib.closing(read_all(rt.sink, elements)) as texts:
-                yield remaining, texts
+                yield remaining, ((digest, text) for digest, text in zip(elements, texts)
+                                  if not skip(digest, remaining))
         return
     with absent:
         for group, (elements, remaining) in enumerate(parts):
-            yield remaining, (read(rt.sink, digest) for index, digest in enumerate(elements)
-                              if not absent(group, index))
+            yield remaining, _unproven(rt, group, elements, remaining, absent, skip, facts)
+
+
+def _unproven(rt, group, elements, remaining, absent, skip, facts):
+    for index, digest in enumerate(elements):
+        if skip(digest, remaining):
+            read(rt.sink, digest)  # the row must still be there with exactly these bytes
+            continue
+        match_ids = absent(group, index)
+        if match_ids is None:
+            yield digest, read(rt.sink, digest)
+        elif facts is not None:
+            facts.learn_event(rt, digest, match_ids)
 
 
 def grouped_matches(rt, match_ids, select_model):
@@ -479,16 +504,21 @@ def grouped_matches(rt, match_ids, select_model):
         key = (segment["start"], tuple(segment["elements"]))
         groups.setdefault(key, set()).add(mid)
 
-    with contextlib.closing(_group_texts(rt, groups, select_model)) as readings:
+    facts = archive_facts(rt)
+    with contextlib.closing(_group_texts(rt, groups, select_model, facts)) as readings:
         for remaining, texts in readings:
-            for text in texts:
+            for digest, text in texts:
                 # One synchronous event at a time. Release the temporary graph
                 # before resuming automatic cyclic collection.
                 with paused_cyclic_gc():
-                    for record in _accepted(rt, text, select_model):
+                    accepted = _accepted(rt, text, select_model)
+                    if facts is not None:
+                        facts.learn_event(rt, digest, (record.match_id for record in accepted))
+                    for record in accepted:
                         if record.match_id in remaining:
                             found[record.match_id] = owned(rt, record)
                             remaining.remove(record.match_id)
+                    del accepted
                 if not remaining:
                     break
             if remaining:

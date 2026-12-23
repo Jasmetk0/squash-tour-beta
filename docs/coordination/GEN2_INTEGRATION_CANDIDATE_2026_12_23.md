@@ -132,8 +132,8 @@ Závěr: správnost na tomto vzorku sedí, měřitelný přínos se neprokázal.
 - Každé otevření a Restore znovu ověřuje minulá Finals, čas roste s délkou kariéry.
 - Přihlášky v1 ukládají při každém rozhodnutí všechny dřívější přihlášky, databáze roste kvadraticky. Řeší to v2.
 - Klasická nativní cesta (mimo L5) má po několika týdnech požadavky kolem 100 s.
-- Krok `desktop-acceptance` na Windows občas selže v pozdní části. Stejně selhal i na samotném #2360. Příčina není známá,
-  workflow W30 a manual-pair teď při selhání vypíšou jeho log.
+- Krok `desktop-acceptance` na Windows občas do 30 s neotevře stránku nově vytvořeného Runu. Stejný krok selhal i na #2360.
+  Příčina není známá. Při dalším selhání se vypíše obsah stránky a síťové požadavky.
 - Bodový výpočet Gen I vyžaduje body za semifinále kvalifikace i tam, kde se nehraje.
 - Přepínače mimo kombinaci C nejsou v kombinaci změřené na celé sezóně.
 - CodeQL hlásí `gen2_managed_admin.py` (text výjimky v odpovědi). Je to pevná věta, upozornění zůstává otevřené pro

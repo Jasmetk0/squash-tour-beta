@@ -76,11 +76,60 @@ class TerminalDigests:
             self._entries.popitem(last=False)
 
 
+class DrawPlans:
+    """Draw plans across commands, keyed by the complete CURRENT content they are built from.
+
+    A plan is a pure function of its binding and Draw, and every command builds
+    the plans of the open Editions again. This memo keeps the digests of both
+    exact canonical inputs, the plan and the digest of the plan itself. A use
+    digests all three again: any changed input misses, and a plan that was
+    changed in memory is never returned but built again. The topology that a
+    check of a frozen plan derives from its source text is kept the same way.
+    It is not a proof for anything else: progress, results and authorities are
+    checked as before. ``verify`` builds every hit again and compares.
+    """
+
+    def __init__(self, *, limit=128, verify=False):
+        self.limit = limit
+        self.verify = verify
+        self.hits = self.misses = 0
+        self._entries = OrderedDict()
+
+    def __len__(self):
+        return len(self._entries)
+
+    def plan(self, binding, draw, build):
+        return self._reused((_canonical_guard(binding), _canonical_guard(draw)), lambda: (build(draw),))[0]
+
+    def source_facts(self, source_text, expected_fingerprint, build):
+        return self._reused((hashlib.sha256(source_text.encode()).digest(), expected_fingerprint), build)
+
+    def _reused(self, key, build):
+        """The built tuple: one model and plain immutable values."""
+        known, expected = self._entries.get(key, (None, None))
+        if known is not None and _canonical_guard(known[0]) == expected:
+            if self.verify and ((again := build())[1:] != known[1:] or _canonical_guard(again[0]) != expected):
+                raise ValueError("Remembered Draw plan differs from its complete rebuild")
+            self.hits += 1
+            self._entries.move_to_end(key)
+            return known
+        self.misses += 1
+        built = build()
+        if isinstance(built[0], BaseModel):
+            self._entries[key] = built, _canonical_guard(built[0])
+            self._entries.move_to_end(key)
+            while len(self._entries) > self.limit:
+                self._entries.popitem(last=False)
+        return built
+
+
 @contextmanager
 def inspection_inputs(*, match_guard_budget=None, closed_groups=False, terminal_digests=None,
-                      match_guard=None):
+                      match_guard=None, draw_plans=None):
     """``match_guard(match)`` may give a digest of its complete current content, or None."""
     cache = {"active": True}
+    if draw_plans is not None:
+        cache["draw_plans"] = draw_plans
     if match_guard is not None:
         cache["match_guard"] = match_guard
     if terminal_digests is not None:
@@ -158,6 +207,8 @@ def verified_plan(binding, draw, build):
     cache = _current()
     if cache is None:
         return build(draw)
+    if "draw_plans" in cache:
+        return cache["draw_plans"].plan(binding, draw, build)
     # Scope owns all models. Include the complete current input, including
     # mutable nested event data, rather than a claimed digest or edition ID.
     key = (binding.model_dump_json(), draw.model_dump_json())
@@ -183,6 +234,8 @@ def verified_feeder_source(source_text, expected_fingerprint, build):
     cache = _current()
     if cache is None:
         return build()
+    if "draw_plans" in cache:
+        return cache["draw_plans"].source_facts(source_text, expected_fingerprint, build)
     entries = cache.setdefault("feeder_sources", {})
     key = (source_text, expected_fingerprint)
     if key in entries:

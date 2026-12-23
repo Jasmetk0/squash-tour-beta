@@ -36,11 +36,12 @@ struct Slots {
     }
 };
 
-// A model: its field names in order. An enum: its members.
+// A model or a slotted dataclass: its field names in order. An enum: its members.
+// Only the binary guards know dataclasses, a transfer declines them.
 struct Class {
     Owned type;
     Owned items;  // tuple of names or of members
-    bool model = false, frozen = false;
+    bool model = false, frozen = false, record = false;
     Owned blank;  // a dictionary of the names in order, each None
     std::unordered_map<std::uint64_t, std::pair<Owned, bool>> names;  // mask -> (set, shared by all)
     PyTypeObject* cls() const { return reinterpret_cast<PyTypeObject*>(type.get()); }
@@ -68,7 +69,8 @@ inline bool plain_models(PyTypeObject* type, PyTypeObject* base) {
 }
 
 // graph_table(classes, named, base, names, extra, private)
-// classes: ((class, field names, frozen, shape class or None) | (enum, members), ...)
+// classes: ((model, field names, frozen, shape class or None) | (dataclass, field names, None)
+//           | (enum, members), ...)
 inline PyObject* graph_table(PyObject*, PyObject* args) {
     PyObject *rows, *named, *base, *names, *extra, *hidden;
     if (!PyArg_ParseTuple(args, "O!OO!O!O!O!", &PyTuple_Type, &rows, &named, &PyType_Type, &base,
@@ -89,12 +91,13 @@ inline PyObject* graph_table(PyObject*, PyObject* args) {
         table->named.reset(Py_NewRef(named));
         for (Py_ssize_t i = 0; i < PyTuple_GET_SIZE(rows); ++i) {
             PyObject* row = PyTuple_GET_ITEM(rows, i);
-            if (!PyTuple_CheckExact(row) || (PyTuple_GET_SIZE(row) != 4 && PyTuple_GET_SIZE(row) != 2) ||
+            if (!PyTuple_CheckExact(row) || PyTuple_GET_SIZE(row) < 2 || PyTuple_GET_SIZE(row) > 4 ||
                 !PyType_Check(PyTuple_GET_ITEM(row, 0)) || !PyTuple_CheckExact(PyTuple_GET_ITEM(row, 1))) return invalid();
             Class entry;
             entry.type.reset(Py_NewRef(PyTuple_GET_ITEM(row, 0)));
             entry.items.reset(Py_NewRef(PyTuple_GET_ITEM(row, 1)));
             entry.model = PyTuple_GET_SIZE(row) == 4;
+            entry.record = PyTuple_GET_SIZE(row) == 3;
             const Py_ssize_t count = PyTuple_GET_SIZE(entry.items.get());
             if (entry.model) {
                 if (!plain_models(entry.cls(), slots.base) || count < 1 || static_cast<size_t>(count) > kMaxFields)
@@ -121,6 +124,8 @@ inline PyObject* graph_table(PyObject*, PyObject* args) {
                 if (model) entry.blank.reset(PyObject_GenericGetDict(model.get(), nullptr));
                 if (!entry.blank || !PyDict_CheckExact(entry.blank.get()) || PyDict_GET_SIZE(entry.blank.get()) != count)
                     return invalid();
+            } else if (entry.record) {
+                if (entry.cls()->tp_dictoffset) return invalid();  // nothing but its slots
             } else {
                 for (Py_ssize_t k = 0; k < count; ++k) {
                     PyObject* member = PyTuple_GET_ITEM(entry.items.get(), k);
@@ -401,7 +406,8 @@ private:
             case kModel: return model();
             case kMember: {
                 const auto index = get<std::uint32_t>(), member = get<std::uint32_t>();
-                if (index >= table_.classes.size() || table_.classes[index].model) throw Damaged{};
+                if (index >= table_.classes.size() || table_.classes[index].model ||
+                    table_.classes[index].record) throw Damaged{};
                 PyObject* members = table_.classes[index].items.get();
                 if (member >= static_cast<size_t>(PyTuple_GET_SIZE(members))) throw Damaged{};
                 return Owned(Py_NewRef(PyTuple_GET_ITEM(members, member)));

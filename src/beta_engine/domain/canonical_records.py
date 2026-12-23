@@ -92,6 +92,32 @@ def dumped_bytes(value) -> bytes:
     return canonical_bytes(value.model_dump(mode="json")) if data is None else data
 
 
+def _ascii_written(encode, value):
+    """The bytes of the active writer where the ASCII form is the same, or None."""
+    try:
+        data = encode(value) if encode is not None else None
+    except UnicodeEncodeError:  # only the escaped form can hold a lone surrogate
+        return None
+    # ``ensure_ascii`` escapes every character outside of " " to "~".
+    return data if data is not None and data.isascii() and b"\x7f" not in data else None
+
+
+def ascii_hash(value) -> str:
+    """SHA-256 of ``json.dumps(value, sort_keys=True, separators=(",", ":"))``, the older ASCII form."""
+    data = _ascii_written(scoped_writer.get(), value)
+    if data is None:
+        data = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(data).hexdigest()
+
+
+def ascii_model_hash(value) -> str:
+    """``ascii_hash(value.model_dump(mode="json"))`` without the dump when possible."""
+    data = _ascii_written(model_writer(), value)
+    if data is None:
+        return ascii_hash(value.model_dump(mode="json"))
+    return hashlib.sha256(data).hexdigest()
+
+
 _VALUE_TYPES: tuple = ()
 
 

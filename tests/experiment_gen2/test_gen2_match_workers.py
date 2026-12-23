@@ -209,7 +209,9 @@ def career(tmp_path_factory):
 
 
 def _child(database, mode):
-    env = {**os.environ, "SQUASH_GEN2_MATCH_WORKERS": mode, "SQUASH_GEN2_MAX_READERS": "4"}
+    env = {**os.environ, "SQUASH_GEN2_MATCH_WORKERS": mode, "SQUASH_GEN2_MAX_READERS": "4",
+           "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": mode, "SQUASH_GEN2_CONTENT_GUARD": mode,
+           "SQUASH_GEN2_DRAW_PLAN_REUSE": mode}
     result = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(database)],
                             capture_output=True, text=True, timeout=180, env=env)
     assert result.returncode == 0, (result.stderr, result.stdout)
@@ -249,7 +251,10 @@ def _main():
                 if workers is not None:
                     _wait(workers)
                 _execute(rt, f"step-{index}")
-                matches += len(rt.cp.events[-1].accepted)
+                accepted = rt.cp.events[-1].accepted
+                matches += len(accepted)
+                guard = rt._match_guard()
+                assert guard is None or all(guard(match) for match in accepted)
             rt.save("both")
             proof = {"root": rt.head_root, "cp": rt.cp_fp, "tour": rt.tour_fingerprint, "matches": matches}
             played = workers.played if workers is not None else 0

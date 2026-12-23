@@ -1,6 +1,7 @@
 """Binary guards of finished matches: equal bytes only for completely equal content."""
 
 import copy
+import dataclasses
 import random
 import struct
 
@@ -8,7 +9,7 @@ import pytest
 
 from beta_engine.domain.canonical_records import scoped_writer
 from beta_engine.experiment_gen2 import content_guard
-from beta_engine.experiment_gen2.graph_codec import class_table, graph_codec
+from beta_engine.experiment_gen2.graph_codec import _classes, class_table, graph_codec
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from tests.experiment_gen2.test_gen2_graph_codec import (
     Changing,
@@ -120,6 +121,20 @@ def test_one_changed_value_of_a_real_match_changes_its_guard():
         other = value + "x" if type(value) is str else value + 1 if value != value + 1 else 0.0
         assert native.content_bytes(table, _changed(match, path, other)) != before
     assert native.content_bytes(table, match) == before
+
+
+def test_every_class_of_a_finished_match_is_covered():
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+
+    table, rows = class_table(native, CalendarContinuationMatch)
+    assert {row[0] for row in rows} == set(_classes(CalendarContinuationMatch)) >= {RunCalendar}
+    calendar = RunCalendar(weeks_per_year=61, season_start_year_week=1, start_year=2030, season_count=2)
+    other = dataclasses.replace(calendar, season_count=3)
+    seen = {native.content_bytes(table, value) for value in (calendar, other, copy.copy(calendar))}
+    assert None not in seen and len(seen) == 2
+    codec = graph_codec(CalendarContinuationMatch)
+    assert codec.encode(calendar) is None  # only a guard reads dataclasses
 
 
 def test_switch_and_verification(monkeypatch):

@@ -11,7 +11,9 @@ state, no extra content and no own slots. A graph with anything else is
 declined by the sender, and the caller sends it another way.
 """
 
+import dataclasses
 import hashlib
+import typing
 from enum import Enum
 
 from pydantic import BaseModel
@@ -34,6 +36,9 @@ def _classes(root):
         if issubclass(cls, BaseModel):
             for field in cls.model_fields.values():
                 pending.extend(_mentioned(field.annotation, {}))
+        elif dataclasses.is_dataclass(cls):
+            for annotation in typing.get_type_hints(cls).values():
+                pending.extend(_mentioned(annotation, {}))
     return tuple(found)
 
 
@@ -42,13 +47,27 @@ def _ordinary(cls):
             and not any(vars(base).get("__slots__") for base in cls.__mro__ if base is not BaseModel))
 
 
+def _slotted(cls):
+    """An ordinary dataclass whose instances hold their fields in slots and nothing else."""
+    if not dataclasses.is_dataclass(cls) or cls.__dictoffset__:
+        return None
+    names = tuple(field.name for field in dataclasses.fields(cls))
+    slots = {name for base in cls.__mro__ for name in vars(base).get("__slots__", ())}
+    return names if slots == set(names) else None
+
+
+def _row(cls, shape):
+    if issubclass(cls, Enum):
+        return cls, tuple(cls)
+    if _ordinary(cls):
+        return cls, tuple(cls.model_fields), bool(cls.model_config.get("frozen")), shape(cls)
+    names = _slotted(cls)
+    return (cls, names, None) if names else None
+
+
 def class_table(native, root, *, shape=lambda cls: None, named=lambda cls, names: (names, False)):
     """The native table of the classes below ``root``, and its rows."""
-    rows = tuple(
-        (cls, tuple(cls)) if issubclass(cls, Enum)
-        else (cls, tuple(cls.model_fields), bool(cls.model_config.get("frozen")), shape(cls))
-        for cls in _classes(root) if issubclass(cls, Enum) or _ordinary(cls)
-    )
+    rows = tuple(row for cls in _classes(root) if (row := _row(cls, shape)) is not None)
     return native.graph_table(rows, named, BaseModel, *_SLOTS), rows
 
 
@@ -62,8 +81,8 @@ class GraphCodec:
         self._table, rows = class_table(native, root, shape=shape, named=self._named)
         # Both sides must number the same classes, names and members.
         self.signature = hashlib.sha256(repr([
-            (cls.__module__, cls.__qualname__, [str(item) for item in items], frozen[:1])
-            for cls, items, *frozen in rows]).encode()).digest()
+            (cls.__module__, cls.__qualname__, [str(item) for item in items], kind[:1])
+            for cls, items, *kind in rows]).encode()).digest()
 
     def _named(self, cls, names):
         shared = self._history.named(cls, names) if self._history is not None else None

@@ -101,7 +101,7 @@ private:
             return put('i', number);
         }
         if (depth >= gen2_graph::kMaxDepth) throw Declined{};
-        if (Py_REFCNT(value) == 1) return composite(value, type, depth + 1);  // nothing else can lead here
+        if (Py_REFCNT(value) == 1) return composite(value, type, depth + 1);  // nothing else leads here
         const Written::Entry known = written_.of(value);
         if (known.value) {
             // Its own bytes are complete, or the graph has a cycle.
@@ -135,6 +135,19 @@ private:
         }
         const std::uint32_t index = index_of(type);
         const Class& cls = table_.classes[index];
+        if (cls.record) {
+            put('c', index);
+            for (Py_ssize_t i = 0; i < PyTuple_GET_SIZE(cls.items.get()); ++i) {
+                const Owned item(PyObject_GenericGetAttr(value, PyTuple_GET_ITEM(cls.items.get(), i)));
+                if (!item) {
+                    if (!PyErr_ExceptionMatches(PyExc_AttributeError)) throw Failed{};
+                    PyErr_Clear();
+                    throw Declined{};
+                }
+                visit(item.get(), depth);
+            }
+            return;
+        }
         if (!cls.model) {
             const auto member = table_.members.find(value);
             if (member == table_.members.end()) throw Declined{};

@@ -64,7 +64,7 @@ from unittest import mock
 
 from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
-from beta_engine.domain.tournaments.inspection_inputs import TerminalDigests, inspection_inputs
+from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import closed_ranking, finals_ahead, history_lookup, k27, match_workers
 from beta_engine.experiment_gen2.compact_history import configured_history
 from beta_engine.experiment_gen2.content_guard import configured_guard
@@ -375,6 +375,7 @@ class L5Runtime(L2Runtime):
     _native_writer = None
     _terminal_digest_memo = None
     _content_guard = None
+    _draw_plan_memo = None
     _week_text = None
     _entry_evidence = None  # see entry_evidence.py
     _field_sets = None  # see compact_history.py and shared_field_sets.py
@@ -438,6 +439,15 @@ class L5Runtime(L2Runtime):
             memo = self._terminal_digest_memo = TerminalDigests(verify=mode == "verify")
         return memo
 
+    def _draw_plans(self):
+        """Opt-in Draw plans, reused only for equal current inputs. A Replay builds its own."""
+        mode = os.environ.get("SQUASH_GEN2_DRAW_PLAN_REUSE")
+        if mode not in {"1", "verify"} or self._replay:
+            return None
+        if self._draw_plan_memo is None or self._draw_plan_memo.verify != (mode == "verify"):
+            self._draw_plan_memo = DrawPlans(verify=mode == "verify")
+        return self._draw_plan_memo
+
     def _match_guard(self):
         """Opt-in binary guards of terminal matches, see content_guard.py."""
         self._content_guard = configured_guard(self._content_guard)
@@ -459,6 +469,7 @@ class L5Runtime(L2Runtime):
         Other existing memo families keep their original lifetime rules.
         """
         self._prepared_application = self._week_text = self._entry_evidence = self._field_sets = None
+        self._draw_plan_memo = None
         memo = getattr(self, "_terminal_digest_memo", None)
         if memo is not None:
             memo.clear()
@@ -1499,7 +1510,7 @@ class L5Runtime(L2Runtime):
     def preview(self, command):
         self._require_adopted()
         if command.action in {"next-slot", "next-match"}:
-            with inspection_inputs(match_guard_budget=0):
+            with inspection_inputs(match_guard_budget=0, draw_plans=self._draw_plans()):
                 return super().preview(command)
         if command.action in {"transition", "season-transition", "confirm-result"}:
             # Publication or explicit confirmation verifies the complete
@@ -1507,7 +1518,8 @@ class L5Runtime(L2Runtime):
             # Reuse only guarded match digests within this Preview.
             with inspection_inputs(match_guard_budget=64 * 1024 * 1024,
                                    terminal_digests=self._terminal_digests(),
-                                   match_guard=self._match_guard()):
+                                   match_guard=self._match_guard(),
+                                   draw_plans=self._draw_plans()):
                 return super().preview(command)
         return super().preview(command)
 
@@ -1555,7 +1567,8 @@ class L5Runtime(L2Runtime):
         # opt-in terminal memo only answers for equal, freshly hashed content.
         inputs = (inspection_inputs(match_guard_budget=64 * 1024 * 1024,
                                     terminal_digests=self._terminal_digests(),
-                                    match_guard=self._match_guard())
+                                    match_guard=self._match_guard(),
+                                    draw_plans=self._draw_plans())
                   if action in ("next-slot", "next-match", "transition", "season-transition", "confirm-result")
                   else contextlib.nullcontext())
         with _STEP_LOCK, inputs:
@@ -2029,7 +2042,8 @@ class L5Runtime(L2Runtime):
         staged = (self.sink.pending, self.summary.get("_index", [])) if self.k27_enabled else None
         began = False
         try:
-            components, summary_digest, steps, index_rows = self._save_parts()
+            with active_writer(self._native_writer):
+                components, summary_digest, steps, index_rows = self._save_parts()
             db.execute("BEGIN IMMEDIATE")
             began = True
             store.assert_same_file()

@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 
@@ -49,7 +50,7 @@ def test_draft_recovery_save_and_replay_are_equal_in_every_mode(career, tmp_path
     assert proofs[0] == proofs[1] == proofs[2]
 
 
-@pytest.mark.parametrize("fault", ("memory", "changed-content"))
+@pytest.mark.parametrize("fault", ("memory", "changed-content", "interrupt"))
 @pytest.mark.parametrize("earlier", (0, 1))
 def test_fault_after_the_journal_blocks_the_runtime_and_reopening_recovers(career, tmp_path, fault, earlier):
     """The step is durable, its adoption is not: that runtime may neither repeat nor Save it."""
@@ -91,6 +92,25 @@ def test_parallel_readers_see_the_same_career_while_a_writer_saves(career, tmp_p
     assert proof["compacted"]
 
 
+class _Commit:
+    """The store's connection, except that its next COMMIT ends in ``error``."""
+
+    def __init__(self, store, error, *, committed):
+        self.store, self.db, self.error, self.committed = store, store.db, error, committed
+        store.db = self
+
+    def __getattr__(self, name):
+        return getattr(self.db, name)
+
+    def execute(self, sql, *arguments):
+        if sql != "COMMIT":
+            return self.db.execute(sql, *arguments)
+        self.store.db = self.db
+        # SQLite itself rolls a transaction back when, for example, the disk is full.
+        self.db.execute("COMMIT" if self.committed else "ROLLBACK")
+        raise self.error
+
+
 def _fault(rt, store, kind, earlier):
     from beta_engine.experiment_gen2.compact_history import CompactHistory
     from beta_engine.experiment_gen2.ledger import G2IntegrityError
@@ -112,10 +132,14 @@ def _fault(rt, store, kind, earlier):
         requests.append(request)
         return execute(request, **options)
 
-    rt.execute, CompactHistory.share = capture, failing
+    rt.execute = capture
+    if kind == "interrupt":
+        _Commit(store, KeyboardInterrupt("injected after COMMIT"), committed=True)
+    else:
+        CompactHistory.share = failing
     try:
         _execute(rt, f"step-{earlier}")
-    except (MemoryError, G2IntegrityError) as error:
+    except (MemoryError, G2IntegrityError, KeyboardInterrupt) as error:
         assert "injected" in str(error) or "Compacting changed" in str(error)
     else:
         raise AssertionError("The injected fault was not reached")
@@ -208,6 +232,14 @@ def _fault_early(path):
                     pass
                 else:
                     raise AssertionError("The injected fault was not reached")
+            assert list(store.db.iterdump()) == before and len(rt.pending) == 1
+            _Commit(store, sqlite3.OperationalError("injected disk error"), committed=False)
+            try:
+                _execute(rt, "step-1")
+            except sqlite3.OperationalError as error:
+                assert "injected disk error" in str(error)  # Not a masking ROLLBACK error.
+            else:
+                raise AssertionError("The refused COMMIT was not reached")
             assert list(store.db.iterdump()) == before and len(rt.pending) == 1
             _execute(rt, "step-1")
             rt.save("switch-save")

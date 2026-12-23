@@ -56,6 +56,7 @@ import hashlib
 import heapq
 import json
 import os
+import sqlite3
 import time
 from threading import RLock
 from typing import NamedTuple
@@ -1914,8 +1915,14 @@ class L5Runtime(L2Runtime):
             self._durable = True
             db.execute("COMMIT")
         except BaseException:
-            db.execute("ROLLBACK")
-            self._durable = False
+            if db.in_transaction:
+                db.execute("ROLLBACK")
+                self._durable = False
+            else:
+                # SQLite undid a failed COMMIT itself, or the COMMIT did succeed. The row tells.
+                with contextlib.suppress(sqlite3.Error):
+                    self._durable = db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? AND link=?",
+                                               (self.pointer_id, link)).fetchone() is not None
             raise
         self.draft_link = link
 

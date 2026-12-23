@@ -193,6 +193,8 @@ Selhání kompakce (po koordinační revizi):
 - **Po zápisu Save nebo Restore** platí totéž. Nezávislá revize tu našla starší chybu:
   selhala-li paměť hned po zápisu, runtime pracoval dál a mohl uložit Save, který už
   úplný Replay nedokázal zopakovat. Uložená data před tím Save zůstala v pořádku.
+- **Odmítne-li SQLite samotný zápis** (třeba plný disk), krok není v žurnálu, runtime zůstane
+  použitelný a uživatel vidí původní chybu.
 - **Při otevření** se kariéra neotevře a databáze zůstane beze změny.
 
 Ověřuje `tests/experiment_gen2/test_gen2_compact_history_runtime.py` vloženou chybou

@@ -9,6 +9,8 @@ Samostatné cloudové úlohy produktu Dot, požadované a při založení přija
 | 23. 12. 2026 | §9 | gpt-6.3-astra/high | 10:05:31 | 10:26:48 | 1276.237 s | completed |
 | 23. 12. 2026 | §2 | gpt-6.3-astra/high (navázání) | 10:27:48 | 10:50:44 | 1375.564 s | completed |
 | 23. 12. 2026 | §10 | gpt-6.3-astra/high (navázání) | 10:31:12 | 10:55:03 | 1430.786 s | completed |
+| 23. 12. 2026 | §3 | gpt-6.3-astra/high (navázání) | 10:52:34 | 11:09:11 | 997.101 s | completed |
+| 23. 12. 2026 | §11 | gpt-6.3-astra/high (navázání) | 10:56:15 | 11:09:37 | 802.23 s | completed |
 
 ## Zobrazený stav účtu
 
@@ -16,5 +18,6 @@ Samostatné cloudové úlohy produktu Dot, požadované a při založení přija
 - 10:03 CET: 62 %, 0 kreditů.
 - 10:26 CET: 61 %, 0 kreditů.
 - 10:51 CET: 59 %, 0 kreditů.
+- 11:10:20 CET: 58 %, 0 kreditů. Poslední odečet po skončení obou relací. Pokles ukazatele za celé auditní období: 5 procentních bodů, nikoli individuální cena.
 
 Odečty celého účtu jsou zaokrouhlené. Samostatný limit Dota ani přesná spotřeba konkrétní relace nejsou dostupné, souběžnou práci uživatele a ostatních úloh nelze oddělit.

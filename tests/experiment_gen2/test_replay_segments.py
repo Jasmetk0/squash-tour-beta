@@ -45,12 +45,12 @@ def exercise(source, work):
         run = conn.execute("SELECT value FROM l5_meta WHERE key='run_id'").fetchone()[0]
         [(branch,)] = conn.execute("SELECT branch_id FROM l5_branches")
 
-    def replay(path, workers, **kwargs):
+    def replay(path, workers, *, pointer=branch, **kwargs):
         done = []
         with closing(L5Store(path, run_id=run)) as store:
-            result = l5audit.replay_audit(store, run, branch, workers=workers,
+            result = l5audit.replay_audit(store, run, pointer, workers=workers,
                                           progress=lambda count, rid: done.append((count, rid)), **kwargs)
-            return result, done, l5audit.lineage(store, run, branch)
+            return result, done, l5audit.lineage(store, run, pointer)
 
     # A Restore in the middle, then the career goes on: the segments around it
     # need earlier revisions and one of them ends or starts next to it.
@@ -95,6 +95,14 @@ def exercise(source, work):
                                          (text.encode(), parent, rid))
                 store.db.execute("UPDATE l5_branches SET head_root=? WHERE branch_id=?", (parent, branch))
             return damaged
+
+        # A Fork continues the same chain under a pointer of its own.
+        forked = work / "forked.sqlite"
+        shutil.copyfile(path, forked)
+        with closing(L5Store(forked, run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as rt:
+            rt.fork("fork", "fork-start")
+        whole = replay(forked, 1, pointer="fork")[0]
+        assert replay(forked, 2, pointer="fork")[0] == whole and whole["head"] == "fork-start"
 
         # An anchor only moves the base, the rest is split as usual.
         anchored = work / "anchored.sqlite"

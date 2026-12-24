@@ -15,6 +15,7 @@ on:
       - 'src/beta_engine/experiment_gen2/encoded_objects.hpp'
       - 'src/beta_engine/experiment_gen2/content_guard.hpp'
       - 'src/beta_engine/experiment_gen2/content_guard.py'
+      - 'src/beta_engine/experiment_gen2/slot_encoding.py'
       - 'src/beta_engine/experiment_gen2/graph_codec.hpp'
       - 'src/beta_engine/experiment_gen2/graph_codec.py'
       - 'src/beta_engine/experiment_gen2/match_workers.py'
@@ -57,6 +58,7 @@ on:
       - 'tests/experiment_gen2/test_dense_archive.py'
       - 'tests/experiment_gen2/test_gen2_ascii_hash.py'
       - 'tests/experiment_gen2/test_gen2_content_guard.py'
+      - 'tests/experiment_gen2/test_gen2_shared_texts.py'
       - 'tests/experiment_gen2/test_gen2_draw_plans.py'
       - 'tests/experiment_gen2/test_gen2_graph_codec.py'
       - 'tests/experiment_gen2/test_gen2_match_workers.py'
@@ -146,7 +148,7 @@ jobs:
         run: |
           set -euo pipefail
           python -c "from beta_engine.experiment_gen2 import _g2_canonical as g; assert g.graph_table and g.content_bytes"
-          python -m pytest -v -rs -o addopts= tests/experiment_gen2/test_gen2_match_workers.py tests/experiment_gen2/test_gen2_graph_codec.py tests/experiment_gen2/test_gen2_content_guard.py tests/experiment_gen2/test_gen2_draw_plans.py tests/experiment_gen2/test_gen2_terminal_digest_reuse.py tests/experiment_gen2/test_gen2_ascii_hash.py tests/experiment_gen2/test_gen2_threaded_deflate.py | tee "$RUNNER_TEMP/workers.txt"
+          python -m pytest -v -rs -o addopts= tests/experiment_gen2/test_gen2_match_workers.py tests/experiment_gen2/test_gen2_graph_codec.py tests/experiment_gen2/test_gen2_content_guard.py tests/experiment_gen2/test_gen2_shared_texts.py tests/experiment_gen2/test_gen2_draw_plans.py tests/experiment_gen2/test_gen2_terminal_digest_reuse.py tests/experiment_gen2/test_gen2_ascii_hash.py tests/experiment_gen2/test_gen2_threaded_deflate.py | tee "$RUNNER_TEMP/workers.txt"
           if grep -qE "[0-9]+ skipped" "$RUNNER_TEMP/workers.txt"; then echo "A match worker test was skipped"; exit 1; fi
       - name: Verify writer changes across draft, Save, audit and damaged data
         run: python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_hybrid_handoff.py tests/experiment_gen2/test_dense_archive.py

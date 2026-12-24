@@ -387,7 +387,6 @@ def _changed_record(slot, index):
     return slot.model_copy(update={"players": tuple(players)})
 
 
-@pytest.mark.pr_critical
 @pytest.mark.parametrize("verify", (False, True))
 def test_a_slot_decodes_only_new_records_and_keeps_every_other(native_slot, model_writer_scope, monkeypatch, verify):
     from beta_engine.domain.tournaments import calendar_global_slots as slots
@@ -413,7 +412,6 @@ def test_a_slot_decodes_only_new_records_and_keeps_every_other(native_slot, mode
     assert slots._validated_slot(native_slot).players[0] is not first.players[0]
 
 
-@pytest.mark.pr_critical
 def test_a_remembered_record_changed_in_memory_is_never_used(native_slot, model_writer_scope):
     from beta_engine.domain.tournaments import calendar_global_slots as slots
     from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, inspection_inputs
@@ -431,7 +429,6 @@ def test_a_remembered_record_changed_in_memory_is_never_used(native_slot, model_
             slots._validated_slot(native_slot)
 
 
-@pytest.mark.pr_critical
 def test_a_slot_with_missing_records_or_an_invalid_new_one_is_rejected(native_slot, model_writer_scope):
     from beta_engine.domain.tournaments import calendar_global_slots as slots
     from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, inspection_inputs
@@ -447,10 +444,9 @@ def test_a_slot_with_missing_records_or_an_invalid_new_one_is_rejected(native_sl
         slots._validated_slot(native_slot)
         with pytest.raises(ValueError) as actual:
             slots._validated_slot(broken)
-    assert type(actual.value) is type(expected.value)
+    assert str(actual.value) == str(expected.value)
 
 
-@pytest.mark.pr_critical
 def test_player_records_have_the_same_bytes_with_and_without_the_compiled_writer(native_slot, model_writer_scope):
     from beta_engine.domain.canonical_records import records_array_bytes, scoped_writer, written_records
     from beta_engine.experiment_gen2.ledger import u_text

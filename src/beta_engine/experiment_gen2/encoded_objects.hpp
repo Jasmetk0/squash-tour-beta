@@ -18,7 +18,7 @@ public:
         const void* object = nullptr;
         const void* plan = nullptr;
         size_t at = 0, size = 0;
-        std::uint32_t round = 0;  // an entry of any other round is empty
+        std::uint64_t round = 0;  // an entry of any other round is empty
     };
 
     // The text known for this object, or null.
@@ -36,14 +36,13 @@ public:
     }
 
     // Changes with every call of ``forget``: a text begun before it is not complete evidence.
-    std::uint32_t round() const { return round_; }
+    // No round comes twice, also not after the table was released.
+    std::uint64_t round() const { return round_; }
 
     void forget() {
         used_ = 0;
-        if (++round_ == 0 || entries_.size() > kRetained) {
-            entries_.clear();
-            round_ = 1;
-        }
+        ++round_;
+        if (entries_.size() > kRetained) std::vector<Entry>().swap(entries_);
     }
 
 private:
@@ -68,6 +67,6 @@ private:
 
     std::vector<Entry> entries_;
     size_t used_ = 0;
-    std::uint32_t round_ = 1;
+    std::uint64_t round_ = 1;
 };
 }  // namespace gen2_json

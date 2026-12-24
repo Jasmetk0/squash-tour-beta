@@ -203,9 +203,8 @@ class Encoder {
         out += '[';
         for (Py_ssize_t i = 0; i < PySequence_Fast_GET_SIZE(value); ++i) {
             if (i) out += ',';
-            PyObject* const item = PySequence_Fast_GET_ITEM(value, i);
-            const Owned held(field.quiet ? nullptr : Py_NewRef(item));
-            planned_value(item, field, plans, depth + 1);
+            const Owned item(Py_NewRef(PySequence_Fast_GET_ITEM(value, i)));
+            planned_value(item.get(), field, plans, depth + 1);
         }
         out += ']';
     }

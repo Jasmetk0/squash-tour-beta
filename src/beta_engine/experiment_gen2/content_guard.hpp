@@ -204,9 +204,14 @@ inline PyObject* content_bytes(PyObject*, PyObject* args) {
     const Table* table = gen2_graph::table_of(capsule);
     if (!table) return nullptr;
     try {
-        // Protected by the GIL. Reading ordinary models never calls back into this function.
-        static std::vector<char> buffer;
-        return Content(*table, buffer).take(root);
+        // Protected by the GIL. A call from inside another one, which a finalizer
+        // could make, takes a buffer of its own.
+        static std::vector<char> kept;
+        std::vector<char> buffer;
+        buffer.swap(kept);
+        PyObject* const bytes = Content(*table, buffer).take(root);
+        kept.swap(buffer);
+        return bytes;
     } catch (const Declined&) {
         Py_RETURN_NONE;
     } catch (const Failed&) {

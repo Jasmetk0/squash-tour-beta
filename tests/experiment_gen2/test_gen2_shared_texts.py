@@ -62,6 +62,12 @@ class Mixed(Frozen):
     middle: Watching | Calling
     second: Pair
     tail: Any = None
+    rows: tuple[Pair, ...] = ()
+
+
+class Twice(Frozen):
+    a: Mixed
+    b: Mixed
 
 
 @compiled
@@ -101,6 +107,21 @@ def test_a_change_made_by_a_callback_is_never_hidden_by_an_earlier_text(middle):
     assert text["first"]["left"]["z"] == 1.0
     assert text["second"]["left"]["z"] == text["second"]["right"]["z"] == 2.0
     assert encode(value) == reference(value) != before
+
+
+@compiled
+def test_a_change_is_not_hidden_after_a_large_table_was_released():
+    encode, leaf = ModelEncoder(native), Leaf(z=1.0)
+    many = tuple(Pair(left=Leaf(z=index)) for index in range(9000))
+    kept = [pair.left for pair in many]  # a second reference, so every leaf enters the table
+    assert encode(Rows(pairs=many)) == reference(Rows(pairs=many)) and len(kept) == 9000
+    first = Pair(left=leaf, right=leaf)
+    inner = Mixed(first=first, middle=Watching(), second=first, rows=many)
+    # ``inner`` begins before the callback and must not be remembered as a whole.
+    EVENTS.append(lambda: leaf.__dict__.update(z=2.0))
+    text = json.loads(encode(Twice(a=inner, b=inner)))
+    assert text["a"]["first"]["left"]["z"] == 1.0
+    assert text["a"]["second"]["left"]["z"] == text["b"]["first"]["left"]["z"] == 2.0
 
 
 @compiled

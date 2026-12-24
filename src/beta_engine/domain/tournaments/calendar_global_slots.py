@@ -1480,7 +1480,10 @@ def _validated_slot(value):
     else:
         new = tuple(i for i, text in enumerate(texts) if text != known[0][i])
         body = value.model_copy(update={"players": tuple(value.players[i] for i in new)})
-        slot = GlobalSlot.model_validate_json(body.model_dump_json(), context=KnownSlotRoster(known[1], new))
+        try:
+            slot = GlobalSlot.model_validate_json(body.model_dump_json(), context=KnownSlotRoster(known[1], new))
+        except ValueError:  # the complete slot gives the ordinary error with its real position
+            return _validated_slot_json(value.model_dump_json())
         if memo.verify and slot != GlobalSlot.model_validate_json(value.model_dump_json()):
             raise ValueError("Remembered slot records differ from their complete decoding")
     if written_records(slot.players) != texts:

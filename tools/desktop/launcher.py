@@ -192,6 +192,9 @@ class FrontendServer(ThreadingHTTPServer):
     # Windows REUSEADDR can steal a live port; use exclusive ownership there.
     allow_reuse_address = os.name != "nt"
     daemon_threads = True
+    # One page asks for a dozen files at once, each on its own connection. Windows
+    # refuses those above the queue, and the default of five loses a page now and then.
+    request_queue_size = 128
 
     def server_bind(self):
         if os.name == "nt":

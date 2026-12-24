@@ -65,7 +65,7 @@ from unittest import mock
 from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import TerminalDigests, inspection_inputs
-from beta_engine.experiment_gen2 import closed_ranking, history_lookup, k27
+from beta_engine.experiment_gen2 import closed_ranking, finals_ahead, history_lookup, k27
 from beta_engine.experiment_gen2.compact_history import configured_history
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
@@ -470,6 +470,7 @@ class L5Runtime(L2Runtime):
 
     def _load_saved_head(self, *, semantic, head):
         store = self.store
+        self._ancestor_anchor = None
         rid, root = head if head is not None else store.branch_head(self.run_id, self.pointer_id)
         header = store.read_header(self.run_id, rid, root)
         if header.get("payload_schema_version") == FAX_SETUP_SCHEMA:
@@ -492,6 +493,8 @@ class L5Runtime(L2Runtime):
         try:
             self._decode(rid, root, header, expected_head=anchor)
             history_lookup.check_history_head(self)
+            # Only for the explicit later scope of history_lookup.ancestor_receipts.
+            self._ancestor_anchor = self._historical_decode_anchor
         finally:
             self._historical_decode_anchor = None
             self._absent_matches = ()
@@ -2066,6 +2069,7 @@ class L5Runtime(L2Runtime):
             # this process only. Process memory, not the store file, so a file writer cannot
             # forge it; a new process must replay these revisions (K-26 anchor) again.
             _SESSION_VERIFIED.add((store.path, self.run_id, self.pointer_id, revision_id, root))
+        finals_ahead.after_save(self)
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"],
                 "change_summary": header["change_summary"]}
 

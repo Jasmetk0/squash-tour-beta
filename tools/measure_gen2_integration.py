@@ -11,7 +11,8 @@ their Run identity, every command result, every Saved root and the final state
 must be equal, otherwise the comparison fails. E1/E2 compare the v1 and v2 Entry
 results of this tree with one pinned Run identity (measurement only: an
 ordinary process rejects such a career). ``L1``/``L2`` are longer careers with the
-default weekly development and the v1/v2 Entry result.
+default weekly development and the v1/v2 Entry result. ``L3`` is ``L2`` with
+Finals validated ahead by one child process; both must be equal.
 
 Every leg plays in its own process. Reopen with audit, and Restore on a copy,
 follow in separate new processes, so no phase inherits memory of another. The
@@ -43,7 +44,7 @@ ALL_SWITCHES = tuple("SQUASH_GEN2_" + name for name in (
     "PREPARED_APPLICATION_REUSE", "SHARED_FIELD_SETS", "TERMINAL_DIGEST_REUSE",
     "WEEK_TEXT_REUSE", "COMPACT_HISTORY", "NATIVE_MATCH_RNG", "STEP_GC_PAUSE",
     "ARCHIVE_FACTS", "FINALS_DIRECT_EVENTS", "ARCHIVE_READERS",
-    "INSPECTION_FINE_PARTS", "REPLAY_READ_REUSE",
+    "INSPECTION_FINE_PARTS", "REPLAY_READ_REUSE", "FINALS_AHEAD", "HISTORY_ON_DEMAND",
 ))
 # Left out: switches that postpone a validation (FINALS_DIRECT_EVENTS), add
 # reader processes (ARCHIVE_READERS, INSPECTION_FINE_PARTS) or make a Replay
@@ -58,6 +59,7 @@ LEGS = {
     "E2": ("candidate", COMBINATION, "v2", V2, True),
     "L1": ("candidate", COMBINATION, "v2", None, False),
     "L2": ("candidate", COMBINATION, "v2", V2, False),
+    "L3": ("candidate", (*COMBINATION, "SQUASH_GEN2_FINALS_AHEAD"), "v2", V2, False),
 }
 
 
@@ -232,6 +234,8 @@ def run_child(tree, switches, args, *, writer="on", limit=LIMIT_MIB, wal=None):
                PYTHONUTF8="1", SQUASH_GEN2_CPP_CANONICAL=writer, SQUASH_GEN2_SERIAL_RESULT_BYTES="1",
                SQUASH_GEN2_SLOT_WORKERS="1", SQUASH_GEN2_MAX_READERS="1", BETA_ENGINE_MATCH_WORKERS="0")
     env.update({name: "1" if name in switches else "0" for name in ALL_SWITCHES})
+    if "SQUASH_GEN2_FINALS_AHEAD" in switches:
+        env["SQUASH_GEN2_MAX_READERS"] = "2"  # the parent and its one child
     start, peak, wal_peak = time.monotonic(), 0, 0
     with subprocess.Popen([sys.executable, *map(str, args)], cwd=tree, env=env, start_new_session=True) as proc:
         try:

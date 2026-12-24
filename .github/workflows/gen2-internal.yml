@@ -12,6 +12,9 @@ on:
       - 'src/beta_engine/application/calendar_tour_service.py'
       - 'tests/api/test_gen2_internal.py'
       - 'tests/api/test_gen2_closed_editions.py'
+      - 'tests/api/test_gen2_closed_seasons.py'
+      - 'tests/api/test_gen2_entry_lists.py'
+      - 'tests/api/test_gen2_admin_reads_combined.py'
       - 'tests/api/test_gen2_inspection_workers.py'
       - 'tests/api/test_gen2_inspection_integrity.py'
       - 'src/beta_engine/domain/tournaments/inspection_inputs.py'
@@ -25,7 +28,7 @@ permissions:
 jobs:
   integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 30
     env:
       PYTHONPATH: src:.
       BETA_ENGINE_MATCH_WORKERS: '0'
@@ -45,4 +48,8 @@ jobs:
       - name: Verify the native Admin and both storage paths
         run: |
           python -m pytest -sv --maxfail=1 tests/api/test_gen2_internal.py \
-            tests/api/test_gen2_closed_editions.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_inspection_integrity.py
+            tests/api/test_gen2_closed_editions.py tests/api/test_gen2_closed_seasons.py tests/api/test_gen2_inspection_workers.py tests/api/test_gen2_inspection_integrity.py
+      - name: Verify paged Entry lists, older seasons on demand and Finals ahead together
+        run: |
+          python -m pytest -sv --maxfail=1 tests/api/test_gen2_entry_lists.py \
+            tests/api/test_gen2_admin_reads_combined.py tests/experiment_gen2/test_gen2_finals_ahead.py

@@ -36,48 +36,15 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Verify seeded opening package and native Entry
+      - name: Verify concurrent live Entry, Draw, play and recovery
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_review.py tests/api/test_gen2_ordinary_template_package.py tests/api/test_gen2_ordinary_template_wild_cards.py -k 'not test_template_w52_real_entry_draw_play_publish_and_recovery and not test_native_w52_qualification_seed_candidate'
-          git fetch --quiet --filter=blob:none --no-tags --depth=1 origin f04255959cb107bac9040b7d4b35aa67aae9daba be2fce5afc7d140a05b4e40b8ffb30d1e2f8c2a9
-          python -m tests.support.ordinary_template_review_cli
-          baseline="$RUNNER_TEMP/atp-before-opening-seeds"
-          mkdir -p "$baseline"
-          cp -R src "$baseline/"
-          for file in src/beta_engine/experiment_gen2/ordinary_template_package.py src/beta_engine/domain/tournaments/ordinary_opening_notice.py src/beta_engine/experiment_gen2/native_entry_portfolio.py src/beta_engine/experiment_gen2/native_creation.py
-          do
-            git show "f04255959cb107bac9040b7d4b35aa67aae9daba:$file" > "$baseline/$file"
-          done
-          cat > "$RUNNER_TEMP/check_unchanged.py" <<'PY'
-          from hashlib import sha256
-          from pathlib import Path
-          import os
-          from beta_engine.experiment_gen2 import ordinary_template_package
-          assert Path(ordinary_template_package.__file__).is_relative_to(Path(os.environ["PYTHONPATH"].split(":")[0]).resolve())
-          from tests.api.test_gen2_ordinary_template_package import _request, _source, _selection, CLOCK, SMALL
-          from tests.api.test_gen2_ordinary_template_l5_bulletin import _opening
-          from tests.api.test_gen2_ordinary_template_seed_execution import _seeded, OPEN28, OPEN32
-          from tests.api.test_gen2_ordinary_template_wild_cards import _positions, _reviewed
-          from beta_engine.experiment_gen2.native_creation import _read_edition_document
-          from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
-          cases = [_request(_selection(_source(CLOCK, SMALL))), _request(_opening(6)), _request(_opening(7))]
-          for shape in (OPEN28, OPEN32):
-              direct = shape[1]
-              cases.append(_reviewed(shape, main=_positions((1, direct+1, direct+2), (direct+3,)),
-                                     qualification=_positions((1, 15), (16,), (1,)), count=2))
-              for reserved in (True, False):
-                  for seeds in (4, 8):
-                      cases.append(_seeded(shape, reserved, count=seeds))
-          assert len(cases) == 13
-          for case in cases:
-              doc = compile_native_template_package(case)
-              pilot = _read_edition_document(doc.entities, CLOCK, doc.explicit_scope)
-              spec, = pilot.editions
-              print(spec.schema_version, sha256(doc.model_dump_json().encode()).hexdigest(),
-                    pilot.fingerprint, sha256(spec.source_event().model_dump_json().encode()).hexdigest())
-          PY
-          PYTHONPYCACHEPREFIX="$baseline/pycache" PYTHONPATH="$baseline/src:." python -B "$RUNNER_TEMP/check_unchanged.py" > "$RUNNER_TEMP/old-package-hashes"
-          python -B "$RUNNER_TEMP/check_unchanged.py" > "$RUNNER_TEMP/new-package-hashes"
-          cmp "$RUNNER_TEMP/old-package-hashes" "$RUNNER_TEMP/new-package-hashes"
-          echo 'W52 exact package, portfolio and event comparisons passed for 13 prior scenarios'
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_opening_parallel_draws.py -k 'not test_opening_transfer_plays_both_draws_and_publishes_once and not test_opening_actual_collision_preserves_both_draws'
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_opening_parallel_draws.py::test_opening_actual_collision_preserves_both_draws &
+          collision=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_opening_parallel_draws.py::test_opening_transfer_plays_both_draws_and_publishes_once &
+          played=$!
+          status=0
+          wait "$collision" || status=1
+          wait "$played" || status=1
+          exit "$status"

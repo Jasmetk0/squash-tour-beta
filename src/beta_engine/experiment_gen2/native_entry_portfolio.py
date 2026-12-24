@@ -270,8 +270,10 @@ class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
         if (self.opening_notice.event_id != self.edition_id
                 or self.announcement_week != timing.announcement or self.draw_week != timing.draw
                 or any(live[k] != v for k, v in expected.items() if k not in ("draw", "announcement"))
-                or self.forecast_policy or self.reviewed_transfers
-                or (self.availability_policy and self.schema_version == OPENING_KIND)
+                or self.forecast_policy
+                # v11 uses the ordinary signed transfer checks in check_entry_timing
+                # and EntryPortfolio. Keep the original v10 scope unchanged.
+                or (self.schema_version == OPENING_KIND and (self.availability_policy or self.reviewed_transfers))
                 or self.portfolio_order_policy):
             raise ValueError("Opening notice requires its exact ordinary live Entry window")
         return self

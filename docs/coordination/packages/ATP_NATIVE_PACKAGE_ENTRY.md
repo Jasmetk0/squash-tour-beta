@@ -8,6 +8,7 @@ the draft integration and buuk are unchanged by this work. All exercises
 use disposable synthetic squash data. No historic assignment, approval,
 license, playable season or release follows from a passing check.
 
+[W1 play from a pre-Run Draw](#w1-play-from-a-pre-run-draw) ·
 [Single-Edition L5 evidence](#mixed-historical-and-live-main-in-one-native-l5-career) ·
 [Two opening Editions](#shared-pre-run-main-slots-across-editions) ·
 [Explicit W1 reference](#explicit-opening-publication-at-the-w1-main-cutoff)
@@ -1421,3 +1422,117 @@ The 27-season inventory remains at 1,743 candidates and 202 proposed
 seeding keys. The W2 proxy band has 50 occurrences in the separate
 source-only calendar. No actual historical offsets, assignments, rights
 or approvals are inferred from the W2 test.
+
+## W1 play from a pre-Run Draw
+
+This resolves the W1 play case above for synthetic packages. The
+opening still contains no live command, adopted Edition or transition.
+The original Draw is part of the reviewed creation facts. The first
+Saved Schedule authenticates its fingerprint. A new `adopt-draw`
+stage must then use the original Draw before any live Entry decision
+or match. Both commands use the existing native Portfolio and Saved
+chain. The original Draw and its adoption have distinct command IDs.
+
+| Position | Evidence required in this fixture |
+|---|---|
+| −7 | Version 7 opening notice for the exact selection |
+| −5 and −4 | Main applications. Best 7 effective at −4 uses results through −5. |
+| −3 and −2 | Q applications. Final Commitment at −2, slot 2 follows all applications. |
+| −1 | Full Draw from confirmed professionals with dated v87 evidence. WC authority v4 retains this date where applicable. |
+| W1 | Schedule, adoption, 12 Q matches |
+| W2 and W3 | Main after process restart, confirmation and ranking publication |
+
+Creation and adoption share the native input builder. The reader
+validates the stored Draw through the existing canonical replay checks.
+Adoption independently resolves the field, seed rule, nominees and
+reserves. It checks the source against these inputs and freezes its
+feeder plan using the actual Saved parent. A changed input fails the
+operation. There is no live Draw fallback for missing pre-Run evidence.
+
+Only the adjacent boundary is enabled. Version 6 retains its Draw in
+W1 for later play. Version 7 requires Q close and commitment at −2,
+Draw at −1 and first play in W1. The synthetic review restricts WC
+candidates to confirmed applicants with original eligibility evidence.
+Wider historical nominations would need their own dated evidence.
+
+### Native career checks
+
+[67529f23, job 159557400268](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51621260543/job/159557400268)
+passed 18 controls in 108.39 s and two full W1 careers in 150.00 s
+on Python 3.12.10. The control process reported 111 warnings with
+details suppressed. Its selection included the earlier v87 replay
+fixture and a full v6 career. The original v87 test file was restored
+byte for byte after a test filename collision in the initial working
+commit. W1 play now lives in a separate module. The initial seven
+passes are excluded from totals.
+
+| Notice | Main / Q | Main / Q WC | BYE | Q / Main weeks | Matches | Rallies | Award rows |
+|---|---|---|---:|---|---:|---:|---:|
+| v7 | 28 / 16 | 3 / 2 | 4 | W1 / W2 | 39 | 1,909 | 40 |
+| v7 | 32 / 16 | 0 / 0 | 0 | W1 / W2 | 43 | 2,398 | 44 |
+| v6 control | 28 / 16 | 3 / 2 | 4 | W2 / W3 | 39 | 2,068 | 40 |
+
+Both v7 cases used 96 synthetic players, four Q sections and eight
+seeds. M28 used reserves in both lanes after one Q applicant withdrew
+at commitment. M32 retained all 44 applicants. The tests compared
+the seed placements, award rows against played rounds and nonzero
+published points against those awards. Each career checked both
+lineages, including two cold reads of all match logs, two Replay
+audits, Restore to Draw and back to publication, Fork and SQLite
+integrity. Cold reads rejected Best 14 and later publications.
+The v6 totals match the previously observed control. That comparison
+alone is not a byte-level comparison of two careers.
+
+A separate restart after Schedule compared the full adopted Draw and
+inputs to the creation copy. Negative checks cover a missing or damaged
+source, changed seed, foreign branch, source command substitution,
+invalid cut positions, WC date substitution and WC version downgrade.
+
+[c9001091, job 159559340505](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51621833665/job/159559340505)
+added tests only. 46 checks passed in 4.68 s, including the refusal
+to fill a 15-player Q16 field from the live roster. Four unrelated
+career cases were deselected. A mixed career passed in 41.45 s.
+The original Draw was adopted before two live W1 decisions for another
+Edition. All 43 confirmed applications stayed fixed. After 12 Q matches,
+the W2 decision compacted 44 records including the withdrawal. Cold
+inspection and Replay preserved the original field. This check ends
+before Main.
+
+[ec1229dd, job 159560610209](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51622215565/job/159560610209)
+passed five tests in 50.70 s. This revision added an existing
+commitment check to creation when multiple prior Draws are present.
+The incompatible venue case failed closed in preview. At a shared
+site both Draws were preserved, each with a potential overlap warning
+for 40 participants. Both inputs matched after cold reopening and
+Replay. This test ends before any match assignment. The normal global
+slot authority still decides concrete conflicts. No automatic priority,
+withdrawal, sanction or replacement was introduced.
+
+There were 69 distinct targeted tests across those three jobs.
+The last job added two and repeated three after the multi-Draw guard.
+The full careers ran on `67529f23` before the multi-Draw guard was added.
+
+### Coverage and integration recommendation
+
+The W1 and W2 proxy bands in the 1,636-row timing study contain
+57 and 50 starts respectively. There is now a synthetic example
+for each boundary. No join to the 1,743 historical candidates is
+implied. The 27-season table, seven seeding proposals (202 keys,
+including 103 M28/Q16 and 67 M32/Q16) and all approval and rights
+statuses stay unchanged.
+
+Take the complete ATP difference against #2399 `9abf0938` once,
+excluding the diagnostic workflow (89 paths remain). The intersection
+with #2412 `f1df5bc7` is five paths. This increment changes
+`native_creation`, `native_entry_portfolio` and `native_qmain` among
+them. Preserve optimized receipt reads and paging as well as both
+Draw authority modules. Keep the empty creation root, source and
+adoption identities, original inputs and signed Schedule checks.
+Run v6 and v7 together on that joint candidate before broader acceptance.
+No combined CI, new CodeScene result, historical import or merge.
+
+Next, take two same-site fields through actual slot assignment.
+Check the exact conflicting players and that a rejected slot leaves
+both Saved Draws, history and points intact. Also check a compatible
+staggered fixture through publication. Do not equate the shared-site
+warning with proof that both tournaments can finish.

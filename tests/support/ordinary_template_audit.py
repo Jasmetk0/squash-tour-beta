@@ -87,14 +87,16 @@ def inspect(path, run, owner, pointer, request):
         for recorded in request["bindings"]:
             _publication(runtime, selection, recorded)
         print(f"W52 cold package and rankings elapsed={perf_counter()-started:.3f}s", flush=True)
-        for match, (count, winner) in _match_details(runtime, request["matches"]):
+        for match, (count, winner, best_of) in _match_details(runtime, request["matches"]):
             context = match.input_context
-            assert (context.best_of, context.games_to, context.win_by) == (5, 11, 2)
+            assert (context.best_of, context.games_to, context.win_by) == (best_of, 11, 2)
             result = match.result
             assert result.timeline_log and result.stamina_log
-            assert len(result.rally_log.events) == count > 0
-            assert result.winner_player_id == winner
-            assert winner in (result.player_a_id, result.player_b_id)
+            assert len(result.rally_log.events) > 0
+            assert result.winner_player_id in (result.player_a_id, result.player_b_id)
+            if count is not None:
+                assert len(result.rally_log.events) == count
+                assert result.winner_player_id == winner
         started = perf_counter()
     print(f"W52 cold close elapsed={perf_counter()-started:.3f}s", flush=True)
 

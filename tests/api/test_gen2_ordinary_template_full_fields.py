@@ -1,5 +1,6 @@
 """Full binary Q sections with synthetic Main capacities, schedules and awards."""
 from itertools import groupby
+from time import perf_counter
 
 import pytest
 
@@ -155,7 +156,11 @@ def test_reviewed_full_field_real_matches_and_publication(tmp_path, shape, q_wc,
         tour.step("transition", "publish-open")
         published = tour.save()
     rallies = _published(published, shape, q, main, binding)
-    assert career.audit()["head"] == published["saved_head_revision_id"]
-    _inspect(career, career.source, request, published, binding)
     matches = sum(map(len, q + main))
+    print(f"W52 capacity publication verified matches={matches} rallies={rallies}", flush=True)
+    _inspect(career, career.source, request, published, binding)
+    started = perf_counter()
+    print("W52 capacity root replay started", flush=True)
+    assert career.audit()["head"] == published["saved_head_revision_id"]
+    print(f"W52 capacity root replay elapsed={perf_counter()-started:.3f}s", flush=True)
     print(f"W52 M{shape[0]} Q{shape[3]*shape[4]} matches={matches} rallies={rallies} replay=1")

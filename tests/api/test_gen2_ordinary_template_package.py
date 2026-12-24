@@ -208,16 +208,20 @@ def test_saved_package_is_checked_against_an_independent_selection(tamper):
         verify_saved_template_selection(request, saved)
 
 
-def _inspect(career, pointer, request, view, *bindings):
+def _inspect(career, pointer, request, view, *bindings, group_formats=()):
     matches = [m for item in request.editions
                for m in view["edition_evidence"][item.source.edition_id]["matches"]]
     assert len({m["match_id"] for m in matches}) == len(matches)
     assert len(bindings) == len(request.editions)
+    expected = {m["match_id"]: (m["rally_count"], m["winner_player_id"], 5) for m in matches}
+    for mid, best_of in group_formats:
+        assert mid not in expected
+        expected[mid] = (None, None, best_of)
     data = {
         "selection": request.model_dump_json(),
         "bindings": bindings,
         "revision": view["saved_head_revision_id"],
-        "matches": {m["match_id"]: [m["rally_count"], m["winner_player_id"]] for m in matches},
+        "matches": expected,
     }
     subprocess.run(
         [sys.executable, "-m", "tests.support.ordinary_template_audit",

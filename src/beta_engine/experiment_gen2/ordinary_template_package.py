@@ -1,4 +1,4 @@
-"""Compile reviewed synthetic ordinary bindings into the existing L5 portfolio.
+"""Compile reviewed synthetic bindings into the existing L5 portfolio.
 
 No draw, match, ranking or persistence logic lives here. The immutable request
 and resolved payload are both covered by the Category source fingerprint.
@@ -6,7 +6,7 @@ The package still requires the normal native creation preview and confirmation.
 """
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
@@ -28,6 +28,8 @@ from beta_engine.experiment_gen2.native_entry_portfolio import (
     EntryPortfolio, GeneralSchedulePortfolioEdition, ReviewedMainWildCardPortfolioEdition,
     ReviewedQualificationWildCardPortfolioEdition,
 )
+from beta_engine.experiment_gen2.native_finals_reservation import KIND as FINALS_KIND
+from beta_engine.experiment_gen2.native_finals_reservation import NativeFinalsReservation
 from beta_engine.experiment_gen2.native_initial_wild_cards import (
     ReviewedInitialMainWildCards, ReviewedInitialQualificationWildCards,
     ReviewedInitialWildCardFieldPositions,
@@ -63,14 +65,23 @@ class NativeTemplateInput(FrozenInput):
 
 
 class NativeTemplatePackage(FrozenInput):
-    schema_version: Literal["synthetic_ordinary_package.v1"] = "synthetic_ordinary_package.v1"
+    schema_version: Literal["synthetic_ordinary_package.v1", "synthetic_ordinary_with_finals_package.v1"] = (
+        "synthetic_ordinary_package.v1"
+    )
     package_id: str = Field(pattern=r"^synthetic-[a-z0-9][a-z0-9-]{0,62}$")
     revision: int = Field(ge=1)
     calendar: RunCalendar
     editions: tuple[NativeTemplateInput, ...] = Field(min_length=1)
+    finals: tuple[NativeFinalsReservation, ...] = Field(default=(), exclude_if=lambda v: not v)
     availability_policy: Literal["concrete-same-venue-slots.v1"] | None = Field(
         default=None, exclude_if=lambda v: v is None,
     )
+
+    @model_validator(mode="after")
+    def check_finals_schema(self):
+        if bool(self.finals) != (self.schema_version == "synthetic_ordinary_with_finals_package.v1"):
+            raise ValueError("NATIVE_FINALS_PACKAGE_SCHEMA_MISMATCH")
+        return self
 
 
 def _position(clock: RunCalendar, ordinal: int) -> RunWeekPosition:
@@ -170,8 +181,8 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
     )
 
 
-def _entity(spec: GeneralSchedulePortfolioEdition) -> PackageEntity:
-    versions = {GENERAL_KIND: 5, REVIEWED_WC_KIND: 6, REVIEWED_Q_WC_KIND: 7}
+def _entity(spec: GeneralSchedulePortfolioEdition | NativeFinalsReservation) -> PackageEntity:
+    versions = {GENERAL_KIND: 5, REVIEWED_WC_KIND: 6, REVIEWED_Q_WC_KIND: 7, FINALS_KIND: 1}
     return PackageEntity(
         source_entity_id=spec.edition_id, entity_kind=spec.schema_version,
         entity_schema_version=versions[spec.schema_version], scope=SCOPE,
@@ -197,12 +208,16 @@ def compile_native_template_package(request: NativeTemplatePackage) -> Canonical
     _check_component_revisions(checked.editions)
     specs = tuple(_compile_edition(row, checked) for row in checked.editions)
     # The portfolio rejects duplicate/unordered IDs and incompatible policies.
-    portfolio = EntryPortfolio(editions=specs)
+    if len(checked.finals) == 1:
+        portfolio = EntryPortfolio(editions=specs, finals=checked.finals[0])
+    else:
+        portfolio = EntryPortfolio(editions=specs, finals_reservations=checked.finals)
+    owned = (*portfolio.editions, *portfolio.all_finals)
     return CanonicalPackageDocument(
         package_type="Category", package_id=checked.package_id,
         source_version=checked.revision, explicit_scope=(SCOPE,),
         provenance={"synthetic_ordinary_input": checked.model_dump(mode="json")},
-        entities=tuple(_entity(spec) for spec in portfolio.editions),
+        entities=tuple(_entity(spec) for spec in sorted(owned, key=lambda spec: spec.edition_id)),
     )
 
 

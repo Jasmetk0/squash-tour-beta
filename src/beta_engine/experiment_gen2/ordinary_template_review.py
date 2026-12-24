@@ -135,6 +135,8 @@ def native_template_review_input(
     if type(compiler) is not bytes or not compiler:
         raise ValueError("TEMPLATE_REVIEW_COMPILER_REQUIRED")
     source = NativeTemplatePackage.model_validate_json(request.model_dump_json())
+    if source.finals:
+        raise ValueError("ORDINARY_TEMPLATE_REVIEW_REQUIRES_ORDINARY_ONLY")
     trusted = verify_native_template_package(source, document)
     scope = ReviewScope.model_validate(scope.model_dump())
     reviews = tuple(EditionReview.model_validate(r.model_dump()) for r in reviews)

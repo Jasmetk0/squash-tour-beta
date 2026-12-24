@@ -353,3 +353,36 @@ fork. Then run M128/Q192 only, and recheck M128/Q128 if the large reader
 changes. The temporary workflow on 9de945bb still has **both** jobs and
 selects only the extra case in capacity. Focus it before retrying. Do not
 carry this workflow into buuk. No CodeScene result confirmed for this head.
+
+## 01:44 CET · guarded history reading and root replay
+
+[3bd473c1](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51473455008/job/159068185022)
+uses the existing grouped L5 reader in the test child. It reads batches of
+at most 64 authenticated match entries on the exact Saved position with
+`named_only=False`. Production binaries, schemas and defaults are unchanged.
+The source and restored fork matched the previous reader record for record
+across the 11-match fixture. M128/Q128 verified all 239 matches and 12,129
+rallies with Replay. Four cold batches took 7.704, 11.947, 5.030 and 4.986 s.
+Opening the Saved runtime took 1.034 s and the package and ranking check
+took 0.218 s. The independent timeline, stamina, rally-count and winner
+checks all passed.
+
+Q192 failed at the 120 s process limit for anchor-free Replay in this run.
+Publication and per-player award assertions had passed. Cold grouped reads
+had yet to start. Earlier Q192 runs reached cold history after Replay, so
+the bottleneck varies between runs. Give this case a separate fresh runner
+and report complete cold results before Replay. Keep the 120 s process limit
+and every acceptance assertion. Core Replay and the other performance PRs
+remain out of scope here.
+
+The ordinary compiler follow-up is opt-in. It combines exact, already-native
+Finals reservations with ordinary template editions and leaves Finals Race,
+Draw, groups, awards and Saved behavior with the native portfolio. The older
+ordinary manifest omits the new property. Review metadata explicitly refuses
+the mixed manifest until there is a separate Finals approval contract.
+A new synthetic feeder test uses one played ordinary edition's published
+points and actual champion to feed eight finalists to the existing native
+2 × 4 group and four-player playoff. It checks group and knockout match
+rules, points and Restore on the fork. Two further synthetic schedules
+exercise qualification first, Main later on the same week, including a Q
+that starts one week earlier. Both new scopes require actual CI.

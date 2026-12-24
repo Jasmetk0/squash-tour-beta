@@ -196,7 +196,7 @@ náhodných kalendářích a počítání s rozsahy na 2 500 náhodných přípa
 
 ## Návrh: stránkovaný přehled přihlášek v administraci
 
-Zatím jen návrh, API ani obrazovka se nemění.
+Provedeno na společném kandidátovi, výsledek a odchylky od návrhu: `GEN2_ADMIN_ENTRY_PAGES_20261223.md`.
 
 **Problém.** `public_inspection` je součást každého čtení stavu turnaje. Pokaždé znovu
 přečte rozhodnutí všech uzavřených turnajů, i když správce žádný z nich neprohlíží.

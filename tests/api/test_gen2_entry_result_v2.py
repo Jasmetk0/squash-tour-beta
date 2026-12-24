@@ -14,7 +14,7 @@ from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.native_entry_portfolio import CONCRETE_AVAILABILITY, reviewed_package
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.experiment_gen2.test_native_finals_reservation import two_finals_document
-from tests.support.gen2_http import run_cli
+from tests.support.gen2_http import call, run_cli
 from tests.support.gen2_native import NativeCareer, NativeScenario
 from tools import bench_fax_v03_full_season as bench
 
@@ -59,6 +59,14 @@ def _week(tour, week, slots):
     tour.step("transition", f"open-w{week + 1}")
     tour.save()
     return entries
+
+
+def _past_list(tour, view, edition):
+    head = view["saved_head_revision_id"]
+    page = call("GET", f"{tour.url}/entry-lists/{edition}?expected_revision_id={head}", 200)
+    assert page["next_offset"] is None and len(page["applications"]) == page["total_count"]
+    return sorted(({name: app[name] for name in ("player_id", "origin", "status")} for app in page["applications"]),
+                  key=lambda app: app["player_id"])
 
 
 def _decisions(entries):
@@ -173,6 +181,7 @@ def test_v2_public_lists_stay_complete_after_an_edition_was_drawn(tmp_path):
         for week in range(1, 10):
             entries += _decisions(_week(tour, week, {9: A}))
         view = tour.view()
+        past = _past_list(tour, view, A)
     carried, final = [], {}
     for row in entries:
         for closed in row["portfolio_result"]["closed"]:
@@ -180,7 +189,10 @@ def test_v2_public_lists_stay_complete_after_an_edition_was_drawn(tmp_path):
         carried = row["portfolio_result"]["applications"]
     assert set(final) == {A} and {a["edition_id"] for a in carried} == {B}
     final[B] = carried
-    assert {row["edition_id"]: row["applications"] for row in view["entry_portfolio"]["edition_lists"]} == {
+    # A was played in the previous week: its complete list moved from the view to its own page.
+    assert view["entry_portfolio"]["past_editions"] == 1
+    current = {row["edition_id"]: row["applications"] for row in view["entry_portfolio"]["edition_lists"]}
+    assert {**current, A: past} == {
         edition: [{name: a[name] for name in ("player_id", "origin", "status")}
                   for a in rows if a["status"] != "withdrawn"] for edition, rows in final.items()}
 
@@ -203,7 +215,7 @@ def test_v2_public_lists_reject_missing_foreign_or_changed_closed_evidence(tmp_p
         expected = portfolio.public_inspection(rt)
         assert {row["edition_id"] for row in expected["edition_lists"] if row["applications"]} == {A, B}
 
-        def reject(command, change, message="Closed Entry lists differ"):
+        def reject(command, change, message="Closed Entry lists differ", read=portfolio.public_inspection):
             def tampered(owner, command_id):
                 row = genuine(owner, command_id)
                 if command_id != command:
@@ -215,7 +227,7 @@ def test_v2_public_lists_reject_missing_foreign_or_changed_closed_evidence(tmp_p
                 return row
             monkeypatch.setattr(portfolio, "receipt", tampered)
             with pytest.raises(G2IntegrityError, match=message):
-                portfolio.public_inspection(rt)
+                read(rt)
             monkeypatch.setattr(portfolio, "receipt", genuine)
 
         def record(**changes):
@@ -236,6 +248,29 @@ def test_v2_public_lists_reject_missing_foreign_or_changed_closed_evidence(tmp_p
         reject(consumed, lambda result: result.update(applications=[
             a for a in result["applications"] if a["edition_id"] != A]))
         assert portfolio.public_inspection(rt) == expected
+
+    # Once A is past, the view no longer reads its list, but its own pages check the same evidence.
+    with career.serve() as tour:
+        _week(tour, 9, {9: A})
+        assert tour.view()["entry_portfolio"]["past_editions"] == 1
+    from beta_engine.experiment_gen2 import entry_lists
+
+    with (closing_(L5Store(career.database, run_id=career.run)) as store,
+          closing_(L5Runtime.open(store, career.run, career.source)) as rt):
+        reads = (entry_lists.past_page, lambda owner: entry_lists.edition_page(owner, A))
+        before = [read(rt) for read in reads]
+        assert before[1]["total_count"] == len(
+            next(row for row in expected["edition_lists"] if row["edition_id"] == A)["applications"])
+        for read in reads:
+            reject(closing, None, "lacks exact Saved history", read)
+            reject(consumed, None, "lacks exact Saved history", read)
+            reject(closing, lambda result: result["closed"].clear(), read=read)
+            reject(closing, record(edition_id="synthetic-portfolio-foreign"), read=read)
+            reject(closing, record(applications=1), read=read)
+            reject(closing, record(fingerprint="0" * 64), read=read)
+            reject(consumed, lambda result: next(
+                a for a in result["applications"] if a["edition_id"] == A).update(priority=99), read=read)
+        assert [read(rt) for read in reads] == before
 
 
 def test_v2_restore_fork_and_replay_across_a_closed_list(tmp_path):

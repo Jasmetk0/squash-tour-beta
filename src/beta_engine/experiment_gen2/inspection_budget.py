@@ -1,7 +1,9 @@
 """Conservative upper bounds for disposable cold-history readers."""
 
+import logging
 import multiprocessing
 import os
+from contextlib import suppress
 from pathlib import Path
 import sys
 
@@ -91,6 +93,18 @@ def _available():
         limit = _integer("/sys/fs/cgroup/memory/memory.limit_in_bytes")
         used = _integer("/sys/fs/cgroup/memory/memory.usage_in_bytes")
     return min(memory, max(0, limit - used)) if limit and used is not None else memory
+
+
+def end_process(child, *, patience=5):
+    """End one read-only helper. A stuck one must never block the simulation or its shutdown."""
+    for end in (child.terminate, child.kill):
+        with suppress(OSError):  # Windows refuses to end a process that is already ending
+            end()
+        child.join(patience)
+        if not child.is_alive():
+            return True
+    logging.getLogger(__name__).warning("Gen II helper process %s did not end", child.pid)
+    return False
 
 
 def reader_limit(*, worker_mib=1280, reserve_mib=512):

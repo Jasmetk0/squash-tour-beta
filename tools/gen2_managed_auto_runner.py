@@ -345,6 +345,17 @@ def underfilled_editions(view):
             if entry["draw_outcome"] == "insufficient_applications"]
 
 
+def past_underfilled_editions(tour, view):
+    """The career view only counts Editions of earlier weeks, so read their Saved outcomes."""
+    found, cursor = [], ""
+    while view.get("entry_portfolio", {}).get("past_editions") and cursor is not None:
+        page, _ = tour.request(f"/entry-lists?expected_revision_id={view['saved_head_revision_id']}&limit=50{cursor}")
+        found += [row["edition_id"] for row in page["editions"] if row["draw_outcome"] == "insufficient_applications"]
+        last = page["next_before_edition_id"]
+        cursor = f"&before_edition_id={last}" if last is not None else None
+    return found
+
+
 def require_clean_saved_view(view):
     recovery = view.get("draft_recovery")
     if recovery is not None:
@@ -378,6 +389,7 @@ def run(tour, policy, *, control=lambda: None, checkpoint=None, progress=None):
     first = True
     in_flight = None
     saved_view = None
+    past_underfilled = None
     try:
         view, snapshot = tour.request()
         while True:
@@ -414,7 +426,10 @@ def run(tour, policy, *, control=lambda: None, checkpoint=None, progress=None):
                 raise Stop("target_outside_calendar")
             if ordinal >= policy.target_ordinal:
                 raise Stop("target_reached" if ordinal == policy.target_ordinal else "target_passed")
-            if underfilled := underfilled_editions(view):
+            if past_underfilled is None:
+                # Later in this run no underfilled Edition can become past: it stops the run first.
+                past_underfilled = past_underfilled_editions(tour, view)
+            if underfilled := [*past_underfilled, *underfilled_editions(view)]:
                 raise Stop("entry_underfilled", edition_ids=underfilled)
             check_control(control)
             if len(report["steps"]) >= policy.max_steps:

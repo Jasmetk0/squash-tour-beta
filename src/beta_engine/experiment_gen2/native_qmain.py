@@ -1,6 +1,7 @@
 """Reviewed synthetic Q/Main sources in deliberately bounded parentless L5 Runs."""
 
 from dataclasses import dataclass
+from types import SimpleNamespace
 from typing import ClassVar, Literal
 
 from pydantic import Field, StrictInt, model_validator
@@ -722,9 +723,12 @@ def verify_live_sources(runtime, pilot, chain):
         if isinstance(spec, native_entry_portfolio.PortfolioEdition):
             if portfolio_rankings is None:
                 drawn = {a.edition.edition_id for a in authorities if a.canonical_binding is not None}
+                # A Draw is only compared with the week and the fingerprint of its
+                # ranking. Do not hold the player lists of every past season for that.
                 portfolio_rankings = runtime.rankings_at(
-                    entry.dates()["ranking_publication_week"].ordinal
-                    for entry in pilot.editions if entry.edition_id in drawn
+                    (entry.dates()["ranking_publication_week"].ordinal
+                     for entry in pilot.editions if entry.edition_id in drawn),
+                    keep=lambda snapshot: SimpleNamespace(week=snapshot.week, fingerprint=snapshot.fingerprint),
                 )
             native_entry_portfolio.verify_draw(
                 runtime, pilot, spec, binding, receipt, verified_rankings=portfolio_rankings,

@@ -83,3 +83,16 @@ def test_batch_rejects_foreign_archived_ranking_even_between_targets(archive):
     assert rt.ranking_at(first) == snapshot(1)
     with pytest.raises(G2IntegrityError, match="another Run or Branch"):
         rt.rankings_at((first, last))
+    # What the caller keeps of a snapshot changes neither the scan nor its checks.
+    with pytest.raises(G2IntegrityError, match="another Run or Branch"):
+        rt.rankings_at((first, last), keep=lambda row: row.fingerprint)
+
+
+def test_batch_can_keep_a_part_of_closed_and_current_snapshots(archive):
+    rt, snapshot, close = archive
+    closed, live = snapshot(1), snapshot(2)
+    close(closed)
+    rt.state = SimpleNamespace(rankings=(live,))
+    first, second = rt.clock.ordinal(0, 1), rt.clock.ordinal(0, 2)
+    kept = rt.rankings_at((first, second), keep=lambda row: row.fingerprint)
+    assert kept == {first: closed.fingerprint, second: live.fingerprint}

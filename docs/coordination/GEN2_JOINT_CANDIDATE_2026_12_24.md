@@ -54,7 +54,12 @@ označí jako začleněné, protože jejich verze budou předky `buuk`.
    hustého uložení začínal z databáze, která už hustá byla, a v režimu `verify` vypínal
    zapisovač, který kontrola potřebuje. Test katalogu kariér zakládal kariéru přímo
    v procesu pytestu. Podmínky si teď nastavují samy, kontroly zůstaly stejné.
-4. **Regrese v pěti režimech** místo čtyř: vypnuto s kontrolou kompilátu, vypnuto
+4. **Zaseknutý pomocný proces.** Na Windows se po celé sezoně kariéra bez přepínačů neotevřela.
+   Aplikace spuštěná se vstupem přes rouru ho předala i čtečkám historie, ty se nikdy
+   nerozběhly a hlavní proces na ně čekal bez konce. Spouštěč teď pomocníkům dává prázdný vstup.
+   Obecně platí nová pojistka z rizika 8, pro čtečky historie, archivu i pomocníka Finals.
+   Pomocníci také skončí, když někdo násilně ukončí hlavní proces.
+5. **Regrese v pěti režimech** místo čtyř: vypnuto s kontrolou kompilátu, vypnuto
    s čistým Pythonem, profil v režimu `verify`, profil zapnutý, a profil se všemi
    volitelnými přepínači mimo něj.
 
@@ -142,11 +147,11 @@ Přepínač `SQUASH_GEN2_PROFILE` v tomto PR není. Je to návrh k rozhodnutí.
 7. **Rozsah.** PR mění přes 1 100 souborů. Řádek po řádku ho nikdo celý nepřečetl.
    Důvěra stojí na zdrojových PR, testech, Replayi a shodných otiscích.
 
-8. **Čtečky historie nemají časový limit.** Když pomocný proces spadne, historie se přečte
-   v hlavním procesu. Když se ale vůbec nerozběhne, hlavní proces na něj čeká bez konce. Stalo
-   se to v aplikaci pro Windows spuštěné se vstupem přes rouru, ne s obyčejnou konzolí.
-   Příčina je odstraněná ve spouštěči aplikace. Limit na start pomocníka doporučuji
-   doplnit jako samostatnou pozdější pojistku.
+8. **Zaseknutý pomocný proces zpomalí engine až do restartu.** Po 120 s bez postupu program
+   pomocníky ukončí, pokračuje sám se stejnými kontrolami a do restartu další nespustí. Dohraná
+   FAX kariéra se tak bez přepínačů otevřela za 753 s místo 432 s. Nejdelší přestávka zdravé
+   čtečky na ní byla 8,6 s. Úplný Replay po souběžných úsecích je samostatný program a takový
+   limit nemá: zaseknutý úsek je potřeba ukončit ručně.
 
 ## 6. Kritické hodnocení architektury
 

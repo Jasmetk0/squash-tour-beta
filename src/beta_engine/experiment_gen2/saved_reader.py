@@ -31,7 +31,8 @@ FLAG = "SQUASH_GEN2_SAVED_READER"
 MAX_SHOWN = 8
 MAX_PROVEN = 64
 _proven = {}  # exact Saved revisions whose complete load succeeded in this process
-_public_facts = {}  # the newest Viewer revision: its exact key -> shown facts
+_public_facts = {}  # the newest Viewer revisions: exact key -> shown facts
+MAX_PUBLIC = 2
 
 
 def enabled():
@@ -89,13 +90,15 @@ def _prove(key):
         _proven.pop(next(iter(_proven)))
 
 
-def vouch(runtime):
+def vouch(runtime, opened_version):
     """The Saved HEAD of the open career needs no second proof for the Viewer.
 
     The career proved all its past Draws and Finals when it was opened, and
-    every later Save came from its own strict commands.
+    every later Save came from its own strict commands. A write by anyone else
+    since then (``opened_version`` is its ``data_version``) ends that promise.
     """
-    if enabled() and runtime._semantic and not (runtime.display_only or runtime._half_adopted or runtime._replay):
+    if (enabled() and runtime._semantic and not (runtime.display_only or runtime._half_adopted or runtime._replay)
+            and runtime.store.db.execute("PRAGMA data_version").fetchone()[0] == opened_version):
         _prove(_revision_key(runtime, (runtime.head_id, runtime.head_root)))
 
 
@@ -116,10 +119,11 @@ def load_shown(runtime, head, *, ancestor=False):
     runtime._load_head(semantic=True, head=head)
     if not runtime.display_only:
         _prove(key)
-    if key not in _public_facts:
-        _public_facts.clear()
-        _public_facts[key] = {}
-    runtime.shown_facts = _public_facts[key]
+    # The newest key last. A page of an older revision loads its HEAD first, so two keep both.
+    facts = _public_facts[key] = _public_facts.pop(key, {})
+    while len(_public_facts) > MAX_PUBLIC:
+        _public_facts.pop(next(iter(_public_facts)))
+    runtime.shown_facts = facts
 
 
 def _open(runtime, sporting, pointer, saved):

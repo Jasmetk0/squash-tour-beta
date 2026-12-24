@@ -215,12 +215,15 @@ def test_values_shown_by_several_pages_end_with_their_position(tmp_path, monkeyp
 def test_a_viewer_page_proves_each_exact_revision_once(monkeypatch):
     monkeypatch.setattr(saved_reader, "_proven", {})
     monkeypatch.setattr(saved_reader, "_public_facts", {})
-    loads, broken = [], []
+    loads, broken, version = [], [], [7]
 
     def career(branch="branch", **state):
         return SimpleNamespace(**{
             "run_id": "run", "pointer_id": branch, "branch_id": branch, "display_only": False, "shown_facts": None,
-            "store": SimpleNamespace(path="career.sqlite", file_identity=(1, 2)), **state})
+            "store": SimpleNamespace(
+                path="career.sqlite", file_identity=(1, 2),
+                db=SimpleNamespace(execute=lambda query: SimpleNamespace(fetchone=lambda: (version[-1],)))),
+            **state})
 
     def load(root, *, branch="branch", ancestor=False):
         def _load_head(*, semantic, head):
@@ -245,28 +248,32 @@ def test_a_viewer_page_proves_each_exact_revision_once(monkeypatch):
     broken.clear()
     loads.clear()
     assert [load("a"), load("a"), load("b"), load("a", branch="fork")] == [False, True, False, False]
-    # Pages of the newest revision share their facts, any other revision ends them.
-    load("a")
-    load("a")
-    assert facts[-1] is facts[-2]
-    load("b")
-    assert facts[-1] is not facts[-2] and list(saved_reader._public_facts.values()) == [facts[-1]]
+    # Pages of one revision share their facts, also when each page loads its HEAD first.
+    for root in ("b", "a", "b", "a", "newer", "a"):
+        load(root)
+    b, a, b_again, a_again, newer, last = facts[-6:]
+    assert a is a_again is last and b is b_again and len({id(a), id(b), id(newer)}) == 3
+    assert list(map(id, saved_reader._public_facts.values())) == [id(newer), id(a)]
     # An ancestor of a loaded HEAD is only shown, which proves nothing about it.
     assert load("older", ancestor=True) and not load("older")
     # The open career proved its own HEAD, unless it is itself a mere reader or in doubt.
     good = {"head_id": "revision", "head_root": "live", "_semantic": True, "_half_adopted": False, "_replay": False}
     for doubt in ({"_semantic": False}, {"display_only": True}, {"_half_adopted": True}, {"_replay": True}):
-        saved_reader.vouch(career(**{**good, **doubt}))
+        saved_reader.vouch(career(**{**good, **doubt}), 7)
         assert not load("live")
         saved_reader._proven.clear()
-    saved_reader.vouch(career(**good))
+    version.append(8)  # someone else wrote to the file since the career was opened
+    saved_reader.vouch(career(**good), 7)
+    assert not load("live")
+    saved_reader._proven.clear()
+    saved_reader.vouch(career(**good), 8)
     assert load("live") and not load("live", branch="fork")
     for number in range(saved_reader.MAX_PROVEN):
         load(str(number))
     assert len(saved_reader._proven) == saved_reader.MAX_PROVEN and not load("a")
     monkeypatch.delenv(saved_reader.FLAG)
     saved_reader._proven.clear()
-    saved_reader.vouch(career(**good))
+    saved_reader.vouch(career(**good), 8)
     assert not load("a") and not load("a", ancestor=True) and not saved_reader._proven  # the switch alone decides
 
 

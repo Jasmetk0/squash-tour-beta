@@ -111,9 +111,8 @@ DEFAULT_FINALS_SEED_PLACEMENTS: tuple[TournamentGroupSeedPlacement, ...] = tuple
     for seed, group, slot in ((1, 1, 1), (2, 2, 1), (3, 1, 2), (4, 2, 2))
 )
 
-DEFAULT_DESIGN_PATH = (
-    Path(__file__).resolve().parents[3] / "tests" / "support" / "fax_reference_season_v03.json"
-)
+# Shipped beside this module so that a packaged application needs no test tree.
+DEFAULT_DESIGN_PATH = Path(__file__).resolve().with_name("fax_reference_season_v03.json")
 
 
 def load_fax_v03_design(path: Path | None = None) -> dict[str, Any]:

@@ -32,6 +32,9 @@ export function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+/** Editions of server-owned profiles: small synthetic fixtures or the reviewed FAX reference season. */
+export const ownedEditionId = (value: unknown): value is string => typeof value === 'string'
+  && /^(?:synthetic-[a-z0-9][a-z0-9-]{0,62}|FAX-V03-[A-Z0-9]{2,16})$/.test(value)
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0
 const identity = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-zA-Z0-9._-]{1,128}$/.test(value) && value !== '.' && value !== '..'
@@ -84,11 +87,12 @@ function readManagedProfile(profile: unknown): ManagedProfile {
     let entryPortfolio: PortfolioEdition[] | undefined
     if (profile.entry_portfolio !== undefined || profile.edition_portfolio !== undefined) {
       if (profile.entry_portfolio !== true || profile.edition_id !== 'entry-portfolio'
-        || !Array.isArray(profile.edition_portfolio) || profile.edition_portfolio.length < 2
-        || profile.edition_portfolio.length > 24) throw new Error('Invalid Gen II Entry portfolio')
+        || !Array.isArray(profile.edition_portfolio) || profile.edition_portfolio.length < 2) {
+        throw new Error('Invalid Gen II Entry portfolio')
+      }
       const ids = new Set<string>()
       entryPortfolio = profile.edition_portfolio.map((member:unknown) => {
-        if (!record(member) || !identity(member.edition_id) || !/^synthetic-[a-z0-9][a-z0-9-]{0,62}$/.test(member.edition_id)
+        if (!record(member) || !ownedEditionId(member.edition_id)
           || ids.has(member.edition_id) || !text(member.label)) throw new Error('Invalid owned Entry portfolio Edition')
         ids.add(member.edition_id)
         return {edition_id:member.edition_id,label:member.label}
@@ -148,6 +152,9 @@ export async function managedCapability(signal?: AbortSignal): Promise<ManagedCa
   }
 }
 
+/** The reviewed FAX season is reference data, not one of the small synthetic fixtures. */
+export const isFaxReference = (profile: ManagedProfile | undefined): boolean => profile?.kind === 'tour'
+  && Boolean(profile.entryPortfolio?.length) && profile.entryPortfolio!.every(row => row.edition_id.startsWith('FAX-V03-'))
 export const managedPortfolioProfileId = 'synthetic-w52-entry-portfolio-v1'
 export async function managedExistingPortfolioProfile(signal?: AbortSignal): Promise<TourProfile> {
   const profile = readManagedProfile(await managedRequest(root + '/profiles/' + managedPortfolioProfileId, undefined, signal))

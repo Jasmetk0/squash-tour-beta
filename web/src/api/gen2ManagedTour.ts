@@ -1,5 +1,5 @@
 import {validateTourPreview, validateTourView, type TourCommand, type TourPreview, type TourView} from './calendarTour'
-import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
+import {digest, managedBranchApi, managedRequestWithHeaders, ownedEditionId, record} from './gen2Managed'
 import {readDeferredSeasons} from './gen2ClosedSeasons'
 import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
 import {readWithdrawalOptions, type WithdrawalOptions} from './gen2ManagedWithdrawal'
@@ -7,7 +7,8 @@ import {readWithdrawalOptions, type WithdrawalOptions} from './gen2ManagedWithdr
 export type AutoEntryStage = 'announce' | 'main' | 'qualification' | 'draw'
 export type PendingAutoEntry = {edition_id:string; stage:AutoEntryStage; command_id:string}
 export type AutoEntryOutcome = {edition_id:string; stage:'draw'; outcome:'drawn' | 'insufficient_applications'}
-export type PortfolioStage = 'schedule' | 'decide' | 'draw'
+const portfolioStages = ['schedule', 'decide', 'draw', 'finals-admission', 'finals-draw'] as const
+export type PortfolioStage = typeof portfolioStages[number]
 export type PendingPortfolioEntry = {command_id:string; data:{
   schema_version:'native_entry_portfolio_slot.v1'|'native_entry_portfolio_slot.v2'; stage:PortfolioStage; ordinal:number; edition_id:string | null
 }}
@@ -35,8 +36,7 @@ export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:P
 
 export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefined {
   if (value === undefined || value === null) return
-  if (!record(value) || typeof value.edition_id !== 'string'
-      || !/^synthetic-[a-z0-9][a-z0-9-]{0,62}$/.test(value.edition_id)
+  if (!record(value) || !ownedEditionId(value.edition_id)
       || (value.stage !== 'announce' && value.stage !== 'main' && value.stage !== 'qualification' && value.stage !== 'draw')
       || value.command_id !== `native-entry:${value.edition_id}:${value.stage}`) {
     throw new Error('Automatic Entry stage is not tied to the exact Edition')
@@ -50,25 +50,24 @@ export function readPendingPortfolioEntry(value: unknown, runOrdinal: number): P
   if (!record(data) || (data.schema_version !== 'native_entry_portfolio_slot.v1'
     && !((data.schema_version === 'native_entry_portfolio_slot.v2')
       && data.stage === 'decide'))
-    || (data.stage !== 'schedule' && data.stage !== 'decide' && data.stage !== 'draw')
+    || !portfolioStages.some(stage => stage === data.stage)
     || typeof data.ordinal !== 'number' || !Number.isSafeInteger(data.ordinal) || data.ordinal < 1 || data.ordinal > 8
     || data.stage !== value.stage || Object.keys(data).length !== 4
     || !Number.isSafeInteger(runOrdinal) || runOrdinal < 0) throw invalid()
   if (data.stage === 'draw'
-    ? (typeof data.edition_id !== 'string' || !/^synthetic-[a-z0-9][a-z0-9-]{0,62}$/.test(data.edition_id)
+    ? (!ownedEditionId(data.edition_id)
       || data.ordinal !== 1 || value.edition_id !== data.edition_id
       || value.command_id !== `native-portfolio:draw:${data.edition_id}`)
-    : (data.edition_id !== null || (data.stage === 'schedule' && data.ordinal !== 1) || value.edition_id !== 'entry-portfolio'
+    : (data.edition_id !== null || (data.stage !== 'decide' && data.ordinal !== 1) || value.edition_id !== 'entry-portfolio'
       || value.command_id !== `native-portfolio:${data.stage}:${runOrdinal}:${data.ordinal}`)) throw invalid()
   if (typeof value.command_id !== 'string' || (data.edition_id !== null && typeof data.edition_id !== 'string')) throw invalid()
-  return {command_id:value.command_id, data:{schema_version:data.schema_version,stage:data.stage,
+  return {command_id:value.command_id, data:{schema_version:data.schema_version,stage:data.stage as PortfolioStage,
     ordinal:data.ordinal,edition_id:data.edition_id}}
 }
-const MAX_CURRENT_EDITIONS = 100  // One full FAX season has 76 Editions.
 export function readPortfolio(value: unknown): PortfolioRead | undefined {
   if (value === undefined || value === null) return
   const invalid = () => Error('Invalid authenticated Entry portfolio view')
-  if (!record(value) || !Array.isArray(value.edition_lists) || value.edition_lists.length > MAX_CURRENT_EDITIONS) throw invalid()
+  if (!record(value) || !Array.isArray(value.edition_lists)) throw invalid()
   const past = value.past_editions
   if (past !== undefined && (typeof past !== 'number' || !Number.isSafeInteger(past) || past < 1)) throw invalid()
   let slot: PortfolioRead['slot'] = null
@@ -80,8 +79,8 @@ export function readPortfolio(value: unknown): PortfolioRead | undefined {
   }
   const editionIds = new Set<string>()
   const editions = value.edition_lists.map((row):PortfolioRead['editions'][number] => {
-    if (!record(row) || typeof row.edition_id !== 'string' || editionIds.has(row.edition_id)
-      || !/^synthetic-[a-z0-9][a-z0-9-]{0,62}$/.test(row.edition_id) || !Array.isArray(row.applications)
+    if (!record(row) || !ownedEditionId(row.edition_id) || editionIds.has(row.edition_id)
+      || !Array.isArray(row.applications)
       || (row.draw_outcome !== null && row.draw_outcome !== 'drawn' && row.draw_outcome !== 'insufficient_applications')) {
       throw invalid()
     }
@@ -119,8 +118,7 @@ export function readCommitmentAttention(value:unknown, portfolio?:PortfolioRead)
 
 export function readAutoEntryOutcome(value: unknown): AutoEntryOutcome | undefined {
   if (value === undefined || value === null) return
-  if (!record(value) || typeof value.edition_id !== 'string'
-      || !/^synthetic-[a-z0-9][a-z0-9-]{0,62}$/.test(value.edition_id) || value.stage !== 'draw'
+  if (!record(value) || !ownedEditionId(value.edition_id) || value.stage !== 'draw'
       || (value.outcome !== 'drawn' && value.outcome !== 'insufficient_applications')) {
     throw new Error('Invalid saved automatic Entry outcome')
   }

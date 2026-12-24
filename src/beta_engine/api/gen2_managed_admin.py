@@ -213,7 +213,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
 
     @app.get(BASE + "/capabilities")
     async def capabilities():
-        return {"enabled": True, "profiles": profiles.PROFILES, "manual_history": True,
+        return {"enabled": True, "profiles": profiles.listed_profiles(), "manual_history": True,
                 "calendar_authoring": True, "tour_opening_status": True}
 
     @app.get(BASE + "/profiles/{profile_id}")

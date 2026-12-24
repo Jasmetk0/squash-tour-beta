@@ -3,7 +3,7 @@ import {Link} from 'react-router-dom'
 
 import {newCommandId} from '../../admin/branchSimulation'
 import type {TourAction, TourCommand, TourPreview, TourResult, TourView} from '../../api/calendarTour'
-import {managedBranchPage, type TourProfile} from '../../api/gen2Managed'
+import {isFaxReference, managedBranchPage, type TourProfile} from '../../api/gen2Managed'
 import {inspectManagedDraftPromotionStatus} from '../../api/gen2ManagedDraftPromotion'
 import {
   executeManagedFork, previewManagedFork, proposeManagedBranchName,
@@ -46,7 +46,19 @@ const portfolioLabels: Record<PortfolioStage, readonly [string, string]> = {
   schedule:['Naplánovat ověřené turnaje','Schedule reviewed portfolio Editions'],
   decide:['Vyhodnotit společné přihlášky','Process portfolio applications'],
   draw:['Sestavit ověřený los','Draw the portfolio Edition'],
+  'finals-admission':['Určit účastníky Finals','Admit the Finals field'],
+  'finals-draw':['Rozlosovat skupiny Finals','Draw the Finals groups'],
 }
+
+/** Without a manual choice the page follows the career: first a result to confirm, then the tournament being played. */
+function followedEdition(view: TourView | undefined, members: NonNullable<TourProfile['entryPortfolio']>) {
+  const waiting = view?.state?.editions.find(item => item.tournament_fingerprint && !item.result_confirmed
+    && members.some(row => row.edition_id === item.edition.edition_id))?.edition.edition_id
+  const playing = view?.next_slot?.matches[0]?.edition_id
+  return members.find(row => row.edition_id === waiting) ?? members.find(row => row.edition_id === playing) ?? members[0]
+}
+
+const MANY_ENTRY_LISTS = 8
 
 function resultPoints(result: TourResult): number { return result.main_points + result.qualification_points }
 
@@ -171,7 +183,8 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
   const window = windows.find(row => row.editions.some(item => item.edition_id === member?.edition_id))
   const portfolioMembers = profile.entryPortfolio ?? []
   const portfolioIds = new Set(portfolioMembers.map(edition => edition.edition_id))
-  const portfolioMember = portfolioMembers.find(edition => edition.edition_id === pickedEdition) ?? portfolioMembers[0]
+  const portfolioMember = portfolioMembers.find(edition => edition.edition_id === pickedEdition)
+    ?? followedEdition(view, portfolioMembers)
   const target = member ? {...profile,...member,label:profile.label} : portfolioMember
     ? {...profile,edition_id:portfolioMember.edition_id} : profile
   const finished = useSelectedClosedEdition(current, target.edition_id)
@@ -222,6 +235,12 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
   const mayResolveEntry = Boolean(view?.saved && (pendingEntry || pendingPortfolio))
   const portfolioRead = current?.portfolioRead
   const visiblePortfolio = portfolioRead?.editions.filter(row => portfolioIds.has(row.edition_id)) ?? []
+  const entryCounts = visiblePortfolio.map(row => <p key={row.edition_id}>{portfolioMembers.find(edition => edition.edition_id === row.edition_id)?.label}
+    {' · '}{cs ? 'Přihlášky do hlavního losu' : 'Main applications'}: {row.main}.
+    {' '}{cs ? 'Do kvalifikace' : 'Qualification applications'}: {row.qualification}.
+    {row.outcome === 'insufficient_applications' && (' ' + (cs ? 'Příliš málo přihlášek; bez losu.'
+      : 'Too few applications; no draw.'))}
+  </p>)
   const pendingPortfolioName = portfolioMembers.find(edition => edition.edition_id === pendingPortfolio?.data.edition_id)?.label
   const actionAvailable: Record<ManagedAction, boolean> = {'resolve-live-entry': mayResolveEntry, transition: mayAdvance, 'season-transition': mayChangeSeason,
     'create-edition': mayAdopt, 'next-slot': mayPlay, 'confirm-result': mayConfirm}
@@ -233,7 +252,8 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
     if (action === 'resolve-live-entry' && !automatic && !portfolioAction) return
     const command: TourCommand = {
       action, command_id:(automatic ?? portfolioAction)?.command_id ?? newCommandId(), seed:231, operator_label:'Admin',
-      audit_reason:'Explicitly reviewed managed synthetic Gen II Tour operation',
+      audit_reason:isFaxReference(profile) ? 'Explicitly reviewed managed FAX reference Tour operation'
+        : 'Explicitly reviewed managed synthetic Gen II Tour operation',
       expected_saved_head:view.saved_head_revision_id, expected_checkpoint_fingerprint:view.checkpoint_fingerprint,
       expected_tour_fingerprint:view.tour_fingerprint, edition_id:action === 'confirm-result' ? target.edition_id : null,
       data:action === 'create-edition' ? {
@@ -266,6 +286,7 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
       || (review.command.data.stage === withdrawalStage && !withdrawalReview)) return
     void operation.run(signal => executeManagedTour(current, review, signal), next => {
       setCurrent(next); setReview(undefined); setWithdrawalReview(undefined); setPickedPlayers([])
+      if (review.command.action === 'confirm-result' && portfolioMember) setPickedEdition(undefined)
       setNotice(cs ? 'Příkaz proveden v pracovní verzi.' : 'Command executed in the Working Draft.')
     }, () => {
       setCurrent(undefined); setReview(undefined)
@@ -394,12 +415,10 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
               </option>)}
             </select>
           </label>
-          {visiblePortfolio.map(row => <p key={row.edition_id}>{portfolioMembers.find(edition => edition.edition_id === row.edition_id)?.label}
-            {' · '}{cs ? 'Přihlášky do hlavního losu' : 'Main applications'}: {row.main}.
-            {' '}{cs ? 'Do kvalifikace' : 'Qualification applications'}: {row.qualification}.
-            {row.outcome === 'insufficient_applications' && (' ' + (cs ? 'Příliš málo přihlášek; bez losu.'
-              : 'Too few applications; no draw.'))}
-          </p>)}
+          {visiblePortfolio.length <= MANY_ENTRY_LISTS ? entryCounts : <details>
+            <summary>{cs ? 'Přihlášky na aktuální a příští turnaje' : 'Entries of current and coming tournaments'} ({visiblePortfolio.length})</summary>
+            {entryCounts}
+          </details>}
         </fieldset>}
         {portfolioMember && portfolioRead?.past !== undefined && <ManagedPastEntries key={view.saved_head_revision_id}
           view={view} count={portfolioRead.past} locked={operationLocked}/>}

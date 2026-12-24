@@ -255,7 +255,8 @@ def resolve_announced_live_entry(projection, opening, *, archived_main=False):
             template=projection.template, edition=projection.edition,
             schedule_fingerprint=projection.edition.schedule_fingerprint, first_play=projection.first_play,
         )
-        if expected != opening or dates.main_close != -1 or dates.first_operation != dates.main_open:
+        if (expected != opening or not dates.main_close < 0 <= dates.qualification_close
+                or dates.first_operation != dates.main_open):
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
         return expected, resolve_entry_timing(expected, projection.first_play)["ranking_publication_week"]
     expected = project_opening_timing(

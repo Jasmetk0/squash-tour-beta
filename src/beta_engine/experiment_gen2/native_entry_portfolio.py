@@ -273,7 +273,7 @@ class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
         live = self.dates()
         if self.opening_notice.prior is not None:
             if (self.entry_timing != timing
-                    or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_main)):
+                    or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_slots)):
                 raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
         elif isinstance(self.entry_timing, PrestartEntryTiming):
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_REQUIRED")
@@ -642,7 +642,7 @@ def _archived_cuts(rt, specs, archived):
         ranking = spec.bound_notice(rt)
         close = spec.dates()["main_close"]
         rows = tuple(row for group in origins.values() for row in group.values()
-                     if row.event_id == spec.edition_id)
+                     if row.event_id == spec.edition_id and row.entry_window == "main")
         field = resolve_calendar_entry_field(
             _entry_schedule(spec), ranking=ranking, submissions=rows, capacity=native_qmain.entry_capacity(spec),
             as_of=close, stage="main_close", decision_slot=spec.decision_slots_per_week,

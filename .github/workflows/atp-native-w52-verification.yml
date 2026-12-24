@@ -36,7 +36,14 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Verify prior Official publication and live Q in L5
+      - name: Verify original qualification and live applications in L5
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_prior_publication.py::test_prior_publication_drives_m28_seeded_q16_with_reserves
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_archived_qualification.py::test_original_and_live_q_play_in_one_ranked_field &
+          career=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_archived_qualification.py -k "not original_and_live" &
+          controls=$!
+          status=0
+          wait "$career" || status=1
+          wait "$controls" || status=1
+          exit "$status"

@@ -6,7 +6,7 @@ another career. The v87 simulation must independently prove an earlier date.
 """
 from collections import defaultdict
 
-from beta_engine.application.automatic_entry_plan import plan_reviewed_main_slot
+from beta_engine.application.automatic_entry_plan import plan_reviewed_entry_slot
 from beta_engine.application.calendar_initial_world import derive_calendar_bootstrap_lifecycle
 from beta_engine.application.fax_preseason import PreseasonSource, preseason_decisions
 from beta_engine.application.native_entry_portfolio_slot import origin_submissions
@@ -39,7 +39,7 @@ class ArchivedMain(FrozenInput):
                 pid = submission.player_id
                 priorities[pid] += 1
                 rows.append(PortfolioApplication(
-                    edition_id=submission.event_id, player_id=pid, origin="main", priority=priorities[pid],
+                    edition_id=submission.event_id, player_id=pid, origin=submission.entry_window, priority=priorities[pid],
                     application_id=submission.application_id, origin_position=submission.decision_position,
                 ))
         return tuple(sorted(rows, key=lambda a: a.key))
@@ -101,16 +101,18 @@ def _dated_professionals(world, life, before, count, *, ranked=()):
     raise ValueError("OPENING_DATED_PROFESSIONALS_INSUFFICIENT")
 
 
-def _application(review, pro, group, *, joint):
+def _application(review, pro, group, *, joint, window):
     notice = review.binding.announcement
     pid = pro.decision.player_id
     effective = entry_position(review.play.calendar, group.week_ordinal)
     known = review.binding.public_at(effective, play=review.play)["ranking"]
+    identity = canonical_hash([notice.event_id, pid]) if joint else pid
+    label = "Main" if window == "main" else "Qualification"
     return PrestartParticipation(
         schema_version=PARTICIPATION, run_id=notice.run_id, branch_id=notice.branch_id,
-        event_id=notice.event_id, player_id=pid, action="main", record_id="main-" + (canonical_hash([notice.event_id, pid]) if joint else pid),
+        event_id=notice.event_id, player_id=pid, action=window, record_id=f"{window}-{identity}",
         effective=effective,
-        decision_slot_ordinal=group.slot, provenance="Synthetic reviewed Main application",
+        decision_slot_ordinal=group.slot, provenance=f"Synthetic reviewed {label} application",
         source_fingerprint=canonical_hash([notice.fingerprint, group.model_dump(mode="json"), pid]),
         announcement_fingerprint=notice.fingerprint,
         known_publication_fingerprint=canonical_hash(known) if known is not None else None,
@@ -125,10 +127,12 @@ def _joint_actions(specs, reviews, pros):
         # The same eligible player may apply to several events, once per event.
         roster = iter(pros.values())
         review = reviews[spec.edition_id]
-        for group in spec.opening_notice.archived_main:
-            batch = slots[group.week_ordinal, group.slot]
-            batch.extend(_application(review, next(roster), group, joint=len(specs) > 1)
-                         for _ in range(group.count))
+        notice = spec.opening_notice
+        for window, groups in (("main", notice.archived_main), ("qualification", notice.archived_qualification)):
+            for group in groups:
+                batch = slots[group.week_ordinal, group.slot]
+                batch.extend(_application(review, next(roster), group, joint=len(specs) > 1, window=window)
+                             for _ in range(group.count))
     return slots
 
 
@@ -136,7 +140,7 @@ def reconstruct_main(world, specs):
     life = derive_calendar_bootstrap_lifecycle(world)
     reviews = {spec.edition_id: HistoricalEntryReview(spec.bound_notice(life), spec.first_play, life)
                for spec in specs}
-    groups = [s.opening_notice.archived_main for s in specs]
+    groups = [s.opening_notice.archived_slots for s in specs]
     before = min(rows[0].week_ordinal for rows in groups)
     count = max(sum(g.count for g in rows) for rows in groups)
     # The publication may also rank players who never applied to Main.
@@ -153,7 +157,7 @@ def reconstruct_main(world, specs):
     for position in sorted(slots):
         actions = slots[position]
         owners = {action.event_id: reviews[action.event_id] for action in actions}
-        resolved = plan_reviewed_main_slot(owners, actions, pros)
+        resolved = plan_reviewed_entry_slot(owners, actions, pros)
         if any(v.outcome != "valid" for v in resolved.validations):
             raise ValueError("OPENING_INVALID_SUBMISSION")
         resolutions.append(resolved)

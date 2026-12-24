@@ -35,7 +35,7 @@ class PriorPublicationSource(FrozenInput):
         )
 
 
-class SyntheticMainSlot(FrozenInput):
+class SyntheticEntrySlot(FrozenInput):
     """Fixture allocation in sorted eligible identity order, never an ATP rule."""
 
     week_ordinal: int = Field(strict=True, lt=0)
@@ -43,11 +43,15 @@ class SyntheticMainSlot(FrozenInput):
     count: int = Field(strict=True, ge=1)
 
 
+# Retain the original Main-only fixture constructor.
+SyntheticMainSlot = SyntheticEntrySlot
+
+
 class OpeningNoticeSource(FrozenInput):
-    """The owner is only known at creation. Only v4 carries an Entry publication."""
+    """The owner is only known at creation. v4 and v5 include the prior publication."""
 
     schema_version: Literal["synthetic_opening_notice.v1", "synthetic_opening_notice.v2", "synthetic_opening_notice.v3",
-                            "synthetic_opening_notice.v4"]
+                            "synthetic_opening_notice.v4", "synthetic_opening_notice.v5"]
     record_id: str = Field(min_length=1)
     provenance: str = Field(pattern=r"\S")
     source_fingerprint: Digest
@@ -55,17 +59,24 @@ class OpeningNoticeSource(FrozenInput):
     selection_fingerprint: Digest
     timing: OpeningMainTiming | VariableOpeningMainTiming | PrestartEntryTiming
     prior: PriorPublicationSource | None = Field(default=None, exclude_if=lambda v: v is None)
-    archived_main: tuple[SyntheticMainSlot, ...] = Field(default=(), exclude_if=lambda value: not value)
+    archived_main: tuple[SyntheticEntrySlot, ...] = Field(default=(), exclude_if=lambda value: not value)
+    archived_qualification: tuple[SyntheticEntrySlot, ...] = Field(default=(), exclude_if=lambda value: not value)
+
+    @property
+    def archived_slots(self):
+        return self.archived_main + self.archived_qualification
 
     @model_validator(mode="after")
     def check_timing_version(self):
-        prior = self.schema_version.endswith(".v4")
+        if self.schema_version.endswith(".v5") != bool(self.archived_qualification):
+            raise ValueError("OPENING_HISTORICAL_Q_SLOTS_REQUIRED")
+        prior = self.schema_version.endswith((".v4", ".v5"))
         if prior != isinstance(self.timing, PrestartEntryTiming) or prior != (self.prior is not None):
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_REQUIRED")
         if (prior or self.schema_version.endswith(".v3")) != bool(self.archived_main):
             raise ValueError("OPENING_HISTORICAL_SLOTS_REQUIRED")
         if self.archived_main:
-            positions = [(s.week_ordinal, s.slot) for s in self.archived_main]
+            positions = [(s.week_ordinal, s.slot) for s in self.archived_slots]
             if positions != sorted(set(positions)) or positions[0][0] < self.timing.main_open.ordinal:
                 raise ValueError("OPENING_HISTORICAL_SLOT_ORDER")
         elif self.schema_version.endswith(".v2") != isinstance(self.timing, VariableOpeningMainTiming):
@@ -76,8 +87,14 @@ class OpeningNoticeSource(FrozenInput):
         if self.prior is None:
             return self.timing.resolve(play)
         dates = resolve_entry_timing(self.timing, play)
-        if (dates["main_close"].ordinal != -1 or dates["qualification_open"].ordinal != 0
-                or not dates["qualification_close"].ordinal < self.timing.draw.ordinal < play.ordinal
+        q_open = dates["qualification_open"].ordinal
+        if self.archived_qualification:
+            if (self.archived_main[-1].week_ordinal >= q_open
+                    or self.archived_qualification[0].week_ordinal < q_open):
+                raise ValueError("OPENING_HISTORICAL_ENTRY_WINDOW")
+        elif q_open != 0:
+            raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
+        if (not 0 <= dates["qualification_close"].ordinal < self.timing.draw.ordinal < play.ordinal
                 or self.prior.effective != dates["ranking_publication_week"]
                 or self.prior.record_id == self.record_id):
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")

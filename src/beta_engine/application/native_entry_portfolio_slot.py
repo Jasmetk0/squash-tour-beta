@@ -199,6 +199,11 @@ def resolve_origin_submissions(applications, resolution_for_position, *, cache=N
     return tuple(rows)
 
 
+def _matches_archived_cut(binding, schedule, dates):
+    return (binding.timing == schedule.timing
+            and dates["main_close"].ordinal < 0 <= dates["qualification_close"].ordinal)
+
+
 def _original_window(schedule, dates, row, archived_main):
     if isinstance(row.submission_week, RunWeekPosition):
         return entry_window_at(dates, row.submission_week)
@@ -208,18 +213,20 @@ def _original_window(schedule, dates, row, archived_main):
     binding.verify(run_id=row.run_id, branch_id=row.branch_id, event_id=schedule.edition_id,
                    version=schedule.source_fingerprint, play=schedule.first_play)
     if isinstance(schedule.timing, PrestartEntryTiming):
-        if binding.timing != schedule.timing or dates["main_close"].ordinal != -1:
+        if not _matches_archived_cut(binding, schedule, dates):
             raise ValueError("Native cutoff differs from the original historical schedule")
         original = dates
     else:
         original = binding.timing.resolve(schedule.first_play)
-    key = row.event_id, row.player_id, "main"
+    window = entry_window_at(original, row.submission_week)
+    key = row.event_id, row.player_id, window
     if ((not isinstance(schedule.timing, PrestartEntryTiming) and dates["main_open"].ordinal != 0)
             or any(original[k] != dates[k] for k in ("main_close", "qualification_close", "ranking_publication_week"))
             or origins.get(row.decision_position, {}).get(key) != row
-            or entry_window_at(original, row.submission_week) != "main"):
-        raise ValueError("Native cutoff lacks the exact archived Main submission")
-    return "main"
+            or window != row.entry_window
+            or (window != "main" and not isinstance(schedule.timing, PrestartEntryTiming))):
+        raise ValueError("Native cutoff lacks the exact archived Main or qualification submission")
+    return window
 
 
 def validate_calendar_entry_submissions(schedule, *, submissions, as_of, stage, scope, decision_slot=None,
@@ -280,7 +287,7 @@ def resolve_calendar_entry_field(schedule, *, ranking, submissions, capacity, as
         from beta_engine.domain.tournaments.prestart_entry import PrestartBinding
 
         if (not isinstance(ranking, PrestartBinding) or not archived_main or archived_main[0] != ranking
-                or ranking.timing != schedule.timing or dates["main_close"].ordinal != -1):
+                or not _matches_archived_cut(ranking, schedule, dates)):
             raise ValueError("Entry field requires its exact archived Main binding")
         ranking.verify(run_id=ranking.run_id, branch_id=ranking.branch_id, event_id=schedule.edition_id,
                        version=schedule.source_fingerprint, play=schedule.first_play)

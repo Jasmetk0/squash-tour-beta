@@ -321,7 +321,14 @@ def _resolve_slot(authority, packages, clock, scope, week):
 
 
 def plan_reviewed_main_slot(reviews, actions, professionals):
-    """Validate all participating Editions on one authenticated opening clock."""
+    """Retain the Main-only contract for existing package callers."""
+    if any(row.action != "main" for row in actions):
+        raise ValueError("OPENING_HISTORICAL_SLOT_MISMATCH")
+    return plan_reviewed_entry_slot(reviews, actions, professionals)
+
+
+def plan_reviewed_entry_slot(reviews, actions, professionals):
+    """Validate an original slot against each Edition's own historical window."""
     require_distinct_slot_actions(actions)
     actions = sorted(actions, key=lambda a: (a.event_id, a.player_id))
     if {a.event_id for a in actions} != set(reviews):
@@ -329,7 +336,7 @@ def plan_reviewed_main_slot(reviews, actions, professionals):
     life = reviews[actions[0].event_id].lifecycle
     week, ordinal = actions[0].effective, actions[0].decision_slot_ordinal
     if life.week.ordinal != 0 or any(
-        (row.effective, row.decision_slot_ordinal, row.action) != (week, ordinal, "main")
+        (row.effective, row.decision_slot_ordinal) != (week, ordinal) or row.action not in ("main", "qualification")
         for row in actions
     ):
         raise ValueError("OPENING_HISTORICAL_SLOT_MISMATCH")

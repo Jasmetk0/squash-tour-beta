@@ -22,6 +22,9 @@ on:
       - 'src/beta_engine/experiment_gen2/closed_seasons.py'
       - 'src/beta_engine/experiment_gen2/history_lookup.py'
       - 'src/beta_engine/experiment_gen2/saved_reader.py'
+      - 'src/beta_engine/experiment_gen2/managed_profiles.py'
+      - 'src/beta_engine/experiment_gen2/managed_registry.py'
+      - 'src/beta_engine/api/gen2_managed_admin.py'
       - 'src/beta_engine/experiment_gen2/sealed_matches.py'
       - 'src/beta_engine/experiment_gen2/inspection_budget.py'
       - 'src/beta_engine/experiment_gen2/inspection_workers.py'
@@ -160,6 +163,7 @@ jobs:
       - name: Kept reader, foreign writes, closed seasons and sealed matches
         run: >-
           python -m pytest -v -rs -o addopts= --durations=10
+          tests/api/test_gen2_managed_fax_reference.py
           tests/api/test_gen2_saved_reader.py
           tests/api/test_gen2_closed_seasons.py
           tests/experiment_gen2/test_history_lookup.py

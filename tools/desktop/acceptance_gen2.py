@@ -117,7 +117,11 @@ def create_career(page):
     page.get_by_label("Konfigurace kariéry").select_option(PROFILE)
     page.get_by_role("button", name="Zkontrolovat vytvoření kariéry").click()
     page.get_by_role("button", name="Potvrdit vytvoření kariéry").click()
-    page.get_by_role("link", name="Otevřít právě vytvořenou kariéru").click()
+    created = page.get_by_role("link", name="Otevřít právě vytvořenou kariéru")
+    refused = page.get_by_role("alert")
+    created.or_(refused).first.wait_for()
+    assert not refused.count(), f"Creation failed: {refused.all_inner_texts()}"
+    created.click()
 
 
 def reopen(page):

@@ -52,9 +52,11 @@ def project_opening_timing(*, template, edition, schedule_fingerprint, first_pla
         template=template, edition=edition, schedule_fingerprint=schedule_fingerprint, first_play=first_play,
     )
     dates = plan.nominal_ordinals
+    initial = (plan.template.ranking_reference_rule == "single-explicit-publication.v1"
+               and dates.main_open < 0 and dates.main_close == dates.main_ranking_publication == 0)
     if (plan.blockers != ("PRESTART_BINDING_REQUIRED",) or dates.announcement >= 0
             or dates.main_ranking_publication < 0 or dates.first_operation != dates.main_open
-            or plan.template.ranking_reference_rule != "single-main-close.v1"):
+            or (not initial and plan.template.ranking_reference_rule != "single-main-close.v1")):
         raise ValueError("OPENING_STANDARD_LIVE_REFERENCE_REQUIRED")
     clock = first_play.calendar
     positions = dict(
@@ -62,22 +64,31 @@ def project_opening_timing(*, template, edition, schedule_fingerprint, first_pla
         main_open=entry_position(clock, dates.main_open),
         draw=entry_position(clock, dates.draw),
     )
-    if (template.main_duration_weeks, template.qualification_duration_weeks) == (2, 1):
+    if not initial and (template.main_duration_weeks, template.qualification_duration_weeks) == (2, 1):
         timing = OpeningMainTiming(**positions)
     else:
         timing = VariableOpeningMainTiming(
-            schema_version="opening_main_timing.v2", **positions,
+            schema_version="opening_main_timing.v3" if initial else "opening_main_timing.v2", **positions,
             main_duration_weeks=template.main_duration_weeks,
             qualification_duration_weeks=template.qualification_duration_weeks,
         )
     resolved = timing.resolve(first_play)
-    for key in ("main_close", "qualification_open", "qualification_close", "final_commitment",
-                "default_ranking_completed_week"):
-        if resolved[key].ordinal != getattr(dates, key):
-            raise ValueError("OPENING_TIMING_MISMATCH")
+    _check_opening_dates(resolved, dates, initial)
     if resolved["ranking_publication_week"].ordinal != dates.main_ranking_publication:
         raise ValueError("OPENING_PUBLICATION_MISMATCH")
     return timing
+
+
+def _check_opening_dates(resolved, dates, initial):
+    for key in ("main_close", "qualification_open", "qualification_close", "final_commitment"):
+        if resolved[key].ordinal != getattr(dates, key):
+            raise ValueError("OPENING_TIMING_MISMATCH")
+    completed = resolved["default_ranking_completed_week"]
+    if initial:
+        if completed is not None or dates.default_ranking_completed_week != -1:
+            raise ValueError("OPENING_TIMING_MISMATCH")
+    elif completed is None or completed.ordinal != dates.default_ranking_completed_week:
+        raise ValueError("OPENING_TIMING_MISMATCH")
 
 
 def _review(selected, state, lifecycle):

@@ -198,10 +198,14 @@ def _resolve_in_run(
     resolved = resolve_entry_timing(timing, first_play)
     checks = (
         "main_open", "main_close", "qualification_open", "qualification_close",
-        "final_commitment", "default_ranking_completed_week",
+        "final_commitment",
     )
-    if resolved["default_ranking_completed_week"] is None:
-        raise ValueError("ENTRY_LIVE_COMPLETED_WEEK_REQUIRED")
+    completed = resolved["default_ranking_completed_week"]
+    if completed is None:
+        if override is None or override.ordinal != 0 or nominal.main_close != 0:
+            raise ValueError("ENTRY_LIVE_COMPLETED_WEEK_REQUIRED")
+    elif completed.ordinal != nominal.default_ranking_completed_week:
+        raise ValueError("ENTRY_SHARED_TIMING_MISMATCH")
     if any(resolved[name].ordinal != getattr(nominal, name) for name in checks):
         raise ValueError("ENTRY_SHARED_TIMING_MISMATCH")
     publication = resolved["ranking_publication_week"]
@@ -250,8 +254,6 @@ def resolve_announced_live_entry(projection, opening, *, archived_main=False):
     if expected != opening:
         raise ValueError("OPENING_NOTICE_TIMING_MISMATCH")
     if archived_main:
-        if dates.main_close < 1:
-            raise ValueError("ENTRY_LIVE_COMPLETED_WEEK_REQUIRED")
         # No synthetic command before W1. Retain every real cutoff and publication.
         dates = dates.model_copy(update={"main_open": 0})
     return _resolve_in_run(projection.template, dates, projection.first_play)

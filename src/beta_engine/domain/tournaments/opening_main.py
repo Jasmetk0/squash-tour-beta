@@ -31,7 +31,7 @@ class OpeningMainTiming(FrozenInput):
 class VariableOpeningMainTiming(FrozenInput):
     """Explicit window lengths for a reviewed Edition. V1 keeps its exact wire form."""
 
-    schema_version: Literal["opening_main_timing.v2"]
+    schema_version: Literal["opening_main_timing.v2", "opening_main_timing.v3"]
     announcement: PrestartWeek
     main_open: PrestartWeek | RunWeekPosition
     draw: RunWeekPosition
@@ -39,7 +39,15 @@ class VariableOpeningMainTiming(FrozenInput):
     qualification_duration_weeks: int = Field(ge=1)
 
     def resolve(self, play: RunWeekPosition) -> dict:
-        return _resolve_opening(self, play, self.main_duration_weeks, self.qualification_duration_weeks)
+        dates = _resolve_opening(self, play, self.main_duration_weeks, self.qualification_duration_weeks)
+        if self.schema_version == "opening_main_timing.v3":
+            # Only a deliberate selection of the initial Official snapshot.
+            # Nothing in this notice supplies ranking rows or an earlier completed Run week.
+            if self.main_open.ordinal >= 0 or dates["main_close"].ordinal != 0:
+                raise ValueError("OPENING_INITIAL_PUBLICATION_SCOPE")
+            dates["default_ranking_completed_week"] = None
+            dates["ranking_source"] = "explicit_publication_override"
+        return dates
 
 
 def _resolve_opening(timing, play, main_weeks, qualification_weeks):

@@ -39,14 +39,11 @@ jobs:
       - name: Verify shared historical and live Entry in L5
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_joint_carry.py::test_two_archived_main_lists_through_both_native_tournaments &
-          career=$!
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_joint_carry.py -k "not through_both_native_tournaments" &
-          joint=$!
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_carry.py -k "not seeded_main_and_q_reserves" &
-          single=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_initial_publication.py &
+          opening=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/domain/test_entry_timing_template.py tests/api/test_gen2_ordinary_template_opening.py tests/api/test_gen2_ordinary_template_l5_bulletin.py::test_opening_cannot_relabel_duration_or_invent_a_completed_week tests/api/test_gen2_ordinary_template_l5_bulletin.py::test_opening_notice_rejects_foreign_or_unavailable_facts tests/api/test_gen2_ordinary_template_carry.py::test_bad_original_slots_fail_before_creation &
+          controls=$!
           status=0
-          wait "$career" || status=1
-          wait "$joint" || status=1
-          wait "$single" || status=1
+          wait "$opening" || status=1
+          wait "$controls" || status=1
           exit "$status"

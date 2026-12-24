@@ -49,7 +49,7 @@ pokračovat ze stejného souboru: po Radimově rozhodnutí by se kariéra odehr�
 - jen diagnosticky: aktivní, ukončení a profesionální hráči, noví profesionálové, rozložení věku, průměrný věk všech,
   profesionálů a první stovky, počet hráčů s body. Engine tyto hodnoty nečte a nic se podle nich neladí,
 - skutečná aktivita: odehrané zápasy, hráči, kteří opravdu hráli, losy, místa v nich a volné losy (bye), turnaje bez losu
-  pro málo přihlášek; z toho čas na 1 000 zápasů a na 100 příkazů a přírůstek databáze na zápas.
+  pro málo přihlášek (skupinový los Finals se do losů nepočítá, jeho zápasy ano); z toho čas na 1 000 zápasů a na 100 příkazů a přírůstek databáze na zápas.
 
 ## Kdy je výsledek v pořádku
 
@@ -80,8 +80,11 @@ Hráči končí ve 46 letech. Z věků po první sezóně vychází tento počet
 
 Jde tedy o testy vytrvalosti a uložené historie. Čas pozdních sezón nebude odpovídat kariéře s doplňovanou populací,
 některé turnaje možná nenaplní pole a s méně zápasy poroste pomaleji i historie. Naměřená databáze a paměť proto
-nejsou horní mez pro plně obsazenou kariéru. Test s novými hráči je potřeba později zopakovat. Runtime Gen II příchod nových hráčů podporuje, pokud
-kariéra zdroj má; doplnit ho do zakládání kariér je samostatný úkol a rozhodnutí Radima, ne součást těchto testů.
+nejsou horní mez pro plně obsazenou kariéru. Test s novými hráči je potřeba později zopakovat.
+
+**Radim rozhodl 24. prosince:** testy poběží s touto postupně ubývající populací. Příchod nových hráčů, vývoj talentu,
+stárnutí a ukončování kariér je samostatná pozdější etapa. Pozdní sezony se vyhodnotí s ohledem na klesající zátěž,
+tedy podle času a databáze na odehraný zápas a na příkaz, ne jen podle celkového času sezóny.
 
 ## Co testy neprokážou
 
@@ -96,7 +99,9 @@ kariéra zdroj má; doplnit ho do zakládání kariér je samostatný úkol a ro
 - `play` s limitem 20 minut skončil po první sezóně na uložené revizi 634 (`time_budget_reached`).
 - `check`: první otevření 65 s, Audit 12 s, Restore 19 s, otevření v novém procesu 11 s. Dvacet příkazů dohraných po
   obnově dalo stejné týdenní žebříčky i populaci jako původní kariéra.
+- Druhá sezóna po navázání na přerušenou kariéru: 5 258 zápasů, 75 běžných losů a Finals, žádný turnaj bez losu,
+  492 volných losů na 6 312 místech. Aktivních bylo 1 016 hráčů, ale skutečně hrálo jen 502. Kontrola po ní prošla.
 - `tests/tools/test_measure_gen2_long_career.py`: nástroj se na skutečné úplné shodě zastaví na uloženém stavu a
-  `compare` hlásí každý rozdíl.
+  `compare` hlásí každý rozdíl i každou neúplnost. Odmítnutí z jiného důvodu zůstane chybou.
 
 HEAD root z Pythonu 3.12.3 se s během na 3.12.10 porovnat nedá, obsahuje verzi Pythonu.

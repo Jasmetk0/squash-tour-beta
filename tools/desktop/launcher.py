@@ -188,12 +188,23 @@ class FrontendHandler(BaseHTTPRequestHandler):
 
 
 def stop_on_enter(stop: threading.Event) -> None:
+    """Wait for ENTER on a private copy of the input, and leave an empty input to the process.
+
+    Windows gives the standard input of this process to each helper process of the
+    engine. If it is a pipe that is being read here, the helper never starts.
+    """
+    try:
+        source = os.dup(0)
+    except OSError:
+        return  # started without any input
+    empty = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(empty, 0)
+    os.close(empty)
+
     def read():
-        try:
-            input()
-        except EOFError:
-            return
-        stop.set()
+        with open(source, "rb") as console:
+            if console.readline():
+                stop.set()
 
     threading.Thread(target=read, name="desktop-console", daemon=True).start()
 

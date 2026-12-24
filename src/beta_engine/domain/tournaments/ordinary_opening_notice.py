@@ -12,20 +12,35 @@ from beta_engine.domain.tournaments.opening_main import (
 from beta_engine.domain.tournaments.prestart_entry import ANNOUNCEMENT, PublicAnnouncement
 
 
+class SyntheticMainSlot(FrozenInput):
+    """Fixture allocation in sorted eligible identity order, never an ATP rule."""
+
+    week_ordinal: int = Field(strict=True, lt=0)
+    slot: int = Field(strict=True, ge=1)
+    count: int = Field(strict=True, ge=1)
+
+
 class OpeningNoticeSource(FrozenInput):
     """The owner is only known at creation. Never import players or standings here."""
 
-    schema_version: Literal["synthetic_opening_notice.v1", "synthetic_opening_notice.v2"]
+    schema_version: Literal["synthetic_opening_notice.v1", "synthetic_opening_notice.v2", "synthetic_opening_notice.v3"]
     record_id: str = Field(min_length=1)
     provenance: str = Field(pattern=r"\S")
     source_fingerprint: Digest
     event_id: str = Field(pattern=r"^synthetic-.+")
     selection_fingerprint: Digest
     timing: OpeningMainTiming | VariableOpeningMainTiming
+    archived_main: tuple[SyntheticMainSlot, ...] = Field(default=(), exclude_if=lambda value: not value)
 
     @model_validator(mode="after")
     def check_timing_version(self):
-        if self.schema_version.endswith(".v2") != isinstance(self.timing, VariableOpeningMainTiming):
+        if self.schema_version.endswith(".v3") != bool(self.archived_main):
+            raise ValueError("OPENING_HISTORICAL_SLOTS_REQUIRED")
+        if self.archived_main:
+            positions = [(s.week_ordinal, s.slot) for s in self.archived_main]
+            if positions != sorted(set(positions)) or positions[0][0] < self.timing.main_open.ordinal:
+                raise ValueError("OPENING_HISTORICAL_SLOT_ORDER")
+        elif self.schema_version.endswith(".v2") != isinstance(self.timing, VariableOpeningMainTiming):
             raise ValueError("OPENING_NOTICE_TIMING_VERSION_MISMATCH")
         return self
 
@@ -87,7 +102,7 @@ def checked_opening_source(event, schedule):
     if (source.event_id != event.event_id
             or overrides.get(GENERAL_GEOMETRY_KEY) != GENERAL_GEOMETRY_VERSION
             or overrides.get("native_announcement_week") != source.timing.announcement.model_dump(mode="json")
-            or source.timing.main_open.ordinal < 0):
+            or (source.timing.main_open.ordinal < 0) != bool(source.archived_main)):
         raise ValueError("Opening notice differs from the native schedule")
     source.timing.resolve(schedule.qualification[0].week)
     return source

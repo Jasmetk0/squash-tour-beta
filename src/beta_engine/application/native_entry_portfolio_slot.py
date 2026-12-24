@@ -7,6 +7,7 @@ belongs to the common lifecycle.
 from dataclasses import dataclass
 
 from beta_engine.application.native_entry_validation import NativeEntryResolution, validate_native_decisions
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.calendar.season_weeks import age_at_calendar_position
 from beta_engine.domain.tournaments.application_submission_authority import TournamentApplicationSubmissionBatchAuthority
@@ -198,7 +199,26 @@ def resolve_origin_submissions(applications, resolution_for_position, *, cache=N
     return tuple(rows)
 
 
-def validate_calendar_entry_submissions(schedule, *, submissions, as_of, stage, scope, decision_slot=None):
+def _original_window(schedule, dates, row, archived_main):
+    if isinstance(row.submission_week, RunWeekPosition):
+        return entry_window_at(dates, row.submission_week)
+    if not isinstance(row.submission_week, PrestartWeek) or archived_main is None:
+        raise ValueError("Native calendar cutoff requires real Run weeks")
+    binding, origins = archived_main
+    binding.verify(run_id=row.run_id, branch_id=row.branch_id, event_id=schedule.edition_id,
+                   version=schedule.source_fingerprint, play=schedule.first_play)
+    original = binding.timing.resolve(schedule.first_play)
+    key = row.event_id, row.player_id, "main"
+    if (dates["main_open"].ordinal != 0
+            or any(original[k] != dates[k] for k in ("main_close", "qualification_close", "ranking_publication_week"))
+            or origins.get(row.decision_position, {}).get(key) != row
+            or entry_window_at(original, row.submission_week) != "main"):
+        raise ValueError("Native cutoff lacks the exact archived Main submission")
+    return "main"
+
+
+def validate_calendar_entry_submissions(schedule, *, submissions, as_of, stage, scope, decision_slot=None,
+                                        archived_main=None):
     """Check original window, Run scope and cutoff before any field is resolved.
 
     Source adapters supply reviewed dates, not a calendar-specific collection
@@ -228,10 +248,7 @@ def validate_calendar_entry_submissions(schedule, *, submissions, as_of, stage, 
     for row in rows:
         if (row.run_id, row.branch_id, row.event_id) != (*scope, schedule.edition_id):
             raise ValueError("Entry submission belongs to a foreign Run, Branch or Edition")
-        if not isinstance(row.submission_week, RunWeekPosition):
-            raise ValueError("Native calendar cutoff requires real Run weeks")
-        # Reuse the one resolved schedule across the entire field.
-        window = entry_window_at(dates, row.submission_week)
+        window = _original_window(schedule, dates, row, archived_main)
         if (window not in ("main", "qualification") or window != row.entry_window
                 or type(row.decision_slot_ordinal) is not int
                 or not 1 <= row.decision_slot_ordinal <= slot_count
@@ -241,7 +258,8 @@ def validate_calendar_entry_submissions(schedule, *, submissions, as_of, stage, 
     return rows
 
 
-def resolve_calendar_entry_field(schedule, *, ranking, submissions, capacity, as_of, stage, decision_slot=None):
+def resolve_calendar_entry_field(schedule, *, ranking, submissions, capacity, as_of, stage, decision_slot=None,
+                                 archived_main=None):
     """One canonical Main/Q admission cut over original validated applications.
 
     The caller must obtain the historical snapshot from authenticated Saved
@@ -257,7 +275,7 @@ def resolve_calendar_entry_field(schedule, *, ranking, submissions, capacity, as
         raise ValueError("Entry field requires its exact reviewed ranking publication")
     rows = validate_calendar_entry_submissions(
         schedule, submissions=submissions, as_of=as_of, stage=stage,
-        scope=(ranking.run_id, ranking.branch_id), decision_slot=decision_slot,
+        scope=(ranking.run_id, ranking.branch_id), decision_slot=decision_slot, archived_main=archived_main,
     )
     return TournamentEntryFieldResolver.build_initial(
         authority=ranking, applications=field_applications(rows), capacity=capacity,

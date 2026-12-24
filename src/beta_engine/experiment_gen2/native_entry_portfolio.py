@@ -51,6 +51,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 )
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
 from beta_engine.experiment_gen2 import entry_evidence, native_entry_lock, native_qmain
+from beta_engine.experiment_gen2.ordinary_template_carry import archived_spec, reconstruct_main
 from beta_engine.experiment_gen2.native_finals_reservation import (
     NativeFinalsReservation, BLOCKER as FINALS_BLOCKER, CHRONOLOGICAL_ORDER,
 )
@@ -255,7 +256,7 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
 
 
 class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
-    """Only the public bulletin predates the Run. Every Entry slot is live."""
+    """The original notice owns the full window. Entry timing schedules its live suffix."""
 
     schema_version: Literal["native_entry_portfolio_edition.v10"]
     requires_opening_notice: ClassVar[bool] = True
@@ -267,6 +268,11 @@ class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
         timing = self.opening_notice.timing
         expected = timing.resolve(self.first_play)
         live = self.dates()
+        if self.opening_notice.archived_main:
+            if (self.schema_version != OPENING_KIND or live["main_open"].ordinal != 0
+                    or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_main)):
+                raise ValueError("OPENING_ARCHIVED_MAIN_SCOPE")
+            expected["main_open"] = live["main_open"]
         if (self.opening_notice.event_id != self.edition_id
                 or self.announcement_week != timing.announcement or self.draw_week != timing.draw
                 or any(live[k] != v for k, v in expected.items() if k not in ("draw", "announcement"))
@@ -451,6 +457,10 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
                 or tuple(e.edition_id for e in self.editions) != tuple(sorted({e.edition_id for e in self.editions}))):
             raise ValueError("Native Entry Portfolio needs nonempty, distinct owned Editions on one Run calendar")
         notices = [e.opening_notice.record_id for e in self.editions if isinstance(e, OpeningPortfolioEdition)]
+        if len(self.editions) > 1 and any(
+            isinstance(e, OpeningPortfolioEdition) and e.opening_notice.archived_main for e in self.editions
+        ):
+            raise ValueError("OPENING_ARCHIVED_SINGLE_EDITION_REQUIRED")
         if notices and (self.all_finals or len(set(notices)) != len(notices)):
             raise ValueError("Opening notices require unique records and ordinary Editions")
         orders = {getattr(e, "portfolio_order_policy", None) for e in self.editions}
@@ -602,9 +612,29 @@ def _opening_notices(pilot, owner):
             if isinstance(spec, OpeningPortfolioEdition)]
 
 
+def _root_main(rt, pilot):
+    spec = archived_spec(pilot)
+    if spec is None:
+        return None
+    archived = reconstruct_main(rt.world, spec)
+    root = rt.summary["facts"]["native_creation"]
+    if (rt.world.run_id != rt.run_id or rt.world.branch_id != rt.branch_id
+            or root.get("archived_main_fingerprint") != archived.fingerprint):
+        raise G2IntegrityError("Archived Main differs from its original native root")
+    return archived
+
+
+def _schedule_facts(rt, pilot):
+    facts = {"opening_notices": _opening_notices(pilot, rt)}
+    if archived := _root_main(rt, pilot):
+        facts["archived_main_fingerprint"] = archived.fingerprint
+    return facts
+
+
 def verify_opening_notices(rt, pilot, portfolio_fingerprint):
     """Match the signed W1 schedule to the public facts already in the root."""
-    notices = _opening_notices(pilot, rt)
+    facts = _schedule_facts(rt, pilot)
+    notices = facts["opening_notices"]
     if not notices:
         return frozenset()
     ids = frozenset(row["announcement"]["event_id"] for row in notices)
@@ -618,7 +648,7 @@ def verify_opening_notices(rt, pilot, portfolio_fingerprint):
             or command.get("data") != PortfolioCommand(stage="schedule", ordinal=1).model_dump(mode="json")
             or not signed.request.get("explicit_confirmation")
             or info != {"portfolio": portfolio_fingerprint, "stage": "schedule", "week": 0,
-                        "ordinal": 1, "opening_notices": notices}):
+                        "ordinal": 1, **facts}):
         raise G2IntegrityError("Opening notice differs from the signed Portfolio schedule")
     return ids
 
@@ -739,6 +769,8 @@ def _previous_carry(rt, pilot, position, *, portfolio_fingerprint):
     """What the exact earlier slot of ``_previous`` carries; see ``_carried``."""
     command = _previous_command(pilot, position)
     if command is None:
+        if position == (0, 1) and (archived := _root_main(rt, pilot)):
+            return archived.applications(), ()
         return (), ()
 
     build = partial(_carried, rt)
@@ -791,6 +823,8 @@ def inspect_saved_entries(rt, *, include_applications):
     last = _entry(rt, pilot, command, portfolio_fingerprint=fingerprint) if command is not None else None
     parsed = entry_evidence.read_result(rt, last) if last else None
     lists = _applications_by_edition(rt, pilot, command, last, parsed, fingerprint) if include_applications and parsed else {}
+    if include_applications and last is None and (archived := _root_main(rt, pilot)):
+        lists[archived_spec(pilot).edition_id] = archived.applications()
     editions = []
     for spec in pilot.editions:
         signed = receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id))
@@ -998,8 +1032,9 @@ class PortfolioEntryService(CalendarTourService):
             ) for spec in pilot.schedule_sources() if not isinstance(spec, OpeningPortfolioEdition))
             # Historical notices cannot be represented by an unbound planned
             # Edition. The normal canonical Draw will adopt each one exactly once.
-            if notices := _opening_notices(pilot, state):
-                info["opening_notices"] = notices
+            facts = _schedule_facts(rt, pilot)
+            if facts["opening_notices"]:
+                info.update(facts)
             if pilot.finals is not None:
                 info["finals_reservation_fingerprint"] = pilot.finals.fingerprint
             elif pilot.finals_reservations:
@@ -1196,14 +1231,17 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, por
                 eligible.difference_update(native_qmain._draw_participants(row.canonical_binding))
     apps = tuple(app for app in previous_apps if app.edition_id == spec.edition_id
                  and app.status == "confirmed" and app.player_id in eligible)
+    archived = _root_main(rt, pilot)
+    origins = archived.origins() if archived else {}
     rows = _application_evidence(rt, pilot, apps, portfolio_fingerprint=portfolio_fingerprint,
-                                 main_close=main_close_proof, memo=memo)
+                                 main_close=main_close_proof, memo=memo, archived_origins=origins)
     if before != _receipt_position(rt):
         raise G2ConflictError("Saved history changed during Draw field verification")
     ranking = _ranking_authority(spec, state, snapshot, command_id)
     field = resolve_calendar_entry_field(
         _entry_schedule(spec), ranking=ranking, submissions=rows,
         capacity=native_qmain.entry_capacity(spec), as_of=life.week, stage="draw",
+        archived_main=(spec.bound_notice(rt), origins) if archived else None,
     )
     return snapshot, ranking, field
 
@@ -1217,7 +1255,8 @@ def _ranking_authority(spec, state, snapshot, command_id):
     )
 
 
-def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfolio_fingerprint=None, main_close=None, memo=None):
+def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfolio_fingerprint=None, main_close=None, memo=None,
+                          archived_origins=None):
     def resolution_at(position):
         if current is not None and current[0] == position:
             return current[1]
@@ -1232,9 +1271,18 @@ def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfoli
         return NativeEntryResolution.model_validate_json(canonical_bytes(resolution))
 
     try:
+        if archived_origins:
+            cache = dict(archived_origins)
+            for app in apps:
+                if app.origin_position[0] < 0:
+                    row = cache.get(app.origin_position, {}).get((app.edition_id, app.player_id, app.origin))
+                    if row is None or app.application_id != row.application_id:
+                        raise ValueError("Archived Main application identity differs")
         if memo is not None:
-            cache = {position: {(s.event_id, s.player_id, s.entry_window): s for s in _origin_evidence(
-                memo, rt, pilot, position, portfolio_fingerprint)[1]} for position in {a.origin_position for a in apps}}
+            cache = {} if cache is None else cache
+            for position in {a.origin_position for a in apps} - cache.keys():
+                cache[position] = {(s.event_id, s.player_id, s.entry_window): s for s in _origin_evidence(
+                    memo, rt, pilot, position, portfolio_fingerprint)[1]}
         return resolve_origin_submissions(apps, resolution_at, cache=cache, scope=(rt.run_id, rt.branch_id))
     except ValueError as error:
         raise G2IntegrityError("Portfolio field applicant lacks original eligibility evidence") from error

@@ -71,6 +71,10 @@ def _historical_actions(packages, week, ordinal):
 
 def _historical_slot(packages, lifecycle, week, ordinal):
     actions = _historical_actions(packages, week, ordinal)
+    return _slot_for_actions(packages, lifecycle, week, ordinal, actions)
+
+
+def _slot_for_actions(owner, lifecycle, week, ordinal, actions):
     decisions = tuple(
         EntryDecisionEvidence(
             event_id=r.event_id,
@@ -82,8 +86,8 @@ def _historical_slot(packages, lifecycle, week, ordinal):
     )
     slot = RunEntryDecisionSlotAuthority(
         schema_version="run_entry_decision_slot_authority.v2",
-        run_id=packages.run_id,
-        branch_id=packages.branch_id,
+        run_id=owner.run_id,
+        branch_id=owner.branch_id,
         week=week,
         decision_slot_ordinal=ordinal,
         source_entry_batch_fingerprint=canonical_hash([a.fingerprint for a in actions]),
@@ -313,6 +317,27 @@ def plan_historical_entry_slot(
 
 
 def _resolve_slot(authority, packages, clock, scope, week):
+    return _validate_slot(authority, scope, week, lambda eid: authority.edition(packages, eid, clock))
+
+
+def plan_reviewed_main_slot(review, actions, professionals):
+    """Single-Edition adapter for an authenticated native opening, with no Calendar DB."""
+    life = review.lifecycle
+    notice = review.binding.announcement
+    require_distinct_slot_actions(actions)
+    week, ordinal = actions[0].effective, actions[0].decision_slot_ordinal
+    if life.week.ordinal != 0 or any(
+        (row.event_id, row.effective, row.decision_slot_ordinal, row.action) != (notice.event_id, week, ordinal, "main")
+        for row in actions
+    ):
+        raise ValueError("OPENING_HISTORICAL_SLOT_MISMATCH")
+    slot, records = _slot_for_actions(life, life, week, ordinal, actions)
+    authority = _HistoricalAuthority(slot, life, records, professionals)
+    scope = {"run_id": life.run_id, "branch_id": life.branch_id}
+    return _validate_slot(authority, scope, week, lambda _: (notice.edition_version, review))
+
+
+def _validate_slot(authority, scope, week, edition_for):
     slot, life = authority.slot, authority.life
     identities = {p.player_id: p for p in life.players}
     policy = canonical_hash(
@@ -326,7 +351,7 @@ def _resolve_slot(authority, packages, clock, scope, week):
         if player is None:
             raise ValueError("Frozen application has no matching lifecycle identity")
         if d.event_id not in editions:
-            editions[d.event_id] = authority.edition(packages, d.event_id, clock)
+            editions[d.event_id] = edition_for(d.event_id)
         validations.append(batch.validate(d, player, editions[d.event_id]))
     return ResolvedApplicationValidationSlot(
         slot=slot, validations=tuple(validations)

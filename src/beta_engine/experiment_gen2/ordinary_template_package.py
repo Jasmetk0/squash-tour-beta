@@ -86,7 +86,7 @@ class NativeTemplateInput(FrozenInput):
             return projection.initial_timing, projection.ranking_publication_week
         if source.event_id != self.source.edition_id or source.selection_fingerprint != self.notice_target:
             raise ValueError("OPENING_NOTICE_SELECTION_MISMATCH")
-        return resolve_announced_live_entry(projection, source.timing)
+        return resolve_announced_live_entry(projection, source.timing, archived_main=bool(source.archived_main))
 
 
 class NativeTemplatePackage(FrozenInput):

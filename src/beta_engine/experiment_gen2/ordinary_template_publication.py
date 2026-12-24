@@ -148,6 +148,7 @@ def _verify_publication(runtime, pilot, spec, binding, timing, publication, open
     authority = portfolio._ranking_authority(spec, runtime.state, snapshot, command)
     checked = verify_template_ranking_candidate(
         projection=timing, authority=authority, run_id=runtime.run_id, branch_id=runtime.branch_id, opening=opening,
+        archived_main=bool(opening and spec.opening_notice.archived_main),
     )
     inputs = binding.draw_input
     if (inputs.committed_by_command_id != command

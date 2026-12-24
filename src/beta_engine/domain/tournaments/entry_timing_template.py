@@ -190,7 +190,7 @@ def _resolve_in_run(
         override = at(nominal.main_ranking_publication)
     timing = EditionEntryTiming(
         main_open=at(nominal.main_open),
-        main_duration_weeks=template.main_duration_weeks,
+        main_duration_weeks=nominal.main_close - nominal.main_open + 1,
         qualification_duration_weeks=template.qualification_duration_weeks,
         final_commitment=at(nominal.final_commitment),
         ranking_publication_override=override,
@@ -236,11 +236,12 @@ def project_entry_timing_template(
     )
 
 
-def resolve_announced_live_entry(projection, opening):
-    """Only the independently bound announcement may precede the Run."""
+def resolve_announced_live_entry(projection, opening, *, archived_main=False):
+    """Resolve the live suffix. Historical dates stay on the original notice."""
     from beta_engine.domain.tournaments.opening_template_package import project_opening_timing
 
-    if projection.nominal_ordinals.main_open < 0:
+    dates = projection.nominal_ordinals
+    if (dates.main_open < 0) != archived_main:
         raise ValueError("OPENING_LIVE_MAIN_REQUIRED")
     expected = project_opening_timing(
         template=projection.template, edition=projection.edition,
@@ -248,13 +249,18 @@ def resolve_announced_live_entry(projection, opening):
     )
     if expected != opening:
         raise ValueError("OPENING_NOTICE_TIMING_MISMATCH")
-    return _resolve_in_run(projection.template, projection.nominal_ordinals, projection.first_play)
+    if archived_main:
+        if dates.main_close < 1:
+            raise ValueError("ENTRY_LIVE_COMPLETED_WEEK_REQUIRED")
+        # No synthetic command before W1. Retain every real cutoff and publication.
+        dates = dates.model_copy(update={"main_open": 0})
+    return _resolve_in_run(projection.template, dates, projection.first_play)
 
 
 def verify_template_ranking_candidate(
     *, projection: EntryTimingTemplateProjection,
     authority: TournamentRankingSnapshotAuthority,
-    run_id: str, branch_id: str, opening=None,
+    run_id: str, branch_id: str, opening=None, archived_main=False,
 ) -> TournamentRankingSnapshotAuthority:
     """Check exact single candidate identity/week, not publication authenticity.
 
@@ -270,7 +276,7 @@ def verify_template_ranking_candidate(
         raise ValueError("ENTRY_PROJECTION_MISMATCH")
     publication = checked.ranking_publication_week
     if opening is not None:
-        _, publication = resolve_announced_live_entry(checked, opening)
+        _, publication = resolve_announced_live_entry(checked, opening, archived_main=archived_main)
     elif checked.blockers or publication is None:
         raise ValueError("ENTRY_TIMING_BLOCKED")
     verified = TournamentRankingSnapshotAuthority.model_validate_json(authority.model_dump_json())

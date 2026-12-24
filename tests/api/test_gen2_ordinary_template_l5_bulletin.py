@@ -23,18 +23,20 @@ def _opening(week=7):
     return _with_notice(_selection(_source(CLOCK, SMALL, week=week)))
 
 
-def _with_notice(item, *, record_id="synthetic-bulletin"):
+def _with_notice(item, *, record_id="synthetic-bulletin", archived_main=()):
     timing = project_opening_timing(
         template=item.components.timing_template, edition=item.binding.timing_ref,
         schedule_fingerprint=item.source.schedule.fingerprint,
         first_play=item.source.schedule.qualification[0].week,
     )
     version = "v2" if timing.schema_version == "opening_main_timing.v2" else "v1"
+    if archived_main:
+        version = "v3"
     notice = OpeningNoticeSource(
         schema_version=f"synthetic_opening_notice.{version}", record_id=record_id,
         provenance="Synthetic announcement fixture", source_fingerprint="7" * 64,
         event_id=item.source.edition_id, selection_fingerprint=item.notice_target,
-        timing=timing,
+        timing=timing, archived_main=archived_main,
     )
     return item.model_copy(update={"opening_notice": notice})
 

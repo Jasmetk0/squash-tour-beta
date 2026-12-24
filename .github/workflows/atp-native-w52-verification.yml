@@ -36,14 +36,14 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Verify historical Main applications on synthetic data
+      - name: Verify archived applications in a native L5 career
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_opening.py::test_reviewed_historical_main_waits_for_exact_live_publication &
-          opening=$!
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_automatic_prestart_validation.py -k '52-1-None or duplicate or corrupt_audit' &
-          original=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_carry.py &
+          mixed=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_l5_bulletin.py tests/api/test_automatic_prestart_validation.py -k 'not test_native_opening_career and not test_mixed_opening_visibility and not test_native_three_main_two_qualification_weeks and (not test_complete_frozen_slot_validation or 52-1-None)' &
+          controls=$!
           status=0
-          wait "$opening" || status=1
-          wait "$original" || status=1
+          wait "$mixed" || status=1
+          wait "$controls" || status=1
           exit "$status"

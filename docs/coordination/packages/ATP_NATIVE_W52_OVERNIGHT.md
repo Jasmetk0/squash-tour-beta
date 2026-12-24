@@ -729,3 +729,10 @@ historically effective points and ranking rules, and data approvals
 need their respective product and engine owners. This isolated
 branch has no CodeScene verdict. Rights and season-edition approval
 remain open. No historical results or career files were published.
+
+The final separate capacity check targets 1,620 synthetic editions,
+60 per W52 season, from one format and two award revisions. It
+compiles, serializes, independently verifies and reads the native
+portfolio on the exact clock. Each pair of tournaments in one week
+has disjoint round positions. It does not initialize or play the
+full-volume career.

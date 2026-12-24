@@ -14,6 +14,7 @@ from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.api.test_gen2_ordinary_template_package import (
     CLOCK, EVENT, SMALL, _play_template_career, _request, _selection, _source,
 )
+from tests.domain.test_ordinary_edition_template import timing_template
 
 pytestmark = pytest.mark.pr_critical
 
@@ -23,15 +24,17 @@ def _opening(week=7):
 
 
 def _with_notice(item, *, record_id="synthetic-bulletin"):
+    timing = project_opening_timing(
+        template=item.components.timing_template, edition=item.binding.timing_ref,
+        schedule_fingerprint=item.source.schedule.fingerprint,
+        first_play=item.source.schedule.qualification[0].week,
+    )
+    version = "v2" if timing.schema_version == "opening_main_timing.v2" else "v1"
     notice = OpeningNoticeSource(
-        schema_version="synthetic_opening_notice.v1", record_id=record_id,
+        schema_version=f"synthetic_opening_notice.{version}", record_id=record_id,
         provenance="Synthetic announcement fixture", source_fingerprint="7" * 64,
         event_id=item.source.edition_id, selection_fingerprint=item.notice_target,
-        timing=project_opening_timing(
-            template=item.components.timing_template, edition=item.binding.timing_ref,
-            schedule_fingerprint=item.source.schedule.fingerprint,
-            first_play=item.source.schedule.qualification[0].week,
-        ),
+        timing=timing,
     )
     return item.model_copy(update={"opening_notice": notice})
 
@@ -73,7 +76,7 @@ def test_opening_notice_rejects_foreign_or_unavailable_facts(change):
         compile_native_template_package(_request(item.model_copy(update={"opening_notice": notice})))
 
 
-def _entry_after_notice(tour, *, play):
+def _entry_after_notice(tour, *, play, main_lead=5, main_duration=2, qualification_duration=1):
     assert tour.view()["entry_portfolio"]["edition_lists"] == [
         {"edition_id": EVENT, "applications": [], "draw_outcome": None},
     ]
@@ -86,9 +89,12 @@ def _entry_after_notice(tour, *, play):
     schedule, *slots = rows
     notice, = schedule["opening_notices"]
     assert notice["announcement"]["effective"] == entry_position(CLOCK, play - 8).model_dump(mode="json")
-    assert [row["week"] for row in slots] == [play - 6 + n // 2 for n in range(6)]
-    assert all(EVENT not in row["rankings"] for row in slots[:2])
-    assert len({row["rankings"][EVENT] for row in slots[2:]}) == 1
+    first = play - main_lead - 1
+    count = 2 * (main_duration + qualification_duration)
+    assert [row["week"] for row in slots] == [first + n // 2 for n in range(count)]
+    cutoff = 2 * (main_duration - 1)
+    assert all(EVENT not in row["rankings"] for row in slots[:cutoff])
+    assert len({row["rankings"][EVENT] for row in slots[cutoff:]}) == 1
 
 
 @pytest.mark.parametrize("play", [6, 7])
@@ -195,3 +201,33 @@ def test_mixed_opening_visibility_across_a_w1_fork(tmp_path):
         assert career.audit(branch=pointer)["head"] == after["saved_head_revision_id"]
     assert results[0] == results[1]
     print("W52 opening + future edition, W1 fork, W2 announcement and live decisions agree")
+
+
+def _variable_opening(main=3):
+    timing = timing_template(
+        revision=2, announcement_before_play_weeks=7, first_operation_before_play_weeks=6,
+        main_open_before_play_weeks=6, main_duration_weeks=main,
+        qualification_duration_weeks=2, final_commitment_before_play_weeks=5 - main,
+    )
+    return _with_notice(_selection(_source(CLOCK, SMALL, week=7), timing_template=timing))
+
+
+def test_opening_cannot_relabel_duration_or_invent_a_completed_week():
+    notice = _variable_opening().opening_notice
+    with pytest.raises(ValueError, match="OPENING_NOTICE_TIMING_VERSION_MISMATCH"):
+        OpeningNoticeSource.model_validate_json(
+            notice.model_copy(update={"schema_version": "synthetic_opening_notice.v1"}).model_dump_json()
+        )
+    with pytest.raises(ValueError, match="ENTRY_LIVE_COMPLETED_WEEK_REQUIRED"):
+        compile_native_template_package(_request(_variable_opening(main=1)))
+
+
+def test_native_three_main_two_qualification_weeks(tmp_path):
+    item = _variable_opening()
+    request = _request(item)
+    assert request.publication_for(item) == entry_position(CLOCK, 2)
+    _play_template_career(
+        tmp_path, request,
+        entry=partial(_entry_after_notice, play=7, main_lead=6, main_duration=3, qualification_duration=2),
+        notice_cuts=[[0, [EVENT]], [2, [EVENT]], [7, [EVENT]]],
+    )

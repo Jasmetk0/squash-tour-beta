@@ -200,6 +200,8 @@ def _resolve_in_run(
         "main_open", "main_close", "qualification_open", "qualification_close",
         "final_commitment", "default_ranking_completed_week",
     )
+    if resolved["default_ranking_completed_week"] is None:
+        raise ValueError("ENTRY_LIVE_COMPLETED_WEEK_REQUIRED")
     if any(resolved[name].ordinal != getattr(nominal, name) for name in checks):
         raise ValueError("ENTRY_SHARED_TIMING_MISMATCH")
     publication = resolved["ranking_publication_week"]

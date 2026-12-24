@@ -1,25 +1,33 @@
 """An explicitly reviewed synthetic notice for an otherwise live Entry process."""
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from beta_engine.domain.prestart_history import Digest
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
-from beta_engine.domain.tournaments.opening_main import AnnouncedOpeningMain, OpeningMainTiming
+from beta_engine.domain.tournaments.opening_main import (
+    AnnouncedOpeningMain, OpeningMainTiming, VariableOpeningMainTiming,
+)
 from beta_engine.domain.tournaments.prestart_entry import ANNOUNCEMENT, PublicAnnouncement
 
 
 class OpeningNoticeSource(FrozenInput):
     """The owner is only known at creation. Never import players or standings here."""
 
-    schema_version: Literal["synthetic_opening_notice.v1"]
+    schema_version: Literal["synthetic_opening_notice.v1", "synthetic_opening_notice.v2"]
     record_id: str = Field(min_length=1)
     provenance: str = Field(pattern=r"\S")
     source_fingerprint: Digest
     event_id: str = Field(pattern=r"^synthetic-.+")
     selection_fingerprint: Digest
-    timing: OpeningMainTiming
+    timing: OpeningMainTiming | VariableOpeningMainTiming
+
+    @model_validator(mode="after")
+    def check_timing_version(self):
+        if self.schema_version.endswith(".v2") != isinstance(self.timing, VariableOpeningMainTiming):
+            raise ValueError("OPENING_NOTICE_TIMING_VERSION_MISMATCH")
+        return self
 
     def bind(self, *, run_id, branch_id, event_id, version, play):
         notice = PublicAnnouncement(

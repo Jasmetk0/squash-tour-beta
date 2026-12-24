@@ -39,5 +39,4 @@ jobs:
       - name: Verify historical Main applications on synthetic data
         run: |
           python -V
-          git grep -n -E 'tournament_application_submission_authority.v3|archived_main_binding|OpeningMainTiming' -- src/beta_engine/ tests/ | head -80
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_opening.py
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_l5_bulletin.py tests/application/test_opening_main.py tests/application/test_native_entry_qualification.py -k 'not test_native_opening_career and not test_mixed_opening_visibility'

@@ -11,6 +11,15 @@ on:
       - 'src/beta_engine/experiment_gen2/canonical_writer.cpp'
       - 'src/beta_engine/experiment_gen2/canonical_fields.hpp'
       - 'src/beta_engine/experiment_gen2/canonical_models.hpp'
+      - 'src/beta_engine/experiment_gen2/canonical_text.hpp'
+      - 'src/beta_engine/experiment_gen2/content_guard.hpp'
+      - 'src/beta_engine/experiment_gen2/content_guard.py'
+      - 'src/beta_engine/experiment_gen2/graph_codec.hpp'
+      - 'src/beta_engine/experiment_gen2/graph_codec.py'
+      - 'src/beta_engine/experiment_gen2/match_workers.py'
+      - 'src/beta_engine/experiment_gen2/threaded_deflate.py'
+      - 'src/beta_engine/experiment_gen2/l5store.py'
+      - 'src/beta_engine/experiment_gen2/ledger.py'
       - 'src/beta_engine/experiment_gen2/compact_history.py'
       - 'src/beta_engine/experiment_gen2/compact_values.hpp'
       - 'src/beta_engine/experiment_gen2/shared_field_sets.py'
@@ -28,11 +37,20 @@ on:
       - 'src/beta_engine/core/rng.py'
       - 'src/beta_engine/domain/canonical_records.py'
       - 'src/beta_engine/domain/matches/content_hash.py'
+      - 'src/beta_engine/domain/players/calendar_match_state.py'
+      - 'src/beta_engine/domain/tournaments/inspection_inputs.py'
       - 'src/beta_engine/domain/tournaments/calendar_global_slots.py'
       - 'src/beta_engine/domain/tournaments/entry_portfolio.py'
       - 'src/beta_engine/experiment_gen2/native_entry_portfolio.py'
       - 'tests/api/test_gen2_entry_result_v2.py'
       - 'tests/domain/test_entry_portfolio_result_v2.py'
+      - 'tests/experiment_gen2/test_gen2_ascii_hash.py'
+      - 'tests/experiment_gen2/test_gen2_content_guard.py'
+      - 'tests/experiment_gen2/test_gen2_draw_plans.py'
+      - 'tests/experiment_gen2/test_gen2_graph_codec.py'
+      - 'tests/experiment_gen2/test_gen2_match_workers.py'
+      - 'tests/experiment_gen2/test_gen2_terminal_digest_reuse.py'
+      - 'tests/experiment_gen2/test_gen2_threaded_deflate.py'
       - 'tests/experiment_gen2/test_gen2_compact_history.py'
       - 'tests/experiment_gen2/test_gen2_compact_history_runtime.py'
       - 'tests/experiment_gen2/test_gen2_finals_ahead.py'
@@ -112,6 +130,13 @@ jobs:
         run: python -m pytest -v -o addopts= tests/experiment_gen2/test_gen2_finals_ahead.py
       - name: Budget the fine Admin history readers with real process memory
         run: python -m pytest -sv -o addopts= tests/api/test_gen2_inspection_workers.py -k "fine or earliest_part"
+      - name: Match workers, graph codec and content guard with the built extension, never skipped
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -c "from beta_engine.experiment_gen2 import _g2_canonical as g; assert g.graph_table and g.content_bytes"
+          python -m pytest -v -rs -o addopts= tests/experiment_gen2/test_gen2_match_workers.py tests/experiment_gen2/test_gen2_graph_codec.py tests/experiment_gen2/test_gen2_content_guard.py tests/experiment_gen2/test_gen2_draw_plans.py tests/experiment_gen2/test_gen2_terminal_digest_reuse.py tests/experiment_gen2/test_gen2_ascii_hash.py tests/experiment_gen2/test_gen2_threaded_deflate.py | tee "$RUNNER_TEMP/workers.txt"
+          if grep -qE "[0-9]+ skipped" "$RUNNER_TEMP/workers.txt"; then echo "A match worker test was skipped"; exit 1; fi
       - name: Verify writer changes across draft, Save, audit and damaged data
         run: python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_hybrid_handoff.py
       - name: Compact history with the built extension, never skipped

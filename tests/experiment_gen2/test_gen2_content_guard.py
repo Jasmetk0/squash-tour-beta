@@ -22,7 +22,11 @@ from tests.experiment_gen2.test_gen2_graph_codec import (
     _matches,
 )
 
-native = pytest.importorskip("beta_engine.experiment_gen2._g2_canonical", reason="needs the compiled extension")
+try:
+    from beta_engine.experiment_gen2 import _g2_canonical as native
+except ImportError:
+    native = None
+pytestmark = pytest.mark.skipif(native is None, reason="needs the compiled extension")
 
 
 @pytest.fixture(scope="module")

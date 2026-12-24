@@ -2,6 +2,7 @@
 from contextlib import closing
 import json
 import sys
+from time import perf_counter
 
 
 def _publication(runtime, selection, raw):
@@ -49,7 +50,12 @@ def _match_details(runtime, matches):
     ids = tuple(matches)
     for start in range(0, len(ids), 64):
         group = ids[start:start + 64]
-        batch = runtime.match_details(group)
+        started = perf_counter()
+        batch = runtime.grouped_match_details(group, named_only=False)
+        if len(ids) <= 64:
+            assert batch == runtime.match_details(group)
+        print(f"W52 cold batch offset={start} matches={len(group)} elapsed={perf_counter()-started:.3f}s",
+              flush=True)
         assert tuple(match.match_id for match in batch) == group
         for match in batch:
             yield match, matches[match.match_id]
@@ -65,6 +71,7 @@ def inspect(path, run, owner, pointer, request):
     )
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
+    started = perf_counter()
     with (
         closing(L5Store(path, run_id=run)) as store,
         closing(L5Runtime.open(store, run, owner, pointer=pointer)) as runtime,
@@ -72,18 +79,24 @@ def inspect(path, run, owner, pointer, request):
         # A Fork advances a separate pointer over the same sporting owner.
         assert (runtime.branch_id, runtime.pointer_id) == (owner, pointer)
         assert runtime.head_id == request["revision"]
+        print(f"W52 cold open elapsed={perf_counter()-started:.3f}s", flush=True)
+        started = perf_counter()
         packages = load_saved_run_package_state(runtime.payload, run_id=run, branch_id=runtime.branch_id)
         selection = NativeTemplatePackage.model_validate_json(request["selection"])
         verify_saved_template_selection(selection, packages)
         for recorded in request["bindings"]:
             _publication(runtime, selection, recorded)
-        for match, count in _match_details(runtime, request["matches"]):
+        print(f"W52 cold package and rankings elapsed={perf_counter()-started:.3f}s", flush=True)
+        for match, (count, winner) in _match_details(runtime, request["matches"]):
             context = match.input_context
             assert (context.best_of, context.games_to, context.win_by) == (5, 11, 2)
             result = match.result
             assert result.timeline_log and result.stamina_log
             assert len(result.rally_log.events) == count > 0
-            assert result.winner_player_id in (result.player_a_id, result.player_b_id)
+            assert result.winner_player_id == winner
+            assert winner in (result.player_a_id, result.player_b_id)
+        started = perf_counter()
+    print(f"W52 cold close elapsed={perf_counter()-started:.3f}s", flush=True)
 
 
 if __name__ == "__main__":

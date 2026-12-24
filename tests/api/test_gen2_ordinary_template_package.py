@@ -1,5 +1,4 @@
 """Real synthetic L5 acceptance, from a pinned template through both lineages."""
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import json
 import subprocess
@@ -214,28 +213,11 @@ def _inspect(career, pointer, request, view, *bindings):
                for m in view["edition_evidence"][item.source.edition_id]["matches"]]
     assert len({m["match_id"] for m in matches}) == len(matches)
     assert len(bindings) == len(request.editions)
-    # Split large histories evenly across two cold readers. For both large
-    # fixtures each reads at most three L5 batches.
-    # Both children verify the exact same Saved revision and Draw.
-    # No child shares a runtime, connection, cache or writable Working Draft.
-    if len(matches) <= 192:
-        _inspect_part(career, pointer, request, view, bindings, matches)
-        return
-    split = (len(matches) + 1) // 2
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        tasks = [pool.submit(_inspect_part, career, pointer, request, view, bindings, part)
-                 for part in (matches[:split], matches[split:])]
-        for task in tasks:
-            task.result()
-    print(f"W52 cold evidence verified in two readers matches={split}+{len(matches)-split}")
-
-
-def _inspect_part(career, pointer, request, view, bindings, matches):
     data = {
         "selection": request.model_dump_json(),
         "bindings": bindings,
         "revision": view["saved_head_revision_id"],
-        "matches": {m["match_id"]: m["rally_count"] for m in matches},
+        "matches": {m["match_id"]: [m["rally_count"], m["winner_player_id"]] for m in matches},
     }
     subprocess.run(
         [sys.executable, "-m", "tests.support.ordinary_template_audit",

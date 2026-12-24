@@ -130,7 +130,8 @@ def _slots(plan):
 def _verify_candidate_witness(control, candidate, binding, draw):
     frozen = TournamentDrawInputAuthority.model_validate_json(json.dumps(binding["draw_input"]))
     assert len(frozen.qualification_player_ids) == 16
-    assert len(frozen.qualification_wild_card_player_ids) == 2
+    format_before = control.editions[0].components.format_template
+    assert len(frozen.qualification_wild_card_player_ids) == format_before.qualification_wild_cards
 
     def preview(request):
         item, = request.editions
@@ -240,6 +241,42 @@ def test_native_w52_qualification_seed_candidate_with_reviewed_wild_cards(tmp_pa
         print("W52 M28 Q16 seed proposal stable on cold restored fork replay=1")
     print(f"W52 M{shape[0]} Q16 matches={expected_matches} MainWC=3 QWC=2 "
           f"classic_Qseeds=4 proposed_Qseeds=8 v13_refusals=2 replay=1")
+
+
+@pytest.mark.parametrize("shape", [OPEN28, OPEN32], ids=("M28-Q16", "M32-Q16"))
+def test_native_w52_qualification_seed_candidate_without_wild_cards(tmp_path, shape):
+    main, direct, main_wild_cards, *qualification = shape
+    shape = (main, direct + main_wild_cards, 0, *qualification)
+    source = _source(CLOCK, shape)
+    request = _request(_selection(source, shape))
+    proposed = format_template(
+        shape, revision=2, qualification_seed_policy="template-count.v1", qualification_seeds=8,
+    )
+    candidate = _request(_selection(source, shape, format_template=proposed))
+    with pytest.raises(ValueError, match="Q_SEED_POLICY_RUNTIME_REQUIRED"):
+        compile_native_template_package(candidate)
+
+    career = _create(tmp_path, request, players=96)
+    with career.serve() as tour:
+        _entry(tour)
+        due = tour.view()["pending_auto_entry"]
+        assert due["stage"] == "draw"
+        result = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
+        assert result["entry"]["outcome"] == "drawn"
+        assert "initial_wild_card_authority" not in result
+        assert "initial_qualification_wild_card_authority" not in result
+        saved = tour.save()
+        row, = saved["state"]["editions"]
+        binding = row["canonical_binding"]
+        assert binding["draw_input"]["schema_version"] == "tournament_draw_input_authority.v3"
+        seed_review = _verify_candidate_witness(request, candidate, binding, result["draw"])
+    _audit_saved_evidence(career, career.source, {
+        "selection": request.model_dump_json(),
+        "revision": saved["saved_head_revision_id"],
+        "bindings": [binding], "matches": {}, "seed_review": seed_review,
+    })
+    assert career.audit()["head"] == saved["saved_head_revision_id"]
+    print(f"W52 M{main}/Q16 without WC authenticated Draw, four and eight seed plans, replay=1")
 
 
 @pytest.mark.parametrize(("changes", "error"), [

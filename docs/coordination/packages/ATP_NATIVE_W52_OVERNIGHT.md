@@ -832,3 +832,19 @@ through the regular native slot and ranking commands. It compares
 match IDs, result evidence and Official ranking with the source
 and checks independent anchor-free Replay on both lineages.
 The parent keeps its original W10 Saved revision.
+
+At 03:50 CET the [first full-volume recovery attempt](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51494368985/job/159137618199)
+repeated 22 matches and the source Replay. The real HTTP Restore
+preflight and confirm succeeded on the fork. A fresh server opened
+that exact W9 Saved revision. The direct continuation driver then
+used the fork pointer as the sporting Branch owner and was refused
+by the runtime's identity gate. Resume with the original sporting
+owner and the explicit fork pointer, and assert both identities on
+open. This corrects the driver, preserving the existing runtime gate.
+
+The independent seed acceptance extends the read-only result to
+version v3 initial full-binary Q Draws without WC. M28 and M32
+must exercise real Entry, an exact Saved Draw and independent
+cold source Replay. The established v13 tests with reviewed Q WC
+remain the played control. Padded and single-section cases stay
+outside this comparison.

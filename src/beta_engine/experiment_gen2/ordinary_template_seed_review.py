@@ -15,7 +15,7 @@ class SavedQualificationSeedComparison:
 
     source_plan_fingerprint: str
     ranking_snapshot_fingerprint: str
-    qualification_wc_authority_fingerprint: str
+    qualification_wc_authority_fingerprint: str | None
     baseline: QualificationTemplateSeedPlan
     proposed: QualificationTemplateSeedPlan
 
@@ -40,7 +40,7 @@ def compare_saved_qualification_seed_revision(
     runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,
     proposed: OrdinaryKnockoutTemplate, ranking_policy_sha256: str,
 ) -> SavedQualificationSeedComparison:
-    """Compare a new seed-only revision against an initial Saved v13 Draw.
+    """Compare a seed-only revision against a full binary initial Saved Draw.
 
     Authenticate the owned Draw, Q Wild Cards, selection and exact publication
     first. Keep both seed plans as projections. This creates no draw authority.
@@ -52,8 +52,8 @@ def compare_saved_qualification_seed_revision(
     binding = NativeCanonicalDrawBinding.model_validate_json(observed.model_dump_json())
     inputs = binding.draw_input
     wc = inputs.qualification_wild_card_authority_fingerprint
-    if inputs.schema_version != "tournament_draw_input_authority.v13" or wc is None:
-        raise ValueError("SAVED_Q_SEED_REQUIRES_INITIAL_Q_WC_DRAW")
+    if inputs.schema_version not in {"tournament_draw_input_authority.v3", "tournament_draw_input_authority.v13"}:
+        raise ValueError("SAVED_Q_SEED_REQUIRES_INITIAL_BINARY_DRAW")
     verified = verify_saved_template_draw(
         runtime, request, binding, ranking_policy_sha256=ranking_policy_sha256,
     )

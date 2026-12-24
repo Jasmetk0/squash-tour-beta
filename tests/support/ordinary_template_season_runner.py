@@ -131,7 +131,7 @@ def _advance(runtime, start, end):
     }
 
 
-def main(path, run, pointer, start, end, expected_head):
+def main(path, run, owner, pointer, start, end, expected_head):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
@@ -149,8 +149,9 @@ def main(path, run, pointer, start, end, expected_head):
 
     with (
         closing(L5Store(path, run_id=run)) as store,
-        closing(L5Runtime.open(store, run, pointer)) as runtime,
+        closing(L5Runtime.open(store, run, owner, pointer=pointer)) as runtime,
     ):
+        assert (runtime.branch_id, runtime.pointer_id) == (owner, pointer)
         assert runtime.head_id == expected_head
         check_selection(runtime)
         result = _advance(runtime, int(start), int(end))

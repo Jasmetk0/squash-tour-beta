@@ -13,7 +13,7 @@ from pydantic import Field
 from beta_engine.domain.rankings.official import FrozenInput, OfficialRankingPolicy
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
 from beta_engine.experiment_gen2.ordinary_template_package import (
-    NativeTemplateInput, NativeTemplatePackage, inspect_native_ordinary_editions,
+    OPENING_SCHEDULE_REQUIRED, NativeTemplateInput, NativeTemplatePackage, inspect_native_ordinary_editions,
     verify_native_template_package,
 )
 
@@ -107,8 +107,22 @@ def _main_year(item: NativeTemplateInput) -> int:
     return item.source.schedule.main[0].week.calendar_position.calendar_year
 
 
+def _opening_requirement(result):
+    """Report one priority per timing refusal. Raw positions remain available."""
+    if OPENING_SCHEDULE_REQUIRED in result.blockers:
+        return "prior_schedule"
+    earlier = set(result.prestart_positions)
+    if {"main_ranking_publication", "qualification_ranking_publication"} & earlier:
+        return "historical_publication"
+    if "main_open" in earlier:
+        return "historical_main"
+    if earlier == {"announcement"}:
+        return "historical_notice"
+    return "other_prestart" if earlier else None
+
+
 def native_ordinary_review_coverage(
-    scope: ReviewScope, request: NativeTemplatePackage | None = None,
+    scope: ReviewScope, request: NativeTemplatePackage | None = None, *, include_opening: bool = False,
 ) -> tuple[dict, ...]:
     """Count ordinary compiler outcomes on a separately supplied exact roster.
 
@@ -127,6 +141,7 @@ def native_ordinary_review_coverage(
     selected, resolved = Counter(), Counter()
     blockers = {year: Counter() for year in by_year}
     prestart = {year: Counter() for year in by_year}
+    opening = {year: Counter() for year in by_year}
     if request is not None:
         for item in request.editions:
             if expected.get(item.source.edition_id) != _main_year(item):
@@ -138,6 +153,8 @@ def native_ordinary_review_coverage(
                 resolved[year] += 1
             blockers[year].update(result.blockers)
             prestart[year].update(result.prestart_positions)
+            if include_opening and (need := _opening_requirement(result)):
+                opening[year][need] += 1
 
     return tuple({
         "year": year,
@@ -147,6 +164,7 @@ def native_ordinary_review_coverage(
         "compiler_blocked": selected[year] - resolved[year],
         "blocker_counts": dict(sorted(blockers[year].items())),
         "prestart_position_counts": dict(sorted(prestart[year].items())),
+        **({"opening_requirement_counts": dict(sorted(opening[year].items()))} if include_opening else {}),
     } for year in sorted(by_year))
 
 

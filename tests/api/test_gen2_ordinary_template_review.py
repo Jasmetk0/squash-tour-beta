@@ -252,6 +252,30 @@ def test_annual_coverage_distinguishes_compiled_blocked_and_unassigned():
     assert tuple(row["unassigned"] for row in native_ordinary_review_coverage(scope)) == (2, 2)
 
 
+def test_opening_coverage_preserves_later_candidates_and_blocks_partial_import():
+    items = tuple(
+        _selection(_source(CLOCK, SMALL, event=f"synthetic-week-{week}", week=week))
+        for week in range(1, 10)
+    )
+    scope = ReviewScope(
+        id="synthetic-boundary", first_year=2030, last_year=2030,
+        expected_editions=tuple(ReviewEdition(id=x.source.edition_id, year=2030) for x in items),
+    )
+    request = _request(*items)
+    row, = native_ordinary_review_coverage(scope, request, include_opening=True)
+    assert row["opening_requirement_counts"] == {
+        "historical_publication": 4, "historical_main": 1, "historical_notice": 2, "prior_schedule": 1,
+    }
+    assert row["compiled_individually"] == 1 and row["compiler_blocked"] == 8
+    assert row["blocker_counts"][compiler.OPENING_SCHEDULE_REQUIRED] == 1
+    assert row["prestart_position_counts"]["announcement"] == 7
+    with pytest.raises(compiler.NativeTemplateUnsupported, match=compiler.OPENING_SCHEDULE_REQUIRED):
+        compiler.compile_native_template_package(_request(*items[-2:]))
+    later = _selection(_source(CLOCK, SMALL, week=8, season=1))
+    result, = compiler.inspect_native_ordinary_editions(_request(later))
+    assert result.resolved_kind and not result.blockers
+
+
 def test_annual_coverage_requires_an_independent_edition_and_main_year():
     request, scope, _ = _fixture()
     first, *rest = scope.expected_editions

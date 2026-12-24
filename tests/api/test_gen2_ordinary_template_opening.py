@@ -118,6 +118,14 @@ def _negative_checks(state, life, source):
 
     action, = source.actions
     first, *rest = source.selections
+    notices = source.model_copy(update={"selections": tuple(rest), "actions": (), "professionals": ()})
+    doc = compile_opening_entry(notices, state=state, lifecycle=life)
+    assert len(doc.entities) == 2 and all(e.entity_kind == ANNOUNCEMENT for e in doc.entities)
+    old = life.policy.model_copy(update={"tour_entry_rule": None})
+    with pytest.raises(ValueError, match="OPENING_V87_LIFECYCLE_REQUIRED"):
+        compile_opening_entry(notices, state=state, lifecycle=life.model_copy(update={"policy": old}))
+    with pytest.raises(ValueError, match="another Run or Branch"):
+        compile_opening_entry(notices, state=state, lifecycle=life.model_copy(update={"branch_id": "foreign"}))
     reject("ARCHIVED_MAIN_SCOPE", actions=())
     reject("ARCHIVED_MAIN_SCOPE", actions=(action.model_copy(update={"action": "qualification"}),))
     reject("future or different ranking", actions=(action.model_copy(update={"known_publication_fingerprint": "f"*64}),))

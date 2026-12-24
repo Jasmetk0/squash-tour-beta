@@ -117,6 +117,9 @@ class NativeTemplatePackage(FrozenInput):
         return self
 
 
+OPENING_SCHEDULE_REQUIRED = "NATIVE_OPENING_WEEK_ANNOUNCEMENT_REQUIRES_SCHEDULE"
+
+
 class NativeTemplateUnsupported(ValueError):
     """Known capability or review gap in an otherwise authored selection."""
 
@@ -177,6 +180,10 @@ def _require_supported(projection: OrdinaryEditionTemplateProjection) -> None:
     if projection.award_projection.template.ranking_status != "ranked":
         raise NativeTemplateUnsupported("NATIVE_RANKED_REQUIRED")
     dates = projection.timing_projection.nominal_ordinals
+    # The Portfolio schedules at least one transition before public notice.
+    # W1 has no negative Entry positions but still lacks that transition.
+    if dates.announcement == 0:
+        raise NativeTemplateUnsupported(OPENING_SCHEDULE_REQUIRED)
     if dates.first_operation != dates.main_open:
         raise NativeTemplateUnsupported("NATIVE_PRIOR_OPERATION_UNSUPPORTED")
     if dates.final_commitment != dates.qualification_close:
@@ -311,6 +318,7 @@ def inspect_native_ordinary_editions(request: NativeTemplatePackage) -> tuple[Na
             "selection_fingerprint": canonical_hash({
                 "selection": item.model_dump(mode="json"), "availability_policy": checked.availability_policy,
                 **({"entry_ranking": checked.entry_ranking.model_dump(mode="json")} if checked.entry_ranking else {}),
+                **({"award_period": checked.period_for(item).model_dump(mode="json")} if checked.award_periods else {}),
             }),
         }
         try:

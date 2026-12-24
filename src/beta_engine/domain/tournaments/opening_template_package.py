@@ -95,6 +95,8 @@ def _check_scope(source, state, reviews, *, saved):
 
 def _checked(source, state, lifecycle, *, saved):
     source = OpeningEntrySource.model_validate_json(source.model_dump_json())
+    if not lifecycle.policy.requires_turn_pro:
+        raise ValueError("OPENING_V87_LIFECYCLE_REQUIRED")
     if not saved and any(v.package_id == source.package_id for v in state.package_versions):
         raise ValueError("PRESTART_HISTORY_ALREADY_BOUND")
     reviews = {}

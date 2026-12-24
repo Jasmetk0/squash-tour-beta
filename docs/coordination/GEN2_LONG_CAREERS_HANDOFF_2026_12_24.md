@@ -1,13 +1,15 @@
 # Předání: dlouhé kariéry, paměť a disk (24. 12. 2026 večer)
 
-Průběžný stav práce tohoto vlákna, aby na ni šlo navázat jen s přístupem na GitHub. Poslední úprava 24. 12. 22:30 (Praha).
+Průběžný stav práce tohoto vlákna, aby na ni šlo navázat jen s přístupem na GitHub. Poslední úprava 24. 12. 23:55 (Praha).
 Nic z toho není mergnuté ani zapnuté jako výchozí. O každém merge rozhoduje Radim.
 
 ## Stav
 
 | Práce | Kde | Stav |
 |---|---|---|
-| Kariéry 25 a 20 sezón na `379301063` (strom shodný s `buuk` e1bed543f) | [běh 51655264650](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51655264650), tato větev | běží od 20:44, konec odhadem 1:30 až 2:45 |
+| Kariéry 25 a 20 sezón, první běh | [běh 51655264650](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51655264650), [výsledky](../testing/GEN2_LONG_CAREERS_RESULTS_20261224.md) | neúplný: 13 sezón shodných, ve 14. sezóně chyba enginu u Finals |
+| Oprava té chyby: hráč po konci kariéry dostal místo ve Finals | [Draft PR #2420](https://github.com/Jasmetk0/squash-tour-beta/pull/2420) | hotovo, kontroly na GitHubu běží |
+| Kariéry 25 a 20 sezón, druhý běh s opravou `9883eee24` | [běh 51681204020](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51681204020), tato větev | běží od 23:49, konec odhadem kolem 5:00 |
 | Poloviční databáze (`SQUASH_GEN2_COLUMN_BODIES`, vypnuto) | [Draft PR #2416](https://github.com/Jasmetk0/squash-tour-beta/pull/2416) | kód, testy a nezávislá revize hotové, chybí měření celých sezón |
 | Měření celých sezón k #2416 | [běh 51666044433](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51666044433), větev `claude/project-thread-4d5cx1-columns-bench` (jen měření, nemergovat) | běží, konec odhadem kolem 23:15 |
 | Rozbor paměti hlavního procesu | oddíl níže | zjištění, bez opravy |
@@ -16,25 +18,25 @@ Nic z toho není mergnuté ani zapnuté jako výchozí. O každém merge rozhodu
 
 ## Jak vyhodnotit noční běh 25 a 20 sezón
 
-Oba běhy na GitHubu pokračují, i když toto vlákno skončí. Při spuštění byla celá regrese na `379301063` zelená
-([běh 51625427246](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51625427246)).
+Druhý běh pokračuje na GitHubu, i když toto vlákno skončí. Měří strom #2420. Sezóny 1 až 13 mají mít stejné kořeny jako první běh,
+protože oprava mění jen Finals, ve kterých byl vybrán hráč po konci kariéry.
 
 1. **Verdikt** je v souhrnu běhu a v logu úlohy „Compare the careers“: `COMPLETE` je jediný úspěch. `INCOMPLETE` znamená zastavení
    pro čas, disk nebo rozhodnutí Admina, `DIFFERENT` je skutečný rozdíl a má přednost před vším ostatním.
 2. **Čísla po sezónách** jsou v artefaktech `gen2-long-A-*` a `gen2-long-B-*` (po 1., 5., 10., 15., 20. sezóně a `final`).
-   Vydrží do 24. března 2027. Stejná čísla vypíše na konci log každé úlohy na řádcích `AGGREGATE`.
+   Vydrží asi do 24. března 2027. Stejná čísla vypíše na konci log každé úlohy na řádcích `AGGREGATE`.
 3. Na vlastním počítači:
 
    ```
    git switch claude/project-thread-4d5cx1-long-runs
-   gh run download 51655264650 --repo Jasmetk0/squash-tour-beta --pattern "gen2-long-*" --dir results
+   gh run download 51681204020 --repo Jasmetk0/squash-tour-beta --pattern "gen2-long-*" --dir results
    python tools/measure_gen2_long_career.py compare results --plan .github/gen2-long-careers.json --baseline docs/testing/GEN2_JOINT_TEN_SEASONS_HEADS_20261224.json
    python tools/diagnostics/print_gen2_aggregates.py results/gen2-long-A-final results/gen2-long-B-final
    ```
 
    Bez artefaktů stačí log: `gh api repos/Jasmetk0/squash-tour-beta/actions/jobs/<ID úlohy>/logs > job.log` a druhý skript s `job.log`.
 4. **Na co se dívat:**
-   - kořeny HEAD po sezónách 1 až 10 mají začínat `930f3647 cc70029f 056ff07f 5fd13d50 545fe78d d2fe2513 160f7660 03afcf64 4964a623 85c4c6b7`,
+   - kořeny HEAD po sezónách 1 až 10 mají začínat `930f3647 cc70029f 056ff07f 5fd13d50 545fe78d d2fe2513 160f7660 03afcf64 4964a623 85c4c6b7`, po 11 až 13 `c3b5fc54 37ec64a0 964d81a6`,
    - špička stromu procesů pod 8 192 MiB,
    - pozdní sezóny podle času a databáze **na zápas** (`activity`), protože hráčů ubývá (`population`). Nízký čas 25. sezóny sám o sobě není zrychlení,
    - turnaje bez losu pro málo přihlášek (`not_drawn_for_few_entries`),
@@ -95,5 +97,5 @@ Měření zopakují `tools/diagnostics/gen2_play_memory.py` a `gen2_model_census
 
 ## Rizika
 
-- Kariéra nad 10 sezón, úplný Replay dlouhé kariéry a FAX kariéra na Windows zatím nejsou změřené.
+- Kariéra nad 13 sezón, úplný Replay dlouhé kariéry a FAX kariéra na Windows zatím nejsou změřené.
 - Červený CodeScene u #2416 hlásí jen délku a větvení funkcí. Nic jsem nepotlačil, vysvětlení je v komentáři PR.

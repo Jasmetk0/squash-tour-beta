@@ -70,7 +70,7 @@ def remap_saved_run_package_state(
     payload: dict, *, run_id: str, source_branch_id: str, target_branch_id: str
 ) -> RunPackageState:
     source = load_saved_run_package_state(
-        payload, run_id=run_id, branch_id=source_branch_id
+        payload, run_id=run_id, branch_id=source_branch_id, reuse_fingerprint=True
     )
     if source is None:
         raise ValueError("Saved Revision Run Package component is missing")

@@ -64,12 +64,24 @@ def test_a_changed_saved_component_is_still_refused_after_the_valid_one(computed
     saved = {"content": {component.RUN_PACKAGE_COMPONENT_KEY: {
         "fingerprint": item.fingerprint, "state": item.model_dump(mode="json")}}}
     scope = {"run_id": "run", "branch_id": "branch"}
-    assert component.load_saved_run_package_state(saved, **scope) == item
+    assert component.load_saved_run_package_state(saved, reuse_fingerprint=True, **scope) == item
     damaged = json.loads(json.dumps(saved))
     damaged["content"][component.RUN_PACKAGE_COMPONENT_KEY]["state"]["entities"][0]["payload"]["x"] = 2
-    for _ in range(2):
+    for reuse in (True, True, False):
         with pytest.raises(ValueError, match="fingerprint mismatch"):
-            component.load_saved_run_package_state(damaged, **scope)
+            component.load_saved_run_package_state(damaged, reuse_fingerprint=reuse, **scope)
+
+
+def test_reuse_has_to_be_asked_for(computed):
+    item = state({"x": 1})
+    saved = {"content": {component.RUN_PACKAGE_COMPONENT_KEY: {
+        "fingerprint": item.fingerprint, "state": item.model_dump(mode="json")}}}
+    counts = []
+    for reuse in ({}, {}, {"reuse_fingerprint": True}, {"reuse_fingerprint": True}):
+        computed.clear()
+        component.load_saved_run_package_state(saved, run_id="run", branch_id="branch", **reuse)
+        counts.append(len(computed))
+    assert counts == [1, 1, 1, 0]
 
 
 def test_an_internal_step_computes_every_fingerprint_itself(computed):

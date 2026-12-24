@@ -13,6 +13,7 @@ from beta_engine.domain.players.prestart_turn_pro import PrestartTurnPro, histor
 from beta_engine.domain.prestart_history import Digest
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity, canonical_hash
+from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
 from beta_engine.domain.tournaments.entry_timing_template import EntryTimingEditionRef, EntryTimingTemplate
 from beta_engine.domain.tournaments.prestart_participation import (
     HistoricalEntryReview, PrestartParticipation, participation_index,
@@ -32,6 +33,7 @@ class PrestartParticipationSource(FrozenInput):
     package_id: str
     revision: int = Field(ge=1)
     selections: tuple[PrestartSelection, ...] = Field(min_length=1)
+    entry_ranking: EntryRankingTemplate | None = Field(default=None, exclude_if=lambda v: v is None)
     professionals: tuple[PrestartTurnPro, ...] = ()
     actions: tuple[PrestartParticipation, ...] = Field(min_length=1)
 
@@ -47,6 +49,8 @@ def _reviews(source, state, lifecycle):
         play, binding = confirmed_template_entry(
             state=state, template=selected.template, edition=selected.edition, calendar=lifecycle.week.calendar,
         )
+        if source.entry_ranking is not None:
+            source.entry_ranking.require_publication(binding.publication.effective, binding.publication.policy)
         policy = canonical_hash(binding.publication.policy.model_dump(mode="json"))
         if binding.fingerprint != selected.binding_fingerprint or policy != selected.ranking_policy_fingerprint:
             raise ValueError("PRESTART_PUBLICATION_OR_BINDING_MISMATCH")
@@ -100,6 +104,7 @@ def _document(source, state):
         explicit_scope=("entry_history",),
         provenance={
             "schema": source.schema_version, "existing_professionals": references,
+            **({"entry_ranking": source.entry_ranking.model_dump(mode="json")} if source.entry_ranking else {}),
             "selections": [row.model_dump(mode="json") for row in selections],
         },
         entities=tuple(PackageEntity(

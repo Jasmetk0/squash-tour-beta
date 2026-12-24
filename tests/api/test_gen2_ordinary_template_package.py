@@ -416,7 +416,11 @@ def _check_lineages(career, draw, published, request):
 
 def test_template_w52_real_entry_draw_play_publish_and_recovery(tmp_path):
     source = _source(CLOCK, SMALL)
-    request = _request(_selection(source))
+    _play_template_career(tmp_path, _request(_selection(source)))
+
+
+def _play_template_career(tmp_path, request):
+    source = request.editions[0].source
     career = _create(tmp_path, request)
     with career.serve() as tour:
         _entry(tour)

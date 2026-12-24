@@ -7,6 +7,7 @@ from beta_engine.application.run_edition_entry_timing import RunEditionEntryTimi
 from beta_engine.application.run_package_service import RunPackageService
 from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.rankings.official import OfficialRankingPolicy
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.prestart_participation import PrestartParticipation
 from beta_engine.domain.tournaments.prestart_template import confirmed_template_entry
@@ -15,6 +16,7 @@ from beta_engine.domain.tournaments.prestart_template_package import (
     compile_prestart_participation, verify_saved_prestart_participation,
 )
 from tests.api.test_gen2_ordinary_template_prestart import _ref
+from tests.api.test_gen2_ordinary_template_ranking_periods import period, timeline
 from tests.api.test_prestart_eligibility import DecisionWindow, action, prepare, pro_record, save_packages
 from tests.api.test_prestart_entry import apply_history, dump
 from tests.api.test_run_edition_entry_timing_api import EVENT, PACKAGE
@@ -56,6 +58,7 @@ def _source(life, state, notice, publication):
     at = entry_position(clock, -7)
     return PrestartParticipationSource(
         package_id="synthetic-entry", revision=1,
+        entry_ranking=timeline(period(clock, -6, -6, OfficialRankingPolicy.model_validate(publication["policy"]))),
         selections=(_selection(state, clock, notice, publication, 20),),
         professionals=tuple(pro_record(life, p, at) for p in (a, b)),
         actions=(
@@ -146,6 +149,11 @@ def test_history_compiler_rejects_bad_evidence_before_preview(tmp_path):
             with pytest.raises(ValueError, match=reason):
                 compile_prestart_participation(source.model_copy(update=changes), state=state, lifecycle=life)
 
+        policy = OfficialRankingPolicy.model_validate(publication["policy"])
+        reject("PERIOD_MISSING", entry_ranking=timeline(period(life.week.calendar, -5, -4, policy)))
+        reject("PUBLICATION_MISMATCH", entry_ranking=timeline(period(
+            life.week.calendar, -6, -6, policy.model_copy(update={"best_n": 5}),
+        )))
         reject("DUPLICATE_SELECTION", selections=(selected, selected))
         reject("APPLICATION_CONFLICT", actions=source.actions + (main,))
         reject("PROFESSIONAL_CONFLICT", professionals=source.professionals * 2)

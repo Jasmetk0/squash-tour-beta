@@ -212,6 +212,13 @@ def native_template_review_input(
             "resolved": entity.model_dump(mode="json"),
         }
         template = _template(item, entity, review, compiler_digest)
+        if source.entry_ranking is not None:
+            week = source.publication_for(item)
+            period = source.entry_ranking.require_publication(week, review.ranking)
+            selected["entry_ranking"] = {
+                "template": canonical_hash(source.entry_ranking.model_dump(mode="json")),
+                "publication": week.model_dump(mode="json"), "period": period.model_dump(mode="json"),
+            }
         if source.award_periods:
             period = source.period_for(item).model_dump(mode="json")
             selected["award_period"] = period

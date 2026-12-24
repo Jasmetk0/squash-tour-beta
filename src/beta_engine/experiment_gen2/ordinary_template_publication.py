@@ -83,6 +83,8 @@ def verify_saved_template_draw(
     evidence = _verify_publication(runtime, pilot, spec, binding, candidate.timing_projection)
     publication = evidence.publication
     policy = publication.ranking_snapshot.policy
+    if request.entry_ranking is not None:
+        request.entry_ranking.require_publication(candidate.timing_projection.ranking_publication_week, policy)
     if (policy != effective_policy(runtime.state, publication.ranking_week).ranking
             or canonical_hash(policy.model_dump(mode="json")) != ranking_policy_sha256):
         raise ValueError("SAVED_TEMPLATE_RANKING_POLICY_MISMATCH")

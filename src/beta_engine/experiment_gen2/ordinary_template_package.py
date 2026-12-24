@@ -13,13 +13,14 @@ from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.entries import EntryTuningConfig
 from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.players.turn_pro_perception import SelfPerceptionPolicy
-from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.rankings.official import FrozenInput, OfficialRankingPolicy
 from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity, RunPackageState, canonical_hash
 from beta_engine.domain.tournaments.award_template_period import (
     AwardTemplatePeriod, resolve_award_period, validate_award_periods,
 )
 from beta_engine.domain.tournaments.configured_qmain import GeneralConfiguredQMainGeometry
 from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
+from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
 from beta_engine.domain.tournaments.ordinary_edition_template import (
     OrdinaryEditionTemplateBinding,
     OrdinaryEditionTemplateComponents,
@@ -80,6 +81,7 @@ class NativeTemplatePackage(FrozenInput):
     revision: int = Field(ge=1)
     calendar: RunCalendar
     editions: tuple[NativeTemplateInput, ...] = Field(min_length=1)
+    entry_ranking: EntryRankingTemplate | None = Field(default=None, exclude_if=lambda v: v is None)
     award_periods: tuple[AwardTemplatePeriod, ...] = Field(default=(), exclude_if=lambda v: not v)
     finals: tuple[NativeFinalsReservation, ...] = Field(default=(), exclude_if=lambda v: not v)
     availability_policy: Literal["concrete-same-venue-slots.v1"] | None = Field(
@@ -95,6 +97,12 @@ class NativeTemplatePackage(FrozenInput):
             if self.award_periods and self.period_for(item).award != item.components.award_template:
                 raise ValueError("AWARD_PERIOD_PIN_MISMATCH")
         return self
+
+    def publication_for(self, item):
+        projection = project_scheduled_ordinary_edition(
+            binding=item.binding, components=item.components, source=item.source, runtime_calendar=self.calendar,
+        )
+        return projection.timing_projection.ranking_publication_week
 
     def period_for(self, item):
         return resolve_award_period(
@@ -213,6 +221,17 @@ def _native_spec(review: NativeNominationReview | None, fmt, **fields) -> Genera
     )
 
 
+def _check_entry_ranking(template, publication):
+    # Capability guard for the configured native creation path. This does
+    # not install a policy. The signed publication is checked again on read.
+    try:
+        selected = template.at_publication(publication)
+    except ValueError as exc:
+        raise NativeTemplateUnsupported(str(exc)) from exc
+    if selected.policy != OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15):
+        raise NativeTemplateUnsupported("ENTRY_RANKING_NATIVE_POLICY_UNSUPPORTED")
+
+
 def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) -> GeneralSchedulePortfolioEdition:
     clock = request.calendar
     plan = item.source.schedule
@@ -230,6 +249,8 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
     points = projection.award_projection.canonical_point_distribution
     if not points or timing.initial_timing is None:
         raise ValueError("NATIVE_PROJECTION_INCOMPLETE")
+    if request.entry_ranking is not None:
+        _check_entry_ranking(request.entry_ranking, timing.ranking_publication_week)
     return _native_spec(
         item.nominations, projection.format_projection.template, edition_id=item.source.edition_id,
         availability_policy=request.availability_policy, reviewed_transfers=item.reviewed_transfers,
@@ -289,6 +310,7 @@ def inspect_native_ordinary_editions(request: NativeTemplatePackage) -> tuple[Na
             "edition_id": item.source.edition_id,
             "selection_fingerprint": canonical_hash({
                 "selection": item.model_dump(mode="json"), "availability_policy": checked.availability_policy,
+                **({"entry_ranking": checked.entry_ranking.model_dump(mode="json")} if checked.entry_ranking else {}),
             }),
         }
         try:

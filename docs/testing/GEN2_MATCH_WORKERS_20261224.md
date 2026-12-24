@@ -56,7 +56,37 @@ Stejný stroj (4 vCPU Intel Xeon 2,10 GHz, 16 GB RAM, CPython 3.12), kopie též
 databáze, FAX s 1 040 hráči, přihlášky ve formátu v2. Obě strany mají zapnuté
 dřívější přepínače společného kandidáta, liší se jen čtyři nové a kód této větve.
 
-Měření celé 1. sezóny běží, výsledek bude doplněn.
+Kariéra založená od začátku, S0 a celá S1: 634 příkazů a revizí, 5 243 zápasů.
+Obě strany běžely po sobě na jinak nečinném stroji.
+
+| Čas (s) | #2406 | tato větev | změna |
+|---|---:|---:|---:|
+| **Celý běh od založení** | **1 298,9** | **657,4** | **−49 %** |
+| Zápasové sloty S1 (304) | 818,1 | 328,1 | −60 % |
+| Potvrzení turnajů S1 (76) | 60,1 | 21,6 | −64 % |
+| Přechody týdne S1 včetně Save (60) | 134,2 | 71,3 | −47 % |
+| Rozhodnutí o přihláškách S1 (49) | 78,5 | 55,8 | −29 % |
+| Losy S1 (75) | 40,4 | 31,3 | −23 % |
+| Vstup do Finals S1 | 10,7 | 10,3 | −4 % |
+| Přechody týdne S0 (60) | 41,9 | 33,6 | −20 % |
+
+Všech 634 příkazů, uložených revizí i konečný otisk stavu je shodných. Špička
+paměti hlavního procesu je 2 942 místo 2 997 MiB.
+
+Třetí sezóna téže velikosti, S3 týdny 1 až 15 z uložené kariéry, tentokrát v
+opačném pořadí (nejdřív tato větev). Všech 169 příkazů a konečný otisk shodné:
+
+| Čas (s) | #2406 | tato větev | změna |
+|---|---:|---:|---:|
+| **Příkazy celkem** | **319,3** | **168,5** | **−47 %** |
+| Zápasové sloty (84) | 224,4 | 100,9 | −55 % |
+| Potvrzení turnajů (26) | 16,6 | 6,6 | −60 % |
+| Přechody týdne včetně Save (15) | 37,7 | 23,8 | −37 % |
+| Rozhodnutí o přihláškách (15) | 24,1 | 21,7 | −10 % |
+| Losy (29) | 15,5 | 14,3 | −8 % |
+
+Špička paměti celého stromu procesů v tomto úseku je 2 973 místo 2 533 MiB
+(+17 %), vzorkovaná jednou za sekundu. Limit 8 GiB má velkou rezervu.
 
 ### Jednotlivé části
 
@@ -84,6 +114,10 @@ poškozených přenosů. Našla ale tyto chyby, všechny jsou opravené a mají 
    Chyba nastala před zápisem do journalu, data nepoškodila.
 5. Dotaz na sdílenou sadu jmen polí mohl zakrýt její předchozí změnu.
 
+Společné spojení s #2406 a #2407 pak odhalilo šestou, i s vypnutými přepínači:
+zavření úložiště načítalo celý engine také v procesech, které ho načíst nesmějí.
+Je opravená s testem.
+
 ## Meze
 
 - Rychlost není měřená na Windows. Funkce tam ověřuje
@@ -92,3 +126,20 @@ poškozených přenosů. Našla ale tyto chyby, všechny jsou opravené a mají 
   nebo pomohou málo.
 - Dvě výchozí čtečky historie v Adminu kontrolují jen volnou paměť, ne celý strom
   procesů. Nečinné pomocné procesy k nim přidají asi 0,5 GB.
+
+## Zkusil jsem a zahodil
+
+- Přímý nativní zápis seznamu hráčů pro otisk slotu místo sdílených textů:
+  9,6 → 6,7 ms na volání, celkem kolem 1 %.
+- Druhé kódování slotu před zápisem do journalu by šlo nahradit binárním důkazem.
+  Podle profilu by to ušetřilo jen 1 až 2 %, proto jsem ho nechal.
+- Komprese slotů na pozadí před Save (dřívější pokus): méně než 1 %.
+
+## Co zbývá
+
+Profil příkazů je teď plochý, žádná položka nepřesahuje asi 15 %. Slot stojí
+zhruba 0,55 s bez ohledu na počet zápasů a dalších 31 ms za zápas (odhad z
+proložení sedmi týdnů S1). Samotný MatchEngine nemá jedno horké místo, zápas trvá
+asi 79 ms. Větší skok by vyžadoval buď zápasový výpočet v C++, nebo rozhodnutí,
+že se zmrazený hotový zápas v jednom příkazu nemusí dokazovat opakovaně. To druhé
+mění model důvěry a patří Radimovi.

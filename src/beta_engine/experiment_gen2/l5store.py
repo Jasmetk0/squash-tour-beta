@@ -30,6 +30,7 @@ import json
 import lzma
 import os
 import sqlite3
+import sys
 from pathlib import Path
 import zlib
 
@@ -247,11 +248,12 @@ class L5Store:
         return reader
 
     def close(self):
-        from beta_engine.experiment_gen2 import match_workers
-
+        # A process that never played has nothing to release, and must not load the engine here.
+        match_workers = sys.modules.get("beta_engine.experiment_gen2.match_workers")
         ahead, self.finals_ahead = self.finals_ahead, None
         try:
-            match_workers.release(self)
+            if match_workers is not None:
+                match_workers.release(self)
             if ahead is not None:
                 ahead.close()
         finally:

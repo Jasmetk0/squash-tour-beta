@@ -307,6 +307,14 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
     assert started[1].closed and match_workers._WORKERS is None
 
 
+def test_closing_a_store_never_loads_the_engine(tmp_path):
+    code = ("import sys\nfrom beta_engine.experiment_gen2.l5store import L5Store\n"
+            "L5Store(sys.argv[1], create=True).close()\n"
+            "loaded = [name for name in sys.modules if name.startswith('beta_engine.infrastructure.db')"
+            " or name.endswith('match_workers')]\nassert not loaded, loaded")
+    subprocess.run([sys.executable, "-c", code, str(tmp_path / "store.sqlite")], check=True, timeout=60)
+
+
 @pytest.mark.parametrize("held, readers, expected", [
     (None, 4, 0), (500, 4, 4), (500, 3, 3), (500, 1, 0), (6400, 4, 0), (6200, 4, 2)])
 def test_the_number_of_children_respects_memory_and_cores(monkeypatch, held, readers, expected):

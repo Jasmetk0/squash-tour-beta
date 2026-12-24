@@ -364,12 +364,12 @@ def prepare(rt):
     if _mode() is None or rt._replay:
         return
     with _LOCK:
-        _OWNER = weakref.ref(rt.store)
-        if _WORKERS is not None and _WORKERS.settings == _settings():
-            return  # also when they have failed: do not start them again and again
-        if other_helpers():
-            return  # their memory is not known, a later slot asks again
         try:
+            _OWNER = weakref.ref(rt.store)
+            if _WORKERS is not None and _WORKERS.settings == _settings():
+                return  # also when they have failed: do not start them again and again
+            if other_helpers():
+                return  # their memory is not known, a later slot asks again
             if _WORKERS is not None:
                 _WORKERS.close()
             _WORKERS = MatchWorkers(_count(), _settings())

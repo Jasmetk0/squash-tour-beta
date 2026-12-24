@@ -202,20 +202,27 @@ def test_prior_publication_drives_m28_seeded_q16_with_reserves(tmp_path):
 
     configure_internal_runtime()
     fixture, _ = _prepare("Synthetic native W52", CLOCK, _generation(96), None)
-    players = tuple(_dated_professionals(fixture.world, fixture.lifecycle[0], -2, 36))
-    # Top four appear on the published list but apply only during live Q.
-    prior = _prior(players)
+    # The package affects the Run identity and thus v87. Supply a sparse
+    # table, not a purported copy of another Run's professional roster.
+    # Choose IDs at opposite ends of the allocation order. The actual
+    # preview must prove eligibility and the root determines membership.
+    ids = sorted(p.player_id for p in fixture.world.players if p.age_weeks_at_season_start >= 25 * 52)
+    prior = _prior(ids[:4] + ids[-4:])
     request = _package(prior, seeded=True)
     ranked = [row.player_id for row in prior.rows]
-    expected = ranked[4:25]
+    expected = []
 
     def enter(tour):
         initial, = tour.view()["entry_portfolio"]["edition_lists"]
-        assert {a["player_id"] for a in initial["applications"]} == set(players[:32])
+        archived = {a["player_id"] for a in initial["applications"]}
+        assert len(archived) == 32
+        assert archived.intersection(ranked) == set(ranked[4:])
         schedule, first, last = finish_due(tour, 1)
         binding = PrestartBinding.model_validate_json(json.dumps(schedule["opening_notices"][0]))
         cut = schedule["main_cutoff"][EVENT]
-        assert cut["position"] == [-1, 2] and cut["selected_main"] == expected
+        expected.extend(cut["selected_main"])
+        assert cut["position"] == [-1, 2] and len(expected) == 21
+        assert expected[:4] == ranked[4:] and set(expected) <= archived
         final = last["final_commitment_fields"][EVENT]
         assert final["position"] == [0, 2] and final["selected_main"] == expected
         assert final["ranking"] == cut["ranking"] == binding.publication.fingerprint
@@ -225,7 +232,7 @@ def test_prior_publication_drives_m28_seeded_q16_with_reserves(tmp_path):
         for week in (2, 3):
             tour.step("transition", f"open-w{week}")
             tour.save()
-        print("W52 M28 archived direct ranks 5-25, ranks 1-4 entered live Q only", flush=True)
+        print("W52 M28 first direct ranks 5-8, ranks 1-4 entered live Q only", flush=True)
 
     inputs = _exercise_seeded(tmp_path, OPEN28, 2, request, 96, enter,
                               notice_cuts=[[0, [EVENT]], [2, [EVENT]], [5, [EVENT]]])

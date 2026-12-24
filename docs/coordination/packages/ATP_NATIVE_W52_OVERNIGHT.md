@@ -457,3 +457,20 @@ player must earn points in more than 15 eligible editions. This requirement
 avoids a vacuous pass. A warm result without cold Save/restart and
 anchor-free Replay is incomplete. Keep full Fast CI untouched while this
 isolated test runs. No new historical package or approval.
+
+## 02:35 CET · Best 15 run exceeded the test job budget
+
+[7d9fb803](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51479032998/job/159086772730)
+was cancelled at the 25-minute job limit. The second server started after the
+mid-season Save and restart. The logs show 974 GET requests, 169 previews,
+238 executes and 168 saves through that point. Neither the W42 Best 15
+assertion nor the anchor-free Replay was reported. They remain unverified.
+
+The new isolated driver keeps the same 17 tournaments, 187-match target,
+Native Package, ranking assertions and 25-minute workflow. Test-only loop
+control uses the existing native season benchmark's Preview, Execute and
+Save helper. This avoids repeated Admin projections during simulation.
+Separate child processes open the exact Saved head at W25. The final cold
+HTTP read still uses the normal Gen II view and the audit must still replay
+the saved career from its parentless root. No engine optimization or budget
+change is included. Each completed edition now prints match progress.

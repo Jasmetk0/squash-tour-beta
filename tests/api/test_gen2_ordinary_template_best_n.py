@@ -2,13 +2,13 @@
 from collections import defaultdict
 import json
 import subprocess
+import sys
 
 import pytest
 
 from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
-from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.api.test_gen2_ordinary_template_package import (
-    CLOCK, SMALL, _create, _play, _request, _selection, _source,
+    CLOCK, SMALL, _create, _request, _selection, _source,
 )
 from tests.support.gen2_http import invoke
 
@@ -27,27 +27,13 @@ def _season_selection():
     return _request(*editions)
 
 
-def _play_edition(tour, edition):
-    source = edition.source
-    schedule = source.schedule
-    rounds = _play(tour, (*schedule.qualification, *schedule.main))
-    assert [len(r) for r in rounds] == [4, 2, 2, 2, 1]
-    result = tour.step("confirm-result", f"confirm-{source.edition_id}", edition_id=source.edition_id)
-    assert len(result["results"]) == 12
-    tour.save()
-    return {match for matches in rounds for match in matches}
-
-
-def _run_through(tour, schedule, start, end, matches):
-    for week in range(start, end):
-        finish_due(tour, week)
-        if week in schedule:
-            played = _play_edition(tour, schedule[week])
-            assert len(played) == 11 and not (matches & played)
-            matches.update(played)
-        tour.step("transition", f"open-w{week+1}")
-        saved = tour.save()
-    return saved
+def _play_segment(career, start, end, expected_head):
+    child = subprocess.run(
+        [sys.executable, "-m", "tests.support.ordinary_template_season_runner",
+         str(career.database), career.run, career.source, str(start), str(end), expected_head],
+        check=True, stdout=subprocess.PIPE, text=True, timeout=1_200,
+    )
+    return json.loads(child.stdout)
 
 
 def _assert_best_fifteen(view, schedule, matches):
@@ -88,14 +74,14 @@ def test_native_w52_template_season_crosses_official_best_fifteen(tmp_path):
     request = _season_selection()
     calendar = dict(zip(PLAY_WEEKS, request.editions, strict=True))
     career = _create(tmp_path, request)
-    matches = set()
-    with career.serve() as tour:
-        middle = _run_through(tour, calendar, 1, 25, matches)
-    with career.serve() as tour:
-        assert tour.view()["saved_head_revision_id"] == middle["saved_head_revision_id"]
-        end = _run_through(tour, calendar, 25, 42, matches)
+    middle = _play_segment(career, 1, 25, career.root)
+    end = _play_segment(career, 25, 42, middle["saved_head_revision_id"])
+    matches = set(middle["matches"]) | set(end["matches"])
+    assert len(matches) == len(middle["matches"]) + len(end["matches"])
+    assert len(matches) == 187
     with career.serve() as tour:
         cold = tour.view()
+        assert cold["saved_head_revision_id"] == end["saved_head_revision_id"]
         assert cold["tour_fingerprint"] == end["tour_fingerprint"]
         cut = _assert_best_fifteen(cold, calendar, matches)
     # Use the long native acceptance budget already used by the full-season

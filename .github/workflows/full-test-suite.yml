@@ -20,6 +20,13 @@ on:
         type: choice
         options: ['off', 'verify', 'on']
         default: 'off'
+  # gen2-integration-regression.yml runs the same suite for a joint candidate.
+  workflow_call:
+    inputs:
+      runners: {type: string, default: '6'}
+      lanes: {type: string, default: '3'}
+      paths: {type: string, default: tests}
+      compiled_canonical: {type: string, default: 'off'}
 
 # The suite only checks out and reads repository content; no write token needed.
 permissions:

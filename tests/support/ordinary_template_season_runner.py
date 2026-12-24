@@ -61,7 +61,8 @@ def _advance(runtime, start, end):
 
     def step(action, command, **payload):
         before = runtime.head_id
-        revision = f"best-n-{command}"
+        # Direct saves must produce IDs accepted by the HTTP Restore route.
+        revision = f"template-save-{runtime.header['sequence'] + 1:06d}"
         result = _exec_and_save(runtime, action, command, save_id=revision, timers=timers, **payload)
         assert runtime.head_id == revision
         assert runtime.header["parent_revision_id"] == before

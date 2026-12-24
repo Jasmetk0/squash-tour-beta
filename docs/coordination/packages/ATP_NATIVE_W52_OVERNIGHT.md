@@ -632,3 +632,15 @@ cross_week_qualification_incomplete. Drive every exact authored
 slot on its actual week, and confirm the result only at the terminal
 week. Keep both Q and Main and their earlier Saved chronology. No
 production gate or test threshold has changed.
+
+At 03:06 CET the [second repeated Finals attempt](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51488040798/job/159116627495)
+played all 63 matches. Both separate Race contracts, the actual
+Best 1 limit in the second Race, expiration of the first Finals
+awards, cold match inspection and source Replay passed. The test
+stopped at the next step, HTTP Restore preflight on the fork.
+The direct test driver had used a command-derived Save ID with
+colon characters, which the public Restore route explicitly rejects.
+Use opaque sequential revision IDs accepted by the same route.
+Repeat the isolated case and the established ordinary Best 15 proof
+because they share the driver. This respects the existing production
+validation and does not change standard Save or Restore.

@@ -736,3 +736,24 @@ compiles, serializes, independently verifies and reads the native
 portfolio on the exact clock. Each pair of tournaments in one week
 has disjoint round positions. It does not initialize or play the
 full-volume career.
+
+## 03:22 CET · synthetic roster volume round-trip
+
+[04cc033f](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51490615947/job/159125241318)
+passed in 6.55 s. The existing compiler and native package reader
+round-tripped 1,620 exact synthetic editions, 60 in each of 27 years.
+One format and two award revisions produced the roster. All 8,100
+authored round positions were distinct on the calendar. The 840 older
+synthetic editions and 780 later editions retained their intended
+champion award values. No full-volume runtime was created in this
+test. Native create, two complete seasons, protected future bindings
+and Replay were separately verified on the 54-edition synthetic
+roster. None of these fixtures resolves historical rules,
+source rights or approval for a real edition.
+
+The current working result is ready for coordinator review. Package
+compilation, the controlled native scenarios and the exact approval
+metadata have independent evidence links above. The next highest
+coverage item remains the new opt-in Q16 seed contract tied to
+existing WC authority. The isolated test workflow is not part
+of the intended shared integration.

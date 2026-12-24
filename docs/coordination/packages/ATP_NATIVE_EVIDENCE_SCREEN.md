@@ -190,3 +190,9 @@ seasons ran to S3W1 with 44 real matches, authenticated Save, cold
 reopen and Replay. That preserves all 50 unopened future editions.
 It does not assign rules, rights, eligibility, or playability to any
 historical ATP edition. See the [capacity execution evidence](ATP_NATIVE_W52_OVERNIGHT.md#0319-cet--full-27-season-roster-survives-two-native-seasons).
+
+The separate [volume check](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51490615947/job/159125241318)
+compiled and read 1,620 generated editions across 27 years using one
+format and two award versions. It verifies that a large roster can reuse
+a shared definition on the package path. It gives no historical
+coverage count and no claim about full-volume native play.

@@ -182,28 +182,55 @@ def test_native_w52_entry_opens_before_its_signed_ranking_and_uses_it_after_roll
           "native_matches=22 cold_ranking=verified root_replay=1", flush=True)
 
 
-@pytest.fixture(scope="module")
-def played_large_campaign(tmp_path_factory):
+def _play_first_large_season(directory):
     request = _campaign()
     first = tuple(item for item in request.editions if item.source.schedule.main[-1].week.season_index == 0)
     second = tuple(item for item in request.editions if item.source.schedule.main[-1].week.season_index == 1)
     assert len(first) == len(second) == 5
     assert first[0].components.format_template == second[0].components.format_template
     assert first[0].binding.schedule.schedule_fingerprint != second[0].binding.schedule.schedule_fingerprint
-    career = _create(tmp_path_factory.mktemp("template-large-campaign"), request, players=592)
-    head, matches = career.root, set()
-    for start, end in ((1, 26), (26, 53), (53, 78), (78, 105)):
+    career = _create(directory, request, players=592)
+    opening = _play_segment(career, request, 1, 26, career.root)
+    later = _play_segment(career, request, 26, 53, opening["saved_head_revision_id"])
+    matches = set(opening["matches"]) | set(later["matches"])
+    assert len(opening["matches"]) == 487 and len(later["matches"]) == 478 and len(matches) == 965
+    print("W52 large-field campaign reached linear_week=53 matches=965", flush=True)
+    return career, request, later, matches, first, second[0].source.edition_id
+
+
+@pytest.fixture(scope="module")
+def confirmed_first_large_season(tmp_path_factory):
+    return _play_first_large_season(tmp_path_factory.mktemp("template-large-first-season"))
+
+
+def test_native_w52_four_large_fields_confirm_on_first_season_restart(confirmed_first_large_season):
+    career, _, result, matches, first, early = confirmed_first_large_season
+    _check_publication(career, first, result, matches, 52)
+    _before_rollover(result, early)
+
+
+def test_native_w52_four_large_fields_replay_the_same_first_season(confirmed_first_large_season):
+    career, _, result, _, _, _ = confirmed_first_large_season
+    started = perf_counter()
+    _replay_from_root(career, result, timeout=1_200)
+    print(f"W52 four large fields original root Replay verified elapsed={perf_counter()-started:.3f}s", flush=True)
+
+
+@pytest.fixture(scope="module")
+def played_large_campaign(tmp_path_factory):
+    career, request, result, matches, first, early = _play_first_large_season(
+        tmp_path_factory.mktemp("template-large-campaign"),
+    )
+    _check_publication(career, first, result, matches, 52)
+    early_ranking = _before_rollover(result, early)
+    head = result["saved_head_revision_id"]
+    for start, end in ((53, 78), (78, 105)):
         result = _play_segment(career, request, start, end, head)
         assert matches.isdisjoint(result["matches"])
         matches.update(result["matches"])
         head = result["saved_head_revision_id"]
         print(f"W52 large-field campaign reached linear_week={end} matches={len(matches)}", flush=True)
-        if end == 53:
-            assert len(matches) == 965
-            _check_publication(career, first, result, matches, 52)
-            early = second[0].source.edition_id
-            early_ranking = _before_rollover(result, early)
-        elif start == 53:
+        if start == 53:
             assert result["draw_rankings"][early] == early_ranking
     assert len(matches) == 1986
     return career, request, result, matches

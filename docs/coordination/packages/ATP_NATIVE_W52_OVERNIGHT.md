@@ -1342,3 +1342,8 @@ The corrected test compares every match row, all sporting award fields and ranki
 
 
 [The corrected archive recovery check at `179cbf89`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51525853645/job/159240300000) passed. The two existing orders played 11 matches each, and the chronological fork repeated all 11 match identities and match evidence after Restore before Draw. Full sporting awards and ranking rows matched. The fork used independently authenticated award source fingerprints and archived the result again. All three original-root replays passed. The original source re-opened with its exact saved publication and edition evidence.
+
+
+## Large-field first-season acceptance · 24 December
+
+The next isolated job drives the same 592-player, ten-edition W52 package only through S2W1. Two separate tests share the same 965-match synthetic career. The first cold-inspects play, points, the Official ranking and the prior-season Entry evidence. The second audits the exact same Saved head from its original root without an anchor. The two-season fixture remains selectable separately and creates its own Run. No career outputs are uploaded. The isolated job budget is 43 minutes with the existing 1,200-second audit subprocess bound.

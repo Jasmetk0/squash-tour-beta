@@ -9,6 +9,8 @@ import sqlite3
 import zlib
 from typing import Any
 
+from beta_engine.experiment_gen2.column_body import MAGIC as COLUMN_MAGIC
+from beta_engine.experiment_gen2.column_body import DamagedColumns, column_text
 from beta_engine.experiment_gen2.l5_storage_health_types import (
     MANIFEST_KEYS,
     MAX_SAMPLES,
@@ -50,6 +52,13 @@ def _decompress_zlib(data: bytes) -> tuple[bytes | None, str | None]:
     return raw, None
 
 
+def _decompress_columns(data: bytes) -> tuple[bytes | None, str | None]:
+    try:
+        return column_text(data, MAX_BODY_BYTES), None
+    except DamagedColumns as exc:
+        return None, str(exc)
+
+
 def _verify_blob_digest(digest: str, raw: bytes) -> tuple[str | None, str | None]:
     if hashlib.sha256(raw).hexdigest() != digest:
         return None, "SHA-256 digest mismatch"
@@ -64,9 +73,12 @@ def inflate_blob(digest: str, body: Any) -> tuple[str | None, str | None, str | 
     if not isinstance(body, (bytes, bytearray)):
         return None, None, "body is not a BLOB"
     data = bytes(body)
-    is_xz = data[:6] == XZ_MAGIC
-    codec = "xz" if is_xz else "zlib"
-    raw, err = _decompress_xz(data) if is_xz else _decompress_zlib(data)
+    if data[:6] == XZ_MAGIC:
+        codec, (raw, err) = "xz", _decompress_xz(data)
+    elif data[:4] == COLUMN_MAGIC:
+        codec, (raw, err) = "columns", _decompress_columns(data)
+    else:
+        codec, (raw, err) = "zlib", _decompress_zlib(data)
     if err is not None:
         return codec, None, err
     text, err = _verify_blob_digest(digest, raw)  # type: ignore[arg-type]
@@ -154,7 +166,7 @@ def _check_blobs_fast(
         append_unique_reason(reasons, "blob_missing_ref", "critical")
     return {
         "checked": False, "total_blobs": total_blobs, "verified_blobs": 0,
-        "zlib_blobs": None, "xz_blobs": None, "referenced_blobs": len(header_refs),
+        "zlib_blobs": None, "xz_blobs": None, "column_blobs": None, "referenced_blobs": len(header_refs),
         "unreferenced_blobs": None, "corrupt_count": 0, "corrupt_blobs": [],
         "missing_ref_count": len(missing_refs), "missing_refs": missing_refs[:MAX_SAMPLES],
         "closed_sequence_errors": [],
@@ -339,6 +351,7 @@ def check_blobs(
         "checked": True, "total_blobs": total_blobs,
         "verified_blobs": audit.counts["verified"],
         "zlib_blobs": audit.counts["zlib"], "xz_blobs": audit.counts["xz"],
+        "column_blobs": audit.counts["columns"],
         "referenced_blobs": len(audit.referenced_digests),
         "unreferenced_blobs": len(audit.present_digests - audit.referenced_digests),
         "corrupt_count": audit.counts["corrupt"], "corrupt_blobs": audit.corrupt_samples,

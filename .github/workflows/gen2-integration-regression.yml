@@ -2,7 +2,7 @@ name: Gen II integration candidate regression
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/project-thread-8526wd']
+    branches: ['claude/project-thread-8526wd', 'claude/project-thread-zw37xm']
     paths: ['.github/workflows/gen2-integration-regression.yml']
 permissions:
   contents: read

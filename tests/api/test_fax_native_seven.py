@@ -1,6 +1,7 @@
 """Fresh test-only history. One native Run, real MatchEngine and cold W6."""
 
 import multiprocessing
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 
 import pytest
@@ -9,6 +10,7 @@ from tests.api.test_fax_native_following import _history, _play_week, _verify_sa
 from tests.api.test_fax_native_opening import _digest, _http, _restart, _save, _tour
 from tests.api.test_fax_opening_competition import _prepared_pair
 from tests.support.fax_reference import compute_source_tree_hash
+from tools.gen2_benchmark_memory import peak_rss_kib
 
 pytestmark = pytest.mark.smoke
 IDS = tuple(f"FAX-ACCEPT-WT-{n:03}" for n in range(1, 8))
@@ -40,9 +42,10 @@ def _cold(tmp_path, scope, tables, saved):
             view["transition_blockers"],
             flush=True,
         )
+    print("Peak MiB, cold W6", peak_rss_kib() >> 10, flush=True)
 
 
-def test_native_seven_editions(tmp_path):
+def _played(tmp_path):
     with _prepared_pair(tmp_path, history_stage="history-seven") as (
         server,
         scope,
@@ -70,10 +73,17 @@ def test_native_seven_editions(tmp_path):
             } == {"saved_draw_required:" + eid for eid in expected}
             head = _play_week(url, view, week, due, expected=expected)
             print("Saved", week + 1, head, flush=True)
-    child = multiprocessing.get_context("spawn").Process(
-        target=_cold, args=(tmp_path, scope, tables, _SavedWeek(head, ranking_input))
-    )
-    child.start()
-    child.join()
-    assert child.exitcode == 0
-    assert compute_source_tree_hash(source.root) == source.source_tree_hash
+    print("Peak MiB, playing", peak_rss_kib() >> 10, flush=True)
+    return scope, tables, _SavedWeek(head, ranking_input), source.root, source.source_tree_hash
+
+
+def _in_own_process(work, *args):
+    with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")) as pool:
+        return pool.submit(work, *args).result()
+
+
+def test_native_seven_editions(tmp_path):
+    """The played career must be gone from memory before the cold process reads all of it again."""
+    scope, tables, saved, root, tree_hash = _in_own_process(_played, tmp_path)
+    _in_own_process(_cold, tmp_path, scope, tables, saved)
+    assert compute_source_tree_hash(root) == tree_hash

@@ -152,6 +152,8 @@ def test_next_match_draft_only_persists_saved_slot_versions(tmp_path, monkeypatc
 
     monkeypatch.setenv("G2_L5", "1")
     monkeypatch.setenv("G2_K27", "1")
+    # This runtime has no compiled writer, which the digest proof mode needs.
+    monkeypatch.delenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", raising=False)
     monkeypatch.setattr(runtime_l2, "INCR", True)
     monkeypatch.setattr(runtime_l2, "SHARE", True)
     requests, replies, versions = [], [], []

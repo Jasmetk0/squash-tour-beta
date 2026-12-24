@@ -110,9 +110,9 @@ def test_real_lanes_together_execute_the_complete_collection_once(tmp_path):
 
 
 def test_only_large_files_are_kept_as_memory_estimates(tmp_path):
-    for lane, peaks in enumerate([{"a.py": 4000, "b.py": 90}, {"a.py": 4100, "c.py": 1600}]):
+    for lane, peaks in enumerate([{"a.py": 9000, "b.py": 4400}, {"a.py": 9100, "c.py": 6000}]):
         (tmp_path / f"{lane}.json").write_text(json.dumps(peaks))
-    assert measured_peaks(sorted(tmp_path.iterdir())) == {"a.py": 4100, "c.py": 1600}
+    assert measured_peaks(sorted(tmp_path.iterdir())) == {"a.py": 9100, "c.py": 6000}
 
 
 def test_a_lane_that_loses_a_test_fails(tmp_path):

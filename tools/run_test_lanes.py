@@ -33,7 +33,9 @@ PLUGIN = "tools.test_lanes_plugin"
 # A new file has no measurement. Two seconds per test is above the usual cost,
 # so an unknown file is placed early instead of being added to a full lane.
 UNKNOWN_TEST_SECONDS = 2.0
-LARGE_FILE_MIB = 1536
+# A pytest process that has run for an hour holds up to 4.5 GB by itself. Only a
+# file clearly above that is large for a reason of its own.
+LARGE_FILE_MIB = 5000
 
 
 def digest(node_ids):

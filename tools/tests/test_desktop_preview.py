@@ -355,6 +355,18 @@ def test_gen2_careers_never_share_the_ordinary_data_folder(bundle, monkeypatch, 
     assert folder.parts[-2:] == ("PreviewGen2" if gen2 else "Preview", build["source_commit"])
 
 
+def test_gen2_host_rejects_an_occupied_port_before_creating_data(bundle, tmp_path):
+    root, _ = bundle
+    with socket.socket() as foreign:
+        if os.name != "nt":
+            foreign.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # Closed connections may linger.
+        foreign.bind(("127.0.0.1", 8000))
+        foreign.listen(1)
+        with pytest.raises(launcher.LaunchError, match="Port 8000"):
+            launcher.host_gen2(root, tmp_path / "untouched", threading.Event(), open_browser=False)
+        assert not (tmp_path / "untouched").exists()
+
+
 def test_gen2_host_serves_the_fax_season_and_page_on_one_port(bundle, tmp_path):
     """The real managed Admin in its own process: the runtime format is chosen once per process."""
     root, _ = bundle
@@ -390,13 +402,3 @@ def test_gen2_host_serves_the_fax_season_and_page_on_one_port(bundle, tmp_path):
     with pytest.raises(launcher.LaunchError, match="copy the whole folder"):
         launcher.offline_backup(root, data, tmp_path / "gen2.zip")
     assert not (tmp_path / "gen2.zip").exists()
-
-
-def test_gen2_host_rejects_an_occupied_port_before_creating_data(bundle, tmp_path):
-    root, _ = bundle
-    with socket.socket() as foreign:
-        foreign.bind(("127.0.0.1", 8000))
-        foreign.listen(1)
-        with pytest.raises(launcher.LaunchError, match="Port 8000"):
-            launcher.host_gen2(root, tmp_path / "untouched", threading.Event(), open_browser=False)
-        assert not (tmp_path / "untouched").exists()

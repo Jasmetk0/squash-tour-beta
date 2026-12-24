@@ -28,7 +28,13 @@ class EffectiveCountryRating:
 
 
 
+# Every accepted rating. A country package holds about 110,000 of them.
+_RATINGS = frozenset(tenths / 10 for tenths in range(10, 101))
+
+
 def validate_rating_v2(value: object) -> float:
+    if type(value) in (float, int) and value in _RATINGS:
+        return float(value)
     if isinstance(value, bool) or not isinstance(value, (float, int)):
         raise ValueError("rating must be a finite number from 1 to 10")
     decimal = Decimal(str(value))
@@ -63,10 +69,11 @@ class RatingEvidence(BaseModel):
 
     @model_validator(mode="after")
     def meaningful_evidence(self) -> "RatingEvidence":
-        if not self.rationale.strip() or any(not item.strip() for item in self.source_ids):
+        if not self.rationale.strip() or not all(map(str.strip, self.source_ids)):
             raise ValueError("evidence and source identifiers must not be blank")
-        if any(not item.strip() or "#" not in item for item in self.observation_ids):
-            raise ValueError("observation_ids must use '<dataset_id>#<local-id>'")
+        for item in self.observation_ids:
+            if "#" not in item:  # which also refuses a blank one
+                raise ValueError("observation_ids must use '<dataset_id>#<local-id>'")
         if len(set(self.source_ids)) != len(self.source_ids):
             raise ValueError("duplicate source identifier")
         if len(set(self.observation_ids)) != len(self.observation_ids):
@@ -106,13 +113,15 @@ class CountryRatingHistory(BaseModel):
     def validate_years(self) -> "CountryRatingHistory":
         if self.reference_year not in self.years:
             raise ValueError("reference_year must be authored")
-        if any(year < 1955 or year > min(2026, self.data_cutoff.year) for year in self.years):
+        latest = min(2026, self.data_cutoff.year)
+        if any(year < 1955 or year > latest for year in self.years):
             raise ValueError("historical years must lie in 1955–2026 and not exceed the data cutoff")
         for year, entry in self.years.items():
             for evidence in entry.ratings.values():
                 anchors = evidence.anchor_years
-                if any(y < 1955 or y > min(2026, self.data_cutoff.year) for y in anchors):
-                    raise ValueError("anchor year outside supported historical coverage")
+                for anchor in anchors:
+                    if anchor < 1955 or anchor > latest:
+                        raise ValueError("anchor year outside supported historical coverage")
                 if evidence.method == "sourced_estimate" and anchors != [year]:
                     raise ValueError("sourced estimates must identify their own anchor year")
                 if evidence.method == "interpolated" and not (len(anchors) == 2 and anchors[0] < year < anchors[1]):

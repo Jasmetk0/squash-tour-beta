@@ -31,12 +31,7 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Collect both independent full-volume acceptance checks
-        run: |
-          python -m pytest -o addopts= --collect-only -q \
-            tests/api/test_gen2_ordinary_template_volume.py::test_full_volume_native_calendar_completes_the_first_w52_season \
-            tests/api/test_gen2_ordinary_template_volume.py::test_full_volume_native_calendar_replays_the_first_w52_season
-      - name: Check that Finals expiry requires a new exact review version
+      - name: Verify the two ranking references across the native W52 transition
         run: |
           python -m pytest -o addopts= -v -s --tb=short --disable-warnings \
-            tests/api/test_gen2_ordinary_template_finals_review.py -k validity_weeks
+            'tests/api/test_gen2_ordinary_template_seasons.py::test_w52_compares_a_separate_qualification_ranking_after_a_real_publication[season-rollover]'

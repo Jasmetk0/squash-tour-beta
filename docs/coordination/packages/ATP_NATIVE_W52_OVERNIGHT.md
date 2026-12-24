@@ -1092,3 +1092,27 @@ phase. The exact bottleneck inside that phase remains unprofiled.
 For the next full run, select both test nodes in a single pytest
 invocation with the case-specific time budget. Do not split the
 on-disk career across jobs or publish it as an artifact.
+
+## 05:06 CET · full-season checks discovered and expiry approval pinned
+
+[6cf1809b](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51505932431/job/159175516265)
+collected both independent 60-edition acceptance tests in 1.59 s.
+It did not execute either large case. The exact Finals validity
+review check passed in 1.12 s. Changing only validity from the
+original rule to two weeks needs a new review version, changes
+the award fingerprint and preserves the other component digests.
+Together with the actual W14 expiration and Restore proof, this
+covers both the review metadata and the sporting behavior of
+this authored Finals value.
+
+The follow-on test carries the same read-only Q comparison
+over the real W52 transition. Its feeder completes in S1W52
+and its first points become eligible in S2W1. The target's
+signed Main and Q reference still points to S1W52; the
+later proposal compares that exact archive record with the
+genuine S2W1 publication. All target play stays in S2W4.
+The synthetic careers must complete two editions, preserve
+the comparison after Restore and reject the later Draw on
+a branch restored before that Draw. This checks publication
+chronology and independent Stored evidence, with the
+single-reference native Entry rule still enforced.

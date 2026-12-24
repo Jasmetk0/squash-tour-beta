@@ -122,7 +122,9 @@ def _qualification_ranking_review(runtime, selection, expected):
                     runtime, selection, binding, proposed=proposed.model_copy(update=changes),
                     ranking_policy_sha256=digest,
                 )
-    print(f"W52 separate Q publication saved_main=W{main.week.week} proposed_Q=W{qualification.week.week} "
+    main_label = f"S{main.week.season_index+1}W{main.week.week}"
+    qualification_label = f"S{qualification.week.season_index+1}W{qualification.week.week}"
+    print(f"W52 separate Q publication saved_main={main_label} proposed_Q={qualification_label} "
           f"changed_Q_field_ranks={proof.ranked_position_changes_in_saved_qualification}", flush=True)
 
 

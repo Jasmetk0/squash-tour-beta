@@ -228,21 +228,28 @@ def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path, explic
 
 
 @pytest.mark.smoke
-def test_w52_compares_a_separate_qualification_ranking_after_a_real_publication(tmp_path):
-    feeder = _entry_for_week(CLOCK, 1, 0, 9)
-    target = _entry_for_week(CLOCK, 2, 0, 13)
+@pytest.mark.parametrize(("feeder_week", "target_season", "target_week"), [
+    (9, 0, 13), (52, 1, 4),
+], ids=["same-season", "season-rollover"])
+def test_w52_compares_a_separate_qualification_ranking_after_a_real_publication(
+    tmp_path, feeder_week, target_season, target_week,
+):
+    feeder = _entry_for_week(CLOCK, 1, 0, feeder_week)
+    target = _entry_for_week(CLOCK, 2, target_season, target_week)
+    play_week = CLOCK.ordinal(target_season, target_week) + 1
+    main_ordinal = CLOCK.ordinal(0, feeder_week)
     request = _request(feeder, target)
     proposed = target.components.timing_template.model_copy(update={
         "revision": 2, "ranking_reference_rule": "separate-reference-proposal.v1",
         "main_ranking_publication_before_play_weeks": 4,
         "qualification_ranking_publication_before_play_weeks": 3,
     })
-    revised = _entry_for_week(CLOCK, 2, 0, 13, timing_template=proposed)
+    revised = _entry_for_week(CLOCK, 2, target_season, target_week, timing_template=proposed)
     with pytest.raises(ValueError, match="SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY"):
         compile_native_template_package(_request(feeder, revised))
 
     career = _create(tmp_path, request)
-    drawn = _play_segment(career, request, 1, 13, career.root)
+    drawn = _play_segment(career, request, 1, play_week, career.root)
     assert len(drawn["matches"]) == 11
     with career.serve() as tour:
         view = tour.view()
@@ -251,10 +258,10 @@ def test_w52_compares_a_separate_qualification_ranking_after_a_real_publication(
         row, = [e for e in view["state"]["editions"] if e["edition"]["edition_id"] == eid]
         binding = row["canonical_binding"]
 
-    final = _play_segment(career, request, 13, 14, drawn["saved_head_revision_id"])
+    final = _play_segment(career, request, play_week, play_week + 1, drawn["saved_head_revision_id"])
     assert len(final["matches"]) == 11 and not set(drawn["matches"]) & set(final["matches"])
     ranking_review = {
-        "proposed": proposed.model_dump_json(), "main_ordinal": 8, "qualification_ordinal": 9,
+        "proposed": proposed.model_dump_json(), "main_ordinal": main_ordinal, "qualification_ordinal": main_ordinal + 1,
         "binding": binding,
     }
     request_evidence = {"selection": request.model_dump_json(), "bindings": [], "matches": {}}

@@ -67,6 +67,27 @@ def _check_planner(planner):
           "matching=2 stale_after_edit=2 missing_binding_rejected=1")
 
 
+def _check_seeded_openings(planner):
+    from tests.api.test_gen2_ordinary_template_review import _opening_review
+    from tests.api.test_gen2_ordinary_template_wild_cards import OPEN28, OPEN32
+
+    for shape in (OPEN28, OPEN32):
+        for slots in (0, 2):
+            data = _metadata(*_opening_review(shape, slots))
+            plan = _invoke(planner, "plan", data)
+            assert plan["status"] == "REVIEW_METADATA_ONLY" and not plan["unresolved"]
+            packet, = plan["template_packets"]
+            assert packet["payload"]["template"]["version"] == "v1"
+            assert [r["id"] for r in packet["payload"]["editions"]] == [e["id"] for e in data["expected_editions"]]
+            refs = _references(plan)
+            assert len(refs) == 1
+            changed = _metadata(*_opening_review(shape, slots, revised=True))
+            mismatch = _invoke(planner, "compare", changed, refs, status=1)
+            assert mismatch["stale_or_unknown"] == refs
+            assert not mismatch["matching"] and len(mismatch["missing"]) == 1
+    print("W52 seeded opening scopes=4 synthetic_bindings=8 changed_bulletins_rejected=4")
+
+
 def main():
     source = subprocess.check_output(["git", "show", PLANNER])
     actual = subprocess.check_output(["git", "hash-object", "--stdin"], input=source).decode().strip()
@@ -76,6 +97,7 @@ def main():
         planner = Path(directory) / "review.mjs"
         planner.write_bytes(source)
         _check_planner(planner)
+        _check_seeded_openings(planner)
 
 
 if __name__ == "__main__":

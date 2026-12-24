@@ -313,3 +313,60 @@ def test_annual_coverage_leaves_directional_transfer_validation_to_the_portfolio
     assert row["compiled_individually"] == 2 and row["compiler_blocked"] == 0
     with pytest.raises(ValueError, match="Reviewed transfer does not match the owned venues and full schedule interval"):
         compiler.compile_native_template_package(request)
+
+
+def _opening_review(shape, q_slots, *, revised=False):
+    """Two independent synthetic starts grouped by a single version for the planner."""
+    from tests.api.test_gen2_ordinary_template_l5_bulletin import _with_notice
+    from tests.api.test_gen2_ordinary_template_package import binding
+    from tests.api.test_gen2_ordinary_template_ranking_periods import LIVE, period, timeline
+    from tests.api.test_gen2_ordinary_template_seed_execution import _seeded
+
+    label = f"synthetic-m{shape[0]}-q16-wc{q_slots}"
+    scope = ReviewScope(
+        id=label, first_year=2030, last_year=2030,
+        expected_editions=tuple(ReviewEdition(id=f"{label}-{suffix}", year=2030) for suffix in ("a", "b")),
+    )
+    request = _seeded(shape, bool(q_slots), q_slots=q_slots)
+    base, = request.editions
+    rows, reviews = [], []
+    for play, target in enumerate(scope.expected_editions, 6):
+        source = _source(CLOCK, shape, event=target.id, week=play)
+        item = base.model_copy(update={"source": source, "binding": binding(base.components, source.witness)})
+        item = _with_notice(item, record_id=f"notice-{play}")
+        if revised and play == 7:
+            notice = item.opening_notice.model_copy(update={"source_fingerprint": "8"*64})
+            item = item.model_copy(update={"opening_notice": notice})
+        rows.append(item)
+        reviews.append(EditionReview(
+            edition_id=target.id, template_id=label, template_version="v1",
+            evidence=EVIDENCE, ranking=LIVE, exceptions=(),
+        ))
+    request = request.model_copy(update={
+        "editions": tuple(rows),
+        "entry_ranking": timeline(period(CLOCK, 1, 1, LIVE), period(CLOCK, 2, 2, LIVE, "b")),
+    })
+    return request, scope, tuple(reviews)
+
+
+@pytest.mark.parametrize("main", [28, 32])
+@pytest.mark.parametrize("q_slots", [0, 2])
+def test_review_seeded_bulletin_changes_only_its_edition(main, q_slots):
+    from tests.api.test_gen2_ordinary_template_wild_cards import OPEN32
+
+    shape = OPEN28 if main == 28 else OPEN32
+    request, scope, reviews = _opening_review(shape, q_slots)
+    before = _metadata(request, scope, reviews)
+    revised = _metadata(*_opening_review(shape, q_slots, revised=True))
+    assert len(before["templates"]) == 1 and before["templates"] == revised["templates"]
+    assert before["bindings"][0] == revised["bindings"][0]
+    assert before["bindings"][1]["binding_sha256"] != revised["bindings"][1]["binding_sha256"]
+    assert "Synthetic announcement fixture" not in json.dumps(before)
+    assert [request.publication_for(row).week for row in request.editions] == [2, 3]
+    row, = native_ordinary_review_coverage(scope, request, include_opening=True)
+    assert row["compiled_individually"] == 2 and row["compiler_blocked"] == 0
+    assert row["opening_requirement_counts"] == {}
+    missing = tuple(item.model_copy(update={"opening_notice": None}) for item in request.editions)
+    blocked = request.model_copy(update={"editions": missing})
+    row, = native_ordinary_review_coverage(scope, blocked, include_opening=True)
+    assert row["compiled_individually"] == 0 and row["opening_requirement_counts"] == {"historical_notice": 2}

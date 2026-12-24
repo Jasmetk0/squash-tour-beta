@@ -125,6 +125,7 @@ def native_ordinary_review_coverage(
 
     selected, resolved = Counter(), Counter()
     blockers = {year: Counter() for year in by_year}
+    prestart = {year: Counter() for year in by_year}
     if request is not None:
         for item in request.editions:
             if expected.get(item.source.edition_id) != _main_year(item):
@@ -135,6 +136,7 @@ def native_ordinary_review_coverage(
             if result.resolved_kind is not None:
                 resolved[year] += 1
             blockers[year].update(result.blockers)
+            prestart[year].update(result.prestart_positions)
 
     return tuple({
         "year": year,
@@ -143,6 +145,7 @@ def native_ordinary_review_coverage(
         "compiled_individually": resolved[year],
         "compiler_blocked": selected[year] - resolved[year],
         "blocker_counts": dict(sorted(blockers[year].items())),
+        "prestart_position_counts": dict(sorted(prestart[year].items())),
     } for year in sorted(by_year))
 
 

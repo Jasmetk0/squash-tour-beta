@@ -436,3 +436,31 @@ def test_template_w52_real_entry_draw_play_publish_and_recovery(tmp_path):
     rallies = _published_results(published, main_rounds)
     _check_lineages(career, draw, published, request)
     print(f"W52 matches=11 players=12 rallies={rallies} replay=2 restore=2 fork=1 saved_log_checks=22")
+
+
+@pytest.mark.parametrize(("season", "week", "expected"), [
+    (0, 7, {"announcement"}),
+    (0, 5, {"announcement", "first_operation", "main_open", "default_ranking_completed_week"}),
+    (0, 4, {
+        "announcement", "first_operation", "main_open", "main_close", "default_ranking_completed_week",
+        "main_ranking_publication", "qualification_ranking_publication",
+    }),
+    (0, 1, {
+        "announcement", "first_operation", "main_open", "main_close", "qualification_open",
+        "qualification_close", "final_commitment", "draw", "default_ranking_completed_week",
+        "main_ranking_publication", "qualification_ranking_publication",
+    }),
+    (0, 9, set()),
+    (1, 4, set()),
+])
+def test_preflight_names_prestart_positions_without_substituting_a_publication(season, week, expected):
+    request = _request(_selection(_source(CLOCK, SMALL, season=season, week=week)))
+    report, = inspect_native_ordinary_editions(request)
+    assert report.prestart_positions == tuple(sorted(expected))
+    if expected:
+        assert report.blockers == ("timing:PRESTART_BINDING_REQUIRED",)
+        with pytest.raises(ValueError, match="PRESTART_BINDING_REQUIRED"):
+            compile_native_template_package(request)
+    else:
+        assert not report.blockers
+        assert report.resolved_kind is not None

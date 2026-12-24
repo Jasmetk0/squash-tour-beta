@@ -89,9 +89,12 @@ class NativeTemplatePackage(FrozenInput):
 class NativeTemplateUnsupported(ValueError):
     """Known capability or review gap in an otherwise authored selection."""
 
-    def __init__(self, message: str, *, blockers: tuple[str, ...] = ()):
+    def __init__(
+        self, message: str, *, blockers: tuple[str, ...] = (), prestart_positions: tuple[str, ...] = (),
+    ):
         super().__init__(message)
         self.blockers = blockers or (message,)
+        self.prestart_positions = prestart_positions
 
 
 class NativeEditionCompatibility(FrozenInput):
@@ -102,6 +105,7 @@ class NativeEditionCompatibility(FrozenInput):
     resolved_kind: str | None = None
     resolved_fingerprint: str | None = None
     blockers: tuple[str, ...] = ()
+    prestart_positions: tuple[str, ...] = ()
 
 
 def _position(clock: RunCalendar, ordinal: int) -> RunWeekPosition:
@@ -128,8 +132,11 @@ def _check_nominations(
     covered = {"format:Q_WILD_CARD_AUTHORITY_REQUIRED"} if qualification else set()
     remaining = [code for code in projection.component_blockers if code not in covered]
     if remaining:
+        ordinals = projection.timing_projection.nominal_ordinals.model_dump()
         raise NativeTemplateUnsupported(
-            "NATIVE_COMPONENT_BLOCKED " + ", ".join(remaining), blockers=tuple(remaining),
+            "NATIVE_COMPONENT_BLOCKED " + ", ".join(remaining),
+            blockers=tuple(remaining),
+            prestart_positions=tuple(sorted(name for name, ordinal in ordinals.items() if ordinal < 0)),
         )
 
 
@@ -248,7 +255,9 @@ def inspect_native_ordinary_editions(request: NativeTemplatePackage) -> tuple[Na
         try:
             resolved = _compile_edition(item, checked)
         except NativeTemplateUnsupported as error:
-            result.append(NativeEditionCompatibility(**selection, blockers=error.blockers))
+            result.append(NativeEditionCompatibility(
+                **selection, blockers=error.blockers, prestart_positions=error.prestart_positions,
+            ))
         else:
             result.append(NativeEditionCompatibility(
                 **selection, resolved_kind=resolved.schema_version, resolved_fingerprint=resolved.fingerprint,

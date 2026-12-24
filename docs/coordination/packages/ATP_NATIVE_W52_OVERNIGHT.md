@@ -1347,3 +1347,37 @@ The corrected test compares every match row, all sporting award fields and ranki
 ## Large-field first-season acceptance · 24 December
 
 The next isolated job drives the same 592-player, ten-edition W52 package only through S2W1. Two separate tests share the same 965-match synthetic career. The first cold-inspects play, points, the Official ranking and the prior-season Entry evidence. The second audits the exact same Saved head from its original root without an anchor. The two-season fixture remains selectable separately and creates its own Run. No career outputs are uploaded. The isolated job budget is 43 minutes with the existing 1,200-second audit subprocess bound.
+
+
+[The isolated first-season suite at `08e5f36d`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51527358144/job/159245196127) passed both cases in 1,304.33 s. One synthetic parentless Run with 592 players played and confirmed four M128/Q128 editions and one padded ordinary edition. All 965 match IDs, positive rallies, stage awards and the exact Official ranking were verified from a cold S2W1 read. That check took 74.757 s including startup and validation. The separate anchor-free Replay reached the same Saved head in 590.560 s. This closes the isolated first-year result alongside the existing short rollover and archive recovery tests. The larger second year remains to be verified in the larger campaign.
+
+## Integration extraction checkpoint · 24 December
+
+The first-season verification source at `08e5f36d` is 58 commits
+ahead of the pinned #2399 candidate. Its [path-level delta](https://github.com/Jasmetk0/squash-tour-beta/compare/9abf0938d191407b29f6f61490daf74b55157316...08e5f36ddf35be64a129c4f8fb67acf0ed50e8b6)
+has 42 paths. It is not a suitable whole-branch change on `buuk`.
+The [foundation bridge](https://github.com/Jasmetk0/squash-tour-beta/commit/91fad190f5ccebdb7de049bbd965a81a9ec47638)
+introduces the 13 #2401 paths in one commit over that exact candidate.
+At the first-season source, 11 still match #2401 byte-for-byte.
+The exceptions are the already reconciled Draw authority
+(`83fddbcad0141c630915e080967e04ba7811aeff` as a Git blob) and the
+ordinary Edition domain regression test. The additional modified
+paths against #2399 are existing test-only HTTP and native helpers;
+the remaining paths are new.
+
+For the approved integration base, first compare the four domain
+template modules and the Draw authority by content. Carry only the
+missing foundation and preserve the base's Q WC decisions. Then
+transfer the compiler, Saved publication and read-only review helpers
+with their test dependencies. Scope the two-season campaign and
+private subprocess helpers to test tooling. The branch-only Actions
+job exists to select isolated diagnostics. Validate the selected
+change on the accepted base with the regular Fast CI and focused
+native Entry, MatchEngine, saved replay and recovery cases. Use the
+recorded exact job results to decide which large diagnostics to repeat.
+
+The pinned #2401 commit has successful [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51428047199)
+and [FAX qualification geometry CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51428047082).
+These checks predate the added native compiler and do not give
+CodeScene coverage for this isolated branch. The current CodeScene
+verdict was not available via the GitHub status connector.

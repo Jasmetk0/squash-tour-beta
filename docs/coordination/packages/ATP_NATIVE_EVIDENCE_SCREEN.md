@@ -559,3 +559,51 @@ Restore and root Replay on both old and new orders.
 
 
 The [focused annual compiler coverage](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51523529298/job/159232713506) now tests an independent 27-year synthetic roster, missing bindings, exact Main year and foreign edition rejection, known compiler blockers, and the difference between individual compilation and joint transfer validation. Its counts contain no source Edition identifiers or values. One blocked edition can surface multiple reasons, so reason totals need not equal the blocked count. The same run verified native archive placement on the two existing Portfolio orders. No historical inputs were assigned by these tests.
+
+## Opening-season Entry compatibility screen
+
+The [pinned source calendar](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/config/reference_packages/atp_tour_1990_2026/calendar.json)
+contains 1,636 dated ATP occurrences in 2000–26. It labels all their
+Run projections source-only. To size the opening-season problem, use
+the stored Main start ISO week as a latest possible first-play proxy.
+The [exercised synthetic template](https://github.com/Jasmetk0/squash-tour-beta/blob/08e5f36ddf35be64a129c4f8fb67acf0ed50e8b6/tests/api/test_gen2_ordinary_template_package.py)
+announces seven weeks before first play, opens Main Entry five weeks
+before, and uses the Main close publication four weeks before first play.
+Use a Jan-W1 W52 opening and an independent fresh Run for each row's
+edition year. Count only starts whose ISO year matches that year and
+whose ISO week is 1–52. All ten excluded starts are labelled in the
+prior ISO year. Twenty-two starts have a prior civil year on the date,
+so a civil-year change alone is insufficient to identify this group.
+A qualification phase before the Main proxy may move an edition into
+an earlier band. These counts do not assign historical deadlines or
+nominal dates to an engine package.
+
+| Opening scope | Announcement before W1 | Main Entry before W1 | Ranking publication before W1 | Separate date mapping |
+| --- | ---: | ---: | ---: | ---: |
+| 2000 | 10 | 5 | 5 | 0 |
+| 2024 | 10 | 4 | 3 | 1 |
+| 2025 | 9 | 4 | 3 | 1 |
+| 2026 | 8 | 4 | 4 | 0 |
+| All 27 independent opening years | 277 | 148 | 117 | 10 |
+
+The columns are cumulative. The 277 observations separate into 129
+announcement-only cases, 31 with earlier Main Entry and in-Run
+publication, and 117 with the publication also before the Run.
+Recomputing the ISO labels from the civil start dates matched all
+1,636 stored labels. The 27-opening total is a compatibility
+measurement for choosing a start year. In one continuous 2000–26
+career, only the opening of 2000 lacks an earlier in-Run season.
+The later rollover proof covers earlier in-Run Entry. Grand Slam
+first-play and separately timed Entry evidence are outside this count.
+
+Start native opening design with three synthetic cases representing the
+three bands. For the first case, supply the reviewed historical notice
+and resolve live Entry against the actual in-Run publication. For the
+second, require signed early decisions and an authentic W1 publication.
+Under these offsets this band consists exactly of proxy W5 and Main
+closes in W1. The preceding completed-data position is before the Run.
+The ordinary resolver does not supply a W1 fallback for that case.
+For the third, bind a reviewed historical publication and signed decisions through Draw, Save, restart and Replay.
+Reuse the existing reviewed evidence owners. Confirm with the
+coordinator how each case reaches direct Category creation and preserve
+the current refusal wherever a necessary witness is missing.

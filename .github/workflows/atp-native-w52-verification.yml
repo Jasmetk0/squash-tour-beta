@@ -15,7 +15,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 43
+    timeout-minutes: 12
     env:
       PYTHONPATH: src:.
     steps:
@@ -31,8 +31,8 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Verify cold W52 results and original-root Replay after 965 matches
+      - name: Verify native package preflight and annual review
         run: |
           python -m pytest -o addopts= -v -s --tb=short --disable-warnings \
-            tests/api/test_gen2_ordinary_template_large_campaign.py::test_native_w52_four_large_fields_confirm_on_first_season_restart \
-            tests/api/test_gen2_ordinary_template_large_campaign.py::test_native_w52_four_large_fields_replay_the_same_first_season
+            tests/api/test_gen2_ordinary_template_package.py \
+            tests/api/test_gen2_ordinary_template_review.py

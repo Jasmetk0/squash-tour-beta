@@ -239,9 +239,14 @@ def test_annual_coverage_distinguishes_compiled_blocked_and_unassigned():
     report = native_ordinary_review_coverage(scope, _request(first, prestart, next_season))
     assert report == (
         {"year": 2030, "expected": 2, "unassigned": 0, "compiled_individually": 1,
-         "compiler_blocked": 1, "blocker_counts": {"timing:PRESTART_BINDING_REQUIRED": 1}},
+         "compiler_blocked": 1, "blocker_counts": {"timing:PRESTART_BINDING_REQUIRED": 1},
+         "prestart_position_counts": {
+             "announcement": 1, "default_ranking_completed_week": 1, "first_operation": 1,
+             "main_close": 1, "main_open": 1, "main_ranking_publication": 1,
+             "qualification_ranking_publication": 1,
+         }},
         {"year": 2031, "expected": 2, "unassigned": 1, "compiled_individually": 1,
-         "compiler_blocked": 0, "blocker_counts": {}},
+         "compiler_blocked": 0, "blocker_counts": {}, "prestart_position_counts": {}},
     )
     assert all(item.id not in json.dumps(report) for item in scope.expected_editions)
     assert tuple(row["unassigned"] for row in native_ordinary_review_coverage(scope)) == (2, 2)

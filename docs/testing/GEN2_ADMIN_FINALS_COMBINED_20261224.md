@@ -41,6 +41,30 @@ Revize nenašla způsob, jak by spojení mohlo ztratit nebo změnit sportovní v
 - `tests/api/test_gen2_entry_lists.py` z #2402 nebyl v žádném workflow. Všechny tři soubory teď spouští `gen2-internal.yml`.
 - `tests/api/test_gen2_native_qmain_padded_pair.py`: jeden test běží záměrně bez kompilovaného zapisovače, který režim `TERMINAL_DIGEST_REUSE=verify` vyžaduje. Test si tento přepínač vypne. Kontrola v enginu se nemění.
 
+- `gen2-managed-admin-browser.yml` je nový. Testy spravovaného Adminu ve skutečném Chromiu se bez zvláštní proměnné samy přeskočí a žádné workflow je dosud nespouštělo. Lokálně jich na této větvi prošlo všech 24 bez přeskočení, včetně celé sezony přes příkazovou řádku. Workflow přeskočený test nepovažuje za úspěch.
+
+## FAX: 1 040 hráčů, S0 a celá S1
+
+Dvě kariéry s přihláškami v2 a kombinací C, jedna navíc s `FINALS_AHEAD`. Hrály současně na jednom stroji se 4 jádry, každá jednou, celkové časy jsou proto jen orientační. Uložená identita (`9f629c81`), sportovní otisk (`fb5654c7`) a hlava kariéry po 634 příkazech jsou shodné.
+
+| | bez | s `FINALS_AHEAD` |
+|---|---:|---:|
+| Příkaz sestavení Finals | 53,1 s | 10,6 s |
+| Celý běh | 1 316 s | 1 267 s |
+| Špička stromu procesů | 2 869 MiB | 3 400 MiB |
+
+Čtení téhož konce S1 v Adminu přes HTTP, zase obě varianty současně:
+
+| | dosavadní čtení | `HISTORY_ON_DEMAND` |
+|---|---:|---:|
+| První přehled po otevření | 130,2 s, 23,2 MB | 1,1 s, 17,4 MB |
+| Další přehled | 0,8 s | 0,8 s |
+| Jeden starší turnaj | v přehledu | medián 10,1 s, nejvýše 24,9 s |
+| Špička stromu procesů | 4 974 MiB | 2 246 MiB |
+| První stránka přihlášek (75 turnajů) | 5,3 s | 6,2 s |
+
+Všech 76 turnajů otevřených jeden po druhém dalo přesně stejný obsah jako celý přehled (`cb75b6b0`). Přečíst takto celou historii trvá déle, 783 s. Přínos má jen to, že se čte pouze otevřený turnaj.
+
 ## Meze
 
 - **I s vypnutými přepínači se odpověď Admina liší od #2399.** #2402 přesouvá přihlášky na turnaje minulých týdnů z přehledu na stránky a přehled je už při každém čtení znovu nekontroluje. Odpovídá to záměru #2402. Uložená data ani sportovní výsledky se nemění.
@@ -48,4 +72,4 @@ Revize nenašla způsob, jak by spojení mohlo ztratit nebo změnit sportovní v
 - `HISTORY_ON_DEMAND` nejde kombinovat s `READ_V2`, engine to odmítne.
 - Poškození starší sezony se projeví při jejím otevření, ne v přehledu. Celou historii dál kontroluje Replay.
 - Čtení celé starší sezony jedním dotazem trvá u FAX minuty a server mezitím neobsluhuje jiné požadavky. Web ji proto otevírá po turnajích.
-- Úplná FAX kariéra s touto kombinací ani skutečná aplikace na Windows zatím neběžely.
+- Restore, Fork a úplný Replay jsou s touto kombinací ověřené na malé kariéře. Na FAX proběhl jen Restore a otevření po něm. Delší kariéry než dvě sezony ani skutečná aplikace na Windows s ní neběžely.

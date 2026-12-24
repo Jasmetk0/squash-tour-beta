@@ -670,3 +670,24 @@ must retain all 54 selections, protect the future editions from early
 Entry and Draw, and complete Save, cold restart and Replay for the
 first tournament. This is native schedule capacity evidence, with
 no assertion of 27 played years or a historical ATP package.
+
+## 03:14 CET · native 27-season horizon opens and plays
+
+[18163160](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51489352569/job/159121043471)
+passed all 158 domain tests in 1.06 s and the first native horizon
+acceptance in 29.94 s. The exact parentless package opened on W52
+with 27 generated seasons and 54 scheduled editions. Only the first
+edition became eligible for Entry and Draw in its actual window.
+The first tournament played 11 matches and 504 rallies. Points,
+published ranking, cold match inspection, and anchor-free Replay
+passed and the exact Saved package still contained all 54 selections.
+A late edition retained its authored second award revision and was
+unplayed. This is schedule and package capacity with one actually
+played edition.
+
+A second narrowly scoped test increases that evidence to four played
+editions and two complete native seasons under the same 27-season
+manifest. It compares all actually counted results, confirms that
+only the first four editions opened Entry, and checks that every
+later edition remains frozen without a Draw at S3W1. The test stops
+at S3W1 and audits the exact Saved lineage from root.

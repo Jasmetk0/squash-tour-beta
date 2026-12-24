@@ -2,6 +2,7 @@
 import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from tests.api.test_gen2_ordinary_template_best_n import _assert_best_fifteen, _play_segment, _replay_from_root
 from tests.api.test_gen2_ordinary_template_package import (
     EVENT, SMALL, _create, _draw, _entry, _inspect, _play, _published_results,
     _request, _selection, _source,
@@ -65,3 +66,36 @@ def test_native_w52_27_season_roster_can_create_restart_and_play_without_early_e
     _inspect(career, career.source, request, past, active["canonical_binding"], edition_ids=(EVENT,))
     print(f"W52 synthetic horizon=27 scheduled_editions=54 played_editions=1 "
           f"matches=11 rallies={rallies} saved_selection=54 replay=1")
+
+
+def test_native_w52_27_season_roster_retains_future_editions_after_two_full_seasons(tmp_path):
+    request = _roster()
+    career = _create(tmp_path, request)
+    assert career.opening["calendar"] == HORIZON.to_metadata()
+    scheduled = {
+        item.source.schedule.main[-1].week.ordinal + 1: item for item in request.editions
+    }
+    assert len(scheduled) == 54
+
+    first = _play_segment(career, request, 1, 53, career.root)
+    second = _play_segment(career, request, 53, 105, first["saved_head_revision_id"])
+    matches = set(first["matches"]) | set(second["matches"])
+    assert len(first["matches"]) == len(second["matches"]) == 22
+    assert len(matches) == 44
+    completed = {item.source.edition_id for serial, item in scheduled.items() if serial <= 104}
+    with career.serve() as tour:
+        view = tour.view()
+        assert view["saved_head_revision_id"] == second["saved_head_revision_id"]
+        assert view["tour_fingerprint"] == second["tour_fingerprint"]
+        assert not view.get("pending_auto_entry")
+        assert {e["edition_id"] for e in view["entry_portfolio"]["edition_lists"]} == completed
+        cut, counted = _assert_best_fifteen(view, scheduled, matches, clock=HORIZON, target=104)
+        assert not cut
+        assert counted == {item.source.edition_id for serial, item in scheduled.items() if 52 < serial <= 104}
+        future = [row for row in view["state"]["editions"] if row["edition"]["edition_id"] not in completed]
+        assert len(future) == 50 and all(row.get("canonical_binding") is None for row in future)
+        last, = [row["edition"] for row in future if row["edition"]["edition_id"] == "synthetic-template-year-27-2"]
+        assert last["week"]["season_index"] == 26 and last["point_table"]["champion"] == 111
+    _replay_from_root(career, second)
+    print("W52 synthetic horizon=27 scheduled_editions=54 seasons_completed=2 opened=S3W1 "
+          "played_editions=4 matches=44 unopened_editions=50 replay=1")

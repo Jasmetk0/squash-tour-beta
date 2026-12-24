@@ -1,6 +1,10 @@
 """One completed ordinary edition under two existing native archive orders."""
 import pytest
 
+from beta_engine.experiment_gen2.native_creation import _read_edition_document
+from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
+from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
+
 from tests.api.test_gen2_ordinary_template_best_n import _assert_best_fifteen, _play_segment, _replay_from_root
 from tests.api.test_gen2_ordinary_template_finals import MIXED, _spec
 from tests.api.test_gen2_ordinary_template_package import (
@@ -63,8 +67,32 @@ def _restore_and_repeat_archived_edition(career, request, before, played, origin
         assert source["state"]["rankings"][-1] == original["state"]["rankings"][-1]
 
 
+ORDERED = "synthetic_ordinary_chronological_package.v1"
+
+
+def test_reject_partial_or_mixed_archive_order():
+    early = _selection(_source(CLOCK, SMALL, event=EARLY, week=9))
+    late = _selection(_source(CLOCK, SMALL, event=LATE, week=15))
+    request = _request(late, early)
+
+    def decode(selected):
+        doc = compile_native_template_package(selected)
+        return _read_edition_document(doc.entities, CLOCK, doc.explicit_scope)
+
+    original = decode(request)
+    ordered = decode(request.model_copy(update={"schema_version": ORDERED}))
+    assert original.fingerprint != ordered.fingerprint
+    assert [s.edition_id for s in original.schedule_sources()] == [LATE, EARLY]
+    assert [s.edition_id for s in ordered.schedule_sources()] == [EARLY, LATE]
+    with pytest.raises(ValueError, match="cannot mix ordinary archive orders"):
+        EntryPortfolio(editions=(original.editions[0], ordered.editions[1]))
+    with pytest.raises(ValueError, match="cannot override"):
+        EntryPortfolio(editions=ordered.editions, finals=_spec(EARLY, 0, 20))
+
+
 @pytest.mark.smoke
-def test_existing_chronological_portfolio_closes_a_completed_ordinary_edition_earlier(tmp_path):
+@pytest.mark.parametrize("ordinary_only", [False, True], ids=["mixed", "ordinary"])
+def test_existing_chronological_portfolio_closes_a_completed_ordinary_edition_earlier(tmp_path, ordinary_only):
     early = _selection(_source(CLOCK, SMALL, event=EARLY, week=9))
     late = _selection(_source(CLOCK, SMALL, event=LATE, week=15))
     legacy = _request(late, early)
@@ -72,7 +100,10 @@ def test_existing_chronological_portfolio_closes_a_completed_ordinary_edition_ea
         "schema_version": MIXED, "finals": (_spec(EARLY, 0, 20),),
     })
 
-    for order, request, archived in (("id", legacy, False), ("chronological", chronological, True)):
+    cases = (("id", legacy, False), ("chronological", chronological, True))
+    if ordinary_only:
+        cases = (("ordinary", legacy.model_copy(update={"schema_version": ORDERED}), True),)
+    for order, request, archived in cases:
         folder = tmp_path / order
         folder.mkdir()
         career = _create(folder, request)
@@ -98,5 +129,5 @@ def test_existing_chronological_portfolio_closes_a_completed_ordinary_edition_ea
         _replay_from_root(career, played)
         if archived:
             _restore_and_repeat_archived_edition(career, request, before, played, view)
-    print("W52 archive order control matches=11 per Run archived_by_ID=0 "
-          "archived_chronologically=1 official_awards_verified=2 restore_fork=1 root_replays=3", flush=True)
+    print(f"W52 chronological closure ordinary_only={ordinary_only} matches=11 per Run "
+          f"restore_fork=1 root_replays={len(cases)+1}", flush=True)

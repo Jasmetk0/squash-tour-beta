@@ -21,13 +21,13 @@ from tests.api.test_gen2_ordinary_template_wild_cards import (
 pytestmark = pytest.mark.pr_critical
 
 
-def _seeded(shape, with_wc=False, *, count=8, revision=2):
+def _seeded(shape, with_wc=False, *, count=8, revision=2, q_slots=2):
     rule = dict(qualification_seed_policy="template-count.v2", qualification_seeds=count, revision=revision)
     main, direct, wc, *rest = shape
     if with_wc:
         return _reviewed(
             shape, main=_positions((1, direct+1, direct+2), (direct+3,)),
-            qualification=_positions((1, 15), (16,), (1,)), count=2, **rule,
+            qualification=_positions((1, *range(17-q_slots, 16)), (16,), (1,)), count=q_slots, **rule,
         )
     clean = (main, direct + wc, 0, *rest)
     return _request(_selection(_source(CLOCK, clean), clean, format_template=format_template(clean, **rule)))
@@ -88,9 +88,9 @@ def _assert_frozen(request, saved, draw):
         )
 
 
-def _resolve_draw(tour, shape, with_wc):
-    if with_wc:
-        _, nominees, _, draw, saved = _draw_with_reserves(tour, shape, template_seeds=True)
+def _resolve_draw(tour, shape, q_slots):
+    if q_slots:
+        _, nominees, _, draw, saved = _draw_with_reserves(tour, shape, template_seeds=True, q_slots=q_slots)
         return nominees, draw, saved
     due = tour.view()["pending_auto_entry"]
     assert due["stage"] == "draw"
@@ -102,14 +102,14 @@ def _resolve_draw(tour, shape, with_wc):
 
 
 @pytest.mark.parametrize("shape", [OPEN28, OPEN32], ids=["M28", "M32"])
-@pytest.mark.parametrize("with_wc", [False, True], ids=["direct", "reserves"])
-def test_full_qualification_executes_template_seed_layers(tmp_path, shape, with_wc):
-    request = _seeded(shape, with_wc)
+@pytest.mark.parametrize("q_slots", [0, 2, 3], ids=["direct", "reserves", "three_wc"])
+def test_full_qualification_executes_template_seed_layers(tmp_path, shape, q_slots):
+    request = _seeded(shape, bool(q_slots), q_slots=q_slots)
     schedule = request.editions[0].source.schedule
     career = _create(tmp_path, request, players=96)
     with career.serve() as tour:
         _entry(tour)
-        nominees, draw, drawn = _resolve_draw(tour, shape, with_wc)
+        nominees, draw, drawn = _resolve_draw(tour, shape, q_slots)
         assert len(draw["main"]["bye_slot_indexes"]) == 32 - shape[0]
         _assert_frozen(request, drawn, draw)
         tour.step("transition", "open-q")

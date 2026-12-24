@@ -234,6 +234,9 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
     schema_version: Literal["native_entry_portfolio_edition.v5"]
     geometry: GeneralConfiguredQMainGeometry
     permits_same_week: ClassVar[bool] = True
+    portfolio_order_policy: Literal["terminal_week_then_edition_id.v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
     def source_event(self):
         from beta_engine.domain.rankings.points import (
@@ -386,6 +389,13 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
             or len({edition.availability_policy for edition in self.editions}) != 1
                 or tuple(e.edition_id for e in self.editions) != tuple(sorted({e.edition_id for e in self.editions}))):
             raise ValueError("Native Entry Portfolio needs nonempty, distinct owned Editions on one Run calendar")
+        orders = {getattr(e, "portfolio_order_policy", None) for e in self.editions}
+        if len(orders) != 1:
+            raise ValueError("A Portfolio cannot mix ordinary archive orders")
+        if CHRONOLOGICAL_ORDER in orders and (
+            self.all_finals or any(isinstance(e, ReviewedFaxV03PortfolioEdition) for e in self.editions)
+        ):
+            raise ValueError("The ordinary archive option cannot override a Finals or FAX order")
         by_id = {edition.edition_id: edition for edition in self.editions}
         for target in self.editions:
             for move in target.reviewed_transfers:
@@ -426,7 +436,9 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
 
     @property
     def chronological_closure(self):
-        return bool(self.all_finals) and all(
+        if not self.all_finals:
+            return getattr(self.editions[0], "portfolio_order_policy", None) == CHRONOLOGICAL_ORDER
+        return all(
             spec.portfolio_order_policy == CHRONOLOGICAL_ORDER for spec in self.all_finals)
 
     def schedule_sources(self):

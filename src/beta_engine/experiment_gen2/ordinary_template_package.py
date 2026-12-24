@@ -30,7 +30,7 @@ from beta_engine.experiment_gen2.native_entry_portfolio import (
     ReviewedQualificationWildCardPortfolioEdition, SEEDED_KIND, TemplateSeedPortfolioEdition,
 )
 from beta_engine.experiment_gen2.native_commitment_review import ReviewedTransfer
-from beta_engine.experiment_gen2.native_finals_reservation import KIND as FINALS_KIND
+from beta_engine.experiment_gen2.native_finals_reservation import CHRONOLOGICAL_ORDER, KIND as FINALS_KIND
 from beta_engine.experiment_gen2.native_finals_reservation import NativeFinalsReservation
 from beta_engine.experiment_gen2.native_initial_wild_cards import (
     ReviewedInitialMainWildCards, ReviewedInitialQualificationWildCards,
@@ -68,7 +68,8 @@ class NativeTemplateInput(FrozenInput):
 
 
 class NativeTemplatePackage(FrozenInput):
-    schema_version: Literal["synthetic_ordinary_package.v1", "synthetic_ordinary_with_finals_package.v1"] = (
+    schema_version: Literal["synthetic_ordinary_package.v1", "synthetic_ordinary_with_finals_package.v1",
+                            "synthetic_ordinary_chronological_package.v1"] = (
         "synthetic_ordinary_package.v1"
     )
     package_id: str = Field(pattern=r"^synthetic-[a-z0-9][a-z0-9-]{0,62}$")
@@ -214,6 +215,9 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
         **item.profile.model_dump(mode="python", round_trip=True, exclude={"tuning", "perception"}),
         tuning=item.profile.tuning, perception=item.profile.perception,
         geometry=_geometry(projection), round_schedule=plan,
+        portfolio_order_policy=(
+            CHRONOLOGICAL_ORDER if request.schema_version == "synthetic_ordinary_chronological_package.v1" else None
+        ),
         qualification_slots=tuple(p.slot for p in plan.qualification),
         main_slots=tuple(p.slot for p in plan.main),
         week=plan.main[-1].week,

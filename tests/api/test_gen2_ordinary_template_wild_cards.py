@@ -94,7 +94,7 @@ def test_review_cannot_create_or_erase_places(shape, count, main, qualification,
         compile_native_template_package(request)
 
 
-def _draw_with_reserves(tour, shape, *, template_seeds=False):
+def _draw_with_reserves(tour, shape, *, template_seeds=False, q_slots=2):
     due = tour.view()["pending_auto_entry"]
     assert due["stage"] == "draw"
     result = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
@@ -106,9 +106,9 @@ def _draw_with_reserves(tour, shape, *, template_seeds=False):
     assert qualification["slots"][0]["released_because_direct_acceptance"]
     actual_main = {slot["active_player_id"] for slot in main["slots"]}
     actual_q = {slot["active_player_id"] for slot in qualification["slots"]}
-    assert len(actual_main) == 3 and len(actual_q) == 2
+    assert len(actual_main) == 3 and len(actual_q) == q_slots
     assert not actual_main & actual_q
-    assert len(qualification["direct_qualification_player_ids"]) == 14
+    assert len(qualification["direct_qualification_player_ids"]) == 16 - q_slots
     draw = result["draw"]
     assert len(draw["main"]["bye_slot_indexes"]) == shape[-2] - shape[0]
     assert len(draw["qualification_sections"]) == 4

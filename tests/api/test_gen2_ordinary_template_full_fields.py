@@ -1,11 +1,15 @@
 """Full binary Q sections with synthetic Main capacities, schedules and awards."""
 from itertools import groupby
+import json
+import os
+import subprocess
 from time import perf_counter
 
 import pytest
 
 from tests.api.test_gen2_ordinary_template_package import EVENT, _create, _entry, _inspect, _play, binding
 from tests.api.test_gen2_ordinary_template_wild_cards import OPEN32, _positions, _reviewed
+from tests.support.gen2_http import invoke
 
 pytestmark = pytest.mark.smoke
 
@@ -161,6 +165,18 @@ def test_reviewed_full_field_real_matches_and_publication(tmp_path, shape, q_wc,
     _inspect(career, career.source, request, published, binding)
     started = perf_counter()
     print("W52 capacity root replay started", flush=True)
-    assert career.audit()["head"] == published["saved_head_revision_id"]
+    if shape[3] * shape[4] == 192 and os.environ.get("SQUASH_ATP_MEASURE_Q192_REPLAY") == "1":
+        # Separate timing probe with the existing long-season audit budget.
+        # The default test retains its 120 s process deadline.
+        measurement = subprocess.run(
+            invoke("audit", career.database, *career.owner()), check=True, capture_output=True, text=True, timeout=600,
+        )
+        audit = json.loads(measurement.stdout)
+        assert audit["anchor"] == "not-used" and audit["started_at"] == career.root
+        elapsed = perf_counter() - started
+        print(f"W52 Q192 replay diagnostic elapsed={elapsed:.3f}s over_120s={int(elapsed > 120)}", flush=True)
+    else:
+        audit = career.audit()
+    assert audit["head"] == published["saved_head_revision_id"]
     print(f"W52 capacity root replay elapsed={perf_counter()-started:.3f}s", flush=True)
     print(f"W52 M{shape[0]} Q{shape[3]*shape[4]} matches={matches} rallies={rallies} replay=1")

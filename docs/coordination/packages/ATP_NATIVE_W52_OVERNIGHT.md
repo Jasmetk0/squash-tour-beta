@@ -386,3 +386,36 @@ points and actual champion to feed eight finalists to the existing native
 rules, points and Restore on the fork. Two further synthetic schedules
 exercise qualification first, Main later on the same week, including a Q
 that starts one week earlier. Both new scopes require actual CI.
+
+## 01:54 CET · complete capacity match inspection and same-week play
+
+[3e899bb4](https://github.com/Jasmetk0/squash-tour-beta/commit/3e899bb4503137d2312d17a811327ce55fa086be)
+has two failed jobs for distinct reasons.
+
+* [Capacity](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51475799513/job/159076017421)
+  played 295 real matches and 15,487 rallies, checked the expected points
+  for each player, and reopened the same Saved head. All five groups of
+  match records (64 + 64 + 64 + 64 + 39) passed in 47.895 s total for
+  batch reads, with 1.233 s cold open and 0.276 s for package and ranking.
+  The replay subprocess exceeded 120 s. Earlier attempts had passed
+  Replay but timed out during match inspection. The normal single-case
+  CI remains red. To measure Replay beyond that point without dropping
+  coverage or modifying the default budget, run a separate timing probe
+  on the same scenario. It uses the repository's existing 600 s budget
+  for full-season native audit and reports whether the original 120 s
+  budget was exceeded. Require the exact Saved head and the same
+  anchor-free audit from root. Record elapsed time separately from pass.
+* [Package and schedule](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51475799513/job/159076016947)
+  passed 47/48 in 83.59 s. Q and Main entirely in W9 played 11 matches
+  and 555 rallies. Q starting in W9 and ending immediately before Main
+  in W10 played 11 matches and 489 rallies. Both resumed from Save between
+  qualification and Main, verified actual awards and ranking, and
+  replayed from root. The mixed package contract checks accepted
+  independent two-season reservations and rejected foreign sources,
+  wrong schema, stale changes and ordinary-only approval.
+* The one failed test expected ranking fingerprints in the opening Main
+  Entry week of a mixed career. The native decision receipt only lists
+  an edition's ranking reference from its Main deadline onward.
+  Keep separate assertions for no early reference, identical W5 and W6
+  references, and a Finals excluded from ordinary applications. Retest
+  only the originally failing sporting case. No Finals play claimed yet.

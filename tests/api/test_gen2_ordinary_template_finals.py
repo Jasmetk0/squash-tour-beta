@@ -98,29 +98,37 @@ def test_ordinary_approval_cannot_certify_finals_in_the_mixed_package():
 
 
 def _played_feeder(tour, edition):
-    # A separate Games/Finals reservation is announced at the same time as
-    # the feeder. The native decision window stays scoped to the ordinary one.
+    # Both editions are announced together. Only the feeder accepts Entry.
+    references = set()
     for week in range(1, 8):
         entries = finish_due(tour, week)
         if week in (4, 5, 6):
             assert len(entries) == 2
-            assert all(set(r["rankings"]) == {EVENT} for r in entries)
+            expected = set() if week == 4 else {EVENT}
+            assert all(set(r["rankings"]) == expected for r in entries)
+            if week >= 5:
+                references.update(r["rankings"][EVENT] for r in entries)
+            lists = tour.view()["entry_portfolio"]["edition_lists"]
+            assert {row["edition_id"] for row in lists} == {EVENT}
         tour.step("transition", f"open-w{week+1}")
         saved = tour.save()
         if week == 1:
             ids = saved["state"]["transitions"][-1]["public_event"]["announced_edition_ids"]
             assert set(ids) == {EVENT, "synthetic-finals"}
+    assert len(references) == 1
     drawn = _draw(tour)
     binding, = [r["canonical_binding"] for r in drawn["state"]["editions"] if r["edition"]["edition_id"] == EVENT]
+    played = {}
     for phase, rounds in (("q", edition.source.schedule.qualification), ("main", edition.source.schedule.main)):
         tour.step("transition", f"open-{phase}")
         tour.save()
-        played = _play(tour, rounds)
+        played[phase] = _play(tour, rounds)
     tour.step("confirm-result", "confirm-feeder", edition_id=EVENT)
     tour.save()
     tour.step("transition", "publish-feeder-open-finals-cut")
     cut = tour.save()
-    _published_results(cut, played)
+    assert [len(r) for r in played["q"]] == [4, 2]
+    _published_results(cut, played["main"])
     return cut, binding
 
 

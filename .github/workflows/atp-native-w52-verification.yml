@@ -36,14 +36,14 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Verify original qualification and live applications in L5
+      - name: Verify simultaneous Main and Q origins plus earlier notice contracts
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_archived_qualification.py::test_original_and_live_q_play_in_one_ranked_field &
-          career=$!
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_archived_qualification.py -k "not original_and_live" &
-          controls=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_archived_qualification.py::test_one_player_can_apply_to_main_and_q_at_the_same_archived_position tests/api/test_gen2_ordinary_template_carry.py::test_archived_evidence_and_native_cutoff_are_bound_to_root tests/api/test_gen2_ordinary_template_carry.py::test_bad_original_slots_fail_before_creation tests/domain/test_entry_timing_template.py &
+          origins=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_prior_publication.py -k "not drives_m28" &
+          prior=$!
           status=0
-          wait "$career" || status=1
-          wait "$controls" || status=1
+          wait "$origins" || status=1
+          wait "$prior" || status=1
           exit "$status"

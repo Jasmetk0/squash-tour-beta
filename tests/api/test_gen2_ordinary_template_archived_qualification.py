@@ -153,3 +153,29 @@ def test_original_and_live_q_play_in_one_ranked_field(tmp_path):
     assert q <= main | early_q | live_q
     print(f"W52 M28 Q16 original_main={len(q & main)} archived_q={len(q & early_q)} "
           f"live_q={len(q & live_q)} stable_archived_q_ids=16", flush=True)
+
+
+def test_one_player_can_apply_to_main_and_q_at_the_same_archived_position():
+    from tests.api.test_gen2_ordinary_template_prior_publication import _package
+
+    earlier_table = _reviewed().editions[0].opening_notice.prior
+    names = [row.player_id for row in reversed(earlier_table.rows)]
+    first = _crossing(names, qualification=(_group(-1, 2, count=16),))
+    prior = _prior(names).model_copy(update={"record_id": "other-effective-table"})
+    second = _package(prior, event="synthetic-z", seeded=True)
+    request = first.model_copy(update={"editions": first.editions + second.editions})
+    specs = _pilot(request).editions
+    root, _ = _prepare("Synthetic native W52", CLOCK, _generation(96), compile_native_template_package(request))
+    archive = reconstruct_main(root.world, specs)
+    batch = archive.origins()[(-1, 2)]
+    earlier = {pid for eid, pid, window in batch if eid == EVENT and window == "qualification"}
+    later = {pid for eid, pid, window in batch if eid == "synthetic-z" and window == "main"}
+    assert (len(batch), len(earlier), len(later), len(earlier & later)) == (45, 16, 29, 8)
+    apps = archive.applications()
+    for pid in earlier & later:
+        pair = [app for app in apps if app.player_id == pid]
+        assert [(a.origin, a.priority) for a in pair] == [("qualification", 1), ("main", 2)]
+        assert pair[0].application_id != pair[1].application_id
+        assert pair[0].origin_position == pair[1].origin_position == (-1, 2)
+    assert reconstruct_main(root.world, specs[::-1]) == archive
+    print("W52 opening preview combined 29 Main and 16 Q decisions with 8 shared applicants")

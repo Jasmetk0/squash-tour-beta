@@ -29,7 +29,8 @@ know the free memory, as on macOS, nothing is validated ahead.
 import logging
 import multiprocessing
 import os
-from contextlib import closing
+import threading
+from contextlib import closing, suppress
 
 from beta_engine.experiment_gen2 import archive_workers
 from beta_engine.experiment_gen2.archive_facts import archive_facts
@@ -53,15 +54,21 @@ def _room():
             and reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB) >= 2)
 
 
-def _validate(source, digests, answers):
+def _validate(source, answers):
     """The child. It ends after its last event, or when nobody reads its answers any more."""
     with closing(answers):
-        for digest in digests:
+        for digest in answers.recv():
             match_ids = archive_workers._match_ids(source, digest)
             try:
                 answers.send((digest, match_ids))
             except OSError:
                 return
+
+
+def _hand_over(connection, digests):
+    """In a thread: a child that is stuck in its start never reads them, and a Save must not wait for it."""
+    with suppress(OSError):  # the child was ended
+        connection.send(digests)
 
 
 def _editions(rt):
@@ -93,7 +100,7 @@ class FinalsAhead:
         self._waiting = {}  # digest -> owner, without a child yet
         self._asked = {}  # digest -> owner, of the running child
         self._answers = {}  # digest -> (owner, match IDs)
-        self._child = self._reader = None
+        self._child = self._reader = self._sender = None
 
     def saved(self, rt):
         """Hand over the events of segments that became part of the Saved history."""
@@ -117,16 +124,20 @@ class FinalsAhead:
             return
         source = archive_workers._Archive(rt.store.path, *owner, rt.store.file_identity)
         context = multiprocessing.get_context("spawn")
-        reader, writer = context.Pipe(duplex=False)
-        child = context.Process(target=_validate, args=(source, digests, writer), daemon=True)
+        reader, theirs = context.Pipe()
+        child = context.Process(target=_validate, args=(source, theirs), daemon=True)
+        sender = threading.Thread(target=_hand_over, args=(reader, digests), daemon=True)
+        sender.start()
         try:
             child.start()
         except BaseException:
+            theirs.close()
+            sender.join(5)
             reader.close()
             raise
         finally:
-            writer.close()  # only the child may hold it, so that its end is noticed
-        self._child, self._reader = child, reader
+            theirs.close()  # only the child may hold it, so that its end is noticed
+        self._child, self._reader, self._sender = child, reader, sender
         for digest in digests:
             self._asked[digest] = self._waiting.pop(digest)
 
@@ -147,8 +158,9 @@ class FinalsAhead:
         child, reader, self._child, self._reader = self._child, self._reader, None, None
         self._asked = {}
         if child is not None:
-            reader.close()
             end_process(child)  # it only reads
+            self._sender.join(5)  # without the child nothing holds it
+            reader.close()
 
     def pause(self):
         """Free the memory of the child now. Its finished answers and open work are kept."""

@@ -12,12 +12,19 @@ import logging
 import multiprocessing
 import os
 from collections import deque
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, wait
 from contextlib import closing
 from dataclasses import dataclass
 
 from beta_engine.experiment_gen2 import history_lookup
-from beta_engine.experiment_gen2.inspection_budget import end_process, reader_limit
+from beta_engine.experiment_gen2.inspection_budget import (
+    STALL_SECONDS,
+    end_process,
+    end_readers,
+    end_with_parent,
+    helpers_stalled,
+    reader_limit,
+)
 from beta_engine.experiment_gen2.l5store import L5Store
 
 # A child pays for its imports first. Few events are faster in the parent.
@@ -105,7 +112,8 @@ class _Verdicts:
     def __enter__(self):
         try:
             self.pool = ProcessPoolExecutor(
-                max_workers=self.readers, mp_context=multiprocessing.get_context("spawn"))
+                max_workers=self.readers, mp_context=multiprocessing.get_context("spawn"),
+                initializer=end_with_parent)
             self._fill()
         except Exception as failure:  # resource limits can prevent a process or its thread
             self._lost(failure)
@@ -123,6 +131,7 @@ class _Verdicts:
         if pool is None:
             return
         children = tuple((getattr(pool, "_processes", None) or {}).values())
+        end_readers(pool)  # their answers are not needed any more
         try:
             pool.shutdown(wait=True, cancel_futures=True)
         except RuntimeError:
@@ -153,6 +162,9 @@ class _Verdicts:
                 if not wanted:
                     future.cancel()
                     continue
+                if not wait((future,), timeout=STALL_SECONDS).done:
+                    helpers_stalled()
+                    raise TimeoutError("No answer")
                 match_ids = future.result()
                 if type(match_ids) is not tuple or not wanted.isdisjoint(match_ids):
                     match_ids = None

@@ -6,7 +6,7 @@ read-only connection, verify the bytes and run the same domain projection
 as a sequential read. They never inherit a live SQLite connection or write.
 """
 
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
 from contextlib import closing
 from dataclasses import dataclass
@@ -15,7 +15,14 @@ import os
 import logging
 
 from beta_engine.experiment_gen2.finals_ahead import give_way
-from beta_engine.experiment_gen2.inspection_budget import reader_limit, resident_mib
+from beta_engine.experiment_gen2.inspection_budget import (
+    STALL_SECONDS,
+    end_readers,
+    end_with_parent,
+    helpers_stalled,
+    reader_limit,
+    resident_mib,
+)
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import _Sink
@@ -25,6 +32,8 @@ FINE_FLAG = "SQUASH_GEN2_INSPECTION_FINE_PARTS"
 TREE_MIB = 8192
 PARENT_GROWTH_MIB = 256
 CHAIN_MIB = 1920  # measured at the end of a second FAX season: about 1,880 MiB per reader
+POLL_SECONDS = 1.0
+_progress = None  # in a reader: the counter it shares with the parent
 
 
 @dataclass(frozen=True)
@@ -45,6 +54,25 @@ class _Read:
     native_qmain: object | None = None
 
 
+def _begin(progress):
+    global _progress
+    end_with_parent()
+    _progress = progress
+    _tick()
+
+
+def _tick():
+    # Readers may overwrite each other's step. The parent only looks for a change.
+    if _progress is not None:
+        _progress.value += 1
+
+
+def _counted(events):
+    for event in events:
+        _tick()
+        yield event
+
+
 def _worker(source, part):
     from beta_engine.experiment_gen2.edition_inspection import _Projection, _scan
 
@@ -52,9 +80,10 @@ def _worker(source, part):
         reader = _Read(source.run_id, source.branch_id, _Sink(store), source.portfolio)
         projection = _Projection(reader, source.ids)
         # A physical segment is a hint, never permission to split a week.
-        if not _scan(projection, part[1], require_boundary=part[0] != 0, private_process=True):
+        if not _scan(projection, _counted(part[1]), require_boundary=part[0] != 0, private_process=True):
             return None
         store.assert_same_file()
+        _tick()
         return os.getpid(), projection.rows
 
 
@@ -204,29 +233,53 @@ def segment_rows(runtime, ids, parts):
     return run_segments(source, parts, workers)
 
 
+def _answers(reads, progress):
+    """The results in the given order, only while the readers make progress.
+
+    Quiet polls count instead of a clock, so a computer that slept meanwhile
+    does not look like a stuck reader.
+    """
+    seen, quiet = progress.value, 0
+    for future in reads:
+        while not wait((future,), timeout=POLL_SECONDS).done:
+            now = progress.value
+            seen, quiet = now, quiet + 1 if now == seen else 0
+            if quiet * POLL_SECONDS >= STALL_SECONDS:
+                helpers_stalled()
+                raise BrokenProcessPool("Gen II history readers made no progress")
+        quiet = 0
+        yield future.result()
+
+
 def run_segments(source, parts, workers):
     """No connection or live runtime crosses this boundary.
 
     Parts start in the given order. Their results count in ledger order, so the
     earliest incomplete or failing part decides, whichever reader ends first.
     """
+    context = multiprocessing.get_context("spawn")
     try:
-        with ProcessPoolExecutor(max_workers=min(workers, len(parts)),
-                                 mp_context=multiprocessing.get_context("spawn")) as pool:
+        progress = context.RawValue("Q", 0)
+        with ProcessPoolExecutor(max_workers=min(workers, len(parts)), mp_context=context,
+                                 initializer=_begin, initargs=(progress,)) as pool:
             pids = set()
-            reads = [(part[0], pool.submit(_worker, source, part)) for part in parts]
-            reads.sort(key=lambda read: read[0])
             try:
-                result = _collect(_payloads((future.result() for _, future in reads), pids))
+                reads = [(part[0], pool.submit(_worker, source, part)) for part in parts]
+                reads.sort(key=lambda read: read[0])
+                result = _collect(_payloads(_answers([future for _, future in reads], progress), pids))
             finally:
-                for _, future in reads:
-                    future.cancel()
+                # Whatever the outcome, no reader has anything left to tell. A stuck
+                # one would otherwise hold the end of this block.
+                end_readers(pool)
             logging.getLogger(__name__).info(
                 "Gen II closed prefix: requested=%d actual=%d segments=%d complete=%s",
                 workers, len(pids), len(parts), result is not None,
             )
             return result
-    except (BrokenProcessPool, OSError):
-        # Resource limits can prevent child creation. Retry the full verification
-        # serially. Domain, integrity and conflict errors are never partial hits.
+    except (BrokenProcessPool, OSError) as failure:
+        # Resource limits can prevent child creation, and a child can die or hang.
+        # Retry the full verification serially. Domain, integrity and conflict
+        # errors are never partial hits.
+        logging.getLogger(__name__).warning(
+            "Gen II history readers stopped, reading in this process: %s", type(failure).__name__)
         return None

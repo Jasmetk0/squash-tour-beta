@@ -1,17 +1,25 @@
 """Exercise process boundaries, malformed payloads and private reuse lifetimes."""
 
 import gc
-from contextlib import closing
+import multiprocessing
+import os
+import subprocess
+import threading
+import time
+from contextlib import closing, nullcontext
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from beta_engine.domain.tournaments.inspection_inputs import verified_plan
 from beta_engine.experiment_gen2 import edition_inspection as history
+from beta_engine.experiment_gen2 import inspection_budget
 from beta_engine.experiment_gen2 import inspection_workers as workers
 from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import _Sink
+from tests.experiment_gen2.stuck_helpers import new_processes_never_start
 
 
 class _Input:
@@ -313,7 +321,7 @@ def test_the_earliest_part_decides_whichever_reader_ends_first(monkeypatch, earl
     from concurrent.futures import ThreadPoolExecutor
 
     later = ValueError("Main cannot start before the complete Qualification")
-    monkeypatch.setattr(workers, "ProcessPoolExecutor", lambda max_workers, mp_context: ThreadPoolExecutor(1))
+    monkeypatch.setattr(workers, "ProcessPoolExecutor", lambda **_: ThreadPoolExecutor(1))
 
     def read(source, part):
         outcome = early if part[0] == 0 else later
@@ -329,6 +337,120 @@ def test_the_earliest_part_decides_whichever_reader_ends_first(monkeypatch, earl
         with pytest.raises(type(early) if isinstance(early, Exception) else ValueError,
                            match="early" if isinstance(early, Exception) else "Main cannot"):
             workers.run_segments(None, parts, 3)
+
+
+class _Stuck:
+    """Holds the reader that unpickles it, a running process that never answers."""
+
+    def __init__(self, ballast=b""):
+        self.ballast = ballast
+
+    def __reduce__(self):
+        return time.sleep, (3600,), None if not self.ballast else {"ballast": self.ballast}
+
+
+@pytest.fixture
+def impatient(monkeypatch):
+    monkeypatch.setattr(workers, "STALL_SECONDS", 5)
+    monkeypatch.setattr(workers, "POLL_SECONDS", 0.1)
+    monkeypatch.setattr(inspection_budget, "_stalled", False)  # and again after the test
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("stuck", ["start", "task", "large task"])
+def test_a_stuck_reader_leaves_the_history_to_this_process(tmp_path, impatient, stuck):
+    # The large task does not fit into the pipe, so its sender waits for the reader too.
+    source = _Stuck(b"x" * 8_000_000 if stuck == "large task" else b"")
+    with new_processes_never_start(tmp_path) if stuck == "start" else nullcontext():
+        began, threads = time.monotonic(), threading.active_count()
+        assert workers.run_segments(source, [(0, ("a",)), (5, ("b",))], 2) is None
+        assert time.monotonic() - began < 60
+        assert not multiprocessing.active_children() and threading.active_count() == threads
+    # The next read would only wait again, so this program starts no more readers.
+    assert inspection_budget.reader_limit(worker_mib=1, reserve_mib=0) == 1
+
+
+def test_a_reader_that_cannot_be_asked_does_not_wait_for_a_stuck_one(tmp_path, impatient, monkeypatch):
+    class Refused(workers.ProcessPoolExecutor):
+        def submit(self, *args):
+            if self._processes:
+                raise OSError("no more processes")
+            return super().submit(*args)
+
+    monkeypatch.setattr(workers, "ProcessPoolExecutor", Refused)
+    with new_processes_never_start(tmp_path):
+        began = time.monotonic()
+        assert workers.run_segments(_Stuck(), [(0, ("a",)), (5, ("b",))], 2) is None
+        assert time.monotonic() - began < 30 and not multiprocessing.active_children()
+
+
+class _Announced(_Stuck):
+    """Names its reader before it holds it."""
+
+    def __init__(self, path):
+        self.path = path
+
+    def __reduce__(self):
+        return _announce, (self.path,)
+
+
+def _announce(path):
+    path.with_suffix(".part").write_text(str(os.getpid()), encoding="ascii")
+    path.with_suffix(".part").replace(path)
+    time.sleep(3600)
+
+
+def _reading(path):
+    workers.run_segments(_Announced(path), [(0, ("a",))], 1)
+
+
+def _runs(pid):
+    if os.name == "nt":
+        listed = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, check=True)
+        return str(pid) in listed.stdout.split()
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return Path(f"/proc/{pid}/stat").read_text(encoding="ascii").rsplit(")", 1)[1].split()[0] != "Z"
+
+
+def _eventually(condition):
+    for _ in range(600):
+        if condition():
+            return True
+        time.sleep(0.1)
+    return False
+
+
+def test_a_killed_parent_leaves_no_reader_behind(tmp_path):
+    path = tmp_path / "reader"
+    parent = multiprocessing.get_context("spawn").Process(target=_reading, args=(path,))
+    parent.start()
+    try:
+        assert _eventually(path.exists)
+    finally:
+        parent.kill()
+        parent.join()
+    reader = int(path.read_text(encoding="ascii"))
+    assert _eventually(lambda: not _runs(reader))
+
+
+def test_a_slow_reader_that_makes_progress_is_not_stopped():
+    from concurrent.futures import ThreadPoolExecutor
+
+    progress = SimpleNamespace(value=0)
+
+    def slow():
+        for _ in range(12):
+            time.sleep(0.1)
+            progress.value += 1
+        return "whole"
+
+    with pytest.MonkeyPatch.context() as patch, ThreadPoolExecutor(1) as pool:
+        patch.setattr(workers, "STALL_SECONDS", 0.6)
+        patch.setattr(workers, "POLL_SECONDS", 0.05)
+        assert list(workers._answers([pool.submit(slow)], progress)) == ["whole"]
 
 
 @pytest.mark.pr_critical

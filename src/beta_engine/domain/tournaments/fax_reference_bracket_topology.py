@@ -327,7 +327,12 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
             expected_overrides.update((GENERAL_GEOMETRY_KEY, POINTS_GEOMETRY_OVERRIDE_KEY))
             if qualification_seed_rule_from_event(event) is not None:
                 expected_overrides.add(SEED_RULE_KEY)
-        cross_week_source_schedule(event)
+        schedule = cross_week_source_schedule(event)
+        if "synthetic_opening_notice" in event.event_level_overrides:
+            from beta_engine.domain.tournaments.ordinary_opening_notice import checked_opening_source
+
+            checked_opening_source(event, schedule)
+            expected_overrides.add("synthetic_opening_notice")
     if REVIEWED_QUALIFICATION_WC_OVERRIDE in event.event_level_overrides:
         expected_overrides.add(REVIEWED_QUALIFICATION_WC_OVERRIDE)
     if REVIEWED_MAIN_WC_OVERRIDE in event.event_level_overrides:

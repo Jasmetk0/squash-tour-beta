@@ -1138,3 +1138,128 @@ and independent template checks. Do not copy the initial W1 table
 backwards. A source must identify its week, scope, rule version
 and reviewed rows before it can feed a native Draw. Keep this
 separate from historical approvals and from pre-Run player AI.
+
+### A publication effective before the Run can govern a live Draw
+
+The opt-in synthetic opening notice v4 carries an explicitly supplied
+prior Official table and a dated ranking policy. The new path covers
+Main close at ordinal −1, live Q opening at ordinal 0, and a live Draw.
+Earlier Q and pre-Run Draw remain outside this path. Require a reviewed
+table with the exact clock, week, policy and rows, consistent across
+Editions for that publication. Check dated v87 professional status,
+including ranked players who did not apply for Main. Do not copy the
+W1 table backwards. Archived applications see the earlier table only
+once it becomes public. The existing field resolver uses the same
+historical binding at admission and Draw.
+
+The synthetic careers supply an invented reverse-order table, completed
+through −2 and effective at −1 under Best 7. The bootstrap fixture
+provides player IDs only. This exercises consumption of a publication,
+not recomputation of earlier results. Live W1 remains Best 15. Main
+applications span both sides of publication. Q decisions run in W1,
+Draw in W3, Q play in W4 and Main after restart in W5. Publication
+in W6 is checked against played results. For concrete availability,
+the signed W1 schedule includes the original Main cut at [−1, 2].
+Reconstruct it from the archived applications on read. Resolve live
+commitments separately. No prior live commands are manufactured.
+
+[14b16158, job 159527614105](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51612386936/job/159527614105)
+passed 6 new tests in 38.95 s and 46 controls in 44.29 s (68 warnings
+in the controls, details suppressed). In the small career, ranks 1–4
+went directly to Main, 1–2 were seeded there and 5–6 were seeded in Q.
+The 11 matches had 511 rallies. Both cold checks rejected Best 14 and
+a later table. The separate explicit W1 control retained 605 rallies.
+
+[ea559765, job 159529894817](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51613067429/job/159529894817)
+passed seven tests in 57.64 s, including rejection of a different
+same-date binding, but the M28 preview blocked the job with
+`OPENING_HISTORICAL_RANKING_ROSTER`. The test assumed that 36
+professionals from a package-free fixture would qualify in the
+packaged Run. The edition source contributes to Run identity, which
+is an input to professional status. Keep the validation. The synthetic
+test now supplies eight IDs from opposite ends of the allocation order
+and independently checks their eligibility and actual membership in
+the packaged Run. A change to Run identity can require a new fixture.
+A production package must reconcile player identity and dated eligibility
+before accepting an imported ranking.
+
+[32c58ca4, job 159531347612](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51613495335/job/159531347612)
+changed only this test and workflow selection. The M28 retest passed
+in 83.16 s. All eight cases therefore passed across two jobs with
+identical implementation code. There was no single final full run.
+
+* 96-player world, 32 archived Main applicants. The first four of 21
+  direct entrants were ranks 5–8. Ranks 1–4 entered through live Q
+  applications only and led the provisional Q list. None displaced
+  a direct Main entrant. The WC commands then resolved both lanes.
+* Three Main WC, two Q WC, a reserve used in each, four Main byes,
+  eight seeds in four Q sections. Twelve Q and 27 Main matches
+  produced 1,997 rallies. Published results covered 40 players.
+* Both careers checked points, two cold reads, two Replay audits,
+  two restores and one Fork each. Each cold read checked every match,
+  three notice cuts and the original publication against substitutions.
+
+### Early calendar sensitivity across 27 seasons
+
+Using the exact reference blob and ISO start-week proxy above, split
+the 117 earlier-publication occurrences into W1 through W4. Compute ISO
+year and week from the Thursday of the start week. Exclude ISO-year
+mismatches from W1–4. Recombining the split matched all six previous
+buckets for each of the 27 years. Only two proxy occurrences start in
+W4. The next priority is archived Q decisions and a Draw at or before
+the W1 boundary, driven by original publications. W1 and W2 together
+account for 107 of the 117. This is a prioritization proxy only. Actual
+first Q dates, timing versions and exceptions require separate evidence.
+
+| Season | W1 | W2 | W3 | W4 |
+|---|---:|---:|---:|---:|
+| 2000 | 3 | 2 | 0 | 0 |
+| 2001 | 3 | 2 | 0 | 1 |
+| 2002 | 3 | 2 | 0 | 0 |
+| 2003 | 3 | 2 | 0 | 0 |
+| 2004 | 0 | 3 | 2 | 0 |
+| 2005 | 3 | 2 | 0 | 0 |
+| 2006 | 3 | 2 | 0 | 0 |
+| 2007 | 3 | 2 | 0 | 1 |
+| 2008 | 3 | 2 | 0 | 0 |
+| 2009 | 1 | 2 | 2 | 0 |
+| 2010 | 2 | 2 | 0 | 0 |
+| 2011 | 2 | 2 | 0 | 0 |
+| 2012 | 2 | 2 | 0 | 0 |
+| 2013 | 2 | 2 | 0 | 0 |
+| 2014 | 2 | 2 | 0 | 0 |
+| 2015 | 1 | 3 | 1 | 0 |
+| 2016 | 3 | 2 | 0 | 0 |
+| 2017 | 3 | 1 | 0 | 0 |
+| 2018 | 3 | 1 | 0 | 0 |
+| 2019 | 4 | 1 | 0 | 0 |
+| 2020 | 0 | 2 | 1 | 0 |
+| 2021 | 2 | 0 | 0 | 0 |
+| 2022 | 2 | 2 | 0 | 0 |
+| 2023 | 1 | 2 | 0 | 0 |
+| 2024 | 1 | 2 | 0 | 0 |
+| 2025 | 1 | 2 | 0 | 0 |
+| 2026 | 1 | 1 | 2 | 0 |
+| Total | 57 | 50 | 8 | 2 |
+
+The 202 keys proposed for seeding review among 1,743 candidates remain
+unchanged. No join to these 1,636 source occurrences, new historical
+assignment, approval, data right or playable ATP season follows.
+
+### Integration after the prior-publication increment
+
+Use one ATP delta from pinned #2399 `9abf0938`, excluding the isolated
+workflow. Keep #2401 and the overnight branch as provenance. The delta
+has 84 paths excluding that workflow. #2412 `f1df5bc7` has 208 paths
+from the same base. Five paths overlap. This increment touches two
+of the five. Preserve the optimized live ranking projection in
+`native_qmain.py` and filter out negative ordinals before the live
+lookup. Obtain the prior table independently through the verified
+binding. In `native_entry_portfolio.py`, retain the receipt indexes,
+public visibility and paged reads. Verify the whole signed opening,
+including cutoffs, before paging the response. Other shared files
+are native_creation, draw_authority and draw_input_authority.
+
+Recheck the sparse and small prior fixtures, W1 override, shared
+historical slots, and live-only four and eight seed controls after
+porting. No combined CI, CodeScene or clean patch application claimed.

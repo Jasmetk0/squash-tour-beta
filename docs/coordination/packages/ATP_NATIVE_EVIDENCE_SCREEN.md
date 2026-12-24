@@ -25,6 +25,13 @@ The [annual ledger](https://github.com/Jasmetk0/squash-tour-beta/blob/147432edac
   parameter, requiring a unique exception or fully playable remain unknown.
   A seed difference is a reusable policy candidate, not an individual exception.
 
+Of the 202 changed-seed profiles, only ten lack a positive Q WC
+value in this scan. The 170 changed-seed Q16 cases therefore contain
+at least 160 with positive Q WC. Reuse the native nomination witness
+in the first explicit Q16 execution contract. That lower bound
+covers seed and WC compatibility only. Entry timing, approved rules
+and data rights still determine which editions can be assigned.
+
 ## Annual results
 
 C counts calendar candidates incl. nominal Slams. F counts matched files.
@@ -184,6 +191,50 @@ coordinator chooses that contract for direct native Category creation.
 Approval of a historical publication still belongs to the source package
 and has to survive Preview, Save, cold restart and Replay.
 
+### Master boundary for separate publications
+
+[Master §15.1](https://github.com/Jasmetk0/squash-tour-beta/blob/972cb438538b62ce654f7d338130d21057fb637a/SQUASH_ENGINE_MASTER_VISION.md#151-entry-systém) specifies one Tournament
+Ranking Snapshot for Main, Q, reserves, seeds and LL. A new
+Reopen Entry process replaces that entire reference prospectively.
+The published-week label in [Master §18.1](https://github.com/Jasmetk0/squash-tour-beta/blob/972cb438538b62ce654f7d338130d21057fb637a/SQUASH_ENGINE_MASTER_VISION.md#181-msa-official-ranking)
+also differs by one week from the completed-data label. First confirm
+that a recorded Main and Q date really identify distinct publications
+and distinguish their sporting uses. Matching evidence can share the
+existing reference even if source labels differ.
+
+For genuinely distinct publications, retain both references as research
+or compare them against the exact authenticated Saved Draw. To make
+both act within one Entry and Draw process, require an explicit product
+exception and the exact affected editions. That decision must cover
+promotion from Q to Main, seed ordering after promotion and Lucky
+Loser priority. No default sporting policy follows from a date difference.
+
+### W52 crossover of actual rounds
+
+An authored Q round at S1W52 followed by Main at S2W1 reaches a
+different gate from Entry that merely starts in the previous season.
+[`KnockoutRunSchedule.validate_chronology`](https://github.com/Jasmetk0/squash-tour-beta/blob/972cb438538b62ce654f7d338130d21057fb637a/src/beta_engine/domain/tournaments/knockout_run_schedule.py#L39)
+rejects actual rounds from two Run seasons even when every exact slot
+is legal and chronological. Preserve that boundary for v1. The
+[`NativeQMainSpec.source_event` projection](https://github.com/Jasmetk0/squash-tour-beta/blob/972cb438538b62ce654f7d338130d21057fb637a/src/beta_engine/experiment_gen2/native_qmain.py#L115)
+currently stores the Main season together with scalar week labels.
+The [canonical schedule decoder](https://github.com/Jasmetk0/squash-tour-beta/blob/972cb438538b62ce654f7d338130d21057fb637a/src/beta_engine/domain/tournaments/configured_qmain.py#L215)
+and [Saved binding](https://github.com/Jasmetk0/squash-tour-beta/blob/972cb438538b62ce654f7d338130d21057fb637a/src/beta_engine/domain/tournaments/native_canonical_knockout.py#L97)
+compare those fields and the entire round list. A new approved scope
+must agree how to represent both season indices in the source event
+and preserve that exact comparison on restart.
+
+The [existing transition guard](https://github.com/Jasmetk0/squash-tour-beta/blob/972cb438538b62ce654f7d338130d21057fb637a/src/beta_engine/application/calendar_tour_service.py#L1241)
+requires every Q match already due before moving to the next week,
+while an Edition with Main in a future week may remain open. A focused
+acceptance should Save the exact Q winners at S1W52, reject rollover
+when one due Q match is absent, allow it when complete, and preserve
+the same Main placeholders at S2W1. Results should become eligible
+for publication only after actual Main completion. Require the exact
+same match IDs and stage awards after Restore either side of W52, and
+root Replay of the original and a resumed fork. Eligibility changes
+at rollover require a decision from the existing participation owner.
+
 ### Exact boundary for historically effective Official rules
 
 The current native Tour publishes through
@@ -305,6 +356,29 @@ opening in the previous season, which already has native acceptance.
 Prioritize the common full-binary Q16 policies before classifying individual
 exceptions. Test the explicit layer count for M28 and M32 while the rights
 and era-rule inventory progresses independently.
+
+The [Phase 9 ATP acceptance ledger](https://github.com/Jasmetk0/squash-tour-beta/blob/53814bb3d563da2810004f0cb7cf44eaca27f28e/docs/coordination/packages/PHASE9_GEN2_PACKAGE_ACCEPTANCE.md)
+tracks the eight Grand Slam editions in the eventual two-season
+technology milestone. The completed M128/Q128 and M128/Q192
+native controls exercised their physical sizes and real match
+execution. Historical Slam Entry, exact dates, qualification policy,
+awards and the per-edition approvals remain separate. The 60-edition
+generated season uses one small ordinary geometry twice in each active
+week. The controls exercise large individual fields and a dense annual roster.
+Historical Slam and season acceptance still require their own evidence.
+
+For the Next Gen family, [the common Group Edition validator](https://github.com/Jasmetk0/squash-tour-beta/blob/972cb438538b62ce654f7d338130d21057fb637a/src/beta_engine/domain/tournaments/calendar_tour.py#L120)
+already separates unranked play from points. The existing
+[package Finals reservation](https://github.com/Jasmetk0/squash-tour-beta/blob/972cb438538b62ce654f7d338130d21057fb637a/src/beta_engine/experiment_gen2/native_finals_reservation.py#L85)
+always creates a ranked Edition and its
+[admission](https://github.com/Jasmetk0/squash-tour-beta/blob/972cb438538b62ce654f7d338130d21057fb637a/src/beta_engine/experiment_gen2/native_finals_admission.py#L198)
+requires a complete owned Race scope. Start with a synthetic
+unranked group/KO case in a directly created L5 career, using
+the already available group and slot owners and an approved
+synthetic participant scope. The first test should require real
+group and playoff matches, Save, cold result readback, Replay
+and zero counted ranking contributions. Actual Next Gen entry
+and age eligibility are a separate owned selection contract.
 
 The native 27-season schedule capacity was also tested with a separate
 synthetic roster of 54 editions and two exact award revisions. Two

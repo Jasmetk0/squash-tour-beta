@@ -155,13 +155,15 @@ class NativeCareer:
         return f"/admin/runs/{run}/branches/{pointer}/calendar-tour"
 
     @contextmanager
-    def serve(self, *, branch=None, crash_at=None):
+    def serve(self, *, branch=None, crash_at=None, startup_timeout=40):
         # Strip inherited fault flags so normal benchmark samples are uncontaminated.
         env = os.environ.copy()
         for key in ("G2_FAULT", "G2_CRASH", "G2_CRASH_SKIP"):
             env.pop(key, None)
-        with serve_process(self.database, *self.owner(branch), env=env,
-                           crash_at=crash_at) as (base, health, child):
+        with serve_process(
+            self.database, *self.owner(branch), env=env, crash_at=crash_at,
+            startup_timeout=startup_timeout,
+        ) as (base, health, child):
             assert health["engine"] == "gen2"
             yield NativeTour(base + self.route(branch), child)
 

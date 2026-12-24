@@ -1,14 +1,16 @@
-"""Two synthetic ordinary editions on opposite sides of a real W52 rollover."""
+"""Check native W52 publication and ranking references across real played editions."""
 from collections import Counter
 import json
 
 import pytest
 
 from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
+from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
 
 from tests.api.test_gen2_native_entry_portfolio import finish_due
+from tests.api.test_gen2_ordinary_template_best_n import _entry_for_week, _play_segment, _replay_from_root
 from tests.api.test_gen2_ordinary_template_package import (
-    CLOCK, EVENT, PADDED, SMALL, _create, _inspect, _play, _request, _second, _selection, _source,
+    CLOCK, EVENT, PADDED, SMALL, _audit_saved_evidence, _create, _inspect, _play, _request, _second, _selection, _source,
     format_template,
 )
 
@@ -223,3 +225,63 @@ def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path, explic
           f"retired_points={retired_points} replay=1")
     if not explicit:
         _expiry_recovery(career, final, request, later, (early_draw, late_draw))
+
+
+@pytest.mark.smoke
+def test_w52_compares_a_separate_qualification_ranking_after_a_real_publication(tmp_path):
+    feeder = _entry_for_week(CLOCK, 1, 0, 9)
+    target = _entry_for_week(CLOCK, 2, 0, 13)
+    request = _request(feeder, target)
+    proposed = target.components.timing_template.model_copy(update={
+        "revision": 2, "ranking_reference_rule": "separate-reference-proposal.v1",
+        "main_ranking_publication_before_play_weeks": 4,
+        "qualification_ranking_publication_before_play_weeks": 3,
+    })
+    revised = _entry_for_week(CLOCK, 2, 0, 13, timing_template=proposed)
+    with pytest.raises(ValueError, match="SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY"):
+        compile_native_template_package(_request(feeder, revised))
+
+    career = _create(tmp_path, request)
+    drawn = _play_segment(career, request, 1, 13, career.root)
+    assert len(drawn["matches"]) == 11
+    with career.serve() as tour:
+        view = tour.view()
+        assert view["saved_head_revision_id"] == drawn["saved_head_revision_id"]
+        eid = target.source.edition_id
+        row, = [e for e in view["state"]["editions"] if e["edition"]["edition_id"] == eid]
+        binding = row["canonical_binding"]
+
+    final = _play_segment(career, request, 13, 14, drawn["saved_head_revision_id"])
+    assert len(final["matches"]) == 11 and not set(drawn["matches"]) & set(final["matches"])
+    ranking_review = {
+        "proposed": proposed.model_dump_json(), "main_ordinal": 8, "qualification_ordinal": 9,
+        "binding": binding,
+    }
+    request_evidence = {"selection": request.model_dump_json(), "bindings": [], "matches": {}}
+    _audit_saved_evidence(career, career.source, {
+        **request_evidence, "revision": final["saved_head_revision_id"],
+        "qualification_ranking_review": {**ranking_review, "check_rejections": True},
+    })
+    _replay_from_root(career, final)
+
+    branch = "entry-reference-review-fork"
+    career.fork(branch=branch, revision="entry-reference-review-fork-root")
+    with career.serve(branch=branch) as tour:
+        tour.restore(drawn["saved_head_revision_id"])
+    with career.serve(branch=branch) as tour:
+        restored = tour.view()
+        assert restored["tour_fingerprint"] == drawn["tour_fingerprint"]
+        row, = [e for e in restored["state"]["editions"] if e["edition"]["edition_id"] == eid]
+        assert row["canonical_binding"] == binding
+    _audit_saved_evidence(career, branch, {
+        **request_evidence, "revision": restored["saved_head_revision_id"],
+        "qualification_ranking_review": ranking_review,
+    })
+    _replay_from_root(career, restored, branch=branch)
+    with career.serve(branch=branch) as tour:
+        receipt = tour.restore(binding["saved_revision_id"])
+    _audit_saved_evidence(career, branch, {
+        **request_evidence, "revision": receipt["saved_revision"]["revision_id"],
+        "qualification_ranking_review": {**ranking_review, "expected_error": "SAVED_TEMPLATE_DRAW_RECEIPT_MISSING"},
+    })
+    print("W52 separate Q publication compared on original and restored fork, played=22 replay=2", flush=True)

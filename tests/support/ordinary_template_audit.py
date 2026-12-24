@@ -70,6 +70,62 @@ def _qualification_seed_review(runtime, selection, raw, expected):
           f"proposed_seeds={proof.proposed.seed_count} pointer={runtime.pointer_id}", flush=True)
 
 
+def _qualification_ranking_review(runtime, selection, expected):
+    import pytest
+
+    from beta_engine.domain.rankings.official import OfficialRankingPolicy
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.domain.tournaments.entry_timing_template import EntryTimingTemplate
+    from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
+    from beta_engine.experiment_gen2.ordinary_template_publication import compare_saved_qualification_ranking_reference
+
+    binding = NativeCanonicalDrawBinding.model_validate_json(json.dumps(expected["binding"]))
+    proposed = EntryTimingTemplate.model_validate_json(expected["proposed"])
+    ranking_policy = OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
+    digest = canonical_hash(ranking_policy.model_dump(mode="json"))
+    if "expected_error" in expected:
+        with pytest.raises(ValueError, match=expected["expected_error"]):
+            compare_saved_qualification_ranking_reference(
+                runtime, selection, binding, proposed=proposed, ranking_policy_sha256=digest,
+            )
+        print("W52 future Draw receipt refused after Restore", flush=True)
+        return
+    proof = compare_saved_qualification_ranking_reference(
+        runtime, selection, binding, proposed=proposed, ranking_policy_sha256=digest,
+    )
+    main = runtime.ranking_at(expected["main_ordinal"])
+    qualification = runtime.ranking_at(expected["qualification_ordinal"])
+    assert (proof.main_week, proof.proposed_qualification_week) == (main.week, qualification.week)
+    assert proof.main_snapshot_fingerprint == binding.draw_input.ranking_snapshot_fingerprint == main.fingerprint
+    assert proof.proposed_qualification_snapshot_fingerprint == qualification.fingerprint
+    assert proof.source_plan_fingerprint == binding.source_plan_fingerprint
+    assert proof.proposed_timing_ref.template_fingerprint == proposed.fingerprint
+    assert not any(row.points for row in main.rows) and any(row.points for row in qualification.rows)
+    main_order = tuple(row.player_id for row in main.rows)
+    qualification_order = tuple(row.player_id for row in qualification.rows)
+    assert main_order != qualification_order
+    field = set(binding.draw_input.qualification_player_ids)
+    old_positions = {(row.player_id, row.rank) for row in main.rows if row.player_id in field}
+    new_positions = {(row.player_id, row.rank) for row in qualification.rows if row.player_id in field}
+    changed = {pid for pid, _ in old_positions ^ new_positions}
+    assert proof.ranked_position_changes_in_saved_qualification == len(changed)
+    if expected.get("check_rejections"):
+        for changes, error in (
+            ({"revision": 1}, "SAVED_ENTRY_NEW_TIMING_REVISION_REQUIRED"),
+            ({"announcement_before_play_weeks": 8}, "SAVED_ENTRY_TIMING_CHANGE_OUTSIDE_REFERENCES"),
+            ({"main_ranking_publication_before_play_weeks": 5}, "SAVED_ENTRY_MAIN_REFERENCE_CHANGED"),
+            ({"qualification_ranking_publication_before_play_weeks": 4}, "SAVED_ENTRY_QUALIFICATION_REFERENCE_UNCHANGED"),
+            ({"qualification_ranking_publication_before_play_weeks": 2}, "SAVED_ENTRY_REFERENCE_CUTOFF_UNAVAILABLE"),
+        ):
+            with pytest.raises(ValueError, match=error):
+                compare_saved_qualification_ranking_reference(
+                    runtime, selection, binding, proposed=proposed.model_copy(update=changes),
+                    ranking_policy_sha256=digest,
+                )
+    print(f"W52 separate Q publication saved_main=W{main.week.week} proposed_Q=W{qualification.week.week} "
+          f"changed_Q_field_ranks={proof.ranked_position_changes_in_saved_qualification}", flush=True)
+
+
 def _match_details(runtime, matches):
     ids = tuple(matches)
     for start in range(0, len(ids), 64):
@@ -113,6 +169,8 @@ def inspect(path, run, owner, pointer, request):
         if "seed_review" in request:
             recorded, = request["bindings"]
             _qualification_seed_review(runtime, selection, recorded, request["seed_review"])
+        if "qualification_ranking_review" in request:
+            _qualification_ranking_review(runtime, selection, request["qualification_ranking_review"])
         print(f"W52 cold package and rankings elapsed={perf_counter()-started:.3f}s", flush=True)
         for match, (count, winner, best_of) in _match_details(runtime, request["matches"]):
             context = match.input_context

@@ -354,6 +354,22 @@ def test_schedule_rechecks_chronology_after_unvalidated_copy():
         scheduled(source.model_copy(update={"schedule": bad}), selected=binding(components(), source.witness))
 
 
+def test_editions_cannot_treat_previous_season_play_as_previous_season_entry():
+    source = round_source()
+    v1 = source.schedule
+    # Valid in-Run preparation may start in S1 even when all rounds are in S2.
+    assert scheduled(source).timing_projection.initial_timing.main_open.season_index == 0
+    q_week = RunWeekPosition(calendar=v1.calendar, season_index=0, week=52)
+    main_week = RunWeekPosition(calendar=v1.calendar, season_index=1, week=1)
+    assert q_week.ordinal + 1 == main_week.ordinal
+    crossing = v1.model_copy(update={
+        "qualification": tuple(position.model_copy(update={"week": q_week}) for position in v1.qualification),
+        "main": tuple(position.model_copy(update={"week": main_week}) for position in v1.main),
+    })
+    with pytest.raises(ValueError, match="knockout tournament cannot cross the Run season boundary"):
+        KnockoutRunSchedule.model_validate_json(crossing.model_dump_json())
+
+
 @pytest.mark.parametrize("runtime", [
     RunCalendar.earth_default(start_year=2091, season_count=3),
     RunCalendar.fax_default(start_year=2090, season_count=3),

@@ -181,7 +181,9 @@ def test_full_volume_native_calendar_completes_the_first_w52_season(tmp_path):
         print(f"W52 full-volume segment end={end} total_matches={len(matches)}", flush=True)
 
     assert len(matches) == 660
-    with career.serve() as tour:
+    started = perf_counter()
+    with career.serve(startup_timeout=120) as tour:
+        print(f"W52 full-volume S2W1 server ready elapsed={perf_counter()-started:.3f}s", flush=True)
         view = tour.view()
         assert view["saved_head_revision_id"] == head
         assert view["tour_fingerprint"] == result["tour_fingerprint"]

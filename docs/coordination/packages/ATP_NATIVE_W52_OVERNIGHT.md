@@ -975,3 +975,53 @@ no anchors. Only the time allowed for this isolated stress test
 changes. The 42-minute job and 1,200-second audit budget also allow
 phase evidence and an explicit timeout if Replay still cannot finish.
 No normal CI threshold or native runtime behavior changes.
+
+## 04:57 CET · 60 editions completed again; cold startup limit exposed
+
+[972cb438](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51501051640/job/159159456405)
+again completed all 60 scheduled W52 Editions and 660 real
+matches and Saved the S2W1 transition in three cold-resumed
+segments. The first 264 and second 396 matches correspond to
+320.181 s and 670.323 s through their final confirmation on
+this runner. The same segments from the preceding runner
+finished in 210.543 s and 439.327 s. These are individual CI
+observations under different runners and include the fixture workload.
+
+At the final S2W1 cold serving check the server was still alive
+in application startup when the existing 40-second test helper
+deadline elapsed. The previous runner reached Official readback
+from this same fixture. This retry never reached its post-restart
+ranking check or its anchor-free Replay. Treat full-volume
+cold latency as an outstanding measured acceptance risk.
+The dedicated test now records its startup duration and allows
+a finite 120 seconds for its diagnostic attempt. The standard
+test-helper deadline remains 40 seconds. No native engine path
+changes. Repeat the long test separately with enough time for
+its real startup and full Replay.
+
+### Independent targeted acceptance
+
+The read-only Entry comparison reuses the authenticated Saved
+Draw and Main reference, then reads an exact other Official
+publication from the same Run. It verifies a later timing-only
+proposal and counts rank differences in the already committed
+Q field. It refuses late, broader, reused and unchanged proposals.
+A played W9 feeder distinguishes the W9 baseline and W10 proposed
+publication for a W13 Edition. The prospective Q reference cannot
+enter a compiled playable package and no test feeds it into the
+sporting engine. The controlled Restore proves the comparison can
+read the signed Draw on a restored line and rejects a reference
+to that Draw before its Saved revision.
+
+The narrow schedule check reuses the same v1 calendar in two tests
+of meaning. It confirms that S1 Entry may precede S2 play and that
+moving actual Q rounds to S1W52 while keeping Main in S2W1 still
+requires a versioned cross-season execution contract.
+
+The independent unranked hybrid probe creates a direct synthetic
+L5 Run, schedules the shared group/KO type through native commands,
+and drives the existing MatchEngine. It checks cold continuation,
+no Official points and root Replay. It does not configure a
+package-owned Next Gen Edition or its age eligibility.
+
+The above targeted tests are pending on the next exact commit.

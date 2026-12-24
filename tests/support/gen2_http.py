@@ -20,7 +20,7 @@ def run_cli(*args):
 
 
 @contextmanager
-def serve_process(database, *options, env=None, crash_at=None):
+def serve_process(database, *options, env=None, crash_at=None, startup_timeout=40):
     """Expose the owned test process for verified failpoint exit and restart."""
     from tests.api.test_saved_revision_history_api import _free_port, _request
 
@@ -32,7 +32,7 @@ def serve_process(database, *options, env=None, crash_at=None):
         argv = [sys.executable, "-m", __name__, str(database), str(port), crash_at, *map(str, options)]
     child = subprocess.Popen(argv, env=env)
     try:
-        until = time.monotonic() + 40
+        until = time.monotonic() + startup_timeout
         while time.monotonic() < until and child.poll() is None:
             try:
                 status, body = _request("GET", base + "/health")

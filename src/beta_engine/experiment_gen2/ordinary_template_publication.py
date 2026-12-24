@@ -6,11 +6,14 @@ No new ranking, Entry decision, Draw or command is produced.
 """
 from dataclasses import dataclass
 
+from beta_engine.domain.rankings.calendar_official import CalendarRankingWeek
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 from beta_engine.domain.tournaments.calendar_tour import effective_policy
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
-from beta_engine.domain.tournaments.entry_timing_template import verify_template_ranking_candidate
+from beta_engine.domain.tournaments.entry_timing_template import (
+    EntryTimingEditionRef, EntryTimingTemplate, project_entry_timing_template, verify_template_ranking_candidate,
+)
 from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
 from beta_engine.domain.tournaments.ordinary_edition_template import project_scheduled_ordinary_edition
 from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
@@ -110,3 +113,85 @@ def _verify_publication(runtime, pilot, spec, binding, timing):
             or inputs.tournament_ranking_authority_fingerprint != checked.fingerprint):
         raise ValueError("SAVED_TEMPLATE_RANKING_AUTHORITY_MISMATCH")
     return VerifiedTemplateDraw(publication=checked, draw=draw)
+
+
+@dataclass(frozen=True, slots=True)
+class SavedEntryRankingComparison:
+    """Compare two real publications over the already committed Q field."""
+
+    proposed_timing_ref: EntryTimingEditionRef
+    source_plan_fingerprint: str
+    main_week: CalendarRankingWeek
+    main_snapshot_fingerprint: str
+    proposed_qualification_week: CalendarRankingWeek
+    proposed_qualification_snapshot_fingerprint: str
+    ranked_position_changes_in_saved_qualification: int
+
+
+def _check_entry_reference_revision(current: EntryTimingTemplate, proposed: EntryTimingTemplate) -> None:
+    if proposed.template_id != current.template_id or proposed.revision <= current.revision:
+        raise ValueError("SAVED_ENTRY_NEW_TIMING_REVISION_REQUIRED")
+    reference_fields = {
+        "revision", "ranking_reference_rule", "main_ranking_publication_before_play_weeks",
+        "qualification_ranking_publication_before_play_weeks",
+    }
+    if current.model_dump(exclude=reference_fields) != proposed.model_dump(exclude=reference_fields):
+        raise ValueError("SAVED_ENTRY_TIMING_CHANGE_OUTSIDE_REFERENCES")
+    if proposed.ranking_reference_rule != "separate-reference-proposal.v1":
+        raise ValueError("SAVED_ENTRY_SEPARATE_REFERENCES_REQUIRED")
+
+
+def compare_saved_qualification_ranking_reference(
+    runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,
+    proposed: EntryTimingTemplate, ranking_policy_sha256: str,
+) -> SavedEntryRankingComparison:
+    """Evaluate an in-Run Q ranking alternative without deriving admission or a Draw."""
+    if runtime.pending or runtime.sink.pending or runtime.store.db.in_transaction:
+        raise ValueError("SAVED_ENTRY_REQUIRES_CLEAN_HEAD")
+    runtime._check_head()
+    before = runtime.head_id, runtime.head_root
+    binding = NativeCanonicalDrawBinding.model_validate_json(observed.model_dump_json())
+    item = next((edition for edition in request.editions
+                 if edition.source.edition_id == binding.draw_input.event_id), None)
+    if item is None:
+        raise ValueError("SAVED_TEMPLATE_DRAW_SOURCE_MISMATCH")
+    proposed = EntryTimingTemplate.model_validate_json(proposed.model_dump_json())
+    _check_entry_reference_revision(item.components.timing_template, proposed)
+    original_ref = item.binding.timing_ref
+    ref = original_ref.model_copy(update={
+        "template_revision": proposed.revision, "template_fingerprint": proposed.fingerprint,
+    })
+    projection = project_entry_timing_template(
+        template=proposed, edition=ref, schedule_fingerprint=original_ref.schedule_fingerprint,
+        first_play=item.binding.schedule.first_play,
+    )
+    if projection.blockers != ("SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY",):
+        raise ValueError("SAVED_ENTRY_REFERENCE_CUTOFF_UNAVAILABLE")
+    dates = projection.nominal_ordinals
+    original = verify_saved_template_draw(
+        runtime, request, binding, ranking_policy_sha256=ranking_policy_sha256,
+    ).publication
+    if dates.main_ranking_publication != original.ranking_week.ordinal:
+        raise ValueError("SAVED_ENTRY_MAIN_REFERENCE_CHANGED")
+    if dates.qualification_ranking_publication == dates.main_ranking_publication:
+        raise ValueError("SAVED_ENTRY_QUALIFICATION_REFERENCE_UNCHANGED")
+    ordinal = dates.qualification_ranking_publication
+    candidate = runtime.rankings_at((ordinal,)).get(ordinal)
+    if candidate is None:
+        raise ValueError("SAVED_ENTRY_QUALIFICATION_PUBLICATION_MISSING")
+    if candidate.policy != original.ranking_snapshot.policy:
+        raise ValueError("SAVED_ENTRY_QUALIFICATION_POLICY_CHANGED")
+    main_ranks = {row.player_id: row.rank for row in original.ranking_snapshot.rows}
+    qualification_ranks = {row.player_id: row.rank for row in candidate.rows}
+    changes = sum(main_ranks.get(pid) != qualification_ranks.get(pid)
+                  for pid in binding.draw_input.qualification_player_ids)
+    runtime._check_head()
+    if before != (runtime.head_id, runtime.head_root):
+        raise ValueError("SAVED_ENTRY_HEAD_CHANGED")
+    return SavedEntryRankingComparison(
+        proposed_timing_ref=projection.edition, source_plan_fingerprint=binding.source_plan_fingerprint,
+        main_week=original.ranking_snapshot.week, main_snapshot_fingerprint=original.ranking_snapshot_fingerprint,
+        proposed_qualification_week=candidate.week,
+        proposed_qualification_snapshot_fingerprint=candidate.fingerprint,
+        ranked_position_changes_in_saved_qualification=changes,
+    )

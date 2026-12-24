@@ -7,6 +7,7 @@ from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.rankings.official import OfficialRankingPolicy
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
+from beta_engine.domain.tournaments.models import CalendarEvent
 from beta_engine.domain.tournaments.opening_template_package import (
     OpeningEntrySource, OpeningSelection, compile_opening_entry,
     project_opening_timing, verify_saved_opening_entry,
@@ -71,12 +72,16 @@ def test_no_silent_reinterpretation_of_other_contracts(first, changes):
 def _calendar():
     doc = CanonicalPackageDocument.model_validate(document())
     meta, proto = doc.entities
+
     def at(eid, week):
-        payload = proto.payload | {
-            "event_id": eid, "season_week": week, "start_season_week": week, "end_season_week": week,
-            "calendar_year": 2000, "year_week": week,
-        }
-        return proto.model_copy(update={"source_entity_id": eid, "payload": payload})
+        position = CLOCK.season_to_calendar(0, week)
+        event = CalendarEvent(
+            event_id=eid, season=proto.payload["season"], season_week=week,
+            calendar_year=position.calendar_year, year_week=position.year_week,
+            template_id="template-a", host_country="CZE", region="Europe", main_draw_size=4,
+        )
+        return proto.model_copy(update={"source_entity_id": eid, "payload": event.model_dump(mode="json")})
+
     return doc.model_copy(update={"entities": (meta, *(at(eid, w) for w, eid in enumerate(EVENTS, 5)))})
 
 

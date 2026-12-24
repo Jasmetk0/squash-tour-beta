@@ -360,3 +360,67 @@ def test_multi_player_W61_ranking_bestN_and_disciplinary_zero_match_legacy():
         for row in snapshot.rows
     ]
     assert view(new) == view(old)
+
+
+@pytest.mark.parametrize("width, offset", [(52, 1), (61, 37), (80, 80)])
+def test_ordinal_and_calendar_projection_reject_identical_invalid_positions(width, offset):
+    clock = RunCalendar(width, offset, 2000, 3)
+    for index in range(clock.season_count):
+        for week in range(1, width + 1):
+            position = clock.season_to_calendar(index, week)
+            assert clock.position_at_ordinal(clock.ordinal(index, week)) == position
+    for invalid in [(-1, 1), (3, 1), (0, 0), (0, width + 1), (False, 1), (0, True), (1.0, 1), (0, 1.0)]:
+        with pytest.raises(ValueError) as expected:
+            clock.season_to_calendar(*invalid)
+        with pytest.raises(ValueError) as actual:
+            clock.ordinal(*invalid)
+        assert actual.value.args == expected.value.args
+
+
+@pytest.mark.parametrize("width", [52, 61, 80])
+def test_unsorted_disciplinary_zeros_belong_to_one_player_across_seasons(width):
+    clock = RunCalendar(width, 1, 2000, 2)
+    players = (p("a"), p("b"), p("c"))
+    facts = tuple(r(pid, pid, w(0, width-1), w(0, width)) for pid in ("a", "b", "c"))
+    zeros = (z("b", w(0, width), zero_id="z"), z("c", w(0, width), zero_id="expired", duration=1),
+             z("b", w(1, 1), zero_id="a"), z("a", w(1, 1), zero_id="only"))
+    before = calc(clock, w(1, 1), players, facts, zeros=zeros)
+    rows = {r.player_id: r for r in before.rows}
+    assert [zero.zero_id for zero in rows["b"].disciplinary_zeros] == ["a", "z"]
+    assert rows["b"].points == 0 and rows["a"].points == rows["c"].points == 100
+    assert rows["c"].disciplinary_zeros == ()
+    assert calc(clock, w(1, 1), players, facts, zeros=zeros[::-1]) == before
+    trimmed = calc(clock, w(1, 1), players, facts, zeros=tuple(v for v in zeros if v.zero_id != "expired"))
+    assert trimmed.rows == before.rows and trimmed.input_fingerprint != before.input_fingerprint
+    after = calc(clock, w(1, 2), players, facts, previous=before, zeros=zeros)
+    assert all(row.points == 100 for row in after.rows)
+    with pytest.raises(ValueError, match="Future disciplinary zero"):
+        calc(clock, w(1, 1), players, facts, zeros=(*zeros, z("c", w(1, 2), zero_id="future")))
+
+
+def test_empty_awards_rows_keep_points_order_and_owner_validation():
+    clock = RunCalendar(52, 1, 2030, 3)
+    snapshot = calc(clock, w(0, 3), players=(p("a"), p("b")))
+    assert len(snapshot.rows) > 1 and all(not row.counted_results for row in snapshot.rows)
+    raw = snapshot.model_dump(mode="json")
+    assert CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw)) == snapshot
+
+    raw["rows"][0]["points"] = 1
+    with pytest.raises(ValidationError, match="points do not equal"):
+        CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw))
+    raw["rows"][0]["points"] = 0
+    raw["rows"][0]["rank"] = 2
+    with pytest.raises(ValidationError, match="positions are not canonical"):
+        CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw))
+    raw["rows"][0]["rank"] = 1
+    raw["rows"][0]["player_id"] = raw["rows"][1]["player_id"]
+    with pytest.raises(ValidationError, match="Duplicate ranked player"):
+        CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw))
+
+    zero = calc(clock, w(0, 3), zeros=(z("a", w(0, 2)),))
+    raw = zero.model_dump(mode="json")
+    row, = (entry for entry in raw["rows"] if entry["disciplinary_zeros"])
+    assert not row["counted_results"] and row["points"] == 0
+    row["disciplinary_zeros"][0]["branch_id"] = "foreign"
+    with pytest.raises(ValidationError, match="ineligible"):
+        CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw))

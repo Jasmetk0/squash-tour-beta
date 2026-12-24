@@ -1,0 +1,177 @@
+{
+  "format": "Independent local review. Paired values use before, after order. Common digests are shown once.",
+  "pins": ["47f02065172af195f6a601bf4d74a3b7730b721c", "0ebd63dbc69b83b047ba6f8f4081fbe3b34fd5eb"],
+  "environment": "Linux, CPython 3.11.16, pytest 9.2.0, single logical CPU. Correctness probes only.",
+  "sha256": {
+    "tools/run_pr_critical_shard.py": "8570e143c08301844bc75d0788ddbb85f96aea7714e502f7709c594116a1a16b",
+    "tools/fast_ci_observed_module_seconds.json": "080b534d2e70fd3526ee35a1656e09bd7fd73f88077f5bfe5ff829d1da75491c",
+    "tools/pytest_telemetry.py": ["50ca14a989dd15b22755c9e58a05c2f89df81d35eaf2aef023f279745b9e1c0e", "e7e78266ed0797ea179dd39c99ff38cf8b5e2450f6d49dd94dcce12d77e11673"],
+    "tools/verify_critical_matrix.py": ["b7a27c85f8cb7536e869d044447b7b32d2214cb4a3acae537b8253110cf0c01a", "296f7f7f27248c474f129ec03493f22579b652c46e5547c64a4d565f86af9e72"],
+    ".github/requirements/fast-ci-linux.lock.txt": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "test_settings.py": "3f67773d49c016133d8f72097c91a188f785f55b9ed40077956987b5bfb971b9",
+    "tools/selector_collection.py": ["d3beaf9dea218b2d144f328cafab652ed07b3516f2a941b357e60fe702096c9e", "ee43077493c7d0639b196aef086fafd49d9be2e77c13b9bcb8f5fe59be19facf"],
+    "tools/fast_ci_critical_witness.json": "926a45598faf755de68125b8712007c3751fb0338d681767634ebd5041c621f5",
+    ".github/workflows/test-suite-selector-audit.yml": "da806f11e529671fa016a78183663b53443ff75d3fd31849cafad913e76599af",
+    ".github/workflows/ci.yml": "300699bbba4c66d7e532bca3e3d5e5abb3f5ac54a9d3375db7e8fa544731a026"
+  },
+  "settings": {
+    "method": "Real one-partition CLI and schema-v2 telemetry in an isolated synthetic Git merge. The same two critical test functions run in fresh processes per scenario. The first sets a process variable for leak or sets then restores it for restore. The second alone sets it for after. Start is the launch environment. Each command selects two items.",
+    "columns": ["cli_exit", "event_exit", "teardowns", "second_reached", "stored_settings_equal_to_control"],
+    "null_event_exit": "No completed successful summary. CLI failure is required.",
+    "cases": {
+      "clean": {
+        "variable": "",
+        "where": "start",
+        "results": [[0, 0, 2, true, true], [0, 0, 2, true, true]]
+      },
+      "restored": {
+        "variable": "BETA_ENGINE_NEW_RUN_SAVED_STORAGE",
+        "where": "restore",
+        "results": [[0, 0, 2, true, true], [0, 0, 2, true, true]]
+      },
+      "changed_initial": {
+        "variable": "BETA_ENGINE_NEW_RUN_SAVED_STORAGE",
+        "where": "start",
+        "results": [[0, 0, 2, true, false], [0, 0, 2, true, false]]
+      },
+      "changed_storage": {
+        "variable": "BETA_ENGINE_NEW_RUN_SAVED_STORAGE",
+        "where": "leak",
+        "results": [[0, 0, 2, true, true], [3, 3, 1, false, true]]
+      },
+      "changed_engine": {
+        "variable": "SQUASH_ENGINE_MODE",
+        "where": "leak",
+        "results": [[0, 0, 2, true, true], [3, 3, 1, false, true]]
+      },
+      "changed_encoding": {
+        "variable": "SQUASH_GEN2_SERIAL_RESULT_BYTES",
+        "where": "leak",
+        "results": [[0, 0, 2, true, true], [3, 3, 1, false, true]]
+      },
+      "external": {
+        "variable": "GLOBAL_SLOT_PREPARED_DATABASE",
+        "where": "leak",
+        "results": [[1, null, 2, true, true], [3, 3, 1, false, true]]
+      },
+      "after_storage": {
+        "variable": "BETA_ENGINE_NEW_RUN_SAVED_STORAGE",
+        "where": "after",
+        "results": [[0, 0, 2, true, true], [1, null, 2, true, true]]
+      },
+      "after_engine": {
+        "variable": "SQUASH_ENGINE_MODE",
+        "where": "after",
+        "results": [[0, 0, 2, true, true], [1, null, 2, true, true]]
+      },
+      "after_encoding": {
+        "variable": "SQUASH_GEN2_SERIAL_RESULT_BYTES",
+        "where": "after",
+        "results": [[0, 0, 2, true, true], [1, null, 2, true, true]]
+      },
+      "after_external": {
+        "variable": "GLOBAL_SLOT_PREPARED_DATABASE",
+        "where": "after",
+        "results": [[1, null, 2, true, true], [1, null, 2, true, true]]
+      }
+    },
+    "observations": ["The second item observed each of the four persistent changes before the fix. All four stop before it now.", "All changes in the final test cause failure now. External DB overrides were already refused at exit.", "A legitimate launch setting changed the stored fingerprint. A setting restored inside the test remains allowed. No production leak is alleged."]
+  },
+  "decoder": {
+    "method": "A single strict execution shard with one real node ID and synthetic event rows. The event digest is refreshed except for the stale digest control. This checks only unambiguous decoding at artifact intake, not a hosted run or end-to-end aggregate. A standard Python JSON emitter cannot generate duplicate keys.",
+    "accepted": {
+      "clean": [true, true],
+      "explicit_failure": [false, false],
+      "duplicate_outcome_failed_first": [true, false],
+      "duplicate_outcome_failed_last": [false, false],
+      "duplicate_xfail_true_first": [true, false],
+      "duplicate_checkout_first": [true, false],
+      "duplicate_event_kind_first": [true, false],
+      "boolean_phase_count": [true, false],
+      "duplicate_exit_failure_first": [true, false],
+      "stale_digest_control": [false, false]
+    }
+  },
+  "fixture_signature": {
+    "method": "Retained pytest item triples replayed through exact signature comparisons. The strict collection callback receives minimal item objects constructed from these triples. No production code, GitHub Actions or runtime fixture bodies were executed.",
+    "baseline_critical": 5159,
+    "expanded_critical": 5213,
+    "baseline_sha256": "1c10e12b15f863e32ff335be4a4860c66ea5c23fb61bf657c46c1ce44eeb04be",
+    "expanded_sha256": "b8f0dc7bc1ac1d1757ef29688036f17cf307717676e91022a412677272d0e92c",
+    "common_bindings": {
+      "prepared_slots": 5,
+      "storage_fault_seed": 18,
+      "digest_seed": 2
+    },
+    "sorted_compact_node_to_fixture_json_sha256": "9fce4e5ba9b4790beadeff5c04470fc633aaaa79bd5b69b11ef303615af6b3b5",
+    "after_matches_both_captures": true,
+    "individual_trials_per_operation": {
+      "default": 25,
+      "storage": 18,
+      "telemetry": 25
+    },
+    "individual_rejected": {
+      "drop": {
+        "default": [0, 25],
+        "storage": [0, 18],
+        "telemetry": [0, 25]
+      },
+      "substitute": {
+        "default": [0, 25],
+        "storage": [0, 18],
+        "telemetry": [0, 25]
+      }
+    },
+    "accepted_at_both_pins_all_three_checks": ["unchanged", "other_known_data", "plus_new_fixture", "reversed_fixtures"],
+    "whole_group_accepted": {
+      "all_storage_removed": {
+        "default": [true, false],
+        "storage": [true, false],
+        "telemetry": [true, false]
+      },
+      "all_slot_removed": {
+        "default": [true, false],
+        "storage": [true, true],
+        "telemetry": [true, false]
+      },
+      "all_digest_removed": {
+        "default": [true, false],
+        "storage": [true, true],
+        "telemetry": [true, false]
+      }
+    },
+    "limits": ["The check binds fixture names. Replacing the code inside a same-named fixture requires independent code and behavior review.", "The storage-only comparator covers the 18 storage fault cases. Other modules are protected by the default selection and strict telemetry callbacks."]
+  },
+  "selector": {
+    "method": "Exact selector functions and witness evaluated on an earlier full recorded collection, outside pytest. Each coordinated mutation changes both compared paths. No hosted Actions dispatch or claim that all source fixtures executed.",
+    "sample": {
+      "recorded": 7936,
+      "critical": 5213,
+      "earth": 17,
+      "domain": 27,
+      "storage": 33,
+      "storage_with_seed": 18
+    },
+    "same_count_ID_replacements_rejected_at_both_pins": {
+      "earth": 17,
+      "config": 24,
+      "outcome": 3,
+      "storage": 33
+    },
+    "other_accepted": {
+      "healthy": [true, true],
+      "prior_tests_only": [true, true],
+      "one_sided_storage_seed_loss": [false, false],
+      "coordinated_storage_seed_loss": [true, false],
+      "unwitnessed_replacement": [true, true],
+      "prior_root_reversion_checked_only_by_scheduler": [true, true],
+      "implicit_earth_loss_in_expanded_root": [false, false],
+      "implicit_group_reorder": [true, true],
+      "coordinated_new_skip_marker": [true, true]
+    },
+    "outside_witness_and_earth": {
+      "tests/tools/test_critical_costs.py": 37
+    },
+    "limits": ["A matching signature in an edited and unedited probe at the same commit is not a comparison of fixture behavior against an earlier commit.", "The unexpanded tests-only root is retained for compatibility. Where the proposed scheduler is installed its independent Earth audit forbids removing this root.", "New cases not in the reviewed critical witness or the two named rosters need ongoing review. A new skip may pass collection-only probes and still fail the strict execution verifier."]
+  }
+}

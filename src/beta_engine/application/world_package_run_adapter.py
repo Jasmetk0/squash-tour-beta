@@ -248,8 +248,9 @@ class WorldPackageRunAdapter:
             countries=list(projection.countries),
         )
 
+    @staticmethod
     def project_generation(
-        self, state: RunPackageState, *, package_id: str
+        state: RunPackageState, *, package_id: str
     ) -> RunWorldGenerationProjection:
         versions = [
             version

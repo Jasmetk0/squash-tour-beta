@@ -11,6 +11,7 @@ Usage: python web/acceptance/compact_snapshot_export_browser.py --root work/<cas
 from __future__ import annotations
 
 import argparse
+from contextlib import suppress
 import hashlib
 import json
 import os
@@ -18,6 +19,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from urllib.parse import urlsplit
 
@@ -85,16 +87,29 @@ def main():
         env={**os.environ, **SAVED_V2}, stdout=backend_log, stderr=subprocess.STDOUT,
         start_new_session=True,
     )
-    frontend = subprocess.Popen(
-        ["npm", "--prefix", "web", "run", "dev", "--", "--host", "127.0.0.1",
-         "--port", str(WEB_PORT), "--strictPort"],
-        env={**os.environ, "VITE_API_BASE_URL": api},
-        stdout=frontend_log, stderr=subprocess.STDOUT, start_new_session=True,
-    )
+    frontend = None
+    dist = TemporaryDirectory(prefix="compact-export-browser-dist-")
     evidence = {"run_id": rid, "selected_branch_id": t1, "viewer_branch_id": t3,
                 "fixture": "multi_branch_run: manual match + Viewer Saves, Saved v2"}
     try:
         wait_http(api + "/health", server)
+        # Match the production-client browser setup used for prospect epochs.
+        # The dev server can still compile lazily loaded modules after document
+        # load, obscuring real Admin readiness. Keep the original assertion
+        # timeout and every review, download, Save and SQLite check.
+        vite = ["node", "node_modules/vite/bin/vite.js"]
+        web_env = {**os.environ, "VITE_API_BASE_URL": api}
+        subprocess.run(
+            [*vite, "build", "--outDir", dist.name],
+            cwd="web", env=web_env, stdout=frontend_log, stderr=subprocess.STDOUT,
+            check=True, timeout=180,
+        )
+        frontend = subprocess.Popen(
+            [*vite, "preview", "--outDir", dist.name, "--host", "127.0.0.1",
+             "--port", str(WEB_PORT), "--strictPort"],
+            cwd="web", env=web_env, stdout=frontend_log, stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
         wait_http(web, frontend)
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
@@ -122,7 +137,21 @@ def main():
 
             page.goto(f"{web}/admin/runs/{rid}/manage?branch={t1}")
             panel = page.get_by_role("region", name="Export Saved Branch")
-            expect(panel.get_by_text(head, exact=False).first).to_be_visible()
+            try:
+                expect(panel.get_by_text(head, exact=False).first).to_be_visible()
+            except AssertionError:
+                # The fixture contains synthetic data only. Preserve the actual
+                # page/error observation on failure; never substitute API state
+                # for the required visible Branch/HEAD assertion.
+                with suppress(Exception):
+                    (root / "initial-ui-failure.html").write_text(
+                        page.content(), encoding="utf-8")
+                    (root / "initial-ui-failure.json").write_text(json.dumps({
+                        "url": page.url, "page_errors": errors,
+                        "blocked_requests": blocked,
+                    }, indent=2), encoding="utf-8")
+                    page.screenshot(path=str(root / "initial-ui-failure.png"))
+                raise
             panel.get_by_role("combobox", name="Export scope").select_option("compact")
             expect(panel.get_by_text("Only the current Saved state")).to_be_visible()
             assert not posts, posts
@@ -224,10 +253,12 @@ def main():
                             fresh_head=new_head)
             browser.close()
     finally:
-        stop_process(frontend)
+        if frontend is not None:
+            stop_process(frontend)
         stop_process(server)
         backend_log.close()
         frontend_log.close()
+        dist.cleanup()
 
     # Standalone validation: isolated interpreter, empty cwd, no SQLite connect.
     reader = root / "standalone-reader"

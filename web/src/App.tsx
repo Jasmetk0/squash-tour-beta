@@ -71,6 +71,7 @@ import { RolloverSeasonDetailPage } from './pages/RolloverSeasonDetailPage'
 import { RunDiagnosticsPage } from './pages/RunDiagnosticsPage'
 import { RunPage } from './pages/RunPage'
 import { RunCreatePage } from './pages/RunCreatePage'
+import { ManagedGen2CatalogPage, ManagedGen2CareerPage } from './pages/gen2/ManagedGen2Pages'
 import { RunSimulationPage } from './pages/RunSimulationPage'
 import { AdminRankingCandidatesPage } from './pages/AdminRankingCandidatesPage'
 import { AdminRunBranchesPage } from './pages/AdminRunBranchesPage'
@@ -190,6 +191,8 @@ export default function App(): JSX.Element {
         <Route path="admin/operations" element={<GlobalSimulationTaskCenterPage />} />
         <Route path="admin/compare-runs" element={<SavedCrossRunComparePage />} />
         <Route path="admin/runs/new" element={<RunCreatePage />} />
+        <Route path="admin/gen2" element={<ManagedGen2CatalogPage />} />
+        <Route path="admin/gen2/:nativeRunId/:nativeBranchId" element={<ManagedGen2CareerPage />} />
         <Route path="admin/runs" element={<RunsPage />} />
         <Route path="admin/archive/import" element={<SavedBranchArchiveImportPage />} />
         <Route path="admin/runs/:runId" element={<RunPage />} />

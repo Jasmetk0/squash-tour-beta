@@ -185,13 +185,55 @@ def native_confirmed_results(state, checkpoint, target, clock, *, key=_UNSET):
     return results
 
 
+_VERIFIED_EDITION_RESULTS: OrderedDict = OrderedDict()
+_MAX_VERIFIED_EDITION_ENTRIES = 512
+
+
+def _edition_results_cached(authority, event, clock):
+    # The cross-week cache was introduced for canonical Q/Main results.
+    # Group and legacy Editions have additional played-owner and terminal
+    # publication rules; keep their original, complete validation path.
+    if authority.edition.schema_version != "calendar_tournament_edition.v4":
+        return published_edition_results(authority, event, clock)
+    t_fp = authority.tournament_fingerprint
+    e_fp = getattr(event, "fingerprint", None)
+    if t_fp is None or e_fp is None:
+        return published_edition_results(authority, event, clock)
+    binding = authority.canonical_binding
+    ekey = (
+        authority.edition.edition_id,
+        authority.edition.week.ordinal,
+        t_fp,
+        authority.execution_fingerprint,
+        authority.played_saved_head,
+        getattr(binding, "saved_revision_id", None) if binding is not None else None,
+        e_fp,
+        clock.weeks_per_year,
+        clock.season_start_year_week,
+        clock.start_year,
+        clock.season_count,
+    )
+    with _VERIFIED_RESULTS_LOCK:
+        cached = _VERIFIED_EDITION_RESULTS.get(ekey)
+        if cached is not None:
+            _VERIFIED_EDITION_RESULTS.move_to_end(ekey)
+            return cached
+    computed = tuple(published_edition_results(authority, event, clock))
+    with _VERIFIED_RESULTS_LOCK:
+        _VERIFIED_EDITION_RESULTS[ekey] = computed
+        _VERIFIED_EDITION_RESULTS.move_to_end(ekey)
+        while len(_VERIFIED_EDITION_RESULTS) > _MAX_VERIFIED_EDITION_ENTRIES:
+            _VERIFIED_EDITION_RESULTS.popitem(last=False)
+    return computed
+
+
 def _native_confirmed_results(state, checkpoint, target, clock):
     events = {t.tournament_id: t for t in checkpoint.tournaments}
     return tuple(
         r
         for a in state.editions
         if a.result_confirmed and a.edition.week.ordinal < target.ordinal
-        for r in published_edition_results(a, events[a.edition.edition_id], clock)
+        for r in _edition_results_cached(a, events[a.edition.edition_id], clock)
     )
 
 
@@ -265,6 +307,7 @@ def prepare_native_tour_week(
         seed=command["seed"],
         policy=effective_policy(state, checkpoint.week).development,
         played_counts=counts,
+        weekly_rng=getattr(world, "weekly_rng", None),
     )
     successor = append_native_sporting_week(
         checkpoint,
@@ -276,7 +319,15 @@ def prepare_native_tour_week(
         ),
     )
     results = native_confirmed_results(state, checkpoint, target, clock, key=results_key)
+    from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot
+
     ranking, proof = calculate_native_ranking_from_signed_lifecycle(
+        opening=(
+            state.competition_root_tour
+            if checkpoint.week.ordinal == 0
+            and isinstance(getattr(checkpoint, "competition_root", None), FaxSportingRoot)
+            else None
+        ),
         states=(*lifecycle, successor_life),
         source=source,
         world_package_id=world.world_package_id,

@@ -54,11 +54,11 @@ def read_build(root: Path) -> dict:
     return value
 
 
-def default_data_dir(build: dict) -> Path:
+def default_data_dir(build: dict, *, gen2: bool = False) -> Path:
     base = os.environ.get("LOCALAPPDATA")
     if not base:
         base = str(Path.home() / ".local/share")
-    return Path(base) / "SquashEngine" / "Preview" / build["source_commit"]
+    return Path(base) / "SquashEngine" / ("PreviewGen2" if gen2 else "Preview") / build["source_commit"]
 
 
 class DataLock:
@@ -187,11 +187,36 @@ class FrontendHandler(BaseHTTPRequestHandler):
         logging.getLogger("desktop.frontend").info(format, *args)
 
 
+def stop_on_enter(stop: threading.Event) -> None:
+    """Wait for ENTER on a private copy of the input, and leave an empty input to the process.
+
+    Windows gives the standard input of this process to each helper process of the
+    engine. If it is a pipe that is being read here, the helper never starts.
+    """
+    try:
+        source = os.dup(0)
+    except OSError:
+        return  # started without any input
+    empty = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(empty, 0)
+    os.close(empty)
+
+    def read():
+        with open(source, "rb") as console:
+            if console.readline():
+                stop.set()
+
+    threading.Thread(target=read, name="desktop-console", daemon=True).start()
+
+
 class FrontendServer(ThreadingHTTPServer):
     # POSIX REUSEADDR permits restart after TIME_WAIT, not a second listener.
     # Windows REUSEADDR can steal a live port; use exclusive ownership there.
     allow_reuse_address = os.name != "nt"
     daemon_threads = True
+    # One page asks for a dozen files at once, each on its own connection. Windows
+    # refuses those above the queue, and the default of five loses a page now and then.
+    request_queue_size = 128
 
     def server_bind(self):
         if os.name == "nt":
@@ -219,6 +244,87 @@ def wait_for_thread(thread: threading.Thread | None, label: str) -> None:
         thread.join(timeout=30)
         if thread.is_alive():
             print(f"Waiting for {label} shutdown. Keep this window open.", flush=True)
+
+
+def serve(server, api_socket: socket.socket, failures: list) -> None:
+    """Body of the API thread; a failure is reported to the launcher, never swallowed."""
+    try:
+        if os.name == "nt":
+            # Proactor can leave a reset TCP connection attached to the
+            # server. Use a selector for this loopback HTTP thread.
+            with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+                runner.run(server.serve(sockets=[api_socket]))
+        else:
+            server.run(sockets=[api_socket])
+    except (Exception, SystemExit) as exc:
+        logging.getLogger("desktop.backend").exception("Backend thread failed")
+        failures.append(exc)
+
+
+def wait_until_started(server, thread: threading.Thread, failures: list, stop: threading.Event) -> None:
+    deadline = time.monotonic() + 60
+    while not server.started:
+        if failures or not thread.is_alive() or stop.is_set():
+            raise LaunchError("Backend startup failed. See launcher.log; data was retained.")
+        if time.monotonic() >= deadline:
+            raise LaunchError("Backend startup timed out. See launcher.log.")
+        time.sleep(0.05)
+
+
+GEN2_CAREERS = "gen2-careers"
+GEN2_PAGE = "http://127.0.0.1:8000/admin/runs/new"
+
+
+def host_gen2(root: Path, data: Path, stop: threading.Event, *, open_browser: bool) -> None:
+    """Experimental Gen II careers. One loopback port serves the Admin and its page."""
+    import uvicorn
+
+    try:
+        api_socket = reserve_api_socket()
+    except OSError as exc:
+        raise LaunchError("Port 8000 is in use. Stop the other application and retry.") from exc
+    server = api_thread = None
+    locks = contextlib.ExitStack()
+    previous_cwd = Path.cwd()
+    try:
+        locks.enter_context(DataLock(data))
+        prepare_data(root, data, read_build(root))
+        logging.basicConfig(filename=data / "launcher.log", encoding="utf-8",
+                            level=logging.INFO, force=True)
+        os.chdir(data)
+        from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+        # The runtime format is chosen before the first import of the ledger.
+        configure_internal_runtime()
+        from beta_engine.api.gen2_managed_admin import create_managed_admin_app
+        from beta_engine.experiment_gen2.managed_registry import ManagedRegistryError
+
+        try:
+            app = create_managed_admin_app(data / GEN2_CAREERS, port=8000, dist=root / "web/dist")
+        except (ValueError, ManagedRegistryError) as exc:
+            raise LaunchError("Gen II careers cannot be opened: " + str(exc)) from exc
+        server = uvicorn.Server(uvicorn.Config(
+            app, host="127.0.0.1", port=8000, loop="asyncio", http="h11",
+            ws="none", log_config=None, access_log=False, proxy_headers=False,
+        ))
+        failures: list = []
+        api_thread = threading.Thread(target=serve, args=(server, api_socket, failures), name="desktop-gen2")
+        api_thread.start()
+        wait_until_started(server, api_thread, failures, stop)
+        print("READY " + GEN2_PAGE, flush=True)
+        if open_browser:
+            webbrowser.open(GEN2_PAGE)
+        while not stop.wait(0.2):
+            if failures or not api_thread.is_alive():
+                raise LaunchError("The local server stopped. See launcher.log; saved data was retained.")
+    finally:
+        if server:
+            server.should_exit = True
+        # A running command finishes before the data folder is released.
+        wait_for_thread(api_thread, "engine")
+        api_socket.close()
+        os.chdir(previous_cwd)
+        locks.close()
 
 
 def host(root: Path, data: Path, stop: threading.Event, *, open_browser: bool) -> None:
@@ -258,30 +364,10 @@ def host(root: Path, data: Path, stop: threading.Event, *, open_browser: bool) -
             app, host="127.0.0.1", port=8000, loop="asyncio", http="h11",
             ws="none", log_config=None, access_log=False,
         ))
-        failures = []
-
-        def api_main():
-            try:
-                if os.name == "nt":
-                    # Proactor can leave a reset TCP connection attached to the
-                    # server. Use a selector for this loopback HTTP thread.
-                    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
-                        runner.run(server.serve(sockets=[api_socket]))
-                else:
-                    server.run(sockets=[api_socket])
-            except (Exception, SystemExit) as exc:
-                logging.getLogger("desktop.backend").exception("Backend thread failed")
-                failures.append(exc)
-
-        api_thread = threading.Thread(target=api_main, name="desktop-api")
+        failures: list = []
+        api_thread = threading.Thread(target=serve, args=(server, api_socket, failures), name="desktop-api")
         api_thread.start()
-        deadline = time.monotonic() + 60
-        while not server.started:
-            if failures or not api_thread.is_alive() or stop.is_set():
-                raise LaunchError("Backend startup failed. See launcher.log; data was retained.")
-            if time.monotonic() >= deadline:
-                raise LaunchError("Backend startup timed out. See launcher.log.")
-            time.sleep(0.05)
+        wait_until_started(server, api_thread, failures, stop)
         web_thread = threading.Thread(target=frontend.serve_forever, name="desktop-ui")
         web_thread.start()
         print("READY http://127.0.0.1:5173", flush=True)
@@ -495,6 +581,10 @@ def offline_backup(root: Path, data: Path, destination: Path) -> dict:
     if destination.exists():
         raise LaunchError("Backup destination already exists; choose a new ZIP name.")
 
+    if (data / GEN2_CAREERS).is_dir() and not (data / "beta_engine.db").exists():
+        raise LaunchError("Gen II careers have no ZIP backup yet. With the program stopped, "
+                          "copy the whole folder " + str(data) + "; nothing was changed.")
+
     with DataLock(data):
         try:
             owner = json.loads((data / "preview-owner.json").read_text(encoding="utf-8"))
@@ -576,6 +666,8 @@ def main(argv=None) -> int:
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     parser = argparse.ArgumentParser(description="Squash Engine internal Windows preview")
     parser.add_argument("--no-browser", action="store_true", help="Do not open a browser automatically")
+    parser.add_argument("--gen2", action="store_true",
+                        help="Open the experimental Gen II careers; they keep a separate data folder")
     parser.add_argument("--data-dir", type=Path, help="Advanced: empty or same-build test data folder")
     parser.add_argument("--version", action="store_true")
     parser.add_argument("--backup", action="store_true", help="Create a safe offline ZIP backup")
@@ -596,7 +688,7 @@ def main(argv=None) -> int:
             return 0
         if args.backup_output and not args.backup:
             raise LaunchError("--backup-output requires --backup.")
-        data = (args.data_dir or default_data_dir(build)).resolve()
+        data = (args.data_dir or default_data_dir(build, gen2=args.gen2)).resolve()
         if data == root or data.is_relative_to(root):
             raise LaunchError("Data must be outside the downloaded program folder.")
         if args.backup:
@@ -609,19 +701,11 @@ def main(argv=None) -> int:
         print("Data: " + str(data), flush=True)
         print("Save in Admin, then press ENTER here to stop. / Uloz v Adminu, pak zde stiskni ENTER.", flush=True)
         stop = threading.Event()
-
-        def input_stop():
-            try:
-                input()
-            except EOFError:
-                return
-            stop.set()
-
-        threading.Thread(target=input_stop, name="desktop-console", daemon=True).start()
+        stop_on_enter(stop)
         # Ctrl+C also requests a graceful lifespan shutdown; no updater or tray.
         for sig in (signal.SIGINT, signal.SIGTERM):
             signal.signal(sig, lambda *_: stop.set())
-        host(root, data, stop, open_browser=not args.no_browser)
+        (host_gen2 if args.gen2 else host)(root, data, stop, open_browser=not args.no_browser)
         print("STOPPED / UKONCENO. Saved data retained.", flush=True)
         return 0
     except (LaunchError, OSError) as exc:

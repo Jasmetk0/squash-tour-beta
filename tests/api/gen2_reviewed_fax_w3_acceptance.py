@@ -1,0 +1,168 @@
+"""Opt-in real W3 Admin acceptance; never used by routine test collection.
+
+Provide an already reviewed immutable publication file and its independent SHA.
+The temporary career is disposable and only match counts leave the process.
+"""
+
+import argparse
+from contextlib import contextmanager
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+from beta_engine.experiment_gen2.fax_admin_review import FaxW3AdminReview
+from tests.api.test_saved_revision_history_api import _free_port
+from tests.support.gen2_http import save_request
+from tools.audit_gen2_fax_saved_pilot import _closed_digest, audit_local_saved_pilot
+
+
+@contextmanager
+def _serve(path, review_path):
+    port = _free_port()
+    base = f"http://127.0.0.1:{port}"
+    with tempfile.TemporaryFile() as logs:
+        command = [
+            sys.executable, "-m", "beta_engine.experiment_gen2.internal",
+            "serve-reviewed-fax-w3", str(path), "--review", str(review_path),
+            "--port", str(port),
+        ]
+        server = subprocess.Popen(command, stdout=logs, stderr=logs)
+        try:
+            until = time.monotonic() + 600
+            while server.poll() is None and time.monotonic() < until:
+                try:
+                    _request(base, "GET", "/health", 200, timeout=1)
+                    break
+                except OSError:
+                    time.sleep(.2)
+            else:
+                raise RuntimeError("Reviewed W3 server failed to start")
+            yield base
+        finally:
+            if server.poll() is None:
+                server.terminate()
+                server.wait(timeout=20)
+
+
+def _request(base, method, path, status, payload=None, *, timeout=180):
+    request = Request(
+        base + path, method=method,
+        data=None if payload is None else json.dumps(payload).encode(),
+        headers={"content-type": "application/json"},
+    )
+    try:
+        response = urlopen(request, timeout=timeout)
+    except HTTPError as exc:
+        response = exc
+    with response:
+        if response.status != status:
+            raise RuntimeError(f"Expected HTTP {status}, got {response.status} for {method}")
+        return json.load(response)
+
+
+def _history_detail(base, url, revision_id):
+    return _request(base, "GET", url + "/saved-revisions/" + revision_id, 200)
+
+
+def _stable_detail(detail):
+    return {key: value for key, value in detail.items() if key != "is_branch_head"}
+
+
+def _slot(base, url, view, name, *, expected_slot=1):
+    command = {
+        "command_id": name, "action": "next-slot",
+        "expected_saved_head": view["saved_head_revision_id"],
+        "expected_checkpoint_fingerprint": view["checkpoint_fingerprint"],
+        "expected_tour_fingerprint": view["tour_fingerprint"],
+        "operator_label": "Private acceptance",
+        "audit_reason": "Verify a bounded reviewed W3 continuation through shared Admin",
+    }
+    preview = _request(base, "POST", url + "/preview", 200, command)
+    packed = {
+        "command": preview["command"],
+        "expected_preview_fingerprint": preview["preview_fingerprint"],
+        "explicit_confirmation": True,
+    }
+    result = _request(base, "POST", url + "/execute", 201, packed)
+    assert result["match_ids"] and result["slot"] == expected_slot
+    draft = _request(base, "GET", url, 200)
+    receipt = _request(base, "POST", url + "/save", 201, save_request(draft))
+    return result, receipt["saved_revision"]
+
+
+def run(source, expected_sha256, review_path):
+    review = FaxW3AdminReview.model_validate_json(review_path.read_bytes())
+    source = source.resolve(strict=True)
+    identity = source.stat()
+    if _closed_digest(source) != expected_sha256:
+        raise ValueError("Source does not match the reviewed primary hash")
+    url = f"/admin/runs/{review.run_id}/branches/{review.branch_id}/calendar-tour"
+    with tempfile.TemporaryDirectory(prefix="gen2-w3-admin-witness-") as dirname:
+        private = Path(dirname) / "copy.sqlite"
+        shutil.copyfile(source, private)
+        if _closed_digest(private) != expected_sha256:
+            raise ValueError("Disposable copy does not match reviewed primary")
+        started = time.monotonic()
+        with _serve(private, review_path) as base:
+            initial = _request(base, "GET", url, 200)
+            assert initial["saved_head_revision_id"] == review.publication_revision
+            first, future = _slot(base, url, initial, "w3-witness-first-branch")
+        with _serve(private, review_path) as base:
+            cold = _request(base, "GET", url, 200)
+            assert cold["saved_head_revision_id"] == future["revision_id"]
+            old = _stable_detail(_history_detail(base, url, future["revision_id"]))
+            restore_path = url + "/saved-revisions/" + review.publication_revision
+            reviewed = _request(base, "GET", restore_path + "/restore-preflight", 200)
+            receipt = _request(base, "POST", restore_path + "/restore", 201,
+                               {**reviewed["review"], "explicit_confirmation": True})
+            assert receipt["saved_revision"]["parent_revision_id"] == future["revision_id"]
+            assert receipt["saved_revision"]["parent_root"] == future["content_hash"]
+            restored = _request(base, "GET", url, 200)
+            assert restored["checkpoint_fingerprint"] == initial["checkpoint_fingerprint"]
+            assert _stable_detail(_history_detail(base, url, future["revision_id"])) == old
+            second, resumed = _slot(base, url, restored, "w3-witness-restored-branch")
+            assert set(second["match_ids"]) == set(first["match_ids"])
+            assert resumed["content_hash"] != future["content_hash"]
+        with _serve(private, review_path) as base:
+            cold = _request(base, "GET", url, 200)
+            assert cold["saved_head_revision_id"] == resumed["revision_id"]
+            assert _stable_detail(_history_detail(base, url, future["revision_id"])) == old
+            _request(base, "GET", restore_path + "/restore-preflight", 409)
+            later, final = _slot(base, url, cold, "w3-witness-next-after-restart", expected_slot=2)
+            assert not set(later["match_ids"]) & set(second["match_ids"])
+            assert final["parent_revision_id"] == resumed["revision_id"]
+            assert _stable_detail(_history_detail(base, url, future["revision_id"])) == old
+        with private.open("rb") as data:
+            digest = hashlib.file_digest(data, "sha256").hexdigest()
+        proof = audit_local_saved_pilot(
+            private, expected_sha256=digest, run_id=review.run_id, branch_id=review.branch_id,
+            expected_head=(final["revision_id"], final["content_hash"]), mode="four-w3-resumed",
+        )["audit"]
+        assert proof["restore_revisions"] == 1 and proof["anchor"] == "not-used"
+    if _closed_digest(source) != expected_sha256 or (
+        source.stat().st_dev, source.stat().st_ino
+    ) != (identity.st_dev, identity.st_ino):
+        raise ValueError("Original source changed")
+    return {"matches_each_first_slot": len(first["match_ids"]), "new_slot_matches": len(later["match_ids"]),
+            "independent_commands": proof["steps"],
+            "restores": 1, "seconds": round(time.monotonic() - started, 3)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db", type=Path, required=True)
+    parser.add_argument("--sha256", required=True)
+    parser.add_argument("--review", type=Path, required=True)
+    options = parser.parse_args()
+    print(json.dumps(run(options.db, options.sha256, options.review), sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

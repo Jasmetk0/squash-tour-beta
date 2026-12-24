@@ -335,3 +335,50 @@ def test_model_hash_reuse_requires_type_exact_values_and_handles_unknown_types()
     assert not _same_model_value(float('nan'), float('nan'))
     assert _same_model_value(float('inf'), float('inf'))
     assert not _same_model_value({'value': object()}, {'value': object()})
+
+
+def test_decoded_model_copy_preserves_aliases_but_never_shares_fields():
+    from pydantic import BaseModel, ConfigDict
+    from beta_engine.infrastructure.db.native_fork_source_projection import _copy_decoded_value
+
+    class Row(BaseModel):
+        model_config = ConfigDict(frozen=True)
+        amount: int
+
+    class Group(BaseModel):
+        items: tuple[Row, ...]
+
+    row = Row(amount=1)
+    group = Group(items=(row, row))
+    result, _ = _copy_decoded_value((group, row, row.__dict__))
+    group_copy, row_copy, fields_copy = result
+    assert group_copy.items[0] is group_copy.items[1] is row_copy
+    assert row_copy is not row and fields_copy is row_copy.__dict__
+    fields_copy["amount"] = 2
+    row_copy.__pydantic_fields_set__.clear()
+    assert row.amount == 1 and row.__pydantic_fields_set__ == {"amount"}
+    mutated = row.model_copy(update={"amount": {"raw": [3]}})
+    copy, _ = _copy_decoded_value(mutated)
+    copy.amount["raw"].append(4)
+    assert mutated.amount == {"raw": [3]}
+
+
+def test_projected_copy_retains_deepcopy_hooks_and_private_values():
+    from pydantic import BaseModel, ConfigDict, PrivateAttr
+    from beta_engine.infrastructure.db.native_fork_source_projection import _copy_decoded_value
+
+    class Special(BaseModel):
+        model_config = ConfigDict(extra="allow")
+        _state: list = PrivateAttr(default_factory=list)
+
+    class Custom(BaseModel):
+        def __deepcopy__(self, memo=None):
+            copied.append(True)
+            return super().__deepcopy__(memo)
+
+    copied = []
+    original = Special(data=[1])
+    clone, _ = _copy_decoded_value((original, Custom()))
+    clone[0]._state.append(1)
+    clone[0].data.append(2)
+    assert not original._state and original.data == [1] and copied == [True]

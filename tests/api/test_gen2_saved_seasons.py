@@ -1,0 +1,190 @@
+"""Real L5 blobs with a small synthetic Tour manifest and separate draft."""
+
+import sqlite3
+from contextlib import closing
+from types import SimpleNamespace
+
+import pytest
+
+from beta_engine.application.calendar_tour_season_summary import (
+    completed_season_indices,
+)
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.tournaments.calendar_tour import CalendarTourTransition
+from beta_engine.experiment_gen2.edition_inspection import EditionInspection
+from beta_engine.experiment_gen2.l2 import TOUR_KEY
+from beta_engine.experiment_gen2.l5store import (
+    HEADER_L5,
+    ClosedSeq,
+    L5Store,
+    digest_text,
+    u_text,
+)
+from beta_engine.experiment_gen2.ledger import GENESIS, G2IntegrityError
+from beta_engine.experiment_gen2.runtime_l5 import (
+    CLOSING_POLICY,
+    FP_DOMAIN,
+    L5Runtime,
+    acc_fold,
+)
+from beta_engine.experiment_gen2.saved_seasons import SavedSeasons
+
+pytestmark = pytest.mark.pr_critical
+NAME = "tour.transitions"
+
+
+def _transition(n):
+    def at(i):
+        return RunWeekPosition(
+            calendar=RunCalendar(2, 1, 2030, 4), season_index=i // 2, week=i % 2 + 1
+        )
+
+    return CalendarTourTransition(
+        command_id=str(n),
+        completed_week=at(n),
+        target_week=at(n + 1),
+        ranking_fingerprint="a" * 64,
+        sporting_advance_fingerprint="b" * 64,
+        health_fingerprint="c" * 64,
+        retired_player_ids=(),
+        ages=(),
+        public_event={
+            "kind": "season_transition_completed"
+            if n % 2
+            else "week_transition_completed"
+        },
+    )
+
+
+@pytest.fixture
+def store(tmp_path):
+    with closing(L5Store(tmp_path / "saved.db", create=True)) as db:
+        yield db
+
+
+def _head(store, rid, n, *, pointer="branch", damage=None):
+    rows = [_transition(i) for i in range(n)]
+    hashes = [store.put_blob(u_text(row.model_dump(mode="json"))) for row in rows]
+    closed = ClosedSeq(NAME)
+    for i, digest in enumerate(hashes[:-1]):
+        closed.append(store, [digest], [], start=i)
+    if damage in ("foreign", "gap"):
+        segment = store.get_json(closed.tail[-1])
+        segment.update(
+            {"seq": "tour.receipts"} if damage == "foreign" else {"start": 99}
+        )
+        closed.tail[-1] = store.put_blob(u_text(segment))
+    summary = {
+        "kind": "g2.l5.summary.v1",
+        "closing_policy": CLOSING_POLICY,
+        "closed": {NAME: closed.to_json()},
+    }
+    part = {
+        "base": closed.base,
+        "closed_root": closed.root,
+        "window": hashes[-1:],
+        "count": n,
+        "closed_acc": acc_fold(GENESIS, hashes[:-1]),
+        "acc": acc_fold(GENESIS, hashes),
+    }
+    if damage in part:
+        part[damage] = 77 if damage in ("base", "count") else "0" * 64
+    signed = SimpleNamespace(week=rows[-1].target_week, transitions=tuple(rows[-1:]))
+    frame = {
+        "run_id": "run",
+        "branch_id": "branch",
+        "week": signed.week.model_dump(mode="json"),
+    }
+    tour = {"kind": FP_DOMAIN["tour"], "frame": frame, "seqs": {NAME: part}}
+    header = {
+        "format": HEADER_L5,
+        "run_id": "run",
+        "revision_id": rid,
+        "sequence": n,
+        "branch_id": pointer,
+        "sporting_branch_id": "branch",
+        "components": {TOUR_KEY: store.put_blob(u_text(tour))},
+        "summary": store.put_blob(u_text(summary)),
+        "tour_fingerprint": digest_text(u_text(L5Runtime._logical(tour))),
+    }
+    return SimpleNamespace(
+        store=store,
+        run_id="run",
+        pointer_id=pointer,
+        branch_id="branch",
+        head_id=rid,
+        head_root=store.put_revision(header),
+        signed=signed,
+        closed={NAME: closed},
+        state=SimpleNamespace(transitions=rows),
+    )
+
+
+def test_only_saved_boundaries_survive_retention_and_pointer_changes(store):
+    reader = SavedSeasons()
+    early = _head(store, "early", 1)
+    boundary = _head(store, "boundary", 2)
+    later = _head(store, "later", 3)
+    sibling = _head(store, "fork", 5, pointer="sibling")
+    early.closed = later.closed
+    early.state = sibling.state
+    for rt, expected in (
+        (early, ()),
+        (boundary, (0,)),
+        (later, (0,)),
+        (sibling, (0, 1)),
+        (early, ()),
+    ):
+        assert reader.project(rt, completed_season_indices(rt.signed)) == expected
+    assert reader.project(sibling, (1, 2)) == (0, 1, 2)
+
+
+def test_admin_without_closed_editions_still_projects_saved_seasons(store):
+    rt = _head(store, "after", 3)
+    rt.closed["tour.editions"] = ClosedSeq("tour.editions")
+    store.move_branch("run", "branch", rt.head_id, rt.head_root)
+    rt._replay = False
+    rt._require_adopted = lambda: None
+    rt._check_head = lambda: L5Runtime._check_head(rt)
+    view = {"saved_completed_seasons": completed_season_indices(rt.signed)}
+    assert view["saved_completed_seasons"] == ()
+    assert EditionInspection().attach(rt, view)["saved_completed_seasons"] == (0,)
+
+
+def test_foreign_pointer_and_substituted_window_are_rejected(store):
+    rt = _head(store, "saved", 3)
+    rt.pointer_id = "sibling"
+    with pytest.raises(G2IntegrityError):
+        SavedSeasons().project(rt, ())
+    rt.pointer_id = "branch"
+    rt.signed.transitions = (_transition(1),)
+    with pytest.raises(G2IntegrityError):
+        SavedSeasons().project(rt, (0,))
+
+
+@pytest.mark.parametrize(
+    "damage", ["foreign", "gap", "count", "base", "closed_root", "closed_acc", "acc"]
+)
+def test_invalid_saved_prefix_is_rejected_even_with_rehashed_header(store, damage):
+    with pytest.raises(G2IntegrityError):
+        SavedSeasons().project(_head(store, "broken", 3, damage=damage), ())
+
+
+@pytest.mark.parametrize("external", [False, True])
+def test_warm_reads_skip_history_until_sqlite_changes(store, external):
+    rt = _head(store, "saved", 3)
+    reader = SavedSeasons()
+    digest = rt.closed[NAME].element_digests(store)[-1]
+    assert reader.project(rt, ()) == (0,)
+    reads = store.counters.blobs_read
+    assert reader.project(rt, ()) == (0,)
+    assert store.counters.blobs_read == reads
+    with closing(sqlite3.connect(store.path)) as other:
+        writer = other if external else store.db
+        with writer:
+            writer.execute(
+                "UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,)
+            )
+        with pytest.raises(G2IntegrityError):
+            reader.project(rt, ())

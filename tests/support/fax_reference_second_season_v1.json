@@ -1,0 +1,36 @@
+{
+  "schema_version": "fax_second_season.v1",
+  "season": "2001/2002",
+  "category_changes": {
+    "021": "PLATINUM",
+    "037": "PLATINUM",
+    "062": "GOLD"
+  },
+  "removed": [
+    "027",
+    "060"
+  ],
+  "moved": {
+    "014": 11,
+    "034": 25,
+    "051": 38,
+    "068": 51
+  },
+  "new": {
+    "A": {
+      "category": "GOLD",
+      "week": 24,
+      "host": "ENG"
+    },
+    "B": {
+      "category": "PLATINUM",
+      "week": 40,
+      "host": "QAT"
+    },
+    "C": {
+      "category": "GOLD",
+      "week": 50,
+      "host": "ENG"
+    }
+  }
+}

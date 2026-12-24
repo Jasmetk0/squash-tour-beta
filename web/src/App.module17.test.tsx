@@ -3453,6 +3453,7 @@ describe('Module 17 pages through routes', () => {
   it('renders the Viewer MSA home route with active run status links without duplicate run navigation', async () => {
     localStorage.setItem('beta_engine:viewer_active_product_run_id', 'product-run-1')
     localStorage.setItem('beta_engine:viewer_active_run_id', 'legacy-run-1')
+    api.getViewerOfficialRunContext.mockImplementation(async (runId: string) => viewerOfficialContext(runId, 'legacy-run-1'))
     api.listRuns.mockResolvedValueOnce({ runs: [] })
     api.getRun.mockResolvedValueOnce({
       run: { run_id: 'legacy-run-1', season: 2027, seed: 5, next_event_index: 0, total_events: 0, completed_event_ids: [] },
@@ -3476,8 +3477,10 @@ describe('Module 17 pages through routes', () => {
     api.getFinalsSummary.mockResolvedValueOnce({ run_id: 'legacy-run-1', season: 2027, qualification: null, result: null })
     renderAppAt('/viewer')
     expect(await screen.findByRole('heading', { name: /MSA Squash/, level: 2 })).toBeInTheDocument()
-    expect(screen.getAllByText(/legacy-run-1/)[0]).toBeInTheDocument()
+    const activeRun = within(await screen.findByRole('region', { name: 'Active Viewer run status' }))
+    expect(activeRun.getByRole('heading', { name: 'Active Viewer run: legacy-run-1' })).toBeInTheDocument()
     expect(api.getViewerOfficialRunContext).toHaveBeenCalledWith('product-run-1')
+    expect(await activeRun.findByLabelText('Active run summary fields')).toHaveTextContent('Product Run product-run-1')
     expect(api.getViewerTournamentHistory).toHaveBeenCalledWith('product-run-1')
     expect(api.listViewerOfficialRankingHistory).toHaveBeenCalledWith('product-run-1')
     expect(api.getViewerFinalsRace).toHaveBeenCalledWith('product-run-1')

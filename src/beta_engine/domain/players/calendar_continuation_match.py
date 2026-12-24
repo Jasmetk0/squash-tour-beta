@@ -3,8 +3,9 @@
 No implicit recovery, development, ranking award or Week Transition. Each event
 reads one frozen population checkpoint, then applies existing match effects.
 """
+import hashlib
 from types import SimpleNamespace
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field, model_validator
 
@@ -20,6 +21,7 @@ from beta_engine.domain.players.calendar_match_state import (
 )
 from beta_engine.domain.players.calendar_sporting_week import age_in_run_years
 from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.canonical_records import canonical_bytes, dumped_bytes, join_object
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.simulation_slots import (
     CanonicalMatchInputProjectionPolicy,
@@ -51,9 +53,14 @@ class CalendarContinuationMatch(FrozenInput):
     effective_health: EffectiveMatchHealthSnapshot | None = None
     effects: tuple[CalendarMatchEffect, CalendarMatchEffect]
     log_anchor_hash: str = Field(pattern=r'^[0-9a-f]{64}$')
+    # Set only by a history page (experiment_gen2/sealed_matches.py), never by decoding or play:
+    # such a record is not evidence by itself, the confirmed fingerprint of its Edition proves its bytes.
+    sealed_bytes: ClassVar[bytes | None] = None
 
     @model_validator(mode='after')
     def validate_evidence(self):
+        if self.sealed_bytes is not None:
+            return self
         ctx, result = self.input_context, self.result
         ids = (ctx.player_a.player.player_id, ctx.player_b.player.player_id)
         if (self.schema_version == 'calendar_continuation_match.v1' and self.week.ordinal != 0) or len(set(ids)) != 2:
@@ -95,20 +102,22 @@ class CalendarContinuationMatch(FrozenInput):
 
 
 def continuation_anchor(value):
-    return canonical_hash({
+    plain = {
         'schema_version': ('calendar_continuation_match_anchor.v1' if getattr(value, 'schema_version', 'calendar_continuation_match.v1') == 'calendar_continuation_match.v1' else 'calendar_continuation_match_anchor.v2'),
-        'run_id': value.run_id, 'branch_id': value.branch_id,
-        'week': value.week.model_dump(mode='json'), 'sequence': value.sequence,
+        'run_id': value.run_id, 'branch_id': value.branch_id, 'sequence': value.sequence,
         'request_fingerprint': value.request_fingerprint,
         'source_saved_head': value.source_saved_head,
         'source_checkpoint_fingerprint': value.source_checkpoint_fingerprint,
-        'context': value.input_context.model_dump(mode='json'), 'seed': value.seed,
-        'canonical_projections': [p.model_dump(mode='json') for p in value.canonical_projections],
-        'projection_policy': value.projection_policy.model_dump(mode='json'),
-        'state_policy': value.state_policy.model_dump(mode='json'),
-        'source_health_fingerprint': value.source_health_fingerprint,
-        'effective_health': value.effective_health.model_dump(mode='json') if value.effective_health else None,
-    })
+        'seed': value.seed, 'source_health_fingerprint': value.source_health_fingerprint,
+    }
+    # The canonical hash of one object with all of these members.
+    return hashlib.sha256(join_object({
+        **{name: canonical_bytes(item) for name, item in plain.items()},
+        'week': dumped_bytes(value.week), 'context': dumped_bytes(value.input_context),
+        'canonical_projections': b'[' + b','.join(map(dumped_bytes, value.canonical_projections)) + b']',
+        'projection_policy': dumped_bytes(value.projection_policy), 'state_policy': dumped_bytes(value.state_policy),
+        'effective_health': dumped_bytes(value.effective_health) if value.effective_health else b'null',
+    })).hexdigest()
 
 
 def continuation_projections(checkpoint, world, ids, policy=None, *, source_fingerprint=None):

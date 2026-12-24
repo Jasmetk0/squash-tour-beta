@@ -25,9 +25,12 @@ from beta_engine.domain.players.turn_pro_model import (
     InitialTurnProEvidence,
     InitialTurnProPlayer,
     TurnProModelPolicy,
+    default_turn_pro_model_policy,
     initial_professional_ids,
 )
 from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.players.calendar_sporting_week import LogicalWeeklyRng
+from beta_engine.domain.tournaments.entry_portfolio import EntryResultFormat
 from beta_engine.domain.run_packages import canonical_hash
 
 
@@ -83,6 +86,8 @@ class CalendarInitialWorldState(FrozenInput):
     audit_reason: str = Field(min_length=1, max_length=1000)
     adoption_request_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     lifecycle_policy: PlayerLifecyclePolicy
+    weekly_rng: LogicalWeeklyRng | None = Field(default=None, exclude_if=lambda v: v is None)
+    entry_result_format: EntryResultFormat | None = Field(default=None, exclude_if=lambda v: v is None)
     # Master v87 only; omitted otherwise so every earlier world keeps its bytes.
     initial_turn_pro: InitialTurnProEvidence | None = Field(
         default=None, exclude_if=lambda v: v is None
@@ -128,6 +133,13 @@ class CalendarInitialWorldState(FrozenInput):
             )
         if self.initial_turn_pro is not None:
             evidence = self.initial_turn_pro
+            if evidence.history_branch_id is not None and (
+                self.run_calendar != RunCalendar.fax_default()
+                or self.lifecycle_policy.policy_id != "fax-opening-native.v1"
+                or self.world_package_id != "official_fax_world"
+                or self.bootstrap_seed != evidence.seed
+            ):
+                raise ValueError("Weekly opening v3 is restricted to the FAX test copy")
             expected = initial_turn_pro_evidence(
                 run_id=self.run_id,
                 run_calendar=self.run_calendar,
@@ -135,6 +147,7 @@ class CalendarInitialWorldState(FrozenInput):
                 model=evidence.model,
                 seed=evidence.seed,
                 sporting_bootstrap_policy=evidence.sporting_bootstrap_policy,
+                history_branch_id=evidence.history_branch_id,
             )
             if expected != evidence:
                 raise ValueError("Opening Turn Pro evidence differs from its recomputation")
@@ -147,7 +160,7 @@ class CalendarInitialWorldState(FrozenInput):
 
 def initial_turn_pro_evidence(
     *, run_id, run_calendar: RunCalendar, players, model: TurnProModelPolicy, seed,
-    sporting_bootstrap_policy=None,
+    sporting_bootstrap_policy=None, history_branch_id=None,
 ) -> InitialTurnProEvidence:
     """Master v87: who had already turned pro before opening Week 1 (pure)."""
     from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
@@ -158,6 +171,22 @@ def initial_turn_pro_evidence(
     if model.uses_self_perception:
         bootstrap = (PlayerSportingBootstrapPolicy.model_validate(sporting_bootstrap_policy)
                      if sporting_bootstrap_policy is not None else PlayerSportingBootstrapPolicy())
+
+    if history_branch_id is not None:
+        from beta_engine.application.fax_preseason import PreseasonSource, preseason_decisions
+
+        if bootstrap is None or model.decision_evidence is None:
+            raise ValueError("Weekly Turn Pro requires the recorded self-perception policy")
+        decisions = preseason_decisions(
+            PreseasonSource(run_id, history_branch_id, run_calendar, seed),
+            players=players, model=model, bootstrap=bootstrap,
+        )
+        return InitialTurnProEvidence(
+            schema_version="initial_turn_pro.v3", model=model, seed=seed,
+            sporting_bootstrap_policy=bootstrap.model_dump(mode="json"),
+            history_branch_id=history_branch_id,
+            professional_player_ids=tuple(d.player_id for d in decisions),
+        )
 
     def observation(player):
         if bootstrap is None:
@@ -245,3 +274,63 @@ def derive_calendar_bootstrap_lifecycle(
     from beta_engine.domain.players.calendar_lifecycle import bootstrap_calendar_lifecycle
 
     return bootstrap_calendar_lifecycle(world)
+
+
+def build_calendar_initial_population(run_id, branch_id, request, pool, *, history_branch_id=None):
+    """Apply the same bootstrap and recorded Turn Pro policy to a reviewed pool."""
+    calendar = RunCalendar.from_metadata(pool.run_calendar)
+    bootstrap_fp = canonical_hash(
+        {
+            "algorithm": "calendar_initial_world_bootstrap.v2",
+            "pool_preview_fingerprint": pool.preview_fingerprint,
+            "lifecycle_policy": request.lifecycle_policy.model_dump(mode="json"),
+        }
+    )
+    players = tuple(
+        sorted(
+            (
+                bootstrap_calendar_player(
+                    p,
+                    seed=request.generation.seed,
+                    bootstrap_fingerprint=bootstrap_fp,
+                )
+                for p in pool.result.players
+            ),
+            key=lambda p: p.player_id,
+        )
+    )
+    world = CalendarInitialWorldState(
+        run_id=run_id,
+        branch_id=branch_id,
+        run_calendar=calendar,
+        season=calendar.label(0),
+        players=players,
+        source_season=calendar.label(0),
+        source_fingerprint=pool.preview_fingerprint,
+        world_package_id=request.generation.world_package_id,
+        world_country_content_fingerprint=pool.world_country_content_fingerprint,
+        world_generation_content_fingerprint=pool.world_generation_content_fingerprint,
+        run_world_pool_preview_fingerprint=pool.preview_fingerprint,
+        bootstrap_seed=request.generation.seed,
+        bootstrap_fingerprint=bootstrap_fp,
+        adopted_by_command_id=request.command_id,
+        audit_label=request.audit_label,
+        audit_reason=request.audit_reason,
+        adoption_request_fingerprint=request.fingerprint(run_id, branch_id),
+        lifecycle_policy=request.lifecycle_policy,
+        weekly_rng=getattr(request, "weekly_rng", None),
+        entry_result_format=getattr(request, "entry_result_format", None),
+        initial_turn_pro=(
+            initial_turn_pro_evidence(
+                run_id=run_id,
+                run_calendar=calendar,
+                players=players,
+                model=default_turn_pro_model_policy(),
+                history_branch_id=history_branch_id,
+                seed=request.generation.seed,
+            )
+            if request.lifecycle_policy.requires_turn_pro
+            else None
+        ),
+    )
+    return world

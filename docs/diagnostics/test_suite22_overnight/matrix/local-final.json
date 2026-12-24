@@ -1,0 +1,49 @@
+{
+  "head": "aa301874c67e7e32e2f2e89ab025ae840f825852",
+  "tree": "84e655b7b4cbecbaf22fd1a1d481bfe0787ebeb2",
+  "python": "3.11.16",
+  "pytest": "9.2.0",
+  "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "targeted": [
+    {
+      "pin": "c182227118371a375bfdcce02c161acd88858067",
+      "passed": 313,
+      "summary": "313 passed in 182.99s (0:03:02)",
+      "sha256": "e1c7e40851c5a54609aa28217e782e14213753eaf4e40bc6da87593dc142adc5"
+    },
+    {
+      "pin": "5cf56e9477b2ce8cd539da80a3e2dc3dfa4b49df",
+      "passed": 323,
+      "summary": "323 passed in 177.29s (0:02:57)",
+      "sha256": "4c38d5eb17598e3f5ee827bf59a81afd1524259315036e4b8eaaa658c765c2f3"
+    },
+    {
+      "pin": "aa301874c67e7e32e2f2e89ab025ae840f825852",
+      "passed": 336,
+      "summary": "336 passed in 114.76s (0:01:54)",
+      "sha256": "1e793020eeacb29a24540b35130ac14b980e31ec1888a7b413e184dcc56f52b9"
+    }
+  ],
+  "wiring": 32,
+  "previous_selector": "5cf56e9477b2ce8cd539da80a3e2dc3dfa4b49df",
+  "subsequent_files": [
+    "tests/tools/test_fast_ci_checkout.py",
+    "tests/tools/test_fast_ci_preflight_wiring.py",
+    "tests/tools/test_fast_ci_scope.py",
+    "tools/verify_critical_matrix.py"
+  ],
+  "strict": {
+    "clean": true,
+    "explicit_failure": false,
+    "duplicate_outcome_failed_first": false,
+    "duplicate_outcome_failed_last": false,
+    "duplicate_xfail_true_first": false,
+    "duplicate_checkout_first": false,
+    "duplicate_event_kind_first": false,
+    "boolean_phase_count": false,
+    "duplicate_exit_failure_first": false,
+    "stale_digest_control": false
+  },
+  "v1_archives": 17,
+  "live_acceptance_credit": 0
+}

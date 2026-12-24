@@ -12,7 +12,7 @@ import hashlib
 import json
 from contextvars import ContextVar
 
-from beta_engine.domain.canonical_records import scoped_writer
+from beta_engine.domain.canonical_records import current_writer
 
 _deferred: ContextVar[list | None] = ContextVar("deferred_event_hash_check", default=None)
 _PLACEHOLDER_HASH = "0" * 64
@@ -27,11 +27,23 @@ _EVENT_HASH_ENCODER = json.JSONEncoder(
 
 def canonical_sha256(payload: dict[str, object]) -> str:
     """Hash the historical JSON representation of an event payload."""
-    writer = scoped_writer.get()
+    writer = current_writer()
     data = writer(payload) if writer is not None else None
     if data is None:
         data = _EVENT_HASH_ENCODER.encode(payload).encode("utf-8")
     return hashlib.sha256(data).hexdigest()
+
+
+def model_sha256(value, exclude: tuple[str, ...]) -> str | None:
+    """``canonical_sha256(value.model_dump(mode="json", exclude=set(exclude)))``, or None.
+
+    Available only inside a scope whose writer encodes complete models. The
+    bytes come from the value as it is now. None sends the caller through its
+    ordinary dump, which every schema version supports.
+    """
+    encode = getattr(current_writer(), "model", None)
+    data = encode(value, exclude) if encode is not None else None
+    return None if data is None else hashlib.sha256(data).hexdigest()
 
 
 def create_with_input_hash(cls, values: dict, hash_field: str, compute_hash):

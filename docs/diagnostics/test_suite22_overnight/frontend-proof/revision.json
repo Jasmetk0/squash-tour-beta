@@ -1,0 +1,67 @@
+{
+  "earlier": "917041bd2b3e39f5f6ed6b2d0a5320488ff4c384",
+  "current": "a3c6d03e7587f07f9a667c2568c5933164437f54",
+  "method": "Compare the old and new step exit, captured npm arguments, and reported-empty marker for 34 shared controls. New candidate adds two controls. No timing comparison.",
+  "same_outcomes": 33,
+  "changed": [
+    "deleted direct test"
+  ],
+  "added": [
+    "deleted direct test with a surviving target",
+    "direct test renamed to an ordinary source"
+  ],
+  "earlier_outcome": {
+    "case": "deleted direct test",
+    "old": {
+      "exit": 0,
+      "npm": [
+        [
+          "run",
+          "test",
+          "--",
+          "src/Card.test.tsx"
+        ]
+      ],
+      "reported_empty": false
+    },
+    "new": {
+      "exit": 0,
+      "npm": [
+        [
+          "run",
+          "test",
+          "--",
+          "--no-passWithNoTests"
+        ]
+      ],
+      "reported_empty": false
+    }
+  },
+  "current_outcome": {
+    "case": "deleted direct test",
+    "old": {
+      "exit": 0,
+      "npm": [
+        [
+          "run",
+          "test",
+          "--",
+          "src/Card.test.tsx"
+        ]
+      ],
+      "reported_empty": false
+    },
+    "new": {
+      "exit": 1,
+      "npm": [
+        [
+          "run",
+          "test",
+          "--",
+          "--no-passWithNoTests"
+        ]
+      ],
+      "reported_empty": false
+    }
+  }
+}

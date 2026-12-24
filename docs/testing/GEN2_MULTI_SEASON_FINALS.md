@@ -1,0 +1,15 @@
+# Gen II independent Finals reservations across seasons
+
+Stacked on #2320. A native Entry Portfolio may own multiple distinct Finals reservations, with one Finals per season under the current versioned contract. Multireservation sources must opt into chronological prefix closure and use globally distinct Edition IDs. Package source evidence v3 and portfolio fingerprint v2 bind each immutable reservation; the legacy no-Finals/singleton fingerprints, receipts and Admin payload remain unchanged. Admission and Draw are still distinct signed commands, keyed by distinct absolute cutoff ordinals. All source selection, approval, runtime guards, history validation and public inspection are per reservation. Historical verification rederives selection from each own season's eligible ordinary awards. The public read view exposes saved rows in `finals_reservations` (v3); no hidden tokens or unsaved selections. Single-season benchmark refuses to misreport a multi-reservation source.
+
+Tests: existing legacy identity, focused source and blocker isolation/invalid package tests, and an actual 72-player synthetic two-season career with separate Races, 30 Finals matches, SQLite archive closure and reopen, independent audit/replay. Results recorded below. FAX multi-season adapter and automatic extension of an existing plan remain separate; this accepts a frozen multi-season package. Shared Finals v1 Race types still bound to season index < 50, cutoff week <= 61 and capacity <= 128. No migration from or mutation of a Saved career. No merge.
+
+## Verified acceptance, 20 December 2026
+
+Production code head 0743c8903b619d880627d8148a5a9938096e4ac4; verification-only workflow child 72a5a771c519e11d1f13591f446760b8da73f560. [Actions run 50644660898](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/50644660898) — all three lanes succeeded.
+- 95 focused tests passed in 3.75 seconds (job 156272413123).
+- Actual independent two-Finals W52 native career (72 generated players), first season through season transition and second season W16: 1 passed in 106.08 seconds (job 156272413262). First Finals 14 eligible ordinary awards, second 7; distinct season-bound admission and draw, 15 played Finals matches apiece, no reused match IDs, 5 confirmed archived Editions, expired first-season contributions absent from live ranking summary while both Saved Race selections survive physical reopen, independent root replay passed.
+- Separate actual legacy Restore scenario passed (job 156272413319).
+- Total 97 targeted tests passed. No controlled performance benchmark or full private FAX run; no extrapolation to full-scale runtime/RSS.
+
+Next: introduce explicit season-qualified FAX Edition identities and compose the reviewed W61 template across several seasons, preserving the existing single-season builder. Then test actual FAX reference acceptance privately (local executor provisioning currently failed). The new multi-reservation Admin response is backend-only; frontend presentation and dynamic addition of further seasons to a Saved career remain separate.

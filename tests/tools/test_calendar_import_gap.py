@@ -1,23 +1,41 @@
 """Focused diagnostic guards; generated test captures never certify product execution."""
 from __future__ import annotations
 
-from copy import deepcopy
 import gc
 import json
 import shutil
 import sqlite3
+from copy import deepcopy
 
 import pytest
 
-from beta_engine.application.run_container_creation_service import RunContainerCreationService
-from beta_engine.application.run_package_service import RunPackageService
+from beta_engine.application.run_container_creation_service import (
+    RunContainerCreationService,
+)
+from beta_engine.application.run_package_service import (
+    RunPackageConflictError,
+    RunPackageService,
+)
 from beta_engine.application.run_working_draft_service import RunWorkingDraftService
+from beta_engine.domain.run_packages import RunPackageState, entity_content_fingerprint
 from beta_engine.domain.run_revisions import saved_revision_content_hash
 from tests.application.test_saved_revision_history import _id_factory, _repository
 from tools.release_calendar_import_diagnostic import (
-    CASES, ROW_FIELDS, TARGET, CapturedCase, acceptance_status, confirm_request,
-    expected_input_bytes, read_evidence_signed_rows, read_signed_rows, require_preserved, saved_calendar,
-    source_document, source_registry, validate_source_input, verified_payload,
+    CASES,
+    ROW_FIELDS,
+    TARGET,
+    CapturedCase,
+    acceptance_status,
+    confirm_request,
+    expected_input_bytes,
+    read_evidence_signed_rows,
+    read_signed_rows,
+    require_preserved,
+    saved_calendar,
+    source_document,
+    source_registry,
+    validate_source_input,
+    verified_payload,
 )
 from tools.release_evidence import artifact, sha256_file
 
@@ -39,15 +57,29 @@ def actual_saved_shape(tmp_path_factory, request):
         repository, _id_factory("run-one", "branch-one", "revision-one", "draft-one"),
     ).create_empty_run(display_name="Diagnostic guard fixture", calendar=TARGET)
     before = {"saved_rows": read_signed_rows(database, SCOPE)}
+    before_draft = repository.get_viewer_branch_working_draft(run_id=SCOPE[0], branch_id=SCOPE[1])
     packages = RunPackageService(repository)
     document = source_document(source)
     preview = packages.preview(run_id=SCOPE[0], branch_id=SCOPE[1], document=document)
     review = {**preview.model_dump(mode="json"), "preview_fingerprint": preview.preview_fingerprint}
     command = confirm_request(review, request.param)
-    applied = packages.confirm(run_id=SCOPE[0], branch_id=SCOPE[1], document=document, **command)
-    RunWorkingDraftService(
-        repository, _id_factory("revision-two", "audit-one"),
-    ).save(run_id=SCOPE[0], branch_id=SCOPE[1], expected_draft_version=applied.draft_version)
+    if request.param == "full_unresolved":
+        assert "calendar-2000-2001/probe-w58" in preview.invalid
+        assert "calendar-2000-2001/probe-w58:incompatible_run_calendar" in preview.conflicts
+        assert "calendar-2000-2001/probe-w10" not in preview.invalid
+        assert "calendar-2000-2001/calendar.metadata" not in preview.invalid
+        with pytest.raises(RunPackageConflictError, match="incompatible with the Run calendar"):
+            packages.confirm(run_id=SCOPE[0], branch_id=SCOPE[1], document=document, **command)
+        assert read_signed_rows(database, SCOPE) == before["saved_rows"]
+        assert (
+            repository.get_viewer_branch_working_draft(run_id=SCOPE[0], branch_id=SCOPE[1])
+            == before_draft
+        )
+    else:
+        applied = packages.confirm(run_id=SCOPE[0], branch_id=SCOPE[1], document=document, **command)
+        RunWorkingDraftService(
+            repository, _id_factory("revision-two", "audit-one"),
+        ).save(run_id=SCOPE[0], branch_id=SCOPE[1], expected_draft_version=applied.draft_version)
     snapshot = {"saved_rows": read_signed_rows(database, SCOPE)}
     repository._engine.dispose()
     return request.param, before, snapshot, review
@@ -93,23 +125,81 @@ def test_confirmation_uses_actual_review_and_only_explicit_entity_selection(actu
 
 
 def test_analysis_reads_real_saved_component_shape(actual_saved_shape):
-    case, before, snapshot, _ = actual_saved_shape
+    case, before, snapshot, review = actual_saved_shape
+    require_preserved(before, snapshot)
+    if case == "full_unresolved":
+        assert snapshot == before
+        assert review["invalid"] == ["calendar-2000-2001/probe-w58"]
+        assert review["conflicts"] == ["calendar-2000-2001/probe-w58:incompatible_run_calendar"]
+        with pytest.raises(ValueError, match="lacks the Package component"):
+            saved_calendar(snapshot, SCOPE)
+        return
     observed = saved_calendar(snapshot, SCOPE)
-    expected = {"probe-w10": 10, "probe-w58": 58} if case == "full_unresolved" else {"probe-w10": 10}
-    assert observed["events"] == expected
-    assert observed["outside_target"] == (["probe-w58"] if case == "full_unresolved" else [])
+    assert observed["events"] == {"probe-w10": 10}
+    assert observed["outside_target"] == []
     assert observed["revision_id"] == "revision-two"
     assert len(observed["content_hash"]) == 64
-    require_preserved(before, snapshot)
+
+
+# A rejected import has no Saved Package to tamper with. Restrict collection
+# to the successful exclusion case, rather than collecting non-applicable skips.
+@pytest.mark.parametrize("actual_saved_shape", ["exclude_week58"], indirect=True)
+def test_saved_calendar_still_reports_illicit_outside_target_event(actual_saved_shape):
+    case, _, original, _ = actual_saved_shape
+    assert case == "exclude_week58"
+    snapshot = deepcopy(original)
+    row = snapshot["saved_rows"][-1]
+    payload = json.loads(row["payload_json"])
+    component = payload["content"]["run_package_state"]
+    state_dict = component["state"]
+    entities = state_dict["entities"]
+    template = deepcopy(next(e for e in entities if e["source_entity_id"] == "probe-w10"))
+    template["run_local_id"] = max(e["run_local_id"] for e in entities) + 1
+    template["source_entity_id"] = "probe-w58"
+    template["payload"].update({
+        "event_id": "probe-w58",
+        "event_name": "Synthetic import W58",
+        "season_week": 58,
+        "week": 58,
+        "start_season_week": 58,
+        "end_season_week": 58,
+        "year_week": 58,
+    })
+    template["source_baseline_fingerprint"] = entity_content_fingerprint(
+        entity_kind=template["entity_kind"],
+        entity_schema_version=template["entity_schema_version"],
+        scope=template["scope"],
+        payload=template["payload"],
+        references=(),
+    )
+    entities.append(template)
+    component["fingerprint"] = RunPackageState.model_validate(state_dict).fingerprint
+    reseal(row, payload)
+    observed = saved_calendar(snapshot, SCOPE)
+    assert observed["events"] == {"probe-w10": 10, "probe-w58": 58}
+    assert observed["outside_target"] == ["probe-w58"]
 
 
 @pytest.mark.parametrize("damage", ["missing-content", "missing-component", "empty-component",
                                    "missing-state", "bad-state-schema", "foreign-state"])
 def test_rehashed_malformed_saved_component_cannot_be_read_as_no_violation(actual_saved_shape, damage):
-    _, _, original, _ = actual_saved_shape
+    case, before, original, _ = actual_saved_shape
     snapshot = deepcopy(original)
     row = snapshot["saved_rows"][-1]
     payload = json.loads(row["payload_json"])
+    if case == "full_unresolved":
+        # The real rejected import leaves the initial Saved root untouched.
+        # Exercise tampering on a detached forensic copy, not a fictional
+        # successful import or a second write to the source database.
+        assert original == before
+        assert "run_package_state" not in payload["content"]
+        state = RunPackageState(run_id=SCOPE[0], branch_id=SCOPE[1])
+        payload["content"]["run_package_state"] = {
+            "fingerprint": state.fingerprint, "state": state.model_dump(mode="json"),
+        }
+    else:
+        assert case == "exclude_week58"
+        assert "run_package_state" in payload["content"]
     if damage == "missing-content":
         payload.pop("content")
     elif damage == "missing-component":
@@ -124,9 +214,12 @@ def test_rehashed_malformed_saved_component_cannot_be_read_as_no_violation(actua
             component["state"]["schema_version"] = 999
         else:
             component["state"]["branch_id"] = "other-branch"
+            component["fingerprint"] = RunPackageState.model_validate(component["state"]).fingerprint
     reseal(row, payload)
     with pytest.raises((ValueError, KeyError, TypeError)):
         saved_calendar(snapshot, SCOPE)
+    if case == "full_unresolved":
+        assert original == before  # the original Saved witness remains unmodified
 
 
 @pytest.mark.parametrize("damage", ["foreign-row", "bad-hash", "invalid-json", "missing-column"])

@@ -6,7 +6,10 @@ import json
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from tools.release_browser_readiness import known_prerequisite_error
+from tools.release_browser_readiness import (
+    STOCK_CAPABILITY_PATH, STOCK_CAPABILITY_URL, known_prerequisite_error,
+    known_stock_capability_absence, known_stock_capability_navigation_abort,
+)
 from tools.release_evidence import artifact, json_digest, validate_sha
 
 SCHEMA = "prealpha_manual_pair_browser_evidence.v1"
@@ -338,6 +341,14 @@ class BrowserTraffic:
                 self.report["observed_prerequisite_reads"] == observed,
                 "Reported prerequisites differ from raw browser network",
             )
+        stock_reads = [record for record in network if known_stock_capability_absence(record)]
+        if any(known_stock_capability_navigation_abort(record) for record in network):
+            require(bool(stock_reads), "Aborted stock Gen II capability GET lacks completed absence response")
+        if stock_reads or "observed_stock_gen2_capability_reads" in self.report:
+            require(
+                self.report.get("observed_stock_gen2_capability_reads") == stock_reads,
+                "Reported stock Gen II capability reads differ from raw browser network",
+            )
         writes = [record for record in network if self.is_write(record)]
         require(writes == self.report["mutations"], "Captured network writes differ from claimed UI mutations")
         run = self.capture("created_run", writes[0])
@@ -362,6 +373,12 @@ class BrowserTraffic:
             record.get("source") in {"browser", "observer_read_only_http"},
             "Network record has an unknown request source",
         )
+        if record.get("url") == STOCK_CAPABILITY_URL or record.get("path") == STOCK_CAPABILITY_PATH:
+            require(
+                known_stock_capability_absence(record) or known_stock_capability_navigation_abort(record),
+                "Unexpected stock Gen II capability response",
+            )
+            return
         if record.get("failure"):
             self.validate_aborted_read(record)
             return

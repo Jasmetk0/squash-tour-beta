@@ -1,0 +1,2525 @@
+{
+  "base": "baaec90d8ed95e818d0c330a7ddbf3d9ae55a086",
+  "candidate": "0afaadc580cdb680911600511470b3b31c66028e",
+  "order": ["A01", "B01", "B02", "A02"],
+  "windows": [
+    {
+      "input": "4e3a78f4773abf148214bd8597fbc8f2397b9aa2920c610d3a1926d6d9133389",
+      "run": "run-81f2e45ebe73d6c1e3525494e9eddd9c",
+      "branch": "branch-81f2e45ebe73d6c1e3525494e9eddd9c",
+      "ordinal": 6,
+      "source": ["rev-000013", "f6532fc71dbbb30776472379405bce81e4b2902308327bea2ac044f318c8cf7a"],
+      "players": 72,
+      "portfolio": "4b8a953ec3a57690ed08f56738c641d015cfcb4ab3d1f69cfe5955eff29bbdc5",
+      "editions": 11,
+      "closed": {"tour.receipts": 12, "cp.events": 5, "lifecycle.states": 6, "health.states": 6},
+      "active_receipts": 1,
+      "saved": {
+        "head": ["rev-000016", "6e17b76104860c69706feafe514d4558a39af23216a3c2e9102e172edc7a8dba"],
+        "rows": [
+          {
+            "command": "native-portfolio:decide:6:1",
+            "receipt": "d8025c51601b0975d012919dcae25544db76e7b842fd85d7f813a678f12f21ac",
+            "applications": 128,
+            "ordered_apps": "cf3910099b5068014e35422fbd27039b2f8d305357b77fca37c79571a0a3dc9e"
+          },
+          {
+            "command": "native-portfolio:decide:6:2",
+            "receipt": "b58980a763fb8665ac0b0a711c04af9fabbc46507ad31bae18978af1d7419d9e",
+            "applications": 128,
+            "ordered_apps": "cf3910099b5068014e35422fbd27039b2f8d305357b77fca37c79571a0a3dc9e"
+          },
+          {
+            "command": "native-portfolio:draw:synthetic-depth-00",
+            "receipt": "587852720c6c4b93dc6892a41f527f22a439cdb64fd77cd8cbd5c8ddb4205eb1",
+            "field": "882c519d4c9e3b473147d789a954c87b4b0fa70560d8216e9cb2649d446bbc3c",
+            "draw": "dcedf075c5b27786523fa1f3a46623c8f3658fdc7b2c11fdea920f1d88003d60",
+            "input": "ef1157e1045479ebddb44bb819e0637cb9d7cbb4772f124648e9d4c4f17b8fa2",
+            "schedule": "35829c827af5be8493776f96ff2f266e669bdb4cba9879f347d95b2fe9735ea2"
+          }
+        ]
+      },
+      "prior_slots": 0,
+      "profile": {
+        "Aprofile": {
+          "copy_s": 0.0039,
+          "open_s": 1.0521,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000014", "ae8dca949db8a4cc2a589b314381af738428e5ba44eea09593c140f6341b21cf"],
+              "wall": 0.535855,
+              "cpu": 0.39277,
+              "peak_kib": 136492,
+              "preview_s": 0.274784,
+              "execute_s": 0.252819,
+              "save_s": 0.007462,
+              "delta": {"blobs_read": 8, "blobs_written": 3, "bytes_read": 211146, "bytes_written": 21699, "headers_read": 1, "index_hits": 2, "index_misses": 2},
+              "sql": 43,
+              "select": 29,
+              "profile": {
+                "encoder.py:205:iterencode": [1323, 0.06298, 0.06298],
+                "copy.py:118:deepcopy": [6729, 0.007487, 0.015164],
+                "native_entry_portfolio.py:440:fingerprint": [4, 4.7e-05, 0.005439],
+                "native_entry_portfolio.py:670:_preferences": [2, 0.003332, 0.271262],
+                "native_auto_entry.py:206:_projection": [128, 0.007554, 0.22414],
+                "runtime_l5.py:2038:history_receipt": [4, 0.000398, 0.011487],
+                "entry_portfolio.py:112:fingerprint": [4, 6.2e-05, 0.00126],
+                "native_qmain.py:103:fingerprint": [48, 0.000336, 0.006491],
+                "application_validation_authority.py:172:to_validated_entry_slot": [4, 8.1e-05, 0.009767],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 5.9e-05, 0.003984],
+                "native_entry_portfolio.py:536:_entry": [2, 0.000156, 0.013352],
+                "main.py:472:model_dump": [1238, 0.031059, 0.054145],
+                "main.py:802:model_validate_json": [11, 0.001889, 0.01338]
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000015", "3648f3f21e91c5447d50201e6e8ee5a7eb9f238facdd20eb51ee8865ab0f6301"],
+              "wall": 0.374291,
+              "cpu": 0.289113,
+              "peak_kib": 137516,
+              "preview_s": 0.133241,
+              "execute_s": 0.188429,
+              "save_s": 0.052317,
+              "delta": {"blobs_written": 3, "bytes_written": 9956, "headers_read": 1, "index_misses": 2},
+              "sql": 33,
+              "select": 19,
+              "profile": {
+                "encoder.py:205:iterencode": [745, 0.030157, 0.030157],
+                "copy.py:118:deepcopy": [2569, 0.004895, 0.010469],
+                "native_entry_portfolio.py:440:fingerprint": [4, 3.5e-05, 0.0036],
+                "native_entry_portfolio.py:670:_preferences": [2, 0.02391, 0.19649],
+                "native_auto_entry.py:206:_projection": [128, 0.004706, 0.139036],
+                "runtime_l5.py:2038:history_receipt": [2, 1.2e-05, 0.00022],
+                "entry_portfolio.py:112:fingerprint": [4, 0.000332, 0.003835],
+                "native_qmain.py:103:fingerprint": [48, 0.000133, 0.00424],
+                "application_validation_authority.py:172:to_validated_entry_slot": [4, 2.4e-05, 9.9e-05],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 1e-06, 1e-06],
+                "native_entry_portfolio.py:536:_entry": [2, 7e-06, 0.001974],
+                "main.py:472:model_dump": [854, 0.000732, 0.02047],
+                "main.py:802:model_validate_json": [5, 0.00025, 0.002065]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000016", "6e17b76104860c69706feafe514d4558a39af23216a3c2e9102e172edc7a8dba"],
+              "wall": 0.200014,
+              "cpu": 0.1551,
+              "peak_kib": 138156,
+              "preview_s": 0.093643,
+              "execute_s": 0.097697,
+              "save_s": 0.008488,
+              "delta": {"blobs_read": 22, "blobs_written": 4, "bytes_read": 770468, "bytes_written": 6597, "headers_read": 1, "index_hits": 6, "index_misses": 2},
+              "sql": 63,
+              "select": 48,
+              "profile": {
+                "encoder.py:205:iterencode": [362, 0.016468, 0.016468],
+                "copy.py:118:deepcopy": [432, 0.000457, 0.00259],
+                "native_entry_portfolio.py:440:fingerprint": [8, 8.4e-05, 0.008359],
+                "native_entry_portfolio.py:873:_build_field": [2, 0.000258, 0.043159],
+                "runtime_l5.py:2038:history_receipt": [8, 0.001247, 0.016361],
+                "native_qmain.py:103:fingerprint": [96, 0.000369, 0.00949],
+                "application_validation_authority.py:172:to_validated_entry_slot": [2, 4.9e-05, 0.005403],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 5.6e-05, 0.00316],
+                "native_entry_portfolio.py:536:_entry": [6, 0.000141, 0.022807],
+                "native_entry_portfolio.py:919:_application_evidence": [2, 0.000275, 0.024037],
+                "main.py:472:model_dump": [471, 0.000421, 0.013],
+                "main.py:802:model_validate_json": [169, 0.001144, 0.048313]
+              }
+            }
+          ],
+          "reopen_s": 0.9403
+        },
+        "Bprof": {
+          "copy_s": 0.0026,
+          "open_s": 1.1573,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000014", "ae8dca949db8a4cc2a589b314381af738428e5ba44eea09593c140f6341b21cf"],
+              "wall": 0.439041,
+              "cpu": 0.325531,
+              "peak_kib": 136552,
+              "preview_s": 0.200215,
+              "execute_s": 0.232336,
+              "save_s": 0.006017,
+              "delta": {
+                "blobs_read": 8,
+                "blobs_written": 3,
+                "bytes_read": 211146,
+                "bytes_written": 21699,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 37278
+              },
+              "sql": 43,
+              "select": 29,
+              "profile": {
+                "encoder.py:205:iterencode": [1167, 0.053537, 0.053537],
+                "copy.py:118:deepcopy": [6729, 0.004818, 0.010734],
+                "native_entry_portfolio.py:441:fingerprint": [2, 1.8e-05, 0.002116],
+                "native_entry_portfolio.py:672:_preferences": [2, 0.003697, 0.249376],
+                "native_auto_entry.py:206:_projection": [128, 0.007399, 0.200689],
+                "runtime_l5.py:2038:history_receipt": [4, 0.000431, 0.009938],
+                "entry_portfolio.py:112:fingerprint": [2, 5e-05, 0.000682],
+                "native_qmain.py:103:fingerprint": [26, 7.5e-05, 0.002903],
+                "application_validation_authority.py:172:to_validated_entry_slot": [2, 4.3e-05, 0.004096],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 0.000213, 0.003245],
+                "native_entry_portfolio.py:537:_entry": [2, 1.9e-05, 0.009804],
+                "main.py:472:model_dump": [1086, 0.002602, 0.040456],
+                "main.py:802:model_validate_json": [11, 0.009943, 0.01755]
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000015", "3648f3f21e91c5447d50201e6e8ee5a7eb9f238facdd20eb51ee8865ab0f6301"],
+              "wall": 0.343956,
+              "cpu": 0.269938,
+              "peak_kib": 137448,
+              "preview_s": 0.179235,
+              "execute_s": 0.156339,
+              "save_s": 0.008119,
+              "delta": {"blobs_written": 3, "bytes_written": 9956, "headers_read": 1, "index_misses": 2, "calls": 2, "bytes": 69022},
+              "sql": 33,
+              "select": 19,
+              "profile": {
+                "encoder.py:205:iterencode": [717, 0.027141, 0.027141],
+                "copy.py:118:deepcopy": [2569, 0.002593, 0.030343],
+                "native_entry_portfolio.py:441:fingerprint": [2, 2.2e-05, 0.002938],
+                "native_entry_portfolio.py:672:_preferences": [2, 0.0028, 0.250815],
+                "native_auto_entry.py:206:_projection": [128, 0.004618, 0.215813],
+                "runtime_l5.py:2038:history_receipt": [2, 1.2e-05, 0.000211],
+                "entry_portfolio.py:112:fingerprint": [2, 4.8e-05, 0.002905],
+                "native_qmain.py:103:fingerprint": [26, 0.000206, 0.003555],
+                "application_validation_authority.py:172:to_validated_entry_slot": [2, 1.4e-05, 5.5e-05],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 1e-06, 1e-06],
+                "native_entry_portfolio.py:537:_entry": [2, 6e-06, 3.7e-05],
+                "main.py:472:model_dump": [830, 0.000805, 0.011676],
+                "main.py:802:model_validate_json": [5, 0.000204, 0.002038]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000016", "6e17b76104860c69706feafe514d4558a39af23216a3c2e9102e172edc7a8dba"],
+              "wall": 0.159175,
+              "cpu": 0.13645,
+              "peak_kib": 138216,
+              "preview_s": 0.070454,
+              "execute_s": 0.083863,
+              "save_s": 0.004647,
+              "delta": {
+                "blobs_read": 22,
+                "blobs_written": 4,
+                "bytes_read": 770468,
+                "bytes_written": 6597,
+                "headers_read": 1,
+                "index_hits": 6,
+                "index_misses": 2,
+                "calls": 4,
+                "bytes": 217178
+              },
+              "sql": 67,
+              "select": 48,
+              "profile": {
+                "encoder.py:205:iterencode": [286, 0.010671, 0.010671],
+                "copy.py:118:deepcopy": [432, 0.000462, 0.001403],
+                "native_entry_portfolio.py:441:fingerprint": [2, 2e-05, 0.00206],
+                "native_entry_portfolio.py:891:_build_field": [2, 0.000277, 0.041306],
+                "runtime_l5.py:2038:history_receipt": [8, 0.001352, 0.03925],
+                "native_qmain.py:103:fingerprint": [30, 0.000107, 0.003609],
+                "application_validation_authority.py:172:to_validated_entry_slot": [2, 5.5e-05, 0.005816],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 5.3e-05, 0.003397],
+                "native_entry_portfolio.py:537:_entry": [6, 4.3e-05, 0.038855],
+                "native_entry_portfolio.py:946:_application_evidence": [2, 0.000315, 0.022717],
+                "main.py:472:model_dump": [405, 0.000294, 0.010153],
+                "main.py:802:model_validate_json": [169, 0.001481, 0.047503]
+              }
+            }
+          ],
+          "reopen_s": 0.7014
+        }
+      },
+      "timing": {
+        "A01": {
+          "copy_s": 0.0037,
+          "open_s": 0.6267,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000014", "ae8dca949db8a4cc2a589b314381af738428e5ba44eea09593c140f6341b21cf"],
+              "wall": 0.145038,
+              "cpu": 0.138127,
+              "peak_kib": 136084,
+              "preview_s": 0.067841,
+              "execute_s": 0.069233,
+              "save_s": 0.007522,
+              "delta": {"blobs_read": 8, "blobs_written": 3, "bytes_read": 211146, "bytes_written": 21699, "headers_read": 1, "index_hits": 2, "index_misses": 2}
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000015", "3648f3f21e91c5447d50201e6e8ee5a7eb9f238facdd20eb51ee8865ab0f6301"],
+              "wall": 0.159102,
+              "cpu": 0.155307,
+              "peak_kib": 136084,
+              "preview_s": 0.039594,
+              "execute_s": 0.114518,
+              "save_s": 0.004325,
+              "delta": {"blobs_written": 3, "bytes_written": 9956, "headers_read": 1, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000016", "6e17b76104860c69706feafe514d4558a39af23216a3c2e9102e172edc7a8dba"],
+              "wall": 0.082619,
+              "cpu": 0.078494,
+              "peak_kib": 137236,
+              "preview_s": 0.03765,
+              "execute_s": 0.041448,
+              "save_s": 0.003402,
+              "delta": {"blobs_read": 22, "blobs_written": 4, "bytes_read": 770468, "bytes_written": 6597, "headers_read": 1, "index_hits": 6, "index_misses": 2}
+            }
+          ],
+          "reopen_s": 0.332
+        },
+        "B01": {
+          "copy_s": 0.0037,
+          "open_s": 0.6499,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000014", "ae8dca949db8a4cc2a589b314381af738428e5ba44eea09593c140f6341b21cf"],
+              "wall": 0.140471,
+              "cpu": 0.136054,
+              "peak_kib": 135992,
+              "preview_s": 0.078028,
+              "execute_s": 0.057513,
+              "save_s": 0.004337,
+              "delta": {
+                "blobs_read": 8,
+                "blobs_written": 3,
+                "bytes_read": 211146,
+                "bytes_written": 21699,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 37278
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000015", "3648f3f21e91c5447d50201e6e8ee5a7eb9f238facdd20eb51ee8865ab0f6301"],
+              "wall": 0.085346,
+              "cpu": 0.083932,
+              "peak_kib": 135992,
+              "preview_s": 0.037141,
+              "execute_s": 0.044549,
+              "save_s": 0.003431,
+              "delta": {"blobs_written": 3, "bytes_written": 9956, "headers_read": 1, "index_misses": 2, "calls": 2, "bytes": 69022}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000016", "6e17b76104860c69706feafe514d4558a39af23216a3c2e9102e172edc7a8dba"],
+              "wall": 0.076249,
+              "cpu": 0.073968,
+              "peak_kib": 137272,
+              "preview_s": 0.035153,
+              "execute_s": 0.038445,
+              "save_s": 0.002535,
+              "delta": {
+                "blobs_read": 22,
+                "blobs_written": 4,
+                "bytes_read": 770468,
+                "bytes_written": 6597,
+                "headers_read": 1,
+                "index_hits": 6,
+                "index_misses": 2,
+                "calls": 4,
+                "bytes": 217178
+              }
+            }
+          ],
+          "reopen_s": 0.4307
+        },
+        "B02": {
+          "copy_s": 0.0037,
+          "open_s": 0.7078,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000014", "ae8dca949db8a4cc2a589b314381af738428e5ba44eea09593c140f6341b21cf"],
+              "wall": 0.152788,
+              "cpu": 0.148518,
+              "peak_kib": 136088,
+              "preview_s": 0.084265,
+              "execute_s": 0.063225,
+              "save_s": 0.004802,
+              "delta": {
+                "blobs_read": 8,
+                "blobs_written": 3,
+                "bytes_read": 211146,
+                "bytes_written": 21699,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 37278
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000015", "3648f3f21e91c5447d50201e6e8ee5a7eb9f238facdd20eb51ee8865ab0f6301"],
+              "wall": 0.09321,
+              "cpu": 0.08949,
+              "peak_kib": 136088,
+              "preview_s": 0.041987,
+              "execute_s": 0.045316,
+              "save_s": 0.005669,
+              "delta": {"blobs_written": 3, "bytes_written": 9956, "headers_read": 1, "index_misses": 2, "calls": 2, "bytes": 69022}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000016", "6e17b76104860c69706feafe514d4558a39af23216a3c2e9102e172edc7a8dba"],
+              "wall": 0.081676,
+              "cpu": 0.078034,
+              "peak_kib": 137368,
+              "preview_s": 0.034473,
+              "execute_s": 0.041895,
+              "save_s": 0.005186,
+              "delta": {
+                "blobs_read": 22,
+                "blobs_written": 4,
+                "bytes_read": 770468,
+                "bytes_written": 6597,
+                "headers_read": 1,
+                "index_hits": 6,
+                "index_misses": 2,
+                "calls": 4,
+                "bytes": 217178
+              }
+            }
+          ],
+          "reopen_s": 0.456
+        },
+        "A02": {
+          "copy_s": 0.0012,
+          "open_s": 0.7455,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000014", "ae8dca949db8a4cc2a589b314381af738428e5ba44eea09593c140f6341b21cf"],
+              "wall": 0.15443,
+              "cpu": 0.145671,
+              "peak_kib": 135924,
+              "preview_s": 0.083305,
+              "execute_s": 0.06527,
+              "save_s": 0.005407,
+              "delta": {"blobs_read": 8, "blobs_written": 3, "bytes_read": 211146, "bytes_written": 21699, "headers_read": 1, "index_hits": 2, "index_misses": 2}
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000015", "3648f3f21e91c5447d50201e6e8ee5a7eb9f238facdd20eb51ee8865ab0f6301"],
+              "wall": 0.095537,
+              "cpu": 0.093051,
+              "peak_kib": 135924,
+              "preview_s": 0.044271,
+              "execute_s": 0.047659,
+              "save_s": 0.003381,
+              "delta": {"blobs_written": 3, "bytes_written": 9956, "headers_read": 1, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000016", "6e17b76104860c69706feafe514d4558a39af23216a3c2e9102e172edc7a8dba"],
+              "wall": 0.089813,
+              "cpu": 0.086033,
+              "peak_kib": 137076,
+              "preview_s": 0.038799,
+              "execute_s": 0.045614,
+              "save_s": 0.005277,
+              "delta": {"blobs_read": 22, "blobs_written": 4, "bytes_read": 770468, "bytes_written": 6597, "headers_read": 1, "index_hits": 6, "index_misses": 2}
+            }
+          ],
+          "reopen_s": 0.371
+        }
+      },
+      "recovery": {
+        "Acheck": {
+          "copy_s": 0.0037,
+          "open_s": 0.911,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000014", "ae8dca949db8a4cc2a589b314381af738428e5ba44eea09593c140f6341b21cf"],
+              "wall": 0.328604,
+              "cpu": 0.258305,
+              "peak_kib": 136060,
+              "preview_s": 0.219588,
+              "execute_s": 0.100601,
+              "save_s": 0.007954,
+              "delta": {"blobs_read": 8, "blobs_written": 3, "bytes_read": 211146, "bytes_written": 21699, "headers_read": 1, "index_hits": 2, "index_misses": 2}
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000015", "3648f3f21e91c5447d50201e6e8ee5a7eb9f238facdd20eb51ee8865ab0f6301"],
+              "wall": 0.151285,
+              "cpu": 0.116847,
+              "peak_kib": 136060,
+              "preview_s": 0.04859,
+              "execute_s": 0.08827,
+              "save_s": 0.014205,
+              "delta": {"blobs_written": 3, "bytes_written": 9956, "headers_read": 1, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000016", "6e17b76104860c69706feafe514d4558a39af23216a3c2e9102e172edc7a8dba"],
+              "wall": 0.19536,
+              "cpu": 0.14407,
+              "peak_kib": 137084,
+              "preview_s": 0.111907,
+              "execute_s": 0.074003,
+              "save_s": 0.009328,
+              "delta": {"blobs_read": 22, "blobs_written": 4, "bytes_read": 770468, "bytes_written": 6597, "headers_read": 1, "index_hits": 6, "index_misses": 2}
+            }
+          ],
+          "reopen_s": 0.745,
+          "restore": {
+            "scope": "isolated_sqlite_backup",
+            "copy_s": 0.0097,
+            "target_revision_id": "rev-000013",
+            "target_root": "f6532fc71dbbb30776472379405bce81e4b2902308327bea2ac044f318c8cf7a",
+            "restored_head_id": "restore-check",
+            "restored_head_root": "b62bf0a313a2b7d4dd2c264e05e7f0953311b5b8f7fb12e7521e7291a86dc79a",
+            "restore_s": 1.0926
+          },
+          "replay": {"revisions": 16, "steps": 16, "head": "rev-000016", "started_at": "saved-revision-81f2e45ebe73d6c1e3525494e9eddd9c", "anchor": "not-used"}
+        },
+        "Bcheck": {
+          "copy_s": 0.0034,
+          "open_s": 1.1272,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000014", "ae8dca949db8a4cc2a589b314381af738428e5ba44eea09593c140f6341b21cf"],
+              "wall": 0.251419,
+              "cpu": 0.18736,
+              "peak_kib": 136140,
+              "preview_s": 0.105776,
+              "execute_s": 0.138929,
+              "save_s": 0.005782,
+              "delta": {
+                "blobs_read": 8,
+                "blobs_written": 3,
+                "bytes_read": 211146,
+                "bytes_written": 21699,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 37278
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000015", "3648f3f21e91c5447d50201e6e8ee5a7eb9f238facdd20eb51ee8865ab0f6301"],
+              "wall": 0.111312,
+              "cpu": 0.088768,
+              "peak_kib": 136140,
+              "preview_s": 0.041832,
+              "execute_s": 0.066092,
+              "save_s": 0.003181,
+              "delta": {"blobs_written": 3, "bytes_written": 9956, "headers_read": 1, "index_misses": 2, "calls": 2, "bytes": 69022}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000016", "6e17b76104860c69706feafe514d4558a39af23216a3c2e9102e172edc7a8dba"],
+              "wall": 0.093158,
+              "cpu": 0.072781,
+              "peak_kib": 137420,
+              "preview_s": 0.031745,
+              "execute_s": 0.057911,
+              "save_s": 0.003391,
+              "delta": {
+                "blobs_read": 22,
+                "blobs_written": 4,
+                "bytes_read": 770468,
+                "bytes_written": 6597,
+                "headers_read": 1,
+                "index_hits": 6,
+                "index_misses": 2,
+                "calls": 4,
+                "bytes": 217178
+              }
+            }
+          ],
+          "reopen_s": 0.4195,
+          "restore": {
+            "scope": "isolated_sqlite_backup",
+            "copy_s": 0.0047,
+            "target_revision_id": "rev-000013",
+            "target_root": "f6532fc71dbbb30776472379405bce81e4b2902308327bea2ac044f318c8cf7a",
+            "restored_head_id": "restore-check",
+            "restored_head_root": "b62bf0a313a2b7d4dd2c264e05e7f0953311b5b8f7fb12e7521e7291a86dc79a",
+            "restore_s": 0.796
+          },
+          "replay": {"revisions": 16, "steps": 16, "head": "rev-000016", "started_at": "saved-revision-81f2e45ebe73d6c1e3525494e9eddd9c", "anchor": "not-used"}
+        }
+      }
+    },
+    {
+      "input": "13fa71ed9049f40aeb5e7ce6490e4d089bc6a192ae749f426572b84237c0c3e2",
+      "run": "run-81f2e45ebe73d6c1e3525494e9eddd9c",
+      "branch": "branch-81f2e45ebe73d6c1e3525494e9eddd9c",
+      "ordinal": 22,
+      "source": ["rev-000077", "f5842b7027d9fe3098f7d84ea5141aaa5f7cd47d1fd1e2618290c2fd5cd27b6d"],
+      "players": 72,
+      "portfolio": "4b8a953ec3a57690ed08f56738c641d015cfcb4ab3d1f69cfe5955eff29bbdc5",
+      "editions": 11,
+      "closed": {"tour.receipts": 76, "cp.events": 7, "lifecycle.states": 22, "health.states": 22},
+      "active_receipts": 1,
+      "saved": {
+        "head": ["rev-000080", "fff6aa938b4e4ba0b74207f3385178c531f5f5383219560b50975453815fa7d6"],
+        "rows": [
+          {
+            "command": "native-portfolio:decide:22:1",
+            "receipt": "8d315be4a099e8c457c2032c08bad1dbfb6fed3757b75ae699be69b8155be1f1",
+            "applications": 386,
+            "ordered_apps": "e737e006820bcf20797f16f5dd3b01b9d6dd68f67ac905b0ec2c7212ca5536c4"
+          },
+          {
+            "command": "native-portfolio:decide:22:2",
+            "receipt": "cdf4a29a7307261c1f5548649dceb42a301bcdc4c8e4c1ef32ae8ce75151ce34",
+            "applications": 386,
+            "ordered_apps": "e737e006820bcf20797f16f5dd3b01b9d6dd68f67ac905b0ec2c7212ca5536c4"
+          },
+          {
+            "command": "native-portfolio:draw:synthetic-depth-04",
+            "receipt": "a98d2d6c6262a361546e374ba46a64da9eb12be87a37f5938834ff5a4c0fb1af",
+            "field": "89721bcdccca378579bfc8654fa78b0fd8d29db36a809bb29f2ce2daa8db9d30",
+            "draw": "9cdd7db13816a12fcfdc081814cf6aaadfff2c5e25635c5cea227da015a0b26d",
+            "input": "5a4a5d9f1ed316948b2805492b002ab752a7ee236f6cf87d84e1784bd9126eaf",
+            "schedule": "35829c827af5be8493776f96ff2f266e669bdb4cba9879f347d95b2fe9735ea2"
+          }
+        ]
+      },
+      "prior_slots": 16,
+      "profile": {
+        "Aprofile": {
+          "copy_s": 0.0219,
+          "open_s": 7.8046,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000078", "5899f4dc776f34f643415af6e0a3acc87bc5358538bfeb03a1873f8c329a6965"],
+              "wall": 0.257957,
+              "cpu": 0.254821,
+              "peak_kib": 290448,
+              "preview_s": 0.140975,
+              "execute_s": 0.107893,
+              "save_s": 0.008427,
+              "delta": {"blobs_read": 8, "blobs_written": 3, "bytes_read": 481572, "bytes_written": 35079, "headers_read": 1, "index_hits": 2, "index_misses": 2},
+              "sql": 43,
+              "select": 29,
+              "profile": {
+                "encoder.py:205:iterencode": [1342, 0.028363, 0.028363],
+                "copy.py:118:deepcopy": [11696, 0.010278, 0.02074],
+                "native_entry_portfolio.py:440:fingerprint": [4, 3.9e-05, 0.003503],
+                "native_entry_portfolio.py:670:_preferences": [2, 0.001921, 0.102076],
+                "native_auto_entry.py:206:_projection": [130, 0.003056, 0.080923],
+                "runtime_l5.py:2038:history_receipt": [4, 0.0007, 0.007795],
+                "entry_portfolio.py:112:fingerprint": [4, 0.000114, 0.006371],
+                "native_qmain.py:103:fingerprint": [48, 0.000169, 0.003984],
+                "application_validation_authority.py:172:to_validated_entry_slot": [4, 0.000106, 0.009155],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 6.3e-05, 0.006481],
+                "native_entry_portfolio.py:536:_entry": [2, 4.6e-05, 0.009474],
+                "main.py:472:model_dump": [1256, 0.001252, 0.01619],
+                "main.py:802:model_validate_json": [11, 0.000874, 0.00843]
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000079", "c32aaf228b24a416e7c18eb34f8f6481a3722bdfe5899d9acb9149dbe3526f47"],
+              "wall": 0.171958,
+              "cpu": 0.170449,
+              "peak_kib": 290960,
+              "preview_s": 0.08503,
+              "execute_s": 0.080061,
+              "save_s": 0.006425,
+              "delta": {"blobs_written": 3, "bytes_written": 23231, "headers_read": 1, "index_misses": 2},
+              "sql": 33,
+              "select": 19,
+              "profile": {
+                "encoder.py:205:iterencode": [755, 0.02362, 0.02362],
+                "copy.py:118:deepcopy": [7471, 0.00674, 0.0136],
+                "native_entry_portfolio.py:440:fingerprint": [4, 3.1e-05, 0.003015],
+                "native_entry_portfolio.py:670:_preferences": [2, 0.001804, 0.097497],
+                "native_auto_entry.py:206:_projection": [130, 0.002966, 0.077053],
+                "runtime_l5.py:2038:history_receipt": [2, 1e-05, 0.000169],
+                "entry_portfolio.py:112:fingerprint": [4, 0.000147, 0.006913],
+                "native_qmain.py:103:fingerprint": [48, 0.000113, 0.003455],
+                "application_validation_authority.py:172:to_validated_entry_slot": [4, 1.8e-05, 7e-05],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 1e-06, 1e-06],
+                "native_entry_portfolio.py:536:_entry": [2, 8e-06, 0.00145],
+                "main.py:472:model_dump": [866, 0.001076, 0.011412],
+                "main.py:802:model_validate_json": [5, 0.000744, 0.003578]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000080", "fff6aa938b4e4ba0b74207f3385178c531f5f5383219560b50975453815fa7d6"],
+              "wall": 0.132661,
+              "cpu": 0.131047,
+              "peak_kib": 291728,
+              "preview_s": 0.062467,
+              "execute_s": 0.065478,
+              "save_s": 0.004554,
+              "delta": {"blobs_read": 22, "blobs_written": 4, "bytes_read": 1456168, "bytes_written": 7870, "headers_read": 1, "index_hits": 6, "index_misses": 2},
+              "sql": 63,
+              "select": 48,
+              "profile": {
+                "encoder.py:205:iterencode": [364, 0.013874, 0.013874],
+                "copy.py:118:deepcopy": [433, 0.000393, 0.000792],
+                "native_entry_portfolio.py:440:fingerprint": [8, 8.2e-05, 0.00708],
+                "native_entry_portfolio.py:873:_build_field": [2, 0.000393, 0.046372],
+                "runtime_l5.py:2038:history_receipt": [8, 0.002096, 0.023195],
+                "native_qmain.py:103:fingerprint": [96, 0.000286, 0.007808],
+                "application_validation_authority.py:172:to_validated_entry_slot": [2, 4.6e-05, 0.004559],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 4.8e-05, 0.00286],
+                "native_entry_portfolio.py:536:_entry": [6, 5.8e-05, 0.028567],
+                "native_entry_portfolio.py:919:_application_evidence": [2, 0.000229, 0.024156],
+                "main.py:472:model_dump": [475, 0.000303, 0.011106],
+                "main.py:802:model_validate_json": [171, 0.001358, 0.044803]
+              }
+            }
+          ],
+          "reopen_s": 5.7563
+        },
+        "Bprof": {
+          "copy_s": 0.0141,
+          "open_s": 10.0674,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000078", "5899f4dc776f34f643415af6e0a3acc87bc5358538bfeb03a1873f8c329a6965"],
+              "wall": 0.52367,
+              "cpu": 0.42252,
+              "peak_kib": 292844,
+              "preview_s": 0.274785,
+              "execute_s": 0.235427,
+              "save_s": 0.012744,
+              "delta": {
+                "blobs_read": 8,
+                "blobs_written": 3,
+                "bytes_read": 481572,
+                "bytes_written": 35079,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 164190
+              },
+              "sql": 43,
+              "select": 29,
+              "profile": {
+                "encoder.py:205:iterencode": [1184, 0.033323, 0.033323],
+                "copy.py:118:deepcopy": [11696, 0.016765, 0.063751],
+                "native_entry_portfolio.py:441:fingerprint": [2, 1.8e-05, 0.002115],
+                "native_entry_portfolio.py:672:_preferences": [2, 0.003146, 0.213641],
+                "native_auto_entry.py:206:_projection": [130, 0.004256, 0.156545],
+                "runtime_l5.py:2038:history_receipt": [4, 0.005189, 0.017942],
+                "entry_portfolio.py:112:fingerprint": [2, 6.3e-05, 0.003509],
+                "native_qmain.py:103:fingerprint": [26, 7.6e-05, 0.00306],
+                "application_validation_authority.py:172:to_validated_entry_slot": [2, 6e-05, 0.008347],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 8.3e-05, 0.007181],
+                "native_entry_portfolio.py:537:_entry": [2, 3e-05, 0.017691],
+                "main.py:472:model_dump": [1102, 0.001379, 0.023364],
+                "main.py:802:model_validate_json": [11, 0.002068, 0.019061]
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000079", "c32aaf228b24a416e7c18eb34f8f6481a3722bdfe5899d9acb9149dbe3526f47"],
+              "wall": 0.259057,
+              "cpu": 0.216129,
+              "peak_kib": 293356,
+              "preview_s": 0.117762,
+              "execute_s": 0.124562,
+              "save_s": 0.015976,
+              "delta": {"blobs_written": 3, "bytes_written": 23231, "headers_read": 1, "index_misses": 2, "calls": 2, "bytes": 196560},
+              "sql": 33,
+              "select": 19,
+              "profile": {
+                "encoder.py:205:iterencode": [727, 0.024422, 0.024422],
+                "copy.py:118:deepcopy": [7471, 0.008889, 0.017119],
+                "native_entry_portfolio.py:441:fingerprint": [2, 2.1e-05, 0.002036],
+                "native_entry_portfolio.py:672:_preferences": [2, 0.002028, 0.122816],
+                "native_auto_entry.py:206:_projection": [130, 0.002954, 0.101534],
+                "runtime_l5.py:2038:history_receipt": [2, 1.1e-05, 0.000197],
+                "entry_portfolio.py:112:fingerprint": [2, 0.000145, 0.004862],
+                "native_qmain.py:103:fingerprint": [26, 7.5e-05, 0.002824],
+                "application_validation_authority.py:172:to_validated_entry_slot": [2, 1.3e-05, 4.6e-05],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 1e-06, 1e-06],
+                "native_entry_portfolio.py:537:_entry": [2, 5e-06, 3.2e-05],
+                "main.py:472:model_dump": [842, 0.018749, 0.032779],
+                "main.py:802:model_validate_json": [5, 0.001001, 0.006559]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000080", "fff6aa938b4e4ba0b74207f3385178c531f5f5383219560b50975453815fa7d6"],
+              "wall": 0.155519,
+              "cpu": 0.136902,
+              "peak_kib": 293996,
+              "preview_s": 0.068249,
+              "execute_s": 0.082711,
+              "save_s": 0.004288,
+              "delta": {
+                "blobs_read": 22,
+                "blobs_written": 4,
+                "bytes_read": 1456168,
+                "bytes_written": 7870,
+                "headers_read": 1,
+                "index_hits": 6,
+                "index_misses": 2,
+                "calls": 4,
+                "bytes": 347006
+              },
+              "sql": 67,
+              "select": 48,
+              "profile": {
+                "encoder.py:205:iterencode": [288, 0.009674, 0.009674],
+                "copy.py:118:deepcopy": [433, 0.000395, 0.000999],
+                "native_entry_portfolio.py:441:fingerprint": [2, 2.3e-05, 0.002034],
+                "native_entry_portfolio.py:891:_build_field": [2, 0.000529, 0.04651],
+                "runtime_l5.py:2038:history_receipt": [8, 0.002904, 0.042347],
+                "native_qmain.py:103:fingerprint": [30, 9.7e-05, 0.003048],
+                "application_validation_authority.py:172:to_validated_entry_slot": [2, 4.5e-05, 0.004716],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 0.000185, 0.003045],
+                "native_entry_portfolio.py:537:_entry": [6, 0.000139, 0.042214],
+                "native_entry_portfolio.py:946:_application_evidence": [2, 0.000203, 0.02385],
+                "main.py:472:model_dump": [409, 0.000568, 0.010352],
+                "main.py:802:model_validate_json": [171, 0.001375, 0.047166]
+              }
+            }
+          ],
+          "reopen_s": 10.802
+        }
+      },
+      "timing": {
+        "A01": {
+          "copy_s": 0.0278,
+          "open_s": 7.4532,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000078", "5899f4dc776f34f643415af6e0a3acc87bc5358538bfeb03a1873f8c329a6965"],
+              "wall": 0.228866,
+              "cpu": 0.221812,
+              "peak_kib": 292340,
+              "preview_s": 0.131238,
+              "execute_s": 0.087661,
+              "save_s": 0.009515,
+              "delta": {"blobs_read": 8, "blobs_written": 3, "bytes_read": 481572, "bytes_written": 35079, "headers_read": 1, "index_hits": 2, "index_misses": 2}
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000079", "c32aaf228b24a416e7c18eb34f8f6481a3722bdfe5899d9acb9149dbe3526f47"],
+              "wall": 0.14413,
+              "cpu": 0.134543,
+              "peak_kib": 292468,
+              "preview_s": 0.060962,
+              "execute_s": 0.065254,
+              "save_s": 0.016207,
+              "delta": {"blobs_written": 3, "bytes_written": 23231, "headers_read": 1, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000080", "fff6aa938b4e4ba0b74207f3385178c531f5f5383219560b50975453815fa7d6"],
+              "wall": 0.141479,
+              "cpu": 0.138889,
+              "peak_kib": 293492,
+              "preview_s": 0.084476,
+              "execute_s": 0.052642,
+              "save_s": 0.004255,
+              "delta": {"blobs_read": 22, "blobs_written": 4, "bytes_read": 1456168, "bytes_written": 7870, "headers_read": 1, "index_hits": 6, "index_misses": 2}
+            }
+          ],
+          "reopen_s": 8.6614
+        },
+        "B01": {
+          "copy_s": 0.0042,
+          "open_s": 6.4088,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000078", "5899f4dc776f34f643415af6e0a3acc87bc5358538bfeb03a1873f8c329a6965"],
+              "wall": 0.185387,
+              "cpu": 0.17975,
+              "peak_kib": 292356,
+              "preview_s": 0.094562,
+              "execute_s": 0.078643,
+              "save_s": 0.011212,
+              "delta": {
+                "blobs_read": 8,
+                "blobs_written": 3,
+                "bytes_read": 481572,
+                "bytes_written": 35079,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 164190
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000079", "c32aaf228b24a416e7c18eb34f8f6481a3722bdfe5899d9acb9149dbe3526f47"],
+              "wall": 0.243334,
+              "cpu": 0.239551,
+              "peak_kib": 292484,
+              "preview_s": 0.17071,
+              "execute_s": 0.064326,
+              "save_s": 0.007867,
+              "delta": {"blobs_written": 3, "bytes_written": 23231, "headers_read": 1, "index_misses": 2, "calls": 2, "bytes": 196560}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000080", "fff6aa938b4e4ba0b74207f3385178c531f5f5383219560b50975453815fa7d6"],
+              "wall": 0.121458,
+              "cpu": 0.119603,
+              "peak_kib": 293508,
+              "preview_s": 0.050749,
+              "execute_s": 0.067153,
+              "save_s": 0.003445,
+              "delta": {
+                "blobs_read": 22,
+                "blobs_written": 4,
+                "bytes_read": 1456168,
+                "bytes_written": 7870,
+                "headers_read": 1,
+                "index_hits": 6,
+                "index_misses": 2,
+                "calls": 4,
+                "bytes": 347006
+              }
+            }
+          ],
+          "reopen_s": 7.7968
+        },
+        "B02": {
+          "copy_s": 0.0023,
+          "open_s": 8.6956,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000078", "5899f4dc776f34f643415af6e0a3acc87bc5358538bfeb03a1873f8c329a6965"],
+              "wall": 0.17661,
+              "cpu": 0.170698,
+              "peak_kib": 292236,
+              "preview_s": 0.09908,
+              "execute_s": 0.068771,
+              "save_s": 0.007933,
+              "delta": {
+                "blobs_read": 8,
+                "blobs_written": 3,
+                "bytes_read": 481572,
+                "bytes_written": 35079,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 164190
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000079", "c32aaf228b24a416e7c18eb34f8f6481a3722bdfe5899d9acb9149dbe3526f47"],
+              "wall": 0.104372,
+              "cpu": 0.102846,
+              "peak_kib": 292364,
+              "preview_s": 0.048696,
+              "execute_s": 0.050878,
+              "save_s": 0.004377,
+              "delta": {"blobs_written": 3, "bytes_written": 23231, "headers_read": 1, "index_misses": 2, "calls": 2, "bytes": 196560}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000080", "fff6aa938b4e4ba0b74207f3385178c531f5f5383219560b50975453815fa7d6"],
+              "wall": 0.124467,
+              "cpu": 0.12263,
+              "peak_kib": 293388,
+              "preview_s": 0.061837,
+              "execute_s": 0.059437,
+              "save_s": 0.003095,
+              "delta": {
+                "blobs_read": 22,
+                "blobs_written": 4,
+                "bytes_read": 1456168,
+                "bytes_written": 7870,
+                "headers_read": 1,
+                "index_hits": 6,
+                "index_misses": 2,
+                "calls": 4,
+                "bytes": 347006
+              }
+            }
+          ],
+          "reopen_s": 7.8581
+        },
+        "A02": {
+          "copy_s": 0.0018,
+          "open_s": 6.3261,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000078", "5899f4dc776f34f643415af6e0a3acc87bc5358538bfeb03a1873f8c329a6965"],
+              "wall": 0.167097,
+              "cpu": 0.164195,
+              "peak_kib": 292284,
+              "preview_s": 0.083077,
+              "execute_s": 0.074679,
+              "save_s": 0.008593,
+              "delta": {"blobs_read": 8, "blobs_written": 3, "bytes_read": 481572, "bytes_written": 35079, "headers_read": 1, "index_hits": 2, "index_misses": 2}
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000079", "c32aaf228b24a416e7c18eb34f8f6481a3722bdfe5899d9acb9149dbe3526f47"],
+              "wall": 0.106107,
+              "cpu": 0.103933,
+              "peak_kib": 292412,
+              "preview_s": 0.048457,
+              "execute_s": 0.052205,
+              "save_s": 0.004979,
+              "delta": {"blobs_written": 3, "bytes_written": 23231, "headers_read": 1, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000080", "fff6aa938b4e4ba0b74207f3385178c531f5f5383219560b50975453815fa7d6"],
+              "wall": 0.095103,
+              "cpu": 0.090719,
+              "peak_kib": 293436,
+              "preview_s": 0.044401,
+              "execute_s": 0.046093,
+              "save_s": 0.004468,
+              "delta": {"blobs_read": 22, "blobs_written": 4, "bytes_read": 1456168, "bytes_written": 7870, "headers_read": 1, "index_hits": 6, "index_misses": 2}
+            }
+          ],
+          "reopen_s": 7.2876
+        }
+      },
+      "followup_BAAB": {
+        "B03": {
+          "copy_s": 0.0198,
+          "open_s": 7.0178,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000078", "5899f4dc776f34f643415af6e0a3acc87bc5358538bfeb03a1873f8c329a6965"],
+              "wall": 0.176175,
+              "cpu": 0.172842,
+              "peak_kib": 290932,
+              "preview_s": 0.075325,
+              "execute_s": 0.094729,
+              "save_s": 0.005402,
+              "delta": {
+                "blobs_read": 8,
+                "blobs_written": 3,
+                "bytes_read": 481572,
+                "bytes_written": 35079,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 164190
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000079", "c32aaf228b24a416e7c18eb34f8f6481a3722bdfe5899d9acb9149dbe3526f47"],
+              "wall": 0.092196,
+              "cpu": 0.090219,
+              "peak_kib": 291060,
+              "preview_s": 0.04337,
+              "execute_s": 0.044579,
+              "save_s": 0.003981,
+              "delta": {"blobs_written": 3, "bytes_written": 23231, "headers_read": 1, "index_misses": 2, "calls": 2, "bytes": 196560}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000080", "fff6aa938b4e4ba0b74207f3385178c531f5f5383219560b50975453815fa7d6"],
+              "wall": 0.064279,
+              "cpu": 0.062708,
+              "peak_kib": 292084,
+              "preview_s": 0.028337,
+              "execute_s": 0.033499,
+              "save_s": 0.002355,
+              "delta": {
+                "blobs_read": 22,
+                "blobs_written": 4,
+                "bytes_read": 1456168,
+                "bytes_written": 7870,
+                "headers_read": 1,
+                "index_hits": 6,
+                "index_misses": 2,
+                "calls": 4,
+                "bytes": 347006
+              }
+            }
+          ],
+          "reopen_s": 6.755
+        },
+        "A03": {
+          "copy_s": 0.0209,
+          "open_s": 6.4425,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000078", "5899f4dc776f34f643415af6e0a3acc87bc5358538bfeb03a1873f8c329a6965"],
+              "wall": 0.183449,
+              "cpu": 0.175643,
+              "peak_kib": 292336,
+              "preview_s": 0.092761,
+              "execute_s": 0.084314,
+              "save_s": 0.00586,
+              "delta": {"blobs_read": 8, "blobs_written": 3, "bytes_read": 481572, "bytes_written": 35079, "headers_read": 1, "index_hits": 2, "index_misses": 2}
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000079", "c32aaf228b24a416e7c18eb34f8f6481a3722bdfe5899d9acb9149dbe3526f47"],
+              "wall": 0.123001,
+              "cpu": 0.121034,
+              "peak_kib": 292464,
+              "preview_s": 0.058279,
+              "execute_s": 0.059956,
+              "save_s": 0.004439,
+              "delta": {"blobs_written": 3, "bytes_written": 23231, "headers_read": 1, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000080", "fff6aa938b4e4ba0b74207f3385178c531f5f5383219560b50975453815fa7d6"],
+              "wall": 0.103223,
+              "cpu": 0.101344,
+              "peak_kib": 293488,
+              "preview_s": 0.04558,
+              "execute_s": 0.052966,
+              "save_s": 0.004542,
+              "delta": {"blobs_read": 22, "blobs_written": 4, "bytes_read": 1456168, "bytes_written": 7870, "headers_read": 1, "index_hits": 6, "index_misses": 2}
+            }
+          ],
+          "reopen_s": 7.3992
+        },
+        "A04": {
+          "copy_s": 0.0023,
+          "open_s": 5.5724,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000078", "5899f4dc776f34f643415af6e0a3acc87bc5358538bfeb03a1873f8c329a6965"],
+              "wall": 0.136572,
+              "cpu": 0.133713,
+              "peak_kib": 292484,
+              "preview_s": 0.077991,
+              "execute_s": 0.052363,
+              "save_s": 0.005697,
+              "delta": {"blobs_read": 8, "blobs_written": 3, "bytes_read": 481572, "bytes_written": 35079, "headers_read": 1, "index_hits": 2, "index_misses": 2}
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000079", "c32aaf228b24a416e7c18eb34f8f6481a3722bdfe5899d9acb9149dbe3526f47"],
+              "wall": 0.106296,
+              "cpu": 0.102295,
+              "peak_kib": 292612,
+              "preview_s": 0.04642,
+              "execute_s": 0.0556,
+              "save_s": 0.003973,
+              "delta": {"blobs_written": 3, "bytes_written": 23231, "headers_read": 1, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000080", "fff6aa938b4e4ba0b74207f3385178c531f5f5383219560b50975453815fa7d6"],
+              "wall": 0.113004,
+              "cpu": 0.11048,
+              "peak_kib": 293508,
+              "preview_s": 0.038003,
+              "execute_s": 0.069529,
+              "save_s": 0.005374,
+              "delta": {"blobs_read": 22, "blobs_written": 4, "bytes_read": 1456168, "bytes_written": 7870, "headers_read": 1, "index_hits": 6, "index_misses": 2}
+            }
+          ],
+          "reopen_s": 7.0357
+        },
+        "B04": {
+          "copy_s": 0.0055,
+          "open_s": 5.6149,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000078", "5899f4dc776f34f643415af6e0a3acc87bc5358538bfeb03a1873f8c329a6965"],
+              "wall": 0.147709,
+              "cpu": 0.144738,
+              "peak_kib": 289640,
+              "preview_s": 0.080056,
+              "execute_s": 0.061037,
+              "save_s": 0.005859,
+              "delta": {
+                "blobs_read": 8,
+                "blobs_written": 3,
+                "bytes_read": 481572,
+                "bytes_written": 35079,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 164190
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000079", "c32aaf228b24a416e7c18eb34f8f6481a3722bdfe5899d9acb9149dbe3526f47"],
+              "wall": 0.098754,
+              "cpu": 0.096905,
+              "peak_kib": 289768,
+              "preview_s": 0.044795,
+              "execute_s": 0.049065,
+              "save_s": 0.004472,
+              "delta": {"blobs_written": 3, "bytes_written": 23231, "headers_read": 1, "index_misses": 2, "calls": 2, "bytes": 196560}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000080", "fff6aa938b4e4ba0b74207f3385178c531f5f5383219560b50975453815fa7d6"],
+              "wall": 0.084522,
+              "cpu": 0.083086,
+              "peak_kib": 290792,
+              "preview_s": 0.037536,
+              "execute_s": 0.043836,
+              "save_s": 0.00303,
+              "delta": {
+                "blobs_read": 22,
+                "blobs_written": 4,
+                "bytes_read": 1456168,
+                "bytes_written": 7870,
+                "headers_read": 1,
+                "index_hits": 6,
+                "index_misses": 2,
+                "calls": 4,
+                "bytes": 347006
+              }
+            }
+          ],
+          "reopen_s": 6.5333
+        }
+      }
+    },
+    {
+      "input": "8b62a11ea3b148655a560824c8c0de335b17aaae8680e106d9330fc913d588a8",
+      "run": "run-81f2e45ebe73d6c1e3525494e9eddd9c",
+      "branch": "branch-81f2e45ebe73d6c1e3525494e9eddd9c",
+      "ordinal": 42,
+      "source": ["rev-000157", "cc8ff7f3051813ac67bf36b0256a5d1e56c07c15a2831522327f3ed37860515b"],
+      "players": 72,
+      "portfolio": "4b8a953ec3a57690ed08f56738c641d015cfcb4ab3d1f69cfe5955eff29bbdc5",
+      "editions": 11,
+      "closed": {"tour.receipts": 156, "cp.events": 7, "lifecycle.states": 42, "health.states": 42},
+      "active_receipts": 1,
+      "saved": {
+        "head": ["rev-000160", "df9b130aa46aaf7d19aeddc496e75fe77126d74804e09384362c3ae80ed45dea"],
+        "rows": [
+          {
+            "command": "native-portfolio:decide:42:1",
+            "receipt": "0a685219df739a5f0e6809c55ca03d905cbbc38ef40735def2a7cb9ed2817684",
+            "applications": 716,
+            "ordered_apps": "d6495abb23cf32657b46e9083c2fbd9ecc8d5b8a05187bd5eb438acbfac6d50a"
+          },
+          {
+            "command": "native-portfolio:decide:42:2",
+            "receipt": "a88e78f2b4099ecfb41a0a6dd0ed75b6d130b72c78091b19e0ea658de20b06b4",
+            "applications": 716,
+            "ordered_apps": "d6495abb23cf32657b46e9083c2fbd9ecc8d5b8a05187bd5eb438acbfac6d50a"
+          },
+          {
+            "command": "native-portfolio:draw:synthetic-depth-09",
+            "receipt": "42f73531852f6795a392fd7a41762a5123fd958111ac332367de442eeb069699",
+            "field": "0d4213d108c4097ee7b12ece041099d5664df778c0742acf7f89910b809ec6a9",
+            "draw": "bf3136f47d5a6f5c2f50936bce2f3e24586c223d3598054c459e8a8d56b6bc3d",
+            "input": "bdcdc11c42b5ddaab0ca193928fd58a906d132354725afa1615ad832b9ec4435",
+            "schedule": "35829c827af5be8493776f96ff2f266e669bdb4cba9879f347d95b2fe9735ea2"
+          }
+        ]
+      },
+      "prior_slots": 36,
+      "profile": {
+        "Aprofile": {
+          "copy_s": 0.0526,
+          "open_s": 18.4857,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000158", "40c9e9355cbbd78823b317fa205a4392dcbbc6d9bec5ed5c1822a36633813ae6"],
+              "wall": 0.323864,
+              "cpu": 0.320553,
+              "peak_kib": 472604,
+              "preview_s": 0.170028,
+              "execute_s": 0.140502,
+              "save_s": 0.012455,
+              "delta": {"blobs_read": 8, "blobs_written": 3, "bytes_read": 831802, "bytes_written": 52784, "headers_read": 1, "index_hits": 2, "index_misses": 2},
+              "sql": 43,
+              "select": 29,
+              "profile": {
+                "encoder.py:205:iterencode": [1380, 0.036969, 0.036969],
+                "copy.py:118:deepcopy": [18096, 0.018438, 0.036478],
+                "native_entry_portfolio.py:440:fingerprint": [4, 4.1e-05, 0.00375],
+                "native_entry_portfolio.py:670:_preferences": [2, 0.002259, 0.11089],
+                "native_auto_entry.py:206:_projection": [134, 0.003302, 0.08867],
+                "runtime_l5.py:2038:history_receipt": [4, 0.001446, 0.012845],
+                "entry_portfolio.py:112:fingerprint": [4, 0.000228, 0.011276],
+                "native_qmain.py:103:fingerprint": [48, 0.000175, 0.004264],
+                "application_validation_authority.py:172:to_validated_entry_slot": [4, 8.4e-05, 0.008481],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 6.7e-05, 0.004977],
+                "native_entry_portfolio.py:536:_entry": [2, 2.6e-05, 0.014617],
+                "main.py:472:model_dump": [1292, 0.001739, 0.019737],
+                "main.py:802:model_validate_json": [11, 0.004048, 0.016027]
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000159", "203dac7c78ed9e315d2fd743acad711c2f6afa3678148555cbc404e63e1e5c3a"],
+              "wall": 0.395215,
+              "cpu": 0.34196,
+              "peak_kib": 472988,
+              "preview_s": 0.132336,
+              "execute_s": 0.229868,
+              "save_s": 0.032063,
+              "delta": {"blobs_written": 3, "bytes_written": 40584, "headers_read": 1, "index_misses": 2},
+              "sql": 33,
+              "select": 19,
+              "profile": {
+                "encoder.py:205:iterencode": [775, 0.036667, 0.036667],
+                "copy.py:118:deepcopy": [13741, 0.019304, 0.037193],
+                "native_entry_portfolio.py:440:fingerprint": [4, 0.000215, 0.007196],
+                "native_entry_portfolio.py:670:_preferences": [2, 0.003932, 0.122434],
+                "native_auto_entry.py:206:_projection": [134, 0.003559, 0.092237],
+                "runtime_l5.py:2038:history_receipt": [2, 0.001023, 0.006642],
+                "entry_portfolio.py:112:fingerprint": [4, 0.000331, 0.013612],
+                "native_qmain.py:103:fingerprint": [48, 0.000267, 0.007562],
+                "application_validation_authority.py:172:to_validated_entry_slot": [4, 2e-05, 8.2e-05],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 1e-06, 1e-06],
+                "native_entry_portfolio.py:536:_entry": [2, 8e-06, 0.001711],
+                "main.py:472:model_dump": [890, 0.001717, 0.024758],
+                "main.py:802:model_validate_json": [5, 0.001482, 0.008857]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000160", "df9b130aa46aaf7d19aeddc496e75fe77126d74804e09384362c3ae80ed45dea"],
+              "wall": 0.176613,
+              "cpu": 0.174111,
+              "peak_kib": 474780,
+              "preview_s": 0.083271,
+              "execute_s": 0.084945,
+              "save_s": 0.008189,
+              "delta": {"blobs_read": 22, "blobs_written": 4, "bytes_read": 2347394, "bytes_written": 9433, "headers_read": 1, "index_hits": 6, "index_misses": 2},
+              "sql": 63,
+              "select": 48,
+              "profile": {
+                "encoder.py:205:iterencode": [366, 0.019173, 0.019173],
+                "copy.py:118:deepcopy": [434, 0.000448, 0.000973],
+                "native_entry_portfolio.py:440:fingerprint": [8, 9.6e-05, 0.008325],
+                "native_entry_portfolio.py:873:_build_field": [2, 0.000775, 0.062848],
+                "runtime_l5.py:2038:history_receipt": [8, 0.004091, 0.040258],
+                "native_qmain.py:103:fingerprint": [96, 0.000333, 0.009236],
+                "application_validation_authority.py:172:to_validated_entry_slot": [2, 5.5e-05, 0.004976],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 6e-05, 0.003073],
+                "native_entry_portfolio.py:536:_entry": [6, 7.8e-05, 0.046736],
+                "native_entry_portfolio.py:919:_application_evidence": [2, 0.000273, 0.028503],
+                "main.py:472:model_dump": [479, 0.001769, 0.012986],
+                "main.py:802:model_validate_json": [173, 0.004746, 0.058268]
+              }
+            }
+          ],
+          "reopen_s": 15.3716
+        },
+        "Bprof": {
+          "copy_s": 0.0947,
+          "open_s": 21.5029,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000158", "40c9e9355cbbd78823b317fa205a4392dcbbc6d9bec5ed5c1822a36633813ae6"],
+              "wall": 0.40522,
+              "cpu": 0.314852,
+              "peak_kib": 474488,
+              "preview_s": 0.187378,
+              "execute_s": 0.164076,
+              "save_s": 0.052148,
+              "delta": {
+                "blobs_read": 8,
+                "blobs_written": 3,
+                "bytes_read": 831802,
+                "bytes_written": 52784,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 326432
+              },
+              "sql": 43,
+              "select": 29,
+              "profile": {
+                "encoder.py:205:iterencode": [1218, 0.0538, 0.0538],
+                "copy.py:118:deepcopy": [18096, 0.015634, 0.049846],
+                "native_entry_portfolio.py:441:fingerprint": [2, 1.7e-05, 0.00163],
+                "native_entry_portfolio.py:672:_preferences": [2, 0.002624, 0.165257],
+                "native_auto_entry.py:206:_projection": [134, 0.00342, 0.133444],
+                "runtime_l5.py:2038:history_receipt": [4, 0.000952, 0.015834],
+                "entry_portfolio.py:112:fingerprint": [2, 9.5e-05, 0.005068],
+                "native_qmain.py:103:fingerprint": [26, 7.2e-05, 0.002264],
+                "application_validation_authority.py:172:to_validated_entry_slot": [2, 6.8e-05, 0.004176],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 5.3e-05, 0.004646],
+                "native_entry_portfolio.py:537:_entry": [2, 2e-05, 0.015166],
+                "main.py:472:model_dump": [1134, 0.00125, 0.014172],
+                "main.py:802:model_validate_json": [11, 0.003388, 0.013701]
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000159", "203dac7c78ed9e315d2fd743acad711c2f6afa3678148555cbc404e63e1e5c3a"],
+              "wall": 0.323789,
+              "cpu": 0.261448,
+              "peak_kib": 474872,
+              "preview_s": 0.166788,
+              "execute_s": 0.143703,
+              "save_s": 0.01266,
+              "delta": {"blobs_written": 3, "bytes_written": 40584, "headers_read": 1, "index_misses": 2, "calls": 2, "bytes": 360008},
+              "sql": 33,
+              "select": 19,
+              "profile": {
+                "encoder.py:205:iterencode": [747, 0.025604, 0.025604],
+                "copy.py:118:deepcopy": [13741, 0.011867, 0.045415],
+                "native_entry_portfolio.py:441:fingerprint": [2, 1.9e-05, 0.002551],
+                "native_entry_portfolio.py:672:_preferences": [2, 0.002008, 0.123918],
+                "native_auto_entry.py:206:_projection": [134, 0.003276, 0.101216],
+                "runtime_l5.py:2038:history_receipt": [2, 1e-05, 0.00017],
+                "entry_portfolio.py:112:fingerprint": [2, 0.000104, 0.005051],
+                "native_qmain.py:103:fingerprint": [26, 8e-05, 0.003124],
+                "application_validation_authority.py:172:to_validated_entry_slot": [2, 1.4e-05, 8e-05],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 1e-06, 1e-06],
+                "native_entry_portfolio.py:537:_entry": [2, 6e-06, 3.3e-05],
+                "main.py:472:model_dump": [866, 0.016954, 0.031463],
+                "main.py:802:model_validate_json": [5, 0.001852, 0.011378]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000160", "df9b130aa46aaf7d19aeddc496e75fe77126d74804e09384362c3ae80ed45dea"],
+              "wall": 0.234656,
+              "cpu": 0.176273,
+              "peak_kib": 476664,
+              "preview_s": 0.134142,
+              "execute_s": 0.07644,
+              "save_s": 0.023867,
+              "delta": {
+                "blobs_read": 22,
+                "blobs_written": 4,
+                "bytes_read": 2347394,
+                "bytes_written": 9433,
+                "headers_read": 1,
+                "index_hits": 6,
+                "index_misses": 2,
+                "calls": 4,
+                "bytes": 512034
+              },
+              "sql": 67,
+              "select": 48,
+              "profile": {
+                "encoder.py:205:iterencode": [290, 0.009544, 0.009544],
+                "copy.py:118:deepcopy": [434, 0.000414, 0.001065],
+                "native_entry_portfolio.py:441:fingerprint": [2, 1.9e-05, 0.001611],
+                "native_entry_portfolio.py:891:_build_field": [2, 0.001291, 0.09143],
+                "runtime_l5.py:2038:history_receipt": [8, 0.003829, 0.052263],
+                "native_qmain.py:103:fingerprint": [30, 9.6e-05, 0.002861],
+                "application_validation_authority.py:172:to_validated_entry_slot": [2, 4.6e-05, 0.004757],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 5.4e-05, 0.003241],
+                "native_entry_portfolio.py:537:_entry": [6, 5.9e-05, 0.05224],
+                "native_entry_portfolio.py:946:_application_evidence": [2, 0.000279, 0.026039],
+                "main.py:472:model_dump": [413, 0.001753, 0.010488],
+                "main.py:802:model_validate_json": [173, 0.007573, 0.074273]
+              }
+            }
+          ],
+          "reopen_s": 17.3952
+        }
+      },
+      "timing": {
+        "A01": {
+          "copy_s": 0.0157,
+          "open_s": 14.0063,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000158", "40c9e9355cbbd78823b317fa205a4392dcbbc6d9bec5ed5c1822a36633813ae6"],
+              "wall": 0.19957,
+              "cpu": 0.19488,
+              "peak_kib": 474184,
+              "preview_s": 0.110449,
+              "execute_s": 0.080924,
+              "save_s": 0.007525,
+              "delta": {"blobs_read": 8, "blobs_written": 3, "bytes_read": 831802, "bytes_written": 52784, "headers_read": 1, "index_hits": 2, "index_misses": 2}
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000159", "203dac7c78ed9e315d2fd743acad711c2f6afa3678148555cbc404e63e1e5c3a"],
+              "wall": 0.147596,
+              "cpu": 0.140353,
+              "peak_kib": 474184,
+              "preview_s": 0.061739,
+              "execute_s": 0.06906,
+              "save_s": 0.016106,
+              "delta": {"blobs_written": 3, "bytes_written": 40584, "headers_read": 1, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000160", "df9b130aa46aaf7d19aeddc496e75fe77126d74804e09384362c3ae80ed45dea"],
+              "wall": 0.209543,
+              "cpu": 0.206841,
+              "peak_kib": 475848,
+              "preview_s": 0.09082,
+              "execute_s": 0.113716,
+              "save_s": 0.004892,
+              "delta": {"blobs_read": 22, "blobs_written": 4, "bytes_read": 2347394, "bytes_written": 9433, "headers_read": 1, "index_hits": 6, "index_misses": 2}
+            }
+          ],
+          "reopen_s": 15.4962
+        },
+        "B01": {
+          "copy_s": 0.0079,
+          "open_s": 13.235,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000158", "40c9e9355cbbd78823b317fa205a4392dcbbc6d9bec5ed5c1822a36633813ae6"],
+              "wall": 0.180705,
+              "cpu": 0.176765,
+              "peak_kib": 472512,
+              "preview_s": 0.097346,
+              "execute_s": 0.075521,
+              "save_s": 0.007214,
+              "delta": {
+                "blobs_read": 8,
+                "blobs_written": 3,
+                "bytes_read": 831802,
+                "bytes_written": 52784,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 326432
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000159", "203dac7c78ed9e315d2fd743acad711c2f6afa3678148555cbc404e63e1e5c3a"],
+              "wall": 0.104497,
+              "cpu": 0.102583,
+              "peak_kib": 472896,
+              "preview_s": 0.047787,
+              "execute_s": 0.051425,
+              "save_s": 0.004858,
+              "delta": {"blobs_written": 3, "bytes_written": 40584, "headers_read": 1, "index_misses": 2, "calls": 2, "bytes": 360008}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000160", "df9b130aa46aaf7d19aeddc496e75fe77126d74804e09384362c3ae80ed45dea"],
+              "wall": 0.083331,
+              "cpu": 0.081894,
+              "peak_kib": 474560,
+              "preview_s": 0.033438,
+              "execute_s": 0.046551,
+              "save_s": 0.003238,
+              "delta": {
+                "blobs_read": 22,
+                "blobs_written": 4,
+                "bytes_read": 2347394,
+                "bytes_written": 9433,
+                "headers_read": 1,
+                "index_hits": 6,
+                "index_misses": 2,
+                "calls": 4,
+                "bytes": 512034
+              }
+            }
+          ],
+          "reopen_s": 18.0907
+        },
+        "B02": {
+          "copy_s": 0.005,
+          "open_s": 12.8755,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000158", "40c9e9355cbbd78823b317fa205a4392dcbbc6d9bec5ed5c1822a36633813ae6"],
+              "wall": 0.192359,
+              "cpu": 0.186329,
+              "peak_kib": 472492,
+              "preview_s": 0.090077,
+              "execute_s": 0.087335,
+              "save_s": 0.013815,
+              "delta": {
+                "blobs_read": 8,
+                "blobs_written": 3,
+                "bytes_read": 831802,
+                "bytes_written": 52784,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 326432
+              }
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000159", "203dac7c78ed9e315d2fd743acad711c2f6afa3678148555cbc404e63e1e5c3a"],
+              "wall": 0.195662,
+              "cpu": 0.192539,
+              "peak_kib": 472876,
+              "preview_s": 0.07089,
+              "execute_s": 0.110628,
+              "save_s": 0.013607,
+              "delta": {"blobs_written": 3, "bytes_written": 40584, "headers_read": 1, "index_misses": 2, "calls": 2, "bytes": 360008}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000160", "df9b130aa46aaf7d19aeddc496e75fe77126d74804e09384362c3ae80ed45dea"],
+              "wall": 0.203855,
+              "cpu": 0.201651,
+              "peak_kib": 474540,
+              "preview_s": 0.097653,
+              "execute_s": 0.099573,
+              "save_s": 0.006528,
+              "delta": {
+                "blobs_read": 22,
+                "blobs_written": 4,
+                "bytes_read": 2347394,
+                "bytes_written": 9433,
+                "headers_read": 1,
+                "index_hits": 6,
+                "index_misses": 2,
+                "calls": 4,
+                "bytes": 512034
+              }
+            }
+          ],
+          "reopen_s": 14.8899
+        },
+        "A02": {
+          "copy_s": 0.0057,
+          "open_s": 14.5609,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000158", "40c9e9355cbbd78823b317fa205a4392dcbbc6d9bec5ed5c1822a36633813ae6"],
+              "wall": 0.399825,
+              "cpu": 0.395208,
+              "peak_kib": 472152,
+              "preview_s": 0.183703,
+              "execute_s": 0.205386,
+              "save_s": 0.010025,
+              "delta": {"blobs_read": 8, "blobs_written": 3, "bytes_read": 831802, "bytes_written": 52784, "headers_read": 1, "index_hits": 2, "index_misses": 2}
+            },
+            {
+              "stage": "decide",
+              "head": ["rev-000159", "203dac7c78ed9e315d2fd743acad711c2f6afa3678148555cbc404e63e1e5c3a"],
+              "wall": 0.241652,
+              "cpu": 0.235294,
+              "peak_kib": 472536,
+              "preview_s": 0.075573,
+              "execute_s": 0.145532,
+              "save_s": 0.020021,
+              "delta": {"blobs_written": 3, "bytes_written": 40584, "headers_read": 1, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000160", "df9b130aa46aaf7d19aeddc496e75fe77126d74804e09384362c3ae80ed45dea"],
+              "wall": 0.290568,
+              "cpu": 0.286146,
+              "peak_kib": 474200,
+              "preview_s": 0.125041,
+              "execute_s": 0.15974,
+              "save_s": 0.005647,
+              "delta": {"blobs_read": 22, "blobs_written": 4, "bytes_read": 2347394, "bytes_written": 9433, "headers_read": 1, "index_hits": 6, "index_misses": 2}
+            }
+          ],
+          "reopen_s": 13.7636
+        }
+      }
+    },
+    {
+      "input": "767173e7dc8260914b2659f78ac68075917c6d47a1b6939ce66f3b21971d716e",
+      "run": "run-5cdc1a08bff64b5de042884ad3838c79",
+      "branch": "branch-5cdc1a08bff64b5de042884ad3838c79",
+      "ordinal": 62,
+      "source": ["rev-000069", "3d0ef61818b85c90ef72988dbf44e2110b07538697a196d34fadbfc06bab72c9"],
+      "players": 1040,
+      "portfolio": "f2dfb2e3cf532a404cfa0f010bd3f49eee48993ea81477a25ffc0a589ca980ec",
+      "editions": 304,
+      "closed": {"tour.rankings": 54, "tour.receipts": 68, "tour.transitions": 54, "cp.events": 61, "lifecycle.states": 62, "health.states": 62},
+      "active_receipts": 1,
+      "saved": {
+        "head": ["rev-000074", "f5909e6cf304726bf17ad62a228946515a1cee599556b7931f233fe960c5ca5f"],
+        "rows": [
+          {
+            "command": "native-portfolio:decide:62:1",
+            "receipt": "8973500ce8906ac10883a5d6b9c3e8a5dd463f727901abee66822f7530196f9f",
+            "applications": 11966,
+            "ordered_apps": "48d96263fed23c9fa8775f0c6073b7e9c6962c1429fb895d72fbb824dbad285e"
+          },
+          {
+            "command": "native-portfolio:draw:FAX-V03-S01XG01",
+            "receipt": "1b35708d6f624510fe1e3337decbce730120521c786867a510b55fe091a2ab37",
+            "field": "920ae8ec8057d80d751667d62dda6fa43d080378022f40e845dc91e36aa80ecc",
+            "draw": "3bd51d51d60aef680d222a0c843366d595750b3547d1017ace99798dc72d82b8",
+            "input": "b19296254235e86fabf42b8e1002f7b4b4402629642c18a9e5f33c19c57cf7df",
+            "schedule": "9138e67d82e5a4f513f261290ab97f54e580da2f56a501e3f314eaffd1feccbb"
+          },
+          {
+            "command": "native-portfolio:draw:FAX-V03-S01XS01",
+            "receipt": "6e66a1bdd6e6a5da9c34715d3b965e418059dbfb25dddd7f2ced3fb7264036bc",
+            "field": "47f61f591dfaaa057b2f5112182c6d47b43745836a2c51623f45a6f2cd184475",
+            "draw": "e3a697b3c6bb302085aeba6426b46aba30fc33537b08daa3c7240d857f0f3859",
+            "input": "be35182df3ba188724ca15f90c4c8fe0bd190a72902738254557e05df8796d56",
+            "schedule": "3a361238efc5a361ce23732a3ca82568351aca010c4bd871fd5a0ccd5b45c98b"
+          },
+          {
+            "command": "native-portfolio:draw:FAX-V03-S01XB01",
+            "receipt": "5de7eefc3a6225655a385e8d343a9397e1a0bdd9bbf5a179bfb1584ba21fcab3",
+            "field": "9674eb17082bb1fae0b8c1ee35a5d438d9143fab693d542190bffc071c7fc7d6",
+            "draw": "99aecbc1276fe3a05073b01519918b6e80369d14eb5fc6c81688057f28108dfa",
+            "input": "dae0233308e898351ed78a450113bf61e6686cd91577cfd58adb0d2985c60034",
+            "schedule": "3a361238efc5a361ce23732a3ca82568351aca010c4bd871fd5a0ccd5b45c98b"
+          },
+          {
+            "command": "native-portfolio:draw:FAX-V03-S01XB02",
+            "receipt": "be12bd1a0eaf7651e2979470d2970a61dee1698e699d7a4bca548083d399da5d",
+            "field": "64db9ee2fb3f25755d1e5356d70c95d82f98815335c04c601ab88a851c5eae85",
+            "draw": "85e755d2684e72d8c2b5c517b4343a28dacb049d11f90d4ba0d59f973f34bfdb",
+            "input": "bfeca77cd7dccf7889c640cb8fe7cabad74f5d55fe65ad1241c42439db6b73a1",
+            "schedule": "3a361238efc5a361ce23732a3ca82568351aca010c4bd871fd5a0ccd5b45c98b"
+          }
+        ]
+      },
+      "prior_slots": 0,
+      "profile": {
+        "Aprofile": {
+          "copy_s": 0.0874,
+          "open_s": 16.1096,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000070", "9e145b34ce2232204c932324c7efb3b8f006ad5d35913341a183125b663317de"],
+              "wall": 7.176374,
+              "cpu": 7.168915,
+              "peak_kib": 351120,
+              "preview_s": 3.929213,
+              "execute_s": 3.095406,
+              "save_s": 0.137885,
+              "delta": {"blobs_read": 6, "blobs_written": 3, "bytes_read": 11012348, "bytes_written": 1028073, "headers_read": 1, "index_hits": 2, "index_misses": 2},
+              "sql": 41,
+              "select": 27,
+              "profile": {
+                "encoder.py:205:iterencode": [40041, 1.035968, 1.035968],
+                "copy.py:118:deepcopy": [384227, 0.434889, 0.905265],
+                "native_entry_portfolio.py:440:fingerprint": [4, 0.000914, 0.155684],
+                "native_entry_portfolio.py:670:_preferences": [2, 0.077433, 2.542005],
+                "native_auto_entry.py:206:_projection": [1892, 0.079573, 1.413192],
+                "runtime_l5.py:2038:history_receipt": [4, 0.006663, 0.19992],
+                "entry_portfolio.py:112:fingerprint": [4, 0.008632, 0.198147],
+                "native_qmain.py:103:fingerprint": [1224, 0.004455, 0.158819],
+                "application_validation_authority.py:172:to_validated_entry_slot": [4, 0.002082, 0.458459],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 0.001099, 0.128011],
+                "native_entry_portfolio.py:536:_entry": [2, 4.3e-05, 0.276129],
+                "main.py:472:model_dump": [45734, 0.070816, 0.534822],
+                "main.py:802:model_validate_json": [9, 0.111348, 0.346192]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000071", "f25a2ad94e307dff3d1031d3aaf19b8353bc57399bda733f7a2e0731c3007b3b"],
+              "wall": 4.166223,
+              "cpu": 4.16292,
+              "peak_kib": 378040,
+              "preview_s": 2.053889,
+              "execute_s": 2.098847,
+              "save_s": 0.012984,
+              "delta": {"blobs_read": 30, "blobs_written": 4, "bytes_read": 52411750, "bytes_written": 27014, "headers_read": 1, "index_hits": 10, "index_misses": 2},
+              "sql": 75,
+              "select": 60,
+              "profile": {
+                "encoder.py:205:iterencode": [18392, 0.690389, 0.690389],
+                "copy.py:118:deepcopy": [4498, 0.004488, 0.009509],
+                "native_entry_portfolio.py:440:fingerprint": [12, 0.008178, 0.611807],
+                "native_entry_portfolio.py:873:_build_field": [2, 0.038322, 3.135746],
+                "runtime_l5.py:2038:history_receipt": [12, 0.029927, 0.872012],
+                "native_qmain.py:103:fingerprint": [3610, 0.034511, 0.600185],
+                "application_validation_authority.py:172:to_validated_entry_slot": [6, 0.002977, 0.497346],
+                "run_entry_decision_slot.py:138:to_submission_batch": [6, 0.003245, 0.516467],
+                "native_entry_portfolio.py:536:_entry": [10, 0.000578, 1.405127],
+                "native_entry_portfolio.py:919:_application_evidence": [2, 0.025878, 2.628577],
+                "main.py:472:model_dump": [19465, 0.012019, 0.329428],
+                "main.py:802:model_validate_json": [1209, 0.275289, 1.56176]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000072", "61074843c8b1f76d969aec63ab7238696b3792188967753381f5f8f11b7e326b"],
+              "wall": 4.147303,
+              "cpu": 4.103876,
+              "peak_kib": 378040,
+              "preview_s": 2.11015,
+              "execute_s": 2.023141,
+              "save_s": 0.013585,
+              "delta": {"blobs_read": 30, "blobs_written": 4, "bytes_read": 52411750, "bytes_written": 23759, "headers_read": 1, "index_hits": 10, "index_misses": 2},
+              "sql": 75,
+              "select": 60,
+              "profile": {
+                "encoder.py:205:iterencode": [18392, 0.794911, 0.794911],
+                "copy.py:118:deepcopy": [3575, 0.003306, 0.007079],
+                "native_entry_portfolio.py:440:fingerprint": [12, 0.007558, 0.693056],
+                "native_entry_portfolio.py:873:_build_field": [2, 0.020182, 3.03402],
+                "runtime_l5.py:2038:history_receipt": [12, 0.032968, 0.728113],
+                "native_qmain.py:103:fingerprint": [3610, 0.03657, 0.683185],
+                "application_validation_authority.py:172:to_validated_entry_slot": [6, 0.004946, 0.540642],
+                "run_entry_decision_slot.py:138:to_submission_batch": [6, 0.003108, 0.495551],
+                "native_entry_portfolio.py:536:_entry": [10, 0.000342, 1.271264],
+                "native_entry_portfolio.py:919:_application_evidence": [2, 0.025344, 2.702692],
+                "main.py:472:model_dump": [19431, 0.010453, 0.3416],
+                "main.py:802:model_validate_json": [1175, 0.277918, 1.419842]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000073", "8d9ba071c03128f522bd064786fafd6a657072510bcc6e3bc35ac1e080f8d89a"],
+              "wall": 4.827747,
+              "cpu": 4.821694,
+              "peak_kib": 378980,
+              "preview_s": 2.525397,
+              "execute_s": 2.28331,
+              "save_s": 0.018709,
+              "delta": {"blobs_read": 30, "blobs_written": 4, "bytes_read": 52411750, "bytes_written": 23590, "headers_read": 1, "index_hits": 10, "index_misses": 2},
+              "sql": 75,
+              "select": 60,
+              "profile": {
+                "encoder.py:205:iterencode": [18392, 0.810985, 0.810985],
+                "copy.py:118:deepcopy": [3407, 0.003094, 0.006752],
+                "native_entry_portfolio.py:440:fingerprint": [12, 0.004023, 0.629309],
+                "native_entry_portfolio.py:873:_build_field": [2, 0.025475, 3.457068],
+                "runtime_l5.py:2038:history_receipt": [12, 0.040665, 0.836914],
+                "native_qmain.py:103:fingerprint": [3610, 0.017511, 0.625644],
+                "application_validation_authority.py:172:to_validated_entry_slot": [6, 0.003231, 0.614646],
+                "run_entry_decision_slot.py:138:to_submission_batch": [6, 0.003589, 0.599327],
+                "native_entry_portfolio.py:536:_entry": [10, 0.000216, 1.377935],
+                "native_entry_portfolio.py:919:_application_evidence": [2, 0.033882, 3.050027],
+                "main.py:472:model_dump": [19319, 0.013983, 0.34785],
+                "main.py:802:model_validate_json": [1063, 0.33932, 1.726086]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000074", "f5909e6cf304726bf17ad62a228946515a1cee599556b7931f233fe960c5ca5f"],
+              "wall": 3.602118,
+              "cpu": 3.600013,
+              "peak_kib": 379336,
+              "preview_s": 1.938134,
+              "execute_s": 1.652851,
+              "save_s": 0.010823,
+              "delta": {"blobs_read": 30, "blobs_written": 4, "bytes_read": 52411750, "bytes_written": 23141, "headers_read": 1, "index_hits": 10, "index_misses": 2},
+              "sql": 75,
+              "select": 60,
+              "profile": {
+                "encoder.py:205:iterencode": [18392, 0.639188, 0.639188],
+                "copy.py:118:deepcopy": [3016, 0.002404, 0.004962],
+                "native_entry_portfolio.py:440:fingerprint": [12, 0.003432, 0.476729],
+                "native_entry_portfolio.py:873:_build_field": [2, 0.016418, 2.779556],
+                "runtime_l5.py:2038:history_receipt": [12, 0.029434, 0.639712],
+                "native_qmain.py:103:fingerprint": [3610, 0.013292, 0.471466],
+                "application_validation_authority.py:172:to_validated_entry_slot": [6, 0.002923, 0.492284],
+                "run_entry_decision_slot.py:138:to_submission_batch": [6, 0.003211, 0.503512],
+                "native_entry_portfolio.py:536:_entry": [10, 0.000211, 1.03616],
+                "native_entry_portfolio.py:919:_application_evidence": [2, 0.025028, 2.520329],
+                "main.py:472:model_dump": [19205, 0.010514, 0.26351],
+                "main.py:802:model_validate_json": [949, 0.217488, 1.287246]
+              }
+            }
+          ],
+          "reopen_s": 16.4825
+        },
+        "Bprof": {
+          "copy_s": 0.4777,
+          "open_s": 22.6283,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000070", "9e145b34ce2232204c932324c7efb3b8f006ad5d35913341a183125b663317de"],
+              "wall": 8.947879,
+              "cpu": 8.082226,
+              "peak_kib": 351084,
+              "preview_s": 5.690794,
+              "execute_s": 2.980994,
+              "save_s": 0.241198,
+              "delta": {
+                "blobs_read": 6,
+                "blobs_written": 3,
+                "bytes_read": 11012348,
+                "bytes_written": 1028073,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 4860878
+              },
+              "sql": 41,
+              "select": 27,
+              "profile": {
+                "encoder.py:205:iterencode": [34707, 1.067153, 1.067153],
+                "copy.py:118:deepcopy": [384227, 0.440087, 0.93909],
+                "native_entry_portfolio.py:441:fingerprint": [2, 0.000499, 0.081779],
+                "native_entry_portfolio.py:672:_preferences": [2, 0.146022, 4.20147],
+                "native_auto_entry.py:206:_projection": [1892, 0.056797, 1.86647],
+                "runtime_l5.py:2038:history_receipt": [4, 0.005707, 0.222627],
+                "entry_portfolio.py:112:fingerprint": [2, 0.003697, 0.087419],
+                "native_qmain.py:103:fingerprint": [624, 0.002382, 0.100417],
+                "application_validation_authority.py:172:to_validated_entry_slot": [2, 0.00108, 0.174659],
+                "run_entry_decision_slot.py:138:to_submission_batch": [2, 0.001532, 0.12511],
+                "native_entry_portfolio.py:537:_entry": [2, 3.5e-05, 0.22233],
+                "main.py:472:model_dump": [40404, 0.095401, 0.75173],
+                "main.py:802:model_validate_json": [9, 0.149053, 0.444927]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000071", "f25a2ad94e307dff3d1031d3aaf19b8353bc57399bda733f7a2e0731c3007b3b"],
+              "wall": 3.886679,
+              "cpu": 3.859054,
+              "peak_kib": 387680,
+              "preview_s": 2.196635,
+              "execute_s": 1.6761,
+              "save_s": 0.013454,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 27014,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              },
+              "sql": 71,
+              "select": 52,
+              "profile": {
+                "encoder.py:205:iterencode": [15334, 0.309022, 0.309022],
+                "copy.py:118:deepcopy": [4498, 0.003432, 0.007673],
+                "native_entry_portfolio.py:441:fingerprint": [2, 0.000513, 0.088897],
+                "native_entry_portfolio.py:891:_build_field": [2, 0.008793, 2.974323],
+                "runtime_l5.py:2038:history_receipt": [10, 0.033317, 0.747576],
+                "native_qmain.py:103:fingerprint": [610, 0.002399, 0.090492],
+                "application_validation_authority.py:172:to_validated_entry_slot": [6, 0.006472, 0.667797],
+                "run_entry_decision_slot.py:138:to_submission_batch": [6, 0.004228, 0.606601],
+                "native_entry_portfolio.py:537:_entry": [8, 0.000148, 0.747732],
+                "native_entry_portfolio.py:946:_application_evidence": [2, 0.022382, 2.748671],
+                "main.py:472:model_dump": [16425, 0.010622, 0.161965],
+                "main.py:802:model_validate_json": [1205, 0.212803, 1.64666]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000072", "61074843c8b1f76d969aec63ab7238696b3792188967753381f5f8f11b7e326b"],
+              "wall": 3.178538,
+              "cpu": 3.171121,
+              "peak_kib": 387680,
+              "preview_s": 1.641584,
+              "execute_s": 1.523342,
+              "save_s": 0.012996,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 23759,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              },
+              "sql": 71,
+              "select": 52,
+              "profile": {
+                "encoder.py:205:iterencode": [15334, 0.267507, 0.267507],
+                "copy.py:118:deepcopy": [3575, 0.002923, 0.006465],
+                "native_entry_portfolio.py:441:fingerprint": [2, 0.000433, 0.073785],
+                "native_entry_portfolio.py:891:_build_field": [2, 0.006386, 2.428901],
+                "runtime_l5.py:2038:history_receipt": [10, 0.022922, 0.538279],
+                "native_qmain.py:103:fingerprint": [610, 0.002034, 0.075205],
+                "application_validation_authority.py:172:to_validated_entry_slot": [6, 0.004695, 0.58893],
+                "run_entry_decision_slot.py:138:to_submission_batch": [6, 0.003619, 0.601491],
+                "native_entry_portfolio.py:537:_entry": [8, 0.000137, 0.538355],
+                "native_entry_portfolio.py:946:_application_evidence": [2, 0.024595, 2.228783],
+                "main.py:472:model_dump": [16391, 0.008352, 0.136629],
+                "main.py:802:model_validate_json": [1171, 0.19361, 1.195562]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000073", "8d9ba071c03128f522bd064786fafd6a657072510bcc6e3bc35ac1e080f8d89a"],
+              "wall": 3.404123,
+              "cpu": 3.400436,
+              "peak_kib": 388628,
+              "preview_s": 1.573842,
+              "execute_s": 1.818889,
+              "save_s": 0.010999,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 23590,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              },
+              "sql": 71,
+              "select": 52,
+              "profile": {
+                "encoder.py:205:iterencode": [15334, 0.269168, 0.269168],
+                "copy.py:118:deepcopy": [3407, 0.00286, 0.005999],
+                "native_entry_portfolio.py:441:fingerprint": [2, 0.000586, 0.087412],
+                "native_entry_portfolio.py:891:_build_field": [2, 0.007723, 2.593073],
+                "runtime_l5.py:2038:history_receipt": [10, 0.024366, 0.59577],
+                "native_qmain.py:103:fingerprint": [610, 0.002402, 0.089324],
+                "application_validation_authority.py:172:to_validated_entry_slot": [6, 0.003341, 0.589374],
+                "run_entry_decision_slot.py:138:to_submission_batch": [6, 0.003078, 0.61104],
+                "native_entry_portfolio.py:537:_entry": [8, 0.000231, 0.595902],
+                "native_entry_portfolio.py:946:_application_evidence": [2, 0.03268, 2.361971],
+                "main.py:472:model_dump": [16279, 0.008158, 0.145299],
+                "main.py:802:model_validate_json": [1059, 0.203042, 1.324897]
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000074", "f5909e6cf304726bf17ad62a228946515a1cee599556b7931f233fe960c5ca5f"],
+              "wall": 3.332211,
+              "cpu": 3.299721,
+              "peak_kib": 389076,
+              "preview_s": 1.787276,
+              "execute_s": 1.532502,
+              "save_s": 0.011832,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 23141,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              },
+              "sql": 71,
+              "select": 52,
+              "profile": {
+                "encoder.py:205:iterencode": [15334, 0.260776, 0.260776],
+                "copy.py:118:deepcopy": [3016, 0.002795, 0.005662],
+                "native_entry_portfolio.py:441:fingerprint": [2, 0.001973, 0.144575],
+                "native_entry_portfolio.py:891:_build_field": [2, 0.007708, 2.470379],
+                "runtime_l5.py:2038:history_receipt": [10, 0.02495, 0.603259],
+                "native_qmain.py:103:fingerprint": [610, 0.005118, 0.141358],
+                "application_validation_authority.py:172:to_validated_entry_slot": [6, 0.003087, 0.518272],
+                "run_entry_decision_slot.py:138:to_submission_batch": [6, 0.003294, 0.536193],
+                "native_entry_portfolio.py:537:_entry": [8, 0.000232, 0.603672],
+                "native_entry_portfolio.py:946:_application_evidence": [2, 0.025535, 2.26032],
+                "main.py:472:model_dump": [16165, 0.007391, 0.176697],
+                "main.py:802:model_validate_json": [945, 0.218272, 1.375881]
+              }
+            }
+          ],
+          "reopen_s": 14.5316
+        }
+      },
+      "timing": {
+        "A01": {
+          "copy_s": 0.0788,
+          "open_s": 15.4044,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000070", "9e145b34ce2232204c932324c7efb3b8f006ad5d35913341a183125b663317de"],
+              "wall": 4.291637,
+              "cpu": 4.279232,
+              "peak_kib": 337876,
+              "preview_s": 2.226005,
+              "execute_s": 1.955688,
+              "save_s": 0.095914,
+              "delta": {"blobs_read": 6, "blobs_written": 3, "bytes_read": 11012348, "bytes_written": 1028073, "headers_read": 1, "index_hits": 2, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000071", "f25a2ad94e307dff3d1031d3aaf19b8353bc57399bda733f7a2e0731c3007b3b"],
+              "wall": 3.602094,
+              "cpu": 3.576186,
+              "peak_kib": 364848,
+              "preview_s": 1.874893,
+              "execute_s": 1.717005,
+              "save_s": 0.009628,
+              "delta": {"blobs_read": 30, "blobs_written": 4, "bytes_read": 52411750, "bytes_written": 27014, "headers_read": 1, "index_hits": 10, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000072", "61074843c8b1f76d969aec63ab7238696b3792188967753381f5f8f11b7e326b"],
+              "wall": 3.408269,
+              "cpu": 3.391468,
+              "peak_kib": 364848,
+              "preview_s": 1.681557,
+              "execute_s": 1.717166,
+              "save_s": 0.008996,
+              "delta": {"blobs_read": 30, "blobs_written": 4, "bytes_read": 52411750, "bytes_written": 23759, "headers_read": 1, "index_hits": 10, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000073", "8d9ba071c03128f522bd064786fafd6a657072510bcc6e3bc35ac1e080f8d89a"],
+              "wall": 3.291771,
+              "cpu": 3.283184,
+              "peak_kib": 365788,
+              "preview_s": 1.480262,
+              "execute_s": 1.801493,
+              "save_s": 0.009497,
+              "delta": {"blobs_read": 30, "blobs_written": 4, "bytes_read": 52411750, "bytes_written": 23590, "headers_read": 1, "index_hits": 10, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000074", "f5909e6cf304726bf17ad62a228946515a1cee599556b7931f233fe960c5ca5f"],
+              "wall": 3.039279,
+              "cpu": 3.022658,
+              "peak_kib": 366092,
+              "preview_s": 1.534914,
+              "execute_s": 1.494264,
+              "save_s": 0.00972,
+              "delta": {"blobs_read": 30, "blobs_written": 4, "bytes_read": 52411750, "bytes_written": 23141, "headers_read": 1, "index_hits": 10, "index_misses": 2}
+            }
+          ],
+          "reopen_s": 14.5379
+        },
+        "B01": {
+          "copy_s": 0.1203,
+          "open_s": 14.6032,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000070", "9e145b34ce2232204c932324c7efb3b8f006ad5d35913341a183125b663317de"],
+              "wall": 5.478054,
+              "cpu": 5.428291,
+              "peak_kib": 350484,
+              "preview_s": 2.681999,
+              "execute_s": 2.513076,
+              "save_s": 0.257473,
+              "delta": {
+                "blobs_read": 6,
+                "blobs_written": 3,
+                "bytes_read": 11012348,
+                "bytes_written": 1028073,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 4860878
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000071", "f25a2ad94e307dff3d1031d3aaf19b8353bc57399bda733f7a2e0731c3007b3b"],
+              "wall": 4.413453,
+              "cpu": 4.384631,
+              "peak_kib": 387120,
+              "preview_s": 2.763573,
+              "execute_s": 1.592057,
+              "save_s": 0.009213,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 27014,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000072", "61074843c8b1f76d969aec63ab7238696b3792188967753381f5f8f11b7e326b"],
+              "wall": 2.434698,
+              "cpu": 2.432469,
+              "peak_kib": 387120,
+              "preview_s": 1.149665,
+              "execute_s": 1.274993,
+              "save_s": 0.009411,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 23759,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000073", "8d9ba071c03128f522bd064786fafd6a657072510bcc6e3bc35ac1e080f8d89a"],
+              "wall": 2.222318,
+              "cpu": 2.219011,
+              "peak_kib": 387964,
+              "preview_s": 1.14284,
+              "execute_s": 1.071114,
+              "save_s": 0.008051,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 23590,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000074", "f5909e6cf304726bf17ad62a228946515a1cee599556b7931f233fe960c5ca5f"],
+              "wall": 2.504084,
+              "cpu": 2.491863,
+              "peak_kib": 388360,
+              "preview_s": 1.173678,
+              "execute_s": 1.321192,
+              "save_s": 0.008938,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 23141,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              }
+            }
+          ],
+          "reopen_s": 13.8802
+        },
+        "B02": {
+          "copy_s": 0.03,
+          "open_s": 13.0434,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000070", "9e145b34ce2232204c932324c7efb3b8f006ad5d35913341a183125b663317de"],
+              "wall": 4.385054,
+              "cpu": 4.375141,
+              "peak_kib": 337936,
+              "preview_s": 1.972354,
+              "execute_s": 2.156603,
+              "save_s": 0.233348,
+              "delta": {
+                "blobs_read": 6,
+                "blobs_written": 3,
+                "bytes_read": 11012348,
+                "bytes_written": 1028073,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 4860878
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000071", "f25a2ad94e307dff3d1031d3aaf19b8353bc57399bda733f7a2e0731c3007b3b"],
+              "wall": 3.249897,
+              "cpu": 3.247078,
+              "peak_kib": 374600,
+              "preview_s": 1.871049,
+              "execute_s": 1.36664,
+              "save_s": 0.011803,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 27014,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000072", "61074843c8b1f76d969aec63ab7238696b3792188967753381f5f8f11b7e326b"],
+              "wall": 2.728731,
+              "cpu": 2.727223,
+              "peak_kib": 374600,
+              "preview_s": 1.362131,
+              "execute_s": 1.355843,
+              "save_s": 0.010205,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 23759,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000073", "8d9ba071c03128f522bd064786fafd6a657072510bcc6e3bc35ac1e080f8d89a"],
+              "wall": 2.559552,
+              "cpu": 2.556877,
+              "peak_kib": 375344,
+              "preview_s": 1.279281,
+              "execute_s": 1.270429,
+              "save_s": 0.009132,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 23590,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000074", "f5909e6cf304726bf17ad62a228946515a1cee599556b7931f233fe960c5ca5f"],
+              "wall": 2.673083,
+              "cpu": 2.665896,
+              "peak_kib": 375748,
+              "preview_s": 1.262243,
+              "execute_s": 1.401529,
+              "save_s": 0.008776,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 23141,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              }
+            }
+          ],
+          "reopen_s": 14.0619
+        },
+        "A02": {
+          "copy_s": 0.1132,
+          "open_s": 14.3383,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000070", "9e145b34ce2232204c932324c7efb3b8f006ad5d35913341a183125b663317de"],
+              "wall": 5.542794,
+              "cpu": 5.502152,
+              "peak_kib": 350816,
+              "preview_s": 3.12149,
+              "execute_s": 2.317729,
+              "save_s": 0.090604,
+              "delta": {"blobs_read": 6, "blobs_written": 3, "bytes_read": 11012348, "bytes_written": 1028073, "headers_read": 1, "index_hits": 2, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000071", "f25a2ad94e307dff3d1031d3aaf19b8353bc57399bda733f7a2e0731c3007b3b"],
+              "wall": 3.097994,
+              "cpu": 3.092645,
+              "peak_kib": 377668,
+              "preview_s": 1.553418,
+              "execute_s": 1.53517,
+              "save_s": 0.00885,
+              "delta": {"blobs_read": 30, "blobs_written": 4, "bytes_read": 52411750, "bytes_written": 27014, "headers_read": 1, "index_hits": 10, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000072", "61074843c8b1f76d969aec63ab7238696b3792188967753381f5f8f11b7e326b"],
+              "wall": 3.065834,
+              "cpu": 3.037021,
+              "peak_kib": 377668,
+              "preview_s": 1.575095,
+              "execute_s": 1.482184,
+              "save_s": 0.008184,
+              "delta": {"blobs_read": 30, "blobs_written": 4, "bytes_read": 52411750, "bytes_written": 23759, "headers_read": 1, "index_hits": 10, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000073", "8d9ba071c03128f522bd064786fafd6a657072510bcc6e3bc35ac1e080f8d89a"],
+              "wall": 3.015024,
+              "cpu": 3.009209,
+              "peak_kib": 378432,
+              "preview_s": 1.444661,
+              "execute_s": 1.561448,
+              "save_s": 0.008491,
+              "delta": {"blobs_read": 30, "blobs_written": 4, "bytes_read": 52411750, "bytes_written": 23590, "headers_read": 1, "index_hits": 10, "index_misses": 2}
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000074", "f5909e6cf304726bf17ad62a228946515a1cee599556b7931f233fe960c5ca5f"],
+              "wall": 2.981753,
+              "cpu": 2.969279,
+              "peak_kib": 378848,
+              "preview_s": 1.489085,
+              "execute_s": 1.483078,
+              "save_s": 0.009315,
+              "delta": {"blobs_read": 30, "blobs_written": 4, "bytes_read": 52411750, "bytes_written": 23141, "headers_read": 1, "index_hits": 10, "index_misses": 2}
+            }
+          ],
+          "reopen_s": 13.3487
+        }
+      },
+      "recovery": {
+        "Bcheck": {
+          "copy_s": 0.0939,
+          "open_s": 15.8946,
+          "samples": [
+            {
+              "stage": "decide",
+              "head": ["rev-000070", "9e145b34ce2232204c932324c7efb3b8f006ad5d35913341a183125b663317de"],
+              "wall": 4.354575,
+              "cpu": 4.339497,
+              "peak_kib": 337224,
+              "preview_s": 2.146554,
+              "execute_s": 2.072598,
+              "save_s": 0.117185,
+              "delta": {
+                "blobs_read": 6,
+                "blobs_written": 3,
+                "bytes_read": 11012348,
+                "bytes_written": 1028073,
+                "headers_read": 1,
+                "index_hits": 2,
+                "index_misses": 2,
+                "calls": 2,
+                "bytes": 4860878
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000071", "f25a2ad94e307dff3d1031d3aaf19b8353bc57399bda733f7a2e0731c3007b3b"],
+              "wall": 3.684192,
+              "cpu": 3.668077,
+              "peak_kib": 373852,
+              "preview_s": 1.676617,
+              "execute_s": 1.997002,
+              "save_s": 0.009987,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 27014,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000072", "61074843c8b1f76d969aec63ab7238696b3792188967753381f5f8f11b7e326b"],
+              "wall": 3.510995,
+              "cpu": 3.422216,
+              "peak_kib": 373852,
+              "preview_s": 2.006587,
+              "execute_s": 1.494055,
+              "save_s": 0.009719,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 23759,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000073", "8d9ba071c03128f522bd064786fafd6a657072510bcc6e3bc35ac1e080f8d89a"],
+              "wall": 3.575322,
+              "cpu": 3.555708,
+              "peak_kib": 374704,
+              "preview_s": 1.641112,
+              "execute_s": 1.923656,
+              "save_s": 0.010274,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 23590,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              }
+            },
+            {
+              "stage": "draw",
+              "head": ["rev-000074", "f5909e6cf304726bf17ad62a228946515a1cee599556b7931f233fe960c5ca5f"],
+              "wall": 3.36846,
+              "cpu": 3.350562,
+              "peak_kib": 375096,
+              "preview_s": 1.665889,
+              "execute_s": 1.675239,
+              "save_s": 0.02649,
+              "delta": {
+                "blobs_read": 24,
+                "blobs_written": 4,
+                "bytes_read": 42884218,
+                "bytes_written": 23141,
+                "headers_read": 1,
+                "index_hits": 8,
+                "index_misses": 2,
+                "calls": 8,
+                "bytes": 25044974
+              }
+            }
+          ],
+          "reopen_s": 13.2149,
+          "restore": {
+            "scope": "isolated_sqlite_backup",
+            "copy_s": 0.5744,
+            "target_revision_id": "rev-000069",
+            "target_root": "3d0ef61818b85c90ef72988dbf44e2110b07538697a196d34fadbfc06bab72c9",
+            "restored_head_id": "restore-check",
+            "restored_head_root": "1361496ccb6f1b984c58d849a753a1518773fdaafa408f1d3681268dc13d8554",
+            "restore_s": 34.0555
+          },
+          "replay": {"revisions": 74, "steps": 74, "head": "rev-000074", "started_at": "saved-revision-5cdc1a08bff64b5de042884ad3838c79", "anchor": "not-used"}
+        }
+      }
+    }
+  ]
+}

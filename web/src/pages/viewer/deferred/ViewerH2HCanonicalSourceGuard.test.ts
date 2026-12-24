@@ -3,14 +3,18 @@ import source from './ViewerH2HSubroutePage.tsx?raw'
 import { describe, expect, it } from 'vitest'
 
 describe('Viewer H2H canonical metadata source guard', () => {
-  it('uses the shared canonical Saved-Revision metadata hook', () => {
-    expect(source).toContain('useViewerDeferredSourceQueries')
+  it('uses only the verified Saved context for unavailable global leaderboards', () => {
+    expect(source).toContain('useViewerOfficialRunContext(productRunId)')
+    expect(source).toContain('playerViewerBranch(context.data, productRunId)')
+    expect(source).toContain('context.isError || !branch')
     expect(source).toContain('useActiveViewerProductRunId')
   })
 
-  it('reads canonical Saved players without reverting to legacy readers', () => {
-    expect(source).toContain('getViewerPlayers')
+  it('does not request unqualified player, ranking or event evidence', () => {
     for (const forbiddenLegacyReader of [
+      'getViewerPlayers',
+      'useViewerDeferredSourceQueries',
+      'ViewerSamplePlayersList',
       'listRunPlayers',
       'getRunStatusSummary(',
       'listEvents(',

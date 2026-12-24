@@ -1,0 +1,485 @@
+{
+  "scope": "Synthetic failures in private temporary checkouts and artifact directories. Passing controls here mean the verifier accepted shaped data. No product tests are claimed from these probes.",
+  "baseline": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "controls_and_mutations": [
+      {
+        "case": "control",
+        "accepted": true
+      },
+      {
+        "case": "wrong_head",
+        "accepted": false
+      },
+      {
+        "case": "wrong_run",
+        "accepted": false
+      },
+      {
+        "case": "missing_phase",
+        "accepted": false
+      },
+      {
+        "case": "wrong_checkout",
+        "accepted": true
+      },
+      {
+        "case": "different_python",
+        "accepted": true
+      },
+      {
+        "case": "different_pytest",
+        "accepted": true
+      },
+      {
+        "case": "wrong_attempt_name",
+        "accepted": true
+      },
+      {
+        "case": "unplanned_skip",
+        "accepted": true
+      },
+      {
+        "case": "xfail",
+        "accepted": true
+      },
+      {
+        "case": "xpass",
+        "accepted": true
+      },
+      {
+        "case": "failed_subtest",
+        "accepted": true
+      },
+      {
+        "case": "failed_collection",
+        "accepted": true
+      },
+      {
+        "case": "coordinated_loss",
+        "accepted": true
+      },
+      {
+        "case": "backend_gate_critical_needed",
+        "input": "true",
+        "accepted": false
+      },
+      {
+        "case": "backend_gate_critical_needed",
+        "input": "false",
+        "accepted": true
+      },
+      {
+        "case": "backend_gate_critical_needed",
+        "input": "",
+        "accepted": true
+      },
+      {
+        "case": "backend_gate_critical_needed",
+        "input": "null",
+        "accepted": true
+      },
+      {
+        "case": "backend_gate_critical_needed",
+        "input": "True",
+        "accepted": true
+      },
+      {
+        "case": "backend_gate_critical_needed",
+        "input": "unknown",
+        "accepted": true
+      }
+    ]
+  },
+  "live_cli_shape": {
+    "scope": "synthetic CLI diagnostics only, no execution or release claim",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "3186be485c11ad2a00c8a9a778a36d160a75ca4a",
+    "results": [
+      {
+        "scenario": "synthetic_control",
+        "synthetic_cases": 5159,
+        "exit_code": 0,
+        "diagnostic": null
+      },
+      {
+        "scenario": "synthetic_superset",
+        "synthetic_cases": 5160,
+        "exit_code": 0,
+        "diagnostic": null
+      },
+      {
+        "scenario": "non_sentinel_substitution",
+        "synthetic_cases": 5159,
+        "exit_code": 1,
+        "diagnostic": "Missing IDs from the reviewed critical witness"
+      },
+      {
+        "scenario": "rehashed_unplanned_skip",
+        "synthetic_cases": 5159,
+        "exit_code": 1,
+        "diagnostic": "Unplanned skip"
+      },
+      {
+        "scenario": "different_runtime",
+        "synthetic_cases": 5159,
+        "exit_code": 1,
+        "diagnostic": "Different execution environment"
+      },
+      {
+        "scenario": "older_schema",
+        "synthetic_cases": 5159,
+        "exit_code": 1,
+        "diagnostic": "Unexpected schema_version"
+      },
+      {
+        "scenario": "changed_base",
+        "synthetic_cases": 5159,
+        "exit_code": 1,
+        "diagnostic": "does not merge"
+      },
+      {
+        "scenario": "corrupt_latest_retry",
+        "synthetic_cases": 5159,
+        "exit_code": 1,
+        "diagnostic": "Unexpected events_sha256"
+      },
+      {
+        "scenario": "corrupt_witness",
+        "synthetic_cases": 5159,
+        "exit_code": 1,
+        "diagnostic": "witness SHA-256"
+      }
+    ],
+    "synthetic_checkout": "533e8a84917a902cb263c5379c4a8b7168e5018c",
+    "sparse_files": [
+      ".github/requirements/fast-ci-linux.lock.txt",
+      "tools/fast_ci_critical_witness.json",
+      "tools/verify_critical_matrix.py"
+    ],
+    "depth_one": true
+  },
+  "independent_review": {
+    "commit": "3186be485c11ad2a00c8a9a778a36d160a75ca4a",
+    "target": {
+      "monitored": "tests/api/test_saved_v2_digest_reuse_http.py::test_warm_tour_reads_do_not_materialize_every_historical_payload",
+      "unmonitored": "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]"
+    },
+    "outcomes": {
+      "byte change": false,
+      "same-count replacement in witness": false,
+      "removed witness line": false,
+      "duplicate witness line": false,
+      "CRLF": true,
+      "empty witness": false,
+      "missing witness": false,
+      "control": true,
+      "replaced non-sentinel": false,
+      "replaced sentinel": false,
+      "dropped non-sentinel": false,
+      "stale checkout": false,
+      "different settings": false,
+      "unexpected skip": false,
+      "missing phase": false,
+      "xfail": false,
+      "failed subtest": false,
+      "contradictory fixture": false,
+      "unexpected collection": false,
+      "untracked pytest.ini": false
+    },
+    "critical_scope": {
+      "mixed": true,
+      "unknown": true,
+      "partial": true,
+      "unknown mixed": true,
+      "docs-only": false,
+      "web-only": false,
+      "critical warm read": true,
+      "component smoke app": true,
+      "renamed path": true,
+      "observed workflow": true,
+      "Earth": true,
+      "gitignore": true,
+      "oversize": true,
+      "workflow": true
+    },
+    "same_settings_digest": {
+      "TEST": true,
+      "BETA_ENGINE_NEW_RUN_SAVED_STORAGE": false,
+      "SQUASH_GEN2_CPP_CANONICAL": false,
+      "SQUASH_GEN2_SERIAL_RESULT_BYTES": false,
+      "G2_L5": false,
+      "PYTHONPATH": false
+    },
+    "critical_modules": 573,
+    "potential_transitive_closure_files": 1386,
+    "reviewed_static_leads": [
+      "web/src/components/readerUrlState.ts",
+      "web/src/navigation/AdminTransitionBlocker.tsx",
+      "scripts/saved_player_replay_browser_checks.py",
+      "scripts/saved_tour_calendar_browser_checks.py",
+      "web/acceptance/calendar_opening_knockout_browser_check.py",
+      "web/acceptance/calendar_standalone_match_browser_check.py",
+      "web/src/navigation/runContextGuard.ts",
+      "docs/PRE_ALPHA_TEST_POLICY.md",
+      "docs/WINDOWS_PREVIEW.md",
+      "web/acceptance/compact_snapshot_export_browser.py",
+      "web/acceptance/saved_branch_archive_import_browser.py"
+    ],
+    "static_limits": "Literal workflow assertions, command construction and browser-only lazy imports were manually checked. Static reachability does not prove execution.",
+    "external_fixture_gap": {
+      "commit": "3186be485c11ad2a00c8a9a778a36d160a75ca4a",
+      "critical_prepared_slots": [
+        "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+        "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]",
+        "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[True]",
+        "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+        "tests/api/test_native_working_checkpoint_fingerprint.py::test_reopened_working_inspect_uses_the_same_v13_checkpoint_hash"
+      ],
+      "critical_prepared_slots_v2": [],
+      "settings": {
+        "GLOBAL_SLOT_CALENDAR": "unchanged",
+        "GLOBAL_SLOT_PREPARED_DATABASE": "unchanged",
+        "GLOBAL_SLOT_PREPARED_V2_DATABASE": "unchanged",
+        "NATIVE_GROUP_CALENDAR": "unchanged",
+        "SAVED_V2_RESTORE_FIXTURE_DIR": "unchanged",
+        "BETA_ENGINE_NEW_RUN_SAVED_STORAGE": "distinguished",
+        "PYTEST_ADDOPTS": "distinguished"
+      }
+    },
+    "external_fixture_fix": {
+      "commit": "b99887bcd34737a500c98c16d32c77f8ef81649c",
+      "critical_prepared_slots": [
+        "tests/api/test_calendar_global_slots.py::test_save_reuses_only_an_unchanged_authenticated_sporting_component",
+        "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[False]",
+        "tests/api/test_calendar_global_slots.py::test_successful_global_save_seeds_next_checkpoint_decode[True]",
+        "tests/api/test_gen2_internal.py::test_serial_result_bytes_are_exact_and_scoped",
+        "tests/api/test_native_working_checkpoint_fingerprint.py::test_reopened_working_inspect_uses_the_same_v13_checkpoint_hash"
+      ],
+      "critical_prepared_slots_v2": [],
+      "settings": {
+        "GLOBAL_SLOT_CALENDAR": "rejected",
+        "GLOBAL_SLOT_PREPARED_DATABASE": "rejected",
+        "GLOBAL_SLOT_PREPARED_V2_DATABASE": "rejected",
+        "NATIVE_GROUP_CALENDAR": "rejected",
+        "SAVED_V2_RESTORE_FIXTURE_DIR": "rejected",
+        "BETA_ENGINE_NEW_RUN_SAVED_STORAGE": "distinguished",
+        "PYTEST_ADDOPTS": "distinguished",
+        "SQUASH_LAB_FIXTURE_ROOT": "rejected",
+        "SQUASH_GEN1_DATABASE_URL": "rejected",
+        "G2_ATTEST_KEY": "rejected",
+        "G2_ATTEST_MANIFEST_OVERRIDE": "rejected"
+      },
+      "post_check": "Unexpected Fast CI input override ['GLOBAL_SLOT_PREPARED_DATABASE']",
+      "post_check_exit": null,
+      "post_check_phases": {
+        "setup:passed": 1,
+        "call:passed": 1,
+        "teardown:passed": 1
+      },
+      "repeat_at": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e"
+    },
+    "checkout_index": {
+      "scope": "Tracked test inside a disposable private Git repository. The visible edit and clean/restored controls were also repeated.",
+      "before": {
+        "commit": "e1a07f5327c90964c88b8c01ca7d734628bfb3d7",
+        "cases": {
+          "control": {
+            "accepted": true,
+            "status": "",
+            "flag": "H"
+          },
+          "visible": {
+            "accepted": false,
+            "reason": "CalledProcessError",
+            "status": "M test_input_leak.py",
+            "flag": "H"
+          },
+          "hidden_assume-unchanged": {
+            "accepted": true,
+            "status": "",
+            "flag": "h"
+          },
+          "incomplete_assume-unchanged": {
+            "accepted": true,
+            "status": "",
+            "flag": "h"
+          },
+          "hidden_skip-worktree": {
+            "accepted": true,
+            "status": "",
+            "flag": "S"
+          },
+          "incomplete_skip-worktree": {
+            "accepted": true,
+            "status": "",
+            "flag": "S"
+          },
+          "restored": {
+            "accepted": true,
+            "status": "",
+            "flag": "H"
+          }
+        }
+      },
+      "after": {
+        "commit": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+        "cases": {
+          "control": {
+            "accepted": true,
+            "status": "",
+            "flag": "H"
+          },
+          "visible": {
+            "accepted": false,
+            "reason": "CalledProcessError",
+            "status": "M test_input_leak.py",
+            "flag": "H"
+          },
+          "hidden_assume-unchanged": {
+            "accepted": false,
+            "reason": "ValueError",
+            "status": "",
+            "flag": "h"
+          },
+          "incomplete_assume-unchanged": {
+            "accepted": false,
+            "reason": "ValueError",
+            "status": "",
+            "flag": "h"
+          },
+          "hidden_skip-worktree": {
+            "accepted": false,
+            "reason": "ValueError",
+            "status": "",
+            "flag": "S"
+          },
+          "incomplete_skip-worktree": {
+            "accepted": false,
+            "reason": "ValueError",
+            "status": "",
+            "flag": "S"
+          },
+          "restored": {
+            "accepted": true,
+            "status": "",
+            "flag": "H"
+          }
+        }
+      }
+    },
+    "nested_follow_up": {
+      "commit": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+      "scope": "Previous real phase and subtest reports plus external fixed-name capture, linked in the original order by parent. Strict checks use a rehashed private event stream. No execution proof for this candidate.",
+      "origin": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+      "events_sha256": "f18890a82628a427bed70617d105e42ca7c5ab9927ebf24788508ab17d087cfb",
+      "captured_inputs_sha256": "f41dd57f626d2c45e0025cea90f2d6a0bd4e5269bb60e6e44c8530f4aa0fb583",
+      "parent_input_counts": {
+        "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_new_scale_rejects_false_precision_and_non_numbers": 7,
+        "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_linear_v3_preserves_legacy_v2_and_derives_exact_evidence": 8,
+        "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_both_builders_roundtrip_complete_history_and_preserve_base": 2
+      },
+      "reviewed_inputs": [
+        "value='7.4'",
+        "value=0",
+        "value=10.1",
+        "value=7.41",
+        "value=True",
+        "value=inf",
+        "value=nan",
+        "world_id='atp_earth'",
+        "world_id='fifa_earth'",
+        "year=1954",
+        "year=1990",
+        "year=1991",
+        "year=1992",
+        "year=1995",
+        "year=1999",
+        "year=2000",
+        "year=2050"
+      ],
+      "cases": 172,
+      "accepted": 35,
+      "denied": 137,
+      "suppressed_unreviewed_examples": 30,
+      "verdicts_by_change": {
+        "control": {
+          "accepted": 1
+        },
+        "previous_unbound": {
+          "rejected": 1
+        },
+        "missing": {
+          "rejected": 17
+        },
+        "unknown_at_same_count": {
+          "rejected": 17
+        },
+        "duplicate_at_same_count": {
+          "rejected": 17
+        },
+        "cross_parent": {
+          "rejected": 17
+        },
+        "failed": {
+          "rejected": 17
+        },
+        "skipped": {
+          "rejected": 17
+        },
+        "xfail": {
+          "rejected": 17
+        },
+        "absent_key": {
+          "rejected": 17
+        },
+        "new_unreviewed": {
+          "accepted": 17
+        },
+        "reordered": {
+          "accepted": 17
+        }
+      },
+      "complete_review_record_sha256": "0f3219428f931d82ed92a66942c0af15fdb66e7c0a353749d6f8952dd0e244a9",
+      "synthetic_matrix_replay": {
+        "records": 48,
+        "record_sha256": "476cc93d357a7670ee8da32b9a4ce0d1fe28e3782b3b1073a2278d4ecb576f31",
+        "baseline": "3186be485c11ad2a00c8a9a778a36d160a75ca4a",
+        "candidate": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+        "identical_fields": [
+          "case",
+          "accepted",
+          "settings_match",
+          "scope"
+        ]
+      }
+    }
+  },
+  "nested_event_gap": {
+    "code": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+    "scope": "Isolated event mutations derived from the observed three-parent trace. Missing nested work inside a changed test can preserve every collected ID. No production source changed.",
+    "affected_parent": "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_new_scale_rejects_false_precision_and_non_numbers",
+    "observations": [
+      {
+        "scenario": "real_control",
+        "accepted": true,
+        "diagnostic": null
+      },
+      {
+        "scenario": "drop_without_rehash",
+        "accepted": false,
+        "diagnostic": "Unexpected events_sha256 in critical telemetry"
+      },
+      {
+        "scenario": "failed_nested_rehashed",
+        "accepted": false,
+        "diagnostic": "Unsuccessful subtest"
+      },
+      {
+        "scenario": "drop_with_rehash",
+        "accepted": true,
+        "diagnostic": null
+      }
+    ]
+  }
+}

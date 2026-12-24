@@ -1,0 +1,62 @@
+{
+  "all_count": 7945,
+  "all_ordered_triples_sha256": "9ea7dcc10b6d4c05173293b35a6beeb60599f899db161f9d93c5f8b7252c774e",
+  "critical_count": 5222,
+  "critical_modules": 575,
+  "critical_ordered_ids_sha256": "76b7bf5b219def5d12c60ca92cfa40db590e400ddd8f17ea9510b004e9abec9f",
+  "critical_witness_present": 5159,
+  "digest_format": "Ordered arrays in compact ASCII JSON.",
+  "exact_disjoint_union": true,
+  "matrix": "0ebd63dbc69b83b047ba6f8f4081fbe3b34fd5eb",
+  "method": "Read-only replay of one scheduler-only recorded collection through both exact tool revisions in a temporary directory. Generated item objects drive the partition and strict collection callbacks. No integrated candidate collection, fixture execution, test pass or hosted result is claimed.",
+  "one_partition_per_module": true,
+  "ordered_partition_lists_sha256": "082d2ab67b0f9dfd8c8840c68d32143edab266bea311ebad89556bb34391610d",
+  "ordered_per_partition": true,
+  "partition_counts": [
+    2,
+    230,
+    416,
+    485,
+    357,
+    278,
+    544,
+    435,
+    323,
+    1034,
+    372,
+    339,
+    407
+  ],
+  "preserved_original_triples": 7859,
+  "reviewed_seed_bindings_by_zero_based_partition": {
+    "digest_seed": [
+      {
+        "cases": 2,
+        "partition": 2
+      }
+    ],
+    "prepared_slots": [
+      {
+        "cases": 5,
+        "partition": 4
+      }
+    ],
+    "storage_fault_seed": [
+      {
+        "cases": 18,
+        "partition": 4
+      }
+    ]
+  },
+  "scheduler": "08e5bd11e9a07468e3d1f65413012d7fd7d82015",
+  "scheduler_capture_record": "df5a956bafc74fe29140478be41625345d303da3",
+  "telemetry_equals_plan": true,
+  "tool_sha256": {
+    "tools/fast_ci_critical_witness.json": "926a45598faf755de68125b8712007c3751fb0338d681767634ebd5041c621f5",
+    "tools/fast_ci_observed_module_seconds.json": "dcf1f9cc83b24351c0583526c131f69fadfae3a8db5c16c76fb4c0c2ceef208b",
+    "tools/pytest_telemetry.py": "e7e78266ed0797ea179dd39c99ff38cf8b5e2450f6d49dd94dcce12d77e11673",
+    "tools/run_pr_critical_shard.py": "357dab544ffecf74ad4c86bef32ab82a16f76642d8f8c42fc6e43c8af3c22bc3",
+    "tools/selector_collection.py": "ee43077493c7d0639b196aef086fafd49d9be2e77c13b9bcb8f5fe59be19facf",
+    "tools/verify_critical_matrix.py": "296f7f7f27248c474f129ec03493f22579b652c46e5547c64a4d565f86af9e72"
+  }
+}

@@ -42,7 +42,9 @@ def _crypto_path():
         return ctypes.util.find_library("crypto")
     # Standard 64-bit CPython installers ship the OpenSSL 3 runtime with
     # their own DLLs. Never resolve a bare DLL from the Run or current folder.
-    folder = Path(sys.base_prefix).resolve() / "DLLs"
+    # The portable application carries the same library in its own runtime folder.
+    bundled = getattr(sys, "_MEIPASS", None) if getattr(sys, "frozen", False) else None
+    folder = Path(bundled).resolve() if bundled else Path(sys.base_prefix).resolve() / "DLLs"
     library = folder / "libcrypto-3.dll"
     if library.is_file() and library.resolve().parent == folder:
         return str(library)
@@ -123,7 +125,8 @@ class CheckpointHash:
     def start(cls, cp, text_of):
         return cls(Sha256State().update(checkpoint_prefix(cp)), 0, text_of)
 
-    def _extend(self, events):
+    def extend(self, events, *, encode=None):
+        """Continue the state over ``events``; unchanged leading objects are kept."""
         chain = self.chain
         keep = 0
         while keep < len(chain) and keep < len(events) and chain[keep][0] is events[keep]:
@@ -132,18 +135,19 @@ class CheckpointHash:
         state = chain[-1][1] if chain else self.base
         for event in events[keep:]:
             separator = b"," if self.closed + len(chain) else b""
-            state = state.copy().update(separator + self.text_of(event).encode())
+            data = self.text_of(event).encode() if encode is None else encode(event)
+            state = state.copy().update(separator).update(data)
             chain.append((event, state))
         return state
 
-    def fingerprint(self, cp) -> str:
-        return self._extend(cp.events).copy().update(checkpoint_suffix(cp)).hexdigest()
+    def fingerprint(self, cp, *, encode=None) -> str:
+        return self.extend(cp.events, encode=encode).copy().update(checkpoint_suffix(cp)).hexdigest()
 
     def close(self, events, count):
         """The first ``count`` window events became closed history."""
         if not count:
             return
-        state = self._extend(events[:count])
+        state = self.extend(events[:count])
         self.base, self.closed = state, self.closed + count
         self.chain = []
 

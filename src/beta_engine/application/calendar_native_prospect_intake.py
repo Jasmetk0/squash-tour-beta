@@ -269,6 +269,7 @@ def inspect_native_prospect_intake(
                         admission=bundle, checkpoint=checkpoint,
                         predecessor=predecessor, seed=development_seed,
                         policy=policy, played_counts=counts,
+                        weekly_rng=getattr(world, "weekly_rng", None),
                     )
                     sport = proposed.sporting_week
                     from beta_engine.domain.players.calendar_native_health_transition import (
@@ -308,6 +309,7 @@ def inspect_native_prospect_intake(
                         world_package_id=world.world_package_id,
                         knockout=getattr(_evidence, "knockout", _evidence),
                         policy_for_week=lambda week: effective_policy(state, week).development,
+                        weekly_rng=getattr(world, "weekly_rng", None),
                     )
                     prepared_transition_fingerprint = canonical_hash({
                         "schema_version": "native_tour_prepared_birth_transition.v2",

@@ -10,16 +10,47 @@ from pathlib import Path
 
 from tools.desktop.check_build_dependencies import LOCK, verify_build_dependencies
 
+# The one reviewed input of the Gen II FAX season; the engine checks its fingerprint.
+FAX_DESIGN = Path("src/beta_engine/experiment_gen2/fax_reference_season_v03.json")
+
+
+def stage_preview_config(root: Path, destination: Path) -> int:
+    """Stage only pinned built-in FAX and core seed files from the build commit."""
+    manifest = json.loads((root / "tools/desktop/preview_config.json").read_text(encoding="utf-8"))
+    rows = subprocess.check_output(["git", "ls-tree", "-rz", "HEAD", "--", "config"], cwd=root)
+    tracked = {}
+    for row in rows.split(b"\0"):
+        if row:
+            meta, name = row.split(b"\t", 1)
+            tracked[name.decode("utf-8")] = meta.decode("ascii")
+    if not manifest or (destination / "config").exists():
+        raise ValueError("Require a fresh preview and a populated config manifest")
+    for path, oid in manifest.items():
+        if tracked.get(path) != f"100644 blob {oid}" or not path.endswith(".json"):
+            raise ValueError(f"Unreviewed config version or mode: {path}")
+    for path, oid in manifest.items():
+        data = subprocess.check_output(["git", "cat-file", "blob", oid], cwd=root)
+        target = destination / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as stream:
+            stream.write(data)
+    actual = {p.relative_to(destination).as_posix() for p in (destination / "config").rglob("*") if p.is_file()}
+    if actual != set(manifest):
+        raise ValueError("Unexpected portable configuration")
+    return len(manifest)
+
 
 def tracked_copy(root: Path, destination: Path, prefix: str) -> None:
+    if prefix != "src":
+        raise ValueError("Only source code can use tracked_copy")
     paths = subprocess.check_output(["git", "ls-files", "-z", "--", prefix], cwd=root)
     for raw in paths.split(b"\0"):
         if not raw:
             continue
         path = Path(raw.decode("utf-8"))
         source = root / path
-        if source.is_symlink() or source.suffix in (".db", ".sqlite", ".sqlite3"):
-            raise ValueError("Do not distribute linked files or local databases: " + str(path))
+        if source.is_symlink() or (source.suffix not in (".py", ".cpp", ".hpp") and path != FAX_DESIGN):
+            raise ValueError("Do not distribute linked files or non-source resources: " + str(path))
         target = destination / path
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
@@ -37,12 +68,13 @@ def main():
     subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
                     str(root / "tools/desktop/preview.spec")], cwd=root, check=True)
     package = root / "dist/SquashEnginePreview"
-    tracked_copy(root, package, "config")
+    config_count = stage_preview_config(root, package)
     # Existing engine provenance inspects source bytes. Preserve the exact
     # tracked source alongside the frozen runtime rather than inventing a hash.
     tracked_copy(root, package, "src")
     shutil.copytree(root / "web/dist", package / "web/dist")
     shutil.copyfile(root / "Spustit_Squash_Engine.bat", package / "Spustit_Squash_Engine.bat")
+    shutil.copyfile(root / "tools" / "desktop" / "Spustit_Squash_Engine_Gen2.bat", package / "Spustit_Squash_Engine_Gen2.bat")
     shutil.copyfile(root / "Zalohovat_Squash_Engine.bat", package / "Zalohovat_Squash_Engine.bat")
     (package / "docs").mkdir()
     shutil.copyfile(root / "docs/WINDOWS_PREVIEW.md", package / "docs/WINDOWS_PREVIEW.md")
@@ -55,7 +87,7 @@ def main():
     (package / "build-dependencies.lock.txt").write_bytes(lock_bytes)
     metadata = {
         "format": "squash-desktop-preview.v1", "source_commit": commit,
-        "label": "Internal test build; not a certified pre-alpha release",
+        "label": "Internal FAX-only preview", "config_files": config_count,
         "python": sys.version, "platform": sys.platform,
         "dependency_fingerprint": hashlib.sha256(dependencies.encode()).hexdigest(),
         "dependency_lock_fingerprint": hashlib.sha256(lock_bytes).hexdigest(),

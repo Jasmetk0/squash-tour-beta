@@ -7926,6 +7926,7 @@ export type ViewerOfficialRunContext = {
   product_run_storage_kind: string
   product_run_read_only: boolean
   official_branch_id: string
+  saved_head_revision_id?: string
   official_branch_display_name: string
   official_branch_status: string
   official_branch_read_only: boolean

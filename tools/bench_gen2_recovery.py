@@ -1,0 +1,329 @@
+"""One fresh worker per offline generated snapshot. No production saves."""
+
+import argparse
+import asyncio
+import cProfile
+import gc
+import hashlib
+import json
+import pstats
+import re
+import shutil
+import sqlite3
+import tempfile
+import time
+import tracemalloc
+from collections import Counter
+from contextlib import asynccontextmanager, closing, contextmanager
+from pathlib import Path
+from unittest.mock import patch
+
+from tools import bench_fax_v03_full_season as bench
+from tools.gen2_benchmark_memory import current_rss_kib, peak_rss_kib
+
+
+def _digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _rss():
+    return current_rss_kib()
+
+
+def _stats(profile):
+    rows = pstats.Stats(profile).stats
+    selected = sorted(rows, key=lambda key: -rows[key][2])[:10]
+    names = {
+        "_decode_cp",
+        "_decode_tour",
+        "_canonical_text",
+        "_accepted",
+        "_inflate",
+        "_inflate_bytes",
+        "verify_live_sources",
+        "audit_history",
+        "replay_check",
+        "authenticated_lineage",
+        "decode_checkpoint_event",
+        "grouped_matches",
+        "_read_pair",
+        "_read_states",
+        "_load_head",
+        "model_validate_json",
+        "_validate_tour",
+        "model_dump",
+        "verify_saved",
+        "_closed_week",
+        "_decode_event",
+        "inspect",
+        "validate_origin",
+        "check_head",
+        "audit_checkpoint",
+        "replay_audit",
+    }
+
+    def label(path, line, name):
+        name = re.sub(r" at 0x[0-9a-fA-F]+>", ">", name)
+        return f"{Path(path).name}:{line}:{name}"
+
+    return {
+        label(path, line, name): [calls, round(own, 6), round(total, 6)]
+        for (path, line, name), (_, calls, own, total, _) in rows.items()
+        if name in names or (path, line, name) in selected
+    }
+
+
+@contextmanager
+def _diagnostics(mode, sample, counts):
+    if mode == "alloc":
+        tracemalloc.start()
+        try:
+            yield
+            sample["live_peak_bytes"] = tracemalloc.get_traced_memory()
+        finally:
+            tracemalloc.stop()
+        return
+    if mode != "profile":
+        yield
+        return
+    counts.clear()
+    started = {}
+
+    def on_gc(phase, info):
+        generation = info["generation"]
+        if phase == "start":
+            started[generation] = time.perf_counter()
+        elif generation in started:
+            counts[f"gc{generation}"] += 1
+            counts["gc_s"] += time.perf_counter() - started.pop(generation)
+
+    def trace(sql):
+        counts["sql"] += 1
+        counts["selects"] += sql.startswith("SELECT")
+
+    def row(cursor, values):
+        counts["rows"] += 1
+        for column, value in zip(cursor.description, values):
+            if column[0] == "body" and type(value) is bytes:
+                counts["packed_bytes"] += len(value)
+        return values
+
+    connect = sqlite3.connect
+
+    def counted(*args, **kwargs):
+        conn = connect(*args, **kwargs)
+        conn.set_trace_callback(trace)
+        conn.row_factory = row
+        return conn
+
+    profile = cProfile.Profile()
+    gc.callbacks.append(on_gc)
+    try:
+        with patch.object(sqlite3, "connect", counted), profile:
+            yield
+    finally:
+        gc.callbacks.remove(on_gc)
+    sample.update(profile=_stats(profile), **counts)
+
+
+def _identity(rt):
+    return {
+        "head": [rt.head_id, rt.head_root],
+        "components": rt.header["components"],
+        "summary": rt.header["summary"],
+        "facts": bench.canonical_hash(rt.summary["facts"]),
+        "checkpoint": rt.cp_fp,
+        "tour": rt.tour_fingerprint,
+        "ordinal": rt.state.week.ordinal,
+        "ranking": rt.ranking_at(rt.state.week.ordinal).fingerprint,
+        "lineage": bench.canonical_hash(rt.ancestors()),
+    }
+
+
+async def run(args, db):
+    bench.configure_benchmark_runtime()
+    from beta_engine.api.gen2_admin import _restore_review, create_gen2_admin_app
+    from beta_engine.experiment_gen2 import k27, l5audit
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    source = args.source.resolve(strict=True)
+    if any(
+        Path(str(source) + suffix).exists() for suffix in ("-wal", "-shm", "-journal")
+    ):
+        raise ValueError("Close and checkpoint the generated input first")
+    digest = _digest(source)
+    shutil.copyfile(source, db)
+    if _digest(db) != digest:
+        raise ValueError("Copy differs")
+    with closing(sqlite3.connect(db)) as conn:
+        run_id = conn.execute(
+            "SELECT value FROM l5_meta WHERE key='run_id'"
+        ).fetchone()[0]
+        [(branch, head, root)] = conn.execute(
+            "SELECT branch_id,head_revision_id,head_root FROM l5_branches"
+        )
+    samples, identity = (
+        {},
+        {
+            "input": digest,
+            "size": source.stat().st_size,
+            "run": run_id,
+            "branch": branch,
+        },
+    )
+    report = {"mode": args.mode, "samples": samples, "identity": identity}
+    active = None
+    counts = Counter()
+
+    def counters():
+        if active is None:
+            return Counter()
+        return Counter(active.store.counters.as_dict()) + Counter(
+            active.store.serial_encoding_stats
+        )
+
+    @contextmanager
+    def measure(name):
+        sample = samples[name] = {"start_kib": _rss()}
+        before = counters()
+        with _diagnostics(args.mode, sample, counts):
+            cpu, wall = time.process_time(), time.perf_counter()
+            yield
+            sample.update(
+                wall=time.perf_counter() - wall, cpu=time.process_time() - cpu
+            )
+        sample.update(
+            rss_kib=_rss(),
+            peak_kib=peak_rss_kib(),
+            counters=counters() - before,
+        )
+
+    @asynccontextmanager
+    async def opened(name):
+        nonlocal active
+        with measure(name):
+            store = L5Store(db, run_id=run_id)
+            active = L5Runtime.open(store, run_id, branch)
+        with closing(store), closing(active):
+            if active.pending or active._native_writer is None:
+                raise ValueError("Expected clean native runtime")
+            yield active
+        active = None
+
+    # Start with the actual Admin startup path, including check_store and lifespan.
+    with measure("fresh"):
+        app = create_gen2_admin_app(db, run_id, branch)
+        lifespan = app.router.lifespan_context(app)
+        await lifespan.__aenter__()
+        active = app.state.gen2
+    try:
+        if (
+            active.pending
+            or (active.head_id, active.head_root) != (head, root)
+            or active._native_writer is None
+        ):
+            raise ValueError("Invalid Admin startup")
+        inspect = next(
+            route.endpoint for route in app.routes if route.name == "inspect"
+        )
+        with measure("inspect"):
+            view = await inspect()
+        if hasattr(view, "body"):
+            view = json.loads(view.body)
+        if not view["saved"] or view["saved_head_revision_id"] != head:
+            raise ValueError("Admin projection is not usable")
+        identity["source"] = _identity(active)
+        identity["players"] = len(active.world.players)
+        identity["events"] = [active.closed["cp.events"].base, len(active.cp.events)]
+    finally:
+        await lifespan.__aexit__(None, None, None)
+        active = None
+    del app, lifespan, inspect, view
+    gc.collect()
+
+    async with opened("same") as rt:
+        if _identity(rt) != identity["source"]:
+            raise ValueError("Restart drift")
+        with measure("checkpoint"):
+            identity["audit"] = l5audit.audit_checkpoint(rt.store, run_id, head, root)
+        with measure("history"):
+            identity["history"] = k27.audit_history(rt)
+        if args.replay:
+            with measure("replay"):
+                replay = l5audit.replay_audit(
+                    rt.store, run_id, branch, from_anchor=False
+                )
+            if replay["head"] != head or replay["revisions"] != len(rt.ancestors()) - 1:
+                raise ValueError("Incomplete replay")
+            identity["replay"] = replay
+        original = rt.ancestors()
+        target, bound = original[args.age]
+        header = rt.store.read_header(run_id, target, bound)
+        identity["target"] = [target, bound]
+        with measure("preview"):
+            review, version = _restore_review(rt, target)
+        with measure("confirm"):
+            current, checked = _restore_review(rt, target)
+            if (
+                current != review
+                or version != checked
+                or current["review"]["expected_target_root"] != bound
+            ):
+                raise ValueError("Restore review drift")
+        write = rt._clean_branch_write
+
+        @contextmanager
+        def timed_write(write=write, **kwargs):
+            cpu, wall = time.process_time(), time.perf_counter()
+            with write(**kwargs):
+                yield
+            samples["persistence"] = {
+                "wall": time.perf_counter() - wall,
+                "cpu": time.process_time() - cpu,
+            }
+
+        with patch.object(rt, "_clean_branch_write", timed_write), measure("restore"):
+            result = rt.restore(
+                target, "recovery-benchmark", expected_data_version=checked
+            )
+        if (
+            rt.ancestors()[1:] != original
+            or rt.head_root != result["root"]
+            or rt.header["change_summary"]["target_saved_revision_id"] != target
+            or any(
+                rt.header[key] != header[key]
+                for key in (
+                    "components",
+                    "summary",
+                    "checkpoint_fingerprint",
+                    "tour_fingerprint",
+                )
+            )
+        ):
+            raise ValueError("Restore changed ancestry or target")
+        identity["restored"] = _identity(rt)
+    del rt, write, timed_write
+    gc.collect()
+    async with opened("reopen") as rt:
+        if _identity(rt) != identity["restored"]:
+            raise ValueError("Restore restart drift")
+    if _digest(source) != digest:
+        raise ValueError("Source changed")
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("--age", type=int, default=9)
+    parser.add_argument("--mode", choices=("profile", "alloc", "time"), default="time")
+    parser.add_argument("--replay", action="store_true")
+    with tempfile.TemporaryDirectory() as tmp:
+        print(
+            json.dumps(
+                asyncio.run(run(parser.parse_args(), Path(tmp) / "copy.sqlite")),
+                sort_keys=True,
+            )
+        )

@@ -16,7 +16,9 @@ from beta_engine.domain.players.calendar_continuation_match import (
     CalendarContinuationMatch,
 )
 from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.canonical_records import dumped_hash
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.configured_qmain import CONFIGURED_SOURCES
 from beta_engine.domain.tournaments.canonical_knockout_topology import (
     CanonicalTournamentTopologyProjection,
     project_canonical_draw_nodes,
@@ -41,22 +43,26 @@ class CanonicalKnockoutFeederPlan(FrozenInput):
     def validate_frozen_draw(self) -> CanonicalKnockoutFeederPlan:
         # A caller may retain a mutable nested CalendarEvent: never trust that it
         # stayed frozen merely because the outer Pydantic object is frozen.
-        source = FaxReferencePlayerDraw.model_validate_json(
-            self.source.model_dump_json()
+        from beta_engine.domain.tournaments.inspection_inputs import verified_feeder_source
+
+        source_text = self.source.model_dump_json()
+        topology, season, week, finals, target = verified_feeder_source(
+            source_text,
+            self.source_fingerprint,
+            lambda: _feeder_source_facts(source_text, self.source_fingerprint),
         )
-        if source.fingerprint != self.source_fingerprint:
-            raise ValueError("Frozen feeder source fingerprint changed")
-        if self.topology != project_canonical_draw_nodes(draw=source.draw):
+        if self.topology != topology:
             raise ValueError("Frozen feeder topology differs from its canonical Draw")
-        year = int(str(source.source_event.season).split("/")[0])
-        self.calendar.ordinal(
-            year - self.calendar.start_year, source.source_event.season_week
-        )
+        year = int(season.split("/")[0])
+        season_index = year - self.calendar.start_year
+        self.calendar.ordinal(season_index, week)
+        if finals and target != season_index:
+            raise ValueError("Finals Draw Input targets another Run season")
         return self
 
     @property
     def fingerprint(self) -> str:
-        return canonical_hash(self.model_dump(mode="json"))
+        return dumped_hash(self)
 
     def match_seed(self, match_id: str) -> int:
         if match_id not in {p.match_id for p in self.topology.plans}:
@@ -75,6 +81,23 @@ class CanonicalKnockoutFeederPlan(FrozenInput):
             )[:15],
             16,
         )
+
+
+def _feeder_source_facts(source_text, expected_fingerprint):
+    # The returned topology is a new, private projection containing frozen
+    # value records, not the caller's mutable nested event or Draw model.
+    source = FaxReferencePlayerDraw.model_validate_json(source_text)
+    if source.fingerprint != expected_fingerprint:
+        raise ValueError("Frozen feeder source fingerprint changed")
+    topology = project_canonical_draw_nodes(draw=source.draw)
+    finals = source.schema_version == "fax_reference_player_draw.v2"
+    return (
+        topology,
+        str(source.source_event.season),
+        source.source_event.season_week,
+        finals,
+        source.draw_input.finals_target_season_index if finals else None,
+    )
 
 
 def freeze_knockout_feeder_plan(
@@ -169,8 +192,10 @@ def _project_draw_progress(*, plan, draw, source_season_index, matches, runtime_
     if len({(m.week.ordinal, m.sequence) for m in matches}) != len(matches):
         raise ValueError("Canonical feeder ledger repeats chronological sequence")
     done: dict[str, str] = dict(topology.bye_winners)
+    configured = getattr(getattr(plan, "source", None), "schema_version", None) in CONFIGURED_SOURCES
     terminals = {
-        b.section_id: max(b.nodes, key=lambda n: n.round_number).node_id
+        (b.section_id or "Q1") if configured else b.section_id:
+            max(b.nodes, key=lambda n: n.round_number).node_id
         for b in draw.qualification_brackets
     }
     q_complete = all(mid in done or mid in records for mid in terminals.values())

@@ -268,6 +268,154 @@ def build_fax_reference_bracket_topology(
     )
 
 
+def build_synthetic_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceBracketTopology:
+    """Versioned generated pilot shape, never a FAX source or an imported package."""
+    if (
+        event.template_id != "native_gen2_qmain_pilot_v1"
+        or event.category != "SYNTHETIC_GEN2_PILOT"
+        or event.tour_level is not None
+        or event.is_world_tour or event.is_elite_tour
+        or set(event.event_level_overrides) != {"native_announcement_week"}
+        or (event.main_draw_size, event.qualification_draw_size, event.qualifier_spots,
+            event.wild_cards, event.byes, event.seeds_count) != (8, 4, 2, 0, 0, 2)
+        or event.ranking_status != "ranked"
+        or event.ranking_configuration_legacy
+        or not event.calendar_fingerprint or len(event.calendar_fingerprint) != 64
+    ):
+        raise ValueError("Synthetic Q/Main requires its exact versioned pilot shape")
+    main, sections = build_knockout_bracket_parts(
+        event_id=event.event_id, main_entrants=8, qualification_entrants=4,
+        qualifier_spots=2, wild_cards=0, byes=0,
+    )
+    return FaxReferenceBracketTopology(
+        source_event_id=event.event_id,
+        source_template_id=event.template_id,
+        source_calendar_fingerprint=event.calendar_fingerprint,
+        source_event_fingerprint=canonical_hash(event.model_dump(mode="json")),
+        main=main,
+        qualification_sections=sections,
+    )
+
+
+def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceBracketTopology:
+    """Compile the reviewed neutral source using the shared canonical bracket rules."""
+    from beta_engine.domain.tournaments.configured_qmain import (
+        CATEGORY,
+        CONFIGURED_TEMPLATES_BY_SOURCE,
+        CROSS_SCHEDULE_KEY,
+        CROSS_TEMPLATE,
+        EXPLICIT_SCHEDULE_KEY,
+        GENERAL_GEOMETRY_KEY,
+        REVIEWED_MAIN_WC_OVERRIDE,
+        REVIEWED_QUALIFICATION_WC_OVERRIDE,
+        PADDED_TEMPLATE,
+        SYNTHETIC_WC_OVERRIDE,
+        configured_geometry_from_event,
+        cross_week_source_schedule,
+    )
+
+    shape = configured_geometry_from_event(event)
+    cross_week = event.template_id == CROSS_TEMPLATE
+    expected_overrides = {"native_announcement_week"}
+    if cross_week:
+        expected_overrides.add(CROSS_SCHEDULE_KEY)
+        if EXPLICIT_SCHEDULE_KEY in event.event_level_overrides:
+            expected_overrides.add(EXPLICIT_SCHEDULE_KEY)
+        if GENERAL_GEOMETRY_KEY in event.event_level_overrides:
+            from beta_engine.domain.rankings.points import POINTS_GEOMETRY_OVERRIDE_KEY
+
+            expected_overrides.update((GENERAL_GEOMETRY_KEY, POINTS_GEOMETRY_OVERRIDE_KEY))
+        cross_week_source_schedule(event)
+    if REVIEWED_QUALIFICATION_WC_OVERRIDE in event.event_level_overrides:
+        expected_overrides.add(REVIEWED_QUALIFICATION_WC_OVERRIDE)
+    if REVIEWED_MAIN_WC_OVERRIDE in event.event_level_overrides:
+        expected_overrides.add(REVIEWED_MAIN_WC_OVERRIDE)
+    elif event.wild_cards:
+        if (
+            cross_week or event.template_id == PADDED_TEMPLATE or shape.main_entrants != 4
+            or not event.event_id.startswith("synthetic-")
+            or event.wild_cards != 1
+            or type(event.event_level_overrides.get(SYNTHETIC_WC_OVERRIDE)) is not int
+            or event.event_level_overrides[SYNTHETIC_WC_OVERRIDE] != event.wild_cards
+        ):
+            raise ValueError("Unsupported configured Q/Main Wild Card source")
+        expected_overrides.add(SYNTHETIC_WC_OVERRIDE)
+    valid_category = (
+        event.category == CATEGORY
+        or (
+            event.event_id.startswith("FAX-V03-")
+            and event.category in {
+                "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND", "WORLD_CHAMPIONSHIP",
+            }
+        )
+    )
+    if (
+        event.template_id not in CONFIGURED_TEMPLATES_BY_SOURCE.values() or not valid_category
+        or event.tour_level is not None or event.is_world_tour or event.is_elite_tour
+        or set(event.event_level_overrides) != expected_overrides
+        or event.byes != shape.main_byes or event.ranking_status != "ranked"
+        or event.ranking_configuration_legacy or not event.calendar_fingerprint or len(event.calendar_fingerprint) != 64
+        or event.seeds_count != shape.standard_main_seeds
+    ):
+        raise ValueError("Configured Q/Main requires its exact versioned source geometry")
+    main, sections = build_knockout_bracket_parts(
+        event_id=event.event_id, main_entrants=shape.main_entrants, qualification_entrants=shape.qualification_entrants,
+        qualifier_spots=shape.qualifier_spots, wild_cards=event.wild_cards, byes=shape.main_byes,
+    )
+    return FaxReferenceBracketTopology(
+        source_event_id=event.event_id, source_template_id=event.template_id,
+        source_calendar_fingerprint=event.calendar_fingerprint,
+        source_event_fingerprint=canonical_hash(event.model_dump(mode="json")),
+        main=main, qualification_sections=sections,
+    )
+
+
+def build_fax_finals_bracket_topology(event: SeasonCalendarEvent) -> FaxReferenceBracketTopology:
+    """Structural Main bracket for the reviewed, ranked FAX Finals fixture."""
+    plan = event.event_level_overrides.get("fax_reference_finals")
+    if (
+        not isinstance(plan, dict)
+        or plan.get("schema_version") != "fax_reference_finals.v1"
+        or plan.get("format") != "knockout"
+        or plan.get("finals_event_id") != event.event_id
+        or plan.get("season") != event.season
+        or plan.get("play_week") != event.season_week
+        or plan.get("capacity") != event.main_draw_size
+        or plan.get("ranking_points_table") != event.ranking_points_table
+        or event.template_id != "fax_reference_finals_v1"
+        or event.category != "FINALS"
+        or event.tour_level != "WORLD_TOUR"
+        or event.is_world_tour is not True
+        or event.is_elite_tour
+        or event.ranking_status != "ranked"
+        or event.ranking_configuration_legacy
+        or event.event_level_overrides.get("pre_alpha_release_fixture") is not True
+        or not event.calendar_fingerprint
+        or event.main_draw_size not in (4, 8, 16, 32)
+        or any((event.qualification_draw_size, event.qualifier_spots, event.wild_cards, event.byes))
+    ):
+        raise ValueError("Main-only geometry requires the exact reviewed FAX Finals source")
+
+    capacity = event.main_draw_size
+    main = FaxMainBracketGeometry(
+        source_main_entrants=capacity,
+        bracket_capacity=capacity,
+        direct_main_slots=capacity,
+        wild_card_slots=0,
+        qualifier_placeholder_ids=(),
+        unplaced_byes=0,
+        nodes=_build_nodes(event.event_id, "main", capacity),
+    )
+    return FaxReferenceBracketTopology(
+        source_event_id=event.event_id,
+        source_template_id=event.template_id,
+        source_calendar_fingerprint=event.calendar_fingerprint,
+        source_event_fingerprint=canonical_hash(event.model_dump(mode="json")),
+        main=main,
+        qualification_sections=(),
+    )
+
+
 def summarise_fax_reference_geometries(
     events: tuple[SeasonCalendarEvent, ...] | list[SeasonCalendarEvent],
 ) -> dict:

@@ -143,6 +143,23 @@ def _verify_pre_tour_turn_pro(state, checkpoint, world):
 
 
 def verify_tour(state, checkpoint, world=None, *, _native_payload=None):
+    from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot
+
+    if isinstance(checkpoint, FaxSportingRoot):
+        from beta_engine.application.fax_native_opening import verify_root
+
+        if state is None or not _native_payload:
+            raise ValueError("Missing coupled FAX opening Tour")
+        verify_root(state, checkpoint, world, _native_payload)
+        return
+    if (
+        state is not None
+        and state.opening_finals_race is not None
+        and not isinstance(
+            getattr(checkpoint, "competition_root", None), FaxSportingRoot
+        )
+    ):
+        raise ValueError("Opening Race requires its FAX root")
     if (
         checkpoint is not None
         and checkpoint.schema_version in {"calendar_sporting_checkpoint.v12", "calendar_sporting_checkpoint.v13"}
@@ -964,7 +981,7 @@ def verify_tour_origins(session, state, *, _reachable_revision_ids=None, _origin
     # A replayable embedded Draw is not proof of its physical historical origin.
     # Read actual bytes on every gate, including the authenticated-prefix path.
     from beta_engine.infrastructure.db.native_canonical_draw_origin import verify_canonical_draw_origins
-    verify_canonical_draw_origins(session, state, reachable)
+    verify_canonical_draw_origins(session, state, reachable, cache=_origin_cache)
 
     if state.schema_version == "calendar_tour_authority.v3":
         first_source = None

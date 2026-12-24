@@ -22,30 +22,11 @@ from beta_engine.domain.players.health import (
     bootstrap_health_state,
     carry_health_state_forward,
 )
+from beta_engine.domain.players.saved_week_state import _parse_health_json
 from beta_engine.domain.rankings.official import RankingWeek
 from beta_engine.infrastructure.db.models import PlayerHealthWeekStateModel
 
 PLAYER_HEALTH_COMPONENT_KEY = "player_health_state"
-
-
-def _parse_health_json(raw):
-    value = json.loads(raw)
-    if (
-        isinstance(value, dict)
-        and value.get("schema_version") == "calendar_initial_health_state.v1"
-    ):
-        return CalendarInitialHealthState.model_validate_json(raw)
-    if (
-        isinstance(value, dict)
-        and value.get("schema_version") == "player_health_calendar_state.v2"
-    ):
-        return CalendarHealthState.model_validate_json(raw)
-    if (
-        isinstance(value, dict)
-        and value.get("schema_version") == "player_health_calendar_state.v3"
-    ):
-        return CalendarNativeHealthTransitionState.model_validate_json(raw)
-    return PlayerHealthWeekState.model_validate_json(raw)
 
 
 def _load(

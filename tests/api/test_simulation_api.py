@@ -68,10 +68,10 @@ def _insert_api_test_prospect(database_url: str, *, run_id: str, country_code: s
     engine = create_sqlite_engine(DatabaseSettings(url=database_url))
     repository = SimulationPersistenceRepository(engine=engine, session_factory=create_session_factory(engine))
     prospect_id = deterministic_prospect_id(
-        run_id=run_id, world_id="official_fax_world", season_start_year=2027, season_week=season_week, country_code=country_code, local_sequence=1, profile_version="prospect_profile_v1", cohort_policy_version="intake_volume_v1"
+        run_id=run_id, world_id="official_fax_world", season_start_year=2027, season_week=season_week, country_code=country_code, local_sequence=1, profile_version="prospect_profile_v1", cohort_policy_version="weekly_15yo_cohort_v1"
     )
     repository.upsert_run_prospects([RunProspectRecord(
-        prospect_id=prospect_id, run_id=run_id, world_id="official_fax_world", season_start_year=2027, season_label="2027/2028", season_week=season_week, calendar_year=2027, year_week=10, birth_year=2012, birth_year_week=10, age=15, country_code=country_code, country_name="Egypt", status="prospect", source_type="weekly_15yo_cohort", cohort_policy_version="intake_volume_v1", profile_version="prospect_profile_v1", first_name=None, last_name=None, display_name=f"{country_code} Prospect 0001", short_name=None, identity_seed="identity", profile_seed="profile", development_seed="development", potential_seed="potential", trait_seed="trait", profile_json={"foundation": True}, development_json={}, potential_json={"reserved": True}, trait_json={}
+        prospect_id=prospect_id, run_id=run_id, world_id="official_fax_world", season_start_year=2027, season_label="2027/2028", season_week=season_week, calendar_year=2027, year_week=10, birth_year=2012, birth_year_week=10, age=15, country_code=country_code, country_name="Egypt", status="prospect", source_type="weekly_15yo_cohort", cohort_policy_version="weekly_15yo_cohort_v1", profile_version="prospect_profile_v1", first_name=None, last_name=None, display_name=f"{country_code} Prospect 0001", short_name=None, identity_seed="identity", profile_seed="profile", development_seed="development", potential_seed="potential", trait_seed="trait", profile_json={"foundation": True}, development_json={}, potential_json={"reserved": True}, trait_json={}
     )])
     return prospect_id
 
@@ -298,8 +298,10 @@ def test_create_product_branch_from_saved_revision_api(tmp_path) -> None:
                 "source_saved_revision_id": "missing-revision",
             },
         )
-        assert status == 404
-        assert missing["detail"]["code"] == "saved_revision_branch_source_not_found"
+        # An unknown revision is reported like any other outside this Branch's history.
+        assert status == 409
+        assert missing["detail"]["code"] == "saved_revision_branch_conflict"
+        assert "not part of the selected Branch history" in missing["detail"]["message"]
 
         status, loaded_run = _request(
             "GET", f"{server.base_url}/run-containers/{run_id}"
@@ -1040,7 +1042,7 @@ def test_legacy_late_replacement_authoring_endpoints_are_retired(tmp_path) -> No
 
         # Historical sidecar audit remains readable even though no new sidecar
         # action can be authored through the retired HTTP surface.
-        server.app.state.runtime.repository.append_admin_action(
+        server.server.config.app.state.runtime.repository.append_admin_action(
             run_id="run-late-retired",
             event_id=event_id,
             action_kind="late_replacement_lucky_loser",
@@ -1339,62 +1341,28 @@ def test_run_activity_endpoint_returns_compact_deterministic_feed(tmp_path) -> N
 
         status, state_payload = _request("GET", f"{server.base_url}/runs/run-activity")
         assert status == 200
-        selected_event_id = None
-        for event in state_payload["season_state"]["ordered_events"]:
-            status, wildcard_state = _request(
-                "GET",
-                f"{server.base_url}/runs/run-activity/events/{event['event_id']}/wildcards",
-            )
-            assert status == 200
-            if wildcard_state["total_slots"] > 0:
-                selected_event_id = event["event_id"]
-                break
-        assert selected_event_id is not None
-
-        status, wildcard_candidates = _request(
-            "GET",
-            f"{server.base_url}/runs/run-activity/events/{selected_event_id}/wildcard-candidates",
+        selected_event_id, pre_draw_event_id = (
+            event["event_id"] for event in state_payload["season_state"]["ordered_events"][:2]
         )
-        assert status == 200
-        assert wildcard_candidates["candidates"]
-
-        status, wildcard_state_after_assign = _request(
-            "POST",
-            f"{server.base_url}/runs/run-activity/events/{selected_event_id}/wildcards",
-            {"assignments": [{"slot_index": 1, "player_id": wildcard_candidates["candidates"][0]["player_id"]}]},
-        )
-        assert status == 200
-        assert wildcard_state_after_assign["slots"][0]["assigned_player_id"] == wildcard_candidates["candidates"][0]["player_id"]
-        pre_draw_event_id = None
-        for event in state_payload["season_state"]["ordered_events"]:
-            status, pre_draw_state = _request(
-                "GET",
-                f"{server.base_url}/runs/run-activity/events/{event['event_id']}/pre-draw-withdrawal",
+        # These actions can no longer be authored. The feed still reports the
+        # ones that an earlier version saved.
+        for path_suffix, code in (
+            ("wildcards", "legacy_wildcard_authoring_retired"),
+            ("pre-draw-withdrawal", "legacy_pre_draw_withdrawal_retired"),
+            ("late-replacement", "legacy_late_replacement_retired"),
+        ):
+            status, retired = _request(
+                "GET", f"{server.base_url}/runs/run-activity/events/{selected_event_id}/{path_suffix}")
+            assert (status, retired["detail"]["code"]) == (410, code)
+        for event_id, action_kind in (
+            (selected_event_id, "assign_wildcards"),
+            (pre_draw_event_id, "pre_draw_withdrawal_replacement"),
+            (pre_draw_event_id, "late_replacement_lucky_loser"),
+        ):
+            server.server.config.app.state.runtime.repository.append_admin_action(
+                run_id="run-activity", event_id=event_id, action_kind=action_kind,
+                payload={"notes": "saved before the action was retired"},
             )
-            assert status == 200
-            if not pre_draw_state["eligible"] or not pre_draw_state["withdrawable_main_draw_players"]:
-                continue
-            status, pre_draw_result = _request(
-                "POST",
-                f"{server.base_url}/runs/run-activity/events/{event['event_id']}/pre-draw-withdrawal",
-                {"withdrawn_player_id": pre_draw_state["withdrawable_main_draw_players"][0]["player_id"]},
-            )
-            if status == 200:
-                pre_draw_event_id = event["event_id"]
-                break
-        assert pre_draw_event_id is not None
-        status, late_state = _request(
-            "GET",
-            f"{server.base_url}/runs/run-activity/events/{pre_draw_event_id}/late-replacement",
-        )
-        assert status == 200
-        if late_state["eligible"] and late_state["replaceable_main_draw_players"]:
-            status, _ = _request(
-                "POST",
-                f"{server.base_url}/runs/run-activity/events/{pre_draw_event_id}/late-replacement",
-                {"withdrawn_player_id": late_state["replaceable_main_draw_players"][0]["player_id"]},
-            )
-            assert status == 200
 
         status, _ = _request("POST", f"{server.base_url}/runs/run-activity/simulate/full-season")
         assert status == 200
@@ -1427,8 +1395,7 @@ def test_run_activity_endpoint_returns_compact_deterministic_feed(tmp_path) -> N
         assert "bootstrap_child" in kinds
         assert "admin_wildcard_assignment" in kinds
         assert "admin_pre_draw_withdrawal_replacement" in kinds
-        if late_state["eligible"] and late_state["replaceable_main_draw_players"]:
-            assert "admin_late_replacement_lucky_loser" in kinds
+        assert "admin_late_replacement_lucky_loser" in kinds
 
         wildcard_items = [item for item in payload["items"] if item["kind"] == "admin_wildcard_assignment"]
         assert len(wildcard_items) == 1
@@ -1441,11 +1408,10 @@ def test_run_activity_endpoint_returns_compact_deterministic_feed(tmp_path) -> N
         assert pre_draw_items[0]["event_id"] == pre_draw_event_id
         assert pre_draw_items[0]["label"] == f"Commissioner pre-draw withdrawal replacement ({pre_draw_event_id})"
         late_items = [item for item in payload["items"] if item["kind"] == "admin_late_replacement_lucky_loser"]
-        if late_state["eligible"] and late_state["replaceable_main_draw_players"]:
-            assert len(late_items) == 1
-            assert late_items[0]["sequence"] == 2
-            assert late_items[0]["event_id"] == pre_draw_event_id
-            assert late_items[0]["label"] == f"Commissioner late replacement lucky loser ({pre_draw_event_id})"
+        assert len(late_items) == 1
+        assert late_items[0]["sequence"] == 2
+        assert late_items[0]["event_id"] == pre_draw_event_id
+        assert late_items[0]["label"] == f"Commissioner late replacement lucky loser ({pre_draw_event_id})"
 
         first = payload["items"][0]
         assert set(first.keys()) == {

@@ -156,3 +156,45 @@ def test_source_edit_during_staging_is_rejected_and_retry_reads_new_value(tmp_pa
     assert not target.exists()
     assert export.export_review(target) == {"policy": "after"}
     assert _read(target).keys() == NAMES
+
+
+def test_reader_during_rename_gap_cannot_observe_a_missing_or_mixed_set(tmp_path, monkeypatch):
+    target = tmp_path / "report"
+    _publish(target, b"1")
+    before = export.read_review(target)
+    rename = Path.rename
+    observed = []
+
+    def competing_reader(path, destination):
+        if path.name == "next":
+            assert not target.exists()
+            with pytest.raises(FileExistsError):
+                export.read_review(target)
+            observed.append(True)
+        return rename(path, destination)
+
+    monkeypatch.setattr(Path, "rename", competing_reader)
+    _publish(target, b"2")
+    assert observed == [True] and before == _bundle(b"1")
+    assert export.read_review(target) == _bundle(b"2")
+    (target / "summary.json").unlink()
+    with pytest.raises(ValueError, match="Incomplete"):
+        export.read_review(target)
+    assert list(tmp_path.iterdir()) == [target]
+
+
+def test_writer_must_retry_until_reader_releases_all_nine_files(tmp_path, monkeypatch):
+    target = tmp_path / "report"
+    _publish(target, b"1")
+    read = publication._contents
+
+    def guarded(directory, expected):
+        with pytest.raises(FileExistsError):
+            _publish(directory, b"2")
+        return read(directory, expected)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(publication, "_contents", guarded)
+        assert export.read_review(target) == _bundle(b"1")
+    _publish(target, b"2")
+    assert export.read_review(target) == _bundle(b"2")

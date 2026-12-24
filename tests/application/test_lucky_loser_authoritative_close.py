@@ -100,6 +100,10 @@ def test_real_qualification_lucky_loser_continues_to_canonical_tournament_close(
             "qualifier_spots": 1,
             "wild_cards": 0,
             "byes": 0,
+            # This Edition's Q size also requires an authored Q-semifinal value.
+            "ranking_points_table": {
+                **calendar.events[0].ranking_points_table, "qualification_semifinal": 0,
+            },
         }
     )
     calendar.events[0] = event
@@ -424,7 +428,11 @@ def test_real_qualification_lucky_loser_continues_to_canonical_tournament_close(
             item for item in result.players if item.player_id == selected_ll_id
         )
         assert ll_result.draw_type == "both"
-        assert ll_result.qualifier is False
+        # `qualifier` marks entry through Qualification, also for a Q loser. The
+        # Lucky Loser is told apart by the Main entry status and the Q winners.
+        assert ll_result.qualifier is True
+        assert ll_result.main_entry_status == "lucky_loser"
+        assert selected_ll_id not in result.qualification_winner_ids
         assert any(
             match.draw_type == "qualification"
             and match.loser_player_id == selected_ll_id
@@ -444,7 +452,7 @@ def test_real_qualification_lucky_loser_continues_to_canonical_tournament_close(
             for item in point_authority.awards
             if item.player_id == selected_ll_id
         )
-        assert ll_award.qualifier is False
+        assert ll_award.qualifier is True
         assert ll_award.qualification_point_stage == "qualification_final"
         assert ll_award.qualification_points_awarded is not None
         assert ll_award.ranking_points_awarded >= (

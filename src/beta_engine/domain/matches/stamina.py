@@ -12,6 +12,7 @@ from beta_engine.domain.matches.content_hash import (
     create_with_input_hash,
     create_with_validated_hash,
     hash_check_deferred,
+    model_sha256,
 )
 from beta_engine.domain.matches.rallies import RallyEvent
 from beta_engine.domain.matches.timeline import MatchTimelineLog
@@ -25,7 +26,11 @@ def _round(value: float) -> float:
 
 
 def _clamp(value: float, minimum: float, maximum: float) -> float:
-    return max(minimum, min(maximum, value))
+    if value <= minimum:
+        return minimum
+    if value >= maximum:
+        return maximum
+    return value
 
 
 class StaminaDimension(str, Enum):
@@ -38,6 +43,13 @@ class StaminaDimension(str, Enum):
 # the hot stamina paths use this tuple (same members, same definition order).
 _DIMENSIONS: tuple[StaminaDimension, ...] = tuple(StaminaDimension)
 _DIMENSION_SET: frozenset[StaminaDimension] = frozenset(_DIMENSIONS)
+_MATCH_LIMITS_RECOVERY_VERSIONS: frozenset[str] = frozenset(
+    {
+        "pre_alpha_physical_v2",
+        "pre_alpha_physical_v3",
+        "pre_alpha_physical_v4",
+    }
+)
 
 
 class StaminaTransitionCause(str, Enum):
@@ -302,6 +314,9 @@ class PlayerStaminaWorkload(BaseModel):
     workload_units: float = Field(ge=0)
 
 
+_HASH_FIELDS = ("transition_hash", "transition_hash_algorithm")
+
+
 class StaminaTransition(BaseModel):
     schema_version: Literal["stamina_transition.v1", "stamina_transition.v2"] = (
         "stamina_transition.v1"
@@ -335,53 +350,74 @@ class StaminaTransition(BaseModel):
 
     @classmethod
     def _transition_hash(cls, transition: StaminaTransition) -> str:
+        if transition.schema_version == "stamina_transition.v2":
+            # Version 1 removes a member from the dumped transition.
+            known = model_sha256(transition, _HASH_FIELDS)
+            if known is not None:
+                return known
         return cls._content_hash(cls._hash_payload(transition))
 
-    @model_validator(mode="after")
-    def validate_transition(self) -> StaminaTransition:
-        before_ids = [state.player_id for state in self.states_before]
-        after_ids = [state.player_id for state in self.states_after]
-        delta_ids = [delta.player_id for delta in self.deltas]
-        if (
-            before_ids != after_ids
-            or before_ids != delta_ids
-            or len(set(before_ids)) != 2
-        ):
+    def _validate_participants(self) -> None:
+        b0, b1 = self.states_before
+        a0, a1 = self.states_after
+        d0, d1 = self.deltas
+        ids = (b0.player_id, b1.player_id)
+        if ids[0] == ids[1] or (a0.player_id, a1.player_id) != ids or (d0.player_id, d1.player_id) != ids:
             raise ValueError("stamina transition participants do not agree")
         if self.schema_version == "stamina_transition.v2":
-            if tuple(workload.player_id for workload in self.player_workloads) != tuple(
-                before_ids
-            ):
+            workloads = self.player_workloads
+            if len(workloads) != 2 or (workloads[0].player_id, workloads[1].player_id) != ids:
                 raise ValueError("individual workloads do not match participant order")
         elif self.player_workloads:
             raise ValueError("v1 stamina transition cannot carry individual workloads")
-        expected_cause = (
-            StaminaTransitionCause.RALLY_WORKLOAD
-            if self.workload_units > 0
-            or any(workload.workload_units > 0 for workload in self.player_workloads)
-            else self.cause
+
+    @model_validator(mode="after")
+    def validate_transition(self) -> StaminaTransition:
+        self._validate_participants()
+        has_workload = self.workload_units > 0 or any(
+            workload.workload_units > 0 for workload in self.player_workloads
         )
-        if self.cause != expected_cause:
+        if has_workload and self.cause != StaminaTransitionCause.RALLY_WORKLOAD:
             raise ValueError("only rally workload transitions may carry workload")
         for before, delta, after in zip(
             self.states_before, self.deltas, self.states_after, strict=True
         ):
-            for dimension in _DIMENSIONS:
-                expected = _round(
-                    _clamp(
-                        before.current(dimension) + delta.for_dimension(dimension),
-                        0,
-                        before.capacity(dimension),
-                    )
-                )
-                if after.current(dimension) != expected:
-                    raise ValueError("stamina transition delta does not match state")
+            self._validate_player_step(before, delta, after)
         if hash_check_deferred(self):
             return self  # The engine factory hashes this validated value.
-        payload = self._hash_payload(self)
-        if self.transition_hash != self._content_hash(payload):
+        if self.transition_hash != self._transition_hash(self):
             raise ValueError("stamina transition hash mismatch")
         return self
+
+    @staticmethod
+    def _bars_aligned(bars: tuple[StaminaBarState, ...]) -> bool:
+        return (bars[0].dimension, bars[1].dimension, bars[2].dimension) == _DIMENSIONS
+
+    @classmethod
+    def _validate_player_step(
+        cls,
+        before: PlayerStaminaState,
+        delta: PlayerStaminaDelta,
+        after: PlayerStaminaState,
+    ) -> None:
+        b_bars = before.bars
+        a_bars = after.bars
+        if cls._bars_aligned(b_bars) and cls._bars_aligned(a_bars):
+            for idx, d_val in enumerate((delta.explosive, delta.rally, delta.match)):
+                expected = _round(_clamp(b_bars[idx].current + d_val, 0, b_bars[idx].capacity))
+                if a_bars[idx].current != expected:
+                    raise ValueError("stamina transition delta does not match state")
+            return
+        for dimension in _DIMENSIONS:
+            expected = _round(
+                _clamp(
+                    before.current(dimension) + delta.for_dimension(dimension),
+                    0,
+                    before.capacity(dimension),
+                )
+            )
+            if after.current(dimension) != expected:
+                raise ValueError("stamina transition delta does not match state")
 
     @staticmethod
     def _hash_payload(transition: StaminaTransition) -> dict[str, object]:
@@ -517,7 +553,7 @@ class MatchStaminaLog(BaseModel):
             transitions.append(transition)
             current = after
             previous_hash = transition.transition_hash
-        return cls(
+        return cls.model_construct(
             schema_version=(
                 "match_stamina_log.v3"
                 if effective.within_rally_effort_applied
@@ -536,8 +572,9 @@ class MatchStaminaLog(BaseModel):
             pre_rally_effort_applied=effective.pre_rally_effort_applied,
             within_rally_effort_applied=effective.within_rally_effort_applied,
             unsupported_components=effective.unsupported_components,
+            match_log_hash_algorithm="sha256",
             match_log_hash=previous_hash,
-        )
+        ).validate_chain()
 
     @staticmethod
     def _initial_state(profile: PlayerStaminaProfile) -> PlayerStaminaState:
@@ -611,30 +648,29 @@ class MatchStaminaLog(BaseModel):
         workload_units: float,
         match_stamina_limits_recovery: bool,
     ) -> PlayerStaminaDelta:
-        values: dict[StaminaDimension, float] = {}
+        is_rally = cause == StaminaTransitionCause.RALLY_WORKLOAD
+        recovery_efficiency = 1.0
+        if not is_rally and match_stamina_limits_recovery:
+            match_bar = profile.bar(StaminaDimension.MATCH)
+            match_fill = state.current(StaminaDimension.MATCH) / match_bar.capacity
+            recovery_efficiency = 0.45 + 0.55 * (match_fill**0.7)
+        results: list[float] = []
         for dimension in _DIMENSIONS:
             bar = profile.bar(dimension)
-            if cause == StaminaTransitionCause.RALLY_WORKLOAD:
+            if is_rally:
                 value = -workload_units * bar.workload_cost_factor
             else:
                 missing = bar.capacity - state.current(dimension)
-                recovery_efficiency = 1.0
-                if match_stamina_limits_recovery:
-                    match_bar = profile.bar(StaminaDimension.MATCH)
-                    match_fill = (
-                        state.current(StaminaDimension.MATCH) / match_bar.capacity
-                    )
-                    recovery_efficiency = 0.45 + 0.55 * (match_fill**0.7)
                 value = min(
                     missing,
                     elapsed_seconds * bar.recovery_per_second * recovery_efficiency,
                 )
-            values[dimension] = _round(value)
+            results.append(_round(value))
         return PlayerStaminaDelta(
             player_id=profile.player_id,
-            explosive=values[StaminaDimension.EXPLOSIVE],
-            rally=values[StaminaDimension.RALLY],
-            match=values[StaminaDimension.MATCH],
+            explosive=results[0],
+            rally=results[1],
+            match=results[2],
         )
 
     @staticmethod
@@ -673,49 +709,41 @@ class MatchStaminaLog(BaseModel):
         tuple[PlayerStaminaDelta, PlayerStaminaDelta],
         tuple[PlayerStaminaState, PlayerStaminaState],
     ]:
+        limits_recovery = (
+            effective.calibration_version in _MATCH_LIMITS_RECOVERY_VERSIONS
+        )
+        s0, s1 = states
+        w0 = (
+            player_workload_units.get(s0.player_id, workload_units)
+            if player_workload_units is not None
+            else workload_units
+        )
+        w1 = (
+            player_workload_units.get(s1.player_id, workload_units)
+            if player_workload_units is not None
+            else workload_units
+        )
         deltas = (
             cls._delta(
-                effective.profile_for(states[0].player_id),
-                states[0],
+                effective.profile_for(s0.player_id),
+                s0,
                 cause=cause,
                 elapsed_seconds=elapsed_seconds,
-                workload_units=(
-                    player_workload_units.get(states[0].player_id, workload_units)
-                    if player_workload_units is not None
-                    else workload_units
-                ),
-                match_stamina_limits_recovery=(
-                    effective.calibration_version
-                    in {
-                        "pre_alpha_physical_v2",
-                        "pre_alpha_physical_v3",
-                        "pre_alpha_physical_v4",
-                    }
-                ),
+                workload_units=w0,
+                match_stamina_limits_recovery=limits_recovery,
             ),
             cls._delta(
-                effective.profile_for(states[1].player_id),
-                states[1],
+                effective.profile_for(s1.player_id),
+                s1,
                 cause=cause,
                 elapsed_seconds=elapsed_seconds,
-                workload_units=(
-                    player_workload_units.get(states[1].player_id, workload_units)
-                    if player_workload_units is not None
-                    else workload_units
-                ),
-                match_stamina_limits_recovery=(
-                    effective.calibration_version
-                    in {
-                        "pre_alpha_physical_v2",
-                        "pre_alpha_physical_v3",
-                        "pre_alpha_physical_v4",
-                    }
-                ),
+                workload_units=w1,
+                match_stamina_limits_recovery=limits_recovery,
             ),
         )
         return deltas, (
-            cls._apply_delta(states[0], deltas[0]),
-            cls._apply_delta(states[1], deltas[1]),
+            cls._apply_delta(s0, deltas[0]),
+            cls._apply_delta(s1, deltas[1]),
         )
 
     @model_validator(mode="after")

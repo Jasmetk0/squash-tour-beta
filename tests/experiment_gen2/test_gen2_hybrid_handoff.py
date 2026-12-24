@@ -1,6 +1,7 @@
 """Real, independent L5 processes switch writers across draft, Save and replay."""
 
 from contextlib import closing
+import gc
 import hashlib
 import json
 import os
@@ -22,15 +23,19 @@ def _copy(source, target, mutation=None):
 
 def _child(database, mode, action):
     env = {**os.environ, "SQUASH_GEN2_CPP_CANONICAL": mode, "SQUASH_GEN2_SERIAL_RESULT_BYTES": "1"}
+    if mode == "off":
+        env.pop("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", None)  # its proof mode needs the compiled writer
     result = subprocess.run(
         [sys.executable, str(Path(__file__).resolve()), str(database), action],
         capture_output=True, text=True, timeout=120, env=env,
     )
     assert result.returncode == 0, (result.stderr, result.stdout)
     proof = json.loads(result.stdout.splitlines()[-1])
-    counts = proof.pop("stats")
+    counts, generators = proof.pop("stats"), proof.pop("generators")
     print("HANDOFF", action, mode, counts, proof)
     if action not in {"damaged_draft", "damaged_head"}:
+        compiled = env.get("SQUASH_GEN2_NATIVE_MATCH_RNG")
+        assert bool(generators) == (compiled == "verify" or (compiled == "1" and action != "audit"))
         assert bool(counts.get("calls")) == (mode in {"verify", "on"})
         if mode == "verify":
             assert counts["verified"] == counts["calls"]
@@ -96,12 +101,18 @@ def _roundtrip(source, target, modes):
     return draft, saved, audit
 
 
-def test_switch_at_recovery_save_and_full_replay(tmp_path):
+def test_switch_at_recovery_save_and_full_replay(tmp_path, monkeypatch):
     pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
     source = _migrate(tmp_path)
     forward = _roundtrip(source, tmp_path / "forward.sqlite", ("off", "verify", "off"))
     reverse = _roundtrip(source, tmp_path / "reverse.sqlite", ("verify", "off", "on"))
     assert forward == reverse
+    # Same career with the compiled match generator and no automatic collection
+    # inside a step. The Replay audit computes its matches without the generator.
+    monkeypatch.setenv("SQUASH_GEN2_STEP_GC_PAUSE", "1")
+    for match_rng in ("1", "verify"):
+        monkeypatch.setenv("SQUASH_GEN2_NATIVE_MATCH_RNG", match_rng)
+        assert _roundtrip(source, tmp_path / f"match-{match_rng}.sqlite", ("on", "on", "on")) == forward
 
 
 def _execute(rt, name):
@@ -163,14 +174,19 @@ def _main(database, action):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
-    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.core.rng import match_rng_source
     from beta_engine.domain.canonical_records import scoped_writer
+    from beta_engine.experiment_gen2 import _g2_canonical
+    from beta_engine.experiment_gen2.l5store import L5Store
 
+    generators, compiled = [], _g2_canonical.match_rng
+    _g2_canonical.match_rng = lambda seed: generators.append(seed) or compiled(seed)
     with closing(L5Store(Path(database), run_id="run")) as store:
         run = _audit if action in {"audit", "damaged_head"} else _play
         proof = run(store, action)
-        assert scoped_writer.get() is None
-        print(json.dumps({**proof, "stats": store.serial_encoding_stats}))
+        assert scoped_writer.get() is None and match_rng_source.get() is None
+        assert gc.isenabled()
+        print(json.dumps({**proof, "stats": store.serial_encoding_stats, "generators": len(generators)}))
 
 
 if __name__ == "__main__":

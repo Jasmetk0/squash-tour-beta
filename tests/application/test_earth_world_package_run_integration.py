@@ -470,6 +470,10 @@ def _verify_earth_post_transition_fork(
                 "source_saved_revision_id": revision,
                 "display_name": f"{world_id} week-{weeks + 1} fork",
             },
+            # The longest request of this flow. It took 122 s on a CI runner that
+            # was also running two other test processes, and the wait is no
+            # performance limit.
+            timeout=600,
         )
         assert status == 201, fork
         target_branch_id = fork["branch_id"]

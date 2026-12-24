@@ -3,23 +3,19 @@
 from __future__ import annotations
 
 import hashlib
-import json
 from enum import Enum
 from typing import Any, Literal
 
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 
+from beta_engine.domain.canonical_records import canonical_bytes, dumped_hash
 
 TECHNICAL_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
 SHA256_HEX_PATTERN = r"^[0-9a-f]{64}$"
 
 
 def canonical_hash(value: Any) -> str:
-    return hashlib.sha256(
-        json.dumps(
-            value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
-        ).encode()
-    ).hexdigest()
+    return hashlib.sha256(canonical_bytes(value)).hexdigest()
 
 
 def entity_content_fingerprint(
@@ -148,6 +144,36 @@ class RunPackageEntity(BaseModel):
         )
 
 
+def package_entity_baseline(entity: PackageEntity) -> str:
+    return entity_content_fingerprint(
+        entity_kind=entity.entity_kind,
+        entity_schema_version=entity.entity_schema_version,
+        scope=entity.scope,
+        payload=entity.payload,
+        references=entity.references,
+    )
+
+
+def package_entity_snapshot(
+    leaf: CanonicalPackageDocument, entity: PackageEntity,
+    source_fingerprint: str, run_local_id: int,
+) -> RunPackageEntity:
+    """Freeze the same identity and source baseline in every Run store."""
+    return RunPackageEntity(
+        run_local_id=run_local_id,
+        source_package_id=leaf.package_id,
+        source_package_version=leaf.source_version,
+        source_package_fingerprint=source_fingerprint,
+        source_entity_id=entity.source_entity_id,
+        entity_kind=entity.entity_kind,
+        entity_schema_version=entity.entity_schema_version,
+        scope=entity.scope,
+        payload=entity.payload,
+        source_baseline_fingerprint=package_entity_baseline(entity),
+        references=entity.references,
+    )
+
+
 class AppliedPackageVersion(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     package_type: PackageType
@@ -223,7 +249,26 @@ class RunPackageState(BaseModel):
 
     @property
     def fingerprint(self) -> str:
-        return canonical_hash(self.model_dump(mode="json"))
+        return dumped_hash(self)
+
+
+class CalendarDateReview(BaseModel):
+    """Run-side date proposal. The source Package remains byte-for-byte unchanged."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    original_week: int | None
+    original_end_week: int | None
+    original_year: int | None
+    original_year_week: int | None
+    target_weeks_per_year: int
+    target_offset: int
+    target_week: int | None
+    target_end_week: int | None
+    target_year: int | None = None
+    target_year_week: int | None = None
+    explicit: bool
+    dependencies: dict[str, Any] = Field(default_factory=dict)
+    blocker: str | None = None
 
 
 class PackagePreview(BaseModel):
@@ -242,6 +287,9 @@ class PackagePreview(BaseModel):
     automatically_resolvable: tuple[str, ...]
     invalid: tuple[str, ...]
     conflicts: tuple[str, ...]
+    calendar_dates: dict[str, CalendarDateReview] = Field(
+        default_factory=dict, exclude_if=lambda dates: not dates,
+    )
 
     @property
     def preview_fingerprint(self) -> str:

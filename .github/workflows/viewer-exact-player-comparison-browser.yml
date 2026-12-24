@@ -5,6 +5,15 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'web/src/pages/viewer/explore/ViewerPlayerComparePage*'
+      - 'web/src/pages/viewer/explore/ViewerPublicComparisonPage.tsx'
+      - 'web/src/pages/viewer/explore/ViewerMatchPredictorPage*'
+      - 'web/src/pages/viewer/people/viewerPlayerDirectory.ts'
+      - 'web/src/viewer/useActiveViewerProductRunId.ts'
+      - 'web/src/viewer/useViewerOfficialRunContext.ts'
+      - 'web/src/viewer/ViewerContext.tsx'
+      - 'src/beta_engine/api/routers/viewer_people.py'
+      - 'src/beta_engine/application/viewer_people_read_model.py'
+      - 'tests/api/test_initial_world_ranking_integration.py'
       - 'web/src/pages/viewer/explore/viewerComparisonDisplay*'
       - 'web/acceptance/viewer_exact_player_compare_browser.py'
       - '.github/workflows/viewer-exact-player-comparison-browser.yml'
@@ -20,7 +29,7 @@ permissions:
 
 jobs:
   chromium-sqlite:
-    name: Real Chromium / persisted legacy Run / exact player #51+
+    name: Real Chromium / Saved Product Run / exact player #51+
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -42,7 +51,7 @@ jobs:
             -r .github/requirements/saved-branch-browser.lock.txt
       - run: npm --prefix web ci --ignore-scripts
       - run: python -m playwright install --with-deps chromium
-      - name: Real first-50 limit, exact player GET, real missing 404, CS/EN, no Save
+      - name: Real first-50 sample, revision-bound roster, stale 409, missing ID, CS/EN, no Save
         run: |
           timeout --signal=TERM --kill-after=10s 9m \
             python web/acceptance/viewer_exact_player_compare_browser.py --root work/viewer-exact-comparison-browser

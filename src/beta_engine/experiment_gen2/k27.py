@@ -11,10 +11,12 @@ the trusted migration base proves that the stored facts were derived correctly.
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import struct
 from unittest.mock import patch
 
+from beta_engine.domain.replay_scope import identity_value, replay_value_scope
 from beta_engine.experiment_gen2.l5hash import (
     CTX_BYTES,
     STATE_KIND,
@@ -55,7 +57,7 @@ def _extend(state, count, values):
 
 def _source(rt):
     # Same empty snapshot as CalendarTourService._transition_candidate for v13.
-    from beta_engine.infrastructure.db.run_prospect_source_state import (
+    from beta_engine.domain.saved_run_prospect_source import (
         RunProspectSourceSnapshot,
     )
 
@@ -242,23 +244,46 @@ def close_history(rt, record):
     check_head(rt)
 
 
+def _state_bytes(rt, state):
+    """Canonical bytes of the validated state itself, never the stored text."""
+    encoded = rt._native_writer.model(state) if rt._native_writer is not None else None
+    return encoded if encoded is not None else canonical_bytes(state.model_dump(mode="json"))
+
+
+def _know_fingerprint(state, digest):
+    """Use a digest just proved for this frozen object, inside a replay scope only."""
+    identity_value(state, "fingerprint", lambda: digest)
+
+
 def _read_pair(rt, reader, ordinal, life, health):
-    from beta_engine.infrastructure.db.player_health_state import _parse_health_json
-    from beta_engine.infrastructure.db.player_lifecycle_state import (
-        _parse_lifecycle_json,
+    return _read_states(rt, reader, ordinal, life, health)[0]
+
+
+def _read_states(rt, reader, ordinal, life, health):
+    """The strict pair and the canonical bytes of both states."""
+    from beta_engine.domain.players.health import PlayerHealthWeekState
+    from beta_engine.domain.players.lifecycle import PlayerLifecycleWeekState
+    from beta_engine.domain.players.saved_week_state import (
+        _parse_health_json, _parse_lifecycle_json,
     )
 
     if min(len(life), len(health)) <= ordinal:
         raise G2IntegrityError("K-27 incomplete week")
-    pair = []
+    pair, bodies = [], []
     for digests, parse in ((life, _parse_lifecycle_json), (health, _parse_health_json)):
         text = reader.get_blob(digests[ordinal])
         value = parse(text)
-        if value.fingerprint != digests[ordinal]:
+        body = _state_bytes(rt, value)
+        # The old weekly schemas define their own fingerprint encoding.
+        if (hashlib.sha256(body).hexdigest() != digests[ordinal]
+                or isinstance(value, (PlayerHealthWeekState, PlayerLifecycleWeekState))
+                and value.fingerprint != digests[ordinal]):
             raise G2IntegrityError("K-27 state differs from its canonical bytes")
+        _know_fingerprint(value, digests[ordinal])
         pair.append(value)
+        bodies.append(body)
     _check_pair(rt, ordinal, *pair, life[ordinal-1] if ordinal else None, health[ordinal-1] if ordinal else None)
-    return tuple(pair)
+    return tuple(pair), bodies
 
 
 def history_at(rt, ordinal):
@@ -288,19 +313,28 @@ def audit_history(rt):
     previous = None
     stop = rt.cp.week.ordinal
     for i in range(stop + 1):
-        life, health = _read_pair(rt, rt.store, i, *ids)
-        if i == 0 and life.week.model_dump(mode="json") != facts["first_week"]:
-            raise G2IntegrityError("K-27 opening week differs from history")
-        if isinstance(health, CalendarNativeHealthTransitionState) and (
-            previous is None or health != advance_native_health_week(
-                previous_lifecycle=previous[0], previous_health=previous[1], next_lifecycle=life,
-            )
-        ):
-            raise G2IntegrityError(f"K-27 natural Health replay failed at week {i}")
-        if i < stop:
-            _extend(prefix, i, [health.model_dump(mode="json")])
-        births.update(_births((life,)))
-        previous = life, health
+        # _read_states and natural carry ask for the same freshly parsed
+        # fingerprints several times. Expire this memo every week and keep
+        # only what last week's own bytes proved about the carried pair.
+        with replay_value_scope(fresh=True):
+            if previous is not None:
+                for state, digests in zip(previous, ids, strict=True):
+                    _know_fingerprint(state, digests[i - 1])
+            (life, health), (_, health_body) = _read_states(rt, rt.store, i, *ids)
+            if i == 0 and life.week.model_dump(mode="json") != facts["first_week"]:
+                raise G2IntegrityError("K-27 opening week differs from history")
+            if isinstance(health, CalendarNativeHealthTransitionState) and (
+                previous is None or health != advance_native_health_week(
+                    previous_lifecycle=previous[0], previous_health=previous[1], next_lifecycle=life,
+                )
+            ):
+                raise G2IntegrityError(f"K-27 natural Health replay failed at week {i}")
+            if i < stop:
+                if i:
+                    prefix.update(b",")
+                prefix.update(health_body)
+            births.update(_births((life,)))
+            previous = life, health
     if prefix.raw() != _health_prefix(facts["health"], stop).raw() or births != facts["births"]:
         raise G2IntegrityError("K-27 summary differs from closed history")
     _applications(_submissions(rt), life, facts)

@@ -243,6 +243,7 @@ def _server_state(tmp_path):
     first = event.model_copy(deep=True)
     first.event_id = package.event_id
     first.season_week = first.start_season_week = first.end_season_week = 1
+    first.year_week = 37  # Week 1 of this W61 source starts at Year Week 37.
     calendars.calendars_by_season["2000/2001"].events.insert(0, first)
     points.calendar_service._save_registry(calendars)
     server = ApiServer(database_url=f"sqlite:///{tmp_path / 'api.sqlite'}")

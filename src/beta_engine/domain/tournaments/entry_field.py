@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Iterable, Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.canonical_records import ascii_hash, ascii_model_hash
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.tournaments.bracket_diagnostics import (
     TournamentBracketDiagnostic,
@@ -347,7 +346,7 @@ class TournamentEntryField(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return _fingerprint(self.model_dump(mode="json"))
+        return ascii_model_hash(self)
 
 
 class TournamentEntryFieldResolver:
@@ -631,18 +630,15 @@ class TournamentEntryFieldResolver:
             for row in authority.ranking_snapshot.rows
         }
 
-        def key(app: TournamentEntryApplication):
-            rank = rank_by_player.get(app.player_id)
-            if rank is not None:
-                return (0, rank, 0, "")
-            return (
-                1,
-                app.decision_slot_ordinal,
-                0,
-                app.nr_tie_break_token,
-            )
+        return tuple(sorted(applications, key=lambda app: cls.entry_priority_key(rank_by_player, app)))
 
-        return tuple(sorted(applications, key=key))
+    @staticmethod
+    def entry_priority_key(rank_by_player, app: TournamentEntryApplication):
+        """One canonical Main/Q priority key for a Ranked or NR application."""
+        rank = rank_by_player.get(app.player_id)
+        if rank is not None:
+            return (0, rank, 0, "")
+        return (1, app.decision_slot_ordinal, 0, app.nr_tie_break_token)
 
     @staticmethod
     def _validate_nr_tokens(
@@ -697,10 +693,4 @@ class TournamentEntryFieldResolver:
 
 
 def _fingerprint(value: object) -> str:
-    return hashlib.sha256(
-        json.dumps(
-            value,
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode()
-    ).hexdigest()
+    return ascii_hash(value)

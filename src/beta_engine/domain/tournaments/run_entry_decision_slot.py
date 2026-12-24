@@ -8,6 +8,8 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 from beta_engine.domain.tournaments.application_submission_authority import (
     TournamentApplicationSubmissionAuthority,
@@ -37,20 +39,25 @@ class EntryDecisionEvidence(FrozenInput):
 class RunEntryDecisionSlotAuthority(FrozenInput):
     """Freeze one global entry-decision slot without deciding eligibility."""
 
-    schema_version: Literal["run_entry_decision_slot_authority.v1"] = (
+    schema_version: Literal["run_entry_decision_slot_authority.v1", "run_entry_decision_slot_authority.v2"] = (
         "run_entry_decision_slot_authority.v1"
     )
     run_id: str = Field(min_length=1)
     branch_id: str = Field(min_length=1)
-    week: RankingWeek
+    week: RankingWeek | PrestartWeek
     decision_slot_ordinal: int = Field(ge=1)
     source_entry_batch_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     source_application_decisions_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     source_active_players_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     decisions: tuple[EntryDecisionEvidence, ...]
+    validation_context_fingerprint: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def validate_canonical_decisions(self):
+        if self.schema_version.endswith(".v2") != isinstance(self.week, PrestartWeek):
+            raise ValueError("Prestart Entry requires its explicit v2 source")
         keys = tuple((d.event_id, d.player_id, d.target) for d in self.decisions)
         if keys != tuple(sorted(keys)):
             raise ValueError("Entry decision slot evidence must use canonical order")
@@ -133,8 +140,14 @@ class ValidatedEntryDecisionSlot(FrozenInput):
     ) -> TournamentApplicationSubmissionBatchAuthority | None:
         if not self.valid_applications:
             return None
+        version = "tournament_application_submission_authority.v1"
+        if isinstance(self.slot.week, PrestartWeek):
+            version = "tournament_application_submission_authority.v3"
+        elif isinstance(self.slot.week, RunWeekPosition):
+            version = "tournament_application_submission_authority.v2"
         submissions = tuple(
             TournamentApplicationSubmissionAuthority(
+                schema_version=version,
                 application_id=item.application_id,
                 run_id=self.slot.run_id,
                 branch_id=self.slot.branch_id,

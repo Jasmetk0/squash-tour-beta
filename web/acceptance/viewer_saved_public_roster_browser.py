@@ -23,6 +23,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--serve", action="store_true")
+    parser.add_argument("--chromium-executable", type=Path, help="optional system Chromium for local verification")
     args = parser.parse_args()
     work = Path(__file__).resolve().parents[2] / "work"
     root = args.root.resolve()
@@ -45,7 +46,7 @@ def main() -> None:
     from tests.application.test_viewer_people_read_model import _world
     from beta_engine.infrastructure.db.initial_world_state import put_initial_world
     from beta_engine.infrastructure.db.player_lifecycle_state import bootstrap_lifecycle
-    from beta_engine.infrastructure.db.player_sporting_state import bootstrap_sporting
+    from beta_engine.infrastructure.db.player_sporting_state import bootstrap_sporting, load_saved_sporting
     from tests.api.test_player_generation_calendar_gate import _dump
 
     work.mkdir(exist_ok=True)
@@ -86,10 +87,14 @@ def main() -> None:
         assert actual["active_player_count"] == 2
         assert actual["retired_player_count"] == 0
         assert actual["season_index"] == 0 and actual["week"] == 1
+        sporting = load_saved_sporting(
+            saved["saved_revision"]["payload"], run_id=run_id, branch_id=branch_id
+        )
+        assert sporting and all(row.ovr > 0 for row in sporting[-1].players)
         assert all(all(row[k] is None for k in (
-            "potential_ovr", "current_form", "match_sharpness", "long_term_fatigue"
+            "current_ovr", "potential_ovr", "current_form", "match_sharpness",
+            "long_term_fatigue",
         )) for row in actual["players"])
-        assert all(isinstance(row["current_ovr"], int) for row in actual["players"])
         (root / "published-roster.json").write_text(json.dumps(actual, indent=2))
     before_browser = _dump(db)
 
@@ -114,7 +119,7 @@ def main() -> None:
         wait_http(api + "/health", server)
         wait_http(frontend, vite)
         with sync_playwright() as pw:
-            browser = pw.chromium.launch()
+            browser = pw.chromium.launch(executable_path=args.chromium_executable)
             context = browser.new_context(viewport={"width": 1400, "height": 960})
             def allow_loopback(route):
                 parsed = urlsplit(route.request.url)
@@ -141,6 +146,7 @@ def main() -> None:
             expect(page.get_by_role("table")).to_contain_text("Initial One")
             expect(page.get_by_role("table")).to_contain_text("Initial Two")
             expect(page.get_by_text("Showing 1–2 of 2")).to_be_visible()
+            expect(page.get_by_role("table").get_by_role("cell", name="—", exact=True)).to_have_count(2)
             assert _dump(db) == before_browser
             page.screenshot(path=str(root / "saved-roster-valid-en.png"), full_page=True)
 
@@ -215,6 +221,7 @@ def main() -> None:
                 "real_saved_revision": True, "real_http_projection": True,
                 "real_sqlite": True, "chromium": True, "languages": ["cs","en"],
                 "zero_private_fields_rejected": 4,
+                "current_ovr_unavailable_despite_signed_values": True,
                 "future_or_incomplete_tour_entry_rejected": 3,
                 "corrected_get_only_retry": True,
                 "no_db_mutation_during_viewer": True,

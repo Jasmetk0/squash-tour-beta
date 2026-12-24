@@ -1,0 +1,114 @@
+name: Phase 6 focused integration
+on:
+  push:
+    branches: ['work/phase6-unified-20261214']
+    paths:
+      - '.github/workflows/phase6-check.yml'
+      - 'tests/**'
+      - 'src/**'
+      - 'tools/**'
+      - 'scripts/**'
+      - 'web/**'
+
+permissions: {}
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      PYTHONPATH: src:.
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Check the common tree
+        run: |
+          python -m compileall -q src/beta_engine/experiment_gen2 tools/phase*.py
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+          python -m pytest -q -o addopts="" --tb=short tests/application/test_fax_saved_authorities.py tests/api/test_phase6_host.py tests/api/test_phase5_overlap.py \
+            tests/application/test_opening_main.py tests/domain/test_native_canonical_knockout_contracts.py \
+            tests/experiment_gen2/test_fax_regular_cutoffs.py tests/api/test_gen2_inspection_integrity.py \
+            tests/api/test_gen2_inspection_workers.py tests/application/test_world_preview_ranges.py \
+            tests/application/test_fifa_review_publication.py tests/application/test_fifa_review_evidence.py
+      - name: Verify Race, replacement decisions, persisted evidence and Finals publication
+        if: success() || failure()
+        run: |
+          python -m pytest -q -o addopts="" --tb=short tests/application/test_pre_alpha_fax_reference_finals.py \
+            tests/application/test_saved_fax_finals_replacements.py tests/experiment_gen2/test_fax_finals_publication.py \
+            tests/infrastructure/test_finals_entry_field_authority_bridge.py
+      - name: Verify real HTTP, competing writes, stale reads and Gen I fallback
+        if: success() || failure()
+        run: |
+          python -m pytest -q -o addopts="" --tb=short -s tests/api/test_phase5_active.py \
+            tests/api/test_gen2_internal.py tests/api/test_gen2_closed_editions.py
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      PYTHONPATH: src:.
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Hold a read across real Execute, Save and Restore
+        env:
+          SQUASH_GEN2_READ_V2: '1'
+        run: python -u tools/phase6_interleave.py
+      - name: Restore native and Gen II archives, replay, play and save again
+        run: python -m pytest -sv --maxfail=1 --tb=short tests/experiment_gen2/test_phase6_checkpoint.py
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      PYTHONPATH: src:.
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build opt-in Admin and check client scope
+        env:
+          VITE_API_BASE_URL: ''
+        run: |
+          google-chrome --version
+          npm --prefix web ci --ignore-scripts
+          npm --prefix web test -- src/pages/gen2
+          npm --prefix web run build
+      - name: Two real actions across process restart
+        run: python -u tools/phase6_play.py small

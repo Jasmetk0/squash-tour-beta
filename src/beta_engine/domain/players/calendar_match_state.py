@@ -7,11 +7,12 @@ entry. Population attributes remain the explicit seven-value compatibility input
 from __future__ import annotations
 
 import hashlib
+from contextvars import ContextVar
 from typing import Literal
 
 from pydantic import Field, model_validator
 
-from beta_engine.domain.canonical_records import canonical_bytes
+from beta_engine.domain.canonical_records import canonical_bytes, dumped_hash, model_writer
 from beta_engine.domain.matches.models import MatchParticipantContext
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
@@ -93,7 +94,20 @@ def checkpoint_fingerprint(states):
     return canonical_hash([s.model_dump(mode='json') for s in states])
 
 
+# ``{id(result): (result, fingerprint)}`` of the matches that a match worker played
+# for the slot of this command, else None.
+played_fingerprints = ContextVar("played_fingerprints", default=None)
+
+
 def _result_fingerprint(result, observe):
+    if observe is None:
+        known, fingerprint = (played_fingerprints.get() or {}).get(id(result), (None, None))
+        if known is result:
+            return fingerprint
+        encode = model_writer()
+        data = encode(result) if encode is not None else None
+        if data is not None:
+            return hashlib.sha256(data).hexdigest()
     body = result.model_dump(mode="json")
     if observe is None:
         return canonical_hash(body)
@@ -136,7 +150,7 @@ def advance_played_slot(states, matches, policy, *, _observe_result=None):
         if derived:
             # Identical values as before, hashed once per match (not once per
             # player): one result dump is a complete rally/timeline/stamina log.
-            input_fingerprint = canonical_hash(match.input_context.model_dump(mode='json'))
+            input_fingerprint = dumped_hash(match.input_context)
             result_fingerprint = _result_fingerprint(match.result, _observe_result)
             if source_fingerprint is None:
                 source_fingerprint = checkpoint_fingerprint(states)

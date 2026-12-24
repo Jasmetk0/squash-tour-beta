@@ -1,0 +1,281 @@
+{
+  "checks": {
+    "matrix-hardened": {
+      "checkout": "47f02065172af195f6a601bf4d74a3b7730b721c",
+      "contracts_sha256": {
+        "critical-reference": "5e567bc50f0a6860f51f918868bbd0d428ecbbbdb925fea8ffdd980461b16f46",
+        "critical-production-pr": "5e567bc50f0a6860f51f918868bbd0d428ecbbbdb925fea8ffdd980461b16f46",
+        "critical-mixed-pr": "5e567bc50f0a6860f51f918868bbd0d428ecbbbdb925fea8ffdd980461b16f46",
+        "explicit-reference": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "explicit-mixed-pr": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "tools-reference": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "tools-mixed-pr": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "critical-test-only-pr": "5e567bc50f0a6860f51f918868bbd0d428ecbbbdb925fea8ffdd980461b16f46",
+        "explicit-critical-reference": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "explicit-critical-test-only-pr": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "critical-invalid-base-pr": "5e567bc50f0a6860f51f918868bbd0d428ecbbbdb925fea8ffdd980461b16f46"
+      },
+      "critical_production_pr": 5200,
+      "critical_invalid_base_pr": 5200,
+      "explicit_tools": 17,
+      "testpaths": [
+        "tests"
+      ],
+      "tools_in_critical": 0,
+      "critical_reference": 5200,
+      "critical_mixed_pr": 5200,
+      "critical_test_only_pr": 5200,
+      "shared_fixture_consumers": 3,
+      "explicit_reference": 27,
+      "explicit_mixed_pr": 27,
+      "explicit_critical_reference": 33,
+      "explicit_critical_test_only_pr": 33,
+      "tree": "d428f104aea9b0d990ca9de375db6bb31f6717e1"
+    },
+    "matrix-scheduler-hardened": {
+      "checkout": "fbc361b9a4eff200d4334ad6e684dac7e174cec1",
+      "contracts_sha256": {
+        "critical-reference": "06c794b9963394e1c9ef2294d4d2b0395d4cb400da94f9912476fa55bf35a71f",
+        "critical-production-pr": "06c794b9963394e1c9ef2294d4d2b0395d4cb400da94f9912476fa55bf35a71f",
+        "critical-mixed-pr": "06c794b9963394e1c9ef2294d4d2b0395d4cb400da94f9912476fa55bf35a71f",
+        "explicit-reference": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "explicit-mixed-pr": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "tools-reference": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "tools-mixed-pr": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "critical-test-only-pr": "06c794b9963394e1c9ef2294d4d2b0395d4cb400da94f9912476fa55bf35a71f",
+        "explicit-critical-reference": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "explicit-critical-test-only-pr": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "critical-invalid-base-pr": "06c794b9963394e1c9ef2294d4d2b0395d4cb400da94f9912476fa55bf35a71f"
+      },
+      "critical_production_pr": 5263,
+      "critical_invalid_base_pr": 5263,
+      "explicit_tools": 17,
+      "testpaths": [
+        "tests",
+        "tools/tests"
+      ],
+      "tools_in_critical": 17,
+      "critical_reference": 5263,
+      "critical_mixed_pr": 5263,
+      "critical_test_only_pr": 5263,
+      "shared_fixture_consumers": 3,
+      "explicit_reference": 27,
+      "explicit_mixed_pr": 27,
+      "explicit_critical_reference": 33,
+      "explicit_critical_test_only_pr": 33,
+      "tree": "961d2f2af53cac09bf88585f66f98dbc3a7772f2"
+    },
+    "matrix-225e": {
+      "checkout": "225e9342935696a80d7b38b61e67ad3ec8330d0f",
+      "contracts_sha256": {
+        "critical-reference": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+        "critical-production-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+        "critical-mixed-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+        "explicit-reference": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "explicit-mixed-pr": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "tools-reference": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "tools-mixed-pr": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "critical-test-only-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+        "explicit-critical-reference": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "explicit-critical-test-only-pr": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "critical-invalid-base-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a"
+      },
+      "critical_production_pr": 5202,
+      "critical_invalid_base_pr": 5202,
+      "explicit_tools": 17,
+      "testpaths": [
+        "tests"
+      ],
+      "tools_in_critical": 0,
+      "critical_reference": 5202,
+      "critical_mixed_pr": 5202,
+      "critical_test_only_pr": 5202,
+      "shared_fixture_consumers": 3,
+      "explicit_reference": 27,
+      "explicit_mixed_pr": 27,
+      "explicit_critical_reference": 33,
+      "explicit_critical_test_only_pr": 33,
+      "tree": "46587609084b28536fb9675b871c68c4e8906179"
+    },
+    "matrix-scheduler-complete": {
+      "checkout": "d14f533959c2b56ecc038a51f4a99f74429718e3",
+      "contracts_sha256": {
+        "critical-reference": "98805ec4afe590ceeec980480068782a1dbc0b41d6ba2bd99c0af8c407b88c31",
+        "critical-production-pr": "98805ec4afe590ceeec980480068782a1dbc0b41d6ba2bd99c0af8c407b88c31",
+        "critical-mixed-pr": "98805ec4afe590ceeec980480068782a1dbc0b41d6ba2bd99c0af8c407b88c31",
+        "explicit-reference": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "explicit-mixed-pr": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "tools-reference": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "tools-mixed-pr": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "critical-test-only-pr": "98805ec4afe590ceeec980480068782a1dbc0b41d6ba2bd99c0af8c407b88c31",
+        "explicit-critical-reference": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "explicit-critical-test-only-pr": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "critical-invalid-base-pr": "98805ec4afe590ceeec980480068782a1dbc0b41d6ba2bd99c0af8c407b88c31"
+      },
+      "critical_production_pr": 5265,
+      "critical_invalid_base_pr": 5265,
+      "explicit_tools": 17,
+      "testpaths": [
+        "tests",
+        "tools/tests"
+      ],
+      "tools_in_critical": 17,
+      "critical_reference": 5265,
+      "critical_mixed_pr": 5265,
+      "critical_test_only_pr": 5265,
+      "shared_fixture_consumers": 3,
+      "explicit_reference": 27,
+      "explicit_mixed_pr": 27,
+      "explicit_critical_reference": 33,
+      "explicit_critical_test_only_pr": 33,
+      "tree": "4b66714767efa9d8255915771e9948cae0abbc2c"
+    },
+    "matrix-c182": {
+      "checkout": "c182227118371a375bfdcce02c161acd88858067",
+      "contracts_sha256": {
+        "critical-reference": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+        "critical-production-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+        "critical-mixed-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+        "explicit-reference": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "explicit-mixed-pr": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "tools-reference": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "tools-mixed-pr": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "critical-test-only-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+        "explicit-critical-reference": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "explicit-critical-test-only-pr": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "critical-invalid-base-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a"
+      },
+      "critical_production_pr": 5202,
+      "critical_invalid_base_pr": 5202,
+      "explicit_tools": 17,
+      "testpaths": [
+        "tests"
+      ],
+      "tools_in_critical": 0,
+      "critical_reference": 5202,
+      "critical_mixed_pr": 5202,
+      "critical_test_only_pr": 5202,
+      "shared_fixture_consumers": 3,
+      "explicit_reference": 27,
+      "explicit_mixed_pr": 27,
+      "explicit_critical_reference": 33,
+      "explicit_critical_test_only_pr": 33,
+      "tree": "7945700ad49f7f63f25369647a2b06805e2f4050"
+    },
+    "matrix-scheduler-final": {
+      "checkout": "b211a3f1ee3afd10bcbca8fb34f5109c3b488802",
+      "contracts_sha256": {
+        "critical-reference": "0738f2129ad866bed447d20a2279b6eccb3e31d4beaa31958b8fb1b1f8c5a0cd",
+        "critical-production-pr": "0738f2129ad866bed447d20a2279b6eccb3e31d4beaa31958b8fb1b1f8c5a0cd",
+        "critical-mixed-pr": "0738f2129ad866bed447d20a2279b6eccb3e31d4beaa31958b8fb1b1f8c5a0cd",
+        "explicit-reference": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "explicit-mixed-pr": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "tools-reference": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "tools-mixed-pr": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "critical-test-only-pr": "0738f2129ad866bed447d20a2279b6eccb3e31d4beaa31958b8fb1b1f8c5a0cd",
+        "explicit-critical-reference": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "explicit-critical-test-only-pr": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "critical-invalid-base-pr": "0738f2129ad866bed447d20a2279b6eccb3e31d4beaa31958b8fb1b1f8c5a0cd"
+      },
+      "critical_production_pr": 5266,
+      "critical_invalid_base_pr": 5266,
+      "explicit_tools": 17,
+      "testpaths": [
+        "tests",
+        "tools/tests"
+      ],
+      "tools_in_critical": 17,
+      "critical_reference": 5266,
+      "critical_mixed_pr": 5266,
+      "critical_test_only_pr": 5266,
+      "shared_fixture_consumers": 3,
+      "explicit_reference": 27,
+      "explicit_mixed_pr": 27,
+      "explicit_critical_reference": 33,
+      "explicit_critical_test_only_pr": 33,
+      "tree": "4db2946c407f9883f6177a280bc8faa534d52110"
+    },
+    "matrix-5cf56": {
+      "checkout": "5cf56e9477b2ce8cd539da80a3e2dc3dfa4b49df",
+      "contracts_sha256": {
+        "critical-reference": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+        "critical-production-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+        "critical-mixed-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+        "explicit-reference": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "explicit-mixed-pr": "7b342f1b933b01cccf99633fb7322be0595855eb5308f1c0032d5cf2b5cb990e",
+        "tools-reference": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "tools-mixed-pr": "678c146ef556fee99e2e8c97d8d06abb6e18fd14655e52f8f70227ca57abb023",
+        "critical-test-only-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a",
+        "explicit-critical-reference": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "explicit-critical-test-only-pr": "f41bab89868a53883937e4183ba8513b59e54930613ac64ff0e1dc3410c48dc1",
+        "critical-invalid-base-pr": "ebe7c03ea2942535ac3a99618f4a1372effa05894ae2d6906f2feaf57a71669a"
+      },
+      "critical_production_pr": 5202,
+      "critical_invalid_base_pr": 5202,
+      "explicit_tools": 17,
+      "testpaths": [
+        "tests"
+      ],
+      "tools_in_critical": 0,
+      "critical_reference": 5202,
+      "critical_mixed_pr": 5202,
+      "critical_test_only_pr": 5202,
+      "shared_fixture_consumers": 3,
+      "explicit_reference": 27,
+      "explicit_mixed_pr": 27,
+      "explicit_critical_reference": 33,
+      "explicit_critical_test_only_pr": 33,
+      "tree": "8dccefbaea881b6d1fd8e0cb2ab7cfce1c31abbe"
+    }
+  },
+  "baseline": "642e209574408af660c8c44713e6e6133812aad9",
+  "witness_count": 5159,
+  "last_combination": {
+    "pin": "b211a3f1ee3afd10bcbca8fb34f5109c3b488802",
+    "start": "c182227118371a375bfdcce02c161acd88858067",
+    "ordered_picks": [
+      {
+        "sha": "877591884722504bd2ed7228789b7a58d938ccd2",
+        "source": "81f4fb8210fb5435fc6655144fe333dd4916b2f1"
+      },
+      {
+        "sha": "3a2d0966f0a31d12684fbbf177f056574aa8c4d0",
+        "source": "ccd82737ebf63ab5ed2344fefb07007de3ae4882"
+      },
+      {
+        "sha": "a2f5ab60c378f5d40cbeebe67cf127ede7c97ecb",
+        "source": "da969cebee66e83e7c6ed9f11fd0df8d4451e5b7"
+      },
+      {
+        "sha": "c2a2839e2e87f979fcca83a0aa56c0db070ed127",
+        "source": "0fbdde534c32ec972c73d190931ac8fa79360c0e"
+      },
+      {
+        "sha": "ad0dea0f544a40558437bf7a8e5aa1f00ed76c0c",
+        "source": "75ef9cdd55bd21c10528678e05d6a541a048ead2"
+      },
+      {
+        "sha": "56642efbcfd393e6ffb2dd5ae2c4f625665792c5",
+        "source": "08e5bd11e9a07468e3d1f65413012d7fd7d82015"
+      },
+      {
+        "sha": "931026eea46b4a2878854760e2859a460723ab11",
+        "source": "7ec9b58e9d8844c70a3bef3719fc29e70fdfab88"
+      },
+      {
+        "sha": "3c77bc9c6612c434be57add431c2f53a256d3079",
+        "source": "2736a5e7fa41e86524c7a2f6dd23d19c7c7af37c"
+      },
+      {
+        "sha": "b211a3f1ee3afd10bcbca8fb34f5109c3b488802",
+        "source": "b56a5feb6c2b6d725e4e17b9465fd289cd76e15d"
+      }
+    ],
+    "same_matrix_node_order": true,
+    "original_critical_retained": 5159,
+    "matrix_only": 43,
+    "added_by_schedule": 64,
+    "combined": 5266
+  },
+  "limits": "Repeated real collections, not execution credit. The merged combinations are disposable local commits. Unmarked controls run separately. No unreviewed roster refresh."
+}

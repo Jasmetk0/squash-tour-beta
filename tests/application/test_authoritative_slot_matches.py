@@ -250,6 +250,26 @@ def player(player_id: str, value: int) -> PlayerSportingRecord:
     )
 
 
+def _install_branch_health(session, world, player_ids, week):
+    health = bootstrap_health_state(
+        run_id="run",
+        branch_id=world.branch_id,
+        source_initial_world_fingerprint=world.fingerprint,
+        player_ids=tuple(sorted(player_ids)),
+    )
+    put_health(session, health)
+    while health.week.ordinal < week.ordinal:
+        health = carry_health_state_forward(
+            health,
+            target=RankingWeek(
+                season_index=(health.week.ordinal + 1) // 61,
+                week=((health.week.ordinal + 1) % 61) + 1,
+            ),
+            target_player_ids=tuple(sorted(player_ids)),
+        )
+        put_health(session, health)
+
+
 def session_at(
     path: Path,
     player_ids: tuple[str, str, str, str] = ("a", "b", "c", "d"),
@@ -363,23 +383,7 @@ def session_at(
             ),
         ),
     )
-    health = bootstrap_health_state(
-        run_id="run",
-        branch_id="branch",
-        source_initial_world_fingerprint=world.fingerprint,
-        player_ids=tuple(sorted(player_ids)),
-    )
-    put_health(session, health)
-    while health.week.ordinal < week.ordinal:
-        health = carry_health_state_forward(
-            health,
-            target=RankingWeek(
-                season_index=(health.week.ordinal + 1) // 61,
-                week=((health.week.ordinal + 1) % 61) + 1,
-            ),
-            target_player_ids=tuple(sorted(player_ids)),
-        )
-        put_health(session, health)
+    _install_branch_health(session, world, player_ids, week)
     put_sporting(
         session,
         PlayerSportingWeekState(
@@ -1846,7 +1850,7 @@ def test_multi_event_chronology_blocker_has_no_authoritative_mutation(tmp_path):
     )
     driver.match_service._save_registry(registry)
 
-    with pytest.raises(ValueError, match="cross-event identity"):
+    with pytest.raises(ValueError, match="cross-event or general-draw Simulation Slot chronology"):
         driver.position(run_id="run", branch_id="branch")
 
     with factory() as session:
@@ -2962,7 +2966,7 @@ def test_multi_event_authority_is_canonical_across_registry_insertion_order(tmp_
             driver.match_service._save_registry(registry)
         packages = driver._packages(week)
         items = tuple(
-            (package, driver.awards_service.freeze_point_award_authority(package))
+            (package, driver.awards_service.freeze_point_award_authority(package), None)
             for package in packages
         )
         inspected = driver.inspect_schedule(run_id="run", branch_id="branch")
@@ -3784,6 +3788,7 @@ def test_same_adopted_event_is_branch_safe_and_legacy_registry_is_read_only(tmp_
     sporting_a = get_sporting(session, run_id="run", branch_id="branch", week=week)
     world_b = world_a.model_copy(update={"branch_id": "branch-b"})
     put_initial_world(session, world_b)
+    _install_branch_health(session, world_b, player_ids, week)
     put_lifecycle(
         session,
         lifecycle_a.model_copy(
@@ -4141,6 +4146,7 @@ def test_two_real_owned_branches_keep_independent_slot_histories(tmp_path):
     sporting_a = get_sporting(session, run_id="run", branch_id="branch", week=WEEK)
     world_b = world_a.model_copy(update={"branch_id": "branch-b"})
     put_initial_world(session, world_b)
+    _install_branch_health(session, world_b, ("a", "b", "c", "d"), WEEK)
     put_lifecycle(
         session,
         life_a.model_copy(
@@ -4237,7 +4243,7 @@ def test_retry_conflict_exactly_once_branch_isolation_and_faults(tmp_path):
         ),
     )
     session.commit()
-    with pytest.raises(ValueError, match="complete predecessor"):
+    with pytest.raises(ValueError, match="later match slot requires the previous match slot to be complete"):
         executor.create_slot(
             run_id="run",
             branch_id="branch",

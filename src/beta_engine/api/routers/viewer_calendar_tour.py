@@ -5,7 +5,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from beta_engine.api.deps import ApiRuntime, get_runtime
-from beta_engine.application.calendar_tour_season_summary import saved_final_closure
+from beta_engine.application.calendar_tour_viewer_projection import (
+    viewer_calendar_tour, viewer_season_summary, viewer_signed_records,
+)
 from beta_engine.infrastructure.db import (
     ViewerOfficialRunContextConflictError,
     ViewerOfficialRunContextNotFoundError,
@@ -23,9 +25,6 @@ def read_signed_career_records(
     country_code: str | None = Query(default=None),
     leaderboard_limit: int = Query(default=20, ge=1, le=100),
 ):
-    from beta_engine.application.calendar_tour_signed_records import (
-        signed_tour_records,
-    )
     from beta_engine.infrastructure.db.initial_world_state import (
         load_saved_initial_world,
     )
@@ -37,24 +36,19 @@ def read_signed_career_records(
         payload = snapshot.revision.payload
         if snapshot.revision.payload_schema_version == "native_fork_saved_root.v2":
             state, world = _fork_publication(runtime.repository, snapshot.revision)
-            return {**signed_tour_records(state, world, as_of_season_index=as_of_season_index,
-                from_season_index=from_season_index, country_code=country_code, leaderboard_limit=leaderboard_limit),
-                "schema_version": "calendar_tour_signed_records_response.v1", "saved_head_revision_id": snapshot.revision.revision_id}
-        state = snapshot.calendar_tour
-        if state is None:
-            raise ValueError("Signed career records need a Saved native Tour")
-        world = load_saved_initial_world(
-            payload, run_id=run_id, branch_id=state.branch_id,
+        else:
+            state = snapshot.calendar_tour
+            if state is None:
+                raise ValueError("Signed career records need a Saved native Tour")
+            world = load_saved_initial_world(
+                payload, run_id=run_id, branch_id=state.branch_id,
+            )
+        return viewer_signed_records(
+            state, world, saved_revision_id=snapshot.revision.revision_id,
+            as_of_season_index=as_of_season_index,
+            from_season_index=from_season_index, country_code=country_code,
+            leaderboard_limit=leaderboard_limit,
         )
-        return {
-            **signed_tour_records(
-                state, world, as_of_season_index=as_of_season_index,
-                from_season_index=from_season_index,
-                country_code=country_code, leaderboard_limit=leaderboard_limit,
-            ),
-            "schema_version": "calendar_tour_signed_records_response.v1",
-            "saved_head_revision_id": snapshot.revision.revision_id,
-        }
     except ViewerOfficialRunContextNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except (KeyError, ValueError, TypeError, ViewerOfficialRunContextConflictError) as exc:
@@ -68,9 +62,6 @@ def read_signed_season_summary(
     runtime: Annotated[ApiRuntime, Depends(get_runtime)],
     compare_to: int | None = Query(default=None, ge=0),
 ):
-    from beta_engine.application.calendar_tour_season_summary import (
-        compare_completed_seasons,
-    )
     from beta_engine.infrastructure.db.initial_world_state import (
         load_saved_initial_world,
     )
@@ -82,21 +73,17 @@ def read_signed_season_summary(
         payload = snapshot.revision.payload
         if snapshot.revision.payload_schema_version == "native_fork_saved_root.v2":
             state, world = _fork_publication(runtime.repository, snapshot.revision)
-            return {"schema_version": "calendar_tour_season_comparison.v1", "run_id": run_id, "branch_id": state.branch_id,
-                "saved_head_revision_id": snapshot.revision.revision_id, **compare_completed_seasons(state, world, season_index, compare_to, closure=saved_final_closure(payload, state.branch_id, getattr(state, "inherited_final_closure", None)))}
-        state = snapshot.calendar_tour
-        if state is None:
-            raise ValueError("Saved native Tour publication is unavailable")
-        world = load_saved_initial_world(
-            payload, run_id=run_id, branch_id=state.branch_id,
+        else:
+            state = snapshot.calendar_tour
+            if state is None:
+                raise ValueError("Saved native Tour publication is unavailable")
+            world = load_saved_initial_world(
+                payload, run_id=run_id, branch_id=state.branch_id,
+            )
+        return viewer_season_summary(
+            state, world, saved_revision_id=snapshot.revision.revision_id,
+            payload=payload, season_index=season_index, compare_to=compare_to,
         )
-        return {
-            "schema_version": "calendar_tour_season_comparison.v1",
-            "run_id": run_id,
-            "branch_id": state.branch_id,
-            "saved_head_revision_id": snapshot.revision.revision_id,
-            **compare_completed_seasons(state, world, season_index, compare_to, closure=saved_final_closure(payload, state.branch_id, getattr(state, "inherited_final_closure", None))),
-        }
     except ViewerOfficialRunContextNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except (KeyError, ValueError, TypeError, ViewerOfficialRunContextConflictError) as exc:
@@ -119,50 +106,10 @@ def read_saved_tour(
             state = snapshot.calendar_tour
         if state is None:
             raise ValueError("Saved native Tour publication is unavailable")
-        ordinal = state.week.ordinal if week_ordinal is None else week_ordinal
-        if ordinal > state.week.ordinal:
-            raise ValueError("Future native week is unavailable")
-        rankings = tuple(
-            r
-            for r in state.rankings
-            if state.week.calendar.ordinal(r.week.season_index, r.week.week) <= ordinal
+        return viewer_calendar_tour(
+            state, run_id=run_id, saved_revision_id=snapshot.revision.revision_id,
+            week_ordinal=week_ordinal,
         )
-        if not rankings:
-            raise ValueError(
-                "No generated native ranking exists at this historical week"
-            )
-        return {
-            "schema_version": "viewer_calendar_tour.v1",
-            "run_id": run_id,
-            "branch_id": state.branch_id,
-            "saved_revision_id": snapshot.revision.revision_id,
-            "week_ordinal": ordinal,
-            "official_ranking": rankings[-1].model_dump(mode="json"),
-            "editions": [
-                {
-                    "edition_id": a.edition.edition_id,
-                    "name": a.edition.name,
-                    "week": a.edition.week.model_dump(mode="json"),
-                    "point_table": a.edition.point_table,
-                    "completed": bool(
-                        a.result_confirmed and a.edition.week.ordinal <= ordinal
-                    ),
-                }
-                for a in state.editions
-                if a.edition.announcement_week.ordinal <= ordinal
-                and any(
-                    a.edition.edition_id
-                    in t.public_event.get("announced_edition_ids", [])
-                    for t in state.transitions
-                    if t.target_week.ordinal <= ordinal
-                )
-            ],
-            "public_events": [
-                t.public_event
-                for t in state.transitions
-                if t.target_week.ordinal <= ordinal
-            ],
-        }
     except ViewerOfficialRunContextNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except (ValueError, ViewerOfficialRunContextConflictError) as exc:

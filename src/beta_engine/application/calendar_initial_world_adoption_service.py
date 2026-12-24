@@ -8,21 +8,15 @@ from typing import TYPE_CHECKING
 from pydantic import Field
 
 from beta_engine.application.calendar_initial_world import (
-    CalendarInitialWorldState,
-    bootstrap_calendar_player,
+    build_calendar_initial_population,
     derive_calendar_bootstrap_lifecycle,
-    initial_turn_pro_evidence,
 )
 from beta_engine.application.run_calendar_initial_pool_preview_service import (
     RunCalendarInitialPoolPreviewRequest,
     RunCalendarInitialPoolPreviewService,
 )
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
-from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.players.lifecycle import PlayerLifecyclePolicy
-from beta_engine.domain.players.turn_pro_model import (
-    default_turn_pro_model_policy,
-)
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 
@@ -64,6 +58,10 @@ class CalendarInitialWorldAdoptionService:
     repository: SimulationPersistenceRepository
     adapter: WorldPackageRunAdapter
 
+    def _accept_fax_target(self, request):
+        # The generic Calendar API never replaces a legacy FAX population.
+        return False
+
     def _prove_target(self, session, *, run_id, branch_id, request):
         from beta_engine.application.run_calendar_read_authority import (
             resolve_saved_run_calendar,
@@ -102,7 +100,7 @@ class CalendarInitialWorldAdoptionService:
             calendar.season_start_year_week,
             calendar.start_year,
             calendar.season_count,
-        ) == (61, 37, 2000, 50):
+        ) == (61, 37, 2000, 50) and not self._accept_fax_target(request):
             raise ValueError(
                 "Use the existing FAX player setup for the legacy sporting calendar"
             )
@@ -169,59 +167,13 @@ class CalendarInitialWorldAdoptionService:
             raise ValueError(
                 "Population source changed during generation; generate a new review"
             )
-        calendar = RunCalendar.from_metadata(pool.run_calendar)
-        bootstrap_fp = canonical_hash(
-            {
-                "algorithm": "calendar_initial_world_bootstrap.v2",
-                "pool_preview_fingerprint": pool.preview_fingerprint,
-                "lifecycle_policy": request.lifecycle_policy.model_dump(mode="json"),
-            }
-        )
-        players = tuple(
-            sorted(
-                (
-                    bootstrap_calendar_player(
-                        p,
-                        seed=request.generation.seed,
-                        bootstrap_fingerprint=bootstrap_fp,
-                    )
-                    for p in pool.result.players
-                ),
-                key=lambda p: p.player_id,
-            )
-        )
-        world = CalendarInitialWorldState(
-            run_id=run_id,
-            branch_id=branch_id,
-            run_calendar=calendar,
-            season=calendar.label(0),
-            players=players,
-            source_season=calendar.label(0),
-            source_fingerprint=pool.preview_fingerprint,
-            world_package_id=request.generation.world_package_id,
-            world_country_content_fingerprint=pool.world_country_content_fingerprint,
-            world_generation_content_fingerprint=pool.world_generation_content_fingerprint,
-            run_world_pool_preview_fingerprint=pool.preview_fingerprint,
-            bootstrap_seed=request.generation.seed,
-            bootstrap_fingerprint=bootstrap_fp,
-            adopted_by_command_id=request.command_id,
-            audit_label=request.audit_label,
-            audit_reason=request.audit_reason,
-            adoption_request_fingerprint=request.fingerprint(run_id, branch_id),
-            lifecycle_policy=request.lifecycle_policy,
-            initial_turn_pro=(
-                initial_turn_pro_evidence(
-                    run_id=run_id,
-                    run_calendar=calendar,
-                    players=players,
-                    model=default_turn_pro_model_policy(),
-                    seed=request.generation.seed,
-                )
-                if request.lifecycle_policy.requires_turn_pro
-                else None
-            ),
+        world = self.build_population(
+            run_id, branch_id, request, pool,
+            history_branch_id=branch_id if self._accept_fax_target(request) else None,
         )
         return world, pool
+
+    build_population = staticmethod(build_calendar_initial_population)
 
     def review(self, *, run_id, branch_id, request):
         world, pool = self._candidate(

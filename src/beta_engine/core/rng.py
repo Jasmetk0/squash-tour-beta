@@ -8,24 +8,32 @@ from __future__ import annotations
 
 import hashlib
 import random
-from collections.abc import MutableSequence, Sequence
-from typing import TypeVar
+from collections.abc import Callable, MutableSequence, Sequence
+from contextvars import ContextVar
+from typing import Any, TypeVar
 
 from beta_engine.core.types import Seed, SeedPath, SeedScope
 
 T = TypeVar("T")
 
+_blake2b = hashlib.blake2b
+_int_from_bytes = int.from_bytes
+
 
 class DeterministicRng:
     """Seeded RNG wrapper with deterministic child-seed derivation."""
+
+    __slots__ = ("_generator", "_prefix_hashers", "_seed", "_seed_text")
 
     def __init__(self, seed: Seed | int):
         self._seed = seed if isinstance(seed, Seed) else Seed(int(seed))
         # Created on first draw from the same seed: identical state and
         # sequence. Many child RNGs only derive further seeds and never draw.
         self._generator: random.Random | None = None
-        # Decimal text of the seed, reused by every child derivation.
+        # Decimal text and per-scope blake2b prefix state, populated lazily on
+        # first child derivation so draw-only leaf RNGs pay zero allocations.
         self._seed_text: str | None = None
+        self._prefix_hashers: dict[str | tuple[str], Any] | None = None
 
     @property
     def _random(self) -> random.Random:
@@ -65,22 +73,79 @@ class DeterministicRng:
 
         self._random.shuffle(sequence)
 
-    def derive(self, scope: SeedScope, *parts: object) -> Seed:
-        """Derive a deterministic child seed for the given scope and identity parts."""
-
-        # Same material and digest as ``derive_child_seed`` (the reference),
-        # with this RNG's seed text computed once instead of per child.
+    def _build_pipe_hasher(self, scope_value: str) -> Any:
         text = self._seed_text
         if text is None:
             text = self._seed_text = str(self._seed.value)
-        material = "|".join(("v1", scope.value, text, *map(str, parts)))
-        digest = hashlib.blake2b(material.encode("utf-8"), digest_size=16).digest()
-        return Seed(int.from_bytes(digest, byteorder="big", signed=False))
+        pipe = _blake2b(f"v1|{scope_value}|{text}|".encode(), digest_size=16)
+        cache = self._prefix_hashers
+        if cache is None:
+            cache = self._prefix_hashers = {}
+        cache[scope_value] = pipe
+        return pipe
 
-    def branch(self, scope: SeedScope, *parts: object) -> "DeterministicRng":
+    def _derive_zero_part(self, scope_value: str) -> Seed:
+        cache = self._prefix_hashers
+        if cache is None:
+            cache = self._prefix_hashers = {}
+        key = (scope_value,)
+        cached = cache.get(key)
+        if cached is not None:
+            return cached
+        text = self._seed_text
+        if text is None:
+            text = self._seed_text = str(self._seed.value)
+        digest = _blake2b(f"v1|{scope_value}|{text}".encode(), digest_size=16).digest()
+        zero_seed = Seed(_int_from_bytes(digest, "big"))
+        cache[key] = zero_seed
+        return zero_seed
+
+    def derive(self, scope: SeedScope, *parts: object) -> Seed:
+        """Derive a deterministic child seed for the given scope and identity parts."""
+
+        # Matches ``derive_child_seed`` (the reference) bit-for-bit while reusing
+        # this RNG's per-scope blake2b prefix state across child derivations.
+        scope_value = scope.value
+        count = len(parts)
+        if count == 0:
+            return self._derive_zero_part(scope_value)
+        cache = self._prefix_hashers
+        pipe = None if cache is None else cache.get(scope_value)
+        if pipe is None:
+            pipe = self._build_pipe_hasher(scope_value)
+        hasher = pipe.copy()
+        if count == 1:
+            hasher.update(str(parts[0]).encode("utf-8"))
+        elif count == 2:
+            # The seed protocol uses str(part), not the object's __format__.
+            # Joining explicit strings preserves that contract even for custom IDs.
+            hasher.update("|".join((str(parts[0]), str(parts[1]))).encode("utf-8"))
+        else:
+            hasher.update("|".join(map(str, parts)).encode("utf-8"))
+        return Seed(_int_from_bytes(hasher.digest(), "big"))
+
+    def branch(self, scope: SeedScope, *parts: object) -> DeterministicRng:
         """Create a child RNG deterministically derived from this RNG's seed."""
 
         return DeterministicRng(self.derive(scope, *parts))
+
+
+# Optional source of an equivalent generator for the many small draws of one
+# match. It takes a Seed and may return None. ``DeterministicRng`` stays the
+# reference: a replacement has to give the same seeds and the same values.
+match_rng_source: ContextVar[Callable[[Seed], Any] | None] = ContextVar(
+    "match_rng_source", default=None
+)
+
+
+def match_rng(rng: DeterministicRng) -> DeterministicRng:
+    """``rng`` itself, or its equivalent from the active source before any draw."""
+
+    source = match_rng_source.get()
+    if source is None or type(rng) is not DeterministicRng or rng._generator is not None:
+        return rng
+    replacement = source(rng.seed)
+    return rng if replacement is None else replacement
 
 
 def derive_child_seed(parent_seed: Seed | int, scope: SeedScope, *parts: object) -> Seed:

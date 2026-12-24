@@ -1089,8 +1089,11 @@ export function getViewerRunCalendar(productRunId: string): Promise<ViewerRunCal
   return request(`/viewer/runs/${encodeURIComponent(productRunId)}/calendar`)
 }
 
-export function getViewerPlayers(productRunId: string): Promise<ViewerPlayers> {
-  return request(`/viewer/runs/${encodeURIComponent(productRunId)}/players`)
+export function getViewerPlayers(productRunId: string, expectedSavedRevisionId?: string): Promise<ViewerPlayers> {
+  const base = `/viewer/runs/${encodeURIComponent(productRunId)}`
+  if (expectedSavedRevisionId === undefined) return request(`${base}/players`)
+  const query = new URLSearchParams({ expected_saved_revision_id: expectedSavedRevisionId })
+  return request(`${base}/public-comparison-players?${query}`)
 }
 
 export function getViewerCountries(productRunId: string): Promise<ViewerCountries> {
@@ -3939,9 +3942,13 @@ export function confirmATPCalendarReference(
 
 export function previewRunSourcePackage(
   runId: string, branchId: string,
-  kind: import('./runPackageSetup').RunSourcePackageKind, sourceId: string
+  kind: import('./runPackageSetup').RunSourcePackageKind, sourceId: string,
+  weeks?: Record<string, number>
 ): Promise<import('./runPackageSetup').RunSourcePackagePreview> {
-  return request(`${sourcePackageRoot(runId, branchId, kind, sourceId)}/preview`, { method: 'POST' })
+  return request(`${sourcePackageRoot(runId, branchId, kind, sourceId)}/preview`, {
+    method: 'POST',
+    ...(kind === 'calendar' && weeks ? { body: JSON.stringify({ calendar_weeks: weeks }) } : {})
+  })
 }
 
 export function confirmRunSourcePackage(

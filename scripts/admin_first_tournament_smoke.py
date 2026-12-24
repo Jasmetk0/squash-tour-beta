@@ -73,24 +73,14 @@ def create_smoke_app(root: Path):
         )
         built = calendar.build_calendar(
             season="2000/2001",
-            request=SeasonCalendarBuildRequest(seed=1, dry_run=False, max_events=1),
+            request=SeasonCalendarBuildRequest(seed=0, dry_run=False, max_events=1),
         )
         assert built.calendar and not built.validation_errors, built
-        registry = calendar._load_registry()
-        event = registry.calendars_by_season["2000/2001"].events[0]
-        updated = type(event).model_validate(
-            {
-                **event.model_dump(mode="json"),
-                "event_id": "EVT-2000-W01-browser_cup",
-                "season_week": 1,
-                "start_season_week": 1,
-                "end_season_week": 1,
-            }
-        )
-        _warnings, errors = calendar.validate_calendar_events([updated])
-        assert not errors, errors
-        registry.calendars_by_season["2000/2001"].events = [updated]
-        calendar._save_registry(registry)
+        # Seed zero builds the single W1 fixture with matching Year Week and
+        # fingerprints. Editing just the week of a generated W2 event is invalid.
+        (event,) = built.calendar.events
+        assert event.event_id == "EVT-2000-W01-browser_cup"
+        assert (event.season_week, event.calendar_year, event.year_week) == (1, 2000, 37)
 
     paths = {
         "countries_config_path": "countries.json",

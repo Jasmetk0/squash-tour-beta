@@ -2878,3 +2878,29 @@ def close_native_tournament_result(
             "code": "calendar_native_tournament_closure_conflict",
             "message": str(exc),
         }) from exc
+
+
+@router.post("/entry-decision-slot/validation/automatic/{operation}")
+def automatic_application_validation(
+    run_id: str, branch_id: str, operation: str, payload: dict,
+    runtime: Annotated[ApiRuntime, Depends(get_runtime)],
+    matches: Annotated[SeasonMatchService, Depends(get_season_match_service)],
+    awards: Annotated[SeasonPointAwardsService, Depends(get_season_point_awards_service)],
+):
+    from beta_engine.application.automatic_entry_validation import AutomaticSlotCommit, AutomaticSlotRequest
+    from beta_engine.application.run_package_service import RunPackageService
+
+    if operation not in {"preview", "commit"}:
+        raise HTTPException(404, "Unknown automatic validation operation")
+    model = AutomaticSlotCommit if operation == "commit" else AutomaticSlotRequest
+    try:
+        if "run_id" in payload or "branch_id" in payload:
+            raise ValueError("Use the Run and Branch in the route")
+        command = model.model_validate_json(json.dumps({**payload, "run_id":run_id, "branch_id":branch_id}))
+        return _driver(runtime, matches, awards).commit_application_validation_slot(
+            command, packages=RunPackageService(runtime.repository))
+    except ValidationError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except (KeyError, TypeError, ValueError) as exc:
+        raise HTTPException(409, detail={"code":"automatic_application_validation_conflict",
+                                       "message":str(exc)}) from exc

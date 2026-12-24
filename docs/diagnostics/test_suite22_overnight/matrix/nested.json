@@ -1,0 +1,456 @@
+{
+  "before": {
+    "scope": "Three exact test IDs, real local test and fixture execution. A private hook checked pytest SubtestReport context only for these fixed inputs. Historical v1 reports identify parents and outcomes but lack nested values.",
+    "candidate": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+    "checkout": "9e5125c09248d2d64a8e9159fa487a4e07a686a9",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "current_git_blobs": {
+      "src/beta_engine/application/earth_package_builder.py": "7eb9250811722dec105b42c9ff61eb7ee64dc03b",
+      "src/beta_engine/application/earth_research_observations.py": "8b7342428fc6802b0d179a1e66e9fcfb7400408c",
+      "src/beta_engine/domain/countries/__init__.py": "4c2763d7fef379dfef435d4e21b8ee210e7b8ca8",
+      "src/beta_engine/domain/countries/models.py": "2cabd2c7d43c79eb0ac314d98e5e70bb05d240e4",
+      "src/beta_engine/domain/countries/rating_history.py": "5760844fc9d3967a08faf22a3e0ed2cf8b06aab9",
+      "src/beta_engine/infrastructure/world_package_storage.py": "06da6f8d0d40c74a49b91a29d744bf88f3518ab8",
+      "tests/domain/test_country_rating_history.py": "39cf23544febad461a4d24e57fbf83d4304e7fbf"
+    },
+    "historical_checkouts_and_runs": {
+      "ce34b1bba545ecf8bbb9f49f41baaed38f4d2e1f": 49327686198,
+      "bb8d842e9f324c66c0f06847843799f190a5bf9b": 49352475009,
+      "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9": 49381009552,
+      "6a0a27891fdbca3476945460b80ef8490bc97f4b": 49399212682,
+      "72305ef3b46f91f18083a2618624e1cde01a1994": 49400903818,
+      "2753836bd9f94f5baba6ecedad0df1f07b6a12e7": 49401722908
+    },
+    "historical_different_blobs": {
+      "ce34b1bba545ecf8bbb9f49f41baaed38f4d2e1f": {},
+      "bb8d842e9f324c66c0f06847843799f190a5bf9b": {},
+      "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9": {},
+      "6a0a27891fdbca3476945460b80ef8490bc97f4b": {},
+      "72305ef3b46f91f18083a2618624e1cde01a1994": {},
+      "2753836bd9f94f5baba6ecedad0df1f07b6a12e7": {}
+    },
+    "historical_parent_counts_matched_all_six": true,
+    "local_nested_checked_repr": {
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_new_scale_rejects_false_precision_and_non_numbers": [
+        {
+          "value": "0"
+        },
+        {
+          "value": "10.1"
+        },
+        {
+          "value": "7.41"
+        },
+        {
+          "value": "True"
+        },
+        {
+          "value": "'7.4'"
+        },
+        {
+          "value": "nan"
+        },
+        {
+          "value": "inf"
+        }
+      ],
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_linear_v3_preserves_legacy_v2_and_derives_exact_evidence": [
+        {
+          "year": "1990"
+        },
+        {
+          "year": "1991"
+        },
+        {
+          "year": "1992"
+        },
+        {
+          "year": "1995"
+        },
+        {
+          "year": "1999"
+        },
+        {
+          "year": "2000"
+        },
+        {
+          "year": "1954"
+        },
+        {
+          "year": "2050"
+        }
+      ],
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_both_builders_roundtrip_complete_history_and_preserve_base": [
+        {
+          "world_id": "'fifa_earth'"
+        },
+        {
+          "world_id": "'atp_earth'"
+        }
+      ]
+    },
+    "parent_counts": {
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_new_scale_rejects_false_precision_and_non_numbers": 7,
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_linear_v3_preserves_legacy_v2_and_derives_exact_evidence": 8,
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_both_builders_roundtrip_complete_history_and_preserve_base": 2
+    },
+    "scope_limit": "The gate rejects failed nested reports. The roster protects parent IDs. A retained test can still change its internal behavior. Review nested inputs, fixtures and assertions before changing a parent.",
+    "events_sha256": "f18890a82628a427bed70617d105e42ca7c5ab9927ebf24788508ab17d087cfb",
+    "selected_cases": 3,
+    "phase_outcomes": {
+      "setup:passed": 3,
+      "call:passed": 3,
+      "teardown:passed": 3
+    },
+    "test_process_wall_seconds": 49.27362945599998,
+    "collection_seconds": 1.4212732490004782,
+    "linux_rusage": {
+      "process": {
+        "ru_utime": 3.013962,
+        "ru_stime": 0.291589,
+        "ru_maxrss": 113404,
+        "ru_inblock": 32,
+        "ru_oublock": 3128
+      },
+      "waited_children": {
+        "ru_utime": 0.09490599999999999,
+        "ru_stime": 0.154723,
+        "ru_maxrss": 113404,
+        "ru_inblock": 0,
+        "ru_oublock": 4760
+      }
+    },
+    "exit_code": 0
+  },
+  "after": {
+    "scope": "Three reviewed nested parents and five conditional cases, real local test and fixture execution. A private hook checked pytest SubtestReport context only for these fixed inputs. Historical v1 reports identify parents and outcomes but lack nested values.",
+    "passed": 3,
+    "skipped": 5,
+    "conditional_nodes": {
+      "tests/application/test_codeql_security_boundaries.py::test_package_evidence_rejects_real_windows_junction": {
+        "phase": "setup",
+        "reason": "windows_junction"
+      },
+      "tests/api/test_resilience_v3_verified_backup.py::test_backup_refuses_up_front_on_a_volume_that_is_too_small": {
+        "phase": "call",
+        "reason": "bounded_tmpfs"
+      },
+      "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_the_backup_is_a_real_enospc_and_publishes_nothing": {
+        "phase": "call",
+        "reason": "bounded_tmpfs"
+      },
+      "tests/api/test_resilience_v3_verified_backup.py::test_disk_filling_up_during_a_restore_leaves_no_partial_database": {
+        "phase": "call",
+        "reason": "bounded_tmpfs"
+      },
+      "tests/infrastructure/test_resilience_v3_desktop_backup.py::test_backup_volume_filling_up_publishes_nothing_and_names_the_cause": {
+        "phase": "call",
+        "reason": "bounded_tmpfs"
+      }
+    },
+    "candidate": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+    "checkout": "5bbbbb46ab477ee974d20836f57fc4b827222020",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "current_git_blobs": {
+      "src/beta_engine/application/earth_package_builder.py": "7eb9250811722dec105b42c9ff61eb7ee64dc03b",
+      "src/beta_engine/application/earth_research_observations.py": "8b7342428fc6802b0d179a1e66e9fcfb7400408c",
+      "src/beta_engine/domain/countries/__init__.py": "4c2763d7fef379dfef435d4e21b8ee210e7b8ca8",
+      "src/beta_engine/domain/countries/models.py": "2cabd2c7d43c79eb0ac314d98e5e70bb05d240e4",
+      "src/beta_engine/domain/countries/rating_history.py": "5760844fc9d3967a08faf22a3e0ed2cf8b06aab9",
+      "src/beta_engine/infrastructure/world_package_storage.py": "06da6f8d0d40c74a49b91a29d744bf88f3518ab8",
+      "tests/domain/test_country_rating_history.py": "39cf23544febad461a4d24e57fbf83d4304e7fbf"
+    },
+    "historical_checkouts_and_runs": {
+      "ce34b1bba545ecf8bbb9f49f41baaed38f4d2e1f": 49327686198,
+      "bb8d842e9f324c66c0f06847843799f190a5bf9b": 49352475009,
+      "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9": 49381009552,
+      "6a0a27891fdbca3476945460b80ef8490bc97f4b": 49399212682,
+      "72305ef3b46f91f18083a2618624e1cde01a1994": 49400903818,
+      "2753836bd9f94f5baba6ecedad0df1f07b6a12e7": 49401722908
+    },
+    "historical_different_blobs": {
+      "ce34b1bba545ecf8bbb9f49f41baaed38f4d2e1f": {},
+      "bb8d842e9f324c66c0f06847843799f190a5bf9b": {},
+      "46ae97fa42324e0ea22ebc911b11b4aa1397a0a9": {},
+      "6a0a27891fdbca3476945460b80ef8490bc97f4b": {},
+      "72305ef3b46f91f18083a2618624e1cde01a1994": {},
+      "2753836bd9f94f5baba6ecedad0df1f07b6a12e7": {}
+    },
+    "historical_parent_counts_matched_all_six": true,
+    "local_nested_checked_repr": {
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_new_scale_rejects_false_precision_and_non_numbers": [
+        {
+          "value": "0"
+        },
+        {
+          "value": "10.1"
+        },
+        {
+          "value": "7.41"
+        },
+        {
+          "value": "True"
+        },
+        {
+          "value": "'7.4'"
+        },
+        {
+          "value": "nan"
+        },
+        {
+          "value": "inf"
+        }
+      ],
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_linear_v3_preserves_legacy_v2_and_derives_exact_evidence": [
+        {
+          "year": "1990"
+        },
+        {
+          "year": "1991"
+        },
+        {
+          "year": "1992"
+        },
+        {
+          "year": "1995"
+        },
+        {
+          "year": "1999"
+        },
+        {
+          "year": "2000"
+        },
+        {
+          "year": "1954"
+        },
+        {
+          "year": "2050"
+        }
+      ],
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_both_builders_roundtrip_complete_history_and_preserve_base": [
+        {
+          "world_id": "'fifa_earth'"
+        },
+        {
+          "world_id": "'atp_earth'"
+        }
+      ]
+    },
+    "parent_counts": {
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_new_scale_rejects_false_precision_and_non_numbers": 7,
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_linear_v3_preserves_legacy_v2_and_derives_exact_evidence": 8,
+      "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_both_builders_roundtrip_complete_history_and_preserve_base": 2
+    },
+    "scope_limit": "Strict telemetry checks the 17 reviewed inputs and rejects any failed nested report. New inputs acquire long-term protection on explicit review. Retained IDs and values do not prove assertions or semantics.",
+    "events_sha256": "41257eacac9093f23e2127befa1141c2ead90e72139466882661bb4f413472f5",
+    "selected_cases": 8,
+    "phase_outcomes": {
+      "setup:passed": 7,
+      "call:skipped": 4,
+      "teardown:passed": 8,
+      "setup:skipped": 1,
+      "call:passed": 3
+    },
+    "test_process_wall_seconds": 192.0757752139998,
+    "collection_seconds": 23.62241365400041,
+    "linux_rusage": {
+      "process": {
+        "ru_utime": 55.976888,
+        "ru_stime": 2.523471,
+        "ru_maxrss": 435368,
+        "ru_inblock": 3768,
+        "ru_oublock": 362064
+      },
+      "waited_children": {
+        "ru_utime": 0.084321,
+        "ru_stime": 0.172475,
+        "ru_maxrss": 435368,
+        "ru_inblock": 5664,
+        "ru_oublock": 8
+      }
+    },
+    "exit_code": 0
+  },
+  "test_mutations": {
+    "scope": "Disposable local checkouts, one modified test loop only. No production files or candidate branches modified. Each real variant passes pytest under its original parent ID. Strict shard verification is separate from the full CI matrix.",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "file": "tests/domain/test_country_rating_history.py",
+    "original": "(0, 10.1, 7.41, True, \"7.4\", float(\"nan\"), float(\"inf\"))",
+    "variants": [
+      {
+        "case": "unprotected_substitution",
+        "input_loop": "(0, 10.1, 7.41, -5, \"7.4\", float(\"nan\"), float(\"inf\"))",
+        "mutated_test_blob": "dbee9149fb459a25648374c1787013aa83bae871",
+        "tree": "66fa09e975549aec36be1b9799e7f81f9f9a6a84",
+        "source": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+        "isolated_head": "be811c0940ce120e58b6e80f140fe3b372b70bab",
+        "isolated_checkout": "d7088c389cebff8f6841734f44856ed108d249ef",
+        "parent": "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_new_scale_rejects_false_precision_and_non_numbers",
+        "observed_pytest_parameter_repr": [
+          "0",
+          "10.1",
+          "7.41",
+          "-5",
+          "'7.4'",
+          "nan",
+          "inf"
+        ],
+        "subtests_passed": 7,
+        "strict_telemetry_keys": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "strict_shard_accepted": true,
+        "diagnostic": null,
+        "events_sha256": "2e091346227318ca2bb80aeb7e12891dbacb54a3bce5599b39c454b38590f328",
+        "selected_cases": 1,
+        "phase_outcomes": {
+          "setup:passed": 1,
+          "call:passed": 1,
+          "teardown:passed": 1
+        },
+        "test_process_wall_seconds": 31.051224879000074,
+        "collection_seconds": 2.409944072000144,
+        "linux_rusage": {
+          "process": {
+            "ru_utime": 1.110516,
+            "ru_stime": 0.097951,
+            "ru_maxrss": 61616,
+            "ru_inblock": 64,
+            "ru_oublock": 352
+          },
+          "waited_children": {
+            "ru_utime": 0.065499,
+            "ru_stime": 0.160386,
+            "ru_maxrss": 61616,
+            "ru_inblock": 2808,
+            "ru_oublock": 0
+          }
+        },
+        "exit_code": 0
+      },
+      {
+        "case": "protected_substitution",
+        "input_loop": "(0, 10.1, 7.41, -5, \"7.4\", float(\"nan\"), float(\"inf\"))",
+        "mutated_test_blob": "dbee9149fb459a25648374c1787013aa83bae871",
+        "tree": "2e4b344e2cb019ec0d29085a697d04e4e2964b1c",
+        "source": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+        "isolated_head": "b30eb08c8a65341d1e6a74915f326d21e8a38757",
+        "isolated_checkout": "9d9c95c1480c5312bad9df3d1ff30dff78ba46c0",
+        "parent": "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_new_scale_rejects_false_precision_and_non_numbers",
+        "observed_pytest_parameter_repr": [
+          "0",
+          "10.1",
+          "7.41",
+          "-5",
+          "'7.4'",
+          "nan",
+          "inf"
+        ],
+        "subtests_passed": 7,
+        "strict_telemetry_keys": [
+          "value=0",
+          "value=10.1",
+          "value=7.41",
+          null,
+          "value='7.4'",
+          "value=nan",
+          "value=inf"
+        ],
+        "strict_shard_accepted": false,
+        "diagnostic": "Missing reviewed nested inputs for tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_new_scale_rejects_false_precision_and_non_numbers: ['value=True']",
+        "events_sha256": "302a08a2977df86012bd57a62e1461d671d4a9e97de3cde0c75ae0e4ddd527a5",
+        "selected_cases": 1,
+        "phase_outcomes": {
+          "setup:passed": 1,
+          "call:passed": 1,
+          "teardown:passed": 1
+        },
+        "test_process_wall_seconds": 39.82655475899992,
+        "collection_seconds": 3.909189467000033,
+        "linux_rusage": {
+          "process": {
+            "ru_utime": 1.223515,
+            "ru_stime": 0.11377599999999999,
+            "ru_maxrss": 61516,
+            "ru_inblock": 0,
+            "ru_oublock": 128
+          },
+          "waited_children": {
+            "ru_utime": 0.038699,
+            "ru_stime": 0.09593299999999999,
+            "ru_maxrss": 61516,
+            "ru_inblock": 0,
+            "ru_oublock": 0
+          }
+        },
+        "exit_code": 0
+      },
+      {
+        "case": "reordered_and_added",
+        "input_loop": "(True, 7.41, 10.1, 0, \"7.4\", float(\"nan\"), float(\"inf\"), -5)",
+        "mutated_test_blob": "3f4751b69fcd9ab1dc04519347c2e104df3009fc",
+        "tree": "e03d971df7e613b56e626a6cbcc14aab9c8c977b",
+        "source": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+        "isolated_head": "bb36015b5f7a0e33c4e97e5751d4676d1194e5f2",
+        "isolated_checkout": "b1c91f02a885677442b11aaccef6c25d19ab4655",
+        "parent": "tests/domain/test_country_rating_history.py::CountryRatingHistoryTests::test_new_scale_rejects_false_precision_and_non_numbers",
+        "observed_pytest_parameter_repr": [
+          "True",
+          "7.41",
+          "10.1",
+          "0",
+          "'7.4'",
+          "nan",
+          "inf",
+          "-5"
+        ],
+        "subtests_passed": 8,
+        "strict_telemetry_keys": [
+          "value=True",
+          "value=7.41",
+          "value=10.1",
+          "value=0",
+          "value='7.4'",
+          "value=nan",
+          "value=inf",
+          null
+        ],
+        "strict_shard_accepted": true,
+        "diagnostic": null,
+        "events_sha256": "8850d290a1123d81152dd0025085b1a8cc0f57053da36734f26763e46d8052d4",
+        "selected_cases": 1,
+        "phase_outcomes": {
+          "setup:passed": 1,
+          "call:passed": 1,
+          "teardown:passed": 1
+        },
+        "test_process_wall_seconds": 41.030988094999884,
+        "collection_seconds": 3.1052801880005063,
+        "linux_rusage": {
+          "process": {
+            "ru_utime": 1.115431,
+            "ru_stime": 0.09976199999999999,
+            "ru_maxrss": 61580,
+            "ru_inblock": 0,
+            "ru_oublock": 80
+          },
+          "waited_children": {
+            "ru_utime": 0.038718999999999996,
+            "ru_stime": 0.125515,
+            "ru_maxrss": 61580,
+            "ru_inblock": 0,
+            "ru_oublock": 0
+          }
+        },
+        "exit_code": 0
+      }
+    ]
+  },
+  "timing_note": "The first isolated test mutation was suspended while CPU capacity was reserved. The earlier parent-only and later eight-case probes requested different scopes. Their elapsed times are diagnostic only."
+}

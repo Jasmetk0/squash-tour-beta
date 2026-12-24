@@ -11,6 +11,7 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { formatApiError } from '../utils/apiErrors'
 import { writeLastRunId } from '../viewer/activeRun'
 import { rememberProductRun } from '../navigation/recentProductRuns'
+import { ManagedGen2EntryLink } from './gen2/ManagedGen2Pages'
 
 /** The canonical Run creation flow: no preselected world, seed or legacy Simulation Run. */
 export function RunCreatePage(): JSX.Element {
@@ -157,6 +158,7 @@ export function RunCreatePage(): JSX.Element {
 
   return <section className="panel">
     <PageIntro title={t.title} subtitle={t.subtitle} />
+    <ManagedGen2EntryLink />
     <SectionCard title={t.section}>
       <form onSubmit={event => { void submit(event) }}>
         <label htmlFor="new-run-name">{t.name}</label>

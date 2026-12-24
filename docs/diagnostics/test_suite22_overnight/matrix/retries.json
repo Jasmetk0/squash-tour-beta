@@ -1,0 +1,545 @@
+{
+  "scope": "Read-only GitHub observations and local synthetic retry diagnostics. The historical partial rerun predates critical telemetry. No candidate workflow was dispatched.",
+  "history": {
+    "run": 49135173227,
+    "head": "3b82a4a7460a3965343e1921a79b8d6079f254d0",
+    "artifact_listing": [],
+    "jobs": {
+      "changes": [
+        {
+          "id": 151147161459,
+          "started_at": "2026-12-13T16:37:04Z",
+          "completed_at": "2026-12-13T16:37:17Z",
+          "conclusion": "success"
+        },
+        {
+          "id": 151166247672,
+          "started_at": "2026-12-13T16:37:04Z",
+          "completed_at": "2026-12-13T16:37:17Z",
+          "conclusion": "success"
+        }
+      ],
+      "Backend preflight": [
+        {
+          "id": 151147242872,
+          "started_at": "2026-12-13T16:37:19Z",
+          "completed_at": "2026-12-13T16:38:17Z",
+          "conclusion": "success"
+        },
+        {
+          "id": 151166217508,
+          "started_at": "2026-12-13T16:37:19Z",
+          "completed_at": "2026-12-13T16:38:17Z",
+          "conclusion": "success"
+        }
+      ],
+      "Backend critical shard 0": [
+        {
+          "id": 151147584205,
+          "started_at": "2026-12-13T16:38:19Z",
+          "completed_at": "2026-12-13T17:23:07Z",
+          "conclusion": "success"
+        },
+        {
+          "id": 151166247579,
+          "started_at": "2026-12-13T16:38:19Z",
+          "completed_at": "2026-12-13T17:23:07Z",
+          "conclusion": "success"
+        }
+      ],
+      "Backend critical shard 3": [
+        {
+          "id": 151147584252,
+          "started_at": "2026-12-13T16:38:20Z",
+          "completed_at": "2026-12-13T17:06:08Z",
+          "conclusion": "success"
+        },
+        {
+          "id": 151166218834,
+          "started_at": "2026-12-13T16:38:20Z",
+          "completed_at": "2026-12-13T17:06:08Z",
+          "conclusion": "success"
+        }
+      ],
+      "Backend critical shard 2": [
+        {
+          "id": 151147584263,
+          "started_at": "2026-12-13T16:38:19Z",
+          "completed_at": "2026-12-13T17:32:17Z",
+          "conclusion": "success"
+        },
+        {
+          "id": 151166273896,
+          "started_at": "2026-12-13T16:38:19Z",
+          "completed_at": "2026-12-13T17:32:17Z",
+          "conclusion": "success"
+        }
+      ],
+      "Backend critical shard 1": [
+        {
+          "id": 151147584300,
+          "started_at": "2026-12-13T16:38:20Z",
+          "completed_at": "2026-12-13T17:18:28Z",
+          "conclusion": "success"
+        },
+        {
+          "id": 151166218618,
+          "started_at": "2026-12-13T16:38:20Z",
+          "completed_at": "2026-12-13T17:18:28Z",
+          "conclusion": "success"
+        }
+      ],
+      "Backend critical shard 4": [
+        {
+          "id": 151147584333,
+          "started_at": "2026-12-13T16:38:20Z",
+          "completed_at": "2026-12-13T16:58:29Z",
+          "conclusion": "failure"
+        },
+        {
+          "id": 151166217104,
+          "started_at": "2026-12-13T17:33:32Z",
+          "completed_at": "2026-12-13T18:01:58Z",
+          "conclusion": "success"
+        }
+      ],
+      "Backend PR critical": [
+        {
+          "id": 151165802256,
+          "started_at": "2026-12-13T17:32:19Z",
+          "completed_at": "2026-12-13T17:32:21Z",
+          "conclusion": "failure"
+        },
+        {
+          "id": 151175839166,
+          "started_at": "2026-12-13T18:02:00Z",
+          "completed_at": "2026-12-13T18:02:04Z",
+          "conclusion": "success"
+        }
+      ]
+    },
+    "attempt_1": "failure",
+    "attempt_2": "success",
+    "interpretation": "The attempts API generated new job IDs for prior successes but kept original times. Only shard 4 and its aggregate have different start times among the executed jobs. This run has no critical telemetry artifacts."
+  },
+  "download_action": {
+    "commit": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+    "dist_blob": "374211f852b2a8155a0211c72e85dacc81bb69f3",
+    "source_blob": "5cc6b1704fb5ef0d4487ed63d910d4f8a9f2fbd2",
+    "pattern": "pytest-*-attempt-*",
+    "review": "Read-only code inspection. The bundle requests artifacts in the workflow run, filters latest per full name, applies the pattern and retains artifact-name directories. A ZIP digest mismatch issues a warning. Hosted visibility across attempts and artifact transfer remain unverified."
+  },
+  "local": {
+    "scope": "The original #2192 selection, module partition, completed phases and outcomes were wrapped in synthetic v2 metadata. Added reason labels and reviewed nested keys from a separate controlled candidate probe, explicit nested xfail=false, local attempt numbers and simulated identity fields. No historical run was promoted to acceptance.",
+    "checkout": "5bbbbb46ab477ee974d20836f57fc4b827222020",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "caf9e4ff7e938625a62aa768cc1fb266bbb579ec",
+    "tree": "01bbe2816471498e93145e244a09925950a68288",
+    "precondition_sha256": "079e63ec3f614ad860e1823b6b50b7eee747f837acef184cc96a72349f032b18",
+    "verification_shell_sha256": "13ee4edd84d15e5784f7a3831bac1dfdeae9d322265176a3da395cc8aa15533c",
+    "original_run": 49381009552,
+    "expected_results_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+    "selected_ids": 5159,
+    "partitions": 13,
+    "missing_metadata_limit": "This test exercises exact shell commands after simulated download. It cannot infer an inaccessible attempt that left no visible artifact or independently verify the hosted job listing.",
+    "results": [
+      {
+        "scenario": "all_first",
+        "attempt": 1,
+        "final_stage": "verification",
+        "exit_code": 0,
+        "diagnostic": null,
+        "output_matches_original": true,
+        "latest_attempt_by_label": {
+          "collection": 1,
+          "shard-0": 1,
+          "shard-1": 1,
+          "shard-2": 1,
+          "shard-3": 1,
+          "shard-4": 1,
+          "shard-5": 1,
+          "shard-6": 1,
+          "shard-7": 1,
+          "shard-8": 1,
+          "shard-9": 1,
+          "shard-10": 1,
+          "shard-11": 1,
+          "shard-12": 1
+        }
+      },
+      {
+        "scenario": "first_shard_failed",
+        "attempt": 1,
+        "final_stage": "precondition",
+        "exit_code": 1,
+        "diagnostic": "precondition",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "retry_failed_shard",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 0,
+        "diagnostic": null,
+        "output_matches_original": true,
+        "latest_attempt_by_label": {
+          "collection": 1,
+          "shard-0": 1,
+          "shard-1": 1,
+          "shard-2": 1,
+          "shard-3": 1,
+          "shard-4": 2,
+          "shard-5": 1,
+          "shard-6": 1,
+          "shard-7": 1,
+          "shard-8": 1,
+          "shard-9": 1,
+          "shard-10": 1,
+          "shard-11": 1,
+          "shard-12": 1
+        }
+      },
+      {
+        "scenario": "retry_only_aggregate",
+        "attempt": 3,
+        "final_stage": "verification",
+        "exit_code": 0,
+        "diagnostic": null,
+        "output_matches_original": true,
+        "latest_attempt_by_label": {
+          "collection": 1,
+          "shard-0": 1,
+          "shard-1": 1,
+          "shard-2": 1,
+          "shard-3": 1,
+          "shard-4": 2,
+          "shard-5": 1,
+          "shard-6": 1,
+          "shard-7": 1,
+          "shard-8": 1,
+          "shard-9": 1,
+          "shard-10": 1,
+          "shard-11": 1,
+          "shard-12": 1
+        }
+      },
+      {
+        "scenario": "rerun_all_new_image",
+        "attempt": 3,
+        "final_stage": "verification",
+        "exit_code": 0,
+        "diagnostic": null,
+        "output_matches_original": true,
+        "latest_attempt_by_label": {
+          "collection": 3,
+          "shard-0": 3,
+          "shard-1": 3,
+          "shard-2": 3,
+          "shard-3": 3,
+          "shard-4": 3,
+          "shard-5": 3,
+          "shard-6": 3,
+          "shard-7": 3,
+          "shard-8": 3,
+          "shard-9": 3,
+          "shard-10": 3,
+          "shard-11": 3,
+          "shard-12": 3
+        }
+      },
+      {
+        "scenario": "retry_current_failure",
+        "attempt": 2,
+        "final_stage": "precondition",
+        "exit_code": 1,
+        "diagnostic": "precondition",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "retry_current_skipped",
+        "attempt": 2,
+        "final_stage": "precondition",
+        "exit_code": 1,
+        "diagnostic": "precondition",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "old_failure_retry_missing",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Unexpected exit_code",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "missing_retained_shard",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Missing telemetry",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "missing_retained_collection",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Missing telemetry",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "latest_corrupt",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Unexpected events_sha256",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "latest_failed_but_status_success",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Unexpected exit_code",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "latest_other_run",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Unexpected run_id",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "latest_different_attempt",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Unexpected run_attempt",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "latest_other_checkout",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Unexpected checkout_sha",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "latest_other_head",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Unexpected pr_head_sha",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "latest_other_base",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Unexpected pr_base_sha",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "latest_other_lock",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Unexpected lock_sha256",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "latest_different_packages",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Different execution environment",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "latest_different_settings",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Different execution environment",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "latest_other_image",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Different execution environment",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "latest_legacy_schema",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Unexpected schema_version",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "checkout_changed",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Unexpected tested checkout",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "base_changed",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "does not merge",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "missing_partition_output",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 2,
+        "diagnostic": "invalid loads value",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "partial_partition_output",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Requested partitions differ",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "future_retry_label",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Invalid attempt",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "nested_missing",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Missing reviewed nested inputs",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "nested_replaced",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Missing reviewed nested inputs",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "nested_repeated",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 1,
+        "diagnostic": "Duplicate reviewed nested input",
+        "output_matches_original": null
+      },
+      {
+        "scenario": "nested_reordered_plus_new",
+        "attempt": 2,
+        "final_stage": "verification",
+        "exit_code": 0,
+        "diagnostic": null,
+        "output_matches_original": true,
+        "latest_attempt_by_label": {
+          "collection": 1,
+          "shard-0": 1,
+          "shard-1": 1,
+          "shard-2": 1,
+          "shard-3": 1,
+          "shard-4": 2,
+          "shard-5": 1,
+          "shard-6": 1,
+          "shard-7": 1,
+          "shard-8": 1,
+          "shard-9": 2,
+          "shard-10": 1,
+          "shard-11": 1,
+          "shard-12": 1
+        }
+      }
+    ],
+    "sparse_files": [
+      ".github/requirements/fast-ci-linux.lock.txt",
+      "tools/fast_ci_critical_witness.json",
+      "tools/verify_critical_matrix.py"
+    ],
+    "depth_one": true,
+    "shard_cases": [
+      2,
+      530,
+      474,
+      266,
+      271,
+      394,
+      353,
+      472,
+      276,
+      445,
+      378,
+      965,
+      333
+    ],
+    "reproduction": {
+      "input": "Read only summary.json and events.jsonl from each #2192 attempt 1 collection/shard ZIP. Retain the original order, timings and outcomes. Compare the output directly to the original results.json bytes.",
+      "git": "In a disposable clone, create a commit-tree with the recorded backend tree, base and head as ordered parents. Use the resulting SHA consistently, mark it shallow and retain exactly the three listed sparse files.",
+      "attempts": "Use pytest-collection-attempt-N and pytest-shard-I-attempt-N directories. Start with all 14 original labels at attempt 1. Unless indicated otherwise, add only shard 4 at attempt 2. Aggregate-only attempt 3 creates no new pytest artifacts. A complete attempt 3 adds all 14 with the same updated image.",
+      "envelope": "Keep original environment values except for simulated identity fields. Supply the actual lock hash, optimization 0, CPython, synthetic SQLite label and constant synthetic installed/settings digests. Replace run, checkout, PR head and attempt consistently. Supply all 13 case counts. Set every subtest xfail to false. Add observed skip labels on the five permitted node/phase pairs and null on the other phases, then rehash the event bytes.",
+      "commands": "Extract jobs.backend-tests first step and Verify the exact critical node IDs and completed phases from the pinned ci.yml. Run each with bash --noprofile --norc -eo pipefail -c and the matching environment. Stop on failure. Do not execute the publication step. Verify the run-level results file exists only for successful checks.",
+      "control_detail": "For failed-shard and aggregate-only controls, shard 4 has exit_code 1 in attempt 1 and 0 in attempt 2. For the all-new-image control, all labels use the new image in attempt 3. Other rows vary one field or remove the specified label. Failed or skipped upstream results must stop at the job precondition even if old artifacts exist.",
+      "nested_inputs": "The historical stream lacks parameters. For synthetic shell checks only, annotate each nested report in parent order with its separately observed reviewed value. The nested fault rows rerun shard 9 as well as shard 4 and rehash the modified stream before verification."
+    }
+  },
+  "previous_local": {
+    "scope": "The original #2192 selection, module partition, completed phases and outcomes were wrapped in synthetic v2 metadata. Added conditional reason labels from the controlled five-case probe, explicit subtest xfail=false, local attempt numbers and simulated identity fields. No historical run was promoted to acceptance.",
+    "checkout": "9e5125c09248d2d64a8e9159fa487a4e07a686a9",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+    "tree": "97aef898e784979584accc889d682e73e3cdb2e2",
+    "expected_results_sha256": "c895eebe8e107f072e7a7cbd468fa482ee484291beb49c11c75aee2ae7d10c4f",
+    "selected_ids": 5159,
+    "partitions": 13,
+    "exit_codes": {
+      "all_first": 0,
+      "first_shard_failed": 1,
+      "retry_failed_shard": 0,
+      "retry_only_aggregate": 0,
+      "rerun_all_new_image": 0,
+      "retry_current_failure": 1,
+      "retry_current_skipped": 1,
+      "old_failure_retry_missing": 1,
+      "missing_retained_shard": 1,
+      "missing_retained_collection": 1,
+      "latest_corrupt": 1,
+      "latest_failed_but_status_success": 1,
+      "latest_other_run": 1,
+      "latest_different_attempt": 1,
+      "latest_other_checkout": 1,
+      "latest_other_head": 1,
+      "latest_other_base": 1,
+      "latest_other_lock": 1,
+      "latest_different_packages": 1,
+      "latest_different_settings": 1,
+      "latest_other_image": 1,
+      "latest_legacy_schema": 1,
+      "checkout_changed": 1,
+      "base_changed": 1,
+      "missing_partition_output": 2,
+      "partial_partition_output": 1,
+      "future_retry_label": 1
+    }
+  }
+}

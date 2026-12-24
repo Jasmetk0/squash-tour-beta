@@ -143,3 +143,26 @@ manual Save and explicit result review, then reaches the requested target.
 This is the W52 HTTP/SQLite case; it does not certify the other calendar widths
 or the still-outstanding production-seeded exact tie and withdrawal/W/O paths.
 The PR remains Draft and is not approved for merge.
+
+
+## Explicit same-week native group slot geometry
+
+The optional versioned `CalendarTourEdition.group_slot_schedule`
+(`native_group_slot_schedule.v1`) maps each canonical group Match Day and
+each hybrid knockout round to an exact positive global Simulation Slot number.
+The complete mapping must be strictly increasing across both phases. The
+existing round-robin day count and knockout geometry determine its exact size;
+pure groups cannot specify knockout slots. Absence preserves the historical
+implicit `start_slot + 2 + day/round offset` mapping and serialized bytes.
+
+The scheduler uses this mapping even before the Saved draw is installed and
+when an unresolved tie reserves the first playoff frontier. A frozen explicit
+group match must agree with the stored slot, match identity and seed. Explicit
+schedule weeks cannot mix native groups with the legacy sequential v1
+executor; ordinary native shared-slot Editions remain supported.
+
+FAX v0.3 Finals admission must derive such a mapping from the exact reviewed
+reservation's `KnockoutRoundPosition.slot` values, not from its physical day
+numbers or inferred rest durations. This slice does not install a Finals
+reservation, publish a Race or selection, add a Saved Finals Entry authority,
+or certify a full season.

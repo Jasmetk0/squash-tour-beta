@@ -8,6 +8,12 @@ from typing import Any, Literal
 
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, computed_field, model_validator
 
+from beta_engine.domain.rankings.points import (
+    CLASSIC_SECTION_POINTS_GEOMETRY_V1,
+    POINTS_GEOMETRY_OVERRIDE_KEY,
+    classic_section_point_stages,
+)
+
 
 TourLevel = Literal["WORLD_TOUR", "ELITE_TOUR"]
 SeasonCalendarEventStatus = Literal["planned", "active", "completed", "cancelled", "scheduled"]
@@ -252,6 +258,8 @@ class CalendarEvent(BaseModel):
     @computed_field
     @property
     def required_ranking_point_stages(self) -> list[str]:
+        if POINTS_GEOMETRY_OVERRIDE_KEY in self.event_level_overrides:
+            return list(self._versioned_point_stages())
         stages = self._main_draw_point_stages(self.main_draw_size)
         if self.qualification_draw_size > 0:
             rounds = max(1, ceil(log2(self.qualification_draw_size)))
@@ -264,9 +272,29 @@ class CalendarEvent(BaseModel):
                 stages.append("qualification_round")
         return stages
 
+    def _versioned_point_stages(self) -> tuple[str, ...]:
+        if self.event_level_overrides[POINTS_GEOMETRY_OVERRIDE_KEY] != CLASSIC_SECTION_POINTS_GEOMETRY_V1:
+            raise ValueError("Unknown ranking points geometry version")
+        if self.ranking_configuration_legacy:
+            raise ValueError("Versioned ranking points geometry requires explicit Edition awards")
+        return classic_section_point_stages(
+            main_entrants=self.main_draw_size,
+            qualification_entrants=self.qualification_draw_size,
+            qualifier_spots=self.qualifier_spots,
+            main_wild_cards=self.wild_cards,
+            main_byes=self.byes,
+        )
+
     @computed_field
     @property
     def missing_required_point_stages(self) -> list[str]:
+        if POINTS_GEOMETRY_OVERRIDE_KEY in self.event_level_overrides:
+            # Even a model_copy that bypassed construction must not turn a
+            # malformed versioned configuration into a complete table.
+            stages = self._versioned_point_stages()
+            if self.ranking_status == TournamentEditionRankingStatus.UNRANKED:
+                return []
+            return [stage for stage in stages if not self._valid_point(self.ranking_points_table.get(stage))]
         if self.ranking_status == TournamentEditionRankingStatus.UNRANKED:
             return []
         # Legacy records had no Edition fields and resolved their ranking table via
@@ -279,6 +307,8 @@ class CalendarEvent(BaseModel):
     @computed_field
     @property
     def points_table_complete(self) -> bool:
+        if POINTS_GEOMETRY_OVERRIDE_KEY in self.event_level_overrides:
+            return not self.missing_required_point_stages
         return self.ranking_status == TournamentEditionRankingStatus.UNRANKED or not self.missing_required_point_stages
 
     @staticmethod
@@ -303,6 +333,9 @@ class CalendarEvent(BaseModel):
     def normalize_event(self) -> "CalendarEvent":
         if "ranking_configuration_legacy" not in self.model_fields_set and ({"ranking_status", "ranking_points_table"} & self.model_fields_set):
             self.ranking_configuration_legacy = False
+        if POINTS_GEOMETRY_OVERRIDE_KEY in self.event_level_overrides:
+            # Reject unknown/invalid opt-in before storing or projecting it.
+            self._versioned_point_stages()
         if self.start_season_week is None:
             self.start_season_week = self.season_week
         if self.end_season_week is None:

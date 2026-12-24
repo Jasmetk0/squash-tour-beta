@@ -1,3 +1,62 @@
+# Gen II Windows recovery and history — 21 December 2026 (Draft / HOLD)
+
+The [#2352 Windows report](docs/testing/GEN2_WINDOWS_2352.md) compares
+isolated copies against #2351. On a 1,040-player S1 W08 FAX career with
+585 played matches, default opening plus the complete first Admin response
+fell from 69.39 to 38.72 s. HTTP Restore to the same W04 ancestor fell
+from 52.43 to 33.17 s. Two simultaneous history workers raised the
+sampled process-tree peak from 2,232 to 3,204 MiB. With one reader, the
+intermediate W08 build used 2,010 MiB against 2,239 MiB and delivered a
+smaller opening gain. Direct HTTP Restore from W08 into a busier W07
+ancestor fell from 87.43 to 61.50 s with one reader. Tree peak fell
+from 4,229 to 2,651 MiB. Browser time to usable controls on a smaller Managed
+career was essentially unchanged. One generated career reached W14 and
+stopped at the RAM guard. Late S1, S2, long-run and release acceptance
+remain open. The original databases and buuk are unchanged.
+
+# Gen II Admin opening — 21 December 2026 (Draft / HOLD)
+
+The [#2350 Admin projection measurements](docs/testing/GEN2_ADMIN_2350.md)
+are stacked on #2349. In the main one-reader W52 comparison at 160 players
+and four completed Finals, the full first HTTP GET took 12.04 s instead of
+17.81 s. Startup plus that response took 16.02 s instead of 21.71 s.
+The changes share group result inputs within one closed week and reduce
+automatic GC scans while the week's verified models are live. Time to
+enabled browser controls and first command latency varied across trials.
+The first default parallel W52 comparison was slower. In the 1,040-player
+FAX pilot through S1 W05 the first GET took 43.63 s instead of 72.09 s and
+opening plus GET took 66.57 s instead of 89.96 s. The last baseline Restore
+hit the 120 s request limit twice. Long-career acceptance and integration
+into buuk remain open.
+
+# Gen II Saved recovery — 21 December 2026 (Draft / HOLD)
+
+The [#2348 recovery profile and paired measurements](docs/testing/GEN2_RECOVERY_2348.md)
+use the exact #2347 stack. With four completed Finals in controlled W52
+careers, the main ABBA series reduced physical startup by 39% at 72 players
+and 37% at 160. Including the first Admin view, the reductions were 18% and
+5%. Restore to the last cutoff took 23% and 11% less time. The checkpoint
+audit used 68% less peak traced memory in the 72-player fourth window.
+First-view processing of closed events remains expensive. Reference FAX
+endurance, long-career acceptance and integration into buuk remain open.
+
+# Gen II Entry and Draw profiling - 21 December 2026 (isolated candidate)
+
+The [#2345 command profiles and paired results](docs/testing/GEN2_ENTRY_DRAW_2345.md)
+cover three generated history depths and one 1,040-player S1 W02 window on
+#2344. Four Draws took 10.65% less time in aggregate. The single Entry
+decision took 0.29% more. All four ABBA legs matched through Save and reopen.
+Full retained application lists still grow with history. Matched S2 windows,
+25/50-season scalability and integration into buuk remain open.
+
+# Gen II slot profiling — 20 December 2026 (isolated candidate)
+
+Stacked on #2333, outside the merged buuk baseline. [Local replay and recovery
+evidence](docs/testing/GEN2_SLOT_REPLAY_20261220.md) covers eight recorded
+FAX slot commands and a separate native two-Finals parity check. Median replay
+wall time fell 12.4% on the measured Windows window. Live full-season timing,
+native-writer comparison and release acceptance remain open.
+
 # Export and independent recovery evidence — 12 December 2026 (candidate)
 
 Integration base `ce1aea32c0be3caa0078559ba9a02e64388adbd5` includes #2104 and

@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.canonical_records import ascii_hash, ascii_model_hash
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 from beta_engine.domain.tournaments.entry_field import EntryWindow
 from beta_engine.domain.tournaments.run_entry_decision_slot import (
@@ -21,9 +21,7 @@ ApplicationValidationOutcome = Literal["valid", "invalid"]
 
 
 def _fingerprint(value: object) -> str:
-    return hashlib.sha256(
-        json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
+    return ascii_hash(value)
 
 
 class TournamentApplicationValidationAuthority(FrozenInput):
@@ -34,14 +32,14 @@ class TournamentApplicationValidationAuthority(FrozenInput):
     those still-separate rules.
     """
 
-    schema_version: Literal["tournament_application_validation_authority.v1"] = (
+    schema_version: Literal["tournament_application_validation_authority.v1", "tournament_application_validation_authority.v2"] = (
         "tournament_application_validation_authority.v1"
     )
     validation_id: str = Field(min_length=1, max_length=256)
     application_id: str = Field(min_length=1, max_length=256)
     run_id: str = Field(min_length=1)
     branch_id: str = Field(min_length=1)
-    week: RankingWeek
+    week: RankingWeek | PrestartWeek
     decision_slot_ordinal: int = Field(ge=1)
     source_slot_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     event_id: str = Field(min_length=1)
@@ -57,6 +55,8 @@ class TournamentApplicationValidationAuthority(FrozenInput):
 
     @model_validator(mode="after")
     def validate_outcome(self):
+        if self.schema_version.endswith(".v2") != isinstance(self.week, PrestartWeek):
+            raise ValueError("Prestart Entry requires its explicit v2 source")
         if self.outcome == "valid" and not self.nr_tie_break_token:
             raise ValueError("Valid application requires NR tie-break token")
         if self.outcome == "invalid" and not self.reasons:
@@ -77,7 +77,7 @@ class TournamentApplicationValidationAuthority(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return _fingerprint(self.model_dump(mode="json"))
+        return ascii_model_hash(self)
 
     def to_validated_application_decision(
         self,
@@ -131,6 +131,7 @@ class ResolvedApplicationValidationSlot(FrozenInput):
         if len(set(application_ids)) != len(application_ids):
             raise ValueError("Application validation slot has duplicate application IDs")
 
+        slot_fingerprint = self.slot.fingerprint
         for validation in self.validations:
             evidence = decision_by_key[validation.key]
             if (
@@ -144,7 +145,7 @@ class ResolvedApplicationValidationSlot(FrozenInput):
                 self.slot.branch_id,
                 self.slot.week,
                 self.slot.decision_slot_ordinal,
-                self.slot.fingerprint,
+                slot_fingerprint,
             ):
                 raise ValueError("Application validation scope or slot evidence mismatch")
             expected_window = "main" if evidence.target == "MAIN" else "qualification"
@@ -163,7 +164,7 @@ class ResolvedApplicationValidationSlot(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return _fingerprint(self.model_dump(mode="json"))
+        return ascii_model_hash(self)
 
     def to_validated_entry_slot(self) -> ValidatedEntryDecisionSlot:
         valid = tuple(

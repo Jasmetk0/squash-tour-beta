@@ -79,6 +79,7 @@ from beta_engine.application.run_saved_revision_restore_service import (
 from beta_engine.application.run_working_draft_service import (
     RunWorkingDraftService,
 )
+from beta_engine.application.fax_opening_population import FaxOpeningPopulation
 from beta_engine.application.pre_alpha_fax_reference_materialization import (
     PreAlphaFaxReferenceMaterializationService,
     PreAlphaFaxReferenceMaterializeCommand,
@@ -142,7 +143,7 @@ def preview_pre_alpha_fax_reference(
 
 @router.post(
     "/pre-alpha/fax-reference/materialize",
-    response_model=PreAlphaFaxReferenceMaterializationResult,
+    response_model=PreAlphaFaxReferenceMaterializationResult | FaxOpeningPopulation,
     status_code=201,
 )
 def materialize_pre_alpha_fax_reference(

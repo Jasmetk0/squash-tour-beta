@@ -6,6 +6,8 @@ import pytest
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.infrastructure.db.run_prospect_source_state import (
     RUN_PROSPECT_EPOCH_SCHEMA,
+    RUN_PROSPECT_ABSENCE_EPOCH_SCHEMA,
+    _absent_source,
     RUN_PROSPECT_SOURCE_COMPONENT_KEY,
     RUN_PROSPECT_SOURCE_SCHEMA,
     RunProspectSourceEpochs,
@@ -187,3 +189,69 @@ def test_initial_cohort_cannot_be_backfilled_after_first_genuine_week(tmp_path):
             )
     finally:
         engine.dispose()
+
+
+
+def test_late_first_source_preserves_explicit_absence_and_monotonic_epochs():
+    from beta_engine.domain.run_packages import canonical_hash
+
+    clock = RunCalendar.earth_default(start_year=2030, season_count=3)
+    absence = _absent_source("run")
+    assert absence.records == () and absence.fingerprint == canonical_hash([])
+    first = _snapshot(_row(clock, 0, 12, "first"))
+    second = _snapshot(*first.records, _row(clock, 1, 4, "second"))
+
+    def payload(raw):
+        return {
+            "run": {"run_calendar": clock.to_metadata()},
+            "content": {RUN_PROSPECT_SOURCE_COMPONENT_KEY: raw},
+        }
+
+    def chain(epochs):
+        raw = _epoch_component(epochs, "run")
+        return raw, load_saved_run_prospect_source(payload(raw), run_id="run")
+
+    raw, current = chain(((0, absence), (8, first)))
+    assert raw["schema_version"] == RUN_PROSPECT_ABSENCE_EPOCH_SCHEMA
+    assert raw["epochs"][0] == {"effective_from_ordinal": 0, "source": None}
+    assert current.for_week(0) == current.for_week(7) == absence
+    assert current.for_week(8) == first
+    assert current.records == first.records
+    later_raw, later = chain((*current.epochs, (52, second)))
+    assert later_raw["schema_version"] == RUN_PROSPECT_ABSENCE_EPOCH_SCHEMA
+    assert later.for_week(7) == absence
+    assert later.for_week(8) == later.for_week(51) == first
+    assert later.for_week(52) == second
+    validate_run_prospect_source_extension(None, None)
+    validate_run_prospect_source_extension(None, current)
+    validate_run_prospect_source_extension(current, later)
+
+    _, moved = chain(((0, absence), (9, first)))
+    for before, after in ((None, first), (current, None), (current, first),
+                          (current, moved), (later, current)):
+        with pytest.raises(ValueError, match="exact historical source epoch prefix"):
+            validate_run_prospect_source_extension(before, after)
+
+    def rehash(body):
+        return {**body, "fingerprint": canonical_hash({
+            k: v for k, v in body.items() if k != "fingerprint"
+        })}
+
+    wrong_marker = deepcopy(raw)
+    wrong_marker["epochs"][0]["source"] = _snapshot_component(first)
+    with pytest.raises(ValueError, match="explicit null"):
+        load_saved_run_prospect_source(payload(rehash(wrong_marker)), run_id="run")
+    disguised_v2 = {**raw, "schema_version": RUN_PROSPECT_EPOCH_SCHEMA}
+    with pytest.raises(ValueError, match="immutable snapshot"):
+        load_saved_run_prospect_source(payload(rehash(disguised_v2)), run_id="run")
+    removal = deepcopy(later_raw)
+    removal["epochs"][2]["source"] = None
+    with pytest.raises(ValueError, match="immutable snapshot"):
+        load_saved_run_prospect_source(payload(rehash(removal)), run_id="run")
+    bad_activation = deepcopy(raw)
+    bad_activation["epochs"][0]["effective_from_ordinal"] = 1
+    with pytest.raises(ValueError, match="begin at zero"):
+        load_saved_run_prospect_source(payload(rehash(bad_activation)), run_id="run")
+    backdated_birth = _snapshot(_row(clock, 0, 3, "backdated"))
+    with pytest.raises(ValueError, match="completed weeks"):
+        chain(((0, absence), (8, backdated_birth)))

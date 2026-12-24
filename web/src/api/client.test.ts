@@ -187,6 +187,17 @@ describe('Viewer canonical people client', () => {
     )
   })
 
+  it('requires the distinct revision-bound comparison route and never falls back to the older Players endpoint', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response('Not Found', { status: 404 })
+    )
+    await expect(getViewerPlayers('run/a #1', 'saved/head #2')).rejects.toMatchObject({ status: 404 })
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      'http://127.0.0.1:8000/viewer/runs/run%2Fa%20%231/public-comparison-players?expected_saved_revision_id=saved%2Fhead+%232',
+      expect.anything()
+    )
+  })
+
   it('reads canonical Countries from the encoded Product Run route', async () => {
     const body = {
       schema_version: 'viewer_countries.v1',

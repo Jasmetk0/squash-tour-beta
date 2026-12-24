@@ -383,6 +383,7 @@ def _advance(runtime, command, sources):
         seed=command.seed,
         policy=effective_policy(runtime.tour, runtime.week).development,
         played_counts=played_counts(cp, sources.opening),
+        weekly_rng=getattr(sources.world, "weekly_rng", None),
     )
     events = {t.tournament_id: t for t in cp.tournaments}
     results = tuple(

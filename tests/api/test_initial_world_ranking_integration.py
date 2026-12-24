@@ -138,7 +138,7 @@ def _initial_world_row_count(path):
         ).fetchone()[0]
 
 
-def _create_saved_world(server, tmp_path, *, suffix, with_ranking):
+def _create_saved_world(server, tmp_path, *, suffix, with_ranking, population_size=4):
     pool = tmp_path / f"pool-{suffix}.json"
     server.app.state.initial_player_pool_config_path = pool
     assert (
@@ -148,7 +148,7 @@ def _create_saved_world(server, tmp_path, *, suffix, with_ranking):
             {
                 "season": "2000/2001",
                 "seed": 810,
-                "target_pool_size": 4,
+                "target_pool_size": population_size,
                 "dry_run": False,
             },
         )[0]

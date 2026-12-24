@@ -17,15 +17,24 @@ jobs:
       pull-requests: read
     runs-on: ubuntu-latest
     outputs:
-      backend: ${{ steps.filter.outputs.backend }}
-      frontend: ${{ steps.filter.outputs.frontend }}
-      docs_only: ${{ steps.filter.outputs.docs_only }}
-      fifa_calibration: ${{ steps.filter.outputs.fifa_calibration }}
-      earth_data: ${{ steps.filter.outputs.earth_data }}
-      earth_realism: ${{ steps.filter.outputs.earth_realism }}
-      backend_core: ${{ steps.filter.outputs.backend_core }}
-      python_environment: ${{ steps.filter.outputs.python_environment }}
-      world_package_security: ${{ steps.filter.outputs.world_package_security }}
+      backend: ${{ steps.scope.outputs.backend }}
+      frontend: ${{ steps.scope.outputs.frontend }}
+      docs_only: ${{ steps.scope.outputs.docs_only }}
+      fifa_calibration: ${{ steps.scope.outputs.fifa_calibration }}
+      earth_data: ${{ steps.scope.outputs.earth_data }}
+      earth_realism: ${{ steps.scope.outputs.earth_realism }}
+      backend_core: ${{ steps.scope.outputs.backend_core }}
+      python_environment: ${{ steps.scope.outputs.python_environment }}
+      world_package_security: ${{ steps.scope.outputs.world_package_security }}
+      browser_boundary: ${{ steps.scope.outputs.browser_boundary }}
+      browser_replay: ${{ steps.scope.outputs.browser_replay }}
+      browser_entry: ${{ steps.scope.outputs.browser_entry }}
+      browser_career: ${{ steps.scope.outputs.browser_career }}
+      browser_archive: ${{ steps.scope.outputs.browser_archive }}
+      browser_follow: ${{ steps.scope.outputs.browser_follow }}
+      browser_managed_viewer: ${{ steps.scope.outputs.browser_managed_viewer }}
+      paths_complete: ${{ steps.scope.outputs.paths_complete }}
+      paths_classified: ${{ steps.scope.outputs.paths_classified }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -38,24 +47,145 @@ jobs:
         with:
           predicate-quantifier: 'some-with-excludes'
           filters: |
-            backend:
-              - 'tools/run_pr_critical_shard.py'
-              - 'tools/pytest_telemetry.py'
-              - 'tools/verify_critical_matrix.py'
-              - 'tools/fast_ci_observed_module_seconds.json'
-              - '.github/workflows/test-suite-preflight.yml'
+            all_paths:
+              - '**'
+            # These paths plus backend must account for the entire PR.
+            # CI policy tests tie the seven exceptions to dedicated gates.
+            browser_boundary:
+              - '.github/actions/verify-browser-merge/action.yml'
+              - '.github/workflows/prealpha-full-simulation-boundary-targets-browser.yml'
+              - 'scripts/full_simulation_boundary_targets_browser.py'
+            browser_replay:
+              - '.github/actions/verify-browser-merge/action.yml'
+              - '.github/workflows/prealpha-saved-player-replay-browser.yml'
+              - 'scripts/saved_player_replay_browser_checks.py'
+              - 'scripts/saved_tour_calendar_browser_checks.py'
+            browser_entry:
+              - '.github/actions/verify-browser-merge/action.yml'
+              - '.github/workflows/edition-entry-timing.yml'
+              - 'scripts/edition_entry_timing_browser.py'
+            browser_career:
+              - '.github/actions/verify-browser-merge/action.yml'
+              - '.github/workflows/claude-native-readers-acceptance.yml'
+              - 'scripts/player_career_browser_acceptance.py'
+            browser_archive:
+              - '.github/actions/verify-browser-merge/action.yml'
+              - '.github/workflows/claude-native-readers-acceptance.yml'
+              - 'scripts/season_archive_browser_acceptance.py'
+            browser_follow:
+              - '.github/actions/verify-browser-merge/action.yml'
+              - '.github/workflows/claude-native-readers-acceptance.yml'
+              - 'scripts/follow_alerts_browser_acceptance.py'
+            # Native Viewer is an additional exact owner, not a backend exemption.
+            browser_managed_viewer:
+              - 'src/beta_engine/api/gen2_managed_admin.py'
+              - 'src/beta_engine/api/gen2_managed_viewer*.py'
+              - 'src/beta_engine/api/gen2_managed_entry_history.py'
+              - 'src/beta_engine/api/gen2_saved_entries.py'
+              - 'src/beta_engine/application/viewer_people_read_model.py'
+              - 'tests/api/test_gen2_managed_viewer_entries.py'
+              - 'tests/api/test_gen2_managed_saved_entries.py'
+              - 'tests/support/gen2_managed.py'
+              - 'web/src/pages/gen2/ManagedViewerEntries*'
+              - 'web/src/pages/gen2/managedViewerRoute.ts'
+              - 'web/scripts/gen2-managed-viewer-entries-browser.mjs'
+              - 'web/scripts/gen2-managed-ranking-continuation-browser.mjs'
+              - 'web/scripts/phase6-chrome.mjs'
+              - 'web/package.json'
+              - 'web/package-lock.json'
               - '.github/requirements/fast-ci-linux.lock.txt'
-              - 'tools/check_fast_ci_python_lock.py'
-              - '.github/workflows/ci.yml'
-              - 'config/world_packages/**'
-              - 'config/player_generation/**'
-              - 'config/earth_research/**'
+              - '.github/workflows/gen2-managed-viewer-browser.yml'
+              - '.github/actions/verify-browser-merge/action.yml'
+            outside_critical:
+              # Docs also contains executable diagnostics and data. A non-Markdown
+              # file with no explicit owner must take the broad fallback.
+              - 'docs/*.md'
+              - 'docs/**/*.md'
+              - '*.md'
+              - 'research/**'
+              - 'web/**'
+              - '!web/acceptance/prealpha_shell_browser_smoke.py'
+              - '!web/package-lock.json'
+              - '!web/scripts/ci_frontend_changed.py'
+              - 'scripts/full_simulation_boundary_targets_browser.py'
+              - 'scripts/saved_player_replay_browser_checks.py'
+              - 'scripts/saved_tour_calendar_browser_checks.py'
+              - 'scripts/edition_entry_timing_browser.py'
+              - 'scripts/player_career_browser_acceptance.py'
+              - 'scripts/season_archive_browser_acceptance.py'
+              - 'scripts/follow_alerts_browser_acceptance.py'
+            backend: &critical_paths
+              # Critical tests read workflows, dependency locks, browser
+              # scripts, Earth data and tools as well as importing src.
+              - '.github/requirements/**'
+              - '.github/workflows/**'
+              # The shared proof code is reviewed executable CI input.
+              - '.github/actions/verify-browser-merge/action.yml'
+              # Exact historical Gen II FAX reference evidence (not a docs-only exemption).
+              - 'docs/diagnostics/gen2_phase6/reference.json'
+              # Exact reviewed Gen II benchmark evidence requires the backend matrix.
+              - 'docs/testing/results/gen2_overnight_endurance_20261221_summary.json'
+              - 'docs/testing/results/gen2_entry_draw_2345.json'
+              - 'docs/testing/results/gen2_recovery_2348.json'
+              - 'docs/testing/results/gen2_admin_2350.json'
+              - 'docs/testing/results/gen2_windows_2352.json'
+              # Exact historical #2257 evidence inputs. Never a docs-only exemption.
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/SHA256SUMS'
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/deletion-cli.json'
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/paths.json'
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/frontend-fd-b4218661.json'
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/frontend-fd-b4218661.jsonl'
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/mapping.json'
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/paths.json'
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/replay.json'
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/static.json'
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/receipt/verification.json'
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/replay.json'
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/revision.json'
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/static.json'
+              - 'docs/diagnostics/test_suite22_overnight/frontend-proof/verification.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/ambiguous-pilot.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/ambiguous.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/archive-recheck-pilot.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/archive-recheck.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/archives.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/collections.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/faults.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/independent-matrix-5cf56.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/index-cost.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/iter-after-pilot.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/iter-before-pilot.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/iter.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/local-final.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/local.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/matrix-qa-0ebd63db.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/matrix-scheduler-qa-0ebd63db.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/matrix-static-c1822271.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/nested.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/retries.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/schema-v2.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/scope.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/selector-paths.json'
+              - 'docs/diagnostics/test_suite22_overnight/matrix/witness-cost.json'
+              - '.gitignore'
+              - 'tools/**'
+              - 'config/**'
+              - 'src/**'
+              - 'tests/**'
+              - 'web/acceptance/prealpha_shell_browser_smoke.py'
+              - 'web/package-lock.json'
+              # The frontend Git selector is exercised by critical workflow tests.
+              - 'web/scripts/ci_frontend_changed.py'
+              - 'conftest.py'
+              - 'pyproject.toml'
+              - 'requirements*.txt'
+              - 'pytest.ini'
+              - '.pytest.ini'
+              - 'pytest.toml'
+              - '.pytest.toml'
+              - 'setup.cfg'
+              - 'tox.ini'
               - 'scripts/**'
-              # These acceptance-only scripts own their real Chromium/SQLite gate,
-              # not backend's pr_critical selector (which selects no tests for them).
-              - '!scripts/admin_first_tournament_smoke.py'
-              - '!scripts/admin_large_cohort_browser.py'
-              - '!scripts/admin_world_country_checks.py'
               - '!scripts/full_simulation_boundary_targets_browser.py'
               - '!scripts/saved_player_replay_browser_checks.py'
               - '!scripts/saved_tour_calendar_browser_checks.py'
@@ -63,10 +193,6 @@ jobs:
               - '!scripts/player_career_browser_acceptance.py'
               - '!scripts/season_archive_browser_acceptance.py'
               - '!scripts/follow_alerts_browser_acceptance.py'
-              - 'src/**'
-              - 'tests/**'
-              - 'pyproject.toml'
-              - 'requirements*.txt'
             fifa_calibration:
               - 'config/earth_research/**'
               - 'scripts/*fifa*'
@@ -94,39 +220,96 @@ jobs:
               - 'tools/check_fast_ci_python_lock.py'
               - '.github/workflows/ci.yml'
               - 'pyproject.toml'
-            backend_core:
-              - 'tools/run_pr_critical_shard.py'
-              - 'tools/pytest_telemetry.py'
-              - 'tools/verify_critical_matrix.py'
-              - 'tools/fast_ci_observed_module_seconds.json'
-              - '.github/workflows/test-suite-preflight.yml'
-              - 'config/world_packages/**'
-              - 'config/player_generation/**'
-              - 'scripts/**'
-              - '!scripts/admin_first_tournament_smoke.py'
-              - '!scripts/admin_large_cohort_browser.py'
-              - '!scripts/admin_world_country_checks.py'
-              - '!scripts/full_simulation_boundary_targets_browser.py'
-              - '!scripts/saved_player_replay_browser_checks.py'
-              - '!scripts/saved_tour_calendar_browser_checks.py'
-              - '!scripts/edition_entry_timing_browser.py'
-              - '!scripts/player_career_browser_acceptance.py'
-              - '!scripts/season_archive_browser_acceptance.py'
-              - '!scripts/follow_alerts_browser_acceptance.py'
-              - 'src/**'
-              - 'tests/**'
-              - '!tests/application/test_earth_seed_progress.py'
-              - 'requirements*.txt'
+            backend_core: *critical_paths
             frontend:
               - '.github/workflows/ci.yml'
+              # Read directly by two frontend test modules.
+              - 'docs/viewer_phase_1_manual_qa.md'
               # Canonical World Package changes affect API contracts consumed by the UI.
               - 'config/world_packages/**'
               - 'web/**'
               - 'web/package.json'
               - 'web/package-lock.json'
             docs_only:
-              - 'docs/**'
-              - '**/*.md'
+              - 'docs/*.md'
+              - 'docs/**/*.md'
+              - '*.md'
+
+      # The filter reads the live PR. An old re-run must never publish an
+      # unrelated docs-only scope after the PR has been updated.
+      - &require_current_pr
+        name: Require this PR head and the live base before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ && -n "$GITHUB_BASE_REF" &&
+             "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '[.state,.base.ref,.base.sha,.head.sha] | @tsv')
+          base=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_BASE_REF" --jq '.object.sha')
+          expected=$(printf 'open\t%s\t%s\t%s' "$GITHUB_BASE_REF" "$BASE_SHA" "$HEAD_SHA")
+          if [[ "$pr" != "$expected" || "$base" != "$BASE_SHA" ]]; then
+            echo "PR head or base changed. Require a fresh run on the current pair."
+            exit 1
+          fi
+
+      - name: Validate Fast CI change detection
+        id: scope
+        env:
+          FILTER_OUTPUTS: ${{ toJSON(steps.filter.outputs) }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+
+          filters = json.loads(os.environ["FILTER_OUTPUTS"])
+          keys = ("backend", "backend_core", "python_environment", "world_package_security",
+                  "earth_realism", "earth_data", "fifa_calibration", "frontend", "docs_only")
+          browser = ("browser_boundary", "browser_replay", "browser_entry", "browser_career",
+                     "browser_archive", "browser_follow", "browser_managed_viewer")
+          selected = {key: filters.get(key) for key in (*keys, *browser)}
+          if any(value not in ("true", "false") for value in selected.values()):
+              raise SystemExit("Missing or invalid Fast CI path filter result")
+          for key, value in selected.items():
+              reported = filters.get(key + "_count")
+              if (not isinstance(reported, str) or not reported.isdecimal()
+                      or (int(reported) > 0) != (value == "true")):
+                  raise SystemExit(f"Inconsistent Fast CI filter count for {key}")
+          if selected["backend"] != selected["backend_core"] or filters["backend_count"] != filters["backend_core_count"]:
+              raise SystemExit("Inconsistent Fast CI backend selection")
+          if selected["backend_core"] != "true" and any(selected[key] == "true" for key in
+                  ("python_environment", "world_package_security", "earth_realism", "earth_data", "fifa_calibration")):
+              raise SystemExit("Backend-dependent changes require the critical matrix")
+
+          count = os.environ["CHANGED_FILES"]
+          # GitHub's PR file API caps its response at 3,000 files. An
+          # incomplete list, a rename expanded into two paths, or any
+          # unexplained omission from the matrix requires broader coverage.
+          complete = (count.isdecimal() and 1 <= int(count) <= 3000
+                      and filters.get("all_paths") == "true" and filters.get("all_paths_count") == count)
+          outside = filters.get("outside_critical_count")
+          explained = (isinstance(outside, str) and outside.isdecimal()
+                       and filters.get("outside_critical") == ("true" if int(outside) else "false")
+                       and str(int(outside) + int(filters["backend_count"])) == count)
+          if not complete or not explained:
+              selected.update({key: "false" if key == "docs_only" else "true" for key in keys})
+              print("Unbounded or unclassified PR file set. Running all Fast CI areas.")
+          else:
+              # A docs match is not a docs-only witness. In particular a docs
+              # file plus a delegated browser script must not certify a no-op.
+              selected["docs_only"] = "true" if filters["docs_only_count"] == count else "false"
+              if selected["backend_core"] != "true":
+                  print(f"All {count} paths matched the reviewed outside_critical filter.")
+          selected["paths_complete"] = "true" if complete else "false"
+          selected["paths_classified"] = "true" if complete and explained else "false"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              for key, value in selected.items():
+                  print(f"{key}={value}", file=output)
+          print("Fast CI selection", os.environ["GITHUB_SHA"], selected)
+          PY
 
   python312-world-package-security:
     name: World Package security / Python 3.12
@@ -169,6 +352,7 @@ jobs:
     if: needs.changes.outputs.backend == 'true'
     outputs:
       partitions: ${{ steps.critical-plan.outputs.partitions }}
+      runners: ${{ steps.critical-plan.outputs.runners }}
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: ${{ github.workspace }}/src
@@ -192,8 +376,7 @@ jobs:
       - name: Compile backend source
         run: |
           python -m compileall -q src
-          # This acceptance-only script is excluded from pr_critical, but its
-          # syntax must still pass cheap Draft feedback before real Chromium.
+          # Keep the cheap syntax checks before real Chromium acceptance.
           python -m py_compile scripts/admin_first_tournament_smoke.py
           python -m py_compile scripts/saved_tour_calendar_browser_checks.py
           python -m py_compile scripts/edition_entry_timing_browser.py
@@ -205,8 +388,10 @@ jobs:
           GITHUB_EVENT_NAME=browser_authority_structure_acceptance \
             python -m pytest tests/application/test_admin_group_browser_ui_contract.py \
             --maxfail=1 --durations=5
+      # Retain this explicit fail-fast check. Earth data also drives
+      # critical ATP/FIFA modules beyond the seed-progress test.
       - name: Run focused Earth-data validation
-        if: needs.changes.outputs.earth_data == 'true' && needs.changes.outputs.backend_core != 'true'
+        if: needs.changes.outputs.earth_data == 'true'
         run: |
           GITHUB_EVENT_NAME=earth_validation \
             python -m pytest tests/application/test_earth_seed_progress.py \
@@ -216,17 +401,27 @@ jobs:
         run: |
           GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest \
             tests/tools/test_run_pr_critical_shard.py \
+            tests/tools/test_run_pr_critical_lanes.py \
             tests/tools/test_pytest_telemetry.py \
             tests/tools/test_verify_critical_matrix.py \
+            tests/tools/test_fast_ci_checkout.py \
+            tests/tools/test_fast_ci_evidence.py \
+            tests/tools/test_fast_ci_kernel_cohort.py \
+            tests/tools/test_fast_ci_scope.py \
             tests/application/test_ci_acceptance_phase_policy.py --maxfail=1
       - name: Plan runner partitions from the existing critical selection
         id: critical-plan
         if: needs.changes.outputs.backend_core == 'true'
         env:
           TEST_TELEMETRY_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          TEST_TELEMETRY_PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           python tools/run_pr_critical_shard.py --audit \
             --github-output "$GITHUB_OUTPUT" --telemetry-dir "$RUNNER_TEMP/pytest-collection"
+          test -s "$GITHUB_OUTPUT"
+          python tools/verify_critical_matrix.py "$RUNNER_TEMP/pytest-collection" --audit-only \
+            --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --checkout "$GITHUB_SHA" \
+            --head "$TEST_TELEMETRY_PR_HEAD" --base "$TEST_TELEMETRY_PR_BASE"
       - name: Upload critical selection and collection timing
         if: always() && (steps.critical-plan.outcome == 'success' || steps.critical-plan.outcome == 'failure' || steps.critical-plan.outcome == 'cancelled')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -325,17 +520,19 @@ jobs:
     uses: ./.github/workflows/test-suite-preflight.yml
 
   backend-critical-shards:
-    name: Backend critical shard ${{ matrix.partition }}
+    # One pytest process keeps one of the runner's four CPUs busy. Each runner
+    # therefore executes several complete partitions side by side.
+    name: Backend critical shards ${{ join(matrix.partitions, ', ') }}
     needs: [changes, backend-preflight, focused-backend-contracts]
     if: needs.changes.outputs.backend_core == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        partition: ${{ fromJSON(needs.backend-preflight.outputs.partitions || '[0]') }}
+        partitions: ${{ fromJSON(needs.backend-preflight.outputs.runners || '[[0]]') }}
     env:
       PYTHONPATH: ${{ github.workspace }}/src
-      CRITICAL_PARTITION: ${{ matrix.partition }}
+      RUNNER_PARTITIONS: ${{ toJSON(matrix.partitions) }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -350,20 +547,45 @@ jobs:
           "$ci_python" -m pip install --only-binary=:all: --require-hashes \
             -r .github/requirements/fast-ci-linux.lock.txt
           "$ci_python" -m pip check
+          "$ci_python" tools/check_fast_ci_python_lock.py
           echo "$RUNNER_TEMP/fast-ci-venv/bin" >> "$GITHUB_PATH"
-      - name: Run this partition of the PR-critical selection
+      - name: Download the same-run critical collection for early host qualification
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: pytest-collection-attempt-*
+          path: ${{ runner.temp }}/critical-reference
+          merge-multiple: false
+      - name: Run these partitions of the PR-critical selection
         id: critical-tests
         env:
           TEST_TELEMETRY_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          TEST_TELEMETRY_PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          python tools/run_pr_critical_shard.py --partition "$CRITICAL_PARTITION" \
-            --telemetry-dir "$RUNNER_TEMP/pytest-shard"
-      - name: Upload critical test telemetry
+          python tools/run_pr_critical_lanes.py --partitions "$RUNNER_PARTITIONS" \
+            --telemetry-root "$RUNNER_TEMP/critical-telemetry" \
+            --collection-reference "$RUNNER_TEMP/critical-reference"
+      - name: Upload the telemetry of the first partition
         if: always() && (steps.critical-tests.outcome == 'success' || steps.critical-tests.outcome == 'failure' || steps.critical-tests.outcome == 'cancelled')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: pytest-shard-${{ matrix.partition }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/pytest-shard/
+          name: pytest-shard-${{ matrix.partitions[0] }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/critical-telemetry/pytest-shard-${{ matrix.partitions[0] }}/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload the telemetry of the second partition
+        if: always() && matrix.partitions[1] != null && (steps.critical-tests.outcome == 'success' || steps.critical-tests.outcome == 'failure' || steps.critical-tests.outcome == 'cancelled')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pytest-shard-${{ matrix.partitions[1] }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/critical-telemetry/pytest-shard-${{ matrix.partitions[1] }}/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload the telemetry of the third partition
+        if: always() && matrix.partitions[2] != null && (steps.critical-tests.outcome == 'success' || steps.critical-tests.outcome == 'failure' || steps.critical-tests.outcome == 'cancelled')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pytest-shard-${{ matrix.partitions[2] }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/critical-telemetry/pytest-shard-${{ matrix.partitions[2] }}/
           if-no-files-found: error
           retention-days: 30
       - name: Reject test writes to tracked files
@@ -372,8 +594,15 @@ jobs:
 
   backend-tests:
     name: Backend PR critical
+    outputs:
+      matrix_receipt: ${{ steps.verify-matrix.outputs.matrix_receipt }}
+      artifact_id: ${{ steps.publish-matrix.outputs.artifact-id }}
+      artifact_digest: ${{ steps.publish-matrix.outputs.artifact-digest }}
     needs: [changes, backend-preflight, focused-backend-contracts, backend-critical-shards]
-    if: always() && needs.changes.outputs.backend == 'true'
+    if: always() && (needs.changes.result != 'success' || needs.changes.outputs.backend != 'false')
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     env:
       PREFLIGHT_RESULT: ${{ needs.backend-preflight.result }}
@@ -387,12 +616,20 @@ jobs:
           if [[ "$CRITICAL_NEEDED" == true ]]; then
             test "$FOCUSED_RESULT" = success
             test "$CRITICAL_RESULT" = success
+          else
+            test "$CRITICAL_NEEDED" = false
           fi
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         if: env.CRITICAL_NEEDED == 'true'
         with:
           persist-credentials: false
-          sparse-checkout: tools/verify_critical_matrix.py
+          sparse-checkout: |
+            tools/verify_critical_matrix.py
+            tools/critical_split_policy.py
+            tools/fast_ci_kernel_cohort.py
+            tests/api/test_calendar_native_tournament_result_closure_flow.py
+            tools/fast_ci_critical_witness.json
+            .github/requirements/fast-ci-linux.lock.txt
           sparse-checkout-cone-mode: false
       - name: Collect telemetry for this workflow run
         if: env.CRITICAL_NEEDED == 'true'
@@ -401,14 +638,20 @@ jobs:
           pattern: pytest-*-attempt-*
           path: ${{ runner.temp }}/matrix
       - name: Verify the exact critical node IDs and completed phases
+        id: verify-matrix
         if: env.CRITICAL_NEEDED == 'true'
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PARTITIONS: ${{ needs.backend-preflight.outputs.partitions }}
         run: |
           python3 tools/verify_critical_matrix.py "$RUNNER_TEMP/matrix" \
-            --run "$GITHUB_RUN_ID" --head "$HEAD_SHA" --partitions "$PARTITIONS"
+            --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --checkout "$GITHUB_SHA" \
+            --head "$HEAD_SHA" --base "$BASE_SHA" --partitions "$PARTITIONS" \
+            --github-output "$GITHUB_OUTPUT"
+      - *require_current_pr
       - name: Publish per-case outcomes
+        id: publish-matrix
         if: env.CRITICAL_NEEDED == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -419,6 +662,12 @@ jobs:
 
   frontend-checks:
     name: Frontend build + critical tests
+    outputs:
+      tests_receipt: ${{ steps.frontend-tests.outputs.receipt }}
+      build_receipt: ${{ steps.frontend-build.outputs.receipt }}
+    permissions:
+      contents: read
+      pull-requests: read
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
@@ -428,6 +677,9 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         id: checkout
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
@@ -435,60 +687,63 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Install web dependencies
         run: npm ci --ignore-scripts
-      - name: Run stable critical frontend baseline
-        run: |
-          npm run test -- \
-            src/test/faxReferenceFixture.test.ts \
-            src/components/Layout.test.tsx \
-            src/pages/admin/AdminHomePage.test.tsx \
-            src/viewer/ViewerProductRunRouteContext.test.tsx \
-            src/pages/AdminRankingCandidatesPage.test.tsx \
-            src/pages/RankingPreparationPanel.test.tsx \
-            src/pages/RankingSavePanel.test.tsx \
-            src/api/rankingPreparation.test.ts \
-            src/pages/AdminRunBranchesPage.test.tsx \
-            src/admin/AdminBranchContext.test.tsx \
-            src/admin/AdminTimeContext.test.tsx \
-            src/App.runtimeSmoke.test.tsx \
-            src/pages/RunSimulationPage.historical.test.tsx \
-            src/pages/MatchTestLabPage.test.tsx
       - name: Run frontend tests changed by this PR
+        id: frontend-tests
         shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
         run: |
-          BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          git -C .. fetch --no-tags --depth=1 origin "$BASE_SHA"
-          mapfile -t changed_files < <(
-            git -C .. diff --name-only "$BASE_SHA" HEAD -- web/src |
-              grep -E '^web/src/.*\.(ts|tsx)$' || true
-          )
-
-          declare -a tests=()
-          for repo_path in "${changed_files[@]}"; do
-            rel="${repo_path#web/}"
-            if [[ "$rel" =~ \.test\.(ts|tsx)$ ]]; then
-              tests+=("$rel")
-              continue
-            fi
-
-            if [[ "$rel" == *.tsx ]]; then
-              candidate="${rel%.tsx}.test.tsx"
-              [[ -f "$candidate" ]] && tests+=("$candidate")
-            elif [[ "$rel" == *.ts ]]; then
-              candidate="${rel%.ts}.test.ts"
-              [[ -f "$candidate" ]] && tests+=("$candidate")
+          # Use the committed selector after npm installation, before frontend execution.
+          script=scripts/ci_frontend_changed.py
+          proof=$(mktemp -d "$RUNNER_TEMP/frontend-diff.XXXXXXXX")
+          set -o noclobber
+          for output in selector.py expected completed; do
+            if [[ -e "$proof/$output" || -L "$proof/$output" ]]; then
+              echo "Expected a new proof directory. Running full Vitest and failing this step."
+              npm run test -- --no-passWithNoTests
+              exit 1
             fi
           done
-
-          if (( ${#tests[@]} == 0 )); then
-            echo "No changed or colocated frontend tests found."
-            exit 0
+          if [[ ! "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] ||
+             ! git --no-replace-objects -C .. cat-file blob "$GITHUB_SHA:web/$script" > "$proof/selector.py" ||
+             ! cmp -s "$proof/selector.py" "$script"; then
+            echo "Cannot verify the frontend selector. Running full Vitest and failing this step."
+            npm run test -- --no-passWithNoTests
+            exit 1
           fi
-
-          mapfile -t unique_tests < <(printf '%s\n' "${tests[@]}" | sort -u)
-          printf 'Running changed/colocated frontend tests:\n%s\n' "${unique_tests[*]}"
-          npm run test -- "${unique_tests[@]}"
+          # The shell owns both paths. The selector can write its receipt only to fd 3.
+          printf '%s' "$GITHUB_SHA" > "$proof/expected"
+          python3 -I "$proof/selector.py" 3> "$proof/completed"
+          if ! cmp -s "$proof/expected" "$proof/completed"; then
+            echo "Missing selector completion. Running full Vitest and failing this step."
+            npm run test -- --no-passWithNoTests
+            exit 1
+          fi
+          printf 'receipt=%s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       - name: Run web build
-        run: npm run build
+        id: frontend-build
+        run: |
+          npm run build
+          printf 'receipt=%s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Reject stale frontend evidence
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          actual=$(git --no-replace-objects -C .. rev-parse --verify HEAD)
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '[.state,.base.ref,.base.sha,.head.sha] | @tsv')
+          base=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_BASE_REF" --jq '.object.sha')
+          expected=$(printf 'open\t%s\t%s\t%s' "$GITHUB_BASE_REF" "$BASE_SHA" "$HEAD_SHA")
+          if [[ "$actual" != "$GITHUB_SHA" || "$pr" != "$expected" || "$base" != "$BASE_SHA" ]]; then
+            echo "PR checkout, head or base changed. A fresh run is required."
+            exit 1
+          fi
 
       - name: Reject test writes to tracked files
         if: always() && steps.checkout.outcome == 'success'
@@ -504,3 +759,366 @@ jobs:
       - name: Docs-only change detected
         run: |
           echo "Docs-only change: skipping backend/frontend CI jobs in Fast CI."
+
+  fast-ci-final:
+    # Stable future required-check name. Never make this job conditional on
+    # a successful result or on scope: GitHub may accept a skipped check.
+    name: Fast CI Final
+    if: always()
+    needs:
+      - changes
+      - python312-world-package-security
+      - backend-preflight
+      - focused-backend-contracts
+      - backend-critical-shards
+      - backend-tests
+      - frontend-checks
+      - docs-only-check
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Require each applicable Fast CI result
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_REPOSITORY_ID: ${{ github.event.pull_request.head.repo.id }}
+          PR_HEAD_REF: ${{ github.head_ref }}
+        shell: bash
+        run: |
+          python3 -I - <<'PY'
+          import json, os, re, subprocess, time
+
+          def string(value, pattern):
+              return isinstance(value, str) and re.fullmatch(pattern, value) is not None
+
+          def artifact_matches(metadata, *, artifact_id, digest, name, run_id, head):
+              actual = metadata["workflow_run"]
+              return (
+                  type(metadata["id"]) is int and str(metadata["id"]) == artifact_id
+                  and metadata["expired"] is False
+                  and type(metadata["size_in_bytes"]) is int and metadata["size_in_bytes"] > 0
+                  and metadata["name"] == name and metadata["digest"] == f"sha256:{digest}"
+                  and type(actual["id"]) is int and str(actual["id"]) == run_id and actual["head_sha"] == head
+              )
+
+          native_readers = "claude-native-readers-acceptance.yml"
+          native_step = "Exercise the actual Admin page in CS and EN"
+          browser_workflow_ids = {
+              "prealpha-full-simulation-boundary-targets-browser.yml": 385328447,
+              "prealpha-saved-player-replay-browser.yml": 381113573,
+              "edition-entry-timing.yml": 402609139, native_readers: 417659577,
+              "gen2-managed-viewer-browser.yml": 459068717,
+          }
+          browser_owners = {
+              "browser_boundary": (
+                  "prealpha-full-simulation-boundary-targets-browser.yml",
+                  "Canonical BEFORE final / AFTER closure / closed page / CS-EN / frozen evidence",
+                  "Native exact targets, closed page and immutable evidence in Chromium",
+                  "full-simulation-boundary-targets-{owner_id}",
+              ),
+              "browser_replay": (
+                  "prealpha-saved-player-replay-browser.yml", "Real saved tournament replay after restart",
+                  "Real browser tournament Save, replay and backend restart", "saved-player-replay-browser-{owner_id}",
+              ),
+              "browser_entry": (
+                  "edition-entry-timing.yml", "Entry timing / real Chromium CS EN Save restart",
+                  "Actual server Preview, lost Confirm reply, exact retry, explicit Save and physical reopen",
+                  "edition-entry-timing-browser",
+              ),
+              "browser_managed_viewer": (
+                  "gen2-managed-viewer-browser.yml",
+                  "Native L5 / Saved lineage and real Chromium",
+                  "Saved lineage, restart, Restore, exact public player and language in real Chromium",
+                  "gen2-managed-viewer-evidence-{owner_id}",
+              ),
+              **{name: (native_readers, f"Native readers / real Chromium / {script}", native_step,
+                         "native-reader-" + script + "-{owner_id}")
+                 for name, script in (("browser_career", "player_career"),
+                                      ("browser_archive", "season_archive"), ("browser_follow", "follow_alerts"))},
+          }
+
+          needs = json.loads(os.environ["JOB_RESULTS"])
+          keys = ("backend", "backend_core", "python_environment", "world_package_security",
+                  "earth_realism", "earth_data", "fifa_calibration", "frontend", "docs_only",
+                  "paths_complete", "paths_classified", *browser_owners)
+          expected_jobs = {
+              "changes", "python312-world-package-security", "backend-preflight",
+              "focused-backend-contracts", "backend-critical-shards", "backend-tests",
+              "frontend-checks", "docs-only-check",
+          }
+          if not isinstance(needs, dict) or set(needs) != expected_jobs:
+              raise SystemExit("Missing or unexpected Fast CI dependency")
+          if any(not isinstance(job, dict) for job in needs.values()):
+              raise SystemExit("Invalid Fast CI dependency result")
+          if needs["changes"].get("result") != "success":
+              raise SystemExit("Fast CI scope did not succeed")
+          outputs = needs["changes"].get("outputs")
+          if (not isinstance(outputs, dict) or set(outputs) != set(keys)
+                  or any(value not in ("true", "false") for value in outputs.values())):
+              raise SystemExit("Missing or invalid Fast CI scope")
+          selected = {key: value == "true" for key, value in outputs.items()}
+          if (selected["backend"] != selected["backend_core"]
+                  or (not selected["backend_core"] and any(selected[key] for key in
+                      ("python_environment", "world_package_security", "earth_realism", "earth_data", "fifa_calibration")))):
+              raise SystemExit("Inconsistent Fast CI backend scope")
+
+          docs_quick_check = selected["docs_only"] and not (selected["backend"] or selected["frontend"])
+          expected = {
+              "python312-world-package-security": selected["world_package_security"],
+              "backend-preflight": selected["backend"],
+              "focused-backend-contracts": selected["backend_core"],
+              "backend-critical-shards": selected["backend_core"],
+              "backend-tests": selected["backend"],
+              "frontend-checks": selected["frontend"],
+              "docs-only-check": docs_quick_check,
+          }
+          required_browsers = [owner for flag, owner in browser_owners.items() if selected[flag]]
+          if not any(expected.values()) and not required_browsers:
+              raise SystemExit("Fast CI has no applicable gate or verified docs-only scope")
+          if not selected["paths_complete"]:
+              raise SystemExit("Incomplete changed-file list cannot certify browser scope")
+          if not selected["paths_classified"]:
+              raise SystemExit("Unclassified changed paths cannot certify Fast CI scope")
+          failures = []
+          for name, required in expected.items():
+              result = needs[name].get("result")
+              wanted = "success" if required else "skipped"
+              print(f"{name}: {result!r} (expected {wanted})")
+              if result != wanted:
+                  failures.append(name)
+          if failures:
+              raise SystemExit("Unexpected Fast CI result: " + ", ".join(failures))
+
+          run, attempt = (os.environ[key] for key in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"))
+          checkout, head, base = (os.environ[key] for key in ("GITHUB_SHA", "HEAD_SHA", "BASE_SHA"))
+          action_id = r"[1-9][0-9]*"
+          if not all(string(value, action_id) for value in (run, attempt)) or not all(
+              string(value, r"[a-f0-9]{40}") for value in (checkout, head, base)
+          ):
+              raise SystemExit("Invalid current Fast CI run identity")
+
+          backend = needs["backend-tests"].get("outputs")
+          frontend = needs["frontend-checks"].get("outputs")
+          if selected["backend"]:
+              if not isinstance(backend, dict):
+                  raise SystemExit("Missing Fast CI backend outputs")
+              receipt = backend.get("matrix_receipt")
+              fields = receipt.split(":") if isinstance(receipt, str) else []
+              if (len(fields) != 6 or fields[0] != run or not string(fields[1], action_id)
+                      or int(fields[1]) > int(attempt) or fields[2:5] != [checkout, head, base]
+                      or not string(fields[5], r"[a-f0-9]{64}")):
+                  raise SystemExit("Missing or stale backend matrix verification receipt")
+              artifact_id, digest = backend.get("artifact_id"), backend.get("artifact_digest")
+              if not string(artifact_id, action_id) or not string(digest, r"[a-f0-9]{64}"):
+                  raise SystemExit("Missing verified backend outcomes artifact")
+              # Only metadata: the backend verifier already inspected every source
+              # artifact. The published results must still exist in this exact run.
+              try:
+                  metadata = json.loads(subprocess.check_output([
+                      "gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{artifact_id}",
+                  ], text=True, timeout=20))
+                  matches = artifact_matches(
+                      metadata, artifact_id=artifact_id, digest=digest,
+                      name=f"critical-results-attempt-{fields[1]}", run_id=run, head=head,
+                  )
+              except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+                  raise SystemExit("Could not verify published backend outcomes artifact") from None
+              if not matches:
+                  raise SystemExit("Published backend outcomes artifact is missing or from a different result")
+          elif backend is not None and (not isinstance(backend, dict) or any(backend.values())):
+              raise SystemExit("Unexpected backend evidence for unselected job")
+
+          if selected["frontend"]:
+              if not isinstance(frontend, dict) or any(frontend.get(key) != f"{run}:{checkout}"
+                     for key in ("tests_receipt", "build_receipt")):
+                  raise SystemExit("Missing or stale frontend test/build receipt")
+          elif frontend is not None and (not isinstance(frontend, dict) or any(frontend.values())):
+              raise SystemExit("Unexpected frontend evidence for unselected job")
+          if required_browsers:
+              pr = os.environ["PR_NUMBER"]
+              head_repository = os.environ.get("PR_HEAD_REPOSITORY_ID")
+              base_repository = os.environ.get("GITHUB_REPOSITORY_ID")
+              head_ref = os.environ.get("PR_HEAD_REF")
+              if (not all(string(value, action_id) for value in (pr, head_repository, base_repository))
+                      or not head_ref):
+                  raise SystemExit("Invalid current PR identity for browser proof")
+              pr = int(pr)
+              head_repository = int(head_repository)
+              fork = head_repository != int(base_repository)
+
+              class BrowserEvidenceError(ValueError):
+                  pass
+
+              class BrowserEvidencePending(BrowserEvidenceError):
+                  pass
+
+              # Leave space for the final live-PR check within the 3m job.
+              deadline = time.monotonic() + 80
+
+              def github(path):
+                  remaining = deadline - time.monotonic()
+                  if remaining <= 0:
+                      raise BrowserEvidenceError("Browser evidence lookup exceeded its readback budget")
+                  payload = subprocess.check_output([
+                      "gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/{path}",
+                  ], text=True, timeout=min(remaining, 15))
+                  value = json.loads(payload)
+                  if not isinstance(value, dict):
+                      raise BrowserEvidenceError("Invalid Actions result shape")
+                  return value
+
+              def rows(data, key):
+                  entries = data[key]
+                  if (not isinstance(entries, list) or type(data["total_count"]) is not int
+                          or len(entries) != data["total_count"]
+                          or not all(isinstance(item, dict) for item in entries)):
+                      raise BrowserEvidenceError("Incomplete Actions result list")
+                  return entries
+
+              def positive(value):
+                  return type(value) is int and value > 0
+
+              def latest_run(workflow):
+                  result = github(f"actions/workflows/{workflow}/runs?event=pull_request&head_sha={head}&per_page=30")
+                  associated, unidentified, seen = [], [], set()
+                  for owner_run in rows(result, "workflow_runs"):
+                      related = owner_run["pull_requests"]
+                      if (owner_run["path"] != f".github/workflows/{workflow}"
+                              or owner_run.get("workflow_id") != browser_workflow_ids[workflow]
+                              or owner_run["event"] != "pull_request" or owner_run["head_sha"] != head
+                              or not isinstance(related, list)
+                              or not all(isinstance(link, dict) and positive(link.get("number")) for link in related)
+                              or not all(positive(owner_run.get(key)) for key in ("id", "run_attempt", "run_number"))
+                              or owner_run["run_number"] in seen):
+                          raise BrowserEvidenceError("Invalid or ambiguous owning workflow identity")
+                      number = owner_run["run_number"]
+                      seen.add(number)
+                      if related and not any(link["number"] == pr for link in related):
+                          continue
+                      source = owner_run.get("head_repository")
+                      source_id = source.get("id") if isinstance(source, dict) else None
+                      branch = owner_run.get("head_branch")
+                      known_source = positive(source_id) and isinstance(branch, str) and bool(branch)
+                      exact_source = known_source and source_id == head_repository and branch == head_ref
+                      if exact_source and (related or fork):
+                          # GitHub can omit PR links for forks. This only finds
+                          # a candidate; every selected job must still carry a
+                          # successful exact PR/base/merge-bound receipt.
+                          associated.append(owner_run)
+                      elif related or not known_source or exact_source:
+                          unidentified.append(number)
+                  if not associated:
+                      if unidentified:
+                          raise BrowserEvidenceError("No unique owning browser run for this PR")
+                      raise BrowserEvidencePending("Owning browser run is not visible yet")
+                  latest = max(associated, key=lambda entry: entry["run_number"])
+                  if any(number > latest["run_number"] for number in unidentified):
+                      raise BrowserEvidenceError("A newer owning browser run has unknown PR association")
+                  return latest
+
+              def completed_run(workflow):
+                  owner = latest_run(workflow)
+                  if owner["status"] in ("queued", "requested", "waiting", "pending", "in_progress"):
+                      raise BrowserEvidencePending("Owning browser run is pending")
+                  if owner["status"] != "completed" or owner["conclusion"] != "success":
+                      raise BrowserEvidenceError("Owning browser run is unsuccessful")
+                  return owner
+
+              def browser_receipt(steps, command, marker):
+                  if not isinstance(steps, list) or not all(isinstance(step, dict) for step in steps):
+                      return None
+                  acceptance = [step for step in steps if step.get("name") == command]
+                  proof = [step for step in steps if isinstance(step.get("name"), str)
+                           and step["name"].startswith("Fast CI browser proof ")]
+                  if not (
+                      len(acceptance) == 1 and len(proof) == 1 and proof[0]["name"].startswith(marker)
+                      and all(step.get("status") == "completed" and step.get("conclusion") == "success"
+                              and positive(step.get("number")) for step in (*acceptance, *proof))
+                      and acceptance[0]["number"] < proof[0]["number"]
+                  ):
+                      return None
+                  fields = proof[0]["name"].removeprefix(marker).split(":")
+                  if len(fields) != 2 or not string(fields[0], action_id) or not string(fields[1], r"[a-f0-9]{64}"):
+                      return None
+                  return fields
+
+              by_workflow = {}
+              for workflow, job_name, command, archive_template in required_browsers:
+                  by_workflow.setdefault(workflow, []).append((job_name, command, archive_template))
+              verified_owners = {}
+              grace_used = False
+              for workflow, expected_jobs in by_workflow.items():
+                  try:
+                      try:
+                          owner_run = completed_run(workflow)
+                      except BrowserEvidencePending:
+                          if grace_used or deadline - time.monotonic() <= 2:
+                              raise
+                          # One shared, short reread for scheduling/API lag.
+                          # Do not poll, wait for a long job, rerun or substitute
+                          # a previous successful owner.
+                          grace_used = True
+                          time.sleep(2)
+                          owner_run = completed_run(workflow)
+                      owner_id, owner_attempt = owner_run["id"], owner_run["run_attempt"]
+                      attempts = github(f"actions/runs/{owner_id}/jobs?filter=all&per_page=100")
+                      jobs = rows(attempts, "jobs")
+                      for job_name, command, archive_template in expected_jobs:
+                          matching = [job for job in jobs if job.get("name") == job_name]
+                          if not matching or not all(
+                              positive(job.get("id")) and job.get("run_id") == owner_id
+                              and job.get("head_sha") == head
+                              and positive(job.get("run_attempt")) and job["run_attempt"] <= owner_attempt
+                              for job in matching
+                          ) or len({job["run_attempt"] for job in matching}) != len(matching):
+                              raise BrowserEvidenceError("Missing or ambiguous selected browser job")
+                          job = max(matching, key=lambda entry: entry["run_attempt"])
+                          job_attempt = job["run_attempt"]
+                          marker = f"Fast CI browser proof v2 {pr}:{checkout}:{base}:{job_attempt}:"
+                          receipt = browser_receipt(job["steps"], command, marker)
+                          if job["status"] != "completed" or job["conclusion"] != "success" or receipt is None:
+                              raise BrowserEvidenceError("Browser command and exact checkout proof did not both succeed")
+                          artifact_id, digest = receipt
+                          archive = archive_template.format(owner_id=owner_id)
+                          if job_attempt > 1:
+                              archive += f"-attempt-{job_attempt}"
+                          metadata = github(f"actions/artifacts/{artifact_id}")
+                          if not artifact_matches(metadata, artifact_id=artifact_id, digest=digest, name=archive,
+                                                  run_id=str(owner_id), head=head):
+                              raise BrowserEvidenceError("Published browser artifact expired or does not match the proof")
+                      verified_owners[workflow] = owner_run
+                  except BrowserEvidenceError as error:
+                      raise SystemExit(f"Require current successful owning browser evidence: {workflow}: {error}") from None
+                  except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+                      raise SystemExit(f"Require current successful owning browser evidence: {workflow}: "
+                                       "Actions metadata was unavailable or malformed") from None
+              # Fence all verified owners after the last job/artifact read,
+              # not each owner before starting the next. No success is
+              # published while an observed newer run/attempt is unresolved.
+              for workflow, owner_run in verified_owners.items():
+                  try:
+                      confirmed = latest_run(workflow)
+                      if any(confirmed[key] != owner_run[key] for key in (
+                          "id", "workflow_id", "run_number", "run_attempt", "status", "conclusion",
+                      )):
+                          raise BrowserEvidenceError("Owning browser run changed during proof readback")
+                  except BrowserEvidenceError as error:
+                      raise SystemExit(f"Require current successful owning browser evidence: {workflow}: {error}") from None
+                  except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+                      raise SystemExit(f"Require current successful owning browser evidence: {workflow}: "
+                                       "Actions metadata was unavailable or malformed") from None
+              for workflow, owner_run in verified_owners.items():
+                  print(f"Verified delegated browser workflow {workflow}, run {owner_run['id']}, "
+                        f"attempt {owner_run['run_attempt']}.")
+          PY
+      - *require_current_pr
+      - name: Reject cancellation even after dependencies finish
+        if: cancelled()
+        run: exit 1

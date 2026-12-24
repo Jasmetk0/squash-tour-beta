@@ -54,3 +54,53 @@ def knockout_loss_point_stage(*, draw_type: str, round_number: int, final_round:
         6: "round_of_128",
     }
     return mapping.get(distance, "main_draw_participant")
+
+
+# Persisted opt-in on a Calendar Edition; never inferred from field size.
+POINTS_GEOMETRY_OVERRIDE_KEY = "ranking_points_geometry"
+CLASSIC_SECTION_POINTS_GEOMETRY_V1 = "classic_equal_qualification_sections.v1"
+
+
+def classic_section_point_stages(
+    *, main_entrants: int, qualification_entrants: int, qualifier_spots: int,
+    main_wild_cards: int, main_byes: int,
+) -> tuple[str, ...]:
+    """Required ranking awards for one classic Main and equal Q feeder sections.
+
+    Only explicitly versioned Edition inputs may select this rule. Count
+    physical bracket rounds, including padded Main/Q BYEs, not the aggregate QD.
+    The existing loss-stage mapping is authoritative; this function creates no
+    award values, feeder identities, seeded draw, or sporting outcome.
+    """
+    if any(type(n) is not int for n in (
+        main_entrants, qualification_entrants, qualifier_spots,
+        main_wild_cards, main_byes,
+    )):
+        raise ValueError("Classic section point geometry requires integer capacities")
+    if not 2 <= main_entrants <= 128:
+        raise ValueError("Classic section point geometry requires 2..128 Main entrants")
+    capacity = 1 << (main_entrants - 1).bit_length()
+    if main_byes != capacity - main_entrants:
+        raise ValueError("Classic section point geometry requires exact Main BYEs")
+    if (
+        qualifier_spots < 1 or main_wild_cards < 0
+        or qualifier_spots + main_wild_cards > main_entrants
+    ):
+        raise ValueError("Classic section point geometry requires valid Main Q/WC places")
+    if qualification_entrants < 2 or qualification_entrants % qualifier_spots:
+        raise ValueError("Classic section point geometry requires equal Q sections")
+    entrants_per_section = qualification_entrants // qualifier_spots
+    if not 2 <= entrants_per_section <= 128:
+        raise ValueError("Classic section point geometry requires 2..128 entrants per Q section")
+    main_rounds = (capacity - 1).bit_length()
+    qualification_rounds = (entrants_per_section - 1).bit_length()
+    return tuple(dict.fromkeys((
+        "champion",
+        *(knockout_loss_point_stage(
+            draw_type="main", round_number=n, final_round=main_rounds,
+        ) for n in range(main_rounds, 0, -1)),
+        "qualification_winner",
+        *(knockout_loss_point_stage(
+            draw_type="qualification", round_number=n, final_round=qualification_rounds,
+        ) for n in range(qualification_rounds, 0, -1)),
+    )))

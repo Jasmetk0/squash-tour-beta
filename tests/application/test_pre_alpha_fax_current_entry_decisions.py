@@ -64,7 +64,7 @@ def test_current_entry_bootstrap_uses_authoritative_position_slot_and_stops_at_v
 ) -> None:
     import beta_engine.application.pre_alpha_fax_current_entry_decisions as module
 
-    monkeypatch.setattr(module, "get_run_package_state", lambda *args, **kwargs: object())
+    monkeypatch.setattr(module, "get_run_package_state", lambda *args, **kwargs: SimpleNamespace(package_versions=()))
     monkeypatch.setattr(
         module.CalendarPackageRunAdapter,
         "project_calendar",

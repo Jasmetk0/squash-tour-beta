@@ -1,6 +1,8 @@
 """Exact historical bytes, grammar fallback, lifetime and isolation for the optional experiment."""
 import json
+import math
 import random
+import struct
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
@@ -44,6 +46,21 @@ def test_native_exact_shapes_and_numbers(native):
             rows.append({k: [rng.random() * 10**rng.randint(-80, 80), special[rng.choice(list(special))]]
                          for k in keys})
         assert native(rows) == reference(rows)
+
+
+def test_native_floats_are_python_repr(native):
+    rng = random.Random(20261222)
+    edges = [0.0, 1e-4, 1e15, 1e16, 2.0**53, 5e-324, 1.7976931348623157e308, 9.5367431640625e-07]
+    values = [sign * near for edge in edges for sign in (1.0, -1.0)
+              for near in (edge, math.nextafter(edge, math.inf), math.nextafter(edge, -math.inf))
+              if math.isfinite(near)]
+    values += [sign * 2.0**power for power in range(-1074, 1024) for sign in (1.0, -1.0)]
+    values += [struct.unpack("<d", struct.pack("<Q", rng.getrandbits(64)))[0] for _ in range(50_000)]
+    values += [math.ldexp(rng.random(), rng.randint(-15, 51)) for _ in range(100_000)]
+    values += [round(rng.uniform(-1000, 1000), rng.randint(0, 12)) for _ in range(50_000)]
+    values += [float(rng.randint(-10**16, 10**16)) for _ in range(20_000)]
+    values = [value for value in values if math.isfinite(value)]
+    assert native(values) == reference(values)
 
 
 def test_native_declines_unsupported_values(native):

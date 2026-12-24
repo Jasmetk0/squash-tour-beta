@@ -13,6 +13,7 @@ from beta_engine.domain.matches.content_hash import (
     create_with_input_hash,
     create_with_validated_hash,
     hash_check_deferred,
+    model_sha256,
 )
 from beta_engine.domain.matches.gameplans import RallyGameplanContext
 from beta_engine.domain.matches.rally_rules import (
@@ -377,6 +378,9 @@ class RallyStaminaOutcomeContext(BaseModel):
         return self
 
 
+_HASH_FIELDS = ("event_hash", "event_hash_algorithm")
+
+
 class RallyEvent(BaseModel):
     schema_version: Literal[
         "rally_event.v1",
@@ -429,6 +433,11 @@ class RallyEvent(BaseModel):
 
     @classmethod
     def _event_hash(cls, event: RallyEvent, *, fresh_json: bool = True) -> str:
+        if fresh_json and event.schema_version == "rally_event.v6":
+            # Only older versions remove members from the dumped event.
+            known = model_sha256(event, _HASH_FIELDS)
+            if known is not None:
+                return known
         return cls._content_hash(
             cls._hash_payload(
                 event.model_dump(
@@ -708,14 +717,7 @@ class RallyEvent(BaseModel):
             raise ValueError("legacy rally event cannot contain gameplan context")
         if hash_check_deferred(self):
             return self  # The engine factory hashes this validated value.
-        if self.event_hash != self._content_hash(
-            self._hash_payload(
-                self.model_dump(
-                    mode="json", exclude={"event_hash", "event_hash_algorithm"}
-                ),
-                _fresh_json_dump=True,
-            )
-        ):
+        if self.event_hash != self._event_hash(self):
             raise ValueError("rally event hash mismatch")
         return self
 
@@ -838,6 +840,59 @@ class MatchRallyLog(BaseModel):
             ):
                 raise ValueError("restart participants do not match post-rally state")
 
+    @staticmethod
+    def _rally_log_counts(events: list[RallyEvent]) -> tuple[int, int, float, int]:
+        scoring = 0
+        replays = 0
+        elapsed = 0.0
+        shots = 0
+        for event in events:
+            if event.winner_player_id is not None:
+                scoring += 1
+            else:
+                replays += 1
+            elapsed += event.elapsed_seconds
+            shots += event.estimated_shot_count
+        return scoring, replays, round(elapsed, 3), shots
+
+    @classmethod
+    def _build_log_values(
+        cls,
+        match_id: str,
+        input_snapshot_hash: str,
+        events: list[RallyEvent],
+        schema_version: str | None,
+    ) -> dict[str, object]:
+        selected_version = schema_version or cls._infer_schema_version(events)
+        unsupported = cls.model_fields["unsupported_timeline_components"].default
+        current = selected_version == "match_rally_log.v6"
+        if current:
+            excluded = {"non_scoring_replay_rallies", "interference_and_official_calls"}
+            unsupported = tuple(item for item in unsupported if item not in excluded)
+        scoring, replays, elapsed, shots = cls._rally_log_counts(events)
+        return {
+            "schema_version": selected_version,
+            "match_id": match_id,
+            "input_snapshot_hash": input_snapshot_hash,
+            "events": tuple(events),
+            "total_rallies": len(events),
+            "scoring_rallies": scoring if current else None,
+            "replay_rallies": replays if current else None,
+            "unsupported_timeline_components": unsupported,
+            "rally_elapsed_seconds": elapsed,
+            "estimated_shot_count": shots,
+            "match_log_hash_algorithm": "sha256",
+            "match_log_hash": events[-1].event_hash if events else input_snapshot_hash,
+        }
+
+    @staticmethod
+    def _infer_schema_version(events: list[RallyEvent]) -> str:
+        event_versions = {event.schema_version for event in events}
+        for rank in (6, 5, 4, 3, 2):
+            if f"rally_event.v{rank}" in event_versions:
+                return f"match_rally_log.v{rank}"
+        return "match_rally_log.v1"
+
     @classmethod
     def create(
         cls,
@@ -855,52 +910,24 @@ class MatchRallyLog(BaseModel):
         ]
         | None = None,
     ) -> MatchRallyLog:
-        event_versions = {event.schema_version for event in events}
-        inferred_schema_version = (
-            "match_rally_log.v6"
-            if "rally_event.v6" in event_versions
-            else "match_rally_log.v5"
-            if "rally_event.v5" in event_versions
-            else "match_rally_log.v4"
-            if "rally_event.v4" in event_versions
-            else "match_rally_log.v3"
-            if "rally_event.v3" in event_versions
-            else "match_rally_log.v2"
-            if "rally_event.v2" in event_versions
-            else "match_rally_log.v1"
+        values = cls._build_log_values(
+            match_id, input_snapshot_hash, events, schema_version
         )
-        selected_version = schema_version or inferred_schema_version
-        unsupported = cls.model_fields["unsupported_timeline_components"].default
-        current = selected_version == "match_rally_log.v6"
-        if current:
-            unsupported = tuple(
-                item
-                for item in unsupported
-                if item
-                not in {
-                    "non_scoring_replay_rallies",
-                    "interference_and_official_calls",
-                }
-            )
-        return cls(
-            schema_version=selected_version,
-            match_id=match_id,
-            input_snapshot_hash=input_snapshot_hash,
-            events=tuple(events),
-            total_rallies=len(events),
-            scoring_rallies=sum(event.winner_player_id is not None for event in events)
-            if current
-            else None,
-            replay_rallies=sum(event.winner_player_id is None for event in events)
-            if current
-            else None,
-            unsupported_timeline_components=unsupported,
-            rally_elapsed_seconds=round(
-                sum(event.elapsed_seconds for event in events), 3
-            ),
-            estimated_shot_count=sum(event.estimated_shot_count for event in events),
-            match_log_hash=events[-1].event_hash if events else input_snapshot_hash,
+        return cls(**values)
+
+    @classmethod
+    def _construct_from_engine(
+        cls,
+        match_id: str,
+        input_snapshot_hash: str,
+        events: list[RallyEvent],
+        schema_version: str,
+    ) -> MatchRallyLog:
+        # Engine-created events are already validated and hashed once.
+        values = cls._build_log_values(
+            match_id, input_snapshot_hash, events, schema_version
         )
+        return cls.model_construct(**values).validate_chain()
 
     @model_validator(mode="after")
     def validate_chain(self) -> MatchRallyLog:

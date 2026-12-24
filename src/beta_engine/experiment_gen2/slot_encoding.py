@@ -12,7 +12,7 @@ from typing import NamedTuple
 
 from pydantic_core import to_json
 
-from beta_engine.domain.canonical_records import canonical_bytes, join_object
+from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.matches.models import MatchResult
 from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
 from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
@@ -36,13 +36,27 @@ def _plain_field(cls, name, annotation):
     )
 
 
-def _compose(value, name, encoded):
+def _object_parts(value, name, chunks):
+    """Emit canonical members without copying the nested match or result bytes."""
     fields = value.model_dump(mode="json", exclude={name})
     if name in fields or not set(fields) <= set(type(value).model_fields):
         return None
-    members = {key: canonical_bytes(field) for key, field in fields.items()}
-    members[name] = encoded
-    return join_object(members)
+    # The canonical writer already sorts object keys. Serialize the two
+    # contiguous key ranges with one call each instead of crossing the
+    # Python/native boundary for every field name and value. Keep the
+    # independently authenticated nested chunks untouched. A read-only view
+    # removes the outer braces without copying a potentially large roster.
+    before = {key: item for key, item in fields.items() if key < name}
+    after = {key: item for key, item in fields.items() if key > name}
+    parts = [b"{"]
+    if before:
+        parts.extend((memoryview(canonical_bytes(before))[1:-1], b","))
+    parts.extend((canonical_bytes(name), b":"))
+    parts.extend(chunks)
+    if after:
+        parts.extend((b",", memoryview(canonical_bytes(after))[1:-1]))
+    parts.append(b"}")
+    return parts
 
 
 def _current(value):
@@ -65,7 +79,8 @@ def _authenticates(match, encoded):
 class SlotEncoding:
     """One Execute only. A miss always uses the ordinary model serializer."""
 
-    def __init__(self, owner, stats):
+    def __init__(self, owner, stats, *, source=None):
+        self.source = source
         self.owner = owner
         self.stats = stats
         self.remaining = _MAX_BYTES
@@ -78,6 +93,7 @@ class SlotEncoding:
         self.checkpoint_event = None
         self.checkpoint_digest = None
         self.owner = None
+        self.source = None
         self.remaining = 0
 
     def _owns(self, item):
@@ -90,9 +106,14 @@ class SlotEncoding:
         # with the independently produced ledger bytes before journalling.
         if self.checkpoint_event is not None or type(event) is not GlobalSlot:
             return
-        if any(id(m) in self.entries for m in event.accepted):
-            self.checkpoint_event = event
-            self.checkpoint_digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        # A partial slot, single match, walkover or byte-budget miss may not have
+        # any cached results. Bind the actual successor independently of reuse.
+        if self.source is None or event is self.source or not self._owns(event):
+            return
+        if (event.week, event.number) != (self.source.week, self.source.number):
+            return
+        self.checkpoint_event = event
+        self.checkpoint_digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
 
     def capture(self, match, observed):
         # The detached dump is the same snapshot used to hash the effects.
@@ -126,7 +147,7 @@ class SlotEncoding:
             return None
         if not _authenticates(match, entry.encoded):
             return None
-        return _compose(match, "result", entry.encoded)
+        return _object_parts(match, "result", (entry.encoded,))
 
     def _supports(self, event):
         if type(event) is not GlobalSlot or not self._owns(event):
@@ -148,15 +169,20 @@ class SlotEncoding:
             return None
 
     def _slot(self, event):
-        parts = []
-        for match in event.accepted:
-            encoded = self._match(match)
-            if encoded is None:
+        array = [b"["]
+        for index, match in enumerate(event.accepted):
+            parts = self._match(match)
+            if parts is None:
                 return None
-            parts.append(encoded)
-        raw = _compose(event, "accepted", b"[" + b",".join(parts) + b"]")
-        if raw is None:
+            if index:
+                array.append(b",")
+            array.extend(parts)
+        array.append(b"]")
+        chunks = _object_parts(event, "accepted", array)
+        if chunks is None:
             return None
+        # Materialize the complete JSON once per independent checkpoint / ledger pass.
+        text = b"".join(chunks).decode("utf-8")
         self.stats["composed_slots"] = self.stats.get("composed_slots", 0) + 1
-        self.stats["reused_results"] = self.stats.get("reused_results", 0) + len(parts)
-        return raw.decode("utf-8")
+        self.stats["reused_results"] = self.stats.get("reused_results", 0) + len(event.accepted)
+        return text

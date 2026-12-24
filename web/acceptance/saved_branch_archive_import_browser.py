@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+from contextlib import suppress
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -180,8 +181,30 @@ def main() -> None:
                 lambda req: requests.append(req.url)
                 if req.method in {"POST", "PUT", "PATCH", "DELETE"} else None,
             )
+            startup_errors = []
+            page.on("requestfailed", lambda req: startup_errors.append({
+                "url": req.url, "failure": req.failure,
+            }))
+            page.on("response", lambda response: startup_errors.append({
+                "url": response.url, "status": response.status,
+            }) if response.status >= 400 else None)
             page.goto(web + "/admin/archive/import")
-            expect(page.get_by_role("heading", name="Saved Branch import review")).to_be_visible()
+            # This is cold development-server module loading, not measured
+            # archive import/restore latency. Keep the actual review contract
+            # and transport timeouts unchanged; record actionable mount proof.
+            try:
+                expect(page.get_by_role("heading", name="Saved Branch import review")).to_be_visible(timeout=20000)
+            except AssertionError:
+                diagnostic = {
+                    "url": page.url, "page_errors": errors,
+                    "network_errors": startup_errors, "external": external,
+                }
+                with suppress(Exception):
+                    diagnostic["body"] = page.locator("body").inner_text(timeout=2000)[:4000]
+                (root / "startup-diagnostic.json").write_text(json.dumps(diagnostic, indent=2))
+                with suppress(Exception):
+                    page.screenshot(path=str(root / "startup-failure.png"), timeout=3000)
+                raise
             assert not requests, requests
             expect(page.get_by_role("button", name="Validate archive and conflicts")).to_be_disabled()
             assert page.get_by_role("button", name="Restore Run", exact=True).count() == 0

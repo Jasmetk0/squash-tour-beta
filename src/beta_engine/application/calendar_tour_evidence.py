@@ -5,6 +5,7 @@ from beta_engine.domain.rankings.calendar_terminal_result import (
     result_activation_ordinal,
 )
 from beta_engine.domain.tournaments.calendar_tour import edition_results
+from beta_engine.domain.tournaments.native_cross_week import is_cross_week
 
 
 def _match_slot(authority, event, index, slots):
@@ -21,12 +22,21 @@ def _match_slot(authority, event, index, slots):
     return authority.edition.start_slot + 3 + index
 
 
+def _group_tie_decisions(edition_id, slots):
+    """The explicit Admin orders of complete group ties, kept readable after the Edition closes."""
+    return [record.decision.model_dump(mode="json")
+            for slot in slots for record in getattr(slot, "group_tie_decisions", ())
+            if record.edition_id == edition_id]
+
+
 def project_edition(authority, event, slots):
     """Check the played fingerprint and the original draw before exposing either projection."""
     results = edition_results(authority, event)
     awards = (event.ranking_awards if event.schema_version == "native_canonical_tournament_result.v2"
               else event.prepared_awards)
+    decisions = _group_tie_decisions(authority.edition.edition_id, slots)
     return {
+        **({"group_tie_decisions": decisions} if decisions else {}),
         "results": [
             {**result.model_dump(mode="json"), "stage": award.reached_stage}
             for result, award in zip(results, awards, strict=True)
@@ -35,6 +45,7 @@ def project_edition(authority, event, slots):
             {
                 "match_id": match.match_id,
                 "slot": _match_slot(authority, event, index, slots),
+                **({"week": match.week.model_dump(mode="json")} if is_cross_week(authority) else {}),
                 "player_a_id": match.result.player_a_id,
                 "player_b_id": match.result.player_b_id,
                 "winner_player_id": match.result.winner_player_id,
@@ -43,6 +54,40 @@ def project_edition(authority, event, slots):
             for index, match in enumerate(event.matches)
         ],
     }, results
+
+
+def _unconfirmed(authority):
+    """The confirmation is the only part of an authority that its projection does not depend on."""
+    return authority.model_copy(update={"result_confirmed": False})
+
+
+class LiveEvidence:
+    """``project_edition`` of the played Editions that are still in the live Tour.
+
+    An overview follows every step, and until its week closes a finished
+    Edition is the same in each of them: the projection hashes all its matches
+    again, 170 MB of JSON for a large draw. One owner keeps the last result per
+    Edition. It is used only for an equal authority and event, whose frozen
+    matches are normally the very same objects, and for the same slots, to
+    which later ones may have been added.
+    """
+
+    def __init__(self):
+        self._known = {}
+        self._seen = {}
+
+    def project(self, authority, event, slots):
+        eid, slots = authority.edition.edition_id, tuple(slots)
+        known = self._known.get(eid)
+        if not (known is not None and len(known[2]) <= len(slots) and all(a is b for a, b in zip(known[2], slots))
+                and _unconfirmed(known[0]) == _unconfirmed(authority) and known[1] == event):
+            known = authority, event, slots, project_edition(authority, event, slots)
+        self._seen[eid] = known
+        return known[3]
+
+    def finish(self):
+        """End one overview. Editions it did not show are released."""
+        self._known, self._seen = self._seen, {}
 
 
 def counted_sources(state):

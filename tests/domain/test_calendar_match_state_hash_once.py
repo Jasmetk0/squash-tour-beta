@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from beta_engine.core import DeterministicRng
+from beta_engine.domain import canonical_records
 from beta_engine.domain.matches import MatchContext, MatchEngine
 from beta_engine.domain.players import calendar_match_state as state_module
 from beta_engine.domain.players.calendar_match_state import (
@@ -70,9 +71,13 @@ def test_effects_of_a_multi_match_slot_equal_the_previous_per_effect_hashing(mon
                                        result=MatchEngine(DeterministicRng(seed)).simulate(context)))
     states = tuple(sorted(states, key=lambda s: s.player_id))
     expected = _reference(states, matches, policy)
+    # Count on the ordinary path. An opted-in compiled writer hashes results without it.
+    monkeypatch.setattr(canonical_records, "_process_writer", None)
     calls = []
     original = state_module.canonical_hash
     monkeypatch.setattr(state_module, "canonical_hash", lambda v: calls.append(1) or original(v))
+    dumped = state_module.dumped_hash
+    monkeypatch.setattr(state_module, "dumped_hash", lambda v: calls.append(1) or dumped(v))
     actual = advance_played_slot(states, matches, policy)
     assert actual == expected
     assert [e.model_dump_json() for e in actual[1]] == [e.model_dump_json() for e in expected[1]]

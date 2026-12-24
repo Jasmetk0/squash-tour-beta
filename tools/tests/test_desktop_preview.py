@@ -1,10 +1,14 @@
 """Launcher boundary tests; the frozen Windows acceptance is a separate gate."""
 from __future__ import annotations
 
+import contextlib
 import functools
 import importlib.util
 import json
+import os
 import socket
+import subprocess
+import sys
 import threading
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -17,6 +21,7 @@ import pytest
 
 from tools.desktop import acceptance_http
 
+REPO = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
     "desktop_launcher", Path(__file__).parents[1] / "desktop/launcher.py")
 launcher = importlib.util.module_from_spec(SPEC)
@@ -121,6 +126,49 @@ def test_occupied_ports_reject_before_creating_data(bundle, tmp_path, port):
             launcher.host(root, data, threading.Event(), open_browser=False)
         assert not data.exists()
         assert foreign.getsockname()[1] == port
+
+
+@pytest.mark.parametrize("source", ["pipe", pytest.param("console", marks=pytest.mark.skipif(
+    os.name != "nt", reason="A separate Windows console"))])
+def test_helper_process_starts_while_the_launcher_waits_for_enter(source):
+    # The engine reads long histories in helper processes. None of them may touch
+    # the input that the launcher is reading, or Windows holds its start.
+    program = """if True:
+        import multiprocessing, os, sys, threading, time
+        from concurrent.futures import ProcessPoolExecutor
+        from tools.desktop import launcher
+        if sys.argv[1] == "console":
+            os.dup2(os.open("CONIN$", os.O_RDWR), 0)
+            sys.stdin = open("CONIN$")
+        stop = threading.Event()
+        launcher.stop_on_enter(stop)
+        time.sleep(1)
+        with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")) as pool:
+            print("helper", pool.submit(os.getpid).result(), flush=True)
+        print("stopped", stop.wait(30), flush=True)
+    """
+    console = subprocess.CREATE_NEW_CONSOLE if source == "console" else 0
+    with subprocess.Popen([sys.executable, "-u", "-c", program, source], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, text=True, creationflags=console) as process:
+        watchdog = threading.Timer(60, process.kill)
+        watchdog.start()
+        try:
+            assert process.stdout.readline().startswith("helper "), "The helper process did not start"
+            if source == "console":
+                return  # nobody can press ENTER there
+            process.stdin.write("\n")
+            process.stdin.flush()
+            assert process.stdout.readline() == "stopped True\n"
+        finally:
+            watchdog.cancel()
+            process.kill()
+
+
+def test_frontend_queues_all_connections_of_a_page():
+    with launcher.FrontendServer(("127.0.0.1", 0), launcher.FrontendHandler) as server, contextlib.ExitStack() as opened:
+        # Nothing accepts yet, as when the server is busy for a moment.
+        for _ in range(40):
+            opened.enter_context(socket.create_connection(server.server_address, timeout=3))
 
 
 def test_frontend_deep_links_assets_and_private_file_boundaries(bundle, tmp_path, monkeypatch):
@@ -341,3 +389,60 @@ def test_loopback_json_errors_are_visible_and_redirects_never_followed(acceptanc
         acceptance.get_json("redirect")
     assert [path for _, path, _ in seen] == ["/missing", "/missing", "/redirect"]
     assert calls == [(8000, 60), (8000, 30), (8000, 30)]
+
+
+@pytest.mark.parametrize("gen2", [False, True])
+def test_gen2_careers_never_share_the_ordinary_data_folder(bundle, monkeypatch, gen2):
+    _, build = bundle
+    monkeypatch.setenv("LOCALAPPDATA", "base")
+    folder = launcher.default_data_dir(build, gen2=gen2)
+    assert folder.parts[-2:] == ("PreviewGen2" if gen2 else "Preview", build["source_commit"])
+
+
+def test_gen2_host_rejects_an_occupied_port_before_creating_data(bundle, tmp_path):
+    root, _ = bundle
+    with socket.socket() as foreign:
+        if os.name != "nt":
+            foreign.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # Closed connections may linger.
+        foreign.bind(("127.0.0.1", 8000))
+        foreign.listen(1)
+        with pytest.raises(launcher.LaunchError, match="Port 8000"):
+            launcher.host_gen2(root, tmp_path / "untouched", threading.Event(), open_browser=False)
+        assert not (tmp_path / "untouched").exists()
+
+
+def test_gen2_host_serves_the_fax_season_and_page_on_one_port(bundle, tmp_path):
+    """The real managed Admin in its own process: the runtime format is chosen once per process."""
+    root, _ = bundle
+    data = tmp_path / "gen2 data"
+    code = (
+        "import pathlib, sys, threading, urllib.request, json\n"
+        "from tools.desktop import launcher\n"
+        "stop, seen = threading.Event(), {}\n"
+        "def look():\n"
+        "    try:\n"
+        "        for name in ('admin/gen2/capabilities', 'admin/runs/new'):\n"
+        "            for _ in range(600):\n"
+        "                try:\n"
+        "                    seen[name] = urllib.request.urlopen('http://127.0.0.1:8000/' + name).read().decode()\n"
+        "                    break\n"
+        "                except OSError:\n"
+        "                    stop.wait(0.1)\n"
+        "    finally:\n"
+        "        stop.set()\n"
+        "threading.Thread(target=look).start()\n"
+        "launcher.host_gen2(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), stop, open_browser=False)\n"
+        "print(json.dumps(seen))\n"
+    )
+    result = subprocess.run([sys.executable, "-c", code, str(root), str(data)], cwd=REPO, check=True,
+                            capture_output=True, text=True, timeout=120,
+                            env={**os.environ, "PYTHONPATH": os.pathsep.join([str(REPO / "src"), str(REPO)])})
+    seen = json.loads(result.stdout.splitlines()[-1])
+    assert "compiled UI" in seen["admin/runs/new"]
+    fax = json.loads(seen["admin/gen2/capabilities"])["profiles"][-1]
+    assert (fax["id"], len(fax["edition_portfolio"])) == ("fax-reference-v03-season-v1", 76)
+    assert (data / "gen2-careers/catalogue.sqlite").is_file()
+    assert not (data / "beta_engine.db").exists()
+    with pytest.raises(launcher.LaunchError, match="copy the whole folder"):
+        launcher.offline_backup(root, data, tmp_path / "gen2.zip")
+    assert not (tmp_path / "gen2.zip").exists()

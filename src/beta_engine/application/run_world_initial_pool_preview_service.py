@@ -9,6 +9,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator, ValidationError
 
 from beta_engine.application.run_package_service import RunPackageService
+from beta_engine.application.run_world_exact_country_quota import RunWorldExactCountryQuota
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
 from beta_engine.domain.players.initial_pool import (
     InitialPlayerPoolGenerator, InitialPoolResult, InitialPoolGeneratedPlayer,
@@ -179,16 +180,6 @@ class RunWorldVerifiedSessionStep(BaseModel):
         if self.kind == "keep" and automatic:
             raise ValueError("Session Keep cannot perform implicit Automatic edits")
         return self
-
-
-class RunWorldExactCountryQuota(BaseModel):
-    """An exact whole-batch count in a saved World; unlike overlapping conditions,
-    country identities are disjoint, so the automatic remainder is well-defined.
-    """
-
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
-    country_code: str = Field(pattern=r"^[A-Z]{3}$")
-    count: int = Field(ge=0, le=2000)
 
 
 class RunWorldInitialPoolPreviewRequest(BaseModel):

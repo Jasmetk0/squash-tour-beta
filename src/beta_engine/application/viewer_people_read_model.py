@@ -45,6 +45,68 @@ class ViewerPlayers(BaseModel):
     players: tuple[ViewerPlayer, ...]
 
 
+class ViewerPublicPlayer(BaseModel):
+    """Fixed wire allowlist; never inherit fields from the internal read model."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    player_id: str = Field(min_length=1)
+    name: str = Field(min_length=1)
+    country_code: str = Field(min_length=3, max_length=3)
+    age: int = Field(ge=0, le=120)
+    status: Literal["active", "retired"]
+    tour_entry_season_index: int | None = Field(default=None, ge=0)
+    tour_entry_week: int | None = Field(default=None, ge=1, le=61)
+    identity_source: Literal["initial_world", "run_prospect"]
+    # Preserve the current comparison v1 wire shape. These fields cannot carry
+    # a value, even if the internal model starts populating them.
+    current_ovr: None = None
+    potential_ovr: None = None
+    current_form: None = None
+    match_sharpness: None = None
+    long_term_fatigue: None = None
+
+
+class ViewerPublicPlayers(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    schema_version: Literal["viewer_players.v1"] = "viewer_players.v1"
+    product_run_id: str
+    viewer_branch_id: str
+    season_index: int = Field(ge=0)
+    week: int = Field(ge=1, le=61)
+    player_count: int = Field(ge=0)
+    active_player_count: int = Field(ge=0)
+    retired_player_count: int = Field(ge=0)
+    players: tuple[ViewerPublicPlayer, ...]
+
+
+def project_public_players(roster: ViewerPlayers) -> ViewerPublicPlayers:
+    """Copy only approved Public player data from the selected Saved read."""
+    return ViewerPublicPlayers(
+        product_run_id=roster.product_run_id,
+        viewer_branch_id=roster.viewer_branch_id,
+        season_index=roster.season_index,
+        week=roster.week,
+        player_count=roster.player_count,
+        active_player_count=roster.active_player_count,
+        retired_player_count=roster.retired_player_count,
+        players=tuple(
+            ViewerPublicPlayer(
+                player_id=player.player_id,
+                name=player.name,
+                country_code=player.country_code,
+                age=player.age,
+                status=player.status,
+                tour_entry_season_index=player.tour_entry_season_index,
+                tour_entry_week=player.tour_entry_week,
+                identity_source=player.identity_source,
+            )
+            for player in roster.players
+        ),
+    )
+
+
 class ViewerCountry(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -68,6 +130,56 @@ class ViewerCountries(BaseModel):
     week: int = Field(ge=1, le=61)
     country_count: int = Field(ge=0)
     countries: tuple[ViewerCountry, ...]
+
+
+class ViewerPublicCountry(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    country_code: str = Field(min_length=3, max_length=3)
+    player_count: int = Field(ge=0)
+    active_player_count: int = Field(ge=0)
+    retired_player_count: int = Field(ge=0)
+    # Country summaries must not indirectly expose exact rating or its order.
+    average_current_ovr: None = None
+    top_player_id: None = None
+    top_player_name: None = None
+    top_player_current_ovr: None = None
+
+
+class ViewerPublicCountries(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    schema_version: Literal["viewer_countries.v1"] = "viewer_countries.v1"
+    product_run_id: str
+    viewer_branch_id: str
+    season_index: int = Field(ge=0)
+    week: int = Field(ge=1, le=61)
+    country_count: int = Field(ge=0)
+    countries: tuple[ViewerPublicCountry, ...]
+
+
+def project_public_countries(roster: ViewerPlayers) -> ViewerPublicCountries:
+    """Summarize only country membership and Public lifecycle status."""
+    counts: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for player in roster.players:
+        counts[player.country_code][0 if player.status == "active" else 1] += 1
+    countries = tuple(
+        ViewerPublicCountry(
+            country_code=code,
+            player_count=active + retired,
+            active_player_count=active,
+            retired_player_count=retired,
+        )
+        for code, (active, retired) in sorted(counts.items())
+    )
+    return ViewerPublicCountries(
+        product_run_id=roster.product_run_id,
+        viewer_branch_id=roster.viewer_branch_id,
+        season_index=roster.season_index,
+        week=roster.week,
+        country_count=len(countries),
+        countries=countries,
+    )
 
 
 def _prospect_identity(

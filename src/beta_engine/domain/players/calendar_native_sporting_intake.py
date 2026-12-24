@@ -20,7 +20,7 @@ from beta_engine.domain.players.calendar_prospect_birth import (
     CalendarProspectBirthEvent, project_native_birth_sporting_roster,
 )
 from beta_engine.domain.players.calendar_sporting_week import (
-    CalendarAnnualDevelopmentPolicy, develop_and_recover, records_fingerprint,
+    CalendarAnnualDevelopmentPolicy, LogicalWeeklyRng, develop_and_recover, records_fingerprint,
 )
 from beta_engine.domain.players.sporting import PlayerSportingRecord
 from beta_engine.domain.rankings.official import FrozenInput
@@ -42,6 +42,7 @@ class CalendarNativeSportingBirthAdvance(FrozenInput):
     source_birth_event: CalendarProspectBirthEvent
     seed: int
     policy: CalendarAnnualDevelopmentPolicy
+    weekly_rng: LogicalWeeklyRng | None = Field(default=None, exclude_if=lambda v: v is None)
     played_counts: tuple[tuple[str, int], ...]
     completed_players: tuple[PlayerSportingRecord, ...]
     developed_players: tuple[PlayerSportingRecord, ...]
@@ -128,6 +129,7 @@ def project_native_sporting_birth_advance(
     *, checkpoint, predecessor, birth_event: CalendarProspectBirthEvent,
     seed: int, policy: CalendarAnnualDevelopmentPolicy,
     played_counts: tuple[tuple[str, int], ...],
+    weekly_rng: LogicalWeeklyRng | None = None,
 ) -> CalendarNativeSportingBirthAdvance:
     """Reuse the *same* provisional W-aware sporting kernel as official Tour.
 
@@ -175,7 +177,7 @@ def project_native_sporting_birth_advance(
     developed, recovered = develop_and_recover(
         checkpoint, calendar_world,
         completed_week=checkpoint.week,
-        seed=seed, policy=policy, counts=played_counts, official=True,
+        seed=seed, policy=policy, counts=played_counts, official=True, weekly_rng=weekly_rng,
     )
     # Sporting birth projection uses the same 57-attribute/default bootstrap
     # already stage-authenticated by PR #1554, on top of this week's recovery.
@@ -194,7 +196,7 @@ def project_native_sporting_birth_advance(
         source_lifecycle_fingerprint=predecessor.fingerprint,
         completed_week=checkpoint.week,
         target_week=birth_event.target_week, source_birth_event=birth_event,
-        seed=seed, policy=policy, played_counts=played_counts,
+        seed=seed, policy=policy, played_counts=played_counts, weekly_rng=weekly_rng,
         completed_players=checkpoint.players,
         developed_players=developed, recovered_players=recovered,
         target_players=target_players,
@@ -245,6 +247,7 @@ def combine_signed_admission_with_sporting_week(
     *, admission: CalendarProspectAdmissionBundle, checkpoint, predecessor,
     seed: int, policy: CalendarAnnualDevelopmentPolicy,
     played_counts: tuple[tuple[str, int], ...],
+    weekly_rng: LogicalWeeklyRng | None = None,
 ) -> CalendarNativeAdmissionWeekProjection:
     """Convert the existing Signed admission bundle into a full week projection."""
     if (
@@ -255,7 +258,7 @@ def combine_signed_admission_with_sporting_week(
     sporting = project_native_sporting_birth_advance(
         checkpoint=checkpoint, predecessor=predecessor,
         birth_event=admission.event, seed=seed, policy=policy,
-        played_counts=played_counts,
+        played_counts=played_counts, weekly_rng=weekly_rng,
     )
     return CalendarNativeAdmissionWeekProjection(
         admission=admission, sporting_week=sporting,

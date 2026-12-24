@@ -19,6 +19,7 @@ from beta_engine.application.calendar_package_run_adapter import CalendarPackage
 from beta_engine.application.canonical_tournament_preparation import (
     CanonicalTournamentPreparationService,
 )
+from beta_engine.application.pre_alpha_fax_reference_opening import guard_current_week_bootstrap
 from beta_engine.domain.rankings.official import RankingWeek
 from beta_engine.domain.simulation_slots import fingerprint
 from beta_engine.infrastructure.db.models import AuthoritativeWorldStateModel
@@ -105,6 +106,7 @@ class PreAlphaFaxCurrentWeekRankingSnapshotService:
         projection = CalendarPackageRunAdapter.project_calendar(
             state, package_id=package_id
         )
+        guard_current_week_bootstrap(state, package_id, projection, week)
         return tuple(
             sorted(
                 (

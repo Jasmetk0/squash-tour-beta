@@ -906,6 +906,8 @@ class AuthoritativeSlotMatchExecutor:
         )
         if existing:
             stored = self._load_group(existing, exact_retry=True)
+            if isinstance(stored, AuthoritativeWalkoverGroupResult):
+                raise ValueError("match command conflicts with completed walkover receipt")
             stored_match_health = stored.authoritative_input.engine_input.effective_match_health
             include_health = plan.health_state_fingerprint is not None
             command = command_fingerprint(

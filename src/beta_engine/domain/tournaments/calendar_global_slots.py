@@ -4,16 +4,21 @@ The v13 sporting ledger owns results. Tournament views below are derived from
 that ledger, never a second mutable result store. Old executors retain old seeds.
 """
 
-from contextlib import contextmanager
+import atexit
+from contextlib import closing, contextmanager
 from contextvars import ContextVar
 import hashlib
-import threading
 import json
+import multiprocessing
+import os
+import sys
+import threading
 from types import SimpleNamespace
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, ValidationInfo, field_validator, model_validator
 from pydantic_core import to_json
+from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot, NativeSportingRoot
 
 from beta_engine.core import DeterministicRng
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
@@ -43,8 +48,9 @@ from beta_engine.domain.players.calendar_followup_points import (
 from beta_engine.domain.players.calendar_match_state import CalendarMatchStatePolicy
 from beta_engine.domain.players.calendar_native_competition import (
     CalendarNativeCompetitionCheckpoint,
+    count_played_continuations,
     native_match_slot,
-    native_projections,
+    native_projection_builder,
     terminal_players,
 )
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
@@ -72,6 +78,7 @@ from beta_engine.domain.tournaments.calendar_tour import (
 
 from beta_engine.domain.tournaments.calendar_groups import (
     NativeGroupTieDecision, completed_group_result, group_plan, group_decisions,
+    group_day_slot, group_knockout_slot,
     TournamentGroupStandingsUnresolvedTie,
 )
 from beta_engine.domain.matches.formats import EffectiveMatchFormatSnapshot, MatchFormat
@@ -83,35 +90,44 @@ from beta_engine.domain.tournaments.calendar_group_withdrawals import (
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     is_canonical_edition, canonical_edition_plan, completed_canonical_result,
 )
+from beta_engine.domain.tournaments.native_cross_week import (
+    due_rounds_cross_week, expected_positions, is_cross_week,
+)
 
 from beta_engine.domain.canonical_records import (
-    canonical_bytes, join_object, model_bytes, model_bytes_and_core, records_array_bytes,
+    canonical_bytes, dumped_bytes, join_object, model_bytes, model_bytes_and_core, records_array_bytes,
 )
 
 _replay_projections = ContextVar("global_slot_private_replay_projections", default=None)
 _MATCH_REPLAY_BYTES = 32 * 1024 * 1024
+# Optional equal calculation of several matches of one slot. It takes their
+# ``(context, seed, anchor, health)`` and returns the results in that order,
+# or None to let this module play them. The matches do not depend on each other.
+slot_match_source = ContextVar("slot_match_source", default=None)
 
 
 @contextmanager
-def global_replay_projection_scope(*, _reuse_simulated_matches=False):
+def global_replay_projection_scope(*, _reuse_simulated_matches=False, fresh=False):
     """Memoize private frozen values only during one pure verification replay.
 
     The verifier owns freshly decoded inputs and creates new frozen models for
     every change. Nothing escapes this scope as a validation proof. Physical
     rows, source graphs and later calls still get their ordinary byte checks.
     Callers must neither expose nor mutate these private models during replay.
+    ``fresh`` hides the scope of an enclosing command, whose memos would keep
+    every value decoded here alive until that command ends.
     """
     from beta_engine.domain.replay_scope import replay_value_scope
 
     token = None
-    if _replay_projections.get() is None:
+    if fresh or _replay_projections.get() is None:
         scope = {"fingerprints": {}, "tournaments": {}}
         if _reuse_simulated_matches:
             scope["match_results"] = {}
             scope["match_result_bytes"] = 0
         token = _replay_projections.set(scope)
     try:
-        with replay_value_scope():
+        with replay_value_scope(fresh=fresh):
             yield
     finally:
         if token is not None:
@@ -131,10 +147,12 @@ def _replay_fingerprint(value, *, sporting=False):
     if fingerprint is None and scope is not None:
         fingerprint = _incremental_result_fingerprint(value, scope, sporting)
     if fingerprint is None:
-        body = value.model_dump(mode="json")
         if sporting:
+            body = value.model_dump(mode="json")
             body.pop("prepared_awards", None)
-        fingerprint = canonical_hash(body)
+            fingerprint = canonical_hash(body)
+        else:
+            fingerprint = hashlib.sha256(dumped_bytes(value)).hexdigest()
     if scope is not None:
         memo[key] = (value, fingerprint)
         while len(memo) > 256:
@@ -566,32 +584,78 @@ def edition_plan(authority, matches, slots=()):
                  for i, suffix in enumerate(bracket(authority)))
 
 
+def _slot_feeders(authority):
+    """Reuse the verified plan for node and seed lookups within one private replay."""
+    from beta_engine.domain.replay_scope import identity_values
+
+    binding, draw = authority.canonical_binding, authority.draw
+    return identity_values(
+        "global_slot_feeders", (binding, draw), lambda: binding.plan(draw)
+    )
+
+
+def _group_knockout_match_position(authority, index):
+    """The same canonical round/offset used by the group's knockout match IDs."""
+    offset = index - len(authority.draw.schedule.matches)
+    config = authority.edition.group_configuration.groups
+    count = config.group_count * config.advancing_per_group
+    if offset < 0 or offset >= count - 1:
+        raise ValueError("Group slot match index is outside its configured bracket")
+    round_number = 1
+    while offset >= count // (2 ** round_number):
+        offset -= count // (2 ** round_number)
+        round_number += 1
+    return round_number, offset
+
+
+def _group_slot_for_index(authority, index):
+    schedule = authority.draw.schedule
+    if index < len(schedule.matches):
+        return group_day_slot(authority.edition, schedule.matches[index].match_day_ordinal)
+    round_number, _ = _group_knockout_match_position(authority, index)
+    return group_knockout_slot(authority.edition, schedule.match_day_count, round_number)
+
+
 def slot_match_id(authority, index):
     if is_canonical_edition(authority):
-        return authority.canonical_binding.plan(authority.draw).topology.plans[index].match_id
+        return _slot_feeders(authority).topology.plans[index].match_id
     if is_group_edition(authority):
         if authority.draw is None:
             return authority.edition.edition_id + ":group:pending-draw"
         schedule = authority.draw.schedule
         if index < len(schedule.matches):
             return schedule.matches[index].match_id
-        offset = index - len(schedule.matches)
-        count = authority.edition.group_configuration.groups.group_count * authority.edition.group_configuration.groups.advancing_per_group
-        if offset < 0 or offset >= count - 1:
-            raise ValueError("Group slot match index is outside its configured bracket")
-        round_number = 1
-        while offset >= count // (2 ** round_number):
-            offset -= count // (2 ** round_number)
-            round_number += 1
+        round_number, offset = _group_knockout_match_position(authority, index)
         suffix = f"first:M{offset + 1}" if round_number == 1 else f"R{round_number}:M{offset + 1}"
         return f"{authority.edition.edition_id}:hybrid:knockout:{suffix}"
     return f"{authority.edition.edition_id}:{bracket(authority)[index]}"
 
 
+def due_slot_match_ids(due):
+    """Resolve the current inspected slot's IDs with one feeder plan per Edition.
+
+    The caller supplies the concrete tuple returned by next_schedule. Reuse
+    only inside this synchronous, read-only projection, by exact authority
+    identity (not an Edition ID or a claimed fingerprint). There is no
+    cross-call cache and the ordinary plan verifier still runs for every
+    distinct authority. Preserve the order and duplicates of the due rows.
+    """
+    plans = {}
+    result = []
+    for authority, index, _ in due:
+        if not is_canonical_edition(authority):
+            result.append(slot_match_id(authority, index))
+            continue
+        key = id(authority)
+        if key not in plans:
+            plans[key] = (authority, _slot_feeders(authority).topology.plans)
+        result.append(plans[key][1][index].match_id)
+    return tuple(result)
+
 
 def match_seed(authority, match_id):
     if is_canonical_edition(authority):
-        return authority.canonical_binding.plan(authority.draw).match_seed(match_id)
+        return _slot_feeders(authority).match_seed(match_id)
     return int(
         canonical_hash(
             {
@@ -632,6 +696,28 @@ class FrozenCanonicalSlotMatch(FrozenSlotMatch):
     index: int = Field(ge=0, le=16383)
 
 
+class ClosedSlotRoster:
+    """Share equal, strictly decoded records only inside a private closed week."""
+
+    def __init__(self):
+        self._previous = ()
+
+    def share(self, players):
+        previous = self._previous
+        if previous and len(previous) == len(players):
+            players = tuple(
+                old if (
+                    type(old) is type(new) is PlayerSportingRecord
+                    and old.model_fields_set == new.model_fields_set
+                    and old.__dict__ == new.__dict__
+                ) else new
+                for old, new in zip(previous, players)
+            )
+        # Keep at most one roster. No search by ID, no changes to slot order.
+        self._previous = players
+        return players
+
+
 class GlobalSlot(FrozenInput):
     schema_version: Literal["calendar_global_slot.v1", "calendar_global_slot.v2", "calendar_global_slot.v3", "calendar_global_slot.v4"] = "calendar_global_slot.v1"
     run_id: str
@@ -653,6 +739,16 @@ class GlobalSlot(FrozenInput):
     inherited_match_ids: tuple[str, ...] = Field(
         default=(), exclude_if=lambda value: not value,
     )
+
+    @field_validator("players", mode="after")
+    @classmethod
+    def _closed_roster(cls, players, info: ValidationInfo):
+        # Only the closed reader opts in. JSON validation of every nested
+        # attribute has already completed. All fields are frozen scalar or
+        # tuple values. The enclosing snapshot and match checks still run.
+        if info.mode == "json" and type(info.context) is ClosedSlotRoster:
+            return info.context.share(players)
+        return players
 
     @property
     def snapshot_fingerprint(self):
@@ -716,15 +812,42 @@ class GlobalSlot(FrozenInput):
             or any(is_canonical_edition(a) for a in self.authorities)
         ):
             raise ValueError("Historical Global Slot cannot acquire canonical v4 match inputs")
+        # A slot can contain many matches from the same Draw. Reconstruct
+        # its exact feeder plan once per authority in this validation only.
+        plans = {}
+        cross_positions = {}
         for item in self.scheduled:
             authority = next((a for a in self.authorities if a.edition.edition_id == item.edition_id), None)
             canonical = authority is not None and is_canonical_edition(authority)
+            if authority is not None and authority.edition.group_slot_schedule is not None:
+                if (
+                    not isinstance(item, FrozenGroupSlotMatch)
+                    or authority.draw is None
+                    or self.week.ordinal != authority.edition.week.ordinal
+                    or self.number != _group_slot_for_index(authority, item.index)
+                    or item.match_id != slot_match_id(authority, item.index)
+                    or item.seed != match_seed(authority, item.match_id)
+                ):
+                    raise ValueError("Explicit group frozen match differs from its scheduled slot")
             if canonical != isinstance(item, FrozenCanonicalSlotMatch):
                 raise ValueError("Canonical Edition requires its explicitly versioned frozen match type")
             if canonical:
-                plan = authority.canonical_binding.plan(authority.draw)
-                if item.index >= len(plan.topology.plans) or slot_match_id(authority, item.index) != item.match_id or item.seed != match_seed(authority, item.match_id) or item.source_saved_head != authority.canonical_binding.saved_revision_id:
+                if item.edition_id not in plans:
+                    plans[item.edition_id] = _slot_feeders(authority)
+                plan = plans[item.edition_id]
+                if (
+                    item.index >= len(plan.topology.plans)
+                    or plan.topology.plans[item.index].match_id != item.match_id
+                    or item.seed != plan.match_seed(item.match_id)
+                    or item.source_saved_head != authority.canonical_binding.saved_revision_id
+                ):
                     raise ValueError("Canonical frozen match differs from its exact source node/seed/Saved head")
+                if is_cross_week(authority):
+                    if item.edition_id not in cross_positions:
+                        cross_positions[item.edition_id] = expected_positions(authority.canonical_binding, authority.draw)
+                    position = cross_positions[item.edition_id].get(item.match_id)
+                    if position is None or (position.week, position.slot) != (self.week, self.number):
+                        raise ValueError("Cross-week frozen match differs from its exact scheduled round")
         if self.schema_version not in {'calendar_global_slot.v3', 'calendar_global_slot.v4'} and (self.group_withdrawals or self.walkovers):
             raise ValueError('Historical slot cannot acquire withdrawal or walkover evidence')
         if self.schema_version == "calendar_global_slot.v1" and (self.group_tie_decisions or any(isinstance(m, FrozenGroupSlotMatch) for m in self.scheduled) or any(is_group_edition(a) for a in self.authorities)):
@@ -838,7 +961,9 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
         "calendar_sporting_checkpoint.v13"
     )
     competition_root: (
-        CalendarSportingCheckpoint
+        FaxSportingRoot
+        | NativeSportingRoot
+        | CalendarSportingCheckpoint
         | CalendarNativeSportingCheckpoint
         | CalendarNativeCompetitionCheckpoint
     )
@@ -865,17 +990,28 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
         return identity_value(self, "terminal_players", self._terminal_players)
 
     def _terminal_players(self):
-        players = self.competition_root.players
-        for event in self.events:
-            players = (
-                event.advance.target_players
-                if isinstance(event, CalendarNativeSportingWeek)
-                else terminal_players(
-                    players,
-                    event.accepted if isinstance(event, GlobalSlot) else event.matches,
+        # A weekly advance carries the entire successor roster. Earlier match
+        # effects are already represented in that snapshot. This is only a
+        # projection; chronological event and fingerprint validation is unchanged.
+        for index in range(len(self.events) - 1, -1, -1):
+            event = self.events[index]
+            if isinstance(event, CalendarNativeSportingWeek):
+                players = event.advance.target_players
+                suffix = self.events[index + 1 :]
+                break
+        else:
+            players = self.competition_root.players
+            suffix = self.events
+        return terminal_players(
+            players,
+            (
+                match
+                for event in suffix
+                for match in (
+                    event.accepted if isinstance(event, GlobalSlot) else event.matches
                 )
-            )
-        return players
+            ),
+        )
 
     @property
     def tournaments(self):
@@ -890,6 +1026,25 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
             + completed_tournaments(self.events)
         )
 
+    def tournaments_for(self, edition_ids):
+        selected = frozenset(edition_ids)
+        if not selected:
+            return ()
+        return (
+            tuple(
+                e
+                for e in self.competition_root.tournaments
+                if e.tournament_id in selected
+            )
+            + tuple(
+                e
+                for e in self.events
+                if isinstance(e, CalendarFollowupKnockout)
+                and e.tournament_id in selected
+            )
+            + completed_tournaments(self.events, edition_ids=selected)
+        )
+
     @property
     def played_continuations(self):
         return self.competition_root.played_continuations + tuple(
@@ -897,6 +1052,17 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
             for e in self.events
             if not isinstance(e, CalendarNativeSportingWeek)
             for m in (e.accepted if isinstance(e, GlobalSlot) else e.matches)
+        )
+
+    @property
+    def played_continuation_count(self):
+        return self._window_played_continuation_count()
+
+    def _window_played_continuation_count(self):
+        return count_played_continuations(self.competition_root, materialized=True) + sum(
+            len(event.accepted) if isinstance(event, GlobalSlot) else len(event.matches)
+            for event in self.events
+            if not isinstance(event, CalendarNativeSportingWeek)
         )
 
     @property
@@ -959,18 +1125,69 @@ def participants(ids, matches, index):
     return tuple(matches[i].result.winner_player_id for i in feeders)
 
 
-def completed_tournaments(events, *, owner=None):
+def _slots_by_edition(slots, edition_ids):
+    """Index complete frozen slots, without changing ledger order or ownership."""
+    if not edition_ids:
+        return {}
+    if len(edition_ids) == 1:
+        eid = next(iter(edition_ids))
+        relevant = tuple(
+            slot for slot in slots
+            if isinstance(slot, GlobalSlot)
+            and any(match.edition_id == eid for match in slot.scheduled)
+        )
+        return {eid: relevant} if relevant else {}
+    indexed = {}
+    for slot in slots:
+        if not isinstance(slot, GlobalSlot):
+            continue
+        # An Edition may own several scheduled matches in one shared slot.
+        # Keep each occurrence of that slot once, even if the ledger repeats
+        # it (the downstream validators must still reject repeated evidence).
+        present = {match.edition_id for match in slot.scheduled}
+        for eid in present & edition_ids:
+            indexed.setdefault(eid, []).append(slot)
+    return {eid: tuple(relevant) for eid, relevant in indexed.items()}
+
+
+def _canonical_slot_result(authority, relevant, owner):
+    """Later Editions do not change this Edition's frozen slot ledger."""
+    from beta_engine.domain.replay_scope import identity_values
+
+    # Keep every selected slot, in order, even a repeated one. A new match
+    # or reassignment must pass the canonical feeder validator again.
+    return identity_values(
+        "canonical_slot_result", (authority, *relevant),
+        lambda: completed_canonical_result(authority, relevant, owner=owner),
+        key=(owner,),
+    )
+
+
+def completed_tournaments(events, *, owner=None, edition_ids=None):
+    """Derive terminal projections without rewriting shared frozen slots.
+
+    A history reader may select Edition authorities, not strip other matches
+    from a slot: all accepted records share its original snapshot fingerprint.
+    """
     slots = tuple(e for e in events if isinstance(e, GlobalSlot))
+    selected = None if edition_ids is None else frozenset(edition_ids)
     scope = _replay_projections.get()
-    key = (tuple(id(slot) for slot in slots), owner)
+    key = (tuple(id(slot) for slot in slots), owner, selected)
     if scope is not None and key in scope["tournaments"]:
         return scope["tournaments"][key][1]
     authorities = {a.edition.edition_id: a for e in slots for a in e.authorities}
     matches = {m.match_id: m for e in slots for m in e.accepted}
+    canonical_ids = {
+        eid for eid, a in authorities.items()
+        if (selected is None or eid in selected) and is_canonical_edition(a)
+    }
+    by_edition = _slots_by_edition(slots, canonical_ids)
     result = []
     for eid, a in sorted(authorities.items()):
+        if selected is not None and eid not in selected:
+            continue
         if is_canonical_edition(a):
-            event = completed_canonical_result(a, slots, owner=owner)
+            event = _canonical_slot_result(a, by_edition.get(eid, ()), owner)
             if event is not None:
                 result.append(event)
             continue
@@ -1083,16 +1300,22 @@ def next_schedule(state, checkpoint):
         )
     history = getattr(checkpoint, "history_global_slots", slots)
     accepted = group_resolved_matches(tuple(s for s in history if isinstance(s, GlobalSlot)))
+    eligible = tuple(a for a in state.editions if is_slot_edition(a) and not a.tournament_fingerprint)
+    cross_ids = {a.edition.edition_id for a in eligible if is_cross_week(a)}
+    by_edition = _slots_by_edition(history, cross_ids)
     due = []
-    for a in state.editions:
-        if (
-            not is_slot_edition(a)
-            or a.edition.week.ordinal != state.week.ordinal
-            or a.tournament_fingerprint
-        ):
+    for a in eligible:
+        if is_cross_week(a):
+            relevant = by_edition.get(a.edition.edition_id, ())
+            due.extend((slot, a, index, ids) for index, slot, ids in
+                       due_rounds_cross_week(a, relevant, current=state.week))
+            continue
+        if a.edition.week.ordinal != state.week.ordinal:
             continue
         if not a.draw:
-            due.append((a.edition.start_slot + 3, a, 0, ()))
+            number = (group_day_slot(a.edition, 1) if is_group_edition(a)
+                      else a.edition.start_slot + 3)
+            due.append((number, a, 0, ()))
             continue
         try:
             plan = edition_plan(a, accepted, history)
@@ -1101,7 +1324,7 @@ def next_schedule(state, checkpoint):
             # then resume from a later sporting snapshot after Admin resolves it.
             if a.edition.group_configuration.format_kind == "groups_knockout":
                 schedule = a.draw.schedule
-                due.append((a.edition.start_slot + 3 + schedule.match_day_count,
+                due.append((group_knockout_slot(a.edition, schedule.match_day_count, 1),
                             a, len(schedule.matches), ()))
             continue
         missing = [(i, item) for i, item in enumerate(plan) if item[0] not in accepted]
@@ -1118,6 +1341,21 @@ def next_schedule(state, checkpoint):
 
 
 def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
+    # Replay and apply may need the same freshly verified frozen inputs in
+    # succession. Keep only the last slot and never reuse it across scopes.
+    scope = _replay_projections.get()
+    inputs = (state, checkpoint, world, lifecycle, health, source)
+    last = scope.get("last_frozen_slot") if scope is not None else None
+    if last is not None and last[0] == head and all(a is b for a, b in zip(last[1], inputs, strict=True)):
+        return last[2]
+    result = _freeze_slot(state, checkpoint, world=world, lifecycle=lifecycle,
+                          health=health, source=source, head=head)
+    if scope is not None:
+        scope["last_frozen_slot"] = (head, inputs, result)
+    return result
+
+
+def _freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
     number, due, opened = next_schedule(state, checkpoint)
     if number is None:
         raise ValueError("No unresolved global match slot in the current week")
@@ -1152,6 +1390,7 @@ def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
             key=lambda a: a.edition.edition_id,
         )
     )
+    players = checkpoint.players
     initial = GlobalSlot.model_construct(
         schema_version="calendar_global_slot.v4" if any(is_canonical_edition(a) for a in authorities) else "calendar_global_slot.v2" if any(is_group_edition(a) for a in authorities) else "calendar_global_slot.v1",
         run_id=state.run_id,
@@ -1160,14 +1399,13 @@ def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
         number=number,
         source_checkpoint_fingerprint=checkpoint.fingerprint,
         source_health_fingerprint=health.fingerprint,
-        players=checkpoint.players,
+        players=players,
         authorities=authorities,
         scheduled=(),
         accepted=(),
     )
-    baseline = SimpleNamespace(
-        players=checkpoint.players, fingerprint=initial.snapshot_fingerprint
-    )
+    baseline = SimpleNamespace(players=players, fingerprint=initial.snapshot_fingerprint)
+    project = native_projection_builder(baseline, world, lifecycle, source)
     profiles = {p.player_id: p for p in health.players}
     scheduled = []
     for a, i, pids in due:
@@ -1186,17 +1424,17 @@ def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
                 index=i,
                 match_id=mid,
                 seed=match_seed(a, mid),
-                projections=native_projections(
-                    baseline, world, lifecycle, source, pids
-                ),
+                projections=project(pids),
                 health=medical,
                 source_saved_head=a.played_saved_head or head,
                 sequence=1,
             )
         )
-    # Sequence is stable within the complete slot and independent of accepted order.
+    # Only the length matters; do not reconstruct all accepted Match evidence
+    # once per scheduled match. Preserve the same inherited history count.
+    sequence_base = count_played_continuations(checkpoint)
     scheduled = tuple(
-        s.model_copy(update={"sequence": len(checkpoint.played_continuations) + i + 1})
+        s.model_copy(update={"sequence": sequence_base + i + 1})
         for i, s in enumerate(sorted(scheduled, key=lambda s: s.match_id))
     )
     return _validated_slot_json(
@@ -1211,12 +1449,10 @@ def _validated_slot_json(text):
     """``GlobalSlot.model_validate_json(text)``, shared by exact text in one replay.
 
     Strict JSON validation is a pure function of the text: the same characters
-    always yield an equal frozen slot or the same error. A native replay
-    freezes each slot twice from the same actual inputs (the replay step and
-    the command executor's own recomputation, which then compares both).
-    Both still serialize their own inputs; only validating identical text a
-    second time is skipped. Only successful results are kept, keyed by the
-    SHA-256 of the complete text, in the private replay scope.
+    always yield an equal frozen slot or the same error. Separate private
+    inputs can still produce identical text (for example during an independent
+    prefix replay). Only successful results are kept, keyed by the SHA-256 of
+    the complete text, in the private replay scope.
     """
     scope = _replay_projections.get()
     if scope is None:
@@ -1233,7 +1469,7 @@ def _validated_slot_json(text):
     return slot
 
 
-def calculate_match(slot, item, *, _observe_match=None):
+def _prepare_match_inputs(slot, item):
     snapshot = slot.snapshot_fingerprint
     ctx = MatchContext(
         match_id=item.match_id,
@@ -1279,10 +1515,36 @@ def calculate_match(slot, item, *, _observe_match=None):
         "effective_health": item.health,
     }
     anchor = continuation_anchor(SimpleNamespace(**inputs))
-    result = _simulate_slot_match(ctx, seed=item.seed, anchor=anchor, health=item.health)
+    return ctx, inputs, anchor
+
+
+def _slot_effect_roster(players):
+    """Index the original ordered roster once, only for one bulk slot."""
+    indexed = {}
+    for position, player in enumerate(players):
+        indexed.setdefault(player.player_id, []).append((position, player))
+    return players, indexed
+
+
+def _effect_players(players, roster, ids):
+    if roster is None or roster[0] is not players:
+        # Never use an index belonging to another frozen slot.
+        return players
+    # Match the full-scan predicate exactly, including order, missing
+    # participants and duplicates in malformed input. Never substitute the
+    # frozen projection's form/sharpness/fatigue for the actual roster.
+    selected = [
+        item for pid in dict.fromkeys(ids) for item in roster[1].get(pid, ())
+    ]
+    return tuple(player for _, player in sorted(selected, key=lambda item: item[0]))
+
+
+def _finalize_slot_match(slot, ctx, inputs, anchor, result, *, _observe_match=None, _effect_roster=None):
     snapshots = [] if _observe_match is not None else None
+    ids = (ctx.player_a.player.player_id, ctx.player_b.player.player_id)
+    players = _effect_players(slot.players, _effect_roster, ids)
     _, effects = continuation_effects(
-        SimpleNamespace(players=slot.players), ctx, result, inputs["state_policy"],
+        SimpleNamespace(players=players), ctx, result, inputs["state_policy"],
         _observe_result=snapshots.append if snapshots is not None else None,
     )
     match = CalendarContinuationMatch(
@@ -1291,6 +1553,98 @@ def calculate_match(slot, item, *, _observe_match=None):
     if snapshots is not None and len(snapshots) == 1:
         _observe_match(match, snapshots[0])
     return match
+
+
+def _simulate_worker_task(task):
+    ctx_json, seed, anchor, health_json = task
+    ctx = MatchContext.model_validate_json(ctx_json)
+    health = EffectiveMatchHealthSnapshot.model_validate_json(health_json)
+    result = MatchEngine(DeterministicRng(seed)).simulate(
+        ctx, log_anchor_hash=anchor, effective_match_health=health,
+    )
+    return result.model_dump_json()
+
+
+_SLOT_POOL_LOCK = threading.Lock()
+_SLOT_POOL = None
+_SLOT_POOL_SIZE = 0
+
+
+def _close_slot_pool():
+    global _SLOT_POOL, _SLOT_POOL_SIZE
+    with _SLOT_POOL_LOCK:
+        if _SLOT_POOL is not None:
+            _SLOT_POOL.terminate()
+            _SLOT_POOL.join()
+            _SLOT_POOL = None
+            _SLOT_POOL_SIZE = 0
+
+
+atexit.register(_close_slot_pool)
+
+
+def _get_slot_pool(workers: int):
+    global _SLOT_POOL, _SLOT_POOL_SIZE
+    with _SLOT_POOL_LOCK:
+        if _SLOT_POOL is not None and _SLOT_POOL_SIZE == workers:
+            return _SLOT_POOL
+        if _SLOT_POOL is not None:
+            _SLOT_POOL.terminate()
+            _SLOT_POOL.join()
+        _SLOT_POOL = multiprocessing.get_context("fork").Pool(processes=workers)
+        _SLOT_POOL_SIZE = workers
+        return _SLOT_POOL
+
+
+def _slot_worker_count() -> int:
+    raw = os.environ.get("SQUASH_GEN2_SLOT_WORKERS", "1")
+    try:
+        n = int(raw)
+    except ValueError:
+        return 1
+    return n if (n > 1 and sys.platform == "linux") else 1
+
+
+def _calculate_slot_matches_parallel(slot, playable, workers: int):
+    prepared = [_prepare_match_inputs(slot, item) for item in playable]
+    tasks = [
+        (ctx.model_dump_json(), item.seed, anchor, item.health.model_dump_json())
+        for item, (ctx, _inputs, anchor) in zip(playable, prepared, strict=True)
+    ]
+    pool = _get_slot_pool(min(workers, len(playable)))
+    result_jsons = pool.map(_simulate_worker_task, tasks)
+    roster = _slot_effect_roster(slot.players)
+    return tuple(
+        _finalize_slot_match(
+            slot, ctx, inputs, anchor, MatchResult.model_validate_json(res_json),
+            _effect_roster=roster,
+        )
+        for (ctx, inputs, anchor), res_json in zip(prepared, result_jsons, strict=True)
+    )
+
+
+def _sourced_matches(slot, playable, roster):
+    """The matches played by the active source, or None to play them here."""
+    source, scope = slot_match_source.get(), _replay_projections.get()
+    if source is None or (scope is not None and scope.get("match_results") is not None):
+        return None
+    results = source(slot, playable, _prepare_match_inputs)
+    if results is None:
+        return None
+    played = [None] * len(playable)
+    with closing(results):
+        for index, (ctx, inputs, anchor), result in results:
+            played[index] = _finalize_slot_match(slot, ctx, inputs, anchor, result, _effect_roster=roster)
+    return tuple(played)
+
+
+def calculate_match(slot, item, *, _observe_match=None, _effect_roster=None):
+    ctx, inputs, anchor = _prepare_match_inputs(slot, item)
+    result = _simulate_slot_match(ctx, seed=item.seed, anchor=anchor, health=item.health)
+    return _finalize_slot_match(
+        slot, ctx, inputs, anchor, result, _observe_match=_observe_match,
+        _effect_roster=_effect_roster,
+    )
 
 
 def _simulate_slot_match(context, *, seed, anchor, health):
@@ -1342,10 +1696,26 @@ def accept_slot(checkpoint, slot, *, match_id=None, _observe_match=None):
                 f"Global slot {slot.number}: player {pid} collides in {', '.join(ids)}"
             )
     playable = tuple(s for s in selected if s.match_id not in walkovers)
-    if _observe_match is None or slot.accepted or len(playable) < 2:
+    workers = _slot_worker_count()
+    if (
+        workers > 1
+        and _observe_match is None
+        and _replay_projections.get() is None
+        and len(playable) >= 4
+    ):
+        played = _calculate_slot_matches_parallel(slot, playable, workers)
+    elif len(playable) < 2:
+        # Keep the ordinary full roster scan for isolated matches.
         played = tuple(calculate_match(slot, item) for item in playable)
     else:
-        played = tuple(calculate_match(slot, item, _observe_match=_observe_match) for item in playable)
+        roster = _slot_effect_roster(slot.players)
+        observer = None if slot.accepted else _observe_match
+        played = _sourced_matches(slot, playable, roster) if observer is None else None
+        if played is None:
+            played = tuple(
+                calculate_match(slot, item, _observe_match=observer, _effect_roster=roster)
+                for item in playable
+            )
     accepted = tuple(sorted((*slot.accepted, *played), key=lambda m: m.match_id))
     nonplayed = tuple(sorted((*slot.walkovers, *(walkovers[s.match_id] for s in selected
         if s.match_id in walkovers)), key=lambda m: m.match_id))

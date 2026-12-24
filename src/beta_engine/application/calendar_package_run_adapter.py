@@ -25,6 +25,50 @@ CALENDAR_EVENT_ENTITY_KIND = "calendar.event.v1"
 CALENDAR_SCOPE = "season_calendar"
 
 
+def calendar_package_entities(
+    calendar: SeasonCalendar,
+) -> tuple[PackageEntity, ...]:
+    """Serialize both ordinary Calendar documents and blocked design previews."""
+    valid = not calendar.validation_errors
+    metadata_payload = {
+        "season": str(calendar.season),
+        "metadata": (
+            calendar.metadata.model_dump(mode="json")
+            if calendar.metadata is not None
+            else None
+        ),
+        "validation_warnings": [
+            item.model_dump(mode="json") for item in calendar.validation_warnings
+        ],
+        "validation_errors": [
+            item.model_dump(mode="json") for item in calendar.validation_errors
+        ],
+    }
+    entities = [
+        PackageEntity(
+            source_entity_id=CALENDAR_METADATA_ENTITY_ID,
+            entity_kind=CALENDAR_METADATA_ENTITY_KIND,
+            entity_schema_version=1,
+            scope=CALENDAR_SCOPE,
+            payload=metadata_payload,
+            valid=valid,
+        )
+    ]
+    for event in sorted(calendar.events, key=lambda item: item.event_id):
+        entities.append(
+            PackageEntity(
+                source_entity_id=event.event_id,
+                entity_kind=CALENDAR_EVENT_ENTITY_KIND,
+                entity_schema_version=1,
+                scope=CALENDAR_SCOPE,
+                payload=event.model_dump(mode="json"),
+                valid=valid,
+            )
+        )
+
+    return tuple(entities)
+
+
 class RunCalendarEventProvenance(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -92,40 +136,6 @@ class CalendarPackageRunAdapter:
             )
 
         package_id = self.package_id_for_season(season)
-        metadata_payload = {
-            "season": str(calendar.season),
-            "metadata": (
-                calendar.metadata.model_dump(mode="json")
-                if calendar.metadata is not None
-                else None
-            ),
-            "validation_warnings": [
-                item.model_dump(mode="json") for item in calendar.validation_warnings
-            ],
-            "validation_errors": [
-                item.model_dump(mode="json") for item in calendar.validation_errors
-            ],
-        }
-        entities = [
-            PackageEntity(
-                source_entity_id=CALENDAR_METADATA_ENTITY_ID,
-                entity_kind=CALENDAR_METADATA_ENTITY_KIND,
-                entity_schema_version=1,
-                scope=CALENDAR_SCOPE,
-                payload=metadata_payload,
-            )
-        ]
-        for event in sorted(calendar.events, key=lambda item: item.event_id):
-            entities.append(
-                PackageEntity(
-                    source_entity_id=event.event_id,
-                    entity_kind=CALENDAR_EVENT_ENTITY_KIND,
-                    entity_schema_version=1,
-                    scope=CALENDAR_SCOPE,
-                    payload=event.model_dump(mode="json"),
-                )
-            )
-
         return CanonicalPackageDocument(
             package_type=PackageType.CALENDAR,
             package_id=package_id,
@@ -138,7 +148,7 @@ class CalendarPackageRunAdapter:
                 ),
             },
             explicit_scope=(CALENDAR_SCOPE,),
-            entities=tuple(entities),
+            entities=calendar_package_entities(calendar),
         )
 
     @staticmethod

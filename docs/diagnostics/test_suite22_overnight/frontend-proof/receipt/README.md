@@ -1,0 +1,16 @@
+# Exact checkout receipt without a path argument
+
+This follow-up targets only the Fast CI changed-frontend step. The earlier records in the parent directory describe the original code. The revised control uses commit `b4218661a10a265780e449f35dfe2a8e6bde144c` against `642e209574408af660c8c44713e6e6133812aad9`.
+
+[SonarCloud check 152354423837](https://github.com/Jasmetk0/squash-tour-beta/runs/152354423837) rejected the original PR head `ad6c33f698a4baa8d9372e9c90e62fbb853585e4` because the helper opened a path taken from a command-line argument. The new helper rejects path arguments. The Bash step owns the freshly created private directory, the expected checkout bytes and the output descriptor. The helper sends exactly the validated ASCII SHA to descriptor 3 after its second checkout check. Bash compares the files byte for byte. An empty, truncated, wrong, newline-extended or NUL-extended receipt cannot satisfy this check.
+
+The first replacement `2e54883e2395daf7eb82f10e24b5bd2c5de0fc00` and its formatting commit `e6305577212704ba26ba1122dc1e22bd8c5096f6` could overwrite an existing completed file after the directory was created. Independent testing also found that the earlier argument-based helper could accept a prefilled identical SHA if the interpreter were replaced by a no-op. Both cases required synthetic interference after mktemp. The final step rejects occupied paths including dangling links before redirection and enables Bash noclobber. The tests cover all three paths and three occupancy types. This does not isolate a malicious process with the same user's access to the runner.
+
+## Reproduction and limits
+
+Run `python -m pytest -o addopts= -q tests/application/test_fast_ci_frontend_git.py` from the repository root with the locked Fast CI environment on Ubuntu. All 29 cases in this file passed. Two static tests apply independently of platform. The other cases require Bash and the Linux command fixture. They are outside the current dedicated Windows selection.
+
+- [Focused execution](verification.json) includes the 29 cases plus six existing workflow cases, 35 passes in 3.60 pytest seconds. [Thirteen workflow mutations](static.json) were rejected with both positive controls intact.
+- [Paired Git replays](replay.json) cover 29 command comparisons and seven simulated live identity checks. [Six path controls](paths.json) include symlink, line-break and leading hyphen cases. [All 884 tracked web/src names](mapping.json) retained the old target mapping on regular file placeholders. Both ordered mapping digests were `862d8e9754af86757ee1b9bd0df7c3f77327cace06a62d4e6dd0acadf6f3732f`.
+- [Independent report](frontend-fd-b4218661.json) and [235 sanitized records](frontend-fd-b4218661.jsonl) across revisions. All 101 records at the final code pin were as expected, including 28 command faults, 11 occupancy combinations, ten bad receipts and ten invalid live states. No captured npm shim inherited descriptor 3.
+- The paired and adversarial scripts used real temporary Git repositories, actual Bash and a substitute npm or gh when capturing arguments. No product test, API success, reduction in cost or acceptance gate is credited to these fixtures. Retain the independent stable tests, build, quality checks and manual suites.

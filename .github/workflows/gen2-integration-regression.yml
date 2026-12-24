@@ -1,0 +1,114 @@
+name: Gen II integration candidate regression
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-8526wd-joint']
+    paths: ['.github/workflows/gen2-integration-regression.yml', 'src/beta_engine/experiment_gen2/**']
+permissions:
+  contents: read
+# Only the newest commit can be accepted, so an overtaken run frees its runners.
+concurrency:
+  group: gen2-integration-regression-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  # The complete backend and frontend suites, several pytest processes per runner,
+  # with proof by test identity that every collected test ran once. It is long,
+  # so a push runs it only if the message of its last commit asks for it. A skipped
+  # suite is not an accepted one: acceptance needs this job and every mode below
+  # on the same final commit.
+  suite:
+    name: Full suite
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full regression]')
+    uses: ./.github/workflows/full-test-suite.yml
+  gen2-modes:
+    name: Gen II ${{ matrix.mode.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        # value: switches with a verify mode. plain: switches that are only on or off.
+        # profile: the proposed performance profile. extra: opt-in switches that
+        # change what a check covers or how data is stored, outside the profile.
+        # SQUASH_GEN2_HISTORY_ON_DEMAND belongs to the profile but changes the
+        # answer of the overview, and most contracts here read the complete one.
+        # test_gen2_closed_seasons.py and test_gen2_admin_reads_combined.py turn it
+        # on themselves, so every mode still runs it together with its switches.
+        # A test whose subject is one switch, or the plain path without it, sets that
+        # switch itself. It must pass in every mode, never be left out of one.
+        mode:
+          - {id: 'off-compiled', name: 'switches off, compiled verified', native: 'verify', value: '0', plain: '0', heads: '0', extra: '0'}
+          - {id: 'off-python', name: 'switches off, Python fallback', native: 'off', value: '0', plain: '0', heads: '0', extra: '0'}
+          - {id: 'verify', name: 'profile verified', native: 'verify', value: 'verify', plain: '1', heads: 'verify', extra: '0'}
+          - {id: 'on', name: 'profile on', native: 'on', value: '1', plain: '1', heads: 'process', extra: '0'}
+          - {id: 'extra', name: 'profile and every opt-in switch on', native: 'on', value: '1', plain: '1', heads: 'stored', extra: '1'}
+    env:
+      PYTHONPATH: 'src:.'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      SQUASH_GEN2_CPP_CANONICAL: ${{ matrix.mode.native }}
+      SQUASH_GEN2_ENTRY_EVIDENCE_REUSE: ${{ matrix.mode.value }}
+      SQUASH_GEN2_PREPARED_APPLICATION_REUSE: ${{ matrix.mode.value }}
+      SQUASH_GEN2_SHARED_FIELD_SETS: ${{ matrix.mode.value }}
+      SQUASH_GEN2_TERMINAL_DIGEST_REUSE: ${{ matrix.mode.value }}
+      SQUASH_GEN2_COMPACT_HISTORY: ${{ matrix.mode.value }}
+      SQUASH_GEN2_NATIVE_MATCH_RNG: ${{ matrix.mode.value }}
+      SQUASH_GEN2_ARCHIVE_FACTS: ${{ matrix.mode.value }}
+      SQUASH_GEN2_WEEK_TEXT_REUSE: ${{ matrix.mode.plain }}
+      SQUASH_GEN2_STEP_GC_PAUSE: ${{ matrix.mode.plain }}
+      SQUASH_GEN2_COMPLETED_RESULT_REUSE: ${{ matrix.mode.plain }}
+      SQUASH_GEN2_CPP_WEEK_COMPOSITION: ${{ matrix.mode.plain }}
+      SQUASH_GEN2_MATCH_WORKERS: ${{ matrix.mode.value }}
+      SQUASH_GEN2_CONTENT_GUARD: ${{ matrix.mode.value }}
+      SQUASH_GEN2_DRAW_PLAN_REUSE: ${{ matrix.mode.value }}
+      SQUASH_GEN2_FINALS_AHEAD: ${{ matrix.mode.plain }}
+      SQUASH_GEN2_SAVED_READER: ${{ matrix.mode.plain }}
+      SQUASH_GEN2_THREADED_DEFLATE: ${{ matrix.mode.plain }}
+      SQUASH_GEN2_VERIFIED_HEADS: ${{ matrix.mode.heads }}
+      SQUASH_GEN2_SEALED_MATCHES: ${{ matrix.mode.extra }}
+      SQUASH_GEN2_FINALS_DIRECT_EVENTS: ${{ matrix.mode.extra }}
+      SQUASH_GEN2_DENSE_ARCHIVE: ${{ matrix.mode.extra }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+      - name: Creation, journal, Save, Restart, Replay, Restore, Fork and history contracts
+        run: |
+          unset GITHUB_EVENT_NAME
+          python tools/run_test_lanes.py --lanes 3 --output "$RUNNER_TEMP/lanes" \
+            tests/experiment_gen2 tests/api/test_gen2_*.py tests/domain/test_entry_portfolio_result_v2.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mode-${{ matrix.mode.id }}
+          path: ${{ runner.temp }}/lanes/
+          retention-days: 14
+  gen2-modes-coverage:
+    name: Gen II modes ran every test
+    needs: gen2-modes
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: mode-*
+          path: ${{ runner.temp }}/modes
+      - name: Check each mode by test identity
+        run: |
+          status=0
+          for mode in off-compiled off-python verify on extra; do
+            echo "== $mode"
+            python tools/diagnostics/check_test_partition.py "$RUNNER_TEMP/modes/mode-$mode" || status=1
+          done
+          exit $status

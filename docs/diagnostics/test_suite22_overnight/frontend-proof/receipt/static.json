@@ -1,0 +1,21 @@
+{
+  "candidate": "b4218661a10a265780e449f35dfe2a8e6bde144c",
+  "method": "Run the two committed static workflow controls on an in-memory copy of parsed Fast CI YAML. Each fixture changes that copy only. Positive original before and after. These checks do not evaluate Actions expressions or run jobs.",
+  "before": "pass",
+  "mutations": {
+    "changed step condition false": "rejected",
+    "live step condition false": "rejected",
+    "stable step condition false": "rejected",
+    "skip entire job": "rejected",
+    "continue on error job": "rejected",
+    "continue on error step": "rejected",
+    "replace shell": "rejected",
+    "job shell override": "rejected",
+    "duplicate changed step name": "rejected",
+    "drop stable target": "rejected",
+    "drop backend selector path": "rejected",
+    "depth one": "rejected",
+    "persist credentials": "rejected"
+  },
+  "after": "pass"
+}

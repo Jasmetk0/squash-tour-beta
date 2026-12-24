@@ -1,0 +1,56 @@
+{
+  "package_type": "Category",
+  "package_id": "native-cup-profile",
+  "source_version": 1,
+  "provenance": {
+    "description": "Original fictional tournament for internal testing"
+  },
+  "explicit_scope": [
+    "native_tour_edition"
+  ],
+  "entities": [
+    {
+      "source_entity_id": "native-cup",
+      "entity_kind": "calendar_tournament_edition.v2",
+      "entity_schema_version": 2,
+      "scope": "native_tour_edition",
+      "payload": {
+        "schema_version": "calendar_tournament_edition.v2",
+        "simulation_seed": 891,
+        "edition_id": "native-cup",
+        "name": "Native Cup",
+        "week": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "weeks_per_year": 52,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "season_count": 2
+          },
+          "season_index": 0,
+          "week": 3
+        },
+        "announcement_week": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "weeks_per_year": 52,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "season_count": 2
+          },
+          "season_index": 0,
+          "week": 2
+        },
+        "start_slot": 1,
+        "main_entrant_count": 4,
+        "ranked": true,
+        "validity_weeks": 52,
+        "point_table": {
+          "champion": 100,
+          "finalist": 60,
+          "semifinal": 30
+        }
+      }
+    }
+  ]
+}

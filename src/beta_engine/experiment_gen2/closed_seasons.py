@@ -1,0 +1,354 @@
+"""Closed Editions of a long career on demand, for the dedicated L5 Admin.
+
+The ordinary inspection projects every closed Edition before the Admin can
+show anything, so its first answer grows with each played tournament. This
+opt-in reader answers with the open Editions and a catalogue of the closed
+ones, those of the current season included. Their matches are read when an
+operator opens an Edition or a season, by the same strict projection. Preview, simulation, Save and replay use none
+of it, and nothing here is persisted.
+"""
+
+import json
+import os
+from contextlib import closing, contextmanager, nullcontext
+
+from beta_engine.application.calendar_tour_evidence import (
+    append_contributions,
+    counted_sources,
+)
+from beta_engine.domain.tournaments.calendar_global_slots import (
+    global_replay_projection_scope,
+)
+from beta_engine.experiment_gen2 import inspection_workers as workers
+from beta_engine.experiment_gen2 import sealed_matches
+from beta_engine.experiment_gen2.edition_inspection import (
+    EditionInspection,
+    _decode_event,
+    _directory,
+    _event,
+    _project_tail,
+    _Projection,
+    _read,
+    _scan,
+)
+from beta_engine.experiment_gen2.history_lookup import read_all, without_other_matches
+from beta_engine.experiment_gen2.l5store import u_text
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
+
+FLAG = "SQUASH_GEN2_HISTORY_ON_DEMAND"
+_MATCH = "match:"
+_TRANSITION_STATE = frozenset(("ranking", "lifecycle", "health_states", "sporting", "ages"))
+
+
+def enabled():
+    return os.environ.get(FLAG) == "1"
+
+
+def _owners(keys, ids):
+    """Requested Editions with a match in a segment. Match IDs begin with their Edition."""
+    owners = set()
+    for key in keys:
+        if key.startswith(_MATCH):
+            match_id = key[len(_MATCH):]
+            cut = match_id.rfind(":")
+            while cut > 0:
+                if match_id[:cut] in ids:
+                    owners.add(match_id[:cut])
+                    break
+                cut = match_id.rfind(":", 0, cut)
+    return owners
+
+
+def _editions(keys):
+    return {key[len(_MATCH):].partition(":")[0] for key in keys if key.startswith(_MATCH)}
+
+
+def _mentioning(texts, ids):
+    """Leave out played slots that never name a requested Edition, and the matches of other Editions.
+
+    Every byte is still read against its digest. Week boundaries and all
+    other event shapes stay, and so does each slot that names an Edition.
+    The exact fingerprint of the played Edition is checked afterwards.
+    """
+    names = tuple(u_text(eid) for eid in ids)
+    # Match IDs begin with their Edition.
+    fields = tuple(f'"match_id":{name[:-1]}:' for name in names)
+    for text in texts:
+        if not text.startswith('{"accepted":'):
+            yield text
+        elif any(name in text for name in names):
+            yield without_other_matches(text, fields)
+
+
+def _sealed_texts(sink, digests, ids, missing):
+    """Like ``_mentioning``, up to the last match in ``missing``.
+
+    A slot known to belong to other Editions is not read again. ``missing``
+    are the matches that the segment keys promise. They only end the reading:
+    the confirmed fingerprint is that of all matches, or strict decoding decides.
+    """
+    wanted = [digest for digest in digests if sealed_matches.may_concern(digest, ids)]
+    with closing(read_all(sink, wanted)) as texts:
+        for digest, text in zip(wanted, texts):
+            owners = sealed_matches.remember(digest, text) if text.startswith('{"accepted":') else None
+            if owners is None or not owners.isdisjoint(ids):
+                yield text
+                if not missing:
+                    return
+
+
+def _sealed_rows(runtime, ids, parts, promised):
+    """The rows of confirmed canonical Editions by their fingerprint, or None where only strict decoding decides."""
+    if any(json.loads(_read(runtime, digest))["edition"]["schema_version"] != "calendar_tournament_edition.v4"
+           for digest in ids.values()):
+        return None
+    fields = tuple(f'"match_id":{u_text(eid)[:-1]}:' for eid in ids)
+
+    missing = set(promised)
+
+    def load(_, text, roster):
+        event = sealed_matches.load_slot(text, fields, roster, _decode_event)
+        missing.difference_update(match.match_id for match in getattr(event, "accepted", ()))
+        return event
+
+    projection = _Projection(runtime, ids)
+    digests = [digest for _, values in parts for digest in values]
+    try:
+        with paused_cyclic_gc(), closing(_sealed_texts(runtime.sink, digests, ids, missing)) as texts:
+            _scan(projection, texts, load=load)
+    except (ValueError, AttributeError):
+        return None
+    return projection.rows
+
+
+def _selected_rows(runtime, ids, events):
+    """Rows found through segment keys. A key is a hint: a missing row proves nothing."""
+    parts, whole, promised = [], True, []
+    for start, values, keys in workers._keyed_segments(runtime, events):
+        owners = _owners(keys, ids)
+        if not owners:
+            continue
+        if start and _event(runtime, values[0]) is not None:
+            return {}  # Not a week boundary, so the segment cannot be read alone.
+        parts.append((start, values))
+        whole = whole and len(_editions(keys)) == len(owners)
+        promised += [key[len(_MATCH):] for key in keys if _owners((key,), ids)]
+    if not parts:
+        return {}
+    sealed = _sealed_rows(runtime, ids, parts, promised) if len(ids) == 1 and sealed_matches.mode() else None
+    if sealed and sealed_matches.mode() == "1":
+        return sealed
+    rows = _strict_rows(runtime, ids, parts, whole)
+    if sealed and sealed != rows:
+        raise G2IntegrityError("Sealed matches differ from their strict decoding")
+    return rows
+
+
+def _strict_rows(runtime, ids, parts, whole):
+    rows = workers.segment_rows(runtime, ids, parts) if whole else None
+    if rows is not None:
+        return rows
+    projection = _Projection(runtime, ids)
+    # The decoded slots are acyclic, and one Edition has only a few of them: do not trace them again and again.
+    pause = paused_cyclic_gc() if len(ids) == 1 else nullcontext()
+    with pause, closing(read_all(runtime.sink, [digest for _, values in parts for digest in values])) as texts:
+        _scan(projection, texts if whole else _mentioning(texts, ids), load=lambda _, text, roster: _decode_event(text, roster))
+    return projection.rows
+
+
+def _absent(ids, rows):
+    return {eid: digest for eid, digest in ids.items() if eid not in rows}
+
+
+def _window_rows(runtime, ids):
+    projection = _Projection(runtime, ids)
+    with global_replay_projection_scope():
+        projection.add(runtime.cp.tournaments, runtime.cp.events)
+    return projection.rows
+
+
+def _project(runtime, ids, events):
+    """Strict evidence of exactly these closed Editions, in their given order."""
+    if not ids:
+        return {}
+    rows = _selected_rows(runtime, ids, events)
+    missing = _absent(ids, rows)
+    if missing:
+        # A closed Edition can keep its matches in the active window, as long
+        # as an overlapping cross-week Edition is still open.
+        rows = {**rows, **_window_rows(runtime, missing)}
+        missing = _absent(ids, rows)
+    if missing:
+        # The complete closed prefix decides, as in a full inspection.
+        rows = {**rows, **_project_tail(runtime, tuple(missing.values()), events)}
+    return {eid: rows[eid] for eid in ids}
+
+
+def deferred_state(state):
+    """Parts of the Tour window that the overview only counts, as a Pydantic ``exclude``.
+
+    A mid-season window holds every ranking since the oldest open Entry and the
+    complete results of its commands, both of which no overview shows.
+    """
+    if state is None:
+        return None
+    return {"receipts": True, "rankings": set(range(len(state.rankings) - 1))}
+
+
+def brief_command(value):
+    """A Preview or result without the complete new state of the career.
+
+    An Entry decision holds every private application so far, and a week
+    transition the whole next ranking and all player states. The operator sees
+    the published lists and the new week in the next overview; the Preview
+    fingerprint still covers all of it.
+    """
+    if not enabled() or not isinstance(value, dict):
+        return value
+    if isinstance(value.get("impact"), dict):
+        return {**value, "impact": brief_command(value["impact"])}
+    if isinstance(value.get("target_week"), dict) and isinstance(value.get("ranking"), dict):
+        return {**{key: item for key, item in value.items() if key not in _TRANSITION_STATE}, "deferred": {
+            "ranking_rows": len(value["ranking"].get("rows", ())),
+        }}
+    entry = value.get("entry")
+    if not isinstance(entry, dict) or not isinstance(entry.get("portfolio_result"), dict):
+        return value
+    kept = {key: item for key, item in entry.items() if key not in ("portfolio_result", "resolution")}
+    return {**value, "entry": {**kept, "deferred": {
+        "applications": len(entry["portfolio_result"].get("applications", ())),
+        "changed": len(entry["portfolio_result"].get("changed", ())),
+    }}}
+
+
+def saved_part(runtime, name, build, source):
+    """A part of the overview that shows only Saved data, read once per ``source(runtime)``.
+
+    No unsaved step can change it and few Saves do, but each of them is followed
+    by an overview. A changed source or a write by any other process ends its
+    validity. Callers never change the value.
+    """
+    if not enabled():
+        return build(runtime)
+    source = (runtime.run_id, runtime.pointer_id, source(runtime),
+              runtime.store.db.execute("PRAGMA data_version").fetchone()[0])
+    if runtime.saved_parts is None or runtime.saved_parts[0] != source:
+        runtime.saved_parts = source, {}
+    parts = runtime.saved_parts[1]
+    if name not in parts:
+        parts[name] = build(runtime)
+    return parts[name]
+
+
+def closed_edition(runtime, edition_id):
+    """Strict evidence of one closed Edition of any opened Saved revision."""
+    segment = runtime._segment_element("tour.editions", "ed:" + edition_id)
+    for digest in segment["elements"] if segment is not None else ():
+        if json.loads(_read(runtime, digest))["edition"]["edition_id"] == edition_id:
+            return json.loads(_project(runtime, {edition_id: digest}, _directory(runtime, "cp.events"))[edition_id][0])
+    raise G2IntegrityError("Confirmed Edition has no authenticated result")
+
+
+class ClosedSeasons(EditionInspection):
+    """The Admin cache of one runtime, holding only the Editions asked for so far."""
+
+    def __init__(self):
+        super().__init__()
+        self.catalog = {}  # edition ID: (authority digest, public row), in closing order
+
+    def _read_catalog(self, runtime, editions, known):
+        catalog = dict(known)
+        for digest in editions[len(known):]:
+            edition = json.loads(_read(runtime, digest))["edition"]
+            eid = edition["edition_id"]
+            if eid in catalog:
+                raise G2IntegrityError("Duplicate closed Edition")
+            catalog[eid] = digest, {"edition_id": eid, "name": edition["name"], "week": edition["week"]}
+        return catalog
+
+    def _synchronize(self, runtime, version):
+        """Follow the closed directories. Rows survive only an append by this Admin."""
+        same = self._same_source(runtime, version)
+        if (same and runtime.closed["tour.editions"].base == len(self.editions)
+                and runtime.closed["cp.events"].base == len(self.events)):
+            return
+        editions = _directory(runtime, "tour.editions")
+        events = _directory(runtime, "cp.events")
+        extends = same and self._extends(editions, events)
+        catalog = self._read_catalog(runtime, editions, self.catalog if extends else {})
+        self.install(runtime, version, editions, events, self.rows if extends else {})
+        self.catalog = catalog
+
+    def _season(self, season_index):
+        return [eid for eid, (_, row) in self.catalog.items() if row["week"]["season_index"] == season_index]
+
+    def _load(self, runtime, wanted):
+        missing = {eid: self.catalog[eid][0] for eid in wanted if eid not in self.rows}
+        self.rows = {**self.rows, **_project(runtime, missing, self.events)}
+
+    def _refresh(self, runtime, version):
+        self._synchronize(runtime, version)
+
+    def _compact(self, runtime, wanted):
+        counted = counted_sources(runtime.state)
+        evidence, contributions = {}, {}
+        for eid in wanted:
+            text, results = self.rows[eid]
+            evidence[eid] = json.loads(text)
+            append_contributions(contributions, results, runtime.state.week, counted)
+        return evidence, contributions
+
+    def _combine(self, runtime, view):
+        if self.catalog.keys() & view["edition_evidence"].keys():
+            raise G2IntegrityError("Edition is present in both closed and live history")
+        seasons = {}
+        for _, row in self.catalog.values():
+            seasons.setdefault(row["week"]["season_index"], []).append(row)
+        return {
+            **view,
+            "deferred_history": {
+                "schema_version": "gen2_deferred_history.v2",
+                "seasons": [{"season_index": index, "editions": rows} for index, rows in sorted(seasons.items())],
+                # Evidence and point contributions of this view leave all these Editions out.
+                "complete": not seasons,
+                # The state of this view leaves these out; see deferred_state.
+                "receipts": len(runtime.state.receipts),
+                "earlier_rankings": max(0, len(runtime.state.rankings) - 1),
+            },
+        }
+
+    @contextmanager
+    def _unchanged(self, runtime):
+        db = runtime.store.db
+        if db.in_transaction:
+            raise G2ConflictError("Cannot publish uncommitted Edition evidence")
+        version = db.execute("PRAGMA data_version").fetchone()[0]
+        yield version
+        if db.execute("PRAGMA data_version").fetchone()[0] != version:
+            self.source = None
+            raise G2ConflictError("Saved history changed while reading Edition evidence")
+        runtime._check_head()
+
+    def detail(self, runtime, *, edition_id=None, season_index=None):
+        """Verified evidence of one closed Edition or season, or ``None`` outside the history."""
+        with self._unchanged(runtime) as version:
+            self._synchronize(runtime, version)
+            wanted = ([edition_id] if edition_id in self.catalog else []) if season_index is None else (
+                self._season(season_index))
+            if not wanted:
+                return None
+            self._load(runtime, wanted)
+            evidence, contributions = self._compact(runtime, wanted)
+        return {
+            "schema_version": "gen2_closed_history.v1",
+            "run_id": runtime.run_id,
+            "branch_id": runtime.pointer_id,
+            "saved_head_revision_id": runtime.head_id,
+            "draft_version": runtime.draft_version,
+            "checkpoint_fingerprint": runtime.cp_fp,
+            "tour_fingerprint": runtime.tour_fingerprint,
+            "editions": [self.catalog[eid][1] for eid in wanted],
+            "edition_evidence": evidence,
+            "contributions": contributions,
+        }

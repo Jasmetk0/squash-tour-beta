@@ -104,9 +104,9 @@ class PreAlphaFaxEntryValidationPolicyGateService:
                 else:
                     blocker = "application_validation_policy_unresolved"
                     detail = (
-                        "Current Entry decisions are frozen, but no automatic "
-                        "eligibility/deadline policy exists to resolve them without "
-                        "explicit Admin review."
+                        "The copied FAX slot is frozen. Automatic resolution needs "
+                        "recorded windows, public notice and player evidence under the "
+                        "effective policy. Unattended release remains blocked."
                     )
         else:
             blocker = "current_slot_not_entry"

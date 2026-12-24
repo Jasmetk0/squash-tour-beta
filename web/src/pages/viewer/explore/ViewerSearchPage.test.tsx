@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { ViewerTopbar } from '../../../components/ViewerTopbar'
 import { ViewerSearchPage } from './ViewerSearchPage'
 import { calendarEvent, historyEvent, savedCalendar, savedHistory } from '../../../test/viewerCalendarFixtures'
 
@@ -18,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   getViewerRunCalendar: vi.fn(),
   getViewerTournamentHistory: vi.fn(),
 }))
+vi.mock('../../../components/ViewerContextControls', () => ({ ViewerSeasonWeekSelector: () => null }))
 vi.mock('../../../api/client', () => ({
   getViewerPlayers: mocks.getViewerPlayers,
   getViewerCountries: mocks.getViewerCountries,
@@ -54,12 +56,13 @@ function Navigation(): JSX.Element {
   </>
 }
 
-function mount(url = '/viewer/search?keep=one&keep=two') {
+function mount(url = '/viewer/search?keep=one&keep=two', withTopbar = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
   function App(): JSX.Element {
     return <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[url]}>
         <Navigation />
+        {withTopbar && <ViewerTopbar />}
         <ViewerSearchPage />
       </MemoryRouter>
     </QueryClientProvider>
@@ -108,6 +111,19 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('Viewer Search submission (mocked GET API)', () => {
+  it.each([
+    ['en', 'Viewer results search', 'Search'],
+    ['cs', 'Vyhledávání ve výsledcích Vieweru', 'Hledat'],
+  ])('distinguishes the navigation search from the results form (%s)', (language, landmark, field) => {
+    mocks.language = language
+    mount('/viewer/search?q=Alice&keep=two', true)
+    const navigation = screen.getByRole('search', { name: 'Viewer search' })
+    const results = screen.getByRole('search', { name: landmark })
+    expect(within(navigation).getByRole('textbox', { name: 'Search players, countries, tournaments' })).toBeInTheDocument()
+    expect(within(results).getByRole('searchbox', { name: field })).toHaveValue('Alice')
+    expect(screen.getAllByRole('search')).toEqual([navigation, results])
+  })
+
   it('submits by Enter and button, preserving other parameters and waiting for submission while typing', async () => {
     const user = userEvent.setup()
     mount()

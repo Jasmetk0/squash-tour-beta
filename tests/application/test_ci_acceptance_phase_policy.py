@@ -80,7 +80,7 @@ def test_browser_structure_guard_runs_before_all_critical_partitions():
     assert guard["if"] == partitions["if"]
     assert "tests/application/test_admin_group_browser_ui_contract.py" in guard["run"]
     assert "GITHUB_EVENT_NAME=browser_authority_structure_acceptance" in guard["run"]
-    assert any("tools/run_pr_critical_shard.py" in step.get("run", "") for step in partitions["steps"])
+    assert any("tools/run_pr_critical_lanes.py" in step.get("run", "") for step in partitions["steps"])
     gate = jobs["backend-tests"]
     assert gate["name"] == "Backend PR critical"
     assert {"backend-preflight", "backend-critical-shards"} <= set(gate["needs"])
@@ -184,4 +184,4 @@ def test_long_season_clocks_are_separate_from_the_fast_w6_case():
     assert 'unset GITHUB_EVENT_NAME' in long_run
     assert 'test_two_closed_seasons_archive_compare_extend_and_restart[${CLOCK}]' in long_run
     full = yaml.load((workflows / 'full-test-suite.yml').read_text(), Loader=yaml.BaseLoader)
-    assert any('-m "not long_season"' in step.get('run', '') for step in full['jobs']['backend-full']['steps'])
+    assert any('--marker "not long_season"' in step.get('run', '') for step in full['jobs']['backend-full']['steps'])

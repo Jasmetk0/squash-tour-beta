@@ -1,0 +1,44 @@
+name: Verify the browser-tested PR merge
+description: The calling Actions step records an exact checkout proof after the real browser succeeds.
+inputs:
+  artifact-id:
+    description: ID returned by the browser job's own successful artifact upload.
+    required: true
+  artifact-digest:
+    description: Immutable archive digest returned by that upload.
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        PR_BASE: ${{ github.event.pull_request.base.sha }}
+        BROWSER_ARTIFACT_ID: ${{ inputs.artifact-id }}
+        BROWSER_ARTIFACT_DIGEST: ${{ inputs.artifact-digest }}
+      run: |
+        python3 -I - <<'PY'
+        import os, re, subprocess
+
+        checkout, base, head = (os.environ[key] for key in ("GITHUB_SHA", "PR_BASE", "PR_HEAD"))
+        if os.environ["GITHUB_EVENT_NAME"] != "pull_request" or not all(
+            re.fullmatch(r"[a-f0-9]{40}", value) for value in (checkout, base, head)
+        ):
+            raise SystemExit("Missing browser PR checkout identity")
+        if (not re.fullmatch(r"[1-9][0-9]*", os.environ["BROWSER_ARTIFACT_ID"])
+                or not re.fullmatch(r"[a-f0-9]{64}", os.environ["BROWSER_ARTIFACT_DIGEST"])):
+            raise SystemExit("Missing published browser evidence")
+        git = ["git", "--no-replace-objects"]
+        actual = subprocess.check_output(git + ["rev-parse", "--verify", "HEAD"], text=True).strip()
+        commit = subprocess.check_output(git + ["cat-file", "commit", "HEAD"])
+        parents = [line[7:].decode("ascii") for line in commit.partition(b"\n\n")[0].splitlines()
+                   if line.startswith(b"parent ")]
+        if actual != checkout or parents != [base, head]:
+            raise SystemExit("Browser did not test the current PR head on the claimed base")
+        # A tracked input marked assume-unchanged or skip-worktree can hide
+        # from git diff. The browser receipt must cover a full visible index.
+        tracked = subprocess.check_output(git + ["ls-files", "-v", "-z", "--", "."])
+        if not tracked.endswith(b"\0") or any(not entry.startswith(b"H ") for entry in tracked[:-1].split(b"\0")):
+            raise SystemExit("Browser requires a complete Git index without hidden files")
+        subprocess.run(git + ["diff", "--exit-code", "HEAD", "--", "."], check=True)
+        PY

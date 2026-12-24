@@ -5,7 +5,10 @@ from copy import deepcopy
 
 import pytest
 
-from tools.release_browser_readiness import known_prerequisite_error
+from tools.release_browser_readiness import (
+    STOCK_CAPABILITY_PATH, STOCK_CAPABILITY_URL, known_prerequisite_error,
+    known_stock_capability_absence, known_stock_capability_console,
+)
 
 pytestmark = pytest.mark.pr_critical
 IDENTITIES = {"run_id": "run-1", "branch_id": "branch-1"}
@@ -123,3 +126,50 @@ def test_scope_is_encoded_as_a_whole_identity():
         "calendar-standalone-match"
     )
     assert known_prerequisite_error(record, {"run_id": "run/1", "branch_id": "branch 1"})
+
+
+def stock_absence():
+    return {
+        "source": "browser", "method": "GET", "path": STOCK_CAPABILITY_PATH,
+        "url": STOCK_CAPABILITY_URL, "request_body": None, "status": 404,
+        "response_text": "",
+    }
+
+
+def stock_console():
+    return {
+        "type": "error", "location": {"url": STOCK_CAPABILITY_URL},
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    }
+
+
+def test_stock_gen2_absence_requires_both_exact_network_and_console():
+    record, message = stock_absence(), stock_console()
+    assert known_stock_capability_absence(record)
+    assert not known_prerequisite_error(record, IDENTITIES)
+    assert known_stock_capability_console(message, [record])
+    assert not known_stock_capability_console(message, [])
+
+
+@pytest.mark.parametrize("patch", [
+    {"method": "POST"}, {"status": 200}, {"status": 500}, {"status": "404"},
+    {"source": "observer_read_only_http"}, {"request_body": {}},
+    {"url": "http://127.0.0.1:8001/admin/gen2/capabilities"},
+    {"url": STOCK_CAPABILITY_URL + "?foreign=1"},
+    {"path": "/admin/gen2/other"}, {"response_text": "unreviewed response"},
+    {"response_body": {}}, {"failure": None}, {"body_read_error": "bad response"},
+])
+def test_stock_gen2_probe_does_not_hide_unreviewed_responses(patch):
+    record = {**stock_absence(), **patch}
+    assert not known_stock_capability_absence(record)
+    assert not known_stock_capability_console(stock_console(), [record])
+
+
+@pytest.mark.parametrize("patch", [
+    {"location": {"url": "http://127.0.0.1:8001/admin/gen2/capabilities"}},
+    {"location": {"url": STOCK_CAPABILITY_URL + "/other"}},
+    {"text": "Failed to load resource: the server responded with a status of 500"},
+    {"text": "Uncaught TypeError"}, {"type": "warning"},
+])
+def test_stock_gen2_probe_does_not_hide_unrelated_console_errors(patch):
+    assert not known_stock_capability_console({**stock_console(), **patch}, [stock_absence()])

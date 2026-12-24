@@ -13,6 +13,7 @@ from beta_engine.domain.matches.content_hash import (
     create_with_input_hash,
     create_with_validated_hash,
     hash_check_deferred,
+    model_sha256,
 )
 from beta_engine.domain.matches.timing import RestartDecisionFactor, RestartIntent
 
@@ -42,6 +43,9 @@ class MatchTimelineEventBase(BaseModel):
 
     @classmethod
     def _event_hash(cls, event: MatchTimelineEventBase) -> str:
+        known = model_sha256(event, ("event_hash", "event_hash_algorithm"))
+        if known is not None:
+            return known
         return cls._content_hash(
             event.model_dump(mode="json", exclude={"event_hash", "event_hash_algorithm"})
         )
@@ -199,6 +203,72 @@ class MatchTimelineLog(BaseModel):
     match_log_hash_algorithm: Literal["sha256"] = "sha256"
     match_log_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
 
+    @staticmethod
+    def _summarize_events(
+        events: list[MatchTimelineEvent],
+    ) -> dict[str, int | float]:
+        counts = {
+            "RALLY": 0,
+            "BETWEEN_RALLY_INTERVAL": 0,
+            "GAME_BREAK": 0,
+            "OBJECTIVE_DELAY": 0,
+        }
+        totals = {
+            "RALLY": 0.0,
+            "BETWEEN_RALLY_INTERVAL": 0.0,
+            "GAME_BREAK": 0.0,
+            "OBJECTIVE_DELAY": 0.0,
+        }
+        for event in events:
+            event_type = event.event_type
+            counts[event_type] += 1
+            totals[event_type] += event.elapsed_seconds
+        rally_s = round(totals["RALLY"], 3)
+        interval_s = round(totals["BETWEEN_RALLY_INTERVAL"], 3)
+        break_s = round(totals["GAME_BREAK"], 3)
+        delay_s = round(totals["OBJECTIVE_DELAY"], 3)
+        return {
+            "rally_event_count": counts["RALLY"],
+            "between_rally_interval_count": counts["BETWEEN_RALLY_INTERVAL"],
+            "game_break_count": counts["GAME_BREAK"],
+            "objective_delay_count": counts["OBJECTIVE_DELAY"],
+            "rally_elapsed_seconds": rally_s,
+            "between_rally_elapsed_seconds": interval_s,
+            "game_break_elapsed_seconds": break_s,
+            "objective_delay_elapsed_seconds": delay_s,
+            "total_elapsed_seconds": round(rally_s + interval_s + break_s + delay_s, 3),
+        }
+
+    @classmethod
+    def _build_log_values(
+        cls,
+        match_id: str,
+        input_snapshot_hash: str,
+        events: list[MatchTimelineEvent],
+        flags: tuple[bool, bool],
+    ) -> dict[str, object]:
+        dynamic_stamina_recovery, rules_applied = flags
+        unsupported = list(cls.model_fields["unsupported_timeline_components"].default)
+        if dynamic_stamina_recovery:
+            unsupported.remove("dynamic_stamina_recovery")
+        if rules_applied:
+            unsupported.remove("non_scoring_replay_rallies")
+            unsupported.remove("objective_delay_events")
+        summary = cls._summarize_events(events)
+        return {
+            "schema_version": (
+                "match_timeline_log.v2" if rules_applied else "match_timeline_log.v1"
+            ),
+            "match_id": match_id,
+            "input_snapshot_hash": input_snapshot_hash,
+            "events": tuple(events),
+            "total_timeline_events": len(events),
+            **summary,
+            "unsupported_timeline_components": tuple(unsupported),
+            "match_log_hash_algorithm": "sha256",
+            "match_log_hash": events[-1].event_hash if events else input_snapshot_hash,
+        }
+
     @classmethod
     def create(
         cls,
@@ -209,46 +279,25 @@ class MatchTimelineLog(BaseModel):
         dynamic_stamina_recovery: bool = False,
         rules_applied: bool = False,
     ) -> MatchTimelineLog:
-        rally_events = [event for event in events if event.event_type == "RALLY"]
-        intervals = [
-            event for event in events if event.event_type == "BETWEEN_RALLY_INTERVAL"
-        ]
-        game_breaks = [event for event in events if event.event_type == "GAME_BREAK"]
-        delays = [event for event in events if event.event_type == "OBJECTIVE_DELAY"]
-        delay_seconds = round(sum(event.elapsed_seconds for event in delays), 3)
-        rally_seconds = round(sum(event.elapsed_seconds for event in rally_events), 3)
-        interval_seconds = round(sum(event.elapsed_seconds for event in intervals), 3)
-        game_break_seconds = round(
-            sum(event.elapsed_seconds for event in game_breaks), 3
+        values = cls._build_log_values(
+            match_id,
+            input_snapshot_hash,
+            events,
+            (dynamic_stamina_recovery, rules_applied),
         )
-        unsupported = list(cls.model_fields["unsupported_timeline_components"].default)
-        if dynamic_stamina_recovery:
-            unsupported.remove("dynamic_stamina_recovery")
-        if rules_applied:
-            unsupported.remove("non_scoring_replay_rallies")
-            unsupported.remove("objective_delay_events")
-        return cls(
-            schema_version="match_timeline_log.v2"
-            if rules_applied
-            else "match_timeline_log.v1",
-            match_id=match_id,
-            input_snapshot_hash=input_snapshot_hash,
-            events=tuple(events),
-            total_timeline_events=len(events),
-            rally_event_count=len(rally_events),
-            between_rally_interval_count=len(intervals),
-            game_break_count=len(game_breaks),
-            objective_delay_count=len(delays),
-            objective_delay_elapsed_seconds=delay_seconds,
-            rally_elapsed_seconds=rally_seconds,
-            between_rally_elapsed_seconds=interval_seconds,
-            game_break_elapsed_seconds=game_break_seconds,
-            total_elapsed_seconds=round(
-                rally_seconds + interval_seconds + game_break_seconds + delay_seconds, 3
-            ),
-            unsupported_timeline_components=tuple(unsupported),
-            match_log_hash=(events[-1].event_hash if events else input_snapshot_hash),
-        )
+        return cls(**values)
+
+    @classmethod
+    def _construct_from_engine(
+        cls,
+        match_id: str,
+        input_snapshot_hash: str,
+        events: list[MatchTimelineEvent],
+        flags: tuple[bool, bool],
+    ) -> MatchTimelineLog:
+        # Engine-created timeline events are already validated and hashed once.
+        values = cls._build_log_values(match_id, input_snapshot_hash, events, flags)
+        return cls.model_construct(**values).validate_chain_and_totals()
 
     @model_validator(mode="after")
     def validate_chain_and_totals(self) -> MatchTimelineLog:

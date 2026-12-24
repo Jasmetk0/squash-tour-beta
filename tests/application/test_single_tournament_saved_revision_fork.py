@@ -300,6 +300,7 @@ def _stage_parallel_event_input(
     )
     parallel.event_id = second.event_id
     parallel.season_week = parallel.start_season_week = parallel.end_season_week = 1
+    parallel.year_week = 37  # Week 1 of this W61 source starts at Year Week 37.
     if preserve_week_two:
         events.insert(0, parallel)
     awards.calendar_service._save_registry(calendars)

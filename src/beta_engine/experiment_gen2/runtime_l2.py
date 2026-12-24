@@ -61,6 +61,8 @@ from beta_engine.experiment_gen2.ledger import (
     sha,
     u_text,
 )
+from beta_engine.experiment_gen2.private_copy import private_json_copy
+from beta_engine.experiment_gen2.prepared_application import share_application
 
 SUBMISSIONS_KEY = "tournament_application_submissions"
 TRIGGERS_KEY = "player_tour_entry_triggers"
@@ -122,7 +124,7 @@ def _model_dump(obj):
 class _Mirror:
     """In-memory production tables for the small DB-backed Saved components."""
 
-    def __init__(self, payload, run_id, branch_id):
+    def __init__(self, payload, run_id, branch_id, *, native=False):
         from sqlalchemy import create_engine
         from sqlalchemy.orm import Session
 
@@ -136,7 +138,20 @@ class _Mirror:
 
         self.run_id, self.branch_id = run_id, branch_id
         self.engine = create_engine("sqlite://")
-        Base.metadata.create_all(self.engine)
+        if native:
+            # Private in-memory projections for shared Entry and transition rules.
+            # No stock Run history, Saved, Working Draft or migration tables.
+            from beta_engine.infrastructure.db.models import (
+                PlayerTourEntryTriggerModel, RunBranchModel, RunContainerModel,
+                RunProspectModel, TournamentApplicationSubmissionAuthorityModel,
+                StagedCalendarRankingResultVersionModel, StagedCalendarRankingZeroVersionModel,
+            )
+            for model in (RunContainerModel, RunBranchModel, RunProspectModel,
+                          StagedCalendarRankingResultVersionModel, StagedCalendarRankingZeroVersionModel,
+                          PlayerTourEntryTriggerModel, TournamentApplicationSubmissionAuthorityModel):
+                model.__table__.create(self.engine)
+        else:
+            Base.metadata.create_all(self.engine)
         self.session = Session(self.engine)
         from beta_engine.infrastructure.db.models import RunBranchModel, RunContainerModel
 
@@ -292,6 +307,34 @@ def _freeze_heap(collect=False):
         gc.freeze()
 
 
+@contextlib.contextmanager
+def _loading_heap(*, borrowed=False):
+    """Decode a Saved head without rescanning its growing graph (Gen II-L5).
+
+    Automatic collections during a load repeatedly walk every model decoded so
+    far, and the release of a pause queues all of them in the youngest
+    generation. Collect the garbage that existed BEFORE the load, then let the
+    loader exempt finished strict decodes with ``_freeze_heap()``. They are
+    acyclic frozen models, so only reference counting ever frees them.
+    Validation after the decode still ends with the ordinary step collection.
+    A failed load returns the heap to the collector, unless the reader borrows
+    the heap of a runtime that stays open (see ``L2Runtime.borrows_heap``).
+    """
+    from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
+
+    with paused_cyclic_gc():
+        if os.environ.get("G2_GC_FREEZE", "1") != "0":
+            import gc
+
+            gc.collect()
+        try:
+            yield
+        except BaseException:
+            if not borrowed:
+                _unfreeze_heap()
+            raise
+
+
 def _unfreeze_heap():
     """Phase 6: a closed runtime's heap must become collectable again."""
     if os.environ.get("G2_GC_FREEZE", "1") != "0":
@@ -304,6 +347,65 @@ def _drop_dead(table, live, *, key, value):
     """Delete entries of an identity-keyed memo whose object is not the live one."""
     for k in [k for k, v in table.items() if live.get(key(k)) is not value(v)]:
         del table[k]
+
+
+def _prune_slot_projections(projections, slots, *, state, checkpoint, head):
+    """Keep Preview's exact current inputs, not superseded slot/roster graphs."""
+    last = projections.get("last_frozen_slot")
+    if last is not None and (
+        last[0] != head or last[1][0] is not state or last[1][1] is not checkpoint
+    ):
+        projections.pop("last_frozen_slot", None)
+        last = None
+
+    validated = projections.get("validated_slot_texts")
+    if validated:
+        live = {id(slot) for slot in slots}
+        if last is not None:
+            live.add(id(last[2]))
+        for digest in list(validated):
+            if id(validated[digest]) not in live:
+                del validated[digest]
+
+
+# Experimental bounded retention of pure terminal projections. Keep the
+# default path unchanged until same-allocation performance and memory proof.
+MAX_RETAINED_TERMINAL_PROJECTIONS = 64
+
+
+def _retain_terminal_projection_values(composite, slots):
+    """Retain only completed canonical projections, never validation proofs.
+
+    Keys name the exact frozen authority and ordered source slots. An
+    incomplete result, removed/replaced/reordered slot, foreign owner or
+    evicted projection is not retained. The original identity_values lookup
+    still checks every argument. No history is reconstructed for pruning.
+
+    In #2367's initial exact ABBA the optional publication cache retained
+    zero entries, so publication and all other composite values are discarded.
+    """
+    if not composite:
+        return {}
+    slot_positions = {id(slot): index for index, slot in enumerate(slots)}
+    retained = {}
+    for key, entry in reversed(composite.items()):
+        name, _, extra = key
+        if name != "canonical_slot_result" or extra != (None,):
+            continue
+        objects, result = entry
+        if result is None or len(objects) < 2:
+            continue
+        authority, *relevant = objects
+        positions = [slot_positions.get(id(slot)) for slot in relevant]
+        if (any(position is None for position in positions)
+                or any(a >= b for a, b in zip(positions, positions[1:]))
+                or not any(a is authority for slot in relevant for a in slot.authorities)):
+            continue
+        retained[key] = entry
+        if len(retained) >= MAX_RETAINED_TERMINAL_PROJECTIONS:
+            break
+    # Retain original insertion order for deterministic oldest-entry eviction.
+    return {key: entry for key, entry in composite.items() if key in retained}
 
 
 def _prune_tournaments(tournaments, slots):
@@ -371,6 +473,8 @@ def _repoint_prefix_chains(projections, events):
 
 
 class L2Runtime:
+    _prepared_application = None  # see prepared_application.py
+
     def __init__(self, store: L2Store, run_id: str, branch_id: str, *, pointer=None):
         # ``branch_id`` is the SPORTING identity bound inside the authenticated
         # content; ``pointer_id`` is the ledger Branch pointer this runtime moves
@@ -429,6 +533,11 @@ class L2Runtime:
             completed_tournaments(self.cp.events)
         return self.evict_detail()
 
+    # A disposable reader inside an open runtime. Its close must not return the
+    # owner's frozen history to the collector: the next collection would walk
+    # all of it. The owner's own close still unfreezes everything.
+    borrows_heap = False
+
     def close(self):
         if self._scope is not None:
             self._scope.__exit__(None, None, None)
@@ -437,7 +546,8 @@ class L2Runtime:
         if self.mirror is not None:
             self.mirror.close()
             self.mirror = None
-        _unfreeze_heap()
+        if not self.borrows_heap:
+            _unfreeze_heap()
 
     def _enter_scope(self):
         """Gen II-L2 uses one private replay scope PER STEP (see ``_step_scope``)."""
@@ -508,12 +618,22 @@ class L2Runtime:
         from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
         projections, values = self._persist
+        terminal_values = (values.get("composite") if INCR and
+                           os.environ.get("SQUASH_GEN2_COMPLETED_RESULT_REUSE") == "1" else None)
         self._prune_identity(values)
         projections["fingerprints"].clear()
         projections.pop("checkpoint_value_hashes", None)
         events = getattr(self.cp, "events", ())  # a replayed pre-v13 root has none
         slots = tuple(e for e in events if isinstance(e, GlobalSlot))
+        _prune_slot_projections(
+            projections, slots, state=getattr(self, "state", None),
+            checkpoint=self.cp, head=getattr(self, "head_id", None),
+        )
         _prune_tournaments(projections["tournaments"], slots)
+        if terminal_values and getattr(self, "state", None) is not None:
+            retained = _retain_terminal_projection_values(terminal_values, slots)
+            if retained:
+                values["composite"] = retained
         _prune_prefixes(projections.get("checkpoint_prefixes") or {}, self.cp, events)
         self._prune_tour_json(projections.get("tour_element_json"))
         knockouts = projections.get("completed_knockouts")
@@ -553,6 +673,11 @@ class L2Runtime:
         _drop_dead(memo, live, key=lambda k: k, value=lambda v: v[0])
 
     def _load_head(self, *, semantic, head=None):
+        self._half_adopted = False
+        with self._adopting(durable=True):
+            self._load_saved_head(semantic=semantic, head=head)
+
+    def _load_saved_head(self, *, semantic, head):
         self.lineage = self.store.verify_lineage(self.run_id, self.pointer_id, head=head)
         rid, root, header = self.lineage.headers[0]
         if self.pointer_id != self.branch_id:
@@ -729,7 +854,8 @@ class L2Runtime:
         rev = SimpleNamespace(
             saved_head_revision_id=self.head_id,
             saved_revision=SimpleNamespace(payload=self.payload),
-            working_draft=SimpleNamespace(draft_version=self.draft_version),
+            working_draft=SimpleNamespace(draft_version=self.draft_version,
+                                          status="dirty" if self.pending else "clean"),
         )
         return (self.clock, rev, self.world, self.health, self.cp, self.saved, self.evidence)
 
@@ -746,6 +872,7 @@ class L2Runtime:
         nothing about bytes). A moved pointer forces a complete reload. The
         store path must still name the very file this runtime opened.
         """
+        self._require_adopted()
         self.store.assert_same_file()
         if tuple(self.store.branch_head(self.run_id, self.pointer_id)) != (self.head_id, self.head_root):
             self.store.counters.full_reverifications += 1
@@ -768,6 +895,7 @@ class L2Runtime:
 
     def _patches(self, captured):
         import beta_engine.application.calendar_tour_service as service_module
+        import beta_engine.infrastructure.db.calendar_sporting_checkpoint as checkpoint_module
         import beta_engine.infrastructure.db.player_health_state as health_module
 
         def replace_checkpoint(_session, *, previous, successor, **_kw):
@@ -787,25 +915,60 @@ class L2Runtime:
 
         stack = contextlib.ExitStack()
         stack.enter_context(mock.patch.object(service_module, "replace_checkpoint", replace_checkpoint))
+        # A group tie decision resolves the writer from its own module at the call.
+        stack.enter_context(mock.patch.object(checkpoint_module, "replace_checkpoint", replace_checkpoint))
         stack.enter_context(mock.patch.object(service_module, "put_lifecycle", put_lifecycle))
         stack.enter_context(mock.patch.object(service_module, "get_lifecycle", get_lifecycle))
         stack.enter_context(mock.patch.object(health_module, "put_health", put_health))
         return stack
 
+    def _preview_cache_key(self, command):
+        db = self.store.db
+        # These SQLite counters only invalidate reuse; equality does not
+        # authenticate history. The normal HEAD and Save checks still apply.
+        return (
+            self.pointer_id,
+            self.head_id,
+            self.head_root,
+            self.draft_link,
+            self.draft_version,
+            self.tour_fingerprint,
+            self.cp_fp,
+            db.total_changes,
+            db.execute("PRAGMA data_version").fetchone()[0],
+            command.action,
+            command.model_dump_json(),
+        )
+
     def preview(self, command):
+        # The internal tuple exposes preparation objects to trusted tooling.
+        # Never retain these objects for a later Execute after exposing them.
+        self._preview_cache = self._prepared_application = None
         with self._step_scope():
             if command.action in {"next-slot", "next-match"}:
                 return self._preview_slot(command)
             return self._preview_general(command)
 
+    def preview_payload(self, command):
+        """Review the public JSON without exposing retained preparation objects."""
+        self._preview_cache = None
+        if getattr(self, "_replay", False) or getattr(self, "_finals_execution", None) is not None:
+            return private_json_copy(self.preview(command)[0])
+        key = self._preview_cache_key(command)
+        prepared = self.preview(command)
+        payload = private_json_copy(prepared[0])
+        if key == self._preview_cache_key(command):
+            self._preview_cache = (key, prepared)
+        return payload
+
     def _preview_general(self, command):
         from beta_engine.application.calendar_tour_service import CalendarTourService
 
-        if command.action in {"initialize", "adopt-saved-draw", "policy", "resolve-group-tie", "withdraw-group"}:
+        if command.action in {"initialize", "adopt-saved-draw", "policy", "withdraw-group"}:
             raise G2Unsupported(f"Gen II-L2 does not implement {command.action}")
         captured = {}
         with self._patches(captured), (self._incremental() if INCR else contextlib.nullcontext()):
-            prepared = CalendarTourService(None)._prepare_from_context(
+            prepared = share_application(self, CalendarTourService(None), command)._prepare_from_context(
                 self.mirror.session, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed)
         if captured:
             raise G2Unsupported("Preview attempted a write")
@@ -944,7 +1107,9 @@ class L2Runtime:
             raise ValueError("Source HEAD or sporting/Tour input changed; Save and review again")
         reserved = {e.command_id for e in (*cp.week_events, *cp.continuations, *cp.closures)}
         reserved.update(e.command_id for e in cp.played_continuations)
-        reserved.add(getattr(self.evidence, "knockout", self.evidence).command_id)
+        evidence = getattr(self.evidence, "knockout", self.evidence)
+        if evidence is not None:
+            reserved.add(evidence.command_id)
         if command.command_id in reserved:
             raise ValueError("Command ID collides with existing sporting history")
         slot, impact = prepare_global_slot(None, self._ctx(), state, command, signed=self.signed,
@@ -955,8 +1120,13 @@ class L2Runtime:
         preview["preview_fingerprint"] = canonical_hash(preview)
         return preview, slot
 
+    def _general_service(self, command):
+        from beta_engine.application.calendar_tour_service import CalendarTourService
+
+        return CalendarTourService(None)
+
     def execute(self, request_json, *, journal=True):
-        from beta_engine.application.calendar_tour_service import CalendarTourCommit, CalendarTourService
+        from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
         from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
 
         self._check_head()
@@ -968,12 +1138,22 @@ class L2Runtime:
                 raise ValueError("Command ID already has a different payload or confirmation")
             return found.result
         captured = {}
+        cached = getattr(self, "_preview_cache", None)
+        self._preview_cache = None
+        use_cached = (
+            cached is not None
+            and not getattr(self, "_replay", False)
+            and getattr(self, "_finals_execution", None) is None
+            and cached[0] == self._preview_cache_key(command)
+        )
         with self._step_scope():
             with self._timed("preview"):
                 if command.action in {"next-slot", "next-match"}:
-                    preview, slot = self._preview_slot(command)
+                    preview, slot = cached[1] if use_cached else self._preview_slot(command)
                 else:
-                    preview, ctx, state, authority, transition_successor = self._preview_general(command)
+                    preview, ctx, state, authority, transition_successor = (
+                        cached[1] if use_cached else self._preview_general(command)
+                    )
             if preview["preview_fingerprint"] != request.expected_preview_fingerprint:
                 raise ValueError("Confirmation is stale; review the current inputs again")
             with self._timed("apply"):
@@ -983,7 +1163,8 @@ class L2Runtime:
                 else:
                     try:
                         with self._patches(captured):
-                            planned, result = CalendarTourService(None)._apply(
+                            service = share_application(self, self._general_service(command), command)
+                            planned, result = service._apply(
                                 self.mirror.session, ctx, state, authority, command,
                                 transition_candidate=(preview["impact"], transition_successor))
                         self.mirror.session.flush()
@@ -993,16 +1174,48 @@ class L2Runtime:
             tour = planned.model_copy(update={"receipts": planned.receipts + (
                 CalendarTourReceipt(command_id=command.command_id, request=request.model_dump(mode="json"),
                                     result=result),)})
-            with self._timed("increment"):
+            with self._timed("increment"), self._mirror_undo():
                 change = self._increment(tour, captured, command)
-        if journal:
-            with self._timed("journal"):
-                self._journal(request.model_dump(mode="json"), change)
-        self.mirror.session.commit()
-        self._accept(tour, captured, change)
-        self.pending.append((request.model_dump(mode="json"), change))
-        self.draft_version += 1
+        with self._adopting(durable=not journal):
+            if journal:
+                with self._timed("journal"), self._mirror_undo():
+                    self._journal(request.model_dump(mode="json"), change)
+            self.mirror.session.commit()
+            self._accept(tour, captured, change)
+            self.pending.append((request.model_dump(mode="json"), change))
+            self.draft_version += 1
         return result
+
+    _half_adopted = False
+    _durable = False
+
+    @contextlib.contextmanager
+    def _adopting(self, *, durable):
+        """Adopt a stored change completely, or never use this runtime's state again.
+
+        ``durable`` says that the store already holds the change. ``_journal``
+        raises it at its COMMIT, so a failure before that leaves the runtime usable.
+        """
+        self._durable = durable
+        try:
+            yield
+        except BaseException:
+            self._half_adopted = self._half_adopted or self._durable
+            raise
+
+    def _require_adopted(self):
+        """No read, command, Save or Restore on a partly adopted state."""
+        if self._half_adopted:
+            raise G2ConflictError("A stored change was not fully adopted; reopen the career to recover it")
+
+    @contextlib.contextmanager
+    def _mirror_undo(self):
+        """Forget the mirror rows of a step that fails before the journal holds it."""
+        try:
+            yield
+        except BaseException:
+            self.mirror.session.rollback()
+            raise
 
     def _apply_slot(self, command, preview, slot, *, observe_match=None):
         from beta_engine.application.calendar_global_slot_service import apply_global_slot
@@ -1315,9 +1528,17 @@ class L2Runtime:
                 # The journal admits ONE Working Draft per Branch.
                 raise G2ConflictError("Another Working Draft is open on this Branch; Save or recover it first") from exc
             _fault("draft_before_commit")
+            self._durable = True
             db.execute("COMMIT")
         except BaseException:
-            db.execute("ROLLBACK")
+            if db.in_transaction:
+                db.execute("ROLLBACK")
+                self._durable = False
+            else:
+                # SQLite undid a failed COMMIT itself, or the COMMIT did succeed. The row tells.
+                with contextlib.suppress(sqlite3.Error):
+                    self._durable = db.execute("SELECT 1 FROM g2_drafts WHERE branch_id=? AND link=?",
+                                               (self.pointer_id, link)).fetchone() is not None
             raise
         self.draft_link = link
         self._journal_digests = digests
@@ -1450,7 +1671,8 @@ class L2Runtime:
             db.execute("ROLLBACK")
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
-        self._after_save(revision_id, root, header)
+        with self._adopting(durable=True):
+            self._after_save(revision_id, root, header)
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"],
                 "change_summary": change_summary}
 

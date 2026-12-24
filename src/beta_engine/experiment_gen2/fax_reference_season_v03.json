@@ -1,0 +1,456 @@
+{
+  "schema_version": "fax_world_tour_reference_design.v0.3",
+  "status": "test_candidate_not_executable",
+  "provenance": {
+    "issue": 2271,
+    "followup_comment_ids": [
+      7853121527,
+      7853221959,
+      7853281355
+    ]
+  },
+  "calendar": {
+    "weeks_per_season": 61,
+    "season_start_year_week": 37,
+    "days_per_week": 7,
+    "day_index": "7*(SW-1)+day, 1-based inclusive",
+    "relative_week_index": "SW1=1; 0=previous SW61; -5=previous SW56",
+    "announcement_relative_week": -5,
+    "sporting_pause_weeks": [
+      1,
+      2,
+      23,
+      24,
+      25,
+      26,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61
+    ],
+    "exclusive_main_weeks": [
+      6,
+      7,
+      29,
+      30,
+      44,
+      45,
+      49,
+      50,
+      55
+    ]
+  },
+  "ranking": {
+    "best_n": 15,
+    "validity_weeks": 61,
+    "combine": "one actual qualification outcome plus one main outcome",
+    "publication": "next_week_after_terminal_edition",
+    "ordinary_points_geometry": "classic_equal_qualification_sections.v1"
+  },
+  "category_counts": {
+    "WC": 1,
+    "Finals": 1,
+    "D": 3,
+    "E": 5,
+    "P": 7,
+    "G": 11,
+    "S": 17,
+    "B": 31
+  },
+  "main_ranking_points": {
+    "B-24": {
+      "round_of_32": 10,
+      "round_of_16": 140,
+      "quarterfinal": 240,
+      "semifinal": 400,
+      "finalist": 650,
+      "champion": 1000
+    },
+    "B-28": {
+      "round_of_32": 10,
+      "round_of_16": 140,
+      "quarterfinal": 240,
+      "semifinal": 400,
+      "finalist": 650,
+      "champion": 1000
+    },
+    "B-32": {
+      "round_of_32": 10,
+      "round_of_16": 140,
+      "quarterfinal": 240,
+      "semifinal": 400,
+      "finalist": 650,
+      "champion": 1000
+    },
+    "B-48": {
+      "round_of_64": 10,
+      "round_of_32": 80,
+      "round_of_16": 140,
+      "quarterfinal": 240,
+      "semifinal": 400,
+      "finalist": 650,
+      "champion": 1000
+    },
+    "D-128": {
+      "round_of_128": 40,
+      "round_of_64": 160,
+      "round_of_32": 320,
+      "round_of_16": 560,
+      "quarterfinal": 960,
+      "semifinal": 1600,
+      "finalist": 2600,
+      "champion": 4000
+    },
+    "E-112": {
+      "round_of_128": 30,
+      "round_of_64": 120,
+      "round_of_32": 240,
+      "round_of_16": 420,
+      "quarterfinal": 720,
+      "semifinal": 1200,
+      "finalist": 1950,
+      "champion": 3000
+    },
+    "E-64": {
+      "round_of_64": 30,
+      "round_of_32": 240,
+      "round_of_16": 420,
+      "quarterfinal": 720,
+      "semifinal": 1200,
+      "finalist": 1950,
+      "champion": 3000
+    },
+    "E-96": {
+      "round_of_128": 30,
+      "round_of_64": 120,
+      "round_of_32": 240,
+      "round_of_16": 420,
+      "quarterfinal": 720,
+      "semifinal": 1200,
+      "finalist": 1950,
+      "champion": 3000
+    },
+    "G-32": {
+      "round_of_32": 20,
+      "round_of_16": 280,
+      "quarterfinal": 480,
+      "semifinal": 800,
+      "finalist": 1300,
+      "champion": 2000
+    },
+    "G-48": {
+      "round_of_64": 20,
+      "round_of_32": 160,
+      "round_of_16": 280,
+      "quarterfinal": 480,
+      "semifinal": 800,
+      "finalist": 1300,
+      "champion": 2000
+    },
+    "G-56": {
+      "round_of_64": 20,
+      "round_of_32": 160,
+      "round_of_16": 280,
+      "quarterfinal": 480,
+      "semifinal": 800,
+      "finalist": 1300,
+      "champion": 2000
+    },
+    "G-64": {
+      "round_of_64": 20,
+      "round_of_32": 160,
+      "round_of_16": 280,
+      "quarterfinal": 480,
+      "semifinal": 800,
+      "finalist": 1300,
+      "champion": 2000
+    },
+    "P-48": {
+      "round_of_64": 25,
+      "round_of_32": 200,
+      "round_of_16": 350,
+      "quarterfinal": 600,
+      "semifinal": 1000,
+      "finalist": 1625,
+      "champion": 2500
+    },
+    "P-56": {
+      "round_of_64": 25,
+      "round_of_32": 200,
+      "round_of_16": 350,
+      "quarterfinal": 600,
+      "semifinal": 1000,
+      "finalist": 1625,
+      "champion": 2500
+    },
+    "P-64": {
+      "round_of_64": 25,
+      "round_of_32": 200,
+      "round_of_16": 350,
+      "quarterfinal": 600,
+      "semifinal": 1000,
+      "finalist": 1625,
+      "champion": 2500
+    },
+    "P-96": {
+      "round_of_128": 25,
+      "round_of_64": 100,
+      "round_of_32": 200,
+      "round_of_16": 350,
+      "quarterfinal": 600,
+      "semifinal": 1000,
+      "finalist": 1625,
+      "champion": 2500
+    },
+    "S-24": {
+      "round_of_32": 15,
+      "round_of_16": 210,
+      "quarterfinal": 360,
+      "semifinal": 600,
+      "finalist": 975,
+      "champion": 1500
+    },
+    "S-28": {
+      "round_of_32": 15,
+      "round_of_16": 210,
+      "quarterfinal": 360,
+      "semifinal": 600,
+      "finalist": 975,
+      "champion": 1500
+    },
+    "S-32": {
+      "round_of_32": 15,
+      "round_of_16": 210,
+      "quarterfinal": 360,
+      "semifinal": 600,
+      "finalist": 975,
+      "champion": 1500
+    },
+    "S-48": {
+      "round_of_64": 15,
+      "round_of_32": 120,
+      "round_of_16": 210,
+      "quarterfinal": 360,
+      "semifinal": 600,
+      "finalist": 975,
+      "champion": 1500
+    },
+    "WC-128": {
+      "round_of_128": 50,
+      "round_of_64": 200,
+      "round_of_32": 400,
+      "round_of_16": 700,
+      "quarterfinal": 1200,
+      "semifinal": 2000,
+      "finalist": 3250,
+      "champion": 5000
+    }
+  },
+  "qualification_ranking_points": {
+    "B-2": {
+      "qualification_winner": 8,
+      "qualification_final": 4,
+      "qualification_semifinal": 0
+    },
+    "S-2": {
+      "qualification_winner": 12,
+      "qualification_final": 6,
+      "qualification_semifinal": 0
+    },
+    "G-2": {
+      "qualification_winner": 16,
+      "qualification_final": 8,
+      "qualification_semifinal": 0
+    },
+    "D-3": {
+      "qualification_winner": 32,
+      "qualification_final": 16,
+      "qualification_semifinal": 8,
+      "qualification_round": 0
+    },
+    "P-2": {
+      "qualification_winner": 20,
+      "qualification_final": 10,
+      "qualification_semifinal": 0
+    },
+    "E-3": {
+      "qualification_winner": 24,
+      "qualification_final": 12,
+      "qualification_semifinal": 6,
+      "qualification_round": 0
+    },
+    "D-2": {
+      "qualification_winner": 32,
+      "qualification_final": 16,
+      "qualification_semifinal": 0
+    },
+    "S-1": {
+      "qualification_winner": 12,
+      "qualification_final": 0
+    },
+    "WC-3": {
+      "qualification_winner": 40,
+      "qualification_final": 20,
+      "qualification_semifinal": 10,
+      "qualification_round": 0
+    },
+    "B-1": {
+      "qualification_winner": 8,
+      "qualification_final": 0
+    }
+  },
+  "editions": [
+    {"id":"B01","category_code":"B","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[15,16],"main_round_days":[17,18,19,20,21],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"B-32","qualification_points_profile":"B-2","entry_weeks":{"main_open":-4,"main_close":-3,"qualification_open":-2,"qualification_close":-2,"stabilization_start":-1,"stabilization_end":1,"draw":2}},
+    {"id":"B02","category_code":"B","main_draw_size":24,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":18,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":8,"main_seeds":8,"qualification_round_days":[15,16],"main_round_days":[17,18,19,20,21],"qualification_match_count":12,"main_match_count":23,"main_points_profile":"B-24","qualification_points_profile":"B-2","entry_weeks":{"main_open":-4,"main_close":-3,"qualification_open":-2,"qualification_close":-2,"stabilization_start":-1,"stabilization_end":1,"draw":2}},
+    {"id":"S01","category_code":"S","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[15,16],"main_round_days":[17,18,19,20,21],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"S-32","qualification_points_profile":"S-2","entry_weeks":{"main_open":-4,"main_close":-3,"qualification_open":-2,"qualification_close":-2,"stabilization_start":-1,"stabilization_end":1,"draw":2}},
+    {"id":"B03","category_code":"B","main_draw_size":28,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":22,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[22,23],"main_round_days":[24,25,26,27,28],"qualification_match_count":12,"main_match_count":27,"main_points_profile":"B-28","qualification_points_profile":"B-2","entry_weeks":{"main_open":-3,"main_close":-2,"qualification_open":-1,"qualification_close":-1,"stabilization_start":0,"stabilization_end":2,"draw":3}},
+    {"id":"G01","category_code":"G","main_draw_size":48,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":38,"main_wild_cards":4,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":16,"main_seeds":16,"qualification_round_days":[21,22],"main_round_days":[23,24,25,26,27,28],"qualification_match_count":18,"main_match_count":47,"main_points_profile":"G-48","qualification_points_profile":"G-2","entry_weeks":{"main_open":-4,"main_close":-3,"qualification_open":-2,"qualification_close":-2,"stabilization_start":-1,"stabilization_end":1,"draw":2}},
+    {"id":"S02","category_code":"S","main_draw_size":28,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":22,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[22,23],"main_round_days":[24,25,26,27,28],"qualification_match_count":12,"main_match_count":27,"main_points_profile":"S-28","qualification_points_profile":"S-2","entry_weeks":{"main_open":-3,"main_close":-2,"qualification_open":-1,"qualification_close":-1,"stabilization_start":0,"stabilization_end":2,"draw":3}},
+    {"id":"B04","category_code":"B","main_draw_size":24,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":18,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":8,"main_seeds":8,"qualification_round_days":[29,30],"main_round_days":[31,32,33,34,35],"qualification_match_count":12,"main_match_count":23,"main_points_profile":"B-24","qualification_points_profile":"B-2","entry_weeks":{"main_open":-2,"main_close":-1,"qualification_open":0,"qualification_close":0,"stabilization_start":1,"stabilization_end":3,"draw":4}},
+    {"id":"S03","category_code":"S","main_draw_size":24,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":18,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":8,"main_seeds":8,"qualification_round_days":[29,30],"main_round_days":[31,32,33,34,35],"qualification_match_count":12,"main_match_count":23,"main_points_profile":"S-24","qualification_points_profile":"S-2","entry_weeks":{"main_open":-2,"main_close":-1,"qualification_open":0,"qualification_close":0,"stabilization_start":1,"stabilization_end":3,"draw":4}},
+    {"id":"D01","category_code":"D","main_draw_size":128,"qualification_draw_size":128,"qualifier_spots":16,"main_direct_slots":104,"main_wild_cards":8,"qualification_direct_slots":124,"qualification_wild_cards":4,"main_byes":0,"main_seeds":32,"qualification_round_days":[29,31,33],"main_round_days":[36,38,40,43,45,47,49],"qualification_match_count":112,"main_match_count":127,"main_points_profile":"D-128","qualification_points_profile":"D-3","entry_weeks":{"main_open":-2,"main_close":-1,"qualification_open":0,"qualification_close":0,"stabilization_start":1,"stabilization_end":3,"draw":4}},
+    {"id":"B05","category_code":"B","main_draw_size":24,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":18,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":8,"main_seeds":8,"qualification_round_days":[50,51],"main_round_days":[52,53,54,55,56],"qualification_match_count":12,"main_match_count":23,"main_points_profile":"B-24","qualification_points_profile":"B-2","entry_weeks":{"main_open":1,"main_close":2,"qualification_open":3,"qualification_close":3,"stabilization_start":4,"stabilization_end":6,"draw":7}},
+    {"id":"G02","category_code":"G","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[50,51],"main_round_days":[52,53,54,55,56],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"G-32","qualification_points_profile":"G-2","entry_weeks":{"main_open":1,"main_close":2,"qualification_open":3,"qualification_close":3,"stabilization_start":4,"stabilization_end":6,"draw":7}},
+    {"id":"B06","category_code":"B","main_draw_size":28,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":20,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[57,58],"main_round_days":[59,60,61,62,63],"qualification_match_count":18,"main_match_count":27,"main_points_profile":"B-28","qualification_points_profile":"B-2","entry_weeks":{"main_open":2,"main_close":3,"qualification_open":4,"qualification_close":4,"stabilization_start":5,"stabilization_end":7,"draw":8}},
+    {"id":"P01","category_code":"P","main_draw_size":64,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":52,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":0,"main_seeds":16,"qualification_round_days":[50,51],"main_round_days":[52,54,56,59,61,63],"qualification_match_count":24,"main_match_count":63,"main_points_profile":"P-64","qualification_points_profile":"P-2","entry_weeks":{"main_open":1,"main_close":2,"qualification_open":3,"qualification_close":3,"stabilization_start":4,"stabilization_end":6,"draw":7}},
+    {"id":"S04","category_code":"S","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[57,58],"main_round_days":[59,60,61,62,63],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"S-32","qualification_points_profile":"S-2","entry_weeks":{"main_open":2,"main_close":3,"qualification_open":4,"qualification_close":4,"stabilization_start":5,"stabilization_end":7,"draw":8}},
+    {"id":"B07","category_code":"B","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[64,65],"main_round_days":[66,67,68,69,70],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"B-32","qualification_points_profile":"B-2","entry_weeks":{"main_open":3,"main_close":4,"qualification_open":5,"qualification_close":5,"stabilization_start":6,"stabilization_end":8,"draw":9}},
+    {"id":"G03","category_code":"G","main_draw_size":64,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":52,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":0,"main_seeds":16,"qualification_round_days":[63,64],"main_round_days":[65,66,67,68,69,70],"qualification_match_count":24,"main_match_count":63,"main_points_profile":"G-64","qualification_points_profile":"G-2","entry_weeks":{"main_open":2,"main_close":3,"qualification_open":4,"qualification_close":4,"stabilization_start":5,"stabilization_end":7,"draw":8}},
+    {"id":"S05","category_code":"S","main_draw_size":28,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":20,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[64,65],"main_round_days":[66,67,68,69,70],"qualification_match_count":18,"main_match_count":27,"main_points_profile":"S-28","qualification_points_profile":"S-2","entry_weeks":{"main_open":3,"main_close":4,"qualification_open":5,"qualification_close":5,"stabilization_start":6,"stabilization_end":8,"draw":9}},
+    {"id":"B08","category_code":"B","main_draw_size":28,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":22,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[71,72],"main_round_days":[73,74,75,76,77],"qualification_match_count":12,"main_match_count":27,"main_points_profile":"B-28","qualification_points_profile":"B-2","entry_weeks":{"main_open":4,"main_close":5,"qualification_open":6,"qualification_close":6,"stabilization_start":7,"stabilization_end":9,"draw":10}},
+    {"id":"E01","category_code":"E","main_draw_size":112,"qualification_draw_size":64,"qualifier_spots":8,"main_direct_slots":100,"main_wild_cards":4,"qualification_direct_slots":60,"qualification_wild_cards":4,"main_byes":16,"main_seeds":32,"qualification_round_days":[64,66,68],"main_round_days":[71,73,75,78,80,82,84],"qualification_match_count":56,"main_match_count":111,"main_points_profile":"E-112","qualification_points_profile":"E-3","entry_weeks":{"main_open":3,"main_close":4,"qualification_open":5,"qualification_close":5,"stabilization_start":6,"stabilization_end":8,"draw":9}},
+    {"id":"S06","category_code":"S","main_draw_size":24,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":18,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":8,"main_seeds":8,"qualification_round_days":[78,79],"main_round_days":[80,81,82,83,84],"qualification_match_count":12,"main_match_count":23,"main_points_profile":"S-24","qualification_points_profile":"S-2","entry_weeks":{"main_open":5,"main_close":6,"qualification_open":7,"qualification_close":7,"stabilization_start":8,"stabilization_end":10,"draw":11}},
+    {"id":"B09","category_code":"B","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[85,86],"main_round_days":[87,88,89,90,91],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"B-32","qualification_points_profile":"B-2","entry_weeks":{"main_open":6,"main_close":7,"qualification_open":8,"qualification_close":8,"stabilization_start":9,"stabilization_end":11,"draw":12}},
+    {"id":"B10","category_code":"B","main_draw_size":24,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":18,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":8,"main_seeds":8,"qualification_round_days":[92,93],"main_round_days":[94,95,96,97,98],"qualification_match_count":12,"main_match_count":23,"main_points_profile":"B-24","qualification_points_profile":"B-2","entry_weeks":{"main_open":7,"main_close":8,"qualification_open":9,"qualification_close":9,"stabilization_start":10,"stabilization_end":12,"draw":13}},
+    {"id":"E02","category_code":"E","main_draw_size":64,"qualification_draw_size":48,"qualifier_spots":6,"main_direct_slots":54,"main_wild_cards":4,"qualification_direct_slots":44,"qualification_wild_cards":4,"main_byes":0,"main_seeds":16,"qualification_round_days":[78,80,82],"main_round_days":[85,87,90,93,96,98],"qualification_match_count":42,"main_match_count":63,"main_points_profile":"E-64","qualification_points_profile":"E-3","entry_weeks":{"main_open":5,"main_close":6,"qualification_open":7,"qualification_close":7,"stabilization_start":8,"stabilization_end":10,"draw":11}},
+    {"id":"B11","category_code":"B","main_draw_size":48,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":36,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":16,"main_seeds":16,"qualification_round_days":[98,99],"main_round_days":[100,101,102,103,104,105],"qualification_match_count":24,"main_match_count":47,"main_points_profile":"B-48","qualification_points_profile":"B-2","entry_weeks":{"main_open":7,"main_close":8,"qualification_open":9,"qualification_close":9,"stabilization_start":10,"stabilization_end":12,"draw":13}},
+    {"id":"B12","category_code":"B","main_draw_size":28,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":22,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[99,100],"main_round_days":[101,102,103,104,105],"qualification_match_count":12,"main_match_count":27,"main_points_profile":"B-28","qualification_points_profile":"B-2","entry_weeks":{"main_open":8,"main_close":9,"qualification_open":10,"qualification_close":10,"stabilization_start":11,"stabilization_end":13,"draw":14}},
+    {"id":"S07","category_code":"S","main_draw_size":48,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":36,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":16,"main_seeds":16,"qualification_round_days":[98,99],"main_round_days":[100,101,102,103,104,105],"qualification_match_count":24,"main_match_count":47,"main_points_profile":"S-48","qualification_points_profile":"S-2","entry_weeks":{"main_open":7,"main_close":8,"qualification_open":9,"qualification_close":9,"stabilization_start":10,"stabilization_end":12,"draw":13}},
+    {"id":"B13","category_code":"B","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[106,107],"main_round_days":[108,109,110,111,112],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"B-32","qualification_points_profile":"B-2","entry_weeks":{"main_open":9,"main_close":10,"qualification_open":11,"qualification_close":11,"stabilization_start":12,"stabilization_end":14,"draw":15}},
+    {"id":"G04","category_code":"G","main_draw_size":48,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":38,"main_wild_cards":4,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":16,"main_seeds":16,"qualification_round_days":[105,106],"main_round_days":[107,108,109,110,111,112],"qualification_match_count":18,"main_match_count":47,"main_points_profile":"G-48","qualification_points_profile":"G-2","entry_weeks":{"main_open":8,"main_close":9,"qualification_open":10,"qualification_close":10,"stabilization_start":11,"stabilization_end":13,"draw":14}},
+    {"id":"B14","category_code":"B","main_draw_size":24,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":18,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":8,"main_seeds":8,"qualification_round_days":[113,114],"main_round_days":[115,116,117,118,119],"qualification_match_count":12,"main_match_count":23,"main_points_profile":"B-24","qualification_points_profile":"B-2","entry_weeks":{"main_open":10,"main_close":11,"qualification_open":12,"qualification_close":12,"stabilization_start":13,"stabilization_end":15,"draw":16}},
+    {"id":"P02","category_code":"P","main_draw_size":56,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":46,"main_wild_cards":4,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":8,"main_seeds":16,"qualification_round_days":[107,110],"main_round_days":[113,115,118,121,124,126],"qualification_match_count":18,"main_match_count":55,"main_points_profile":"P-56","qualification_points_profile":"P-2","entry_weeks":{"main_open":9,"main_close":10,"qualification_open":11,"qualification_close":11,"stabilization_start":12,"stabilization_end":14,"draw":15}},
+    {"id":"S08","category_code":"S","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[120,121],"main_round_days":[122,123,124,125,126],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"S-32","qualification_points_profile":"S-2","entry_weeks":{"main_open":11,"main_close":12,"qualification_open":13,"qualification_close":13,"stabilization_start":14,"stabilization_end":16,"draw":17}},
+    {"id":"B15","category_code":"B","main_draw_size":28,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":20,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[127,128],"main_round_days":[129,130,131,132,133],"qualification_match_count":18,"main_match_count":27,"main_points_profile":"B-28","qualification_points_profile":"B-2","entry_weeks":{"main_open":12,"main_close":13,"qualification_open":14,"qualification_close":14,"stabilization_start":15,"stabilization_end":17,"draw":18}},
+    {"id":"S09","category_code":"S","main_draw_size":28,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":20,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[127,128],"main_round_days":[129,130,131,132,133],"qualification_match_count":18,"main_match_count":27,"main_points_profile":"S-28","qualification_points_profile":"S-2","entry_weeks":{"main_open":12,"main_close":13,"qualification_open":14,"qualification_close":14,"stabilization_start":15,"stabilization_end":17,"draw":18}},
+    {"id":"S10","category_code":"S","main_draw_size":48,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":36,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":16,"main_seeds":16,"qualification_round_days":[133,134],"main_round_days":[135,136,137,138,139,140],"qualification_match_count":24,"main_match_count":47,"main_points_profile":"S-48","qualification_points_profile":"S-2","entry_weeks":{"main_open":12,"main_close":13,"qualification_open":14,"qualification_close":14,"stabilization_start":15,"stabilization_end":17,"draw":18}},
+    {"id":"B16","category_code":"B","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[141,142],"main_round_days":[143,144,145,146,147],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"B-32","qualification_points_profile":"B-2","entry_weeks":{"main_open":14,"main_close":15,"qualification_open":16,"qualification_close":16,"stabilization_start":17,"stabilization_end":19,"draw":20}},
+    {"id":"E03","category_code":"E","main_draw_size":96,"qualification_draw_size":64,"qualifier_spots":8,"main_direct_slots":84,"main_wild_cards":4,"qualification_direct_slots":60,"qualification_wild_cards":4,"main_byes":32,"main_seeds":32,"qualification_round_days":[127,129,131],"main_round_days":[134,136,138,141,143,145,147],"qualification_match_count":56,"main_match_count":95,"main_points_profile":"E-96","qualification_points_profile":"E-3","entry_weeks":{"main_open":12,"main_close":13,"qualification_open":14,"qualification_close":14,"stabilization_start":15,"stabilization_end":17,"draw":18}},
+    {"id":"B17","category_code":"B","main_draw_size":48,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":36,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":16,"main_seeds":16,"qualification_round_days":[147,148],"main_round_days":[149,150,151,152,153,154],"qualification_match_count":24,"main_match_count":47,"main_points_profile":"B-48","qualification_points_profile":"B-2","entry_weeks":{"main_open":14,"main_close":15,"qualification_open":16,"qualification_close":16,"stabilization_start":17,"stabilization_end":19,"draw":20}},
+    {"id":"G05","category_code":"G","main_draw_size":48,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":36,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":16,"main_seeds":16,"qualification_round_days":[147,148],"main_round_days":[149,150,151,152,153,154],"qualification_match_count":24,"main_match_count":47,"main_points_profile":"G-48","qualification_points_profile":"G-2","entry_weeks":{"main_open":14,"main_close":15,"qualification_open":16,"qualification_close":16,"stabilization_start":17,"stabilization_end":19,"draw":20}},
+    {"id":"G06","category_code":"G","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[183,184],"main_round_days":[185,186,187,188,189],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"G-32","qualification_points_profile":"G-2","entry_weeks":{"main_open":20,"main_close":21,"qualification_open":22,"qualification_close":22,"stabilization_start":23,"stabilization_end":25,"draw":26}},
+    {"id":"S11","category_code":"S","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[183,184],"main_round_days":[185,186,187,188,189],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"S-32","qualification_points_profile":"S-2","entry_weeks":{"main_open":20,"main_close":21,"qualification_open":22,"qualification_close":22,"stabilization_start":23,"stabilization_end":25,"draw":26}},
+    {"id":"B18","category_code":"B","main_draw_size":24,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":18,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":8,"main_seeds":8,"qualification_round_days":[190,191],"main_round_days":[192,193,194,195,196],"qualification_match_count":12,"main_match_count":23,"main_points_profile":"B-24","qualification_points_profile":"B-2","entry_weeks":{"main_open":21,"main_close":22,"qualification_open":23,"qualification_close":23,"stabilization_start":24,"stabilization_end":26,"draw":27}},
+    {"id":"G07","category_code":"G","main_draw_size":56,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":44,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":8,"main_seeds":16,"qualification_round_days":[189,190],"main_round_days":[191,192,193,194,195,196],"qualification_match_count":24,"main_match_count":55,"main_points_profile":"G-56","qualification_points_profile":"G-2","entry_weeks":{"main_open":20,"main_close":21,"qualification_open":22,"qualification_close":22,"stabilization_start":23,"stabilization_end":25,"draw":26}},
+    {"id":"D02","category_code":"D","main_draw_size":128,"qualification_draw_size":64,"qualifier_spots":16,"main_direct_slots":104,"main_wild_cards":8,"qualification_direct_slots":60,"qualification_wild_cards":4,"main_byes":0,"main_seeds":32,"qualification_round_days":[191,194],"main_round_days":[197,199,201,204,206,208,210],"qualification_match_count":48,"main_match_count":127,"main_points_profile":"D-128","qualification_points_profile":"D-2","entry_weeks":{"main_open":21,"main_close":22,"qualification_open":23,"qualification_close":23,"stabilization_start":24,"stabilization_end":26,"draw":27}},
+    {"id":"B19","category_code":"B","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[211,212],"main_round_days":[213,214,215,216,217],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"B-32","qualification_points_profile":"B-2","entry_weeks":{"main_open":24,"main_close":25,"qualification_open":26,"qualification_close":26,"stabilization_start":27,"stabilization_end":29,"draw":30}},
+    {"id":"P03","category_code":"P","main_draw_size":96,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":84,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":32,"main_seeds":32,"qualification_round_days":[211,212],"main_round_days":[213,214,216,218,220,222,224],"qualification_match_count":24,"main_match_count":95,"main_points_profile":"P-96","qualification_points_profile":"P-2","entry_weeks":{"main_open":24,"main_close":25,"qualification_open":26,"qualification_close":26,"stabilization_start":27,"stabilization_end":29,"draw":30}},
+    {"id":"S12","category_code":"S","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[218,219],"main_round_days":[220,221,222,223,224],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"S-32","qualification_points_profile":"S-2","entry_weeks":{"main_open":25,"main_close":26,"qualification_open":27,"qualification_close":27,"stabilization_start":28,"stabilization_end":30,"draw":31}},
+    {"id":"B20","category_code":"B","main_draw_size":28,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":22,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[225,226],"main_round_days":[227,228,229,230,231],"qualification_match_count":12,"main_match_count":27,"main_points_profile":"B-28","qualification_points_profile":"B-2","entry_weeks":{"main_open":26,"main_close":27,"qualification_open":28,"qualification_close":28,"stabilization_start":29,"stabilization_end":31,"draw":32}},
+    {"id":"B21","category_code":"B","main_draw_size":24,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":18,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":8,"main_seeds":8,"qualification_round_days":[232,233],"main_round_days":[234,235,236,237,238],"qualification_match_count":12,"main_match_count":23,"main_points_profile":"B-24","qualification_points_profile":"B-2","entry_weeks":{"main_open":27,"main_close":28,"qualification_open":29,"qualification_close":29,"stabilization_start":30,"stabilization_end":32,"draw":33}},
+    {"id":"P04","category_code":"P","main_draw_size":48,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":38,"main_wild_cards":4,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":16,"main_seeds":16,"qualification_round_days":[219,222],"main_round_days":[225,227,230,233,236,238],"qualification_match_count":18,"main_match_count":47,"main_points_profile":"P-48","qualification_points_profile":"P-2","entry_weeks":{"main_open":25,"main_close":26,"qualification_open":27,"qualification_close":27,"stabilization_start":28,"stabilization_end":30,"draw":31}},
+    {"id":"B22","category_code":"B","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[239,240],"main_round_days":[241,242,243,244,245],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"B-32","qualification_points_profile":"B-2","entry_weeks":{"main_open":28,"main_close":29,"qualification_open":30,"qualification_close":30,"stabilization_start":31,"stabilization_end":33,"draw":34}},
+    {"id":"E04","category_code":"E","main_draw_size":96,"qualification_draw_size":48,"qualifier_spots":6,"main_direct_slots":86,"main_wild_cards":4,"qualification_direct_slots":44,"qualification_wild_cards":4,"main_byes":32,"main_seeds":32,"qualification_round_days":[232,234,236],"main_round_days":[239,241,243,246,248,250,252],"qualification_match_count":42,"main_match_count":95,"main_points_profile":"E-96","qualification_points_profile":"E-3","entry_weeks":{"main_open":27,"main_close":28,"qualification_open":29,"qualification_close":29,"stabilization_start":30,"stabilization_end":32,"draw":33}},
+    {"id":"S13","category_code":"S","main_draw_size":28,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":22,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[246,247],"main_round_days":[248,249,250,251,252],"qualification_match_count":12,"main_match_count":27,"main_points_profile":"S-28","qualification_points_profile":"S-2","entry_weeks":{"main_open":29,"main_close":30,"qualification_open":31,"qualification_close":31,"stabilization_start":32,"stabilization_end":34,"draw":35}},
+    {"id":"B23","category_code":"B","main_draw_size":48,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":36,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":16,"main_seeds":16,"qualification_round_days":[252,253],"main_round_days":[254,255,256,257,258,259],"qualification_match_count":24,"main_match_count":47,"main_points_profile":"B-48","qualification_points_profile":"B-2","entry_weeks":{"main_open":29,"main_close":30,"qualification_open":31,"qualification_close":31,"stabilization_start":32,"stabilization_end":34,"draw":35}},
+    {"id":"G08","category_code":"G","main_draw_size":48,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":38,"main_wild_cards":4,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":16,"main_seeds":16,"qualification_round_days":[252,253],"main_round_days":[254,255,256,257,258,259],"qualification_match_count":18,"main_match_count":47,"main_points_profile":"G-48","qualification_points_profile":"G-2","entry_weeks":{"main_open":29,"main_close":30,"qualification_open":31,"qualification_close":31,"stabilization_start":32,"stabilization_end":34,"draw":35}},
+    {"id":"B24","category_code":"B","main_draw_size":28,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":20,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[260,261],"main_round_days":[262,263,264,265,266],"qualification_match_count":18,"main_match_count":27,"main_points_profile":"B-28","qualification_points_profile":"B-2","entry_weeks":{"main_open":31,"main_close":32,"qualification_open":33,"qualification_close":33,"stabilization_start":34,"stabilization_end":36,"draw":37}},
+    {"id":"P05","category_code":"P","main_draw_size":56,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":44,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":8,"main_seeds":16,"qualification_round_days":[254,257],"main_round_days":[260,262,265,268,271,273],"qualification_match_count":24,"main_match_count":55,"main_points_profile":"P-56","qualification_points_profile":"P-2","entry_weeks":{"main_open":30,"main_close":31,"qualification_open":32,"qualification_close":32,"stabilization_start":33,"stabilization_end":35,"draw":36}},
+    {"id":"S14","category_code":"S","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[267,268],"main_round_days":[269,270,271,272,273],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"S-32","qualification_points_profile":"S-2","entry_weeks":{"main_open":32,"main_close":33,"qualification_open":34,"qualification_close":34,"stabilization_start":35,"stabilization_end":37,"draw":38}},
+    {"id":"B25","category_code":"B","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[274,275],"main_round_days":[276,277,278,279,280],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"B-32","qualification_points_profile":"B-2","entry_weeks":{"main_open":33,"main_close":34,"qualification_open":35,"qualification_close":35,"stabilization_start":36,"stabilization_end":38,"draw":39}},
+    {"id":"G09","category_code":"G","main_draw_size":56,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":44,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":8,"main_seeds":16,"qualification_round_days":[273,274],"main_round_days":[275,276,277,278,279,280],"qualification_match_count":24,"main_match_count":55,"main_points_profile":"G-56","qualification_points_profile":"G-2","entry_weeks":{"main_open":32,"main_close":33,"qualification_open":34,"qualification_close":34,"stabilization_start":35,"stabilization_end":37,"draw":38}},
+    {"id":"B26","category_code":"B","main_draw_size":28,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":22,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[281,282],"main_round_days":[283,284,285,286,287],"qualification_match_count":12,"main_match_count":27,"main_points_profile":"B-28","qualification_points_profile":"B-2","entry_weeks":{"main_open":34,"main_close":35,"qualification_open":36,"qualification_close":36,"stabilization_start":37,"stabilization_end":39,"draw":40}},
+    {"id":"B27","category_code":"B","main_draw_size":28,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":22,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[288,289],"main_round_days":[290,291,292,293,294],"qualification_match_count":12,"main_match_count":27,"main_points_profile":"B-28","qualification_points_profile":"B-2","entry_weeks":{"main_open":35,"main_close":36,"qualification_open":37,"qualification_close":37,"stabilization_start":38,"stabilization_end":40,"draw":41}},
+    {"id":"E05","category_code":"E","main_draw_size":112,"qualification_draw_size":64,"qualifier_spots":8,"main_direct_slots":100,"main_wild_cards":4,"qualification_direct_slots":60,"qualification_wild_cards":4,"main_byes":16,"main_seeds":32,"qualification_round_days":[274,276,278],"main_round_days":[281,283,285,288,290,292,294],"qualification_match_count":56,"main_match_count":111,"main_points_profile":"E-112","qualification_points_profile":"E-3","entry_weeks":{"main_open":33,"main_close":34,"qualification_open":35,"qualification_close":35,"stabilization_start":36,"stabilization_end":38,"draw":39}},
+    {"id":"S15","category_code":"S","main_draw_size":28,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":20,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[288,289],"main_round_days":[290,291,292,293,294],"qualification_match_count":18,"main_match_count":27,"main_points_profile":"S-28","qualification_points_profile":"S-2","entry_weeks":{"main_open":35,"main_close":36,"qualification_open":37,"qualification_close":37,"stabilization_start":38,"stabilization_end":40,"draw":41}},
+    {"id":"B28","category_code":"B","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[295,296],"main_round_days":[297,298,299,300,301],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"B-32","qualification_points_profile":"B-2","entry_weeks":{"main_open":36,"main_close":37,"qualification_open":38,"qualification_close":38,"stabilization_start":39,"stabilization_end":41,"draw":42}},
+    {"id":"S16","category_code":"S","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[295,296],"main_round_days":[297,298,299,300,301],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"S-32","qualification_points_profile":"S-2","entry_weeks":{"main_open":36,"main_close":37,"qualification_open":38,"qualification_close":38,"stabilization_start":39,"stabilization_end":41,"draw":42}},
+    {"id":"D03","category_code":"D","main_draw_size":128,"qualification_draw_size":128,"qualifier_spots":16,"main_direct_slots":104,"main_wild_cards":8,"qualification_direct_slots":124,"qualification_wild_cards":4,"main_byes":0,"main_seeds":32,"qualification_round_days":[295,297,299],"main_round_days":[302,304,306,309,311,313,315],"qualification_match_count":112,"main_match_count":127,"main_points_profile":"D-128","qualification_points_profile":"D-3","entry_weeks":{"main_open":36,"main_close":37,"qualification_open":38,"qualification_close":38,"stabilization_start":39,"stabilization_end":41,"draw":42}},
+    {"id":"S17","category_code":"S","main_draw_size":48,"qualification_draw_size":16,"qualifier_spots":8,"main_direct_slots":36,"main_wild_cards":4,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":16,"main_seeds":16,"qualification_round_days":[316],"main_round_days":[317,318,319,320,321,322],"qualification_match_count":8,"main_match_count":47,"main_points_profile":"S-48","qualification_points_profile":"S-1","entry_weeks":{"main_open":39,"main_close":40,"qualification_open":41,"qualification_close":41,"stabilization_start":42,"stabilization_end":44,"draw":45}},
+    {"id":"P06","category_code":"P","main_draw_size":64,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":52,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":0,"main_seeds":16,"qualification_round_days":[316,317],"main_round_days":[318,319,320,322,324,325],"qualification_match_count":24,"main_match_count":63,"main_points_profile":"P-64","qualification_points_profile":"P-2","entry_weeks":{"main_open":39,"main_close":40,"qualification_open":41,"qualification_close":41,"stabilization_start":42,"stabilization_end":44,"draw":45}},
+    {"id":"WC","category_code":"WC","main_draw_size":128,"qualification_draw_size":192,"qualifier_spots":24,"main_direct_slots":96,"main_wild_cards":8,"qualification_direct_slots":188,"qualification_wild_cards":4,"main_byes":0,"main_seeds":32,"qualification_round_days":[326,330,334],"main_round_days":[337,339,341,344,346,348,350],"qualification_match_count":168,"main_match_count":127,"main_points_profile":"WC-128","qualification_points_profile":"WC-3","entry_weeks":{"main_open":40,"main_close":41,"qualification_open":42,"qualification_close":42,"stabilization_start":43,"stabilization_end":45,"draw":46}},
+    {"id":"B29","category_code":"B","main_draw_size":48,"qualification_draw_size":16,"qualifier_spots":8,"main_direct_slots":36,"main_wild_cards":4,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":16,"main_seeds":16,"qualification_round_days":[351],"main_round_days":[352,353,354,355,356,357],"qualification_match_count":8,"main_match_count":47,"main_points_profile":"B-48","qualification_points_profile":"B-1","entry_weeks":{"main_open":44,"main_close":45,"qualification_open":46,"qualification_close":46,"stabilization_start":47,"stabilization_end":49,"draw":50}},
+    {"id":"G10","category_code":"G","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[351,352],"main_round_days":[353,354,355,356,357],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"G-32","qualification_points_profile":"G-2","entry_weeks":{"main_open":44,"main_close":45,"qualification_open":46,"qualification_close":46,"stabilization_start":47,"stabilization_end":49,"draw":50}},
+    {"id":"B30","category_code":"B","main_draw_size":32,"qualification_draw_size":24,"qualifier_spots":6,"main_direct_slots":24,"main_wild_cards":2,"qualification_direct_slots":20,"qualification_wild_cards":4,"main_byes":0,"main_seeds":8,"qualification_round_days":[358,359],"main_round_days":[360,361,362,363,364],"qualification_match_count":18,"main_match_count":31,"main_points_profile":"B-32","qualification_points_profile":"B-2","entry_weeks":{"main_open":45,"main_close":46,"qualification_open":47,"qualification_close":47,"stabilization_start":48,"stabilization_end":50,"draw":51}},
+    {"id":"B31","category_code":"B","main_draw_size":28,"qualification_draw_size":16,"qualifier_spots":4,"main_direct_slots":22,"main_wild_cards":2,"qualification_direct_slots":12,"qualification_wild_cards":4,"main_byes":4,"main_seeds":8,"qualification_round_days":[365,366],"main_round_days":[367,368,369,370,371],"qualification_match_count":12,"main_match_count":27,"main_points_profile":"B-28","qualification_points_profile":"B-2","entry_weeks":{"main_open":46,"main_close":47,"qualification_open":48,"qualification_close":48,"stabilization_start":49,"stabilization_end":51,"draw":52}},
+    {"id":"P07","category_code":"P","main_draw_size":64,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":52,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":0,"main_seeds":16,"qualification_round_days":[352,355],"main_round_days":[358,360,363,366,369,371],"qualification_match_count":24,"main_match_count":63,"main_points_profile":"P-64","qualification_points_profile":"P-2","entry_weeks":{"main_open":44,"main_close":45,"qualification_open":46,"qualification_close":46,"stabilization_start":47,"stabilization_end":49,"draw":50}},
+    {"id":"G11","category_code":"G","main_draw_size":56,"qualification_draw_size":32,"qualifier_spots":8,"main_direct_slots":44,"main_wild_cards":4,"qualification_direct_slots":28,"qualification_wild_cards":4,"main_byes":8,"main_seeds":16,"qualification_round_days":[371,372],"main_round_days":[373,374,375,376,377,378],"qualification_match_count":24,"main_match_count":55,"main_points_profile":"G-56","qualification_points_profile":"G-2","entry_weeks":{"main_open":46,"main_close":47,"qualification_open":48,"qualification_close":48,"stabilization_start":49,"stabilization_end":51,"draw":52}}
+  ],
+  "finals": {
+    "id": "WTF",
+    "category_code": "Finals",
+    "main_draw_size": 8,
+    "qualification_draw_size": 0,
+    "group_count": 2,
+    "players_per_group": 4,
+    "advance_per_group": 2,
+    "group_round_days": [
+      379,
+      380,
+      381
+    ],
+    "semifinal_day": 383,
+    "final_day": 385,
+    "group_match_format": "BO3",
+    "knockout_match_format": "BO5",
+    "group_match_count": 12,
+    "knockout_match_count": 3,
+    "group_win_ranking_points": 350,
+    "terminal_ranking_points": {
+      "group_exit": 0,
+      "semifinal": 900,
+      "finalist": 1650,
+      "champion": 2450
+    },
+    "group_standings_points": {
+      "2-0": [
+        4,
+        0
+      ],
+      "2-1": [
+        3,
+        1
+      ]
+    },
+    "race": {
+      "best_n": 15,
+      "cutoff_season_week": 55,
+      "direct_winner_editions": [
+        "WC",
+        "D01",
+        "D02",
+        "D03"
+      ]
+    },
+    "semifinal_crossing": [
+      "A1-B2",
+      "B1-A2"
+    ],
+    "seeds_per_group": 2,
+    "group_tiebreak": [
+      "wins",
+      "group_points",
+      "head_to_head_if_two",
+      "game_ratio",
+      "point_ratio",
+      "admin_if_unresolved"
+    ],
+    "abnormal_group_outcome_policy": "unresolved; fail closed"
+  },
+  "expected": {
+    "regular_editions": 75,
+    "editions": 76,
+    "main_slots": 3484,
+    "qualification_slots": 2344,
+    "qualifier_spots": 502,
+    "main_byes": 492,
+    "main_and_finals_matches": 3416,
+    "qualification_matches": 1842,
+    "total_matches": 5258,
+    "earliest_main_open_relative_week": -4,
+    "preseason_main_open_count": 9,
+    "shared_calendar_extra_q_stage_count": 67
+  }
+}

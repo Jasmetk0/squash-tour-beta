@@ -1,0 +1,332 @@
+{
+  "scope": "One checked_inputs call per fresh Python process on the same clean backend tree. Paired AB/BA sequence on shared CPU 4 at nice +10. Imports and process startup excluded. Warm filesystem cache possible. CPU seconds sum user + system differences measured separately for parent and waited git children. Peak RSS covers the process lifetime, including startup, and is never added across parent and child. No CI timing or billing extrapolation.",
+  "implementations": {
+    "control": "e1a07f5327c90964c88b8c01ca7d734628bfb3d7",
+    "guard": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e"
+  },
+  "checkout": "ead0b6ac51ccfbbdac3c81e0daf5626e37618a1e",
+  "tree": "97aef898e784979584accc889d682e73e3cdb2e2",
+  "tracked_files": 16999,
+  "index_listing_sha256": "75aeb2667f8cb45ed4b2d7a4ea95c117e39e7742b3e895018cb97906ed2af36a",
+  "python": "3.11.16",
+  "git": "git version 2.52.0",
+  "hosted_runner_minutes": null,
+  "observations": [
+    {
+      "pair": 1,
+      "variant": "control",
+      "wall_ms": 1661.636607,
+      "process": {
+        "user_seconds": 0.001487000000000016,
+        "system_seconds": 0.0002459999999999997,
+        "peak_rss_kib": 25812,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "waited_children": {
+        "user_seconds": 0.026421,
+        "system_seconds": 0.035892,
+        "peak_rss_kib": 25812,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "cpu_ms": 64.04600000000002
+    },
+    {
+      "pair": 1,
+      "variant": "guard",
+      "wall_ms": 2840.067343,
+      "process": {
+        "user_seconds": 0.007600999999999997,
+        "system_seconds": 0.005068999999999997,
+        "peak_rss_kib": 30552,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "waited_children": {
+        "user_seconds": 0.033056999999999996,
+        "system_seconds": 0.055948,
+        "peak_rss_kib": 30552,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "cpu_ms": 101.67499999999998
+    },
+    {
+      "pair": 2,
+      "variant": "guard",
+      "wall_ms": 2935.801594,
+      "process": {
+        "user_seconds": 0.007327,
+        "system_seconds": 0.004954,
+        "peak_rss_kib": 30548,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "waited_children": {
+        "user_seconds": 0.023146,
+        "system_seconds": 0.10624299999999999,
+        "peak_rss_kib": 30548,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "cpu_ms": 141.66999999999996
+    },
+    {
+      "pair": 2,
+      "variant": "control",
+      "wall_ms": 1278.259876,
+      "process": {
+        "user_seconds": 0.001118999999999995,
+        "system_seconds": 0.00038399999999999546,
+        "peak_rss_kib": 25812,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "waited_children": {
+        "user_seconds": 0.01499,
+        "system_seconds": 0.040698,
+        "peak_rss_kib": 25812,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "cpu_ms": 57.19099999999999
+    },
+    {
+      "pair": 3,
+      "variant": "control",
+      "wall_ms": 1451.950465,
+      "process": {
+        "user_seconds": 0.0014060000000000045,
+        "system_seconds": 0.0004310000000000008,
+        "peak_rss_kib": 25812,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "waited_children": {
+        "user_seconds": 0.017741,
+        "system_seconds": 0.038849,
+        "peak_rss_kib": 25812,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "cpu_ms": 58.42700000000001
+    },
+    {
+      "pair": 3,
+      "variant": "guard",
+      "wall_ms": 1698.850004,
+      "process": {
+        "user_seconds": 0.0050000000000000044,
+        "system_seconds": 0.002458000000000002,
+        "peak_rss_kib": 30552,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "waited_children": {
+        "user_seconds": 0.029501999999999997,
+        "system_seconds": 0.031313,
+        "peak_rss_kib": 30552,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "cpu_ms": 68.273
+    },
+    {
+      "pair": 4,
+      "variant": "guard",
+      "wall_ms": 2053.54603,
+      "process": {
+        "user_seconds": 0.0047649999999999915,
+        "system_seconds": 0.001472000000000001,
+        "peak_rss_kib": 30552,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "waited_children": {
+        "user_seconds": 0.023049,
+        "system_seconds": 0.08577,
+        "peak_rss_kib": 30552,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "cpu_ms": 115.056
+    },
+    {
+      "pair": 4,
+      "variant": "control",
+      "wall_ms": 1602.372821,
+      "process": {
+        "user_seconds": 0.001794999999999991,
+        "system_seconds": 0.000338999999999999,
+        "peak_rss_kib": 25812,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "waited_children": {
+        "user_seconds": 0.01722,
+        "system_seconds": 0.041204,
+        "peak_rss_kib": 25812,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "cpu_ms": 60.557999999999986
+    },
+    {
+      "pair": 5,
+      "variant": "control",
+      "wall_ms": 2173.930555,
+      "process": {
+        "user_seconds": 0.001573999999999992,
+        "system_seconds": 0.0002489999999999992,
+        "peak_rss_kib": 25812,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "waited_children": {
+        "user_seconds": 0.038197999999999996,
+        "system_seconds": 0.048104999999999995,
+        "peak_rss_kib": 25812,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "cpu_ms": 88.12599999999998
+    },
+    {
+      "pair": 5,
+      "variant": "guard",
+      "wall_ms": 2309.191312,
+      "process": {
+        "user_seconds": 0.007254999999999984,
+        "system_seconds": 0.0005280000000000007,
+        "peak_rss_kib": 30552,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "waited_children": {
+        "user_seconds": 0.020585,
+        "system_seconds": 0.052445,
+        "peak_rss_kib": 30552,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "cpu_ms": 80.81299999999999
+    },
+    {
+      "pair": 6,
+      "variant": "guard",
+      "wall_ms": 2438.229937,
+      "process": {
+        "user_seconds": 0.007780000000000009,
+        "system_seconds": 0.0006459999999999973,
+        "peak_rss_kib": 30544,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "waited_children": {
+        "user_seconds": 0.037794,
+        "system_seconds": 0.047105999999999995,
+        "peak_rss_kib": 30544,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "cpu_ms": 93.32600000000001
+    },
+    {
+      "pair": 6,
+      "variant": "control",
+      "wall_ms": 1685.002053,
+      "process": {
+        "user_seconds": 0.0013189999999999868,
+        "system_seconds": 0.0006479999999999958,
+        "peak_rss_kib": 25812,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "waited_children": {
+        "user_seconds": 0.017773,
+        "system_seconds": 0.043897,
+        "peak_rss_kib": 25812,
+        "inblock": 0,
+        "oublock": 0
+      },
+      "cpu_ms": 63.636999999999986
+    }
+  ],
+  "summary": {
+    "control": {
+      "cpu_ms": {
+        "median": 62.09749999999998,
+        "range": [
+          57.19099999999999,
+          88.12599999999998
+        ]
+      },
+      "wall_ms": {
+        "median": 1632.004714,
+        "range": [
+          1278.259876,
+          2173.930555
+        ]
+      },
+      "process_peak_rss_kib": {
+        "median": 25812.0,
+        "range": [
+          25812,
+          25812
+        ]
+      },
+      "waited_children_peak_rss_kib": {
+        "median": 25812.0,
+        "range": [
+          25812,
+          25812
+        ]
+      }
+    },
+    "guard": {
+      "cpu_ms": {
+        "median": 97.50049999999999,
+        "range": [
+          68.273,
+          141.66999999999996
+        ]
+      },
+      "wall_ms": {
+        "median": 2373.7106245,
+        "range": [
+          1698.850004,
+          2935.801594
+        ]
+      },
+      "process_peak_rss_kib": {
+        "median": 30552.0,
+        "range": [
+          30544,
+          30552
+        ]
+      },
+      "waited_children_peak_rss_kib": {
+        "median": 30552.0,
+        "range": [
+          30544,
+          30552
+        ]
+      }
+    },
+    "paired_guard_minus_control_cpu_ms": {
+      "median": 33.65899999999999,
+      "range": [
+        -7.312999999999988,
+        84.47899999999997
+      ]
+    },
+    "paired_guard_minus_control_wall_ms": {
+      "median": 602.2005465000001,
+      "range": [
+        135.260757,
+        1657.541718
+      ]
+    }
+  }
+}

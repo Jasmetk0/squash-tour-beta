@@ -176,7 +176,7 @@ def test_pre_tour_record_rejects_missing_changed_or_forged_history(tmp_path, mon
 
 def test_pre_tour_never_pro_retirement_is_saved_before_initialization_and_survives_restart(tmp_path, monkeypatch):
     """Real HTTP/SQLite exception; low chance is a recorded TEST calibration only."""
-    from beta_engine.application import calendar_initial_world_adoption_service as adoption
+    from beta_engine.application import calendar_initial_world
     from beta_engine.infrastructure.db.calendar_sporting_checkpoint import load_checkpoint
     from tests.api.test_calendar_tour_player_career_v87 import career
     from tests.api.test_calendar_continuation_flow import root, save_continuation
@@ -184,7 +184,7 @@ def test_pre_tour_never_pro_retirement_is_saved_before_initialization_and_surviv
 
     never = EAGER.model_copy(update={"model_id": "test-never-pro.v2", "annual_base_by_age": (1e-12,)})
     policy = {**V87, "automatic_retirement_age": 16}
-    monkeypatch.setattr(adoption, "default_turn_pro_model_policy", lambda: never)
+    monkeypatch.setattr(calendar_initial_world, "default_turn_pro_model_policy", lambda: never)
     monkeypatch.setattr(exhibition_service, "default_turn_pro_model_policy", lambda: never)
     monkeypatch.setattr(population, "population_request",
                         lambda server, **changes: population_request(server, **{**changes, "lifecycle_policy": policy}))

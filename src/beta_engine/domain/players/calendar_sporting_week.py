@@ -6,6 +6,7 @@ transition steps. This bounded exhibition timeline must not unlock those consume
 """
 
 from fractions import Fraction
+import hashlib
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -17,6 +18,9 @@ from beta_engine.domain.players.turn_pro import PlayerTurnProDecision
 from beta_engine.domain.players.turn_pro_model import TurnProModelPolicy
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
+
+
+LogicalWeeklyRng = Literal["logical-week.v2"]
 
 
 class CalendarAnnualDevelopmentPolicy(FrozenInput):
@@ -141,7 +145,11 @@ def age_in_run_years(profile, week):
 
 def played_counts(checkpoint, knockout):
     counts = {p.player_id: 0 for p in checkpoint.players}
-    if checkpoint.week.ordinal == 0:
+    from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot, NativeSportingRoot
+
+    if checkpoint.week.ordinal == 0 and not isinstance(
+        getattr(checkpoint, "competition_root", None), (FaxSportingRoot, NativeSportingRoot)
+    ):
         for match in knockout.matches:
             for pid in (match.result.player_a_id, match.result.player_b_id):
                 counts[pid] += 1
@@ -157,9 +165,11 @@ def played_counts(checkpoint, knockout):
 _USES_PHYSICAL_DECLINE = {
     name: group in {"Physical", "Move"} for name, group in ATTRIBUTE_TO_GROUP.items()
 }
+_ATTR_NAME_BYTES = {name: name.encode() for name in ATTRIBUTE_TO_GROUP}
+_DEFAULT_ROLL = _roll
 
 
-def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, counts, official=False):
+def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, counts, official=False, weekly_rng: LogicalWeeklyRng | None = None):
     """Two pure stages consuming only end-of-completed-week facts.
 
     Per player, the age comparisons and the rate split are evaluated once, not
@@ -176,10 +186,26 @@ def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, coun
         raise ValueError("Sporting development population/counts mismatch")
     old = policy.weekly_state_policy
     width = completed_week.calendar.weeks_per_year
-    source = checkpoint.fingerprint
+    if weekly_rng is None:
+        source = checkpoint.fingerprint
+    elif weekly_rng == "logical-week.v2":
+        clock = completed_week.calendar
+        source = canonical_hash([
+            weekly_rng, clock.start_year, clock.weeks_per_year,
+            clock.season_start_year_week, completed_week.season_index,
+            completed_week.week, policy.model_dump(mode="json"), seed,
+        ])
+    else:
+        raise ValueError("Unknown weekly development RNG version")
     developed, recovered = [], []
     count_by_id = dict(counts)
     modulus = 10000 * width
+    use_fast_roll = _roll is _DEFAULT_ROLL
+    blake2b = hashlib.blake2b
+    from_bytes = int.from_bytes
+    uses_phys = _USES_PHYSICAL_DECLINE
+    attr_bytes = _ATTR_NAME_BYTES
+    policy_prefix = f"{policy.policy_id}|{source}|{seed}|" if weekly_rng is None else None
     for player in checkpoint.players:
         age = age_in_run_years(profiles[player.player_id], completed_week)
         if official and age >= world.lifecycle_policy.automatic_retirement_age:
@@ -196,22 +222,44 @@ def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, coun
         )
         whole, remainder = divmod(threshold, modulus)
         grows = age <= old.growth_end_age and player.ovr < player.potential_ovr
-        directions = {
-            True: 1 if grows else (-1 if age >= old.physical_decline_age else 0),
-            False: 1 if grows else (-1 if age >= old.other_decline_age else 0),
-        }
-        # _roll joins str() of its parts with "|", so joining the four
-        # per-player parts once gives the identical hashed text per attribute.
-        prefix = "|".join(str(part) for part in (policy.policy_id, source, seed, player.player_id))
-        attrs = []
-        for name, value in player.attributes:
-            direction = directions[_USES_PHYSICAL_DECLINE[name]]
-            if direction and remainder:
-                step = whole + (1 if _roll(prefix, name, modulus=modulus) < remainder else 0)
-            else:
-                step = whole
-            attrs.append((name, min(200, max(0, value + direction * step))))
-        developed_player = player.model_copy(update={"attributes": tuple(attrs)})
+        dir_phys = 1 if grows else (-1 if age >= old.physical_decline_age else 0)
+        dir_other = 1 if grows else (-1 if age >= old.other_decline_age else 0)
+        if dir_phys or dir_other:
+            prefix_str = None
+            base_h = None
+            if remainder:
+                prefix_str = (
+                    f"{policy_prefix}{player.player_id}"
+                    if policy_prefix is not None
+                    else canonical_hash([source, player.player_id])
+                )
+                if use_fast_roll:
+                    base_h = blake2b(f"{prefix_str}|".encode(), digest_size=8)
+            attrs = []
+            changed = False
+            for name, value in player.attributes:
+                direction = dir_phys if uses_phys[name] else dir_other
+                if direction and remainder:
+                    if base_h is not None:
+                        h = base_h.copy()
+                        h.update(attr_bytes[name])
+                        roll_val = from_bytes(h.digest(), "big") % modulus
+                    else:
+                        roll_val = _roll(prefix_str, name, modulus=modulus)
+                    step = whole + (1 if roll_val < remainder else 0)
+                else:
+                    step = whole
+                new_val = value + direction * step
+                if new_val > 200:
+                    new_val = 200
+                elif new_val < 0:
+                    new_val = 0
+                if new_val != value:
+                    changed = True
+                attrs.append((name, new_val))
+            developed_player = player.model_copy(update={"attributes": tuple(attrs)}) if changed else player
+        else:
+            developed_player = player
         developed.append(developed_player)
         difference = player.long_term_form_norm - player.current_form
         regression = (abs(difference) // old.form_regression_divisor) * (
@@ -219,25 +267,29 @@ def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, coun
         )
         if not regression and difference:
             regression = 1 if difference > 0 else -1
-        recovered.append(
-            developed_player.model_copy(
-                update={
-                    "current_form": player.current_form + regression,
-                    "match_sharpness": max(
-                        0,
-                        player.match_sharpness
-                        - (
-                            old.inactive_sharpness_decay
-                            if count_by_id[player.player_id] == 0
-                            else 0
-                        ),
-                    ),
-                    "long_term_fatigue": max(
-                        0, player.long_term_fatigue - old.fatigue_recovery
-                    ),
-                }
-            )
+        new_form = player.current_form + regression
+        new_sharp = max(
+            0,
+            player.match_sharpness
+            - (old.inactive_sharpness_decay if count_by_id[player.player_id] == 0 else 0),
         )
+        new_fatigue = max(0, player.long_term_fatigue - old.fatigue_recovery)
+        if (
+            new_form == developed_player.current_form
+            and new_sharp == developed_player.match_sharpness
+            and new_fatigue == developed_player.long_term_fatigue
+        ):
+            recovered.append(developed_player)
+        else:
+            recovered.append(
+                developed_player.model_copy(
+                    update={
+                        "current_form": new_form,
+                        "match_sharpness": new_sharp,
+                        "long_term_fatigue": new_fatigue,
+                    }
+                )
+            )
     return tuple(developed), tuple(recovered)
 
 

@@ -1,6 +1,6 @@
 """Shared Next Slot / Next Match preparation and transactional write adapter."""
 
-from types import SimpleNamespace
+from typing import NamedTuple
 
 from beta_engine.domain.tournaments.calendar_global_slots import (
     GlobalCompetitionCheckpoint,
@@ -8,12 +8,21 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
     freeze_slot,
     is_group_edition,
     next_schedule,
-    slot_match_id,
+    due_slot_match_ids,
     playing_slot_conflicts,
 )
 from beta_engine.domain.tournaments.calendar_group_withdrawals import (
     NativeGroupWalkover, group_resolved_matches, group_withdrawals, pending_group_walkovers,
 )
+
+
+class _AbsentProspectSource(NamedTuple):
+    """The immutable in-memory absence; never a persisted source snapshot."""
+
+    records: tuple = ()
+
+
+_NO_PROSPECT_SOURCE = _AbsentProspectSource()
 
 
 def slot_inspection(state, checkpoint):
@@ -27,17 +36,18 @@ def slot_inspection(state, checkpoint):
         inherited = group_resolved_matches(history)
         accepted = (*accepted, *(inherited[mid] for mid in opened.inherited_match_ids))
     scheduled = opened.scheduled if opened else ()
+    match_ids = due_slot_match_ids(due)
     rows = [
         {
             "edition_id": a.edition.edition_id,
-            "match_id": slot_match_id(a, i),
+            "match_id": match_id,
             "player_a_id": ids[0] if ids else None,
             "player_b_id": ids[1] if ids else None,
             "completed": False,
             **({'completion': 'walkover'} if any(r.edition_id == a.edition.edition_id
                 and r.player_id in ids for r in withdrawals) else {}),
         }
-        for a, i, ids in due
+        for (a, _, ids), match_id in zip(due, match_ids, strict=True)
     ]
     rows += [
         {
@@ -80,15 +90,7 @@ def slot_inspection(state, checkpoint):
     }
 
 
-def prepare_global_slot(
-    session, ctx, state, command, *, signed=None, native_inputs=None
-):
-    from beta_engine.infrastructure.db.player_lifecycle_state import get_lifecycle
-    from beta_engine.infrastructure.db.run_prospect_source_state import (
-        load_saved_run_prospect_source,
-    )
-
-    _clock, revision, world, health, cp, _, _ = ctx
+def _require_global_command(cp, command):
     if (
         not isinstance(cp, GlobalCompetitionCheckpoint)
         and getattr(cp, "schema_version", None) != "native_fork_competition.v1"
@@ -102,6 +104,72 @@ def prepare_global_slot(
         )
     if command.action == "next-slot" and command.data:
         raise ValueError("Next Slot cannot select an individual match")
+
+
+def _require_opening_draws(state, revision):
+    if getattr(state, "opening_finals_race", None) is None:
+        return
+    from beta_engine.application.fax_native_opening import missing_opening_editions
+
+    if missing := missing_opening_editions(state, revision.saved_revision.payload):
+        raise ValueError("Missing due Saved Draws: " + ", ".join(missing))
+
+
+def _require_saved_draws(slot, signed):
+    if signed is not None:
+        # All draws must be present in the actual authenticated Saved source.
+        frozen = {a.edition.edition_id: a for a in signed.editions}
+        if any(
+            a.edition.edition_id not in frozen
+            or frozen[a.edition.edition_id].execution_fingerprint
+            != a.execution_fingerprint
+            or frozen[a.edition.edition_id].draw != a.draw
+            for a in slot.authorities
+        ):
+            raise ValueError("Manual Save of every due Edition draw is required first")
+
+
+def _selected_matches(slot, command):
+    match_id = command.data.get("match_id")
+    if command.action == "next-match":
+        match_id = match_id or slot.remaining[0].match_id
+        if not isinstance(match_id, str) or match_id not in {
+            m.match_id for m in slot.remaining
+        }:
+            raise ValueError(
+                "Selected match is not unresolved in the nearest global slot"
+            )
+    return [
+        s.match_id for s in slot.remaining if match_id is None or s.match_id == match_id
+    ]
+
+
+def _require_playable_selection(cp, slot, selected, walkovers):
+    for item in slot.remaining:
+        if item.match_id in selected and item.match_id not in walkovers and any(
+            p.numeric_calibration_required for p in item.health.player_profiles
+        ):
+            raise ValueError(
+                f"Global slot {slot.number}, {item.match_id}: unresolved numeric Health effects"
+            )
+    for pid, ids in playing_slot_conflicts(cp, slot).items():
+        if set(selected).intersection(ids):
+            raise ValueError(
+                f"Global slot {slot.number}: player {pid} collides in {', '.join(ids)}"
+            )
+
+
+def prepare_global_slot(
+    session, ctx, state, command, *, signed=None, native_inputs=None
+):
+    from beta_engine.infrastructure.db.player_lifecycle_state import get_lifecycle
+    from beta_engine.infrastructure.db.run_prospect_source_state import (
+        load_saved_run_prospect_source,
+    )
+
+    _clock, revision, world, health, cp, _, _ = ctx
+    _require_global_command(cp, command)
+    _require_opening_draws(state, revision)
     lifecycle = (
         native_inputs[0]
         if native_inputs is not None
@@ -119,7 +187,7 @@ def prepare_global_slot(
     source = (
         source.for_week(cp.week.ordinal)
         if source is not None
-        else SimpleNamespace(records=())
+        else _NO_PROSPECT_SOURCE
     )
     slot = freeze_slot(
         state,
@@ -130,42 +198,10 @@ def prepare_global_slot(
         source=source,
         head=command.expected_saved_head,
     )
-    if signed is not None:
-        # All draws must be present in the actual authenticated Saved source.
-        frozen = {a.edition.edition_id: a for a in signed.editions}
-        if any(
-            a.edition.edition_id not in frozen
-            or frozen[a.edition.edition_id].execution_fingerprint
-            != a.execution_fingerprint
-            or frozen[a.edition.edition_id].draw != a.draw
-            for a in slot.authorities
-        ):
-            raise ValueError("Manual Save of every due Edition draw is required first")
-    match_id = command.data.get("match_id")
-    if command.action == "next-match":
-        match_id = match_id or slot.remaining[0].match_id
-        if not isinstance(match_id, str) or match_id not in {
-            m.match_id for m in slot.remaining
-        }:
-            raise ValueError(
-                "Selected match is not unresolved in the nearest global slot"
-            )
-    selected = [
-        s.match_id for s in slot.remaining if match_id is None or s.match_id == match_id
-    ]
+    _require_saved_draws(slot, signed)
+    selected = _selected_matches(slot, command)
     walkovers = pending_group_walkovers(cp, slot)
-    for item in slot.remaining:
-        if item.match_id in selected and item.match_id not in walkovers and any(
-            p.numeric_calibration_required for p in item.health.player_profiles
-        ):
-            raise ValueError(
-                f"Global slot {slot.number}, {item.match_id}: unresolved numeric Health effects"
-            )
-    for pid, ids in playing_slot_conflicts(cp, slot).items():
-        if set(selected).intersection(ids):
-            raise ValueError(
-                f"Global slot {slot.number}: player {pid} collides in {', '.join(ids)}"
-            )
+    _require_playable_selection(cp, slot, selected, walkovers)
     return slot, {
         "action": command.action,
         "manual_save_required": True,
@@ -209,7 +245,6 @@ def apply_global_slot(session, ctx, state, command, *, persist, native_inputs=No
         # changed bytes fall back to ordinary strict decoding and comparison.
         replace_checkpoint(session, previous=cp, successor=successor, _verified_previous=cp, _repository=_repository)
         _fault_injection_point("after_global_slot_matches_write")
-    events = {e.tournament_id: e for e in successor.tournaments}
     starts = {
         a.edition.edition_id: next(
             s.source_saved_head
@@ -218,14 +253,19 @@ def apply_global_slot(session, ctx, state, command, *, persist, native_inputs=No
         )
         for a in slot.authorities
     }
+    if hasattr(successor, "tournaments_for"):
+        events = {e.tournament_id: e for e in successor.tournaments_for(starts)}
+    else:
+        events = {e.tournament_id: e for e in successor.tournaments}
+    # Bind the updated Edition and command receipt to the same terminal
+    # evidence without serializing every accepted rally a second time.
+    fingerprints = {eid: event.fingerprint for eid, event in events.items() if eid in starts}
     editions = tuple(
         a.model_copy(
             update={
                 "played_saved_head": a.played_saved_head
                 or starts[a.edition.edition_id],
-                "tournament_fingerprint": events[a.edition.edition_id].fingerprint
-                if a.edition.edition_id in events
-                else None,
+                "tournament_fingerprint": fingerprints.get(a.edition.edition_id),
             }
         )
         if a.edition.edition_id in starts
@@ -241,7 +281,7 @@ def apply_global_slot(session, ctx, state, command, *, persist, native_inputs=No
     )
     completed_editions = {
         eid: {
-            "fingerprint": event.fingerprint,
+            "fingerprint": fingerprints[eid],
             "winner_player_id": event.winner_player_id if hasattr(event, "winner_player_id") else event.matches[-1].result.winner_player_id,
             "prepared_awards": [
                 a.model_dump(mode="json") for a in (

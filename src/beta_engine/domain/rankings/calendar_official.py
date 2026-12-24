@@ -7,12 +7,11 @@ No score/match is simulated; inputs must be resolved by a trusted caller.
 
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.canonical_records import ascii_hash, ascii_model_hash
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.rankings.official import (
     FrozenInput, OfficialRankingPolicy,
@@ -21,9 +20,7 @@ from beta_engine.domain.replay_scope import identity_value
 
 
 def _hash(data: object) -> str:
-    return hashlib.sha256(
-        json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
+    return ascii_hash(data)
 
 
 class CalendarRankingWeek(FrozenInput):
@@ -76,6 +73,12 @@ class CalendarRankingRow(FrozenInput):
 
     @model_validator(mode="after")
     def validate_local_consistency(self):
+        # A player with no recorded awards or disciplinary zeros still belongs
+        # to the ranking. Check the only non-vacuous row invariant directly.
+        if not self.counted_results and not self.disciplinary_zeros:
+            if self.points != 0:
+                raise ValueError("Calendar ranking row points do not equal counted results")
+            return self
         if self.points != sum(result.points for result in self.counted_results):
             raise ValueError("Calendar ranking row points do not equal counted results")
         if len({result.edition_id for result in self.counted_results}) != len(self.counted_results):
@@ -119,6 +122,8 @@ class CalendarOfficialRankingSnapshot(FrozenInput):
             raise ValueError("Calendar ranking points are not descending")
         all_zero_ids: set[str] = set()
         for row in self.rows:
+            if not row.counted_results and not row.disciplinary_zeros:
+                continue  # Rank/value/order invariants were checked on every row above.
             if len(row.counted_results) > max(0, self.policy.best_n - len(row.disciplinary_zeros)):
                 raise ValueError("Counted results exceed Best N after zeros")
             ordering = tuple(sorted(
@@ -148,7 +153,7 @@ class CalendarOfficialRankingSnapshot(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return identity_value(self, "fingerprint", lambda: _hash(self.model_dump(mode="json")))
+        return identity_value(self, "fingerprint", lambda: ascii_model_hash(self))
 
 
 def _ordinal(calendar: RunCalendar, week: CalendarRankingWeek) -> int:
@@ -226,12 +231,14 @@ def calculate_calendar_official_ranking(
         raise ValueError("One resolved result per Edition/player required")
     if any(r.player_id not in known for r in results):
         raise ValueError("Unknown ranking result player")
+    by_player = {pid: [] for pid in ids}
     for result in results:
         completed = _ordinal(run_calendar, result.completed_week)
         published = _ordinal(run_calendar, result.first_publication_week)
         if not completed < published <= target:
             raise ValueError("Ranking publication must follow completion without future leakage")
-        _validity(run_calendar, result)
+        if result.ranked and target - published < _validity(run_calendar, result):
+            by_player[result.player_id].append(result)
 
     verified_zeros = tuple(
         CalendarDisciplinaryZero.model_validate_json(z.model_dump_json())
@@ -244,34 +251,28 @@ def calculate_calendar_official_ranking(
         for z in verified_zeros
     ):
         raise ValueError("Disciplinary zero has foreign scope or unknown player")
-    active: dict[str, tuple[CalendarDisciplinaryZero, ...]] = {}
-    for player in players:
-        found = []
-        for zero in verified_zeros:
-            effective = _ordinal(run_calendar, zero.effective_week)
-            if effective > target:
-                raise ValueError("Future disciplinary zero cannot enter this snapshot")
-            if zero.player_id == player.player_id and target - effective < zero.duration_weeks:
-                found.append(zero)
-        active[player.player_id] = tuple(sorted(found, key=lambda z: z.zero_id))
+    # Each zero has exactly one owner. Validate its date once, retaining even
+    # expired records in the complete historical input fingerprint below.
+    active = {}
+    for zero in verified_zeros:
+        effective = _ordinal(run_calendar, zero.effective_week)
+        if effective > target:
+            raise ValueError("Future disciplinary zero cannot enter this snapshot")
+        if target - effective < zero.duration_weeks:
+            active.setdefault(zero.player_id, []).append(zero)
 
     prior_ranks = {r.player_id: r.rank for r in previous.rows} if previous else {}
-    by_player = {p: [] for p in ids}
-    for result in results:
-        age = target - _ordinal(run_calendar, result.first_publication_week)
-        if result.ranked and 0 <= age < _validity(run_calendar, result):
-            by_player[result.player_id].append(result)
-
     candidates = []
     for player in players:
         # Same as historical Official Ranking: retiree not classified;
         # newly entering player becomes eligible in the *next* snapshot.
         if player.retired or _ordinal(run_calendar, player.tour_entry_week) >= target:
             continue
+        player_zeros = tuple(sorted(active.get(player.player_id, ()), key=lambda z: z.zero_id))
         counted = tuple(sorted(
             by_player[player.player_id],
             key=lambda r: (-r.points, -_ordinal(run_calendar, r.completed_week), r.edition_id),
-        )[:max(0, policy.best_n - len(active[player.player_id]))])
+        )[:max(0, policy.best_n - len(player_zeros))])
         profile = tuple(-r.points for r in counted) + (0,) * (policy.best_n - len(counted))
         age_profile = tuple(-_ordinal(run_calendar, r.completed_week) for r in counted)
         age_profile += (1,) * (policy.best_n - len(counted))
@@ -283,7 +284,7 @@ def calculate_calendar_official_ranking(
             prior_ranks.get(player.player_id, float("inf")),
             player.tie_break_token,
         )
-        candidates.append((key, player.player_id, points, counted))
+        candidates.append((key, player.player_id, points, counted, player_zeros))
     candidates.sort(key=lambda item: item[0])
 
     return CalendarOfficialRankingSnapshot(
@@ -300,6 +301,6 @@ def calculate_calendar_official_ranking(
         }),
         rows=tuple(CalendarRankingRow(
             rank=i, player_id=pid, points=points,
-            counted_results=counted, disciplinary_zeros=active[pid],
-        ) for i, (_, pid, points, counted) in enumerate(candidates, start=1)),
+            counted_results=counted, disciplinary_zeros=player_zeros,
+        ) for i, (_, pid, points, counted, player_zeros) in enumerate(candidates, start=1)),
     )

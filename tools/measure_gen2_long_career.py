@@ -49,6 +49,18 @@ def status_mib(key):
     return next(int(line.split()[1]) >> 10 for line in text.splitlines() if line.startswith(key + ":"))
 
 
+def engine_helpers():
+    """Python children of this process that calculate, without the resource tracker of multiprocessing."""
+    own, count = os.getpid(), 0
+    for path in Path("/proc").glob("[0-9]*"):
+        try:
+            if int((path / "stat").read_text().rsplit(")", 1)[1].split()[1]) == own:
+                count += b"spawn_main" in (path / "cmdline").read_bytes()
+        except (OSError, ValueError):  # ended meanwhile
+            continue
+    return count
+
+
 def table_sizes(db):
     """Rows and stored bytes of every table, indexes included, from the page map."""
     with closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True)) as con:
@@ -77,17 +89,17 @@ def backup(source, target):
 class Season:
     """Costs of the running season, kept on disk so that a stopped measurement can go on."""
 
-    kept = ("wall_s", "cpu_s", "phases", "commands", "tree_peak", "wal_peak", "before_finals", "processes")
+    kept = ("wall_s", "cpu_s", "phases", "commands", "tree_peak", "helpers", "wal_peak", "before_finals", "processes")
 
     def __init__(self, db, path):
         self.path, self.complete = path, True
         self.wal, self.start, self.phases, self.commands = db.with_name(db.name + "-wal"), None, {}, 0
-        self.tree_peak = self.wal_peak = 0
+        self.tree_peak = self.wal_peak = self.helpers = 0
         self.before_finals, self.wall_s, self.cpu_s, self.processes = None, 0.0, 0.0, 1
 
     def begin(self, complete=True):
         self.start, self.complete = (time.perf_counter(), time.process_time()), complete
-        self.phases, self.commands, self.tree_peak, self.wal_peak = {}, 0, 0, 0
+        self.phases, self.commands, self.tree_peak, self.wal_peak, self.helpers = {}, 0, 0, 0, 0
         self.wall_s, self.cpu_s, self.processes = 0.0, 0.0, 1
 
     def resume(self, head):
@@ -112,6 +124,7 @@ class Season:
     def sample(self):
         while True:
             self.tree_peak = max(self.tree_peak, integration.tree_rss_mib(os.getpid()))
+            self.helpers = max(self.helpers, engine_helpers())
             if self.wal.exists():
                 self.wal_peak = max(self.wal_peak, self.wal.stat().st_size)
             time.sleep(0.5)
@@ -176,6 +189,7 @@ def play_child(db, output, target, planned, snapshots, entry_format):
             "commands": season.commands, "phases": season.phases, "head": [rt.head_id, rt.head_root],
             "before_finals": season.before_finals, "main_rss_mib": status_mib("VmRSS"),
             "main_peak_mib_since_start": status_mib("VmHWM"), "tree_peak_mib": season.tree_peak,
+            "helpers_peak": season.helpers,
             "wal_peak_bytes": season.wal_peak, "db_bytes": db.stat().st_size, "tables": table_sizes(db),
             "sha": os.environ["LONG_CAREER_SHA"], "pid": os.getpid(),
         })

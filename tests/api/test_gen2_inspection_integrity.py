@@ -55,6 +55,8 @@ def test_l5_command_scope_ends_even_on_failure(monkeypatch, typed, action, inter
 
     # This bare runtime has no compiled writer, which the digest proof mode rightly demands.
     monkeypatch.delenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", raising=False)
+    # The plans below are bare objects. The switched memo keeps only models, whose content it can prove.
+    monkeypatch.delenv("SQUASH_GEN2_DRAW_PLAN_REUSE", raising=False)
     command = CalendarTourCommand(action=action, command_id="probe", expected_saved_head="saved",
                                   expected_checkpoint_fingerprint="a" * 64, operator_label="Admin",
                                   audit_reason="Scope probe")

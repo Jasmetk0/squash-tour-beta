@@ -582,10 +582,11 @@ def verify_opening_notices(rt, pilot, portfolio_fingerprint):
     """Match the signed W1 schedule to the public facts already in the root."""
     notices = _opening_notices(pilot, rt)
     if not notices:
-        return
+        return frozenset()
+    ids = frozenset(row["announcement"]["event_id"] for row in notices)
     signed = receipt(rt, key(0, "schedule"))
     if signed is None and rt.signed.week.ordinal == 0:
-        return  # The root can be inspected before the first Schedule command.
+        return ids  # Public on the root before the first Schedule command.
     info = _entry_from_receipt(signed, pilot, portfolio_fingerprint=portfolio_fingerprint)
     command = signed.request.get("command", {})
     if (command.get("command_id") != key(0, "schedule") or command.get("action") != "resolve-live-entry"
@@ -595,14 +596,14 @@ def verify_opening_notices(rt, pilot, portfolio_fingerprint):
             or info != {"portfolio": portfolio_fingerprint, "stage": "schedule", "week": 0,
                         "ordinal": 1, "opening_notices": notices}):
         raise G2IntegrityError("Opening notice differs from the signed Portfolio schedule")
+    return ids
 
 
-def _public_notice(rt, state, spec, *, require_schedule=True):
-    if not isinstance(spec, OpeningPortfolioEdition):
-        return _announced(state, spec)
-    pilot = rt.native_qmain
-    verify_opening_notices(rt, pilot, pilot.fingerprint)
-    return not require_schedule or receipt(rt, key(0, "schedule")) is not None
+def _entry_notices(rt, pilot, state, specs, fingerprint):
+    historical = verify_opening_notices(rt, pilot, fingerprint)
+    if historical and receipt(rt, key(0, "schedule")) is None:
+        return False
+    return all(spec.edition_id in historical or _announced(state, spec) for spec in specs)
 
 
 def _entry_schedule(spec):
@@ -761,6 +762,7 @@ def inspect_saved_entries(rt, *, include_applications):
     # The inspection uses one immutable package projection; do not re-hash it
     # per receipt or retain a cache across Saved heads.
     fingerprint = pilot.fingerprint
+    historical = verify_opening_notices(rt, pilot, fingerprint)
     command = _previous_command(pilot, (week.ordinal, pending))
     last = _entry(rt, pilot, command, portfolio_fingerprint=fingerprint) if command is not None else None
     parsed = entry_evidence.read_result(rt, last) if last else None
@@ -769,7 +771,7 @@ def inspect_saved_entries(rt, *, include_applications):
     for spec in pilot.editions:
         signed = receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id))
         row = _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint) if signed is not None else None
-        if row is None and not _public_notice(rt, rt.signed, spec, require_schedule=False):
+        if row is None and spec.edition_id not in historical and not _announced(rt.signed, spec):
             continue
         editions.append({
             "edition_id": spec.edition_id,
@@ -1042,7 +1044,7 @@ class PortfolioEntryService(CalendarTourService):
                     previous_apps, occupied, _closed_editions(pilot, life.week.ordinal))
             active = tuple((edition, window) for edition, window in _windows(pilot, life.week)
                            if intent.ordinal <= edition.decision_slots_per_week)
-            if any(not _public_notice(rt, state, spec) for spec, _ in active):
+            if not _entry_notices(rt, pilot, state, (spec for spec, _ in active), fingerprint):
                 raise ValueError("Entry Portfolio requires actual Saved public announcements")
             choices = _preferences(rt, life, active, intent.ordinal)
             forecast = None
@@ -1131,7 +1133,7 @@ def _receipt_position(rt):
 
 
 def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, portfolio_fingerprint):
-    if not _public_notice(rt, state, spec):
+    if not _entry_notices(rt, pilot, state, (spec,), portfolio_fingerprint):
         raise ValueError("Portfolio Draw requires its actual Saved announcement")
     snapshot = _snapshot(rt, spec)
     main_close = spec.dates()["main_close"]

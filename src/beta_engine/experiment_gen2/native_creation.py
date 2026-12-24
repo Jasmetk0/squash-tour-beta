@@ -384,6 +384,12 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
             ):
                 raise ValueError("Provide one distinct Category Package with an explicit native Tour scope")
             edition = _read_edition_document(edition_package.entities, clock, edition_package.explicit_scope)
+            if isinstance(edition, native_entry_portfolio.EntryPortfolio) and any(
+                isinstance(row, native_entry_portfolio.OpeningPortfolioEdition) for row in edition.editions
+            ):
+                from beta_engine.experiment_gen2.ordinary_template_package import check_opening_document
+
+                check_opening_document(edition_package)
         if isinstance(edition, native_qmain.QMAIN_PACKAGES):
             composed = isinstance(edition, native_qmain.QMAIN_COMPOSITIONS)
             pilots = edition.editions if composed else (edition,)

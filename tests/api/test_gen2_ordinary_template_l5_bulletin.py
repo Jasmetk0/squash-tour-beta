@@ -1,4 +1,5 @@
 """An explicitly imported bulletin and real in-Run decisions, standings and Draw."""
+from functools import partial
 from types import SimpleNamespace
 
 import pytest
@@ -69,24 +70,77 @@ def test_opening_notice_rejects_foreign_or_unavailable_facts(change):
         compile_native_template_package(_request(item.model_copy(update={"opening_notice": notice})))
 
 
-def _entry_after_notice(tour):
+def _entry_after_notice(tour, *, play):
     assert tour.view()["entry_portfolio"]["edition_lists"] == [
         {"edition_id": EVENT, "applications": [], "draw_outcome": None},
     ]
     rows = []
-    for week in range(1, 6):
+    for week in range(1, play - 1):
         rows.extend(finish_due(tour, week))
         tour.step("transition", f"open-w{week+1}")
         saved = tour.save()
         assert EVENT not in saved["state"]["transitions"][-1]["public_event"].get("announced_edition_ids", [])
     schedule, *slots = rows
     notice, = schedule["opening_notices"]
-    assert notice["announcement"]["effective"] == entry_position(CLOCK, -1).model_dump(mode="json")
-    assert [row["week"] for row in slots] == [1, 1, 2, 2, 3, 3]
+    assert notice["announcement"]["effective"] == entry_position(CLOCK, play - 8).model_dump(mode="json")
+    assert [row["week"] for row in slots] == [play - 6 + n // 2 for n in range(6)]
     assert all(EVENT not in row["rankings"] for row in slots[:2])
     assert len({row["rankings"][EVENT] for row in slots[2:]}) == 1
 
 
-def test_native_opening_career(tmp_path):
-    _play_template_career(tmp_path, _request(_opening()), entry=_entry_after_notice,
-                          notice_cuts=[[0, [EVENT]], [2, [EVENT]], [7, [EVENT]]])
+@pytest.mark.parametrize("play", [6, 7])
+def test_native_opening_career(tmp_path, play):
+    _play_template_career(tmp_path, _request(_opening(play)), entry=partial(_entry_after_notice, play=play),
+                          notice_cuts=[[0, [EVENT]], [play - 5, [EVENT]], [play, [EVENT]]])
+
+
+@pytest.mark.parametrize("change", ["owner", "source", "record", "missing", "confirmation"])
+def test_opening_saved_record_cannot_be_substituted(change):
+    from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+    doc = compile_native_template_package(_request(_opening()))
+    pilot = _read_edition_document(doc.entities, CLOCK, doc.explicit_scope)
+    command_id = portfolio.key(0, "schedule")
+    command = {
+        "command_id": command_id, "action": "resolve-live-entry", "expected_saved_head": "root",
+        "data": portfolio.PortfolioCommand(stage="schedule", ordinal=1).model_dump(mode="json"),
+    }
+    receipt = SimpleNamespace(command_id=command_id, request={"command": command, "explicit_confirmation": True})
+    signed = SimpleNamespace(week=entry_position(CLOCK, 1), receipts=[receipt])
+    rt = SimpleNamespace(run_id="run", branch_id="branch", signed=signed, history_receipt=lambda _: None)
+    spec, = pilot.editions
+    proof = spec.bound_notice(rt).model_dump(mode="json")
+    receipt.result = {"entry": {
+        "portfolio": pilot.fingerprint, "stage": "schedule", "week": 0, "ordinal": 1, "opening_notices": [proof],
+    }}
+    portfolio.verify_opening_notices(rt, pilot, pilot.fingerprint)
+    if change == "owner":
+        rt.branch_id = "other"
+    elif change == "source":
+        proof["announcement"]["source_fingerprint"] = "0" * 64
+    elif change == "record":
+        proof["announcement"]["record_id"] = "other"
+    elif change == "confirmation":
+        receipt.request["explicit_confirmation"] = False
+    else:
+        signed.receipts.clear()
+    with pytest.raises(G2IntegrityError):
+        portfolio.verify_opening_notices(rt, pilot, pilot.fingerprint)
+
+
+@pytest.mark.parametrize("change", ["missing", "foreign", "altered"])
+def test_opening_document_requires_consistent_template_and_payload(change):
+    from beta_engine.experiment_gen2.ordinary_template_package import check_opening_document
+
+    doc = compile_native_template_package(_request(_opening()))
+    check_opening_document(doc)
+    if change == "missing":
+        doc = doc.model_copy(update={"provenance": {}})
+    elif change == "foreign":
+        other = compile_native_template_package(_request(_opening(6)))
+        doc = doc.model_copy(update={"provenance": other.provenance})
+    else:
+        doc.entities[0].payload["opening_notice"]["record_id"] = "replacement"
+    with pytest.raises(ValueError, match="OPENING_PACKAGE_SELECTION_REQUIRED|NATIVE_TEMPLATE_PACKAGE_MISMATCH"):
+        check_opening_document(doc)

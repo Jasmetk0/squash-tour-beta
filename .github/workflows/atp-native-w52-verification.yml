@@ -39,4 +39,4 @@ jobs:
       - name: Verify imported notice and native Entry on a fresh synthetic career
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_l5_bulletin.py tests/api/test_gen2_ordinary_template_opening.py tests/api/test_gen2_ordinary_template_package.py tests/api/test_gen2_ordinary_template_notice_boundary.py -k 'not test_template_w52_real_entry_draw_play_publish_and_recovery and not test_w52_prior_season_draw_and_opening_world_event'
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_l5_bulletin.py tests/api/test_gen2_ordinary_template_package.py

@@ -4,6 +4,7 @@ No draw, match, ranking or persistence logic lives here. The immutable request
 and resolved payload are both covered by the Category source fingerprint.
 The package still requires the normal native creation preview and confirmation.
 """
+import json
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -376,6 +377,15 @@ def compile_native_template_package(request: NativeTemplatePackage) -> Canonical
         provenance={"synthetic_ordinary_input": checked.model_dump(mode="json")},
         entities=tuple(_entity(spec) for spec in sorted(owned, key=lambda spec: spec.edition_id)),
     )
+
+
+def check_opening_document(document: CanonicalPackageDocument) -> None:
+    """Check internal consistency at Preview. Independent approval still needs the external selection."""
+    raw = (document.provenance or {}).get("synthetic_ordinary_input")
+    if not isinstance(raw, dict):
+        raise ValueError("OPENING_PACKAGE_SELECTION_REQUIRED")
+    selection = NativeTemplatePackage.model_validate_json(json.dumps(raw))
+    verify_native_template_package(selection, document)
 
 
 def verify_native_template_package(

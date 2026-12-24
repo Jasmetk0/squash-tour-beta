@@ -1619,6 +1619,27 @@ claimed. The 27-season, 1,743-candidate inventory and 202 proposed
 seeding keys are unchanged. No historical calendar assignment or
 distribution clearance follows from these synthetic checks.
 
-Next test an independent match within a partially conflicting slot.
-Verify its Save, restart and Fork keep the original snapshot for all
-unresolved matches and do not clear a conflict.
+### Saving a single independent match during an overlap
+
+[94634574, job 159570994984](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51625308743/job/159570994984)
+passed in 49.34 s on the same production code as df08f06e. This adds
+a fourteenth distinct case across the three jobs. M32 played its
+first eight Q matches before M28 entered the second slot. Five
+players had actual conflicts in a slot of 12 matches. The full-slot
+preview was rejected. An independent match with no contested player
+then completed via the native single-match command and was saved.
+The pending slot retained 11 matches and the same five conflicts.
+No new points were published.
+
+After Fork and cold reopening, both pointers matched the Saved slot
+including its snapshot fingerprint, accepted match and pending
+assignments. Both refused an individual conflicting match with
+HTTP 409 and preserved the view. Anchor-free Replay and cold checks
+of the nine detailed logs and two Draw references passed on each
+pointer. The test stops at that boundary. It does not resolve a
+collision or establish a withdrawal rule.
+
+Next check different orders of independent matches from the same
+snapshot on two pointers. Compare sporting results and logs separately
+from command and revision identities. Keep unresolved matches subject
+to the existing availability and withdrawal policies.

@@ -163,6 +163,43 @@ def _verify_full_volume_fork(career, request, midpoint, final, original_view, pl
     print("W52 full-volume fork restored W9 and resumed identical matches and ranking; root replay=1", flush=True)
 
 
+@pytest.mark.smoke
+def test_full_volume_cold_read_scaling_during_native_w52_play(tmp_path):
+    """Measure cold reads before play and after two and ten completed Editions."""
+    request = _volume_roster().model_copy(update={"availability_policy": CONCRETE_AVAILABILITY})
+    career = _create(tmp_path, request, players=96)
+    assert len(career.opening["edition_package"]["editions"]) == 1_620
+
+    def inspect_saved_week(expected_head, completed, week):
+        started = perf_counter()
+        with career.serve(startup_timeout=120) as tour:
+            ready = perf_counter() - started
+            read_started = perf_counter()
+            view = tour.view()
+            read = perf_counter() - read_started
+            assert view["saved_head_revision_id"] == expected_head
+            ranking = view["state"]["rankings"][-1]
+            assert ranking["week"] == {"season_index": 0, "week": week}
+            assert {eid for eid, row in view["edition_evidence"].items() if row["matches"]} == completed
+        print(f"W52 full-volume cold diagnostic week={week} completed={len(completed)} "
+              f"startup={ready:.3f}s first_tour_read={read:.3f}s", flush=True)
+        return view
+
+    inspect_saved_week(career.root, set(), 1)
+    first = _play_segment(career, request, 1, 10, career.root)
+    assert len(first["matches"]) == 22
+    first_ids = {item.source.edition_id for item in request.editions[:2]}
+    inspect_saved_week(first["saved_head_revision_id"], first_ids, 10)
+    latest = _play_segment(career, request, 10, 14, first["saved_head_revision_id"])
+    matches = set(first["matches"]) | set(latest["matches"])
+    assert len(latest["matches"]) == 88 and len(matches) == 110
+
+    played = request.editions[:10]
+    final = inspect_saved_week(latest["saved_head_revision_id"], {item.source.edition_id for item in played}, 14)
+    weeks = tuple((item.source.schedule.main[-1].week.ordinal + 1, item) for item in played)
+    _assert_best_fifteen_by_edition(final, weeks, matches, clock=HORIZON, target=13)
+
+
 @pytest.fixture(scope="module")
 def completed_full_volume_season(tmp_path_factory):
     request = _volume_roster().model_copy(update={"availability_policy": CONCRETE_AVAILABILITY})

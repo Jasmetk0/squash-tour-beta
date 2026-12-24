@@ -1125,3 +1125,29 @@ the intended W52 plan is valid. Build the actual same-week
 schedule directly under the clock. The previous fixture still
 resolves to the same schedule and Edition identity at its
 supported weeks.
+
+## 05:09 CET · authenticated rankings across the actual W52 transition
+
+[ecc54cf8](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51506340983/job/159176836171)
+passed in 64.97 s. An ordinary feeder played all 11 matches in
+S1W52 and the normal season transition published its first
+Official points at S2W1. The target played all 11 in S2W4.
+Its signed Entry froze the S1W52 list. Looking up the genuine
+S2W1 publication changed the positions of four of its eight
+Saved Q field players. The source and a fork restored to the
+Draw agreed after cold restart and passed independent Replay.
+Restore to the pre-Draw revision rejected the later signed
+receipt. This verifies the attribution of publications to the
+actual season boundary, with the original single-reference
+sporting process intact.
+
+The last targeted diagnostic keeps the exact 1,620-edition
+roster and measures the native Admin lifespan and first
+Calendar Tour response at W1, W10 and W14 on the same runner.
+It expects no play, then two completed editions, then ten
+completed editions with 110 actual matches. It checks the
+cold Saved head and the official W14 accounting. These samples
+can help separate cold-read cost from MatchEngine throughput.
+The two-edition Replay remains the completed large-roster
+recovery control. The independent 60-edition audit is still
+unverified.

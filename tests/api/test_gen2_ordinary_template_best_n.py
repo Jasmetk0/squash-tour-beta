@@ -47,37 +47,40 @@ def _assert_best_fifteen(view, schedule, matches, clock=CLOCK, target=41):
     return _assert_best_fifteen_by_edition(view, schedule.items(), matches, clock, target)
 
 
-def _assert_best_fifteen_by_edition(view, edition_weeks, matches, clock, target):
-    ranking = view["state"]["rankings"][-1]
-    position = clock.position_at_ordinal(target)
-    assert ranking["week"] == {"season_index": position.season_index, "week": position.season_week}
-    assert (ranking["policy"]["policy_id"], ranking["policy"]["best_n"]) == ("native-tour.initial.v1", 15)
+def _edition_results(view, edition, read_ids):
+    eid = edition.source.edition_id
+    evidence = view["edition_evidence"][eid]
+    fmt = edition.components.format_template
+    entrants = fmt.main_entrants + sum(fmt.qualification_sections) - len(fmt.qualification_sections)
+    assert len(evidence["matches"]) == entrants - 1
+    assert all(m["rally_count"] > 0 for m in evidence["matches"])
+    read_ids.update(m["match_id"] for m in evidence["matches"])
+    champion = next(row.points for row in edition.components.award_template.main_awards
+                    if row.stage == "champion")
+    assert max(row["main_points"] for row in evidence["results"]) == champion
+    assert len(evidence["results"]) == entrants
+    return evidence["results"]
+
+
+def _eligible_awards(view, edition_weeks, matches, clock, target):
     all_awards, read_ids = defaultdict(list), set()
     for serial_week, edition in edition_weeks:
         eid = edition.source.edition_id
         if serial_week > target:
             continue
-        evidence = view["edition_evidence"][eid]
-        fmt = edition.components.format_template
-        entrants = fmt.main_entrants + sum(fmt.qualification_sections) - len(fmt.qualification_sections)
-        assert len(evidence["matches"]) == entrants - 1
-        assert all(m["rally_count"] > 0 for m in evidence["matches"])
-        read_ids.update(m["match_id"] for m in evidence["matches"])
-        champion = next(row.points for row in edition.components.award_template.main_awards
-                        if row.stage == "champion")
-        assert max(row["main_points"] for row in evidence["results"]) == champion
-        assert len(evidence["results"]) == entrants
+        results = _edition_results(view, edition, read_ids)
         if target - serial_week >= clock.weeks_per_year:
             # Keep the older match and result evidence, but exclude its points.
             continue
-        for row in evidence["results"]:
+        for row in results:
             score = row["main_points"] + row["qualification_points"]
             assert score > 0
             all_awards[row["player_id"]].append((score, serial_week, eid))
     assert matches == read_ids
-    retired = {row["player_id"] for row in view["players"] if row["status"] == "retired"}
-    positive = {row["player_id"] for row in ranking["rows"] if row["points"] > 0}
-    assert positive == all_awards.keys() - retired
+    return all_awards
+
+
+def _check_counted_results(ranking, all_awards, clock):
     cut = 0
     counted = set()
     for row in ranking["rows"]:
@@ -96,6 +99,19 @@ def _assert_best_fifteen_by_edition(view, edition_weeks, matches, clock, target)
         assert actual == expected
         assert row["points"] == sum(x[0] for x in expected)
         cut += len(points) > 15
+    return cut, counted
+
+
+def _assert_best_fifteen_by_edition(view, edition_weeks, matches, clock, target):
+    ranking = view["state"]["rankings"][-1]
+    position = clock.position_at_ordinal(target)
+    assert ranking["week"] == {"season_index": position.season_index, "week": position.season_week}
+    assert (ranking["policy"]["policy_id"], ranking["policy"]["best_n"]) == ("native-tour.initial.v1", 15)
+    all_awards = _eligible_awards(view, edition_weeks, matches, clock, target)
+    retired = {row["player_id"] for row in view["players"] if row["status"] == "retired"}
+    positive = {row["player_id"] for row in ranking["rows"] if row["points"] > 0}
+    assert positive == all_awards.keys() - retired
+    cut, counted = _check_counted_results(ranking, all_awards, clock)
     counts = sorted((len(awards) for p, awards in all_awards.items() if p not in retired), reverse=True)
     print(f"W52 official ranking S{position.season_index+1}W{position.season_week} "
           f"eligible result totals, highest five={counts[:5]}", flush=True)

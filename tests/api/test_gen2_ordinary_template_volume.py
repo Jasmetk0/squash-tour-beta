@@ -19,24 +19,28 @@ from tests.api.test_gen2_ordinary_template_best_n import (
 from tests.domain.test_ordinary_edition_template import award_template
 
 
+def _volume_edition(season, week, lane, offset, award):
+    eid = f"synthetic-volume-{season:02}-{week:02}-{lane}"
+    source = _source(HORIZON, SMALL, event=eid, season=season, week=week)
+    season_week = source.schedule.qualification[0].week
+    schedule = KnockoutRunSchedule.on_one_week(
+        week=season_week, qualification=(offset+1, offset+2), main=(offset+3, offset+4, offset+5),
+    )
+    return _selection(source.model_copy(update={"schedule": schedule}), award_template=award)
+
+
 def _volume_roster():
     first = award_template(SMALL)
     champion, *rest = first.main_awards
     revised = first.model_copy(update={
         "revision": 2, "main_awards": (champion.model_copy(update={"points": 111}), *rest),
     })
-    items = []
-    for season in range(HORIZON.season_count):
-        for week in range(9, 39):
-            for lane, offset in enumerate((0, 5), 1):
-                eid = f"synthetic-volume-{season:02}-{week:02}-{lane}"
-                source = _source(HORIZON, SMALL, event=eid, season=season, week=week)
-                season_week = source.schedule.qualification[0].week
-                schedule = KnockoutRunSchedule.on_one_week(
-                    week=season_week, qualification=(offset+1, offset+2), main=(offset+3, offset+4, offset+5),
-                )
-                award = first if season < 14 else revised
-                items.append(_selection(source.model_copy(update={"schedule": schedule}), award_template=award))
+    items = (
+        _volume_edition(season, week, lane, offset, first if season < 14 else revised)
+        for season in range(HORIZON.season_count)
+        for week in range(9, 39)
+        for lane, offset in enumerate((0, 5), 1)
+    )
     return _request(*items, clock=HORIZON)
 
 

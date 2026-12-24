@@ -105,16 +105,7 @@ def _verify_awards(item, evidence):
     return expected
 
 
-def _check_publication(career, items, played, matches, position):
-    started = perf_counter()
-    with career.serve(startup_timeout=120) as tour:
-        view = tour.view()
-    assert view["saved_head_revision_id"] == played["saved_head_revision_id"]
-    assert view["tour_fingerprint"] == played["tour_fingerprint"]
-    ranking = view["state"]["rankings"][-1]
-    assert ranking["week"] == {"season_index": position // 52, "week": 1}
-    evidence = view["edition_evidence"]
-    assert evidence.keys() == {item.source.edition_id for item in items}
+def _expected_points(items, evidence, position, matches):
     read_matches, expected = set(), defaultdict(dict)
     for item in items:
         eid, end = item.source.edition_id, item.source.schedule.main[-1].week.ordinal
@@ -127,9 +118,10 @@ def _check_publication(career, items, played, matches, position):
             for player_id, score in awards.items():
                 expected[player_id][eid] = (end, score)
     assert read_matches == matches
-    retired = {row["player_id"] for row in view["players"] if row["status"] == "retired"}
-    positive = {row["player_id"] for row in ranking["rows"] if row["points"] > 0}
-    assert positive == expected.keys() - retired
+    return expected
+
+
+def _check_ranked_points(ranking, expected):
     for row in ranking["rows"]:
         counted = {}
         for result in row["counted_results"]:
@@ -141,6 +133,27 @@ def _check_publication(career, items, played, matches, position):
             counted[result["edition_id"]] = (end, (result["main_points"], result["qualification_points"]))
         assert counted == expected.get(row["player_id"], {})
         assert row["points"] == sum(sum(score) for _, score in counted.values())
+
+
+def _check_saved_points(view, items, matches, position):
+    ranking = view["state"]["rankings"][-1]
+    assert ranking["week"] == {"season_index": position // 52, "week": 1}
+    evidence = view["edition_evidence"]
+    assert evidence.keys() == {item.source.edition_id for item in items}
+    expected = _expected_points(items, evidence, position, matches)
+    retired = {row["player_id"] for row in view["players"] if row["status"] == "retired"}
+    positive = {row["player_id"] for row in ranking["rows"] if row["points"] > 0}
+    assert positive == expected.keys() - retired
+    _check_ranked_points(ranking, expected)
+
+
+def _check_publication(career, items, played, matches, position):
+    started = perf_counter()
+    with career.serve(startup_timeout=120) as tour:
+        view = tour.view()
+    assert view["saved_head_revision_id"] == played["saved_head_revision_id"]
+    assert view["tour_fingerprint"] == played["tour_fingerprint"]
+    _check_saved_points(view, items, matches, position)
     print(f"W52 large-field S{position//52+1}W1 cold tournament/ranking check "
           f"editions={len(items)} matches={len(matches)} elapsed={perf_counter()-started:.3f}s", flush=True)
 
@@ -167,6 +180,7 @@ def test_native_w52_entry_opens_before_its_signed_ranking_and_uses_it_after_roll
         assert view["saved_head_revision_id"] == first["saved_head_revision_id"]
         latest = CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(view["state"]["rankings"][-1]))
         assert (latest.week.season_index, latest.week.week) == (1, 1)
+        _check_saved_points(view, (last,), set(first["matches"]), 52)
         assert any(row.points > 0 for row in latest.rows) and latest.fingerprint != ranking
 
     second = _play_segment(career, request, 53, 57, first["saved_head_revision_id"])

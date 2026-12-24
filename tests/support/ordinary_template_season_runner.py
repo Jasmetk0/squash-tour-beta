@@ -54,6 +54,74 @@ def _planned_slot_counts(specs, finals):
     return planned
 
 
+class _SegmentEvidence:
+    """Collect signed Entry and Finals proofs for one contiguous stretch of the career."""
+
+    def __init__(self, specs, finals):
+        self.seasons = {item.edition_id: item.week.season_index for item in specs}
+        self.finals_ids = {item.edition_id for item in finals}
+        self.finals_at_cutoff = {item.cutoff_week.ordinal + 1: item.edition_id for item in finals}
+        self.finals = {}
+        self.bindings = {}
+        self.draw_rankings = {}
+        self.prior_refs = {}
+        self.prior_main = defaultdict(lambda: defaultdict(set))
+
+    def _prior_decisions(self, applications, season, week):
+        for app in applications:
+            eid = app["edition_id"]
+            if (app["origin"] == "main" and app["status"] != "withdrawn"
+                    and app["origin_position"][0] == week - 1 and self.seasons[eid] > season):
+                self.prior_main[eid][week].add(app["application_id"])
+
+    def _schedule(self, runtime, entry, started):
+        scheduled = {row.edition.edition_id for row in runtime.state.editions}
+        assert scheduled == set(self.seasons) | self.finals_ids
+        if runtime.native_qmain.chronological_closure:
+            assert set(entry["scheduled_edition_ids"]) == scheduled
+        print(f"W52 native schedule committed {len(scheduled)} editions "
+              f"elapsed={perf_counter()-started:.3f}s", file=sys.stderr, flush=True)
+
+    def _draw(self, runtime, eid, entry):
+        assert entry["outcome"] == "drawn"
+        self.draw_rankings[eid] = entry["ranking"]
+        if self.finals_ids:
+            row, = [r for r in runtime.state.editions if r.edition.edition_id == eid]
+            self.bindings[eid] = row.canonical_binding.model_dump(mode="json")
+
+    def record(self, runtime, week, due, entry, started):
+        assert entry["week"] == week - 1
+        season = runtime.state.week.season_index
+        for eid, fingerprint in entry.get("rankings", {}).items():
+            if self.seasons[eid] > season:
+                recorded = self.prior_refs.setdefault(eid, {})
+                assert recorded.setdefault(week, fingerprint) == fingerprint
+        stage = due["stage"]
+        if stage == "decide":
+            self._prior_decisions(entry["portfolio_result"]["applications"], season, week)
+        elif stage == "schedule":
+            self._schedule(runtime, entry, started)
+        elif stage == "draw":
+            self._draw(runtime, due["edition_id"], entry)
+        elif stage == "finals-admission":
+            admission = entry["admission"]
+            eid = admission["configuration"]["finals_event_id"]
+            self.finals[eid] = {"admission": admission, "admission_fingerprint": entry["admission_fingerprint"]}
+        elif stage == "finals-draw":
+            proof = self.finals[self.finals_at_cutoff[week]]
+            assert proof["admission_fingerprint"] == entry["admission_fingerprint"]
+            proof["drawn_head"] = runtime.head_id
+
+    def summary(self):
+        return {
+            "prior_season_refs": self.prior_refs,
+            "prior_season_main_applications": {
+                eid: {week: len(apps) for week, apps in weeks.items()} for eid, weeks in self.prior_main.items()
+            },
+            "draw_rankings": self.draw_rankings, "finals": self.finals, "ordinary_bindings": self.bindings,
+        }
+
+
 def _advance(runtime, start, end):
     from beta_engine.experiment_gen2.native_entry_portfolio import pending
     from tools.bench_fax_v03_full_season import _exec_and_save
@@ -65,14 +133,9 @@ def _advance(runtime, start, end):
     closing_weeks = defaultdict(list)
     for item in (*specs, *finals):
         closing_weeks[item.week.ordinal + 1].append(item.edition_id)
-    finals_at_cutoff = {item.cutoff_week.ordinal + 1: item.edition_id for item in finals}
     planned_slots = _planned_slot_counts(specs, finals)
     ordinary_populations = {item.edition_id: item.shape.population for item in specs}
-    finals_ids = {item.edition_id for item in finals}
-    finals_evidence, ordinary_bindings = {}, {}
-    play_seasons = {item.edition_id: item.week.season_index for item in specs}
-    drawn, draw_rankings, prior_season_refs = set(), {}, {}
-    prior_season_main = defaultdict(lambda: defaultdict(set))
+    evidence = _SegmentEvidence(specs, finals)
     started = perf_counter()
 
     def step(action, command, **payload):
@@ -88,51 +151,13 @@ def _advance(runtime, start, end):
         assert runtime.state.week.ordinal + 1 == week
         while due := pending(runtime):
             result = step("resolve-live-entry", due["command_id"], data=due["data"])
-            assert result["entry"]["week"] == week - 1
-            for eid, fingerprint in result["entry"].get("rankings", {}).items():
-                if play_seasons[eid] > runtime.state.week.season_index:
-                    recorded = prior_season_refs.setdefault(eid, {})
-                    assert recorded.setdefault(week, fingerprint) == fingerprint
-            if due["stage"] == "decide":
-                for app in result["entry"]["portfolio_result"]["applications"]:
-                    eid = app["edition_id"]
-                    if (
-                        app["origin"] == "main" and app["status"] != "withdrawn"
-                        and app["origin_position"][0] == week - 1
-                        and play_seasons[eid] > runtime.state.week.season_index
-                    ):
-                        prior_season_main[eid][week].add(app["application_id"])
-            if due["stage"] == "schedule":
-                scheduled = {row.edition.edition_id for row in runtime.state.editions}
-                assert scheduled == set(play_seasons) | finals_ids
-                if runtime.native_qmain.chronological_closure:
-                    assert set(result["entry"]["scheduled_edition_ids"]) == scheduled
-                print(f"W52 native schedule committed {len(specs)+len(finals)} editions "
-                      f"elapsed={perf_counter()-started:.3f}s", file=sys.stderr, flush=True)
-            elif due["stage"] == "draw":
-                assert result["entry"]["outcome"] == "drawn"
-                eid = due["edition_id"]
-                drawn.add(eid)
-                draw_rankings[eid] = result["entry"]["ranking"]
-                if finals:
-                    row, = [r for r in runtime.state.editions if r.edition.edition_id == eid]
-                    ordinary_bindings[eid] = row.canonical_binding.model_dump(mode="json")
-            elif due["stage"] == "finals-admission":
-                entry = result["entry"]
-                admission = entry["admission"]
-                eid = admission["configuration"]["finals_event_id"]
-                finals_evidence[eid] = {"admission": admission, "admission_fingerprint": entry["admission_fingerprint"]}
-            elif due["stage"] == "finals-draw":
-                eid = finals_at_cutoff[week]
-                proof = finals_evidence[eid]
-                assert proof["admission_fingerprint"] == result["entry"]["admission_fingerprint"]
-                proof["drawn_head"] = runtime.head_id
+            evidence.record(runtime, week, due, result["entry"], started)
         ids, terminal = _play_slots(runtime, step, planned_slots.get(week, ()))
         matches.extend(ids)
         for eid in closing_weeks.get(week, ()):
-            is_finals = eid in finals_ids
+            is_finals = eid in evidence.finals_ids
             if is_finals:
-                proof = finals_evidence[eid]
+                proof = evidence.finals[eid]
                 assert len(closing_weeks[week]) == 1
                 proof["match_ids"] = ids
                 proof["awards"] = terminal["completed_editions"][eid]["prepared_awards"]
@@ -148,14 +173,10 @@ def _advance(runtime, start, end):
                   file=sys.stderr, flush=True)
     assert runtime.state.week.ordinal + 1 == end
     assert len(set(matches)) == len(matches)
-    assert drawn == {item.edition_id for item in specs if start <= item.draw_week.ordinal + 1 < end}
-    return {
-        **runtime.tour_view(), "matches": matches, "prior_season_refs": prior_season_refs,
-        "prior_season_main_applications": {
-            eid: {week: len(apps) for week, apps in weeks.items()} for eid, weeks in prior_season_main.items()
-        },
-        "draw_rankings": draw_rankings, "finals": finals_evidence, "ordinary_bindings": ordinary_bindings,
+    assert set(evidence.draw_rankings) == {
+        item.edition_id for item in specs if start <= item.draw_week.ordinal + 1 < end
     }
+    return {**runtime.tour_view(), "matches": matches, **evidence.summary()}
 
 
 def main(path, run, owner, pointer, start, end, expected_head):

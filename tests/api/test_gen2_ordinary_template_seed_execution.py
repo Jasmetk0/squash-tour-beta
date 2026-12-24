@@ -129,11 +129,15 @@ def test_full_qualification_executes_template_seed_layers(tmp_path, shape, q_slo
 
 
 @pytest.mark.smoke
-def test_large_field_two_layers_with_both_reserves(tmp_path):
+@pytest.mark.parametrize(("main_wc", "q_wc"), [
+    pytest.param(8, 4, id="control"),
+    pytest.param(5, 5, id="five_each"),
+])
+def test_large_field_two_layers_with_both_reserves(tmp_path, main_wc, q_wc):
     # Synthetic admission only. The existing shape has twelve Q places
     # for winners. A separate format revision protects two per section.
-    shape = (96, 76, 8, 12, 4, 32, 12, 128, 4)
-    _play_seeded(tmp_path, shape, q_slots=4, players=288)
+    shape = (96, 84 - main_wc, main_wc, 12, 4, 32, 12, 128, 4)
+    _play_seeded(tmp_path, shape, q_slots=q_wc, players=288)
 
 
 def _play_seeded(tmp_path, shape, q_slots, *, players):
@@ -171,3 +175,32 @@ def _play_seeded(tmp_path, shape, q_slots, *, players):
     print(f"W52 M{shape[0]} Q{shape[3]*shape[4]} seeds={seeds} QWC={len(nominees)} "
           f"matches={len(matches)} rallies={rallies} "
           "cold=2 replay=2 restore=2 fork=1", flush=True)
+
+
+def test_all_review_families_compile_with_exact_component_geometry():
+    from scripts.atp_q16_review_scope import EXTENSION, SCOPE
+
+    observed = set()
+    for path in (SCOPE, EXTENSION):
+        for row in json.loads(path.read_text(encoding="utf-8"))["components"]:
+            main = row["main_entrants"]
+            sections = row["qualification_sections"]
+            width = sections[0]
+            # Deliberately neutral direct-only admission. No WC or deadline
+            # is inferred for an edition from its seed review.
+            shape = (main, main - len(sections), 0, len(sections), width,
+                     row["main_seed_count"], len(sections), row["main_physical_capacity"], width)
+            request = _seeded(shape, count=row["qualification_seed_count"])
+            item, = request.editions
+            fmt = item.components.format_template
+            assert list(fmt.qualification_sections) == sections
+            assert (fmt.main_entrants, fmt.main_seeds) == (main, row["main_seed_count"])
+            assert fmt.main_entrants + fmt.main_byes == row["main_physical_capacity"]
+            doc = compile_native_template_package(request)
+            spec, = _read_edition_document(doc.entities, CLOCK, doc.explicit_scope).editions
+            rule = spec.qualification_seed_rule
+            assert rule.policy == row["policy"]
+            assert rule.seed_count == row["qualification_seed_count"]
+            assert rule.format_fingerprint == fmt.fingerprint
+            observed.add(row["id"])
+    assert len(observed) == 7

@@ -61,7 +61,7 @@ They do not play an L5 prestart career.
 
 ## Scope of the two proposed seed components
 
-The [scope file](ATP_Q16_REVIEW_SCOPE.json) fixes revision 1 of each
+The [scope file](../../../scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json) fixes revision 1 of each
 candidate component and its exact review population. Each one-based
 index identifies a Markdown profile within the pinned year's profiles
 directory in lexicographic filename order. Use the existing Git objects

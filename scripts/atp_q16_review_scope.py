@@ -8,7 +8,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-SCOPE = ROOT / "docs/coordination/packages/ATP_Q16_REVIEW_SCOPE.json"
+SCOPE = ROOT / "scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json"
 EXTENSION = SCOPE.with_name("ATP_SEED_REVIEW_EXTENSION.json")
 LEGACY = "qualification-seeding-review-scope.v1"
 EXTENDED = "qualification-seeding-review-scope.v2"

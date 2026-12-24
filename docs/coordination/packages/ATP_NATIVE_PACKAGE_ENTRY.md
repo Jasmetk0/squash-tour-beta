@@ -105,8 +105,8 @@ and CodeScene on a combined integration head remain outstanding.
 
 ## Seven qualification components under review
 
-The [unchanged initial scope](ATP_Q16_REVIEW_SCOPE.json) fixes 170
-keys. The [supplement](ATP_SEED_REVIEW_EXTENSION.json) fixes 32 further
+The [unchanged initial scope](../../../scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json) fixes 170
+keys. The [supplement](../../../scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json) fixes 32 further
 keys against the same immutable trees. The unit is a proposed seeding
 component at revision 1. Its revision is independent of the synthetic
 format revision exercised by the compiler. This scope does not bind
@@ -688,7 +688,7 @@ inputs. It does not replace the legacy replay on the eventual joint base.
 
 ### What changes in the 27-year inventory
 
-The two Q16 components in the [pinned roster](ATP_Q16_REVIEW_SCOPE.json)
+The two Q16 components in the [pinned roster](../../../scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json)
 cover 170 candidate keys out of the 202 under seed review. This split
 refines the annual table above. It assigns no bulletin, timing, nominations,
 rights, approvals or playable status to any historical event.

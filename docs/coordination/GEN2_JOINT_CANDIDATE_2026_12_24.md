@@ -23,7 +23,8 @@ která byla ověřená samostatně. Historie zdrojových PR tím zůstává cel�
 | 6 | #2409 | `b6b21535d` | neověřovat znovu už ověřený archiv |
 | 7 | #2411 | `58c5bd520` | úplný Replay po souběžných úsecích |
 | 8 | #2410 | `b44804649` | menší paměť při otevření, volitelné husté uložení |
-| 9 | #2407, pokračování | viz popis PR | kariéra se 76 turnaji v Adminu a v aplikaci pro Windows |
+| 9 | #2407, pokračování | viz popis PR | kariéra se 76 turnaji v Adminu a v aplikaci pro Windows, ochrana proti zaseknutým pomocníkům |
+| 10 | #2413 | `14c365f10` | o úplné shodě ve skupině Finals rozhoduje Admin podle Masteru 15.14 |
 
 Pořadí vychází ze skutečných závislostí. #2411 obsahuje #2409. #2410 je poslední
 z původních osmi, protože mění stejná místa ukládání jako #2408 a #2409.
@@ -142,8 +143,13 @@ s profilem si ho sestaví jen pro sebe, běžný balík se nemění.
    systému. Oprava přijde až po začlenění #2412 jako samostatný verzovaný kontrakt,
    existující kariéry si zachovají determinismus, Replay, Restore i Fork. Shoda celé
    sezony mezi operačními systémy ověřená není.
-3. **Paměť a čas otevření u velmi dlouhých kariér.** Na kódu #2399 trvalo otevření po
-   deseti sezonách 714 s se špičkou 4,8 GiB. Hodnoty společné verze měří samostatný běh.
+3. **První otevření dlouhé kariéry je pomalé.** Deset sezon FAX na `a15006683` dalo po každé
+   sezoně stejný kořen jako noční běh. Simulace se od 2. do 10. sezony zpomalila o 4 %, databáze
+   roste rovnoměrně o 755 MiB za sezonu a strom měl špičku 4 807 MiB. Paměť při otevření klesla
+   ze 4 809 na 1 779 MiB. První otevření po spuštění programu ale trvá po deseti sezonách 591 s
+   (vypnuto 705 s) a asi 80 % z toho je nové ověření minulých Finals. Příčina mírně
+   rychlejšího růstu mezi pátou a desátou sezonou není vysvětlená. Podrobně:
+   `docs/testing/GEN2_JOINT_TEN_SEASONS_20261224.md`, včetně návrhu testu 25 sezon.
 4. **Pomocné procesy pro zápasy.** Výsledek spočítaný vedle nese otisk, ale znovu ho
    přepočítá jen režim `verify` nebo Replay.
 5. **Shodu s #2388 drží jeden seed a jedna celá sezona.** Další seedy zkoušejí jen kratší testy.
@@ -170,9 +176,11 @@ sezonou zjistit, jestli se výsledek změnil. Tuhle vlastnost je potřeba chrán
    rozumná samostatně, dohromady tvoří produkt, který nikdo nedefinoval. Chyby,
    které odhalilo až spojení větví, vznikly na jejich hranicích, ne uvnitř nich. Po rozhodnutí o profilu by
    se nevybrané cesty měly odstranit, ne držet napořád.
-2. **Paměť roste s historií, protože hlavní proces drží Python objekty celé otevřené části.**
-   Většina dosavadních optimalizací jen zmenšuje to, co se drží. Trvalé řešení je číst
-   minulost z databáze po částech. Souvisí s formátem historie, který teď záměrně neměníme.
+2. **Otevření znovu prochází celou minulost.** S profilem už paměť s délkou kariéry skoro neroste
+   (od třetí sezony asi o 45 MiB za sezonu), čas prvního otevření ale přibývá asi o minutu
+   s každou sezonou. Bez profilu navíc hlavní proces drží Python objekty celé otevřené části
+   a při hraní se blíží k 8 GiB. Trvalé řešení je číst minulost z databáze po částech. Souvisí
+   s formátem historie, který teď záměrně neměníme.
 3. **Opakované dokazování.** Stejný neměnný záznam se ověřuje při otevření, náhledu,
    provedení i uložení. Čtyři z přepínačů řeší jen to, jak si pamatovat, že už je ověřený.
    Chybí jeden společný objekt „tento záznam je v tomto procesu prokázaný“.
@@ -187,7 +195,7 @@ sezonou zjistit, jestli se výsledek změnil. Tuhle vlastnost je potřeba chrán
 **Doporučené pořadí po začlenění:** rozhodnout o profilu a zavést ho jedním přepínačem,
 zavést nový kontrakt sportovní náhody, odstranit nepoužité cesty,
 potom formát historie. MatchEngine v C++ až po něm: zápasy už běží souběžně, zatímco
-paměť a čas otevření rostou s každou sezonou.
+čas otevření roste s každou sezonou.
 
 ## 7. Naměřený výkon společné verze
 
@@ -223,8 +231,10 @@ a úplný Replay bez opory a bez přepínačů prošel všech 634 kroků se špi
    na konečném commitu a výslovný souhlas Radima.
 2. **Přepínače nechat vypnuté**, jak je rozhodnuto. FAX kariéru v Adminu do rozhodnutí
    o profilu hrát jen se zapnutým profilem z části 4, kvůli riziku 1.
-3. **Hned potom** rozhodnout o profilu podle výsledků deseti sezon.
+3. **Hned potom** rozhodnout o profilu. Deset sezon ho podporuje, celou sezonu na Windows
+   s profilem má doložit popis PR.
 4. **Potom** kontrakt sportovní náhody, a teprve po něm nový formát historie.
+5. **Test 25 sezon** pustit jednou, na začleněném stromu. Není podmínkou začlenění.
 
 Co by začlenění mělo zastavit: rozdíl identity nebo sportu proti #2388, neúplný Replay,
 nevysvětlené selhání regrese nebo jakákoli změna uložených existujících kariér.

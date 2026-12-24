@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/project-thread-8526wd-joint']
-    paths: ['.github/workflows/gen2-integration-regression.yml']
+    paths: ['.github/workflows/gen2-integration-regression.yml', 'src/beta_engine/experiment_gen2/**']
 permissions:
   contents: read
 # Only the newest commit can be accepted, so an overtaken run frees its runners.

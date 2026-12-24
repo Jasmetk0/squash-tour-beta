@@ -1,8 +1,9 @@
 # Speed of tests, CI and native builds, 24 December 2026
 
 Base: joint candidate #2399 at `9abf0938`. This work changes tests, `tools/` and
-two workflows, and adds one opt-in switch to `src/`. It does not change a test's
-assertions about the product, a threshold or a default.
+three workflows. In `src/` it adds one opt-in switch, reuses one fingerprint inside
+the ordinary Saved lineage and speeds up the check of country ratings. It does not
+change a test's assertions about the product, a threshold or a default.
 
 ## Where the time goes
 
@@ -85,6 +86,34 @@ with the compiled writer. The bytes are the same.
 The switch reaches the ordinary native career outside Gen II steps. Turning
 it on by default is a product decision and is not part of this change.
 
+## Fork of an Earth career
+
+`test_earth_world_package_run_integration.py` failed in both complete night runs:
+its fork request took 122 s and the test client waits 120 s. The test now waits up
+to 600 s, but the request itself was also worth a profile. Every Saved Revision
+holds the complete Run Package state, 64 MB of JSON for an Earth world. The lineage
+check computed its fingerprint again for each of 15 revisions, although only four
+different states exist, and this was 40 % of the request.
+
+The ordinary Saved lineage now remembers a fingerprint under the SHA-256 of the
+complete current content of the state (`package_state_fingerprint`). Damaged or
+different content has another key, gets its own fingerprint and is refused as
+before. Gen II loads, the independent Replay, the audit of a FAX setup and the
+second proof of the fork evidence do not use it and compute every fingerprint.
+
+Two paired runs of the same fork of a four-week career, both sides at the same time
+on a machine that was also running tests: CPU time 117.9 and 115.8 s before, 100.9
+and 93.4 s after (-17 %); elapsed 166 and 162 s before, 152 and 141 s after (-11 %).
+A first version that reused the fingerprint in more places was faster, but an
+independent review showed that it also reached the audit of a FAX setup, so the
+reuse was narrowed.
+
+Loading one Earth package (108,000 ratings) takes 2.1 s instead of 2.5 s, because a
+rating is checked without a `Decimal` and a generator. The old and the new code gave
+the same result or the same error for 6,000 random histories and 7,100 single
+values, and an independent review repeated this with 24,000 evidence objects. The
+content of all four built-in packages is identical.
+
 ## Order-dependent tests
 
 `config/simulation/season_category_points.json` was written into the shared
@@ -117,6 +146,13 @@ lanes of the Full Test Suite now fail and name the test file.
 - **Reusing verified history between requests.** Repeated verification of the
   Saved lineage is a large part of the FAX tests, but that changes the trust
   model and needs the owner's approval.
+- **Tests that walk through a whole season on the older calendar path.** Their time
+  grows faster than the number of weeks (111 s for 7 weeks, 358 s for 52, 443 s for
+  61, 699 s for 80). Every week reads, checks and writes the complete state again.
+  This is the older native calendar runtime and not Gen II, so it was left alone.
+- **New weights for the Fast CI partitions.** Its runners took 12.6 to 20.2 minutes
+  in run 51471928569, but a single Earth test takes 17.5 minutes, so better weights
+  could save at most about two minutes.
 - **Repeated reads of country packages.** Earth tests spend 17 % of their time
   loading the same country files again. The code reads them again on purpose, so
   that a later request never uses a stale copy.

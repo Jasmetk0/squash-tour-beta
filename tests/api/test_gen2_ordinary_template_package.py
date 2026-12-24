@@ -19,11 +19,12 @@ from beta_engine.domain.tournaments.ordinary_edition_template import ScheduledEd
 from beta_engine.experiment_gen2.native_creation import _read_edition_document
 from beta_engine.experiment_gen2.ordinary_template_package import (
     NativeEditionProfile, NativeTemplateInput, NativeTemplatePackage,
-    compile_native_template_package, verify_native_template_package, verify_saved_template_selection,
+    compile_native_template_package, inspect_native_ordinary_editions,
+    verify_native_template_package, verify_saved_template_selection,
 )
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.domain.test_ordinary_edition_template import (
-    SHAPES, binding, components, format_template, timing_template,
+    SHAPES, award_template, binding, components, format_template, timing_template,
 )
 from tests.support.gen2_http import run_cli
 from tests.support.gen2_native import NativeCareer
@@ -136,6 +137,61 @@ def test_unimplemented_seed_policy_blocks_native_document():
     row = _selection(_source(CLOCK, SMALL), format_template=fmt)
     with pytest.raises(ValueError, match="Q_SEED_POLICY_RUNTIME_REQUIRED"):
         compile_native_template_package(_request(row))
+
+
+def test_native_preflight_keeps_later_edition_blockers_and_does_not_compile_a_partial_package():
+    good = _selection(_source(CLOCK, SMALL, event="synthetic-preflight-a"))
+    too_early = _selection(_source(CLOCK, SMALL, event="synthetic-preflight-b", week=7))
+    explicit_q = format_template(SMALL, revision=2, qualification_seed_policy="template-count.v1")
+    seed = _selection(_source(CLOCK, SMALL, event="synthetic-preflight-c", week=17), format_template=explicit_q)
+    separate = good.components.timing_template.model_copy(update={
+        "revision": 2, "ranking_reference_rule": "separate-reference-proposal.v1",
+        "main_ranking_publication_before_play_weeks": 4,
+        "qualification_ranking_publication_before_play_weeks": 3,
+    })
+    both = _selection(
+        _source(CLOCK, SMALL, event="synthetic-preflight-d", week=21),
+        format_template=explicit_q, timing_template=separate,
+    )
+    unranked_awards = award_template(SMALL, ranked=False).model_copy(update={"revision": 2})
+    unranked = _selection(
+        _source(CLOCK, SMALL, event="synthetic-preflight-e", week=23), award_template=unranked_awards,
+    )
+    q_wild_cards = format_template(SMALL, revision=3, qualification_wild_cards=1)
+    no_review = _selection(
+        _source(CLOCK, SMALL, event="synthetic-preflight-f", week=25), format_template=q_wild_cards,
+    )
+    request = _request(good, too_early, seed, both, unranked, no_review)
+    result = inspect_native_ordinary_editions(request)
+    assert [row.edition_id for row in result] == [item.source.edition_id for item in request.editions]
+    assert [row.blockers for row in result] == [
+        (), ("timing:PRESTART_BINDING_REQUIRED",), ("format:Q_SEED_POLICY_RUNTIME_REQUIRED",),
+        ("format:Q_SEED_POLICY_RUNTIME_REQUIRED", "timing:SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY"),
+        ("NATIVE_RANKED_REQUIRED",), ("NATIVE_Q_WC_REVIEW_REQUIRED",),
+    ]
+    doc = compile_native_template_package(_request(good))
+    native, = _read_edition_document(doc.entities, CLOCK, doc.explicit_scope).editions
+    assert (result[0].resolved_kind, result[0].resolved_fingerprint) == (native.schema_version, native.fingerprint)
+    assert len({row.selection_fingerprint for row in result}) == len(request.editions)
+    assert all(row.resolved_kind is None and row.resolved_fingerprint is None for row in result[1:])
+    assert result == inspect_native_ordinary_editions(request)
+    concrete = request.model_copy(update={"availability_policy": "concrete-same-venue-slots.v1"})
+    revised = inspect_native_ordinary_editions(concrete)
+    assert [row.blockers for row in revised] == [row.blockers for row in result]
+    assert revised[0].selection_fingerprint != result[0].selection_fingerprint
+    assert revised[0].resolved_fingerprint != result[0].resolved_fingerprint
+    with pytest.raises(ValueError, match="PRESTART_BINDING_REQUIRED"):
+        compile_native_template_package(request)
+
+
+def test_native_preflight_refuses_invalid_scope_and_unbound_schedule():
+    good = _selection(_source(CLOCK, SMALL))
+    with pytest.raises(ValueError, match="NATIVE_COMPATIBILITY_DUPLICATE_EDITION"):
+        inspect_native_ordinary_editions(_request(good, good))
+    foreign_plan = _source(CLOCK, SMALL, week=13)
+    changed = good.model_copy(update={"source": foreign_plan})
+    with pytest.raises(ValueError, match="EDITION_SCHEDULE_WITNESS_MISMATCH"):
+        inspect_native_ordinary_editions(_request(changed))
 
 
 def _second(shape=SMALL, *, season=0, week=17, **changes):

@@ -302,6 +302,24 @@ require an exact approved rule and edition scope before activation.
   rule for whether a pre-change contribution is retained, subject
   to a later replacement or removed at the ordinary expiry.
 
+### Ordinary events with no qualification
+
+The [native creation reader](https://github.com/Jasmetk0/squash-tour-beta/blob/56313eadd4702e4217641b174f07c55a1e4e4df5/src/beta_engine/experiment_gen2/native_creation.py#L175)
+can already consume a future ranked Main-only source of four
+or eight players on its owned clock. The ordinary template
+compiler still uses the automatic Q/Main Portfolio. It requires
+an explicit Qualification field. A Main-only source imported
+under the narrower manual path does not reproduce an authored
+Main Entry window in that Portfolio.
+
+Keep an unknown qualification field distinct from a reviewed
+Main-only event. The first automatic Main-only template case
+should bind an exact Entry process and its participant authority,
+then exercise the existing Main Draw, MatchEngine and ranking
+output. Explicitly confirm that the package records no Q games,
+Q awards or fabricated qualifier placeholders. Preserve the
+ranked and unranked distinction and the original Q/Main history.
+
 ## Runtime crosswalk · 24 December
 
 All eight physical geometries in the strict 214-row sample now have a matching
@@ -425,3 +443,13 @@ continuation. Ordinary Edition validity on this path still
 depends on its Run calendar. Historical expiry policies need
 their own approved source and integration proof.
 
+
+## Full synthetic season evidence · 24 December
+
+[The first full-volume acceptance](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51509371129/job/159186831011)
+verified a generated season of 60 ordinary editions and 660
+matches, ranked publication at S2W1, 1,560 immutable future
+selections without early Draw, and full Replay from the original
+root. It uses one shared ordinary geometry. The historical ATP
+roster, historically effective rules, exact edition approval and
+data rights still require separate evidence.

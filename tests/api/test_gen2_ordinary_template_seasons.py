@@ -4,11 +4,14 @@ import json
 
 import pytest
 
+from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
 from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
 
 from tests.api.test_gen2_native_entry_portfolio import finish_due
-from tests.api.test_gen2_ordinary_template_best_n import _entry_for_week, _play_segment, _replay_from_root
+from tests.api.test_gen2_ordinary_template_best_n import (
+    _assert_best_fifteen, _entry_for_week, _play_segment, _replay_from_root,
+)
 from tests.api.test_gen2_ordinary_template_package import (
     CLOCK, EVENT, PADDED, SMALL, _audit_saved_evidence, _create, _inspect, _play, _request, _second, _selection, _source,
     format_template,
@@ -292,3 +295,45 @@ def test_w52_compares_a_separate_qualification_ranking_after_a_real_publication(
         "qualification_ranking_review": {**ranking_review, "expected_error": "SAVED_TEMPLATE_DRAW_RECEIPT_MISSING"},
     })
     print("W52 separate Q publication compared on original and restored fork, played=22 replay=2", flush=True)
+
+
+@pytest.mark.smoke
+def test_same_ordinary_template_plays_and_replays_on_native_w61(tmp_path):
+    clock = RunCalendar.fax_default(start_year=CLOCK.start_year, season_count=CLOCK.season_count)
+    item = _selection(_source(clock, SMALL, week=60))
+    w52 = _selection(_source(CLOCK, SMALL, week=51))
+    assert item.components == w52.components
+    assert item.binding.schedule.schedule_fingerprint != w52.binding.schedule.schedule_fingerprint
+    request = _request(item, clock=clock)
+    career = _create(tmp_path, request)
+    assert career.opening["calendar"] == clock.to_metadata()
+
+    qualification = _play_segment(career, request, 1, 61, career.root)
+    assert len(qualification["matches"]) == 6
+    finished = _play_segment(career, request, 61, 62, qualification["saved_head_revision_id"])
+    matches = set(qualification["matches"]) | set(finished["matches"])
+    assert len(finished["matches"]) == 5 and len(matches) == 11
+
+    with career.serve() as tour:
+        original = tour.view()
+        assert original["saved_head_revision_id"] == finished["saved_head_revision_id"]
+        _, counted = _assert_best_fifteen(original, {61: item}, matches, clock=clock, target=61)
+        assert counted == {item.source.edition_id}
+    _replay_from_root(career, finished)
+
+    branch = "synthetic-w61-fork"
+    career.fork(branch=branch, revision="w61-fork-root")
+    with career.serve(branch=branch) as tour:
+        receipt = tour.restore(qualification["saved_head_revision_id"])
+    continued = _play_segment(
+        career, request, 61, 62, receipt["saved_revision"]["revision_id"], branch=branch,
+    )
+    assert continued["matches"] == finished["matches"]
+    with career.serve(branch=branch) as tour:
+        cold = tour.view()
+        assert cold["saved_head_revision_id"] == continued["saved_head_revision_id"]
+        assert cold["edition_evidence"] == original["edition_evidence"]
+        assert cold["state"]["rankings"][-1] == original["state"]["rankings"][-1]
+    _replay_from_root(career, continued, branch=branch)
+    print("W61 shared ordinary template matches=11 qualification=6 main=5 publication=S2W1 "
+          "validity_weeks=61 restored_fork=1 root_replays=2", flush=True)

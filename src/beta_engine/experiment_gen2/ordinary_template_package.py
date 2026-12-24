@@ -28,6 +28,7 @@ from beta_engine.experiment_gen2.native_entry_portfolio import (
     EntryPortfolio, GeneralSchedulePortfolioEdition, ReviewedMainWildCardPortfolioEdition,
     ReviewedQualificationWildCardPortfolioEdition,
 )
+from beta_engine.experiment_gen2.native_commitment_review import ReviewedTransfer
 from beta_engine.experiment_gen2.native_finals_reservation import KIND as FINALS_KIND
 from beta_engine.experiment_gen2.native_finals_reservation import NativeFinalsReservation
 from beta_engine.experiment_gen2.native_initial_wild_cards import (
@@ -62,6 +63,7 @@ class NativeTemplateInput(FrozenInput):
     source: ScheduledEditionInput
     profile: NativeEditionProfile
     nominations: NativeNominationReview | None = Field(default=None, exclude_if=lambda v: v is None)
+    reviewed_transfers: tuple[ReviewedTransfer, ...] = Field(default=(), exclude_if=lambda value: not value)
 
 
 class NativeTemplatePackage(FrozenInput):
@@ -84,6 +86,24 @@ class NativeTemplatePackage(FrozenInput):
         return self
 
 
+class NativeTemplateUnsupported(ValueError):
+    """Known capability or review gap in an otherwise authored selection."""
+
+    def __init__(self, message: str, *, blockers: tuple[str, ...] = ()):
+        super().__init__(message)
+        self.blockers = blockers or (message,)
+
+
+class NativeEditionCompatibility(FrozenInput):
+    """Per-edition compiler result for one exact authored selection."""
+
+    edition_id: str
+    selection_fingerprint: str
+    resolved_kind: str | None = None
+    resolved_fingerprint: str | None = None
+    blockers: tuple[str, ...] = ()
+
+
 def _position(clock: RunCalendar, ordinal: int) -> RunWeekPosition:
     position = clock.position_at_ordinal(ordinal)
     return RunWeekPosition(
@@ -96,29 +116,31 @@ def _check_nominations(
 ) -> None:
     fmt = projection.format_projection.template
     if not fmt.qualification_sections:
-        raise ValueError("NATIVE_Q_REQUIRED")
+        raise NativeTemplateUnsupported("NATIVE_Q_REQUIRED")
     main = review and review.main
     qualification = review and review.qualification
     if fmt.main_wild_cards != (len(main.nominees) if main else 0):
-        raise ValueError("NATIVE_MAIN_WC_REVIEW_REQUIRED")
+        raise NativeTemplateUnsupported("NATIVE_MAIN_WC_REVIEW_REQUIRED")
     if fmt.qualification_wild_cards != (len(qualification.nominees) if qualification else 0):
-        raise ValueError("NATIVE_Q_WC_REVIEW_REQUIRED")
+        raise NativeTemplateUnsupported("NATIVE_Q_WC_REVIEW_REQUIRED")
     # Only the existing v7 authority can satisfy this single projection blocker.
     # It independently validates binary sections. Preserve every other refusal.
     covered = {"format:Q_WILD_CARD_AUTHORITY_REQUIRED"} if qualification else set()
     remaining = [code for code in projection.component_blockers if code not in covered]
     if remaining:
-        raise ValueError("NATIVE_COMPONENT_BLOCKED " + ", ".join(remaining))
+        raise NativeTemplateUnsupported(
+            "NATIVE_COMPONENT_BLOCKED " + ", ".join(remaining), blockers=tuple(remaining),
+        )
 
 
 def _require_supported(projection: OrdinaryEditionTemplateProjection) -> None:
     if projection.award_projection.template.ranking_status != "ranked":
-        raise ValueError("NATIVE_RANKED_REQUIRED")
+        raise NativeTemplateUnsupported("NATIVE_RANKED_REQUIRED")
     dates = projection.timing_projection.nominal_ordinals
     if dates.first_operation != dates.main_open:
-        raise ValueError("NATIVE_PRIOR_OPERATION_UNSUPPORTED")
+        raise NativeTemplateUnsupported("NATIVE_PRIOR_OPERATION_UNSUPPORTED")
     if dates.final_commitment != dates.qualification_close:
-        raise ValueError("NATIVE_COMMITMENT_AT_Q_CLOSE_REQUIRED")
+        raise NativeTemplateUnsupported("NATIVE_COMMITMENT_AT_Q_CLOSE_REQUIRED")
 
 
 def _geometry(projection: OrdinaryEditionTemplateProjection) -> GeneralConfiguredQMainGeometry:
@@ -141,7 +163,7 @@ def _native_spec(review: NativeNominationReview | None, **fields) -> GeneralSche
             reviewed_initial_qualification_wild_cards=review.qualification,
         )
     if not isinstance(review.main, ReviewedInitialMainWildCards):
-        raise ValueError("NATIVE_MAIN_ONLY_NEEDS_IDENTITY_REVIEW")
+        raise NativeTemplateUnsupported("NATIVE_MAIN_ONLY_NEEDS_IDENTITY_REVIEW")
     return ReviewedMainWildCardPortfolioEdition(
         schema_version=REVIEWED_WC_KIND, **fields,
         reviewed_initial_main_wild_cards=review.main,
@@ -167,7 +189,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
         raise ValueError("NATIVE_PROJECTION_INCOMPLETE")
     return _native_spec(
         item.nominations, edition_id=item.source.edition_id,
-        availability_policy=request.availability_policy,
+        availability_policy=request.availability_policy, reviewed_transfers=item.reviewed_transfers,
         **item.profile.model_dump(mode="python", round_trip=True, exclude={"tuning", "perception"}),
         tuning=item.profile.tuning, perception=item.profile.perception,
         geometry=_geometry(projection), round_schedule=plan,
@@ -200,6 +222,38 @@ def _check_component_revisions(editions: tuple[NativeTemplateInput, ...]) -> Non
             fingerprint = component.fingerprint
             if pinned.setdefault(key, fingerprint) != fingerprint:
                 raise ValueError(f"NATIVE_COMPONENT_REVISION_CONFLICT {key}")
+
+
+def inspect_native_ordinary_editions(request: NativeTemplatePackage) -> tuple[NativeEditionCompatibility, ...]:
+    """Collect known compiler blockers without selecting a partial package.
+
+    Each result uses the native compiler and retains its first refusal.
+    Malformed one-edition sources still fail closed. Final portfolio validation, approval, rights and actual
+    career execution remain separate from this report.
+    """
+    checked = NativeTemplatePackage.model_validate_json(request.model_dump_json())
+    if checked.finals:
+        raise ValueError("NATIVE_ORDINARY_COMPATIBILITY_REQUIRES_ORDINARY_ONLY")
+    if len({item.source.edition_id for item in checked.editions}) != len(checked.editions):
+        raise ValueError("NATIVE_COMPATIBILITY_DUPLICATE_EDITION")
+    _check_component_revisions(checked.editions)
+    result = []
+    for item in checked.editions:
+        selection = {
+            "edition_id": item.source.edition_id,
+            "selection_fingerprint": canonical_hash({
+                "selection": item.model_dump(mode="json"), "availability_policy": checked.availability_policy,
+            }),
+        }
+        try:
+            resolved = _compile_edition(item, checked)
+        except NativeTemplateUnsupported as error:
+            result.append(NativeEditionCompatibility(**selection, blockers=error.blockers))
+        else:
+            result.append(NativeEditionCompatibility(
+                **selection, resolved_kind=resolved.schema_version, resolved_fingerprint=resolved.fingerprint,
+            ))
+    return tuple(result)
 
 
 def compile_native_template_package(request: NativeTemplatePackage) -> CanonicalPackageDocument:

@@ -14,6 +14,7 @@ from beta_engine.experiment_gen2.ordinary_template_review import (
 )
 from tests.api.test_gen2_ordinary_template_package import CLOCK, EVENT, SMALL, _request, _selection, _source
 from tests.api.test_gen2_ordinary_template_seasons import _pair
+from tests.api.test_gen2_ordinary_template_shared_week import _two_venue_template_request
 from tests.api.test_gen2_ordinary_template_wild_cards import OPEN28, _identities, _positions, _reviewed
 
 pytestmark = pytest.mark.pr_critical
@@ -195,3 +196,25 @@ def test_nomination_order_changes_binding_but_review_method_changes_the_shared_r
     original = positions["templates"][0]["components"]
     changed = named["templates"][0]["components"]
     assert {key for key in original if original[key] != changed[key]} == {"entry"}
+
+
+def test_review_changes_only_the_binding_that_owns_a_directional_transfer():
+    request, _ = _two_venue_template_request()
+    left, right = request.editions
+    ids = ("synthetic-template-transfer-a", "synthetic-template-transfer-b")
+    scope = ReviewScope(
+        id="synthetic-transfer", first_year=2030, last_year=2030,
+        expected_editions=tuple(ReviewEdition(id=eid, year=2030) for eid in ids),
+    )
+    ranking = OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
+    reviews = tuple(EditionReview(
+        edition_id=eid, template_id="synthetic-ko", template_version="v1",
+        evidence=EVIDENCE, ranking=ranking, exceptions=(),
+    ) for eid in ids)
+    without = request.model_copy(update={"editions": (left, right.model_copy(update={"reviewed_transfers": ()}))})
+    original = _metadata(without, scope, reviews)
+    revised = _metadata(request, scope, reviews)
+    assert original["templates"] == revised["templates"]
+    assert original["bindings"][0] == revised["bindings"][0]
+    assert original["bindings"][1]["binding_sha256"] != revised["bindings"][1]["binding_sha256"]
+    assert "venue-b" not in json.dumps(revised)

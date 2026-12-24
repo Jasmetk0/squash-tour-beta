@@ -1245,3 +1245,47 @@ parentless 1,620-edition roster and one completed 60-edition
 season. The 48-minute budget is diagnostic. Normal test and
 engine limits are unaffected. The cold check and anchor-free
 Replay have independent results.
+
+## 06:15 CET · first full-volume W52 season accepted
+
+[56313ead](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51509371129/job/159186831011)
+passed both tests in 2,663.37 s on one parentless synthetic
+L5 Run. It scheduled 1,620 exact editions, played and confirmed
+all 60 first-season editions with 660 actual matches in three
+Saved segments, then opened S2W1. Cold inspection checked the
+actual matches and retained 1,560 future selections, none with
+a premature Draw. Official Best 15 matched the individual
+competitive results and 12 players crossed its cutoff.
+
+On this runner the S2W1 Admin reached readiness in 53.282 s
+and the first Calendar Tour read completed in 36.535 s.
+Anchor-free Replay reached the exact same Saved head in
+1,187.889 s. This verifies the full season under the scoped
+diagnostic time allowances. The root audit finished about
+12 s below its 1,200-second limit. These single-run latency
+observations are evidence for the performance follow-up,
+without extrapolating to every season or target hardware.
+Historical playability, sources and approvals are separate.
+
+### Next targeted compiler cases
+
+The ordinary package now carries an explicit reviewed directional
+transfer into the same owned Portfolio. Empty evidence remains
+omitted in both the selection and native entity. The certificate
+must match both authored venues and the exact boundary between
+the source's last and target's first scheduled slots. A wrong
+boundary uses the existing package refusal. The focused case
+checks approval metadata, actual play in ten disjoint slots at
+two venues, cold restart and Replay.
+
+The read-only compiler preflight inspects each locally authored
+ordinary selection. It returns known blockers per Edition without
+creating a partial Category package. The existing joint Portfolio
+remains responsible for validating cross-edition coherence.
+
+The W61 portability control submits the same component versions
+on a separately bound FAX calendar. It requires actual Q in W60,
+Main in W61, Official ranking publication at S2W1, 61-week validity,
+then a restored fork repeating Main and independent root audits.
+
+These are prospective test cases awaiting the next targeted CI.

@@ -462,7 +462,13 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
         from beta_engine.experiment_gen2.ordinary_template_carry import archived_specs, reconstruct_main
 
         if specs := archived_specs(edition):
-            origin["archived_main_fingerprint"] = reconstruct_main(world, specs).fingerprint
+            archive = reconstruct_main(world, specs)
+            origin["archived_main_fingerprint"] = archive.fingerprint
+            draws = native_entry_portfolio.prepare_opening_draws(
+                life, specs, archive, cp.competition_root.package_fingerprint,
+            )
+            if draws:
+                origin["prestart_draws"] = draws
     return Opening(head, clock, payload, world, {0: life}, health, cp, state), origin
 
 

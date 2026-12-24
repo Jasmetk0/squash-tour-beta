@@ -263,6 +263,7 @@ class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
     schema_version: Literal["native_entry_portfolio_edition.v10"]
     requires_opening_notice: ClassVar[bool] = True
     announcement_week: PrestartWeek
+    draw_week: RunWeekPosition | PrestartWeek
     opening_notice: OpeningNoticeSource
     entry_timing: EditionEntryTiming | PrestartEntryTiming
 
@@ -595,7 +596,7 @@ class PortfolioCommand(FrozenInput):
     schema_version: Literal[
         "native_entry_portfolio_slot.v1", "native_entry_portfolio_slot.v2",
     ] = SCHEMA
-    stage: Literal["schedule", "decide", "draw", "finals-admission", "finals-draw"]
+    stage: Literal["schedule", "decide", "draw", "adopt-draw", "finals-admission", "finals-draw"]
     ordinal: StrictInt = Field(ge=1)
     edition_id: str | None = None
 
@@ -611,7 +612,7 @@ def is_portfolio(command):
 
 
 def key(week, stage, ordinal=1, edition_id=None):
-    if stage == "draw":
+    if stage in ("draw", "adopt-draw"):
         return f"native-portfolio:draw:{edition_id}"
     return f"native-portfolio:{stage}:{week}:{ordinal}"
 
@@ -681,6 +682,55 @@ def _archived_cuts(rt, specs, archived, *, final=False):
     return cuts
 
 
+def draw_source_command(spec, command_id):
+    return f"prestart-draw:{spec.edition_id}" if isinstance(spec.draw_week, PrestartWeek) else command_id
+
+
+def prepare_opening_draws(life, specs, archive, package_fingerprint):
+    """Seal synthetic Draws at creation, using only dated and confirmed professionals."""
+    prior = [s for s in specs if isinstance(s.draw_week, PrestartWeek)]
+    if not prior:
+        return {}
+    origins = archive.origins()
+    confirmed = {a.application_id for a in archive.applications() if a.status == "confirmed"}
+    draws = {}
+    for spec in prior:
+        ranking = spec.bound_notice(life)
+        rows = tuple(row for group in origins.values() for row in group.values()
+                     if row.event_id == spec.edition_id and row.application_id in confirmed)
+        field = resolve_calendar_entry_field(
+            _entry_schedule(spec), ranking=ranking, submissions=rows, capacity=native_qmain.entry_capacity(spec),
+            as_of=spec.draw_week, stage="draw", archived_main=(ranking, origins),
+        )
+        if not _complete(spec, field):
+            raise ValueError("OPENING_DRAW_INCOMPLETE")
+        source_id = draw_source_command(spec, None)
+        players = {r.player_id for r in rows}
+        wc, q_wc = _allocate_wc(spec, field, source_id, players, players)
+        inputs = native_qmain.build_draw_inputs(spec, source_id, ranking, field, wc, q_wc)
+        source = native_qmain.make_draw_source(spec, source_id, inputs, package_fingerprint)
+        draws[spec.edition_id] = source.model_dump(mode="json")
+    return draws
+
+
+def _original_draw(rt, spec):
+    if not isinstance(spec.draw_week, PrestartWeek):
+        return None
+    try:
+        raw = rt.summary["facts"]["native_creation"]["prestart_draws"][spec.edition_id]
+        source = native_qmain.FaxReferencePlayerDraw.model_validate_json(u_text(raw))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise G2IntegrityError("Missing or invalid original Draw") from exc
+    command = draw_source_command(spec, None)
+    if (source.schema_version != spec.source_schema or source.source_event != spec.source_event()
+            or source.draw.generated_by_command_id != command or source.draw_input.committed_by_command_id != command
+            or source.calendar_projection_fingerprint != spec.fingerprint
+            or source.run_package_state_fingerprint != rt.cp.competition_root.package_fingerprint
+            or (source.draw_input.run_id, source.draw_input.branch_id) != (rt.run_id, rt.branch_id)):
+        raise G2IntegrityError("Original Draw belongs to another source")
+    return source
+
+
 def _schedule_facts(rt, pilot):
     facts = {"opening_notices": _opening_notices(pilot, rt)}
     if archived := _root_main(rt, pilot):
@@ -693,6 +743,10 @@ def _schedule_facts(rt, pilot):
         committed = [s for s in closed if _closed_at_root(s)]
         if committed:
             facts["final_commitment_fields"] = _archived_cuts(rt, committed, archived, final=True)
+            draws = {s.edition_id: _original_draw(rt, s).fingerprint for s in committed
+                     if isinstance(s.draw_week, PrestartWeek)}
+            if draws:
+                facts["prestart_draws"] = draws
     return facts
 
 
@@ -748,6 +802,9 @@ def pending(rt):
     candidates = []
     if week.ordinal == schedule_week:
         candidates.append(PortfolioCommand(stage="schedule", ordinal=1))
+    if week.ordinal == 0:
+        candidates.extend(PortfolioCommand(stage="adopt-draw", ordinal=1, edition_id=e.edition_id)
+                          for e in pilot.editions if isinstance(e.draw_week, PrestartWeek))
     openings = _windows(pilot, week)
     if openings:
         candidates.extend(PortfolioCommand(stage="decide", ordinal=slot,
@@ -826,7 +883,7 @@ def _closed_editions(pilot, week_ordinal):
     """
     return frozenset(
         spec.edition_id for spec in pilot.editions
-        if spec.draw_week.ordinal < week_ordinal
+        if max(0, spec.draw_week.ordinal) < week_ordinal
         and (spec.availability_policy != CONCRETE_AVAILABILITY or spec.week.ordinal <= week_ordinal))
 
 
@@ -960,7 +1017,7 @@ def _closed_list_commands(pilot, week_ordinal):
         else:
             week = weeks[before]
             consumed.setdefault((week, key(week, "decide", slots[week])), set()).add(spec.edition_id)
-        first = spec.draw_week.ordinal + 1
+        first = max(0, spec.draw_week.ordinal) + 1
         if spec.availability_policy == CONCRETE_AVAILABILITY:
             first = max(first, spec.week.ordinal)
         week = weeks[bisect_left(weeks, first)]
@@ -1223,7 +1280,11 @@ class PortfolioEntryService(CalendarTourService):
         if not _complete(spec, field):
             return state.model_copy(update={"editions": others}), {
                 **result, "entry": {**info, "outcome": "insufficient_applications"}}
-        wild_cards, q_wc = _resolve_reviewed_wc(rt, life, spec, field, command.command_id)
+        original = _original_draw(rt, spec)
+        if original is not None:
+            info["original_draw_fingerprint"] = original.fingerprint
+        source_id = draw_source_command(spec, command.command_id)
+        wild_cards, q_wc = _resolve_reviewed_wc(rt, life, spec, field, source_id)
         participants = _participants(field, wild_cards, q_wc)
         warnings = list(_require_available_draw(pilot, spec, participants, others))
         if not isinstance(spec, ReviewedFaxV03PortfolioEdition):
@@ -1236,14 +1297,17 @@ class PortfolioEntryService(CalendarTourService):
                 _, _, other_field = _build_field(rt, pilot, other, state, life, previous_apps, other_id,
                                                   portfolio_fingerprint=fingerprint)
                 if _complete(other, other_field):
-                    other_wc, other_q_wc = _resolve_reviewed_wc(rt, life, other, other_field, other_id)
+                    other_wc, other_q_wc = _resolve_reviewed_wc(
+                        rt, life, other, other_field, draw_source_command(other, other_id),
+                    )
                     warning = _check_pair(spec, participants, other, _participants(other_field, other_wc, other_q_wc))
                     if warning:
                         warnings.append(warning)
         if spec.availability_policy == CONCRETE_AVAILABILITY:
             info["commitment_review"] = sorted(warnings, key=lambda row: row["editions"])
         adopted, detail = native_qmain.bind_draw(
-            rt, spec, command, ranking, field, wild_card_authority=wild_cards, qualification_wild_card_authority=q_wc,
+            rt, spec, command, ranking, field, wild_card_authority=wild_cards,
+            qualification_wild_card_authority=q_wc, original=original,
         )
         if wild_cards is not None:
             detail["initial_wild_card_authority"] = wild_cards.model_dump(mode="json")
@@ -1270,7 +1334,7 @@ def _receipt_position(rt):
 def _signed_commitment(rt, pilot, spec, fingerprint):
     schedule = _entry(rt, pilot, key(0, "schedule"), portfolio_fingerprint=fingerprint)
     final = schedule.get("final_commitment_fields", {}).get(spec.edition_id)
-    if not final or final.get("position") != [-1, spec.decision_slots_per_week]:
+    if not final or final.get("position") != [spec.dates()["final_commitment"].ordinal, spec.decision_slots_per_week]:
         raise G2IntegrityError("Missing original Final Commitment for W1 Draw")
     return final
 
@@ -1332,7 +1396,8 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, por
     ranking = _ranking_authority(spec, state, snapshot, command_id)
     field = resolve_calendar_entry_field(
         _entry_schedule(spec), ranking=ranking, submissions=rows,
-        capacity=native_qmain.entry_capacity(spec), as_of=life.week, stage="draw",
+        capacity=native_qmain.entry_capacity(spec), stage="draw",
+        as_of=spec.draw_week if isinstance(spec.draw_week, PrestartWeek) else life.week,
         archived_main=(spec.bound_notice(rt), origins) if archived else None,
     )
     if final and field.fingerprint != final["field_fingerprint"]:
@@ -1463,6 +1528,10 @@ def _resolve_reviewed_wc(rt, life, spec, field, command_id):
         return None, None
     eligible = {identity.player_id for identity, _ in legacy._eligible(rt, life, spec.source_event())}
     owned = {identity.player_id for identity in life.players}
+    return _allocate_wc(spec, field, command_id, eligible, owned)
+
+
+def _allocate_wc(spec, field, command_id, eligible, owned):
     main = initial_wild_cards(spec, field, command_id, eligible=eligible, owned=owned)
     qualification = initial_qualification_wild_cards(
         spec, field, command_id, main, eligible=eligible, owned=owned,
@@ -1669,7 +1738,8 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     # The caller already authenticated this exact receipt. Don't inflate and
     # parse the same archive segment again merely to read its entry field.
     row = _entry_from_receipt(receipt_row, pilot, portfolio_fingerprint=portfolio_fingerprint)
-    expected_data = PortfolioCommand(stage="draw", ordinal=1, edition_id=spec.edition_id).model_dump(mode="json")
+    stage = "adopt-draw" if isinstance(spec.draw_week, PrestartWeek) else "draw"
+    expected_data = PortfolioCommand(stage=stage, ordinal=1, edition_id=spec.edition_id).model_dump(mode="json")
     command = receipt_row.request.get("command", {})
     if (
         receipt_row.command_id != command_id or not receipt_row.request.get("explicit_confirmation")
@@ -1688,6 +1758,12 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
         final = _signed_commitment(rt, pilot, spec, owner)
         if binding.draw_input.entry_field_fingerprint != final["field_fingerprint"]:
             raise G2IntegrityError("Saved W1 Draw differs from archived Final Commitment")
+    if (original := _original_draw(rt, spec)) is not None:
+        if (row.get("original_draw_fingerprint") != original.fingerprint or row.get("week") != 0
+                or row.get("stage") != stage or binding.draw_input != original.draw_input
+                or receipt_row.result.get("draw") != original.draw.model_dump(mode="json")):
+            raise G2IntegrityError("Saved adoption differs from original Draw")
+        command_id = draw_source_command(spec, command_id)
     wild_cards = None
     if spec.initial_main_wild_cards is not None:
         try:

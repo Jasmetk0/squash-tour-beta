@@ -57,10 +57,11 @@ class SyntheticCommitmentSlot(FrozenInput):
 
 
 class OpeningNoticeSource(FrozenInput):
-    """The owner is only known at creation. v6 closes Q before W1."""
+    """The owner is only known at creation. v6 closes Q and v7 also draws before W1."""
 
     schema_version: Literal["synthetic_opening_notice.v1", "synthetic_opening_notice.v2", "synthetic_opening_notice.v3",
-                            "synthetic_opening_notice.v4", "synthetic_opening_notice.v5", "synthetic_opening_notice.v6"]
+                            "synthetic_opening_notice.v4", "synthetic_opening_notice.v5", "synthetic_opening_notice.v6",
+                            "synthetic_opening_notice.v7"]
     record_id: str = Field(min_length=1)
     provenance: str = Field(pattern=r"\S")
     source_fingerprint: Digest
@@ -79,11 +80,11 @@ class OpeningNoticeSource(FrozenInput):
 
     @model_validator(mode="after")
     def check_timing_version(self):
-        if self.schema_version.endswith(".v6") != (self.commitment is not None):
+        if self.schema_version.endswith((".v6", ".v7")) != (self.commitment is not None):
             raise ValueError("OPENING_COMMITMENT_REQUIRED")
-        if self.schema_version.endswith((".v5", ".v6")) != bool(self.archived_qualification):
+        if self.schema_version.endswith((".v5", ".v6", ".v7")) != bool(self.archived_qualification):
             raise ValueError("OPENING_HISTORICAL_Q_SLOTS_REQUIRED")
-        prior = self.schema_version.endswith((".v4", ".v5", ".v6"))
+        prior = self.schema_version.endswith((".v4", ".v5", ".v6", ".v7"))
         if prior != isinstance(self.timing, PrestartEntryTiming) or prior != (self.prior is not None):
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_REQUIRED")
         if (prior or self.schema_version.endswith(".v3")) != bool(self.archived_main):
@@ -109,7 +110,7 @@ class OpeningNoticeSource(FrozenInput):
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
         close = dates["qualification_close"]
         if self.commitment:
-            self._check_commitment(close, dates["final_commitment"])
+            self._check_commitment(close, dates["final_commitment"], play)
         elif close.ordinal < 0:
             raise ValueError("OPENING_COMMITMENT_REQUIRED")
         if (not close.ordinal < self.timing.draw.ordinal < play.ordinal
@@ -118,11 +119,14 @@ class OpeningNoticeSource(FrozenInput):
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
         return dates
 
-    def _check_commitment(self, close, deadline):
+    def _check_commitment(self, close, deadline, play):
         decision = self.commitment
         last = self.archived_qualification[-1]
-        if (close.ordinal != -1 or close != deadline or decision.effective != close
-                or self.timing.draw.ordinal != 0
+        prior_draw = self.schema_version.endswith(".v7")
+        draw = -1 if prior_draw else 0
+        if ((prior_draw and play.ordinal != 0) or close.ordinal != draw - 1
+                or close != deadline or decision.effective != close
+                or self.timing.draw.ordinal != draw
                 or (last.week_ordinal, last.slot) >= (close.ordinal, decision.slot)):
             raise ValueError("OPENING_COMMITMENT_POSITION")
         if len(decision.decisions) != sum(s.count for s in self.archived_slots):

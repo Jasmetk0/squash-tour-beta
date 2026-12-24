@@ -94,9 +94,9 @@ def test_review_cannot_create_or_erase_places(shape, count, main, qualification,
         compile_native_template_package(request)
 
 
-def _draw_with_reserves(tour, shape, *, template_seeds=False, q_slots=2):
+def _draw_with_reserves(tour, shape, *, template_seeds=False, q_slots=2, stage="draw"):
     due = tour.view()["pending_auto_entry"]
-    assert due["stage"] == "draw"
+    assert due["stage"] == stage
     result = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
     assert result["entry"]["outcome"] == "drawn"
     main = result["initial_wild_card_authority"]

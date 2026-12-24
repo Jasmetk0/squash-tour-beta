@@ -255,7 +255,8 @@ def resolve_announced_live_entry(projection, opening, *, archived_main=False):
             template=projection.template, edition=projection.edition,
             schedule_fingerprint=projection.edition.schedule_fingerprint, first_play=projection.first_play,
         )
-        boundary_draw = dates.qualification_close == dates.final_commitment == -1 and dates.draw == 0
+        cut = (dates.qualification_close, dates.final_commitment, dates.draw)
+        boundary_draw = cut == (-1, -1, 0) or (cut == (-2, -2, -1) and projection.first_play.ordinal == 0)
         if (expected != opening or dates.main_close >= 0 or (dates.qualification_close < 0 and not boundary_draw)
                 or dates.first_operation != dates.main_open):
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")

@@ -115,12 +115,12 @@ def _assert_seed_binding(item, binding, draw):
         )
 
 
-def _resolve_draw(tour, shape, q_slots):
+def _resolve_draw(tour, shape, q_slots, *, stage="draw"):
     if q_slots:
-        _, nominees, _, draw, saved = _draw_with_reserves(tour, shape, template_seeds=True, q_slots=q_slots)
+        _, nominees, _, draw, saved = _draw_with_reserves(tour, shape, template_seeds=True, q_slots=q_slots, stage=stage)
         return nominees, draw, saved
     due = tour.view()["pending_auto_entry"]
-    assert due["stage"] == "draw"
+    assert due["stage"] == stage
     result = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
     assert result["entry"]["outcome"] == "drawn"
     assert "initial_qualification_wild_card_authority" not in result
@@ -172,11 +172,13 @@ def _exercise_seeded(tmp_path, shape, q_slots, request, players, enter, *, notic
     career = _create(tmp_path, request, players=players)
     with career.serve() as tour:
         enter(tour)
-        nominees, draw, drawn = _resolve_draw(tour, shape, q_slots)
+        prior = item.opening_notice and item.opening_notice.schema_version.endswith(".v7")
+        nominees, draw, drawn = _resolve_draw(tour, shape, q_slots, stage="adopt-draw" if prior else "draw")
         assert len(draw["main"]["bye_slot_indexes"]) == shape[-2] - shape[0]
         _assert_frozen(request, drawn, draw)
-        tour.step("transition", "open-q")
-        tour.save()
+        if schedule.qualification[0].week.ordinal != 0:
+            tour.step("transition", "open-q")
+            tour.save()
         q = _play(tour, schedule.qualification)
         tour.step("transition", "open-main")
         middle = tour.save()

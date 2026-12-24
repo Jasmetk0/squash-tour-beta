@@ -306,7 +306,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
         week=plan.main[-1].week,
         opening=opening,
         announcement_week=opening.timing.announcement if opening else _position(clock, timing.nominal_ordinals.announcement),
-        draw_week=_position(clock, timing.nominal_ordinals.draw),
+        draw_week=opening.timing.draw if opening else _position(clock, timing.nominal_ordinals.draw),
         entry_timing=initial,
         point_table={row.stage: row.points for row in points},
     )

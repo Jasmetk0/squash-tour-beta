@@ -201,7 +201,8 @@ def resolve_origin_submissions(applications, resolution_for_position, *, cache=N
 
 def _matches_archived_cut(binding, schedule, dates):
     close = dates["qualification_close"].ordinal
-    boundary_draw = close == dates["final_commitment"].ordinal == -1 and schedule.timing.draw.ordinal == 0
+    cut = (close, dates["final_commitment"].ordinal, schedule.timing.draw.ordinal)
+    boundary_draw = cut == (-1, -1, 0) or (cut == (-2, -2, -1) and schedule.first_play.ordinal == 0)
     return (binding.timing == schedule.timing and dates["main_close"].ordinal < 0
             and (close >= 0 or boundary_draw))
 

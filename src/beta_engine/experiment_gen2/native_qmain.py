@@ -857,32 +857,46 @@ def build_field(spec, ranking, applications):
     )
 
 
-def bind_draw(runtime, spec, command, ranking, field, *, wild_card_authority=None, qualification_wild_card_authority=None):
-    schedule, shape = spec.schedule(), spec.shape
+def build_draw_inputs(spec, command_id, ranking, field, wild_card_authority=None, qualification_wild_card_authority=None):
+    shape = spec.shape
     rule = getattr(spec, "qualification_seed_rule", None)
     schema = "tournament_draw_input_authority.v13" if qualification_wild_card_authority is not None else shape.draw_input_schema
-    inputs = TournamentDrawInputAuthorityBuilder.build(
-        authority=ranking, field=field, field_sequence=1, command_id=command.command_id,
+    return TournamentDrawInputAuthorityBuilder.build(
+        authority=ranking, field=field, field_sequence=1, command_id=command_id,
         draw_seed=spec.seed, schema_version=TEMPLATE_DRAW if rule is not None else schema,
         qualification_seed_rule=rule,
         main_seed_count=shape.standard_main_seeds, qualification_seed_count=None, wild_card_authority=wild_card_authority,
         qualification_wild_card_authority=qualification_wild_card_authority,
     )
-    draw = TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id=command.command_id)
+
+
+def make_draw_source(spec, command_id, inputs, package_fingerprint):
+    return FaxReferencePlayerDraw(
+        schema_version=spec.source_schema, run_package_state_fingerprint=package_fingerprint,
+        calendar_projection_fingerprint=spec.fingerprint, source_event=spec.source_event(), draw_input=inputs,
+        draw=TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id=command_id),
+    )
+
+
+def bind_draw(runtime, spec, command, ranking, field, *, wild_card_authority=None,
+              qualification_wild_card_authority=None, original=None):
+    package = runtime.cp.competition_root.package_fingerprint
+    source_id = original.draw.generated_by_command_id if original is not None else command.command_id
+    inputs = build_draw_inputs(spec, source_id, ranking, field, wild_card_authority, qualification_wild_card_authority)
+    source = original if original is not None else make_draw_source(spec, source_id, inputs, package)
+    if (source.draw_input != inputs or source.source_event != spec.source_event()
+            or source.calendar_projection_fingerprint != spec.fingerprint
+            or source.run_package_state_fingerprint != package):
+        raise G2IntegrityError("Original Draw differs from the owned Entry or Package")
     plan = freeze_knockout_feeder_plan(
-        source=FaxReferencePlayerDraw(
-            schema_version=spec.source_schema,
-            run_package_state_fingerprint=runtime.cp.competition_root.package_fingerprint,
-            calendar_projection_fingerprint=spec.fingerprint,
-            source_event=spec.source_event(), draw_input=inputs, draw=draw,
-        ),
+        source=source,
         source_saved_revision_id=runtime.head_id, source_saved_content_hash=runtime.head_root,
         calendar=spec.week.calendar,
     )
-    binding = NativeCanonicalDrawBinding.from_plan(plan, schedule)
+    binding = NativeCanonicalDrawBinding.from_plan(plan, spec.schedule())
     adopted = edition_from_saved_plan(plan, binding, spec.week, spec.announcement_week, command.command_id)
     return adopted, {
         "adopted_source_plan_fingerprint": plan.fingerprint,
         "approved_field": field.model_dump(mode="json"),
-        "draw": draw.model_dump(mode="json"),
+        "draw": source.draw.model_dump(mode="json"),
     }

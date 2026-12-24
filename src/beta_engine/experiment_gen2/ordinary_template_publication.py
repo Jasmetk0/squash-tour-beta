@@ -164,7 +164,7 @@ def _verify_publication(runtime, pilot, spec, binding, timing, publication, open
         archived_main=bool(opening and spec.opening_notice.archived_main),
     )
     inputs = binding.draw_input
-    if (inputs.committed_by_command_id != command
+    if (inputs.committed_by_command_id != portfolio.draw_source_command(spec, command)
             or inputs.tournament_ranking_authority_fingerprint != checked.fingerprint):
         raise ValueError("SAVED_TEMPLATE_RANKING_AUTHORITY_MISMATCH")
     return VerifiedTemplateDraw(publication=checked, draw=draw)

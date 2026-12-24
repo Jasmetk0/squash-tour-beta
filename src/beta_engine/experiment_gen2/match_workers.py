@@ -405,19 +405,20 @@ def _release_all():
 
 @contextmanager
 def active_match_workers(rt):
-    """Use the ready children for the slot that this thread executes."""
+    """Use the children for the slot that this thread executes. Yields whether there are any."""
     from beta_engine.domain.tournaments.calendar_global_slots import slot_match_source
 
     mode, workers = _mode(), _WORKERS
-    if mode is None or rt._replay or workers is None or workers.settings != _settings():
-        yield
+    if (mode is None or rt._replay or workers is None or not workers.children
+            or workers.settings != _settings()):
+        yield False
         return
     fingerprints = {}
     token = slot_match_source.set(lambda slot, items, prepare: workers.play(
         slot, items, prepare, verify=mode == "verify", history=rt._field_sets, fingerprints=fingerprints))
     known = played_fingerprints.set(fingerprints)
     try:
-        yield
+        yield True
     finally:
         played_fingerprints.reset(known)
         slot_match_source.reset(token)

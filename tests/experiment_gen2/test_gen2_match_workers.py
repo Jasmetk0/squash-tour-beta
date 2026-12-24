@@ -216,7 +216,7 @@ def test_a_caller_that_stops_early_leaves_usable_children(workers):
 def test_an_interruption_leaves_no_child_with_an_open_match(workers, monkeypatch):
     _wait(workers)
     processes = [child.process for child in workers.children]
-    monkeypatch.setattr(match_workers.GraphCodec, "decode", _interrupted)
+    monkeypatch.setattr(match_workers.MatchWorkers, "_result", _interrupted)
     with pytest.raises(KeyboardInterrupt):
         workers.results(_tasks(4))
     monkeypatch.undo()
@@ -235,7 +235,7 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
 
     class Workers:
         def __init__(self, count, settings):
-            self.settings, self.closed = settings, False
+            self.settings, self.closed, self.children = settings, False, [None]
             started.append(self)
 
         def close(self):
@@ -260,8 +260,8 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
     assert len(started) == 1
     with match_workers.active_match_workers(replay):
         assert slot_match_source.get() is None
-    with match_workers.active_match_workers(second):
-        assert slot_match_source.get()("slot", "items", None) == ("items", False)
+    with match_workers.active_match_workers(second) as playing:
+        assert playing and slot_match_source.get()("slot", "items", None) == ("items", False)
     assert slot_match_source.get() is None
     match_workers.release(first.store)
     assert not started[0].closed

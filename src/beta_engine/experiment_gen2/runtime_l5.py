@@ -1622,8 +1622,8 @@ class L5Runtime(L2Runtime):
         # A complete direct encoding costs no more than one guard comparison.
         if getattr(self._native_writer, "model", None) is not None:
             reuse = False
-        observer = self._slot_encoding.capture if reuse else None
-        with active_match_workers(self):
+        with active_match_workers(self) as playing:  # their results arrive finished
+            observer = self._slot_encoding.capture if reuse and not playing else None
             return super()._apply_slot(command, preview, slot, observe_match=observer)
 
     def _preview_slot(self, command):

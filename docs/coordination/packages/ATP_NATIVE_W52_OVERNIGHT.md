@@ -1321,3 +1321,6 @@ preseason Entry receipts for the first S2 large event, qualification
 and Main awards per player from played stage outcomes, and the 52-week
 expiry of old S1 contributions. The root Replay is a separate test
 on the same career. No production or general CI limit changes.
+
+
+[The first campaign attempt](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51518907818/job/159217764939) on `c569052b` stopped before opening a Run. Its generated Edition list was in season/display order and failed the existing exact Portfolio ID-order guard. The retry orders the authored fixture by stable ID and uses the frozen Main position to select the two years for evidence checks. The production guard and diagnostic limits stay intact.

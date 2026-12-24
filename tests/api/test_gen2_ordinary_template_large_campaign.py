@@ -50,7 +50,8 @@ def _campaign():
             items.append(_large(season, number, week, shape))
         source = _source(HORIZON, PADDED, event=f"synthetic-padded-{season}", season=season, week=15)
         items.append(_selection(source, PADDED))
-    return _request(*items, clock=HORIZON).model_copy(update={"availability_policy": CONCRETE_AVAILABILITY})
+    ordered = tuple(sorted(items, key=lambda item: item.source.edition_id))
+    return _request(*ordered, clock=HORIZON).model_copy(update={"availability_policy": CONCRETE_AVAILABILITY})
 
 
 def _at(record):
@@ -143,7 +144,9 @@ def _check_publication(career, items, played, matches, position):
 @pytest.fixture(scope="module")
 def played_large_campaign(tmp_path_factory):
     request = _campaign()
-    first, second = request.editions[:5], request.editions[5:]
+    first = tuple(item for item in request.editions if item.source.schedule.main[-1].week.season_index == 0)
+    second = tuple(item for item in request.editions if item.source.schedule.main[-1].week.season_index == 1)
+    assert len(first) == len(second) == 5
     assert first[0].components.format_template == second[0].components.format_template
     assert first[0].binding.schedule.schedule_fingerprint != second[0].binding.schedule.schedule_fingerprint
     career = _create(tmp_path_factory.mktemp("template-large-campaign"), request, players=592)

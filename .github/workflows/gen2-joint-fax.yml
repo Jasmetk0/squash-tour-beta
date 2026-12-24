@@ -1,0 +1,64 @@
+name: Gen II joint engine against 2388, FAX S0 and S1
+# Measurement only. src/ of this branch must equal the published joint tree.
+on:
+  push:
+    branches: ['claude/project-thread-3w3uki-joint-fax']
+    paths: ['.github/workflows/gen2-joint-fax.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    name: FAX 1040 ${{ matrix.legs }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        # A = 2388, B = joint tree without switches, N = joint tree with PROFILE
+        legs: ['A,N,N-2,A-2', 'N,B,A']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          path: candidate
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: f932444adb0aa80e31c272b871f0e6847b1c1861
+          path: baseline
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: The measured engine is the published joint tree
+        working-directory: candidate
+        env:
+          JOINT_SHA: 'a1500668310721e169db5a0612cc9f1a32d93767'
+        run: |
+          git diff --exit-code "$JOINT_SHA" -- src config
+          echo "JOINT $JOINT_SHA src tree $(git rev-parse HEAD:src)"
+          lscpu | grep -E '^(Model name|CPU\(s\))'; free -m | sed -n 2p
+      - name: Same locked wheels, native module of each tree
+        run: |
+          cmp baseline/.github/requirements/fast-ci-linux.lock.txt candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          for tree in baseline candidate; do
+            (cd "$tree" && python -I tools/build_gen2_canonical.py && python -I tools/build_gen2_canonical.py --check)
+          done
+      - name: Measure one leg after another
+        working-directory: candidate
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          unset GITHUB_EVENT_NAME
+          python tools/measure_gen2_integration.py --legs ${{ matrix.legs }} --baseline ../baseline --target 122 --seasons 2 --output "$RUNNER_TEMP/measured"
+      - name: Print the aggregates
+        if: always()
+        run: for file in "$RUNNER_TEMP"/measured/*.json; do echo "AGGREGATE $(basename "$file") $(python -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))' "$file")"; done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: gen2-joint-fax-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/measured/*.json
+          retention-days: 30

@@ -1,5 +1,5 @@
 # Windows-only one-folder build. Non-code resources are staged beside the exe,
-# except the reviewed FAX season that its own module reads.
+# except the two files that Gen II reads beside its own modules.
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_submodules
 
@@ -8,6 +8,9 @@ a = Analysis(
     [str(root / "tools/desktop/launcher.py")],
     pathex=[str(root / "src")],
     datas=[(str(root / "src/beta_engine/experiment_gen2/fax_reference_season_v03.json"),
+            "beta_engine/experiment_gen2"),
+           # Without its record the engine does not load the native module.
+           (str(root / "src/beta_engine/experiment_gen2/_g2_canonical.build.json"),
             "beta_engine/experiment_gen2")],
     hiddenimports=collect_submodules("beta_engine") + [
         "uvicorn.loops.asyncio", "uvicorn.protocols.http.h11_impl", "uvicorn.lifespan.on",

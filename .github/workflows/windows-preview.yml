@@ -21,6 +21,12 @@ on:
       - 'src/beta_engine/infrastructure/atomic_json_file.py'
       - 'Spustit_Squash_Engine.bat'
       - 'src/beta_engine/experiment_gen2/managed_profiles.py'
+      - 'src/beta_engine/experiment_gen2/native_module.py'
+      - 'src/beta_engine/experiment_gen2/native_target.py'
+      - 'src/beta_engine/experiment_gen2/*.cpp'
+      - 'src/beta_engine/experiment_gen2/*.hpp'
+      - 'tools/build_gen2_canonical.py'
+      - 'tests/experiment_gen2/test_native_module.py'
       - 'src/beta_engine/experiment_gen2/native_fax_v03_season.py'
       - 'Zalohovat_Squash_Engine.bat'
       - 'docs/WINDOWS_PREVIEW.md'
@@ -44,6 +50,12 @@ on:
       - 'src/beta_engine/infrastructure/atomic_json_file.py'
       - 'Spustit_Squash_Engine.bat'
       - 'src/beta_engine/experiment_gen2/managed_profiles.py'
+      - 'src/beta_engine/experiment_gen2/native_module.py'
+      - 'src/beta_engine/experiment_gen2/native_target.py'
+      - 'src/beta_engine/experiment_gen2/*.cpp'
+      - 'src/beta_engine/experiment_gen2/*.hpp'
+      - 'tools/build_gen2_canonical.py'
+      - 'tests/experiment_gen2/test_native_module.py'
       - 'src/beta_engine/experiment_gen2/native_fax_v03_season.py'
       - 'Zalohovat_Squash_Engine.bat'
       - 'docs/WINDOWS_PREVIEW.md'
@@ -58,22 +70,26 @@ on:
         type: boolean
         default: false
       gen2_fast_profile:
-        description: Build the native module and play the Gen II career with the proposed fast profile
+        description: Play the Gen II career with the proposed fast profile
         type: boolean
         default: false
+      gen2_compare_native:
+        description: Commands of one career to play with and without the native module, or "all" (empty to skip)
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-preview-${{ github.event.pull_request.number || github.ref }}${{ inputs.gen2_history_on_demand && '-on-demand' || '' }}${{ inputs.gen2_fast_profile && '-fast' || '' }}
+  group: windows-preview-${{ github.event.pull_request.number || github.ref }}${{ inputs.gen2_history_on_demand && '-on-demand' || '' }}${{ inputs.gen2_fast_profile && '-fast' || '' }}${{ inputs.gen2_compare_native && '-pair' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   portable-windows:
     name: Portable Windows build and restart acceptance
     runs-on: windows-latest
-    timeout-minutes: ${{ inputs.gen2_full_season && 350 || 60 }}
+    timeout-minutes: ${{ (inputs.gen2_full_season || inputs.gen2_compare_native) && 350 || 60 }}
     env:
       PYTHONPATH: ${{ github.workspace }}/src
     steps:
@@ -113,9 +129,12 @@ jobs:
         run: |
           npm --prefix web ci --ignore-scripts
           npm --prefix web run build
-      - name: Build the native module for the proposed fast profile
-        if: ${{ inputs.gen2_fast_profile }}
-        run: python -I tools/build_gen2_canonical.py
+      - name: Build the native module and check that Python can replace it
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -I tools/build_gen2_canonical.py
+          python -m pytest -o addopts= -v -rs tests/experiment_gen2/test_native_module.py
       - name: Build portable executable and tracked resources
         run: python -m tools.desktop.build_preview
       - name: Install acceptance browser
@@ -131,6 +150,13 @@ jobs:
           --evidence "${{ runner.temp }}/windows-preview-evidence"
           ${{ inputs.gen2_full_season && '--full-season' || '' }}
           ${{ inputs.gen2_fast_profile && '--fast-profile' || '' }}
+      - name: Play one career with and without the native module
+        if: ${{ inputs.gen2_compare_native }}
+        env:
+          STEPS: ${{ inputs.gen2_compare_native }}
+        run: >-
+          python -m tools.desktop.compare_native_gen2 --package dist/SquashEnginePreview
+          --evidence "${{ runner.temp }}/windows-preview-evidence" --steps "$env:STEPS"
       - name: Publish tested portable folder as one ZIP
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

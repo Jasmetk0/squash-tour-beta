@@ -150,6 +150,12 @@ def peak_memory(process):
     return round(int(answer.stdout) / 2**20)
 
 
+def native_line(data):
+    """What the engine wrote about its native module at its last start."""
+    lines = [line for line in (data / "launcher.log").read_text(encoding="utf-8").splitlines() if "Gen II: " in line]
+    return lines[-1].split("Gen II: ", 1)[1]
+
+
 def confirm_and_save():
     """Stop after the Save that follows the first confirmed result."""
     seen = []
@@ -183,8 +189,6 @@ def main():
     processes, report = [], {"source_commit": metadata["source_commit"], "profile": PROFILE,
                              "fast_profile": args.fast_profile}
     if args.fast_profile:
-        native = [path.name for path in package.rglob("_g2_canonical*.pyd")]
-        assert native, "This package was built without the native module"
         os.environ.update(FAST_PROFILE)
 
     def start(label, **options):
@@ -207,6 +211,8 @@ def main():
                 editions = page.get_by_label("Vybraný turnaj").locator("option")
                 assert editions.count() == EDITIONS, f"The page offers {editions.count()} Editions"
                 assert career.position() == "S1 · W1 · Saved"
+                report["native"] = native_line(data)
+                assert "native module in use" in report["native"], report["native"]
                 report["first_result"] = career.play(confirm_and_save())
                 assert career.position().startswith("S2 · "), report
 

@@ -3,11 +3,9 @@
 from contextlib import contextmanager, nullcontext
 import json
 import os
-import sys
 from threading import get_ident
 
 from beta_engine.domain.canonical_records import internal_step, scoped_writer
-from beta_engine.experiment_gen2.native_target import supported_target
 
 
 class LocalWriter:
@@ -56,19 +54,16 @@ class LocalWriter:
 
 
 def _load():
-    if not supported_target():
-        raise ImportError("Unsupported CPython build or platform")
-    from beta_engine.experiment_gen2 import _g2_canonical
+    from beta_engine.experiment_gen2.native_module import native_module
 
-    if _g2_canonical.WRITER_API != 1 or _g2_canonical.PY_MINOR != sys.version_info.minor:
-        raise ImportError("Incompatible canonical writer")
-    return _g2_canonical.encode
+    return native_module().encode
 
 
 def _load_models():
     """The model encoder of this build, or None for a build that predates it."""
-    from beta_engine.experiment_gen2 import _g2_canonical
+    from beta_engine.experiment_gen2.native_module import native_module
 
+    _g2_canonical = native_module()
     if getattr(_g2_canonical, "MODEL_API", None) != 1:
         return None
     from beta_engine.experiment_gen2.model_encoding import ModelEncoder

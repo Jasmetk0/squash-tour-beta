@@ -157,10 +157,10 @@ def test_copied_context_cannot_borrow_active_writer_across_threads():
 def test_unsupported_abi_and_stale_build_preserve_reference_path(monkeypatch):
     from types import SimpleNamespace
     from beta_engine import experiment_gen2
-    from beta_engine.experiment_gen2 import native_encoding
+    from beta_engine.experiment_gen2 import native_encoding, native_module
 
     for supported, api, minor in ((False, 1, 11), (True, 0, 11), (True, 1, 100)):
-        monkeypatch.setattr(native_encoding, "supported_target", lambda current=supported: current)
+        monkeypatch.setattr(native_module, "supported_target", lambda current=supported: current)
         fake = SimpleNamespace(WRITER_API=api, PY_MINOR=minor, encode=reference)
         monkeypatch.setattr(experiment_gen2, "_g2_canonical", fake, raising=False)
         monkeypatch.setenv("G2_CPP_CANONICAL", "on")

@@ -1,6 +1,6 @@
 # Dva dlouhé testy: 25 a 20 sezón
 
-**Připraveno, nespuštěno.** Radim oba testy schválil 24. prosince a chce je pustit v noci na stabilní verzi #2412.
+**Připraveno a vyzkoušeno, dlouhé testy nespuštěny.** Radim oba testy schválil 24. prosince a chce je pustit v noci na stabilní verzi #2412.
 
 ## Co poběží
 
@@ -18,7 +18,8 @@ Odhady vycházejí z naměřených deseti sezón. Po dvanácti a více sezónác
 
 ## Spuštění
 
-Na větev `claude/project-thread-4d5cx1-long-runs` se pushne soubor `.github/gen2-long-careers.json`:
+Na větev `claude/project-thread-4d5cx1-long-runs` se pushne změněný soubor `.github/gen2-long-careers.json`
+(teď obsahuje krátkou zkoušku):
 
 ```json
 {"sha": "<celé SHA stabilní verze>",
@@ -105,3 +106,21 @@ tedy podle času a databáze na odehraný zápas a na příkaz, ne jen podle cel
   `compare` hlásí každý rozdíl i každou neúplnost. Odmítnutí z jiného důvodu zůstane chybou.
 
 HEAD root z Pythonu 3.12.3 se s během na 3.12.10 porovnat nedá, obsahuje verzi Pythonu.
+
+### Zkouška workflow na GitHubu
+
+Běh [51641352047](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51641352047) na `379301063`, Python 3.12.10,
+A dvě sezóny a B jedna s kontrolou, výsledek **COMPLETE**:
+
+| Běh | Sezóna | Čas s | Špička stromu MiB | Databáze MiB | Zápasy | Hrálo hráčů | Aktivních | HEAD |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| A | 1 | 627 | 3 712 | 812 | 5 258 | 490 | 1 022 | `930f3647` |
+| A | 2 | 651 | 4 375 | 1 562 | 5 258 | 502 | 1 016 | `cc70029f` |
+| B | 1 | 517 | 3 686 | 812 | 5 258 | 490 | 1 022 | `930f3647` |
+
+- Kořeny obou sezón jsou stejné jako v desetisezónním testu na `a15006683`. A a B běžely na různých procesorech,
+  proto se jejich časy liší.
+- Kontrola B: první otevření 39 s, Audit 9 s, Restore 12 s, dohrání po obnově shodné.
+- Průběžná i poslední odeslání jsou na místě. Volné místo na disku bylo 101 GB.
+- Volných losů je v obou sezónách 492 na 6 312 místech, takže patří k velikosti polí. Nedostatek hráčů by ukázal
+  až jejich nárůst.

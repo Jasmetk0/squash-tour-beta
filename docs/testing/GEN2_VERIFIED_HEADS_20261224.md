@@ -91,26 +91,30 @@ Vynechá se jen druhá validace téhož textu. Převzaté události žijí jen p
 
 Přirozená třísezónní FAX kariéra (formát přihlášek v2), konec třetí sezony, Restore na revizi
 o 23 kroků zpět uprostřed rozehraného okna. Jeden stroj se 4 CPU, stejná databáze, kombinace
-přepínačů C z #2399 a `FINALS_DIRECT_EVENTS=1`. Každý sloupec je jeden běh, data v paměti
-systému. Identity HEAD, auditu, obnovené i znovu otevřené revize se ve všech sloupcích shodují.
+přepínačů C z #2399 a `FINALS_DIRECT_EVENTS=1`, data v paměti systému. Dvě kola: první nad #2399
+v pořadí vypnuto, `stored`, druhé na konečném kódu s #2406 v opačném pořadí `stored`,
+`process`, vypnuto a bez souběžné zátěže. Identity HEAD, auditu, obnovené i znovu otevřené
+revize se ve všech bězích shodují.
 
-| | vypnuto | `process` | `stored` |
+| druhé kolo (první kolo) | vypnuto | `process` | `stored` |
 |---|---:|---:|---:|
-| první otevření bez záznamu | 57,6 s | 60,3 s | 75,0 s |
-| audit checkpointu | 36,2 s | 35,0 s | 36,3 s |
-| další otevření | 51,2 s | 2,1 s | 2,9 s |
-| první Restore | 123,2 s | 92,1 s ¹ | 77,3 s |
-| otevření po Restore | 56,7 s | 22,0 s | 24,9 s |
-| špička paměti celého běhu | 2 497 MiB | ¹ | 2 478 MiB |
+| první otevření bez záznamu | 59,3 s (57,6) | 54,3 s | 71,6 s (75,0) |
+| audit checkpointu | 35,4 s (36,2) | 33,0 s | 34,4 s (36,3) |
+| další otevření | 49,7 s (51,2) | 2,3 s | 2,9 s (2,9) |
+| první Restore | 127,1 s (123,2) | 69,0 s | 79,4 s (77,3) |
+| otevření po Restore | 62,0 s (56,7) | 21,8 s | 22,7 s (24,9) |
+| špička paměti celého běhu | 2 503 MiB (2 497) | 2 493 MiB | 2 498 MiB (2 478) |
 
-¹ Sloupec `process` je změřený před úpravou „nerozkládá totéž okno dvakrát“; samotnou úpravu
-ukazuje režim `stored`: 95,6 s před ní, 77,3 s po ní.
+Samotná úprava „nerozkládá totéž okno dvakrát“ zkrátila první Restore ve `stored` z 95,6 na 77,3 s.
+
+Save se záznamem ve `stored` uprostřed třetí sezony: medián 0,03 s z deseti kroků, nejdelší
+0,6 s při přechodu týdne. Bez záznamu změřený není, takže podíl záznamu samotného neuvádím.
 
 Nový proces s uloženým záznamem otevře konec třetí sezony za 3,1 až 3,2 s se špičkou 300 MiB.
-Otevření uprostřed sezony trvá i se záznamem asi 25 až 30 s: tolik stojí rozklad a validace
+Otevření uprostřed sezony trvá i se záznamem asi 22 až 30 s: hlavně to stojí rozklad a validace
 rozehraného okna. To s délkou kariéry neroste.
 
-**Cena:** úplně první otevření v režimu `stored` je o 15 až 25 s delší, protože jednou rozbalí
+**Cena:** úplně první otevření v režimu `stored` je o 12 až 18 s delší, protože jednou rozbalí
 celou uzavřenou historii. Opakuje se po každé změně kódu enginu.
 
 **Růst s délkou kariéry:** další otevření čte zabalené bajty celé historie, na konci třetí
@@ -129,9 +133,16 @@ zůstává, jen s mnohem menší konstantou. Pro 25 sezon změřeno není.
   zkrátily kontrolu; po Save kontrola neobsáhla vše). Kvůli nim je modul přepsaný.
 - Druhé nezávislé review přepsané verze: přijmout poškozenou historii se nepodařilo ani po
   Restore, Forku, odehrání dvou Finals, souběhu dvou procesů a plném disku. Našlo dvě situace,
-  kdy `stored` zastavil čtení, které s vypnutým přepínačem projde: prohlížení starší revize
-  v Adminu a nečitelná stránka databáze v části historie, kterou otevření dnes nečte. Obě jsou
+  kdy `stored` zastavil čtení, které s vypnutým přepínačem projde: čtení ve spravovaném
+  Vieweru a nečitelná stránka databáze v části historie, kterou otevření dnes nečte. Obě jsou
   opravené a mají test. Tyto opravy už další review neměly.
+- Širší regrese: 131 souborů testů Gen II se zapnutým `stored`, 1 181 testů prošlo, 18 přeskočeno
+  (hlavně testy v prohlížeči a jeden jen pro Windows), žádný nezůstal červený. 1 118 z nich běželo
+  na kódu těsně před opravami z druhého review, 63 na opraveném. Jeden test dvou souběžných
+  ručních kariér (`test_gen2_managed_recovery.py`) při plně vytíženém stroji jednou selhal. Deset
+  opakování prošlo, z toho šest souběžně a jedno s vypnutým přepínačem. Test má pevné časové
+  limity 10 až 45 s, takže přetížení je pravděpodobné, výpis selhání ale nemám.
+  Testy v prohlížeči běžely v CI s přepínačem vypnutým.
 
 ## Co zůstává otevřené
 

@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import threading
 
@@ -105,6 +106,17 @@ def invoke(*args):
     return [sys.executable, "-m", __name__, *map(str, args)]
 
 
+def fork(career, *, branch, revision):
+    """NativeCareer.fork, with the same results for every match that it reads again."""
+    done = subprocess.run(
+        [sys.executable, "-m", __name__, "fork", str(career.database), career.run, career.source, branch, revision],
+        check=True, capture_output=True, text=True, timeout=120,
+    )
+    receipt = json.loads(done.stdout)
+    assert (receipt["pointer"], receipt["revision_id"]) == (branch, revision)
+    return receipt
+
+
 @contextlib.contextmanager
 def forced_group_tie(monkeypatch, memory):
     """Every process that the Gen II test support starts plays the tie."""
@@ -119,6 +131,10 @@ def forced_group_tie(monkeypatch, memory):
 
 if __name__ == "__main__":
     install()
+    if sys.argv[1] == "fork":
+        from tests.support.gen2_native import _fork
+
+        sys.exit(_fork(*sys.argv[2:]))
     from beta_engine.experiment_gen2.internal import main
 
     sys.exit(main())

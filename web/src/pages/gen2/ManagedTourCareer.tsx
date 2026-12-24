@@ -23,7 +23,7 @@ import {ManagedPastEntries} from './ManagedPastEntries'
 import {ManagedSavedHistory} from './ManagedSavedHistory'
 import {ManagedClosedSeasons} from './ManagedClosedSeasons'
 import {ManagedEditionDrafts} from './ManagedEditionDrafts'
-import {groupTies, ManagedGroupTie, ManagedGroupTieRecords, ManagedGroupTieReview, type GroupTie} from './ManagedGroupTie'
+import {editionName, GroupTieDecisions, groupTies, ManagedGroupTie, ManagedGroupTieReview, type GroupTie} from './ManagedGroupTie'
 import {ManagedPreDrawWithdrawal, ManagedPreDrawWithdrawalReview} from './ManagedPreDrawWithdrawal'
 
 type ManagedAction = Extract<TourAction, 'transition' | 'season-transition' | 'create-edition' | 'next-slot' | 'confirm-result' | 'resolve-live-entry'>
@@ -107,6 +107,8 @@ function TourInspection({view, profile, finished, cs, names}: {
     {!evidence && readDeferredSeasons(view).some(season => season.editions.some(row => row.edition_id === profile.edition_id))
       && <p role="note">{cs ? 'Vybraný turnaj je dokončený. Jeho zápasy otevřete níže v části Dokončené turnaje.'
         : 'The selected tournament is finished. Open its matches below under Finished tournaments.'}</p>}
+    {evidence && !view.groups?.[profile.edition_id] && <GroupTieDecisions decisions={evidence.group_tie_decisions}
+      edition={profile.label} names={names} cs={cs}/>}
     {evidence?.matches.length > 0 && <SectionCard title={cs ? 'Odehrané zápasy' : 'Played matches'}>
       <p>{cs ? 'Odehrané zápasy' : 'Played matches'}: {evidence.matches.length}</p>
       <table>
@@ -462,7 +464,8 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
           options={withdrawalOptions} names={names} cs={cs} locked={operationLocked} onReview={prepareWithdrawal}/>}
         {groupTies(view).map(item => <ManagedGroupTie key={view.saved_head_revision_id + item.editionId + item.tie.group_index}
           item={item} names={names} cs={cs} locked={operationLocked} saved={view.saved} onReview={prepareGroupTie}/>)}
-        <ManagedGroupTieRecords view={view} names={names} cs={cs}/>
+        {Object.entries(view.groups ?? {}).map(([id, progress]) => <GroupTieDecisions key={id} edition={editionName(view, id)}
+          decisions={progress.standings?.admin_tie_resolutions} names={names} cs={cs}/>)}
         {automaticResult?.outcome === 'insufficient_applications' && <p role="status">{cs
           ? 'Přihlásilo se příliš málo způsobilých hráčů. Los nevznikl; engine žádné přihlášky nedoplnil.'
           : 'Too few eligible players applied. No draw was made and the engine did not add applicants.'}</p>}

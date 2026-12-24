@@ -240,8 +240,8 @@ describe('managed synthetic tournament UI', () => {
     await user.click(submit)
     expect((await screen.findByRole('list',{name:'Decided order'})).textContent).toBe('BoRetiredAlex')
     await user.click(screen.getByRole('button',{name:'Execute tournament command'}))
-    expect(await screen.findByRole('list',{name:'Decided group ties'}))
-      .toHaveTextContent(`World Tour Finals, group 2: Bo, Retired, Alex. Reason: ${reason}`)
+    expect(await screen.findByRole('list',{name:'Decided group ties: World Tour Finals'}))
+      .toHaveTextContent(`Group 2: Bo, Retired, Alex. Reason: ${reason}`)
     expect(screen.queryByRole('button',{name:'Review the tie decision'})).not.toBeInTheDocument()
   })
 

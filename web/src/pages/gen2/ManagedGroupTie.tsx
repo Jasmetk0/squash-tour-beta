@@ -1,15 +1,19 @@
 import {useState} from 'react'
 
-import type {GroupProgress, TourPreview, TourView} from '../../api/calendarTour'
+import type {GroupProgress, GroupTieDecision, TourPreview, TourView} from '../../api/calendarTour'
 
 export type GroupTieCase = NonNullable<GroupProgress['tie_case']>
 export type GroupTie = {editionId:string; name:string; tie:GroupTieCase}
+
+export function editionName(view: TourView | undefined, editionId: string): string {
+  return view?.state?.editions.find(item => item.edition.edition_id === editionId)?.edition.name ?? editionId
+}
 
 /** Every group that waits for the explicit order of its tied players (Master 15.14). */
 export function groupTies(view: TourView | undefined): GroupTie[] {
   return Object.entries(view?.groups ?? {}).flatMap(([editionId, progress]) => progress.tie_case ? [{
     editionId, tie:progress.tie_case,
-    name:view?.state?.editions.find(item => item.edition.edition_id === editionId)?.edition.name ?? editionId,
+    name:editionName(view, editionId),
   }] : [])
 }
 
@@ -70,19 +74,15 @@ export function ManagedGroupTieReview({review, names, cs}: {
   </>
 }
 
-/** The recorded decisions of the Editions that are still shown in the overview. */
-export function ManagedGroupTieRecords({view, names, cs}: {
-  view:TourView; names:Map<string,string>; cs:boolean
+/** The recorded decisions of one Edition. The evidence of a finished one keeps them. */
+export function GroupTieDecisions({decisions, edition, names, cs}: {
+  decisions:GroupTieDecision[] | undefined; edition:string; names:Map<string,string>; cs:boolean
 }): JSX.Element | null {
-  const rows = Object.entries(view.groups ?? {}).flatMap(([editionId, progress]) =>
-    (progress.standings?.admin_tie_resolutions ?? []).map(decision => ({editionId, decision})))
-  if (!rows.length) return null
-  return <ul aria-label={cs ? 'Rozhodnuté shody ve skupinách' : 'Decided group ties'}>
-    {rows.map(({editionId, decision}) => <li key={editionId + decision.case.group_index + decision.case.player_ids.join()}>
-      {view.state?.editions.find(item => item.edition.edition_id === editionId)?.edition.name ?? editionId}
-      {', '}{cs ? 'skupina' : 'group'} {decision.case.group_index}{': '}
-      {decision.ordered_player_ids.map(id => names.get(id) ?? id).join(', ')}.
-      {' '}{cs ? 'Důvod' : 'Reason'}: {decision.admin_reason}
+  if (!decisions?.length) return null
+  return <ul aria-label={(cs ? 'Rozhodnuté shody ve skupinách' : 'Decided group ties') + ': ' + edition}>
+    {decisions.map(({case:tie, ordered_player_ids:order, admin_reason:reason}) => <li key={tie.group_index + order.join()}>
+      {cs ? 'Skupina' : 'Group'} {tie.group_index}{': '}{order.map(id => names.get(id) ?? id).join(', ')}.
+      {' '}{cs ? 'Důvod' : 'Reason'}: {reason}
     </li>)}
   </ul>
 }

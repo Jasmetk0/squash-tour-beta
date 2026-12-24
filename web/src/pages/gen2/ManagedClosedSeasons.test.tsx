@@ -27,7 +27,8 @@ const view = {...owner, schema_version:'calendar_tour_inspection.v1', saved:true
       {rank:1,player_id:'alex',points:2,counted_results:[]},{rank:2,player_id:'bo',points:1,counted_results:[]}]}]}}
 const detail = {...owner, schema_version:'gen2_closed_history.v1', editions:deferred.seasons[0].editions, contributions:{},
   edition_evidence:{'old-cup':{matches:[{match_id:'old-cup:R1', slot:3, player_a_id:'alex', player_b_id:'gone',
-    winner_player_id:'gone', rally_count:77}], results:[{player_id:'gone', main_points:10, qualification_points:2}]}}}
+    winner_player_id:'gone', rally_count:77}], results:[{player_id:'gone', main_points:10, qualification_points:2}],
+    group_tie_decisions:[{case:{group_index:2, player_ids:['alex','gone']}, ordered_player_ids:['gone','alex'], admin_reason:'Checked'}]}}}
 const json = (value:unknown, snapshot = position, status = 200) => new Response(JSON.stringify(value), {status,
   headers:{'Content-Type':'application/json','X-Gen2-Managed-Snapshot':snapshot}})
 
@@ -51,6 +52,7 @@ describe('finished tournaments on demand', () => {
     const network = await openSeason(() => json(detail))
     expect(await screen.findByText('Alex : gone')).toBeInTheDocument()
     expect(screen.getByText('gone: 12')).toBeInTheDocument()
+    expect(screen.getByRole('list', {name:'Decided group ties: Old Cup'})).toHaveTextContent('Group 2: gone, Alex. Reason: Checked')
     expect(screen.getByText(/selected tournament is finished/)).toBeInTheDocument()
     expect(network.mock.calls.map(call => call[0])).toEqual([root, root + '/closed-history?edition_id=old-cup'])
     expect(screen.getByRole('button', {name:/Adopt ranked field/})).toBeDisabled()

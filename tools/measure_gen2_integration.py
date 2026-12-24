@@ -71,12 +71,13 @@ LEGS = {
     "L2": ("candidate", COMBINATION, "v2", V2, False),
     "L3": ("candidate", (*COMBINATION, "SQUASH_GEN2_FINALS_AHEAD"), "v2", V2, False),
     # A dictionary is the complete environment, as an operator would start the
-    # application: U without any setting, P with the profile, W with the profile
-    # but without the compiled writer. The writer is named because the benchmark
+    # application: U without any setting, P with the profile, V with the same
+    # profile verified, W with the profile but without the compiled writer. The writer is named because the benchmark
     # would otherwise turn it on.
     "U": ("candidate", {"SQUASH_GEN2_CPP_CANONICAL": "off"}, "v1", None, False),
     "P": ("candidate", {"SQUASH_GEN2_PROFILE": "fast"}, "v1", None, False),
     "W": ("candidate", {"SQUASH_GEN2_PROFILE": "fast", "SQUASH_GEN2_CPP_CANONICAL": "off"}, "v1", None, False),
+    "V": ("candidate", {"SQUASH_GEN2_PROFILE": "fast-verify"}, "v1", None, False),
 }
 
 

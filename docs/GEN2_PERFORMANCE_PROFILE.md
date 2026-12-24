@@ -52,6 +52,31 @@ Mimo profil podle rozhodnutí Radima: `VERIFIED_HEADS=stored`, `SEALED_MATCHES`,
 a `DENSE_ARCHIVE`. Dále `ARCHIVE_READERS`, `INSPECTION_FINE_PARTS` a `REPLAY_READ_REUSE`, bez doloženého přínosu
 v tomto složení.
 
+## Měření 24. 12. 2026
+
+FAX, 1 040 hráčů, seed 2030001, celá S0 a S1 W1 až W12: 196 příkazů, 22 rozlosovaných turnajů, 1 314 zápasů.
+Kód `213c31b5` (větev `V` a její `P` `9df14e1e`), CPython 3.12.3, jeden čtyřjádrový stroj, větve po sobě v pořadí
+U, P, W, N, P, U. Nástroj `tools/measure_gen2_integration.py --legs U,P,W,N,P-2,U-2 --target 73`.
+Všech šest běhů má stejnou identitu kariéry i stejný kořen po Restore.
+
+| Větev | Hraní | CPU všech procesů | Špička stromu při hraní | Cold Reopen | Špička při otevření |
+|---|---:|---:|---:|---:|---:|
+| U: bez nastavení, jako dnes Admin | 732 a 784 s | 730 a 782 s | 3 163 MiB | 63 a 55 s | 4 322 MiB |
+| P: `SQUASH_GEN2_PROFILE=fast` | 201 a 218 s | 319 a 344 s | 1 832 MiB | 43 a 40 s | 1 633 MiB |
+| W: `fast` bez `CPP_CANONICAL` | 526 s | 699 s | 1 822 MiB | 74 s | 1 680 MiB |
+| N: jednotlivé přepínače jako v #2412 | 220 s | 347 s | 1 825 MiB | 47 s | 1 586 MiB |
+
+- P a N jsou stejné nastavení. Rozdíl mezi nimi a mezi opakováními, do 10 %, je šum stroje. Krátká kalibrace
+  před a po každé větvi kolísala až dvojnásobně, proto z tabulky plyne řád, ne přesné procento.
+- Dřívější párová čísla z #2412 (1 157 na 536 s za celou S1) měla kompilovaný zápis zapnutý i ve větvi
+  „vypnuto“. Skutečné výchozí nastavení Adminu je pomalejší.
+- Bez kompilovaného zápisu zůstane z přínosu profilu jen malá část. Aplikace pro Windows ho proto potřebuje v balíku.
+
+`fast-verify` na téže kariéře do S1 W3: 278 s proti 83 s s `fast`, stejná identita, žádný rozdíl. Otevření
+57 proti 9 s.
+
+Neměřeno: celá sezona s tímto PR, aplikace pro Windows. Přepínače samy se proti #2412 nezměnily.
+
 ## Nová optimalizace
 
 1. Přepínač se v modulu čte jako dosud, `os.environ.get(FLAG)`.

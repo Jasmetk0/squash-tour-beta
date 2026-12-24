@@ -132,7 +132,8 @@ s profilem si ho sestaví jen pro sebe, běžný balík se nemění.
    z části 2) v S2 W40 trvala první stránka po restartu 535 s se špičkou 8 339 MiB,
    při dalším hraní 9 292 MiB. Celá
    sezona proklikaná ve webu s navrženým profilem (strom `602023856`) měla špičku
-   3 659 MiB. Čas i paměť jdou na čtení celé historie pro první pohled, které `HISTORY_ON_DEMAND` odkládá. Hrát
+   3 659 MiB. Čas i paměť jdou na čtení celé historie pro první pohled, které `HISTORY_ON_DEMAND` odkládá. V aplikaci
+   pro Windows prošla celá sezona i bez přepínačů, se špičkou hlavního procesu 7 160 MiB. Hrát
    76 turnajů v Adminu proto doporučuji jen s profilem. To je hlavní důvod rozhodnout
    o něm brzy.
 2. **Náhoda nové kariéry závisí na technických údajích.** Ve výchozím režimu změní sport

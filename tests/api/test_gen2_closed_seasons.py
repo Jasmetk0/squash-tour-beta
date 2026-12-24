@@ -300,18 +300,21 @@ def _runtime(segments, texts):
 @pytest.mark.pr_critical
 def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
     week, slot = '{"week":1}', '{"accepted":[],"scheduled":["%s"]}'
-    texts = {"w1": week, "a": slot % "cup", "b": slot % "cup-b", "w2": week, "c": slot % "other"}
+    texts = {"w1": week, "a": slot % "cup", "b": slot % "cup-b", "w2": '{"week":2}', "c": slot % "other"}
     segments = [(("w1", "a", "b"), ("cmd:1", "match:cup:main:R1-N1", "match:cup-b:R1-N1")),
                 (("w2", "c"), ("match:other:R1-N1",))]
     runtime, events = _runtime(segments, texts)
     scanned = []
 
-    def scan(projection, digests):
-        scanned.append(tuple(digests))
+    names = {text: name for name, text in texts.items()}
+
+    def scan(projection, items, *, read):
+        scanned.append(tuple(names[read(runtime, text)] for text in items))
         projection.rows = {eid: (eid, ()) for eid in projection.ids if eid != "lost"}
 
     monkeypatch.setattr(closed_seasons, "_event", lambda _, digest: None)
     monkeypatch.setattr(closed_seasons, "_scan", scan)
+    monkeypatch.setattr(closed_seasons, "read_all", lambda sink, digests: (sink.get_blob(d) for d in digests))
     monkeypatch.setattr(inspection_workers, "segment_rows", lambda *_: None)
     full = []
 

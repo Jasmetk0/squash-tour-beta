@@ -393,7 +393,8 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None, named_only=
     """Strict ordered batch for a single Saved position, not a persistent cache.
 
     ``named_only`` is for a page that only shows the matches (saved_reader.py):
-    the other events of their segment are authenticated, but not decoded.
+    the events before them in their segment are authenticated, but not decoded.
+    A match that no text names is looked up by the complete decoding.
 
     Directory membership, event bytes/digests and the selected match owner
     are still authenticated per lookup. Only strict decoding of identical
@@ -448,8 +449,7 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None, named_only=
         if digest not in memo:
             # Preserve the old bounded decoded cache after full inflation and
             # digest verification, including when packed budget is exhausted.
-            matches = () if named_only and not _names(text, requested) else tuple(
-                m for m in _accepted(rt, text, select_model) if m.match_id in requested)
+            matches = tuple(m for m in _accepted(rt, text, select_model) if m.match_id in requested)
             if len(memo) >= 256:
                 drop = next(iter(memo))
                 memo.pop(drop)
@@ -463,23 +463,37 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None, named_only=
             packed_bytes += len(body)
         return memo[digest]
 
+    named = _named_matches(rt, ids, select_model) if named_only else {}
+
     def one(mid):
-        match = window_match(rt, mid)
-        if match is not None:
-            return match
-        try:
-            return _events(rt, mid, select_model, (), accepted=accepted)[0]
-        except KeyError:
-            if not named_only:
-                raise
-        # The directory lists this match but no text names it: the complete decoding decides.
-        return _events(rt, mid, select_model, ())[0]
+        match = window_match(rt, mid) or named.get(mid)
+        return match if match is not None else _events(rt, mid, select_model, (), accepted=accepted)[0]
 
     result = tuple(one(mid) for mid in ids)
     check_position()
     if before != _position(rt):
         raise G2ConflictError("Saved history changed during match batch lookup")
     return result
+
+
+def _named_matches(rt, ids, select_model):
+    """Closed matches found in one pass per segment, decoding only the events that name them."""
+    groups, found = {}, {}
+    for mid in ids:
+        segment = rt._segment_element("cp.events", "match:" + mid) if window_match(rt, mid) is None else None
+        if segment is not None:
+            groups.setdefault((segment["start"], tuple(segment["elements"])), set()).add(mid)
+    with contextlib.closing(_named_texts(rt, groups)) as readings:
+        for remaining, texts in readings:
+            for _, text in texts:
+                with paused_cyclic_gc():
+                    for record in _accepted(rt, text, select_model):
+                        if record.match_id in remaining:
+                            found[record.match_id] = owned(rt, record)
+                            remaining.remove(record.match_id)
+                if not remaining:
+                    break
+    return found
 
 
 def _names(text, match_ids):

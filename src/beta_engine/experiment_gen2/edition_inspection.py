@@ -136,8 +136,8 @@ def _decode_event(text, roster=None):
     return model.model_validate_json(text)
 
 
-def _event(runtime, digest, roster=None):
-    event = _decode_event(_read(runtime, digest), roster)
+def _event(runtime, digest, roster=None, *, read=_read):
+    event = _decode_event(read(runtime, digest), roster)
     if event is None:
         return None
     if (event.run_id, event.branch_id) != (runtime.run_id, runtime.branch_id):
@@ -145,11 +145,11 @@ def _event(runtime, digest, roster=None):
     return event
 
 
-def _week(runtime, digests):
+def _week(runtime, digests, *, read=_read):
     events = []
     roster = ClosedSlotRoster()
     for digest in digests:
-        event = _event(runtime, digest, roster)
+        event = _event(runtime, digest, roster, read=read)
         if event is None and events:
             break
         if event is not None:
@@ -200,19 +200,20 @@ class _Projection:
         return {eid: self.rows[eid] for eid in self.ids}
 
 
-def _scan(projection, events, *, require_boundary=False, private_process=False):
+def _scan(projection, events, *, require_boundary=False, private_process=False, read=_read):
+    """Project every week of ``events``: digests, or whatever ``read`` turns into an authenticated text."""
     runtime = projection.runtime
     pending = iter(events)
-    if require_boundary and _event(runtime, next(pending)) is not None:
+    if require_boundary and _event(runtime, next(pending), read=read) is not None:
         return False
     # Spawned readers have their own store. Keep the optional writer local
     # to this scan, including the same strict verification and Python fallback.
     writer = configured_writer(runtime.sink.store)
     if getattr(getattr(runtime, "native_qmain", None), "cross_week", False):
-        return _scan_cross_week(projection, pending, writer, private_process=private_process)
+        return _scan_cross_week(projection, pending, writer, private_process=private_process, read=read)
     while True:
         with _closed_week(private_process=private_process), active_writer(writer):
-            week = _week(runtime, pending)
+            week = _week(runtime, pending, read=read)
             if not week:
                 return True
             direct = [e for e in week if not isinstance(e, GlobalSlot)]
@@ -220,7 +221,7 @@ def _scan(projection, events, *, require_boundary=False, private_process=False):
             del week, direct
 
 
-def _scan_cross_week(projection, pending, writer, *, private_process):
+def _scan_cross_week(projection, pending, writer, *, private_process, read=_read):
     """Retain only owner-bound cross-week chains; never split a frozen slot."""
     from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
     from beta_engine.experiment_gen2.native_qmain import QMAIN_MIXED_COMPOSITIONS
@@ -269,7 +270,7 @@ def _scan_cross_week(projection, pending, writer, *, private_process):
 
     while True:
         with _closed_week(private_process=private_process), active_writer(writer):
-            week = _week(runtime, pending)
+            week = _week(runtime, pending, read=read)
             if not week:
                 if cross_slots:
                     if private_process:

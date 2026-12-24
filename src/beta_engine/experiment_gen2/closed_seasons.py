@@ -10,7 +10,7 @@ of it, and nothing here is persisted.
 
 import json
 import os
-from contextlib import contextmanager
+from contextlib import closing, contextmanager, nullcontext
 
 from beta_engine.application.calendar_tour_evidence import (
     append_contributions,
@@ -29,8 +29,10 @@ from beta_engine.experiment_gen2.edition_inspection import (
     _read,
     _scan,
 )
+from beta_engine.experiment_gen2.history_lookup import read_all
 from beta_engine.experiment_gen2.l5store import u_text
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
 FLAG = "SQUASH_GEN2_HISTORY_ON_DEMAND"
 _MATCH = "match:"
@@ -59,17 +61,16 @@ def _editions(keys):
     return {key[len(_MATCH):].partition(":")[0] for key in keys if key.startswith(_MATCH)}
 
 
-def _mentioning(runtime, digests, ids):
+def _mentioning(texts, ids):
     """Leave out played slots that never name a requested Edition.
 
     Every byte is still read against its digest. Week boundaries and all
     other event shapes stay, and so does each slot that names an Edition.
     """
     names = tuple(u_text(eid) for eid in ids)
-    for digest in digests:
-        text = _read(runtime, digest)
+    for text in texts:
         if not text.startswith('{"accepted":') or any(name in text for name in names):
-            yield digest
+            yield text
 
 
 def _selected_rows(runtime, ids, events):
@@ -89,8 +90,10 @@ def _selected_rows(runtime, ids, events):
     if rows is not None:
         return rows
     projection = _Projection(runtime, ids)
-    digests = (digest for _, values in parts for digest in values)
-    _scan(projection, digests if whole else _mentioning(runtime, digests, ids))
+    # The decoded slots are acyclic, and one Edition has only a few of them: do not trace them again and again.
+    pause = paused_cyclic_gc() if len(ids) == 1 else nullcontext()
+    with pause, closing(read_all(runtime.sink, [digest for _, values in parts for digest in values])) as texts:
+        _scan(projection, texts if whole else _mentioning(texts, ids), read=lambda _, text: text)
     return projection.rows
 
 

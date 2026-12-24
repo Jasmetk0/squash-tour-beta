@@ -17,7 +17,7 @@ from beta_engine.experiment_gen2.ordinary_template_package import (
     NativeNominationReview, compile_native_template_package, verify_native_template_package,
 )
 from tests.api.test_gen2_ordinary_template_package import (
-    CLOCK, EVENT, PADDED, SHAPES, SMALL, _create, _entry, _inspect, _play, _request, _selection,
+    CLOCK, EVENT, PADDED, SHAPES, SMALL, _audit_saved_evidence, _create, _entry, _inspect, _play, _request, _selection,
     _source, format_template,
 )
 
@@ -120,7 +120,7 @@ def _draw_with_reserves(tour, shape):
     assert frozen["schema_version"] == "tournament_draw_input_authority.v13"
     assert frozen["qualification_seed_count"] == 4
     assert set(frozen["qualification_wild_card_player_ids"]) == actual_q
-    return actual_main, actual_q, row["canonical_binding"], draw
+    return actual_main, actual_q, row["canonical_binding"], draw, saved["saved_head_revision_id"]
 
 
 def _slots(plan):
@@ -172,6 +172,11 @@ def _verify_candidate_witness(control, candidate, binding, draw):
             draw_input=changed, command_id=frozen.committed_by_command_id, algorithm_version=draw["algorithm_version"],
         )
     assert frozen.fingerprint == checksum and frozen.qualification_seed_count == 4
+    return {
+        "proposed": candidate.editions[0].components.format_template.model_dump_json(),
+        "baseline_fingerprint": classic.fingerprint,
+        "proposed_fingerprint": proposed.fingerprint,
+    }
 
 
 @pytest.mark.parametrize("shape", [OPEN28, OPEN32], ids=("M28-Q16", "M32-Q16"))
@@ -191,8 +196,8 @@ def test_native_w52_qualification_seed_candidate_with_reviewed_wild_cards(tmp_pa
     career = _create(tmp_path, request, players=96)
     with career.serve() as tour:
         _entry(tour)
-        main, qualification, binding, draw = _draw_with_reserves(tour, shape)
-        _verify_candidate_witness(request, candidate, binding, draw)
+        main, qualification, binding, draw, drawn_head = _draw_with_reserves(tour, shape)
+        seed_review = _verify_candidate_witness(request, candidate, binding, draw)
         tour.step("transition", "open-q")
         tour.save()
         _play(tour, schedule.qualification)
@@ -214,6 +219,41 @@ def test_native_w52_qualification_seed_candidate_with_reviewed_wild_cards(tmp_pa
     assert all(results[pid]["qualification_points"] > 0 for pid in qualification)
     assert all(results[pid]["main_points"] > 0 and not results[pid]["qualification_points"] for pid in main)
     assert career.audit()["head"] == published["saved_head_revision_id"]
-    _inspect(career, career.source, request, published, binding)
+    _inspect(career, career.source, request, published, binding, seed_review=seed_review)
+    if shape == OPEN28:
+        branch = "q-seed-review-fork"
+        career.fork(branch=branch, revision="q-seed-review-fork-root")
+        with career.serve(branch=branch) as tour:
+            tour.restore(drawn_head)
+        with career.serve(branch=branch) as tour:
+            restored = tour.view()
+            row, = restored["state"]["editions"]
+            assert row["canonical_binding"] == binding
+        _audit_saved_evidence(career, branch, {
+            "selection": request.model_dump_json(),
+            "revision": restored["saved_head_revision_id"],
+            "bindings": [binding],
+            "matches": {},
+            "seed_review": seed_review,
+        })
+        assert career.audit(branch=branch)["head"] == restored["saved_head_revision_id"]
+        print("W52 M28 Q16 seed proposal stable on cold restored fork replay=1")
     print(f"W52 M{shape[0]} Q16 matches={expected_matches} MainWC=3 QWC=2 "
           f"classic_Qseeds=4 proposed_Qseeds=8 v13_refusals=2 replay=1")
+
+
+@pytest.mark.parametrize(("changes", "error"), [
+    ({"revision": 1}, "SAVED_Q_SEED_NEW_REVISION_REQUIRED"),
+    ({"main_seeds": 4}, "SAVED_Q_SEED_OTHER_FORMAT_CHANGE"),
+    ({"qualification_seeds": 4}, "SAVED_Q_SEED_REQUIRES_DIFFERENT_AUTHORED_COUNT"),
+])
+def test_seed_comparison_rejects_relabelled_or_broader_template_changes(changes, error):
+    from beta_engine.experiment_gen2.ordinary_template_seed_review import _check_seed_revision
+
+    original = format_template(OPEN28, qualification_wild_cards=2)
+    proposed = format_template(OPEN28, **{
+        "qualification_wild_cards": 2, "revision": 2,
+        "qualification_seed_policy": "template-count.v1", "qualification_seeds": 8, **changes,
+    })
+    with pytest.raises(ValueError, match=error):
+        _check_seed_revision(original, proposed)

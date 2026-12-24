@@ -46,6 +46,30 @@ def _publication(runtime, selection, raw):
     print(f"Saved ranking ordinal={result.ranking_week.ordinal} Entry + Draw Best15 verified, Best14 and later rejected")
 
 
+def _qualification_seed_review(runtime, selection, raw, expected):
+    from beta_engine.domain.rankings.official import OfficialRankingPolicy
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
+    from beta_engine.domain.tournaments.ordinary_knockout_template import OrdinaryKnockoutTemplate
+    from beta_engine.experiment_gen2.ordinary_template_seed_review import compare_saved_qualification_seed_revision
+
+    binding = NativeCanonicalDrawBinding.model_validate_json(json.dumps(raw))
+    prospective = OrdinaryKnockoutTemplate.model_validate_json(expected["proposed"])
+    ranking = OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
+    proof = compare_saved_qualification_seed_revision(
+        runtime, selection, binding, proposed=prospective,
+        ranking_policy_sha256=canonical_hash(ranking.model_dump(mode="json")),
+    )
+    assert proof.source_plan_fingerprint == binding.source_plan_fingerprint
+    assert proof.ranking_snapshot_fingerprint == binding.draw_input.ranking_snapshot_fingerprint
+    assert proof.qualification_wc_authority_fingerprint == binding.draw_input.qualification_wild_card_authority_fingerprint
+    assert proof.baseline.fingerprint == expected["baseline_fingerprint"]
+    assert proof.proposed.fingerprint == expected["proposed_fingerprint"]
+    assert not proof.proposed.sporting_execution_ready
+    print(f"W52 saved Q proposal native_seeds={proof.baseline.seed_count} "
+          f"proposed_seeds={proof.proposed.seed_count} pointer={runtime.pointer_id}", flush=True)
+
+
 def _match_details(runtime, matches):
     ids = tuple(matches)
     for start in range(0, len(ids), 64):
@@ -86,6 +110,9 @@ def inspect(path, run, owner, pointer, request):
         verify_saved_template_selection(selection, packages)
         for recorded in request["bindings"]:
             _publication(runtime, selection, recorded)
+        if "seed_review" in request:
+            recorded, = request["bindings"]
+            _qualification_seed_review(runtime, selection, recorded, request["seed_review"])
         print(f"W52 cold package and rankings elapsed={perf_counter()-started:.3f}s", flush=True)
         for match, (count, winner, best_of) in _match_details(runtime, request["matches"]):
             context = match.input_context

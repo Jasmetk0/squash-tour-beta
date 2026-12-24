@@ -4,6 +4,8 @@ Read-only. L5 authenticates the loaded Run and receipt history. The caller
 supplies the independent selection and the observed Saved Draw binding.
 No new ranking, Entry decision, Draw or command is produced.
 """
+from dataclasses import dataclass
+
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 from beta_engine.domain.tournaments.calendar_tour import effective_policy
@@ -32,11 +34,27 @@ def _require_entry_publication(runtime, pilot, spec, fingerprint):
                 raise ValueError("SAVED_TEMPLATE_ENTRY_PUBLICATION_MISMATCH")
 
 
+@dataclass(frozen=True, slots=True)
+class VerifiedTemplateDraw:
+    publication: TournamentRankingSnapshotAuthority
+    draw: TournamentDrawAuthority
+
+
 def verify_saved_template_publication(
     runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,
     ranking_policy_sha256: str,
 ) -> TournamentRankingSnapshotAuthority:
-    """Verify the publication and the independently supplied ranking component.
+    """Verify the independently supplied ranking policy at the Entry publication."""
+    return verify_saved_template_draw(
+        runtime, request, observed, ranking_policy_sha256=ranking_policy_sha256,
+    ).publication
+
+
+def verify_saved_template_draw(
+    runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,
+    ranking_policy_sha256: str,
+) -> VerifiedTemplateDraw:
+    """Read the exact signed Draw and its independently supplied ranking component.
 
     Use the review template's components.ranking for the policy at the
     referenced Entry publication, which may precede the season of play.
@@ -59,12 +77,13 @@ def verify_saved_template_publication(
         binding=item.binding, components=item.components, source=item.source,
         runtime_calendar=runtime.clock,
     )
-    authority = _verify_publication(runtime, pilot, spec, binding, candidate.timing_projection)
-    policy = authority.ranking_snapshot.policy
-    if (policy != effective_policy(runtime.state, authority.ranking_week).ranking
+    evidence = _verify_publication(runtime, pilot, spec, binding, candidate.timing_projection)
+    publication = evidence.publication
+    policy = publication.ranking_snapshot.policy
+    if (policy != effective_policy(runtime.state, publication.ranking_week).ranking
             or canonical_hash(policy.model_dump(mode="json")) != ranking_policy_sha256):
         raise ValueError("SAVED_TEMPLATE_RANKING_POLICY_MISMATCH")
-    return authority
+    return evidence
 
 
 def _verify_publication(runtime, pilot, spec, binding, timing):
@@ -78,7 +97,8 @@ def _verify_publication(runtime, pilot, spec, binding, timing):
         raise ValueError("SAVED_TEMPLATE_DRAW_RECEIPT_MISSING")
     portfolio.verify_draw(runtime, pilot, spec, binding, row, verified_rankings=rankings)
     # Rebuild the signed feeder plan from the real Draw, including nested inputs.
-    binding.plan(TournamentDrawAuthority.model_validate_json(u_text(row.result["draw"])))
+    draw = TournamentDrawAuthority.model_validate_json(u_text(row.result["draw"]))
+    binding.plan(draw)
     snapshot = rankings[publication.ordinal]
     _require_entry_publication(runtime, pilot, spec, snapshot.fingerprint)
     authority = portfolio._ranking_authority(spec, runtime.state, snapshot, command)
@@ -89,4 +109,4 @@ def _verify_publication(runtime, pilot, spec, binding, timing):
     if (inputs.committed_by_command_id != command
             or inputs.tournament_ranking_authority_fingerprint != checked.fingerprint):
         raise ValueError("SAVED_TEMPLATE_RANKING_AUTHORITY_MISMATCH")
-    return checked
+    return VerifiedTemplateDraw(publication=checked, draw=draw)

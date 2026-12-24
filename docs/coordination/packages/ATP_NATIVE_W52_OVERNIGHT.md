@@ -769,3 +769,22 @@ selections before and after a cold W9 reopen, plays 22 matches if
 both fields fill, and verifies the published W10 ranking and exact
 Saved Replay. The first pair is an authored synthetic test. It
 does not run 1,620 editions or adopt a historical ATP package.
+
+The [first full-volume attempt](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51492600462/job/159131822242)
+opened the genuine parentless Run with 1,620 edition entities. The
+test driver then looked for scheduled_edition_ids on the ordinary
+schedule receipt. That optional list exists only in the opt-in
+chronological Finals path. The correction reads the exact Saved
+native Edition roster immediately after the schedule command and
+still checks the list on the path that emits it. No sporting gate
+is bypassed. The first attempt did not reach Entry or play.
+
+In parallel, the Q16 acceptance now exercises a read-only comparison
+over the authenticated Saved Draw. It uses the same publication
+checker, active Q Wild Cards, native ranked Q field and existing
+layered placement helper. It compares a later seed-only revision
+with the actual baseline positions and rejects geometry or other
+policy changes disguised as a seeding revision. The check is
+repeated on a cold fork restored to the original Draw. The
+alternative produces a report only. The native v13 authority,
+its legacy count, and all actual matches stay unchanged.

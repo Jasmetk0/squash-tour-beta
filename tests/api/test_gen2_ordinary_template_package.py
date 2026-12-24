@@ -208,7 +208,7 @@ def test_saved_package_is_checked_against_an_independent_selection(tamper):
         verify_saved_template_selection(request, saved)
 
 
-def _inspect(career, pointer, request, view, *bindings, group_formats=(), edition_ids=None):
+def _inspect(career, pointer, request, view, *bindings, group_formats=(), edition_ids=None, seed_review=None):
     if edition_ids is None:
         edition_ids = tuple(item.source.edition_id for item in request.editions)
     assert set(edition_ids) <= {item.source.edition_id for item in request.editions}
@@ -226,6 +226,12 @@ def _inspect(career, pointer, request, view, *bindings, group_formats=(), editio
         "revision": view["saved_head_revision_id"],
         "matches": expected,
     }
+    if seed_review is not None:
+        data["seed_review"] = seed_review
+    _audit_saved_evidence(career, pointer, data)
+
+
+def _audit_saved_evidence(career, pointer, data):
     subprocess.run(
         [sys.executable, "-m", "tests.support.ordinary_template_audit",
          str(career.database), career.run, career.source, pointer],

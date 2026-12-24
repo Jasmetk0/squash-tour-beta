@@ -80,7 +80,10 @@ def _advance(runtime, start, end):
                     recorded = prior_season_refs.setdefault(eid, {})
                     assert recorded.setdefault(week, fingerprint) == fingerprint
             if due["stage"] == "schedule":
-                assert set(result["entry"]["scheduled_edition_ids"]) == set(play_seasons) | finals_ids
+                scheduled = {row.edition.edition_id for row in runtime.state.editions}
+                assert scheduled == set(play_seasons) | finals_ids
+                if runtime.native_qmain.chronological_closure:
+                    assert set(result["entry"]["scheduled_edition_ids"]) == scheduled
                 print(f"W52 native schedule committed {len(specs)+len(finals)} editions "
                       f"elapsed={perf_counter()-started:.3f}s", file=sys.stderr, flush=True)
             elif due["stage"] == "draw":

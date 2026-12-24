@@ -19,17 +19,21 @@ pytestmark = pytest.mark.pr_critical
 DECISIONS = ("retain",) * 43 + ("withdraw",)
 
 
-def _closed(players=tuple("abcdefgh"), *, effective=-1, slot=2, decisions=DECISIONS, version=6, play=2):
+def _closed(players=tuple("abcdefgh"), *, effective=-1, slot=2, decisions=DECISIONS, version=6,
+            play=2, shape=OPEN28, with_wc=True):
     shift = play - 2
     template = timing_template(
         revision=7 + int(play == 1), announcement_before_play_weeks=7, first_operation_before_play_weeks=5,
         main_open_before_play_weeks=5, main_duration_weeks=2, qualification_duration_weeks=2,
         final_commitment_before_play_weeks=2, draw_before_play_weeks=1,
     )
-    base = _seeded(OPEN28, with_wc=True)
+    base = _seeded(shape, with_wc=with_wc)
+    main_count = shape[0] - shape[3]
+    if not with_wc:
+        shape = (shape[0], main_count, 0, *shape[3:])
     old, = base.editions
-    source = _source(CLOCK, OPEN28, week=play)
-    item = _selection(source, OPEN28, format_template=old.components.format_template, timing_template=template)
+    source = _source(CLOCK, shape, week=play)
+    item = _selection(source, shape, format_template=old.components.format_template, timing_template=template)
     item = item.model_copy(update={"nominations": old.nominations})
     timing = project_prestart_timing(
         template=template, edition=item.binding.timing_ref, schedule_fingerprint=source.schedule.fingerprint,
@@ -43,8 +47,8 @@ def _closed(players=tuple("abcdefgh"), *, effective=-1, slot=2, decisions=DECISI
         schema_version=f"synthetic_opening_notice.v{version}", record_id=EVENT + "-notice",
         event_id=EVENT, provenance="Synthetic calendar evidence", source_fingerprint="b"*64,
         selection_fingerprint=item.notice_target, timing=timing, prior=prior, commitment=commitment,
-        archived_main=(_group(-4 + shift), _group(-3 + shift, 2, count=21)),
-        archived_qualification=(_group(-2 + shift, count=12), _group(-1 + shift, count=8)),
+        archived_main=(_group(-4 + shift), _group(-3 + shift, 2, count=main_count - 3)),
+        archived_qualification=(_group(-2 + shift, count=12), _group(-1 + shift, count=44 - main_count - 12)),
     )
     return base.model_copy(update={
         "editions": (item.model_copy(update={"opening_notice": notice}),),

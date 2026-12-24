@@ -55,12 +55,16 @@ on:
         description: Play all 76 Editions of the Gen II FAX season (takes hours)
         type: boolean
         default: false
+      gen2_history_on_demand:
+        description: Play the Gen II career with the experimental history on demand
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-preview-${{ github.event.pull_request.number || github.ref }}
+  group: windows-preview-${{ github.event.pull_request.number || github.ref }}${{ inputs.gen2_history_on_demand && '-on-demand' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -114,6 +118,9 @@ jobs:
       - name: Exercise actual frozen application and persisted Run after restart
         run: python tools/desktop/acceptance.py --package dist/SquashEnginePreview --evidence "${{ runner.temp }}/windows-preview-evidence"
       - name: Play the 76-Edition Gen II FAX career in the frozen application
+        env:
+          SQUASH_GEN2_HISTORY_ON_DEMAND: ${{ inputs.gen2_history_on_demand && '1' || '0' }}
+          SQUASH_GEN2_SAVED_READER: ${{ inputs.gen2_history_on_demand && '1' || '0' }}
         run: >-
           python -m tools.desktop.acceptance_gen2 --package dist/SquashEnginePreview
           --evidence "${{ runner.temp }}/windows-preview-evidence"

@@ -325,6 +325,12 @@ def test_w1_staggered_play_through_joint_publication(tmp_path):
 
 
 def test_preview_pins_shared_positions_without_claiming_actual_collisions(tmp_path):
+    from tests.support.ordinary_template_audit import run_isolated_l5
+
+    run_isolated_l5("preview", tmp_path)
+
+
+def _check_preview(tmp_path):
     path = tmp_path / "never-confirmed.sqlite"
     args = dict(name="Synthetic native W52", clock=CLOCK, generation=_generation(96))
     request = _pair(different_venues=False)

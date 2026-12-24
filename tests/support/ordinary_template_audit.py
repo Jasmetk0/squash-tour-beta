@@ -5,6 +5,13 @@ import sys
 from time import perf_counter
 
 
+def run_isolated_l5(case, tmp_path):
+    """Start a clean interpreter without reimporting the pytest launcher's runtime profile."""
+    import subprocess
+
+    subprocess.run([sys.executable, "-m", __name__, case, str(tmp_path)], check=True, timeout=120)
+
+
 def _publication(runtime, selection, raw):
     from beta_engine.domain.rankings.official import OfficialRankingPolicy
     from beta_engine.domain.run_packages import canonical_hash
@@ -248,5 +255,24 @@ def inspect(path, run, owner, pointer, request):
     print(f"W52 cold close elapsed={perf_counter()-started:.3f}s", flush=True)
 
 
+def _check_opening(case, directory):
+    from pathlib import Path
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    configure_internal_runtime()
+    if case == "single-root":
+        from tests.api.test_gen2_ordinary_template_carry import _check_archived_root as check
+    elif case == "joint-root":
+        from tests.api.test_gen2_ordinary_template_joint_carry import _check_joint_root as check
+    elif case == "preview":
+        from tests.api.test_gen2_ordinary_template_w1_play import _check_preview as check
+    else:
+        raise ValueError("Unknown opening check")
+    check(Path(directory))
+
+
 if __name__ == "__main__":
-    inspect(*sys.argv[1:], json.load(sys.stdin))
+    if len(sys.argv) == 3:
+        _check_opening(*sys.argv[1:])
+    else:
+        inspect(*sys.argv[1:], json.load(sys.stdin))

@@ -126,15 +126,19 @@ def test_native_mixed_origins_fork_play_and_restart(tmp_path):
 
 
 def test_archived_evidence_and_native_cutoff_are_bound_to_root(tmp_path):
+    from tests.support.ordinary_template_audit import run_isolated_l5
+
+    run_isolated_l5("single-root", tmp_path)
+
+
+def _check_archived_root(tmp_path):
     from contextlib import closing
     from types import SimpleNamespace
 
     from beta_engine.application.native_entry_portfolio_slot import validate_calendar_entry_submissions
     from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
-    from beta_engine.experiment_gen2.internal import configure_internal_runtime
     from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
-    configure_internal_runtime()
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
     request = _request(_item(_group(-2), _group(-1, 2)))

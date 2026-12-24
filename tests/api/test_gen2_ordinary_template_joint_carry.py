@@ -52,9 +52,12 @@ def test_second_bulletin_changes_package_and_requires_unique_notice():
 
 
 def test_joint_root_orders_priorities_and_rejects_cross_edition_evidence(tmp_path):
-    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+    from tests.support.ordinary_template_audit import run_isolated_l5
 
-    configure_internal_runtime()
+    run_isolated_l5("joint-root", tmp_path)
+
+
+def _check_joint_root(tmp_path):
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
     career = _create(tmp_path, _joint(), players=96)

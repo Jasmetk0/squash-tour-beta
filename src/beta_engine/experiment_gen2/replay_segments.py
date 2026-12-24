@@ -26,6 +26,8 @@ process tree under the same limit as the Replay in one process.
 """
 
 import multiprocessing
+import os
+import threading
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
 from contextlib import closing
@@ -44,6 +46,15 @@ def boundaries(last, *, size):
     count = max(1, -(-last // size))
     marks = [last * i // count for i in range(count + 1)]
     return list(zip(marks, marks[1:]))
+
+
+def _end_with_parent():
+    """A killed Replay leaves no segment behind that still uses a CPU and gigabytes of memory."""
+    def wait_for_parent():
+        multiprocessing.parent_process().join()
+        os._exit(1)  # nobody reads the result of this process any more
+
+    threading.Thread(target=wait_for_parent, daemon=True).start()
 
 
 def _segment(source, sporting, pointer, chain, first, last):
@@ -67,7 +78,7 @@ def replay_in_segments(store, run_id, sporting, pointer, chain, *, workers, prog
     source = (store.path, run_id, store.file_identity)
     steps, failures = 0, {}
     # A new process per segment returns the fragmented heap of the last one.
-    pool = ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=1,
+    pool = ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=1, initializer=_end_with_parent,
                                mp_context=multiprocessing.get_context("spawn"))
     try:
         # Later weeks take longer. Starting with them leaves the short ones for the end.

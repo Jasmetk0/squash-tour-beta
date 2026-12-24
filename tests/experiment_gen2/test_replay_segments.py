@@ -1,12 +1,15 @@
 """A Replay in segments executes and compares exactly what the Replay in one process does."""
 
 import json
+import multiprocessing
 import os
 import shutil
 import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
+from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from contextlib import closing
 from pathlib import Path
@@ -28,6 +31,37 @@ def test_boundaries_cover_every_step_once():
 
 def _killed(*_):
     os._exit(9)
+
+
+def _beat(path):
+    for count in range(1200):
+        Path(path).write_text(str(count))
+        time.sleep(0.1)
+
+
+def _parent(path):
+    with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn"), max_tasks_per_child=1,
+                             initializer=replay_segments._end_with_parent) as pool:
+        pool.submit(_beat, path).result()
+
+
+def test_a_killed_replay_leaves_no_segment_behind(tmp_path):
+    path = tmp_path / "beat"
+    parent = multiprocessing.get_context("spawn").Process(target=_parent, args=(str(path),))
+    parent.start()
+    try:
+        for _ in range(600):
+            if path.exists():
+                break
+            time.sleep(0.1)
+        assert path.exists()
+    finally:
+        parent.kill()
+        parent.join()
+    time.sleep(3)
+    last = path.read_text()
+    time.sleep(1)
+    assert path.read_text() == last
 
 
 def exercise(source, work):

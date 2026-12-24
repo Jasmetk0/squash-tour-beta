@@ -53,8 +53,8 @@ def project_prestart_timing(
     return timing
 
 
-def public_template_entry_at(*, state, template, edition, calendar, current):
-    """Read only facts already public at current, from one exact confirmed Calendar version."""
+def confirmed_template_entry(*, state, template, edition, calendar):
+    """Internal import check. Public reads must use the dated projection below."""
     matches = [entity for entity in state.entities
                if entity.entity_kind == "calendar.event.v1" and entity.source_entity_id == edition.edition_id]
     if len(matches) != 1:
@@ -73,4 +73,12 @@ def public_template_entry_at(*, state, template, edition, calendar, current):
     binding = confirmed_binding(state, entity, play)
     if binding.timing != timing:
         raise ValueError("PRESTART_TEMPLATE_HISTORY_MISMATCH")
+    return play, binding
+
+
+def public_template_entry_at(*, state, template, edition, calendar, current):
+    """Read only facts already public at current, from one exact confirmed Calendar version."""
+    play, binding = confirmed_template_entry(
+        state=state, template=template, edition=edition, calendar=calendar,
+    )
     return binding.public_at(current, play=play)

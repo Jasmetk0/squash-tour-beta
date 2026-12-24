@@ -65,6 +65,9 @@ _KEY_BYTES_CACHE_LIMIT = 4096
 
 # Set only inside an explicitly configured internal L5 step.
 scoped_writer = ContextVar("scoped_canonical_writer", default=None)
+# An internal step alone chooses its encoder. Some of them, like an audit replay,
+# choose the ordinary one on purpose, and no process-wide setting may replace it.
+internal_step = ContextVar("internal_canonical_step", default=False)
 
 # Opt-in for every other canonical encoding of this process, whichever thread
 # asks for it: ``SQUASH_COMPILED_CANONICAL=on|verify``. The compiled writer
@@ -79,10 +82,10 @@ def current_writer():
     """The writer of this internal step, else the opted-in one of the process."""
     global _process_writer
     writer = scoped_writer.get()
-    if writer is not None:
+    if writer is not None or internal_step.get():
         return writer
     if _process_writer is _UNREAD:
-        mode = os.environ.get(PROCESS_WRITER_SETTING, "off")
+        mode = os.environ.get(PROCESS_WRITER_SETTING) or "off"
         if mode == "off":
             _process_writer = None
         else:

@@ -87,8 +87,10 @@ def pytest_command(marker, *extra):
 
 def collect(marker, paths, output):
     environment = {**os.environ, "TEST_LANES_COLLECTION": str(output)}
-    subprocess.run(pytest_command(marker, "--collect-only", "-qq", "-p", "no:cacheprovider", *paths),
-                   cwd=ROOT, env=environment, check=True, stdout=subprocess.DEVNULL)
+    result = subprocess.run(pytest_command(marker, "--collect-only", "-qq", "-p", "no:cacheprovider", *paths),
+                            cwd=ROOT, env=environment, capture_output=True, text=True, check=False)
+    if result.returncode:
+        raise SystemExit(f"Collection failed:\n{result.stdout[-20000:]}\n{result.stderr[-20000:]}")
     return json.loads(output.read_text(encoding="utf-8"))
 
 

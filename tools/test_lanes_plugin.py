@@ -40,7 +40,13 @@ def pytest_collection_finish(session):
 
 
 def checkout_state():
-    return subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all"], text=True)
+    # Ignored files count as well: the default database is one of them. Python's
+    # caches do not. Several lanes ask at once, so nobody may lock the index.
+    status = subprocess.check_output(
+        ["git", "status", "--porcelain", "--untracked-files=all", "--ignored=matching"],
+        text=True, env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+    return "\n".join(line for line in status.splitlines()
+                     if not line.endswith(("__pycache__/", ".pyc", ".pytest_cache/")))
 
 
 def note_checkout_changes(following):

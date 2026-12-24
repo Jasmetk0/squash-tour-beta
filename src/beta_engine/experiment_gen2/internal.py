@@ -14,6 +14,8 @@ def configure_internal_runtime():
     for name in tuple(os.environ):
         if name.startswith("G2_"):
             del os.environ[name]
+    # Gen II selects its encoder only by its own switch, read below.
+    os.environ.pop("SQUASH_COMPILED_CANONICAL", None)
     os.environ.update(G2_L5="1", G2_INCR="1", G2_SHARE="1", G2_K27="1")
     # Internal Gen II only. An explicit rollback applies to serve, audit and
     # migration. Unrecognized values conservatively use the full serializer.

@@ -76,7 +76,13 @@ These pairs measured a prototype with the same writer. In `verify` mode 1,475 of
 encoder calls on the ordinary path and now pin that path; the third needs a clean
 checkout and passes in one.
 
-The switch also reaches the ordinary native career outside Gen II steps. Turning
+Gen II keeps its own switch: its runtime ignores this one, and a step that uses the
+Python encoder on purpose, like an audit replay, still does. Three fingerprints
+(`RunPackageState`, Global Slot state and its shared records) now ask the active
+writer for the complete model instead of a dump first, also inside Gen II steps
+with the compiled writer. The bytes are the same.
+
+The switch reaches the ordinary native career outside Gen II steps. Turning
 it on by default is a product decision and is not part of this change.
 
 ## Order-dependent tests

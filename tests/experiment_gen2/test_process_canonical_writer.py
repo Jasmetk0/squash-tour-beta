@@ -4,6 +4,7 @@ import json
 import threading
 
 import pytest
+from pydantic import BaseModel
 
 from beta_engine.domain import canonical_records
 from beta_engine.domain.matches.content_hash import canonical_sha256
@@ -32,14 +33,14 @@ def built():
     return pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
 
 
-@pytest.mark.parametrize("mode", [None, "off"])
+@pytest.mark.parametrize("mode", [None, "", "off"])
 def test_the_ordinary_encoder_stays_the_default(configured, mode):
     assert configured(mode) is None
     assert canonical_records.canonical_bytes(VALUE) == TEXT
 
 
 def test_an_unknown_mode_is_refused(configured):
-    with pytest.raises(ValueError, match="Unknown compiled canonical mode"):
+    with pytest.raises(RuntimeError, match="Unknown compiled canonical mode"):
         configured("true")
 
 
@@ -84,6 +85,47 @@ def test_verification_reports_different_bytes(configured, monkeypatch):
     configured("verify")
     with pytest.raises(ValueError, match="encoding mismatch"):
         canonical_records.canonical_bytes(VALUE)
+
+
+def test_an_internal_step_may_insist_on_the_ordinary_encoder(configured, monkeypatch):
+    monkeypatch.setattr(native_encoding, "_load", lambda: lambda value: b"bad")
+    monkeypatch.setattr(native_encoding, "_load_models", lambda: None)
+    configured("on")
+    assert canonical_records.canonical_bytes(VALUE) == b"bad"
+    with active_writer(None):
+        assert canonical_records.canonical_bytes(VALUE) == TEXT
+        with active_writer(LocalWriter(lambda value: b"step", False, {})):
+            assert canonical_records.canonical_bytes(VALUE) == b"step"
+            with active_writer(None):
+                assert canonical_records.canonical_bytes(VALUE) == TEXT
+        assert canonical_records.canonical_bytes(VALUE) == TEXT
+    assert canonical_records.canonical_bytes(VALUE) == b"bad"
+
+
+def test_the_internal_runtime_ignores_the_process_setting(monkeypatch):
+    import os
+
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    monkeypatch.setattr(os, "environ", {canonical_records.PROCESS_WRITER_SETTING: "on"})
+    configure_internal_runtime()
+    assert canonical_records.PROCESS_WRITER_SETTING not in os.environ
+
+
+def test_an_object_with_its_own_dump_keeps_it(configured, built):
+    class Own(BaseModel):
+        x: int = 1
+
+        def model_dump(self, **_):
+            return {"own": True}
+
+    class Plain:
+        def model_dump(self, mode):
+            return {"plain": mode}
+
+    configured("on")
+    assert canonical_records.dumped_bytes(Own()) == b'{"own":true}'
+    assert canonical_records.dumped_bytes(Plain()) == b'{"plain":"json"}'
 
 
 def test_an_internal_step_uses_its_own_writer(configured, built):

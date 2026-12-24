@@ -1,9 +1,11 @@
 """Synthetic L5 opening, derived only from this immutable world and its dated template.
 
 An explicit test allocation takes the first N eligible IDs per historical
-slot, in order without replacement. No player or ranking is imported from
+slot, without replacement within an Edition. No player or ranking is imported from
 another career. The v87 simulation must independently prove an earlier date.
 """
+from collections import defaultdict
+
 from beta_engine.application.automatic_entry_plan import plan_reviewed_main_slot
 from beta_engine.application.calendar_initial_world import derive_calendar_bootstrap_lifecycle
 from beta_engine.application.fax_preseason import PreseasonSource, preseason_decisions
@@ -27,24 +29,39 @@ class ArchivedMain(FrozenInput):
                 for r in self.resolutions}
 
     def applications(self):
-        rows = [PortfolioApplication(
-            edition_id=s.event_id, player_id=s.player_id, origin="main", priority=1,
-            application_id=s.application_id, origin_position=s.decision_position,
-        ) for group in self.origins().values() for s in group.values()]
+        # Technical labels only, in original slot order with a canonical tie break.
+        # The live portfolio re-evaluates preferences at the first W1 decision.
+        priorities = defaultdict(int)
+        rows = []
+        for _, group in sorted(self.origins().items()):
+            for key in sorted(group):
+                submission = group[key]
+                pid = submission.player_id
+                priorities[pid] += 1
+                rows.append(PortfolioApplication(
+                    edition_id=submission.event_id, player_id=pid, origin="main", priority=priorities[pid],
+                    application_id=submission.application_id, origin_position=submission.decision_position,
+                ))
         return tuple(sorted(rows, key=lambda a: a.key))
 
     @property
     def fingerprint(self):
-        return canonical_hash([r.fingerprint for r in self.resolutions])
+        slots = [r.fingerprint for r in self.resolutions]
+        if len({v.event_id for r in self.resolutions for v in r.validations}) == 1:
+            return canonical_hash(slots)  # Existing single-Edition roots.
+        return canonical_hash({
+            "schema": "joint_archived_main.v1", "slots": slots,
+            "priorities": [[a.application_id, a.priority] for a in self.applications()],
+        })
 
 
-def archived_spec(pilot):
-    # EntryPortfolio rejects prestart priorities across multiple Editions.
-    if len(pilot.editions) != 1:
-        return None
-    spec, = pilot.editions
+def has_archived_main(spec):
     notice = getattr(spec, "opening_notice", None)
-    return spec if notice is not None and notice.archived_main else None
+    return bool(notice and notice.archived_main)
+
+
+def archived_specs(pilot):
+    return tuple(spec for spec in pilot.editions if has_archived_main(spec))
 
 
 def _dated_professionals(world, life, before, count):
@@ -78,12 +95,12 @@ def _dated_professionals(world, life, before, count):
     raise ValueError("OPENING_DATED_PROFESSIONALS_INSUFFICIENT")
 
 
-def _application(review, pro, group):
+def _application(review, pro, group, *, joint):
     notice = review.binding.announcement
     pid = pro.decision.player_id
     return PrestartParticipation(
         schema_version=PARTICIPATION, run_id=notice.run_id, branch_id=notice.branch_id,
-        event_id=notice.event_id, player_id=pid, action="main", record_id="main-" + pid,
+        event_id=notice.event_id, player_id=pid, action="main", record_id="main-" + (canonical_hash([notice.event_id, pid]) if joint else pid),
         effective=entry_position(review.play.calendar, group.week_ordinal),
         decision_slot_ordinal=group.slot, provenance="Synthetic reviewed Main application",
         source_fingerprint=canonical_hash([notice.fingerprint, group.model_dump(mode="json"), pid]),
@@ -93,16 +110,33 @@ def _application(review, pro, group):
     )
 
 
-def reconstruct_main(world, spec):
+def _joint_actions(specs, reviews, pros):
+    slots = defaultdict(list)
+    for spec in specs:
+        # The same eligible player may apply to several events, once per event.
+        roster = iter(pros.values())
+        review = reviews[spec.edition_id]
+        for group in spec.opening_notice.archived_main:
+            batch = slots[group.week_ordinal, group.slot]
+            batch.extend(_application(review, next(roster), group, joint=len(specs) > 1)
+                         for _ in range(group.count))
+    return slots
+
+
+def reconstruct_main(world, specs):
     life = derive_calendar_bootstrap_lifecycle(world)
-    review = HistoricalEntryReview(spec.bound_notice(life), spec.first_play, life)
-    groups = spec.opening_notice.archived_main
-    pros = _dated_professionals(world, life, groups[0].week_ordinal, sum(g.count for g in groups))
-    roster = iter(pros.values())
+    reviews = {spec.edition_id: HistoricalEntryReview(spec.bound_notice(life), spec.first_play, life)
+               for spec in specs}
+    groups = [s.opening_notice.archived_main for s in specs]
+    before = min(rows[0].week_ordinal for rows in groups)
+    count = max(sum(g.count for g in rows) for rows in groups)
+    pros = _dated_professionals(world, life, before, count)
+    slots = _joint_actions(specs, reviews, pros)
     resolutions = []
-    for group in groups:
-        actions = tuple(_application(review, next(roster), group) for _ in range(group.count))
-        resolved = plan_reviewed_main_slot(review, actions, pros)
+    for position in sorted(slots):
+        actions = slots[position]
+        owners = {action.event_id: reviews[action.event_id] for action in actions}
+        resolved = plan_reviewed_main_slot(owners, actions, pros)
         if any(v.outcome != "valid" for v in resolved.validations):
             raise ValueError("OPENING_INVALID_SUBMISSION")
         resolutions.append(resolved)

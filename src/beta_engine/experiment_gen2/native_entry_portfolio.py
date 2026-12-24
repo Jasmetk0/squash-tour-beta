@@ -51,7 +51,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 )
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
 from beta_engine.experiment_gen2 import entry_evidence, native_entry_lock, native_qmain
-from beta_engine.experiment_gen2.ordinary_template_carry import archived_spec, reconstruct_main
+from beta_engine.experiment_gen2.ordinary_template_carry import archived_specs, has_archived_main, reconstruct_main
 from beta_engine.experiment_gen2.native_finals_reservation import (
     NativeFinalsReservation, BLOCKER as FINALS_BLOCKER, CHRONOLOGICAL_ORDER,
 )
@@ -457,10 +457,6 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
                 or tuple(e.edition_id for e in self.editions) != tuple(sorted({e.edition_id for e in self.editions}))):
             raise ValueError("Native Entry Portfolio needs nonempty, distinct owned Editions on one Run calendar")
         notices = [e.opening_notice.record_id for e in self.editions if isinstance(e, OpeningPortfolioEdition)]
-        if len(self.editions) > 1 and any(
-            isinstance(e, OpeningPortfolioEdition) and e.opening_notice.archived_main for e in self.editions
-        ):
-            raise ValueError("OPENING_ARCHIVED_SINGLE_EDITION_REQUIRED")
         if notices and (self.all_finals or len(set(notices)) != len(notices)):
             raise ValueError("Opening notices require unique records and ordinary Editions")
         orders = {getattr(e, "portfolio_order_policy", None) for e in self.editions}
@@ -613,10 +609,10 @@ def _opening_notices(pilot, owner):
 
 
 def _root_main(rt, pilot):
-    spec = archived_spec(pilot)
-    if spec is None:
+    specs = archived_specs(pilot)
+    if not specs:
         return None
-    archived = reconstruct_main(rt.world, spec)
+    archived = reconstruct_main(rt.world, specs)
     root = rt.summary["facts"]["native_creation"]
     if (rt.world.run_id != rt.run_id or rt.world.branch_id != rt.branch_id
             or root.get("archived_main_fingerprint") != archived.fingerprint):
@@ -824,7 +820,8 @@ def inspect_saved_entries(rt, *, include_applications):
     parsed = entry_evidence.read_result(rt, last) if last else None
     lists = _applications_by_edition(rt, pilot, command, last, parsed, fingerprint) if include_applications and parsed else {}
     if include_applications and last is None and (archived := _root_main(rt, pilot)):
-        lists[archived_spec(pilot).edition_id] = archived.applications()
+        for app in archived.applications():
+            lists.setdefault(app.edition_id, []).append(app)
     editions = []
     for spec in pilot.editions:
         signed = receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id))
@@ -1231,7 +1228,7 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, por
                 eligible.difference_update(native_qmain._draw_participants(row.canonical_binding))
     apps = tuple(app for app in previous_apps if app.edition_id == spec.edition_id
                  and app.status == "confirmed" and app.player_id in eligible)
-    archived = _root_main(rt, pilot)
+    archived = _root_main(rt, pilot) if has_archived_main(spec) else None
     origins = archived.origins() if archived else {}
     rows = _application_evidence(rt, pilot, apps, portfolio_fingerprint=portfolio_fingerprint,
                                  main_close=main_close_proof, memo=memo, archived_origins=origins)
@@ -1272,7 +1269,9 @@ def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfoli
 
     try:
         if archived_origins:
-            cache = dict(archived_origins)
+            if cache is None:
+                cache = {}
+            cache.update(archived_origins)
             for app in apps:
                 if app.origin_position[0] < 0:
                     row = cache.get(app.origin_position, {}).get((app.edition_id, app.player_id, app.origin))
@@ -1300,6 +1299,8 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
         return {}
     current_cuts, all_main, all_final, new_final = {}, {}, {}, {}
     cache = {}
+    archived = _root_main(rt, pilot)
+    origins = archived.origins() if archived else {}
     for spec in pilot.editions:
         eid = spec.edition_id
         if spec.week.ordinal <= life.week.ordinal:
@@ -1314,8 +1315,6 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
             final = eid in committing_now
             accepted_apps = tuple(app for app in apps if app.edition_id == eid and app.player_id in eligible
                                   and (app.status == "confirmed" if final else app.origin == "main" and app.status != "withdrawn"))
-            archived = _root_main(rt, pilot)
-            origins = archived.origins() if archived else {}
             rows = _application_evidence(rt, pilot, accepted_apps, current=(position, current_resolution),
                                          cache=cache, archived_origins=origins)
             ranking = _ranking_authority(spec, state, snapshot, command_id)
@@ -1323,7 +1322,7 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
                 _entry_schedule(spec), ranking=ranking, submissions=rows,
                 capacity=native_qmain.entry_capacity(spec), as_of=life.week,
                 stage="final_commitment" if final else "main_close", decision_slot=position[1],
-                archived_main=(spec.bound_notice(rt), origins) if archived else None,
+                archived_main=(spec.bound_notice(rt), origins) if has_archived_main(spec) else None,
             )
             evidence = {"selected_main": list(field.direct_main_player_ids),
                         "ranking": snapshot.fingerprint, "position": list(position)}

@@ -320,21 +320,29 @@ def _resolve_slot(authority, packages, clock, scope, week):
     return _validate_slot(authority, scope, week, lambda eid: authority.edition(packages, eid, clock))
 
 
-def plan_reviewed_main_slot(review, actions, professionals):
-    """Single-Edition adapter for an authenticated native opening, with no Calendar DB."""
-    life = review.lifecycle
-    notice = review.binding.announcement
+def plan_reviewed_main_slot(reviews, actions, professionals):
+    """Validate all participating Editions on one authenticated opening clock."""
     require_distinct_slot_actions(actions)
+    actions = sorted(actions, key=lambda a: (a.event_id, a.player_id))
+    if {a.event_id for a in actions} != set(reviews):
+        raise ValueError("OPENING_HISTORICAL_EDITION_MISMATCH")
+    life = reviews[actions[0].event_id].lifecycle
     week, ordinal = actions[0].effective, actions[0].decision_slot_ordinal
     if life.week.ordinal != 0 or any(
-        (row.event_id, row.effective, row.decision_slot_ordinal, row.action) != (notice.event_id, week, ordinal, "main")
+        (row.effective, row.decision_slot_ordinal, row.action) != (week, ordinal, "main")
         for row in actions
     ):
         raise ValueError("OPENING_HISTORICAL_SLOT_MISMATCH")
+    editions = {}
+    for eid, review in reviews.items():
+        notice = review.binding.announcement
+        if review.lifecycle is not life or notice.event_id != eid:
+            raise ValueError("OPENING_HISTORICAL_EDITION_MISMATCH")
+        editions[eid] = (notice.edition_version, review)
     slot, records = _slot_for_actions(life, life, week, ordinal, actions)
     authority = _HistoricalAuthority(slot, life, records, professionals)
     scope = {"run_id": life.run_id, "branch_id": life.branch_id}
-    return _validate_slot(authority, scope, week, lambda _: (notice.edition_version, review))
+    return _validate_slot(authority, scope, week, editions.__getitem__)
 
 
 def _validate_slot(authority, scope, week, edition_for):

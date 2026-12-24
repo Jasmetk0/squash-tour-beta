@@ -154,7 +154,7 @@ def _check_publication(view, request, proofs, rounds):
     return rallies
 
 
-def _recover(career, request, proofs, between, final):
+def _recover(career, request, proofs, between, final, *, notice_cuts):
     branch = "parallel-fork"
     career.fork(branch=branch, revision="parallel-root")
     with career.serve(branch=branch) as tour:
@@ -168,7 +168,7 @@ def _recover(career, request, proofs, between, final):
         assert restored["edition_evidence"] == final["edition_evidence"]
     for pointer, view in ((career.source, final), (branch, restored)):
         assert career.audit(branch=pointer)["head"] == view["saved_head_revision_id"]
-        _inspect(career, pointer, request, view, *proofs, notice_cuts=CUTS)
+        _inspect(career, pointer, request, view, *proofs, notice_cuts=notice_cuts)
 
 
 def _play_one(tour, item):
@@ -177,11 +177,14 @@ def _play_one(tour, item):
 
 
 def test_opening_transfer_plays_both_draws_and_publishes_once(tmp_path):
-    request = _pair()
+    _play_pair(tmp_path, _pair(), _entry, CUTS)
+
+
+def _play_pair(tmp_path, request, enter, notice_cuts):
     early, later = request.editions
     career = _create(tmp_path, request, players=96)
     with career.serve() as tour:
-        refs, attention = _entry(tour)
+        refs, attention = enter(tour)
         assert not attention
         proofs, note = _both_draws(tour, request, refs)
         assert note["kind"] == "reviewed_separate_venue_transfer"
@@ -199,9 +202,10 @@ def test_opening_transfer_plays_both_draws_and_publishes_once(tmp_path):
         tour.step("transition", "publish-both")
         final = tour.save()
     rallies = _check_publication(final, request, proofs, rounds)
-    _recover(career, request, proofs, between, final)
+    _recover(career, request, proofs, between, final, notice_cuts=notice_cuts)
     print(f"W52 mixed opening M28+M32 matches=82 rallies={rallies} shared={note['players_in_both_fields']} "
           "ranking=W8 replay=2 restore=2 fork=1")
+    return proofs
 
 
 def test_opening_actual_collision_preserves_both_draws(tmp_path):

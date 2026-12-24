@@ -459,10 +459,10 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
     if edition_source is not None:
         origin["edition_package"] = edition_source
     if edition_source and isinstance(edition, native_entry_portfolio.EntryPortfolio):
-        from beta_engine.experiment_gen2.ordinary_template_carry import archived_spec, reconstruct_main
+        from beta_engine.experiment_gen2.ordinary_template_carry import archived_specs, reconstruct_main
 
-        if spec := archived_spec(edition):
-            origin["archived_main_fingerprint"] = reconstruct_main(world, spec).fingerprint
+        if specs := archived_specs(edition):
+            origin["archived_main_fingerprint"] = reconstruct_main(world, specs).fingerprint
     return Opening(head, clock, payload, world, {0: life}, health, cp, state), origin
 
 

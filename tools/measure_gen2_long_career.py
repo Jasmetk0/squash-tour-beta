@@ -16,7 +16,9 @@ continuation of the restored career by one week. It never writes to the copy
 it was given.
 
 Switches are the ``COMBINATION`` of ``measure_gen2_integration``, new careers use
-the v2 Entry result unless ``--entry-result v1`` is given. A tree over 8 GiB is
+the v2 Entry result unless ``--entry-result v1`` is given. ``--plain`` leaves
+every switch off, ``--setting NAME=VALUE`` sets any further environment variable
+of the measured process and is recorded with the results. A tree over 8 GiB is
 stopped. Only aggregates are written, never career contents. Linux only.
 """
 
@@ -234,17 +236,26 @@ def continue_child(out, db):
                                      "week": [week, rt.cp.week.ordinal], "main_peak_mib": integration._own_peak_mib()})
 
 
-def _child(name, *args, switches, wal=None):
-    return integration.run_child(ROOT, switches, (Path(__file__).resolve(), "child", name, *args), wal=wal)
+def _child(name, *args, options, wal=None):
+    return integration.run_child(ROOT, switches(options), (Path(__file__).resolve(), "child", name, *args), wal=wal,
+                                 settings=dict(options.setting))
 
 
 def switches(options):
     extra = ("SQUASH_GEN2_DENSE_ARCHIVE",) if options.dense else ()
-    return (*integration.COMBINATION, *extra)
+    return extra if options.plain else (*integration.COMBINATION, *extra)
+
+
+def setting(text):
+    name, separator, value = text.partition("=")
+    if not separator or not name.startswith(("SQUASH_GEN2_", "BETA_ENGINE_", "G2_")):
+        raise argparse.ArgumentTypeError("expected NAME=VALUE of an engine setting")
+    return name, value
 
 
 def check(options):
-    source, rows = options.career.resolve(), {}
+    source = options.career.resolve()
+    rows = {"switches": switches(options), "settings": dict(options.setting)}
     with tempfile.TemporaryDirectory(prefix="gen2-long-", dir=source.parent) as folder:
         partial, copy = Path(folder) / "phase.json", Path(folder) / "copy.sqlite"
         shutil.copyfile(source, copy)
@@ -252,11 +263,13 @@ def check(options):
 
         def phase(name, *args):
             print("START", name, flush=True)
-            sampled = _child(name, partial, *args, switches=switches(options))
+            sampled = _child(name, partial, *args, options=options)
             rows[name] = {**json.loads(partial.read_text()), **{f"process_{k}": v for k, v in sampled.items()}}
             integration._write(options.output, rows)
 
         phase("reopen", copy)
+        if options.restore is None:
+            return
         phase("restore", copy, options.restore)
         phase("continue", copy)
 
@@ -283,12 +296,13 @@ def main():
     parser.add_argument("--snapshots", default="", help="Comma-separated seasons whose end is copied to --output.")
     parser.add_argument("--entry-result", choices=("v1", "v2"), default="v2")
     parser.add_argument("--dense", action="store_true", help="Add SQUASH_GEN2_DENSE_ARCHIVE to the switches.")
-    parser.add_argument("--restore", help="Revision to restore in check mode, see before_finals.")
+    parser.add_argument("--plain", action="store_true", help="Leave every switch of the combination off.")
+    parser.add_argument("--setting", action="append", type=setting, default=[], metavar="NAME=VALUE")
+    parser.add_argument("--restore", help="Revision to restore in check mode, see before_finals. "
+                                          "Without it only the first open and the audit are measured.")
     options = parser.parse_args()
     options.output = options.output.resolve()
     if options.mode == "check":
-        if not options.restore:
-            parser.error("check needs --restore")
         check(options)
         return
     if not 1 <= options.seasons <= options.planned:
@@ -299,8 +313,10 @@ def main():
     # Season N ends with the transition into the first week of season N + 1.
     target = WEEKS * (options.seasons + 1)
     sampled = _child("play", db, options.output, target, options.planned, options.snapshots,
-                     integration.V2 if options.entry_result == "v2" else "", switches=switches(options), wal=db.with_name(db.name + "-wal"))
-    integration._write(options.output / f"process-{target}.json", sampled)
+                     integration.V2 if options.entry_result == "v2" else "", options=options,
+                     wal=db.with_name(db.name + "-wal"))
+    integration._write(options.output / f"process-{target}.json", {
+        **sampled, "switches": switches(options), "settings": dict(options.setting)})
 
 
 if __name__ == "__main__":

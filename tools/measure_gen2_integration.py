@@ -229,14 +229,15 @@ def _stop(proc):
         proc.wait()
 
 
-def run_child(tree, switches, args, *, writer="on", limit=LIMIT_MIB, wal=None):
-    """Run one phase of a measured tree and return its sampled peaks."""
+def run_child(tree, switches, args, *, writer="on", limit=LIMIT_MIB, wal=None, settings=()):
+    """Run one phase of a measured tree and return its sampled peaks. ``settings`` go over everything else."""
     env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(tree / "src"), str(tree))), PYTHONHASHSEED="0",
                PYTHONUTF8="1", SQUASH_GEN2_CPP_CANONICAL=writer, SQUASH_GEN2_SERIAL_RESULT_BYTES="1",
                SQUASH_GEN2_SLOT_WORKERS="1", SQUASH_GEN2_MAX_READERS="1", BETA_ENGINE_MATCH_WORKERS="0")
     env.update({name: "1" if name in switches else "0" for name in ALL_SWITCHES})
     if "SQUASH_GEN2_FINALS_AHEAD" in switches:
         env["SQUASH_GEN2_MAX_READERS"] = "2"  # the parent and its one child
+    env.update(settings)
     start, peak, wal_peak = time.monotonic(), 0, 0
     with subprocess.Popen([sys.executable, *map(str, args)], cwd=tree, env=env, start_new_session=True) as proc:
         try:

@@ -5,7 +5,11 @@ import re
 from types import SimpleNamespace
 
 from beta_engine.api.gen2_admin import _consistent_history
-from beta_engine.api.gen2_saved_entries import published_entries
+from beta_engine.api.gen2_saved_entries import (
+    ShownEditions,
+    published_entries,
+    shown_entries,
+)
 from beta_engine.application.calendar_tour_evidence import project_edition
 from beta_engine.application.calendar_tour_season_summary import (
     completed_season_indices,
@@ -20,7 +24,7 @@ from beta_engine.domain.tournaments.calendar_tour import (
     CalendarEditionAuthority,
     CalendarTourTransition,
 )
-from beta_engine.experiment_gen2 import history_lookup
+from beta_engine.experiment_gen2 import closed_seasons, history_lookup, saved_reader
 from beta_engine.experiment_gen2.edition_inspection import _directory, _project_tail
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
@@ -80,9 +84,10 @@ def _revision(runtime, target_id, project):
             raise G2ConflictError("Target is outside this authenticated lineage")
         revision, root, header = selected
         sporting = header.get("sporting_branch_id", header["branch_id"])
-        with historical_reader(
-            runtime, sporting, header["branch_id"], (revision, root), semantic=True,
-        ) as probe:
+        reader = (saved_reader.saved_reader(runtime, sporting, header["branch_id"], (revision, root))
+                  if saved_reader.enabled() else historical_reader(
+                      runtime, sporting, header["branch_id"], (revision, root), semantic=True))
+        with reader as probe:
             return {
                 "run_id": runtime.run_id, "branch_id": runtime.pointer_id, "revision_id": revision, "root": root,
                 **project(probe),
@@ -175,12 +180,18 @@ def _summary(edition):
 
 
 def _played(probe, edition_id):
+    return saved_reader.shown(probe, ("played", edition_id), lambda: _read_played(probe, edition_id))
+
+
+def _read_played(probe, edition_id):
     authority = probe.history_edition(edition_id)
     if authority is None or not authority.result_confirmed:
         raise ValueError("Edition is absent or not confirmed at this Saved position")
     for event in (*probe.cp.tournaments, *completed_tournaments(probe.cp.events, edition_ids=(edition_id,))):
         if event.tournament_id == edition_id:
             return project_edition(authority, event, probe.cp.events)[0]
+    if saved_reader.enabled():
+        return closed_seasons.closed_edition(probe, edition_id)
     # The existing closed evidence reader accepts an exact subset of
     # authorities. It still validates all selected event/slot input.
     for digest in _directory(probe, "tour.editions"):
@@ -195,10 +206,10 @@ def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=
     def project(probe):
         metadata = {}
         if kind == "entry-editions":
-            source, _ = published_entries(probe)
+            source = ShownEditions(probe) if saved_reader.enabled() else published_entries(probe)[0]
             project_row = lambda it: it
         elif kind == "entry-applications":
-            published, publication = published_entries(probe, edition_id)
+            published, publication = (shown_entries if saved_reader.enabled() else published_entries)(probe, edition_id)
             metadata["entry_publication"] = publication
             names = _names(probe) if published else {}
             # Never model or expose private priorities through ordering.
@@ -318,7 +329,8 @@ def saved_match_details(runtime, target_id, *, match_ids, rally_offset):
     """Project only a bounded view after verifying full match membership/evidence."""
     def project(probe):
         try:
-            records = probe.match_details(match_ids, saved_revision=(probe.head_id, probe.head_root))
+            records = probe.match_details(
+                match_ids, saved_revision=(probe.head_id, probe.head_root), named_only=saved_reader.enabled())
         except KeyError:
             raise ValueError("A requested match is absent at this Saved position") from None
         return {

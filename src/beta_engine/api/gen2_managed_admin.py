@@ -4,6 +4,7 @@ import re
 import sqlite3
 from asyncio import Lock
 from contextlib import AsyncExitStack, asynccontextmanager
+from dataclasses import replace
 from contextvars import ContextVar
 from pathlib import Path
 
@@ -46,7 +47,7 @@ from beta_engine.api.gen2_manual_admin import manual_branch_verified, manual_dir
 from beta_engine.application.calendar_tour_service import CalendarTourCommit
 from beta_engine.domain.run_containers import RUN_DISPLAY_NAME_MAX_LENGTH
 from beta_engine.domain.run_packages import canonical_hash
-from beta_engine.experiment_gen2 import closed_seasons
+from beta_engine.experiment_gen2 import closed_seasons, saved_reader
 from beta_engine.experiment_gen2 import managed_profiles as profiles
 from beta_engine.experiment_gen2.ledger import G2ConflictError
 from beta_engine.experiment_gen2.managed_registry import (
@@ -338,6 +339,11 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 if (not opened.run.package_key or opened.run.package_key == _REVIEWED_FAX
                         or not profiles.resolve_profile(opened.run.package_key).entry_portfolio):
                     raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
+                active = app.state.active
+                if active is not None and active[0] == (run_id, opened.run.branch_id, opened.file_identity):
+                    career = getattr(active[1].state, "gen2", None)
+                    if career is not None and saved_reader.vouch(career, active[2]):
+                        opened = replace(opened, career=career)
                 return presenter(opened, **options)
             except ViewerContinuationExpired as exc:
                 raise HTTPException(410, "Viewer ranking history continuation expired. Start again from the Saved revision.") from exc
@@ -483,6 +489,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                                    "match-details": saved_match_details}[kind]
                         value = project(child.state.gen2, historical[1], **options)
                         return await JSONResponse(value, headers={SNAPSHOT: position})(scope, receive, send)
+                    if method == "POST":
+                        saved_reader.drop(child.state.gen2)  # its memory belongs to the command now
                     if suffix in MANAGED_FORK_ROUTES:
                         fresh = Request(scope).headers.getlist(SNAPSHOT) == [position]
                         try:
@@ -517,7 +525,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                                 )
                                 prior = child.state.gen2.receipt_ids.get(committed.command.command_id)
                                 if prior is not None and prior.request == committed.model_dump(mode="json"):
-                                    return await JSONResponse(prior.result, status_code=201, headers={SNAPSHOT: position})(
+                                    result = closed_seasons.brief_command(prior.result)
+                                    return await JSONResponse(result, status_code=201, headers={SNAPSHOT: position})(
                                         scope, receive, send)
                             except (ValueError, KeyError, TypeError):
                                 pass

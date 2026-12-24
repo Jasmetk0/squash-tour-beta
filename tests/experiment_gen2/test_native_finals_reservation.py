@@ -219,7 +219,7 @@ def test_reservation_cannot_disappear_or_advance_without_admission():
         native_qmain=pilot,
         state=SimpleNamespace(week=pilot.finals.cutoff_week, editions=()),
         signed=SimpleNamespace(receipts=()),
-        history_receipt=lambda _: None,
+        history_receipt=lambda _: None, has_history_receipt=lambda _: False,
     )
     assert native_entry_portfolio.finals_admission_blocker(rt) == BLOCKER
     with pytest.raises(G2IntegrityError, match="lacks its exact Saved Schedule"):
@@ -316,7 +316,7 @@ def test_multiple_cutoff_blockers_and_admission_binding_are_separate():
     first, second = pilot.all_finals
     rows = {}
     rt = SimpleNamespace(native_qmain=pilot, state=SimpleNamespace(week=first.cutoff_week),
-                         signed=SimpleNamespace(receipts=()), history_receipt=rows.get)
+                         signed=SimpleNamespace(receipts=()), has_history_receipt=rows.__contains__)
     blocker = native_entry_portfolio.finals_admission_blocker
     key = native_entry_portfolio.key
     assert blocker(rt) == BLOCKER

@@ -375,6 +375,10 @@ class L5Runtime(L2Runtime):
     _week_text = None
     _entry_evidence = None  # see entry_evidence.py
     _field_sets = None  # see compact_history.py and shared_field_sets.py
+    display_only = False  # a reader of saved_reader.py, never a source of any command
+    kept_reader = None  # (key, reader) of saved_reader.py
+    shown_facts = shown_at = None  # values of its pages and the position they belong to
+    saved_parts = None  # (source, parts) of closed_seasons.saved_part
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
@@ -398,6 +402,7 @@ class L5Runtime(L2Runtime):
         self.closed = {}
         self.summary = {}
         self._ranking_results = {}
+        self.public_admissions = {}  # command -> (portfolio, row digest, public part)
         self.closings = []
         self.counters = store.counters
 
@@ -539,6 +544,7 @@ class L5Runtime(L2Runtime):
         self._absent_matches = ()
         self._closed_results = None
         self._ranking_results = {}
+        self.public_admissions = {}  # command -> (portfolio, row digest, public part)
         self._digests = {}
         comps = header["components"]
         summary = store.get_json(header["summary"])
@@ -2251,6 +2257,10 @@ class L5Runtime(L2Runtime):
 
         return history_lookup.receipt_row(self, command_id, CalendarTourReceipt)
 
+    def has_history_receipt(self, command_id):
+        """Membership among the authenticated closed keys, without decoding the receipt."""
+        return self.closed["tour.receipts"].contains(self.sink, "cmd:" + command_id)
+
     def history_edition(self, edition_id):
         from beta_engine.domain.tournaments.calendar_tour import (
             CalendarEditionAuthority,
@@ -2322,9 +2332,10 @@ class L5Runtime(L2Runtime):
         match = history_lookup.window_match(self, match_id)
         return match if match is not None else history_lookup.closed_match(self, match_id, _event_model)
 
-    def match_details(self, match_ids, *, saved_revision=None):
+    def match_details(self, match_ids, *, saved_revision=None, named_only=False):
         """Read an ordered batch; historical callers must authorize the lineage first."""
-        return history_lookup.match_batch(self, match_ids, _event_model, saved_revision=saved_revision)
+        return history_lookup.match_batch(
+            self, match_ids, _event_model, saved_revision=saved_revision, named_only=named_only)
 
     def grouped_match_details(self, match_ids, *, named_only=False):
         """Private, one-position Finals read; only the opt-in archive facts outlive it."""
@@ -2346,9 +2357,14 @@ class L5Runtime(L2Runtime):
         return 0
 
     def close(self):
+        if self.kept_reader is not None or self.shown_facts is not None:
+            from beta_engine.experiment_gen2 import saved_reader
+
+            saved_reader.drop(self)
         super().close()
         self._digests = {}
         self._ranking_results = {}
+        self.public_admissions = {}  # command -> (portfolio, row digest, public part)
 
 
 # ==================================================================== K-23 validators

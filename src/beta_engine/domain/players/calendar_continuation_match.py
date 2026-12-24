@@ -4,7 +4,7 @@ No implicit recovery, development, ranking award or Week Transition. Each event
 reads one frozen population checkpoint, then applies existing match effects.
 """
 from types import SimpleNamespace
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field, model_validator
 
@@ -51,9 +51,14 @@ class CalendarContinuationMatch(FrozenInput):
     effective_health: EffectiveMatchHealthSnapshot | None = None
     effects: tuple[CalendarMatchEffect, CalendarMatchEffect]
     log_anchor_hash: str = Field(pattern=r'^[0-9a-f]{64}$')
+    # Set only by a history page (experiment_gen2/sealed_matches.py), never by decoding or play:
+    # such a record is not evidence by itself, the confirmed fingerprint of its Edition proves its bytes.
+    sealed_bytes: ClassVar[bytes | None] = None
 
     @model_validator(mode='after')
     def validate_evidence(self):
+        if self.sealed_bytes is not None:
+            return self
         ctx, result = self.input_context, self.result
         ids = (ctx.player_a.player.player_id, ctx.player_b.player.player_id)
         if (self.schema_version == 'calendar_continuation_match.v1' and self.week.ordinal != 0) or len(set(ids)) != 2:

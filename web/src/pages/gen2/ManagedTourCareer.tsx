@@ -13,11 +13,12 @@ import {
   executeManagedTour, inspectManagedTour, inspectManagedTourOpening, previewManagedRestore, previewManagedTour, restoreManagedTour, saveManagedTour,
   type AutoEntryStage, type ManagedRestoreReview, type ManagedSavedRow, type ManagedSavedSelection, type ManagedTour, type ManagedTourOpening, type PortfolioStage,
 } from '../../api/gen2ManagedTour'
-import {readDeferredSeasons} from '../../api/gen2ClosedSeasons'
+import {readDeferredSeasons, type EditionEvidence} from '../../api/gen2ClosedSeasons'
 import {validateWithdrawalReview, withdrawalStage, type WithdrawalReason, type WithdrawalReview} from '../../api/gen2ManagedWithdrawal'
 import {SectionCard} from '../../components/RunScopedUi'
 import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
+import {useSelectedClosedEdition} from './useSelectedClosedEdition'
 import {ManagedPastEntries} from './ManagedPastEntries'
 import {ManagedSavedHistory} from './ManagedSavedHistory'
 import {ManagedClosedSeasons} from './ManagedClosedSeasons'
@@ -49,14 +50,14 @@ const portfolioLabels: Record<PortfolioStage, readonly [string, string]> = {
 
 function resultPoints(result: TourResult): number { return result.main_points + result.qualification_points }
 
-function TourInspection({view, profile, cs, names}: {
-  view: TourView; profile: TourProfile; cs: boolean; names: Map<string, string>
+function TourInspection({view, profile, finished, cs, names}: {
+  view: TourView; profile: TourProfile; finished?: EditionEvidence; cs: boolean; names: Map<string, string>
 }): JSX.Element | null {
   const {state} = view
   if (!state) return null
   const who = (playerId: string) => names.get(playerId) ?? playerId
   const edition = state.editions.find(item => item.edition.edition_id === profile.edition_id)
-  const evidence = view.edition_evidence[profile.edition_id]
+  const evidence = view.edition_evidence[profile.edition_id] ?? finished
   const schedule = edition?.canonical_binding?.schedule
   const phase = (slot: number) => schedule?.qualification.includes(slot) ? (cs ? 'Kvalifikace' : 'Qualification')
     : schedule?.main.includes(slot) ? (cs ? 'Hlavní los' : 'Main draw') : (cs ? 'Fáze není dostupná' : 'Stage unavailable')
@@ -90,9 +91,9 @@ function TourInspection({view, profile, cs, names}: {
         {match.player_a_id ? who(match.player_a_id) : '—'} : {match.player_b_id ? who(match.player_b_id) : '—'}
       </li>)}</ul>
     </SectionCard>}
-    {readDeferredSeasons(view).some(season => season.editions.some(row => row.edition_id === profile.edition_id))
-      && <p role="note">{cs ? 'Vybraný turnaj patří do starší sezóny. Jeho zápasy otevřete níže v části Starší sezóny.'
-        : 'The selected tournament belongs to an older season. Open its matches below under Older seasons.'}</p>}
+    {!evidence && readDeferredSeasons(view).some(season => season.editions.some(row => row.edition_id === profile.edition_id))
+      && <p role="note">{cs ? 'Vybraný turnaj je dokončený. Jeho zápasy otevřete níže v části Dokončené turnaje.'
+        : 'The selected tournament is finished. Open its matches below under Finished tournaments.'}</p>}
     {evidence?.matches.length > 0 && <SectionCard title={cs ? 'Odehrané zápasy' : 'Played matches'}>
       <p>{cs ? 'Odehrané zápasy' : 'Played matches'}: {evidence.matches.length}</p>
       <table>
@@ -173,6 +174,7 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
   const portfolioMember = portfolioMembers.find(edition => edition.edition_id === pickedEdition) ?? portfolioMembers[0]
   const target = member ? {...profile,...member,label:profile.label} : portfolioMember
     ? {...profile,edition_id:portfolioMember.edition_id} : profile
+  const finished = useSelectedClosedEdition(current, target.edition_id)
   const operationLocked = operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen
   const edition = state?.editions.find(item => item.edition.edition_id === target.edition_id)
   const active = new Set(view?.players.filter(player => player.status === 'active').map(player => player.player_id))
@@ -461,7 +463,7 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
             ? (cs ? 'hlavní uzávěrka' : 'Main cutoff') : (cs ? 'konečné potvrzení účasti' : 'Final Commitment')}
         </li>)}</ul>
       </SectionCard>}
-      <TourInspection view={view} profile={target} cs={cs} names={names} />
+      <TourInspection view={view} profile={target} finished={finished} cs={cs} names={names} />
       <ManagedClosedSeasons key={current.snapshot} current={current} names={names} cs={cs} />
       {restoreReview && <SectionCard title={cs ? 'Kontrola obnovy' : 'Restore review'}>
         <p>{cs ? 'Větev' : 'Branch'} <code>{branch}</code></p>

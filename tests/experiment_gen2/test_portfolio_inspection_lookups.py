@@ -95,3 +95,24 @@ def test_commitment_attention_reuses_the_checked_current_slot_receipt(monkeypatc
     stored[second] = SimpleNamespace(result={"entry": {"portfolio": "a"*64, "cutoff_attention": [warning]}})
     with pytest.raises(G2IntegrityError, match="lacks exact Saved history"):
         portfolio.admin_commitment_attention(runtime)
+
+
+def test_the_source_of_the_saved_views_covers_everything_they_read(monkeypatch):
+    runtime, _, _, _, _, _ = _case(monkeypatch)
+    decision = SimpleNamespace(command_id="native-portfolio:decide:3:1")
+    slot = SimpleNamespace(command_id="global-match:1")
+    base = {"week": runtime.signed.week, "transitions": ("announced",), "receipts": (decision, slot)}
+
+    def source(root="archive", **changed):
+        runtime.signed = SimpleNamespace(**{**base, **changed})
+        runtime.closed = {"tour.receipts": SimpleNamespace(root=root)}
+        return portfolio.saved_source(runtime)
+
+    first = source()
+    # Played matches of the same week do not change an Entry list.
+    assert source(receipts=(decision, slot, SimpleNamespace(command_id="global-match:2"))) == first
+    later = base["week"].model_copy(update={"week": base["week"].week + 1})
+    drawn = SimpleNamespace(command_id="native-portfolio:draw:cup")
+    for other in (source("restored"), source(week=later), source(transitions=("announced", "more")),
+                  source(receipts=(decision, slot, drawn)), source(receipts=(SimpleNamespace(**vars(decision), n=1), slot))):
+        assert other != first

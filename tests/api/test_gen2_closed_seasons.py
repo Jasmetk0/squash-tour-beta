@@ -1,4 +1,4 @@
-"""Older seasons on demand: the same evidence as a full inspection, read only when opened."""
+"""Closed Editions on demand: the same evidence as a full inspection, read only when opened."""
 
 import json
 import sqlite3
@@ -42,7 +42,7 @@ def _merged(*parts):
     return {player: sorted(items, key=lambda r: r["source_fingerprint"]) for player, items in rows.items()}
 
 
-def _same_history(tour, view, full):
+def _same_history(tour, view, full, *, position=()):
     """The overview and the opened seasons together are exactly the full inspection."""
     deferred = view["deferred_history"]
     parts = [_history(tour, season_index=row["season_index"]) for row in deferred["seasons"]]
@@ -51,9 +51,13 @@ def _same_history(tour, view, full):
         full["edition_evidence"])
     assert _merged(*(part["contributions"] for part in parts), view["contributions"]) == _merged(
         full["contributions"])
-    kept = view.keys() - {"edition_evidence", "contributions", "deferred_history"}
-    assert kept == full.keys() - {"edition_evidence", "contributions"}
-    assert [key for key in kept if view[key] != full[key]] == []
+    kept = view.keys() - {"edition_evidence", "contributions", "deferred_history", "state"}
+    assert kept == full.keys() - {"edition_evidence", "contributions", "state"}
+    state = dict(full["state"])
+    assert deferred["receipts"] == len(state.pop("receipts"))
+    assert deferred["earlier_rankings"] == len(state["rankings"]) - 1
+    assert view["state"] == {**state, "rankings": state["rankings"][-1:]}
+    assert {key for key in kept if view[key] != full[key]} == set(position)
     for part, row in zip(parts, deferred["seasons"], strict=True):
         assert part["editions"] == row["editions"]
         assert part["saved_head_revision_id"] == view["saved_head_revision_id"]
@@ -76,7 +80,7 @@ def _damage(database, run, branch, chosen):
 
 
 @pytest.mark.smoke
-def test_older_season_is_read_when_opened_and_equals_the_full_history(tmp_path, monkeypatch):
+def test_closed_editions_are_read_when_opened_and_equal_the_full_history(tmp_path, monkeypatch):
     career = _campaign_root(tmp_path)
     old, recent = GROUPS
     with career.serve() as tour:
@@ -99,10 +103,10 @@ def test_older_season_is_read_when_opened_and_equals_the_full_history(tmp_path, 
         detail = _history(tour, edition_id=old[1])
         assert detail["edition_evidence"] == {old[1]: full["edition_evidence"][old[1]]}
         view = tour.view()
-        assert view["edition_evidence"].keys() == set(recent)
+        assert view["edition_evidence"] == {} and view["contributions"] == {}
         deferred = view["deferred_history"]
-        assert not deferred["complete"] and [r["season_index"] for r in deferred["seasons"]] == [0]
-        assert {e["edition_id"] for e in deferred["seasons"][0]["editions"]} == set(old)
+        assert not deferred["complete"] and [r["season_index"] for r in deferred["seasons"]] == [0, 1]
+        assert [{e["edition_id"] for e in r["editions"]} for r in deferred["seasons"]] == [set(old), set(recent)]
         _same_history(tour, view, full)
         for query, status in (("", 422), ("season_index=0&edition_id=" + old[0], 422), ("season_index=-1", 422),
                               ("season_index=7", 404), ("edition_id=unknown", 404)):
@@ -111,28 +115,26 @@ def test_older_season_is_read_when_opened_and_equals_the_full_history(tmp_path, 
         # A Working Draft and its Save extend the same history.
         tour.step("transition", "on-demand-next-week")
         draft = tour.view()
-        assert not draft["saved"] and draft["deferred_history"] == deferred
+        assert not draft["saved"] and draft["deferred_history"]["seasons"] == deferred["seasons"]
         assert _history(tour, edition_id=old[0])["draft_version"] == draft["draft_version"]
         later = tour.save()
-        assert later["saved"] and later["edition_evidence"] == view["edition_evidence"]
+        assert later["saved"] and later["deferred_history"] == draft["deferred_history"]
 
-        # Back in the first season its Editions are current again; the later ones do not exist.
+        # Back in the first season the later Editions do not exist.
         tour.restore(first["saved_head_revision_id"])
         restored = tour.view()
         assert _position(restored) == (0, 5)
-        assert restored["deferred_history"] == {
-            "schema_version": "gen2_deferred_history.v1", "seasons": [], "complete": True}
-        assert restored["edition_evidence"] == first["edition_evidence"]
-        assert _merged(restored["contributions"]) == _merged(first["contributions"])
+        _same_history(tour, restored, first, position=("saved_head_revision_id", "draft_version"))
         _history(tour, 404, edition_id=recent[0])
         tour.restore(later["saved_head_revision_id"])
 
-    # Damage in an older season stops its own detail. The untouched seasons stay readable, and
-    # the full inspection refuses as before.
+    # Damage in one season stops its own detail. The untouched season stays readable, and the
+    # full inspection refuses as before.
     assert _damage(career.database, career.run, career.source, lambda text: f'"{old[0]}"' in text)
     with career.serve() as tour:
-        view = tour.view()
-        assert view["edition_evidence"] == later["edition_evidence"]
+        assert tour.view()["deferred_history"] == deferred
+        assert _history(tour, season_index=1)["edition_evidence"] == {
+            eid: full["edition_evidence"][eid] for eid in recent}
         for _ in range(2):
             assert "does not inflate" in str(_history(tour, 409, edition_id=old[0]))
             _history(tour, 409, season_index=0)
@@ -174,18 +176,41 @@ def test_matches_held_in_the_active_window_do_not_read_the_whole_career(tmp_path
         draft = tour.view()
         assert not draft["saved"] and draft["state"]["week"]["week"] == 10
         assert ordinary not in {row["edition"]["edition_id"] for row in draft["state"]["editions"]}
-        evidence = draft["edition_evidence"][ordinary]
+        assert ordinary not in draft["edition_evidence"]
+        evidence = _history(tour, edition_id=ordinary)["edition_evidence"][ordinary]
         assert len(evidence["matches"]) == 6 and len(evidence["results"]) == 7
         saved = tour.save()
-        assert saved["edition_evidence"] == draft["edition_evidence"]
+        assert saved["deferred_history"] == draft["deferred_history"]
+        assert _history(tour, edition_id=ordinary)["edition_evidence"] == {ordinary: evidence}
     with career.serve() as tour:
         assert _history(tour, edition_id=ordinary)["edition_evidence"] == {ordinary: evidence}
         reopened = tour.view()
         assert reopened["edition_evidence"] == saved["edition_evidence"]
-        assert reopened["contributions"] == saved["contributions"]
+        assert reopened["deferred_history"] == saved["deferred_history"]
     monkeypatch.delenv(closed_seasons.FLAG)
     with career.serve() as tour:
         assert "does not inflate" in str(call("GET", tour.url, 409))
+
+
+@pytest.mark.pr_critical
+def test_only_the_private_application_list_is_left_out_of_a_command_response(monkeypatch):
+    entry = {"portfolio": "p", "stage": "decide", "resolution": {"slot": 1},
+             "portfolio_result": {"applications": [1, 2, 3], "changed": [2]}}
+    preview = {"preview_fingerprint": "f", "impact": {"entry": entry, "target_week": 5}}
+    result = {"action": "resolve-live-entry", "entry": entry}
+    monkeypatch.delenv(closed_seasons.FLAG, raising=False)
+    assert closed_seasons.brief_command(preview) is preview
+    monkeypatch.setenv(closed_seasons.FLAG, "1")
+    brief = {"portfolio": "p", "stage": "decide", "deferred": {"applications": 3, "changed": 1}}
+    assert closed_seasons.brief_command(preview) == {**preview, "impact": {"entry": brief, "target_week": 5}}
+    assert closed_seasons.brief_command(result) == {**result, "entry": brief}
+    assert "portfolio_result" in entry  # the runtime keeps its complete result
+    week = {"target_week": {"week": 3}, "week": 2, "ranking": {"rows": [1, 2]}, "lifecycle": {"players": []},
+            "health_states": [], "sporting": {}, "ages": []}
+    assert closed_seasons.brief_command({"impact": week}) == {
+        "impact": {"target_week": {"week": 3}, "week": 2, "deferred": {"ranking_rows": 2}}}
+    for other in ({"entry": None}, {"impact": {"slot": 1}}, {"entry": {"stage": "draw"}}, "text"):
+        assert closed_seasons.brief_command(other) is other or closed_seasons.brief_command(other) == other
 
 
 @pytest.mark.pr_critical
@@ -277,20 +302,113 @@ def _runtime(segments, texts):
 
 
 @pytest.mark.pr_critical
+def test_saved_parts_are_built_once_per_source_and_never_after_a_foreign_write(tmp_path, monkeypatch):
+    from beta_engine.experiment_gen2.l5store import L5Store
+
+    with closing(L5Store(tmp_path / "case.db", create=True)) as store:
+        runtime = SimpleNamespace(store=store, run_id="run", pointer_id="branch", week=1, saved_parts=None)
+        built = []
+
+        def build(current):
+            assert current is runtime
+            built.append(current.week)
+            return {"entries": len(built)}
+
+        def read(name="entries"):
+            before = len(built)
+            value = closed_seasons.saved_part(runtime, name, build, lambda current: current.week)
+            return value["entries"], len(built) - before
+
+        monkeypatch.delenv(closed_seasons.FLAG, raising=False)
+        assert [read(), read()] == [(1, 1), (2, 1)] and runtime.saved_parts is None
+        monkeypatch.setenv(closed_seasons.FLAG, "1")
+        assert [read(), read(), read("attention"), read()] == [(3, 1), (3, 0), (4, 1), (3, 0)]
+        store.put_blob("an unsaved step of this very career")
+        assert read() == (3, 0)
+        runtime.week = 2
+        assert [read(), read()] == [(5, 1), (5, 0)]
+        with closing(L5Store(store.path)) as writer:
+            writer.put_blob("foreign")
+        assert [read(), read()] == [(6, 1), (6, 0)]
+        runtime.pointer_id = "fork"
+
+        def damaged(_):
+            raise G2IntegrityError("damaged")
+
+        for _ in range(2):  # a failure is never remembered
+            with pytest.raises(G2IntegrityError):
+                closed_seasons.saved_part(runtime, "entries", damaged, lambda current: current.week)
+
+
+@pytest.mark.pr_critical
+def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(monkeypatch):
+    from pydantic import BaseModel
+
+    from beta_engine.application import calendar_tour_evidence as tour_evidence
+
+    class Edition(BaseModel, frozen=True):
+        edition_id: str
+
+    class Authority(BaseModel, frozen=True):
+        edition: Edition
+        tournament_fingerprint: str
+        result_confirmed: bool = False
+
+    class Event(BaseModel, frozen=True):
+        matches: tuple[str, ...]
+
+    projected = []
+
+    def project(authority, event, slots):
+        projected.append(authority.edition.edition_id)
+        return {"matches": list(event.matches), "slots": len(slots)}, (authority.tournament_fingerprint,)
+
+    monkeypatch.setattr(tour_evidence, "project_edition", project)
+    live = tour_evidence.LiveEvidence()
+    cup = Authority(edition=Edition(edition_id="cup"), tournament_fingerprint="a")
+    other = Authority(edition=Edition(edition_id="other"), tournament_fingerprint="b")
+    event, slots = Event(matches=("m1", "m2")), [object(), object()]
+
+    def overview(*shown):
+        projected.clear()
+        rows = [live.project(authority, played, row_slots) for authority, played, row_slots in shown]
+        live.finish()
+        return rows, list(projected)
+
+    first, fresh = overview((cup, event, slots), (other, event, slots))
+    assert fresh == ["cup", "other"] and first[0] == project(cup, event, slots)
+    confirmed = cup.model_copy(update={"result_confirmed": True})
+    # A new instance of the same event, a later slot and the confirmation change nothing.
+    assert overview((confirmed, Event(matches=("m1", "m2")), (*slots, object())), (other, event, slots)) == (first, [])
+    for changed in ((cup.model_copy(update={"tournament_fingerprint": "c"}), event, slots),
+                    (cup, Event(matches=("m1", "m3")), slots), (cup, event, slots[:1]), (cup, event, [object(), slots[1]])):
+        overview((cup, event, slots))
+        assert overview(changed)[1] == ["cup"]
+    # An Edition that left the live Tour is not kept.
+    overview((cup, event, slots))
+    assert overview((other, event, slots))[1] == ["other"] and overview((cup, event, slots))[1] == ["cup"]
+
+
+@pytest.mark.pr_critical
 def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
     week, slot = '{"week":1}', '{"accepted":[],"scheduled":["%s"]}'
-    texts = {"w1": week, "a": slot % "cup", "b": slot % "cup-b", "w2": week, "c": slot % "other"}
+    texts = {"w1": week, "a": slot % "cup", "b": slot % "cup-b", "w2": '{"week":2}', "c": slot % "other"}
     segments = [(("w1", "a", "b"), ("cmd:1", "match:cup:main:R1-N1", "match:cup-b:R1-N1")),
                 (("w2", "c"), ("match:other:R1-N1",))]
     runtime, events = _runtime(segments, texts)
     scanned = []
 
-    def scan(projection, digests):
-        scanned.append(tuple(digests))
+    names = {text: name for name, text in texts.items()}
+
+    monkeypatch.setattr(closed_seasons, "_decode_event", lambda text, roster: names[text])
+
+    def scan(projection, items, *, load):
+        scanned.append(tuple(load(runtime, text, None) for text in items))
         projection.rows = {eid: (eid, ()) for eid in projection.ids if eid != "lost"}
 
     monkeypatch.setattr(closed_seasons, "_event", lambda _, digest: None)
     monkeypatch.setattr(closed_seasons, "_scan", scan)
+    monkeypatch.setattr(closed_seasons, "read_all", lambda sink, digests: (sink.get_blob(d) for d in digests))
     monkeypatch.setattr(inspection_workers, "segment_rows", lambda *_: None)
     full = []
 
@@ -349,19 +467,20 @@ def test_catalogue_follows_only_the_authenticated_directory(monkeypatch):
         runtime.closed.update({"tour.editions": sequence(editions), "cp.events": sequence(events)})
         runtime.windows.update({"tour.editions": window(editions), "cp.events": window(events)})
 
-    runtime = SimpleNamespace(closed={}, windows={}, sink=object(),
-                              state=SimpleNamespace(week=SimpleNamespace(season_index=1)))
+    runtime = SimpleNamespace(closed={}, windows={}, sink=object())
     close(["d1"], ["s"])
     reader = closed_seasons.ClosedSeasons()
     reader._refresh(runtime, 7)
-    assert projected == [()] and not reader.rows
+    assert not projected and list(reader.catalog) == ["one"]  # an overview reads no match at all
+    reader._load(runtime, ["one"])
     close(["d1", "d2"], ["s", "t"])
     reader._refresh(runtime, 7)
-    reader._refresh(runtime, 7)
-    assert [ids for ids in projected if ids] == [("two",)]
+    assert list(reader.catalog) == ["one", "two"]
+    reader._load(runtime, ["one", "two"])
+    assert projected == [("one",), ("two",)]
     # Another writer discards what was read before; a second closing of one Edition is refused.
     reader._refresh(runtime, 8)
-    assert [ids for ids in projected if ids] == [("two",), ("two",)]
+    assert not reader.rows
     close(["d1", "d2", "d3"], ["s", "t", "u"])
     with pytest.raises(G2IntegrityError, match="Duplicate closed Edition"):
         reader._refresh(runtime, 8)

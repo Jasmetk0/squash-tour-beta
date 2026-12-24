@@ -573,7 +573,8 @@ class CalendarTourService:
             ),
         }
 
-    def _inspection_from_context(self, session, run_id, branch_id, ctx, state, signed, fingerprints):
+    def _inspection_from_context(self, session, run_id, branch_id, ctx, state, signed, fingerprints, *,
+                                 state_exclude=None, live_evidence=None):
         _clock, rev, world, _health, cp, saved, _ = ctx
         checkpoint_fingerprint = (fingerprints[id(cp)][1] if id(cp) in fingerprints
             else cp.fingerprint if cp else None)
@@ -632,9 +633,12 @@ class CalendarTourService:
                 event = by_tid.get(a.edition.edition_id)
                 if event is None:
                     continue
-                evidence[a.edition.edition_id], results = project_edition(a, event, slots)
+                evidence[a.edition.edition_id], results = (
+                    project_edition if live_evidence is None else live_evidence.project)(a, event, slots)
                 if a.result_confirmed:
                     append_contributions(contributions, results, state.week, counted)
+        if live_evidence is not None:
+            live_evidence.finish()
         from beta_engine.application.calendar_global_slot_service import (
             slot_inspection,
         )
@@ -699,7 +703,7 @@ class CalendarTourService:
                 }
                 for pid in population
             ],
-            "state": state.model_dump(mode="json") if state else None,
+            "state": state.model_dump(mode="json", exclude=state_exclude) if state else None,
             "edition_evidence": evidence,
             "next_slot": slot_inspection(state, cp) if state and cp and any(a.edition.schema_version in {"calendar_tournament_edition.v2", "calendar_tournament_edition.v3", "calendar_tournament_edition.v4"} for a in state.editions) else None,
             "contributions": contributions,

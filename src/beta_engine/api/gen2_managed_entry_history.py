@@ -2,9 +2,17 @@
 
 import re
 
-from beta_engine.api.gen2_managed_viewer import _ID, ViewerUnavailable, _saved_view
-from beta_engine.api.gen2_saved_entries import published_entries
-from beta_engine.experiment_gen2 import entry_evidence, native_entry_portfolio, native_qmain
+from beta_engine.api.gen2_managed_viewer import (
+    _ID,
+    ViewerUnavailable,
+    _saved_view,
+    viewer_publication,
+)
+from beta_engine.experiment_gen2 import (
+    entry_evidence,
+    native_entry_portfolio,
+    native_qmain,
+)
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 _EDITION = re.compile(r"[A-Za-z0-9_.-]{3,80}")
@@ -75,7 +83,7 @@ def viewer_entry_history(opened, *, edition_id, revision_id=None, before_revisio
         }
         # Preserve the identical empty response for nonexistent or not yet
         # public Editions. Never offer a configured but unannounced Edition.
-        _, public = published_entries(probe, edition_id)
+        _, public = viewer_publication(probe, edition_id)
         if public is None:
             if before_revision_id is not None:
                 raise ViewerUnavailable("Entry history continuation is unavailable")

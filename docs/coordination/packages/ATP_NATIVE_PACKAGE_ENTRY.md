@@ -8,6 +8,8 @@ the draft integration and buuk are unchanged by this work. All exercises
 use disposable synthetic squash data. No historic assignment, approval,
 license, playable season or release follows from a passing check.
 
+[Latest mixed L5 evidence](#mixed-historical-and-live-main-in-one-native-l5-career)
+
 ## Historical application intake
 
 Use `compile_prestart_participation` with an independently reviewed
@@ -886,7 +888,8 @@ An independently supplied selection can be checked with
 A real committed submission in the Calendar database does not by itself
 authorize an entry in an L5 career.
 
-For the next native slice, keep historical slot evidence on the same
+Earlier design note, implemented for the single-Edition case below.
+Keep historical slot evidence on the same
 Run and Branch as its owner. Do not copy a Calendar database into L5.
 `_previous_command` and `_application_evidence` in the L5 portfolio
 currently look up live decision receipts. The native calendar cutoff
@@ -905,3 +908,112 @@ The code delta from `2887be78` has no new path overlap with #2412
 workflow. The same five paths overlap. This is a path comparison only.
 Repeat the patch check and native controls on the eventual accepted
 integration tree. No combined Fast CI or CodeScene result is claimed.
+
+## Mixed historical and live Main in one native L5 career
+
+24 December 2026 · Phase II · HOLD. This supersedes the earlier
+statement that the two paths had only been tested separately. The
+Calendar HTTP exercise remains independent. No database or application
+is moved between careers here.
+
+### Opt-in scope and evidence
+
+* Only an explicitly synthetic v3 opening notice supplies archived Main
+  groups. Each group gives a negative Run ordinal, an original decision
+  slot and an applicant count. Groups are distinct and chronologically
+  ordered. The ordinary timing template retains the entire window.
+  The live scheduler starts at W1 and preserves the actual Main close,
+  publication, Q, commitment and Draw dates. W1 as a Main cutoff and
+  multiple simultaneous Editions with this source still fail closed.
+* The synthetic allocation takes distinct player IDs in sorted order
+  among active opening professionals with a separately verified weekly
+  v87 decision strictly before the first archived slot. This uses the
+  existing preseason simulator on the actual world, clock, initial
+  Branch and seed. It leaves the opening roster unchanged. The
+  application counts and selection order are test inputs. They do
+  not model pre-Run application AI or establish historical ATP facts.
+* The ordinary historical validator checks dated participation against
+  Turn Pro, notice, clock and eligibility without a ranking. The
+  creation preview, authenticated root and signed W1 schedule bind
+  the resulting slot fingerprints. Reopening derives the same evidence
+  from that world and template. No mutable external roster is consulted.
+* Original submissions enter the existing portfolio provisionally.
+  An uninterrupted application keeps its ID and original position.
+  A live withdrawal and re-entry use the normal fresh-origin logic.
+  At the field cut a negative date requires the matching notice, original
+  submission and scope. No historical position is read as a live
+  command. An ordinary live-only schedule still refuses a negative date.
+
+### Native W52 evidence
+
+Both test slots were authored for three applicants, at (−2, 1) and
+(−1, 2). The bulletin preceded both at ordinal −3. Main closed W3,
+Q Entry ran W4–5, Draw W6, Q matches W7 and Main W8. W9 published
+the results. The first four live decision slots had no tournament
+ranking reference. All six subsequent slots retained the W3 reference.
+
+[850a9d96 on Python 3.12.10](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51603339463/job/159497289685)
+passed six new tests in 72.37 s and 16 controls in 10.75 s with
+11 deselected. In the 48-player world, 43 players confirmed, six
+from before W1 and 37 live. Two earlier and ten live applicants
+made the field. Forking before the W1 Schedule and independently
+running both paths produced identical approved fields, Main and Q
+draws. Only the original continued through play. The 11 matches had
+496 rallies and one BYE holder lost his first match. Verified all
+12 players' points, W3 Best 15, cold restart between Q and Main, three
+anchor-free audits, two restores, two forks and 22 cold log checks.
+
+[0ac14fde on Python 3.12.10](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51603974579/job/159499377393)
+extended the same path to the v11 seeded opening and the intermediate
+field decisions. All three targeted pytest processes within the test step passed.
+
+* In 98.38 s the 96-player world produced 81 confirmed applications
+  including all six earlier submissions. Main selected 21 direct
+  entrants at W3 and again at W5. Q had 14 direct entrants and two
+  outstanding WC places at W5. Both fields used the W3 publication.
+  Each WC list promoted a reserve. In Q a nominee had already qualified
+  by direct acceptance. The 40 distinct competitors included one
+  pre-Run applicant and 39 live applicants. Main 28 had four BYEs
+  and three wild cards. Q16 had eight seeds, four sections and two
+  wild cards. The 12 Q and 27 Main matches produced 2,040 rallies.
+  Checks included results, points, published rankings, Save, reopening
+  between Q and Main, two cold reads of all 39 logs, two Replay
+  audits, two restores and one fork.
+* The unchanged live-only opening control passed in 49.35 s with
+  11 matches, 531 rallies, two first-match BYE losses and 22 cold
+  log checks. Its applications all started during the Run.
+* 15 source, seed and integrity tests passed in 8.05 s. The L5 check
+  rejected a changed root fingerprint, missing proof, duplicates,
+  another Branch, altered slot, date, validation fingerprint, window
+  or application ID. The Saved head stayed unchanged.
+
+These were targeted selections on two successive commits. The
+first run reported 77 warnings in its controls and 11 deselections.
+The second reported eight warnings in the integrity selection.
+Warning details were suppressed. No broad suite was scheduled.
+
+### Integration and limits
+
+Relative to pinned #2399 `9abf0938`, the ATP branch at this check
+has 81 changed paths excluding the diagnostic workflow. The overlap
+with #2412 `f1df5bc7` is still five files. This increment touches
+two of them. Preserve the earlier single-delta integration plan. In
+native_creation, bind the opt-in historical digest before returning
+the opening. In native_entry_portfolio, preserve #2412's batched
+outcomes, receipt index, memoized live origins and paged lists.
+Include the original applications only when requested, before the
+first live decision and only for the shown Edition. Check historical
+visibility in both inspect_saved_entries and is_public. Verify the
+same origins at Main close, Final Commitment and Draw. Run the tests on
+the actual combined tree before any integration decision. The file
+comparison alone gives no combined CI or CodeScene evidence.
+
+For multiple Editions, a player can have two applications in the
+same slot. The single-Edition provisional priority of 1 cannot be
+reused independently for both. The next extension should validate
+one complete historical slot across all affected Editions and
+preserve unique player priorities across the W1 boundary. Keep
+reconstruction scoped to the current authenticated opening. Profile
+its cost before expanding to many events. The seeding review
+population remains 202 of 1,743 candidates, without new approval,
+historical assignments or changes to data rights.

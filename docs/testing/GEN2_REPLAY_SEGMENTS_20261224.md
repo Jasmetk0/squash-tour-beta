@@ -59,6 +59,9 @@ jako v jednom procesu, Restore uprostřed s dalším hraním, pokračování od 
 rozsah, dvě podvržené revize v různých úsecích (hlásí se první), podvržená revize jen v posledním
 úseku, zabitý proces a Fork s vlastním ukazatelem větve. Nezávislé review logiku úseků nerozbilo.
 
+Dále 11 souborů testů auditu, Replay, Finals, Forku a přenosu mezi formáty nad touto větví:
+51 testů prošlo.
+
 ## Co zůstává otevřené
 
 - Měřená je jedna kariéra na jednom stroji.

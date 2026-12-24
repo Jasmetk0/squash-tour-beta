@@ -4,6 +4,14 @@
 Internal synthetic verification only. No production package, ATP approval,
 distribution, integration into buuk or merge recommendation.
 
+## Final handoff · 24 December
+
+Use the [final Czech handoff in #2401](https://github.com/Jasmetk0/squash-tour-beta/pull/2401#issuecomment-8024772688)
+and [the terminal campaign disposition](#two-season-campaign-terminal-disposition--24-december).
+The branch is the isolated verification overlay on pinned #2399.
+The last exercised application tree is `a4bf5c0`. Verify and transfer
+the targeted dependency slices on the coordinator-approved base.
+
 ## Current checkpoint · 24 December
 
 * [Full-volume opening and recovery](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51495835209/job/159142406247):
@@ -1388,3 +1396,37 @@ verdict was not available via the GitHub status connector.
 ## Two large-field W52 seasons · 24 December
 
 The next scoped verification selects the existing full campaign and its separate original-root Replay test. The complete fixture requires 965 matches through S2W1 and 1,986 through S3W1 in one generated career. The second season includes one 192-player Qualification and a distinct version of the Main champion award. The test verifies cold results, Official ranking and expiry, the exact prior-season Entry reference after rollover, and Replay of the same final Saved head. The existing per-segment, cold-start and Replay timeouts stay in place. The outer isolated job allows 50 minutes for both seasons and the audit. No career outputs are uploaded.
+
+
+## Two-season campaign terminal disposition · 24 December
+
+[The isolated job at `a4bf5c0`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51531301315/job/159258044942)
+was cancelled at the 50-minute job limit. The log shows execution
+reaching the following checkpoints.
+
+| Checkpoint | Logged evidence |
+| --- | --- |
+| S2W1 | 965 confirmed matches in five editions. The cold check reopened the exact Saved head and verified all results, points and Official ranking in 115.220 s. |
+| S2W26 | The next native segment returned its Saved head at 1,452 cumulative matches. Its Draw used the verified previous-season Entry reference. |
+| S2W34 | A further 239 W34 matches were confirmed and saved, bringing the logged confirmed total to 1,691 across nine editions. |
+| S3W1 and root Replay | The expected 1,986-match S3W1 milestone and its cold verification were absent from the log. Pytest did not reach the separate root Replay case. |
+
+The log contains a cancellation at 08:47:57 CET and no assertion or
+integrity error. This gives performance and progress evidence up to
+the stated checkpoints. The separate [965-match root audit](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51527358144/job/159245196127)
+and [220-match two-season acceptance](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51485360122/job/159107740775)
+remain the completed native proofs of their respective scopes. Use
+the saved S2W26 segment boundary and the W34 confirmation as
+measurement targets once the coordinator approves the common base.
+Compare per-segment Save, history validation and Replay costs before
+repeating the large campaign. A longer run belongs in an authorized
+private execution environment or an isolated matched comparison.
+The overnight jobs did not upload any databases.
+
+The verified prestart diagnostics are read-only and preserve the
+existing native refusal. Prioritize a versioned Q16 policy with eight
+seeds after agreement on the common Draw owner. Direct-run
+prestart evidence, historical season and edition rules, explicit
+approval scopes and source rights are still required for ATP Earth
+2000–26. Consider the existing chronological archive option for new
+ordinary packages separately from already signed archive orders.

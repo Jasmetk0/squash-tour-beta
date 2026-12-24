@@ -123,3 +123,61 @@ def test_valid_draw_cannot_cross_run_or_edition_review():
     rt.branch_id = root.world.branch_id
     with pytest.raises(G2IntegrityError, match="original Draw|another source"):
         _original_draw(rt, spec)
+
+
+def test_prior_draw_precedes_other_live_entry_and_survives_list_closure(tmp_path):
+    from tests.api.test_gen2_native_entry_portfolio import finish_due
+    from tests.api.test_gen2_ordinary_template_l5_bulletin import _with_notice
+    from tests.api.test_gen2_ordinary_template_package import CLOCK, _play, _selection, _source
+
+    req = _opening()
+    early, = req.editions
+    source = _source(CLOCK, OPEN28, event="synthetic-z", week=6)
+    later = _selection(source, OPEN28, format_template=early.components.format_template)
+    later = _with_notice(later.model_copy(update={"nominations": early.nominations}))
+    mixed = req.model_copy(update={"editions": (early, later)})
+    career = _create(tmp_path, mixed, players=96, entry_result="entry_portfolio_result.v2")
+    original = career.opening["prestart_draws"][EVENT]
+    with career.serve() as tour:
+        before = tour.view()["entry_portfolio"]["edition_lists"][0]["applications"]
+        schedule = _step(tour, "schedule")
+        assert set(schedule["prestart_draws"]) == {EVENT}
+        adopted = _step(tour, "adopt-draw")
+        assert adopted["original_draw_fingerprint"] == schedule["prestart_draws"][EVENT]
+        for _ in range(2):
+            decision = _step(tour, "decide")
+            assert not decision["portfolio_result"]["closed"]
+            apps = decision["portfolio_result"]["applications"]
+            assert any(a["edition_id"] == "synthetic-z" for a in apps)
+            assert sum(a["edition_id"] == EVENT and a["status"] == "confirmed" for a in apps) == 43
+            assert tour.view()["entry_portfolio"]["edition_lists"][0]["applications"] == before
+        assert [len(r) for r in _play(tour, early.source.schedule.qualification)] == [8, 4]
+        tour.step("transition", "enter-w2")
+        tour.save()
+        first, second = finish_due(tour, 2)
+        closed, = first["portfolio_result"]["closed"]
+        assert closed["edition_id"] == EVENT and closed["applications"] == 44
+        assert not second["portfolio_result"]["closed"]
+        assert all(a["edition_id"] != EVENT for a in second["portfolio_result"]["applications"])
+        head = tour.view()["saved_head_revision_id"]
+    with career.serve() as tour:
+        view = tour.view()
+        assert view["entry_portfolio"]["edition_lists"][0]["applications"] == before
+        row, = view["state"]["editions"]
+        assert row["canonical_binding"]["draw_input"] == original["draw_input"]
+        assert view["entry_portfolio"]["edition_lists"][0]["draw_outcome"] == "drawn"
+    assert career.audit()["head"] == head
+    print("W52 prior Draw, W1 live decisions and Q12, W2 closed 44, cold and Replay preserved field")
+
+
+def test_w1_cannot_fill_a_missing_qualifier_with_a_live_player():
+    from beta_engine.experiment_gen2.native_creation import _prepare
+    from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
+    from tests.api.test_gen2_ordinary_template_package import CLOCK
+    from tests.api.test_gen2_ordinary_template_prior_publication import _generation
+
+    # 28 Main, 16 Q submissions and one explicit Q withdrawal.
+    request = _closed(_players(), version=7, effective=-2, play=1, shape=OPEN32, with_wc=False)
+    doc = compile_native_template_package(request)
+    with pytest.raises(ValueError, match="OPENING_DRAW_INCOMPLETE"):
+        _prepare("Synthetic native W52", CLOCK, _generation(96), doc)

@@ -39,11 +39,11 @@ jobs:
       - name: Verify opening Draw adoption and W1 play
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_w1_play.py::test_w1_direct_32_without_wc tests/api/test_gen2_ordinary_template_w1_play.py::test_native_play_in_w1 &
-          career=$!
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_prestart_draw.py tests/api/test_gen2_ordinary_template_w1_play.py tests/api/test_gen2_ordinary_template_w1_draw.py -k "not native_play and not direct_32 and not other_w1 and not v2_closed" &
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_w1_play.py::test_prior_draw_precedes_other_live_entry_and_survives_list_closure &
+          mixed=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_w1_play.py::test_w1_cannot_fill_a_missing_qualifier_with_a_live_player tests/domain/test_entry_timing_template.py tests/api/test_gen2_ordinary_template_wild_cards.py -k "not native_w52" &
           controls=$!
           status=0
-          wait "$career" || status=1
+          wait "$mixed" || status=1
           wait "$controls" || status=1
           exit "$status"

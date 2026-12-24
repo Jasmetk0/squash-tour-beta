@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import socket
 import threading
 import time
 from typing import Self
@@ -12,12 +11,7 @@ import pytest
 from sqlalchemy import text
 
 from beta_engine.main import create_app
-
-
-def _free_port() -> int:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
-        server_socket.bind(("127.0.0.1", 0))
-        return int(server_socket.getsockname()[1])
+from tests.support.ports import free_port as _free_port
 
 
 class ApiServer:

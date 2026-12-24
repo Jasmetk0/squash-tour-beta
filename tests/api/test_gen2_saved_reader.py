@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from beta_engine.api import gen2_managed_history as history
-from beta_engine.experiment_gen2 import native_qmain, saved_reader
+from beta_engine.experiment_gen2 import native_qmain, saved_reader, verified_heads
 from beta_engine.experiment_gen2.internal import configure_internal_runtime
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from tests.api.test_gen2_native_qmain_season_campaign import (
@@ -53,6 +53,8 @@ def test_kept_reader_serves_equal_pages_and_never_outlives_a_write(tmp_path, mon
 
     monkeypatch.setattr(runtime_l2, "INCR", True)  # read on import, which another test may have done
     monkeypatch.setattr(runtime_l2, "SHARE", True)
+    # That switch skips a repeated proof of the same head, and this test counts them.
+    monkeypatch.delenv(verified_heads.FLAG, raising=False)
 
     proofs, verify = [], native_qmain.verify_live_sources
     monkeypatch.setattr(native_qmain, "verify_live_sources",

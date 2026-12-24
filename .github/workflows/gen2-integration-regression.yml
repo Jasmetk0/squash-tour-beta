@@ -30,6 +30,8 @@ jobs:
         # answer of the overview, and most contracts here read the complete one.
         # test_gen2_closed_seasons.py and test_gen2_admin_reads_combined.py turn it
         # on themselves, so every mode still runs it together with its switches.
+        # A test whose subject is one switch, or the plain path without it, sets that
+        # switch itself. It must pass in every mode, never be left out of one.
         mode:
           - {id: 'off-compiled', name: 'switches off, compiled verified', native: 'verify', value: '0', plain: '0', heads: '0', extra: '0'}
           - {id: 'off-python', name: 'switches off, Python fallback', native: 'off', value: '0', plain: '0', heads: '0', extra: '0'}

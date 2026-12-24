@@ -48,8 +48,12 @@ označí jako začleněné, protože jejich verze budou předky `buuk`.
    Jinak se stejná historie přečte v hlavním procesu, pomaleji a se stejnými kontrolami.
 2. **Port testovacího serveru.** Dva souběžné testovací procesy mohly dostat stejný
    port a test pak mluvil s cizím serverem. Projevilo se to jednou jako náhodná chyba 404.
-3. **Test uložené čtečky** počítá opakované důkazy, které `VERIFIED_HEADS`
-   odstraňuje. Tento přepínač si teď sám vypíná.
+3. **Čtyři testy závisely na okolním nastavení.** Tři selhaly jen v některém režimu, čtvrtý v každém.
+   Test uložené čtečky počítá důkazy, které `VERIFIED_HEADS` odstraňuje. Test výběru
+   úseků historie používá zástupná jména, která `SEALED_MATCHES` hledá v databázi. Test
+   hustého uložení začínal z databáze, která už hustá byla, a v režimu `verify` vypínal
+   zapisovač, který kontrola potřebuje. Test katalogu kariér zakládal kariéru přímo
+   v procesu pytestu. Podmínky si teď nastavují samy, kontroly zůstaly stejné.
 4. **Regrese v pěti režimech** místo čtyř: vypnuto s kontrolou kompilátu, vypnuto
    s čistým Pythonem, profil v režimu `verify`, profil zapnutý, a profil se všemi
    volitelnými přepínači mimo něj.
@@ -116,8 +120,8 @@ Přepínač `SQUASH_GEN2_PROFILE` v tomto PR není. Je to návrh k rozhodnutí.
    znamenají starší, paměťově náročnější cesty. Na stromu `e3246677` (před opravou
    z části 2) v S2 W40 trvala první stránka po restartu 535 s se špičkou 8 339 MiB,
    při dalším hraní 9 292 MiB. Celá
-   sezona proklikaná se zapnutými přepínači měla špičku 4 099 MiB. Čas i paměť jdou
-   na čtení celé historie pro první pohled, které `HISTORY_ON_DEMAND` odkládá. Hrát
+   sezona proklikaná ve webu s navrženým profilem (strom `602023856`) měla špičku
+   3 659 MiB. Čas i paměť jdou na čtení celé historie pro první pohled, které `HISTORY_ON_DEMAND` odkládá. Hrát
    76 turnajů v Adminu proto doporučuji jen s profilem. To je hlavní důvod rozhodnout
    o něm brzy.
 2. **Náhoda nové kariéry závisí na technických údajích.** Ve výchozím režimu změní sport

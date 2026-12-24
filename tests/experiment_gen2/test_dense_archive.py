@@ -186,6 +186,7 @@ def test_a_real_save_stores_denser_and_restore_continues_from_it(tmp_path, monke
         _copy(source, target)
         env = {**os.environ, dense_archive.FLAG: mode, "SQUASH_GEN2_CPP_CANONICAL": "off",
                "PYTHONPATH": os.pathsep.join(filter(None, sys.path))}
+        env.pop("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", None)  # its proof mode needs the compiled writer
         result = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(target)],
                                 capture_output=True, text=True, timeout=180, env=env)
         assert result.returncode == 0, (result.stderr, result.stdout)

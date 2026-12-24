@@ -895,6 +895,7 @@ class L2Runtime:
 
     def _patches(self, captured):
         import beta_engine.application.calendar_tour_service as service_module
+        import beta_engine.infrastructure.db.calendar_sporting_checkpoint as checkpoint_module
         import beta_engine.infrastructure.db.player_health_state as health_module
 
         def replace_checkpoint(_session, *, previous, successor, **_kw):
@@ -914,6 +915,8 @@ class L2Runtime:
 
         stack = contextlib.ExitStack()
         stack.enter_context(mock.patch.object(service_module, "replace_checkpoint", replace_checkpoint))
+        # A group tie decision resolves the writer from its own module at the call.
+        stack.enter_context(mock.patch.object(checkpoint_module, "replace_checkpoint", replace_checkpoint))
         stack.enter_context(mock.patch.object(service_module, "put_lifecycle", put_lifecycle))
         stack.enter_context(mock.patch.object(service_module, "get_lifecycle", get_lifecycle))
         stack.enter_context(mock.patch.object(health_module, "put_health", put_health))
@@ -961,7 +964,7 @@ class L2Runtime:
     def _preview_general(self, command):
         from beta_engine.application.calendar_tour_service import CalendarTourService
 
-        if command.action in {"initialize", "adopt-saved-draw", "policy", "resolve-group-tie", "withdraw-group"}:
+        if command.action in {"initialize", "adopt-saved-draw", "policy", "withdraw-group"}:
             raise G2Unsupported(f"Gen II-L2 does not implement {command.action}")
         captured = {}
         with self._patches(captured), (self._incremental() if INCR else contextlib.nullcontext()):

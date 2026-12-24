@@ -111,19 +111,21 @@ Přepínač `SQUASH_GEN2_PROFILE` v tomto PR není. Je to návrh k rozhodnutí.
 
 ## 5. Zbývající rizika
 
-1. **Výchozí stav potřebuje víc paměti než profil.** Vypnuté přepínače znamenají
-   starší, paměťově náročnější cesty. První měření ručního hraní FAX sezony v Adminu
-   mělo s vypnutými přepínači kolem S2 W18 špičku 6,6 GiB v hlavním procesu, se
-   zapnutými 3,1 GiB. Kdo bude po začlenění hrát FAX kariéru bez profilu, může
-   překročit 8 GiB. To je hlavní důvod rozhodnout o profilu brzy.
-2. **Nová kariéra závisí na přesné verzi Pythonu** (nález v komentáři 8031461280 u #2412).
-   Text verze vstupuje do otisku výchozí populace, proto stejný seed v 3.12.3 a 3.12.10
-   založí jinou kariéru. Chování je starší než tento PR. **Radim rozhodl 24. 12.:** stejný
+1. **S vypnutými přepínači překročí FAX kariéra v Adminu 8 GiB.** Vypnuté přepínače
+   znamenají starší, paměťově náročnější cesty. Na stromu `e3246677` (před opravou
+   z části 2) v S2 W40 trvala první stránka po restartu 535 s se špičkou 8 339 MiB. Celá
+   sezona proklikaná se zapnutými přepínači měla špičku 4 099 MiB. Čas i paměť jdou
+   na čtení celé historie pro první pohled, které `HISTORY_ON_DEMAND` odkládá. Hrát
+   76 turnajů v Adminu proto doporučuji jen s profilem. To je hlavní důvod rozhodnout
+   o něm brzy.
+2. **Náhoda nové kariéry závisí na technických údajích.** Ve výchozím režimu změní sport
+   při stejném seedu název kariéry nebo formát přihlášek, protože čtyři losování používají
+   `run_id`. Na verzi Pythonu závisí jen starší `checkpoint.v1`. Příčina, měření a návrh:
+   `docs/testing/GEN2_SPORT_RNG_INDEPENDENCE_20261224.md`. **Radim rozhodl 24. 12.:** stejný
    seed, pravidla a vstupy mají dát stejnou kariéru v každé verzi Pythonu a na každém
-   systému. Oprava přijde až po začlenění #2412 jako samostatný verzovaný RNG kontrakt.
-   Verze Pythonu se bude dál zaznamenávat jen pro diagnostiku. Existující kariéry si
-   zachovají determinismus, Replay, Restore i Fork. Do té doby se verze Pythonu
-   v aplikaci a v CI nesmí měnit.
+   systému. Oprava přijde až po začlenění #2412 jako samostatný verzovaný kontrakt,
+   existující kariéry si zachovají determinismus, Replay, Restore i Fork. Shoda celé
+   sezony mezi operačními systémy ověřená není.
 3. **Paměť a čas otevření u velmi dlouhých kariér.** Na kódu #2399 trvalo otevření po
    deseti sezonách 714 s se špičkou 4,8 GiB. Hodnoty společné verze měří samostatný běh.
 4. **Pomocné procesy pro zápasy.** Výsledek spočítaný vedle nese otisk, ale znovu ho
@@ -155,12 +157,12 @@ sezonou zjistit, jestli se výsledek změnil. Tuhle vlastnost je potřeba chrán
 4. **Příliš velké soubory.** `runtime_l5.py`, `native_entry_portfolio.py` a `gen2ManagedTour.ts`
    mají mnoho odpovědností a `runtime_l5.py` měnila skoro každá větev. Rozdělit je má smysl až
    po začlenění, po jednom a beze změny chování.
-5. **Prostředí je součástí identity** (riziko 2). Identita kariéry má záviset na pravidlech
-   a vstupech, ne na tom, čím byla spuštěná.
+5. **Sportovní náhoda není oddělená od technické identity** (riziko 2). Do losu se dostane
+   cokoli, co se do kariéry uloží. Má záviset jen na pravidlech a sportovních vstupech.
 6. **Dva světy testů.** Část testů stále popisuje Gen I. Prodlužují regresi a při změně
    Gen II často padají z důvodu, který s hrou nesouvisí.
 
 **Doporučené pořadí po začlenění:** rozhodnout o profilu a zavést ho jedním přepínačem,
-zavést nový RNG kontrakt nezávislý na verzi Pythonu, odstranit nepoužité cesty,
+zavést nový kontrakt sportovní náhody, odstranit nepoužité cesty,
 potom formát historie. MatchEngine v C++ až po něm: zápasy už běží souběžně, zatímco
 paměť a čas otevření rostou s každou sezonou.

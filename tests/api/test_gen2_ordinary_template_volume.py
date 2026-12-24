@@ -1,5 +1,6 @@
 """Verify the native compiler at a full synthetic ATP-sized roster."""
 from collections import Counter
+from time import perf_counter
 
 import pytest
 
@@ -194,6 +195,10 @@ def test_full_volume_native_calendar_completes_the_first_w52_season(tmp_path):
         assert all(row.get("canonical_binding") is None for row in future.values())
         last = future[request.editions[-1].source.edition_id]["edition"]
         assert last["week"]["season_index"] == 26 and last["point_table"]["champion"] == 111
-    _replay_from_root(career, result)
-    print(f"W52 full-volume season completed_editions=60 matches=660 "
-          f"players_over_Best15={cut} future_editions=1560 reached=S2W1 replay=1", flush=True)
+    print(f"W52 full-volume season completed_editions=60 matches=660 players_over_Best15={cut} "
+          "future_editions=1560 reached=S2W1 cold_ranking=verified", flush=True)
+    audit_started = perf_counter()
+    print("W52 full-volume season anchor-free replay started", flush=True)
+    _replay_from_root(career, result, timeout=1_200)
+    print(f"W52 full-volume season anchor-free replay verified "
+          f"elapsed={perf_counter()-audit_started:.3f}s", flush=True)

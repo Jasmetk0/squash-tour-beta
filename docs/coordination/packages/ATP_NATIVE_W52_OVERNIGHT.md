@@ -4,6 +4,30 @@
 Internal synthetic verification only. No production package, ATP approval,
 distribution, integration into buuk or merge recommendation.
 
+## Current checkpoint · 24 December
+
+* [Natively verified at bcf3557a](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51495835209/job/159142406247): exact
+  1,620-edition roster, two played W9 tournaments, 22 real matches,
+  cold Official publication, Restore and the same continued result
+  on a fork. Both lines replayed from root.
+* [Exact in-season award revisions](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51495835209/job/159142405900):
+  three editions, 33 matches, separate Q round awards and Official
+  accounting under versions 1, 2 and 1.
+* [Q16 with and without WC](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51495088958/job/159139994085):
+  seven targeted checks. Native v3/v13 retain four seeds. The
+  authenticated proposed revision compares eight, on the same Saved
+  field and publication. Its opt-in Draw authority remains open.
+* [First full-volume W52 season](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51496677955/job/159145136964):
+  all 60 editions and 660 matches reached S2W1. Cold Best 15 was
+  checked. The CI job was canceled during the final Replay. Keep this
+  independent of the completed short-roster Replay evidence.
+
+The [coverage screen](ATP_NATIVE_EVIDENCE_SCREEN.md) indexes the
+27-season evidence and the next contracts. Keep #2399 and #2401
+pinned and on HOLD, and use only this verification branch for the
+controlled follow-through. Synthetic acceptance and historical
+approval have separate gates.
+
 ## Integration boundary
 
 * Branch `verification/atp-native-w52-20261223` starts at the coordinator's
@@ -28,6 +52,20 @@ distribution, integration into buuk or merge recommendation.
   already includes the template foundation, carry only the subsequent
   adapter, tests and relevant notes. Otherwise reconcile the foundation
   once against that base. Do not promote the temporary engine candidate.
+
+### Foundation readback at 04:08 CET
+
+The tree at 321887e1 has the same 12 added #2401 blobs as
+f51d6d4a. Its only differing foundation blob, `draw_authority.py`,
+is byte-identical to the earlier 91fad190 reconciliation
+(`83fddbcad0141c630915e080967e04ba7811aeff`). The 37-file delta
+from pinned #2399 includes the four new domain modules, the one
+reconciled Draw module and five native experimental adapters.
+The other changes are targeted checks and documentation.
+Comparing the entire overnight branch against #2401 would also
+show unrelated engine history from #2399. Use the already
+reviewed localized transfer and agree the common integration
+base before copying any part of that comparison.
 
 ## Execution evidence
 
@@ -914,3 +952,26 @@ The first-season points must match the Best 15 proof for two
 distinct editions in the same week, and 1,560 future editions
 must retain their authored bindings without Draw. This is a
 scheduled CI probe. Treat it as pending until its evidence is read.
+
+## 04:31 CET · 60 editions played at full roster size
+
+[321887e1](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51496677955/job/159145136964)
+scheduled the exact 1,620-edition roster, completed 30 active weeks
+with two ordinary editions each, and saved 660 real distinct matches
+across three independently reopened segments. The first 12 active
+weeks played 264 matches, the next 18 played 396, and the final segment
+reached S2W1 under the native season transition. Cold opening verified
+all 60 editions and their per-player Best 15 totals. The five highest
+eligible-result counts were 60 each. The two played segments alone
+reported 210.543 s and 439.327 s through their final confirmation.
+The job was canceled at its 25-minute budget. Its final audit
+subprocess was still present at cleanup and no Replay result was
+reported. Retention of the future roster is checked again by the
+targeted retry before Replay, with an explicit summary.
+
+The next acceptance reruns only this fixture. It keeps both the
+cold proof and the native CLI Replay from the parentless root, with
+no anchors. Only the time allowed for this isolated stress test
+changes. The 42-minute job and 1,200-second audit budget also allow
+phase evidence and an explicit timeout if Replay still cannot finish.
+No normal CI threshold or native runtime behavior changes.

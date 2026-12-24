@@ -96,11 +96,10 @@ def _assert_best_fifteen_by_edition(view, edition_weeks, matches, clock, target)
     return cut, counted
 
 
-def _replay_from_root(career, view, *, branch=None):
-    # Use the long native acceptance budget already used by the full-season
-    # Finals test. Keep the same anchor-free Replay proof.
+def _replay_from_root(career, view, *, branch=None, timeout=600):
     result = subprocess.run(
-        invoke("audit", career.database, *career.owner(branch)), check=True, capture_output=True, text=True, timeout=600,
+        invoke("audit", career.database, *career.owner(branch)),
+        check=True, capture_output=True, text=True, timeout=timeout,
     )
     audit = json.loads(result.stdout)
     assert audit["anchor"] == "not-used" and audit["started_at"] == career.root

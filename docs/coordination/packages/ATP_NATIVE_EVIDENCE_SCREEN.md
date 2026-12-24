@@ -166,12 +166,90 @@ set the evidence boundary for later historical assignments.
 | Gate | Native evidence required for the first supported case |
 |---|---|
 | Separate Main and Q publications | Save each reference at its actual cut. Use two genuinely different published orders in the fixture, including a Main applicant carried into Q. Specify which snapshot controls that player's admission and Q seed. Bind both publications and the decision source through Draw, cold inspection, Replay and Restore. The current `verify_draw` contract authenticates a single publication. |
-| First-season Entry before Run start | Compare a synthetic early edition against the existing reviewed historical Edition timing and historical participation contracts in #2083 and #2085. Preserve the running career's normal `RunWeekPosition`. Explicitly require the reviewed qualifying publication, prior announcement and valid eligible applications. Reject absent, later or wrong-scope evidence before it reaches any Draw. |
+| First-season Entry before Run start | Compare a synthetic early edition against the existing reviewed historical timing and participation contracts in #2083 and #2085. `PrestartEntryTiming` requires prestart announcement, Main open and ranking, even when later windows reach W1. A prestart announcement with an in-Run ranking is a separate case. Preserve normal `RunWeekPosition`. Reject absent, later or wrong-scope evidence before Draw. |
 | Q in a preceding Run season | Verify that Q winners, resolved Main placeholders and the single owned edition survive the ordinary W52 transition, with ranking assigned on its actual publication week after Main. Preserve gates on early Main play and duplicate confirmation, plus Restore on both sides of W52. A previous-season Entry reference alone cannot exercise this. |
 
 A season may remain blocked on historically effective Official rules or
 source clearance even after all three engine scenarios pass. Use the
 separate annual gates for that decision.
+
+The pinned engine already has a reviewed Entry reader and a Saved Draw
+participation check. Reuse [the reviewed timing implementation](https://github.com/Jasmetk0/squash-tour-beta/blob/321887e18ba0e2650048c6ffed3c5220e607c24b/src/beta_engine/application/prestart_entry_timing.py#L139)
+and [the participation verifier](https://github.com/Jasmetk0/squash-tour-beta/blob/321887e18ba0e2650048c6ffed3c5220e607c24b/src/beta_engine/application/prestart_draw.py#L8)
+as integration references. The existing
+[FAX opening root](https://github.com/Jasmetk0/squash-tour-beta/blob/321887e18ba0e2650048c6ffed3c5220e607c24b/src/beta_engine/application/fax_native_opening_root.py#L166)
+derives its starting ranking from confirmed publications and authenticates
+specific FAX opening editions. Extract common evidence only if the
+coordinator chooses that contract for direct native Category creation.
+Approval of a historical publication still belongs to the source package
+and has to survive Preview, Save, cold restart and Replay.
+
+### Exact boundary for historically effective Official rules
+
+The current native Tour publishes through
+[`L5Runtime.calculate_tour_ranking`](https://github.com/Jasmetk0/squash-tour-beta/blob/321887e18ba0e2650048c6ffed3c5220e607c24b/src/beta_engine/experiment_gen2/runtime_l5.py#L1153)
+and selects the existing [`effective_policy`](https://github.com/Jasmetk0/squash-tour-beta/blob/321887e18ba0e2650048c6ffed3c5220e607c24b/src/beta_engine/domain/tournaments/calendar_tour.py#L692).
+`OfficialRankingPolicy` currently versions Best N and the tie-break
+scheme. The stock [prospective Policy action](https://github.com/Jasmetk0/squash-tour-beta/blob/321887e18ba0e2650048c6ffed3c5220e607c24b/src/beta_engine/application/calendar_tour_service.py#L1679)
+already rejects elapsed and duplicate effective weeks. The
+[native checkpoint guard](https://github.com/Jasmetk0/squash-tour-beta/blob/321887e18ba0e2650048c6ffed3c5220e607c24b/src/beta_engine/application/calendar_tour_service.py#L836)
+explicitly excludes that action for v11–v13. An independently supplied
+ranking-policy digest in a review packet attests to the observed policy
+at one publication. A different digest cannot activate another one.
+
+An expiry rule is a separate contract. The
+[canonical Edition check](https://github.com/Jasmetk0/squash-tour-beta/blob/321887e18ba0e2650048c6ffed3c5220e607c24b/src/beta_engine/domain/tournaments/calendar_tour.py#L307)
+ties validity to the frozen calendar length of its Draw binding.
+The [ranking result](https://github.com/Jasmetk0/squash-tour-beta/blob/321887e18ba0e2650048c6ffed3c5220e607c24b/src/beta_engine/domain/rankings/calendar_official.py#L41)
+can already carry its own validity, and
+[ranking publication](https://github.com/Jasmetk0/squash-tour-beta/blob/321887e18ba0e2650048c6ffed3c5220e607c24b/src/beta_engine/domain/rankings/calendar_official.py#L166)
+uses that value when present. Extending an Edition's authored window
+therefore needs a versioned source and Saved binding at the Edition
+owner. A Best N policy change alone cannot provide this extension.
+
+* An initial synthetic release probe should bind two prospective
+  policy revisions to exact Run positions, with enough actual editions
+  to cross both Best N limits. It must attest the older publication
+  retained by any already opened Entry, activate the new policy only
+  on its effective publication, and verify either side of the change
+  by cold Restore, continued play and root Replay.
+* A separate validity probe should complete two played editions under
+  different authored validity windows. Assert that an older award can
+  expire while a later award stays counted, that already published
+  rankings keep their exact bytes, and that a restore before the expiry
+  reproduces both boundary rankings.
+* Document historical exceptions for mandatory results, bonus points,
+  frozen ranking dates or rollover before touching their policies.
+  They need evidence for applicability and whether past awards are
+  carried forward, replaced, extended or left alone. Current Race
+  selection and synthetic fixed-stage awards establish useful separate
+  controls for those future proposals.
+
+### Historical source review for ranking tests
+
+Three existing evidence packets define separate probes. They still
+require an exact approved rule and edition scope before activation.
+
+* Opening 2000 requires an independently reviewed carryover or
+  initialization choice. The prior [transition audit](https://github.com/Jasmetk0/squash-tour-beta/blob/681c0d06094dfd1c949a152d0e5aabf9fac70e9a/docs/data/tennis_research/season_rules/1990-2002/ranking_transition_2000_audit.md)
+  leaves exact per-result conversion, rounding and bonus treatment
+  open. Test the first two authenticated published snapshots and
+  the original qualifying Entry publication. Do not initialize
+  directly from a guessed aggregate multiplier.
+* The [Modified Best 18 audit](https://github.com/Jasmetk0/squash-tour-beta/blob/681c0d06094dfd1c949a152d0e5aabf9fac70e9a/docs/data/tennis_research/season_rules/1990-2002/modified_best18_audit.md)
+  distinguishes a forced zero from an authorized substitute result.
+  Model those decisions from an admission or commitment witness.
+  The ranking calculator's existing disciplinary zero does not
+  establish that historical eligibility rule. The separate
+  [publication and expiry audit](https://github.com/Jasmetk0/squash-tour-beta/blob/681c0d06094dfd1c949a152d0e5aabf9fac70e9a/docs/data/tennis_research/season_rules/1990-2002/ranking_calendar_expiry_audit.md)
+  supplies a Finals boundary for an explicit expiry probe and
+  preserves uncertainty for other editions.
+* The [2020 freeze and replacement audit](https://github.com/Jasmetk0/squash-tour-beta/blob/5a900db2caddb00884b5e61124c379595ca6d633/docs/data/tennis_research/season_rules/2020/covid_ranking.md)
+  keeps distinct effective periods, carryover and replacement
+  evidence. First test the transition using approved synthetic awards
+  and persisted original publications. Require a separately approved
+  rule for whether a pre-change contribution is retained, subject
+  to a later replacement or removed at the ordinary expiry.
 
 ## Runtime crosswalk · 24 December
 

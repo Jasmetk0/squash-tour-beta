@@ -1,6 +1,7 @@
 """Expand only repository keys for the internal, unapproved seed component reviews."""
 import argparse
 from collections import Counter
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -11,11 +12,26 @@ SCOPE = ROOT / "docs/coordination/packages/ATP_Q16_REVIEW_SCOPE.json"
 EXTENSION = SCOPE.with_name("ATP_SEED_REVIEW_EXTENSION.json")
 LEGACY = "qualification-seeding-review-scope.v1"
 EXTENDED = "qualification-seeding-review-scope.v2"
+# The two independently recorded Git blobs at 040d897e. A new review
+# population needs its own explicit pin, even if all counts stay the same.
+REVIEW_BLOBS = {
+    LEGACY: "df47ddd245cd9c78618983ab9e0b4cce65caf833",
+    EXTENDED: "1aa63ddfa32caebd4900f03ae5b8770fe84f0a19",
+}
 # Each tuple gives Main, qualification sections, and independent candidate count.
 EXPECTED = {
     LEGACY: ((28, 4, 103), (32, 4, 67)),
     EXTENDED: ((32, 6, 3), (48, 4, 1), (48, 6, 2), (56, 7, 8), (96, 12, 18)),
 }
+
+
+def _pinned_packet(path, schema):
+    # Read once. Normalize checkout line endings before comparing Git blobs.
+    data = path.read_text(encoding="utf-8").encode("utf-8")
+    blob = subprocess.check_output(["git", "hash-object", "--stdin"], input=data, cwd=ROOT).decode().strip()
+    if blob != REVIEW_BLOBS[schema]:
+        raise ValueError("Seed scope differs from its pinned draft")
+    return json.loads(data)
 
 
 def profile_paths(commit, year):
@@ -97,17 +113,42 @@ def combined_scope(original, extension, read_paths=profile_paths):
     return rows
 
 
+def component_digests(packets, rows):
+    """Fingerprint each complete draft component and its exact expanded roster."""
+    groups = {}
+    for packet in packets:
+        for component in packet["components"]:
+            key = component["id"], component["revision"]
+            if key in groups:
+                raise ValueError("Duplicate seed component")
+            groups[key] = {"component": component, "members": []}
+    seen = set()
+    for row in sorted(rows, key=lambda r: r["candidate"]):
+        key = row["component"], row["revision"]
+        if key not in groups or row["candidate"] in seen:
+            raise ValueError("Unknown or duplicate seed assignment")
+        seen.add(row["candidate"])
+        groups[key]["members"].append([row["candidate"], row["commit"]])
+    for (name, revision), payload in sorted(groups.items()):
+        data = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        yield name, revision, len(payload["members"]), sha256(data).hexdigest()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--all-seed-scopes", action="store_true")
-    parser.add_argument("--summary", action="store_true", help="Only aggregate counts, suitable for CI")
+    parser.add_argument("--summary", action="store_true", help="Only aggregate counts and component digests, suitable for CI")
     args = parser.parse_args()
-    base = json.loads(SCOPE.read_text(encoding="utf-8"))
+    base = _pinned_packet(SCOPE, LEGACY)
+    packets = [base]
     if args.all_seed_scopes:
-        rows = combined_scope(base, json.loads(EXTENSION.read_text(encoding="utf-8")))
+        packets.append(_pinned_packet(EXTENSION, EXTENDED))
+        rows = combined_scope(*packets)
     else:
         rows = resolve_scope(base)
     if args.summary:
         print(f"Resolved {len(rows)} unique repository keys across {len({r['component'] for r in rows})} components")
+        for name, revision, count, digest in component_digests(packets, rows):
+            print(f"Draft {name} revision={revision} keys={count} sha256={digest}")
     else:
         print(json.dumps(rows, indent=2))

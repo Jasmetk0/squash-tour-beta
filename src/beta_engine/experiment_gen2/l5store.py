@@ -168,6 +168,7 @@ class Counters:
 class L5Store:
     archive_facts = None  # see archive_facts.py
     dense = None  # see dense_archive.py, only an opened writable store has one
+    finals_ahead = None  # see finals_ahead.py
 
     def __init__(self, path, *, create=False, run_id="run", compression_level=6):
         # Internal opt-in experiment. Keep level 6 as the default and always
@@ -248,9 +249,16 @@ class L5Store:
         return reader
 
     def close(self):
-        if self.dense is not None:
-            self.dense.close()
-        self.db.close()
+        ahead, self.finals_ahead = self.finals_ahead, None
+        try:
+            if ahead is not None:
+                ahead.close()
+        finally:
+            try:
+                if self.dense is not None:
+                    self.dense.close()
+            finally:
+                self.db.close()
 
     # ------------------------------------------------------------ blobs
     def put_blob(self, text: str, digest: str | None = None) -> str:

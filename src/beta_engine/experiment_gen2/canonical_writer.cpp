@@ -5,6 +5,7 @@
 #include "canonical_fields.hpp"
 #include "canonical_models.hpp"
 #include "canonical_text.hpp"
+#include "encoded_objects.hpp"
 #include "match_rng.hpp"
 #include <charconv>
 #include <cmath>
@@ -18,6 +19,7 @@
 #include "shared_field_sets.hpp"
 
 namespace {
+using gen2_json::EncodedObjects;
 using gen2_json::Layout;
 using gen2_json::ModelPlan;
 using gen2_json::ModelPlans;
@@ -30,7 +32,8 @@ using gen2_json::quoted;
 using gen2_json::utf8;
 
 constexpr size_t kInitialBufferBytes = 4096;
-constexpr size_t kMaxRetainedBufferBytes = 256 * 1024;
+// One ordinary match takes one to two megabytes. A kept buffer needs no fresh pages for it.
+constexpr size_t kMaxRetainedBufferBytes = 4 * 1024 * 1024;
 
 inline PyObject* encode_integer_direct(PyObject* object) {
     int overflow = 0;
@@ -76,6 +79,7 @@ class Encoder {
     std::vector<Layout> levels;
     unsigned max_used_depth = 0;
     Text out;
+    EncodedObjects objects;
 
     void integer(PyObject* object) {
         int overflow = 0;
@@ -154,6 +158,22 @@ class Encoder {
     }
 
     // ---- exact frozen model graphs, admitted by a plan built from their classes
+    // An object with one reference has no second place in this graph.
+    void shared_model(PyObject* object, const ModelPlan& plan, const ModelPlans& plans, unsigned depth) {
+        if (Py_REFCNT(object) == 1) return planned_model(object, plan, plans, depth);
+        if (const auto* const known = objects.known(object, &plan)) {
+            const size_t at = known->at, size = known->size;
+            char* const target = out.room(size);  // may move the text
+            std::memcpy(target, out.data() + at, size);
+            out.advance(size);
+            return;
+        }
+        const size_t start = out.size();
+        const auto round = objects.round();
+        planned_model(object, plan, plans, depth);
+        if (objects.round() == round) objects.remember(object, &plan, start, out.size() - start);
+    }
+
     void planned_model(PyObject* object, const ModelPlan& plan, const ModelPlans& plans, unsigned depth) {
         // Predicates and opaque descendants can run Python code, so hold every
         // value on the current path instead of relying on its container.
@@ -164,15 +184,15 @@ class Encoder {
             const PlannedField& field = plan.fields[i];
             PyObject* const child = members[i];
             if (field.exclude_if && excluded(field, child)) continue;
-            if (!first) out += ',';
+            out.append(field.prefix.data() + first, field.prefix.size() - first);
             first = false;
-            out += field.prefix;
             planned_value(child, field, plans, depth + 1);
         }
         out += '}';
     }
 
-    static bool excluded(const PlannedField& field, PyObject* value) {
+    bool excluded(const PlannedField& field, PyObject* value) {
+        objects.forget();
         const Owned answer(PyObject_CallOneArg(field.exclude_if.get(), value));
         const int truth = answer ? PyObject_IsTrue(answer.get()) : -1;
         if (truth < 0) throw Unsupported{};
@@ -183,8 +203,9 @@ class Encoder {
         out += '[';
         for (Py_ssize_t i = 0; i < PySequence_Fast_GET_SIZE(value); ++i) {
             if (i) out += ',';
-            const Owned item(Py_NewRef(PySequence_Fast_GET_ITEM(value, i)));
-            planned_value(item.get(), field, plans, depth + 1);
+            PyObject* const item = PySequence_Fast_GET_ITEM(value, i);
+            const Owned held(field.quiet ? nullptr : Py_NewRef(item));
+            planned_value(item, field, plans, depth + 1);
         }
         out += ']';
     }
@@ -210,6 +231,9 @@ class Encoder {
     void planned_value(PyObject* value, const PlannedField& field, const ModelPlans& plans, unsigned depth) {
         if (depth >= max_depth) throw Unsupported{};
         PyTypeObject* type = Py_TYPE(value);
+        // Most members are plain numbers and texts, which no class plan holds.
+        if (type == &PyFloat_Type && (field.scalars & gen2_json::kFloat)) return floating(PyFloat_AS_DOUBLE(value));
+        if (type == &PyUnicode_Type && (field.scalars & gen2_json::kText)) return quoted(out, utf8(value));
         for (const auto& admitted : field.admitted) {
             if (admitted.type != type) continue;
             if (admitted.members) {
@@ -219,7 +243,7 @@ class Encoder {
             } else if (admitted.opaque) {
                 opaque_model(value, plans, depth);
             } else {
-                planned_model(value, plans.models[admitted.plan], plans, depth);
+                shared_model(value, plans.models[admitted.plan], plans, depth);
             }
             return;
         }
@@ -232,6 +256,7 @@ class Encoder {
     void opaque_model(PyObject* value, const ModelPlans& plans, unsigned depth) {
         // Custom serializers stay authoritative. The callback may reenter this
         // module, which then uses its own Encoder (see ScratchGuard).
+        objects.forget();
         const Owned body(PyObject_CallOneArg(plans.dump.get(), value));
         if (!body) throw Unsupported{};
         write(body.get(), depth);
@@ -255,6 +280,7 @@ public:
             levels[i].clear();
         }
         max_used_depth = 0;
+        objects.forget();
         if (out.capacity() > kMaxRetainedBufferBytes) {
             out.release();
             out.reserve(kInitialBufferBytes);

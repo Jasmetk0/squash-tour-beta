@@ -276,10 +276,38 @@ def _exact_records(items, element=None) -> bool:
     return type(items) is tuple and all(type(item) is element for item in items)
 
 
+def _written_records(items) -> list | None:
+    """The current encoding of every item by the compiled model writer, or None.
+
+    The writer reads a record in less time than the shared memo needs to prove
+    that a remembered encoding still belongs to its current value.
+    """
+    encode = model_writer()
+    if encode is None:
+        return None
+    written = []
+    for item in items:
+        data = encode(item)
+        if data is None:
+            return None
+        written.append(data)
+    return written
+
+
+def written_records(items) -> list | None:
+    """The canonical bytes of each exact player record by the compiled writer, or None."""
+    return _written_records(items) if _exact_records(items) else None
+
+
 def records_array_bytes(items, records=None) -> bytes | None:
     """Canonical JSON array of exact player records, or None (caller takes its original path)."""
+    written = written_records(items)
+    if written is not None:
+        return b"[" + b",".join(written) + b"]"
+    if not _exact_records(items):
+        return None
     records = records if records is not None else _record_memo()
-    if records is None or not _exact_records(items):
+    if records is None:
         return None
     return b"[" + b",".join(record_bytes(item, records) for item in items) + b"]"
 
@@ -365,6 +393,9 @@ def _record_field(items, element, records, with_core):
     """``(array bytes, core array bytes or None)`` of one record field, or None."""
     if not _exact_records(items, element):
         return None
+    written = None if with_core else _written_records(items)
+    if written is not None:
+        return b"[" + b",".join(written) + b"]", None
     pairs = [_record_pair(item, records, with_core) for item in items]
     canonical = b"[" + b",".join(pair[0] for pair in pairs) + b"]"
     core = b"[" + b",".join(pair[1] for pair in pairs) + b"]" if with_core else None

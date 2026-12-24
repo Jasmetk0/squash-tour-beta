@@ -87,6 +87,9 @@ class DrawPlans:
     check of a frozen plan derives from its source text is kept the same way.
     It is not a proof for anything else: progress, results and authorities are
     checked as before. ``verify`` builds every hit again and compares.
+
+    The decoded records of the last frozen slot are kept as well, with their
+    canonical texts. A roster with any record changed in memory is not returned.
     """
 
     def __init__(self, *, limit=128, verify=False):
@@ -94,9 +97,20 @@ class DrawPlans:
         self.verify = verify
         self.hits = self.misses = 0
         self._entries = OrderedDict()
+        self._roster = None  # (canonical text of each record, the decoded records)
 
     def __len__(self):
         return len(self._entries)
+
+    def roster(self, count, write):
+        """``(texts, records)`` of the last roster of this size, or None. ``write`` reads the records again."""
+        known = self._roster
+        if known is None or len(known[0]) != count or write(known[1]) != known[0]:
+            return None
+        return known
+
+    def remember_roster(self, texts, players):
+        self._roster = (texts, players)
 
     def plan(self, binding, draw, build):
         return self._reused((_canonical_guard(binding), _canonical_guard(draw)), lambda: (build(draw),))[0]
@@ -201,6 +215,12 @@ def saved_load_inputs(*, draws=128):
     with inspection_inputs(match_guard_budget=0):
         _inputs.get().update(plan_limit=draws, feeder_limit=draws)
         yield
+
+
+def active_draw_plans():
+    """The ``DrawPlans`` of this scope, or None."""
+    cache = _current()
+    return cache.get("draw_plans") if cache is not None else None
 
 
 def verified_plan(binding, draw, build):

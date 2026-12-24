@@ -96,6 +96,7 @@ from beta_engine.domain.tournaments.native_cross_week import (
 
 from beta_engine.domain.canonical_records import (
     canonical_bytes, dumped_bytes, join_object, model_bytes, model_bytes_and_core, records_array_bytes,
+    written_records,
 )
 
 _replay_projections = ContextVar("global_slot_private_replay_projections", default=None)
@@ -718,6 +719,21 @@ class ClosedSlotRoster:
         return players
 
 
+class KnownSlotRoster:
+    """Strictly decoded records of a slot whose JSON holds only the ones at ``new``."""
+
+    def __init__(self, players, new):
+        self.players, self.new = players, new
+
+    def complete(self, decoded):
+        if len(decoded) != len(self.new):
+            raise ValueError("Slot JSON holds other records than its known roster needs")
+        players = list(self.players)
+        for index, player in zip(self.new, decoded, strict=True):
+            players[index] = player
+        return tuple(players)
+
+
 class GlobalSlot(FrozenInput):
     schema_version: Literal["calendar_global_slot.v1", "calendar_global_slot.v2", "calendar_global_slot.v3", "calendar_global_slot.v4"] = "calendar_global_slot.v1"
     run_id: str
@@ -748,6 +764,9 @@ class GlobalSlot(FrozenInput):
         # tuple values. The enclosing snapshot and match checks still run.
         if info.mode == "json" and type(info.context) is ClosedSlotRoster:
             return info.context.share(players)
+        # Only ``_validated_slot``: every check of the complete slot follows.
+        if info.mode == "json" and type(info.context) is KnownSlotRoster:
+            return info.context.complete(players)
         return players
 
     @property
@@ -1437,9 +1456,37 @@ def _freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
         s.model_copy(update={"sequence": sequence_base + i + 1})
         for i, s in enumerate(sorted(scheduled, key=lambda s: s.match_id))
     )
-    return _validated_slot_json(
-        initial.model_copy(update={"scheduled": scheduled}).model_dump_json()
-    )
+    return _validated_slot(initial.model_copy(update={"scheduled": scheduled}))
+
+
+def _validated_slot(value):
+    """The strict JSON decoding of ``value``, which decodes only the records that are new.
+
+    Neighbouring slots freeze nearly the same 1,040 records: a slot changes
+    those of its own participants. The active ``DrawPlans`` of the runtime hold
+    the decoded records of the last slot. One of them stands for a record with
+    equal canonical text, after its own current text was read again. The rest is
+    decoded, and the complete slot validated, every time.
+    """
+    from beta_engine.domain.tournaments.inspection_inputs import active_draw_plans
+
+    memo = active_draw_plans()
+    texts = written_records(value.players) if memo is not None else None
+    if texts is None:
+        return _validated_slot_json(value.model_dump_json())
+    known = memo.roster(len(texts), written_records)
+    if known is None:
+        slot = _validated_slot_json(value.model_dump_json())
+    else:
+        new = tuple(i for i, text in enumerate(texts) if text != known[0][i])
+        body = value.model_copy(update={"players": tuple(value.players[i] for i in new)})
+        slot = GlobalSlot.model_validate_json(body.model_dump_json(), context=KnownSlotRoster(known[1], new))
+        if memo.verify and slot != GlobalSlot.model_validate_json(value.model_dump_json()):
+            raise ValueError("Remembered slot records differ from their complete decoding")
+    if written_records(slot.players) != texts:
+        raise ValueError("Decoded slot records differ from their frozen source")
+    memo.remember_roster(texts, slot.players)
+    return slot
 
 
 MAX_VALIDATED_SLOT_TEXTS = 8

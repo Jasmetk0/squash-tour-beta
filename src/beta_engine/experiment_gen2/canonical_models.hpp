@@ -36,14 +36,16 @@ inline unsigned scalar_kind(PyObject* value) {
 
 struct PlannedField {
     Owned name;
-    std::string prefix;  // the encoded key and its colon
+    std::string prefix;  // a comma, the encoded key and its colon
     std::vector<Admitted> admitted;
     unsigned scalars = 0;
     Owned exclude_if;  // the field's own predicate, or null
+    bool quiet = false;  // encoding any admitted value never calls Python
 };
 
 struct ModelPlan {
     bool attributes = false;           // a slotted dataclass, which has no instance state
+    bool quiet = false;                // every field is quiet, so nothing can change while it is encoded
     size_t members = 0;                // exact size of the instance state, excluded fields included
     std::vector<PlannedField> fields;  // in canonical key order
     // The order in which the last looked up state held its members: the key,
@@ -51,15 +53,20 @@ struct ModelPlan {
     mutable std::vector<std::pair<Owned, Py_ssize_t>> layout;
 };
 
-// Strong references to the current value of every planned field, in their order.
+// The current value of every planned field, in their order. Strong references,
+// unless nothing below this model can call Python and so release a value.
 class Members {
     static constexpr size_t kInline = 48;
     PyObject* near_[kInline];
     std::unique_ptr<PyObject*[]> far_;
     PyObject** values_ = near_;
     size_t count_;
+    bool held_;
+
+    PyObject* taken(PyObject* value) const { return held_ ? Py_NewRef(value) : value; }
 
     void clear() {
+        if (!held_) return;
         for (size_t i = 0; i < count_; ++i) Py_CLEAR(values_[i]);
     }
 
@@ -76,7 +83,7 @@ class Members {
             if (key != name.get() && !(PyUnicode_CheckExact(key) && PyUnicode_Compare(key, name.get()) == 0))
                 return false;
             if (index < 0) continue;
-            values_[index] = Py_NewRef(value);
+            values_[index] = taken(value);
             ++found;
         }
         return found == count_;
@@ -84,8 +91,9 @@ class Members {
 
     void looked_up(PyObject* state, const ModelPlan& plan) {
         for (size_t i = 0; i < count_; ++i) {
-            values_[i] = Py_XNewRef(PyDict_GetItemWithError(state, plan.fields[i].name.get()));
-            if (!values_[i]) throw Unsupported{};
+            PyObject* const value = PyDict_GetItemWithError(state, plan.fields[i].name.get());
+            if (!value) throw Unsupported{};
+            values_[i] = taken(value);
         }
         std::vector<std::pair<Owned, Py_ssize_t>> layout;
         Py_ssize_t pos = 0;
@@ -102,7 +110,7 @@ class Members {
     }
 
 public:
-    Members(PyObject* object, const ModelPlan& plan) : count_(plan.fields.size()) {
+    Members(PyObject* object, const ModelPlan& plan) : count_(plan.fields.size()), held_(!plan.quiet) {
         if (count_ > kInline) {
             far_.reset(new PyObject*[count_]);
             values_ = far_.get();
@@ -200,6 +208,7 @@ inline ModelPlan compile_model(PyObject* row, size_t model_count) {
         const View name = utf8(PyTuple_GET_ITEM(item, 0));
         require(plan.fields.empty() || utf8(plan.fields.back().name.get()) < name, "Unordered model fields");
         field.name.reset(Py_NewRef(PyTuple_GET_ITEM(item, 0)));
+        field.prefix = ',';
         quoted(field.prefix, name);
         field.prefix += ':';
         PyObject* admitted = PyTuple_GET_ITEM(item, 1);
@@ -214,6 +223,24 @@ inline ModelPlan compile_model(PyObject* row, size_t model_count) {
         plan.fields.push_back(std::move(field));
     }
     return plan;
+}
+
+// Start from "all quiet" and withdraw it until nothing changes: classes may contain themselves.
+inline void mark_quiet(std::vector<ModelPlan>& models) {
+    for (ModelPlan& plan : models) plan.quiet = !plan.attributes;
+    for (bool changed = true; changed;) {
+        changed = false;
+        for (ModelPlan& plan : models) {
+            bool all = !plan.attributes;
+            for (PlannedField& field : plan.fields) {
+                field.quiet = !field.exclude_if && std::all_of(field.admitted.begin(), field.admitted.end(),
+                    [&models](const Admitted& row) { return row.members || (!row.opaque && models[row.plan].quiet); });
+                all = all && field.quiet;
+            }
+            changed = changed || plan.quiet != all;
+            plan.quiet = all;
+        }
+    }
 }
 
 inline void release_plans(PyObject* capsule) {
@@ -232,6 +259,7 @@ inline PyObject* compile_model_plans(PyObject*, PyObject* args) {
         plans->keep.reset(Py_NewRef(args));
         for (size_t i = 0; i < count; ++i)
             plans->models.push_back(compile_model(PyTuple_GET_ITEM(models, static_cast<Py_ssize_t>(i)), count));
+        mark_quiet(plans->models);
         PyObject* capsule = PyCapsule_New(plans.get(), kPlanCapsule, release_plans);
         if (capsule) plans.release();
         return capsule;

@@ -10,8 +10,10 @@ import pytest
 
 from tools.diagnostics.check_test_partition import problems
 from tools.run_test_lanes import (
+    MemoryWatch,
     assign,
     by_file,
+    checked_paths,
     estimate,
     lanes_of_runners,
     measured_files,
@@ -54,6 +56,31 @@ def test_memory_of_a_lane_includes_its_descendants():
         process.stdin.close()
     assert whole >= 64 + 5
     assert tree_mib([process.pid]) == {process.pid: 0}
+
+
+def test_the_job_log_names_what_runs_before_a_runner_can_be_lost(tmp_path, capsys):
+    folder = tmp_path / "lane-4"
+    folder.mkdir()
+    (folder / "current").write_text("tests/test_large.py")
+    watch = MemoryWatch(seconds=0.01, report_seconds=0.0)
+    watch.lanes[os.getpid()] = folder
+    watch.start()
+    while not watch.total:
+        watch.ended.wait(0.01)
+    watch.ended.wait(0.2)
+    watch.ended.set()
+    watch.join()
+    line = capsys.readouterr().out.splitlines()[0]
+    assert line.startswith("TEST_LANE_MEMORY ")
+    name, size = json.loads(line.split(" ", 1)[1])["mib"]["lane-4"]
+    assert name == "tests/test_large.py" and size > 0
+
+
+def test_only_paths_of_this_checkout_are_accepted(tmp_path):
+    assert checked_paths(["tests", "tests/../tests/test_smoke.py"]) == ["tests", "tests/test_smoke.py"]
+    for name in ("--deselect=tests/", "-x", str(tmp_path), "../", "tests/no_such_file.py"):
+        with pytest.raises(SystemExit, match="Not a path of this checkout"):
+            checked_paths([name])
 
 
 def run(folder, runner, *extra):

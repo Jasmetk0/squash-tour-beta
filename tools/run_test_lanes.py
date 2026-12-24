@@ -81,6 +81,17 @@ def lanes_of_runners(plan, peaks, runners):
     return [sorted(lanes) for lanes in owned]
 
 
+def checked_paths(paths):
+    """Only existing files and directories of this checkout, never a pytest option."""
+    known = []
+    for name in paths:
+        path = (ROOT / name).resolve()
+        if not path.exists() or not path.is_relative_to(ROOT):
+            raise SystemExit(f"Not a path of this checkout: {name}")
+        known.append(path.relative_to(ROOT).as_posix())
+    return known
+
+
 def pytest_command(marker, *extra):
     return [sys.executable, "-m", "pytest", "-p", PLUGIN, "-o", "addopts=", "-m", marker, *extra]
 
@@ -118,16 +129,33 @@ def tree_mib(roots, proc=Path("/proc")):
 class MemoryWatch(threading.Thread):
     """Sample every lane's process tree and remember the peak of each test file."""
 
-    def __init__(self, seconds=1.0):
+    def __init__(self, seconds=1.0, report_seconds=300.0):
         super().__init__(daemon=True)
         self.lanes, self.peaks, self.total = {}, {}, 0
         self.seconds, self.ended = seconds, threading.Event()
+        self.report_seconds = report_seconds
+
+    def report(self, lanes, sizes):
+        """A runner that runs out of memory disappears with every file it wrote.
+        Only what the job log already holds then tells what was running."""
+        state = {}
+        for pid, folder in lanes.items():
+            try:
+                name = (folder / "current").read_text(encoding="utf-8")
+            except OSError:
+                name = ""
+            state[folder.name] = [name, sizes[pid]]
+        print("TEST_LANE_MEMORY", json.dumps({"mib": state, "peak_total_mib": self.total}), flush=True)
 
     def run(self):
+        reported = time.monotonic()
         while not self.ended.wait(self.seconds):
             lanes = dict(self.lanes)
             sizes = tree_mib(lanes)
             self.total = max(self.total, sum(sizes.values()))
+            if lanes and time.monotonic() - reported >= self.report_seconds:
+                reported = time.monotonic()
+                self.report(lanes, sizes)
             for pid, folder in lanes.items():
                 try:
                     name = (folder / "current").read_text(encoding="utf-8")
@@ -252,7 +280,7 @@ def main():
         return 0
     output = args.output.resolve()
     output.mkdir(parents=True)
-    collected = collect(args.marker, args.paths, output / "collection.json")
+    collected = collect(args.marker, checked_paths(args.paths), output / "collection.json")
     files = by_file(collected)
     weights = json.loads(args.weights.read_text(encoding="utf-8"))
     plan, load = assign(estimate(files, weights["seconds"]), args.runners * args.lanes)

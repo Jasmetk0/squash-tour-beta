@@ -124,6 +124,17 @@ Zalohovat_Squash_Engine.bat kariéry Gen II nezahrnuje. Ukonči program přes En
 počkej na `STOPPED / UKONCENO` a zkopíruj celou datovou složku. Výkonnostní přepínače
 Gen II jsou vypnuté.
 
+### Nativní modul
+
+Balíček obsahuje nativní C++ modul Gen II. Zrychluje jen práci, kterou umí i Python, a pracuje
+pouze se zapnutými výkonnostními přepínači. Program soubor modulu před načtením porovná
+se záznamem z jeho sestavení a potom ověří na několika známých výsledcích. Když modul chybí,
+je poškozený nebo nesouhlasí, počítá místo něj Python a kariéra vyjde stejně, jen pomaleji.
+Do `launcher.log` se při startu zapíše `Gen II: native module in use` nebo důvod, proč běží jen Python.
+
+Proměnná prostředí `SQUASH_GEN2_NATIVE=0` modul vypne. Režimy `verify` porovnávají modul s Pythonem,
+takže bez modulu skončí chybou.
+
 ## Co ověřuje sestavení
 
 Workflow vždy i pro Draft PR spouští úzké testy launcheru a skutečné Windows
@@ -138,6 +149,10 @@ referenční FAX kariéru se 76 turnaji, dohraje ji k prvnímu potvrzenému výs
 ukončí proces s neuloženým krokem, ověří obnovu pracovní verze, řádný restart a veřejnou
 stránku přihlášek. Celou sezonu přehraje jen ruční spuštění workflow s volbou
 `gen2_full_season`; trvá hodiny.
+
+Sestavení skončí chybou, když v balíčku modul chybí, nesouhlasí se záznamem nebo potřebuje
+knihovnu, která v balíčku není. Volba `gen2_compare_native` navíc pokračuje v kopiích téže
+kariéry s modulem, bez něj, s poškozeným a s chybějícím modulem a porovná uložené kariéry.
 
 `windows-preview-win-amd64.lock.txt` připíná přesné verze a SHA-256 balíčků
 Pythonu pro sestavení na Windows x64 s CPythonem 3.12. Workflow je instaluje do

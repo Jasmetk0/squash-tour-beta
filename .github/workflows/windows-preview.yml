@@ -74,7 +74,7 @@ on:
         type: boolean
         default: false
       gen2_compare_native:
-        description: Commands of one career to play with and without the native module, or "all" (empty to skip)
+        description: Commands of one career to play with and without the native module (empty to skip)
         type: string
         default: ''
 
@@ -157,6 +157,7 @@ jobs:
         run: >-
           python -m tools.desktop.compare_native_gen2 --package dist/SquashEnginePreview
           --evidence "${{ runner.temp }}/windows-preview-evidence" --steps "$env:STEPS"
+          --legs native,python,python,native,damaged,missing
       - name: Publish tested portable folder as one ZIP
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

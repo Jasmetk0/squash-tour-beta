@@ -189,6 +189,8 @@ def main():
     processes, report = [], {"source_commit": metadata["source_commit"], "profile": PROFILE,
                              "fast_profile": args.fast_profile}
     if args.fast_profile:
+        native = [path.name for path in package.rglob("_g2_canonical*.pyd")]
+        assert native, "This package was built without the native module"
         os.environ.update(FAST_PROFILE)
 
     def start(label, **options):

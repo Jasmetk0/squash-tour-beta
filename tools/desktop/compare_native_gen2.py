@@ -116,6 +116,47 @@ def saved_career(data):
     return {"saves": saves, "records": len(records), "content": hashlib.sha256(b"".join(sorted(records))).hexdigest()}
 
 
+def start_leg(engine, data, number, leg):
+    """Start the career of one leg; its switches and its package end with the start."""
+    kept, package = dict(os.environ), engine.package
+    os.environ.update(LEGS.get(leg, {}))
+    if leg in BROKEN:
+        engine.package = broken_package(package, engine.work / f"package-{number}", BROKEN[leg])
+    try:
+        engine.start(data, f"pair-{number}")
+    finally:
+        os.environ.clear()
+        os.environ.update(kept)
+        engine.package = package
+
+
+def play_leg(engine, page, names, number, leg, steps):
+    data = engine.work / f"leg-{number}"
+    shutil.copytree(engine.work / "start", data)
+    start_leg(engine, data, number, leg)
+    page.goto(CATALOGUE)
+    page.evaluate("names => localStorage.setItem('pair-command', names)", names)
+    started = time.monotonic()
+    career = reopen(page)
+    opened = round(time.monotonic() - started, 1)
+    count = iter(range(1, steps + 1))
+    played = career.play(lambda _: next(count) == steps)
+    if career.save.is_enabled():
+        career.save.click()
+        career.settle()
+    cpu, memory = engine.used()
+    row = {"leg": leg, "open_seconds": opened, "play_seconds": played["seconds"], "cpu_seconds": cpu,
+           "peak_mib": memory, "position": career.position(), "slowest_step": played["slowest_step"]}
+    page.goto(CATALOGUE)
+    engine.stop()
+    row.update(saved_career(data))
+    if engine.package is not None:
+        row["module"] = native_line(data)
+        assert ("module in use" in row["module"]) == (leg != "python" and leg not in BROKEN), row
+    shutil.rmtree(data, ignore_errors=True)
+    return row
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -132,8 +173,7 @@ def main():
     evidence = args.evidence.resolve()
     evidence.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="squash-pair-"))
-    package = args.package and args.package.resolve()
-    engine = Engine(package, evidence, work)
+    engine = Engine(args.package and args.package.resolve(), evidence, work)
     os.environ.update(FAST_PROFILE, SQUASH_GEN2_CPP_CANONICAL="on")
     report = {"steps": args.steps, "legs": []}
     try:
@@ -151,40 +191,9 @@ def main():
             assert names, "The page did not take the given command names"
             engine.stop()
             for number, leg in enumerate(legs, 1):
-                data = work / f"leg-{number}"
-                shutil.copytree(work / "start", data)
-                kept = dict(os.environ)
-                os.environ.update(LEGS.get(leg, {}))
-                if leg in BROKEN:
-                    engine.package = broken_package(package, work / f"package-{number}", BROKEN[leg])
-                try:
-                    engine.start(data, f"pair-{number}")
-                finally:
-                    os.environ.clear()
-                    os.environ.update(kept)
-                    engine.package = package
-                page.goto(CATALOGUE)
-                page.evaluate("names => localStorage.setItem('pair-command', names)", names)
-                started = time.monotonic()
-                career = reopen(page)
-                opened = round(time.monotonic() - started, 1)
-                count = iter(range(1, args.steps + 1))
-                played = career.play(lambda _, count=count: next(count) == args.steps)
-                if career.save.is_enabled():
-                    career.save.click()
-                    career.settle()
-                cpu, memory = engine.used()
-                row = {"leg": leg, "open_seconds": opened, "play_seconds": played["seconds"], "cpu_seconds": cpu,
-                       "peak_mib": memory, "position": career.position(), "slowest_step": played["slowest_step"]}
-                page.goto(CATALOGUE)
-                engine.stop()
-                row.update(saved_career(data))
-                if package is not None:
-                    row["module"] = native_line(data)
-                    assert ("module in use" in row["module"]) == (leg != "python" and leg not in BROKEN), row
+                row = play_leg(engine, page, names, number, leg, args.steps)
                 report["legs"].append(row)
                 print(json.dumps(row, ensure_ascii=False), flush=True)
-                shutil.rmtree(data, ignore_errors=True)
             browser.close()
         assert len({(row["position"], row["saves"], row["records"], row["content"]) for row in report["legs"]}) == 1, \
             "The legs reached different careers"

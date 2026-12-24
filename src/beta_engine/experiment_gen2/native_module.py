@@ -81,6 +81,14 @@ def _load():
     return module, _objection(module)
 
 
+def _judge(present):
+    """Check the extension once and say so if a file is there that cannot be used."""
+    module, objection = (present, _objection(present)) if present is not None else _load()
+    if objection not in (None, ABSENT) and multiprocessing.parent_process() is None:
+        logging.getLogger(__name__).warning("Gen II works without the native module: %s", objection)
+    return module, objection
+
+
 def native_module():
     """The checked extension. ``ImportError`` says why Python does the work instead."""
     if os.environ.get(FLAG, "1") == "0":
@@ -90,10 +98,7 @@ def native_module():
     global _judged
     present, judged = getattr(experiment_gen2, "_g2_canonical", None), _judged
     if judged is None or judged[0] is not present:
-        judged = _judged = (present, _objection(present)) if present is not None else _load()
-        objection = judged[1]
-        if objection not in (None, ABSENT) and multiprocessing.parent_process() is None:
-            logging.getLogger(__name__).warning("Gen II works without the native module: %s", objection)
+        judged = _judged = _judge(present)
     module, objection = judged
     if objection is not None:
         raise ImportError("The native module is not used: " + objection)

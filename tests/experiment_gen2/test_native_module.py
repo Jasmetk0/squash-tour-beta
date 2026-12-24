@@ -85,6 +85,35 @@ def test_every_source_change_changes_the_digest(tmp_path):
     assert native_target.source_digest(tmp_path) != digest
 
 
+def _one_bit(target, _):
+    content = bytearray(target.read_bytes())
+    content[len(content) // 2] ^= 1
+    target.write_bytes(content)
+
+
+def _other_sources(target, _):
+    with (target.parent / "match_rng.hpp").open("ab") as stream:
+        stream.write(b"\n")
+
+
+def _refused(target, record):
+    """Recorded as built, and still unusable on this computer."""
+    target.write_bytes(b"not a library " * 500)
+    sources = native_target.source_digest(target.parent)
+    record.write_text(json.dumps(native_target.build_record(target, sources)), encoding="utf-8")
+
+
+DAMAGE = {
+    "missing": lambda target, _: target.unlink(missing_ok=True),
+    "empty": lambda target, _: target.write_bytes(b""),
+    "half": lambda target, _: target.write_bytes(target.read_bytes()[:target.stat().st_size // 2]),
+    "one bit": _one_bit,
+    "no record": lambda _, record: record.unlink(),
+    "other sources": _other_sources,
+    "refused": _refused,
+}
+
+
 @pytest.mark.parametrize("damage, reason", [
     ("missing", "not installed"), ("empty", "differs from the one"), ("half", "differs from the one"),
     ("one bit", "differs from the one"), ("no record", "nothing says"), ("other sources", "other sources"),
@@ -97,22 +126,8 @@ def test_a_real_file_in_a_fresh_process(tmp_path, damage, reason):
     shutil.copytree(PACKAGE.parents[1], source, ignore=shutil.ignore_patterns("__pycache__"))
     package = source / "beta_engine/experiment_gen2"
     record, target = package / native_target.RECORD, package / (BUILT[0].name if BUILT else "_")
-    if damage == "missing":
-        target.unlink(missing_ok=True)
-    elif damage == "no record":
-        record.unlink()
-    elif damage == "other sources":
-        with (package / "match_rng.hpp").open("ab") as stream:
-            stream.write(b"\n")
-    elif damage is not None:
-        content = bytearray(target.read_bytes())
-        if damage == "one bit":
-            content[len(content) // 2] ^= 1
-        target.write_bytes({"empty": b"", "half": content[:len(content) // 2], "one bit": content,
-                            "refused": b"not a library " * 500}[damage])
-        if damage == "refused":  # recorded as built, and still unusable on this computer
-            sources = native_target.source_digest(package)
-            record.write_text(json.dumps(native_target.build_record(target, sources)), encoding="utf-8")
+    if damage is not None:
+        DAMAGE[damage](target, record)
     program = ("from beta_engine.experiment_gen2.native_module import native_status\n"
                "from beta_engine.experiment_gen2.match_rng import configured_match_rng\n"
                "print(native_status()); print(configured_match_rng() is not None)")

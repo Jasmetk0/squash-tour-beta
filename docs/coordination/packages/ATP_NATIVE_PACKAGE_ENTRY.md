@@ -817,3 +817,91 @@ on the accepted commit. Integration, CodeScene and merge remain open.
    paths, the mixed career and both refusal cases on Python 3.12.10.
    Compare exact sporting history, inputs, logs and recovery across
    the two bases. A clean patch check alone cannot show equivalence.
+
+## Variable opening windows and historical Main submissions
+
+24 December 2026 · Phase II · HOLD. Master §15.1 allows explicit
+durations per Edition. These examples use synthetic timing, players and
+points. The two proposed seeding rosters still cover 202 candidate keys
+out of 1,743. Neither roster establishes historical dates or rights.
+
+The shared opening resolver preserves the original 2+1 v1 payload.
+Other lengths use `opening_main_timing.v2` and a matching v2 synthetic
+notice in L5. Both durations are covered by the announcement digest.
+This path requires one full week of public notice, a single Main-close
+reference, commitment at Q close and Draw strictly after Q and before
+play. A live one-week Main closing in W1 lacks a completed Run week.
+It now fails with `ENTRY_LIVE_COMPLETED_WEEK_REQUIRED`. An archived
+application still cannot be inserted into a live W1 slot.
+
+| Track | Public and Entry dates | What ran |
+|---|---|---|
+| Calendar / SQLite | Notice at ordinal −3, Main −2 through W3, Q W4–5, Draw W6, first play W7 | Two archived decision dates and a real W3 publication after a policy change. No Draw or play in this test. |
+| Native L5 W52 | Notice at ordinal −1, live Main W1–3, Q Entry W4–5, Draw W6 | Ten live decision slots, Q play W7, Main W8, points published W9. No archived applications in this career. |
+
+* [22 passed in 66.00 s](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51597500602/job/159477780093)
+  on `02baee81`. W52 and W61 timing boundaries, unchanged v1 fields,
+  SQLite Calendar import, notice and policy checks. A W2-only history
+  could not substitute for W1. Working W3 did not leak into Saved.
+  This first fixture reused one decision digest across players. It
+  established visibility only and was insufficient for automatic Entry.
+* [81 passed, three deselected in 47.86 s](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51598182886/job/159480058068)
+  on `901c6d00`. Opening and Qualification controls plus one real
+  3+2 L5 career. Both Main BYE holders lost their first match. The
+  11 matches had 531 rallies. The test checked each of 12 players'
+  points against the publication, a restart between Q and Main,
+  both lineage audits, two restores, a fork, 22 cold log checks and
+  SQLite integrity. Three earlier L5 scenarios were explicitly excluded.
+* [4 passed, 21 deselected in 80.21 s](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51598607328/job/159481469217)
+  on `e4f4872e`. Replaced the shared fixture digest with distinct
+  synthetic decisions and added a negative case for the original
+  defect. The compiler and automatic validator now use the same
+  uniqueness rule for all decisions sharing one original week and
+  slot. Each of six applications kept its own date and v3 identity.
+  Reversing the input order after publication yielded the same rows.
+  Removing one applicant and requesting a nonexistent slot both failed.
+  A v3 submission could not register the player on Tour a second time.
+* [Automatic HTTP preview, commit and restart](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51599155081/job/159483311270)
+  on `de53d375be761dab3b49e19c1701fad27b1a9a8d`. One new scenario
+  passed in 45.04 s. All three selected original controls passed in
+  12.34 s, five deselected. The two processes used separate temporary
+  databases. The new test compared each HTTP preview with the native
+  plan, committed three submissions for each of two historical slots
+  and retried each command. No extra Tour trigger was produced.
+  Save and restart retained both validation fingerprints and all six
+  original submissions byte for byte after the W3 publication. The
+  controls exercised normal W52, duplicate rejection and rollback on
+  audit failure. All four jobs used Python 3.12.10. These are separate
+  targeted runs at the stated commits, with some repeated cases.
+
+### Integration notes for the coordinator
+
+The automatic endpoint accepts the existing expected week, slot and
+Saved revision. The server resolves the document that owns each
+historical action. It reconstructs the complete source from Saved
+provenance and entities, verifies the exact version, professional
+records, roster and notice, then runs the existing automatic validator.
+An independently supplied selection can be checked with
+`saved_opening_entry_slot`. A conflicting FAX opening plan is refused.
+A real committed submission in the Calendar database does not by itself
+authorize an entry in an L5 career.
+
+For the next native slice, keep historical slot evidence on the same
+Run and Branch as its owner. Do not copy a Calendar database into L5.
+`_previous_command` and `_application_evidence` in the L5 portfolio
+currently look up live decision receipts. The native calendar cutoff
+accepts RunWeekPosition only. Extending Main open to a negative week
+without changing those contracts would request a nonexistent receipt.
+Introduce a versioned opening source at the root and resolve the exact
+historical slots there. Preserve their original submission time through
+the shared origin lookup. Require an authenticated original slot for any
+prestart date accepted at the cut. Reject repeated live applications,
+foreign origins and unavailable rankings. Compare the resulting
+mixed field, Draw and replay on both sides of a W1 fork before enabling it.
+
+The code delta from `2887be78` has no new path overlap with #2412
+`f1df5bc7aa8be74164b8af60aada66e64ae51453`. Relative to #2399
+`9abf0938`, there are 78 ATP paths after removing the diagnostic
+workflow. The same five paths overlap. This is a path comparison only.
+Repeat the patch check and native controls on the eventual accepted
+integration tree. No combined Fast CI or CodeScene result is claimed.

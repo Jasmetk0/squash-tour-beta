@@ -165,3 +165,9 @@ def test_the_switch_is_off_by_default(monkeypatch):
     for value, expected in (("0", None), ("on", None), ("1", "1"), ("verify", "verify")):
         monkeypatch.setenv(sealed_matches.FLAG, value)
         assert sealed_matches.mode() == expected
+
+
+def test_a_slot_with_an_unknown_authority_shape_is_left_to_strict_decoding():
+    for authority in ({}, {"edition": {}}, {"edition": None}, None):
+        text = '{"accepted":[],"authorities":' + json.dumps([authority], separators=(",", ":")) + "}"
+        assert sealed_matches.editions(text) is None

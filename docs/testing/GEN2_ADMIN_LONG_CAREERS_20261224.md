@@ -72,12 +72,14 @@ S `SQUASH_GEN2_SEALED_MATCHES=1` (nový způsob ověření, **proto samostatný 
 - Při potvrzení turnaje se do kariéry uloží otisk celého výsledku včetně každého bajtu každého zápasu. Stránka
   z uložených zápasů tentýž otisk složí a porovná. Rozbor jednotlivých výměn, časové osy a únavy se už neopakuje.
 - Zmrazená část slotu, los, postupy, vítězové, pořadí a body se dál ověřují přísně jako dřív.
-- Neodhalí se jediný případ: data, která byla neplatná už při potvrzení, a od té doby se nezměnila. Ta dál odhalí Replay.
+- Neodhalí se dvě věci: data, která byla neplatná už při potvrzení a od té doby se nezměnila, a poškození nebo opakovaný
+  zápas až za koncem čtení (viz níže). Zobrazený turnaj je i tak správný. Obojí dál odhalí Replay.
 - Když se cokoli neshoduje, rozhodne přísné čtení. Výsledky zápasů ve Vieweru se berou ze slotů ověřených otiskem.
 - Úsek archivu se čte jen do posledního zápasu, který katalog u turnaje uvádí. Pozdější sloty téhož úseku se při této
-  stránce nekontrolují ani otiskem. Když katalog konec určí špatně, otisk turnaje nesouhlasí a rozhodne přísné čtení.
+  stránce nekontrolují ani otiskem. Když katalog konec určí špatně, výsledek není úplný a rozhodne přísné čtení.
+  Viewer skončí, jakmile má všechny zobrazené zápasy.
 - Slot, o kterém server už ví, že patří jiným turnajům, se podruhé nečte. Ví to podle otisku obsahu.
-- `verify` přečte turnaj oběma způsoby a při rozdílu odmítne. Hodí se k ověření, ne ke zrychlení.
+- `verify` přečte turnaj oběma způsoby a při rozdílu odmítne. Když nový způsob turnaj sám nesestaví, platí bez hlášení přísný. Hodí se k ověření, ne ke zrychlení.
 - Detail zápasu, Replay, audit, Restore, Fork, Save a simulace tento způsob nepoužívají.
 
 S `SQUASH_GEN2_HISTORY_ON_DEMAND=1` platí záruky z #2404, nově i pro aktuální sezonu: poškození
@@ -172,7 +174,7 @@ turnajem ve stejném slotu (jen test na malých datech) a porovnání stránek V
 
 ## Nezávislé kontroly
 
-Tři kontroly jiným agentem, bez blokujícího nálezu. Opravené nálezy:
+Čtyři kontroly jiným agentem, bez blokujícího nálezu. Opravené nálezy:
 
 - paměť čtečky se uvolní i před Forkem; doplněny testy poškozeného sousedního řádku a chybějícího rozhodnutí;
 - otevřená kariéra ručí za uloženou revizi, jen když do souboru nezapsal nikdo jiný;
@@ -180,9 +182,9 @@ Tři kontroly jiným agentem, bez blokujícího nálezu. Opravené nálezy:
 - **skutečná chyba:** Viewer odmítl turnaj, který měl společný slot s Finals (409). Vlastníci slotu se teď čtou podle struktury
   dat, ne hledáním textu. Opraveno v `8ed27040` i s testem.
 
-Poslední kontrola viděla kód po `07de7730`. Oprava v `8ed27040` a pozdější změny už nezávisle zkontrolované nejsou.
-To platí i pro čtení úseku jen do posledního zápasu turnaje. Volitelné zpřísnění, porovnat ve Vieweru otisk každého
-zápasu zvlášť, zapracované není.
+Čtvrtá kontrola prošla `8ed27040` a `7f2a06f8`. Nenašla případ, kdy by se zobrazil špatný nebo neúplný turnaj. Podle ní je
+zpřesněný popis záruk výše a slot s neznámým tvarem autority teď posoudí přísné čtení. Volitelné zpřísnění, porovnat
+ve Vieweru otisk každého zápasu zvlášť, zapracované není.
 
 ## Co nepomohlo a co zbývá
 

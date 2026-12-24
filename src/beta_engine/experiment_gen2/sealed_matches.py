@@ -12,9 +12,11 @@ their place in that result and compares it with the confirmed fingerprint
 part of each slot, authorities, Draw, feeders, winners, chronology and awards.
 
 What it gives up: a text that was confirmed, and is unchanged since, but does
-not satisfy today's match model is shown instead of refused. Replay, Save,
-decisions and match details never use it. Off by default; ``verify`` also
-decodes strictly and compares.
+not satisfy today's match model is shown instead of refused. Reading ends at
+the Edition's last match, so damage or a repeated match in a later slot of the
+same archive segment goes unnoticed on that page. Replay, Save, decisions and
+match details never use it. Off by default; ``verify`` also decodes strictly
+and compares.
 """
 
 import hashlib
@@ -128,7 +130,10 @@ def editions(text):
     if parts is None:
         return None
     authorities, _ = json.JSONDecoder().raw_decode(parts[2], len(_AUTHORITIES))
-    return frozenset(authority["edition"]["edition_id"] for authority in authorities)
+    try:
+        return frozenset(authority["edition"]["edition_id"] for authority in authorities)
+    except (KeyError, TypeError):
+        return None  # Strict decoding judges it.
 
 
 def may_concern(digest, ids):

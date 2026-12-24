@@ -11,6 +11,33 @@ EARLY = "synthetic-z-played-first"
 LATE = "synthetic-a-played-later"
 
 
+def _restore_and_repeat_archived_edition(career, request, before, played, original):
+    branch = "chronological-archive-control"
+    career.fork(branch=branch, revision="chronological-archive-root")
+    with career.serve(branch=branch) as tour:
+        receipt = tour.restore(before["saved_head_revision_id"])
+    with career.serve(branch=branch) as tour:
+        restored = tour.view()
+        assert restored["tour_fingerprint"] == before["tour_fingerprint"]
+        assert not restored["edition_evidence"]
+
+    restored_id = receipt["saved_revision"]["revision_id"]
+    repeated = _play_segment(career, request, 8, 11, restored_id, branch=branch)
+    assert repeated["matches"] == played["matches"]
+    with career.serve(branch=branch) as tour:
+        cold = tour.view()
+        assert cold["saved_head_revision_id"] == repeated["saved_head_revision_id"]
+        assert cold["edition_evidence"] == original["edition_evidence"]
+        assert cold["state"]["rankings"][-1] == original["state"]["rankings"][-1]
+    _audit_saved_evidence(career, branch, {
+        "selection": request.model_dump_json(), "revision": repeated["saved_head_revision_id"],
+        "archive_expectation": (EARLY, True), "bindings": [], "matches": {},
+    })
+    _replay_from_root(career, repeated, branch=branch)
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == played["saved_head_revision_id"]
+
+
 @pytest.mark.smoke
 def test_existing_chronological_portfolio_closes_a_completed_ordinary_edition_earlier(tmp_path):
     early = _selection(_source(CLOCK, SMALL, event=EARLY, week=9))
@@ -24,7 +51,12 @@ def test_existing_chronological_portfolio_closes_a_completed_ordinary_edition_ea
         folder = tmp_path / order
         folder.mkdir()
         career = _create(folder, request)
-        played = _play_segment(career, request, 1, 11, career.root)
+        if archived:
+            before = _play_segment(career, request, 1, 8, career.root)
+            assert not before["matches"]
+            played = _play_segment(career, request, 8, 11, before["saved_head_revision_id"])
+        else:
+            played = _play_segment(career, request, 1, 11, career.root)
         assert len(set(played["matches"])) == 11
         with career.serve() as tour:
             view = tour.view()
@@ -39,5 +71,7 @@ def test_existing_chronological_portfolio_closes_a_completed_ordinary_edition_ea
             "matches": {},
         })
         _replay_from_root(career, played)
+        if archived:
+            _restore_and_repeat_archived_edition(career, request, before, played, view)
     print("W52 archive order control matches=11 per Run archived_by_ID=0 "
-          "archived_chronologically=1 official_awards_verified=2 root_replays=2", flush=True)
+          "archived_chronologically=1 official_awards_verified=2 restore_fork=1 root_replays=3", flush=True)

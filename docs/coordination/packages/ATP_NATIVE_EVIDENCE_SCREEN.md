@@ -556,3 +556,6 @@ a case in which a later-finishing earlier ID used to hold a played
 edition active. Verify early archival on the new root, identical
 sporting results and publications, cold read of the archived evidence,
 Restore and root Replay on both old and new orders.
+
+
+The [focused annual compiler coverage](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51523529298/job/159232713506) now tests an independent 27-year synthetic roster, missing bindings, exact Main year and foreign edition rejection, known compiler blockers, and the difference between individual compilation and joint transfer validation. Its counts contain no source Edition identifiers or values. One blocked edition can surface multiple reasons, so reason totals need not equal the blocked count. The same run verified native archive placement on the two existing Portfolio orders. No historical inputs were assigned by these tests.

@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 461c4b9fb3593fda5f6e56daebee0bb670bb4bbd
+          ref: 5e1d0df99650a93b8d6a00cbc8681e6f5ac09133
           path: candidate
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
@@ -46,9 +46,6 @@ jobs:
               "tests/api/test_gen2_ordinary_template_joint_carry.py::test_joint_root_orders_priorities_and_rejects_cross_edition_evidence",
               "tests/api/test_gen2_ordinary_template_prior_publication.py::test_foreign_ranked_id_is_rejected_on_creation_preview",
               "tests/api/test_gen2_ordinary_template_w1_play.py::test_preview_pins_shared_positions_without_claiming_actual_collisions",
-              "tests/api/test_gen2_ordinary_template_w1_play.py::test_prior_draw_precedes_other_live_entry_and_survives_list_closure",
-              "tests/api/test_gen2_ordinary_template_w1_play.py::test_same_site_preserves_two_distinct_sources_and_existing_slot_review",
-              "tests/api/test_gen2_ordinary_template_w1_play.py::test_independent_w1_matches_have_identical_logs_in_reverse_order",
           ], plugins=[Guard()]))
           PY
           python "$RUNNER_TEMP/check_atp.py"

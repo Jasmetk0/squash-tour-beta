@@ -18,7 +18,7 @@ from tests.api.test_gen2_ordinary_template_wild_cards import (
     OPEN28, OPEN32, _draw_with_reserves, _positions, _reviewed, _slots,
 )
 
-pytestmark = pytest.mark_pr_critical
+pytestmark = pytest.mark.pr_critical
 
 
 def _seeded(shape, with_wc=False, *, count=8, revision=2):

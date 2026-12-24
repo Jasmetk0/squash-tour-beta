@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.canonical_records import ascii_model_hash
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.tournaments.entry_field import (
     TournamentEntryField,
@@ -662,13 +661,7 @@ class TournamentDrawInputAuthority(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return hashlib.sha256(
-            json.dumps(
-                self.model_dump(mode="json"),
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode()
-        ).hexdigest()
+        return ascii_model_hash(self)
 
 
 class TournamentDrawInputAuthorityBuilder:

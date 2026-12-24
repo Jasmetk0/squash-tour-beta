@@ -5,7 +5,7 @@ that ledger, never a second mutable result store. Old executors retain old seeds
 """
 
 import atexit
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from contextvars import ContextVar
 import hashlib
 import json
@@ -100,6 +100,10 @@ from beta_engine.domain.canonical_records import (
 
 _replay_projections = ContextVar("global_slot_private_replay_projections", default=None)
 _MATCH_REPLAY_BYTES = 32 * 1024 * 1024
+# Optional equal calculation of several matches of one slot. It takes their
+# ``(context, seed, anchor, health)`` and returns the results in that order,
+# or None to let this module play them. The matches do not depend on each other.
+slot_match_source = ContextVar("slot_match_source", default=None)
 
 
 @contextmanager
@@ -1619,6 +1623,21 @@ def _calculate_slot_matches_parallel(slot, playable, workers: int):
     )
 
 
+def _sourced_matches(slot, playable, roster):
+    """The matches played by the active source, or None to play them here."""
+    source, scope = slot_match_source.get(), _replay_projections.get()
+    if source is None or (scope is not None and scope.get("match_results") is not None):
+        return None
+    results = source(slot, playable, _prepare_match_inputs)
+    if results is None:
+        return None
+    played = [None] * len(playable)
+    with closing(results):
+        for index, (ctx, inputs, anchor), result in results:
+            played[index] = _finalize_slot_match(slot, ctx, inputs, anchor, result, _effect_roster=roster)
+    return tuple(played)
+
+
 def calculate_match(slot, item, *, _observe_match=None, _effect_roster=None):
     ctx, inputs, anchor = _prepare_match_inputs(slot, item)
     result = _simulate_slot_match(ctx, seed=item.seed, anchor=anchor, health=item.health)
@@ -1691,10 +1710,12 @@ def accept_slot(checkpoint, slot, *, match_id=None, _observe_match=None):
     else:
         roster = _slot_effect_roster(slot.players)
         observer = None if slot.accepted else _observe_match
-        played = tuple(
-            calculate_match(slot, item, _observe_match=observer, _effect_roster=roster)
-            for item in playable
-        )
+        played = _sourced_matches(slot, playable, roster) if observer is None else None
+        if played is None:
+            played = tuple(
+                calculate_match(slot, item, _observe_match=observer, _effect_roster=roster)
+                for item in playable
+            )
     accepted = tuple(sorted((*slot.accepted, *played), key=lambda m: m.match_id))
     nonplayed = tuple(sorted((*slot.walkovers, *(walkovers[s.match_id] for s in selected
         if s.match_id in walkovers)), key=lambda m: m.match_id))

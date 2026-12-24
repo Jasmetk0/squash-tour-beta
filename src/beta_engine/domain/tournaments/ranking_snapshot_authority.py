@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Literal
 
 from pydantic import Field, model_validator
+from beta_engine.domain.canonical_records import ascii_model_hash
 from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.replay_scope import identity_value
@@ -65,10 +64,4 @@ class TournamentRankingSnapshotAuthority(FrozenInput):
         return identity_value(self, "fingerprint", self._fingerprint)
 
     def _fingerprint(self) -> str:
-        return hashlib.sha256(
-            json.dumps(
-                self.model_dump(mode="json"),
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode()
-        ).hexdigest()
+        return ascii_model_hash(self)

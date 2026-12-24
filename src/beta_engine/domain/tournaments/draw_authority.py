@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import hashlib
-import json
 from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.canonical_records import ascii_hash, ascii_model_hash
 from beta_engine.core import DeterministicRng
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.tournaments.bracket_diagnostics import (
@@ -206,7 +206,7 @@ class TournamentDrawBracket(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return _fingerprint(self.model_dump(mode="json"))
+        return ascii_model_hash(self)
 
 
 class TournamentDrawAuthority(FrozenInput):
@@ -275,7 +275,7 @@ class TournamentDrawAuthority(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return _fingerprint(self.model_dump(mode="json"))
+        return ascii_model_hash(self)
 
 
 class TournamentDrawAuthorityBuilder:
@@ -1006,10 +1006,4 @@ def _build_nodes(
 
 
 def _fingerprint(value: object) -> str:
-    return hashlib.sha256(
-        json.dumps(
-            value,
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode()
-    ).hexdigest()
+    return ascii_hash(value)

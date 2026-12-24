@@ -15,7 +15,7 @@ import os
 import logging
 
 from beta_engine.experiment_gen2.finals_ahead import give_way
-from beta_engine.experiment_gen2.inspection_budget import reader_limit, resident_mib
+from beta_engine.experiment_gen2.inspection_budget import held_mib, other_helpers, reader_limit
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import _Sink
@@ -154,9 +154,9 @@ def _fine_parts(parts, readers):
 
 def _fine_readers():
     """More than two readers only while parent and readers together fit into 8 GiB."""
-    if os.environ.get(FINE_FLAG) != "1" or multiprocessing.active_children():
+    if os.environ.get(FINE_FLAG) != "1" or other_helpers():
         return 2  # other children, such as slot workers, already use the budget
-    parent = resident_mib()
+    parent = held_mib()
     if parent is None:
         return 2
     free = TREE_MIB - PARENT_GROWTH_MIB - parent

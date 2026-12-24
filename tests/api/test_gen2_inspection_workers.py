@@ -295,7 +295,7 @@ def test_fine_readers_are_opt_in_and_keep_the_tree_below_its_limit(monkeypatch, 
 
     monkeypatch.setattr(budget, "_available", lambda: free * 2**20)
     monkeypatch.setattr(budget, "_cpu_budget", lambda: 4)
-    monkeypatch.setattr(workers, "resident_mib", lambda: parent)
+    monkeypatch.setattr(budget, "resident_mib", lambda: parent)
     monkeypatch.delenv("SQUASH_GEN2_MAX_READERS", raising=False)
     monkeypatch.delenv(workers.FINE_FLAG, raising=False)
     if enabled is not None:
@@ -303,7 +303,7 @@ def test_fine_readers_are_opt_in_and_keep_the_tree_below_its_limit(monkeypatch, 
     assert workers._fine_readers() == expected
     if expected > 2:
         assert parent + expected * workers.CHAIN_MIB < workers.TREE_MIB
-        monkeypatch.setattr(workers.multiprocessing, "active_children", lambda: ["slot worker"])
+        monkeypatch.setattr(budget.multiprocessing, "active_children", lambda: ["slot worker"])
         assert workers._fine_readers() == 2
 
 

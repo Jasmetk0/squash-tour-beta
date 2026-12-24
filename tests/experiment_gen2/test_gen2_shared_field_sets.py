@@ -134,6 +134,16 @@ def test_changed_shared_set_fails_closed(sets):
         sets.share(Leaf(a=2))
 
 
+def test_asking_for_a_set_never_accepts_a_changed_one(sets):
+    shared = sets.named(Leaf, {"a"})
+    sets.require_unchanged()
+    shared.add("b")
+    sets.named(Leaf, {"a", "b"})
+    sets.named(Leaf, {"b"})
+    with pytest.raises(G2IntegrityError, match="field names was changed"):
+        sets.require_unchanged()
+
+
 def test_frozen_assignment_is_still_rejected(sets):
     leaf = sets.share(Leaf(a=1))
     with pytest.raises(ValueError, match="frozen"):

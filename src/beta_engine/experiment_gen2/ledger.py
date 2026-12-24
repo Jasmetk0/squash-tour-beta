@@ -30,6 +30,8 @@ import sqlite3
 from pathlib import Path
 from dataclasses import dataclass, field
 
+from beta_engine.domain.canonical_records import scoped_writer
+
 FORMAT = "g2.ledger.v1"
 HEADER_FORMAT = "g2.revision.v1"
 GENESIS = "0" * 64
@@ -73,6 +75,13 @@ class G2ConflictError(ValueError):
 
 def u_text(value) -> str:
     """Canonical JSON exactly as ``run_packages.canonical_hash`` hashes it."""
+    writer = scoped_writer.get()
+    try:
+        data = writer(value) if writer is not None else None
+    except UnicodeEncodeError:  # a text with a lone surrogate has no bytes
+        data = None
+    if data is not None:
+        return data.decode()
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 

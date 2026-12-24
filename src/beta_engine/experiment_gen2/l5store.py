@@ -30,9 +30,11 @@ import json
 import lzma
 import os
 import sqlite3
+import sys
 from pathlib import Path
 import zlib
 
+from beta_engine.experiment_gen2 import threaded_deflate
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 
 FORMAT_L5 = "g2.ledger.l5.v1"
@@ -246,8 +248,12 @@ class L5Store:
         return reader
 
     def close(self):
+        # A process that never played has nothing to release, and must not load the engine here.
+        match_workers = sys.modules.get("beta_engine.experiment_gen2.match_workers")
         ahead, self.finals_ahead = self.finals_ahead, None
         try:
+            if match_workers is not None:
+                match_workers.release(self)
             if ahead is not None:
                 ahead.close()
         finally:
@@ -257,7 +263,7 @@ class L5Store:
     def put_blob(self, text: str, digest: str | None = None) -> str:
         raw = text.encode()
         digest = digest or hashlib.sha256(raw).hexdigest()
-        body = zlib.compress(raw, self._compression_level)
+        body = threaded_deflate.compress(raw, self._compression_level)
         cur = self.db.execute("INSERT OR IGNORE INTO l5_blobs VALUES (?, ?)", (digest, body))
         if cur.rowcount:
             self.counters.blobs_written += 1

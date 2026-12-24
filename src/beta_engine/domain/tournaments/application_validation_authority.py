@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.canonical_records import ascii_hash, ascii_model_hash
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 from beta_engine.domain.tournaments.entry_field import EntryWindow
@@ -22,9 +21,7 @@ ApplicationValidationOutcome = Literal["valid", "invalid"]
 
 
 def _fingerprint(value: object) -> str:
-    return hashlib.sha256(
-        json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
+    return ascii_hash(value)
 
 
 class TournamentApplicationValidationAuthority(FrozenInput):
@@ -80,7 +77,7 @@ class TournamentApplicationValidationAuthority(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return _fingerprint(self.model_dump(mode="json"))
+        return ascii_model_hash(self)
 
     def to_validated_application_decision(
         self,
@@ -167,7 +164,7 @@ class ResolvedApplicationValidationSlot(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return _fingerprint(self.model_dump(mode="json"))
+        return ascii_model_hash(self)
 
     def to_validated_entry_slot(self) -> ValidatedEntryDecisionSlot:
         valid = tuple(

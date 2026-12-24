@@ -4,6 +4,8 @@
 #include <Python.h>
 #include <algorithm>
 #include <array>
+#include <cstdint>
+#include <cstring>
 #include <numeric>
 #include <string>
 #include <string_view>
@@ -77,7 +79,8 @@ constexpr auto short_escapes() {
     return table;
 }
 
-inline void append_escape(std::string& out, unsigned char c, char code) {
+template <class Out>
+inline void append_escape(Out& out, unsigned char c, char code) {
     constexpr char hex[] = "0123456789abcdef";
     out += '\\';
     if (code) {
@@ -89,11 +92,22 @@ inline void append_escape(std::string& out, unsigned char c, char code) {
     out += hex[c & 15];
 }
 
-inline void quoted(std::string& out, View text) {
+// Do these eight bytes hold a control byte, a quote or a backslash?
+inline bool needs_escape(const char* text) {
+    constexpr uint64_t ones = 0x0101010101010101ull, high = 0x8080808080808080ull;
+    uint64_t word;
+    std::memcpy(&word, text, sizeof(word));
+    const uint64_t quote = word ^ (ones * '"'), backslash = word ^ (ones * '\\');
+    return (((word - ones * 32) & ~word) | ((quote - ones) & ~quote) | ((backslash - ones) & ~backslash)) & high;
+}
+
+template <class Out>
+inline void quoted(Out& out, View text) {
     static constexpr auto escapes = short_escapes();
     out += '"';
     size_t start = 0;
     for (size_t i = 0; i < text.size(); ++i) {
+        while (text.size() - i > 8 && !needs_escape(text.data() + i)) i += 8;
         const unsigned char c = text[i];
         const char code = escapes[c];
         if (c >= 32 && !code) continue;

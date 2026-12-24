@@ -90,7 +90,7 @@ by the screen. They do not establish the other historical entry rules.
 
 The same job confirmed 202 distinct repository keys from four pinned
 trees and compiled seven direct-only synthetic fixtures matching the
-draft seed components. With this extension, the two original Q16 families
+draft seed components. As of `040d897e`, the two original Q16 families
 and the M96/Q48 family have played examples of the proposed seed layers.
 Their combined review population is 188 keys. The other four families
 account for 14 keys with compilation checks only for these seed variants.
@@ -187,7 +187,7 @@ This is a path comparison only. The five paths are still
 covered by the [content transfer instructions](ATP_NATIVE_PHASE_II.md).
 Omit the branch-only workflow. Recheck once a common base is approved.
 
-The highest-value follow-up is the opening bridge. On this base an
+At this checkpoint the highest-value follow-up was the opening bridge. On this base an
 ordinary early event with its first play in W1 has a negative Main open
 and ranking reference. The configured compiler blocks that selection.
 The reviewed Calendar actions here require actual owner and player
@@ -200,3 +200,174 @@ actions, retain the original visibility cut and survive cold root Replay,
 Restore and Fork. Keep prestart notice with later live Entry and Main
 before W1 with the first real publication in W1 as distinct cases.
 Do not enable race rules, alternate expiry or historical defaults here.
+
+## Opening notices with a live ranking reference
+
+24 December 2026 · Phase II · HOLD. The following updates supersede
+the coverage snapshot through `040d897e` above. They do not change
+the two proposed seed rosters or assign an actual ATP edition.
+
+`OpeningEntrySource` separates an archived notice from a ranking
+published in the Run. Use `compile_opening_entry` with the exact
+Calendar state and v87 lifecycle. The shared timing projection delegates
+to `OpeningMainTiming` and `AnnouncedOpeningMain` for standard windows
+and a single Main-close publication. A negative Main open requires
+explicit historical participation and eligibility. A missing list never
+means zero participants. Notice-only selections with later Main need
+neither fabricated player actions nor an invented ranking. Competing
+timing, unrelated actions, duplicate editions, mixed template definitions
+and foreign ownership fail before adoption. The Calendar document carries
+the independently selected rule timeline, never a future snapshot.
+
+Use `saved_opening_publication` to recheck the complete selection on
+one Branch-owned Saved revision. It resolves the exact Official week,
+checks the effective Tour policy and the reviewed ranking period, and
+returns no value while the cut is in the future. Missing past weeks fail.
+The underlying Tour owns ranking lineage and calendar validation.
+
+The [first run](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51578691506/job/159415026566)
+passed 24 checks and failed one. The moved test event still carried a
+W20 alias. Calendar preview rejected it with HTTP 409. Rebuilding the
+fixture via CalendarEvent fixed both week fields without relaxing import.
+[The isolated retest](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51579017552/job/159416108466)
+passed in 37.00 s at `4241a8c8`.
+
+The test uses 12 generated players, synthetic dated participation, actual
+Calendar package preview and confirmation, SQLite Save, HTTP server
+restarts and the existing Calendar Tour which initializes in W2.
+
+| First play | Required publication | Observation |
+|---|---|---|
+| W5 | W1 | Historical Main checked. No W1 snapshot. W2 substitution rejected. |
+| W6 | W2 | Best 15 retained after a later policy became effective. |
+| W7 | W3 | No result before publication or in Working alone. After Save and restart, Best 7 links back to W2. |
+
+These are policy and visibility checks on real publications. No new
+match or position movement is claimed for this Calendar exercise.
+The separate L5 careers below exercise actual Entry and scoring.
+
+### Opening requirements across independent starts
+
+An announcement in the very first Run week has no negative date.
+The Portfolio still requires a preceding scheduling transition.
+The compiler now reports this per edition and checks the remaining
+items. It still refuses to compile a partial portfolio. An announcement
+in W1 of a later season can use the preceding season. With
+`include_opening=True`, annual review coverage counts a single priority
+per visible timing gap, preserving all raw negative positions. It reports
+only blockers reached by preflight. Earlier geometry or nomination
+failures can hide later timing needs. The selection fingerprint also
+includes the exact applicable award period and evidence, even when
+the point values stay constant. Unrelated award categories are excluded.
+
+The following is a sensitivity test on the existing Calendar reference
+blob `50f7b850ecf65ab2747eccb187f0533d570f6ebf`. It covers 1,636
+source-only occurrences, separate from the 1,743 candidate inventory.
+No edition matching or subtraction between these inventories is valid.
+For each season independently, use January W1 as a hypothetical start
+and ISO start week as a proxy for first play. The actual qualifying week,
+historical timing and season mapping remain unresolved. The neutral
+fixture uses notice at −7, Main at −5 and publication at −4 weeks.
+In a continuous career only the initial Run boundary lacks a prior season.
+
+| Season | Prior publication W1–4 | Prior Main W5 | Prior notice W6–7 | Prior schedule W8 | Later W9+ | Outside ISO year |
+|---|---:|---:|---:|---:|---:|---:|
+| 2000 | 5 | 0 | 5 | 2 | 53 | 0 |
+| 2001 | 6 | 1 | 3 | 3 | 52 | 0 |
+| 2002 | 5 | 1 | 3 | 3 | 50 | 0 |
+| 2003 | 5 | 1 | 3 | 3 | 51 | 0 |
+| 2004 | 5 | 0 | 3 | 3 | 52 | 0 |
+| 2005 | 5 | 3 | 6 | 3 | 46 | 0 |
+| 2006 | 5 | 3 | 3 | 3 | 49 | 0 |
+| 2007 | 6 | 2 | 3 | 3 | 48 | 0 |
+| 2008 | 5 | 1 | 3 | 3 | 49 | 0 |
+| 2009 | 5 | 0 | 6 | 3 | 47 | 0 |
+| 2010 | 4 | 3 | 6 | 3 | 44 | 1 |
+| 2011 | 4 | 3 | 6 | 3 | 44 | 1 |
+| 2012 | 4 | 3 | 3 | 3 | 47 | 1 |
+| 2013 | 4 | 0 | 6 | 3 | 47 | 1 |
+| 2014 | 4 | 0 | 6 | 3 | 46 | 1 |
+| 2015 | 5 | 0 | 6 | 3 | 48 | 0 |
+| 2016 | 5 | 3 | 6 | 3 | 45 | 0 |
+| 2017 | 4 | 0 | 6 | 3 | 50 | 1 |
+| 2018 | 4 | 0 | 6 | 3 | 50 | 1 |
+| 2019 | 5 | 0 | 6 | 3 | 49 | 0 |
+| 2020 | 3 | 0 | 6 | 3 | 17 | 0 |
+| 2021 | 2 | 2 | 0 | 3 | 51 | 0 |
+| 2022 | 4 | 3 | 7 | 3 | 48 | 0 |
+| 2023 | 3 | 0 | 6 | 3 | 49 | 1 |
+| 2024 | 3 | 1 | 6 | 3 | 48 | 1 |
+| 2025 | 3 | 1 | 5 | 2 | 45 | 1 |
+| 2026 | 4 | 0 | 4 | 3 | 45 | 0 |
+| Total | 117 | 31 | 129 | 79 | 1270 | 10 |
+
+The column weeks refer to first play. Later means this synthetic timing
+check passed. It says nothing about historical readiness. No prior-year
+ISO week was rounded into W1.
+
+[The combined package check](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51580610555/job/159421448281)
+on `7bb57b21` passed 89 tests with 446 warnings in 72.64 s. One earlier
+full-career test was deliberately deselected. This includes the corrected
+opening case and overlaps the first runs. The same job verified the Git
+blob and ISO dates and reproduced every annual row above by running the
+ordinary preflight for each distinct in-year week.
+
+## W52 career evidence for the remaining four seed geometries
+
+[Four passed in 482.41 s](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51579247261/job/159416882710)
+at `0ea45f86a5a5d097e8676d5690211dc0275e2de3`. Both direct-only
+controls accept a missing optional WC field in the assertion helper.
+No production Draw behavior changed for this exercise.
+
+| Main / Q | Q seeds | Main WC | Q WC | Main BYE | Q matches | Main matches | Rallies |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 32 / 24 | 12 | 0 | 0 | 0 | 18 | 31 | 2528 |
+| 48 / 16 | 8 | 4 | 2 | 16 | 12 | 47 | 3021 |
+| 48 / 24 | 12 | 0 | 0 | 16 | 18 | 47 | 3461 |
+| 56 / 28 | 14 | 4 | 4 | 8 | 21 | 55 | 4193 |
+| Total | | | | | 69 | 180 | 13203 |
+
+All four exercised live Entry, exact two-layer Q seed positions in each
+section, rejected altered seed inputs, BYEs, real MatchEngine play,
+Save before Main, reopen, per-player Q and Main awards and Official
+publication. Both WC cases used reserve lists. Each Fork went back to
+the saved Draw and then restored the published edition. Both lineages
+passed root Replay and separate cold evidence checks. SQLite integrity
+also passed. No saved career or historical participant data is included.
+
+With the previous three cases, all seven candidate seeding geometries
+have a played synthetic example. This extends the geometry evidence from
+188 to 202 candidate keys. The exact roster remains the same 170 + 32.
+None of the 1,743 historical candidates receives an approval, rights
+clearance or historical end-to-end status from this test.
+
+## Integration decision pending
+
+At `7bb57b218a09d46492e4c2fd9bd2caabb8b32902` the 12 paths changed
+since `554a5909` share no path with the 201 changed in #2412 at
+`d79771fb` against #2399 `9abf0938`. The complete 68-path ATP delta
+still shares the five previously identified paths. Keep the existing
+transfer plan. Omit the diagnostic workflow. On an accepted base take
+only missing content, preserve the integration's fingerprint helpers
+and rerun legacy and versioned Draw, package, recovery and replay checks.
+Combined Fast CI and CodeScene remain open.
+
+For the coordinator, the smallest next L5 case is first play W8 with
+a W1 public notice and no past player actions. In native_entry_portfolio,
+`schedule_week` subtracts one from the earliest notice. A W1 notice
+would schedule at ordinal −1. In edition_promotion, `_announced` checks
+an actual transition. Relaxing a validator alone would lose the proof.
+Use an explicit versioned initial publication owned by the sporting root,
+verified both on live reads and from archived state. Do not invent a
+transition. Accept exactly one notice per edition, reject foreign or
+late evidence, retain the previous command stream for older packages
+and verify replay across Save, Restore and Fork. Then cover W6–7 with
+earlier public visibility and no historical player actions.
+
+For W5 and earlier, native_creation derives Run identities from the
+package before generating players. Bind dated eligibility to the
+resulting identities before the first live action. The existing dated
+initial-world simulation with a history branch is limited to the FAX
+test copy in calendar_initial_world. No bypass was added. A W52 version
+needs coordinated support for that evidence, exact publication dates,
+and a refusal when a required past ranking did not exist.

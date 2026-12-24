@@ -8,7 +8,9 @@ tree; host calibration comes from ``gen2_benchmark_runner``. A is the baseline
 tree, B this tree with every switch off, C this tree with ``COMBINATION``. All
 three use the same seed, setup and ``checkpoint.v1`` weekly development, so
 their Run identity, every command result, every Saved root and the final state
-must be equal, otherwise the comparison fails. E1/E2 compare the v1 and v2 Entry
+must be equal, otherwise the comparison fails. N is this tree with ``PROFILE``,
+the complete simulation profile with helper processes, under the same rule. A
+leg can run again in the same job as ``A-2`` (``--legs A,N,N-2,A-2``). E1/E2 compare the v1 and v2 Entry
 results of this tree with one pinned Run identity (measurement only: an
 ordinary process rejects such a career). ``L1``/``L2`` are longer careers with the
 default weekly development and the v1/v2 Entry result. ``L3`` is ``L2`` with
@@ -45,17 +47,24 @@ ALL_SWITCHES = tuple("SQUASH_GEN2_" + name for name in (
     "WEEK_TEXT_REUSE", "COMPACT_HISTORY", "NATIVE_MATCH_RNG", "STEP_GC_PAUSE",
     "ARCHIVE_FACTS", "FINALS_DIRECT_EVENTS", "ARCHIVE_READERS",
     "INSPECTION_FINE_PARTS", "REPLAY_READ_REUSE", "FINALS_AHEAD", "HISTORY_ON_DEMAND",
-    "DENSE_ARCHIVE",
+    "DENSE_ARCHIVE", "MATCH_WORKERS", "THREADED_DEFLATE", "CONTENT_GUARD",
+    "DRAW_PLAN_REUSE", "SAVED_READER", "SEALED_MATCHES", "VERIFIED_HEADS",
 ))
 # Left out: switches that postpone a validation (FINALS_DIRECT_EVENTS), add
 # reader processes (ARCHIVE_READERS, INSPECTION_FINE_PARTS) or make a Replay
 # less independent (REPLAY_READ_REUSE).
 COMBINATION = ALL_SWITCHES[:11]
+# The proposed common profile. Also left out: DENSE_ARCHIVE and SEALED_MATCHES.
+PROFILE = (*COMBINATION, *("SQUASH_GEN2_" + name for name in (
+    "FINALS_AHEAD", "MATCH_WORKERS", "THREADED_DEFLATE", "CONTENT_GUARD", "DRAW_PLAN_REUSE",
+    "SAVED_READER", "HISTORY_ON_DEMAND", "VERIFIED_HEADS")))
+VALUES = {"SQUASH_GEN2_VERIFIED_HEADS": "process"}  # never "stored", that would change the trust model
 # leg: (tree, switches, weekly development, Entry result, pinned identity)
 LEGS = {
     "A": ("baseline", (), "v1", None, False),
     "B": ("candidate", (), "v1", None, False),
     "C": ("candidate", COMBINATION, "v1", None, False),
+    "N": ("candidate", PROFILE, "v1", None, False),
     "E1": ("candidate", COMBINATION, "v2", None, True),
     "E2": ("candidate", COMBINATION, "v2", V2, True),
     "L1": ("candidate", COMBINATION, "v2", None, False),
@@ -216,11 +225,25 @@ def _processes():
     return rows
 
 
-def tree_rss_mib(root):
+def tree(root):
+    """Resident MiB, pages shared by its processes counted repeatedly, and the number of processes."""
     rows, members = _processes(), {root}
     while grown := {pid for pid, (parent, _) in rows.items() if parent in members} - members:
         members |= grown
-    return sum(rows[pid][1] for pid in members if pid in rows) >> 20
+    alive = members & rows.keys()
+    return sum(rows[pid][1] for pid in alive) >> 20, len(alive)
+
+
+def tree_rss_mib(root):
+    return tree(root)[0]
+
+
+def _children_cpu_s():
+    """CPU time of all ended descendants whose parents have waited for them."""
+    import resource
+
+    used = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return used.ru_utime + used.ru_stime
 
 
 def _stop(proc):
@@ -229,19 +252,23 @@ def _stop(proc):
         proc.wait()
 
 
-def run_child(tree, switches, args, *, writer="on", limit=LIMIT_MIB, wal=None):
+def run_child(checkout, switches, args, *, writer="on", limit=LIMIT_MIB, wal=None):
     """Run one phase of a measured tree and return its sampled peaks."""
-    env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(tree / "src"), str(tree))), PYTHONHASHSEED="0",
+    env = {name: value for name, value in os.environ.items() if not name.startswith("SQUASH_GEN2_")}
+    env.update(PYTHONPATH=os.pathsep.join((str(checkout / "src"), str(checkout))), PYTHONHASHSEED="0",
                PYTHONUTF8="1", SQUASH_GEN2_CPP_CANONICAL=writer, SQUASH_GEN2_SERIAL_RESULT_BYTES="1",
                SQUASH_GEN2_SLOT_WORKERS="1", SQUASH_GEN2_MAX_READERS="1", BETA_ENGINE_MATCH_WORKERS="0")
-    env.update({name: "1" if name in switches else "0" for name in ALL_SWITCHES})
+    env.update({name: VALUES.get(name, "1") if name in switches else "0" for name in ALL_SWITCHES})
     if "SQUASH_GEN2_FINALS_AHEAD" in switches:
         env["SQUASH_GEN2_MAX_READERS"] = "2"  # the parent and its one child
-    start, peak, wal_peak = time.monotonic(), 0, 0
-    with subprocess.Popen([sys.executable, *map(str, args)], cwd=tree, env=env, start_new_session=True) as proc:
+    if "SQUASH_GEN2_MATCH_WORKERS" in switches:
+        del env["SQUASH_GEN2_MAX_READERS"]  # as many helpers as the engine chooses by itself
+    start, peak, most, wal_peak, cpu = time.monotonic(), 0, 0, 0, _children_cpu_s()
+    with subprocess.Popen([sys.executable, *map(str, args)], cwd=checkout, env=env, start_new_session=True) as proc:
         try:
             while proc.poll() is None:
-                peak = max(peak, tree_rss_mib(proc.pid))
+                held, processes = tree(proc.pid)
+                peak, most = max(peak, held), max(most, processes)
                 if wal is not None and wal.exists():
                     wal_peak = max(wal_peak, wal.stat().st_size)
                 if peak >= limit:
@@ -251,7 +278,8 @@ def run_child(tree, switches, args, *, writer="on", limit=LIMIT_MIB, wal=None):
             _stop(proc)
     if proc.returncode:
         raise RuntimeError(f"Phase {args[1]} failed with exit code {proc.returncode}")
-    return {"wall_s": time.monotonic() - start, "tree_peak_mib": peak, "wal_peak_bytes": wal_peak}
+    return {"wall_s": time.monotonic() - start, "tree_cpu_s": _children_cpu_s() - cpu,
+            "tree_peak_mib": peak, "processes_peak": most, "wal_peak_bytes": wal_peak}
 
 
 def _copy(source, target):
@@ -259,16 +287,23 @@ def _copy(source, target):
     subprocess.run(["cp", source.with_suffix(".meta.json"), target.with_suffix(".meta.json")], check=True)
 
 
+def _kind(label):
+    return label.partition("-")[0]
+
+
 def measure_leg(label, trees, options, folder):
-    kind, switches, weekly_rng, entry_format, pinned = LEGS[label]
-    tree, me = trees[kind], Path(__file__).resolve()
+    kind, switches, weekly_rng, entry_format, pinned = LEGS[_kind(label)]
+    checkout, me = trees[kind], Path(__file__).resolve()
+    # The old engine peaked 220 MiB below the product limit. Only its reference leg may pass it.
+    limit = LIMIT_MIB if kind == "candidate" else 10240
     db, partial = folder / f"{label}.sqlite", folder / "phase.json"
-    row = {"leg": label, "sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tree, text=True).strip(),
-           "switches": switches, "weekly_rng": weekly_rng, "entry_result": entry_format or "v1"}
+    row = {"leg": label, "sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip(),
+           "switches": switches, "values": {name: VALUES.get(name, "1") for name in switches},
+           "weekly_rng": weekly_rng, "entry_result": entry_format or "v1"}
 
     def phase(name, *args, active=switches, wal=None):
         print("START", label, name, flush=True)
-        sampled = run_child(tree, active, (me, "child", args[0], partial, *args[1:]), wal=wal)
+        sampled = run_child(checkout, active, (me, "child", args[0], partial, *args[1:]), limit=limit, wal=wal)
         row[name] = {**json.loads(partial.read_text()), **{f"process_{k}": v for k, v in sampled.items()}}
         partial.unlink()
         _write(options.output / f"{label}.json", row)
@@ -277,7 +312,7 @@ def measure_leg(label, trees, options, folder):
           wal=db.with_name(db.name + "-wal"))
     phase("reopen", "reopen", db, int(pinned))
     variants = {"restore": switches}
-    if label == "C":
+    if _kind(label) == "C":
         variants["restore_direct_events"] = (*switches, "SQUASH_GEN2_FINALS_DIRECT_EVENTS")
         phase("reopen_direct_events", "reopen", db, 0, active=variants["restore_direct_events"])
     for name, active in variants.items():
@@ -322,7 +357,7 @@ def main():
             {"reopen": reopen, "restore": restore}[name](out, db, pinned == "1", *rest)
         return
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--legs", required=True, help="Comma-separated, measured in this order: " + ", ".join(LEGS))
+    parser.add_argument("--legs", required=True, help="Comma-separated, measured in this order: " + ", ".join(LEGS) + "; X-2 repeats X")
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--target", type=int, default=122, help="Weeks to play; 122 is S0 and the complete S1.")
     parser.add_argument("--seasons", type=int, default=2, help="Planned sporting seasons of the career.")

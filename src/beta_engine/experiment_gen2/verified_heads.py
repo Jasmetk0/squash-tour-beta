@@ -8,12 +8,9 @@ code. The root of a revision fixes the first two: it hashes the header, which
 names every component by digest and its parent by root.
 
 A proof records that one head passed. Loading the same head, or a Restore or
-Fork whose content is identical to such an ancestor, then only
-
-* walks and authenticates the lineage and decodes, validates and fingerprints
-  the open window exactly as before, and
-* reads again every stored body the verification had read, and requires the same
-  packed bytes. Bytes in another encoding must inflate to their digest.
+Fork whose content is identical to such an ancestor, then only walks and
+authenticates the lineage, decodes, validates and fingerprints the open window
+exactly as before, and proves the stored bytes of the archive again.
 
 Anything missing or different falls back to the complete verification, which
 reports real damage as it always did. A failure is never recorded. A Replay
@@ -23,12 +20,13 @@ neither uses nor creates proofs.
 
 ``process``
     Only heads which this process itself loaded and verified completely. Nothing
-    is stored, a new process verifies everything again.
+    is stored. Every body the verification had read is read again.
 ``stored``
     Proofs also survive a restart, in ``<database>.verified`` next to the career,
     and a head Saved by a runtime which started from a proven head counts as
     proven. This CHANGES the trust model: see
-    docs/testing/GEN2_VERIFIED_HEADS_20261224.md. Any change of the code, Python,
+    docs/testing/GEN2_VERIFIED_HEADS_20261224.md. In return every load proves the
+    bytes of the complete closed history. Any change of the code, Python,
     pydantic or of the compiled module makes all stored proofs unusable. The file
     is a cache, it can be deleted at any time and never holds sporting data.
 ``verify``
@@ -47,24 +45,27 @@ import threading
 from collections import OrderedDict, deque
 from concurrent.futures import ThreadPoolExecutor
 
+from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import _authenticated_bytes, packed_digest
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 FLAG = "SQUASH_GEN2_VERIFIED_HEADS"
+KEY_FLAG = "SQUASH_GEN2_VERIFIED_HEADS_KEY"
 MODES = ("process", "stored", "verify")
-FORMAT = "g2.verified_heads.v1"
-# Closed sequences the complete verification reads from their first element on.
-SEQUENCES = ("tour.receipts", "tour.editions", "tour.transitions", "tour.rankings")
+FORMAT = "g2.verified_heads.v2"
 RESTORE = "branch_restore_saved_revision"
 FORK = "g2_ledger_fork"
 _CONTENT = ("top", "components", "summary", "tour_fingerprint", "checkpoint_fingerprint",
             "payload_schema_version")
 _HEADS = 16  # heads remembered by one process
+_PACKED_LIMIT = 200_000  # bodies whose encoding one process remembers
+_DEPTH = 256  # Saves until a head records its complete set again
 _AHEAD, _AHEAD_BYTES = 8, 32 * 1024 * 1024
 
 _LOG = logging.getLogger(__name__)
 _LOCK = threading.Lock()
-_PROCESS = OrderedDict()  # (scope, root) -> {digest: packed digest}
+_PROCESS = OrderedDict()  # (scope, root) -> digests outside the closed history the verification read
+_PACKED = {}  # digest -> digest of the stored encoding that was inflated and proven
 
 
 def mode():
@@ -72,10 +73,12 @@ def mode():
     return value if value in MODES else None
 
 
-def _scope(run_id):
-    """What must be equal besides the root. The other switch reads less while loading."""
+def _scope(run_id, selected):
+    """What must be equal besides the root."""
+    # The other switch reads less while loading. A process proof covers what was
+    # read, a stored one the whole closed history: neither may stand for the other.
     direct = os.environ.get("SQUASH_GEN2_FINALS_DIRECT_EVENTS") == "1"
-    return f"{run_id}:{'direct' if direct else 'complete'}"
+    return f"{run_id}:{'direct' if direct else 'complete'}:{'read' if selected == 'process' else 'closed'}"
 
 
 def _equal_heads(chain):
@@ -97,38 +100,67 @@ def _equal_heads(chain):
         yield root
 
 
-def _unchanged(store, reads):
-    """Every recorded body is still stored and still proves its digest."""
-    def proves(digest, packed, body):
-        if packed_digest(body) != packed:
-            _authenticated_bytes(digest, body)  # recompressed, or damaged
+def _closed_history(rt):
+    """Every page, segment and element of the closed history of this head, from its own directories."""
+    found = {}
+    for closed in rt.closed.values():
+        found.update(dict.fromkeys(closed.pages))
+        found.update(dict.fromkeys(closed.segments(rt.store)))
+        found.update(dict.fromkeys(closed.element_digests(rt.store)))
+    return found
 
-    waiting, size = deque(), 0
+
+def _prove_bytes(store, digests):
+    """Every body is still stored and proves its digest. Returns the encodings proven anew.
+
+    The packed digest only spares inflating an encoding that was inflated before.
+    An unknown one, for example after a compaction, is inflated and compared.
+    """
+    def proves(digest, body):
+        packed = packed_digest(body)
+        if _PACKED.get(digest) == packed:
+            return None
+        _authenticated_bytes(digest, body)
+        return packed
+
+    waiting, size, proven = deque(), 0, {}
+
+    def finish():
+        nonlocal size
+        length, digest, job = waiting.popleft()
+        size -= length
+        packed = job.result()
+        if packed is not None:
+            proven[digest] = packed
+
     with ThreadPoolExecutor(max_workers=3, thread_name_prefix="g2-l5-packed") as pool:
         try:
-            for digest, packed in reads.items():
+            for digest in digests:
                 body = store._read_blob_body(digest)
-                waiting.append((len(body), pool.submit(proves, digest, packed, body)))
+                waiting.append((len(body), digest, pool.submit(proves, digest, body)))
                 size += len(body)
                 del body
                 while len(waiting) > _AHEAD or size > _AHEAD_BYTES:
-                    length, job = waiting.popleft()
-                    size -= length
-                    job.result()
-            for _, job in waiting:
-                job.result()
-        except G2IntegrityError:
-            return False
+                    finish()
+            while waiting:
+                finish()
         finally:
-            for _, job in waiting:
+            for _, _, job in waiting:
                 job.cancel()
-    store.counters.blob_exact_reuses += len(reads)
-    return True
+    _remember_packed(proven)
+    return proven
 
 
-def _remember(scope, root, reads):
+def _remember_packed(proven):
     with _LOCK:
-        _PROCESS[scope, root] = reads
+        if len(_PACKED) + len(proven) > _PACKED_LIMIT:
+            _PACKED.clear()
+        _PACKED.update(proven)
+
+
+def _remember(scope, root, extra):
+    with _LOCK:
+        _PROCESS[scope, root] = extra
         _PROCESS.move_to_end((scope, root))
         while len(_PROCESS) > _HEADS:
             _PROCESS.popitem(last=False)
@@ -136,10 +168,10 @@ def _remember(scope, root, reads):
 
 def _known(rt, scope, root, *, stored):
     with _LOCK:
-        reads = _PROCESS.get((scope, root))
-    if reads is None and stored:
-        reads = _Stored(rt.store).reads(scope, root)
-    return reads
+        extra = _PROCESS.get((scope, root))
+    if extra is None and stored:
+        extra = _Stored(rt.store).load(scope, root)
+    return extra
 
 
 def check(rt, chain, verify):
@@ -147,24 +179,29 @@ def check(rt, chain, verify):
     if rt._replay and getattr(rt, "_replay_continues", False):
         return  # a segment of a Replay, see l5audit.replay_range
     selected = mode()
+    rt._head_proven = False
     if selected is None or rt._replay or not rt.closed["tour.editions"].base:
-        rt._head_proven = False
         verify(chain)
         return
-    rt._head_proven = False
     # The verification may only depend on what the root fixes, so not on later
     # revisions when an ancestor is loaded for a Restore, Fork or history view.
     start = next(i for i, (rid, root, _) in enumerate(chain) if (rid, root) == (rt.head_id, rt.head_root))
-    chain, scope, stored = chain[start:], _scope(rt.run_id), selected != "process"
+    chain, scope, stored = chain[start:], _scope(rt.run_id, selected), selected != "process"
     known = None
     for root in _equal_heads(chain):
         known = _known(rt, scope, root, stored=stored)
         if known is not None:
             break
-    if known is not None and selected != "verify" and _unchanged(rt.store, known):
-        rt.store.assert_same_file()
-        _adopt(rt, scope, known, "copy", stored=stored)
-        return
+    if known is not None and selected != "verify":
+        try:
+            required = {**_closed_history(rt), **dict.fromkeys(known)} if stored else known
+            proven = _prove_bytes(rt.store, required)
+        except G2IntegrityError:
+            pass  # the complete verification below reports what is wrong with the archive
+        else:
+            rt.store.assert_same_file()
+            _adopt(rt, scope, known, "copy", proven, stored=stored)
+            return
     store, reads = rt.store, {}
     outer, store.read_trace = store.read_trace, reads
     try:
@@ -175,18 +212,30 @@ def check(rt, chain, verify):
         raise
     finally:
         store.read_trace = outer
-    _adopt(rt, scope, reads, "load", stored=stored)
-
-
-def _adopt(rt, scope, reads, source, *, stored):
-    _remember(scope, rt.head_root, reads)
-    rt._head_proven = True
-    rt._proof_segments = {name: tuple(rt.closed[name].segments(rt.sink)) for name in SEQUENCES} if stored else None
+    _remember_packed(reads)
+    extra = frozenset(reads)
     if stored:
-        _Stored(rt.store).add(scope, rt.head_root, reads, source)
+        closed = _closed_history(rt)
+        extra = extra.difference(closed)
+        # A stored proof stands for the bytes of the whole closed history, also
+        # for slots which the verification itself does not need. Damage there
+        # does not prevent opening the career today, so it only prevents a proof.
+        try:
+            reads.update(_prove_bytes(store, closed))
+        except G2IntegrityError as failure:
+            _LOG.warning("No head proof, part of the closed history is damaged: %s", failure)
+            return
+    _adopt(rt, scope, extra, "load", reads, stored=stored)
 
 
-def saved(rt, previous_root):
+def _adopt(rt, scope, extra, source, proven, *, stored):
+    _remember(scope, rt.head_root, extra)
+    rt._head_proven = True
+    if stored:
+        _Stored(rt.store).add(scope, rt.head_root, extra, source, proven)
+
+
+def saved(rt, previous_root, previous_header):
     """A Save on a proven head: the runtime computed every step since then itself.
 
     The Save is already committed, so no problem here may look like its failure.
@@ -194,36 +243,25 @@ def saved(rt, previous_root):
     if not getattr(rt, "_head_proven", False):
         return
     rt._head_proven = False
-    if mode() in (None, "process") or rt._proof_segments is None:
+    if mode() in (None, "process"):
         return
     try:
-        rt._head_proven = _extend(rt, previous_root)
-    except (G2IntegrityError, sqlite3.Error) as failure:
+        scope = _scope(rt.run_id, mode())
+        with _LOCK:
+            extra = _PROCESS.get((scope, previous_root))
+        if extra is None:  # displaced by other heads of this process
+            return
+        # Outside the closed history a verification of later Finals reads the
+        # commands of this Save and the Tour manifest they started from.
+        added = {*rt.header["steps"], previous_header["components"][TOUR_KEY]} - extra
+        _remember(scope, rt.head_root, extra | added)
+        _Stored(rt.store).add(scope, rt.head_root, extra | added, "save", {}, previous=previous_root, added=added)
+        rt._head_proven = True
+    except Exception as failure:
         _LOG.warning("The Saved head stays without a proof: %s", type(failure).__name__)
 
 
-def _extend(rt, previous_root):
-    scope, store = _scope(rt.run_id), rt.store
-    with _LOCK:
-        previous = _PROCESS.get((scope, previous_root))
-    segments, added = {}, {}
-    for name in SEQUENCES:
-        before, now = rt._proof_segments[name], tuple(rt.closed[name].segments(rt.sink))
-        if now[:len(before)] != before:
-            return False
-        segments[name] = now
-        for segment in now[len(before):]:
-            elements = json.loads(store.get_blob(segment))["elements"]
-            for digest in (segment, *elements):
-                body = store._read_blob_body(digest)
-                _authenticated_bytes(digest, body)
-                added[digest] = packed_digest(body)
-    if previous is None:  # displaced by other heads of this process
-        return False
-    rt._proof_segments = segments
-    _remember(scope, rt.head_root, {**previous, **added} if added else previous)
-    _Stored(store).add(scope, rt.head_root, added, "save")
-    return True
+_MANIFEST = []
 
 
 def _manifest():
@@ -241,76 +279,121 @@ def _manifest():
     return _MANIFEST[0]
 
 
-_MANIFEST = []
+if mode() in ("stored", "verify"):
+    _manifest()  # when the code is loaded, not after an update under a running server
+
+
+class _Damaged(Exception):
+    """The proof file is not one of ours, or not intact."""
 
 
 class _Stored:
-    """The proof file. Every problem with it only means that nothing is known."""
+    """The proof file. Every problem with it only means that nothing is known.
+
+    ``heads`` names a proven root, the head it was Saved on and a fingerprint of
+    its complete set of digests outside the closed history. ``extra`` holds what
+    each head added to the set. Lost rows therefore make a head unknown, they
+    never shorten what a load has to read. ``packed`` may lack anything.
+    """
+
+    TABLES = (
+        "CREATE TABLE meta(format TEXT PRIMARY KEY)",
+        "CREATE TABLE heads(scope TEXT, root TEXT, manifest TEXT, source TEXT, previous TEXT, "
+        "depth INTEGER, extra TEXT, mac TEXT, PRIMARY KEY (scope, root)) WITHOUT ROWID",
+        "CREATE TABLE extra(scope TEXT, root TEXT, digest TEXT, PRIMARY KEY (scope, root, digest)) WITHOUT ROWID",
+        "CREATE TABLE packed(digest TEXT PRIMARY KEY, packed BLOB) WITHOUT ROWID",
+    )
 
     def __init__(self, store):
         self.path, self.writable = store.path + ".verified", store.writable
 
     @contextlib.contextmanager
-    def _open(self, *, create=False):
-        if not create and not os.path.exists(self.path):
-            yield None
-            return
+    def _open(self, *, write):
         db = sqlite3.connect(self.path, isolation_level=None, timeout=2)
         try:
             db.execute("PRAGMA synchronous=OFF")
-            if create:
+            if write:
                 db.execute("BEGIN IMMEDIATE")
-                db.execute("CREATE TABLE IF NOT EXISTS meta(format TEXT PRIMARY KEY)")
-                db.execute("CREATE TABLE IF NOT EXISTS heads(scope TEXT, root TEXT, manifest TEXT, "
-                           "source TEXT, mac TEXT, PRIMARY KEY (scope, root)) WITHOUT ROWID")
-                db.execute("CREATE TABLE IF NOT EXISTS reads(digest TEXT PRIMARY KEY, packed BLOB) WITHOUT ROWID")
-                db.execute("INSERT OR IGNORE INTO meta VALUES (?)", (FORMAT,))
-            yield db if db.execute("SELECT format FROM meta").fetchall() == [(FORMAT,)] else None
-            if create:
+                if not db.execute("SELECT 1 FROM sqlite_schema LIMIT 1").fetchone():
+                    for table in self.TABLES:
+                        db.execute(table)
+                    db.execute("INSERT INTO meta VALUES (?)", (FORMAT,))
+            tables = tuple(sql for sql, in db.execute("SELECT sql FROM sqlite_schema WHERE type='table'"))
+            if tables != self.TABLES or db.execute("SELECT format FROM meta").fetchall() != [(FORMAT,)]:
+                raise _Damaged
+            yield db
+            if write:
                 db.execute("COMMIT")
         finally:
             db.close()
 
     @staticmethod
-    def _mac(scope, root, manifest, source):
-        """Optional protection by the local key of attest.py, kept outside the career folder."""
-        from beta_engine.experiment_gen2.attest import attest_key
-
-        key = attest_key()
-        if key is None:
+    def _mac(*row):
+        """Optional protection by a local key, which has to be kept outside the career folder."""
+        path = os.environ.get(KEY_FLAG)
+        if not path:
             return ""
-        return hmac.new(key, json.dumps([FORMAT, scope, root, manifest, source]).encode(), hashlib.sha256).hexdigest()
+        with open(path, "rb") as handle:
+            key = handle.read()
+        if len(key) < 32:
+            raise ValueError(f"{KEY_FLAG} must name a file of at least 32 random bytes")
+        return hmac.new(key, json.dumps([FORMAT, *row]).encode(), hashlib.sha256).hexdigest()
 
-    def reads(self, scope, root):
+    @staticmethod
+    def _fingerprint(extra):
+        return hashlib.sha256("\n".join(sorted(extra)).encode()).hexdigest()
+
+    def _find(self, db, scope, root):
+        """The complete recorded set of one proven head, or None."""
+        extra, seen, expected = set(), set(), None
+        while root is not None:
+            row = db.execute("SELECT manifest, source, previous, depth, extra, mac FROM heads "
+                             "WHERE scope=? AND root=?", (scope, root)).fetchone()
+            if row is None or root in seen or row[0] != _manifest() or not hmac.compare_digest(
+                    str(row[5]).encode(), self._mac(scope, root, *row[:5]).encode()):
+                return None
+            seen.add(root)
+            expected = expected or row[4]
+            extra.update(d for d, in db.execute("SELECT digest FROM extra WHERE scope=? AND root=?", (scope, root)))
+            root = row[2]
+        return frozenset(extra) if self._fingerprint(extra) == expected else None
+
+    def load(self, scope, root):
+        if not os.path.exists(self.path):
+            return None
         try:
-            with self._open() as db:
-                row = db and db.execute("SELECT manifest, source, mac FROM heads WHERE scope=? AND root=?",
-                                        (scope, root)).fetchone()
-                if (not row or row[0] != _manifest()
-                        or not hmac.compare_digest(row[2], self._mac(scope, root, row[0], row[1]))):
-                    return None
-                # One set for all heads. A body of another Branch that is gone
-                # again costs a complete verification, never a wrong answer.
-                return dict(db.execute("SELECT digest, packed FROM reads"))
-        except (sqlite3.Error, OSError) as failure:
+            with self._open(write=False) as db:
+                extra = self._find(db, scope, root)
+                if extra is not None:
+                    _remember_packed(dict(db.execute("SELECT digest, packed FROM packed")))
+                return extra
+        except Exception as failure:  # nothing about a cache may prevent opening the career
             _LOG.warning("Stored head proofs are not readable: %s", type(failure).__name__)
             return None
 
-    def add(self, scope, root, reads, source):
+    def add(self, scope, root, extra, source, packed, *, previous=None, added=None):
         if not self.writable:
             return
         try:
-            manifest = _manifest()
-            with self._open(create=True) as db:
-                if db is None:
-                    return
-                db.execute("DELETE FROM heads WHERE manifest<>?", (manifest,))
-                db.executemany("INSERT OR REPLACE INTO reads VALUES (?,?)", reads.items())
-                # A complete verification is the strongest record of a head.
-                db.execute(f"INSERT OR {'REPLACE' if source == 'load' else 'IGNORE'} INTO heads VALUES (?,?,?,?,?)",
-                           (scope, root, manifest, source, self._mac(scope, root, manifest, source)))
-        except (sqlite3.Error, OSError) as failure:
+            with self._open(write=True) as db:
+                if db.execute("DELETE FROM heads WHERE manifest<>?", (_manifest(),)).rowcount:
+                    db.execute("DELETE FROM extra WHERE (scope, root) NOT IN (SELECT scope, root FROM heads)")
+                db.executemany("INSERT OR REPLACE INTO packed VALUES (?,?)", packed.items())
+                if source == "copy" and self._find(db, scope, root) == extra:
+                    pass  # keep how this head was proven first
+                else:
+                    # Usually only the few new digests. A load checks the whole result.
+                    before = db.execute("SELECT depth, extra FROM heads WHERE scope=? AND root=?",
+                                        (scope, previous)).fetchone()
+                    if before is None or before[0] >= _DEPTH or before[1] != self._fingerprint(extra - added):
+                        previous, added, before = None, extra, (-1,)
+                    row = (scope, root, _manifest(), source, previous, before[0] + 1, self._fingerprint(extra))
+                    db.execute("DELETE FROM extra WHERE scope=? AND root=?", (scope, root))
+                    db.executemany("INSERT INTO extra VALUES (?,?,?)", ((scope, root, d) for d in added))
+                    db.execute("INSERT OR REPLACE INTO heads VALUES (?,?,?,?,?,?,?,?)", (*row, self._mac(*row)))
+        except Exception as failure:
             _LOG.warning("Head proof was not stored: %s", type(failure).__name__)
-            if type(failure) is sqlite3.DatabaseError:  # not one of its subclasses: the cache file is damaged
+            # Another format or a damaged file, not merely a locked or full one.
+            if isinstance(failure, _Damaged) or type(failure) is sqlite3.DatabaseError:
                 with contextlib.suppress(OSError):
                     os.unlink(self.path)

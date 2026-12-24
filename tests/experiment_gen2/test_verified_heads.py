@@ -58,6 +58,72 @@ def test_unknown_values_leave_the_switch_off():
     assert seen == [["whole chain"]] and not runtime._head_proven
 
 
+def exercise_saves(source, work, opened, restart, verified, original, run, branch):
+    """Play from the first Finals to the end on a proven head, then compare with a real verification."""
+    from beta_engine.experiment_gen2.l2 import TOUR_KEY
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+    path = work / "played.sqlite"
+    shutil.copyfile(source, path)
+    with closing(L5Store(path, run_id=run)) as store:
+        chain = store.authenticated_lineage(run, branch)[::-1]
+        start = next(i for i, (_, _, header) in enumerate(chain)
+                     if store.get_json(header["components"][TOUR_KEY])["frame"]["week"]["season_index"] >= 1)
+        assert 0 < start < len(chain) - 20
+        store.db.execute("UPDATE l5_branches SET head_revision_id=?, head_root=? WHERE branch_id=?",
+                         (*chain[start][:2], branch))
+        store.db.executemany("DELETE FROM l5_revisions WHERE revision_id=?", [(rid,) for rid, _, _ in chain[start + 1:]])
+    proofs = Path(str(path) + ".verified")
+    proofs.unlink(missing_ok=True)
+
+    def play(path, rows, *, on_first=lambda: None):
+        with opened(path) as rt:
+            for index, (rid, root, header) in enumerate(rows):
+                for digest in header["steps"]:
+                    rt.execute(rt.store.get_json(digest))
+                rt.save(rid)
+                assert rt.head_root == root and rt._head_proven
+                if not index:
+                    on_first()
+
+    restart()
+    with patch.object(verified_heads, "_DEPTH", 7):
+        play(path, chain[start + 1:], on_first=proofs.unlink)  # deleted while the career is open
+    restart()
+    assert verified(path) == 0
+    # Everything a complete verification of this head reads is proven by the short load.
+    with opened(path) as rt:
+        full, lineage = {}, rt.store.authenticated_lineage(run, branch)
+        rt.store.read_trace = full
+        original(rt, rt.native_qmain, lineage)
+        rt.store.read_trace = None
+        [extra] = [value for (_, root), value in verified_heads._PROCESS.items() if root == rt.head_root]
+        closed = verified_heads._closed_history(rt)
+        assert full.keys() <= closed.keys() | extra
+        outside = sorted(full.keys() - closed.keys())
+        kinds = [outside[0], outside[-1]]
+        kinds += [rt.closed[name].element_digests(rt.sink)[-1]
+                  for name in ("tour.receipts", "tour.rankings", "tour.results", "lifecycle.states", "cp.events")]
+    for digest in kinds:
+        damaged = work / "saved-damage.sqlite"
+        shutil.copyfile(path, damaged)
+        shutil.copyfile(proofs, str(damaged) + ".verified")
+        with closing(sqlite3.connect(damaged)) as conn, conn:
+            conn.execute("UPDATE l5_blobs SET body=zeroblob(9) WHERE digest=?", (digest,))
+        restart()
+        if digest in full:
+            with pytest.raises(G2IntegrityError):
+                verified(damaged)
+        else:
+            assert verified(damaged) == 1  # not accepted by its proof
+
+    # An older copy of the career next to newer proofs is verified once, then it is proven.
+    shutil.copyfile(source, path)
+    restart()
+    assert verified(path) == 0  # the same head as the one just played
+
+
 def exercise(source, work):
     from tools import bench_fax_v03_full_season as bench
 
@@ -82,6 +148,7 @@ def exercise(source, work):
 
     def restart():
         verified_heads._PROCESS.clear()
+        verified_heads._PACKED.clear()
 
     @contextmanager
     def opened(path, pointer=None):
@@ -180,6 +247,21 @@ def exercise(source, work):
                     verified(damaged)
                 assert calls and not verified_heads._PROCESS  # the ordinary verification reported it
 
+            # An archived slot which the verification itself never reads is proven too.
+            with opened(path) as rt:
+                reads = {}
+                rt.store.read_trace = reads
+                original(rt, rt.native_qmain, rt.store.authenticated_lineage(run, branch))
+                rt.store.read_trace = None
+                unread = next(d for d in rt.closed["cp.events"].element_digests(rt.sink) if d not in reads)
+            damaged = work / "slot.sqlite"
+            shutil.copyfile(path, damaged)
+            shutil.copyfile(str(path) + ".verified", str(damaged) + ".verified")
+            with closing(sqlite3.connect(damaged)) as conn, conn:
+                conn.execute("UPDATE l5_blobs SET body=zeroblob(9) WHERE digest=?", (unread,))
+            restart()
+            assert verified(damaged) == 1
+
             # Other code, a damaged proof file and a foreign signature prove nothing.
             restart()
             with patch.object(verified_heads, "_MANIFEST", ["other code"]):
@@ -190,7 +272,7 @@ def exercise(source, work):
             assert verified(path) == 1
             key = work / "key"
             key.write_bytes(os.urandom(32))
-            with patch.dict(os.environ, G2_ATTEST_KEY=str(key)):
+            with patch.dict(os.environ, **{verified_heads.KEY_FLAG: str(key)}):
                 restart()
                 assert verified(path) == 1  # recorded without the key
                 restart()
@@ -198,6 +280,19 @@ def exercise(source, work):
                 key.write_bytes(os.urandom(32))
                 restart()
                 assert verified(path) == 1
+                key.write_bytes(b"short")
+                restart()
+                assert verified(path) == 1  # an unusable key only costs the proof
+            for change in ("UPDATE heads SET mac=NULL", "UPDATE heads SET mac='\u00e1'", "UPDATE heads SET extra=5",
+                           "DELETE FROM extra", "UPDATE meta SET format='g2.verified_heads.v9'", "DROP TABLE heads"):
+                restart()
+                assert verified(path) in (0, 1)
+                with closing(sqlite3.connect(str(path) + ".verified")) as conn, conn:
+                    conn.execute(change)
+                restart()
+                assert verified(path) == 1, change
+            restart()
+            verified(path)
             Path(str(path) + ".verified").write_bytes(b"not a database, but long enough to be read as one" * 40)
             restart()
             assert verified(path) == 1  # and the damaged cache is dropped
@@ -217,6 +312,8 @@ def exercise(source, work):
                 rt._load_head(semantic=True)
             assert not Path(str(path) + ".verified").exists()
             assert verified(path) == 0 and Path(str(path) + ".verified").exists()
+
+            exercise_saves(source, work, opened, restart, verified, original, run, branch)
 
         with patch.dict(os.environ, {FLAG: "verify"}), \
                 patch.object(native_qmain, "verify_live_sources", side_effect=G2IntegrityError("wrong")), \

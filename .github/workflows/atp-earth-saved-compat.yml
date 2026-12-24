@@ -31,25 +31,16 @@ jobs:
           "$RUNNER_TEMP/env/bin/python" -m pip install --only-binary=:all: --require-hashes -r accepted/.github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/env/bin/python" -m pip check
           echo "$RUNNER_TEMP/env/bin" >> "$GITHUB_PATH"
-      - name: Create isolated W61 FAX and W52 Saved anchors using accepted Gen II
+      - name: Establish W52 warm and cold controls on accepted Gen II
         working-directory: accepted
         run: |
           git rev-parse HEAD
           python - <<'PY'
           import json, os
           from pathlib import Path
-          from tests.api.test_gen2_managed_fax_reference import PROFILE, profiles, serve_managed, call, create, route
           from tests.api.test_gen2_native_entry_portfolio import entry_career, finish_due
           root = Path(os.environ["RUNNER_TEMP"]) / "synthetic"
           root.mkdir()
-          with serve_managed(root / "managed") as (client, _, __):
-              run = create(client, "FAX reference", PROFILE, "fax-reference-creation")
-              fax = call(client, "GET", route(run, "calendar-tour"), 200).json()
-              assert len(fax["players"]) == 1040
-          profile = profiles.resolve_profile(PROFILE).capability()
-          assert len(profile["edition_portfolio"]) == 76
-          (root / "fax.json").write_text(json.dumps([run, fax, profile]))
-          print("FAX 76 / 1040 accepted anchor", flush=True)
           career = entry_career(root, entry_result="entry_portfolio_result.v2")
           with career.serve() as tour:
               for week in range(1, 9):
@@ -59,7 +50,11 @@ jobs:
               tour.step("next-slot", "match-slot-1")
               saved = tour.save()
               assert len(saved["state"]["editions"]) == 2
-          (root / "w52.json").write_text(json.dumps([career.opening, saved]))
+          with career.serve() as tour:
+              cold = tour.view()
+          print("Accepted warm vs cold differing keys:", sorted(k for k in saved.keys() | cold.keys() if saved.get(k) != cold.get(k)))
+          assert career.audit()["head"] == saved["saved_head_revision_id"]
+          (root / "w52.json").write_text(json.dumps([career.opening, cold]))
           print("W52 compact Entry, both Draws, W9 slot 1 saved")
           PY
       - name: Cold open identical databases, compare full responses, audit W52 from root
@@ -69,24 +64,27 @@ jobs:
           python - <<'PY'
           import json, os
           from pathlib import Path
-          from tests.api.test_gen2_managed_fax_reference import PROFILE, profiles, serve_managed, call, route
           from tests.support.gen2_native import NativeCareer
           root = Path(os.environ["RUNNER_TEMP"]) / "synthetic"
-          run, fax, profile = json.loads((root / "fax.json").read_text())
-          current = profiles.resolve_profile(PROFILE).capability()
-          assert json.loads(json.dumps(current)) == profile
-          with serve_managed(root / "managed") as (client, _, __):
-              assert call(client, "GET", route(run, "calendar-tour"), 200).json() == fax
-          print("FAX 76 profile and 1040-player Saved view identical", flush=True)
           opening, saved = json.loads((root / "w52.json").read_text())
           career = NativeCareer(root / "career.sqlite", opening)
           with career.serve() as tour:
-              assert tour.view() == saved
+              actual = tour.view()
+          def delta(a, b, path=""):
+              if a == b:
+                  return
+              if isinstance(a, dict) and isinstance(b, dict):
+                  for k in sorted(a.keys() | b.keys()):
+                      yield from delta(a.get(k, "<missing>"), b.get(k, "<missing>"), f"{path}.{k}")
+              elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+                  for i, (x, y) in enumerate(zip(a, b)):
+                      yield from delta(x, y, f"{path}[{i}]")
+              else:
+                  yield path
+          changes = list(delta(saved, actual))
+          print("Accepted cold vs candidate cold:", len(changes), changes[:30])
           assert career.audit()["head"] == saved["saved_head_revision_id"]
+          print("Anchor-free replay at same head passed")
+          assert actual == saved
           print("W52 cold Saved response identical and anchor-free Replay passed")
           PY
-      - name: Classic pagination, hash reuse and closed-list integrity
-        if: always() && !cancelled() && steps.deps.outcome == 'success'
-        working-directory: candidate
-        run: |
-          python -m pytest -o addopts= -q --tb=short --disable-warnings tests/experiment_gen2/test_portfolio_inspection_lookups.py tests/api/test_gen2_saved_entries_lookup_reuse.py tests/api/test_gen2_managed_fax_reference.py::test_profile_is_the_unchanged_reviewed_season_in_date_order

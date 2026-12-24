@@ -7,11 +7,14 @@ import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.rankings.official import OfficialRankingPolicy
+from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2 import ordinary_template_package as compiler
 from beta_engine.experiment_gen2.ordinary_template_review import (
     EditionReview, ReviewEdition, ReviewException, ReviewScope, native_template_review_input,
 )
-from tests.api.test_gen2_ordinary_template_package import SMALL, _request, _selection, _source
+from tests.api.test_gen2_ordinary_template_package import CLOCK, EVENT, SMALL, _request, _selection, _source
+from tests.api.test_gen2_ordinary_template_seasons import _pair
+from tests.api.test_gen2_ordinary_template_wild_cards import OPEN28, _identities, _positions, _reviewed
 
 pytestmark = pytest.mark.pr_critical
 COMPILER = Path(compiler.__file__).read_bytes()
@@ -114,3 +117,81 @@ def test_one_local_schedule_change_rebinds_only_that_edition():
     assert [a != b for a, b in zip(before["bindings"], after["bindings"], strict=True)] == [
         False, True, False, False,
     ]
+
+
+@pytest.mark.parametrize("change", ["slots", "tuning"])
+def test_one_version_cannot_hide_entry_policy_changes(change):
+    request, scope, reviews = _fixture()
+    first, *rest = request.editions
+    if change == "slots":
+        update = {"decision_slots_per_week": 1}
+    else:
+        tuning = first.profile.tuning.model_copy(update={"baseline_bias": 17})
+        update = {"tuning": tuning}
+    variant = first.model_copy(update={"profile": first.profile.model_copy(update=update)})
+    changed = request.model_copy(update={"editions": (variant, *rest)})
+    with pytest.raises(ValueError, match="TEMPLATE_REVIEW_VERSION_CONFLICT"):
+        _metadata(changed, scope, reviews)
+
+
+def test_review_changes_when_only_the_availability_rule_changes():
+    request, scope, reviews = _fixture()
+    policy = request.model_copy(update={"availability_policy": "concrete-same-venue-slots.v1"})
+    before, = _metadata(request, scope, reviews)["templates"]
+    after, = _metadata(policy, scope, reviews)["templates"]
+    changes = {key for key, value in before["components"].items() if after["components"][key] != value}
+    assert changes == {"entry"}
+
+
+def test_empty_exception_evidence_cannot_be_submitted_even_after_model_copy():
+    request, scope, reviews = _fixture()
+    first, other, *rest = reviews
+    invalid = other.exceptions[0].model_copy(update={"evidence": b""})
+    row = other.model_copy(update={"exceptions": (invalid,)})
+    with pytest.raises(ValueError, match="evidence"):
+        _metadata(request, scope, (first, row, *rest))
+
+
+def test_roster_cannot_swap_years_of_two_otherwise_correct_editions():
+    request, scope, reviews = _fixture()
+    a, b, c, d = scope.expected_editions
+    rows = (a.model_copy(update={"year": c.year}), b, c.model_copy(update={"year": a.year}), d)
+    with pytest.raises(ValueError, match="TEMPLATE_REVIEW_YEAR_MISMATCH"):
+        _metadata(request, scope.model_copy(update={"expected_editions": rows}), reviews)
+
+
+def test_prior_season_entry_uses_main_year_and_keeps_the_proposed_ranking_digest():
+    first, second = _pair(explicit=True)
+    roster = (ReviewEdition(id=EVENT, year=2030), ReviewEdition(id="synthetic-template-second", year=2031))
+    scope = ReviewScope(id="synthetic-rollover", first_year=2030, last_year=2031, expected_editions=roster)
+    policy = OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
+    proposals = tuple(EditionReview(
+        edition_id=row.id, template_id="synthetic-rollover", template_version=f"v{n}",
+        ranking=policy, evidence=EVIDENCE, exceptions=(),
+    ) for n, row in enumerate(roster, 1))
+    metadata = _metadata(_request(first, second, clock=CLOCK), scope, proposals)
+    assert [r["year"] for r in metadata["expected_editions"]] == [2030, 2031]
+    a, b = [item["components"] for item in metadata["templates"]]
+    assert a["ranking"] == b["ranking"] == canonical_hash(policy.model_dump(mode="json"))
+    assert a["entry"] != b["entry"] and a["award"] != b["award"]
+
+
+def test_nomination_order_changes_binding_but_review_method_changes_the_shared_rule():
+    _, _, (review, _) = _fixture(1)
+    scope = ReviewScope(
+        id="synthetic-wc", first_year=2030, last_year=2030,
+        expected_editions=(ReviewEdition(id=EVENT, year=2030),),
+    )
+
+    def proposal(main):
+        request = _reviewed(OPEN28, main=main, qualification=_positions((15, 16)), count=2)
+        return _metadata(request, scope, (review.model_copy(update={"edition_id": EVENT}),))
+
+    positions = proposal(_positions((22, 23, 24)))
+    reordered = proposal(_positions((23, 22, 24)))
+    named = proposal(_identities())
+    assert positions["templates"] == reordered["templates"]
+    assert positions["bindings"] != reordered["bindings"]
+    original = positions["templates"][0]["components"]
+    changed = named["templates"][0]["components"]
+    assert {key for key in original if original[key] != changed[key]} == {"entry"}

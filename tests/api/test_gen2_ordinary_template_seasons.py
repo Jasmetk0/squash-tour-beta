@@ -110,6 +110,75 @@ def _check_results(view, previous, second_id, retired_points):
     assert {r["player_id"]: r["points"] for r in latest if r["points"]} == eligible
 
 
+def _publication(view):
+    return CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(view["state"]["rankings"][-1]))
+
+
+def _counted(view, evidence, later, week):
+    assert view["edition_evidence"] == evidence
+    snapshot = _publication(view)
+    assert (snapshot.week.season_index, snapshot.week.week) == (1, week)
+    assert (snapshot.policy.policy_id, snapshot.policy.best_n) == ("native-tour.initial.v1", 15)
+    retired = {p["player_id"] for p in view["players"] if p["status"] == "retired"}
+    included = (EVENT, later) if week == 10 else (later,)
+    expected = {
+        (eid, r["player_id"]): (r["qualification_points"], r["main_points"])
+        for eid in included for r in evidence[eid]["results"] if r["player_id"] not in retired
+    }
+    sources = {EVENT: (0, 11), later: (1, 5)}
+    counted = {}
+    for row in snapshot.rows:
+        assert row.player_id not in retired
+        for result in row.counted_results:
+            first = result.first_publication_week
+            assert (first.season_index, first.week) == sources[result.edition_id]
+            assert result.validity_weeks == 52
+            counted[result.edition_id, row.player_id] = (result.qualification_points, result.main_points)
+    assert counted == expected
+    assert {eid for eid, _ in counted} == set(included)
+    return snapshot
+
+
+def _cross_expiry(career, before, earlier, evidence, later, *, branch=None):
+    with career.serve(branch=branch) as tour:
+        resumed = tour.view()
+        assert resumed["tour_fingerprint"] == before["tour_fingerprint"]
+        assert _counted(resumed, evidence, later, 10) == earlier
+        tour.step("transition", "expire-fork" if branch else "expire-source")
+        after = tour.save()
+    with career.serve(branch=branch) as tour:
+        cold = tour.view()
+        assert cold["saved_head_revision_id"] == after["saved_head_revision_id"]
+        snapshot = _counted(cold, evidence, later, 11)
+        assert snapshot.previous_fingerprint == earlier.fingerprint
+        assert snapshot == _publication(after)
+    return cold
+
+
+def _expiry_recovery(career, view, request, later, draws):
+    evidence = view["edition_evidence"]
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == view["saved_head_revision_id"]
+        for week in range(6, 11):
+            tour.step("transition", f"retain-into-w{week}")
+            before = tour.save()
+    earlier = _counted(before, evidence, later, 10)
+    source = _cross_expiry(career, before, earlier, evidence, later)
+    branch = "expiry-fork"
+    career.fork(branch=branch, revision="expiry-root")
+    with career.serve(branch=branch) as tour:
+        assert _publication(tour.view()) == _publication(source)
+        tour.restore(before["saved_head_revision_id"])
+    fork = _cross_expiry(career, before, earlier, evidence, later, branch=branch)
+    assert fork["saved_head_revision_id"] != source["saved_head_revision_id"]
+    assert _publication(fork) == _publication(source)
+    for pointer, end in ((career.source, source), (branch, fork)):
+        assert career.audit(branch=pointer)["head"] == end["saved_head_revision_id"]
+        _inspect(career, pointer, request, end, *draws)
+    print("W52 expiry S1W11 age=51 counted S2W10 age=52 expired S2W11 "
+          "S2W5 retained original_results=22 matches=20 restore=1 fork=1 replay=2 rankings_identical=1")
+
+
 # A different edition package creates a different Run identity. The baseline
 # must still prove retirement with preserved points, independently of W10.
 @pytest.mark.parametrize(("explicit", "retired_points"), [
@@ -152,3 +221,5 @@ def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path, explic
     _inspect(career, career.source, request, final, early_draw, late_draw)
     print(f"W52 rollover prior-season Entry editions=2 matches=20 publication=S2W5 "
           f"retired_points={retired_points} replay=1")
+    if not explicit:
+        _expiry_recovery(career, final, request, later, (early_draw, late_draw))

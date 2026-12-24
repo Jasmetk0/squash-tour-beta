@@ -5,11 +5,25 @@ import sys
 
 
 def _publication(runtime, selection, raw):
+    from beta_engine.domain.rankings.official import OfficialRankingPolicy
+    from beta_engine.domain.run_packages import canonical_hash
     from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
     from beta_engine.experiment_gen2.ordinary_template_publication import verify_saved_template_publication
 
     binding = NativeCanonicalDrawBinding.model_validate_json(json.dumps(raw))
-    result = verify_saved_template_publication(runtime, selection, binding)
+    # Synthetic expected component must be independent of Saved state.
+    policy = OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
+    digest = canonical_hash(policy.model_dump(mode="json"))
+    result = verify_saved_template_publication(runtime, selection, binding, ranking_policy_sha256=digest)
+    wrong = policy.model_copy(update={"best_n": 14})
+    try:
+        verify_saved_template_publication(
+            runtime, selection, binding, ranking_policy_sha256=canonical_hash(wrong.model_dump(mode="json")),
+        )
+    except ValueError as error:
+        assert str(error) == "SAVED_TEMPLATE_RANKING_POLICY_MISMATCH"
+    else:
+        raise AssertionError("A different Best N policy was accepted for the same ranking")
     assert result.ranking_snapshot_fingerprint == binding.draw_input.ranking_snapshot_fingerprint
     # Deliberately compare with a real later publication, never an invented ranking.
     later = runtime.ranking_at(result.ranking_week.ordinal + 1)
@@ -21,12 +35,14 @@ def _publication(runtime, selection, raw):
     from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
     try:
-        verify_saved_template_publication(runtime, selection, binding.model_copy(update={"draw_input": changed}))
+        verify_saved_template_publication(
+            runtime, selection, binding.model_copy(update={"draw_input": changed}), ranking_policy_sha256=digest,
+        )
     except G2IntegrityError as error:
         assert "Portfolio Draw differs from its signed owned plan" in str(error)
     else:
         raise AssertionError("A later ranking replaced the original publication")
-    print(f"Saved ranking ordinal={result.ranking_week.ordinal} Entry + Draw verified, later rejected")
+    print(f"Saved ranking ordinal={result.ranking_week.ordinal} Entry + Draw Best15 verified, Best14 and later rejected")
 
 
 def _match_details(runtime, matches):

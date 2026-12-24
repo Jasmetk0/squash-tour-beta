@@ -49,7 +49,23 @@ class EditionReview(FrozenInput):
     exceptions: tuple[ReviewException, ...]
 
 
-def _template(item: NativeTemplateInput, review: EditionReview, compiler_digest: str):
+def _entry_policy(item: NativeTemplateInput, entity):
+    # Event IDs, venues, actual nominees, seeds and absolute dates belong
+    # to the individual binding. Rules governing admission belong to the group.
+    payload = entity.payload
+    return canonical_hash({
+        "portfolio_schema": entity.entity_kind,
+        "timing": item.components.timing_template.fingerprint,
+        "slots": payload["decision_slots_per_week"],
+        "tuning": payload["tuning"],
+        "perception": payload["perception"],
+        "availability": payload.get("availability_policy"),
+        "main_review": (payload.get("reviewed_initial_main_wild_cards") or {}).get("schema_version"),
+        "q_review": (payload.get("reviewed_initial_qualification_wild_cards") or {}).get("schema_version"),
+    })
+
+
+def _template(item: NativeTemplateInput, entity, review: EditionReview, compiler_digest: str):
     parts = item.components
     fmt = parts.format_template
     return {
@@ -59,7 +75,7 @@ def _template(item: NativeTemplateInput, review: EditionReview, compiler_digest:
         "components": {
             "format": fmt.fingerprint,
             "award": parts.award_template.fingerprint,
-            "entry": parts.timing_template.fingerprint,
+            "entry": _entry_policy(item, entity),
             "calendar": canonical_hash(item.source.schedule.calendar.to_metadata()),
             "compiler": compiler_digest,
             "ranking": canonical_hash(review.ranking.model_dump(mode="json")),
@@ -89,13 +105,20 @@ def _binding(item, reviewed, entity, source):
     }
 
 
-def _exact_reviews(scope, reviews, document):
+def _exact_reviews(scope, reviews, document, source):
     expected = [e.id for e in scope.expected_editions]
     index = {r.edition_id: r for r in reviews}
     actual = {e.source_entity_id for e in document.entities}
     if (len(index) != len(reviews) or len(expected) != len(actual)
             or set(index) != actual or set(expected) != actual):
         raise ValueError("TEMPLATE_REVIEW_ROSTER_MISMATCH")
+    years = {row.id: row.year for row in scope.expected_editions}
+    for item in source.editions:
+        # Synthetic scope convention only. Use the first Main calendar year,
+        # even if Entry or qualification is in the previous one.
+        first = item.source.schedule.main[0].week
+        if years[item.source.edition_id] != first.calendar_position.calendar_year:
+            raise ValueError("TEMPLATE_REVIEW_YEAR_MISMATCH")
     return index
 
 
@@ -115,13 +138,13 @@ def native_template_review_input(
     trusted = verify_native_template_package(source, document)
     scope = ReviewScope.model_validate(scope.model_dump())
     reviews = tuple(EditionReview.model_validate(r.model_dump()) for r in reviews)
-    by_id = _exact_reviews(scope, reviews, trusted)
+    by_id = _exact_reviews(scope, reviews, trusted, source)
     templates, bindings = {}, []
     compiler_digest = sha256(compiler).hexdigest()
     for item, entity in zip(source.editions, trusted.entities, strict=True):
         review = by_id[item.source.edition_id]
         key = review.template_id, review.template_version
-        template = _template(item, review, compiler_digest)
+        template = _template(item, entity, review, compiler_digest)
         if templates.setdefault(key, template) != template:
             raise ValueError("TEMPLATE_REVIEW_VERSION_CONFLICT")
         bindings.append(_binding(item, review, entity, source))

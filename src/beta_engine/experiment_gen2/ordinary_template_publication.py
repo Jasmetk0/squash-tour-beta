@@ -4,7 +4,9 @@ Read-only. L5 authenticates the loaded Run and receipt history. The caller
 supplies the independent selection and the observed Saved Draw binding.
 No new ranking, Entry decision, Draw or command is produced.
 """
+from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
+from beta_engine.domain.tournaments.calendar_tour import effective_policy
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
 from beta_engine.domain.tournaments.entry_timing_template import verify_template_ranking_candidate
 from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
@@ -31,9 +33,15 @@ def _require_entry_publication(runtime, pilot, spec, fingerprint):
 
 
 def verify_saved_template_publication(
-    runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding,
+    runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,
+    ranking_policy_sha256: str,
 ) -> TournamentRankingSnapshotAuthority:
-    """Verify one edition against its exact package, Entry cuts and original Draw."""
+    """Verify the publication and the independently supplied ranking component.
+
+    Use the review template's components.ranking for the policy at the
+    referenced Entry publication, which may precede the season of play.
+    This proves neither packet approval nor the policy of later publications.
+    """
     saved = load_saved_run_package_state(
         runtime.payload, run_id=runtime.run_id, branch_id=runtime.branch_id,
     )
@@ -51,7 +59,12 @@ def verify_saved_template_publication(
         binding=item.binding, components=item.components, source=item.source,
         runtime_calendar=runtime.clock,
     )
-    return _verify_publication(runtime, pilot, spec, binding, candidate.timing_projection)
+    authority = _verify_publication(runtime, pilot, spec, binding, candidate.timing_projection)
+    policy = authority.ranking_snapshot.policy
+    if (policy != effective_policy(runtime.state, authority.ranking_week).ranking
+            or canonical_hash(policy.model_dump(mode="json")) != ranking_policy_sha256):
+        raise ValueError("SAVED_TEMPLATE_RANKING_POLICY_MISMATCH")
+    return authority
 
 
 def _verify_publication(runtime, pilot, spec, binding, timing):

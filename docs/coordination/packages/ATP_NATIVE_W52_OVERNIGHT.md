@@ -245,3 +245,60 @@ The M128/Q192 capacity probe adds a two-week Main on top of a Q week.
 M32/Q16 and M128/Q128 are included again because the assertions now
 check points for **each** player by played round, including BYE unlocks
 and both WC paths. The isolated workflow targets this file only.
+
+## Native geometry evidence · 24 December
+
+[f6141836](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51467418331/job/159047743987)
+finished with **8 passed and 1 failed** in 1,250.07 s.
+M128/Q192 completed 295 matches, award and ranking assertions, and root replay. The cold child timed out at 120 s before all records could be checked. Retest only this capacity case with non-overlapping halves of the match list. Retain the same 120 s per child, 64-ID batch limit, history checks and workflow timeout. A second job covers review, policy and expiry changes independently.
+The table joins the existing [aggregate catalogue](https://github.com/Jasmetk0/squash-tour-beta/blob/53814bb3d563da2810004f0cb7cf44eaca27f28e/docs/coordination/packages/UNIVERSAL_SPORT_TEMPLATE_CATALOG.md)
+to real synthetic runs by shape only. M28 comes from
+[38bf3982](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51463553158/job/159034727058),
+which asserted positive rallies without printing a total. A complete row
+requires native Entry, Q and Main, awards, ranking, cold match evidence and
+root replay. For each completed case, matches equal Main + Q − sections − 1.
+
+| Main | Q | Sections | Main BYE | Pilot occurrences | Synthetic matches | Rallies |
+|---:|---:|---:|---:|---:|---:|---:|
+| 28 | 16 | 4 | 4 | 64 | 39 | — |
+| 32 | 16 | 4 | 0 | 25 | 43 | 2516 |
+| 32 | 24 | 6 | 0 | 3 | 49 | 2384 |
+| 48 | 16 | 4 | 16 | 2 | 59 | 3134 |
+| 48 | 24 | 6 | 16 | 3 | 65 | 3482 |
+| 56 | 28 | 7 | 8 | 6 | 76 | 3986 |
+| 96 | 32 | 16 | 32 | 1 | 111 | 5800 |
+| 96 | 48 | 12 | 32 | 11 | 131 | 7166 |
+| 128 | 128 | 16 | 0 | 8 | 239 | 12129 |
+| 128 | 192 | 24 | 0 | extra | unverified | — |
+
+9/9 knockout shapes correspond to 123/123 pilot geometry labels.
+A further four hybrid group/KO occurrences require separate native evidence.
+Printed totals for completed matrix cases alone are 773 matches and
+40597 rallies, excluding M28. Synthetic seeds, schedules, WC and points
+do not establish historical assignment. Across the 123, 114 need twice
+the classic Q seed count by nominal comparison and 121 have numeric positive
+Q WC. At least 112 therefore combine both constraints by inclusion-exclusion.
+Test the two together. Preserve the refusal on M28 and M32 with eight seeds
+until a new opt-in policy has been agreed with the coordinator. The
+[27-year screen](ATP_NATIVE_EVIDENCE_SCREEN.md) uses a separate, overlapping
+sample. No new historical data, sporting approvals or distribution rights.
+
+## Follow-up verification scope
+
+* Check a review version against admission slots, tuning, perception,
+  availability, and nomination method. Order and actual nominees remain
+  edition-specific. In this synthetic roster, year means first Main round's
+  calendar year. Do not silently apply this convention to historical editions.
+* Check the exact staged #2397 planner again after award, exception and
+  compiler changes. The compiler sample here is one module's bytes. A
+  production artifact will need the transitive build identity as well.
+* The Saved cross-check now requires a separately supplied ranking policy
+  digest at the Entry reference week. Verify against both the archived
+  snapshot and the native effective policy, including refusal of Best 14
+  for a Best 15 Run. This does not install any historical ranking policy.
+* Follow the default two-edition career through S2W10 and S2W11. Check
+  expiry at age 52 from **publication**, with the newer result retained.
+  Restore the previous week on a fork and cross the boundary again with
+  a distinct command. Compare complete Official snapshots after restart
+  and replay each lineage independently. See subsequent results before
+  counting the new assertions as passed.

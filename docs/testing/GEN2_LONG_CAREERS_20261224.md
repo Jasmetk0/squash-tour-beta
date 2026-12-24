@@ -74,7 +74,7 @@ Samostatný proces, bez audit anchoru, zapnutý jen `COMPACT_HISTORY` a kompilov
   a 920 MiB živých objektů. Porovnává z nich přitom jen týden a otisk. Každý žebříček se teď načte a ověří stejně jako dřív
   a pak zůstane jen týden a otisk. Po třech sezónách klesla špička
   otevření z 1 915 na 1 610 MiB a paměť po otevření z 1 764 na 1 389 MiB (stejný stroj, stejná kariéra).
-  Po deseti sezónách oprava změřená není. Zbytek růstu: pořadí Finals se ověřuje po čtyřech sezónách najednou, což je
+  Po deseti sezónách oprava změřená není. Zbytek růstu: minulé Finals se ověřují po čtyřech sezónách najednou, což je
   omezené, a seznam všech turnajů kariéry zabral po třech sezónách 48 MiB.
 
 ### Záruka
@@ -121,7 +121,7 @@ Měření proběhlo na první verzi. Oprava po revizi mění jen okamžik zápis
 
 **Nezávislá revize** našla dvě chyby první verze: při téměř plném disku nebo odmítnutém vlákně mohl kvůli volitelnému balení
 selhat jinak platný Save. Obě jsou opravené v `e9057b50` spolu s limitem paměti a rychlým zavřením. Nové testy projdou
-skutečným Save a Restore a po odebrání kteréhokoli z obou míst v runtime selžou.
+skutečným Save a Restore a po odebrání volání v runtime selžou.
 
 **Opravená verze na skutečné kariéře** (6 týdnů sezóny 2, oba běhy současně na stejném stroji): stejný HEAD root `32a3e242…`.
 Bez přepínače 161,1 s, CPU 167 s, špička 1 587 MiB, přírůstek databáze 77 MiB. S přepínačem 161,5 s, CPU 231 s, 1 761 MiB, 55 MiB
@@ -131,7 +131,7 @@ Bez přepínače 161,1 s, CPU 167 s, špička 1 587 MiB, přírůstek databáze 
 
 - Vlastní hledání dlouhých shod před zlib (C++ prototyp): slot 9,2 %, týden 3,4 %. Oproti xz malý přínos a nový formát těla, zahozeno.
 - xz přímo při Save i pro sloty: rychlé xz šetří jen desetinu, husté by Save zdrželo o vteřiny.
-- Seznam hráčů ve slotu je z většinou (odhadem přes 90 %) shodný s předchozím slotem. Úspora napříč záznamy by znamenala nový formát slotu
+- Seznam hráčů ve slotu je většinou (odhadem přes 90 %) shodný s předchozím slotem. Úspora napříč záznamy by znamenala nový formát slotu
   nebo závislost jednoho těla na druhém. Nechávám jako návrh.
 
 ## 8. Omezení a doporučení

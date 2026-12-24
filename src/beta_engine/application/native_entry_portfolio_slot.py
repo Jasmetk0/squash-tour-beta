@@ -12,7 +12,7 @@ from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.calendar.season_weeks import age_at_calendar_position
 from beta_engine.domain.tournaments.application_submission_authority import TournamentApplicationSubmissionBatchAuthority
 from beta_engine.domain.tournaments.edition_entry_timing import (
-    EditionEntryTiming, entry_window_at, resolve_entry_timing,
+    EditionEntryTiming, PrestartEntryTiming, entry_window_at, resolve_entry_timing,
 )
 from beta_engine.domain.tournaments.entry_portfolio import (
     EntryOpening, EntryPortfolioResult, FrozenEntryPortfolio, FrozenEntryPortfolioV2, resolve_entry_portfolio,
@@ -24,7 +24,7 @@ from beta_engine.domain.tournaments.run_entry_decision_slot import EntryDecision
 class NativeEntrySchedule:
     edition_id: str
     source_fingerprint: str
-    timing: EditionEntryTiming
+    timing: EditionEntryTiming | PrestartEntryTiming
     first_play: RunWeekPosition
     decision_slots_per_week: int = 1
     # A reviewed cross-week source may require eligibility through its last play.
@@ -207,9 +207,14 @@ def _original_window(schedule, dates, row, archived_main):
     binding, origins = archived_main
     binding.verify(run_id=row.run_id, branch_id=row.branch_id, event_id=schedule.edition_id,
                    version=schedule.source_fingerprint, play=schedule.first_play)
-    original = binding.timing.resolve(schedule.first_play)
+    if isinstance(schedule.timing, PrestartEntryTiming):
+        if binding.timing != schedule.timing or dates["main_close"].ordinal != -1:
+            raise ValueError("Native cutoff differs from the original historical schedule")
+        original = dates
+    else:
+        original = binding.timing.resolve(schedule.first_play)
     key = row.event_id, row.player_id, "main"
-    if (dates["main_open"].ordinal != 0
+    if ((not isinstance(schedule.timing, PrestartEntryTiming) and dates["main_open"].ordinal != 0)
             or any(original[k] != dates[k] for k in ("main_close", "qualification_close", "ranking_publication_week"))
             or origins.get(row.decision_position, {}).get(key) != row
             or entry_window_at(original, row.submission_week) != "main"):

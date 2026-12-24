@@ -285,7 +285,12 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
     points = projection.award_projection.canonical_point_distribution
     if not points or initial is None:
         raise ValueError("NATIVE_PROJECTION_INCOMPLETE")
-    if request.entry_ranking is not None:
+    if opening is not None and opening.prior is not None:
+        opening.resolved_dates(plan.qualification[0].week)
+        if request.entry_ranking is None:
+            raise NativeTemplateUnsupported("ENTRY_HISTORICAL_POLICY_REQUIRED")
+        request.entry_ranking.require_publication(publication, opening.prior.policy)
+    elif request.entry_ranking is not None:
         _check_entry_ranking(request.entry_ranking, publication)
     return _native_spec(
         item.nominations, projection.format_projection.template, edition_id=item.source.edition_id,

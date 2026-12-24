@@ -29,7 +29,9 @@ from beta_engine.domain.tournaments.configured_qmain import (
     GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry, SEED_RULE_KEY,
     REVIEWED_MAIN_WC_OVERRIDE, REVIEWED_QUALIFICATION_WC_OVERRIDE,
 )
-from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at, resolve_entry_timing
+from beta_engine.domain.tournaments.edition_entry_timing import (
+    EditionEntryTiming, PrestartEntryTiming, entry_window_at, resolve_entry_timing,
+)
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
 from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
 from beta_engine.domain.tournaments.entry_portfolio import (
@@ -262,13 +264,20 @@ class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
     requires_opening_notice: ClassVar[bool] = True
     announcement_week: PrestartWeek
     opening_notice: OpeningNoticeSource
+    entry_timing: EditionEntryTiming | PrestartEntryTiming
 
     @model_validator(mode="after")
     def check_opening(self):
         timing = self.opening_notice.timing
-        expected = timing.resolve(self.first_play)
+        expected = self.opening_notice.resolved_dates(self.first_play)
         live = self.dates()
-        if self.opening_notice.archived_main:
+        if self.opening_notice.prior is not None:
+            if (self.entry_timing != timing or self.availability_policy or self.reviewed_transfers
+                    or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_main)):
+                raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
+        elif isinstance(self.entry_timing, PrestartEntryTiming):
+            raise ValueError("OPENING_HISTORICAL_PUBLICATION_REQUIRED")
+        elif self.opening_notice.archived_main:
             if (live["main_open"].ordinal != 0
                     or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_main)):
                 raise ValueError("OPENING_ARCHIVED_MAIN_SCOPE")
@@ -457,6 +466,11 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
                 or tuple(e.edition_id for e in self.editions) != tuple(sorted({e.edition_id for e in self.editions}))):
             raise ValueError("Native Entry Portfolio needs nonempty, distinct owned Editions on one Run calendar")
         notices = [e.opening_notice.record_id for e in self.editions if isinstance(e, OpeningPortfolioEdition)]
+        publications = {}
+        for spec in archived_specs(self):
+            prior = spec.opening_notice.prior
+            if prior and publications.setdefault(prior.effective.ordinal, prior) != prior:
+                raise ValueError("OPENING_CONFLICTING_HISTORICAL_PUBLICATIONS")
         if notices and (self.all_finals or len(set(notices)) != len(notices)):
             raise ValueError("Opening notices require unique records and ordinary Editions")
         orders = {getattr(e, "portfolio_order_policy", None) for e in self.editions}
@@ -727,7 +741,7 @@ def _previous_command(pilot, position):
             if count == 0:
                 ordinal -= 1
                 count = spec.decision_slots_per_week
-        if ordinal >= dates["main_open"].ordinal:
+        if ordinal >= max(0, dates["main_open"].ordinal):
             previous.append((ordinal, count))
     if previous:
         ordinal, count = max(previous)
@@ -870,7 +884,7 @@ def _closed_list_commands(pilot, week_ordinal):
     slots = {}
     for spec in pilot.editions:
         dates = spec.dates()
-        for week in range(dates["main_open"].ordinal, dates["qualification_close"].ordinal + 1):
+        for week in range(max(0, dates["main_open"].ordinal), dates["qualification_close"].ordinal + 1):
             slots[week] = max(slots.get(week, 0), spec.decision_slots_per_week)
     weeks = sorted(slots)
     consumed, dropped = {}, {}
@@ -949,6 +963,8 @@ def admin_commitment_attention(rt):
 
 def _snapshot(rt, spec, *, verified_rankings=None):
     publication = spec.dates()["ranking_publication_week"]
+    if isinstance(publication, PrestartWeek):
+        return spec.bound_notice(rt).publication
     snapshot = (rt.ranking_at(publication.ordinal) if verified_rankings is None
                 else verified_rankings.get(publication.ordinal))
     if snapshot is None or (snapshot.week.season_index, snapshot.week.week) != (publication.season_index, publication.week):
@@ -1193,7 +1209,9 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, por
         raise ValueError("Portfolio Draw requires its actual Saved announcement")
     snapshot = _snapshot(rt, spec)
     main_close = spec.dates()["main_close"]
-    position = (main_close.ordinal, spec.decision_slots_per_week)
+    # For archived Main the signed root and W1 Schedule own the cutoff.
+    # Check its first live Q decision too. Never request a negative live receipt.
+    position = (0, 1) if isinstance(main_close, PrestartWeek) else (main_close.ordinal, spec.decision_slots_per_week)
     before = _receipt_position(rt)
     memo = entry_evidence.active(rt)
     if memo is None:
@@ -1244,6 +1262,11 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, por
 
 
 def _ranking_authority(spec, state, snapshot, command_id):
+    if isinstance(spec.entry_timing, PrestartEntryTiming):
+        bound = spec.bound_notice(state)
+        if bound.publication != snapshot:
+            raise G2IntegrityError("Historical ranking differs from its owned publication")
+        return bound
     return TournamentRankingSnapshotAuthority(
         schema_version="tournament_ranking_snapshot_authority.v2",
         run_id=state.run_id, branch_id=state.branch_id, event_id=spec.edition_id,

@@ -13,10 +13,12 @@ def _publication(runtime, selection, raw):
 
     binding = NativeCanonicalDrawBinding.model_validate_json(json.dumps(raw))
     # Synthetic expected component must be independent of Saved state.
-    policy = OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
+    item = next(e for e in selection.editions if e.source.edition_id == binding.draw_input.event_id)
+    prior = item.opening_notice.prior if item.opening_notice else None
+    policy = prior.policy if prior else OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
     digest = canonical_hash(policy.model_dump(mode="json"))
     result = verify_saved_template_publication(runtime, selection, binding, ranking_policy_sha256=digest)
-    wrong = policy.model_copy(update={"best_n": 14})
+    wrong = policy.model_copy(update={"best_n": 14 if policy.best_n != 14 else 15})
     try:
         verify_saved_template_publication(
             runtime, selection, binding, ranking_policy_sha256=canonical_hash(wrong.model_dump(mode="json")),
@@ -27,7 +29,11 @@ def _publication(runtime, selection, raw):
         raise AssertionError("A different Best N policy was accepted for the same ranking")
     assert result.ranking_snapshot_fingerprint == binding.draw_input.ranking_snapshot_fingerprint
     # Deliberately compare with a real later publication, never an invented ranking.
-    later = runtime.ranking_at(result.ranking_week.ordinal + 1)
+    if prior:
+        assert result.ranking_week == prior.effective
+        assert result.ranking_snapshot == prior.bind(runtime.run_id, runtime.branch_id)
+        assert result.fingerprint == binding.draw_input.tournament_ranking_authority_fingerprint
+    later = runtime.ranking_at(max(0, result.ranking_week.ordinal + 1))
     assert later.fingerprint != result.ranking_snapshot_fingerprint
     if result.ranking_week.ordinal == 9:
         assert not any(row.points for row in result.ranking_snapshot.rows)
@@ -43,7 +49,8 @@ def _publication(runtime, selection, raw):
         assert "Portfolio Draw differs from its signed owned plan" in str(error)
     else:
         raise AssertionError("A later ranking replaced the original publication")
-    print(f"Saved ranking ordinal={result.ranking_week.ordinal} Entry + Draw Best15 verified, Best14 and later rejected")
+    print(f"Saved ranking ordinal={result.ranking_week.ordinal} Entry + Draw Best{policy.best_n} verified, "
+          f"Best{wrong.best_n} and later rejected")
 
 
 def _qualification_seed_review(runtime, selection, raw, expected):

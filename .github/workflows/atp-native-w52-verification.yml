@@ -36,14 +36,14 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Verify shared historical and live Entry in L5
+      - name: Verify prior Official publication and live Q in L5
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_initial_publication.py &
-          opening=$!
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/domain/test_entry_timing_template.py tests/api/test_gen2_ordinary_template_opening.py tests/api/test_gen2_ordinary_template_l5_bulletin.py::test_opening_cannot_relabel_duration_or_invent_a_completed_week tests/api/test_gen2_ordinary_template_l5_bulletin.py::test_opening_notice_rejects_foreign_or_unavailable_facts tests/api/test_gen2_ordinary_template_carry.py::test_bad_original_slots_fail_before_creation &
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_prior_publication.py &
+          prior=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_initial_publication.py tests/api/test_gen2_ordinary_template_prestart.py tests/domain/test_entry_timing_template.py &
           controls=$!
           status=0
-          wait "$opening" || status=1
+          wait "$prior" || status=1
           wait "$controls" || status=1
           exit "$status"

@@ -98,13 +98,16 @@ def _dated_professionals(world, life, before, count):
 def _application(review, pro, group, *, joint):
     notice = review.binding.announcement
     pid = pro.decision.player_id
+    effective = entry_position(review.play.calendar, group.week_ordinal)
+    known = review.binding.public_at(effective, play=review.play)["ranking"]
     return PrestartParticipation(
         schema_version=PARTICIPATION, run_id=notice.run_id, branch_id=notice.branch_id,
         event_id=notice.event_id, player_id=pid, action="main", record_id="main-" + (canonical_hash([notice.event_id, pid]) if joint else pid),
-        effective=entry_position(review.play.calendar, group.week_ordinal),
+        effective=effective,
         decision_slot_ordinal=group.slot, provenance="Synthetic reviewed Main application",
         source_fingerprint=canonical_hash([notice.fingerprint, group.model_dump(mode="json"), pid]),
-        announcement_fingerprint=notice.fingerprint, known_publication_fingerprint=None,
+        announcement_fingerprint=notice.fingerprint,
+        known_publication_fingerprint=canonical_hash(known) if known is not None else None,
         generation_fingerprint=pro.generation_fingerprint,
         policy_fingerprint=canonical_hash(review.lifecycle.policy.model_dump(mode="json")),
     )
@@ -131,6 +134,11 @@ def reconstruct_main(world, specs):
     before = min(rows[0].week_ordinal for rows in groups)
     count = max(sum(g.count for g in rows) for rows in groups)
     pros = _dated_professionals(world, life, before, count)
+    for spec in specs:
+        prior = spec.opening_notice.prior
+        if prior and any(row.player_id not in pros or pros[row.player_id].effective.ordinal > prior.completed_through.ordinal
+                         for row in prior.rows):
+            raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
     slots = _joint_actions(specs, reviews, pros)
     resolutions = []
     for position in sorted(slots):

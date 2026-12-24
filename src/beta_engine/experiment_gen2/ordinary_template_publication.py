@@ -6,6 +6,8 @@ No new ranking, Entry decision, Draw or command is produced.
 """
 from dataclasses import dataclass
 
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.tournaments.prestart_entry import PrestartBinding
 from beta_engine.domain.rankings.calendar_official import CalendarRankingWeek
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
@@ -45,7 +47,7 @@ def _check_entry_slot(row, pilot, position, *, portfolio_fingerprint):
 
 def _require_entry_publication(runtime, pilot, spec, fingerprint):
     dates = spec.dates()
-    start, end = dates["main_open"].ordinal, dates["qualification_close"].ordinal
+    start, end = max(0, dates["main_open"].ordinal), dates["qualification_close"].ordinal
     cut = dates["main_close"].ordinal
     pending = {
         portfolio.key(week, "decide", slot): (week, slot)
@@ -72,14 +74,14 @@ def _require_entry_publication(runtime, pilot, spec, fingerprint):
 
 @dataclass(frozen=True, slots=True)
 class VerifiedTemplateDraw:
-    publication: TournamentRankingSnapshotAuthority
+    publication: TournamentRankingSnapshotAuthority | PrestartBinding
     draw: TournamentDrawAuthority
 
 
 def verify_saved_template_publication(
     runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,
     ranking_policy_sha256: str,
-) -> TournamentRankingSnapshotAuthority:
+) -> TournamentRankingSnapshotAuthority | PrestartBinding:
     """Verify the independently supplied ranking policy at the Entry publication."""
     return verify_saved_template_draw(
         runtime, request, observed, ranking_policy_sha256=ranking_policy_sha256,
@@ -125,8 +127,12 @@ def verify_saved_template_draw(
     policy = publication.ranking_snapshot.policy
     if request.entry_ranking is not None:
         request.entry_ranking.require_publication(expected, policy)
-    if (policy != effective_policy(runtime.state, publication.ranking_week).ranking
-            or canonical_hash(policy.model_dump(mode="json")) != ranking_policy_sha256):
+    if isinstance(publication, PrestartBinding):
+        if request.entry_ranking is None or publication != spec.bound_notice(runtime):
+            raise ValueError("SAVED_TEMPLATE_HISTORICAL_PUBLICATION_MISMATCH")
+    elif policy != effective_policy(runtime.state, publication.ranking_week).ranking:
+        raise ValueError("SAVED_TEMPLATE_RANKING_POLICY_MISMATCH")
+    if canonical_hash(policy.model_dump(mode="json")) != ranking_policy_sha256:
         raise ValueError("SAVED_TEMPLATE_RANKING_POLICY_MISMATCH")
     return evidence
 
@@ -134,7 +140,7 @@ def verify_saved_template_draw(
 def _verify_publication(runtime, pilot, spec, binding, timing, publication, opening):
     if publication is None or spec.dates()["ranking_publication_week"] != publication:
         raise ValueError("SAVED_TEMPLATE_RANKING_DATE_MISMATCH")
-    rankings = runtime.rankings_at((publication.ordinal,))
+    rankings = {} if isinstance(publication, PrestartWeek) else runtime.rankings_at((publication.ordinal,))
     command = portfolio.key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)
     row = portfolio.receipt(runtime, command)
     if row is None:
@@ -143,7 +149,7 @@ def _verify_publication(runtime, pilot, spec, binding, timing, publication, open
     # Rebuild the signed feeder plan from the real Draw, including nested inputs.
     draw = TournamentDrawAuthority.model_validate_json(u_text(row.result["draw"]))
     binding.plan(draw)
-    snapshot = rankings[publication.ordinal]
+    snapshot = portfolio._snapshot(runtime, spec, verified_rankings=rankings)
     _require_entry_publication(runtime, pilot, spec, snapshot.fingerprint)
     authority = portfolio._ranking_authority(spec, runtime.state, snapshot, command)
     checked = verify_template_ranking_candidate(

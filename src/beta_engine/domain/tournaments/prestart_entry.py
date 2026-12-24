@@ -75,6 +75,32 @@ class PrestartBinding(FrozenInput):
     def fingerprint(self):
         return canonical_hash(self.model_dump(mode="json"))
 
+    # Read-only interface used by the shared field and Draw builders. The
+    # authority digest is the original binding, including the dated notice.
+    @property
+    def run_id(self):
+        return self.announcement.run_id
+
+    @property
+    def branch_id(self):
+        return self.announcement.branch_id
+
+    @property
+    def event_id(self):
+        return self.announcement.event_id
+
+    @property
+    def ranking_week(self):
+        return self.publication.effective
+
+    @property
+    def ranking_snapshot(self):
+        return self.publication
+
+    @property
+    def ranking_snapshot_fingerprint(self):
+        return self.publication.fingerprint
+
     def _check_sources(self, run_id, branch_id, event_id, version):
         notice, publication = self.announcement, self.publication
         if (

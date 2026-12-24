@@ -724,8 +724,8 @@ def verify_live_sources(runtime, pilot, chain):
             if portfolio_rankings is None:
                 drawn = {a.edition.edition_id for a in authorities if a.canonical_binding is not None}
                 portfolio_rankings = runtime.rankings_at(
-                    entry.dates()["ranking_publication_week"].ordinal
-                    for entry in pilot.editions if entry.edition_id in drawn
+                    ordinal for entry in pilot.editions if entry.edition_id in drawn
+                    and (ordinal := entry.dates()["ranking_publication_week"].ordinal) >= 0
                 )
             native_entry_portfolio.verify_draw(
                 runtime, pilot, spec, binding, receipt, verified_rankings=portfolio_rankings,

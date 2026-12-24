@@ -13,8 +13,9 @@ from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.edition_entry_timing import (
-    EditionEntryTiming, resolve_entry_timing,
+    EditionEntryTiming, PrestartEntryTiming, resolve_entry_timing,
 )
+from beta_engine.domain.tournaments.prestart_entry import PrestartBinding
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
@@ -247,6 +248,16 @@ def resolve_announced_live_entry(projection, opening, *, archived_main=False):
     dates = projection.nominal_ordinals
     if (dates.main_open < 0) != archived_main:
         raise ValueError("OPENING_LIVE_MAIN_REQUIRED")
+    if isinstance(opening, PrestartEntryTiming):
+        from beta_engine.domain.tournaments.prestart_template import project_prestart_timing
+
+        expected = project_prestart_timing(
+            template=projection.template, edition=projection.edition,
+            schedule_fingerprint=projection.edition.schedule_fingerprint, first_play=projection.first_play,
+        )
+        if expected != opening or dates.main_close != -1 or dates.first_operation != dates.main_open:
+            raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
+        return expected, resolve_entry_timing(expected, projection.first_play)["ranking_publication_week"]
     expected = project_opening_timing(
         template=projection.template, edition=projection.edition,
         schedule_fingerprint=projection.edition.schedule_fingerprint, first_play=projection.first_play,
@@ -261,9 +272,9 @@ def resolve_announced_live_entry(projection, opening, *, archived_main=False):
 
 def verify_template_ranking_candidate(
     *, projection: EntryTimingTemplateProjection,
-    authority: TournamentRankingSnapshotAuthority,
+    authority: TournamentRankingSnapshotAuthority | PrestartBinding,
     run_id: str, branch_id: str, opening=None, archived_main=False,
-) -> TournamentRankingSnapshotAuthority:
+) -> TournamentRankingSnapshotAuthority | PrestartBinding:
     """Check exact single candidate identity/week, not publication authenticity.
 
     The actual Run owner must still verify that the snapshot was published and
@@ -281,6 +292,15 @@ def verify_template_ranking_candidate(
         _, publication = resolve_announced_live_entry(checked, opening, archived_main=archived_main)
     elif checked.blockers or publication is None:
         raise ValueError("ENTRY_TIMING_BLOCKED")
+    if isinstance(opening, PrestartEntryTiming):
+        verified = PrestartBinding.model_validate_json(authority.model_dump_json())
+        if (verified.timing != opening or verified.run_id != run_id or verified.branch_id != branch_id
+                or verified.event_id != checked.edition.edition_id or verified.ranking_week != publication):
+            raise ValueError("ENTRY_RANKING_CANDIDATE_MISMATCH")
+        return verified.verify(
+            run_id=run_id, branch_id=branch_id, event_id=verified.event_id,
+            version=verified.announcement.edition_version, play=projection.first_play,
+        )
     verified = TournamentRankingSnapshotAuthority.model_validate_json(authority.model_dump_json())
     if (
         verified.schema_version != "tournament_ranking_snapshot_authority.v2"

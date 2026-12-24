@@ -2290,12 +2290,14 @@ class L5Runtime(L2Runtime):
         """Official ranking published for a week ordinal (window or closed segments)."""
         return self.rankings_at((ordinal,)).get(ordinal)
 
-    def rankings_at(self, ordinals):
+    def rankings_at(self, ordinals, *, keep=None):
         """Authenticate a single archive prefix for a bounded set of exact publications.
 
         Consume the same closed blobs and owner checks as individual ordered
         lookups up to the latest requested match. Keep only the requested
         snapshots, and no cache across calls, Saved roots or Working Drafts.
+        ``keep`` reduces each requested snapshot, after its complete checks, to
+        what the caller needs: one season of publications takes about 300 MiB.
         """
         from beta_engine.domain.rankings.calendar_official import (
             CalendarOfficialRankingSnapshot,
@@ -2307,7 +2309,7 @@ class L5Runtime(L2Runtime):
         def publish(snapshot):
             ordinal = self.clock.ordinal(snapshot.week.season_index, snapshot.week.week)
             if ordinal in pending:
-                resolved[ordinal] = snapshot
+                resolved[ordinal] = snapshot if keep is None else keep(snapshot)
                 pending.remove(ordinal)
 
         if not pending:

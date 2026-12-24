@@ -1,4 +1,5 @@
 """Read the exact live reference from the same authenticated Saved head as the notice."""
+from beta_engine.application.automatic_entry_plan import plan_historical_entry_slot
 from beta_engine.application.prestart_draw import _saved_history
 from beta_engine.domain.tournaments.calendar_tour import effective_policy, ranking_week
 from beta_engine.domain.tournaments.opening_template_package import verify_saved_opening_entry
@@ -27,3 +28,12 @@ def saved_opening_publication(repository, source, *, run_id, branch_id, event_id
         raise ValueError("OPENING_TOUR_POLICY_MISMATCH")
     source.entry_ranking.require_publication(reference, snapshot.policy)
     return snapshot
+
+
+def saved_opening_entry_slot(repository, source, *, run_id, branch_id, week, decision_slot_ordinal):
+    """Read-only reconstruction of one whole slot. No ranking or new Tour entry."""
+    _, scope, packages, lifecycle = _saved_history(repository, run_id, branch_id)
+    return plan_historical_entry_slot(
+        packages, lifecycle, **scope, week=week, decision_slot_ordinal=decision_slot_ordinal,
+        clock=lifecycle.week.calendar, opening_source=source,
+    )

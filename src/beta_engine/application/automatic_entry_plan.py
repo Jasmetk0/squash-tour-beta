@@ -1,7 +1,7 @@
 """Plan an automatic Entry slot from already authenticated immutable inputs."""
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import ClassVar
 
 from beta_engine.application.prestart_entry_timing import planned_opening
@@ -26,6 +26,7 @@ from beta_engine.domain.tournaments.prestart_participation import (
     HistoricalEntryReview,
     OutsideEntryWindow,
     participation_index,
+    require_distinct_slot_actions,
 )
 from beta_engine.domain.tournaments.run_entry_decision_slot import (
     EntryDecisionEvidence,
@@ -51,16 +52,6 @@ def stable_application_identity(slot, decision, *, slot_fingerprint=None):
     )
 
 
-def _require_distinct_actions(actions):
-    error = "Missing or duplicate historical Entry decisions"
-    if not actions:
-        raise ValueError(error)
-    if len({(a.event_id, a.player_id) for a in actions}) != len(actions):
-        raise ValueError(error)
-    if len({a.source_fingerprint for a in actions}) != len(actions):
-        raise ValueError(error)
-
-
 def _historical_actions(packages, week, ordinal):
     # The entire matching set is frozen in one hash-verified Saved revision.
     # An API client cannot select, omit or reschedule individual decisions.
@@ -74,7 +65,7 @@ def _historical_actions(packages, week, ordinal):
         ),
         key=lambda r: (r.event_id, r.player_id),
     )
-    _require_distinct_actions(actions)
+    require_distinct_slot_actions(actions)
     return actions
 
 
@@ -149,13 +140,17 @@ def current_context(slot, packages, lifecycle):
     )
 
 
-def _archived_source(packages, entity, play, life):
+def _archived_source(packages, entity, play, life, *, opening=None):
     from beta_engine.application.fax_opening_history import archived_main_binding
 
     source = archived_main_binding(packages, entity, play, life)
+    plan = planned_opening(packages, entity, play)
+    if opening is not None:
+        if source is not None or plan is not None or opening.play != play:
+            raise ValueError("OPENING_COMPETING_TIMING")
+        return opening.binding
     if source is None:
         source = confirmed_binding(packages, entity, play)
-    plan = planned_opening(packages, entity, play)
     if plan is not None and source.timing != plan:
         raise ValueError(
             "Frozen historical Entry differs from the reviewed schedule"
@@ -192,11 +187,13 @@ class _HistoricalAuthority:
     life: object
     actions: dict
     pros: dict
+    opening_reviews: dict[str, HistoricalEntryReview] | None = None
     prestart: ClassVar[bool] = True
 
     def edition(self, packages, event_id, clock):
         entity, play = _edition(packages, event_id, clock)
-        source = _archived_source(packages, entity, play, self.life)
+        review = self.opening_reviews.get(event_id) if self.opening_reviews else None
+        source = _archived_source(packages, entity, play, self.life, opening=review)
         return entity.content_fingerprint, HistoricalEntryReview(source, play, self.life)
 
     def check_window(self, d, review, evidence):
@@ -286,6 +283,7 @@ def plan_historical_entry_slot(
     week: PrestartWeek,
     decision_slot_ordinal: int,
     clock,
+    opening_source=None,
 ) -> ResolvedApplicationValidationSlot:
     """Reconstruct evidence from authenticated Package and opening lifecycle.
 
@@ -308,6 +306,13 @@ def plan_historical_entry_slot(
     authority = _build_historical_authority(
         packages, lifecycle, week, decision_slot_ordinal
     )
+    if opening_source is not None:
+        from beta_engine.domain.tournaments.opening_template_package import verify_saved_opening_reviews
+
+        reviews = verify_saved_opening_reviews(opening_source, state=packages, lifecycle=lifecycle)
+        if not any(d.event_id in reviews for d in authority.slot.decisions):
+            raise ValueError("OPENING_UNRELATED_SLOT")
+        authority = replace(authority, opening_reviews=reviews)
     scope = {"run_id": run_id, "branch_id": branch_id}
     return _resolve_slot(authority, packages, clock, scope, week)
 

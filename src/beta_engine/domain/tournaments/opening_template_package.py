@@ -21,7 +21,9 @@ from beta_engine.domain.tournaments.opening_main import (
 from beta_engine.domain.tournaments.prestart_entry import (
     ANNOUNCEMENT, BINDING, PublicAnnouncement, edition_version,
 )
-from beta_engine.domain.tournaments.prestart_participation import HistoricalEntryReview, PrestartParticipation
+from beta_engine.domain.tournaments.prestart_participation import (
+    HistoricalEntryReview, PrestartParticipation, participation_index, require_distinct_slot_actions,
+)
 from beta_engine.domain.tournaments.prestart_template import calendar_template_play
 from beta_engine.domain.tournaments.prestart_template_package import (
     check_history_actions, history_document, require_saved_history_document,
@@ -129,7 +131,24 @@ def _checked(source, state, lifecycle, *, saved):
     document = history_document(source, state, notices=notices)
     if saved:
         require_saved_history_document(document, state)
+    else:
+        _check_import_slots(source, state)
     return document, reviews
+
+
+def _check_import_slots(source, state):
+    # The native validator freezes every Edition sharing this week and slot.
+    slots = {}
+    for row in source.actions:
+        slots.setdefault((row.effective.ordinal, row.decision_slot_ordinal), []).append(row)
+    if not slots:
+        return
+    for row in participation_index(state).values():
+        key = row.effective.ordinal, row.decision_slot_ordinal
+        if row.action != "definitive_wc" and key in slots and row.effective == slots[key][0].effective:
+            slots[key].append(row)
+    for actions in slots.values():
+        require_distinct_slot_actions(actions)
 
 
 def compile_opening_entry(source, *, state, lifecycle):
@@ -138,9 +157,15 @@ def compile_opening_entry(source, *, state, lifecycle):
     return document
 
 
+def verify_saved_opening_reviews(source, *, state, lifecycle):
+    """Authenticate the complete roster before the native slot planner uses its windows."""
+    _, reviews = _checked(source, state, lifecycle, saved=True)
+    return reviews
+
+
 def verify_saved_opening_entry(source, *, state, lifecycle, event_id):
     """Check all event bindings before exposing a single reviewed notice."""
-    _, reviews = _checked(source, state, lifecycle, saved=True)
+    reviews = verify_saved_opening_reviews(source, state=state, lifecycle=lifecycle)
     if event_id not in reviews:
         raise ValueError("OPENING_UNKNOWN_EDITION")
     review = reviews[event_id]

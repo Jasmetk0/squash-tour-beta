@@ -1,7 +1,8 @@
 """Cross the opening boundary with a real reviewed Calendar, native Tour and cold SQLite."""
 import pytest
 
-from beta_engine.application.opening_template_publication import saved_opening_publication
+from beta_engine.application.native_entry_validation import field_applications
+from beta_engine.application.opening_template_publication import saved_opening_entry_slot, saved_opening_publication
 from beta_engine.application.prestart_draw import _saved_history
 from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.calendar.run_calendar import RunCalendar
@@ -249,7 +250,9 @@ def _early_main(state, life):
     notice = selected.notice.model_dump(mode="json")
     actions = tuple(
         _row(player, life, DecisionWindow(entry_position(CLOCK, -2 if i < 3 else -1), notice))
-        .model_copy(update={"event_id": eid})
+        .model_copy(update={
+            "event_id": eid, "source_fingerprint": canonical_hash(["synthetic-main", eid, player.player_id]),
+        })
         for i, player in enumerate(players)
     )
     return OpeningEntrySource(
@@ -258,6 +261,28 @@ def _early_main(state, life):
         professionals=tuple(pro_record(life, p, entry_position(CLOCK, -3)) for p in players),
         actions=actions,
     )
+
+
+def _submitted(repo, source):
+    rows = []
+    for ordinal in (-2, -1):
+        at = entry_position(CLOCK, ordinal)
+        slot = saved_opening_entry_slot(repo, source, **SCOPE, week=at, decision_slot_ordinal=1)
+        batch = slot.to_validated_entry_slot().to_submission_batch()
+        assert len(slot.validations) == len(batch.submissions) == 3
+        assert {s.player_id for s in batch.submissions} == {
+            a.player_id for a in source.actions if a.effective == at
+        }
+        for row in batch.submissions:
+            assert row.entry_window == "main" and row.event_id == EVENTS[2]
+            assert row.decision_position == (ordinal, 1)
+            assert row.schema_version == "tournament_application_submission_authority.v3"
+            with pytest.raises(ValueError, match="cannot create Tour entry"):
+                row.to_tour_entry_trigger()
+        rows.extend(batch.submissions)
+    assert len({row.application_id for row in rows}) == 6
+    assert [app.decision_slot_ordinal for app in field_applications(rows)] == [1, 1, 1, 2, 2, 2]
+    return tuple(rows)
 
 
 def test_reviewed_historical_main_waits_for_exact_live_publication(tmp_path, monkeypatch):
@@ -272,6 +297,12 @@ def test_reviewed_historical_main_waits_for_exact_live_publication(tmp_path, mon
         _adopt(package, _calendar())
         state = _state(server)
         source = _early_main(state, life)
+        a, b, *others = source.actions
+        duplicate = b.model_copy(update={"source_fingerprint": a.source_fingerprint})
+        with pytest.raises(ValueError, match="duplicate historical Entry decisions"):
+            compile_opening_entry(
+                source.model_copy(update={"actions": (a, duplicate, *others)}), state=state, lifecycle=life,
+            )
         doc = compile_opening_entry(source, state=state, lifecycle=life)
         assert len(doc.entities) == 13
         _adopt(package, doc)
@@ -286,6 +317,14 @@ def test_reviewed_historical_main_waits_for_exact_live_publication(tmp_path, mon
         _, _, state, life = _saved_history(repo, **SCOPE)
         binding, play = verify_saved_opening_entry(source, state=state, lifecycle=life, event_id=eid)
         assert AnnouncedOpeningMain.model_validate_json(binding.model_dump_json()) == binding
+        submitted = _submitted(repo, source)
+        with pytest.raises(ValueError, match="UNREVIEWED_APPLICATION"):
+            saved_opening_entry_slot(
+                repo, source.model_copy(update={"actions": source.actions[1:], "professionals": source.professionals[1:]}),
+                **SCOPE, week=entry_position(CLOCK, -2), decision_slot_ordinal=1,
+            )
+        with pytest.raises(ValueError, match="Missing or duplicate historical Entry decisions"):
+            saved_opening_entry_slot(repo, source, **SCOPE, week=entry_position(CLOCK, -1), decision_slot_ordinal=2)
         for ordinal in (-2, -1):
             assert binding.public_at(entry_position(CLOCK, ordinal), play=play) == {
                 "event_id": eid, "window": "main", "ranking": None,
@@ -302,6 +341,7 @@ def test_reviewed_historical_main_waits_for_exact_live_publication(tmp_path, mon
     with ApiServer(database_url=db) as server:
         repo = server.app.state.runtime.repository
         before = dump(path)
+        assert _submitted(repo, source.model_copy(update={"actions": source.actions[::-1]})) == submitted
         snapshot = saved_opening_publication(repo, source, **SCOPE, event_id=eid)
         assert snapshot.week.week == 3 and snapshot.policy == LATER
         assert snapshot.model_dump(mode="json") == inspect(server)["state"]["rankings"][-1]

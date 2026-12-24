@@ -209,7 +209,9 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
     : promotion?.edition_id === target.edition_id ? promotion.state === 'ready_for_entry' : !editionSeen
   const mayAdopt = Boolean(!profile.auto_entry && view?.saved && admissionAllowed && entrants.length === target.entry_count
     && new Set(entrants).size === entrants.length)
-  const mayPlay = Boolean(view?.next_slot?.remaining && !view.next_slot.blockers?.length && !view.next_slot.conflicts?.length
+  // The Finals slots wait for the admitted field and its reviewed Draw.
+  const finalsNotDrawn = current?.pendingPortfolioEntry?.data.stage.startsWith('finals-')
+  const mayPlay = Boolean(view?.next_slot?.remaining && !finalsNotDrawn && !view.next_slot.blockers?.length && !view.next_slot.conflicts?.length
     && view.next_slot.matches.every(match => portfolioMember ? portfolioIds.has(match.edition_id) : member
       ? campaignMembers.some(candidate => candidate.edition_id === match.edition_id)
       : match.edition_id === target.edition_id))

@@ -130,7 +130,8 @@ def play_child(db, output, target, planned, snapshots, entry_format):
     from tools import bench_fax_v03_full_season as bench
 
     bench.configure_benchmark_runtime()
-    db, output, step, season = Path(db), Path(output), bench._exec_and_save, Season(Path(db), Path(output) / "running.json")
+    db, output, step = Path(db), Path(output), bench._exec_and_save
+    season = Season(db, output / "running.json")
     wanted = {int(value) for value in snapshots.split(",") if value}
     if db.exists():
         save_draft(db)
@@ -158,7 +159,8 @@ def play_child(db, output, target, planned, snapshots, entry_format):
         if stage == "finals-admission":
             season.before_finals = source
         if action in ("transition", "season-transition"):
-            print("WEEK", rt.cp.week.ordinal, "rss", status_mib("VmRSS"), "cpu", round(time.process_time(), 1), flush=True)
+            print("WEEK", rt.cp.week.ordinal, "rss", status_mib("VmRSS"), "cpu", round(time.process_time(), 1),
+                  flush=True)
         season.keep(rt.head_id)
         index = ordinal // WEEKS
         if rt.cp.week.ordinal // WEEKS != index:
@@ -168,8 +170,9 @@ def play_child(db, output, target, planned, snapshots, entry_format):
     def finish(rt, index):
         wall, cpu = season.wall_s, season.cpu_s
         integration._write(output / f"season-{index:02d}.json", {
-            "season": index, "complete": season.complete, "processes": season.processes, "wall_s": wall, "cpu_s": cpu, "commands": season.commands, "phases": season.phases,
-            "head": [rt.head_id, rt.head_root], "before_finals": season.before_finals, "main_rss_mib": status_mib("VmRSS"),
+            "season": index, "complete": season.complete, "processes": season.processes, "wall_s": wall, "cpu_s": cpu,
+            "commands": season.commands, "phases": season.phases, "head": [rt.head_id, rt.head_root],
+            "before_finals": season.before_finals, "main_rss_mib": status_mib("VmRSS"),
             "main_peak_mib_since_start": status_mib("VmHWM"), "tree_peak_mib": season.tree_peak,
             "wal_peak_bytes": season.wal_peak, "db_bytes": db.stat().st_size, "tables": table_sizes(db),
             "sha": os.environ["LONG_CAREER_SHA"], "pid": os.getpid(),
@@ -231,8 +234,13 @@ def continue_child(out, db):
                                      "week": [week, rt.cp.week.ordinal], "main_peak_mib": integration._own_peak_mib()})
 
 
-def _child(name, *args, switches=integration.COMBINATION, wal=None):
+def _child(name, *args, switches, wal=None):
     return integration.run_child(ROOT, switches, (Path(__file__).resolve(), "child", name, *args), wal=wal)
+
+
+def switches(options):
+    extra = ("SQUASH_GEN2_DENSE_ARCHIVE",) if options.dense else ()
+    return (*integration.COMBINATION, *extra)
 
 
 def check(options):
@@ -244,7 +252,7 @@ def check(options):
 
         def phase(name, *args):
             print("START", name, flush=True)
-            sampled = _child(name, partial, *args)
+            sampled = _child(name, partial, *args, switches=switches(options))
             rows[name] = {**json.loads(partial.read_text()), **{f"process_{k}": v for k, v in sampled.items()}}
             integration._write(options.output, rows)
 
@@ -274,6 +282,7 @@ def main():
     parser.add_argument("--planned", type=int, default=25, help="Seasons owned by the calendar of a new career.")
     parser.add_argument("--snapshots", default="", help="Comma-separated seasons whose end is copied to --output.")
     parser.add_argument("--entry-result", choices=("v1", "v2"), default="v2")
+    parser.add_argument("--dense", action="store_true", help="Add SQUASH_GEN2_DENSE_ARCHIVE to the switches.")
     parser.add_argument("--restore", help="Revision to restore in check mode, see before_finals.")
     options = parser.parse_args()
     options.output = options.output.resolve()
@@ -290,7 +299,7 @@ def main():
     # Season N ends with the transition into the first week of season N + 1.
     target = WEEKS * (options.seasons + 1)
     sampled = _child("play", db, options.output, target, options.planned, options.snapshots,
-                     integration.V2 if options.entry_result == "v2" else "", wal=db.with_name(db.name + "-wal"))
+                     integration.V2 if options.entry_result == "v2" else "", switches=switches(options), wal=db.with_name(db.name + "-wal"))
     integration._write(options.output / f"process-{target}.json", sampled)
 
 

@@ -8,9 +8,13 @@ from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 
+from beta_engine.experiment_gen2 import performance_profile
+
 
 def configure_internal_runtime():
     """Initialize the supported L5 profile before importing the ledger runtime."""
+    # First, because the settings below and every later module read the switches it fills in.
+    performance_profile.apply(os.environ)
     for name in tuple(os.environ):
         if name.startswith("G2_"):
             del os.environ[name]
@@ -315,6 +319,10 @@ def main():
     managed.add_argument("--api-only", action="store_true", help="Start without serving the trusted local Admin build")
 
     args = parser.parse_args()
+    try:
+        performance_profile.check(os.environ)
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.action == "serve-managed":
         if os.environ.get("SQUASH_GEN1_DATABASE_URL") or os.environ.get("SQUASH_GEN2_READ_V2") == "1":
             parser.error("Managed Admin cannot share a stock database or the isolated ActiveRead process")
@@ -331,6 +339,7 @@ def main():
             parser.error(str(exc))
         if dist is not None:
             print(f"Gen II managed Admin http://127.0.0.1:{args.port}/admin/runs/new", flush=True)
+        print(performance_profile.summary(os.environ), flush=True)
         uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)
         return
     if args.action == "create-empty":
@@ -553,6 +562,8 @@ def main():
 
     database = args.database.resolve(strict=True)
     if args.action == "audit":
+        # The proof of a career does not depend on how the career was played.
+        performance_profile.leave_out(os.environ)
         configure_internal_runtime()
         from beta_engine.experiment_gen2.l5audit import replay_audit
         from beta_engine.experiment_gen2.l5store import L5Store

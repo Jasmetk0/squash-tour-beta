@@ -29,15 +29,6 @@ NAME = "Referenční sezona FAX"
 # The first enabled one is taken; Save follows whenever none of them is possible.
 ACTIONS = ("Zpracovat|Naplánovat|Vyhodnotit|Sestavit|Určit|Rozlosovat", "Potvrdit výsledek",
            "Odehrát slot", "Převést sezónu", "Posunout týden")
-# The proposed fast profile of docs/coordination/GEN2_JOINT_CANDIDATE_2026_12_24.md.
-# Every switch is off in the application unless its environment names it.
-FAST_PROFILE = {"SQUASH_GEN2_VERIFIED_HEADS": "process"} | dict.fromkeys((
-    "SQUASH_GEN2_COMPLETED_RESULT_REUSE", "SQUASH_GEN2_CPP_WEEK_COMPOSITION", "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE",
-    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE", "SQUASH_GEN2_SHARED_FIELD_SETS", "SQUASH_GEN2_TERMINAL_DIGEST_REUSE",
-    "SQUASH_GEN2_WEEK_TEXT_REUSE", "SQUASH_GEN2_COMPACT_HISTORY", "SQUASH_GEN2_NATIVE_MATCH_RNG",
-    "SQUASH_GEN2_STEP_GC_PAUSE", "SQUASH_GEN2_ARCHIVE_FACTS", "SQUASH_GEN2_MATCH_WORKERS",
-    "SQUASH_GEN2_THREADED_DEFLATE", "SQUASH_GEN2_CONTENT_GUARD", "SQUASH_GEN2_DRAW_PLAN_REUSE",
-    "SQUASH_GEN2_FINALS_AHEAD", "SQUASH_GEN2_HISTORY_ON_DEMAND", "SQUASH_GEN2_SAVED_READER"), "1")
 POSITION = r"^S\d+ · W\d+ · (Saved|Working Draft)$"
 
 
@@ -185,7 +176,10 @@ def main():
     if args.fast_profile:
         native = [path.name for path in package.rglob("_g2_canonical*.pyd")]
         assert native, "This package was built without the native module"
-        os.environ.update(FAST_PROFILE)
+        # A switch named by the workflow would win over the profile.
+        for name in [name for name in os.environ if name.startswith("SQUASH_GEN2_")]:
+            del os.environ[name]
+        os.environ["SQUASH_GEN2_PROFILE"] = "fast"
 
     def start(label, **options):
         process = launch(package, data, evidence, label, work, gen2=True, **options)
@@ -241,8 +235,7 @@ def main():
                 if args.fast_profile:
                     # Without the switches the first page reads the whole history in helper processes.
                     stop(process)
-                    for name in FAST_PROFILE:
-                        del os.environ[name]
+                    del os.environ["SQUASH_GEN2_PROFILE"]
                     process = start("gen2-restart-default")
                     started = time.monotonic()
                     career = reopen(page)

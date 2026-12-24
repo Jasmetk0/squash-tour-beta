@@ -70,6 +70,13 @@ LEGS = {
     "L1": ("candidate", COMBINATION, "v2", None, False),
     "L2": ("candidate", COMBINATION, "v2", V2, False),
     "L3": ("candidate", (*COMBINATION, "SQUASH_GEN2_FINALS_AHEAD"), "v2", V2, False),
+    # A dictionary is the complete environment, as an operator would start the
+    # application: U without any setting, P with the profile, W with the profile
+    # but without the compiled writer. The writer is named because the benchmark
+    # would otherwise turn it on.
+    "U": ("candidate", {"SQUASH_GEN2_CPP_CANONICAL": "off"}, "v1", None, False),
+    "P": ("candidate", {"SQUASH_GEN2_PROFILE": "fast"}, "v1", None, False),
+    "W": ("candidate", {"SQUASH_GEN2_PROFILE": "fast", "SQUASH_GEN2_CPP_CANONICAL": "off"}, "v1", None, False),
 }
 
 
@@ -143,7 +150,8 @@ def play(out, db, target, seasons, weekly_rng, entry_format, pinned):
     options = {"entry_result_format": entry_format} if entry_format else {}
     report = bench.run_benchmark(players=PLAYERS, seed=SEED, planned_seasons=seasons, target_ordinal=target,
                                  db_path=Path(db), verbose=False, verify_reopen_restore=False, **options)
-    if not report["serialization"].get("calls") or report["serialization"].get("fallback", 0):
+    if (os.environ["SQUASH_GEN2_CPP_CANONICAL"] != "off"
+            and (not report["serialization"].get("calls") or report["serialization"].get("fallback", 0))):
         raise RuntimeError("The compiled writer was not used for every value")
     admissions = report.get("finals_reservations") or [report.get("finals") or {}]
     sources = [row["source_saved_head"] for row in admissions if row.get("source_saved_head")]
@@ -256,13 +264,17 @@ def run_child(checkout, switches, args, *, writer="on", limit=LIMIT_MIB, wal=Non
     """Run one phase of a measured tree and return its sampled peaks."""
     env = {name: value for name, value in os.environ.items() if not name.startswith("SQUASH_GEN2_")}
     env.update(PYTHONPATH=os.pathsep.join((str(checkout / "src"), str(checkout))), PYTHONHASHSEED="0",
-               PYTHONUTF8="1", SQUASH_GEN2_CPP_CANONICAL=writer, SQUASH_GEN2_SERIAL_RESULT_BYTES="1",
-               SQUASH_GEN2_SLOT_WORKERS="1", SQUASH_GEN2_MAX_READERS="1", BETA_ENGINE_MATCH_WORKERS="0")
-    env.update({name: VALUES.get(name, "1") if name in switches else "0" for name in ALL_SWITCHES})
-    if "SQUASH_GEN2_FINALS_AHEAD" in switches:
-        env["SQUASH_GEN2_MAX_READERS"] = "2"  # the parent and its one child
-    if "SQUASH_GEN2_MATCH_WORKERS" in switches:
-        del env["SQUASH_GEN2_MAX_READERS"]  # as many helpers as the engine chooses by itself
+               PYTHONUTF8="1", BETA_ENGINE_MATCH_WORKERS="0")
+    if isinstance(switches, dict):
+        env.update(switches)
+    else:
+        env.update(SQUASH_GEN2_CPP_CANONICAL=writer, SQUASH_GEN2_SERIAL_RESULT_BYTES="1",
+                   SQUASH_GEN2_SLOT_WORKERS="1", SQUASH_GEN2_MAX_READERS="1")
+        env.update({name: VALUES.get(name, "1") if name in switches else "0" for name in ALL_SWITCHES})
+        if "SQUASH_GEN2_FINALS_AHEAD" in switches:
+            env["SQUASH_GEN2_MAX_READERS"] = "2"  # the parent and its one child
+        if "SQUASH_GEN2_MATCH_WORKERS" in switches:
+            del env["SQUASH_GEN2_MAX_READERS"]  # as many helpers as the engine chooses by itself
     start, peak, most, wal_peak, cpu = time.monotonic(), 0, 0, 0, _children_cpu_s()
     with subprocess.Popen([sys.executable, *map(str, args)], cwd=checkout, env=env, start_new_session=True) as proc:
         try:
@@ -298,7 +310,8 @@ def measure_leg(label, trees, options, folder):
     limit = LIMIT_MIB if kind == "candidate" else 10240
     db, partial = folder / f"{label}.sqlite", folder / "phase.json"
     row = {"leg": label, "sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip(),
-           "switches": switches, "values": {name: VALUES.get(name, "1") for name in switches},
+           "switches": list(switches),
+           "values": switches if isinstance(switches, dict) else {name: VALUES.get(name, "1") for name in switches},
            "weekly_rng": weekly_rng, "entry_result": entry_format or "v1"}
 
     def phase(name, *args, active=switches, wal=None):

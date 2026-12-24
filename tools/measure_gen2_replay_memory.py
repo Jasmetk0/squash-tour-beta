@@ -53,8 +53,10 @@ def tree_rss_kib(root):
 
 
 def replay(career, workers=1):
+    from beta_engine.experiment_gen2 import performance_profile
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
+    performance_profile.leave_out(os.environ)
     configure_internal_runtime()
     from beta_engine.experiment_gen2 import l5audit
     from beta_engine.experiment_gen2.l5store import L5Store

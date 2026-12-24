@@ -8,6 +8,7 @@ the draft integration and buuk are unchanged by this work. All exercises
 use disposable synthetic squash data. No historic assignment, approval,
 license, playable season or release follows from a passing check.
 
+[Concurrent W1 qualification](#concurrent-w1-qualification-from-two-pre-run-draws) ·
 [W1 play from a pre-Run Draw](#w1-play-from-a-pre-run-draw) ·
 [Single-Edition L5 evidence](#mixed-historical-and-live-main-in-one-native-l5-career) ·
 [Two opening Editions](#shared-pre-run-main-slots-across-editions) ·
@@ -1536,3 +1537,88 @@ Check the exact conflicting players and that a rejected slot leaves
 both Saved Draws, history and points intact. Also check a compatible
 staggered fixture through publication. Do not equate the shared-site
 warning with proof that both tournaments can finish.
+
+## Concurrent W1 qualification from two pre-Run Draws
+
+Both starts use one synthetic W52 package in a single native career
+with 96 players. The two fixtures share the same venue. Master §§6.6
+and 13.6 require the global slot to decide actual playability. The
+timing overlap of two tournaments alone does not exclude a player.
+
+[First check on d9d4bc62](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51624066199/job/159566823789)
+passed two controls in 25.12 s and the staggered career in 187.05 s.
+
+| Order adopted | Field | Q slots W1 | Main slots W2 | Q / Main matches |
+|---|---|---|---|---:|
+| First | M28/Q16, 3 Main WC and 2 Q WC | 3–4 | 6–10 | 12 / 27 |
+| Second | M32/Q16, direct | 1–2 | 1–5 | 12 / 31 |
+
+The two fields shared 40 players. The M32 played first despite being
+adopted second. Both Draws retained eight Q seeds and their original
+inputs. The test stopped and restarted the process between Q and Main.
+The 82 distinct matches produced 4,444 rallies. Round awards were
+checked against played results. W3 published both Editions with the
+native Best 15 policy and a 52-week validity. Both the original and the
+Fork passed Replay and cold reads of all logs in batches of 64 and 18.
+The Fork restored the pre-Main state and then the published revision.
+Both lineages retained the dated Entry ranking at −4 and rejected
+Best 14 and substitution of a later reference.
+
+### What creation now reports
+
+[Follow-up on df08f06e](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51624799329/job/159569313716)
+passed 11 selected checks in 38.17 s and the mid-qualification collision
+in 27.65 s. Both jobs used Python 3.12.10. Across the two jobs this is
+13 distinct test cases. The two venue controls ran twice. The full
+82-match career ran on the first commit. The second commit checked
+its staggered preview again, without repeating the entire career.
+
+The existing pairwise commitment check used to discard a non-blocking
+warning at preview. Creation now includes each such warning once in
+`prestart_commitment_review`, ordered by Edition IDs, before hashing
+the preview. Absence of warnings preserves the old shape. No new
+match authority or live re-draw is involved. Both adoption receipts
+were checked against that original review. Omitting the warning from
+the confirmation hash failed before a database was created.
+
+- Two M28 fields, same round positions. Preview showed 40 common players
+  and seven shared positions. The first slot contained 16 matches and
+  16 player conflicts. Each player was checked against a pair of match IDs,
+  one from each Edition. The slot and both individual matches of the first
+  conflict were refused at command preview with HTTP 409. The full state,
+  ranking, checkpoint, next slot and Saved head were unchanged on restart.
+  Replay and both original Draw checks passed with zero results.
+- Second M28 qualification delayed one slot. The first eight matches
+  finished and were saved. All eight advancing players then had conflicts
+  in the 12-match second slot. Its preview returned HTTP 409. Cold reads
+  verified all eight match logs, both Draws and the unchanged Saved state.
+  Replay passed. This test ends at the refusal. No priority, replacement,
+  sanction or automatic rescheduling was introduced.
+- Incompatible sites retained their creation refusal. Staggered slots
+  produced no overlap warning. The shared player count alone triggers
+  neither a refusal nor an assignment to an alternative tournament.
+
+### Handoff for the joint candidate
+
+A read-only source comparison against #2399 `9abf0938` and #2412
+`f1df5bc7` found 89 ATP paths excluding the diagnostic workflow and
+five shared files. Take the ATP delta once and retain the candidate's
+optimizations. The following three functions have changes on both
+sides that need specific review.
+
+| Function | What to keep | Joint check |
+|---|---|---|
+| `native_entry_portfolio.inspect_saved_entries` | Keep the requested page and batched Draw outcomes. Authenticate the opening notices and show original applications before the first live decision. | First and later pages at root, after Schedule and after each adoption. |
+| `native_entry_portfolio._applications_by_edition` | Recover missing closed lists only for requested Editions with original commitments. Retain the joint reader's dropped-list membership checks. | Repeat the compact W2 closure with a page that excludes the original Edition and a page that includes it. |
+| `native_qmain.verify_live_sources` | Keep the joint compact week/fingerprint projection. Filter negative publication ordinals out of live ranking lookups and verify the opening independently. | A −4 publication and live references on the same pointer before and after a Fork. |
+
+Keep both Draw fingerprint optimizations and the verified-head read
+path. Preserve the ATP creation review in `native_creation._prepare`.
+This is a source comparison only. No joint tests or CodeScene run are
+claimed. The 27-season, 1,743-candidate inventory and 202 proposed
+seeding keys are unchanged. No historical calendar assignment or
+distribution clearance follows from these synthetic checks.
+
+Next test an independent match within a partially conflicting slot.
+Verify its Save, restart and Fork keep the original snapshot for all
+unresolved matches and do not clear a conflict.

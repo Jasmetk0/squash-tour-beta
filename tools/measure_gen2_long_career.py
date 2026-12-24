@@ -2,7 +2,7 @@
 
     python tools/measure_gen2_long_career.py play    CAREER.sqlite --seasons 25 --planned 25 --output OUT
     python tools/measure_gen2_long_career.py check   CAREER.sqlite --season OUT/season-20.json --output OUT/check-20.json
-    python tools/measure_gen2_long_career.py compare OUT-A OUT-B --baseline HEADS.json
+    python tools/measure_gen2_long_career.py compare RESULTS --plan PLAN.json --baseline HEADS.json
 
 ``play`` creates the career, or continues an existing one, with the
 ``fax_v03_full_season`` benchmark in one child process. It writes one JSON file
@@ -11,7 +11,8 @@ process tree memory, database and WAL size, rows and bytes of every table, free
 disk, Saved head, a digest of every weekly ranking and the player population.
 ``--play-minutes`` ends the career after the last season that fits, and a
 season that would not fit on the disk (with ``--copies`` further copies of the
-database) is not started. Either way everything recorded so far stays valid.
+database) is not started. Either way everything recorded so far stays valid, but
+the career is incomplete and the exit code is 3.
 
 A complete tie in a Finals group is never decided here. The career stops, and
 ``stopped.json`` says that the Admin has to decide. ``--snapshots 3,5,10`` keeps
@@ -22,8 +23,12 @@ checkpoint, restores the revision before the Finals of the given season and
 opens it again. A further process opens the restored career and plays it to the
 end of that season, where every weekly ranking must equal the original one.
 
-``compare`` requires equal heads and rankings of all common seasons, and equal
-heads with an earlier measurement. It prints one table for each career.
+``compare`` reads the folders ``gen2-long-NAME-*`` of every career in the plan, so
+the uploads during a career are enough when the last one is missing. It requires
+equal heads and rankings of all common seasons, and equal heads with an earlier
+measurement. Its result is COMPLETE (exit code 0) only when every career reached
+its planned season and every planned check passed, DIFFERENT (1) after any
+difference, otherwise INCOMPLETE (3) with the seasons that are verified.
 
 Switches are the ``PROFILE`` of ``measure_gen2_integration``; ``--plain`` leaves
 every switch off. New careers use the v2 Entry result unless ``--entry-result v1``
@@ -53,6 +58,9 @@ if str(ROOT) not in sys.path:
 from tools import measure_gen2_integration as integration  # noqa: E402
 
 WEEKS = 61
+INCOMPLETE = 3
+GROUP_TIE = "group_tie_resolution_required:"
+CHECK_STEPS = ("cold_open", "audit", "restore", "open_after_restore_same_process")
 
 
 def status_mib(key):
@@ -111,6 +119,33 @@ def population(rt):
     }
 
 
+def new_activity():
+    """What was really played in a season. The players are only counted in the results."""
+    return {"draws": 0, "not_drawn_for_few_entries": 0, "draws_with_byes": 0, "places": 0, "byes": 0,
+            "matches": 0, "players": []}
+
+
+def count_draw(activity, result):
+    activity["not_drawn_for_few_entries"] += (result.get("entry") or {}).get("outcome") == "insufficient_applications"
+    draw = result.get("draw") or {}
+    if draw.get("main"):
+        slots = [slot for part in (draw["qualification"], *draw["qualification_sections"], draw["main"]) if part
+                 for slot in part["slots"]]
+        byes = sum(slot["entrant_kind"] == "bye" for slot in slots)
+        activity["draws"] += 1
+        activity["places"] += len(slots)
+        activity["byes"] += byes
+        activity["draws_with_byes"] += byes > 0
+
+
+def count_matches(activity, due, result):
+    """Matches of one slot that were really played, without walkovers."""
+    played = set(result["match_ids"]) - set(result["impact"].get("walkover_match_ids", ()))
+    rows = [row for row in due["matches"] if not row["completed"] and row["match_id"] in played]
+    activity["matches"] += len(rows)
+    activity["players"] = sorted({*activity["players"], *(row[key] for row in rows for key in ("player_a_id", "player_b_id"))})
+
+
 def open_group_ties(rt):
     """Complete ties that only the Admin may decide, as Edition, group and number of tied players."""
     from beta_engine.domain.tournaments.calendar_global_slots import is_group_edition
@@ -157,19 +192,19 @@ class Season:
     """Costs of the running season, kept on disk so that a stopped measurement can go on."""
 
     kept = ("wall_s", "cpu_s", "phases", "commands", "tree_peak", "helpers", "helpers_cpu_s", "wal_peak",
-            "before_finals", "processes", "rankings", "not_drawn")
+            "before_finals", "processes", "rankings", "activity")
 
     def __init__(self, db, path):
         self.path, self.complete = path, True
         self.wal, self.start, self.phases, self.commands = db.with_name(db.name + "-wal"), None, {}, 0
         self.tree_peak = self.wal_peak = self.helpers = 0
-        self.helpers_cpu_s, self.seen, self.rankings, self.not_drawn = 0.0, {}, {}, 0
+        self.helpers_cpu_s, self.seen, self.rankings, self.activity = 0.0, {}, {}, new_activity()
         self.before_finals, self.wall_s, self.cpu_s, self.processes = None, 0.0, 0.0, 1
 
     def begin(self, complete=True):
         self.start, self.complete = (time.perf_counter(), time.process_time()), complete
         self.phases, self.commands, self.tree_peak, self.wal_peak, self.helpers = {}, 0, 0, 0, 0
-        self.helpers_cpu_s, self.rankings, self.not_drawn = 0.0, {}, 0
+        self.helpers_cpu_s, self.rankings, self.activity = 0.0, {}, new_activity()
         self.wall_s, self.cpu_s, self.processes = 0.0, 0.0, 1
 
     def resume(self, head):
@@ -215,6 +250,7 @@ def save_draft(db):
 
 
 def play_child(db, output, target, planned, options):
+    from beta_engine.application.calendar_global_slot_service import slot_inspection
     from tools import bench_fax_v03_full_season as bench
 
     bench.configure_benchmark_runtime()
@@ -229,19 +265,16 @@ def play_child(db, output, target, planned, options):
 
     def measured(rt, action, command_id, **kwargs):
         ordinal, timers, source = rt.cp.week.ordinal, kwargs["timers"], rt.head_id
+        due = slot_inspection(rt.state, rt.cp) if action == "next-slot" else None
+        if due and any(blocker.startswith(GROUP_TIE) for blocker in due["blockers"]):
+            stop(rt, "admin_decision_required", group_ties=open_group_ties(rt))  # any other failure stays a failure
         if not sizes:  # the first command of this process
             sizes.append(db.stat().st_size)
             if rt.header["sequence"]:
                 season.resume(source)
         before = {key: timers.get(key, 0.0) for key in ("preview_s", "execute_s", "save_s")}
         wall, cpu = time.perf_counter(), time.process_time()
-        try:
-            result = step(rt, action, command_id, **kwargs)
-        except Exception:
-            ties = open_group_ties(rt)
-            if not ties:
-                raise
-            stop(rt, "admin_decision_required", group_ties=ties)
+        result = step(rt, action, command_id, **kwargs)
         wall, cpu = time.perf_counter() - wall, time.process_time() - cpu
         stage = (result.get("entry") or {}).get("stage") if action == "resolve-live-entry" else None
         row = season.phases.setdefault(action + (f"/{stage}" if stage else ""), {"n": 0})
@@ -250,7 +283,9 @@ def play_child(db, output, target, planned, options):
                            *((key, timers.get(key, 0.0) - start) for key, start in before.items())):
             row[key] = max(row.get(key, 0.0), wall) if spent is None else row.get(key, 0.0) + spent
         season.commands += 1
-        season.not_drawn += (result.get("entry") or {}).get("outcome") == "insufficient_applications"
+        count_draw(season.activity, result)
+        if due:
+            count_matches(season.activity, due, result)
         if stage == "finals-admission":
             season.before_finals = source
         if action in ("transition", "season-transition"):
@@ -283,7 +318,7 @@ def play_child(db, output, target, planned, options):
             "helpers_cpu_s": season.helpers_cpu_s, "wal_peak_bytes": season.wal_peak, "db_bytes": size,
             "tables": table_sizes(db), "free_disk_bytes": shutil.disk_usage(db.parent).free,
             "saved_counts": dict(zip(("editions_drawn", "editions_confirmed", "matches"), bench._saved_counts(rt))),
-            "not_drawn_for_few_entries": season.not_drawn, "rankings": season.rankings, "population": population(rt),
+            "activity": {**season.activity, "players": len(season.activity["players"])}, "rankings": season.rankings, "population": population(rt),
             "sha": os.environ["LONG_CAREER_SHA"], "pid": os.getpid(),
         })
         print("SEASON", index, "wall", round(wall, 1), "cpu", round(cpu, 1), "tree", season.tree_peak,
@@ -309,7 +344,7 @@ def play_child(db, output, target, planned, options):
                                      **extra)
     except Stopped as reason:
         print("STOPPED", reason, flush=True)
-        return
+        sys.exit(INCOMPLETE)
     integration._write(output / f"report-{target}.json", {
         "sporting_counts": report["sporting_counts"], "totals": report["totals"], "sqlite": report["sqlite"],
         "integrity": report["integrity"], "saved_state_digest": report["saved_state_digest"],
@@ -433,44 +468,92 @@ def check(options):
         sys.exit("The restored career differs from the original one")
 
 
-def load(folder):
-    seasons = sorted((json.loads(path.read_text()) for path in folder.glob("season-*.json")), key=lambda row: row["season"])
-    rest = {path.stem: json.loads(path.read_text()) for path in (*folder.glob("stopped.json"), *folder.glob("check-*.json"))}
-    return {row["season"]: row for row in seasons}, rest
+def load(results, name):
+    """Everything any upload of a career holds. The last upload is read last."""
+    folders = sorted(results.glob(f"gen2-long-{name}-*"), key=lambda path: (path.name.endswith("-final"), path.name))
+    rows = {path.stem: json.loads(path.read_text()) for folder in folders for path in sorted(folder.glob("*.json"))}
+    seasons = {row["season"]: row for key, row in rows.items() if key.startswith("season-")}
+    return dict(sorted(seasons.items())), rows, any(folder.name.endswith("-final") for folder in folders)
+
+
+def check_state(rows, target):
+    """Whether the check of the planned last season is there and passed."""
+    row = rows.get(f"check-season-{target:02d}")
+    if row is None:
+        return "INCOMPLETE", f"no check after season {target}"
+    recover, played = row.get("recover", {}), row.get("continue", {})
+    if played.get("rankings_differing_from_original") or played.get("population_equal") is False:
+        return "DIFFERENT", "the restored career differs from the original one"
+    missing = [step for step in (*CHECK_STEPS, "restored") if step not in recover]
+    if missing or not played.get("rankings"):
+        return "INCOMPLETE", f"unfinished check, missing {missing or 'the continuation'}"
+    return "COMPLETE", "check passed"
+
+
+def table(name, seasons):
+    print(f"\n### {name}\n\n| Season | Wall s | CPU s | Helpers CPU s | s / 1000 matches | s / 100 commands "
+          "| Main RSS / tree peak MiB | WAL MiB | DB MiB | DB KiB / match | Matches | Draws | Not drawn | Byes / places "
+          "| Players who played | Active | Professionals | Mean age | Top 100 age | Head |\n|" + "---:|" * 19 + "---|")
+    size = None
+    for index, row in seasons.items():
+        people, done = row["population"], row["activity"]
+        grown, size = None if size is None else row["db_bytes"] - size, row["db_bytes"]
+
+        def each(value, count, scale=1.0, digits=1):
+            return f"{value / count * scale:.{digits}f}" if count and value is not None else "–"
+
+        print(f"| {index} | {row['wall_s']:.0f} | {row['cpu_s']:.0f} | {row['helpers_cpu_s']:.0f} "
+              f"| {each(row['wall_s'], done['matches'], 1000)} | {each(row['wall_s'], row['commands'], 100)} "
+              f"| {row['main_rss_mib']} / {row['tree_peak_mib']} | {row['wal_peak_bytes'] / 2**20:.1f} "
+              f"| {row['db_bytes'] >> 20} | {each(grown, done['matches'], 1 / 1024)} | {done['matches']} | {done['draws']} "
+              f"| {done['not_drawn_for_few_entries']} | {done['byes']} / {done['places']} | {done['players']} "
+              f"| {people['active']} | {people['professionals']} | {people['mean_age']} | {people['mean_age_top_100']} "
+              f"| `{row['head'][1][:8]}` |")
 
 
 def compare(options):
-    """Print the tables and return the reasons why the careers are not the same."""
-    careers = {folder.name: load(folder) for folder in (options.career, *options.others)}
-    baseline = json.loads(options.baseline.read_text())["heads"] if options.baseline else {}
-    problems, heads = [], {}
-    for name, (seasons, rest) in careers.items():
-        if not seasons:
-            problems.append(f"{name}: no finished season")
-        print(f"\n### {name}\n\n| Season | Wall s | CPU s | Helpers CPU s | Main RSS / tree peak MiB | WAL MiB | DB MiB "
-              "| Matches so far | Not drawn | Active | Professionals | Mean age | Top 100 age | Head |\n|" + "---:|" * 13 + "---|")
+    """Print the tables and return the exit code."""
+    plan = {name: row for name, row in json.loads(options.plan.read_text()).items() if name != "sha"}
+    baseline = {int(key): root for key, root in json.loads(options.baseline.read_text())["heads"].items()}
+    different, missing, careers = [], [], {}
+    for name, wanted in plan.items():
+        seasons, rows, final = load(options.career, name)
+        careers[name], target = seasons, wanted["seasons"]
+        table(name, seasons)
+        for key, value in rows.items():
+            if key == "stopped" or key.startswith("check-"):
+                print(f"\n`{key}`: `{json.dumps(value)}`")
+        if "stopped" in rows:
+            missing.append(f"{name} stopped before its end: {rows['stopped']['reason']}")
+        if not final:
+            missing.append(f"{name}: the last upload is missing, earlier uploads are used")
+        absent = [index for index in range(1, target + 1) if index not in seasons]
+        if absent:
+            missing.append(f"{name}: {target} seasons planned, not recorded: {absent}")
         for index, row in seasons.items():
-            people = row["population"]
-            print(f"| {index} | {row['wall_s']:.0f} | {row['cpu_s']:.0f} | {row['helpers_cpu_s']:.0f} "
-                  f"| {row['main_rss_mib']} / {row['tree_peak_mib']} | {row['wal_peak_bytes'] / 2**20:.1f} "
-                  f"| {row['db_bytes'] >> 20} | {row['saved_counts']['matches']} | {row['not_drawn_for_few_entries']} "
-                  f"| {people['active']} | {people['professionals']} | {people['mean_age']} "
-                  f"| {people['mean_age_top_100']} | `{row['head'][1][:8]}` |")
-            for other, known in heads.setdefault(index, {}).items():
-                if known["head"] != row["head"] or known["rankings"] != row["rankings"]:
-                    problems.append(f"season {index}: {name} differs from {other}")
-            heads[index][name] = row
-            if str(index) in baseline and baseline[str(index)] != row["head"][1]:
-                problems.append(f"season {index}: {name} differs from the earlier measurement")
-        for key, value in rest.items():
-            print(f"\n`{key}`: `{json.dumps(value)}`")
-    if len(careers) > 1 and not any(len(rows) > 1 for rows in heads.values()):
-        problems.append("the careers have no common season")
-    common = [index for index, rows in heads.items() if len(rows) == len(careers)]
-    print(f"\nCommon seasons: {common}. Compared with the earlier measurement: "
-          f"{[index for index in heads if str(index) in baseline]}.")
-    print("\n" + ("\n".join(f"- **DIFFERENT** {problem}" for problem in problems) or "All compared seasons are equal."))
-    return problems
+            if index in baseline and row["head"][1] != baseline[index]:
+                different.append(f"season {index}: {name} differs from the earlier measurement")
+        if wanted.get("check"):
+            state, text = check_state(rows, target)
+            if state != "COMPLETE":
+                (different if state == "DIFFERENT" else missing).append(f"{name}: {text}")
+    reference, *others = careers
+    planned = range(1, min(row["seasons"] for row in plan.values()) + 1)
+    equal = [index for index in planned if all(index in rows for rows in careers.values())
+             and all(careers[name][index][key] == careers[reference][index][key]
+                     for name in others for key in ("head", "rankings"))]
+    different += [f"season {index}: {name} differs from {reference}" for name in others for index in careers[name]
+                  if index in careers[reference] and any(careers[name][index][key] != careers[reference][index][key]
+                                                         for key in ("head", "rankings"))]
+    prefix = next((index - 1 for index in planned if index not in equal), planned[-1])
+    known = [index for index in range(1, prefix + 1) if index in baseline]
+    print(f"\nVerified equal in all careers: seasons 1 to {prefix} of {planned[-1]} common ones, "
+          f"{len(known)} of them also against the earlier measurement.")
+    if prefix < planned[-1] and not different:
+        missing.append(f"only {prefix} of {planned[-1]} common seasons are compared")
+    result = "DIFFERENT" if different else "INCOMPLETE" if missing else "COMPLETE"
+    print(f"\n## Result: {result}\n\n" + "\n".join(f"- {line}" for line in (*different, *missing)))
+    return {"COMPLETE": 0, "DIFFERENT": 1, "INCOMPLETE": INCOMPLETE}[result]
 
 
 def main():
@@ -484,8 +567,7 @@ def main():
         return
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("mode", choices=("play", "check", "compare"))
-    parser.add_argument("career", type=Path, help="Database, or the output folder of a career for compare.")
-    parser.add_argument("others", type=Path, nargs="*", help="Further output folders for compare.")
+    parser.add_argument("career", type=Path, help="Database, or the folder with all uploads for compare.")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--seasons", type=int, default=10, help="Finish this many complete sporting seasons.")
     parser.add_argument("--planned", type=int, default=25, help="Seasons owned by the calendar of a new career.")
@@ -497,11 +579,14 @@ def main():
     parser.add_argument("--plain", action="store_true", help="Leave every switch off.")
     parser.add_argument("--season", type=Path, help="The season-NN.json whose Finals check restores.")
     parser.add_argument("--baseline", type=Path, help="Heads of an earlier measurement for compare.")
+    parser.add_argument("--plan", type=Path, help="Planned seasons and checks of every career for compare.")
     options = parser.parse_args()
     if options.mode == "compare":
-        sys.exit(1 if compare(options) else 0)
-    if options.others or not options.output:
-        parser.error("play and check need one career and --output")
+        if not options.plan or not options.baseline:
+            parser.error("compare needs --plan and --baseline")
+        sys.exit(compare(options))
+    if not options.output:
+        parser.error("play and check need --output")
     options.output = options.output.resolve()
     if options.mode == "check":
         if not options.season:
@@ -511,14 +596,22 @@ def main():
     if not 1 <= options.seasons <= options.planned:
         parser.error("--seasons must be within --planned")
     options.output.mkdir(exist_ok=True)
+    stopped = options.output / "stopped.json"
+    stopped.unlink(missing_ok=True)
     os.environ["LONG_CAREER_SHA"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     db = options.career.resolve()
     # Season N ends with the transition into the first week of season N + 1.
     target = WEEKS * (options.seasons + 1)
-    sampled = _child("play", db, options.output, target, options.planned, json.dumps({
-        "snapshots": options.snapshots, "play_minutes": options.play_minutes, "copies": options.copies,
-        "entry_format": integration.V2 if options.entry_result == "v2" else "",
-    }), options=options, wal=db.with_name(db.name + "-wal"))
+    try:
+        sampled = _child("play", db, options.output, target, options.planned, json.dumps({
+            "snapshots": options.snapshots, "play_minutes": options.play_minutes, "copies": options.copies,
+            "entry_format": integration.V2 if options.entry_result == "v2" else "",
+        }), options=options, wal=db.with_name(db.name + "-wal"))
+    except RuntimeError:
+        if not stopped.exists():
+            raise
+        print("INCOMPLETE:", json.loads(stopped.read_text())["reason"], flush=True)
+        sys.exit(INCOMPLETE)
     integration._write(options.output / f"process-{target}.json", {**sampled, "switches": switches(options)})
 
 

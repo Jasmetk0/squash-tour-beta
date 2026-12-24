@@ -43,6 +43,7 @@ jobs:
           print("sha=" + plan["sha"])
           print("seasons=%d" % career["seasons"])
           print("minutes=%d" % career["play_minutes"])
+          print("check=%s" % bool(career.get("check")))
           PY
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -114,11 +115,11 @@ jobs:
       - name: Finish the career
         run: bash "$RUNNER_TEMP/wait.sh" end && exit "$(cat "$RUNNER_TEMP/play.exit")"
       - name: Open, audit, Restore and continue
-        if: ${{ !cancelled() && matrix.career == 'B' }}
+        if: ${{ !cancelled() && steps.plan.outputs.check == 'True' }}
         timeout-minutes: 74
         working-directory: tree
         run: |
-          season=$(ls "$RUNNER_TEMP/$CAREER"/season-*.json | tail -n 1)
+          season=$(ls "$RUNNER_TEMP/$CAREER"/season-*.json | tail -n 1)  # the last finished one, also after a stop
           python tools/measure_gen2_long_career.py check "$RUNNER_TEMP/career.sqlite" --season "$season" \
             --output "$RUNNER_TEMP/$CAREER/check-$(basename "$season" .json).json"
       - name: Print the aggregates
@@ -144,9 +145,9 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: gen2-long-*-final
+          pattern: gen2-long-*
           path: results
       - shell: bash
         run: |
-          python3 tools/measure_gen2_long_career.py compare results/gen2-long-A-final results/gen2-long-B-final \
+          python3 tools/measure_gen2_long_career.py compare results --plan .github/gen2-long-careers.json \
             --baseline docs/testing/GEN2_JOINT_TEN_SEASONS_HEADS_20261224.json | tee -a "$GITHUB_STEP_SUMMARY"

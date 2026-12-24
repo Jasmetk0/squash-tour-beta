@@ -23,7 +23,7 @@ Na větev `claude/project-thread-4d5cx1-long-runs` se pushne soubor `.github/gen
 ```json
 {"sha": "<celé SHA stabilní verze>",
  "A": {"seasons": 25, "play_minutes": 345},
- "B": {"seasons": 20, "play_minutes": 276}}
+ "B": {"seasons": 20, "play_minutes": 276, "check": true}}
 ```
 
 Nic jiného běh nespustí. Měří se přesně commit `sha`; z této větve se do něj přidá jen měřicí nástroj.
@@ -32,11 +32,11 @@ Nic jiného běh nespustí. Měří se přesně commit `sha`; z této větve se 
 
 | Riziko | Co se stane |
 |---|---|
-| Šestihodinový limit GitHubu | Další sezóna nezačne, pokud by se nevešla do `play_minutes`. Kariéra skončí na uloženém stavu, B má dál čas na kontrolu. |
-| Výpadek stroje nebo limitu | Výsledky odcházejí ze stroje po 1., 5., 10., 15. a 20. sezóně a na konci. |
+| Šestihodinový limit GitHubu | Další sezóna nezačne, pokud by se nevešla do `play_minutes`. Kariéra skončí na uloženém stavu a běh je **neúplný** (červený), B má dál čas na kontrolu. |
+| Výpadek stroje nebo limitu | Výsledky odcházejí ze stroje po 1., 5., 10., 15. a 20. sezóně a na konci. Chybí-li poslední odeslání, porovnání použije dřívější a oznámí to. |
 | Místo na disku | Před každou sezónou se ověří místo na dvě další, u B i na kopii databáze. V desetisezónním běhu bylo volných 101 GB před úklidem, 25 sezón potřebuje odhadem 19 GB, B s kopií 31 GB. |
 | Paměť | Strom procesů nad 8 GiB se zastaví, výsledky dokončených sezón zůstanou. |
-| Úplná shoda ve skupině Finals | Nástroj nic nerozhodne. Zastaví se na uloženém stavu a zapíše `admin_decision_required`, turnaj, skupinu a počet hráčů (Master 15.14). |
+| Úplná shoda ve skupině Finals | Nástroj nic nerozhodne. Zastaví se na uloženém stavu a zapíše `admin_decision_required`, turnaj, skupinu a počet hráčů (Master 15.14). Pozná ji jen podle blokace `group_tie_resolution_required`; každá jiná chyba zůstává chybou. |
 
 Databáze zůstává jen na stroji a po běhu zmizí, protože repozitář je veřejný. Po zastavení na shodě tedy nejde
 pokračovat ze stejného souboru: po Radimově rozhodnutí by se kariéra odehrála znovu.
@@ -47,7 +47,9 @@ pokračovat ze stejného souboru: po Radimově rozhodnutí by se kariéra odehr�
 - paměť hlavního procesu a celého stromu, SQLite, WAL, počty a velikost záznamů v tabulkách, volné místo,
 - HEAD root a otisk každého týdenního žebříčku (pořadí hráčů, body, započtené turnaje),
 - jen diagnosticky: aktivní, ukončení a profesionální hráči, noví profesionálové, rozložení věku, průměrný věk všech,
-  profesionálů a první stovky, počet hráčů s body, turnaje bez losu pro málo přihlášek. Engine tyto hodnoty nečte a nic se podle nich neladí.
+  profesionálů a první stovky, počet hráčů s body. Engine tyto hodnoty nečte a nic se podle nich neladí,
+- skutečná aktivita: odehrané zápasy, hráči, kteří opravdu hráli, losy, místa v nich a volné losy (bye), turnaje bez losu
+  pro málo přihlášek; z toho čas na 1 000 zápasů a na 100 příkazů a přírůstek databáze na zápas.
 
 ## Kdy je výsledek v pořádku
 
@@ -58,7 +60,13 @@ pokračovat ze stejného souboru: po Radimově rozhodnutí by se kariéra odehr�
 4. Kariéra dohraná po Restore má do konce sezóny stejné týdenní žebříčky i populaci jako původní.
 5. Strom procesů nepřekročí 8 GiB.
 
-Kterýkoli rozdíl skončí červeně a vypíše se, co se liší.
+Závěrečné porovnání dá jeden ze tří výsledků:
+
+| Výsledek | Kdy | Barva |
+|---|---|---|
+| COMPLETE | A dohrálo 25 a B 20 sezón, všech 20 společných se shoduje a kontrola B prošla | zelená |
+| INCOMPLETE | zastavení pro čas, disk nebo rozhodnutí Admina, chybějící sezóna, kontrola nebo odeslání; vypíše se ověřený začátek | červená |
+| DIFFERENT | jakýkoli rozdíl mezi běhy, proti desetisezónnímu testu nebo po Restore | červená |
 
 ## Populace testovací kariéry stárne
 
@@ -70,8 +78,9 @@ Hráči končí ve 46 letech. Z věků po první sezóně vychází tento počet
 |---|---:|---:|---:|---:|---:|---:|
 | Aktivní hráči | 1 022 | 993 | 958 | 754 | 584 | 233 |
 
-Běhy tedy dobře ověří růst uložené historie, paměti a otevírání. Čas pozdních sezón ale nebude odpovídat kariéře
-s doplňovanou populací a některé turnaje možná nenaplní pole. Runtime Gen II příchod nových hráčů podporuje, pokud
+Jde tedy o testy vytrvalosti a uložené historie. Čas pozdních sezón nebude odpovídat kariéře s doplňovanou populací,
+některé turnaje možná nenaplní pole a s méně zápasy poroste pomaleji i historie. Naměřená databáze a paměť proto
+nejsou horní mez pro plně obsazenou kariéru. Test s novými hráči je potřeba později zopakovat. Runtime Gen II příchod nových hráčů podporuje, pokud
 kariéra zdroj má; doplnit ho do zakládání kariér je samostatný úkol a rozhodnutí Radima, ne součást těchto testů.
 
 ## Co testy neprokážou

@@ -16,6 +16,7 @@ from tools.run_test_lanes import (
     checked_paths,
     estimate,
     lanes_of_runners,
+    largest_first,
     measured_files,
     measured_peaks,
     tree_mib,
@@ -45,6 +46,11 @@ def test_runners_share_all_lanes_and_large_files_do_not_meet():
     owned = lanes_of_runners(plan, peaks, 4)
     assert sorted(lane for lanes in owned for lane in lanes) == list(range(12))
     assert all(len(lanes) == 3 and len({1, 5, 9, 2} & set(lanes)) == 1 for lanes in owned)
+
+
+def test_a_large_file_is_the_first_one_of_its_lane():
+    assert largest_first(["a.py", "b.py", "c.py", "d.py"], {"c.py": 9000, "d.py": 10000}) == [
+        "d.py", "c.py", "a.py", "b.py"]
 
 
 def test_memory_of_a_lane_includes_its_descendants():

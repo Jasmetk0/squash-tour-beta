@@ -94,6 +94,15 @@ def checked_paths(paths):
     return known
 
 
+def largest_first(files, peaks):
+    """A large file runs before the other lanes of its runner have grown.
+
+    A pytest process keeps growing for as long as it runs, so the same file at
+    the end of its lane would need its memory when the neighbours hold the most.
+    """
+    return sorted(files, key=lambda name: (-peaks.get(name, 0), name))
+
+
 def pytest_command(marker, *extra):
     return [sys.executable, "-m", "pytest", "-p", PLUGIN, "-o", "addopts=", "-m", marker, *extra]
 
@@ -286,7 +295,9 @@ def main():
     files = by_file(collected)
     weights = json.loads(args.weights.read_text(encoding="utf-8"))
     plan, load = assign(estimate(files, weights["seconds"]), args.runners * args.lanes)
-    owned = lanes_of_runners(plan, weights.get("peak_mib", {}), args.runners)
+    peaks = weights.get("peak_mib", {})
+    owned = lanes_of_runners(plan, peaks, args.runners)
+    plan = [largest_first(lane, peaks) for lane in plan]
     print(f"{len(collected)} tests in {len(files)} files, {len(plan)} lanes, estimated seconds",
           [round(value) for value in load], flush=True)
     if not all(plan):

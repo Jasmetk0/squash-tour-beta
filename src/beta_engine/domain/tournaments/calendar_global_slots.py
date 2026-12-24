@@ -5,7 +5,7 @@ that ledger, never a second mutable result store. Old executors retain old seeds
 """
 
 import atexit
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from contextvars import ContextVar
 import hashlib
 import json
@@ -1626,17 +1626,14 @@ def _sourced_matches(slot, playable, roster):
     source, scope = slot_match_source.get(), _replay_projections.get()
     if source is None or (scope is not None and scope.get("match_results") is not None):
         return None
-    prepared = [_prepare_match_inputs(slot, item) for item in playable]
-    results = source([
-        (ctx, item.seed, anchor, item.health)
-        for item, (ctx, _inputs, anchor) in zip(playable, prepared, strict=True)
-    ])
+    results = source(slot, playable, _prepare_match_inputs)
     if results is None:
         return None
-    return tuple(
-        _finalize_slot_match(slot, ctx, inputs, anchor, result, _effect_roster=roster)
-        for (ctx, inputs, anchor), result in zip(prepared, results, strict=True)
-    )
+    played = [None] * len(playable)
+    with closing(results):
+        for index, (ctx, inputs, anchor), result in results:
+            played[index] = _finalize_slot_match(slot, ctx, inputs, anchor, result, _effect_roster=roster)
+    return tuple(played)
 
 
 def calculate_match(slot, item, *, _observe_match=None, _effect_roster=None):

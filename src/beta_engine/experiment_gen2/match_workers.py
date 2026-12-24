@@ -8,6 +8,7 @@ effects, order, validation, the journal and Save.
 * The children start in the background at the first slot preview. Nothing ever
   waits for their start. Until one is ready this process plays the matches.
 * With ready children this process only hands out matches and takes the results.
+  They start with the first matches of a slot as soon as its Preview is known.
 * A result travels as the exact object graph (``graph_codec``, otherwise pickle)
   over a private pipe of a child this process started itself, with a checksum. If a child fails, hangs or
   sends anything else, it is ended and this process plays the match itself.
@@ -28,6 +29,7 @@ import multiprocessing
 import multiprocessing.connection
 import os
 import pickle
+import queue
 import signal
 import threading
 import time
@@ -59,6 +61,7 @@ CHILD_MIB = 192  # such a child used up to 60 MiB
 PARENT_MIB = 1536  # what the simulating process may still grow
 TREE_MIB = 8192
 MATCH_SECONDS = 60.0  # a match takes about a tenth of a second
+QUEUE = 2  # matches of one child: the one it plays and the next
 _READY = b"ready"
 _GRAPH, _PICKLE = b"g", b"p"  # the form of an answer, after the fingerprint of its result
 
@@ -88,17 +91,36 @@ def _serve(connection):
         pass
     writer = configured_writer(SimpleNamespace(serial_encoding_stats={}))
     codec = graph_codec(MatchResult)
+    tasks = queue.SimpleQueue()
+    # Always reading, so that the parent never waits for a match to hand out the next.
+    threading.Thread(target=_receive, args=(connection, tasks), daemon=True).start()
     with active_writer(writer), active_match_rng():
         try:
             connection.send_bytes(_READY + _signature(codec))
-            while True:
-                task = pickle.loads(connection.recv_bytes())
-                reply = _packed(codec, _play(*task))
+            while (task := tasks.get()) is not None:
+                reply = _packed(codec, _play(*pickle.loads(task)))
                 connection.send_bytes(hashlib.sha256(reply).digest())
                 connection.send_bytes(reply)
                 del task, reply
-        except (EOFError, OSError):
+        except OSError:
             return
+
+
+def _receive(connection, tasks):
+    try:
+        while True:
+            tasks.put(connection.recv_bytes())
+    except (EOFError, OSError):
+        tasks.put(None)
+
+
+class _Turn:
+    """The matches of one slot on their way through the children."""
+
+    def __init__(self, tasks):
+        self.tasks = tasks
+        self.waiting = deque(range(len(tasks)))  # not handed out
+        self.missing = set(self.waiting)  # without a result
 
 
 class _Child:
@@ -115,15 +137,17 @@ class _Child:
         finally:
             theirs.close()  # only the child may hold it, so that its end is noticed
         self.ready = False
-        self.playing = None  # (index, time of the request)
+        self.queue = deque()  # (turn, index), answered in this order
+        self.since = 0.0  # when the first of them could start
 
-    def request(self, index, task):
-        # One small message to a child that is waiting for it, so this cannot block.
-        self.connection.send_bytes(pickle.dumps(task, pickle.HIGHEST_PROTOCOL))
-        self.playing = index, time.monotonic()
+    def request(self, turn, index):
+        self.connection.send_bytes(pickle.dumps(turn.tasks[index], pickle.HIGHEST_PROTOCOL))
+        if not self.queue:
+            self.since = time.monotonic()
+        self.queue.append((turn, index))
 
     def reply(self):
-        """The bytes of the requested match, or None for the greeting of a new child."""
+        """The bytes of the first requested match, or None for the greeting of a new child."""
         if not self.ready:
             if self.connection.recv_bytes() != _READY + _signature(graph_codec(MatchResult)):
                 raise OSError("Unexpected greeting")
@@ -135,7 +159,7 @@ class _Child:
         return reply
 
     def late(self):
-        return self.playing is not None and time.monotonic() - self.playing[1] > MATCH_SECONDS
+        return bool(self.queue) and time.monotonic() - self.since > MATCH_SECONDS
 
     def stop(self):
         end_process(self.process)  # it holds nothing but its own memory
@@ -149,6 +173,7 @@ class MatchWorkers:
         self.settings = settings
         self.played = 0  # matches taken over from children
         self.children = []
+        self._begun = None  # (slot, its matches, their prepared inputs, turn)
         try:
             for _ in range(count):
                 self.children.append(_Child())
@@ -156,71 +181,109 @@ class MatchWorkers:
             self.close()
             raise
 
-    def results(self, tasks, *, verify=False, history=None, fingerprints=None):
-        """The results of ``tasks`` in their order, or None without a child.
-
-        ``fingerprints`` receives those of the results from children, by identity.
-        """
+    def results(self, tasks, **options):
+        """The results of ``tasks`` in their order, or None without a child."""
         if not self.children:
             return None
+        results = dict(self._run(_Turn(tasks), **options))
+        return [results[index] for index in range(len(tasks))]
+
+    def begin(self, slot, items, prepare):
+        """Let the children start with a previewed slot. ``play`` takes over exactly this slot."""
+        prepared = [prepare(slot, item) for item in items]
+        turn = _Turn(_tasks(items, prepared))
+        self._begun = slot, items, prepared, turn
+        self._greet()
+        self._request(turn)
+
+    def play(self, slot, items, prepare, **options):
+        """``(index, prepared inputs, result)`` of every match as it arrives, or None without a child."""
+        begun, self._begun = self._begun, None
+        if not self.children:
+            return None
+        if (begun is not None and begun[0] is slot and len(begun[1]) == len(items)
+                and all(known is item for known, item in zip(begun[1], items, strict=True))):
+            _, _, prepared, turn = begun
+        else:
+            prepared = [prepare(slot, item) for item in items]
+            turn = _Turn(_tasks(items, prepared))
+        return ((index, prepared[index], result) for index, result in self._run(turn, **options))
+
+    def _run(self, turn, *, verify=False, history=None, fingerprints=None):
+        """``(index, result)`` as the matches end. ``fingerprints`` receives those from children.
+
+        A caller may stop early: what the children still play is dropped later.
+        """
         # Equal numbers and texts become one object within this slot only.
         codec, finished = graph_codec(MatchResult, history), []
-        results, waiting = [None] * len(tasks), deque(range(len(tasks)))
+        for child in self.children:
+            child.since = time.monotonic()  # nobody listened between Preview and Execute
         try:
-            while waiting or self._busy():
-                self._request(tasks, waiting)
-                for child in self._answering(wait=self._busy()):
-                    index, reply = self._take(child, tasks, waiting)
+            while turn.missing:
+                self._request(turn)
+                for child in self._answering():
+                    index, reply = self._take(child, turn)
                     if reply is not None:
-                        results[index] = result = self._result(tasks[index], reply, verify, codec, finished)
+                        result = self._result(turn.tasks[index], reply, verify, codec, finished)
                         if fingerprints is not None:
                             fingerprints[id(result)] = result, reply[:32].hex()
-                if waiting and not self._busy():  # no child is ready yet, or none is left
-                    index = waiting.popleft()
-                    results[index] = _play(*tasks[index])
+                        turn.missing.discard(index)
+                        yield index, result
+                if turn.waiting and not any(child.queue for child in self.children):
+                    index = turn.waiting.popleft()  # no child is ready yet, or none is left
+                    result = _play(*turn.tasks[index])
+                    turn.missing.discard(index)
+                    yield index, result
+        except GeneratorExit:
+            raise
         except BaseException:
-            self.close()  # a child may still be busy with this slot
+            self.close()  # an answer may be half read
             raise
         if isinstance(history, CompactHistory):
             history.finished(finished)
-        return results
 
-    def _busy(self):
-        return any(child.playing for child in self.children)
-
-    def _request(self, tasks, waiting):
-        """Give every idle child a match."""
+    def _greet(self):
+        """Take the greetings of new children, never an answer."""
         for child in tuple(self.children):
-            if waiting and child.ready and child.playing is None:
-                index = waiting.popleft()
-                try:
-                    child.request(index, tasks[index])
-                except (OSError, ValueError) as failure:
-                    waiting.appendleft(index)
-                    self._failed(child, failure)
+            if not child.ready and child.connection.poll():
+                self._take(child, None)
 
-    def _answering(self, *, wait):
+    def _request(self, turn):
+        """Keep every child busy: one match to play and the next one behind it."""
+        for depth in range(QUEUE):
+            for child in tuple(self.children):
+                if turn.waiting and child.ready and len(child.queue) <= depth:
+                    index = turn.waiting.popleft()
+                    try:
+                        child.request(turn, index)
+                    except (OSError, ValueError) as failure:
+                        turn.waiting.appendleft(index)
+                        self._failed(child, turn, failure)
+
+    def _answering(self):
         """The children with something to read."""
         connections = {child.connection: child for child in self.children}
-        answering = multiprocessing.connection.wait(list(connections), 1.0 if wait else 0) if connections else ()
+        busy = any(child.queue for child in self.children)
+        answering = multiprocessing.connection.wait(list(connections), 1.0 if busy else 0) if connections else ()
         return [connections[connection] for connection in answering] or [
             child for child in self.children if child.late()]
 
-    def _take(self, child, tasks, waiting):
+    def _take(self, child, turn):
         """Read one answer and keep the child busy before anything else happens."""
-        index = child.playing[0] if child.playing else None
         try:
             if child.late():
                 raise TimeoutError("No answer")
             reply = child.reply()
         except (EOFError, OSError) as failure:
-            if index is not None:
-                waiting.appendleft(index)
-            self._failed(child, failure)
+            self._failed(child, turn, failure)
             return None, None
-        child.playing = None
-        self._request(tasks, waiting)
-        return index, reply
+        answered = index = None
+        if reply is not None:
+            answered, index = child.queue.popleft()
+            child.since = time.monotonic()
+        if turn is not None:
+            self._request(turn)
+        return (index, reply) if turn is not None and answered is turn else (None, None)  # else of an abandoned Preview
 
     def _result(self, task, reply, verify, codec, finished):
         if reply[32:33] == _GRAPH:
@@ -235,15 +298,23 @@ class MatchWorkers:
         self.played += 1
         return result
 
-    def _failed(self, child, failure):
+    def _failed(self, child, turn, failure):
         logging.getLogger(__name__).warning(
             "Gen II match worker stopped, continuing in this process: %s", type(failure).__name__)
         self.children.remove(child)
+        for lost, index in reversed(child.queue):
+            lost.waiting.appendleft(index)
         child.stop()
 
     def close(self):
+        self._begun = None
         while self.children:
             self.children.pop().stop()
+
+
+def _tasks(items, prepared):
+    return [(context, item.seed, anchor, item.health)
+            for item, (context, _inputs, anchor) in zip(items, prepared, strict=True)]
 
 
 _LOCK = threading.Lock()
@@ -291,6 +362,28 @@ def prepare(rt):
                 "Gen II match workers not started: %s", type(failure).__name__)
 
 
+def begin(rt, slot):
+    """Let ready children start with the slot of this Preview. Never fails the caller.
+
+    A match is a pure function of its frozen inputs, so nothing depends on
+    whether the slot is executed. An unused result is dropped.
+    """
+    from beta_engine.domain.tournaments.calendar_global_slots import _prepare_match_inputs
+
+    workers = _WORKERS
+    if _mode() is None or rt._replay or workers is None or workers.settings != _settings():
+        return
+    if len(slot.remaining) < 2 or any(
+            profile.numeric_calibration_required for item in slot.remaining for profile in item.health.player_profiles):
+        return
+    try:
+        workers.begin(slot, slot.remaining, _prepare_match_inputs)
+    except Exception as failure:  # Execute prepares and plays the slot itself
+        workers._begun = None
+        logging.getLogger(__name__).warning(
+            "Gen II matches not started ahead: %s", type(failure).__name__)
+
+
 def release(store):
     """Leave no child behind when the store that used them closes."""
     global _WORKERS, _OWNER
@@ -320,8 +413,8 @@ def active_match_workers(rt):
         yield
         return
     fingerprints = {}
-    token = slot_match_source.set(lambda tasks: workers.results(
-        tasks, verify=mode == "verify", history=rt._field_sets, fingerprints=fingerprints))
+    token = slot_match_source.set(lambda slot, items, prepare: workers.play(
+        slot, items, prepare, verify=mode == "verify", history=rt._field_sets, fingerprints=fingerprints))
     known = played_fingerprints.set(fingerprints)
     try:
         yield

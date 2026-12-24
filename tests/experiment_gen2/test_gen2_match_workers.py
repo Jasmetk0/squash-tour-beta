@@ -108,7 +108,7 @@ def test_a_damaged_or_missing_answer_is_calculated_here(workers, monkeypatch, fa
     if fault == "damaged":
         monkeypatch.setattr(match_workers._Child, "reply", _damaged(child, match_workers._Child.reply))
     else:
-        monkeypatch.setattr(child, "late", lambda: child.playing is not None)
+        monkeypatch.setattr(child, "late", lambda: bool(child.queue))
     assert workers.results(tasks) == [match_workers._play(*task) for task in tasks]
     assert child not in workers.children
 
@@ -152,6 +152,67 @@ def _replaced(payload, reply=match_workers._Child.reply):
     return lambda self: None if reply(self) is None else payload
 
 
+def _slot(count):
+    """A slot whose prepared inputs are the tasks themselves."""
+    tasks = _tasks(count)
+    items = tuple(SimpleNamespace(match_id=str(index), seed=task[1], health=task[3])
+                  for index, task in enumerate(tasks))
+    prepared = []
+
+    def prepare(slot, item):
+        prepared.append(item.match_id)
+        context, _, anchor, _ = tasks[int(item.match_id)]
+        return context, {"id": item.match_id}, anchor
+
+    return SimpleNamespace(remaining=items), prepare, prepared, [match_workers._play(*task) for task in tasks]
+
+
+def _collect(played):
+    rows = sorted(played, key=lambda row: row[0])
+    assert [inputs["id"] for _, (_, inputs, _), _ in rows] == [str(index) for index, _, _ in rows]
+    return [result for _, _, result in rows]
+
+
+def test_a_previewed_slot_starts_early_and_is_taken_over_once(workers):
+    slot, prepare, prepared, expected = _slot(6)
+    _wait(workers)
+    workers.begin(slot, slot.remaining, prepare)
+    assert [len(child.queue) for child in workers.children] == [2, 2] and len(prepared) == 6
+    before = workers.played
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
+    assert len(prepared) == 6 and workers.played == before + 6
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and len(prepared) == 12
+
+
+@pytest.mark.parametrize("change", ("slot", "items", "results"))
+def test_an_abandoned_preview_never_answers_for_another_slot(workers, change):
+    old, prepare_old, _, _ = _slot(5)
+    slot, prepare, prepared, expected = _slot(4)
+    slot.remaining = slot.remaining[::-1]
+    expected.reverse()
+    _wait(workers)
+    workers.begin(old, old.remaining, prepare_old)
+    if change == "slot":
+        played = [result for _, _, result in sorted(workers.play(slot, slot.remaining, prepare), key=lambda row: row[0])]
+        assert played == expected and len(prepared) == 4
+    elif change == "items":  # the same slot, but one match has a walkover meanwhile
+        rows = dict((index, result) for index, _, result in workers.play(old, old.remaining[1:3], prepare_old))
+        assert [rows[0], rows[1]] == [match_workers._play(*task) for task in _tasks(5)[1:3]]
+    else:
+        assert workers.results(_tasks(4)) == expected[::-1]
+    assert not any(child.queue for child in workers.children) or workers.results(_tasks(2)) == expected[::-1][:2]
+
+
+def test_a_caller_that_stops_early_leaves_usable_children(workers):
+    slot, prepare, _, expected = _slot(6)
+    _wait(workers)
+    played = workers.play(slot, slot.remaining, prepare)
+    next(iter(played))
+    played.close()
+    assert len(workers.children) == 2
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and len(workers.children) == 2
+
+
 def test_an_interruption_leaves_no_child_with_an_open_match(workers, monkeypatch):
     _wait(workers)
     processes = [child.process for child in workers.children]
@@ -180,8 +241,8 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
         def close(self):
             self.closed = True
 
-        def results(self, tasks, *, verify, history, fingerprints):
-            return tasks, verify
+        def play(self, slot, items, prepare, *, verify, history, fingerprints):
+            return items, verify
 
     monkeypatch.setattr(match_workers, "MatchWorkers", Workers)
     monkeypatch.setattr(match_workers, "_WORKERS", None)
@@ -200,7 +261,7 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
     with match_workers.active_match_workers(replay):
         assert slot_match_source.get() is None
     with match_workers.active_match_workers(second):
-        assert slot_match_source.get()("tasks") == ("tasks", False)
+        assert slot_match_source.get()("slot", "items", None) == ("items", False)
     assert slot_match_source.get() is None
     match_workers.release(first.store)
     assert not started[0].closed

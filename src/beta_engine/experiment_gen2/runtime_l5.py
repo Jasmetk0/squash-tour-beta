@@ -368,6 +368,17 @@ class _MirrorMemo:
 _STEP_LOCK = RLock()
 
 
+@contextlib.contextmanager
+def _idle_step():
+    """The step lock if no other career of this process is in a step. Never waits."""
+    idle = _STEP_LOCK.acquire(blocking=False)
+    try:
+        yield idle
+    finally:
+        if idle:
+            _STEP_LOCK.release()
+
+
 class L5Runtime(L2Runtime):
     """Gen II-L5 runtime (see module docstring)."""
 
@@ -1509,6 +1520,9 @@ class L5Runtime(L2Runtime):
 
     def preview(self, command):
         self._require_adopted()
+        with _idle_step() as idle:
+            if idle:
+                match_workers.prepare(self)
         if command.action in {"next-slot", "next-match"}:
             with inspection_inputs(match_guard_budget=0, draw_plans=self._draw_plans()):
                 return super().preview(command)
@@ -1621,7 +1635,6 @@ class L5Runtime(L2Runtime):
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
         preview, slot = super()._preview_slot(command)
-        match_workers.prepare(self)
         from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
 
         pilot = self.native_qmain
@@ -1629,6 +1642,10 @@ class L5Runtime(L2Runtime):
             pilot.finals_for(a.edition.edition_id) is not None for a in slot.authorities
         ) and not pilot.owns_shared_slot(slot):
             raise G2IntegrityError("Finals shared slot differs from its owned reservation and Draw")
+        if command.action == "next-slot":
+            with _idle_step() as idle:
+                if idle:
+                    match_workers.begin(self, slot)
         return preview, slot
 
     def _increment(self, tour, captured, command):

@@ -1,4 +1,4 @@
-# Předávací dokument Gen II, stav k 24. 12. 2026, 22:30 Prahy
+# Předávací dokument Gen II, stav k 24. 12. 2026, 23:52 Prahy
 
 Pro toho, kdo práci převezme a vidí jen GitHub. Dokument se průběžně doplňuje na větvi
 `claude/project-thread-8526wd-handover`, mimo `buuk`. Aktuální stav každé práce je v popisu
@@ -9,6 +9,9 @@ a posledních komentářích jejího PR. Kde se liší od tohoto dokumentu, plat
 - **`buuk` = `e1bed543f`.** Obsahuje celou společnou verzi Gen II z #2412 (strom shodný s testovaným
   `379301063`). Bod návratu je `fa4cd02d`. Úplný obsah, rizika a architektura:
   `docs/coordination/GEN2_JOINT_CANDIDATE_2026_12_24.md`.
+- **Známá chyba v `buuk`, není tam opravená:** Finals mohou dát podle Race místo hráči, který mezitím ukončil kariéru.
+  Kariéra se pak zastaví na `Retired player cannot play` a nejde dohrát. Noční testy na ni narazily ve 14. sezoně.
+  Oprava podle Masteru 12.2 a 26.1 je v Draft PR #2420. Akceptace #2412 ji nezachytila, protože nejdelší test měl deset sezon.
 - Všechny experimentální přepínače jsou ve výchozím stavu vypnuté.
 - **Oprava dokumentu #2412:** navržený profil v něm neobsahoval `SQUASH_GEN2_CPP_CANONICAL=on`. Měřicí nástroje
   ho zapínaly i ve sloupci „vypnuto“, Admin ani aplikace pro Windows ne. Skutečný výchozí stav Adminu je proto
@@ -22,6 +25,7 @@ a posledních komentářích jejího PR. Kde se liší od tohoto dokumentu, plat
 
 | PR | Větev | Co přináší | Co chybí |
 |---|---|---|---|
+| **#2420** | `claude/project-thread-4d5cx1-finals-retired` | oprava chyby: místo ve Finals dostane další hráč z Race. Uložené kariéry bez takového hráče se nemění. **Doporučeno začlenit jako první** | dokončené kontroly na GitHubu, opakované noční testy |
 | #2414 | `claude/project-thread-vadzkg` | jeden profil `SQUASH_GEN2_PROFILE=fast` místo mnoha přepínačů, výchozí stav beze změny | celá sezona a aplikace pro Windows s profilem |
 | #2416 | `claude/project-thread-4d5cx1-columns` | databáze po dvou sezonách 1 562 → 770 MiB, vypnuto | vliv na čas celé sezony a úplný Replay, běh 51666044433 |
 | #2417 | `claude/project-thread-3w3uki-sim2` | S1 o 4,9 % rychlejší, bez přepínače | úplná regrese, rychlost na Windows a ARM, celá S3. Kontroly na GitHubu na `02ac889a6` prošly. Postup měření a skript: [komentář](https://github.com/Jasmetk0/squash-tour-beta/pull/2417#issuecomment-8046763047) |
@@ -38,15 +42,19 @@ Jiní autoři: #2415 a #2396 až #2401 (šablony ATP a zdroje). Do nich nezasaho
 
 ## 3. Noční testy 25 a 20 sezon
 
-- Běh [51655264650](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51655264650), začal 24. 12. ve 20:44.
-  „Career A“ je 25 sezon bez přerušení, „Career B“ 20 sezon a potom Cold Reopen, Audit, Restore a pokračování.
-- Engine je přesně `379301063`. Nástroj a plán: větev `claude/project-thread-4d5cx1-long-runs`,
-  `docs/testing/GEN2_LONG_CAREERS_PLAN_20261224.md`.
+- **První běh [51655264650](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51655264650) na `379301063` je neúplný.** Obě kariéry
+  zastavila ve 14. sezoně chyba, kterou opravuje #2420. Ověřených je 13 sezon: A a B jsou shodné, sezony 1 až 10 i s desetisezonním testem.
+  Špička stromu 4 838 MiB, databáze asi 750 MiB za sezonu, čas na zápas mezi 2. a 13. sezonou vyšší o 7 a 11 %.
+  U B prošel Audit, Restore i dohrání sezony po něm. Studené otevření trvalo 690 s.
+- **Druhý běh [51681204020](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51681204020)** běží na `9883eee24`, tedy `buuk` s opravou, od 23:49. Konec je odhadem kolem 5:00.
+- „Career A“ je 25 sezon bez přerušení, „Career B“ 20 sezon a potom Cold Reopen, Audit, Restore a pokračování.
+- Výsledky: [GEN2_LONG_CAREERS_RESULTS_20261224.md](https://github.com/Jasmetk0/squash-tour-beta/blob/claude/project-thread-4d5cx1-long-runs/docs/testing/GEN2_LONG_CAREERS_RESULTS_20261224.md).
+  Nástroj a plán: větev `claude/project-thread-4d5cx1-long-runs`, `docs/testing/GEN2_LONG_CAREERS_PLAN_20261224.md`.
 - **Jak vyhodnotit:** výsledek `COMPLETE` jen při dosažení celého cíle a u B i po všech kontrolách.
   Zastavení kvůli času, prostředkům nebo rozhodnutí Admina znamená neúplný test, ne úspěch.
   Platí pak jen ověřená část do poslední uložené sezony.
 - Porovnat kořeny prvních deseti sezon s `docs/testing/GEN2_JOINT_TEN_SEASONS_20261224.md` a společné sezony A a B mezi sebou.
-- Populace během let klesá, protože nepřibývají noví hráči. Pozdní sezony proto hodnotit podle počtu
+- Populace během let klesá, protože nepřibývají noví hráči. Do 13. sezony se ale počet zápasů nezměnil (5 258). Pozdní sezony proto hodnotit podle počtu
   zápasů a aktivních hráčů. Test nedokazuje rychlost ani paměť při plné zátěži.
 - Úplnou shodu ve skupině Finals nesmí nástroj rozhodnout sám. Rozhoduje Admin (Master 15.14, #2413).
 
@@ -69,6 +77,7 @@ Podrobné předání k nočním testům, #2416 a rozboru paměti:
 
 ## 5. Otevřená rozhodnutí
 
+1. Začlenit opravu #2420. Doporučuji ji jako první, před výkonnostními PR.
 1. Začlenit #2414, #2416, #2417, #2418 a #2419, každý zvlášť, až budou ověřené.
 2. Kdy udělat profil výchozím nastavením.
 3. Zavřít otevřené PR, které jsou celé v `buuk`: #2360, #2391 až #2395, #2402 až #2404. #2164, #2368 a #2056 nezavírat.
@@ -79,7 +88,7 @@ Starší body s možnostmi a důsledky: `docs/coordination/GEN2_NIGHT_SUMMARY_20
 
 ## 6. Doporučené další kroky
 
-1. Vyhodnotit noční testy podle části 3.
+1. Začlenit #2420, pokud projdou kontroly a Radim souhlasí. Vyhodnotit noční testy podle části 3.
 2. Dokončit chybějící ověření u PR z části 2. Společně #2414 a #2419 potřebují jednu celou sezonu ve Windows s profilem.
 3. Spojit schválené PR do jedné větve nad `buuk` a spustit na ní úplnou regresi jednou.
    Dvě větve, které projdou samostatně, spolu projít nemusí.

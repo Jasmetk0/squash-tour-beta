@@ -135,7 +135,7 @@ def _both_draws(tour, request, refs):
     return (first, second), note
 
 
-def _check_publication(view, request, proofs, rounds):
+def _check_publication(view, request, proofs, rounds, *, publication=7):
     match_ids = set()
     rallies = 0
     for item, proof in zip(request.editions, proofs, strict=True):
@@ -149,7 +149,9 @@ def _check_publication(view, request, proofs, rounds):
         match_ids.update(m["match_id"] for m in matches)
         rallies += sum(m["rally_count"] for m in matches)
     assert len(match_ids) == 82
-    _, counted = _assert_best_fifteen_by_edition(view, [(7, e) for e in request.editions], match_ids, CLOCK, 7)
+    _, counted = _assert_best_fifteen_by_edition(
+        view, [(publication, e) for e in request.editions], match_ids, CLOCK, publication,
+    )
     assert counted == {EARLY, LATER}
     return rallies
 

@@ -7,9 +7,12 @@ import pytest
 from beta_engine.domain.tournaments.wild_card_authority import TournamentWildCardAuthority
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.native_entry_portfolio import _original_draw
-from tests.api.test_gen2_ordinary_template_package import EVENT, _create
+from tests.api.test_gen2_ordinary_template_opening_parallel_draws import (
+    EARLY, LATER, _check_publication, _recover,
+)
+from tests.api.test_gen2_ordinary_template_package import EVENT, _audit_saved_evidence, _create, _play
 from tests.api.test_gen2_ordinary_template_prior_publication import _pilot
-from tests.api.test_gen2_ordinary_template_seed_execution import OPEN28, OPEN32, _exercise_seeded
+from tests.api.test_gen2_ordinary_template_seed_execution import OPEN28, OPEN32, _assert_seed_binding, _exercise_seeded
 from tests.api.test_gen2_ordinary_template_w1_draw import _closed, _players, _step
 
 pytestmark = pytest.mark.pr_critical
@@ -207,7 +210,8 @@ def test_two_prior_draws_cannot_commit_same_players_at_incompatible_sites():
 
 
 def test_same_site_preserves_two_distinct_sources_and_existing_slot_review(tmp_path):
-    career = _create(tmp_path, _pair(different_venues=False), players=96)
+    request = _pair(different_venues=False)
+    career = _create(tmp_path, request, players=96)
     sources = career.opening["prestart_draws"]
     with career.serve() as tour:
         schedule = _step(tour, "schedule")
@@ -219,12 +223,93 @@ def test_same_site_preserves_two_distinct_sources_and_existing_slot_review(tmp_p
             warning, = adopted["commitment_review"]
             assert warning["kind"] == "potential_schedule_overlap"
             assert warning["players_in_both_fields"] == 40
-        head = tour.view()["saved_head_revision_id"]
+        before = tour.view()
+        head = before["saved_head_revision_id"]
+        conflicts = before["next_slot"]["conflicts"]
+        common = set.intersection(*(set(src["draw_input"]["qualification_player_ids"]) for src in sources.values()))
+        assert len(common) == len(conflicts) == 16
+        assert {c["player_id"] for c in conflicts} == common
+        assert all(len(set(c["match_ids"])) == 2 for c in conflicts)
+        assert before["next_slot"]["remaining"] == 16
+        assert "collides in" in str(tour.review("next-slot", "blocked-slot", expected=409))
+        for mid in conflicts[0]["match_ids"]:
+            error = tour.review("next-match", "blocked-" + mid, data={"match_id": mid}, expected=409)
+            assert "collides in" in str(error)
+        assert tour.view() == before
     with career.serve() as tour:
-        rows = tour.view()["state"]["editions"]
+        after = tour.view()
+        assert after["saved"] and after["saved_head_revision_id"] == head
+        assert not after["edition_evidence"]
+        for key in ("next_slot", "tour_fingerprint", "checkpoint_fingerprint", "state"):
+            assert after[key] == before[key]
+        rows = after["state"]["editions"]
         assert len(rows) == 2
         for row in rows:
             inputs = row["canonical_binding"]["draw_input"]
             assert inputs == sources[inputs["event_id"]]["draw_input"]
     assert career.audit()["head"] == head
-    print("W52 two prior Draws same venue, two warnings, cold read and Replay before play")
+    _audit_saved_evidence(career, career.source, {
+        "selection": request.model_dump_json(), "revision": head, "matches": {},
+        "bindings": [r["canonical_binding"] for r in rows], "notice_cuts": [[0, [EVENT, "synthetic-z"]]],
+    })
+    print("W52 two prior Draws, 16 actual Q collisions, slot and both matches rejected, cold and Replay unchanged")
+
+
+def _staggered():
+    ids = _players()
+    # Draw order is M28 then M32, play order is deliberately reversed.
+    first = _closed(ids, version=7, effective=-2, play=1, event=EARLY, slot_offsets=(2, 5))
+    second = _closed(ids, version=7, effective=-2, play=1, event=LATER, shape=OPEN32,
+                     with_wc=False, format_revision=3, decisions=("retain",) * 44)
+    return first.model_copy(update={"editions": first.editions + second.editions})
+
+
+def _adopt_staggered(tour, request, sources):
+    schedule = _step(tour, "schedule")
+    assert set(schedule["prestart_draws"]) == {EARLY, LATER}
+    for item in request.editions:
+        eid = item.source.edition_id
+        adopted = _step(tour, "adopt-draw")
+        assert adopted["edition_id"] == eid and not adopted["commitment_review"]
+        assert adopted["original_draw_fingerprint"] == schedule["prestart_draws"][eid]
+    proofs = {r["edition"]["edition_id"]: r["canonical_binding"] for r in tour.view()["state"]["editions"]}
+    fields = []
+    for item in request.editions:
+        eid = item.source.edition_id
+        raw = proofs[eid]["draw_input"]
+        assert raw == sources[eid]["draw_input"]
+        _assert_seed_binding(item, proofs[eid], sources[eid]["draw"])
+        fields.append(set(raw["direct_main_player_ids"] + raw["qualification_player_ids"]
+                          + raw.get("wild_card_player_ids", [])))
+    assert len(fields[0] & fields[1]) == 40
+    return proofs[EARLY], proofs[LATER]
+
+
+def test_w1_staggered_play_through_joint_publication(tmp_path):
+    request = _staggered()
+    career = _create(tmp_path, request, players=96)
+    order = tuple(reversed(request.editions))
+    with career.serve() as tour:
+        proofs = _adopt_staggered(tour, request, career.opening["prestart_draws"])
+        rounds = {}
+        for item in order:
+            q = _play(tour, item.source.schedule.qualification)
+            assert [len(group) for group in q] == [8, 4]
+            rounds[item.source.edition_id] = [q]
+        tour.step("transition", "enter-main")
+        between = tour.save()
+    with career.serve() as tour:
+        assert tour.view()["tour_fingerprint"] == between["tour_fingerprint"]
+        for item in order:
+            eid = item.source.edition_id
+            rounds[eid].append(_play(tour, item.source.schedule.main))
+        for eid in (LATER, EARLY):
+            tour.step("confirm-result", f"confirm-{eid}", edition_id=eid)
+            tour.save()
+        tour.step("transition", "publish-both")
+        final = tour.save()
+    rallies = _check_publication(final, request, proofs, rounds, publication=2)
+    _recover(career, request, proofs, between, final,
+             notice_cuts=[[i, [EARLY, LATER]] for i in range(3)])
+    print(f"W52 W1 staggered M28+M32 shared=40 Q=24 Main=58 matches=82 rallies={rallies} "
+          "ranking=W3 replay=2 restore=2 fork=1")

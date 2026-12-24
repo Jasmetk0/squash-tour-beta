@@ -20,19 +20,26 @@ DECISIONS = ("retain",) * 43 + ("withdraw",)
 
 
 def _closed(players=tuple("abcdefgh"), *, effective=-1, slot=2, decisions=DECISIONS, version=6,
-            play=2, shape=OPEN28, with_wc=True, event=EVENT):
+            play=2, shape=OPEN28, with_wc=True, event=EVENT, format_revision=2, slot_offsets=(0, 0)):
     shift = play - 2
     template = timing_template(
         revision=7 + int(play == 1), announcement_before_play_weeks=7, first_operation_before_play_weeks=5,
         main_open_before_play_weeks=5, main_duration_weeks=2, qualification_duration_weeks=2,
         final_commitment_before_play_weeks=2, draw_before_play_weeks=1,
     )
-    base = _seeded(shape, with_wc=with_wc)
+    base = _seeded(shape, with_wc=with_wc, revision=format_revision)
     main_count = shape[0] - shape[3]
     if not with_wc:
         shape = (shape[0], main_count, 0, *shape[3:])
     old, = base.editions
     source = _source(CLOCK, shape, week=play, event=event)
+    if slot_offsets != (0, 0):
+        rounds = {
+            lane: tuple(pos.model_copy(update={"slot": pos.slot + shift_by})
+                        for pos in getattr(source.schedule, lane))
+            for lane, shift_by in zip(("qualification", "main"), slot_offsets, strict=True)
+        }
+        source = source.model_copy(update={"schedule": source.schedule.model_copy(update=rounds)})
     item = _selection(source, shape, format_template=old.components.format_template, timing_template=template)
     item = item.model_copy(update={"nominations": old.nominations})
     timing = project_prestart_timing(

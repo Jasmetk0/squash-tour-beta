@@ -16,6 +16,7 @@ from beta_engine.domain.run_packages import (
     TECHNICAL_ID_PATTERN,
     canonical_hash,
 )
+from beta_engine.domain.saved_run_package_component import package_state_fingerprint
 from beta_engine.domain.tournaments.models import SeasonCalendar, SeasonCalendarEvent
 
 
@@ -233,7 +234,7 @@ class CalendarPackageRunAdapter:
             package_id=package_id,
             run_id=state.run_id,
             branch_id=state.branch_id,
-            run_package_state_fingerprint=state.fingerprint,
+            run_package_state_fingerprint=package_state_fingerprint(state),
             season=season,
             calendar=calendar,
             provenance=tuple(

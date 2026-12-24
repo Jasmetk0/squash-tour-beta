@@ -8,6 +8,7 @@ from beta_engine.domain.run_packages import RunPackageState
 from beta_engine.domain.saved_run_package_component import (
     RUN_PACKAGE_COMPONENT_KEY,
     load_saved_run_package_state,
+    package_state_fingerprint,
 )
 from beta_engine.infrastructure.db.models import RunPackageStateModel
 
@@ -19,7 +20,7 @@ def get_run_package_state(
     if row is None:
         return None
     state = RunPackageState.model_validate_json(row.payload_json)
-    if (state.run_id, state.branch_id, state.fingerprint) != (
+    if (state.run_id, state.branch_id, package_state_fingerprint(state)) != (
         run_id,
         branch_id,
         row.fingerprint,
@@ -60,7 +61,7 @@ def capture_saved_run_package_state(
     state = get_run_package_state(session, run_id=run_id, branch_id=branch_id)
     if state is not None:
         payload["content"][RUN_PACKAGE_COMPONENT_KEY] = {
-            "fingerprint": state.fingerprint,
+            "fingerprint": package_state_fingerprint(state),
             "state": state.model_dump(mode="json"),
         }
 

@@ -87,7 +87,7 @@ def _check_awards(binding, q, main, matches, results):
     winners = {m["match_id"]: m["winner_player_id"] for m in matches}
     inputs = binding["draw_input"]
     qualified = {winners[mid] for mid in q[-1]}
-    accepted = set(inputs["direct_main_player_ids"]) | set(inputs["wild_card_player_ids"])
+    accepted = set(inputs["direct_main_player_ids"]) | set(inputs.get("wild_card_player_ids", ()))
     assert qualified.isdisjoint(accepted)
     main_points = dict.fromkeys(accepted | qualified, 100 - 10*len(main))
     for stage, group in enumerate(main, 1):

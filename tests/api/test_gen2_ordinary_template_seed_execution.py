@@ -140,6 +140,19 @@ def test_large_field_two_layers_with_both_reserves(tmp_path, main_wc, q_wc):
     _play_seeded(tmp_path, shape, q_slots=q_wc, players=288)
 
 
+@pytest.mark.smoke
+@pytest.mark.parametrize(("shape", "q_slots", "players"), [
+    pytest.param((32, 26, 0, 6, 4, 8, 6, 32, 4), 0, 112, id="M32-Q24"),
+    pytest.param((48, 40, 4, 4, 4, 16, 4, 64, 4), 2, 128, id="M48-Q16"),
+    pytest.param((48, 42, 0, 6, 4, 16, 6, 64, 4), 0, 144, id="M48-Q24"),
+    pytest.param((56, 45, 4, 7, 4, 16, 7, 64, 4), 4, 160, id="M56-Q28"),
+])
+def test_additional_seed_families_play_and_recover(tmp_path, shape, q_slots, players):
+    # Q24 controls use direct admission only. An unknown historical WC
+    # allocation stays unknown, independently of this synthetic seed test.
+    _play_seeded(tmp_path, shape, q_slots, players=players)
+
+
 def _play_seeded(tmp_path, shape, q_slots, *, players):
     seeds = 2 * shape[3]
     request = _seeded(shape, bool(q_slots), count=seeds, q_slots=q_slots)
@@ -165,6 +178,11 @@ def _play_seeded(tmp_path, shape, q_slots, *, players):
     evidence = published["edition_evidence"][EVENT]
     matches = evidence["matches"]
     binding = drawn["state"]["editions"][0]["canonical_binding"]
+    inputs = binding["draw_input"]
+    assert len(inputs["direct_main_player_ids"]) == shape[0] - shape[3] - (shape[2] if q_slots else 0)
+    assert len(inputs.get("wild_card_player_ids", ())) == (shape[2] if q_slots else 0)
+    assert set(inputs.get("qualification_wild_card_player_ids", ())) == nominees
+    assert len(inputs["qualification_player_ids"]) == shape[3] * shape[4]
     rallies = _published(published, shape, q, main, binding)
     assert [len(group) for group in q] == [2 * shape[3], shape[3]]
     assert len(matches) == shape[0] + shape[3] * (shape[4] - 1) - 1

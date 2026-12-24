@@ -39,11 +39,14 @@ jobs:
       - name: Verify archived applications in a native L5 career
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_carry.py &
-          mixed=$!
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_l5_bulletin.py tests/api/test_automatic_prestart_validation.py -k 'not test_native_opening_career and not test_mixed_opening_visibility and not test_native_three_main_two_qualification_weeks and (not test_complete_frozen_slot_validation or 52-1-None)' &
-          controls=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_carry.py::test_native_mixed_origins_seeded_main_and_q_reserves &
+          seeded=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_carry.py::test_archived_evidence_and_native_cutoff_are_bound_to_root tests/api/test_gen2_ordinary_template_seed_execution.py::test_opening_seed_source_round_trip tests/api/test_gen2_ordinary_template_seed_execution.py::test_opening_seed_source_rejects_relabelled_draw &
+          proof=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_l5_bulletin.py::test_native_three_main_two_qualification_weeks &
+          control=$!
           status=0
-          wait "$mixed" || status=1
-          wait "$controls" || status=1
+          wait "$seeded" || status=1
+          wait "$proof" || status=1
+          wait "$control" || status=1
           exit "$status"

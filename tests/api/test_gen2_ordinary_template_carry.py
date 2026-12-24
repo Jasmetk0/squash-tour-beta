@@ -18,13 +18,16 @@ def _group(week, slot=1, count=3):
     return SyntheticMainSlot(week_ordinal=week, slot=slot, count=count)
 
 
-def _item(*groups):
-    timing = timing_template(
+def _timing():
+    return timing_template(
         revision=3, announcement_before_play_weeks=9, first_operation_before_play_weeks=8,
         main_open_before_play_weeks=8, main_duration_weeks=5, qualification_duration_weeks=2,
         final_commitment_before_play_weeks=2,
     )
-    return _with_notice(_selection(_source(CLOCK, SMALL, week=7), timing_template=timing),
+
+
+def _item(*groups):
+    return _with_notice(_selection(_source(CLOCK, SMALL, week=7), timing_template=_timing()),
                         archived_main=groups)
 
 
@@ -48,7 +51,7 @@ def _root_applicants(tour):
     return {r["player_id"] for r in rows}
 
 
-def _through_draw(tour, original):
+def _decisions(tour, original):
     slots = []
     for week in range(1, 6):
         rows = finish_due(tour, week)
@@ -68,6 +71,11 @@ def _through_draw(tour, original):
     early = [a for a in confirmed if a["player_id"] in original]
     assert sorted(tuple(a["origin_position"]) for a in early) == [(-2, 1)] * 3 + [(-1, 2)] * 3
     assert len(confirmed) > len(early)
+    return slots, len(confirmed)
+
+
+def _through_draw(tour, original):
+    _, count = _decisions(tour, original)
     due = tour.view()["pending_auto_entry"]
     assert due["stage"] == "draw"
     result = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
@@ -79,7 +87,7 @@ def _through_draw(tour, original):
     assert len(selected) == 12 and selected & original and selected - original
     draw = result["draw"]
     assert len(draw["main"]["bye_slot_indexes"]) == len(draw["qualification_sections"]) == 2
-    print(f"W52 confirmed={len(confirmed)} archived={len(early)} archived_in_draw={len(selected & original)}",
+    print(f"W52 confirmed={count} archived={len(original)} archived_in_draw={len(selected & original)}",
           flush=True)
     return tour.save(), (field, draw["main"], draw["qualification_sections"])
 
@@ -115,3 +123,91 @@ def test_native_mixed_origins_fork_play_and_restart(tmp_path):
     rallies = _published_results(published, rounds)
     _check_lineages(career, draw, published, request, notice_cuts=[[0, [EVENT]], [2, [EVENT]], [7, [EVENT]]])
     print(f"W52 mixed origins matches=11 rallies={rallies} replay=3 restore=2 fork=2 saved_log_checks=22")
+
+
+def test_archived_evidence_and_native_cutoff_are_bound_to_root(tmp_path):
+    from contextlib import closing
+    from types import SimpleNamespace
+
+    from beta_engine.application.native_entry_portfolio_slot import validate_calendar_entry_submissions
+    from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+    configure_internal_runtime()
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    request = _request(_item(_group(-2), _group(-1, 2)))
+    career = _create(tmp_path, request)
+    with (
+        closing(L5Store(career.database, run_id=career.run)) as store,
+        closing(L5Runtime.open(store, career.run, career.source, pointer=career.source)) as rt,
+    ):
+        pilot = rt.native_qmain
+        spec, = pilot.editions
+        archived = portfolio._root_main(rt, pilot)
+        assert archived.fingerprint == career.opening["archived_main_fingerprint"]
+        inconsistent = SimpleNamespace(
+            run_id=rt.run_id, branch_id=rt.branch_id, world=rt.world,
+            summary={"facts": {"native_creation": {"archived_main_fingerprint": "0"*64}}},
+        )
+        with pytest.raises(G2IntegrityError, match="original native root"):
+            portfolio._root_main(inconsistent, pilot)
+        origins = archived.origins()
+        row = next(iter(origins[(-2, 1)].values()))
+        schedule = portfolio._entry_schedule(spec)
+        evidence = spec.bound_notice(rt), origins
+        args = dict(as_of=spec.draw_week, stage="draw", scope=(rt.run_id, rt.branch_id))
+
+        def check(rows, proof=evidence):
+            return validate_calendar_entry_submissions(schedule, submissions=rows, archived_main=proof, **args)
+
+        assert check([row]) == (row,)
+        with pytest.raises(ValueError, match="real Run weeks"):
+            check([row], None)
+        with pytest.raises(ValueError, match="duplicate active"):
+            check([row, row])
+        with pytest.raises(ValueError, match="foreign Run"):
+            check([row.model_copy(update={"branch_id": "foreign"})])
+        for changes in (
+            {"decision_slot_ordinal": 2}, {"submission_week": entry_position(CLOCK, -1)},
+            {"validation_authority_fingerprint": "0"*64}, {"entry_window": "qualification"},
+        ):
+            with pytest.raises(ValueError, match="exact archived Main"):
+                check([row.model_copy(update=changes)])
+        fake = archived.applications()[0].model_copy(update={"application_id": "fake"})
+        with pytest.raises(G2IntegrityError, match="original eligibility"):
+            portfolio._application_evidence(rt, pilot, (fake,), archived_origins=origins)
+        assert rt.head_id == career.root
+
+
+
+def test_native_mixed_origins_seeded_main_and_q_reserves(tmp_path):
+    from tests.api.test_gen2_ordinary_template_seed_execution import OPEN28, _exercise_seeded, _seeded
+
+    base = _seeded(OPEN28, with_wc=True, count=8, q_slots=2)
+    old, = base.editions
+    item = _selection(_source(CLOCK, OPEN28, week=7), OPEN28,
+                      format_template=old.components.format_template, timing_template=_timing())
+    item = item.model_copy(update={"nominations": old.nominations})
+    dated = _with_notice(item, archived_main=(_group(-2), _group(-1, 2)))
+    request = base.model_copy(update={"editions": (dated,)})
+    original = set()
+
+    def enter(tour):
+        original.update(_root_applicants(tour))
+        slots, count = _decisions(tour, original)
+        cutoff = slots[5]["main_cutoff"][EVENT]
+        final = slots[9]["final_commitment_fields"][EVENT]
+        assert cutoff["position"] == [2, 2] and final["position"] == [4, 2]
+        assert cutoff["ranking"] == final["ranking"] == slots[4]["rankings"][EVENT]
+        assert len(cutoff["selected_main"]) == len(final["selected_main"]) == 21
+        assert len(final["selected_qualification"]) == 14
+        assert final["qualification_wc_allocation_pending"] == 2
+        print(f"W52 seeded confirmed={count} original={len(original)} cut=W3 final=W5", flush=True)
+
+    inputs = _exercise_seeded(tmp_path, OPEN28, 2, request, 96, enter,
+                              notice_cuts=[[0, [EVENT]], [2, [EVENT]], [7, [EVENT]]])
+    players = set(inputs["direct_main_player_ids"] + inputs["qualification_player_ids"] + inputs["wild_card_player_ids"])
+    assert len(players) == 40 and players - original and players & original
+    print(f"W52 M28 archived_in_draw={len(players & original)} live_in_draw={len(players - original)}", flush=True)

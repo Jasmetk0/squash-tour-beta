@@ -269,7 +269,7 @@ class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
         expected = timing.resolve(self.first_play)
         live = self.dates()
         if self.opening_notice.archived_main:
-            if (self.schema_version != OPENING_KIND or live["main_open"].ordinal != 0
+            if (live["main_open"].ordinal != 0
                     or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_main)):
                 raise ValueError("OPENING_ARCHIVED_MAIN_SCOPE")
             expected["main_open"] = live["main_open"]
@@ -1314,12 +1314,16 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
             final = eid in committing_now
             accepted_apps = tuple(app for app in apps if app.edition_id == eid and app.player_id in eligible
                                   and (app.status == "confirmed" if final else app.origin == "main" and app.status != "withdrawn"))
-            rows = _application_evidence(rt, pilot, accepted_apps, current=(position, current_resolution), cache=cache)
+            archived = _root_main(rt, pilot)
+            origins = archived.origins() if archived else {}
+            rows = _application_evidence(rt, pilot, accepted_apps, current=(position, current_resolution),
+                                         cache=cache, archived_origins=origins)
             ranking = _ranking_authority(spec, state, snapshot, command_id)
             field = resolve_calendar_entry_field(
                 _entry_schedule(spec), ranking=ranking, submissions=rows,
                 capacity=native_qmain.entry_capacity(spec), as_of=life.week,
                 stage="final_commitment" if final else "main_close", decision_slot=position[1],
+                archived_main=(spec.bound_notice(rt), origins) if archived else None,
             )
             evidence = {"selected_main": list(field.direct_main_player_ids),
                         "ranking": snapshot.fingerprint, "position": list(position)}

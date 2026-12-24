@@ -39,11 +39,12 @@ class ArchivedMain(FrozenInput):
 
 
 def archived_spec(pilot):
-    for spec in pilot.editions:
-        notice = getattr(spec, "opening_notice", None)
-        if notice is not None and notice.archived_main:
-            return spec
-    return None
+    # EntryPortfolio rejects prestart priorities across multiple Editions.
+    if len(pilot.editions) != 1:
+        return None
+    spec, = pilot.editions
+    notice = getattr(spec, "opening_notice", None)
+    return spec if notice is not None and notice.archived_main else None
 
 
 def _dated_professionals(world, life, before, count):

@@ -206,6 +206,7 @@ def _exercise_seeded(tmp_path, shape, q_slots, request, players, enter, *, notic
           f"play=W{schedule.qualification[0].week.week} "
           f"matches={len(matches)} rallies={rallies} "
           "cold=2 replay=2 restore=2 fork=1", flush=True)
+    return inputs
 
 
 def test_all_review_families_compile_with_exact_component_geometry():

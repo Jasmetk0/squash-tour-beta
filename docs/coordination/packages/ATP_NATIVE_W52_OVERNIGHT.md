@@ -504,3 +504,10 @@ both refuse that proposed count. Only the classic control is played,
 Saved and replayed. The [coverage screen](ATP_NATIVE_EVIDENCE_SCREEN.md)
 keeps the explicit Q seed blocker separate from rights, ranking policy
 and approval.
+
+At 02:42 CET the [first witness run](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51484451314/job/159104754393)
+had two test errors after both cases had reached a saved native Draw and
+verified the classic positions, authored two-layer proposal, and model
+validation refusal. The test called a generator method on the data model
+instead of on its builder. Retry the same two cases through the builder's
+public entry point. Production behavior is unchanged.

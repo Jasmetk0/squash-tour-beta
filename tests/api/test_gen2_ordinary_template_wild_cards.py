@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
+from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
 from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthority
 from beta_engine.domain.tournaments.ordinary_knockout_template import project_full_field_qualification_seed_plan
 
@@ -168,8 +168,8 @@ def _verify_candidate_witness(control, candidate, binding, draw):
     with pytest.raises(ValueError, match="Qualification seed count differs from Master"):
         TournamentDrawInputAuthority.model_validate_json(changed.model_dump_json())
     with pytest.raises(ValueError, match="Qualification seed count must match the Master"):
-        TournamentDrawAuthority._build_qualification_sections(
-            draw_input=changed, algorithm_version=draw["algorithm_version"],
+        TournamentDrawAuthorityBuilder.build(
+            draw_input=changed, command_id=frozen.committed_by_command_id, algorithm_version=draw["algorithm_version"],
         )
     assert frozen.fingerprint == checksum and frozen.qualification_seed_count == 4
 

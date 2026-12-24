@@ -25,16 +25,49 @@ from beta_engine.experiment_gen2.ordinary_template_package import (
 )
 
 
+def _check_entry_slot(row, pilot, position, *, portfolio_fingerprint):
+    week, slot = position
+    command = row.request.get("command", {})
+    schema = portfolio.FORECAST_SCHEMA if pilot.forecast_policy else portfolio.SCHEMA
+    intent = portfolio.PortfolioCommand(schema_version=schema, stage="decide", ordinal=slot)
+    entry = portfolio._entry_from_receipt(row, pilot, portfolio_fingerprint=portfolio_fingerprint)
+    if (
+        row.request.get("explicit_confirmation") is not True
+        or command.get("command_id") != row.command_id
+        or command.get("action") != "resolve-live-entry" or command.get("edition_id") is not None
+        or command.get("data") != intent.model_dump(mode="json")
+        or entry.get("stage") != "decide" or entry.get("week") != week or entry.get("ordinal") != slot
+        or not isinstance(entry.get("rankings"), dict)
+    ):
+        raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
+    return entry["rankings"]
+
+
 def _require_entry_publication(runtime, pilot, spec, fingerprint):
     dates = spec.dates()
-    start, end = dates["main_close"].ordinal, dates["qualification_close"].ordinal
-    # All decisions from the Main cut through Q close must name the same publication.
-    for week in range(start, end + 1):
-        for slot in range(1, spec.decision_slots_per_week + 1):
-            command = portfolio.key(week, "decide", slot)
-            entry = portfolio._entry(runtime, pilot, command)
-            if entry["rankings"].get(spec.edition_id) != fingerprint:
-                raise ValueError("SAVED_TEMPLATE_ENTRY_PUBLICATION_MISMATCH")
+    start, end = dates["main_open"].ordinal, dates["qualification_close"].ordinal
+    cut = dates["main_close"].ordinal
+    pending = {
+        portfolio.key(week, "decide", slot): (week, slot)
+        for week in range(start, end + 1)
+        for slot in range(1, spec.decision_slots_per_week + 1)
+    }
+    # One sealed receipt traversal, including Main decisions before the cut.
+    # A prior publication override changes the chosen snapshot, not the
+    # decision at which the Portfolio first binds that snapshot to the field.
+    owner = pilot.fingerprint
+    for row in runtime.iter_history_receipts(tuple(pending)):
+        position = pending.pop(row.command_id, None)
+        if position is None:
+            raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
+        rankings = _check_entry_slot(row, pilot, position, portfolio_fingerprint=owner)
+        if position[0] < cut:
+            if spec.edition_id in rankings:
+                raise ValueError("SAVED_TEMPLATE_ENTRY_PREMATURE_REFERENCE")
+        elif rankings.get(spec.edition_id) != fingerprint:
+            raise ValueError("SAVED_TEMPLATE_ENTRY_PUBLICATION_MISMATCH")
+    if pending:
+        raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISSING")
 
 
 @dataclass(frozen=True, slots=True)

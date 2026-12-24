@@ -81,30 +81,41 @@ def _mentioning(texts, ids):
             yield without_other_matches(text, fields)
 
 
-def _sealed_texts(sink, digests, ids):
-    """Like ``_mentioning``, without reading again a slot known to belong to other Editions."""
+def _sealed_texts(sink, digests, ids, missing):
+    """Like ``_mentioning``, up to the last match in ``missing``.
+
+    A slot known to belong to other Editions is not read again. ``missing``
+    are the matches that the segment keys promise. They only end the reading:
+    the confirmed fingerprint is that of all matches, or strict decoding decides.
+    """
     wanted = [digest for digest in digests if sealed_matches.may_concern(digest, ids)]
     with closing(read_all(sink, wanted)) as texts:
         for digest, text in zip(wanted, texts):
             owners = sealed_matches.remember(digest, text) if text.startswith('{"accepted":') else None
             if owners is None or not owners.isdisjoint(ids):
                 yield text
+                if not missing:
+                    return
 
 
-def _sealed_rows(runtime, ids, parts):
+def _sealed_rows(runtime, ids, parts, promised):
     """The rows of confirmed canonical Editions by their fingerprint, or None where only strict decoding decides."""
     if any(json.loads(_read(runtime, digest))["edition"]["schema_version"] != "calendar_tournament_edition.v4"
            for digest in ids.values()):
         return None
     fields = tuple(f'"match_id":{u_text(eid)[:-1]}:' for eid in ids)
 
+    missing = set(promised)
+
     def load(_, text, roster):
-        return sealed_matches.load_slot(text, fields, roster, _decode_event)
+        event = sealed_matches.load_slot(text, fields, roster, _decode_event)
+        missing.difference_update(match.match_id for match in getattr(event, "accepted", ()))
+        return event
 
     projection = _Projection(runtime, ids)
     digests = [digest for _, values in parts for digest in values]
     try:
-        with paused_cyclic_gc(), closing(_sealed_texts(runtime.sink, digests, ids)) as texts:
+        with paused_cyclic_gc(), closing(_sealed_texts(runtime.sink, digests, ids, missing)) as texts:
             _scan(projection, texts, load=load)
     except (ValueError, AttributeError):
         return None
@@ -113,7 +124,7 @@ def _sealed_rows(runtime, ids, parts):
 
 def _selected_rows(runtime, ids, events):
     """Rows found through segment keys. A key is a hint: a missing row proves nothing."""
-    parts, whole = [], True
+    parts, whole, promised = [], True, []
     for start, values, keys in workers._keyed_segments(runtime, events):
         owners = _owners(keys, ids)
         if not owners:
@@ -122,13 +133,14 @@ def _selected_rows(runtime, ids, events):
             return {}  # Not a week boundary, so the segment cannot be read alone.
         parts.append((start, values))
         whole = whole and len(_editions(keys)) == len(owners)
+        promised += [key[len(_MATCH):] for key in keys if _owners((key,), ids)]
     if not parts:
         return {}
-    sealed = _sealed_rows(runtime, ids, parts) if len(ids) == 1 and sealed_matches.mode() else None
-    if sealed is not None and sealed_matches.mode() == "1":
+    sealed = _sealed_rows(runtime, ids, parts, promised) if len(ids) == 1 and sealed_matches.mode() else None
+    if sealed and sealed_matches.mode() == "1":
         return sealed
     rows = _strict_rows(runtime, ids, parts, whole)
-    if sealed is not None and sealed != rows:
+    if sealed and sealed != rows:
         raise G2IntegrityError("Sealed matches differ from their strict decoding")
     return rows
 

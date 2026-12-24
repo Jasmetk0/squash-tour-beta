@@ -87,6 +87,8 @@ def _actual_slots(probe, edition_id, expected):
                     if sealed:
                         add(sealed_matches.load_slot(
                             text, fields, None, lambda part, _: history_lookup.decode_event(part, _event_model)))
+                        if len(accepted) == len(expected):
+                            break
                         continue
                     text = history_lookup.without_other_matches(text, fields)
                 add(history_lookup.decode_event(text, _event_model))

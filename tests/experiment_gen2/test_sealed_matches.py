@@ -62,6 +62,26 @@ def test_a_confirmed_edition_is_shown_by_its_fingerprint_or_decoded_strictly(tmp
             monkeypatch.setenv(sealed_matches.FLAG, mode)
             for eid in ids:
                 assert rows(eid) == complete[eid] and bool(strict) is decoded
+        # The matches named by the segment keys end the reading. Without them it reads everything.
+        monkeypatch.setenv(sealed_matches.FLAG, "1")
+        last, reads, original = next(iter(ids)), [], closed_seasons.read_all
+
+        def counted(sink, digests):
+            for text in original(sink, digests):
+                reads.append(1)
+                yield text
+
+        monkeypatch.setattr(closed_seasons, "read_all", counted)
+        promised = [row["match_id"] for row in json.loads(complete[last][0])["matches"]]
+        counts = []
+        for names in (promised, [*promised, "elsewhere"]):
+            reads.clear()
+            assert closed_seasons._sealed_rows(runtime, {last: ids[last]}, [(0, events)], names) == {last: complete[last]}
+            counts.append(len(reads))
+        assert 0 < counts[0] < counts[1]
+        # A promise that ends the reading too early shows nothing.
+        assert not closed_seasons._sealed_rows(runtime, {last: ids[last]}, [(0, events)], promised[:1])
+        monkeypatch.setattr(closed_seasons, "read_all", original)
         # Slots of other Editions are known by their digest and not read again.
         assert sealed_matches._known and set().union(*sealed_matches._known.values()) == set(ids)
 
@@ -96,8 +116,7 @@ def test_a_confirmed_edition_is_shown_by_its_fingerprint_or_decoded_strictly(tmp
                     yield text
 
             monkeypatch.setattr(closed_seasons, "read_all", read_all)
-            sealed = closed_seasons._sealed_rows(
-                runtime, {eid: ids[eid]}, [(0, events)])
+            sealed = closed_seasons._sealed_rows(runtime, {eid: ids[eid]}, [(0, events)], ["never found"])
             assert changed and not sealed
         monkeypatch.setattr(closed_seasons, "read_all", original)
 

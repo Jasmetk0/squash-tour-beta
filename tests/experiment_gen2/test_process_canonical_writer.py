@@ -59,12 +59,12 @@ def test_a_missing_build_falls_back_but_cannot_verify(configured, monkeypatch):
 def test_every_thread_gets_the_same_bytes(configured, built, mode):
     configured(None)
     state = RunPackageState(run_id="běh", branch_id="b")
-    expected = canonical_sha256(VALUE), state.fingerprint
+    expected = canonical_sha256(VALUE), canonical_records.dumped_bytes(state)
     writer = configured(mode)
     found = []
 
     def work():
-        found.append((canonical_records.canonical_bytes(VALUE), canonical_sha256(VALUE), state.fingerprint))
+        found.append((canonical_records.canonical_bytes(VALUE), canonical_sha256(VALUE), canonical_records.dumped_bytes(state)))
 
     work()
     thread = threading.Thread(target=work)

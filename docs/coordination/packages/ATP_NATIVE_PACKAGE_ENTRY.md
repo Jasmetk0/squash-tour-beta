@@ -371,3 +371,144 @@ initial-world simulation with a history branch is limited to the FAX
 test copy in calendar_initial_world. No bypass was added. A W52 version
 needs coordinated support for that evidence, exact publication dates,
 and a refusal when a required past ranking did not exist.
+
+## Cross-season notices and prior-year Entry
+
+Master §13.9 makes the transition opening a week the source of the
+public announcement. The initial publication suggested above is a
+coordination proposal only. Saving a plan during W1 does not meet that
+requirement. Keep the existing first-Run blocker. Do not shift the
+edition, silently start a year earlier, insert a synthetic transition,
+or change the clock of a Saved career.
+
+`saved_template_announcements` is a read-only audit for an independently
+selected ordinary template package. Run it on a clean, authenticated
+L5 Saved head. It returns only public IDs at the requested Run position.
+It verifies package ownership and version, reads retained and archived
+World Events, and delegates to CalendarAnnouncementBatch with the
+corresponding Official publications. A duplicate, partial, missing or
+misdated batch fails. A future query fails. A later notice cannot leak
+into the earlier list after reopening. This is separate from the live
+Entry authority and does not create announcements or alter the Viewer.
+
+The synthetic W52 exercise uses two M28/Q16 editions, four Main BYEs,
+eight Q seeds and direct admission. Each has two Main weeks, a Q week
+and two decision slots per week. Both ranking evidence intervals cover
+exactly one publication. The Run itself starts at S1W1.
+
+| Edition | Public notice | Main | Official cut | Q Entry | Draw | Q play | Main play | Points published |
+|---|---|---|---|---|---|---|---|---|
+| Early | S1W46 | S1W48–49 | S1W49 | S1W50 | S1W52 | S2W1 | S2W2 | S2W3 |
+| Later | S2W1 | S2W3–4 | S2W4 | S2W5 | S2W7 | S2W8 | S2W9 | S2W10 |
+
+The S1W52 Draw is saved before the live season transition. The second
+notice must stay private in Working. Save makes the S2W1 event public.
+The fork returns to the Draw and then restores the final publication.
+The two completed lineages are inspected from fresh processes.
+
+[The first career and six rejection cases](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51581841669/job/159425554506)
+passed at `847d4e10c30066ae20b577d32c610d3b8b627b30` in 188.35 s on
+Python 3.12.16. The career played 78 matches with 4,381 rallies, reached
+the S2W10 Official publication and verified two root Replays, two Restores,
+one Fork and three cold visibility reads. Both completed lineages had all
+78 match logs inspected. These are the same played matches on two pointers.
+
+### Evidence for each Entry decision
+
+The original cold proof began at Main close and checked the selected
+ranking digest through Q close. It could not detect a missing earlier
+slot or an edition-bound ranking in a pre-cut decision. The new
+`_require_entry_publication` spans Main open to Q close. It consumes one
+authenticated native receipt iterator per selected edition, checks the
+confirmed command, stage, week, slot and portfolio fingerprint, rejects
+a premature edition reference and requires the exact published digest
+after the cut. Unrelated editions may use their own earlier cut. An
+explicit earlier publication changes the selected snapshot, while
+the configured Portfolio still binds it at Main close. This checks the
+recorded reference, not the private reasoning of player AI.
+
+The [attempt on ubuntu-latest](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51582462168/job/159427646013)
+at `ada3cf4d` failed in setup. No tests ran. Ubuntu 26.04 did not offer
+the exact 3.12.10 interpreter used for integration comparisons. Keep the
+Python version alongside results. The [updated #2412 note](https://github.com/Jasmetk0/squash-tour-beta/pull/2412#issuecomment-8031461280)
+restricts the previously observed Python divergence to checkpoint.v1.
+Its logical-week.v2 comparison was 3.12.3 versus 3.12.10. The ATP checks
+here are not a paired portability study. Equal aggregate counts could
+not establish full identity of the sporting history.
+
+[The final focused run](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51583123472/job/159429838101)
+at `56f38f4d98a97a0360d697002888fc9c91aa7678` used Ubuntu 24.04 and
+Python 3.12.10. All 19 roster checks passed in 0.07 s and 40 selected
+package and career tests passed in 306.49 s. Twelve older qualification
+career variants were deliberately deselected. The seven first-run tests
+overlap this selection. The two-season example again reached S2W10
+with 78 matches, 4,381 rallies and both authenticated lineages. The
+separate W5 publication control played 11 matches with 583 rallies.
+Each scenario passed two anchor-free Replays, two Restores and a Fork.
+
+### Safeguards for the seven draft components
+
+The scope CLI now checks the two recorded Git blobs before resolving
+either input. A same-year swap between two groups can preserve every
+annual count and every component count. The regression changes exactly
+two group fingerprints while keeping all counts identical. Only a
+deliberate new review pin should replace either draft.
+
+Run `python scripts/atp_q16_review_scope.py --all-seed-scopes --summary`
+with the pinned profile trees available. The aggregate output includes
+a SHA-256 per component over its definition and sorted pairs of exact
+candidate key and source commit. The tree reader uses filenames only.
+Omit the summary flag for the private expanded assignment list. These
+are draft membership checks. Never use these digests as full #2397
+template approvals or distribution permissions.
+
+To reproduce the separate planner check, make the Git object for
+[#2397 at be2fce5a](https://github.com/Jasmetk0/squash-tour-beta/commit/be2fce5afc7d140a05b4e40b8ffb30d1e2f8c2a9)
+available in the checkout. Run `python -m tests.support.ordinary_template_review_cli`
+with Node, the test dependencies and `PYTHONPATH=src:.`. It verifies
+the exact planner blob before invoking Node. It uses synthetic Python
+compiler metadata only. The private expanded historical roster does
+not enter this test. No automated approval is created.
+
+On that same job the planner passed its 68 self-checks, then accepted
+54 synthetic bindings across 27 years in one template packet, with one
+standalone exception. Reordering the inputs kept both references valid.
+A schedule edit invalidated both references and an incomplete list was
+rejected. This exercise used no historical assignment. The real tree
+read below is a separate, component-only inventory of 202 distinct keys.
+
+| Candidate component | Revision | Keys | SHA-256 of definition and membership |
+|---|---:|---:|---|
+| q16-main28-seed-layers | 1 | 103 | `ae47fcf9e8116b288417b26e60691a3bef79945669265fe650be0782c60c4c81` |
+| q16-main32-seed-layers | 1 | 67 | `98ace3b7d186eff1477d01d09ccf7a365cfbb9a7e93b530672ac7130ecbd5ea5` |
+| q16-main48-seed-layers | 1 | 1 | `9e372a34b35297761d7883c7f6e07b20d47cf14980242dbda49c5d54b4801018` |
+| q24-main32-seed-layers | 1 | 3 | `0922aa7d9bdb7c384a3d203a831a9444b73d70db4845ccf2ec5fab450678ae0d` |
+| q24-main48-seed-layers | 1 | 2 | `ec45884e5e81b0ac75cd8969b326d906f66c7b653441d2d4d7857cd21456b057` |
+| q28-main56-seed-layers | 1 | 8 | `327990e1e952748fce0f822d523cda21094fdfb010171c20f79bd099e2f43556` |
+| q48-main96-seed-layers | 1 | 18 | `34829193e2eabd6c960c680fd105fbac9870ac702c966479d7c5a1b738186976` |
+
+### Coordinator handoff
+
+The last tested scope compares against the draft integration at
+`60202385624730d7abe2b69f81850bb1ab13e167`. Relative to #2399
+`9abf0938d191407b29f6f61490daf74b55157316` the ATP changes cover
+72 paths and share the same five paths with that 204-path candidate.
+The 11 files in this increment since `6e4a00fb` have no path overlap.
+The comparison is structural only. Transfer missing content on the
+accepted base, preserve the integration optimizations and exclude the
+diagnostic workflow. Repeat the boundary proof and unchanged reference
+Draw on the pinned interpreter. Full combined CI and CodeScene remain open.
+
+The next opening case that does not require inventing a W1 transition is
+a real historical announcement with Main opening after the Run begins,
+for example first play W7 and notice at ordinal −1. Calendar already
+owns PublicAnnouncement and AnnouncedOpeningMain. At creation, bind the
+reviewed input to the generated Run and sporting Branch without a
+circular dependency on their IDs. Native scheduled shells currently
+require an in-Run week. CalendarTourEdition permits an earlier notice
+only for the authenticated canonical Draw. A coordinated change must
+carry that notice through the planned shell, public list, Entry and
+canonical Draw, including the closed archive. Reuse the existing
+announcement verification and reject a missing or foreign notice at
+each consumer. Do not equate this with the separately blocked W5 case
+or with a W1 publication at the very first instant of the Run.

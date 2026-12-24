@@ -34,7 +34,6 @@ from pydantic import BaseModel
 
 from beta_engine.experiment_gen2 import shared_field_sets
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
-from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
 FLAG = "SQUASH_GEN2_COMPACT_HISTORY"
 _SLOTS = tuple(BaseModel.__dict__[name] for name in (
@@ -109,16 +108,33 @@ class CompactHistory:
         self.merged = self.compacted = 0
         self._compact = compact
         self._field_sets = field_sets
+        self._finished = ()
 
     def require_unchanged(self):
         self._field_sets.require_unchanged()
 
+    def finished(self, models):
+        """``graph_codec`` built these models of the next event in this form already."""
+        self._finished = tuple(models)
+
+    def named(self, model, names):
+        return self._field_sets.named(model, names)
+
+    @staticmethod
+    def shape(model):
+        """The class whose instances give this model class its compact dictionaries."""
+        return _describe(model)[1]
+
     def share(self, root):
         """Compact the graph below ``root``, which keeps its identity; returns ``root``."""
+        # Not at the top: a match worker imports this module, but never the database.
+        from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
+
+        finished, self._finished = self._finished, ()
         before = _content(root) if self.verify else None
         self._field_sets.share(root)
         with paused_cyclic_gc():
-            merged, compacted = self._compact(root, _CLASSES, _describe, BaseModel, *_SLOTS)
+            merged, compacted = self._compact(root, _CLASSES, _describe, BaseModel, *_SLOTS, finished)
         self.merged += merged
         self.compacted += compacted
         if before is not None and _content(root) != before:

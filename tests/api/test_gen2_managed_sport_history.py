@@ -4,6 +4,9 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlencode
 
+import pytest
+
+from beta_engine.experiment_gen2 import saved_reader
 from tests.support.gen2_http import run_cli, save_request
 from tests.support.gen2_managed import call, create, route, serve_managed
 
@@ -32,7 +35,9 @@ def _change(client, url, key, action, *, data=None, edition_id=None, save=True):
     return current.json()
 
 
-def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_path):
+@pytest.mark.parametrize("kept_reader", [False, True], ids=["reopened", "kept-reader"])
+def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_path, monkeypatch, kept_reader):
+    monkeypatch.setenv(saved_reader.FLAG, str(int(kept_reader)))
     root = tmp_path / "owned"
     with serve_managed(root) as (client, _, __):
         run = create(client, "Historie kariéry", "synthetic-w52-w4-v1", "create-tour-history")

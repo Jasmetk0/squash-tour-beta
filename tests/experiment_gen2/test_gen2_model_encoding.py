@@ -9,6 +9,7 @@ import pytest
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, RootModel, computed_field, model_serializer
 from typing_extensions import TypeAliasType, TypedDict
 
+from beta_engine.domain import canonical_records
 from beta_engine.domain.canonical_records import scoped_writer
 from beta_engine.domain.matches.content_hash import canonical_sha256, model_sha256
 from beta_engine.experiment_gen2.model_encoding import ModelEncoder, specification
@@ -257,7 +258,9 @@ def test_invalid_specifications_are_refused(native):
         native.encode_model(object(), Leaf(z=1))
 
 
-def test_scope_verification_and_statistics(encode):
+def test_scope_verification_and_statistics(encode, monkeypatch):
+    # The subject is the step's own scope, also when the whole suite compares every encoding.
+    monkeypatch.setattr(canonical_records, "_process_writer", None)
     value = sample()
     assert model_sha256(value, ("hash",)) is None  # no scope
     stats = {}

@@ -4645,7 +4645,8 @@ class SimulationPersistenceRepository:
                     payload, run_id=model.run_id, branch_id=model.branch_id
                 )
                 load_saved_run_package_state(
-                    payload, run_id=model.run_id, branch_id=model.branch_id
+                    payload, run_id=model.run_id, branch_id=model.branch_id,
+                    reuse_fingerprint=True,
                 )
                 from beta_engine.infrastructure.db.calendar_native_competition import has_replayed_global_components
                 from beta_engine.infrastructure.db.canonical_text import PROOFS as _canonical_text_proofs

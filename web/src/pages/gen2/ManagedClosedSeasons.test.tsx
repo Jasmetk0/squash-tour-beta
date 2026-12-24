@@ -16,8 +16,9 @@ const profile: TourProfile = {id:'synthetic', kind:'tour', label:'Synthetic', ed
 const owner = {run_id:run, branch_id:branch, saved_head_revision_id:'head', draft_version:0,
   checkpoint_fingerprint:'1'.repeat(64), tour_fingerprint:'2'.repeat(64)}
 const calendar = {schema_version:'run_calendar.v1', weeks_per_year:52, season_start_year_week:1, start_year:2030, season_count:3}
-const deferred = {schema_version:'gen2_deferred_history.v1', complete:false, seasons:[
-  {season_index:0, editions:[{edition_id:'old-cup', name:'Old Cup', week:{season_index:0, week:4}}]}]}
+const deferred = {schema_version:'gen2_deferred_history.v2', complete:false, seasons:[
+  {season_index:0, editions:[{edition_id:'old-cup', name:'Old Cup', week:{season_index:0, week:4}}]},
+  {season_index:1, editions:[{edition_id:'this-cup', name:'This Cup', week:{season_index:1, week:2}}]}]}
 const view = {...owner, schema_version:'calendar_tour_inspection.v1', saved:true, can_initialize:false,
   players:[{player_id:'alex',name:'Alex',status:'active'},{player_id:'bo',name:'Bo',status:'active'}],
   transition_blockers:[], season_transition_blockers:[], saved_completed_seasons:[0], edition_evidence:{}, next_slot:null,
@@ -34,13 +35,15 @@ async function openSeason(answer:() => Response) {
   const network = vi.fn((route:string) => Promise.resolve(route === root ? json(view) : answer()))
   vi.stubGlobal('fetch', network)
   render(<MemoryRouter><LanguageProvider><ManagedTourCareer run={run} branch={branch} profile={profile}/></LanguageProvider></MemoryRouter>)
-  await userEvent.selectOptions(await screen.findByLabelText('Season'), '0')
+  // The current season is listed first; none of its matches is read without a click.
+  expect(await screen.findByRole('button', {name:'W2 · This Cup'})).toBeInTheDocument()
+  await userEvent.selectOptions(screen.getByLabelText('Season'), '0')
   expect(network).toHaveBeenCalledTimes(1)
   await userEvent.click(screen.getByRole('button', {name:'W4 · Old Cup'}))
   return network
 }
 
-describe('older seasons on demand', () => {
+describe('finished tournaments on demand', () => {
   beforeEach(() => {localStorage.clear(); localStorage.setItem('squash-engine-language-v1','en')})
   afterEach(() => {cleanup(); vi.unstubAllGlobals()})
 
@@ -48,7 +51,7 @@ describe('older seasons on demand', () => {
     const network = await openSeason(() => json(detail))
     expect(await screen.findByText('Alex : gone')).toBeInTheDocument()
     expect(screen.getByText('gone: 12')).toBeInTheDocument()
-    expect(screen.getByText(/selected tournament belongs to an older season/)).toBeInTheDocument()
+    expect(screen.getByText(/selected tournament is finished/)).toBeInTheDocument()
     expect(network.mock.calls.map(call => call[0])).toEqual([root, root + '/closed-history?edition_id=old-cup'])
     expect(screen.getByRole('button', {name:/Adopt ranked field/})).toBeDisabled()
   })
@@ -64,13 +67,38 @@ describe('older seasons on demand', () => {
     expect(screen.queryByText('Alex : gone')).not.toBeInTheDocument()
   })
 
+  it('keeps the selected tournament on the page after it finishes in the current season', async () => {
+    const evidence = {'this-cup':detail.edition_evidence['old-cup']}
+    const network = vi.fn((route:string) => Promise.resolve(
+      route === root ? json(view) : json({...detail, editions:deferred.seasons[1].editions, edition_evidence:evidence})))
+    vi.stubGlobal('fetch', network)
+    render(<MemoryRouter><LanguageProvider><ManagedTourCareer run={run} branch={branch}
+      profile={{...profile, edition_id:'this-cup'}}/></LanguageProvider></MemoryRouter>)
+    expect(await screen.findByText('Played matches: 1')).toBeInTheDocument()
+    expect(screen.getByRole('heading', {name:'Tournament points'})).toBeInTheDocument()
+    expect(screen.queryByText(/selected tournament is finished/)).not.toBeInTheDocument()
+    expect(network.mock.calls.map(call => call[0])).toEqual([root, root + '/closed-history?edition_id=this-cup'])
+  })
+
+  it('points to the list when the selected finished tournament cannot be read', async () => {
+    const network = vi.fn((route:string) => Promise.resolve(
+      route === root ? json(view) : json({detail:{message:'Blob does not inflate'}}, position, 409)))
+    vi.stubGlobal('fetch', network)
+    render(<MemoryRouter><LanguageProvider><ManagedTourCareer run={run} branch={branch}
+      profile={{...profile, edition_id:'this-cup'}}/></LanguageProvider></MemoryRouter>)
+    expect(await screen.findByText(/selected tournament is finished/)).toBeInTheDocument()
+    expect(screen.queryByText(/Played matches/)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', {name:'W2 · This Cup'}))
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+
   it('accepts a server without the option and refuses an inconsistent list', () => {
     const tour = (value:unknown) => ({...view, deferred_history:value}) as unknown as TourView
     expect(readDeferredSeasons(tour(undefined))).toEqual([])
     expect(readDeferredSeasons(tour({...deferred, complete:true, seasons:[]}))).toEqual([])
     const [season] = deferred.seasons
     for (const wrong of [{...deferred, complete:true}, {...deferred, seasons:[]}, {...deferred, seasons:[season, season]},
-      {...deferred, seasons:[{...season, season_index:1}]}, null])
+      {...deferred, seasons:[{...season, season_index:1}]}, {...deferred, schema_version:'gen2_deferred_history.v1'}, null])
       expect(() => readDeferredSeasons(tour(wrong))).toThrow()
   })
 })

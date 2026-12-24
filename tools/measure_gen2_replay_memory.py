@@ -52,7 +52,7 @@ def tree_rss_kib(root):
     return total
 
 
-def replay(career):
+def replay(career, workers=1):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
@@ -75,7 +75,7 @@ def replay(career):
 
     store = L5Store(career, run_id=run_id)
     try:
-        result = l5audit.replay_audit(store, run_id, branches[0], progress=progress)
+        result = l5audit.replay_audit(store, run_id, branches[0], progress=progress, workers=workers)
     finally:
         store.close()
     result.update(
@@ -90,9 +90,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("career", type=Path)
     parser.add_argument("--limit-mib", type=int, default=8192)
+    parser.add_argument("--workers", type=int, default=1, help="replay segments in this many processes")
     args = parser.parse_args()
     # A spawned process starts empty, so nothing of this one counts as Replay memory.
-    child = multiprocessing.get_context("spawn").Process(target=replay, args=(args.career,))
+    child = multiprocessing.get_context("spawn").Process(target=replay, args=(args.career, args.workers))
     child.start()
     # Without this, ending only the parent leaves a Replay without a limit.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit("Terminated"))

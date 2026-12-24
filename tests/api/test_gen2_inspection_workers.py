@@ -155,8 +155,7 @@ def test_fast_slot_hint_never_proves_schema_or_owner(owner, monkeypatch):
 
     monkeypatch.setattr(history, "GlobalSlot", Slot)
     valid = '{"accepted":[1],"branch_id":"b","run_id":"r","schema_version":"calendar_global_slot.v1"}'
-    monkeypatch.setattr(history, "_read", lambda runtime, digest: valid)
-    runtime = SimpleNamespace(run_id="r", branch_id="b")
+    runtime = SimpleNamespace(run_id="r", branch_id="b", sink=SimpleNamespace(pending={}, get_blob=lambda digest: valid))
     assert history._event(runtime, "key") == Slot.model_validate_json(valid)
     setattr(runtime, owner, "foreign")
     with pytest.raises(G2IntegrityError, match="different Run or Branch"):
@@ -195,7 +194,7 @@ def test_incomplete_worker_chain_forces_full_recheck_and_serial_rejection(monkey
     monkeypatch.setattr(history, "completed_tournaments", lambda *args, **kwargs: ())
     for private in (True, False):
         weeks = iter(([slot], []))
-        monkeypatch.setattr(history, "_week", lambda *args, weeks=weeks: next(weeks))
+        monkeypatch.setattr(history, "_week", lambda *args, weeks=weeks, **_: next(weeks))
         if private:
             assert history._scan_cross_week(projection, (), None, private_process=True) is False
         else:
@@ -296,7 +295,7 @@ def test_fine_readers_are_opt_in_and_keep_the_tree_below_its_limit(monkeypatch, 
 
     monkeypatch.setattr(budget, "_available", lambda: free * 2**20)
     monkeypatch.setattr(budget, "_cpu_budget", lambda: 4)
-    monkeypatch.setattr(workers, "resident_mib", lambda: parent)
+    monkeypatch.setattr(budget, "resident_mib", lambda: parent)
     monkeypatch.delenv("SQUASH_GEN2_MAX_READERS", raising=False)
     monkeypatch.delenv(workers.FINE_FLAG, raising=False)
     if enabled is not None:
@@ -304,7 +303,7 @@ def test_fine_readers_are_opt_in_and_keep_the_tree_below_its_limit(monkeypatch, 
     assert workers._fine_readers() == expected
     if expected > 2:
         assert parent + expected * workers.CHAIN_MIB < workers.TREE_MIB
-        monkeypatch.setattr(workers.multiprocessing, "active_children", lambda: ["slot worker"])
+        monkeypatch.setattr(budget.multiprocessing, "active_children", lambda: ["slot worker"])
         assert workers._fine_readers() == 2
 
 

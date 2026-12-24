@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import pytest
 from pydantic import BaseModel
 
+from beta_engine.domain import canonical_records
 from beta_engine.domain.canonical_records import (
     canonical_bytes,
     dumped_bytes,
@@ -13,9 +14,12 @@ from beta_engine.domain.players import calendar_continuation_match
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments import inspection_inputs as inputs
 from beta_engine.domain.tournaments import native_canonical_knockout
+from beta_engine.experiment_gen2 import content_guard
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
-pytestmark = pytest.mark.pr_critical
+# Only the forms that need no compiled extension may be critical: critical tests never skip.
+FORMS = [pytest.param("text", marks=pytest.mark.pr_critical), "binary"]
+pytestmark = pytest.mark.usefixtures("guard")
 
 
 class Row(BaseModel, frozen=True):
@@ -62,8 +66,28 @@ def encoder():
     scoped_writer.reset(token)
 
 
+@pytest.fixture(params=FORMS)
+def guard(request, monkeypatch, schema):
+    """Every contract below holds for both forms of the complete current content."""
+    if request.param == "text":
+        GUARD["match_guard"] = None
+    else:
+        monkeypatch.setenv(content_guard.FLAG, "verify")
+        monkeypatch.setattr(content_guard, "CalendarContinuationMatch",
+                            calendar_continuation_match.CalendarContinuationMatch)
+        try:
+            GUARD["match_guard"] = content_guard.configured_guard()
+        except RuntimeError:
+            pytest.skip("needs the compiled extension")
+    yield GUARD["match_guard"]
+    GUARD["match_guard"] = None
+
+
+GUARD = {"match_guard": None}
+
+
 def digest(memo, model, *, budget=None):
-    with inputs.inspection_inputs(match_guard_budget=budget, terminal_digests=memo):
+    with inputs.inspection_inputs(match_guard_budget=budget, terminal_digests=memo, **GUARD):
         value = inputs.tournament_digest(model)
         return value, [inputs.match_digest(r) for r in model.matches]
 
@@ -81,9 +105,9 @@ def test_equal_content_is_reused_across_scopes_without_retaining_models(verify, 
     # A separately decoded but equal value is the same content.
     assert digest(memo, first.model_copy(deep=True)) == expected
     assert (memo.hits, memo.misses, len(encodings)) == (1, 1, int(verify))
-    for key, (value, rows) in memo._entries.items():
+    for key, (value, rows, guards) in memo._entries.items():
         assert type(key) is bytes and type(value) is str
-        assert all(type(guard) is bytes and len(guard) == 32 for guard in rows)
+        assert all(type(guard) is bytes and len(guard) == 32 for guard in (*rows, *guards))
 
 
 @pytest.mark.parametrize("change", [
@@ -115,7 +139,7 @@ def test_mutation_inside_a_reusing_scope_is_rejected():
     memo = inputs.TerminalDigests()
     value = event(row(11), row(9))
     digest(memo, value)
-    with inputs.inspection_inputs(terminal_digests=memo):
+    with inputs.inspection_inputs(terminal_digests=memo, **GUARD):
         inputs.tournament_digest(value)
         value.matches[0].points["Hráč"].append(1.0)
         with pytest.raises(ValueError, match="Match changed"):
@@ -139,8 +163,8 @@ def test_verification_detects_a_wrong_remembered_digest():
     memo = inputs.TerminalDigests(verify=True)
     value = event(row(11))
     digest(memo, value)
-    (key, (_, rows)), = memo._entries.items()
-    memo._entries[key] = ("0" * 64, rows)
+    (key, (_, *rest)), = memo._entries.items()
+    memo._entries[key] = ("0" * 64, *rest)
     with pytest.raises(ValueError, match="Remembered terminal digest"):
         digest(memo, value)
 
@@ -156,7 +180,7 @@ def test_retention_is_bounded_and_failed_encoding_is_not_remembered():
     assert (memo.hits, len(memo)) == (1, 2)
     memo.clear()
     invalid = event(row(1)).model_copy(update={"matches": (row(1), object())})
-    with inputs.inspection_inputs(terminal_digests=memo), pytest.raises(AttributeError):
+    with inputs.inspection_inputs(terminal_digests=memo, **GUARD), pytest.raises(AttributeError):
         inputs.tournament_digest(invalid)
     assert not len(memo)
 
@@ -165,9 +189,12 @@ class Score(BaseModel, frozen=True):
     points: list[float | None]
 
 
-def test_values_that_json_text_merges_still_miss(monkeypatch):
+def test_values_that_json_text_merges_still_miss(monkeypatch, guard):
     # to_json writes None, NaN and infinities inside a model as the same null.
     monkeypatch.setattr(calendar_continuation_match, "CalendarContinuationMatch", Score)
+    if guard is not None:
+        monkeypatch.setattr(content_guard, "CalendarContinuationMatch", Score)
+        GUARD["match_guard"] = content_guard.configured_guard()
     memo = inputs.TerminalDigests()
     values = [None, float("nan"), float("inf"), float("-inf")]
     seen = {digest(memo, Event.model_construct(owner="x", seeds=[], matches=(Score.model_construct(points=[v]),)))[0]
@@ -176,7 +203,8 @@ def test_values_that_json_text_merges_still_miss(monkeypatch):
 
 
 @pytest.mark.parametrize("missing", ["writer", "model", "declined"])
-def test_without_the_direct_encoder_digests_are_the_same(missing, encoder):
+def test_without_the_direct_encoder_digests_are_the_same(missing, encoder, monkeypatch):
+    monkeypatch.setattr(canonical_records, "_process_writer", None)
     value = event(row(11), row(9))
     expected = (full(value), [full(r) for r in value.matches])
     if missing == "declined":
@@ -192,7 +220,7 @@ def test_without_the_direct_encoder_digests_are_the_same(missing, encoder):
 
 def test_guard_stays_comparable_when_the_encoder_leaves_the_scope():
     value = event(row(11))
-    with inputs.inspection_inputs():
+    with inputs.inspection_inputs(**GUARD):
         inputs.tournament_digest(value)
         scoped_writer.set(None)
         assert inputs.match_digest(value.matches[0]) == full(value.matches[0])

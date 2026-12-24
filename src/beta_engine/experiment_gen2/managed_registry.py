@@ -6,7 +6,7 @@ import sqlite3
 import stat
 from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -89,6 +89,8 @@ class ManagedOpen:
     run: ManagedRun
     path: Path
     file_identity: tuple[int, int]
+    # The open runtime of this very file, when it may answer Viewer pages (see saved_reader.vouch).
+    career: object = field(default=None, compare=False, repr=False)
 
 
 def _key(value: str) -> str:

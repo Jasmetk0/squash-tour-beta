@@ -15,6 +15,8 @@ on:
       - 'tests/api/test_gen2_closed_seasons.py'
       - 'tests/api/test_gen2_entry_lists.py'
       - 'tests/api/test_gen2_admin_reads_combined.py'
+      - 'tests/api/test_gen2_saved_reader.py'
+      - 'tests/api/test_gen2_managed_sport_history.py'
       - 'tests/api/test_gen2_inspection_workers.py'
       - 'tests/api/test_gen2_inspection_integrity.py'
       - 'src/beta_engine/domain/tournaments/inspection_inputs.py'
@@ -53,3 +55,5 @@ jobs:
         run: |
           python -m pytest -sv --maxfail=1 tests/api/test_gen2_entry_lists.py \
             tests/api/test_gen2_admin_reads_combined.py tests/experiment_gen2/test_gen2_finals_ahead.py
+      - name: Verify the kept reader of Saved history
+        run: python -m pytest -sv --maxfail=1 tests/api/test_gen2_saved_reader.py tests/api/test_gen2_managed_sport_history.py tests/api/test_gen2_managed_saved_entries.py tests/api/test_gen2_managed_viewer_entries.py

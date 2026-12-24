@@ -6,7 +6,7 @@ import pytest
 
 from tests.api.test_gen2_managed_campaign_browser import browser
 from tests.support.gen2_http import run_cli
-from tests.support.gen2_managed import call, route, serve_managed
+from tests.support.gen2_managed import call, played_evidence, route, serve_managed
 
 
 pytestmark = [pytest.mark.smoke,
@@ -26,7 +26,7 @@ def test_play_two_portfolio_editions_in_managed_admin(tmp_path):
         assert saved["saved_head_revision_id"] == played["saved"]
         totals = {}
         for edition_id, last_q_slot in (("synthetic-portfolio-a", 2), ("synthetic-portfolio-b", 6)):
-            evidence = saved["edition_evidence"][edition_id]
+            evidence = played_evidence(client, tour, saved, edition_id)
             assert len(evidence["matches"]) == 6 and all(row["rally_count"] for row in evidence["matches"])
             assert len(evidence["results"]) == 7
             qualified = next(row for row in evidence["matches"] if row["slot"] == last_q_slot)

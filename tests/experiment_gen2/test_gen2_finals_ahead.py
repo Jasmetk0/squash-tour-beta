@@ -13,6 +13,7 @@ from beta_engine.experiment_gen2 import (
     archive_facts,
     archive_workers,
     finals_ahead,
+    inspection_budget,
     history_lookup,
     runtime_l5,
 )
@@ -420,11 +421,19 @@ def test_every_reader_pool_asks_the_child_to_give_way_before_it_counts_memory(ca
 
 
 def test_room_is_counted_only_without_other_helpers(monkeypatch):
-    monkeypatch.setattr(finals_ahead, "resident_mib", lambda: 1000)
+    class Helper:
+        pass
+
+    children = []
+    monkeypatch.setattr(inspection_budget, "resident_mib", lambda: 5000)
     monkeypatch.setattr(finals_ahead, "reader_limit", lambda **_: 2)
-    monkeypatch.setattr(finals_ahead.multiprocessing, "active_children", lambda: [])
+    monkeypatch.setattr(inspection_budget.multiprocessing, "active_children", lambda: children)
     assert finals_ahead._room()
-    monkeypatch.setattr(finals_ahead.multiprocessing, "active_children", lambda: ["match worker"])
+    children.append(Helper())
+    assert not finals_ahead._room()
+    inspection_budget.register_helper(children[0], 100)  # a match worker counts with its size
+    assert inspection_budget.held_mib() == 5100 and finals_ahead._room()
+    inspection_budget.register_helper(children[0], 200)
     assert not finals_ahead._room()
 
 

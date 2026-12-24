@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.canonical_records import ascii_hash, ascii_model_hash
 from beta_engine.domain.matches import MatchInputSnapshot
 from beta_engine.domain.matches.models import MatchResult
 from beta_engine.domain.players.attribute_catalog import ATTRIBUTE_GROUPS
@@ -17,9 +16,7 @@ from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 
 
 def fingerprint(value: object) -> str:
-    return hashlib.sha256(
-        json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
+    return ascii_hash(value)
 
 
 class WeekSimulationScheduleSlot(FrozenInput):
@@ -148,7 +145,7 @@ class CanonicalMatchInputProjectionPolicy(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return fingerprint(self.model_dump(mode="json"))
+        return ascii_model_hash(self)
 
 
 class CanonicalPlayerMatchProjection(FrozenInput):
@@ -175,7 +172,7 @@ class CanonicalPlayerMatchProjection(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return fingerprint(self.model_dump(mode="json"))
+        return ascii_model_hash(self)
 
 
 def project_player(
@@ -317,7 +314,7 @@ class MatchSportingEffectsPolicy(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return fingerprint(self.model_dump(mode="json"))
+        return ascii_model_hash(self)
 
 
 class PlayerMatchSportingEffect(FrozenInput):
@@ -349,7 +346,7 @@ class PlayerMatchSportingEffect(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return fingerprint(self.model_dump(mode="json"))
+        return ascii_model_hash(self)
 
 
 def provisional_form_delta(
@@ -604,4 +601,4 @@ class PlayerSportingCheckpoint(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return fingerprint(self.model_dump(mode="json"))
+        return ascii_model_hash(self)

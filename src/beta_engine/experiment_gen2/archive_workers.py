@@ -61,12 +61,14 @@ def _match_ids(source, digest):
 def _readers(rt, count, select_model):
     from beta_engine.experiment_gen2.runtime_l5 import _event_model
 
-    if (rt._replay or os.environ.get("SQUASH_GEN2_ARCHIVE_READERS") != "1" or count < MIN_EVENTS
+    if (rt._replay or rt.store.read_trace is not None or os.environ.get("SQUASH_GEN2_ARCHIVE_READERS") != "1" or count < MIN_EVENTS
             or select_model is not _event_model or type(rt.store) is not L5Store):
         return 1
+    from beta_engine.experiment_gen2 import match_workers
     from beta_engine.experiment_gen2.finals_ahead import give_way
 
     give_way(rt.store)
+    match_workers.release(rt.store)  # they start again at a later slot
     return min(MAX_CHILDREN, reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB))
 
 

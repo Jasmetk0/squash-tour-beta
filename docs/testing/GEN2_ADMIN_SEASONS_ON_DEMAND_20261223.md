@@ -3,6 +3,9 @@
 **Draft / HOLD, 23. prosince 2026.** O sloučení rozhoduje Radim.
 Základ je společný kandidát #2399 (`45dfd409`). Bez databází, jmen hráčů a lokálních cest.
 
+> Pozdější stav: `GEN2_ADMIN_LONG_CAREERS_20261224.md` rozšiřuje stejný přepínač i na dokončené
+> turnaje aktuální sezony a mění tvar odpovědi. Text níže popisuje původní rozsah.
+
 Přepínač `SQUASH_GEN2_HISTORY_ON_DEMAND=1` je ve výchozím stavu vypnutý. Vypnutý nemění
 odpovědi ani cesty Adminu. Nejde kombinovat s `SQUASH_GEN2_READ_V2=1`.
 

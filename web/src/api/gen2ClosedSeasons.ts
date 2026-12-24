@@ -9,12 +9,12 @@ export type EditionEvidence = TourView['edition_evidence'][string]
 const whole = (value:unknown, min:number): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= min
 
-/** Seasons the server left out of the overview. Without the server option there are none. */
+/** Closed tournaments the server left out of the overview, by season. Without the server option there are none. */
 export function readDeferredSeasons(view:TourView): ClosedSeason[] {
   const value = (view as unknown as Record<string, unknown>).deferred_history
   if (value === undefined) return []
-  const invalid = () => Error('Invalid list of older seasons')
-  if (!record(value) || value.schema_version !== 'gen2_deferred_history.v1' || !Array.isArray(value.seasons)
+  const invalid = () => Error('Invalid list of finished tournaments')
+  if (!record(value) || value.schema_version !== 'gen2_deferred_history.v2' || !Array.isArray(value.seasons)
     || value.complete !== (value.seasons.length === 0)) throw invalid()
   const seen = new Set<string>(Object.keys(view.edition_evidence))
   return value.seasons.map(season => {

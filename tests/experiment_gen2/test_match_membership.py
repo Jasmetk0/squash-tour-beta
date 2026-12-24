@@ -1,5 +1,6 @@
 """Membership evidence is never a substitute for reading saved bytes."""
 
+import json
 from contextlib import closing
 from types import SimpleNamespace as Record
 
@@ -191,6 +192,38 @@ def test_batch_missing_match_and_foreign_event_are_not_ignored(saved):
     rt.branch_id = "other"
     with pytest.raises(G2IntegrityError, match="another Run or Branch"):
         rt.match_details(("a", "b"))
+
+
+def test_named_only_batch_decodes_the_named_event_and_authenticates_the_others(saved, monkeypatch):
+    rt, _, _ = saved
+    decoded = []
+
+    def decode(text, select):
+        decoded.append(text)
+        owner = {"run_id": "run", "branch_id": "branch"}
+        match = Record(**owner, match_id=json.loads(text)["match_id"], result={})
+        return Record(**owner, accepted=(match,))
+
+    monkeypatch.setattr(history_lookup, "decode_event", decode)
+    # The first event only mentions the other match: a bare ID is not a named match.
+    texts = ['{"match_id":"x","draw":["y"]}', '{"match_id":"y"}']
+    seq = rt.closed["cp.events"]
+    keys = [rt.store.put_blob(text) for text in texts]
+    seq.append(rt.store, keys, ["match:x", "match:y"], start=seq.base)
+    assert [row.match_id for row in rt.match_details(("y",), named_only=True)] == ["y"]
+    assert decoded == texts[1:]
+    rt.store.db.execute("DELETE FROM l5_blobs WHERE digest=?", (keys[0],))
+    with pytest.raises(G2IntegrityError):
+        rt.match_details(("y",), named_only=True)
+
+
+def test_named_only_batch_falls_back_to_the_complete_decoding(saved):
+    rt, calls, _ = saved
+    # No event text of this fixture has the canonical "match_id" field, the directory does list the matches.
+    assert [row.match_id for row in rt.match_details(("c", "a"), named_only=True)] == ["c", "a"]
+    assert sorted(set(calls)) == list("abc")
+    with pytest.raises(KeyError, match="missing"):
+        rt.match_details(("a", "missing"), named_only=True)
 
 
 def test_batch_proof_cannot_authorize_cached_event_after_external_change(saved, monkeypatch):

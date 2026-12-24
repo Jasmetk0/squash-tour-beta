@@ -53,6 +53,7 @@ class Server:
             calendar_templates_registry_path=str(self.template_path),
             planning_season_calendar_registry_path=str(self.planning_path),
             season_calendar_registry_path=str(self.season_calendar_path),
+            season_category_points_registry_path=str(tmp_path / "season_category_points.json"),
             planning_calendar_apply_audit_log_path=str(self.audit_path),
             planning_calendar_apply_backup_dir=str(self.backup_dir),
         )

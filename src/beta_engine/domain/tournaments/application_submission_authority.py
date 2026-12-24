@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.canonical_records import ascii_model_hash
 from beta_engine.domain.players.tour_entry import PlayerTourEntryTrigger
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
@@ -56,13 +55,7 @@ class TournamentApplicationSubmissionAuthority(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return hashlib.sha256(
-            json.dumps(
-                self.model_dump(mode="json"),
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode()
-        ).hexdigest()
+        return ascii_model_hash(self)
 
     def to_tour_entry_trigger(self) -> PlayerTourEntryTrigger:
         """Project this valid submission into the canonical first-entry contract."""
@@ -168,13 +161,7 @@ class TournamentApplicationSubmissionBatchAuthority(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return hashlib.sha256(
-            json.dumps(
-                self.model_dump(mode="json"),
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode()
-        ).hexdigest()
+        return ascii_model_hash(self)
 
     def representative_first_applications(
         self,

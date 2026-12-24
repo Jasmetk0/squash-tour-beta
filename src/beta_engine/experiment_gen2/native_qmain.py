@@ -11,6 +11,7 @@ from beta_engine.application.native_canonical_draw_adoption import edition_from_
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.players.turn_pro import require_professional_for_entry
 from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.canonical_records import dumped_hash
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.canonical_knockout_feeders import freeze_knockout_feeder_plan
 from beta_engine.domain.tournaments.configured_qmain import (
@@ -103,7 +104,7 @@ class NativeQMainSpec(FrozenInput):
 
     @property
     def fingerprint(self):
-        return canonical_hash(self.model_dump(mode="json"))
+        return dumped_hash(self)
 
     @property
     def shape(self):

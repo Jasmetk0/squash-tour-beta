@@ -6,6 +6,7 @@
 #include "canonical_fields.hpp"
 #include <memory>
 #include <unordered_map>
+#include <utility>
 
 namespace gen2_json {
 struct Release {
@@ -45,6 +46,94 @@ struct ModelPlan {
     bool attributes = false;           // a slotted dataclass, which has no instance state
     size_t members = 0;                // exact size of the instance state, excluded fields included
     std::vector<PlannedField> fields;  // in canonical key order
+    // The order in which the last looked up state held its members: the key,
+    // and its position in ``fields``, or -1 for an excluded field.
+    mutable std::vector<std::pair<Owned, Py_ssize_t>> layout;
+};
+
+// Strong references to the current value of every planned field, in their order.
+class Members {
+    static constexpr size_t kInline = 48;
+    PyObject* near_[kInline];
+    std::unique_ptr<PyObject*[]> far_;
+    PyObject** values_ = near_;
+    size_t count_;
+
+    void clear() {
+        for (size_t i = 0; i < count_; ++i) Py_CLEAR(values_[i]);
+    }
+
+    // Instances of one class nearly always hold their members in one order.
+    // Compare every key with that order instead of looking each of them up.
+    bool ordered(PyObject* state, const ModelPlan& plan) {
+        if (plan.layout.size() != plan.members) return false;
+        Py_ssize_t pos = 0;
+        PyObject *key, *value;
+        size_t i = 0, found = 0;
+        while (PyDict_Next(state, &pos, &key, &value)) {
+            if (i >= plan.layout.size()) return false;
+            const auto& [name, index] = plan.layout[i++];
+            if (key != name.get() && !(PyUnicode_CheckExact(key) && PyUnicode_Compare(key, name.get()) == 0))
+                return false;
+            if (index < 0) continue;
+            values_[index] = Py_NewRef(value);
+            ++found;
+        }
+        return found == count_;
+    }
+
+    void looked_up(PyObject* state, const ModelPlan& plan) {
+        for (size_t i = 0; i < count_; ++i) {
+            values_[i] = Py_XNewRef(PyDict_GetItemWithError(state, plan.fields[i].name.get()));
+            if (!values_[i]) throw Unsupported{};
+        }
+        std::vector<std::pair<Owned, Py_ssize_t>> layout;
+        Py_ssize_t pos = 0;
+        PyObject *key, *value;
+        while (PyDict_Next(state, &pos, &key, &value)) {
+            if (!PyUnicode_CheckExact(key)) return;
+            const auto name = utf8(key);
+            const auto field = std::lower_bound(plan.fields.begin(), plan.fields.end(), name,
+                [](const PlannedField& known, View wanted) { return utf8(known.name.get()) < wanted; });
+            const bool planned = field != plan.fields.end() && utf8(field->name.get()) == name;
+            layout.emplace_back(Py_NewRef(key), planned ? field - plan.fields.begin() : -1);
+        }
+        plan.layout.swap(layout);
+    }
+
+public:
+    Members(PyObject* object, const ModelPlan& plan) : count_(plan.fields.size()) {
+        if (count_ > kInline) {
+            far_.reset(new PyObject*[count_]);
+            values_ = far_.get();
+        }
+        std::fill_n(values_, count_, nullptr);
+        try {
+            if (plan.attributes) {
+                for (size_t i = 0; i < count_; ++i) {
+                    values_[i] = PyObject_GetAttr(object, plan.fields[i].name.get());
+                    if (!values_[i]) throw Unsupported{};
+                }
+                return;
+            }
+            const Owned state(PyObject_GenericGetDict(object, nullptr));
+            if (!state || !PyDict_CheckExact(state.get()) ||
+                static_cast<size_t>(PyDict_Size(state.get())) != plan.members) throw Unsupported{};
+            if (!ordered(state.get(), plan)) {
+                clear();
+                if (PyErr_Occurred()) throw Unsupported{};
+                looked_up(state.get(), plan);
+            }
+        } catch (...) {
+            clear();
+            throw;
+        }
+    }
+    Members(const Members&) = delete;
+    Members& operator=(const Members&) = delete;
+    ~Members() { clear(); }
+
+    PyObject* operator[](size_t index) const { return values_[index]; }
 };
 
 struct ModelPlans {

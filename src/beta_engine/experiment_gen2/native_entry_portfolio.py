@@ -637,21 +637,24 @@ def past_editions(pilot, week_ordinal):
     return tuple(spec for spec in pilot.editions if spec.week.ordinal < week_ordinal)
 
 
-def _draw_outcomes(rt, pilot, specs, fingerprint):
-    """Edition ID -> outcome of its Saved Draw; like ``receipt``, but in one archive traversal."""
-    commands = {key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id): spec.edition_id for spec in specs}
-    outcomes = {}
-
-    def add(rows):
-        for signed in rows:
-            outcomes[commands[signed.command_id]] = _entry_from_receipt(
-                signed, pilot, portfolio_fingerprint=fingerprint).get("outcome")
-
+def _saved_entries(rt, pilot, commands, fingerprint):
+    """``(command, entry)`` of each Saved command; like ``_entry``, but in one archive traversal."""
+    missing = dict.fromkeys(commands)
     # A Working Draft may already have archived a row of the Saved window. The Saved window goes first.
-    add(row for row in rt.signed.receipts if row.command_id in commands)
+    for signed in rt.signed.receipts:
+        if signed.command_id in missing:
+            del missing[signed.command_id]
+            yield signed.command_id, _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint)
     with history_lookup.ancestor_receipts(rt):
-        add(rt.iter_history_receipts([command for command, edition in commands.items() if edition not in outcomes]))
-    return outcomes
+        for signed in rt.iter_history_receipts(list(missing)):
+            yield signed.command_id, _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint)
+
+
+def _draw_outcomes(rt, pilot, specs, fingerprint):
+    """Edition ID -> outcome of its Saved Draw."""
+    commands = {key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id): spec.edition_id for spec in specs}
+    return {commands[command]: entry.get("outcome")
+            for command, entry in _saved_entries(rt, pilot, commands, fingerprint)}
 
 
 def inspect_saved_entries(rt, *, include_applications, editions=None):
@@ -692,6 +695,11 @@ def inspect_saved_entries(rt, *, include_applications, editions=None):
         public={"edition_lists": rows, "saved_slot": [last["week"], last["ordinal"]] if last else None},
         portfolio_fingerprint=fingerprint, command=command, result=last, parsed=parsed,
     )
+
+
+def is_public(rt, spec):
+    """Whether the Saved head announced or drew this Edition."""
+    return has_receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)) or _announced(rt.signed, spec)
 
 
 def _applications_by_edition(rt, pilot, last_command, last, parsed, fingerprint, shown):
@@ -765,6 +773,48 @@ def _check_closed_lists(entry, dropped, lists):
         raise G2IntegrityError("Closed Entry lists differ from the decision that closed them")
 
 
+def _public_admission(rt, pilot, spec, fingerprint):
+    """The public part of one Saved admission.
+
+    Every Finals of the career stays in the view. Its archived row is
+    authenticated for each view, but decoded only once per open career.
+    """
+    command = key(spec.cutoff_week.ordinal, "finals-admission")
+    signed = next((row for row in rt.signed.receipts if row.command_id == command), None)
+    known = rt.public_admissions.get(command)
+    if (signed is None and known is not None and known[0] == fingerprint
+            and history_lookup.reread_receipt(rt, command, known[1])):
+        return known[2]
+    digest = None
+    if signed is None:
+        digest, signed = rt.history_receipt_row(command)
+        if signed is None:
+            return None
+    frozen = _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint)["admission"]
+    # Race standings are sporting public data; never expose private tie
+    # tokens, full provenance, or unsaved candidates in the Admin view.
+    public = {
+        "edition_id": spec.edition_id,
+        "cutoff_week": spec.cutoff_week.model_dump(mode="json"),
+        "race": [{"rank": row["rank"], "player_id": row["player_id"], "race_points": row["race_points"]}
+                 for row in frozen["race"]["rows"]],
+        "participants": frozen["selection"]["participants"],
+    }
+    if digest is not None:
+        rt.public_admissions[command] = fingerprint, digest, public
+    return public
+
+
+def saved_source(rt):
+    """What the two Saved views below are read from: equal sources give equal views.
+
+    Both read only the Saved week, its announcements, the reviewed package of
+    the career and receipts named by ``key``, in the Saved window or the archive.
+    """
+    return (rt.signed.week, rt.signed.transitions, rt.closed["tour.receipts"].root,
+            tuple(row for row in rt.signed.receipts if row.command_id.startswith("native-portfolio:")))
+
+
 def public_inspection(rt):
     """Saved-only list, with no technical provenance, hidden score or private priorities.
 
@@ -782,20 +832,11 @@ def public_inspection(rt):
     for spec in pilot.all_finals:
         if rt.signed.week.ordinal < spec.cutoff_week.ordinal:
             continue
-        signed = receipt(rt, key(spec.cutoff_week.ordinal, "finals-admission"))
-        if signed is None:
+        admission = _public_admission(rt, pilot, spec, result.portfolio_fingerprint)
+        if admission is None:
             continue
-        frozen = _entry_from_receipt(signed, pilot, portfolio_fingerprint=result.portfolio_fingerprint)["admission"]
-        # Race standings are sporting public data; never expose private tie
-        # tokens, full provenance, or unsaved candidates in the Admin view.
-        rows.append({
-            "edition_id": spec.edition_id,
-            "cutoff_week": spec.cutoff_week.model_dump(mode="json"),
-            "race": [{"rank": row["rank"], "player_id": row["player_id"], "race_points": row["race_points"]}
-                     for row in frozen["race"]["rows"]],
-            "participants": frozen["selection"]["participants"],
-            "draw_status": "draw_saved" if receipt(rt, key(spec.cutoff_week.ordinal, "finals-draw")) else "admission_saved",
-        })
+        drawn = has_receipt(rt, key(spec.cutoff_week.ordinal, "finals-draw"))
+        rows.append({**admission, "draw_status": "draw_saved" if drawn else "admission_saved"})
     if pilot.finals_reservations:
         return {**public, "finals_reservations": rows}
     return {**public, "finals": rows[0]} if rows else public

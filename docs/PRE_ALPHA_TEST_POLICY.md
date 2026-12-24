@@ -195,6 +195,34 @@ for test-only changes. Test modules can share fixtures and helpers across files.
 Dedicated acceptance workflows use their explicit pytest paths and markers. The
 complete `Full Test Suite` workflow is manual-only.
 
+### Several pytest processes per runner
+
+A standard runner has four CPUs and one pytest process keeps one of them busy.
+Both workflows therefore start several ordinary pytest processes side by side:
+
+- Fast CI runs three complete critical partitions on every runner
+  (`tools/run_pr_critical_lanes.py`). Each partition keeps its own process,
+  runner qualification and telemetry artifact, and the aggregate still verifies
+  every partition of the audited plan.
+- The Full Test Suite assigns whole test files to lanes by their measured seconds
+  (`tools/run_test_lanes.py`, `tools/test_file_seconds.json`). The measurements
+  decide only where a test runs. Every lane compares its selection with the
+  complete collection, and `tools/diagnostics/check_test_partition.py` proves by
+  test identity that every collected test ran once and has an outcome.
+
+The lanes of one runner share its 16 GB. The runner samples the memory of every
+test file, and files with a large measured peak go to different runners.
+
+`gen2-integration-regression.yml` calls the Full Test Suite and runs the Gen II
+contracts once per switch mode, each mode in the lanes of one runner.
+
+Refresh the measurements from the artifacts of a complete run with
+`python tools/run_test_lanes.py --measure <artifacts>`.
+
+Lanes share one checkout, so a test must not write into it. A lane fails and
+names the test file when `git status` changes while its tests run. Give every app
+under test its own configuration paths below `tmp_path`.
+
 "Hidden" does not mean deleted. Deferred tests remain in the repository as regression
 coverage and can still be run explicitly when a change touches their behavior.
 

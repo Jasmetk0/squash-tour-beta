@@ -263,6 +263,8 @@ class ModelEncoder:
         try:
             plan = self._plans[key]
         except KeyError:
-            spec = specification(*key)
+            # An object with its own ``model_dump`` is dumped by its own method.
+            ordinary = getattr(key[0], "model_dump", None) is BaseModel.model_dump
+            spec = specification(*key) if ordinary else None
             plan = self._plans[key] = None if spec is None else self.module.model_plan(*spec)
         return None if plan is None else self.module.encode_model(plan, value)

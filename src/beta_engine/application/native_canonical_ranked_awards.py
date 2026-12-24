@@ -18,6 +18,7 @@ from beta_engine.domain.players.calendar_continuation_match import (
     CalendarContinuationMatch,
 )
 from beta_engine.domain.rankings.official import RankingWeek
+from beta_engine.domain.canonical_records import dumped_hash
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.canonical_knockout_feeders import (
     CanonicalKnockoutFeederPlan,
@@ -198,7 +199,7 @@ class ConfiguredNativeKnockoutResult(KnockoutResultFacts):
 
     @property
     def fingerprint(self):
-        return canonical_hash(self.model_dump(mode="json"))
+        return dumped_hash(self)
 
 
 def prepare_configured_native_ranked_awards(*, plan, matches):

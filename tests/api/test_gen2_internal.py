@@ -68,7 +68,9 @@ def test_internal_fork_reports_only_to_new_local_file(action, tmp_path, monkeypa
         assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
 
-def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path, prepared_slots_w52):
+def test_internal_gen2_migration_play_replay_and_gen1_fallback(tmp_path, prepared_slots_w52, monkeypatch):
+    # Matches of a child arrive finished, so there is no result text of this process to reuse.
+    monkeypatch.delenv("SQUASH_GEN2_MATCH_WORKERS", raising=False)
     source, gen2, reference = (tmp_path / name for name in ("source.sqlite", "gen2.sqlite", "reference.sqlite"))
     seed, before = prepared_slots_w52
     assert before["saved"] and len(before["players"]) == 8

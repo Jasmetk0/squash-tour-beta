@@ -362,16 +362,21 @@ def test_nested_week_audit_uses_private_memo_even_on_failure():
         assert active_memo() is original
 
 
+@pytest.mark.parametrize("proofs", ["", "process"])
 @pytest.mark.parametrize("fail", [False, True])
-def test_probe_graph_is_released_without_waiting_for_gc(fail):
+def test_probe_graph_is_released_without_waiting_for_gc(monkeypatch, fail, proofs):
     import weakref
 
+    from beta_engine.experiment_gen2.verified_heads import FLAG
+
+    monkeypatch.setenv(FLAG, proofs)
     references = []
 
     class Reader:
         def __init__(self, store, run, branch, *, pointer):
             self.store, self.run_id, self.branch_id, self.pointer_id = store, run, branch, pointer
-            self.summary = {}
+            self.summary, self._field_sets = {}, None
+            self.windows = {"cp.events": SimpleNamespace(digests=["digest"], objs=["event"])}
 
         def _load_head(self, **kwargs):
             references.append(weakref.ref(self))
@@ -392,7 +397,8 @@ def test_probe_graph_is_released_without_waiting_for_gc(fail):
             with pytest.raises(ValueError, match="invalid"):
                 L5Runtime._verify_ancestor(owner, ("head", "root"), semantic=True)
         else:
-            L5Runtime._verify_ancestor(owner, ("head", "root"), semantic=True)
+            decoded = L5Runtime._verify_ancestor(owner, ("head", "root"), semantic=True)
+            assert decoded == (({"digest": "event"}, None) if proofs else None)
         assert log == ["closed"] and references[0]() is None
         assert not gc.isenabled()
     finally:
@@ -429,6 +435,8 @@ def test_saved_projection_preserves_sporting_owner_and_releases_probe(monkeypatc
         return {"rows": []}
 
     header = {"sporting_branch_id": "sporting", "branch_id": "ancestor"}
+    # The reader that outlives one request has its own tests (tests/api/test_gen2_saved_reader.py).
+    monkeypatch.delenv("SQUASH_GEN2_SAVED_READER", raising=False)
     monkeypatch.setattr(history, "_consistent_history", lambda _, inspect: inspect([("target", "root", header)]))
     owner = Reader([], "run", "sporting", pointer="child")
     if fail:

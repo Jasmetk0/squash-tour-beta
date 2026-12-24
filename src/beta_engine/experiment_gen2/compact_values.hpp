@@ -101,6 +101,12 @@ public:
         for (PyObject* value : owned_) Py_DECREF(value);
     }
 
+    // Leave this value and everything below it as it is.
+    void finished(PyObject* value) {
+        keep(value);
+        seen_.emplace(value, value);
+    }
+
     // The canonical object for `value`, borrowed. `root` keeps its identity.
     PyObject* visit(PyObject* value, bool root = false) {
         PyTypeObject* type = Py_TYPE(value);
@@ -299,16 +305,18 @@ inline bool model_slot(PyObject* descriptor, PyTypeObject* base, Py_ssize_t* off
     return true;
 }
 
-// compact_values(root, classes, describe, base, names, extra, private)
+// compact_values(root, classes, describe, base, names, extra, private[, finished])
 //     -> (merged values, compacted dictionaries)
 //
 // The caller owns the complete graph below `root` and equal field name sets
 // are one object already (share_field_sets). `classes` remembers the answers
-// of `describe(class)`. Everything else is forgotten on return.
+// of `describe(class)`. The models of the tuple `finished` are compact already
+// and not walked again. Everything else is forgotten on return.
 inline PyObject* compact_values(PyObject*, PyObject* args) {
-    PyObject *root, *classes, *describe, *base, *names, *extra, *hidden;
-    if (!PyArg_ParseTuple(args, "OO!OO!O!O!O!", &root, &PyDict_Type, &classes, &describe, &PyType_Type, &base,
-                          &PyMemberDescr_Type, &names, &PyMemberDescr_Type, &extra, &PyMemberDescr_Type, &hidden)) {
+    PyObject *root, *classes, *describe, *base, *names, *extra, *hidden, *finished = nullptr;
+    if (!PyArg_ParseTuple(args, "OO!OO!O!O!O!|O!", &root, &PyDict_Type, &classes, &describe, &PyType_Type, &base,
+                          &PyMemberDescr_Type, &names, &PyMemberDescr_Type, &extra, &PyMemberDescr_Type, &hidden,
+                          &PyTuple_Type, &finished)) {
         return nullptr;
     }
     PyTypeObject* type = reinterpret_cast<PyTypeObject*>(base);
@@ -320,6 +328,9 @@ inline PyObject* compact_values(PyObject*, PyObject* args) {
     }
     try {
         Pass pass(type, at_names, at_extra, at_hidden, classes, describe);
+        for (Py_ssize_t i = 0; finished && i < PyTuple_GET_SIZE(finished); ++i) {
+            pass.finished(PyTuple_GET_ITEM(finished, i));
+        }
         pass.visit(root, true);
         return Py_BuildValue("nn", pass.merged(), pass.compacted());
     } catch (const Failed&) {

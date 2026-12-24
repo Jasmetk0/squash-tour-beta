@@ -35,8 +35,10 @@ from beta_engine.experiment_gen2 import archive_workers
 from beta_engine.experiment_gen2.archive_facts import archive_facts
 from beta_engine.experiment_gen2.inspection_budget import (
     end_process,
+    held_mib,
+    other_helpers,
     reader_limit,
-    resident_mib,
+    register_helper,
 )
 
 FLAG = "SQUASH_GEN2_FINALS_AHEAD"
@@ -46,10 +48,8 @@ TREE_MIB = 8192
 
 
 def _room():
-    held = resident_mib()
-    # Other helpers of this process, such as match workers, hold memory that is not counted here.
-    return (held is not None and not multiprocessing.active_children()
-            and held + PARENT_MIB + CHILD_MIB <= TREE_MIB
+    held = None if other_helpers() else held_mib()
+    return (held is not None and held + PARENT_MIB + CHILD_MIB <= TREE_MIB
             and reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB) >= 2)
 
 
@@ -121,6 +121,7 @@ class FinalsAhead:
         child = context.Process(target=_validate, args=(source, digests, writer), daemon=True)
         try:
             child.start()
+            register_helper(child, CHILD_MIB)
         except BaseException:
             reader.close()
             raise

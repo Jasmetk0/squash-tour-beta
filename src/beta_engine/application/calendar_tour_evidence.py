@@ -47,6 +47,40 @@ def project_edition(authority, event, slots):
     }, results
 
 
+def _unconfirmed(authority):
+    """The confirmation is the only part of an authority that its projection does not depend on."""
+    return authority.model_copy(update={"result_confirmed": False})
+
+
+class LiveEvidence:
+    """``project_edition`` of the played Editions that are still in the live Tour.
+
+    An overview follows every step, and until its week closes a finished
+    Edition is the same in each of them: the projection hashes all its matches
+    again, 170 MB of JSON for a large draw. One owner keeps the last result per
+    Edition. It is used only for an equal authority and event, whose frozen
+    matches are normally the very same objects, and for the same slots, to
+    which later ones may have been added.
+    """
+
+    def __init__(self):
+        self._known = {}
+        self._seen = {}
+
+    def project(self, authority, event, slots):
+        eid, slots = authority.edition.edition_id, tuple(slots)
+        known = self._known.get(eid)
+        if not (known is not None and len(known[2]) <= len(slots) and all(a is b for a, b in zip(known[2], slots))
+                and _unconfirmed(known[0]) == _unconfirmed(authority) and known[1] == event):
+            known = authority, event, slots, project_edition(authority, event, slots)
+        self._seen[eid] = known
+        return known[3]
+
+    def finish(self):
+        """End one overview. Editions it did not show are released."""
+        self._known, self._seen = self._seen, {}
+
+
 def counted_sources(state):
     return {r.source_fingerprint for row in state.rankings[-1].rows for r in row.counted_results}
 

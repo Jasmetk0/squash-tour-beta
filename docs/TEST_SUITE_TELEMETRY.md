@@ -3,7 +3,7 @@
 Fast CI publishes a collection artifact and one execution artifact per existing
 backend critical shard. Names contain the shard number and GitHub run attempt.
 Use the same workflow run and attempt for timing comparisons.
-The 2.1 candidate uses thirteen partitions. Pass `--partitions 9` to both audit and execution for a nine-runner comparison. The five-runner commands below retain the original layout size.
+The default is 18 partitions, three of them side by side on every runner. Pass `--partitions 9` to both audit and execution for a nine-runner comparison. The five-runner commands below retain the original layout size.
 
 - `summary.json` records the tested checkout and PR head, runtime and runner
   image, selection size, exit code, collection and pytest process wall time,

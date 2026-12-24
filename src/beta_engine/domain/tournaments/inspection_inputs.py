@@ -31,7 +31,8 @@ class TerminalDigests:
     every use snapshots the whole event again and compares the SHA-256 of
     everything except the matches and of each match, in order. Any nested
     mutation, reorder, addition or removal misses and takes the ordinary full
-    encoding. Both are digests of the exact canonical bytes.
+    encoding. Both are digests of the exact canonical bytes, or for a match of
+    the complete binary content that the ``guard`` of the caller writes.
 
     It is not a validation proof: all terminal, feeder, authority and award
     checks still run. Only fixed-size digests are retained, for a bounded
@@ -54,30 +55,83 @@ class TerminalDigests:
     def key(data):
         return hashlib.sha256(canonical_bytes(data)).digest()
 
-    def find(self, key, matches):
-        """``(event digest, digest of each match)`` for equal content, or None."""
+    def find(self, key, matches, guard):
+        """``(event digest, digest of each match, their guards)`` for equal content, or None."""
         known = self._entries.get(key)
         if known is None or len(known[1]) != len(matches):
             self.misses += 1
             return None
-        for row, guard in zip(matches, known[1]):
-            if _canonical_guard(row) != guard:
+        for row, expected in zip(matches, known[2]):
+            if guard(row) != expected:
                 self.misses += 1
                 return None
         self._entries.move_to_end(key)
         self.hits += 1
         return known
 
-    def remember(self, key, digest, rows):
-        self._entries[key] = (digest, rows)
+    def remember(self, key, digest, rows, guards):
+        self._entries[key] = (digest, rows, guards)
         self._entries.move_to_end(key)
         while len(self._entries) > self.limit:
             self._entries.popitem(last=False)
 
 
+class DrawPlans:
+    """Draw plans across commands, keyed by the complete CURRENT content they are built from.
+
+    A plan is a pure function of its binding and Draw, and every command builds
+    the plans of the open Editions again. This memo keeps the digests of both
+    exact canonical inputs, the plan and the digest of the plan itself. A use
+    digests all three again: any changed input misses, and a plan that was
+    changed in memory is never returned but built again. The topology that a
+    check of a frozen plan derives from its source text is kept the same way.
+    It is not a proof for anything else: progress, results and authorities are
+    checked as before. ``verify`` builds every hit again and compares.
+    """
+
+    def __init__(self, *, limit=128, verify=False):
+        self.limit = limit
+        self.verify = verify
+        self.hits = self.misses = 0
+        self._entries = OrderedDict()
+
+    def __len__(self):
+        return len(self._entries)
+
+    def plan(self, binding, draw, build):
+        return self._reused((_canonical_guard(binding), _canonical_guard(draw)), lambda: (build(draw),))[0]
+
+    def source_facts(self, source_text, expected_fingerprint, build):
+        return self._reused((hashlib.sha256(source_text.encode()).digest(), expected_fingerprint), build)
+
+    def _reused(self, key, build):
+        """The built tuple: one model and plain immutable values."""
+        known, expected = self._entries.get(key, (None, None))
+        if known is not None and _canonical_guard(known[0]) == expected:
+            if self.verify and ((again := build())[1:] != known[1:] or _canonical_guard(again[0]) != expected):
+                raise ValueError("Remembered Draw plan differs from its complete rebuild")
+            self.hits += 1
+            self._entries.move_to_end(key)
+            return known
+        self.misses += 1
+        built = build()
+        if isinstance(built[0], BaseModel):
+            self._entries[key] = built, _canonical_guard(built[0])
+            self._entries.move_to_end(key)
+            while len(self._entries) > self.limit:
+                self._entries.popitem(last=False)
+        return built
+
+
 @contextmanager
-def inspection_inputs(*, match_guard_budget=None, closed_groups=False, terminal_digests=None):
+def inspection_inputs(*, match_guard_budget=None, closed_groups=False, terminal_digests=None,
+                      match_guard=None, draw_plans=None):
+    """``match_guard(match)`` may give a digest of its complete current content, or None."""
     cache = {"active": True}
+    if draw_plans is not None:
+        cache["draw_plans"] = draw_plans
+    if match_guard is not None:
+        cache["match_guard"] = match_guard
     if terminal_digests is not None:
         cache["terminal_digests"] = terminal_digests
     if match_guard_budget is not None:
@@ -127,6 +181,12 @@ def _canonical_guard(value):
     return hashlib.sha256(dumped_bytes(value)).digest()
 
 
+def _match_guard(record):
+    """The digest of the complete current match, always calculated from the match itself."""
+    guard = (_current() or {}).get("match_guard")
+    return (guard(record) if guard is not None else None) or _canonical_guard(record)
+
+
 def _current():
     cache = _inputs.get()
     return cache if cache and cache.get("active") else None
@@ -147,6 +207,8 @@ def verified_plan(binding, draw, build):
     cache = _current()
     if cache is None:
         return build(draw)
+    if "draw_plans" in cache:
+        return cache["draw_plans"].plan(binding, draw, build)
     # Scope owns all models. Include the complete current input, including
     # mutable nested event data, rather than a claimed digest or edition ID.
     key = (binding.model_dump_json(), draw.model_dump_json())
@@ -172,6 +234,8 @@ def verified_feeder_source(source_text, expected_fingerprint, build):
     cache = _current()
     if cache is None:
         return build()
+    if "draw_plans" in cache:
+        return cache["draw_plans"].source_facts(source_text, expected_fingerprint, build)
     entries = cache.setdefault("feeder_sources", {})
     key = (source_text, expected_fingerprint)
     if key in entries:
@@ -271,6 +335,10 @@ def _hash_matches(digest, records, remaining):
     for index, row in enumerate(records):
         if index:
             digest.update(b",")
+        sealed = getattr(row, "sealed_bytes", None)
+        if sealed is not None:  # its stored canonical text, see experiment_gen2/sealed_matches.py
+            digest.update(sealed)
+            continue
         data = row.model_dump(mode="json")
         raw = canonical_bytes(data)
         digest.update(raw)
@@ -331,7 +399,7 @@ def _exact_tournament_digest(event, cache):
     known = None
     if memo is not None:
         key = memo.key(data)
-        known = memo.find(key, event.matches)
+        known = memo.find(key, event.matches, _match_guard)
     if known is None or memo.verify:
         rows = ()
 
@@ -340,17 +408,19 @@ def _exact_tournament_digest(event, cache):
             rows = _digest_matches(digest, event.matches)
 
         result = _stream_event(event, write, data=data)
-        if known is not None and known != (result, rows):
+        if known is not None and known[:2] != (result, rows):
             raise ValueError("Remembered terminal digest differs from its complete encoding")
+        guards = tuple(map(_match_guard, event.matches)) if "match_guard" in cache else rows
         if memo is not None:
-            memo.remember(key, result, rows)
+            memo.remember(key, result, rows, guards)
     else:
-        result, rows = known
+        result, rows, guards = known
     remaining = cache.get("remaining")
     if remaining is not None:
         rows = rows[:remaining // _GUARD_BYTES]
         cache["remaining"] = remaining - _GUARD_BYTES * len(rows)
-    verified = {id(row): (row, guard, guard.hex()) for row, guard in zip(event.matches, rows)}
+    verified = {id(row): (row, guard, digest.hex())
+                for row, guard, digest in zip(event.matches, guards, rows)}
     cache.setdefault("matches", {}).update(verified)
     cache.setdefault("exact_guards", set()).update(verified)
     return result
@@ -381,7 +451,7 @@ def match_digest(record):
     hit = cache.get("matches", {}).get(id(record))
     if hit is None or hit[0] is not record:
         return None
-    snapshot = _canonical_guard if id(record) in cache.get("exact_guards", ()) else _snapshot
+    snapshot = _match_guard if id(record) in cache.get("exact_guards", ()) else _snapshot
     if snapshot(record) != hit[1]:
         raise ValueError("Match changed during tournament verification")
     return hit[2]

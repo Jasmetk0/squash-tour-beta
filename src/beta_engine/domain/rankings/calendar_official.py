@@ -7,12 +7,11 @@ No score/match is simulated; inputs must be resolved by a trusted caller.
 
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.canonical_records import ascii_hash, ascii_model_hash
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.rankings.official import (
     FrozenInput, OfficialRankingPolicy,
@@ -21,9 +20,7 @@ from beta_engine.domain.replay_scope import identity_value
 
 
 def _hash(data: object) -> str:
-    return hashlib.sha256(
-        json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
+    return ascii_hash(data)
 
 
 class CalendarRankingWeek(FrozenInput):
@@ -156,7 +153,7 @@ class CalendarOfficialRankingSnapshot(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return identity_value(self, "fingerprint", lambda: _hash(self.model_dump(mode="json")))
+        return identity_value(self, "fingerprint", lambda: ascii_model_hash(self))
 
 
 def _ordinal(calendar: RunCalendar, week: CalendarRankingWeek) -> int:

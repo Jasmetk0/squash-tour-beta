@@ -14,6 +14,8 @@ def configure_internal_runtime():
     for name in tuple(os.environ):
         if name.startswith("G2_"):
             del os.environ[name]
+    # Gen II selects its encoder only by its own switch, read below.
+    os.environ.pop("SQUASH_COMPILED_CANONICAL", None)
     os.environ.update(G2_L5="1", G2_INCR="1", G2_SHARE="1", G2_K27="1")
     # Internal Gen II only. An explicit rollback applies to serve, audit and
     # migration. Unrecognized values conservatively use the full serializer.
@@ -290,6 +292,7 @@ def main():
     audit.add_argument("database", type=Path)
     audit.add_argument("--run", required=True)
     audit.add_argument("--branch", required=True)
+    audit.add_argument("--workers", type=int, default=1, help="Replay consecutive segments in up to this many processes.")
 
     serve = subcommands.add_parser("serve", help="Open the internal Admin server. Gen II is preferred.")
     serve.add_argument("database", type=Path)
@@ -560,7 +563,8 @@ def main():
         check_store(database, args.run, args.branch)
         reader = L5Store.inspection_reader(str(database), args.run, (stat.st_dev, stat.st_ino))
         with closing(reader) as store:
-            print(json.dumps(replay_audit(store, args.run, args.branch, from_anchor=False), indent=2))
+            print(json.dumps(replay_audit(
+                store, args.run, args.branch, from_anchor=False, workers=args.workers), indent=2))
         return
 
     if args.web and (args.engine != "gen2" or os.environ.get("SQUASH_GEN2_READ_V2") != "1"):

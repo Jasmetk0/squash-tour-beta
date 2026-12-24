@@ -182,14 +182,14 @@ def test_the_combination_keeps_the_career_and_shows_the_same_history(tmp_path, m
         assert seen >= 2
         tour.step("transition", "combined-next-week")
         draft = tour.view()
-        assert not draft["saved"] and draft["deferred_history"] == view["deferred_history"]
+        assert not draft["saved"] and draft["deferred_history"]["seasons"] == view["deferred_history"]["seasons"]
         assert draft["entry_portfolio"] == view["entry_portfolio"]
         later = tour.save()
         head = later["saved_head_revision_id"]
         tour.restore(view["saved_head_revision_id"])
         restored, _ = _reads_agree(tour, {**full, **{
             key: value for key, value in tour.view().items()
-            if key not in {"edition_evidence", "contributions", "deferred_history"}}})
+            if key not in {"edition_evidence", "contributions", "deferred_history", "state"}}})
         assert restored["deferred_history"] == view["deferred_history"]
         tour.restore(head)
 

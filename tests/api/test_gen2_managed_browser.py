@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from tests.support.gen2_http import run_cli
-from tests.support.gen2_managed import call, serve_managed
+from tests.support.gen2_managed import call, played_evidence, serve_managed
 
 PROJECT = Path(__file__).resolve().parents[2]
 
@@ -103,7 +103,7 @@ def test_managed_admin_browser_qualification_main_and_published_ranking(tmp_path
         final = call(client, "GET", url, 200).json()
         assert final["saved"] and final["state"]["week"]["week"] == 5
         assert final["saved_head_revision_id"] == main["saved"]
-        final_evidence = final["edition_evidence"][edition]
+        final_evidence = played_evidence(client, url, final, edition)
         q_matches = [m for m in final_evidence["matches"] if m["slot"] == 1]
         assert len(q_matches) == 2
         qualifier_ids = {m["winner_player_id"] for m in q_matches}

@@ -64,12 +64,16 @@ from unittest import mock
 
 from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
-from beta_engine.domain.tournaments.inspection_inputs import TerminalDigests, inspection_inputs
-from beta_engine.experiment_gen2 import closed_ranking, finals_ahead, history_lookup, k27
+from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, TerminalDigests, inspection_inputs
+from beta_engine.experiment_gen2 import (
+    closed_ranking, finals_ahead, history_lookup, k27, match_workers, verified_heads,
+)
 from beta_engine.experiment_gen2.compact_history import configured_history
+from beta_engine.experiment_gen2.content_guard import configured_guard
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.match_rng import active_match_rng
+from beta_engine.experiment_gen2.match_workers import active_match_workers
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
     FAX_SETUP_OPENING_FRAME,
@@ -366,15 +370,33 @@ class _MirrorMemo:
 _STEP_LOCK = RLock()
 
 
+@contextlib.contextmanager
+def _idle_step():
+    """The step lock if no other career of this process is in a step. Never waits."""
+    idle = _STEP_LOCK.acquire(blocking=False)
+    try:
+        yield idle
+    finally:
+        if idle:
+            _STEP_LOCK.release()
+
+
 class L5Runtime(L2Runtime):
     """Gen II-L5 runtime (see module docstring)."""
 
     native_fax_reference = None
     _native_writer = None
     _terminal_digest_memo = None
+    _content_guard = None
+    _draw_plan_memo = None
     _week_text = None
     _entry_evidence = None  # see entry_evidence.py
     _field_sets = None  # see compact_history.py and shared_field_sets.py
+    display_only = False  # a reader of saved_reader.py, never a source of any command
+    kept_reader = None  # (key, reader) of saved_reader.py
+    shown_facts = shown_at = None  # values of its pages and the position they belong to
+    saved_parts = None  # (source, parts) of closed_seasons.saved_part
+    _decoded_before = None  # events a Restore has just decoded, see restore()
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
@@ -398,6 +420,7 @@ class L5Runtime(L2Runtime):
         self.closed = {}
         self.summary = {}
         self._ranking_results = {}
+        self.public_admissions = {}  # command -> (portfolio, row digest, public part)
         self.closings = []
         self.counters = store.counters
 
@@ -435,6 +458,22 @@ class L5Runtime(L2Runtime):
             memo = self._terminal_digest_memo = TerminalDigests(verify=mode == "verify")
         return memo
 
+    def _draw_plans(self):
+        """Opt-in Draw plans, reused only for equal current inputs. A Replay builds its own."""
+        mode = os.environ.get("SQUASH_GEN2_DRAW_PLAN_REUSE")
+        if mode not in {"1", "verify"} or self._replay:
+            return None
+        if self._draw_plan_memo is None or self._draw_plan_memo.verify != (mode == "verify"):
+            self._draw_plan_memo = DrawPlans(verify=mode == "verify")
+        return self._draw_plan_memo
+
+    def _match_guard(self):
+        """Opt-in binary guards of terminal matches, see content_guard.py. A Replay compares texts."""
+        if self._replay:
+            return None
+        self._content_guard = configured_guard(self._content_guard)
+        return self._content_guard
+
     def _ready_field_sets(self):
         """Resolve the switch and prove the shared sets before anything is journaled."""
         self._field_sets = configured_history(self._field_sets)
@@ -451,6 +490,7 @@ class L5Runtime(L2Runtime):
         Other existing memo families keep their original lifetime rules.
         """
         self._prepared_application = self._week_text = self._entry_evidence = self._field_sets = None
+        self._draw_plan_memo = None
         memo = getattr(self, "_terminal_digest_memo", None)
         if memo is not None:
             memo.clear()
@@ -539,6 +579,7 @@ class L5Runtime(L2Runtime):
         self._absent_matches = ()
         self._closed_results = None
         self._ranking_results = {}
+        self.public_admissions = {}  # command -> (portfolio, row digest, public part)
         self._digests = {}
         comps = header["components"]
         summary = store.get_json(header["summary"])
@@ -706,18 +747,23 @@ class L5Runtime(L2Runtime):
 
         cls = GlobalCompetitionCheckpoint
         root = self._strict(self.store.get_blob(manifest["root_cp"]), cls.model_fields["competition_root"].annotation)
+        decoded, sets = self._decoded_before or ({}, None)
+        if sets is not None:
+            self._field_sets = sets  # it owns the name sets which these events share
         field_sets = self._ready_field_sets()
         events = []
         for digest, raw in self.store.iter_utf8_bytes(part["window"]):
-            text = raw.decode()
+            event = decoded.get(digest)
+            text = raw.decode() if event is None else None
             del raw
             # Most of this graph stays live until the next closing. Avoid
             # repeatedly scanning it as the window grows. Re-enter the shared
             # pause at each event so long loads service its collection budget.
             with paused_cyclic_gc():
-                event = history_lookup.decode_checkpoint_event(text, _event_model)
-                if field_sets is not None:
-                    field_sets.share(event)
+                if event is None:
+                    event = history_lookup.decode_checkpoint_event(text, _event_model)
+                    if field_sets is not None:
+                        field_sets.share(event)
             self._remember(event, digest)
             events.append(event)
             # A later budgeted collection need not walk this event again.
@@ -1490,15 +1536,20 @@ class L5Runtime(L2Runtime):
 
     def preview(self, command):
         self._require_adopted()
+        with _idle_step() as idle:
+            if idle:
+                match_workers.prepare(self)
         if command.action in {"next-slot", "next-match"}:
-            with inspection_inputs(match_guard_budget=0):
+            with inspection_inputs(match_guard_budget=0, draw_plans=self._draw_plans()):
                 return super().preview(command)
         if command.action in {"transition", "season-transition", "confirm-result"}:
             # Publication or explicit confirmation verifies the complete
             # canonical tournament and derives ranking awards from its matches.
             # Reuse only guarded match digests within this Preview.
             with inspection_inputs(match_guard_budget=64 * 1024 * 1024,
-                                   terminal_digests=self._terminal_digests()):
+                                   terminal_digests=self._terminal_digests(),
+                                   match_guard=self._match_guard(),
+                                   draw_plans=self._draw_plans()):
                 return super().preview(command)
         return super().preview(command)
 
@@ -1545,7 +1596,9 @@ class L5Runtime(L2Runtime):
         # no match hash from Preview or another command is trusted here. The
         # opt-in terminal memo only answers for equal, freshly hashed content.
         inputs = (inspection_inputs(match_guard_budget=64 * 1024 * 1024,
-                                    terminal_digests=self._terminal_digests())
+                                    terminal_digests=self._terminal_digests(),
+                                    match_guard=self._match_guard(),
+                                    draw_plans=self._draw_plans())
                   if action in ("next-slot", "next-match", "transition", "season-transition", "confirm-result")
                   else contextlib.nullcontext())
         with _STEP_LOCK, inputs:
@@ -1585,8 +1638,9 @@ class L5Runtime(L2Runtime):
         # A complete direct encoding costs no more than one guard comparison.
         if getattr(self._native_writer, "model", None) is not None:
             reuse = False
-        observer = self._slot_encoding.capture if reuse else None
-        return super()._apply_slot(command, preview, slot, observe_match=observer)
+        with active_match_workers(self) as playing:  # their results arrive finished
+            observer = self._slot_encoding.capture if reuse and not playing else None
+            return super()._apply_slot(command, preview, slot, observe_match=observer)
 
     def _preview_slot(self, command):
         self._require_executable_reference()
@@ -1604,6 +1658,10 @@ class L5Runtime(L2Runtime):
             pilot.finals_for(a.edition.edition_id) is not None for a in slot.authorities
         ) and not pilot.owns_shared_slot(slot):
             raise G2IntegrityError("Finals shared slot differs from its owned reservation and Draw")
+        if command.action == "next-slot":
+            with _idle_step() as idle:
+                if idle:
+                    match_workers.begin(self, slot)
         return preview, slot
 
     def _increment(self, tour, captured, command):
@@ -2017,7 +2075,8 @@ class L5Runtime(L2Runtime):
         staged = (self.sink.pending, self.summary.get("_index", [])) if self.k27_enabled else None
         began = False
         try:
-            components, summary_digest, steps, index_rows = self._save_parts()
+            with active_writer(self._native_writer):
+                components, summary_digest, steps, index_rows = self._save_parts()
             db.execute("BEGIN IMMEDIATE")
             began = True
             store.assert_same_file()
@@ -2062,8 +2121,10 @@ class L5Runtime(L2Runtime):
                 self.summary["_index"] = index_rows
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
+        previous = self.head_root, self.header
         with self._adopting(durable=True):
             self._after_save(revision_id, root, header, components)
+        verified_heads.saved(self, *previous)
         if WRITE_GATE:
             # Written by THIS process on an audited (or own) base: trusted for later opens in
             # this process only. Process memory, not the store file, so a file writer cannot
@@ -2198,12 +2259,20 @@ class L5Runtime(L2Runtime):
             self.run_id, self.pointer_id, expected_head=(self.head_id, self.head_root))]
 
     def _verify_ancestor(self, found, *, semantic):
-        """Fully verify on a disposable reader before taking the writer lock."""
+        """Fully verify on a disposable reader before taking the writer lock.
+
+        Returns the checkpoint events it decoded, by digest, for a Restore that
+        loads the same content next (``verified_heads``), else None.
+        """
         with historical_reader(
             self, self.branch_id, self.pointer_id, found, semantic=semantic,
         ) as probe:
             if "k27" in probe.summary:
                 k27.audit_history(probe)
+            if verified_heads.mode() not in ("process", "stored"):
+                return None
+            window = probe.windows["cp.events"]
+            return dict(zip(window.digests, window.objs, strict=True)), probe._field_sets
 
     def restore(self, target_revision_id, revision_id, *, previous_viewer_branch_id=None,
                 restored_viewer_branch_id=None, semantic=True, expected_data_version=None):
@@ -2220,7 +2289,7 @@ class L5Runtime(L2Runtime):
         if found is None:
             raise ValueError("Restore target is not an authenticated ancestor of this Branch HEAD")
         target = self.store.read_header(self.run_id, *found)
-        self._verify_ancestor(found, semantic=semantic)
+        decoded = self._verify_ancestor(found, semantic=semantic)
         store = self.store
         header = {**target, "revision_id": revision_id, "branch_id": self.pointer_id,
                   "sequence": self.header["sequence"] + 1, "parent_revision_id": self.head_id,
@@ -2232,7 +2301,14 @@ class L5Runtime(L2Runtime):
             root = store.put_revision(header)
             store.move_branch(self.run_id, self.pointer_id, revision_id, root, expected=(self.head_id, self.head_root))
             store.read_header(self.run_id, revision_id, root)
-        self._load_head(semantic=semantic)
+        # The committed content is read and proven again. An event whose stored
+        # text has not changed since the reader above validated it is not parsed
+        # twice. The checkpoint fingerprint still encodes and hashes each one.
+        self._decoded_before = decoded
+        try:
+            self._load_head(semantic=semantic)
+        finally:
+            self._decoded_before = None
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"]}
 
     # ================================================================ history (lazy, bounded)
@@ -2330,9 +2406,10 @@ class L5Runtime(L2Runtime):
         match = history_lookup.window_match(self, match_id)
         return match if match is not None else history_lookup.closed_match(self, match_id, _event_model)
 
-    def match_details(self, match_ids, *, saved_revision=None):
+    def match_details(self, match_ids, *, saved_revision=None, named_only=False):
         """Read an ordered batch; historical callers must authorize the lineage first."""
-        return history_lookup.match_batch(self, match_ids, _event_model, saved_revision=saved_revision)
+        return history_lookup.match_batch(
+            self, match_ids, _event_model, saved_revision=saved_revision, named_only=named_only)
 
     def grouped_match_details(self, match_ids, *, named_only=False):
         """Private, one-position Finals read; only the opt-in archive facts outlive it."""
@@ -2354,9 +2431,14 @@ class L5Runtime(L2Runtime):
         return 0
 
     def close(self):
+        if self.kept_reader is not None or self.shown_facts is not None:
+            from beta_engine.experiment_gen2 import saved_reader
+
+            saved_reader.drop(self)
         super().close()
         self._digests = {}
         self._ranking_results = {}
+        self.public_admissions = {}  # command -> (portfolio, row digest, public part)
 
 
 # ==================================================================== K-23 validators

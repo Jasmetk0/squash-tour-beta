@@ -16,6 +16,7 @@ from beta_engine.domain.players.calendar_continuation_match import (
     CalendarContinuationMatch,
 )
 from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.canonical_records import dumped_hash
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.configured_qmain import CONFIGURED_SOURCES
 from beta_engine.domain.tournaments.canonical_knockout_topology import (
@@ -61,7 +62,7 @@ class CanonicalKnockoutFeederPlan(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return canonical_hash(self.model_dump(mode="json"))
+        return dumped_hash(self)
 
     def match_seed(self, match_id: str) -> int:
         if match_id not in {p.match_id for p in self.topology.plans}:

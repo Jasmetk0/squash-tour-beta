@@ -20,6 +20,14 @@ def create_template(server: CalendarTemplateServer) -> dict:
     return body['template']
 
 
+def build_target_calendar(server: CalendarTemplateServer) -> None:
+    status, body = call_raw('POST', f'{server.base_url}/admin/seasons/2000%2F2001/category-points/initialize')
+    assert status == 200, body
+    build_payload = {"seed": 5, "dry_run": False, "overwrite_existing": False, "season_start_calendar_year": 2000, "season_start_year_week": 37, "include_inactive_templates": False, "max_events": None}
+    status, body = call_raw('POST', f'{server.base_url}/admin/seasons/2000%2F2001/calendar/build', build_payload)
+    assert status == 200, body
+
+
 def test_missing_source_template_returns_404(tmp_path: Path) -> None:
     with CalendarTemplateServer(tmp_path) as server:
         status, body = call_raw('POST', f'{server.base_url}/admin/seasons/calendar-templates/apply-contract-readiness', readiness_payload(source_template_id='missing'))
@@ -108,12 +116,10 @@ def test_missing_target_calendar_reported_without_creating_one(tmp_path: Path) -
 def test_existing_target_calendar_produces_deterministic_target_fingerprint(tmp_path: Path) -> None:
     with CalendarTemplateServer(tmp_path) as server:
         create_template(server)
-        build_payload = {"seed": 5, "dry_run": False, "overwrite_existing": False, "season_start_calendar_year": 2000, "season_start_year_week": 37, "include_inactive_templates": False, "max_events": None}
-        build_status, _ = call_raw('POST', f'{server.base_url}/admin/seasons/2000%2F2001/calendar/build', build_payload)
+        build_target_calendar(server)
         first_status, first = call_raw('POST', f'{server.base_url}/admin/seasons/calendar-templates/apply-contract-readiness', readiness_payload())
         second_status, second = call_raw('POST', f'{server.base_url}/admin/seasons/calendar-templates/apply-contract-readiness', readiness_payload())
 
-    assert build_status == 200
     assert first_status == 200
     assert second_status == 200
     assert first['target_calendar_exists'] is True
@@ -124,8 +130,7 @@ def test_existing_target_calendar_produces_deterministic_target_fingerprint(tmp_
 def test_target_fingerprint_mismatch_reported(tmp_path: Path) -> None:
     with CalendarTemplateServer(tmp_path) as server:
         create_template(server)
-        build_payload = {"seed": 5, "dry_run": False, "overwrite_existing": False, "season_start_calendar_year": 2000, "season_start_year_week": 37, "include_inactive_templates": False, "max_events": None}
-        call_raw('POST', f'{server.base_url}/admin/seasons/2000%2F2001/calendar/build', build_payload)
+        build_target_calendar(server)
         status, body = call_raw('POST', f'{server.base_url}/admin/seasons/calendar-templates/apply-contract-readiness', readiness_payload(target_fingerprint='target_wrong'))
 
     assert status == 200
@@ -172,8 +177,7 @@ def test_adapter_gaps_reported(tmp_path: Path) -> None:
 def test_template_and_calendar_files_unchanged_and_no_audit_created(tmp_path: Path) -> None:
     with CalendarTemplateServer(tmp_path) as server:
         create_template(server)
-        build_payload = {"seed": 5, "dry_run": False, "overwrite_existing": False, "season_start_calendar_year": 2000, "season_start_year_week": 37, "include_inactive_templates": False, "max_events": None}
-        call_raw('POST', f'{server.base_url}/admin/seasons/2000%2F2001/calendar/build', build_payload)
+        build_target_calendar(server)
         season_calendar_path = server.calendar_templates_path.with_name('calendars.json')
         before_templates = server.calendar_templates_path.read_text(encoding='utf-8')
         before_calendar = season_calendar_path.read_text(encoding='utf-8')

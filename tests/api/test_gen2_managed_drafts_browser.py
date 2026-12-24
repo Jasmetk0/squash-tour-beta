@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from tests.support.gen2_http import run_cli
-from tests.support.gen2_managed import call, create, route, serve_managed
+from tests.support.gen2_managed import call, create, played_evidence, route, serve_managed
 
 PROJECT = Path(__file__).resolve().parents[2]
 
@@ -93,7 +93,7 @@ def test_promoted_managed_draft_plays_qualifiers_main_and_publishes_official_poi
         assert cached["checkpoint_fingerprint"] == qualified["checkpoint_fingerprint"]
         assert _browser(base, run, "promoted-main", *scenario) == {"writes": 15 if padded else 13}
         final = call(client, "GET", tour, 200).json()
-        evidence = final["edition_evidence"][edition]
+        evidence = played_evidence(client, tour, final, edition)
         q_matches = [row for row in evidence["matches"] if row["slot"] == last_q]
         main_first_players = {row[side] for row in evidence["matches"] if row["slot"] > last_q
                               for side in ("player_a_id", "player_b_id")}

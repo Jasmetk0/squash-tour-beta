@@ -14,6 +14,7 @@ from beta_engine.api.tour_contract import TourSaveRequest, conflict
 from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.application.calendar_tour_evidence import LiveEvidence
 from beta_engine.application.calendar_tour_service import (
     CalendarTourCommand,
     CalendarTourCommit,
@@ -269,12 +270,16 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
     branch_path = f"/admin/runs/{run_id}/branches/{branch_id}"
     prefix = branch_path + "/calendar-tour"
 
+    live_evidence = LiveEvidence()
+
     def inspection(runtime):
         runtime._check_head()
         with runtime._step_scope(), runtime._patches({}):
             view = CalendarTourService(None)._inspection_from_context(
                 runtime.mirror.session, run_id, runtime.branch_id, runtime._ctx(), runtime.state,
                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},
+                state_exclude=closed_seasons.deferred_state(runtime.state) if on_demand else None,
+                live_evidence=live_evidence,
             )
 
         if runtime.pointer_id != runtime.branch_id:
@@ -309,6 +314,11 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
         from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
         from beta_engine.experiment_gen2.native_qmain import pair_review_blocker
 
+        def saved_entries(name, build):
+            if not isinstance(getattr(runtime, "native_qmain", None), native_entry_portfolio.EntryPortfolio):
+                return None
+            return closed_seasons.saved_part(runtime, name, build, native_entry_portfolio.saved_source)
+
         if blocker := pair_review_blocker(runtime):
             view["transition_blockers"] = list(dict.fromkeys([*view["transition_blockers"], blocker]))
         if blocker := native_entry_portfolio.finals_admission_blocker(runtime):
@@ -319,9 +329,9 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
             view["transition_blockers"] = list(dict.fromkeys([
                 *view["transition_blockers"], f"native_auto_entry:{entry['stage']}",
             ]))
-        if portfolio := native_entry_portfolio.public_inspection(runtime):
+        if portfolio := saved_entries("entries", native_entry_portfolio.public_inspection):
             view["entry_portfolio"] = portfolio
-        if attention := native_entry_portfolio.admin_commitment_attention(runtime):
+        if attention := saved_entries("attention", native_entry_portfolio.admin_commitment_attention):
             view["entry_commitment_attention"] = attention
         # Only the owned Admin branch read exposes eligible withdrawal candidates.
         if withdrawal := native_auto_entry.withdrawal_options(runtime):
@@ -429,7 +439,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
                 # owner. Label only the response with the selected pointer;
                 # retain the exact internal fingerprint for Execute/replay.
                 reviewed = {**reviewed, "branch_id": branch_id, "sporting_branch_id": reviewed["branch_id"]}
-            return reviewed
+            return closed_seasons.brief_command(reviewed)
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
 
@@ -443,12 +453,12 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
                     return runtime.execute(payload.model_dump(mode="json"))
 
             if not include_inspection:
-                return commit()
+                return closed_seasons.brief_command(commit())
             async with inspection_lock():
                 result = commit()
                 return {
                     "schema_version": "calendar_tour_execution_inspection.v1",
-                    "result": result,
+                    "result": closed_seasons.brief_command(result),
                     "inspection": _consistent_inspection(runtime, app.state.edition_history, inspection),
                 }
         except (KeyError, ValueError, TypeError) as exc:

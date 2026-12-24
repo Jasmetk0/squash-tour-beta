@@ -93,10 +93,19 @@ def locate(rt, name, key):
 
 
 def receipt_row(rt, command_id, model):
-    """``(row digest, receipt)`` of one archived command, or ``(None, None)``."""
+    """``(row digest, receipt)`` of one archived command, or ``(None, None)``.
+
+    Every row up to the wanted one is authenticated. A canonical receipt begins
+    with its command, so a row that names another command is not decoded.
+    """
     segment = rt._segment_element("tour.receipts", "cmd:" + command_id)
+    member = '{"command_id":'
+    wanted = f"{member}{json.dumps(command_id, ensure_ascii=False)},"
     for digest in segment["elements"] if segment is not None else ():
-        receipt = model.model_validate_json(read(rt.sink, digest))
+        text = read(rt.sink, digest)
+        if text.startswith(member) and not text.startswith(wanted):
+            continue
+        receipt = model.model_validate_json(text)
         if receipt.command_id == command_id:
             return digest, receipt
     return None, None
@@ -380,8 +389,12 @@ def window_match(rt, match_id):
     return None
 
 
-def match_batch(rt, match_ids, select_model, *, saved_revision=None):
+def match_batch(rt, match_ids, select_model, *, saved_revision=None, named_only=False):
     """Strict ordered batch for a single Saved position, not a persistent cache.
+
+    ``named_only`` is for a page that only shows the matches (saved_reader.py):
+    the events before them in their segment are authenticated, but not decoded.
+    A match that no text names is looked up by the complete decoding.
 
     Directory membership, event bytes/digests and the selected match owner
     are still authenticated per lookup. Only strict decoding of identical
@@ -450,8 +463,10 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None):
             packed_bytes += len(body)
         return memo[digest]
 
+    named = _named_matches(rt, ids, select_model) if named_only else {}
+
     def one(mid):
-        match = window_match(rt, mid)
+        match = window_match(rt, mid) or named.get(mid)
         return match if match is not None else _events(rt, mid, select_model, (), accepted=accepted)[0]
 
     result = tuple(one(mid) for mid in ids)
@@ -461,12 +476,77 @@ def match_batch(rt, match_ids, select_model, *, saved_revision=None):
     return result
 
 
-def _names(text, match_ids):
-    """Whether a canonical text has a field with one of the match IDs.
+def _named_matches(rt, ids, select_model):
+    """Closed matches found in one pass per segment, decoding only the events that name them."""
+    groups, found = {}, {}
+    for mid in ids:
+        segment = rt._segment_element("cp.events", "match:" + mid) if window_match(rt, mid) is None else None
+        if segment is not None:
+            groups.setdefault((segment["start"], tuple(segment["elements"])), set()).add(mid)
+    with contextlib.closing(_named_texts(rt, groups)) as readings:
+        for remaining, texts in readings:
+            for _, text in texts:
+                text = without_other_matches(text, match_fields(remaining))
+                with paused_cyclic_gc():
+                    for record in _accepted(rt, text, select_model):
+                        if record.match_id in remaining:
+                            found[record.match_id] = owned(rt, record)
+                            remaining.remove(record.match_id)
+                if not remaining:
+                    break
+    return found
+
+
+def match_fields(match_ids):
+    """The canonical field of each match ID.
 
     The bare ID is not selective: every slot of a tournament lists its whole draw.
     """
-    return any(f'"match_id":{json.dumps(mid, ensure_ascii=False)}' in text for mid in match_ids)
+    return tuple(f'"match_id":{json.dumps(mid, ensure_ascii=False)}' for mid in match_ids)
+
+
+def _names(text, match_ids):
+    """Whether a canonical text has a field with one of the match IDs."""
+    return any(field in text for field in match_fields(match_ids))
+
+
+_ACCEPTED, _MATCH_START, _ACCEPTED_END = '{"accepted":[', '{"audit_reason":', '],"authorities":['
+
+
+def split_slot(text, fields):
+    """``(before, matches, after)`` of a slot text, with only the matches that have one of ``fields``.
+
+    Canonical members are sorted, and a quote inside a string is escaped, so
+    these separators can only be members. None for a text of any other shape.
+    """
+    start, end = len(_ACCEPTED), text.find(_ACCEPTED_END)
+    if (not text.startswith(_ACCEPTED + _MATCH_START) or end < 0
+            or text.find(_ACCEPTED_END, end + 1) >= 0):
+        return None
+    kept = []
+    while fields and start < end:
+        stop = text.find("}," + _MATCH_START, start, end)
+        stop = end if stop < 0 else stop + 1
+        if any(text.find(field, start, stop) >= 0 for field in fields):
+            kept.append(text[start:stop])
+        start = stop + 1
+    return _ACCEPTED, kept, text[end:]
+
+
+def without_other_matches(text, fields):
+    """A slot text, already authenticated, whose ``accepted`` keeps only the matches with one of ``fields``.
+
+    For pages that show history, and never for Replay, a decision or anything
+    that is saved. A shared slot holds the matches of all Editions played in
+    it, almost all of its size. A frozen slot is equally valid while some of its
+    matches are not played yet, and its snapshot fingerprint covers no played
+    match. The strict model therefore still checks everything that is left. A
+    text of any other shape is returned whole. A match that were left out by
+    mistake is missing for the reader, which then has to find it in the
+    complete text or refuse.
+    """
+    parts = split_slot(text, fields)
+    return text if parts is None else parts[0] + ",".join(parts[1]) + parts[2]
 
 
 def _named_texts(rt, groups):

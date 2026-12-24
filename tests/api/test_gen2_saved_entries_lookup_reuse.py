@@ -97,3 +97,12 @@ def test_embedded_position_cannot_substitute_latest_payload_for_a_different_comm
     stored[a].result["entry"]["ordinal"] += 1
     with pytest.raises(G2IntegrityError, match="does not match the Saved Edition position"):
         published_entries(probe, earlier.edition_id)
+
+
+def test_a_published_slot_without_its_saved_decision_is_refused(monkeypatch):
+    probe, _, latest, stored, _, _, a, _, _ = _public_case(monkeypatch)
+    del stored[a]
+    with pytest.raises(G2IntegrityError, match="no exact Saved history"):
+        published_entries(probe)
+    rows, _ = published_entries(probe, latest.edition_id)  # that Edition does not depend on the lost one
+    assert [row["player_id"] for row in rows] == ["latest-published-applicant"]

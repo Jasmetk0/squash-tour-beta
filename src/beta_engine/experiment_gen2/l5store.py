@@ -30,9 +30,11 @@ import json
 import lzma
 import os
 import sqlite3
+import sys
 from pathlib import Path
 import zlib
 
+from beta_engine.experiment_gen2 import threaded_deflate
 from beta_engine.experiment_gen2.dense_archive import dense_archive, week_body
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 
@@ -142,6 +144,11 @@ def _authenticated_bytes(digest, body):
     return raw
 
 
+def packed_digest(body):
+    """Digest of a stored body as it is, without inflating it."""
+    return hashlib.sha256(body).digest()
+
+
 class Counters:
     __slots__ = (
         "blobs_read",
@@ -167,6 +174,8 @@ class Counters:
 
 class L5Store:
     archive_facts = None  # see archive_facts.py
+    read_trace = None  # see verified_heads.py: digest -> packed digest of each authenticated body
+    writable = False  # a read-only inspection never writes next to the career either
     finals_ahead = None  # see finals_ahead.py
     dense = None  # see dense_archive.py, only an opened writable store has one
 
@@ -179,7 +188,7 @@ class L5Store:
         self._compression_level = compression_level
         if not create and not os.path.exists(path):
             raise FileNotFoundError(path)
-        self.path, self.run_id = str(Path(path).resolve()), run_id
+        self.path, self.run_id, self.writable = str(Path(path).resolve()), run_id, True
         self.db = sqlite3.connect(self.path, isolation_level=None)
         try:
             if not create:
@@ -249,8 +258,12 @@ class L5Store:
         return reader
 
     def close(self):
+        # A process that never played has nothing to release, and must not load the engine here.
+        match_workers = sys.modules.get("beta_engine.experiment_gen2.match_workers")
         ahead, self.finals_ahead = self.finals_ahead, None
         try:
+            if match_workers is not None:
+                match_workers.release(self)
             if ahead is not None:
                 ahead.close()
         finally:
@@ -267,7 +280,7 @@ class L5Store:
         body = week_body(raw) if self.dense is not None else None
         packed = body is not None
         if not packed:
-            body = zlib.compress(raw, self._compression_level)
+            body = threaded_deflate.compress(raw, self._compression_level)
         cur = self.db.execute("INSERT OR IGNORE INTO l5_blobs VALUES (?, ?)", (digest, body))
         if cur.rowcount:
             if self.dense is not None and not packed:
@@ -284,6 +297,8 @@ class L5Store:
 
     def _inflate_bytes(self, digest, body):
         raw = _authenticated_bytes(digest, body)
+        if self.read_trace is not None:
+            self.read_trace[digest] = packed_digest(body)
         self.counters.blobs_read += 1
         self.counters.bytes_read += len(raw)
         return raw
@@ -310,16 +325,19 @@ class L5Store:
                                 break
                             body = self._read_blob_body(digest)
                         except Exception as failure:
-                            waiting.append((None, None, failure))
+                            waiting.append((None, None, None, failure))
                             source = iter(())
                             break
-                        waiting.append((digest, pool.submit(_authenticated_bytes, digest, body), None))
+                        packed = None if self.read_trace is None else pool.submit(packed_digest, body)
+                        waiting.append((digest, pool.submit(_authenticated_bytes, digest, body), packed, None))
                     if not waiting:
                         return
-                    digest, future, error = waiting.popleft()
+                    digest, future, packed, error = waiting.popleft()
                     if error is not None:
                         raise error
                     raw = future.result()
+                    if packed is not None and self.read_trace is not None:
+                        self.read_trace[digest] = packed.result()
                     del future
                     self.counters.blobs_read += 1
                     self.counters.bytes_read += len(raw)

@@ -36,7 +36,7 @@ def bind(monkeypatch, headers):
     )
     edition = SimpleNamespace(dates=lambda: {"main_open": SimpleNamespace(ordinal=0)})
     monkeypatch.setattr(history, "_saved_view", lambda opened, rev, project, **kwargs: project(probe, rows, 0))
-    monkeypatch.setattr(history, "published_entries", lambda probe, edition_id: ([], {"week": 2, "slot": 2}))
+    monkeypatch.setattr(history, "viewer_publication", lambda probe, edition_id: ([], {"week": 2, "slot": 2}))
     monkeypatch.setattr(history.native_qmain, "owned_edition", lambda pilot, edition_id: edition)
     monkeypatch.setattr(history, "_entry_step", lambda probe, edition, request: request["step"])
     return reads

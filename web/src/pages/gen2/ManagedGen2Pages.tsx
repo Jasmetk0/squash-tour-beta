@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router-dom'
 import {
   cancelManagedRunReservation, confirmManagedRun, listManagedPending, listManagedRuns, managedBranchPage, managedCapability,
   managedCapabilityKey, managedPage, managedPendingKey, managedRunsKey, previewManagedRun,
-  isManagedPlanKey, managedPlanProfile, managedExistingPortfolioProfile, managedPortfolioProfileId,
+  isFaxReference, isManagedPlanKey, managedPlanProfile, managedExistingPortfolioProfile, managedPortfolioProfileId,
   type CreateConfirm, type ManagedProfile, type ManagedRun,
 } from '../../api/gen2Managed'
 import {inspectManagedBranches, managedBranchesKey} from '../../api/gen2ManagedFork'
@@ -150,7 +150,10 @@ function CreateCareer({profiles, authoring, created}: {profiles: ManagedProfile[
       <p>{review.display_name} · {reviewedProfile?.label ?? (cs ? 'Konfigurace není dostupná' : 'Configuration unavailable')}</p>
       {reviewedProfile ? <p>{reviewedProfile.kind === 'manual'
         ? cs ? 'Prázdná kariéra bez balíčku, turnajů a hráčů.' : 'Empty career without a package, tournaments or players.'
-        : cs ? 'Izolovaná syntetická konfigurace, nikoliv historický balíček.' : 'Isolated synthetic configuration, not a historical package.'}</p>
+        : isFaxReference(reviewedProfile) ? cs
+          ? 'Referenční sezona světa FAX. S1 je příprava bez turnajů, všechny turnaje se hrají v S2.'
+          : 'Reference season of the FAX world. S1 is a preparation without tournaments; every tournament is played in S2.'
+          : cs ? 'Izolovaná syntetická konfigurace, nikoliv historický balíček.' : 'Isolated synthetic configuration, not a historical package.'}</p>
         : <p>{cs ? 'Požadavek nelze zopakovat, dokud není tato konfigurace dostupná.'
           : 'This request cannot be retried while its configuration is unavailable.'}</p>}
       {reviewedProfile?.kind === 'tour' && reviewedProfile.campaign && <ul>

@@ -99,6 +99,31 @@ ponech i původní datovou složku. Význam obnovy a kompletní kompatibilita
 stále podléhají separátnímu testování; samotné `--verify-backup`
 není end-to-end test skutečné obnovy Runu.
 
+## Experimentální kariéry Gen II
+
+Dvojklik na **Spustit_Squash_Engine_Gen2.bat** (nebo `SquashEnginePreview.exe --gen2`)
+otevře místo běžného Adminu samostatný Admin kariér Gen II na
+`http://127.0.0.1:8000/admin/runs/new`. Běží jen na portu 8000, takže nemůže být
+spuštěný zároveň s běžným režimem.
+
+1. Zadej název Runu a jako konfiguraci zvol **FAX reference season · 76 Editions, 1,040 players**.
+2. Potvrď vytvoření a otevři kariéru. S1 je příprava bez turnajů, všech 76 turnajů včetně
+   Finals se hraje v S2.
+3. Každý krok se nejdřív zkontroluje, potom provede a nakonec uloží tlačítkem
+   **Uložit turnajovou kariéru**. Uložení je dál výhradně ruční.
+4. Vybraný turnaj se nastavuje sám: nejdřív turnaj čekající na potvrzení výsledku,
+   potom právě hraný. Ruční volba platí do dalšího potvrzení výsledku.
+
+Data jsou v oddělené složce, běžné Runy ani jejich databáze se nemění:
+
+```text
+%LOCALAPPDATA%\SquashEngine\PreviewGen2\<celý source commit>
+```
+
+Zalohovat_Squash_Engine.bat kariéry Gen II nezahrnuje. Ukonči program přes Enter,
+počkej na `STOPPED / UKONCENO` a zkopíruj celou datovou složku. Výkonnostní přepínače
+Gen II jsou vypnuté.
+
 ## Co ověřuje sestavení
 
 Workflow vždy i pro Draft PR spouští úzké testy launcheru a skutečné Windows
@@ -107,6 +132,12 @@ diakritikou, s reálným Chromium, FastAPI a SQLite. Vytvoří prázdný Run jeh
 je první Save, ukončí proces, znovu jej spustí a porovná uloženou revizi. Ověří také
 konflikt portu a zachování zdrojové konfigurace. ZIP se zveřejní jen po úspěchu.
 To nedokazuje celé sportovní průchody ani 50sezonovou akceptaci.
+
+`tools/desktop/acceptance_gen2.py` potom ve stejné zabalené aplikaci založí přes stránku
+referenční FAX kariéru se 76 turnaji, dohraje ji k prvnímu potvrzenému výsledku, násilně
+ukončí proces s neuloženým krokem, ověří obnovu pracovní verze, řádný restart a veřejnou
+stránku přihlášek. Celou sezonu přehraje jen ruční spuštění workflow s volbou
+`gen2_full_season`; trvá hodiny.
 
 `windows-preview-win-amd64.lock.txt` připíná přesné verze a SHA-256 balíčků
 Pythonu pro sestavení na Windows x64 s CPythonem 3.12. Workflow je instaluje do

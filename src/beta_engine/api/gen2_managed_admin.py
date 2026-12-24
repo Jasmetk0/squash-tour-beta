@@ -1,5 +1,6 @@
 """Explicit, single-operator loopback Admin for backend-owned Gen II Runs."""
 
+import logging
 import re
 import sqlite3
 from asyncio import Lock
@@ -213,7 +214,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
 
     @app.get(BASE + "/capabilities")
     async def capabilities():
-        return {"enabled": True, "profiles": profiles.PROFILES, "manual_history": True,
+        return {"enabled": True, "profiles": profiles.listed_profiles(), "manual_history": True,
                 "calendar_authoring": True, "tour_opening_status": True}
 
     @app.get(BASE + "/profiles/{profile_id}")
@@ -277,6 +278,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         except ManagedConflictError as exc:
             raise HTTPException(409, "Career name or creation command conflicts with an existing reservation") from exc
         except (ManagedRegistryError, OSError, ValueError) as exc:
+            # The page gets no internal detail; the operator's own log keeps the cause.
+            logging.getLogger(__name__).exception("Managed career creation did not complete")
             raise HTTPException(409, "Creation is incomplete; retry the same reviewed command") from exc
         finally:
             reviewed.reset(review_token)

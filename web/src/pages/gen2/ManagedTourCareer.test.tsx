@@ -43,6 +43,28 @@ describe('managed synthetic tournament UI', () => {
   })
   afterEach(() => {cleanup(); vi.unstubAllGlobals()})
 
+  it('offers all 76 FAX Editions and follows the one that waits for confirmation', async () => {
+    const entryPortfolio = Array.from({length:76},(_,i) => ({edition_id:`FAX-V03-E${String(i).padStart(2,'0')}`,label:`Edition ${i}`}))
+    const fax: TourProfile = {id:'fax-reference-v03-season-v1',kind:'tour',label:'FAX reference season',edition_id:'entry-portfolio',
+      entry_count:0,adoption_schema:'native_qmain_auto_entry.v1',auto_entry:true,entryPortfolio}
+    const waiting = entryPortfolio[40].edition_id
+    const current = view()
+    const week = current.state.week
+    vi.stubGlobal('fetch',vi.fn(async () => json({...current,
+      entry_portfolio:{saved_slot:[1,1],edition_lists:entryPortfolio.map(row => ({edition_id:row.edition_id,applications:[],draw_outcome:null}))},
+      state:{...current.state,editions:[{edition:{edition_id:waiting,name:'Edition 40',week,announcement_week:week},
+        submissions:[],field:null,draw:null,tournament_fingerprint:hash('3'),result_confirmed:false}]},
+    },'proof')))
+    page(undefined,undefined,fax)
+    const select = await screen.findByLabelText('Selected Edition')
+    expect(select).toHaveValue(waiting)
+    expect(select.querySelectorAll('option')).toHaveLength(76)
+    expect(screen.getByRole('button',{name:'Review: Confirm tournament result'})).toBeEnabled()
+    expect(screen.getByText('Entries of current and coming tournaments (76)')).toBeInTheDocument()
+    await userEvent.selectOptions(select,entryPortfolio[2].edition_id)
+    expect(screen.getByRole('button',{name:'Review: Confirm tournament result'})).toBeDisabled()
+  })
+
   it('shows a verified opening week before exposing any controls and replaces it with the full view', async () => {
     let finish!: (response:Response) => void
     const full = new Promise<Response>(resolve => {finish = resolve})

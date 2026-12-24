@@ -65,3 +65,22 @@ it('accepts versioned forecast decide only and authenticates Admin-only cutoff n
   expect(() => readCommitmentAttention([{...warning,editions:[...editions].reverse()}],context)).toThrow('Invalid authenticated')
   expect(() => readCommitmentAttention([{...warning,reason:'automatic_penalty'}],context)).toThrow('Invalid authenticated')
 })
+
+it('reads the Entry view and commands of the complete FAX season', () => {
+  const ids = Array.from({length:75},(_,i) => `FAX-V03-E${String(i).padStart(2,'0')}`).concat('FAX-V03-WTF')
+  const lists = ids.map(edition_id => ({edition_id,draw_outcome:null,applications:[]}))
+  expect(readPortfolio({edition_lists:lists,saved_slot:[57,1]})?.editions).toHaveLength(76)
+  expect(() => readPortfolio({edition_lists:[{...lists[0],edition_id:'FAX-V03-../x'}],saved_slot:null})).toThrow('Invalid authenticated')
+  const base = {schema_version:'native_entry_portfolio_slot.v1',ordinal:1}
+  const draw = {edition_id:'FAX-V03-B01',stage:'draw',command_id:'native-portfolio:draw:FAX-V03-B01',
+    data:{...base,stage:'draw',edition_id:'FAX-V03-B01'}}
+  expect(readPendingPortfolioEntry(draw,62)?.data).toEqual(draw.data)
+  for (const stage of ['finals-admission','finals-draw']) {
+    const finals = {edition_id:'entry-portfolio',stage,command_id:`native-portfolio:${stage}:115:1`,
+      data:{...base,stage,edition_id:null}}
+    expect(readPendingPortfolioEntry(finals,115)?.data).toEqual(finals.data)
+    expect(() => readPendingPortfolioEntry(finals,116)).toThrow('exact Run position')
+    expect(() => readPendingPortfolioEntry({...finals,command_id:`native-portfolio:${stage}:115:2`,
+      data:{...finals.data,ordinal:2}},115)).toThrow('exact Run position')
+  }
+})

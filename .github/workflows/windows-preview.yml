@@ -20,6 +20,9 @@ on:
       - 'src/beta_engine/infrastructure/world_package_storage.py'
       - 'src/beta_engine/infrastructure/atomic_json_file.py'
       - 'Spustit_Squash_Engine.bat'
+      - 'Spustit_Squash_Engine_Gen2.bat'
+      - 'src/beta_engine/experiment_gen2/managed_profiles.py'
+      - 'src/beta_engine/experiment_gen2/native_fax_v03_season.py'
       - 'Zalohovat_Squash_Engine.bat'
       - 'docs/WINDOWS_PREVIEW.md'
   push:
@@ -41,9 +44,17 @@ on:
       - 'src/beta_engine/infrastructure/world_package_storage.py'
       - 'src/beta_engine/infrastructure/atomic_json_file.py'
       - 'Spustit_Squash_Engine.bat'
+      - 'Spustit_Squash_Engine_Gen2.bat'
+      - 'src/beta_engine/experiment_gen2/managed_profiles.py'
+      - 'src/beta_engine/experiment_gen2/native_fax_v03_season.py'
       - 'Zalohovat_Squash_Engine.bat'
       - 'docs/WINDOWS_PREVIEW.md'
   workflow_dispatch:
+    inputs:
+      gen2_full_season:
+        description: Play all 76 Editions of the Gen II FAX season (takes hours)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -56,7 +67,7 @@ jobs:
   portable-windows:
     name: Portable Windows build and restart acceptance
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.gen2_full_season && 350 || 60 }}
     env:
       PYTHONPATH: ${{ github.workspace }}/src
     steps:
@@ -102,6 +113,11 @@ jobs:
         run: python -m playwright install chromium
       - name: Exercise actual frozen application and persisted Run after restart
         run: python tools/desktop/acceptance.py --package dist/SquashEnginePreview --evidence "${{ runner.temp }}/windows-preview-evidence"
+      - name: Play the 76-Edition Gen II FAX career in the frozen application
+        run: >-
+          python -m tools.desktop.acceptance_gen2 --package dist/SquashEnginePreview
+          --evidence "${{ runner.temp }}/windows-preview-evidence"
+          ${{ inputs.gen2_full_season && '--full-season' || '' }}
       - name: Publish tested portable folder as one ZIP
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

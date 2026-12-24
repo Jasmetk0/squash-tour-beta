@@ -9,6 +9,7 @@ import re
 import sqlite3
 from contextlib import closing
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from itertools import pairwise
 from pathlib import Path
 
@@ -42,6 +43,7 @@ CAMPAIGN = "synthetic-w52-reviewed-campaign-v1"
 AUTO_ENTRY = "synthetic-w52-auto-entry-v1"
 ENTRY_PORTFOLIO = "synthetic-w52-entry-portfolio-v1"
 FAX_CLOCK = "synthetic-fax-clock-w61-v1"
+FAX_REFERENCE = "fax-reference-v03-season-v1"
 CAMPAIGN_SCOPE = "native_qmain_reviewed_campaign.v1"
 PLAN_PREFIX = "synthetic-w52-plan-v1-"
 EXTENDED_PLAN_PREFIX = "synthetic-w52-plan-v2-"
@@ -52,6 +54,13 @@ _PLAN_V2 = re.compile(EXTENDED_PLAN_PREFIX + r"[sx][0-9]{2}(?:-[sx][0-9]{2}){2,7
 def is_plan_key(key):
     """Recognize the managed recipe namespace, including malformed keys for errors."""
     return isinstance(key, str) and key.startswith((PLAN_PREFIX, EXTENDED_PLAN_PREFIX))
+
+
+def _edition_label(edition):
+    week = edition.payload["week"]
+    if week["calendar"]["weeks_per_year"] == 52:
+        return edition.payload["name"]
+    return f"S{week['season_index'] + 1} W{week['week']:02d} · {edition.payload['name']}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,6 +83,7 @@ class ReviewedTourProfile:
     auto_entry: bool = False
     entry_portfolio: bool = False
     play_week: int = 4
+    fax_reference: bool = False
 
     @property
     def campaign(self):
@@ -85,14 +95,21 @@ class ReviewedTourProfile:
             world_package_id="official_fax_world", seed=self.seed, target_pool_size=self.population,
         )
 
+    def portfolio_order(self, entities):
+        """A whole season reads by date; the small authored portfolio keeps its order."""
+        if not self.fax_reference:
+            return entities
+        return sorted(entities, key=lambda edition: (
+            edition.payload["week"]["season_index"], edition.payload["week"]["week"], edition.source_entity_id))
+
     def capability(self):
         if self.entry_portfolio:
             document = package(self)
             return {"id": self.key, "kind": "tour", "label": self.label, "edition_id": self.edition_id,
                     "auto_entry": True, "entry_portfolio": True,
                     "source_fingerprint": document.source_fingerprint,
-                    "edition_portfolio": [{"edition_id": edition.source_entity_id, "label": edition.payload["name"]}
-                                          for edition in document.entities]}
+                    "edition_portfolio": [{"edition_id": edition.source_entity_id, "label": _edition_label(edition)}
+                                          for edition in self.portfolio_order(document.entities)]}
         if self.auto_entry:
             return {"id": self.key, "kind": "tour", "label": self.label, "edition_id": self.edition_id,
                     "auto_entry": True, "source_fingerprint": package(self).source_fingerprint}
@@ -170,9 +187,41 @@ FAX_CLOCK_PROFILE = replace(
 )
 
 
+# The complete reviewed FAX v0.3 season: 1,040 players, 61 weeks and 76 Editions
+# including the Finals. Season S1 is the preparation without tournaments.
+FAX_REFERENCE_PROFILE = replace(
+    REVIEWED[AUTO_ENTRY], key=FAX_REFERENCE,
+    label="FAX reference season · 76 Editions, 1,040 players",
+    edition_id="entry-portfolio", clock=RunCalendar.fax_default(start_year=2030, season_count=2),
+    population=1040, seed=2030001, entry_portfolio=True, fax_reference=True,
+)
+
+
+@lru_cache(maxsize=1)
+def _fax_reference_package():
+    """Immutable reviewed input; building it for every request would cost 0.4 s."""
+    from beta_engine.experiment_gen2.native_fax_v03_season import (
+        build_fax_v03_portfolio_document,
+        load_fax_v03_design,
+    )
+
+    return build_fax_v03_portfolio_document(
+        load_fax_v03_design(), FAX_REFERENCE_PROFILE.clock, chronological_closure=True,
+    )
+
+
+@lru_cache(maxsize=1)
+def _fax_reference_evidence():
+    document = _fax_reference_package()
+    graph = _read_edition_document(document.entities, FAX_REFERENCE_PROFILE.clock, document.explicit_scope)
+    return _edition_evidence(document, graph)
+
+
 def package(profile=None):
     if profile is None:
         profile = REVIEWED[TOUR]
+    if profile.fax_reference:
+        return _fax_reference_package()
     if profile.entry_portfolio:
         from beta_engine.experiment_gen2.native_entry_portfolio import reviewed_package
 
@@ -243,12 +292,24 @@ PROFILES = (
 )
 
 
+@lru_cache(maxsize=1)
+def _fax_reference_capability():
+    return FAX_REFERENCE_PROFILE.capability()
+
+
+def listed_profiles():
+    """The creation catalogue. The FAX season is built on the first request, not on import."""
+    return (*PROFILES, _fax_reference_capability())
+
+
 def resolve_profile(key):
     """Resolve immutable catalogue keys, never a package path or custom rules."""
     if key == ENTRY_PORTFOLIO:
         return PORTFOLIO_PROFILE
     if key == FAX_CLOCK:
         return FAX_CLOCK_PROFILE
+    if key == FAX_REFERENCE:
+        return FAX_REFERENCE_PROFILE
     static = REVIEWED.get(key) if isinstance(key, str) else None
     if static is not None:
         return static
@@ -329,7 +390,9 @@ def inspect_identity(path: Path, name: str, key: str | None):
             if profile is not None:
                 source = origin["edition_package"]
                 expected_package = package(profile)
-                if profile.campaign or profile.auto_entry:
+                if profile.fax_reference:
+                    matches = source == _fax_reference_evidence()
+                elif profile.campaign or profile.auto_entry:
                     graph = _read_edition_document(expected_package.entities, profile.clock, expected_package.explicit_scope)
                     matches = source == _edition_evidence(expected_package, graph)
                 else:

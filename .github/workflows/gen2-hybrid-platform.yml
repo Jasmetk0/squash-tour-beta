@@ -193,5 +193,6 @@ jobs:
           tests/api/test_gen2_managed_fax_reference.py
           tests/api/test_gen2_saved_reader.py
           tests/api/test_gen2_closed_seasons.py
+          tests/experiment_gen2/test_portable_crypto_library.py
           tests/experiment_gen2/test_history_lookup.py
           tests/experiment_gen2/test_sealed_matches.py

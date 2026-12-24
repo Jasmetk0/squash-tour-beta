@@ -42,7 +42,9 @@ def _crypto_path():
         return ctypes.util.find_library("crypto")
     # Standard 64-bit CPython installers ship the OpenSSL 3 runtime with
     # their own DLLs. Never resolve a bare DLL from the Run or current folder.
-    folder = Path(sys.base_prefix).resolve() / "DLLs"
+    # The portable application carries the same library in its own runtime folder.
+    bundled = getattr(sys, "_MEIPASS", None) if getattr(sys, "frozen", False) else None
+    folder = Path(bundled).resolve() if bundled else Path(sys.base_prefix).resolve() / "DLLs"
     library = folder / "libcrypto-3.dll"
     if library.is_file() and library.resolve().parent == folder:
         return str(library)

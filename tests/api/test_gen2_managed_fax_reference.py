@@ -1,7 +1,5 @@
 """The complete FAX reference season as an ordinary managed career over real HTTP."""
 
-import sqlite3
-from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -53,11 +51,11 @@ def test_career_with_1040_players_opens_and_survives_a_restart(tmp_path):
 
 
 def test_catalogue_refuses_a_career_of_another_package(tmp_path):
-    path = tmp_path / "career.sqlite"
-    preview = profiles.opening(path, "Other", profiles.ENTRY_PORTFOLIO)
-    profiles.opening(path, "Other", profiles.ENTRY_PORTFOLIO, confirmation=preview["preview_fingerprint"])
-    with closing(sqlite3.connect(path)) as db:
-        assert db.execute("SELECT count(*) FROM l5_revisions").fetchone() == (1,)
+    root = tmp_path / "managed"
+    # Its own process: the runtime format is chosen once per process.
+    with serve_managed(root) as (client, _, __):
+        create(client, "Other", profiles.ENTRY_PORTFOLIO, "other-creation")
+    path, = root.rglob("career.sqlite")
     profiles.inspect_identity(path, "Other", profiles.ENTRY_PORTFOLIO)
     with pytest.raises(ValueError, match="reviewed synthetic package"):
         profiles.inspect_identity(path, "Other", PROFILE)

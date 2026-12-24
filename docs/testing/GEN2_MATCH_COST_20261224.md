@@ -84,10 +84,80 @@ nebyly správně zapojené do CI.
   Tabulky výše proto uvádějí součet příkazů i celek zvlášť.
 - Neměřeno: Windows, ARM, S3 v celé délce.
 
+## Kam teď jde čas
+
+Vzorkovací profil S1, týdny 30–34, navržený profil přepínačů, kód před opravami
+po kontrole. Podíly se překrývají (volající zahrnuje volané), proto se nesčítají.
+
+**Pomocné procesy, výpočet zápasu:** samotná výměna (`_simulate_hidden_control_rally`)
+29 %, zakládání modelů Pydantic 28 %, zakládání objektů s otiskem 19 %, stavba
+výsledku na konci zápasu 14 %, stav únavy 9 %, herní plány 9 %, balení pro hlavní
+proces 9 %. Žádné jednotlivé horké místo.
+
+**Hlavní proces, čas příkazů:** náhled 48 %, provedení 46 %. Napříč tím převod
+modelů na text 19 %, otisk celého turnaje 13 %, binární důkaz nezměněných zápasů
+11 %, přihlášky 19 %, zmrazení slotu 10 %, přechod týdne 9 %, načítání zápasů od
+pomocných procesů 6 %.
+
+## Slepé uličky z celé práce na simulaci (#2379, #2395, #2403, #2408, #2417)
+
+- Komprese slotů v dalším vlákně ještě před Save: pod 1 %.
+- Příprava dalšího slotu po Save: asi 1 %, viz výše.
+- Čtvrtý pomocný proces na čtyřech jádrech: stejně rychlé jako tři.
+- Vektorové instrukce (SIMD) pro osévání generátorů: pomalejší než obyčejná
+  celá čísla vedle sebe, proto je pro ně vektorizace výslovně vypnutá.
+- Měření pod profilerem nebo vedle jiné úlohy: rozdíly pod 5 % se v něm ztratí.
+  Rozhodovat jen podle párů A B B A na nečinném stroji.
+
+## Co bych dělal dál
+
+1. **Nejdřív začlenit a zapnout, co už je.** Profil #2414 po nočních testech.
+   Zisk z přepínačů (na jiném stroji 1 157 → 536 s na sezónu) je mnohem větší než
+   cokoli, co zbývá v drobných úpravách.
+2. **Neopakovat důkaz zmrazeného zápasu uvnitř jednoho příkazu.** Zápas se během
+   svého života převádí na text asi třikrát a kontroluje pětkrát až šestkrát.
+   Hranice zisku je asi pětina až čtvrtina času hlavního procesu (odhad z profilu,
+   ne měření). Mění to model důvěry, rozhoduje Radim.
+3. **Přihlášky:** 19 % času příkazů, plochý profil. Vyplatí se až po bodech 1 a 2.
+4. **Drobnosti bez rizika, každá asi do 1 %:** držet připravený text slotu jako
+   bajty místo textu a zapamatovat `counter_fit` v herních plánech.
+
+### Úvaha o výpočtu zápasu v C++ (nezačato, čeká na Radima)
+
+- **Proč:** zápas trvá asi 55 ms procesoru a zápasy berou zhruba polovinu veškeré
+  práce procesoru. Horní hranice zisku na počítači s jedním nebo dvěma volnými
+  jádry je tedy asi polovina. Na čtyřech jádrech je menší, protože pomocné procesy
+  už dnes běží vedle hlavního a brzdí hlavně ten.
+- **Nestačí přepsat výměnu.** Ta je jen asi 29 % zápasu. Zbytek jsou modely, otisky
+  a protokol událostí. C++ by muselo vyrábět rovnou celý výsledek včetně otisků
+  událostí a kanonického textu, a Python by ho načetl až při potřebě.
+- **Největší riziko je shoda na poslední bit:** pořadí operací s desetinnými čísly,
+  přesný součet `sum()` v CPython 3.12, `round()` a zápis čísel. Překladač nesmí
+  slučovat násobení a sčítání (FMA) a výsledek musí být stejný na Windows, Linuxu
+  a ARM. Generátor náhodných čísel, otisky a zápis textu v C++ už shodné jsou.
+- **Postup, který bych zvolil:** Python zůstane referencí a záložní cestou, přepínač
+  s režimem `verify` počítá obojí. Po částech: nejdřív únava (samostatná, 9 %), pak
+  výměna, nakonec protokol a text. Každá část se porovná na tisících skutečných
+  zápasů a okrajových případech. Replay musí umět běžet čistě v Pythonu.
+- **Rozsah:** domény zápasu mají asi 7 200 řádků Pythonu. Je to samostatná etapa a
+  zdvojnásobí místa, která se musí měnit při každé změně sportovních pravidel. Proto
+  bych ji začal, až budou pravidla výměny a kalibrace stabilní.
+- Související krok je nový formát historie, který by neopakoval 1 040 hráčů v každém
+  slotu. Pomohl by databázi, otevírání i zmrazení slotu. Taky čeká na Radima.
+
+## Jak navázat
+
+- Větev `claude/project-thread-3w3uki-sim2`, základ `buuk` `e1bed543f`. Po každé
+  změně `.hpp` nebo `.cpp` spustit `python tools/build_gen2_canonical.py --replace`.
+- Shoda se pozná podle kořenů všech revizí stejné kariéry na stejné verzi Pythonu,
+  potom úplným Replayem kódem základu.
+- Testy této změny: `tests/experiment_gen2/test_gen2_shared_texts.py`,
+  `tests/experiment_gen2/test_gen2_match_rng.py`, `tests/api/test_gen2_slot_records.py`.
+
 ## Názor
 
-Profil je teď plochý. Asi polovina práce procesoru je samotný výpočet zápasů v
-Pythonu, zbytek se dělí mezi převody, otisky, přihlášky a přechody, každý v
-jednotkách procent. Další drobné úpravy by přidávaly riziko za procenta. Větší
-krok jsou jen dvě rozhodnutí, která čekají na Radima: výpočet zápasu v C++ a
-nový formát zápasové historie, který by neopakoval hráče v každém slotu.
+Profil je teď plochý. Další drobné úpravy by přidávaly riziko za procenta. Větší
+krok jsou jen rozhodnutí výše: důkazy uvnitř příkazu, zápas v C++ a nový formát
+historie. Engine je dnes rychlejší, ale také složitější: cest se stejným výsledkem
+je mnoho a drží je pohromadě jen porovnávací režimy a testy. Po ustálení profilu
+bych proto staré cesty, které už nikdo nepoužívá, raději odstranil než přidával nové.

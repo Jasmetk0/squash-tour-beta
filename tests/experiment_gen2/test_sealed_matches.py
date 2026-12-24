@@ -124,7 +124,8 @@ def test_only_a_history_page_can_create_a_sealed_match():
 def test_the_editions_of_a_slot_come_from_its_authorities(monkeypatch):
     monkeypatch.setattr(sealed_matches, "_known", {})
     text = ('{"accepted":[{"audit_reason":"x","match_id":"a:1","edition_id":"no"}],'
-            '"authorities":[{"edition":{"edition_id":"a"}},{"edition":{"edition_id":"b"}}],"branch_id":"b",'
+            '"authorities":[{"edition":{"edition_id":"a"},"field":{"below_qualification_cut_player_ids":["p"],"branch_id":"b",'
+            '"edition_id":"no"}},{"edition":{"edition_id":"b"}}],"branch_id":"b",'
             '"scheduled":[{"edition_id":"c"}]}')
     digest = hashlib.sha256(text.encode()).hexdigest()
     assert sealed_matches.may_concern(digest, {"c": 1})  # unknown content is always read

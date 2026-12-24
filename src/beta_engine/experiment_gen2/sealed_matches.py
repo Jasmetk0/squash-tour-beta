@@ -18,8 +18,8 @@ decodes strictly and compares.
 """
 
 import hashlib
+import json
 import os
-import re
 
 from pydantic import BaseModel, ConfigDict, PrivateAttr
 
@@ -37,7 +37,7 @@ from beta_engine.experiment_gen2.history_lookup import split_slot
 FLAG = "SQUASH_GEN2_SEALED_MATCHES"
 MAX_KNOWN = 20_000
 _known = {}  # digest of a slot -> its Editions; a property of the content, so of the digest
-_EDITION = re.compile(r'"edition_id":"([^"\\]+)"')
+_AUTHORITIES = '],"authorities":'
 
 
 def mode():
@@ -127,8 +127,8 @@ def editions(text):
     parts = split_slot(text, ())
     if parts is None:
         return None
-    end = parts[2].find('],"branch_id":')
-    return frozenset(_EDITION.findall(parts[2], 0, end)) if end > 0 else None
+    authorities, _ = json.JSONDecoder().raw_decode(parts[2], len(_AUTHORITIES))
+    return frozenset(authority["edition"]["edition_id"] for authority in authorities)
 
 
 def may_concern(digest, ids):

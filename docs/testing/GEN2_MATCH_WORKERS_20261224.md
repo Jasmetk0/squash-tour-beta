@@ -88,6 +88,29 @@ opačném pořadí (nejdřív tato větev). Všech 169 příkazů a konečný ot
 Špička paměti celého stromu procesů v tomto úseku je 2 973 místo 2 533 MiB
 (+17 %), vzorkovaná jednou za sekundu. Limit 8 GiB má velkou rezervu.
 
+### Windows
+
+Runner GitHubu `windows-2022`, 4 jádra, CPython 3.12.10. Nová kariéra S0 a první
+týdny S1 (cíl ordinal 70, 866 zápasů), čtyři běhy v pořadí A B B A na jednom
+stroji. Obě strany mají stejný kód této větve, liší se jen čtyři nové přepínače.
+Workflow `gen2-match-workers-bench.yml`, všechny čtyři kariéry shodné:
+
+| Čas (s) | vypnuto (2 běhy) | zapnuto (2 běhy) | změna průměru |
+|---|---:|---:|---:|
+| **Celý běh** | 228,8 / 224,0 | 158,0 / 155,8 | **−31 %** |
+| Zápasové sloty | 117,2 / 114,1 | 65,6 / 63,9 | −44 % |
+| Potvrzení turnajů | 7,4 / 7,3 | 3,4 / 3,3 | −54 % |
+| Přechody týdne včetně Save | 67,4 / 66,5 | 53,5 / 53,4 | −20 % |
+
+Úsek obsahuje celou S0 bez zápasů, proto je celkový zisk menší než u celé S1.
+
+### Kolik pomocných procesů
+
+S1 W30 až W36 na čtyřech jádrech, vždy stejné identity, po jednom běhu. Zápasové
+sloty trvaly se dvěma procesy 56,2 s, se třemi 47,0 s a se čtyřmi 48,5 s. Na
+čtyřech jádrech tedy stačí tři (`SQUASH_GEN2_MAX_READERS=3`), ušetří paměť a
+nechají jádro volné pro Admin.
+
 ### Úplný Replay a kontrolní běh
 
 - Úplný Replay S0 a S1 odehraných s novými přepínači, sám bez jediného přepínače
@@ -128,8 +151,8 @@ Je opravená s testem.
 
 ## Meze
 
-- Rychlost není měřená na Windows. Funkce tam ověřuje
-  `gen2-hybrid-platform.yml`.
+- Na Windows je změřený jen začátek kariéry, ne celá sezóna ani desktopová
+  aplikace. Funkce tam ověřuje `gen2-hybrid-platform.yml`.
 - Zisk závisí na volných jádrech. Na jednom nebo dvou jádrech procesy nevzniknou
   nebo pomohou málo.
 - Dvě výchozí čtečky historie v Adminu kontrolují jen volnou paměť, ne celý strom
@@ -143,7 +166,7 @@ Je opravená s testem.
   Podle profilu by to ušetřilo jen 1 až 2 %, proto jsem ho nechal.
 - Komprese slotů na pozadí před Save (dřívější pokus): méně než 1 %.
 
-## Co zbývá
+## Co zbývá a můj názor
 
 Profil příkazů je teď plochý, žádná položka nepřesahuje asi 15 %. Slot stojí
 zhruba 0,55 s bez ohledu na počet zápasů a dalších 31 ms za zápas (odhad z
@@ -151,3 +174,20 @@ proložení sedmi týdnů S1). Samotný MatchEngine nemá jedno horké místo, z
 asi 79 ms. Větší skok by vyžadoval buď zápasový výpočet v C++, nebo rozhodnutí,
 že se zmrazený hotový zápas v jednom příkazu nemusí dokazovat opakovaně. To druhé
 mění model důvěry a patří Radimovi.
+
+Doporučené pořadí: nejdřív #2399, pak #2406 a #2407, potom tato větev. Přepínače
+bych zapínal po jednom, `CONTENT_GUARD` a `DRAW_PLAN_REUSE` jako první, protože
+nemají pomocné procesy. `MATCH_WORKERS` až po delším používání ve skutečné
+desktopové aplikaci.
+
+**Co mě znepokojuje**
+
+- Přepínačů výkonu je už přes patnáct a některé fungují jen v kombinaci. Testuje
+  se hlavně „vše vypnuto“ a „vše zapnuto“. Doporučuji jeden pojmenovaný profil,
+  který by po ověření nahradil jednotlivé přepínače.
+- Zrychlení často jen obchází opakované dokazování téhož obsahu. Kdyby události
+  držely svůj ověřený kanonický text, většina otisků by odpadla bez dalších
+  pamětí a přepínačů. Je to ale zásah do architektury a potřebuje rozhodnutí.
+- Únik paměti přes nativní modul nezachytil žádný test ani měření paměti hlavního
+  procesu, našla ho až nezávislá kontrola. Delší kariéry by měly mít v CI
+  hlídaný růst paměti na zápas.

@@ -4,14 +4,17 @@ from types import SimpleNamespace
 
 import pytest
 
+from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.wild_card_authority import TournamentWildCardAuthority
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from beta_engine.experiment_gen2.native_creation import _prepare, create
 from beta_engine.experiment_gen2.native_entry_portfolio import _original_draw
+from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
 from tests.api.test_gen2_ordinary_template_opening_parallel_draws import (
     EARLY, LATER, _check_publication, _recover,
 )
-from tests.api.test_gen2_ordinary_template_package import EVENT, _audit_saved_evidence, _create, _play
-from tests.api.test_gen2_ordinary_template_prior_publication import _pilot
+from tests.api.test_gen2_ordinary_template_package import CLOCK, EVENT, _audit_saved_evidence, _create, _play
+from tests.api.test_gen2_ordinary_template_prior_publication import _generation, _pilot
 from tests.api.test_gen2_ordinary_template_seed_execution import OPEN28, OPEN32, _assert_seed_binding, _exercise_seeded
 from tests.api.test_gen2_ordinary_template_w1_draw import _closed, _players, _step
 
@@ -103,11 +106,6 @@ def test_w1_direct_32_without_wc(tmp_path):
 
 
 def test_valid_draw_cannot_cross_run_or_edition_review():
-    from beta_engine.experiment_gen2.native_creation import _prepare
-    from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
-    from tests.api.test_gen2_ordinary_template_package import CLOCK
-    from tests.api.test_gen2_ordinary_template_prior_publication import _generation
-
     request = _opening()
     spec, = _pilot(request).editions
     root, facts = _prepare("Synthetic native W52", CLOCK, _generation(96), compile_native_template_package(request))
@@ -131,7 +129,7 @@ def test_valid_draw_cannot_cross_run_or_edition_review():
 def test_prior_draw_precedes_other_live_entry_and_survives_list_closure(tmp_path):
     from tests.api.test_gen2_native_entry_portfolio import finish_due
     from tests.api.test_gen2_ordinary_template_l5_bulletin import _with_notice
-    from tests.api.test_gen2_ordinary_template_package import CLOCK, _play, _selection, _source
+    from tests.api.test_gen2_ordinary_template_package import _selection, _source
 
     req = _opening()
     early, = req.editions
@@ -174,11 +172,6 @@ def test_prior_draw_precedes_other_live_entry_and_survives_list_closure(tmp_path
 
 
 def test_w1_cannot_fill_a_missing_qualifier_with_a_live_player():
-    from beta_engine.experiment_gen2.native_creation import _prepare
-    from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
-    from tests.api.test_gen2_ordinary_template_package import CLOCK
-    from tests.api.test_gen2_ordinary_template_prior_publication import _generation
-
     # 28 Main, 16 Q submissions and one explicit Q withdrawal.
     request = _closed(_players(), version=7, effective=-2, play=1, shape=OPEN32, with_wc=False)
     doc = compile_native_template_package(request)
@@ -186,10 +179,11 @@ def test_w1_cannot_fill_a_missing_qualifier_with_a_live_player():
         _prepare("Synthetic native W52", CLOCK, _generation(96), doc)
 
 
-def _pair(*, different_venues):
+def _pair(*, different_venues, other_q_offset=0):
     ids = _players()
     req = _closed(ids, version=7, effective=-2, play=1)
-    other, = _closed(ids, version=7, effective=-2, play=1, event="synthetic-z").editions
+    other, = _closed(ids, version=7, effective=-2, play=1, event="synthetic-z",
+                     slot_offsets=(other_q_offset, 0)).editions
     if different_venues:
         profile = other.profile.model_copy(update={"site_id": "synthetic-other"})
         other = other.model_copy(update={"profile": profile})
@@ -199,11 +193,6 @@ def _pair(*, different_venues):
 
 
 def test_two_prior_draws_cannot_commit_same_players_at_incompatible_sites():
-    from beta_engine.experiment_gen2.native_creation import _prepare
-    from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
-    from tests.api.test_gen2_ordinary_template_package import CLOCK
-    from tests.api.test_gen2_ordinary_template_prior_publication import _generation
-
     doc = compile_native_template_package(_pair(different_venues=True))
     with pytest.raises(ValueError, match="Unresolved player commitments: .*share potential match slots"):
         _prepare("Synthetic native W52", CLOCK, _generation(96), doc)
@@ -220,6 +209,7 @@ def test_same_site_preserves_two_distinct_sources_and_existing_slot_review(tmp_p
             adopted = _step(tour, "adopt-draw")
             assert adopted["edition_id"] == eid
             assert adopted["original_draw_fingerprint"] == schedule["prestart_draws"][eid]
+            assert adopted["commitment_review"] == career.opening["prestart_commitment_review"]
             warning, = adopted["commitment_review"]
             assert warning["kind"] == "potential_schedule_overlap"
             assert warning["players_in_both_fields"] == 40
@@ -229,8 +219,14 @@ def test_same_site_preserves_two_distinct_sources_and_existing_slot_review(tmp_p
         common = set.intersection(*(set(src["draw_input"]["qualification_player_ids"]) for src in sources.values()))
         assert len(common) == len(conflicts) == 16
         assert {c["player_id"] for c in conflicts} == common
-        assert all(len(set(c["match_ids"])) == 2 for c in conflicts)
-        assert before["next_slot"]["remaining"] == 16
+        slot = before["next_slot"]
+        assert slot["number"] == 1 and slot["remaining"] == 16 and slot["completed"] == 0
+        matches = {m["match_id"]: m for m in slot["matches"]}
+        assert len(matches) == 16
+        for conflict in conflicts:
+            pair = [matches[mid] for mid in conflict["match_ids"]]
+            assert len(pair) == 2 and {m["edition_id"] for m in pair} == set(sources)
+            assert all(conflict["player_id"] in (m["player_a_id"], m["player_b_id"]) for m in pair)
         assert "collides in" in str(tour.review("next-slot", "blocked-slot", expected=409))
         for mid in conflicts[0]["match_ids"]:
             error = tour.review("next-match", "blocked-" + mid, data={"match_id": mid}, expected=409)
@@ -288,6 +284,7 @@ def _adopt_staggered(tour, request, sources):
 def test_w1_staggered_play_through_joint_publication(tmp_path):
     request = _staggered()
     career = _create(tmp_path, request, players=96)
+    assert "prestart_commitment_review" not in career.opening
     order = tuple(reversed(request.editions))
     with career.serve() as tour:
         proofs = _adopt_staggered(tour, request, career.opening["prestart_draws"])
@@ -313,3 +310,68 @@ def test_w1_staggered_play_through_joint_publication(tmp_path):
              notice_cuts=[[i, [EARLY, LATER]] for i in range(3)])
     print(f"W52 W1 staggered M28+M32 shared=40 Q=24 Main=58 matches=82 rallies={rallies} "
           "ranking=W3 replay=2 restore=2 fork=1")
+
+
+def test_preview_pins_shared_positions_without_claiming_actual_collisions(tmp_path):
+    path = tmp_path / "never-confirmed.sqlite"
+    args = dict(name="Synthetic native W52", clock=CLOCK, generation=_generation(96))
+    request = _pair(different_venues=False)
+    doc = compile_native_template_package(request)
+    preview = create(path, edition_package=doc, **args)
+    assert preview.pop("preview_only") is True
+    fingerprint = preview.pop("preview_fingerprint")
+    assert canonical_hash(preview) == fingerprint
+    note, = preview.pop("prestart_commitment_review")
+    assert note == {
+        "editions": [EVENT, "synthetic-z"], "kind": "potential_schedule_overlap",
+        "players_in_both_fields": 40,
+        "shared_planned_positions": [[0, 1], [0, 2], *[[1, i] for i in range(1, 6)]],
+    }
+    with pytest.raises(ValueError, match="Creation inputs changed"):
+        create(path, edition_package=doc, confirmation=canonical_hash(preview), **args)
+    assert not path.exists()
+    separated = compile_native_template_package(_staggered())
+    clear = create(path, edition_package=separated, **args)
+    assert len(clear["prestart_draws"]) == 2
+    assert "prestart_commitment_review" not in clear
+    assert not path.exists()
+    print("W52 preview 7 shared positions, stale approval refused, no warning for staggered slots")
+
+
+def test_second_slot_conflict_preserves_played_qualification(tmp_path):
+    request = _pair(different_venues=False, other_q_offset=1)
+    career = _create(tmp_path, request, players=96)
+    warning, = career.opening["prestart_commitment_review"]
+    assert warning["shared_planned_positions"][0] == [0, 2]
+    with career.serve() as tour:
+        _step(tour, "schedule")
+        for _ in request.editions:
+            assert _step(tour, "adopt-draw")["commitment_review"] == [warning]
+        first = tour.view()["next_slot"]
+        assert first["number"] == 1 and not first["conflicts"]
+        played, = _play(tour, request.editions[0].source.schedule.qualification[:1])
+        assert len(played) == 8 and set(played) == {m["match_id"] for m in first["matches"]}
+        before = tour.view()
+        slot = before["next_slot"]
+        assert slot["number"] == 2 and slot["remaining"] == 12
+        # The eight actual winners enter Q2 while the other full Q16 starts.
+        advancing = {m[key] for m in slot["matches"] if m["edition_id"] == EVENT
+                     for key in ("player_a_id", "player_b_id")}
+        assert len(advancing) == 8
+        assert {c["player_id"] for c in slot["conflicts"]} == advancing
+        assert not set(played).intersection(m["match_id"] for m in slot["matches"])
+        assert "collides in" in str(tour.review("next-slot", "blocked-after-q1", expected=409))
+        assert tour.view() == before
+    with career.serve() as tour:
+        after = tour.view()
+        assert after["saved"] and after["next_slot"] == slot
+        for key in ("saved_head_revision_id", "checkpoint_fingerprint", "tour_fingerprint", "state"):
+            assert after[key] == before[key]
+    head = before["saved_head_revision_id"]
+    assert career.audit()["head"] == head
+    _audit_saved_evidence(career, career.source, {
+        "selection": request.model_dump_json(), "revision": head,
+        "bindings": [r["canonical_binding"] for r in after["state"]["editions"]],
+        "matches": {mid: (None, None, 5) for mid in played},
+    })
+    print("W52 slot 1 played 8 Q matches, slot 2 blocked for 8 advancing players, cold logs and Replay verified")

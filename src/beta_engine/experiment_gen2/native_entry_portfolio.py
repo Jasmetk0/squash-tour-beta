@@ -686,7 +686,7 @@ def draw_source_command(spec, command_id):
     return f"prestart-draw:{spec.edition_id}" if isinstance(spec.draw_week, PrestartWeek) else command_id
 
 
-def prepare_opening_draws(life, specs, archive, package_fingerprint):
+def prepare_opening_draw_facts(life, specs, archive, package_fingerprint):
     """Seal synthetic Draws at creation, using only dated and confirmed professionals."""
     prior = [s for s in specs if isinstance(s.draw_week, PrestartWeek)]
     if not prior:
@@ -695,6 +695,7 @@ def prepare_opening_draws(life, specs, archive, package_fingerprint):
     confirmed = {a.application_id for a in archive.applications() if a.status == "confirmed"}
     draws = {}
     reviewed = []
+    warnings = []
     for spec in prior:
         ranking = spec.bound_notice(life)
         rows = tuple(row for group in origins.values() for row in group.values()
@@ -715,10 +716,17 @@ def prepare_opening_draws(life, specs, archive, package_fingerprint):
             # Same-site warnings remain subject to actual match assignments.
             participants = native_qmain._draw_participants(source)
             for other, theirs in reviewed:
-                _check_pair(spec, participants, other, theirs)
+                warning = _check_pair(spec, participants, other, theirs)
+                if warning:
+                    warnings.append(warning)
             reviewed.append((spec, participants))
         draws[spec.edition_id] = source.model_dump(mode="json")
-    return draws
+    # Retain the same pair review the user will see at adoption. A shared
+    # position is advisory. Only the global slot knows the actual players.
+    facts = {"prestart_draws": draws}
+    if warnings:
+        facts["prestart_commitment_review"] = sorted(warnings, key=lambda row: row["editions"])
+    return facts
 
 
 def _original_draw(rt, spec):

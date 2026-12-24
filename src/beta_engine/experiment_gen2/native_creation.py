@@ -464,11 +464,9 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
         if specs := archived_specs(edition):
             archive = reconstruct_main(world, specs)
             origin["archived_main_fingerprint"] = archive.fingerprint
-            draws = native_entry_portfolio.prepare_opening_draws(
+            origin.update(native_entry_portfolio.prepare_opening_draw_facts(
                 life, specs, archive, cp.competition_root.package_fingerprint,
-            )
-            if draws:
-                origin["prestart_draws"] = draws
+            ))
     return Opening(head, clock, payload, world, {0: life}, health, cp, state), origin
 
 

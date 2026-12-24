@@ -19,6 +19,10 @@ public:
         const void* plan = nullptr;
         size_t at = 0, size = 0;
         std::uint64_t round = 0;  // an entry of any other round is empty
+
+        bool is(const void* other, const void* other_plan) const {
+            return object == other && plan == other_plan;
+        }
     };
 
     // The text known for this object, or null.
@@ -52,7 +56,7 @@ private:
         const size_t mask = entries.size() - 1;
         const std::uint64_t hash = (reinterpret_cast<std::uintptr_t>(object) >> 4) * 0x9e3779b97f4a7c15ULL;
         size_t at = static_cast<size_t>(hash >> 20) & mask;
-        while (entries[at].round == round_ && (entries[at].object != object || entries[at].plan != plan))
+        while (entries[at].round == round_ && !entries[at].is(object, plan))
             at = (at + 1) & mask;
         return at;
     }

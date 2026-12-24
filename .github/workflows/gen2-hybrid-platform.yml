@@ -54,6 +54,7 @@ on:
       - 'src/beta_engine/domain/tournaments/entry_portfolio.py'
       - 'src/beta_engine/experiment_gen2/native_entry_portfolio.py'
       - 'tests/api/test_gen2_entry_result_v2.py'
+      - 'tests/api/test_gen2_slot_records.py'
       - 'tests/domain/test_entry_portfolio_result_v2.py'
       - 'tests/experiment_gen2/test_dense_archive.py'
       - 'tests/experiment_gen2/test_gen2_ascii_hash.py'
@@ -168,7 +169,7 @@ jobs:
       - name: Exercise internal HTTP migration, competing admin journals, Save, restart and full audit
         env:
           SQUASH_GEN2_CPP_CANONICAL: verify
-        run: python -m pytest -sv -o addopts= --maxfail=1 tests/api/test_gen2_internal.py
+        run: python -m pytest -sv -o addopts= --maxfail=1 tests/api/test_gen2_internal.py tests/api/test_gen2_slot_records.py
   admin-reads:
     name: Saved Admin and Viewer reads on Windows
     runs-on: windows-2022

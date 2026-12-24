@@ -21,7 +21,8 @@ That load can also refuse a damaged stored state which nothing compares in one
 process, so this Replay is at most stricter.
 
 ``workers`` is an upper limit. ``inspection_budget.reader_limit`` lowers it to
-what the CPUs and the free memory allow.
+what the CPUs and the free memory allow, and ``TREE_MIB`` keeps the whole
+process tree under the same limit as the Replay in one process.
 """
 
 import multiprocessing
@@ -35,6 +36,7 @@ from beta_engine.experiment_gen2.l5store import L5Store
 # Short enough for an even load, long enough to pay for the load of its start.
 SEGMENT = 100
 WORKER_MIB = 2560
+TREE_MIB = 8192  # the limit of the whole process tree; the parent only waits
 
 
 def boundaries(last, *, size):
@@ -59,7 +61,7 @@ def replay_in_segments(store, run_id, sporting, pointer, chain, *, workers, prog
     from beta_engine.experiment_gen2.l5audit import replay_range
 
     parts = boundaries(len(chain) - 1, size=SEGMENT)
-    workers = min(workers, len(parts), reader_limit(worker_mib=WORKER_MIB))
+    workers = min(workers, len(parts), TREE_MIB // WORKER_MIB, reader_limit(worker_mib=WORKER_MIB))
     if workers < 2:
         return replay_range(store, run_id, sporting, pointer, chain, 0, len(chain) - 1, progress=progress)
     source = (store.path, run_id, store.file_identity)

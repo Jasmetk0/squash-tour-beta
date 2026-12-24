@@ -187,6 +187,17 @@ class FrontendHandler(BaseHTTPRequestHandler):
         logging.getLogger("desktop.frontend").info(format, *args)
 
 
+def stop_on_enter(stop: threading.Event) -> None:
+    def read():
+        try:
+            input()
+        except EOFError:
+            return
+        stop.set()
+
+    threading.Thread(target=read, name="desktop-console", daemon=True).start()
+
+
 class FrontendServer(ThreadingHTTPServer):
     # POSIX REUSEADDR permits restart after TIME_WAIT, not a second listener.
     # Windows REUSEADDR can steal a live port; use exclusive ownership there.
@@ -679,15 +690,7 @@ def main(argv=None) -> int:
         print("Data: " + str(data), flush=True)
         print("Save in Admin, then press ENTER here to stop. / Uloz v Adminu, pak zde stiskni ENTER.", flush=True)
         stop = threading.Event()
-
-        def input_stop():
-            try:
-                input()
-            except EOFError:
-                return
-            stop.set()
-
-        threading.Thread(target=input_stop, name="desktop-console", daemon=True).start()
+        stop_on_enter(stop)
         # Ctrl+C also requests a graceful lifespan shutdown; no updater or tray.
         for sig in (signal.SIGINT, signal.SIGTERM):
             signal.signal(sig, lambda *_: stop.set())

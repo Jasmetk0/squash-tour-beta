@@ -104,7 +104,7 @@ jobs:
         shell: pwsh
         run: |
           $env:GITHUB_EVENT_NAME = "windows_preview_acceptance"
-          python -m pytest tools/tests/test_desktop_preview.py tools/tests/test_desktop_backup.py tests/application/test_codeql_security_boundaries.py --maxfail=1
+          python -m pytest tools/tests/test_desktop_preview.py tools/tests/test_desktop_backup.py tests/application/test_codeql_security_boundaries.py --maxfail=9
       - name: Build the existing frontend
         run: |
           npm --prefix web ci --ignore-scripts

@@ -144,6 +144,8 @@ def _read_edition(entity, clock):
             model = native_entry_portfolio.TemplateSeedPortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.OPENING_KIND, 10):
             model = native_entry_portfolio.OpeningPortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.SEEDED_OPENING_KIND, 11):
+            model = native_entry_portfolio.SeededOpeningPortfolioEdition
         else:
             raise ValueError("Entry Portfolio needs exact versioned owned Editions")
         edition = model.model_validate_json(u_text(entity.payload))

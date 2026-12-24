@@ -15,7 +15,7 @@ from beta_engine.application.native_entry_portfolio_slot import (
 )
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
-from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource
+from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource, SeededOpeningEvent
 from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.entries.engine import EntryEngine
 from beta_engine.domain.entries.models import EntryTarget
@@ -77,6 +77,7 @@ REVIEWED_Q_WC_KIND = "native_entry_portfolio_edition.v7"
 FAX_V03_PORTFOLIO_KIND = "native_entry_portfolio_edition.v8"
 SEEDED_KIND = "native_entry_portfolio_edition.v9"
 OPENING_KIND = "native_entry_portfolio_edition.v10"
+SEEDED_OPENING_KIND = "native_entry_portfolio_edition.v11"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -269,7 +270,8 @@ class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
         if (self.opening_notice.event_id != self.edition_id
                 or self.announcement_week != timing.announcement or self.draw_week != timing.draw
                 or any(live[k] != v for k, v in expected.items() if k not in ("draw", "announcement"))
-                or self.forecast_policy or self.reviewed_transfers or self.availability_policy
+                or self.forecast_policy or self.reviewed_transfers
+                or (self.availability_policy and self.schema_version == OPENING_KIND)
                 or self.portfolio_order_policy):
             raise ValueError("Opening notice requires its exact ordinary live Entry window")
         return self
@@ -280,10 +282,13 @@ class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
             version=self.fingerprint, play=self.first_play,
         )
 
+    def _opening_event(self):
+        return self.opening_notice
+
     def source_event(self):
         base = super().source_event()
         return base.model_copy(update={"event_level_overrides": {
-            **base.event_level_overrides, "synthetic_opening_notice": self.opening_notice.model_dump_json(),
+            **base.event_level_overrides, "synthetic_opening_notice": self._opening_event().model_dump_json(),
         }})
 
 
@@ -387,6 +392,23 @@ class TemplateSeedPortfolioEdition(ReviewedQualificationWildCardPortfolioEdition
         return base.model_copy(update={"event_level_overrides": {
             **base.event_level_overrides, SEED_RULE_KEY: self.qualification_seed_rule.model_dump_json(),
         }})
+
+
+class SeededOpeningPortfolioEdition(OpeningPortfolioEdition, TemplateSeedPortfolioEdition):
+    """Use the existing seed and nomination authorities before sealing the notice."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v11"]
+
+    @model_validator(mode="after")
+    def check_opening_reservations(self):
+        if (self.wild_card_slots or self.initial_qualification_wild_cards) and (
+            self.availability_policy != CONCRETE_AVAILABILITY
+        ):
+            raise ValueError("Opening Wild Cards require the concrete availability policy")
+        return self
+
+    def _opening_event(self):
+        return SeededOpeningEvent.from_rule(self.opening_notice, self.qualification_seed_rule, self.wild_card_slots)
 
 
 FAX_V03_WORLD_TOUR_CATEGORIES = Literal[

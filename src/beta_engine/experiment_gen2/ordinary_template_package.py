@@ -35,6 +35,7 @@ from beta_engine.experiment_gen2.native_entry_portfolio import (
     GENERAL_KIND, OPENING_KIND, OpeningPortfolioEdition, REVIEWED_Q_WC_KIND, REVIEWED_WC_KIND, SCOPE,
     EntryPortfolio, GeneralSchedulePortfolioEdition, ReviewedMainWildCardPortfolioEdition,
     ReviewedQualificationWildCardPortfolioEdition, SEEDED_KIND, TemplateSeedPortfolioEdition,
+    SEEDED_OPENING_KIND, SeededOpeningPortfolioEdition,
 )
 from beta_engine.experiment_gen2.native_commitment_review import ReviewedTransfer
 from beta_engine.experiment_gen2.native_finals_reservation import CHRONOLOGICAL_ORDER, KIND as FINALS_KIND
@@ -219,13 +220,13 @@ def _geometry(projection: OrdinaryEditionTemplateProjection) -> GeneralConfigure
 
 
 def _native_spec(review: NativeNominationReview | None, fmt, *, opening=None, **fields) -> GeneralSchedulePortfolioEdition:
-    if opening is not None:
-        if review or fmt.qualification_seed_policy == "template-count.v2":
-            raise NativeTemplateUnsupported("OPENING_DIRECT_FORMAT_REQUIRED")
-        return OpeningPortfolioEdition(schema_version=OPENING_KIND, opening_notice=opening, **fields)
     if fmt.qualification_seed_policy == "template-count.v2":
-        return TemplateSeedPortfolioEdition(
-            schema_version=SEEDED_KIND, **fields,
+        model = TemplateSeedPortfolioEdition
+        if opening is not None:
+            model = SeededOpeningPortfolioEdition
+            fields["opening_notice"] = opening
+        return model(
+            schema_version=SEEDED_OPENING_KIND if opening else SEEDED_KIND, **fields,
             reviewed_initial_main_wild_cards=review.main if review else None,
             reviewed_initial_qualification_wild_cards=review.qualification if review else None,
             qualification_seed_rule=QualificationSeedRule(
@@ -234,6 +235,10 @@ def _native_spec(review: NativeNominationReview | None, fmt, *, opening=None, **
                 seed_count=fmt.qualification_seeds, wild_cards=fmt.qualification_wild_cards,
             ),
         )
+    if opening is not None:
+        if review:
+            raise NativeTemplateUnsupported("OPENING_DIRECT_FORMAT_REQUIRED")
+        return OpeningPortfolioEdition(schema_version=OPENING_KIND, opening_notice=opening, **fields)
     if review is None:
         return GeneralSchedulePortfolioEdition(schema_version=GENERAL_KIND, **fields)
     if review.qualification is not None:
@@ -304,7 +309,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
 
 def _entity(spec: GeneralSchedulePortfolioEdition | NativeFinalsReservation) -> PackageEntity:
     versions = {GENERAL_KIND: 5, REVIEWED_WC_KIND: 6, REVIEWED_Q_WC_KIND: 7, SEEDED_KIND: 9,
-                OPENING_KIND: 10, FINALS_KIND: 1}
+                OPENING_KIND: 10, SEEDED_OPENING_KIND: 11, FINALS_KIND: 1}
     return PackageEntity(
         source_entity_id=spec.edition_id, entity_kind=spec.schema_version,
         entity_schema_version=versions[spec.schema_version], scope=SCOPE,

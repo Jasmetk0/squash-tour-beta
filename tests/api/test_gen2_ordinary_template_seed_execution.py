@@ -1,4 +1,5 @@
 """Opt-in Q layers through real Entry, both draws, Save, reopening and recovery."""
+from functools import partial
 import json
 
 import pytest
@@ -11,9 +12,10 @@ from beta_engine.experiment_gen2.ordinary_template_package import (
     compile_native_template_package, verify_native_template_package,
 )
 from tests.api.test_gen2_ordinary_template_full_fields import _published, _with_reserve
+from tests.api.test_gen2_ordinary_template_l5_bulletin import _entry_after_notice, _with_notice
 from tests.api.test_gen2_ordinary_template_package import (
     CLOCK, EVENT, PADDED, _check_lineages, _create, _entry, _play, _request, _selection, _source,
-    format_template,
+    binding, format_template,
 )
 from tests.api.test_gen2_ordinary_template_wild_cards import (
     OPEN28, OPEN32, _draw_with_reserves, _reviewed, _slots,
@@ -160,10 +162,16 @@ def test_additional_seed_families_play_and_recover(tmp_path, shape, q_slots, pla
 def _play_seeded(tmp_path, shape, q_slots, *, players):
     seeds = 2 * shape[3]
     request = _seeded(shape, bool(q_slots), count=seeds, q_slots=q_slots)
-    schedule = request.editions[0].source.schedule
+    _exercise_seeded(tmp_path, shape, q_slots, request, players, _entry)
+
+
+def _exercise_seeded(tmp_path, shape, q_slots, request, players, enter, *, notice_cuts=None):
+    item, = request.editions
+    schedule = item.source.schedule
+    seeds = item.components.format_template.qualification_seeds
     career = _create(tmp_path, request, players=players)
     with career.serve() as tour:
-        _entry(tour)
+        enter(tour)
         nominees, draw, drawn = _resolve_draw(tour, shape, q_slots)
         assert len(draw["main"]["bye_slot_indexes"]) == shape[-2] - shape[0]
         _assert_frozen(request, drawn, draw)
@@ -193,8 +201,9 @@ def _play_seeded(tmp_path, shape, q_slots, *, players):
     results = {row["player_id"]: row for row in evidence["results"]}
     assert len(results) == len(matches) + 1
     assert all(results[pid]["qualification_points"] > 0 for pid in nominees)
-    _check_lineages(career, drawn, published, request)
+    _check_lineages(career, drawn, published, request, notice_cuts=notice_cuts)
     print(f"W52 M{shape[0]} Q{shape[3]*shape[4]} seeds={seeds} QWC={len(nominees)} "
+          f"play=W{schedule.qualification[0].week.week} "
           f"matches={len(matches)} rallies={rallies} "
           "cold=2 replay=2 restore=2 fork=1", flush=True)
 
@@ -226,3 +235,75 @@ def test_all_review_families_compile_with_exact_component_geometry():
             assert rule.format_fingerprint == fmt.fingerprint
             observed.add(row["id"])
     assert len(observed) == 7
+
+
+def _seeded_opening(shape, q_slots, *, play, count=8):
+    request = _seeded(shape, bool(q_slots), count=count, q_slots=q_slots)
+    item, = request.editions
+    source = _source(CLOCK, shape, week=play)
+    dated = item.model_copy(update={"source": source, "binding": binding(item.components, source.witness)})
+    return request.model_copy(update={"editions": (_with_notice(dated),)})
+
+
+@pytest.mark.parametrize("shape", [OPEN28, OPEN32], ids=["M28", "M32"])
+@pytest.mark.parametrize("q_slots", [0, 2], ids=["direct", "reserves"])
+@pytest.mark.parametrize("count", [4, 8])
+def test_opening_seed_source_round_trip(shape, q_slots, count):
+    from beta_engine.domain.tournaments.ordinary_opening_notice import checked_opening_source
+
+    request = _seeded_opening(shape, q_slots, play=6, count=count)
+    doc = compile_native_template_package(request)
+    assert doc.entities[0].entity_schema_version == 11
+    spec, = _read_edition_document(doc.entities, CLOCK, doc.explicit_scope).editions
+    assert spec.qualification_seed_rule.seed_count == count
+    assert spec.qualification_seed_rule.wild_cards == q_slots
+    assert spec.wild_card_slots == (shape[2] if q_slots else 0)
+    assert spec.announcement_week.ordinal == -2
+    assert checked_opening_source(spec.source_event(), spec.schedule()) == request.editions[0].opening_notice
+
+
+@pytest.mark.parametrize("field", ["seed_count", "revision", "format_fingerprint", "main", "qualification", "downgrade"])
+def test_opening_seed_source_rejects_relabelled_draw(field):
+    from beta_engine.domain.tournaments.configured_qmain import (
+        REVIEWED_MAIN_WC_OVERRIDE, REVIEWED_QUALIFICATION_WC_OVERRIDE, SEED_RULE_KEY,
+    )
+    from beta_engine.domain.tournaments.ordinary_opening_notice import checked_opening_source
+
+    doc = compile_native_template_package(_seeded_opening(OPEN28, 2, play=7))
+    spec, = _read_edition_document(doc.entities, CLOCK, doc.explicit_scope).editions
+    event = spec.source_event()
+    overrides = dict(event.event_level_overrides)
+    if field == "main":
+        overrides[REVIEWED_MAIN_WC_OVERRIDE] = 2
+        event = event.model_copy(update={"wild_cards": 2})
+    elif field == "qualification":
+        overrides[REVIEWED_QUALIFICATION_WC_OVERRIDE] = 3
+    elif field == "downgrade":
+        overrides["synthetic_opening_notice"] = spec.opening_notice.model_dump_json()
+    else:
+        rule = json.loads(overrides[SEED_RULE_KEY])
+        rule[field] = {"seed_count": 4, "revision": 3, "format_fingerprint": "0"*64}[field]
+        overrides[SEED_RULE_KEY] = json.dumps(rule)
+    with pytest.raises(ValueError):
+        checked_opening_source(event.model_copy(update={"event_level_overrides": overrides}), spec.schedule())
+
+
+def test_opening_notice_cannot_move_to_different_seed_or_nomination_review():
+    original = _seeded_opening(OPEN32, 2, play=6)
+    for count, slots in ((4, 2), (8, 3)):
+        other = _seeded_opening(OPEN32, slots, play=6, count=count)
+        item = other.editions[0].model_copy(update={"opening_notice": original.editions[0].opening_notice})
+        with pytest.raises(ValueError, match="OPENING_NOTICE_SELECTION_MISMATCH"):
+            compile_native_template_package(other.model_copy(update={"editions": (item,)}))
+    with pytest.raises(ValueError, match="concrete availability"):
+        compile_native_template_package(original.model_copy(update={"availability_policy": None}))
+
+
+@pytest.mark.parametrize("shape", [OPEN28, OPEN32], ids=["M28", "M32"])
+@pytest.mark.parametrize("q_slots", [0, 2], ids=["direct", "reserves"])
+def test_seeded_opening_career(tmp_path, shape, q_slots):
+    # Both start weeks and both Main geometries exercise a reserve and a direct field.
+    play = 6 if (shape == OPEN28) == bool(q_slots) else 7
+    request = _seeded_opening(shape, q_slots, play=play)
+    _exercise_seeded(tmp_path, shape, q_slots, request, 96, partial(_entry_after_notice, play=play),
+                     notice_cuts=[[0, [EVENT]], [play - 5, [EVENT]], [play, [EVENT]]])

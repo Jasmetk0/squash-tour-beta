@@ -34,16 +34,49 @@ class OpeningNoticeSource(FrozenInput):
         )
 
 
-def checked_opening_source(event, schedule):
+class SeededOpeningEvent(FrozenInput):
+    """Tie the bulletin to the exact seed rule and reserved places on a frozen event."""
+
+    schema_version: Literal["seeded_opening_event.v1"] = "seeded_opening_event.v1"
+    notice: OpeningNoticeSource
+    seed_rule_fingerprint: Digest
+    main_wild_cards: int = Field(ge=0, strict=True)
+
+    @classmethod
+    def from_rule(cls, notice, rule, main_wild_cards):
+        return cls(
+            notice=notice, seed_rule_fingerprint=canonical_hash(rule.model_dump(mode="json")),
+            main_wild_cards=main_wild_cards,
+        )
+
+
+def _notice_from_event(event):
     from beta_engine.domain.tournaments.configured_qmain import (
-        GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, REVIEWED_MAIN_WC_OVERRIDE,
-        REVIEWED_QUALIFICATION_WC_OVERRIDE, SEED_RULE_KEY,
+        REVIEWED_MAIN_WC_OVERRIDE, REVIEWED_QUALIFICATION_WC_OVERRIDE, qualification_seed_rule_from_event,
     )
 
     overrides = event.event_level_overrides
-    source = OpeningNoticeSource.model_validate_json(overrides["synthetic_opening_notice"])
-    forbidden = {REVIEWED_MAIN_WC_OVERRIDE, REVIEWED_QUALIFICATION_WC_OVERRIDE, SEED_RULE_KEY}
-    if (source.event_id != event.event_id or forbidden.intersection(overrides)
+    raw = overrides["synthetic_opening_notice"]
+    rule = qualification_seed_rule_from_event(event)
+    if rule is None:
+        if event.wild_cards or {REVIEWED_MAIN_WC_OVERRIDE, REVIEWED_QUALIFICATION_WC_OVERRIDE}.intersection(overrides):
+            raise ValueError("Unseeded opening source cannot carry reviewed Wild Cards")
+        return OpeningNoticeSource.model_validate_json(raw)
+    sealed = SeededOpeningEvent.model_validate_json(raw)
+    if (sealed != SeededOpeningEvent.from_rule(sealed.notice, rule, event.wild_cards)
+            or overrides.get(REVIEWED_MAIN_WC_OVERRIDE, 0) != event.wild_cards):
+        raise ValueError("Opening event differs from its reviewed seed rule or Wild Cards")
+    return sealed.notice
+
+
+def checked_opening_source(event, schedule):
+    from beta_engine.domain.tournaments.configured_qmain import (
+        GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION,
+    )
+
+    overrides = event.event_level_overrides
+    source = _notice_from_event(event)
+    if (source.event_id != event.event_id
             or overrides.get(GENERAL_GEOMETRY_KEY) != GENERAL_GEOMETRY_VERSION
             or overrides.get("native_announcement_week") != source.timing.announcement.model_dump(mode="json")
             or source.timing.main_open.ordinal < 0):

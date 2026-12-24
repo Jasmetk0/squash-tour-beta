@@ -19,7 +19,10 @@ pytestmark = pytest.mark.pr_critical
 
 
 def _opening(week=7):
-    item = _selection(_source(CLOCK, SMALL, week=week))
+    return _with_notice(_selection(_source(CLOCK, SMALL, week=week)))
+
+
+def _with_notice(item):
     notice = OpeningNoticeSource(
         schema_version="synthetic_opening_notice.v1", record_id="synthetic-bulletin",
         provenance="Synthetic announcement fixture", source_fingerprint="7" * 64,

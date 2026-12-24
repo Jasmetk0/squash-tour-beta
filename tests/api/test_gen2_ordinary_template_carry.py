@@ -126,6 +126,12 @@ def test_native_mixed_origins_fork_play_and_restart(tmp_path):
 
 
 def test_archived_evidence_and_native_cutoff_are_bound_to_root(tmp_path):
+    from tests.support.ordinary_template_audit import run_isolated_l5
+
+    run_isolated_l5(_check_archived_root, tmp_path)
+
+
+def _check_archived_root(tmp_path):
     from contextlib import closing
     from types import SimpleNamespace
 

@@ -4,7 +4,6 @@ import pytest
 from beta_engine.application.native_entry_portfolio_slot import validate_calendar_entry_submissions
 from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource
 from beta_engine.domain.tournaments.prestart_template import project_prestart_timing
-from beta_engine.experiment_gen2.internal import configure_internal_runtime
 from beta_engine.experiment_gen2.native_creation import _prepare
 from beta_engine.experiment_gen2.native_entry_portfolio import _entry_schedule
 from beta_engine.experiment_gen2.ordinary_template_carry import reconstruct_main
@@ -72,7 +71,6 @@ def test_changed_q_group_requires_a_new_review():
 
 
 def _reviewed():
-    configure_internal_runtime()
     fixture, _ = _prepare("Synthetic native W52", CLOCK, _generation(96), None)
     ids = sorted(p.player_id for p in fixture.world.players if p.age_weeks_at_season_start >= 25 * 52)
     return _crossing(ids[:4] + ids[-4:])

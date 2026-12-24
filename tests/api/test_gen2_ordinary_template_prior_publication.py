@@ -128,17 +128,11 @@ def _generation(count=48):
 
 
 def test_foreign_ranked_id_is_rejected_on_creation_preview():
-    from beta_engine.experiment_gen2.internal import configure_internal_runtime
-
-    configure_internal_runtime()
     with pytest.raises(ValueError, match="OPENING_HISTORICAL_RANKING_ROSTER"):
         _prepare("Synthetic native W52", CLOCK, _generation(), compile_native_template_package(_package(_prior())))
 
 
 def test_real_q_and_main_use_the_prior_table_and_publish_live_points(tmp_path):
-    from beta_engine.experiment_gen2.internal import configure_internal_runtime
-
-    configure_internal_runtime()
     # Resolve only the IDs for a deterministic fixture. Never copy ranking rows.
     fixture, _ = _prepare("Synthetic native W52", CLOCK, _generation(), None)
     players = tuple(_dated_professionals(fixture.world, fixture.lifecycle[0], -2, 6))
@@ -197,10 +191,8 @@ def test_foreign_table_cannot_resolve_a_field_even_with_matching_date():
 
 
 def test_prior_publication_drives_m28_seeded_q16_with_reserves(tmp_path):
-    from beta_engine.experiment_gen2.internal import configure_internal_runtime
     from tests.api.test_gen2_ordinary_template_seed_execution import OPEN28, _exercise_seeded
 
-    configure_internal_runtime()
     fixture, _ = _prepare("Synthetic native W52", CLOCK, _generation(96), None)
     # The package affects the Run identity and thus v87. Supply a sparse
     # table, not a purported copy of another Run's professional roster.

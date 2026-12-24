@@ -5,6 +5,15 @@ import sys
 from time import perf_counter
 
 
+def run_isolated_l5(check, tmp_path):
+    """L5 selects process-wide flags at import. Never switch profiles inside a pytest worker."""
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
+
+    with ProcessPoolExecutor(max_workers=1, mp_context=get_context("spawn")) as child:
+        child.submit(check, tmp_path).result()
+
+
 def _publication(runtime, selection, raw):
     from beta_engine.domain.rankings.official import OfficialRankingPolicy
     from beta_engine.domain.run_packages import canonical_hash

@@ -3,7 +3,8 @@
 Everything happens through the real page: creation, reviewed commands, Save,
 restart after a killed process and the public Viewer page. The default length
 ends with the first confirmed tournament result; ``--full-season`` continues
-until the career has nothing left to play.
+until the career has nothing left to play. Run it as a module from the
+repository root: ``python -m tools.desktop.acceptance_gen2``.
 """
 from __future__ import annotations
 
@@ -17,12 +18,8 @@ import tempfile
 import time
 from pathlib import Path
 
-if __name__ == "__main__" and __package__ is None:
-    from acceptance import explain_page, launch, stop
-    from acceptance_http import read_json
-else:
-    from tools.desktop.acceptance import explain_page, launch, stop
-    from tools.desktop.acceptance_http import read_json
+from tools.desktop.acceptance import explain_page, launch, stop
+from tools.desktop.acceptance_http import read_json
 
 PROFILE = "fax-reference-v03-season-v1"
 EDITIONS = 76

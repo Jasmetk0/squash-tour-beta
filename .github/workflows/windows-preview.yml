@@ -115,7 +115,7 @@ jobs:
         run: python tools/desktop/acceptance.py --package dist/SquashEnginePreview --evidence "${{ runner.temp }}/windows-preview-evidence"
       - name: Play the 76-Edition Gen II FAX career in the frozen application
         run: >-
-          python tools/desktop/acceptance_gen2.py --package dist/SquashEnginePreview
+          python -m tools.desktop.acceptance_gen2 --package dist/SquashEnginePreview
           --evidence "${{ runner.temp }}/windows-preview-evidence"
           ${{ inputs.gen2_full_season && '--full-season' || '' }}
       - name: Publish tested portable folder as one ZIP

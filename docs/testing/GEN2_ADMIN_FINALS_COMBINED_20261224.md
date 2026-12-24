@@ -82,4 +82,4 @@ S opravou test prošel za 2 hodiny 34 minut (51507643526). Špička byla 13 709 
 - `HISTORY_ON_DEMAND` nejde kombinovat s `READ_V2`, engine to odmítne.
 - Poškození starší sezony se projeví při jejím otevření, ne v přehledu. Celou historii dál kontroluje Replay.
 - Čtení celé starší sezony jedním dotazem trvá u FAX minuty a server mezitím neobsluhuje jiné požadavky. Web ji proto otevírá po turnajích.
-- Opakovaný Restore, Fork a pokračování po nich jsou s touto kombinací ověřené jen na malé kariéře. Na FAX proběhl jeden Restore, jeden Fork a jeden úplný Replay (viz výše). Delší kariéry než dvě sezony ani skutečná aplikace na Windows s ní neběžely.
+- Opakovaný Restore, Fork a pokračování po nich jsou s touto kombinací ověřené jen na malé kariéře. Na FAX proběhl jeden Restore, jeden Fork a jeden úplný Replay (viz výše). Delší kariéra než S0 a celá S1 ani skutečná aplikace na Windows s ní neběžela.

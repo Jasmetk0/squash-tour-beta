@@ -221,8 +221,6 @@ class _Sink:
     def flush(self):
         for digest, text in self.pending.items():
             self.store.put_blob(text, digest)
-        if self.store.dense is not None:
-            self.store.dense.replace(self.store.db)
         self.pending = {}
 
 
@@ -2073,6 +2071,8 @@ class L5Runtime(L2Runtime):
             # forge it; a new process must replay these revisions (K-26 anchor) again.
             _SESSION_VERIFIED.add((store.path, self.run_id, self.pointer_id, revision_id, root))
         finals_ahead.after_save(self)
+        if store.dense is not None:
+            store.dense.replace(store)
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"],
                 "change_summary": header["change_summary"]}
 

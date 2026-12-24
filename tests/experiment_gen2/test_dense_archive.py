@@ -5,15 +5,19 @@ import hashlib
 import json
 import lzma
 import os
+from pathlib import Path
 import random
 import sqlite3
+import subprocess
+import sys
+import threading
 import zlib
 
 import pytest
 
 from beta_engine.experiment_gen2 import dense_archive
 from beta_engine.experiment_gen2.l5store import XZ_MAGIC, G2IntegrityError, L5Store
-from tests.experiment_gen2.test_gen2_hybrid_handoff import _copy, _migrate
+from tests.experiment_gen2.test_gen2_hybrid_handoff import _copy, _execute, _migrate
 
 pytestmark = pytest.mark.pr_critical
 
@@ -68,16 +72,20 @@ def test_week_at_once_and_other_texts_with_a_later_transaction(tmp_path, monkeyp
         assert _body(store, week)[:6] == XZ_MAGIC and zipped == zlib.compress(SLOT.encode(), 6)
         assert len(_body(store, week)) < len(zlib.compress(WEEK.encode(), 6)) / 2
         _settle(store.dense)
-        # The thread never writes; a rolled back transaction keeps the valid first body.
-        store.db.execute("BEGIN IMMEDIATE")
-        store.dense.replace(store.db)
-        assert _body(store, slot)[:6] == XZ_MAGIC and len(_body(store, slot)) < len(zipped)
-        store.db.execute("ROLLBACK")
+        # The thread never writes. A replacement that does not fit on the disk is given up quietly.
+        pages = store.db.execute("PRAGMA page_count").fetchone()[0]
+        store.db.execute(f"PRAGMA max_page_count={pages}")
+        filler = store.db.execute("PRAGMA freelist_count").fetchone()[0]
+        assert filler == 0
+        store.dense.replace(store)
+        assert not store.db.in_transaction and store.dense.failed == 1 and store.dense.replaced == 0
         assert _body(store, slot) == zipped
+        store.db.execute("PRAGMA max_page_count=1000000")
         store.dense.offer(slot, SLOT.encode(), len(zipped))
         _settle(store.dense)
-        store.dense.replace(store.db)
-        assert store.dense.replaced == 2 and store.dense.failed == store.dense.skipped == 0
+        store.dense.replace(store)
+        assert not store.db.in_transaction and store.dense.replaced == 1 and store.dense.skipped == 0
+        assert _body(store, slot)[:6] == XZ_MAGIC and len(_body(store, slot)) < len(zipped)
         # A reader without the switch checks and accepts every body.
         monkeypatch.setenv(dense_archive.FLAG, "0")
         with closing(L5Store(path)) as plain:
@@ -93,7 +101,7 @@ def test_week_at_once_and_other_texts_with_a_later_transaction(tmp_path, monkeyp
 def test_a_failed_packing_keeps_the_first_body(tmp_path, monkeypatch, fault):
     pack = dense_archive._pack
 
-    def broken(raw, filters):
+    def broken(raw, filters, stopped=None):
         if fault == "error":
             raise MemoryError
         return pack(raw[:-1], filters) if fault == "other-text" else pack(raw, filters)
@@ -105,19 +113,17 @@ def test_a_failed_packing_keeps_the_first_body(tmp_path, monkeypatch, fault):
         else:
             slot = store.put_blob(SLOT)
         _settle(store.dense)
-        store.dense.replace(store.db)
+        store.dense.replace(store)
         assert store.dense.replaced == 0 and store.dense.failed == (fault != "larger")
         if fault != "larger":
             assert store.get_blob(slot) == SLOT and _body(store, slot)[:6] != XZ_MAGIC
 
 
 def test_a_full_line_is_skipped_and_close_does_not_wait_for_it(tmp_path, monkeypatch):
-    import threading
-
     running, go = threading.Event(), threading.Event()
     calls = []
 
-    def slow(raw, digest):
+    def slow(raw, digest, stopped):
         calls.append(digest)
         running.set()
         go.wait(20)
@@ -133,6 +139,84 @@ def test_a_full_line_is_skipped_and_close_does_not_wait_for_it(tmp_path, monkeyp
     go.set()
     store.close()
     assert len(calls) <= 2
+
+
+def test_long_texts_are_limited_and_close_gives_up_the_text_in_work(tmp_path, monkeypatch):
+    raw = random.Random(3).randbytes(1 << 16) * 64
+    monkeypatch.setattr(dense_archive, "HELD", len(raw) + 1)
+    monkeypatch.setattr(dense_archive, "_CHUNK", 1 << 12)
+    entered, pack = threading.Event(), dense_archive._pack
+
+    def endless(raw, filters, stopped):
+        entered.set()
+        assert stopped.wait(20)
+        return pack(raw, filters, stopped)
+
+    monkeypatch.setattr(dense_archive, "_pack", endless)
+    store = _store(tmp_path / "career.sqlite", monkeypatch)
+    dense = store.dense
+    dense.offer("longer than the limit alone", raw * 2, len(raw))
+    assert entered.wait(20)
+    dense.offer("must not wait as well", raw, len(raw))
+    assert dense.skipped == 1
+    store.close()
+    assert dense._thread is None and dense._held == 0 and dense.failed == 1 and dense._done.empty()
+
+
+def test_without_another_thread_the_store_goes_on_with_zlib(tmp_path, monkeypatch):
+    def refused(self):
+        raise RuntimeError("can't start new thread")
+
+    store = _store(tmp_path / "career.sqlite", monkeypatch)
+    with monkeypatch.context() as patch:
+        patch.setattr(threading.Thread, "start", refused)
+        slot = store.put_blob(SLOT)
+    assert store.dense._thread is None and store.dense._held == 0 and store.dense.skipped == 1
+    store.dense.replace(store)
+    assert store.get_blob(slot) == SLOT
+    store.close()
+
+
+def test_a_real_save_stores_denser_and_a_real_restore_forgets_past_finals(tmp_path):
+    """The two places in the runtime that the tests above do not reach."""
+    source, proofs = _migrate(tmp_path), []
+    for mode in ("0", "1"):
+        target = tmp_path / f"{mode}.sqlite"
+        _copy(source, target)
+        env = {**os.environ, dense_archive.FLAG: mode, "SQUASH_GEN2_CPP_CANONICAL": "off"}
+        result = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(target)],
+                                capture_output=True, text=True, timeout=180, env=env)
+        assert result.returncode == 0, (result.stderr, result.stdout)
+        proof = json.loads(result.stdout.splitlines()[-1])
+        assert (proof.pop("replaced") > 0) == (proof.pop("dense") > 0) == (mode == "1")
+        proofs.append(proof)
+    assert proofs[0] == proofs[1]
+
+
+def _main(path):
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    configure_internal_runtime()
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    dense_archive.SMALLEST = 1  # this small career has no long texts
+    with closing(L5Store(path, run_id="run")) as store:
+        with closing(L5Runtime.open(store, "run", "branch")) as rt:
+            opening = rt.head_id
+            _execute(rt, "step-0")
+            rt.save("first")
+            if store.dense is not None:
+                _settle(store.dense)
+            _execute(rt, "step-1")
+            rt.save("second")
+            roots = [rt.head_root]
+            rt._past_finals.add("remembered")
+            rt.restore(opening, "back")
+            assert rt._past_finals == set()
+            roots.append(rt.head_root)
+        replaced = 0 if store.dense is None else store.dense.replaced
+        dense = sum(row[0][:6] == XZ_MAGIC for row in store.db.execute("SELECT body FROM l5_blobs"))
+    print(json.dumps({"roots": roots, "replaced": replaced, "dense": dense}))
 
 
 def test_compaction_tool_keeps_every_value_and_can_run_again(tmp_path, monkeypatch):
@@ -154,8 +238,17 @@ def test_compaction_tool_keeps_every_value_and_can_run_again(tmp_path, monkeypat
                            for name in ("l5_meta", "l5_revisions", "l5_branches", "l5_index")]
 
     before = content(packed)
+    with closing(sqlite3.connect(packed)) as reader:  # somebody still has the career open
+        assert reader.execute("SELECT COUNT(*) FROM l5_blobs").fetchone()[0] > 0
+        with pytest.raises(SystemExit, match="open elsewhere"):
+            compact(packed)
+    assert content(packed) == before
     first = compact(packed, threads=2, vacuum=True)
     assert first["replaced"] > 0 and first["bytes_after"] < first["bytes_before"]
     assert content(packed) == before == content(career)
     assert compact(packed, threads=1)["replaced"] == 0
     assert os.path.getsize(packed) < os.path.getsize(career)
+
+
+if __name__ == "__main__":
+    _main(sys.argv[1])

@@ -9,7 +9,8 @@ bodies. Work is committed in small transactions and can be stopped and started
 again at any time. The freed pages are reused by later Saves; ``--vacuum`` also
 gives them back to the file system and needs the same amount of free space.
 
-This is maintenance for a career that nobody has open. It prints aggregates only.
+This is maintenance for a career that nobody has open: it takes the file for itself
+and refuses when another connection is open. It prints aggregates only.
 """
 
 import argparse
@@ -46,6 +47,13 @@ def compact(career, *, threads=3, vacuum=False):
     started, cpu = time.perf_counter(), time.process_time()
     before = after = replaced = 0
     with closing(L5Store(career, run_id=run_id)) as store, ThreadPoolExecutor(threads) as pool:
+        # In WAL mode this lock is refused while any other connection has the career open.
+        store.db.execute("PRAGMA locking_mode=EXCLUSIVE")
+        try:
+            store.db.execute("BEGIN IMMEDIATE")
+            store.db.execute("COMMIT")
+        except sqlite3.OperationalError as exc:
+            raise SystemExit(f"The career is open elsewhere, close it first ({exc})") from exc
         # A zlib body starts with 0x78; what is already xz needs no second pass.
         rows = [row[0] for row in store.db.execute(
             "SELECT rowid FROM l5_blobs WHERE length(body) >= ? AND substr(body, 1, 1) = x'78' ORDER BY rowid",
@@ -68,7 +76,8 @@ def compact(career, *, threads=3, vacuum=False):
                         "UPDATE l5_blobs SET body=? WHERE digest=? AND body=?", update).rowcount
                 store.db.execute("COMMIT")
             except BaseException:
-                store.db.execute("ROLLBACK")
+                if store.db.in_transaction:
+                    store.db.execute("ROLLBACK")
                 raise
         if vacuum:
             store.db.execute("VACUUM")

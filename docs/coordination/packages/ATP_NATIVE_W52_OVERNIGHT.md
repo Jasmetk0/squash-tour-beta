@@ -811,3 +811,24 @@ already drawn in its legitimate W9 window. The next check requires
 those exact W10 Draws, distinguishes them from the two played
 editions, and asserts no early Draw for the later roster. The
 ranking totals and anchor-free Replay gates still need this retry.
+
+## 03:46 CET · full-volume native opening, Official ranking and root Replay
+
+[7cee9212](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51493728805/job/159135547550)
+passed the isolated acceptance in 190.09 s. The actual generated
+career opened with 1,620 edition selections across 27 W52 seasons
+and scheduled all of them. Two W9 tournaments ran on ten disjoint
+global slots, produced 22 distinct real matches with rally evidence,
+and shared 12 players. Both contributed the exact expected points
+to the W10 Official publication after a process restart. The two
+W10 draws were already present within their scheduled window.
+Later draws and premature Entry were absent. Anchor-free Replay
+matched the final Saved head. This result proves large-roster
+native opening and play of the first pair.
+
+The follow-on restores the W9 Saved revision on a separate fork
+of this full-volume fixture, then plays the same opening week
+through the regular native slot and ranking commands. It compares
+match IDs, result evidence and Official ranking with the source
+and checks independent anchor-free Replay on both lineages.
+The parent keeps its original W10 Saved revision.

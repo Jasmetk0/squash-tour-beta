@@ -129,6 +129,50 @@ Proposed boundary for the engine coordinator to review before a shared change:
   Require a Saved restart and anchor-free replay on both lineages.
   Existing v1–v13 payloads, roots and RNG streams must remain stable.
 
+### Implementation and evidence gates for the opt-in
+
+The [authenticated comparison](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51493184418/job/159133749487)
+now fixes a native reference for both M28 and M32. It confirms the
+four-seed control from the signed Draw, and reproduces the eight-seed
+proposal from the same field on a cold restored fork. Treat it as a
+review tool. Continue through the existing single Draw publisher when
+a shared base and policy have been agreed.
+
+| Existing owner | Proposed responsibility | Required rejection or comparison |
+|---|---|---|
+| `ordinary_template_package._compile_edition` and the package reader | Carry the exact edition format reference and full-field seed policy in a versioned opt-in entity. Keep the approved count and the existing Q WC witness independent. | Missing or swapped format revision, source Edition or seed policy. A nominally equal count alone cannot opt in an old package. |
+| `native_entry_portfolio.PortfolioEntryService` and `native_qmain.bind_draw` | Select the opt-in mode from the owned spec after real Entry and review of WC. Use the already frozen ranked Q field and Draw seed. | Partial Q field, stale Q WC witness, invalid ranked prefix, a policy from another edition or an outcome that bypasses any existing commitment check. |
+| `TournamentDrawInputAuthorityBuilder.build` and its model validator | Require the exact full, equal, binary multi-section geometry and complete seed layers in the new mode. Match the count and identified ranked prefix to the reviewed policy. | Reject padded, unequal, one-section or empty cases in this first slice. Reject an inconsistent qualifier count, partial seed layers and mismatched counts. Preserve default Main validation. |
+| `TournamentDrawAuthorityBuilder._build_qualification_sections` | Route the validated count into the same layer allocator and native bracket builder. Reuse section keys, canonical seed-tier placement, the legacy Main seed algorithm and its RNG scope. | Project exactly two seeded players per section on eight-seed Q16. The four-seed control reproduces its exact old Draw bytes, ranking source and match identities. |
+| `FaxReferencePlayerDraw.validate_source_draw`, `NativeCanonicalDrawBinding.plan` and `native_entry_portfolio.verify_draw` | Check policy against the approved Edition again during source validation and cold reconstruction. A signed Draw Input needs the matching package/source policy as well as a matching Draw. | Swap a policy or template reference between seasons, or put a new policy in a legacy source. Reject each before accepting Save or cold Replay. |
+| Native revision, availability and recovery owners | Preserve review of same-slot availability and historical branch pointers. Prove any additional supported action through its existing owner before enabling that action. | Existing repair, promotion, walkover, missing-player and fallback paths must not silently change the seed policy. Where a path cannot carry the new policy, require an explicit refusal. |
+
+The initial acceptance should use approved synthetic scopes only. Compare
+M28 and M32 with and without nominative Q WC. Assert the Q roster and
+Main field cardinalities, Main BYEs and slots, actual Q winners, played
+MatchEngine results in both stages, and published points. Check Save,
+cold restart, a fork restored before the Draw, the same committed
+positions on independent Replay, and legacy v1–v13 payload fingerprints.
+Treat the two plans as separate runs or restore a pre-Draw branch. Never
+change the rules of the already-drawn source edition.
+
+### Follow-on beyond full binary Q
+
+The next two timing gates need separate fixtures on the common compiler.
+The [annual ledger](https://github.com/Jasmetk0/squash-tour-beta/blob/147432edace486f3b5174d152f8a00e5afbcde13/docs/coordination/packages/ATP_ANNUAL_EVIDENCE.md)
+and [source rights inventory](https://github.com/Jasmetk0/squash-tour-beta/pull/2396)
+set the evidence boundary for later historical assignments.
+
+| Gate | Native evidence required for the first supported case |
+|---|---|
+| Separate Main and Q publications | Save each reference at its actual cut. Use two genuinely different published orders in the fixture, including a Main applicant carried into Q. Specify which snapshot controls that player's admission and Q seed. Bind both publications and the decision source through Draw, cold inspection, Replay and Restore. The current `verify_draw` contract authenticates a single publication. |
+| First-season Entry before Run start | Compare a synthetic early edition against the existing reviewed historical Edition timing and historical participation contracts in #2083 and #2085. Preserve the running career's normal `RunWeekPosition`. Explicitly require the reviewed qualifying publication, prior announcement and valid eligible applications. Reject absent, later or wrong-scope evidence before it reaches any Draw. |
+| Q in a preceding Run season | Verify that Q winners, resolved Main placeholders and the single owned edition survive the ordinary W52 transition, with ranking assigned on its actual publication week after Main. Preserve gates on early Main play and duplicate confirmation, plus Restore on both sides of W52. A previous-season Entry reference alone cannot exercise this. |
+
+A season may remain blocked on historically effective Official rules or
+source clearance even after all three engine scenarios pass. Use the
+separate annual gates for that decision.
+
 ## Runtime crosswalk · 24 December
 
 All eight physical geometries in the strict 214-row sample now have a matching
@@ -194,5 +238,8 @@ historical ATP edition. See the [capacity execution evidence](ATP_NATIVE_W52_OVE
 The separate [volume check](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51490615947/job/159125241318)
 compiled and read 1,620 generated editions across 27 years using one
 format and two award versions. It verifies that a large roster can reuse
-a shared definition on the package path. It gives no historical
-coverage count and no claim about full-volume native play.
+a shared definition on the package path. The [full-volume native opening](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51493728805/job/159135547550)
+then opened and scheduled that full synthetic roster, played 22 actual
+matches across the first two editions, and checked Official points after
+a cold restart and anchor-free Replay. Historical classification remains
+separate from these capacity results.

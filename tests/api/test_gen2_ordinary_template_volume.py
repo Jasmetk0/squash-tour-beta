@@ -102,9 +102,23 @@ def test_full_volume_native_career_plays_the_first_pair_of_template_editions(tmp
             assert all(m["rally_count"] > 0 for m in evidence["matches"])
             read_ids.update(m["match_id"] for m in evidence["matches"])
         assert read_ids == matches
-        ranked = {r["player_id"]: r["points"] for r in view["state"]["rankings"][-1]["rows"] if r["points"]}
+        ranking = view["state"]["rankings"][-1]
+        assert ranking["week"] == {"season_index": 0, "week": 10}
+        ranked = {row["player_id"]: row for row in ranking["rows"] if row["points"] > 0}
         retired = {r["player_id"] for r in view["players"] if r["status"] == "retired"}
-        assert ranked == {p: points for p, points in awarded.items() if p not in retired}
+        assert {pid: row["points"] for pid, row in ranked.items()} == {
+            pid: points for pid, points in awarded.items() if pid not in retired
+        }
+        for pid in ranked:
+            expected_results = {
+                eid: r["main_points"] + r["qualification_points"]
+                for eid in played for r in evidence_by_edition[eid]["results"] if r["player_id"] == pid
+            }
+            counted = ranked[pid]["counted_results"]
+            assert len(counted) == len(expected_results)
+            assert {
+                r["edition_id"]: r["main_points"] + r["qualification_points"] for r in counted
+            } == expected_results
         allowed = {e.source.edition_id for e in request.editions
                    if e.source.schedule.qualification[0].week.ordinal - 7 <= 9}
         entry_lists = view["entry_portfolio"]["edition_lists"]
@@ -114,3 +128,33 @@ def test_full_volume_native_career_plays_the_first_pair_of_template_editions(tmp
           "saved_selection=1620", flush=True)
     _replay_from_root(career, final)
     print("W52 full-volume opening replay=1", flush=True)
+    _verify_full_volume_fork(career, request, midpoint, final, view, played)
+
+
+def _verify_full_volume_fork(career, request, midpoint, final, original_view, played):
+    branch = "full-volume-recovery"
+    career.fork(branch=branch, revision="full-volume-fork-root")
+    with career.serve(branch=branch) as tour:
+        receipt = tour.restore(midpoint["saved_head_revision_id"])
+    restored_head = receipt["saved_revision"]["revision_id"]
+    with career.serve(branch=branch) as tour:
+        restored = tour.view()
+        assert restored["saved_head_revision_id"] == restored_head
+        assert restored["tour_fingerprint"] == midpoint["tour_fingerprint"]
+        assert not any(e["matches"] for e in restored["edition_evidence"].values())
+
+    resumed = _play_segment(career, request, 9, 10, restored_head, branch=branch)
+    assert resumed["matches"] == final["matches"]
+    with career.serve(branch=branch) as tour:
+        replayed = tour.view()
+        assert replayed["saved_head_revision_id"] == resumed["saved_head_revision_id"]
+        # The W10 Draws were committed on the new lineage. Compare the exact
+        # previously committed W9 results and the resulting Official ranking.
+        assert {eid: replayed["edition_evidence"][eid] for eid in played} == {
+            eid: original_view["edition_evidence"][eid] for eid in played
+        }
+        assert replayed["state"]["rankings"][-1] == original_view["state"]["rankings"][-1]
+    _replay_from_root(career, resumed, branch=branch)
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
+    print("W52 full-volume fork restored W9 and resumed identical matches and ranking; root replay=1", flush=True)

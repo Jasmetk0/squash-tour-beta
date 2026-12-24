@@ -159,8 +159,14 @@ def verification_status(store, run_id, branch_id, head):
             "unverified_revisions": pending}
 
 
-def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_anchor=False, anchor=False):
-    """Re-execute stored steps; ``from_anchor`` resumes at a usable K-26 anchor, ``anchor`` records one."""
+def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_anchor=False, anchor=False,
+                 workers=1):
+    """Re-execute stored steps; ``from_anchor`` resumes at a usable K-26 anchor, ``anchor`` records one.
+
+    ``workers`` above one replays consecutive segments of the same chain in
+    child processes, see ``replay_segments``. Every step and every revision is
+    still executed and compared exactly once.
+    """
     bound = store.authenticated_lineage(run_id, branch_id)
     if bound[-1][2].get("payload_schema_version") == FAX_SETUP_SCHEMA:
         from beta_engine.experiment_gen2.fax_neutral_setup import audit_setup
@@ -168,9 +174,6 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_an
         if until is not None or progress is not None or from_anchor or anchor:
             raise ValueError("Native FAX setup requires complete anchor-free replay")
         return audit_setup(store, run_id, branch_id)
-
-    from beta_engine.experiment_gen2 import k27
-    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
     # A long career has tens of thousands of revisions: keep their identities only.
     chain = [(rid, root) for rid, root, _ in reversed(bound)]
@@ -185,12 +188,40 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_an
             raise ValueError("Manual exhibition audit requires complete anchor-free replay")
         return audit_manual(store, run_id, branch_id)
     sporting = base.get("sporting_branch_id") or base["branch_id"]
-    rt = L5Runtime(store, run_id, sporting, pointer=branch_id)
+    if until is not None:
+        chain = chain[:max(until, 1)]
+    if workers > 1:
+        from beta_engine.experiment_gen2.replay_segments import replay_in_segments
+
+        steps = replay_in_segments(store, run_id, sporting, branch_id, chain, workers=workers, progress=progress)
+    else:
+        steps = replay_range(store, run_id, sporting, branch_id, chain, 0, len(chain) - 1, progress=progress)
+    if anchor and until is None:
+        write_anchor(store, run_id, branch_id, *chain[-1], steps)
+    return {"revisions": len(chain) - 1, "steps": steps, "head": chain[-1][0] if until is None else None,
+            "started_at": chain[0][0], "anchor": reason}
+
+
+def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progress=None):
+    """Load the stored revision ``chain[first]`` and re-execute everything up to ``chain[last]``.
+
+    The states up to ``first`` must be proven by the caller: it is the replayed
+    base, or another call ends exactly there.
+    """
+    from beta_engine.experiment_gen2 import k27
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    rt = L5Runtime(store, run_id, sporting, pointer=pointer)
     rt._replay = True
-    rt._load_head(semantic=False, head=chain[0])
+    # The one-process Replay reaches a later state by execution and never verifies
+    # its archive again on the way. Neither does a segment starting there.
+    rt._replay_continues = first > 0
+    rt._load_head(semantic=False, head=chain[first])
+    rt._replay_continues = False
     steps = 0
-    seen = dict(chain[:1])
-    for count, (rid, root) in enumerate(chain[1:until], start=1):
+    seen = dict(chain[:first + 1])
+    for count in range(first + 1, last + 1):
+        rid, root = chain[count]
         header = store.read_header(run_id, rid, root)
         seen[rid] = root
         if header.get("kind") == "branch_restore_saved_revision":
@@ -219,13 +250,10 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_an
         rt.replay_check(header, root)
         if progress:
             progress(count, rid)
-    if "k27" in rt.summary:
+    if last == len(chain) - 1 and "k27" in rt.summary:
         k27.audit_history(rt)
     rt.close()
-    if anchor and until is None:
-        write_anchor(store, run_id, branch_id, *chain[-1], steps)
-    return {"revisions": len(chain[1:until]), "steps": steps, "head": chain[-1][0] if until is None else None,
-            "started_at": chain[0][0], "anchor": reason}
+    return steps
 
 
 def _check_fax_pilot_blobs(store, header, *, publication=False):

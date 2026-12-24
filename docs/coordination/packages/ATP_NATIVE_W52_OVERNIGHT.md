@@ -6,27 +6,42 @@ distribution, integration into buuk or merge recommendation.
 
 ## Current checkpoint · 24 December
 
-* [Natively verified at bcf3557a](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51495835209/job/159142406247): exact
-  1,620-edition roster, two played W9 tournaments, 22 real matches,
-  cold Official publication, Restore and the same continued result
-  on a fork. Both lines replayed from root.
-* [Exact in-season award revisions](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51495835209/job/159142405900):
-  three editions, 33 matches, separate Q round awards and Official
-  accounting under versions 1, 2 and 1.
-* [Q16 with and without WC](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51495088958/job/159139994085):
-  seven targeted checks. Native v3/v13 retain four seeds. The
-  authenticated proposed revision compares eight, on the same Saved
-  field and publication. Its opt-in Draw authority remains open.
-* [First full-volume W52 season](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51496677955/job/159145136964):
-  all 60 editions and 660 matches reached S2W1. Cold Best 15 was
-  checked. The CI job was canceled during the final Replay. Keep this
-  independent of the completed short-roster Replay evidence.
+* [Full-volume opening and recovery](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51495835209/job/159142406247):
+  1,620 exact scheduled editions, two W9 tournaments and 22 matches.
+  Cold Official publication, Restore, continued identical play and
+  independent root Replay on the source and fork passed.
+* [First full season](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51496677955/job/159145136964)
+  and [repeat](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51501051640/job/159159456405):
+  60 native editions and 660 matches reached S2W1 twice. The first
+  cold Official check passed before CI stopped its Replay. The
+  repeat hit the 40-second test readiness limit while the server
+  was alive in startup. The independent 60-edition cold check and
+  root audit now share a single generated career and were collected
+  successfully. They await a full run together.
+* [Cold-read diagnostic](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51506683803/job/159177976279):
+  ten completed editions and 110 real matches through W14.
+  On the same runner, S1W14 startup and the first Calendar Tour
+  read took 7.637 s and 3.977 s. The exact Official accounting
+  passed from the cold view.
+* [Separate publication comparison](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51504839911/job/159171931857)
+  and [W52 rollover](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51506340983/job/159176836171):
+  real later publications changed positions in the fixed Saved Q
+  field. Comparison also passed on restored forks and refused the
+  later Draw after restoring before it. The native Entry policy
+  stays on one authorized snapshot.
+* [Unranked hybrid](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51504839911/job/159171931358):
+  15 actual group and playoff matches, cold restart and root
+  Replay, with zero counted Official points. This verifies the
+  playing owner independently of an age-based package selection.
+* [Ranked Finals expiry](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51505486122/job/159174042788):
+  26 matches, a two-week authored Finals validity beside 52-week
+  ordinary awards, the exact W14 expiry on source and resumed
+  fork, and two independent root audits.
 
-The [coverage screen](ATP_NATIVE_EVIDENCE_SCREEN.md) indexes the
-27-season evidence and the next contracts. Keep #2399 and #2401
-pinned and on HOLD, and use only this verification branch for the
-controlled follow-through. Synthetic acceptance and historical
-approval have separate gates.
+The [coverage screen](ATP_NATIVE_EVIDENCE_SCREEN.md) indexes
+the 27-season research inventory and the next contracts.
+The pinned branches are for provisional integration review.
+Synthetic acceptance and historical approval have separate gates.
 
 ## Integration boundary
 
@@ -1151,3 +1166,31 @@ can help separate cold-read cost from MatchEngine throughput.
 The two-edition Replay remains the completed large-roster
 recovery control. The independent 60-edition audit is still
 unverified.
+
+## 05:13 CET · cold Admin measurements on a verified 110-match career
+
+[e24a6972](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51506683803/job/159177976279)
+passed in 156.46 s. One synthetic L5 career had the same
+1,620 edition selections at each point. It went through
+ten confirmed editions and 110 actual matches, with cold
+Saved reopen and exact Official accounting through S1W14.
+
+| Saved week | Completed editions | Admin ready after process launch | First Calendar Tour response after readiness |
+| --- | ---: | ---: | ---: |
+| S1W1 | 0 | 5.206 s | 0.256 s |
+| S1W10 | 2 | 4.624 s | 1.291 s |
+| S1W14 | 10 | 7.637 s | 3.977 s |
+
+These are single observations on one runner, with the schedule
+signed between W1 and W10. The W14 diagnostic confirms cold
+readiness and leaves the separate S2W1 failure open. It is
+evidence for isolating startup versus first route latency, not
+a global engine benchmark. The two independent 60-edition
+acceptance nodes are ready for a single targeted run with the
+same Saved career. Its root Replay remains outstanding.
+
+The next narrow check re-runs the template domain subset and the
+existing v3/v13 Q16 cases after changes to the Saved publication
+review, the one-week fixture constructor and cold-serving test
+support. This directly checks the template foundation and
+unchanged sporting descriptions. No broad Fast CI is triggered.

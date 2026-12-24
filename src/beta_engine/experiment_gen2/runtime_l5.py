@@ -2059,10 +2059,10 @@ class L5Runtime(L2Runtime):
                 self.summary["_index"] = index_rows
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
-        previous_root = self.head_root
+        previous = self.head_root, self.header
         with self._adopting(durable=True):
             self._after_save(revision_id, root, header, components)
-        verified_heads.saved(self, previous_root)
+        verified_heads.saved(self, *previous)
         if WRITE_GATE:
             # Written by THIS process on an audited (or own) base: trusted for later opens in
             # this process only. Process memory, not the store file, so a file writer cannot

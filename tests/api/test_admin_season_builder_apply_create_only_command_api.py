@@ -95,6 +95,7 @@ class Server:
             database_url=f"sqlite:///{tmp_path / f'api-{uuid4().hex}.db'}",
             tournament_templates_config_path=str(template_path),
             season_calendar_registry_path=str(self.registry_path),
+            season_category_points_registry_path=str(tmp_path / "season_category_points.json"),
             season_builder_apply_audit_log_path=str(self.audit_log_path),
         )
         self.server = uvicorn.Server(

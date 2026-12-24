@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 PLANNER_CASES = (
     "tests/tools/test_run_pr_critical_shard.py",
+    "tests/tools/test_run_pr_critical_lanes.py",
     "tests/tools/test_pytest_telemetry.py",
     "tests/tools/test_verify_critical_matrix.py",
     "tests/tools/test_fast_ci_checkout.py",

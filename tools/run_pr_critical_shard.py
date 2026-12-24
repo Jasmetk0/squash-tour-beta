@@ -14,11 +14,18 @@ if __package__:
     from .verify_critical_matrix import ordered_node_digest
     from .critical_split_policy import REVIEWED_SPLIT_CASES, REVIEWED_SPLIT_SHA256, _SPLIT_FIXTURES
     from .critical_split_policy import reviewed_split_source_matches as _reviewed_split_source_matches
+    from .run_pr_critical_lanes import runner_groups
 else:
     from verify_critical_matrix import ordered_node_digest
     from critical_split_policy import REVIEWED_SPLIT_CASES, REVIEWED_SPLIT_SHA256, _SPLIT_FIXTURES
     from critical_split_policy import reviewed_split_source_matches as _reviewed_split_source_matches
+    from run_pr_critical_lanes import runner_groups
 
+
+# Partitions run side by side on one standard four-CPU runner. The fourth CPU
+# absorbs the child processes, SQLite and the operating system. ci.yml uploads
+# exactly this many telemetry artifacts from every runner.
+RUNNER_LANES = 3
 
 # Rounded observed module durations from backend jobs 146058675235 and
 # 146377302314. Estimates affect balance only, never selection or coverage.
@@ -235,7 +242,7 @@ def apply_partition(session: pytest.Session, modules: set[str], *, units=None) -
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--partition", type=int, default=0)
-    parser.add_argument("--partitions", type=int, default=13, help="number of critical partitions (default: 13)")
+    parser.add_argument("--partitions", type=int, default=18, help="number of critical partitions (default: 18)")
     parser.add_argument("--audit", action="store_true", help="collect unpartitioned and print the plan")
     parser.add_argument("--github-output", type=Path, help="write the non-empty matrix in audit mode")
     parser.add_argument("--telemetry-dir", type=Path, help="write pytest timing JSON and JSONL")
@@ -260,6 +267,7 @@ def write_matrix(path: Path, partition_counts: list[int]) -> None:
     active = [index for index, count in enumerate(partition_counts) if count]
     with path.open("a", encoding="utf-8") as output:
         output.write(f"partitions={json.dumps(active)}\n")
+        output.write(f"runners={json.dumps(runner_groups(active, RUNNER_LANES))}\n")
 
 
 def main() -> int:

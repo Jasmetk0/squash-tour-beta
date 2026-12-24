@@ -352,6 +352,7 @@ jobs:
     if: needs.changes.outputs.backend == 'true'
     outputs:
       partitions: ${{ steps.critical-plan.outputs.partitions }}
+      runners: ${{ steps.critical-plan.outputs.runners }}
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: ${{ github.workspace }}/src
@@ -400,6 +401,7 @@ jobs:
         run: |
           GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest \
             tests/tools/test_run_pr_critical_shard.py \
+            tests/tools/test_run_pr_critical_lanes.py \
             tests/tools/test_pytest_telemetry.py \
             tests/tools/test_verify_critical_matrix.py \
             tests/tools/test_fast_ci_checkout.py \
@@ -518,17 +520,19 @@ jobs:
     uses: ./.github/workflows/test-suite-preflight.yml
 
   backend-critical-shards:
-    name: Backend critical shard ${{ matrix.partition }}
+    # One pytest process keeps one of the runner's four CPUs busy. Each runner
+    # therefore executes several complete partitions side by side.
+    name: Backend critical shards ${{ join(matrix.partitions, ', ') }}
     needs: [changes, backend-preflight, focused-backend-contracts]
     if: needs.changes.outputs.backend_core == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        partition: ${{ fromJSON(needs.backend-preflight.outputs.partitions || '[0]') }}
+        partitions: ${{ fromJSON(needs.backend-preflight.outputs.runners || '[[0]]') }}
     env:
       PYTHONPATH: ${{ github.workspace }}/src
-      CRITICAL_PARTITION: ${{ matrix.partition }}
+      RUNNER_PARTITIONS: ${{ toJSON(matrix.partitions) }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -551,21 +555,37 @@ jobs:
           pattern: pytest-collection-attempt-*
           path: ${{ runner.temp }}/critical-reference
           merge-multiple: false
-      - name: Run this partition of the PR-critical selection
+      - name: Run these partitions of the PR-critical selection
         id: critical-tests
         env:
           TEST_TELEMETRY_PR_HEAD: ${{ github.event.pull_request.head.sha }}
           TEST_TELEMETRY_PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          python tools/run_pr_critical_shard.py --partition "$CRITICAL_PARTITION" \
-            --telemetry-dir "$RUNNER_TEMP/pytest-shard" \
+          python tools/run_pr_critical_lanes.py --partitions "$RUNNER_PARTITIONS" \
+            --telemetry-root "$RUNNER_TEMP/critical-telemetry" \
             --collection-reference "$RUNNER_TEMP/critical-reference"
-      - name: Upload critical test telemetry
+      - name: Upload the telemetry of the first partition
         if: always() && (steps.critical-tests.outcome == 'success' || steps.critical-tests.outcome == 'failure' || steps.critical-tests.outcome == 'cancelled')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: pytest-shard-${{ matrix.partition }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/pytest-shard/
+          name: pytest-shard-${{ matrix.partitions[0] }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/critical-telemetry/pytest-shard-${{ matrix.partitions[0] }}/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload the telemetry of the second partition
+        if: always() && matrix.partitions[1] != null && (steps.critical-tests.outcome == 'success' || steps.critical-tests.outcome == 'failure' || steps.critical-tests.outcome == 'cancelled')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pytest-shard-${{ matrix.partitions[1] }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/critical-telemetry/pytest-shard-${{ matrix.partitions[1] }}/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload the telemetry of the third partition
+        if: always() && matrix.partitions[2] != null && (steps.critical-tests.outcome == 'success' || steps.critical-tests.outcome == 'failure' || steps.critical-tests.outcome == 'cancelled')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pytest-shard-${{ matrix.partitions[2] }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/critical-telemetry/pytest-shard-${{ matrix.partitions[2] }}/
           if-no-files-found: error
           retention-days: 30
       - name: Reject test writes to tracked files

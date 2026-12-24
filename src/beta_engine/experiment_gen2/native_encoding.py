@@ -6,7 +6,7 @@ import os
 import sys
 from threading import get_ident
 
-from beta_engine.domain.canonical_records import scoped_writer
+from beta_engine.domain.canonical_records import internal_step, scoped_writer
 from beta_engine.experiment_gen2.native_target import supported_target
 
 
@@ -89,6 +89,20 @@ def configured_writer(store):
     return LocalWriter(encoder, mode == "verify", store.serial_encoding_stats, _load_models())
 
 
+def process_writer(mode):
+    """The writer of ``canonical_records.current_writer`` outside an internal step."""
+    if mode not in {"on", "verify"}:
+        # Not a ValueError: the first hash may happen inside a model validator.
+        raise RuntimeError(f"Unknown compiled canonical mode: {mode}")
+    try:
+        encoder = _load()
+    except (ImportError, AttributeError, OSError) as error:
+        if mode == "verify":
+            raise RuntimeError("Requested verification requires the compiled canonical writer") from error
+        return None
+    return LocalWriter(encoder, mode == "verify", {}, _load_models())
+
+
 @contextmanager
 def _activate(writer):
     # Context copies retain the bound function. Invalidate the captured
@@ -105,14 +119,16 @@ def _activate(writer):
 
     current.model = current_model
     token = scoped_writer.set(current if writer is not None else None)
+    step = internal_step.set(True)
     try:
         yield
     finally:
         writer = None
+        internal_step.reset(step)
         scoped_writer.reset(token)
 
 
 def active_writer(writer):
-    if writer is None and scoped_writer.get() is None:
+    if writer is None and scoped_writer.get() is None and internal_step.get():
         return nullcontext()
     return _activate(writer)

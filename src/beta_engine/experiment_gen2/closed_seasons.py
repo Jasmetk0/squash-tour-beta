@@ -36,6 +36,7 @@ from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
 FLAG = "SQUASH_GEN2_HISTORY_ON_DEMAND"
 _MATCH = "match:"
+_TRANSITION_STATE = frozenset(("ranking", "lifecycle", "health_states", "sporting", "ages"))
 
 
 def enabled():
@@ -137,15 +138,21 @@ def deferred_state(state):
 
 
 def brief_command(value):
-    """A Preview or result of an Entry decision without its complete private application list.
+    """A Preview or result without the complete new state of the career.
 
-    The list holds every application of the career so far. The operator sees the
-    published lists after the Save; the Preview fingerprint still covers all of it.
+    An Entry decision holds every private application so far, and a week
+    transition the whole next ranking and all player states. The operator sees
+    the published lists and the new week in the next overview; the Preview
+    fingerprint still covers all of it.
     """
     if not enabled() or not isinstance(value, dict):
         return value
     if isinstance(value.get("impact"), dict):
         return {**value, "impact": brief_command(value["impact"])}
+    if isinstance(value.get("target_week"), dict) and isinstance(value.get("ranking"), dict):
+        return {**{key: item for key, item in value.items() if key not in _TRANSITION_STATE}, "deferred": {
+            "ranking_rows": len(value["ranking"].get("rows", ())),
+        }}
     entry = value.get("entry")
     if not isinstance(entry, dict) or not isinstance(entry.get("portfolio_result"), dict):
         return value
@@ -154,6 +161,24 @@ def brief_command(value):
         "applications": len(entry["portfolio_result"].get("applications", ())),
         "changed": len(entry["portfolio_result"].get("changed", ())),
     }}}
+
+
+def saved_part(runtime, name, build):
+    """A part of the overview that shows only Saved data, read once per Saved HEAD.
+
+    No unsaved step can change it, but every step is followed by an overview.
+    The next Save, a Restore or a write by any other process ends its validity.
+    Callers never change the value.
+    """
+    if not enabled():
+        return build(runtime)
+    source = (runtime.head_id, runtime.head_root, runtime.store.db.execute("PRAGMA data_version").fetchone()[0])
+    if runtime.saved_parts is None or runtime.saved_parts[0] != source:
+        runtime.saved_parts = source, {}
+    parts = runtime.saved_parts[1]
+    if name not in parts:
+        parts[name] = build(runtime)
+    return parts[name]
 
 
 def closed_edition(runtime, edition_id):

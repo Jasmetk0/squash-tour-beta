@@ -378,6 +378,7 @@ class L5Runtime(L2Runtime):
     display_only = False  # a reader of saved_reader.py, never a source of any command
     kept_reader = None  # (key, reader) of saved_reader.py
     shown_facts = shown_at = None  # values of its pages and the position they belong to
+    saved_parts = None  # (source, parts) of closed_seasons.saved_part
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2

@@ -205,6 +205,10 @@ def test_only_the_private_application_list_is_left_out_of_a_command_response(mon
     assert closed_seasons.brief_command(preview) == {**preview, "impact": {"entry": brief, "target_week": 5}}
     assert closed_seasons.brief_command(result) == {**result, "entry": brief}
     assert "portfolio_result" in entry  # the runtime keeps its complete result
+    week = {"target_week": {"week": 3}, "week": 2, "ranking": {"rows": [1, 2]}, "lifecycle": {"players": []},
+            "health_states": [], "sporting": {}, "ages": []}
+    assert closed_seasons.brief_command({"impact": week}) == {
+        "impact": {"target_week": {"week": 3}, "week": 2, "deferred": {"ranking_rows": 2}}}
     for other in ({"entry": None}, {"impact": {"slot": 1}}, {"entry": {"stage": "draw"}}, "text"):
         assert closed_seasons.brief_command(other) is other or closed_seasons.brief_command(other) == other
 
@@ -295,6 +299,94 @@ def _runtime(segments, texts):
         base=len(events), segments=lambda _: list(rows), _check_segment=lambda _: None)
     sink = SimpleNamespace(get_json=rows.__getitem__, get_blob=texts.__getitem__, pending={})
     return SimpleNamespace(closed={"cp.events": closed}, sink=sink), events
+
+
+@pytest.mark.pr_critical
+def test_saved_parts_are_built_once_per_head_and_never_after_a_foreign_write(tmp_path, monkeypatch):
+    from beta_engine.experiment_gen2.l5store import L5Store
+
+    with closing(L5Store(tmp_path / "case.db", create=True)) as store:
+        runtime = SimpleNamespace(store=store, head_id="a", head_root="1", saved_parts=None)
+        built = []
+
+        def build(current):
+            assert current is runtime
+            built.append(current.head_id)
+            return {"entries": len(built)}
+
+        def read(name="entries"):
+            before = len(built)
+            value = closed_seasons.saved_part(runtime, name, build)
+            return value["entries"], len(built) - before
+
+        monkeypatch.delenv(closed_seasons.FLAG, raising=False)
+        assert [read(), read()] == [(1, 1), (2, 1)] and runtime.saved_parts is None
+        monkeypatch.setenv(closed_seasons.FLAG, "1")
+        assert [read(), read(), read("attention"), read()] == [(3, 1), (3, 0), (4, 1), (3, 0)]
+        store.put_blob("an unsaved step of this very career")
+        assert read() == (3, 0)
+        runtime.head_id = "b"
+        assert [read(), read()] == [(5, 1), (5, 0)]
+        with closing(L5Store(store.path)) as writer:
+            writer.put_blob("foreign")
+        assert [read(), read()] == [(6, 1), (6, 0)]
+        runtime.head_root = "2"
+
+        def damaged(_):
+            raise G2IntegrityError("damaged")
+
+        for _ in range(2):  # a failure is never remembered
+            with pytest.raises(G2IntegrityError):
+                closed_seasons.saved_part(runtime, "entries", damaged)
+
+
+@pytest.mark.pr_critical
+def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(monkeypatch):
+    from pydantic import BaseModel
+
+    from beta_engine.application import calendar_tour_evidence as tour_evidence
+
+    class Edition(BaseModel, frozen=True):
+        edition_id: str
+
+    class Authority(BaseModel, frozen=True):
+        edition: Edition
+        tournament_fingerprint: str
+        result_confirmed: bool = False
+
+    class Event(BaseModel, frozen=True):
+        matches: tuple[str, ...]
+
+    projected = []
+
+    def project(authority, event, slots):
+        projected.append(authority.edition.edition_id)
+        return {"matches": list(event.matches), "slots": len(slots)}, (authority.tournament_fingerprint,)
+
+    monkeypatch.setattr(tour_evidence, "project_edition", project)
+    live = tour_evidence.LiveEvidence()
+    cup = Authority(edition=Edition(edition_id="cup"), tournament_fingerprint="a")
+    other = Authority(edition=Edition(edition_id="other"), tournament_fingerprint="b")
+    event, slots = Event(matches=("m1", "m2")), [object(), object()]
+
+    def overview(*shown):
+        projected.clear()
+        rows = [live.project(authority, played, row_slots) for authority, played, row_slots in shown]
+        live.finish()
+        return rows, list(projected)
+
+    first, fresh = overview((cup, event, slots), (other, event, slots))
+    assert fresh == ["cup", "other"] and first[0] == project(cup, event, slots)
+    confirmed = cup.model_copy(update={"result_confirmed": True})
+    # A new instance of the same event, a later slot and the confirmation change nothing.
+    assert overview((confirmed, Event(matches=("m1", "m2")), (*slots, object())), (other, event, slots)) == (first, [])
+    for changed in ((cup.model_copy(update={"tournament_fingerprint": "c"}), event, slots),
+                    (cup, Event(matches=("m1", "m3")), slots), (cup, event, slots[:1]), (cup, event, [object(), slots[1]])):
+        overview((cup, event, slots))
+        assert overview(changed)[1] == ["cup"]
+    # An Edition that left the live Tour is not kept.
+    overview((cup, event, slots))
+    assert overview((other, event, slots))[1] == ["other"] and overview((cup, event, slots))[1] == ["cup"]
 
 
 @pytest.mark.pr_critical

@@ -14,6 +14,7 @@ from beta_engine.api.tour_contract import TourSaveRequest, conflict
 from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.application.calendar_tour_evidence import LiveEvidence
 from beta_engine.application.calendar_tour_service import (
     CalendarTourCommand,
     CalendarTourCommit,
@@ -269,6 +270,8 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
     branch_path = f"/admin/runs/{run_id}/branches/{branch_id}"
     prefix = branch_path + "/calendar-tour"
 
+    live_evidence = LiveEvidence()
+
     def inspection(runtime):
         runtime._check_head()
         with runtime._step_scope(), runtime._patches({}):
@@ -276,6 +279,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
                 runtime.mirror.session, run_id, runtime.branch_id, runtime._ctx(), runtime.state,
                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},
                 state_exclude=closed_seasons.deferred_state(runtime.state) if on_demand else None,
+                live_evidence=live_evidence,
             )
 
         if runtime.pointer_id != runtime.branch_id:
@@ -320,9 +324,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
             view["transition_blockers"] = list(dict.fromkeys([
                 *view["transition_blockers"], f"native_auto_entry:{entry['stage']}",
             ]))
-        if portfolio := native_entry_portfolio.public_inspection(runtime):
+        if portfolio := closed_seasons.saved_part(runtime, "entries", native_entry_portfolio.public_inspection):
             view["entry_portfolio"] = portfolio
-        if attention := native_entry_portfolio.admin_commitment_attention(runtime):
+        if attention := closed_seasons.saved_part(
+                runtime, "attention", native_entry_portfolio.admin_commitment_attention):
             view["entry_commitment_attention"] = attention
         # Only the owned Admin branch read exposes eligible withdrawal candidates.
         if withdrawal := native_auto_entry.withdrawal_options(runtime):

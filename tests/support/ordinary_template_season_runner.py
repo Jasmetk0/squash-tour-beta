@@ -4,6 +4,7 @@ from contextlib import closing
 import json
 import sys
 from time import perf_counter
+from uuid import uuid4
 
 
 def _play_slots(runtime, step, expected_counts):
@@ -63,8 +64,8 @@ def _advance(runtime, start, end):
 
     def step(action, command, **payload):
         before = runtime.head_id
-        # Direct saves must produce IDs accepted by the HTTP Restore route.
-        revision = f"template-save-{runtime.header['sequence'] + 1:06d}"
+        # Revisions are globally unique across branches and accept HTTP Restore.
+        revision = f"template-save-{uuid4().hex}"
         result = _exec_and_save(runtime, action, command, save_id=revision, timers=timers, **payload)
         assert runtime.head_id == revision
         assert runtime.header["parent_revision_id"] == before

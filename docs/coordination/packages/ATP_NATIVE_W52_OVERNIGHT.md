@@ -848,3 +848,39 @@ must exercise real Entry, an exact Saved Draw and independent
 cold source Replay. The established v13 tests with reviewed Q WC
 remain the played control. Padded and single-section cases stay
 outside this comparison.
+
+## 03:56 CET · both Q16 modes verified, real fork continuation retried
+
+[f672e061 Q16](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51495088958/job/159139994085)
+passed all seven targeted checks in 221.02 s. Both v13 Q WC cases
+replayed from root after 39 and 43 played matches and the restored
+fork repeated the proposal. Two fresh v3 cases without WC reached
+real Entry and confirmed Saved Draw, compared the two seed counts
+from an independently verified cold publication and passed source
+Replay. Those two cases stop at Draw. The exact four versus eight
+comparison is supported in both modes. Playing eight seeds still
+requires native opt-in authority.
+
+[The full-roster fork retry](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51495088958/job/159139993792)
+again confirmed the source and successfully reopened the restored
+fork with its correct sporting owner. The next native Save reached
+the database's global revision ID uniqueness constraint. The
+test driver derived revision IDs from the restored sequence number,
+reusing one from the source branch. Generate opaque unique IDs as
+the native HTTP path does. No runtime gate changes.
+
+The independent award trial selects exact versions 1, 2 and 1
+for three chronological editions within one W52 season. It
+compares the two distinct loss-round awards in revision 2 and the
+additive qualifier awards against actual Q matches before checking
+Official counted results, cold reopen and Replay. Values are synthetic.
+
+The separate [Fast CI at #2401](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51428047199/job/158961522992)
+reports 5,349 passed and 5 skipped, including all 158 domain nodes.
+[Fast CI at pinned #2399](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51451697479)
+also reports success. The separate [FAX slot on #2399](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51451697277/job/158995145019)
+is red in the workflow list. Its raw log was unavailable during
+this check. The [coordinator's note](https://github.com/Jasmetk0/squash-tour-beta/pull/2399#issuecomment-8013294065)
+records a runner interruption after six Saved weeks and a retry.
+The #2399 CodeScene review also reports failed gates. The isolated
+ATP run has no CodeScene review. Keep both pinned PRs on HOLD.

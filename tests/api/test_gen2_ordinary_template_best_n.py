@@ -10,6 +10,7 @@ from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSche
 from tests.api.test_gen2_ordinary_template_package import (
     CLOCK, SMALL, _create, _request, _selection, _source,
 )
+from tests.domain.test_ordinary_edition_template import award_template
 from tests.support.gen2_http import invoke
 
 pytestmark = pytest.mark.smoke
@@ -120,3 +121,51 @@ def test_native_w52_template_season_crosses_official_best_fifteen(tmp_path):
     _replay_from_root(career, end)
     print(f"W52 ordinary season editions={len(calendar)} matches={len(matches)} "
           f"players_over_Best15={cut} replay=1")
+
+
+def test_native_w52_reuses_two_round_specific_award_revisions_within_one_season(tmp_path):
+    first = award_template(SMALL)
+    alternate = award_template(SMALL, distinct=True)
+    champion, *main_tail = alternate.main_awards
+    qualifier, *q_tail = alternate.qualification_awards
+    alternate = alternate.model_copy(update={
+        "revision": 2,
+        "main_awards": (champion.model_copy(update={"points": 111}), *main_tail),
+        "qualification_awards": (qualifier.model_copy(update={"points": 25}), *q_tail),
+    })
+    # The third edition deliberately selects revision 1 again. The saved
+    # edition's exact approved selection, rather than recency, governs awards.
+    editions_by_week = {
+        week: _entry_for_week(CLOCK, i, 0, week, award_template=awards)
+        for i, (week, awards) in enumerate(((9, first), (10, alternate), (11, first)), 1)
+    }
+    request = _request(*editions_by_week.values())
+    career = _create(tmp_path, request)
+    first_publication = _play_segment(career, request, 1, 10, career.root)
+    final = _play_segment(career, request, 10, 12, first_publication["saved_head_revision_id"])
+    matches = set(first_publication["matches"]) | set(final["matches"])
+    assert len(matches) == len(first_publication["matches"]) + len(final["matches"]) == 33
+
+    with career.serve() as tour:
+        view = tour.view()
+        assert view["saved_head_revision_id"] == final["saved_head_revision_id"]
+        _assert_best_fifteen(view, editions_by_week, matches, target=11)
+        for item in editions_by_week.values():
+            evidence = view["edition_evidence"][item.source.edition_id]
+            points = {row.stage: row.points for row in item.components.award_template.qualification_awards}
+            q_awarded = {}
+            for round_number, position in enumerate(item.source.schedule.qualification, 1):
+                q_matches = [row for row in evidence["matches"] if row["slot"] == position.slot]
+                assert len(q_matches) == (4 if round_number == 1 else 2)
+                for match in q_matches:
+                    winner = match["winner_player_id"]
+                    loser, = {match["player_a_id"], match["player_b_id"]} - {winner}
+                    q_awarded[loser] = points[f"round_{round_number}_loss"]
+                    if round_number == 2:
+                        q_awarded[winner] = points["qualifier"]
+            actual = {row["player_id"]: row["qualification_points"]
+                      for row in evidence["results"] if row["qualification_points"]}
+            assert actual == q_awarded
+    _replay_from_root(career, final)
+    print("W52 award_revisions=1,2,1 played_editions=3 matches=33 "
+          "separate_early_Q_awards=1 additive_qualifiers=1 replay=1", flush=True)

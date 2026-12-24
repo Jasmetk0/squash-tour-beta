@@ -26,9 +26,9 @@ a posledních komentářích jejího PR. Kde se liší od tohoto dokumentu, plat
 | #2416 | `claude/project-thread-4d5cx1-columns` | databáze po dvou sezonách 1 562 → 770 MiB, vypnuto | vliv na čas celé sezony a úplný Replay, běh 51666044433 |
 | #2417 | `claude/project-thread-3w3uki-sim2` | S1 o 4,9 % rychlejší, bez přepínače | rychlost na Windows a ARM, celá S3, kontrola CI. Postup měření a skript: [komentář](https://github.com/Jasmetk0/squash-tour-beta/pull/2417#issuecomment-8046763047) |
 | #2418 | `claude/project-thread-tbpi1h-first-open` | první otevření po třech sezonách 153 → 46 s, Restore 59 → 42 s, vypnuto | regrese se zapnutým `load`, měření po 5 a 10 sezonách |
+| #2419 | `claude/project-thread-yzu1tj-windows-native` | nativní modul v balíčku pro Windows, ověřený před načtením, jinak počítá Python. 40 kroků kariéry: 62 a 58 s s modulem, 128 a 118 s bez něj, stejné záznamy (běh 51665399168) | úplná regrese a celá sezona s tímto sestavením |
 
-Nativní C++ modul v aplikaci pro Windows: větev `claude/project-thread-yzu1tj-windows-native` (`37e2ae744`), PR zatím není.
-Obsahuje i kontrolu modulu před použitím a bezpečný přechod na Python. Kdo se z ní a z #2414 začlení druhý, nahradí
+#2419 a #2414 jsou nezávislé a slučují se bez konfliktu. Kdo se začlení druhý, nahradí
 v `tools/desktop/compare_native_gen2.py` import `FAST_PROFILE` za `SQUASH_GEN2_PROFILE=fast`.
 Hodnotu `ARCHIVE_READERS=load` z #2418 profil z #2414 zatím odmítá, doplní ji také ten druhý. Podrobný postup je v popisu #2418.
 Úvahy, slepé uličky a neověřené části profilu: [komentář v #2414](https://github.com/Jasmetk0/squash-tour-beta/pull/2414#issuecomment-8046731255).
@@ -69,7 +69,7 @@ Podrobné předání k nočním testům, #2416 a rozboru paměti:
 
 ## 5. Otevřená rozhodnutí
 
-1. Začlenit #2414, #2416, #2417 a #2418, každý zvlášť, až budou ověřené.
+1. Začlenit #2414, #2416, #2417, #2418 a #2419, každý zvlášť, až budou ověřené.
 2. Kdy udělat profil výchozím nastavením.
 3. Zavřít otevřené PR, které jsou celé v `buuk`: #2360, #2391 až #2395, #2402 až #2404. #2164, #2368 a #2056 nezavírat.
 4. Přihlášky v2 jako výchozí formát nových kariér.
@@ -80,7 +80,7 @@ Starší body s možnostmi a důsledky: `docs/coordination/GEN2_NIGHT_SUMMARY_20
 ## 6. Doporučené další kroky
 
 1. Vyhodnotit noční testy podle části 3.
-2. Dokončit chybějící ověření u PR z části 2.
+2. Dokončit chybějící ověření u PR z části 2. Společně #2414 a #2419 potřebují jednu celou sezonu ve Windows s profilem.
 3. Spojit schválené PR do jedné větve nad `buuk` a spustit na ní úplnou regresi jednou.
    Dvě větve, které projdou samostatně, spolu projít nemusí.
 4. Potom rozhodnout o výchozím profilu a začít kontrakt sportovní náhody.

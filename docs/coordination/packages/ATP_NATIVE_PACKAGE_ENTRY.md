@@ -1339,3 +1339,85 @@ this increment. Preserve the optimized receipt paths, validate the
 whole opening first, then select only original Main rows for the
 Main cutoff. Retain both origins for later fields. No combined CI,
 CodeScene or merge readiness claimed.
+
+### W1 Draw from pre-Run Final Commitment
+
+On the isolated ATP branch, the optional synthetic notice v6 supports
+a Q close and Final Commitment at ordinal −1 followed by Draw in W1.
+Master §15.1 makes the end of Q Entry the default commitment deadline.
+The fixture supplies an explicit decision at the last slot for every
+validated application, in chronological slot order and then by player ID.
+The deadline must follow all application slots. The W1 package cannot
+implicitly confirm a roster or omit a decision. A Main withdrawal needs
+a separately verified promotion path and is rejected by this variant.
+The fixture handles withdrawal from Q before confirmation. It does not
+simulate historical player decisions or assess sanctions.
+
+The historical input uses the existing Entry Portfolio resolver with
+a pre-Run week and only previously validated applicants. The opening
+digest binds the historical slots, Final Commitment results and original
+priorities. Other Editions keep their own provisional lists. W1 Schedule
+records the original Main cut and the committed field, including the
+ranking, original positions and full field fingerprint. The Draw and
+Saved checks require the same field. Wild cards and their reserves
+still resolve at Draw. A missing or changed applicant fails closed.
+No live Q decision is manufactured for the completed window.
+
+[338d507f, job 159546930194](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51618134043/job/159546930194)
+passed 10 tests in 23.43 s and the full synthetic career in 107.08 s
+on Python 3.12.10.
+
+| W52 check | Observed result |
+|---|---|
+| Original submissions | 24 Main and 20 Q. The last Q applicant withdrew, leaving 43 confirmed. |
+| Main closed at [−3, 2] | 21 direct entrants. Original synthetic Best 7 effective at −3, completed through −4. |
+| Final Commitment at [−1, 2] | The same 21 direct entrants and 14 provisional direct Q places with two Q WC outstanding. |
+| W1 | Schedule then Draw with no live Entry slot for this Edition. Main 28, four byes, Q16 with eight seeds, three Main WC and two Q WC, reserve used in each lane. |
+| W2 through W4 | 12 Q matches, Save and process restart, 27 Main matches, 2,068 rallies in total. Awards checked for 40 players and results published. |
+| Recovery | Two cold inspections of all 39 match logs, two Replay audits, two restores and one Fork. Both reads rejected Best 14 and a later publication. |
+| Mixed W1 | Two live decisions for another Edition, server restart, delayed W1 Draw and Replay. Both decisions retained the closed list and the signed field matched at Draw. This check ends before play. |
+
+[7ae9e120, job 159548469316](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51618592655/job/159548469316)
+changed only test support, tests and workflow selection. The compact
+v2 list career passed in 32.37 s. Another event opened live Entry
+after the W1 Draw. After 12 Q matches, the W3 decision compacted all
+44 original applications, including the withdrawal. A cold read
+recovered the same 43 public applications from the opening evidence.
+Replay passed. This check ends before Main.
+
+Another 48 controls passed in 101.48 s, including the v5 crossing
+case with the original 39 matches and 2,146 rallies. The two v4
+career tests were excluded. These are 60 targeted passes across two
+jobs with the same implementation. No full-suite result is implied.
+
+### W1 play and integration boundary
+
+A W1 Draw for later play is distinct from a Draw that happened before
+the Run. For a reproduction of the remaining limit, move first Q play
+to W1 while retaining the one-week Draw lead. The nominal Draw is then
+−1. That cannot be a live RunWeekPosition. Native creation also requires
+an opening with no receipts, transitions or adopted Editions
+(`native_creation._check_opening`). The existing `native_qmain.bind_draw`
+binds its feeder plan to a real Saved source revision.
+
+Recommendation for the coordinator: keep that empty root invariant.
+Design a separate, verified pre-Run Draw source and adopt it through
+the ordinary Saved path before the first W1 match. Require the original
+clock, publishing policy, applications, commitments, WC, seeds, topology
+and Draw to agree independently. Reject a re-draw on W1 and a changed
+source on restart, Replay, Restore or Fork. A pre-Run Draw for W1 play
+has not been validated.
+
+From #2399 `9abf0938`, take one ATP delta of 86 paths without the
+diagnostic workflow. #2412 `f1df5bc7` still has five overlapping
+paths of 208. This increment touches only native_entry_portfolio
+among those five. Keep the optimized receipt indexes and pagination.
+Treat the authenticated opening as the original list owner when no
+live decision predates Draw. Verify the v4, v5, v6 and compact list
+paths together on the eventual joint candidate. No combined CI or
+CodeScene result is claimed.
+
+The 27-season inventory remains at 1,743 candidates and 202 proposed
+seeding keys. The W2 proxy band has 50 occurrences in the separate
+source-only calendar. No actual historical offsets, assignments, rights
+or approvals are inferred from the W2 test.

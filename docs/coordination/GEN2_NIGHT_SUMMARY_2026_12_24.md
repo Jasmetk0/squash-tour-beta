@@ -2,6 +2,8 @@
 
 Výchozí bod pro kontrolu hlavním koordinátorem. Vše je Draft a HOLD, nic není v `buuk`, žádná větev nebyla smazaná a všechny experimentální přepínače jsou ve výchozím stavu vypnuté. Body, které čekají na rozhodnutí, jsou v oddílu [K rozhodnutí](#k-rozhodnutí). Práci od 7:30 do 10:10 přerušily limity, termín 9:00 proto nevyšel.
 
+**Rozsah kariér:** „S0 a celá S1“ je 61 přípravných týdnů bez turnajů a potom **jedna turnajová sezona** se 76 turnaji a 5 258 zápasy, dohromady 634 příkazů. Kde stojí „dvě“, „tři“ nebo „deset sezon“, jde o počet turnajových sezon.
+
 ## 1. Stručně
 
 - **Společný kandidát #2399 je připravený k rozhodnutí.** Sám o sobě, s vypnutými přepínači, zrychluje S0 a S1 z 2 016 na 1 291 s a snižuje špičku paměti ze 7 966 na 5 885 MiB. Se zapnutou kombinací C je to 960 s a 2 997 MiB. Výsledek je ve všech třech případech totožný.
@@ -143,7 +145,7 @@ Přepínače bez uvedené předpony začínají `SQUASH_GEN2_`.
 
 ### #2406
 
-- Dvě sezony FAX, dvě varianty: identita `9f629c81`, sport `fb5654c7`, 634 příkazů, shodné.
+- FAX, S0 a celá S1, dvě varianty: identita `9f629c81`, sport `fb5654c7`, 634 příkazů, shodné.
 - Úplný Replay téže kariéry v samostatném procesu, bez audit anchoru a s vypnutými přepínači: 634 revizí, špička 5 939 MiB.
 - Restore a Fork na FAX, 76 turnajů otevřených po jednom se stejným obsahem jako celý přehled.
 - 24 testů Adminu ve skutečném prohlížeči, které dosud žádné workflow nespouštělo. Teď je spouští nové.
@@ -151,22 +153,22 @@ Přepínače bez uvedené předpony začínají `SQUASH_GEN2_`.
 
 ### Všechny noční větve dohromady (zkušební spojení, není na GitHubu)
 
-- #2405 až #2411, stav větví ze 7:00, všechny přepínače zapnuté, `VERIFIED_HEADS=process`, na dvou sezonách FAX (S0 a celá S1): stejná identita i sport jako #2406, stejný Restore. Celý běh 751 s, špička 3 813 MiB, databáze 480 MB. Bez `SEALED_MATCHES`, který se týká jen stránek Adminu a Vieweru. Pozdější malé změny větví tento běh nezahrnuje, ani opravu paměti při otevření z #2410. Konečné verze se mezi sebou slučují.
+- #2405 až #2411, stav větví ze 7:00, všechny přepínače zapnuté, `VERIFIED_HEADS=process`, na kariéře FAX (S0 a celá S1, jedna turnajová sezona): stejná identita i sport jako #2406, stejný Restore. Celý běh 751 s, špička 3 813 MiB, databáze 480 MiB, bez hustého uložení 764 MiB. Vedle běžel jeden test, čas proto není párové měření. Párová čísla jsou v části 4. Bez `SEALED_MATCHES`, který se týká jen stránek Adminu a Vieweru. Pozdější malé změny větví tento běh nezahrnuje, ani opravu paměti při otevření z #2410. Konečné verze se mezi sebou slučují.
 - Násilné ukončení se všemi přepínači včetně `VERIFIED_HEADS=stored`: 8 pokusů, z toho 4 kolem Save. Databáze prošla kontrolou integrity a dohraná kariéra má stejnou hlavu, kořen i stav jako nepřerušená.
 - Testy Gen II se všemi novými přepínači: celá sada na mezistavech spojení, na konečném jen cílené testy. Všech 29 selhání mělo jen pět druhů příčin. Jedna byla skutečná chyba v #2408 (viz část 6), ostatní byly testy s náhradními objekty nebo testy, které měří chování bez přepínače. Jeden z nich zůstává na spojení #2407 a #2409: `test_kept_reader_serves_equal_pages_and_never_outlives_a_write` počítá opakované důkazy, které `VERIFIED_HEADS` odstraňuje. Stačí v něm tento přepínač vypnout.
-- Testy Gen II na konečném spojení s vypnutými přepínači: běží, 82 z 214 souborů hotových bez chyby
+- Testy Gen II na konečném spojení s vypnutými přepínači: 204 z 214 souborů hotových, 1 717 testů prošlo, 19 přeskočeno, žádné selhání. Zbývají dlouhé testy Forku, jejich výsledek bude v komentáři u #2399
 
 ### Ostatní PR na konečných verzích
 
 | PR | Stav |
 |---|---|
-| #2405 | Fast CI zelené na `59ad8924`. SonarCloud červený kvůli dvěma nálezům v nástrojích CI, zneužitelná cesta se nenašla |
-| #2406 | všechny spuštěné kontroly zelené na `cc38ba2a` |
+| #2405 | Fast CI zelené na `59ceb014`. SonarCloud červený kvůli dvěma nálezům v nástrojích CI, zneužitelná cesta se nenašla |
+| #2406 | všechny spuštěné kontroly zelené na `cc38ba2a`, pozdější commity mění jen dokumenty |
 | #2407 | Fast CI Final, Windows, Linux, ARM a Chromium zelené na `87194a72`. Navíc 33 testů čtení Adminu a Vieweru na Windows |
 | #2408 | Fast CI Final, Windows, Linux, ARM a prohlížeč zelené na `4d8b8a94`. Úplný Replay S0 a S1 bez přepínačů prošel (634 revizí, 5 890 MiB) |
-| #2409 | regrese s `stored`: 1 181 testů prošlo, 18 přeskočeno, většina před posledními opravami. Fast CI na konečné verzi běží |
-| #2410 | cílené testy a nezávislá revize prošly, Fast CI na konečné verzi běží |
-| #2411 | 51 testů auditu a Replay prošlo. Fast CI na konečné verzi běží |
+| #2409 | regrese s `stored`: 1 181 testů prošlo, 18 přeskočeno, většina před posledními opravami. Fast CI na `b6b21535`: všechny testy včetně 13 kritických částí prošly. Červená je jen závěrečná kontrola, protože se během běhu posunul základ, větev #2406 s tímto dokumentem |
+| #2410 | cílené testy a nezávislá revize prošly, Fast CI na `84e137df` běží. Závěrečná kontrola může být červená ze stejného důvodu jako u #2409 |
+| #2411 | 51 testů auditu a Replay prošlo. Fast CI Final zelené na `58c5bd52` |
 
 ### Co ověřené není
 
@@ -309,7 +311,7 @@ Hlavní rizika:
 
 1. Radim rozhodne o začlenění #2399.
 2. Hned po něm nastavit Fast CI Final jako povinnou kontrolu `buuk`.
-3. Začlenit #2406 a #2405, potom ostatní po jednom, vždy s dvěma sezonami FAX a porovnáním identity.
+3. Začlenit #2406 a #2405, potom ostatní po jednom, vždy s kariérou FAX přes S0 a celou S1 a s porovnáním identity.
 4. Ověřit profil se zapnutými optimalizacemi ve Windows aplikaci na skutečné velké kariéře.
 5. Rozhodnout o modelu důvěry `VERIFIED_HEADS=stored` a `SEALED_MATCHES`.
 6. Zopakovat deset sezon s nočními větvemi, hlavně kvůli paměti a času otevření. Potom povinných 25 sezon.

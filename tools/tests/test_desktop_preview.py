@@ -4,7 +4,10 @@ from __future__ import annotations
 import functools
 import importlib.util
 import json
+import os
 import socket
+import subprocess
+import sys
 import threading
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -17,6 +20,7 @@ import pytest
 
 from tools.desktop import acceptance_http
 
+REPO = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
     "desktop_launcher", Path(__file__).parents[1] / "desktop/launcher.py")
 launcher = importlib.util.module_from_spec(SPEC)
@@ -341,3 +345,58 @@ def test_loopback_json_errors_are_visible_and_redirects_never_followed(acceptanc
         acceptance.get_json("redirect")
     assert [path for _, path, _ in seen] == ["/missing", "/missing", "/redirect"]
     assert calls == [(8000, 60), (8000, 30), (8000, 30)]
+
+
+@pytest.mark.parametrize("gen2", [False, True])
+def test_gen2_careers_never_share_the_ordinary_data_folder(bundle, monkeypatch, gen2):
+    _, build = bundle
+    monkeypatch.setenv("LOCALAPPDATA", "base")
+    folder = launcher.default_data_dir(build, gen2=gen2)
+    assert folder.parts[-2:] == ("PreviewGen2" if gen2 else "Preview", build["source_commit"])
+
+
+def test_gen2_host_serves_the_fax_season_and_page_on_one_port(bundle, tmp_path):
+    """The real managed Admin in its own process: the runtime format is chosen once per process."""
+    root, _ = bundle
+    data = tmp_path / "gen2 data"
+    code = (
+        "import pathlib, sys, threading, urllib.request, json\n"
+        "from tools.desktop import launcher\n"
+        "stop, seen = threading.Event(), {}\n"
+        "def look():\n"
+        "    try:\n"
+        "        for name in ('admin/gen2/capabilities', 'admin/runs/new'):\n"
+        "            for _ in range(600):\n"
+        "                try:\n"
+        "                    seen[name] = urllib.request.urlopen('http://127.0.0.1:8000/' + name).read().decode()\n"
+        "                    break\n"
+        "                except OSError:\n"
+        "                    stop.wait(0.1)\n"
+        "    finally:\n"
+        "        stop.set()\n"
+        "threading.Thread(target=look).start()\n"
+        "launcher.host_gen2(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), stop, open_browser=False)\n"
+        "print(json.dumps(seen))\n"
+    )
+    result = subprocess.run([sys.executable, "-c", code, str(root), str(data)], cwd=REPO, check=True,
+                            capture_output=True, text=True, timeout=120,
+                            env={**os.environ, "PYTHONPATH": os.pathsep.join([str(REPO / "src"), str(REPO)])})
+    seen = json.loads(result.stdout.splitlines()[-1])
+    assert "compiled UI" in seen["admin/runs/new"]
+    fax = json.loads(seen["admin/gen2/capabilities"])["profiles"][-1]
+    assert (fax["id"], len(fax["edition_portfolio"])) == ("fax-reference-v03-season-v1", 76)
+    assert (data / "gen2-careers/catalogue.sqlite").is_file()
+    assert not (data / "beta_engine.db").exists()
+    with pytest.raises(launcher.LaunchError, match="copy the whole folder"):
+        launcher.offline_backup(root, data, tmp_path / "gen2.zip")
+    assert not (tmp_path / "gen2.zip").exists()
+
+
+def test_gen2_host_rejects_an_occupied_port_before_creating_data(bundle, tmp_path):
+    root, _ = bundle
+    with socket.socket() as foreign:
+        foreign.bind(("127.0.0.1", 8000))
+        foreign.listen(1)
+        with pytest.raises(launcher.LaunchError, match="Port 8000"):
+            launcher.host_gen2(root, tmp_path / "untouched", threading.Event(), open_browser=False)
+        assert not (tmp_path / "untouched").exists()

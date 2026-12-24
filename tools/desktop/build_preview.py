@@ -10,6 +10,9 @@ from pathlib import Path
 
 from tools.desktop.check_build_dependencies import LOCK, verify_build_dependencies
 
+# The one reviewed input of the Gen II FAX season; the engine checks its fingerprint.
+FAX_DESIGN = Path("src/beta_engine/experiment_gen2/fax_reference_season_v03.json")
+
 
 def stage_preview_config(root: Path, destination: Path) -> int:
     """Stage only pinned built-in FAX and core seed files from the build commit."""
@@ -46,7 +49,7 @@ def tracked_copy(root: Path, destination: Path, prefix: str) -> None:
             continue
         path = Path(raw.decode("utf-8"))
         source = root / path
-        if source.is_symlink() or source.suffix not in (".py", ".cpp", ".hpp"):
+        if source.is_symlink() or (source.suffix not in (".py", ".cpp", ".hpp") and path != FAX_DESIGN):
             raise ValueError("Do not distribute linked files or non-source resources: " + str(path))
         target = destination / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -71,6 +74,7 @@ def main():
     tracked_copy(root, package, "src")
     shutil.copytree(root / "web/dist", package / "web/dist")
     shutil.copyfile(root / "Spustit_Squash_Engine.bat", package / "Spustit_Squash_Engine.bat")
+    shutil.copyfile(root / "Spustit_Squash_Engine_Gen2.bat", package / "Spustit_Squash_Engine_Gen2.bat")
     shutil.copyfile(root / "Zalohovat_Squash_Engine.bat", package / "Zalohovat_Squash_Engine.bat")
     (package / "docs").mkdir()
     shutil.copyfile(root / "docs/WINDOWS_PREVIEW.md", package / "docs/WINDOWS_PREVIEW.md")

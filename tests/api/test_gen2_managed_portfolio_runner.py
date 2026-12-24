@@ -18,7 +18,7 @@ def test_managed_cli_can_play_two_owned_portfolio_editions(tmp_path):
             {"edition_id": "synthetic-portfolio-b", "label": "Generated native portfolio B"},
         ]
         ordinary = call(client, "GET", "/admin/gen2/capabilities", 200).json()["profiles"]
-        assert ordinary[0]["id"] == "manual-v1" and ordinary[-1] == capability
+        assert ordinary[0]["id"] == "manual-v1" and capability in ordinary
         career = create(client, "Two signed automatic Editions", PROFILE, "bounded-managed-portfolio")
         url = route(career, "calendar-tour")
         birth = call(client, "GET", url, 200).json()

@@ -1,0 +1,236 @@
+"""Play the 76-Edition FAX reference career in the actual portable Windows build.
+
+Everything happens through the real page: creation, reviewed commands, Save,
+restart after a killed process and the public Viewer page. The default length
+ends with the first confirmed tournament result; ``--full-season`` continues
+until the career has nothing left to play.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+if __name__ == "__main__" and __package__ is None:
+    from acceptance import explain_page, launch, stop
+    from acceptance_http import read_json
+else:
+    from tools.desktop.acceptance import explain_page, launch, stop
+    from tools.desktop.acceptance_http import read_json
+
+PROFILE = "fax-reference-v03-season-v1"
+EDITIONS = 76
+CATALOGUE = "http://127.0.0.1:8000/admin/runs/new"
+NAME = "Referenční sezona FAX"
+# The first enabled one is taken; Save follows whenever none of them is possible.
+ACTIONS = ("Zpracovat|Naplánovat|Vyhodnotit|Sestavit|Určit|Rozlosovat", "Potvrdit výsledek",
+           "Odehrát slot", "Převést sezónu", "Posunout týden")
+POSITION = r"^S\d+ · W\d+ · (Saved|Working Draft)$"
+
+
+def wait_ready(process, timeout=180):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise AssertionError(f"Portable Gen II process exited during startup: {process.returncode}")
+        try:
+            if read_json("health", timeout=5) == (200, {"status": "ok", "engine": "gen2-managed"}):
+                return
+        except OSError:
+            pass
+        time.sleep(0.2)
+    raise AssertionError("The frozen Gen II application did not become ready")
+
+
+class CareerPage:
+    """The operator's view: visible buttons and headings only."""
+
+    def __init__(self, page):
+        self.page = page
+        self.save = page.get_by_role("button", name="Uložit turnajovou kariéru")
+        self.execute = page.get_by_role("button", name="Provést turnajový příkaz")
+
+    def settle(self):
+        """Wait until the last request ended with a displayed career or an error."""
+        self.page.wait_for_function("""() => {
+          const buttons = [...document.querySelectorAll('button')]
+          const text = label => buttons.find(item => item.textContent === label)
+          return document.querySelector('[role=alert]')
+            || (text('Načíst stav turnaje')?.disabled === false && text('Uložit turnajovou kariéru'))
+        }""")
+        alerts = self.page.get_by_role("alert").all_inner_texts()
+        assert not alerts, f"The Admin refused the career: {alerts}"
+
+    def position(self):
+        return self.page.get_by_role("heading", name=re.compile(POSITION)).first.inner_text()
+
+    def revision(self):
+        return self.page.get_by_text("Uložená revize").locator("code").first.inner_text()
+
+    def act(self):
+        """One reviewed command or one Save; None when the career offers nothing more."""
+        for names in ACTIONS:
+            button = self.page.get_by_role("button", name=re.compile(f"^Zkontrolovat: ({names})")).first
+            if button.count() and button.is_enabled():
+                label = button.inner_text().removeprefix("Zkontrolovat: ")
+                button.click()
+                self.page.wait_for_function("""() => document.querySelector('[role=alert]')
+                  || [...document.querySelectorAll('button')].some(item =>
+                    item.textContent === 'Provést turnajový příkaz' && !item.disabled)""")
+                if self.execute.count():
+                    self.execute.click()
+                self.settle()
+                return label
+        if self.save.is_enabled():
+            self.save.click()
+            self.settle()
+            return "Save"
+        return None
+
+    def play(self, until, *, limit=10_000):
+        counts, slowest, started = {}, (0.0, "", ""), time.monotonic()
+        for _ in range(limit):
+            position, before = self.position(), time.monotonic()
+            label = self.act()
+            if label is None:
+                break
+            kind = label.split(":")[0].split(" · ")[0]
+            counts[kind] = counts.get(kind, 0) + 1
+            slowest = max(slowest, (round(time.monotonic() - before, 1), label, position))
+            if sum(counts.values()) % 100 == 0:
+                print(f"{self.position()} after {sum(counts.values())} steps, "
+                      f"{time.monotonic() - started:.0f} s", flush=True)
+            if until(label):
+                break
+        else:
+            raise AssertionError("The career did not reach the requested position")
+        return {"position": self.position(), "steps": counts, "slowest_step": slowest,
+                "seconds": round(time.monotonic() - started)}
+
+
+def create_career(page):
+    page.goto(CATALOGUE)
+    page.get_by_label("Název Runu").fill(NAME)
+    page.get_by_label("Konfigurace kariéry").select_option(PROFILE)
+    page.get_by_role("button", name="Zkontrolovat vytvoření kariéry").click()
+    page.get_by_role("button", name="Potvrdit vytvoření kariéry").click()
+    page.get_by_role("link", name="Otevřít právě vytvořenou kariéru").click()
+
+
+def reopen(page):
+    page.goto(CATALOGUE)
+    page.get_by_role("link", name="Otevřít " + NAME).click()
+    career = CareerPage(page)
+    career.settle()
+    return career
+
+
+def confirm_and_save():
+    """Stop after the Save that follows the first confirmed result."""
+    seen = []
+
+    def reached(label):
+        seen.append(label)
+        return label == "Save" and any(item.startswith("Potvrdit výsledek") for item in seen)
+
+    return reached
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--package", type=Path, required=True)
+    parser.add_argument("--evidence", type=Path, required=True)
+    parser.add_argument("--full-season", action="store_true")
+    args = parser.parse_args()
+    if sys.platform != "win32":
+        raise SystemExit("This acceptance must execute the actual Windows executable on Windows.")
+    from playwright.sync_api import sync_playwright
+
+    evidence = args.evidence.resolve()
+    evidence.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="Squash Gen II "))
+    package, data = work / "Program český prostor", work / "Kariéry žebříček"
+    shutil.copytree(args.package.resolve(), package)
+    metadata = json.loads((package / "build-info.json").read_text(encoding="utf-8"))
+    processes, report = [], {"source_commit": metadata["source_commit"], "profile": PROFILE}
+
+    def start(label, **options):
+        process = launch(package, data, evidence, label, work, gen2=True, **options)
+        processes.append(process)
+        wait_ready(process)
+        return process
+
+    try:
+        process = start("gen2-first-start", batch=True)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(viewport={"width": 1280, "height": 900})
+            page.set_default_timeout(600_000)
+            with explain_page(page, evidence, "gen2-fax-career"):
+                create_career(page)
+                career = CareerPage(page)
+                career.settle()
+                editions = page.get_by_label("Vybraný turnaj").locator("option")
+                assert editions.count() == EDITIONS, f"The page offers {editions.count()} Editions"
+                assert career.position() == "S1 · W1 · Saved"
+                report["first_result"] = career.play(confirm_and_save())
+                assert career.position().startswith("S2 · "), report
+
+                # An unsaved command survives a killed process as a Working Draft.
+                assert career.act() != "Save"
+                draft, saved = career.position(), career.revision()
+                assert draft.endswith("Working Draft")
+                subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], check=True, capture_output=True)
+                process.wait(timeout=60)
+                process = start("gen2-after-kill")
+                career = reopen(page)
+                assert (career.position(), career.revision()) == (draft, saved)
+                page.get_by_text("Po restartu se obnovila pracovní verze").wait_for()
+                career.save.click()
+                career.settle()
+
+                if args.full_season:
+                    report["full_season"] = career.play(lambda _: False)
+                    assert "S2 · W61 · Saved" == career.position(), report
+                position, saved = career.position(), career.revision()
+
+                # An ordinary stop and start opens the same Saved revision.
+                stop(process)
+                process = start("gen2-restart")
+                started = time.monotonic()
+                career = reopen(page)
+                report["reopen_seconds"] = round(time.monotonic() - started, 1)
+                assert (career.position(), career.revision()) == (position, saved)
+                page.screenshot(path=str(evidence / "gen2-fax-career.png"))
+                page.goto(CATALOGUE)
+                page.get_by_role("link", name=re.compile("Zveřejněné přihlášky")).click()
+                page.get_by_text("FAX World Tour").first.wait_for()
+                assert not page.get_by_role("alert").count()
+            browser.close()
+        stop(process)
+        databases = [path.stat().st_size for path in (data / "gen2-careers").rglob("*.sqlite")]
+        report.update(status="passed", position=position, database_mib=round(max(databases) / 2**20))
+        (evidence / "gen2-result.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+    finally:
+        for process in processes:
+            if process.poll() is None:
+                subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], check=False)
+        if "status" not in report:
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            for log in [*evidence.glob("gen2-*.log"), data / "launcher.log"]:
+                if log.is_file():
+                    print("Launcher diagnostic: " + log.name)
+                    print(log.read_text(encoding="utf-8", errors="replace")[-12000:])
+        shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()

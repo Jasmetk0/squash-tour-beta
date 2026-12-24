@@ -15,6 +15,7 @@ def test_managed_catalogue_opens_exact_profiles_and_survives_restart(tmp_path):
         "manual-v1", "synthetic-w52-w4-v1", "synthetic-w52-two-round-q-v1",
         "synthetic-w52-padded-qmain-v1", "synthetic-w52-reviewed-campaign-v1",
         "synthetic-w52-auto-entry-v1", "synthetic-w52-entry-portfolio-v1",
+        "fax-reference-v03-season-v1",
     }
     with serve_managed(root) as (client, _, __):
         assert {p["id"] for p in call(client, "GET", "/admin/gen2/capabilities", 200).json()["profiles"]} == expected_profiles

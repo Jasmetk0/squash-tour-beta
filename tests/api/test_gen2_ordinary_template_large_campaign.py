@@ -1,12 +1,16 @@
 """Eight generated large-field editions played in one native W52 career."""
 from collections import defaultdict
+import json
 from time import perf_counter
 
 import pytest
 
 from beta_engine.experiment_gen2.native_entry_portfolio import CONCRETE_AVAILABILITY
 from beta_engine.experiment_gen2.ordinary_template_package import NativeNominationReview
-from tests.api.test_gen2_ordinary_template_best_n import _play_segment, _replay_from_root
+from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
+from tests.api.test_gen2_ordinary_template_best_n import (
+    _assert_best_fifteen, _entry_for_week, _play_segment, _replay_from_root,
+)
 from tests.api.test_gen2_ordinary_template_full_fields import FULL128, _with_reserve
 from tests.api.test_gen2_ordinary_template_package import (
     PADDED, _create, _request, _selection, _source, award_template, format_template,
@@ -141,6 +145,43 @@ def _check_publication(career, items, played, matches, position):
           f"editions={len(items)} matches={len(matches)} elapsed={perf_counter()-started:.3f}s", flush=True)
 
 
+def _before_rollover(result, edition_id):
+    applications = result["prior_season_main_applications"][edition_id]
+    assert applications["51"] > 0
+    references = result["prior_season_refs"][edition_id]
+    assert set(references) == {"52"}
+    return references["52"]
+
+
+def test_native_w52_entry_opens_before_its_signed_ranking_and_uses_it_after_rollover(tmp_path):
+    last = _entry_for_week(HORIZON, 0, 0, 52)
+    early = _entry_for_week(HORIZON, 1, 1, 4)
+    request = _request(last, early, clock=HORIZON)
+    career = _create(tmp_path, request)
+    first = _play_segment(career, request, 1, 53, career.root)
+    assert len(first["matches"]) == 11
+    eid = early.source.edition_id
+    ranking = _before_rollover(first, eid)
+    with career.serve() as tour:
+        view = tour.view()
+        assert view["saved_head_revision_id"] == first["saved_head_revision_id"]
+        latest = CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(view["state"]["rankings"][-1]))
+        assert (latest.week.season_index, latest.week.week) == (1, 1)
+        assert any(row.points > 0 for row in latest.rows) and latest.fingerprint != ranking
+
+    second = _play_segment(career, request, 53, 57, first["saved_head_revision_id"])
+    assert second["draw_rankings"][eid] == ranking
+    matches = set(first["matches"]) | set(second["matches"])
+    assert len(second["matches"]) == 11 and len(matches) == 22
+    with career.serve() as tour:
+        view = tour.view()
+        assert view["saved_head_revision_id"] == second["saved_head_revision_id"]
+        _assert_best_fifteen(view, {52: last, 56: early}, matches, clock=HORIZON, target=56)
+    _replay_from_root(career, second)
+    print("W52 rollover Main applications=W51 binding publication=W52 used_at=S2W3 "
+          "native_matches=22 cold_ranking=verified root_replay=1", flush=True)
+
+
 @pytest.fixture(scope="module")
 def played_large_campaign(tmp_path_factory):
     request = _campaign()
@@ -159,9 +200,11 @@ def played_large_campaign(tmp_path_factory):
         print(f"W52 large-field campaign reached linear_week={end} matches={len(matches)}", flush=True)
         if end == 53:
             assert len(matches) == 965
-            references = result["prior_season_refs"][second[0].source.edition_id]
-            assert set(references) == {"51", "52"} and len(set(references.values())) == 1
             _check_publication(career, first, result, matches, 52)
+            early = second[0].source.edition_id
+            early_ranking = _before_rollover(result, early)
+        elif start == 53:
+            assert result["draw_rankings"][early] == early_ranking
     assert len(matches) == 1986
     return career, request, result, matches
 

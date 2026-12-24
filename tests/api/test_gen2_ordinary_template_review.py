@@ -10,7 +10,8 @@ from beta_engine.domain.rankings.official import OfficialRankingPolicy
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2 import ordinary_template_package as compiler
 from beta_engine.experiment_gen2.ordinary_template_review import (
-    EditionReview, ReviewEdition, ReviewException, ReviewScope, native_template_review_input,
+    EditionReview, ReviewEdition, ReviewException, ReviewScope, native_ordinary_review_coverage,
+    native_template_review_input,
 )
 from tests.api.test_gen2_ordinary_template_package import CLOCK, EVENT, SMALL, _request, _selection, _source
 from tests.api.test_gen2_ordinary_template_seasons import _pair
@@ -218,3 +219,68 @@ def test_review_changes_only_the_binding_that_owns_a_directional_transfer():
     assert original["bindings"][0] == revised["bindings"][0]
     assert original["bindings"][1]["binding_sha256"] != revised["bindings"][1]["binding_sha256"]
     assert "venue-b" not in json.dumps(revised)
+
+
+def test_annual_coverage_distinguishes_compiled_blocked_and_unassigned():
+    first = _selection(_source(CLOCK, SMALL, event="synthetic-alpha"))
+    next_season = _selection(_source(CLOCK, SMALL, event="synthetic-early", season=1, week=3))
+    # This prior-season Entry is representable, so use a separate explicit
+    # timing witness for the missing first-ever Run publication.
+    prestart = _selection(_source(CLOCK, SMALL, event="synthetic-prestart", week=4))
+    scope = ReviewScope(
+        id="synthetic-coverage", first_year=2030, last_year=2031,
+        expected_editions=(
+            ReviewEdition(id=first.source.edition_id, year=2030),
+            ReviewEdition(id=next_season.source.edition_id, year=2031),
+            ReviewEdition(id=prestart.source.edition_id, year=2030),
+            ReviewEdition(id="synthetic-future", year=2031),
+        ),
+    )
+    report = native_ordinary_review_coverage(scope, _request(first, prestart, next_season))
+    assert report == (
+        {"year": 2030, "expected": 2, "unassigned": 0, "compiled_individually": 1,
+         "compiler_blocked": 1, "blocker_counts": {"timing:PRESTART_BINDING_REQUIRED": 1}},
+        {"year": 2031, "expected": 2, "unassigned": 1, "compiled_individually": 1,
+         "compiler_blocked": 0, "blocker_counts": {}},
+    )
+    assert all(item.id not in json.dumps(report) for item in scope.expected_editions)
+    assert tuple(row["unassigned"] for row in native_ordinary_review_coverage(scope)) == (2, 2)
+
+
+def test_annual_coverage_requires_an_independent_edition_and_main_year():
+    request, scope, _ = _fixture()
+    first, *rest = scope.expected_editions
+    for changes in ({"id": "synthetic-other"}, {"year": 2031}):
+        changed = scope.model_copy(update={"expected_editions": (first.model_copy(update=changes), *rest)})
+        with pytest.raises(ValueError, match="TEMPLATE_COVERAGE_EDITION_MISMATCH"):
+            native_ordinary_review_coverage(changed, request)
+    with pytest.raises(ValueError, match="TEMPLATE_COVERAGE_SCOPE_MISMATCH"):
+        native_ordinary_review_coverage(scope.model_copy(update={"last_year": 2032}), request)
+
+
+def test_annual_coverage_preserves_unassigned_slots_across_27_declared_years():
+    scope = ReviewScope(
+        id="synthetic-coverage-27", first_year=2030, last_year=2056,
+        expected_editions=tuple(ReviewEdition(id=f"synthetic-{year}-unassigned", year=year)
+                                for year in range(2030, 2057)),
+    )
+    report = native_ordinary_review_coverage(scope)
+    assert len(report) == 27 and sum(row["expected"] for row in report) == 27
+    assert all(row["unassigned"] == 1 and not row["compiled_individually"] for row in report)
+
+
+def test_annual_coverage_leaves_directional_transfer_validation_to_the_portfolio():
+    request, transfer = _two_venue_template_request()
+    left, right = request.editions
+    unsupported = right.model_copy(update={
+        "reviewed_transfers": (transfer.model_copy(update={"after_position": (8, 4)}),),
+    })
+    request = request.model_copy(update={"editions": (left, unsupported)})
+    scope = ReviewScope(
+        id="synthetic-coverage-transfer", first_year=2030, last_year=2030,
+        expected_editions=tuple(ReviewEdition(id=item.source.edition_id, year=2030) for item in request.editions),
+    )
+    row, = native_ordinary_review_coverage(scope, request)
+    assert row["compiled_individually"] == 2 and row["compiler_blocked"] == 0
+    with pytest.raises(ValueError, match="Reviewed transfer does not match the owned venues and full schedule interval"):
+        compiler.compile_native_template_package(request)

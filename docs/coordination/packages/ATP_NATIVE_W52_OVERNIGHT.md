@@ -1324,3 +1324,8 @@ on the same career. No production or general CI limit changes.
 
 
 [The first campaign attempt](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51518907818/job/159217764939) on `c569052b` stopped before opening a Run. Its generated Edition list was in season/display order and failed the existing exact Portfolio ID-order guard. The retry orders the authored fixture by stable ID and uses the frozen Main position to select the two years for evidence checks. The production guard and diagnostic limits stay intact.
+
+
+[The sorted campaign attempt](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51519725467/job/159220430775) on `bfaecd00` played and confirmed four 128/128 fields and one padded ordinary edition, a total of 965 real matches. After saving S2W1, the fixture expected ranking receipts on W51 and W52. W51 is Main Open. The existing native owner records the ranking reference from Main Close in W52, and CI observed exactly W52. The test stopped before its cold ranking check, second season, or Replay. The first two segments took 18m49s in the pytest job through the observed failure.
+
+The corrected campaign checks actual W51 Main applications separately, requires the signed W52 publication, and compares that fingerprint to the S2 Draw. Before repeating the long run, the selected focused proof exercises the same transition with two small native events and different actual W52/S2W1 rankings. The same job checks annual coverage rollup and the two already owned archive orders. The full campaign cases and thresholds remain in the test file and are intentionally not selected in this focused workflow.

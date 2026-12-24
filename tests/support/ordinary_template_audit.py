@@ -166,6 +166,11 @@ def inspect(path, run, owner, pointer, request):
         packages = load_saved_run_package_state(runtime.payload, run_id=run, branch_id=runtime.branch_id)
         selection = NativeTemplatePackage.model_validate_json(request["selection"])
         verify_saved_template_selection(selection, packages)
+        if "archive_expectation" in request:
+            eid, archived = request["archive_expectation"]
+            assert runtime.closed_has("ed:" + eid) is archived
+            authority = runtime.history_edition(eid)
+            assert authority is not None and authority.result_confirmed
         for recorded in request["bindings"]:
             _publication(runtime, selection, recorded)
         if "seed_review" in request:

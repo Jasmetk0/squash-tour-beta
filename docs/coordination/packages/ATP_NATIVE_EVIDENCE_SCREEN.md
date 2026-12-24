@@ -456,3 +456,103 @@ data rights still require separate evidence.
 
 
 [The W61 portability and reviewed transfer checks](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51516178957/job/159208914106) passed. This establishes reuse of the same ordinary components on a separately bound calendar and admission at two reviewed venues. The per-edition compiler preflight can classify exact authored inputs, while the annual coverage ledger still needs reviewed historical selections.
+
+## Readback of existing reference profiles · 24 December
+
+Read the [existing sporting profiles](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/config/reference_packages/atp_tour_1990_2026/squash_sporting_profiles_v1.json)
+and joined their occurrence IDs to the
+[calendar on the same base](https://github.com/Jasmetk0/squash-tour-beta/blob/fa4cd02dc5227768f75b3d12d3501a40ded30a68/config/reference_packages/atp_tour_1990_2026/calendar.json).
+All 23 existing profile IDs join. These are counts of stored fields,
+with no new source fetch or edition data exported.
+
+| Stored evidence | Knockout profiles | Group profiles |
+| --- | ---: | ---: |
+| Rows | 19 | 4 |
+| Ranked / unranked | 19 / 0 | 2 / 2 |
+| Explicit Q start and end evidence | 19 | — |
+| Main and Q award tables | 19 | — |
+| Separate Q seed or Q WC fields | 0 | — |
+| Explicit Main/Q opening and Official publication fields | 0 | 0 |
+
+The knockout selection mode is a string and both the seed-count and
+WC fields are single numbers at profile level. The existing values
+can feed exact geometry and award review. A direct conversion would
+still need independently reviewed Q seeding, Q nominations, Entry
+windows, ranking publication and the authorized Run slot schedule.
+The four group profiles need their own selection and admission
+evidence. The ranked and unranked synthetic controls use different
+native paths even when the group geometry is shared. These gaps
+describe the installed artifacts. Other research files may supply
+the evidence, subject to the existing rights gate.
+
+## Remaining calendar and entry decisions
+
+The [2024–25 pilot queue](https://github.com/Jasmetk0/squash-tour-beta/blob/53814bb3d563da2810004f0cb7cf44eaca27f28e/docs/coordination/packages/ATP_MODERN_PILOT_REVIEW_QUEUE.md#L20)
+flags four edition profiles whose source labels show prior-year Q.
+The source civil or ISO year alone does not establish a Run-season
+crossing. Resolve the authored round dates through the chosen Run
+calendar and retain both the source and converted labels for review.
+
+[Master decision 360](https://github.com/Jasmetk0/squash-tour-beta/blob/c569052b64c0de25aacdae82b25920a7ad997f2c/SQUASH_ENGINE_MASTER_VISION.md#L5621)
+requires a validation error when one edition crosses W→1.
+The [existing schedule validator](https://github.com/Jasmetk0/squash-tour-beta/blob/c569052b64c0de25aacdae82b25920a7ad997f2c/src/beta_engine/domain/tournaments/knockout_run_schedule.py#L38)
+enforces this before package creation. Prior-season Entry with all
+playing rounds in the next season already has native proof.
+A source edition whose reviewed Q and Main map to different Run
+seasons needs an approved schedule conversion or an explicit product
+exception. Record it as unresolved until there is an exact decision.
+
+If the product owner chooses a sporting exception, preserve the
+single owned Edition and the Main season identity, and let a new
+schedule version carry exact Q and Main round positions on both sides.
+Review the existing source projection's `start_season_week` and
+`duration_in_season_weeks` assumptions with the coordinator. Require
+the W52 closing publication to be free of unfinished-edition points,
+W1 Restore to preserve qualifier identities and the signed Draw,
+then actual Main play, one award and one publication, with the
+original strict season rule still enforced for old schedules.
+
+A similar distinction applies after Draw. The existing replacement
+and Lucky Loser authorities cover replacement-open cutoffs under the
+older saved-draw path. Native Portfolio evidence here covers initial
+WC reserve allocation at Draw. To support a withdrawal after Q on
+this path, reuse the existing source resolution and explicitly bind
+the signed qualification result and replacement to the L5 revision.
+Apply the Master ordering in a synthetic control. Historical lottery
+variants retain their separate policy versions and review scope.
+
+## Calendar-order diagnostic for the engine coordinator
+
+The [ordinary Portfolio schedule](https://github.com/Jasmetk0/squash-tour-beta/blob/bfaecd0039f60358cdb25f2d769087c3becab084/src/beta_engine/experiment_gen2/native_entry_portfolio.py#L396)
+uses stable ID order on the ordinary template path. Other owned routes
+already opt in to chronological order. The
+[L5 archive owner](https://github.com/Jasmetk0/squash-tour-beta/blob/bfaecd0039f60358cdb25f2d769087c3becab084/src/beta_engine/experiment_gen2/runtime_l5.py#L1734)
+closes only the consecutive prefix of confirmed editions. An earlier
+ID with a later completion week therefore keeps other confirmed
+editions in the active window. The synthetic two-year pilot also
+exercises this because its small editions follow the large series
+in stable ID order.
+
+Read-only planning simulation on the same 1,636 dated ATP reference
+entries for 2000–26. Use source end dates as a timing proxy and sort
+lexically by existing occurrence ID. For each row, subtract its own
+end date from the greatest end date of any ID up to and including it.
+An independent per-year pair comparison reproduced the affected count
+and the four-week count. Across all 27 years, 1,548 dates have a
+positive lag, 1,446 have at least 28 days, and the median lag across
+all 1,636 is 148 days. Chronological end-date order yields zero lag
+by this definition. This is diagnostic arithmetic with source dates.
+Using source weekly buckets, the estimated gap can hold up to 61 finished
+editions in the active set at once. Actual Run conversion and memory
+or latency effects need a separate native measurement. No source
+entry or career was exported.
+
+For new ordinary template Portfolios, review a versioned opt-in to
+the existing chronological ownership contract when the integration
+base is selected. Persist the exact authored order and its governing
+policy in the creation and Schedule receipts. Reuse the same archive
+and history owners. Preserve all old signed orders. Accept only with
+a case in which a later-finishing earlier ID used to hold a played
+edition active. Verify early archival on the new root, identical
+sporting results and publications, cold read of the archived evidence,
+Restore and root Replay on both old and new orders.

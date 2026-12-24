@@ -71,7 +71,8 @@ def _advance(runtime, start, end):
     finals_ids = {item.edition_id for item in finals}
     finals_evidence, ordinary_bindings = {}, {}
     play_seasons = {item.edition_id: item.week.season_index for item in specs}
-    drawn, prior_season_refs = set(), {}
+    drawn, draw_rankings, prior_season_refs = set(), {}, {}
+    prior_season_main = defaultdict(lambda: defaultdict(set))
     started = perf_counter()
 
     def step(action, command, **payload):
@@ -92,6 +93,15 @@ def _advance(runtime, start, end):
                 if play_seasons[eid] > runtime.state.week.season_index:
                     recorded = prior_season_refs.setdefault(eid, {})
                     assert recorded.setdefault(week, fingerprint) == fingerprint
+            if due["stage"] == "decide":
+                for app in result["entry"]["portfolio_result"]["applications"]:
+                    eid = app["edition_id"]
+                    if (
+                        app["origin"] == "main" and app["status"] != "withdrawn"
+                        and app["origin_position"][0] == week - 1
+                        and play_seasons[eid] > runtime.state.week.season_index
+                    ):
+                        prior_season_main[eid][week].add(app["application_id"])
             if due["stage"] == "schedule":
                 scheduled = {row.edition.edition_id for row in runtime.state.editions}
                 assert scheduled == set(play_seasons) | finals_ids
@@ -103,6 +113,7 @@ def _advance(runtime, start, end):
                 assert result["entry"]["outcome"] == "drawn"
                 eid = due["edition_id"]
                 drawn.add(eid)
+                draw_rankings[eid] = result["entry"]["ranking"]
                 if finals:
                     row, = [r for r in runtime.state.editions if r.edition.edition_id == eid]
                     ordinary_bindings[eid] = row.canonical_binding.model_dump(mode="json")
@@ -140,7 +151,10 @@ def _advance(runtime, start, end):
     assert drawn == {item.edition_id for item in specs if start <= item.draw_week.ordinal + 1 < end}
     return {
         **runtime.tour_view(), "matches": matches, "prior_season_refs": prior_season_refs,
-        "finals": finals_evidence, "ordinary_bindings": ordinary_bindings,
+        "prior_season_main_applications": {
+            eid: {week: len(apps) for week, apps in weeks.items()} for eid, weeks in prior_season_main.items()
+        },
+        "draw_rankings": draw_rankings, "finals": finals_evidence, "ordinary_bindings": ordinary_bindings,
     }
 
 

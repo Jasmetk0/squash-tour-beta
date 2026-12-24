@@ -5,6 +5,7 @@ the exact compiler artifact, the proposed ranking policy and evidence bytes.
 This module neither decides approvals nor applies ranking policy to a Run.
 Packet planning, reference comparison and exception grouping remain in #2397.
 """
+from collections import Counter
 from hashlib import sha256
 
 from pydantic import Field
@@ -12,7 +13,8 @@ from pydantic import Field
 from beta_engine.domain.rankings.official import FrozenInput, OfficialRankingPolicy
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
 from beta_engine.experiment_gen2.ordinary_template_package import (
-    NativeTemplateInput, NativeTemplatePackage, verify_native_template_package,
+    NativeTemplateInput, NativeTemplatePackage, inspect_native_ordinary_editions,
+    verify_native_template_package,
 )
 
 
@@ -100,6 +102,50 @@ def _binding(review, selected):
     }
 
 
+def _main_year(item: NativeTemplateInput) -> int:
+    return item.source.schedule.main[0].week.calendar_position.calendar_year
+
+
+def native_ordinary_review_coverage(
+    scope: ReviewScope, request: NativeTemplatePackage | None = None,
+) -> tuple[dict, ...]:
+    """Count ordinary compiler outcomes on a separately supplied exact roster.
+
+    Supply only expected editions that still require a playable binding.
+    Not-held classifications stay in the source inventory. The report
+    includes no edition identifiers, historical values or review decisions.
+    """
+    scope = ReviewScope.model_validate(scope.model_dump())
+    expected = {item.id: item.year for item in scope.expected_editions}
+    by_year = Counter(expected.values())
+    if (len(expected) != len(scope.expected_editions)
+            or (min(by_year), max(by_year)) != (scope.first_year, scope.last_year)
+            or len(by_year) != scope.last_year - scope.first_year + 1):
+        raise ValueError("TEMPLATE_COVERAGE_SCOPE_MISMATCH")
+
+    selected, resolved = Counter(), Counter()
+    blockers = {year: Counter() for year in by_year}
+    if request is not None:
+        for item in request.editions:
+            if expected.get(item.source.edition_id) != _main_year(item):
+                raise ValueError("TEMPLATE_COVERAGE_EDITION_MISMATCH")
+        for result in inspect_native_ordinary_editions(request):
+            year = expected[result.edition_id]
+            selected[year] += 1
+            if result.resolved_kind is not None:
+                resolved[year] += 1
+            blockers[year].update(result.blockers)
+
+    return tuple({
+        "year": year,
+        "expected": by_year[year],
+        "unassigned": by_year[year] - selected[year],
+        "compiled_individually": resolved[year],
+        "compiler_blocked": selected[year] - resolved[year],
+        "blocker_counts": dict(sorted(blockers[year].items())),
+    } for year in sorted(by_year))
+
+
 def _exact_reviews(scope, reviews, years):
     expected = {e.id: e.year for e in scope.expected_editions}
     index = {r.edition_id: r for r in reviews}
@@ -150,8 +196,7 @@ def native_template_review_input(
     reviews = tuple(EditionReview.model_validate(r.model_dump()) for r in reviews)
     # This synthetic roster uses the first Main calendar year even when Q
     # or Entry occurs in the previous one.
-    years = {item.source.edition_id: item.source.schedule.main[0].week.calendar_position.calendar_year
-             for item in source.editions}
+    years = {item.source.edition_id: _main_year(item) for item in source.editions}
     by_id = _exact_reviews(scope, reviews, years)
     proposals = []
     for item, entity in zip(source.editions, trusted.entities, strict=True):

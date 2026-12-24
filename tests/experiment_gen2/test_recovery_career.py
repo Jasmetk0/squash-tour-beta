@@ -21,9 +21,13 @@ def _digest(path):
 
 
 def _check_archive_children(rt):
-    """Real children confirm real archived slots, except the one holding the match."""
+    """Real children validate real archived slots, and the event of a match is read without its others."""
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
-    from beta_engine.experiment_gen2 import archive_workers, history_lookup
+    from beta_engine.experiment_gen2 import (
+        archive_workers,
+        history_lookup,
+        load_readers,
+    )
     from beta_engine.experiment_gen2.runtime_l5 import _event_model
 
     digests, wanted = [], None
@@ -42,24 +46,45 @@ def _check_archive_children(rt):
         assert [absent(0, index) is not None for index in range(4)] == [True, True, True, False]
         assert absent.pool is not None
 
+    readers = load_readers._LoadReaders(source, dict.fromkeys(digests, "s"), {"s": {"none"}}, 1)
+    try:
+        def validate(digest):
+            return archive_workers.validated_row(source, digest)
 
-SWITCHES = {  # archive facts, direct events, verified heads
+        answers = [readers.answer(digest, validate) for digest in digests]
+        assert answers == [validate(digest) for digest in digests] and None not in answers
+        assert wanted in answers[-1][0] and readers.pool is not None
+    finally:
+        readers.stop()
+    text, whole = history_lookup._validated_event(rt, digests[-1], {wanted})
+    alone = history_lookup.decode_event(text, _event_model)
+    assert not whole and alone.accepted == (event.accepted[0],)
+
+
+SWITCHES = {  # archive facts, direct events, verified heads, archive readers
     "off": ("0", "0", "0"), "facts": ("1", "0", "0"), "direct": ("0", "1", "0"), "both": ("1", "1", "0"),
     "verify": ("verify", "verify", "verify"),
     "process": ("1", "0", "process"), "stored": ("1", "1", "stored"),
+    "load": ("1", "0", "0", "load"), "load-process": ("1", "0", "process", "load"),
 }
 
 
 def exercise_switches(source, work, names, *, replay=False):
     """The same Restores, Forks, failures and restarts give the same result with each switch."""
+    from beta_engine.experiment_gen2 import archive_workers, load_readers
+
     results = {}
     for name in names:
         folder = work / name
         folder.mkdir()
-        facts, direct, heads = SWITCHES[name]
+        facts, direct, heads, children = (*SWITCHES[name], "0")[:4]
         with patch.dict(os.environ, SQUASH_GEN2_ARCHIVE_FACTS=facts, SQUASH_GEN2_FINALS_DIRECT_EVENTS=direct,
-                        SQUASH_GEN2_VERIFIED_HEADS=heads):
+                        SQUASH_GEN2_VERIFIED_HEADS=heads, SQUASH_GEN2_ARCHIVE_READERS=children), \
+                patch.object(load_readers._LoadReaders, "__init__", autospec=True,
+                             side_effect=load_readers._LoadReaders.__init__) as started, \
+                patch.object(archive_workers, "MIN_EVENTS", 1 if children == "load" else archive_workers.MIN_EVENTS):
             results[name] = exercise(source, folder, replay=replay)
+        assert (started.call_count > 1) == (children == "load")  # one is started by the check itself
         assert results[name] == results[names[0]]
     return results[names[0]]
 
@@ -76,7 +101,11 @@ def exercise(source, work, *, replay=False):
 
     bench.configure_benchmark_runtime()
     from beta_engine.api.gen2_admin import _restore_review
-    from beta_engine.experiment_gen2 import history_lookup, l5audit, native_entry_portfolio
+    from beta_engine.experiment_gen2 import (
+        history_lookup,
+        l5audit,
+        native_entry_portfolio,
+    )
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
     from beta_engine.experiment_gen2.runtime_l5 import CP_KEY, L5Runtime

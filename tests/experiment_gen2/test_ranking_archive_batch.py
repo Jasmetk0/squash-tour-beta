@@ -47,6 +47,7 @@ def archive(tmp_path):
 
 
 def test_batch_reads_closed_records_once_and_prefers_current_window(archive, monkeypatch):
+    monkeypatch.delenv("SQUASH_GEN2_ARCHIVE_FACTS", raising=False)
     rt, snapshot, close = archive
     def ordinal(week):
         return rt.clock.ordinal(0, week)
@@ -85,7 +86,7 @@ def test_batch_rejects_foreign_archived_ranking_even_between_targets(archive):
         rt.rankings_at((first, last))
     # What the caller keeps of a snapshot changes neither the scan nor its checks.
     with pytest.raises(G2IntegrityError, match="another Run or Branch"):
-        rt.rankings_at((first, last), keep=lambda row: row.fingerprint)
+        rt.rankings_at((first, last), identity_only=True)
 
 
 def test_batch_can_keep_a_part_of_closed_and_current_snapshots(archive):
@@ -94,5 +95,7 @@ def test_batch_can_keep_a_part_of_closed_and_current_snapshots(archive):
     close(closed)
     rt.state = SimpleNamespace(rankings=(live,))
     first, second = rt.clock.ordinal(0, 1), rt.clock.ordinal(0, 2)
-    kept = rt.rankings_at((first, second), keep=lambda row: row.fingerprint)
-    assert kept == {first: closed.fingerprint, second: live.fingerprint}
+    kept = rt.rankings_at((first, second), identity_only=True)
+    assert {ordinal: vars(part) for ordinal, part in kept.items()} == {
+        first: {"week": closed.week, "fingerprint": closed.fingerprint},
+        second: {"week": live.week, "fingerprint": live.fingerprint}}

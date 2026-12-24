@@ -1535,6 +1535,7 @@ def finals_admission_blocker(rt):
 
 def verify_finals_reservation_presence(rt, pilot, chain, *, portfolio_fingerprint=None):
     """Authenticate Schedule, admission and Draw also after the Edition closes."""
+    from beta_engine.experiment_gen2.load_readers import load_readers
     from beta_engine.experiment_gen2.native_finals_admission import _archive_batch
 
     # Reservations are chronological. Limit retained publications and award
@@ -1542,15 +1543,18 @@ def verify_finals_reservation_presence(rt, pilot, chain, *, portfolio_fingerprin
     # open/future cutoff: its signed admission may not exist yet.
     specs = pilot.all_finals
     archived = sum(rt.state.week.ordinal > spec.week.ordinal for spec in specs)
-    for start in range(0, archived, 4):
-        batch = specs[start:min(start + 4, archived)]
-        with _archive_batch(rt, pilot, batch) as archive:
-            for spec in batch:
-                _verify_finals_reservation(rt, pilot, chain, spec, archive=archive,
-                                           portfolio_fingerprint=portfolio_fingerprint)
-        del archive
-    for spec in specs[archived:]:
-        _verify_finals_reservation(rt, pilot, chain, spec, portfolio_fingerprint=portfolio_fingerprint)
+    decided = [eid for spec in specs if rt.state.week.ordinal >= spec.cutoff_week.ordinal
+               for eid in spec.direct_entry_event_ids]
+    with load_readers(rt, decided):
+        for start in range(0, archived, 4):
+            batch = specs[start:min(start + 4, archived)]
+            with _archive_batch(rt, pilot, batch) as archive:
+                for spec in batch:
+                    _verify_finals_reservation(rt, pilot, chain, spec, archive=archive,
+                                               portfolio_fingerprint=portfolio_fingerprint)
+            del archive
+        for spec in specs[archived:]:
+            _verify_finals_reservation(rt, pilot, chain, spec, portfolio_fingerprint=portfolio_fingerprint)
 
 
 def _verify_finals_reservation(rt, pilot, chain, spec, *, portfolio_fingerprint=None, archive=None):

@@ -45,24 +45,38 @@ class _Archive:
     identity: tuple
 
 
-def _match_ids(source, digest):
-    """The match IDs of a completely valid event of this Branch, otherwise None."""
-    from beta_engine.domain.tournaments.inspection_inputs import saved_load_inputs
-    from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
+def validated_match_ids(source, store, digest):
+    """Authenticate, strictly decode and owner-check one event. Raises what is wrong with it."""
     from beta_engine.experiment_gen2.runtime_l5 import _event_model, _Sink
     from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
+    with paused_cyclic_gc():
+        accepted = history_lookup._accepted(source, history_lookup.read(_Sink(store), digest), _event_model)
+        match_ids = tuple(match.match_id for match in accepted)
+        del accepted
+    return match_ids
+
+
+def _match_ids(source, digest):
+    """The match IDs of a completely valid event of this Branch, otherwise None."""
+    row = validated_row(source, digest)
+    return None if row is None else row[0]
+
+
+def validated_row(source, digest):
+    """``(match IDs, digest of the stored bytes)`` of a completely valid event, otherwise None."""
+    from beta_engine.domain.tournaments.inspection_inputs import saved_load_inputs
+    from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
+
     with closing(L5Store.inspection_reader(source.path, source.run_id, source.identity)) as store:
+        store.read_trace = {}
         try:
-            with saved_load_inputs(), active_writer(configured_writer(store)), paused_cyclic_gc():
-                accepted = history_lookup._accepted(
-                    source, history_lookup.read(_Sink(store), digest), _event_model)
-                match_ids = tuple(match.match_id for match in accepted)
-                del accepted
+            with saved_load_inputs(), active_writer(configured_writer(store)):
+                match_ids = validated_match_ids(source, store, digest)
         except Exception:  # the parent repeats this event and reports its failure
             return None
         store.assert_same_file()
-    return match_ids
+        return match_ids, store.read_trace[digest]
 
 
 def _readers(rt, count, select_model):

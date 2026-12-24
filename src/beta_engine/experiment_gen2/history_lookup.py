@@ -10,7 +10,7 @@ from contextlib import contextmanager
 from itertools import islice
 
 from beta_engine.experiment_gen2.archive_facts import archive_facts
-from beta_engine.experiment_gen2.l5store import digest_text
+from beta_engine.experiment_gen2.l5store import digest_text, packed_digest
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
@@ -44,6 +44,16 @@ def read_all(sink, digests):
             text = raw.decode()
             del raw  # these texts can exceed 100 MB, keep one form of it
             yield text
+
+
+def read_unknown(rt, digests, known, facts):
+    """``(digest, text)`` in order. A row whose text is known only proves it again, its text is None."""
+    digests = tuple((digest, known(digest)) for digest in digests)
+    with contextlib.closing(read_all(rt.sink, [digest for digest, skip in digests if not skip])) as texts:
+        for digest, skip in digests:
+            if skip:
+                facts.prove_row(rt.store, digest)
+            yield digest, None if skip else next(texts)
 
 
 def _segments(sink, seq):
@@ -136,6 +146,11 @@ def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, re
     if not ids:
         return
     wanted, seen = set(ids), set()
+
+    def unwanted(element):
+        eid = facts.command_id(model, element)
+        return eid is not None and eid not in wanted
+
     check_history_head(rt)
     for record in active:
         eid = identity(record)
@@ -164,10 +179,12 @@ def _iter_keyed(rt, ids, model, *, seq_name, active, identity, prefix, label, re
             if not wanted_keys.intersection(keys):
                 continue
             actual = set()
-            for element, text in zip(elements, read_all(rt.sink, elements), strict=True):
+            texts = (zip(elements, read_all(rt.sink, elements), strict=True) if facts is None
+                     else read_unknown(rt, elements, unwanted, facts))
+            for element, text in texts:
                 record = None
-                eid = facts.command_id(model, element) if facts is not None else None
-                if eid is None or eid in wanted:
+                eid = facts.command_id(model, element) if text is None else None
+                if text is not None:
                     record = model.model_validate_json(text)
                     eid = identity(record)
                     if facts is not None:
@@ -485,7 +502,7 @@ def _named_matches(rt, ids, select_model):
             groups.setdefault((segment["start"], tuple(segment["elements"])), set()).add(mid)
     with contextlib.closing(_named_texts(rt, groups)) as readings:
         for remaining, texts in readings:
-            for _, text in texts:
+            for _, text, _ in texts:
                 text = without_other_matches(text, match_fields(remaining))
                 with paused_cyclic_gc():
                     for record in _accepted(rt, text, select_model):
@@ -553,10 +570,55 @@ def _named_texts(rt, groups):
     """The same rows as in the complete pass prove their digest, only named ones are decoded."""
     for (_, elements), remaining in groups.items():
         with contextlib.closing(read_all(rt.sink, elements)) as texts:
-            yield remaining, ((digest, text) for digest, text in zip(elements, texts) if _names(text, remaining))
+            yield remaining, ((digest, text, True) for digest, text in zip(elements, texts) if _names(text, remaining))
 
 
-def _group_texts(rt, groups, select_model, facts):
+def _validated_event(rt, digest, wanted):
+    """An event that was completely validated before, without its other matches: ``(text, whole)``."""
+    text = read(rt.sink, digest)
+    parts = split_slot(text, match_fields(wanted))
+    if parts is None or len(parts[1]) != len(wanted):
+        return text, True
+    return parts[0] + ",".join(parts[1]) + parts[2], False
+
+
+def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only):
+    """``(digest, text, whole)`` of the events to decode, in history order.
+
+    An event without a wanted match that is known to be valid only proves its
+    row. ``whole`` is False where other, already validated matches are left out.
+    """
+    from beta_engine.experiment_gen2.runtime_l5 import _event_model
+
+    def validate(digest):
+        body = rt.store._read_blob_body(digest)
+        with paused_cyclic_gc():
+            accepted = _accepted(rt, rt.store._inflate(digest, body), select_model)
+            return tuple(record.match_id for record in accepted), packed_digest(body)
+
+    readers = rt.store.load_readers if select_model is _event_model else None
+    wanted = frozenset(remaining)
+    unknown = () if readers is not None else tuple(
+        digest for digest in elements if facts.wanted_in_event(rt, select_model, digest, wanted) is None)
+    with contextlib.closing(read_all(rt.sink, unknown)) as ahead:
+        for digest in elements:
+            here = facts.wanted_in_event(rt, select_model, digest, remaining)
+            if here is None and readers is not None and (answer := readers.answer(digest, validate)) is not None:
+                match_ids, packed = answer
+                facts.learn_event(rt, select_model, digest, match_ids)
+                facts.learn_packed(digest, packed)
+                here = facts.wanted_in_event(rt, select_model, digest, remaining)
+            if here is None:
+                yield digest, read(rt.sink, digest) if readers is not None else next(ahead), True
+            elif not here:
+                facts.prove_row(rt.store, digest)
+            elif named_only:
+                yield digest, *_validated_event(rt, digest, here)
+            else:
+                yield digest, read(rt.sink, digest), True
+
+
+def _group_texts(rt, groups, select_model, facts, *, named_only=False):
     """The texts to decode per group, without events that were already strictly validated.
 
     That is by a child process now, or by this process before (see archive_facts.py).
@@ -577,19 +639,23 @@ def _group_texts(rt, groups, select_model, facts):
     absent = absent_events(rt, asked, select_model)
     if absent is None:
         for elements, remaining in parts:
+            if facts is not None:
+                with contextlib.closing(_fact_texts(rt, elements, remaining, select_model, facts,
+                                                    named_only=named_only)) as texts:
+                    yield remaining, texts
+                continue
             with contextlib.closing(read_all(rt.sink, elements)) as texts:
-                yield remaining, ((digest, text) for digest, text in zip(elements, texts)
-                                  if not skip(digest, remaining))
+                yield remaining, ((digest, text, True) for digest, text in zip(elements, texts))
         return
 
     def unproven_texts(group, elements, remaining):
         for index, digest in enumerate(elements):
             if skip(digest, remaining):
-                read(rt.sink, digest)  # the row must still be there with exactly these bytes
+                facts.prove_row(rt.store, digest)  # the row must still be there with exactly these bytes
                 continue
             match_ids = None if asked[group][0][index] is None else absent(group, index)
             if match_ids is None:
-                yield digest, read(rt.sink, digest)
+                yield digest, read(rt.sink, digest), True
             elif facts is not None:
                 facts.learn_event(rt, select_model, digest, match_ids)
 
@@ -657,12 +723,12 @@ def grouped_matches(rt, match_ids, select_model, *, named_only=False):
     direct = os.environ.get(DIRECT_FLAG) if named_only and not rt._replay else None
 
     def collect(remaining, texts):
-        for digest, text in texts:
+        for digest, text, whole in texts:
             # One synchronous event at a time. Release the temporary graph
             # before resuming automatic cyclic collection.
             with paused_cyclic_gc():
                 accepted = _accepted(rt, text, select_model)
-                if facts is not None:
+                if facts is not None and whole:
                     facts.learn_event(rt, select_model, digest, (record.match_id for record in accepted))
                 for record in accepted:
                     if record.match_id in remaining:
@@ -679,7 +745,8 @@ def grouped_matches(rt, match_ids, select_model, *, named_only=False):
             for remaining, texts in readings:
                 collect(remaining, texts)
         groups = {key: remaining for key, remaining in groups.items() if remaining}
-    with contextlib.closing(_group_texts(rt, groups, select_model, facts)) as readings:
+    with contextlib.closing(_group_texts(rt, groups, select_model, facts,
+                                         named_only=named_only)) as readings:
         for remaining, texts in readings:
             collect(remaining, texts)
             if remaining:

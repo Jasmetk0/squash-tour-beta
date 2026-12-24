@@ -7,6 +7,7 @@ import sys
 import pytest
 
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.tournaments.award_template_period import AwardTemplatePeriod
 from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
 from beta_engine.domain.tournaments.ordinary_edition_template import ScheduledEditionInput
 from tests.api.test_gen2_ordinary_template_package import (
@@ -145,7 +146,20 @@ def test_native_w52_reuses_two_round_specific_award_revisions_within_one_season(
         week: _entry_for_week(CLOCK, i, 0, week, award_template=awards)
         for i, (week, awards) in enumerate(((9, first), (10, alternate), (11, first)), 1)
     }
-    request = _request(*editions_by_week.values())
+    # A single category with two explicit boundaries. A later period may
+    # select the earlier award table again without rewriting the W10 result.
+    selection = _request(*editions_by_week.values())
+    periods = tuple(AwardTemplatePeriod(
+        basis="scheduled-main-end.v1", category_id="synthetic-open",
+        format_fingerprint=item.components.format_template.fingerprint,
+        first=item.source.schedule.main[-1].week, last=item.source.schedule.main[-1].week,
+        award=item.components.award_template, evidence_fingerprint="e" * 64,
+    ) for item in selection.editions)
+    request = selection.model_copy(update={
+        "editions": tuple(item.model_copy(update={"award_category_id": "synthetic-open"})
+                          for item in selection.editions),
+        "award_periods": periods,
+    })
     career = _create(tmp_path, request)
     first_publication = _play_segment(career, request, 1, 10, career.root)
     final = _play_segment(career, request, 10, 12, first_publication["saved_head_revision_id"])

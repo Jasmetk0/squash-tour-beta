@@ -15,6 +15,9 @@ from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_package
 from beta_engine.domain.players.turn_pro_perception import SelfPerceptionPolicy
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity, RunPackageState, canonical_hash
+from beta_engine.domain.tournaments.award_template_period import (
+    AwardTemplatePeriod, resolve_award_period, validate_award_periods,
+)
 from beta_engine.domain.tournaments.configured_qmain import GeneralConfiguredQMainGeometry
 from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
 from beta_engine.domain.tournaments.ordinary_edition_template import (
@@ -63,6 +66,7 @@ class NativeTemplateInput(FrozenInput):
     components: OrdinaryEditionTemplateComponents
     source: ScheduledEditionInput
     profile: NativeEditionProfile
+    award_category_id: str | None = Field(default=None, min_length=1, exclude_if=lambda v: v is None)
     nominations: NativeNominationReview | None = Field(default=None, exclude_if=lambda v: v is None)
     reviewed_transfers: tuple[ReviewedTransfer, ...] = Field(default=(), exclude_if=lambda value: not value)
 
@@ -76,10 +80,27 @@ class NativeTemplatePackage(FrozenInput):
     revision: int = Field(ge=1)
     calendar: RunCalendar
     editions: tuple[NativeTemplateInput, ...] = Field(min_length=1)
+    award_periods: tuple[AwardTemplatePeriod, ...] = Field(default=(), exclude_if=lambda v: not v)
     finals: tuple[NativeFinalsReservation, ...] = Field(default=(), exclude_if=lambda v: not v)
     availability_policy: Literal["concrete-same-venue-slots.v1"] | None = Field(
         default=None, exclude_if=lambda v: v is None,
     )
+
+    @model_validator(mode="after")
+    def check_award_scope(self):
+        validate_award_periods(self.award_periods, self.calendar)
+        for item in self.editions:
+            if bool(self.award_periods) != (item.award_category_id is not None):
+                raise ValueError("AWARD_PERIOD_CATEGORY_REQUIRED")
+            if self.award_periods and self.period_for(item).award != item.components.award_template:
+                raise ValueError("AWARD_PERIOD_PIN_MISMATCH")
+        return self
+
+    def period_for(self, item):
+        return resolve_award_period(
+            self.award_periods, category_id=item.award_category_id,
+            format_fingerprint=item.components.format_template.fingerprint, schedule=item.source.schedule,
+        )
 
     @model_validator(mode="after")
     def check_finals_schema(self):

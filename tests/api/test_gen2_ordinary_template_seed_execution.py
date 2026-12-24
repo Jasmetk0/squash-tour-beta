@@ -33,6 +33,21 @@ def _seeded(shape, with_wc=False, *, count=8, revision=2, q_slots=2):
     return _request(_selection(_source(CLOCK, clean), clean, format_template=format_template(clean, **rule)))
 
 
+@pytest.mark.parametrize("main,sections,physical,seeds", [
+    (32, 6, 32, 8), (48, 4, 64, 16), (48, 6, 64, 16),
+    (56, 7, 64, 16), (96, 12, 128, 32),
+])
+def test_other_screened_binary_shapes_compile_without_inventing_admission_rules(main, sections, physical, seeds):
+    # Synthetic direct-only controls check the shared geometry, not historical WC counts.
+    shape = (main, main - sections, 0, sections, 4, seeds, sections, physical, 4)
+    request = _seeded(shape, count=2*sections)
+    doc = compile_native_template_package(request)
+    spec, = _read_edition_document(doc.entities, CLOCK, doc.explicit_scope).editions
+    assert spec.qualification_seed_rule.seed_count == 2*sections
+    assert spec.geometry.main_capacity == physical
+    assert spec.geometry.qualification_entrants == 4*sections
+
+
 @pytest.mark.parametrize("shape,count", [(OPEN28, 5), (OPEN32, 12), (PADDED, 2)])
 def test_incomplete_overprotected_and_padded_layers_fail_closed(shape, count):
     with pytest.raises(ValueError, match="Q_SEED_"):

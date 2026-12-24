@@ -33,6 +33,8 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Verify historical timing evidence, order and three Q nominations
+      - name: Verify effective award periods, remaining Q shapes and Draw regressions
         run: |
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings tests/api/test_gen2_ordinary_template_prestart.py tests/domain/test_ordinary_template_review_scope.py tests/api/test_gen2_ordinary_template_archive_order.py tests/api/test_gen2_ordinary_template_seed_execution.py tests/api/test_gen2_ordinary_template_package.py tests/domain/test_entry_timing_template.py tests/api/test_prestart_draw_adoption.py -k 'not test_full_qualification_executes_template_seed_layers or three_wc'
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings tests/api/test_gen2_ordinary_template_periods.py tests/api/test_gen2_ordinary_template_review.py tests/api/test_gen2_ordinary_template_seed_execution.py::test_other_screened_binary_shapes_compile_without_inventing_admission_rules tests/api/test_gen2_ordinary_template_best_n.py::test_native_w52_reuses_two_round_specific_award_revisions_within_one_season tests/infrastructure/test_tournament_draw_authority.py tests/infrastructure/test_tournament_draw_input_authority.py tests/application/test_fax_reference_v03_qualification_wild_cards.py
+          git fetch --quiet --filter=blob:none --no-tags --depth=1 origin 8dee98ddddfde226ea81526375872ab2bb790b46 bab814eecb8d4c58b2ab57f85cc6dc0d8eef38e2 9597949e303f6de6448af0fc6164411bc193e5b5 c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8
+          python scripts/atp_q16_review_scope.py | python -c "import json,sys; rows=json.load(sys.stdin); assert len(rows)==len({r['candidate'] for r in rows})==170; print('Resolved 170 unique private keys against four exact Git trees')"

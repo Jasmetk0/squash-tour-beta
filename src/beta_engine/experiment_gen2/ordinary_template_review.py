@@ -57,6 +57,7 @@ def _entry_policy(item: NativeTemplateInput, entity):
     payload = entity.payload
     return canonical_hash({
         "portfolio_schema": entity.entity_kind,
+        **({"portfolio_order_policy": payload["portfolio_order_policy"]} if "portfolio_order_policy" in payload else {}),
         "timing": item.components.timing_template.fingerprint,
         "slots": payload["decision_slots_per_week"],
         "tuning": payload["tuning"],
@@ -210,5 +211,10 @@ def native_template_review_input(
             "selection": item.model_dump(mode="json"),
             "resolved": entity.model_dump(mode="json"),
         }
-        proposals.append((_template(item, entity, review, compiler_digest), _binding(review, selected)))
+        template = _template(item, entity, review, compiler_digest)
+        if source.award_periods:
+            period = source.period_for(item).model_dump(mode="json")
+            selected["award_period"] = period
+            template["components"]["award"] = canonical_hash(period)
+        proposals.append((template, _binding(review, selected)))
     return _review_payload(scope, proposals)

@@ -101,7 +101,8 @@ Návrh zavedení:
 
 1. Přidat jeden přepínač `SQUASH_GEN2_PROFILE=fast`, který nastaví celou skupinu.
    Jednotlivé přepínače zůstanou a mají přednost, aby šla jedna věc vypnout při hledání chyby.
-2. Neznámou hodnotu profilu odmítnout při startu. Název zapsat do logu, ne do kariéry,
+2. Neznámou hodnotu profilu i jednotlivého přepínače odmítnout při startu. Dnes se
+   například `MATCH_WORKERS=2` bez hlášky bere jako vypnuto. Název zapsat do logu, ne do kariéry,
    protože profil nesmí změnit uloženou identitu.
 3. Podporovat a testovat jen tři stavy: vypnuto, `fast` a `fast` v režimu `verify`.
    Ostatní kombinace zůstanou nástrojem pro vývoj.
@@ -113,7 +114,8 @@ Přepínač `SQUASH_GEN2_PROFILE` v tomto PR není. Je to návrh k rozhodnutí.
 
 1. **S vypnutými přepínači překročí FAX kariéra v Adminu 8 GiB.** Vypnuté přepínače
    znamenají starší, paměťově náročnější cesty. Na stromu `e3246677` (před opravou
-   z části 2) v S2 W40 trvala první stránka po restartu 535 s se špičkou 8 339 MiB. Celá
+   z části 2) v S2 W40 trvala první stránka po restartu 535 s se špičkou 8 339 MiB,
+   při dalším hraní 9 292 MiB. Celá
    sezona proklikaná se zapnutými přepínači měla špičku 4 099 MiB. Čas i paměť jdou
    na čtení celé historie pro první pohled, které `HISTORY_ON_DEMAND` odkládá. Hrát
    76 turnajů v Adminu proto doporučuji jen s profilem. To je hlavní důvod rozhodnout
@@ -166,3 +168,40 @@ sezonou zjistit, jestli se výsledek změnil. Tuhle vlastnost je potřeba chrán
 zavést nový kontrakt sportovní náhody, odstranit nepoužité cesty,
 potom formát historie. MatchEngine v C++ až po něm: zápasy už běží souběžně, zatímco
 paměť a čas otevření rostou s každou sezonou.
+
+## 7. Naměřený výkon společné verze
+
+Párové srovnání na jednom runneru, strom `a15006683`, běh 51571357067. Stejný
+workload FAX, seed, RNG kontrakt i identita: 1 040 hráčů, 61 týdnů přípravy S0
+a celá S1 se 76 turnaji, 634 příkazů a 5 258 zápasů včetně 15 zápasů Finals. Identita,
+sport i kořen po Restore vyšly u všech tří shodně. Celá tabulka s fázemi, SQLite a WAL
+a měření v opačném pořadí jsou v samostatném dokumentu, na který odkazuje popis PR.
+
+| Měření | #2388 | společná verze, vypnuto | společná verze, profil |
+|---|---:|---:|---:|
+| Celý běh | 1 886,7 s | 1 157,1 s | 535,6 s |
+| S0 | 61,4 s | 37,2 s | 29,5 s |
+| S1 | 1 815,5 s | 1 112,0 s | 496,7 s |
+| CPU všech procesů | 1 883 s | 1 162 s | 939 s |
+| Špička RAM celého stromu | 7 965 MiB | 5 883 MiB | 3 624 MiB |
+| Cold Reopen | 72,4 s | 45,0 s | 40,9 s |
+| Audit | 16,5 s | 9,0 s | 8,9 s |
+| Restore | 33,9 s | 21,9 s | 9,4 s |
+
+Pozdější změny v `src` se týkají jen Adminu, jeho čteček historie a hledání knihovny
+v zabalené aplikaci. Na stromu `d79771fb9`, který opravu čteček už obsahuje, jsem celou
+sezonu s profilem odehrál znovu. Identita, sport i Restore byly shodné s dřívějším během #2406
+a úplný Replay bez opory a bez přepínačů prošel všech 634 kroků se špičkou 5 943 MiB.
+
+## 8. Doporučení
+
+1. **Začlenit #2412 jako jeden merge commit**, ne squash. Zachová se historie a zdrojové PR
+   se označí jako začleněné samy. Podmínkou je zelená úplná regrese a Fast CI Final
+   na konečném commitu a výslovný souhlas Radima.
+2. **Přepínače nechat vypnuté**, jak je rozhodnuto. FAX kariéru v Adminu do rozhodnutí
+   o profilu hrát jen se zapnutým profilem z části 4, kvůli riziku 1.
+3. **Hned potom** rozhodnout o profilu podle výsledků deseti sezon.
+4. **Potom** kontrakt sportovní náhody, a teprve po něm nový formát historie.
+
+Co by začlenění mělo zastavit: rozdíl identity nebo sportu proti #2388, neúplný Replay,
+nevysvětlené selhání regrese nebo jakákoli změna uložených existujících kariér.

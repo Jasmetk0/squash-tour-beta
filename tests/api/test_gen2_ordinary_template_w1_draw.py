@@ -153,3 +153,41 @@ def test_other_w1_decisions_cannot_reopen_the_closed_field(tmp_path):
         saved = tour.view()["saved_head_revision_id"]
     assert career.audit()["head"] == saved
     print("W52 mixed W1, two live decisions, cold Draw and replay preserved the closed field")
+
+
+def test_v2_closed_list_reads_the_w1_root_after_live_entry_drops_it(tmp_path):
+    from tests.api.test_gen2_native_entry_portfolio import finish_due
+    from tests.api.test_gen2_ordinary_template_l5_bulletin import _with_notice
+    from tests.api.test_gen2_ordinary_template_package import _play
+
+    req = _closed(_players())
+    early, = req.editions
+    source = _source(CLOCK, OPEN28, event="synthetic-z", week=7)
+    later = _selection(source, OPEN28, format_template=early.components.format_template)
+    later = _with_notice(later.model_copy(update={"nominations": early.nominations}))
+    mixed = req.model_copy(update={"editions": (early, later)})
+    career = _create(tmp_path, mixed, players=96, entry_result="entry_portfolio_result.v2")
+    with career.serve() as tour:
+        original = tour.view()["entry_portfolio"]["edition_lists"][0]["applications"]
+        _check_schedule(_step(tour, "schedule"))
+        assert _step(tour, "draw")["outcome"] == "drawn"
+        tour.step("transition", "enter-w2")
+        tour.save()
+        w2 = finish_due(tour, 2)
+        assert len(w2) == 2
+        assert all(not e["portfolio_result"]["closed"] for e in w2)
+        assert [len(g) for g in _play(tour, early.source.schedule.qualification)] == [8, 4]
+        tour.step("transition", "enter-w3")
+        tour.save()
+        first, second = finish_due(tour, 3)
+        closed, = first["portfolio_result"]["closed"]
+        assert closed["edition_id"] == EVENT and closed["applications"] == 44
+        assert not second["portfolio_result"]["closed"]
+        assert all(a["edition_id"] != EVENT for a in second["portfolio_result"]["applications"])
+        head = tour.view()["saved_head_revision_id"]
+    with career.serve() as tour:
+        restored = tour.view()["entry_portfolio"]["edition_lists"][0]
+        assert restored["applications"] == original and len(original) == 43
+        assert restored["draw_outcome"] == "drawn"
+    assert career.audit()["head"] == head
+    print("W52 v2 W3 drop 44, reopened 43 public applications from W1 root, Q played 12")

@@ -298,7 +298,7 @@ def _audit_saved_evidence(career, pointer, data):
     )
 
 
-def _create(tmp_path, request, *, players=48):
+def _create(tmp_path, request, *, players=48, entry_result=None):
     doc = compile_native_template_package(request)
     source = tmp_path / "synthetic.json"
     db = (tmp_path / "career.sqlite").absolute()
@@ -311,6 +311,8 @@ def _create(tmp_path, request, *, players=48):
             "--world", "official_fax_world", "--players", str(players), "--seed", "802",
             "--year", str(clock.start_year), "--weeks", str(clock.weeks_per_year),
             "--offset", str(clock.season_start_year_week), "--seasons", str(clock.season_count))
+    if entry_result is not None:
+        args += ("--experimental-entry-result", entry_result)
     preview = run_cli(*args)
     assert preview["edition_package"]["source_fingerprint"] == checked.source_fingerprint
     assert not db.exists()

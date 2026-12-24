@@ -39,11 +39,11 @@ jobs:
       - name: Verify W1 Draw with prior Final Commitment
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_w1_draw.py::test_native_w1_draw_from_original_commitment &
-          career=$!
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_w1_draw.py -k "not native_w1_draw" &
-          evidence=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_w1_draw.py::test_v2_closed_list_reads_the_w1_root_after_live_entry_drops_it &
+          compact=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_archived_qualification.py tests/domain/test_entry_timing_template.py tests/api/test_gen2_ordinary_template_prior_publication.py -k "not drives_m28 and not real_q_and_main" &
+          controls=$!
           status=0
-          wait "$career" || status=1
-          wait "$evidence" || status=1
+          wait "$compact" || status=1
+          wait "$controls" || status=1
           exit "$status"

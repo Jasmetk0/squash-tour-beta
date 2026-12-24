@@ -1,5 +1,6 @@
 """Texts laid out by columns: exactly the same texts, digests and roots, with and without the module."""
 
+import base64
 from contextlib import closing
 import hashlib
 import json
@@ -19,7 +20,7 @@ from beta_engine.experiment_gen2.column_body import MAGIC, DamagedColumns
 from beta_engine.experiment_gen2.l5store import G2IntegrityError, L5Store, _authenticated_bytes
 from tests.experiment_gen2.test_gen2_hybrid_handoff import _copy, _execute, _migrate
 
-pytestmark = pytest.mark.pr_critical
+# Tests of the compiled module run in gen2-hybrid-platform.yml, where none may be skipped.
 NATIVE = column_body.native_columns()
 compiled = pytest.mark.skipif(NATIVE is None, reason="needs the compiled module")
 
@@ -55,6 +56,39 @@ def career(tmp_path_factory):
         return _migrate(tmp_path_factory.mktemp("career"))
 
 
+# A body as the first version wrote it. Careers hold such bodies, so it must stay readable for ever.
+STORED = base64.b64decode(
+    "RzJDMYQFAAAAAAAAwAAAAAAAAACVAgAAAAAAAF/s62b/yG842VJ4bG1pbHnC28I53U6RtGcp1zon+1fpG61rjPlxMfzquFQ+gfd1cZX7sdNrN2"
+    "7plK0c8XaZxGRrhrJz/zT84Z1rgE7/Wj9XR62k6qIvHUnAHlLdt4dbS9RzXjomXhbu4D9ZcYubXQMBnAfYtsUfkNo6Zm7sE6s1TgdAhWK+24tg"
+    "zgXB3s/jrRa3IjCWfeAfZAt+Rym0n85LInd31N0fxhxviE9IZB0CtNEh0/0yjLCLVTH8rNq/inicY2FSSkxOTi0oSU1R4lJKzS0oqVTiYlPKBP"
+    "HyEnNTgVRZYk4piM4vzwOSBUWpZZn5pcUgZk5iZWqREhcTRHlxdmZOjhIXgzizPyMDEDA7MoBoKI87DERyQagFjBA6iNuPASwMxCwM3P6syCod"
+    "GVjhPBEU7ZJQShRM6cLsw0qhOALK8/MAAgZWRgMuQy4jLmMuEy6lgKMzD6/NyTy6UCFG6ei+nNKjS/NLj/RmH94boxQD8vYAyxvoGQCxoYmRha"
+    "k5EgkUQxMxBwqhqwIpQ1VkaMLFBgwIJhAABQIEs4EA0BYudGwEh3mlOTlYiZKi0lSshK5hqq6BOTCQiWEwAgETMwMAtsufwQ=="
+)
+
+
+def _stored_text():
+    return _dump({"accepted": [
+        {"id": i, "name": 'Příliš "žluťoučký"\n', "value": i / 7, "own": _hash(i), "previous": _hash(i - 1),
+         "player": {"id": i % 2, "skill": [0.1, 2, None, True, -1e-7, 3]}} for i in range(5)], "empty": [{}, []]})
+
+
+@pytest.mark.pr_critical
+def test_a_stored_body_stays_readable_without_the_module(monkeypatch):
+    text = _stored_text()
+    monkeypatch.setattr(column_body, "native_columns", lambda: None)
+    digest = hashlib.sha256(text).hexdigest()
+    assert _authenticated_bytes(digest, STORED) == text
+    for damaged in (STORED[:-1], STORED + b"0", STORED[:40] + b"\0" + STORED[41:]):
+        with pytest.raises(G2IntegrityError):
+            _authenticated_bytes(digest, damaged)
+
+
+@compiled
+def test_the_module_reads_the_stored_body():
+    assert column_body.column_text(STORED, 1 << 31) == _stored_text()
+
+
 def _split(body):
     size, hashed, _ = struct.unpack_from("<QQQ", body, 4)
     return body[28:28 + hashed], zlib.decompress(body[28 + hashed:]), size
@@ -84,7 +118,7 @@ def _random_value(source, depth=0):
 def test_every_text_comes_back_with_and_without_the_module(monkeypatch):
     monkeypatch.setattr(column_body, "SMALLEST", 0)
     source = random.Random(20261224)
-    texts = [SLOT, _dump(5), _dump("x"), _dump([]), _dump({}), _dump(_hash(1)), _dump([_hash(1)] * 3)]
+    texts = [SLOT, _dump(5), _dump("x"), _dump([]), _dump({}), _dump(_hash(1)), _dump([_hash(1)] * 3), _dump([int("1" * 66), int("1" * 64)])]
     nested = {"a": [[1, 2], [[3]], {"a": [[], [4, 5, 6]]}]}  # lists that share a column with lists inside them
     texts += [_dump(nested)] + [_dump([value := _random_value(source), _random_value(source), value]) for _ in range(1500)]
     for text in texts:
@@ -159,6 +193,11 @@ def test_sizes_that_do_not_fit_are_refused_before_memory_is_used(monkeypatch):
             column_body.column_text(MAGIC + struct.pack("<QQQ", *sizes) + body[28:], 1 << 31)
     with pytest.raises(DamagedColumns):
         column_body.column_text(body, len(SLOT) - 1)
+    # Counts of things that take no space: neither decoder may build them first.
+    for crafted in (b"\xff\xff\xff\x7f" + b"\0" * 64, b"\0\xff\xff\xff\x7f" + b"\0" * 64, b"\x02\0\0\x01\x03O\1\0\0\0\0\0"):
+        for decode in (NATIVE.columns_decode, column_body._read):
+            with pytest.raises(ValueError):
+                decode(b"", crafted, 2)
     for wrong in (-1, 1 << 32):
         with pytest.raises(ValueError):
             NATIVE.columns_decode(hashes, streams, wrong)
@@ -173,6 +212,7 @@ def _body(store, digest):
     return store.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()[0]
 
 
+@pytest.mark.pr_critical
 def test_off_by_default_and_without_the_module(tmp_path, monkeypatch):
     monkeypatch.delenv(column_body.FLAG, raising=False)
     with closing(L5Store(tmp_path / "off.sqlite", create=True)) as store:
@@ -182,6 +222,24 @@ def test_off_by_default_and_without_the_module(tmp_path, monkeypatch):
     with closing(_store(tmp_path / "none.sqlite", monkeypatch)) as store:
         assert store.columns is None
         assert _body(store, store.put_blob(SLOT.decode())) == zlib.compress(SLOT, 6)
+
+
+@compiled
+def test_too_little_memory_keeps_zlib_and_a_finished_health_report(tmp_path, monkeypatch):
+    from beta_engine.experiment_gen2 import l5_storage_health_blobs as health
+
+    def full(*_):
+        raise MemoryError
+
+    class Native:
+        columns_encode = staticmethod(full)
+
+    monkeypatch.setattr(column_body, "native_columns", lambda: Native)
+    with closing(_store(tmp_path / "full.sqlite", monkeypatch)) as store:
+        assert _body(store, store.put_blob(SLOT.decode())) == zlib.compress(SLOT, 6)
+    monkeypatch.setattr(health, "column_text", full)
+    codec, text, error = health.inflate_blob("0" * 64, column_body.column_body(NATIVE, SLOT))
+    assert (codec, text) == ("columns", None) and "hold" in error
 
 
 @compiled

@@ -117,6 +117,7 @@ All reads open SQLite with `sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True
     "verified_blobs": 18,
     "zlib_blobs": 12,
     "xz_blobs": 6,
+    "column_blobs": 0,
     "referenced_blobs": 18,
     "unreferenced_blobs": 0,
     "corrupt_count": 0,

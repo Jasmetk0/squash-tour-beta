@@ -57,6 +57,8 @@ def _decompress_columns(data: bytes) -> tuple[bytes | None, str | None]:
         return column_text(data, MAX_BODY_BYTES), None
     except DamagedColumns as exc:
         return None, str(exc)
+    except MemoryError:  # the size in a damaged head may be far larger than the text
+        return None, "announces more text than this process can hold"
 
 
 def _verify_blob_digest(digest: str, raw: bytes) -> tuple[str | None, str | None]:

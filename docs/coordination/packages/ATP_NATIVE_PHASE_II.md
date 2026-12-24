@@ -7,6 +7,10 @@ on `011973f59a5389ee2657c2b88b25d7989fab9bf7`. All gameplay uses
 synthetic squash careers. No historical edition, data license, integration
 base or merge is approved.
 
+The [Entry package follow-up](ATP_NATIVE_PACKAGE_ENTRY.md) extends
+the seeding review to 202 candidate keys, verifies two M96/Q48 careers
+and separates historical application checks from live ranking evidence.
+
 ## Qualification
 
 The first runtime version of the authored count is `template-count.v2`.

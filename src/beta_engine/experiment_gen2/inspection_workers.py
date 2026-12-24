@@ -24,6 +24,7 @@ from beta_engine.experiment_gen2.runtime_l5 import _Sink
 FINE_FLAG = "SQUASH_GEN2_INSPECTION_FINE_PARTS"
 TREE_MIB = 8192
 PARENT_GROWTH_MIB = 256
+WEEKLY_MIB = 1280  # an ordinary weekly reader, as reader_limit() budgets it
 CHAIN_MIB = 1920  # measured at the end of a second FAX season: about 1,880 MiB per reader
 
 
@@ -58,8 +59,19 @@ def _worker(source, part):
         return os.getpid(), projection.rows
 
 
+def _tree_room(reader_mib):
+    """How many readers fit beside this process and its known helpers, None if unknown.
+
+    ``reader_limit`` knows the free memory of the machine. This is the other
+    limit: a long career itself may already hold most of what the tree is allowed.
+    """
+    held = held_mib()
+    return None if held is None else max(0, TREE_MIB - PARENT_GROWTH_MIB - held) // reader_mib
+
+
 def _workers():
-    return reader_limit()
+    room = _tree_room(WEEKLY_MIB)
+    return reader_limit() if room is None else max(1, min(reader_limit(), room))
 
 
 def _keyed_segments(runtime, events):
@@ -156,11 +168,10 @@ def _fine_readers():
     """More than two readers only while parent and readers together fit into 8 GiB."""
     if os.environ.get(FINE_FLAG) != "1" or other_helpers():
         return 2  # other children, such as slot workers, already use the budget
-    parent = held_mib()
-    if parent is None:
+    room = _tree_room(CHAIN_MIB)
+    if room is None:
         return 2
-    free = TREE_MIB - PARENT_GROWTH_MIB - parent
-    return max(2, min(reader_limit(worker_mib=CHAIN_MIB, reserve_mib=768), free // CHAIN_MIB))
+    return max(2, min(reader_limit(worker_mib=CHAIN_MIB, reserve_mib=768), room))
 
 
 def parallel_rows(runtime, ids, events):
@@ -195,7 +206,8 @@ def segment_rows(runtime, ids, parts):
         parts = _fine_parts(parts, readers) if readers > 2 else halves
         # Both readers must fit. Each can hold a complete Qualification
         # and Main chain, so charge more than an ordinary weekly reader.
-        if reader_limit(worker_mib=1536, reserve_mib=768) < 2:
+        room = _tree_room(CHAIN_MIB)
+        if reader_limit(worker_mib=1536, reserve_mib=768) < 2 or (room is not None and room < 2):
             return None
         portfolio = package
         workers = readers

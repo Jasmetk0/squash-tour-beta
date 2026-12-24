@@ -308,6 +308,41 @@ def test_fine_readers_are_opt_in_and_keep_the_tree_below_its_limit(monkeypatch, 
 
 
 @pytest.mark.pr_critical
+@pytest.mark.parametrize("parent, helpers, weekly, chains", [
+    (1500, 0, 4, True), (4000, 0, 3, True), (4200, 0, 2, False), (3800, 192, 3, True),
+    (4000, 768, 2, False), (5500, 0, 1, False), (9000, 0, 1, False), (None, 0, 4, True),
+])
+def test_a_large_career_and_its_helpers_leave_fewer_readers(
+        tmp_path, monkeypatch, parent, helpers, weekly, chains):
+    """The two history readers used to start whatever the parent already held."""
+    from beta_engine.experiment_gen2 import inspection_budget as budget
+    from beta_engine.experiment_gen2 import native_entry_portfolio
+
+    class Portfolio:
+        cross_week = True
+
+    class Child:
+        """A running match worker or Finals helper with its registered memory."""
+
+    child, calls = Child(), []
+    budget.register_helper(child, helpers)
+    monkeypatch.setattr(budget.multiprocessing, "active_children", lambda: [child])
+    monkeypatch.setattr(budget, "_available", lambda: 20000 * 2**20)
+    monkeypatch.setattr(budget, "_cpu_budget", lambda: 4)
+    monkeypatch.setattr(budget, "resident_mib", lambda: parent)
+    monkeypatch.delenv("SQUASH_GEN2_MAX_READERS", raising=False)
+    monkeypatch.delenv(workers.FINE_FLAG, raising=False)
+    monkeypatch.setattr(native_entry_portfolio, "EntryPortfolio", Portfolio)
+    monkeypatch.setattr(workers, "run_segments", lambda *args: calls.append(args[-1]) or {})
+    assert workers._workers() == weekly
+    with closing(L5Store(tmp_path / "synthetic.sqlite", create=True)) as store:
+        runtime, events = _markers(store)
+        runtime.native_qmain = Portfolio()
+        rows = workers.parallel_rows(runtime, {}, events)
+    assert (rows, calls) == (({}, [2]) if chains else (None, []))
+
+
+@pytest.mark.pr_critical
 @pytest.mark.parametrize("early", [None, {"q": 1}, G2IntegrityError("early")])
 def test_the_earliest_part_decides_whichever_reader_ends_first(monkeypatch, early):
     from concurrent.futures import ThreadPoolExecutor

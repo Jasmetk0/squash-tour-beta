@@ -63,6 +63,7 @@ PARENT_MIB = 1536  # what the simulating process may still grow
 TREE_MIB = 8192
 MATCH_SECONDS = 60.0  # a match takes about a tenth of a second
 QUEUE = 2  # matches of one child: the one it plays and the next
+QUEUE_AHEAD = 4  # the same while nobody takes the answers yet
 _READY = b"ready"
 _GRAPH, _PICKLE = b"g", b"p"  # the form of an answer, after the fingerprint of its result
 
@@ -93,17 +94,18 @@ def _serve(connection):
     writer = configured_writer(SimpleNamespace(serial_encoding_stats={}))
     codec = graph_codec(MatchResult)
     tasks = queue.SimpleQueue()
+    answers = queue.SimpleQueue()
     # Always reading, so that the parent never waits for a match to hand out the next.
     threading.Thread(target=_receive, args=(connection, tasks), daemon=True).start()
+    # Playing goes on while the parent does not take the answers. It hands out few at a time.
+    sender = threading.Thread(target=_answer, args=(connection, answers), daemon=True)
+    sender.start()
     with active_writer(writer), active_match_rng():
-        try:
-            connection.send_bytes(_READY + _signature(codec))
-            while (task := tasks.get()) is not None:
-                reply = _packed(codec, _play(*pickle.loads(task)))
-                connection.send_bytes(hashlib.sha256(reply).digest() + reply)
-                del task, reply
-        except OSError:
-            return
+        answers.put(_READY + _signature(codec))
+        while (task := tasks.get()) is not None:
+            reply = _packed(codec, _play(*pickle.loads(task)))
+            answers.put(hashlib.sha256(reply).digest() + reply)
+            del task, reply
 
 
 def _receive(connection, tasks):
@@ -112,6 +114,14 @@ def _receive(connection, tasks):
             tasks.put(connection.recv_bytes())
     except (EOFError, OSError):
         tasks.put(None)
+
+
+def _answer(connection, answers):
+    try:
+        while True:
+            connection.send_bytes(answers.get())
+    except OSError:
+        return  # the parent is gone, ``_receive`` ends the child
 
 
 class _Turn:
@@ -190,17 +200,18 @@ class MatchWorkers:
         return [results[index] for index in range(len(tasks))]
 
     def begin(self, slot, items, prepare):
-        """Let the children start with a previewed slot. ``play`` takes over exactly this slot."""
-        self._begun = None
-        prepared = [prepare(slot, item) for item in items]
-        turn = _Turn(_tasks(items, prepared))
+        """Let the children start with a frozen slot. ``play`` takes over exactly this slot."""
+        begun, self._begun = self._begun, None
+        if begun is None or begun[0] is not slot:
+            prepared = [prepare(slot, item) for item in items]
+            begun = slot, items, prepared, _Turn(_tasks(items, prepared))
         try:
             self._greet()
-            self._request(turn)
+            self._request(begun[3], QUEUE_AHEAD)
         except BaseException:
             self.close()  # a request may be half written
             raise
-        self._begun = slot, items, prepared, turn
+        self._begun = begun
 
     def play(self, slot, items, prepare, **options):
         """``(index, prepared inputs, result)`` of every match as it arrives, or None without a child."""
@@ -255,9 +266,9 @@ class MatchWorkers:
             if not child.ready and child.connection.poll():
                 self._take(child, None)
 
-    def _request(self, turn):
+    def _request(self, turn, limit=QUEUE):
         """Keep every child busy: one match to play and the next one behind it."""
-        for depth in range(QUEUE):
+        for depth in range(limit):
             for child in tuple(self.children):
                 if turn.waiting and child.ready and len(child.queue) <= depth:
                     index = turn.waiting.popleft()
@@ -377,6 +388,13 @@ def prepare(rt):
             _WORKERS = None
             logging.getLogger(__name__).warning(
                 "Gen II match workers not started: %s", type(failure).__name__)
+
+
+def ready(rt):
+    """Whether children of the current switches wait for the matches of this runtime."""
+    workers = _WORKERS
+    return (_mode() is not None and not rt._replay and workers is not None
+            and bool(workers.children) and workers.settings == _settings())
 
 
 def begin(rt, slot):

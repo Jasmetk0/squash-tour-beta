@@ -129,6 +129,11 @@ class DeterministicRng:
 
         return DeterministicRng(self.derive(scope, *parts))
 
+    def first_randoms(self, scope: SeedScope, *children: tuple[object, ...]) -> tuple[float, ...]:
+        """``branch(scope, *parts).random()`` for every child, given as the tuple of its parts."""
+
+        return tuple([self.branch(scope, *parts).random() for parts in children])
+
 
 # Optional source of an equivalent generator for the many small draws of one
 # match. It takes a Seed and may return None. ``DeterministicRng`` stays the

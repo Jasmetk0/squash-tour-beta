@@ -159,16 +159,14 @@ def _require_playable_selection(cp, slot, selected, walkovers):
             )
 
 
-def prepare_global_slot(
-    session, ctx, state, command, *, signed=None, native_inputs=None
-):
+def freeze_due_slot(session, ctx, state, *, head, native_inputs=None):
+    """The nearest unresolved slot of this Saved head, before any command selects from it."""
     from beta_engine.infrastructure.db.player_lifecycle_state import get_lifecycle
     from beta_engine.infrastructure.db.run_prospect_source_state import (
         load_saved_run_prospect_source,
     )
 
     _clock, revision, world, health, cp, _, _ = ctx
-    _require_global_command(cp, command)
     _require_opening_draws(state, revision)
     lifecycle = (
         native_inputs[0]
@@ -189,15 +187,23 @@ def prepare_global_slot(
         if source is not None
         else _NO_PROSPECT_SOURCE
     )
-    slot = freeze_slot(
+    return freeze_slot(
         state,
         cp,
         world=world,
         lifecycle=lifecycle,
         health=health,
         source=source,
-        head=command.expected_saved_head,
+        head=head,
     )
+
+
+def prepare_global_slot(
+    session, ctx, state, command, *, signed=None, native_inputs=None
+):
+    cp = ctx[4]
+    _require_global_command(cp, command)
+    slot = freeze_due_slot(session, ctx, state, head=command.expected_saved_head, native_inputs=native_inputs)
     _require_saved_draws(slot, signed)
     selected = _selected_matches(slot, command)
     walkovers = pending_group_walkovers(cp, slot)

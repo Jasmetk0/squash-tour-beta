@@ -211,15 +211,16 @@ class RallyControlSegment(BaseModel):
         )
         if self.transition_kind != expected:
             raise ValueError("control transition kind does not match its distance")
-        player_ids = tuple(workload.player_id for workload in self.player_workloads)
-        if len(set(player_ids)) != 2:
+        first, second = self.player_workloads
+        player_ids = (first.player_id, second.player_id)
+        if player_ids[0] == player_ids[1]:
             raise ValueError("control segment requires two distinct player workloads")
-        if any(change.player_id not in player_ids for change in self.effort_changes):
-            raise ValueError("effort change references a non-participant")
-        if len({change.player_id for change in self.effort_changes}) != len(
-            self.effort_changes
-        ):
-            raise ValueError("a player may change effort only once per segment")
+        if self.effort_changes:
+            changed = [change.player_id for change in self.effort_changes]
+            if not set(changed).issubset(player_ids):
+                raise ValueError("effort change references a non-participant")
+            if len(set(changed)) != len(changed):
+                raise ValueError("a player may change effort only once per segment")
         if self.closed_rally != (self.closure_roll < self.closure_probability):
             raise ValueError("segment closure does not match its probability roll")
         return self
@@ -285,6 +286,8 @@ class RallyControlTrace(BaseModel):
         elif self.terminal_shot_count != 1:
             raise ValueError("continued rally requires one abstract terminal shot")
         previous = self.opening_state
+        segment_shots = 0
+        segment_seconds: list[float] = []
         for expected_index, segment in enumerate(self.segments, start=1):
             if (
                 segment.segment_index != expected_index
@@ -294,6 +297,8 @@ class RallyControlTrace(BaseModel):
             if segment.closed_rally != (expected_index == len(self.segments)):
                 raise ValueError("only the final control segment may close the rally")
             previous = segment.state_after
+            segment_shots += segment.estimated_shot_count
+            segment_seconds.append(segment.elapsed_seconds)
         if self.final_state != previous:
             raise ValueError("control trace final state does not match segments")
         if (
@@ -308,30 +313,27 @@ class RallyControlTrace(BaseModel):
             raise ValueError("segment 24 must be recorded as the hard-cap closure")
         expected_shots = (
             self.opening_shot_count
-            + sum(segment.estimated_shot_count for segment in self.segments)
+            + segment_shots
             + self.terminal_shot_count
         )
         if self.estimated_shot_count != expected_shots:
             raise ValueError("control trace shot total is inconsistent")
         expected_duration = round(
             self.opening_elapsed_seconds
-            + sum(segment.elapsed_seconds for segment in self.segments)
+            + sum(segment_seconds)
             + self.terminal_elapsed_seconds,
             3,
         )
         if self.active_rally_duration != expected_duration:
             raise ValueError("control trace duration total is inconsistent")
-        if len({workload.player_id for workload in self.player_workloads}) != 2:
+        first, second = self.player_workloads
+        first_id, second_id = first.player_id, second.player_id
+        if first_id == second_id:
             raise ValueError("control trace requires two distinct player workloads")
-        workload_player_ids = tuple(
-            workload.player_id for workload in self.player_workloads
-        )
-        if any(
-            tuple(workload.player_id for workload in segment.player_workloads)
-            != workload_player_ids
-            for segment in self.segments
-        ):
-            raise ValueError("control segment workload order is inconsistent")
+        for segment in self.segments:
+            first, second = segment.player_workloads
+            if first.player_id != first_id or second.player_id != second_id:
+                raise ValueError("control segment workload order is inconsistent")
         return self
 
 

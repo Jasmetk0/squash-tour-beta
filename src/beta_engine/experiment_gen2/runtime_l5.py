@@ -66,7 +66,7 @@ from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import (
-    closed_ranking, finals_ahead, history_lookup, k27, match_workers, verified_heads,
+    closed_ranking, finals_ahead, history_lookup, k27, match_workers, slot_ahead, verified_heads,
 )
 from beta_engine.experiment_gen2.compact_history import configured_history
 from beta_engine.experiment_gen2.content_guard import configured_guard
@@ -2122,6 +2122,7 @@ class L5Runtime(L2Runtime):
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
         previous = self.head_root, self.header
+        saved_steps = [request for request, _ in self.pending[-1:]]
         with self._adopting(durable=True):
             self._after_save(revision_id, root, header, components)
         verified_heads.saved(self, *previous)
@@ -2133,6 +2134,7 @@ class L5Runtime(L2Runtime):
         finals_ahead.after_save(self)
         if store.dense is not None:
             store.dense.replace(store)
+        slot_ahead.after_save(self, saved_steps)
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"],
                 "change_summary": header["change_summary"]}
 

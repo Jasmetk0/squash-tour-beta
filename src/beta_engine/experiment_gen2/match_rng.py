@@ -50,6 +50,10 @@ class CheckedRng:
     def derive(self, scope, *parts):
         return self._same(self._native.derive(scope, *parts), self._reference.derive(scope, *parts))
 
+    def first_randoms(self, scope, *children):
+        return self._same(self._native.first_randoms(scope, *children),
+                          self._reference.first_randoms(scope, *children))
+
     def random(self):
         return self._same(self._native.random(), self._reference.random())
 

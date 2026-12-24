@@ -250,16 +250,10 @@ class EffectiveMatchGameplanSnapshot(BaseModel):
         return self
 
     def profile_for(self, player_id: str) -> PlayerNaturalStyleProfile:
-        try:
-            return next(
-                profile
-                for profile in self.natural_style_profiles
-                if profile.player_id == player_id
-            )
-        except StopIteration as exc:
-            raise ValueError(
-                f"no natural style profile for player '{player_id}'"
-            ) from exc
+        for profile in self.natural_style_profiles:
+            if profile.player_id == player_id:
+                return profile
+        raise ValueError(f"no natural style profile for player '{player_id}'")
 
     def initial_plan_for(self, player_id: str) -> PlayerActiveGameplan:
         try:

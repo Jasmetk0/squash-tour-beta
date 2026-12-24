@@ -46,6 +46,7 @@ from beta_engine.api.gen2_manual_admin import manual_branch_verified, manual_dir
 from beta_engine.application.calendar_tour_service import CalendarTourCommit
 from beta_engine.domain.run_containers import RUN_DISPLAY_NAME_MAX_LENGTH
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.experiment_gen2 import closed_seasons
 from beta_engine.experiment_gen2 import managed_profiles as profiles
 from beta_engine.experiment_gen2.ledger import G2ConflictError
 from beta_engine.experiment_gen2.managed_registry import (
@@ -62,10 +63,11 @@ BRANCH_PREFIX = "/admin/gen2/runs/{run_id}/branches/{branch_id}"
 BASE = "/admin/gen2"
 SNAPSHOT = "X-Gen2-Managed-Snapshot"
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
-READ_TOUR = re.compile(rf"/calendar-tour(?:/opening-status|/edition-drafts|/post-draw-withdrawal-review|/saved-revisions(?:/{ID}(?:/restore-preflight|/ranking|/sport-history|/match-details)?)?)?")
+READ_TOUR = re.compile(rf"/calendar-tour(?:/opening-status|/closed-history|/edition-drafts|/post-draw-withdrawal-review|/entry-lists(?:/{ID})?|/saved-revisions(?:/{ID}(?:/restore-preflight|/ranking|/sport-history|/match-details)?)?)?")
 WRITE_TOUR = re.compile(
     rf"/calendar-tour/(?:preview|execute|save|(?:fork|edition-drafts)/(?:preview|execute)|saved-revisions/{ID}/restore)"
 )
+CLOSED_HISTORY = "/calendar-tour/closed-history"  # served only with older seasons on demand
 MANUAL = "/standalone-match"
 READ_MANUAL = re.compile(rf"{MANUAL}(?:/matches/{ID}|/saved-revisions(?:/{ID}(?:/restore-preflight)?)?)?")
 WRITE_MANUAL = re.compile(rf"{MANUAL}/(?:preview|execute|save|fork/(?:preview|execute)|saved-revisions/{ID}/restore)")
@@ -417,7 +419,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
             return await Response(status_code=404)(scope, receive, send)
         tour = (READ_TOUR if method == "GET" else WRITE_TOUR).fullmatch(suffix)
         manual = (READ_MANUAL if method == "GET" else WRITE_MANUAL).fullmatch(suffix)
-        if not (tour or manual):
+        if not (tour or manual) or (suffix == CLOSED_HISTORY and not closed_seasons.enabled()):
             return await Response(status_code=404)(scope, receive, send)
 
         async with app.state.lock:

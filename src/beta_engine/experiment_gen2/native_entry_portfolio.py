@@ -47,7 +47,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
-from beta_engine.experiment_gen2 import entry_evidence, native_entry_lock, native_qmain
+from beta_engine.experiment_gen2 import entry_evidence, history_lookup, native_entry_lock, native_qmain
 from beta_engine.experiment_gen2.native_finals_reservation import (
     NativeFinalsReservation, BLOCKER as FINALS_BLOCKER, CHRONOLOGICAL_ORDER,
 )
@@ -627,8 +627,33 @@ class SavedEntryInspection:
     parsed: EntryPortfolioResult | None
 
 
-def inspect_saved_entries(rt, *, include_applications):
-    """Verify every Draw even when only publication labels are requested."""
+def past_editions(pilot, week_ordinal):
+    """Editions whose own week is over. Their Entry lists and Draws can no longer change."""
+    return tuple(spec for spec in pilot.editions if spec.week.ordinal < week_ordinal)
+
+
+def _draw_outcomes(rt, pilot, specs, fingerprint):
+    """Edition ID -> outcome of its Saved Draw; like ``receipt``, but in one archive traversal."""
+    commands = {key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id): spec.edition_id for spec in specs}
+    outcomes = {}
+
+    def add(rows):
+        for signed in rows:
+            outcomes[commands[signed.command_id]] = _entry_from_receipt(
+                signed, pilot, portfolio_fingerprint=fingerprint).get("outcome")
+
+    # A Working Draft may already have archived a row of the Saved window. The Saved window goes first.
+    add(row for row in rt.signed.receipts if row.command_id in commands)
+    with history_lookup.ancestor_receipts(rt):
+        add(rt.iter_history_receipts([command for command, edition in commands.items() if edition not in outcomes]))
+    return outcomes
+
+
+def inspect_saved_entries(rt, *, include_applications, editions=None):
+    """Verify the Draw of every shown Edition even when only publication labels are requested.
+
+    ``editions`` limits the result to a subset of the owned Editions.
+    """
     pilot = rt.native_qmain
     if not isinstance(pilot, EntryPortfolio):
         return None
@@ -644,39 +669,44 @@ def inspect_saved_entries(rt, *, include_applications):
     command = _previous_command(pilot, (week.ordinal, pending))
     last = _entry(rt, pilot, command, portfolio_fingerprint=fingerprint) if command is not None else None
     parsed = entry_evidence.read_result(rt, last) if last else None
-    lists = _applications_by_edition(rt, pilot, command, last, parsed, fingerprint) if include_applications and parsed else {}
-    editions = []
-    for spec in pilot.editions:
-        signed = receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id))
-        row = _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint) if signed is not None else None
-        if row is None and not _announced(rt.signed, spec):
+    shown = pilot.editions if editions is None else editions
+    lists = (_applications_by_edition(rt, pilot, command, last, parsed, fingerprint, shown)
+             if include_applications and parsed else {})
+    outcomes = _draw_outcomes(rt, pilot, shown, fingerprint)
+    rows = []
+    for spec in shown:
+        if spec.edition_id not in outcomes and not _announced(rt.signed, spec):
             continue
-        editions.append({
+        rows.append({
             "edition_id": spec.edition_id,
             "applications": [{"player_id": app.player_id, "origin": app.origin, "status": app.status}
                              for app in lists.get(spec.edition_id, ()) if app.status != "withdrawn"],
-            "draw_outcome": row.get("outcome") if row else None,
+            "draw_outcome": outcomes.get(spec.edition_id),
         })
     return SavedEntryInspection(
-        public={"edition_lists": editions, "saved_slot": [last["week"], last["ordinal"]] if last else None},
+        public={"edition_lists": rows, "saved_slot": [last["week"], last["ordinal"]] if last else None},
         portfolio_fingerprint=fingerprint, command=command, result=last, parsed=parsed,
     )
 
 
-def _applications_by_edition(rt, pilot, last_command, last, parsed, fingerprint):
-    """Every Edition's list; a list closed in the v2 result comes from its own decision."""
+def _applications_by_edition(rt, pilot, last_command, last, parsed, fingerprint, shown):
+    """The list of each shown Edition; one closed in the v2 result comes from its own decision."""
+    wanted = {spec.edition_id for spec in shown}
     lists = {}
     for app in parsed.applications:
-        lists.setdefault(app.edition_id, []).append(app)
+        if app.edition_id in wanted:
+            lists.setdefault(app.edition_id, []).append(app)
     if entry_evidence.result_format(rt) is None:
         return lists
     consumed, dropped = _closed_list_commands(pilot, last["week"])
-    for week, command in sorted({*consumed, *dropped}):
+    for week, command in sorted(at for at in {*consumed, *dropped}
+                                if wanted & (consumed.get(at, set()) | dropped.get(at, set()))):
         entry = last if command == last_command else _entry(
             rt, pilot, command, portfolio_fingerprint=fingerprint)
         # Lists dropped here were read from an earlier decision, so check them first.
-        _check_closed_lists(entry, {name: lists.get(name, ()) for name in dropped.get((week, command), ())})
-        if editions := consumed.get((week, command)):
+        _check_closed_lists(entry, dropped.get((week, command), set()),
+                            {name: lists.get(name, ()) for name in wanted})
+        if editions := wanted & consumed.get((week, command), set()):
             for app in _carried(rt, entry)[0]:
                 if app.edition_id in editions:
                     lists.setdefault(app.edition_id, []).append(app)
@@ -714,21 +744,35 @@ def _closed_list_commands(pilot, week_ordinal):
     return consumed, dropped
 
 
-def _check_closed_lists(entry, expected):
-    """The closing decision must name exactly the lists that its predecessors hold."""
+def _check_closed_lists(entry, dropped, lists):
+    """The closing decision must name exactly the lists that its predecessors hold.
+
+    It may close more Editions than the rebuilt ``lists``. Their names must still
+    follow from the schedule; their content is checked when they are read.
+    """
     recorded = [ClosedEntryList.model_validate(row) for row in entry["portfolio_result"]["closed"]]
-    rebuilt = [ClosedEntryList(edition_id=name, applications=len(rows), fingerprint=entry_list_fingerprint(rows))
-               for name, rows in sorted(expected.items()) if rows]
-    if recorded != rebuilt:
+    rebuilt = [ClosedEntryList(edition_id=name, applications=len(lists[name]),
+                               fingerprint=entry_list_fingerprint(lists[name]))
+               for name in sorted(dropped & lists.keys()) if lists[name]]
+    names = [row.edition_id for row in recorded]
+    if (names != sorted(set(names)) or not dropped.issuperset(names)
+            or [row for row in recorded if row.edition_id in lists] != rebuilt):
         raise G2IntegrityError("Closed Entry lists differ from the decision that closed them")
 
 
 def public_inspection(rt):
-    """Saved-only list, with no technical provenance, hidden score or private priorities."""
-    result = inspect_saved_entries(rt, include_applications=True)
-    if result is None:
-        return None
+    """Saved-only list, with no technical provenance, hidden score or private priorities.
+
+    Editions of earlier weeks are only counted, so their lists do not slow down
+    every read. ``entry_lists`` serves them complete, page by page.
+    """
     pilot = rt.native_qmain
+    if not isinstance(pilot, EntryPortfolio):
+        return None
+    past = {spec.edition_id for spec in past_editions(pilot, rt.signed.week.ordinal)}
+    result = inspect_saved_entries(rt, include_applications=True, editions=tuple(
+        spec for spec in pilot.editions if spec.edition_id not in past))
+    public = {**result.public, **({"past_editions": len(past)} if past else {})}
     rows = []
     for spec in pilot.all_finals:
         if rt.signed.week.ordinal < spec.cutoff_week.ordinal:
@@ -748,8 +792,8 @@ def public_inspection(rt):
             "draw_status": "draw_saved" if receipt(rt, key(spec.cutoff_week.ordinal, "finals-draw")) else "admission_saved",
         })
     if pilot.finals_reservations:
-        return {**result.public, "finals_reservations": rows}
-    return {**result.public, "finals": rows[0]} if rows else result.public
+        return {**public, "finals_reservations": rows}
+    return {**public, "finals": rows[0]} if rows else public
 
 
 def admin_commitment_attention(rt):

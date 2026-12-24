@@ -47,6 +47,9 @@ it('summarizes signed portfolio application origins without exposing per-player 
   })
   expect(() => readPortfolio({edition_lists:[row,row],saved_slot:[6,2]})).toThrow('Invalid authenticated Entry')
   expect(() => readPortfolio({edition_lists:[row],saved_slot:[6,9]})).toThrow('Invalid authenticated Entry')
+  // Lists of finished Editions stay out of the view; only their number is known here.
+  expect(readPortfolio({edition_lists:[],saved_slot:[6,2],past_editions:76})).toEqual({editions:[],slot:[6,2],past:76})
+  expect(() => readPortfolio({edition_lists:[],saved_slot:[6,2],past_editions:0})).toThrow('Invalid authenticated Entry')
 })
 
 it('accepts versioned forecast decide only and authenticates Admin-only cutoff notices', () => {

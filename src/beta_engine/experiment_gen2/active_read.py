@@ -12,6 +12,7 @@ from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2 import edition_inspection as history
 from beta_engine.experiment_gen2 import inspection_workers as workers
 from beta_engine.experiment_gen2 import inspection_transfer, snapshot_scan
+from beta_engine.experiment_gen2.finals_ahead import give_way
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 
@@ -147,6 +148,7 @@ async def _dispatch(source, parts, count):
 
 async def _lookup(rt, eid, digest, version, token):
     start, values = _locate(rt, eid, digest)
+    give_way(rt.store)
     if not rt.pending and not rt.sink.pending and workers._workers() >= 2:
         source = workers._Source(rt.store.path, rt.run_id, rt.branch_id,
                                  rt.store.file_identity, {eid: digest})
@@ -205,6 +207,8 @@ class ActiveRead:
         async with self.lock:
             self._position(rt, token)
             missing = tuple(i for i in indices if i not in self.cache)
+            if missing:
+                give_way(rt.store)  # before any reader counts the free memory
             if (len(missing) > 1 and not rt.pending and not rt.sink.pending
                     and workers._workers() >= 2 and _verified_rows(rt, reader, self.version) is None):
                 ready = await _shared_rows(rt, self.version, token, missing)
@@ -253,6 +257,7 @@ class ActiveRead:
 async def _parallel_prefix(rt, ids, events):
     if rt.pending or rt.sink.pending or len(events) < 24:
         return None
+    give_way(rt.store)
     count = workers._workers()
     if count < 2:
         return None

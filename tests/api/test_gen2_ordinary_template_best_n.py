@@ -40,12 +40,16 @@ def _play_segment(career, selection, start, end, expected_head, *, branch=None):
 
 
 def _assert_best_fifteen(view, schedule, matches, clock=CLOCK, target=41):
+    return _assert_best_fifteen_by_edition(view, schedule.items(), matches, clock, target)
+
+
+def _assert_best_fifteen_by_edition(view, edition_weeks, matches, clock, target):
     ranking = view["state"]["rankings"][-1]
     position = clock.position_at_ordinal(target)
     assert ranking["week"] == {"season_index": position.season_index, "week": position.season_week}
     assert (ranking["policy"]["policy_id"], ranking["policy"]["best_n"]) == ("native-tour.initial.v1", 15)
     all_awards, read_ids = defaultdict(list), set()
-    for serial_week, edition in schedule.items():
+    for serial_week, edition in edition_weeks:
         eid = edition.source.edition_id
         if serial_week > target:
             continue

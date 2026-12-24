@@ -884,3 +884,33 @@ this check. The [coordinator's note](https://github.com/Jasmetk0/squash-tour-bet
 records a runner interruption after six Saved weeks and a retry.
 The #2399 CodeScene review also reports failed gates. The isolated
 ATP run has no CodeScene review. Keep both pinned PRs on HOLD.
+
+## 04:01 CET · full-volume Restore and continued deterministic play
+
+[bcf3557a](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51495835209/job/159142406247)
+passed in 279.36 s. The W9 restore on a separate fork reopened
+cleanly under the original sporting owner. It then played the
+same two tournaments again. All 22 ordered match IDs, their
+published results and the exact Official ranking matched the
+original line. The final source and the resumed fork independently
+passed anchor-free Replay. The readback confirmed the source
+still had its original W10 Saved revision.
+
+[The award revision job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51495835209/job/159142405900)
+passed in 49.09 s. It played 33 matches across three consecutive
+editions under award revisions 1, 2 and 1. In the middle edition
+the actual first- and second-round Q losses earned different
+authored values. Q winners earned their separate additive award.
+The source confirmed each edition, reopened at W12, and matched
+every counted result and point total to the actual editions.
+Replay began at the parentless root.
+
+The next isolated acceptance attempts all 60 scheduled synthetic
+editions of the first W52 season within the existing 1,620-edition
+roster. It expects two tournaments per active week and 660 actual
+matches across the 30 active weeks. Three Saved segments carry
+the exact 27-season selection to the normal S2W1 transition.
+The first-season points must match the Best 15 proof for two
+distinct editions in the same week, and 1,560 future editions
+must retain their authored bindings without Draw. This is a
+scheduled CI probe. Treat it as pending until its evidence is read.

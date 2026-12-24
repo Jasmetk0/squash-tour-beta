@@ -12,7 +12,9 @@ from beta_engine.experiment_gen2.ordinary_template_package import (
 )
 from tests.api.test_gen2_ordinary_template_horizon import HORIZON
 from tests.api.test_gen2_ordinary_template_package import SMALL, _create, _request, _selection, _source
-from tests.api.test_gen2_ordinary_template_best_n import _play_segment, _replay_from_root
+from tests.api.test_gen2_ordinary_template_best_n import (
+    _assert_best_fifteen_by_edition, _play_segment, _replay_from_root,
+)
 from tests.domain.test_ordinary_edition_template import award_template
 
 
@@ -158,3 +160,40 @@ def _verify_full_volume_fork(career, request, midpoint, final, original_view, pl
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
     print("W52 full-volume fork restored W9 and resumed identical matches and ranking; root replay=1", flush=True)
+
+
+@pytest.mark.smoke
+def test_full_volume_native_calendar_completes_the_first_w52_season(tmp_path):
+    request = _volume_roster().model_copy(update={"availability_policy": CONCRETE_AVAILABILITY})
+    first_year = request.editions[:60]
+    season_schedule = tuple((item.source.schedule.main[-1].week.ordinal + 1, item) for item in first_year)
+    first_year_ids = {item.source.edition_id for item in first_year}
+    career = _create(tmp_path, request, players=96)
+    assert len(career.opening["edition_package"]["editions"]) == 1_620
+    matches, head = set(), career.root
+    for start, end, expected in ((1, 21, 264), (21, 39, 396), (39, 53, 0)):
+        result = _play_segment(career, request, start, end, head)
+        assert len(result["matches"]) == expected
+        assert not matches.intersection(result["matches"])
+        matches.update(result["matches"])
+        head = result["saved_head_revision_id"]
+        print(f"W52 full-volume segment end={end} total_matches={len(matches)}", flush=True)
+
+    assert len(matches) == 660
+    with career.serve() as tour:
+        view = tour.view()
+        assert view["saved_head_revision_id"] == head
+        assert view["tour_fingerprint"] == result["tour_fingerprint"]
+        assert view["edition_evidence"].keys() == first_year_ids
+        cut, _ = _assert_best_fifteen_by_edition(view, season_schedule, matches, clock=HORIZON, target=52)
+        assert cut > 0
+        assert {e["edition_id"] for e in view["entry_portfolio"]["edition_lists"]} == first_year_ids
+        future = {row["edition"]["edition_id"]: row for row in view["state"]["editions"]
+                  if row["edition"]["edition_id"] not in first_year_ids}
+        assert future.keys() == {item.source.edition_id for item in request.editions[60:]}
+        assert all(row.get("canonical_binding") is None for row in future.values())
+        last = future[request.editions[-1].source.edition_id]["edition"]
+        assert last["week"]["season_index"] == 26 and last["point_table"]["champion"] == 111
+    _replay_from_root(career, result)
+    print(f"W52 full-volume season completed_editions=60 matches=660 "
+          f"players_over_Best15={cut} future_editions=1560 reached=S2W1 replay=1", flush=True)

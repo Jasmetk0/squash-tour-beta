@@ -474,3 +474,33 @@ Separate child processes open the exact Saved head at W25. The final cold
 HTTP read still uses the normal Gen II view and the audit must still replay
 the saved career from its parentless root. No engine optimization or budget
 change is included. Each completed edition now prints match progress.
+
+## 02:40 CET · Best 15 proved against 187 played matches
+
+[6c1e3f5f](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51483756514/job/159102431541)
+passed in 210.88 s. The existing native season driver played all 17 ordinary
+editions (Q and Main in W9–W41), with 88 matches before the W25 cold reopen
+and 99 after. At W42 twelve players had more than fifteen eligible results.
+The five highest result counts were all seventeen. The final official
+ranking and each player's counted results matched an independent sort of
+the published awards. The stored match evidence had actual rallies for
+all 187 matches. The final cold fingerprint and complete anchor-free
+Replay matched the Saved head.
+
+This exercises the actual Best 15 cutoff using generated results and
+the default native policy. It covers play through W42 of one season.
+The shorter earlier two-season test separately covers expiry and Restore.
+No custom historical ranking policy, additional historical rules or
+historical season has been installed. The previous loopback HTTP run
+did not finish, so 210.88 s is a duration of this native acceptance
+driver and is not a measured improvement to any production endpoint.
+
+The next focused job plays the existing M28 and M32 full Q16 control
+cases with two Q wild cards. It compares the seeded positions in the
+signed v13 draw to the classic template projection, then calculates a
+separate eight-seed proposal using the same actual ranked field and RNG
+seed. Initial v13 model validation and native section generation must
+both refuse that proposed count. Only the classic control is played,
+Saved and replayed. The [coverage screen](ATP_NATIVE_EVIDENCE_SCREEN.md)
+keeps the explicit Q seed blocker separate from rights, ranking policy
+and approval.

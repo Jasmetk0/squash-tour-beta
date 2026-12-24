@@ -128,3 +128,58 @@ Proposed boundary for the engine coordinator to review before a shared change:
   players per section, and the unchanged legacy four-seed control.
   Require a Saved restart and anchor-free replay on both lineages.
   Existing v1–v13 payloads, roots and RNG streams must remain stable.
+
+## Runtime crosswalk · 24 December
+
+All eight physical geometries in the strict 214-row sample now have a matching
+synthetic case played in native Gen II W52. The broader 2024–25 pilot uses nine
+knockout geometries and one hybrid group/KO geometry. The hybrid result is for
+ranked Finals fed by a played ordinary edition. Unranked or age-restricted
+selection remains open. See [the verified runs](ATP_NATIVE_W52_OVERNIGHT.md).
+
+For the seven years with a strict numeric match, the table separates native
+geometry coverage from nominal seed compatibility. The other twenty years
+remain unclassified by this scan. The intersection lower bound adds the
+number of separate Q seed and positive-Q-WC flags and subtracts the number of
+rows scanned in that year. The underlying row-level scan found 192 actual
+overlaps. The annual totals prove at least 191. The broader pilot overlaps
+this sample.
+
+| Year | Geometry seen in native play | Classic Q seed count agrees | Different nominal Q count | Positive Q WC | Minimum with both needs |
+|---|---:|---:|---:|---:|---:|
+| 2016 | 16 | 4 | 12 | 16 | 12 |
+| 2020 | 11 | 2 | 9 | 8 | 6 |
+| 2022 | 46 | 2 | 44 | 41 | 39 |
+| 2023 | 35 | 2 | 33 | 35 | 33 |
+| 2024 | 4 | 0 | 4 | 4 | 4 |
+| 2025 | 50 | 0 | 50 | 49 | 49 |
+| 2026 | 52 | 2 | 50 | 50 | 48 |
+| **Total** | **214** | **12** | **202** | **203** | **191** |
+
+These counts imply no complete edition bindings or permission. All 27 seasons
+still require a verified dated rules assignment. The existing annual ledger
+records 19 years with dedicated rule evidence, seven gaps and one partial year.
+The rights inventory sampled 19 years and flags eight gaps. Sampling provides
+source pointers. Distribution clearance remains outstanding.
+
+For the 2024–25 pilot, a separate lexical screen lists 67 of 115 non-Slam
+ordinary editions with distinct Main and Q ranking reference dates. The same
+pilot found a differing nominal Q seed count in 114 of those 115, and
+a numeric positive Q WC count in 113. Inclusion-exclusion places at least
+64 candidates in all three sets, given the documented common non-Slam roster
+and nominal comparisons. This supports reviewing the Q seed and
+ranking-reference contracts using the same representative proposals. If
+distinct date labels describe one actual publication, retain the evidence
+and record that resolution. Cases with separate actual publications remain
+blocked by the current single-reference policy.
+
+One-week Q/Main and Q ending on the Main week now have cold native proof.
+This does not resolve the four prior-year Q cases in the
+[existing pilot queue](https://github.com/Jasmetk0/squash-tour-beta/blob/53814bb3d563da2810004f0cb7cf44eaca27f28e/docs/coordination/packages/ATP_MODERN_PILOT_REVIEW_QUEUE.md).
+If those dates map Q and Main to different Run seasons, the current
+`KnockoutRunSchedule` rejects that plan. Separate this from Entry merely
+opening in the previous season, which already has native acceptance.
+
+Prioritize the common full-binary Q16 policies before classifying individual
+exceptions. Test the explicit layer count for M28 and M32 while the rights
+and era-rule inventory progresses independently.

@@ -1,5 +1,12 @@
 """Synthetic nomination checks through native v6/v7 with the same package compiler."""
+from collections import Counter
+import json
+
 import pytest
+
+from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
+from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthority
+from beta_engine.domain.tournaments.ordinary_knockout_template import project_full_field_qualification_seed_plan
 
 from beta_engine.experiment_gen2.native_creation import _read_edition_document
 from beta_engine.experiment_gen2.native_entry_portfolio import CONCRETE_AVAILABILITY
@@ -87,7 +94,7 @@ def test_review_cannot_create_or_erase_places(shape, count, main, qualification,
         compile_native_template_package(request)
 
 
-def _draw_with_reserves(tour):
+def _draw_with_reserves(tour, shape):
     due = tour.view()["pending_auto_entry"]
     assert due["stage"] == "draw"
     result = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
@@ -103,7 +110,7 @@ def _draw_with_reserves(tour):
     assert not actual_main & actual_q
     assert len(qualification["direct_qualification_player_ids"]) == 14
     draw = result["draw"]
-    assert len(draw["main"]["bye_slot_indexes"]) == 4
+    assert len(draw["main"]["bye_slot_indexes"]) == shape[-2] - shape[0]
     assert len(draw["qualification_sections"]) == 4
     assert {s["player_id"] for section in draw["qualification_sections"]
             for s in section["slots"] if s.get("entry_status") == "wild_card"} == actual_q
@@ -113,19 +120,79 @@ def _draw_with_reserves(tour):
     assert frozen["schema_version"] == "tournament_draw_input_authority.v13"
     assert frozen["qualification_seed_count"] == 4
     assert set(frozen["qualification_wild_card_player_ids"]) == actual_q
-    return actual_main, actual_q, row["canonical_binding"]
+    return actual_main, actual_q, row["canonical_binding"], draw
 
 
-def test_synthetic_w52_main28_q16_native_wc_reserves_and_restart(tmp_path):
-    request = _reviewed(
-        OPEN28, main=_positions((1, 22, 23), (24,)),
-        qualification=_positions((1, 15), (16,), (1,)), count=2,
+def _slots(plan):
+    return {(r.section_ordinal, r.slot_index, r.seed_number, r.player_id) for r in plan.placements}
+
+
+def _verify_candidate_witness(control, candidate, binding, draw):
+    frozen = TournamentDrawInputAuthority.model_validate_json(json.dumps(binding["draw_input"]))
+    assert len(frozen.qualification_player_ids) == 16
+    assert len(frozen.qualification_wild_card_player_ids) == 2
+
+    def preview(request):
+        item, = request.editions
+        return project_full_field_qualification_seed_plan(
+            template=item.components.format_template, edition=item.binding.format_ref,
+            ranked_qualification_player_ids=frozen.qualification_player_ids,
+            draw_seed=frozen.draw_seed,
+        )
+
+    classic = preview(control)
+    native = {(section, slot["slot_index"], slot["seed_number"], slot["player_id"])
+              for section, bracket in enumerate(draw["qualification_sections"], 1)
+              for slot in bracket["slots"] if slot.get("seed_number") is not None}
+    assert _slots(classic) == native
+    assert classic.seed_count == 4
+    proposed = preview(candidate)
+    assert proposed == preview(candidate)
+    assert proposed.seed_count == 8 and proposed.sporting_execution_ready is False
+    assert proposed.edition.template_revision == 2
+    assert proposed.ranked_qualification_field_fingerprint == classic.ranked_qualification_field_fingerprint
+    assert native <= _slots(proposed)
+    assert Counter(row.section_ordinal for row in proposed.placements) == {1: 2, 2: 2, 3: 2, 4: 2}
+    for section in range(1, 5):
+        placements = [row for row in proposed.placements if row.section_ordinal == section]
+        assert {row.slot_index for row in placements} == {1, 4}
+        assert sum(row.seed_number <= 4 for row in placements) == 1
+    assert tuple(row.player_id for row in sorted(proposed.placements, key=lambda row: row.seed_number)) == (
+        frozen.qualification_player_ids[:8]
     )
+
+    # Both legacy boundaries independently refuse to adopt the proposed count.
+    checksum = frozen.fingerprint
+    revised = {"qualification_seed_count": 8, "qualification_seed_player_ids": frozen.qualification_player_ids[:8]}
+    changed = frozen.model_copy(update=revised)
+    with pytest.raises(ValueError, match="Qualification seed count differs from Master"):
+        TournamentDrawInputAuthority.model_validate_json(changed.model_dump_json())
+    with pytest.raises(ValueError, match="Qualification seed count must match the Master"):
+        TournamentDrawAuthority._build_qualification_sections(
+            draw_input=changed, algorithm_version=draw["algorithm_version"],
+        )
+    assert frozen.fingerprint == checksum and frozen.qualification_seed_count == 4
+
+
+@pytest.mark.parametrize("shape", [OPEN28, OPEN32], ids=("M28-Q16", "M32-Q16"))
+def test_native_w52_qualification_seed_candidate_with_reviewed_wild_cards(tmp_path, shape):
+    direct = shape[1]
+    wc = {
+        "main": _positions((1, direct+1, direct+2), (direct+3,)),
+        "qualification": _positions((1, 15), (16,), (1,)), "count": 2,
+    }
+    request = _reviewed(shape, **wc)
+    candidate = _reviewed(
+        shape, **wc, revision=2, qualification_seed_policy="template-count.v1", qualification_seeds=8,
+    )
+    with pytest.raises(ValueError, match="Q_SEED_POLICY_RUNTIME_REQUIRED"):
+        compile_native_template_package(candidate)
     schedule = request.editions[0].source.schedule
     career = _create(tmp_path, request, players=96)
     with career.serve() as tour:
         _entry(tour)
-        main, qualification, binding = _draw_with_reserves(tour)
+        main, qualification, binding, draw = _draw_with_reserves(tour, shape)
+        _verify_candidate_witness(request, candidate, binding, draw)
         tour.step("transition", "open-q")
         tour.save()
         _play(tour, schedule.qualification)
@@ -139,12 +206,14 @@ def test_synthetic_w52_main28_q16_native_wc_reserves_and_restart(tmp_path):
         tour.step("transition", "publish-open")
         published = tour.save()
     evidence = published["edition_evidence"][EVENT]
-    assert len(evidence["matches"]) == 39
+    expected_matches = shape[0] + 16 - 4 - 1
+    assert len(evidence["matches"]) == expected_matches
     assert all(row["rally_count"] > 0 for row in evidence["matches"])
     results = {row["player_id"]: row for row in evidence["results"]}
-    assert len(results) == 40
+    assert len(results) == expected_matches + 1
     assert all(results[pid]["qualification_points"] > 0 for pid in qualification)
     assert all(results[pid]["main_points"] > 0 and not results[pid]["qualification_points"] for pid in main)
     assert career.audit()["head"] == published["saved_head_revision_id"]
     _inspect(career, career.source, request, published, binding)
-    print("W52 M28 Q16 matches=39 MainWC=3 QWC=2 Qseeds=4 reserve=2 replay=1")
+    print(f"W52 M{shape[0]} Q16 matches={expected_matches} MainWC=3 QWC=2 "
+          f"classic_Qseeds=4 proposed_Qseeds=8 v13_refusals=2 replay=1")

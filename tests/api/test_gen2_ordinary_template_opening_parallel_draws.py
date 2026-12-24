@@ -11,7 +11,7 @@ from tests.api.test_gen2_ordinary_template_full_fields import _check_awards
 from tests.api.test_gen2_ordinary_template_l5_bulletin import _with_notice
 from tests.api.test_gen2_ordinary_template_notice_boundary import _public
 from tests.api.test_gen2_ordinary_template_package import (
-    CLOCK, _create, _inspect, _play, _request, _source, binding, timing_template,
+    CLOCK, _audit_saved_evidence, _create, _inspect, _play, _request, _source, binding, timing_template,
 )
 from tests.api.test_gen2_ordinary_template_seed_execution import _assert_seed_binding, _seeded
 from tests.api.test_gen2_ordinary_template_wild_cards import OPEN28, OPEN32
@@ -226,6 +226,35 @@ def test_opening_actual_collision_preserves_both_draws(tmp_path):
         assert after["saved"] and after["next_slot"] == before["next_slot"]
         assert after["tour_fingerprint"] == before["tour_fingerprint"]
     assert career.audit()["head"] == before["saved_head_revision_id"]
-    _inspect(career, career.source, request, after, *proofs, notice_cuts=CUTS)
+    # No match has been played. Authenticate both signed Draws directly,
+    # without asking the completed-match reader for nonexistent results.
+    assert not after["edition_evidence"]
+    _audit_saved_evidence(career, career.source, {
+        "selection": request.model_dump_json(), "revision": after["saved_head_revision_id"],
+        "bindings": proofs, "matches": {}, "notice_cuts": CUTS,
+    })
     print(f"W52 collision conflicts={len(conflicts)} shared={note['players_in_both_fields']} "
           "both draws retained, no automatic priority")
+
+
+def test_opening_missing_transfer_does_not_choose_the_first_draw(tmp_path):
+    request = _pair(move=None)
+    career = _create(tmp_path, request, players=96)
+    with career.serve() as tour:
+        _, attention = _entry(tour)
+        assert attention and {row["reason"] for row in attention} == {"travel_unresolved"}
+        before = tour.view()
+        due = before["pending_auto_entry"]
+        assert (due["edition_id"], due["stage"]) == (EARLY, "draw")
+        rejected = tour.review("resolve-live-entry", due["command_id"], data=due["data"], expected=409)
+        assert "lack reviewed movement availability" in str(rejected)
+        assert "No automatic priority or sanction" in str(rejected)
+        assert tour.view()["saved_head_revision_id"] == before["saved_head_revision_id"]
+    with career.serve() as tour:
+        restored = tour.view()
+        assert restored["tour_fingerprint"] == before["tour_fingerprint"]
+        assert restored["pending_auto_entry"] == due
+        assert _public(restored) == {EARLY, LATER}
+        assert all(row["draw_outcome"] is None for row in restored["entry_portfolio"]["edition_lists"])
+    assert career.audit()["head"] == before["saved_head_revision_id"]
+    print("W52 missing transfer refused before either Draw, both entries preserved")

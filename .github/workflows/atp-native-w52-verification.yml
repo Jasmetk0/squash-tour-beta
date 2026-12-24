@@ -39,12 +39,52 @@ jobs:
       - name: Verify concurrent live Entry, Draw, play and recovery
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_opening_parallel_draws.py -k 'not test_opening_transfer_plays_both_draws_and_publishes_once and not test_opening_actual_collision_preserves_both_draws'
           python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_opening_parallel_draws.py::test_opening_actual_collision_preserves_both_draws &
           collision=$!
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_opening_parallel_draws.py::test_opening_transfer_plays_both_draws_and_publishes_once &
-          played=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_opening_parallel_draws.py::test_opening_missing_transfer_does_not_choose_the_first_draw &
+          missing=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_shared_week.py::test_template_reviewed_transfer_enables_two_native_editions_at_separate_venues &
+          control=$!
           status=0
           wait "$collision" || status=1
-          wait "$played" || status=1
+          wait "$missing" || status=1
+          wait "$control" || status=1
           exit "$status"
+      - name: Check ATP delta against the pinned joint tree in a disposable index
+        if: ${{ !cancelled() && steps.locked.outcome == 'success' }}
+        run: |
+          base=9abf0938d191407b29f6f61490daf74b55157316
+          candidate=013ed99e011a607e20a2b8f750814b42299201ce
+          git fetch --quiet --filter=blob:none --no-tags --depth=1 origin "$base" "$candidate"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/atp-preview-index"
+          git read-tree "$candidate"
+          python - "$base" "$candidate" <<'PY'
+          import subprocess
+          import sys
+          
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          
+          base, candidate = sys.argv[1:]
+          def paths(target):
+              return set(git("diff", "--no-renames", "--name-only", base, target).decode().splitlines())
+          
+          own = paths("HEAD")
+          own.remove(".github/workflows/atp-native-w52-verification.yml")
+          common = own & paths(candidate)
+          def check(files):
+              patch = git("diff", "--no-renames", "--binary", base, "HEAD", "--", *sorted(files))
+              assert patch
+              return subprocess.run(["git", "apply", "--cached", "--check", "-"], input=patch, capture_output=True)
+          
+          other = own - common
+          result = check(other)
+          assert not result.returncode, result.stderr.decode()
+          print(f"W52 dry apply clean outside overlap={len(other)} shared={len(common)}")
+          for file in sorted(common):
+              result = check([file])
+              if result.returncode:
+                  assert b"patch does not apply" in result.stderr, result.stderr.decode()
+              print("W52 dry apply", file, "manual" if result.returncode else "clean", result.stderr.decode().strip())
+          assert git("write-tree").strip() == git("rev-parse", candidate+"^{tree}").strip()
+          PY

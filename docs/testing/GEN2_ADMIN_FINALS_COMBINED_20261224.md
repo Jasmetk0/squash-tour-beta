@@ -71,7 +71,9 @@ Fork konce S1 trval 70 s. První přehled nové kariéry se s `HISTORY_ON_DEMAND
 
 ## Dlouhý test `test_fax_native_seven`
 
-Test na GitHubu ani jednou nedoběhl. Stroj pokaždé zanikl až po odehrání všech týdnů, při studeném čtení uložené kariéry. Test přitom držel v paměti proces, který kariéru odehrál, a vedle něj ji druhý proces celou znovu načítal. Příčina je proto nejspíš paměť samotného testu, ne chyba výsledku. Hraní i studené čtení teď běží po sobě, každé ve vlastním procesu, a test vypíše špičku paměti obou. Kontroly se nezměnily. Jde o starší cestu uložení, ne o Generation II.
+Test na GitHubu ani jednou nedoběhl. Stroj pokaždé zanikl až po odehrání všech týdnů, při studeném čtení uložené kariéry. Test držel v paměti proces, který kariéru odehrál, a vedle něj ji druhý proces celou načítal. Hraní i studené čtení teď běží po sobě, každé ve vlastním procesu, a test vypíše špičku paměti obou. Kontroly se nezměnily.
+
+S opravou test prošel za 2 hodiny 34 minut (51507643526). Špička byla 13 709 MiB při hraní a 14 207 MiB při studeném čtení, stroj má 16 GB. Příčinou tedy byla paměť testu, ne chyba výsledku. Rezerva zůstává malá a test může na pomalejším nebo menším stroji znovu spadnout. Jde o starší cestu uložení, ne o Generation II.
 
 ## Meze
 
@@ -80,4 +82,4 @@ Test na GitHubu ani jednou nedoběhl. Stroj pokaždé zanikl až po odehrání v
 - `HISTORY_ON_DEMAND` nejde kombinovat s `READ_V2`, engine to odmítne.
 - Poškození starší sezony se projeví při jejím otevření, ne v přehledu. Celou historii dál kontroluje Replay.
 - Čtení celé starší sezony jedním dotazem trvá u FAX minuty a server mezitím neobsluhuje jiné požadavky. Web ji proto otevírá po turnajích.
-- Opakovaný Restore, Fork a pokračování po nich jsou s touto kombinací ověřené jen na malé kariéře. Na FAX proběhl jeden Restore, jeden Fork a jeden úplný Replay (viz výše). Delší kariéry než dvě sezony ani skutečná aplikace na Windows s ní neběžely.
+- Opakovaný Restore, Fork a pokračování po nich jsou s touto kombinací ověřené jen na malé kariéře. Na FAX proběhl jeden Restore, jeden Fork a jeden úplný Replay (viz výše). Delší kariéra než S0 a celá S1 ani skutečná aplikace na Windows s ní neběžela.

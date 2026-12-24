@@ -712,3 +712,108 @@ in this increment. Carry the v11 dispatch and composition alongside
 the v10 checks described above. Keep the candidate's paging and batched
 reads. No changes were made to either Draw authority in this increment.
 The joint candidate and CodeScene still need independent acceptance.
+
+## Concurrent Entry and a seeded opening at the second venue
+
+Master §13.6 permits multiple entries in one week. A collision of
+actual match assignments must still stop play. The earlier v11 opening
+validator refused even an exact inbound transfer accepted by ordinary
+portfolios. This increment lets v11 defer to the existing signed
+`ReviewedTransfer` contract. The source and target must be owned by one
+portfolio and the certificate must match the sites, direction, last
+source position and first target position. Both editions must use the
+concrete availability policy. The v10 restriction is unchanged.
+Adding or removing the transfer after preparing the bulletin breaks
+its selection fingerprint. No country rule, route, travel load,
+automatic sanction or player priority was added.
+
+### One W52 career with two real Q16 fields
+
+[First job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51595064939/job/159469643932)
+on `5b4be65c9582ab885e64d90972480a0baae31555` was red overall.
+Five focused transfer checks passed. The full career passed in 237.15 s.
+The separate collision test failed in its final test reader, which
+expected played evidence for an event stopped before its first match.
+
+| Synthetic edition | Notice | Main opens | Official reference | Final commitment | Draw | W7 slots | Matches |
+|---|---|---|---|---|---|---|---:|
+| M28 v11 with 3 Main WC and 2 Q WC | ordinal −1 | W2 | W3 | W4 | W6 first | 8–14 | 39 |
+| M32 v9 without WC | W2 | W3 | W4 | W5 | W6 second | 1–7 | 43 |
+
+The W2 event remained hidden in Working until Save. The W4 decisions
+held both distinct ranking references. On the first Draw, the native
+service checked the other pending field before saving the first field.
+Both Draws recorded the same transfer from site B to site A and the same
+40 shared participants after WC allocation. The M28 used reserves in
+both lists. Both Draws had eight Q seeds in four sections. The M32
+played first despite being drawn second. A cold restart separated
+the two tournaments. The 82 unique matches produced 4,322 rallies.
+
+W8 published the two sets of results together. The test reconstructed
+points from the actual winners, checked every counted result against
+its edition, publication week, validity and Best 15, and checked both
+lineages after two restores on a Fork. Each pointer passed Replay, a
+cold inspection of the 82 logs and public visibility cuts, and the
+negative Best N and later-publication checks for each Draw. These are
+two synthetic events and provide no new historical assignments.
+
+[Follow-up job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51595915817/job/159472461866)
+on `f10f111e41ebdc92fd3e8004c5dc5e7cd058fca2` passed. Only test
+and diagnostic files changed after the first job. No replay of the
+237-second positive test was needed for this correction.
+
+- In 23.07 s the overlapping same-site case reached two signed Draws,
+  40 shared entrants and 12 actual first-slot conflicts. Slot execution
+  and both individual matches of the first conflict were rejected with
+  HTTP 409. A cold read found the same Saved revision and slot. The
+  corrected reader verified both source Draws, the W3 and W4 ranking
+  references and notice history with no match results. Replay passed.
+- In 19.12 s the same separate sites without a transfer produced
+  travel warnings and refused the first Draw with HTTP 409. Both
+  entries remained visible, neither gained priority or an automatic
+  sanction, and the same pending command survived restart and Replay.
+- In 53.26 s the existing small two-venue control passed with 22 matches
+  and 12 shared players. The common ranking assertion now derives field
+  and match counts from the selected geometry. Both the original and
+  larger full knockout cases retain exact counts.
+
+The same job used a disposable Git index at #2412
+`013ed99e011a607e20a2b8f750814b42299201ce`. With the diagnostic
+workflow excluded, `git apply --cached --check` accepted all 70
+non-overlapping paths and four of the five shared paths. Only
+`native_entry_portfolio.py` needs manual reconciliation. Git reported
+the first failed hunk at the original line 485. The index tree was
+verified unchanged. No combined tree was executed. A later comparison
+to `f1df5bc7aa8be74164b8af60aada66e64ae51453` found nine changed
+paths since the probe target, none in this ATP delta. Repeat the check
+on the accepted commit. Integration, CodeScene and merge remain open.
+
+### Integrator handoff, single ATP delta
+
+1. Use #2399 `9abf0938d191407b29f6f61490daf74b55157316` as the
+   common comparison point. Select one ATP delta from that base.
+   All 13 paths in #2401 `f51d6d4a2163f4ee0d4a398314da279ce6079f9c`
+   occur in this delta. Nine files still match exactly. The later
+   versions of draw_authority, entry_timing_template,
+   ordinary_knockout_template and test_ordinary_edition_template
+   differ. Do not separately reapply #2401 or the overnight stack.
+   Exclude the diagnostic workflow.
+2. Keep the #2412 implementation as the starting point on the accepted
+   integration tree. Retain its ASCII hash helpers in both Draw modules
+   and bring across the v14 validations and template seed placement.
+   Preserve origin checks in native_creation and add the portfolio
+   schema dispatch and bulletin consistency check. In native_qmain
+   retain dumped_hash and the reduced ranking reader while carrying
+   over opening verification, v14 inputs and source checks.
+3. In native_entry_portfolio retain has_receipt after receipt and
+   insert the opening helpers before _entry_schedule. Keep the shown subset,
+   paged lists and batched Draw outcomes. Validate the W1 notice list
+   once for the inspection. Within the shown subset keep an edition
+   visible if drawn, historically announced, or announced on a live
+   transition. Apply the same condition to the separate is_public
+   predicate. Retain the signed schedule requirement for Entry and Draw.
+4. Before integration rerun the previous package byte comparisons,
+   classic Draw controls, the opening visibility test on both list
+   paths, the mixed career and both refusal cases on Python 3.12.10.
+   Compare exact sporting history, inputs, logs and recovery across
+   the two bases. A clean patch check alone cannot show equivalence.

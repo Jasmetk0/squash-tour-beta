@@ -473,6 +473,7 @@ class L5Runtime(L2Runtime):
     def _load_saved_head(self, *, semantic, head):
         store = self.store
         self._ancestor_anchor = None
+        self._past_finals = set()  # see native_entry_portfolio.finals_admission_blocker
         rid, root = head if head is not None else store.branch_head(self.run_id, self.pointer_id)
         header = store.read_header(self.run_id, rid, root)
         if header.get("payload_schema_version") == FAX_SETUP_SCHEMA:

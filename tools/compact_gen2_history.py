@@ -40,7 +40,8 @@ def _packed(row):
 
 
 def compact(career, *, threads=3, vacuum=False):
-    with closing(sqlite3.connect(f"file:{career}?mode=ro", uri=True)) as probe:
+    career = Path(career).resolve(strict=True)
+    with closing(sqlite3.connect(career.as_uri() + "?mode=ro", uri=True)) as probe:
         run_id = probe.execute("SELECT value FROM l5_meta WHERE key='run_id'").fetchone()[0]
     started, cpu = time.perf_counter(), time.process_time()
     before = after = replaced = 0
@@ -73,7 +74,7 @@ def compact(career, *, threads=3, vacuum=False):
             store.db.execute("VACUUM")
         store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     return {"considered": len(rows), "replaced": replaced, "bytes_before": before, "bytes_after": after,
-            "db_bytes": Path(career).stat().st_size, "wall_s": round(time.perf_counter() - started, 1),
+            "db_bytes": career.stat().st_size, "wall_s": round(time.perf_counter() - started, 1),
             "cpu_s": round(time.process_time() - cpu, 1), "threads": threads}
 
 

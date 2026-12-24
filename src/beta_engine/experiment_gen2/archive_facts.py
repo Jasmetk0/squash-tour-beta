@@ -16,6 +16,10 @@ result or an award.
 * Facts live as long as the open store object, never on disk. A new process
   validates everything itself. A Replay neither uses nor creates them.
 
+The same switch lets one runtime remember, until it loads a HEAD again, which past
+Finals have their archived admission and Draw receipts. Otherwise every
+transition reads and decodes them for each finished season again.
+
 What it gives up: a Reopen or Restore on the same open store no longer decodes
 an unwanted text a second time. That second decoding could only differ after a
 fault of the running process itself, because the bytes are proven to be equal.

@@ -16,7 +16,9 @@ from beta_engine.domain.tournaments import native_canonical_knockout
 from beta_engine.experiment_gen2 import content_guard
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
-pytestmark = pytest.mark.pr_critical
+# Only the forms that need no compiled extension may be critical: critical tests never skip.
+FORMS = [pytest.param("text", marks=pytest.mark.pr_critical), "binary"]
+pytestmark = pytest.mark.usefixtures("guard")
 
 
 class Row(BaseModel, frozen=True):
@@ -63,7 +65,7 @@ def encoder():
     scoped_writer.reset(token)
 
 
-@pytest.fixture(autouse=True, params=["text", "binary"])
+@pytest.fixture(params=FORMS)
 def guard(request, monkeypatch, schema):
     """Every contract below holds for both forms of the complete current content."""
     if request.param == "text":

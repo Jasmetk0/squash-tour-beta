@@ -12,7 +12,8 @@ from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.ledger import u_text
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 
-pytestmark = pytest.mark.pr_critical
+# Only the forms that need no compiled extension may be critical: critical tests never skip.
+WRITERS = [pytest.param("off", marks=pytest.mark.pr_critical), "native"]
 
 VALUES = (
     {}, [], None, 1, -0.0, 1e-7, 1e22, 5e-324, float("nan"), float("inf"), 2**80, "", "plain", 'quote " \\ /',
@@ -26,7 +27,7 @@ class Row(BaseModel):
     values: tuple[float, ...] = ()
 
 
-@pytest.fixture(params=("off", "native"))
+@pytest.fixture(params=WRITERS)
 def writer(request, monkeypatch):
     if request.param == "off":
         yield None

@@ -56,18 +56,20 @@ def _slotted(cls):
     return names if slots == set(names) else None
 
 
-def _row(cls, shape):
-    if issubclass(cls, Enum):
-        return cls, tuple(cls)
-    if _ordinary(cls):
-        return cls, tuple(cls.model_fields), bool(cls.model_config.get("frozen")), shape(cls)
-    names = _slotted(cls)
-    return (cls, names, None) if names else None
+def _rows(root, shape):
+    """Enums with their members, models with their fields and dataclasses with their slots."""
+    for cls in _classes(root):
+        if issubclass(cls, Enum):
+            yield cls, tuple(cls)
+        elif _ordinary(cls):
+            yield cls, tuple(cls.model_fields), bool(cls.model_config.get("frozen")), shape(cls)
+        elif names := _slotted(cls):
+            yield cls, names, None
 
 
 def class_table(native, root, *, shape=lambda cls: None, named=lambda cls, names: (names, False)):
     """The native table of the classes below ``root``, and its rows."""
-    rows = tuple(row for cls in _classes(root) if (row := _row(cls, shape)) is not None)
+    rows = tuple(_rows(root, shape))
     return native.graph_table(rows, named, BaseModel, *_SLOTS), rows
 
 

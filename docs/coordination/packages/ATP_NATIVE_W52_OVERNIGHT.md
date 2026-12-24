@@ -547,3 +547,56 @@ match evidence. The second year uses a separate authored award
 version. Earlier first-season closing decisions must name the same
 published ranking for the first second-season tournament. This is a
 two-season synthetic test with no historical publication.
+
+## 02:59 CET · two complete native W52 seasons to S3W1
+
+[73a0cf73](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51485360122/job/159107740775)
+passed in 752.85 s. It played 20 ordinary editions and 220 distinct
+matches with real rallies, published every result, crossed both special
+season transitions and opened S3W1. All five child segments reopened
+their expected Saved head and verified the exact frozen selection
+before and after play. Independent cold official-ranking checks ran
+at S1W42, S2W42 and S3W1. Twelve players crossed Best 15 in the first
+season. S1 results expired by S2W42 while remaining in matched
+edition evidence. S3W1 counted the three eligible second-year editions.
+The second-year template awarded 111 champion points, compared with
+100 in the first. The first second-year event was committed with
+the same actual ranking reference in S1W51 and S1W52. Anchor-free
+Replay matched the final Saved head. The shorter prior two-edition
+proof independently covers fork and Restore mechanics. These new
+results are two generated seasons and provide no historical approval.
+
+The next focused job tests a separate ranked Finals proposal for the
+existing #2397 review planner. It uses the native portfolio's exact
+Race-eligible feeder selection. Their authored and resolved versions
+belong to each Finals binding. A feeder revision should invalidate
+the dependent Finals reference even with unchanged points. A tournament
+after cutoff should leave the Finals reference current. Race limits,
+format rules and awards are included as authored Finals components.
+The separate Official ranking component is still a proposal. A separate
+readback check compares canonical ordinary review metadata to the
+exact earlier implementation across the existing 54-binding fixture.
+
+### Remaining boundaries for ATP review
+
+* Native Q16 now supplies a positive seed placement witness and a legacy
+  refusal against the same actual field. Keep the existing Q WC witness
+  and exact ranking fingerprint when designing a versioned opt-in.
+  Test any supported repair or Lucky Loser path through its actual owner.
+  The current portfolio preview does not inherit the standalone
+  `native_auto_entry` pre-draw withdrawal authority.
+* The native calendar publishes through `effective_policy`, and the
+  shared stock Tour already models prospective `CalendarTourPolicy`
+  records. The native v11–v13 sporting checkpoint guard explicitly
+  refuses the stock Policy command. The direct native opening uses
+  Best 15. Era-specific ranking activation needs an agreed native scope
+  covering the root, signed transitions and Replay. Do not equate an
+  Official policy digest in review metadata with an activated policy.
+* The early first-season blocker is separate from previous-season Entry
+  in an existing career. #2083 and #2085 already define reviewed
+  historical announcement, ranking and application evidence. The
+  parentless native Category opening in this pinned branch still uses
+  fresh_without_history.v1. It has no authenticated predecessor
+  publication or historical applications. Reuse those owners when
+  agreeing a native bootstrap for early first-season editions. No
+  fallback to a later ranking is demonstrated or approved.

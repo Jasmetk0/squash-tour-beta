@@ -88,38 +88,47 @@ def _template(item: NativeTemplateInput, entity, review: EditionReview, compiler
     }
 
 
-def _binding(item, reviewed, entity, source):
+def _binding(review, selected):
     return {
-        "edition_id": reviewed.edition_id,
+        "edition_id": review.edition_id,
         "state": "review_candidate",
-        "template_id": reviewed.template_id,
-        "template_version": reviewed.template_version,
-        "evidence_sha256": sha256(reviewed.evidence).hexdigest(),
-        "binding_sha256": canonical_hash({
-            "schema": source.schema_version,
-            "package_id": source.package_id, "revision": source.revision,
-            "selection": item.model_dump(mode="json"),
-            "resolved": entity.model_dump(mode="json"),
-        }),
-        "exceptions": [e.metadata() for e in reviewed.exceptions],
+        "template_id": review.template_id,
+        "template_version": review.template_version,
+        "evidence_sha256": sha256(review.evidence).hexdigest(),
+        "binding_sha256": canonical_hash(selected),
+        "exceptions": [e.metadata() for e in review.exceptions],
     }
 
 
-def _exact_reviews(scope, reviews, document, source):
-    expected = [e.id for e in scope.expected_editions]
+def _exact_reviews(scope, reviews, years):
+    expected = {e.id: e.year for e in scope.expected_editions}
     index = {r.edition_id: r for r in reviews}
-    actual = {e.source_entity_id for e in document.entities}
-    if (len(index) != len(reviews) or len(expected) != len(actual)
-            or set(index) != actual or set(expected) != actual):
+    if (len(index) != len(reviews) or len(expected) != len(scope.expected_editions)
+            or set(index) != set(years) or set(expected) != set(years)):
         raise ValueError("TEMPLATE_REVIEW_ROSTER_MISMATCH")
-    years = {row.id: row.year for row in scope.expected_editions}
-    for item in source.editions:
-        # Synthetic scope convention only. Use the first Main calendar year,
-        # even if Entry or qualification is in the previous one.
-        first = item.source.schedule.main[0].week
-        if years[item.source.edition_id] != first.calendar_position.calendar_year:
-            raise ValueError("TEMPLATE_REVIEW_YEAR_MISMATCH")
+    if years != expected:
+        raise ValueError("TEMPLATE_REVIEW_YEAR_MISMATCH")
     return index
+
+
+def _compiler_fingerprint(compiler):
+    if type(compiler) is not bytes or not compiler:
+        raise ValueError("TEMPLATE_REVIEW_COMPILER_REQUIRED")
+    return sha256(compiler).hexdigest()
+
+
+def _review_payload(scope, proposals):
+    templates, bindings = {}, []
+    for template, binding in proposals:
+        key = template["id"], template["version"]
+        if templates.setdefault(key, template) != template:
+            raise ValueError("TEMPLATE_REVIEW_VERSION_CONFLICT")
+        bindings.append(binding)
+    return {
+        "scope": scope.model_dump(exclude={"expected_editions"}),
+        "expected_editions": [row.model_dump() for row in scope.expected_editions],
+        "templates": list(templates.values()), "bindings": bindings,
+    }
 
 
 def native_template_review_input(
@@ -132,26 +141,26 @@ def native_template_review_input(
     This entry point requires a complete synthetic scope. Incomplete historical
     slots stay in the planner's existing blocked and not-held inventory.
     """
-    if type(compiler) is not bytes or not compiler:
-        raise ValueError("TEMPLATE_REVIEW_COMPILER_REQUIRED")
+    compiler_digest = _compiler_fingerprint(compiler)
     source = NativeTemplatePackage.model_validate_json(request.model_dump_json())
     if source.finals:
         raise ValueError("ORDINARY_TEMPLATE_REVIEW_REQUIRES_ORDINARY_ONLY")
     trusted = verify_native_template_package(source, document)
     scope = ReviewScope.model_validate(scope.model_dump())
     reviews = tuple(EditionReview.model_validate(r.model_dump()) for r in reviews)
-    by_id = _exact_reviews(scope, reviews, trusted, source)
-    templates, bindings = {}, []
-    compiler_digest = sha256(compiler).hexdigest()
+    # This synthetic roster uses the first Main calendar year even when Q
+    # or Entry occurs in the previous one.
+    years = {item.source.edition_id: item.source.schedule.main[0].week.calendar_position.calendar_year
+             for item in source.editions}
+    by_id = _exact_reviews(scope, reviews, years)
+    proposals = []
     for item, entity in zip(source.editions, trusted.entities, strict=True):
         review = by_id[item.source.edition_id]
-        key = review.template_id, review.template_version
-        template = _template(item, entity, review, compiler_digest)
-        if templates.setdefault(key, template) != template:
-            raise ValueError("TEMPLATE_REVIEW_VERSION_CONFLICT")
-        bindings.append(_binding(item, review, entity, source))
-    return {
-        "scope": scope.model_dump(exclude={"expected_editions"}),
-        "expected_editions": [row.model_dump() for row in scope.expected_editions],
-        "templates": list(templates.values()), "bindings": bindings,
-    }
+        selected = {
+            "schema": source.schema_version,
+            "package_id": source.package_id, "revision": source.revision,
+            "selection": item.model_dump(mode="json"),
+            "resolved": entity.model_dump(mode="json"),
+        }
+        proposals.append((_template(item, entity, review, compiler_digest), _binding(review, selected)))
+    return _review_payload(scope, proposals)

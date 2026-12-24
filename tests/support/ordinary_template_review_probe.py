@@ -1,10 +1,15 @@
 """Interoperate with the separately pinned review planner, without copying it."""
 import json
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from tests.api.test_gen2_ordinary_template_finals_review import _case as finals_case
+from tests.api.test_gen2_ordinary_template_finals_review import _metadata as finals_metadata
+from tests.api.test_gen2_ordinary_template_finals_review import _revise_feeder
+from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
 from tests.api.test_gen2_ordinary_template_package import binding
 from tests.api.test_gen2_ordinary_template_review import COMPILER, _fixture, _metadata
 
@@ -73,6 +78,36 @@ def verify(planner, folder):
           "schedule_stale=2 award_stale=2 exception_stale=2 compiler_stale=3")
 
 
+def verify_finals(planner, folder):
+    request, scope, reviews = finals_case(distinct_versions=True)
+    baseline = finals_metadata(request, scope, reviews)
+    plan = invoke(planner, folder, baseline)
+    assert plan["status"] == "REVIEW_METADATA_ONLY"
+    assert len(plan["coverage"]) == 2 and not plan["unresolved"]
+    a, b = plan["template_packets"]
+    ex, = plan["exception_packets"]
+    refs = [{"kind": p["payload"]["kind"], "digest": p["digest"]} for p in (a, b, ex)]
+    result = invoke(planner, folder, baseline, refs)
+    assert len(result["matching"]) == 3 and not result["missing"] and not result["stale_or_unknown"]
+    changed = finals_metadata(_revise_feeder(request, points_change=0), scope, reviews)
+    stale = invoke(planner, folder, changed, refs, expected=1)
+    assert stale["matching"] == [refs[1]]
+    assert len(stale["missing"]) == len(stale["stale_or_unknown"]) == 2
+    print("Synthetic Finals review only: years=2 reservations=2 feeder_revision_stale=2 unaffected=1")
+
+
+def verify_legacy_ordinary_packets(path):
+    old = runpy.run_path(str(path))["native_template_review_input"]
+    request, scope, reviews = _fixture(27, policy_change=14)
+    prior = old(request, compile_native_template_package(request), scope=scope, reviews=reviews, compiler=COMPILER)
+    current = _metadata(request, scope, reviews)
+    assert json.dumps(prior, sort_keys=True) == json.dumps(current, sort_keys=True)
+    print("Ordinary review packet metadata identical to the exact earlier implementation across 54 bindings")
+
+
 if __name__ == "__main__":
     with TemporaryDirectory() as temporary:
         verify(Path(sys.argv[1]), Path(temporary))
+        verify_finals(Path(sys.argv[1]), Path(temporary))
+        if len(sys.argv) > 2:
+            verify_legacy_ordinary_packets(Path(sys.argv[2]))

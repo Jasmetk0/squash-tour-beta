@@ -512,3 +512,101 @@ canonical Draw, including the closed archive. Reuse the existing
 announcement verification and reject a missing or foreign notice at
 each consumer. Do not equate this with the separately blocked W5 case
 or with a W1 publication at the very first instant of the Run.
+
+## L5 opening notice with live Main, Qualification and Draw
+
+A reviewed synthetic bulletin can now accompany a specific ordinary
+selection. It must include its own record ID, provenance, source digest,
+event ID, exact timing and the fingerprint of the selection without the
+bulletin. Reusing an event ID after changing its profile or schedule
+does not transfer the bulletin. The package pins the resulting entity.
+Preview recompiles its embedded selection as a consistency check. This
+does not authenticate the provenance claim or grant approval. Keep the
+external selection comparison before accepting any package.
+
+Only the announcement may have a negative ordinal. The compiler calls
+the existing opening timing projection and resolves live dates against
+the same calendar. With no source the original timing blocker remains.
+The opt-in v10 edition requires direct admission, ordinary section
+seeding, a live Main window and a later live ranking. It rejects a
+pre-Run Main application, forecast, special transfers, Finals and
+chronological closure. An announcement due exactly on the first Run
+week remains a separate unresolved case.
+
+The public list can show this event at the initial Saved head. W1
+Schedule attests the already public notice for the generated Run and
+sporting Branch. It cannot move the effective date or publish again.
+The signed portfolio carries the pre-Draw dates. There is deliberately
+no v2 planned calendar shell with an illegal negative date. Consumers
+that read only active calendar authorities will see the edition at
+Draw, so wider calendar display and conflict handling still need a
+mixed-portfolio check through play. Entry and Draw require the exact schedule
+receipt. The ordinary canonical Draw validates the notice against the
+frozen source and adopts the v4 edition. The Saved audit checks both
+the selection and the actual live publication and rejects a repeated
+World Event. No historical ranking or result is synthesized.
+
+### Synthetic L5 evidence
+
+The first Draw preview failed because the configured topology did not
+recognize the new source field. It now validates the exact event, date,
+live window, geometry and supported combinations before accepting that
+field. The original Calendar opening test file was restored byte for
+byte after a filename collision. L5 tests live in a separate module.
+[Run 51587350409](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51587350409)
+on `933f256b` passed 58 checks with two deselected, including Calendar
+opening regressions and W7. After tightening Preview and checking the
+schedule once per inspection rather than per listed edition,
+[run 51587766403](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51587766403)
+on `a7d9b69e` passed 49 checks in 135.93 seconds.
+
+| First play | Notice | Main opens | Official reference | Draw | Real matches | Rallies |
+|---|---|---|---|---|---:|---:|
+| W6 | ordinal −2 | W1 | W2 | W5 | 11 | 579 |
+| W7 | ordinal −1 | W2 | W3 | W6 | 11 | 590 |
+| W9 control | W2 | W4 | W5 | W8 | 11 | 521 |
+
+Each career used 12 participants in a synthetic M6/Q8 event. Checks
+included live submissions, two Q sections, two Main BYEs, real match
+logs, per-player points and the next Official standings, cold restart,
+two Replay audits, two restores and one Fork. Both pointers rejected a
+later ranking and a different Best N. Additional isolated negative tests
+cover wrong owner, record, source, confirmation and missing receipt.
+These runs overlap and must not be added as distinct test inventories.
+They provide no new historical assignments or distribution rights.
+
+[Run 51588516063](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51588516063)
+on `06b2e3b9` passed the additional mixed-package test in 32.12 seconds
+with 16 deselected. Only the test module and diagnostic selection changed
+after `a7d9b69e`. The first test attempt queried the parentless head too
+late. The corrected test inspects it before any writes and checks the
+post-Entry head separately. A W1 Fork and its source showed only the
+imported event until the W2 transition was saved. Only the second event
+appeared in that announcement. Both lineages had identical public Entry
+lists and ranking references after the two W2 decisions. Cold reads
+checked the earlier cut again. This mixed test ends at W2 before Draw.
+
+### Transfer to the integration candidate
+
+Compared with #2399 `9abf0938d191407b29f6f61490daf74b55157316`,
+the ATP branch changes 75 paths. Draft #2412 at
+`60202385624730d7abe2b69f81850bb1ab13e167` changes 204 paths.
+The overall intersection remains five paths, including both Draw
+authorities. Three paths overlap in this increment since `3b2d1f72`.
+
+- In `native_creation.py` retain the integration origin validation.
+  Add v10 dispatch and the opening selection check at Preview.
+- In `native_entry_portfolio.py` preserve the optional subset of shown
+  editions, batched Draw outcomes and paged past lists. Adapt both
+  `inspect_saved_entries` and the candidate's separate `is_public`
+  predicate. A receipt-only or transition-only filter would hide a
+  legitimately imported notice until Draw. Test initial visibility
+  and the paged listing against the same Saved head.
+- In `native_qmain.py` keep the candidate's `dumped_hash` implementation
+  and reduced ranking projection. Transfer only the opening scope and
+  signed bulletin checks here. Recheck old fingerprints and the new
+  v10 source bytes across Save and Fork.
+
+Transfer the net changes only once on an accepted integration base.
+Exclude the diagnostic workflow. These are source comparisons only.
+Combined execution and CodeScene are still pending.

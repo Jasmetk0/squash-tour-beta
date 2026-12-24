@@ -271,6 +271,10 @@ def _hash_matches(digest, records, remaining):
     for index, row in enumerate(records):
         if index:
             digest.update(b",")
+        sealed = getattr(row, "sealed_bytes", None)
+        if sealed is not None:  # its stored canonical text, see experiment_gen2/sealed_matches.py
+            digest.update(sealed)
+            continue
         data = row.model_dump(mode="json")
         raw = canonical_bytes(data)
         digest.update(raw)

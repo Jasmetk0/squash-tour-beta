@@ -1,11 +1,13 @@
 """Closed lookup guards on actual SQLite blobs with controlled receipts."""
 
+import json
 from contextlib import closing
 from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
 
+from beta_engine.experiment_gen2 import history_lookup
 from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
 from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
@@ -131,3 +133,37 @@ def test_current_window_requires_owned_match(saved):
     rt.cp = SimpleNamespace(events=(SimpleNamespace(accepted=(match,)),))
     with pytest.raises(G2IntegrityError, match="another Run or Branch"):
         rt.match_detail("target")
+
+
+def _slot_text(*matches, **rest):
+    return json.dumps({"accepted": list(matches), "authorities": [], **rest},
+                      sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def _match(mid, reason="played", **rest):
+    return {"audit_reason": reason, "match_id": mid, "result": {"winner": "p"}, **rest}
+
+
+def test_a_shown_slot_can_leave_out_the_matches_of_other_editions():
+    leave_out, fields = history_lookup.without_other_matches, history_lookup.match_fields
+    # A string cannot imitate a separator, its quotes are escaped.
+    trick = '"},{"audit_reason":"x","match_id":"b:1"],"authorities":['
+    rows = [_match("a:1", trick), _match("a:10"), _match('ž"b:1'), _match("c:1", mentions=["a:1"])]
+    text = _slot_text(*rows, scheduled=["a:1", "c:1"], number=3)
+    for wanted in (["a:1"], ["a:10", "c:1"], ['ž"b:1'], ["nobody"], ["a:1", "a:10", 'ž"b:1', "c:1"]):
+        kept = [row for row in rows if row["match_id"] in wanted]
+        assert leave_out(text, fields(wanted)) == _slot_text(*kept, scheduled=["a:1", "c:1"], number=3)
+    assert leave_out(text, ('"match_id":"a:',)) == _slot_text(*rows[:2], scheduled=["a:1", "c:1"], number=3)
+    # Every shape it does not know stays complete, for the strict reader to decide.
+    for other in (_slot_text(), "{}", '{"accepted":[', text.replace("audit_reason", "zz"),
+                  _slot_text(_match("a:1", nested={"a": [], "authorities": []})), " " + text):
+        assert leave_out(other, fields(["nobody"])) == other
+
+
+def test_the_separators_of_a_slot_text_follow_from_its_models():
+    from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+    assert sorted(GlobalSlot.model_fields)[:2] == ["accepted", "authorities"]
+    assert min(CalendarContinuationMatch.model_fields) == "audit_reason"
+    assert history_lookup._MATCH_START == '{"audit_reason":'

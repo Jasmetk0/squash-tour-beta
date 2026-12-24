@@ -20,8 +20,10 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
     global_replay_projection_scope,
 )
 from beta_engine.experiment_gen2 import inspection_workers as workers
+from beta_engine.experiment_gen2 import sealed_matches
 from beta_engine.experiment_gen2.edition_inspection import (
     EditionInspection,
+    _decode_event,
     _directory,
     _event,
     _project_tail,
@@ -29,7 +31,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
     _read,
     _scan,
 )
-from beta_engine.experiment_gen2.history_lookup import read_all
+from beta_engine.experiment_gen2.history_lookup import read_all, without_other_matches
 from beta_engine.experiment_gen2.l5store import u_text
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
@@ -63,15 +65,50 @@ def _editions(keys):
 
 
 def _mentioning(texts, ids):
-    """Leave out played slots that never name a requested Edition.
+    """Leave out played slots that never name a requested Edition, and the matches of other Editions.
 
     Every byte is still read against its digest. Week boundaries and all
     other event shapes stay, and so does each slot that names an Edition.
+    The exact fingerprint of the played Edition is checked afterwards.
     """
     names = tuple(u_text(eid) for eid in ids)
+    # Match IDs begin with their Edition.
+    fields = tuple(f'"match_id":{name[:-1]}:' for name in names)
     for text in texts:
-        if not text.startswith('{"accepted":') or any(name in text for name in names):
+        if not text.startswith('{"accepted":'):
             yield text
+        elif any(name in text for name in names):
+            yield without_other_matches(text, fields)
+
+
+def _sealed_texts(sink, digests, ids):
+    """Like ``_mentioning``, without reading again a slot known to belong to other Editions."""
+    wanted = [digest for digest in digests if sealed_matches.may_concern(digest, ids)]
+    with closing(read_all(sink, wanted)) as texts:
+        for digest, text in zip(wanted, texts):
+            owners = sealed_matches.remember(digest, text) if text.startswith('{"accepted":') else None
+            if owners is None or not owners.isdisjoint(ids):
+                yield text
+
+
+def _sealed_rows(runtime, ids, parts):
+    """The rows of confirmed canonical Editions by their fingerprint, or None where only strict decoding decides."""
+    if any(json.loads(_read(runtime, digest))["edition"]["schema_version"] != "calendar_tournament_edition.v4"
+           for digest in ids.values()):
+        return None
+    fields = tuple(f'"match_id":{u_text(eid)[:-1]}:' for eid in ids)
+
+    def load(_, text, roster):
+        return sealed_matches.load_slot(text, fields, roster, _decode_event)
+
+    projection = _Projection(runtime, ids)
+    digests = [digest for _, values in parts for digest in values]
+    try:
+        with paused_cyclic_gc(), closing(_sealed_texts(runtime.sink, digests, ids)) as texts:
+            _scan(projection, texts, load=load)
+    except (ValueError, AttributeError):
+        return None
+    return projection.rows
 
 
 def _selected_rows(runtime, ids, events):
@@ -87,6 +124,16 @@ def _selected_rows(runtime, ids, events):
         whole = whole and len(_editions(keys)) == len(owners)
     if not parts:
         return {}
+    sealed = _sealed_rows(runtime, ids, parts) if len(ids) == 1 and sealed_matches.mode() else None
+    if sealed is not None and sealed_matches.mode() == "1":
+        return sealed
+    rows = _strict_rows(runtime, ids, parts, whole)
+    if sealed is not None and sealed != rows:
+        raise G2IntegrityError("Sealed matches differ from their strict decoding")
+    return rows
+
+
+def _strict_rows(runtime, ids, parts, whole):
     rows = workers.segment_rows(runtime, ids, parts) if whole else None
     if rows is not None:
         return rows
@@ -94,7 +141,7 @@ def _selected_rows(runtime, ids, events):
     # The decoded slots are acyclic, and one Edition has only a few of them: do not trace them again and again.
     pause = paused_cyclic_gc() if len(ids) == 1 else nullcontext()
     with pause, closing(read_all(runtime.sink, [digest for _, values in parts for digest in values])) as texts:
-        _scan(projection, texts if whole else _mentioning(texts, ids), read=lambda _, text: text)
+        _scan(projection, texts if whole else _mentioning(texts, ids), load=lambda _, text, roster: _decode_event(text, roster))
     return projection.rows
 
 

@@ -11,7 +11,7 @@ from beta_engine.api.gen2_managed_viewer import (
     viewer_publication,
 )
 from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
-from beta_engine.experiment_gen2 import history_lookup, saved_reader
+from beta_engine.experiment_gen2 import history_lookup, saved_reader, sealed_matches
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import _event_model
 
@@ -74,11 +74,21 @@ def _actual_slots(probe, edition_id, expected):
             raise G2IntegrityError("Missing authenticated slot for a confirmed match")
         digests = [digest for digest in segment["elements"] if digest not in seen]
         seen.update(digests)
+        sealed = saved_reader.enabled() and sealed_matches.mode() == "1"
+        if sealed:
+            digests = [digest for digest in digests if sealed_matches.may_concern(digest, (edition_id,))]
         with closing(history_lookup.read_all(probe.sink, digests)) as texts:
             for text in texts:
-                # Every event is authenticated. The kept reader decodes only those that name a shown match.
-                if saved_reader.enabled() and not history_lookup._names(text, expected):
-                    continue
+                # Every event read is authenticated. The kept reader decodes only those that name a shown match.
+                if saved_reader.enabled():
+                    if not history_lookup._names(text, expected):
+                        continue
+                    fields = history_lookup.match_fields(expected)
+                    if sealed:
+                        add(sealed_matches.load_slot(
+                            text, fields, None, lambda part, _: history_lookup.decode_event(part, _event_model)))
+                        continue
+                    text = history_lookup.without_other_matches(text, fields)
                 add(history_lookup.decode_event(text, _event_model))
 
     if set(expected) != set(accepted):

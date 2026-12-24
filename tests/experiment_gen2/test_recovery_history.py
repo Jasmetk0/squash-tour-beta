@@ -429,6 +429,8 @@ def test_saved_projection_preserves_sporting_owner_and_releases_probe(monkeypatc
         return {"rows": []}
 
     header = {"sporting_branch_id": "sporting", "branch_id": "ancestor"}
+    # The reader that outlives one request has its own tests (tests/api/test_gen2_saved_reader.py).
+    monkeypatch.delenv("SQUASH_GEN2_SAVED_READER", raising=False)
     monkeypatch.setattr(history, "_consistent_history", lambda _, inspect: inspect([("target", "root", header)]))
     owner = Reader([], "run", "sporting", pointer="child")
     if fail:

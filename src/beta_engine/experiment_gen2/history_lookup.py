@@ -486,6 +486,7 @@ def _named_matches(rt, ids, select_model):
     with contextlib.closing(_named_texts(rt, groups)) as readings:
         for remaining, texts in readings:
             for _, text in texts:
+                text = without_other_matches(text, match_fields(remaining))
                 with paused_cyclic_gc():
                     for record in _accepted(rt, text, select_model):
                         if record.match_id in remaining:
@@ -496,12 +497,56 @@ def _named_matches(rt, ids, select_model):
     return found
 
 
-def _names(text, match_ids):
-    """Whether a canonical text has a field with one of the match IDs.
+def match_fields(match_ids):
+    """The canonical field of each match ID.
 
     The bare ID is not selective: every slot of a tournament lists its whole draw.
     """
-    return any(f'"match_id":{json.dumps(mid, ensure_ascii=False)}' in text for mid in match_ids)
+    return tuple(f'"match_id":{json.dumps(mid, ensure_ascii=False)}' for mid in match_ids)
+
+
+def _names(text, match_ids):
+    """Whether a canonical text has a field with one of the match IDs."""
+    return any(field in text for field in match_fields(match_ids))
+
+
+_ACCEPTED, _MATCH_START, _ACCEPTED_END = '{"accepted":[', '{"audit_reason":', '],"authorities":['
+
+
+def split_slot(text, fields):
+    """``(before, matches, after)`` of a slot text, with only the matches that have one of ``fields``.
+
+    Canonical members are sorted, and a quote inside a string is escaped, so
+    these separators can only be members. None for a text of any other shape.
+    """
+    start, end = len(_ACCEPTED), text.find(_ACCEPTED_END)
+    if (not text.startswith(_ACCEPTED + _MATCH_START) or end < 0
+            or text.find(_ACCEPTED_END, end + 1) >= 0):
+        return None
+    kept = []
+    while fields and start < end:
+        stop = text.find("}," + _MATCH_START, start, end)
+        stop = end if stop < 0 else stop + 1
+        if any(text.find(field, start, stop) >= 0 for field in fields):
+            kept.append(text[start:stop])
+        start = stop + 1
+    return _ACCEPTED, kept, text[end:]
+
+
+def without_other_matches(text, fields):
+    """A slot text, already authenticated, whose ``accepted`` keeps only the matches with one of ``fields``.
+
+    For pages that show history, and never for Replay, a decision or anything
+    that is saved. A shared slot holds the matches of all Editions played in
+    it, almost all of its size. A frozen slot is equally valid while some of its
+    matches are not played yet, and its snapshot fingerprint covers no played
+    match. The strict model therefore still checks everything that is left. A
+    text of any other shape is returned whole. A match that were left out by
+    mistake is missing for the reader, which then has to find it in the
+    complete text or refuse.
+    """
+    parts = split_slot(text, fields)
+    return text if parts is None else parts[0] + ",".join(parts[1]) + parts[2]
 
 
 def _named_texts(rt, groups):

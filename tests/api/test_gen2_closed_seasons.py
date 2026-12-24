@@ -400,8 +400,10 @@ def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
 
     names = {text: name for name, text in texts.items()}
 
-    def scan(projection, items, *, read):
-        scanned.append(tuple(names[read(runtime, text)] for text in items))
+    monkeypatch.setattr(closed_seasons, "_decode_event", lambda text, roster: names[text])
+
+    def scan(projection, items, *, load):
+        scanned.append(tuple(load(runtime, text, None) for text in items))
         projection.rows = {eid: (eid, ()) for eid in projection.ids if eid != "lost"}
 
     monkeypatch.setattr(closed_seasons, "_event", lambda _, digest: None)

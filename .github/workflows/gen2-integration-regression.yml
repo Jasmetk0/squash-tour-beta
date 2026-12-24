@@ -9,8 +9,9 @@ permissions:
 jobs:
   # The complete backend and frontend suites, several pytest processes per runner,
   # with proof by test identity that every collected test ran once. It is long,
-  # so a push runs it only if the commit message asks for it. A skipped suite is
-  # not an accepted one.
+  # so a push runs it only if the message of its last commit asks for it. A skipped
+  # suite is not an accepted one: acceptance needs this job and every mode below
+  # on the same final commit.
   suite:
     name: Full suite
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full regression]')

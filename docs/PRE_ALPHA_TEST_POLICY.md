@@ -214,7 +214,8 @@ The lanes of one runner share its 16 GB. The runner samples the memory of every
 test file, and files with a large measured peak go to different runners.
 
 `gen2-integration-regression.yml` calls the Full Test Suite and runs the Gen II
-contracts once per switch mode, each mode in the lanes of one runner.
+contracts once per switch mode, each mode in the lanes of one runner. A push runs
+the complete suite only if its last commit message contains `[full regression]`.
 
 Refresh the measurements from the artifacts of a complete run with
 `python tools/run_test_lanes.py --measure <artifacts>`.

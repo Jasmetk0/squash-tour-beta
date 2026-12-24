@@ -13,7 +13,7 @@ from beta_engine.experiment_gen2.ordinary_template_package import (
 )
 
 
-def _visible_ids(weeks, transitions, rankings, *, current, as_of):
+def _visible_ids(weeks, transitions, rankings, *, current, as_of, opening_ids=()):
     """Group by expected week, including wrong-week witnesses for validation."""
     groups = defaultdict(list)
     events = defaultdict(list)
@@ -28,6 +28,11 @@ def _visible_ids(weeks, transitions, rankings, *, current, as_of):
 
     visible = []
     for ordinal, ids in sorted(groups.items()):
+        if ordinal < 0:
+            if events[ordinal] or not set(ids).issubset(opening_ids):
+                raise ValueError("Missing or repeated historical announcement")
+            visible.extend(sorted(ids))
+            continue
         batch = CalendarAnnouncementBatch(weeks[ids[0]], tuple(sorted(ids)))
         snapshot = rankings.get(ordinal)
         state = SimpleNamespace(
@@ -61,7 +66,13 @@ def saved_template_announcements(runtime, request: NativeTemplatePackage, *, as_
     if set(weeks) != {item.source.edition_id for item in request.editions}:
         raise ValueError("TEMPLATE_NOTICE_SCOPE_MISMATCH")
     records = _records(runtime, "tour.transitions", runtime.signed.transitions, CalendarTourTransition)
-    snapshots = runtime.rankings_at({w.ordinal for w in weeks.values() if w.ordinal <= current.ordinal})
-    visible = _visible_ids(weeks, records, snapshots, current=current, as_of=as_of)
+    opening = {item.source.edition_id for item in request.editions if item.opening_notice is not None}
+    if opening:
+        from beta_engine.experiment_gen2.native_entry_portfolio import verify_opening_notices
+
+        verify_opening_notices(runtime, runtime.native_qmain, runtime.native_qmain.fingerprint)
+    due = {w.ordinal for w in weeks.values() if 0 <= w.ordinal <= current.ordinal}
+    snapshots = runtime.rankings_at(due) if due else {}
+    visible = _visible_ids(weeks, records, snapshots, current=current, as_of=as_of, opening_ids=opening)
     history_lookup.check_history_head(runtime)
     return visible

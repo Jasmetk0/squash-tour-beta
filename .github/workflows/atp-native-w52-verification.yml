@@ -36,14 +36,7 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Verify exact draft membership and run the pinned packet planner on synthetic metadata
+      - name: Verify imported notice and native Entry on a fresh synthetic career
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings tests/domain/test_ordinary_template_review_scope.py
-          git fetch --quiet --filter=blob:none --no-tags --depth=1 origin 8dee98ddddfde226ea81526375872ab2bb790b46 bab814eecb8d4c58b2ab57f85cc6dc0d8eef38e2 9597949e303f6de6448af0fc6164411bc193e5b5 c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8 be2fce5afc7d140a05b4e40b8ffb30d1e2f8c2a9
-          python scripts/atp_q16_review_scope.py --all-seed-scopes --summary
-          python -m tests.support.ordinary_template_review_cli
-      - name: Audit every real Entry decision and cold recovery on the integration interpreter
-        if: ${{ !cancelled() && steps.locked.outcome == 'success' }}
-        run: |
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings tests/api/test_gen2_ordinary_template_entry_receipts.py tests/api/test_gen2_ordinary_template_ranking_periods.py tests/api/test_gen2_ordinary_template_seed_execution.py tests/api/test_gen2_ordinary_template_notice_boundary.py -k 'not test_full_qualification_executes_template_seed_layers and not test_large_field_two_layers_with_both_reserves and not test_additional_seed_families_play_and_recover'
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_opening.py tests/api/test_gen2_ordinary_template_package.py tests/api/test_gen2_ordinary_template_notice_boundary.py -k 'not test_template_w52_real_entry_draw_play_publish_and_recovery and not test_w52_prior_season_draw_and_opening_world_event'

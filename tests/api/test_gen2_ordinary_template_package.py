@@ -394,7 +394,7 @@ def _published_results(view, rounds):
     return sum(row["rally_count"] for row in matches)
 
 
-def _check_lineages(career, draw, published, request):
+def _check_lineages(career, draw, published, request, *, notice_cuts=None):
     original = published["saved_head_revision_id"]
     target = draw["saved_head_revision_id"]
     branch = "template-fork"
@@ -411,8 +411,8 @@ def _check_lineages(career, draw, published, request):
     assert career.audit(branch=branch)["head"] == restored["saved_head_revision_id"]
     assert career.audit()["head"] == original
     row, = draw["state"]["editions"]
-    _inspect(career, career.source, request, published, row["canonical_binding"])
-    _inspect(career, branch, request, restored, row["canonical_binding"])
+    _inspect(career, career.source, request, published, row["canonical_binding"], notice_cuts=notice_cuts)
+    _inspect(career, branch, request, restored, row["canonical_binding"], notice_cuts=notice_cuts)
     with closing(career.sqlite()) as db:
         assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
 
@@ -422,11 +422,11 @@ def test_template_w52_real_entry_draw_play_publish_and_recovery(tmp_path):
     _play_template_career(tmp_path, _request(_selection(source)))
 
 
-def _play_template_career(tmp_path, request):
+def _play_template_career(tmp_path, request, *, entry=_entry, notice_cuts=None):
     source = request.editions[0].source
     career = _create(tmp_path, request)
     with career.serve() as tour:
-        _entry(tour)
+        entry(tour)
         draw = _draw(tour)
         tour.step("transition", "open-q")
         tour.save()
@@ -441,7 +441,7 @@ def _play_template_career(tmp_path, request):
         tour.step("transition", "publish-open")
         published = tour.save()
     rallies = _published_results(published, main_rounds)
-    _check_lineages(career, draw, published, request)
+    _check_lineages(career, draw, published, request, notice_cuts=notice_cuts)
     print(f"W52 matches=11 players=12 rallies={rallies} replay=2 restore=2 fork=1 saved_log_checks=22")
 
 

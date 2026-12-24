@@ -13,7 +13,9 @@ from beta_engine.application.native_entry_portfolio_slot import (
     USE_FROZEN_FINGERPRINT, NativeEntrySchedule, freeze_calendar_entry_slot, resolve_native_portfolio_slot,
     origin_submissions, resolve_origin_submissions, resolve_calendar_entry_field,
 )
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource
 from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.entries.engine import EntryEngine
 from beta_engine.domain.entries.models import EntryTarget
@@ -74,6 +76,7 @@ REVIEWED_WC_KIND = "native_entry_portfolio_edition.v6"
 REVIEWED_Q_WC_KIND = "native_entry_portfolio_edition.v7"
 FAX_V03_PORTFOLIO_KIND = "native_entry_portfolio_edition.v8"
 SEEDED_KIND = "native_entry_portfolio_edition.v9"
+OPENING_KIND = "native_entry_portfolio_edition.v10"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -143,7 +146,7 @@ class PortfolioEdition(legacy.AutoQMainSpec):
         if (ids != tuple(sorted(set(ids))) or (ids and self.availability_policy != CONCRETE_AVAILABILITY)):
             raise ValueError("Reviewed transfers require exact unique sources and the explicit availability policy")
         if (
-            self.announcement_week.ordinal < 1
+            (not self.requires_opening_notice and self.announcement_week.ordinal < 1)
             or self.announcement_week.ordinal + 1 > dates["main_open"].ordinal
             or self.draw_week.calendar != self.week.calendar
             or dates["qualification_close"].ordinal >= self.draw_week.ordinal
@@ -247,6 +250,40 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
         return base.model_copy(update={"event_level_overrides": {
             **base.event_level_overrides, GENERAL_GEOMETRY_KEY: GENERAL_GEOMETRY_VERSION,
             POINTS_GEOMETRY_OVERRIDE_KEY: CLASSIC_SECTION_POINTS_GEOMETRY_V1,
+        }})
+
+
+class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
+    """Only the public bulletin predates the Run. Every Entry slot is live."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v10"]
+    requires_opening_notice: ClassVar[bool] = True
+    announcement_week: PrestartWeek
+    opening_notice: OpeningNoticeSource
+
+    @model_validator(mode="after")
+    def check_opening(self):
+        timing = self.opening_notice.timing
+        expected = timing.resolve(self.first_play)
+        live = self.dates()
+        if (self.opening_notice.event_id != self.edition_id
+                or self.announcement_week != timing.announcement or self.draw_week != timing.draw
+                or any(live[k] != v for k, v in expected.items() if k not in ("draw", "announcement"))
+                or self.forecast_policy or self.reviewed_transfers or self.availability_policy
+                or self.portfolio_order_policy):
+            raise ValueError("Opening notice requires its exact ordinary live Entry window")
+        return self
+
+    def bound_notice(self, owner):
+        return self.opening_notice.bind(
+            run_id=owner.run_id, branch_id=owner.branch_id, event_id=self.edition_id,
+            version=self.fingerprint, play=self.first_play,
+        )
+
+    def source_event(self):
+        base = super().source_event()
+        return base.model_copy(update={"event_level_overrides": {
+            **base.event_level_overrides, "synthetic_opening_notice": self.opening_notice.model_dump_json(),
         }})
 
 
@@ -389,6 +426,9 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
             or len({edition.availability_policy for edition in self.editions}) != 1
                 or tuple(e.edition_id for e in self.editions) != tuple(sorted({e.edition_id for e in self.editions}))):
             raise ValueError("Native Entry Portfolio needs nonempty, distinct owned Editions on one Run calendar")
+        notices = [e.opening_notice.record_id for e in self.editions if isinstance(e, OpeningPortfolioEdition)]
+        if notices and (self.all_finals or len(set(notices)) != len(notices)):
+            raise ValueError("Opening notices require unique records and ordinary Editions")
         orders = {getattr(e, "portfolio_order_policy", None) for e in self.editions}
         if len(orders) != 1:
             raise ValueError("A Portfolio cannot mix ordinary archive orders")
@@ -432,7 +472,7 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
     def schedule_week(self):
         earliest = min(e.announcement_week.ordinal for e in self.editions)
         earliest = min((earliest, *(spec.announcement_week.ordinal for spec in self.all_finals)))
-        return earliest - 1
+        return 0 if earliest < 0 else earliest - 1
 
     @property
     def chronological_closure(self):
@@ -531,6 +571,38 @@ def key(week, stage, ordinal=1, edition_id=None):
 
 def receipt(rt, command_id):
     return next((row for row in rt.signed.receipts if row.command_id == command_id), None) or rt.history_receipt(command_id)
+
+
+def _opening_notices(pilot, owner):
+    return [spec.bound_notice(owner).model_dump(mode="json") for spec in pilot.editions
+            if isinstance(spec, OpeningPortfolioEdition)]
+
+
+def verify_opening_notices(rt, pilot, portfolio_fingerprint):
+    """Match the signed W1 schedule to the public facts already in the root."""
+    notices = _opening_notices(pilot, rt)
+    if not notices:
+        return
+    signed = receipt(rt, key(0, "schedule"))
+    if signed is None and rt.signed.week.ordinal == 0:
+        return  # The root can be inspected before the first Schedule command.
+    info = _entry_from_receipt(signed, pilot, portfolio_fingerprint=portfolio_fingerprint)
+    command = signed.request.get("command", {})
+    if (command.get("command_id") != key(0, "schedule") or command.get("action") != "resolve-live-entry"
+            or command.get("edition_id") is not None or not command.get("expected_saved_head")
+            or command.get("data") != PortfolioCommand(stage="schedule", ordinal=1).model_dump(mode="json")
+            or not signed.request.get("explicit_confirmation")
+            or info != {"portfolio": portfolio_fingerprint, "stage": "schedule", "week": 0,
+                        "ordinal": 1, "opening_notices": notices}):
+        raise G2IntegrityError("Opening notice differs from the signed Portfolio schedule")
+
+
+def _public_notice(rt, state, spec, *, require_schedule=True):
+    if not isinstance(spec, OpeningPortfolioEdition):
+        return _announced(state, spec)
+    pilot = rt.native_qmain
+    verify_opening_notices(rt, pilot, pilot.fingerprint)
+    return not require_schedule or receipt(rt, key(0, "schedule")) is not None
 
 
 def _entry_schedule(spec):
@@ -697,7 +769,7 @@ def inspect_saved_entries(rt, *, include_applications):
     for spec in pilot.editions:
         signed = receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id))
         row = _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint) if signed is not None else None
-        if row is None and not _announced(rt.signed, spec):
+        if row is None and not _public_notice(rt, rt.signed, spec, require_schedule=False):
             continue
         editions.append({
             "edition_id": spec.edition_id,
@@ -897,7 +969,11 @@ class PortfolioEntryService(CalendarTourService):
                                               command_id=command.command_id)
                          if isinstance(spec, NativeFinalsReservation) else _planned_edition(spec)),
                 created_command_id=command.command_id, created_saved_head=rt.head_id,
-            ) for spec in pilot.schedule_sources())
+            ) for spec in pilot.schedule_sources() if not isinstance(spec, OpeningPortfolioEdition))
+            # Historical notices cannot be represented by an unbound planned
+            # Edition. The normal canonical Draw will adopt each one exactly once.
+            if notices := _opening_notices(pilot, state):
+                info["opening_notices"] = notices
             if pilot.finals is not None:
                 info["finals_reservation_fingerprint"] = pilot.finals.fingerprint
             elif pilot.finals_reservations:
@@ -966,7 +1042,7 @@ class PortfolioEntryService(CalendarTourService):
                     previous_apps, occupied, _closed_editions(pilot, life.week.ordinal))
             active = tuple((edition, window) for edition, window in _windows(pilot, life.week)
                            if intent.ordinal <= edition.decision_slots_per_week)
-            if any(not _announced(state, spec) for spec, _ in active):
+            if any(not _public_notice(rt, state, spec) for spec, _ in active):
                 raise ValueError("Entry Portfolio requires actual Saved public announcements")
             choices = _preferences(rt, life, active, intent.ordinal)
             forecast = None
@@ -1055,7 +1131,7 @@ def _receipt_position(rt):
 
 
 def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, portfolio_fingerprint):
-    if not _announced(state, spec):
+    if not _public_notice(rt, state, spec):
         raise ValueError("Portfolio Draw requires its actual Saved announcement")
     snapshot = _snapshot(rt, spec)
     main_close = spec.dates()["main_close"]
@@ -1631,7 +1707,8 @@ def verify_planned(rt, pilot, authority, signed, *, portfolio_fingerprint=None):
     command = signed.request.get("command", {}) if signed else {}
     if (
         not signed or signed.command_id != schedule_id
-        or spec is None or authority.canonical_binding is not None or authority.draft_promotion is not None
+        or spec is None or isinstance(spec, OpeningPortfolioEdition)
+        or authority.canonical_binding is not None or authority.draft_promotion is not None
         or authority.edition != _planned_edition(spec) or authority.created_command_id != schedule_id
         or authority.created_saved_head != command.get("expected_saved_head")
         or command.get("command_id") != schedule_id or command.get("action") != "resolve-live-entry"

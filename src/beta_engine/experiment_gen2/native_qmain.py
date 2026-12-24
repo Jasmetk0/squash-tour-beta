@@ -57,6 +57,7 @@ NATIVE_QMAIN_BINDINGS = CONFIGURED_BINDINGS | {BINDING}
 class NativeQMainSpec(FrozenInput):
     configured: ClassVar[bool] = False
     allows_prior_season_announcement: ClassVar[bool] = False
+    requires_opening_notice: ClassVar[bool] = False
     cross_week: ClassVar[bool] = False
     source_schema: ClassVar[str] = "native_synthetic_qmain_player_draw.v1"
     binding_schema: ClassVar[str] = BINDING
@@ -78,12 +79,12 @@ class NativeQMainSpec(FrozenInput):
         validate_ranked_publication_week(self.week, configured=self.configured)
         if (
             self.announcement_week.calendar != self.week.calendar
-            or (
+            or (not self.requires_opening_notice and (
                 not 0 < self.announcement_week.ordinal < self.week.ordinal
                 if self.allows_prior_season_announcement
                 else (self.announcement_week.season_index != self.week.season_index
                       or not 1 < self.announcement_week.week < self.week.week)
-            )
+            ))
         ):
             raise ValueError("Synthetic Q/Main needs a future announcement in its exact Run season")
         schedule = self.schedule()
@@ -662,6 +663,7 @@ def verify_live_sources(runtime, pilot, chain):
     # this value across Saved heads or use it to bypass per-Edition checks.
     portfolio_fingerprint = pilot.fingerprint if isinstance(pilot, native_entry_portfolio.EntryPortfolio) else None
     if isinstance(pilot, native_entry_portfolio.EntryPortfolio):
+        native_entry_portfolio.verify_opening_notices(runtime, pilot, portfolio_fingerprint)
         native_entry_portfolio.verify_finals_reservation_presence(
             runtime, pilot, chain, portfolio_fingerprint=portfolio_fingerprint,
         )

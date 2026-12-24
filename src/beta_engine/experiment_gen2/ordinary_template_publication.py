@@ -113,19 +113,25 @@ def verify_saved_template_draw(
         binding=item.binding, components=item.components, source=item.source,
         runtime_calendar=runtime.clock,
     )
-    evidence = _verify_publication(runtime, pilot, spec, binding, candidate.timing_projection)
+    opening = None
+    if item.opening_notice is not None:
+        portfolio.verify_opening_notices(runtime, pilot, pilot.fingerprint)
+        if binding.source_event != spec.source_event():
+            raise ValueError("SAVED_TEMPLATE_OPENING_SOURCE_MISMATCH")
+        opening = item.opening_notice.timing
+    _, expected = item.resolve_live_dates(candidate.timing_projection)
+    evidence = _verify_publication(runtime, pilot, spec, binding, candidate.timing_projection, expected, opening)
     publication = evidence.publication
     policy = publication.ranking_snapshot.policy
     if request.entry_ranking is not None:
-        request.entry_ranking.require_publication(candidate.timing_projection.ranking_publication_week, policy)
+        request.entry_ranking.require_publication(expected, policy)
     if (policy != effective_policy(runtime.state, publication.ranking_week).ranking
             or canonical_hash(policy.model_dump(mode="json")) != ranking_policy_sha256):
         raise ValueError("SAVED_TEMPLATE_RANKING_POLICY_MISMATCH")
     return evidence
 
 
-def _verify_publication(runtime, pilot, spec, binding, timing):
-    publication = timing.ranking_publication_week
+def _verify_publication(runtime, pilot, spec, binding, timing, publication, opening):
     if publication is None or spec.dates()["ranking_publication_week"] != publication:
         raise ValueError("SAVED_TEMPLATE_RANKING_DATE_MISMATCH")
     rankings = runtime.rankings_at((publication.ordinal,))
@@ -141,7 +147,7 @@ def _verify_publication(runtime, pilot, spec, binding, timing):
     _require_entry_publication(runtime, pilot, spec, snapshot.fingerprint)
     authority = portfolio._ranking_authority(spec, runtime.state, snapshot, command)
     checked = verify_template_ranking_candidate(
-        projection=timing, authority=authority, run_id=runtime.run_id, branch_id=runtime.branch_id,
+        projection=timing, authority=authority, run_id=runtime.run_id, branch_id=runtime.branch_id, opening=opening,
     )
     inputs = binding.draw_input
     if (inputs.committed_by_command_id != command

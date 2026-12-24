@@ -234,10 +234,25 @@ def project_entry_timing_template(
     )
 
 
+def resolve_announced_live_entry(projection, opening):
+    """Only the independently bound announcement may precede the Run."""
+    from beta_engine.domain.tournaments.opening_template_package import project_opening_timing
+
+    if projection.nominal_ordinals.main_open < 0:
+        raise ValueError("OPENING_LIVE_MAIN_REQUIRED")
+    expected = project_opening_timing(
+        template=projection.template, edition=projection.edition,
+        schedule_fingerprint=projection.edition.schedule_fingerprint, first_play=projection.first_play,
+    )
+    if expected != opening:
+        raise ValueError("OPENING_NOTICE_TIMING_MISMATCH")
+    return _resolve_in_run(projection.template, projection.nominal_ordinals, projection.first_play)
+
+
 def verify_template_ranking_candidate(
     *, projection: EntryTimingTemplateProjection,
     authority: TournamentRankingSnapshotAuthority,
-    run_id: str, branch_id: str,
+    run_id: str, branch_id: str, opening=None,
 ) -> TournamentRankingSnapshotAuthority:
     """Check exact single candidate identity/week, not publication authenticity.
 
@@ -251,14 +266,17 @@ def verify_template_ranking_candidate(
     )
     if checked != projection:
         raise ValueError("ENTRY_PROJECTION_MISMATCH")
-    if checked.blockers or checked.ranking_publication_week is None:
+    publication = checked.ranking_publication_week
+    if opening is not None:
+        _, publication = resolve_announced_live_entry(checked, opening)
+    elif checked.blockers or publication is None:
         raise ValueError("ENTRY_TIMING_BLOCKED")
     verified = TournamentRankingSnapshotAuthority.model_validate_json(authority.model_dump_json())
     if (
         verified.schema_version != "tournament_ranking_snapshot_authority.v2"
         or verified.run_id != run_id or verified.branch_id != branch_id
         or verified.event_id != checked.edition.edition_id
-        or verified.ranking_week != checked.ranking_publication_week
+        or verified.ranking_week != publication
     ):
         raise ValueError("ENTRY_RANKING_CANDIDATE_MISMATCH")
     return verified

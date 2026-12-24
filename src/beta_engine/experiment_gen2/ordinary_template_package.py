@@ -21,6 +21,8 @@ from beta_engine.domain.tournaments.award_template_period import (
 from beta_engine.domain.tournaments.configured_qmain import GeneralConfiguredQMainGeometry
 from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
 from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
+from beta_engine.domain.tournaments.entry_timing_template import resolve_announced_live_entry
+from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource
 from beta_engine.domain.tournaments.ordinary_edition_template import (
     OrdinaryEditionTemplateBinding,
     OrdinaryEditionTemplateComponents,
@@ -29,7 +31,7 @@ from beta_engine.domain.tournaments.ordinary_edition_template import (
     project_scheduled_ordinary_edition,
 )
 from beta_engine.experiment_gen2.native_entry_portfolio import (
-    GENERAL_KIND, REVIEWED_Q_WC_KIND, REVIEWED_WC_KIND, SCOPE,
+    GENERAL_KIND, OPENING_KIND, OpeningPortfolioEdition, REVIEWED_Q_WC_KIND, REVIEWED_WC_KIND, SCOPE,
     EntryPortfolio, GeneralSchedulePortfolioEdition, ReviewedMainWildCardPortfolioEdition,
     ReviewedQualificationWildCardPortfolioEdition, SEEDED_KIND, TemplateSeedPortfolioEdition,
 )
@@ -70,6 +72,19 @@ class NativeTemplateInput(FrozenInput):
     award_category_id: str | None = Field(default=None, min_length=1, exclude_if=lambda v: v is None)
     nominations: NativeNominationReview | None = Field(default=None, exclude_if=lambda v: v is None)
     reviewed_transfers: tuple[ReviewedTransfer, ...] = Field(default=(), exclude_if=lambda value: not value)
+    opening_notice: OpeningNoticeSource | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    @property
+    def notice_target(self):
+        return canonical_hash(self.model_dump(mode="json", exclude={"opening_notice"}))
+
+    def resolve_live_dates(self, projection):
+        source = self.opening_notice
+        if source is None:
+            return projection.initial_timing, projection.ranking_publication_week
+        if source.event_id != self.source.edition_id or source.selection_fingerprint != self.notice_target:
+            raise ValueError("OPENING_NOTICE_SELECTION_MISMATCH")
+        return resolve_announced_live_entry(projection, source.timing)
 
 
 class NativeTemplatePackage(FrozenInput):
@@ -102,7 +117,7 @@ class NativeTemplatePackage(FrozenInput):
         projection = project_scheduled_ordinary_edition(
             binding=item.binding, components=item.components, source=item.source, runtime_calendar=self.calendar,
         )
-        return projection.timing_projection.ranking_publication_week
+        return item.resolve_live_dates(projection.timing_projection)[1]
 
     def period_for(self, item):
         return resolve_award_period(
@@ -150,7 +165,7 @@ def _position(clock: RunCalendar, ordinal: int) -> RunWeekPosition:
 
 
 def _check_nominations(
-    projection: OrdinaryEditionTemplateProjection, review: NativeNominationReview | None,
+    projection: OrdinaryEditionTemplateProjection, review: NativeNominationReview | None, *, opening=False,
 ) -> None:
     fmt = projection.format_projection.template
     if not fmt.qualification_sections:
@@ -166,6 +181,8 @@ def _check_nominations(
     covered = {"format:Q_WILD_CARD_AUTHORITY_REQUIRED"} if qualification else set()
     if fmt.qualification_seed_policy == "template-count.v2":
         covered.add("format:Q_SEED_POLICY_RUNTIME_REQUIRED")
+    if opening:
+        covered.add("timing:PRESTART_BINDING_REQUIRED")
     remaining = [code for code in projection.component_blockers if code not in covered]
     if remaining:
         ordinals = projection.timing_projection.nominal_ordinals.model_dump()
@@ -200,7 +217,11 @@ def _geometry(projection: OrdinaryEditionTemplateProjection) -> GeneralConfigure
     )
 
 
-def _native_spec(review: NativeNominationReview | None, fmt, **fields) -> GeneralSchedulePortfolioEdition:
+def _native_spec(review: NativeNominationReview | None, fmt, *, opening=None, **fields) -> GeneralSchedulePortfolioEdition:
+    if opening is not None:
+        if review or fmt.qualification_seed_policy == "template-count.v2":
+            raise NativeTemplateUnsupported("OPENING_DIRECT_FORMAT_REQUIRED")
+        return OpeningPortfolioEdition(schema_version=OPENING_KIND, opening_notice=opening, **fields)
     if fmt.qualification_seed_policy == "template-count.v2":
         return TemplateSeedPortfolioEdition(
             schema_version=SEEDED_KIND, **fields,
@@ -250,14 +271,16 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
         binding=item.binding, components=item.components,
         source=item.source, runtime_calendar=clock,
     )
-    _check_nominations(projection, item.nominations)
+    opening = item.opening_notice
+    initial, publication = item.resolve_live_dates(projection.timing_projection)
+    _check_nominations(projection, item.nominations, opening=opening is not None)
     _require_supported(projection)
     timing = projection.timing_projection
     points = projection.award_projection.canonical_point_distribution
-    if not points or timing.initial_timing is None:
+    if not points or initial is None:
         raise ValueError("NATIVE_PROJECTION_INCOMPLETE")
     if request.entry_ranking is not None:
-        _check_entry_ranking(request.entry_ranking, timing.ranking_publication_week)
+        _check_entry_ranking(request.entry_ranking, publication)
     return _native_spec(
         item.nominations, projection.format_projection.template, edition_id=item.source.edition_id,
         availability_policy=request.availability_policy, reviewed_transfers=item.reviewed_transfers,
@@ -270,15 +293,17 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
         qualification_slots=tuple(p.slot for p in plan.qualification),
         main_slots=tuple(p.slot for p in plan.main),
         week=plan.main[-1].week,
-        announcement_week=_position(clock, timing.nominal_ordinals.announcement),
+        opening=opening,
+        announcement_week=opening.timing.announcement if opening else _position(clock, timing.nominal_ordinals.announcement),
         draw_week=_position(clock, timing.nominal_ordinals.draw),
-        entry_timing=timing.initial_timing,
+        entry_timing=initial,
         point_table={row.stage: row.points for row in points},
     )
 
 
 def _entity(spec: GeneralSchedulePortfolioEdition | NativeFinalsReservation) -> PackageEntity:
-    versions = {GENERAL_KIND: 5, REVIEWED_WC_KIND: 6, REVIEWED_Q_WC_KIND: 7, SEEDED_KIND: 9, FINALS_KIND: 1}
+    versions = {GENERAL_KIND: 5, REVIEWED_WC_KIND: 6, REVIEWED_Q_WC_KIND: 7, SEEDED_KIND: 9,
+                OPENING_KIND: 10, FINALS_KIND: 1}
     return PackageEntity(
         source_entity_id=spec.edition_id, entity_kind=spec.schema_version,
         entity_schema_version=versions[spec.schema_version], scope=SCOPE,

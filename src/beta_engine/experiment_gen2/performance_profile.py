@@ -112,17 +112,27 @@ def _supplied(environ):
     return {name: value for name, _, value in pairs if environ.get(name) == value}
 
 
+def _named(environ, supplied):
+    """What the process set itself. An empty variable counts as not named."""
+    return {name: value for name, value in environ.items()
+            if name.startswith(PREFIX) and value and name not in supplied and name != SUPPLIED}
+
+
+def _problem(name, value):
+    switch = SWITCHES.get(name)
+    if switch is None:
+        return f"{name} is not a Gen II setting"
+    if switch.values is not None and value not in switch.values:
+        return f"{name} must be one of {', '.join(switch.values)}, not {value!r}"
+    return None
+
+
 def _problems(named):
-    for name, value in sorted(named.items()):
-        switch = SWITCHES.get(name)
-        if switch is None:
-            yield f"{name} is not a Gen II setting"
-        elif switch.values is not None and value not in switch.values:
-            yield f"{name} must be one of {', '.join(switch.values)}, not {value!r}"
+    return [found for name, value in sorted(named.items()) if (found := _problem(name, value))]
 
 
 def _refuse_problems(named):
-    problems = list(_problems(named))
+    problems = _problems(named)
     if named.get(PREFIX + "READ_V2") == "1":
         problems.append(f"{PROFILE} belongs to normal Admin reads; disable {PREFIX}READ_V2")
     if problems:
@@ -132,8 +142,7 @@ def _refuse_problems(named):
 def _resolve(environ):
     """The selected profile, what the process named itself and what the profile adds."""
     before = _supplied(environ)
-    named = {name: value for name, value in environ.items()
-             if name.startswith(PREFIX) and value and name not in before and name != SUPPLIED}
+    named = _named(environ, before)
     profile = named.get(PROFILE, "off")
     wanted = values(profile)
     if wanted:

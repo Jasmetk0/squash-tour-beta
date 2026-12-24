@@ -41,7 +41,7 @@ jobs:
             grep SEASON out-$name.log
             python "$tool" check $name.sqlite --season out-$name/season-02.json $option --output out-$name/check.json
           done
-          python -c 'import json; a,b=(json.load(open(f"out-{n}/season-02.json")) for n in ("zlib","columns")); assert a["head"]==b["head"] and a["rankings"]==b["rankings"]; print("EQUAL", a["head"])'
+          python -c 'import json; a,b=(json.load(open(f"out-{n}/season-02.json")) for n in ("zlib","columns")); assert b["db_bytes"]<0.6*a["db_bytes"], "the switch had no effect"; assert a["head"]==b["head"] and a["rankings"]==b["rankings"]; print("EQUAL", a["head"])'
           python "$GITHUB_WORKSPACE/tools/compact_gen2_history.py" zlib.sqlite --columns --threads 4 --vacuum | tee out-zlib/compact.json
           ls -l *.sqlite
       - name: Full Replay of the column career without any switch or anchor

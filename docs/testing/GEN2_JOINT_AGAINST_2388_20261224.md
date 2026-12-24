@@ -157,16 +157,22 @@ Sloupce z různých strojů se mezi sebou srovnávat nedají.
 - Limit 8 GiB platil pro společný strom. Jen #2388 měl limit nástroje 10 GiB, protože
   končí asi 225 MiB pod hranicí.
 
-## Zjištění: nová kariéra závisí na přesné verzi Pythonu
+## Zjištění: otisk `checkpoint.v1` závisí na přesné verzi Pythonu
 
 Stejný seed a stejný engine daly na CPythonu 3.12.3 jiný sport (`fad4d2e671c8`) než na
-3.12.10 (`4660f7668618`). Text verze se ukládá při založení kariéry
-(`fax_setup_population.python_runtime`). Na S0 a prvních pěti týdnech S1 stačilo na
-3.12.10 podvrhnout jen tento text a vyšel přesně sport z 3.12.3. Rozhoduje tedy text,
-ne chování interpretu. Kód je stejný v #2388, není to regrese. Na 3.12.3 bylo prvních 421 revizí #2388 a společného stromu
-shodných, dál jsem srovnání nedokončil. Otisky se smí porovnávat jen v rámci jedné
-přesné verze Pythonu. Zda má stejný seed dát stejnou kariéru i po aktualizaci Pythonu,
-je otázka k rozhodnutí.
+3.12.10 (`4660f7668618`). Týká se to jen staršího týdenního vývoje `checkpoint.v1`, který
+toto měření používá kvůli #2388. Text verze Pythonu tam přes otisk checkpointu vstupuje
+do losu. Stejně to má i #2388, není to regrese. Výchozí `logical-week.v2` nových kariér
+vyšel v obou verzích na celé S0 a S1 sportovně shodně.
+
+Přesnou příčinu, měření a návrh opravy popisuje samostatný dokument
+[GEN2_SPORT_RNG_INDEPENDENCE_20261224.md](https://github.com/Jasmetk0/squash-tour-beta/blob/b04e4c1fe5a16639bd440af65d93ba5197d5f430/docs/testing/GEN2_SPORT_RNG_INDEPENDENCE_20261224.md).
+Radim 24. 12. rozhodl, že stejný seed má dát stejnou kariéru nezávisle na verzi Pythonu
+i systému. Oprava přijde až po integraci #2412 jako samostatný verzovaný kontrakt.
+
+Pro opakování tohoto měření platí, že otisky se smí porovnávat jen v rámci jedné přesné
+verze Pythonu. Na 3.12.3 bylo prvních 421 revizí #2388 a společného stromu shodných, dál
+jsem to srovnání nedokončil.
 
 ## Co z měření neplyne
 

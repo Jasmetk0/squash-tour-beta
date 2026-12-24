@@ -33,6 +33,6 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Verify dated Entry ranking selections and one native W52 recovery
+      - name: Verify reviewed W52 M96 Q48 and Q16 control with both reserves
         run: |
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings tests/api/test_gen2_ordinary_template_ranking_periods.py tests/api/test_gen2_ordinary_template_prestart_package.py tests/api/test_gen2_ordinary_template_review.py tests/api/test_gen2_ordinary_template_package.py -k 'not test_template_w52_real_entry_draw_play_publish_and_recovery'
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings tests/api/test_gen2_ordinary_template_seed_execution.py -k 'not test_full_qualification_executes_template_seed_layers or (M28 and reserves)'

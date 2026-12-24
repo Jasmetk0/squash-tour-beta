@@ -106,12 +106,12 @@ def _draw_with_reserves(tour, shape, *, template_seeds=False, q_slots=2):
     assert qualification["slots"][0]["released_because_direct_acceptance"]
     actual_main = {slot["active_player_id"] for slot in main["slots"]}
     actual_q = {slot["active_player_id"] for slot in qualification["slots"]}
-    assert len(actual_main) == 3 and len(actual_q) == q_slots
+    assert len(actual_main) == shape[2] and len(actual_q) == q_slots
     assert not actual_main & actual_q
-    assert len(qualification["direct_qualification_player_ids"]) == 16 - q_slots
+    assert len(qualification["direct_qualification_player_ids"]) == shape[3] * shape[4] - q_slots
     draw = result["draw"]
     assert len(draw["main"]["bye_slot_indexes"]) == shape[-2] - shape[0]
-    assert len(draw["qualification_sections"]) == 4
+    assert len(draw["qualification_sections"]) == shape[3]
     assert {s["player_id"] for section in draw["qualification_sections"]
             for s in section["slots"] if s.get("entry_status") == "wild_card"} == actual_q
     saved = tour.save()
@@ -119,7 +119,7 @@ def _draw_with_reserves(tour, shape, *, template_seeds=False, q_slots=2):
     frozen = row["canonical_binding"]["draw_input"]
     version = 14 if template_seeds else 13
     assert frozen["schema_version"] == f"tournament_draw_input_authority.v{version}"
-    assert frozen["qualification_seed_count"] == (8 if template_seeds else 4)
+    assert frozen["qualification_seed_count"] == (2 * shape[3] if template_seeds else shape[6])
     assert set(frozen["qualification_wild_card_player_ids"]) == actual_q
     return actual_main, actual_q, row["canonical_binding"], draw, saved
 

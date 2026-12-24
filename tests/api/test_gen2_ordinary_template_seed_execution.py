@@ -10,12 +10,13 @@ from beta_engine.experiment_gen2.native_creation import _read_edition_document
 from beta_engine.experiment_gen2.ordinary_template_package import (
     compile_native_template_package, verify_native_template_package,
 )
+from tests.api.test_gen2_ordinary_template_full_fields import _published, _with_reserve
 from tests.api.test_gen2_ordinary_template_package import (
     CLOCK, EVENT, PADDED, _check_lineages, _create, _entry, _play, _request, _selection, _source,
     format_template,
 )
 from tests.api.test_gen2_ordinary_template_wild_cards import (
-    OPEN28, OPEN32, _draw_with_reserves, _positions, _reviewed, _slots,
+    OPEN28, OPEN32, _draw_with_reserves, _reviewed, _slots,
 )
 
 pytestmark = pytest.mark.pr_critical
@@ -25,9 +26,11 @@ def _seeded(shape, with_wc=False, *, count=8, revision=2, q_slots=2):
     rule = dict(qualification_seed_policy="template-count.v2", qualification_seeds=count, revision=revision)
     main, direct, wc, *rest = shape
     if with_wc:
+        q_size = shape[3] * shape[4]
         return _reviewed(
-            shape, main=_positions((1, direct+1, direct+2), (direct+3,)),
-            qualification=_positions((1, *range(17-q_slots, 16)), (16,), (1,)), count=q_slots, **rule,
+            shape, main=_with_reserve(direct + 1, wc),
+            qualification=_with_reserve(q_size - q_slots + 1, q_slots, qualification=True),
+            count=q_slots, **rule,
         )
     clean = (main, direct + wc, 0, *rest)
     return _request(_selection(_source(CLOCK, clean), clean, format_template=format_template(clean, **rule)))
@@ -74,7 +77,10 @@ def _assert_frozen(request, saved, draw):
     fmt = item.components.format_template
     assert frozen.schema_version == TEMPLATE_DRAW
     assert frozen.qualification_seed_rule.format_fingerprint == fmt.fingerprint
-    assert frozen.qualification_seed_player_ids == frozen.qualification_player_ids[:8]
+    sections = len(fmt.qualification_sections)
+    total = 2 * sections
+    assert fmt.qualification_seeds == total
+    assert frozen.qualification_seed_player_ids == frozen.qualification_player_ids[:total]
     expected = project_full_field_qualification_seed_plan(
         template=fmt, edition=item.binding.format_ref,
         ranked_qualification_player_ids=frozen.qualification_player_ids, draw_seed=frozen.draw_seed,
@@ -82,15 +88,15 @@ def _assert_frozen(request, saved, draw):
     actual = {(n, s["slot_index"], s["seed_number"], s["player_id"])
               for n, section in enumerate(draw["qualification_sections"], 1)
               for s in section["slots"] if s.get("seed_number") is not None}
-    assert len(actual) == 8 and actual == _slots(expected)
-    for n in range(1, 5):
+    assert len(actual) == total and actual == _slots(expected)
+    for n in range(1, sections + 1):
         seeds = {seed for section, _, seed, _ in actual if section == n}
-        assert len(seeds) == 2 and n in seeds and max(seeds) in range(5, 9)
+        assert len(seeds) == 2 and n in seeds and sections < max(seeds) <= total
     for changes in (
         {"schema_version": "tournament_draw_input_authority.v3"},
         {"qualification_seed_rule": None},
-        {"qualification_seed_count": 4, "qualification_seed_player_ids": frozen.qualification_player_ids[:4]},
-        {"qualification_seed_player_ids": frozen.qualification_player_ids[1:9]},
+        {"qualification_seed_count": sections, "qualification_seed_player_ids": frozen.qualification_player_ids[:sections]},
+        {"qualification_seed_player_ids": frozen.qualification_player_ids[1:total+1]},
         {"qualification_player_ids": frozen.qualification_player_ids[:-1]},
     ):
         with pytest.raises(ValueError):
@@ -119,33 +125,49 @@ def _resolve_draw(tour, shape, q_slots):
 @pytest.mark.parametrize("shape", [OPEN28, OPEN32], ids=["M28", "M32"])
 @pytest.mark.parametrize("q_slots", [0, 2, 3], ids=["direct", "reserves", "three_wc"])
 def test_full_qualification_executes_template_seed_layers(tmp_path, shape, q_slots):
-    request = _seeded(shape, bool(q_slots), q_slots=q_slots)
+    _play_seeded(tmp_path, shape, q_slots, players=96)
+
+
+@pytest.mark.smoke
+def test_large_field_two_layers_with_both_reserves(tmp_path):
+    # Synthetic admission only. The existing shape has twelve Q places
+    # for winners. A separate format revision protects two per section.
+    shape = (96, 76, 8, 12, 4, 32, 12, 128, 4)
+    _play_seeded(tmp_path, shape, q_slots=4, players=288)
+
+
+def _play_seeded(tmp_path, shape, q_slots, *, players):
+    seeds = 2 * shape[3]
+    request = _seeded(shape, bool(q_slots), count=seeds, q_slots=q_slots)
     schedule = request.editions[0].source.schedule
-    career = _create(tmp_path, request, players=96)
+    career = _create(tmp_path, request, players=players)
     with career.serve() as tour:
         _entry(tour)
         nominees, draw, drawn = _resolve_draw(tour, shape, q_slots)
-        assert len(draw["main"]["bye_slot_indexes"]) == 32 - shape[0]
+        assert len(draw["main"]["bye_slot_indexes"]) == shape[-2] - shape[0]
         _assert_frozen(request, drawn, draw)
         tour.step("transition", "open-q")
         tour.save()
-        _play(tour, schedule.qualification)
+        q = _play(tour, schedule.qualification)
         tour.step("transition", "open-main")
         middle = tour.save()
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == middle["saved_head_revision_id"]
-        _play(tour, schedule.main)
+        main = _play(tour, schedule.main)
         tour.step("confirm-result", "confirm-open", edition_id=EVENT)
         tour.save()
         tour.step("transition", "publish-open")
         published = tour.save()
     evidence = published["edition_evidence"][EVENT]
     matches = evidence["matches"]
-    assert len(matches) == shape[0] + 11
-    assert all(m["rally_count"] > 0 for m in matches)
+    binding = drawn["state"]["editions"][0]["canonical_binding"]
+    rallies = _published(published, shape, q, main, binding)
+    assert [len(group) for group in q] == [2 * shape[3], shape[3]]
+    assert len(matches) == shape[0] + shape[3] * (shape[4] - 1) - 1
     results = {row["player_id"]: row for row in evidence["results"]}
     assert len(results) == len(matches) + 1
     assert all(results[pid]["qualification_points"] > 0 for pid in nominees)
     _check_lineages(career, drawn, published, request)
-    print(f"W52 M{shape[0]} Q16 seeds=8 QWC={len(nominees)} matches={len(matches)} "
+    print(f"W52 M{shape[0]} Q{shape[3]*shape[4]} seeds={seeds} QWC={len(nominees)} "
+          f"matches={len(matches)} rallies={rallies} "
           "cold=2 replay=2 restore=2 fork=1", flush=True)

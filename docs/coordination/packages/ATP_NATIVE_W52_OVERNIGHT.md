@@ -10,14 +10,13 @@ distribution, integration into buuk or merge recommendation.
   1,620 exact scheduled editions, two W9 tournaments and 22 matches.
   Cold Official publication, Restore, continued identical play and
   independent root Replay on the source and fork passed.
-* [First full season](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51496677955/job/159145136964)
-  and [repeat](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51501051640/job/159159456405):
-  60 native editions and 660 matches reached S2W1 twice. The first
-  cold Official check passed before CI stopped its Replay. The
-  repeat hit the 40-second test readiness limit while the server
-  was alive in startup. The independent 60-edition cold check and
-  root audit now share a single generated career and were collected
-  successfully. They await a full run together.
+* [Accepted full first W52 season](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51509371129/job/159186831011):
+  60 native editions and 660 actual matches on one parentless L5
+  career, cold Official Best 15 in S2W1, 1,560 future selections
+  preserved without early Draw, and anchor-free Replay of the same
+  Saved head. The run measured 53.282 s until Admin readiness,
+  36.535 s for the first Tour read and 1,187.889 s for Replay.
+  This was a synthetic roster with one shared geometry.
 * [Cold-read diagnostic](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51506683803/job/159177976279):
   ten completed editions and 110 real matches through W14.
   On the same runner, S1W14 startup and the first Calendar Tour
@@ -1288,4 +1287,37 @@ on a separately bound FAX calendar. It requires actual Q in W60,
 Main in W61, Official ranking publication at S2W1, 61-week validity,
 then a restored fork repeating Main and independent root audits.
 
-These are prospective test cases awaiting the next targeted CI.
+### 06:26 CET · package preflight, reviewed venue transfer and W61 passed
+
+[Exact head 365515a8](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51516178957/job/159208914106)
+passed 30 tests in 181.57 s. Per-edition preflight reported ordinary
+compiler blockers without emitting a partial package. The unchanged
+native Portfolio applied the explicit directional transfer to 12
+shared players across two separate venues. The actual W52 pair
+played 22 matches with cold ranking and root Replay. The review
+digest changed only the receiving Edition's binding.
+
+The same components played six Q matches in W60 and five Main
+matches in W61 in a native W61 Run. Cold S2W1 published the exact
+points with 61-week validity. Restoring to the qualification Save
+on a fork produced the same Main match IDs and ranking. Both
+lineages passed anchor-free Replay. No FAX or ATP historical data
+are included in these cases.
+
+
+## Next A09-scale synthetic check · two W52 years with large fields
+
+The isolated diagnostic plays one parentless W52 career through S3W1
+with four generated large-field editions and one padded ordinary
+edition per season. Seven have 128 Main and 128 Q, and one has 128
+Main and 192 Q. The small ordinary editions exercise physical BYEs.
+All schedules, awards and approved test nominations are generated.
+The parameters are not an assignment to any historical Grand Slam.
+
+The shared test driver now checks slot match counts from each physical
+capacity, occupied seats and number of Q sections. Keep exact native
+match IDs, Save for every command, cold S2W1 and S3W1, the actual
+preseason Entry receipts for the first S2 large event, qualification
+and Main awards per player from played stage outcomes, and the 52-week
+expiry of old S1 contributions. The root Replay is a separate test
+on the same career. No production or general CI limit changes.

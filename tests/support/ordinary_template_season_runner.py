@@ -24,13 +24,24 @@ def _play_slots(runtime, step, expected_counts):
     return matches, result
 
 
+def _played_round_counts(capacity, entrants):
+    # A physical bracket has one executable match for each pair of
+    # actual entrants in Round 1. Later rounds have no original BYEs.
+    first = capacity // 2
+    return (entrants - first, *(capacity >> n for n in range(2, capacity.bit_length())))
+
+
 def _planned_slot_counts(specs, finals):
-    """The authored fixtures have the same Q/Main shapes and 2x4 Finals."""
+    """Assert native slot occupancy from authored bracket sizes."""
     planned = defaultdict(list)
     for spec in specs:
-        schedule = spec.schedule()
+        schedule, shape = spec.schedule(), spec.shape
+        section_counts = _played_round_counts(shape.qualification_section_capacity,
+                                              shape.qualification_entrants // shape.qualifier_spots)
+        qualification = tuple(count * shape.qualifier_spots for count in section_counts)
+        main = _played_round_counts(shape.main_capacity, shape.main_entrants)
         positions = (*schedule.qualification, *schedule.main)
-        for pos, count in zip(positions, (4, 2, 2, 2, 1), strict=True):
+        for pos, count in zip(positions, (*qualification, *main), strict=True):
             planned[pos.week.ordinal + 1].append((pos.slot, count))
     for spec in finals:
         schedule = spec.slot_schedule
@@ -56,6 +67,7 @@ def _advance(runtime, start, end):
         closing_weeks[item.week.ordinal + 1].append(item.edition_id)
     finals_at_cutoff = {item.cutoff_week.ordinal + 1: item.edition_id for item in finals}
     planned_slots = _planned_slot_counts(specs, finals)
+    ordinary_populations = {item.edition_id: item.shape.population for item in specs}
     finals_ids = {item.edition_id for item in finals}
     finals_evidence, ordinary_bindings = {}, {}
     play_seasons = {item.edition_id: item.week.season_index for item in specs}
@@ -114,8 +126,8 @@ def _advance(runtime, start, end):
                 proof["match_ids"] = ids
                 proof["awards"] = terminal["completed_editions"][eid]["prepared_awards"]
             confirmed = step("confirm-result", f"confirm-{eid}", edition_id=eid)
-            assert len(confirmed["results"]) == (8 if is_finals else 12)
-            print(f"W52 ordinary concluded W{week} cumulative_segment_matches={len(matches)} "
+            assert len(confirmed["results"]) == (8 if is_finals else ordinary_populations[eid])
+            print(f"Native template confirmed W{week} cumulative_segment_matches={len(matches)} "
                   f"elapsed={perf_counter()-started:.3f}s", file=sys.stderr, flush=True)
         action = "season-transition" if runtime.state.week.week == runtime.clock.weeks_per_year else "transition"
         step(action, f"open-w{week+1}")

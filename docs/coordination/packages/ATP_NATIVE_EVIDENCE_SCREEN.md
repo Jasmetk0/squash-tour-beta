@@ -431,8 +431,8 @@ phase of cold Admin startup. The independent evidence
 [readiness diagnostic](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51506683803/job/159177976279)
 reached ten completed editions and 110 matches on that scale,
 with verified cold ranking through W14. It separates the
-startup and first Tour read measurements. The full-volume
-S2W1 cold and Replay gates still need one complete reported run.
+startup and first Tour read measurements. The subsequent complete
+S2W1 cold and Replay evidence is recorded below.
 
 The [native Finals validity probe](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51505486122/job/159174042788)
 now exercises two authored windows on one ranking: two weeks
@@ -453,3 +453,6 @@ selections without early Draw, and full Replay from the original
 root. It uses one shared ordinary geometry. The historical ATP
 roster, historically effective rules, exact edition approval and
 data rights still require separate evidence.
+
+
+[The W61 portability and reviewed transfer checks](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51516178957/job/159208914106) passed. This establishes reuse of the same ordinary components on a separately bound calendar and admission at two reviewed venues. The per-edition compiler preflight can classify exact authored inputs, while the annual coverage ledger still needs reviewed historical selections.

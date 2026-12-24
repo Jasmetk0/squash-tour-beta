@@ -1,0 +1,155 @@
+"""An original Final Commitment leads to W1 Draw without a live Q decision."""
+import pytest
+
+from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource, SyntheticCommitmentSlot
+from beta_engine.domain.tournaments.prestart_template import project_prestart_timing
+from beta_engine.experiment_gen2.native_creation import _prepare
+from beta_engine.experiment_gen2.ordinary_template_carry import reconstruct_main
+from beta_engine.experiment_gen2.ordinary_template_package import (
+    compile_native_template_package, verify_native_template_package,
+)
+from tests.api.test_gen2_ordinary_template_archived_qualification import _reviewed
+from tests.api.test_gen2_ordinary_template_carry import _group
+from tests.api.test_gen2_ordinary_template_package import CLOCK, EVENT, _create, _selection, _source, timing_template
+from tests.api.test_gen2_ordinary_template_prior_publication import _at, _generation, _package, _pilot, _prior
+from tests.api.test_gen2_ordinary_template_ranking_periods import LIVE, PROPOSAL, period, timeline
+from tests.api.test_gen2_ordinary_template_seed_execution import OPEN28, _exercise_seeded, _seeded
+
+pytestmark = pytest.mark.pr_critical
+DECISIONS = ("retain",) * 43 + ("withdraw",)
+
+
+def _closed(players=tuple("abcdefgh"), *, effective=-1, slot=2, decisions=DECISIONS, version=6):
+    template = timing_template(
+        revision=7, announcement_before_play_weeks=7, first_operation_before_play_weeks=5,
+        main_open_before_play_weeks=5, main_duration_weeks=2, qualification_duration_weeks=2,
+        final_commitment_before_play_weeks=2, draw_before_play_weeks=1,
+    )
+    base = _seeded(OPEN28, with_wc=True)
+    old, = base.editions
+    source = _source(CLOCK, OPEN28, week=2)
+    item = _selection(source, OPEN28, format_template=old.components.format_template, timing_template=template)
+    item = item.model_copy(update={"nominations": old.nominations})
+    timing = project_prestart_timing(
+        template=template, edition=item.binding.timing_ref, schedule_fingerprint=source.schedule.fingerprint,
+        first_play=source.schedule.qualification[0].week,
+    )
+    prior = _prior(players).model_copy(update={"effective": _at(-3), "completed_through": _at(-4)})
+    commitment = None if decisions is None else SyntheticCommitmentSlot(
+        effective=_at(effective), slot=slot, decisions=decisions, source_fingerprint="e"*64,
+    )
+    notice = OpeningNoticeSource(
+        schema_version=f"synthetic_opening_notice.v{version}", record_id=EVENT + "-notice",
+        event_id=EVENT, provenance="Synthetic calendar evidence", source_fingerprint="b"*64,
+        selection_fingerprint=item.notice_target, timing=timing, prior=prior, commitment=commitment,
+        archived_main=(_group(-4), _group(-3, 2, count=21)),
+        archived_qualification=(_group(-2, count=12), _group(-1, count=8)),
+    )
+    return base.model_copy(update={
+        "editions": (item.model_copy(update={"opening_notice": notice}),),
+        "entry_ranking": timeline(period(CLOCK, -3, -1, PROPOSAL), period(CLOCK, 0, 10, LIVE)),
+    })
+
+
+def _players():
+    prior = _reviewed().editions[0].opening_notice.prior
+    return [row.player_id for row in reversed(prior.rows)]
+
+
+@pytest.mark.parametrize("changes,reason", [
+    ({"decisions": None}, "OPENING_COMMITMENT_REQUIRED"),
+    ({"version": 5}, "OPENING_COMMITMENT_REQUIRED"),
+    ({"version": 5, "decisions": None}, "OPENING_COMMITMENT_REQUIRED"),
+    ({"decisions": DECISIONS[:-1]}, "OPENING_COMMITMENT_INCOMPLETE"),
+    ({"decisions": ("withdraw",) + DECISIONS[1:]}, "OPENING_MAIN_WITHDRAWAL"),
+    ({"effective": -2}, "OPENING_COMMITMENT_POSITION"),
+    ({"slot": 1}, "OPENING_COMMITMENT_POSITION"),
+    ({"slot": 3}, "OPENING_COMMITMENT_POSITION"),
+])
+def test_closed_q_requires_complete_prior_evidence(changes, reason):
+    with pytest.raises(ValueError, match=reason):
+        _pilot(_closed(**changes))
+
+
+def test_changed_choice_invalidates_review_and_seals_the_actual_withdrawal():
+    req = _closed(_players())
+    changed = _closed(_players(), decisions=("retain",)*44)
+    with pytest.raises(ValueError, match="NATIVE_TEMPLATE_PACKAGE_MISMATCH"):
+        verify_native_template_package(req, compile_native_template_package(changed))
+    root, facts = _prepare("Synthetic native W52", CLOCK, _generation(96), compile_native_template_package(req))
+    archive = reconstruct_main(root.world, _pilot(req).editions)
+    assert archive.fingerprint == facts["archived_main_fingerprint"]
+    apps = archive.applications()
+    removed, = [a for a in apps if a.status == "withdrawn"]
+    assert removed.origin == "qualification" and removed.origin_position == (-1, 1)
+    assert removed.player_id == max(a.player_id for a in apps if a.origin_position == (-1, 1))
+    assert sum(a.status == "confirmed" for a in apps) == 43
+    assert archive.model_copy(update={"commitments": ()}).fingerprint != archive.fingerprint
+
+
+def _step(tour, stage):
+    due = tour.view()["pending_auto_entry"]
+    assert due["stage"] == stage
+    receipt = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
+    assert receipt["entry"]["week"] == 0
+    tour.save()
+    return receipt["entry"]
+
+
+def _check_schedule(schedule):
+    main = schedule["main_cutoff"][EVENT]
+    final = schedule["final_commitment_fields"][EVENT]
+    assert main["position"] == [-3, 2] and final["position"] == [-1, 2]
+    assert main["selected_main"] == final["selected_main"] and len(main["selected_main"]) == 21
+    assert main["ranking"] == final["ranking"]
+    assert len(final["selected_qualification"]) == 14 and final["qualification_wc_allocation_pending"] == 2
+    return final
+
+
+def test_native_w1_draw_from_original_commitment(tmp_path):
+    request = _closed(_players())
+    cut = {}
+    eligible = set()
+
+    def enter(tour):
+        root, = tour.view()["entry_portfolio"]["edition_lists"]
+        assert len(root["applications"]) == 43
+        assert all(a["status"] == "confirmed" for a in root["applications"])
+        eligible.update(a["player_id"] for a in root["applications"])
+        cut.update(_check_schedule(_step(tour, "schedule")))
+        assert tour.view()["pending_auto_entry"]["stage"] == "draw"
+        assert tour.view()["entry_portfolio"]["saved_slot"] is None
+
+    inputs = _exercise_seeded(tmp_path, OPEN28, 2, request, 96, enter,
+                              notice_cuts=[[0, [EVENT]], [1, [EVENT]], [3, [EVENT]]])
+    assert inputs["entry_field_fingerprint"] == cut["field_fingerprint"]
+    assert inputs["direct_main_player_ids"] == cut["selected_main"]
+    assert inputs["ranking_snapshot_fingerprint"] == cut["ranking"]
+    for field in ("direct_main_player_ids", "wild_card_player_ids", "qualification_player_ids"):
+        assert set(inputs[field]) <= eligible
+    print("W52 Draw W1 from 43 confirmed and 1 withdrawn, no live Entry decision", flush=True)
+
+
+def test_other_w1_decisions_cannot_reopen_the_closed_field(tmp_path):
+    ids = _players()
+    req = _closed(ids)
+    prior = _prior(ids).model_copy(update={"record_id": "other-table"})
+    other = _package(prior, event="synthetic-z", seeded=True)
+    mixed = req.model_copy(update={"editions": req.editions + other.editions})
+    career = _create(tmp_path, mixed, players=96)
+    with career.serve() as tour:
+        initial, live = tour.view()["entry_portfolio"]["edition_lists"]
+        assert all(a["status"] == "provisional" for a in live["applications"])
+        final = _check_schedule(_step(tour, "schedule"))
+        for _ in range(2):
+            decision = _step(tour, "decide")
+            assert set(decision["rankings"]) == {"synthetic-z"}
+            assert tour.view()["entry_portfolio"]["edition_lists"][0] == initial
+    with career.serve() as tour:
+        assert _step(tour, "draw")["outcome"] == "drawn"
+        edition, = tour.view()["state"]["editions"]
+        inputs = edition["canonical_binding"]["draw_input"]
+        assert inputs["entry_field_fingerprint"] == final["field_fingerprint"]
+        saved = tour.view()["saved_head_revision_id"]
+    assert career.audit()["head"] == saved
+    print("W52 mixed W1, two live decisions, cold Draw and replay preserved the closed field")

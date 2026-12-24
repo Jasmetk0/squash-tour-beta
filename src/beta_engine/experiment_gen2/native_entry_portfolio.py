@@ -271,6 +271,9 @@ class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
         timing = self.opening_notice.timing
         expected = self.opening_notice.resolved_dates(self.first_play)
         live = self.dates()
+        commitment = self.opening_notice.commitment
+        if commitment and commitment.slot != self.decision_slots_per_week:
+            raise ValueError("OPENING_COMMITMENT_POSITION")
         if self.opening_notice.prior is not None:
             if (self.entry_timing != timing
                     or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_slots)):
@@ -634,18 +637,37 @@ def _root_main(rt, pilot):
     return archived
 
 
-def _archived_cuts(rt, specs, archived):
-    """Recover the actual Main cut from the sealed batch, before any W1 choices."""
+def _closed_at_root(spec):
+    return has_archived_main(spec) and spec.opening_notice.commitment is not None
+
+
+def _final_evidence(spec, field, evidence):
+    # The Draw owner resolves WC eligibility later. Only direct Q places
+    # are assigned at commitment, before any substitutions.
+    q_wc = spec.initial_qualification_wild_cards
+    selected = field.qualification_player_ids
+    if q_wc is not None:
+        pending = len(q_wc.nominees)
+        selected = selected[:spec.shape.qualification_entrants - pending]
+        evidence = {**evidence, "qualification_wc_allocation_pending": pending}
+    return {**evidence, "selected_qualification": list(selected)}
+
+
+def _archived_cuts(rt, specs, archived, *, final=False):
+    """Recover the exact field at a dated cut from the sealed applications."""
     origins = archived.origins()
+    confirmed = {a.application_id for a in archived.applications() if a.status == "confirmed"} if final else set()
+    stage = "final_commitment" if final else "main_close"
     cuts = {}
     for spec in specs:
         ranking = spec.bound_notice(rt)
-        close = spec.dates()["main_close"]
+        close = spec.dates()[stage]
         rows = tuple(row for group in origins.values() for row in group.values()
-                     if row.event_id == spec.edition_id and row.entry_window == "main")
+                     if row.event_id == spec.edition_id
+                     and (row.application_id in confirmed if final else row.entry_window == "main"))
         field = resolve_calendar_entry_field(
             _entry_schedule(spec), ranking=ranking, submissions=rows, capacity=native_qmain.entry_capacity(spec),
-            as_of=close, stage="main_close", decision_slot=spec.decision_slots_per_week,
+            as_of=close, stage=stage, decision_slot=spec.decision_slots_per_week,
             archived_main=(ranking, origins),
         )
         cuts[spec.edition_id] = {
@@ -653,6 +675,9 @@ def _archived_cuts(rt, specs, archived):
             "ranking": ranking.ranking_snapshot_fingerprint,
             "position": [close.ordinal, spec.decision_slots_per_week],
         }
+        if final:
+            evidence = {**cuts[spec.edition_id], "field_fingerprint": field.fingerprint}
+            cuts[spec.edition_id] = _final_evidence(spec, field, evidence)
     return cuts
 
 
@@ -661,9 +686,13 @@ def _schedule_facts(rt, pilot):
     if archived := _root_main(rt, pilot):
         facts["archived_main_fingerprint"] = archived.fingerprint
         closed = [s for s in archived_specs(pilot)
-                  if s.opening_notice.prior is not None and s.availability_policy == CONCRETE_AVAILABILITY]
+                  if s.opening_notice.prior is not None
+                  and (s.availability_policy == CONCRETE_AVAILABILITY or _closed_at_root(s))]
         if closed:
             facts["main_cutoff"] = _archived_cuts(rt, closed, archived)
+        committed = [s for s in closed if _closed_at_root(s)]
+        if committed:
+            facts["final_commitment_fields"] = _archived_cuts(rt, committed, archived, final=True)
     return facts
 
 
@@ -805,7 +834,8 @@ def _previous_carry(rt, pilot, position, *, portfolio_fingerprint):
     """What the exact earlier slot of ``_previous`` carries; see ``_carried``."""
     command = _previous_command(pilot, position)
     if command is None:
-        if position == (0, 1) and (archived := _root_main(rt, pilot)):
+        if (position == (0, 1) or any(_closed_at_root(s) for s in pilot.editions)) and (
+                archived := _root_main(rt, pilot)):
             return archived.applications(), ()
         return (), ()
 
@@ -888,6 +918,11 @@ def _applications_by_edition(rt, pilot, last_command, last, parsed, fingerprint)
     if entry_evidence.result_format(rt) is None:
         return lists
     consumed, dropped = _closed_list_commands(pilot, last["week"])
+    root_lists = {s.edition_id for s in pilot.editions if _closed_at_root(s) and s.edition_id not in lists}
+    if root_lists:
+        for app in _root_main(rt, pilot).applications():
+            if app.edition_id in root_lists:
+                lists.setdefault(app.edition_id, []).append(app)
     for week, command in sorted({*consumed, *dropped}):
         entry = last if command == last_command else _entry(
             rt, pilot, command, portfolio_fingerprint=fingerprint)
@@ -920,9 +955,11 @@ def _closed_list_commands(pilot, week_ordinal):
             continue
         before = bisect_left(weeks, spec.draw_week.ordinal) - 1
         if before < 0:
-            raise G2IntegrityError("A drawn Edition has no earlier Entry decision")
-        week = weeks[before]
-        consumed.setdefault((week, key(week, "decide", slots[week])), set()).add(spec.edition_id)
+            if not _closed_at_root(spec):
+                raise G2IntegrityError("A drawn Edition has no earlier Entry decision")
+        else:
+            week = weeks[before]
+            consumed.setdefault((week, key(week, "decide", slots[week])), set()).add(spec.edition_id)
         first = spec.draw_week.ordinal + 1
         if spec.availability_policy == CONCRETE_AVAILABILITY:
             first = max(first, spec.week.ordinal)
@@ -1230,6 +1267,15 @@ def _receipt_position(rt):
             rt.run_id, rt.pointer_id, rt.branch_id, rt.head_id, rt.head_root, rt.draft_version)
 
 
+def _signed_commitment(rt, pilot, spec, fingerprint):
+    schedule = _entry(rt, pilot, key(0, "schedule"), portfolio_fingerprint=fingerprint)
+    final = schedule.get("final_commitment_fields", {}).get(spec.edition_id)
+    if not final or final.get("position") != [-1, spec.decision_slots_per_week]:
+        raise G2IntegrityError("Missing original Final Commitment for W1 Draw")
+    return final
+
+
+
 def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, portfolio_fingerprint):
     if not _entry_notices(rt, pilot, state, (spec,), portfolio_fingerprint):
         raise ValueError("Portfolio Draw requires its actual Saved announcement")
@@ -1240,7 +1286,12 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, por
     position = (0, 1) if isinstance(main_close, PrestartWeek) else (main_close.ordinal, spec.decision_slots_per_week)
     before = _receipt_position(rt)
     memo = entry_evidence.active(rt)
-    if memo is None:
+    final = None
+    if _closed_at_root(spec):
+        final = _signed_commitment(rt, pilot, spec, portfolio_fingerprint)
+        rankings = {spec.edition_id: final["ranking"]}
+        main_close_proof = None
+    elif memo is None:
         close = _entry(rt, pilot, key(position[0], "decide", position[1]),
                        portfolio_fingerprint=portfolio_fingerprint)
         rankings = close["rankings"]
@@ -1284,6 +1335,8 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, por
         capacity=native_qmain.entry_capacity(spec), as_of=life.week, stage="draw",
         archived_main=(spec.bound_notice(rt), origins) if archived else None,
     )
+    if final and field.fingerprint != final["field_fingerprint"]:
+        raise G2IntegrityError("W1 Draw differs from archived Final Commitment")
     return snapshot, ranking, field
 
 
@@ -1376,19 +1429,7 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
             evidence = {"selected_main": list(field.direct_main_player_ids),
                         "ranking": snapshot.fingerprint, "position": list(position)}
             if final:
-                q_wc = spec.initial_qualification_wild_cards
-                if q_wc is None:
-                    new_final[eid] = {**evidence, "selected_qualification": list(field.qualification_player_ids)}
-                else:
-                    # Warnings at Final Commitment are provisional: the signed
-                    # Draw command resolves both WC lanes and rechecks the exact
-                    # resulting participants. Do not label reserved Q places
-                    # as ordinary direct acceptances in this earlier snapshot.
-                    direct_count = spec.shape.qualification_entrants - len(q_wc.nominees)
-                    new_final[eid] = {
-                        **evidence, "selected_qualification": list(field.qualification_player_ids[:direct_count]),
-                        "qualification_wc_allocation_pending": len(q_wc.nominees),
-                    }
+                new_final[eid] = _final_evidence(spec, field, evidence)
             else:
                 current_cuts[eid] = evidence
 
@@ -1641,6 +1682,12 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     ):
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan")
 
+    if _closed_at_root(spec):
+        owner = portfolio_fingerprint or pilot.fingerprint
+        verify_opening_notices(rt, pilot, owner)
+        final = _signed_commitment(rt, pilot, spec, owner)
+        if binding.draw_input.entry_field_fingerprint != final["field_fingerprint"]:
+            raise G2IntegrityError("Saved W1 Draw differs from archived Final Commitment")
     wild_cards = None
     if spec.initial_main_wild_cards is not None:
         try:

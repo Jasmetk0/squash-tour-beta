@@ -47,11 +47,20 @@ class SyntheticEntrySlot(FrozenInput):
 SyntheticMainSlot = SyntheticEntrySlot
 
 
+class SyntheticCommitmentSlot(FrozenInput):
+    """Explicit decisions in slot order, then by player ID within a slot."""
+
+    effective: PrestartWeek
+    slot: int = Field(strict=True, ge=1)
+    source_fingerprint: Digest
+    decisions: tuple[Literal["retain", "withdraw"], ...] = Field(min_length=1)
+
+
 class OpeningNoticeSource(FrozenInput):
-    """The owner is only known at creation. v4 and v5 include the prior publication."""
+    """The owner is only known at creation. v6 closes Q before W1."""
 
     schema_version: Literal["synthetic_opening_notice.v1", "synthetic_opening_notice.v2", "synthetic_opening_notice.v3",
-                            "synthetic_opening_notice.v4", "synthetic_opening_notice.v5"]
+                            "synthetic_opening_notice.v4", "synthetic_opening_notice.v5", "synthetic_opening_notice.v6"]
     record_id: str = Field(min_length=1)
     provenance: str = Field(pattern=r"\S")
     source_fingerprint: Digest
@@ -62,15 +71,19 @@ class OpeningNoticeSource(FrozenInput):
     archived_main: tuple[SyntheticEntrySlot, ...] = Field(default=(), exclude_if=lambda value: not value)
     archived_qualification: tuple[SyntheticEntrySlot, ...] = Field(default=(), exclude_if=lambda value: not value)
 
+    commitment: SyntheticCommitmentSlot | None = Field(default=None, exclude_if=lambda v: v is None)
+
     @property
     def archived_slots(self):
         return self.archived_main + self.archived_qualification
 
     @model_validator(mode="after")
     def check_timing_version(self):
-        if self.schema_version.endswith(".v5") != bool(self.archived_qualification):
+        if self.schema_version.endswith(".v6") != (self.commitment is not None):
+            raise ValueError("OPENING_COMMITMENT_REQUIRED")
+        if self.schema_version.endswith((".v5", ".v6")) != bool(self.archived_qualification):
             raise ValueError("OPENING_HISTORICAL_Q_SLOTS_REQUIRED")
-        prior = self.schema_version.endswith((".v4", ".v5"))
+        prior = self.schema_version.endswith((".v4", ".v5", ".v6"))
         if prior != isinstance(self.timing, PrestartEntryTiming) or prior != (self.prior is not None):
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_REQUIRED")
         if (prior or self.schema_version.endswith(".v3")) != bool(self.archived_main):
@@ -94,11 +107,29 @@ class OpeningNoticeSource(FrozenInput):
                 raise ValueError("OPENING_HISTORICAL_ENTRY_WINDOW")
         elif q_open != 0:
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
-        if (not 0 <= dates["qualification_close"].ordinal < self.timing.draw.ordinal < play.ordinal
+        close = dates["qualification_close"]
+        if self.commitment:
+            self._check_commitment(close, dates["final_commitment"])
+        elif close.ordinal < 0:
+            raise ValueError("OPENING_COMMITMENT_REQUIRED")
+        if (not close.ordinal < self.timing.draw.ordinal < play.ordinal
                 or self.prior.effective != dates["ranking_publication_week"]
                 or self.prior.record_id == self.record_id):
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
         return dates
+
+    def _check_commitment(self, close, deadline):
+        decision = self.commitment
+        last = self.archived_qualification[-1]
+        if (close.ordinal != -1 or close != deadline or decision.effective != close
+                or self.timing.draw.ordinal != 0
+                or (last.week_ordinal, last.slot) >= (close.ordinal, decision.slot)):
+            raise ValueError("OPENING_COMMITMENT_POSITION")
+        if len(decision.decisions) != sum(s.count for s in self.archived_slots):
+            raise ValueError("OPENING_COMMITMENT_INCOMPLETE")
+        # A vacated direct place needs a separately reviewed promotion.
+        if "withdraw" in decision.decisions[:sum(s.count for s in self.archived_main)]:
+            raise ValueError("OPENING_MAIN_WITHDRAWAL_REQUIRES_PROMOTION")
 
     def bind(self, *, run_id, branch_id, event_id, version, play):
         notice = PublicAnnouncement(

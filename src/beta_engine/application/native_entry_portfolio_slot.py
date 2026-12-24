@@ -200,8 +200,10 @@ def resolve_origin_submissions(applications, resolution_for_position, *, cache=N
 
 
 def _matches_archived_cut(binding, schedule, dates):
-    return (binding.timing == schedule.timing
-            and dates["main_close"].ordinal < 0 <= dates["qualification_close"].ordinal)
+    close = dates["qualification_close"].ordinal
+    boundary_draw = close == dates["final_commitment"].ordinal == -1 and schedule.timing.draw.ordinal == 0
+    return (binding.timing == schedule.timing and dates["main_close"].ordinal < 0
+            and (close >= 0 or boundary_draw))
 
 
 def _original_window(schedule, dates, row, archived_main):

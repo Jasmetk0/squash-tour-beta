@@ -10,25 +10,36 @@ from beta_engine.application.automatic_entry_plan import plan_reviewed_entry_slo
 from beta_engine.application.calendar_initial_world import derive_calendar_bootstrap_lifecycle
 from beta_engine.application.fax_preseason import PreseasonSource, preseason_decisions
 from beta_engine.application.native_entry_portfolio_slot import origin_submissions
-from beta_engine.domain.calendar.prestart_week import entry_position
+from beta_engine.domain.calendar.prestart_week import PrestartWeek, entry_position
 from beta_engine.domain.players.prestart_turn_pro import TURN_PRO, PrestartTurnPro
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.application_validation_authority import ResolvedApplicationValidationSlot
-from beta_engine.domain.tournaments.entry_portfolio import PortfolioApplication
+from beta_engine.domain.tournaments.entry_portfolio import (
+    EntryOpening, EntryPortfolioResult, EntryPreference, FrozenEntryPortfolio, PortfolioApplication,
+    resolve_entry_portfolio,
+)
 from beta_engine.domain.tournaments.prestart_participation import (
     PARTICIPATION, HistoricalEntryReview, PrestartParticipation,
 )
 
 
+class _HistoricalPortfolio(FrozenEntryPortfolio):
+    """Same decision contract on an original week outside the live clock."""
+
+    week: PrestartWeek
+
+
 class ArchivedMain(FrozenInput):
     resolutions: tuple[ResolvedApplicationValidationSlot, ...]
+    commitments: tuple[EntryPortfolioResult, ...] = ()
 
     def origins(self):
         return {r.slot.decision_position: origin_submissions(r.slot.decision_position, r)
                 for r in self.resolutions}
 
     def applications(self):
+        statuses = {a.application_id: a.status for result in self.commitments for a in result.applications}
         # Technical labels only, in original slot order with a canonical tie break.
         # The live portfolio re-evaluates preferences at the first W1 decision.
         priorities = defaultdict(int)
@@ -41,12 +52,19 @@ class ArchivedMain(FrozenInput):
                 rows.append(PortfolioApplication(
                     edition_id=submission.event_id, player_id=pid, origin=submission.entry_window, priority=priorities[pid],
                     application_id=submission.application_id, origin_position=submission.decision_position,
+                    status=statuses.get(submission.application_id, "provisional"),
                 ))
         return tuple(sorted(rows, key=lambda a: a.key))
 
     @property
     def fingerprint(self):
         slots = [r.fingerprint for r in self.resolutions]
+        if self.commitments:
+            return canonical_hash({
+                "schema": "archived_final_commitment.v1", "slots": slots,
+                "results": [r.model_dump(mode="json") for r in self.commitments],
+                "priorities": [[a.application_id, a.priority] for a in self.applications()],
+            })
         if len({v.event_id for r in self.resolutions for v in r.validations}) == 1:
             return canonical_hash(slots)  # Existing single-Edition roots.
         return canonical_hash({
@@ -161,4 +179,33 @@ def reconstruct_main(world, specs):
         if any(v.outcome != "valid" for v in resolved.validations):
             raise ValueError("OPENING_INVALID_SUBMISSION")
         resolutions.append(resolved)
-    return ArchivedMain(resolutions=tuple(resolutions))
+    archive = ArchivedMain(resolutions=tuple(resolutions))
+    closing = sorted((s for s in specs if s.opening_notice.commitment), key=lambda s: s.edition_id)
+    if not closing:
+        return archive
+    applications = archive.applications()
+    results = tuple(_resolve_commitment(life, s, applications) for s in closing)
+    return archive.model_copy(update={"commitments": results})
+
+
+def _resolve_commitment(life, spec, applications):
+    # Reuse the same portfolio resolver as a live slot. Only already validated
+    # applications for this Edition can be retained or withdrawn at the cut.
+    source = spec.opening_notice.commitment
+    eid = spec.edition_id
+    rows = tuple(a for a in applications if a.edition_id == eid)
+    ordered = sorted(rows, key=lambda a: (a.origin_position, a.player_id))
+    frozen = _HistoricalPortfolio(
+        run_id=life.run_id, branch_id=life.branch_id, week=source.effective, slot=source.slot,
+        openings=(EntryOpening(edition_id=eid, window="qualification", final_commitment=True,
+                               source_fingerprint=spec.fingerprint),),
+        eligible=tuple(a.key for a in rows), applications=rows,
+    )
+    choices = tuple(EntryPreference(
+        player_id=a.player_id, edition_id=eid, interested=decision == "retain", score=0.0,
+        evidence=canonical_hash([source.source_fingerprint, frozen.position, a.application_id, decision]),
+    ) for a, decision in zip(ordered, source.decisions, strict=True))
+    result = resolve_entry_portfolio(frozen, choices)
+    if any(a.status == "provisional" for a in result.applications):
+        raise ValueError("OPENING_COMMITMENT_INCOMPLETE")
+    return result

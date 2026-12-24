@@ -49,6 +49,13 @@ def _require_entry_publication(runtime, pilot, spec, fingerprint):
     dates = spec.dates()
     start, end = max(0, dates["main_open"].ordinal), dates["qualification_close"].ordinal
     cut = dates["main_close"].ordinal
+    if end < 0:
+        # verify_draw has independently reconstructed the signed Schedule.
+        # No live decision exists for this Edition, even in a mixed portfolio.
+        final = portfolio._signed_commitment(runtime, pilot, spec, pilot.fingerprint)
+        if final["ranking"] != fingerprint:
+            raise ValueError("SAVED_TEMPLATE_ENTRY_PUBLICATION_MISMATCH")
+        return
     pending = {
         portfolio.key(week, "decide", slot): (week, slot)
         for week in range(start, end + 1)

@@ -2,7 +2,9 @@
 from beta_engine.application.automatic_entry_plan import plan_historical_entry_slot
 from beta_engine.application.prestart_draw import _saved_history
 from beta_engine.domain.tournaments.calendar_tour import effective_policy, ranking_week
-from beta_engine.domain.tournaments.opening_template_package import verify_saved_opening_entry
+from beta_engine.domain.tournaments.opening_template_package import (
+    verify_saved_opening_entry, verify_saved_opening_reviews,
+)
 from beta_engine.infrastructure.db.calendar_tour import saved_tour
 
 
@@ -33,7 +35,11 @@ def saved_opening_publication(repository, source, *, run_id, branch_id, event_id
 def saved_opening_entry_slot(repository, source, *, run_id, branch_id, week, decision_slot_ordinal):
     """Read-only reconstruction of one whole slot. No ranking or new Tour entry."""
     _, scope, packages, lifecycle = _saved_history(repository, run_id, branch_id)
-    return plan_historical_entry_slot(
+    reviewed = verify_saved_opening_reviews(source, state=packages, lifecycle=lifecycle)
+    resolved = plan_historical_entry_slot(
         packages, lifecycle, **scope, week=week, decision_slot_ordinal=decision_slot_ordinal,
-        clock=lifecycle.week.calendar, opening_source=source,
+        clock=lifecycle.week.calendar,
     )
+    if not any(d.event_id in reviewed for d in resolved.slot.decisions):
+        raise ValueError("OPENING_UNRELATED_SLOT")
+    return resolved

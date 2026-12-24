@@ -39,5 +39,11 @@ jobs:
       - name: Verify historical Main applications on synthetic data
         run: |
           python -V
-          git grep -l -E 'plan_historical_entry_slot|_require_distinct_actions|automatic_entry_plan' -- tests/ || true
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_opening.py tests/api/test_prestart_eligibility.py -k 'test_reviewed_historical_main_waits_for_exact_live_publication or test_opening_status_cannot_establish_earlier_eligibility or test_wrong_window_policy_and_future_publication_fail or test_native_opening_saved_publication_at_policy_change'
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_opening.py::test_reviewed_historical_main_waits_for_exact_live_publication &
+          opening=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_automatic_prestart_validation.py -k '52-1-None or duplicate or corrupt_audit' &
+          original=$!
+          status=0
+          wait "$opening" || status=1
+          wait "$original" || status=1
+          exit "$status"

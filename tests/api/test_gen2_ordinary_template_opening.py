@@ -15,6 +15,9 @@ from beta_engine.domain.tournaments.opening_template_package import (
     project_opening_timing, verify_saved_opening_entry,
 )
 from beta_engine.domain.tournaments.prestart_entry import ANNOUNCEMENT, PublicAnnouncement, edition_version
+from beta_engine.infrastructure.db.application_validation_slots import load_saved_application_validation_slots
+from beta_engine.infrastructure.db.tournament_application_submissions import load_saved_application_submissions
+from tests.api.test_automatic_prestart_validation import URL as AUTOMATIC
 from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour, setup
 from tests.api.test_gen2_ordinary_template_prestart import _ref
 from tests.api.test_gen2_ordinary_template_prestart_package import _adopt, _row, _state
@@ -23,7 +26,7 @@ from tests.api.test_native_canonical_knockout_turn_pro_v87 import _v87
 from tests.api.test_prestart_eligibility import DecisionWindow, pro_record, save_packages
 from tests.api.test_prestart_entry import dump
 from tests.api.test_run_edition_entry_timing_api import EVENT, document
-from tests.api.test_saved_revision_history_api import ApiServer
+from tests.api.test_saved_revision_history_api import ApiServer, _request
 from tests.domain.test_ordinary_edition_template import timing_template
 
 pytestmark = pytest.mark.pr_critical
@@ -285,6 +288,49 @@ def _submitted(repo, source):
     return tuple(rows)
 
 
+def _commit_original_slots(server, source, path):
+    repo = server.app.state.runtime.repository
+    url = server.base_url + AUTOMATIC
+    fingerprints = set()
+    for ordinal in (-2, -1):
+        at = entry_position(CLOCK, ordinal)
+        slot = saved_opening_entry_slot(repo, source, **SCOPE, week=at, decision_slot_ordinal=1)
+        head = repo.get_branch_revision_state(branch_id="branch")
+        request = {
+            "expected_week": at.model_dump(mode="json"),
+            "expected_revision_id": head.saved_head_revision_id,
+            "decision_slot_ordinal": 1,
+        }
+        before = dump(path)
+        code, preview = _request("POST", url + "preview", request)
+        assert code == 200, preview
+        assert preview["validation_fingerprint"] == slot.fingerprint
+        assert dump(path) == before
+        command_data = request | {
+            "expected_" + key: preview[key] for key in (
+                "entry_slot_fingerprint", "position_fingerprint", "validation_fingerprint",
+            )
+        }
+        code, result = _request("POST", url + "commit", command_data)
+        assert code == 200, result
+        assert result["valid_submission_count"] == 3 and not result["already_applied"]
+        assert not result["first_tour_entry_trigger_fingerprints"]
+        assert _request("POST", url + "commit", command_data)[1]["already_applied"]
+        save_packages(server)
+        fingerprints.add(slot.fingerprint)
+    assert len(fingerprints) == 2
+    return fingerprints
+
+
+def _check_persisted_slots(repo, fingerprints, submitted):
+    payload = repo.get_branch_revision_state(branch_id="branch").saved_revision.payload
+    validations = load_saved_application_validation_slots(payload, **SCOPE)
+    rows = load_saved_application_submissions(payload, **SCOPE)
+    assert len(validations) == 2 and {v.fingerprint for v in validations} == fingerprints
+    assert len(rows) == 6
+    assert sorted(s.model_dump_json() for s in rows) == sorted(s.model_dump_json() for s in submitted)
+
+
 def test_reviewed_historical_main_waits_for_exact_live_publication(tmp_path, monkeypatch):
     _v87(monkeypatch, min_age=26, max_age=30)
     path = tmp_path / "long-main.db"
@@ -318,6 +364,8 @@ def test_reviewed_historical_main_waits_for_exact_live_publication(tmp_path, mon
         binding, play = verify_saved_opening_entry(source, state=state, lifecycle=life, event_id=eid)
         assert AnnouncedOpeningMain.model_validate_json(binding.model_dump_json()) == binding
         submitted = _submitted(repo, source)
+        fingerprints = _commit_original_slots(server, source, path)
+        _check_persisted_slots(repo, fingerprints, submitted)
         with pytest.raises(ValueError, match="UNREVIEWED_APPLICATION"):
             saved_opening_entry_slot(
                 repo, source.model_copy(update={"actions": source.actions[1:], "professionals": source.professionals[1:]}),
@@ -341,6 +389,7 @@ def test_reviewed_historical_main_waits_for_exact_live_publication(tmp_path, mon
     with ApiServer(database_url=db) as server:
         repo = server.app.state.runtime.repository
         before = dump(path)
+        _check_persisted_slots(repo, fingerprints, submitted)
         assert _submitted(repo, source.model_copy(update={"actions": source.actions[::-1]})) == submitted
         snapshot = saved_opening_publication(repo, source, **SCOPE, event_id=eid)
         assert snapshot.week.week == 3 and snapshot.policy == LATER

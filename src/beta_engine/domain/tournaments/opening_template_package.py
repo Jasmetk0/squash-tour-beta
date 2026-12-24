@@ -3,12 +3,13 @@
 The Calendar document records facts before W1. It never contains a prospective
 Official snapshot and it never registers an Edition in a live Portfolio.
 """
+import json
 from typing import Literal
 
 from pydantic import Field
 
 from beta_engine.domain.calendar.prestart_week import entry_position
-from beta_engine.domain.players.prestart_turn_pro import PrestartTurnPro
+from beta_engine.domain.players.prestart_turn_pro import TURN_PRO, PrestartTurnPro
 from beta_engine.domain.prestart_history import historical_records
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
@@ -22,7 +23,7 @@ from beta_engine.domain.tournaments.prestart_entry import (
     ANNOUNCEMENT, BINDING, PublicAnnouncement, edition_version,
 )
 from beta_engine.domain.tournaments.prestart_participation import (
-    HistoricalEntryReview, PrestartParticipation, participation_index, require_distinct_slot_actions,
+    PARTICIPATION, HistoricalEntryReview, PrestartParticipation, participation_index, require_distinct_slot_actions,
 )
 from beta_engine.domain.tournaments.prestart_template import calendar_template_play
 from beta_engine.domain.tournaments.prestart_template_package import (
@@ -170,3 +171,37 @@ def verify_saved_opening_entry(source, *, state, lifecycle, event_id):
         raise ValueError("OPENING_UNKNOWN_EDITION")
     review = reviews[event_id]
     return review.binding, review.play
+
+
+def _saved_opening_source(version, entities):
+    # Reconstruct only the document that owns the decisions. The verifier
+    # below also checks all entities, external Turn Pro references and the
+    # original package fingerprint, including the complete timing selection.
+    return OpeningEntrySource.model_validate_json(json.dumps({
+        "schema_version": version.provenance["schema"],
+        "package_id": version.package_id,
+        "revision": version.source_version,
+        "selections": version.provenance.get("selections"),
+        "entry_ranking": version.provenance.get("entry_ranking"),
+        "professionals": [e.payload for e in entities if e.entity_kind == TURN_PRO],
+        "actions": [e.payload for e in entities if e.entity_kind == PARTICIPATION],
+    }))
+
+
+def opening_reviews_for_slot(state, lifecycle, actions):
+    """Select by Saved origin. No timing or participant list comes from the HTTP request."""
+    versions = [v for v in state.package_versions if v.provenance.get("schema") == "opening_entry_source.v1"]
+    if not versions:
+        return {}
+    ids = {action.record_id for action in actions}
+    reviews = {}
+    for version in versions:
+        entities = [e for e in state.entities if e.source_package_id == version.package_id]
+        if not any(e.entity_kind == PARTICIPATION and e.source_entity_id in ids for e in entities):
+            continue
+        source = _saved_opening_source(version, entities)
+        selected = verify_saved_opening_reviews(source, state=state, lifecycle=lifecycle)
+        if reviews.keys() & selected.keys():
+            raise ValueError("OPENING_NOTICE_CONFLICT")
+        reviews.update(selected)
+    return reviews

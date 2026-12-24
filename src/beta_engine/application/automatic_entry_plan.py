@@ -1,7 +1,7 @@
 """Plan an automatic Entry slot from already authenticated immutable inputs."""
 
 import json
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import ClassVar
 
 from beta_engine.application.prestart_entry_timing import planned_opening
@@ -269,9 +269,12 @@ class _ValidationBatch:
 
 
 def _build_historical_authority(packages, life, week, ordinal):
+    from beta_engine.domain.tournaments.opening_template_package import opening_reviews_for_slot
+
     slot, actions = _historical_slot(packages, life, week, ordinal)
     pros = historical_professionals(packages)
-    return _HistoricalAuthority(slot, life, actions, pros)
+    reviews = opening_reviews_for_slot(packages, life, actions.values())
+    return _HistoricalAuthority(slot, life, actions, pros, reviews)
 
 
 def plan_historical_entry_slot(
@@ -283,7 +286,6 @@ def plan_historical_entry_slot(
     week: PrestartWeek,
     decision_slot_ordinal: int,
     clock,
-    opening_source=None,
 ) -> ResolvedApplicationValidationSlot:
     """Reconstruct evidence from authenticated Package and opening lifecycle.
 
@@ -306,13 +308,6 @@ def plan_historical_entry_slot(
     authority = _build_historical_authority(
         packages, lifecycle, week, decision_slot_ordinal
     )
-    if opening_source is not None:
-        from beta_engine.domain.tournaments.opening_template_package import verify_saved_opening_reviews
-
-        reviews = verify_saved_opening_reviews(opening_source, state=packages, lifecycle=lifecycle)
-        if not any(d.event_id in reviews for d in authority.slot.decisions):
-            raise ValueError("OPENING_UNRELATED_SLOT")
-        authority = replace(authority, opening_reviews=reviews)
     scope = {"run_id": run_id, "branch_id": branch_id}
     return _resolve_slot(authority, packages, clock, scope, week)
 

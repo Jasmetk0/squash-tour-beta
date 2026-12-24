@@ -41,7 +41,7 @@ def _beat(path):
 
 def _parent(path):
     with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn"), max_tasks_per_child=1,
-                             initializer=replay_segments._end_with_parent) as pool:
+                             initializer=replay_segments.end_with_parent) as pool:
         pool.submit(_beat, path).result()
 
 

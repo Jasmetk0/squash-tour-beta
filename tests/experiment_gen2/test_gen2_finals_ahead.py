@@ -1,10 +1,11 @@
 """Advance validation may only spare admission the events a child already proved irrelevant."""
 import multiprocessing
 import os
+import queue
 import signal
 import sys
+import threading
 import time
-from collections import deque
 from types import SimpleNamespace
 
 import pytest
@@ -18,6 +19,7 @@ from beta_engine.experiment_gen2 import (
     runtime_l5,
 )
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from tests.experiment_gen2.stuck_helpers import new_processes_never_start
 from tests.experiment_gen2.test_grouped_finals_match_history import (  # noqa: F401
     archive,
     select_model,
@@ -33,14 +35,15 @@ class Child:
 
     def __init__(self, *, target, args, daemon):
         assert daemon and target is finals_ahead._validate
-        self.work, self.running = (target, args), False
+        (self.source, self.pipe), self.running = args, False
         Child.made.append(self)
 
     def start(self):
-        target, (source, digests, pipe) = self.work
-        target(source, digests[:self.limit], pipe)
+        self.digests = self.pipe.recv()
+        self.pipe.recv = lambda: self.digests[:self.limit]
+        finals_ahead._validate(self.source, self.pipe)
         self.running = self.limit is not None
-        pipe.ended = not self.running
+        self.pipe.other.ended = not self.running
 
     def terminate(self):
         self.running = False
@@ -55,19 +58,21 @@ class Child:
 
 
 class Pipe:
-    def __init__(self):
-        self.sent, self.ended = deque(), False
+    """One end of a pipe within this process."""
 
-    def send(self, answer):
-        self.sent.append(answer)
+    def __init__(self):
+        self.received, self.other, self.ended = queue.Queue(), self, False
+
+    def send(self, message):
+        self.other.received.put(message)
 
     def poll(self):
-        return bool(self.sent) or self.ended
+        return not self.received.empty() or self.ended
 
     def recv(self):
-        if not self.sent:
+        if self.ended and self.received.empty():
             raise EOFError
-        return self.sent.popleft()
+        return self.received.get(timeout=10)
 
     def close(self):
         pass
@@ -75,8 +80,9 @@ class Pipe:
 
 def _context(name):
     assert name == "spawn"
-    pipe = Pipe()
-    return SimpleNamespace(Process=Child, Pipe=lambda duplex: (pipe, pipe))
+    ours, theirs = Pipe(), Pipe()
+    ours.other, theirs.other = theirs, ours
+    return SimpleNamespace(Process=Child, Pipe=lambda: (ours, theirs))
 
 
 @pytest.fixture
@@ -126,7 +132,7 @@ def test_admission_decodes_only_the_finals_and_still_reads_every_row(career):
     finals_ahead.after_save(rt)
     finals_ahead.after_save(rt)
     ahead, = Child.made
-    assert len(ahead.work[1][1]) == 10  # D1 and D2, not D10
+    assert len(ahead.digests) == 10  # D1 and D2, not D10
     reads = rt.counters.blobs_read
     assert _ids(rt, "D2:m4", "D1:m4") == ["D2:m4", "D1:m4"]
     assert sorted(decoded) == ["D1:m4", "D2:m4"]
@@ -164,7 +170,7 @@ def test_work_for_other_finals_goes_on_after_a_lookup_took_its_own(career, monke
     assert not Child.made[0].running and list(ahead._waiting) == others
     monkeypatch.setattr(Child, "limit", None)
     finals_ahead.after_save(rt)
-    assert Child.made[1].work[1][1] == others
+    assert Child.made[1].digests == others
     assert _ids(rt, "D2:m4") == ["D2:m4"] and decoded[4:] == ["D2:m4"]
 
 
@@ -192,7 +198,7 @@ def test_another_history_of_the_same_length_is_noticed(career):
     segment = seq.append(rt.store, digests, [f"match:D1:m{n}" for n in range(5)], start=seq.base)
     rt.store.index_put([("match", f"D1:m{n}", segment, n) for n in range(5)])
     finals_ahead.after_save(rt)
-    assert [len(child.work[1][1]) for child in Child.made] == [5, 5] and Child.made[1].work[1][1] == digests
+    assert [len(child.digests) for child in Child.made] == [5, 5] and Child.made[1].digests == digests
 
 
 @pytest.mark.parametrize("damage", ["UPDATE l5_blobs SET body=x'00' WHERE digest=?",
@@ -337,14 +343,14 @@ def _validate_with(work):
     return start
 
 
-def _answer(source, digests, answers):
+def _answer(source, answers):
     archive_workers._match_ids = _named
-    finals_ahead._validate(source, digests, answers)
+    finals_ahead._validate(source, answers)
 
 
-def _hang(source, digests, answers):
+def _hang(source, answers):
     archive_workers._match_ids = _slow
-    finals_ahead._validate(source, digests, answers)
+    finals_ahead._validate(source, answers)
 
 
 def test_answers_of_a_real_child_arrive(career, monkeypatch):
@@ -363,6 +369,25 @@ def test_closing_the_store_ends_a_working_child_and_twice_is_harmless(career, mo
     rt.store.close()
     assert not child.is_alive() and child not in multiprocessing.active_children()
     rt.store.close()
+
+
+def test_a_save_never_waits_for_a_child_that_does_not_start(career, monkeypatch, tmp_path):
+    """The list of a long season is larger than the pipe through which the child gets it."""
+    rt, _, _ = career
+    ahead = finals_ahead.FinalsAhead()
+    monkeypatch.setattr(finals_ahead.multiprocessing, "get_context", SPAWN)
+    owner = rt.run_id, rt.branch_id
+    ahead._waiting = {f"{number:064x}": owner for number in range(5000)}
+    with new_processes_never_start(tmp_path):
+        threads = threading.active_count()
+        start = threading.Thread(target=ahead._start, args=(rt, owner), daemon=True)
+        start.start()
+        start.join(20)
+        assert not start.is_alive(), "The Save waits for the child"
+        started = time.monotonic()
+        ahead.close()
+        assert time.monotonic() - started < 20 and not multiprocessing.active_children()
+        assert _wait(lambda: threading.active_count() == threads)
 
 
 def test_a_child_ends_when_nobody_reads_its_answers(career, monkeypatch):
@@ -386,7 +411,7 @@ def test_the_child_gives_way_to_readers_and_goes_on_after_a_later_save(career, m
     finals_ahead.give_way(SimpleNamespace())  # a store without advance work
     monkeypatch.setattr(Child, "limit", None)
     finals_ahead.after_save(rt)
-    assert Child.made[1].work[1][1] == digests[2:]
+    assert Child.made[1].digests == digests[2:]
     assert _ids(rt, "D1:m4") == ["D1:m4"] and decoded == ["D1:m4"]
 
 

@@ -133,8 +133,7 @@ Separately, a helper process may hang for any reason (444cb994):
   (reproduced on Linux with 2,000 entries).
 - Readers end when their parent is killed. Before, they stayed behind.
 - Tests: 83 passed and one skipped (POSIX signals) on Windows, job 159535273082.
-- Not covered: the segmented Replay, a separate program, still waits without a limit. A reader in
-  an endless loop that keeps finishing events would not be noticed either.
+- Not covered: the segmented Replay, a separate program, still waits without a limit.
 
 The Windows package contains no native module. The manual input `gen2_fast_profile` builds one
 into that package only, plays with the proposed profile and opens the career once more without

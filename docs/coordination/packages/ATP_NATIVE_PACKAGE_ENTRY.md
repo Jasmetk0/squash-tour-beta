@@ -8,7 +8,9 @@ the draft integration and buuk are unchanged by this work. All exercises
 use disposable synthetic squash data. No historic assignment, approval,
 license, playable season or release follows from a passing check.
 
-[Latest mixed L5 evidence](#mixed-historical-and-live-main-in-one-native-l5-career)
+[Single-Edition L5 evidence](#mixed-historical-and-live-main-in-one-native-l5-career) ·
+[Two opening Editions](#shared-pre-run-main-slots-across-editions) ·
+[Explicit W1 reference](#explicit-opening-publication-at-the-w1-main-cutoff)
 
 ## Historical application intake
 
@@ -1017,3 +1019,122 @@ reconstruction scoped to the current authenticated opening. Profile
 its cost before expanding to many events. The seeding review
 population remains 202 of 1,743 candidates, without new approval,
 historical assignments or changes to data rights.
+
+## Shared pre-Run Main slots across Editions
+
+Phase II, 24 December 2026. This supersedes the earlier single-Edition
+limit. The timing and allocation are synthetic. Each v3 bulletin supplies
+a sequence of dates, slots and counts. Across the selected bulletins we
+require one pool of opening professionals with a separately dated v87
+decision strictly before the earliest submission. Selection consumes
+the sorted pool without replacement *within* each Edition. A player can
+apply to multiple events, including at the same time. This is a fixture
+to test ownership and overlap, not pre-Run player AI.
+
+All actions at a given original position are sorted by Edition and
+player, then validated together by the existing historical validator.
+Each action retains its own announcement, scope and eligibility checks.
+The slot fingerprint covers the complete simultaneous set. An otherwise
+valid isolated application cannot stand in for its half of a joint
+decision. The opening digest for multiple archived Editions covers
+both the slot resolutions and the provisional priority labels. The
+single-Edition digest and record ID convention stay unchanged.
+
+Labels start at one per player and follow original position and then
+Edition ID within a tie. As in EntryPortfolio, they carry no admission
+or sporting precedence. The first live decision reconsiders preferences
+across open events. Original identities are preserved only while the
+application is continuous. Both initial lists use the same authenticated
+root, filtered by Edition. Later events without archived submissions
+retain the normal publication boundary. Cutoff reads share evidence
+only within one review on one authenticated Saved state.
+
+### Two Q16 tournaments in one L5 career
+
+[Head 100a1ee9, job 159515879865](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51608887290/job/159515879865)
+passed three targeted pytest selections under Python 3.12.10.
+
+| Selection | Actual evidence |
+|---|---|
+| Joint competition, 1 passed in 280.13 s | 96-player world, 11 earlier submissions from six players. Five applied to both tournaments. Three historical slots held 5, 3 and 3 actions. All 11 IDs and positions persisted through ten live decisions. No tournament ranking reference in W1–2. W3 Main cut and W5 Final Commitment retained W3. |
+| Integrity and mixed visibility, 3 passed in 50.99 s | Reordering the inputs to reconstruction produced equal evidence. A foreign application ID, a partial slot, a duplicate notice and a changed package failed validation. With only M28 open before W1, M32 stayed hidden until the W2 Save. Both Draws were committed and audited. This control ended before play. |
+| Prior single-Edition path, 7 passed in 97.49 s | 43 confirmed, six earlier and two earlier in the Draw, 11 matches and 496 rallies again. Both W1 paths retained equal fields and draws. |
+
+The last two selections each reported one deselection and eight
+warnings with details suppressed. The separately selected joint
+competition ran once. Its M28 (3 Main WC, 2 Q WC, both reserves used)
+and M32 (no WC) each had eight Q seeds in four sections. Both Draws
+in W6 included four earlier applicants each. The 40-player field and
+the 44-player field shared 40 competitors. These counts describe
+participations and must not be added as distinct people.
+
+M32 played first at site B in W7. After Save and restart M28 played
+at site A under the existing reviewed transfer. MatchEngine produced
+43 and 39 unique matches respectively, 4,101 rallies overall. W8
+published both sets of results. Checks covered per-event awards,
+counted ranking results, the original and a Fork, two restores, two
+Replay audits, 164 cold log reads and three announcement cuts on
+each lineage. Each binding retained the W3 Best 15 publication and
+rejected a later snapshot and Best 14.
+
+## Explicit opening publication at the W1 Main cutoff
+
+Master §15.1 permits an event to reference another existing Official
+snapshot. For a Run starting in W1 there is no completed Run week
+immediately before W1. The default `single-main-close.v1` still
+refuses this case. No W0 publication or historical ranking is inferred.
+
+Use the existing `single-explicit-publication.v1` reference on a
+reviewed template with negative Main open and both Main close and
+publication at ordinal zero. The timing projection uses
+`opening_main_timing.v3`. All pre-Run decisions still see no ranking.
+Only the live suffix gets an explicit `EditionEntryTiming` override.
+The native Portfolio must find the matching Official snapshot under the
+current Saved owner. At Draw it must agree with the W1 receipt and on
+cold read with the independently supplied template, ranking policy and
+binding. A missing, pre-Run or later snapshot is not a substitute.
+The original v1 and variable v2 timing paths keep their former rules.
+
+This is a technical option for a separately reviewed Edition. The
+existing 27-year timing sensitivity table above
+uses different proxy offsets and no historical approvals. Of its
+1,636 source-only occurrences, 31 fall in the W5 proxy band with
+Main close at W1. This motivates an explicit-reference test. It gives
+no evidence that any of those events should use this override. Another
+117 would require a publication before the Run even under that proxy.
+No join to the 1,743 candidates or new approval is implied.
+
+[Head dc744174, job 159518985312](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51609798121/job/159518985312)
+passed six new tests in 42.60 s and 63 controls in 69.19 s under Python
+3.12.10. The controls reported 338 warnings, with details suppressed.
+The new career used six applications from ordinal −1, slot 1. Its Main
+closed in W1, Q Entry ran in W2, Draw in W4, Q play in W5 and Main in
+W6 after a Save and restart. W7 published the results. All four live
+decision slots used the fingerprint of the original W1 Official snapshot.
+Both cold checks verified Entry and Draw against that actual publication
+at ordinal zero, rejected Best 14 and the later snapshot, and checked
+11 logs each. The 12 players produced 11 matches and 605 rallies.
+The test checked points, two Replay audits, two restores and one Fork.
+The single-reference default still failed at a W1 Main close as required.
+
+### Current integration notes
+
+Keep #2401 and the overnight branch as provenance. Bring across one
+ATP delta relative to #2399 `9abf0938`, excluding the diagnostic
+workflow. On `dc744174` that is 83 paths. #2412 `f1df5bc7` has 208
+paths and the same five shared files. The only two touched by this
+increment are native_creation and native_entry_portfolio. Keep
+the integration candidate's existing optimizations. Compute the
+opening proof from all archived Editions even when the user requests
+a single page. Filter the display only after authentication. Test
+both historical lists and the case where M32 remains hidden until
+the W2 Save. Test W1 with an explicit reference and require failure
+without it. The two jobs ran on separate commits. No combined CI,
+CodeScene or clean patch application is claimed.
+
+Next, prioritize authentic earlier ranking references where the
+publication precedes the Run. Reuse the prestart publication owner
+and independent template checks. Do not copy the initial W1 table
+backwards. A source must identify its week, scope, rule version
+and reviewed rows before it can feed a native Draw. Keep this
+separate from historical approvals and from pre-Run player AI.

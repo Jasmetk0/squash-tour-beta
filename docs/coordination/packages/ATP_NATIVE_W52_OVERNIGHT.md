@@ -419,3 +419,41 @@ has two failed jobs for distinct reasons.
   Keep separate assertions for no early reference, identical W5 and W6
   references, and a Finals excluded from ordinary applications. Retest
   only the originally failing sporting case. No Finals play claimed yet.
+
+## 02:05 CET · complete hybrid play and Q192 on one tested commit
+
+[76b6165e](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51477401440)
+succeeded in both focused jobs.
+
+* [Mixed portfolio](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51477401440/job/159081353755)
+  passed the one previously failing scenario in 86.45 s. The W11 Race used
+  the actual ranking contribution and champion of the compiled ordinary
+  feeder. Eight selected players played 12 best-of-three group matches and
+  three best-of-five playoff matches. Ranking publication matched each
+  eligible player's Finals award. Cold reads verified all 26 ordinary and
+  Finals matches, including actual match rules and rally records. Two
+  anchor-free replays passed. The fork restored the Finals Draw and
+  reproduced the match IDs in the first slot. Admissions and group rules
+  remain the existing native authority. The Finals reservation model is
+  ranked and exact. Age-limited or unranked Next Gen selection and
+  historical Finals approval are still open.
+* [Capacity replay timing](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51477401440/job/159081353432)
+  passed in 363.77 s. The same Q192 Run verified 295 matches, 15,487 rallies,
+  five complete authenticated cold batches (37.538 s combined), published
+  points and the exact ranking reference. Anchor-free Replay from root
+  reached that Saved head in 95.791 s. This sample stayed under 120 s
+  even though the timing job used the separate long audit budget. Standard
+  120 s Replay remains the default. Prior samples hit that process deadline,
+  so this is a correctness proof for the complete capacity case and a
+  single timing observation. Use the same input for profiling if needed.
+* The isolated branch still has the unchanged #2399 engine candidate.
+  No core performance changes from #2406, #2407 or #2408 were pulled in.
+  CodeScene is unconfirmed for this isolated work.
+
+Next targeted proof plays 17 synthetic ordinary editions in one W52 points
+window. It exercises recurring overlapping Entry windows and checks the
+15-result Official Ranking limit against played results. At least one real
+player must earn points in more than 15 eligible editions. This requirement
+avoids a vacuous pass. A warm result without cold Save/restart and
+anchor-free Replay is incomplete. Keep full Fast CI untouched while this
+isolated test runs. No new historical package or approval.

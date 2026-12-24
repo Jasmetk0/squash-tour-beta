@@ -6,9 +6,11 @@ import sys
 
 import pytest
 
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
+from beta_engine.domain.tournaments.ordinary_edition_template import ScheduledEditionInput
 from tests.api.test_gen2_ordinary_template_package import (
-    CLOCK, SMALL, _create, _request, _selection, _source,
+    CLOCK, SMALL, _create, _request, _selection,
 )
 from tests.domain.test_ordinary_edition_template import award_template
 from tests.support.gen2_http import invoke
@@ -18,11 +20,12 @@ PLAY_WEEKS = tuple(range(9, 42, 2))  # seventeen real tournaments inside one 52-
 
 
 def _entry_for_week(clock, i, season, week, **changes):
-    source = _source(clock, SMALL, event=f"synthetic-best-n-{i:02}", season=season, week=week)
+    when = RunWeekPosition(calendar=clock, season_index=season, week=week)
     schedule = KnockoutRunSchedule.on_one_week(
-        week=source.schedule.qualification[0].week, qualification=(1, 2), main=(3, 4, 5),
+        week=when, qualification=(1, 2), main=(3, 4, 5),
     )
-    return _selection(source.model_copy(update={"schedule": schedule}), **changes)
+    source = ScheduledEditionInput(edition_id=f"synthetic-best-n-{i:02}", schedule=schedule)
+    return _selection(source, **changes)
 
 
 def _season_selection():

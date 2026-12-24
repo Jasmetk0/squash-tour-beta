@@ -1116,3 +1116,12 @@ the comparison after Restore and reject the later Draw on
 a branch restored before that Draw. This checks publication
 chronology and independent Stored evidence, with the
 single-reference native Entry rule still enforced.
+
+The [first rollover check](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51506168375/job/159176283910)
+stopped before native creation. The convenience fixture first
+constructed a two-week schedule and then replaced it with a
+same-week plan. Its temporary Main W53 was invalid even though
+the intended W52 plan is valid. Build the actual same-week
+schedule directly under the clock. The previous fixture still
+resolves to the same schedule and Edition identity at its
+supported weeks.

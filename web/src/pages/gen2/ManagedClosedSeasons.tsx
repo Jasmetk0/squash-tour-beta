@@ -3,6 +3,7 @@ import {useState} from 'react'
 import {readClosedEdition, readDeferredSeasons, type ClosedEdition, type EditionEvidence} from '../../api/gen2ClosedSeasons'
 import type {ManagedTour} from '../../api/gen2ManagedTour'
 import {SectionCard} from '../../components/RunScopedUi'
+import {GroupTieDecisions} from './ManagedGroupTie'
 import {useManagedOperation} from './managedOperation'
 
 /** Matches of finished tournaments are read only after an Edition is opened. */
@@ -49,6 +50,7 @@ export function ManagedClosedSeasons({current, names, cs}: {
           <td>{who(match.winner_player_id)}</td><td>{match.rally_count}</td>
         </tr>)}</tbody>
       </table>
+      <GroupTieDecisions decisions={opened.evidence.group_tie_decisions} edition={opened.edition.name} names={names} cs={cs}/>
       <ul aria-label={cs ? 'Body za turnaj' : 'Tournament points'}>{opened.evidence.results.map(result => <li key={result.player_id}>
         {who(result.player_id)}: {result.main_points + result.qualification_points}
       </li>)}</ul>

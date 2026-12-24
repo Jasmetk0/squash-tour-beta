@@ -22,12 +22,21 @@ def _match_slot(authority, event, index, slots):
     return authority.edition.start_slot + 3 + index
 
 
+def _group_tie_decisions(edition_id, slots):
+    """The explicit Admin orders of complete group ties, kept readable after the Edition closes."""
+    return [record.decision.model_dump(mode="json")
+            for slot in slots for record in getattr(slot, "group_tie_decisions", ())
+            if record.edition_id == edition_id]
+
+
 def project_edition(authority, event, slots):
     """Check the played fingerprint and the original draw before exposing either projection."""
     results = edition_results(authority, event)
     awards = (event.ranking_awards if event.schema_version == "native_canonical_tournament_result.v2"
               else event.prepared_awards)
+    decisions = _group_tie_decisions(authority.edition.edition_id, slots)
     return {
+        **({"group_tie_decisions": decisions} if decisions else {}),
         "results": [
             {**result.model_dump(mode="json"), "stage": award.reached_stage}
             for result, award in zip(results, awards, strict=True)

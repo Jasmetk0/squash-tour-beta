@@ -196,6 +196,68 @@ describe('managed synthetic tournament UI', () => {
     expect(screen.getByRole('heading',{name:'Saved ranking'})).toBeInTheDocument()
   })
 
+  it('decides a complete group tie only with an explicit order, a reason and a review', async () => {
+    const finals = 'FAX-V03-WTF'
+    const tie_case = {schema_version:'tournament_group_standings_tie_case.v1',group_index:2,player_ids:['alex','bo','retired'],
+      reason:'automatic_tie_breaks_exhausted',source_match_results:[['m1',hash('7')]]}
+    const base = view(4,true,'saved-groups')
+    const waiting = {...base,groups:{[finals]:{standings:null,tie_case,bracket:null}},
+      next_slot:{number:7,remaining:1,matches:[],blockers:['group_tie_resolution_required:' + finals]},
+      state:{...base.state,editions:[{edition:{edition_id:finals,name:'World Tour Finals'},submissions:[],draw:null,
+        tournament_fingerprint:null,result_confirmed:false}]}}
+    const order = ['bo','retired','alex'], reason = 'Reviewed by the tournament director'
+    let current: unknown = waiting
+    let intent: unknown
+    vi.stubGlobal('fetch',vi.fn((route:string, init?:RequestInit) => {
+      if (route === root) return json(current,'tour-position')
+      const payload = JSON.parse(String(init?.body))
+      if (route.endsWith('/preview')) {
+        intent = payload
+        expect(payload).toMatchObject({action:'resolve-group-tie',edition_id:finals,audit_reason:reason,
+          data:{case:tie_case,ordered_player_ids:order}})
+        return json({schema_version:'calendar_tour_command_preview.v1',run_id:run,branch_id:branch,
+          command:payload,preview_fingerprint:hash('3'),impact:{}},'tour-position')
+      }
+      expect(route).toBe(root + '/execute')
+      expect(payload).toEqual({command:intent,expected_preview_fingerprint:hash('3'),explicit_confirmation:true})
+      current = {...waiting,saved:false,draft_version:1,next_slot:null,groups:{[finals]:{tie_case:null,bracket:null,
+        standings:{groups:[],admin_tie_resolutions:[{case:tie_case,ordered_player_ids:order,admin_reason:reason}]}}}}
+      return json({},'draft-position',201)
+    }))
+    page()
+    const user = userEvent.setup()
+    const submit = await screen.findByRole('button',{name:'Review the tie decision'})
+    expect(screen.getByRole('group',{name:'Complete tie: World Tour Finals, group 2'})).toBeInTheDocument()
+    expect(screen.getByRole('button',{name:'Review: Play slot'})).toBeDisabled()
+    for (const [index,id] of order.entries()) {
+      const place = screen.getByLabelText(`Tied player ${index + 1}`)
+      expect(place).toHaveValue('')
+      expect(submit).toBeDisabled()
+      await user.selectOptions(place,id)
+    }
+    expect(submit).toBeDisabled()
+    await user.type(screen.getByLabelText('Reason for the decision'),reason)
+    await user.click(submit)
+    expect((await screen.findByRole('list',{name:'Decided order'})).textContent).toBe('BoRetiredAlex')
+    await user.click(screen.getByRole('button',{name:'Execute tournament command'}))
+    expect(await screen.findByRole('list',{name:'Decided group ties: World Tour Finals'}))
+      .toHaveTextContent(`Group 2: Bo, Retired, Alex. Reason: ${reason}`)
+    expect(screen.queryByRole('button',{name:'Review the tie decision'})).not.toBeInTheDocument()
+  })
+
+  it('asks to save the played matches before a group tie can be decided', async () => {
+    const tie_case = {group_index:1,player_ids:['alex','bo'],reason:'automatic_tie_breaks_exhausted',source_match_results:[['m1',hash('7')]]}
+    vi.stubGlobal('fetch',vi.fn(() => json({...view(4,false,'saved-opening',1),
+      groups:{finals:{standings:null,tie_case,bracket:null}}},'tour-position')))
+    page()
+    expect(await screen.findByText('Save the played matches before deciding.')).toBeInTheDocument()
+    const user = userEvent.setup()
+    await user.selectOptions(screen.getByLabelText('Tied player 1'),'alex')
+    await user.selectOptions(screen.getByLabelText('Tied player 2'),'bo')
+    await user.type(screen.getByLabelText('Reason for the decision'),'Reviewed')
+    expect(screen.getByRole('button',{name:'Review the tie decision'})).toBeDisabled()
+  })
+
   it('requires an explicit Save of completed play before offering independent confirmation', async () => {
     const finished = {
       edition:{edition_id:profile.edition_id,name:'Synthetic event'},

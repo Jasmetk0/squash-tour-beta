@@ -23,6 +23,7 @@ import {ManagedPastEntries} from './ManagedPastEntries'
 import {ManagedSavedHistory} from './ManagedSavedHistory'
 import {ManagedClosedSeasons} from './ManagedClosedSeasons'
 import {ManagedEditionDrafts} from './ManagedEditionDrafts'
+import {editionName, GroupTieDecisions, groupTies, ManagedGroupTie, ManagedGroupTieReview, type GroupTie} from './ManagedGroupTie'
 import {ManagedPreDrawWithdrawal, ManagedPreDrawWithdrawalReview} from './ManagedPreDrawWithdrawal'
 
 type ManagedAction = Extract<TourAction, 'transition' | 'season-transition' | 'create-edition' | 'next-slot' | 'confirm-result' | 'resolve-live-entry'>
@@ -106,6 +107,8 @@ function TourInspection({view, profile, finished, cs, names}: {
     {!evidence && readDeferredSeasons(view).some(season => season.editions.some(row => row.edition_id === profile.edition_id))
       && <p role="note">{cs ? 'Vybraný turnaj je dokončený. Jeho zápasy otevřete níže v části Dokončené turnaje.'
         : 'The selected tournament is finished. Open its matches below under Finished tournaments.'}</p>}
+    {evidence && !view.groups?.[profile.edition_id] && <GroupTieDecisions decisions={evidence.group_tie_decisions}
+      edition={profile.label} names={names} cs={cs}/>}
     {evidence?.matches.length > 0 && <SectionCard title={cs ? 'Odehrané zápasy' : 'Played matches'}>
       <p>{cs ? 'Odehrané zápasy' : 'Played matches'}: {evidence.matches.length}</p>
       <table>
@@ -283,6 +286,17 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
     }, ({proposed,withdrawal}) => {setReview(proposed); setWithdrawalReview(withdrawal)})
   }
 
+  function prepareGroupTie({editionId, tie}: GroupTie, order: string[], reason: string) {
+    if (!current || !view?.saved || !view.checkpoint_fingerprint || operationLocked) return
+    const command: TourCommand = {
+      action:'resolve-group-tie', command_id:newCommandId(), seed:231, operator_label:'Admin', audit_reason:reason,
+      expected_saved_head:view.saved_head_revision_id, expected_checkpoint_fingerprint:view.checkpoint_fingerprint,
+      expected_tour_fingerprint:view.tour_fingerprint, edition_id:editionId,
+      data:{case:tie, ordered_player_ids:order},
+    }
+    void operation.run(signal => previewManagedTour(current, command, signal), setReview)
+  }
+
   function confirm() {
     if (!current || !review || restoreReview || forkOpen
       || (review.command.data.stage === withdrawalStage && !withdrawalReview)) return
@@ -448,6 +462,10 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
           : 'The engine decides applications; Admin reviews the action without selecting players.'}</p>}
         {withdrawalOptions && <ManagedPreDrawWithdrawal key={view.saved_head_revision_id}
           options={withdrawalOptions} names={names} cs={cs} locked={operationLocked} onReview={prepareWithdrawal}/>}
+        {groupTies(view).map(item => <ManagedGroupTie key={view.saved_head_revision_id + item.editionId + item.tie.group_index}
+          item={item} names={names} cs={cs} locked={operationLocked} saved={view.saved} onReview={prepareGroupTie}/>)}
+        {Object.entries(view.groups ?? {}).map(([id, progress]) => <GroupTieDecisions key={id} edition={editionName(view, id)}
+          decisions={progress.standings?.admin_tie_resolutions} names={names} cs={cs}/>)}
         {automaticResult?.outcome === 'insufficient_applications' && <p role="status">{cs
           ? 'Přihlásilo se příliš málo způsobilých hráčů. Los nevznikl; engine žádné přihlášky nedoplnil.'
           : 'Too few eligible players applied. No draw was made and the engine did not add applicants.'}</p>}
@@ -466,6 +484,7 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
       {review && <SectionCard title={cs ? 'Kontrola turnajového příkazu' : 'Tournament command review'}>
         {review.command.data.stage === withdrawalStage && withdrawalReview
           ? <ManagedPreDrawWithdrawalReview review={withdrawalReview} names={names} cs={cs}/>
+          : review.command.action === 'resolve-group-tie' ? <ManagedGroupTieReview review={review} names={names} cs={cs}/>
           : <p>{label(review.command.action as ManagedAction)}</p>}
         {review.impact.target_week && <p>S{review.impact.target_week.season_index + 1} · W{review.impact.target_week.week}</p>}
         {review.impact.slot && <p>Slot {review.impact.slot} · {review.impact.selected_match_ids?.length ?? 0} {cs ? 'zápasů' : 'matches'}</p>}

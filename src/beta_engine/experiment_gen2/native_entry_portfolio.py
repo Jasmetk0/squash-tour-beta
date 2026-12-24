@@ -272,7 +272,7 @@ class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
         expected = self.opening_notice.resolved_dates(self.first_play)
         live = self.dates()
         if self.opening_notice.prior is not None:
-            if (self.entry_timing != timing or self.availability_policy or self.reviewed_transfers
+            if (self.entry_timing != timing
                     or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_main)):
                 raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
         elif isinstance(self.entry_timing, PrestartEntryTiming):
@@ -634,10 +634,36 @@ def _root_main(rt, pilot):
     return archived
 
 
+def _archived_cuts(rt, specs, archived):
+    """Recover the actual Main cut from the sealed batch, before any W1 choices."""
+    origins = archived.origins()
+    cuts = {}
+    for spec in specs:
+        ranking = spec.bound_notice(rt)
+        close = spec.dates()["main_close"]
+        rows = tuple(row for group in origins.values() for row in group.values()
+                     if row.event_id == spec.edition_id)
+        field = resolve_calendar_entry_field(
+            _entry_schedule(spec), ranking=ranking, submissions=rows, capacity=native_qmain.entry_capacity(spec),
+            as_of=close, stage="main_close", decision_slot=spec.decision_slots_per_week,
+            archived_main=(ranking, origins),
+        )
+        cuts[spec.edition_id] = {
+            "selected_main": list(field.direct_main_player_ids),
+            "ranking": ranking.ranking_snapshot_fingerprint,
+            "position": [close.ordinal, spec.decision_slots_per_week],
+        }
+    return cuts
+
+
 def _schedule_facts(rt, pilot):
     facts = {"opening_notices": _opening_notices(pilot, rt)}
     if archived := _root_main(rt, pilot):
         facts["archived_main_fingerprint"] = archived.fingerprint
+        closed = [s for s in archived_specs(pilot)
+                  if s.opening_notice.prior is not None and s.availability_policy == CONCRETE_AVAILABILITY]
+        if closed:
+            facts["main_cutoff"] = _archived_cuts(rt, closed, archived)
     return facts
 
 
@@ -1367,7 +1393,8 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
                 current_cuts[eid] = evidence
 
         def prior(at, group, eid=eid, ranking_fingerprint=snapshot.fingerprint):
-            proof = _entry(rt, pilot, key(at[0], "decide", at[1]))
+            command = key(0, "schedule") if at[0] < 0 else key(at[0], "decide", at[1])
+            proof = _entry(rt, pilot, command)
             historical = proof.get(group, {}).get(eid)
             if (not historical or historical.get("position") != list(at)
                     or historical.get("ranking") != ranking_fingerprint):

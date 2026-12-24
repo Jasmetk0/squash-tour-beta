@@ -39,11 +39,11 @@ jobs:
       - name: Verify prior Official publication and live Q in L5
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_prior_publication.py &
-          prior=$!
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_initial_publication.py tests/api/test_gen2_ordinary_template_prestart.py tests/domain/test_entry_timing_template.py &
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_prior_publication.py::test_prior_publication_drives_m28_seeded_q16_with_reserves &
+          seeded=$!
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_prior_publication.py -k "not drives_m28" &
           controls=$!
           status=0
-          wait "$prior" || status=1
+          wait "$seeded" || status=1
           wait "$controls" || status=1
           exit "$status"

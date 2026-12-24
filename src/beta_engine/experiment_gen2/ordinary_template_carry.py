@@ -64,17 +64,20 @@ def archived_specs(pilot):
     return tuple(spec for spec in pilot.editions if has_archived_main(spec))
 
 
-def _dated_professionals(world, life, before, count):
+def _dated_professionals(world, life, before, count, *, ranked=()):
     evidence = world.initial_turn_pro
     if not evidence or not evidence.sporting_bootstrap_policy:
         raise ValueError("OPENING_DATED_TURN_PRO_REQUIRED")
     active = {p.player_id: p for p in life.players
               if p.status == "active" and getattr(p, "tour_entry_week", None) == life.week}
     source = PreseasonSource(world.run_id, world.branch_id, world.run_calendar, evidence.seed)
+    remaining = set(ranked)
+    if not remaining.issubset(active):
+        raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
     records = {}
     for player in sorted(world.players, key=lambda p: p.player_id):
         pid = player.player_id
-        if pid not in active:
+        if pid not in active or (len(records) >= count and pid not in remaining):
             continue
         decisions = preseason_decisions(
             source, players=(player,), model=evidence.model, bootstrap=evidence.sporting_bootstrap_policy,
@@ -90,8 +93,11 @@ def _dated_professionals(world, life, before, count):
             generation_fingerprint=active[pid].source_generation_fingerprint,
             lifecycle_policy=life.policy, model=evidence.model, seed=evidence.seed,
         )
-        if len(records) == count:
+        remaining.discard(pid)
+        if len(records) >= count and not remaining:
             return records
+    if remaining:
+        raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
     raise ValueError("OPENING_DATED_PROFESSIONALS_INSUFFICIENT")
 
 
@@ -133,7 +139,10 @@ def reconstruct_main(world, specs):
     groups = [s.opening_notice.archived_main for s in specs]
     before = min(rows[0].week_ordinal for rows in groups)
     count = max(sum(g.count for g in rows) for rows in groups)
-    pros = _dated_professionals(world, life, before, count)
+    # The publication may also rank players who never applied to Main.
+    # Appending additional professionals leaves the allocation prefix unchanged.
+    ranked = {r.player_id for s in specs if s.opening_notice.prior for r in s.opening_notice.prior.rows}
+    pros = _dated_professionals(world, life, before, count, ranked=ranked)
     for spec in specs:
         prior = spec.opening_notice.prior
         if prior and any(row.player_id not in pros or pros[row.player_id].effective.ordinal > prior.completed_through.ordinal

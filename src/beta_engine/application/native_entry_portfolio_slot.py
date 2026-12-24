@@ -276,6 +276,14 @@ def resolve_calendar_entry_field(schedule, *, ranking, submissions, capacity, as
     from beta_engine.domain.tournaments.entry_field import TournamentEntryFieldResolver
 
     dates = resolve_entry_timing(schedule.timing, schedule.first_play)
+    if isinstance(schedule.timing, PrestartEntryTiming):
+        from beta_engine.domain.tournaments.prestart_entry import PrestartBinding
+
+        if (not isinstance(ranking, PrestartBinding) or not archived_main or archived_main[0] != ranking
+                or ranking.timing != schedule.timing or dates["main_close"].ordinal != -1):
+            raise ValueError("Entry field requires its exact archived Main binding")
+        ranking.verify(run_id=ranking.run_id, branch_id=ranking.branch_id, event_id=schedule.edition_id,
+                       version=schedule.source_fingerprint, play=schedule.first_play)
     if ranking.event_id != schedule.edition_id or ranking.ranking_week != dates["ranking_publication_week"]:
         raise ValueError("Entry field requires its exact reviewed ranking publication")
     rows = validate_calendar_entry_submissions(

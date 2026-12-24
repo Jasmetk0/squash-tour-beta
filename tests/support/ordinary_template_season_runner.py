@@ -50,8 +50,10 @@ def _advance(runtime, start, end):
     specs = runtime.native_qmain.editions
     finals = runtime.native_qmain.all_finals
     assert all(f.cutoff_week == f.week for f in finals)  # This fixture plays Finals in their admission week.
-    closing_weeks = {item.week.ordinal + 1: item.edition_id for item in (*specs, *finals)}
-    assert len(closing_weeks) == len(specs) + len(finals)  # A single edition per week in these fixtures.
+    closing_weeks = defaultdict(list)
+    for item in (*specs, *finals):
+        closing_weeks[item.week.ordinal + 1].append(item.edition_id)
+    finals_at_cutoff = {item.cutoff_week.ordinal + 1: item.edition_id for item in finals}
     planned_slots = _planned_slot_counts(specs, finals)
     finals_ids = {item.edition_id for item in finals}
     finals_evidence, ordinary_bindings = {}, {}
@@ -77,7 +79,11 @@ def _advance(runtime, start, end):
                 if play_seasons[eid] > runtime.state.week.season_index:
                     recorded = prior_season_refs.setdefault(eid, {})
                     assert recorded.setdefault(week, fingerprint) == fingerprint
-            if due["stage"] == "draw":
+            if due["stage"] == "schedule":
+                assert set(result["entry"]["scheduled_edition_ids"]) == set(play_seasons) | finals_ids
+                print(f"W52 native schedule committed {len(specs)+len(finals)} editions "
+                      f"elapsed={perf_counter()-started:.3f}s", file=sys.stderr, flush=True)
+            elif due["stage"] == "draw":
                 assert result["entry"]["outcome"] == "drawn"
                 eid = due["edition_id"]
                 drawn.add(eid)
@@ -90,16 +96,17 @@ def _advance(runtime, start, end):
                 eid = admission["configuration"]["finals_event_id"]
                 finals_evidence[eid] = {"admission": admission, "admission_fingerprint": entry["admission_fingerprint"]}
             elif due["stage"] == "finals-draw":
-                eid = closing_weeks[week]
+                eid = finals_at_cutoff[week]
                 proof = finals_evidence[eid]
                 assert proof["admission_fingerprint"] == result["entry"]["admission_fingerprint"]
                 proof["drawn_head"] = runtime.head_id
         ids, terminal = _play_slots(runtime, step, planned_slots.get(week, ()))
         matches.extend(ids)
-        if eid := closing_weeks.get(week):
+        for eid in closing_weeks.get(week, ()):
             is_finals = eid in finals_ids
             if is_finals:
                 proof = finals_evidence[eid]
+                assert len(closing_weeks[week]) == 1
                 proof["match_ids"] = ids
                 proof["awards"] = terminal["completed_editions"][eid]["prepared_awards"]
             confirmed = step("confirm-result", f"confirm-{eid}", edition_id=eid)

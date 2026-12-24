@@ -757,3 +757,15 @@ metadata have independent evidence links above. The next highest
 coverage item remains the new opt-in Q16 seed contract tied to
 existing WC authority. The isolated test workflow is not part
 of the intended shared integration.
+
+## 03:34 CET · full-volume native opening probe
+
+The earlier 1,620-edition round-trip covered the compiler and native
+package reader. The next check now confirms the actual parentless
+Run on that roster and uses the native portfolio's existing concrete
+same-venue slot policy. It schedules two opening-week editions with
+shared participants on disjoint actual slots. It checks all 1,620
+selections before and after a cold W9 reopen, plays 22 matches if
+both fields fill, and verifies the published W10 ranking and exact
+Saved Replay. The first pair is an authored synthetic test. It
+does not run 1,620 editions or adopt a historical ATP package.

@@ -1,15 +1,17 @@
 """Public scores of actual accepted matches in one completed native Edition."""
 
+from contextlib import closing
+
 from beta_engine.api.gen2_managed_history import _played
 from beta_engine.api.gen2_managed_viewer import (
     _names,
     _page,
     _parse_options,
     _saved_view,
+    viewer_publication,
 )
-from beta_engine.api.gen2_saved_entries import published_entries
 from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
-from beta_engine.experiment_gen2 import history_lookup
+from beta_engine.experiment_gen2 import history_lookup, saved_reader
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import _event_model
 
@@ -70,11 +72,14 @@ def _actual_slots(probe, edition_id, expected):
         segment = probe._segment_element("cp.events", "match:" + mid)
         if segment is None:
             raise G2IntegrityError("Missing authenticated slot for a confirmed match")
-        for digest in segment["elements"]:
-            if digest not in seen:
-                text = history_lookup.read(probe.sink, digest)
+        digests = [digest for digest in segment["elements"] if digest not in seen]
+        seen.update(digests)
+        with closing(history_lookup.read_all(probe.sink, digests)) as texts:
+            for text in texts:
+                # Every event is authenticated. The kept reader decodes only those that name a shown match.
+                if saved_reader.enabled() and not history_lookup._names(text, expected):
+                    continue
                 add(history_lookup.decode_event(text, _event_model))
-                seen.add(digest)
 
     if set(expected) != set(accepted):
         raise G2IntegrityError("Confirmed Edition has no verified played slot")
@@ -83,7 +88,7 @@ def _actual_slots(probe, edition_id, expected):
 
 def viewer_edition_scores(opened, *, edition_id, revision_id=None, offset=0, limit=_MAX_SCORES):
     def project(probe):
-        _, publication = published_entries(probe, edition_id)
+        _, publication = viewer_publication(probe, edition_id)
         started = publication is not None and publication["draw_outcome"] == "drawn"
         authority = probe.history_edition(edition_id) if started else None
         confirmed = authority is not None and authority.result_confirmed

@@ -45,8 +45,11 @@ S `SQUASH_GEN2_SAVED_READER=1`:
   do databáze (i z jiného procesu), každá chyba integrity a každý příkaz Adminu včetně Forku.
 - Detail zápasu plně ověří jen hledané zápasy, ostatní sloty úseku jen otiskem.
 - Seznam turnajů s přihláškami ověří losy a rozhodnutí jen u zobrazené stránky.
-- Viewer provede úplný důkaz každé revize jednou za běh serveru, ne při každém požadavku. Pozdější
-  poškození archivního potvrzení, které stránka sama nečte, proto Viewer ohlásí až po restartu serveru.
+- Viewer provede úplný důkaz aktuální revize jednou za běh serveru, ne při každém požadavku. Když je kariéra
+  otevřená v Adminu, neprovádí ho vůbec: kariéra minulé losy a Finals dokázala při otevření a další revize
+  vznikly jejími vlastními přísnými příkazy. Starší revize se zobrazí za stejných podmínek jako v Adminu.
+  Pozdější poškození archivního potvrzení, které stránka sama nečte, Viewer ohlásí až po restartu serveru.
+- Viewer ověří losy jen u zobrazených turnajů a zápasové sloty, které nejmenují zobrazený zápas, jen otiskem.
 
 S `SQUASH_GEN2_HISTORY_ON_DEMAND=1` platí záruky z #2404, nově i pro aktuální sezonu: poškození
 dokončeného turnaje se ukáže při jeho otevření, ne v přehledu.
@@ -67,11 +70,21 @@ souhlasil otisk odpovědi před a po.
 | Uložený žebříček, stránka | 42 s | 0,08 s |
 | Zveřejněné žebříčky | 43 s | 0,14 s |
 | Uložené turnaje | 48 s | 0,45 s |
-| Výsledky jednoho turnaje, první / další čtení | neměřeno | 4,9 s / 0,06 s |
-| Detail zápasu | 15,5 s (mezistav s přepínačem) | 3,2 s |
+| Výsledky jednoho turnaje, první / další čtení | neměřeno | 3,4 s / 0,06 s |
+| Detail zápasu | 15,5 s (mezistav s přepínačem) | 1,6 s |
 | Turnaje s přihláškami | 9,5 s (mezistav s přepínačem) | 2,1 s |
 | Starší revize, první / další stránka | neměřeno přes HTTP | 6,3 s / 0,06–0,5 s |
-| Otevření jednoho dokončeného turnaje | nebylo samostatně | 0,8–5,1 s |
+| Šest dokončených turnajů po jednom, celkem | 36,6 s (mezistav s přepínačem) | 23,5 s (0,8–7,4 s na turnaj) |
+
+Viewer na stejné kariéře, otevřené v Adminu (před = první stav této větve s přepínačem, stejné otisky odpovědí):
+
+| Čtení Vieweru | Před | Po |
+|---|---:|---:|
+| První stránka hráčů po uložení | 43 s (při prvním pokusu přes 110 s) | 1,0 s |
+| Hráči, žebříček, další čtení | 1,6 s | 1,4 s |
+| Seznam turnajů s přihláškami | 14,2 s | 4,0 s |
+| Přihlášky jednoho turnaje | 8,6 s | 1,7 s |
+| Výsledky zápasů jednoho turnaje | 33,8 s | 9,8 s |
 
 Krok obsluhy uprostřed 2. sezony (týden 6, přihlášky v1, 85 tisíc přihlášek):
 
@@ -105,7 +118,7 @@ Odmítnutá stránka (neznámý turnaj, stránka za koncem) už čtečku nezahaz
 
 - Čtení všech rozhodnutí o přihláškách jednou dávkou seznam turnajů nezrychlilo (stále ~10 s). Pomohlo až čtení po stránkách.
 - Jeden zápas má kolem 730 KB JSON a je součástí celého slotu. Proto otevření jednoho dokončeného turnaje trvá
-  1–6 s, i když server čte jen potřebné sloty. Zásadní zlepšení chce samostatně uložené zápasy, tedy nový formát.
+  1–7 s, i když server čte jen potřebné sloty. Zásadní zlepšení chce samostatně uložené zápasy, tedy nový formát.
 - Čtení celé starší sezony jedním dotazem (`season_index=`) stále blokuje server asi 130 s. Web je nepoužívá.
 - Otevření kariéry (minuty) blokuje server, to řeší jiná část projektu.
 - Web přijme portfolio nejvýš s 24 turnaji, takže referenční FAX kariéru zatím celou nezobrazí. Měření proto

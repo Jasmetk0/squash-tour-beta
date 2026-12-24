@@ -10,7 +10,11 @@ from time import monotonic
 from starlette.datastructures import QueryParams
 
 from beta_engine.api.gen2_managed_history import _names, _page
-from beta_engine.api.gen2_saved_entries import published_entries
+from beta_engine.api.gen2_saved_entries import (
+    ShownEditions,
+    published_entries,
+    shown_entries,
+)
 from beta_engine.domain.rankings.calendar_official import (
     CalendarOfficialRankingSnapshot,
 )
@@ -18,7 +22,7 @@ from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import FP_DOMAIN, L5Runtime
-from beta_engine.experiment_gen2.saved_reader import load_shown
+from beta_engine.experiment_gen2.saved_reader import enabled, load_shown
 
 _ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 _MAX_ROWS = 30
@@ -150,8 +154,15 @@ def parse_ranking_history_options(params, *, continuation=None):
     return {"revision_id": revision, "before_revision_id": before, "limit": int(limit), "continuation": continuation}
 
 
+def viewer_publication(probe, edition_id):
+    return (shown_entries if enabled() else published_entries)(probe, edition_id)
+
+
 def _entry_page(probe, edition_id, offset, limit):
-    rows, publication = published_entries(probe, edition_id)
+    if edition_id is None and enabled():
+        rows, publication = ShownEditions(probe), None
+    else:
+        rows, publication = viewer_publication(probe, edition_id)
     if edition_id is not None:
         names = _names(probe) if rows else {}
         rows = [{**row, "display_name": names.get(row["player_id"])}
@@ -221,7 +232,7 @@ def _saved_view(opened, revision_id, project, *, with_lineage=False):
                     result = project(current, *args)
                 else:
                     with closing(L5Runtime(store, run, branch)) as historical:
-                        load_shown(historical, target[:2])
+                        load_shown(historical, target[:2], ancestor=True)
                         result = project(historical, *args)
         finally:
             store.db.execute("ROLLBACK")  # End the read snapshot, not an Admin Draft.

@@ -338,6 +338,11 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 if (not opened.run.package_key or opened.run.package_key == _REVIEWED_FAX
                         or not profiles.resolve_profile(opened.run.package_key).entry_portfolio):
                     raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
+                active = app.state.active
+                if active is not None and active[0] == (run_id, opened.run.branch_id, opened.file_identity):
+                    career = getattr(active[1].state, "gen2", None)
+                    if career is not None:
+                        saved_reader.vouch(career)
                 return presenter(opened, **options)
             except ViewerContinuationExpired as exc:
                 raise HTTPException(410, "Viewer ranking history continuation expired. Start again from the Saved revision.") from exc

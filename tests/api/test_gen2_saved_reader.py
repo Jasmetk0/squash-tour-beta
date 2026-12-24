@@ -214,19 +214,27 @@ def test_values_shown_by_several_pages_end_with_their_position(tmp_path, monkeyp
 @pytest.mark.pr_critical
 def test_a_viewer_page_proves_each_exact_revision_once(monkeypatch):
     monkeypatch.setattr(saved_reader, "_proven", {})
+    monkeypatch.setattr(saved_reader, "_public_facts", {})
     loads, broken = [], []
 
-    def load(root, *, branch="branch"):
+    def career(branch="branch", **state):
+        return SimpleNamespace(**{
+            "run_id": "run", "pointer_id": branch, "branch_id": branch, "display_only": False, "shown_facts": None,
+            "store": SimpleNamespace(path="career.sqlite", file_identity=(1, 2)), **state})
+
+    def load(root, *, branch="branch", ancestor=False):
         def _load_head(*, semantic, head):
             assert semantic
             loads.append(runtime.display_only)
             if broken:
                 raise G2IntegrityError("damaged")
 
-        runtime = SimpleNamespace(run_id="run", pointer_id=branch, branch_id=branch, display_only=False,
-                                  _load_head=_load_head)
-        saved_reader.load_shown(runtime, ("revision", root))
+        runtime = career(branch, _load_head=_load_head)
+        saved_reader.load_shown(runtime, ("revision", root), ancestor=ancestor)
+        facts.append(runtime.shown_facts)
         return loads.pop()
+
+    facts = []
 
     monkeypatch.delenv(saved_reader.FLAG, raising=False)
     assert not load("a") and not load("a") and not saved_reader._proven
@@ -237,11 +245,29 @@ def test_a_viewer_page_proves_each_exact_revision_once(monkeypatch):
     broken.clear()
     loads.clear()
     assert [load("a"), load("a"), load("b"), load("a", branch="fork")] == [False, True, False, False]
+    # Pages of the newest revision share their facts, any other revision ends them.
+    load("a")
+    load("a")
+    assert facts[-1] is facts[-2]
+    load("b")
+    assert facts[-1] is not facts[-2] and list(saved_reader._public_facts.values()) == [facts[-1]]
+    # An ancestor of a loaded HEAD is only shown, which proves nothing about it.
+    assert load("older", ancestor=True) and not load("older")
+    # The open career proved its own HEAD, unless it is itself a mere reader or in doubt.
+    good = {"head_id": "revision", "head_root": "live", "_semantic": True, "_half_adopted": False, "_replay": False}
+    for doubt in ({"_semantic": False}, {"display_only": True}, {"_half_adopted": True}, {"_replay": True}):
+        saved_reader.vouch(career(**{**good, **doubt}))
+        assert not load("live")
+        saved_reader._proven.clear()
+    saved_reader.vouch(career(**good))
+    assert load("live") and not load("live", branch="fork")
     for number in range(saved_reader.MAX_PROVEN):
         load(str(number))
     assert len(saved_reader._proven) == saved_reader.MAX_PROVEN and not load("a")
     monkeypatch.delenv(saved_reader.FLAG)
-    assert not load("a")  # the switch alone decides
+    saved_reader._proven.clear()
+    saved_reader.vouch(career(**good))
+    assert not load("a") and not load("a", ancestor=True) and not saved_reader._proven  # the switch alone decides
 
 
 @pytest.mark.pr_critical

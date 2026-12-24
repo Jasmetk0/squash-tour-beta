@@ -20,6 +20,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import NamedTuple
 
 from beta_engine.experiment_gen2.l5_storage_health_blobs import inflate_blob
 from tools.desktop.acceptance import launch
@@ -116,6 +117,14 @@ def saved_career(data):
     return {"saves": saves, "records": len(records), "content": hashlib.sha256(b"".join(sorted(records))).hexdigest()}
 
 
+class Course(NamedTuple):
+    """What every leg shares: the page, its last command name and the number of steps."""
+
+    page: object
+    names: str
+    steps: int
+
+
 def start_leg(engine, data, number, leg):
     """Start the career of one leg; its switches and its package end with the start."""
     kept, package = dict(os.environ), engine.package
@@ -130,12 +139,13 @@ def start_leg(engine, data, number, leg):
         engine.package = package
 
 
-def play_leg(engine, page, names, number, leg, steps):
+def play_leg(engine, course, number, leg):
+    page, steps = course.page, course.steps
     data = engine.work / f"leg-{number}"
     shutil.copytree(engine.work / "start", data)
     start_leg(engine, data, number, leg)
     page.goto(CATALOGUE)
-    page.evaluate("names => localStorage.setItem('pair-command', names)", names)
+    page.evaluate("names => localStorage.setItem('pair-command', names)", course.names)
     started = time.monotonic()
     career = reopen(page)
     opened = round(time.monotonic() - started, 1)
@@ -190,8 +200,9 @@ def main():
             names = page.evaluate("() => localStorage.getItem('pair-command')")
             assert names, "The page did not take the given command names"
             engine.stop()
+            course = Course(page, names, args.steps)
             for number, leg in enumerate(legs, 1):
-                row = play_leg(engine, page, names, number, leg, args.steps)
+                row = play_leg(engine, course, number, leg)
                 report["legs"].append(row)
                 print(json.dumps(row, ensure_ascii=False), flush=True)
             browser.close()

@@ -89,12 +89,16 @@ def _judge(present):
     return module, objection
 
 
-def native_module():
-    """The checked extension. ``ImportError`` says why Python does the work instead."""
+def _require_native_allowed():
     if os.environ.get(FLAG, "1") == "0":
         raise ImportError("The native module is switched off")
     if not supported_target():
         raise ImportError("Unsupported CPython build or platform")
+
+
+def native_module():
+    """The checked extension. ``ImportError`` says why Python does the work instead."""
+    _require_native_allowed()
     global _judged
     present, judged = getattr(experiment_gen2, "_g2_canonical", None), _judged
     if judged is None or judged[0] is not present:

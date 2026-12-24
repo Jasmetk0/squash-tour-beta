@@ -54,6 +54,41 @@ half of the runner time and fewer runners at once, so the other workflows of the
 same push start sooner. One test of about 980 s,
 `test_calendar_native_tournament_result_closure_flow.py`, bounds the longest job.
 
+## Complete regression in lanes
+
+Run 51507830805 at `f0e06836` (Gen II integration regression, all jobs in lanes).
+Later commits changed the reuse of fingerprints in the ordinary Saved lineage, one
+test, the order of files inside a lane and this document.
+
+| Part | Before (#2399, run 51451679141) | Now |
+|---|---|---|
+| Full suite | 12 runners, 37 to 147 min in run 51411892705 | 6 runners x 3 lanes |
+| Four Gen II modes | 12 runners | 4 runners x 3 lanes, 55 to 99 min |
+
+Full suite, runners 0, 1, 3, 4 and 5: 15 lanes, all green, in 53 to 84 minutes each.
+Runner 2 holds the longest file, `test_fax_native_seven.py`, and was still running
+when this was written. Its result and the final identity check are in the
+description of PR #2405. As before, the suite leaves out tests marked `long_season`,
+which have their own jobs.
+
+Each of the four Gen II modes ran all 1,582 collected tests exactly once: 1,563
+passed, 19 skipped, no problem reported by the identity check.
+
+Two earlier complete runs of the night (51464990612 at `985f8458`, 51471946804 at
+`62f07e94` with `compiled_canonical=verify`) had 8 green runners of 12. Every
+failure has a known cause:
+
+| Failure | Runs | Cause | Now |
+|---|---|---|---|
+| Earth test, 2 cases | both | the fork request took 122 s, the test client waits 120 s | waits up to 600 s, the fork is faster |
+| `test_scope_verification_and_statistics` | `verify` run | the test assumed that no process-wide writer exists | pins its own scope |
+| Lost runner after 2 h 56 min and 3 h 40 min | both | `test_fax_native_seven.py`, alone on the runner for the last 1.7 and 2.4 hours. #2399 lost its shard 8 the same way after 3 h 5 min, without lanes | see below |
+
+A lost runner uploads nothing, so the lanes now write their current file and memory
+to the job log every five minutes. Files above 5 GB run first in their lane, because
+the runner of `test_fax_native_opening` peaked at 14.4 of 16 GB when it ran between
+other files.
+
 ## Compiled canonical JSON
 
 Profiles of the longest tests (`seven`, `opening`, Earth, native calendar flows)
@@ -78,8 +113,8 @@ encoder calls on the ordinary path and now pin that path; the third needs a clea
 checkout and passes in one.
 
 Gen II keeps its own switch: its runtime ignores this one, and a step that uses the
-Python encoder on purpose, like an audit replay, still does. Three fingerprints
-(`RunPackageState`, Global Slot state and its shared records) now ask the active
+Python encoder on purpose, like an audit replay, still does. The fingerprints
+of the Global Slot state and its shared records now ask the active
 writer for the complete model instead of a dump first, also inside Gen II steps
 with the compiled writer. The bytes are the same.
 
@@ -135,6 +170,11 @@ each in its own process, and leave the checkout unchanged.
 The old CI step checked only tracked files, so it could not see the new file. The
 lanes of the Full Test Suite now fail and name the test file.
 
+As a wider check, 633 short test files (8,308 tests) ran in one process in reverse
+order at `59ad8924`. No further dependency appeared: 8,287 passed, 2 were skipped and
+19 tests of `test_fast_ci_checkout.py` failed. Those 19 need a Python with a shared
+`_hashlib` module and fail on this machine without these changes too. They pass in CI.
+
 ## Considered and not done
 
 - **One shared base career for the 13 native Fork Admin tests.** Preparing it
@@ -161,5 +201,7 @@ lanes of the Full Test Suite now fail and name the test file.
 
 `test_fax_native_opening` needs about 9 GB: its process 2.4 GB and the process
 that reopens the career 6.9 GB. Next to another FAX test it was killed for lack
-of memory on a 16 GB machine. The lane runner now samples the memory of each file
-and keeps large ones on different runners.
+of memory on a 16 GB machine. `test_fax_native_following` needs about 10 GB too. The
+lane runner now samples the memory of each file, keeps large ones on different
+runners and starts them first. In run 51507830805 the lanes of one runner together
+needed 7.9 to 14.4 GB; the start order was added after it.

@@ -6,6 +6,7 @@ import math
 import random
 import struct
 import sys
+import weakref
 from enum import Enum
 from types import SimpleNamespace
 
@@ -190,7 +191,6 @@ def test_nothing_is_kept_after_the_codec(history):
     data = codec.encode(match)
     text = codec.decode(data).rally_log.events[0].score_before
     codec.decode(data)
-    count = sys.getrefcount(text)
+    count, alive = sys.getrefcount(text), weakref.ref(codec)
     del codec
-    gc.collect()
-    assert sys.getrefcount(text) <= count
+    assert alive() is None and sys.getrefcount(text) <= count  # at once, without the collector

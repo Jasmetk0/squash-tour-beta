@@ -20,6 +20,12 @@ from beta_engine.experiment_gen2.graph_codec import graph_codec
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 
+try:
+    from beta_engine.experiment_gen2 import _g2_canonical as native
+except ImportError:
+    native = None
+
+
 def _tasks(count):
     from tools.bench_match_engine import build_cases
 
@@ -223,6 +229,25 @@ def test_an_interruption_leaves_no_child_with_an_open_match(workers, monkeypatch
     assert not workers.children and not any(process.is_alive() for process in processes)
 
 
+def test_an_interrupted_preview_leaves_the_slot_to_execute(workers, monkeypatch):
+    slot, prepare, _, expected = _slot(4)
+    _wait(workers)
+    monkeypatch.setattr(match_workers._Child, "request", _interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        workers.begin(slot, slot.remaining, prepare)
+    monkeypatch.undo()
+    assert not workers.children and workers.play(slot, slot.remaining, prepare) is None
+
+
+def test_children_that_vanish_during_a_slot_cost_no_match(workers):
+    slot, prepare, _, expected = _slot(6)
+    _wait(workers)
+    played = workers.play(slot, slot.remaining, prepare)
+    first = next(iter(played))
+    workers.close()  # another thread closes a store
+    assert _collect([first, *played]) == expected
+
+
 def _interrupted(*_):
     raise KeyboardInterrupt
 
@@ -265,6 +290,14 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
     assert slot_match_source.get() is None
     match_workers.release(first.store)
     assert not started[0].closed
+    match_workers.prepare(first)
+    with match_workers.active_match_workers(second):  # from an earlier Preview
+        match_workers.release(first.store)
+        assert not started[0].closed
+    monkeypatch.setenv("SQUASH_GEN2_SLOT_WORKERS", "4")
+    with match_workers.active_match_workers(second) as playing:
+        assert not playing
+    monkeypatch.delenv("SQUASH_GEN2_SLOT_WORKERS")
     monkeypatch.setenv(match_workers.RNG_FLAG, "changed")
     with match_workers.active_match_workers(second):  # its children have another switch
         assert slot_match_source.get() is None
@@ -291,9 +324,12 @@ def career(tmp_path_factory):
 
 
 def _child(database, mode):
-    env = {**os.environ, "SQUASH_GEN2_MATCH_WORKERS": mode, "SQUASH_GEN2_MAX_READERS": "4",
-           "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": mode, "SQUASH_GEN2_CONTENT_GUARD": mode,
-           "SQUASH_GEN2_DRAW_PLAN_REUSE": mode}
+    proofs = mode if native is not None else "0"
+    env = {name: value for name, value in os.environ.items() if not name.startswith("SQUASH_GEN2_")}
+    if mode != "replay":
+        env |= {"SQUASH_GEN2_MATCH_WORKERS": mode, "SQUASH_GEN2_MAX_READERS": "4",
+                "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": proofs, "SQUASH_GEN2_CONTENT_GUARD": proofs,
+                "SQUASH_GEN2_DRAW_PLAN_REUSE": mode}
     result = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(database)],
                             capture_output=True, text=True, timeout=180, env=env)
     assert result.returncode == 0, (result.stderr, result.stdout)
@@ -309,6 +345,7 @@ def test_saves_are_equal_and_an_ordinary_replay_accepts_them(career, tmp_path):
         _copy(career, target)
         proof = _child(target, mode)
         assert proof.pop("played") == (proof["matches"] if mode != "0" else 0)
+        assert _child(target, "replay") == proof["replayed"]  # a process without any switch
         proofs.append(proof)
     assert proofs[0] == proofs[1] == proofs[2] and proofs[0]["matches"] >= 4
 
@@ -322,6 +359,12 @@ def _main():
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
     from tests.experiment_gen2.test_gen2_hybrid_handoff import _execute
 
+    if match_workers.FLAG not in os.environ:
+        with closing(L5Store(Path(sys.argv[1]), run_id="run")) as store:
+            report = replay_audit(store, "run", "branch", from_anchor=False)
+        assert match_workers._WORKERS is None
+        print(json.dumps([report["head"], report["revisions"]]))
+        return
     match_workers._count = lambda: 2  # also on a machine with little free memory
     played = matches = 0
     with closing(L5Store(Path(sys.argv[1]), run_id="run")) as store:

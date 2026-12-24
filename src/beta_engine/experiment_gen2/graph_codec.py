@@ -76,17 +76,18 @@ class GraphCodec:
 
     def __init__(self, native, root, history=None):
         self._native = native
-        self._history = history
         shape = history.shape if isinstance(history, CompactHistory) else lambda cls: None
-        self._table, rows = class_table(native, root, shape=shape, named=self._named)
+
+        # The collector cannot see into the native table, so it must not lead back to this codec.
+        def named(cls, names):
+            shared = history.named(cls, names) if history is not None else None
+            return (names, False) if shared is None else (shared, True)
+
+        self._table, rows = class_table(native, root, shape=shape, named=named)
         # Both sides must number the same classes, names and members.
         self.signature = hashlib.sha256(repr([
             (cls.__module__, cls.__qualname__, [str(item) for item in items], kind[:1])
             for cls, items, *kind in rows]).encode()).digest()
-
-    def _named(self, cls, names):
-        shared = self._history.named(cls, names) if self._history is not None else None
-        return (names, False) if shared is None else (shared, True)
 
     def encode(self, root):
         return self._native.encode_graph(self._table, root)

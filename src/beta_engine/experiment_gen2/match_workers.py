@@ -10,8 +10,9 @@ effects, order, validation, the journal and Save.
 * With ready children this process only hands out matches and takes the results.
   They start with the first matches of a slot as soon as its Preview is known.
 * A result travels as the exact object graph (``graph_codec``, otherwise pickle)
-  over a private pipe of a child this process started itself, with a checksum. If a child fails, hangs or
-  sends anything else, it is ended and this process plays the match itself.
+  over a private pipe of a child this process started itself, with a checksum. If
+  a child fails, does not answer or sends anything else, it is ended and this
+  process plays the match itself.
 * The child also sends the canonical fingerprint of its result, the one that the
   sporting effects of the slot store. It covers the result as it was played, so
   a Replay would also notice a result that changed on its way.
@@ -57,7 +58,7 @@ from beta_engine.experiment_gen2.native_encoding import active_writer, configure
 
 FLAG = "SQUASH_GEN2_MATCH_WORKERS"
 MAX_CHILDREN = 4
-CHILD_MIB = 192  # such a child used up to 60 MiB
+CHILD_MIB = 192  # such a child held up to 124 MiB, shared pages included
 PARENT_MIB = 1536  # what the simulating process may still grow
 TREE_MIB = 8192
 MATCH_SECONDS = 60.0  # a match takes about a tenth of a second
@@ -99,8 +100,7 @@ def _serve(connection):
             connection.send_bytes(_READY + _signature(codec))
             while (task := tasks.get()) is not None:
                 reply = _packed(codec, _play(*pickle.loads(task)))
-                connection.send_bytes(hashlib.sha256(reply).digest())
-                connection.send_bytes(reply)
+                connection.send_bytes(hashlib.sha256(reply).digest() + reply)
                 del task, reply
         except OSError:
             return
@@ -153,7 +153,8 @@ class _Child:
                 raise OSError("Unexpected greeting")
             self.ready = True
             return None
-        digest, reply = self.connection.recv_bytes(), self.connection.recv_bytes()
+        message = self.connection.recv_bytes()
+        digest, reply = message[:32], message[32:]
         if hashlib.sha256(reply).digest() != digest:
             raise OSError("Damaged answer")
         return reply
@@ -190,11 +191,16 @@ class MatchWorkers:
 
     def begin(self, slot, items, prepare):
         """Let the children start with a previewed slot. ``play`` takes over exactly this slot."""
+        self._begun = None
         prepared = [prepare(slot, item) for item in items]
         turn = _Turn(_tasks(items, prepared))
+        try:
+            self._greet()
+            self._request(turn)
+        except BaseException:
+            self.close()  # a request may be half written
+            raise
         self._begun = slot, items, prepared, turn
-        self._greet()
-        self._request(turn)
 
     def play(self, slot, items, prepare, **options):
         """``(index, prepared inputs, result)`` of every match as it arrives, or None without a child."""
@@ -223,14 +229,15 @@ class MatchWorkers:
                 self._request(turn)
                 for child in self._answering():
                     index, reply = self._take(child, turn)
-                    if reply is not None:
+                    if reply is not None and index in turn.missing:
                         result = self._result(turn.tasks[index], reply, verify, codec, finished)
                         if fingerprints is not None:
                             fingerprints[id(result)] = result, reply[:32].hex()
                         turn.missing.discard(index)
                         yield index, result
-                if turn.waiting and not any(child.queue for child in self.children):
-                    index = turn.waiting.popleft()  # no child is ready yet, or none is left
+                if turn.missing and not any(child.queue for child in self.children):
+                    # No child is ready yet, or none is left.
+                    index = turn.waiting.popleft() if turn.waiting else min(turn.missing)
                     result = _play(*turn.tasks[index])
                     turn.missing.discard(index)
                     yield index, result
@@ -301,9 +308,11 @@ class MatchWorkers:
     def _failed(self, child, turn, failure):
         logging.getLogger(__name__).warning(
             "Gen II match worker stopped, continuing in this process: %s", type(failure).__name__)
-        self.children.remove(child)
+        if child in self.children:
+            self.children.remove(child)
         for lost, index in reversed(child.queue):
             lost.waiting.appendleft(index)
+        child.queue.clear()
         child.stop()
 
     def close(self):
@@ -324,6 +333,8 @@ _OWNER = None  # the store that used them last
 
 def _mode():
     mode = os.environ.get(FLAG)
+    if os.environ.get("SQUASH_GEN2_SLOT_WORKERS", "1") not in {"", "0", "1"}:
+        return None  # the older fork pool plays the slots
     return mode if mode in {"1", "verify"} else None
 
 
@@ -339,6 +350,12 @@ def _count():
     room = (TREE_MIB - PARENT_MIB - held) // CHILD_MIB
     count = min(MAX_CHILDREN, room, reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB))
     return count if count >= 2 else 0  # one child would only take turns with this process
+
+
+def _own(store):
+    global _OWNER
+    with _LOCK:
+        _OWNER = weakref.ref(store)
 
 
 def prepare(rt):
@@ -373,13 +390,13 @@ def begin(rt, slot):
     workers = _WORKERS
     if _mode() is None or rt._replay or workers is None or workers.settings != _settings():
         return
+    _own(rt.store)
     if len(slot.remaining) < 2 or any(
             profile.numeric_calibration_required for item in slot.remaining for profile in item.health.player_profiles):
         return
     try:
         workers.begin(slot, slot.remaining, _prepare_match_inputs)
     except Exception as failure:  # Execute prepares and plays the slot itself
-        workers._begun = None
         logging.getLogger(__name__).warning(
             "Gen II matches not started ahead: %s", type(failure).__name__)
 
@@ -413,6 +430,7 @@ def active_match_workers(rt):
             or workers.settings != _settings()):
         yield False
         return
+    _own(rt.store)  # another career may close meanwhile
     fingerprints = {}
     token = slot_match_source.set(lambda slot, items, prepare: workers.play(
         slot, items, prepare, verify=mode == "verify", history=rt._field_sets, fingerprints=fingerprints))

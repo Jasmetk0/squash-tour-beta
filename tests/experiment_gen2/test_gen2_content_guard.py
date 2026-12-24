@@ -141,6 +141,17 @@ def test_every_class_of_a_finished_match_is_covered():
     assert codec.encode(calendar) is None  # only a guard reads dataclasses
 
 
+def test_a_replay_compares_the_canonical_texts(monkeypatch):
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    monkeypatch.setenv(content_guard.FLAG, "1")
+    rt = object.__new__(L5Runtime)
+    rt._replay = False
+    assert rt._match_guard() is not None
+    rt._replay = True
+    assert rt._match_guard() is None
+
+
 def test_switch_and_verification(monkeypatch):
     monkeypatch.delenv(content_guard.FLAG, raising=False)
     assert content_guard.configured_guard() is None

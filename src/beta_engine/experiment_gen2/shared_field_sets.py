@@ -81,7 +81,9 @@ class FieldSets:
         if shared is None and type(sets) is tuple:
             shared = set(names)
             sets = self._table[model] = (*sets, shared)
-        self._expected[model] = tuple(frozenset(known) for known in sets)
+        # A set that is already known keeps its first proof, so a change stays visible.
+        known = self._expected.get(model, ())
+        self._expected[model] = (*known, *(frozenset(added) for added in tuple(sets)[len(known):]))
         return shared
 
     def share(self, root):

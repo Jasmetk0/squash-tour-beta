@@ -460,7 +460,9 @@ class L5Runtime(L2Runtime):
         return self._draw_plan_memo
 
     def _match_guard(self):
-        """Opt-in binary guards of terminal matches, see content_guard.py."""
+        """Opt-in binary guards of terminal matches, see content_guard.py. A Replay compares texts."""
+        if self._replay:
+            return None
         self._content_guard = configured_guard(self._content_guard)
         return self._content_guard
 

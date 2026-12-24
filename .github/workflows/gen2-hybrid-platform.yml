@@ -12,6 +12,7 @@ on:
       - 'src/beta_engine/experiment_gen2/canonical_fields.hpp'
       - 'src/beta_engine/experiment_gen2/canonical_models.hpp'
       - 'src/beta_engine/experiment_gen2/canonical_text.hpp'
+      - 'src/beta_engine/experiment_gen2/encoded_objects.hpp'
       - 'src/beta_engine/experiment_gen2/content_guard.hpp'
       - 'src/beta_engine/experiment_gen2/content_guard.py'
       - 'src/beta_engine/experiment_gen2/graph_codec.hpp'

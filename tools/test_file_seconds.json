@@ -1,7 +1,8 @@
 {
  "peak_mib": {
   "tests/api/test_fax_native_following.py": 10266,
-  "tests/api/test_fax_native_opening.py": 10197
+  "tests/api/test_fax_native_opening.py": 10197,
+  "tests/api/test_fax_native_seven.py": 14957
  },
  "seconds": {
   "tests/acceptance/test_pre_alpha_fax_calendar_80_edition_audit.py": 0.02,
@@ -135,7 +136,7 @@
   "tests/api/test_fax_native_eleven_notice.py": 594.05,
   "tests/api/test_fax_native_following.py": 3974.39,
   "tests/api/test_fax_native_opening.py": 1974.82,
-  "tests/api/test_fax_native_seven.py": 4287.82,
+  "tests/api/test_fax_native_seven.py": 11381.65,
   "tests/api/test_fax_opening_competition.py": 233.28,
   "tests/api/test_fax_opening_ledger.py": 2.0,
   "tests/api/test_fax_reference_v03_calendar_preview.py": 1.6,

@@ -65,11 +65,11 @@ test, the order of files inside a lane and this document.
 | Full suite | 12 runners, 37 to 147 min in run 51411892705 | 6 runners x 3 lanes |
 | Four Gen II modes | 12 runners | 4 runners x 3 lanes, 55 to 99 min |
 
-Full suite, runners 0, 1, 3, 4 and 5: 15 lanes, all green, in 53 to 84 minutes each.
-Runner 2 holds the longest file, `test_fax_native_seven.py`, and was still running
-when this was written. Its result and the final identity check are in the
-description of PR #2405. As before, the suite leaves out tests marked `long_season`,
-which have their own jobs.
+The full suite collected 11,150 tests and ran each exactly once: 11,125 passed, 25
+were skipped, none failed. The lanes of runners 0, 1, 3, 4 and 5 took 53 to 84
+minutes. Runner 2 took 3 h 11 min, because `test_fax_native_seven.py` alone needs
+3 h 10 min. As before, the suite leaves out tests marked `long_season`, which have
+their own jobs.
 
 Each of the four Gen II modes ran all 1,582 collected tests exactly once: 1,563
 passed, 19 skipped, no problem reported by the identity check.
@@ -204,4 +204,8 @@ that reopens the career 6.9 GB. Next to another FAX test it was killed for lack
 of memory on a 16 GB machine. `test_fax_native_following` needs about 10 GB too. The
 lane runner now samples the memory of each file, keeps large ones on different
 runners and starts them first. In run 51507830805 the lanes of one runner together
-needed 7.9 to 14.4 GB; the start order was added after it.
+needed 7.9 to 15.0 GB; the start order was added after it.
+
+`test_fax_native_seven` is the open risk. In that run it passed, but its processes
+together reached 14,957 MiB on a 16 GB runner, when no other lane was left. It has
+no reserve: a few hundred megabytes more and the runner is lost again.

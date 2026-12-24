@@ -11,6 +11,19 @@ EARLY = "synthetic-z-played-first"
 LATE = "synthetic-a-played-later"
 
 
+def _award_content(awards):
+    return [{key: value for key, value in award.items() if key != "source_fingerprint"} for award in awards]
+
+
+def _check_ranking_content(repeated, original):
+    def sporting_rows(snapshot):
+        return [{**row, "counted_results": _award_content(row["counted_results"])}
+                for row in snapshot["rows"]]
+
+    assert (repeated["week"], repeated["policy"]) == (original["week"], original["policy"])
+    assert sporting_rows(repeated) == sporting_rows(original)
+
+
 def _restore_and_repeat_archived_edition(career, request, before, played, original):
     branch = "chronological-archive-control"
     career.fork(branch=branch, revision="chronological-archive-root")
@@ -27,15 +40,27 @@ def _restore_and_repeat_archived_edition(career, request, before, played, origin
     with career.serve(branch=branch) as tour:
         cold = tour.view()
         assert cold["saved_head_revision_id"] == repeated["saved_head_revision_id"]
-        assert cold["edition_evidence"] == original["edition_evidence"]
-        assert cold["state"]["rankings"][-1] == original["state"]["rankings"][-1]
+        assert cold["edition_evidence"].keys() == original["edition_evidence"].keys() == {EARLY}
+        new, old = cold["edition_evidence"][EARLY], original["edition_evidence"][EARLY]
+        assert new["matches"] == old["matches"]
+        assert _award_content(new["results"]) == _award_content(old["results"])
+        # The fork played from a different Saved Draw revision. Its awards
+        # authenticate that new terminal proof, even with identical results.
+        assert all(a["source_fingerprint"] != b["source_fingerprint"]
+                   for a, b in zip(new["results"], old["results"], strict=True))
+        early = next(item for item in request.editions if item.source.edition_id == EARLY)
+        _assert_best_fifteen(cold, {10: early}, set(repeated["matches"]), target=10)
+        _check_ranking_content(cold["state"]["rankings"][-1], original["state"]["rankings"][-1])
     _audit_saved_evidence(career, branch, {
         "selection": request.model_dump_json(), "revision": repeated["saved_head_revision_id"],
         "archive_expectation": (EARLY, True), "bindings": [], "matches": {},
     })
     _replay_from_root(career, repeated, branch=branch)
     with career.serve() as tour:
-        assert tour.view()["saved_head_revision_id"] == played["saved_head_revision_id"]
+        source = tour.view()
+        assert source["saved_head_revision_id"] == played["saved_head_revision_id"]
+        assert source["edition_evidence"] == original["edition_evidence"]
+        assert source["state"]["rankings"][-1] == original["state"]["rankings"][-1]
 
 
 @pytest.mark.smoke

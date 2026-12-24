@@ -78,20 +78,25 @@ def test_full_volume_native_career_plays_the_first_pair_of_template_editions(tmp
         view = tour.view()
         assert view["saved_head_revision_id"] == final["saved_head_revision_id"]
         assert view["tour_fingerprint"] == final["tour_fingerprint"]
-        ids = {e.source.edition_id for e in request.editions[:2]}
-        active = {row["edition"]["edition_id"] for row in view["state"]["editions"] if row.get("draw") is not None}
-        assert active <= ids  # Completed editions can already be in the closed archive.
-        assert set(view["edition_evidence"]) == ids
-        published = [set(row["player_id"] for row in e["results"]) for e in view["edition_evidence"].values()]
+        played = {e.source.edition_id for e in request.editions[:2]}
+        next_pair = {e.source.edition_id for e in request.editions[2:4]}
+        saved_draws = {row["edition"]["edition_id"] for row in view["state"]["editions"]
+                       if row.get("draw") is not None}
+        # At W10 the W10 pair already has its scheduled W9 Draw. Only the
+        # W9 pair has played and later editions cannot yet carry a Draw.
+        assert next_pair <= saved_draws <= played | next_pair
+        evidence_by_edition = view["edition_evidence"]
+        assert evidence_by_edition.keys() <= played | next_pair
+        assert {eid for eid, row in evidence_by_edition.items() if row["matches"]} == played
+        published = [{row["player_id"] for row in evidence_by_edition[eid]["results"]} for eid in played]
         shared = len(set.intersection(*published))
         assert shared > 0, "The same-site fixture must exercise shared participants"
-        for eid in ids:
-            assert len(view["edition_evidence"][eid]["matches"]) == 11
         # Both published editions contribute to the same Official snapshot.
         awarded = Counter()
         read_ids = set()
-        for eid in ids:
-            evidence = view["edition_evidence"][eid]
+        for eid in played:
+            evidence = evidence_by_edition[eid]
+            assert len(evidence["matches"]) == 11 and len(evidence["results"]) == 12
             for result in evidence["results"]:
                 awarded[result["player_id"]] += result["main_points"] + result["qualification_points"]
             assert all(m["rally_count"] > 0 for m in evidence["matches"])
@@ -102,7 +107,9 @@ def test_full_volume_native_career_plays_the_first_pair_of_template_editions(tmp
         assert ranked == {p: points for p, points in awarded.items() if p not in retired}
         allowed = {e.source.edition_id for e in request.editions
                    if e.source.schedule.qualification[0].week.ordinal - 7 <= 9}
-        assert {e["edition_id"] for e in view["entry_portfolio"]["edition_lists"]} == allowed
+        entry_lists = view["entry_portfolio"]["edition_lists"]
+        assert {e["edition_id"] for e in entry_lists} == allowed
+        assert {e["edition_id"] for e in entry_lists if e["draw_outcome"] == "drawn"} == played | next_pair
     print(f"W52 full-volume opening played_editions=2 matches=22 shared_participants={shared} "
           "saved_selection=1620", flush=True)
     _replay_from_root(career, final)

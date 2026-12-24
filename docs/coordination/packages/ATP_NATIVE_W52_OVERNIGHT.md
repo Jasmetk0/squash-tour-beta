@@ -788,3 +788,26 @@ policy changes disguised as a seeding revision. The check is
 repeated on a cold fork restored to the original Draw. The
 alternative produces a report only. The native v13 authority,
 its legacy count, and all actual matches stay unchanged.
+
+## 03:42 CET · verified Q16 seed comparison and full-volume actual matches
+
+[f5d3a0e4 Q review](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51493184418/job/159133749487)
+passed 5 tests in 133.71 s. Both classic Draws used four seeds and
+authentic selected Q Wild Cards. The alternative projected eight
+seeds from the same authenticated ranking and exact field in the
+M28 and M32 cases. The native MatchEngine played 39 and 43 matches,
+respectively. Both source careers passed root Replay. The first
+comparison had identical fingerprints after a cold read on the fork
+restored to the original Draw, and the restored fork passed Replay.
+The three scope tests rejected a reused revision, a broader format
+change and an unchanged seed count. This report supplies testable
+approval evidence for the next opt-in contract.
+
+[The 1,620-edition job on the same head](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51493184418/job/159133749870)
+scheduled all 1,620 and confirmed the two W9 editions after 22
+actual MatchEngine matches. Cold HTTP inspection opened W10. The
+test expected only W9 Draws in the live window. The W10 pair had
+already drawn in its legitimate W9 window. The next check requires
+those exact W10 Draws, distinguishes them from the two played
+editions, and asserts no early Draw for the later roster. The
+ranking totals and anchor-free Replay gates still need this retry.
